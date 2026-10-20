@@ -28,6 +28,8 @@ Alchemy is a hobby project I started in July 2026 to enjoy making things again a
 
 ## Try it
 
+[Read the documentation](https://pascalpixel.github.io/alchemy-docs/) to browse the games' code and folder guides.
+
 [INSTALL.md](INSTALL.md) has the few commands to build it on Linux, macOS or Windows. Anyone with their own cartridges can check the result against these hashes:
 
 | Language | The Broken Seal                            | The Lost Age                               |

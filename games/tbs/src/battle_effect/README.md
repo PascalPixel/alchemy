@@ -1,133 +1,71 @@
 # Battle effects
 
-A battle effect is what an ability looks like: the sword streak, Quake's
-pillars, a summon. It decides nothing. By the time it starts, the battle
-already knows who is hit and how hard. The effect only draws, and tells the
-battle the moment the blow should land.
+This folder implements every visual animation played during The Broken Seal's
+battles — weapon slashes, Psynergy blasts, Djinni preludes, and all 16
+single-element summons. Each effect is a blocking C handler
+(`battle_effect_*.c`) that loops on `sySynch(1)` drawing onto a 128×128
+brightness canvas and calls `btPlaybackStart` at the impact tick so
+[Battles](../battle/README.md#how-outcomes-reach-the-screen) can play damage
+reactions concurrently.
 
-Each effect is one function, its handler, and they are all in the
-`battle_effect_*.c` files.
+## Ability variants and the 128×128 brightness canvas
 
-## How an ability picks its effect
+![Isaac casts Quake Sphere at Garet, Ivan, and Mia: variant 2 of the shared Quake effect](https://alchemy.pascalpixel.com/abilities/quake-sphere.gif)
 
-![Isaac casts Quake Sphere at Garet, Ivan and Mia: brown rock pillars capped with ground rise under them three times, throwing them high.](https://alchemy.pascalpixel.com/abilities/quake-sphere.gif)
+![Garet casts Heat Wave at Mia: an additive brightness canvas makes fire glow over the darkened battlefield](https://alchemy.pascalpixel.com/abilities/heat-wave.gif)
 
-A table gives every ability two numbers: which effect to play, and a
-variant saying how strongly. Quake, Earthquake and Quake Sphere all name
-the Quake effect, at variants 0, 1 and 2. The handler reads its variant and
-looks up its own timings and counts. That is why abilities that come in
-threes look like one idea growing.
+Every ability maps to an `(effectId, variant)` pair (`battle_effect_table.c`),
+so tiered spells like Quake, Earthquake, and Quake Sphere share one handler at
+variants `0`, `1`, and `2`.
 
-## The canvas
+Nearly every effect draws onto a **128×128 software canvas** laid over the
+battlefield (typically stretched 2× horizontally and hardware alpha-blended
+additively so fire and lightning glow; opaque effects like Quake display at 1×
+without blending). Each pixel stores a **6-bit brightness (`0..63`)** indexed
+through a 64-color palette ramp supplied by the effect — turning identical spark
+routines into fire or ice purely by swapping ramps.
 
-![Garet casts Heat Wave at Mia: a blaze shoots across the screen from Garet and bursts into sparks around her, the battle showing through it.](https://alchemy.pascalpixel.com/abilities/heat-wave.gif)
+## VBlank canvas transfer and trail decay
 
-Nearly every effect draws on the canvas, an image of 128 by 128 kept to
-one side and laid over the battle on a background layer.
+![Garet casts Fire at Isaac, Mia, and Ivan: fireballs streak across the screen with fading glowing tails](https://alchemy.pascalpixel.com/abilities/fire.gif)
 
-A canvas pixel is not a colour. It is a brightness, a level from 0 to 63.
-Each effect brings a ramp of 64 colours and the level picks from it. So
-the same drawing comes out as fire under one ramp and as ice under
-another, and several attacks share one set of sparks in different colours.
+Handlers draw onto a RAM canvas copy and call `sySynch(1)`. A VBlank transfer
+event copies the canvas to VRAM and immediately applies one of four
+post-transfer modes to the RAM copy:
 
-The canvas is usually shown at twice its width and added to the colours of
-the battle beneath, which is what makes fire look like light. An effect
-can choose otherwise: Quake shows it at its own width and opaque, so a
-pillar hides what is behind it.
+| Post-transfer mode    | Visual result                                     |
+| --------------------- | ------------------------------------------------- |
+| Clear to `0`          | Only this tick's drawing (no trail)               |
+| Scale pixels to `3/4` | Long glowing trails (e.g., Fire's fireball tails) |
+| Scale pixels to `1/2` | Short motion trails                               |
+| Leave untouched       | Cumulative buildup across ticks                   |
 
-## The transfer
+## Blitters, particles, hardware windows, and HBlank effects
 
-![Garet casts Fire at Isaac, Mia and Ivan: fireballs rise from him, hang in the air and stream across into the three, each leaving a fading trail.](https://alchemy.pascalpixel.com/abilities/fire.gif)
+![Ivan casts Bolt at Isaac: purple sparks gather, lightning strikes, and damage text starts while sparks linger](https://alchemy.pascalpixel.com/abilities/bolt.gif)
 
-A handler never draws on the screen. It draws on its own copy of the
-canvas, marks it ready, and waits a tick. An event, the transfer, copies it
-to the screen at VBlank.
-
-Straight after the copy, the transfer does one thing to the handler's
-copy, and which thing is the effect's choice:
-
-| After the copy | What the player sees |
-| --- | --- |
-| wipe it clean | only this tick's drawing |
-| cut every level to three quarters | a long trail |
-| cut every level to half | a short trail |
-| leave it | the drawing builds up |
-
-That is how Fire's fireballs have tails nobody draws: the tail is last
-tick's fireball, a little dimmer.
-
-## Around the canvas
-
-An effect also changes the screen around its drawing. Two windows tick the
-battle view, and the effect chooses which layers each shows. While the canvas
-is open the battle background darkens a step a tick, so the light stands out
-against it, and it brightens again when the canvas closes.
-
-Some effects reach down to the single line. The Game Boy Advance can copy a
-value into a display register at the end of every line, and an effect that
-fills a table with one value a line gets a picture no tile could give it:
-Ice's shards fall inside a band of the screen that slants with each line,
-Heartrender's hearts ripple sideways, and Meteor's sky glows blue from the
-bottom of the screen up.
-
-Those line copies, the scrolling and the shake run as events the handler adds,
-and they read the handler's state. So a handler removes its events before it
-frees anything they read, and every handler ends with that tidying.
-
-## Blitters
-
-A handler draws by copying small pictures onto the canvas, and the function
-that copies one is a blitter. A blitter decides what happens where the new
-picture lands on something already there: replace it, add to it, keep the
-brighter of the two, and so on. Ray's bolts keep the brighter, so a
-crossing is no brighter than one bolt. Its stronger variants add, and the
-crossings flare.
-
-## Pictures and particles
-
-An effect's pictures are the PNGs in
-[`graphics/battle_effects`](../graphics/battle_effects). When it starts it
-unpacks the ones it needs into its sprite sheet. Two sets are shared by almost
-all of them: the round [mote](../../../../docs/tbs/glossary.md#mote) and the square flare,
-each at ten sizes, so a mote shrinks as it dies just by being asked for at a
-smaller size.
-
-Sparks, embers and chips of rock are particles: a position, a speed and
-one spare number the effect uses as it likes, often the ticks left to
-live.
-
-## A handler's tick loop
-
-![Ivan casts Bolt at Isaac: purple sparks gather around Ivan, a bolt of lightning strikes Isaac and crackles away, and the damage is told while sparks are still in the air.](https://alchemy.pascalpixel.com/abilities/bolt.gif)
-
-A handler reads the way its effect plays: set up, then one tick's work
-after another with a wait of one tick between, then tidy up. Anything that
-happens once is tied to a tick number. [`battle_effect_bolt.c`](battle_effect_bolt.c) is
-a short one to start with.
-
-One of those ticks is the signal to the battle. From it on, the battle
-shows each target's flinch and its message while the effect goes on
-drawing ([Battles](../battle/README.md#how-outcomes-reach-the-screen)).
-
-## Effect families
-
-Many abilities share a handler beyond the three variants. Gaia and
-Rockfall with their stronger forms are one wall of rock at different
-widths. Items borrow effects: an Herb plays Ply's sparkles.
-
-Two shapes are shared widely enough to have names in the code. The
-**prelude** is a Djinni's entrance, played before its attack. A **casting
-impact** is sparks gathering on the user and then a strike on the target,
-shared by eight Djinn and many weapon unleashes, each adding something of
-its own. The table also holds effects no ability plays. One is a leap at
-the target with sparks bursting beneath it: Severe Blow is a casting impact
-in this game, and the leap is Severe Blow in The Lost Age
-([How the two games relate](../../../../docs/tla/sequel.md)).
-
-## Where the code is
-
-- Each `battle_effect_<name>.c` holds one handler or a group of related
-  handlers.
-- `battle_effect_table.c` is the tables they read: which pictures, where,
-  how many.
-- The `blitter_*` files are the blitters.
+- **Assembly blitters (`blitter_*`):** Copy small pictures onto the canvas with
+  replace, additive, or max-brightness blending (Ray keeps max brightness so
+  crossing bolts don't blow out; stronger variants switch to additive so
+  crossings flare).
+- **Motes and particles:** Shared round
+  [motes](../../../../docs/tbs/glossary.md#battle-effect-and-mote) and square
+  flares are unpacked from
+  [`../graphics/battle_effects/`](../graphics/README.md) at 10 sizes so
+  particles shrink smoothly by stepping down sizes.
+- **Hardware framing & HBlank lines:** Effects use GBA display windows
+  (`WIN0`/`WIN1`) to frame the battle viewport while darkening the backdrop, and
+  register temporary HBlank DMA events for per-scanline effects (Ice's slanted
+  shard band, Heartrender's horizontal wave, Meteor's blue sky gradient). Every
+  handler unregisters its events before freeing heap memory.
+- **Shared families & unused handlers:** Start with
+  [`battle_effect_bolt.c`](battle_effect_bolt.c) for a short handler.
+  **Preludes** animate Djinni entrances; **casting impacts**
+  (`battle_effect_casting_impact.c`) drive 8 Djinn and many weapon unleashes.
+  `btEffectRunUnusedSevereBlowLeap` (`battle_effect_thrash.c`) goes unused in
+  TBS and becomes Severe Blow in _The Lost Age_;
+  `btEffectRunUnusedTriangleStrike` (`battle_effect_bind.c`) is unused in both
+  games ([How the two games relate](../../../../docs/tla/sequel.md)).
+- **Layout:** [`battle_effect.c`](battle_effect.c) includes all
+  `battle_effect_*.c` parts in ROM order beside `battle_effect_table.c`,
+  `blitter_*`, and `stubs.s`.

@@ -1,104 +1,52 @@
 # Maps
 
-A map is the ground a place is drawn on and walked over. Each is a folder
-here, such as `vale/` for Vale, and the heart of it is three grids you
-can open, one number a metatile.
+Each subdirectory here represents one Broken Seal map (**182 folders** listed in
+ROM order in [`maps.tsv`](maps.tsv), referenced by the **186-row** `MapsWork`
+table in [`resources.s`](resources.s)). For how maps interact with movement and
+collision, see
+[Field](../../../../docs/tbs/field.md#maps-and-height-based-collision).
 
-## Metatiles
+## Metatiles and three-layer grids
 
-![Isaac walks behind a house in Vale: the roof hides him, and he comes out on its other side](https://alchemy.pascalpixel.com/guides/world/behind-roof.gif)
+![Isaac walks behind a house roof in Vale using metatile actor-priority overrides](https://alchemy.pascalpixel.com/guides/world/behind-roof.gif)
 
-A map is a grid of [metatiles](../../../../docs/tbs/glossary.md#metatile), 16 pixels square. A
-metatile is three numbers, each in a grid of its own:
+![Vale in front of the Sanctum split into its ground, walls, actors, and roof layers](https://alchemy.pascalpixel.com/guides/field/layers-3d.gif)
 
-- **What is drawn.** `grid_picture.tsv` names a
-  [metatile tiles](../../../../docs/tbs/glossary.md#metatile-tiles), four tiles two by two,
-  from the map's own list in `metatile_tiles.tsv`.
-- **What standing there does.** `grid_behavior.tsv` holds the
-  [metatile behavior](../../../../docs/tbs/glossary.md#metatile-behavior). Zero is plain ground.
-  The numbers from 240 up mean the same everywhere: a wall, a ledge, a
-  ladder, a jar to search. The rest mean whatever the scene's cue
-  table says ([Scenes](../scene/README.md#which-cues-a-metatile-starts)).
-- **How the ground is shaped.** `grid_shape.tsv` picks a shape from
-  `shapes.tsv`: how high the ground is at each pixel of the metatile. Flat
-  ground, slopes, steps and bumps are all shapes, and walking is decided by
-  comparing heights.
+A map is a 128×128 grid of 16×16-pixel
+[metatiles](../../../../docs/tbs/glossary.md#map-and-metatile). On screen,
+ground, walls, and roofs render on three separate GBA background layers; inside
+the `.tsv` files, those three layers sit side-by-side in one grid whose column
+starts and scroll/drift rates are given in `layers.tsv`.
 
-A metatile can also say who is in front. `grid_actors.tsv` lists the metatiles
-that change the layer or the drawing priority of whoever stands there,
-which is how Isaac goes behind a roof by walking, with no code involved.
+| File                                                       | Contents                                                                                                                    |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `grid_picture.tsv`                                         | Metatile appearance indices into `metatile_tiles.tsv`                                                                       |
+| `grid_behavior.tsv`                                        | Metatile behavior IDs (`0` = plain ground, `240+` = universal walls/ledges/ladders/jars, lower values = scene cue triggers) |
+| `grid_shape.tsv`                                           | Ground height shape indices into `shapes.tsv`                                                                               |
+| `grid_actors.tsv`                                          | Metatiles overriding an actor's BG layer or OAM priority (for walking behind roofs)                                         |
+| `metatile_tiles.tsv`, `shapes.tsv`                         | 2×2 tile definitions and per-pixel terrain height profiles (flat, slopes, steps, bumps)                                     |
+| `spots.tsv`                                                | Candidate coordinates for chests and Psynergy Stones (spawned only if the active scene has a matching cue row)              |
+| `tileset_anims.tsv`, `blend.tsv`                           | Timer-driven VRAM tile replacement animations and alpha-blend scripts                                                       |
+| `header.tsv`, `layers.tsv`, `contents.tsv`, `tilesets.tsv` | Map metadata, layer offsets/drift, and referenced palette/tileset resources                                                 |
 
-## One grid, three layers
+Where a language edition alters a map, localized tables sit beside the base
+files (e.g. `grid_picture_es.tsv`).
 
-![Vale's screen in front of the Sanctum taken apart: the ground, the walls, the people and the roofs spread out one behind another, then close up into the picture the player sees](https://alchemy.pascalpixel.com/guides/field/layers-3d.gif)
+## Tile animations, World Map chunks, and loading
 
-On screen a town is three layers, one over another. In the file they lie
-side by side in the same grid: the ground in one block of columns, the
-walls in the next, the roofs in a third. `layers.tsv` has a row for each,
-which says where it begins.
+![A spot in Vale beside its tileset, outlining each group of tiles in red at the moment the animation repaints them](https://alchemy.pascalpixel.com/guides/map/tile-animation.gif)
 
-A layer can also drift by itself and scroll at its own rate, which is how
-a haze of sand hangs in the air in front of a desert.
-
-## Chests and Psynergy Stones
-
-A chest is not painted into the map, or every scene sharing the map would
-have it. The map only lists the metatiles where treasure could stand, in
-`spots.tsv`. When a
-scene starts, the field engine looks in the scene's cues for each spot's
-behavior number and puts a chest there only if it finds a row.
-
-## Tileset animation and blend scripts
-
-![A spot in Vale, with the tiles its ground is built from laid out in grey beside it: watch for the red outline, which marks each group of tiles at the moment the game repaints it](https://alchemy.pascalpixel.com/guides/map/tile-animation.gif)
-
-Stand still in Vale and water keeps moving, though no metatile changes. The
-game repaints a tile on a timer, and every metatile that uses the tile changes
-with it. A map's list of these is in `tileset_anims.tsv`.
-
-A blend script does the same for transparency: a list of how strongly one
-layer mixes into the others, and for how long.
-
-## The World Map's data
-
-The World Map is four times a town's grid in each direction, too big to
-unpack whole. Its ground is cut into squares of 512 pixels, each packed
-separately, and only the four around the party are kept unpacked. As the
-party walks, the next square is unpacked, never more than one in a tick.
-
-## Loading a map
-
-### Finding a scene's map
-
-The scene table gives each scene a row of a second table, `MapsWork`. That
-row names the map's grid and the palette and tile sheets it is drawn
-with, each a resource of its own
-([Graphics](../graphics/README.md#tilesets)). Many scenes share a map, and
-many maps share tiles.
-
-A folder is named for the scene that uses it, or for the place when
-several scenes of one place share it. The empty layout of
-the title, the File Screen and the World Map, the first row `MapsWork` counts
-from, is `empty_map/`; the two that no place or scene names keep their
-resource number.
-
-When the party arrives, the grid, the metatile tiles, the shapes and the
-tiles are unpacked into memory, where the field engine reads them
-directly.
-
-The grid comes packed as three planes: the metatile tiles, the behaviors
-and the shapes. As it is unpacked, a small function copied into fast RAM
-weaves them into one word a metatile, the metatile tiles in the low half and the
-behavior and shape in the high.
-
-## Where the files are
-
-Each folder holds the three grids, `grid_actors.tsv` and
-`metatile_tiles.tsv`, with `shapes.tsv`, `spots.tsv`, `tileset_anims.tsv` and
-`blend.tsv` where it has them. Where a language changes a map, its own
-tables sit beside them, such as `grid_picture_es.tsv`. `header.tsv`,
-`layers.tsv`, `contents.tsv` and `tilesets.tsv` put the map together and
-name the pictures it reads. [`maps.tsv`](maps.tsv) lists the folders in
-the order the Game Pak holds them, and [`resources.s`](resources.s) is the
-map table, what each map loads. The code that reads them is in
-[Field code](../field/README.md).
+- **Tileset animation:** Waterfalls and rivers animate by repainting tiles in
+  VRAM on timers (`tileset_anims.tsv`), updating every metatile using those
+  tiles simultaneously.
+- **World Map chunks:** The World Map is 4× larger in each dimension and cut
+  into compressed 512×512-pixel squares; only the 4 squares around the party
+  stay unpacked in EWRAM (unpacking at most one new square per tick).
+- **Runtime unpacking:** When arriving in a scene, `field/map_grid_convert.s`
+  (ARM in IWRAM) unpacks the 3 compressed planes of `map.grid.lz` and
+  interleaves them into one 32-bit word per metatile (`metatile_tiles` in the
+  low 16 bits, `behavior` and `shape` in the high 16 bits).
+- **Folder naming:** Folders are named after the scene or place that uses them
+  (`empty_map/` is row 0 of `MapsWork` for the Title, File Screen, and World
+  Map). Map-reading code lives in [Field code](../field/README.md) and tileset
+  PNGs live in [Graphics](../graphics/README.md).

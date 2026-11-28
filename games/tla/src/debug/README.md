@@ -1,79 +1,39 @@
 # Debug scenes
 
-Camelot's developers did not sail from Idejima to Mars Lighthouse each time
-they wanted to test something there. Their tools are still on the
-cartridge, behind one switch the finished game never turns on.
+Camelot left its internal test rooms and developer menus intact on The Lost
+Age's retail cartridge behind one global flag, `DebugMode` (cleared to `0` at
+boot; only an unreachable sprite viewer enables it).
 
-They are worth knowing for two reasons. They show how the game is meant to
-be driven from the inside. And one of them is the best first scene to read.
+## Debug mode tools
 
-## How the debug scenes are reached
+![The TLA debug scene selector opened in Daila, stepping through DELY00, OTMP0008, SHR_M23, V_ENT, WORLD_END, WORLD, UTIL, SHOPTEST, and YAMTEST2](https://alchemy.pascalpixel.com/tla/guides/debug/map-select.gif)
 
-![The debug scene selector opened in Daila: its top line starts on `DELY00 Daila` and steps down through the scene numbers (`OTMP0008 Idejima`, `SHR_M23 Suhalla Gate`, `V_ENT Venus Lighthouse`, `WORLD_END Staff Credit`, `WORLD`, `UTIL (Clear data)`), round to `SHOPTEST` and `YAMTEST2 Psynergy Test 2`; A takes the party there](https://alchemy.pascalpixel.com/tla/guides/debug/map-select.gif)
+With `DebugMode` enabled:
 
-The switch is debug mode, a single value start-up sets to off. With it on,
-three windows open in place of the usual menus when extra buttons are held:
+- **`Start + B` — Scene selector (`mnDebugSceneSelectRun` in `window/`):** Lists
+  all 325 scenes by number, internal label (`DELY00`, `WORLD`, `SHOPTEST`, ...),
+  and area name, jumping straight there through the standard mode-transition
+  destination.
+- **Flag editor (`mnDebugFlagEditorRun` in `window/`):** Toggleable grid of all
+  4,096 game flags for jumping to any story state.
+- **`Start + L` — Palette editor (`fdPaletteEditorRun` in `field/`):** Live
+  hardware palette editor.
+- **Pause menu & gameplay cheats:** Adds `Rough menu`, `Debug menu`, and
+  `Restart quest` to the Pause menu, plus walk-through-walls, cutscene skipping,
+  single-tick freeze/step (`DebugPaused`), one-button battle victory, sound
+  test, and four hidden `gmMainRoutineRun` debug boot starts
+  ([System library code](../system/README.md)). Grep `games/tla/src/` for
+  `DebugMode` to locate every hook.
 
-- The **scene selector** shows a scene and an
-  [entrance](../../../../docs/tla/glossary.md#entrance), and A goes there. It works
-  because of how the game is built: every mode starts cold, so the
-  selector only has to write a [destination](../../../../docs/tla/glossary.md#destination)
-  the way a door does and let the current scene end.
-- The **flag editor** shows the game flags as a grid of 0s and 1s to flip.
-  The story is nothing but flags, so flipping them puts the game at any
-  point in it.
-- The **palette editor** changes the colours on screen.
+## The five debug overlays (12 test scenes)
 
-Debug mode also changes the game itself: walk through walls, skip through a
-cutscene, freeze the game and step it a tick at a time, win a battle with
-one button. Each is a small test of the switch at the place it applies, and
-searching the source for `DebugMode` is a quick tour of where things
-happen. The main routine has four debug starts of its own, described in
-[the system library](../system/README.md#the-main-routine).
+The final 12 of TLA's 325 scenes live across five overlays here (each linking
+[`../scene/entry.s`](../scene/entry.s) with `scInit` through `scPrepareMap`):
 
-A player cannot turn it on. Only two places ever set the switch: start-up,
-which turns it off, and a sprite viewer that turns it on, which nothing in
-the game starts.
-
-## The test scenes
-
-The last twelve of the 325 scenes are the developers' own, in five
-overlays. Eight of them share one overlay, whose only scripts are four
-Djinn: Flint, Fizz, Forge and Gust. Each would join the party when talked
-to, and the room would then set that Djinni's flag back to "not caught", so
-it was there again next time. In The Lost Age the room's list of actors is
-empty, so there is no Djinni to talk to.
-
-That is the whole scene, and it is why `test_scenes.c` is a good first
-scene to open. In about a hundred lines it has everything every scene has:
-where the party comes in, where it can leave, the table that says which
-script a talk runs, and four scripts of one line each.
-
-**Increase item and level** (`level.c`) is The Broken Seal's room again,
-where the party can be given any item and any level. Through four of its
-entrances it is instead a room of people in rows, each of whom says their
-name when talked to. In every edition it is the room as the Japanese
-Broken Seal has it, without the testers The Broken Seal's international
-editions added ([How the two games relate](../../../../docs/tla/sequel.md)).
-
-The other three are rooms of people who each run one test.
-`psynergy_test.c` and `shop_test.c` have the shops, an inn, a Sanctum and
-naming a character, and `shop_test.c` adds Sunshine's forge and a window
-that raises the party's levels. `psynergy_test.c` is also where the field
-Psynergy The Lost Age adds was tried out: four Scoop spots dig up a hole, a
-puddle, a Wicked Mace and a statue before a battle; Cyclone blows leaves away
-or sends the leader off and back in a ring of light; Pound lights a torch,
-Parch changes the floor, and Blaze startles Kraden, who answers it as Daila's
-practising man. `psynergy_test_2.c` is a small room with a rope, a wall to
-Burst, an actor that scatters rocks when talked to, and a step into a
-battle.
-
-## Where the code is
-
-- `test_scenes.c`, `level.c`, `psynergy_test.c`, `psynergy_test_2.c` and
-  `shop_test.c` are the five overlays. Each opens with the entry table every
-  scene links, `../scene/entry.s`, its functions named `scInit` to
-  `scPrepareMap`.
-- The scene selector and the flag editor are in `window/window_*.c`
-  (`mnDebugSceneSelectRun`, `mnDebugFlagEditorRun`), and the palette editor
-  is `fdPaletteEditorRun` in `field/field_mode_*.c`.
+| File                                     | Purpose                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`test_scenes.c`](test_scenes.c)         | Shared by 8 scenes (`TEST0`–`TEST7`). Carries four one-line Djinni scripts (Flint, Fizz, Forge, Gust), though TLA empties the room's actor placement table so no Djinn spawn. At ~100 lines, it is still the shortest complete TLA scene overlay to read first.                                                            |
+| [`level.c`](level.c)                     | **Increase item and level** — inherited directly from the **Japanese** _Broken Seal_ (omitting international TBS's extra testers; see [How the two games relate](../../../../docs/tla/sequel.md#it-grew-from-the-japanese-broken-seal)). Four alternate entrances turn it into rows of NPCs who each speak their own name. |
+| [`shop_test.c`](shop_test.c)             | Test NPCs for shops, an inn, a Sanctum, character naming, Sunshine's Forge, and a party level-up window.                                                                                                                                                                                                                   |
+| [`psynergy_test.c`](psynergy_test.c)     | Sandbox for TLA's new field Psynergies (4 Scoop spots, Cyclone leaves & warp ring, Pound torch, Parch floor, Blaze startling Kraden) plus shop/inn/Sanctum/naming NPCs.                                                                                                                                                    |
+| [`psynergy_test_2.c`](psynergy_test_2.c) | Small test room with a rope, a Burst wall, a rock-scattering actor, and a step-triggered battle.                                                                                                                                                                                                                           |

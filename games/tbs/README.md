@@ -1,63 +1,54 @@
 # The Broken Seal
 
-![The Title: clouds and Mt. Aleph scroll past the sun and its lens flares, and the Golden Sun title card settles over them](https://alchemy.pascalpixel.com/story/title.gif)
+![The Broken Seal title screen: clouds and Mt. Aleph scroll past the sun and its lens flares as the logo settles in](https://alchemy.pascalpixel.com/story/title.gif)
 
-Welcome to The Broken Seal!
+Golden Sun: The Broken Seal (2001) is reconstructed in full across all six
+retail editions (`tbs-ja` through `tbs-it`): **8 MB ROM**, **14 resident
+modules**, **201 scenes** across **96 overlays** and **71 areas**, **380 enemy
+formations**, and **~2,100 editable PNGs**.
 
-This is the first Golden Sun, from the stormy night in Vale to the storm on
-top of Venus Lighthouse, and all of it is here to read: 201 scenes, every
-battle, and every line anyone says.
+## Start with two core ideas
 
-It is a wonderful program to wander around in. Camelot built it in a way
-you rarely see any more, and these pages show you how to think about each
-part of it before you open the code.
+Camelot built the GBA engine in a distinctive Saturn-era style. Once two ideas
+click, the entire codebase opens up:
 
-## Start here
+1. **[The main routine](../../docs/tbs/system.md#the-main-routine):** A single
+   top-level loop (`gmMainRoutineRun`) runs one complete gameplay mode at a time
+   — field mode, battle mode, Lucky Dice, or Lucky Wheels — wiping the heap and
+   event list completely between modes.
+2. **[Waiting and events](../../docs/tbs/system.md#waiting-and-events):** There
+   is no inverted top-level frame loop. The tick loop lives inside a blocking
+   function, `sySynch(n)`, which runs `n` game ticks (invoking up to 20
+   registered per-tick `EVENT` callbacks each tick) and returns to the next line
+   of C.
 
-Two of Camelot's ideas are worth meeting first. Once they click, the rest
-of the code opens up.
+## Divisions
 
-1. [The main routine](../../docs/tbs/system.md#the-main-routine). One
-   function runs the game from switch-on to switch-off, one mode at a
-   time: the field, a battle, Lucky Dice or Lucky Wheels.
-2. [Waiting and events](../../docs/tbs/system.md#waiting-and-events). No loop at the top
-   turns once a tick. The tick loop is inside one function, `sySynch()`:
-   code that needs time to pass calls it, and it runs that many ticks of
-   the game and returns. What it runs each tick is a short list of
-   functions, the events. This is the part that will surprise you.
+- **[The system library](../../docs/tbs/system.md)** — Boot, `gmMainRoutineRun`,
+  `sySynch()`, events, memory pools, overlays,
+  [saving](../../docs/tbs/system.md#saving), [sound](src/sound/README.md),
+  [graphics](src/graphics/README.md),
+  [the Game Pak](src/system/README.md#the-game-pak), and
+  [debug scenes](src/debug/README.md).
+- **[The field engine](../../docs/tbs/field.md)** — Towns, dungeons, the World
+  Map, cues, scripts, actors, maps, field Psynergy, and
+  [Lucky Dice and Lucky Wheels](src/field/README.md).
+- **[The battle engine](../../docs/tbs/battle.md)** — Formations, turns, enemy
+  AI, action staging/resolution, concurrent battle effects, and
+  [the game logic](src/game/README.md) (units, items, Djinn, classes).
+- **[The menu engine](../../docs/tbs/interface.md)** — Animated windows,
+  Huffman-compressed messages, field menus, Pause menu, shops, sanctums, and
+  inns.
 
-## What runs
+## Reference and browsing
 
-- [The field engine](../../docs/tbs/field.md) runs a town, a dungeon or the
-  World Map: who stands where, what a talk or a step sets off, and how you
-  leave.
-- [The battle engine](../../docs/tbs/battle.md) runs one fight, turn by
-  turn, from its opening to the experience and coins.
-- [Lucky Dice and Lucky Wheels](src/field/README.md#lucky-dice-and-lucky-wheels)
-  are the two games in Tolbi, each a mode of its own.
-
-## What they all share
-
-- [The system library](../../docs/tbs/system.md) is start-up, the main
-  routine, events, overlays and [saving](../../docs/tbs/system.md#saving).
-- [The menu engine](../../docs/tbs/interface.md) is the windows, the menus
-  and the shops.
-- [Sound](src/sound/README.md) is the music and how it comes back after a
-  jingle.
-- [The game logic](src/game/README.md) is the units, items, Djinn and
-  classes.
-- [Graphics](src/graphics/README.md) is how a picture is stored: formats,
-  colours and sizes.
-- [The Game Pak](src/system/README.md) is how the cartridge is laid out.
-- [Debug scenes](src/debug/README.md) are the test rooms Camelot left
-  inside.
-
-## Looking something up
-
-- [Source](src/README.md) says which folder holds what.
-- [Places](https://alchemy.pascalpixel.com/tbs/places) has a page for every
-  town and dungeon, with its map and a recording of each script.
-- [Unused](https://alchemy.pascalpixel.com/tbs/unused) collects what the
-  game keeps but never plays.
-- The [glossary](../../docs/tbs/glossary.md) has every word these pages share.
-- [Build it yourself](../README.md#build-it-yourself) gets you a ROM you made yourself.
+- **[Source guide](src/README.md)** — How to find any feature in
+  `games/tbs/src/` starting from in-game text, plus the folder map.
+- **[Places](https://alchemy.pascalpixel.com/tbs/places)** — Every town and
+  dungeon in story order, with maps and script recordings.
+- **[Unused](https://alchemy.pascalpixel.com/tbs/unused)** — Cut content
+  preserved on the cartridge.
+- **[Glossary](../../docs/tbs/glossary.md)** — Concise definitions of every
+  engine and game term.
+- **[Build it yourself](../README.md#build-it-yourself)** — Build and verify any
+  edition locally (e.g. `make compare-tbs-en`).

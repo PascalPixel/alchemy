@@ -1,87 +1,52 @@
 # Shops
 
-![Felix talks to the keeper of Daila's stall across the counter, buys one Herb (How many? 1) for himself, and `Your Coins` drops from 500 to 490](https://alchemy.pascalpixel.com/tla/guides/shop/shop.gif)
+This folder implements The Lost Age's town counters — weapon/armor/item shops,
+**General Stores**, sanctums, inns, **Sunshine's Forge** in Yallam, and the item
+picker — all invoked as blocking C calls from NPC talk scripts when Felix faces
+a keeper across the counter (talking from the side plays gossip instead). For
+the high-level UI design, see
+[The menu engine](../../../../docs/tla/interface.md).
 
-This folder is the counters of a town: shops, sanctums and inns, and
-Sunshine's forge in Yallam. All of them are code a conversation calls and
-waits for, like a menu.
+## Shops, sanctums, inns, and Sunshine's Forge
 
-## Shops
+![Felix talks to Daila's shopkeeper across the counter and buys an Herb, dropping coins from 500 to 490](https://alchemy.pascalpixel.com/tla/guides/shop/shop.gif)
 
-A visit starts as a talk. The shopkeeper's
-[script](../../../../docs/tla/glossary.md#script) checks that Felix is facing him across the
-counter, calls the shop, and waits until it returns. Talk to Daila's
-weapon seller from the side and you get gossip.
+![At Daila's sanctum, choosing Revive highlights downed Jenna, skips healthy allies, and revives Jenna with sparkles](https://alchemy.pascalpixel.com/tla/guides/shop/sanctum.gif)
 
-A visit is a loop round four icons: Buy, Sell, Artifacts and Repair. Each
-runs until the player backs out, and B on the icons ends the visit.
+- **Data-driven shops & General Stores (`shop_tables.c`, `shop_stock.c`):**
+  Every shop is one row listing its kind, ordinary stock, and rare stock — open
+  `shop_tables.c` to inspect or edit inventories and forge recipes. Four shop
+  voices (Weapon, Armor, Item, General Store) share `mnShopRun`, each offsetting
+  into its own identically ordered dialogue block. General Stores resell global
+  rare artifacts of _every_ equipment category.
+- **Global rare-item counters:** Artifacts are tracked globally
+  ([Game logic](../game/README.md)) rather than per shop, so an artifact sold in
+  one town appears for repurchase in any matching shop or General Store
+  elsewhere.
+- **Pricing & Game Tickets:** Shops buy at 75% (50% if broken) and repair at
+  25%. Total coins spent feeds a deterministic hidden counter that awards a Game
+  Ticket each time it crosses the next threshold.
+- **Sanctums (`shop_sanctum.c`):** `mnSanctumRun` runs Revive, Cure Poison,
+  Repel Evil, and Remove Curse through one shared light-show sequence, differing
+  only in status check and cost.
+- **Inns (`shop_inn.c`):** `mnInnCheckIn` bills per living party member; downed
+  members are neither charged nor healed.
+- **Sunshine's Forge (`shop_forge.c`):** `mnForgeRun` handles Sunshine's smithy
+  in Yallam. Handing over one of 9 forgeable materials rolls a weighted recipe
+  table of 4–7 outputs in `shop_tables.c` (11 rusty weapons map
+  deterministically). The result is rolled on drop-off, stored in
+  `MainRoutineStateWork`, and made ready to buy once you talk to Yallam's
+  innkeeper.
+- **Item picker (`shop_item_picker.c`):** `mnItemPickerRun` handles the
+  full-pack treasure drop prompt and is also reused by Naribwe's fortune teller
+  to inspect one unequipped/removable item.
 
-Three ideas carry the whole folder:
+## File map
 
-- **A shop is a row.** Every shop in the game is one row of the stock table
-  in [`shop_tables.c`](shop_tables.c): its ordinary stock, its rare stock,
-  and its kind. That is the file to open to see or change what a shop sells.
-- **One shop, four voices.** A weapon shop, an armor shop, an item shop and
-  a general store word every line differently, yet the code is written
-  once. Each kind has its own set of the same lines in the same order in
-  the text, and the code asks for "line 12 of this shop's set".
-- **Rare items belong to the world.** An artifact is not owned by the shop
-  that first had it. Each rare item has one counter for the whole game
-  ([Game rules](../game/README.md#rare-item-counters)), and every shop of
-  the right kind sells it while the counter is above zero. A general store
-  sells them of every kind. So a wand sold in one town turns up for sale in
-  another.
-
-Prices are short rules on an item's price: a shop pays three quarters, a
-broken item fetches half, a repair costs a quarter. Buying also adds to a
-hidden tally of coins spent, and a Game Ticket is handed over each time the
-tally passes the next threshold. It looks like luck and is not.
-
-## Sanctums
-
-![At Daila's sanctum the healer welcomes the party and Revive is chosen: the hand starts on Jenna, who is down, moves to Sheba and Felix (`This ally needs no healing.`) and back, and Jenna is revived, the room grey with sparkles](https://alchemy.pascalpixel.com/tla/guides/shop/sanctum.gif)
-
-A priest offers four services, Revive, Cure Poison, Repel Evil and Remove
-Curse, to one party member at a time. All four share one light show, and
-differ only in what they check, what they clear and what they cost
-(`mnSanctumRun`).
-
-## Inns
-
-An inn charges by the guest, and a guest is a party member still standing.
-Each town's inn has its own price for one. A member who is down is not
-charged and not healed (`mnInnCheckIn`).
-
-## The forge
-
-![Felix, a Tear Stone in his bag, talks to Sunshine in Yallam: Yes to his offer, the two walk to the anvil, the forge's screen asks which item needs his attention, the Tear Stone, `It's OK if I work with your Tear Stone?`, Yes, and Sunshine goes to work](https://alchemy.pascalpixel.com/tla/guides/shop/forge.gif)
-
-Sunshine, Yallam's blacksmith, turns materials into equipment. Talk to him
-with a material in the pack and he offers to make something; his counter
-is the selling screen, aimed at your materials (`mnForgeRun`).
-
-The recipes are a table in [`shop_tables.c`](shop_tables.c): an item, then
-up to eight results with a weight each. The nine materials, such as a Tear
-Stone, roll for one of four to seven results; a Tear Stone can come back as
-a Cloud Wand or a Spirit Ring. The eleven rusty weapons each have one sure
-result, and Sunshine asks about them in other words.
-
-The roll happens at the counter, when you hand the material over, and the
-result waits in the game's state. Sunshine works on it until the party
-next goes to Yallam's inn. Talking to the innkeeper across the counter is
-enough, stay or not. Then his wife hands it over, for the item's price.
-
-## The item picker
-
-When the party finds an item and every pack is full, the game asks what to
-drop. The screen it shows is the selling screen with the shopkeeper taken
-away, which is why it lives here (`mnItemPickerRun`). Naribwe's fortune
-teller uses it too, to be shown one of the party's items; it refuses only
-what cannot be taken off.
-
-## Where the code is
-
-`mnShopRun` is the visit's loop, with buying, selling and repairing as its
-three trades in `shop_*.c`, beside the sanctum, the inn, the forge and the
-item picker. [`shop_tables.c`](shop_tables.c) holds the stock table and
-the forge's recipes.
+| File(s)                                                                     | Role                                                                       |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `shop.c`, `shop_internal.h`                                                 | Parent translation unit `#include`ing all `shop_*.c` parts into one object |
+| `shop_run.c`, `shop_buy.c`, `shop_sell.c`, `shop_repair.c`, `shop_cursor.c` | `mnShopRun` loop across Buy, Sell, Artifacts, and Repair                   |
+| [`shop_tables.c`](shop_tables.c), `shop_stock.c`                            | Master shop stock table and Sunshine's Forge recipe/weight tables          |
+| `shop_forge.c`                                                              | `mnForgeRun`: Sunshine's smithy in Yallam                                  |
+| `shop_sanctum.c`, `shop_inn.c`, `shop_item_picker.c`, `stubs.s`             | Sanctum, inn, item picker, and jump-table stubs exported to scene overlays |

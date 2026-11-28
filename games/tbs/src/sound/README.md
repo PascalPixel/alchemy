@@ -1,90 +1,54 @@
 # Sound
 
-Everything you hear goes through one call. Code asks for a sound by its
-number and says nothing else, and the number decides the rest.
+All audio in The Broken Seal goes through a single entry point, `sySoundPlay`
+(`sound.c`): callers pass a numeric sound ID from
+[`include/sounds.h`](../../include/sounds.h), and the ID's range determines
+whether it plays as background music, a jingle, a sound effect, or a control
+command.
 
-## What a sound number means
+## Sound ID ranges and the eight music players
 
-![Isaac checks the chest in Sol Sanctum: `Isaac checked the chest...`, the Small Jewel rises from it with the treasure jingle, and `Isaac got a Small Jewel.`](https://alchemy.pascalpixel.com/guides/front/chest.gif)
+![Isaac opens a chest in Sol Sanctum, playing the treasure jingle over the background music](https://alchemy.pascalpixel.com/guides/front/chest.gif)
 
-There are three kinds of [sound](../../../../docs/tbs/glossary.md#sound), and a number's
-range says which one it is:
+| Range   | Kind                      | Behavior                                                                                                         |
+| ------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `0–79`  | **Music** (`MUS_*`)       | Loops continuously; requesting the track already playing is a no-op so town music carries seamlessly into houses |
+| `80–99` | **Jingle** (`MUS_*`)      | Plays once while ducking BGM to silence, then fades BGM back in automatically                                    |
+| `100+`  | **Sound effect** (`SE_*`) | Plays over music and jingles                                                                                     |
 
-- **Music**, below 80, plays until something changes it. Asking for the
-  music that is already playing changes nothing, which is why a tune
-  carries on as you walk from a town into one of its houses.
-- **A jingle**, 80 to 99, is a short tune that silences the music and then
-  gives it back. Opening a chest plays one.
-- **A sound effect**, from 100 up, plays over both.
+Special sentinel IDs fade BGM out or preserve whatever is playing. Under the
+hood, the driver exposes **8 music players**: 1 for BGM, 1 for jingles, and 6
+shared by sound effects. Each row of `SongTable` pins a sound to a player —
+which is why dialogue voice blips cleanly cut off the previous blip rather than
+overlapping.
 
-A few numbers are not sounds but controls: fade the music out, or keep
-whatever is playing. Every number has a name in
-[sounds.h](../../include/sounds.h), `MUS_` for music and jingles and
-`SE_` for effects, and the one function that takes them all is
-`sySoundPlay` in `sound.c`.
+## Rule-based music selection and jingle fade-back
 
-Two sounds are heard together only if something plays each of them. There
-are eight players, each playing one sound at a time. Music has one, jingles
-have one, and sound effects share the other six. A sound's number also
-fixes its player, and that is the whole reason some sounds cut each other
-off: every blip of a spoken line is on the same player, so each replaces
-the last.
+![Isaac stays at an inn: the screen closes to black, waits for the inn jingle to finish, and opens as town music fades back in](https://alchemy.pascalpixel.com/guides/sound/inn-fanfare.gif)
 
-## How a place chooses its music
+- **Area & battle rules:** Before a scene overlay even loads, `gmMainRoutineRun`
+  scans [`../field/music_rules.s`](../field/music_rules.s) (matching
+  scene/area + optional game flag; first match wins) to pick area music — so
+  Vale's five story tracks are five rules automatically inherited by all of
+  Vale's houses. Special boss fights use
+  [`../field/battle_music.c`](../field/battle_music.c).
+- **VBlank jingle ducking:** Playing a jingle sets the BGM volume target to `0`
+  while letting the music continue running silently. Every VBlank (~60 Hz),
+  volume steps toward its target; when the jingle finishes, BGM swells back in
+  over ~1 second. Because all audio timing runs on VBlank frames rather than
+  game ticks, music keeps exact tempo during slowdown.
 
-Music is not started by a scene's code. When the party arrives somewhere,
-the main routine picks the music from a table of rules before the scene is
-even loaded. A rule names a scene or a whole area, optionally a
-[game flag](../../../../docs/tbs/glossary.md#game-flag), and a sound. The first rule that
-fits wins.
+## MusicPlayer2000 (m4a) and file map
 
-It is the same pattern the field engine uses for cues and exits. Vale
-has five rules, latest first, and between them they tell its whole story:
-silence on the stormy night, then one tune after another as flags are set.
-Because the rules name the area, every house in Vale gets the town's
-answer.
+Under `sound.c` sits Nintendo's GBA SDK driver, **MusicPlayer2000** (`m4a`),
+playing multi-track MIDI sequences (`songs/*.mid`) over pitched 8-bit PCM
+samples (`direct_sound_samples/*.pcm8.wav`) and the four legacy Game Boy tone
+channels, mixed by Camelot's custom **352-sample/frame** IWRAM mixer.
 
-Battles have a short table of their own for the fights with a special tune.
-Every other battle gets the usual one.
-
-## How the music comes back after a jingle
-
-![Isaac stays at an inn: `Welcome to our inn.`, the price of a room and `Would you like to stay?`, Yes, the screen closes to black around him for the night, and `I hope you slept well. Have a nice trip!` Watch how long the screen stays black: it is waiting for the inn's tune to end.](https://alchemy.pascalpixel.com/guides/sound/inn-fanfare.gif)
-
-An inn asks for one sound, its jingle, and never asks for the town's music
-again. The music comes back by itself.
-
-A jingle does not stop the music. It turns its volume to zero and lets it
-play on unheard. The volume has a target, and steps toward it at every
-VBlank. When the jingle is over the target goes back to full, and the
-music swells in over about a second, having moved on as if the band had
-played through the night.
-
-Nothing counts ticks here. All of the sound's timing runs on frames,
-which is why the music keeps its tempo when the picture slows down.
-
-## The sound driver
-
-Under the game's own sound code is the standard driver of the console's
-development kit. To the driver every sound is a song: tracks of notes with
-instructions among them, read a little further at every VBlank. A note
-plays either a sample, a short recording pitched up or down, or a tone on
-one of the console's four built-in tone generators. A mixer adds every
-sounding note together, with a little echo.
-
-The songs and samples are ordinary files you can open, in
-[`games/tbs/sound`](../../sound): each song is a MIDI file, such as
-`songs/mus_village_theme.mid`, and each sample a WAV.
-
-## Where the code is
-
-- `sound.c` here is the game's own layer: `sySoundPlay`, the volume ramps and
-  the music's return.
-- [`games/common/sdk/sound`](../../../common/sdk/sound) is the driver both
-  games build: its C, its handwritten functions and the mixer the game
-  copies into IWRAM.
-- [`system/mixer_render.s`](../system/mixer_render.s) is the one part of that
-  mixer that uses r4 as the system library's functions do, and so is counted
-  as the system library's own.
-- [`games/tbs/sound`](../../sound) holds the songs, the samples and the
-  table that gives each sound its player.
+| Path                                                                                                                                           | Role                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [`sound.c`](sound.c), [`stubs.s`](stubs.s)                                                                                                     | `sySoundPlay`, BGM volume ramps, post-jingle fade-back, and stubs                                                 |
+| [`../../include/sounds.h`](../../include/sounds.h), [`../../include/sound/sound_driver_symbols.h`](../../include/sound/sound_driver_symbols.h) | `MUS_*`/`SE_*` enums, player assignments, and reverb definitions                                                  |
+| [`../system/mixer_render.s`](../system/mixer_render.s), `resident_mixer*.s`                                                                    | Camelot's custom 352-sample/frame IWRAM mixer (`-fcall-used-r4`)                                                  |
+| [`../../../common/sdk/sound/`](../../../common/sdk/sound)                                                                                      | Shared m4a sound driver compiled with `old_agbcc` ([`games/common/sdk/README.md`](../../../common/sdk/README.md)) |
+| [`../../sound/`](../../sound)                                                                                                                  | Editable MIDI songs, WAV samples, voice groups, and `song_table.s`                                                |

@@ -1,58 +1,35 @@
 # Debug scenes
 
-Camelot's developers did not walk from Vale to Venus Lighthouse each time
-they wanted to test something there. Their tools are still on the
-cartridge, behind one switch the finished game never turns on.
+Camelot left its internal test rooms and developer menus intact on The Broken
+Seal's retail cartridge behind one global flag, `DebugMode` (cleared to `0` at
+boot; only an unreachable sprite viewer enables it).
 
-They are worth knowing for two reasons. They show how the game is meant to
-be driven from the inside. And one of them is the best first scene to read.
+## Debug mode tools
 
-## How the debug scenes are reached
+![The TBS debug scene selector opened in Vale, stepping through SPWV00, PLOGV00, WORLD, UTIL, TITLE, MENU, and GET_ITEM](https://alchemy.pascalpixel.com/guides/debug/map-select.gif)
 
-![The debug scene selector opened in Vale. Watch the top line of the window: it starts on `SPWV00`, the developers' code for Vale, and changes at each step down through the scene numbers: `PLOGV00`, `WORLD`, `UTIL`, `TITLE`, then round to `MENU` and `GET_ITEM`. A is pressed there, and the party is taken to that room.](https://alchemy.pascalpixel.com/guides/debug/map-select.gif)
+With `DebugMode` enabled, extra button combinations open three developer menus:
 
-The switch is debug mode, a single value start-up sets to off. With it on,
-three windows open in place of the usual menus when extra buttons are held:
+- **Scene selector (`window/screens_debug.c`):** Lists all 201 scenes by
+  Camelot's internal code (`SPWV00`, `PLOGV00`, `WORLD`, `TITLE`) and entrance
+  ID, jumping there through the exact same mode-transition destination mechanism
+  used by doors.
+- **Flag editor (`window/screens_debug.c`):** Toggleable grid of all 4,096 game
+  flags for jumping to any story state.
+- **Palette editor (`field/field_mode_palette_editor.c`):** Live hardware
+  palette editor.
 
-- The **scene selector** shows a scene and an
-  [entrance](../../../../docs/tbs/glossary.md#entrance), and A goes there. It works
-  because of how the game is built: every mode starts cold, so the
-  selector only has to write a [destination](../../../../docs/tbs/glossary.md#destination)
-  the way a door does and let the current scene end.
-- The **flag editor** shows the game flags as a grid of 0s and 1s to flip.
-  The story is nothing but flags, so flipping them puts the game at any
-  point in it.
-- The **palette editor** changes the colours on screen.
+`DebugMode` also unlocks walk-through-walls, cutscene skipping, single-tick
+freeze/step (`DebugPaused`), one-button battle victory, a sound test, and three
+stub Pause menu labels (`Rough menu`, `Recovery test`, `Restart quest`). Grep
+`games/tbs/src/` for `DebugMode` for a quick tour of every hook.
 
-Debug mode also changes the game itself: walk through walls, skip through a
-cutscene, freeze the game and step it a tick at a time, win a battle with
-one button. Each is a small test of the switch at the place it applies, and
-searching the source for it is a quick tour of where things happen.
+## The three debug overlays (10 test scenes)
 
-A player cannot turn it on. Only two places ever set the switch: start-up,
-which turns it off, and a sprite viewer that turns it on, which nothing in
-the game starts.
+![In a dark debug test room, Isaac talks to Flint and plays the full Djinni capture sequence](https://alchemy.pascalpixel.com/guides/debug/djinn-room.gif)
 
-## The test scenes
-
-![In a test scene, which is drawn all in black, Isaac talks to Flint. Watch the Djinni hop and the lights close in, the same capture the game plays for a Djinni caught on the road, and then the message that says Flint has joined.](https://alchemy.pascalpixel.com/guides/debug/djinn-room.gif)
-
-The last ten of the 201 scenes are the developers' own. Eight are the same
-dark room with four Djinn in it. Talk to one and it joins the party, and
-then the room sets that Djinni's flag back to "not caught", so it is there
-again next time.
-
-That is the whole scene, and it is why
-[test_scenes.c](test_scenes.c) is a good first scene to open. In under 130
-lines it has everything every scene has: who stands where, the table that
-says which script a talk runs, and four scripts of two lines each.
-
-The other two are **Increase item and level** (`level.c`), where the party
-can be given any item and any level, and **Menu test** (`test.c`), a room
-of people who each run one test: a shop, an inn, a message.
-
-## Where the code is
-
-- `test_scenes.c`, `level.c` and `test.c` are the three overlays.
-- The debug windows are in `window/screens_debug.c`, and the palette editor
-  in `field/field_mode_palette_editor.c`.
+| File                             | Scenes                                   | Purpose                                                                                                                                                                                                                                                                                     |
+| -------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`test_scenes.c`](test_scenes.c) | `TEST0`–`TEST7` (8 scenes)               | Dark room with four Djinn that join when talked to and immediately clear their caught flag for re-testing. Under 130 lines — the cleanest minimal scene overlay to read first.                                                                                                              |
+| [`level.c`](level.c)             | `GET_ITEM` (**Increase item and level**) | Room for granting any item or level. International editions add an ability browser, two emote testers, `1.6×` level-editor scaling (vs. `1.7×` in `tbs-ja`), and a different Force test ([How the two games relate](../../../../docs/tla/sequel.md#it-grew-from-the-japanese-broken-seal)). |
+| [`test.c`](test.c)               | `MENU` (**Menu test**)                   | NPCs that each trigger one UI test (shop, inn, sanctum, messages).                                                                                                                                                                                                                          |

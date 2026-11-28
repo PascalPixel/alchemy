@@ -1,116 +1,111 @@
 # How the two games relate
 
-The Lost Age is The Broken Seal's program, grown bigger. Most of its code
-works as the first game's does, and reading the two side by side shows
-more than that: which Broken Seal the sequel grew from, what the first game
-already holds for the second, and what both carry without ever using it.
+Golden Sun: The Lost Age (`tla`) is a direct evolution of Golden Sun: The Broken
+Seal's (`tbs`) codebase. Comparing the two decompilations side by side shows
+both how the engine scaled up for the sequel and concrete clues about how
+Camelot branched and developed the two cartridges.
 
-Everything on this page is read from the code of the two games. It says
-what each one holds, not when or why Camelot made it so.
+Everything on this page comes directly from reading both games' source code —
+what the ROMs actually contain, without speculation.
+
+## Engine differences at a glance
+
+| Subsystem                     | _The Broken Seal_ (`tbs`)                   | _The Lost Age_ (`tla`)                                                                                       |
+| ----------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **ROM size**                  | 8 MB (`0x08000000–0x08800000`)              | 16 MB (`0x08000000–0x09000000`)                                                                              |
+| **Main-image modules**        | 14 fixed-address modules                    | 15 modules (adds Super Lucky Dice)                                                                           |
+| **Resource directory**        | 1,000 rows                                  | 2,048 rows                                                                                                   |
+| **Scenes / Overlays / Areas** | 201 scenes / 96 overlays / 71 areas         | 325 scenes / 114 overlays / 97 areas                                                                         |
+| **Overlay entry table**       | 6 stubs (`scInit`..`scGetExitRegions`)      | 7 stubs (adds `scPrepareMap`)                                                                                |
+| **Overlay C optimization**    | `-O2` across all game C                     | `-Os` for overlay-only C, `-O2` for main image                                                               |
+| **Event table (`EventBuf`)**  | 20 slots; tick `0xC80`, VBlank `0x480`      | 24 slots; tick `0x480`, VBlank `0xC80`                                                                       |
+| **`sySynch()` stack**         | Relocates stack to fixed IWRAM address      | Runs events directly on caller's stack                                                                       |
+| **Heap slot access**          | Linked `HeapSlots[64]` array + macros       | Fixed-address typed struct `RamHeapSlots->fieldState`                                                        |
+| **Flash save layout**         | 3 files × 2 parts × 4 KB (10 spare sectors) | 3 files × 1 copy × 12 KB (2 spare 3-sector slots)                                                            |
+| **Party & Battle**            | 4 fighters; 380 formations; 16 summons      | 8-member roster (4 front + 4 reserve); 660 formations; 29 summons (13 multi-element)                         |
+| **Battle effects**            | 2D sprites/particles on 128×128 canvas      | Adds IWRAM 3D software-rasterized polygon models                                                             |
+| **Field engine**              | 3 metatile grids; battle before step/push   | 4 metatile grids; `fdActorMoveWithCarriers`; step/push before battle; 12 new field Psynergies; Lemurian Ship |
+| **UI & Shops**                | 12 windows (JA) / 8 (intl); 3 shop kinds    | 12 windows (all editions); adds General Stores & Sunshine's Forge                                            |
+| **Audio mixer**               | 352 samples/frame; IDs `0–699`              | 528 samples/frame; adds `700+` BGM & SFX player fallback                                                     |
+| **Minigames**                 | Lucky Dice, Lucky Wheels (Tolbi)            | Lucky Dice, Lucky Wheels, Super Lucky Dice (Contigo)                                                         |
 
 ## It grew from the Japanese Broken Seal
 
-The clearest sign is a test room. **Increase item and level** is one of the
-developers' [debug scenes](../../games/tla/src/debug/README.md), and it is in both games.
-The Broken Seal has it in two forms. In the Japanese edition there are four
-testers, the level editor is drawn at 1.7 times its size, and casting Force
-at the portrait browser runs a small motion test. The
-[international editions](glossary.md#editions) add an ability browser and
-two testers for emotes, draw the level editor at 1.6 times, and give Force
-a different test. Every edition of The Lost Age has the Japanese room
-([level.c](../../games/tla/src/debug/level.c), and
-[The Broken Seal's](../../games/tbs/src/debug/level.c)).
+Two pieces of code show clearly that _The Lost Age_ forked from the **Japanese**
+build of _The Broken Seal_ rather than the later international builds:
 
-The spring game says the same from the other side. The Japanese Lost Age
-writes Lemuria's spring the way the Japanese Broken Seal writes Tolbi's:
-one loop around the choice of coin or medal and the toss. The international
-editions of both games write it another way
-([lemuria_spring.c](../../games/tla/src/scene/lemuria_spring.c) and
-[tolbi_games.c](../../games/tbs/src/scene/tolbi_games.c)). The Japanese Lost Age
-also takes the coin or medal as soon as it is chosen, so backing out of the
-toss loses it. No edition of The Broken Seal does that, and The Lost Age's
-international editions take it only once the toss is confirmed.
-
-In both places the Japanese Lost Age has the Japanese Broken Seal's
-version. The test room never changed again. The spring was rewritten for
-The Lost Age's international editions, much as it had been for The Broken
-Seal's.
+- **The debug level/item room (`debug/level.c`):** _The Broken Seal_ ships two
+  versions of **Increase item and level**. The Japanese edition has 4 tester
+  NPCs, scales the level editor at `1.7×`, and binds Force on the portrait
+  browser to a small motion test. TBS's international editions add an ability
+  browser and 2 emote testers, change the scale to `1.6×`, and change Force's
+  test. **Every** edition of _The Lost Age_ contains the Japanese TBS room
+  unchanged ([TLA `level.c`](../../games/tla/src/debug/level.c),
+  [TBS `level.c`](../../games/tbs/src/debug/level.c)).
+- **The Lucky Spring minigame:** Japanese TLA implements Lemuria's spring
+  ([`lemuria_spring.c`](../../games/tla/src/scene/lemuria_spring.c)) with the
+  same single-loop structure as Japanese TBS's Tolbi spring
+  ([`tolbi_games.c`](../../games/tbs/src/scene/tolbi_games.c)), whereas the
+  international editions of both games rewrite the flow separately. (Japanese
+  TLA also deducts the coin/medal immediately on selection so backing out loses
+  it — a bug absent in TBS and fixed in international TLA builds.)
 
 ## What The Broken Seal already holds
 
-The Broken Seal knows all eight party members. Its character ids run from
-Isaac to Piers, and each of the eight has a portrait slot
-([character_ids.h](../../games/tbs/include/game/character_ids.h)). Felix, Sheba and
-Piers have empty rows in its table of growth curves, starting levels and
-equipment. Jenna's row is filled, with other numbers than The Lost Age
-gives her: she would start at level 1, not 5
-([character_table.c](../../games/tbs/src/game/character_table.c), and
-[The Lost Age's](../../games/tla/src/game/character_table.c)).
+- **All eight playable characters:** TBS's
+  [`character_ids.h`](../../games/tbs/include/game/character_ids.h) already
+  defines IDs and portrait slots from Isaac through Piers. Felix, Sheba, and
+  Piers have empty growth/starting-gear rows in TBS's
+  [`character_table.c`](../../games/tbs/src/game/character_table.c), while Jenna
+  has a populated row with early stats (starting at level 1 rather than TLA's
+  level 5 — compare
+  [TLA `character_table.c`](../../games/tla/src/game/character_table.c)).
+- **Unused battle effects activated in TLA:** TBS's effect table contains an
+  unreferenced leap-and-sparks handler (`btEffectRunUnusedSevereBlowLeap` in
+  [`battle_effect_thrash.c`](../../games/tbs/src/battle_effect/battle_effect_thrash.c))
+  while TBS's Severe Blow plays a generic casting impact; in TLA, that leap _is_
+  Severe Blow
+  ([TLA `battle_effect_thrash.c`](../../games/tla/src/battle_effect/battle_effect_thrash.c)).
+  Likewise, TBS's
+  [`battle_effect_casting_impact.c`](../../games/tbs/src/battle_effect/battle_effect_casting_impact.c)
+  checks for an impact kind nothing in TBS requests, which TLA abilities later
+  use.
 
-One battle effect is in The Broken Seal's table with no ability to play
-it: the user leaps at the target and sparks burst beneath it
-(`btEffectRunUnusedSevereBlowLeap`, in
-[battle_effect_thrash.c](../../games/tbs/src/battle_effect/battle_effect_thrash.c)).
-The Broken Seal's Severe Blow plays a
-[casting impact](../../games/tla/src/battle_effect/README.md#effect-families) instead. In
-The Lost Age, Severe Blow is the leap
-([battle_effect_thrash.c](../../games/tla/src/battle_effect/battle_effect_thrash.c)). The
-Broken Seal's casting impacts also test for one kind of impact that nothing
-in that game ever asks them for, and The Lost Age's do get asked for it
-([battle_effect_casting_impact.c](../../games/tbs/src/battle_effect/battle_effect_casting_impact.c)).
+## What both games keep unused
 
-## What both keep and never use
+- **Shared unused battle effect:** Neither game assigns
+  `btEffectRunUnusedTriangleStrike` (Bind's animation without its Djinni,
+  finishing with a charge at the first target) to any ability
+  ([TLA `battle_effect_bind.c`](../../games/tla/src/battle_effect/battle_effect_bind.c),
+  [TBS `battle_effect_bind.c`](../../games/tbs/src/battle_effect/battle_effect_bind.c)).
+- **Identical untouched stack buffers:** Three functions allocate identical
+  unused stack arrays in both ROMs: `btLinkBattleSyncTurn` (20 bytes),
+  `fdLuckyDiceRun` (32 bytes), and `fdPsynergyMove` when cast with no target (12
+  bytes).
+- **One cleanup in TLA:** TBS's `syUnitGet`
+  ([`game_units.c`](../../games/tbs/src/game/game_units.c)) reads its caller's
+  return address and discards it; when Camelot moved `syUnitGet` and
+  `syGameFlag*` into TLA's system module
+  ([`system_flags.c`](../../games/tla/src/system/system_flags.c)), that dead
+  read disappeared.
 
-Some of what the games carry unused is the same in both. No ability in
-either game plays the triangle strike, Bind's effect without its Djinni,
-ending in a run at the first target (`btEffectRunUnusedTriangleStrike`,
-in [battle_effect_bind.c](../../games/tla/src/battle_effect/battle_effect_bind.c) and
-[The Broken Seal's](../../games/tbs/src/battle_effect/battle_effect_bind.c)).
+## Same architecture, different codegen
 
-Three functions set aside room on the stack that they never touch, the same
-amount in both games: the link battle's handshake after each turn, 20 bytes
-(`btLinkBattleSyncTurn`), Lucky Dice, 32 (`fdLuckyDiceRun`), and Move cast
-with no target, 12 (`fdPsynergyMove`).
-
-Once it runs the other way. The Broken Seal's `syUnitGet`, which finds a
-fighter's [unit](glossary.md#unit), reads the address it was called from
-and never uses it
-([game_units.c](../../games/tbs/src/game/game_units.c)). The Lost Age's does not
-read it ([system_flags.c](../../games/tla/src/system/system_flags.c)).
-
-## The same idea, reached another way
-
-Both games keep each part's [state](glossary.md#state) in a
-[heap slot](glossary.md#heap-slot). The Broken Seal's code finds the slots
-through a table it links by name, `HeapSlotsWork`, and the field's state is
-`FieldStateWork`, one of its entries. The Lost Age keeps its slots at a fixed
-address and reads them as the fields of one struct,
-`RamHeapSlots->fieldState`, in 384 of its source files. So a function that
-does the same thing in both games is often written, and compiled,
-differently in each.
-
-## Time passes the same way
-
-Both games keep their tick loop inside `sySynch()` and run a short list of
-[events](glossary.md#event) from it
-([the system library](system.md#waiting-and-events)).
-The differences are small, and each can be read in
-[system_frame.c](../../games/tla/src/system/system_frame.c) beside
-[The Broken Seal's](../../games/tbs/src/system/system_frame.c).
-
-- The list holds 24 events, where The Broken Seal's holds 20.
-- The Broken Seal's `sySynch()` moves the stack to a fixed spot before it runs
-  the events and puts it back after. The Lost Age's runs them on the
-  caller's stack.
-- The two passes have changed numbers. An event's pass is the high byte of
-  its priority. The Broken Seal's `sySynch()` runs the events whose high byte
-  is 12 and its VBlank handler those with 4. The Lost Age's `sySynch()` runs
-  the 4s and its handler the 12s. The list is sorted highest first, so here
-  the handler's events come first, and the handler stops at the first event
-  of the other pass.
-- The field keeps one event more. Actors that ride other actors are moved by
-  `fdActorMoveWithCarriers`, at rank 10, and the actors' own event ranks 11
-  to run before it ([Field code](../../games/tla/src/field/README.md#the-fields-events)).
-- The field answers a battle request after a step and a push, where The
-  Broken Seal answers it before them
-  ([Field code](../../games/tla/src/field/README.md#the-twelve-requests)).
+- **Heap slot indirection:** Both games cache subsystem states in 62
+  [heap slots](glossary.md#heap-and-heap-slots). TBS looks them up through a
+  linked array, `HeapSlots` (with macros like `FieldStateWork`); TLA puts them
+  at a fixed address cast to `RamHeapSlots` (e.g., `RamHeapSlots->fieldState`,
+  used across nearly 400 files). Logically identical functions therefore often
+  compile to quite different instructions across the two games.
+- **Tick & event refinements** (compare
+  [TLA `system_frame.c`](../../games/tla/src/system/system_frame.c) beside
+  [TBS `system_frame.c`](../../games/tbs/src/system/system_frame.c)): TLA
+  expands `EventBuf` from 20 to 24 slots, drops `sySynch()`'s IWRAM stack
+  relocation, swaps `EVENT_PASS_TICK` (`0x480`) and `EVENT_PASS_VBLANK`
+  (`0xC80`) so VBlank callbacks sort first, adds `fdActorMoveWithCarriers` at
+  rank `+10` (bumping `fdActorUpdateAllOnField` to `+11`), and services field
+  step/push requests before random battles.
+- **Compiler indirect calls:** TLA compiles with `-mtune=gba` and emits inline
+  4-byte indirect calls (`mov lr, rN` + half-`bl`), eliminating TBS's manual
+  `ip`-return helper macros and allowing Thumb routines like
+  `syMatrixBuildLookAt` to cache function pointers in `r9–r11`.

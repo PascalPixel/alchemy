@@ -1,11 +1,13 @@
-# What both games share
+# Shared Code (`games/common/`)
 
-Only the development kit's code lives here, in [`sdk/`](sdk/README.md): the
-flash library and the sound driver. Everything else, even a file both games
-have byte for byte, stays in each game's own folder.
+Only Nintendo's GBA development kit libraries live here, inside
+[`sdk/`](sdk/README.md): the flash save library and the MusicPlayer2000 (`m4a`)
+sound driver. All of Camelot's own code — even files that are byte-for-byte
+identical between The Broken Seal and The Lost Age — stays inside each game's
+own directory (`games/tbs/` or `games/tla/`).
 
-Each edition builds its own objects from these files, under
-`out/<edition>/obj/games/common/`, and the game's linker script places each
-one where that game's cartridge has it. The build searches `games/common`
-after the game's own `include/`, so a game's file includes a kit header by its
-path under here (`#include "sdk/flash.h"`).
+Each edition compiles `games/common/` into its own object files under
+`out/<edition>/obj/games/common/`, and each game's linker script places them at
+that cartridge's exact ROM addresses. Because the build searches `games/common`
+after `games/<game>/include`, game source files include SDK headers as
+`#include "sdk/flash.h"` or `#include "sdk/sound_driver.h"`.

@@ -1,174 +1,83 @@
 # Battles
 
-This folder is the battle mode: one fight from its opening curtain to
-its spoils. [Battle](../../../../docs/tbs/battle.md) gives the shape. This page follows a
-fight in order and says which file does each part.
+This folder implements The Broken Seal's battle mode (`btRun`): formation
+spawning, turn ordering, enemy AI, action building/staging/resolution, the
+concurrent playback queue, zoomed battle background rendering, spoils,
+auto-battle, and link-cable battles. For the high-level flow, see
+[Battle](../../../../docs/tbs/battle.md).
 
-## Starting a battle
+## Starting a battle and turns
 
-![A battle opens: the curtain parts on a Lizard King, a Harridan and two Stone Soldiers, each announced one after another, `Lizard King appeared!`, `Harridan appeared!`, `Stone Soldier1 appeared!`, `Stone Soldier2 appeared!`, and the command menu comes up on Fight](https://alchemy.pascalpixel.com/guides/battle/opening.gif)
+![A battle opens in The Broken Seal as a Lizard King, a Harridan, and two Stone Soldiers are announced before the command menu appears](https://alchemy.pascalpixel.com/guides/battle/opening.gif)
 
-A battle is handed one number, a [formation](../../../../docs/tbs/glossary.md#formation).
+A battle starts from a single
+[formation](../../../../docs/tbs/glossary.md#formation) ID (`formations.c`, 380
+rows). Each formation specifies up to five enemy species with min/max spawn
+counts (`battle_formation.c`, `battle_setup.c`), hydrating each enemy into a
+`UNIT` from `EnemyDefinitions`.
 
-### The enemies of a formation
+### Turns
 
-A formation lists up to five kinds of enemy, each with a fewest and a most.
-Every kind comes its fewest number of times, then each gains a random
-number more while there is room. So one formation is a family of line-ups,
-not one. Each enemy becomes a unit filled in from its row of the enemy
-table. It is `battle_formation.c` and `battle_setup.c`.
+![One turn against a Lizard King, a Harridan, and two Stone Soldiers acted in Agility order](https://alchemy.pascalpixel.com/guides/battle/turn-order.gif)
 
-## Turns
+`battle_turn.c` collects party commands (putting placeholder actions for
+asleep/stunned members so their status message prints in turn order), rolls
+enemy actions from each enemy's weighted 8-move table (`battle_enemy_ai.c`),
+sorts by Agility (plus small party jitter and high-priority overrides like
+Defend or protective Djinn), and plays top to bottom.
 
-![A turn against a Lizard King, a Harridan and two Stone Soldiers: Ivan, Isaac and Mia attack the Harridan one after another, Garet defends, the Stone Soldiers cast Blast and Mad Blast, and the Lizard King casts High Impact, and its Attack rises](https://alchemy.pascalpixel.com/guides/battle/turn-order.gif)
+- **Enemy empty-item quirk (`battle_enemy_ai.c`):** If an enemy rolls an item
+  move while holding no items, it receives `ABILITY_CANT_USE` (`509`), which the
+  item path indexes as inventory slot `509` (far past the unit's 15 slots). For
+  enemy slots 0–2 that lands inside another enemy's empty inventory; for slots
+  3–4 (only Rat Fighters in Ape/Grub/Orc formations ever hit this), it reads
+  past the enemy unit array (zeroes or a Claymore when measured), and either way
+  the enemy safely defends.
 
-A turn is written down before it is played. Each action is brief: who
-acts, the command, where it is aimed, and a priority to sort by. Then the
-list is sorted and played from the top (`battle_turn.c`).
+## Building, staging, resolving, and playback
 
-### The party's commands
+![Isaac attacks and his Swift Sword unleashes Sonic Smash](https://alchemy.pascalpixel.com/guides/battle/unleash.gif)
 
-The menu asks each party member still standing for an action. One who is
-asleep or stunned is not asked, but an action is still written for them
-with no command in it, and their place in the order is when the player
-reads why they did nothing.
+![Ivan casts Plasma at Garet, Isaac, and Mia while damage messages stream one target at a time via the playback queue](https://alchemy.pascalpixel.com/abilities/plasma.gif)
 
-Enemies choose at random from a list of eight moves in their row of the
-enemy table, weighted by a habit, such as favouring the start of the list
-(`battle_enemy_ai.c`).
+### How outcomes reach the screen
 
-A move marked for an item uses the first item the enemy holds. An enemy
-that holds none is given the ability Can't Use, but an item command reads
-that number as an inventory slot, slot 509, far past the unit's own
-twelve. What lies there is never a usable item: for the first three
-enemies it is an empty slot of another enemy, and for the others it is
-memory past the enemy units that held nothing or the Claymore whenever it
-was measured. Either way the enemy defends. Of the enemies that come here,
-only a Rat Fighter stands that far along, fourth or fifth in its formations
-with Apes, Grubs or Orcs.
+1. **Build (`battle_action.c`, `battle_targeting.c`):** Translates the command
+   into a final ability ID (rolling weapon unleashes up front), determines all
+   targets along the line (`range` 1 = single target; each step more fans
+   outward), and rolls dodge/crit checks.
+2. **Stage (`battle_staging.c`):** Plays attacker movement, cast glow,
+   announcement, and launches the ability's
+   [battle effect](../battle_effect/README.md) at the sync tick.
+3. **Resolve (`battle_ability.c`):** Resolves each target in 7 steps immediately
+   in memory (snapshot + distance falloff + elemental Power/Resist → Djinni
+   weakness-kill bonus & hit check → ally summoning → special modifiers like
+   Ground/Torch/Severe Blow/Psy Drain → primary damage/healing by ability kind →
+   added effects like status/buffs/Break/revival → 25% wake-on-damage, stat
+   recalc, Haunt recoil) while queueing visual reactions into
+   `battle_playback_queue.c`.
+4. **Playback (`battle_playback.c`):** Once the battle effect calls
+   `btPlaybackStart`, a tick-pass event drains the queued flinches, HP bar
+   drops, and messages concurrently while the effect finishes drawing. Damage
+   lines end in `!!!` for the target's weakest element and `.` for its
+   strongest.
 
-Priority is Agility, with a little luck added for party members. A few
-things jump the queue by having their priority raised past any Agility,
-which is how a guarding Djinni always goes first.
+## Rendering, spoils, and file map
 
-## Building an action
+![A random battle in Goma Cave pulled apart into its background layers and sprite layers](https://alchemy.pascalpixel.com/guides/battle/layers-3d.gif)
 
-Just before a unit acts, its brief action is turned into a full
-description, the action run: the ability, everyone it reaches, and every
-roll that affects how it will look (`battle_action.c`, `battle_targeting.c`).
+![A random battle in Goma Cave ends and experience and coins are awarded](https://alchemy.pascalpixel.com/guides/battle/won.gif)
 
-### Commands and ability ids
-
-Everything a unit can do is an ability, a row of the ability table, known
-by its row number. The command decides which ability the action carries:
-Attack is the ability Attack unless the weapon unleashes, Psynergy is the
-one chosen, an item is the item's ability, and so on. After this point the
-battle no longer cares which menu the action came from.
-
-Reach is counted in places along a side's line. A range of 1 is the unit
-aimed at, and each point more adds a place on either side.
-
-### Staging and announcement
-
-How an action is shown is its [staging](../../../../docs/tbs/glossary.md#staging). Most
-abilities are staged by what they are: an Attack is a run and a blow,
-anything that costs PP is a cast, an item is raised. The rest name a
-staging of their own in a table.
-
-## Staging an action
-
-![Isaac attacks and his sword unleashes: `Isaac's Swift Sword lets out a howl! Sonic Smash!`, and a burst of light strikes Ivan](https://alchemy.pascalpixel.com/guides/battle/unleash.gif)
-
-Staging is the part the player watches, in `battle_staging.c`: the attacker's
-run and leap, the caster's raised hand and glow, a summon taking the whole
-screen while the rest of its side fades out. It starts the ability's
-battle effect at the right moment, so that a leap and its blow meet.
-
-## How outcomes reach the screen
-
-![Ivan casts Plasma at Garet, Isaac and Mia: lightning bursts over them, and the damage lines follow one target at a time, first Garet's, then Isaac's, then Mia's.](https://alchemy.pascalpixel.com/abilities/plasma.gif)
-
-Working out what an ability does to a target takes no time. Its HP drops
-in a single tick. What takes time is the showing: the flinch, the number,
-the line of text waiting for a button.
-
-So the two are split. Resolving changes the numbers at once and leaves
-behind a list of things to show. An event plays that list a little each
-tick, while the battle effect goes on drawing. That is how lightning and
-text share the screen, and it is `battle_playback.c` and `battle_playback_queue.c`.
-
-## How an ability resolves
-
-For each target in turn, the rules decide the damage or healing and
-whether the ability's added effect, such as sleep or poison, takes hold
-(`battle_ability.c`). Nothing is shown while this happens: each step queues the
-names, numbers, messages and reactions that playback then shows in order,
-while the units themselves change at once.
-
-A target is settled in seven steps:
-
-1. A copy of the target as it was, its distance from the place aimed at,
-   how well it resists the element, and the user's Power in it.
-2. For a Djinni striking a weakness, the roll for the Djinn bonus, which
-   gives more coins and experience for an enemy it fells; then whether
-   the effect lands at all.
-3. Calling an ally: an enemy calls another into an empty place.
-4. The effects that change how damage works: Ground, Torch, Severe Blow,
-   instant death, a self-destruct, Psy Drain.
-5. The damage or healing, by the ability kind.
-6. The added effect: cures, healing, stat changes, revival, statuses,
-   drains, Break, the curse, guards.
-7. Waking a sleeping target that took damage, one time in four, the
-   stats worked out again, and a haunted user's share of what it took.
-
-### The ability kind
-
-Every ability has a power, and its kind says what the power means. For an
-attack kind it is added to an ordinary blow, so the user's Attack counts.
-For a damage kind the Attack does not come into it, only the user's Power
-in the ability's element. Healing and the rest have kinds of their own.
-The sums are in [Game rules](../game/README.md#battle-arithmetic).
-
-### The element multiplier
-
-Each unit has a Power and a Resist in each element, and the gap between
-the user's Power and the target's Resist scales the result. The damage
-line tells the player: it ends in three exclamation marks when the element
-is the one the target resists worst, and a full stop when it is the one it
-resists best.
-
-An ability that reaches several targets also falls off with distance from
-the one aimed at.
-
-## The end of an action and of a turn
-
-After each action the things it leaves behind are settled and everyone
-returns to their spot. After each turn the lasting effects are counted
-down (`battle_turn_end.c`).
-
-## The end of the battle
-
-![In Goma Cave, Ivan's Magic Rod unleashes Murk on a Skeleton, which falls asleep; Isaac and Garet attack it until `Ghost's party goes down!`, and the experience and coins are handed out](https://alchemy.pascalpixel.com/guides/battle/won.gif)
-
-A win gives experience to every party member still standing, then coins,
-then items, each level gained shown as it happens (`battle_spoils.c`). Then the
-battle writes its result, and the main routine decides where the party
-goes.
-
-## The zoomed battlefield
-
-![A random battle in Goma Cave with its background layers and sprites pulled apart and spread one behind another, in the order the hardware stacks them.](https://alchemy.pascalpixel.com/guides/battle/layers-3d.gif)
-
-The battlefield is one flat picture on the layer the console can zoom, and
-the camera is that layer's zoom and slide. The picture is larger than the
-layer can hold, so it is kept as an upper and a lower half, and the layer
-is switched from one to the other partway down the screen as it is drawn
-(`battle_background.c`).
-
-## The other files
-
-- `battle_transition.c` is the opening: the curtain, or the storm on Venus
-  Lighthouse.
-- `battle_auto_battle.c` builds and plays actions without the command menu.
-- `battle_link.c` is a battle against another console: the parties exchanged and
-  the handshake each turn.
+- **Zoomed backdrop (`battle_background.c`):** Switches between upper and lower
+  halves of the 256×120 affine backdrop mid-frame so the camera can zoom and
+  orbit smoothly.
+- **Spoils & other modes:** `battle_spoils.c` distributes XP, level-ups, coins,
+  and drops; `battle_transition.c` runs the battle curtain and Venus Lighthouse
+  storm intros; `battle_auto_battle.c` plays scripted/automatic turns;
+  `battle_link.c` exchanges parties and syncs the battle RNG once per turn over
+  the link cable.
+- **Structure:** [`battle.c`](battle.c) is the parent translation unit
+  `#include`ing all `battle_*.c` parts in ROM order, paired with lookup tables
+  (`formations.c`, `ability_staging.c`, `battle_tables.c`, `battle_sprites.c`,
+  `battle_unit_tables.c`, `debug_parameter_sets.c`) and `stubs.s`. Combat math
+  lives in [The game logic](../game/README.md).

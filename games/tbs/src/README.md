@@ -1,133 +1,94 @@
 # The Broken Seal's source
 
-This page is for finding things. Everything is under `games/tbs`: `src/`
-is the code, the pictures and the maps, `include/` is the names,
-`text/` is every line the game can show, and `sound/` is the music.
+Use this page to locate anything inside `games/tbs/`: `src/` holds the C,
+assembly, maps, and PNGs; `include/` holds headers and ID enums; `text/` holds
+the `.po` message catalogs; and `sound/` holds MIDI songs and WAV samples.
 
 ## Finding the code for something in the game
 
-Start from the text. Every line the game shows has a name, and the name
-leads to the code that shows it.
+The fastest way into the codebase is **starting from in-game text**: every
+dialogue line, menu option, and battle message has a unique symbol name.
 
-1. Search [`text/en.po`](../text/en.po) for a few words of the line. Its
-   entry opens with its name, such as `MsgValeYouGuysAreSoLuckyGaret`.
-2. Search the source for that name. It turns up in the scene that uses it:
+1. Search [`text/en.po`](../text/en.po) for a few words of the line to find its
+   ID (e.g. `MsgValeYouGuysAreSoLuckyGaret`).
+2. Grep `games/tbs/src/` for that symbol — it points straight to the cue table
+   or C function that uses it:
 
    ```c
    { CUE_TALK, ACTOR_GARETS_SISTER, CONDITION_ALWAYS, MSGNO(MsgValeYouGuysAreSoLuckyGaret) },
    ```
 
-That works for anything with words in it, menus and battle lines included.
-For the rest:
+For non-text lookups:
 
-| To find | Open |
-| --- | --- |
-| a town's people, lines and scripts | its file in `src/scene/`, such as [vale.c](scene/vale.c) |
-| the inside of a house | follow the door: the town's exit row names the scene, such as `CottageRoomsC` |
-| what an item, ability, enemy, class or Djinni is | its row in a `src/game/*_table.c` |
-| what a shop sells | [src/shop/shop_stock.c](shop/shop_stock.c) |
-| how an ability looks | its `battle_effect_*.c` file in `src/battle_effect/`, whose opening comment lists the abilities it draws |
-| a picture | a PNG under `src/graphics/` |
-| a tune | a MIDI file under [`sound/songs`](../sound/songs) |
-| a map | `src/map/<place>/`, a folder of tables named for the scene or place that uses it ([Maps](map/README.md#finding-a-scenes-map)) |
-| the name of a flag, sound, scene, item or sprite | a header in `include/`: `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `sprite_ids.h` |
-
-To read the game in the order it runs, start at `syInit` in
-[system_start_up.c](system/system_start_up.c), which hands over to the main
-routine in [game/main_routine.c](game/main_routine.c).
+| Looking for                                          | Open                                                                                                                                    |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Program entry point                                  | `syInit` in [`system/system_start_up.c`](system/system_start_up.c) → `gmMainRoutineRun` in [`game/main_routine.c`](game/main_routine.c) |
+| A town or dungeon's people, cues, and scripts        | Its overlay under `src/scene/`, e.g. [`vale.c`](scene/vale.c)                                                                           |
+| A building interior                                  | Follow the town's exit row to its rooms map overlay (e.g. `CottageRoomsA`)                                                              |
+| Item, ability, enemy, class, Djinni, or summon stats | `src/game/*_table.c`                                                                                                                    |
+| What a shop sells                                    | [`src/shop/shop_stock.c`](shop/shop_stock.c)                                                                                            |
+| An ability's battle animation                        | `src/battle_effect/battle_effect_*.c` (each file's opening comment lists the abilities it draws)                                        |
+| A map's tiles, collision shapes, and behaviors       | `src/map/<place>/` ([Maps](map/README.md))                                                                                              |
+| A sprite, tileset, backdrop, or UI image             | Indexed PNG under `src/graphics/` ([Graphics](graphics/README.md))                                                                      |
+| A music track or sound effect                        | MIDI file under [`sound/songs`](../sound/songs)                                                                                         |
+| IDs for flags, sounds, scenes, items, or sprites     | `include/{flags,sounds,scene_ids,item_ids,sprite_ids}.h`                                                                                |
 
 ## What each folder holds
 
-A place, and walking around it
-([the field engine](../../../docs/tbs/field.md)):
+- **System & media** ([The system library](../../../docs/tbs/system.md))
+  - `system/` — Boot, `sySynch()`, event scheduler, bump heaps, OAM/VRAM,
+    overlays, flash saving, link cable, ROM header, and resource directory
+    ([System library code](system/README.md)).
+  - `sound/` — `sySoundPlay`, BGM ramps, and jingle fade-back over the shared
+    SDK driver in [`games/common/sdk`](../../common/sdk/README.md)
+    ([Sound](sound/README.md)).
+  - `graphics/` — Indexed PNGs and `.tsv` tables for sprites, monsters,
+    tilesets, battle backgrounds, effects, fonts, and UI
+    ([Graphics](graphics/README.md)).
+  - `debug/` — Developer test overlays ([Debug scenes](debug/README.md)).
+- **Field engine** ([Field](../../../docs/tbs/field.md))
+  - `field/` — `fdModeRun`, actors and `SC_*` scripts, movement/collision, field
+    Psynergy, World Map, random encounters, Lucky Dice, and Lucky Wheels
+    ([Field code](field/README.md)).
+  - `scene/` — Per-place scene overlays and `shared/` helpers
+    ([Scenes](scene/README.md)).
+  - `map/` — Per-map `.tsv` grids, shapes, treasure spots, tile animations, and
+    blend scripts ([Maps](map/README.md)).
+- **Battle & game logic** ([Battle](../../../docs/tbs/battle.md))
+  - `battle/` — `btRun`, 380 formations, turns, enemy AI, staging/resolution,
+    playback queue, and spoils ([Battles](battle/README.md)).
+  - `battle_effect/` — Battle animation handlers, canvas transfer, and assembly
+    blitters ([Battle effects](battle_effect/README.md)).
+  - `game/` — `gmMainRoutineRun`, RPG data tables, `UNIT` stat recalculation,
+    classes/Djinn, game flags, and battle arithmetic
+    ([The game logic](game/README.md)).
+- **Menu engine** ([The menu engine](../../../docs/tbs/interface.md))
+  - `window/` — Window animation/typing event, Huffman decoder, Pause menu,
+    saving UI, and shared battle/debug screens ([Windows](window/README.md)).
+  - `menu/` — Field menu (Psynergy, Djinn, Item, Status), title intro, and
+    ending credits ([Menus](menu/README.md)).
+  - `shop/` — Shops, sanctums, inns, and the full-pack item picker
+    ([Shops](shop/README.md)).
 
-- `scene/` is each place's people, lines and scripts
-  ([Scenes](scene/README.md)).
-- `field/` is the code that runs any place, with Lucky Dice and Lucky
-  Wheels ([Field code](field/README.md)).
-- `map/` is the ground each place is drawn on ([Maps](map/README.md)).
+## How files map to the ROM
 
-A fight ([the battle engine](../../../docs/tbs/battle.md)):
-
-- `battle/` is the fight itself ([Battles](battle/README.md)).
-- `battle_effect/` is what each ability looks like
-  ([Battle effects](battle_effect/README.md)).
-- `game/` is the game logic, the tables and the rules that read them
-  ([The game logic](game/README.md)).
-
-What the player reads ([the menu engine](../../../docs/tbs/interface.md)):
-
-- `window/` is the boxes and their text ([Windows](window/README.md)).
-- `menu/` is the field menu's screens, the title intro and the credits
-  ([Menus](menu/README.md)).
-- `shop/` is shops, sanctums and inns ([Shops](shop/README.md)).
-
-What everything stands on
-([the system library](../../../docs/tbs/system.md)):
-
-- `system/` is the system library: start-up, the main routine, the tick,
-  events and saving ([its code](system/README.md)).
-- `sound/` is the sound code ([Sound](sound/README.md)).
-- `graphics/` is every picture ([Graphics](graphics/README.md)).
-- The development kit's code, the sound driver and the SDK's flash
-  library, is one copy both games build, in
-  [`games/common/sdk`](../../common/sdk/README.md); the cartridge's own
-  parts belong to the system library ([The Game Pak](system/README.md)).
-- `debug/` is the developers' test scenes
-  ([Debug scenes](debug/README.md)).
-
-## How the files are cut
-
-The layout follows the cartridge, which explains a few things that look
-odd at first.
-
-### Modules and folders
-
-The always-loaded code lies in fourteen
-[modules](../../../docs/tbs/glossary.md#module), each with a fixed start
-([The Game Pak](system/README.md#why-the-main-image-is-cut-into-modules)).
-Each large module is a folder. A small one sits in the folder it belongs
-with: the credits and the title intro are modules of their own and live in
-`menu/`.
-
-### Objects and parts
-
-Inside a file, functions keep the order they have on the cartridge, so
-neighbours in a file are neighbours in the ROM.
-
-Some files would be far too long to read: the battle engine's file runs to
-about 13,000 lines. Such a file is written as parts, each holding one group
-of functions, named for the file they belong to: `battle/battle.c` is a
-guide to its parts followed by a list of them, and the code is in
-`battle/battle_run.c`, `battle/battle_turn.c` and the rest beside it. A
-part is never built on its own; the file that lists it includes it at its
-place, and the guide at the top of that file is the place to start.
-
-### Overlays
-
-A scene's code is in an [overlay](../../../docs/tbs/glossary.md#overlay),
-loaded when the party arrives
-([the system library](../../../docs/tbs/system.md#overlays)). Each overlay
-is one `.c` file in `scene/` or `debug/`, and one file often holds several
-scenes that belong together. Every one links the same entry table,
-`scene/entry.s`; the build writes each overlay's import table from one list,
-`system/overlay/imports.inc`.
-
-### Headers
-
-[`include/`](../include) holds the names the whole game shares. A C
-file's own declarations for other files are in its
-[module header](../../../docs/tbs/glossary.md#module-header), in the same folder under
-`include/` as the file has under `src/`. A scene's own declarations are in
-its `.c`; the functions several scenes keep a copy of are declared in
-`include/scene/`. The system library has one header for all of it,
-[`include/system.h`](../include/system.h): a file that uses the system
-library includes that and nothing else of it, as a Saturn program includes
-SGL's `sgl.h`.
-
-### C and assembly
-
-Nearly all of the game is C. The files ending in `.s` are assembly, and
-most of them only place data: a picture, a table, a map. A few are
-functions written by hand, such as the sound mixer, the interrupt handlers
-and the decoders that unpack pictures and text.
+- **14 resident modules:** Fixed-address code sections in `ld_script.ld`. Large
+  modules have their own folder; small modules sit beside related code (e.g.,
+  `title_intro.c` and `credits.c` in `menu/`; `lucky_dice.c` and
+  `lucky_wheels.c` in `field/`).
+- **Split translation units ("parts"):** To preserve exact ROM function order
+  without massive single files (the battle engine runs ~13,000 lines), large
+  objects are split into sibling `.c` parts `#include`d in order by one parent
+  `.c` file (e.g., `battle/battle.c` lists and includes `battle_run.c`,
+  `battle_turn.c`, etc.). Open the parent file first for its table of contents.
+- **Overlays:** Each `.c` file in `scene/` or `debug/` builds into a compressed
+  [overlay](../../../docs/tbs/glossary.md#overlay) linking `scene/entry.s` (6
+  entry stubs) and a build-generated import table trimmed from
+  `system/overlay/imports.inc`.
+- **Headers:** Public
+  [module headers](../../../docs/tbs/glossary.md#module-header) mirror `src/`
+  under `include/`. The entire system library is included through one umbrella
+  header, [`include/system.h`](../include/system.h) (matching SGL's `sgl.h`).
+- **C and assembly:** Nearly all game logic is C. `.s` files hold ROM data
+  placement tables, stub tables, interrupt handlers, IWRAM math/decompression
+  kernels, blitters, and the audio mixer.

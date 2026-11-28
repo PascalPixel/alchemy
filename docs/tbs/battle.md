@@ -1,137 +1,127 @@
 # Battle
 
-A battle is a mode of its own. It knows nothing about the cave or the
-town it was started from, and it always goes the same way: everyone picks,
-everyone acts, repeat until one side is beaten or the party runs.
+A battle is a self-contained [mode](system.md#the-main-routine) (`btRun` in
+`battle/battle_run.c`). It knows nothing about the town or dungeon it was
+launched from: it reads the party, enemy formation, background, and music from
+`MainRoutineStateWork`, runs turns until one side is defeated or the party
+flees, and writes back one outcome (`won`, `fled`, or `lost`).
 
-## What goes in and what comes out
+## Entering and leaving battle
 
-![Isaac walks through Goma Cave until a random battle starts. Watch the whole round trip: the cave goes black, the battle opens, the party wins and is told its experience and coins, and the cave comes back with the party standing where it stood.](https://alchemy.pascalpixel.com/guides/overworld/battle-return.gif)
+![Isaac walks through Goma Cave until a random battle starts, wins the battle for experience and coins, and returns to the same spot](https://alchemy.pascalpixel.com/guides/overworld/battle-return.gif)
 
-A battle can start three ways: a random encounter, a Mimic, or an
-[event](glossary.md#event) that calls for one. All three do the same thing.
-They write a [formation](glossary.md#formation) number, the group of
-enemies to send, into the main routine's state and let the field end.
+Random encounters, Mimics, and story cutscene
+[scripts](glossary.md#script-and-script-command) all trigger battle the exact
+same way: write a [formation](glossary.md#formation) ID (out of **380**) into
+`MainRoutineStateWork` and exit field mode. Because the battle interacts with
+the field strictly through that state struct, a Mimic chest in Mercury
+Lighthouse and a random fight in Goma Cave execute the exact same engine.
 
-The battle reads everything it needs from that state: the party, the
-formation, the background and the music. When it is over it writes back one
-answer: won, fled or lost. That is the whole interface, and it is why a
-chest in Mercury Lighthouse and a walk through Goma Cave lead to exactly
-the same kind of fight.
+## Unified units and abilities
 
-## Units and abilities
+Both party members and monsters use the exact same C struct,
+[`UNIT`](glossary.md#unit) — storing HP, PP, Attack, Defense, Agility, Luck,
+elemental Power and Resist, Psynergy, Djinn, statuses, and 15 packed inventory
+slots. Party units persist across modes; enemy units are hydrated from
+`EnemyDefinitions` at battle start.
 
-Both sides are made of the same thing. Isaac and a Gryphon are each a
-[unit](glossary.md#unit): one record holding HP, PP, Attack, Defense,
-Agility, Luck, and Power and Resist in each element. The party's units
-persist; an enemy's is filled in from its row in the enemy table when the
-battle starts. So the battle can ask either side the same questions.
+Every combat action — Attack, Quake, a Djinni unleash, a Summon, using an Herb,
+or a Gryphon's Wing Flutter — maps to an **ability ID**. Ability combat rules
+(`game/ability_table.c`) and visual animations (`battle_effect/`) live in
+separate tables, so Quake, Earthquake, and Quake Sphere share one effect handler
+at scaled strengths (`variant` 0, 1, 2).
 
-Everything a unit can do is an ability: Attack, Quake, a Djinni, a summon,
-using an Herb, a Gryphon's Wing Flutter. An ability's rules and its looks
-are kept in separate tables. Quake, Earthquake and Quake Sphere are three
-abilities with three strengths that share one picture.
+## Turn loop and enemy AI
 
-## A turn
-
-![A turn against a Lizard King, a Harridan and two Stone Soldiers. Watch the order: the party members and the enemies each act once, the fastest first.](https://alchemy.pascalpixel.com/guides/battle/turn-order.gif)
+![One turn against a Lizard King, a Harridan, and two Stone Soldiers: party members and enemies act in Agility order](https://alchemy.pascalpixel.com/guides/battle/turn-order.gif)
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart TD
-  choose(["Everyone chooses: the party from the menu, the enemies at random"]) --> sort(["Sort by Agility"])
-  sort --> act(["The next unit acts"])
-  act --> check{"Is a side beaten?"}
-  check -- "no, more to act" --> act
-  check -- "no, all have acted" --> choose
-  check -- "yes" --> spoils(["The battle ends"])
+  choose(["Collect commands (party via menu, enemies via AI)"]) --> sort(["Sort actions by Agility + overrides"])
+  sort --> act(["Build → Stage → Resolve next unit's action"])
+  act --> check{"Side defeated or fled?"}
+  check -- "No, actions left" --> act
+  check -- "No, turn complete" --> endturn(["Tick turn-end statuses"]) --> choose
+  check -- "Yes" --> spoils(["Award XP / coins / drops and return outcome"])
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
   classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
-  class choose,sort,act mode
+  class choose,sort,act,endturn mode
   class check request
   class spoils mainRoutine
 ```
 
-A [turn](glossary.md#turns-and-actions) is built before it is played. The
-game writes down what everyone will do, sorts the list by Agility, and
-plays it from the top. After every single action it checks for a winner, so
-a battle can end in the middle of a turn.
+Each [turn](glossary.md#turns-and-actions) collects every fighter's action,
+sorts the list by effective Agility (plus priority overrides for moves like
+Defend or protective Djinn), and executes top to bottom — checking for victory
+or defeat after _every single action_.
 
-One thing is easy to miss: an enemy chooses twice. Its first choice counts
-only if it is to guard or to run, which have to be in place before the
-first blow. Otherwise it chooses again at the moment it acts, so it never
-wastes a blow on someone who has just gone down.
-[Turns](../../games/tbs/src/battle/README.md#turns) has the order and the odds.
+Enemies actually roll twice: an initial roll at turn start only sticks if they
+pick **Defend** or **Flee** (which must take effect before faster units strike).
+Otherwise, the enemy re-rolls right when its turn arrives so it never wastes a
+spell on an already-downed ally or target
+([Turns](../../games/tbs/src/battle/README.md#turns)).
 
-## An action, in three steps
+## Three-stage action pipeline
 
-Each action goes through the same three steps, and knowing them tells you
-where to look for anything.
+Every action goes through three stages:
 
-1. **Building.** Everything uncertain is decided up front: whether a weapon
-   unleashes, who is reached, whether the blow is dodged, whether it is a
-   critical hit. It has to be early, because each of those is drawn
-   differently.
-2. **[Staging](glossary.md#staging).** The part the player watches: the
-   attacker runs up and leaps, the caster glows, a summon takes the screen.
-3. **Resolving.** Target by target, the rules turn the ability into
-   damage, healing or a status.
+1. **Build (`battle_action.c`, `battle_targeting.c`):** Resolves the final
+   ability ID (rolling weapon unleashes before animation starts), computes all
+   affected targets along the line, and rolls pre-animation outcomes like dodge
+   and critical hits.
+2. **[Stage](glossary.md#staging) (`battle_staging.c`):** Animates the attacker
+   running/leaping or the caster glowing, displays the announcement, and
+   launches the battle effect at the exact sync tick.
+3. **Resolve (`battle_ability.c`):** Applies damage, healing, and status
+   ailments immediately in memory target-by-target while pushing visual
+   reactions into the playback queue.
 
-[Building an action](../../games/tbs/src/battle/README.md#building-an-action),
-[Staging an action](../../games/tbs/src/battle/README.md#staging-an-action) and
-[How an ability resolves](../../games/tbs/src/battle/README.md#how-an-ability-resolves)
-take one each.
+## Concurrent battle effects and playback queue
 
-## Rules and pictures run side by side
+![Isaac casts Quake: rock pillars rise under Garet, Ivan, and Mia, who begin flinching before the screen stops shaking](https://alchemy.pascalpixel.com/abilities/quake.gif)
 
-![Isaac casts Quake: rock pillars rise under Garet, Ivan and Mia and sink again. Watch the targets flinch before the screen has stopped shaking.](https://alchemy.pascalpixel.com/abilities/quake.gif)
+Watch Quake carefully: the targets flinch and print damage lines _while_ the
+rock pillars are still shaking. This works by pairing the two execution contexts
+from [The system library](system.md#waiting-and-events):
 
-Watch the end of Quake: the first target flinches while the ground is still
-shaking.
+- The **[battle effect](glossary.md#battle-effect-and-mote)**
+  (`battle_effect_*.c`) is foreground code that loops tick by tick drawing onto
+  its 128×128 brightness canvas and calling `sySynch(1)`. It knows nothing about
+  damage numbers.
+- The **[playback queue](glossary.md#playback-queue)** (`battle_playback.c`) is
+  a tick-pass [event](glossary.md#event) that knows nothing about drawing rocks;
+  it drains queued flinches, HP drops, and damage messages inside `sySynch(1)`.
 
-Two pieces of code share each of those ticks, and they are of the two
-kinds [the system library](system.md#waiting-and-events) describes. The
-ability's picture is its [battle effect](glossary.md#battle-effect). It is
-the code that waits: a loop that draws one tick of pillars and calls
-`sySynch(1)`. It knows nothing about damage. The battle knows the damage and
-draws no rock, and its showing is an [event](glossary.md#event), the playback,
-which `sySynch()` calls once in each of the effect's ticks.
+At the exact impact tick (16 ticks before Quake ends), the effect calls
+`btPlaybackStart()`. From that tick onward, playback runs concurrently inside
+the effect's remaining `sySynch(1)` calls, completely decoupling visual
+choreography from combat math
+([How outcomes reach the screen](../../games/tbs/src/battle/README.md#how-outcomes-reach-the-screen)).
 
-They meet at one moment. When the blow should land the effect calls one
-function, `btPlaybackStart`, and from then on the event shows what
-happened, one target at a time. Quake calls it 16 ticks before its last.
+## Rendering and spoils
 
-So an effect is free to be any length and any shape, and the rules never
-need to know. [How outcomes reach the screen](../../games/tbs/src/battle/README.md#how-outcomes-reach-the-screen)
-shows the hand-off.
+The battlefield is a 256×120 bitmap (128 colors) on the GBA's affine background
+layer so the camera can zoom and orbit, switched between upper and lower halves
+mid-frame (`battle_background.c`). Fighters are hardware sprites, status/menu
+boxes sit on a non-zooming UI layer, and battle effects draw onto a 128×128
+6-bit brightness canvas blended additively (or opaquely) over the battle.
 
-## What you are looking at
+Winning awards experience to surviving party members, coins, and enemy item
+drops (`battle_spoils.c`). Fleeing fades back to the field. Defeat revives the
+leader at 1 HP and routes `gmMainRoutineRun` to the last Sanctum restart point
+unless a story [script](glossary.md#script-and-script-command) set a custom
+defeat destination.
 
-The battlefield is one flat picture on the one background layer the console
-can zoom and slide, which is all the swinging camera is. The units are
-sprites over it. The status window and the menu sit on a layer in front
-that never zooms.
+## Folder guides in this division
 
-An effect draws on a small picture of its own, the canvas, laid over the
-battle and usually added to its colours, which is what makes fire look like
-light. [Battle effects](../../games/tbs/src/battle_effect/README.md) follows one effect
-tick by tick.
-
-## How it ends
-
-A win hands out experience, then coins, then items. A flight just fades
-out. After a defeat the leader is revived with 1 HP and the party wakes at
-its restart point, usually the last Sanctum, unless an event named another
-place. [The end of the battle](../../games/tbs/src/battle/README.md#the-end-of-the-battle)
-has the spoils.
-
-## Where the code is
-
-- [Battles](../../games/tbs/src/battle/README.md) is the fight itself: who acts when, who
-  is hit, and what the party wins.
-- [Game rules](../../games/tbs/src/game/README.md) is the numbers a fight uses: the tables
-  of units, abilities, items, Djinn and classes, and the sums that turn
-  stats into damage.
-- [Battle effects](../../games/tbs/src/battle_effect/README.md) is the pictures: the sword
-  swing, Quake's pillars, the summons.
+- [Battles](../../games/tbs/src/battle/README.md) — `btRun`, formations, turns,
+  AI (including the empty-item slot-509 quirk), staging, playback, spoils, and
+  link battles.
+- [The game logic](../../games/tbs/src/game/README.md) — Definition tables,
+  `UNIT` stat recalculation from scratch, Djinn/classes, 4,096 game flags,
+  rare-item counters, and shared battle arithmetic.
+- [Battle effects](../../games/tbs/src/battle_effect/README.md) — The 128×128
+  brightness canvas, VBlank trail decay, assembly blitters, motes/particles,
+  HBlank line effects, and effect families.

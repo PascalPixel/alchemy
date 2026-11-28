@@ -1,139 +1,125 @@
 # Battle
 
-A battle is a mode of its own. It knows nothing about the cave or the
-town it was started from, and it always goes the same way: everyone picks,
-everyone acts, repeat until one side is beaten or the party runs.
+A battle is a self-contained [mode](system.md#the-main-routine) (`btRun` in
+`battle/battle_run.c`). It knows nothing about the cave or sea it was launched
+from: it reads the party, formation ID, background, and music from persistent
+state, runs turns until one side falls or the party flees, and writes back one
+outcome (`won`, `fled`, or `lost`).
 
-## What goes in and what comes out
+## Entering and leaving battle
 
-![Felix walks through a cave of the Kandorean Temple until a random battle starts: the battle (an Angle Worm) is fought and won, and the cave comes back with the party where it stood](https://alchemy.pascalpixel.com/tla/guides/overworld/battle-return.gif)
+![Felix walks through a cave of the Kandorean Temple until a random battle with an Angle Worm starts, wins, and returns to the cave](https://alchemy.pascalpixel.com/tla/guides/overworld/battle-return.gif)
 
-A battle can start two ways: a random encounter, or an
-[event](glossary.md#event) that calls for one, such as Obaba's monster in
-Champa or a Djinni that fights before it joins. Both do the same thing.
-They write a [formation](glossary.md#formation) number, the group of
-enemies to send, into the main routine's state and let the field end.
+Random encounters, field Djinn, and boss
+[scripts](glossary.md#script-and-script-command) (such as Obaba's Avimander
+above Champa) all enter battle the exact same way: write a
+[formation](glossary.md#formation) ID (out of **660**) into
+`MainRoutineStateWork` and exit field mode.
 
-The battle reads everything it needs from that state and the party. When it
-is over it writes back one answer: how it ended. That is the whole
-interface, and it is why Avimander above Champa and a walk across the
-Gondowan Cliffs lead to exactly the same kind of fight.
+## Unified units, 8-member roster, and abilities
 
-## Units and abilities
+Both party members and monsters use the exact same 332-byte C struct,
+[`UNIT`](glossary.md#unit) — storing HP, PP, Attack, Defense, Agility, Luck,
+elemental Power/Resist, class, Djinn, Psynergy, statuses, and 15 packed
+inventory slots. All **8** playable characters live persistently in
+`CharacterUnits`; up to **6** active enemies are hydrated from
+`EnemyDefinitions` when battle begins.
 
-Both sides are made of the same thing. Felix and a Punch Ant are each a
-[unit](glossary.md#unit): one record holding HP, PP, Attack, Defense,
-Agility, Luck, and Power and Resist in each element. The party's units
-persist, all eight of them; an enemy's is filled in from its row in the
-enemy table when the battle starts. So the battle can ask either side the
-same questions.
+Everything a unit can do maps to an **ability ID** (`AbilityDefinitions`, 734
+rows). Combat formulas and visual animations live in separate tables
+(`ability_table.c` vs. `AbilityBattleEffects` in `ability_staging.c`), so Quake,
+Earthquake, and Quake Sphere share one effect handler at scaled variants (`0`,
+`1`, `2`).
 
-Everything a unit can do is an ability: Attack, Quake, a Djinni, a summon,
-using an Herb. An ability's rules and its looks are kept in separate
-tables. Quake, Earthquake and Quake Sphere are three abilities with three
-strengths that share one picture.
+## Turn loop, Switch, and reserves
 
-## A turn
-
-![One turn against the Wild Wolf, Punch Ant and Giant Bat: Sheba and Felix attack and fell the Giant Bat, Jenna defends, the Wild Wolf uses Fatal Fang on Felix, the Punch Ant attacks Jenna, and the next menu opens](https://alchemy.pascalpixel.com/tla/guides/battle/turn-order.gif)
+![One turn against a Wild Wolf, Punch Ant, and Giant Bat: Sheba and Felix fell the Giant Bat, Jenna defends, and the remaining enemies act in Agility order](https://alchemy.pascalpixel.com/tla/guides/battle/turn-order.gif)
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart TD
-  choose(["Everyone chooses: the party from the menu, the enemies at random"]) --> sort(["Sort by Agility"])
-  sort --> act(["The next unit acts"])
-  act --> check{"Is a side beaten?"}
-  check -- "no, more to act" --> act
-  check -- "no, all have acted" --> choose
-  check -- "yes" --> spoils(["The battle ends"])
+  choose(["Collect commands (4 active party members + Switch; enemies via AI)"]) --> sort(["Sort actions by Agility + overrides"])
+  sort --> act(["Build → Stage → Resolve next unit's action"])
+  act --> check{"Side defeated or fled?"}
+  check -- "No, actions left" --> act
+  check -- "No, turn complete" --> endturn(["Tick turn-end statuses & swap in reserves if front line fell"]) --> choose
+  check -- "Yes" --> spoils(["Award XP (100% front / 50% reserve), coins & drops"])
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
   classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
-  class choose,sort,act mode
+  class choose,sort,act,endturn mode
   class check request
   class spoils mainRoutine
 ```
 
-A [turn](glossary.md#turns-and-actions) is built before it is played. The
-game writes down what everyone will do, sorts the list by Agility, and
-plays it from the top. After every single action it checks for a winner, so
-a battle can end in the middle of a turn.
+Up to **4** party members fight in front while up to **4** wait in reserve.
+While more than four travel together, the party menu offers **Switch** (`B`
+undoes the last swap). If the entire front line falls, surviving reserves
+automatically step forward at the start of the next turn
+(`btPartySwapInReserves`); the party loses only when all members are down. (Link
+battles are 3 vs. 3 with no reserves.)
 
-The Lost Age's party can be eight strong, and four fight at once. The rest
-stand behind, Switch trades one in, and when everyone in front is down the
-ones behind step forward at the start of the next turn. The party has lost
-only when all of them are down.
-[Turns](../../games/tla/src/battle/README.md#turns) has the order and the odds.
+Enemies choose from an 8-move weighted table (`btAIChooseAction`), and select
+bosses/enemies can schedule multiple actions per turn, each slightly slower than
+the previous one. Victory and defeat are checked after _every single action_, so
+a fight can end mid-turn.
 
-## An action, in three steps
+## Three-stage action pipeline
 
-Each action goes through the same three steps, and knowing them tells you
-where to look for anything.
+1. **Build (`btActionRunBuild`):** Resolves the final ability ID (rolling weapon
+   unleashes up front), determines every affected target along the line, and
+   rolls pre-animation outcomes (dodge, critical hits).
+2. **[Stage](glossary.md#staging) (`btStagingDispatchAction`):** Plays attacker
+   movement, cast glows, summon dimming, announcements, and launches the battle
+   effect at the exact sync tick.
+3. **Resolve (`btAbilityApplyToTarget`):** Computes damage, healing, and status
+   ailments immediately in memory target-by-target while pushing visual
+   reactions into the playback queue (`btPlaybackPush`).
 
-1. **Building.** Everything uncertain is decided up front: whether a weapon
-   unleashes, who is reached, and every other roll that changes how the
-   action will look.
-2. **[Staging](glossary.md#staging).** The part the player watches: the
-   attacker runs up and leaps, the caster glows, a summon takes the screen.
-3. **Resolving.** Target by target, the rules turn the ability into
-   damage, healing or a status.
+## Concurrent battle effects and playback queue
 
-[Building an action](../../games/tla/src/battle/README.md#building-an-action),
-[Staging an action](../../games/tla/src/battle/README.md#staging-an-action) and
-[How an ability resolves](../../games/tla/src/battle/README.md#how-an-ability-resolves)
-take one each.
+![Felix casts Quake Sphere at Jenna, Sheba, and Piers as rock pillars throw them upward](https://alchemy.pascalpixel.com/tla/abilities/quake-sphere.gif)
 
-## Rules and pictures run side by side
+Watch Quake Sphere: targets begin flinching and showing damage messages _while_
+the rock pillars are still shaking. This pairs the two execution contexts from
+[The system library](system.md#waiting-and-events):
 
-![Felix casts Quake Sphere at Jenna, Sheba and Piers: rock pillars rise under them, throwing them up](https://alchemy.pascalpixel.com/tla/abilities/quake-sphere.gif)
+- The **[battle effect](glossary.md#battle-effect-and-mote)**
+  (`battle_effect_*.c`) is foreground code looping on `sySynch(1)` to draw onto
+  its 128×128 brightness canvas. It knows nothing about damage numbers.
+- The **[playback queue](glossary.md#playback-queue)** (`btPlaybackRun`) is a
+  tick-pass [event](glossary.md#event) draining queued flinches, HP drops, and
+  log lines inside `sySynch(1)`.
 
-Watch the end of Quake: the first target flinches while the ground is still
-shaking.
+At the impact tick (16 ticks before Quake ends), the effect calls
+`btPlaybackStart()`, running playback concurrently through the rest of the
+animation. _The Lost Age_ pushes this decoupling hard: **29 summons** (adding 13
+multi-element summons, with 25 dedicated handlers) plus **IWRAM 3D
+software-rasterized polygon models** (`btRenderDrawModelList`) drawn directly
+onto the battle canvas.
 
-Two pieces of code share each of those ticks, and they are of the two
-kinds [the system library](system.md#waiting-and-events) describes. The
-ability's picture is its [battle effect](glossary.md#battle-effect). It is
-the code that waits: a loop that draws one tick of pillars and calls
-`sySynch(1)`. It knows nothing about damage. The battle knows the damage and
-draws no rock, and its showing is an [event](glossary.md#event), the playback,
-which `sySynch()` calls once in each of the effect's ticks.
+## Rendering and spoils
 
-They meet at one moment. When the blow should land the effect calls one
-function, `btPlaybackStart`, and from then on the event shows what
-happened, one target at a time. Quake calls it 16 ticks before its last.
+The battlefield is a zoomed 256×120 (128-color) affine bitmap split into upper
+and lower halves switched mid-frame (`btCameraSetRange`,
+`btBackgroundShowZoomedPage`). Fighters are hardware sprites, and effects draw
+onto a 128×128 6-bit brightness canvas blended additively (or opaquely) over the
+battle.
 
-So an effect is free to be any length and any shape, and the rules never
-need to know. The Lost Age leans on that hard: it has 29 summons to The
-Broken Seal's 16, and 25 of them have a handler of their own.
-[How outcomes reach the screen](../../games/tla/src/battle/README.md#how-outcomes-reach-the-screen)
-shows the hand-off.
+Winning awards **100% XP** to surviving front-line members and **50% XP** to
+conscious reserves, followed by coins and drops (`btAwardSpoils`). Fleeing fades
+out. Defeat revives the leader at 1 HP and returns the party to its restart
+point unless a story [script](glossary.md#script-and-script-command) registered
+another destination.
 
-## What you are looking at
+## Folder guides in this division
 
-The battlefield is one flat picture on the one background layer the console
-can zoom and slide, which is all the swinging camera is. The units are
-sprites over it.
-
-An effect draws on a small picture of its own, the canvas, laid over the
-battle and usually added to its colours, which is what makes fire look like
-light. [Battle effects](../../games/tla/src/battle_effect/README.md) follows one effect
-tick by tick.
-
-## How it ends
-
-A win hands out experience, then coins, then items. The ones in front get
-their experience in full and the ones behind get half. A flight just fades
-out. After a defeat the leader is revived with 1 HP and the party wakes at
-its restart point, unless an event named another scene.
-[The end of the battle](../../games/tla/src/battle/README.md#the-end-of-the-battle) has the
-spoils.
-
-## Where the code is
-
-- [Battles](../../games/tla/src/battle/README.md) is the fight itself: who acts when, who
-  is hit, and what the party wins.
-- [Game rules](../../games/tla/src/game/README.md) is the numbers a fight uses: the tables
-  of units, abilities, items, Djinn and classes, and the sums that turn
-  stats into damage.
-- [Battle effects](../../games/tla/src/battle_effect/README.md) is the pictures: the sword
-  swing, Quake's pillars, the summons.
+- [Battles](../../games/tla/src/battle/README.md) — `btRun`, 660 formations,
+  Switch & reserve swap-in, multi-action AI, staging, playback, spoils, and
+  per-action link battles.
+- [Game logic](../../games/tla/src/game/README.md) — Expanded TLA definition
+  tables (516 items, 734 abilities, 380 enemies, 244 classes, 72 named Djinn, 29
+  summons), `gmUnitCalculate`, `gmClassDetermine`, and shared battle math.
+- [Battle effects](../../games/tla/src/battle_effect/README.md) — 128×128
+  brightness canvas, VBlank trail decay, blitters, 29 summons, and IWRAM 3D
+  software rasterizer kernels.

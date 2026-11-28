@@ -1,61 +1,58 @@
 # The Lost Age
 
-![The title after the prologue: the Golden Sun The Lost Age logo fades in from white over the valley and its lighthouse and is held](https://alchemy.pascalpixel.com/tla/story/title.gif)
+![The Lost Age title screen: the logo fades in from white over the valley and lighthouse](https://alchemy.pascalpixel.com/tla/story/title.gif)
 
-Welcome to The Lost Age!
+Golden Sun: The Lost Age (2002) is reconstructed in full across all six retail
+editions (`tla-ja` through `tla-it`): **16 MB ROM**, **15 resident modules**,
+**325 scenes** across **114 overlays** and **97 areas**, **660 enemy
+formations**, **29 summons**, and **~3,400 editable PNGs**.
 
-This is the second Golden Sun, from Venus Lighthouse, where The Broken Seal
-ends, to the beacon on top of Mars Lighthouse, and all of it is
-here to read: 325 scenes, every battle, and every line anyone says.
+It builds directly on [The Broken Seal](../tbs/README.md)'s engine, expanding it
+with an 8-member party (4 active + 4 reserve), the sailing/flying Lemurian Ship,
+13 multi-element summons with IWRAM 3D software-rasterized models, 12 new field
+Psynergies, Sunshine's forge, and Super Lucky Dice.
 
-It is the same wonderful program as [The Broken Seal](../tbs/README.md),
-grown bigger: a party of eight, a ship that sails and then flies, summons
-that take Djinn of several elements, a forge, and a third game of chance.
-Camelot built it in a way you rarely see any more, and these pages show
-you how to think about each part of it before you open the code.
+## Start with two core ideas
 
-## Start here
+Once two architectural patterns click, the entire codebase opens up:
 
-Two of Camelot's ideas are worth meeting first. Once they click, the rest
-of the code opens up.
+1. **[The main routine](../../docs/tla/system.md#the-main-routine):** A single
+   top-level loop (`gmMainRoutineRun`) runs one complete gameplay mode at a time
+   — field mode, battle mode, Lucky Dice, Lucky Wheels, or Super Lucky Dice —
+   wiping the heap and event list completely between modes.
+2. **[Waiting and events](../../docs/tla/system.md#waiting-and-events):** There
+   is no inverted top-level frame loop. The tick loop lives inside a blocking
+   function, `sySynch(n)`, which runs `n` game ticks (invoking up to 24
+   registered per-tick `EVENT` callbacks each tick) and returns to the next line
+   of C.
 
-1. [The main routine](../../docs/tla/system.md#the-main-routine). One function runs the
-   game from switch-on to switch-off, one mode at a time: the field, a
-   battle, Lucky Dice, Lucky Wheels or Super Lucky Dice.
-2. [Waiting and events](../../docs/tla/system.md#waiting-and-events). No loop at the top
-   turns once a tick. The tick loop is inside one function, `sySynch()`:
-   code that needs time to pass calls it, and it runs that many ticks of
-   the game and returns. What it runs each tick is a short list of
-   functions, the events. This is the part that will surprise you.
+## Divisions
 
-## What runs
+- **[The system library](../../docs/tla/system.md)** — Boot, `gmMainRoutineRun`,
+  `sySynch()`, 24-slot events, `RamHeapSlots`, 114 overlays,
+  [12 KB saving](../../docs/tla/system.md#saving), [sound](src/sound/README.md),
+  [graphics](src/graphics/README.md),
+  [the Game Pak](src/system/README.md#tla-game-pak-notes), and
+  [debug scenes](src/debug/README.md).
+- **[The field engine](../../docs/tla/field.md)** — Towns, dungeons, the
+  Lemurian Ship & World Map, cues, scripts, actors & carrier riders, 4-grid
+  maps, 12 new field Psynergies, and
+  [Contigo's three minigames](src/field/README.md).
+- **[The battle engine](../../docs/tla/battle.md)** — 660 formations, 8-member
+  Switch & reserve rules, multi-action enemy AI, concurrent battle effects with
+  3D summon models, and [game logic](src/game/README.md).
+- **[The menu engine](../../docs/tla/interface.md)** — 12-window UI engine,
+  context-Huffman messages, paginated 8-member field menus, Pause menu, shops,
+  General Stores, sanctums, inns, and Sunshine's forge.
 
-- [The field engine](../../docs/tla/field.md) runs a town, a dungeon or the
-  World Map: who stands where, what a talk or a step sets off, and how you
-  leave.
-- [The battle engine](../../docs/tla/battle.md) runs one fight, turn by turn,
-  from its opening to the experience and coins.
-- [Lucky Dice, Lucky Wheels and Super Lucky Dice](src/field/README.md#lucky-dice-lucky-wheels-and-super-lucky-dice)
-  are the three games in Contigo, each a mode of its own.
+## Reference and browsing
 
-## What they all share
-
-- [The system library](../../docs/tla/system.md) is start-up, the main routine,
-  events, overlays and [saving](../../docs/tla/system.md#saving).
-- [The menu engine](../../docs/tla/interface.md) is the windows, the menus and
-  the shops.
-- [Sound](src/sound/README.md) is the music and how it comes back after a
-  jingle.
-- [The game logic](src/game/README.md) is the units, items, Djinn and classes.
-- [Graphics](src/graphics/README.md) is how a picture is stored: formats,
-  colours and sizes.
-- [The Game Pak](src/system/README.md) is how the cartridge is laid out.
-- [Debug scenes](src/debug/README.md) are the test rooms Camelot left
-  inside.
-
-## Looking something up
-
-- [How the two games relate](../../docs/tla/sequel.md) reads The Broken Seal in this
-  game's code: what it grew from, and what both still carry.
-- The [glossary](../../docs/tla/glossary.md) has every word these pages share.
-- [Build it yourself](../README.md#build-it-yourself) gets you a ROM you made yourself.
+- **[How the two games relate](../../docs/tla/sequel.md)** — Side-by-side
+  comparison of engine differences plus what the compiled code reveals about how
+  _The Lost Age_ branched from the Japanese _Broken Seal_.
+- **[Places](https://alchemy.pascalpixel.com/tla/places)** — Every town and
+  dungeon in story order, with maps and script recordings.
+- **[Glossary](../../docs/tla/glossary.md)** — Concise definitions of every
+  engine and game term.
+- **[Build it yourself](../README.md#build-it-yourself)** — Build and verify any
+  edition locally (e.g. `make compare-tla-en`).

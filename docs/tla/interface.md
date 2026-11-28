@@ -1,115 +1,107 @@
 # The menu engine
 
-Everything the player reads or chooses comes in a bordered box: a
-villager's line, the field menu, the Pause menu, a shop's counter, a
-battle's commands. The menu engine is the code that draws those boxes and
-runs the screens built from them.
+Every bordered UI box in The Lost Age — villager dialogue, battle messages, the
+8-member field menu, the Pause menu, shops, sanctums, inns, and Sunshine's forge
+— is driven by one shared menu engine (`window/`, `menu/`, `shop/`).
 
-It rests on two ideas: one event draws every box, and every screen is plain
-code that waits.
+It rests on two patterns from [The system library](system.md): one per-tick
+event (`mnWindowSystemUpdate`) animates and types into every open window, and
+every menu or counter is a blocking C function running its own `sySynch(1)`
+input loop and returning directly to its caller.
 
 ## Windows
 
-![A close look at a guest's window in Daila's inn, slowed while it zooms: it grows from its centre, `I hear the seafood in Madra is wonderful!` and a second page are typed, and it shrinks back into its centre](https://alchemy.pascalpixel.com/tla/guides/window/window-zoom.gif)
+![Slowed-down view of a guest's dialogue box in Daila's inn growing from its center, typing two pages, and shrinking back to its center](https://alchemy.pascalpixel.com/tla/guides/window/window-zoom.gif)
 
-A box is a [window](glossary.md#window). The code that wants one only
-asks for it, because the drawing is done by the windows' own
-[event](glossary.md#event), which runs once in every tick from inside whatever code is waiting. Each tick
-it grows every opening window a little, shrinks every closing one, and
-types the next letters into any that have text coming. That is why a line
-and the portrait beside it can both be on the move while the conversation
-that asked for them stands still.
+A [window](glossary.md#window-and-message) draws its border and fill as tiles on
+the UI background layer, while its letters, portrait, and cursor hand are
+sprites (or tile strips) freed when the window closes. Unlike _The Broken Seal_
+(which dropped international editions to 8), _The Lost Age_ supports **12
+simultaneous windows** in every language edition.
 
-It is also why every window in the game looks and behaves alike. Change the
-window colour in the settings and a conversation, a menu and a shop counter
-all change together, because only one piece of code draws them.
-[Windows](../../games/tla/src/window/README.md#windows) follows one from opening to
-closing.
+Callers request a window (`mnWindowCreate`) and wait in `sySynch(1)` while
+`mnWindowSystemUpdate` animates borders, types up to 3 active messages, and
+prepares the UI tilemap for VBlank upload. Changing **Window Color** in Settings
+updates every box in the game at once
+([Windows](../../games/tla/src/window/README.md)).
 
 ## Messages
 
-![Felix asks Daila's innkeeper for a room: the night's price filled into the line, Yes and No, `Your Coins: 500`, and No](https://alchemy.pascalpixel.com/tla/guides/window/message-blanks.gif)
+![Felix asks Daila's innkeeper for a room; the night's price is dynamically filled into the sentence beside Yes/No and Your Coins](https://alchemy.pascalpixel.com/tla/guides/window/message-blanks.gif)
 
-A piece of the game's text is a [message](glossary.md#message), and code
-asks for it by its number, never by its words. On the cartridge a message
-is packed small and has blanks in it: for a number, an item, the name the
-player gave Felix.
+All game text lives in `games/tla/text/<lang>.po` and is referenced by symbol
+(`MSGNO(...)`), stored on the cartridge with **context-sensitive Huffman
+compression** (each decoded character picks the Huffman tree for the next).
 
-Showing one is two steps. First the whole message is decoded: unpacked,
-with its blanks filled from the game's state at that moment. Then the
-windows' event types it a few letters a tick, stops at the end of each
-page, and each tick after that looks for a button.
-
-[Decoding a message](../../games/tla/src/window/README.md#decoding-a-message) shows the
-packing and what a blank can hold.
+Displaying a [message](glossary.md#window-and-message) takes two steps:
+`mnMessageDecode` unpacks the string and fills dynamic placeholders (character
+names, typed numeric/item arguments, European grammar tags) into a 512-entry
+ring buffer; then `mnWindowSystemUpdate` types it a few glyphs per tick (or
+8/tick in battle), right-justifying lines and pausing at `{page_break}` and
+`{end_wait}` control codes.
 
 ## Menus
 
-![Felix opens the field menu in Daila: the party's HP and PP window and the four icons, the selection steps along them to Status, the Status screen opens, and B closes it back to the icons](https://alchemy.pascalpixel.com/tla/guides/menu/menus.gif)
+![Felix opens the field menu in Daila, steps across the icons to Status, opens the Status screen, and closes back with B](https://alchemy.pascalpixel.com/tla/guides/menu/menus.gif)
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart LR
-  field(["🏡 The field"]) -- "A, facing someone" --> talk(["A conversation"])
-  talk -- "a shop, a sanctum, an inn or the forge" --> counter(["A counter"])
-  field -- "A facing nothing, or Select" --> menu(["The field menu"])
-  field -- "Start" --> pause(["The Pause menu"])
+  field(["🏡 Field mode"]) -- "A facing NPC" --> talk(["Scene talk script"])
+  talk -- "Across counter" --> counter(["Shop / Sanctum / Inn / Forge"])
+  field -- "A facing nothing, or Select" --> menu(["Field menu (Psynergy / Djinn / Item / Status)"])
+  field -- "Start" --> pause(["Pause menu (Save / Sleep / Settings)"])
   classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
   class field mode
   class talk,counter,menu,pause request
 ```
 
-A menu is not a state the game switches into. It is a function the field
-calls, which returns when the menu closes. Inside, it is code that waits:
-draw the choices, call `sySynch(1)`, look at the buttons, go round again. A
-question inside a screen is another call, one level deeper, and B returns
-from it.
+Opening the field menu does not switch modes: `fdModeRun` hides actors, suspends
+overlay events, and calls the menu directly as a C function. Each screen chains
+nested blocking prompts (`A` descends, `B` returns up one level, and `Start`
+sets a flag that unwinds every prompt cleanly back to the icons).
 
-So nothing has to remember where the player was. When the menu closes the
-field is on the very line that opened it, with Felix where he stood.
-[A screen is code that waits](../../games/tla/src/menu/README.md#a-screen-is-code-that-waits)
-shows one screen open, ask and close.
+**Party-only actions** (casting Cure, equipping gear, moving Djinn) execute
+directly inside the menu; **world-affecting actions** (casting Frost, Lash,
+Scoop) record the caster and ability in `FIELD_STATE`, set a field Psynergy
+request, and close every window before `fdModeRun` runs the spell.
 
-One rule decides what a menu may do by itself. Anything that needs only the
-party, such as casting Cure on Jenna, the screen does on the spot. Anything
-that touches the scene, such as Frost on one of Daila's puddles, it cannot
-do: it writes down who is casting what, sets a request, and closes. The
-field finds the request and does the casting. That is why the menu is
-always gone before the puddle freezes.
+To accommodate an **8-member party**, screens paginate 4 members per page,
+Status lets `L`/`R` reorder who fights in front, Item adds `L + A` sorting and
+hold-`R` equipment preview, and Djinn adds `Select` help.
 
-With eight in the party the screens grow a little: the members come four to
-a page, and the Status screen is where the order is changed, which decides
-who fights in front.
+## Shops, sanctums, inns, and Sunshine's forge
 
-## Shops, sanctums and inns
+![Felix talks to Daila's shopkeeper across the counter and buys an Herb, dropping coins from 500 to 490](https://alchemy.pascalpixel.com/tla/guides/shop/shop.gif)
 
-![Felix talks to the keeper of Daila's stall across the counter, buys one Herb (How many? 1) for himself, and `Your Coins` drops from 500 to 490](https://alchemy.pascalpixel.com/tla/guides/shop/shop.gif)
+Counter visits start as ordinary NPC talk
+[scripts](glossary.md#script-and-script-command) that call the counter UI as a
+blocking function when Felix faces the keeper across the counter.
 
-A visit to a counter starts as an ordinary conversation. The shopkeeper's
-[script](glossary.md#script) calls the shop's code as a function and goes on
-when it returns, exactly as the field calls a menu. So a whole shop visit
-can sit in the middle of a conversation.
-
-There are three kinds, and The Lost Age adds a fourth. A shop buys, sells
-and repairs, a sanctum revives and cures, and an inn restores HP and PP,
-charging only for the party members still standing. In Yallam, Sunshine the
-blacksmith forges the materials the party brings him into equipment, ready
-by the time they visit the inn. What each shop stocks, and what each
-material can become, is a table.
+Alongside Weapon, Armor, and Item shops, TLA adds **General Stores** (which
+resell global rare artifacts of every category) and **Sunshine's forge** in
+Yallam (`shop_forge.c`): handing Sunshine a forgeable stone or rusty weapon
+rolls its weighted recipe from `shop_tables.c` immediately, stores the result in
+`MainRoutineStateWork`, and makes it ready for purchase from his wife once you
+talk to Yallam's innkeeper. Sanctums share one animation across all four healing
+services, and inns bill only for living party members.
 
 ## Saving and the Pause menu
 
-Start opens the Pause menu, where saving and the settings are. Each save
-file carries a short summary beside its data, and the list of files is
-drawn from the summaries alone, so the game never reads a whole file just
-to show the list. [The system library](system.md#saving) says what a save holds.
+Pressing `Start` on the field opens the Pause menu (Save, Sleep, Settings; two
+game flags can disable saving in restricted scenes). Each save slot stores a
+short summary header alongside its 12 KB copy so the File Screen lists files
+without reading full saves ([Saving](system.md#saving)).
 
-## Where the code is
+## Folder guides in this division
 
-- [Windows](../../games/tla/src/window/README.md) is the boxes and the text typed into
-  them, and the Pause menu with its saving and settings.
-- [Menus](../../games/tla/src/menu/README.md) is the four screens of the field menu:
-  Psynergy, Djinn, Item and Status.
-- [Shops](../../games/tla/src/shop/README.md) is the counters of a town: shops, sanctums,
-  inns and the forge.
+- [Windows](../../games/tla/src/window/README.md) — 12-window animation/typing
+  event, `mnWindowSystemUpdateBattle`, context Huffman decoding, Pause menu,
+  saving UI, and shared battle/debug screens.
+- [Menus](../../games/tla/src/menu/README.md) — Paginated 8-member field menu,
+  live-copy Djinn preview, self-playing Echo tutorial, title intro, prologue
+  crawl, ending scroll, and credits.
+- [Shops](../../games/tla/src/shop/README.md) — Shops & General Stores,
+  sanctums, inns, Sunshine's forge (`shop_forge.c`), `shop_tables.c`, and item
+  picker.

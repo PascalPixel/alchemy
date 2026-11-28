@@ -2,58 +2,60 @@
 
 Welcome, fellow Adept!
 
-Alchemy is a reconstruction of the source code for the Game Boy Advance games
-Golden Sun: The Broken Seal and Golden Sun: The Lost Age.
+Alchemy is a
+[matching decompilation](../docs/tbs/glossary.md#matching-decompilation) of both
+Game Boy Advance _Golden Sun_ games — _Golden Sun: The Broken Seal_ (`tbs`) and
+_Golden Sun: The Lost Age_ (`tla`) — across all six retail languages (Japanese,
+English, German, Spanish, French, and Italian). Every C file, assembly routine,
+indexed PNG, WAV sample, MIDI song, `.po` message catalog, and `.tsv` table
+compiles and links back into the twelve original ROMs, byte for byte.
 
-It is a "[matching decompilation](../docs/tbs/glossary.md#matching-decompilation)":
-readable code, viewable images, music and every line of dialogue, which build
-the same ROMs as the originals, byte for byte.
-
-This lets you explore how the games are made, and helps preserve them for
-posterity.
-
-These pages are the documentation that goes with it. They explain how
-both games work, from the moment the console is switched on, through their
-battles, and even the Lucky Wheels. 🎰
-
-Enjoy! They are fascinating games with unique engineering, and a great read.
+These guides explain how both engines work, from power-on and the blocking tick
+loop through field scenes, battles, menus, graphics, sound, and even Lucky
+Wheels. 🎰
 
 ## Where to start
 
-Start with [The Broken Seal](tbs/README.md). It says which two ideas to
-read first and maps everything else.
+Start with **[The Broken Seal](tbs/README.md)** — its front page highlights the
+two core architectural patterns (the top-level mode loop and the blocking
+`sySynch()` tick loop) that unlock everything else in the codebase.
 
-After that, go wherever you are curious:
+From there, explore whichever subsystem interests you:
 
-- [System](../docs/tbs/system.md) is the base everything else runs on.
-- [Battle](../docs/tbs/battle.md) is a fight, from its opening to its spoils.
-- [Field](../docs/tbs/field.md) is everything outside a battle.
-- [Interface](../docs/tbs/interface.md) is the windows, the menus and the shops.
+- **[System](../docs/tbs/system.md)** — Boot, mode loop, `sySynch()` and
+  per-tick events, bump heaps, overlays, and atomic flash saving.
+- **[Field](../docs/tbs/field.md)** — Towns, dungeons, cues, scripts, actors,
+  height-based maps, field Psynergy, and the perspective World Map.
+- **[Battle](../docs/tbs/battle.md)** — Formations, turns, enemy AI, the
+  build/stage/resolve pipeline, concurrent battle effects, and spoils.
+- **[Interface](../docs/tbs/interface.md)** — Animated windows,
+  Huffman-compressed messages, call-stack menus, shops, sanctums, and inns.
 
-Each of the four links on to guides one step closer to the code, and
-[Source](tbs/src/README.md) says what each folder of it holds.
+Each division page links into folder-level guides mapping the actual files and
+symbols, and **[Source](tbs/src/README.md)** shows how to locate anything in the
+tree starting from a line of in-game text.
 
-[The Lost Age](tla/README.md) has a guide of its own, in exactly the same
-shape. Most of its code works as The Broken Seal's does, so each of its pages
-says plainly what the sequel adds: a party of eight, the ship, the forge, and a
-third game of chance. [How the two games relate](../docs/tla/sequel.md) reads the
-two side by side.
+**[The Lost Age](tla/README.md)** follows the exact same layout and highlights
+everything the sequel adds: an 8-character party with reserves, the Lemurian
+Ship, 3D software-rasterized summon models, 12 new field Psynergies, Sunshine's
+forge, and Super Lucky Dice.
+**[How the two games relate](../docs/tla/sequel.md)** compares both codebases
+side by side.
 
-There is more to wander through in The Broken Seal.
-[Places](https://alchemy.pascalpixel.com/tbs/places) has a page for every
-town and dungeon in story order, with its map and a recording of each of its
-scripts. [Unused](https://alchemy.pascalpixel.com/tbs/unused) collects what
-the game keeps but never plays. And the [glossary](../docs/tbs/glossary.md) is there
-whenever a word is new.
+You can also browse [Places](https://alchemy.pascalpixel.com/tbs/places) (every
+town and dungeon in story order with maps and script recordings),
+[Unused](https://alchemy.pascalpixel.com/tbs/unused) (cut content left on the
+cartridge), and the [Glossary](../docs/tbs/glossary.md).
 
-## How far along it is
+## Shared SDK code
 
-Both games are fully rebuilt in all six languages they were released in:
-Japanese, English, German, Spanish, French and Italian.
+Nintendo's GBA SDK flash library and MusicPlayer2000 (`m4a`) sound driver live
+in [`common/`](common/README.md); all of Camelot's own code lives inside `tbs/`
+and `tla/`.
 
 ## Build it yourself
 
-Three commands, and you have a ROM you made from source.
+Three commands build and SHA-1-verify all twelve ROMs from source:
 
 ```bash
 git clone --recurse-submodules https://github.com/PascalPixel/alchemy
@@ -61,5 +63,5 @@ cd alchemy
 make
 ```
 
-The [README](../README.md#build) lists what to
-install first on macOS, Linux and Windows.
+See the root [`README.md`](../README.md#build) for prerequisites on macOS,
+Linux, and Windows.

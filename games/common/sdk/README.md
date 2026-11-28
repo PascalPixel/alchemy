@@ -1,76 +1,73 @@
-# The development kit's code
+# GBA SDK Libraries (`games/common/sdk/`)
 
-Both games link the same two libraries from the console's development kit:
-the SDK's flash library, which identifies, erases, writes and reads the save
-chip, and its sound driver, MusicPlayer2000, which pret calls m4a. This
-folder holds the one copy of them that both games build. It is the kit's
-code, not Camelot's: what the studio wrote over the driver and around the
-save stays with each game.
+Both Golden Sun games link the same two Nintendo GBA SDK libraries:
 
-- `flash/` is the flash library: `flash.c` finds the chip and times the
-  waits, `sst.c`, `atmel.c` and `program_flash_sector.c` erase and program
-  each kind of chip, and `flashsst.c`, `flashmx.c`, `flashat.c` and
-  `flashtab.c` are the chips' settings and the list of them.
-- `sound/` is the driver: `sound.c` starts it and controls the music
-  players, `driver.c` is its core, the four CGB channels and the track
-  controls, `tables.c` its jump table and pitch tables, and the assembly is
-  its handwritten part, the song commands (`clear_buffer.s`), the mixer
-  that runs in IWRAM (`mixer.s`) and SoundMain's entry (`umul_high.s`).
-- `flash.h`, `flash_data.h`, `sound_driver_types.h` and `sound_driver.h`
-  declare them. The build searches `games/common` after the game's own
-  `include/`, so a file of either game includes them as
-  `#include "sdk/flash.h"`.
+- **Flash library (`flash/`)** — Chip identification, sector erase, timing
+  waits, and byte programming for the 64 KB save chip.
+- **Sound driver (`sound/`)** — MusicPlayer2000 (known as `m4a` in GBA
+  decompilations).
 
-## Each game builds its own copy
+This directory holds the single shared source copy compiled by both games.
+Camelot's higher-level wrappers (save sector management in `system_bup.c`, audio
+volume ramps in `sound/`, and custom IWRAM mixer routines) remain inside each
+game's own tree.
 
-Every edition compiles these files into its own objects, under
-`out/<edition>/obj/games/common/sdk/`, and links them where its linker
-script names them. `flash.c`, `sst.c`, `atmel.c`, `program_flash_sector.c`,
-`sound.c`, `driver.c` and `tables.c` go through the kit's compiler, pret's
-old_agbcc (`FLASH_C` and `SOUND_C` in the Makefile); the chip tables and
-`empty_callback.c` go through the game's own compiler, as the rest of its C.
-Either way the objects come out the same in both games but for the three
-numbers below.
+## Directory contents
 
-## What each game sets
+- **`flash/`**
+  - `flash.c` — Chip detection and timing helpers.
+  - `sst.c`, `atmel.c`, `program_flash_sector.c` — Vendor-specific erase and
+    write routines.
+  - `flashsst.c`, `flashmx.c`, `flashat.c`, `flashtab.c` — Chip parameter
+    structs and lookup table.
+- **`sound/`**
+  - `sound.c` — Initialization (`m4aSoundInit`) and music-player control API.
+  - `driver.c` — Core sequencer, CGB channel control, and track commands.
+  - `tables.c` — Jump table and pitch lookup tables.
+  - `clear_buffer.s`, `mixer.s`, `umul_high.s` — Handwritten assembly for song
+    commands, IWRAM mixing, and `SoundMain` math.
+- **Headers:** `flash.h`, `flash_data.h`, `sound_driver.h`,
+  `sound_driver_types.h` (included from game code as `#include "sdk/..."`).
 
-`games/<game>/include/sdk_config.h` has the same name in both games and
-holds what differs between them:
+## Compiler routing and per-game configuration
 
-| Setting              | The Broken Seal | The Lost Age | What it is                                         |
-| -------------------- | --------------- | ------------ | -------------------------------------------------- |
-| `RamMPlayJumpTable`  | `0x02004000`    | `0x02006800` | where the driver's jump table sits in EWRAM        |
-| `RamSoundMixer`      | `0x03007000`    | `0x03006000` | where `m4aSoundInit` copies the mixer in IWRAM     |
-| `SOUND_GAME_MODE`    | `0x0097F800`    | `0x0099FA00` | the sound mode the driver starts in: notes, rate   |
+Each edition builds its own objects under `out/<edition>/obj/games/common/sdk/`:
 
-They stay numbers. Written as a linked name, the jump table's address makes
-old_agbcc build different code for `driver.c`, and then neither game
-matches. The mixer's address has to agree with the `.iwram_mixer` address
-in the game's linker script, and a wrong value anywhere shows up only as a
-ROM that no longer matches.
+- `flash.c`, `sst.c`, `atmel.c`, `program_flash_sector.c`, `sound.c`,
+  `driver.c`, and `tables.c` compile with **`old_agbcc`** (`FLASH_C` and
+  `SOUND_C` in the root `Makefile`).
+- The chip parameter tables and `empty_callback.c` compile with the game's
+  primary GCC toolchain.
 
-The rest comes from each game as it does for any of its code: `types.h`,
-the hardware registers in `system/definitions.h`, `BiosCpuSet`, the music
-player and song tables in `games/<game>/sound`, and the symbols its linker
-script defines, `sySoundMainRAMRom` and `MixerCallViaR3Rom`.
+The only differences between the compiled objects of the two games are three
+constants supplied by each game's `include/sdk_config.h`:
 
-## What stays with each game
+| Macro               | _The Broken Seal_ | _The Lost Age_ | Purpose                                                           |
+| ------------------- | ----------------- | -------------- | ----------------------------------------------------------------- |
+| `RamMPlayJumpTable` | `0x02004000`      | `0x02006800`   | EWRAM address of the m4a jump table                               |
+| `RamSoundMixer`     | `0x03007000`      | `0x03006000`   | IWRAM destination where `m4aSoundInit` copies `.iwram_mixer`      |
+| `SOUND_GAME_MODE`   | `0x0097F800`      | `0x0099FA00`   | Initial `SoundMode` value (polyphony, master volume, sample rate) |
 
-- `include/sound/sound_driver_symbols.h` is the game's layer over the
-  driver: the ranges of its sound numbers, its music players by row, its
-  reverb codes and the music's ramps. It is Camelot's, and different in
-  each game.
-- `src/system/channel_update_entry.s`, `resident_mixer.s` and
-  `resident_mixer_interpolate.s` are Camelot's own mixer, resident in IWRAM
-  beside `mixer_render.s`. The two games' code differs: The Lost Age mixes
-  528 samples a frame to The Broken Seal's 352, with other instructions.
-- `games/tla/src/sdk/sound/` holds kit bytes only The Lost Age's cartridge
-  has: its live `MPlayMain` and `ply_note` in `mplay_main.s`, older copies
-  of driver code (`leftover_driver.s`, `player_work_copy.c`,
-  `dummy_func_work_copy.c`) and two unused BIOS calls
-  (`bios_sound_driver_mode.s`).
+> **Matching note:** These three constants must remain literal numbers, not
+> linker symbols. Replacing `RamMPlayJumpTable` with a linked symbol changes
+> `old_agbcc`'s code generation in `driver.c` and breaks ROM matching in both
+> games. `RamSoundMixer` must match `.iwram_mixer` in the game's `ld_script.ld`.
 
-Because of that last folder, `MPlayMain` and `ply_note` in `clear_buffer.s`
-are weak names. The Broken Seal's driver runs them from there; The Lost Age
-links its own pair from `mplay_main.s`, which take the names, and keeps
-these bytes in the cartridge unreferenced.
+Everything else (`types.h`, hardware register definitions, `BiosCpuSet`,
+`SongTable`, and linker symbols `sySoundMainRAMRom` / `MixerCallViaR3Rom`) comes
+from the active game's headers and linker script.
+
+## What stays inside each game
+
+- **`include/sound/sound_driver_symbols.h`** — Camelot's per-game sound ID
+  ranges, player assignments, reverb codes, and volume ramp definitions.
+- **`src/system/{channel_update_entry.s, resident_mixer.s, resident_mixer_interpolate.s, mixer_render.s}`**
+  — Camelot's custom IWRAM mixer (TBS mixes 352 samples/frame; TLA mixes 528
+  samples/frame with different instructions).
+- **`games/tla/src/sdk/sound/`** — Extra SDK bytes present only on _The Lost
+  Age_'s cartridge: TLA's active `MPlayMain` and `ply_note` (`mplay_main.s`),
+  unreferenced older driver copies (`leftover_driver.s`, `player_work_copy.c`,
+  `dummy_func_work_copy.c`), and two unused BIOS wrappers
+  (`bios_sound_driver_mode.s`). Because TLA overrides `MPlayMain` and
+  `ply_note`, the shared definitions in `clear_buffer.s` are marked weak so TBS
+  links them while TLA overrides them cleanly.

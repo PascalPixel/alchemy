@@ -1,132 +1,65 @@
-# System library code
+# System Library (`games/tbs/src/system/`)
 
-This folder is the runtime foundation of The Broken Seal: boot, `sySynch()`'s
-tick loop, the 20-slot event scheduler, IWRAM/EWRAM bump allocators, OAM depth
+Code reference for The Broken Seal's runtime kernel: boot, `sySynch()`'s tick
+loop, 20-slot event scheduler, `HeapSlots[64]` bump allocators, OAM depth
 sorting, register write queues, fixed-point/matrix math, decompressors, atomic
 flash saving, link-cable I/O, the ROM header, and the 1,000-row resource
-directory. For the four core concepts, see
-[The system library](../../../../docs/tbs/system.md).
+directory. For the conceptual architecture, see
+[Engine & Runtime](../../../../docs/tbs/engine.md).
 
 ## File map
 
-| File(s)                                                                                                  | Role                                                                                                                                               |
-| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `system.c`, `system_internal.h`                                                                          | Parent translation unit `#include`ing the `system_*.c` parts in ROM order                                                                          |
-| `entry.s`, `system_start_up.c`, `irq.s`, `irq_table.s`                                                   | ROM entry vector, `syInit`, IWRAM setup, and ARM IRQ dispatcher                                                                                    |
-| `system_frame.c`                                                                                         | `sySynch()` blocking tick loop, `syVBlankHandler`, key repeat, and sleep (`L + R` for 3 s, or 3 min idle)                                          |
-| `system_event.c`                                                                                         | 20-entry `EventBuf` (`EVENT_PASS_TICK = 0xC80`, `EVENT_PASS_VBLANK = 0x480`), `sySetEvent`, `syCloseEvent`, suspend/resume                         |
-| `system_heap.c`, `heap_release.s`                                                                        | IWRAM/EWRAM linear bump allocators and 62 numbered slots in `HeapSlots[64]`                                                                        |
-| `ewram.s`, `iwram.s`, `iwram_entry.s`, `iwram_high.s`, `iwram_routines.s`                                | Fixed RAM layout (`MainRoutineStateWork`, `ActorSnapshotWork`) and hot ARM routines (multiply, divide, sqrt, matrix product, fills, decompressors) |
-| `system_oam.c`, `system_vram_cache.c`, `system_io_write_queue.c`, `system_screen_fade.c`                 | 256-bucket OAM depth sorter, sprite VRAM cache, VBlank register write queue, hardware brightness fades                                             |
-| `system_math.c`, `system_matrix.c`, `math_table.c`, `trig.s`, `inner_product.s`                          | 16.16 fixed-point math, quarter-turn sine table, 3×4 matrix transforms, 3D-to-2D projection                                                        |
-| `system_decompress.c`, `decompress_byte_lz.s`, `decompress_tagged_lz.s`                                  | Byte LZ, tagged LZ, move-to-front LZ, halfword LZ, sprite picture, and 1bpp glyph decoders                                                         |
-| `system_bup.c`, `bupdata.c`                                                                              | Atomic copy-on-write flash saving (3 files × 2 × 4 KB parts across 16 sectors)                                                                     |
-| `system_serial.c`                                                                                        | Per-VBlank link-cable packet exchange and 20-byte chunked block transfers                                                                          |
-| `system_debug_text.c`, `number_text.c`                                                                   | BG0 cursor-based debug printer (`syPrint`, `syPrintHex`, `syPrintDecimal`)                                                                         |
-| `rom_header.s`, `resource_directory.s`                                                                   | 192-byte GBA header (`AGSJ`–`AGSI`), 1,000-row resource directory (25 trailing spare rows), and `ResourceBuildStamp`                               |
-| `stubs.s`, `stub.inc`, `stub_table.inc`, `sprite_stubs.s`, `sprite_metadata.c`                           | System library jump-table stubs (`StubsSystem`) and stub macros                                                                                    |
-| `overlay/overlay.ld`, `overlay/imports.inc`, `overlay/overlays.list`                                     | Linker rules for all 96 compressed overlays and master import stub list                                                                            |
-| `channel_update_entry.s`, `resident_mixer.s`, `resident_mixer_interpolate.s`, `mixer_render.s`, `bios.s` | Camelot's 352-sample/frame IWRAM audio mixer and 4 BIOS wrappers (Halt, Stop, CpuSet, SoundBias)                                                   |
+| File(s)                                                                                                  | Role                                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `system.c`, `system_internal.h`                                                                          | Parent translation unit `#include`ing the `system_*.c` parts in ROM order                                                                                    |
+| `entry.s`, `system_start_up.c`, `irq.s`, `irq_table.s`                                                   | ROM entry vector, `syInit`, IWRAM setup, ARM IRQ dispatcher                                                                                                  |
+| `system_frame.c`                                                                                         | `sySynch()` (relocates stack to fixed IWRAM address during events; checks `EventsRunning`), `syVBlankHandler`, key repeat, sleep (`L + R` 3 s or 3 min idle) |
+| `system_event.c`                                                                                         | 20-entry `EventBuf` (`EVENT_PASS_TICK = 0xC80`, `EVENT_PASS_VBLANK = 0x480`), `sySetEvent`, `syCloseEvent`, suspend/resume                                   |
+| `system_heap.c`, `heap_release.s`                                                                        | IWRAM/EWRAM linear bump allocators and 62 numbered slots in `HeapSlots[64]` (`syHeapSlotAllocate`)                                                           |
+| `ewram.s`, `iwram.s`, `iwram_entry.s`, `iwram_high.s`, `iwram_routines.s`                                | Fixed RAM layout (`MainRoutineStateWork`, `ActorSnapshotWork`) and hot ARM math/fill/decompressor routines                                                   |
+| `system_oam.c`, `system_vram_cache.c`, `system_io_write_queue.c`, `system_screen_fade.c`                 | 256-bucket OAM depth sorter, sprite VRAM cache, VBlank register write queue, hardware brightness fades                                                       |
+| `system_math.c`, `system_matrix.c`, `math_table.c`, `trig.s`, `inner_product.s`                          | 16.16 fixed-point math, quarter-turn sine table, 3×4 matrix transforms, 3D-to-2D projection                                                                  |
+| `system_decompress.c`, `decompress_byte_lz.s`, `decompress_tagged_lz.s`                                  | Byte LZ, tagged LZ, move-to-front LZ, halfword LZ, sprite picture, and 1bpp glyph decoders                                                                   |
+| `system_bup.c`, `bupdata.c`                                                                              | Atomic copy-on-write flash saving (3 files × 2 × 4 KB parts across 16 sectors; vendor drivers in [`games/common/sdk/flash/`](../../../common/sdk/flash))     |
+| `system_serial.c`                                                                                        | Per-VBlank link-cable packet exchange and 20-byte chunked block transfers                                                                                    |
+| `system_debug_text.c`, `number_text.c`                                                                   | BG0 cursor-based debug printer (`syPrint`, `syPrintHex`, `syPrintDecimal`)                                                                                   |
+| `rom_header.s`, `resource_directory.s`                                                                   | 192-byte GBA header (`AGSJ`–`AGSI`), 1,000-row resource directory (25 trailing spare rows), `ResourceBuildStamp`                                             |
+| `stubs.s`, `stub.inc`, `stub_table.inc`, `sprite_stubs.s`, `sprite_metadata.c`                           | `StubsSystem` jump table and stub macros                                                                                                                     |
+| `overlay/overlay.ld`, `overlay/imports.inc`, `overlay/overlays.list`                                     | Linker rules for all 96 compressed overlays and build-generated import stub list                                                                             |
+| `channel_update_entry.s`, `resident_mixer.s`, `resident_mixer_interpolate.s`, `mixer_render.s`, `bios.s` | Camelot's 352-sample/frame IWRAM audio mixer and 4 BIOS wrappers (`Halt`, `Stop`, `CpuSet`, `SoundBias`)                                                     |
 
-## The tick loop
-
-![Isaac talks to Garet's sister in Vale while dialogue types out letter by letter](https://alchemy.pascalpixel.com/guides/window/talk.gif)
-
-Each iteration of `sySynch()` (`system_frame.c`) runs five steps:
-
-1. Execute every active tick-pass event in `EventBuf`
-   (`EVENT_PASS_TICK = 0xC80`), descending by `priority`.
-2. Flatten all sprites submitted into the 256 depth buckets
-   (`syOAMAddSpriteAtDepth`) into shadow OAM (`syOAMBuildBuffer`).
-3. Set `TickRenderPending = 1`.
-4. Halt until `syVBlankHandler` commits the finished OAM buffer and queued I/O
-   writes (`syIOWriteQueueFlushPending`) to hardware.
-5. Clear the OAM depth buckets, increment `TickCount`, and update key-repeat and
-   idle-sleep timers.
-
-Unlike _The Lost Age_, TBS's `sySynch()` relocates the stack to a fixed IWRAM
-address before running events (backing up any overlapping caller stack and
-restoring it on return). Code reachable from an event checks `EventsRunning`
-before ever calling `sySynch()`.
-
-## Memory map and bump allocators
-
-- **IWRAM (32 KB, 32-bit, 1-cycle)** holds the stack, IRQ dispatcher, hot ARM
-  routines (`iwram_routines.s`), the audio mixer, and `IwramHeap`.
-- **EWRAM (256 KB, 16-bit, slower)** holds persistent globals
-  (`MainRoutineStateWork`, `ActorSnapshotWork`), the 32 KB unpacked overlay
-  buffer (`0x02008000`), the 64 KB map grid, and `EwramHeap`.
-
-Both heaps (`system_heap.c`) are **bump (linear stack) allocators**: allocations
-advance a pointer, and releasing a block rewinds the allocator to that block
-(freeing everything allocated after it). Long-lived subsystem states (such as
-`FieldStateWork` and `MenuState`) register in **62 numbered heap slots** inside
-`HeapSlots[64]` (`syHeapSlotAllocate` allocates on first call and returns the
-cached pointer thereafter). `gmMainRoutineRun` resets both heaps between modes.
-
-## Saving
+## SGL heritage, ABI, and Game Pak layout
 
 ![Isaac opens the Pause menu by Vale's river, selects Save your quest, picks slot 1, and confirms the save](https://alchemy.pascalpixel.com/guides/runtime/save.gif)
 
-`system_bup.c` writes saves atomically across the cartridge's 64 KB flash chip
-(16 × 4 KB sectors; low-level vendor drivers live in
-[`games/common/sdk/flash/`](../../../common/sdk/flash)). Each of the three save
-files consists of **two 4 KB parts** (1 sector each), leaving **10 spare
-sectors**. `syBupWritePart` writes the updated part with an incremented sequence
-counter and checksum into a spare sector, verifies it by reading it back, and
-only then retires the previous sector — so a power cut mid-save leaves the older
-copy intact. The Save UI lives in
-[Windows](../window/README.md#saving-and-shared-screens).
+![Isaac walks into a house in Vale, triggering a scene overlay load from the resource directory](https://alchemy.pascalpixel.com/guides/world/door.gif)
 
-## How an overlay reaches the rest of the game
-
-![Isaac climbs the steps to Vale's Sanctum door, fading out of Vale and loading the Sanctum overlay](https://alchemy.pascalpixel.com/guides/front/sanctum-door.gif)
-
-An overlay unpacks into EWRAM at `0x02008000` (`syOverlayLoad` decompresses it
-and patches long branches). Two stub tables bridge the overlay and the main
-image:
-
-- **Entry table (`scene/entry.s`):** 6 fixed-order stubs at the start of the
-  overlay ([Scenes](../scene/README.md#the-entry-table)).
-- **Import table (at the end of the overlay):** Built automatically from
-  `overlay/imports.inc` containing only the stubs for main-image functions that
-  overlay actually calls.
-
-96 overlays cover all 201 scenes: a multi-scene overlay (like
-[`crossbone_isle.c`](../scene/crossbone_isle.c)) branches on the active scene
-ID, while five towns' Sanctums reuse a single scene and branch on entrance ID.
-
-## SGL lineage and hardware design
-
-Comparing the ROM against
-[SGL's manual](https://www.infochunk.com/saturn/segahtml_en/sgl/sglr/) (Sega's
-Saturn library) and [GBATEK](https://problemkaputt.de/gbatek.htm) shows three
-layers: ARM IWRAM assembly (`iwram_routines.s`), register-pinned inline macros
-(`include/system/asm.h`), and C89.
-
-- **SGL math preserved faithfully:** 16.16 `FIXED`, 65,536-unit `ANGLE`, 12-word
-  `MATRIX`, identical `syRotX`/`Y`/`Z` matrix entries and signs, divisor-first
-  `syDivFX(divisor, dividend)` matching `slDivFX`, 16-bit `syAtan` return,
-  `syPerspective`/`sySetScreenDist`, and 4-word `syDMAXCopy`.
-- **Bookkeeping shrunk for 32 KB IWRAM:** 1-level matrix stack (vs. SGL's 20),
-  20-entry priority-sorted `EventBuf` (vs. SGL's 64 events with 128-byte work
-  blocks), level-only `syLookAt`, and cursor-based `syPrint`.
-- **ABI and compilers:** All game C compiles as Thumb with `-fcall-used-r4`
-  (making `r0–r4` caller-saved scratch across C, assembly, and macros), using
-  July 2000 GCC (Red Hat 2.96 era) for Thumb C, GCC 2.95.2 for ARM C, and
-  `old_agbcc` for the SDK sound/flash libraries. Outside `syAtan`'s return,
-  angles pass in 32-bit registers (narrowing to 16-bit breaks matching in 349
-  TBS functions and 663 TLA functions), and game code writes hardware I/O
-  registers directly far more often than via the VBlank queue (521 direct vs. 75
-  queued).
-- **Minimal BIOS calls:** Only 4 BIOS calls (`Halt`, `Stop`, `CpuSet`,
-  `SoundBias`); division, sqrt, `atan`, and decompression are all custom code.
+- **SGL lineage:** Comparing the ROM against
+  [SGL's manual](https://www.infochunk.com/saturn/segahtml_en/sgl/sglr/) and
+  [GBATEK](https://problemkaputt.de/gbatek.htm) shows 37 `sy*` functions
+  matching SGL's `sl*` counterparts (`FIXED`, 65,536-unit `ANGLE`, 12-word
+  `MATRIX`, divisor-first `syDivFX(divisor, dividend)`, `syAtan`,
+  `syPerspective`, `syDMAXCopy`), trimmed for 32 KB IWRAM (1-level matrix stack,
+  20-entry `EventBuf`, level-only `syLookAt`).
+- **Compiler & ABI:** Game C compiles as Thumb with `-fcall-used-r4` (`r0–r4`
+  caller-saved scratch) using Alchemy GCC (`xgcc`, July 2000 GCC 2.96 snapshot),
+  GCC 2.95.2 for ARM C, and `old_agbcc` for SDK libraries. Outside `syAtan`'s
+  return, angles pass in 32-bit registers (narrowing breaks matching in 349 TBS
+  and 663 TLA functions). Only 4 BIOS calls are used (`Halt`, `Stop`, `CpuSet`,
+  `SoundBias`); division, sqrt, `atan`, and decompression are custom code.
+- **8 MB Game Pak (`0x08000000–0x08800000`):** 14 fixed-address resident modules
+  in [`ld_script.ld`](../../ld_script.ld), each starting with 8-byte `*Stub`
+  thunks (`stubs.s`). Cross-module calls hit a module's stub table; overlay
+  calls take two hops (overlay import stub → module stub → target). Only
+  `StubsSystem` is called directly by other main-image modules.
+- **Resource directory (`resource_directory.s`):** 1,000 rows (`0..999`, 25
+  trailing empty) in rough order: UI/fonts, title, battle backgrounds,
+  minigames/battle effects, monsters, maps/tilesets, and the 96 overlays.
+  `ResourceBuildStamp` is saved into flash files to detect mismatched builds.
 
 ## SGL call reference
 
-Where a routine matches an SGL function, Alchemy uses SGL's name with `sy` in
-place of `sl` (37 calls total). Tables follow `StubsSystem` in
-[`stubs.s`](stubs.s), plus common inlines.
+Follows `StubsSystem` in [`stubs.s`](stubs.s), plus common inlines.
 
 ### Events and the tick
 
@@ -178,21 +111,3 @@ place of `sl` (37 calls total). Tables follow `StubsSystem` in
 | `syBup{InitState,WritePart,ReadPart,DeletePart,LoadFileSummaries,ReleaseState}`                                                           | Copy-on-write flash save API                                                | SGL backup library (`BUP_`)         |
 | `syCopyBuildStamp` / `syResourceGetTableEntry` / `syOverlayLoad` / `sySoundLoadReverbCode` / `syGetLanguage`                              | Build stamp, resource lookup, overlay loader, reverb code, header language  | `slGetLanguage`                     |
 | `syDummyNoOperationHook` / `syDummyReturnZero` / `syDummyReservedNoOperationA..E`                                                         | Stub-table placeholders                                                     | `slNoOperation`                     |
-
-## The Game Pak
-
-![Isaac walks into a house in Vale, triggering a scene overlay load from the resource directory](https://alchemy.pascalpixel.com/guides/world/door.gif)
-
-- **8 MB ROM (`0x08000000–0x08800000`)** divided into **14 fixed-address
-  modules** in [`ld_script.ld`](../../ld_script.ld), each opening with its own
-  `stubs.s` jump table of 8-byte `*Stub` thunks (e.g. `btRunStub` → `btRun`).
-  Cross-module calls hit a module's stub table; overlay calls take two hops
-  (overlay import stub → module stub → target). Only `StubsSystem` is called
-  directly by other main-image modules.
-- **Resource directory (`resource_directory.s`):** 1,000 rows (`0..999`, with 25
-  trailing empty rows). Roughly in order: UI/fonts, title, battle backgrounds,
-  minigames/battle effects, monsters, maps/tilesets, and the 96 overlays. One
-  early row points to `ResourceBuildStamp`, which saves record to spot
-  mismatched builds.
-- **64 KB flash chip:** Low-level vendor drivers (4 flash chip makers) live in
-  [`games/common/sdk/flash/`](../../../common/sdk/flash).

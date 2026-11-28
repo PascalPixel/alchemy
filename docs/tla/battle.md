@@ -1,125 +1,91 @@
-# Battle
+# Battle & Effects
 
-A battle is a self-contained [mode](system.md#the-main-routine) (`btRun` in
-`battle/battle_run.c`). It knows nothing about the cave or sea it was launched
-from: it reads the party, formation ID, background, and music from persistent
-state, runs turns until one side falls or the party flees, and writes back one
-outcome (`won`, `fled`, or `lost`).
+Battle mode (`btRun` in `battle/`) runs every fight in Golden Sun: The Lost Age
+— random land/sea encounters, Mimics, bosses, and Battle Arena matches — scaling
+The Broken Seal's turn-and-action pipeline up to an **8-member party** (4 active
+front line + 4 reserves), **660 formations**, multi-action enemies, and an
+**IWRAM 3D software-rasterized polygon engine** for summons and spells
+(`battle_effect/`).
 
-## Entering and leaving battle
+## Entering a battle, formations, and 8-member Switch
 
 ![Felix walks through a cave of the Kandorean Temple until a random battle with an Angle Worm starts, wins, and returns to the cave](https://alchemy.pascalpixel.com/tla/guides/overworld/battle-return.gif)
 
-Random encounters, field Djinn, and boss
-[scripts](glossary.md#script-and-script-command) (such as Obaba's Avimander
-above Champa) all enter battle the exact same way: write a
-[formation](glossary.md#formation) ID (out of **660**) into
-`MainRoutineStateWork` and exit field mode.
+Random encounters, Mimics, and story scripts all trigger battle the same way:
+write a **[formation](glossary.md#unit-and-formation)** ID (`Formations`, **660
+rows**) into `MainRoutineStateWork`, snapshot field actors into
+`SnapshotObjects`, request `MODE_BATTLE`, and return to `gmMainRoutineRun`.
 
-## Unified units, 8-member roster, and abilities
+Formations spawn up to **6 screen slots** (large enemies occupy two slots) into
+the same 332-byte `UNIT` struct as party members. Up to 4 heroes fight in the
+front row while up to 4 wait in reserve: the **Switch** command swaps front and
+back members mid-turn, and if the entire front row falls, living reserves
+automatically enter to continue the fight.
 
-Both party members and monsters use the exact same 332-byte C struct,
-[`UNIT`](glossary.md#unit) — storing HP, PP, Attack, Defense, Agility, Luck,
-elemental Power/Resist, class, Djinn, Psynergy, statuses, and 15 packed
-inventory slots. All **8** playable characters live persistently in
-`CharacterUnits`; up to **6** active enemies are hydrated from
-`EnemyDefinitions` when battle begins.
-
-Everything a unit can do maps to an **ability ID** (`AbilityDefinitions`, 734
-rows). Combat formulas and visual animations live in separate tables
-(`ability_table.c` vs. `AbilityBattleEffects` in `ability_staging.c`), so Quake,
-Earthquake, and Quake Sphere share one effect handler at scaled variants (`0`,
-`1`, `2`).
-
-## Turn loop, Switch, and reserves
+## Turn loop and the three-step action pipeline
 
 ![One turn against a Wild Wolf, Punch Ant, and Giant Bat: Sheba and Felix fell the Giant Bat, Jenna defends, and the remaining enemies act in Agility order](https://alchemy.pascalpixel.com/tla/guides/battle/turn-order.gif)
+
+Each turn collects commands (with select bosses and monsters allowed multiple
+actions per turn), sorts by Agility and priority, and runs every action through
+three stages:
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart TD
-  choose(["Collect commands (4 active party members + Switch; enemies via AI)"]) --> sort(["Sort actions by Agility + overrides"])
-  sort --> act(["Build → Stage → Resolve next unit's action"])
-  act --> check{"Side defeated or fled?"}
-  check -- "No, actions left" --> act
-  check -- "No, turn complete" --> endturn(["Tick turn-end statuses & swap in reserves if front line fell"]) --> choose
-  check -- "Yes" --> spoils(["Award XP (100% front / 50% reserve), coins & drops"])
+  input(["Collect player commands (incl. Switch) & multi-action enemy AI"]) --> sort(["Sort active fighters by Agility & priority"])
+  sort --> build(["1. Build action (targets, AoE spread, unleashes)"])
+  build --> stage(["2. Stage action (movement, glow, launch 2D/3D battle effect)"])
+  stage --> resolve(["3. Resolve math & push hit/HP/log events to playback queue"])
+  resolve --> next{"More actions & both sides alive?"}
+  next -- "Yes" --> build
+  next -- "Front row downed" --> reserve(["Swap in living reserve party members"])
+  reserve --> input
+  next -- "Turn over" --> endturn(["Regen, ailments, Djinn recovery"])
+  endturn --> input
+  next -- "Battle over" --> finish(["Spoils & level-ups (or defeat/flee) -> return to gmMainRoutineRun"])
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
   classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
-  class choose,sort,act,endturn mode
-  class check request
-  class spoils mainRoutine
+  class input,finish mainRoutine
+  class sort,build,stage,resolve,endturn,reserve mode
+  class next request
 ```
 
-Up to **4** party members fight in front while up to **4** wait in reserve.
-While more than four travel together, the party menu offers **Switch** (`B`
-undoes the last swap). If the entire front line falls, surviving reserves
-automatically step forward at the start of the next turn
-(`btPartySwapInReserves`); the party loses only when all members are down. (Link
-battles are 3 vs. 3 with no reserves.)
+1. **Build (`battle_action.c`):** Resolves final targets, dead-target
+   redirection, spread decay, and weapon unleashes.
+2. **Stage (`battle_staging.c`):** Animates camera motion, attacker movement,
+   cast glow, announcement text, and launches the ability's **battle effect**.
+3. **Resolve (`battle_resolve.c`):** Runs combat math and pushes hit reactions,
+   HP bar drops, and combat log entries onto the **playback queue**.
 
-Enemies choose from an 8-move weighted table (`btAIChooseAction`), and select
-bosses/enemies can schedule multiple actions per turn, each slightly slower than
-the previous one. Victory and defeat are checked after _every single action_, so
-a fight can end mid-turn.
+## Decoupled battle effects, the playback queue, and 3D models
 
-## Three-stage action pipeline
+- **2D brightness canvas + 3D IWRAM rasterizer (`battle_effect/`):** Every
+  battle effect is a blocking C routine painting onto a 128×128 6-bit brightness
+  canvas (palette ramps, VBlank trail decay, blitters, particle motes) — and,
+  new in TLA, **software-rasterized 3D polygon models** (`btRenderDrawModelList`
+  in IWRAM) with perspective projection, textured/shaded faces, and depth
+  sorting powering summons like Zagan, Catastrophe, Charon, and Iris.
+- **Concurrent playback queue (`battle_playback.c`):** At the impact frame, the
+  battle effect calls **`btPlaybackStart()`**, releasing a tick-pass event that
+  shakes targets, drops HP bars, prints damage lines, and dissolves defeated
+  enemies concurrently while the spell effect finishes.
 
-1. **Build (`btActionRunBuild`):** Resolves the final ability ID (rolling weapon
-   unleashes up front), determines every affected target along the line, and
-   rolls pre-animation outcomes (dodge, critical hits).
-2. **[Stage](glossary.md#staging) (`btStagingDispatchAction`):** Plays attacker
-   movement, cast glows, summon dimming, announcements, and launches the battle
-   effect at the exact sync tick.
-3. **Resolve (`btAbilityApplyToTarget`):** Computes damage, healing, and status
-   ailments immediately in memory target-by-target while pushing visual
-   reactions into the playback queue (`btPlaybackPush`).
+## Zoomed backgrounds, spoils, and per-action link battles
 
-## Concurrent battle effects and playback queue
+- **Zoomed 2-half backgrounds:** 82 battle backdrops scale smoothly via HBlank
+  DMA across the orbiting battle camera.
+- **Spoils & link battles:** Victory distributes XP, coins, Djinn-kill bonuses,
+  and drops across the active roster; link-cable Battle Arena matches sync
+  deterministic `gmBattleRandom` turns per action across both consoles.
 
-![Felix casts Quake Sphere at Jenna, Sheba, and Piers as rock pillars throw them upward](https://alchemy.pascalpixel.com/tla/abilities/quake-sphere.gif)
+## Code references
 
-Watch Quake Sphere: targets begin flinching and showing damage messages _while_
-the rock pillars are still shaking. This pairs the two execution contexts from
-[The system library](system.md#waiting-and-events):
-
-- The **[battle effect](glossary.md#battle-effect-and-mote)**
-  (`battle_effect_*.c`) is foreground code looping on `sySynch(1)` to draw onto
-  its 128×128 brightness canvas. It knows nothing about damage numbers.
-- The **[playback queue](glossary.md#playback-queue)** (`btPlaybackRun`) is a
-  tick-pass [event](glossary.md#event) draining queued flinches, HP drops, and
-  log lines inside `sySynch(1)`.
-
-At the impact tick (16 ticks before Quake ends), the effect calls
-`btPlaybackStart()`, running playback concurrently through the rest of the
-animation. _The Lost Age_ pushes this decoupling hard: **29 summons** (adding 13
-multi-element summons, with 25 dedicated handlers) plus **IWRAM 3D
-software-rasterized polygon models** (`btRenderDrawModelList`) drawn directly
-onto the battle canvas.
-
-## Rendering and spoils
-
-The battlefield is a zoomed 256×120 (128-color) affine bitmap split into upper
-and lower halves switched mid-frame (`btCameraSetRange`,
-`btBackgroundShowZoomedPage`). Fighters are hardware sprites, and effects draw
-onto a 128×128 6-bit brightness canvas blended additively (or opaquely) over the
-battle.
-
-Winning awards **100% XP** to surviving front-line members and **50% XP** to
-conscious reserves, followed by coins and drops (`btAwardSpoils`). Fleeing fades
-out. Defeat revives the leader at 1 HP and returns the party to its restart
-point unless a story [script](glossary.md#script-and-script-command) registered
-another destination.
-
-## Folder guides in this division
-
-- [Battles](../../games/tla/src/battle/README.md) — `btRun`, 660 formations,
-  Switch & reserve swap-in, multi-action AI, staging, playback, spoils, and
-  per-action link battles.
-- [Game logic](../../games/tla/src/game/README.md) — Expanded TLA definition
-  tables (516 items, 734 abilities, 380 enemies, 244 classes, 72 named Djinn, 29
-  summons), `gmUnitCalculate`, `gmClassDetermine`, and shared battle math.
-- [Battle effects](../../games/tla/src/battle_effect/README.md) — 128×128
-  brightness canvas, VBlank trail decay, blitters, 29 summons, and IWRAM 3D
-  software rasterizer kernels.
+- **[Battle engine (`games/tla/src/battle/`)](../../games/tla/src/battle/README.md)**
+  — File map, 8-member Switch & reserve swap-in, multi-action enemy AI,
+  action/staging/resolve/playback modules, backgrounds, spoils, and link
+  battles.
+- **[Battle effects (`games/tla/src/battle_effect/`)](../../games/tla/src/battle_effect/README.md)**
+  — 128×128 brightness canvas, blitters, motes, 29 summons (25 dedicated
+  handlers), and TLA's IWRAM 3D software polygon rasterizer.

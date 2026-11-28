@@ -1,4 +1,4 @@
-# How the two games relate
+# How The Lost Age Evolved from The Broken Seal
 
 Golden Sun: The Lost Age (`tla`) is a direct evolution of Golden Sun: The Broken
 Seal's (`tbs`) codebase. Comparing the two decompilations side by side shows
@@ -92,11 +92,12 @@ build of _The Broken Seal_ rather than the later international builds:
 ## Same architecture, different codegen
 
 - **Heap slot indirection:** Both games cache subsystem states in 62
-  [heap slots](glossary.md#heap-and-heap-slots). TBS looks them up through a
-  linked array, `HeapSlots` (with macros like `FieldStateWork`); TLA puts them
-  at a fixed address cast to `RamHeapSlots` (e.g., `RamHeapSlots->fieldState`,
-  used across nearly 400 files). Logically identical functions therefore often
-  compile to quite different instructions across the two games.
+  [heap slots](glossary.md#iwram-ewram-and-heap-slots). TBS looks them up
+  through a linked array, `HeapSlots` (with macros like `FieldStateWork`); TLA
+  puts them at a fixed address cast to `RamHeapSlots` (e.g.,
+  `RamHeapSlots->fieldState`, used across nearly 400 files). Logically identical
+  functions therefore often compile to quite different instructions across the
+  two games.
 - **Tick & event refinements** (compare
   [TLA `system_frame.c`](../../games/tla/src/system/system_frame.c) beside
   [TBS `system_frame.c`](../../games/tbs/src/system/system_frame.c)): TLA

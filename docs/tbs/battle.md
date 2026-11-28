@@ -1,127 +1,91 @@
-# Battle
+# Battle & Effects
 
-A battle is a self-contained [mode](system.md#the-main-routine) (`btRun` in
-`battle/battle_run.c`). It knows nothing about the town or dungeon it was
-launched from: it reads the party, enemy formation, background, and music from
-`MainRoutineStateWork`, runs turns until one side is defeated or the party
-flees, and writes back one outcome (`won`, `fled`, or `lost`).
+Battle mode (`btRun` in `battle/`) runs every fight in Golden Sun: The Broken
+Seal — random encounters, Mimics, story bosses, Colosso, and link-cable Battle
+Arena matches — through one clean turn-and-action pipeline decoupled from its
+visual spell effects (`battle_effect/`).
 
-## Entering and leaving battle
+## Entering a battle and spawning formations
 
-![Isaac walks through Goma Cave until a random battle starts, wins the battle for experience and coins, and returns to the same spot](https://alchemy.pascalpixel.com/guides/overworld/battle-return.gif)
+![Isaac walks through Goma Cave until a random battle starts, wins the battle, and returns to the same spot in the cave](https://alchemy.pascalpixel.com/guides/overworld/battle-return.gif)
 
-Random encounters, Mimics, and story cutscene
-[scripts](glossary.md#script-and-script-command) all trigger battle the exact
-same way: write a [formation](glossary.md#formation) ID (out of **380**) into
-`MainRoutineStateWork` and exit field mode. Because the battle interacts with
-the field strictly through that state struct, a Mimic chest in Mercury
-Lighthouse and a random fight in Goma Cave execute the exact same engine.
+Random encounters, Mimics, and cutscene scripts all start a battle identically:
+write a **[formation](glossary.md#unit-and-formation)** ID (`Formations`, **380
+rows**) into `MainRoutineStateWork`, snapshot field actors, request
+`MODE_BATTLE`, and return to `gmMainRoutineRun`.
 
-## Unified units and abilities
+Each formation specifies up to 5 enemy species with min/max spawn counts (up to
+**5 screen slots**; giant bosses occupy two slots). Spawned enemies instantiate
+into the same 332-byte `UNIT` struct as party members
+([RPG Data & Rules](rpg-data.md#unified-unit-records-and-from-scratch-stat-recalculation)).
 
-Both party members and monsters use the exact same C struct,
-[`UNIT`](glossary.md#unit) — storing HP, PP, Attack, Defense, Agility, Luck,
-elemental Power and Resist, Psynergy, Djinn, statuses, and 15 packed inventory
-slots. Party units persist across modes; enemy units are hydrated from
-`EnemyDefinitions` at battle start.
+## Turn loop and the three-step action pipeline
 
-Every combat action — Attack, Quake, a Djinni unleash, a Summon, using an Herb,
-or a Gryphon's Wing Flutter — maps to an **ability ID**. Ability combat rules
-(`game/ability_table.c`) and visual animations (`battle_effect/`) live in
-separate tables, so Quake, Earthquake, and Quake Sphere share one effect handler
-at scaled strengths (`variant` 0, 1, 2).
+![One turn against a Lizard King, a Harridan, and two Stone Soldiers: Ivan, Isaac, Garet, and Mia execute their chosen commands in Agility order](https://alchemy.pascalpixel.com/guides/battle/turn-order.gif)
 
-## Turn loop and enemy AI
-
-![One turn against a Lizard King, a Harridan, and two Stone Soldiers: party members and enemies act in Agility order](https://alchemy.pascalpixel.com/guides/battle/turn-order.gif)
+Each turn follows a fixed loop:
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart TD
-  choose(["Collect commands (party via menu, enemies via AI)"]) --> sort(["Sort actions by Agility + overrides"])
-  sort --> act(["Build → Stage → Resolve next unit's action"])
-  act --> check{"Side defeated or fled?"}
-  check -- "No, actions left" --> act
-  check -- "No, turn complete" --> endturn(["Tick turn-end statuses"]) --> choose
-  check -- "Yes" --> spoils(["Award XP / coins / drops and return outcome"])
+  input(["Collect player commands & enemy AI picks"]) --> sort(["Sort active fighters by Agility & priority"])
+  sort --> build(["1. Build action (target list & modifiers)"])
+  build --> stage(["2. Stage action (movement, glow, launch battle effect)"])
+  stage --> resolve(["3. Resolve math & push hit/HP/log events to playback queue"])
+  resolve --> next{"More actions & both sides alive?"}
+  next -- "Yes" --> build
+  next -- "Turn over" --> endturn(["Regen, poison/ailments, Djinn recovery"])
+  endturn --> input
+  next -- "Battle over" --> finish(["Spoils & level-ups (or defeat/flee) -> return to gmMainRoutineRun"])
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
   classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
-  class choose,sort,act,endturn mode
-  class check request
-  class spoils mainRoutine
+  class input,finish mainRoutine
+  class sort,build,stage,resolve,endturn mode
+  class next request
 ```
 
-Each [turn](glossary.md#turns-and-actions) collects every fighter's action,
-sorts the list by effective Agility (plus priority overrides for moves like
-Defend or protective Djinn), and executes top to bottom — checking for victory
-or defeat after _every single action_.
+1. **Build (`battle_action.c`):** Resolves the final target set (handling
+   dead-target retargeting, area-of-effect spread, and equipment unleashes).
+2. **Stage (`battle_staging.c`):** Handles visual presentation — camera swing,
+   attacker lunge, cast glow, announcement text, and launching the ability's
+   **battle effect**.
+3. **Resolve (`battle_resolve.c`):** Computes damage, healing, ailments, and
+   deaths using shared `game/` math, pushing visual hit reactions onto the
+   **playback queue**.
 
-Enemies actually roll twice: an initial roll at turn start only sticks if they
-pick **Defend** or **Flee** (which must take effect before faster units strike).
-Otherwise, the enemy re-rolls right when its turn arrives so it never wastes a
-spell on an already-downed ally or target
-([Turns](../../games/tbs/src/battle/README.md#turns)).
+## Decoupled battle effects and the playback queue
 
-## Three-stage action pipeline
+The cleanest architectural boundary in battle mode separates **visual spell
+animations** from **combat outcomes**:
 
-Every action goes through three stages:
+- A **battle effect** (`battle_effect_*.c`) is a blocking C routine painting
+  flashes, projectiles, motes, and summons onto a **128×128 6-bit brightness
+  canvas** (rendered via palette ramps and VBlank trail decay) while calling
+  `sySynch(1)`. At the exact impact frame, it calls **`btPlaybackStart()`**.
+- The **playback queue** (`battle_playback.c`) is a tick-pass event that knows
+  nothing about Quake or Judgment. Once released by `btPlaybackStart()`, it
+  drains queued reactions concurrently — shaking targets, dropping HP bars,
+  printing damage numbers, and dissolving defeated enemies — while the spell
+  animation finishes fading out.
 
-1. **Build (`battle_action.c`, `battle_targeting.c`):** Resolves the final
-   ability ID (rolling weapon unleashes before animation starts), computes all
-   affected targets along the line, and rolls pre-animation outcomes like dodge
-   and critical hits.
-2. **[Stage](glossary.md#staging) (`battle_staging.c`):** Animates the attacker
-   running/leaping or the caster glowing, displays the announcement, and
-   launches the battle effect at the exact sync tick.
-3. **Resolve (`battle_ability.c`):** Applies damage, healing, and status
-   ailments immediately in memory target-by-target while pushing visual
-   reactions into the playback queue.
+## Zoomed backgrounds, spoils, and link battles
 
-## Concurrent battle effects and playback queue
+- **Zoomed 2-half backgrounds:** Battle backdrops render across two halves
+  positioned and scaled smoothly via HBlank DMA as the orbiting camera swings
+  between front and back monster poses.
+- **End of battle:** Victory awards XP, coins, Djinn-kill bonuses, and random
+  drops, running level-up windows inline; defeat returns the party to the last
+  Sanctum (unless a cutscene set a custom loss destination).
+- **Link battles:** Both GBAs seed `gmBattleRandom` identically and trade
+  commands over the link cable so both consoles simulate the exact same turn
+  deterministically.
 
-![Isaac casts Quake: rock pillars rise under Garet, Ivan, and Mia, who begin flinching before the screen stops shaking](https://alchemy.pascalpixel.com/abilities/quake.gif)
+## Code references
 
-Watch Quake carefully: the targets flinch and print damage lines _while_ the
-rock pillars are still shaking. This works by pairing the two execution contexts
-from [The system library](system.md#waiting-and-events):
-
-- The **[battle effect](glossary.md#battle-effect-and-mote)**
-  (`battle_effect_*.c`) is foreground code that loops tick by tick drawing onto
-  its 128×128 brightness canvas and calling `sySynch(1)`. It knows nothing about
-  damage numbers.
-- The **[playback queue](glossary.md#playback-queue)** (`battle_playback.c`) is
-  a tick-pass [event](glossary.md#event) that knows nothing about drawing rocks;
-  it drains queued flinches, HP drops, and damage messages inside `sySynch(1)`.
-
-At the exact impact tick (16 ticks before Quake ends), the effect calls
-`btPlaybackStart()`. From that tick onward, playback runs concurrently inside
-the effect's remaining `sySynch(1)` calls, completely decoupling visual
-choreography from combat math
-([How outcomes reach the screen](../../games/tbs/src/battle/README.md#how-outcomes-reach-the-screen)).
-
-## Rendering and spoils
-
-The battlefield is a 256×120 bitmap (128 colors) on the GBA's affine background
-layer so the camera can zoom and orbit, switched between upper and lower halves
-mid-frame (`battle_background.c`). Fighters are hardware sprites, status/menu
-boxes sit on a non-zooming UI layer, and battle effects draw onto a 128×128
-6-bit brightness canvas blended additively (or opaquely) over the battle.
-
-Winning awards experience to surviving party members, coins, and enemy item
-drops (`battle_spoils.c`). Fleeing fades back to the field. Defeat revives the
-leader at 1 HP and routes `gmMainRoutineRun` to the last Sanctum restart point
-unless a story [script](glossary.md#script-and-script-command) set a custom
-defeat destination.
-
-## Folder guides in this division
-
-- [Battles](../../games/tbs/src/battle/README.md) — `btRun`, formations, turns,
-  AI (including the empty-item slot-509 quirk), staging, playback, spoils, and
-  link battles.
-- [The game logic](../../games/tbs/src/game/README.md) — Definition tables,
-  `UNIT` stat recalculation from scratch, Djinn/classes, 4,096 game flags,
-  rare-item counters, and shared battle arithmetic.
-- [Battle effects](../../games/tbs/src/battle_effect/README.md) — The 128×128
-  brightness canvas, VBlank trail decay, assembly blitters, motes/particles,
-  HBlank line effects, and effect families.
+- **[Battle engine (`games/tbs/src/battle/`)](../../games/tbs/src/battle/README.md)**
+  — File map, turn/AI/action/staging/resolve/playback modules, background
+  renderer, spoils, auto-battle, and link battles.
+- **[Battle effects (`games/tbs/src/battle_effect/`)](../../games/tbs/src/battle_effect/README.md)**
+  — 128×128 brightness canvas, palette ramps, VBlank trail decay, assembly
+  blitters, motes, and all 16 single-element summons.

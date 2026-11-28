@@ -1,57 +1,45 @@
-# Scenes
+# Scene Overlays (`games/tbs/src/scene/`)
 
-Each `.c` file in this directory builds into a compressed **scene overlay**
-covering one place or a group of related places (96 overlays across 201 scenes
-in The Broken Seal, including the 3 debug overlays in
+Code reference for The Broken Seal's 96 compressed scene overlays covering all
+201 scenes (93 gameplay overlays here plus 3 debug overlays in
 [`../debug/`](../debug/README.md)). Open any file (such as [`vale.c`](vale.c))
-to find its data tables and C scripts.
+to inspect its tables and cutscenes; for conceptual background, see
+[World, Scenes & Maps](../../../../docs/tbs/world.md).
 
-## The entry table
+## The 6-stub entry table (`entry.s`)
 
 ![Isaac climbs the steps to Vale's Sanctum door, fading out of Vale and loading the Sanctum overlay](https://alchemy.pascalpixel.com/guides/front/sanctum-door.gif)
 
-Every overlay links [`entry.s`](entry.s) at its start, exposing 6 fixed-order
-stubs queried by the field engine:
+Every overlay links [`entry.s`](entry.s) at its start, exposing 6 fixed-order C
+functions queried by the field engine (returning different tables dynamically by
+story flag when needed, as Vale does across three cue tables):
 
 1. `scInit` — Custom setup before fade-in (restoring pushed pillars, hiding
-   story NPCs, or redirecting to another scene).
-2. `scGetEntrances` — Spawn coordinates, facing, and camera bounds (used by
-   rooms maps to isolate side-by-side interiors).
+   story NPCs, or redirecting scenes).
+2. `scGetEntrances` — Spawn coordinates, facing, and camera bounds (isolating
+   interiors on rooms maps).
 3. `scGetExits` — Conditional `(exitId → scene, entrance)` rows.
-4. `scGetActorPlacements` — Placed NPC/object table (`actor IDs 8+`; skipped
-   rows keep their IDs so numbering never shifts).
+4. `scGetActorPlacements` — Placed NPC/object rows (`actor IDs 8+`; skipped rows
+   keep their indices so IDs never shift).
 5. `scGetCues` — Top-down first-match interaction table (`CUE_TALK`, `CUE_STEP`,
    `CUE_EXAMINE`, `PSYNERGY_ON_ACTOR`, etc.).
 6. `scGetExitRegions` — Map-edge exit checks.
 
-Because each entry is a C function rather than a static table pointer, a scene
-can return different tables depending on story flags (Vale chooses among three
-cue tables as the story progresses).
+## Cue, exit, and script examples
 
-## How a cue is chosen
-
-![In Vault's mayor's house after Kalay, talking to the mayor once plays his welcome; talking again falls through to his warning](https://alchemy.pascalpixel.com/guides/map/talk-twice.gif)
-
-The field scans the cue table top to bottom and runs the **first matching row**
-(each flag condition means "active until this flag is set", or
-`CONDITION_ALWAYS`). Vault's mayor needs no state variable — setting the welcome
-flag lets the second talk fall through automatically:
+Cues match top to bottom ("active until flag is set", or `CONDITION_ALWAYS`;
+examine cues always match so opened chests report `"but the chest was empty."`):
 
 ```c
+/* Vault's mayor: setting the welcome flag lets a second talk fall through */
 { CUE_TALK, ACTOR_MAYOR, FLAG_VAULT_REVISIT_ISAAC_WELCOMED_BACK, SCRIPT_REF(scLogRoomsBWelcomeIsaacBack) },
 { CUE_TALK, ACTOR_MAYOR, CONDITION_ALWAYS, SCRIPT_REF(scLogRoomsBWarnOfThievesRevenge) },
 ```
 
-_(Exception: examine cues match regardless of flag condition so opened chests
-still report `"but the chest was empty."`)_
-
-**Exit and door-script examples** (`vale.c`):
-
 ```c
+/* Exit row and door script in vale.c */
 SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_NORTH, CottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_NORTH),
-```
 
-```c
 static void scValeEnterJennasGrandparentsHouse(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
@@ -61,48 +49,25 @@ static void scValeEnterJennasGrandparentsHouse(void)
 }
 ```
 
-## State that cleans itself up
+## Auto-clearing temp flags, shared helpers, and non-place scenes
 
 ![In Kolima Forest, Isaac rolls a log into the river, returns from a battle to find it still there, then leaves and re-enters to find it reset on the bank](https://alchemy.pascalpixel.com/guides/scene/log-state.gif)
 
-Out of the 4,096 game flags, two 256-flag ranges clear automatically for
-puzzles:
-
-- **Scene temp flags** wipe every time the party enters a scene (e.g., Kolima
-  Forest's rolled log).
-- **Area temp flags** wipe only when entering a _different_
-  [area](../../../../docs/tbs/glossary.md#scene-and-area) (e.g., Vale's pushed
-  pillar survives entering houses and resets on exiting to the World Map).
-- Battles wipe neither range; each scene `#define`s local names for the temp
-  flags it uses at the top of its file.
-
-## Non-place scenes and Clear Data passwords
-
-The Title ([`title.c`](title.c)), File Screen
-([`file_screen.c`](file_screen.c)), and Battle Arena
-([`battle_arena.c`](battle_arena.c)) are ordinary scene overlays in
-`ScenesWork`.
-
-### Clear Data passwords
-
-To transfer a cleared TBS party into _The Lost Age_ without a link cable,
-`file_screen.c` generates three password sizes: **Bronze** (levels, Djinn, 1
-byte of story flags, Psynergy items), **Silver** (adds base stats), and **Gold**
-(replaces Psynergy items with full inventories and coins).
-
-The encoder appends a **CRC-16**, XORs every preceding byte with the final byte
-(avalanching single-bit edits), splits the bits into 6-bit symbols, inserts a
-checksum symbol (sum of the previous 9) every 9 symbols, and adds each symbol's
-position offset. International editions omit look-alikes (`I`, `l`, `1`, `O`,
-`o`, `0`); Japanese uses hiragana.
-
-## Shared overlay code and rooms maps
-
-- **Code shared across overlays (`shared/`):** Because only one overlay is ever
-  loaded in EWRAM, shared `.c` helpers in `shared/` are `#include`d and compiled
-  into every overlay that uses them.
-- **Rooms maps & multi-scene overlays:** Building interiors of one architectural
-  style sit side-by-side on shared maps (`cottage_rooms_a.c`, `log_rooms_b.c`,
-  etc.) separated by entrance camera bounds. Related areas share one overlay
-  (e.g., `crossbone_isle.c`), and different story states can pair two overlays
-  with one map (e.g., Vault before and after the thieves).
+- **Temp flags:** Each scene `#define`s local names at the top of its `.c` file
+  for the 256 scene-temp flags (cleared every scene load) and 256 area-temp
+  flags (cleared when entering a different area; battles clear neither).
+- **Shared overlay code (`shared/`):** Because only one overlay resides in EWRAM
+  at a time, helpers in `shared/` are `#include`d into each overlay that uses
+  them.
+- **Rooms maps & multi-scene overlays:** Same-style interiors share one rooms
+  map (`cottage_rooms_a.c`, `log_rooms_b.c`) separated by camera bounds; related
+  dungeons share one overlay (`crossbone_isle.c`); different story phases can
+  pair two overlays with one map.
+- **Non-place scenes:** [`title.c`](title.c), [`file_screen.c`](file_screen.c),
+  and [`battle_arena.c`](battle_arena.c) are ordinary overlays in `ScenesWork`.
+- **Clear Data passwords (`file_screen.c`):** Generates **Bronze** (levels,
+  Djinn, 1 byte of story flags, Psynergy items), **Silver** (+ base stats), and
+  **Gold** (full inventories & coins) transfer strings for _The Lost Age_.
+  Appends a CRC-16, XORs prior bytes with the final byte, splits into 6-bit
+  symbols with a 9-symbol checksum and position offset, and omits look-alikes
+  (`I`, `l`, `1`, `O`, `o`, `0`; Japanese uses hiragana).

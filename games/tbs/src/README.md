@@ -1,94 +1,48 @@
-# The Broken Seal's source
+# Codebase Map (`games/tbs/src/`)
 
-Use this page to locate anything inside `games/tbs/`: `src/` holds the C,
-assembly, maps, and PNGs; `include/` holds headers and ID enums; `text/` holds
-the `.po` message catalogs; and `sound/` holds MIDI songs and WAV samples.
+This folder holds all C source, assembly, maps, sprites, and graphics tables for
+The Broken Seal, organized into 13 subsystem folders that link into 14
+fixed-address resident modules and 96 compressed scene overlays.
 
-## Finding the code for something in the game
+## Directory map
 
-The fastest way into the codebase is **starting from in-game text**: every
-dialogue line, menu option, and battle message has a unique symbol name.
+| Folder                                      | Division                                            | Owns                                                                                                                                                         |
+| ------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`system/`](system/README.md)               | [Engine & Runtime](../../../docs/tbs/engine.md)     | Boot, `sySynch()`, 20-slot events, heaps, OAM/VRAM, matrices, decompressors, overlays, flash saving, link cable, ROM header, resource directory, IWRAM mixer |
+| [`game/`](game/README.md)                   | [RPG Data & Rules](../../../docs/tbs/rpg-data.md)   | `gmMainRoutineRun`, all RPG data tables, `UNIT` stat recalculation, classes, Djinn, levels, 4,096 game flags, rare counters, shared combat math              |
+| [`field/`](field/README.md)                 | [World, Scenes & Maps](../../../docs/tbs/world.md)  | `fdModeRun`, 12 field requests, 64 actors & `SC_*` scripts, collision, field Psynergy, World Map, random encounters, Lucky Dice & Lucky Wheels               |
+| [`scene/`](scene/README.md)                 | [World, Scenes & Maps](../../../docs/tbs/world.md)  | 93 gameplay scene overlays (`entry.s` 6-stub table), cues, exits, entrances, cutscenes, Title/File Screen/Clear Data passwords, Battle Arena                 |
+| [`map/`](map/README.md)                     | [World, Scenes & Maps](../../../docs/tbs/world.md)  | 182 `.tsv` metatile map folders, height shapes, treasure spots, tileset animations, blends                                                                   |
+| [`battle/`](battle/README.md)               | [Battle & Effects](../../../docs/tbs/battle.md)     | `btRun`, 380 formations, turn order, enemy AI, build/stage/resolve actions, playback queue, zoomed backgrounds, spoils, auto-battle, link battles            |
+| [`battle_effect/`](battle_effect/README.md) | [Battle & Effects](../../../docs/tbs/battle.md)     | 128×128 brightness canvas, palette ramps, VBlank trail decay, blitters, motes, weapon/Psynergy/Djinni/summon animations                                      |
+| [`window/`](window/README.md)               | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md)  | `mnWindowSystemUpdate` (12 JA / 8 intl windows), Huffman decoding, text typing/backends, Pause menu, save UI, shared battle/debug screens                    |
+| [`menu/`](menu/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md)  | Call-stack field menu (Psynergy, Djinn, Item, Status), live-copy Djinn preview, Flint tutorial, `title_intro.c`, `credits.c`                                 |
+| [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md)  | Weapon/armor/item shops (`shop_stock.c`), sanctums, inns, full-pack item picker                                                                              |
+| [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tbs/assets.md)     | 2,103 indexed PNGs and `.tsv` tables (sprites, monsters, tilesets, battle backgrounds, effects, fonts, UI)                                                   |
+| [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tbs/assets.md)     | `sySoundPlay`, BGM volume ramps, post-jingle fade-back, stubs (over `games/common/sdk/sound/` and `games/tbs/sound/`)                                        |
+| [`debug/`](debug/README.md)                 | [Debugging & Modding](../../../docs/tbs/modding.md) | 3 debug overlays covering 10 test rooms (`TEST0`–`TEST7`, `GET_ITEM`, `MENU`)                                                                                |
 
-1. Search [`text/en.po`](../text/en.po) for a few words of the line to find its
-   ID (e.g. `MsgValeYouGuysAreSoLuckyGaret`).
-2. Grep `games/tbs/src/` for that symbol — it points straight to the cue table
-   or C function that uses it:
+## Build layout and conventions
 
-   ```c
-   { CUE_TALK, ACTOR_GARETS_SISTER, CONDITION_ALWAYS, MSGNO(MsgValeYouGuysAreSoLuckyGaret) },
-   ```
-
-For non-text lookups:
-
-| Looking for                                          | Open                                                                                                                                    |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Program entry point                                  | `syInit` in [`system/system_start_up.c`](system/system_start_up.c) → `gmMainRoutineRun` in [`game/main_routine.c`](game/main_routine.c) |
-| A town or dungeon's people, cues, and scripts        | Its overlay under `src/scene/`, e.g. [`vale.c`](scene/vale.c)                                                                           |
-| A building interior                                  | Follow the town's exit row to its rooms map overlay (e.g. `CottageRoomsA`)                                                              |
-| Item, ability, enemy, class, Djinni, or summon stats | `src/game/*_table.c`                                                                                                                    |
-| What a shop sells                                    | [`src/shop/shop_stock.c`](shop/shop_stock.c)                                                                                            |
-| An ability's battle animation                        | `src/battle_effect/battle_effect_*.c` (each file's opening comment lists the abilities it draws)                                        |
-| A map's tiles, collision shapes, and behaviors       | `src/map/<place>/` ([Maps](map/README.md))                                                                                              |
-| A sprite, tileset, backdrop, or UI image             | Indexed PNG under `src/graphics/` ([Graphics](graphics/README.md))                                                                      |
-| A music track or sound effect                        | MIDI file under [`sound/songs`](../sound/songs)                                                                                         |
-| IDs for flags, sounds, scenes, items, or sprites     | `include/{flags,sounds,scene_ids,item_ids,sprite_ids}.h`                                                                                |
-
-## What each folder holds
-
-- **System & media** ([The system library](../../../docs/tbs/system.md))
-  - `system/` — Boot, `sySynch()`, event scheduler, bump heaps, OAM/VRAM,
-    overlays, flash saving, link cable, ROM header, and resource directory
-    ([System library code](system/README.md)).
-  - `sound/` — `sySoundPlay`, BGM ramps, and jingle fade-back over the shared
-    SDK driver in [`games/common/sdk`](../../common/sdk/README.md)
-    ([Sound](sound/README.md)).
-  - `graphics/` — Indexed PNGs and `.tsv` tables for sprites, monsters,
-    tilesets, battle backgrounds, effects, fonts, and UI
-    ([Graphics](graphics/README.md)).
-  - `debug/` — Developer test overlays ([Debug scenes](debug/README.md)).
-- **Field engine** ([Field](../../../docs/tbs/field.md))
-  - `field/` — `fdModeRun`, actors and `SC_*` scripts, movement/collision, field
-    Psynergy, World Map, random encounters, Lucky Dice, and Lucky Wheels
-    ([Field code](field/README.md)).
-  - `scene/` — Per-place scene overlays and `shared/` helpers
-    ([Scenes](scene/README.md)).
-  - `map/` — Per-map `.tsv` grids, shapes, treasure spots, tile animations, and
-    blend scripts ([Maps](map/README.md)).
-- **Battle & game logic** ([Battle](../../../docs/tbs/battle.md))
-  - `battle/` — `btRun`, 380 formations, turns, enemy AI, staging/resolution,
-    playback queue, and spoils ([Battles](battle/README.md)).
-  - `battle_effect/` — Battle animation handlers, canvas transfer, and assembly
-    blitters ([Battle effects](battle_effect/README.md)).
-  - `game/` — `gmMainRoutineRun`, RPG data tables, `UNIT` stat recalculation,
-    classes/Djinn, game flags, and battle arithmetic
-    ([The game logic](game/README.md)).
-- **Menu engine** ([The menu engine](../../../docs/tbs/interface.md))
-  - `window/` — Window animation/typing event, Huffman decoder, Pause menu,
-    saving UI, and shared battle/debug screens ([Windows](window/README.md)).
-  - `menu/` — Field menu (Psynergy, Djinn, Item, Status), title intro, and
-    ending credits ([Menus](menu/README.md)).
-  - `shop/` — Shops, sanctums, inns, and the full-pack item picker
-    ([Shops](shop/README.md)).
-
-## How files map to the ROM
-
-- **14 resident modules:** Fixed-address code sections in `ld_script.ld`. Large
-  modules have their own folder; small modules sit beside related code (e.g.,
-  `title_intro.c` and `credits.c` in `menu/`; `lucky_dice.c` and
-  `lucky_wheels.c` in `field/`).
-- **Split translation units ("parts"):** To preserve exact ROM function order
-  without massive single files (the battle engine runs ~13,000 lines), large
-  objects are split into sibling `.c` parts `#include`d in order by one parent
-  `.c` file (e.g., `battle/battle.c` lists and includes `battle_run.c`,
-  `battle_turn.c`, etc.). Open the parent file first for its table of contents.
-- **Overlays:** Each `.c` file in `scene/` or `debug/` builds into a compressed
-  [overlay](../../../docs/tbs/glossary.md#overlay) linking `scene/entry.s` (6
-  entry stubs) and a build-generated import table trimmed from
-  `system/overlay/imports.inc`.
-- **Headers:** Public
-  [module headers](../../../docs/tbs/glossary.md#module-header) mirror `src/`
-  under `include/`. The entire system library is included through one umbrella
-  header, [`include/system.h`](../include/system.h) (matching SGL's `sgl.h`).
-- **C and assembly:** Nearly all game logic is C. `.s` files hold ROM data
-  placement tables, stub tables, interrupt handlers, IWRAM math/decompression
-  kernels, blitters, and the audio mixer.
+- **14 resident modules (`ld_script.ld`):** Always-mapped Thumb code at fixed
+  ROM addresses so modules can grow without shifting neighbors. Cross-module
+  calls jump through fixed 8-byte `*Stub` thunks (`stubs.s`) at each module's
+  start.
+- **96 compressed overlays:** Built from `src/scene/*.c` and `src/debug/*.c`,
+  linked against `src/system/overlay/overlay.ld` with a 6-stub entry table
+  (`src/scene/entry.s`) and a build-generated import table, then compressed into
+  the 1,000-row resource directory (`src/system/resource_directory.s`).
+- **Parts included into one object:** Large translation units (such as
+  `system/system.c`, `battle/battle.c`, `shop/shop.c`) `#include` sibling `.c`
+  files in exact ROM order so files stay readable while compiling into one
+  matching `.o`.
+- **Two-letter prefixes:** `sy` (system), `gm` (game), `fd` (field), `sc`
+  (scene), `bt` (battle), `mn` (menu/window/shop), `db` (debug). Types are
+  `UPPER_SNAKE_CASE`, globals are `PascalCase`, locals and fields are
+  `camelCase` ([CONTRIBUTING.md](../../../CONTRIBUTING.md#names)).
+- **Compiler:** Game C compiles as Thumb with Alchemy GCC (`xgcc -O2`, July 2000
+  GCC 2.96 snapshot) and ARM C with GCC 2.95.2; Nintendo SDK files in
+  [`games/common/sdk/`](../../common/sdk/README.md) compile with `old_agbcc`.
+- **Sibling folders:** Public headers live in [`../include/`](../include),
+  localized `.po` strings in [`../text/`](../text), and MIDI/WAV audio sources
+  in [`../sound/`](../sound).

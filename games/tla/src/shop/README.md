@@ -1,45 +1,31 @@
-# Shops
+# Shops, Sanctums, Inns & Forge (`games/tla/src/shop/`)
 
-This folder implements The Lost Age's town counters — weapon/armor/item shops,
-**General Stores**, sanctums, inns, **Sunshine's Forge** in Yallam, and the item
-picker — all invoked as blocking C calls from NPC talk scripts when Felix faces
-a keeper across the counter (talking from the side plays gossip instead). For
-the high-level UI design, see
-[The menu engine](../../../../docs/tla/interface.md).
+Code reference for The Lost Age's town counters — weapon/armor/item shops,
+General Stores, sanctums, inns, Sunshine's Forge in Yallam, and the item picker
+— all invoked as blocking C calls from NPC talk scripts when Felix faces a
+keeper across the counter. For conceptual context, see
+[Dialogue, Menus & Shops](../../../../docs/tla/ui.md#shops-general-stores-sunshines-forge-and-saving-ui).
 
-## Shops, sanctums, inns, and Sunshine's Forge
-
-![Felix talks to Daila's shopkeeper across the counter and buys an Herb, dropping coins from 500 to 490](https://alchemy.pascalpixel.com/tla/guides/shop/shop.gif)
+## Services, pricing, and Sunshine's Forge
 
 ![At Daila's sanctum, choosing Revive highlights downed Jenna, skips healthy allies, and revives Jenna with sparkles](https://alchemy.pascalpixel.com/tla/guides/shop/sanctum.gif)
 
-- **Data-driven shops & General Stores (`shop_tables.c`, `shop_stock.c`):**
-  Every shop is one row listing its kind, ordinary stock, and rare stock — open
-  `shop_tables.c` to inspect or edit inventories and forge recipes. Four shop
-  voices (Weapon, Armor, Item, General Store) share `mnShopRun`, each offsetting
-  into its own identically ordered dialogue block. General Stores resell global
-  rare artifacts of _every_ equipment category.
-- **Global rare-item counters:** Artifacts are tracked globally
-  ([Game logic](../game/README.md)) rather than per shop, so an artifact sold in
-  one town appears for repurchase in any matching shop or General Store
-  elsewhere.
+- **Shop stock & forge recipes ([`shop_tables.c`](shop_tables.c)):** Holds every
+  shop's inventory (4 shop voices: Weapon, Armor, Item, General Store — General
+  Stores resell global rare artifacts of every equipment category from
+  [`../game/`](../game/README.md)) plus Sunshine's Forge recipe tables.
 - **Pricing & Game Tickets:** Shops buy at 75% (50% if broken) and repair at
-  25%. Total coins spent feeds a deterministic hidden counter that awards a Game
-  Ticket each time it crosses the next threshold.
-- **Sanctums (`shop_sanctum.c`):** `mnSanctumRun` runs Revive, Cure Poison,
-  Repel Evil, and Remove Curse through one shared light-show sequence, differing
-  only in status check and cost.
-- **Inns (`shop_inn.c`):** `mnInnCheckIn` bills per living party member; downed
-  members are neither charged nor healed.
-- **Sunshine's Forge (`shop_forge.c`):** `mnForgeRun` handles Sunshine's smithy
-  in Yallam. Handing over one of 9 forgeable materials rolls a weighted recipe
-  table of 4–7 outputs in `shop_tables.c` (11 rusty weapons map
-  deterministically). The result is rolled on drop-off, stored in
-  `MainRoutineStateWork`, and made ready to buy once you talk to Yallam's
-  innkeeper.
-- **Item picker (`shop_item_picker.c`):** `mnItemPickerRun` handles the
-  full-pack treasure drop prompt and is also reused by Naribwe's fortune teller
-  to inspect one unequipped/removable item.
+  25%. Cumulative coins spent triggers Game Tickets at deterministic thresholds.
+- **Sunshine's Forge (`shop_forge.c`, `mnForgeRun`):** 9 forgeable materials
+  roll weighted tables of 4–7 outputs; 11 rusty weapons map deterministically.
+  Results roll on drop-off, save in `MainRoutineStateWork`, and become ready to
+  purchase once you talk to Yallam's innkeeper.
+- **Sanctums & inns (`shop_sanctum.c`, `shop_inn.c`):** `mnSanctumRun` handles
+  Revive, Cure Poison, Repel Evil, and Remove Curse through one shared sequence;
+  `mnInnCheckIn` bills only living party members.
+- **Item picker (`shop_item_picker.c`, `mnItemPickerRun`):** Full-pack drop
+  prompt, also reused by Naribwe's fortune teller to inspect one
+  unequipped/removable item.
 
 ## File map
 

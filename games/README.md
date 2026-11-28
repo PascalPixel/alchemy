@@ -1,67 +1,58 @@
-# Welcome
+# The Alchemy Project
 
-Welcome, fellow Adept!
+The Alchemy Project is a matching decompilation of both Game Boy Advance Golden
+Sun games — every function, table, cutscene, sprite, map, sound sample, and
+dialogue catalog reconstructed into readable C, assembly, and editable assets
+that rebuild the original retail cartridges byte-for-byte.
 
-Alchemy is a
-[matching decompilation](../docs/tbs/glossary.md#matching-decompilation) of both
-Game Boy Advance _Golden Sun_ games — _Golden Sun: The Broken Seal_ (`tbs`) and
-_Golden Sun: The Lost Age_ (`tla`) — across all six retail languages (Japanese,
-English, German, Spanish, French, and Italian). Every C file, assembly routine,
-indexed PNG, WAV sample, MIDI song, `.po` message catalog, and `.tsv` table
-compiles and links back into the twelve original ROMs, byte for byte.
+Everything in this documentation is divided cleanly by game so code symbols,
+file links, maps, and numbers always match the cartridge you are exploring. Pick
+a game to begin:
 
-These guides explain how both engines work, from power-on and the blocking tick
-loop through field scenes, battles, menus, graphics, sound, and even Lucky
-Wheels. 🎰
+## ☀️ [Golden Sun: The Broken Seal](tbs/README.md)
 
-## Where to start
+The 2001 original (8 MB ROM, 6 retail languages): 14 resident modules, 201
+scenes across 96 compressed overlays, 380 enemy formations, 28 Djinn, 16
+summons, and 2,103 editable PNGs.
 
-Start with **[The Broken Seal](tbs/README.md)** — its front page highlights the
-two core architectural patterns (the top-level mode loop and the blocking
-`sySynch()` tick loop) that unlock everything else in the codebase.
+- **Start here:** [Engine & Runtime](../docs/tbs/engine.md) ·
+  [RPG Data & Rules](../docs/tbs/rpg-data.md) ·
+  [World, Scenes & Maps](../docs/tbs/world.md) ·
+  [Battle & Effects](../docs/tbs/battle.md) ·
+  [Dialogue, Menus & Shops](../docs/tbs/ui.md) ·
+  [Graphics & Sound](../docs/tbs/assets.md) ·
+  [Debugging & Modding](../docs/tbs/modding.md)
+- **Explore:** [Codebase Map](tbs/src/README.md) ·
+  [Places](https://alchemy.pascalpixel.com/tbs/places) ·
+  [Unused](https://alchemy.pascalpixel.com/tbs/unused) ·
+  [Glossary](../docs/tbs/glossary.md)
 
-From there, explore whichever subsystem interests you:
+## ⚓️ [Golden Sun: The Lost Age](tla/README.md)
 
-- **[System](../docs/tbs/system.md)** — Boot, mode loop, `sySynch()` and
-  per-tick events, bump heaps, overlays, and atomic flash saving.
-- **[Field](../docs/tbs/field.md)** — Towns, dungeons, cues, scripts, actors,
-  height-based maps, field Psynergy, and the perspective World Map.
-- **[Battle](../docs/tbs/battle.md)** — Formations, turns, enemy AI, the
-  build/stage/resolve pipeline, concurrent battle effects, and spoils.
-- **[Interface](../docs/tbs/interface.md)** — Animated windows,
-  Huffman-compressed messages, call-stack menus, shops, sanctums, and inns.
+The 2002 sequel (16 MB ROM, 6 retail languages): 15 resident modules, 325 scenes
+across 114 compressed overlays, an 8-member roster, 660 formations, 72 named
+Djinn, 29 summons (with an IWRAM 3D polygon rasterizer), the Lemurian Ship,
+Sunshine's Forge, and 3,422 editable PNGs.
 
-Each division page links into folder-level guides mapping the actual files and
-symbols, and **[Source](tbs/src/README.md)** shows how to locate anything in the
-tree starting from a line of in-game text.
+- **Start here:** [Engine & Runtime](../docs/tla/engine.md) ·
+  [RPG Data & Rules](../docs/tla/rpg-data.md) ·
+  [World, Scenes & Maps](../docs/tla/world.md) ·
+  [Battle & Effects](../docs/tla/battle.md) ·
+  [Dialogue, Menus & Shops](../docs/tla/ui.md) ·
+  [Graphics & Sound](../docs/tla/assets.md) ·
+  [Debugging & Modding](../docs/tla/modding.md)
+- **Explore:**
+  [How The Lost Age Evolved from The Broken Seal](../docs/tla/sequel.md) ·
+  [Codebase Map](tla/src/README.md) ·
+  [Places](https://alchemy.pascalpixel.com/tla/places) ·
+  [Glossary](../docs/tla/glossary.md)
 
-**[The Lost Age](tla/README.md)** follows the exact same layout and highlights
-everything the sequel adds: an 8-character party with reserves, the Lemurian
-Ship, 3D software-rasterized summon models, 12 new field Psynergies, Sunshine's
-forge, and Super Lucky Dice.
-**[How the two games relate](../docs/tla/sequel.md)** compares both codebases
-side by side.
+## Shared across both cartridges
 
-You can also browse [Places](https://alchemy.pascalpixel.com/tbs/places) (every
-town and dungeon in story order with maps and script recordings),
-[Unused](https://alchemy.pascalpixel.com/tbs/unused) (cut content left on the
-cartridge), and the [Glossary](../docs/tbs/glossary.md).
-
-## Shared SDK code
-
-Nintendo's GBA SDK flash library and MusicPlayer2000 (`m4a`) sound driver live
-in [`common/`](common/README.md); all of Camelot's own code lives inside `tbs/`
-and `tla/`.
-
-## Build it yourself
-
-Three commands build and SHA-1-verify all twelve ROMs from source:
-
-```bash
-git clone --recurse-submodules https://github.com/PascalPixel/alchemy
-cd alchemy
-make
-```
-
-See the root [`README.md`](../README.md#build) for prerequisites on macOS,
-Linux, and Windows.
+Both games share common C headers, build templates, and Nintendo's GBA SDK flash
+and MusicPlayer2000 (`m4a`) sound libraries under
+[`games/common/`](common/README.md) ([SDK notes](common/sdk/README.md)). Every
+subsystem uses the same core engine architecture: a coarse mode switcher
+(`gmMainRoutineRun`), a single blocking tick function (`sySynch`),
+priority-ordered per-tick callbacks (`EVENT`), and compressed per-scene overlays
+unpacked into EWRAM on demand.

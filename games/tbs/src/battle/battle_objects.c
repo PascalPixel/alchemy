@@ -216,7 +216,7 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
     ACTOR         *actor;
     Sint32         iconAnimation;
     Sint32         iconHandle;
-    Sint32         prevCondition;
+    Sint32         prevStatus;
     Sint32         changed = 0;
 
     if (battleObject->cycleTimer >= 0)
@@ -234,8 +234,8 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
         if (battleObject->activeStatuses != 0)
         {
             // The next status after the shown one, wrapping around.
-            prevCondition = battleObject->shownStatus;
-            for (iconAnimation = prevCondition + 1;; iconAnimation++)
+            prevStatus = battleObject->shownStatus;
+            for (iconAnimation = prevStatus + 1;; iconAnimation++)
             {
                 if (iconAnimation > ICON_MAX - 1)
                     iconAnimation = 0;
@@ -243,7 +243,7 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
                     break;
             }
 
-            if (prevCondition != iconAnimation || shownIcon == 0)
+            if (prevStatus != iconAnimation || shownIcon == 0)
             {
                 battleObject->shownStatus = iconAnimation;
                 changed                   = 1;
@@ -378,7 +378,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             btObjectDestroySprites(releasedUnitId);
         }
     }
-    // A tick passes between releasing and creating sprites, except inside a event, which cannot
+    // A tick passes between releasing and creating sprites, except inside an event, which cannot
     // wait.
     if (EventsRunning == 0)
         sySynch(1);
@@ -407,7 +407,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             spriteId = battleObject->resource;
             actor->spriteStorageKind = ACTOR_SPRITE_GROUP;
             actor->sprite            = sprites;
-            syWordsClear(sprites, 16);
+            syWordsClear(sprites, ACTOR_SPRITE_GROUP_SIZE * sizeof *sprites);
             sprite = fdSpriteCreateStub(spriteId);
             if (sprite != 0)
             {
@@ -647,7 +647,8 @@ void btCameraSetDefaultView(void)
     BATTLE_CAMERA *camera = BattleCameraWork;
     POINT          eyeOffset;
 
-    // A pitch of -1/128 of a turn, 510 pixels away, the distance btCameraSetView uses.
+    // A yaw of 3/16 of a turn and a pitch of -1/128, BATTLE_CAMERA_DISTANCE away as in
+    // btCameraSetView.
     camera->yaw      = TRIG_TURN * 3 / 16;
     camera->pitch    = TRIG_TURN - TRIG_TURN / 128;
     camera->distance = BATTLE_CAMERA_DISTANCE;

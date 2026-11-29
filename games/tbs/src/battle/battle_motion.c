@@ -285,8 +285,7 @@ Sint32 btMotionProjectScaledPos(Sint32 unitId, Sint32 *projected)
     SPR                *sprite = btActorGetSprite(actor, 0);
     Sint32              projectionScale;
     FIXED               spriteScale;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED SCREEN_POINT input;
 
     btCameraApplyTransform();

@@ -30,7 +30,7 @@ up:
 
 Start with **[Engine & Runtime](../../docs/tbs/engine.md)** to see both ideas in
 action, or open **[Debug Mode](../../docs/tbs/debug.md)** to explore Camelot's
-built-in developer toolkit and source layout.
+built-in developer toolkit.
 
 ## Guide by division
 
@@ -53,8 +53,7 @@ built-in developer toolkit and source layout.
    5-direction sprites, palette-swapped monsters, shared tilesets, area music
    rules, jingle ducking, and the custom audio mixer.
 7. **[Debug Mode](../../docs/tbs/debug.md):** Camelot's built-in retail debug
-   menus, shortcuts, and test rooms, plus a reference map of where each data
-   type lives in the source tree.
+   menus, shortcuts, and test rooms.
 
 ## Looking something up
 

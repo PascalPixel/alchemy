@@ -41,7 +41,7 @@ and its localized name catalog:
 
 Every item, ability, enemy, class, and Djinni definition lives in its
 corresponding `games/tbs/src/game/*_table.c` file
-([Debug Mode](debug.md#2-where-each-data-type-lives)).
+([Codebase Map](../../games/tbs/src/README.md)).
 
 ## Unified `UNIT` records and from-scratch stat recalculation
 

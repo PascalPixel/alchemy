@@ -12,8 +12,7 @@ on.
 
 The two tables below map every `DebugMode` button shortcut across the engine and
 walk through the five debug overlays stored here. For an overview of how
-`DebugMode` is gated and where each data type lives in the source tree, see
-[Debug Mode](../../../../docs/tla/debug.md).
+`DebugMode` is gated, see [Debug Mode](../../../../docs/tla/debug.md).
 
 ## `DebugMode` shortcuts and tools
 
@@ -42,7 +41,7 @@ The final 12 of TLA's 325 scenes live across five overlays here, each linking
 
 | File                                     | Purpose                                                                                                                                                                                                                                                                                                                                        |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`test_scenes.c`](test_scenes.c)         | Shared by 8 scenes (`TEST0`–`TEST7`). Carries four one-line Djinni scripts (Flint, Fizz, Forge, and Gust), though TLA empties the room's actor placement table so no Djinn spawn. At ~100 lines, it's the cleanest minimal TLA scene overlay to read first.                                                                                    |
+| [`test_scenes.c`](test_scenes.c)         | Shared by 8 scenes (`TEST0`–`TEST7`). Carries four one-line Djinni scripts (Flint, Fizz, Forge, and Gust), though TLA empties the room's actor placement table so no Djinn spawn. At about 120 lines, it's the cleanest minimal TLA scene overlay to read first.                                                                               |
 | [`level.c`](level.c)                     | **Increase item and level.** Inherited directly from the **Japanese** _Broken Seal_, omitting international TBS's extra testers (see [How The Lost Age Evolved from The Broken Seal](../../../../docs/tla/sequel.md#it-grew-from-the-japanese-broken-seal)). Four alternate entrances turn it into rows of NPCs who each speak their own name. |
 | [`shop_test.c`](shop_test.c)             | Test NPCs for shops, an inn, a Sanctum, character naming, Sunshine's Forge, and a party level-up window.                                                                                                                                                                                                                                       |
 | [`psynergy_test.c`](psynergy_test.c)     | Sandbox for TLA's new field Psynergies (4 Scoop spots, Cyclone leaves and warp ring, Pound torch, Parch floor, and Blaze startling Kraden), plus shop, inn, Sanctum, and naming NPCs.                                                                                                                                                          |

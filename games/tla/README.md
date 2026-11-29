@@ -33,9 +33,9 @@ holds together:
 Start with **[Engine & Runtime](../../docs/tla/engine.md)** if you are new to
 the engine, jump to
 **[How The Lost Age Evolved from The Broken Seal](../../docs/tla/sequel.md)** if
-you already know the first game, or open **[Debug Mode](../../docs/tla/debug.md)**
-to explore Camelot's built-in developer toolkit, boot shortcuts, and source
-layout.
+you already know the first game, or open
+**[Debug Mode](../../docs/tla/debug.md)** to explore Camelot's built-in
+developer toolkit and boot shortcuts.
 
 ## Guide by division
 
@@ -58,8 +58,7 @@ layout.
    5-direction sprites, palette-swapped monsters, shared tilesets, 3D summon
    textures, sequel music tracks, jingle ducking, and the upgraded audio mixer.
 7. **[Debug Mode](../../docs/tla/debug.md):** Camelot's built-in retail debug
-   menus, boot shortcuts, and test rooms, plus a reference map of where each
-   data type lives in the source tree.
+   menus, boot shortcuts, and test rooms.
 
 ## Looking something up
 

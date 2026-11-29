@@ -430,6 +430,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 if (mnItemMenuConfirmDrop(selection) == 0)
                 {
 #if ITEM_EVENT_USED_BY_SHOWN_HOLDER
+                    // command, free here, holds the party member dropping it.
                     command = menu->sideMember[0];
                     gmUnitGetStub(command);
                     for (removedCount = 0; removedCount < result + 1; removedCount++)
@@ -513,8 +514,8 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                             state = ITEM_STEP_TARGET;
                             break;
                         }
-                        // Move result + 1 one at a time; the broken bit goes with each, the
-                        // equipped bit and the quantity do not.
+                        // Move result + 1 one at a time (counted in command, free here); the broken
+                        // bit goes with each, the equipped bit and the quantity do not.
                         for (command = 0; command < result + 1; command++)
                         {
                             heldCount = gmInventoryAddItemStub(

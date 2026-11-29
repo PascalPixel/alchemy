@@ -6,26 +6,22 @@
 // beam of light it came through.
 //
 // In story order:
-// - On the first arrival (scSolSanctumElementalStarRoomEnterStarRoom) Isaac,
-//   Garet, Jenna and Kraden appear on the middle platform. Kraden names
-// each star as the view goes to it, is too unsteady on the slippery stone to
-//       fetch them himself, and gives Isaac four Mythril Bags. Jenna leaves the
-//       party and waits with him on the platform, and Kraden calls the boys
-// back if they walk back into the light
-//       (scSolSanctumElementalStarRoomKradenStopsPartyLeaving).
-// - Only the Venus Star can be reached at first. Searching a statue puts its
-//   star in a Mythril Bag; the room shakes and three sunken pillars rise
-// out of the dark as stepping stones to the next. The Venus Star opens the way
-//       to the Mercury Star, and the two open the way to the Jupiter Star.
-// - Taking the Jupiter Star brings out Saturos and Menardi, holding Jenna and
-//   Kraden on the middle platform
-//   (scSolSanctumElementalStarRoomBagJupiterStarAndMeetSaturos). Their
-// masked companion takes off his mask and is Felix, Jenna's brother, and Alex
-//       appears and takes the three stars from Garet. From then on the four
-// stand round Jenna and Kraden, each with a word about the last star.
-// - Taking the Mars Star, in the north west, sets the room quaking, and the
-//   story goes on in the eruption
-// (scSolSanctumElementalStarRoomTakeMarsStar, SceneIdSolSanctumEruption, sol_sanctum_eruption.c).
+// - On the first arrival (scSolSanctumElementalStarRoomEnterStarRoom) Isaac, Garet, Jenna and
+//   Kraden appear on the middle platform. Kraden names each star as the view goes to it, is too
+//   unsteady on the slippery stone to fetch them himself, and gives Isaac four Mythril Bags. Jenna
+//   leaves the party and waits with him on the platform, and Kraden calls the boys back if they
+//   walk back into the light (scSolSanctumElementalStarRoomKradenStopsPartyLeaving).
+// - Only the Venus Star can be reached at first. Searching a statue puts its star in a Mythril Bag;
+//   the room shakes and three sunken pillars rise out of the dark as stepping stones to the next.
+//   The Venus Star opens the way to the Mercury Star, and the two open the way to the Jupiter Star.
+// - Taking the Jupiter Star brings out Saturos and Menardi, holding Jenna and Kraden on the middle
+//   platform (scSolSanctumElementalStarRoomBagJupiterStarAndMeetSaturos). Their masked companion
+//   takes off his mask and is Felix, Jenna's brother, and Alex appears and takes the three stars
+//   from Garet. From then on the four stand round Jenna and Kraden, each with a word about the last
+//   star.
+// - Taking the Mars Star, in the north west, sets the room quaking, and the story goes on in the
+//   eruption (scSolSanctumElementalStarRoomTakeMarsStar, SceneIdSolSanctumEruption,
+//   sol_sanctum_eruption.c).
 //
 // A star is taken once, because each statue's examine cue row holds only until its flag is set. A
 // return after a battle finds the room as it was: on every entry scInit puts out the taken stars'
@@ -850,20 +846,20 @@ static void scSolSanctumElementalStarRoomOfferHostageGuarantee(void)
 static void scSolSanctumElementalStarRoomFelixRemovesMask(void)
 {
     ACTOR  *actor;
-    ACTOR  *other;
+    ACTOR  *masked;
     Uint16 *inventoryEntry;
     Sint32  slot;
     Sint32  starCount;
-    Sint32  msgA;
-    Sint32  msgB;
+    Sint32  takeStarsMsg;
+    Sint32  refuseMsg;
 
     sySoundPlay(SE_RATTLE);
     fdActorRunRepeatedMotion(ACTOR_FELIX_MASKED, 3);
     fdScriptWait(40);
-    other = fdActorGet(ACTOR_FELIX_MASKED);
-    if (other != NULL)
+    masked = fdActorGet(ACTOR_FELIX_MASKED);
+    if (masked != NULL)
     {
-        fdActorSetPosFX(ACTOR_FELIX, other->x.fixed, other->z.fixed);
+        fdActorSetPosFX(ACTOR_FELIX, masked->x.fixed, masked->z.fixed);
     }
     fdActorSetPos(ACTOR_FELIX_MASKED, 0, 0);
     fdScriptWait(20);
@@ -976,8 +972,8 @@ static void scSolSanctumElementalStarRoomFelixRemovesMask(void)
     fdScriptOpenMessage(ACTOR_GARET, 0);
     if (fdScriptAskYesNoWithActorAnimation(0, 0) == 0)
     {
-        msgA = MsgSolSanctumGuessTakeElemental;
-        fdScriptSetMessageId(msgA);
+        takeStarsMsg = MsgSolSanctumGuessTakeElemental;
+        fdScriptSetMessageId(takeStarsMsg);
         fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
         fdScriptWait(10);
         if (starCount <= 2)
@@ -988,7 +984,7 @@ static void scSolSanctumElementalStarRoomFelixRemovesMask(void)
             fdActorRunRepeatedMotion(ACTOR_GARET, 2);
             fdScriptWait(10);
             // "Isaac handed over the Elemental Stars."
-            mnFieldMessageShowCentered((msgA + 1), 1, 0);
+            mnFieldMessageShowCentered((takeStarsMsg + 1), 1, 0);
         }
         else
         {
@@ -1001,8 +997,8 @@ static void scSolSanctumElementalStarRoomFelixRemovesMask(void)
     {
         if (starCount <= 2)
         {
-            msgB = MsgSolSanctumDontHandOver;
-            fdScriptSetMessageId(msgB);
+            refuseMsg = MsgSolSanctumDontHandOver;
+            fdScriptSetMessageId(refuseMsg);
             fdActorRunRepeatedMotion(ACTOR_GARET, 3);
             fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD);
             // "If you don't hand them over, they won't let Jenna go!"
@@ -1018,7 +1014,7 @@ static void scSolSanctumElementalStarRoomFelixRemovesMask(void)
             fdActorSetDestination(ACTOR_PARTY_LEADER, 218, 471);
             fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
             // "Garet took the Elemental Stars."
-            mnFieldMessageShowCentered((msgB + 1), 1, 0);
+            mnFieldMessageShowCentered((refuseMsg + 1), 1, 0);
             fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 30);
             actor->steeringFlags |= ACTOR_FACES_MOTION;
@@ -1402,13 +1398,14 @@ static void scSolSanctumElementalStarRoomTalkToKraden(void)
     }
     else
     {
+        // "Now, put the Elemental Stars in those bags and bring them here," or once the Venus Star
+        // is taken, "Good, good. Now go fetch the others!"
         if (gmFlagGet(FLAG_SOL_SANCTUM_VENUS_STAR_BAGGED) == 0)
             fdScriptSetMessageId(MsgSolSanctumKradenBringTheStarsHere);
         else
             fdScriptSetMessageId(MsgSolSanctumKradenFetchTheOthers);
         fdActorFaceEachOther(ACTOR_KRADEN, ACTOR_PARTY_LEADER, 0);
         fdScriptWait(10);
-        // "Good, good. Now go fetch the others!"
         fdScriptShowMessage(ACTOR_KRADEN, 0);
     }
     fdScriptEnd();
@@ -1430,13 +1427,14 @@ static void scSolSanctumElementalStarRoomTalkToJenna(void)
     }
     else
     {
+        // "Be careful, both of you," or once the Venus Star is taken, "Kraden, you're as giddy as a
+        // schoolgirl."
         if (gmFlagGet(FLAG_SOL_SANCTUM_VENUS_STAR_BAGGED) == 0)
             fdScriptSetMessageId(MsgSolSanctumJennaBeCareful);
         else
             fdScriptSetMessageId(MsgSolSanctumJennaKradenIsGiddy);
         fdActorFaceEachOther(ACTOR_JENNA, ACTOR_PARTY_LEADER, 0);
         fdScriptWait(10);
-        // "Kraden, you're as giddy as a schoolgirl."
         fdScriptShowMessage(ACTOR_JENNA, 0);
     }
     fdScriptEnd();
@@ -1539,11 +1537,13 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     ACTOR *shadow;
 
     fdScriptStart();
+    // For the arrival, the beam's north edge, metatiles (27, 17) to (31, 17) where one of its two
+    // way-back cues lies, takes the attributes of the empty row above it.
     fdMapGridCopyMetatileAttributes(27, 16, 5, 1, 27, 17);
     fdCameraMoveTo(471, CAMERA_KEEP, 261, 0);
     fdCameraWaitForMove();
     fdMapGridCenterOnFollowedPoint();
-    // Materialize Isaac above the arrival platform with the expanding shadow.
+    // Isaac appears above the middle platform at a tenth of his size, over his shadow.
     shadow         = fdActorGet(ACTOR_PLATFORM_SHADOW);
     shadow->scaleX = toFIXED(1) / 10;
     shadow->scaleY = toFIXED(1) / 10;
@@ -1657,7 +1657,7 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHWEST, 60);
-    // Materialize Kraden after the companions have explored the chamber.
+    // Once the three have looked about the room, Kraden appears above the platform the same way.
     rising         = fdActorGet(ACTOR_KRADEN);
     sprite         = rising->sprite;
     sprite->flags  = 0;
@@ -1937,7 +1937,7 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 10);
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_GARET, 10);
-    // Discuss the Wisdom Stone and the power stored in the Elemental Stars.
+    // Kraden speaks of the Wisdom Stone and of the power held in the Elemental Stars.
     fdScriptSetMessageId(MsgSolSanctumKradenTheWisdomStone);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHWEST, 20);
     fdActorJump(ACTOR_KRADEN, 4, 40);
@@ -2188,6 +2188,7 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     gmFlagSet(FLAG_SOL_SANCTUM_STAR_ROOM_EXPLAINED);
     fdPartyRemoveMemberRestored(JENNA);
     scSolSanctumElementalStarRoomGiveMythrilBags();
+    // The beam's north edge gets its own attributes back, from the copy the map keeps at (8, 0).
     fdMapGridCopyMetatileAttributes(8, 0, 5, 1, 27, 17);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
     gmFlagClear(FLAG_SHOW_AREA_NAME);
@@ -2207,7 +2208,7 @@ Sint32 scInit(void)
         fdActorGet(lightActorId)->collisionFlags = 0;
         fdActorSetSpritePriority(lightActorId++, 1);
     } while (lightActorId <= ACTOR_LAST_FLOATING_LIGHT);
-    // It asks for 16 lights; the event keeps the ten the room places.
+    // It asks for 16 lights, but the event keeps at most ten, the ten the room places.
     scSolSanctumStartFloatingLights(ACTOR_FIRST_FLOATING_LIGHT, 16);
     if (fdScriptGetFlag(FLAG_SOL_SANCTUM_STAR_ROOM_EXPLAINED) != 0)
     {
@@ -2254,7 +2255,9 @@ static void scSolSanctumElementalStarRoomShowMessageAndWait(Sint32 speaker, Sint
     fdScriptWait(ticks);
 }
 
-// Animates a star's icon and replaces its owner's mythril bag with the star.
+// Raises a star's picture from a point (16.16 fixed-point pixels) to the treasure fanfare, and
+// swaps the first Mythril Bag among the party's items for the star. Returns who carried the bag,
+// for the message that names him.
 static Sint32 scSolSanctumElementalStarRoomPresentStarFX(Sint32 item, FIXED x, FIXED y, FIXED z)
 {
     ICON_TRANSFER *glyph;

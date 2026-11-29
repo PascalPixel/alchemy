@@ -88,8 +88,7 @@ UNIT *gmUnitGet(Uint32 unitId)
     UNUSED void *caller = __builtin_return_address(0);
 
     states              = CharacterUnits;
-    // FAKEMATCH(dead): the party return repeated under a test of the return
-    // * address.
+    // FAKEMATCH(dead): the party return repeated under a test of the return address.
     if (caller == NULL)
     {
         if (unitId <= PIERS)
@@ -155,6 +154,8 @@ gmMemoryCopyBytesDirectional(Uint8 *first, Uint8 *second, Sint32 count, Sint32 d
 // The PP an Adept regains at the end of each battle turn, on top of its own, inside the lighthouse
 // of its element.
 #define LIGHTHOUSE_PP_REGEN 4
+// Each battle stage of Attack, Defense or Agility moves it by an eighth.
+#define STAT_STAGE_EIGHTHS  8
 
 // Works out a unit's stats from its base stats, equipment, set Djinn, class and battle stat levels;
 // its HP and PP keep their share of a new maximum.
@@ -353,10 +354,13 @@ void gmUnitCalculate(Sint32 unitId)
     }
 
     // Then the battle's changes apply: the Attack, Defense and Agility stages, a summon's boost to
-    // each element's power, and the Resistance stage.
-    stats->attack  = stats->attack * (unit->attackStage + 8) / 8;
-    stats->defense = stats->defense * (unit->defenseStage + 8) / 8;
-    stats->agility = stats->agility * (unit->agilityStage + 8) / 8;
+    // each element's power (10, 30, 60 or 100 points for a boost of 1 to 4), and the Resistance
+    // stage.
+    stats->attack = stats->attack * (unit->attackStage + STAT_STAGE_EIGHTHS) / STAT_STAGE_EIGHTHS;
+    stats->defense =
+        stats->defense * (unit->defenseStage + STAT_STAGE_EIGHTHS) / STAT_STAGE_EIGHTHS;
+    stats->agility =
+        stats->agility * (unit->agilityStage + STAT_STAGE_EIGHTHS) / STAT_STAGE_EIGHTHS;
     for (index = 0; index < ELEMENT_COUNT; index++)
         stats->element[index].power +=
             (unit->summonBoost[index] * unit->summonBoost[index] + unit->summonBoost[index]) * 5;
@@ -470,8 +474,7 @@ void gmFlagRefreshLureCap(void)
 // Set in every build stamp's time.
 #define BUILD_STAMP_MARK  0x1000
 // Set on top of the time in a debug build's stamp (DebugMode): bit 15, sign-extended, so that its
-// stamp is above every release build's. A release's saves show there as from an older build, and
-// its own never do in a release.
+// stamp is above every release build's, and a debug build takes a release's saves for older ones.
 #define BUILD_STAMP_DEBUG 0xffff8000
 
 // Encodes the build stamp's time, which a new game takes as its start stamp and the file list
@@ -503,7 +506,7 @@ Uint32 gmBuildStampGetTime(void)
 }
 
 // Clears the game's state and sets a new game's defaults: Isaac alone in the party, the standard
-// buttons, the message speed and the Lucky Wheels odds.
+// buttons, the message speed and the odds of the Lucky Medals fountain.
 void gmMainRoutineStateInitDefaults(void)
 {
     volatile Sint32 zero;
@@ -541,7 +544,7 @@ void gmMainRoutineStateInitDefaults(void)
     MainRoutineStateWork.idleSleepEnabled          = IdleSleepEnabled;
     IdleTicks                                      = 0;
     BupSlot                                        = -1;
-    // The spring game's medal prizes, three to a ring, each ring out from the centre twice as
+    // The Lucky Medals fountain's prizes, three to a ring, each ring out from the centre twice as
     // likely as the one inside it.
     MainRoutineStateWork.holdings.prizeWeights[0]  = 4;
     MainRoutineStateWork.holdings.prizeWeights[1]  = 4;
@@ -765,6 +768,7 @@ UNIT_DEFINE_ADD(Sint16, gmUnitAddPp, pp, ppMax)
 
 #undef SCALE_EFFECT
 #undef LIGHTHOUSE_PP_REGEN
+#undef STAT_STAGE_EIGHTHS
 #undef BUILD_STAMP_MARK
 #undef BUILD_STAMP_DEBUG
 #undef PROLOGUE_COINS

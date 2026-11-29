@@ -217,7 +217,11 @@ Sint32 gmBattleGetEffectBaseSuccessRate(Sint32 effectId)
     return -fixedChance;
 }
 
-// Returns 1 when the unit is weak to the effect: one of the three its enemy kind or class lists.
+// The effects a unit is weak to: the first three of its enemy kind's or class's weakEffects, the
+// fourth never read.
+#define WEAK_EFFECTS_READ 3
+
+// Returns 1 when the unit is weak to the effect: one of those its enemy kind or class lists.
 Bool gmBattleAbilityIsWeakToEffect(const UNIT *target, Sint32 effectId)
 {
     const Uint8 *weakEffects;
@@ -226,7 +230,7 @@ Bool gmBattleAbilityIsWeakToEffect(const UNIT *target, Sint32 effectId)
     if (target->classId == CLASS_NONE)
     {
         weakEffects = gmEnemyGetDefinition(target->id)->weakEffects;
-        for (weaknessIndex = 0; weaknessIndex < 3; weaknessIndex++)
+        for (weaknessIndex = 0; weaknessIndex < WEAK_EFFECTS_READ; weaknessIndex++)
         {
             if (*weakEffects == effectId)
                 return TRUE;
@@ -236,7 +240,7 @@ Bool gmBattleAbilityIsWeakToEffect(const UNIT *target, Sint32 effectId)
     else
     {
         weakEffects = gmClassGetDefinition(target->classId)->weakEffects;
-        for (weaknessIndex = 0; weaknessIndex < 3; weaknessIndex++)
+        for (weaknessIndex = 0; weaknessIndex < WEAK_EFFECTS_READ; weaknessIndex++)
         {
             if (*weakEffects++ == effectId)
                 return TRUE;
@@ -259,9 +263,10 @@ Bool gmBattleIsReviveEffect(Sint32 effectId)
 // The points of chance an effect gains against a target weak to it.
 #define WEAKNESS_BONUS 25
 
-// Rolls whether an effect takes hold on target: the base rate, plus three times the caster's lead
-// in `element`'s level, less half the target's luck, plus WEAKNESS_BONUS against a weakness, times
-// successScale percent. Luff's seal (ABILITY_EFFECT_SEAL_2_TURNS) gets three tries.
+// Rolls whether an effect takes hold on target: the base rate, plus three points for each level the
+// caster's `element` is above the target's and less three for every two points of the target's
+// luck, plus WEAKNESS_BONUS against a weakness, all times successScale percent. Luff's seal
+// (ABILITY_EFFECT_SEAL_2_TURNS) gets three tries.
 Sint32 gmBattleRollEffectSuccess(
     Sint32 caster, Sint32 target, Sint32 element, Sint32 effectId, Sint32 successScale)
 {
@@ -357,3 +362,6 @@ restore_checked:
     }
     return 0;
 }
+
+#undef WEAK_EFFECTS_READ
+#undef WEAKNESS_BONUS

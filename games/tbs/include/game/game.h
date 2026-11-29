@@ -169,18 +169,20 @@ typedef struct ELEMENT_LEVEL_BONUS
     Uint16 resistance; // base resistance, likewise
 } ELEMENT_LEVEL_BONUS;
 
-// The power and resistance by element level (element_table.c): a table nothing writes, defined
-// writable in .rodata as FontMarkGlyphCodes is.
+// The power and resistance by element level (element_table.c); nothing writes it, though it is not
+// declared const.
 extern ELEMENT_LEVEL_BONUS    ElementPowerResistByLevel[16];
 // The class series by a character's strongest and second element, a 4 by 4 table read as [strongest
 // * 4 + second] (gmClassGetSeries).
 extern const Sint32           ClassSeriesByElements[];
 // The 80 Djinn, 20 of each element in element order (djinn_table.c).
 extern const DJINN_DEFINITION DjinnDefinitionTable[];
+// gmPartySumDjinnCounts's element for a count of every element's Djinn.
+#define DJINN_ALL_ELEMENTS -1
 // Pairs of an element difference (power less resistance) and what it adds to the multiplier in
 // 256ths (256 = 1x), from 200 (+256) down to -200 (-256); gmBattleGetElementMultiplier interpolates
 // and adds 256.
-extern const Sint16           ElementPowerResistCurve[5][2];
+extern const Sint16 ElementPowerResistCurve[5][2];
 // The enemies' rows (enemy_table.c), from ENEMY_ID_FIRST to the last Djinni, then a closing row
 // named 0xff.
 #define ENEMY_DEFINITION_COUNT 165

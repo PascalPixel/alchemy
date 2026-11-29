@@ -1,9 +1,10 @@
 #ifndef ALCHEMY_SPRITE_IDS_H
 #define ALCHEMY_SPRITE_IDS_H
 
-// Sprite numbers, named where their sprite sheet is. A sprite's picture is
-// src/graphics/sprite/<name>.png, its id's name in lowercase without SPRITE_ (jenna.png for
-// SPRITE_JENNA).
+// Sprite numbers, and the animations of a few sprites that the code picks by number.
+//
+// A sprite's picture is src/graphics/sprite/<name>.png, its id's name in lowercase without SPRITE_
+// (jenna.png for SPRITE_JENNA).
 
 // Sprite ids, one for each row of the sprite table (sprite/sprites.tsv) in order. A party member's
 // field sprite shares its character number, so the field draws a character id as its sprite. A row
@@ -460,7 +461,7 @@ typedef enum SPR_ID
     // A white dragon head seen from the side, a Mars Lighthouse flame thrower.
     SPRITE_DRAGON_HEAD_SIDE,
     SPRITE_ROBED_STATUE,
-    // A flame as wide as it is tall, 32 pixels, in three ticks.
+    // A flame as wide as it is tall, 32 pixels, flickering through three pictures.
     SPRITE_BROAD_FLAME,
     SPRITE_MARS_TORCH_LIT,
     SPRITE_MARS_TORCH,
@@ -472,7 +473,8 @@ typedef enum SPR_ID
     SPRITE_METAL_FEATHER,
     SPRITE_SEA_ROCK,
     SPRITE_STONE_BASIN,
-    // A white quarter disc, 32 pixels across, held (white_quarter_disc.png).
+    // A still white quarter disc, 32 pixels across, two of which Jupiter Lighthouse's beacon
+    // places.
     SPRITE_WHITE_QUARTER_DISC,
     // A thin upright beam of blue light, 32 pixels tall.
     SPRITE_THIN_BLUE_BEAM,

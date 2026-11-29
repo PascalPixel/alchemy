@@ -31,6 +31,8 @@ void   scMarsLighthouseEntranceFallThroughCrack(const struct MAP_METATILE *metat
 
 void   scMarsLighthouseEntranceFlingIceCone(struct ACTOR *actor);
 
+// Sends a sparkle from a torch along its path, at whose end it sets a fireball rolling toward
+// `facing` (scActorPark).
 Sint32
 scActorAttach(Sint32 torchId, Sint32 sparkleId, Sint32 fireballId, Sint32 facing, const void *path);
 
@@ -44,9 +46,9 @@ void   scMarsLighthouseEntranceDrawHoleMask(void);
 
 Sint32 scFlameThrowersHasHitLeader(void);
 
-void   scLeaderSetSlideStopped(Sint32 value);
+void   scLeaderSetSlideStopped(Sint32 stopped);
 
-void   scMarsLighthouseEntranceScatterIceChips(Sint32 value);
+void   scMarsLighthouseEntranceScatterIceChips(Sint32 id);
 
 void   scMarsLighthouseEntranceShootDragonFaceLowerFireball(void);
 void   scMarsLighthouseEntranceShootBalmFireball(void);

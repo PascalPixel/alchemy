@@ -122,6 +122,8 @@ enum
     // Once the Black Crystal is set in the Lemurian Ship's engine (scLemurianShipSetBlackCrystal):
     // the ship sails to its berth and the party goes down to the deck.
     WORLD_MAP_SAIL_TO_DECK                        = 69,
+    // After the talk at the tiller (LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_C), where the ship lies at
+    // its berth.
     WORLD_MAP_FROM_LEMURIAN_SHIP_TILLER_B         = 71,
     // From Jupiter Lighthouse's beacon once it is lit: the World Map shows the lighthouse shining,
     // Piers marvels at it, and the party goes back up to the beacon.
@@ -210,7 +212,10 @@ enum
     WORLD_MAP_TO_PROX_SOUTH_GATE                = 62,
     WORLD_MAP_TO_PROX_NORTH                     = 63,
     WORLD_MAP_TO_IDEJIMA_NORTHEAST              = 65,
+    // Once the ship reaches its berth (scWorldMapSailToShipDeck): to
+    // LEMURIAN_SHIP_TILLER_FROM_WORLD_MAP_C.
     WORLD_MAP_TO_LEMURIAN_SHIP_TILLER_A         = 66,
+    // At the end of Idejima's drift (scWorldMapShowIdejimaDrifting): to IDEJIMA_AFTER_DRIFT.
     WORLD_MAP_TO_IDEJIMA_NORTH_B                = 77,
     WORLD_MAP_TO_AQUA_ROCK_ENTRANCE_NORTH       = 78,
     WORLD_MAP_TO_OSENIA_CAVERN                  = 82,
@@ -313,6 +318,7 @@ enum
 {
     IDEJIMA_FROM_WORLD_MAP_SOUTH     = 2,
     IDEJIMA_FROM_WORLD_MAP_SOUTHWEST = 4,
+    // From the Gateway Cave, in the prologue (GATEWAY_CAVE_TO_IDEJIMA).
     IDEJIMA_FROM_WORLD_MAP_NORTH_A   = 11,
     // Where the World Map leaves Idejima after its drift (scWorldMapShowIdejimaDrifting).
     IDEJIMA_AFTER_DRIFT              = 12,
@@ -324,6 +330,8 @@ enum
 enum
 {
     IDEJIMA_TO_WORLD_MAP_SOUTHWEST = 4,
+    // Once Jenna, Kraden and Alex wonder why the beacon is not yet lit: to
+    // WORLD_MAP_VENUS_COLLAPSE.
     IDEJIMA_TO_WORLD_MAP_NORTH_A   = 11,
     IDEJIMA_TO_TITLE               = 12,
     IDEJIMA_TO_WORLD_MAP_NORTHEAST = 13,
@@ -992,6 +1000,8 @@ enum
 // SceneIdLemurianShipTiller's entrances.
 enum
 {
+    // Once the ship has sailed to its berth (WORLD_MAP_SAIL_TO_DECK): the party talks over where to
+    // sail, until Kraden calls "To the open sea, Felix!" (scLemurianShipDeckTakeTheTiller).
     LEMURIAN_SHIP_TILLER_FROM_WORLD_MAP_C        = 10,
     LEMURIAN_SHIP_TILLER_FROM_SEA_OF_TIME_SWIRLS = 20,
 };
@@ -1001,6 +1011,7 @@ enum
 {
     LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_A = 1,
     LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_B = 2,
+    // At the end of that talk, with the ship free to sail.
     LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_C = 10,
 };
 

@@ -1,46 +1,51 @@
-// Dragon Cloud. Part of battle_effect.c.
+// Dragon Cloud and Epicenter, a flame flown at a foe. Part of battle_effect.c.
 
-#define DRAGON_CLOUD_TICKS        150
-#define DRAGON_CLOUD_STRIKE_TICK  83 // the flame strikes the first target
-// The size of the trail's picture, in pixels.
-#define DRAGON_CLOUD_TRAIL_WIDTH  24
-#define DRAGON_CLOUD_TRAIL_HEIGHT 39
-#define DRAGON_CLOUD_TRAIL_PICTURE_BYTES                                                           \
-    PICTURE_BYTES(DRAGON_CLOUD_TRAIL) /* bytes in each trail copy */
+#define DRAGON_CLOUD_TICKS               150
+// The flame leaves the user at DRAGON_CLOUD_LAUNCH_TICK; at DRAGON_CLOUD_PUFF_TICK the puffs bloom
+// on their arc, the screen shakes and the target flashes; from DRAGON_CLOUD_DIVE_TICK the flame
+// dives from above the target, and it strikes at DRAGON_CLOUD_STRIKE_TICK.
+#define DRAGON_CLOUD_LAUNCH_TICK         18
+#define DRAGON_CLOUD_PUFF_TICK           50
+#define DRAGON_CLOUD_DIVE_TICK           78
+#define DRAGON_CLOUD_STRIKE_TICK         83
+// The trail's picture, in pixels, and the bytes of each of its darker copies.
+#define DRAGON_CLOUD_TRAIL_WIDTH         24
+#define DRAGON_CLOUD_TRAIL_HEIGHT        39
+#define DRAGON_CLOUD_TRAIL_PICTURE_BYTES PICTURE_BYTES(DRAGON_CLOUD_TRAIL)
 // The first of the particles the embers take.
-#define DRAGON_CLOUD_FIRST_EMBER        8
+#define DRAGON_CLOUD_FIRST_EMBER         8
 // FirePillarSheetB: five flames, then the trail picture.
-#define DRAGON_CLOUD_FLAME_WIDTH        24
-#define DRAGON_CLOUD_FLAME_HEIGHT       48
-#define DRAGON_CLOUD_TRAIL_PICTURE      (5 * PICTURE_BYTES(DRAGON_CLOUD_FLAME))
-#define DRAGON_CLOUD_PUFF_PICTURES      15360
-#define DRAGON_CLOUD_PUFFS              8  // puffs, particles 0 to 7
-#define DRAGON_CLOUD_EMBERS             40
-#define DRAGON_CLOUD_FLASHES            16 // flashes, after the embers
+#define DRAGON_CLOUD_FLAME_WIDTH         24
+#define DRAGON_CLOUD_FLAME_HEIGHT        48
+#define DRAGON_CLOUD_TRAIL_PICTURE       (5 * PICTURE_BYTES(DRAGON_CLOUD_FLAME))
+#define DRAGON_CLOUD_PUFF_PICTURES       15360
+#define DRAGON_CLOUD_PUFFS               8  // puffs, particles 0 to 7
+#define DRAGON_CLOUD_EMBERS              40
+#define DRAGON_CLOUD_FLASHES             16 // flashes, after the embers
 // The trail's copies of the flame's path, the older ones from DRAGON_CLOUD_TRAIL_BRIGHT on drawn
 // darker, four levels a copy.
-#define DRAGON_CLOUD_TRAIL_LENGTH       20
-#define DRAGON_CLOUD_TRAIL_BRIGHT       10
+#define DRAGON_CLOUD_TRAIL_LENGTH        20
+#define DRAGON_CLOUD_TRAIL_BRIGHT        10
 // The puffs' arc: this many pixels across and down from its centre.
-#define DRAGON_CLOUD_PUFF_RADIUS_X      24
-#define DRAGON_CLOUD_PUFF_RADIUS_Y      16
+#define DRAGON_CLOUD_PUFF_RADIUS_X       24
+#define DRAGON_CLOUD_PUFF_RADIUS_Y       16
 // An ember is drawn at size DRAGON_CLOUD_EMBER_SIZE_MAX at depth DRAGON_CLOUD_EMBER_DEPTH_NEAR or
 // nearer, one size smaller every DRAGON_CLOUD_EMBER_DEPTH_STEP farther, its depth held below
 // DRAGON_CLOUD_EMBER_DEPTH_FAR.
-#define DRAGON_CLOUD_EMBER_SIZE_MAX     9
-#define DRAGON_CLOUD_EMBER_DEPTH_NEAR   160
-#define DRAGON_CLOUD_EMBER_DEPTH_STEP   64
-#define DRAGON_CLOUD_EMBER_DEPTH_FAR    799
+#define DRAGON_CLOUD_EMBER_SIZE_MAX      9
+#define DRAGON_CLOUD_EMBER_DEPTH_NEAR    160
+#define DRAGON_CLOUD_EMBER_DEPTH_STEP    64
+#define DRAGON_CLOUD_EMBER_DEPTH_FAR     799
 // The flash and puff animations: six pictures, two ticks each (Epicenter's flashes, four ticks
 // each).
-#define DRAGON_CLOUD_ANIMATION_PICTURES 6
+#define DRAGON_CLOUD_ANIMATION_PICTURES  6
 
 // Epicenter's sparks, EPICENTER_SPARK_COUNT of EXTRA_PARTICLES, come in three batches: at the
 // target, thrown up from the user's side, and shed by the flame. The sparks thrown up start on
 // EPICENTER_SPARK_GROUND and bounce there.
-#define EPICENTER_SPARK_COUNT           512
-#define EPICENTER_SPARK_BATCH           128
-#define EPICENTER_SPARK_GROUND          108
+#define EPICENTER_SPARK_COUNT            512
+#define EPICENTER_SPARK_BATCH            128
+#define EPICENTER_SPARK_GROUND           108
 
 // Draws one puff picture sized by the puff tables.
 #define DRAGON_CLOUD_DRAW_PUFF(blit, canvas, sheet, picture, x, y)                                 \
@@ -181,7 +186,7 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         }
         if (frame == 0)
             sySoundPlayStub(SE_WHOOSH);
-        if (frame == 50)
+        if (frame == DRAGON_CLOUD_PUFF_TICK)
             sySoundPlayStub(SE_WHOOSH);
 
         // For 64 ticks the camera turns away from the user's side.
@@ -197,7 +202,7 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         }
         btCameraSetViewStub(0, 0, 0, BATTLE_ZOOM_NORMAL);
 
-        // Frames 0-17: the puff arc rises, one picture every three ticks.
+        // Ticks 0 to 17: the puff arc rises, one picture every three ticks.
         if (frame <= 17)
         {
             Sint32 picture = frame / 3;
@@ -265,11 +270,11 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // The flame flies along its path, a 16-bit start and then steps; from tick 78 it dives from
-        // above the target.
-        if (frame >= 18 && frame <= 58)
+        // The flame flies along its path, a 16-bit start and then steps; from
+        // DRAGON_CLOUD_DIVE_TICK it dives from above the target.
+        if (frame >= DRAGON_CLOUD_LAUNCH_TICK && frame <= 58)
         {
-            if (frame == 18)
+            if (frame == DRAGON_CLOUD_LAUNCH_TICK)
             {
                 x     = (path[0] << 8) + (Uint8)path[1];
                 y     = (path[2] << 8) + (Uint8)path[3] + 16;
@@ -282,10 +287,10 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                 path += 2;
             }
         }
-        if (frame >= 78 && frame <= 118)
+        if (frame >= DRAGON_CLOUD_DIVE_TICK && frame <= 118)
         {
             btEffectPosProjectBattler(args->targets[0], &target);
-            if (frame == 78)
+            if (frame == DRAGON_CLOUD_DIVE_TICK)
             {
                 x = target.x / 2;
                 y = 48;
@@ -299,7 +304,7 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         // The trail: each copy takes the place of the one before, the older ones darker.
         for (j = DRAGON_CLOUD_TRAIL_LENGTH - 1; j != 0; j--)
         {
-            if (frame > j + 18 && frame <= j + 83)
+            if (frame > j + DRAGON_CLOUD_LAUNCH_TICK && frame <= j + DRAGON_CLOUD_STRIKE_TICK)
             {
                 trail[j].x = trail[j - 1].x;
                 trail[j].y = trail[j - 1].y;
@@ -325,11 +330,11 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         syLookAtLoad(camera->eye, camera->focus);
 
         // The flame leans as it rises and falls.
-        if (frame >= 18 && frame <= DRAGON_CLOUD_STRIKE_TICK)
+        if (frame >= DRAGON_CLOUD_LAUNCH_TICK && frame <= DRAGON_CLOUD_STRIKE_TICK)
         {
             Sint32 lift;
 
-            if (frame >= 78 && frame <= 118)
+            if (frame >= DRAGON_CLOUD_DIVE_TICK && frame <= 118)
                 pos.x = x;
             else if (args->side == EFFECT_SIDE_PARTY)
                 pos.x = 64 - x / 2;
@@ -486,13 +491,13 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
             state->shakeFrame = 8;
             EFFECT_STRIKE_TARGET(args, 0, 8, KNOCKBACK_HOP);
         }
-        if (frame == 50)
+        if (frame == DRAGON_CLOUD_PUFF_TICK)
         {
             state->shakeFrame = 12;
             btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
         }
         // The puffs.
-        if (frame > 49)
+        if (frame >= DRAGON_CLOUD_PUFF_TICK)
         {
             for (i = 0; i != DRAGON_CLOUD_PUFFS; i++)
             {
@@ -521,6 +526,9 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
 }
 
 #undef DRAGON_CLOUD_TICKS
+#undef DRAGON_CLOUD_LAUNCH_TICK
+#undef DRAGON_CLOUD_PUFF_TICK
+#undef DRAGON_CLOUD_DIVE_TICK
 #undef DRAGON_CLOUD_STRIKE_TICK
 #undef DRAGON_CLOUD_TRAIL_WIDTH
 #undef DRAGON_CLOUD_TRAIL_HEIGHT

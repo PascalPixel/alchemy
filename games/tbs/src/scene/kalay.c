@@ -116,19 +116,40 @@ typedef enum KALAY_TUNNEL_METATILE_BEHAVIOR
 {
     // The floor of the halls with the statues, where the ground mask lets go of Isaac and walking
     // into a statue pushes it.
-    METATILE_BEHAVIOR_KALAY_TUNNEL_HALL               = 10,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_HALL                = 10,
     // The edge of a hall where it meets a corridor, where the ground mask follows Isaac again and
     // walking into a statue still pushes it.
-    METATILE_BEHAVIOR_KALAY_TUNNEL_HALL_EDGE          = 11,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_HALL_EDGE           = 11,
     // Metatiles (26, 45) to (26, 47), and (25, 45), in the west hall, where walking west (or south,
     // on (25, 45)) pushes a statue standing ahead.
-    METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_WEST   = 14,
-    METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_CORNER = 15,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_WEST    = 14,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_CORNER  = 15,
     // Metatiles (14, 51), (14, 52), (43, 51) and (43, 52), and the metatiles east of them:
     // scKalayFixLeaderPriority and scKalayFreeLeaderPriority.
-    METATILE_BEHAVIOR_KALAY_TUNNEL_KEEP_DRAWN         = 18,
-    METATILE_BEHAVIOR_KALAY_TUNNEL_DRAWN_BY_PLACE     = 19
+    METATILE_BEHAVIOR_KALAY_TUNNEL_KEEP_DRAWN          = 18,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_DRAWN_BY_PLACE      = 19,
+    // The treasure rooms' chests.
+    METATILE_BEHAVIOR_KALAY_TUNNEL_SPIRIT_GLOVES_CHEST = 100,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_SLEEP_BOMB_CHEST    = 102,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_LUCKY_MEDAL_CHEST   = 103,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_COINS_CHEST         = 104,
+    METATILE_BEHAVIOR_KALAY_TUNNEL_POTION_CHEST        = 105,
+    // The chest in the cave below the Kalay Tunnel Entrance.
+    METATILE_BEHAVIOR_KALAY_TUNNEL_CAVE_APPLE_CHEST    = 100
 } KALAY_TUNNEL_METATILE_BEHAVIOR;
+
+// The metatiles of the town the searches answer.
+typedef enum KALAY_METATILE_BEHAVIOR
+{
+    METATILE_BEHAVIOR_KALAY_WELL           = 90,
+    METATILE_BEHAVIOR_KALAY_SLEEP_BOMB_JAR = 100,
+    METATILE_BEHAVIOR_KALAY_VIAL_JAR       = 101
+} KALAY_METATILE_BEHAVIOR;
+
+// SPRITE_DUST_PUFF's quick billow: its eight pictures once, then blank.
+#define DUST_PUFF_ANIMATION_QUICK   1
+// SPRITE_LARGE_WAGON standing still, its wheels at rest.
+#define LARGE_WAGON_ANIMATION_STILL 0
 
 // Kalay's actors (Kalay), numbering the rows of KalayTownActorPlacements from ACTOR_FIRST_PLACED,
 // then the tour group, which scKalayWatchTourGroupDeparture places after them
@@ -580,7 +601,7 @@ static void scKalayOpenDoorAndExit(void)
     fdScriptEnd();
 }
 
-// The palace door opens in two ticks.
+// The palace door swings open in two pictures, five ticks apart, with a thump.
 static inline void scKalayAnimatePalaceDoor(void)
 {
     sySoundPlay(SE_THUMP);
@@ -640,7 +661,7 @@ static void scKalayWatchTourGroupDeparture(void)
         sySoundPlay(MUS_TRY_YOUR_LUCK);
         fdScriptWait(10);
         fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
-        if (state->stepCue == 9)
+        if (state->stepCue == KALAY_TO_WORLD_MAP)
         {
             fdCameraSetSpeed(2.4);
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 20);
@@ -1076,7 +1097,7 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorReleaseById(ACTOR_FIRST_TOURIST + 6);
         fdActorReleaseById(ACTOR_OURANOS);
         sySoundPlay(SOUND_FADE_OUT_BGM);
-        if (state->stepCue == 9)
+        if (state->stepCue == KALAY_TO_WORLD_MAP)
         {
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 224, 458);
             fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_NORTH;
@@ -1765,7 +1786,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdCameraMoveTo(440, CAMERA_KEEP, 300, 1);
     fdActorSetSpeed(ACTOR_WAGON, 0.8);
     fdActorWalkToAndWait(ACTOR_WAGON, 440, 300);
-    fdActorSetAnimation(ACTOR_WAGON, 0);
+    fdActorSetAnimation(ACTOR_WAGON, LARGE_WAGON_ANIMATION_STILL);
     sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdScriptWait(40);
     fdActorSetSpeed(ACTOR_BUNZA, 0.8);
@@ -2116,11 +2137,10 @@ static void scKalayUpdateTunnelPassages(void)
         puddle = fdActorGet(ACTOR_PUDDLE);
         fdScriptStart();
         // Metatile (0, 1), outside every camera box of the map, takes the metatile behavior of the
-        // Spirit Gloves chest's metatile (7, 44): render probe scene KalayTunnelTreasureRoom
-        // --metatiles 0,0,1,1 reads 100 there once the pool has drained, 0 before. Nothing on
-        // screen changes, and no function reads a metatile by that number. XXX: whether anything
-        // answers it there; a probe that searches metatile (0, 1) after the draining, which the
-        // recorder cannot stage outside every camera box, would settle it.
+        // Spirit Gloves chest's metatile (7, 44), which is put back once the pool has drained.
+        // Nothing on screen changes, and no function reads a metatile by that number. XXX: whether
+        // anything answers it there; a probe that searches metatile (0, 1) after the draining,
+        // which the recorder cannot stage outside every camera box, would settle it.
         fdMapGridCopyMetatileAttributes(7, 44, 1, 1, 0, 1);
         for (i = WATERFALL_FIRST_FRAME_COLUMN; i <= WATERFALL_LAST_FRAME_COLUMN; i++)
         {
@@ -2265,8 +2285,7 @@ static void scKalayUpdateTunnelParticle(ACTOR *particle)
 
 // Where the first statue stands once pushed a metatile east of where it starts, below the barred
 // gate, in pixels: there it is drawn at the leader's priority, and the gate hides its top as it
-// would his (render script --scene KalayTunnelTreasureRoom --at-px 360,826 --face east --hold
-// right:90).
+// would his.
 #define FIRST_STATUE_BY_GATE_WEST_X  381
 #define FIRST_STATUE_BY_GATE_EAST_X  393
 #define FIRST_STATUE_BY_GATE_NORTH_Z 777
@@ -2319,8 +2338,8 @@ static void scKalayUpdateTunnelStatues(void)
     }
 }
 
-// Creates a short-lived particle with random position and velocity offsets. It is a puff of dust
-// (SPRITE_DUST_PUFF) with its blue raised to full.
+// One of the sparkles that stream from a statue as it nears its waterfall: a puff of dust tinted
+// blue, 8 pixels west of the statue, drifting for 20 ticks.
 static void scKalaySpawnTunnelParticle(Sint32 x, Sint32 height, Sint32 z)
 {
     ACTOR *particle;
@@ -2339,7 +2358,7 @@ static void scKalaySpawnTunnelParticle(Sint32 x, Sint32 height, Sint32 z)
         particle->velocityY = toFIXED((syRandomBelow(6)) - 3);
         particle->timer     = 20;
         particle->frozen    = 1;
-        fdActorSelectAnimation(particle, 1);
+        fdActorSelectAnimation(particle, DUST_PUFF_ANIMATION_QUICK);
         fdActorStartScript(particle, KalayTunnelParticleScript);
     }
 }
@@ -2383,29 +2402,31 @@ static void scKalayFreezePuddle(void)
 #include "shared/pushed_actor_direction_steps.c"
 
 Sint32 KalayTourGroupWalkScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-80, 0, 0),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_TIMER, 1),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 KalayTourGroupLeaveScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-72, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(-100, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(-100, 0, 0),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_TIMER, 1),
     SC_POSITION(0, 0, 0),
     SC_WAIT(1),
     SC_END,
-    SC_ANIMATION(2),
+    // Unused: past the end, a walk up to the palace door, at (192, 222) on Hammet Palace's front,
+    // that nothing reaches.
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(192, 0, 222),
     SC_SYNC,
     SC_POSITION(0, 0, 0),
@@ -2419,36 +2440,36 @@ Sint32 KalayWaitingTouristScript[] = {
 };
 
 Sint32 KalayGuideCountScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(228, 0, 296),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(40),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(212, 0, 296),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(40),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(192, 0, 296),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(40),
     SC_SET(SW_TIMER, 1),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(178, 0, 272),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_EAST),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 KalayGuidePaceScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(164, 0, 278),
     SC_SYNC,
     SC_MOVE(182, 0, 304),
@@ -2457,7 +2478,7 @@ Sint32 KalayGuidePaceScript[] = {
     SC_SYNC,
     SC_MOVE(246, 0, 296),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),
     SC_WAIT(40),
     SC_SET(SW_TIMER, 1),
@@ -2472,10 +2493,10 @@ Sint32 KalayHeadGuideStopScript[] = {
     SC_SET(SW_VELOCITY_Y, 0),
     SC_SET(SW_VELOCITY_Z, 0),
     SC_WAIT(1),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(184, 0, 294),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_EAST),
     SC_SET(SW_TIMER, 1),
     SC_WAIT(1),
@@ -2490,10 +2511,10 @@ Sint32 KalaySecondGuideStopScript[] = {
     SC_SET(SW_VELOCITY_Y, 0),
     SC_SET(SW_VELOCITY_Z, 0),
     SC_WAIT(1),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(198, 0, 300),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_EAST),
     SC_SET(SW_TIMER, 1),
     SC_WAIT(1),
@@ -2501,10 +2522,10 @@ Sint32 KalaySecondGuideStopScript[] = {
 };
 
 Sint32 KalayHeadGuideReturnScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(178, 0, 272),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_EAST),
     SC_SET(SW_TIMER, 0),
     SC_WAIT(1),
@@ -2512,14 +2533,14 @@ Sint32 KalayHeadGuideReturnScript[] = {
 };
 
 Sint32 KalaySecondGuideReturnScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(255, 0, 289),
     SC_SYNC,
     SC_MOVE(265, 0, 280),
     SC_SYNC,
     SC_MOVE(284, 0, 272),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_WEST),
     SC_SET(SW_TIMER, 0),
     SC_WAIT(1),
@@ -2532,245 +2553,85 @@ Sint32 KalayPartyLookAboutScript[] = {
 };
 
 Sint32 KalayPartyGatherScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(388, 0, 300),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
+// The puddle grows out of the drained bed, from a tenth of its size to nearly full, over
+// PUDDLE_GROW_TICKS.
+#define PUDDLE_GROW_TICKS 108
 Sint32 KalayPuddleGrowScript[] = {
-    SC_ADD(SW_SCALE_X, 546),
-    SC_ADD(SW_SCALE_Y, 546),
+    SC_ADD(SW_SCALE_X, toFIXED(9) / 10 / PUDDLE_GROW_TICKS),
+    SC_ADD(SW_SCALE_Y, toFIXED(9) / 10 / PUDDLE_GROW_TICKS),
     SC_WAIT(1),
-    SC_LOOP(108, SC_TOP),
+    SC_LOOP(PUDDLE_GROW_TICKS, SC_TOP),
     SC_END,
 };
 
 #include "shared/kalay_fallback_entrances.c"
 
+// clang-format off
 SCENE_ENTRANCE KalayTownEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 224, 0, 280, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_HOUSE_NORTHWEST, CONDITION_ALWAYS, 72, 0, 200, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_FROM_HOUSE_NORTHEAST_UPPER,
-     CONDITION_ALWAYS, 408,
-     0, 184,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_FROM_HOUSE_NORTHEAST_LOWER,
-     CONDITION_ALWAYS, 408,
-     0, 216,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {KALAY_FROM_HOUSE_NORTHEAST_UPPER, CONDITION_ALWAYS, 408, 0, 184, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_FROM_HOUSE_NORTHEAST_LOWER, CONDITION_ALWAYS, 408, 0, 216, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_HOUSE_SOUTHEAST, CONDITION_ALWAYS, 408, 0, 408, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_WEAPON_SHOP, CONDITION_ALWAYS, 328, 0, 440, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_ARMOR_SHOP, CONDITION_ALWAYS, 120, 0, 264, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_INN, CONDITION_ALWAYS, 312, 0, 264, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_KALAY_SANCTUM, CONDITION_ALWAYS, 152, 0, 440, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_FROM_WORLD_MAP, CONDITION_ALWAYS, 224, 0, 464, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_FROM_WORLD_MAP_WEST_UNUSED,
-     CONDITION_ALWAYS, 56,
-     0, 272,
-     FACING_EAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_FROM_HAMMET_PALACE_GROUNDS,
-     CONDITION_ALWAYS, 224,
-     0, 88,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_FROM_WEAPON_SHOP_COUNTER,
-     CONDITION_ALWAYS, 296,
-     0, 408,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_FROM_ARMOR_SHOP_COUNTER,
-     CONDITION_ALWAYS, 152,
-     0, 232,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_FROM_KALAY_TUNNEL_TREASURE_ROOM,
-     CONDITION_ALWAYS, 440,
-     0, 88,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {KALAY_FROM_WORLD_MAP_WEST_UNUSED, CONDITION_ALWAYS, 56, 0, 272, FACING_EAST, 0, -1, -1, -1, -1, 0},
+    {KALAY_FROM_HAMMET_PALACE_GROUNDS, CONDITION_ALWAYS, 224, 0, 88, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_FROM_WEAPON_SHOP_COUNTER, CONDITION_ALWAYS, 296, 0, 408, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_FROM_ARMOR_SHOP_COUNTER, CONDITION_ALWAYS, 152, 0, 232, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_FROM_KALAY_TUNNEL_TREASURE_ROOM, CONDITION_ALWAYS, 440, 0, 88, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KalayHammetPalaceEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {HAMMET_PALACE_GROUNDS_FROM_KALAY,
-     CONDITION_ALWAYS, 192,
-     0, 280,
-     FACING_NORTH, 0,
-     0, 0,
-     400, 352,
-     0},
-    {HAMMET_PALACE_GROUNDS_FROM_HAMMET_PALACE,
-     CONDITION_ALWAYS, 192,
-     0, 232,
-     FACING_SOUTH, 0,
-     0, 0,
-     400, 352,
-     0},
+    {HAMMET_PALACE_GROUNDS_FROM_KALAY, CONDITION_ALWAYS, 192, 0, 280, FACING_NORTH, 0, 0, 0, 400, 352, 0},
+    {HAMMET_PALACE_GROUNDS_FROM_HAMMET_PALACE, CONDITION_ALWAYS, 192, 0, 232, FACING_SOUTH, 0, 0, 0, 400, 352, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KalayTunnelEntranceEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_TUNNEL_ENTRANCE_FROM_KALAY_TUNNEL_CAVE,
-     CONDITION_ALWAYS, 248,
-     0, 152,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_TUNNEL_ENTRANCE_FROM_WORLD_MAP_NORTH,
-     CONDITION_ALWAYS, 424,
-     0, 520,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_TUNNEL_ENTRANCE_FROM_WORLD_MAP_SOUTH,
-     CONDITION_ALWAYS, 440,
-     0, 540,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {KALAY_TUNNEL_ENTRANCE_FROM_KALAY_TUNNEL_CAVE, CONDITION_ALWAYS, 248, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_TUNNEL_ENTRANCE_FROM_WORLD_MAP_NORTH, CONDITION_ALWAYS, 424, 0, 520, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_TUNNEL_ENTRANCE_FROM_WORLD_MAP_SOUTH, CONDITION_ALWAYS, 440, 0, 540, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KalayTunnelCaveEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_PASSAGE,
-     CONDITION_ALWAYS, 296,
-     0, 104,
-     FACING_SOUTH, 0,
-     100, 50,
-     440, 445,
-     0},
-    {KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_ENTRANCE,
-     CONDITION_ALWAYS, 280,
-     0, 392,
-     FACING_NORTH, 0,
-     100, 50,
-     440, 445,
-     0},
+    {KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_PASSAGE, CONDITION_ALWAYS, 296, 0, 104, FACING_SOUTH, 0, 100, 50, 440, 445, 0},
+    {KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_ENTRANCE, CONDITION_ALWAYS, 280, 0, 392, FACING_NORTH, 0, 100, 50, 440, 445, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KalayTunnelPassageEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_WEST,
-     CONDITION_ALWAYS, 296,
-     0, 456,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_EAST,
-     CONDITION_ALWAYS, 632,
-     0, 456,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_TUNNEL_PASSAGE_LONG_PATH_FROM_NORTHEAST_ROOM,
-     CONDITION_ALWAYS, 152,
-     0, 72,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {KALAY_TUNNEL_PASSAGE_NORTHEAST_ROOM_FROM_LONG_PATH,
-     CONDITION_ALWAYS, 568,
-     0, 152,
-     FACING_SOUTH, 0,
-     390, 0,
-     630, 220,
-     0},
-    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_CAVE,
-     CONDITION_ALWAYS, 472,
-     0, 72,
-     FACING_SOUTH, 0,
-     390, 0,
-     630, 220,
-     0},
+    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_WEST, CONDITION_ALWAYS, 296, 0, 456, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_EAST, CONDITION_ALWAYS, 632, 0, 456, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_TUNNEL_PASSAGE_LONG_PATH_FROM_NORTHEAST_ROOM, CONDITION_ALWAYS, 152, 0, 72, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KALAY_TUNNEL_PASSAGE_NORTHEAST_ROOM_FROM_LONG_PATH, CONDITION_ALWAYS, 568, 0, 152, FACING_SOUTH, 0, 390, 0, 630, 220, 0},
+    {KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_CAVE, CONDITION_ALWAYS, 472, 0, 72, FACING_SOUTH, 0, 390, 0, 630, 220, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KalayTunnelEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KALAY_TUNNEL_TREASURE_ROOM_FROM_HAMMET_PALACE,
-     CONDITION_ALWAYS, 408,
-     0, 632,
-     FACING_SOUTH, 0,
-     85, 400,
-     465, 880,
-     0},
-    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_WEST,
-     CONDITION_ALWAYS, 296,
-     0, 488,
-     FACING_SOUTH, 0,
-     85, 400,
-     465, 880,
-     0},
-    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_EAST,
-     CONDITION_ALWAYS, 744,
-     0, 488,
-     FACING_SOUTH, 0,
-     595, 400,
-     930, 880,
-     0},
-    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY,
-     CONDITION_ALWAYS, 856,
-     0, 856,
-     FACING_NORTH, 0,
-     595, 400,
-     930, 880,
-     0},
+    {KALAY_TUNNEL_TREASURE_ROOM_FROM_HAMMET_PALACE, CONDITION_ALWAYS, 408, 0, 632, FACING_SOUTH, 0, 85, 400, 465, 880, 0},
+    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_WEST, CONDITION_ALWAYS, 296, 0, 488, FACING_SOUTH, 0, 85, 400, 465, 880, 0},
+    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_EAST, CONDITION_ALWAYS, 744, 0, 488, FACING_SOUTH, 0, 595, 400, 930, 880, 0},
+    {KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY, CONDITION_ALWAYS, 856, 0, 856, FACING_NORTH, 0, 595, 400, 930, 880, 0},
     {SCENE_TABLE_END},
 };
 
@@ -2786,64 +2647,31 @@ Uint32 KalayExits[] = {
     SCENE_EXIT(KALAY_TO_KALAY_SANCTUM, KalaySanctum, KALAY_SANCTUM_FROM_KALAY),
     SCENE_EXIT(KALAY_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_KALAY_EAST),
     SCENE_EXIT(KALAY_TO_WORLD_MAP_WEST, WorldMap, WORLD_MAP_FROM_KALAY_WEST),
-    SCENE_EXIT(
-        KALAY_TO_HAMMET_PALACE_GROUNDS, HammetPalaceGrounds, HAMMET_PALACE_GROUNDS_FROM_KALAY),
+    SCENE_EXIT(KALAY_TO_HAMMET_PALACE_GROUNDS, HammetPalaceGrounds, HAMMET_PALACE_GROUNDS_FROM_KALAY),
     SCENE_EXIT(KALAY_TO_WEAPON_SHOP_COUNTER, StuccoRoomsA, STUCCO_ROOMS_A_WEAPON_SHOP_COUNTER),
     SCENE_EXIT(KALAY_TO_ARMOR_SHOP_COUNTER, StuccoRoomsA, STUCCO_ROOMS_A_ARMOR_SHOP_COUNTER),
-    SCENE_EXIT(KALAY_TO_KALAY_TUNNEL_TREASURE_ROOM,
-               KalayTunnelTreasureRoom,
-               KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY),
+    SCENE_EXIT(KALAY_TO_KALAY_TUNNEL_TREASURE_ROOM, KalayTunnelTreasureRoom, KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY),
     SCENE_EXITS(HammetPalaceGrounds),
     SCENE_EXIT(HAMMET_PALACE_GROUNDS_TO_KALAY, Kalay, KALAY_FROM_HAMMET_PALACE_GROUNDS),
-    SCENE_EXIT(HAMMET_PALACE_GROUNDS_TO_HAMMET_PALACE,
-               HammetPalace,
-               HAMMET_PALACE_FROM_HAMMET_PALACE_GROUNDS),
-    SCENE_EXIT(HAMMET_PALACE_GROUNDS_TO_HAMMET_PALACE_LAYANAS_ROOM,
-               HammetPalace,
-               HAMMET_PALACE_LAYANAS_ROOM_FROM_HAMMET_PALACE_GROUNDS),
+    SCENE_EXIT(HAMMET_PALACE_GROUNDS_TO_HAMMET_PALACE, HammetPalace, HAMMET_PALACE_FROM_HAMMET_PALACE_GROUNDS),
+    SCENE_EXIT(HAMMET_PALACE_GROUNDS_TO_HAMMET_PALACE_LAYANAS_ROOM, HammetPalace, HAMMET_PALACE_LAYANAS_ROOM_FROM_HAMMET_PALACE_GROUNDS),
     SCENE_EXITS(KalayTunnelEntrance),
-    SCENE_EXIT(KALAY_TUNNEL_ENTRANCE_TO_KALAY_TUNNEL_CAVE,
-               KalayTunnelCave,
-               KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_ENTRANCE),
-    SCENE_EXIT(KALAY_TUNNEL_ENTRANCE_TO_WORLD_MAP_NORTH,
-               WorldMap,
-               WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_NORTH),
-    SCENE_EXIT(KALAY_TUNNEL_ENTRANCE_TO_WORLD_MAP_SOUTH,
-               WorldMap,
-               WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_SOUTH),
+    SCENE_EXIT(KALAY_TUNNEL_ENTRANCE_TO_KALAY_TUNNEL_CAVE, KalayTunnelCave, KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_ENTRANCE),
+    SCENE_EXIT(KALAY_TUNNEL_ENTRANCE_TO_WORLD_MAP_NORTH, WorldMap, WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_NORTH),
+    SCENE_EXIT(KALAY_TUNNEL_ENTRANCE_TO_WORLD_MAP_SOUTH, WorldMap, WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_SOUTH),
     SCENE_EXITS(KalayTunnelCave),
-    SCENE_EXIT(KALAY_TUNNEL_CAVE_TO_KALAY_TUNNEL_PASSAGE,
-               KalayTunnelPassage,
-               KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_CAVE),
-    SCENE_EXIT(KALAY_TUNNEL_CAVE_TO_KALAY_TUNNEL_ENTRANCE,
-               KalayTunnelEntrance,
-               KALAY_TUNNEL_ENTRANCE_FROM_KALAY_TUNNEL_CAVE),
+    SCENE_EXIT(KALAY_TUNNEL_CAVE_TO_KALAY_TUNNEL_PASSAGE, KalayTunnelPassage, KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_CAVE),
+    SCENE_EXIT(KALAY_TUNNEL_CAVE_TO_KALAY_TUNNEL_ENTRANCE, KalayTunnelEntrance, KALAY_TUNNEL_ENTRANCE_FROM_KALAY_TUNNEL_CAVE),
     SCENE_EXITS(KalayTunnelPassage),
-    SCENE_EXIT(KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_TREASURE_ROOM_WEST,
-               KalayTunnelTreasureRoom,
-               KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_WEST),
-    SCENE_EXIT(KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_TREASURE_ROOM_EAST,
-               KalayTunnelTreasureRoom,
-               KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_EAST),
-    SCENE_EXIT(KALAY_TUNNEL_PASSAGE_LONG_PATH_TO_NORTHEAST_ROOM,
-               KalayTunnelPassage,
-               KALAY_TUNNEL_PASSAGE_NORTHEAST_ROOM_FROM_LONG_PATH),
-    SCENE_EXIT(KALAY_TUNNEL_PASSAGE_NORTHEAST_ROOM_TO_LONG_PATH,
-               KalayTunnelPassage,
-               KALAY_TUNNEL_PASSAGE_LONG_PATH_FROM_NORTHEAST_ROOM),
-    SCENE_EXIT(KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_CAVE,
-               KalayTunnelCave,
-               KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_PASSAGE),
+    SCENE_EXIT(KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_TREASURE_ROOM_WEST, KalayTunnelTreasureRoom, KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_WEST),
+    SCENE_EXIT(KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_TREASURE_ROOM_EAST, KalayTunnelTreasureRoom, KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_EAST),
+    SCENE_EXIT(KALAY_TUNNEL_PASSAGE_LONG_PATH_TO_NORTHEAST_ROOM, KalayTunnelPassage, KALAY_TUNNEL_PASSAGE_NORTHEAST_ROOM_FROM_LONG_PATH),
+    SCENE_EXIT(KALAY_TUNNEL_PASSAGE_NORTHEAST_ROOM_TO_LONG_PATH, KalayTunnelPassage, KALAY_TUNNEL_PASSAGE_LONG_PATH_FROM_NORTHEAST_ROOM),
+    SCENE_EXIT(KALAY_TUNNEL_PASSAGE_TO_KALAY_TUNNEL_CAVE, KalayTunnelCave, KALAY_TUNNEL_CAVE_FROM_KALAY_TUNNEL_PASSAGE),
     SCENE_EXITS(KalayTunnelTreasureRoom),
-    SCENE_EXIT(KALAY_TUNNEL_TREASURE_ROOM_TO_HAMMET_PALACE,
-               HammetPalace,
-               HAMMET_PALACE_FROM_KALAY_TUNNEL_TREASURE_ROOM),
-    SCENE_EXIT(KALAY_TUNNEL_TREASURE_ROOM_TO_KALAY_TUNNEL_PASSAGE_WEST,
-               KalayTunnelPassage,
-               KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_WEST),
-    SCENE_EXIT(KALAY_TUNNEL_TREASURE_ROOM_TO_KALAY_TUNNEL_PASSAGE_EAST,
-               KalayTunnelPassage,
-               KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_EAST),
+    SCENE_EXIT(KALAY_TUNNEL_TREASURE_ROOM_TO_HAMMET_PALACE, HammetPalace, HAMMET_PALACE_FROM_KALAY_TUNNEL_TREASURE_ROOM),
+    SCENE_EXIT(KALAY_TUNNEL_TREASURE_ROOM_TO_KALAY_TUNNEL_PASSAGE_WEST, KalayTunnelPassage, KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_WEST),
+    SCENE_EXIT(KALAY_TUNNEL_TREASURE_ROOM_TO_KALAY_TUNNEL_PASSAGE_EAST, KalayTunnelPassage, KALAY_TUNNEL_PASSAGE_FROM_KALAY_TUNNEL_TREASURE_ROOM_EAST),
     SCENE_EXIT(KALAY_TUNNEL_TREASURE_ROOM_TO_KALAY, Kalay, KALAY_FROM_KALAY_TUNNEL_TREASURE_ROOM),
     SCENE_EXITS_END,
 };
@@ -2852,7 +2680,6 @@ ACTOR_PLACE KalayNoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// clang-format off
 ACTOR_PLACE KalayTownActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         188, 0, 476, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
@@ -3015,9 +2842,9 @@ CUE KalayTownCues[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, MSGNO(MsgKalayPalaceWaterSupply) },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TOWN_STATUE, CONDITION_ALWAYS, 0 },
     { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_TOWN_NUT, FLAG_KALAY_TOWN_NUT_CAUGHT, SCRIPT_REF(scKalayCatchTownNut) },
-    { EXAMINE_CUE(EXAMINE_JAR), 100, FLAG_KALAY_SLEEP_BOMB_JAR, FIND_ITEM(ITEM_SLEEP_BOMB) },
-    { EXAMINE_CUE(EXAMINE_JAR), 101, FLAG_KALAY_VIAL_JAR, FIND_ITEM(ITEM_VIAL) },
-    { EXAMINE_CUE(EXAMINE_SILENT), 90, CONDITION_ALWAYS, SCRIPT_REF(scKalaySearchWell) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_KALAY_SLEEP_BOMB_JAR, FLAG_KALAY_SLEEP_BOMB_JAR, FIND_ITEM(ITEM_SLEEP_BOMB) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_KALAY_VIAL_JAR, FLAG_KALAY_VIAL_JAR, FIND_ITEM(ITEM_VIAL) },
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_KALAY_WELL, CONDITION_ALWAYS, SCRIPT_REF(scKalaySearchWell) },
     { CUE_TABLE_END },
 };
 
@@ -3043,7 +2870,7 @@ CUE KalayTunnelEntranceCues[] = {
 CUE KalayTunnelCaveCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, KALAY_TUNNEL_CAVE_TO_KALAY_TUNNEL_PASSAGE },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KALAY_TUNNEL_CAVE_TO_KALAY_TUNNEL_ENTRANCE },
-    { EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_KALAY_TUNNEL_APPLE_CHEST, FIND_ITEM(ITEM_APPLE) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_CAVE_APPLE_CHEST, FLAG_KALAY_TUNNEL_APPLE_CHEST, FIND_ITEM(ITEM_APPLE) },
     { CUE_TABLE_END },
 };
 
@@ -3075,12 +2902,12 @@ CUE KalayTunnelCues[] = {
     { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL_EDGE, CONDITION_ALWAYS, SCRIPT_REF(scKalayStartTrackingLeader) },
     { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_KEEP_DRAWN, CONDITION_ALWAYS, SCRIPT_REF(scKalayFixLeaderPriority) },
     { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_DRAWN_BY_PLACE, CONDITION_ALWAYS, SCRIPT_REF(scKalayFreeLeaderPriority) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_KALAY_TUNNEL_SPIRIT_GLOVES_CHEST, FIND_ITEM(ITEM_SPIRIT_GLOVES) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_SPIRIT_GLOVES_CHEST, FLAG_KALAY_TUNNEL_SPIRIT_GLOVES_CHEST, FIND_ITEM(ITEM_SPIRIT_GLOVES) },
     { CUE_TALK, ACTOR_SCORCH, CONDITION_ALWAYS, SCRIPT_REF(scKalayScorchJoins) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 102, FLAG_KALAY_TUNNEL_SLEEP_BOMB_CHEST, FIND_ITEM(ITEM_SLEEP_BOMB) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 103, FLAG_KALAY_TUNNEL_LUCKY_MEDAL_CHEST, FIND_ITEM(ITEM_LUCKY_MEDAL) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 104, FLAG_KALAY_TUNNEL_COINS_CHEST, FIND_COINS(200) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 105, FLAG_KALAY_TUNNEL_POTION_CHEST, FIND_ITEM(ITEM_POTION) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_SLEEP_BOMB_CHEST, FLAG_KALAY_TUNNEL_SLEEP_BOMB_CHEST, FIND_ITEM(ITEM_SLEEP_BOMB) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_LUCKY_MEDAL_CHEST, FLAG_KALAY_TUNNEL_LUCKY_MEDAL_CHEST, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_COINS_CHEST, FLAG_KALAY_TUNNEL_COINS_CHEST, FIND_COINS(200) },
+    { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_KALAY_TUNNEL_POTION_CHEST, FLAG_KALAY_TUNNEL_POTION_CHEST, FIND_ITEM(ITEM_POTION) },
     { CUE_TABLE_END },
 };
 // clang-format on

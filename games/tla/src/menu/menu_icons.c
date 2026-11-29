@@ -34,40 +34,40 @@ void mnFreeArrows(void)
     syVRAMCacheFreeEntry((Uint16)state->resourceSlots[1]);
 }
 
-// Decodes one icon into a temporary buffer and reloads its VRAM slot: the Psynergy icon of ability
-// resourceId (mnAbilityBuildIconTilesStub), built in a ICON_TRANSFER in HEAP_SLOT_ICON_TRANSFER,
-// which is released again.
-Sint32 mnIconLoadResourceIntoSlot(Sint32 resourceId, Sint32 slot)
+// Loads the Psynergy icon of ability `abilityId` into VRAM cache slot `slot`: the icon is built
+// (mnAbilityBuildIconTilesStub) in an ICON_TRANSFER in HEAP_SLOT_ICON_TRANSFER, which is released
+// again.
+Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot)
 {
     Sint32         resourceInfo;
     Sint32         selectedSlot;
-    Sint32         buf;
+    Sint32         result;
     ICON_TRANSFER *allocation;
 
     allocation   = syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     selectedSlot = slot;
-    mnAbilityBuildIconTilesStub(resourceId, 0, &selectedSlot, &resourceInfo, 1);
-    buf = syVRAMCacheReload(slot, (Sint32)allocation->tiles);
+    mnAbilityBuildIconTilesStub(abilityId, 0, &selectedSlot, &resourceInfo, 1);
+    result = syVRAMCacheReload(slot, (Sint32)allocation->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
-    return buf;
+    return result;
 }
 
-// Loads an icon into a free cache slot and creates its sprite when possible: ability resourceId's
-// Psynergy icon at (x, y) of window, for the Djinn preview's Psynergy lists.
-void mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 resourceId)
+// Shows ability `abilityId`'s Psynergy icon at (x, y) of `window`, for the Djinn preview's Psynergy
+// lists, when a VRAM cache slot is free.
+void mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId)
 {
     Sint32 slot;
 
     slot = syVRAMCacheFindFreeEntry();
     if (slot != VRAM_CACHE_ENTRY_COUNT)
     {
-        mnIconLoadResourceIntoSlot(resourceId, slot);
+        mnIconLoadResourceIntoSlot(abilityId, slot);
         mnWindowSpriteCreateStub(slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
     }
 }
 
-// Shows a stat change arrow, up or down (STAT_ARROW), at (x, y) of window. Returns 1, or -1 when no
-// window sprite is free.
+// Shows a stat change arrow, up or down (STAT_ARROW), at (x, y) of `window`. Returns 1, or -1 when
+// no window sprite is free.
 Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
 {
     WINDOW_SPR      *arrow;
@@ -93,7 +93,7 @@ Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 va
     return 1;
 }
 
-// As mnIconCreateStatChangeArrow, with the arrow raised 3 pixels for variant 0 and 4 for any other.
+// As mnIconCreateStatChangeArrow, with the up arrow raised 3 pixels and the down arrow 4.
 // Returns 1, or -1 when no window sprite is free.
 Sint32 mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
 {
@@ -126,7 +126,7 @@ Sint32 mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant
     return 1;
 }
 
-// Moves the selection *cursor among `count` entries in rows of `columns`: left and right step and
+// Moves the selection `*cursor` among `count` entries in rows of `columns`: left and right step and
 // wrap, up and down move a row, the last row ending at the last entry. Returns 0 when it stays, 1
 // when it moves within its row and 2 when it reaches another row (another page of the party
 // members).
@@ -314,7 +314,7 @@ void   mnCreatePairFigures(Sint32 first, Sint32 second)
 void mnCreatePartyFigures(Sint32 first)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
-    Uint16           owners[14];
+    Uint16           members[14];
     SPR             *object;
     Sint32           i;
 
@@ -328,11 +328,11 @@ void mnCreatePartyFigures(Sint32 first)
             menu->memberSpriteIds[i] = -1;
         }
     }
-    menu->sideCount[0] = gmPartyListMembersStub(owners);
-    for (i = 0; i < 4 && owners[first + i] != BATTLE_UNIT_LIST_END; i++)
+    menu->sideCount[0] = gmPartyListMembersStub(members);
+    for (i = 0; i < 4 && members[first + i] != BATTLE_UNIT_LIST_END; i++)
     {
-        menu->memberSpriteIds[i] = owners[first + i];
-        object = fdSpriteCreateStub(fdPartyGetCharacterSpriteStub(owners[first + i]));
+        menu->memberSpriteIds[i] = members[first + i];
+        object = fdSpriteCreateStub(fdPartyGetCharacterSpriteStub(members[first + i]));
         if (object != NULL)
         {
             fdSpriteStartAnimationStub(object, ANIM_STAND);
@@ -409,27 +409,26 @@ void mnDjinnFiguresUpdateTopRow(void)
         if (figure != NULL)
         {
             // 114.5 less half the figure's screen y, in 16.16.
-            FIXED  placeY = toFIXED(229) / 2 - menu->memberY[i] * (toFIXED(1) / 2);
-            Sint32 value  = menu->figureScales[i];
-
+            FIXED  top     = toFIXED(229) / 2 - menu->memberY[i] * (toFIXED(1) / 2);
+            Sint32 current = menu->figureScales[i];
             Sint32 next;
 
-            if (value < 0)
+            if (current < 0)
             {
-                next    = -value;
+                next    = -current;
                 scale.x = next;
                 scale.y = next;
             }
             else
             {
-                next                  = value + (toFIXED(1) - value) / 4;
+                next                  = current + (toFIXED(1) - current) / 4;
                 scale.x               = next;
                 scale.y               = next;
                 menu->figureScales[i] = next;
             }
             pos.x            = toFIXED(menu->figureX[i]);
-            pos.height       = placeY;
-            pos.y            = toFIXED(menu->figureY[i]) + placeY;
+            pos.height       = top;
+            pos.y            = toFIXED(menu->figureY[i]) + top;
             pos.groundHeight = 0;
             fdRenderApplyProjectedPlacementAtDepthStub(
                 figure, &pos, &scale, menu->figureFacings[i], MENU_FIGURE_DEPTH);
@@ -496,8 +495,8 @@ void mnDjinnFiguresReleaseTopRow(void)
     syCloseEvent(mnDjinnFiguresUpdateTopRow);
 }
 
-// Replaces Djinn figure index with a Djinni of element kind (DjinnFiguresSpriteIds) playing
-// animation.
+// Replaces Djinn figure `index` with a Djinni of element `kind` (DjinnFiguresSpriteIds) playing
+// `animation`.
 void mnDjinnFiguresReplaceSlot(Sint32 index, Sint32 kind, Sint32 animation)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -517,7 +516,7 @@ void mnDjinnFiguresReplaceSlot(Sint32 index, Sint32 kind, Sint32 animation)
     menu->figures[index] = object;
 }
 
-// Moves Djinn figure index to screen pixel (x, y), if it exists.
+// Moves Djinn figure `index` to screen pixel (x, y), if it exists.
 void mnDjinnFiguresSetSlotPos(Sint32 index, Sint32 x, Sint32 y)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -529,7 +528,7 @@ void mnDjinnFiguresSetSlotPos(Sint32 index, Sint32 x, Sint32 y)
     }
 }
 
-// Turns Djinn figure index to face facing (FACING), if it exists.
+// Turns Djinn figure `index` to face `facing` (FACING), if it exists.
 void mnDjinnFiguresSetSlotFacing(Sint32 index, Sint32 facing)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -538,8 +537,8 @@ void mnDjinnFiguresSetSlotFacing(Sint32 index, Sint32 facing)
         menu->figureFacings[index] = facing;
 }
 
-// Sets Djinn figure index's scale, if it exists: positive grows towards full size, negative holds
-// at its size.
+// Sets Djinn figure `index`'s scale, if it exists: a positive scale grows towards full size, a
+// negative one holds at its size.
 void mnDjinnFiguresSetSlotPhase(Sint32 index, Sint32 scale)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -566,12 +565,11 @@ void mnIconPushSlots(void)
     }
 }
 
-extern Uint16 StatusScreenStatusIcons[5];
+extern Uint16 StatusScreenStatusIcons[CHARACTER_AILMENT_COUNT];
 
 // Loads the five status icons (StatusScreenStatusIcons), one for each status mnPanelDrawEntryList
 // lists (UNIT_STAT), into free VRAM cache slots, and starts drawing them (mnIconPushSlots). They
-// are the battle Status screen's pictures for downed, poison, deadly poison, a cursed item and
-// haunt.
+// are the battle Status screen's pictures for Down, Poison, Venom, Curse and Haunt.
 void          mnIconLoadSlots(void)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -613,7 +611,7 @@ void mnIconReleaseSlots(void)
         syVRAMCacheFreeEntry(*resource++);
 }
 
-// Moves status icon index to screen position (x, y).
+// Moves status icon `index` to screen position (x, y).
 void mnIconSetSlot(Sint32 index, Uint32 x, Sint32 y)
 {
     ITEM_MENU_STATE *menu              = RamHeapSlots->menuState;
@@ -630,7 +628,7 @@ void mnIconSetActive(Sint32 active)
     menu->menuIconsShown  = active;
 }
 
-// Lists the statuses enabled marks into panel from (x, y), one a 16-pixel row with its icon, or
+// Lists the statuses `enabled` marks into `panel` from (x, y), one a 16-pixel row with its icon, or
 // "Your status is normal." when there are none; the icons of the others go off screen.
 void mnPanelDrawEntryList(WINDOW *panel, Sint32 x, Sint32 y, const Uint8 *enabled)
 {
@@ -658,8 +656,8 @@ void mnPanelDrawEntryList(WINDOW *panel, Sint32 x, Sint32 y, const Uint8 *enable
         mnTextDrawMessageAsTilesStub((Sint32)MsgStatusNameNormal, panel, x, y);
 }
 
-// Fills ailments (UNIT_STAT) with party member memberId's statuses, down only when requested is 1,
-// and returns how many they have.
+// Fills `ailments` (UNIT_STAT) with party member `memberId`'s statuses, Down only when `requested`
+// is 1, and returns how many they have.
 Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memberId)
 {
     UNIT  *unit;
@@ -681,7 +679,7 @@ Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memb
     poison = unit->poison;
     if (poison != 0)
     {
-        if (poison == 1) // poison; any other value is venom
+        if (poison == 1) // Poison; any other value is Venom
             ailments[CHARACTER_POISON] = poison;
         else
             ailments[CHARACTER_VENOM] = 1;

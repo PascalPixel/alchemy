@@ -14,6 +14,10 @@ struct WINDOW;
 // Shows ability `abilityId`'s icon as a 16x16 sprite at (x, y) pixels of `window`.
 Sint32 mnWindowSpriteCreateAbilityIcon(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId);
 
+// OAM_DATA.matrix's bits for a sprite that is not affine: mirrored left to right, top to bottom.
+#define OAM_MIRROR_X 8
+#define OAM_MIRROR_Y 16
+
 // Attributes zero through two as the hardware lays them out in OAM, plus the halfword after them.
 typedef struct OAM_DATA
 {
@@ -24,7 +28,7 @@ typedef struct OAM_DATA
     Uint16 fullColor  : 1; // 256 colours instead of a 16-colour palette
     Uint16 shape      : 2; // 0 square, 1 wide, 2 tall
     Uint16 x          : 9; // screen pixels
-    // The affine matrix; for a plain sprite, 8 mirrors it left to right and 16 top to bottom.
+    // The affine matrix; for a plain sprite, OAM_MIRROR_X and OAM_MIRROR_Y.
     Uint16 matrix     : 5;
     Uint16 size       : 2;  // with shape, the sprite's size
     Uint16 index      : 10; // first sprite tile in VRAM

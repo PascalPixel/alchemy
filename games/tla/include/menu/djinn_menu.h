@@ -8,8 +8,9 @@
 #include "types.h"
 #include "fixed_math.h"
 
-// A Djinni's list entry, as mnDjinnListUnitEntries writes it into DJINN_MENU_BACKDROP.ids. bits: 15
-// set | 11..8 member | 7..5 element | 4..0 index
+// A Djinni's list entry, as mnDjinnListUnitEntries writes it into DJINN_MENU_BACKDROP.ids: its
+// number in bits 0 to 4, its element in bits 5 to 7, the party member holding it in bits 8 to 11,
+// and bit 15 while it is set.
 #define DJINN_ENTRY_INDEX         31     // its number within its element
 #define DJINN_ENTRY_ELEMENT       0xe0   // its element (ELEMENT)
 #define DJINN_ENTRY_MEMBER        0xf00  // the party member holding it
@@ -17,7 +18,7 @@
 #define DJINN_ENTRY_ELEMENT_SHIFT 5
 #define DJINN_ENTRY_MEMBER_SHIFT  8
 
-#define DJINN_ELEMENTS            4
+#define DJINN_ELEMENTS            4  // Venus, Mercury, Mars and Jupiter
 #define DJINN_LIST_MEMBERS        8  // list columns: one per party member
 #define DJINN_LIST_ROWS           10 // entries one party member's list holds
 
@@ -47,6 +48,7 @@ typedef enum DJINN_TUTORIAL_LINE
     DJINN_TUTORIAL_LINE_SUMMON          = 9,
     // "Choose this command when you want to unleash me in battle, all right?"
     DJINN_TUTORIAL_LINE_UNLEASH_COMMAND = 10,
+    // Line 11, "Then you can summon even greater powers!", is one no code shows.
     // "After a Djinni has been used to summon, it must spend time in recovery."
     DJINN_TUTORIAL_LINE_RECOVERY        = 12,
     // "And once we've recovered, we automatically set ourselves again, so we're ready to attack!"
@@ -59,7 +61,7 @@ typedef enum DJINN_TUTORIAL_LINE
 // state, allocated when the menu opens and released when it closes.
 typedef struct DJINN_MENU_BACKDROP
 {
-    // each party member's Djinn
+    // Each party member's Djinn.
     Uint16 ids[DJINN_LIST_MEMBERS][DJINN_LIST_ROWS];
     Sint8  counts[DJINN_LIST_MEMBERS];
     Uint8  tiles[8192];   // BG character block 1's first 8 KB
@@ -68,7 +70,7 @@ typedef struct DJINN_MENU_BACKDROP
     Sint32 tutorialStep;  // DJINN_TUTORIAL_STEP
 } DJINN_MENU_BACKDROP;
 
-// A window as the Djinn menu's preview reads it: a Window whose y it reads signed, in tiles.
+// A window as the Djinn menu's preview reads it: a WINDOW whose y it reads signed, in tiles.
 typedef struct DJINN_PREVIEW_WINDOW
 {
     Uint8  sprites[8]; // the window's sprite list; not read here
@@ -97,7 +99,7 @@ typedef struct DJINN_MENU_STATE
     struct WINDOW_SPR    *cursor;
     // The second of ITEM_MENU_STATE's sideIcons; not named here.
     struct WINDOW_SPR    *secondSideIcon;
-    // each side's party member, an index into members
+    // Each side's party member, an index into members.
     Sint8                 selectedColumn[2];
     Sint8                 sideCount[2];        // ITEM_MENU_STATE's; not named here
     Uint8                 unusedAfterSides[4]; // no view of the menu state names it

@@ -318,9 +318,9 @@ Uint32                            MarsLighthouseEntranceHoleMaskSprite[3] BSS_DA
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 METATILE_TARGET CrackedTiles      BSS_DATA;
 
-Sint32                            fdMapMetatileGetAttributes();
+Sint32                            scMapMetatileGetAttributes();
 Sint32                            fdMapGetTerrainHeight();
-void                              fdSetActorSpritePriority();
+void                              scSetActorSpritePriority();
 
 // Sets the metatiles under an ice cone: standing, it blocks the way, the ground there is raised and
 // it is drawn in front; flattened (its flag, kept in its timer, set), the metatiles are clear and
@@ -334,8 +334,8 @@ void                              scMarsLighthouseEntranceSetIceConeMetatiles(AC
     cone           = actor;
     x              = FIELD_METATILE(cone->x.fixed);
     z              = FIELD_METATILE(cone->z.fixed);
-    groundMetatile = fdMapMetatileGetAttributes(0, x, z);
-    upperMetatile  = fdMapMetatileGetAttributes(2, x, z);
+    groundMetatile = scMapMetatileGetAttributes(0, x, z);
+    upperMetatile  = scMapMetatileGetAttributes(2, x, z);
     layer          = &cone->layer;
     height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(cone->layer, cone->x.fixed, cone->z.fixed));
@@ -352,7 +352,7 @@ void                              scMarsLighthouseEntranceSetIceConeMetatiles(AC
         upperMetatile  |= METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0);
         groundMetatile |= MAP_METATILE_JUMP;
         height         += 4;
-        fdSetActorSpritePriority(cone, 2);
+        scSetActorSpritePriority(cone, 2);
     }
     scMapMetatileSetAttributes(0, x, z, groundMetatile);
     scMapMetatileSetAttributes(2, x, z, upperMetatile);
@@ -1839,7 +1839,7 @@ void          scFieldEffectSpawn(Sint32                x,
     effect->velocity.x = velocityX;
     effect->velocity.y = velocityY;
     effect->velocity.z = velocityZ;
-    fdEffectSetSpritePriority(effect, ((FIELD_SPR *)party->sprite)->priority);
+    scEffectSetSpritePriority(effect, ((FIELD_SPR *)party->sprite)->priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -1851,7 +1851,7 @@ void          scFieldEffectSpawn(Sint32                x,
     if ((flags & EFFECT_USE_PRIORITY) != 0)
     {
         effect->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-        fdEffectSetSpritePriority(effect, options->priority);
+        scEffectSetSpritePriority(effect, options->priority);
     }
     if ((flags & EFFECT_USE_START_SCALE) != 0)
     {

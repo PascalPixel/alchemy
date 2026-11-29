@@ -330,7 +330,7 @@ scScriptCheckSpheresOverlap(Sint32 *a, Sint32 radiusA, Sint32 *b, Sint32 radiusB
 void fdLeaderStopIfPending(void);
 void fdActorSteerByPad(ACTOR *actor);
 // Sets byte 2 of a rectangle of one layer's map metatiles.
-void fdMapGridFillCollisionRectangle(
+void scMapGridFillCollisionRectangle(
     Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 value);
 ACTOR                *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
 
@@ -1742,7 +1742,7 @@ extern Sint8  PushRectangles[][4];
 #include "shared/push_target_fill_rectangle.c"
 
 // Sets the metatile behavior of a rectangle of one layer's metatiles.
-void fdMapGridFillCollisionRectangle(
+void scMapGridFillCollisionRectangle(
     Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 value)
 {
     MAP_STATE *map       = RamHeapSlots->mapGrid;

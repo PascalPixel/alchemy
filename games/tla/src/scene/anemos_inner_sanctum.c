@@ -408,7 +408,7 @@ void          scFieldEffectSpawn(Sint32                x,
     effect->velocity.x = velocityX;
     effect->velocity.y = velocityY;
     effect->velocity.z = velocityZ;
-    fdSetActorSpritePriority(effect, party->sprite->priority);
+    scSetActorSpritePriority(effect, party->sprite->priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -421,7 +421,7 @@ void          scFieldEffectSpawn(Sint32                x,
     {
         effect->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
         sprite->priority       = options->priority;
-        fdSetActorSpritePriority(effect, options->priority);
+        scSetActorSpritePriority(effect, options->priority);
     }
     start = flags & EFFECT_USE_START_SCALE;
     if (start != 0)
@@ -495,7 +495,7 @@ void          scAnemosInnerSanctumLeaveSpark(ACTOR *src)
 
     actor->motionFlags = 0;
     scFieldActorSetSpriteColor(actor, src->sceneCount);
-    fdSetActorSpritePriority(actor, 2);
+    scSetActorSpritePriority(actor, 2);
     fdActorSelectAnimation(actor, 1);
     fdActorSetSpriteFlags(actor, 0);
     fdActorStartScript(actor, AnemosInnerSanctumFadingSparkScript);
@@ -614,7 +614,7 @@ Sint16        palette;
     spark->fall        = (from->y - to->y) / 16;
     fdActorSetBlendMode(spark, 1);
     scFieldActorSetSpriteColor(spark, (Uint16)palette);
-    fdSetActorSpritePriority(spark, 2);
+    scSetActorSpritePriority(spark, 2);
     fdActorSelectAnimation(spark, 7);
     fdActorSetSpriteFlags(spark, 0);
     scFieldVectorAddPolarOffsetFX(spark->radius, spark->angle, &spark->x);
@@ -648,7 +648,7 @@ Sint16 speed;
         orb->motionFlags = 0;
         fdActorSetBlendMode(orb, 1);
         scFieldActorSetSpriteColor(orb, (Uint16)palette);
-        fdSetActorSpritePriority(orb, 2);
+        scSetActorSpritePriority(orb, 2);
         fdActorSelectAnimation(orb, 7);
         fdActorSetSpriteFlags(orb, 0);
         fdActorStartScript(orb, AnemosInnerSanctumOrbScript);
@@ -667,7 +667,7 @@ Sint16 palette;
         scFieldActorCreate(SPRITE_PARTICLE, toFIXED(x), INTtoFIXED(y + 3), toFIXED(TORCH_ROW_Z));
     flame->motionFlags = ACTOR_FLOATS;
     scFieldActorSetSpriteColor(flame, (Uint16)palette);
-    fdSetActorSpritePriority(flame, 2);
+    scSetActorSpritePriority(flame, 2);
     fdActorSelectAnimation(flame, 7);
     fdActorSetSpriteFlags(flame, 0);
 }
@@ -1111,7 +1111,7 @@ void          scAnemosInnerSanctumPressRoundSwitch(void)
     scFieldActorSetSpriteColor(actor, SPRITE_COLOR_GBR);
     actor->scaleY = toFIXED(11) / 8;
     actor->scaleX = toFIXED(11) / 8;
-    fdSetActorSpritePriority(actor, 2);
+    scSetActorSpritePriority(actor, 2);
     fdActorSelectAnimation(actor, ENERGY_CHARGE_ANIMATION_BURST);
     fdActorSetSpriteFlags(actor, 0);
     fdActorStartScript(actor, AnemosInnerSanctumSwitchGlowScript);
@@ -1175,8 +1175,8 @@ void scAnemosInnerSanctumRideLiftUp(void)
     fdScriptPlaySound(SE_KOLIMA_BRIDGE_POST);
     scFieldActorSetMoveTargetFX(lift, lift->x.fixed, lift->y.fixed + toFIXED(4), lift->z.fixed);
     scFieldActorWaitForMove(lift);
-    fdSetActorSpritePriority(leader, 1);
-    fdSetActorSpritePriority(lift, 1);
+    scSetActorSpritePriority(leader, 1);
+    scSetActorSpritePriority(lift, 1);
     scFieldActorSetMoveTargetFX(lift, lift->x.fixed, lift->y.fixed + toFIXED(128), lift->z.fixed);
     scFieldScriptWait(80);
     fdScriptFinishScreenTransition();
@@ -1311,7 +1311,7 @@ void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
         dust->y.fixed     += toFIXED((syRandom() & 31) - 4);
         dust->motionFlags  = 0;
         scFieldActorSetSpriteColor(dust, self->sceneCount);
-        fdSetActorSpritePriority(dust, 2);
+        scSetActorSpritePriority(dust, 2);
         fdActorSelectAnimation(dust, 1);
         fdActorSetSpriteFlags(dust, 0);
         fdActorStartScript(dust, AnemosInnerSanctumDustScript);
@@ -1394,7 +1394,7 @@ void scAnemosInnerSanctumDropMimicStone(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     scFieldActorSetMoveTargetFX(stone, pos[0], 0, pos[2]);
-    mask         = fdActorCreateSilhouette(stone->x.fixed, 0, pos[2] + toFIXED(59), SPRITE_CRATE);
+    mask         = scActorCreateSilhouette(stone->x.fixed, 0, pos[2] + toFIXED(59), SPRITE_CRATE);
     mask->scaleX = toFIXED(3) / 2;
     mask->scaleY = toFIXED(3) / 2;
     sprite       = mask->sprite;
@@ -1404,7 +1404,7 @@ void scAnemosInnerSanctumDropMimicStone(void)
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
     fdScriptPlaySound(SE_DUST_PUFF);
     stone->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    fdActorWaitUntilLanded(stone);
+    scActorWaitUntilLanded(stone);
     stone->x.fixed = 0;
     stone->y.fixed = 0;
     stone->z.fixed = 0;
@@ -1899,7 +1899,7 @@ void scEffectMoveLocal(FIELD_OBJECT *object)
 }
 
 extern Sint32 FieldEffectDurationScripts[];
-void          fdEffectSetSpritePriority(ACTOR *actor, Sint32 priority);
+void          scEffectSetSpritePriority(ACTOR *actor, Sint32 priority);
 
 // As scFieldEffectSpawn, the effect taking the leader's sprite priority and moved by
 // scEffectMoveLocal: the shared spawner's update and priority setter are fixed, so this copy is
@@ -1935,7 +1935,7 @@ void          scFieldEffectSpawnLocal(Sint32                x,
     effect->velocity.x = velocityX;
     effect->velocity.y = velocityY;
     effect->velocity.z = velocityZ;
-    fdEffectSetSpritePriority(effect, party->sprite->priority);
+    scEffectSetSpritePriority(effect, party->sprite->priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -1947,7 +1947,7 @@ void          scFieldEffectSpawnLocal(Sint32                x,
     if ((flags & EFFECT_USE_PRIORITY) != 0)
     {
         effect->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-        fdEffectSetSpritePriority(effect, options->priority);
+        scEffectSetSpritePriority(effect, options->priority);
     }
     start = flags & EFFECT_USE_START_SCALE;
     if (start != 0)

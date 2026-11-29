@@ -1674,7 +1674,7 @@ void scTrialRoadDriftWithStream(void)
         return;
     if (leader->velocityZ == 0 && leader->velocityX == 0)
         return;
-    options.update       = fdEffectAdvanceMotionAtLeaderPriority;
+    options.update       = scEffectAdvanceMotionAtLeaderPriority;
     options.startScaleX  = toFIXED(8) / 10;
     options.startScaleY  = toFIXED(8) / 10;
     velocity[1]          = 0;
@@ -3664,7 +3664,7 @@ UNUSED void scTrialRoadStepOnTrap(const Uint16 *table)
     }
 }
 
-// The dust's motion each tick, as fdEffectAdvanceMotionAtLeaderPriority's: it drifts, slows, grows
+// The dust's motion each tick, as scEffectAdvanceMotionAtLeaderPriority's: it drifts, slows, grows
 // and spins, drawn at the leader's sprite priority.
 void scTrialRoadDriftDust(FIELD_OBJECT *object)
 {

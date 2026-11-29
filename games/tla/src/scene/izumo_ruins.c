@@ -136,8 +136,8 @@ void scIzumoRuinsShowStakeState(ACTOR *actor)
 {
     Sint32 column = FIELD_METATILE(actor->x.fixed);
     Sint32 row    = FIELD_METATILE(actor->z.fixed);
-    Sint32 lower  = fdMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, column, row);
-    Sint32 upper  = fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, column, row);
+    Sint32 lower  = scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, column, row);
+    Sint32 upper  = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, column, row);
     Sint32 height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
 
@@ -147,7 +147,7 @@ void scIzumoRuinsShowStakeState(ACTOR *actor)
         lower &= ~MAP_METATILE_JUMP;
         if (METATILE_HEIGHT_STEPS(actor->groundHeight) != height)
             height -= STAKE_HEIGHT_STEPS;
-        fdSetActorSpritePriority(actor, 3);
+        scSetActorSpritePriority(actor, 3);
     }
     else
     {
@@ -157,7 +157,7 @@ void scIzumoRuinsShowStakeState(ACTOR *actor)
             upper = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_SAND, upper & METATILE_ATTRIBUTE_BITS);
         lower  |= MAP_METATILE_JUMP;
         height += STAKE_HEIGHT_STEPS;
-        fdSetActorSpritePriority(actor, 2);
+        scSetActorSpritePriority(actor, 2);
     }
     scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, column, row, lower);
     scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD, column, row, upper);
@@ -261,7 +261,7 @@ void scIzumoRuinsFreezePuddle(void)
 void scIzumoRuinsSinkIntoSand(void)
 {
     ACTOR *leader   = fdActorGet(MainRoutineStateWork.leaderActorId);
-    Sint32 metatile = fdMapMetatileGetAttributes(
+    Sint32 metatile = scMapMetatileGetAttributes(
         MAPGRID_LAYER_OVERHEAD, FIELD_METATILE(leader->x.fixed), FIELD_METATILE(leader->z.fixed));
 
     if (METATILE_CODE(metatile) == METATILE_BEHAVIOR_SAND)
@@ -288,7 +288,7 @@ void scIzumoRuinsStartMovingPillar(void)
     }
     else
     {
-        Sint32 metatile = fdMapMetatileGetAttributes(
+        Sint32 metatile = scMapMetatileGetAttributes(
             MAPGRID_LAYER_OVERHEAD, RING_SOUTH_GAP_COLUMN, RING_SOUTH_GAP_ROW);
 
         metatile = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, metatile & METATILE_ATTRIBUTE_BITS);
@@ -309,7 +309,7 @@ void scIzumoRuinsFinishMovingPillar(void)
         scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD,
                                    RING_SOUTH_GAP_COLUMN,
                                    RING_SOUTH_GAP_ROW,
-                                   fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+                                   scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
                                                               RING_SOUTH_GAP_COLUMN,
                                                               RING_SOUTH_GAP_ROW)
                                        & METATILE_ATTRIBUTE_BITS);

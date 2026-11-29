@@ -27,7 +27,7 @@
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-void                     fdSetActorSpritePriority(ACTOR *actor, Sint32 priority);
+void                     scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
 
 extern Sint32            MagmaRockInsideFlameScript[];
 
@@ -313,7 +313,7 @@ void          scBlocksMarkMetatiles(Uint16 *ids);
 
 void          scMagmaRockInsideWaitForLanding(ACTOR *actor);
 
-Sint32        fdMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
+Sint32        scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
 
 Sint32        scStatueFindUnderBurst(Uint16 *table);
 
@@ -571,7 +571,7 @@ void scMagmaRockInsideFinishPushingPillar(void)
                 actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
                 REG_BLDALPHA          = BLEND_ALPHA(0, 16);
                 REG_BLDCNT            = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-                copy                  = fdActorCreateSilhouette(actor->x.fixed,
+                copy                  = scActorCreateSilhouette(actor->x.fixed,
                                                actor->groundHeight,
                                                actor->z.fixed + toFIXED(16),
                                                SPRITE_YELLOW_BLOCK);
@@ -605,7 +605,7 @@ void scMagmaRockInsideFinishPushingPillar(void)
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
             REG_BLDALPHA          = BLEND_ALPHA(0, 16);
             REG_BLDCNT            = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-            copy                  = fdActorCreateSilhouette(actor->x.fixed,
+            copy                  = scActorCreateSilhouette(actor->x.fixed,
                                            actor->groundHeight,
                                            actor->z.fixed + toFIXED(16),
                                            SPRITE_YELLOW_BLOCK);
@@ -828,7 +828,7 @@ void scMagmaRockInsideFireFromStatue(ACTOR *source)
     for (;;)
     {
         position[0] += step;
-        metatile     = fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+        metatile     = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
                                               FIELD_METATILE(position[0]),
                                               FIELD_METATILE(position[2] - position[1]))
                 >> 8;
@@ -998,7 +998,7 @@ void scMagmaRockInsideLeapOverLava(void)
     pos[1]       = leader->y.fixed - toFIXED(16);
     pos[2]       = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     scFieldVectorAddPolarOffset(32, angle, pos);
-    target = fdActorFindInMetatile(pos, leader);
+    target = scActorFindInMetatile(pos, leader);
     if (target == NULL)
         return;
     fdScriptStart();
@@ -1652,7 +1652,7 @@ void scMagmaRockInsideGrowFlame(void)
         REG_BLDALPHA = BLEND_ALPHA(0, 16);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
         {
-            ACTOR *prepared    = fdActorCreateSilhouette(other->x.fixed,
+            ACTOR *prepared    = scActorCreateSilhouette(other->x.fixed,
                                                       other->groundHeight,
                                                       other->z.fixed + toFIXED(48),
                                                       SPRITE_YELLOW_BLOCK);
@@ -1778,7 +1778,7 @@ void scMagmaRockInsideTrackStepMetatile(void)
     if (MainRoutineStateWork.next != SCENE_MAGMA_ROCK_INSIDE_BLAZE_TABLET)
         return;
     state = RamHeapSlots->fieldState;
-    value = fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z) >> 8;
+    value = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z) >> 8;
     if (value != 0)
     {
         cue              = value + STEP_METATILE_CUE_BASE;
@@ -1867,7 +1867,7 @@ void scMagmaRockInsideFadeStoneAway(Sint32 x, Sint32 z)
     actor        = scFieldActorCreate(SPRITE_STACKED_CRATES, toFIXED(x), 0, toFIXED(z));
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-    fdSetActorSpritePriority(actor, 0);
+    scSetActorSpritePriority(actor, 0);
     fdActorSetSpriteFlags(actor, 0);
     ((FIELD_SPR *)actor->sprite)->objectMode = OBJ_MODE_WINDOW;
     fdScriptStart();
@@ -1910,7 +1910,7 @@ void scMagmaRockInsideStepOnMarker(void)
     Sint32       metatile, row = 54;
 
     leader   = fdActorGet(MainRoutineStateWork.leaderActorId);
-    metatile = fdMapMetatileGetAttributes(
+    metatile = scMapMetatileGetAttributes(
         MAPGRID_LAYER_OVERHEAD, FIELD_METATILE(leader->x.fixed), FIELD_METATILE(leader->z.fixed));
     cue        = &state->raisedCue;
     // The marker's row: 54 for the first, four rows up for each after it.
@@ -1971,7 +1971,7 @@ void scMagmaRockInsideGrowTabletFlame(void)
     REG_BLDALPHA = BLEND_ALPHA(0, 16);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     {
-        ACTOR *prepared = fdActorCreateSilhouette(
+        ACTOR *prepared = scActorCreateSilhouette(
             other->x.fixed, other->groundHeight, other->z.fixed + toFIXED(48), SPRITE_YELLOW_BLOCK);
 
         other->motionFlags = 0;
@@ -2015,7 +2015,7 @@ void scMagmaRockInsideSpawnSpark(ACTOR *src)
     actor->scaleX      = toFIXED(2) / 5;
     actor->motionFlags = 0;
     scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
-    fdSetActorSpritePriority(actor, 1);
+    scSetActorSpritePriority(actor, 1);
     fdActorSelectAnimation(actor, 1);
     fdActorSetSpriteFlags(actor, 0);
     fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
@@ -2180,7 +2180,7 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
         actor->acceleration  = toFIXED(1) / 5;
         actor->motionFlags   = 0;
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
         fdActorSelectAnimation(actor, 7);
         fdActorSetSpriteFlags(actor, 0);
         fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
@@ -2210,7 +2210,7 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
         spark->watchedActor = (FIELD_OBJECT *)learner;
         spark->stepsLeft    = (LEARN_SPARKS - i) * LEARN_SPARK_INTERVAL + LEARN_SPIRAL_TICKS;
         scFieldActorSetSpriteColor(spark, SPRITE_COLOR_RED_TINT);
-        fdSetActorSpritePriority(spark, 1);
+        scSetActorSpritePriority(spark, 1);
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, OBJ_MODE_SEMI_TRANSPARENT);
@@ -2537,7 +2537,7 @@ void scMagmaRockInsideLayerWithLeader(ACTOR *arg)
     else
     {
         *flags = 0;
-        fdSetActorSpritePriority(actor, 3);
+        scSetActorSpritePriority(actor, 3);
     }
 }
 
@@ -3071,7 +3071,7 @@ void scMagmaRockInsideSpawnDustRing(void)
             effect->spin              = syRandomBelow(4096) - TRIG_TURN / 32;
             effect->scaleRateX        = 0;
             effect->scaleRateY        = 0;
-            effect->update            = fdEffectAdvanceMotionAtLeaderPriority;
+            effect->update            = scEffectAdvanceMotionAtLeaderPriority;
             effect->sprite->priority  = ((FIELD_SPR *)leader->sprite)->priority;
         }
     }

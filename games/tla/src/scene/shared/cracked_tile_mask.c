@@ -23,7 +23,7 @@ void                   METATILE_PUSH_SLOT_ENTRY(void *entry, Sint32 priority);
 // Clears the current entry once the leader has left its metatile; while the leader stays on it and
 // the mask is shown, draws the mask over the metatile at the height of the ground there, unless it
 // is off screen.
-void                   fdCrackedTileUpdate(void)
+void                   scCrackedTileUpdate(void)
 {
     METATILE_TARGET       *table = &CrackedTiles;
     METATILE_TARGET_ENTRY *entry;

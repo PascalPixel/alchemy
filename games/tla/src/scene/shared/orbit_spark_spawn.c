@@ -8,7 +8,7 @@ void scOrbitSparkSpawn(ORBITER *src)
     spark->scaleX      = toFIXED(2) / 5;
     spark->motionFlags = 0;
     scFieldActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
-    fdSetActorSpritePriority(spark, 1);
+    scSetActorSpritePriority(spark, 1);
     fdActorSelectAnimation(spark, 1);
     fdActorSetSpriteFlags(spark, 0);
     fdActorSetBlendMode(spark, 1);

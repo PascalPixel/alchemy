@@ -211,8 +211,8 @@ Bool                              scYampiDesertCaveSetLogMetatiles(Sint32 id)
     fdMapGridCopyMetatileAttributes(x, z, w, h, i + x, (Uint16)az + z);
     fdMapGridCopyMetatileAttributes(
         (Uint16)FIELD_METATILE(bx) + x, (Uint16)FIELD_METATILE(bz) + z, w, h, x + 64, z + 64);
-    fdMapGridFillCollisionRectangle(MAPGRID_LAYER_GROUND, x, z, w, h, METATILE_BEHAVIOR_WALL);
-    fdMapGridFillCollisionRectangle(MAPGRID_LAYER_OVERHEAD, x, z, w, h, METATILE_BEHAVIOR_WALL);
+    scMapGridFillCollisionRectangle(MAPGRID_LAYER_GROUND, x, z, w, h, METATILE_BEHAVIOR_WALL);
+    scMapGridFillCollisionRectangle(MAPGRID_LAYER_OVERHEAD, x, z, w, h, METATILE_BEHAVIOR_WALL);
     return TRUE;
 }
 
@@ -399,7 +399,7 @@ void               scYampiDesertCavePushLog(LOG_ROLL roll)
     metatile[2] = FIELD_METATILE(actor->z.fixed + toFIXED(PushRectangles[kind][1]));
     w           = (ABS(PushRectangles[kind][0]) + ABS(PushRectangles[kind][2])) >> 4;
     h           = (ABS(PushRectangles[kind][1]) + ABS(PushRectangles[kind][3])) >> 4;
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_GROUND, metatile[0], metatile[2], w, h, METATILE_BEHAVIOR_NORMAL);
     fdActorSetSpeedAndAcceleration(MainRoutineStateWork.leaderActorId, 0.5, 0.1);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_PUSH);
@@ -455,9 +455,9 @@ void               scYampiDesertCavePushLog(LOG_ROLL roll)
     bz     = FIELD_METATILE(map->layers[MAPGRID_LAYER_OVERHEAD].offsetY);
     fdMapGridCopyMetatileAttributes(roll.x, roll.z, w, h, ax + roll.x, az + roll.z);
     fdMapGridCopyMetatileAttributes(roll.x + bx, roll.z + bz, w, h, roll.x + 64, roll.z + 64);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_GROUND, roll.x, roll.z, w, h, METATILE_BEHAVIOR_WALL);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_OVERHEAD, roll.x, roll.z, w, h, METATILE_BEHAVIOR_WALL);
     metatile[0] = FIELD_METATILE(from[0] + toFIXED(PushRectangles[kind][0]));
     metatile[2] = FIELD_METATILE(from[2] + toFIXED(PushRectangles[kind][1]));

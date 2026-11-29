@@ -28,7 +28,7 @@ extern Uint32          SeaOfTimeWaveState;
 // The scene's view of SceneStateWork (system/globals.h): its words.
 #define SceneStateWork ((Uint32 *)SceneStateWork)
 
-void                 fdSetActorSpritePriority(ACTOR *actor, Sint32 priority);
+void                 scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
 
 void                 scFieldEffectSpawn(Sint32                x,
                                         Sint32                y,
@@ -38,7 +38,7 @@ void                 scFieldEffectSpawn(Sint32                x,
                                         Sint32                velocityZ,
                                         Uint32                flags,
                                         const EFFECT_OPTIONS *options);
-Sint32               fdMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
+Sint32               scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
 Sint32               scMapMetatileSetAttributes(Uint32 layer, Sint32 x, Sint32 y, Sint32 value);
 Sint32               scPosFlatDistance(FIXED *a, FIXED *b);
 void                 scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor);
@@ -272,7 +272,7 @@ void scSeaOfTimeCircleSwirl(void)
             actor->z.fixed += toFIXED(0.2);
         else
             actor->z.fixed -= toFIXED(0.2);
-        if (fdMapMetatileGetAttributes(
+        if (scMapMetatileGetAttributes(
                 MAPGRID_LAYER_MIDDLE, FIELD_METATILE(center[0]), FIELD_METATILE(center[2]))
                 >> 8
             == METATILE_BEHAVIOR_SWIRL_COUNTERCLOCKWISE)
@@ -375,7 +375,7 @@ void scSeaOfTimeRideCurrent(void)
         else
             actor->z.fixed -= toFIXED(1) / 2;
     }
-    if (fdMapMetatileGetAttributes(
+    if (scMapMetatileGetAttributes(
             MAPGRID_LAYER_MIDDLE, FIELD_METATILE(center[0]), FIELD_METATILE(center[2]))
             >> 8
         == METATILE_BEHAVIOR_SWIRL_COUNTERCLOCKWISE)
@@ -504,7 +504,7 @@ void scSeaOfTimeFollowChannel(void)
     actor->acceleration = toFIXED(4);
     targetZ             = 0;
     targetX             = 0;
-    if (fdMapMetatileGetAttributes(
+    if (scMapMetatileGetAttributes(
             MAPGRID_LAYER_MIDDLE, x + (dz < 0 ? -dz : dz), z + (dx < 0 ? -dx : dx))
             >> 8
         == state->stepCue)
@@ -514,7 +514,7 @@ void scSeaOfTimeFollowChannel(void)
     }
     targetX += FIELD_METATILE_ORIGIN(x);
     targetZ += FIELD_METATILE_ORIGIN(z);
-    while (fdMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE, x, z) >> 8 == state->stepCue)
+    while (scMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE, x, z) >> 8 == state->stepCue)
     {
         x       += dx;
         z       += dz;
@@ -641,7 +641,7 @@ void scSeaOfTimeCountLaps(void)
     Uint32      *stamp;
 
     index =
-        (fdMapMetatileGetAttributes(
+        (scMapMetatileGetAttributes(
              MAPGRID_LAYER_GROUND, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed))
          >> 8)
         - 1;

@@ -139,7 +139,7 @@ void scCavernsPlaceAngaraBlocks(const Sint16 *data)
             METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed)) + 2;
         fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, height);
         fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 2, height);
-        metatile = fdMapMetatileGetAttributes(
+        metatile = scMapMetatileGetAttributes(
             0, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
         actor->sceneWord = metatile;
         scMapMetatileSetAttributes(0,
@@ -362,13 +362,13 @@ void scCavernsFinishMovingAngaraBlock(void)
             // FAKEMATCH(temporary): sum holds kind + 2 for the one call; as
             // * kind + 2 at its use.
             sum                   = kind + 2;
-            spawned               = fdActorCreateSilhouette(actor->x.fixed,
+            spawned               = scActorCreateSilhouette(actor->x.fixed,
                                               0,
                                               actor->z.fixed + FIELD_METATILE_ORIGIN(sum),
                                               SPRITE_YELLOW_BLOCK);
             sySoundPlay(SE_DUST_PUFF);
-            fdActorWaitUntilLanded(actor);
-            fdActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
             actor->x.fixed = actor->y.fixed = actor->z.fixed = 0;
             fdActorRelease(spawned);
             sySynch(1);
@@ -376,8 +376,8 @@ void scCavernsFinishMovingAngaraBlock(void)
         }
         else
         {
-            fdActorWaitUntilLanded(actor);
-            fdActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
             sySoundPlay(SE_THUMP);
             options.palette     = SPRITE_COLOR_WHITE;
             options.priority    = 2;
@@ -426,7 +426,7 @@ void scCavernsFinishMovingAngaraBlock(void)
     height = METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed)) + 2;
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, height);
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 2, height);
-    value = fdMapMetatileGetAttributes(
+    value = scMapMetatileGetAttributes(
         0, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
     actor->sceneWord = value;
     scMapMetatileSetAttributes(0,

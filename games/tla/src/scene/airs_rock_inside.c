@@ -494,8 +494,8 @@ void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
 {
     Sint32 x        = FIELD_METATILE(actor->x.fixed);
     Sint32 z        = FIELD_METATILE(actor->z.fixed);
-    Sint32 ground   = fdMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, x, z);
-    Sint32 metatile = fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z);
+    Sint32 ground   = scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, x, z);
+    Sint32 metatile = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z);
     Sint32 height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
     Sint32 set   = syGameFlagGet(actor->timer);
@@ -510,7 +510,7 @@ void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
         if (METATILE_HEIGHT_STEPS(actor->groundHeight) != height)
             height -= 4;
         actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-        fdSetActorSpritePriority(actor, 3);
+        scSetActorSpritePriority(actor, 3);
     }
     else
     {
@@ -519,7 +519,7 @@ void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
             METATILE_ATTRIBUTES(METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STAKE_TOP, MAP_METATILE_JUMP);
         *flags &= ~ACTOR_PRIORITY_UNDERFOOT;
         height += 4;
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
     }
     scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, x, z, ground);
     scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD, x, z, metatile);
@@ -712,7 +712,7 @@ void scAirsRockInsideRideWhirlwind(void)
                     moved          = 1;
                 }
                 if (moved
-                    && METATILE_CODE(fdMapMetatileGetAttributes(
+                    && METATILE_CODE(scMapMetatileGetAttributes(
                            MAPGRID_LAYER_OVERHEAD,
                            FIELD_METATILE(ride->x.fixed + dx),
                            FIELD_METATILE(ride->z.fixed - ride->y.fixed + dz)))
@@ -724,7 +724,7 @@ void scAirsRockInsideRideWhirlwind(void)
             dz             = -toFIXED(16);
             leader->facing = FACING_NORTH;
             if ((Uint16)METATILE_CODE(
-                    fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+                    scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
                                                FIELD_METATILE(ride->x.fixed),
                                                FIELD_METATILE(ride->z.fixed - ride->y.fixed + dz)))
                 == METATILE_BEHAVIOR_WALL)
@@ -733,7 +733,7 @@ void scAirsRockInsideRideWhirlwind(void)
                 dz             = 0;
                 leader->facing = FACING_EAST;
                 if ((Uint16)METATILE_CODE(
-                        fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+                        scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
                                                    FIELD_METATILE(ride->x.fixed + dx),
                                                    FIELD_METATILE(ride->z.fixed - ride->y.fixed)))
                     == METATILE_BEHAVIOR_WALL)
@@ -760,7 +760,7 @@ void scAirsRockInsideRideWhirlwind(void)
             leader->layer         = statue->sceneCount;
             fdActorSetMoveTarget(
                 leader, leader->x.fixed + dx, leader->y.fixed, leader->z.fixed + dz);
-            fdActorWaitUntilLanded(leader);
+            scActorWaitUntilLanded(leader);
             fdActorWaitForMove(leader);
             fdActorSetSpriteFlags(leader, 1);
             leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -785,7 +785,7 @@ void scAirsRockInsideRideWhirlwind(void)
                                  leader->x.fixed,
                                  fdMapGetTerrainHeight(0, leader->x.fixed, leader->z.fixed),
                                  leader->z.fixed);
-            fdActorWaitUntilLanded(leader);
+            scActorWaitUntilLanded(leader);
             fdActorWaitForMove(dust);
             break;
     }
@@ -831,7 +831,7 @@ void scAirsRockInsideMoveWhirlwind(ACTOR *shot)
         return;
     }
     fdActorSetAnimationSpeed(shot, ANIM_STEP_NORMAL);
-    if (METATILE_CODE(fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+    if (METATILE_CODE(scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
                                                  FIELD_METATILE(shot->x.fixed),
                                                  FIELD_METATILE(shot->z.fixed - shot->y.fixed)))
         == METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_WHIRLWIND_END)
@@ -970,7 +970,7 @@ void          scAirsRockInsideMovePooledWhirlwind(ACTOR *shot)
         return;
     }
     fdActorSetAnimationSpeed(shot, ANIM_STEP_NORMAL);
-    if (METATILE_CODE(fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+    if (METATILE_CODE(scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
                                                  FIELD_METATILE(shot->x.fixed),
                                                  FIELD_METATILE(shot->z.fixed - shot->y.fixed)))
         == METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_WHIRLWIND_END)
@@ -1398,7 +1398,7 @@ void scAirsRockInsideBlowGust(void)
     }
     do
     {
-        hit   = fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, metatile.x, metatile.z);
+        hit   = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, metatile.x, metatile.z);
         hit >>= 8;
         if (fdMapGetTerrainHeight(
                 2, FIELD_METATILE_ORIGIN(metatile.x), FIELD_METATILE_ORIGIN(metatile.z))
@@ -1408,7 +1408,7 @@ void scAirsRockInsideBlowGust(void)
         metatile.z += direction.z;
         steps      += 2;
     } while (hit == 0);
-    fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, metatile.x, metatile.z);
+    scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, metatile.x, metatile.z);
     steps -= 2;
     x      = FIXEDtoINT(TARGET(effect)->x.fixed) + ((steps * direction.x) << 3);
     z      = FIXEDtoINT(TARGET(effect)->z.fixed) + ((steps * direction.z) << 3);
@@ -1477,7 +1477,7 @@ void scAirsRockInsideBlowGust(void)
         actor->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
         actor->priorityFlags &= ~(ACTOR_PRIORITY_UNDERFOOT | ACTOR_PRIORITY_OVERHEAD);
         fdActorSetSpriteFlags(actor, 1);
-        fdSetActorSpritePriority(actor, 2);
+        scSetActorSpritePriority(actor, 2);
         if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
         {
             actor->groundHeight = -toFIXED(32);
@@ -1487,9 +1487,9 @@ void scAirsRockInsideBlowGust(void)
         else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_FACE_VENTS)
         {
             fdMapGridCopyMetatileAttributes(19, 38, 1, 1, 20, 38);
-            fdActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
             sySynch(1);
-            fdActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
             actor->motionFlags  = 0;
             actor->groundHeight = 0;
             actor->y.fixed      = 0;
@@ -1497,9 +1497,9 @@ void scAirsRockInsideBlowGust(void)
         }
         else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
         {
-            fdActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
             sySynch(1);
-            fdActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
             fdActorSetSpriteFlags(actor, 0);
             actor->motionFlags  = 0;
             actor->groundHeight = 0;
@@ -1793,7 +1793,7 @@ void scAirsRockInsideRestoreMetatileBehindLeader(void)
     if (MainRoutineStateWork.next != SCENE_AIRS_ROCK_INSIDE_REVEAL_TABLET)
         return;
     state = RamHeapSlots->fieldState;
-    value = METATILE_CODE(fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z));
+    value = METATILE_CODE(scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z));
     if (value != 0)
     {
         state->raisedCue = CUE_LEFT_METATILE + value;
@@ -2188,7 +2188,7 @@ void scAirsRockInsideOpenTabletRoomDoor(void)
     Sint32 width;
     Sint32 height;
 
-    if (METATILE_CODE(fdMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE,
+    if (METATILE_CODE(scMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE,
                                                  FIELD_METATILE(leader->x.fixed),
                                                  FIELD_METATILE(leader->z.fixed) - 1))
         != METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_TOWER_DOOR)
@@ -2275,9 +2275,9 @@ void scAirsRockInsideFinishPushingPillar(void)
     {
         pushed->layer       = 2;
         pushed->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        fdActorWaitUntilLanded(pushed);
+        scActorWaitUntilLanded(pushed);
         sySoundPlay(SE_THUMP);
-        fdActorWaitUntilLanded(pushed);
+        scActorWaitUntilLanded(pushed);
         pushed->motionFlags = 0;
         pushed->layer       = 0;
     }
@@ -2513,7 +2513,7 @@ void scAirsRockInsideJumpDownLedge(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdActorCreateSilhouette(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
+    scActorCreateSilhouette(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
     fdActorJumpDownLedge(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, 0);
     fdScriptSetExitRequest(AIRS_ROCK_INSIDE_ENTRANCE_TO_AIRS_ROCK_INSIDE_HALL_SOUTH);
     fdScriptEnd();
@@ -2547,7 +2547,7 @@ void scAirsRockInsideVanishStone(Sint32 x, Sint32 y)
     marker       = syImportActorCreate(SPRITE_STACKED_CRATES, toFIXED(x), 0, toFIXED(y));
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-    fdSetActorSpritePriority(marker, 0);
+    scSetActorSpritePriority(marker, 0);
     fdActorSetSpriteFlags(marker, 0);
     sprite             = marker->sprite;
     sprite->objectMode = OBJ_MODE_WINDOW;
@@ -2592,7 +2592,7 @@ void scAirsRockInsideStepOffVanishingStone(void)
     Sint32       metatile, row = 54;
 
     leader   = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    metatile = fdMapMetatileGetAttributes(
+    metatile = scMapMetatileGetAttributes(
         MAPGRID_LAYER_OVERHEAD, FIELD_METATILE(leader->x.fixed), FIELD_METATILE(leader->z.fixed));
     // The stone's row in half metatiles: the first's is 50, each next four north.
     row      -= (state->raisedCue - CUE_FIRST_VANISHING_STONE + 1) << 2;
@@ -2770,7 +2770,7 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
         spark->acceleration  = toFIXED(1) / 5;
         spark->motionFlags   = 0;
         fdActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
-        fdSetActorSpritePriority(spark, 1);
+        scSetActorSpritePriority(spark, 1);
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
@@ -2799,7 +2799,7 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
         // All spirals end together, 15 ticks after the loop's last wait.
         spark->sceneCount   = (ORBITING_SPARKS - i) * ORBITING_SPARK_TICKS + 15;
         fdActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
-        fdSetActorSpritePriority(spark, 1);
+        scSetActorSpritePriority(spark, 1);
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
@@ -3212,7 +3212,7 @@ void scAirsRockInsideRiseOnLift(void)
 #if LIFT_RESTORES_LEADER_PRIORITY
     priorityFlags = leader->priorityFlags;
 #endif
-    prepared = fdActorCreateSilhouette(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
+    prepared = scActorCreateSilhouette(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
     leader->motionFlags = 0;
     fdActorSetSpriteFlags(leader, 0);
     leader->speedLimit   = toFIXED(3) / 2;
@@ -3250,7 +3250,7 @@ void scAirsRockInsideRiseOnLift(void)
     leader->motionFlags   = ACTOR_FALLS;
     leader->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetMoveTarget(leader, leader->x.fixed, leader->y.fixed, leader->z.fixed - toFIXED(16));
-    fdActorWaitUntilLanded(leader);
+    scActorWaitUntilLanded(leader);
     fdActorWaitForMove(leader);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     fdActorSelectAnimation(lift, 5);

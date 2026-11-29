@@ -76,7 +76,7 @@ void   gmFlagRefreshLureCapStub(void);
 void   fdMapGridCenterOnFollowedPointStub(void);
 FIXED  fdMapGridGetTerrainHeightStub(Sint32 layer, FIXED x, FIXED z);
 Bool   fdActorIsTargetUnset(ACTOR *actor);
-void   fdSetActorSpritePriority(ACTOR *actor, Sint32 priority);
+void   scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
 void   fdActorStartCameraStub(void *actor, void *effect);
 void   fdEntranceEndArrivalAnimation(Sint32 effect);
 void   fdExitPrepareAnimation(Sint32 effect);

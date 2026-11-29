@@ -179,7 +179,7 @@ struct METATILE_TARGET_ENTRY;
 
 void                                   scJupiterLighthouseKarstAndAgatioWait(void);
 
-void                                   fdActorStopWhereItStands(ACTOR *actor);
+void                                   scActorStopWhereItStands(ACTOR *actor);
 
 Sint32 JupiterLighthouseElevatorLevel  BSS_DATA;
 // Unused: nothing reads these bytes.
@@ -266,7 +266,7 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
             center->z.fixed = toFIXED(164);
             center->scaleX  = toFIXED(1);
             center->scaleY  = toFIXED(1);
-            fdActorStopWhereItStands(center);
+            scActorStopWhereItStands(center);
             fdActorSetScript(ACTOR_BEACON_ORB, JupiterLighthouseBeaconRisesScript);
             break;
         case 25:
@@ -2460,7 +2460,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 
-void fdCrackedTileUpdate(void);
+void scCrackedTileUpdate(void);
 
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"

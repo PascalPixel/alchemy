@@ -163,7 +163,7 @@ extern Uint32 IsletsPacingSonScript[];
 extern Uint16 IsletsDoorFrames[];
 extern Uint16 IsletsNoDoorFrames[];
 
-void          fdMapGridFillCollisionRectangle(
+void          scMapGridFillCollisionRectangle(
              Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 value);
 ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *number, Sint32 *kind);
 

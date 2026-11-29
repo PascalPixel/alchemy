@@ -338,7 +338,7 @@ void scAirsRockMoveSecondPillar(void)
     Sint32 value;
 
     actor = fdActorGet(ACTOR_SECOND_PILLAR);
-    value = fdMapMetatileGetAttributes(3, 70, 67);
+    value = scMapMetatileGetAttributes(3, 70, 67);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     if (FIELD_METATILE(actor->x.fixed) == 32)
@@ -568,13 +568,13 @@ void          scAirsRockBlowGust(void)
     delta.z    = FIXEDtoINT(sySin(angle));
     do
     {
-        hit         = fdMapMetatileGetAttributes(2, metatile.x, metatile.z);
+        hit         = scMapMetatileGetAttributes(2, metatile.x, metatile.z);
         hit         = METATILE_CODE(hit);
         metatile.x += delta.x;
         metatile.z += delta.z;
         steps      += 2;
     } while (hit == 0);
-    flag   = fdMapMetatileGetAttributes(2, metatile.x, metatile.z);
+    flag   = scMapMetatileGetAttributes(2, metatile.x, metatile.z);
     flag   = METATILE_CODE(flag);
     flag  -= 1;
     steps -= 2;
@@ -755,9 +755,9 @@ void scAirsRockSwirlDust(ACTOR *actor)
     actor->scaleX = scale;
     actor->scaleY = scale;
     if (actor->bounce > 0)
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
     else
-        fdSetActorSpritePriority(actor, 2);
+        scSetActorSpritePriority(actor, 2);
     ((FIELD_SPR *)actor->sprite)->rotation += TRIG_TURN * 3 / 32;
 }
 
@@ -1015,7 +1015,7 @@ void scAirsRockRideWhirlwind(void)
                 moved          = 1;
             }
             if (moved
-                && METATILE_CODE(fdMapMetatileGetAttributes(
+                && METATILE_CODE(scMapMetatileGetAttributes(
                        2,
                        FIELD_METATILE(ride->x.fixed + dx),
                        FIELD_METATILE(ride->z.fixed - ride->y.fixed + dz)))
@@ -1027,7 +1027,7 @@ void scAirsRockRideWhirlwind(void)
         leader->facing = FACING_NORTH;
         dz             = -toFIXED(16);
         if ((Uint16)METATILE_CODE(
-                fdMapMetatileGetAttributes(2,
+                scMapMetatileGetAttributes(2,
                                            FIELD_METATILE(ride->x.fixed),
                                            FIELD_METATILE(ride->z.fixed - ride->y.fixed + dz)))
             == METATILE_MARK_BLOCKED)
@@ -1036,7 +1036,7 @@ void scAirsRockRideWhirlwind(void)
             dz             = 0;
             leader->facing = FACING_EAST;
             if ((Uint16)METATILE_CODE(
-                    fdMapMetatileGetAttributes(2,
+                    scMapMetatileGetAttributes(2,
                                                FIELD_METATILE(ride->x.fixed + dx),
                                                FIELD_METATILE(ride->z.fixed - ride->y.fixed)))
                 == METATILE_MARK_BLOCKED)
@@ -1062,7 +1062,7 @@ void scAirsRockRideWhirlwind(void)
         leader->layer         = statue->sceneCount;
         scFieldActorSetMoveTargetFX(
             leader, leader->x.fixed + dx, leader->y.fixed, leader->z.fixed + dz);
-        fdActorWaitUntilLanded(leader);
+        scActorWaitUntilLanded(leader);
         scFieldActorWaitForMove(leader);
         fdActorSetSpriteFlags(leader, 1);
         leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -1087,7 +1087,7 @@ void scAirsRockRideWhirlwind(void)
                                     leader->x.fixed,
                                     fdMapGetTerrainHeight(0, leader->x.fixed, leader->z.fixed),
                                     leader->z.fixed);
-        fdActorWaitUntilLanded(leader);
+        scActorWaitUntilLanded(leader);
         scFieldActorWaitForMove(camera);
     }
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
@@ -1131,7 +1131,7 @@ void scAirsRockMoveWhirlwind(ACTOR *shot)
         return;
     }
     fdActorSetAnimationSpeed(shot, ANIM_STEP_NORMAL);
-    if (METATILE_CODE(fdMapMetatileGetAttributes(
+    if (METATILE_CODE(scMapMetatileGetAttributes(
             2, FIELD_METATILE(shot->x.fixed), FIELD_METATILE(shot->z.fixed - shot->y.fixed)))
         == METATILE_MARK_WHIRLWIND_END)
     {
@@ -1281,8 +1281,8 @@ void scAirsRockPlacePillar(void)
     {
         actor->layer       = 2;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        fdActorWaitUntilLanded(actor);
-        fdActorWaitUntilLanded(actor);
+        scActorWaitUntilLanded(actor);
+        scActorWaitUntilLanded(actor);
         fdScriptPlaySound(SE_THUMP);
         actor->motionFlags = 0;
         actor->layer       = 0;

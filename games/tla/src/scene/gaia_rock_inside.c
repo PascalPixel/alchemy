@@ -412,8 +412,8 @@ static __inline__ void scGaiaRockInsideJumpDownLedge(Sint32 id, Sint32 pose, Sin
 void scGaiaRockInsideJumpDownCobwebPit(void)
 {
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
-    fdActorCreateSilhouette(toFIXED(712), 0, toFIXED(468), SPRITE_CRATE);
-    fdActorCreateSilhouette(toFIXED(712), 0, toFIXED(490), SPRITE_CRATE);
+    scActorCreateSilhouette(toFIXED(712), 0, toFIXED(468), SPRITE_CRATE);
+    scActorCreateSilhouette(toFIXED(712), 0, toFIXED(490), SPRITE_CRATE);
     // 0x800 is no colour the dust's byte keeps, and not the bit that skips the wait for the
     // landing, which Taopo Swamp's and Ankohl Ruins' drops like this one pass: the jump goes as
     // with 0.
@@ -662,7 +662,7 @@ Sint32 scGaiaRockInsideCaskBursts(void)
                 dust->timer                           = syRandomBelow(512) - 256;
                 dust->speedLimit                      = 0;
                 dust->acceleration                    = 0;
-                dust->update                          = fdEffectAdvanceMotionAtLeaderPriority;
+                dust->update                          = scEffectAdvanceMotionAtLeaderPriority;
             }
         }
     }
@@ -964,10 +964,10 @@ void                  scGaiaRockInsideCycloneClearsCobweb(void)
     fdMapGridCopyMetatilesLayered(111, 12, 1, 6, 111, 20);
     fdMapGridCopyMetatileAttributes(49, 84, 8, 8, 40, 84);
     scFieldScriptWait(30);
-    fdActorCreateSilhouette(toFIXED(700), 0, toFIXED(468), SPRITE_CRATE);
-    fdActorCreateSilhouette(toFIXED(700), 0, toFIXED(490), SPRITE_CRATE);
-    fdActorCreateSilhouette(toFIXED(724), 0, toFIXED(468), SPRITE_CRATE);
-    fdActorCreateSilhouette(toFIXED(724), 0, toFIXED(490), SPRITE_CRATE);
+    scActorCreateSilhouette(toFIXED(700), 0, toFIXED(468), SPRITE_CRATE);
+    scActorCreateSilhouette(toFIXED(700), 0, toFIXED(490), SPRITE_CRATE);
+    scActorCreateSilhouette(toFIXED(724), 0, toFIXED(468), SPRITE_CRATE);
+    scActorCreateSilhouette(toFIXED(724), 0, toFIXED(490), SPRITE_CRATE);
     fdScriptPlaySound(SE_DUST_PUFF);
     altar->motionFlags                     = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     ((FIELD_SPR *)altar->sprite)->priority = 3;
@@ -1258,7 +1258,7 @@ void          scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
         spark->acceleration  = toFIXED(1) / 5;
         spark->motionFlags   = 0;
         fdActorSetSpriteColor(spark, 2);
-        fdSetActorSpritePriority(spark, 1);
+        scSetActorSpritePriority(spark, 1);
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
@@ -1287,7 +1287,7 @@ void          scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
         spark->watchedActor = (FIELD_OBJECT *)adept;
         spark->sceneCount   = (LEARN_SPARKS - i) * LEARN_SPARK_INTERVAL + LEARN_SPIRAL_TICKS;
         fdActorSetSpriteColor(spark, 2);
-        fdSetActorSpritePriority(spark, 1);
+        scSetActorSpritePriority(spark, 1);
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
@@ -1536,7 +1536,7 @@ void scGaiaRockInsideRaiseSandTablet(void)
     }
     REG_DISPCNT &= ~DISPCNT_BG1_ON;
     scFieldScriptWait(30);
-    actor = fdActorCreateSilhouette(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
+    actor = scActorCreateSilhouette(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
     fdActorSetPos(ACTOR_SAND_TABLET, 464, 348);
     scGaiaRockInsideRingOfDust();
     for (i = 0; i < TABLET_RISE_PIXELS; i++)
@@ -2857,7 +2857,7 @@ Sint32        scInit(void)
                 REG_DISPCNT &= (Uint16)~DISPCNT_BG1_ON;
                 fdScriptWait(30);
                 actor =
-                    fdActorCreateSilhouette(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
+                    scActorCreateSilhouette(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
                 fdActorSetPos(ACTOR_SAND_TABLET, 464, 348);
                 for (i = 0; i < TABLET_RISE_PIXELS; i++)
                 {

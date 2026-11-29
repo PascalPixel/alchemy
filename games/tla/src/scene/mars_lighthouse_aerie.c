@@ -1938,7 +1938,7 @@ void          scMarsLighthouseAerieRaiseBeaconFire(void)
             anchor->z.fixed = toFIXED(204);
             anchor->scaleX  = toFIXED(1);
             anchor->scaleY  = toFIXED(1);
-            fdActorStopWhereItStands(anchor);
+            scActorStopWhereItStands(anchor);
             fdActorSetScript(ACTOR_BEACON_FIRE, MarsLighthouseAerieBeaconFireScript);
             break;
         case 25:

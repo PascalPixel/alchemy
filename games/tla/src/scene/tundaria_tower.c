@@ -206,8 +206,8 @@ void scTundariaTowerSetColumnMetatile(ACTOR *actor)
 {
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
     Sint32 z     = FIELD_METATILE(actor->z.fixed);
-    Sint32 attr0 = fdMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, x, z);
-    Sint32 attr2 = fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z);
+    Sint32 attr0 = scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, x, z);
+    Sint32 attr2 = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z);
     Sint32 height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
 
@@ -217,14 +217,14 @@ void scTundariaTowerSetColumnMetatile(ACTOR *actor)
         attr0 &= ~MAP_METATILE_JUMP;
         if (METATILE_HEIGHT_STEPS(actor->groundHeight) != height)
             height -= ICE_COLUMN_HEIGHT_STEPS;
-        fdSetActorSpritePriority(actor, 3);
+        scSetActorSpritePriority(actor, 3);
     }
     else
     {
         attr2   = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, attr2 & METATILE_ATTRIBUTE_BITS);
         attr0  |= MAP_METATILE_JUMP;
         height += ICE_COLUMN_HEIGHT_STEPS;
-        fdSetActorSpritePriority(actor, 2);
+        scSetActorSpritePriority(actor, 2);
     }
     scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, x, z, attr0);
     scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD, x, z, attr2);
@@ -479,7 +479,7 @@ void scTundariaTowerFreeCenterProng(void)
     fdMapGridCopyMetatileAttributes(11, 22, 3, 2, 20, 22);
     actor->gravity     = toFIXED(1) / 2;
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    fdActorWaitUntilLanded(actor);
+    scActorWaitUntilLanded(actor);
     fdActorSetPos(ACTOR_FROZEN_CENTER_PRONG, 0, 0);
     fdActorSetPos(ACTOR_FALLEN_CENTER_PRONG, 344, 372);
     fdActorGetById(ACTOR_FALLEN_CENTER_PRONG)->update =
@@ -665,12 +665,12 @@ void scTundariaTowerSlidePillar(Sint32 unused, Sint32 actorArg)
     dx                = (FIELD_METATILE(actor->x.fixed)) - (actor->timer >> 8);
     dz                = (FIELD_METATILE(actor->z.fixed)) - (actor->timer & START_METATILE_ROW_MASK);
     actor->speedLimit = toFIXED(1) / 2;
-    while ((fdMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE,
+    while ((scMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE,
                                        (FIELD_METATILE(actor->x.fixed)) + dx,
                                        (FIELD_METATILE(actor->z.fixed)) + dz)
             >> 8)
                == METATILE_BEHAVIOR_TUNDARIA_TOWER_ICE
-           && (fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+           && (scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
                                           (FIELD_METATILE(actor->x.fixed)) + dx,
                                           (FIELD_METATILE(actor->z.fixed)) + dz)
                >> 8)
@@ -706,9 +706,9 @@ void scTundariaTowerSetDownPillar(void)
     {
         actor->layer       = 2;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        fdActorWaitUntilLanded(actor);
+        scActorWaitUntilLanded(actor);
         sySoundPlay(SE_THUMP);
-        fdActorWaitUntilLanded(actor);
+        scActorWaitUntilLanded(actor);
         actor->motionFlags = 0;
         actor->layer       = 0;
     }
@@ -1128,7 +1128,7 @@ Sint32        scInit(void)
                 actor = scFieldActorCreate(SPRITE_CRATE, toFIXED(472), 0, toFIXED(200));
                 if (actor != NULL)
                 {
-                    fdSetActorSpritePriority((Sint32)actor, 1);
+                    scSetActorSpritePriority((Sint32)actor, 1);
                     actor->motionFlags = 0;
                     fdActorSetSpriteFlags(actor, 0);
                     fdActorSetSpriteColor(actor, SPRITE_COLOR_BLACK);
@@ -1162,7 +1162,7 @@ Sint32        scInit(void)
                     effect->sceneWord                = toFIXED(576);
                     effect->update                   = scTundariaTowerReflectLeader;
                     effect->motionFlags              = 0;
-                    fdSetActorSpritePriority(effect, 3);
+                    scSetActorSpritePriority(effect, 3);
                 }
                 break;
             case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_NORTH:
@@ -1174,7 +1174,7 @@ Sint32        scInit(void)
                 effect->sceneWord                = toFIXED(624);
                 effect->update                   = scTundariaTowerReflectLeader;
                 effect->motionFlags              = 0;
-                fdSetActorSpritePriority(effect, 3);
+                scSetActorSpritePriority(effect, 3);
             }
             break;
             case PILLARS_FROM_SLIDE:
@@ -1641,7 +1641,7 @@ void scTundariaTowerScatterDust(Sint32 spread)
             effect->spin       = syRandomBelow(512) - (TRIG_TURN / 256);
             effect->scaleRateX = -(toFIXED(1) / 32);
             effect->scaleRateY = -(toFIXED(3) / 128);
-            effect->update     = fdEffectAdvanceMotionAtLeaderPriority;
+            effect->update     = scEffectAdvanceMotionAtLeaderPriority;
         }
     }
 }
@@ -1681,7 +1681,7 @@ void scTundariaTowerSpawnDustRing(void)
                 effect->spin              = syRandomBelow(4096) - (TRIG_TURN / 32);
                 effect->scaleRateX        = 0;
                 effect->scaleRateY        = 0;
-                effect->update            = fdEffectAdvanceMotionAtLeaderPriority;
+                effect->update            = scEffectAdvanceMotionAtLeaderPriority;
                 effect->sprite->priority  = ((FIELD_SPR *)leader->sprite)->priority;
             }
         }

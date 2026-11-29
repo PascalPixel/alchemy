@@ -437,9 +437,9 @@ void scShamanVillageSwirlSandGrain(ACTOR *actor)
         actor->scaleY = actor->scaleX -= toFIXED(2) / 100;
     }
     if (actor->bounce > 0)
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
     else
-        fdSetActorSpritePriority(actor, 2);
+        scSetActorSpritePriority(actor, 2);
     ((FIELD_SPR *)actor->sprite)->rotation += TRIG_TURN * 3 / 32;
 }
 

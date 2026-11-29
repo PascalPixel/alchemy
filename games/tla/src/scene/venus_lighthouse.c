@@ -152,7 +152,7 @@ UNUSED ACTOR *scVenusLighthouseCreateBlendedPassageEffect(Sint32 x, Sint32 y, Si
 
     if (effect != 0)
     {
-        fdSetActorSpritePriority(effect, 0);
+        scSetActorSpritePriority(effect, 0);
         scVenusLighthouseConfigurePassageEffect(effect, SPRITE_COLOR_BLACK);
         fdActorSetBlendMode(effect, 1);
         return effect;
@@ -169,7 +169,7 @@ scVenusLighthouseCreateOccludingPassageEffect(Sint32 x, Sint32 y, Sint32 z, Sint
 
     if (actor != 0)
     {
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
         scVenusLighthouseConfigurePassageEffect(actor, SPRITE_COLOR_HIDDEN);
         actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
         return actor;
@@ -217,7 +217,7 @@ void                 scFieldEffectSpawn(Sint32                x,
     effect->velocity.x  = velocityX;
     effect->velocity.y  = velocityY;
     effect->velocity.z  = velocityZ;
-    fdSetActorSpritePriority(effect, party->sprite->priority);
+    scSetActorSpritePriority(effect, party->sprite->priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -229,7 +229,7 @@ void                 scFieldEffectSpawn(Sint32                x,
     if ((flags & EFFECT_USE_PRIORITY) != 0)
     {
         effect->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-        fdSetActorSpritePriority(effect, options->priority);
+        scSetActorSpritePriority(effect, options->priority);
     }
     start = flags & EFFECT_USE_START_SCALE;
     if (start != 0)
@@ -295,7 +295,7 @@ UNUSED void   scPushedActorAdvancePair(void)
     targetPos.y    = leader->y.fixed;
     step           = toFIXED(step);
     targetPos.z    = leader->z.fixed + step;
-    pillar         = fdActorFindInMetatile((Sint32 *)&targetPos, leader);
+    pillar         = scActorFindInMetatile((Sint32 *)&targetPos, leader);
     if (pillar == 0)
         return;
 
@@ -304,14 +304,14 @@ UNUSED void   scPushedActorAdvancePair(void)
     targetPos.y   = pillar->y.fixed;
     step          = toFIXED(step);
     targetPos.z   = pillar->z.fixed + step;
-    blockingActor = fdActorFindInMetatile((Sint32 *)&targetPos, pillar);
+    blockingActor = scActorFindInMetatile((Sint32 *)&targetPos, pillar);
     if (blockingActor != 0 && (blockingActor->collisionFlags & ACTOR_SOLID) != 0)
         return;
 
     targetPos.x   = pillar->x.fixed;
     targetPos.y   = pillar->y.fixed + toFIXED(16);
     targetPos.z   = pillar->z.fixed;
-    blockingActor = fdActorFindInMetatile((Sint32 *)&targetPos, pillar);
+    blockingActor = scActorFindInMetatile((Sint32 *)&targetPos, pillar);
     if (blockingActor != 0 && (blockingActor->collisionFlags & ACTOR_SOLID) != 0)
         return;
 

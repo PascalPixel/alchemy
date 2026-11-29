@@ -4,7 +4,7 @@
 #include "field/map_grid.h"
 
 // Sets the collision code of each metatile in a layer rectangle to value.
-void fdMapGridFillCollisionRectangle(
+void scMapGridFillCollisionRectangle(
     Sint32 layer, Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 value)
 {
     MAP_STATE    *map       = RamHeapSlots->mapGrid;

@@ -1394,7 +1394,7 @@ void          scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
         actor->acceleration  = toFIXED(1) / 5;
         actor->motionFlags   = 0;
         fdActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
         fdActorSelectAnimation(actor, 7);
         fdActorSetSpriteFlags(actor, 0);
         fdActorSetBlendMode(actor, 1);
@@ -1422,7 +1422,7 @@ void          scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
         spark->watchedActor = (FIELD_OBJECT *)adept;
         spark->sceneCount   = (LEARN_SPARKS - i) * LEARN_SPARK_INTERVAL + LEARN_SPIRAL_TICKS;
         fdActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
-        fdSetActorSpritePriority(spark, 1);
+        scSetActorSpritePriority(spark, 1);
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);

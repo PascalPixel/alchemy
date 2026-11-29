@@ -187,7 +187,7 @@ UNUSED ACTOR *scAquaRockCreateActor(Sint32 x, Sint32 y, Sint32 z, Sint32 kind)
 
     if (actor != 0)
     {
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
         actor->motionFlags    = 0;
         actor->collisionFlags = ACTOR_NOT_TARGETED;
         fdActorSetSpriteFlags(actor, 0);

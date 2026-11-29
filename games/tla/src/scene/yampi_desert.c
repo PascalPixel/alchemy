@@ -794,7 +794,7 @@ void scYampiDesertBurstSand(Sint32 x, Sint32 y, Sint32 z)
     EFFECT_OPTIONS options;
     Uint32         i;
 
-    options.update      = fdEffectAdvanceMotionAtLeaderPriority;
+    options.update      = scEffectAdvanceMotionAtLeaderPriority;
     options.startScaleX = toFIXED(8) / 10;
     options.startScaleY = toFIXED(8) / 10;
     for (i = 0; i < SAND_BURST_GRAINS; i++)
@@ -1545,7 +1545,7 @@ void scYampiDesertCarryLeader(ACTOR *actor, FIXED dx, FIXED dz)
                 dust->timer        = syRandomBelow(512) - 256;
                 dust->speedLimit   = 0;
                 dust->acceleration = 0;
-                dust->update       = fdEffectAdvanceMotionAtLeaderPriority;
+                dust->update       = scEffectAdvanceMotionAtLeaderPriority;
             }
         }
     }

@@ -403,7 +403,7 @@ void scLightSpritesSetPriority(Sint32 value)
 #undef FLAG_LEFT_PILLAR_IN_GAP
 #undef FLAG_RIGHT_PILLAR_IN_GAP
 
-void                 fdCrackedTileUpdate(void);
+void                 scCrackedTileUpdate(void);
 
 extern const Sint32 *FieldEffectDurationScripts[];
 

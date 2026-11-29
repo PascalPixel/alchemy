@@ -289,7 +289,7 @@ UNUSED ACTOR *scMagmaRockCreateEffectActor(Sint32 x, Sint32 y, Sint32 z, Sint32 
 
     if (actor != NULL)
     {
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
         actor->motionFlags    = 0;
         actor->collisionFlags = ACTOR_NOT_TARGETED;
         fdActorSetSpriteFlags(actor, 0);
@@ -348,7 +348,7 @@ void scMagmaRockSettleBlocks(Uint16 *ids)
         Sint32         x, z;
 
         actor->sceneWord = METATILE_ATTRIBUTE_BITS
-                         & fdMapMetatileGetAttributes(MAPGRID_LAYER_GROUND,
+                         & scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND,
                                                       FIELD_METATILE(actor->x.fixed),
                                                       FIELD_METATILE(actor->z.fixed));
         actor->motionFlags    = 0;
@@ -360,7 +360,7 @@ void scMagmaRockSettleBlocks(Uint16 *ids)
                                           METATILE_HEIGHT_STEPS(height) + 4);
         blocked  = &actor->sceneByte;
         *blocked = 0;
-        if (fdMapMetatileGetAttributes(MAPGRID_LAYER_GROUND,
+        if (scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND,
                                        FIELD_METATILE(actor->x.fixed),
                                        FIELD_METATILE(actor->z.fixed))
             & MAP_METATILE_CLIMBABLE)
@@ -754,7 +754,7 @@ void scMagmaRockPlaceFireball(Uint16 id, Sint16 first, Sint16 side)
     actor->x.fixed = fdActorGet(startId)->x.fixed;
     actor->y.fixed = fdActorGet(startId)->y.fixed;
     actor->z.fixed = fdActorGet(startId)->z.fixed;
-    fdSetActorSpritePriority(actor, 2);
+    scSetActorSpritePriority(actor, 2);
     pairFirst       = &actor->userValue;
     *pairFirst      = first;
     rollSide        = side ^ 1;
@@ -824,7 +824,7 @@ Sint32 scMagmaRockLookUpMetatileStatue(Sint32 x, Sint32 z, Uint16 *table)
 {
     Sint32 result = 0;
     Sint32 code =
-        fdMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, FIELD_METATILE(x), FIELD_METATILE(z)) >> 8;
+        scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, FIELD_METATILE(x), FIELD_METATILE(z)) >> 8;
 
     while (*table != ACTOR_LIST_END)
     {
@@ -936,7 +936,7 @@ Sint32 scMagmaRockFireFromStatue(ACTOR *source)
     for (;;)
     {
         position[0] += step;
-        attributes   = fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+        attributes   = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
                                                 FIELD_METATILE(position[0]),
                                                 FIELD_METATILE(position[2] - position[1]))
                   >> 8;
@@ -1277,7 +1277,7 @@ void scMagmaRockBurnStatue(ACTOR *actor)
             part->motionFlags = 0;
             fdActorSetSpriteFlags(part, 0);
             fdActorSelectAnimation(parts[0], 3);
-            fdSetActorSpritePriority(parts[0], 3);
+            scSetActorSpritePriority(parts[0], 3);
             {
                 ACTOR *flame        = parts[0];
 
@@ -1571,7 +1571,7 @@ void scMagmaRockPushPillarEast(void)
     pos[0] = leader->x.fixed + toFIXED(16);
     pos[1] = leader->y.fixed;
     pos[2] = leader->z.fixed;
-    actor  = fdActorFindInMetatile(pos, leader);
+    actor  = scActorFindInMetatile(pos, leader);
     scMagmaRockInsideClearBlockMetatiles(actor);
     terrainId = &actor->layer;
     x         = FIELD_METATILE(actor->x.fixed);
@@ -1611,7 +1611,7 @@ void scMagmaRockPushPillarWest(void)
     pos[0] = leader->x.fixed - toFIXED(16);
     pos[1] = leader->y.fixed;
     pos[2] = leader->z.fixed;
-    actor  = fdActorFindInMetatile(pos, leader);
+    actor  = scActorFindInMetatile(pos, leader);
     scMagmaRockInsideClearBlockMetatiles(actor);
     terrainId = &actor->layer;
     x         = FIELD_METATILE(actor->x.fixed);
@@ -1914,7 +1914,7 @@ static inline void BuildParts(ACTOR *anchor)
     part->motionFlags = 0;
     fdActorSetSpriteFlags(part, 0);
     fdActorSelectAnimation(parts[0], 3);
-    fdSetActorSpritePriority(parts[0], 3);
+    scSetActorSpritePriority(parts[0], 3);
     AttachPart(parts[0], anchor, 3);
 }
 
@@ -2514,7 +2514,7 @@ void scMagmaRockSpawnDustRing(void)
             effect->spin              = (syRandomBelow(TRIG_TURN / 16)) - TRIG_TURN / 32;
             effect->scaleRateX        = 0;
             effect->scaleRateY        = 0;
-            effect->update            = fdEffectAdvanceMotionAtLeaderPriority;
+            effect->update            = scEffectAdvanceMotionAtLeaderPriority;
             effect->sprite->priority  = ((FIELD_SPR *)leader->sprite)->priority;
         }
     }

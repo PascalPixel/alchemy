@@ -1263,9 +1263,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The party gathers in front of Tret before the battle
-
-// (scTreeRoomsFightTret), each walking to its own place.
+// The party gather in front of Tret before the battle (scTreeRoomsFightTret), each walking to a
+// place of their own.
 Sint32 TreeRoomsLeaderGathersActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(166, 0, 80),
@@ -1298,7 +1297,9 @@ Sint32 TreeRoomsMiaGathersActions[] = {
     SC_END,
 };
 
-// Tret's face sinking into the wall at the end of the conversation after the battle. Eight times it is raised 80 pixels for 4 ticks and lowered 78, a sixteenth smaller each time, and then it is put away.
+// Tret's face sinks into the wall at the end of the conversation after the battle. Eight times it
+// rises 80 pixels for 4 ticks and drops back 78, a sixteenth smaller each time, and then it is put
+// away.
 Sint32 TreeRoomsFaceSinksActions[] = {
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, toFIXED(80)),
@@ -1313,7 +1314,8 @@ Sint32 TreeRoomsFaceSinksActions[] = {
     SC_END,
 };
 
-// Garet, Ivan and Mia walk back into Isaac at the end of the conversation after the battle, and are put away.
+// Garet, Ivan and Mia walk back into Isaac at the end of the conversation after the battle, and
+// are put away.
 Sint32 TreeRoomsWalkBackToLeaderScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(166, 0, 80),

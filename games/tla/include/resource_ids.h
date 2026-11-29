@@ -312,7 +312,8 @@ extern char ResourceIdPetalSheet;
 // strike, Meteor Blow, Moloch, Serac, Trident and Zagan.
 extern char ResourceIdFlameBandTexture;
 #define RESOURCE_FLAME_BAND_TEXTURE ((Sint32)&ResourceIdFlameBandTexture)
-extern char ResourceIdSheepCardSheet; // directory row 0xe3
+// Drawn by the Sleep Card and Sleep: the card's picture, then a tumbling sheep.
+extern char ResourceIdSheepCardSheet;
 #define RESOURCE_SHEEP_CARD_SHEET ((Sint32)&ResourceIdSheepCardSheet)
 // Drawn by the Djinni sign and the target strike.
 extern char ResourceIdStarCrossSheet;
@@ -347,9 +348,11 @@ extern char ResourceIdLeafWarriorTiles;
 // Drawn by the form changes.
 extern char ResourceIdOrangePaletteC;
 #define RESOURCE_ORANGE_PALETTE_C ((Sint32)&ResourceIdOrangePaletteC)
-extern char ResourceIdCometTexture; // directory row 0xd0
+// Drawn by Balm.
+extern char ResourceIdCometTexture;
 #define RESOURCE_COMET_TEXTURE ((Sint32)&ResourceIdCometTexture)
-extern char ResourceIdFeatherSheet; // directory row 0xd1
+// Drawn by Tinder and Phoenix.
+extern char ResourceIdFeatherSheet;
 #define RESOURCE_FEATHER_SHEET ((Sint32)&ResourceIdFeatherSheet)
 // Drawn by Zagan.
 extern char ResourceIdCrescentRowSheet;
@@ -1148,7 +1151,7 @@ extern char ResourceIdLightningTiles;
 // scNorthernReachesShatterIceWall.
 extern char ResourceIdFieldEffectExplosion;
 #define RESOURCE_FIELD_EFFECT_EXPLOSION ((Sint32)&ResourceIdFieldEffectExplosion)
-// Loaded by ChampaCliffCavesLoadDisc, fdPsynergyBurst, fdPsynergyParch and fdPsynergyPound.
+// Loaded by scChampaCliffCavesLoadGlow, fdPsynergyBurst, fdPsynergyParch and fdPsynergyPound.
 extern char ResourceIdGlowDisc;
 #define RESOURCE_GLOW_DISC ((Sint32)&ResourceIdGlowDisc)
 // Loaded by scNorthernReachesShatterIceWall.
@@ -1307,7 +1310,7 @@ extern char ResourceIdEndingSunsetPlainPicture;
 extern char ResourceIdEndingTheEndPicture;
 #define RESOURCE_ENDING_THE_END_PICTURE ((Sint32)&ResourceIdEndingTheEndPicture)
 
-// Data that is no picture.
+// Data other than pictures.
 
 // The build's date and time as text, different in each edition; syCopyBuildStamp copies it into
 // BuildStampWork.
@@ -1406,11 +1409,11 @@ extern char ResourceIdTrialRoadFountainRecording;  // the fountain stage
 #define RESOURCE_TRIAL_ROAD_FOUNTAIN_RECORDING ((Sint32)&ResourceIdTrialRoadFountainRecording)
 extern char ResourceIdTrialRoadSandRecording;      // the sand stage
 #define RESOURCE_TRIAL_ROAD_SAND_RECORDING ((Sint32)&ResourceIdTrialRoadSandRecording)
-// the chests, Moapa at the switch first
+// The chests stage, Moapa at the switch first.
 extern char ResourceIdTrialRoadChestsMoapaFirstRecording;
 #define RESOURCE_TRIAL_ROAD_CHESTS_MOAPA_FIRST_RECORDING                                           \
     ((Sint32)&ResourceIdTrialRoadChestsMoapaFirstRecording)
-// the chests, Felix at the switch first
+// The chests stage, Felix at the switch first.
 extern char ResourceIdTrialRoadChestsFelixFirstRecording;
 #define RESOURCE_TRIAL_ROAD_CHESTS_FELIX_FIRST_RECORDING                                           \
     ((Sint32)&ResourceIdTrialRoadChestsFelixFirstRecording)

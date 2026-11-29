@@ -1,5 +1,5 @@
-// Light Surge, then the handlers that play the water column for Whorl, Gale, Lethe Albion, Poison
-// Flow and Raging Flood. Part of battle_effect.c.
+// Light Surge, then the handlers that play the twisting column for Whorl, Gale, Lethe Albion,
+// Poison Flow and Raging Flood. Part of battle_effect.c.
 
 #define LIGHT_SURGE_TICKS        74
 // The tick the battle shows the damage.
@@ -78,7 +78,7 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
     Sint32               index;
     Sint16              *entry;
     // FAKEMATCH(temporary): out, a second pointer holding &screen, taken from
-    // * pos in one arm and as &screen in the other.
+    // pos in one arm and as &screen in the other.
     SCREEN_POINT        *out;
     Sint32               growth;
     Uint32               scale;
@@ -140,7 +140,7 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
     // FAKEMATCH(dead): pos first takes the camera's look-at point.
     pos      = (SCREEN_POINT *)camera->focus;
     // FAKEMATCH(dead): the texture's address, computed as center's address
-    // * less 8.
+    // less 8.
     vertices = (PROJECTED_VERTEX *)((Sint32)&center - 8);
     // FAKEMATCH(temporary): pos holds &screen.
     pos      = &screen;
@@ -210,17 +210,17 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
         // half.
         for (i = 0, disc = state->particles; i != SURGE_DISCS; disc++, i++)
         {
-            Sint32 size;
+            Sint32 discSize;
 
             if ((Uint32)disc->variant >= SURGE_DISC_TICKS)
             {
                 continue;
             }
             // Its size swells to twice the radius in velocityX and shrinks back.
-            size = (FIXEDtoINT(sySin(disc->variant * (DEGtoANG(180) / SURGE_DISC_TICKS))
-                               * disc->velocityX))
-                 * 2;
-            index = size - 2;
+            discSize = (FIXEDtoINT(sySin(disc->variant * (DEGtoANG(180) / SURGE_DISC_TICKS))
+                                   * disc->velocityX))
+                     * 2;
+            index = discSize - 2;
             disc->variant++;
             // A disc with no size, or as large as the largest circle, is not drawn.
             if ((Uint32)index >= SURGE_CIRCLE_SIZE_MAX - 2)
@@ -234,26 +234,26 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
             index <<= 1;
             entry   = (Sint16 *)(index + (Sint32)circles);
-            half    = size >> 1;
+            half    = discSize >> 1;
             (RamHeapSlots->ramCodePaired)(
-                canvas, (void *)(*entry + (Sint32)cells), x - half, y - size, half, size);
+                canvas, (void *)(*entry + (Sint32)cells), x - half, y - discSize, half, discSize);
             syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             EFFECT_LOAD_BLITTER(
                 HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
             (RamHeapSlots->ramCodePaired)(
-                canvas, (void *)(*entry + (Sint32)cells), x, y - size, half, size);
+                canvas, (void *)(*entry + (Sint32)cells), x, y - discSize, half, discSize);
             syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             if (i >= SURGE_FIRST_GLOW)
             {
                 EFFECT_LOAD_BLITTER(
                     HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, BLITTER_MAX);
                 (RamHeapSlots->ramCodePaired)(
-                    canvas, (void *)(*entry + (Sint32)cells), x - half, y, half, size);
+                    canvas, (void *)(*entry + (Sint32)cells), x - half, y, half, discSize);
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                 EFFECT_LOAD_BLITTER(
                     HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, BLITTER_MAX);
                 (RamHeapSlots->ramCodePaired)(
-                    canvas, (void *)(*entry + (Sint32)cells), x, y, half, size);
+                    canvas, (void *)(*entry + (Sint32)cells), x, y, half, discSize);
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
         }
@@ -277,15 +277,15 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
              i != SURGE_BOLTS;
              flash++, glow++, bolt++, i++)
         {
-            Sint32 t = ++bolt->variant;
+            Sint32 age = ++bolt->variant;
 
-            if ((Uint32)t >= SURGE_BOLT_TICKS)
+            if ((Uint32)age >= SURGE_BOLT_TICKS)
             {
                 continue;
             }
-            if (t >= SURGE_BOLT_TAIL)
+            if (age >= SURGE_BOLT_TAIL)
             {
-                point[0] = bolt->x + bolt->velocityX * (t - SURGE_BOLT_TAIL);
+                point[0] = bolt->x + bolt->velocityX * (age - SURGE_BOLT_TAIL);
                 point[1] = bolt->y + bolt->velocityY * (bolt->variant - SURGE_BOLT_TAIL);
                 point[2] = bolt->z + bolt->velocityZ * (bolt->variant - SURGE_BOLT_TAIL);
                 if (bolt->variant == SURGE_BOLT_GLOW)

@@ -378,7 +378,7 @@ typedef enum COLLISION
 #define SHAKE_KEEP (-1)
 
 // The built-in scripts an actor script can hand its actor to: key checks, the player, the world map
-// and the camera (map_grid_data.c).
+// and the camera (actor_script.c).
 extern const Sint32 ActorKeyCheckScript[];
 extern const Sint32 ActorKeysScript[];
 extern const Sint32 ActorPlayerScript[];

@@ -1,8 +1,7 @@
 // Which picture a sprite shows for the way it faces, and the small tables the actors read as they
 // move: the direction pad's headings, the World Map camera's lean, a floating actor's bob, how long
-// a footprint lasts, the order a sprite dissolves in and the World Map's graphics sets.
+// a footprint lasts and the order a sprite dissolves in.
 
-#include "resource_ids.h"
 #include "field/facing.h"
 #include "field/actor_script.h"
 
@@ -111,29 +110,5 @@ const Sint32 WorldMapKeyYaws[16] = {
     0, -384, 384, 0,
     0, -384, 384, 0,
     0, 0, 0, 0,
-};
-
-// World map graphics: a palette and five tilesets for each of its two looks, the second the
-// snowfield's (fdWorldMapLoadGraphics). Each set is a palette and five tilesets:
-// fdWorldMapLoadGraphics decodes the palette into BG palettes 0 to 13, the next four into the two
-// halves of char blocks 2 and 3, and the last into MapGridAnimationTiles, where the tileset
-// animations copy their pictures from.
-Uint32 WorldMapGraphicsResources[2][6] = {
-    {
-     (Uint32)RESOURCE_WORLD_MAP_PALETTE_A,
-     (Uint32)RESOURCE_WORLD_MAP_TILES_A,
-     (Uint32)RESOURCE_WORLD_MAP_TILES_B,
-     (Uint32)RESOURCE_WORLD_MAP_TILES_C,
-     (Uint32)RESOURCE_WORLD_MAP_TILES_D,
-     (Uint32)RESOURCE_WORLD_MAP_TILES_E,
-     },
-    {
-     (Uint32)RESOURCE_WORLD_MAP_PALETTE_B,
-     (Uint32)RESOURCE_WORLD_MAP_TILES_F,
-     (Uint32)RESOURCE_WORLD_MAP_TILES_G,
-     (Uint32)RESOURCE_WORLD_MAP_TILES_H,
-     (Uint32)RESOURCE_WORLD_MAP_TILES_I,
-     (Uint32)RESOURCE_WORLD_MAP_TILES_J,
-     },
 };
 // clang-format on

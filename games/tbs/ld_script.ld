@@ -178,9 +178,12 @@ SECTIONS
         "*/games/tbs/src/field/actor_shadow.list.o"(.rodata)
         "*/games/tbs/src/field/sprite_sources.o"(.rodata)
         "*/games/tbs/src/field/facing.o"(.rodata)
-        "*/games/tbs/src/field/facing.o"(.data)
+        "*/games/tbs/src/field/world_map_resources.o"(.data)
         "*/games/tbs/src/field/terrain_tables.o"(.rodata)
         "*/games/tbs/src/field/map_grid_data.o"(.rodata)
+        "*/games/tbs/src/field/sprite_viewer_scale.o"(.rodata)
+        "*/games/tbs/src/field/actor_script.o"(.rodata)
+        "*/games/tbs/src/field/actor_script_operands.o"(.rodata)
         "*/games/tbs/src/map/resources.o"(.rodata)
         . = ABSOLUTE(ROM_SHIFT + WINDOW_BANK_START);
         "*/games/tbs/src/window/stubs.o"(.text)

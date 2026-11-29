@@ -4,7 +4,7 @@
 
 #include "field_internal.h"
 
-// The debug sprite viewer's ring scale (map_grid_data.c).
+// The debug sprite viewer's ring scale (sprite_viewer_scale.c).
 extern const SPR_SCALE SpriteViewerScale;
 
 enum

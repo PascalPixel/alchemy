@@ -54,13 +54,11 @@ enum Judgement
 
 #ifdef MODERN
 // The address of one of Camelot's fixed places in the modern build, which puts code and data where
-// its own compiler does: the linked name, read through a register as a fixed address would be, so
-// that code copied into RAM still reaches it.
+// its own compiler does: the linked name, read through a volatile pointer so that code copied into
+// RAM still reaches it through a register.
 #    define FIXED_LINKED(linked)                                                                   \
         ({                                                                                         \
-            ASM_LINKED_NAME(modern_##linked, #linked);                                             \
-            void *modern_address = modern_##linked;                                                \
-            ASM_OPAQUE(modern_address);                                                            \
+            void *volatile modern_address = (void *)(Uint32)(&(linked));                           \
             modern_address;                                                                        \
         })
 // One of Camelot's fixed addresses, as a constant of `type`; `linked` names the symbol the modern

@@ -783,14 +783,12 @@ void scAnkohlRuinsPlaceGreatFaceHalf(Sint32 unused, Sint32 id)
     }
 }
 
-extern MAP_METATILE MapGridMetatileBuffer[];
-
 // Felix, standing on the sand that flows down the fourth floor's slide or the fifth floor's sand,
 // drifts south with it, and where it runs over a drop it carries him off
 // (scAnkohlRuinsCarriedOffLedge). It runs every tick from the room's set-up, and moves him and the
 // camera half a pixel south on metatiles marked MAP_METATILE_FLOWING_SAND, unless he is under the
 // Sand.
-void                scAnkohlRuinsFlowWithSand(void)
+void scAnkohlRuinsFlowWithSand(void)
 {
     ACTOR        *leader    = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIELD_STATE  *state     = (FIELD_STATE *)RamHeapSlots->fieldState;
@@ -805,8 +803,8 @@ void                scAnkohlRuinsFlowWithSand(void)
         return;
     if (map == NULL)
     {
-        upper  = MapGridMetatileBuffer;
-        ground = MapGridMetatileBuffer;
+        upper  = (MAP_METATILE *)MapGridMetatileBuffer;
+        ground = (MAP_METATILE *)MapGridMetatileBuffer;
     }
     else
     {

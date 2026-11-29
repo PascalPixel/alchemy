@@ -2,12 +2,10 @@
 
 #include "field/map_grid.h"
 
-extern MAP_METATILE MapGridMetatileBuffer[];
-
 // Sets the collision code of each metatile in a layer rectangle to value. Layers 3 and above use
 // the shared buffer.
-Sint32              fdMapFillLayerRectCollision(
-                 Uint32 layer, Uint32 x, Uint32 y, Uint32 width, Uint32 height, Sint32 value)
+Sint32 fdMapFillLayerRectCollision(
+    Uint32 layer, Uint32 x, Uint32 y, Uint32 width, Uint32 height, Sint32 value)
 {
     MAP_STATE    *map = RamHeapSlots->mapGrid;
     MAP_METATILE *metatiles;
@@ -17,7 +15,7 @@ Sint32              fdMapFillLayerRectCollision(
     if (layer <= 2)
         metatiles = map->layers[layer].metatiles;
     else
-        metatiles = MapGridMetatileBuffer;
+        metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
     metatiles += x + (y << 7);
     // x and y, no longer needed, count the rows and the columns.
     for (x = 0; x < height; x++)

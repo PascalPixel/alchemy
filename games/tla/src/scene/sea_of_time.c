@@ -27,7 +27,6 @@ extern volatile Uint32 SeaOfTimeWaveStartTick;
 extern Uint32          SeaOfTimeWaveState;
 // The scene's view of SceneStateWork (system/globals.h): its words.
 #define SceneStateWork ((Uint32 *)SceneStateWork)
-extern MAP_METATILE  MapGridMetatileBuffer[];
 
 void                 fdSetActorSpritePriority(ACTOR *actor, Sint32 priority);
 

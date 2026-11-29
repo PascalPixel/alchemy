@@ -13,8 +13,6 @@ Bool fdMapGridBlocksJump(ACTOR *actor, Sint32 *pos)
     return TRUE;
 }
 
-extern MAP_METATILE MapGridMetatileBuffer[];
-
 // The middle pixel of the map metatile a whole pixel lies in.
 #define METATILE_MIDDLE(pixels)                                                                    \
     (MAPGRID_METATILE_PIXELS / 2 + ((pixels) & MAPGRID_METATILE_PIXEL_MASK))
@@ -162,7 +160,7 @@ again:
             MAP_METATILE *metatiles;
 
             if (map == NULL)
-                metatiles = MapGridMetatileBuffer;
+                metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
             else
                 metatiles = map->layers[leader->layer & 3].metatiles;
             metatiles += metatileX + metatileZ * MAPGRID_SIZE;

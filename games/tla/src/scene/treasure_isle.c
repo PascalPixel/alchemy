@@ -245,8 +245,6 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return TreasureIsleEntrancePlacements;
 }
 
-extern MAP_METATILE MapGridMetatileBuffer[];
-
 #include "shared/map_metatile_set.c"
 
 // Draws a spiky rock risen at its metatile, blocks the metatile and sets its flag.

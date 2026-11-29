@@ -184,7 +184,10 @@ extern Sint32                           BattleRandomSeed;
 
 // The ram_buffer group. EWRAM's and IWRAM's buffers at fixed addresses, named by their address
 // where a function reaches them so (FIXED_ADDRESS, with the linked symbol beside it), and the
-// scene's own state. The map's shape grid, a byte a metatile, which fdMapGridLoadMap decodes from
+// scene's own state. The map's metatile buffer, 64 KB of EWRAM at 0x02010000, borrowed as a byte
+// scratch buffer by battle effects and menus.
+extern Uint8                            MapGridMetatileBuffer[];
+// The map's shape grid, a byte a metatile, which fdMapGridLoadMap decodes from
 // the map header's shapes and the field's actor metatiles read.
 extern Uint8                            MapShapeGrid[];
 
@@ -233,6 +236,8 @@ extern Uint8                            MapScene[];
 extern Uint8                            MapSceneEditsOffset[];
 // The scene data's halfword offset of its bounds, from MapScene.
 extern Uint8                            MapSceneBoundsOffset[];
+// The scene data's points table, in EWRAM at 0x0202e008.
+extern Uint8                            MapScenePoints[];
 
 // Where each of `The Lost Age`'s pictures is unpacked before it is copied into sprite tiles.
 extern Uint8                            TitleIntroLogoTileBuffer[];

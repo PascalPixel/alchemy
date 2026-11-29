@@ -277,6 +277,9 @@ typedef enum BATTLE_CAST_KIND
 
 // The scripted battles' snapshot (btScriptedBattleSaveUnits), reached by its fixed address: the 168
 // bytes of EWRAM below the map's cell buffer.
+#ifdef MODERN
+extern Uint8 ScriptedBattleSnapshot[];
+#endif
 #define RamScriptedBattleSnapshot FIXED_ADDRESS((SNAPSHOT *), 0x0200ff58, ScriptedBattleSnapshot)
 
 // The five units Karst and Agatio's battle carries over between its parts: Felix, Piers and Jenna,

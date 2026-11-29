@@ -680,6 +680,27 @@ enum
 
 typedef void (*INTERRUPT_HANDLER)(void);
 
+#ifdef MODERN
+extern Uint8 syIWRAMIRQMain[];
+extern Uint8 HeapSlotsWork[];
+extern Uint8 syIWRAMWordsClear[];
+extern Uint8 syIWRAMWordsFill[];
+#    if defined(__arm__)
+FIXED syIWRAMMulFX(FIXED a, FIXED b);
+#    else
+FIXED syIWRAMMulFX(FIXED a, FIXED b) __attribute__((long_call));
+#    endif
+extern Uint8 syIWRAMDivFX[];
+extern Uint8 syIWRAMSquart[];
+extern Uint8 syIWRAMExpandBitRuns[];
+extern Uint8 syIWRAMMultiMatrix[];
+extern Uint8 syIWRAMTransformVector[];
+extern Uint8 syIWRAMSignedDivide[];
+extern Uint8 syIWRAMUnsignedDivide[];
+extern Uint8 syIWRAMDecompress[];
+extern Uint8 syIWRAMWordsCopy[];
+#endif
+
 // Where syInstallIWRAMAndIRQs copies the resident IWRAM code.
 #define RamIwramIrqMain FIXED_ADDRESS((Uint8 *), 0x03000100, syIWRAMIRQMain)
 // The BIOS's interrupt vector at the top of IWRAM.

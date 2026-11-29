@@ -977,6 +977,22 @@ typedef struct IO_WRITE_QUEUE
 // Clears the value's bits in the register instead of storing it.
 #define IO_WRITE_CLEAR    (8 << 16)
 
+#ifdef MODERN
+extern Uint8 syIWRAMIRQMain[];
+extern Uint8 syIWRAMDivFX[];
+extern Uint8 syIWRAMWordsClear[];
+extern Uint8 syIWRAMWordsFill[];
+extern Uint8 syIWRAMSquart[];
+extern Uint8 syIWRAMExpandBitRuns[];
+extern Uint8 syIWRAMTransformVector[];
+extern Uint8 syIWRAMMultiMatrix[];
+extern Uint8 syIWRAMSignedDivide[];
+extern Uint8 syIWRAMUnsignedDivide[];
+extern Uint8 syIWRAMDecompress[];
+extern Uint8 syIWRAMWordsCopy[];
+extern Uint8 TickWaitStackTop[];
+#endif
+
 // The iwram_call group. The IWRAM call layer: the functions the game keeps resident in IWRAM, each
 // at its fixed address, and one typed inline per function that every call goes through. The
 // IWRAM-resident functions at their fixed addresses, each called through the inline below it.

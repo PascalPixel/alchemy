@@ -27,8 +27,6 @@
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-extern MAP_METATILE      MapGridMetatileBuffer[];
-
 void                     fdSetActorSpritePriority(ACTOR *actor, Sint32 priority);
 
 extern Sint32            MagmaRockInsideFlameScript[];

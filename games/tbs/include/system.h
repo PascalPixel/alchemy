@@ -586,17 +586,14 @@ static inline void syWordsCopy(volatile void *dest, const volatile void *src, Si
         syWordsCopy(destination, source, size);                                                    \
     } while (0)
 #ifdef MODERN
-// Calls an IWRAM function that returns through ip instead of lr, with left and right in r0 and r1,
-// and returns its r0. FAKEMATCH(asm): handwritten assembly: a call that returns through ip, which
-// * no procedure-call standard produces.
-static inline Sint32 syCallReturnIp(Sint32 left, Sint32 right, void *routine)
+// (left * right) >> 16 with a 64-bit product: the 16.16 product of two 16.16 numbers.
+static inline Sint32 syMulFX(Sint32 left, Sint32 right)
 {
-    Sint32 result;
-
-    ASM_CALL_RETURN_IP_MODERN(result, left, right, routine);
-    return result;
+    return (Sint32)(((Sint64)left * (Sint64)right) >> 16);
 }
 #else
+// Calls an IWRAM function that returns through ip instead of lr, with left and right in r0 and r1,
+// and returns its r0.
 static __inline__ Sint32 syCallReturnIp(Sint32 left, Sint32 right, void *routine)
 {
     ASM_REGISTER(Sint32 result, "r0") = left;
@@ -604,9 +601,10 @@ static __inline__ Sint32 syCallReturnIp(Sint32 left, Sint32 right, void *routine
     ASM_CALL_RETURN_IP(result, factor, routine);
     return result;
 }
-#endif
+
 // (left * right) >> 16 with a 64-bit product: the 16.16 product of two 16.16 numbers.
-#define syMulFX(left, right) syCallReturnIp((left), (right), syIWRAMMulFXReturnIp)
+#    define syMulFX(left, right) syCallReturnIp((left), (right), syIWRAMMulFXReturnIp)
+#endif
 #include "game/main_routine.h"
 
 // The matrix group. The 3D transform and its stack. Sets a twelve-word matrix to the unit matrix:

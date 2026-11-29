@@ -482,7 +482,7 @@ Sint32 fdMapGridCheckCollisionAt(FIXED px, FIXED pz, Sint32 layer, Sint32 height
     }
     else
     {
-        metatiles = MapGridMetatileBuffer;
+        metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
         shapes    = MapShapeGrid;
     }
     index      = x / MAPGRID_METATILE_PIXELS + (z / MAPGRID_METATILE_PIXELS << 7);
@@ -524,7 +524,7 @@ Sint32 fdMapGridCheckCollision(ACTOR *actor, POS *pos)
     }
     else
     {
-        metatiles = MapGridMetatileBuffer;
+        metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
         shapes    = MapShapeGrid;
     }
     index      = x / MAPGRID_METATILE_PIXELS + (z / MAPGRID_METATILE_PIXELS << 7);
@@ -565,7 +565,7 @@ Sint32 fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos)
     }
     else
     {
-        metatiles = MapGridMetatileBuffer;
+        metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
         shapes    = MapShapeGrid;
     }
     index      = x / MAPGRID_METATILE_PIXELS + (z / MAPGRID_METATILE_PIXELS << 7);

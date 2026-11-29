@@ -290,8 +290,6 @@ UNUSED void scMarsLighthouseEntranceStartBlazeOnStatue(void)
     event->blazeLongSpray = 1;
 }
 
-extern MAP_METATILE MapGridMetatileBuffer[];
-
 #include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
@@ -995,7 +993,7 @@ void scMarsLighthouseEntranceFallIntoHole(Sint32 arg)
     sySynch(30);
     actor->facing      = FACING_SOUTH;
     actor->motionFlags = 0;
-    buf                = MapGridMetatileBuffer;
+    buf                = (MAP_METATILE *)MapGridMetatileBuffer;
     x                  = FIELD_METATILE(actor->x.fixed);
     z                  = FIELD_METATILE(actor->z.fixed);
     map                = RamHeapSlots->mapGrid;
@@ -1141,7 +1139,7 @@ void scMarsLighthouseEntranceCheckCrackedFloor(void)
     actor    = fdActorGet(party->leaderActorId);
     x        = FIELD_METATILE(actor->x.fixed);
     z        = FIELD_METATILE(actor->z.fixed);
-    metatile = MapGridMetatileBuffer;
+    metatile = (MAP_METATILE *)MapGridMetatileBuffer;
     if (map != NULL)
         metatile = map->layers[actor->layer & 3].metatiles;
     metatile += x + (z << 7);

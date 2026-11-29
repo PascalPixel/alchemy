@@ -424,11 +424,9 @@ void fdActorSpawnWaterSplash(ACTOR *actor, Sint32 mode)
     }
 }
 
-extern MAP_METATILE MapGridMetatileBuffer[];
-
 // SC_PLAYER: moves the player on the field by the direction pad: walking or running, sliding around
 // walls, pushing movable actors, turning, playing the matching animation and leaving footprints.
-Sint32              fdActorUpdatePlayerControl(ACTOR *actor)
+Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
 {
     POS          pos;
     POS          testPos;
@@ -696,7 +694,7 @@ counted:
         if (actor->layer <= 2)
             metatiles = ((MAP_STATE *)map)->layers[actor->layer].metatiles;
         else
-            metatiles = MapGridMetatileBuffer;
+            metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
         metatiles += actor->x.fixed / toFIXED(16) + (actor->z.fixed / toFIXED(16)) * MAPGRID_SIZE;
         attribute  = metatiles->attributeB;
         oldFlags   = sprite->flags;

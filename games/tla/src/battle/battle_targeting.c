@@ -1,7 +1,6 @@
-// Applying an ability to each of its targets, the battle events queued on the way, and the wait for
-// the player to advance a battle message. Part of battle.c.
-
-// The target's checks, effect and messages
+// Applying an ability to each of its targets, the battle events queued on the way, the wait for the
+// player to advance a battle message, and how an enemy chooses its action and its target. Part of
+// battle.c.
 
 // A stat stage changes the stat by an eighth of it (gmUnitCalculate), from half at the lowest to
 // one and a half at the highest.
@@ -452,7 +451,7 @@ void btMessageWaitForAdvance(void)
 {
     MENU_SPR *prompt;
     MENU_SPR  promptStorage;
-    Sint32    frame;
+    Sint32    tick;
     Sint32    tileSlot;
     Sint32    pictureTiles;
     Sint32    sheet;
@@ -466,7 +465,7 @@ void btMessageWaitForAdvance(void)
     prompt   = &promptStorage;
     sheet    = (Sint32)BattleMessageAdvanceArrowTiles;
     tileSlot = syVRAMCacheAllocateEntry(128);
-    for (frame = 0;; frame++)
+    for (tick = 0;; tick++)
     {
         // Cycle the eight pictures, one every four ticks.
         pictureTiles = ((TickCount >> 2) & 7) * 128 + sheet;
@@ -487,7 +486,7 @@ void btMessageWaitForAdvance(void)
         // A held advance key counts only after 16 ticks, so one still held from the previous
         // message does not skip this one.
         if ((PerWork.data & KEY_B) || (PerWork.push & KEY_ADVANCE)
-            || (frame > 15 && (PerWork.data & KEY_ADVANCE)))
+            || (tick > 15 && (PerWork.data & KEY_ADVANCE)))
             break;
         sySynch(1);
     }
@@ -774,16 +773,20 @@ void btPartyInsertUnitCentered(Uint16 *list, Sint32 unit)
     }
 
 // defenseCut: how much of the target's Defense an attack counts.
-#define DEFENSE_HALVED     1 // Torch: half
-#define DEFENSE_IGNORED    2 // Raiden's Wrath and Trident: none
+#define DEFENSE_HALVED       1 // Torch: half
+#define DEFENSE_IGNORED      2 // Raiden's Wrath and Trident: none
+
+// BATTLE_STATE.challengeFlag, set once a party member is challenged: from then on no one in the
+// party may flee (mnBattleRefuseFlee).
+#define CHALLENGE_FLAG_PARTY 2
 
 // The element power an item, or an ability with no element, acts with.
-#define ITEM_ELEMENT_POWER 100
+#define ITEM_ELEMENT_POWER   100
 
 // An unleashed Djinni gives the Djinn bonus (more coins and experience, and a likelier item, from
 // the enemies that fall) against a target weakest to its element, with a chance in percent of the
 // user's power less the target's resistance, plus this many.
-#define DJINN_BONUS_CHANCE 30
+#define DJINN_BONUS_CHANCE   30
 
 // Applies the action's ability to one of its targets, slot, in the seven steps of README.md's "How
 // an ability resolves", queueing what playback will show. The Lost Age adds the shields that turn
@@ -937,6 +940,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
         chance += DJINN_BONUS_CHANCE;
         // Percent to a fraction of the 16-bit random range.
         chance *= toFIXED(1) / 100;
+        // The event's operand is not read.
         if (chance > (gmBattleRandomStub() & 0xffff))
             btPlaybackPush(PLAYBACK_DJINN_BONUS, 5);
     }
@@ -963,9 +967,9 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
             hit = plannedHit;
     }
 
-    // 3. Calling an ally; Speed Surge is an enemy splitting in two. A Star
-    // Magician calls one of its four balls, any other caller a Sea Fighter, and Regen Dance the
-    // next enemy waiting in the queue.
+    // 3. Calling an ally; Speed Surge is an enemy splitting in two. A Star Magician calls one of
+    // its four balls, any other caller a Sea Fighter, and Regen Dance the next enemy waiting in the
+    // queue.
     if (ability->effect == ABILITY_EFFECT_CALL_ALLY || ability->effect == ABILITY_EFFECT_CALL_HELP
         || ability->effect == ABILITY_EFFECT_CALL_REINFORCEMENT
         || ability->effect == ABILITY_EFFECT_CALL_QUEUED)
@@ -1127,8 +1131,8 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
         }
     }
 
-    // 5. Damage and healing; a downed target is skipped unless the ability
-    // revives, and Shine's damage falls on its first target alone.
+    // 5. Damage and healing; a downed target is skipped unless the ability revives, and Shine's
+    // damage falls on its first target alone.
     if ((ability->effect != ABILITY_EFFECT_DAZZLE || slot == 0) && skipDamage == 0
         && (target->hp != 0 || gmBattleIsReviveEffectStub(ability->effect) != 0))
     {
@@ -1156,6 +1160,9 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     else
                         defense = baseDefense / 2;
                 }
+                // The blow is worked out once, as pass 1: the pass 0 that would leave out the
+                // element bonus and announce the critical hit ("A critical hit!", or "A bitter
+                // blow!" on the party) never runs.
                 pass = 1;
                 do
                 {
@@ -1183,6 +1190,8 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                             gmBattleCalculateAttackDamageStub(attack, defense, power, elementBonus);
                     }
                     amount *= multiplier;
+                    // A critical hit deals a quarter more, or an ability's half more, and then 6
+                    // and a fifth of the target's level besides.
                     if (critical != CRITICAL_NONE)
                     {
                         if (critical == CRITICAL_HIT)
@@ -1216,6 +1225,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                                 amount = 1;
                         }
                     }
+                    // In Echo's Djinn lesson a Djinni's blow never fells its target.
                     if (syGameFlagGet(FLAG_DJINN_LESSON) != 0 && plan->command == COMMAND_DJINN
                         && hp <= amount)
                     {
@@ -1381,6 +1391,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 if (ability->power == 0)
                     break;
                 newHp = target->hp;
+                // As for an attack, only pass 1 runs.
                 pass  = 1;
                 do
                 {
@@ -1459,6 +1470,8 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     }
                     amount += gmBattleRandomStub() & 3;
                     REDUCE_BY_GUARD(amount, target);
+                    // In a battle the party is meant to lose, and from a summon in the Djinn
+                    // lesson, every blow fells its target.
                     if ((MainRoutineStateWork.battleType == BATTLE_TYPE_LOST
                          || (syGameFlagGet(FLAG_DJINN_LESSON) != 0
                              && plan->command == COMMAND_SUMMON))
@@ -1605,8 +1618,8 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
         PUSH_MESSAGE(MsgFieldBroken);
         battle->forceField = 0;
     }
-    // 6. The added effect; each message after the first pushes the name again.
-    // Shine's falls on the targets after its first.
+    // 6. The added effect; each message after the first pushes the name again. Shine's falls on the
+    // targets after its first.
     btPlaybackPush(PLAYBACK_UNIT_NAME, targetId);
     if ((ability->effect != ABILITY_EFFECT_DAZZLE || slot != 0)
         && (gmBattleIsReviveEffectStub(ability->effect) != 0 || target->hp != 0
@@ -1615,7 +1628,6 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
     {
         switch (ability->effect)
         {
-
             // Tonic cures every ailment.
             case ABILITY_EFFECT_CURE_ALL:
                 if (target->delusion != 0)
@@ -2264,26 +2276,24 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 target->ready = 2;
                 break;
 
-            // The target rises to the challenge and won't flee; on the party, no one may run ("No
-            // time to run!").
+            // The target rises to the challenge and won't flee; on the party, no one may run ("This
+            // is no time to be running away!").
             case ABILITY_EFFECT_CHALLENGE:
                 PUSH_MESSAGE(MsgChallenge);
                 target->challenge = 1;
                 if (IS_PARTY_UNIT(targetId))
-                    battle->challengeFlag |= 2;
+                    battle->challengeFlag |= CHALLENGE_FLAG_PARTY;
                 break;
 
             // The target loses its next action (btActionRunBuild).
             case ABILITY_EFFECT_GROUND:
             case ABILITY_EFFECT_ULYSSES:
-
                 PUSH_MESSAGE(MsgImmobile);
                 target->immobile = 1;
                 break;
 
             // The guards: the message shows either way, but a guard is never lowered.
             case ABILITY_EFFECT_DEFEND:
-
                 PUSH_MESSAGE(MsgDefendAura);
                 if (target->defendLevel > 0)
                     break;
@@ -2604,6 +2614,7 @@ select_again:
             }
             else
             {
+                // DEAD: the item's ability is fetched and not used; the ROM keeps the call.
                 gmAbilityGetDirectStub(item->abilityId);
                 abilityId        = item->abilityId;
                 request->command = COMMAND_ITEM;

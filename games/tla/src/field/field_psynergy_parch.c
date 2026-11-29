@@ -1,5 +1,5 @@
-// Parch, with the canvas pixels and clipped 16 by 16 BG map copies it draws. Part of
-// field_psynergy.c.
+// Parch, then two drawing helpers of the Ring's: a canvas pixel on a circle, and its 16 by 16-tile
+// picture copied to BG0 clipped to the screen. Part of field_psynergy.c.
 
 // Parch cast on a target: runs fdPsynergyParch.
 void fdPsynergyParchOnTarget(void)
@@ -89,7 +89,7 @@ void fdPsynergyParch(void)
     FIXED               pos[3];
     Sint32              phase;
     Sint32              timer;
-    Sint32              frame;
+    Sint32              elapsed;
     Sint32              entry;
     Sint32              tile;
     Sint32              next;
@@ -107,7 +107,7 @@ void fdPsynergyParch(void)
     Sint32              green;
     Sint32              blue;
     Sint32              add;
-    Sint32              packed;
+    Sint32              discTile;
     Sint32              i;
     Uint8              *dest;
 
@@ -191,11 +191,11 @@ loaded:
     }
     sySoundPlayStub(SE_PSYNERGY_START);
     sySynch(1);
-    next  = 0;
-    spawn = 0;
-    phase = PARCH_SWELLS;
-    timer = 0;
-    frame = 0;
+    next    = 0;
+    spawn   = 0;
+    phase   = PARCH_SWELLS;
+    timer   = 0;
+    elapsed = 0;
     do
     {
         for (i = spawn; i != 0; i--)
@@ -248,9 +248,9 @@ loaded:
                 add = 0;
             else
                 add = fade / 4;
-            blue  = sySin((frame / 2 + i) * (TRIG_TURN / 32)); // green's sine
+            blue  = sySin((elapsed / 2 + i) * (TRIG_TURN / 32)); // green's sine
             green = FIXEDtoINT(blue * GLOW_GREEN_SWING) + GLOW_GREEN;
-            blue  = sySin((frame / 4 + i) * (TRIG_TURN / 32) + TRIG_TURN * 9 / 32);
+            blue  = sySin((elapsed / 4 + i) * (TRIG_TURN / 32) + TRIG_TURN * 9 / 32);
             blue  = FIXEDtoINT(blue * GLOW_BLUE_SWING) + GLOW_BLUE;
             red   = add + GLOW_RED;
             if (red > RGB_LEVEL_MAX)
@@ -266,13 +266,13 @@ loaded:
         if (fade != -1 && fade <= 126)
             fade++;
 
-        x      = state->discX;
-        y      = state->discY;
-        scaleX = state->discScaleX;
-        scaleY = state->discScaleY;
-        packed = windowState->glyphTiles + PARCH_DISC_TILE_OFFSET;
-        sprite = &state->disc;
-        fdEffectSpriteInit(sprite, 31, 31, OBJ_SIZE_64X64, packed);
+        x        = state->discX;
+        y        = state->discY;
+        scaleX   = state->discScaleX;
+        scaleY   = state->discScaleY;
+        discTile = windowState->glyphTiles + PARCH_DISC_TILE_OFFSET;
+        sprite   = &state->disc;
+        fdEffectSpriteInit(sprite, 31, 31, OBJ_SIZE_64X64, discTile);
         sprite->oam.fullColor = 1;
         sprite->oam.palette   = 0;
         sprite->oam.priority  = fdPsynergyGetCanvasPriority(scene->caster, scene->angle);
@@ -392,7 +392,7 @@ loaded:
         }
         sySynch(1);
         timer++;
-        frame++;
+        elapsed++;
     } while (phase != FIELD_PSYNERGY_FINISHED);
 
     if (found != -1)
@@ -427,8 +427,9 @@ extern const Uint16 ParchPictureTiles[];
 // The picture fdBgMapDrawClipped16x16 draws, 16 tiles square.
 #define CLIPPED_PICTURE_TILES 16
 
-// Copies Parch's 16x16-tile picture (ParchPictureTiles) to BG0's map, leaving out the tiles that
-// would fall outside the 30x20-tile screen at (x, y).
+// Copies the Ring's 16x16-tile picture (ParchPictureTiles) to the top left of BG0's map, leaving
+// out the tiles that would fall off the 30x20-tile screen once BG0 is scrolled to show the picture
+// at (x, y), in pixels.
 void fdBgMapDrawClipped16x16(Sint32 x, Sint32 y)
 {
     const Uint16 *tiles = ParchPictureTiles;

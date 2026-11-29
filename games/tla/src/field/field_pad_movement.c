@@ -17,7 +17,7 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
     POS             pos;
     POS             leftPos;
     POS             rightPos;
-    Sint16          angleOffsets[22];
+    Sint16          headingsToTry[22];
     Sint32          collision;
     Sint32          angle;
     Uint16          direction;
@@ -72,15 +72,15 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
                  | fdWorldMapIsWalkable(actor, &rightPos))
                 != 0)
             {
-                angleOffsets[count++] = direction + FIELD_PROBE_ANGLE;
-                angleOffsets[count++] = direction - FIELD_PROBE_ANGLE;
-                angleOffsets[count++] = direction + DEGtoANG(45);
-                angleOffsets[count++] = direction - DEGtoANG(45);
-                angleOffsets[count++] = direction + FIELD_PROBE_ANGLE * 3;
-                angleOffsets[count++] = direction - FIELD_PROBE_ANGLE * 3;
+                headingsToTry[count++] = direction + FIELD_PROBE_ANGLE;
+                headingsToTry[count++] = direction - FIELD_PROBE_ANGLE;
+                headingsToTry[count++] = direction + DEGtoANG(45);
+                headingsToTry[count++] = direction - DEGtoANG(45);
+                headingsToTry[count++] = direction + FIELD_PROBE_ANGLE * 3;
+                headingsToTry[count++] = direction - FIELD_PROBE_ANGLE * 3;
                 for (angleIndex = 0; angleIndex < count; angleIndex++)
                 {
-                    direction = angleOffsets[angleIndex];
+                    direction = headingsToTry[angleIndex];
                     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
                     syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
                     SET_POSITION(&leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -224,7 +224,7 @@ Sint32 fdActorSailOnMap(ACTOR *interpreter)
     POS          pos;
     POS          testPos;
     POS          contact;
-    Sint16       angleOffsets[22];
+    Sint16       headingsToTry[22];
     Sint32       collision;
     Sint32       pushed;
     Sint16       heading;
@@ -330,16 +330,16 @@ Sint32 fdActorSailOnMap(ACTOR *interpreter)
         heading = angle;
         goto push_objects;
     }
-    direction                    = angle;
-    angleOffsets[headingCount++] = direction + FIELD_PROBE_ANGLE;
-    angleOffsets[headingCount++] = direction - FIELD_PROBE_ANGLE;
-    angleOffsets[headingCount++] = direction + DEGtoANG(45);
-    angleOffsets[headingCount++] = direction - DEGtoANG(45);
-    angleOffsets[headingCount++] = direction + FIELD_PROBE_ANGLE * 3;
-    angleOffsets[headingCount++] = direction - FIELD_PROBE_ANGLE * 3;
+    direction                     = angle;
+    headingsToTry[headingCount++] = direction + FIELD_PROBE_ANGLE;
+    headingsToTry[headingCount++] = direction - FIELD_PROBE_ANGLE;
+    headingsToTry[headingCount++] = direction + DEGtoANG(45);
+    headingsToTry[headingCount++] = direction - DEGtoANG(45);
+    headingsToTry[headingCount++] = direction + FIELD_PROBE_ANGLE * 3;
+    headingsToTry[headingCount++] = direction - FIELD_PROBE_ANGLE * 3;
     for (angleIndex = 0; angleIndex < headingCount; angleIndex++)
     {
-        heading = angleOffsets[angleIndex];
+        heading = headingsToTry[angleIndex];
         if (PROBE_CLEAR(fdMapGridCheckCollision, actor, toFIXED(19), (Uint16)heading, &pos)
             && SIDE_PROBES_CLEAR(
                 fdMapGridCheckCollision, actor, toFIXED(19), (Uint16)heading, &testPos))
@@ -483,7 +483,7 @@ Sint32 fdActorSailOnWorldMap(ACTOR *actor)
 {
     POS             pos;
     POS             testPos;
-    Sint16          angleOffsets[28];
+    Sint16          headingsToTry[28];
     Sint32          collision;
     Sint32          angle;
     Uint16          direction;
@@ -533,15 +533,15 @@ Sint32 fdActorSailOnWorldMap(ACTOR *actor)
                 && SIDE_PROBES_CLEAR(
                     fdWorldMapIsSailable, actor, WORLD_MAP_PROBE_RADIUS, direction, &testPos))
                 goto update_object;
-            angleOffsets[count++] = direction + FIELD_PROBE_ANGLE;
-            angleOffsets[count++] = direction - FIELD_PROBE_ANGLE;
-            angleOffsets[count++] = direction + DEGtoANG(45);
-            angleOffsets[count++] = direction - DEGtoANG(45);
-            angleOffsets[count++] = direction + FIELD_PROBE_ANGLE * 3;
-            angleOffsets[count++] = direction - FIELD_PROBE_ANGLE * 3;
+            headingsToTry[count++] = direction + FIELD_PROBE_ANGLE;
+            headingsToTry[count++] = direction - FIELD_PROBE_ANGLE;
+            headingsToTry[count++] = direction + DEGtoANG(45);
+            headingsToTry[count++] = direction - DEGtoANG(45);
+            headingsToTry[count++] = direction + FIELD_PROBE_ANGLE * 3;
+            headingsToTry[count++] = direction - FIELD_PROBE_ANGLE * 3;
             for (angleIndex = 0; angleIndex < count; angleIndex++)
             {
-                direction = angleOffsets[angleIndex];
+                direction = headingsToTry[angleIndex];
                 if (PROBE_CLEAR(
                         fdWorldMapIsSailable, actor, WORLD_MAP_PROBE_RADIUS, direction, &pos)
                     && SIDE_PROBES_CLEAR(
@@ -674,7 +674,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
 {
     POS             position;
     POS             testPosition;
-    Sint16          angleOffsets[28];
+    Sint16          headingsToTry[28];
     Sint32          collision;
     Sint32          angle;
     Uint16          direction;
@@ -727,15 +727,15 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
                 && SIDE_PROBES_CLEAR(
                     fdWorldMapIsFlyable, actor, WORLD_MAP_PROBE_RADIUS, direction, &testPosition))
                 goto check_actors;
-            angleOffsets[count++] = direction + FIELD_PROBE_ANGLE;
-            angleOffsets[count++] = direction - FIELD_PROBE_ANGLE;
-            angleOffsets[count++] = direction + DEGtoANG(45);
-            angleOffsets[count++] = direction - DEGtoANG(45);
-            angleOffsets[count++] = direction + FIELD_PROBE_ANGLE * 3;
-            angleOffsets[count++] = direction - FIELD_PROBE_ANGLE * 3;
+            headingsToTry[count++] = direction + FIELD_PROBE_ANGLE;
+            headingsToTry[count++] = direction - FIELD_PROBE_ANGLE;
+            headingsToTry[count++] = direction + DEGtoANG(45);
+            headingsToTry[count++] = direction - DEGtoANG(45);
+            headingsToTry[count++] = direction + FIELD_PROBE_ANGLE * 3;
+            headingsToTry[count++] = direction - FIELD_PROBE_ANGLE * 3;
             for (angleIndex = 0; angleIndex < count; angleIndex++)
             {
-                direction = angleOffsets[angleIndex];
+                direction = headingsToTry[angleIndex];
                 if (PROBE_CLEAR(
                         fdWorldMapIsFlyable, actor, WORLD_MAP_PROBE_RADIUS, direction, &position)
                     && SIDE_PROBES_CLEAR(fdWorldMapIsFlyable,

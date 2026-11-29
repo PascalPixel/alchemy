@@ -57,7 +57,7 @@ void scDehkanPlateauLandFromFall(void);
 void scDehkanPlateauEnterLowerPath(void);
 void scDehkanPlateauLeaveRoom(void);
 
-// The unseen blocks that draw Felix behind a cliff's edge.
+// The unseen blocks, drawn and hidden again as Felix steps past the foot of a cliff.
 void scDehkanPlateauSetBlocksShown(Sint32 show);
 void scDehkanPlateauShowBlocks(void);
 void scDehkanPlateauHideBlocks(void);

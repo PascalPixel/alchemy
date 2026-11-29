@@ -12,7 +12,7 @@
 
 // A sprite of the "Press Start" prompt, linked into a render slot each tick: OAM attributes 0 to 2
 // with the position split out.
-typedef struct INTRO_SPR
+typedef struct INTRO_PROMPT_SPRITE
 {
     Uint32 next;          // the render slot link
     Uint8  y;
@@ -20,22 +20,22 @@ typedef struct INTRO_SPR
     Uint16 x         : 9;
     Uint16 attr1High : 7; // flip and size bits of attribute 1
     Sint32 tile;
-} INTRO_SPR;
+} INTRO_PROMPT_SPRITE;
 
-// The intro's ticks: A or START skips to the approach only after the first INTRO_SKIP_AFTER_TICK,
+// The intro's ticks: A or Start skips to the approach only after the first INTRO_SKIP_AFTER_TICK,
 // and the screen flashes white into the title at INTRO_FLASH_TICK.
 #define INTRO_SKIP_AFTER_TICK 20
 #define INTRO_APPROACH_TICK   239
 #define INTRO_FLASH_TICK      280
 
-// INTRO_STATE.state, which the intro writes and nothing reads.
+// INTRO_STATE.phase, which the intro writes and nothing reads.
 typedef enum INTRO_PHASE
 {
-    INTRO_STATE_SCROLLING   = 0, // the pictures scroll in
-    // From tick 239, or a skip with A or START: the approach to the flash.
-    INTRO_STATE_APPROACH    = 1,
+    INTRO_PHASE_SCROLLING   = 0, // the pictures scroll in
+    // From tick 239, or a skip with A or Start: the approach to the flash.
+    INTRO_PHASE_APPROACH    = 1,
     // Set from tick 281, which the loop never reaches: it ends at 280.
-    INTRO_STATE_AFTER_FLASH = 2
+    INTRO_PHASE_AFTER_FLASH = 2
 } INTRO_PHASE;
 
 // OAM entries the intro builds each VBlank.
@@ -51,10 +51,10 @@ typedef struct INTRO_STATE
     Sint32 backRows;  // rows of the clouds copied in as they scroll
     Sint32 frontRows; // rows of the peak copied in
     // The intro's tick, which a skip moves on to INTRO_APPROACH_TICK
-    Sint32 frame;
+    Sint32 tick;
     // Frames counted by mnTitleUpdateIntroSprites, which pace the scroll and the flare's rise
     Sint32 frameCount;
-    Sint32 state; // an INTRO_PHASE
+    Sint32 phase; // an INTRO_PHASE
     Sint32 rise;  // how far the lens flare's lower end has risen
 
     union
@@ -64,8 +64,8 @@ typedef struct INTRO_STATE
         struct
         {
             // The lens flare's entries and the sun's, still the intro's.
-            OAM_WORDS flareObjects[FLARE_OBJECT_COUNT + 1];
-            INTRO_SPR sprites[8];
+            OAM_WORDS           flareObjects[FLARE_OBJECT_COUNT + 1];
+            INTRO_PROMPT_SPRITE sprites[8];
         } prompt;
     } area;
 } INTRO_STATE;
@@ -205,7 +205,7 @@ void mnTitleUpdateIntroSprites(void)
     }
     lineLeftY  = 48 - BgScrollWork[1].y;
     lineRightY = 144 - state->rise;
-    if (state->frame < INTRO_FLASH_TICK)
+    if (state->tick < INTRO_FLASH_TICK)
     {
         if ((state->frameCount & 1) == 0)
         {
@@ -330,12 +330,12 @@ void mnTitleLoadIntroBackgrounds(void)
         }
         BgScrollWork[1].y      = INTRO_SCROLL_START;
         BgScrollWork[2].y      = INTRO_SCROLL_START;
-        introState->frame      = 0;
+        introState->tick       = 0;
         introState->backRows   = 0;
         introState->frontRows  = 0;
         introState->frameCount = 0;
         introState->rise       = 0;
-        introState->state      = INTRO_STATE_SCROLLING;
+        introState->phase      = INTRO_PHASE_SCROLLING;
         syDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
         // DEAD: the first BLDCNT, a lighten effect, at once replaced by the blend; the ROM keeps
         // the write.
@@ -345,7 +345,7 @@ void mnTitleLoadIntroBackgrounds(void)
     }
 }
 
-// How long the title waits for A or START: a minute with the prompt shown, five seconds without.
+// How long the title waits for A or Start: a minute with the prompt shown, five seconds without.
 #define TITLE_PROMPT_HOLD_TICKS (60 * TICKS_PER_SECOND)
 #define TITLE_HOLD_TICKS        (5 * TICKS_PER_SECOND)
 
@@ -430,22 +430,22 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
 
     for (;;)
     {
-        Sint32 frame;
-        Sint32 nextFrame;
+        Sint32 tick;
+        Sint32 nextTick;
         Sint32 frameCount;
 
         // A or Start skips to the approach, which still plays out to the flash.
-        frame = introState->frame;
-        if (frame > INTRO_SKIP_AFTER_TICK && frame < INTRO_APPROACH_TICK
+        tick = introState->tick;
+        if (tick > INTRO_SKIP_AFTER_TICK && tick < INTRO_APPROACH_TICK
             && (PerPush & (KEY_A | KEY_START)) != 0)
         {
-            introState->state = INTRO_STATE_APPROACH;
-            introState->frame = INTRO_APPROACH_TICK;
-            frame             = INTRO_APPROACH_TICK;
+            introState->phase = INTRO_PHASE_APPROACH;
+            introState->tick  = INTRO_APPROACH_TICK;
+            tick              = INTRO_APPROACH_TICK;
         }
-        nextFrame         = frame + 1;
-        introState->frame = nextFrame;
-        if (nextFrame <= INTRO_FLASH_TICK - 2)
+        nextTick         = tick + 1;
+        introState->tick = nextTick;
+        if (nextTick <= INTRO_FLASH_TICK - 2)
         {
             // The clouds (BG1) scroll a pixel every third tick and the peak (BG2) every other one;
             // as a new row of tiles comes into view, its row of the picture is copied over the VRAM
@@ -511,19 +511,19 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
                     introState->frontRows++;
                 }
             }
-            if (introState->frame == INTRO_APPROACH_TICK)
-                introState->state = INTRO_STATE_APPROACH;
+            if (introState->tick == INTRO_APPROACH_TICK)
+                introState->phase = INTRO_PHASE_APPROACH;
         }
-        else if (nextFrame == INTRO_FLASH_TICK + 1)
+        else if (nextTick == INTRO_FLASH_TICK + 1)
         {
-            // Unused: the loop ends at the flash, before these ticks.
-            introState->state = INTRO_STATE_AFTER_FLASH;
+            // Unused, as is the next branch: the loop ends at the flash, before these ticks.
+            introState->phase = INTRO_PHASE_AFTER_FLASH;
         }
-        else if (nextFrame == INTRO_FLASH_TICK + 9)
+        else if (nextTick == INTRO_FLASH_TICK + 9)
         {
-            introState->state = INTRO_STATE_SCROLLING;
+            introState->phase = INTRO_PHASE_SCROLLING;
         }
-        else if (nextFrame == INTRO_FLASH_TICK)
+        else if (nextTick == INTRO_FLASH_TICK)
         {
             // The flash: behind the white the intro's sprites stop, OAM goes back to the tick's own
             // sprite list and the title picture is put up.
@@ -566,8 +566,8 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
     syPrintClear();
     if (prompt != 0)
     {
-        Uint8     *buf    = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
-        INTRO_SPR *sprite = introState->area.prompt.sprites;
+        Uint8               *buf    = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+        INTRO_PROMPT_SPRITE *sprite = introState->area.prompt.sprites;
 
         syDecompressByteLZ(TitlePromptTiles, buf);
         // The pictures are packed one after another, each half the size of a 32-by-8 picture of 256
@@ -598,9 +598,9 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
     {
         if (prompt != 0)
         {
-            INTRO_SPR *sprite = introState->area.prompt.sprites;
-            Uint32     level;
-            Sint32     x;
+            INTRO_PROMPT_SPRITE *sprite = introState->area.prompt.sprites;
+            Uint32               level;
+            Sint32               x;
 #if LANGUAGE == LANGUAGE_GERMAN
             Uint32 row;
             Sint32 y;

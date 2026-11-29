@@ -19,22 +19,22 @@
 #include "field/actor_script.h"
 
 // The tall crate pushed or Moved off the back room's door, east onto metatile (24, 40).
-#define FLAG_CRATE_MOVED        0x900
+#define FLAG_CRATE_MOVED               0x900
 // Tremor has shaken the stacked crates down off the crate under them and knocked the Large Bread to
 // the floor.
-#define FLAG_BREAD_KNOCKED_DOWN 0x901
+#define FLAG_BREAD_KNOCKED_DOWN        0x901
 // The Large Bread has been picked up.
-#define FLAG_BREAD_TAKEN        0x902
+#define FLAG_BREAD_TAKEN               0x902
 // Set the first time the baby Eoleo lifts the vase with Psynergy; his mother tells of his power
 // only then.
-#define FLAG_EOLEO_LIFTED       0x8ae
+#define FLAG_EOLEO_LIFTED              0x8ae
 
-// Due north and due south nudged by the least angle (a 65536th of a turn) toward the west or the
-// east.
-#define FACING_NORTH_BY_WEST    (FACING_NORTH - 1)
-#define FACING_NORTH_BY_EAST    (FACING_NORTH + 1)
-#define FACING_SOUTH_BY_WEST    (FACING_SOUTH + 1)
-#define FACING_SOUTH_BY_EAST    (FACING_SOUTH - 1)
+// Headings nudged by the least angle (a 65536th of a turn) toward the west or the east.
+#define FACING_NORTH_BY_WEST           (FACING_NORTH - 1)
+#define FACING_NORTH_BY_EAST           (FACING_NORTH + 1)
+#define FACING_SOUTH_BY_WEST           (FACING_SOUTH + 1)
+#define FACING_SOUTH_BY_EAST           (FACING_SOUTH - 1)
+#define FACING_NORTH_NORTHWEST_BY_WEST (FACING_NORTH_NORTHWEST - 1)
 
 // The ship's own ways between its rooms, each exit leading to an entrance of the ship itself: the
 // stairs down from the cabin to the hold, and the doorway behind the tall crate into the back room.
@@ -224,7 +224,7 @@ void scEasternAlhafraShipEoleoLifts(Sint32 id)
         fdScriptWait(10);
         // "Eoleo's only just recently started doing that... After that gem..."
         fdScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
-        fdActorFaceDirection(ACTOR_CHAUCHA, FACING_NORTH_NORTHWEST - 1, 0);
+        fdActorFaceDirection(ACTOR_CHAUCHA, FACING_NORTH_NORTHWEST_BY_WEST, 0);
     }
     fdScriptEnd();
 }

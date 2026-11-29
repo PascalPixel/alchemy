@@ -17,27 +17,29 @@
 
 // Called here through an old-style declaration with an Sint32 result, though the routine takes
 // nothing and returns nothing; OWN_mnEndingImageStart keeps menu.h's prototype out.
-Sint32                                      mnEndingImageStart();
+Sint32              mnEndingImageStart();
 
+// clang-format off
 // The portrait border's VRAM cache entry.
 Sint32 EpiloguePortraitBorderEntry BSS_DATA ALIGNED(16);
 // Unused: 268 bytes after the border's entry that the epilogue never touches.
-Uint8                                       EpilogueUnusedAfterPortraitBorderEntry[268] BSS_DATA;
+Uint8 EpilogueUnusedAfterPortraitBorderEntry[268] BSS_DATA;
 // The border drawn round each portrait, a sprite under the portrait window.
-EFFECT_SPR EpiloguePortraitBorder           BSS_DATA;
-Sint32 EpilogueMessage                      BSS_DATA; // the next line to show
-Sint16 EpiloguePortraitY                    BSS_DATA; // the portrait's top, in pixels
-Sint32 EpiloguePortraitBorderTile           BSS_DATA; // the border's first tile
+EFFECT_SPR EpiloguePortraitBorder BSS_DATA;
+Sint32 EpilogueMessage BSS_DATA; // the next line to show
+Sint16 EpiloguePortraitY BSS_DATA; // the portrait's top, in pixels
+Sint32 EpiloguePortraitBorderTile BSS_DATA; // the border's first tile
 // Nonzero while a portrait is shown, and the border drawn round it.
-Sint8 EpiloguePortraitShown                 BSS_DATA;
+Sint8 EpiloguePortraitShown BSS_DATA;
 // The portrait's left, in pixels.
-Sint16 EpiloguePortraitX BSS_DATA           ALIGNED(4);
+Sint16 EpiloguePortraitX BSS_DATA ALIGNED(4);
+// clang-format on
 
 // The colours of the portraits' border (green_panel.s).
-extern const Uint16                         EpilogueNamePanelPalette[];
+extern const Uint16 EpilogueNamePanelPalette[];
 
 // Shows one of the ending's pictures, panned pos pixels along it; resource 0 shows no picture.
-static inline void scFieldEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos)
+static inline void  scFieldEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos)
 {
     mnEndingImageShow(resource, map, pos);
 }

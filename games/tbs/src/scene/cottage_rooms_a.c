@@ -286,6 +286,7 @@ static void scCottageRoomsAGiveFarewellHerb(void)
         fdScriptSetMessageId(gift);
         // "This is my farewell gift."
         fdScriptShowMessageThenWait(ACTOR_ITEM_MERCHANT, 0, 20);
+        // "Isaac took the Herb."
         mnFieldMessageShow((gift + 1), 1);
         gmPartyGiveItem(ITEM_HERB, 0);
         gmFlagSet(FLAG_VALE_FAREWELL_HERB_RECEIVED);

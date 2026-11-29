@@ -1135,6 +1135,7 @@ static void scCottageRoomsBTalkToDora(void)
         fdScriptSetMessageId(msg);
         // "Unn... Ohh... Kyle... Don't go..."
         fdScriptShowMessageThenWait(ACTOR_DORA, 0, 40);
+        // "I think Dora is dreaming."
         mnFieldMessageShow((msg + 1), 1);
     }
     fdScriptEnd();

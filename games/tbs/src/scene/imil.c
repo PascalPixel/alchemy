@@ -11,73 +11,66 @@
 // Afterwards both scenes take their cured actor placements and lines, and the villagers talk of Mia
 // leaving with the party. Some lines also change while she travels with them (FLAG_IN_PARTY(MIA)).
 //
-// - Imil (SceneIdImil), the village, on both banks of a frozen river that
-//   runs down its middle from a frozen waterfall. A young man shivers and
-//   sneezes in the snow by the north-west house, waiting for Mia, and a
-//   strongman counts out his exercises against the cold on the east ledge.
+// - Imil (SceneIdImil), the village, on both banks of a frozen river that runs down its middle from
+//   a frozen waterfall. A young man shivers and sneezes in the snow by the north-west house,
+//   waiting for Mia, and a strongman counts out his exercises against the cold on the east ledge.
 //
-// Six doors, whose metatiles are their exits past
-// EXIT_METATILE_BEHAVIOR_OFFSET,  open into the houses, the shops, the inn
-// and the Sanctum  (SceneIdIceRooms). IMIL_TO_WORLD_MAP_SOUTH and
-// IMIL_TO_WORLD_MAP_NORTH  lead out to the World Map, and the dark opening
-// in the frozen waterfall  (METATILE_BEHAVIOR_IMIL_PATH_TO_FALLS_CAVE) leads
-// into Imil Falls Cave,  where Fever waits. Coming back out of it
-// (IMIL_FROM_IMIL_FALLS_CAVE)  Isaac walks down into the village.
+//   Six doors, whose metatiles are their exits past EXIT_METATILE_BEHAVIOR_OFFSET, open into the
+//   houses, the shops, the inn and the Sanctum (SceneIdIceRooms). IMIL_TO_WORLD_MAP_SOUTH and
+//   IMIL_TO_WORLD_MAP_NORTH lead out to the World Map, and the dark opening in the frozen waterfall
+//   (METATILE_BEHAVIOR_IMIL_PATH_TO_FALLS_CAVE) leads into Imil Falls Cave, where Fever waits.
+//   Coming back out of it (IMIL_FROM_IMIL_FALLS_CAVE) Isaac walks down into the village.
 //
-// Two events run while the party is here. One makes smoke rise from the five houses' chimneys,
-// staggered over each second. The other turns Isaac's footprints in the snow off on the frozen
-// river and on the raised ground under the big tree, and on elsewhere.
+//   Two events run while the party is here. One makes smoke rise from the five houses' chimneys,
+//   staggered over each second. The other turns Isaac's footprints in the snow off on the frozen
+//   river and on the raised ground under the big tree, and on elsewhere.
 //
-// Stepping onto the river's ice (METATILE_BEHAVIOR_IMIL_ICE) slides Isaac
-// the  way the pad points, turning toward it as he goes, until a bank or a
-// block stops him. The snowman on the east bank at the foot of the falls  is
-// the block the walkthrough's route needs: Move, cast from the snow,  pushes
-// it west onto the ice, where it stays for the rest of the visit  and stops
-// the last slide beside the way into the cave.
+//   Stepping onto the river's ice (METATILE_BEHAVIOR_IMIL_ICE) slides Isaac the way the pad points,
+//   turning toward it as he goes, until a bank or a block stops him. The snowman on the east bank
+//   at the foot of the falls is the block the way to the cave needs: Move, cast from the snow,
+//   pushes it west onto the ice, where it stays for the rest of the visit and stops the last slide
+//   beside the way into the cave.
 //
-// Searching finds 9 coins in the jar outside a house on the upper level, a Vial in a chest above
-// the first house, and a Lucky Medal in the upper left grave by the Sanctum.
+//   Searching finds 9 coins in the jar outside a house on the upper level, a Vial in a chest above
+//   the first house, and a Lucky Medal in the upper left grave by the Sanctum.
 //
-// - Ice rooms (SceneIdIceRooms), a rooms map drawn in ice, all of them
-//   Imil's: inside the houses, the shops and the inn, whose area name is
-//   Imil. By ICE_ROOMS_FROM_IMIL_EAST_NORTHEAST the same scene is the Imil
-//   Sanctum.
+// - Ice rooms (SceneIdIceRooms), a rooms map drawn in ice, all of them Imil's: inside the houses,
+//   the shops and the inn, whose area name is Imil. By ICE_ROOMS_FROM_IMIL_EAST_NORTHEAST the same
+//   scene is the Imil Sanctum.
 //
-//   While the epidemic lasts the weapon and armor sellers are sick in bed,
-//   their two counters empty. Searching a counter shows the seller in his
-//   bed, saying the shop is closed. The item seller lies sick too, and her
-//   daughter minds the counter for her.
+//   While the epidemic lasts the weapon and armor sellers are sick in bed, their two counters
+//   empty. Searching a counter shows the seller in his bed, saying the shop is closed. The item
+//   seller lies sick too, and her daughter minds the counter for her.
 //
-//   In the Sanctum Mia's two apprentices keep her place. Justin offers
-//   healing across the counter, the first time saying he can act as the
-//   party's healer (FLAG_IMIL_JUSTIN_OFFERED_HEALING). Megan asks whether
-//   the party has visited the old couple who live near the entrance of
-// town, where Mia went (FLAG_IMIL_HEARD_MIA_WENT_TO_COUPLE).
+//   In the Sanctum Mia's two apprentices keep her place. Justin offers healing across the counter,
+//   the first time saying he can act as the party's healer (FLAG_IMIL_JUSTIN_OFFERED_HEALING).
+//   Megan asks whether the party has visited the old couple who live near the entrance of town,
+//   where Mia went (FLAG_IMIL_HEARD_MIA_WENT_TO_COUPLE).
 //
-// In the old couple's house (ICE_ROOMS_HOUSE_SOUTHWEST) the old man moans for help, and talking to
-// him sends his wife hurrying to fetch Mia. Either sets FLAG_IMIL_MIA_SENT_FOR, which changes the
-// couple's lines and where they stand.
+//   In the old couple's house (ICE_ROOMS_HOUSE_SOUTHWEST) the old man moans for help, and talking
+//   to him sends his wife hurrying to fetch Mia. Either sets FLAG_IMIL_MIA_SENT_FOR, which changes
+//   the couple's lines and where they stand.
 //
-// Mia's healing is this scene's first script. It plays on entering the old couple's house once
-// Megan has told the party where Mia went, before they have met her. The party finds her at the old
-// man's bedside. She heals him with Ply, asks who the party are, and the Mercury Lighthouse
-// flashes. "Was that... the lighthouse?"
+//   Mia's healing is this scene's first script. It plays on entering the old couple's house once
+//   Megan has told the party where Mia went, before they have met her. The party finds her at the
+//   old man's bedside. She heals him with Ply, asks who the party are, and the Mercury Lighthouse
+//   flashes. "Was that... the lighthouse?"
 //
-// She runs out, and the party follows her (FLAG_IMIL_MET_MIA). At the lighthouse she goes on with
-// them. Afterwards the old man lies in bed feeling much better, and talking or Mind Read across the
-// bed (ACTOR_OLD_MANS_BED) reaches him.
+//   She runs out, and the party follows her (FLAG_IMIL_MET_MIA). At the lighthouse she goes on
+//   with them. Afterwards the old man lies in bed feeling much better, and talking or Mind Read
+//   across the bed (ACTOR_OLD_MANS_BED) reaches him.
 //
-// Once Saturos is beaten the sellers are well and open their shops across the counters.
+//   Once Saturos is beaten the sellers are well and open their shops across the counters.
 //
-// The second script is Mia's farewell, the first time the party then enters the Sanctum
-// (FLAG_IMIL_MIA_SAID_FAREWELL). Her apprentices tell her the lighthouse has been lit, and Mia
-// tells them she will join Isaac's quest to protect the world. They promise to protect Imil
-// themselves, as members of the Mercury Clan, and she leaves the village in their hands, Megan and
-// Justin.
+//   The second script is Mia's farewell, the first time the party then enters the Sanctum
+//   (FLAG_IMIL_MIA_SAID_FAREWELL). Her apprentices tell her the lighthouse has been lit, and Mia
+//   tells them she will join Isaac's quest to protect the world. They promise to protect Imil
+//   themselves, as members of the Mercury Clan, and she leaves the village in their hands, Megan
+//   and Justin.
 //
-// Searching finds an Empty Bottle in the chest in the old couple's house, a Sleep Bomb in a barrel
-// in the weapon and armor shop, and Lucky Pepper in the inn's oven. The oven's find always answers
-// first, so the line about the stew in it is unused.
+//   Searching finds an Empty Bottle in the chest in the old couple's house, a Sleep Bomb in a
+//   barrel in the weapon and armor shop, and Lucky Pepper in the inn's oven. The oven's find always
+//   answers first, so the line about the stew in it is unused.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -166,8 +159,8 @@ typedef enum ICE_ROOMS_ACTOR_ID
     // Mia's apprentices, a small boy who keeps the Sanctum and a little girl ("I will be a kind
     // girl", MsgImilIWillBeAKindGirl).
     //
-    // Her farewell names them together without saying which is which, so each takes the English
-    // name of the boy's or the girl's gender.
+    // Her farewell names them together, "Megan, Justin", without saying which is which; the boy is
+    // taken to be Justin and the girl Megan.
     ACTOR_JUSTIN,
     ACTOR_MEGAN,
     // Invisible in the old couple's house.
@@ -192,8 +185,8 @@ typedef enum IMIL_TOWN_FLAG
     FLAG_IMIL_SNOWMAN_MOVED = FLAG_SCENE_TEMP_03
 } IMIL_TOWN_FLAG;
 
-// The map metatile Move leaves the snowman on, the river's ice one west of where it stands (262,
-// 124).
+// The map metatile Move leaves the snowman on, the river's ice one west of where it stands at
+// (262, 124).
 #define SNOWMAN_MOVED_COLUMN 15
 #define SNOWMAN_MOVED_ROW    7
 
@@ -228,9 +221,9 @@ typedef enum ICE_ROOMS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_ICE_ROOMS_ARMOR_COUNTER  = 11
 } ICE_ROOMS_METATILE_BEHAVIOR;
 
-// The leader faces a counter: FACING_IS_NORTH, in the two spellings the sites match with, the
-// shops' from the heading read as Sint16 and the inn's and the Sanctum's from the halfword. UB: the
-// shops' form shifts a negative heading left.
+// The leader faces a counter (FACING_IS_NORTH), tested two ways: the shops read the heading as a
+// Sint16, the inn and the Sanctum as a halfword. UB: the shops' form shifts a negative heading
+// left.
 #if FIX_UNDEFINED_SHIFT
 #    define IMIL_FACES_COUNTER(facing) FACING_IS_NORTH((Uint16)(facing))
 #else
@@ -966,7 +959,9 @@ static void scImilTalkToJustin(void)
     }
 }
 
-// Sets up the scene as the party enters.
+// Sets up the village or the room the party enters: in the village, the chimney smoke and the
+// footprints, the snowman if Move has pushed it, and the walk down from Imil Falls Cave; in the
+// rooms, the sick and the cured where the story has them, and Mia's two scripts.
 Sint32 scInit(void)
 {
     ACTOR *leader;
@@ -1006,6 +1001,9 @@ Sint32 scInit(void)
             fdActorSetSpriteColorById(ACTOR_INVISIBLE_CRATE, SPRITE_COLOR_HIDDEN);
             fdActorGet(ACTOR_INVISIBLE_CRATE)->collisionFlags |= ACTOR_NOT_TARGETED;
             fdActorSetSpritePriority(ACTOR_INVISIBLE_CRATE, 1);
+            // The old man is up and his bed is drawn empty, except from when Mia has been sent for
+            // and Megan has told the party where she went until Saturos is beaten: then he lies in
+            // it, first sick and after her visit recovering.
             if (gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY))
             {
                 fdMapGridCopyMetatileAttributes(10, 7, 1, 1, 10, 8);
@@ -1058,6 +1056,8 @@ Sint32 scInit(void)
         }
         else if (entrance == ICE_ROOMS_HOUSE_NORTHEAST)
         {
+            // Once well, the two sellers stand behind their counters and their beds are drawn
+            // empty.
             if (gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY))
             {
                 fdActorSetPos(ACTOR_WEAPON_MERCHANT, 364, 578);
@@ -1080,6 +1080,8 @@ Sint32 scInit(void)
         }
         else if (entrance == ICE_ROOMS_HOUSE_WEST)
         {
+            // Once well, the item seller stands behind her counter with her daughter beside it, and
+            // her bed is drawn empty.
             if (gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY))
             {
                 fdActorSetPos(ACTOR_ITEM_MERCHANT, 460, 258);
@@ -1305,24 +1307,25 @@ UNUSED static void scImilUpdateSpiralIn(ACTOR *actor)
 {
     // XXX (no evidence): what this and scImilSwayAndSpark were for; no actor is given either, so
     // nothing in the game shows them in use.
-    Sint32 buf[3];
-    Sint32 n;
-    Sint32 t;
+    Sint32 point[3];
+    Sint32 countdown;
+    Sint32 ticksLeft;
 
     if (actor != NULL)
     {
-        n            = (Uint16)actor->timer - 1;
-        actor->timer = n;
-        t            = (Sint16)n;
-        if (t != 0)
+        countdown    = (Uint16)actor->timer - 1;
+        actor->timer = countdown;
+        ticksLeft    = (Sint16)countdown;
+        if (ticksLeft != 0)
         {
-            buf[0] = ImilEffectCenter[0];
-            buf[1] = ImilEffectCenter[1] + toFIXED(8);
-            buf[2] = ImilEffectCenter[2];
-            syVectorAddPolarOffset(toFIXED(t), t * (TRIG_TURN / 32) + actor->userValue, buf);
-            actor->x.fixed = buf[0];
-            actor->y.fixed = buf[1];
-            actor->z.fixed = buf[2];
+            point[0] = ImilEffectCenter[0];
+            point[1] = ImilEffectCenter[1] + toFIXED(8);
+            point[2] = ImilEffectCenter[2];
+            syVectorAddPolarOffset(
+                toFIXED(ticksLeft), ticksLeft * (TRIG_TURN / 32) + actor->userValue, point);
+            actor->x.fixed = point[0];
+            actor->y.fixed = point[1];
+            actor->z.fixed = point[2];
         }
         else
         {
@@ -1473,8 +1476,8 @@ static void scImilUpdateFootprints(void)
     FIXED                  x;
     Sint32                 column;
     Sint32                 isSet;
-    Sint32                 zoneFlag      = FLAG_IMIL_NO_FOOTPRINTS;
-    Sint32                 otherZoneFlag = FLAG_IMIL_FOOTPRINTS;
+    Sint32                 noFootprintsFlag = FLAG_IMIL_NO_FOOTPRINTS;
+    Sint32                 footprintsFlag   = FLAG_IMIL_FOOTPRINTS;
     MAP_GRID_SCROLL_STATE *grid;
 
     actor  = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1485,12 +1488,12 @@ static void scImilUpdateFootprints(void)
         || ((FIELD_HALF_METATILE(actor->z.fixed) >= 36 && FIELD_HALF_METATILE(actor->z.fixed) <= 45)
             && (column >= 22 && column <= 31)))
     {
-        isSet = gmFlagGet(zoneFlag);
+        isSet = gmFlagGet(noFootprintsFlag);
         if (isSet != 0)
             return;
         ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->footprints = isSet;
-        syImportGameFlagSet(zoneFlag);
-        gmFlagClear(otherZoneFlag);
+        syImportGameFlagSet(noFootprintsFlag);
+        gmFlagClear(footprintsFlag);
         return;
     }
     // On the raised ground under the big tree.
@@ -1498,17 +1501,17 @@ static void scImilUpdateFootprints(void)
     {
         grid             = MapGridState[0];
         grid->footprints = 0;
-        syImportGameFlagSet(zoneFlag);
-        gmFlagClear(otherZoneFlag);
+        syImportGameFlagSet(noFootprintsFlag);
+        gmFlagClear(footprintsFlag);
         return;
     }
-    isSet = gmFlagGet(otherZoneFlag);
+    isSet = gmFlagGet(footprintsFlag);
     if (isSet != 0)
         return;
     grid             = MapGridState[0];
     grid->footprints = 1;
-    syImportGameFlagSet(otherZoneFlag);
-    gmFlagClear(zoneFlag);
+    syImportGameFlagSet(footprintsFlag);
+    gmFlagClear(noFootprintsFlag);
     return;
 }
 
@@ -1710,8 +1713,7 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorWalkToAndWait(ACTOR_MEGAN, 644, 166);
     fdScriptWait(1);
     fdActorGet(ACTOR_MEGAN)->steeringFlags |= ACTOR_FACES_MOTION;
-    // FAKEMATCH(dead): the transition's store alone in a once-only block; as
-    // * the plain store.
+    // FAKEMATCH(dead): the transition's store alone in a once-only block; as the plain store.
     do
     {
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
@@ -1727,7 +1729,8 @@ static void scImilMiaSaysFarewellToApprentices(void)
 // clang-format off
 #include "shared/ice_key_headings.c"
 
-// The way the leader slides on the ice for each combination of held directions (DPAD_INDEX); a diagonal slides east or west.
+// The way the leader slides on the ice for each combination of held directions (DPAD_INDEX); a
+// diagonal slides east or west.
 Sint16 ImilSlideHeadings[] = {
     KEY_HEADING_NONE, FACING_EAST, FACING_WEST, KEY_HEADING_NONE, FACING_NORTH, FACING_EAST, FACING_WEST, FACING_NORTH,
     FACING_SOUTH, FACING_EAST, FACING_WEST, FACING_SOUTH, KEY_HEADING_NONE, FACING_EAST, FACING_WEST, KEY_HEADING_NONE,
@@ -1773,7 +1776,8 @@ Sint32 ImilLeaderStepAsideScript[] = {
     SC_END,
 };
 
-// Stretches an actor three eighths taller and lets it settle back, twice: the old man and the sick sellers bob up as they talk.
+// Stretches an actor three eighths taller and lets it settle back, twice: the old man and the sick
+// sellers bob up as they talk.
 Sint32 ImilBobScript[] = {
     SC_ADD(SW_SCALE_Y, toFIXED(3) / 8),
     SC_WAIT(2),
@@ -1787,7 +1791,8 @@ Sint32 ImilBobScript[] = {
     SC_END,
 };
 
-// A sparkle scImilSwayAndSpark sheds sinks two fifths of a pixel a tick for 72 ticks, then is released.
+// A sparkle scImilSwayAndSpark sheds sinks two fifths of a pixel a tick for 72 ticks, then is
+// released.
 Sint32 ImilSparkScript[] = {
     SC_ADD(SW_Y, -toFIXED(2) / 5),
     SC_WAIT(1),
@@ -2039,7 +2044,7 @@ CUE ImilRoomCues[] = {
     { EXAMINE_CUE(EXAMINE_BARREL), 101, FLAG_IMIL_SLEEP_BOMB, FIND_ITEM(ITEM_SLEEP_BOMB) },
     { EXAMINE_CUE(EXAMINE_OVEN), 102, FLAG_IMIL_LUCKY_PEPPER, FIND_ITEM(ITEM_LUCKY_PEPPER) },
     { EXAMINE_CUE(EXAMINE_OVEN), 200, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgImilItLooksLikePorridgeItIs)) },
-    // Unused: this oven's item row answers first (see the maps README).
+    // Unused: the oven's item row above, at the same spot, answers first.
     { EXAMINE_CUE(EXAMINE_OVEN), 102, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgImilItsSomeHotStewItWarms)) },
     { CUE_EXIT, 1, CONDITION_ALWAYS, ICE_ROOMS_HOUSE_WEST_TO_IMIL },
     { CUE_EXIT, 2, CONDITION_ALWAYS, ICE_ROOMS_TO_IMIL_WEST_SOUTHWEST },
@@ -2073,7 +2078,8 @@ Uint16 ImilHouseNortheastDoorSteps[] = {
     MAPGRID_ANIMATION_STEP(42, 46, 2, 2, 5), MAPGRID_ANIMATION_STEP(40, 46, 2, 2, 5), MAPGRID_ANIMATION_STEPS_END,
 };
 
-// Each door's opening, in the order of its exit (IMIL_TO_HOUSE_SOUTHWEST first), as scImilOpenDoorAndExit reads it.
+// Each door's opening, in the order of its exit (IMIL_TO_HOUSE_SOUTHWEST first), as
+// scImilOpenDoorAndExit reads it.
 Uint16 *ImilDoorMetatileSteps[] = {
     ImilHouseSouthwestDoorSteps,
     ImilInnDoorSteps,
@@ -2083,7 +2089,7 @@ Uint16 *ImilDoorMetatileSteps[] = {
     ImilSanctumDoorSteps,
 };
 
-// Metatile position (x, y) for each exit.
+// The metatile (x, y) where each door's opening is drawn, in the same order.
 Sint16 ImilDoorMetatilePoints[][2] = {
     { 50, 24 }, { 57, 22 }, { 59, 13 }, { 54, 10 }, { 38, 8 }, { 34, 19 },
 };

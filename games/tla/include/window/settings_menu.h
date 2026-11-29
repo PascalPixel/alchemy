@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_SETTINGS_MENU_H
 #define ALCHEMY_SETTINGS_MENU_H
 
-// The settings menu's state.
+// The settings menu's state, which the Pause menu and the debug menus also use, and the sound
+// test's starting values.
 
 #include "static_assert.h"
 #include "types.h"
@@ -14,8 +15,8 @@ struct WINDOW_SPR;
 // menus use its cursor, page and icons too.
 typedef struct SETTINGS_MENU_STATE
 {
+    // Unused: nothing in this game reads these.
     Uint8              unused[1024];
-    // Unused: nothing in this game reads them.
     Uint8              entries[7][52];
     Uint8              unusedAfterEntries[8];
     // The row the cursor is on: on the settings menu 0 to 4, indexing option and optionCount; on

@@ -11,8 +11,9 @@
 #include "sound/stubs.h"
 #include "system.h"
 
-// The sound module's functions in the order of its stub table. Runs the sound driver for one VBlank
-// through SoundMain.
+// The sound module's functions, in the order of its stub table.
+
+// Runs the sound driver for one VBlank through SoundMain.
 void   m4aSoundMain(void);
 // Starts the sound driver at power-on: no music, the volume and tempo ramps at rest, no player's
 // last sound, and the fixed 31536 Hz output rate. As The Broken Seal's, but here no music is
@@ -26,14 +27,14 @@ void   sySoundPlay(Sint32 id);
 // Runs the sound driver's VBlank work: the DMA restart count The Broken Seal's
 // sySoundUpdateBGMRamps ran at its end. Reached through the stub call slot that function had.
 void   sySoundVSync(void);
-// Sets the BGM tempo scale directly; BGM_UNITY_SCALE preserves its native tempo.
+// Sets the music's tempo at once; BGM_UNITY_SCALE is the song's own.
 void   sySoundSetBGMTempo(Uint16 tempoScale);
 // Applies a pitch offset, in 1/256 semitone, to the music's tracks 0 to 7.
 void   sySoundSetBGMPitch(Uint16 pitch);
 // Sets the target and per-VBlank step of the combined BGM tempo/pitch ramp (BGM_UNITY_SCALE the
 // music's own).
 void   sySoundSetBGMTempoPitchTarget(Uint16 targetScale, Uint16 step);
-// Sets BGM volume (BGM_UNITY_SCALE full) immediately and cancels any outstanding volume ramp.
+// Sets the music's volume (BGM_UNITY_SCALE full) at once and cancels any volume ramp under way.
 void   sySoundSetBGMVolume(Sint16 volume);
 // Sets the BGM volume target (BGM_UNITY_SCALE full) and its per-VBlank step.
 void   sySoundSetBGMVolumeTarget(Uint16 targetVolume, Uint16 step);

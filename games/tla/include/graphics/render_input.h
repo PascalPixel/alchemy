@@ -11,7 +11,8 @@
 
 struct WINDOW;
 
-Sint32 mnWindowSpriteCreateAbilityIcon(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 resource);
+// Shows ability `abilityId`'s icon as a 16x16 sprite at (x, y) pixels of `window`.
+Sint32 mnWindowSpriteCreateAbilityIcon(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId);
 
 // Attributes zero through two as the hardware lays them out in OAM, plus the halfword after them.
 typedef struct OAM_DATA
@@ -46,7 +47,7 @@ typedef struct QUEUED_SPR
 typedef struct WINDOW_SPR
 {
     struct WINDOW_SPR *next;          // the next sprite in its list
-    Sint8              kind;          // an WINDOW_SPR_KIND
+    Sint8              kind;          // a WINDOW_SPR_KIND
     Sint8              motion;        // its WINDOW_SPRITE_MOTION_ motion; 0 while free
     Uint16             x;             // screen pixels
     Uint16             y;             // screen pixels
@@ -57,6 +58,12 @@ typedef struct WINDOW_SPR
     Uint8              depth;
     QUEUED_SPR         sprite; // queued at its depth each tick
 } WINDOW_SPR;
+
+STATIC_ASSERT(offsetof(WINDOW_SPR, animationStep) == 12);
+STATIC_ASSERT(offsetof(WINDOW_SPR, depth) == 15);
+STATIC_ASSERT(offsetof(WINDOW_SPR, sprite) == 16);
+STATIC_ASSERT(offsetof(WINDOW_SPR, sprite.oam) == 20);
+STATIC_ASSERT(sizeof(WINDOW_SPR) == 28);
 
 // The queued sprite of window sprite `sprite` (WINDOW_SPR.sprite).
 static inline QUEUED_SPR *mnWindowSpriteGetSprite(WINDOW_SPR *sprite)
@@ -78,12 +85,5 @@ STATIC_ASSERT(offsetof(WINDOW_SPR_LIST, tailLink) == 4);
 // from the window's inner corner and appends it to the window's list.
 WINDOW_SPR *mnWindowSpriteCreateStub(
     Sint32 slot, Sint32 oamFlags, struct WINDOW *window, Sint32 offsetX, Sint32 offsetY);
-
-STATIC_ASSERT(offsetof(WINDOW_SPR, animationStep) == 12);
-
-STATIC_ASSERT(offsetof(WINDOW_SPR, depth) == 15);
-STATIC_ASSERT(offsetof(WINDOW_SPR, sprite) == 16);
-STATIC_ASSERT(offsetof(WINDOW_SPR, sprite.oam) == 20);
-STATIC_ASSERT(sizeof(WINDOW_SPR) == 28);
 
 #endif

@@ -15,7 +15,8 @@ typedef struct WINDOW
     Sint16          x;       // tiles
     Sint16          y;       // tiles
     Uint16          opened;  // 1 once opened, 0 once freed; nothing reads it
-    // The animation a message's window-state code sets.
+    // The window's animation while a message types into it (WINDOW_ANIMATION_SWELL and the
+    // others), set by the message's TEXT_WINDOW_ANIMATION code.
     Uint16          animation;
     // 0 while a message is typing into the window; nonzero once it is done, which frees the message
     // for the next text.
@@ -23,7 +24,6 @@ typedef struct WINDOW
     Uint16          flags; // 0 once closing or free
     // The zoom's stage: counts down while opening, up to duration while closing.
     Sint16          zoomStage;
-
     Sint16          duration;   // ticks of the zoom under way; 0 when none
     Sint16          prevX;      // tiles
     Sint16          prevY;      // tiles
@@ -50,12 +50,12 @@ typedef struct MESSAGE
     Uint16  textIndex;   // next code in WIN_STATE.textBuf
     Uint16  countdown;   // ticks left of a pause, a page wait or a swell
     Uint16  colour;      // text colour; TEXT_COLOR_WHITE at start
-    Uint16  outline;     // an TXT_STYLE; TEXT_STYLE_PLAIN at start
+    Uint16  outline;     // a TXT_STYLE; TEXT_STYLE_PLAIN at start
     Uint16  lineSpacing; // TEXT_DEFAULT_LINE_SPACING at start
     Uint16  scrollFrame; // ticks left of the canvas scrolling up a line
     Uint16  startX;      // pen x each new line returns to, 8.8 fixed-point pixels
     Uint16  ended;       // 1 once a TEXT_END code is reached
-    // ticks to wait after a glyph while no button is held
+    // Ticks to wait after a glyph while no button is held.
     Uint16  glyphDelay;
     Uint16  flags; // nonzero keeps the window's size from page to page
     // Copied from spacing[3] when the message starts; with WIN_STATE.textMode set it places the

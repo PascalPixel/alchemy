@@ -183,7 +183,7 @@ typedef enum BATTLE_POSE
     POSE_STANDING   = 1,
     POSE_LEAP       = 2, // running up to a target and leaping
     POSE_CAST       = 3, // a hand raised to cast or use an item
-                         // asleep, stunned or held; also a downed party member
+                   // A party member asleep, stunned or held; also a downed party member.
     POSE_PARTY_HELD = 4,
     POSE_DAMAGE     = 5, // taking damage
     POSE_ENEMY_DOWN = 5  // a downed enemy stays in its damage pose
@@ -215,16 +215,12 @@ typedef enum BATTLE_ELEMENT_GLOW
     GLOW_BURST    // the element's burst: a Djinni set
 } BATTLE_ELEMENT_GLOW;
 
-struct BATTLE_ACTION;
 struct BATTLE_PLAYBACK_STATE;
-struct BATTLE_EFFECT_PARM;
 struct DJINN_RECOVERY_TABLE;
 struct BATTLE_TRANSITION_ENTRY;
 struct ABILITY_DEFINITION;
-struct BATTLE_OBJECT;
 struct BATTLE_ACTION_RUN;
 struct POS;
-struct ACTOR;
 
 void                         btDebugBattleViewMessages(void);
 void                         btCameraUpdate(void);

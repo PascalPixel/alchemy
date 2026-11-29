@@ -31,8 +31,7 @@ Sint32 btFormationAverageLevel(Sint32 formationId)
     Sint32                  enemyId;
     Sint32                  levelTotal;
     Sint32                  enemyCount;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED Sint32           levels[7];
 
     enemyCount = 0;
@@ -87,20 +86,20 @@ typedef struct FORMATION_CANDIDATE
 // A unit's base stats as they were before its level changed.
 typedef struct BATTLE_BASE_STATS
 {
-    Sint16 baseHp;
-    Sint16 basePp;
-    Sint16 hpGauge; // copied, not read
-    Sint16 ppGauge; // copied, not read
-    Uint16 baseAttack;
-    Uint16 baseDefense;
-    Uint16 baseAgility;
-    Uint8  baseLuck;        // copied, not read
-    Uint8  actionCount;     // copied, not read
-    Uint8  hpRegen;         // copied, not read
-    Uint8  ppRegen;         // copied, not read
-    Uint8  unused[2];       // Unit's baseUnused
-    BATTLE_ELEMENT_STATS
-    element[ELEMENT_COUNT]; // the base power is read
+    Sint16               baseHp;
+    Sint16               basePp;
+    Sint16               hpGauge; // copied, not read
+    Sint16               ppGauge; // copied, not read
+    Uint16               baseAttack;
+    Uint16               baseDefense;
+    Uint16               baseAgility;
+    Uint8                baseLuck;    // copied, not read
+    Uint8                actionCount; // copied, not read
+    Uint8                hpRegen;     // copied, not read
+    Uint8                ppRegen;     // copied, not read
+    Uint8                unused[2];   // Unit's baseUnused
+    // Only the base power is read.
+    BATTLE_ELEMENT_STATS element[ELEMENT_COUNT];
 } BATTLE_BASE_STATS;
 
 // Chooses a monster battle's formation for the party's level plus its winning streak, at random
@@ -196,8 +195,8 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
     return result;
 }
 
-// The element power an enemy gains a level (btEnemyAdjustLevel); its other stats gain tenths of a
-// point.
+// The element power an enemy gains a level (btEnemyAdjustLevel). Its other stats gain tenths of a
+// point: 9.7 HP, 1.5 PP, 12.3 Attack, 3.3 Defense and 5.1 Agility a level.
 #define ELEMENT_POWER_GAIN 15
 
 // Raises an enemy by levels, or lowers it for a negative count, each stat by a fixed amount a level

@@ -6,9 +6,8 @@
 // spent one starts again while the field is young.
 typedef struct SPARK
 {
-    Sint32
-        // x, y, z, then their velocities, in STAR_FIELD_PIXEL units
-           motion[6];
+    // x, y, z, then their velocities, in STAR_FIELD_PIXEL units
+    Sint32 motion[6];
     Sint32 life; // ticks left
 } SPARK;
 
@@ -214,10 +213,9 @@ Sint32 btElementGlowInitStarField(Sint32 element)
     SPARK_STATE *state;
     SPARK       *spark;
     RING        *ring;
-    Sint32       effectIndex;
+    Sint32       i;
     Uint8       *graphics;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED SPARK unused;
 
     BattleBackgroundStateWork->mode = BATTLE_BACKGROUND_FIXED;
@@ -229,13 +227,13 @@ Sint32 btElementGlowInitStarField(Sint32 element)
     } while (0);
     // Each spark at a random angle and height, swirling inward; it lives a tick for every four
     // pixels it starts out from the centre, and one more.
-    for (effectIndex = 0; effectIndex < STAR_FIELD_SPARKS; effectIndex++)
+    for (i = 0; i < STAR_FIELD_SPARKS; i++)
     {
         Sint32 angle      = syRandom();
         Uint32 radius     = syRandom() + toFIXED(1);
         Uint32 halfRadius = radius >> 1;
 
-        spark             = &state->sparks[effectIndex];
+        spark             = &state->sparks[i];
         spark->motion[0]  = syMulFX(syCos(angle), halfRadius);
         spark->motion[1]  = syMulFX(sySin(angle), halfRadius);
         if (spark->motion[0] & 1)
@@ -248,13 +246,13 @@ Sint32 btElementGlowInitStarField(Sint32 element)
         spark->motion[5] = 0;
         spark->life      = radius / (8 * STAR_FIELD_PIXEL) + 1;
     }
-    for (effectIndex = 0; effectIndex < STAR_FIELD_RINGS; effectIndex++)
+    for (i = 0; i < STAR_FIELD_RINGS; i++)
     {
         Sint32 radius = 4 * STAR_FIELD_PIXEL;
         Sint32 angle;
 
-        ring            = &state->rings[effectIndex];
-        angle           = effectIndex * (DEGtoANG(120));
+        ring            = &state->rings[i];
+        angle           = i * (DEGtoANG(120));
         ring->x         = syMulFX(syCos(angle), radius);
         ring->y         = syMulFX(sySin(angle), radius);
         ring->velocityX = syMulFX(syCos(angle), STAR_FIELD_PIXEL / 2);
@@ -345,8 +343,7 @@ Sint32 btGraphicsScaleRGB555Clamped(Uint16 *src, Uint16 *dest, FIXED scale, Sint
 // streaks, the pillar or the burst.
 void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 variant)
 {
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED Sint32        spare[10];
     SCREEN_POINT         starFieldPos;
     SCREEN_POINT         streakPos;
@@ -358,7 +355,7 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
     volatile Uint16     *ime;
     BATTLE_STATE        *battle = HEAP_SLOT_FROM(slots, HEAP_SLOT_CAMERA, HEAP_SLOT_BATTLE);
     SPARK_STATE         *state;
-    Sint32               frame;
+    Sint32               tick;
     Sint32              *brightness;
 
     sySynch(1);
@@ -381,16 +378,16 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
         // The star field for 45 ticks, the background darkening for the first 25.
         syIOWriteQueueStore16((Uint32)&REG_BLDALPHA, BLEND_ALPHA(14, BLEND_WEIGHT_MAX));
         btElementGlowInitStarField(element);
-        for (frame = 0; frame < STAR_FIELD_TICKS; frame++)
+        for (tick = 0; tick < STAR_FIELD_TICKS; tick++)
         {
             brightness = &battle->brightness;
             ime        = &REG_IME;
             state      = HeapSlots[HEAP_SLOT_BATTLE_EFFECT];
-            if (frame <= 24)
+            if (tick <= 24)
                 btGraphicsScaleRGB555Clamped(battle->palette,
                                              BATTLE_BG_PALETTE,
                                              *brightness =
-                                                 toFIXED(1) - frame * BACKGROUND_LEVEL_STEP,
+                                                 toFIXED(1) - tick * BACKGROUND_LEVEL_STEP,
                                              BATTLE_BACKGROUND_COLORS);
             btMotionProjectScaledPos(unitId, syScreenPointCoordinates(&starFieldPos));
             state->canvasOrigin.x = (STAR_FIELD_CENTER - (Uint32)starFieldPos.x) << 8;
@@ -407,9 +404,8 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
         // The streaks for 40 ticks, their canvas centred on the unit likewise.
         BATTLE_EFFECT_STATE *effectState;
 
-        // The effect uses its image area to stage the tracked canvas origin.
         btEffectStartElementStreaksStub(element);
-        for (frame = 0; frame < 40; frame++)
+        for (tick = 0; tick < 40; tick++)
         {
             effectState = HeapSlots[HEAP_SLOT_BATTLE_EFFECT];
             btMotionProjectScaledPos(unitId, syScreenPointCoordinates(&streakPos));

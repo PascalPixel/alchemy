@@ -8,15 +8,17 @@
 // The debug value editor's step for up and down; left and right step by one.
 #define DEBUG_VALUE_COARSE_STEP 100
 
-// The zoomed background's BG2CNT for the first 256 picture tiles: a 256 by 256 affine map in screen
-// block 7, 256 colours, priority 2.
+// The screen block of the zoomed background's 256 by 256 affine map.
+#define BACKGROUND_PLANE_SCREEN 7
+// The zoomed background's BG2CNT for the first 256 picture tiles: the affine map, 256 colours,
+// priority 2.
 #define BACKGROUND_PLANE_UPPER                                                                     \
-    (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(7) | BGCNT_256_COLORS | BGCNT_CHAR_BASE(2)                  \
-     | BGCNT_PRIORITY(2))
+    (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(BACKGROUND_PLANE_SCREEN) | BGCNT_256_COLORS                 \
+     | BGCNT_CHAR_BASE(2) | BGCNT_PRIORITY(2))
 // The same map, reading the remaining picture tiles from character block 3.
 #define BACKGROUND_PLANE_LOWER                                                                     \
-    (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(7) | BGCNT_256_COLORS | BGCNT_CHAR_BASE(3)                  \
-     | BGCNT_PRIORITY(2))
+    (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(BACKGROUND_PLANE_SCREEN) | BGCNT_256_COLORS                 \
+     | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(2))
 // Lines outside the plane read the padded map in this screen block.
 #define BACKGROUND_PADDED_SCREEN 31
 #define BACKGROUND_PLANE_OFF                                                                       \
@@ -42,8 +44,12 @@
 // over and over.
 #define HIGHLIGHT_RAMP_HALF           16
 
+// The bit decoder btBackgroundLoad copies to RAM and runs. It returns the source after the last
+// halfword it read.
+typedef const Uint8 *(*BIT_DECODER)(const Uint8 *source, void *destination);
+
 // Darkens the background by level, 0 for its own colours.
-void btBackgroundSetPaletteLevel(Sint32 unused, Sint32 level)
+void                 btBackgroundSetPaletteLevel(Sint32 unused, Sint32 level)
 {
     BATTLE_STATE   *battle  = BattleStateWork;
     Uint16         *palette = battle->palette;
@@ -137,7 +143,7 @@ void btBackgroundSetMode(Sint32 mode, Sint32 unusedResource, Sint32 fade)
         }
     }
 
-    btTransitionBuildAffineTilemap(BG_SCREEN_BLOCK(7));
+    btTransitionBuildAffineTilemap(BG_SCREEN_BLOCK(BACKGROUND_PLANE_SCREEN));
     btTransitionBuildFlatTilemap(BG_SCREEN_BLOCK(BACKGROUND_PADDED_SCREEN));
 }
 
@@ -158,13 +164,9 @@ void btBackgroundFree(void)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_SCANLINES);
 }
 
-// The bit decoder btBackgroundLoad copies to RAM and runs. It returns the source after the last
-// halfword it read.
-typedef const Uint8 *(*BIT_DECODER)(const Uint8 *source, void *destination);
-
 // Loads a battle background, its picture, its palette darkened by level (none when negative) and
 // both its maps.
-void                 btBackgroundLoad(Sint32 mode, Sint32 resourceId, Sint32 level)
+void btBackgroundLoad(Sint32 mode, Sint32 resourceId, Sint32 level)
 {
     BATTLE_BACKGROUND_STATE *view           = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_BACKGROUND);
     Uint8                   *backgroundData = syResourceGetTableEntry(resourceId);
@@ -186,7 +188,7 @@ void                 btBackgroundLoad(Sint32 mode, Sint32 resourceId, Sint32 lev
     syDMAXCopy(OBJ_PLTT, &BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
     BG_PLTT_COLOR(BASIC_COLORS_PALETTE, TEXT_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
-    btTransitionBuildAffineTilemap(BG_SCREEN_BLOCK(7));
+    btTransitionBuildAffineTilemap(BG_SCREEN_BLOCK(BACKGROUND_PLANE_SCREEN));
     btTransitionBuildFlatTilemap(BG_SCREEN_BLOCK(BACKGROUND_PADDED_SCREEN));
     // BG1's last row is left clear.
     syWordsClear((BG_SCREEN_BLOCK(BACKGROUND_PADDED_SCREEN) + BG_SCREEN_SIZE - BG_SCREEN_WIDTH * 2),
@@ -268,9 +270,8 @@ void btCameraSetRange(FIXED centerX, FIXED centerY, Sint32 offsetX, Sint32 offse
     scanlines->page ^= 1;
 }
 
-// Unused: btCameraSetView with the eye at the camera's own distance rather than
-// BATTLE_CAMERA_DISTANCE, and no zoom taken; written as a call to it, the eye would stay at
-// BATTLE_CAMERA_DISTANCE.
+// Unused: btCameraSetView, but with the eye at the camera's own distance rather than
+// BATTLE_CAMERA_DISTANCE, and no zoom taken.
 #if FIX_UNINITIALIZED_READ
 UNUSED void btCameraSetViewAtDepth(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom)
 {
@@ -623,6 +624,7 @@ void btHighlightSetModes(Uint16 *selectedUnits, Sint32 mode)
     }
 }
 
+#undef BACKGROUND_PLANE_SCREEN
 #undef BACKGROUND_PLANE_LINES
 #undef BACKGROUND_PLANE_HIDDEN_LINES
 #undef BACKGROUND_PLANE_UPPER

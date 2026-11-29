@@ -19,51 +19,43 @@
 // - at anchor off Crossbone Isle (FLAG_TOLBI_SHIP_AT_ISLAND),
 // - and at Tolbi (FLAG_TOLBI_SHIP_REACHED_TOLBI).
 //
-// The setup redraws the deck's metatiles for the stage. While under sail it rocks the view and
-// scrolls the sea. It rows the oars to the strokes of the passengers at the seats
-// (TolbiShipDeckRowerStrokes), and plays the script its entrance names.
+// The setup redraws the deck's metatiles for the stage. Once the ship is under way it rocks the
+// view; while the oars move the sea scrolls past and the oars swing to the strokes of the
+// passengers at the seats (TolbiShipDeckRowerStrokes). Then it plays the script its entrance
+// names.
 //
 // Each script leaves into the next, in another of the ship's scenes or on the World Map, whose
 // entrances sail the ship on. In story order:
 //
-// - At Kalay (TOLBI_SHIP_DECK_FROM_KALAY_DOCKS), while the ship waits for
-//   its replacement from Tolbi. Once the tour group has left Kalay
-//   (FLAG_KALAY_COLOSSO_TOUR_LEFT), walking up to the crew
-// (METATILE_BEHAVIOR_TOLBI_SHIP_DECK_BY_CREW) plays the captain, Kaja and a
-//       crewman talking over the delay. The captain will sail trusting his
-// anchor charm, and the crewman slips below
-//       (FLAG_TOLBI_SHIP_CREW_WONDERED_AT_DELAY). Coming up to his door brings
-// him out denying everything (FLAG_TOLBI_SHIP_CREWMAN_CAUGHT), and Mind Read
-//       shows he hid the charm on the mast. Once it is back
-//       (FLAG_TOLBI_SHIP_ANCHOR_CHARM_RETURNED) the passengers who promised to
-// row stand on deck.
-// - Setting sail (TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_READY): Kaja
-//   brings word that all is ready ("Preparations... Ready!"), which leads
-//   to the lookout on the mast.
-// - The attacks: sea monsters are sighted
-//   (TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_SEA_MONSTERS), which leads to
-//   the captain's quarters, where the captain turns the ship. Then monsters
-//   leap aboard (TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_MONSTERS_BOARD), harry
-//   Ouranos and Sean, the warriors bound for Colosso who guard the deck
-// with Kaja (TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_SECOND_ATTACK), and drop onto
-//       the deck (TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_THIRD_ATTACK). Each of
-//       these three leads below to the fight among the oars. At
-//       TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_KRAKEN the party jumps down to
-//       the deck and fights the Kraken, and returns to
-//       TOLBI_SHIP_DECK_AFTER_JUMP_INTO_KRAKEN_BATTLE, where Kaja thanks Isaac
-//       (FLAG_TOLBI_SHIP_KRAKEN_DEFEATED).
-// - Land: the lookout's call leads either to
-//   TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_LAND_SIGHTED and Tolbi, or, by how
-//   the passengers chosen to row pull (tolbi_ship_mast.c), to
-//   TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_OFF_COURSE, where the coast is not
-//   Tolbi's and the crew make for an island. At anchor off it, Crossbone
-// Isle (reached by TOLBI_SHIP_DECK_TO_WORLD_MAP_CROSSBONE_ISLE), Sean asks the
-//       party to scout it (FLAG_TOLBI_SHIP_ISLAND_SCOUT_AGREED). Back aboard
-//       (TOLBI_SHIP_DECK_FROM_TOLBI_DOCKS) the rowers switch sides below and
-// the ship sails on to Tolbi.
-// - At Tolbi (TOLBI_SHIP_DECK_FROM_WORLD_MAP): the passengers who rowed come
-//   up one by one to thank the leader, and TOLBI_SHIP_DECK_TO_TOLBI_DOCKS
-//   leads ashore to Tolbi Docks (SceneIdTolbiDocks).
+// - At Kalay (TOLBI_SHIP_DECK_FROM_KALAY_DOCKS), while the ship waits for its replacement from
+//   Tolbi. Once the tour group has left Kalay (FLAG_KALAY_COLOSSO_TOUR_LEFT), walking up to the
+//   crew (METATILE_BEHAVIOR_TOLBI_SHIP_DECK_BY_CREW) plays the captain, Kaja and a crewman talking
+//   over the delay. The captain will sail trusting his anchor charm, and the crewman slips below
+//   (FLAG_TOLBI_SHIP_CREW_WONDERED_AT_DELAY). Coming up to his door brings him out denying
+//   everything (FLAG_TOLBI_SHIP_CREWMAN_CAUGHT), and Mind Read shows he hid the charm on the mast.
+//   Once it is back (FLAG_TOLBI_SHIP_ANCHOR_CHARM_RETURNED) the passengers who promised to row
+//   stand on deck.
+// - Setting sail (TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_READY): Kaja brings word that all is ready
+//   ("Preparations... Ready!"), which leads to the lookout on the mast.
+// - The attacks: sea monsters are sighted (TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_SEA_MONSTERS), which
+//   leads to the captain's quarters, where the captain turns the ship. Then monsters leap aboard
+//   (TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_MONSTERS_BOARD), harry Ouranos and Sean, the warriors bound
+//   for Colosso who guard the deck with Kaja (TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_SECOND_ATTACK),
+//   and drop onto the deck (TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_THIRD_ATTACK). Each of these three
+//   leads below to the fight among the oars. At TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_KRAKEN the party
+//   jumps down to the deck and fights the Kraken, and returns to
+//   TOLBI_SHIP_DECK_AFTER_JUMP_INTO_KRAKEN_BATTLE, where Kaja thanks Isaac
+//   (FLAG_TOLBI_SHIP_KRAKEN_DEFEATED).
+// - Land: the lookout's call leads either to TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_LAND_SIGHTED and
+//   Tolbi, or, by how the passengers chosen to row pull (tolbi_ship_mast.c), to
+//   TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_OFF_COURSE, where the coast is not Tolbi's and the crew
+//   make for an island. At anchor off it, Crossbone Isle (reached by
+//   TOLBI_SHIP_DECK_TO_WORLD_MAP_CROSSBONE_ISLE), Sean asks the party to scout it
+//   (FLAG_TOLBI_SHIP_ISLAND_SCOUT_AGREED). Back aboard (TOLBI_SHIP_DECK_FROM_TOLBI_DOCKS) the
+//   rowers switch sides below and the ship sails on to Tolbi.
+// - At Tolbi (TOLBI_SHIP_DECK_FROM_WORLD_MAP): the passengers who rowed come up one by one to
+//   thank the leader, and TOLBI_SHIP_DECK_TO_TOLBI_DOCKS leads ashore to Tolbi Docks
+//   (SceneIdTolbiDocks).
 
 #include "ability_ids.h"
 #include "macros.h"
@@ -687,7 +679,7 @@ static void scTolbiShipDeckShrinkToNormalSize(ACTOR *actor)
     }
 }
 
-// Turns the actor east, northeast-by-north or southeast-by-south at random intervals of 80 to 160
+// Turns the actor east, north-north-east or south-south-west, each as likely, every 80 to 159
 // ticks.
 static Sint32 scTolbiShipDeckIdleTurn(ACTOR *actor)
 {
@@ -875,7 +867,7 @@ static void scTolbiShipDeckAskHeadedForColosso(void)
 }
 
 // The carved door up the ladder at the north end of the deck swings open, once a visit.
-static void scTolbiShipDeckOpenFirstDoor(void)
+static void scTolbiShipDeckOpenPassengerHoldDoor(void)
 {
     if (fdScriptGetFlag(FLAG_TOLBI_SHIP_DECK_PASSENGER_HOLD_DOOR_OPEN) == 0)
     {
@@ -886,7 +878,7 @@ static void scTolbiShipDeckOpenFirstDoor(void)
 }
 
 // The door of the cabin at the south end of the deck swings open, once a visit.
-static void scTolbiShipDeckOpenSecondDoor(void)
+static void scTolbiShipDeckOpenCaptainsQuartersDoor(void)
 {
     if (fdScriptGetFlag(FLAG_TOLBI_SHIP_DECK_CAPTAINS_QUARTERS_DOOR_OPEN) == 0)
     {
@@ -914,11 +906,11 @@ static void scTolbiShipDeckGoBelow(void)
     {
         case TOLBI_SHIP_DECK_TO_SHIP_ROOMS_PASSENGER_HOLD:
             throughDoor = 1;
-            scTolbiShipDeckOpenFirstDoor();
+            scTolbiShipDeckOpenPassengerHoldDoor();
             break;
         case TOLBI_SHIP_DECK_TO_SHIP_ROOMS_CAPTAINS_ROOM:
             throughDoor = 1;
-            scTolbiShipDeckOpenSecondDoor();
+            scTolbiShipDeckOpenCaptainsQuartersDoor();
             break;
     }
     if (throughDoor != 0)
@@ -1080,7 +1072,7 @@ static void scTolbiShipDeckWatchCrewDecideToSail(void)
         fdActorWalkToAndWait(ACTOR_KALAY_CREWMAN, 216, 808);
         scTolbiShipDeckTurn(ACTOR_KALAY_CREWMAN, FACING_NORTH_NORTHEAST);
         fdActorRunRepeatedMotion(ACTOR_KALAY_CREWMAN, 2);
-        scTolbiShipDeckOpenSecondDoor();
+        scTolbiShipDeckOpenCaptainsQuartersDoor();
         fdActorWalkToAndWait(ACTOR_KALAY_CREWMAN, 216, 798);
         fdActorSetPos(ACTOR_KALAY_CREWMAN, 0, 0);
         fdActorGet(ACTOR_KALAY_CREWMAN)->scaleX = toFIXED(1);
@@ -1178,7 +1170,7 @@ static void scTolbiShipDeckConfrontCrewman(void)
     fdCameraMoveTo(216, CAMERA_KEEP, 824, 1);
     fdCameraWaitForMove();
     fdScriptWait(20);
-    scTolbiShipDeckOpenSecondDoor();
+    scTolbiShipDeckOpenCaptainsQuartersDoor();
     fdMapGridCopyMetatilesTo(30, 108, 13, 108, 1, 2);
     fdScriptWait(10);
     fdActorSetPos(ACTOR_KALAY_CREWMAN, 216, 800);
@@ -1223,8 +1215,6 @@ Sint32 scInit(void)
 // stage.
 static void scTolbiShipDeckApplyEntryState(void)
 {
-    Sint32 flag;
-
     gmFlagSet(FLAG_RETREAT_BLOCKED);
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
     {
@@ -1242,7 +1232,7 @@ static void scTolbiShipDeckApplyEntryState(void)
         scTolbiShipDeckCopyUnderwayMetatiles();
         scTolbiShipDeckCopyAnchoredMetatiles();
     }
-    else if ((flag = gmFlagGet(FLAG_TOLBI_SHIP_ROWING)) != 0)
+    else if (gmFlagGet(FLAG_TOLBI_SHIP_ROWING) != 0)
     {
         scTolbiShipDeckCopyUnderwayMetatiles();
         scTolbiShipDeckSetUpOars();
@@ -1254,8 +1244,8 @@ static void scTolbiShipDeckApplyEntryState(void)
     else if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
     {
         scTolbiShipDeckCopyUnderwayMetatiles();
-        SeaScroll[1] = flag;
-        SeaSpeed[1]  = flag;
+        SeaScroll[1] = 0;
+        SeaSpeed[1]  = 0;
         sySetTickEvent(scTolbiShipDeckRockDeck, EVENT_PASS_TICK);
     }
     if (gmFlagGet(FLAG_TOLBI_SHIP_ROWING) == 0)
@@ -1529,7 +1519,7 @@ static void scTolbiShipDeckAnnouncePreparationsReady(Sint32 messenger, Sint32 cr
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
-    scTolbiShipDeckOpenFirstDoor();
+    scTolbiShipDeckOpenPassengerHoldDoor();
     fdActorSetPos(messenger, 216, 588);
     fdActorSetSpeed(messenger, 0.8);
     fdActorWalkToAndWait(messenger, 216, 600);
@@ -1628,7 +1618,7 @@ static void scTolbiShipDeckMonstersBoard(void)
         sySynch(1);
         if (fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER)->timer != 0)
         {
-            scTolbiShipDeckOpenFirstDoor();
+            scTolbiShipDeckOpenPassengerHoldDoor();
             break;
         }
     }
@@ -1713,7 +1703,7 @@ static void scTolbiShipDeckMonstersAttackCrew(void)
     fdActorSetSpeed(ACTOR_SEA_SECOND_ATTACK_MONSTER + 2, 2);
     fdActorMoveToAndWait(ACTOR_SEA_SECOND_ATTACK_MONSTER + 2, 216, 600);
     scTolbiShipDeckTurn(ACTOR_SEA_SECOND_ATTACK_MONSTER + 2, FACING_NORTH);
-    scTolbiShipDeckOpenFirstDoor();
+    scTolbiShipDeckOpenPassengerHoldDoor();
     fdScriptWait(10);
     fdActorSetScript(ACTOR_SEA_SECOND_ATTACK_MONSTER + 2, TolbiShipDeckMonsterGoesBelowActions);
     fdScriptWait(10);
@@ -1822,7 +1812,7 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     sailorActions = TolbiShipDeckMonsterGoesBelowActions;
     fdActorSetScript(ACTOR_SEA_THIRD_ATTACK_MONSTER, sailorActions);
     scTolbiShipDeckTurn(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2, FACING_NORTH_NORTHEAST);
-    scTolbiShipDeckOpenFirstDoor();
+    scTolbiShipDeckOpenPassengerHoldDoor();
     fdScriptWait(10);
     fdActorSetScript(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2, sailorActions);
     fdActorStop(ACTOR_SEA_THIRD_ATTACK_MONSTER + 1);
@@ -1865,7 +1855,7 @@ static void scTolbiShipDeckJumpIntoKrakenBattle(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
-    scTolbiShipDeckOpenFirstDoor();
+    scTolbiShipDeckOpenPassengerHoldDoor();
     fdScriptWait(10);
     fdActorSetPos(ACTOR_PARTY_LEADER, 216, 586);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
@@ -1999,7 +1989,7 @@ static void scTolbiShipDeckThankForKraken(void)
     fdActorWalkToAndWait(ACTOR_SEA_KAJA, 182, 600);
     fdActorWalkToAndWait(ACTOR_SEA_KAJA, 216, 600);
     scTolbiShipDeckTurn(ACTOR_SEA_KAJA, FACING_NORTH);
-    scTolbiShipDeckOpenFirstDoor();
+    scTolbiShipDeckOpenPassengerHoldDoor();
     fdScriptWait(10);
     fdActorWalkToAndWait(ACTOR_SEA_KAJA, 216, 580);
     fdActorSetPos(ACTOR_SEA_KAJA, 0, 0);
@@ -2131,7 +2121,7 @@ static void scTolbiShipDeckRowersDisembark(void)
     fdScriptWait(20);
     fdCameraFollowActor(ACTOR_INVISIBLE_ARRIVED_CAMERA_TARGET, 1);
 
-    scTolbiShipDeckOpenFirstDoor();
+    scTolbiShipDeckOpenPassengerHoldDoor();
 
     fdScriptWait(10);
 
@@ -2303,7 +2293,7 @@ static void scTolbiShipDeckRockDeck(void)
     }
 }
 
-// Under sail, shows the stroke oars (ACTOR_FIRST_STROKE_OAR) and the oars at the sides
+// While the ship is rowed, shows the stroke oars (ACTOR_FIRST_STROKE_OAR) and the oars at the sides
 // (ACTOR_FIRST_OAR, the right-hand ones mirrored).
 static void scTolbiShipDeckSetUpOars(void)
 {
@@ -2508,7 +2498,7 @@ static void scTolbiShipDeckSwingOar(Sint32 id, Sint32 slot, Sint32 flags)
     }
 }
 
-// When not under sail, the oars lie at rest, all copying the first stroke oar.
+// While nobody rows, the oars lie at rest, all copying the first stroke oar.
 static void scTolbiShipDeckRestOars(void)
 {
     ACTOR *actor;
@@ -2821,7 +2811,7 @@ static void scTolbiShipDeckReturnFromIsland(void)
     // go ashore after all?" No: "If there aren't any monsters, I guess we can let the tourists
     // out!"
     fdScriptAskYesNo(SPEAKER(ACTOR_SEA_SEAN, SPEAKER_PORTRAIT_RIGHT), 0);
-    scTolbiShipDeckOpenFirstDoor();
+    scTolbiShipDeckOpenPassengerHoldDoor();
     fdActorSetPos(ACTOR_TOUR_GUIDE_AT_ANCHOR, 216, 588);
     fdActorSetSpeed(ACTOR_TOUR_GUIDE_AT_ANCHOR, 1.2);
     fdActorWalkToAndWait(ACTOR_TOUR_GUIDE_AT_ANCHOR, 216, 596);
@@ -3042,6 +3032,8 @@ const Sint32 TolbiShipDeckBobActions[] = {
     SC_CALL(scTolbiShipDeckBob),
 };
 
+// Sean through the second attack, glancing north-north-east or north-north-west now and then
+// (scTolbiShipDeckLookAround).
 const Sint32 TolbiShipDeckLookAroundActions[] = {
     SC_CALL(scTolbiShipDeckLookAround),
 };
@@ -3325,7 +3317,8 @@ const ACTOR_PLACE TolbiShipDeckActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-// UB: a table the script writes (its talkFacing), defined const and kept with the constants; UBFIX makes it writable.
+// UB: a table the script writes (its talkFacing), defined const and kept with the constants; UBFIX
+// makes it writable.
 #if FIX_SHIP_DECK_CONST_TABLE_WRITTEN
 ACTOR_PLACE TolbiShipDeckActorPlacementsWaiting[] = {
 #else

@@ -2012,7 +2012,8 @@ const Uint16 TolbiSpringAlphaSteps[] = {
     BLEND_ALPHA(3, 13), BLEND_ALPHA(2, 14), BLEND_ALPHA(1, 15), BLEND_ALPHA(0, 16),
 };
 
-// The prizes a Lucky Medal can win, SPRING_MEDAL_PRIZES_PER_RING to a ring, one drawn by its weight.
+// The prizes a Lucky Medal can win, SPRING_MEDAL_PRIZES_PER_RING to a ring, one drawn by its
+// weight.
 const Uint32 TolbiSpringPrizeItems[] = {
     ITEM_ASSASSIN_BLADE, ITEM_EARTH_SHIELD, ITEM_SPIRIT_ARMOR, ITEM_ADEPTS_HELM, ITEM_BURNING_AXE,
     ITEM_COCKTAIL_DRESS, ITEM_GLITTERING_TIARA, ITEM_GUARDIAN_ARMLET, ITEM_GRIEVOUS_MACE,

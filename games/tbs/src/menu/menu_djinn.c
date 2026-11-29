@@ -182,7 +182,6 @@ Sint32 mnDjinnMenuRun(void)
         Sint32 column;                                                                             \
         Sint32 found;                                                                              \
         Uint8  entry;                                                                              \
-                                                                                                   \
         column = (Uint16)((Uint32)(menu)->selection[1] % DJINN_LIST_ROWS);                         \
         found  = 0;                                                                                \
         entry  = (menu)->pairEntries[0];                                                           \

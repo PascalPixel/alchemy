@@ -63,12 +63,12 @@ void fdEffectStartWindowHBlankDMA(void)
     dma0[5]                               &= ~DMA_ENABLE;
     (void)dma0[5];
     REG_DISPCNT |= DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
-    syIOWrite16(*scanlineData++, &REG_WININ);
-    syIOWrite16(*scanlineData++, &REG_WINOUT);
-    syIOWrite16(*scanlineData++, &REG_WIN0H);
-    syIOWrite16(*scanlineData++, &REG_WIN1H);
-    syIOWrite16(WIN_RANGE(0, DISPLAY_HEIGHT), &REG_WIN0V);
-    syIOWrite16(WIN_RANGE(0, DISPLAY_HEIGHT), &REG_WIN1V);
+    IO_WRITE16(*scanlineData++, &REG_WININ);
+    IO_WRITE16(*scanlineData++, &REG_WINOUT);
+    IO_WRITE16(*scanlineData++, &REG_WIN0H);
+    IO_WRITE16(*scanlineData++, &REG_WIN1H);
+    IO_WRITE16(WIN_RANGE(0, DISPLAY_HEIGHT), &REG_WIN0V);
+    IO_WRITE16(WIN_RANGE(0, DISPLAY_HEIGHT), &REG_WIN1V);
     // HBlank repeats one word: both horizontal window bounds for the next line.
     syDMAXCopy(scanlineData, (void *)&REG_WIN0H, DMA_HBLANK_WORD_PER_LINE, (volatile Uint32 *)dma0);
 }
@@ -288,8 +288,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
         {
             Sint32 ax;
 
-            ax              = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-            cameraY         = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+            ax              = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+            cameraY         = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
             // Centred on the leader's place on screen, 16 pixels above its feet.
             actor           = fdActorLookup(fdPartyGetLeaderActor());
             centerX         = (actor->x.fixed - ax) / toFIXED(1);
@@ -316,8 +316,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
         case WINDOW_TRANSITION_RIPPLE:
         {
 
-            cameraX  = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-            cameraY8 = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+            cameraX  = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+            cameraY8 = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
         }
             // Centred on state->centerX and centerY; each line's edges move out by
             // ScreenTransitionEdgeOffsets, indexed two entries a line and one a tick, so the
@@ -370,8 +370,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
         {
             Sint32 ax;
 
-            ax              = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-            cameraY         = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+            ax              = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+            cameraY         = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
             actor           = fdActorLookup(fdPartyGetLeaderActor());
             centerX         = (actor->x.fixed - ax) / toFIXED(1);
             centerY         = ((actor->z.fixed - actor->y.fixed) - cameraY) / toFIXED(1) - 16;
@@ -392,8 +392,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
         {
             Sint32 ax;
 
-            ax              = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-            cameraY         = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+            ax              = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+            cameraY         = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
             actor           = fdActorLookup(fdPartyGetLeaderActor());
             centerX         = (actor->x.fixed - ax) / toFIXED(1);
             // Centred 8 pixels above the leader's feet, not 16 as in WINDOW_TRANSITION_LEADER.
@@ -759,12 +759,9 @@ void fdScreenTransitionUpdateFromCenter(void)
 typedef enum SCREEN_TRANSITION_IRQ_PHASE
 {
     DISPLAY_TRANSITION_IRQ_WAIT_SCREEN = 0, // waits for a line on screen
-    // Waits for whichever edge line comes first.
-    DISPLAY_TRANSITION_IRQ_WAIT_EITHER = 1,
-    // The first line has passed: waits for the second.
-    DISPLAY_TRANSITION_IRQ_WAIT_SECOND = 2,
-    // The second line has passed: waits for the first.
-    DISPLAY_TRANSITION_IRQ_WAIT_FIRST  = 3,
+    DISPLAY_TRANSITION_IRQ_WAIT_EITHER = 1, // Waits for whichever edge line comes first
+    DISPLAY_TRANSITION_IRQ_WAIT_SECOND = 2, // The first line has passed: waits for the second
+    DISPLAY_TRANSITION_IRQ_WAIT_FIRST  = 3, // The second line has passed: waits for the first
     DISPLAY_TRANSITION_IRQ_DONE        = 9
 } SCREEN_TRANSITION_IRQ_PHASE;
 

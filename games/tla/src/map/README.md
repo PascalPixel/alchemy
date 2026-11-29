@@ -6,8 +6,7 @@ live here as editable grids.
 Rather than opaque binary dumps, every place in the game sits in this tree as
 four open `.tsv` grids you can inspect and edit directly. All 301 folders appear
 in ROM order inside [`maps.tsv`](maps.tsv) and hook into the engine through the
-332-row `MapsWork` table in
-[`../field/map_resources.s`](../field/map_resources.s).
+332-row `MapsWork` table in [`resources.s`](resources.s).
 
 This guide breaks down how The Lost Age splits terrain flags into a fourth map
 grid, then covers animated tiles, World Map streaming, and special folders. For

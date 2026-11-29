@@ -15,9 +15,8 @@
 // game, Reveal in front of the Sanctum opens its middle door, and Teleport on the circle in the
 // middle of the village leads into the Anemos Inner Sanctum.
 
-#include "scene/script_layer.h"
 #include "macros.h"
-#include "window/message_argument.h"
+#include "window/window.h"
 #include "item_ids.h"
 #include "field/field_mode.h"
 #include "scene/sparkle.h"
@@ -352,21 +351,21 @@ Uint16 PaletteCycleIndex BSS_DATA ALIGNED(4);
 
 void                              scTeleportArriveWhirling(void);
 
-Sint32                            syListCountEntries(Uint16 *list);
+Sint32                            scListCountEntries(Uint16 *list);
 
 void                              fdPaletteCycleFade(void);
 
 #include "shared/teleport_shimmer.c"
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #include "text/msg_ids.h"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
+
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
@@ -385,9 +384,8 @@ void scContigoFreedDjinniJoinsParty(void)
     syGameFlagSet(FLAG_SHINE_CAUGHT);
 }
 
-#include "shared/position_distance.h"
-
-#include "shared/actor_is_facing_near.h"
+#include "shared/position_distance.c"
+#include "shared/actor_is_facing_near.c"
 
 // The update of the two children walking round the middle of the village: each stands while it is
 // talked to, while Mind Read shows its thoughts, or while it faces the other child or the leader
@@ -566,7 +564,7 @@ void scContigoReadLuckyDiceSign(void)
     fdScriptEnd();
 }
 
-#include "shared/scene_show_entrance_locked.h"
+#include "shared/scene_show_entrance_locked.c"
 
 // Until Jupiter Lighthouse is lit, the young man a few steps inside the village gate asks Felix
 // whether he knows the legend of the people who could control the wind and air, and answers his yes
@@ -716,7 +714,7 @@ void scContigoBabyThinks(void)
     fdScriptEnd();
 }
 
-#include "shared/leader_is_facing_north.h"
+#include "shared/leader_is_facing_north.c"
 
 // Contigo's shops, as mnShopRun numbers them.
 enum
@@ -1105,8 +1103,7 @@ void scContigoTeleportOut(void)
     fdTeleportPlaySparks();
 
     MainRoutineStateWork.teleportState = TELEPORT_ARRIVING;
-    fdScriptSetDestination(SCENE_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST,
-                           ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST_FROM_CONTIGO);
+    fdScriptSetDestination(SCENE_ANEMOS_INNER_SANCTUM_GATE, ANEMOS_INNER_SANCTUM_GATE_FROM_CONTIGO);
     fdScriptWait(40);
     scTeleportStopShimmer();
 }
@@ -1117,14 +1114,14 @@ void scContigoTeleportOut(void)
 // ground is raised, as here, a clump is drawn some rows north of the metatile it answers on.
 void scContigoScatterWeedsWestOfItemShop(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(3, 50, 1, 1, 8, 54, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(3, 50, 1, 1, 8, 54, 0);
 }
 
 // Cyclone scatters the clump of weeds behind the inn, beside the tree stump where Shine is stuck
 // (metatiles (2, 45) and (3, 45)), leaving bare ground.
 void scContigoScatterWeedsBehindInn(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(4, 43, 2, 1, 2, 43, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(4, 43, 2, 1, 2, 43, 0);
 }
 
 // The scene's own name for fdTileCopiesCopyTouchedMetatiles, which the Bramble Seed's clump calls.
@@ -1168,35 +1165,35 @@ void scContigoScatterWeedsOverBrambleSeed(void)
 // the Teleport circle (metatiles (23, 49) and (23, 50)), leaving bare ground.
 void scContigoScatterWeedsWestOfWeaponShop(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(29, 35, 1, 2, 23, 47, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(29, 35, 1, 2, 23, 47, 0);
 }
 
 // Cyclone scatters the weeds just east of the village gate's east post (metatiles (29, 59) and (30,
 // 58) to (30, 60)), leaving bare ground.
 void scContigoScatterWeedsByGate(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(32, 55, 2, 3, 29, 58, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(32, 55, 2, 3, 29, 58, 0);
 }
 
 // Cyclone scatters the clump of weeds below the Lucky Wheels tent, at the edge of the slope
 // (metatile (3, 58)), leaving bare ground.
 void scContigoScatterWeedsBelowLuckyWheels(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(3, 60, 1, 1, 3, 56, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(3, 60, 1, 1, 3, 56, 0);
 }
 
 // Cyclone scatters the western of the two clumps of weeds on top of the cliff south of the item
 // shop (metatiles (7, 60) and (8, 60)), leaving bare ground.
 void scContigoScatterWeedsOnCliffWest(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(7, 62, 2, 1, 7, 58, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(7, 62, 2, 1, 7, 58, 0);
 }
 
 // Cyclone scatters the eastern of the two clumps of weeds on top of the cliff south of the item
 // shop (metatiles (10, 61) and (11, 61)), leaving bare ground.
 void scContigoScatterWeedsOnCliffEast(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(10, 63, 2, 1, 10, 59, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(10, 63, 2, 1, 10, 59, 0);
 }
 
 // Cyclone scatters the top row of the big weed patch east of the village gate (metatiles (40, 57)
@@ -1204,14 +1201,14 @@ void scContigoScatterWeedsOnCliffEast(void)
 // weeds by the gate take their bare ground from a metatile between the gate and the patch.
 void scContigoScatterWeedPatchTopRow(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(32, 55, 3, 1, 40, 57, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(32, 55, 3, 1, 40, 57, 0);
 }
 
 // Cyclone scatters the second row from the top of the big weed patch east of the village gate
 // (metatiles (39, 58) to (43, 58)), leaving bare ground.
 void scContigoScatterWeedPatchSecondRow(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(32, 55, 5, 1, 39, 58, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(32, 55, 5, 1, 39, 58, 0);
 }
 
 // Cyclone scatters the middle row of the big weed patch east of the village gate, either side of
@@ -1219,21 +1216,21 @@ void scContigoScatterWeedPatchSecondRow(void)
 // ground.
 void scContigoScatterWeedPatchMiddleRow(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(32, 55, 5, 1, 39, 59, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(32, 55, 5, 1, 39, 59, 0);
 }
 
 // Cyclone scatters the second row from the bottom of the big weed patch east of the village gate
 // (metatiles (39, 60) to (43, 60)), leaving bare ground.
 void scContigoScatterWeedPatchFourthRow(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(32, 55, 5, 1, 39, 60, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(32, 55, 5, 1, 39, 60, 0);
 }
 
 // Cyclone scatters the bottom row of the big weed patch east of the village gate (metatiles (40,
 // 61) to (42, 61)), leaving bare ground.
 void scContigoScatterWeedPatchBottomRow(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(32, 55, 3, 1, 40, 61, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(32, 55, 3, 1, 40, 61, 0);
 }
 
 // Nothing visible happens when Felix walks south from the middle of the village into its south
@@ -1679,7 +1676,7 @@ void scContigoOpenSanctumDoor(Sint32 srcX, Sint32 srcY, Sint32 doorX, Sint32 doo
 void scContigoEnterSanctumWestDoor(void)
 {
     scContigoOpenSanctumDoor(27, 0, 42, 13);
-    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_NORTH);
+    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTH);
 }
 
 // Unused: the same for the Sanctum's middle door, which Reveal opens as a plain exit instead
@@ -1687,7 +1684,7 @@ void scContigoEnterSanctumWestDoor(void)
 UNUSED void scContigoEnterSanctumMiddleDoor(void)
 {
     scContigoOpenSanctumDoor(27, 4, 48, 12);
-    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_NORTHEAST);
+    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTHEAST);
 }
 
 // Felix walks up the Sanctum's east steps into its door (metatiles (54, 20) and (55, 20)): it opens
@@ -1696,7 +1693,7 @@ UNUSED void scContigoEnterSanctumMiddleDoor(void)
 void scContigoEnterSanctumEastDoor(void)
 {
     scContigoOpenSanctumDoor(27, 0, 54, 13);
-    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_SOUTH);
+    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_SOUTH);
 }
 
 extern Uint32                              ContigoJennaReunionScript[];
@@ -2039,7 +2036,7 @@ void scContigoTheReunion(void)
     fdScriptWait(10);
     // Isaac: "We met at the temple on the edge of the Lamakan Desert...", and Hamma at once: "I'm
     // Hamma, descendant of the Anemos."
-    syFieldScriptShowTwoMessagesAndWait(
+    scFieldScriptShowTwoMessagesAndWait(
         ACTOR_ISAAC, 5, 5, 8, 10, ACTOR_HAMMA, 9, 20, 18, REUNION_HAMMA_PORTRAIT_Y, 10);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_SOUTHEAST, 0);
     scFieldActorShowEmote(
@@ -3140,9 +3137,9 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(CONTIGO_TO_CONTIGO_GEOGLYPH, ContigoGeoglyph, CONTIGO_GEOGLYPH_FROM_CONTIGO),
     SCENE_EXITS(ContigoGeoglyph),
     SCENE_EXIT(CONTIGO_GEOGLYPH_TO_CONTIGO, Contigo, CONTIGO_FROM_CONTIGO_GEOGLYPH),
-    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_NORTH, AnemosInnerSanctumEntrance, ANEMOS_INNER_SANCTUM_ENTRANCE_FROM_CONTIGO_GEOGLYPH_NORTH),
-    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_NORTHEAST, AnemosInnerSanctumEntrance, ANEMOS_INNER_SANCTUM_ENTRANCE_FROM_CONTIGO_GEOGLYPH_NORTHEAST),
-    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_SOUTH, AnemosInnerSanctumEntrance, ANEMOS_INNER_SANCTUM_ENTRANCE_FROM_CONTIGO_GEOGLYPH_SOUTH),
+    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTH, AnemosInnerSanctumDullahan, ANEMOS_INNER_SANCTUM_DULLAHAN_FROM_CONTIGO_GEOGLYPH_NORTH),
+    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTHEAST, AnemosInnerSanctumDullahan, ANEMOS_INNER_SANCTUM_DULLAHAN_FROM_CONTIGO_GEOGLYPH_NORTHEAST),
+    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_SOUTH, AnemosInnerSanctumDullahan, ANEMOS_INNER_SANCTUM_DULLAHAN_FROM_CONTIGO_GEOGLYPH_SOUTH),
     SCENE_EXITS(ContigoShops),
     SCENE_EXIT(CONTIGO_SHOPS_TO_CONTIGO_SOUTH, Contigo, CONTIGO_FROM_CONTIGO_SHOPS_SOUTH),
     SCENE_EXIT(CONTIGO_SHOPS_TO_CONTIGO_SOUTHWEST, Contigo, CONTIGO_FROM_CONTIGO_SHOPS_SOUTHWEST),
@@ -3355,7 +3352,7 @@ CUE ContigoVillageCues[] = {
 CUE ContigoGeoglyphCues[] = {
     {CUE_EXIT, METATILE_BEHAVIOR_GEOGLYPH_WEST_EDGE, CONDITION_ALWAYS, CONTIGO_GEOGLYPH_TO_CONTIGO},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_SANCTUM_WEST_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scContigoEnterSanctumWestDoor)},
-    {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_SANCTUM_MIDDLE_DOOR, CONDITION_ALWAYS, CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_NORTHEAST},
+    {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_SANCTUM_MIDDLE_DOOR, CONDITION_ALWAYS, CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTHEAST},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_SANCTUM_EAST_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scContigoEnterSanctumEastDoor)},
     {CUE_TALK, ACTOR_VISITOR_FROM_AFAR, CONDITION_ALWAYS, MSGNO(MsgContigoIveComeALongWay)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VISITOR_FROM_AFAR, CONDITION_ALWAYS, MSGNO(MsgContigoTheGuysCarryingTheOther)},

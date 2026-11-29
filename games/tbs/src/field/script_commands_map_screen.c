@@ -13,25 +13,28 @@
 // The marker tile a MAP_SCREEN_MARKER row (AREA_MARKER or LIGHTHOUSE_MARKER) holds above its flag
 // in its first word.
 #define MAP_SCREEN_AREA_MARKER_TILE(row) ((row) >> 16)
-#define MAP_SCREEN_WIDTH                 240 // the image's width, the screen's
-#define MAP_SCREEN_HEIGHT                160 // the image's height, the screen's
+// The image's width and height, the screen's.
+#define MAP_SCREEN_WIDTH                 240
+#define MAP_SCREEN_HEIGHT                160
 // The image resource: its 14 palettes of BG colours, then its pixels.
 #define MAP_SCREEN_PALETTE_BYTES         (14 * PALETTE_COLORS * 2)
 // The World Map's size in field pixels each way, which the image shows at 240 by 160.
 #define WORLD_MAP_WORLD_SIZE             4096
-// field x of the image's left edge
+// Field x of the image's left edge.
 #define WORLD_MAP_X_ORIGIN               toFIXED(4096)
 // The first ordinary area actor, the first slot with a row of MapScreenAreaMarkers whatever the
 // leader is.
 #define WORLD_MAP_FIRST_AREA_ACTOR       11
-#define MAP_SCREEN_MARKER_CAPACITY       66 // one marker per actor slot
+// One marker per actor slot.
+#define MAP_SCREEN_MARKER_CAPACITY       66
 // The cursor's sprite entry, after the markers'.
 #define MAP_SCREEN_CURSOR_PART           MAP_SCREEN_MARKER_CAPACITY
 // The cursor's depth slot, among the windows' and in front of every marker, whose slot is its y on
 // the image.
 #define MAP_SCREEN_CURSOR_DEPTH          (OAM_DEPTH_WINDOW + 6)
-#define MAP_SCREEN_CURSOR_MIN_SPEED      toFIXED(1) // screen pixels a tick
-#define MAP_SCREEN_CURSOR_MAX_SPEED      toFIXED(6) // screen pixels a tick
+// Cursor speed limits, in screen pixels a tick.
+#define MAP_SCREEN_CURSOR_MIN_SPEED      toFIXED(1)
+#define MAP_SCREEN_CURSOR_MAX_SPEED      toFIXED(6)
 // Added to the cursor's speed each tick the d-pad is held.
 #define MAP_SCREEN_CURSOR_ACCELERATION   (toFIXED(1) / 8)
 // WorldMapMarkerBlendCycle's rows.
@@ -48,7 +51,9 @@
          MAP_SCREEN_MARKER_TILE_BYTES,                                                             \
          (MAP_SCREEN_MARKER_TILE_BYTES / 4))
 
-// The map screen's state while fdMapScreenShow owns MapGridMetatileBuffer.
+// The map screen's state while fdMapScreenShow owns MapGridMetatileBuffer. `markers` packs the
+// visible areas' markers from the start, then the tick round the nearest; the last entry is the
+// cursor.
 typedef struct MAP_SCREEN_STATE
 {
     Uint16             markerVramBlock;      // owns the four generated marker tiles
@@ -60,8 +65,6 @@ typedef struct MAP_SCREEN_STATE
     Uint8              unreadAfterName[4];   // not read by this screen
     FIXED              cursorSpeed;          // 16.16 screen pixels per tick
     WINDOW            *nameWindow;           // owned until this screen closes
-    // The visible areas' markers packed from the start, then the tick round the nearest; the last
-    // entry is the cursor.
     ANIMATION_SPR_PART markers[MAP_SCREEN_MARKER_CAPACITY + 1];
 } MAP_SCREEN_STATE;
 

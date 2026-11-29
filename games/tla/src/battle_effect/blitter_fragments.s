@@ -1,190 +1,149 @@
-@ Instruction placements written into the compositing function; they are not
-@ functions themselves.
+@ The pieces btEffectBuildBlitter (battle_effect_blitter.c) builds canvas blitters
+@ from.
+@ None of this code runs where it is: the builder copies its words into a
+@ heap block, one function per canvas size, mirroring, clip and mode.
+@
+@ Each pixel fragment combines picture pixels, read through r1, into the
+@ canvas, written through r9: Copy writes them, Transparent skips zeros, Max
+@ keeps the brighter of the two, Additive adds them a pixel at a time, capped
+@ at 63. Forward fragments read the picture left to right and Reverse ones
+@ right to left; canvas rows stay in tile order. The 8 variants do eight
+@ pixels a pass. For whole cells the additive mode uses the colour fragments
+@ (blitter_color_fragments.s), which add four pixels a word at a time:
+@ BattleEffectMask puts 0x40 in every byte of sl, and a byte that reaches it
+@ becomes 63. BlitterTemplate (blitter_template.s) is the template the builder
+@ walks.
 @
 @ Why assembly:
-@ btEffectBuildBlitter (summon_effects/moloch.c) copies these fragments into
-@ generated ARM functions. r1 is the source, r9 the destination and r5/r8/sl
-@ scratch, changed without callee saves, and no fragment has a return: a
-@ linkage no procedure-call standard produces.
+@ btEffectBuildBlitter copies these fragments into generated ARM functions.
+@ r1 is the source, r9 the destination and r5/r8/sl scratch, changed without
+@ callee saves, and no fragment has a return.
 .syntax unified
 .text
 	.arm
+
+.macro copy_pixel step
+	ldrb	r5, [r1], #\step
+	strb	r5, [r9], #1
+.endm
+
+.macro copy8_pixels step
+	.rept	8
+	copy_pixel \step
+	.endr
+.endm
+
+.macro transparent_pixel step
+	ldrb	r5, [r1], #\step
+	cmp	r5, #0
+	strbne	r5, [r9]
+	add	r9, r9, #1
+.endm
+
+.macro transparent8_pixels step
+	.set	.Loffset, 0
+	.rept	8
+	ldrb	r5, [r1], #\step
+	cmp	r5, #0
+	strbne	r5, [r9, #.Loffset]
+	.set	.Loffset, .Loffset + 1
+	.endr
+	add	r9, r9, #8
+.endm
+
+.macro max_pixel step
+	ldrb	r5, [r1], #\step
+	ldrb	r8, [r9], #1
+	cmp	r5, r8
+	strbgt	r5, [r9, #-1]
+.endm
+
+.macro max4_pixels step
+	ldrb	r5, [r1], #\step
+	ldr	r8, [r9], #4
+	and	sl, r8, #0xff
+	cmp	r5, sl
+	strbgt	r5, [r9, #-4]
+	ldrb	r5, [r1], #\step
+	and	sl, r8, #0xff00
+	cmp	r5, sl, lsr #8
+	strbgt	r5, [r9, #-3]
+	ldrb	r5, [r1], #\step
+	and	sl, r8, #0xff0000
+	cmp	r5, sl, lsr #16
+	strbgt	r5, [r9, #-2]
+	ldrb	r5, [r1], #\step
+	cmp	r5, r8, lsr #24
+	strbgt	r5, [r9, #-1]
+.endm
+
+.macro additive_pixel step
+	ldrb	r5, [r1], #\step
+	ldrb	r8, [r9], #1
+	add	r5, r5, r8
+	cmp	r5, #63
+	movcs	r5, #63
+	strb	r5, [r9, #-1]
+.endm
+
 	.global BattleEffectCopyReverse
-	.global BattleEffectCopyForward
-	.global BattleEffectCopy8Forward
-	.global BattleEffectCopy8Reverse
-	.global BattleEffectTransparentForward
-	.global BattleEffectTransparentReverse
-	.global BattleEffectTransparent8Forward
-	.global BattleEffectTransparent8Reverse
-	.global BattleEffectMaxForward
-	.global BattleEffectMaxReverse
-	.global BattleEffectMax4Forward
-	.global BattleEffectMax4Reverse
-	.global BattleEffectAdditiveForward
-	.global BattleEffectAdditiveReverse
-	.global BattleEffectMask
 BattleEffectCopyReverse:
-	ldrb	r5, [r1], #-1
-	strb	r5, [r9], #1
+	copy_pixel -1
+
+	.global BattleEffectCopyForward
 BattleEffectCopyForward:
-	ldrb	r5, [r1], #1
-	strb	r5, [r9], #1
+	copy_pixel 1
+
+	.global BattleEffectCopy8Forward
 BattleEffectCopy8Forward:
-	ldrb	r5, [r1], #1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #1
-	strb	r5, [r9], #1
+	copy8_pixels 1
+
+	.global BattleEffectCopy8Reverse
 BattleEffectCopy8Reverse:
-	ldrb	r5, [r1], #-1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #-1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #-1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #-1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #-1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #-1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #-1
-	strb	r5, [r9], #1
-	ldrb	r5, [r1], #-1
-	strb	r5, [r9], #1
+	copy8_pixels -1
+
+	.global BattleEffectTransparentForward
 BattleEffectTransparentForward:
-	ldrb	r5, [r1], #1
-	cmp	r5, #0
-	strbne	r5, [r9]
-	add	r9, r9, #1
+	transparent_pixel 1
+
+	.global BattleEffectTransparentReverse
 BattleEffectTransparentReverse:
-	ldrb	r5, [r1], #-1
-	cmp	r5, #0
-	strbne	r5, [r9]
-	add	r9, r9, #1
+	transparent_pixel -1
+
+	.global BattleEffectTransparent8Forward
 BattleEffectTransparent8Forward:
-	ldrb	r5, [r1], #1
-	cmp	r5, #0
-	strbne	r5, [r9]
-	ldrb	r5, [r1], #1
-	cmp	r5, #0
-	strbne	r5, [r9, #1]
-	ldrb	r5, [r1], #1
-	cmp	r5, #0
-	strbne	r5, [r9, #2]
-	ldrb	r5, [r1], #1
-	cmp	r5, #0
-	strbne	r5, [r9, #3]
-	ldrb	r5, [r1], #1
-	cmp	r5, #0
-	strbne	r5, [r9, #4]
-	ldrb	r5, [r1], #1
-	cmp	r5, #0
-	strbne	r5, [r9, #5]
-	ldrb	r5, [r1], #1
-	cmp	r5, #0
-	strbne	r5, [r9, #6]
-	ldrb	r5, [r1], #1
-	cmp	r5, #0
-	strbne	r5, [r9, #7]
-	add	r9, r9, #8
+	transparent8_pixels 1
+
+	.global BattleEffectTransparent8Reverse
 BattleEffectTransparent8Reverse:
-	ldrb	r5, [r1], #-1
-	cmp	r5, #0
-	strbne	r5, [r9]
-	ldrb	r5, [r1], #-1
-	cmp	r5, #0
-	strbne	r5, [r9, #1]
-	ldrb	r5, [r1], #-1
-	cmp	r5, #0
-	strbne	r5, [r9, #2]
-	ldrb	r5, [r1], #-1
-	cmp	r5, #0
-	strbne	r5, [r9, #3]
-	ldrb	r5, [r1], #-1
-	cmp	r5, #0
-	strbne	r5, [r9, #4]
-	ldrb	r5, [r1], #-1
-	cmp	r5, #0
-	strbne	r5, [r9, #5]
-	ldrb	r5, [r1], #-1
-	cmp	r5, #0
-	strbne	r5, [r9, #6]
-	ldrb	r5, [r1], #-1
-	cmp	r5, #0
-	strbne	r5, [r9, #7]
-	add	r9, r9, #8
+	transparent8_pixels -1
+
+	.global BattleEffectMaxForward
 BattleEffectMaxForward:
-	ldrb	r5, [r1], #1
-	ldrb	r8, [r9], #1
-	cmp	r5, r8
-	strbgt	r5, [r9, #-1]
+	max_pixel 1
+
+	.global BattleEffectMaxReverse
 BattleEffectMaxReverse:
-	ldrb	r5, [r1], #-1
-	ldrb	r8, [r9], #1
-	cmp	r5, r8
-	strbgt	r5, [r9, #-1]
+	max_pixel -1
+
+	.global BattleEffectMax4Forward
 BattleEffectMax4Forward:
-	ldrb	r5, [r1], #1
-	ldr	r8, [r9], #4
-	and	sl, r8, #255
-	cmp	r5, sl
-	strbgt	r5, [r9, #-4]
-	ldrb	r5, [r1], #1
-	and	sl, r8, #65280
-	cmp	r5, sl, lsr #8
-	strbgt	r5, [r9, #-3]
-	ldrb	r5, [r1], #1
-	and	sl, r8, #16711680
-	cmp	r5, sl, lsr #16
-	strbgt	r5, [r9, #-2]
-	ldrb	r5, [r1], #1
-	cmp	r5, r8, lsr #24
-	strbgt	r5, [r9, #-1]
+	max4_pixels 1
+
+	.global BattleEffectMax4Reverse
 BattleEffectMax4Reverse:
-	ldrb	r5, [r1], #-1
-	ldr	r8, [r9], #4
-	and	sl, r8, #255
-	cmp	r5, sl
-	strbgt	r5, [r9, #-4]
-	ldrb	r5, [r1], #-1
-	and	sl, r8, #65280
-	cmp	r5, sl, lsr #8
-	strbgt	r5, [r9, #-3]
-	ldrb	r5, [r1], #-1
-	and	sl, r8, #16711680
-	cmp	r5, sl, lsr #16
-	strbgt	r5, [r9, #-2]
-	ldrb	r5, [r1], #-1
-	cmp	r5, r8, lsr #24
-	strbgt	r5, [r9, #-1]
+	max4_pixels -1
+
+	.global BattleEffectAdditiveForward
 BattleEffectAdditiveForward:
-	ldrb	r5, [r1], #1
-	ldrb	r8, [r9], #1
-	add	r5, r5, r8
-	cmp	r5, #63
-	movcs	r5, #63
-	strb	r5, [r9, #-1]
+	additive_pixel 1
+
+	.global BattleEffectAdditiveReverse
 BattleEffectAdditiveReverse:
-	ldrb	r5, [r1], #-1
-	ldrb	r8, [r9], #1
-	add	r5, r5, r8
-	cmp	r5, #63
-	movcs	r5, #63
-	strb	r5, [r9, #-1]
+	additive_pixel -1
+
+	.global BattleEffectMask
 BattleEffectMask:
-	mov	sl, #64
+	mov	sl, #0x40
 	orr	sl, sl, sl, lsl #8
 	orr	sl, sl, sl, lsl #16

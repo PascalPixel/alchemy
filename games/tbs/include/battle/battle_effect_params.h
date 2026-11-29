@@ -23,8 +23,7 @@ typedef enum BATTLE_EFFECT_SIDE
 // The command shared by an effect's caller, dispatcher and handlers.
 typedef struct BATTLE_EFFECT_PARM
 {
-    // handler table index; a critical hit adds EFFECT_ID_CRITICAL_OFFSET
-    Sint32 kind;
+    Sint32 kind;        // handler table index; a critical hit adds EFFECT_ID_CRITICAL_OFFSET
     Sint32 side;        // BATTLE_EFFECT_SIDE
     Sint32 user;        // the user's unit id
     Sint32 firstTarget; // the action's first target, standing or not

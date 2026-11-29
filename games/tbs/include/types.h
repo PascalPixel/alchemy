@@ -71,20 +71,16 @@ enum Judgement
 
 #ifdef MODERN
 // Reaches a fixed address through its linked name, in the modern build. The modern build places
-// code and data where its own compiler puts them: a fixed address is the linked name, called
-// through a register as at a fixed address, so that code copied into RAM still reaches it. The
-// linked name is pasted before it is macro-expanded: a name that is itself a macro would otherwise
-// expand first and cannot be pasted.
-#    define FIXED_LINKED_(symbol, name)                                                            \
+// code and data where its own compiler puts them: a fixed address is the linked name, read through
+// a volatile pointer so that code copied into RAM still reaches it through a register.
+#    define FIXED_LINKED(linked)                                                                   \
         ({                                                                                         \
-            ASM_LINKED_NAME(symbol, name);                                                         \
-            void *volatile modern_address = symbol;                                                \
+            void *volatile modern_address = (void *)(Uint32)(&(linked));                           \
             modern_address;                                                                        \
         })
-#    define FIXED_ADDRESS(type, address, linked) (type FIXED_LINKED_(modern_##linked, #linked))
+#    define FIXED_ADDRESS(type, address, linked) (type FIXED_LINKED(linked))
 #    define FIXED_OFFSET(value, linked, from)                                                      \
-        ((Uint32)FIXED_LINKED_(modern_##linked, #linked)                                           \
-         - (Uint32)FIXED_LINKED_(modern_##from, #from))
+        ((Uint32)FIXED_LINKED(linked) - (Uint32)FIXED_LINKED(from))
 #else
 // One of Camelot's fixed addresses, as a constant of `type`; `linked` names the symbol the modern
 // build reaches it by, where `make modern` resolves it by name.
@@ -93,7 +89,5 @@ enum Judgement
 // names.
 #    define FIXED_OFFSET(value, linked, from)    value
 #endif
-// Marks one of the few proven handwritten helpers inside C; proof says what no C compiles to. It
-// expands to nothing.
 
 #endif

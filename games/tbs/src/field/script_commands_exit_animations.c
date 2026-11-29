@@ -17,8 +17,8 @@ Sint32 fdActorGetScreenPos(Sint32 actorId, Sint32 *pos)
     if (actor == 0)
         return -1;
     grid    = MapGridState[0];
-    cameraX = syMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
-    cameraZ = syMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
+    cameraX = fdMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
+    cameraZ = fdMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
     x       = actor->x.fixed - cameraX;
     z       = actor->z.fixed - cameraZ - actor->y.fixed;
     *pos++  = x / toFIXED(1);

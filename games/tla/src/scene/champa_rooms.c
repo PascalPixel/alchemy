@@ -130,8 +130,7 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/scene_fade_in_and_clear_flag.h"
-
+#include "shared/scene_fade_in_and_clear_flag.c"
 #include "text/msg_ids.h"
 
 SCENE_ENTRANCE SceneEntrances[] = {

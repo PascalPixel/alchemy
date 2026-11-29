@@ -745,7 +745,7 @@ static void scSolSanctumLunaSolRoomsKradenStopsPartyLeaving(void)
 // lands.
 static void scSolSanctumLunaSolRoomsUpdateFirstFallingLight(void)
 {
-    STEP_FALLING_LIGHT(SolSanctumLunaSolRoomsFirstLightTimer, 46, 30, 33, 80, 90)
+    STEP_FALLING_LIGHT(SolSanctumLunaSolRoomsFirstLightTimer, 46, 30, 33, 80, 90);
     if (SolSanctumLunaSolRoomsLandingShake != 0)
     {
         if (SolSanctumLunaSolRoomsLandingShake == 2)
@@ -765,7 +765,7 @@ static void scSolSanctumLunaSolRoomsUpdateFirstFallingLight(void)
 #define SOL_SANCTUM_FALLING_LIGHT(name, timer, staging, column, top, cleared, restart)             \
     static void name(void)                                                                         \
     {                                                                                              \
-        STEP_FALLING_LIGHT(timer, staging, column, top, cleared, restart)                          \
+        STEP_FALLING_LIGHT(timer, staging, column, top, cleared, restart);                         \
     }
 
 // The Luna room's second falling light.

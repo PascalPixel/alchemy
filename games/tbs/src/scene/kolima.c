@@ -449,7 +449,7 @@ static void scKolimaLowerBridge(void)
     for (debrisIndex = 0; debrisIndex < BRIDGE_DUST_PUFFS; debrisIndex++)
     {
         ACTOR *debris =
-            syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(148 + debrisIndex * 4), 0, toFIXED(258));
+            scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(148 + debrisIndex * 4), 0, toFIXED(258));
 
         if (debris != NULL)
         {
@@ -475,7 +475,7 @@ static void scKolimaLowerBridge(void)
     fdScriptWait(20);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     // From now on the villager turns to keep facing the leader.
-    syFieldActorWatchAndStartScript(ACTOR_BRIDGE_VILLAGER,
+    scFieldActorWatchAndStartScript(ACTOR_BRIDGE_VILLAGER,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                     KolimaFaceLeaderScript);
     fdScriptWait(60);
@@ -1633,7 +1633,7 @@ static void scKolimaSpawnCurseSparkle(void)
     {
         sySoundPlay(SE_SPARKLE_FALL);
     }
-    sparkle = syFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(98), 0, toFIXED(105));
+    sparkle = scFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(98), 0, toFIXED(105));
     if (sparkle == NULL)
     {
         return;
@@ -1647,7 +1647,7 @@ static void scKolimaSpawnCurseSparkle(void)
     sparkle->acceleration   = toFIXED(8);
     sparkle->motionFlags    = framePhase;
     fdActorSelectAnimation(sparkle, 2);
-    syFieldActorSetMoveTargetFX(sparkle, toFIXED(98), 0, toFIXED(269));
+    scFieldActorSetMoveTargetFX(sparkle, toFIXED(98), 0, toFIXED(269));
     fdActorStartScript(sparkle, KolimaGoldenRingsScript);
 }
 

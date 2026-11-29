@@ -7,6 +7,7 @@
 
 #include "fixed_math.h"
 #include "types.h"
+#include "field/emote.h"
 #include "field/field_particle.h"
 #include "field/field_mode.h"
 
@@ -58,8 +59,6 @@ typedef struct SPARKLE_PICTURE
 } SPARKLE_PICTURE;
 
 extern const SPARKLE_PICTURE FieldEffectSparklePictures[32];
-
-void                         fdScriptUpdateDebugSkip(void);
 void                         fdScriptNoOperationUpdateA(void);
 void                         fdScriptNoOperationUpdate(void);
 Sint32                       fdPartyCheckShortcut(Uint32 shortcut);
@@ -85,37 +84,6 @@ struct WINDOW;
 void          fdCameraFollow(struct ACTOR *target, Sint32 keepCurrentPos);
 UNREAD_RESULT fdWorldMapStepZoom(void);
 UNREAD_RESULT fdEffectCopyWatchedActorPos(struct ACTOR *actor);
-// fdActorShowEmoteById's emote flag: the bubble takes sprite priority 1 instead of its actor's. The
-// low four bits pick the bubble (enum Emote).
-#define EMOTE_IN_FRONT 0x100
-
-// The bubbles fdActorShowEmoteById can show, by the animation they pick in the bubble's sprite
-// sheet (EMOTE).
-typedef enum EMOTE
-{
-    EMOTE_EXCLAMATION = 0, // "!"
-    EMOTE_QUESTION    = 1, // "?"
-    // A wincing face in English; a sweat drop in Japanese and a frown in Italian.
-    EMOTE_WINCE       = 2,
-    EMOTE_ANGER_VEIN  = 3, // the cross-shaped vein of anger
-    EMOTE_HEART       = 4, // a red heart
-    EMOTE_ELLIPSIS    = 5, // "..."
-    EMOTE_LIGHT_BULB  = 6, // a lit bulb, with SE_CHIME
-    EMOTE_SCOWL       = 7, // a scowling face
-    EMOTE_SMILE       = 8, // a smiling face
-    // A sweat drop; no scene shows it, and the Japanese sprite sheet has no tenth bubble.
-    EMOTE_SWEAT_DROP  = 9
-} EMOTE;
-
-// fdEffectSetAttached's flags: a mode in the low two bits, and ATTACHED_EFFECT_IN_FRONT.
-typedef enum ATTACHED_EFFECT_FLAG
-{
-    ATTACHED_EFFECT_REMOVE   = 0, // removes the attached actor
-    ATTACHED_EFFECT_ATTACH   = 1, // attaches one that stays until removed
-    ATTACHED_EFFECT_ONCE     = 2, // shows a one-off one that ends by itself
-    // The attached actor takes sprite priority 1, not the actor's.
-    ATTACHED_EFFECT_IN_FRONT = 0x100
-} ATTACHED_EFFECT_FLAG;
 
 Sint32        fdActorClearSpriteAndCollisionFlags(struct ACTOR *actor);
 Sint32        fdActorMoveTowardTarget(struct ACTOR *actor);
@@ -164,7 +132,6 @@ void          fdPsynergyRun(void);
 void          fdPsynergyDispatch(void);
 void          fdPsynergyFinishMindRead(void);
 void          fdPsynergyRunExtraHandler(void);
-Sint32        fdRunPsynergyScript(const void *event, Sint32 param, Sint32 target);
 void          fdActorCycleSpriteColors(struct ACTOR *actor);
 struct ACTOR *fdActorSpawn(Sint32 kind, Sint32 x, Sint32 y, Sint32 z);
 void          fdActorSetOthersPaused(struct ACTOR *except, Sint32 paused, Sint32 animationSpeed);

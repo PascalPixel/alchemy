@@ -12,7 +12,6 @@
 #include "field/world_map.h"
 #include "field/field_sprite.h"
 #include "macros.h"
-#include "field/actor_view.h"
 #include "field/field_mode_script.h"
 #include "field/map_grid.h"
 #include "field/flag_call.h"
@@ -115,7 +114,7 @@ void          scWorldMapUpdatePlacedActors(void)
             else if (flag & CONDITION_FLAG_SET)
                 shown = syGameFlagGet(flag);
             else
-                shown = syFlagIsClear(flag);
+                shown = fdFlagIsClear(flag);
             if (shown)
             {
                 if (actor == NULL)
@@ -203,7 +202,7 @@ Bool scWorldMapRiseFromAnchor(ACTOR *actor)
 
     if (step >= SPARK_RISE_TICKS)
         return FALSE;
-    scale           = syMulFX(syMathSin(step * (DEGtoANG(180) / SPARK_RISE_TICKS)), toFIXED(5) / 4);
+    scale           = syMulFX(sySin(step * (DEGtoANG(180) / SPARK_RISE_TICKS)), toFIXED(5) / 4);
     actor->scaleX   = scale;
     actor->scaleY   = scale;
     actor->x.fixed  = parent->x.fixed;
@@ -270,7 +269,7 @@ void scWorldMapSpawnParticle(ACTOR *actor)
     syMulFX(actor->scaleX, toFIXED(3) / 2);
     SET_VECTOR(pos, actor->x.fixed, actor->y.fixed + toFIXED(2), actor->z.fixed);
     spread = syRandom();
-    syFieldVectorAddPolarOffsetFX(spread * 20, syRandom(), pos);
+    scFieldVectorAddPolarOffsetFX(spread * 20, syRandom(), pos);
     particle = (scFieldActorCreate(SPRITE_GLINT, pos[0], pos[1], pos[2]));
     if (particle != NULL)
     {

@@ -58,7 +58,7 @@ retry:
         angle = syAtan(targetZ - actor->z.fixed, targetX - actor->x.fixed);
         angle = FACING_NEAREST_CARDINAL(angle);
     }
-    syFieldVectorAddPolarOffset(16, angle, pos);
+    scFieldVectorAddPolarOffset(16, angle, pos);
     metatile = fdMapGridGetMetatileBehaviorAt(*layer, pos[0], pos[2]);
     if (metatile == METATILE_BEHAVIOR_WALL
         || fdMapGetTerrainHeight(*layer, pos[0], pos[2]) - actor->y.fixed > toFIXED(8))
@@ -85,13 +85,13 @@ retry:
     {
         if (SlideOnIceStopped != 0)
             goto end;
-        syWait(1);
+        sySynch(1);
     }
 #endif
     actor->update = (OBJECT_UPDATE)fdActorSteerByPad;
     for (;;)
     {
-        syFieldVectorAddPolarOffset(16, angle, pos);
+        scFieldVectorAddPolarOffset(16, angle, pos);
         q        = pos;
         metatile = fdMapGridGetMetatileBehaviorAt(*layer, q[0], q[2]);
         if (metatile == METATILE_BEHAVIOR_WALL)
@@ -122,7 +122,7 @@ retry:
         actor->acceleration = toFIXED(1) / 10;
         fdActorSetMoveTarget(actor, pos[0], pos[1], pos[2]);
         for (i = 0; i <= 179 && fdActorHasArrived(actor) == 0 && SlideOnIceStopped == 0; i++)
-            syWait(1);
+            sySynch(1);
         if (SlideOnIceStopped != 0)
             goto end;
         if (metatile != startMetatile)
@@ -133,10 +133,10 @@ blocked:
     actor->acceleration = toFIXED(1);
     fdActorSetMoveTarget(actor, targetX, actor->y.fixed, targetZ);
     scFieldActorWaitForMove(actor);
-    syWait(2);
+    sySynch(2);
     goto retry;
 changed:
-    syWait(10);
+    sySynch(10);
 end:
     actor->update         = NULL;
     actor->steeringFlags |= ACTOR_FACES_MOTION;

@@ -83,8 +83,9 @@ const Sint16 SpeakerDefinitions[][2] ALIGNED(4) = {
   SC_ADD(SW_SCALE_X, -toFIXED(1) / 4), SC_ADD(SW_SCALE_Y, toFIXED(1) / 8),       \
       SC_WAIT(2), SC_ADD(SW_SCALE_X, toFIXED(1) / 8),                           \
       SC_ADD(SW_SCALE_Y, -toFIXED(1) / 16), SC_WAIT(2),                         \
-      SC_ADD(SW_SCALE_X, toFIXED(1) / 16), SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32), \
-      SC_WAIT(2), SC_ADD(SW_SCALE_X, toFIXED(1) / 16),                          \
+      SC_ADD(SW_SCALE_X, toFIXED(1) / 16),                                     \
+    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32), SC_WAIT(2),                        \
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 16),                          \
       SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32), SC_WAIT(4)
 // Three bounces for fdActorStartRepeatedMotion, each squashing the actor
 

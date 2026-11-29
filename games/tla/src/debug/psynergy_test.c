@@ -4,7 +4,7 @@
 // clears leaves and sends the leader away and back in a ring of light; Pound lights a torch and
 // Parch dries a pool; Blaze startles Kraden; Sand drops Felix to the sand layer.
 
-#include "scene/script_layer.h"
+#include "field/field_mode.h"
 #include "field/field.h"
 #include "game/game.h"
 #include "edition.h"
@@ -36,10 +36,11 @@ typedef enum PSYNERGY_TEST_METATILE_BEHAVIOR
 {
     // The tile marked "Ouch!" in Japanese, metatile (11, 2).
     METATILE_BEHAVIOR_OUCH_TILE = 10,
-    METATILE_BEHAVIOR_LV_TILE, // the tile marked LV, metatile (11, 4)
-                               // marked with the kanji for treasure, metatile (11, 6)
+    // The tile marked LV, metatile (11, 4).
+    METATILE_BEHAVIOR_LV_TILE,
+    // Marked with the kanji for treasure, metatile (11, 6).
     METATILE_BEHAVIOR_TREASURE_TILE,
-    // the tile marked with a red cross, metatile (11, 8)
+    // The tile marked with a red cross, metatile (11, 8).
     METATILE_BEHAVIOR_RED_CROSS_TILE,
     // The floor of a dug hole, copied in from metatile (36, 28): its number is the exit it leaves
     // by (psynergy_test_exits.c), back to entrance 2.
@@ -49,14 +50,16 @@ typedef enum PSYNERGY_TEST_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_PUDDLE_SPOT,
     METATILE_BEHAVIOR_WICKED_MACE_SPOT,
     METATILE_BEHAVIOR_STATUE_SPOT,
-    METATILE_BEHAVIOR_LEAVES =
-        // the patch of leaves at (2, 10), 5 by 4 metatiles
-    55,
-    METATILE_BEHAVIOR_RING_LEAF,      // one of its leaves, metatile (5, 11)
-    METATILE_BEHAVIOR_MAD_PLANT_LEAF, // its top left leaf, metatile (2, 10)
-                                      // The pool of water, 2 by 4 metatiles at (16, 10).
+    // The patch of leaves at (2, 10), 5 by 4 metatiles.
+    METATILE_BEHAVIOR_LEAVES = 55,
+    // One of its leaves, metatile (5, 11).
+    METATILE_BEHAVIOR_RING_LEAF,
+    // Its top left leaf, metatile (2, 10).
+    METATILE_BEHAVIOR_MAD_PLANT_LEAF,
+    // The pool of water, 2 by 4 metatiles at (16, 10).
     METATILE_BEHAVIOR_POOL  = 60,
-    METATILE_BEHAVIOR_CHEST = 100     // the chest, metatile (14, 9)
+    // The chest, metatile (14, 9).
+    METATILE_BEHAVIOR_CHEST = 100
 } PSYNERGY_TEST_METATILE_BEHAVIOR;
 
 // The entrances Cyclone's spots bring the party back in by: there the leader leaves in a ring of
@@ -73,24 +76,33 @@ typedef enum PSYNERGY_TEST_ACTOR_ID
 {
     // The four shops, one for each side he is talked to from.
     ACTOR_SHOPKEEPER = ACTOR_FIRST_PLACED,
-    ACTOR_FALLEN_MAN,      // lies on the floor; talking to him does nothing
-                           // Lies on the floor too: the inn from the south, the Sanctum otherwise.
+    // Lies on the floor; talking to him does nothing.
+    ACTOR_FALLEN_MAN,
+    // Lies on the floor too: the inn from the south, the Sanctum otherwise.
     ACTOR_INNKEEPER,
-    ACTOR_MESSAGE_BROWSER, // the shops' and the Sanctum's lines
-    ACTOR_MARS_DJINNI,     // lies on its side; Mind Read hears it
-    ACTOR_WEEDS,           // the icon browser
-    ACTOR_SPROUT,          // ignores Force
-                           // A puddle frozen as the room starts: Isaac's name entry from the north,
-                           // the item picker from elsewhere; it ignores Force, Whirlwind, Catch,
-                           // Tremor and Grind.
+    // The shops' and the Sanctum's lines.
+    ACTOR_MESSAGE_BROWSER,
+    // Lies on its side; Mind Read hears it.
+    ACTOR_MARS_DJINNI,
+    // The icon browser.
+    ACTOR_WEEDS,
+    // Ignores Force.
+    ACTOR_SPROUT,
+    // A puddle frozen as the room starts: Isaac's name entry from the north, the item picker from
+    // elsewhere; it ignores Force, Whirlwind, Catch, Tremor and Grind.
     ACTOR_ICE_PILLAR,
-    ACTOR_FLAME,           // burns; Blaze at it does nothing
-                           // In Kraden's sprite, he answers Blaze as Daila's practising man.
+    // Burns; Blaze at it does nothing.
+    ACTOR_FLAME,
+    // In Kraden's sprite, he answers Blaze as Daila's practising man.
     ACTOR_KRADEN,
-    ACTOR_PUDDLE,          // grows out of the second Scoop spot
-    ACTOR_WICKED_MACE,     // the item's icon, which drops onto the third
-    ACTOR_WINGED_STATUE,   // placed off the map; nothing moves it
-    ACTOR_TORCH            // Pound or A?? lights it
+    // Grows out of the second Scoop spot.
+    ACTOR_PUDDLE,
+    // The item's icon, which drops onto the third.
+    ACTOR_WICKED_MACE,
+    // Placed off the map; nothing moves it.
+    ACTOR_WINGED_STATUE,
+    // Pound or A?? lights it.
+    ACTOR_TORCH
 } PSYNERGY_TEST_ACTOR_ID;
 
 void dbPsynergyTestDigMetatiles(Sint32 stage,
@@ -271,9 +283,9 @@ void dbPsynergyTestRaisePartyLevels(void)
 {
     // "You went up a level!"
     mnMessageShowCentered((Sint32)MsgYouWentUp, FIELD_MESSAGE_ZOOM);
-    gmUnitLevelUpTo(FELIX, syUnitGet(FELIX)->level + 10);
-    gmUnitLevelUpTo(JENNA, syUnitGet(JENNA)->level + 10);
-    gmUnitLevelUpTo(SHEBA, syUnitGet(SHEBA)->level + 10);
+    gmUnitLevelUpTo(FELIX, gmUnitGet(FELIX)->level + 10);
+    gmUnitLevelUpTo(JENNA, gmUnitGet(JENNA)->level + 10);
+    gmUnitLevelUpTo(SHEBA, gmUnitGet(SHEBA)->level + 10);
 }
 
 // Gives 777,777 coins and ten each of Game Tickets and Lucky Medals: examining
@@ -310,10 +322,10 @@ void dbPsynergyTestDamageAndAfflictParty(void)
     gmUnitAddPp(FELIX, -50);
     gmUnitAddPp(JENNA, -40);
     gmUnitAddPp(SHEBA, -35);
-    felix         = syUnitGet(FELIX);
+    felix         = gmUnitGet(FELIX);
     felix->poison = POISON_NORMAL;
     felix->haunt  = 1;
-    jenna         = syUnitGet(JENNA);
+    jenna         = gmUnitGet(JENNA);
     jenna->curse  = CURSE_BOUND;
     jenna->poison = POISON_VENOM;
     gmUnitCalculate(FELIX);
@@ -382,10 +394,10 @@ void dbPsynergyTestPracticeShout(Sint32 unused, Sint32 actor)
     scFieldActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     scFieldActorJump(actor, 6, 15);
     scFieldActorJump(actor, 6, 15);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     if (fdScriptGetFlag(FLAG_KRADEN_MOVED) == 0)
     {
-        syFieldScriptSetMessageId((Sint32)MsgDailaRoomsGah);
+        scFieldScriptSetMessageId((Sint32)MsgDailaRoomsGah);
         // "GAH!"
         fdScriptShowMessage(actor, 0);
         fdActorWalkToAndWait(actor, 360, 72);
@@ -394,14 +406,14 @@ void dbPsynergyTestPracticeShout(Sint32 unused, Sint32 actor)
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgDailaRoomsYarg);
+        scFieldScriptSetMessageId((Sint32)MsgDailaRoomsYarg);
         // "YARG!"
         fdScriptShowMessage(actor, 0);
         fdActorWalkToAndWait(actor, 392, 104);
         fdActorFaceDirection(actor, FACING_WEST, 0);
         fdScriptClearFlag(FLAG_KRADEN_MOVED);
     }
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
 }
 
 // Once Blaze has ended, Kraden turns to Felix, startled, as Daila's practising man would
@@ -409,30 +421,30 @@ void dbPsynergyTestPracticeShout(Sint32 unused, Sint32 actor)
 void dbPsynergyTestStartleAfterBlaze(Sint32 unused, Sint32 actor)
 {
     fdActorFaceActor(actor, FELIX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 50);
     scFieldActorJump(actor, 6, 15);
     scFieldActorJump(actor, 6, 15);
-    syFieldScriptWait(10);
-    syFieldScriptSetMessageId((Sint32)MsgDailaRoomsWhatAreYouDoing);
+    scFieldScriptWait(10);
+    scFieldScriptSetMessageId((Sint32)MsgDailaRoomsWhatAreYouDoing);
     // "What are you doing???"
     fdScriptShowMessage(actor, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
 }
 
 // The same, once A?? (ABILITY_ARROW, "A??" in the game's text) has ended.
 void dbPsynergyTestStartleAgain(Sint32 unused, Sint32 actor)
 {
     fdActorFaceActor(actor, FELIX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 50);
     scFieldActorJump(actor, 6, 15);
     scFieldActorJump(actor, 6, 15);
-    syFieldScriptWait(10);
-    syFieldScriptSetMessageId((Sint32)MsgDailaRoomsWhatAreYouDoing);
+    scFieldScriptWait(10);
+    scFieldScriptSetMessageId((Sint32)MsgDailaRoomsWhatAreYouDoing);
     // "What are you doing???"
     fdScriptShowMessage(actor, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
 }
 
 // Once A?? has ended at the torch, it lights, and the 4 by 6 block of metatiles at (57, 16) is
@@ -443,7 +455,7 @@ void dbPsynergyTestLightTorch(void)
     Sint32 destY;
 
     fdActorSetAnimation(ACTOR_TORCH, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     destX = 25;
     destY = 0;
     fdMapGridCopyMetatiles(57, 16, 4, 6, destX, destY);
@@ -475,14 +487,14 @@ void dbPsynergyTestBlowAwayLeaves(void)
     windowX = 2;
     windowZ = 10;
     layer   = 0;
-    fdTileCopiesCopyTouchedMetatiles(34, 26, 5, 4, windowX, windowZ, layer);
+    scFieldTileCopiesCopyTouchedMetatiles(34, 26, 5, 4, windowX, windowZ, layer);
 }
 
 // Cyclone at METATILE_BEHAVIOR_RING_LEAF blows the leaves away too, then brings the party back in
 // by ENTRANCE_DEPART_IN_RING.
 void dbPsynergyTestDepartInRing(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(34, 26, 5, 4, 2, 10, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(34, 26, 5, 4, 2, 10, 0);
     fdScriptSetDestination(SCENE_PSYNERGY_TEST, ENTRANCE_DEPART_IN_RING);
 }
 
@@ -775,7 +787,7 @@ void dbPsynergyTestUpdateRings(ACTOR *actor)
     for (i = 0; i < 2; i++)
     {
         // Its size: half a turn of sine over the climb.
-        sine = syMathSin(state->heights[i] * (DEGtoANG(180) / RING_CLIMB));
+        sine = sySin(state->heights[i] * (DEGtoANG(180) / RING_CLIMB));
         if (state->heights[i] >= 0)
         {
             if (state->heights[i] < RING_CLIMB)

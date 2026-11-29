@@ -38,8 +38,9 @@ typedef enum GAROH_HOUSES_ACTOR_ID
     ACTOR_REVEAL_SEEKERS_MATE,
     ACTOR_WEAPONS_VENDOR,
     ACTOR_ARMOR_VENDOR,
-    ACTOR_INNKEEPER, // scGarohRoomsTalkToInnkeeper checks the party in
-                     // The woman beside him, who greets the party the morning after.
+    // scGarohRoomsTalkToInnkeeper checks the party in.
+    ACTOR_INNKEEPER,
+    // The woman beside him, who greets the party the morning after.
     ACTOR_INN_WORKER,
     // A traveler who climbed Air's Rock and found nothing, asleep at night.
     ACTOR_DISAPPOINTED_TRAVELER,

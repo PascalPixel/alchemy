@@ -1,16 +1,55 @@
-// Rushing strikes (Bone Charge, Brute Force, Onslaught, Headbutt, Stun Muscle, Living Armor), and
-// the handlers that play the mirrored wall. Part of battle_effect.c.
+// Rushing strikes (Bone Charge, Brute Force, Onslaught, Headbutt, Stun Muscle, Living Armor). Part
+// of battle_effect.c.
+
+// Abilities: Bone Charge.
+void btEffectRunBoneCharge(BATTLE_EFFECT_PARM *args)
+{
+    btEffectRunRushingStrike(args, RUSHING_STRIKE_STUN_MUSCLE);
+}
+
+// Abilities: Brute Force, Troll.
+void btEffectRunBruteForce(BATTLE_EFFECT_PARM *args)
+{
+    btEffectRunRushingStrike(args, RUSHING_STRIKE_BRUTE_FORCE);
+}
+
+// Abilities: Onslaught.
+void btEffectRunOnslaught(BATTLE_EFFECT_PARM *args)
+{
+    btEffectRunRushingStrike(args, RUSHING_STRIKE_ONSLAUGHT);
+}
+
+// Abilities: Headbutt.
+void btEffectRunHeadbutt(BATTLE_EFFECT_PARM *args)
+{
+    btEffectRunRushingStrike(args, RUSHING_STRIKE_HEADBUTT);
+}
+
+// Abilities: Stun Muscle.
+void btEffectRunStunMuscle(BATTLE_EFFECT_PARM *args)
+{
+    btEffectRunRushingStrike(args, RUSHING_STRIKE_STUN_MUSCLE);
+}
+
+// Abilities: Living Armor, Minotaur, Power Crush.
+void btEffectRunLivingArmor(BATTLE_EFFECT_PARM *args)
+{
+    btEffectRunRushingStrike(args, RUSHING_STRIKE_LIVING_ARMOR);
+}
 
 #define RUSHING_STRIKE_TICKS                   60
-// the user strikes; the ring and sparks start
+// The user strikes; the ring and sparks start.
 #define RUSHING_STRIKE_TICK                    8
-// the burst hides the user rushing in
+// The burst hides the user rushing in.
 #define RUSHING_STRIKE_BURST_TICKS             15
-#define RUSHING_STRIKE_RING_TICKS              12 // the ring where it hits swells
-#define RUSHING_STRIKE_SPARK_COUNT             64 // in EXTRA_PARTICLES
+// The ring where it hits swells.
+#define RUSHING_STRIKE_RING_TICKS              12
+// In EXTRA_PARTICLES.
+#define RUSHING_STRIKE_SPARK_COUNT             64
 // The first two sparks' ticks to live; each pair after lives one more.
 #define RUSHING_STRIKE_SPARK_LIFE              16
-#define RUSHING_STRIKE_EXPLOSIONS              16 // Living Armor's
+// Living Armor's.
+#define RUSHING_STRIKE_EXPLOSIONS              16
 // The explosions set up at the hit, of which RUSHING_STRIKE_EXPLOSIONS are drawn.
 #define RUSHING_STRIKE_EXPLOSION_SLOTS         64
 #define RUSHING_STRIKE_EXPLOSION_PICTURE_TICKS 4
@@ -263,30 +302,6 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     syCloseEvent((Sint32)btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
-}
-
-// Abilities: Spasm.
-void btEffectRunSpasm(BATTLE_EFFECT_PARM *args)
-{
-    btEffectRunMirroredWall(args, MIRRORED_WALL_SPASM);
-}
-
-// Abilities: Berserk.
-void btEffectRunBerserk(BATTLE_EFFECT_PARM *args)
-{
-    btEffectRunMirroredWall(args, MIRRORED_WALL_BERSERK);
-}
-
-// Abilities: Recovery.
-void btEffectRunRecovery(BATTLE_EFFECT_PARM *args)
-{
-    btEffectRunMirroredWall(args, MIRRORED_WALL_RECOVERY);
-}
-
-// Abilities: Sack.
-void btEffectRunSack(BATTLE_EFFECT_PARM *args)
-{
-    btEffectRunMirroredWall(args, MIRRORED_WALL_SACK);
 }
 
 #undef RUSHING_STRIKE_TICKS

@@ -96,9 +96,10 @@ typedef enum SHIP_TERRAIN_KIND
     SHIP_TERRAIN_SEA      = 0,
     // WORLD_MAP_COLLISION_WALKABLE_FIRST and shallow water.
     SHIP_TERRAIN_SHALLOWS = 1,
-    SHIP_TERRAIN_SEA_LAST = 2, // WORLD_MAP_COLLISION_SEA_LAST
-                               // WORLD_MAP_COLLISION_DEFAULT to WORLD_MAP_COLLISION_WALKABLE_LAST,
-                               // the rest of the ground the party walks on.
+    // WORLD_MAP_COLLISION_SEA_LAST.
+    SHIP_TERRAIN_SEA_LAST = 2,
+    // WORLD_MAP_COLLISION_DEFAULT to WORLD_MAP_COLLISION_WALKABLE_LAST, the rest of the ground the
+    // party walks on.
     SHIP_TERRAIN_GROUND   = 3
 } SHIP_TERRAIN_KIND;
 
@@ -109,48 +110,64 @@ typedef struct FIELD_STATE
 {
     // The actor placement tables placed so far, recorded by ScriptSpawnActorPlacements.
     const ACTOR_PLACE   *tables[4];
-    const CUE_VIEW      *cues; // the scene's cue table
+    // The scene's cue table.
+    const CUE_VIEW      *cues;
     // The actors by actor id: 0 to 7 the party's characters, 8 on the placed actors,
     // FIELD_TREASURE_ACTOR on the treasure spots.
     struct ACTOR        *actors[FIELD_ACTOR_COUNT];
     // The twelve requests: each nonzero value asks the field mode for one thing; fdClearRequests
     // clears them and fdCountRequests sums them.
-    Sint16               stepCue;      // a step cue (1 to 230) for fdRunStepCueOrExit
-    Sint16               pushMetatile; // a metatile's attributes for fdRunPushMetatile
+
+    // A step cue (1 to 230) for fdRunStepCueOrExit.
+    Sint16               stepCue;
+    // A metatile's attributes for fdRunPushMetatile.
+    Sint16               pushMetatile;
     // The exit taken, which ends the scene; EXIT_KEEP_DESTINATION for a warp.
     Sint16               exit;
-    Sint16               fieldMenu; // open the field menu
+    // Open the field menu.
+    Sint16               fieldMenu;
     // The A button: a talk, an examine or the field menu, by what is ahead.
     Sint16               aButton;
-    Sint16               pauseMenu; // the Start button: open the Pause menu
-    Sint16               talk;      // an actor's talk, as actor id | FIELD_TALK_REQUEST
-    // a metatile's metatile behavior, for fdExamineMetatile
+    // The Start button: open the Pause menu.
+    Sint16               pauseMenu;
+    // An actor's talk, as actor id | FIELD_TALK_REQUEST.
+    Sint16               talk;
+    // A metatile's metatile behavior, for fdExamineMetatile.
     Sint16               examineMetatile;
-    Sint16               encounter; // the enemy group of a random encounter
-    Sint16               psynergy;  // a field Psynergy to use, as unit << 10 | Psynergy
-    Sint16               item;      // an item to use, packed as fdUseItem reads it
-    // A raised cue's number for fdRunRaisedCue, or an enum
-
-    // FIELD_RAISED_CUE.
+    // The enemy group of a random encounter.
+    Sint16               encounter;
+    // A field Psynergy to use, as unit << 10 | Psynergy.
+    Sint16               psynergy;
+    // An item to use, packed as fdUseItem reads it.
+    Sint16               item;
+    // A raised cue's number for fdRunRaisedCue, or an enum FIELD_RAISED_CUE.
     Sint16               raisedCue;
-    Sint16               fallenCount;     // the characters who fell this step
-    Sint16               survivorCount;   // 0 when the whole party fell
-    Sint16               fallenOwners[9]; // the characters who fell, from the active party
-    Sint16               itemSlot;        // the inventory slot fdUseItem receives
+    // The characters who fell this step.
+    Sint16               fallenCount;
+    // 0 when the whole party fell.
+    Sint16               survivorCount;
+    // The characters who fell, from the active party.
+    Sint16               fallenOwners[9];
+    // The inventory slot fdUseItem receives.
+    Sint16               itemSlot;
     // Ticks the leader has pushed against something, counted by the player controls; step cues and
     // push metatiles need more than FIELD_PUSH_TICKS.
     Sint16               blockedSteps;
     // The keys held: a ledge (KEY_DOWN) and a climb (KEY_UP or KEY_DOWN) read them, and they are
     // kept when a rope or tightrope was raised.
     Uint16               heldKeys;
-    Uint8                unusedAfterHeldKeys[2]; // no code names it
-    Sint8                mode;                   // an ACTOR_SYSTEM_MODE
+    // No code names it.
+    Uint8                unusedAfterHeldKeys[2];
+    // An ACTOR_SYSTEM_MODE.
+    Sint8                mode;
     // The area's graphics are to be reloaded on the World Map (fdWorldMapFreeze,
     // fdWorldMapReloadPendingAreaGraphics).
     Sint8                areaGraphicsPending;
-    Uint8                encounterZones[8]; // encounter zone for each kind of ground
-    Sint32               encounterBias;     // randomized distance adjustment between battles
-    // encounter steps before a battle; toFIXED(16)
+    // Encounter zone for each kind of ground.
+    Uint8                encounterZones[8];
+    // Randomized distance adjustment between battles.
+    Sint32               encounterBias;
+    // Encounter steps before a battle; toFIXED(16).
     FIXED                encounterThreshold;
     // Scales the leader's speed into walkingDistance, in 16.16 fixed point: 409 on entry, 0 in a
     // town.
@@ -158,56 +175,77 @@ typedef struct FIELD_STATE
     // Distance walked toward the next toFIXED(1), at which the party regains PP, Djinn recover and
     // poison hurts (fdUpdateWalking).
     FIXED                walkingDistance;
-    // the metatile the leader last stepped onto
+    // The metatile the leader last stepped onto.
     struct MAP_METATILE *currentMetatile;
-    struct MAP_METATILE *prevMetatile; // the metatile before it
+    // The metatile before it.
+    struct MAP_METATILE *prevMetatile;
     // A SCENE_TRANSITION(style, variant): a TRANSITION_BACKDROP_FADE on entry.
     Sint32               transition;
     Uint16               unused;
-    Uint16               transitionActive; // set once the opening transition has started
+    // Set once the opening transition has started.
+    Uint16               transitionActive;
     // The transition's ticks: MAP_TRANSITION_TICKS on entry and at each script.
     Sint32               transitionFrame;
-    Sint32               fastForward; // debug: skip timed script waits and actor messages
+    // Debug: skip timed script waits and actor messages.
+    Sint32               fastForward;
     Uint8                unusedAfterFastForward[8];
-    Sint16               msg;         // the next message, advanced as each window opens
+    // The next message, advanced as each window opens.
+    Sint16               msg;
     // Set to 0xffff by fdScriptStart at each script; nothing reads it.
     Uint16               unusedAfterMsg;
     // Both set to -1 by fdScriptStart at each script; nothing reads them.
     Sint16               unusedBeforeCamera[2];
-    struct ACTOR        *camera;     // the actor the map view follows
+    // The actor the map view follows.
+    struct ACTOR        *camera;
     Uint8                unusedAfterCamera[16];
-    Sint32               speaker;    // the actor speaking; the leader at each script
-    struct WINDOW       *msgWindow;  // the open message window, NULL for none
-    struct WINDOW       *sideWindow; // the speaker's portrait window
+    // The actor speaking; the leader at each script.
+    Sint32               speaker;
+    // The open message window, NULL for none.
+    struct WINDOW       *msgWindow;
+    // The speaker's portrait window.
+    struct WINDOW       *sideWindow;
     // The leader's two-row actor placement table (its row and an end row), which
     // fdActorResetForLeader builds.
     ACTOR_PLACE          leaderPlacements[2];
-    struct WINDOW       *noticeWindow; // a scene's timed notice
+    // A scene's timed notice.
+    struct WINDOW       *noticeWindow;
     Uint16               noticeFrame;
     // The palette a field Psynergy's tint fades back to, as a palette fade's target (BG half, then
     // sprite half), saved as the tint starts.
     Uint16               savedFadeTarget[448 * 3];
     // Set while a raised or step cue runs; fdScriptStart then ends the lasting Psynergy.
     Sint16               busy;
-    Sint8                revealActive;       // nonzero while Reveal is active
-    Sint8                effectTimerRunning; // lets the Reveal countdown advance
-    Sint16               revealFrame;        // the ticks Reveal has left
-    Sint16               revealCenterX;      // where Reveal was cast, in pixels
+    // Nonzero while Reveal is active.
+    Sint8                revealActive;
+    // Lets the Reveal countdown advance.
+    Sint8                effectTimerRunning;
+    // The ticks Reveal has left.
+    Sint16               revealFrame;
+    // Where Reveal was cast, in pixels.
+    Sint16               revealCenterX;
     Sint16               revealCenterY;
     // FIELD_PSYNERGY_RING's ring is shown (fdPsynergyRing); A, Select, Start or a shortcut ends it.
     Sint8                ringActive;
-    Sint8                ringTimerRunning; // off while another field Psynergy is cast
-    Sint16               ringFrame;        // ticks left of the ring; 0 ends it
+    // Off while another field Psynergy is cast.
+    Sint8                ringTimerRunning;
+    // Ticks left of the ring; 0 ends it.
+    Sint16               ringFrame;
     // The first of the two names the next yes/no choice shows in place of Yes and No
     // (mnYesNoMenuRun), 0 for those.
     Sint16               choiceMsg;
-    Sint16               choiceWidth;               // the choice window's width, 0 for the default
-    Sint16               choiceSelection;           // the answer the choice starts on
-    Sint8                psynergyActing;            // set while Psynergy takes effect
-    Sint8                castStarted;               // set once a cast has been announced
-    Sint16               queuedSound;               // a sound fdPlayQueuedMusic plays; -1 for none
-    Uint8                unusedAfterQueuedSound[2]; // no code names it
-    // the block fdActorLiftTargetBlock lifted, for fdActorPlaceMovedBlock
+    // The choice window's width, 0 for the default.
+    Sint16               choiceWidth;
+    // The answer the choice starts on.
+    Sint16               choiceSelection;
+    // Set while Psynergy takes effect.
+    Sint8                psynergyActing;
+    // Set once a cast has been announced.
+    Sint8                castStarted;
+    // A sound fdPlayQueuedMusic plays; -1 for none.
+    Sint16               queuedSound;
+    // No code names it.
+    Uint8                unusedAfterQueuedSound[2];
+    // The block fdActorLiftTargetBlock lifted, for fdActorPlaceMovedBlock.
     struct ACTOR        *movedBlock;
     // The metatiles a Psynergy touches, as metatile coordinates, ended by -1.
     Sint16               psynergyMetatiles[56];
@@ -221,8 +259,10 @@ typedef struct FIELD_STATE
     Sint8                sceneAttributeLow;
     Sint8                sceneAttributeHigh;
     Sint8                blazeLongSpray;
-    Sint8                hoverReady;  // a party member knows Hover and the ship flies
-    Sint8                terrainKind; // an SHIP_TERRAIN_KIND
+    // A party member knows Hover and the ship flies.
+    Sint8                hoverReady;
+    // An SHIP_TERRAIN_KIND.
+    Sint8                terrainKind;
     Sint8                climbing;
     // The centre of the Cyclone teleporter metatile (kind 2) beside the caster, in pixels, that the
     // Cyclone carries the leader to; -1 for none.
@@ -242,8 +282,7 @@ typedef struct FIELD_STATE
 
 // FIELD_STATE.psynergyDrawFlags, which a scene sets for Pound and Scoop to draw in its room.
 #define PSYNERGY_DRAW_NO_SCENE_SPRITE 0x1 // nor Pound's glow on the ground
-// The fist or hand at priority 1, not sorted by depth.
-#define PSYNERGY_DRAW_FIXED_PRIORITY  0x2
+#define PSYNERGY_DRAW_FIXED_PRIORITY  0x2 // The fist or hand at priority 1, not sorted by depth
 
 STATIC_ASSERT(sizeof(FIELD_STATE) == 3408);
 STATIC_ASSERT(offsetof(FIELD_STATE, cues) == 16);

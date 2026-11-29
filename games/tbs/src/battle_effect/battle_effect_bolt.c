@@ -6,8 +6,7 @@
 // The columns of a BoltCounts row.
 enum
 {
-    // sparks thrown from each bolt's foot, at most BOLT_SPARKS_PER_TARGET
-    BOLT_SPARKS,
+    BOLT_SPARKS,       // sparks thrown from each bolt's foot, at most BOLT_SPARKS_PER_TARGET
     BOLT_GLINTS,       // glints a tick around each target
     BOLT_GLINT_SPREAD, // how high and wide the glints spread, in pixels
     BOLT_STRIKES       // bolts drawn over each other

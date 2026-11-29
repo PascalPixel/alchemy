@@ -22,36 +22,32 @@
 #include "types.h"
 #include "edition.h"
 #include "window/window.h"
-#include "graphics/uiwindow.h"
-#include "graphics/window_close.h"
-#include "graphics/render_input.h"
-#include "graphics/resource.h"
+#include "window/articles.h"
+#include "window/battle_status.h"
+#include "window/scales.h"
+#include "window/window_sprite.h"
 #include "graphics/glyph.h"
-#include "tla_edition.h"
-#include "graphics/text_font.h"
-#include "graphics/text_render.h"
+#include "edition_values.h"
+#include "window/text_font.h"
 #include "fixed_math.h"
-#include "graphics/text_reader.h"
+#include "window/message_reader.h"
 #include "battle/battle_unit.h"
 #include "game/item.h"
-#include "menu/select.h"
+#include "window/select.h"
 #include "text/msg_ids.h"
-#include "menu/selection_cursor.h"
 #include "static_assert.h"
 #include "macros.h"
-#include "graphics/oam.h"
-#include "graphics/vram_tab.h"
 #include "stddef.h"
 #include "battle/battle_state.h"
 #include "battle/battle_side.h"
-#include "game/class_djinn.h"
+#include "game/character.h"
 #include "field/field_sprite.h"
-#include "battle/battle_summon.h"
-#include "battle/battle_system.h"
+#include "battle/battle_sprites.h"
+#include "game/stubs.h"
 #include "field/script.h"
 #include "window/screens.h"
-#include "window/item_icon.h"
 #include "battle/stubs.h"
+#include "menu/stubs.h"
 #include "shop/stubs.h"
 #include "field/actor.h"
 #include "battle/battle_action.h"
@@ -86,20 +82,25 @@ Sint32 syOAMAddSpriteAtDepth();
 #    define TEXT_ARGUMENT_SPACE 143
 #endif
 
-#define MESSAGE_ARGUMENT_COUNT       8 // the message argument table's places
+// The message argument table's places.
+#define MESSAGE_ARGUMENT_COUNT       8
 // A name the decoder writes out into a message, decoded first into a buffer of this many halfwords.
 #define MESSAGE_NAME_HALFWORDS       24
 // mnStringFormatNumber writes 14 of them.
 #define TEXT_NUMBER_BUFFER_SIZE      16
 // A byte string widened to codes: 255 bytes and the terminator.
 #define TEXT_WIDE_STRING_BUFFER_SIZE 512
-#define SELECTION_MENU_ENTRY_LIMIT   16 // entries a selection row can list
-#define AREA_NAME_WINDOW_TICKS       90 // how long the area's name shows
+// Entries a selection row can list.
+#define SELECTION_MENU_ENTRY_LIMIT   16
+// How long the area's name shows.
+#define AREA_NAME_WINDOW_TICKS       90
 
 // WIN_STATE owns three messages, each with four line gaps.
 #define MESSAGE_COUNT                3
-#define MESSAGE_LINE_COUNT           4  // lines a page; spacing has one gap each
-#define TEXT_DEFAULT_LINE_SPACING    10 // a message's line spacing at start
+// Lines a page; spacing has one gap each.
+#define MESSAGE_LINE_COUNT           4
+// A message's line spacing at start.
+#define TEXT_DEFAULT_LINE_SPACING    10
 // The glyph spacing text starts with (WIN_STATE.letterSpacing): a glyph sprite sits half of it
 // right of its place in the line.
 #define TEXT_DEFAULT_GLYPH_SPACING   9
@@ -112,19 +113,28 @@ Sint32 syOAMAddSpriteAtDepth();
 // characters.
 enum
 {
-    TEXT_END                       = 0, // the text ends; the window stays open
-    TEXT_PAGE                      = 1, // wait for a button, then clear the window for a new page
-    TEXT_WAIT_KEY                  = 2, // wait for a button, then close the window
+    // The text ends; the window stays open.
+    TEXT_END                       = 0,
+    // Wait for a button, then clear the window for a new page.
+    TEXT_PAGE                      = 1,
+    // Wait for a button, then close the window.
+    TEXT_WAIT_KEY                  = 2,
     TEXT_NEWLINE                   = 3,
-    TEXT_PAUSE_LONG                = 4, // a 60-tick pause
-    TEXT_PAUSE_SHORT               = 5, // a 20-tick pause a button can cut short
-    TEXT_PAUSE_LONGEST             = 6, // a 120-tick pause a button can cut short
-    TEXT_COLORS_RESET              = 7, // the colour, style and line spacing set at start
-    TEXT_COLOR                     = 8, // the next entry is the text colour
-    TEXT_OUTLINE                   = 9, // the next entry is the text style
+    // A 60-tick pause.
+    TEXT_PAUSE_LONG                = 4,
+    // A 20-tick pause a button can cut short.
+    TEXT_PAUSE_SHORT               = 5,
+    // A 120-tick pause a button can cut short.
+    TEXT_PAUSE_LONGEST             = 6,
+    // The colour, style and line spacing set at start.
+    TEXT_COLORS_RESET              = 7,
+    // The next entry is the text colour.
+    TEXT_COLOR                     = 8,
+    // The next entry is the text style.
+    TEXT_OUTLINE                   = 9,
     // The next entry is the line spacing; a glyph sprite sits half of it below its line's top.
     TEXT_LINE_SPACING              = 10,
-    // the next entry is the window animation to run
+    // The next entry is the window animation to run.
     TEXT_WINDOW_ANIMATION          = 15,
     // MESSAGE_ACTOR_NAME as mnMessageDecodeRaw keeps it, unexpanded: the next entry names the unit,
     // and drawing and measuring skip both.
@@ -135,21 +145,29 @@ enum
     // MESSAGE_ARTICLE_CLASS as mnMessageDecodeRaw keeps it outside Japanese, at the head of an item
     // or class name: drawing skips it and its class.
     TEXT_ARTICLE_CLASS             = 29,
-    TEXT_END_ALT                   = 30, // ends the text as TEXT_END does
+    // Ends the text as TEXT_END does.
+    TEXT_END_ALT                   = 30,
     // The message runs the codes below it as control codes and draws the rest.
     TEXT_COMMANDS                  = 31,
     TEXT_SPACE                     = 32,
     // Characters the decoder tests by code, as the fonts draw them: the Japanese one by
     // charmap_ja.tsv, the others by Latin-1 and its CP1252 extension.
-    TEXT_OPENING_QUOTE             = 142, // “, outside Japanese
-    TEXT_INVERTED_EXCLAMATION_MARK = 161, // ¡, outside Japanese
-    TEXT_JAPANESE_FULL_STOP        = 161, // 。
-    TEXT_JAPANESE_COMMA            = 164, // 、
-    TEXT_JAPANESE_MIDDLE_DOT       = 165, // ・
+
+    // “, outside Japanese.
+    TEXT_OPENING_QUOTE             = 142,
+    // ¡, outside Japanese.
+    TEXT_INVERTED_EXCLAMATION_MARK = 161,
+    // 。
+    TEXT_JAPANESE_FULL_STOP        = 161,
+    // 、
+    TEXT_JAPANESE_COMMA            = 164,
+    // ・
+    TEXT_JAPANESE_MIDDLE_DOT       = 165,
     // °, outside Japanese the em dash's message code (MESSAGE_EM_DASH) where it is left in the
     // text: drawing and measuring skip it.
     TEXT_EM_DASH                   = 176,
-    TEXT_INVERTED_QUESTION_MARK    = 191 // ¿, outside Japanese
+    // ¿, outside Japanese.
+    TEXT_INVERTED_QUESTION_MARK    = 191
 };
 
 // The window system's state, as ☀️'s WINDOW_STATE.
@@ -166,7 +184,14 @@ typedef enum WINDOW_FIT_FLAG
 
 // The window object's functions its parts call before their definitions, or with declarations of
 // their own that disagree.
-void   mnTextResetStyle();
+void mnTextResetStyle();
+#ifndef ALCHEMY_SCREENS_INTERNAL_H
+// Called before their definitions in window.c; the screens object calls them with no declaration in
+// scope.
+void mnWindowMapTextCanvasTiles(Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 whole);
+MESSAGE *
+mnMessageStart(WINDOW *window, Sint32 entry, Sint32 x, Sint32 y, Uint16 *spacing, Sint32 flags);
+#endif
 void   mnWindowFitOnScreen(Sint32  msg,
                            Sint32 *windowX,
                            Sint32 *windowY,
@@ -184,18 +209,6 @@ Sint32 fdActorGetScreenPosStub(Sint32 object, Sint32 *out);
 Sint32 fdPartyGetLeaderActorStub(void);
 // The cell behavior 16 pixels ahead of the leader when there is something to search there, else 0.
 Sint32 fdActorGetCueMetatileAheadOfCurrentStub(void);
-// The field menu's Djinn screen; returns 1 to open the field menu again.
-Sint32 mnDjinnMenuRunStub(void);
-// The field menu's Psynergy screen.
-Sint32 mnPsynergyMenuRunStub(void);
-// The field menu's Item screen; returns 1 when an item is to be used.
-Sint32 mnItemMenuRunStub(void);
-// The field menu's Status screen.
-Sint32 mnStatusScreenRunStub(void);
-// Moves a menu cursor to (x, y), gliding as mode says.
-void   mnCursorSetStub(void *cursor, Sint32 x, Sint32 y, Sint32 ticks);
-// Places a menu cursor at (x, y) at once.
-void   mnCursorSetPosImmediateStub(void *cursor, Sint32 x, Sint32 y);
 
 // Tiles the battle lists draw over their window's top edge beside the page numbers
 // (PAGE_NUMBER_TILE and PAGE_NUMBER_LIT_TILE, window/window.h): the arrows.
@@ -203,9 +216,10 @@ enum
 {
     // Left arrow, tile 820, which mnPageArrowsDraw slides.
     LIST_TILE_PAGES_LEFT    = WINDOW_TILE(820),
-    LIST_TILE_PAGES_RIGHT   = WINDOW_TILE(821), // Right arrow, tile 821
-                                                // The Status screen's own two arrows, tiles 822 and
-                                                // 823, which mnBattleStatusDrawPageArrows slides.
+    // Right arrow, tile 821.
+    LIST_TILE_PAGES_RIGHT   = WINDOW_TILE(821),
+    // The Status screen's own two arrows, tiles 822 and 823, which mnBattleStatusDrawPageArrows
+    // slides.
     STATUS_TILE_PAGES_LEFT  = WINDOW_TILE(822),
     STATUS_TILE_PAGES_RIGHT = WINDOW_TILE(823)
 };
@@ -230,19 +244,20 @@ typedef enum SELECTION_ICON_GROUP
 typedef enum TXT_STYLE
 {
     TEXT_STYLE_PLAIN    = 0,
-    TEXT_STYLE_OUTLINED = 1, // drawn a pixel wider (mnTextDrawGlyphPair)
+    // Drawn a pixel wider (mnTextDrawGlyphPair).
+    TEXT_STYLE_OUTLINED = 1,
     TEXT_STYLE_WOBBLE   = 2,
     TEXT_STYLE_SHAKE    = 3,
     TEXT_STYLE_POP      = 4,
-    TEXT_STYLE_SPIN     = 5 // a pixel wider too
+    // A pixel wider too.
+    TEXT_STYLE_SPIN     = 5
 } TXT_STYLE;
 
 // The two battle command rows mnBattleCommandRowRun runs.
 typedef enum COMMAND_ROW_MODE
 {
     COMMAND_ROW_PARTY  = 0, // the start of a turn: Fight, Flee and Status
-    // a party member's commands; any mode but 0 is this row
-    COMMAND_ROW_MEMBER = 1
+    COMMAND_ROW_MEMBER = 1  // a party member's commands; any mode but 0 is this row
 } COMMAND_ROW_MODE;
 
 // What mnBattleTargetRunSelection shows on a party member for the action being aimed
@@ -250,8 +265,10 @@ typedef enum COMMAND_ROW_MODE
 typedef enum BATTLE_TARGET_HINT
 {
     TARGET_HINT_NONE        = 0,
-    TARGET_HINT_HP          = 1, // heals HP: the party member's HP
-    TARGET_HINT_PP          = 2, // restores PP: the party member's PP
+    // Heals HP: the party member's HP.
+    TARGET_HINT_HP          = 1,
+    // Restores PP: the party member's PP.
+    TARGET_HINT_PP          = 2,
     // Cures poison (ABILITY_EFFECT_CURE_POISON): starts on a poisoned party member.
     TARGET_HINT_CURE_POISON = 3,
     // Cures what Restore cures (ABILITY_EFFECT_RESTORE): starts on a party member who has one of
@@ -262,7 +279,8 @@ typedef enum BATTLE_TARGET_HINT
     // Cures Restore's statuses, poison and the evil spirit, as Tonic does
     // (ABILITY_EFFECT_CURE_ALL).
     TARGET_HINT_CURE_ALL    = 6,
-    TARGET_HINT_SET_DJINNI  = 7, // setting a Djinni: "Set Djinni"
+    // Setting a Djinni: "Set Djinni".
+    TARGET_HINT_SET_DJINNI  = 7,
     // Switch: starts on the party member the last command was aimed at
     // (BATTLE_MENU_STATE.lastTarget).
     TARGET_HINT_LAST_TARGET = 8

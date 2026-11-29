@@ -50,7 +50,7 @@ WINDOW_SPR *mnTitleCreate(Sint32 picture, WINDOW *window, Sint32 x, Sint32 y)
 // A current GCC refuses the volatile redeclaration and reads the one system/globals.h declares.
 // Counted up by every VBlank. The ROM's callers here are compiled against this form, volatile where
 // system/globals.h's is not.
-extern volatile Uint32 FrameCount;
+extern volatile Uint32 IntCount;
 #endif
 
 // Bobs the two sprites of a pair (see mnTitleCreate) up and down by MenuTitleBobOffsets, one step
@@ -59,10 +59,10 @@ void mnTitleBob(WINDOW_SPR *object)
 {
     Sint32 value;
 
-    value                = (Uint8)object->y + MenuTitleBobOffsets[(FrameCount >> 2) & 7];
+    value                = (Uint8)object->y + MenuTitleBobOffsets[(IntCount >> 2) & 7];
     object->sprite.oam.y = value;
     object               = object->next;
-    value                = (Uint8)object->y + MenuTitleBobOffsets[(FrameCount >> 2) & 7];
+    value                = (Uint8)object->y + MenuTitleBobOffsets[(IntCount >> 2) & 7];
     object->sprite.oam.y = value;
 }
 
@@ -108,7 +108,7 @@ WINDOW_SPR *mnCommandIconCreate(Sint32 icon, Sint32 remap, WINDOW *window, Sint3
 // used as 8.8), one step every two ticks, and puts it at depth OAM_DEPTH_FRONT - 3.
 void mnWindowSpritePulse(WINDOW_SPR *object)
 {
-    Sint32 scale = WindowSpritePulseScales[(FrameCount >> 1) & 7] / (toFIXED(1) / Q_8_8(1));
+    Sint32           scale = WindowSpritePulseScales[(IntCount >> 1) & 7] / (toFIXED(1) / Q_8_8(1));
     AFFINE_TRANSFORM effect;
 
     if (object != 0)
@@ -555,7 +555,7 @@ void mnCommandRowPutBg1InFront(void)
 // BG1's priority bits, as the VCount handler at line COMMAND_ROW_TOP * 8. Nothing calls it.
 UNUSED void mnGraphicsInstallBg1VCountHandler(void)
 {
-    syIOWrite16(0, &REG_BG0VOFS);
+    IO_WRITE16(0, &REG_BG0VOFS);
     syIntFunction(IRQ_VCOUNT, COMMAND_ROW_TOP * 8, mnCommandRowPutBg1InFront);
 }
 

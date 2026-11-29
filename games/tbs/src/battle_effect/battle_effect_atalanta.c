@@ -11,8 +11,7 @@
 #define ATALANTA_SHAFTS                      16 // shafts of light that gather over the field
 #define ATALANTA_TRAIL_MOTES                 24 // motes in each gathering shaft's trail
 #define ATALANTA_FALLING_SHAFTS              24 // shafts that rain down on the targets
-// The particles the falling shafts are set up in, more than fall.
-#define ATALANTA_FALLING_SHAFT_SLOTS         32
+#define ATALANTA_FALLING_SHAFT_SLOTS         32 // particle slots set up for them, more than fall
 
 // The gathering shafts' timing: the first one's trail gathers from tick ATALANTA_SHAFT_FIRST_TICK
 // and each next one ATALANTA_SHAFT_INTERVAL ticks later; a trail gathers for ATALANTA_TRAIL_TICKS,

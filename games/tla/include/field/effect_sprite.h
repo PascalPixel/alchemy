@@ -6,7 +6,7 @@
 #include "fixed_math.h"
 #include "types.h"
 #include "static_assert.h"
-#include "graphics/render_input.h"
+#include "window/window_sprite.h"
 
 // A field effect's sprite, drawn by fdEffectSpriteDraw: an OAM entry linked into the bucket of its
 // depth, with the screen position (16.16), scale (16.16) and angle it is placed from.

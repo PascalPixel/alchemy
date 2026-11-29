@@ -1,47 +1,47 @@
 @ The system library's module: ticks and events, memory, resources and the
 @ other services every team's code calls.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsSystem
 StubsSystem:
-	stub sySynchStub, sySynch
+	export_stub sySynch
 	unnamed_stub syInitEvent
-	stub sySetEventStub, sySetEvent
-	stub syCloseEventStub, syCloseEvent
+	export_stub sySetEvent
+	export_stub syCloseEvent
 	unnamed_stub sySuspendEvent
 	unnamed_stub syResumeEvent
 	unnamed_stub syExecuteEvent
-	stub syRandomStub, syRandom
-	stub syAtanStub, syAtan
+	export_stub syRandom
+	export_stub syAtan
 	unnamed_stub sySquart
-	stub sySquartFXStub, sySquartFX
-	stub sySinStub, sySin
-	stub syCosStub, syCos
-	stub syVectorAddPolarOffsetStub, syVectorAddPolarOffset
-	stub syIntFunctionStub, syIntFunction
+	export_stub sySquartFX
+	export_stub sySin
+	export_stub syCos
+	export_stub syVectorAddPolarOffset
+	export_stub syIntFunction
 	unnamed_stub syHeapInit
-	stub syHeapSlotAllocateStub, syHeapSlotAllocate
-	stub syHeapSlotAllocateEWRAMStub, syHeapSlotAllocateEWRAM
-	stub syHeapSlotReleaseStub, syHeapSlotRelease
+	export_stub syHeapSlotAllocate
+	export_stub syHeapSlotAllocateEWRAM
+	export_stub syHeapSlotRelease
 	unnamed_stub syHeapGetRemainingIWRAM
 	unnamed_stub syHeapGetRemainingEWRAM
-	stub syHeapAllocateStub, syHeapAllocate
-	stub syHeapAllocateEWRAMStub, syHeapAllocateEWRAM
-	stub syHeapReleaseStub, syHeapRelease
+	export_stub syHeapAllocate
+	export_stub syHeapAllocateEWRAM
+	export_stub syHeapRelease
 	unnamed_stub syPrint
 	unnamed_stub syPrintHex
 	unnamed_stub syPrintDecimal
 	unnamed_stub syPrintBlanks
-	stub syDecompressByteLZStub, syDecompressByteLZ
-	stub syDecompressTaggedLZStub, syDecompressTaggedLZ
+	export_stub syDecompressByteLZ
+	export_stub syDecompressTaggedLZ
 	unnamed_stub syVRAMCacheReset
-	stub syVRAMCacheFreeEntryStub, syVRAMCacheFreeEntry
-	stub syVRAMCacheReleaseVRAMStub, syVRAMCacheReleaseVRAM
-	stub syVRAMCacheLoadStub, syVRAMCacheLoad
-	stub syVRAMCacheFindFreeEntryStub, syVRAMCacheFindFreeEntry
+	export_stub syVRAMCacheFreeEntry
+	export_stub syVRAMCacheReleaseVRAM
+	export_stub syVRAMCacheLoad
+	export_stub syVRAMCacheFindFreeEntry
 	unnamed_stub syPrintClear
-	stub syOAMMatrixAllocateFromTransformStub, syOAMMatrixAllocateFromTransform
-	stub syOAMAddSpriteAtDepthStub, syOAMAddSpriteAtDepth
-	stub syWindowLoadGraphicsStub, syWindowLoadGraphics
+	export_stub syOAMMatrixAllocateFromTransform
+	export_stub syOAMAddSpriteAtDepth
+	export_stub syWindowLoadGraphics
 	unnamed_stub syPaletteLoadBasicSpriteColors
 	unnamed_stub syInitMatrix
 	unnamed_stub syUnitMatrixCurrent
@@ -61,25 +61,25 @@ StubsSystem:
 	unnamed_stub sySetScreenDist
 	unnamed_stub syCopyBuildStamp
 	unnamed_stub syDummyReturnZero
-	stub syResourceGetTableEntryStub, syResourceGetTableEntry
-	stub syDummyNoOperationHookStub, syDummyNoOperationHook
+	export_stub syResourceGetTableEntry
+	export_stub syResourceReservedNoOperation
 	unnamed_stub syOverlayLoad
-	stub syScreenFadeToBlackStub, syScreenFadeToBlack
+	export_stub syScreenFadeToBlack
 	unnamed_stub syScreenFadeFromBlack
 	unnamed_stub syScreenFadeToWhite
 	unnamed_stub syScreenFadeFromWhite
 	unnamed_stub syScreenFadeStart
-	stub syScreenFadeWaitStub, syScreenFadeWait
+	export_stub syScreenFadeWait
 	unnamed_stub syDummyReservedNoOperationA
 	unnamed_stub syDummyReservedNoOperationB
 	unnamed_stub syDummyReservedNoOperationC
 	unnamed_stub syDummyReservedNoOperationD
 	unnamed_stub syDummyReservedNoOperationE
-	stub sySerialInitStub, sySerialInit
-	stub sySerialPollAndTransferStub, sySerialPollAndTransfer
+	export_stub sySerialInit
+	export_stub sySerialPollAndTransfer
 	unnamed_stub syIOWriteQueueStore8
-	stub syIOWriteQueueStore16Stub, syIOWriteQueueStore16
-	stub syIOWriteQueueStore32Stub, syIOWriteQueueStore32
+	export_stub syIOWriteQueueStore16
+	export_stub syIOWriteQueueStore32
 	unnamed_stub syIOWriteQueueSetBits8
 	unnamed_stub syIOWriteQueueSetBits16
 	unnamed_stub syIOWriteQueueSetBits32
@@ -89,13 +89,13 @@ StubsSystem:
 	unnamed_stub syInputResetKeyRepeat
 	unnamed_stub syLookAt
 	unnamed_stub sySerialWaitForStatusMask
-	stub sySerialRemoveIRQHandlersStub, sySerialRemoveIRQHandlers
-	stub sySoundLoadReverbCodeStub, sySoundLoadReverbCode
-	stub sySerialStartSendStub, sySerialStartSend
-	stub sySerialStartReceiveStub, sySerialStartReceive
+	export_stub sySerialRemoveIRQHandlers
+	export_stub sySoundLoadReverbCode
+	export_stub sySerialStartSend
+	export_stub sySerialStartReceive
 	unnamed_stub sySerialWaitForSend
 	unnamed_stub sySerialWaitForReceive
 	unnamed_stub sySerialWaitForTransfers
-	stub sySerialGetActiveTransfersStub, sySerialGetActiveTransfers
+	export_stub sySerialGetActiveTransfers
 	unnamed_stub sySerialStepBlockTransfer
-	stub sySetEventFlagsStub, sySetEventFlags
+	export_stub sySetEventFlags

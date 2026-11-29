@@ -30,37 +30,50 @@
 // mnShopReleaseState frees it.
 typedef struct SHOP_STATE
 {
-    // no view of the menu state names it (see menu/README.md)
-    Uint8 unused[8];
-    Sint32
-        // the menu screens' chosen party member; not named here
-                   selectedMember;
-    struct WINDOW *moneyWindow; // the coins window
+    // No view of the menu state names it (see menu/README.md).
+    Uint8          unused[8];
+    // The menu screens' chosen party member; not named here.
+    Sint32         selectedMember;
+    // The coins window.
+    struct WINDOW *moneyWindow;
     // The menu screens' first window and their two sides; not named here.
     Uint8          menuSides[16];
     struct WINDOW *itemWindow;
     // The menu screens' windows, icons and cursor grid; not named here.
     Uint8          menuWindows[240];
-    SPR           *partyMemberIcons[8]; // the party row's sprites
-    Sint16         partyMemberX[8];     // pixels
-    Sint16         partyMemberY[8];     // pixels
-    FIXED          partyMemberScale[8]; // 16.16 fixed point, toFIXED(1) full size
+    // The party row's sprites.
+    SPR           *partyMemberIcons[8];
+    // Pixels.
+    Sint16         partyMemberX[8];
+    // Pixels.
+    Sint16         partyMemberY[8];
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED          partyMemberScale[8];
     // The menu screens' choices, entries and party and the row of four figures; not named here.
     Uint8          menuLists[248];
-    Sint16         stockItemIds[129]; // the items on sale, ended by 0
-    Sint16         partyMemberIds[9]; // the party in order (gmPartyListMembers)
-    MENU_CURSOR    cursor;            // the hand cursor
+    // The items on sale, ended by 0.
+    Sint16         stockItemIds[129];
+    // The party in order (gmPartyListMembers).
+    Sint16         partyMemberIds[9];
+    // The hand cursor.
+    MENU_CURSOR    cursor;
     // VRAM cache slots of the six cursor icons, loaded when the state is set up and freed with it.
-    Uint16         cursorIcon; // the hand
+
+    // cursorIcon: the hand.
+    Uint16         cursorIcon;
     Uint16         prevPageIcon;
     Uint16         nextPageIcon;
     Uint16         gemIcon;
     Uint16         statUpIcon;
     Uint16         statDownIcon;
-    Uint16         unusedBeforeSelection;   // no view of the menu state names it
-    Uint16         selectedItem;            // the item being bought, sold or repaired
-    Uint8          unusedAfterSelection[4]; // no view of the menu state names it
-    Uint16         keeperGraphics;          // the shopkeeper's animation; picks the portrait
+    // No view of the menu state names it.
+    Uint16         unusedBeforeSelection;
+    // The item being bought, sold or repaired.
+    Uint16         selectedItem;
+    // No view of the menu state names it.
+    Uint8          unusedAfterSelection[4];
+    // The shopkeeper's animation; picks the portrait.
+    Uint16         keeperGraphics;
     Sint8          stockCount;
     Sint8          partyMemberCount;
     // The ticks the hand cursor's next move takes (mnCursorPlace): SHOP_CURSOR_ENTER_TICKS into a
@@ -75,8 +88,9 @@ typedef struct SHOP_STATE
     Sint8          burstMember;
     // 1 at Xian's shops and inn, whose keepers have lines of their own.
     Uint8          warriorShop;
-    Uint8          padding[3]; // up to the word effects starts on
-    // the sanctum service's particles
+    // Up to the word effects starts on.
+    Uint8          padding[3];
+    // The sanctum service's particles.
     FIELD_PARTICLE effects[SANCTUM_PARTICLE_COUNT];
 } SHOP_STATE;
 
@@ -113,8 +127,8 @@ extern const Uint8 ShopQuantityTiles[];
 
 struct WINDOW;
 struct FIELD_PARTICLE;
-struct SELECTION_NODE_LINK_VIEW;
-struct SELECTION_MENU_CURSOR_VIEW;
+struct SELECTION_NODE;
+struct SELECTION_MENU_STATE;
 struct WINDOW_SPR;
 struct MENU_CURSOR;
 
@@ -144,8 +158,7 @@ void   mnShopShowKeeperMessage(Sint32 msgId);
 void   mnShopShowKeeperMessageHidingCursor(Sint32 msgId);
 Sint32 mnShopAskYesNo(Sint32 choice);
 Sint32 mnSanctumAskYesNo(Sint32 choice);
-struct SELECTION_NODE_LINK_VIEW *
-syNodeChainGetNodeAtIndex(struct SELECTION_MENU_CURSOR_VIEW *state);
+struct SELECTION_NODE *mnNodeChainGetNodeAtIndex(struct SELECTION_MENU_STATE *state);
 
 // The quantity bar's colours (mnQuantityBarFill), painted over each other longest first: past what
 // can be chosen, what can be chosen, the number chosen and what is held already. Each segment is a

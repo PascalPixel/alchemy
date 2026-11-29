@@ -1,13 +1,15 @@
 // Gaia, and the effect sprites with tiles of their own. Part of battle_effect.c.
 
-#define GAIA_TICKS             192 // ticks of Gaia
+// Ticks of Gaia.
+#define GAIA_TICKS             192
 // The shaft of light widens into the wall a row every three ticks from GAIA_WALL_WIDEN_TICK, stands
 // once it has risen, and sinks away a row every three ticks.
 #define GAIA_WALL_WIDEN_TICK   64
 #define GAIA_WALL_STAND_TICK   88
 #define GAIA_WALL_SINK_TICK    160
 
-#define GAIA_ROCKS             11 // rock sprites tumbling up through the wall
+// Rock sprites tumbling up through the wall.
+#define GAIA_ROCKS             11
 // The rocks that fly from the start; the rest join them from tick 72.
 #define GAIA_EARLY_ROCKS       6
 // The rocks' motion is state->particles[GAIA_FIRST_ROCK] on.
@@ -16,7 +18,8 @@
 #define GAIA_LATE_ROCK_COLUMNS 6
 // A rock waits this many ticks longer than the rock after it before it first flies.
 #define GAIA_ROCK_STAGGER      4
-#define GAIA_DUST              256 // dust in PARTICLES
+// Dust in PARTICLES.
+#define GAIA_DUST              256
 // The dust drawn: the rest is set out and never shown.
 #define GAIA_DUST_SHOWN        64
 
@@ -464,8 +467,8 @@ SPR_ANIMATION *btAnimationObjectAllocateEmpty(void)
 // written as words.
 typedef struct SPR_WORDS
 {
-    Sint32 link; // the link to the next part at its depth, as
-    // ANIMATION_SPR_PART's
+    // The link to the next part at its depth, as ANIMATION_SPR_PART's.
+    Sint32 link;
     Sint32 attributes;
 
     union
@@ -497,7 +500,8 @@ typedef struct SPR_WORDS
     Sint32         shadowLink;
     Sint32         shadowAttributes;
     Sint32         shadowTile;
-    SPR_ANIMATION *entry; // its first layer
+    // Its first layer.
+    SPR_ANIMATION *entry;
     SPR_ANIMATION *otherEntries[3];
 } SPR_WORDS;
 

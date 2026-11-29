@@ -1162,7 +1162,7 @@ static void scKolimaForestEntranceSpawnCurseSparkle(void)
         return;
     if (KolimaForestEntranceSparkleSoundOn != 0)
         sySoundPlay(SE_SPARKLE_FALL);
-    sparkle = syFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(231), 0, toFIXED(460));
+    sparkle = scFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(231), 0, toFIXED(460));
     if (sparkle == NULL)
         return;
     sprite                  = sparkle->sprite;
@@ -1174,7 +1174,7 @@ static void scKolimaForestEntranceSpawnCurseSparkle(void)
     sparkle->acceleration   = toFIXED(8);
     sparkle->motionFlags    = framePhase;
     fdActorSelectAnimation(sparkle, 2);
-    syFieldActorSetMoveTargetFX(sparkle, toFIXED(231), 0, toFIXED(624));
+    scFieldActorSetMoveTargetFX(sparkle, toFIXED(231), 0, toFIXED(624));
     fdActorStartScript(sparkle, KolimaForestEntranceSparkleScript);
 }
 

@@ -8,12 +8,10 @@
 
 // What the save functions return when they fail, after showing the message.
 #define SAVE_ERROR_READ         -2 // a part could not be read
-// Writing failed. "Failed to save." (or "Failed to erase.")
-#define SAVE_ERROR_WRITE        -3
-#define SAVE_ERROR_ERASE        -4 // erasing failed. "Failed to erase."
+#define SAVE_ERROR_WRITE        -3 // writing failed: "Failed to save." (or "Failed to erase.")
+#define SAVE_ERROR_ERASE        -4 // erasing failed: "Failed to erase."
 #define SAVE_ERROR_NO_FILE      -5 // no empty file to copy into
-// No backup memory. "Unable to detect backup memory."
-#define SAVE_ERROR_NO_MEMORY    -9
+#define SAVE_ERROR_NO_MEMORY    -9 // no backup memory: "Unable to detect backup memory."
 
 // mnFileListSelectFile's result when no file can be chosen in its mode.
 #define FILE_LIST_NO_FILE       -2
@@ -542,7 +540,7 @@ void mnFileListUpdatePulse(void)
     FIXED            sine;
     Sint32           i;
 
-    frameCount = (Sint32 *)&FrameCount;
+    frameCount = (Sint32 *)&IntCount;
     palette    = &BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 8);
     i          = 0;
     do
@@ -732,7 +730,7 @@ void mnFileListPlacePartySprites(void)
 // NULL.
 void mnFileListShowDjinnSprites(WINDOW *window, Sint32 x, Sint32 y)
 {
-    ITEM_MENU_STATE *menu = MenuState;
+    FILE_LIST_STATE *menu = MenuState;
     Sint32           i;
 
     if (window != NULL)
@@ -760,7 +758,7 @@ void mnFileListShowDjinnSprites(WINDOW *window, Sint32 x, Sint32 y)
 // Stops placing the Djinn sprites of the file list and releases them.
 void mnFileListHideDjinnSprites(void)
 {
-    ITEM_MENU_STATE *menu = MenuState;
+    FILE_LIST_STATE *menu = MenuState;
     Sint32           i;
 
     syCloseEvent(mnFileListPlaceDjinnSprites);
@@ -777,7 +775,7 @@ void mnFileListHideDjinnSprites(void)
 // An event: draws each Djinn sprite of the file list at its place, at scale 1.0, for this tick.
 void mnFileListPlaceDjinnSprites(void)
 {
-    ITEM_MENU_STATE *menu = MenuState;
+    FILE_LIST_STATE *menu = MenuState;
     SPR_SCALE        scale;
     SPR_PLACEMENT    pos;
     Sint32           index;

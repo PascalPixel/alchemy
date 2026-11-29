@@ -24,8 +24,7 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/line_scroll.h"
-#include "field/line_scroll_wave_sine.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
@@ -281,7 +280,7 @@ static void scShipUpdateSwell(void)
         z               += syRandomNext() * DISPLAY_HEIGHT;
         z               += toFIXED(30);
         sprayPosition.z  = z;
-        actor            = syFieldActorCreate(
+        actor            = scFieldActorCreate(
             SPRITE_WATER_DROP, sprayPosition.x, sprayPosition.y, sprayPosition.z);
         if (actor != NULL)
         {
@@ -342,8 +341,8 @@ static void scLemurianShipSetSail(void)
     fdMapGridCopyMetatileAttributes(18, 0, 3, 1, 18, 12);
     // Garet, Mia and Ivan step out around the leader, and they say how much has happened.
     fdScriptSetMessageId(MsgFieldLooksLikeFinally);
-    syFieldActorLaunchFromLeader(ACTOR_GARET, -10, 16, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_MIA, 0, 24, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_GARET, -10, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_MIA, 0, 24, FACING_NORTH);
     fdActorLaunchFromLeader(ACTOR_IVAN, 10, 16, FACING_NORTH);
     fdActorWaitForMoveById(ACTOR_GARET);
     fdScriptWait(50);

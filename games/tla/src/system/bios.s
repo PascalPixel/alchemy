@@ -1,33 +1,21 @@
-@ Why BiosCpuSet to BiosSoundBiasOff are assembly:
-@ svc 11 and svc 25 are BIOS software interrupts.
-@ Why assembly: svc 25 is a BIOS software interrupt.
+@ Why assembly: svc 11 and svc 25 are BIOS software interrupts.
+	.syntax unified
+
+	.macro bios_call name:req, number:req, arg=
+	.balign 4, 0
+	.global \name
+	.thumb_func
+\name:
+	.ifnb \arg
+	movs	r0, #\arg
+	.endif
+	svc	\number
+	bx	lr
+	.endm
+
 	.section .text,"ax",%progbits
-	.balign 2
-.syntax unified
 	.thumb
-	.global BiosCpuSet
-	.thumb_func
-BiosCpuSet:
-	svc	11
-	bx	lr
-	.global BiosSoundBiasOff
-	.thumb_func
-BiosSoundBiasOff:
-	movs	r0, #0
-	svc	25
-	bx	lr
-
-	.section .padding,"a",%progbits
-	.balign 4
-	.balign 4
-
-	.section .text.bios_sound_bias_on,"ax",%progbits
-	.balign 2
-.syntax unified
-	.thumb
-	.global BiosSoundBiasOn
-	.thumb_func
-BiosSoundBiasOn:
-	movs	r0, #1
-	svc	25
-	bx	lr
+	bios_call BiosCpuSet, 11
+	bios_call BiosSoundBiasOff, 25, 0
+	bios_call BiosSoundBiasOn, 25, 1
+	.balign 4, 0

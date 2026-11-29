@@ -44,7 +44,7 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/actor_step.h"
 #include "game/system_call.h"
@@ -241,11 +241,11 @@ static ACTOR *scVaultCaveFindCollidableActorAtMetatile(Sint32 column, Sint32 row
         ACTOR *actor = state->actors[actorSlot];
 
         // UB: map creation leaves unused actor slots NULL.
-        if (
 #if FIX_NULL_DEREFERENCE
-            actor != NULL &&
+        if (actor == NULL)
+            continue;
 #endif
-            column == FIELD_METATILE(actor->x.fixed) && row == FIELD_METATILE(actor->z.fixed)
+        if (column == FIELD_METATILE(actor->x.fixed) && row == FIELD_METATILE(actor->z.fixed)
             && actor->collisionFlags != 0)
         {
             return actor;
@@ -297,7 +297,7 @@ static void scVaultCavePushPillarAhead(void)
     }
     pillar->layer = 2;
     fdActorStepFrom(&dest, pillar, PushedActorDirectionSteps[direction]);
-    if (syFieldActorCheckMovementCollision(pillar, &dest) > 0)
+    if (scFieldActorCheckMovementCollision(pillar, &dest) > 0)
     {
         return;
     }
@@ -306,10 +306,10 @@ static void scVaultCavePushPillarAhead(void)
     sySoundPlay(SE_PUSH_STEP);
     pillar->speedLimit   = toFIXED(1) / 5;
     pillar->acceleration = toFIXED(1) / 5;
-    syFieldActorSetMoveTargetFX(pillar, dest.x, dest.y, dest.z);
+    scFieldActorSetMoveTargetFX(pillar, dest.x, dest.y, dest.z);
     leader->speedLimit   = toFIXED(1) / 5;
     leader->acceleration = toFIXED(1) / 5;
-    syFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
+    scFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
     fdActorWaitForMove(pillar);
     sySoundPlay(SE_STOP_ACTION_SE);
     pillar->x.fixed   = dest.x;
@@ -884,7 +884,7 @@ static void scVaultCaveOffsetActorRadially(ACTOR *actor, Sint32 radius, Sint32 a
     }
     SET_VECTOR(dest, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     syVectorAddPolarOffset(radius, angle, dest);
-    syFieldActorSetMoveTargetFX(actor, dest[0], dest[1], dest[2]);
+    scFieldActorSetMoveTargetFX(actor, dest[0], dest[1], dest[2]);
 }
 
 // Splashes up to four little drops around a drop of water where it lands.
@@ -895,7 +895,7 @@ static void scVaultCaveSpawnSplash(ACTOR *src)
 
     for (dropIndex = 0; dropIndex < 4; dropIndex++)
     {
-        drop = syFieldActorCreate(SPRITE_DROPLET, src->x.fixed, src->y.fixed, src->z.fixed);
+        drop = scFieldActorCreate(SPRITE_DROPLET, src->x.fixed, src->y.fixed, src->z.fixed);
         if (drop == NULL)
             break;
         drop->scaleY         = toFIXED(11) / 20;
@@ -1112,7 +1112,7 @@ const Sint32 VaultCaveSplashScript[] = {
     SC_RELEASE,
 };
 
-#include "shared/fallback_entrances.c"
+#include "shared/scene_entrances_default.c"
 
 SCENE_ENTRANCE VaultCavePassageEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },

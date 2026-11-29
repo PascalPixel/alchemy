@@ -320,9 +320,9 @@ typedef enum LOG_ROOMS_A_ANIMATION
     // A thief standing bound, a rope wound round his arms (man_with_long_dark_hair.png,
     // person_in_purple.png).
     ANIM_THIEF_TIED_UP      = 5,
-    // The same, walking.
+    // Walking with the rope round his arms.
     ANIM_THIEF_TIED_UP_WALK = 6,
-    // A thief lying beaten on the floor (man_with_long_dark_hair.png, person_in_purple.png).
+    // Lying on the floor (man_with_long_dark_hair.png, person_in_purple.png).
     ANIM_THIEF_BEATEN       = 9
 } LOG_ROOMS_A_ANIMATION;
 
@@ -390,7 +390,7 @@ static Bool scLogRoomsATryJumpTo(FIELD_POS *pos)
 
     leader           = fdActorGet(ACTOR_PARTY_LEADER);
     savedMotionFlags = leader->motionFlags;
-    if (syFieldActorCheckMovementCollision(leader, pos) == 0)
+    if (scFieldActorCheckMovementCollision(leader, pos) == 0)
     {
         fdScriptStart();
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -3336,7 +3336,7 @@ static Sint32 scLogRoomsACheckStopBlocked(LOG_ROOMS_A_STOP *stop)
 // Sends the actor walking to the middle of the stop.
 static void scLogRoomsAMoveActorToStop(ACTOR *actor, LOG_ROOMS_A_STOP *stop)
 {
-    syFieldActorSetMoveTargetFX(actor, LOG_STOP_X(stop), 0, LOG_STOP_Z(stop));
+    scFieldActorSetMoveTargetFX(actor, LOG_STOP_X(stop), 0, LOG_STOP_Z(stop));
 }
 
 // Every tick of the chase in the guests' room, moves Ivan and the two suspects on from stop to stop
@@ -3515,8 +3515,18 @@ static void scLogRoomsASpreadOutToCornerSuspects(void)
 // clang-format off
 // A link: the stop it leads to and the heading toward it, kept as the facing's high byte. An unused
 // link is LOG_STOP_NONE with heading 255.
-#define NO_CONNECTION {LOG_STOP_NONE, 255, {0, 0}}
-#define CONNECTION(stop, direction) {stop, (direction) >> 8, {0, 0}}
+#define NO_CONNECTION  \
+    {                  \
+        LOG_STOP_NONE, \
+        255,           \
+        {0, 0}         \
+    }
+#define CONNECTION(stop, direction) \
+    {                               \
+        stop,                       \
+        (direction) >> 8,           \
+        {0, 0}                      \
+    }
 // The route network's stops, each with its links to the others.
 LOG_ROOMS_A_STOP LogRoomsAStops[LOG_STOP_COUNT] = {
     {4, 0, {0},

@@ -1,331 +1,307 @@
 @ Sounds, field Psynergy, actors and field effect lifecycles.
-	.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
+	.include "games/tla/src/system/stub.inc"
 	.global StubsOverworld
 StubsOverworld:
-	stub fdModeRunStub, fdModeRun
-	stub gmMainRoutineRunStub, gmMainRoutineRun
-	stub fdScriptWaitStub, fdScriptWait
-	stub fdScriptStartStub, fdScriptStart
-	stub fdScriptEndStub, fdScriptEnd
-	stub fdScriptResetLeaderAndWaitStub, fdScriptResetLeaderAndWait
-	stub fdScriptSpawnActorsAfterLastStub, fdScriptSpawnActorsAfterLast
-	stub fdAssignViewFlagsStub, fdAssignViewFlags
-	stub fdScriptSetSceneCuesStub, fdScriptSetSceneCues
-	stub fdScriptAddPartyMemberStub, fdScriptAddPartyMember
-	stub fdScriptAddTwoPartyMembersStub, fdScriptAddTwoPartyMembers
-	stub fdPartyRemoveMemberRestoredStub, fdPartyRemoveMemberRestored
-	stub fdPartyInventoryGiveItemStub, fdPartyInventoryGiveItem
-	stub fdInventoryTryAddAndReturnMemberStub, fdInventoryTryAddAndReturnMember
-	stub fdScriptAskYesNoWithActorAnimationStub, fdScriptAskYesNoWithActorAnimation
-	stub fdScriptPickUpItemStub, fdScriptPickUpItem
-	stub fdPartyLearnAbilityStub, fdPartyLearnAbility
-	stub fdActorGetByIdStub, fdActorGetById
-	stub fdActorReleaseByIdStub, fdActorReleaseById
-	stub fdActorSetSpeedParamsStub, fdActorSetSpeedParams
-	stub fdActorSetMovementTypeByIdStub, fdActorSetMovementTypeById
-	stub fdActorWaitForScriptEndByIdStub, fdActorWaitForScriptEndById
-	stub fdActorStopStub, fdActorStop
-	stub fdActorSetMovementTypeAndWaitByIdStub, fdActorSetMovementTypeAndWaitById
-	stub fdActorSetDestinationByIdStub, fdActorSetDestinationById
-	stub fdActorMoveToAndWaitByIdStub, fdActorMoveToAndWaitById
-	stub fdActorWalkToByIdStub, fdActorWalkToById
-	stub fdActorWalkToAndWaitByIdStub, fdActorWalkToAndWaitById
-	stub fdActorCenterOnColumnStub, fdActorCenterOnColumn
-	stub fdActorSetDestinationOffsetByIdStub, fdActorSetDestinationOffsetById
-	stub fdActorWaitForMoveByIdStub, fdActorWaitForMoveById
-	stub fdActorSetHorizontalPosWithTerrainStub, fdActorSetHorizontalPosWithTerrain
-	stub fdActorSetHorizontalPosAndAngleWithTerrainStub, fdActorSetHorizontalPosAndAngleWithTerrain
-	stub fdActorSetPosWithTerrainStub, fdActorSetPosWithTerrain
-	stub fdActorPlaceOnActorStub, fdActorPlaceOnActor
-	stub fdActorSetAnimationByIdStub, fdActorSetAnimationById
-	stub fdActorSetAnimationSpeedByIdStub, fdActorSetAnimationSpeedById
-	stub fdActorSetAnimationAndWaitStub, fdActorSetAnimationAndWait
-	stub fdActorWaitForAnimationChangeStub, fdActorWaitForAnimationChange
-	stub fdActorJumpStub, fdActorJump
-	stub fdActorStartRepeatedMotionStub, fdActorStartRepeatedMotion
-	stub fdActorRunRepeatedMotionStub, fdActorRunRepeatedMotion
-	stub fdActorJumpDownLedgeStub, fdActorJumpDownLedge
-	stub fdActorFaceActorByIdStub, fdActorFaceActorById
-	stub fdActorTurnToFaceEachOtherStub, fdActorTurnToFaceEachOther
-	stub fdActorConfigureSpriteColorStub, fdActorConfigureSpriteColor
-	stub fdActorSetSpriteColorStub, fdActorSetSpriteColor
-	stub fdActorWatchAndStartScriptStub, fdActorWatchAndStartScript
-	stub fdScriptSetMessageIdStub, fdScriptSetMessageId
-	stub fdMessageShowAtActorStub, fdMessageShowAtActor
-	stub fdMessageShowAtActorAndWaitStub, fdMessageShowAtActorAndWait
-	stub fdScriptShowMessageThenWaitStub, fdScriptShowMessageThenWait
-	stub fdScriptShowMessageAndWaitStub, fdScriptShowMessageAndWait
-	stub fdScriptAskYesNoAndShowResponseStub, fdScriptAskYesNoAndShowResponse
-	stub fdScriptNoOperationUpdateStub, fdScriptNoOperationUpdate
-	stub fdScriptShowSpeakerMessageStub, fdScriptShowSpeakerMessage
-	stub fdScriptForwardShowMessageAtPosStub, fdScriptForwardShowMessageAtPos
-	stub fdScriptShowMessageAtPosStub, fdScriptShowMessageAtPos
-	stub fdActorFaceDirectionByIdStub, fdActorFaceDirectionById
-	stub fdActorFaceDirectionAndRefreshByIdStub, fdActorFaceDirectionAndRefreshById
-	stub fdActorClearDestinationAndStandStub, fdActorClearDestinationAndStand
-	stub fdActorClosePortraitStub, fdActorClosePortrait
-	stub fdScriptShowTwoMessagesAndWaitStub, fdScriptShowTwoMessagesAndWait
-	stub fdMessageSetVoiceFromActorStub, fdMessageSetVoiceFromActor
-	stub fdActorSetSpritePriorityStub, fdActorSetSpritePriority
-	stub fdActorDisableByIdStub, fdActorDisableById
-	stub fdActorShowEmoteByIdStub, fdActorShowEmoteById
-	stub fdEffectSetAttachedStub, fdEffectSetAttached
-	stub fdActorCopyGraphicsStub, fdActorCopyGraphics
-	stub fdCameraFollowActorStub, fdCameraFollowActor
-	stub fdCameraSetSpeedParamsStub, fdCameraSetSpeedParams
-	stub fdCameraMoveWithinMapBoundsStub, fdCameraMoveWithinMapBounds
-	stub fdCameraWaitForArrivalStub, fdCameraWaitForArrival
-	stub fdCameraMoveToActorByIdStub, fdCameraMoveToActorById
-	stub fdCameraMoveToActorStub, fdCameraMoveToActor
-	stub fdCameraGetActorStub, fdCameraGetActor
-	stub fdMapGridSetCameraBoundsStub, fdMapGridSetCameraBounds
-	stub fdScriptSetDestinationStub, fdScriptSetDestination
-	stub fdScriptSetRestartPointStub, fdScriptSetRestartPoint
-	stub fdScriptSetExitRequestStub, fdScriptSetExitRequest
-	stub fdRequestBattleFromEncounterTableStub, fdRequestBattleFromEncounterTable
-	stub fdRequestDjinnBattleStub, fdRequestDjinnBattle
-	stub fdScriptSetAfterBattleDestinationStub, fdScriptSetAfterBattleDestination
-	stub fdScriptSetDefeatDestinationStub, fdScriptSetDefeatDestination
-	stub fdScriptLeaveForStub, fdScriptLeaveFor
-	stub fdActorGetScreenPosStub, fdActorGetScreenPos
-	stub fdActorGetCueMetatileAheadOfCurrentStub, fdActorGetCueMetatileAheadOfCurrent
-	stub fdPartyGetCharacterSpriteStub, fdPartyGetCharacterSprite
-	stub fdFindNearbyTalkTargetStub, fdFindNearbyTalkTarget
-	stub fdPsynergySteerPushedTargetStub, fdPsynergySteerPushedTarget
-	stub fdPsynergyStartCloakStub, fdPsynergyStartCloak
-	stub fdFindNearbyPsynergyTargetStub, fdFindNearbyPsynergyTarget
-	stub fdTryJumpForwardStub, fdTryJumpForward
-	stub fdClimbDownStub, fdClimbDown
-	stub fdClimbUpStub, fdClimbUp
-	stub fdLeaderStopMovingStub, fdLeaderStopMoving
-	stub fdGroundParticlesStartStub, fdGroundParticlesStart
-	stub fdWeatherStartLightningStub, fdWeatherStartLightning
-	stub fdWeatherStopLightningStub, fdWeatherStopLightning
-	stub fdWeatherLastLightningStub, fdWeatherLastLightning
-	stub fdWeatherResumeLightningStub, fdWeatherResumeLightning
-	stub fdWeatherStartLightningFlashStub, fdWeatherStartLightningFlash
-	stub fdRisingParticlesStartStub, fdRisingParticlesStart
-	stub fdEffectInitSparklesStub, fdEffectInitSparkles
-	stub fdScreenTransitionStartWindowHeldStub, fdScreenTransitionStartWindowHeld
-	stub fdScreenTransitionStartDissolveHeldStub, fdScreenTransitionStartDissolveHeld
-	stub fdScreenTransitionStartStub, fdScreenTransitionStart
-	stub fdScreenTransitionFinishStub, fdScreenTransitionFinish
-	stub fdScreenTransitionHideBackgroundsStub, fdScreenTransitionHideBackgrounds
-	stub fdTalkToActorStub, fdTalkToActor
-	stub fdPaletteFadeInitStub, fdPaletteFadeInit
-	stub fdPaletteFadeSetTargetStub, fdPaletteFadeSetTarget
-	stub fdPaletteFadeSetSourceStub, fdPaletteFadeSetSource
-	stub fdPaletteFadeCalculateStepsStub, fdPaletteFadeCalculateSteps
-	stub fdPaletteFadeStartInterpolationStub, fdPaletteFadeStartInterpolation
-	stub fdPaletteFadeReleaseStub, fdPaletteFadeRelease
-	stub fdPaletteFadeSetBackdropStub, fdPaletteFadeSetBackdrop
-	stub fdScriptStartScreenTransitionStub, fdScriptStartScreenTransition
-	stub fdScriptFinishScreenTransitionStub, fdScriptFinishScreenTransition
-	stub fdScriptWaitTransitionTicksStub, fdScriptWaitTransitionTicks
-	stub fdLineScrollInitWaveStub, fdLineScrollInitWave
-	stub fdLineScrollStopStub, fdLineScrollStop
-	stub fdChestOpenAndShowItemStub, fdChestOpenAndShowItem
-	stub fdItemDisplayShowPictureStub, fdItemDisplayShowPicture
-	stub fdItemDisplayShowItemStub, fdItemDisplayShowItem
-	stub fdTreasureSpotGetActorStub, fdTreasureSpotGetActor
-	stub fdTreasureSpotOpenChestStub, fdTreasureSpotOpenChest
-	stub fdTreasureSpotCloseChestStub, fdTreasureSpotCloseChest
-	stub fdTreasureSpotShowOpenedStub, fdTreasureSpotShowOpened
-	stub fdTreasureSpotSetActorPosStub, fdTreasureSpotSetActorPos
-	stub fdTreasureSpotRemoveStub, fdTreasureSpotRemove
-	stub fdTreasureSpotMoveLeaderAwayStub, fdTreasureSpotMoveLeaderAway
-	stub fdActorSetWideSpriteStub, fdActorSetWideSprite
-	stub fdActorReturnHomeStub, fdActorReturnHome
-	stub fdWorldMapFreezeStub, fdWorldMapFreeze
-	stub fdWorldMapReloadPendingAreaGraphicsStub, fdWorldMapReloadPendingAreaGraphics
-	stub fdActorResetForLeaderStub, fdActorResetForLeader
-	stub fdScriptSpawnActorTableStub, fdScriptSpawnActorTable
-	stub fdActorReleaseAtIndexStub, fdActorReleaseAtIndex
-	stub fdActorLookupStub, fdActorLookup
-	stub fdScenePointGetPosStub, fdScenePointGetPos
-	stub fdEffectStartFadeOverlayStub, fdEffectStartFadeOverlay
-	stub fdFadeOverlaySuspendStub, fdFadeOverlaySuspend
-	stub fdFadeOverlayResumeStub, fdFadeOverlayResume
-	stub fdEffectStartBlankOverlayStub, fdEffectStartBlankOverlay
-	stub fdBlankOverlaySuspendStub, fdBlankOverlaySuspend
-	stub fdBlankOverlayResumeStub, fdBlankOverlayResume
-	stub fdPsynergyRunHandlerStub, fdPsynergyRunHandler
-	stub fdPsynergyLoadResourcesStub, fdPsynergyLoadResources
-	stub fdPsynergySetupActorPairStub, fdPsynergySetupActorPair
-	stub fdBattleEffectStopMainActorStub, fdBattleEffectStopMainActor
-	stub fdPsynergyEndStub, fdPsynergyEnd
-	stub fdPsynergyStartCastStub, fdPsynergyStartCast
-	stub fdPsynergyFadeToCastColorStub, fdPsynergyFadeToCastColor
-	stub fdPsynergyFadeFromCastColorStub, fdPsynergyFadeFromCastColor
-	stub fdScriptEndAllLastingPsynergyStub, fdScriptEndAllLastingPsynergy
-	stub fdScriptEndLastingPsynergyStub, fdScriptEndLastingPsynergy
-	stub fdPsynergyStartMindReadWaveStub, fdPsynergyStartMindReadWave
-	stub fdPsynergyStopMindReadWaveStub, fdPsynergyStopMindReadWave
-	stub fdPsynergyGreyMindReadPaletteStub, fdPsynergyGreyMindReadPalette
-	stub fdPsynergyRestoreMindReadPaletteStub, fdPsynergyRestoreMindReadPalette
-	stub fdHasPsynergyCueStub, fdHasPsynergyCue
-	stub fdHasItemCueStub, fdHasItemCue
-	stub fdSpriteShareVRAMCacheEntryStub, fdSpriteShareVRAMCacheEntry
-	stub fdBattleBackgroundGetSelectedStub, fdBattleBackgroundGetSelected
-	stub fdEffectSpawnMoveHandStub, fdEffectSpawnMoveHand
-	stub fdEffectGrowHandAndWaitStub, fdEffectGrowHandAndWait
-	stub fdEffectBurstHandStub, fdEffectBurstHand
-	stub fdPartyAddPpStub, fdPartyAddPp
-	stub fdPartyAddHpStub, fdPartyAddHp
-	stub fdResourceTableCountFreeBlocksStub, fdResourceTableCountFreeBlocks
-	stub fdYesNoAskStub, fdYesNoAsk
-	stub fdEncounterGetFormationAtSlotStub, fdEncounterGetFormationAtSlot
-	stub fdEncounterGetDjinnFormationStub, fdEncounterGetDjinnFormation
-	stub gmPlayMusicStub, gmPlayMusic
-	stub fdChooseMusicStub, fdChooseMusic
-	stub fdDjinnJoinPartyStub, fdDjinnJoinParty
-	stub fdParticleUpdateStub, fdParticleUpdate
-	stub fdParticleHasPendingTargetStub, fdParticleHasPendingTarget
-	stub fdParticleSetPosStub, fdParticleSetPos
-	stub fdParticleSetAnimationStub, fdParticleSetAnimation
-	stub fdParticleSetCallbackStub, fdParticleSetCallback
-	stub fdParticleInitStub, fdParticleInit
-	stub fdEffectClearOwnedSlotStub, fdEffectClearOwnedSlot
-	stub fdCameraWorldToScreenStub, fdCameraWorldToScreen
-	stub fdSpeakerGetVoiceStub, fdSpeakerGetVoice
-	stub fdPartyClearUnusableShortcutsStub, fdPartyClearUnusableShortcuts
-	stub fdEffectInitSlotsStub, fdEffectInitSlots
-	stub fdEffectReleaseSlotsStub, fdEffectReleaseSlots
-	stub fdActorLaunchFromLeaderStub, fdActorLaunchFromLeader
-	stub fdActorWalkByByIdStub, fdActorWalkByById
-	stub fdActorWalkByAndWaitByIdStub, fdActorWalkByAndWaitById
-	stub fdActorWatchAndSetScriptStub, fdActorWatchAndSetScript
-	stub fdPsynergyHaltActorStub, fdPsynergyHaltActor
-	stub fdPsynergyResumeHaltedActorStub, fdPsynergyResumeHaltedActor
-	stub fdActorFindBySpriteStub, fdActorFindBySprite
-	stub fdActorGetSpriteByIdStub, fdActorGetSpriteById
-	stub fdActorTableSnapshotStub, fdActorTableSnapshot
-	stub fdActorRestoreStub, fdActorRestore
-	stub fdWorldMapStartZoomStub, fdWorldMapStartZoom
-	stub fdScriptWaitForZoomTransitionStub, fdScriptWaitForZoomTransition
-	stub fdAreaGetNameIndexStub, fdAreaGetNameIndex
-	stub fdPairTableFindStub, fdPairTableFind
-	stub fdPairTableFindAndIgnoreStub, fdPairTableFindAndIgnore
-	stub fdPairTableFindCopyStub, fdPairTableFindCopy
-	stub fdHeadingShowStub, fdHeadingShow
-	stub fdScriptWaitTwoSecondsOrPressStub, fdScriptWaitTwoSecondsOrPress
-	stub fdHeadingCloseStub, fdHeadingClose
-	stub fdActorSetMovementTypeStub, fdActorSetMovementType
-	stub fdQueueMusicStub, fdQueueMusic
-	stub fdScriptNoOperationStub, fdScriptNoOperation
-	stub fdPlayQueuedMusicStub, fdPlayQueuedMusic
-	stub fdActorReservedNoOperationStub, fdActorReservedNoOperation
-	stub fdRopeInitStub, fdRopeInit
-	stub fdRopeTieStub, fdRopeTie
-	stub fdRopeCoilStub, fdRopeCoil
-	stub fdRopeLashStub, fdRopeLash
-	stub fdRopeUntieStub, fdRopeUntie
-	stub fdTightropeInitStub, fdTightropeInit
-	stub fdTightropePlaceStub, fdTightropePlace
-	stub fdRopeGetStateStub, fdRopeGetState
-	stub fdRopePlaceStub, fdRopePlace
-	stub fdWorldMapPlacesGetTableStub, fdWorldMapPlacesGetTable
-	stub fdFlagBlockPlaceAllStub, fdFlagBlockPlaceAll
-	stub fdFlagBlockPlaceAllMarkingEdgesStub, fdFlagBlockPlaceAllMarkingEdges
-	stub fdFlagBlockApplyFlagsStub, fdFlagBlockApplyFlags
-	stub fdActorGetMetatileIndexStub, fdActorGetMetatileIndex
-	stub fdActorPlaceBlocksStub, fdActorPlaceBlocks
-	stub fdActorLiftTargetBlockStub, fdActorLiftTargetBlock
-	stub fdActorPlaceMovedBlockStub, fdActorPlaceMovedBlock
-	stub fdMapShapeFindOrAddStub, fdMapShapeFindOrAdd
-	stub fdActorFindAtMetatileStub, fdActorFindAtMetatile
-	stub fdLeaderCanPushObjectAheadStub, fdLeaderCanPushObjectAhead
-	stub fdLeaderPushObjectAheadStub, fdLeaderPushObjectAhead
-	stub fdLeaderFindActorAheadStub, fdLeaderFindActorAhead
-	stub fdActorSpawnStub, fdActorSpawn
-	stub fdTileCopiesCopyTouchedMetatilesStub, fdTileCopiesCopyTouchedMetatiles
-	stub fdMapGridIsSandMetatileStub, fdMapGridIsSandMetatile
-	stub fdMapGridIsClimbableMetatileStub, fdMapGridIsClimbableMetatile
-	stub fdPartyGetLeaderActorStub, fdPartyGetLeaderActor
-	stub fdHangingVinePlaceStub, fdHangingVinePlace
-	stub fdHangingVineHangStub, fdHangingVineHang
-	stub fdHangingVineSwingStub, fdHangingVineSwing
-	stub fdExitPrepareActorAnimationStub, fdExitPrepareActorAnimation
-	stub fdActorAppearInSparksStub, fdActorAppearInSparks
-	stub fdActorSetSpriteRotationByIdStub, fdActorSetSpriteRotationById
-	stub fdActorFallOverByIdStub, fdActorFallOverById
-	stub fdActorFallOverWithAnimationByIdStub, fdActorFallOverWithAnimationById
-	stub fdEffectSpriteInitStub, fdEffectSpriteInit
-	stub fdEffectSpriteDrawStub, fdEffectSpriteDraw
-	stub fdEffectSpriteDrawAtWorldPosStub, fdEffectSpriteDrawAtWorldPos
-	stub fdBattleEffectStepVector2Stub, fdBattleEffectStepVector2
-	stub fdBattleEffectStepVector3Stub, fdBattleEffectStepVector3
-	stub fdActorGetSpritePriorityStub, fdActorGetSpritePriority
-	stub fdActorGetSpriteDepthStub, fdActorGetSpriteDepth
-	stub fdStartColorTransitionStub, fdStartColorTransition
-	stub fdStartPaletteTransitionStub, fdStartPaletteTransition
-	stub fdBattleEffectStartArcEffectStub, fdBattleEffectStartArcEffect
-	stub fdBattleEffectEndArcEffectStub, fdBattleEffectEndArcEffect
-	stub fdBattleEffectWaitForArcGroupsStub, fdBattleEffectWaitForArcGroups
-	stub fdBattleEffectSetObjectUpdateModeStub, fdBattleEffectSetObjectUpdateMode
-@ Why assembly: 8-byte stubs: ldr r4, the target's word, bx r4.
-	stub fdActorCheckBlockedStub, fdActorCheckBlocked
-	stub fdMapGridGetMetatileBehaviorStub, fdMapGridGetMetatileBehavior
-	stub fdMapGridGetMetatileAttributesAtStub, fdMapGridGetMetatileAttributesAt
-	stub fdMapGridSetMetatileBehaviorStub, fdMapGridSetMetatileBehavior
-	stub fdMapGridSetMetatileAttributesAtStub, fdMapGridSetMetatileAttributesAt
-	stub fdMapGridSetMetatileAttributeBitsAtStub, fdMapGridSetMetatileAttributeBitsAt
-	stub fdMapGridClearAttributeBBitsAtStub, fdMapGridClearAttributeBBitsAt
-	stub fdActorShowItemIconByIdStub, fdActorShowItemIconById
-	stub fdTightropeReleaseStub, fdTightropeRelease
-	stub fdTightropeSettleStub, fdTightropeSettle
-	stub fdActorTakeLeaderLayerStub, fdActorTakeLeaderLayer
-	stub fdActorDepartInRingStub, fdActorDepartInRing
-	stub fdActorArriveInRingStub, fdActorArriveInRing
-	stub fdScoopDropFromHandStub, fdScoopDropFromHand
-	stub fdScriptShowMessageAndOfferScoopStub, fdScriptShowMessageAndOfferScoop
-	stub fdFadeOverlayFillTilesStub, fdFadeOverlayFillTiles
-	stub fdEffectSpriteInitWithFadeOverlayStub, fdEffectSpriteInitWithFadeOverlay
-	stub fdEffectSpriteDrawAtWorldXYZStub, fdEffectSpriteDrawAtWorldXYZ
-	.global fdEffectSpriteInitWithFadeOverlayBlendedStub
-	.thumb_func
-fdEffectSpriteInitWithFadeOverlayBlendedStub:
-	ldr r4, [pc, #0]
-	bx r4
-	.4byte fdEffectSpriteInitWithFadeOverlayBlended
-	stub fdActorCycleSpriteColorsStub, fdActorCycleSpriteColors
-@ Why assembly: 8-byte stubs: ldr r4, the target's word, bx r4.
-	.global fdActorPlaySoundInViewStub
-	.thumb_func
-fdActorPlaySoundInViewStub:
-	ldr r4, [pc, #0]
-	bx r4
-	.4byte fdActorPlaySoundInView
-	stub fdCycloneCopyTouchedMetatilesStub, fdCycloneCopyTouchedMetatiles
-	.global fdTeleportPlayWhirlStub
-	.thumb_func
-fdTeleportPlayWhirlStub:
-	ldr r4, [pc, #0]
-	bx r4
-	.4byte fdTeleportPlayWhirl
-	stub fdTeleportPlaySparksAndFadeStub, fdTeleportPlaySparksAndFade
-	.global fdTeleportPlaySparksStub
-	.thumb_func
-fdTeleportPlaySparksStub:
-	ldr r4, [pc, #0]
-	bx r4
-	.4byte fdTeleportPlaySparks
-	stub fdActorWatchActorStub, fdActorWatchActor
-	stub fdActorResetTargetsAndVelocityStub, fdActorResetTargetsAndVelocity
-	stub fdExitStartStairsUpStub, fdExitStartStairsUp
-	stub fdExitStartStairsDownStub, fdExitStartStairsDown
-	stub fdMotesStartStub, fdMotesStart
-	stub fdWeatherStartRainStub, fdWeatherStartRain
-	stub fdWeatherStopRainStub, fdWeatherStopRain
-	stub fdSummonTabletPlayRunesStub, fdSummonTabletPlayRunes
-	stub fdScriptCountAnswerStub, fdScriptCountAnswer
-	stub fdWorldMapSetReturnForSceneStub, fdWorldMapSetReturnForScene
-	stub fdWorldMapSetReturnLeavingSceneStub, fdWorldMapSetReturnLeavingScene
-	stub fdMadPlantLeapAtLeaderStub, fdMadPlantLeapAtLeader
-	stub fdScreenTransitionIsScanlineActiveStub, fdScreenTransitionIsScanlineActive
-	stub fdPartyCheckItemLimitStub, fdPartyCheckItemLimit
-	stub fdFindCueStub, fdFindCue
-	stub fdPaletteFadePackTargetStub, fdPaletteFadePackTarget
-	stub fdPaletteFadeLoadPaletteStub, fdPaletteFadeLoadPalette
+	export_stub fdModeRun
+	export_stub gmMainRoutineRun
+	export_stub fdScriptWait
+	export_stub fdScriptStart
+	export_stub fdScriptEnd
+	export_stub fdScriptResetLeaderAndWait
+	export_stub fdScriptSpawnActorsAfterLast
+	export_stub fdAssignViewFlags
+	export_stub fdScriptSetSceneCues
+	export_stub fdScriptAddPartyMember
+	export_stub fdScriptAddTwoPartyMembers
+	export_stub fdPartyRemoveMemberRestored
+	export_stub fdPartyInventoryGiveItem
+	export_stub fdInventoryTryAddAndReturnMember
+	export_stub fdScriptAskYesNoWithActorAnimation
+	export_stub fdScriptPickUpItem
+	export_stub fdPartyLearnAbility
+	export_stub fdActorGetById
+	export_stub fdActorReleaseById
+	export_stub fdActorSetSpeedParams
+	export_stub fdActorSetMovementTypeById
+	export_stub fdActorWaitForScriptEndById
+	export_stub fdActorStop
+	export_stub fdActorSetMovementTypeAndWaitById
+	export_stub fdActorSetDestinationById
+	export_stub fdActorMoveToAndWaitById
+	export_stub fdActorWalkToById
+	export_stub fdActorWalkToAndWaitById
+	export_stub fdActorCenterOnColumn
+	export_stub fdActorSetDestinationOffsetById
+	export_stub fdActorWaitForMoveById
+	export_stub fdActorSetHorizontalPosWithTerrain
+	export_stub fdActorSetHorizontalPosAndAngleWithTerrain
+	export_stub fdActorSetPosWithTerrain
+	export_stub fdActorPlaceOnActor
+	export_stub fdActorSetAnimationById
+	export_stub fdActorSetAnimationSpeedById
+	export_stub fdActorSetAnimationAndWait
+	export_stub fdActorWaitForAnimationChange
+	export_stub fdActorJump
+	export_stub fdActorStartRepeatedMotion
+	export_stub fdActorRunRepeatedMotion
+	export_stub fdActorJumpDownLedge
+	export_stub fdActorFaceActorById
+	export_stub fdActorTurnToFaceEachOther
+	export_stub fdActorConfigureSpriteColor
+	export_stub fdActorSetSpriteColor
+	export_stub fdActorWatchAndStartScript
+	export_stub fdScriptSetMessageId
+	export_stub fdMessageShowAtActor
+	export_stub fdMessageShowAtActorAndWait
+	export_stub fdScriptShowMessageThenWait
+	export_stub fdScriptShowMessageAndWait
+	export_stub fdScriptAskYesNoAndShowResponse
+	export_stub fdScriptNoOperationUpdate
+	export_stub fdScriptShowSpeakerMessage
+	export_stub fdScriptForwardShowMessageAtPos
+	export_stub fdScriptShowMessageAtPos
+	export_stub fdActorFaceDirectionById
+	export_stub fdActorFaceDirectionAndRefreshById
+	export_stub fdActorClearDestinationAndStand
+	export_stub fdActorClosePortrait
+	export_stub fdScriptShowTwoMessagesAndWait
+	export_stub fdMessageSetVoiceFromActor
+	export_stub fdActorSetSpritePriority
+	export_stub fdActorDisableById
+	export_stub fdActorShowEmoteById
+	export_stub fdEffectSetAttached
+	export_stub fdActorCopyGraphics
+	export_stub fdCameraFollowActor
+	export_stub fdCameraSetSpeedParams
+	export_stub fdCameraMoveWithinMapBounds
+	export_stub fdCameraWaitForArrival
+	export_stub fdCameraMoveToActorById
+	export_stub fdCameraMoveToActor
+	export_stub fdCameraGetActor
+	export_stub fdMapGridSetCameraBounds
+	export_stub fdScriptSetDestination
+	export_stub fdScriptSetRestartPoint
+	export_stub fdScriptSetExitRequest
+	export_stub fdRequestBattleFromEncounterTable
+	export_stub fdRequestDjinnBattle
+	export_stub fdScriptSetAfterBattleDestination
+	export_stub fdScriptSetDefeatDestination
+	export_stub fdScriptLeaveFor
+	export_stub fdActorGetScreenPos
+	export_stub fdActorGetCueMetatileAheadOfCurrent
+	export_stub fdPartyGetCharacterSprite
+	export_stub fdFindNearbyTalkTarget
+	export_stub fdPsynergySteerPushedTarget
+	export_stub fdPsynergyStartCloak
+	export_stub fdFindNearbyPsynergyTarget
+	export_stub fdTryJumpForward
+	export_stub fdClimbDown
+	export_stub fdClimbUp
+	export_stub fdLeaderStopMoving
+	export_stub fdGroundParticlesStart
+	export_stub fdWeatherStartLightning
+	export_stub fdWeatherStopLightning
+	export_stub fdWeatherLastLightning
+	export_stub fdWeatherResumeLightning
+	export_stub fdWeatherStartLightningFlash
+	export_stub fdRisingParticlesStart
+	export_stub fdEffectInitSparkles
+	export_stub fdScreenTransitionStartWindowHeld
+	export_stub fdScreenTransitionStartDissolveHeld
+	export_stub fdScreenTransitionStart
+	export_stub fdScreenTransitionFinish
+	export_stub fdScreenTransitionHideBackgrounds
+	export_stub fdTalkToActor
+	export_stub fdPaletteFadeInit
+	export_stub fdPaletteFadeSetTarget
+	export_stub fdPaletteFadeSetSource
+	export_stub fdPaletteFadeCalculateSteps
+	export_stub fdPaletteFadeStartInterpolation
+	export_stub fdPaletteFadeRelease
+	export_stub fdPaletteFadeSetBackdrop
+	export_stub fdScriptStartScreenTransition
+	export_stub fdScriptFinishScreenTransition
+	export_stub fdScriptWaitTransitionTicks
+	export_stub fdLineScrollInitWave
+	export_stub fdLineScrollStop
+	export_stub fdChestOpenAndShowItem
+	export_stub fdItemDisplayShowPicture
+	export_stub fdItemDisplayShowItem
+	export_stub fdTreasureSpotGetActor
+	export_stub fdTreasureSpotOpenChest
+	export_stub fdTreasureSpotCloseChest
+	export_stub fdTreasureSpotShowOpened
+	export_stub fdTreasureSpotSetActorPos
+	export_stub fdTreasureSpotRemove
+	export_stub fdTreasureSpotMoveLeaderAway
+	export_stub fdActorSetWideSprite
+	export_stub fdActorReturnHome
+	export_stub fdWorldMapFreeze
+	export_stub fdWorldMapReloadPendingAreaGraphics
+	export_stub fdActorResetForLeader
+	export_stub fdScriptSpawnActorTable
+	export_stub fdActorReleaseAtIndex
+	export_stub fdActorLookup
+	export_stub fdScenePointGetPos
+	export_stub fdEffectStartFadeOverlay
+	export_stub fdFadeOverlaySuspend
+	export_stub fdFadeOverlayResume
+	export_stub fdEffectStartBlankOverlay
+	export_stub fdBlankOverlaySuspend
+	export_stub fdBlankOverlayResume
+	export_stub fdPsynergyRunHandler
+	export_stub fdPsynergyLoadResources
+	export_stub fdPsynergySetupActorPair
+	export_stub fdBattleEffectStopMainActor
+	export_stub fdPsynergyEnd
+	export_stub fdPsynergyStartCast
+	export_stub fdPsynergyFadeToCastColor
+	export_stub fdPsynergyFadeFromCastColor
+	export_stub fdScriptEndAllLastingPsynergy
+	export_stub fdScriptEndLastingPsynergy
+	export_stub fdPsynergyStartMindReadWave
+	export_stub fdPsynergyStopMindReadWave
+	export_stub fdPsynergyGreyMindReadPalette
+	export_stub fdPsynergyRestoreMindReadPalette
+	export_stub fdHasPsynergyCue
+	export_stub fdHasItemCue
+	export_stub fdSpriteShareVRAMCacheEntry
+	export_stub fdBattleBackgroundGetSelected
+	export_stub fdEffectSpawnMoveHand
+	export_stub fdEffectGrowHandAndWait
+	export_stub fdEffectBurstHand
+	export_stub fdPartyAddPp
+	export_stub fdPartyAddHp
+	export_stub fdResourceTableCountFreeBlocks
+	export_stub fdYesNoAsk
+	export_stub fdEncounterGetFormationAtSlot
+	export_stub fdEncounterGetDjinnFormation
+	export_stub gmPlayMusic
+	export_stub fdChooseMusic
+	export_stub fdDjinnJoinParty
+	export_stub fdParticleUpdate
+	export_stub fdParticleHasPendingTarget
+	export_stub fdParticleSetPos
+	export_stub fdParticleSetAnimation
+	export_stub fdParticleSetCallback
+	export_stub fdParticleInit
+	export_stub fdEffectClearOwnedSlot
+	export_stub fdCameraWorldToScreen
+	export_stub fdSpeakerGetVoice
+	export_stub fdPartyClearUnusableShortcuts
+	export_stub fdEffectInitSlots
+	export_stub fdEffectReleaseSlots
+	export_stub fdActorLaunchFromLeader
+	export_stub fdActorWalkByById
+	export_stub fdActorWalkByAndWaitById
+	export_stub fdActorWatchAndSetScript
+	export_stub fdPsynergyHaltActor
+	export_stub fdPsynergyResumeHaltedActor
+	export_stub fdActorFindBySprite
+	export_stub fdActorGetSpriteById
+	export_stub fdActorTableSnapshot
+	export_stub fdActorRestore
+	export_stub fdWorldMapStartZoom
+	export_stub fdScriptWaitForZoomTransition
+	export_stub fdAreaGetNameIndex
+	export_stub fdPairTableFind
+	export_stub fdPairTableFindAndIgnore
+	export_stub fdPairTableFindCopy
+	export_stub fdHeadingShow
+	export_stub fdScriptWaitTwoSecondsOrPress
+	export_stub fdHeadingClose
+	export_stub fdActorSetMovementType
+	export_stub fdQueueMusic
+	export_stub fdScriptNoOperation
+	export_stub fdPlayQueuedMusic
+	export_stub fdActorReservedNoOperation
+	export_stub fdRopeInit
+	export_stub fdRopeTie
+	export_stub fdRopeCoil
+	export_stub fdRopeLash
+	export_stub fdRopeUntie
+	export_stub fdTightropeInit
+	export_stub fdTightropePlace
+	export_stub fdRopeGetState
+	export_stub fdRopePlace
+	export_stub fdWorldMapPlacesGetTable
+	export_stub fdFlagBlockPlaceAll
+	export_stub fdFlagBlockPlaceAllMarkingEdges
+	export_stub fdFlagBlockApplyFlags
+	export_stub fdActorGetMetatileIndex
+	export_stub fdActorPlaceBlocks
+	export_stub fdActorLiftTargetBlock
+	export_stub fdActorPlaceMovedBlock
+	export_stub fdMapShapeFindOrAdd
+	export_stub fdActorFindAtMetatile
+	export_stub fdLeaderCanPushObjectAhead
+	export_stub fdLeaderPushObjectAhead
+	export_stub fdLeaderFindActorAhead
+	export_stub fdActorSpawn
+	export_stub fdTileCopiesCopyTouchedMetatiles
+	export_stub fdMapGridIsSandMetatile
+	export_stub fdMapGridIsClimbableMetatile
+	export_stub fdPartyGetLeaderActor
+	export_stub fdHangingVinePlace
+	export_stub fdHangingVineHang
+	export_stub fdHangingVineSwing
+	export_stub fdExitPrepareActorAnimation
+	export_stub fdActorAppearInSparks
+	export_stub fdActorSetSpriteRotationById
+	export_stub fdActorFallOverById
+	export_stub fdActorFallOverWithAnimationById
+	export_stub fdEffectSpriteInit
+	export_stub fdEffectSpriteDraw
+	export_stub fdEffectSpriteDrawAtWorldPos
+	export_stub fdBattleEffectStepVector2
+	export_stub fdBattleEffectStepVector3
+	export_stub fdActorGetSpritePriority
+	export_stub fdActorGetSpriteDepth
+	export_stub fdStartColorTransition
+	export_stub fdStartPaletteTransition
+	export_stub fdBattleEffectStartArcEffect
+	export_stub fdBattleEffectEndArcEffect
+	export_stub fdBattleEffectWaitForArcGroups
+	export_stub fdBattleEffectSetObjectUpdateMode
+	export_stub fdActorCheckBlocked
+	export_stub fdMapGridGetMetatileBehavior
+	export_stub fdMapGridGetMetatileAttributesAt
+	export_stub fdMapGridSetMetatileBehavior
+	export_stub fdMapGridSetMetatileAttributesAt
+	export_stub fdMapGridSetMetatileAttributeBitsAt
+	export_stub fdMapGridClearAttributeBBitsAt
+	export_stub fdActorShowItemIconById
+	export_stub fdTightropeRelease
+	export_stub fdTightropeSettle
+	export_stub fdActorTakeLeaderLayer
+	export_stub fdActorDepartInRing
+	export_stub fdActorArriveInRing
+	export_stub fdScoopDropFromHand
+	export_stub fdScriptShowMessageAndOfferScoop
+	export_stub fdFadeOverlayFillTiles
+	export_stub fdEffectSpriteInitWithFadeOverlay
+	export_stub fdEffectSpriteDrawAtWorldXYZ
+	export_stub fdEffectSpriteInitWithFadeOverlayBlended
+	export_stub fdActorCycleSpriteColors
+	export_stub fdActorPlaySoundInView
+	export_stub fdCycloneCopyTouchedMetatiles
+	export_stub fdTeleportPlayWhirl
+	export_stub fdTeleportPlaySparksAndFade
+	export_stub fdTeleportPlaySparks
+	export_stub fdActorWatchActor
+	export_stub fdActorResetTargetsAndVelocity
+	export_stub fdExitStartStairsUp
+	export_stub fdExitStartStairsDown
+	export_stub fdMotesStart
+	export_stub fdWeatherStartRain
+	export_stub fdWeatherStopRain
+	export_stub fdSummonTabletPlayRunes
+	export_stub fdScriptCountAnswer
+	export_stub fdWorldMapSetReturnForScene
+	export_stub fdWorldMapSetReturnLeavingScene
+	export_stub fdMadPlantLeapAtLeader
+	export_stub fdScreenTransitionIsScanlineActive
+	export_stub fdPartyCheckItemLimit
+	export_stub fdFindCue
+	export_stub fdPaletteFadePackTarget
+	export_stub fdPaletteFadeLoadPalette

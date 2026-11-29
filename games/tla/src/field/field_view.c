@@ -26,8 +26,7 @@ typedef enum TERRAIN_BEHAVIOR_ROWS
 enum
 {
     AIRS_ROCK_DESERT_REGION     = 12, // the desert round Air's Rock
-    // the sandy shore north of Shaman Village
-    SHAMAN_VILLAGE_SANDS_REGION = 15,
+    SHAMAN_VILLAGE_SANDS_REGION = 15, // the sandy shore north of Shaman Village
     PROX_BLIZZARD_REGION        = 36, // the snow round Prox
     SNOWFIELD_REGION_FIRST      = 41  // and every region after it
 };

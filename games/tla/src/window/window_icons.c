@@ -22,8 +22,7 @@ typedef enum ICON_MARK
 {
     ICON_MARK_EQUIPPED = 0, // the E of an item equipped
     ICON_MARK_BROKEN   = 1, // the cross of a broken item
-    // The phi of an equipped item that cannot be removed (ICON_CURSED)
-    ICON_MARK_ARTIFACT = 2
+    ICON_MARK_ARTIFACT = 2  // The phi of an equipped item that cannot be removed (ICON_CURSED)
 } ICON_MARK;
 
 // IconDigitPointers: the digits 0 to 9, then the tens 10 to 30 from this entry.

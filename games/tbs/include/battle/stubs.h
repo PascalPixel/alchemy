@@ -4,6 +4,10 @@
 // The battle module's stub calls: running a battle, its camera and background, and how its units
 // move.
 
+#include "types.h"
+
+struct ACTOR;
+struct BATTLE_OBJECT;
 struct SCREEN_POINT;
 
 void   btDebugBattleRunMenuStub(void);

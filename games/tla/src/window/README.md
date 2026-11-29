@@ -40,23 +40,23 @@ debug screens. For the conceptual architecture, see
 
 ![The Pause menu in Daila opens Save your quest, selects slot 1, and confirms Your game was saved](https://alchemy.pascalpixel.com/tla/guides/window/save.gif)
 
-`screens_pause_menu.c` and `window_settings_menu.c` implement Save, Sleep, and
-global Settings, with every box sharing one palette. Two game flags let
-restricted scenes block saving (`Cannot save here` or
-`This is no place for that!`). `screens_save.c` lists all three slots from
-compact summary headers without reading full 12 KB save slots (see
-[System library](../system/README.md#saving-and-flash) for flash write safety).
+`window_settings_menu.c` implements the Pause menu (Save, Sleep, and Settings),
+with every box sharing one palette. Two game flags let restricted scenes block
+saving (`Cannot save here` or `This is no place for that!`). `screens_save.c`
+lists all three slots from compact summary headers without reading full 12 KB
+save slots (see [System library](../system/README.md#saving-and-flash) for flash
+write safety).
 
 ## File map
 
-| File(s)                                                                                                    | Role                                                                                           |
-| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `window.c`, `window_internal.h`                                                                            | Parent translation unit `#include`ing the `window_*.c` parts below in ROM order                |
-| `window_windows.c`, `window_borders.c`, `window_icons.c`, `window_sprites.c`                               | Window lifecycle, zoom borders, icons, portraits, and cursor sprites                           |
-| `window_decode.c`, `window_messages.c`, `window_typing.c`, `window_measure.c`                              | Context-Huffman decoding, message queue, per-tick typing, and line measurement                 |
-| `window_glyphs.c`, `window_text_tiles.c`, `window_selection.c`, `window_shortcuts.c`, `window_debug.c`     | Glyph blitting, tile-strip text, selectors, shortcuts, and debug window helpers                |
-| `screens_pause_menu.c`, `window_settings_menu.c`, `screens_save.c`                                         | Pause menu, save-lock flag checks, Settings, Save workflow, and File Screen summaries          |
-| `screens.c`, `screens_internal.h`, `screens_battle_*.c`                                                    | Shared battle menus (command row, Psynergy, Djinn, Item, Summon, preview, reserves, and more)  |
-| `screens_party_status.c`, `screens_name_entry.c`, `screens_icon_menu.c`, `screens_debug_*.c`               | Party status, name entry, icon menus, joined and link timers, and scene and flag debug editors |
-| `message_decode.s`, `glyph_arm.c`, `window_spans.c`, `decompress_4bpp*.s`, `expand_*.s`, `lookup_symbol.s` | Fast ARM and assembly Huffman decoding, span drawing, and 1bpp-to-4bpp glyph blitting          |
-| `articles.c`, `counted_nouns.c`, `item_genders.c`, `text_speed.c`, `keyboard*.tsv`, `progress*.png`        | European grammar tables, text speeds, localized keyboards, progress bars, and `stubs.s`        |
+| File(s)                                                                                                | Role                                                                                           |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `window.c`, `window_internal.h`                                                                        | Parent translation unit `#include`ing the `window_*.c` parts below in ROM order                |
+| `window_windows.c`, `window_borders.c`, `window_icons.c`, `window_sprites.c`                           | Window lifecycle, zoom borders, icons, portraits, and cursor sprites                           |
+| `window_decode.c`, `window_messages.c`, `window_typing.c`, `window_measure.c`                          | Context-Huffman decoding, message queue, per-tick typing, and line measurement                 |
+| `window_glyphs.c`, `window_text_tiles.c`, `window_selection.c`, `window_shortcuts.c`, `window_debug.c` | Glyph blitting, tile-strip text, selectors, shortcuts, and debug window helpers                |
+| `window_settings_menu.c`, `screens_save.c`                                                             | Pause menu, save-lock flag checks, Settings, Save workflow, and File Screen summaries          |
+| `screens.c`, `screens_internal.h`, `screens_battle_*.c`                                                | Shared battle menus (command row, Psynergy, Djinn, Item, Summon, preview, reserves, and more)  |
+| `screens_party_status.c`, `screens_name_entry.c`, `screens_icon_menu.c`, `screens_debug.c`             | Party status, name entry, icon menus, joined and link timers, and scene and flag debug editors |
+| `message_decode.s`, `glyph_arm.c`, `window_spans.c`, `decompress_4bpp.s`, `expand_*.s`                 | Fast ARM and assembly Huffman decoding, span drawing, and 1bpp-to-4bpp glyph blitting          |
+| `articles.c`, `counted_nouns.c`, `item_genders.c`, `message_speed.c`, `keyboard*.tsv`, `progress*.png` | European grammar tables, text speeds, localized keyboards, progress bars, and `stubs.s`        |

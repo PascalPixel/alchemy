@@ -4,10 +4,10 @@
 // The main-image headers that declare the functions scene overlays import, for the overlays that
 // call them outside script.h.
 
+#include "fixed_math.h"
 #include "types.h"
 #include "field/field.h"
 #include "menu/menu.h"
-#include "scene/lemurian_ship_ripple.h"
 #include "shop/shop.h"
 
 struct FIELD_POS;

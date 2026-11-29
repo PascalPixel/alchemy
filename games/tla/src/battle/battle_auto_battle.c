@@ -17,14 +17,14 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION_RECORD *entries)
 
     // The party's actions.
     partyCount = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, unitIds);
-    // DEAD: syUnitGet's results are not used; the ROM keeps the calls.
+    // DEAD: gmUnitGet's results are not used; the ROM keeps the calls.
     for (index = 0; index != PARTY_BATTLE_SIZE; index++)
-        syUnitGet(index);
+        gmUnitGet(index);
     for (index = 0; index < partyCount; index++)
     {
         Sint32 unitId   = unitIds[index];
 
-        unit            = syUnitGet(unitId);
+        unit            = gmUnitGet(unitId);
         entry           = &entries[index];
         entry->unitId   = unitId;
         entry->priority = unit->agility;
@@ -41,7 +41,7 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION_RECORD *entries)
     {
         Sint32 unitId   = unitIds[index];
 
-        unit            = syUnitGet(unitId);
+        unit            = gmUnitGet(unitId);
         entry->unitId   = unitId;
         entry->priority = unit->agility >> 1;
         if (entry->priority != 0)
@@ -106,7 +106,7 @@ Sint32 btAutoBattleRunAction(BATTLE_ACTION_RECORD *action)
     UNIT                    *actor;
 
     unitId = action->unitId;
-    actor  = syUnitGet(unitId);
+    actor  = gmUnitGet(unitId);
     if (actor->hp == 0)
         return -1;
 
@@ -199,7 +199,7 @@ Sint32 btAutoBattleShowDefend(Sint16 *action)
     UNIT  *unit;
 
     objectId = *action;
-    unit     = syUnitGet(objectId);
+    unit     = gmUnitGet(objectId);
     if (btObjectIsValidId(objectId) < 0)
     {
         return -1;
@@ -286,7 +286,7 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION_RECORD *action)
         for (index = 0; livingCount != count; index++)
         {
             Uint32 unit = index + FIRST_ENEMY_UNIT;
-            if (syUnitGet(unit)->hp > 0)
+            if (gmUnitGet(unit)->hp > 0)
                 visibleUnits[livingCount++] = unit;
         }
     }
@@ -295,7 +295,7 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION_RECORD *action)
         Uint32 count = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, visibleUnits);
         for (index = 0; livingCount != count; index++)
         {
-            if (syUnitGet(index)->hp > 0)
+            if (gmUnitGet(index)->hp > 0)
                 visibleUnits[livingCount++] = index;
         }
     }
@@ -357,10 +357,10 @@ UNUSED Sint32 btAutoBattleRunApproachAttack(BATTLE_ACTION_RECORD *action)
     if (btObjectIsValidId(state.actors[0]) < 0)
         return -1;
 
-    // DEAD: syUnitGet's results are not used; the ROM keeps the calls. The roll only advances the
+    // DEAD: gmUnitGet's results are not used; the ROM keeps the calls. The roll only advances the
     // random number generator.
-    syUnitGet(state.actor);
-    syUnitGet(state.actors[0]);
+    gmUnitGet(state.actor);
+    gmUnitGet(state.actors[0]);
     syRandom();
     mnMessageArgumentPushStub(state.actor, MESSAGE_ARGUMENT_ACTOR);
     mnBattleMessageShowAndWaitStub((Sint32)MsgActorAttacks);
@@ -482,7 +482,7 @@ UNUSED void btAutoBattleApplyDamage(Uint32 unitId, Sint32 damage, Sint32 showMsg
         context[3] = 0;
     }
 
-    character      = syUnitGet(unitId);
+    character      = gmUnitGet(unitId);
     character->hp -= damage;
     if (character->hp < 0)
         character->hp = 0;
@@ -537,7 +537,7 @@ void btMotionPlayFall(Sint32 unitId)
     SPR           *animation;
     SPR_ANIMATION *entry;
 
-    if (syUnitGet(unitId)->hp <= 0)
+    if (gmUnitGet(unitId)->hp <= 0)
     {
         animation = btObjectGet(unitId)->object->records;
         fdSpriteStartAnimationStub(animation, POSE_DAMAGE);
@@ -563,7 +563,7 @@ Sint32 btAbilityReplaceDefeated(const BATTLE_ACTION_RECORD *action)
     Sint32 livingCount;
 
     targetId = action->target;
-    if (syUnitGet(targetId)->hp != 0)
+    if (gmUnitGet(targetId)->hp != 0)
     {
         return targetId;
     }

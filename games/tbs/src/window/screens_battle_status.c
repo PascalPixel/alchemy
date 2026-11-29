@@ -54,11 +54,15 @@ typedef struct STAT_CURSOR
     Sint8  groupPositions[5];
     // The help shown (BATTLE_SUMMARY_HELP). It decides the group.
     Sint32 helpEntry;
-    Sint32 drawnHelpEntry; // the help drawn last; a change redraws the help
-    Sint32 group;          // STATUS_CURSOR_ group
-    Sint32 groupSize;      // how many stops the group has
-    Sint32 column;         // tiles
-    Sint32 row;            // tiles
+    // The help drawn last; a change redraws the help.
+    Sint32 drawnHelpEntry;
+    // STATUS_CURSOR_ group.
+    Sint32 group;
+    // How many stops the group has.
+    Sint32 groupSize;
+    // Cursor position in tiles.
+    Sint32 column;
+    Sint32 row;
 } STAT_CURSOR;
 
 // Moves `cursor` to the stop its group remembers in `stops`: that stop's help entry, column and

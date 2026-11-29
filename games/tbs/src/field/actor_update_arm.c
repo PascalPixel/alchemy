@@ -5,10 +5,8 @@
 #include "fixed_math.h"
 #include "macros.h"
 #include "types.h"
-#include "field/actor_arm_view.h"
 #include "field/actor_script.h"
 #include "system/globals.h"
-#include "system/iwram_call.h"
 #include "system/mul_fx.h"
 
 #define ACTOR_SLOTS               8                // script-driven actors updated each tick

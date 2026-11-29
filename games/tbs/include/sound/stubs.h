@@ -3,6 +3,8 @@
 
 // The sound module's stub calls: playing sounds and music, and the driver's update each frame.
 
+#include "types.h"
+
 void   m4aSoundMainStub(void);
 void   sySoundInitStub(void);
 void   sySoundPlayStub(Sint32 id);

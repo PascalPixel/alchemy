@@ -1,17 +1,14 @@
 // Hail and Ground. Part of battle_effect.c.
 
-// Hail's and Ground's lengths in ticks.
-#define HAIL_TICKS          64
-#define GROUND_TICKS        96
+#define HAIL_CHIPS          64                        // ice chips in PARTICLES
 
-#define HAIL_CHIPS          64 // ice chips in PARTICLES
-// Where Hail's ice chips and its small Mercury Djinni begin in its sheet, in bytes: the chips after
-// the wave.
-#define HAIL_CHIP_PICTURES  PICTURE_BYTES(WATER_WAVE)
-#define HAIL_DJINNI_PICTURE 26048
-// PortalSheet's portal.
-#define PORTAL_WIDTH        24
+#define GROUND_TICKS        96                        // ticks of Ground
+#define HAIL_TICKS          64                        // ticks of Hail
+
+#define HAIL_CHIP_PICTURES  PICTURE_BYTES(WATER_WAVE) // the ice chips, after the wave
+#define PORTAL_WIDTH        24                        // PortalSheet's portal
 #define PORTAL_HEIGHT       48
+#define HAIL_DJINNI_PICTURE 26048                     // the small Mercury Djinni
 
 // After a Mercury Djinni enters, ice chips burst out of the first target and waves of water rise
 // along the bottom of the screen.

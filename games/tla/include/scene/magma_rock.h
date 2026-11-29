@@ -30,13 +30,13 @@ typedef struct MAGMA_ROCK_CRUMBLING_PILLAR
 
 Sint32        fdMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z);
 
-extern Sint16 MagmaRockSlidePillars[];
+extern Sint16 MagmaRockEntrancePillars[];
 
-extern Sint16 MagmaRockSalamanderTailHighWestPillars[];
+extern Sint16 MagmaRockCliffHighWestPillars[];
 
-extern Sint16 MagmaRockSalamanderTailHighEastPillars[];
-extern Sint16 MagmaRockSalamanderTailLowWestPillars[];
-extern Sint16 MagmaRockSalamanderTailLowEastPillars[];
+extern Sint16 MagmaRockCliffHighEastPillars[];
+extern Sint16 MagmaRockCliffLowWestPillars[];
+extern Sint16 MagmaRockCliffLowEastPillars[];
 
 void          scMagmaRockMoveFireball(struct ACTOR *actor);
 
@@ -44,14 +44,14 @@ extern Uint32 MagmaRockEmberScript[];
 
 void          scMagmaRockBurnStatue(struct ACTOR *actor);
 
-extern Sint16 MagmaRockSlideStatues[];
-extern Sint16 MagmaRockSalamanderTailHighWestStatues[];
-extern Sint16 MagmaRockSalamanderTailHighEastStatues[];
-extern Sint16 MagmaRockSalamanderTailLowWestStatues[];
-extern Sint16 MagmaRockSalamanderTailLowEastStatues[];
-extern Sint16 MagmaRockStatueStatues[];
+extern Sint16 MagmaRockEntranceStatues[];
+extern Sint16 MagmaRockCliffHighWestStatues[];
+extern Sint16 MagmaRockCliffHighEastStatues[];
+extern Sint16 MagmaRockCliffLowWestStatues[];
+extern Sint16 MagmaRockCliffLowEastStatues[];
+extern Sint16 MagmaRockSummitStatues[];
 
-void          syStatueFlashUnderBurst(struct ACTOR *actor);
+void          scStatueFlashUnderBurst(struct ACTOR *actor);
 
 void          scMagmaRockDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
 void          scMagmaRockStartFallingRocks(void);

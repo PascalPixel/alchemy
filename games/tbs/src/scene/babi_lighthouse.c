@@ -203,7 +203,7 @@ static void scBabiLighthouseStartDjinnBattle(void)
     fdRequestDjinnBattle(ACTOR_LUFF, DJINNI_LUFF);
 }
 
-#include "shared/actor_wait_until_idle.c"
+#include "shared/actor_wait_until_landed.c"
 #include "shared/field_effect_advance.c"
 
 // Coming down a slide, Isaac drops in from the floor above, lands with a thud that shakes the
@@ -280,7 +280,7 @@ static void scBabiLighthouseFallToExit(Sint32 exit)
     sySoundPlay(SE_DUST_PUFF);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorGet(ACTOR_PARTY_LEADER)->velocityY   = -toFIXED(5);
-    scActorWaitUntilIdle(fdActorGet(ACTOR_PARTY_LEADER));
+    scActorWaitUntilLanded(fdActorGet(ACTOR_PARTY_LEADER));
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     syImportScriptSetExitRequest(exit);
     fdScriptEnd();
@@ -383,7 +383,7 @@ static void scBabiLighthouseHopClearOfPillar(void)
             }
             else
             {
-                syFieldActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -16);
+                scFieldActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -16);
                 fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
                 fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 20);
             }
@@ -437,11 +437,11 @@ static void scBabiLighthousePushPillarOrClimbDownHole(void)
     fdClimbDown();
 }
 
-// Isaac jumps down the slide ahead (syFieldActorJumpDownLedge), and the screen closes behind him.
+// Isaac jumps down the slide ahead (scFieldActorJumpDownLedge), and the screen closes behind him.
 static void scBabiLighthouseJumpIntoPit(void)
 {
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
+    scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
 }
@@ -517,10 +517,10 @@ static void scBabiLighthouseFaranAsksPartyToOpenDoor(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 296, 352);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdScriptWait(10);
-    syFieldActorLaunchFromLeader(ACTOR_IODEM, 16, 0, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_GARET, -8, 16, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_IVAN, 8, 16, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_MIA, 24, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_IODEM, 16, 0, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_GARET, -8, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_IVAN, 8, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_MIA, 24, 16, FACING_NORTH);
     fdActorWaitForMoveById(ACTOR_MIA);
     fdScriptWait(20);
     // "You're sure they went through this door?"
@@ -823,7 +823,7 @@ static void scBabiLighthouseExplainTruthDoor(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 0);
     fdScriptWait(10);
     fdActorLaunchFromLeader(ACTOR_GARET, 0, 16, FACING_EAST);
-    syFieldActorLaunchFromLeader(ACTOR_IVAN, -16, -8, FACING_EAST);
+    scFieldActorLaunchFromLeader(ACTOR_IVAN, -16, -8, FACING_EAST);
     fdActorLaunchFromLeader(ACTOR_MIA, -16, 24, FACING_EAST);
     fdActorWaitForMoveById(ACTOR_MIA);
     fdScriptWait(20);

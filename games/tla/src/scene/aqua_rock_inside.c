@@ -4,15 +4,15 @@
 // yellow stepping blocks; a stone pillar Moved before a Moai's mouth stops it and the water sinks.
 // Vents blow Felix off their ledge until Move sets a pillar in front of them. A Water Stone, the
 // big blue drop, sends a stream along the blocks when Douse is cast on it. There are puddles to
-// Frost, a tightrope, a Psynergy Stone, and in the Vial chest's room a waterfall that carries Felix
-// back up to the slopes. Setting the Aquarius Stone in the empty column of the great pool's room
+// Frost, a tightrope, a Psynergy Stone, and in the entrance room a waterfall that carries Felix
+// back up to the summit. Setting the Aquarius Stone in the empty column of the great pool's room
 // opens a causeway and a gold door in the dais at its heart, which lead to the tablet where Piers
 // learns Parch (scAquaRockInsideReadParchTablet). With Parch, Felix can dry the pool by the sunken
 // Rusty Sword chest and stop the Moai whose stream hides Steam, the Mercury Djinni
 // (scAquaRockInsideFightSteam).
 
 #include "macros.h"
-#include "window/message_argument.h"
+#include "window/window.h"
 #include "item_ids.h"
 #include "field/field_mode.h"
 #include "field/actor_script.h"
@@ -131,18 +131,15 @@ extern Uint32                      DustBurstScript[];
 #include "edition.h"
 #include "field/script_inline.h"
 #include "field/call.h"
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_actor.h"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 struct ACTOR;
 
@@ -159,8 +156,8 @@ void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height);
 // How far the water rises or falls when a Moai fills, in pixels.
 #define WATER_LEVEL_STEP                                 32
 
-// Aqua Rock's lasting flags. The Water of Life chest's room's west and east stone pillars, each
-// Moved into its gap (scAquaRockInsideSetPillarInGap).
+// Aqua Rock's lasting flags. The flooded hall's west and east stone pillars, each Moved into its
+// gap (scAquaRockInsideSetPillarInGap).
 #define FLAG_AQUA_ROCK_WEST_PILLAR_SET                   0x95a
 #define FLAG_AQUA_ROCK_EAST_PILLAR_SET                   0x95b
 // The stone pillar of Steam's room, pushed off its ledge to the floor below.
@@ -169,59 +166,59 @@ void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height);
 #define FLAG_AQUA_ROCK_AQUARIUS_STONE_SET                0x95d
 // Douse on the Water Stones: the streams they turn, as each room's scAquaRockInsideAdvanceStreams
 // leaves them.
-#define FLAG_AQUA_ROCK_RUSTY_SWORD_CHEST_STREAMS_TURNED  0xa64
-#define FLAG_AQUA_ROCK_TEAR_STONE_STREAMS_TURNED         0xa65
+#define FLAG_AQUA_ROCK_LOWER_EXIT_STREAMS_TURNED         0xa64
+#define FLAG_AQUA_ROCK_WATERFALL_STREAMS_TURNED          0xa65
 #define FLAG_AQUA_ROCK_AQUARIUS_STONE_WATER_STONE_DOUSED 0xa66
-#define FLAG_AQUA_ROCK_CRYSTAL_POWDER_WATER_STONE_DOUSED 0xa67
-// The pool of the Rusty Sword's room, dried by Parch.
-#define FLAG_AQUA_ROCK_RUSTY_SWORD_CHEST_POOL_PARCHED    0xa6a
+#define FLAG_AQUA_ROCK_VENTS_WATER_STONE_DOUSED          0xa67
+// The pool of the lower exit's room, dried by Parch.
+#define FLAG_AQUA_ROCK_LOWER_EXIT_POOL_PARCHED           0xa6a
 // Set once Piers has read the tablet and learned Parch.
 #define FLAG_PIERS_LEARNED_PARCH                         0x9ae
-// This visit's flags, room by room. Douse on the Water of Life chest's room's east and west Moai:
-// each has filled, and the water has risen.
-#define FLAG_WATER_OF_LIFE_CHEST_EAST_MOAI_FILLED        FLAG_SCENE_TEMP_30
-#define FLAG_WATER_OF_LIFE_CHEST_WEST_MOAI_FILLED        FLAG_SCENE_TEMP_31
-// Frost on the Water of Life chest's room's puddle.
-#define FLAG_WATER_OF_LIFE_CHEST_PUDDLE_FROZEN           FLAG_SCENE_TEMP_50
+// This visit's flags, room by room. Douse on the flooded hall's east and west Moai: each has
+// filled, and the water has risen.
+#define FLAG_FLOODED_HALL_EAST_MOAI_FILLED               FLAG_SCENE_TEMP_30
+#define FLAG_FLOODED_HALL_WEST_MOAI_FILLED               FLAG_SCENE_TEMP_31
+// Frost on the flooded hall's puddle.
+#define FLAG_FLOODED_HALL_PUDDLE_FROZEN                  FLAG_SCENE_TEMP_50
 // Parch on the Moai of Steam's room: its stream has drained away.
 #define FLAG_STEAM_ROOM_STREAM_DRAINED                   FLAG_SCENE_TEMP_40
-// Douse on the Rusty Sword chest's room's Moai, and then on its Water Stone.
-#define FLAG_RUSTY_SWORD_CHEST_MOAI_FILLED               FLAG_SCENE_TEMP_49
-#define FLAG_RUSTY_SWORD_CHEST_WATER_STONE_DOUSED        FLAG_SCENE_TEMP_48
-// Move on the pillar before the Vial chest's room's Moai, which stops its water.
-#define FLAG_VIAL_CHEST_MOAI_BLOCKED                     FLAG_SCENE_TEMP_38
-// Frost on each of the Vial chest's room's three puddles.
-#define FLAG_VIAL_CHEST_PUDDLE_A_FROZEN                  FLAG_SCENE_TEMP_51
-#define FLAG_VIAL_CHEST_PUDDLE_B_FROZEN                  FLAG_SCENE_TEMP_52
-#define FLAG_VIAL_CHEST_PUDDLE_C_FROZEN                  FLAG_SCENE_TEMP_53
-// Douse on the Tear Stone's room's Moai, and then on its Water Stone.
-#define FLAG_TEAR_STONE_MOAI_FILLED                      FLAG_SCENE_TEMP_4B
-#define FLAG_TEAR_STONE_WATER_STONE_DOUSED               FLAG_SCENE_TEMP_4A
+// Douse on the lower exit's Moai, and then on its Water Stone.
+#define FLAG_LOWER_EXIT_MOAI_FILLED                      FLAG_SCENE_TEMP_49
+#define FLAG_LOWER_EXIT_WATER_STONE_DOUSED               FLAG_SCENE_TEMP_48
+// Move on the pillar before the entrance's Moai, which stops its water.
+#define FLAG_ENTRANCE_MOAI_BLOCKED                       FLAG_SCENE_TEMP_38
+// Frost on each of the entrance's three puddles.
+#define FLAG_ENTRANCE_PUDDLE_A_FROZEN                    FLAG_SCENE_TEMP_51
+#define FLAG_ENTRANCE_PUDDLE_B_FROZEN                    FLAG_SCENE_TEMP_52
+#define FLAG_ENTRANCE_PUDDLE_C_FROZEN                    FLAG_SCENE_TEMP_53
+// Douse on the waterfall room's Moai, and then on its Water Stone.
+#define FLAG_WATERFALL_MOAI_FILLED                       FLAG_SCENE_TEMP_4B
+#define FLAG_WATERFALL_WATER_STONE_DOUSED                FLAG_SCENE_TEMP_4A
 // The Parch tablet's room's water has sunk and left its last pool, until Parch dries it.
 #define FLAG_PARCH_TABLET_POOL_LEFT                      FLAG_AREA_TEMP_49
 // The metatile of the mouth of the Moai of Steam's room, metatile (48, 15): Parch on it, then
 // raised to drain the stream.
 #define CUE_STEAM_ROOM_MOAI                              88
-// The metatiles in front of the west and east vents of the Crystal Powder and Vial chests' rooms,
-// where the gust blows Felix off the ledge (scAquaRockInsideStepIntoVentGust); a stone pillar Moved
-// in front of a vent shields them.
+// The metatiles in front of the west and east vents of the vents room and the entrance, where the
+// gust blows Felix off the ledge (scAquaRockInsideStepIntoVentGust); a stone pillar Moved in front
+// of a vent shields them.
 #define CUE_WEST_VENT_GUST                               77
 #define CUE_EAST_VENT_GUST                               78
 
 // The ways between the rooms each of these maps holds, named by the room a way leaves and the room
 // it leads to, each room by where it lies on its map; a way's exit and the entrance at its foot
 // share its number, so the way back is the entrance the exit leads to.
-typedef enum AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_WAY
+typedef enum AQUA_ROCK_INSIDE_FLOODED_HALL_WAY
 {
-    WAY_WATER_OF_LIFE_CHEST_NORTHWEST_TO_NORTHEAST = 2,
-    WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_NORTHWEST,
-    WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTHEAST_WEST,
-    WAY_WATER_OF_LIFE_CHEST_SOUTHEAST_TO_NORTHEAST_WEST,
-    WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTHEAST_EAST,
-    WAY_WATER_OF_LIFE_CHEST_SOUTHEAST_TO_NORTHEAST_EAST,
-    WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTH,
-    WAY_WATER_OF_LIFE_CHEST_SOUTH_TO_NORTHEAST
-} AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_WAY;
+    WAY_FLOODED_HALL_NORTHWEST_TO_NORTHEAST = 2,
+    WAY_FLOODED_HALL_NORTHEAST_TO_NORTHWEST,
+    WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_WEST,
+    WAY_FLOODED_HALL_SOUTHEAST_TO_NORTHEAST_WEST,
+    WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_EAST,
+    WAY_FLOODED_HALL_SOUTHEAST_TO_NORTHEAST_EAST,
+    WAY_FLOODED_HALL_NORTHEAST_TO_SOUTH,
+    WAY_FLOODED_HALL_SOUTH_TO_NORTHEAST
+} AQUA_ROCK_INSIDE_FLOODED_HALL_WAY;
 
 typedef enum AQUA_ROCK_INSIDE_STEAM_WAY
 {
@@ -231,51 +228,50 @@ typedef enum AQUA_ROCK_INSIDE_STEAM_WAY
     WAY_STEAM_SOUTHWEST_TO_EAST
 } AQUA_ROCK_INSIDE_STEAM_WAY;
 
-typedef enum AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_WAY
+typedef enum AQUA_ROCK_INSIDE_LOWER_EXIT_WAY
 {
-    WAY_RUSTY_SWORD_CHEST_SOUTHWEST_TO_SOUTHEAST = 7,
-    WAY_RUSTY_SWORD_CHEST_SOUTHEAST_TO_SOUTHWEST
-} AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_WAY;
+    WAY_LOWER_EXIT_SOUTHWEST_TO_SOUTHEAST = 7,
+    WAY_LOWER_EXIT_SOUTHEAST_TO_SOUTHWEST
+} AQUA_ROCK_INSIDE_LOWER_EXIT_WAY;
 
-typedef enum AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_WAY
+typedef enum AQUA_ROCK_INSIDE_VENTS_WAY
 {
-    WAY_CRYSTAL_POWDER_CHEST_EAST_TO_WEST = 4,
-    WAY_CRYSTAL_POWDER_CHEST_WEST_TO_EAST
-} AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_WAY;
+    WAY_VENTS_EAST_TO_WEST = 4,
+    WAY_VENTS_WEST_TO_EAST
+} AQUA_ROCK_INSIDE_VENTS_WAY;
 
-// The Vial chest's room: its lower floor in the south-east, the vents' room south-west of it and
-// the upper passages north-east, whose doorways at their north end the party comes out of after
-// leaving the lower floor by its south edge.
-typedef enum AQUA_ROCK_INSIDE_VIAL_CHEST_WAY
+// The entrance: its lower floor in the south-east, the vents' room south-west of it and the upper
+// passages north-east, whose doorways at their north end the party comes out of after leaving the
+// lower floor by its south edge.
+typedef enum AQUA_ROCK_INSIDE_ENTRANCE_WAY
 {
-    WAY_VIAL_CHEST_SOUTHEAST_TO_SOUTHWEST_A = 4,
-    WAY_VIAL_CHEST_SOUTHWEST_TO_SOUTHEAST_A,
-    WAY_VIAL_CHEST_SOUTHEAST_TO_SOUTHWEST_B,
-    WAY_VIAL_CHEST_SOUTHWEST_TO_SOUTHEAST_B,
-    WAY_VIAL_CHEST_SOUTHEAST_TO_NORTHEAST_WEST,
-    ENTRANCE_VIAL_CHEST_WEST_DOORWAY,
-    WAY_VIAL_CHEST_SOUTHEAST_TO_NORTHEAST_EAST,
-    ENTRANCE_VIAL_CHEST_EAST_DOORWAY
-} AQUA_ROCK_INSIDE_VIAL_CHEST_WAY;
+    WAY_ENTRANCE_SOUTHEAST_TO_SOUTHWEST_A = 4,
+    WAY_ENTRANCE_SOUTHWEST_TO_SOUTHEAST_A,
+    WAY_ENTRANCE_SOUTHEAST_TO_SOUTHWEST_B,
+    WAY_ENTRANCE_SOUTHWEST_TO_SOUTHEAST_B,
+    WAY_ENTRANCE_SOUTHEAST_TO_NORTHEAST_WEST,
+    ENTRANCE_WEST_DOORWAY,
+    WAY_ENTRANCE_SOUTHEAST_TO_NORTHEAST_EAST,
+    ENTRANCE_EAST_DOORWAY
+} AQUA_ROCK_INSIDE_ENTRANCE_WAY;
 
 // The metatiles the rooms' step, examine and Parch cues answer, by their collision code.
 typedef enum AQUA_ROCK_INSIDE_CUE_METATILE
 {
-    // A gap's edge Felix hops across the water from (scAquaRockInsideJumpForward): the Water of
-    // Life chest's room's two, walked into north or west and south, the Rusty Sword chest's room's
-    // and the Crystal Powder chest's room's.
-    CUE_WATER_OF_LIFE_CHEST_GAP       = 50,
-    CUE_WATER_OF_LIFE_CHEST_SOUTH_GAP = 51,
-    CUE_RUSTY_SWORD_CHEST_GAP         = 55,
-    CUE_CRYSTAL_POWDER_CHEST_GAP      = 70,
+    // A gap's edge Felix hops across the water from (scAquaRockInsideJumpForward): the flooded
+    // hall's two, walked into north or west and south, the lower exit's and the vents room's.
+    CUE_FLOODED_HALL_GAP       = 50,
+    CUE_FLOODED_HALL_SOUTH_GAP = 51,
+    CUE_LOWER_EXIT_GAP         = 55,
+    CUE_VENTS_GAP              = 70,
     // A stream that carries Felix down it (scLeaderFlowWithStream).
-    CUE_STREAM                        = 40,
+    CUE_STREAM                 = 40,
     // The pools Parch dries: round the Rusty Sword chest, and on the Parch tablet's steps.
-    CUE_RUSTY_SWORD_CHEST_POOL        = 50,
-    CUE_PARCH_TABLET_POOL             = 40,
+    CUE_LOWER_EXIT_POOL        = 50,
+    CUE_PARCH_TABLET_POOL      = 40,
     // The Psynergy Stone, and the Parch tablet, examined.
-    CUE_PSYNERGY_STONE                = 30,
-    CUE_PARCH_TABLET                  = 30
+    CUE_PSYNERGY_STONE         = 30,
+    CUE_PARCH_TABLET           = 30
 } AQUA_ROCK_INSIDE_CUE_METATILE;
 
 // The collision codes the rooms' water reads (MAP_METATILE.collisionCode).
@@ -301,16 +297,16 @@ typedef enum AQUA_ROCK_INSIDE_COLLISION_CODE
 // turns the streams; a stone pillar (SPRITE_STONE_PILLAR) Moved in front of a vent or a Moai or
 // into a gap, and the water pillars topped by yellow blocks (SPRITE_YELLOW_BLOCK)
 // scAquaRockInsideAddPillar raises.
-typedef enum AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_ACTOR_ID
+typedef enum AQUA_ROCK_INSIDE_FLOODED_HALL_ACTOR_ID
 {
-    ACTOR_WATER_OF_LIFE_CHEST_EAST_MOAI = ACTOR_FIRST_PLACED,
-    ACTOR_WATER_OF_LIFE_CHEST_WEST_MOAI,
-    ACTOR_WATER_OF_LIFE_CHEST_WEST_PILLAR,
-    ACTOR_WATER_OF_LIFE_CHEST_EAST_PILLAR,
+    ACTOR_FLOODED_HALL_EAST_MOAI = ACTOR_FIRST_PLACED,
+    ACTOR_FLOODED_HALL_WEST_MOAI,
+    ACTOR_FLOODED_HALL_WEST_PILLAR,
+    ACTOR_FLOODED_HALL_EAST_PILLAR,
     // The small blue rock the water lifts (scAquaRockInsideSetPillarHeight).
-    ACTOR_WATER_OF_LIFE_CHEST_BLUE_ROCK,
-    ACTOR_WATER_OF_LIFE_CHEST_PUDDLE
-} AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_ACTOR_ID;
+    ACTOR_FLOODED_HALL_BLUE_ROCK,
+    ACTOR_FLOODED_HALL_PUDDLE
+} AQUA_ROCK_INSIDE_FLOODED_HALL_ACTOR_ID;
 
 // Steam's room (AquaRockInsideSteamPlacements).
 typedef enum AQUA_ROCK_INSIDE_STEAM_ACTOR_ID
@@ -332,44 +328,44 @@ typedef enum AQUA_ROCK_INSIDE_AQUARIUS_STONE_ACTOR_ID
     ACTOR_AQUARIUS_STONE
 } AQUA_ROCK_INSIDE_AQUARIUS_STONE_ACTOR_ID;
 
-// The Rusty Sword chest's room (AquaRockInsideRustySwordChestPlacements).
-typedef enum AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_ACTOR_ID
+// The lower exit (AquaRockInsideLowerExitPlacements).
+typedef enum AQUA_ROCK_INSIDE_LOWER_EXIT_ACTOR_ID
 {
-    ACTOR_RUSTY_SWORD_CHEST_WATER_STONE = ACTOR_FIRST_PLACED,
-    ACTOR_RUSTY_SWORD_CHEST_MOAI,
+    ACTOR_LOWER_EXIT_WATER_STONE = ACTOR_FIRST_PLACED,
+    ACTOR_LOWER_EXIT_MOAI,
     // The two Moai of the upper ledge.
-    ACTOR_RUSTY_SWORD_CHEST_MOAI_A,
-    ACTOR_RUSTY_SWORD_CHEST_MOAI_B,
-    ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A,
-    ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_B,
-    ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_C,
-    // The room's chest, the first actor its map's chests make.
+    ACTOR_LOWER_EXIT_MOAI_A,
+    ACTOR_LOWER_EXIT_MOAI_B,
+    ACTOR_LOWER_EXIT_WATER_PILLAR_A,
+    ACTOR_LOWER_EXIT_WATER_PILLAR_B,
+    ACTOR_LOWER_EXIT_WATER_PILLAR_C,
+    // The sunken Rusty Sword chest, the first actor its map's chests make.
     ACTOR_RUSTY_SWORD_CHEST = 64
-} AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_ACTOR_ID;
+} AQUA_ROCK_INSIDE_LOWER_EXIT_ACTOR_ID;
 
-// The Crystal Powder chest's room (AquaRockInsideCrystalPowderChestPlacements).
-typedef enum AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_ACTOR_ID
+// The vents room (AquaRockInsideVentsPlacements).
+typedef enum AQUA_ROCK_INSIDE_VENTS_ACTOR_ID
 {
-    ACTOR_CRYSTAL_POWDER_CHEST_PILLAR = ACTOR_FIRST_PLACED,
-    ACTOR_CRYSTAL_POWDER_CHEST_WATER_STONE
-} AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_ACTOR_ID;
+    ACTOR_VENTS_PILLAR = ACTOR_FIRST_PLACED,
+    ACTOR_VENTS_WATER_STONE
+} AQUA_ROCK_INSIDE_VENTS_ACTOR_ID;
 
-// The Vial chest's room (AquaRockInsideVialChestPlacements).
-typedef enum AQUA_ROCK_INSIDE_VIAL_CHEST_ACTOR_ID
+// The entrance (AquaRockInsideEntrancePlacements).
+typedef enum AQUA_ROCK_INSIDE_ENTRANCE_ACTOR_ID
 {
     // The pillar Moved before the Moai (scAquaRockInsideBlockMoaiWithPillar).
-    ACTOR_VIAL_CHEST_MOAI_PILLAR = ACTOR_FIRST_PLACED,
-    ACTOR_VIAL_CHEST_MOAI,
+    ACTOR_ENTRANCE_MOAI_PILLAR = ACTOR_FIRST_PLACED,
+    ACTOR_ENTRANCE_MOAI,
     // The two pillars beside the vents (scAquaRockInsideStepIntoVentGust).
-    ACTOR_VIAL_CHEST_WEST_VENT_PILLAR,
-    ACTOR_VIAL_CHEST_EAST_VENT_PILLAR,
+    ACTOR_ENTRANCE_WEST_VENT_PILLAR,
+    ACTOR_ENTRANCE_EAST_VENT_PILLAR,
     // A hidden actor that splashes at the foot of the waterfall (scAquaRockInsideSplashBeneath).
-    ACTOR_VIAL_CHEST_SPLASH,
+    ACTOR_ENTRANCE_SPLASH,
     // The three puddles Frost freezes (scAquaRockInsideFreezeRoomPuddle).
-    ACTOR_VIAL_CHEST_PUDDLE_A,
-    ACTOR_VIAL_CHEST_PUDDLE_B,
-    ACTOR_VIAL_CHEST_PUDDLE_C
-} AQUA_ROCK_INSIDE_VIAL_CHEST_ACTOR_ID;
+    ACTOR_ENTRANCE_PUDDLE_A,
+    ACTOR_ENTRANCE_PUDDLE_B,
+    ACTOR_ENTRANCE_PUDDLE_C
+} AQUA_ROCK_INSIDE_ENTRANCE_ACTOR_ID;
 
 // The tightrope's room (AquaRockInsideTightropePlacements).
 typedef enum AQUA_ROCK_INSIDE_TIGHTROPE_ACTOR_ID
@@ -378,25 +374,25 @@ typedef enum AQUA_ROCK_INSIDE_TIGHTROPE_ACTOR_ID
     ACTOR_TIGHTROPE_EAST_POST
 } AQUA_ROCK_INSIDE_TIGHTROPE_ACTOR_ID;
 
-// The Tear Stone's room (AquaRockInsideTearStonePlacements).
-typedef enum AQUA_ROCK_INSIDE_TEAR_STONE_ACTOR_ID
+// The waterfall room (AquaRockInsideWaterfallPlacements).
+typedef enum AQUA_ROCK_INSIDE_WATERFALL_ACTOR_ID
 {
-    ACTOR_TEAR_STONE_WATER_STONE = ACTOR_FIRST_PLACED,
-    ACTOR_TEAR_STONE_MOAI,
+    ACTOR_WATERFALL_WATER_STONE = ACTOR_FIRST_PLACED,
+    ACTOR_WATERFALL_MOAI,
     // The nine water pillars of the puzzle, lettered A to I.
-    ACTOR_TEAR_STONE_WATER_PILLAR_A,
-    ACTOR_TEAR_STONE_WATER_PILLAR_B,
-    ACTOR_TEAR_STONE_WATER_PILLAR_C,
-    ACTOR_TEAR_STONE_WATER_PILLAR_D,
-    ACTOR_TEAR_STONE_WATER_PILLAR_E,
-    ACTOR_TEAR_STONE_WATER_PILLAR_F,
-    ACTOR_TEAR_STONE_WATER_PILLAR_G,
-    ACTOR_TEAR_STONE_WATER_PILLAR_H,
-    ACTOR_TEAR_STONE_WATER_PILLAR_I,
+    ACTOR_WATERFALL_WATER_PILLAR_A,
+    ACTOR_WATERFALL_WATER_PILLAR_B,
+    ACTOR_WATERFALL_WATER_PILLAR_C,
+    ACTOR_WATERFALL_WATER_PILLAR_D,
+    ACTOR_WATERFALL_WATER_PILLAR_E,
+    ACTOR_WATERFALL_WATER_PILLAR_F,
+    ACTOR_WATERFALL_WATER_PILLAR_G,
+    ACTOR_WATERFALL_WATER_PILLAR_H,
+    ACTOR_WATERFALL_WATER_PILLAR_I,
     // The stone pillars Moved into the puzzle (scAquaRockInsideMovePuzzlePillar).
-    ACTOR_TEAR_STONE_PILLAR_A,
-    ACTOR_TEAR_STONE_PILLAR_B
-} AQUA_ROCK_INSIDE_TEAR_STONE_ACTOR_ID;
+    ACTOR_WATERFALL_PILLAR_A,
+    ACTOR_WATERFALL_PILLAR_B
+} AQUA_ROCK_INSIDE_WATERFALL_ACTOR_ID;
 
 // The Parch tablet's room (AquaRockInsideParchTabletPlacements).
 typedef enum AQUA_ROCK_INSIDE_PARCH_TABLET_ACTOR_ID
@@ -431,54 +427,54 @@ const Uint32 *scGetExits(void)
 }
 
 extern ACTOR_PLACE AquaRockInsidePlacements[];
-extern ACTOR_PLACE AquaRockInsideWaterOfLifeChestPlacements[];
+extern ACTOR_PLACE AquaRockInsideFloodedHallPlacements[];
 extern ACTOR_PLACE AquaRockInsideSteamPlacements[];
 extern ACTOR_PLACE AquaRockInsideAquariusStonePlacements[];
-extern ACTOR_PLACE AquaRockInsideRustySwordChestPlacements[];
-extern ACTOR_PLACE AquaRockInsideCrystalPowderChestPlacements[];
-extern ACTOR_PLACE AquaRockInsideVialChestPlacements[];
+extern ACTOR_PLACE AquaRockInsideLowerExitPlacements[];
+extern ACTOR_PLACE AquaRockInsideVentsPlacements[];
+extern ACTOR_PLACE AquaRockInsideEntrancePlacements[];
 extern ACTOR_PLACE AquaRockInsidePsynergyStonePlacements[];
 extern ACTOR_PLACE AquaRockInsideTightropePlacements[];
-extern ACTOR_PLACE AquaRockInsideTearStonePlacements[];
+extern ACTOR_PLACE AquaRockInsideWaterfallPlacements[];
 extern ACTOR_PLACE AquaRockInsideParchTabletPlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST)
-        return AquaRockInsideWaterOfLifeChestPlacements;
+    if (scene == SCENE_AQUA_ROCK_INSIDE_FLOODED_HALL)
+        return AquaRockInsideFloodedHallPlacements;
     if (scene == SCENE_AQUA_ROCK_INSIDE_STEAM)
         return AquaRockInsideSteamPlacements;
     if (scene == SCENE_AQUA_ROCK_INSIDE_AQUARIUS_STONE)
         return AquaRockInsideAquariusStonePlacements;
-    if (scene == SCENE_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST)
-        return AquaRockInsideRustySwordChestPlacements;
-    if (scene == SCENE_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST)
-        return AquaRockInsideCrystalPowderChestPlacements;
-    if (scene == SCENE_AQUA_ROCK_INSIDE_VIAL_CHEST)
-        return AquaRockInsideVialChestPlacements;
+    if (scene == SCENE_AQUA_ROCK_INSIDE_LOWER_EXIT)
+        return AquaRockInsideLowerExitPlacements;
+    if (scene == SCENE_AQUA_ROCK_INSIDE_VENTS)
+        return AquaRockInsideVentsPlacements;
+    if (scene == SCENE_AQUA_ROCK_INSIDE_ENTRANCE)
+        return AquaRockInsideEntrancePlacements;
     if (scene == SCENE_AQUA_ROCK_INSIDE_PSYNERGY_STONE)
         return AquaRockInsidePsynergyStonePlacements;
     if (scene == SCENE_AQUA_ROCK_INSIDE_TIGHTROPE)
         return AquaRockInsideTightropePlacements;
-    if (scene == SCENE_AQUA_ROCK_INSIDE_TEAR_STONE)
-        return AquaRockInsideTearStonePlacements;
+    if (scene == SCENE_AQUA_ROCK_INSIDE_WATERFALL)
+        return AquaRockInsideWaterfallPlacements;
     if (scene == SCENE_AQUA_ROCK_INSIDE_PARCH_TABLET)
         return AquaRockInsideParchTabletPlacements;
     return AquaRockInsidePlacements;
 }
 
-// Moving or pushing one of the two stone pillars of the Water of Life chest's room into its gap:
-// the west pillar north along the dotted track to the round hole at its end (metatile (9, 12)), the
-// east one two squares east into its gap among the yellow stepping blocks (column 51). There it
-// settles a pixel lower and stays for good, opening a shortcut across the room; with the west one
-// in place, its square and metatile (13, 12) become places Felix hops across (MAP_METATILE_JUMP).
+// Moving or pushing one of the two stone pillars of the flooded hall into its gap: the west pillar
+// north along the dotted track to the round hole at its end (metatile (9, 12)), the east one two
+// squares east into its gap among the yellow stepping blocks (column 51). There it settles a pixel
+// lower and stays for good, opening a shortcut across the room; with the west one in place, its
+// square and metatile (13, 12) become places Felix hops across (MAP_METATILE_JUMP).
 void scAquaRockInsideSetPillarInGap(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
-    if (id == ACTOR_WATER_OF_LIFE_CHEST_WEST_PILLAR)
+    if (id == ACTOR_FLOODED_HALL_WEST_PILLAR)
     {
         Sint32 row = FIELD_METATILE(actor->z.fixed);
 
@@ -495,7 +491,7 @@ void scAquaRockInsideSetPillarInGap(Sint32 unused, Sint32 id)
             fdMapGridCopyMetatileAttributes(0, 12, 1, 1, 13, row);
         }
     }
-    else if (id == ACTOR_WATER_OF_LIFE_CHEST_EAST_PILLAR)
+    else if (id == ACTOR_FLOODED_HALL_EAST_PILLAR)
     {
         if (FIELD_METATILE(actor->x.fixed) == 51)
         {
@@ -511,19 +507,18 @@ void scAquaRockInsideSetPillarInGap(Sint32 unused, Sint32 id)
 }
 
 // Walking forward at the edge of a gap in the water hops Felix across onto the yellow block beyond:
-// at the foot of the vents' ledge in the Crystal Powder chest's room (metatiles (17, 24) and (19,
-// 24)), at the east stone pillar's squares in the Water of Life chest's room (metatiles (49, 13)
-// and (50, 13)) and at two spots of the Rusty Sword chest's room (metatiles (12, 44) and (20, 44)).
-// The field engine's fdTryJumpForward finds the block to land on.
+// at the foot of the vents' ledge in the vents room (metatiles (17, 24) and (19, 24)), at the east
+// stone pillar's squares in the flooded hall (metatiles (49, 13) and (50, 13)) and at two spots of
+// the lower exit (metatiles (12, 44) and (20, 44)). The field engine's fdTryJumpForward finds the
+// block to land on.
 void scAquaRockInsideJumpForward(void)
 {
     fdTryJumpForward();
 }
 
-// Douse on the grey east Moai of the Water of Life chest's room: it turns green and pours water
-// from its mouth, the room floods, and the yellow stepping blocks and the small blue rock rise with
-// the water.
-void scAquaRockInsideDouseWaterOfLifeChestEastMoai(Sint32 unused, Sint32 id)
+// Douse on the grey east Moai of the flooded hall: it turns green and pours water from its mouth,
+// the room floods, and the yellow stepping blocks and the small blue rock rise with the water.
+void scAquaRockInsideDouseFloodedHallEastMoai(Sint32 unused, Sint32 id)
 {
     MAP_LAYER *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
     Sint32     i;
@@ -536,9 +531,9 @@ void scAquaRockInsideDouseWaterOfLifeChestEastMoai(Sint32 unused, Sint32 id)
     layer->offsetY -= toFIXED(WATER_LEVEL_STEP);
     fdMapLoadMetatilesAndShapes();
     fdMapGridCenterOnFollowedPoint();
-    column = FIELD_METATILE(fdActorGet(ACTOR_WATER_OF_LIFE_CHEST_BLUE_ROCK)->x.fixed) - 42;
+    column = FIELD_METATILE(fdActorGet(ACTOR_FLOODED_HALL_BLUE_ROCK)->x.fixed) - 42;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
     // scAquaRockInsideSetPillarHeight, defined below, is called with no prototype in scope.
     for (i = 0; i <= WATER_LEVEL_STEP - 1; i++)
@@ -546,17 +541,17 @@ void scAquaRockInsideDouseWaterOfLifeChestEastMoai(Sint32 unused, Sint32 id)
         scAquaRockInsideSetPillarsHeight(toFIXED(i));
         scAquaRockInsideSetPillarHeight(column, 0);
         layer->offsetY += toFIXED(1);
-        syWait(4);
+        sySynch(4);
     }
-    if (fdScriptGetFlag(FLAG_WATER_OF_LIFE_CHEST_PUDDLE_FROZEN))
+    if (fdScriptGetFlag(FLAG_FLOODED_HALL_PUDDLE_FROZEN))
         fdMapGridCopyMetatileAttributes(41, 42, 1, 1, 43, 44);
     fdScriptEnd();
-    fdScriptSetFlag(FLAG_WATER_OF_LIFE_CHEST_EAST_MOAI_FILLED);
+    fdScriptSetFlag(FLAG_FLOODED_HALL_EAST_MOAI_FILLED);
 }
 
-// Douse on the grey west Moai of the Water of Life chest's room: it pours water from its mouth, the
-// room floods and the yellow stepping blocks rise.
-void scAquaRockInsideDouseWaterOfLifeChestWestMoai(Sint32 unused, Sint32 id)
+// Douse on the grey west Moai of the flooded hall: it pours water from its mouth, the room floods
+// and the yellow stepping blocks rise.
+void scAquaRockInsideDouseFloodedHallWestMoai(Sint32 unused, Sint32 id)
 {
     MAP_LAYER *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
     Sint32     i;
@@ -568,30 +563,30 @@ void scAquaRockInsideDouseWaterOfLifeChestWestMoai(Sint32 unused, Sint32 id)
     fdMapLoadMetatilesAndShapes();
     fdMapGridCenterOnFollowedPoint();
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
     for (i = 0; i <= WATER_LEVEL_STEP - 1; i++)
     {
         scAquaRockInsideSetPillarsHeight(toFIXED(i));
         layer->offsetY += toFIXED(1);
-        syWait(4);
+        sySynch(4);
     }
     fdScriptEnd();
-    fdScriptSetFlag(FLAG_WATER_OF_LIFE_CHEST_WEST_MOAI_FILLED);
+    fdScriptSetFlag(FLAG_FLOODED_HALL_WEST_MOAI_FILLED);
 }
 
-// Nothing more happens when Felix uses Move on the small blue rock of the Water of Life chest's
-// room: Move slides it as it slides a pillar, and the cue's function adds nothing.
+// Nothing more happens when Felix uses Move on the small blue rock of the flooded hall: Move slides
+// it as it slides a pillar, and the cue's function adds nothing.
 void scAquaRockInsideNoOperation(void)
 {
 }
 
-// Frost on the puddle of the Water of Life chest's room, at metatile (43, 44), freezes it, and
-// Felix can hop across it (MAP_METATILE_JUMP): one way through the room's puzzle.
+// Frost on the puddle of the flooded hall, at metatile (43, 44), freezes it, and Felix can hop
+// across it (MAP_METATILE_JUMP): one way through the room's puzzle.
 void scAquaRockInsideFreezePuddle(void)
 {
     fdMapGridCopyMetatileAttributes(41, 42, 1, 1, 43, 44);
-    fdScriptSetFlag(FLAG_WATER_OF_LIFE_CHEST_PUDDLE_FROZEN);
+    fdScriptSetFlag(FLAG_FLOODED_HALL_PUDDLE_FROZEN);
 }
 
 #if AQUA_ROCK_PILLAR_LANDS_WITH_THUMP
@@ -601,10 +596,10 @@ void scAquaRockInsideWaitToLand(ACTOR *actor)
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     do
     {
-        syWait(1);
+        sySynch(1);
     } while (actor->velocityY != 0);
     fdScriptPlaySound(SE_THUMP);
-    syWait(10);
+    sySynch(10);
     actor->motionFlags = 0;
 }
 #endif
@@ -624,13 +619,13 @@ void scAquaRockInsidePushPillarOffLedge(Sint32 unused, Sint32 id)
         {
 #if !AQUA_ROCK_PILLAR_LANDS_WITH_THUMP
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-            syWait(15);
+            sySynch(15);
             actor->motionFlags = 0;
             fdScriptSetFlag(FLAG_AQUA_ROCK_STEAM_ROOM_PILLAR_DROPPED);
             fdMapGridCopyMetatileAttributes(41, 9, 1, 1, x, id);
 #else
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             scAquaRockInsideWaitToLand(actor);
             fdScriptSetFlag(FLAG_AQUA_ROCK_STEAM_ROOM_PILLAR_DROPPED);
             fdMapGridCopyMetatileAttributes(41, 9, 1, 1, x, id);
@@ -662,7 +657,7 @@ void scAquaRockInsideDrainStream(void)
     row                       = count / 8;
     fdMapGridCopyMetatiles((count & 1) * 5 + 118, 47 - row, 5, 2, 110, 47 - row);
     if (AquaRockInsideSpringLevel == 0)
-        syFieldCloseEvent(scAquaRockInsideDrainStream);
+        scFieldCloseEvent(scAquaRockInsideDrainStream);
 }
 
 // After Parch on its Moai, the stream of Steam's room drains away: Felix faces south and the camera
@@ -673,15 +668,15 @@ void scAquaRockInsideSteamRoomStreamDrains(void)
     Sint32 priority;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
     priority = EVENT_PASS_TICK;
-    syFieldSetTickEvent(scAquaRockInsideDrainStream, priority);
+    scFieldSetTickEvent(scAquaRockInsideDrainStream, priority);
     fdCameraSetSpeedAndAcceleration(2.5, 0.25);
     fdCameraMoveTo(776, CAMERA_KEEP, 648, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptEnd();
     fdScriptSetFlag(FLAG_STEAM_ROOM_STREAM_DRAINED);
     fdMapGridCopyMetatileAttributes(59, 16, 5, 32, 46, 16);
@@ -724,23 +719,23 @@ void         scAquaRockInsideUseAquariusStone(void)
     Sint32 j;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     scAquaRockInsideShowAquariusStone();
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptPlaySound(SE_WAVE);
     fdMapGridSetShake(1, 1, 1);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdMapGridSetShake(1, 2, 1);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdMapGridSetShake(1, 3, 1);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // scAquaRockInsideDrainStream runs here too, as in Steam's room, rewriting metatiles (110, 16)
     // to (114, 47); in this room's map those metatiles lie far east of the room (x 1760 on, the
     // room ending at x 704), so nothing the player sees is them.
     priority = EVENT_PASS_TICK;
-    syFieldSetTickEvent(scAquaRockInsideDrainStream, priority);
+    scFieldSetTickEvent(scAquaRockInsideDrainStream, priority);
     fdCameraSetSpeedAndAcceleration(2.5, 0.25);
     fdCameraMoveTo(312, CAMERA_KEEP, 504, 1);
     fdScriptPlaySound(SE_SCATTER);
@@ -761,14 +756,14 @@ void         scAquaRockInsideUseAquariusStone(void)
                                               13,
                                               80,
                                               27);
-                syWait(1);
+                sySynch(1);
             }
         }
     }
     fdCameraWaitForArrival();
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptPlaySound(MUS_PUZZLE_SOLVED);
     sySoundWaitForBGMRestore();
     fdScriptEnd();
@@ -786,23 +781,23 @@ void scAquaRockInsideOpenDoorToTablet(Sint32 exit)
     Sint32 height = 2;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_THUMP);
     fdMapGridCopyMetatilesTo(107, 96, 19, 29, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(108, 96, 19, 29, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(107, 98, 19, 29, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(108, 98, 19, 29, width, height);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdActorGet(MainRoutineStateWork.leaderActorId)->speedLimit =
         fdActorGet(MainRoutineStateWork.leaderActorId)->acceleration = toFIXED(1) / 2;
     fdScriptPlaySound(SE_MAP_EXIT);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 312, 496);
-    syFieldScriptWait(5);
-    syFieldScriptSetExitRequest(exit);
+    scFieldScriptWait(5);
+    scFieldScriptSetExitRequest(exit);
 }
 
 // Checking the empty column at the south of the great pool's room: "It's a column with a spot where
@@ -814,14 +809,14 @@ void scAquaRockInsideCheckColumn(void)
     const Uint8 *msg;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     seen = fdScriptGetFlag(FLAG_AQUA_ROCK_AQUARIUS_STONE_SET);
     msg  = MsgCheckedTheColumn;
     if (!seen)
     {
         mnMessageShowCentered(msg, 1);
         mnMessageShowCentered(msg + 1, 1);
-        if (syFieldPartyInventoryFindMember(ITEM_AQUARIUS_STONE) != -1)
+        if (scFieldPartyInventoryFindMember(ITEM_AQUARIUS_STONE) != -1)
             FieldStateWork->fieldMenu = 1;
     }
     else
@@ -845,7 +840,7 @@ void scAquaRockInsideDouseAquariusStoneWaterStone(void)
     for (i = 0; i < 6; i++)
     {
         scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
-        syWait(15);
+        sySynch(15);
     }
     fdScriptSetFlag(FLAG_AQUA_ROCK_AQUARIUS_STONE_WATER_STONE_DOUSED);
 }
@@ -857,7 +852,7 @@ void scAquaRockInsideParchPool(void)
     fdMapGridCopyMetatilesLayered(106, 14, 14, 13, 81, 14);
     fdMapGridCopyMetatilesLayered(44, 78, 14, 12, 17, 78);
     fdMapGridCopyMetatileAttributes(81, 14, 14, 13, 17, 14);
-    fdScriptSetFlag(FLAG_AQUA_ROCK_RUSTY_SWORD_CHEST_POOL_PARCHED);
+    fdScriptSetFlag(FLAG_AQUA_ROCK_LOWER_EXIT_POOL_PARCHED);
 }
 
 // Gives the metatile under actor `id` the collision code `value`, so a stream turns there.
@@ -877,85 +872,84 @@ Sint32 scAquaRockInsideBlockMetatileUnder(Sint32 id, Sint32 value)
     }
 }
 
-// Nothing visible happens when the Moai of the Rusty Sword chest's room's puzzle has filled: the
-// square under the water pillar Felix can Move takes MAP_METATILE_JUMP and MAP_METATILE_WATER, a
-// square to hop across in the water.
+// Nothing visible happens when the Moai of the lower exit's puzzle has filled: the square under the
+// water pillar Felix can Move takes MAP_METATILE_JUMP and MAP_METATILE_WATER, a square to hop
+// across in the water.
 void scAquaRockInsideSetPillarMetatileJumpableInWater(void)
 {
-    ACTOR *actor = fdActorGet(ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A);
+    ACTOR *actor = fdActorGet(ACTOR_LOWER_EXIT_WATER_PILLAR_A);
 
     fdMapGridCopyMetatileAttributes(
         64, 43, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
 }
 
-// Nothing visible happens when the water pillar Felix can Move in the Rusty Sword chest's room's
-// puzzle comes to rest: its new square becomes one he hops across (MAP_METATILE_JUMP).
+// Nothing visible happens when the water pillar Felix can Move in the lower exit's puzzle comes to
+// rest: its new square becomes one he hops across (MAP_METATILE_JUMP).
 void scAquaRockInsideSetPillarMetatileJumpable(void)
 {
-    ACTOR *actor = fdActorGet(ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A);
+    ACTOR *actor = fdActorGet(ACTOR_LOWER_EXIT_WATER_PILLAR_A);
 
     fdMapGridCopyMetatileAttributes(
         64, 42, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
 }
 
-// Nothing visible happens as Felix starts to Move or push the water pillar of the Rusty Sword
-// chest's room's puzzle: the square it leaves takes MAP_METATILE_PUSH, as the ground a pushed thing
-// slides over does.
+// Nothing visible happens as Felix starts to Move or push the water pillar of the lower exit's
+// puzzle: the square it leaves takes MAP_METATILE_PUSH, as the ground a pushed thing slides over
+// does.
 void scAquaRockInsideSetPillarMetatilePushable(void)
 {
-    ACTOR *actor = fdActorGet(ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A);
+    ACTOR *actor = fdActorGet(ACTOR_LOWER_EXIT_WATER_PILLAR_A);
 
     fdMapGridCopyMetatileAttributes(
         64, 41, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
 }
 
-// Douse on the Water Stone of the Rusty Sword chest's room's puzzle, once its Moai has flooded the
-// room: the stream runs along the water pillars, turned by the one Felix has Moved, and if it
-// reaches its goal it stays turned for good. Before the Moai fills, nothing happens.
-void scAquaRockInsideDouseRustySwordChestWaterStone(void)
+// Douse on the Water Stone of the lower exit's puzzle, once its Moai has flooded the room: the
+// stream runs along the water pillars, turned by the one Felix has Moved, and if it reaches its
+// goal it stays turned for good. Before the Moai fills, nothing happens.
+void scAquaRockInsideDouseLowerExitWaterStone(void)
 {
     Sint32 i;
     Sint32 result;
 
-    if (fdScriptGetFlag(FLAG_RUSTY_SWORD_CHEST_MOAI_FILLED))
+    if (fdScriptGetFlag(FLAG_LOWER_EXIT_MOAI_FILLED))
     {
-        scAquaRockInsideBlockMetatileUnder(ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A,
+        scAquaRockInsideBlockMetatileUnder(ACTOR_LOWER_EXIT_WATER_PILLAR_A,
                                            COLLISION_STREAM_BEND + 5);
         scAquaRockInsideStartSplashes();
         scAquaRockInsideAddSplash(12, 2, 45, 1);
         for (i = 0; i < 4; i++)
             result = scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
-        fdScriptSetFlag(FLAG_RUSTY_SWORD_CHEST_WATER_STONE_DOUSED);
+        fdScriptSetFlag(FLAG_LOWER_EXIT_WATER_STONE_DOUSED);
         if (result == 1)
-            fdScriptSetFlag(FLAG_AQUA_ROCK_RUSTY_SWORD_CHEST_STREAMS_TURNED);
+            fdScriptSetFlag(FLAG_AQUA_ROCK_LOWER_EXIT_STREAMS_TURNED);
     }
 }
 
-// Douse on the grey Moai of the Rusty Sword chest's room's puzzle: it turns blue and pours water
-// from its mouth, and the room floods around the water pillars, so that the Water Stone's stream
-// can run.
-void scAquaRockInsideDouseRustySwordChestMoai(Sint32 unused, Sint32 id)
+// Douse on the grey Moai of the lower exit's puzzle: it turns blue and pours water from its mouth,
+// and the room floods around the water pillars, so that the Water Stone's stream can run.
+void scAquaRockInsideDouseLowerExitMoai(Sint32 unused, Sint32 id)
 {
     MAP_LAYER *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
     Sint32     i;
 
-    scFieldActorSetSpriteColor(fdActorGet(ACTOR_RUSTY_SWORD_CHEST_MOAI), SPRITE_COLOR_BRG);
+    scFieldActorSetSpriteColor(fdActorGet(ACTOR_LOWER_EXIT_MOAI), SPRITE_COLOR_BRG);
     scAquaRockInsideAddMoaiWater(id);
     fdActorSetAnimation(id, 3);
     layer->offsetY -= toFIXED(WATER_LEVEL_STEP);
     fdMapLoadMetatilesAndShapes();
     fdMapGridCenterOnFollowedPoint();
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
     for (i = 0; i < WATER_LEVEL_STEP; i++)
     {
         layer->offsetY += toFIXED(1);
-        syWait(4);
+        sySynch(4);
     }
     fdScriptEnd();
     scAquaRockInsideSetPillarMetatileJumpableInWater();
-    fdScriptSetFlag(FLAG_RUSTY_SWORD_CHEST_MOAI_FILLED);
+    fdScriptSetFlag(FLAG_LOWER_EXIT_MOAI_FILLED);
 }
 
 // Felix jumps down the ledge he faces.
@@ -965,10 +959,10 @@ void scAquaRockInsideJumpDownLedge()
     fdScriptEnd();
 }
 
-// Stepping in front of a vent in the Vial or Crystal Powder chest's room (metatiles (9, 34) and
-// (13, 34) in the first, (17, 22) and (19, 22) in the second, with the squares south of them): its
-// gust blows Felix south, spinning, to the edge of the ledge and over it. A stone pillar Moved in
-// front of the vent shields him, and nothing happens.
+// Stepping in front of a vent in the entrance or vents room (metatiles (9, 34) and (13, 34) in the
+// first, (17, 22) and (19, 22) in the second, with the squares south of them): its gust blows Felix
+// south, spinning, to the edge of the ledge and over it. A stone pillar Moved in front of the vent
+// shields him, and nothing happens.
 void scAquaRockInsideStepIntoVentGust(Sint32 cue)
 {
     Sint32  clear = 1;
@@ -976,29 +970,29 @@ void scAquaRockInsideStepIntoVentGust(Sint32 cue)
     VECTOR3 target;
     Sint32  result;
 
-    if (MainRoutineStateWork.next == SCENE_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST)
+    if (MainRoutineStateWork.next == SCENE_AQUA_ROCK_INSIDE_VENTS)
     {
-        Sint32 column = FIELD_METATILE(fdActorGet(ACTOR_CRYSTAL_POWDER_CHEST_PILLAR)->x.fixed);
+        Sint32 column = FIELD_METATILE(fdActorGet(ACTOR_VENTS_PILLAR)->x.fixed);
 
         if (cue == CUE_WEST_VENT_GUST && column == 17)
             clear = 0;
         if (cue == CUE_EAST_VENT_GUST && column == 19)
             clear = 0;
     }
-    if (MainRoutineStateWork.next == SCENE_AQUA_ROCK_INSIDE_VIAL_CHEST)
+    if (MainRoutineStateWork.next == SCENE_AQUA_ROCK_INSIDE_ENTRANCE)
     {
         if (cue == CUE_WEST_VENT_GUST
-            && FIELD_METATILE(fdActorGet(ACTOR_VIAL_CHEST_WEST_VENT_PILLAR)->x.fixed) == 9)
+            && FIELD_METATILE(fdActorGet(ACTOR_ENTRANCE_WEST_VENT_PILLAR)->x.fixed) == 9)
             clear = 0;
         if (cue == CUE_EAST_VENT_GUST
-            && FIELD_METATILE(fdActorGet(ACTOR_VIAL_CHEST_EAST_VENT_PILLAR)->x.fixed) == 13)
+            && FIELD_METATILE(fdActorGet(ACTOR_ENTRANCE_EAST_VENT_PILLAR)->x.fixed) == 13)
             clear = 0;
     }
     if (clear == 0)
         return;
     actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     for (;;)
     {
         target.x = actor->x.fixed;
@@ -1032,13 +1026,13 @@ void scAquaRockInsideStepIntoVentGust(Sint32 cue)
             actor->x.fixed = x - offset;
         }
         actor->facing += TRIG_TURN / 16;
-        syWait(1);
+        sySynch(1);
     }
 }
 
-// Douse on the Water Stone of the Crystal Powder chest's room: a stream of sparkles runs west from
-// it along the yellow blocks, five squares.
-void scAquaRockInsideDouseCrystalPowderChestWaterStone(void)
+// Douse on the Water Stone of the vents room: a stream of sparkles runs west from it along the
+// yellow blocks, five squares.
+void scAquaRockInsideDouseVentsWaterStone(void)
 {
     Sint32 i;
 
@@ -1047,14 +1041,14 @@ void scAquaRockInsideDouseCrystalPowderChestWaterStone(void)
     for (i = 0; i < 5; i++)
     {
         scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
-        syWait(15);
+        sySynch(15);
     }
-    fdScriptSetFlag(FLAG_AQUA_ROCK_CRYSTAL_POWDER_WATER_STONE_DOUSED);
+    fdScriptSetFlag(FLAG_AQUA_ROCK_VENTS_WATER_STONE_DOUSED);
 }
 
-// Stepping into the foot of the waterfall in the Vial chest's room, at the north end of its pool
-// (metatile (10, 10)): Felix tumbles, turns blue with his arms raised and is carried up out of
-// sight, and comes out by `exit` in the Mist Sabre chest's room on Aqua Rock's slopes.
+// Stepping into the foot of the waterfall in the entrance, at the north end of its pool (metatile
+// (10, 10)): Felix tumbles, turns blue with his arms raised and is carried up out of sight, and
+// comes out by `exit` on Aqua Rock's summit.
 void scAquaRockInsideRideFalls(Sint32 exit)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1063,7 +1057,7 @@ void scAquaRockInsideRideFalls(Sint32 exit)
     Uint8 *flags;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     flags                 = &actor->motionFlags;
     speed                 = 0;
@@ -1071,7 +1065,7 @@ void scAquaRockInsideRideFalls(Sint32 exit)
     actor->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSelectAnimation(actor, ANIM_LEADER_TUMBLE_IN_WATER);
     fdScriptPlaySound(SE_SPLASH_SMALL);
-    syWait(13);
+    sySynch(13);
     fdActorSetSpriteColorMode(actor, SPRITE_COLOR_BLUE_TINT);
     fdActorSelectAnimation(actor, ANIM_LEADER_ARMS_RAISED);
     fdScriptPlaySound(SE_SPIRAL);
@@ -1085,15 +1079,15 @@ void scAquaRockInsideRideFalls(Sint32 exit)
         // waterfall's: that puddle is not on stage until the Moai is blocked, and then lies at
         // (808, 744), in another camera box of the room, so none shows on screen as he rises.
         if ((i & 7) == 0)
-            scActorSpawnWadingSplash(fdActorGet(ACTOR_VIAL_CHEST_PUDDLE_C));
-        syWait(1);
+            scActorSpawnWadingSplash(fdActorGet(ACTOR_ENTRANCE_PUDDLE_C));
+        sySynch(1);
     }
     fdScriptEnd();
-    syFieldScriptSetExitRequest(exit);
+    scFieldScriptSetExitRequest(exit);
 }
 
-// Moving the stone pillar of the Vial chest's room in front of the green Moai's mouth (column 49)
-// stops its water: the pool below sinks a level and three puddles are left on its floor for Frost.
+// Moving the stone pillar of the entrance in front of the green Moai's mouth (column 49) stops its
+// water: the pool below sinks a level and three puddles are left on its floor for Frost.
 void scAquaRockInsideBlockMoaiWithPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
@@ -1105,17 +1099,17 @@ void scAquaRockInsideBlockMoaiWithPillar(Sint32 unused, Sint32 id)
         Sint32     fade;
 
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
         fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
-        fdActorSetAnimation(ACTOR_VIAL_CHEST_MOAI, 2);
+        fdActorSetAnimation(ACTOR_ENTRANCE_MOAI, 2);
         fdMapGridCopyMetatilesLayered(114, 39, 1, 2, 113, 39);
         for (i = 0; i < WATER_LEVEL_STEP; i++)
         {
             layer->offsetY -= toFIXED(1);
-            syWait(4);
+            sySynch(4);
         }
-        for (i = ACTOR_VIAL_CHEST_PUDDLE_A; i <= ACTOR_VIAL_CHEST_PUDDLE_C; i++)
+        for (i = ACTOR_ENTRANCE_PUDDLE_A; i <= ACTOR_ENTRANCE_PUDDLE_C; i++)
         {
             actor               = fdActorGetById(i);
             actor->x.fixed      = toFIXED(actor->timer);
@@ -1130,47 +1124,47 @@ void scAquaRockInsideBlockMoaiWithPillar(Sint32 unused, Sint32 id)
         {
             IO_WRITE_QUEUE_PUSH(
                 (Uint32)&REG_BLDALPHA, BLEND_ALPHA(fade, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
-            syWait(4);
+            sySynch(4);
         }
         fdMapGridCopyMetatileAttributes(105, 41, 12, 13, 41, 41);
         fdMapGridCopyMetatilesLayered(105, 105, 12, 13, 105, 41);
         fdBlendScriptResume();
         fdScriptEnd();
-        fdScriptSetFlag(FLAG_VIAL_CHEST_MOAI_BLOCKED);
+        fdScriptSetFlag(FLAG_ENTRANCE_MOAI_BLOCKED);
     }
 }
 
-// Frost on one of the three puddles left in the Vial chest's room's sunken pool freezes it, and
-// Felix can hop across it (MAP_METATILE_JUMP).
+// Frost on one of the three puddles left in the entrance's sunken pool freezes it, and Felix can
+// hop across it (MAP_METATILE_JUMP).
 void scAquaRockInsideFreezeRoomPuddle(Sint32 unused, Sint32 id)
 {
-    if ((Uint32)(id - ACTOR_VIAL_CHEST_PUDDLE_A) <= 2)
+    if ((Uint32)(id - ACTOR_ENTRANCE_PUDDLE_A) <= 2)
     {
         ACTOR *actor = fdActorGet(id);
 
         fdMapGridCopyMetatileAttributes(
             47, 45, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
-        fdScriptSetFlag(FLAG_VIAL_CHEST_PUDDLE_A_FROZEN - ACTOR_VIAL_CHEST_PUDDLE_A + id);
+        fdScriptSetFlag(FLAG_ENTRANCE_PUDDLE_A_FROZEN - ACTOR_ENTRANCE_PUDDLE_A + id);
         actor->priorityFlags = 0;
     }
 }
 
 // Nothing visible happens as Felix starts to Move or push one of the stone pillars beside the vents
-// of the Vial chest's room: the ground along their row (row 34) takes MAP_METATILE_PUSH, keeping
-// the vents' gusts, so the pillar can slide in front of a vent.
+// of the entrance: the ground along their row (row 34) takes MAP_METATILE_PUSH, keeping the vents'
+// gusts, so the pillar can slide in front of a vent.
 void scAquaRockInsideFreeVentPillars(void)
 {
     fdMapGridCopyMetatileAttributes(8, 63, 7, 1, 8, 34);
 }
 
-// When either stone pillar beside the vents of the Vial chest's room comes to rest, nothing visible
-// happens: both stop, and the square under each loses the gust and becomes one Felix hops across
+// When either stone pillar beside the vents of the entrance comes to rest, nothing visible happens:
+// both stop, and the square under each loses the gust and becomes one Felix hops across
 // (MAP_METATILE_JUMP).
 void scAquaRockInsideSettleVentPillars(Sint32 unused, Sint32 id)
 {
-    if ((Uint32)(id - ACTOR_VIAL_CHEST_WEST_VENT_PILLAR) <= 1)
+    if ((Uint32)(id - ACTOR_ENTRANCE_WEST_VENT_PILLAR) <= 1)
     {
-        ACTOR *actor       = fdActorGet(ACTOR_VIAL_CHEST_WEST_VENT_PILLAR);
+        ACTOR *actor       = fdActorGet(ACTOR_ENTRANCE_WEST_VENT_PILLAR);
 
         actor->motionFlags = 0;
         {
@@ -1178,7 +1172,7 @@ void scAquaRockInsideSettleVentPillars(Sint32 unused, Sint32 id)
 
             fdMapGridCopyMetatileAttributes(8, row, 1, 1, FIELD_METATILE(actor->x.fixed), 34);
         }
-        actor              = fdActorGet(ACTOR_VIAL_CHEST_EAST_VENT_PILLAR);
+        actor              = fdActorGet(ACTOR_ENTRANCE_EAST_VENT_PILLAR);
         actor->motionFlags = 0;
         {
             Sint32 row = 33;
@@ -1195,7 +1189,7 @@ void scAquaRockInsideWaitToRise(ACTOR *actor)
 
     while (ticks != 0)
     {
-        syWait(1);
+        sySynch(1);
         ticks--;
         if (actor->velocityY == 0)
             break;
@@ -1207,19 +1201,19 @@ void scAquaRockInsideWaitToRise(ACTOR *actor)
 void scAquaRockInsideCheckPsynergyStone(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     mnMessageShowCentered(MsgCheckedThePsynergy, 1);
     fdScriptPlaySound(SE_RECOVERY);
     fdPartyAddPp(PARTY_PP_REPLENISH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptClearFlag(FLAG_NOTHING_HAPPENS);
     mnMessageShowCentered(MsgCheckedThePsynergy + 1, 1);
     fdScriptEnd();
 }
 
-// Move on the west of the two stone pillars at the south of the Tear Stone's room (row 39): the
-// ground follows it, the two pillars' starting squares going back to floor and its new square
-// taking the pillar's.
+// Move on the west of the two stone pillars at the south of the waterfall room (row 39): the ground
+// follows it, the two pillars' starting squares going back to floor and its new square taking the
+// pillar's.
 void scAquaRockInsideMovePuzzlePillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -1228,37 +1222,37 @@ void scAquaRockInsideMovePuzzlePillar(Sint32 unused, Sint32 id)
     fdMapGridCopyMetatileAttributes(23, 39, 1, 1, FIELD_METATILE(actor->x.fixed), 39);
 }
 
-// Douse on the Water Stone of the Tear Stone's room's puzzle, once its Moai has flooded the room:
-// the stream runs along the water pillars, turned by the three Felix can Move, and if it reaches
-// its goal it stays turned for good. Before the Moai fills, nothing happens.
-void scAquaRockInsideDouseTearStoneWaterStone(void)
+// Douse on the Water Stone of the waterfall room's puzzle, once its Moai has flooded the room: the
+// stream runs along the water pillars, turned by the three Felix can Move, and if it reaches its
+// goal it stays turned for good. Before the Moai fills, nothing happens.
+void scAquaRockInsideDouseWaterfallWaterStone(void)
 {
     Sint32 i;
     Sint32 result;
 
-    if (fdScriptGetFlag(FLAG_TEAR_STONE_MOAI_FILLED))
+    if (fdScriptGetFlag(FLAG_WATERFALL_MOAI_FILLED))
     {
         Call2((void (*)())scAquaRockInsideBlockMetatileUnder,
-              ACTOR_TEAR_STONE_WATER_PILLAR_C,
+              ACTOR_WATERFALL_WATER_PILLAR_C,
               COLLISION_STREAM_BEND + 5);
         Call2((void (*)())scAquaRockInsideBlockMetatileUnder,
-              ACTOR_TEAR_STONE_WATER_PILLAR_D,
+              ACTOR_WATERFALL_WATER_PILLAR_D,
               COLLISION_STREAM_BEND + 6);
-        scAquaRockInsideBlockMetatileUnder(ACTOR_TEAR_STONE_WATER_PILLAR_F,
+        scAquaRockInsideBlockMetatileUnder(ACTOR_WATERFALL_WATER_PILLAR_F,
                                            COLLISION_STREAM_BEND + 4);
         scAquaRockInsideStartSplashes();
         scAquaRockInsideAddSplash(38, 2, 19, 1);
         for (i = 0; i < 9; i++)
             result = scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
-        fdScriptSetFlag(FLAG_TEAR_STONE_WATER_STONE_DOUSED);
+        fdScriptSetFlag(FLAG_WATERFALL_WATER_STONE_DOUSED);
         if (result == 1)
-            fdScriptSetFlag(FLAG_AQUA_ROCK_TEAR_STONE_STREAMS_TURNED);
+            fdScriptSetFlag(FLAG_AQUA_ROCK_WATERFALL_STREAMS_TURNED);
     }
 }
 
-// Douse on the grey Moai of the Tear Stone's room's puzzle: it turns blue and pours water from its
+// Douse on the grey Moai of the waterfall room's puzzle: it turns blue and pours water from its
 // mouth, and the room floods around the water pillars.
-void scAquaRockInsideDouseTearStoneMoai(Sint32 unused, Sint32 id)
+void scAquaRockInsideDouseWaterfallMoai(Sint32 unused, Sint32 id)
 {
     MAP_LAYER *layer = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
     Sint32     i;
@@ -1270,15 +1264,15 @@ void scAquaRockInsideDouseTearStoneMoai(Sint32 unused, Sint32 id)
     fdMapLoadMetatilesAndShapes();
     fdMapGridCenterOnFollowedPoint();
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
     for (i = 0; i < WATER_LEVEL_STEP; i++)
     {
         layer->offsetY += toFIXED(1);
-        syWait(4);
+        sySynch(4);
     }
     fdScriptEnd();
-    fdScriptSetFlag(FLAG_TEAR_STONE_MOAI_FILLED);
+    fdScriptSetFlag(FLAG_WATERFALL_MOAI_FILLED);
 }
 
 // The times the last pool's metatiles flicker between two of its pictures, two ticks each, as the
@@ -1297,7 +1291,7 @@ void scAquaRockInsideWaterSinks(void)
     Sint32     i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     layer->offsetY -= toFIXED(WATER_LEVEL_STEP);
     fdMapGridCenterOnFollowedPoint();
     fdMapGridSetShake(1, 1, 1);
@@ -1308,16 +1302,16 @@ void scAquaRockInsideWaterSinks(void)
             Sint32 row    = 8;
 
             fdMapGridCopyMetatilesLayered(70, 8, 7, 6, column, row);
-            syWait(1);
+            sySynch(1);
             fdMapGridCopyMetatilesLayered(50, 8, 7, 6, column, row);
-            syWait(1);
+            sySynch(1);
         }
     }
-    syWait(10);
+    sySynch(10);
     for (i = 0; i < WATER_LEVEL_STEP * 4; i++)
     {
         layer->offsetY += toFIXED(1) / 4;
-        syWait(1);
+        sySynch(1);
     }
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptEnd();
@@ -1334,18 +1328,14 @@ void scAquaRockInsideParchLastPool(void)
     fdScriptClearFlag(FLAG_PARCH_TABLET_POOL_LEFT);
 }
 
-#include "shared/orbit_spark_spawn.h"
-
-#include "shared/orbiter_spiral.h"
+#include "shared/orbit_spark_spawn.c"
+#include "shared/orbiter_spiral.c"
 
 // Moves around in a circle.
-#include "shared/orbit_update.h"
-
-#include "shared/actor_aim_at_watched.h"
-
-#include "shared/actor_step_to_watched.h"
-
-#include "shared/actor_emit_sparkles.h"
+#include "shared/orbit_update.c"
+#include "shared/actor_aim_at_watched.c"
+#include "shared/actor_step_to_watched.c"
+#include "shared/actor_emit_sparkles.c"
 
 extern Uint32 LessonTabletRiseScript[];
 extern Uint32 AquaRockInsideTabletGlowScript[];
@@ -1436,7 +1426,7 @@ void          scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
-        syFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, &spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, &spark->x.fixed);
         fdActorStartScript(spark, AquaRockInsideSpiralSparkScript);
         if (i == 3)
         {
@@ -1503,7 +1493,7 @@ void scAquaRockInsideReadParchTablet(void)
     ACTOR *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     // "Felix checked the tablet. It looks like there are strange characters..."
     mnMessageShowCentered((Sint32)&MsgCheckedTheTabletIt, 1);
     if (fdScriptGetFlag(FLAG_PIERS_LEARNED_PARCH))
@@ -1511,62 +1501,62 @@ void scAquaRockInsideReadParchTablet(void)
         fdScriptEnd();
         return;
     }
-    syFieldScriptSetMessageId((Sint32)&MsgCheckedTheTabletIt);
+    scFieldScriptSetMessageId((Sint32)&MsgCheckedTheTabletIt);
     FieldStateWork->msg = (FieldStateWork->msg + 1);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 256, 184);
     fdActorWalkTo(ACTOR_PIERS, 274, 184);
     scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
     scFieldActorWaitForMoveById(ACTOR_PIERS);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Water's strength, huh? That sounds like my sort of thing, doesn't it?"
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 248, 184);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_PIERS, 1);
     fdActorWalkToAndWait(ACTOR_PIERS, 264, 168);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "{actor_name:8} tried to touch the stone slate."
     mnMessageShowCentered(((Sint32)&MsgCheckedTheTabletIt + 2), 1);
     scAquaRockInsidePiersLearnsParch(ACTOR_PARCH_TABLET, ACTOR_PIERS);
     fdPartyLearnAbility(PIERS, ABILITY_PARCH);
     fdScriptSetFlag(FLAG_PIERS_LEARNED_PARCH);
     fdScriptPlaySound(SE_TREMOR);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scAquaRockInsideWaterSinks();
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
-    syFieldScriptWait(30);
-    syFieldScriptSetMessageId((Sint32)&MsgWhatWentWrong);
+    scFieldScriptWait(30);
+    scFieldScriptSetMessageId((Sint32)&MsgWhatWentWrong);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
     fdActorFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_PIERS, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "What went wrong? What are we going to do, Felix?"
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     // "Maybe our power is being tested."
     fdScriptShowMessage(ACTOR_PIERS, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_PIERS, 1.2);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_WALK);
     actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1586,7 +1576,7 @@ void scAquaRockInsideWalkToParchTablet(void)
     if (fdScriptGetFlag(FLAG_PIERS_LEARNED_PARCH))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         mnMessageShowCentered(MsgCheckedTheTabletIt, 1);
         fdScriptEnd();
     }
@@ -1596,7 +1586,7 @@ void scAquaRockInsideWalkToParchTablet(void)
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 248, 184);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 184);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         scAquaRockInsideReadParchTablet();
     }
 }
@@ -1609,7 +1599,7 @@ void scAquaRockInsideWalkToParchTablet(void)
         if (fdScriptGetFlag(FLAG_PIERS_LEARNED_PARCH))                                             \
         {                                                                                          \
             fdScriptStart();                                                                       \
-            syFieldScriptEndLastingPsynergy(0);                                                    \
+            scFieldScriptEndLastingPsynergy(0);                                                    \
             mnMessageShowCentered(MsgCheckedTheTabletIt, 1);                                       \
             fdScriptEnd();                                                                         \
         }                                                                                          \
@@ -1618,7 +1608,7 @@ void scAquaRockInsideWalkToParchTablet(void)
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, sideX, 184);                  \
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 184);                    \
             fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);             \
-            syFieldScriptWait(10);                                                                 \
+            scFieldScriptWait(10);                                                                 \
             scAquaRockInsideReadParchTablet();                                                     \
         }                                                                                          \
     }
@@ -1630,39 +1620,39 @@ DEFINE_AQUA_ROCK_INSIDE_READ_TABLET(AquaRockInsideReadTabletFacingWest, 280)
 DEFINE_AQUA_ROCK_INSIDE_READ_TABLET(AquaRockInsideReadTabletFacingEast, 248)
 
 extern CUE AquaRockInsideCues[];
-extern CUE AquaRockInsideWaterOfLifeChestCues[];
+extern CUE AquaRockInsideFloodedHallCues[];
 extern CUE AquaRockInsideSteamCues[];
 extern CUE AquaRockInsideAquariusStoneCues[];
-extern CUE AquaRockInsideRustySwordChestCues[];
-extern CUE AquaRockInsideCrystalPowderChestCues[];
-extern CUE AquaRockInsideVialChestCues[];
+extern CUE AquaRockInsideLowerExitCues[];
+extern CUE AquaRockInsideVentsCues[];
+extern CUE AquaRockInsideEntranceCues[];
 extern CUE AquaRockInsidePsynergyStoneCues[];
 extern CUE AquaRockInsideTightropeCues[];
-extern CUE AquaRockInsideTearStoneCues[];
+extern CUE AquaRockInsideWaterfallCues[];
 extern CUE AquaRockInsideParchTabletCues[];
 
 const CUE *scGetCues(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST)
-        return AquaRockInsideWaterOfLifeChestCues;
+    if (scene == SCENE_AQUA_ROCK_INSIDE_FLOODED_HALL)
+        return AquaRockInsideFloodedHallCues;
     if (scene == SCENE_AQUA_ROCK_INSIDE_STEAM)
         return AquaRockInsideSteamCues;
     if (scene == SCENE_AQUA_ROCK_INSIDE_AQUARIUS_STONE)
         return AquaRockInsideAquariusStoneCues;
-    if (scene == SCENE_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST)
-        return AquaRockInsideRustySwordChestCues;
-    if (scene == SCENE_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST)
-        return AquaRockInsideCrystalPowderChestCues;
-    if (scene == SCENE_AQUA_ROCK_INSIDE_VIAL_CHEST)
-        return AquaRockInsideVialChestCues;
+    if (scene == SCENE_AQUA_ROCK_INSIDE_LOWER_EXIT)
+        return AquaRockInsideLowerExitCues;
+    if (scene == SCENE_AQUA_ROCK_INSIDE_VENTS)
+        return AquaRockInsideVentsCues;
+    if (scene == SCENE_AQUA_ROCK_INSIDE_ENTRANCE)
+        return AquaRockInsideEntranceCues;
     if (scene == SCENE_AQUA_ROCK_INSIDE_PSYNERGY_STONE)
         return AquaRockInsidePsynergyStoneCues;
     if (scene == SCENE_AQUA_ROCK_INSIDE_TIGHTROPE)
         return AquaRockInsideTightropeCues;
-    if (scene == SCENE_AQUA_ROCK_INSIDE_TEAR_STONE)
-        return AquaRockInsideTearStoneCues;
+    if (scene == SCENE_AQUA_ROCK_INSIDE_WATERFALL)
+        return AquaRockInsideWaterfallCues;
     if (scene == SCENE_AQUA_ROCK_INSIDE_PARCH_TABLET)
         return AquaRockInsideParchTabletCues;
     return AquaRockInsideCues;
@@ -1713,9 +1703,9 @@ void scAquaRockInsideSplashBeneath(ACTOR *actor)
     }
 }
 
-// Arriving in the Vial chest's room down its waterfall from the Mist Sabre chest's room: Felix,
-// tinted blue, drops spinning into the pool at the waterfall's foot, splashes and comes to stand on
-// the yellow block there.
+// Arriving in the entrance down its waterfall from Aqua Rock's summit: Felix, tinted blue, drops
+// spinning into the pool at the waterfall's foot, splashes and comes to stand on the yellow block
+// there.
 void scAquaRockInsideFallThroughWater(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1725,7 +1715,7 @@ void scAquaRockInsideFallThroughWater(void)
     Sint32 i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
     fdActorSetSpriteColorMode(actor, SPRITE_COLOR_BLUE_TINT);
     *flags         = 0;
@@ -1737,7 +1727,7 @@ void scAquaRockInsideFallThroughWater(void)
         actor->facing  += DEGtoANG(45);
         speed          += -(toFIXED(1) / 20);
         fdActorSetSpriteFlags(actor, 0);
-        syWait(1);
+        sySynch(1);
     }
     scActorSpawnWadingSplash(actor);
     fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);
@@ -1773,10 +1763,10 @@ void scAquaRockInsideUpdateVents(void)
     scVentAdvanceCounter(VENT_BLOW_TICKS);
 }
 
-extern Uint16 AquaRockInsideCrystalPowderChestVents[];
-extern Uint16 AquaRockInsideCrystalPowderChestVentPillars[];
-extern Uint16 AquaRockInsideVialChestVents[];
-extern Uint16 AquaRockInsideVialChestVentPillars[];
+extern Uint16 AquaRockInsideVentsRoomVents[];
+extern Uint16 AquaRockInsideVentsRoomVentPillars[];
+extern Uint16 AquaRockInsideEntranceVents[];
+extern Uint16 AquaRockInsideEntranceVentPillars[];
 
 // Aqua Rock's entry setup: in each room it shows the statues already filled by their flags (or dims
 // those still empty), opens what the story has opened and arms the room's water and metatile
@@ -1789,26 +1779,26 @@ Sint32        scInit(void)
 
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    if (scene == SCENE_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST)
+    if (scene == SCENE_AQUA_ROCK_INSIDE_FLOODED_HALL)
     {
-        if (syGameFlagGet(FLAG_WATER_OF_LIFE_CHEST_EAST_MOAI_FILLED))
+        if (syGameFlagGet(FLAG_FLOODED_HALL_EAST_MOAI_FILLED))
         {
-            scAquaRockInsideAddMoaiWater(ACTOR_WATER_OF_LIFE_CHEST_EAST_MOAI);
-            fdActorSetAnimation(ACTOR_WATER_OF_LIFE_CHEST_EAST_MOAI, 3);
+            scAquaRockInsideAddMoaiWater(ACTOR_FLOODED_HALL_EAST_MOAI);
+            fdActorSetAnimation(ACTOR_FLOODED_HALL_EAST_MOAI, 3);
         }
         else
         {
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_WATER_OF_LIFE_CHEST_EAST_MOAI),
+            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FLOODED_HALL_EAST_MOAI),
                                        SPRITE_COLOR_GREY);
         }
-        if (syGameFlagGet(FLAG_WATER_OF_LIFE_CHEST_WEST_MOAI_FILLED))
+        if (syGameFlagGet(FLAG_FLOODED_HALL_WEST_MOAI_FILLED))
         {
-            scAquaRockInsideAddMoaiWater(ACTOR_WATER_OF_LIFE_CHEST_WEST_MOAI);
-            fdActorSetAnimation(ACTOR_WATER_OF_LIFE_CHEST_WEST_MOAI, 3);
+            scAquaRockInsideAddMoaiWater(ACTOR_FLOODED_HALL_WEST_MOAI);
+            fdActorSetAnimation(ACTOR_FLOODED_HALL_WEST_MOAI, 3);
         }
         else
         {
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_WATER_OF_LIFE_CHEST_WEST_MOAI),
+            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FLOODED_HALL_WEST_MOAI),
                                        SPRITE_COLOR_GREY);
         }
     }
@@ -1840,34 +1830,32 @@ Sint32        scInit(void)
         if (entrance == AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_PSYNERGY_STONE)
             scLeaderRiseFromWater();
     }
-    else if (scene == SCENE_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST)
+    else if (scene == SCENE_AQUA_ROCK_INSIDE_LOWER_EXIT)
     {
-        scAquaRockInsideAddMoaiWater(ACTOR_RUSTY_SWORD_CHEST_MOAI_A);
-        fdActorSetAnimation(ACTOR_RUSTY_SWORD_CHEST_MOAI_A, 3);
-        scAquaRockInsideAddMoaiWater(ACTOR_RUSTY_SWORD_CHEST_MOAI_B);
-        fdActorSetAnimation(ACTOR_RUSTY_SWORD_CHEST_MOAI_B, 3);
-        // In the south-west room, from the Crystal Powder chest's room or the south-east one.
-        if ((Uint32)(entrance
-                     - AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST)
-            <= WAY_RUSTY_SWORD_CHEST_SOUTHWEST_TO_SOUTHEAST
-                   - AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST)
+        scAquaRockInsideAddMoaiWater(ACTOR_LOWER_EXIT_MOAI_A);
+        fdActorSetAnimation(ACTOR_LOWER_EXIT_MOAI_A, 3);
+        scAquaRockInsideAddMoaiWater(ACTOR_LOWER_EXIT_MOAI_B);
+        fdActorSetAnimation(ACTOR_LOWER_EXIT_MOAI_B, 3);
+        // In the south-west room, from the vents room or the south-east one.
+        if ((Uint32)(entrance - AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS)
+            <= WAY_LOWER_EXIT_SOUTHWEST_TO_SOUTHEAST
+                   - AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS)
         {
-            if (syGameFlagGet(FLAG_RUSTY_SWORD_CHEST_MOAI_FILLED))
+            if (syGameFlagGet(FLAG_LOWER_EXIT_MOAI_FILLED))
             {
-                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_RUSTY_SWORD_CHEST_MOAI),
-                                           SPRITE_COLOR_BRG);
-                scAquaRockInsideAddMoaiWater(ACTOR_RUSTY_SWORD_CHEST_MOAI);
-                fdActorSetAnimation(ACTOR_RUSTY_SWORD_CHEST_MOAI, 3);
+                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_LOWER_EXIT_MOAI), SPRITE_COLOR_BRG);
+                scAquaRockInsideAddMoaiWater(ACTOR_LOWER_EXIT_MOAI);
+                fdActorSetAnimation(ACTOR_LOWER_EXIT_MOAI, 3);
                 scAquaRockInsideSetPillarMetatileJumpableInWater();
             }
             else
             {
-                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_RUSTY_SWORD_CHEST_MOAI),
+                scFieldActorSetSpriteColor(fdActorGetById(ACTOR_LOWER_EXIT_MOAI),
                                            SPRITE_COLOR_GREY);
             }
         }
-        fdActorGetById(ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_B)->sceneCount = 1;
-        fdActorGetById(ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_C)->sceneCount = 1;
+        fdActorGetById(ACTOR_LOWER_EXIT_WATER_PILLAR_B)->sceneCount = 1;
+        fdActorGetById(ACTOR_LOWER_EXIT_WATER_PILLAR_C)->sceneCount = 1;
         actor = fdActorGetById(ACTOR_RUSTY_SWORD_CHEST);
         if (actor != 0)
         {
@@ -1876,64 +1864,63 @@ Sint32        scInit(void)
             actor->y.fixed      = -toFIXED(WATER_LEVEL_STEP);
         }
     }
-    else if (scene == SCENE_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST)
+    else if (scene == SCENE_AQUA_ROCK_INSIDE_VENTS)
     {
-        // In the west room, the vents', from the east one or the Rusty Sword chest's room.
-        if ((Uint32)(entrance - WAY_CRYSTAL_POWDER_CHEST_WEST_TO_EAST)
-            <= AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST
-                   - WAY_CRYSTAL_POWDER_CHEST_WEST_TO_EAST)
+        // In the west room, the vents', from the east one or the lower exit.
+        if ((Uint32)(entrance - WAY_VENTS_WEST_TO_EAST)
+            <= AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT - WAY_VENTS_WEST_TO_EAST)
         {
             // scVentsStart, defined below, is called with no prototype in scope.
-            scVentsStart(AquaRockInsideCrystalPowderChestVents,
-                         AquaRockInsideCrystalPowderChestVentPillars,
+            scVentsStart(AquaRockInsideVentsRoomVents,
+                         AquaRockInsideVentsRoomVentPillars,
                          scAquaRockInsideUpdateVents);
             fdQueueMusic(SE_AMBIENT_WATER);
         }
     }
-    else if (scene == SCENE_AQUA_ROCK_INSIDE_VIAL_CHEST)
+    else if (scene == SCENE_AQUA_ROCK_INSIDE_ENTRANCE)
     {
         // In the south-west room, the vents'.
-        if (entrance == WAY_VIAL_CHEST_SOUTHWEST_TO_SOUTHEAST_A
-            || entrance == WAY_VIAL_CHEST_SOUTHWEST_TO_SOUTHEAST_B)
+        if (entrance == WAY_ENTRANCE_SOUTHWEST_TO_SOUTHEAST_A
+            || entrance == WAY_ENTRANCE_SOUTHWEST_TO_SOUTHEAST_B)
         {
-            scVentsStart(AquaRockInsideVialChestVents,
-                         AquaRockInsideVialChestVentPillars,
+            scVentsStart(AquaRockInsideEntranceVents,
+                         AquaRockInsideEntranceVentPillars,
                          scAquaRockInsideUpdateVents);
             fdQueueMusic(SE_AMBIENT_WATER);
-            scAquaRockInsideSettleVentPillars(0, ACTOR_VIAL_CHEST_WEST_VENT_PILLAR);
+            scAquaRockInsideSettleVentPillars(0, ACTOR_ENTRANCE_WEST_VENT_PILLAR);
         }
-        if (!syGameFlagGet(FLAG_VIAL_CHEST_MOAI_BLOCKED))
+        if (!syGameFlagGet(FLAG_ENTRANCE_MOAI_BLOCKED))
         {
-            scAquaRockInsideAddMoaiWater(ACTOR_VIAL_CHEST_MOAI);
-            fdActorSetAnimation(ACTOR_VIAL_CHEST_MOAI, 3);
+            scAquaRockInsideAddMoaiWater(ACTOR_ENTRANCE_MOAI);
+            fdActorSetAnimation(ACTOR_ENTRANCE_MOAI, 3);
         }
-        actor = fdActorGetById(ACTOR_VIAL_CHEST_SPLASH);
+        actor = fdActorGetById(ACTOR_ENTRANCE_SPLASH);
         fdActorSetSpriteFlags(actor, 0);
         actor->collisionFlags  = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
         actor->update          = (OBJECT_UPDATE)scAquaRockInsideSplashBeneath;
         if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
-            && entrance == AQUA_ROCK_INSIDE_VIAL_CHEST_FROM_AQUA_ROCK_MIST_SABRE_CHEST)
+            && entrance == AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_SUMMIT)
             scAquaRockInsideFallThroughWater();
     }
-    else if (scene == SCENE_AQUA_ROCK_INSIDE_TEAR_STONE)
+    else if (scene == SCENE_AQUA_ROCK_INSIDE_WATERFALL)
     {
-        if (syGameFlagGet(FLAG_TEAR_STONE_MOAI_FILLED))
+        if (syGameFlagGet(FLAG_WATERFALL_MOAI_FILLED))
         {
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_TEAR_STONE_MOAI), SPRITE_COLOR_BRG);
-            scAquaRockInsideAddMoaiWater(ACTOR_TEAR_STONE_MOAI);
-            fdActorSetAnimation(ACTOR_TEAR_STONE_MOAI, 3);
+            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_WATERFALL_MOAI), SPRITE_COLOR_BRG);
+            scAquaRockInsideAddMoaiWater(ACTOR_WATERFALL_MOAI);
+            fdActorSetAnimation(ACTOR_WATERFALL_MOAI, 3);
         }
         else
         {
-            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_TEAR_STONE_MOAI), SPRITE_COLOR_GREY);
+            scFieldActorSetSpriteColor(fdActorGetById(ACTOR_WATERFALL_MOAI), SPRITE_COLOR_GREY);
         }
-        fdActorGetById(ACTOR_TEAR_STONE_WATER_PILLAR_A)->sceneCount = 1;
-        fdActorGetById(ACTOR_TEAR_STONE_WATER_PILLAR_B)->sceneCount = 1;
-        fdActorGetById(ACTOR_TEAR_STONE_WATER_PILLAR_E)->sceneCount = 1;
-        fdActorGetById(ACTOR_TEAR_STONE_WATER_PILLAR_G)->sceneCount = 1;
-        fdActorGetById(ACTOR_TEAR_STONE_WATER_PILLAR_H)->sceneCount = 1;
-        fdActorGetById(ACTOR_TEAR_STONE_WATER_PILLAR_I)->sceneCount = 1;
+        fdActorGetById(ACTOR_WATERFALL_WATER_PILLAR_A)->sceneCount = 1;
+        fdActorGetById(ACTOR_WATERFALL_WATER_PILLAR_B)->sceneCount = 1;
+        fdActorGetById(ACTOR_WATERFALL_WATER_PILLAR_E)->sceneCount = 1;
+        fdActorGetById(ACTOR_WATERFALL_WATER_PILLAR_G)->sceneCount = 1;
+        fdActorGetById(ACTOR_WATERFALL_WATER_PILLAR_H)->sceneCount = 1;
+        fdActorGetById(ACTOR_WATERFALL_WATER_PILLAR_I)->sceneCount = 1;
     }
     return 0;
 }
@@ -1942,7 +1929,6 @@ Sint32        scInit(void)
 #define SET_BG1CNT_PRIORITY(priority)                                                              \
     {                                                                                              \
         Uint16 value;                                                                              \
-                                                                                                   \
         value = (control = REG_BG1CNT & ~BGCNT_PRIORITY(3));                                       \
         do                                                                                         \
         {                                                                                          \
@@ -1952,44 +1938,44 @@ Sint32        scInit(void)
 
 // Aqua Rock's map preparation: for each room and entrance it sets the water level, places the
 // statues and boulders the flags have moved, opens or closes the metatiles around them, and in the
-// rooms whose water drains it shows the drained state once its flag is set. The Vial chest's room
-// puts its puddles out of sight (x and z cleared) until a pillar has stopped its Moai.
+// rooms whose water drains it shows the drained state once its flag is set. The entrance puts its
+// puddles out of sight (x and z cleared) until a pillar has stopped its Moai.
 Sint32 scPrepareMap(void)
 {
     Sint32          scene    = MainRoutineStateWork.next;
     Sint32          entrance = MainRoutineStateWork.entrance;
     volatile Uint16 control;
-    Sint32          streamStep, rustySwordStep, rustySwordPillar, crystalPowderStep, hiddenPuddle,
-        vialPuddle, tearStoneStep, tearStonePillar;
+    Sint32 streamStep, lowerExitStep, lowerExitPillar, ventsStep, hiddenPuddle, entrancePuddle,
+        waterfallStep, waterfallPillar;
     ACTOR     *actor;
     MAP_STATE *map;
 
     fdMapSetUpperLevelWading(RamHeapSlots->mapGrid);
     scAquaRockInsideStartPillars();
-    if (scene == SCENE_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST)
+    if (scene == SCENE_AQUA_ROCK_INSIDE_FLOODED_HALL)
     {
         // By the room the party is in: the north-east, the south-east, the south.
-        if ((Uint32)(entrance - WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_NORTHWEST)
-                <= WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTHEAST_WEST
-                       - WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_NORTHWEST
-            || entrance == WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTHEAST_EAST
-            || entrance == WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTH)
+        if ((Uint32)(entrance - WAY_FLOODED_HALL_NORTHEAST_TO_NORTHWEST)
+                <= WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_WEST
+                       - WAY_FLOODED_HALL_NORTHEAST_TO_NORTHWEST
+            || entrance == WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_EAST
+            || entrance == WAY_FLOODED_HALL_NORTHEAST_TO_SOUTH)
         {
             scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 0, -2);
         }
-        else if (entrance == WAY_WATER_OF_LIFE_CHEST_SOUTHEAST_TO_NORTHEAST_WEST
-                 || entrance == WAY_WATER_OF_LIFE_CHEST_SOUTHEAST_TO_NORTHEAST_EAST)
+        else if (entrance == WAY_FLOODED_HALL_SOUTHEAST_TO_NORTHEAST_WEST
+                 || entrance == WAY_FLOODED_HALL_SOUTHEAST_TO_NORTHEAST_EAST)
         {
-            actor               = fdActorGetById(ACTOR_WATER_OF_LIFE_CHEST_BLUE_ROCK);
+            actor               = fdActorGetById(ACTOR_FLOODED_HALL_BLUE_ROCK);
             actor->motionFlags  = 0;
             actor->groundHeight = 0;
             actor->y.fixed      = 0;
             fdActorSelectAnimation((Sint32)actor, 0);
-            actor               = fdActorGetById(ACTOR_WATER_OF_LIFE_CHEST_PUDDLE);
+            actor               = fdActorGetById(ACTOR_FLOODED_HALL_PUDDLE);
             actor->motionFlags  = 0;
             actor->groundHeight = 0;
             actor->y.fixed      = 0;
-            if (!syGameFlagGet(FLAG_WATER_OF_LIFE_CHEST_EAST_MOAI_FILLED))
+            if (!syGameFlagGet(FLAG_FLOODED_HALL_EAST_MOAI_FILLED))
             {
                 fdMapGridCopyMetatilesLayered(104, 80, 16, 10, 104, 40);
                 fdMapGridCopyMetatilesLayered(110, 116, 18, 12, 39, 105);
@@ -1999,19 +1985,19 @@ Sint32 scPrepareMap(void)
             else
             {
                 scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 4, 0);
-                actor = fdActorGetById(ACTOR_WATER_OF_LIFE_CHEST_BLUE_ROCK);
+                actor = fdActorGetById(ACTOR_FLOODED_HALL_BLUE_ROCK);
                 scAquaRockInsideSetPillarHeight(FIELD_METATILE(actor->x.fixed) - 42, 0);
             }
-            if (syGameFlagGet(FLAG_WATER_OF_LIFE_CHEST_PUDDLE_FROZEN))
+            if (syGameFlagGet(FLAG_FLOODED_HALL_PUDDLE_FROZEN))
             {
                 fdMapGridCopyMetatileAttributes(41, 42, 1, 1, 43, 44);
             }
         }
-        else if ((Uint32)(entrance - WAY_WATER_OF_LIFE_CHEST_SOUTH_TO_NORTHEAST)
-                 <= AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST
-                        - WAY_WATER_OF_LIFE_CHEST_SOUTH_TO_NORTHEAST)
+        else if ((Uint32)(entrance - WAY_FLOODED_HALL_SOUTH_TO_NORTHEAST)
+                 <= AQUA_ROCK_INSIDE_FLOODED_HALL_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT
+                        - WAY_FLOODED_HALL_SOUTH_TO_NORTHEAST)
         {
-            if (!syGameFlagGet(FLAG_WATER_OF_LIFE_CHEST_WEST_MOAI_FILLED))
+            if (!syGameFlagGet(FLAG_FLOODED_HALL_WEST_MOAI_FILLED))
             {
                 fdMapGridCopyMetatilesLayered(77, 80, 23, 20, 77, 32);
                 fdMapGridCopyMetatilesLayered(112, 96, 16, 20, 12, 98);
@@ -2025,13 +2011,13 @@ Sint32 scPrepareMap(void)
         }
         if (syGameFlagGet(FLAG_AQUA_ROCK_WEST_PILLAR_SET))
         {
-            fdActorSetPos(ACTOR_WATER_OF_LIFE_CHEST_WEST_PILLAR, 184, 200);
+            fdActorSetPos(ACTOR_FLOODED_HALL_WEST_PILLAR, 184, 200);
             fdMapGridCopyMetatileAttributes(0, 12, 1, 1, 9, 12);
             fdMapGridCopyMetatileAttributes(0, 12, 1, 1, 13, 12);
         }
         if (syGameFlagGet(FLAG_AQUA_ROCK_EAST_PILLAR_SET))
         {
-            fdActorSetPos(ACTOR_WATER_OF_LIFE_CHEST_EAST_PILLAR, 824, 216);
+            fdActorSetPos(ACTOR_FLOODED_HALL_EAST_PILLAR, 824, 216);
         }
     }
     else if (scene == SCENE_AQUA_ROCK_INSIDE_STEAM)
@@ -2076,32 +2062,22 @@ Sint32 scPrepareMap(void)
             fdMapGridCopyMetatileAttributes(17, 32, 5, 1, 17, 31);
         }
     }
-    else if (scene == SCENE_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST)
+    else if (scene == SCENE_AQUA_ROCK_INSIDE_LOWER_EXIT)
     {
         fdEffectStartBlankOverlay(0);
         // In the south-west room.
-        if ((Uint32)(entrance
-                     - AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST)
-            <= WAY_RUSTY_SWORD_CHEST_SOUTHWEST_TO_SOUTHEAST
-                   - AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST)
+        if ((Uint32)(entrance - AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS)
+            <= WAY_LOWER_EXIT_SOUTHWEST_TO_SOUTHEAST
+                   - AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS)
         {
             fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                 ACTOR_PRIORITY_IGNORES_RISES;
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A,
-                   5,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_B,
-                   3,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_C,
-                   4,
-                   4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_LOWER_EXIT_WATER_PILLAR_A, 5, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_LOWER_EXIT_WATER_PILLAR_B, 3, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_LOWER_EXIT_WATER_PILLAR_C, 4, 4);
             scAquaRockInsideAddSpouts(COLLISION_SECOND_SPOUTS, 4, 4);
-            if (!syGameFlagGet(FLAG_RUSTY_SWORD_CHEST_MOAI_FILLED)
-                && !fdScriptGetFlag(FLAG_AQUA_ROCK_RUSTY_SWORD_CHEST_STREAMS_TURNED))
+            if (!syGameFlagGet(FLAG_LOWER_EXIT_MOAI_FILLED)
+                && !fdScriptGetFlag(FLAG_AQUA_ROCK_LOWER_EXIT_STREAMS_TURNED))
             {
                 map = RamHeapSlots->mapGrid;
                 fdMapGridCopyMetatilesLayered(64, 64, 16, 13, 71, 39);
@@ -2110,26 +2086,26 @@ Sint32 scPrepareMap(void)
                 map->enabled[2] = 1;
                 SET_BG1CNT_PRIORITY(1);
             }
-            else if (fdScriptGetFlag(FLAG_AQUA_ROCK_RUSTY_SWORD_CHEST_STREAMS_TURNED)
-                     || syGameFlagGet(FLAG_RUSTY_SWORD_CHEST_WATER_STONE_DOUSED))
+            else if (fdScriptGetFlag(FLAG_AQUA_ROCK_LOWER_EXIT_STREAMS_TURNED)
+                     || syGameFlagGet(FLAG_LOWER_EXIT_WATER_STONE_DOUSED))
             {
-                if (fdScriptGetFlag(FLAG_AQUA_ROCK_RUSTY_SWORD_CHEST_STREAMS_TURNED))
+                if (fdScriptGetFlag(FLAG_AQUA_ROCK_LOWER_EXIT_STREAMS_TURNED))
                 {
-                    fdActorSetPos(ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A, 280, 712);
+                    fdActorSetPos(ACTOR_LOWER_EXIT_WATER_PILLAR_A, 280, 712);
                 }
-                scAquaRockInsideBlockMetatileUnder(ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A,
+                scAquaRockInsideBlockMetatileUnder(ACTOR_LOWER_EXIT_WATER_PILLAR_A,
                                                    COLLISION_STREAM_BEND + 5);
                 scAquaRockInsideStartSplashes();
                 scAquaRockInsideAddSplash(12, 2, 45, 1);
-                for (rustySwordStep = 0; rustySwordStep < 8; rustySwordStep++)
+                for (lowerExitStep = 0; lowerExitStep < 8; lowerExitStep++)
                     scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
-                fdScriptSetFlag(FLAG_RUSTY_SWORD_CHEST_MOAI_FILLED);
+                fdScriptSetFlag(FLAG_LOWER_EXIT_MOAI_FILLED);
             }
-            for (rustySwordPillar = ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A;
-                 rustySwordPillar <= ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_C;
-                 rustySwordPillar++)
+            for (lowerExitPillar = ACTOR_LOWER_EXIT_WATER_PILLAR_A;
+                 lowerExitPillar <= ACTOR_LOWER_EXIT_WATER_PILLAR_C;
+                 lowerExitPillar++)
             {
-                actor               = fdActorGetById(rustySwordPillar);
+                actor               = fdActorGetById(lowerExitPillar);
                 actor->motionFlags  = 0;
                 actor->groundHeight = 0;
                 actor->y.fixed      = 0;
@@ -2139,52 +2115,45 @@ Sint32 scPrepareMap(void)
         {
             scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 0, -4);
         }
-        if (syGameFlagGet(FLAG_AQUA_ROCK_RUSTY_SWORD_CHEST_POOL_PARCHED))
+        if (syGameFlagGet(FLAG_AQUA_ROCK_LOWER_EXIT_POOL_PARCHED))
         {
             scAquaRockInsideParchPool();
         }
     }
-    else if (scene == SCENE_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST)
+    else if (scene == SCENE_AQUA_ROCK_INSIDE_VENTS)
     {
         scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 0, -2);
         scAquaRockInsideAddSpouts(COLLISION_SECOND_SPOUTS, 0, 0);
         fdEffectStartBlankOverlay(0);
         // In the east room.
-        if (((Uint32)(entrance
-                      - AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_FROM_AQUA_ROCK_INSIDE_VIAL_CHEST_NORTHWEST)
-                 <= WAY_CRYSTAL_POWDER_CHEST_EAST_TO_WEST
-                        - AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_FROM_AQUA_ROCK_INSIDE_VIAL_CHEST_NORTHWEST
-             || entrance
-                    == AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_FROM_AQUA_ROCK_INSIDE_VIAL_CHEST_SOUTH)
-            && syGameFlagGet(FLAG_AQUA_ROCK_CRYSTAL_POWDER_WATER_STONE_DOUSED))
+        if (((Uint32)(entrance - AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_NORTHWEST)
+                 <= WAY_VENTS_EAST_TO_WEST
+                        - AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_NORTHWEST
+             || entrance == AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_SOUTH)
+            && syGameFlagGet(FLAG_AQUA_ROCK_VENTS_WATER_STONE_DOUSED))
         {
             scAquaRockInsideStartSplashes();
             scAquaRockInsideAddSplash(44, 0, 34, 2);
-            for (crystalPowderStep = 0; crystalPowderStep <= 4; crystalPowderStep++)
+            for (ventsStep = 0; ventsStep <= 4; ventsStep++)
                 scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
         }
     }
-    else if (scene == SCENE_AQUA_ROCK_INSIDE_VIAL_CHEST)
+    else if (scene == SCENE_AQUA_ROCK_INSIDE_ENTRANCE)
     {
         fdEffectStartBlankOverlay(0);
-        if (entrance
-                == AQUA_ROCK_INSIDE_VIAL_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_NORTHWEST
-            || entrance == AQUA_ROCK_INSIDE_VIAL_CHEST_FROM_AQUA_ROCK_MIST_SABRE_CHEST)
+        if (entrance == AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_INSIDE_VENTS_NORTHWEST
+            || entrance == AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_SUMMIT)
         {
             scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 0, -2);
         }
-        else if (
-            entrance == ENTRANCE_VIAL_CHEST_WEST_DOORWAY
-            || entrance == ENTRANCE_VIAL_CHEST_EAST_DOORWAY
-            || entrance
-                   == AQUA_ROCK_INSIDE_VIAL_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_SOUTH)
+        else if (entrance == ENTRANCE_WEST_DOORWAY || entrance == ENTRANCE_EAST_DOORWAY
+                 || entrance == AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_INSIDE_VENTS_SOUTH)
         {
             scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 0, -2);
         }
-        if (!syGameFlagGet(FLAG_VIAL_CHEST_MOAI_BLOCKED))
+        if (!syGameFlagGet(FLAG_ENTRANCE_MOAI_BLOCKED))
         {
-            for (hiddenPuddle = ACTOR_VIAL_CHEST_PUDDLE_A;
-                 hiddenPuddle <= ACTOR_VIAL_CHEST_PUDDLE_C;
+            for (hiddenPuddle = ACTOR_ENTRANCE_PUDDLE_A; hiddenPuddle <= ACTOR_ENTRANCE_PUDDLE_C;
                  hiddenPuddle++)
             {
                 actor              = fdActorGetById(hiddenPuddle);
@@ -2199,12 +2168,13 @@ Sint32 scPrepareMap(void)
             fdMapGridCopyMetatilesLayered(114, 39, 1, 2, 113, 39);
             fdMapGridCopyMetatileAttributes(105, 41, 12, 13, 41, 41);
             fdMapGridCopyMetatilesLayered(105, 105, 12, 13, 105, 41);
-            for (vialPuddle = ACTOR_VIAL_CHEST_PUDDLE_A; vialPuddle <= ACTOR_VIAL_CHEST_PUDDLE_C;
-                 vialPuddle++)
+            for (entrancePuddle = ACTOR_ENTRANCE_PUDDLE_A;
+                 entrancePuddle <= ACTOR_ENTRANCE_PUDDLE_C;
+                 entrancePuddle++)
             {
-                actor = fdActorGetById(vialPuddle);
-                if (syGameFlagGet(FLAG_VIAL_CHEST_PUDDLE_A_FROZEN - ACTOR_VIAL_CHEST_PUDDLE_A
-                                  + vialPuddle))
+                actor = fdActorGetById(entrancePuddle);
+                if (syGameFlagGet(FLAG_ENTRANCE_PUDDLE_A_FROZEN - ACTOR_ENTRANCE_PUDDLE_A
+                                  + entrancePuddle))
                 {
                     fdMapGridCopyMetatileAttributes(47,
                                                     45,
@@ -2227,28 +2197,28 @@ Sint32 scPrepareMap(void)
         fdTightropeInit();
         fdTightropePlace(0, ACTOR_TIGHTROPE_WEST_POST, ACTOR_TIGHTROPE_EAST_POST);
     }
-    else if (scene == SCENE_AQUA_ROCK_INSIDE_TEAR_STONE)
+    else if (scene == SCENE_AQUA_ROCK_INSIDE_WATERFALL)
     {
         // In the east room.
         if ((Uint32)(entrance
-                     - AQUA_ROCK_INSIDE_TEAR_STONE_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_NORTHEAST)
-            <= AQUA_ROCK_INSIDE_TEAR_STONE_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_EAST
-                   - AQUA_ROCK_INSIDE_TEAR_STONE_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_NORTHEAST)
+                     - AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_NORTHEAST)
+            <= AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_EAST
+                   - AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_NORTHEAST)
         {
             fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                 ACTOR_PRIORITY_IGNORES_RISES;
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_TEAR_STONE_WATER_PILLAR_A, 6, 4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_TEAR_STONE_WATER_PILLAR_B, 3, 4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_TEAR_STONE_WATER_PILLAR_C, 5, 4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_TEAR_STONE_WATER_PILLAR_D, 6, 4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_TEAR_STONE_WATER_PILLAR_E, 5, 4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_TEAR_STONE_WATER_PILLAR_F, 4, 4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_TEAR_STONE_WATER_PILLAR_G, 4, 4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_TEAR_STONE_WATER_PILLAR_H, 3, 4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_TEAR_STONE_WATER_PILLAR_I, 6, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_WATERFALL_WATER_PILLAR_A, 6, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_WATERFALL_WATER_PILLAR_B, 3, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_WATERFALL_WATER_PILLAR_C, 5, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_WATERFALL_WATER_PILLAR_D, 6, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_WATERFALL_WATER_PILLAR_E, 5, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_WATERFALL_WATER_PILLAR_F, 4, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_WATERFALL_WATER_PILLAR_G, 4, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_WATERFALL_WATER_PILLAR_H, 3, 4);
+            Value3((Sint32 (*)())scAquaRockInsideAddPillar, ACTOR_WATERFALL_WATER_PILLAR_I, 6, 4);
             scAquaRockInsideAddSpouts(COLLISION_SECOND_SPOUTS, 4, 4);
-            if (!syGameFlagGet(FLAG_TEAR_STONE_MOAI_FILLED)
-                && !fdScriptGetFlag(FLAG_AQUA_ROCK_TEAR_STONE_STREAMS_TURNED))
+            if (!syGameFlagGet(FLAG_WATERFALL_MOAI_FILLED)
+                && !fdScriptGetFlag(FLAG_AQUA_ROCK_WATERFALL_STREAMS_TURNED))
             {
                 map = RamHeapSlots->mapGrid;
                 fdMapGridCopyMetatilesLayered(64, 64, 19, 17, 100, 13);
@@ -2257,45 +2227,45 @@ Sint32 scPrepareMap(void)
                 map->enabled[2] = 1;
                 SET_BG1CNT_PRIORITY(1);
             }
-            else if (fdScriptGetFlag(FLAG_AQUA_ROCK_TEAR_STONE_STREAMS_TURNED)
-                     || syGameFlagGet(FLAG_TEAR_STONE_WATER_STONE_DOUSED))
+            else if (fdScriptGetFlag(FLAG_AQUA_ROCK_WATERFALL_STREAMS_TURNED)
+                     || syGameFlagGet(FLAG_WATERFALL_WATER_STONE_DOUSED))
             {
-                if (fdScriptGetFlag(FLAG_AQUA_ROCK_TEAR_STONE_STREAMS_TURNED))
+                if (fdScriptGetFlag(FLAG_AQUA_ROCK_WATERFALL_STREAMS_TURNED))
                 {
-                    fdActorSetPos(ACTOR_TEAR_STONE_WATER_PILLAR_C, 808, 296);
-                    fdActorSetPos(ACTOR_TEAR_STONE_WATER_PILLAR_D, 680, 360);
-                    fdActorSetPos(ACTOR_TEAR_STONE_WATER_PILLAR_F, 744, 424);
+                    fdActorSetPos(ACTOR_WATERFALL_WATER_PILLAR_C, 808, 296);
+                    fdActorSetPos(ACTOR_WATERFALL_WATER_PILLAR_D, 680, 360);
+                    fdActorSetPos(ACTOR_WATERFALL_WATER_PILLAR_F, 744, 424);
                 }
                 Call2((void (*)())scAquaRockInsideBlockMetatileUnder,
-                      ACTOR_TEAR_STONE_WATER_PILLAR_C,
+                      ACTOR_WATERFALL_WATER_PILLAR_C,
                       COLLISION_STREAM_BEND + 5);
                 Call2((void (*)())scAquaRockInsideBlockMetatileUnder,
-                      ACTOR_TEAR_STONE_WATER_PILLAR_D,
+                      ACTOR_WATERFALL_WATER_PILLAR_D,
                       COLLISION_STREAM_BEND + 6);
-                scAquaRockInsideBlockMetatileUnder(ACTOR_TEAR_STONE_WATER_PILLAR_F,
+                scAquaRockInsideBlockMetatileUnder(ACTOR_WATERFALL_WATER_PILLAR_F,
                                                    COLLISION_STREAM_BEND + 4);
                 scAquaRockInsideStartSplashes();
                 scAquaRockInsideAddSplash(38, 2, 19, 1);
-                for (tearStoneStep = 0; tearStoneStep < 8; tearStoneStep++)
+                for (waterfallStep = 0; waterfallStep < 8; waterfallStep++)
                     scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
-                fdScriptSetFlag(FLAG_TEAR_STONE_MOAI_FILLED);
+                fdScriptSetFlag(FLAG_WATERFALL_MOAI_FILLED);
             }
         }
-        for (tearStonePillar = ACTOR_TEAR_STONE_WATER_PILLAR_A;
-             tearStonePillar <= ACTOR_TEAR_STONE_PILLAR_B;
-             tearStonePillar++)
+        for (waterfallPillar = ACTOR_WATERFALL_WATER_PILLAR_A;
+             waterfallPillar <= ACTOR_WATERFALL_PILLAR_B;
+             waterfallPillar++)
         {
-            actor               = fdActorGetById(tearStonePillar);
+            actor               = fdActorGetById(waterfallPillar);
             actor->motionFlags  = 0;
             actor->groundHeight = 0;
             actor->y.fixed      = 0;
         }
-        actor = fdActorGetById(ACTOR_TEAR_STONE_PILLAR_A);
+        actor = fdActorGetById(ACTOR_WATERFALL_PILLAR_A);
         fdMapGridCopyMetatileAttributes(23, 39, 1, 1, FIELD_METATILE(actor->x.fixed), 39);
         // In the west room.
-        if ((Uint32)(entrance - AQUA_ROCK_INSIDE_TEAR_STONE_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_WEST)
-            <= AQUA_ROCK_INSIDE_TEAR_STONE_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST
-                   - AQUA_ROCK_INSIDE_TEAR_STONE_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_WEST)
+        if ((Uint32)(entrance - AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_WEST)
+            <= AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT
+                   - AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_WEST)
         {
             fdEffectStartBlankOverlay(0);
         }
@@ -2319,29 +2289,23 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/actor_spawn_wading_splash.h"
-
-#include "shared/actor_emit_ripples.h"
-
-#include "shared/leader_flow_with_stream.h"
-
-#include "shared/moai_add_water.h"
-
-#include "shared/leader_spin_away.h"
+#include "shared/actor_spawn_wading_splash.c"
+#include "shared/actor_emit_ripples.c"
+#include "shared/leader_flow_with_stream.c"
+#include "shared/moai_add_water.c"
+#include "shared/leader_spin_away.c"
 
 // On odd ticks, spawns a drifting effect above the object, swaying with the tick count.
-#include "shared/actor_emit_mist.h"
-
-#include "shared/leader_sink_away.h"
-
-#include "shared/leader_rise_from_water.h"
+#include "shared/actor_emit_mist.c"
+#include "shared/leader_sink_away.c"
+#include "shared/leader_rise_from_water.c"
 
 // Draws the scene's pillars: a top sprite for each active one and, when it stands above its base, a
 // column sprite as tall as its height.
 void scAquaRockInsideDrawPillars(void)
 {
     PILLAR_STATE *state = &AquaRockInsidePillars;
-    Sint32        viewX = syMapStateView(RamHeapSlots->mapGrid)[0];
+    Sint32        viewX = fdMapStateView(RamHeapSlots->mapGrid)[0];
     PILLAR_ENTRY *entry = state->entries;
     Sint32        viewZ;
     Sint32        originY;
@@ -2350,7 +2314,7 @@ void scAquaRockInsideDrawPillars(void)
     Uint32        tile;
 
     viewX   &= FIELD_PIXEL_MASK;
-    viewZ    = syMapStateView(RamHeapSlots->mapGrid)[1] & FIELD_PIXEL_MASK;
+    viewZ    = fdMapStateView(RamHeapSlots->mapGrid)[1] & FIELD_PIXEL_MASK;
     originY  = ((MAP_STATE *)RamHeapSlots->mapGrid)->origin[1];
     tile     = VramCacheEntries[state->vramEntry].offset >> 5;
 
@@ -2443,7 +2407,7 @@ void scAquaRockInsideStartPillars(void)
     mnVRAMLoad(AquaRockInsidePillars.vramEntry, 3200, buf);
     syHeapRelease(buf);
     priority = EVENT_PASS_TICK - 100;
-    syFieldSetTickEvent(scAquaRockInsideDrawPillars, priority);
+    scFieldSetTickEvent(scAquaRockInsideDrawPillars, priority);
 }
 
 // Adds a water spout on every map metatile of the given layer whose spout kind lies in [first,
@@ -2584,7 +2548,7 @@ void scAquaRockInsideDrawSplashes(void)
 {
     MAP_STATE  *map      = RamHeapSlots->mapGrid;
     BEAM_STATE *splashes = &AquaRockInsideSplashes;
-    Sint32      viewX    = syMapStateView(map)[0];
+    Sint32      viewX    = fdMapStateView(map)[0];
     Sint32      viewZ;
     Sint32      originY;
     SPLASH     *splash;
@@ -2593,7 +2557,7 @@ void scAquaRockInsideDrawSplashes(void)
     Sint32      priority  = OBJ_PRIORITY(2);
 
     viewX                &= FIELD_PIXEL_MASK;
-    viewZ                 = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    viewZ                 = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     originY               = map->origin[1];
     tile                  = VramCacheEntries[splashes->vramEntry].offset >> 5;
     splash                = splashes->splashes;
@@ -2647,7 +2611,7 @@ void scAquaRockInsideStartSplashes(void)
     mnVRAMLoad(AquaRockInsideSplashes.vramEntry, 1024, buf);
     syHeapRelease(buf);
     priority = EVENT_PASS_TICK - 100;
-    syFieldSetTickEvent(scAquaRockInsideDrawSplashes, priority);
+    scFieldSetTickEvent(scAquaRockInsideDrawSplashes, priority);
     fdScriptPlaySound(SE_SHIMMER);
 }
 
@@ -2729,7 +2693,7 @@ Sint32       scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
                 {
                     // Each step of `turn` is a quarter turn, one way or the other.
                     stream->direction = (Uint32)(stream->direction + turn) % 4;
-                    syFieldVectorAddPolarOffset(16, stream->direction * DEGtoANG(90), &stream->x);
+                    scFieldVectorAddPolarOffset(16, stream->direction * DEGtoANG(90), &stream->x);
                 }
             } while (again != 0);
             state->count = count;
@@ -2770,9 +2734,8 @@ Sint32       scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
 
 #undef SET_BG1CNT_PRIORITY
 
-#include "../field/actor_vent_bounce.c"
-
-#include "shared/actor_start_scripted.h"
+#include "shared/actor_vent_bounce.c"
+#include "shared/actor_start_scripted.c"
 
 // A puff of mist from a vent at the position, rising from `base`.
 void scVentPuff(Sint32 *pos, Sint32 base)
@@ -2793,11 +2756,9 @@ void scVentPuff(Sint32 *pos, Sint32 base)
     }
 }
 
-#include "shared/vent_update.h"
-
-#include "shared/vents_start.h"
-
-#include "shared/vent_is_blowing.h"
+#include "shared/vent_update.c"
+#include "shared/vents_start.c"
+#include "shared/vent_is_blowing.c"
 
 // Starts or stops vent index's gust.
 Sint32 scVentSetBlowing(Sint32 index, Sint32 blowing)
@@ -2814,12 +2775,9 @@ Sint32 scVentGetCounter(void)
     return VENT_STATE->count;
 }
 
-#include "shared/vent_advance_counter.h"
-
-#include "shared/vent_set_gust.h"
-
-#include "shared/vent_set_id.h"
-
+#include "shared/vent_advance_counter.c"
+#include "shared/vent_set_gust.c"
+#include "shared/vent_set_id.c"
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 
@@ -2843,7 +2801,7 @@ Uint32 AquaRockInsideTabletGlowScript[] = {
 
 // A spark spiralling in to Piers, leaving a trail of small ones.
 Sint32 AquaRockInsideSpiralSparkScript[] = {
-    SC_CALL(syOrbiterSpiral),
+    SC_CALL(scOrbiterSpiral),
     SC_RELEASE,
     SC_END,
 };
@@ -2859,20 +2817,20 @@ Uint32 AquaRockInsideSplashScript[] = {
     SC_RELEASE,
 };
 
-// The Crystal Powder chest's room's vents: x, z and the speed of each gust, ended by 0; and the pillar their puffs land on.
-Uint16 AquaRockInsideCrystalPowderChestVents[] = {
+// The vents room's vents: x, z and the speed of each gust, ended by 0; and the pillar their puffs land on.
+Uint16 AquaRockInsideVentsRoomVents[] = {
     280, 344, 2, 312, 344, 2, 0,
 };
-Uint16 AquaRockInsideCrystalPowderChestVentPillars[] = {
-    ACTOR_CRYSTAL_POWDER_CHEST_PILLAR, 0,
+Uint16 AquaRockInsideVentsRoomVentPillars[] = {
+    ACTOR_VENTS_PILLAR, 0,
 };
 
-// The Vial chest's room's vents, and the two pillars their puffs land on.
-Uint16 AquaRockInsideVialChestVents[] = {
+// The entrance's vents, and the two pillars their puffs land on.
+Uint16 AquaRockInsideEntranceVents[] = {
     152, 536, 2, 216, 536, 2, 0,
 };
-Uint16 AquaRockInsideVialChestVentPillars[] ALIGNED(4) = {
-    ACTOR_VIAL_CHEST_WEST_VENT_PILLAR, ACTOR_VIAL_CHEST_EAST_VENT_PILLAR, 0, 0,
+Uint16 AquaRockInsideEntranceVentPillars[] ALIGNED(4) = {
+    ACTOR_ENTRANCE_WEST_VENT_PILLAR, ACTOR_ENTRANCE_EAST_VENT_PILLAR, 0, 0,
 };
 
 // A splash's script: it shows for 20 ticks, then is released.
@@ -2911,18 +2869,18 @@ LATE_DATA SCENE_ENTRANCE SceneEntrances[] = {
 };
 
 LATE_DATA Uint32 SceneExits[] = {
-    SCENE_EXITS(AquaRockInsideWaterOfLifeChest),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_TO_AQUA_ROCK_INSIDE_TIGHTROPE, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST),
-    SCENE_EXIT(WAY_WATER_OF_LIFE_CHEST_NORTHWEST_TO_NORTHEAST, AquaRockInsideWaterOfLifeChest, WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_NORTHWEST),
-    SCENE_EXIT(WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_NORTHWEST, AquaRockInsideWaterOfLifeChest, WAY_WATER_OF_LIFE_CHEST_NORTHWEST_TO_NORTHEAST),
-    SCENE_EXIT(WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTHEAST_WEST, AquaRockInsideWaterOfLifeChest, WAY_WATER_OF_LIFE_CHEST_SOUTHEAST_TO_NORTHEAST_WEST),
-    SCENE_EXIT(WAY_WATER_OF_LIFE_CHEST_SOUTHEAST_TO_NORTHEAST_WEST, AquaRockInsideWaterOfLifeChest, WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTHEAST_WEST),
-    SCENE_EXIT(WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTHEAST_EAST, AquaRockInsideWaterOfLifeChest, WAY_WATER_OF_LIFE_CHEST_SOUTHEAST_TO_NORTHEAST_EAST),
-    SCENE_EXIT(WAY_WATER_OF_LIFE_CHEST_SOUTHEAST_TO_NORTHEAST_EAST, AquaRockInsideWaterOfLifeChest, WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTHEAST_EAST),
-    SCENE_EXIT(WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTH, AquaRockInsideWaterOfLifeChest, WAY_WATER_OF_LIFE_CHEST_SOUTH_TO_NORTHEAST),
-    SCENE_EXIT(WAY_WATER_OF_LIFE_CHEST_SOUTH_TO_NORTHEAST, AquaRockInsideWaterOfLifeChest, WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTH),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST, AquaRockInsideRustySwordChest, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_FROM_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE, AquaRockInsideAquariusStone, AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST),
+    SCENE_EXITS(AquaRockInsideFloodedHall),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_FLOODED_HALL_TO_AQUA_ROCK_INSIDE_TIGHTROPE, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_FLOODED_HALL),
+    SCENE_EXIT(WAY_FLOODED_HALL_NORTHWEST_TO_NORTHEAST, AquaRockInsideFloodedHall, WAY_FLOODED_HALL_NORTHEAST_TO_NORTHWEST),
+    SCENE_EXIT(WAY_FLOODED_HALL_NORTHEAST_TO_NORTHWEST, AquaRockInsideFloodedHall, WAY_FLOODED_HALL_NORTHWEST_TO_NORTHEAST),
+    SCENE_EXIT(WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_WEST, AquaRockInsideFloodedHall, WAY_FLOODED_HALL_SOUTHEAST_TO_NORTHEAST_WEST),
+    SCENE_EXIT(WAY_FLOODED_HALL_SOUTHEAST_TO_NORTHEAST_WEST, AquaRockInsideFloodedHall, WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_WEST),
+    SCENE_EXIT(WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_EAST, AquaRockInsideFloodedHall, WAY_FLOODED_HALL_SOUTHEAST_TO_NORTHEAST_EAST),
+    SCENE_EXIT(WAY_FLOODED_HALL_SOUTHEAST_TO_NORTHEAST_EAST, AquaRockInsideFloodedHall, WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_EAST),
+    SCENE_EXIT(WAY_FLOODED_HALL_NORTHEAST_TO_SOUTH, AquaRockInsideFloodedHall, WAY_FLOODED_HALL_SOUTH_TO_NORTHEAST),
+    SCENE_EXIT(WAY_FLOODED_HALL_SOUTH_TO_NORTHEAST, AquaRockInsideFloodedHall, WAY_FLOODED_HALL_NORTHEAST_TO_SOUTH),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_FLOODED_HALL_TO_AQUA_ROCK_INSIDE_LOWER_EXIT, AquaRockInsideLowerExit, AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_FLOODED_HALL),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_FLOODED_HALL_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE, AquaRockInsideAquariusStone, AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_FLOODED_HALL),
     SCENE_EXITS(AquaRockInsideSteam),
     SCENE_EXIT(AQUA_ROCK_INSIDE_STEAM_TO_AQUA_ROCK_INSIDE_PSYNERGY_STONE, AquaRockInsidePsynergyStone, AQUA_ROCK_INSIDE_PSYNERGY_STONE_FROM_AQUA_ROCK_INSIDE_STEAM),
     SCENE_EXIT(WAY_STEAM_NORTHWEST_TO_EAST, AquaRockInsideSteam, WAY_STEAM_EAST_TO_NORTHWEST),
@@ -2934,65 +2892,65 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXIT(WAY_STEAM_SOUTHWEST_TO_EAST, AquaRockInsideSteam, WAY_STEAM_EAST_TO_SOUTHWEST),
     SCENE_EXIT(AQUA_ROCK_INSIDE_STEAM_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE_SOUTH, AquaRockInsideAquariusStone, AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_STEAM_SOUTH),
     SCENE_EXITS(AquaRockInsideAquariusStone),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST, AquaRockInsideWaterOfLifeChest, AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_FLOODED_HALL, AquaRockInsideFloodedHall, AQUA_ROCK_INSIDE_FLOODED_HALL_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE),
     SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_STEAM_NORTH_A, AquaRockInsideSteam, AQUA_ROCK_INSIDE_STEAM_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE_NORTH_A),
     SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_PARCH_TABLET, AquaRockInsideParchTablet, AQUA_ROCK_INSIDE_PARCH_TABLET_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_WEST, AquaRockInsideRustySwordChest, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE_WEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_EAST, AquaRockInsideRustySwordChest, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE_EAST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_LOWER_EXIT_WEST, AquaRockInsideLowerExit, AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE_WEST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_LOWER_EXIT_EAST, AquaRockInsideLowerExit, AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE_EAST),
     SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_STEAM_SOUTH, AquaRockInsideSteam, AQUA_ROCK_INSIDE_STEAM_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE_SOUTH),
     SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_PSYNERGY_STONE, AquaRockInsidePsynergyStone, AQUA_ROCK_INSIDE_PSYNERGY_STONE_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE),
     SCENE_EXIT(AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_STEAM_NORTH_B, AquaRockInsideSteam, AQUA_ROCK_INSIDE_STEAM_FROM_AQUA_ROCK_INSIDE_AQUARIUS_STONE_NORTH_B),
-    SCENE_EXITS(AquaRockInsideRustySwordChest),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_MOAI, AquaRockMoai, AQUA_ROCK_MOAI_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST, AquaRockInsideWaterOfLifeChest, AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_TEAR_STONE, AquaRockInsideTearStone, AQUA_ROCK_INSIDE_TEAR_STONE_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE_WEST, AquaRockInsideAquariusStone, AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_WEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE_EAST, AquaRockInsideAquariusStone, AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_EAST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST, AquaRockInsideCrystalPowderChest, AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST),
-    SCENE_EXIT(WAY_RUSTY_SWORD_CHEST_SOUTHWEST_TO_SOUTHEAST, AquaRockInsideRustySwordChest, WAY_RUSTY_SWORD_CHEST_SOUTHEAST_TO_SOUTHWEST),
-    SCENE_EXIT(WAY_RUSTY_SWORD_CHEST_SOUTHEAST_TO_SOUTHWEST, AquaRockInsideRustySwordChest, WAY_RUSTY_SWORD_CHEST_SOUTHWEST_TO_SOUTHEAST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_TIGHTROPE, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST),
-    SCENE_EXITS(AquaRockInsideCrystalPowderChest),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_TO_AQUA_ROCK_INSIDE_VIAL_CHEST_NORTHWEST, AquaRockInsideVialChest, AQUA_ROCK_INSIDE_VIAL_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_NORTHWEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_TO_AQUA_ROCK_INSIDE_VIAL_CHEST_NORTH, AquaRockInsideVialChest, AQUA_ROCK_INSIDE_VIAL_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_NORTH),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_TO_AQUA_ROCK_INSIDE_VIAL_CHEST_EAST, AquaRockInsideVialChest, AQUA_ROCK_INSIDE_VIAL_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_EAST),
-    SCENE_EXIT(WAY_CRYSTAL_POWDER_CHEST_EAST_TO_WEST, AquaRockInsideCrystalPowderChest, WAY_CRYSTAL_POWDER_CHEST_WEST_TO_EAST),
-    SCENE_EXIT(WAY_CRYSTAL_POWDER_CHEST_WEST_TO_EAST, AquaRockInsideCrystalPowderChest, WAY_CRYSTAL_POWDER_CHEST_EAST_TO_WEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST, AquaRockInsideRustySwordChest, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_TO_AQUA_ROCK_INSIDE_VIAL_CHEST_SOUTH, AquaRockInsideVialChest, AQUA_ROCK_INSIDE_VIAL_CHEST_FROM_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_SOUTH),
-    SCENE_EXITS(AquaRockInsideVialChest),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_VIAL_CHEST_TO_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_NORTHWEST, AquaRockInsideCrystalPowderChest, AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_FROM_AQUA_ROCK_INSIDE_VIAL_CHEST_NORTHWEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_VIAL_CHEST_TO_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_NORTH, AquaRockInsideCrystalPowderChest, AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_FROM_AQUA_ROCK_INSIDE_VIAL_CHEST_NORTH),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_VIAL_CHEST_TO_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_EAST, AquaRockInsideCrystalPowderChest, AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_FROM_AQUA_ROCK_INSIDE_VIAL_CHEST_EAST),
-    SCENE_EXIT(WAY_VIAL_CHEST_SOUTHEAST_TO_SOUTHWEST_A, AquaRockInsideVialChest, WAY_VIAL_CHEST_SOUTHWEST_TO_SOUTHEAST_A),
-    SCENE_EXIT(WAY_VIAL_CHEST_SOUTHWEST_TO_SOUTHEAST_A, AquaRockInsideVialChest, WAY_VIAL_CHEST_SOUTHEAST_TO_SOUTHWEST_A),
-    SCENE_EXIT(WAY_VIAL_CHEST_SOUTHEAST_TO_SOUTHWEST_B, AquaRockInsideVialChest, WAY_VIAL_CHEST_SOUTHWEST_TO_SOUTHEAST_B),
-    SCENE_EXIT(WAY_VIAL_CHEST_SOUTHWEST_TO_SOUTHEAST_B, AquaRockInsideVialChest, WAY_VIAL_CHEST_SOUTHEAST_TO_SOUTHWEST_B),
-    SCENE_EXIT(WAY_VIAL_CHEST_SOUTHEAST_TO_NORTHEAST_WEST, AquaRockInsideVialChest, ENTRANCE_VIAL_CHEST_WEST_DOORWAY),
-    SCENE_EXIT(ENTRANCE_VIAL_CHEST_WEST_DOORWAY, AquaRockInsideVialChest, WAY_VIAL_CHEST_SOUTHEAST_TO_NORTHEAST_WEST),
-    SCENE_EXIT(WAY_VIAL_CHEST_SOUTHEAST_TO_NORTHEAST_EAST, AquaRockInsideVialChest, ENTRANCE_VIAL_CHEST_EAST_DOORWAY),
-    SCENE_EXIT(ENTRANCE_VIAL_CHEST_EAST_DOORWAY, AquaRockInsideVialChest, WAY_VIAL_CHEST_SOUTHEAST_TO_NORTHEAST_EAST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_VIAL_CHEST_TO_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_SOUTH, AquaRockInsideCrystalPowderChest, AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_FROM_AQUA_ROCK_INSIDE_VIAL_CHEST_SOUTH),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_VIAL_CHEST_TO_AQUA_ROCK_MIST_SABRE_CHEST, AquaRockMistSabreChest, AQUA_ROCK_MIST_SABRE_CHEST_FROM_AQUA_ROCK_INSIDE_VIAL_CHEST),
+    SCENE_EXITS(AquaRockInsideLowerExit),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_ENTRANCE, AquaRockEntrance, AQUA_ROCK_ENTRANCE_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_FLOODED_HALL, AquaRockInsideFloodedHall, AQUA_ROCK_INSIDE_FLOODED_HALL_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_WATERFALL, AquaRockInsideWaterfall, AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE_WEST, AquaRockInsideAquariusStone, AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT_WEST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE_EAST, AquaRockInsideAquariusStone, AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT_EAST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_VENTS, AquaRockInsideVents, AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT),
+    SCENE_EXIT(WAY_LOWER_EXIT_SOUTHWEST_TO_SOUTHEAST, AquaRockInsideLowerExit, WAY_LOWER_EXIT_SOUTHEAST_TO_SOUTHWEST),
+    SCENE_EXIT(WAY_LOWER_EXIT_SOUTHEAST_TO_SOUTHWEST, AquaRockInsideLowerExit, WAY_LOWER_EXIT_SOUTHWEST_TO_SOUTHEAST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_TIGHTROPE, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_LOWER_EXIT),
+    SCENE_EXITS(AquaRockInsideVents),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_VENTS_TO_AQUA_ROCK_INSIDE_ENTRANCE_NORTHWEST, AquaRockInsideEntrance, AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_INSIDE_VENTS_NORTHWEST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_VENTS_TO_AQUA_ROCK_INSIDE_ENTRANCE_NORTH, AquaRockInsideEntrance, AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_INSIDE_VENTS_NORTH),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_VENTS_TO_AQUA_ROCK_INSIDE_ENTRANCE_EAST, AquaRockInsideEntrance, AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_INSIDE_VENTS_EAST),
+    SCENE_EXIT(WAY_VENTS_EAST_TO_WEST, AquaRockInsideVents, WAY_VENTS_WEST_TO_EAST),
+    SCENE_EXIT(WAY_VENTS_WEST_TO_EAST, AquaRockInsideVents, WAY_VENTS_EAST_TO_WEST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_VENTS_TO_AQUA_ROCK_INSIDE_LOWER_EXIT, AquaRockInsideLowerExit, AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_VENTS),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_VENTS_TO_AQUA_ROCK_INSIDE_ENTRANCE_SOUTH, AquaRockInsideEntrance, AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_INSIDE_VENTS_SOUTH),
+    SCENE_EXITS(AquaRockInsideEntrance),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_ENTRANCE_TO_AQUA_ROCK_INSIDE_VENTS_NORTHWEST, AquaRockInsideVents, AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_NORTHWEST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_ENTRANCE_TO_AQUA_ROCK_INSIDE_VENTS_NORTH, AquaRockInsideVents, AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_NORTH),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_ENTRANCE_TO_AQUA_ROCK_INSIDE_VENTS_EAST, AquaRockInsideVents, AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_EAST),
+    SCENE_EXIT(WAY_ENTRANCE_SOUTHEAST_TO_SOUTHWEST_A, AquaRockInsideEntrance, WAY_ENTRANCE_SOUTHWEST_TO_SOUTHEAST_A),
+    SCENE_EXIT(WAY_ENTRANCE_SOUTHWEST_TO_SOUTHEAST_A, AquaRockInsideEntrance, WAY_ENTRANCE_SOUTHEAST_TO_SOUTHWEST_A),
+    SCENE_EXIT(WAY_ENTRANCE_SOUTHEAST_TO_SOUTHWEST_B, AquaRockInsideEntrance, WAY_ENTRANCE_SOUTHWEST_TO_SOUTHEAST_B),
+    SCENE_EXIT(WAY_ENTRANCE_SOUTHWEST_TO_SOUTHEAST_B, AquaRockInsideEntrance, WAY_ENTRANCE_SOUTHEAST_TO_SOUTHWEST_B),
+    SCENE_EXIT(WAY_ENTRANCE_SOUTHEAST_TO_NORTHEAST_WEST, AquaRockInsideEntrance, ENTRANCE_WEST_DOORWAY),
+    SCENE_EXIT(ENTRANCE_WEST_DOORWAY, AquaRockInsideEntrance, WAY_ENTRANCE_SOUTHEAST_TO_NORTHEAST_WEST),
+    SCENE_EXIT(WAY_ENTRANCE_SOUTHEAST_TO_NORTHEAST_EAST, AquaRockInsideEntrance, ENTRANCE_EAST_DOORWAY),
+    SCENE_EXIT(ENTRANCE_EAST_DOORWAY, AquaRockInsideEntrance, WAY_ENTRANCE_SOUTHEAST_TO_NORTHEAST_EAST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_ENTRANCE_TO_AQUA_ROCK_INSIDE_VENTS_SOUTH, AquaRockInsideVents, AQUA_ROCK_INSIDE_VENTS_FROM_AQUA_ROCK_INSIDE_ENTRANCE_SOUTH),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_ENTRANCE_TO_AQUA_ROCK_SUMMIT, AquaRockSummit, AQUA_ROCK_SUMMIT_FROM_AQUA_ROCK_INSIDE_ENTRANCE),
     SCENE_EXITS(AquaRockInsidePsynergyStone),
     SCENE_EXIT(AQUA_ROCK_INSIDE_PSYNERGY_STONE_TO_AQUA_ROCK_INSIDE_STEAM, AquaRockInsideSteam, AQUA_ROCK_INSIDE_STEAM_FROM_AQUA_ROCK_INSIDE_PSYNERGY_STONE),
     SCENE_EXIT(AQUA_ROCK_INSIDE_PSYNERGY_STONE_TO_AQUA_ROCK_INSIDE_TIGHTROPE_EAST, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_PSYNERGY_STONE_EAST),
     SCENE_EXIT(AQUA_ROCK_INSIDE_PSYNERGY_STONE_TO_AQUA_ROCK_INSIDE_TIGHTROPE_WEST, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_PSYNERGY_STONE_WEST),
     SCENE_EXIT(AQUA_ROCK_INSIDE_PSYNERGY_STONE_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE, AquaRockInsideAquariusStone, AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_PSYNERGY_STONE),
     SCENE_EXITS(AquaRockInsideTightrope),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST, AquaRockInsideWaterOfLifeChest, AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_FROM_AQUA_ROCK_INSIDE_TIGHTROPE),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_FLOODED_HALL, AquaRockInsideFloodedHall, AQUA_ROCK_INSIDE_FLOODED_HALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE),
     SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_PSYNERGY_STONE_WEST, AquaRockInsidePsynergyStone, AQUA_ROCK_INSIDE_PSYNERGY_STONE_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_WEST),
     SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_PSYNERGY_STONE_EAST, AquaRockInsidePsynergyStone, AQUA_ROCK_INSIDE_PSYNERGY_STONE_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_EAST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST, AquaRockInsideRustySwordChest, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_FROM_AQUA_ROCK_INSIDE_TIGHTROPE),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_LOWER_EXIT, AquaRockInsideLowerExit, AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_TIGHTROPE),
     SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_STEAM, AquaRockInsideSteam, AQUA_ROCK_INSIDE_STEAM_FROM_AQUA_ROCK_INSIDE_TIGHTROPE),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_TEAR_STONE_EAST, AquaRockInsideTearStone, AQUA_ROCK_INSIDE_TEAR_STONE_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_EAST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_TEAR_STONE_NORTHEAST, AquaRockInsideTearStone, AQUA_ROCK_INSIDE_TEAR_STONE_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_NORTHEAST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_TEAR_STONE_WEST, AquaRockInsideTearStone, AQUA_ROCK_INSIDE_TEAR_STONE_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_WEST),
-    SCENE_EXITS(AquaRockInsideTearStone),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_TEAR_STONE_TO_AQUA_ROCK_INSIDE_TIGHTROPE_WEST, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_TEAR_STONE_WEST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_TEAR_STONE_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST, AquaRockInsideRustySwordChest, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_FROM_AQUA_ROCK_INSIDE_TEAR_STONE),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_TEAR_STONE_TO_AQUA_ROCK_INSIDE_TIGHTROPE_NORTHEAST, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_TEAR_STONE_NORTHEAST),
-    SCENE_EXIT(AQUA_ROCK_INSIDE_TEAR_STONE_TO_AQUA_ROCK_INSIDE_TIGHTROPE_EAST, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_TEAR_STONE_EAST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_WATERFALL_EAST, AquaRockInsideWaterfall, AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_EAST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_WATERFALL_NORTHEAST, AquaRockInsideWaterfall, AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_NORTHEAST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_WATERFALL_WEST, AquaRockInsideWaterfall, AQUA_ROCK_INSIDE_WATERFALL_FROM_AQUA_ROCK_INSIDE_TIGHTROPE_WEST),
+    SCENE_EXITS(AquaRockInsideWaterfall),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_WATERFALL_TO_AQUA_ROCK_INSIDE_TIGHTROPE_WEST, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_WATERFALL_WEST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_WATERFALL_TO_AQUA_ROCK_INSIDE_LOWER_EXIT, AquaRockInsideLowerExit, AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_INSIDE_WATERFALL),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_WATERFALL_TO_AQUA_ROCK_INSIDE_TIGHTROPE_NORTHEAST, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_WATERFALL_NORTHEAST),
+    SCENE_EXIT(AQUA_ROCK_INSIDE_WATERFALL_TO_AQUA_ROCK_INSIDE_TIGHTROPE_EAST, AquaRockInsideTightrope, AQUA_ROCK_INSIDE_TIGHTROPE_FROM_AQUA_ROCK_INSIDE_WATERFALL_EAST),
     SCENE_EXITS(AquaRockInsideParchTablet),
     SCENE_EXIT(AQUA_ROCK_INSIDE_PARCH_TABLET_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE, AquaRockInsideAquariusStone, AQUA_ROCK_INSIDE_AQUARIUS_STONE_FROM_AQUA_ROCK_INSIDE_PARCH_TABLET),
     SCENE_EXITS_END,
@@ -3003,8 +2961,8 @@ LATE_DATA ACTOR_PLACE AquaRockInsidePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The Water of Life chest's room's actors.
-LATE_DATA ACTOR_PLACE AquaRockInsideWaterOfLifeChestPlacements[] = {
+// The flooded hall's actors.
+LATE_DATA ACTOR_PLACE AquaRockInsideFloodedHallPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 808, 0, 679, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 551, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -3030,8 +2988,8 @@ LATE_DATA ACTOR_PLACE AquaRockInsideAquariusStonePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The Rusty Sword chest's room's actors.
-LATE_DATA ACTOR_PLACE AquaRockInsideRustySwordChestPlacements[] = {
+// The lower exit's actors.
+LATE_DATA ACTOR_PLACE AquaRockInsideLowerExitPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WATER_DROP_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 680, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 647, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 232, 0, 87, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -3042,15 +3000,15 @@ LATE_DATA ACTOR_PLACE AquaRockInsideRustySwordChestPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The Crystal Powder chest's room's actors.
-LATE_DATA ACTOR_PLACE AquaRockInsideCrystalPowderChestPlacements[] = {
+// The vents room's actors.
+LATE_DATA ACTOR_PLACE AquaRockInsideVentsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WATER_DROP_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 760, 0, 552, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-// The Vial chest's room's actors.
-LATE_DATA ACTOR_PLACE AquaRockInsideVialChestPlacements[] = {
+// The entrance's actors.
+LATE_DATA ACTOR_PLACE AquaRockInsideEntrancePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 776, 0, 648, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 631, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 552, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -3074,8 +3032,8 @@ LATE_DATA ACTOR_PLACE AquaRockInsideTightropePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The Tear Stone's room's actors.
-LATE_DATA ACTOR_PLACE AquaRockInsideTearStonePlacements[] = {
+// The waterfall room's actors.
+LATE_DATA ACTOR_PLACE AquaRockInsideWaterfallPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WATER_DROP_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 616, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 744, 0, 231, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 744, 0, 296, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -3110,29 +3068,29 @@ LATE_DATA CUE AquaRockInsideCues[] = {
     {CUE_TABLE_END},
 };
 
-// The Water of Life chest's room's cues.
-LATE_DATA CUE AquaRockInsideWaterOfLifeChestCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_TO_AQUA_ROCK_INSIDE_TIGHTROPE},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, WAY_WATER_OF_LIFE_CHEST_NORTHWEST_TO_NORTHEAST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 3, CONDITION_ALWAYS, WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_NORTHWEST},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTHEAST_WEST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 5, CONDITION_ALWAYS, WAY_WATER_OF_LIFE_CHEST_SOUTHEAST_TO_NORTHEAST_WEST},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTHEAST_EAST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 7, CONDITION_ALWAYS, WAY_WATER_OF_LIFE_CHEST_SOUTHEAST_TO_NORTHEAST_EAST},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, WAY_WATER_OF_LIFE_CHEST_NORTHEAST_TO_SOUTH},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 9, CONDITION_ALWAYS, WAY_WATER_OF_LIFE_CHEST_SOUTH_TO_NORTHEAST},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST},
-    {CUE_EXIT, 11, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), CUE_WATER_OF_LIFE_CHEST_GAP, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideJumpForward)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), CUE_WATER_OF_LIFE_CHEST_GAP, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideJumpForward)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), CUE_WATER_OF_LIFE_CHEST_SOUTH_GAP, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideJumpForward)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WATER_OF_LIFE_CHEST_WEST_PILLAR, FLAG_AQUA_ROCK_WEST_PILLAR_SET, SCRIPT_REF(scAquaRockInsideSetPillarInGap)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WATER_OF_LIFE_CHEST_EAST_PILLAR, FLAG_AQUA_ROCK_EAST_PILLAR_SET, SCRIPT_REF(scAquaRockInsideSetPillarInGap)},
+// The flooded hall's cues.
+LATE_DATA CUE AquaRockInsideFloodedHallCues[] = {
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_FLOODED_HALL_TO_AQUA_ROCK_INSIDE_TIGHTROPE},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, WAY_FLOODED_HALL_NORTHWEST_TO_NORTHEAST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 3, CONDITION_ALWAYS, WAY_FLOODED_HALL_NORTHEAST_TO_NORTHWEST},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_WEST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 5, CONDITION_ALWAYS, WAY_FLOODED_HALL_SOUTHEAST_TO_NORTHEAST_WEST},
+    {CUE_EXIT, 6, CONDITION_ALWAYS, WAY_FLOODED_HALL_NORTHEAST_TO_SOUTHEAST_EAST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 7, CONDITION_ALWAYS, WAY_FLOODED_HALL_SOUTHEAST_TO_NORTHEAST_EAST},
+    {CUE_EXIT, 8, CONDITION_ALWAYS, WAY_FLOODED_HALL_NORTHEAST_TO_SOUTH},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 9, CONDITION_ALWAYS, WAY_FLOODED_HALL_SOUTH_TO_NORTHEAST},
+    {CUE_EXIT, 10, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_FLOODED_HALL_TO_AQUA_ROCK_INSIDE_LOWER_EXIT},
+    {CUE_EXIT, 11, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_FLOODED_HALL_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), CUE_FLOODED_HALL_GAP, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideJumpForward)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), CUE_FLOODED_HALL_GAP, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideJumpForward)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), CUE_FLOODED_HALL_SOUTH_GAP, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideJumpForward)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FLOODED_HALL_WEST_PILLAR, FLAG_AQUA_ROCK_WEST_PILLAR_SET, SCRIPT_REF(scAquaRockInsideSetPillarInGap)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FLOODED_HALL_EAST_PILLAR, FLAG_AQUA_ROCK_EAST_PILLAR_SET, SCRIPT_REF(scAquaRockInsideSetPillarInGap)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSetPillarInGap)},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_WATER_OF_LIFE_CHEST_EAST_MOAI, FLAG_WATER_OF_LIFE_CHEST_EAST_MOAI_FILLED, SCRIPT_REF(scAquaRockInsideDouseWaterOfLifeChestEastMoai)},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_WATER_OF_LIFE_CHEST_WEST_MOAI, FLAG_WATER_OF_LIFE_CHEST_WEST_MOAI_FILLED, SCRIPT_REF(scAquaRockInsideDouseWaterOfLifeChestWestMoai)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WATER_OF_LIFE_CHEST_BLUE_ROCK, CONDITION_ALWAYS, (Sint32)((Uint8 *)scAquaRockInsideNoOperation + 1)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_WATER_OF_LIFE_CHEST_PUDDLE, FLAG_WATER_OF_LIFE_CHEST_PUDDLE_FROZEN, SCRIPT_REF(scAquaRockInsideFreezePuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_FLOODED_HALL_EAST_MOAI, FLAG_FLOODED_HALL_EAST_MOAI_FILLED, SCRIPT_REF(scAquaRockInsideDouseFloodedHallEastMoai)},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_FLOODED_HALL_WEST_MOAI, FLAG_FLOODED_HALL_WEST_MOAI_FILLED, SCRIPT_REF(scAquaRockInsideDouseFloodedHallWestMoai)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FLOODED_HALL_BLUE_ROCK, CONDITION_ALWAYS, (Sint32)((Uint8 *)scAquaRockInsideNoOperation + 1)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FLOODED_HALL_PUDDLE, FLAG_FLOODED_HALL_PUDDLE_FROZEN, SCRIPT_REF(scAquaRockInsideFreezePuddle)},
     {CUE_TABLE_END},
 };
 
@@ -3161,11 +3119,11 @@ LATE_DATA CUE AquaRockInsideSteamCues[] = {
 
 // The Aquarius Stone's room's cues.
 LATE_DATA CUE AquaRockInsideAquariusStoneCues[] = {
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_FLOODED_HALL},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 2, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_STEAM_NORTH_A},
     {STEP_CUE_WALKING | STEP_CUE_FLAG_QUICK, AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_PARCH_TABLET, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideOpenDoorToTablet)},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_WEST},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_EAST},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_LOWER_EXIT_WEST},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_LOWER_EXIT_EAST},
     {CUE_EXIT, 6, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_STEAM_SOUTH},
     {STEP_CUE_FACING(FACING_NORTH), AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_PSYNERGY_STONE, CONDITION_ALWAYS, SCRIPT_REF(scLeaderSinkAway)},
     {CUE_EXIT, 8, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_AQUARIUS_STONE_TO_AQUA_ROCK_INSIDE_STEAM_NORTH_B},
@@ -3175,37 +3133,37 @@ LATE_DATA CUE AquaRockInsideAquariusStoneCues[] = {
     {CUE_TABLE_END},
 };
 
-// The Rusty Sword chest's room's cues.
-LATE_DATA CUE AquaRockInsideRustySwordChestCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_MOAI},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 2, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_TEAR_STONE},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 4, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE_WEST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 5, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE_EAST},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, WAY_RUSTY_SWORD_CHEST_SOUTHWEST_TO_SOUTHEAST},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, WAY_RUSTY_SWORD_CHEST_SOUTHEAST_TO_SOUTHWEST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 9, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST_TO_AQUA_ROCK_INSIDE_TIGHTROPE},
-    {STEP_CUE_WALKING, CUE_RUSTY_SWORD_CHEST_GAP, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideJumpForward)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSetPillarMetatilePushable)},
+// The lower exit's cues.
+LATE_DATA CUE AquaRockInsideLowerExitCues[] = {
+    {CUE_EXIT, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_ENTRANCE},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 2, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_FLOODED_HALL},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_WATERFALL},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 4, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE_WEST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 5, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE_EAST},
+    {CUE_EXIT, 6, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_VENTS},
+    {CUE_EXIT, 7, CONDITION_ALWAYS, WAY_LOWER_EXIT_SOUTHWEST_TO_SOUTHEAST},
+    {CUE_EXIT, 8, CONDITION_ALWAYS, WAY_LOWER_EXIT_SOUTHEAST_TO_SOUTHWEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 9, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_LOWER_EXIT_TO_AQUA_ROCK_INSIDE_TIGHTROPE},
+    {STEP_CUE_WALKING, CUE_LOWER_EXIT_GAP, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideJumpForward)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_LOWER_EXIT_WATER_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSetPillarMetatilePushable)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSetPillarMetatilePushable)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSetPillarMetatileJumpable)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_LOWER_EXIT_WATER_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSetPillarMetatileJumpable)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSetPillarMetatileJumpable)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_PARCH, PSYNERGY_PHASE_ACTS), CUE_RUSTY_SWORD_CHEST_POOL, FLAG_AQUA_ROCK_RUSTY_SWORD_CHEST_POOL_PARCHED, SCRIPT_REF(scAquaRockInsideParchPool)},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_RUSTY_SWORD_CHEST_WATER_STONE, FLAG_AQUA_ROCK_RUSTY_SWORD_CHEST_STREAMS_TURNED, SCRIPT_REF(scAquaRockInsideDouseRustySwordChestWaterStone)},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_RUSTY_SWORD_CHEST_MOAI, FLAG_RUSTY_SWORD_CHEST_MOAI_FILLED, SCRIPT_REF(scAquaRockInsideDouseRustySwordChestMoai)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_PARCH, PSYNERGY_PHASE_ACTS), CUE_LOWER_EXIT_POOL, FLAG_AQUA_ROCK_LOWER_EXIT_POOL_PARCHED, SCRIPT_REF(scAquaRockInsideParchPool)},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_LOWER_EXIT_WATER_STONE, FLAG_AQUA_ROCK_LOWER_EXIT_STREAMS_TURNED, SCRIPT_REF(scAquaRockInsideDouseLowerExitWaterStone)},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_LOWER_EXIT_MOAI, FLAG_LOWER_EXIT_MOAI_FILLED, SCRIPT_REF(scAquaRockInsideDouseLowerExitMoai)},
     {CUE_TABLE_END},
 };
 
-// The Crystal Powder chest's room's cues.
-LATE_DATA CUE AquaRockInsideCrystalPowderChestCues[] = {
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_TO_AQUA_ROCK_INSIDE_VIAL_CHEST_NORTHWEST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 2, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_TO_AQUA_ROCK_INSIDE_VIAL_CHEST_NORTH},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 3, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_TO_AQUA_ROCK_INSIDE_VIAL_CHEST_EAST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 4, CONDITION_ALWAYS, WAY_CRYSTAL_POWDER_CHEST_EAST_TO_WEST},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, WAY_CRYSTAL_POWDER_CHEST_WEST_TO_EAST},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_TO_AQUA_ROCK_INSIDE_VIAL_CHEST_SOUTH},
+// The vents room's cues.
+LATE_DATA CUE AquaRockInsideVentsCues[] = {
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_VENTS_TO_AQUA_ROCK_INSIDE_ENTRANCE_NORTHWEST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 2, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_VENTS_TO_AQUA_ROCK_INSIDE_ENTRANCE_NORTH},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 3, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_VENTS_TO_AQUA_ROCK_INSIDE_ENTRANCE_EAST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 4, CONDITION_ALWAYS, WAY_VENTS_EAST_TO_WEST},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, WAY_VENTS_WEST_TO_EAST},
+    {CUE_EXIT, 6, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_VENTS_TO_AQUA_ROCK_INSIDE_LOWER_EXIT},
+    {CUE_EXIT, 7, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_VENTS_TO_AQUA_ROCK_INSIDE_ENTRANCE_SOUTH},
     // No row of SceneExits takes this room's exits 8 to 11.
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
@@ -3213,38 +3171,38 @@ LATE_DATA CUE AquaRockInsideCrystalPowderChestCues[] = {
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
     {CUE_STEP, CUE_WEST_VENT_GUST, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideStepIntoVentGust)},
     {CUE_STEP, CUE_EAST_VENT_GUST, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideStepIntoVentGust)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), CUE_CRYSTAL_POWDER_CHEST_GAP, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideJumpForward)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CRYSTAL_POWDER_CHEST_PILLAR, CONDITION_ALWAYS, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_CRYSTAL_POWDER_CHEST_WATER_STONE, FLAG_AQUA_ROCK_CRYSTAL_POWDER_WATER_STONE_DOUSED, SCRIPT_REF(scAquaRockInsideDouseCrystalPowderChestWaterStone)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), CUE_VENTS_GAP, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideJumpForward)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VENTS_PILLAR, CONDITION_ALWAYS, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_VENTS_WATER_STONE, FLAG_AQUA_ROCK_VENTS_WATER_STONE_DOUSED, SCRIPT_REF(scAquaRockInsideDouseVentsWaterStone)},
     {CUE_TABLE_END},
 };
 
-// The Vial chest's room's cues.
-LATE_DATA CUE AquaRockInsideVialChestCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_VIAL_CHEST_TO_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_NORTHWEST},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_VIAL_CHEST_TO_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_NORTH},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_VIAL_CHEST_TO_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_EAST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 4, CONDITION_ALWAYS, WAY_VIAL_CHEST_SOUTHEAST_TO_SOUTHWEST_A},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, WAY_VIAL_CHEST_SOUTHWEST_TO_SOUTHEAST_A},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 6, CONDITION_ALWAYS, WAY_VIAL_CHEST_SOUTHEAST_TO_SOUTHWEST_B},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, WAY_VIAL_CHEST_SOUTHWEST_TO_SOUTHEAST_B},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, WAY_VIAL_CHEST_SOUTHEAST_TO_NORTHEAST_WEST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 9, CONDITION_ALWAYS, ENTRANCE_VIAL_CHEST_WEST_DOORWAY},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, WAY_VIAL_CHEST_SOUTHEAST_TO_NORTHEAST_EAST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 11, CONDITION_ALWAYS, ENTRANCE_VIAL_CHEST_EAST_DOORWAY},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 12, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_VIAL_CHEST_TO_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_SOUTH},
-    {CUE_STEP, AQUA_ROCK_INSIDE_VIAL_CHEST_TO_AQUA_ROCK_MIST_SABRE_CHEST, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideRideFalls)},
+// The entrance's cues.
+LATE_DATA CUE AquaRockInsideEntranceCues[] = {
+    {CUE_EXIT, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_ENTRANCE_TO_AQUA_ROCK_INSIDE_VENTS_NORTHWEST},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_ENTRANCE_TO_AQUA_ROCK_INSIDE_VENTS_NORTH},
+    {CUE_EXIT, 3, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_ENTRANCE_TO_AQUA_ROCK_INSIDE_VENTS_EAST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 4, CONDITION_ALWAYS, WAY_ENTRANCE_SOUTHEAST_TO_SOUTHWEST_A},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, WAY_ENTRANCE_SOUTHWEST_TO_SOUTHEAST_A},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 6, CONDITION_ALWAYS, WAY_ENTRANCE_SOUTHEAST_TO_SOUTHWEST_B},
+    {CUE_EXIT, 7, CONDITION_ALWAYS, WAY_ENTRANCE_SOUTHWEST_TO_SOUTHEAST_B},
+    {CUE_EXIT, 8, CONDITION_ALWAYS, WAY_ENTRANCE_SOUTHEAST_TO_NORTHEAST_WEST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 9, CONDITION_ALWAYS, ENTRANCE_WEST_DOORWAY},
+    {CUE_EXIT, 10, CONDITION_ALWAYS, WAY_ENTRANCE_SOUTHEAST_TO_NORTHEAST_EAST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 11, CONDITION_ALWAYS, ENTRANCE_EAST_DOORWAY},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 12, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_ENTRANCE_TO_AQUA_ROCK_INSIDE_VENTS_SOUTH},
+    {CUE_STEP, AQUA_ROCK_INSIDE_ENTRANCE_TO_AQUA_ROCK_SUMMIT, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideRideFalls)},
     {CUE_STEP, CUE_WEST_VENT_GUST, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideStepIntoVentGust)},
     {CUE_STEP, CUE_EAST_VENT_GUST, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideStepIntoVentGust)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VIAL_CHEST_MOAI_PILLAR, FLAG_VIAL_CHEST_MOAI_BLOCKED, SCRIPT_REF(scAquaRockInsideBlockMoaiWithPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_VIAL_CHEST_PUDDLE_A, FLAG_VIAL_CHEST_PUDDLE_A_FROZEN, SCRIPT_REF(scAquaRockInsideFreezeRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_VIAL_CHEST_PUDDLE_B, FLAG_VIAL_CHEST_PUDDLE_B_FROZEN, SCRIPT_REF(scAquaRockInsideFreezeRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_VIAL_CHEST_PUDDLE_C, FLAG_VIAL_CHEST_PUDDLE_C_FROZEN, SCRIPT_REF(scAquaRockInsideFreezeRoomPuddle)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_VIAL_CHEST_WEST_VENT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideFreeVentPillars)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_VIAL_CHEST_EAST_VENT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideFreeVentPillars)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_ENTRANCE_MOAI_PILLAR, FLAG_ENTRANCE_MOAI_BLOCKED, SCRIPT_REF(scAquaRockInsideBlockMoaiWithPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_ENTRANCE_PUDDLE_A, FLAG_ENTRANCE_PUDDLE_A_FROZEN, SCRIPT_REF(scAquaRockInsideFreezeRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_ENTRANCE_PUDDLE_B, FLAG_ENTRANCE_PUDDLE_B_FROZEN, SCRIPT_REF(scAquaRockInsideFreezeRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_ENTRANCE_PUDDLE_C, FLAG_ENTRANCE_PUDDLE_C_FROZEN, SCRIPT_REF(scAquaRockInsideFreezeRoomPuddle)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_ENTRANCE_WEST_VENT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideFreeVentPillars)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_ENTRANCE_EAST_VENT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideFreeVentPillars)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideFreeVentPillars)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VIAL_CHEST_WEST_VENT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSettleVentPillars)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VIAL_CHEST_EAST_VENT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSettleVentPillars)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_ENTRANCE_WEST_VENT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSettleVentPillars)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_ENTRANCE_EAST_VENT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSettleVentPillars)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideSettleVentPillars)},
     {CUE_TABLE_END},
 };
@@ -3261,30 +3219,30 @@ LATE_DATA CUE AquaRockInsidePsynergyStoneCues[] = {
 
 // The tightrope's room's cues.
 LATE_DATA CUE AquaRockInsideTightropeCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_FLOODED_HALL},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_PSYNERGY_STONE_WEST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_PSYNERGY_STONE_EAST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 4, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 4, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_LOWER_EXIT},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 5, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_STEAM},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_TEAR_STONE_EAST},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_TEAR_STONE_NORTHEAST},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_TEAR_STONE_WEST},
+    {CUE_EXIT, 6, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_WATERFALL_EAST},
+    {CUE_EXIT, 7, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_WATERFALL_NORTHEAST},
+    {CUE_EXIT, 8, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TIGHTROPE_TO_AQUA_ROCK_INSIDE_WATERFALL_WEST},
     {CUE_TABLE_END},
 };
 
-// The Tear Stone's room's cues.
-LATE_DATA CUE AquaRockInsideTearStoneCues[] = {
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TEAR_STONE_TO_AQUA_ROCK_INSIDE_TIGHTROPE_WEST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TEAR_STONE_TO_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 3, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TEAR_STONE_TO_AQUA_ROCK_INSIDE_TIGHTROPE_NORTHEAST},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 4, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_TEAR_STONE_TO_AQUA_ROCK_INSIDE_TIGHTROPE_EAST},
+// The waterfall room's cues.
+LATE_DATA CUE AquaRockInsideWaterfallCues[] = {
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_WATERFALL_TO_AQUA_ROCK_INSIDE_TIGHTROPE_WEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_WATERFALL_TO_AQUA_ROCK_INSIDE_LOWER_EXIT},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 3, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_WATERFALL_TO_AQUA_ROCK_INSIDE_TIGHTROPE_NORTHEAST},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 4, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_WATERFALL_TO_AQUA_ROCK_INSIDE_TIGHTROPE_EAST},
     {CUE_STEP, CUE_STREAM, CONDITION_ALWAYS, SCRIPT_REF(scLeaderFlowWithStream)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TEAR_STONE_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideMovePuzzlePillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TEAR_STONE_WATER_PILLAR_C, CONDITION_ALWAYS, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TEAR_STONE_WATER_PILLAR_D, CONDITION_ALWAYS, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TEAR_STONE_WATER_PILLAR_F, CONDITION_ALWAYS, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_TEAR_STONE_WATER_STONE, FLAG_AQUA_ROCK_TEAR_STONE_STREAMS_TURNED, SCRIPT_REF(scAquaRockInsideDouseTearStoneWaterStone)},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_TEAR_STONE_MOAI, FLAG_TEAR_STONE_MOAI_FILLED, SCRIPT_REF(scAquaRockInsideDouseTearStoneMoai)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WATERFALL_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideMovePuzzlePillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WATERFALL_WATER_PILLAR_C, CONDITION_ALWAYS, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WATERFALL_WATER_PILLAR_D, CONDITION_ALWAYS, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WATERFALL_WATER_PILLAR_F, CONDITION_ALWAYS, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_WATERFALL_WATER_STONE, FLAG_AQUA_ROCK_WATERFALL_STREAMS_TURNED, SCRIPT_REF(scAquaRockInsideDouseWaterfallWaterStone)},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_WATERFALL_MOAI, FLAG_WATERFALL_MOAI_FILLED, SCRIPT_REF(scAquaRockInsideDouseWaterfallMoai)},
     {CUE_TABLE_END},
 };
 

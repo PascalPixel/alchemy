@@ -276,7 +276,7 @@ static void scCottageRoomsAGiveFarewellHerb(void)
         fdScriptSetMessageId(MsgValeYouMustSaveJenna);
         // "You must save Jenna! You must, Isaac!"
         fdScriptShowMessage(ACTOR_ITEM_MERCHANT, 0);
-        syFieldActorWatchAndStartScript(ACTOR_ITEM_MERCHANT,
+        scFieldActorWatchAndStartScript(ACTOR_ITEM_MERCHANT,
                                         ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                         CottageRoomsAFaceTargetScript);
     }
@@ -616,14 +616,14 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorSetAnimation(ACTOR_GARET, ANIM_STAND);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_STAND);
     fdScriptWait(10);
-    syFieldActorWatchAndStartScript(ACTOR_PARTY_LEADER,
+    scFieldActorWatchAndStartScript(ACTOR_PARTY_LEADER,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_GARETS_FATHER,
                                     CottageRoomsAFaceTargetScript);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_GARET, ACTOR_WATCH_KEEP_MOTION | ACTOR_GARETS_FATHER, CottageRoomsAFaceTargetScript);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_IVAN, ACTOR_WATCH_KEEP_MOTION | ACTOR_GARETS_FATHER, CottageRoomsAFaceTargetScript);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_MIA, ACTOR_WATCH_KEEP_MOTION | ACTOR_GARETS_FATHER, CottageRoomsAFaceTargetScript);
     fdScriptWait(300);
     fdCameraGetActor()->motionFlags = motionFlags;
@@ -641,7 +641,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorFaceDirection(ACTOR_GARETS_FATHER, FACING_NORTH_NORTHEAST, 20);
     fdScriptSetMessageId(MsgValeHeyEllipsis);
     // "Hey..."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_GARETS_FATHER, 0, 20);
     fdActorStop(ACTOR_PARTY_LEADER);
     fdActorStop(ACTOR_GARET);
@@ -649,24 +649,24 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorStop(ACTOR_MIA);
     fdActorShowEmote(ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "What?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_GARETS_FATHER, 2);
     fdScriptWait(40);
     // "Shouldn't we look for Garet?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_GARETS_FATHER, 0, 10);
     fdActorFaceDirection(ACTOR_GARETS_MOTHER, FACING_SOUTH_SOUTHWEST, 10);
     // "Why?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 40);
     fdActorRunRepeatedMotion(ACTOR_GARETS_FATHER, 2);
     fdScriptWait(20);
     // "Isaac still doesn't know about Dora...right? Someone should..."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_GARETS_FATHER, 0, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 80);
     fdActorShowEmote(ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "You miss Garet, don't you? You're looking for an excuse to..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 40);
     fdActorStartRepeatedMotion(ACTOR_GARETS_FATHER, 2);
     fdActorShowEmote(ACTOR_GARETS_FATHER, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
     fdActorSetAnimation(ACTOR_GARETS_FATHER, ANIM_SHAKE_HEAD);
@@ -689,15 +689,15 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorRunRepeatedMotion(ACTOR_GARETS_GRANDMOTHER, 3);
     fdScriptWait(40);
     // "Guh... Gah... Ugh..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 40);
     fdActorSetAnimation(ACTOR_GARETS_MOTHER, ANIM_STILL);
     fdActorRunRepeatedMotion(ACTOR_GARETS_MOTHER, 2);
     // "Grandma! What's the matter? Are you choking?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDMOTHER, ANIM_SHAKE_HEAD);
     fdActorRunRepeatedMotion(ACTOR_GARETS_GRANDMOTHER, 2);
     // "It's... It's Garet!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 10);
     fdActorShowEmote(ACTOR_GARETS_FATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirection(ACTOR_GARETS_FATHER, FACING_SOUTH_SOUTHWEST, 40);
     fdActorSetAnimationAndWait(ACTOR_GARETS_FATHER, ANIM_NOD);
@@ -709,7 +709,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorJump(ACTOR_GARETS_GRANDMOTHER, 2, 0);
     fdActorSetAnimation(ACTOR_GARETS_GRANDMOTHER, ANIM_SHAKE_HEAD);
     // "No, it's really Garet! Look, look!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 10);
     fdActorShowEmote(ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARETS_FATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorFaceDirection(ACTOR_GARETS_FATHER, FACING_NORTH_NORTHEAST, 80);
@@ -718,7 +718,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorStartRepeatedMotion(ACTOR_GARETS_MOTHER, 2);
     // His father's "Garet!" and his mother's "Oh, Garet...!" at once, each window and portrait
     // placed in tiles.
-    syFieldScriptShowTwoMessagesAndWait(
+    scFieldScriptShowTwoMessagesAndWait(
         ACTOR_GARETS_FATHER, 11, 6, 6, 6, ACTOR_GARETS_MOTHER, 12, 1, 7, 1, 0);
     fdScriptWait(20);
     fdCameraSetSpeed(1.6);
@@ -735,7 +735,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER, ANIM_GRANDFATHER_LOOK_ABOUT);
     fdScriptWait(20);
     // "What, Garet?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0, 20);
     // The grandfather looks about, then jumps up with Garet's name.
     fdCameraMoveTo(750, 0, 451, 1);
     fdScriptWait(20);
@@ -750,7 +750,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdScriptWait(60);
     fdActorJump(ACTOR_GARETS_GRANDFATHER, 6, 0);
     // "Oh, Garet...!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0, 20);
     // Garet goes to him; the grandfather asks whether the Wise One's mission is done, and a no
     // skips one line of Garet's father.
     fdActorSetSpeed(ACTOR_GARET, 1.6);
@@ -758,7 +758,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST_SOUTHWEST, 20);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     // "Grandpa, I'm home..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_GARETS_GRANDFATHER, FACING_EAST_SOUTHEAST, 20);
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER, ANIM_NOD);
     // "Yes, yes... Did you complete your mission for the Wise One?"

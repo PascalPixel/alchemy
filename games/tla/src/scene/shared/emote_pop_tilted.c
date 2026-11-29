@@ -11,7 +11,7 @@
 // Pops an emote up at (x, y, z), 16.16 pixels: SPRITE_EMOTE's animation 1, tilted by `rotation`,
 // with the SE_LIGHT_APPEAR sound; its script keeps it 46 ticks and releases it. Idejima and the
 // Shaman Village each pop a pair, tilted either way, in a conversation.
-void   syEmotePopTilted(x, y, z, rotation) Sint32 x, y, z;
+void   scEmotePopTilted(x, y, z, rotation) Sint32 x, y, z;
 Sint16 rotation;
 {
     ACTOR     *object;

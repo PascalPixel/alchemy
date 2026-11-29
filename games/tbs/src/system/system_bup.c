@@ -1,17 +1,21 @@
 // Saving: flash sectors, parts and the save state. Part of system.c.
 
+// Starts a DMA 3 transfer; control_ is the unit count with the DMA_ flags << 16.
+#define START_DMA(source_, destination_, control_)                                                 \
+    syDMAXCopy((const void *)(source_), (void *)(destination_), (control_), REG_DMA3)
+
+// Waits until a START_DMA transfer is done.
+#define WAIT_DMA() syDMAWait(DMA3)
+
 // The save code's timer, retries, sectors and checksum.
 enum
 {
-    BUP_FLASH_TIMER             = 2, // the hardware timer the SDK's flash library uses
-    BUP_FLASH_IDENTIFY_ATTEMPTS = 8, // tries, a tick apart
-    // Sectors scanned; as a sector number, "none" in the functions below.
-    BUP_SECTOR_COUNT            = 16,
-    BUP_PART_NONE               = 16, // the part id of a free or invalidated sector
-    // The highest counter a write keeps; a copy written past it is rewritten as 1.
-    BUP_COUNTER_LIMIT           = 65000,
-    // Payload bytes summed into the checksum: all 4080 but the last eight.
-    BUP_CHECKSUM_BYTES          = 4072
+    BUP_FLASH_TIMER             = 2,     // the hardware timer the SDK's flash library uses
+    BUP_FLASH_IDENTIFY_ATTEMPTS = 8,     // tries, a tick apart
+    BUP_SECTOR_COUNT            = 16,    // sectors scanned; also "none" as a sector number below
+    BUP_PART_NONE               = 16,    // the part id of a free or invalidated sector
+    BUP_COUNTER_LIMIT           = 65000, // highest write counter kept; past it, rewritten as 1
+    BUP_CHECKSUM_BYTES          = 4072   // payload bytes checksummed: all 4080 but the last 8
 };
 
 // Where a file's second copy of the play time lies in its second part: mnSaveBuildFileSummary
@@ -421,3 +425,5 @@ Uint32 syBupReleaseState(void)
 }
 
 #undef BUP_SECOND_PLAY_TIME_OFFSET
+#undef WAIT_DMA
+#undef START_DMA

@@ -4,7 +4,7 @@
 
 #include "field/field_mode_functions.h"
 #include "sprite_ids.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "field/sprite.h"
 
 extern const Sint32 *FieldEffectDurationScripts[];

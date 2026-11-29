@@ -175,7 +175,7 @@ void   fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void);
 // Plays a map edit (MAP_GRID_METATILE_ANIMATION_STEP entries, ended by a source of
 // MAPGRID_ANIMATION_STEPS_END): copies each entry's rectangle of metatile picture numbers to
 // (destX, destY) and waits its delay in ticks.
-void   fdMapGridPlayMapEdit(Uint16 *steps, Sint32 destX, Uint32 destY);
+void   fdMapGridPlayMapEdit(const Uint16 *steps, Sint32 destX, Uint32 destY);
 // Plays every edit of the map whose flag is set, as fdMapApplyFlagEdits does, MAP_EDIT_ATTRIBUTES
 // in an edit's flag word choosing attributes over pictures: the map as the story has left it, as
 // the player enters.
@@ -267,8 +267,8 @@ void          fdWorldMapStartStillImage(void);
 // Reloads the world map area's palette and tiles after the still image, puts the default metatiles
 // back and returns to the perspective view.
 void          fdWorldMapLoadAreaGraphics(void);
-// As field/actor_view.h declares it; that header cannot be included here, since its
-// fdActorStartScript takes the actor field_effect_spawn.c passes as a field effect.
+
+// Sets the colour mode of a one-sprite actor's sprite.
 void          fdActorSetSpriteColorMode(struct ACTOR *actor, Uint32 value);
 // Sets the colour mode of every sprite animation of the sprite that is not hidden
 // (SPRITE_COLOR_HIDDEN) and has it drawn again.

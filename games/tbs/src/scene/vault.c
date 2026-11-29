@@ -903,7 +903,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/actor_distance.c"
+#include "shared/position_distance.c"
 #include "shared/vault_range.c"
 
 static void scVaultShowMessageAndWait(Sint32 actorId, Sint32 delay)

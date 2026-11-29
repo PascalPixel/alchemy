@@ -3,11 +3,17 @@
 
 // What the shop object defines for the code outside it.
 
+#include "edition.h"
 #include "types.h"
 
 struct WINDOW;
 struct MENU_CURSOR;
 struct WINDOW_SPR;
+
+// Width in tiles of the coins window that shops, inns and sanctums open beside the keeper
+// (mnShopDrawMoney draws it); one tile narrower in Japanese.
+#define SHOP_COIN_WINDOW_WIDTH JAPANESE_OR(11, 12)
+void mnShopDrawMoney(void);
 
 // The colours of a quantity bar's segments. mnQuantityBarFill paints the first so many segments in
 // one, and the bar is built by painting shorter runs over longer: the whole bar out of reach, then
@@ -90,6 +96,10 @@ Sint32             mnItemPickerSelectItem(Sint32 unitId);
 void               mnItemPickerDrawItem(struct WINDOW *window, Sint32 unitId, Sint32 slot);
 void               mnItemIconGridInit(void);
 void               mnItemIconGridRelease(void);
+void               mnItemIconGridDraw(void);
+void               mnItemIconGridSetPos(Sint32 index, Sint32 x, Sint32 y);
+void               mnItemIconGridSetVisible(Sint32 active);
+void               mnItemIconGridLoadItems(Uint16 *items, Sint32 count, Sint32 mode);
 void mnItemIconGridShowInventory(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 unitId);
 
 // The ticks the hand cursor takes to glide into a newly opened list.

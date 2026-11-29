@@ -256,9 +256,9 @@ Sint32 syVRAMCacheReload(Sint32 id, Sint32 src)
 // syOAMMatrixAllocateFromTransform's.
 Sint32 syAffineMatrixBuild(Sint32 angle, Sint32 xScale, Sint32 yScale)
 {
-    AFFINE_MATRIX *matrix;
-    Sint16        *coefficient;
-    Uint8          index;
+    OAM_MATRIX *matrix;
+    Sint16     *coefficient;
+    Uint8       index;
 
     index = OamMatrixCount;
     if (index >= OBJ_AFFINE_MATRIX_COUNT)

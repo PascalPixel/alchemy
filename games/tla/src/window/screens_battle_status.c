@@ -1,6 +1,6 @@
 // The Status screen. Part of screens.c.
 
-#include "battle/motobj.h"
+#include "battle/battle_actor.h"
 
 // Room for the help line of an item and of a Djinni, as measured: the item line grows from German
 // on, the Djinni line from French on.
@@ -40,34 +40,6 @@ typedef enum BATTLE_SUMMARY_LABEL
 // The message of label row (enum above), counted back from MsgExp.
 #define OWNER_STATUS_LABEL(row) ((Sint32)MsgExp - OWNER_STATUS_LABEL_EXP + (row))
 
-// The Status screen's help lines, from MsgOwnerStatusEntryHelp, which the cursor stops in
-// status_tables.c name; the status icons' places and the three list pages follow.
-typedef enum BATTLE_SUMMARY_HELP
-{
-    // The name, whose help says how to switch party members with L and R.
-    OWNER_STATUS_HELP_NAME           = 0,
-    OWNER_STATUS_HELP_LEVEL          = 1, // no cursor stop shows it
-    OWNER_STATUS_HELP_EXPERIENCE     = 2,
-    OWNER_STATUS_HELP_HP             = 3,
-    OWNER_STATUS_HELP_PP             = 4,
-    OWNER_STATUS_HELP_CLASS          = 5,
-    OWNER_STATUS_HELP_DJINN          = 6,
-    OWNER_STATUS_HELP_ELEMENT_LEVEL  = 7,
-    OWNER_STATUS_HELP_POWER          = 8,
-    OWNER_STATUS_HELP_RESIST         = 9,
-    OWNER_STATUS_HELP_ATTACK         = 10,
-    OWNER_STATUS_HELP_DEFENSE        = 11,
-    OWNER_STATUS_HELP_AGILITY        = 12,
-    OWNER_STATUS_HELP_LUCK           = 13,
-    // The first status icon's place: its help is its status's (MsgNormalStatus
-    // + condition).
-    OWNER_STATUS_HELP_CONDITION      = 14,
-    OWNER_STATUS_HELP_LAST_CONDITION = 21, // the eighth icon's place
-    OWNER_STATUS_HELP_PSYNERGY_LIST  = 22, // STATUS_PAGE_PSYNERGY's rows
-    OWNER_STATUS_HELP_DJINN_LIST     = 23, // STATUS_PAGE_DJINN's rows
-    OWNER_STATUS_HELP_ITEM_LIST      = 24  // STATUS_PAGE_ITEMS's rows
-} BATTLE_SUMMARY_HELP;
-
 // The Status screen's pages, which A turns.
 typedef enum BATTLE_SUMMARY_PAGE
 {
@@ -83,23 +55,19 @@ typedef enum BATTLE_SUMMARY_PAGE
 #define STATUS_CURSOR_GENERAL           0
 // Attack, Defense, Agility and Luck (OwnerStatusEquipmentCursors).
 #define STATUS_CURSOR_COMBAT_STATS      1
-#define STATUS_CURSOR_CONDITIONS        2 // the status icons
-#define STATUS_CURSOR_PSYNERGY          3 // the Psynergy page's rows
-#define STATUS_CURSOR_DJINN             4 // the Djinn page's grid
-#define STATUS_CURSOR_ITEMS             5 // the items page's rows
+// The status icons.
+#define STATUS_CURSOR_CONDITIONS        2
+// The Psynergy page's rows.
+#define STATUS_CURSOR_PSYNERGY          3
+// The Djinn page's grid.
+#define STATUS_CURSOR_DJINN             4
+// The items page's rows.
+#define STATUS_CURSOR_ITEMS             5
 
 // The general group's stops (OwnerStatusStatCursors): nine for a member with Djinn, then the seven
 // of one without.
 #define STATUS_STAT_STOPS               9
 #define STATUS_STAT_STOPS_WITHOUT_DJINN 7
-
-#if BATTLE_LABELS_BY_HEADER_LANGUAGE
-extern const Uint8 OwnerStatusNivString[];
-extern const Uint8 OwnerStatusNvString[];
-extern const Uint8 OwnerStatusKpString[];
-extern const Uint8 OwnerStatusPvString[];
-#endif
-
 void   btObjectSpawnObjectsForListStub(Uint16 *list, Sint32 count, Sint32 mode);
 Sint32 gmUnitGetExperienceForLevelStub(Sint32 member, Sint32 level);
 
@@ -109,7 +77,6 @@ Sint32 gmUnitGetExperienceForLevelStub(Sint32 member, Sint32 level);
         for (j = 0; j < ((count) + 3) / 4; j++)                                                    \
         {                                                                                          \
             Sint32 tile = PAGE_NUMBER_TILE + j;                                                    \
-                                                                                                   \
             if (j == (rowBase) / 4)                                                                \
                 tile = PAGE_NUMBER_LIT_TILE + j;                                                   \
             mnWindowSetTilemapEntry(                                                               \
@@ -601,7 +568,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         if (redraw != 0)
         {
 
-            unit = syUnitGet(member);
+            unit = gmUnitGet(member);
             if (page == STATUS_PAGE_STATS)
                 mnTextFillCanvasBackground();
 

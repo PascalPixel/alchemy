@@ -31,7 +31,7 @@
 #include "macros.h"
 #include "debug/debug.h"
 #include "field/script.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "field/speaker.h"
 #include "graphics/graphics.h"
 #include "scene/kolima_palette.h"
@@ -565,7 +565,7 @@ static void scKolimaForestFloodgateCreateLogs(FLOODGATE_LOG *entry)
             x = FIELD_METATILE_CENTER(entry->x);
             z = FIELD_METATILE_ORIGIN(entry->z) + toFIXED(32);
         }
-        actor = syFieldActorCreate(entry->sprite, x, 0, z);
+        actor = scFieldActorCreate(entry->sprite, x, 0, z);
         if (actor == NULL)
             return;
         entry->actor = actor;
@@ -720,7 +720,7 @@ static void scKolimaForestFloodgateRollLog(FLOODGATE_LOG *logs)
     actor->acceleration = toFIXED(1) / 5;
     sySoundPlay(SE_HEAVY_MOVE);
     fdActorSelectAnimation(actor, KolimaForestFloodgatePushAnimations[quarter]);
-    syFieldActorSetMoveTargetFX(actor, x, 0, z);
+    scFieldActorSetMoveTargetFX(actor, x, 0, z);
     fdScriptWait(6);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*state));

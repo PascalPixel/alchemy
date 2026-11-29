@@ -235,9 +235,8 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
     REG_BLDALPHA = EFFECT_BLEND_ADD;
 }
 
-#define PROJECTILE_VOLLEY_ANIMATION_STEP_FAST                                                      \
-    (ANIM_STEP_NORMAL * 3) /* the user's, while firing                                             \
-                            */
+// The user's animation step while firing.
+#define PROJECTILE_VOLLEY_ANIMATION_STEP_FAST (ANIM_STEP_NORMAL * 3)
 
 // Six comets fly at each target, three ticks apart, and burst into a flash and sparks; the effect's
 // variant picks one of three comets.
@@ -355,9 +354,10 @@ typedef enum VOLLEY_FIELD
     PROJECTILE_VOLLEY_SPARKS   // sparks thrown on each hit
 } VOLLEY_FIELD;
 
-// comets: the top half of each
+// Comets: the top half of each.
 #define PROJECTILE_VOLLEY_COMET_PICTURES  4096
-#define PROJECTILE_VOLLEY_STREAK_PICTURES 8192 // wind streaks
+// Wind streaks.
+#define PROJECTILE_VOLLEY_STREAK_PICTURES 8192
 // The hit flashes turned on their side, after the upright ones.
 #define PROJECTILE_VOLLEY_FLASH_TURNED                                                             \
     (12 * 10 + 18 * 15 + 24 * 18 + 30 * 22 + 36 * 27 + 39 * 28 + 40 * 30)
@@ -376,9 +376,12 @@ typedef enum VOLLEY_FIELD
 #define PROJECTILE_VOLLEY_COMET_WIDTH       32
 #define SHURIKEN_WIDTH                      32
 #define SHURIKEN_HEIGHT                     24
-#define PROJECTILE_VOLLEY_DJINNI_PICTURE    26048 // the small Mercury Djinni
-#define PROJECTILE_VOLLEY_FIRST_SPARK       100   // the first spark in PARTICLES
-#define PROJECTILE_VOLLEY_FIRST_TRAIL       512   // the first trail in PARTICLES
+// The small Mercury Djinni.
+#define PROJECTILE_VOLLEY_DJINNI_PICTURE    26048
+// The first spark in PARTICLES.
+#define PROJECTILE_VOLLEY_FIRST_SPARK       100
+// The first trail in PARTICLES.
+#define PROJECTILE_VOLLEY_FIRST_TRAIL       512
 // The most shots a volley fires at all its targets together, one fewer than the effect's particles;
 // past it, the volley fires at the first target alone.
 #define PROJECTILE_VOLLEY_SHOTS_MAX         63

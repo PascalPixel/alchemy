@@ -126,7 +126,7 @@ typedef enum STORM_NIGHT_ACTOR_ID
     // ACTOR_FIRST_ROCK + 6 and + 7 lie there only once the Boulder has passed down the river
     // (scValePrologueShowBoulderSweepingDownriver).
     ACTOR_FIRST_ROCK,
-    // The Boulder, drawn at twice its size.
+    // Drawn at twice its size.
     ACTOR_BOULDER = ACTOR_FIRST_PLACED + 11,
     // A stout man who runs out of his house and shoves Isaac. "Huh? Isaac?"
     ACTOR_SHOVING_MAN,
@@ -134,9 +134,10 @@ typedef enum STORM_NIGHT_ACTOR_ID
     // life."
     ACTOR_GARETS_CHEST,
     ACTOR_GARET_CHILD,
-    ACTOR_FELIX_CHILD, // in the river
-                       // Jenna's father, a man with brown hair in a green shirt. Jenna calls him
-                       // and her mother "Mom! Dad!". "Hang on, Felix! Help is on the way!"
+    // In the river.
+    ACTOR_FELIX_CHILD,
+    // Jenna's father, a man with brown hair in a green shirt. Jenna calls him and her mother "Mom!
+    // Dad!". "Hang on, Felix! Help is on the way!"
     ACTOR_JENNAS_FATHER,
     // Jenna's mother, a woman with pink hair in a white apron. "Don't let go, Felix!"
     ACTOR_JENNAS_MOTHER,
@@ -244,8 +245,9 @@ typedef enum STORM_NIGHT_ANIMATION
     ANIM_GARET_DRAG              = 5,
     // Garet's chest, its rope pulled taut as he drags it (chest_of_valuables.png).
     ANIM_CHEST_DRAGGED           = 2,
-    ANIM_CHEST_ROPE_DROPPED      = 3, // its rope let fall on the ground
-                                 // Kyle crouched at the bank, reaching out to Felix (kyle.png).
+    // Its rope let fall on the ground.
+    ANIM_CHEST_ROPE_DROPPED      = 3,
+    // Kyle crouched at the bank, reaching out to Felix (kyle.png).
     ANIM_KYLE_REACH_OUT          = 5,
     // Jenna's father and mother crouched at the bank, reaching out (man_in_green_shirt.png,
     // woman_with_pink_hair.png).
@@ -257,11 +259,16 @@ typedef enum STORM_NIGHT_ANIMATION
     // A bearded elder seen from behind, both arms raised against the Boulder
     // (bearded_man_in_long_robe.png).
     ANIM_BEARDED_ELDER_HOLD_BACK = 5,
+
     // The poses frozen in the lightning as the Boulder comes down the river
-    // (scValePrologueShowBoulderSweepingDownriver).
-    ANIM_JENNA_RUN               = 5, // in mid-stride (jenna_child.png)
-    ANIM_PARENT_RECOIL           = 5, // seen from behind, arms flung out
-    ANIM_FELIX_CLING_STILL       = 8  // ANIM_FELIX_CLING's first frame held
+    // (scValePrologueShowBoulderSweepingDownriver):
+
+    // In mid-stride (jenna_child.png).
+    ANIM_JENNA_RUN               = 5,
+    // Seen from behind, arms flung out.
+    ANIM_PARENT_RECOIL           = 5,
+    // ANIM_FELIX_CLING's first frame held.
+    ANIM_FELIX_CLING_STILL       = 8
 } STORM_NIGHT_ANIMATION;
 
 // Vale's area flags this scene keeps while the party is in Vale.
@@ -1880,7 +1887,7 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     fdActorFaceDirection(ACTOR_KYLE, FACING_EAST, 10);
     fdActorSetAnimation(ACTOR_KYLE, ANIM_SHAKE_HEAD);
     // "I'm drained from helping the other villagers..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KYLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KYLE, 0, 10);
     fdActorShowEmote(ACTOR_JENNAS_FATHER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_KYLE, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 20);
@@ -1896,7 +1903,7 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     fdActorFaceDirection(ACTOR_JENNA_CHILD, FACING_WEST, 10);
     fdActorRunRepeatedMotion(ACTOR_KYLE, 1);
     // "Can Felix hang on long enough for us to find help?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KYLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KYLE, 0, 10);
     fdActorSetAnimation(ACTOR_DORA, ANIM_SHAKE_HEAD);
     // "There's nothing else we can do for him here, is there?"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 10);
@@ -2818,7 +2825,7 @@ static void scValePrologueGaretFollowsIsaac(void)
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_GARET_CHILD, ANIM_SHAKE_HEAD);
     // "I can't let him go alone..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET_CHILD, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET_CHILD, 0, 10);
     fdActorFaceDirection(ACTOR_GARET_CHILD, FACING_NORTH, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET_CHILD, 2);
     // "It's times like these that we men have to stand together!"

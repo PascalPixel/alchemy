@@ -40,8 +40,7 @@ expose **7 fixed-order stubs**, adding `scPrepareMap` over TBS's 6:
    from story flags. For example, Daila clears Parch-dried puddles here, and
    Alhafra recolors four palette entries once Briggs is caught.
 
-Globals use `BSS_DATA` in C in ROM order (only [`title_bss.s`](title_bss.s) uses
-assembly for halfword alignment). Import tables generate from
+Globals use `BSS_DATA` in C in ROM order. Import tables generate from
 [`../system/overlay/imports.inc`](../system/overlay/imports.inc).
 
 ## Real TLA cue, exit, and script examples
@@ -99,12 +98,12 @@ void scDailaEnterDoor(void)
   Data link and password import, and [`lobby.c`](lobby.c) runs the Battle Arena
   lobby and track selector. Credits and epilogue scenes also live here.
 - **Shared puzzle code (`shared/`):** These helpers compile into each overlay
-  that includes them. Single-function `.h` files cover `cracked_tile_fall.h`,
-  `pillar_place.h`, `pound_sink_target.h`, `dust.h`, `leader_slide_on_ice.h`,
-  `scene_freeze_puddle_into_pillar.h`, and the Mars Lighthouse `beam_*.h` and
-  `flame_*.h` helpers over `FLAME_HIT_STATE`. Shared `.c` files cover
-  `slide_on_ice_from_edge.c`, `leader_knock_back.c`, `world_map_objects.c`,
-  `field_effect_duration_scripts.c`, and `scene_entrances_default.c`. Overlays
+  that includes them. Shared `.c` helpers cover `cracked_tile_fall.c`,
+  `pillar_place.c`, `pound_sink_target.c`, `dust.c`, `leader_slide_on_ice.c`,
+  `scene_freeze_puddle_into_pillar.c`, `slide_on_ice_from_edge.c`,
+  `leader_knock_back.c`, `world_map_objects.c`,
+  `field_effect_duration_scripts.c`, `scene_entrances_default.c`, and the Mars
+  Lighthouse `beam_*.c` and `flame_*.c` helpers over `FLAME_HIT_STATE`. Overlays
   placing a shared table after graphics define its `..._SECTION` macro as
   `LATE_DATA`.
 - **Multi-scene overlays and rooms maps:** One overlay often drives multiple

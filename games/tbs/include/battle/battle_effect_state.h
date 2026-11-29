@@ -14,11 +14,9 @@ struct SPR;
 // Two adjacent affine background coordinates, queued together for BG2X/BG2Y.
 typedef struct BATTLE_BG2_ORIGIN
 {
-    Sint32 x; // BG2X, 8 fractional bits
-    Sint32 y; // BG2Y, 8 fractional bits
-    // 1 once the coordinates are queued, 0 before the first; nothing in the game reads it, and the
-    // queue copies only x and y.
-    Sint32 queued;
+    Sint32 x;      // BG2X, 8 fractional bits
+    Sint32 y;      // BG2Y, 8 fractional bits
+    Sint32 queued; // 1 once queued (0 initially); never read, queue copies only x and y
 } BATTLE_BG2_ORIGIN;
 
 STATIC_ASSERT(sizeof(BATTLE_BG2_ORIGIN) == 12);
@@ -89,29 +87,41 @@ typedef struct BATTLE_EFFECT_STATE
         } trackedCanvas;
     };
 
-    PARTICLE            particles[64]; // free while variant is -1
+    // Free while variant is -1.
+    PARTICLE            particles[64];
     // How the canvas transfer events treat the canvas after each copy (CANVAS_TRANSFER_MODE in
     // battle_effect_internal.h).
-    Sint32              transferMode; // an CANVAS_TRANSFER_MODE
+    Sint32              transferMode;
     // The transfer mode's argument: the fill value, the share kept (50 or 75 percent) or the darken
     // or brighten amount.
     Sint32              transferValue;
-    Sint32              unused;         // never read or written in either game
-    Sint32              frame;          // tick counter some effects keep, from 0
-    Sint32              scrollTimer;    // ticks since the last interval scroll step
-    Sint32              scrollInterval; // ticks between interval scroll steps
-    Sint32              scrollStepX;    // added to BG1 or BG2 x at each step
-    Sint32              scrollStepY;    // added to BG1 or BG2 y at each step
-    Sint32              savedBg1X;      // BG1 scroll restored when a shake ends
-    Sint32              savedBg1Y;      // BG1 scroll restored when a shake ends
-    Sint32              shakeFrame;     // shake ticks left; btCameraShake counts down
-    Sint32              cameraDelta;    // camera yaw turned per tick of the effect
+    // Never read or written in either game.
+    Sint32              unused;
+    // Tick counter some effects keep, from 0.
+    Sint32              frame;
+    // Ticks since the last interval scroll step.
+    Sint32              scrollTimer;
+    // Ticks between interval scroll steps.
+    Sint32              scrollInterval;
+    // Added to BG1 or BG2 x at each step.
+    Sint32              scrollStepX;
+    // Added to BG1 or BG2 y at each step.
+    Sint32              scrollStepY;
+    // BG1 scroll restored when a shake ends.
+    Sint32              savedBg1X;
+    // BG1 scroll restored when a shake ends.
+    Sint32              savedBg1Y;
+    // Shake ticks left; btCameraShake counts down.
+    Sint32              shakeFrame;
+    // Camera yaw turned per tick of the effect.
+    Sint32              cameraDelta;
     // The effect sets 1 after a tick; btCameraApplyPhasedDelta then turns the whole cameraDelta and
     // sets 0, else turns half and toggles 0 and 2.
     Sint32              cameraPhase;
-    Sint32              fadeFrame; // battle background fade ticks left
-    // (btEffectDarkenBackgroundStep)
-    Sint32              fadeStep; // CANVAS_FADE_STEPs the background has darkened so far
+    // Battle background fade ticks left (btEffectDarkenBackgroundStep).
+    Sint32              fadeFrame;
+    // CANVAS_FADE_STEPs the background has darkened so far.
+    Sint32              fadeStep;
     // Window, display and blend registers, which btEffectApplyWindowBlendRegisters writes all at
     // once.
     Uint16              win0h;
@@ -123,21 +133,24 @@ typedef struct BATTLE_EFFECT_STATE
     Uint16              dispcnt;
     Uint16              bldcnt;
     Uint16              bldalpha;
-    Uint16              padding; // aligns bg2x; never read or written
+    // Aligns bg2x; never read or written.
+    Uint16              padding;
     // BG2's reference point, written to BG2X and BG2Y by btEffectApplyBg2Reference and
     // btEffectAdvanceBg2OnInterval.
     Sint32              bg2x;
     Sint32              bg2y;
-    struct SPR         *sprites[16]; // the effect's sprites
+    // The effect's sprites.
+    struct SPR         *sprites[16];
     // Each target's flash timer in ticks, for args->targets[n]: set by btEffectTintBattler, counted
     // down by btEffectCountDownBattlerTints.
     Uint8               actorTimers[8];
-    // 1 on a canvas copy's VBlank, then counts up
+    // 1 on a canvas copy's VBlank, then counts up.
     Sint32              framesSinceTransfer;
     // 1 once the effect has presented its canvas (EFFECT_PRESENT_CANVAS); the canvas transfer event
     // copies the canvas and clears it.
     Sint32              transferPending;
-    BATTLE_EFFECT_PARM *args; // the command being run
+    // The command being run.
+    BATTLE_EFFECT_PARM *args;
 } BATTLE_EFFECT_STATE;
 
 STATIC_ASSERT(offsetof(BATTLE_EFFECT_STATE, bg2xLines) == 27008);

@@ -1,5 +1,5 @@
-#ifndef ALCHEMY_GLOBALS_H
-#define ALCHEMY_GLOBALS_H
+#ifndef ALCHEMY_SYSTEM_GLOBALS_H
+#define ALCHEMY_SYSTEM_GLOBALS_H
 
 // The system library's variables, as SGL keeps its system variables and work areas: each group's
 // variables in IWRAM, EWRAM and ROM. system.h includes it; a file built by another compiler can
@@ -17,6 +17,10 @@ extern volatile Uint8          EventsRunning;
 extern Uint8                   EventsInitialized; // 1 once the event table is set up
 // The event table, run in priority order by each pass.
 extern EVENT                   EventBuf[];
+
+// BG0 to BG3's scroll offsets, which the VBlank handler copies to REG_BG0HOFS to REG_BG3VOFS in the
+// VBlank after sySynch() sets TickRenderPending.
+extern BG_SCROLL               BgScrollWork[];
 
 // The irq group. The hardware's interrupt sources and the interrupt handler table. The handler the
 // IWRAM dispatcher calls for each interrupt source.
@@ -55,7 +59,7 @@ extern Uint8                   ActorSpriteSlots[];
 // The heap_release group. Releasing heap blocks, and the two pools' space. The EWRAM heap's space,
 // 32 KB from 0x02030000.
 extern Uint8                   EwramHeap[];
-// The IWRAM heap's space, from 0x03002000 up to syRamIWRAMHeapEnd.
+// The IWRAM heap's space, from 0x03002000 up to RamIWRAMHeapEnd.
 extern Uint8                   IwramHeap[];
 
 // The affine group. Sprite rotation and scale, and the affine matrices handed out each tick.
@@ -99,40 +103,41 @@ extern Uint8                   syDecompressHalfwordsCodeSize[];
 // SPRITE_COLOR_FILL; the sprite viewer sets it to 3.
 extern Uint8                   DecodeFillByte;
 
-// The canvas fades' ARM functions and their sizes: each CanvasCopyAnd... function in
+// The canvas fades' ARM functions and their sizes: each syColorBuffer... function in
 // system/system_decompress.c copies its ARM code onto its own stack and runs it there.
-// syCanvasBrightenArm, for syCanvasCopyAndBrighten.
-extern Uint8                   syCanvasCopyAndBrightenCodeSize[];
-// syCanvasBrightenPartialArm, for syCanvasCopyAndBrightenPartial.
-extern Uint8                   syCanvasCopyAndBrightenPartialCodeSize[];
-// syCanvasDarkenArm, for syCanvasCopyAndDarken.
-extern Uint8                   syCanvasCopyAndDarkenCodeSize[];
-// syCanvasDarkenPartialArm, for syCanvasCopyAndDarkenPartial.
-extern Uint8                   syCanvasCopyAndDarkenPartialCodeSize[];
-// syCanvasHalveArm, for syCanvasCopyAndHalve.
-extern Uint8                   syCanvasCopyAndHalveCodeSize[];
-// syCanvasHalveNonzeroArm, for syCanvasCopyAndHalveNonzero.
-extern Uint8                   syCanvasCopyAndHalveNonzeroCodeSize[];
-// syCanvasScaleNonzeroThreeQuartersArm, for syCanvasCopyAndScaleNonzeroThreeQuarters.
-extern Uint8                   syCanvasCopyAndScaleNonzeroThreeQuartersCodeSize[];
-// syCanvasScaleThreeQuartersArm, for syCanvasCopyAndScaleThreeQuarters.
-extern Uint8                   syCanvasCopyAndScaleThreeQuartersCodeSize[];
+// syColorBufferBrightenArm, for syColorBufferBrighten.
+extern Uint8                   syColorBufferBrightenCodeSize[];
+// syColorBufferBrightenPartialArm, for syColorBufferBrightenPartial.
+extern Uint8                   syColorBufferBrightenPartialCodeSize[];
+// syColorBufferDarkenArm, for syColorBufferDarken.
+extern Uint8                   syColorBufferDarkenCodeSize[];
+// syColorBufferDarkenPartialArm, for syColorBufferDarkenPartial.
+extern Uint8                   syColorBufferDarkenPartialCodeSize[];
+// syColorBufferHalveArm, for syColorBufferHalve.
+extern Uint8                   syColorBufferHalveCodeSize[];
+// syColorBufferHalveNonzeroArm, for syColorBufferHalveNonzero.
+extern Uint8                   syColorBufferHalveNonzeroCodeSize[];
+// syColorBufferScaleNonzeroThreeQuartersArm, for syColorBufferScaleNonzeroThreeQuarters.
+extern Uint8                   syColorBufferScaleNonzeroThreeQuartersCodeSize[];
+// syColorBufferScaleThreeQuartersArm, for syColorBufferScaleThreeQuarters.
+extern Uint8                   syColorBufferScaleThreeQuartersCodeSize[];
 // Raises each pixel step by an amount, capped at 63, after backing the buffer up.
-extern const Uint8             syCanvasBrightenArm[];
-// Brightens as syCanvasBrightenArm, writing back only groups of four pixels not all at 63 already.
-extern const Uint8             syCanvasBrightenPartialArm[];
+extern const Uint8             syColorBufferBrightenArm[];
+// Brightens as syColorBufferBrightenArm, writing back only groups of four pixels not all at 63
+// already.
+extern const Uint8             syColorBufferBrightenPartialArm[];
 // Lowers each pixel step by an amount, stopping at 0, after backing the buffer up.
-extern const Uint8             syCanvasDarkenArm[];
-// Darkens as syCanvasDarkenArm, writing back only groups of four pixels not all 0 already.
-extern const Uint8             syCanvasDarkenPartialArm[];
+extern const Uint8             syColorBufferDarkenArm[];
+// Darkens as syColorBufferDarkenArm, writing back only groups of four pixels not all 0 already.
+extern const Uint8             syColorBufferDarkenPartialArm[];
 // Halves each pixel step; the battle effect canvas's transfers use it.
-extern const Uint8             syCanvasHalveArm[];
+extern const Uint8             syColorBufferHalveArm[];
 // Halves each pixel step, skipping all-zero groups; Lucky Wheels' canvas uses it.
-extern const Uint8             syCanvasHalveNonzeroArm[];
+extern const Uint8             syColorBufferHalveNonzeroArm[];
 // Scales each pixel step to three quarters, skipping all-zero groups.
-extern const Uint8             syCanvasScaleNonzeroThreeQuartersArm[];
+extern const Uint8             syColorBufferScaleNonzeroThreeQuartersArm[];
 // Scales each pixel step to three quarters.
-extern const Uint8             syCanvasScaleThreeQuartersArm[];
+extern const Uint8             syColorBufferScaleThreeQuartersArm[];
 
 // The stub group. The stub tables the system library's folder holds. The system library's stub
 // table (system/stubs.s), through which the world map reaches its arctangent, sine and cosine.
@@ -164,9 +169,9 @@ extern Uint32                  CpuLoadPeak;
 // Ticks sySynch() has finished. volatile: the VBlank pass reads it (fdWorldMapApplyAffinePage picks
 // the world map's affine page by it) while sySynch() counts it.
 extern volatile Uint32         TickCount;
-extern Uint32                  FrameCount; // Counted up by every VBlank.
+extern Uint32                  IntCount; // Counted up by every VBlank.
 // A function for the next VBlank alone: the handler clears it, then calls it.
-extern void                    (*VBlankCallback)(void);
+extern void                    (*UserFunction)(void);
 
 // Nonzero: sySynch() counts no idle time and ignores sleep requests.
 extern volatile Uint8          SleepDisabled;
@@ -284,6 +289,10 @@ extern Uint8                   NumberBuffer[];
 // its centre directly.
 extern PROJECTION              ProjectionWork;
 
+// The save group. Nonzero offers Send on the File Screen: mnSaveScanFileSummaries sets it when a
+// file has its send flag set and R and Left are held.
+extern Sint16                  TitleSendOptionEnabled;
+
 // The bupdata group. The save sectors' signature and header template, and the link test's strings
 // (system/bupdata.c).
 extern const Uint8             BupSignature[];
@@ -326,5 +335,12 @@ extern Uint8                   VramCacheBlockOwners[VRAM_BLOCK_COUNT];
 
 // The cache entries by number: the slot a sprite or loaded picture holds.
 extern VRAM_CACHE_ENTRY        VramCacheEntries[];
+
+// The world map camera's yaw, in 1/65536 turns, the scanline parameters were built for;
+// fdWorldMapUpdateAffineLines rebuilds them when it changes.
+extern Uint32                  ScanlineAngle;
+
+// The world map camera's pitch the scanline parameters were built for.
+extern Uint32                  ScanlinePitch;
 
 #endif

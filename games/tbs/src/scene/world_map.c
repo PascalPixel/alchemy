@@ -151,7 +151,7 @@ extern Sint32         IslandWakeScript[];
 // no one.
 #define FLAG_WORLD_MAP_STORM_GONE            FLAG_SCENE_TEMP_F1
 // The first flag of a byte counting the ticks the storm keeps the party in the air. The byte is
-// read and written with syFieldGameFlagGetByte and syFieldGameFlagSetByte.
+// read and written with scFieldGameFlagGetByte and scFieldGameFlagSetByte.
 #define FLAG_WORLD_MAP_STORM_TICKS_LEFT      FLAG_SCENE_TEMP_F8
 // The ticks the storm holds the party in the air before it drops them outside Suhalla.
 #define STORM_TICKS_IN_AIR                   180
@@ -268,19 +268,15 @@ typedef enum WORLD_MAP_ACTOR_ID
 // their metatile behavior by that exit.
 typedef enum WORLD_MAP_METATILE_BEHAVIOR
 {
-    // the shore beside the anchored ship
-    METATILE_BEHAVIOR_WORLD_MAP_TOLBI_SHIP     = 74,
-    // the island's shore, walked onto northward
-    METATILE_BEHAVIOR_WORLD_MAP_CROSSBONE_ISLE = 75,
+    METATILE_BEHAVIOR_WORLD_MAP_TOLBI_SHIP     = 74, // the shore beside the anchored ship
+    METATILE_BEHAVIOR_WORLD_MAP_CROSSBONE_ISLE = 75, // the island's shore, walked onto northward
     METATILE_BEHAVIOR_WORLD_MAP_FLINT          = 90, // the ground around Flint
     METATILE_BEHAVIOR_WORLD_MAP_CORONA         = 91, // the ground around Corona
     METATILE_BEHAVIOR_WORLD_MAP_VINE           = 92, // the ground around Vine
     METATILE_BEHAVIOR_WORLD_MAP_HAIL           = 93, // the ground around Hail
     METATILE_BEHAVIOR_WORLD_MAP_STORM          = 95, // the ground under the storm
-                                                     // the scuttled ship off Gateway Cave
-    METATILE_BEHAVIOR_WORLD_MAP_SHIPWRECK      = 96,
-    // the ground where the Turtle Boots are buried
-    METATILE_BEHAVIOR_WORLD_MAP_TURTLE_BOOTS   = 100
+    METATILE_BEHAVIOR_WORLD_MAP_SHIPWRECK      = 96, // the scuttled ship off Gateway Cave
+    METATILE_BEHAVIOR_WORLD_MAP_TURTLE_BOOTS   = 100 // the ground where the Turtle Boots are buried
 } WORLD_MAP_METATILE_BEHAVIOR;
 
 // Raised by scWorldMapUpdateStormTimer when the party's time in the air runs out.
@@ -480,7 +476,7 @@ static void scWorldMapPulseOrbAndSpawnSparks(ACTOR *actor)
     x     = actor->x.fixed;
     y     = actor->y.fixed;
     z     = actor->z.fixed;
-    spark = syFieldActorCreate(SPRITE_SPARKLE, x, y, z);
+    spark = scFieldActorCreate(SPRITE_SPARKLE, x, y, z);
     sySoundPlay(SE_GLITTER);
     if (spark == NULL)
         return;
@@ -933,7 +929,7 @@ Sint32 scInit(void)
             case WORLD_MAP_FROM_CROSSBONE_ISLE:
             case WORLD_MAP_FROM_SUHALLA_DESERT_SANDSTORM:
                 gmFlagSet(FLAG_WORLD_MAP_LEFT);
-                if (syFieldGameFlagGetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT) != 0)
+                if (scFieldGameFlagGetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT) != 0)
                 {
                     MainRoutineStateWork.movementMode = LEADER_MOVEMENT_AIRBORNE;
                     sySetTickEvent(scWorldMapUpdateStormTimer, EVENT_PASS_TICK);
@@ -1139,7 +1135,7 @@ static void scWorldMapShowHammetsCaravan(void)
     fdScriptWait(20);
     fdActorStartRepeatedMotion(ACTOR_CARAVAN_HAMMET, 2);
     // "What...? The bridge?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CARAVAN_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CARAVAN_HAMMET, 0, 10);
     fdActorFaceDirection(ACTOR_CARAVAN_HAMMET, FACING_SOUTH_SOUTHEAST, 60);
     fdActorFaceDirection(ACTOR_CARAVAN_HAMMET, FACING_WEST, 10);
     fdActorSetAttachedEffect(ACTOR_CARAVAN_HAMMET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1150,14 +1146,14 @@ static void scWorldMapShowHammetsCaravan(void)
     fdScriptWait(60);
     fdActorStartRepeatedMotion(ACTOR_CARAVAN_HAMMET, 2);
     // "This is awful... How are we going to get to Kalay now?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CARAVAN_HAMMET, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CARAVAN_HAMMET, 0, 40);
     fdActorRunRepeatedMotion(ACTOR_CARAVAN_MAN, 1);
     fdActorFaceDirection(ACTOR_CARAVAN_MAN, FACING_EAST, 10);
     // "...Master Hammet, I'm worried about leaving Ivan behind..."
     fdScriptShowMessageThenWait(ACTOR_CARAVAN_MAN, 0, 10);
     fdActorShowEmote(ACTOR_CARAVAN_HAMMET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     // "As fond as I am of Ivan, it is his fault my rod was stolen..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CARAVAN_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CARAVAN_HAMMET, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_CARAVAN_HAMMET, 1);
     fdActorSetAnimationAndWait(ACTOR_CARAVAN_HAMMET, ANIM_NOD);
     // "And his strange powers will aid him in search of the rod."
@@ -1227,13 +1223,13 @@ static void scWorldMapShowHammetsCaravan(void)
     fdActorFaceDirection(ACTOR_CARAVAN_HAMMET, FACING_WEST, 10);
     fdActorJump(ACTOR_CARAVAN_HAMMET, 4, 40);
     // "We must leave this treacherous place immediately!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CARAVAN_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CARAVAN_HAMMET, 0, 10);
     fdActorFaceDirection(ACTOR_CARAVAN_MAN, FACING_EAST, 10);
     // "But to where? Where can we go?"
     fdScriptShowMessageThenWait(ACTOR_CARAVAN_MAN, 0, 20);
     fdActorFaceDirection(ACTOR_CARAVAN_HAMMET, FACING_NORTH, 40);
     // "We have no choice. We're heading north."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CARAVAN_HAMMET, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CARAVAN_HAMMET, 0, 20);
     fdActorJump(ACTOR_CARAVAN_MAN, 4, 20);
     // "We'll wind up in Lunpa if we go north..."
     fdScriptShowMessageThenWait(ACTOR_CARAVAN_MAN, 0, 10);
@@ -1596,7 +1592,7 @@ static void scWorldMapMeetFlint(void)
         djinni->acceleration = toFIXED(1);
         djinni->velocityY    = 0;
         djinni->groundHeight = 0;
-        syFieldActorSetMoveTarget(djinni, 5584, 0, 1328);
+        scFieldActorSetMoveTarget(djinni, 5584, 0, 1328);
         // Flint grows from half size to full as he comes down.
         for (i = 0; i < FLINT_GROW_TICKS; i++)
         {
@@ -1653,7 +1649,7 @@ static void scWorldMapMeetFlint(void)
         fdScriptShowMessage(ACTOR_VENUS_DJINNI, 0);
         i                   = 0;
         djinni->motionFlags = 0;
-        syFieldActorSetMoveTargetFX(djinni, x, toFIXED(16), z);
+        scFieldActorSetMoveTargetFX(djinni, x, toFIXED(16), z);
         // A whole turn as he rises, then half a turn as he drops.
         for (; i < TRIG_TURN / FACING_STEP; i++)
         {
@@ -1729,7 +1725,7 @@ static void scWorldMapMeetFlint(void)
     if (leader != NULL)
         fdActorSetPosFX(ACTOR_VENUS_DJINNI, leader->x.fixed, leader->z.fixed);
     djinni->velocityY = toFIXED(10);
-    syFieldActorSetMoveTargetFX(djinni, x, 0, z);
+    scFieldActorSetMoveTargetFX(djinni, x, 0, z);
     fdScriptWait(30);
     fdWorldMapFreeze();
     fdActorFaceActor(ACTOR_VENUS_DJINNI, ACTOR_PARTY_LEADER, 0);
@@ -1750,7 +1746,7 @@ static void scWorldMapMeetFlint(void)
     gmFlagClear(FLAG_DJINN_LESSON_PART_B);
     mnDjinnMenuRun();
     fdScriptSetMessageId(MsgWorldMapGoSetStandby);
-    syFieldActorSetMoveTarget(djinni, 5584, 0, 1328);
+    scFieldActorSetMoveTarget(djinni, 5584, 0, 1328);
     fdScriptWait(30);
     // "So, we go from set to standby to recovery, then back to set."
     fdScriptShowMessage(ACTOR_VENUS_DJINNI, 0);
@@ -2081,17 +2077,17 @@ static void scWorldMapUseBlackOrb(void)
     {
         if (leader->x.fixed > toFIXED(5998))
         {
-            syFieldActorSetMoveTargetFX(leader, toFIXED(5998), leader->y.fixed, toFIXED(3453));
+            scFieldActorSetMoveTargetFX(leader, toFIXED(5998), leader->y.fixed, toFIXED(3453));
             fdActorWaitForMove(leader);
         }
     }
     else if (leader->x.fixed > toFIXED(6010))
     {
         // BUG: iodem is NULL here; this branch reads its height through null.
-        syFieldActorSetMoveTargetFX(leader, toFIXED(6010), iodem->y.fixed, toFIXED(3400));
+        scFieldActorSetMoveTargetFX(leader, toFIXED(6010), iodem->y.fixed, toFIXED(3400));
         fdActorWaitForMove(leader);
     }
-    syFieldActorSetMoveTarget(leader, 5993, 0, 3432);
+    scFieldActorSetMoveTarget(leader, 5993, 0, 3432);
     fdActorWaitForMove(leader);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 40);
@@ -2099,7 +2095,7 @@ static void scWorldMapUseBlackOrb(void)
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdScriptWait(20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_ARMS_RAISED);
-    orb = syFieldActorCreate(
+    orb = scFieldActorCreate(
         SPRITE_BLANK, leader->x.fixed + toFIXED(2), toFIXED(38), leader->z.fixed);
     if (orb != NULL)
     {
@@ -2149,9 +2145,9 @@ static void scWorldMapUseBlackOrb(void)
     fdActorSetSpeed(IodemActor, 0.8);
     fdActorSetAnimation(IodemActor, ANIM_WALK);
     iodem = fdActorGet(ACTOR_IODEM);
-    syFieldActorSetMoveTargetFX(iodem, toFIXED(6010), iodem->y.fixed, toFIXED(3400));
+    scFieldActorSetMoveTargetFX(iodem, toFIXED(6010), iodem->y.fixed, toFIXED(3400));
     fdActorWaitForMove(iodem);
-    syFieldActorSetMoveTarget(iodem, 6001, 0, 3416);
+    scFieldActorSetMoveTarget(iodem, 6001, 0, 3416);
     fdActorWaitForMove(iodem);
     fdActorSetAnimation(ACTOR_IODEM, ANIM_STAND);
     fdActorFaceDirection(IodemActor, FACING_SOUTH_SOUTHWEST, 10);
@@ -2161,12 +2157,12 @@ static void scWorldMapUseBlackOrb(void)
     fdActorSetSpeed(IodemActor, 1);
     fdActorGet(ACTOR_IODEM)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorSetAnimation(ACTOR_IODEM, ANIM_WALK);
-    syFieldActorSetMoveTarget(iodem, 5997, 0, 3424);
+    scFieldActorSetMoveTarget(iodem, 5997, 0, 3424);
     fdActorWaitForMove(iodem);
     fdActorSetAnimation(ACTOR_IODEM, ANIM_STAND);
     fdScriptWait(10);
     fdActorSetAnimation(ACTOR_IODEM, ANIM_WALK);
-    syFieldActorSetMoveTarget(iodem, 6001, 0, 3416);
+    scFieldActorSetMoveTarget(iodem, 6001, 0, 3416);
     fdActorWaitForMove(iodem);
     fdActorSetAnimation(ACTOR_IODEM, ANIM_STAND);
     // "You returned the Black Orb."
@@ -2300,7 +2296,7 @@ static void scWorldMapShowEndingScript(void)
     fdActorWalkToAndWait(ACTOR_ALEX, 7560, 3488);
     fdScriptWait(20);
     // "There is something I wish to show you."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
@@ -2337,7 +2333,7 @@ static void scWorldMapShowEndingScript(void)
     fdScriptWait(40);
     fdWorldMapFreeze();
     // Jenna: "Felix... Sheba...", and Kraden: "Felix! Sheba!"
-    syFieldScriptShowTwoMessagesAndWait(ACTOR_JENNA, 7, 13, 2, 12, ACTOR_KRADEN, 9, 4, 4, 3, 0);
+    scFieldScriptShowTwoMessagesAndWait(ACTOR_JENNA, 7, 13, 2, 12, ACTOR_KRADEN, 9, 4, 4, 3, 0);
     fdScriptWait(20);
     fdWorldMapLoadDefaultMetatilesAndUpdateBlock();
     fdCameraSetSpeed(1);
@@ -2407,7 +2403,7 @@ static void scWorldMapUpdateLighthouseQuake(void)
     Uint32 z = syRandomBelow(QUAKE_DUST_DEPTH);
     ACTOR *actor;
 
-    actor = syFieldActorCreate(SPRITE_DUST_PUFF,
+    actor = scFieldActorCreate(SPRITE_DUST_PUFF,
                                toFIXED(x) + toFIXED(QUAKE_DUST_LEFT),
                                0,
                                toFIXED(z) + toFIXED(QUAKE_DUST_TOP));
@@ -2516,7 +2512,7 @@ static void scWorldMapSpawnIslandWake(void)
     if ((TickCount & 15) != 0)
         return;
     island = fdActorGet(ACTOR_DRIFTING_ISLAND);
-    puff   = syFieldActorCreate(SPRITE_DUST_PUFF,
+    puff   = scFieldActorCreate(SPRITE_DUST_PUFF,
                               island->x.fixed - toFIXED(32),
                               island->y.fixed,
                               island->z.fixed - toFIXED(16));
@@ -2598,7 +2594,7 @@ static void scWorldMapUpdateStormTimer(void)
     state         = FieldStateWork;
     actor->facing = TickCount * FACING_STEP;
 
-    progress      = syFieldGameFlagGetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT);
+    progress      = scFieldGameFlagGetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT);
     if (progress != 0)
     {
         if (progress == 1)
@@ -2610,7 +2606,7 @@ static void scWorldMapUpdateStormTimer(void)
             progress -= 1;
         }
     }
-    syFieldGameFlagSetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT, progress);
+    scFieldGameFlagSetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT, progress);
 }
 
 // Draws the leader into the storm, lifts him and starts its timer.
@@ -2636,14 +2632,14 @@ static void scWorldMapCatchInStorm(Sint32 targetActorId)
         sySoundPlay(SE_SANDSTORM);
         sySetTickEvent(scWorldMapUpdateStormTimer, EVENT_PASS_TICK);
         actor->motionFlags = 0;
-        syFieldActorSetMoveTargetFX(
+        scFieldActorSetMoveTargetFX(
             actor, actor->x.fixed, actor->y.fixed + toFIXED(32), actor->z.fixed);
         fdActorWaitForMoveById(id);
         actor->velocityY                  = 0;
         actor->motionFlags                = ACTOR_FLOATS;
         MainRoutineStateWork.movementMode = LEADER_MOVEMENT_AIRBORNE;
         gmFlagSet(FLAG_WORLD_MAP_CAUGHT_IN_STORM);
-        syFieldGameFlagSetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT, STORM_TICKS_IN_AIR);
+        scFieldGameFlagSetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT, STORM_TICKS_IN_AIR);
         fdScriptEnd();
         FieldStateWork->encounter = 0; // drop any battle this step rolled
     }
@@ -2674,7 +2670,7 @@ static void scWorldMapDouseMapStorm(void)
     }
     gmFlagClear(FLAG_WORLD_MAP_CAUGHT_IN_STORM);
     gmFlagSet(FLAG_WORLD_MAP_STORM_GONE);
-    syFieldGameFlagSetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT, 0);
+    scFieldGameFlagSetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT, 0);
     // As in Suhalla Desert, the Tornado Lizard is asked for and then replaced by the Tempest
     // Lizard.
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_TORNADO_LIZARD);
@@ -2787,8 +2783,8 @@ static void scWorldMapPlayLighthouseTransition(WORLD_MAP_LIGHTHOUSE lighthouse)
     sySynch(1);
     gmFlagClear(FLAG_KEEP_PARTY_POSITION);
     fdWorldMapStartStillImage();
-    syFieldDecompressTaggedLZ(WorldMapPackedTiles, buf);
-    syFieldDecompressTaggedLZ(WorldMapPackedPictures, buf + LIGHT_BALL_TILES_SIZE);
+    scFieldDecompressTaggedLZ(WorldMapPackedTiles, buf);
+    scFieldDecompressTaggedLZ(WorldMapPackedPictures, buf + LIGHT_BALL_TILES_SIZE);
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(LIGHT_BALL_PALETTE, 0),
                         (Uint32)(WorldMapPalettes + lighthouse * PALETTE_COLORS * sizeof(Uint16)),
                         DMA_COPY_HALFWORDS(PALETTE_COLORS));

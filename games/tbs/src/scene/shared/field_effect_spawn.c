@@ -3,7 +3,7 @@
 // script one of FieldEffectDurationScripts and its options chosen by the EFFECT_USE_ flags.
 
 #include "field/field_effect.h"
-#include "stubs.h"
+#include "field/stubs.h"
 
 // An effect's update function: move by its velocity, and grow and spin at its rates.
 void scFieldEffectUpdateMotionScaleAndSpin(ACTOR *actor)
@@ -55,14 +55,12 @@ static inline void   scFieldEffectInitMotion(FIELD_EFFECT *effect,
         FIELD_EFFECT *effect;                                                                      \
         SPR          *sprite;                                                                      \
         const Sint32 *script;                                                                      \
-                                                                                                   \
         if ((flags & EFFECT_USE_TYPE) != 0 && options != NULL)                                     \
             effect = (FIELD_EFFECT *)create(options->type, x, y, z);                               \
         else                                                                                       \
             effect = (FIELD_EFFECT *)create(EFFECT_DEFAULT_TYPE, x, y, z);                         \
         if (effect == NULL)                                                                        \
             return;                                                                                \
-                                                                                                   \
         sprite = effect->sprite;                                                                   \
         selectAnimation(effect, (flags + 1) & EFFECT_SCRIPT_MASK);                                 \
         startScript((void *)effect, FieldEffectDurationScripts[flags & EFFECT_SCRIPT_MASK]);       \
@@ -70,7 +68,6 @@ static inline void   scFieldEffectInitMotion(FIELD_EFFECT *effect,
         sprite->flags       = 0;                                                                   \
         effect->update      = scFieldEffectUpdateMotionScaleAndSpin;                               \
         scFieldEffectInitMotion(effect, sprite, leader, velocityX, velocityY, velocityZ);          \
-                                                                                                   \
         if ((flags & EFFECT_OPTION_MASK) == 0 || options == NULL)                                  \
             return;                                                                                \
         if ((flags & EFFECT_USE_PALETTE) != 0)                                                     \
@@ -122,5 +119,5 @@ EFFECT_SPAWN(fdEffectSpawnResident,
              fdActorSelectAnimationStub,
              fdActorStartScriptStub)
 #else
-EFFECT_SPAWN(fdEffectSpawn, syFieldActorCreate, fdActorSelectAnimation, fdActorStartScript)
+EFFECT_SPAWN(fdEffectSpawn, scFieldActorCreate, fdActorSelectAnimation, fdActorStartScript)
 #endif

@@ -9,14 +9,14 @@
 // six rectangles, by its sprite (PushedActorRectangleKinds), with its edges in
 // PushedActorRectangles (pushed_actor_tables.c).
 
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "scene/actor_step.h"
 #include "system.h"
 #include "game/system_call.h"
 
 extern PUSHED_ACTOR_RECTANGLE PushedActorRectangles[];
 
-#include "actor_distance.c"
+#include "position_distance.c"
 
 // Returns the placed actor on the metatile of the 16.16 position and at its height (in whole
 // pixels), or 0. origin is not read.
@@ -78,7 +78,7 @@ UNUSED static void scPushedActorAdvancePair(void)
 
     next->layer = MAPGRID_LAYER_OVERHEAD;
     fdActorStepFrom(&dest, next, PushedActorDirectionSteps[direction]);
-    if (syFieldActorCheckMovementCollision(next, &dest) > 0)
+    if (scFieldActorCheckMovementCollision(next, &dest) > 0)
         return;
 
     if (next->sceneCount != 0)
@@ -90,10 +90,10 @@ UNUSED static void scPushedActorAdvancePair(void)
     sySoundPlay(SE_PUSH);
     next->speedLimit   = rate;
     next->acceleration = rate;
-    syFieldActorSetMoveTargetFX(next, dest.x, dest.y, dest.z);
+    scFieldActorSetMoveTargetFX(next, dest.x, dest.y, dest.z);
     lead->speedLimit   = rate;
     lead->acceleration = rate;
-    syFieldActorSetMoveTargetFX(lead, dest.x, dest.y, dest.z);
+    scFieldActorSetMoveTargetFX(lead, dest.x, dest.y, dest.z);
     fdActorWaitForMove(next);
     fdPlayQueuedMusic();
     next->x.fixed   = dest.x;
@@ -142,7 +142,7 @@ static UNREAD_RESULT scPushedActorStopBlockedMotion(ACTOR *actor)
         actor->targetZ   = ACTOR_NO_TARGET;
     }
     fdActorStepFrom(&probe, actor, PushedActorDirectionSteps[direction]);
-    if (syFieldActorCheckMovementCollision(actor, &probe) > 0)
+    if (scFieldActorCheckMovementCollision(actor, &probe) > 0)
     {
         actor->velocityX = 0;
         actor->velocityZ = 0;
@@ -280,7 +280,7 @@ UNUSED static Sint32 scPushedActorFindClearPos(PUSHED_ACTOR_PROBE *probe)
             probe->pos.x = pos.x + toFIXED(PushedActorRectangles[probe->rectangleIndex].x0);
             for (column = 0; column < width; column++)
             {
-                if (syFieldActorCheckMovementCollision(actor, &probe->pos) == 2)
+                if (scFieldActorCheckMovementCollision(actor, &probe->pos) == 2)
                 {
                     goto found;
                 }
@@ -382,7 +382,7 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
         fdActorSelectAnimation(actor, 2);
 
     sySoundPlay(SE_HEAVY_MOVE);
-    syFieldActorSetMoveTargetFX(actor, probe.pos.x, probe.pos.y, probe.pos.z);
+    scFieldActorSetMoveTargetFX(actor, probe.pos.x, probe.pos.y, probe.pos.z);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorSetSpeedAndAcceleration(ACTOR_PARTY_LEADER, 0.3, 0.1);

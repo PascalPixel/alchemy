@@ -1439,7 +1439,7 @@ static void scCrossboneIsleKeysTouchThirdPillar(void)
 
     if (leader->facing == FACING_SOUTH)
     {
-        syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
+        scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
     }
     else
     {
@@ -1799,7 +1799,7 @@ Sint32 CrossboneIsleKeysBaneWalkTargets[][2] = {
     { 888, 840 },
 };
 
-#include "shared/fallback_entrances.c"
+#include "shared/scene_entrances_default.c"
 
 SCENE_ENTRANCE CrossboneIsleKeysRoomEntrances[] = {
     { CROSSBONE_ISLE_KEYS_FROM_CROSSBONE_ISLE_THIRD_FLOOR_EAST, CONDITION_ALWAYS, 200, 0, 968, FACING_NORTH, 0, 24, 560, 504, 1008, 0 },

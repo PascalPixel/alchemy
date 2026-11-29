@@ -1,7 +1,7 @@
 // The Lucky Dice minigame: its tables, its start, its helpers and its run.
 
 #include "field/field.h"
-#include "field/dice_game.h"
+#include "field/lucky_dice.h"
 #include "game/game.h"
 #include "game/system_call.h"
 #include "menu/menu.h"
@@ -267,15 +267,18 @@ void fdLuckyDiceRun(void)
     // * touches; The Broken Seal's fdLuckyDiceRun declares the same unused[8].
     UNUSED Sint32 unused[8];
     Sint32        spinRate[DICE_COUNT];
-    Sint32        flashTimer[DICE_COUNT]; // set on a win; nothing here reads it
-    // the two numbers shown at the top, never equal
+    // Set on a win; nothing here reads it.
+    Sint32        flashTimer[DICE_COUNT];
+    // The two numbers shown at the top, never equal.
     Sint32        luckyNumbers[DICE_COUNT];
-    Sint32        drawOrder[DICE_COUNT]; // the dice, the nearest first
+    // The dice, the nearest first.
+    Sint32        drawOrder[DICE_COUNT];
 // UB: three equal numbers produce three pairs, so the unused result list needs a third slot.
+// Written, never read.
 #if FIX_DICE_MATCH_LIST_OVERFLOW
-    UNUSED Sint32 matchedNumbers[3]; // written, never read
+    UNUSED Sint32 matchedNumbers[3];
 #else
-    UNUSED Sint32 matchedNumbers[2]; // written, never read
+    UNUSED Sint32 matchedNumbers[2];
 #endif
     Uint16         *spritePalette;
     DICE_STATE     *diceState;
@@ -346,7 +349,7 @@ void fdLuckyDiceRun(void)
                REG_DMA3);
     syDMAXCopy((void *)BG_PLTT, bgPalette, DMA_COPY_WORDS(sizeof bgPalette / 4), REG_DMA3);
     resourceAddr += DICE_BOARD_PALETTE_COLORS * 2;
-    syFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapMetatileBuffer);
+    scFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapMetatileBuffer);
     syDMAXCopy(RamMapMetatileBuffer, (void *)BG_CHAR_BLOCK(1), DMA_COPY_WORDS(9600), REG_DMA3);
     resourceAddr = (Sint32)syResourceGetTableEntry(RESOURCE_LUCKY_DICE_SPRITES);
     syDMAXCopy((void *)resourceAddr,
@@ -358,7 +361,7 @@ void fdLuckyDiceRun(void)
                DMA_COPY_WORDS(DICE_SPRITES_PALETTE_COLORS / 2),
                REG_DMA3);
     resourceAddr += DICE_SPRITES_PALETTE_COLORS * 2;
-    syFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapMetatileBuffer);
+    scFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapMetatileBuffer);
     syDMAXCopy(RamMapMetatileBuffer, (void *)OBJ_VRAM0, DMA_COPY_WORDS(7936), REG_DMA3);
     fdLuckyDiceScaleRGB555Buffer(spritePalette, (Uint16 *)OBJ_PLTT, 0, OBJ_PLTT_COLORS);
     fdLuckyDiceScaleRGB555Buffer(bgPalette, (Uint16 *)BG_PLTT, 0, BG_PLTT_COLORS);

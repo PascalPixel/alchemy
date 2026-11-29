@@ -9,7 +9,6 @@
 #include "battle/battle_state.h"
 #include "battle/playback_queue.h"
 #include "game/item.h"
-#include "stubs.h"
 #include "system.h"
 
 // Each ability's staging bits (BATTLE_ACTION_RUN.battleEffect), by ability id 0 to 518
@@ -23,13 +22,19 @@ extern const Uint8  AbilityStaging[];
 // from the ability (AbilityStaging where it gives one).
 typedef enum BATTLE_STAGING
 {
-    STAGING_MESSAGES    = 1, // no effect: each target's messages only
-    STAGING_ATTACK      = 2, // the acting unit runs up and strikes
-    STAGING_CAST        = 3, // Psynergy, and Venus, Mercury, Mars, Jupiter
+    // No effect: each target's messages only.
+    STAGING_MESSAGES    = 1,
+    // The acting unit runs up and strikes.
+    STAGING_ATTACK      = 2,
+    // Psynergy, and Venus, Mercury, Mars, Jupiter.
+    STAGING_CAST        = 3,
     STAGING_ITEM        = 4,
-    STAGING_SUMMON      = 5, // the larger summons, the acting unit hidden
-    STAGING_DJINNI      = 6, // a Djinni with no attack (Granite, Quartz...)
-    STAGING_FLEE        = 7, // a unit runs
+    // The larger summons, the acting unit hidden.
+    STAGING_SUMMON      = 5,
+    // A Djinni with no attack (Granite, Quartz...).
+    STAGING_DJINNI      = 6,
+    // A unit runs.
+    STAGING_FLEE        = 7,
     // The action plays as a cast, the caster showing its element's streaks in place of the
     // gathering star field. Where AbilityStaging gives no staging, it's how an enemy's ability
     // plays when the ability isn't Psynergy (btAbilityIsPsynergy) and its entry of
@@ -37,7 +42,8 @@ typedef enum BATTLE_STAGING
     // it to Slice and to seven weapon unleashes: Blizzard, Drown, Demon Fire, Vorpal Slash, Rapid
     // Smash, Sonic Smash and Titan Blade.
     STAGING_ENEMY_CAST  = 8,
-    STAGING_FULL_SCREEN = 9 // Gaia, Rockfall, Procne and their kin
+    // Gaia, Rockfall, Procne and their kin.
+    STAGING_FULL_SCREEN = 9
 } BATTLE_STAGING;
 
 // BATTLE_ACTION_RUN.battleEffect: the effect kind in the low twelve bits and its strength (a double
@@ -45,9 +51,12 @@ typedef enum BATTLE_STAGING
 #define EFFECT_ID_MASK        0xfff
 #define EFFECT_VARIANT_MASK   0x3000
 #define EFFECT_VARIANT_SHIFT  12
-#define EFFECT_BY_ID_RANGE    0x4000  // btEffectRunByIdRangeStub
-#define EFFECT_SUMMON         0x8000  // btEffectRunSummonStub, acting unit's view
-#define EFFECT_ON_DOWNED      0x10000 // shown on downed targets too (revivals)
+// btEffectRunByIdRangeStub.
+#define EFFECT_BY_ID_RANGE    0x4000
+// btEffectRunSummonStub, acting unit's view.
+#define EFFECT_SUMMON         0x8000
+// Shown on downed targets too (revivals).
+#define EFFECT_ON_DOWNED      0x10000
 // Plays the effect on the side opposite its targets. Unused: no entry of AbilityBattleEffects in
 // either game sets it and no code adds it, so the flip in btStagingRunFullScreen never happens.
 #define EFFECT_OTHER_SIDE     0x20000

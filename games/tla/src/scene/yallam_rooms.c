@@ -14,7 +14,7 @@
 #include "field/field_state.h"
 #include "game/game.h"
 #include "scene/scene.h"
-#include "window/message_argument.h"
+#include "window/window.h"
 #include "text/msg_ids.h"
 #include "shop/shop.h"
 
@@ -440,12 +440,12 @@ void scYallamRoomsTalkToSunshine(void)
         fdScriptOpenMessage(ACTOR_SUNSHINE, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdScriptSetMessageId(msg + 1);
         }
         else
         {
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdScriptSetMessageId(msg + 2);
         }
         fdScriptShowMessage(ACTOR_SUNSHINE, 0);

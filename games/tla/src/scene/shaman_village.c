@@ -20,7 +20,7 @@
 #include "window/window.h"
 #include "text/msg_ids.h"
 
-#include "../field/actor_set_sprite_priority.c"
+#include "shared/actor_set_sprite_priority.c"
 #include "shop/shop.h"
 
 // The people and things at the foot of Trial Road, numbering the rows of
@@ -209,22 +209,19 @@ typedef enum LETTERING_COMMAND
 typedef enum LETTERING_PICTURE
 {
     LETTERING_PICTURE_LEND_A_HAND       = 0,
-    // "The 1st Match", then the 2nd and 3rd
-    LETTERING_PICTURE_MATCH_TITLE_FIRST = 1,
+    LETTERING_PICTURE_MATCH_TITLE_FIRST = 1, // "The 1st Match", then the 2nd and 3rd
     LETTERING_PICTURE_WIN_LOSE          = 4,
     LETTERING_PICTURE_COUNTDOWN_START   = 5, // the countdown's 3 and 2
     LETTERING_PICTURE_COUNTDOWN_END     = 6, // the countdown's 1
     LETTERING_PICTURE_GO                = 7,
-    // LETTERING_PICTURE_WIN_LOSE in the blue palette a loss shows it in.
-    LETTERING_PICTURE_WIN_LOSE_FOR_LOSS = 8
+    LETTERING_PICTURE_WIN_LOSE_FOR_LOSS = 8  // LETTERING_PICTURE_WIN_LOSE in the blue loss palette
 } LETTERING_PICTURE;
 
 // How scShamanVillageUpdateLettering lays a picture out (ShamanVillageLetteringMode);
 // ShamanVillageLetteringTileOffset picks the second half of a picture.
 typedef enum LETTERING_SHAPE
 {
-    // Four 32x16 pieces in a row: The 1st to 3rd Match, Lend a Hand!
-    LETTERING_SHAPE_TITLE  = 1,
+    LETTERING_SHAPE_TITLE  = 1, // Four 32x16 pieces in a row: The 1st to 3rd Match, Lend a Hand!
     LETTERING_SHAPE_DIGIT  = 2, // one 32x32 piece: 3, 2, 1
     LETTERING_SHAPE_RESULT = 3, // two 32x16 pieces: WIN or LOSE
     LETTERING_SHAPE_GO     = 4  // Go!: one 64x32 piece, or two 32x16 in French
@@ -285,7 +282,8 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   syImportActorSelectAnimation
 #define EFFECT_SET_SCRIPT syImportActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
+
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
@@ -370,7 +368,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // The whirlwind's swirl: its lines waver from side to side, as a jittered sine wave.
 #define WAVE_SCROLL       scShamanVillageWaveWhirlwindLines
 #define WAVE_SCROLL_LINES ShamanVillageWaveLines
-#include "../field/field_effect_wave_scroll.c"
+#include "shared/field_effect_wave_scroll.c"
+
 #undef WAVE_SCROLL
 #undef WAVE_SCROLL_LINES
 
@@ -481,7 +480,7 @@ void          scShamanVillageBlowAwaySand(void)
     syHeapRelease(buf);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     fdActorSetSpritePriority(ACTOR_TWISTER_ROCK, 1);
-    syIOWrite16(BGCNT_SCREEN_BASE(4) | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(1), &REG_BG0CNT);
+    IO_WRITE16(BGCNT_SCREEN_BASE(4) | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(1), &REG_BG0CNT);
     REG_BG0CNT &= ~BGCNT_PRIORITY(3);
     REG_BG0CNT |= BGCNT_PRIORITY(1);
     DMA_FILL16(WHIRLWIND_FILL_TILE,
@@ -531,7 +530,7 @@ void          scShamanVillageBlowAwaySand(void)
         }
         fdScriptWait(1);
     }
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdCameraSetSpeed(1);
     fdCameraMoveTo(168, CAMERA_KEEP, 424, 1);
@@ -572,7 +571,7 @@ void          scShamanVillageBlowAwaySand(void)
 
         fdMapGridCopyMetatilesTo(45, 90, 4, 19, width, height);
     }
-    syIOWrite16(BGCNT_SCREEN_BASE(6) | BGCNT_PRIORITY(2), &REG_BG2CNT);
+    IO_WRITE16(BGCNT_SCREEN_BASE(6) | BGCNT_PRIORITY(2), &REG_BG2CNT);
     syDMAXCopy(BG_SCREEN_BLOCK(5), BG_SCREEN_BLOCK(6), DMA_COPY_WORDS(512), REG_DMA3);
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG3;
@@ -664,7 +663,7 @@ void          scShamanVillageBlowAwaySand(void)
     REG_BLDCNT = 0;
     syWindowLoadGraphics();
     syPrintClear();
-    syFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    scFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags &=
         ~ACTOR_PRIORITY_IGNORES_RISES;
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
@@ -672,7 +671,7 @@ void          scShamanVillageBlowAwaySand(void)
     REG_DISPCNT                                                       |= DISPCNT_BG2_ON;
     fdMapGridCenterOnFollowedPoint();
     sySynch(1);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     {
         Sint32 width  = 6;
@@ -710,7 +709,7 @@ const CUE *scGetCues(void)
     return ShamanVillageCues;
 }
 
-#include "shared/scene_show_entrance_locked.h"
+#include "shared/scene_show_entrance_locked.c"
 
 // Before Moapa is beaten, Felix tries the entrance of one of the village's tents, the general store
 // in the west (metatile (13, 24)), the family's in the east (metatile (17, 28)) or the
@@ -1712,9 +1711,9 @@ void          scShamanVillageShowShamansRod(void)
         FIXED y = toFIXED(80);
         FIXED z = toFIXED(242);
 
-        syEmotePopTilted(toFIXED(116), y, z, DEGtoANG(315));
+        scEmotePopTilted(toFIXED(116), y, z, DEGtoANG(315));
         fdScriptWait(10);
-        syEmotePopTilted(toFIXED(124), y, z, DEGtoANG(45));
+        scEmotePopTilted(toFIXED(124), y, z, DEGtoANG(45));
         fdScriptWait(30);
         scFieldActorShowEmote(ACTOR_WEST_KNIGHT, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 20);
         fdActorFaceDirectionAndWait(ACTOR_WEST_KNIGHT, FACING_EAST);
@@ -1897,14 +1896,14 @@ void scShamanVillageCheckTrialEntry(void)
         scShamanVillageStepBackFromTrial();
         return;
     }
-    count     = syFieldPartyListMembers(owners);
+    count     = scFieldPartyListMembers(owners);
     owner     = owners;
     remaining = TRIAL_ROAD_CHEST_ITEMS;
     for (i = 0; i < count; i++)
     {
         // slot holds the owner's id until the item loop reuses it.
         slot  = *owner++;
-        items = syUnitGet(slot)->inventory;
+        items = gmUnitGet(slot)->inventory;
         for (slot = 0; slot < INVENTORY_SLOTS; slot++)
         {
             Sint32 item = items[slot];
@@ -2333,7 +2332,7 @@ void scShamanVillageShebaClearsSand(void)
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_EAST_KNIGHT, 0);
     fdActorSetAttachedEffect(ACTOR_WEST_KNIGHT, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "She's the one! She must have come from Contigo!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_WEST_KNIGHT, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_WEST_KNIGHT, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_MOAPA, 1);
     fdActorFaceDirectionAndWait(ACTOR_MOAPA, FACING_NORTHWEST);
     // "Her?"
@@ -2927,7 +2926,7 @@ void scShamanVillageSetUpNorthEnd(void)
     fdActorSetSpriteFlags(((ACTOR *)fdActorGetById(ACTOR_FORTUNE_TELLERS_FLAME)), 0);
 }
 
-#include "shared/smoke_drift.h"
+#include "shared/smoke_drift.c"
 
 // Puffs a see-through white cloud of chimney smoke at x, y, z, half its size, as scSmokeSpawn does
 // but drawn under the actors around it; scSmokeDrift moves it for SMOKE_TICKS.
@@ -2972,7 +2971,6 @@ void scShamanVillageBlowChimneySmoke(void)
     {                                                                                              \
         FIELD_SPR *sprite  = fdActorGetById(MainRoutineStateWork.leaderActorId)->sprite;           \
         Sint32     variant = sprite->priority;                                                     \
-                                                                                                   \
         fdActorSetSpritePriority(first, variant);                                                  \
         fdActorSetSpritePriority(second, variant);                                                 \
     }
@@ -3018,8 +3016,8 @@ void scShamanVillageSetUpVillage(void)
         scShamanVillageGrowVine();
     REG_BLDALPHA = BLEND_ALPHA(8, 12);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-    syFieldSetTickEvent(ShamanVillageLayerVillageActors, EVENT_PASS_TICK);
-    syFieldSetTickEvent(scShamanVillageBlowChimneySmoke, EVENT_PASS_TICK);
+    scFieldSetTickEvent(ShamanVillageLayerVillageActors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShamanVillageBlowChimneySmoke, EVENT_PASS_TICK);
 }
 
 // The houses: Moapa and his household as the story leaves them. Brought back from the battle with
@@ -3151,7 +3149,8 @@ Sint16 ShamanVillageLetteringLoseScript[] = {
 };
 
 // `GO` has a palette row of its own in the European editions' sprite sheet.
-#define LETTERING_GO_PALETTE_OFFSET BY_LANGUAGE((2 * 32), (2 * 32), (5 * 32), (5 * 32), (5 * 32), (5 * 32))
+#define LETTERING_GO_PALETTE_OFFSET \
+    BY_LANGUAGE((2 * 32), (2 * 32), (5 * 32), (5 * 32), (5 * 32), (5 * 32))
 
 // The byte offset of each lettering picture's palette (LETTERING_PICTURE) among the lettering palettes.
 Uint8 ShamanVillageLetteringPaletteOffsets[] = {

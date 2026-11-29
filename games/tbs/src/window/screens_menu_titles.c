@@ -49,11 +49,11 @@ void mnTitleBob(WINDOW_SPR *sprite)
 {
     Sint32 value;
 
-    // The VBlank interrupt counts FrameCount, so each sprite reads it afresh.
-    value = (Uint8)sprite->y + MenuTitleBobOffsets[(*(volatile Uint32 *)&FrameCount >> 2) & 7];
+    // The VBlank interrupt counts IntCount, so each sprite reads it afresh.
+    value = (Uint8)sprite->y + MenuTitleBobOffsets[(*(volatile Uint32 *)&IntCount >> 2) & 7];
     sprite->sprite.oam.y = value;
     sprite               = sprite->next;
-    value = (Uint8)sprite->y + MenuTitleBobOffsets[(*(volatile Uint32 *)&FrameCount >> 2) & 7];
+    value = (Uint8)sprite->y + MenuTitleBobOffsets[(*(volatile Uint32 *)&IntCount >> 2) & 7];
     sprite->sprite.oam.y = value;
 }
 
@@ -98,7 +98,7 @@ WINDOW_SPR *mnCommandIconCreate(Sint32 icon, Sint32 remap, WINDOW *window, Sint3
 // 1/256), one step every two ticks, and puts it on draw layer 252.
 void mnWindowSpritePulse(WINDOW_SPR *sprite)
 {
-    Sint32           scale = WindowSpritePulseScales[(FrameCount >> 1) & 7] / 256;
+    Sint32           scale = WindowSpritePulseScales[(IntCount >> 1) & 7] / 256;
     AFFINE_TRANSFORM effect;
 
     if (sprite != 0)

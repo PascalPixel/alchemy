@@ -1,6 +1,7 @@
 // The Procne summon. Part of battle_effect.c.
 
-#define PROCNE_TICKS                 400 // ticks of Procne
+// Ticks of Procne.
+#define PROCNE_TICKS                 400
 // Procne appears in the violet sky, and the targets it lifted drop.
 #define PROCNE_ARRIVAL_TICK          160
 #define PROCNE_DROP_TICK             395
@@ -8,7 +9,8 @@
 #define PROCNE_COMET_TICK            330
 #define PROCNE_COMET_INTERVAL        12
 
-#define PROCNE_SPRITES               9 // Procne's sprites, on ProcneGridX, ProcneGridY
+// Procne's sprites, on ProcneGridX, ProcneGridY.
+#define PROCNE_SPRITES               9
 
 // The whirlwind sheet: three whirlwind pictures, shown 4 ticks each, then the dust.
 #define PROCNE_WHIRLWIND_WIDTH       48

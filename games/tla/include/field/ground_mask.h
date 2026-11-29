@@ -13,13 +13,17 @@
 // layer.
 typedef struct FADE_ACTOR
 {
-    Uint8  unused[8]; // no code names it
+    // No code names it.
+    Uint8  unused[8];
     Sint32 x;
     Sint32 y;
     Sint32 z;
-    Uint16 groundHeightFraction; // ACTOR.groundHeight's fraction
-    Sint16 floor;                // its whole pixels
-    Uint8  unusedAfterFloor[10]; // no code names it
+    // ACTOR.groundHeight's fraction.
+    Uint16 groundHeightFraction;
+    // Its whole pixels.
+    Sint16 floor;
+    // No code names it.
+    Uint8  unusedAfterFloor[10];
     Uint8  terrainId;
 } FADE_ACTOR;
 

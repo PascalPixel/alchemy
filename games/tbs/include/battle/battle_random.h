@@ -7,7 +7,7 @@
 #include "types.h"
 
 // gmBattleRandom's seed, apart from syRandom's so the battle's rolls repeat on both consoles of a
-// link battle: it starts at 0 there, and each turn the parent (link side 0) copies RandomSeed into
+// link battle: it starts at 0 there, and each turn the parent (link side 0) copies RandWork into
 // it and sends it to the child.
 extern Sint32 BattleRandomSeed;
 

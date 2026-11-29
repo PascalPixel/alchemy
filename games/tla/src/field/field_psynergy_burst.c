@@ -15,19 +15,18 @@
 // The sparks drawn when Burst is cast at nothing.
 #define BURST_SPARKS_AT_NOTHING       12
 
-// Burst's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the glow disc that swells in front of the
-// caster on the canvas sprite, the 32 sparks that fly into it, the 32 explosions round the target,
-// and the stage of the cast.
+// Burst's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the explosion's eight pictures unpacked into
+// tiles before they are loaded, the glow disc that swells in front of the caster on the canvas
+// sprite, the 32 sparks that fly into it, the 32 explosions round the target, and the stage of the
+// cast.
 typedef struct BURST_STATE
 {
-    // The explosion's eight pictures, unpacked before they are loaded.
     Uint8                   tiles[8 * BURST_EXPLOSION_PICTURE_TILES * TILE_SIZE_4BPP];
     FIELD_PSYNERGY_PARTICLE sparks[BURST_SPARK_COUNT];
     EFFECT_SPR              sparkSprites[BURST_SPARK_COUNT];
     EFFECT_SPR              burstSprites[BURST_EXPLOSION_COUNT];
     FIELD_PSYNERGY_PARTICLE bursts[BURST_EXPLOSION_COUNT];
-    // the stage of the cast; FIELD_PSYNERGY_FINISHED once it ends
-    Sint16                  phase;
+    Sint16                  phase;       // cast stage; FIELD_PSYNERGY_FINISHED once it ends
     Sint16                  timer;       // ticks into the stage
     Sint16                  shake;       // passed to the target's script each tick (BURST_STAGE)
     Uint16                  burstTile;   // the explosion's first tile
@@ -90,7 +89,7 @@ void fdPsynergyUpdateBurst(void)
             Sint32 green =
                 RGB(0, FIXEDtoINT(sySin(angle) * CANVAS_SHINE_SWING) + CANVAS_SHINE_MIDDLE, 0);
 
-            syIOWrite16(green | blue | red, palette++);
+            IO_WRITE16(green | blue | red, palette++);
         }
     }
     else if (state->paletteMode == BURST_PALETTE_EXPLOSIONS)

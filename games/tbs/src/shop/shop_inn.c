@@ -12,16 +12,6 @@ typedef enum INN_MESSAGE_ID
     INN_MESSAGE_SLEPT_WELL,
 } INN_MESSAGE_ID;
 
-// The coins a night costs each living guest, by inn: Vale, Vault, Bilibin, Kolima, Imil, Xian,
-// Altin, Kalay, Lunpa, Tolbi, Suhalla, Lalivero, in the order of their area names. Unused: Tolbi's
-// row, 9, costs nothing and no script opens it, since Tolbi's inns are always full
-// (MsgTolbiInteriorsIsaacCheckedTheSignInnFull).
-// clang-format off
-static const Sint8 InnPricesPerGuest[12] = {
-    2, 4, 7, 8, 8, 10, 12, 15, 20, 0, 18, 25,
-};
-// clang-format on
-
 // Returns the night's price: the inn's price per guest times the party members still standing.
 Sint32 mnInnRoomPrice(Sint32 innId)
 {

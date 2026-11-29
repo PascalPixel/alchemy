@@ -23,7 +23,7 @@
 extern SCENE_ENTRANCE GondowanCliffsEntrances[];
 extern SCENE_ENTRANCE GondowanCliffsPassEntrances[];
 
-#include "shared/tile_sprite_reset.h"
+#include "shared/tile_sprite_reset.c"
 
 // The cliffs' actors by their rows (Jenna's and Sheba's rows take their own numbers).
 enum
@@ -37,13 +37,14 @@ enum
     // The two puddles Frost freezes into pillars of ice.
     ACTOR_FIRST_PUDDLE,
     ACTOR_SECOND_PUDDLE,
-    ACTOR_WEEDS,  // over the mouth of the cave Whirlwind opens
-                  // The stump that stands in the stream once
-                  // FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER is set.
+    // Over the mouth of the cave Whirlwind opens.
+    ACTOR_WEEDS,
+    // The stump that stands in the stream once FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER is set.
     ACTOR_STUMP,
     ACTOR_DOG,
-    ACTOR_GEYSER, // the unseen point the geyser rises from
-                  // The two Kibombo warriors stranded by the river until Briggs is caught.
+    // The unseen point the geyser rises from.
+    ACTOR_GEYSER,
+    // The two Kibombo warriors stranded by the river until Briggs is caught.
     ACTOR_FIRST_WARRIOR,
     ACTOR_SECOND_WARRIOR,
     // The boulder in the river channel, seen from the cliffs above until Grind breaks it.
@@ -126,12 +127,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 #include "shared/field_effect_duration_scripts.c"
 // clang-format on
 
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_actor.h"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_actor.c"
 #include "../field/field_effect_move.c"
 
 // The Gondowan Cliffs' scripts and set-up, and the geysers Scoop digs up out of the yellow sand:
@@ -141,7 +139,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // The rope Lash ties, for this visit.
 #define FLAG_GONDOWAN_CLIFFS_ROPE_LASHED          FLAG_SCENE_TEMP_00
@@ -219,7 +217,7 @@ void scGondowanCliffsWaitToLand(ACTOR *actor, Sint32 height)
 
     while (count != 0)
     {
-        syWait(1);
+        sySynch(1);
         count--;
         if (actor->y.fixed <= height)
             break;
@@ -253,7 +251,7 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
         actor->collisionFlags = 0;
         for (i = 0; i <= 17; i++)
         {
-            syWait(1);
+            sySynch(1);
             sprite            = actor->sprite;
             sprite->rotation -= TRIG_TURN / 256;
             actor->x.fixed   -= syCos(((FIELD_SPR *)actor->sprite)->rotation) / 2;
@@ -288,7 +286,7 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
                            &options);
         fdScriptPlaySound(SE_CAST);
         fdActorSetAnimation(id, STUMP_ANIMATION_SPLASH);
-        syFieldMapGridWaitForShakeToSettle();
+        scFieldMapGridWaitForShakeToSettle();
         fdActorGetById(ACTOR_STUMP)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
         fdScriptSetFlag(FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER);
     }
@@ -379,7 +377,7 @@ void scGondowanCliffsTalkToDog(void)
     out[0]      = actor->x.fixed;
     out[1]      = actor->y.fixed;
     out[2]      = actor->z.fixed;
-    syFieldVectorAddPolarOffset(16, actor->facing, out);
+    scFieldVectorAddPolarOffset(16, actor->facing, out);
     if (FIELD_METATILE(pos.x) == 119 && FIELD_METATILE(pos.z) == 45)
     {
         FieldStateWork->fieldMenu = 1;
@@ -387,9 +385,9 @@ void scGondowanCliffsTalkToDog(void)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdActorFaceEachOther(ACTOR_DOG, MainRoutineStateWork.leaderActorId, 0);
-        syFieldScriptSetMessageId((Sint32)MsgRrruffRrruff);
+        scFieldScriptSetMessageId((Sint32)MsgRrruffRrruff);
         // "Rrruff! Rrruff!"
         fdScriptShowMessage(ACTOR_DOG, 0);
         fdActorFaceDirection(ACTOR_DOG, FACING_WEST, 0);
@@ -461,7 +459,7 @@ void scGondowanCliffsSetUpPass(void)
 void scGondowanCliffsTurnBackToHelpPiers(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 552, 488);
@@ -474,7 +472,7 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 608, 472);
-    syFieldScriptSetMessageId((Sint32)MsgWhereDoYou);
+    scFieldScriptSetMessageId((Sint32)MsgWhereDoYou);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
     // "Felix! Where do you intend to go?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -490,7 +488,7 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     scFieldActorWatchAndSetScript(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     // "It looks like the majority wins! Let's go back to Kibombo and help..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -498,7 +496,7 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 584, 472);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 568, 480);
@@ -510,7 +508,7 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     fdScriptPlaySound(SE_MAP_EXIT);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 512, 488);
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(GONDOWAN_CLIFFS_TO_WORLD_MAP_A);
+    scFieldScriptSetExitRequest(GONDOWAN_CLIFFS_TO_WORLD_MAP_A);
 }
 
 GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high);
@@ -595,11 +593,9 @@ Sint32        scPrepareMap(void)
     return 0;
 }
 
-#include "shared/geyser_update.h"
-
-#include "shared/geyser_draw.h"
-
-#include "shared/geyser_start.h"
+#include "shared/geyser_update.c"
+#include "shared/geyser_draw.c"
+#include "shared/geyser_start.c"
 
 // Makes actor id the geyser of entry slot, rising from low to high pixels every six seconds, with
 // an unseen platform at its top for the leader.

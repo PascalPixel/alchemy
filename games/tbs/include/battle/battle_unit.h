@@ -11,11 +11,9 @@
 // list entry.
 enum
 {
-    ABILITY_DEFINITION_SIZE = 16, // bytes in an ABILITY_DEFINITION
-    // Bytes in a UNIT, which the code clears and copies whole.
-    BATTLE_UNIT_SIZE        = 332,
-    // PSYNERGY_ENTRY.encodedAction's action id
-    PSYNERGY_ABILITY_MASK   = 0x3fff
+    ABILITY_DEFINITION_SIZE = 16,    // bytes in an ABILITY_DEFINITION
+    BATTLE_UNIT_SIZE        = 332,   // Bytes in a UNIT, which the code clears and copies whole
+    PSYNERGY_ABILITY_MASK   = 0x3fff // PSYNERGY_ENTRY.encodedAction's action id
 };
 
 // An entry in a unit's action list: the action's id (PSYNERGY_ABILITY_MASK) and marks for an action
@@ -62,12 +60,18 @@ typedef enum ELEMENT
 // would apply none either.
 typedef enum ABILITY_FORMULA
 {
-    ABILITY_FORMULA_BLANK             = 0, // only the blank rows no table uses
-    ABILITY_FORMULA_HEAL_HP           = 1, // Cure, Fizz, healing items
-    ABILITY_FORMULA_EFFECT            = 2, // damage only if the effect lands
-    ABILITY_FORMULA_ATTACK            = 3, // Attack vs Defense, plus the power
-    ABILITY_FORMULA_ATTACK_MULTIPLIED = 4, // that attack times power / 10
-    ABILITY_FORMULA_DAMAGE            = 5, // HP damage from the power (Psynergy)
+    // Only the blank rows no table uses.
+    ABILITY_FORMULA_BLANK             = 0,
+    // Cure, Fizz, healing items.
+    ABILITY_FORMULA_HEAL_HP           = 1,
+    // Damage only if the effect lands.
+    ABILITY_FORMULA_EFFECT            = 2,
+    // Attack vs Defense, plus the power.
+    ABILITY_FORMULA_ATTACK            = 3,
+    // That attack times power / 10.
+    ABILITY_FORMULA_ATTACK_MULTIPLIED = 4,
+    // HP damage from the power (Psynergy).
+    ABILITY_FORMULA_DAMAGE            = 5,
     // HP damage from enemies' moves such as Fire Blessing and Deadly Gas, falling off faster than
     // Psynergy's (RangeFalloffEnemyDamage). Unless the move has wording of its own, it's announced
     // as `<unit> unleashes <ability>!`. A weapon's unleash is something else:
@@ -84,9 +88,10 @@ typedef enum ABILITY_FORMULA
     // check (CHECK_EFFECT_TARGET) treats it as a summon: worth it on a living unit only when the
     // power is nonzero.
     ABILITY_FORMULA_NO_POWER          = 9,
-    // Crazy Voice, and Psy Drain when it lands
+    // Crazy Voice, and Psy Drain when it lands.
     ABILITY_FORMULA_PP_DAMAGE         = 10,
-    ABILITY_FORMULA_HEAL_PP           = 11 // Ember, Psy Crystal, Adept Ring
+    // Ember, Psy Crystal, Adept Ring.
+    ABILITY_FORMULA_HEAL_PP           = 11
 } ABILITY_FORMULA;
 
 // ABILITY_DEFINITION.effect: what an ability does besides its damage or healing, applied by
@@ -95,6 +100,14 @@ typedef enum ABILITY_FORMULA
 // ABILITY_EFFECT_CRAZY_VOICE are read by no code here, and no row has ABILITY_EFFECT_RESTORE_HP or
 // ABILITY_EFFECT_RESTORE_PP. A stat change whose name ends in `_SHARPLY` moves its stat two stages,
 // one without moves it one.
+//
+// ABILITY_EFFECT_CRITICAL_A..E are a ladder of chances of an ability's critical hit, rolled by
+// btActionRunBuild: A is 1 in 64, then each rung doubles the odds, to E's 1 in 4. Only an attack
+// (ABILITY_FORMULA_ATTACK or ABILITY_FORMULA_ATTACK_MULTIPLIED) applies it, and no ability has one.
+//
+// ABILITY_EFFECT_DOUBLE_BLOW_* and ABILITY_EFFECT_TRIPLE_BLOW_* are chances of a double or triple
+// blow, rolled by btActionRunBuild: the plain one 1 in 4, the rare one (which no ability has) 1 in
+// 8, and the likely one 153 in 256.
 typedef enum ABILITY_EFFECT
 {
     ABILITY_EFFECT_NONE                    = 0,
@@ -133,19 +146,13 @@ typedef enum ABILITY_EFFECT
     ABILITY_EFFECT_BREAK                   = 33, // Break: raised stats undone
     ABILITY_EFFECT_LEAVE_ONE_HP            = 34, // Severe Blow, Thrash
     ABILITY_EFFECT_HALVE_DEFENSE           = 35, // Torch
-    // A ladder of chances of an ability's critical hit, rolled by btActionRunBuild: A is 1 in 64,
-    // then each rung doubles the odds, to E's 1 in 4. Only an attack (ABILITY_FORMULA_ATTACK or
-    // ABILITY_FORMULA_ATTACK_MULTIPLIED) applies it, and no ability has one.
     ABILITY_EFFECT_CRITICAL_A              = 36,
     ABILITY_EFFECT_CRITICAL_B              = 37,
     ABILITY_EFFECT_CRITICAL_C              = 38,
     ABILITY_EFFECT_CRITICAL_D              = 39,
     ABILITY_EFFECT_CRITICAL_E              = 40,
-    // A chance of a double or triple blow, rolled by btActionRunBuild: the plain one 1 in 4, the
-    // rare one, which no ability has, 1 in 8, and the likely one 153 in 256.
     ABILITY_EFFECT_DOUBLE_BLOW_RARE        = 41,
-    // Double Fang, Twin Beaks, Flying Attack
-    ABILITY_EFFECT_DOUBLE_BLOW             = 42,
+    ABILITY_EFFECT_DOUBLE_BLOW             = 42, // Double Fang, Twin Beaks, Flying Attack
     ABILITY_EFFECT_TRIPLE_BLOW_RARE        = 43,
     ABILITY_EFFECT_TRIPLE_BLOW             = 44, // Swift Strike
     ABILITY_EFFECT_THREATEN                = 45, // Contain, Threaten, Tremble
@@ -186,21 +193,25 @@ typedef enum ABILITY_TARGET
     // Search and Flee have it.
     ABILITY_TARGET_ONE    = 0,
     ABILITY_TARGET_FOES   = 1,
-    // the user's side, the user included
+    // The user's side, the user included.
     ABILITY_TARGET_ALLIES = 2,
     // Unused: no ability has it. An enemy that draws it aims at itself and picks again
     // (btAIChooseAction); the party's cursor and btActionRunSetTargets take it as
     // ABILITY_TARGET_FOES.
     ABILITY_TARGET_UNUSED = 3,
-    ABILITY_TARGET_SELF   = 4 // the user alone, whatever the range
+    // The user alone, whatever the range.
+    ABILITY_TARGET_SELF   = 4
 } ABILITY_TARGET;
 
 // UNIT.curse bits, the curse.
 typedef enum CURSE_FLAG
 {
-    CURSE_BOUND      = 0x01, // the unit is bound
-    CURSE_ITEM       = 0x02, // a cursed item is equipped
-    CURSE_KEEP_BOUND = 0x04, // keeps CURSE_BOUND through gmUnitCalculate
+    // The unit is bound.
+    CURSE_BOUND      = 0x01,
+    // A cursed item is equipped.
+    CURSE_ITEM       = 0x02,
+    // Keeps CURSE_BOUND through gmUnitCalculate.
+    CURSE_KEEP_BOUND = 0x04,
     // EQUIP_EFFECT_CURSE_REMOVABLE: gmUnitCalculate clears it again with CURSE_BOUND.
     CURSE_REMOVABLE  = 0x08
 } CURSE_FLAG;
@@ -209,17 +220,23 @@ typedef enum CURSE_FLAG
 // effect, range, PP cost and power.
 typedef struct ABILITY_DEFINITION
 {
-    Uint8  targetMode; // ABILITY_TARGET
+    // ABILITY_TARGET.
+    Uint8  targetMode;
     // bits: 7 usable in battle | 6 usable in the field | 5..4 clear in every row | 3..0 ability
     // kind (ABILITY_FORMULA_MASK).
     Uint8  flags;
-    Uint8  element;              // ELEMENT
-    Uint8  effect;               // ABILITY_EFFECT
-    Uint8  icon;                 // the icon the menus draw
-    Uint8  reservedAfterIcon[3]; // 0 in every row
-    // the aimed unit and range - 1 either side, or ABILITY_RANGE_ALL
+    // ELEMENT.
+    Uint8  element;
+    // ABILITY_EFFECT.
+    Uint8  effect;
+    // The icon the menus draw.
+    Uint8  icon;
+    // 0 in every row.
+    Uint8  reservedAfterIcon[3];
+    // The aimed unit and range - 1 either side, or ABILITY_RANGE_ALL.
     Uint8  range;
-    Uint8  ppCost; // PP the ability costs
+    // PP the ability costs.
+    Uint8  ppCost;
     // The ability's power, as its ability kind reads it: for damage, about what the aimed target
     // loses when the user's Power in the element equals the target's Resist (a summon adds to it,
     // see ABILITY_FORMULA_SUMMON); for healing, about what the aimed target regains from a healer
@@ -230,7 +247,8 @@ typedef struct ABILITY_DEFINITION
     // The field Psynergy the ability works as, 1 (Move) to 16 (Avoid); 0 for none. The field
     // effects branch on it, and the Status screen counts it as usable in the field.
     Uint8  fieldPsynergy;
-    Uint8  reservedAfterType[3]; // 0 in every row
+    // 0 in every row.
+    Uint8  reservedAfterType[3];
 } ABILITY_DEFINITION;
 
 // ABILITY_DEFINITION.flags: where an ability, or the ability an item calls, can be used, as the
@@ -238,8 +256,7 @@ typedef struct ABILITY_DEFINITION
 typedef enum ABILITY_USE
 {
     ABILITY_USABLE_IN_FIELD  = 0x40, // can be used outside battle
-    // can be used in battle; else greyed there
-    ABILITY_USABLE_IN_BATTLE = 0x80
+    ABILITY_USABLE_IN_BATTLE = 0x80  // can be used in battle; else greyed there
 } ABILITY_USE;
 
 // UNIT.classId of an enemy, which has no class of its own.
@@ -286,11 +303,15 @@ typedef enum ABILITY_USE
 
 // The caps on a unit's level and stats.
 #define UNIT_LEVEL_MAX         99
-#define UNIT_HP_MAX            9999 // maximum HP and PP, an enemy's
-#define UNIT_CHARACTER_HP_MAX  1999 // maximum HP and PP, a character's
-#define UNIT_STAT_MAX          999  // Attack, Defense and Agility
+// Maximum HP and PP, an enemy's.
+#define UNIT_HP_MAX            9999
+// Maximum HP and PP, a character's.
+#define UNIT_CHARACTER_HP_MAX  1999
+// Attack, Defense and Agility.
+#define UNIT_STAT_MAX          999
 #define UNIT_LUCK_MAX          99
-#define UNIT_ELEMENT_MAX       200  // elemental power and resistance
+// Elemental power and resistance.
+#define UNIT_ELEMENT_MAX       200
 #define UNIT_HP_REGEN_MAX      10000
 #define UNIT_PP_REGEN_MAX      200
 
@@ -300,8 +321,7 @@ typedef enum ABILITY_USE
 // An enemy's memory of its action choice (btAIChooseAction).
 typedef struct BATTLE_AI_STATE
 {
-    // ACTION_STRATEGY_RANDOM_START has drawn its start.
-    unsigned initialized : 1;
+    unsigned initialized : 1;  // ACTION_STRATEGY_RANDOM_START has drawn its start
     unsigned selection   : 3;  // the place in its action list, 0 to 7
     unsigned remaining   : 28; // not used here
 } BATTLE_AI_STATE;
@@ -316,46 +336,62 @@ typedef struct UNIT
     // characters, with the suffix letter gmBattleUnitSet is given (a digit in Japanese); its last
     // byte is always 0.
     Uint8                name[UNIT_NAME_SIZE];
-    Uint8                level;  // 1 to 99 for a character
-    Sint16               baseHp; // before equipment, Djinn and class (gmUnitCalculate)
-    Sint16               basePp; // before equipment, Djinn and class (gmUnitCalculate)
-    // hp / hpMax in 0..UNIT_GAUGE_FULL; 1 while any HP remains
+    // 1 to 99 for a character.
+    Uint8                level;
+    // Before equipment, Djinn and class (gmUnitCalculate).
+    Sint16               baseHp;
+    // Before equipment, Djinn and class (gmUnitCalculate).
+    Sint16               basePp;
+    // hp / hpMax in 0..UNIT_GAUGE_FULL; 1 while any HP remains.
     Sint16               hpGauge;
-    // pp / ppMax in 0..UNIT_GAUGE_FULL; 1 while any PP remains
+    // pp / ppMax in 0..UNIT_GAUGE_FULL; 1 while any PP remains.
     Sint16               ppGauge;
-    Uint16               baseAttack;  // before equipment, Djinn, class and stages
-    Uint16               baseDefense; // before equipment, Djinn, class and stages
-    Uint16               baseAgility; // before equipment, Djinn, class and stages
-    Uint8                baseLuck;    // before equipment, Djinn and class
+    // Before equipment, Djinn, class and stages.
+    Uint16               baseAttack;
+    // Before equipment, Djinn, class and stages.
+    Uint16               baseDefense;
+    // Before equipment, Djinn, class and stages.
+    Uint16               baseAgility;
+    // Before equipment, Djinn and class.
+    Uint8                baseLuck;
     // Actions a turn before equipment: the low four bits are read. An enemy's comes from its
     // definition's actionCount; a level up sets a character's to 1.
     Uint8                baseActionCount;
-    // HP regained each turn before equipment; a level up sets a character's to 0
+    // HP regained each turn before equipment; a level up sets a character's to 0.
     Uint8                baseHpRegen;
-    // PP regained each turn before equipment and lighthouses
+    // PP regained each turn before equipment and lighthouses.
     Uint8                basePpRegen;
-    Uint8                baseUnused[2]; // no code names it
+    // No code names it.
+    Uint8                baseUnused[2];
     // Power and resistance before equipment and stages: an enemy's from its element preset, a
     // character's from its element levels (gmUnitCalculateBaseElements).
     BATTLE_ELEMENT_STATS baseElement[ELEMENT_COUNT];
-    // 0 to 1999 for a character, 9999 for an enemy (gmUnitCalculate)
+    // 0 to 1999 for a character, 9999 for an enemy (gmUnitCalculate).
     Sint16               hpMax;
-    // 0 to 1999 for a character, 9999 for an enemy (gmUnitCalculate)
+    // 0 to 1999 for a character, 9999 for an enemy (gmUnitCalculate).
     Sint16               ppMax;
-    Sint16               hp;      // current HP, 0 when downed
-    Sint16               pp;      // current PP
-    Uint16               attack;  // Attack, 0 to 999 (gmUnitCalculate)
-    Uint16               defense; // Defense, 0 to 999 (gmUnitCalculate)
-    Uint16               agility; // Agility, 0 to 999: the order of the turn's actions
-    Uint8                luck;    // 0 to 99 (gmUnitCalculate)
+    // Current HP, 0 when downed.
+    Sint16               hp;
+    // Current PP.
+    Sint16               pp;
+    // Attack, 0 to 999 (gmUnitCalculate).
+    Uint16               attack;
+    // Defense, 0 to 999 (gmUnitCalculate).
+    Uint16               defense;
+    // Agility, 0 to 999: the order of the turn's actions.
+    Uint16               agility;
+    // 0 to 99 (gmUnitCalculate).
+    Uint8                luck;
     // Actions each turn, 0 to 2: baseActionCount, one more while ready, and the equipment's extra
     // actions (gmUnitCalculate). Each gives the unit a place in the turn's queue.
     Uint8                actionsPerTurn;
-    Uint8                hpRegen; // HP regained at each turn's end (gmUnitCalculate)
+    // HP regained at each turn's end (gmUnitCalculate).
+    Uint8                hpRegen;
     // PP regained at each turn's end, 0 to 200 (gmUnitCalculate): 4 more once the lighthouse of the
     // character's element is lit.
     Uint8                ppRegen;
-    Uint8                unused[2]; // no code names it, as baseUnused
+    // No code names it, as baseUnused.
+    Uint8                unused[2];
     // Power and resistance in each element, 0 to 200, after equipment, a summon's boost and
     // Resistance stages (gmUnitCalculate).
     BATTLE_ELEMENT_STATS element[ELEMENT_COUNT];
@@ -365,19 +401,21 @@ typedef struct UNIT
     // Items held, one entry each: bits 15..11 quantity | 10 broken | 9 equipped | 8..0 item id
     // (INVENTORY_*). An empty entry is 0.
     Uint16               inventory[INVENTORY_SLOTS];
-    Uint8                paddingBeforeDjinn[2]; // up to the word djinnHeld starts on
+    // Up to the word djinnHeld starts on.
+    Uint8                paddingBeforeDjinn[2];
     // The Djinn held, one bit per Djinni (by its index) in each element's word.
     Uint32               djinnHeld[ELEMENT_COUNT];
     // The Djinn set, one bit per Djinni; only these add their stat bonuses.
     Uint32               djinnSet[ELEMENT_COUNT];
-    // the Djinn held in each element, at most 10
+    // The Djinn held in each element, at most 10.
     Uint8                djinnHeldCounts[ELEMENT_COUNT];
-    // the Djinn set in each element; the class's element levels are read from these
+    // The Djinn set in each element; the class's element levels are read from these.
     Uint8                djinnSetCounts[ELEMENT_COUNT];
     // Copied from the enemy's definition, where it is 0 in every row. During a battle the enemy's
     // action choice keeps its place in its action list here (btAIChooseAction).
     BATTLE_AI_STATE      aiState;
-    Uint32               experience; // a character's experience points
+    // A character's experience points.
+    Uint32               experience;
     // Who the unit is: a character's id (ISAAC to PIERS, below 8) or an enemy's id
     // (gmBattleUnitSet); BattleSprites and the enemy tables are read by it.
     Uint8                id;
@@ -398,7 +436,8 @@ typedef struct UNIT
     // equipment. A bound unit loses one action in four, except Defend (btActionRunBuild); any bit
     // set shows the curse in the Status screens and lets the sanctum remove it.
     Sint8                curse;
-    Sint8                poison; // POISON_NORMAL or POISON_VENOM, 0 for none
+    // POISON_NORMAL or POISON_VENOM, 0 for none.
+    Sint8                poison;
     // Each stat change: the turns it has left, and its stage (gmUnitCalculate: an eighth of Attack,
     // Defense or Agility, or 20 Resistance, a stage). Stages run -4 to 4 and last 7 turns; a
     // lowered one may recover sooner at the end of a turn.
@@ -418,9 +457,12 @@ typedef struct UNIT
     // bits: 7..3 Luff (16 when cast, minus 8 a turn) | 2..0 Bind's turns (7 when cast). Psynergy is
     // sealed while any bit is set.
     Uint8                psySeal;
-    Uint8                regenerate; // Regenerate's turns left, 7 when cast
-    Uint8                reflect;    // Reflect's turns left, 7 when cast
-    Uint8                haunt;      // set while an evil spirit grips the unit
+    // Regenerate's turns left, 7 when cast.
+    Uint8                regenerate;
+    // Reflect's turns left, 7 when cast.
+    Uint8                reflect;
+    // Set while an evil spirit grips the unit.
+    Uint8                haunt;
     // The Grim Reaper's countdown: 7 when cursed, down one at the end of each of the unit's own
     // actions (btUnitProcessActionEnd); at 0 it falls.
     Uint8                grimReaper;
@@ -430,13 +472,16 @@ typedef struct UNIT
     // Kite's extra action: 2 when cast, down one at each turn's end; while nonzero gmUnitCalculate
     // gives the unit one more action a turn.
     Uint8                ready;
-    Uint8                immobile;     // set by ABILITY_EFFECT_GROUND: the next action is lost
-    Uint8                agilityTurns; // the Agility change's turns left, 5 when cast
+    // Set by ABILITY_EFFECT_GROUND: the next action is lost.
+    Uint8                immobile;
+    // The Agility change's turns left, 5 when cast.
+    Uint8                agilityTurns;
     // The Agility stage: -4 (Vine) to 8 (Zephyr, twice the Agility).
     Sint8                agilityStage;
     // Set by the challenge effect: an enemy with it never chooses to flee.
     Sint8                challenge;
-    Uint8                paddingBeforeEnemyId; // up to the halfword enemyId starts on
+    // Up to the halfword enemyId starts on.
+    Uint8                paddingBeforeEnemyId;
     // Not named by any TBS code; TLA reads it as the unit's id.
     Uint16               enemyId;
 } UNIT;

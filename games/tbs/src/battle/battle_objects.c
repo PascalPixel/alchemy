@@ -153,7 +153,8 @@ void btObjectUpdateSpritePriorities(void)
 
 // The status icons' bits in BATTLE_OBJECT.activeStatuses.
 #define ICON_POISON            0x01
-#define ICON_VENOM             0x02 // deadly poison
+// Deadly poison.
+#define ICON_VENOM             0x02
 #define ICON_STUN              0x04
 #define ICON_PSY_SEAL          0x08
 #define ICON_SLEEP             0x10
@@ -162,7 +163,8 @@ void btObjectUpdateSpritePriorities(void)
 // The Grim Reaper's countdown, 1 to 7, as one of bits 7 to 13.
 #define ICON_GRIM_REAPER_SHIFT 6
 
-#define ICON_MAX               14 // the kinds of icon
+// The kinds of icon.
+#define ICON_MAX               14
 
 // Builds the status icon bits of unit id's statuses into its battle object's activeStatuses, which
 // btStatusIconCycle shows.

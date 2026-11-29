@@ -123,7 +123,7 @@ static void dbIncreaseItemAndLevelRaisePartyLevels(Sint32 levels)
     Uint16 *member;
     Sint32  memberCount;
 
-    memberCount = syFieldPartyListMembers(memberIds);
+    memberCount = scFieldPartyListMembers(memberIds);
     if (memberCount > 0)
     {
         Sint32 remaining;

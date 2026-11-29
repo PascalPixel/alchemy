@@ -7,6 +7,7 @@
 #include "types.h"
 #include "edition.h"
 #include "sdk/sound_driver.h"
+#include "sound/stubs.h"
 
 // Nonzero once SOUND_FADE_OUT_BGM has started the music's fade; further fade requests are ignored
 // until the next music clears it.

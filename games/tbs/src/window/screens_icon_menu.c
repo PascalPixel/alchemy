@@ -476,8 +476,7 @@ typedef enum FILE_ACTION_ROW
     FILE_ROW_SOME         = 0, // one or two files: New Game, Continue, Copy, Erase
     FILE_ROW_FULL         = 1, // three files: Continue, Erase
     FILE_ROW_FULL_CLEARED = 2, // three files, all cleared: Erase
-    // one or two files, all cleared: New Game, Copy, Erase
-    FILE_ROW_CLEARED      = 3
+    FILE_ROW_CLEARED      = 3  // one or two files, all cleared: New Game, Copy, Erase
 } FILE_ACTION_ROW;
 
 // The File Screen's row of icons, from the save summaries: New Game, Continue, Copy and Erase for

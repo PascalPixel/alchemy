@@ -181,11 +181,6 @@ typedef enum ITEM_MENU_STEP
     ITEM_STEP_QUANTITY = 12  // nothing sets it
 } ITEM_MENU_STEP;
 
-#ifdef MODERN
-// The item menu calls this with no prototype in scope, so its argument takes the old promotions; a
-// current GCC, which refuses implicit declarations, gets it here.
-void gmUnitRefreshPsynergyStub(Sint32 unit);
-#endif
 void mnItemMenuDrawEquipPreview(Sint32 member, Sint32 slot, Sint32 mode, Sint32 target);
 #if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
 void mnItemMenuHideTradedIcons(void);
@@ -311,7 +306,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
 #endif
                         menu->sideIcons[0]->motion = ICON_HIDDEN;
                         menu->itemCount =
-                            mnItemMenuCollectItems(syUnitGet(menu->sideMember[0]), menu->items, 0);
+                            mnItemMenuCollectItems(gmUnitGet(menu->sideMember[0]), menu->items, 0);
                         mnItemMenuDrawIcons(menu->items, 0);
                         state = ITEM_STEP_MEMBER;
                     }
@@ -376,7 +371,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                         state = ITEM_STEP_ITEM;
                     }
                     menu->itemCount =
-                        mnItemMenuCollectItems(syUnitGet(menu->sideMember[0]), menu->items, 0);
+                        mnItemMenuCollectItems(gmUnitGet(menu->sideMember[0]), menu->items, 0);
                     mnItemMenuDrawIcons(menu->items, 0);
                     menu->completionFlag = 1;
                 }
@@ -438,8 +433,8 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                 if (mnItemMenuConfirmDrop(selection) == 0)
                 {
                     command = menu->sideMember[0];
-                    // DEAD: syUnitGet's result is not used; the ROM keeps the call.
-                    syUnitGet(command);
+                    // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
+                    gmUnitGet(command);
                     for (removedCount = 0; removedCount < result + 1; removedCount++)
                     {
                         gmInventoryRemoveStub(command, menu->selectedSlots[0]);
@@ -617,8 +612,8 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                     break;
                 }
                 // Snapshot both inventories so any failed part of the trade can roll back.
-                srcUnit    = syUnitGet(menu->sideMember[0]);
-                targetUnit = syUnitGet(menu->sideMember[1]);
+                srcUnit    = gmUnitGet(menu->sideMember[0]);
+                targetUnit = gmUnitGet(menu->sideMember[1]);
                 size       = BATTLE_UNIT_SIZE;
                 srcCopy    = syHeapAllocate(size);
                 targetCopy = syHeapAllocate(size);
@@ -773,7 +768,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                 gmUnitCalculateStub(menu->sideMember[0]);
                 menu->sideIcons[0]->motion = ICON_HIDDEN;
                 menu->itemCount =
-                    mnItemMenuCollectItems(syUnitGet(menu->sideMember[0]), menu->items, 0);
+                    mnItemMenuCollectItems(gmUnitGet(menu->sideMember[0]), menu->items, 0);
                 mnItemMenuDrawIcons(menu->items, 0);
                 sySynch(1);
                 mnItemMenuDrawEquipPreview(
@@ -792,13 +787,13 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                 break;
 
             case ITEM_STEP_REMOVE:
-                (syUnitGet(menu->sideMember[0]))->inventory[menu->selectedSlots[0]] &=
+                (gmUnitGet(menu->sideMember[0]))->inventory[menu->selectedSlots[0]] &=
                     ~INVENTORY_EQUIPPED;
                 gmUnitRefreshPsynergyStub(menu->sideMember[0]);
                 gmUnitCalculateStub(menu->sideMember[0]);
                 menu->sideIcons[0]->motion = ICON_HIDDEN;
                 menu->itemCount =
-                    mnItemMenuCollectItems(syUnitGet(menu->sideMember[0]), menu->items, 0);
+                    mnItemMenuCollectItems(gmUnitGet(menu->sideMember[0]), menu->items, 0);
                 mnItemMenuDrawIcons(menu->items, 0);
                 sySynch(1);
                 menu->equipPreview = 1;
@@ -1040,7 +1035,7 @@ Sint32 mnItemMenuSelectMember(Sint32 pane)
     {
         mnCursorSlide(index * 24 - 10, 16);
     }
-    owner           = syUnitGet((Uint16)menu->memberIds[index]);
+    owner           = gmUnitGet((Uint16)menu->memberIds[index]);
     menu->itemCount = mnItemMenuCollectItems(owner, menu->items, 0);
     result          = mnItemMenuRunMemberSelection(menu->memberIds, menu->items);
     mnIconShow(menu->sideIcons[pane]);
@@ -1082,7 +1077,7 @@ Sint32 mnItemMenuRunMemberSelection(Uint16 *ownerIds, Uint16 *items)
     result        = 0;
     sortMode      = 0;
     showEquipment = 0;
-    owner         = syUnitGet(ownerIds[selection]);
+    owner         = gmUnitGet(ownerIds[selection]);
 
     if (mnWindowUpdateOrCreate(&menu->itemWindow, 13, 3, 17, 10, redraw))
         mnSpawnIconEntries(menu, menu->itemWindow);
@@ -1109,11 +1104,11 @@ Sint32 mnItemMenuRunMemberSelection(Uint16 *ownerIds, Uint16 *items)
         {
             sortMode = 0;
             window   = menu->statusWindow;
-            owner    = syUnitGet(ownerIds[selection]);
+            owner    = gmUnitGet(ownerIds[selection]);
             if (showEquipment)
             {
                 menu->itemCount =
-                    mnItemMenuCollectItems(syUnitGet(ownerIds[selection]), menu->items, 0);
+                    mnItemMenuCollectItems(gmUnitGet(ownerIds[selection]), menu->items, 0);
                 mnItemMenuShowEquipment(ownerIds[selection]);
                 mnStatusPanelDraw(window, ownerIds[selection], 0, STATUS_PANEL_STATS);
             }
@@ -1241,8 +1236,8 @@ Sint32 mnItemMenuSelectTarget(Sint32 mode)
 
     mnWindowSetBounds(window, 13, 5, 17, 12);
     mnWindowSpriteRedrawSavedRectStub(menu->itemWindow);
-    // DEAD: syUnitGet's result is not used; the ROM keeps the call.
-    syUnitGet(menu->memberIds[menu->sideIndex[0]]);
+    // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
+    gmUnitGet(menu->memberIds[menu->sideIndex[0]]);
     sySetEvent(mnEquipmentMenuUpdateCompatibilityIndicators, EVENT_PASS_TICK);
     redraw = 2;
     while (!syGameFlagGet(FLAG_MENU_START_PRESSED))
@@ -1250,8 +1245,8 @@ Sint32 mnItemMenuSelectTarget(Sint32 mode)
         if (redraw)
         {
             window = menu->itemWindow;
-            // DEAD: syUnitGet's result is not used; the ROM keeps the call.
-            syUnitGet(menu->memberIds[selection]);
+            // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
+            gmUnitGet(menu->memberIds[selection]);
             marker               = menu->sideIcons[1];
             marker->sprite.oam.x = marker->x = ((selection * 3 + menu->mainWindow->x) << 3) - 2;
             if (redraw == 2)
@@ -1442,7 +1437,7 @@ void mnHideEmptyEntryIcons(const Uint16 *items)
 Sint32 mnItemMenuCountItems(Sint32 ownerId)
 {
     Sint32 count = 0;
-    UNIT  *state = syUnitGet(ownerId);
+    UNIT  *state = gmUnitGet(ownerId);
     Sint32 i;
 
     for (i = 0; i < INVENTORY_SLOTS; i++)
@@ -1463,7 +1458,7 @@ Sint32 mnItemMenuGetItemQuantity(Sint32 owner, Sint32 item)
     Sint32 quantity;
 
     quantity = 0;
-    state    = syUnitGet(owner);
+    state    = gmUnitGet(owner);
     for (i = 0; i < INVENTORY_SLOTS; i++)
     {
         if (state->inventory[i] != 0 && (state->inventory[i] & INVENTORY_ITEM_ID_MASK) == item)
@@ -1538,7 +1533,7 @@ void mnItemMenuRefreshMember(Sint32 ownerId, Sint32 mode)
     Uint16          *items;
 
     menu            = RamHeapSlots->menuState;
-    owner           = syUnitGet(ownerId);
+    owner           = gmUnitGet(ownerId);
     items           = menu->items;
     menu->itemCount = mnItemMenuCollectItems(owner, items, 0);
     mnWindowSpriteRedrawSavedRectStub(menu->itemWindow);
@@ -1555,7 +1550,7 @@ void mnItemMenuDrawEquipPreview(Sint32 owner, Sint32 slot, Sint32 mode, Sint32 t
 {
     ITEM_MENU_STATE *menu  = RamHeapSlots->menuState;
     Sint32           style = 0;
-    UNIT            *unit  = syUnitGet(owner);
+    UNIT            *unit  = gmUnitGet(owner);
     Sint32           entry = unit->inventory[slot];
     Sint32           previewSlot;
     void            *buf;
@@ -1581,7 +1576,7 @@ void mnItemMenuDrawEquipPreview(Sint32 owner, Sint32 slot, Sint32 mode, Sint32 t
             {
                 Sint32 size;
 
-                unit = syUnitGet(target);
+                unit = gmUnitGet(target);
                 size = BATTLE_UNIT_SIZE;
                 buf  = syHeapAllocate(size);
                 syWordsCopyEntry(buf, unit, size);
@@ -1627,7 +1622,7 @@ void mnItemMenuDrawEquipPreview(Sint32 owner, Sint32 slot, Sint32 mode, Sint32 t
                 // by the three does not keep the ROM's bytes.
                 Sint32 size;
 
-                unit = syUnitGet(target);
+                unit = gmUnitGet(target);
                 size = BATTLE_UNIT_SIZE;
                 buf  = syHeapAllocate(size);
                 syWordsCopyEntry(buf, unit, size);
@@ -1664,7 +1659,7 @@ void mnItemMenuDrawEquipPreview(Sint32 owner, Sint32 slot, Sint32 mode, Sint32 t
             {
                 Sint32 size;
 
-                unit = syUnitGet(target);
+                unit = gmUnitGet(target);
                 size = BATTLE_UNIT_SIZE;
                 buf  = syHeapAllocate(size);
                 syWordsCopyEntry(buf, unit, size);
@@ -1697,7 +1692,7 @@ void mnItemMenuDrawEquipPreview(Sint32 owner, Sint32 slot, Sint32 mode, Sint32 t
 // that is not equipped.
 Sint32 mnInventoryRemoveFirstUnflagged(Sint32 memberId)
 {
-    UNIT  *unit   = syUnitGet(memberId);
+    UNIT  *unit   = gmUnitGet(memberId);
     Sint32 result = 0;
     Sint32 slotIndex;
 
@@ -2149,8 +2144,6 @@ Sint32 mnItemMenuOpenDetail(Sint32 itemIndex)
 // The Details window's width in tiles: Japanese opens it over the left part only, beside the item
 // window, the other editions over the whole top half.
 #define ITEM_DETAILS_WINDOW_WIDTH JAPANESE_OR(13, 30)
-
-void   mnWindowCloseStub(Sint32, Sint32);
 
 // The item menu's Details screen: describes the item entry value in a window over the top half
 // (ITEM_DETAILS_WINDOW_WIDTH) and waits for A or B. Up and Down move an unused counter from 0 to 4.
@@ -2727,9 +2720,9 @@ Sint32 mnItemMenuSelectGiveQuantity(Sint32 baseQuantity, Sint32 quantityRange, S
                     mnTextDrawMessageAsTilesStub(PIECE_MESSAGE, window, 96, 24);
 #endif
                 }
-                mnTextDrawStringAtOffsetStub(syUnitGet(menu->sideMember[0]), window, 16, 16);
+                mnTextDrawStringAtOffsetStub(gmUnitGet(menu->sideMember[0]), window, 16, 16);
                 if (dropMode == 0)
-                    mnTextDrawStringAtOffsetStub(syUnitGet(menu->sideMember[1]), window, 80, 16);
+                    mnTextDrawStringAtOffsetStub(gmUnitGet(menu->sideMember[1]), window, 80, 16);
             }
             if (PerWork.push & KEY_A)
             {
@@ -2782,7 +2775,7 @@ void mnItemMenuDrawItemHead(void)
     menu->selectedItemIcon->x      = 112;
     menu->selectedItemIcon->y      = 8;
     mnIconShow(menu->selectedItemIcon);
-    mnTextDrawStringAtOffsetStub(syUnitGet(menu->sideMember[0]), menu->questionWindow, 16, 0);
+    mnTextDrawStringAtOffsetStub(gmUnitGet(menu->sideMember[0]), menu->questionWindow, 16, 0);
     mnTextDrawMessageAsTilesStub((menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK)
                                      + (Sint32)MsgItemName,
                                  menu->questionWindow,
@@ -2901,7 +2894,7 @@ Sint32 mnItemMenuConfirmEquip(Sint32 unused)
     Sint32           selection = 0;
     Bool             changed   = TRUE;
     ITEM_MENU_STATE *menu      = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
-    void            *unit      = syUnitGet(menu->sideMember[1]);
+    void            *unit      = gmUnitGet(menu->sideMember[1]);
     void            *saved;
     Sint32           window;
     Sint32           slot;
@@ -3002,7 +2995,7 @@ Sint32 mnItemMenuBuildPagedList(PAGED_LIST *list, Sint32 pane)
     Sint32           selected;
 
     count    = mnItemMenuCountItems(menu->sideMember[pane]);
-    unit     = syUnitGet(menu->sideMember[pane]);
+    unit     = gmUnitGet(menu->sideMember[pane]);
     selected = menu->selectedIndexByMember[menu->sideMember[pane]];
     if ((selected + 1) > count)
     {
@@ -3163,7 +3156,7 @@ Sint32 mnItemMenuRunList(Sint32 pane)
 
     while (done == 0 && syGameFlagGet(FLAG_MENU_START_PRESSED) == 0)
     {
-        owner           = syUnitGet(menu->sideMember[pane]);
+        owner           = gmUnitGet(menu->sideMember[pane]);
         menu->itemCount = mnItemMenuCollectItems(owner, menu->items, 0);
         mnItemMenuDrawIcons(menu->items, 0);
         menu->selectedItemIcon->motion = ICON_HIDDEN;
@@ -3273,7 +3266,7 @@ Sint32 mnItemMenuRunList(Sint32 pane)
                         menu->sideMember[pane] = menu->memberIds[member];
                         menu->sideIndex[pane]  = member;
                         menu->itemCount        = mnItemMenuCollectItems(
-                            syUnitGet(menu->sideMember[pane]), menu->items, 0);
+                            gmUnitGet(menu->sideMember[pane]), menu->items, 0);
                     } while (menu->itemCount == 0);
                     mnCreatePartyFigures(member / 4 * 4);
                     mnMarkChosenMember(menu->mainWindow, member, count);

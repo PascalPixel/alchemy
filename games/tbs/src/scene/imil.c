@@ -89,7 +89,7 @@
 #include "field/facing.h"
 #include "field/field_effect.h"
 #include "field/field_psynergy_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
@@ -1144,11 +1144,11 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdActorWalkTo(ACTOR_GARET, 150, 234);
     fdActorWalkToAndWait(ACTOR_IVAN, 134, 234);
     fdActorSetAnimation(ACTOR_GARET, ANIM_STAND);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_PARTY_LEADER, ACTOR_WATCH_KEEP_MOTION | ACTOR_MIA, ImilFaceTargetScript);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_GARET, ACTOR_WATCH_KEEP_MOTION | ACTOR_MIA, ImilFaceTargetScript);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_IVAN, ACTOR_WATCH_KEEP_MOTION | ACTOR_MIA, ImilFaceTargetScript);
     fdCameraWaitForMove();
     table = ImilBobScript;
@@ -1348,7 +1348,7 @@ UNUSED static void scImilSwayAndSpark(ACTOR *actor)
         SET_VECTOR(pos, actor->x.fixed, actor->y.fixed + toFIXED(2), actor->z.fixed);
         radius = syRandomNext();
         syVectorAddPolarOffset(radius * 6, syRandomNext(), pos);
-        spark = syFieldActorCreate(SPRITE_SPARKLE, pos[0], pos[1], pos[2]);
+        spark = scFieldActorCreate(SPRITE_SPARKLE, pos[0], pos[1], pos[2]);
         if (spark != NULL)
         {
             spark->sprite->image.priority = 0;
@@ -1441,28 +1441,28 @@ static void scImilSpawnChimneySmoke(void)
 
     if (TickCount % 60 == 0)
     {
-        actor = (ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(463), 0, toFIXED(292));
+        actor = (ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(463), 0, toFIXED(292));
         scImilStartSmoke(actor);
     }
     if ((TickCount + 30) % 60 == 0)
     {
         actor =
-            (ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(320), toFIXED(32), toFIXED(356));
+            (ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(320), toFIXED(32), toFIXED(356));
         scImilStartSmoke(actor);
     }
     if ((TickCount + 10) % 60 == 0)
     {
-        actor = (ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(118), 0, toFIXED(70));
+        actor = (ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(118), 0, toFIXED(70));
         scImilStartSmoke(actor);
     }
     if ((TickCount + 50) % 60 == 0)
     {
-        actor = (ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(342), 0, toFIXED(124));
+        actor = (ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(342), 0, toFIXED(124));
         scImilStartSmoke(actor);
     }
     if ((TickCount + 80) % 60 == 0)
     {
-        actor = (ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(431), 0, toFIXED(171));
+        actor = (ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(431), 0, toFIXED(171));
         scImilStartSmoke(actor);
     }
 }
@@ -1591,11 +1591,11 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorSetAttachedEffect(ACTOR_MEGAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(20);
     // "We were worried that you wouldn't come back!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 10);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 40);
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_SHAKE_HEAD);
     // "I'm so sorry, you two..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_MEGAN, ANIM_NOD);
     fdScriptWait(20);
     fdActorSetAttachedEffect(ACTOR_JUSTIN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1610,7 +1610,7 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorRunRepeatedMotion(ACTOR_MEGAN, 2);
     fdScriptWait(20);
     // "Mia, you already knew?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 20);
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     fdScriptWait(60);
@@ -1626,7 +1626,7 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHEAST, 20);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHWEST, 80);
     // "I... How should I tell you?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 20);
     fdActorFaceDirection(ACTOR_MEGAN, FACING_EAST_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JUSTIN, FACING_WEST_SOUTHWEST, 40);
     fdActorFaceDirection(ACTOR_JUSTIN, FACING_SOUTH_SOUTHWEST, 0);
@@ -1638,22 +1638,22 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorGet(ACTOR_MEGAN)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(20);
     // "You have something to say? What is it?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_MIA, 2);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 10);
     // "Well, I... Uh..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 40);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHEAST, 20);
     // "I... I'll be joining Isaac on his quest."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MIA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MIA, 0, 10);
     fdActorSetAttachedEffect(ACTOR_JUSTIN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_MEGAN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 20);
     fdActorSetAnimation(ACTOR_MIA, ANIM_SHAKE_HEAD);
     // "It's very hard for me to leave you, but it's the lighthouse."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_JUSTIN, 1);
     // "You said the world would be in danger if the lighthouse was lit, right?"
     fdScriptShowMessageThenWait(ACTOR_JUSTIN, 0, 10);
@@ -1663,13 +1663,13 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_MEGAN, 1);
     // "Is that why you're leaving? To protect the world?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_MIA, 1);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 20);
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     // "Yes. That's right..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 80);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 80);
     fdActorShowEmote(ACTOR_JUSTIN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_MEGAN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorSetAnimationAndWait(ACTOR_JUSTIN, ANIM_SHAKE_HEAD);
@@ -1677,10 +1677,10 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdScriptShowMessageThenWait(ACTOR_JUSTIN, 0, 10);
     fdActorSetAnimation(ACTOR_MEGAN, ANIM_SHAKE_HEAD);
     // "We won't try to stop you, then. After all, you are trying to protect the Mercury Clan."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_MEGAN, 0, 20);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     // "Yes. I am..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 40);
     fdActorSetAnimationAndWait(ACTOR_JUSTIN, ANIM_NOD);
     // "As members of the Mercury Clan...we will protect Imil ourselves. So don't worry, OK?"
     fdScriptShowMessageThenWait(ACTOR_JUSTIN, 0, 10);

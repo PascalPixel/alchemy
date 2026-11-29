@@ -8,8 +8,7 @@ typedef struct ACTOR_CAMERA_TILE
     Uint32 block                : 12; // the number of the metatile's tiles
     Uint32 layer                : 2;  // if not 0, the layer of an actor standing on it, + 1
     Uint32 priority             : 2;  // if not 0, the priority of an actor standing on it
-    // MAP_GRID_METATILE's metatile behavior and shape; not read here.
-    Uint32 behaviorAndCollision : 16;
+    Uint32 behaviorAndCollision : 16; // MAP_GRID_METATILE's behavior and shape; not read here
 } ACTOR_CAMERA_TILE;
 
 // A point the fixed camera looks from or at.
@@ -56,8 +55,8 @@ void fdActorSystemPlaceSprites(void)
 
     // MAP_GRID_SCROLL_STATE owns all three layer metatile pointers at their 48-byte stride.
     grid   = MapGridState[0];
-    viewX  = syMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
-    viewZ  = syMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
+    viewX  = fdMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
+    viewZ  = fdMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
     system = ActorSystemStateWork;
     // Copy the picture decoder (fdRenderDecodePicture) into its heap slot.
     RAM_CODE_LOAD_SLOT(HEAP_SLOT_TICK_SCRATCH, fdRenderDecodePicture, RenderDecodePictureCodeSize);

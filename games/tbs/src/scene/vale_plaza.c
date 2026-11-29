@@ -89,7 +89,7 @@
 #include "field/script_inline.h"
 #include "field/field_effect.h"
 #include "field/field_psynergy_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/script_psynergy.h"
 #include "scene/walk_into_leader.h"
@@ -242,10 +242,10 @@ typedef enum VALE_PLAZA_STORM_ACTOR_ID
     // The two strongmen Garet's grandfather sends to aid the elders. "We can't let the Mt. Aleph
     // Boulder destroy our village."
     ACTOR_STORM_FIRST_AIDE,
-    ACTOR_STORM_SECOND_AIDE, // "Let's go help the elders."
-                             // Garet's grandfather, the mayor, an old man with white hair and a
-                             // cane. Garet calls him "Grandpa!", and his sprite is
-                             // cottage_rooms_a.c's. "Go aid the elders!"
+    // "Let's go help the elders."
+    ACTOR_STORM_SECOND_AIDE,
+    // Garet's grandfather, the mayor, an old man with white hair and a cane. Garet calls him
+    // "Grandpa!", and his sprite is cottage_rooms_a.c's. "Go aid the elders!"
     ACTOR_STORM_GARETS_GRANDFATHER,
     // The storm's rock sprite at three tenths of its size.
     ACTOR_STORM_SMALL_ROCK,
@@ -264,7 +264,8 @@ typedef enum VALE_PLAZA_STORM_ACTOR_ID
     ACTOR_SECOND_TRAVELER,
     // Garet as a child, who follows Isaac through the night. "Isaac! Wait!"
     ACTOR_STORM_GARET,
-    ACTOR_STORM_JENNA // "Garet, Isaac... You came to help me?"
+    // "Garet, Isaac... You came to help me?"
+    ACTOR_STORM_JENNA
 } VALE_PLAZA_STORM_ACTOR_ID;
 
 // At the farewell (ValePlazaDepartureActorPlacements).
@@ -331,9 +332,9 @@ typedef enum VALE_PLAZA_AFTER_KALAY_ACTOR_ID
     // The same old man as ACTOR_CURIOUS_OLD_MAN: "Did you see anything interesting on your trip,
     // Isaac?"
     ACTOR_AFTER_KALAY_CURIOUS_OLD_MAN,
-    ACTOR_AFTER_KALAY_OLD_WOMAN, // "Oh, my! Isaac! How have you been!"
-                                 // The small boy of ACTOR_FIRST_CHILD: "Welcome back, Isaac! It's
-                                 // good to have you home!"
+    // "Oh, my! Isaac! How have you been!"
+    ACTOR_AFTER_KALAY_OLD_WOMAN,
+    // The small boy of ACTOR_FIRST_CHILD: "Welcome back, Isaac! It's good to have you home!"
     ACTOR_AFTER_KALAY_FIRST_CHILD,
     // The little girl of ACTOR_SECOND_CHILD: "I see you made many friends on your journey."
     ACTOR_AFTER_KALAY_SECOND_CHILD,
@@ -925,7 +926,7 @@ Sint32 scInit(void)
             {
                 fdActorSetPos(ACTOR_STORM_FIRST_AIDE, 0, 0);
                 fdActorSetPos(ACTOR_STORM_SECOND_AIDE, 0, 0);
-                syFieldActorWatchAndStartScript(ACTOR_STORM_GARETS_GRANDFATHER,
+                scFieldActorWatchAndStartScript(ACTOR_STORM_GARETS_GRANDFATHER,
                                                 ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                                 ValePlazaFaceTargetActions);
             }
@@ -1025,7 +1026,7 @@ static void scValePlazaSentToAidElders(void)
         fdScriptSetMessageId(MsgValeGoAidElders);
         fdActorRunRepeatedMotion(ACTOR_STORM_GARETS_GRANDFATHER, 2);
         // "Go aid the elders! The Boulder is too heavy for them to hold..."
-        syFieldScriptShowMessageThenWait(
+        scFieldScriptShowMessageThenWait(
             SPEAKER_WINDOW_ABOVE | ACTOR_STORM_GARETS_GRANDFATHER, 0, 10);
         // Isaac walks over and Garet steps out of him.
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
@@ -1052,7 +1053,7 @@ static void scValePlazaSentToAidElders(void)
         fdActorFaceDirection(ACTOR_STORM_SECOND_AIDE, FACING_EAST_NORTHEAST, 10);
         fdActorSetAnimationAndWait(ACTOR_STORM_GARETS_GRANDFATHER, ANIM_NOD);
         // "We're counting on you."
-        syFieldScriptShowMessageThenWait(
+        scFieldScriptShowMessageThenWait(
             SPEAKER_WINDOW_ABOVE | ACTOR_STORM_GARETS_GRANDFATHER, 0, 10);
 #if VALE_PLAZA_SECOND_AIDE_PRIORITY_PINNED
         fdActorSetSpritePriority(ACTOR_STORM_SECOND_AIDE, 1);
@@ -1162,7 +1163,7 @@ static void scValePlazaSentToAidElders(void)
         scWalkIntoLeader(ACTOR_STORM_GARET);
         scWalkIntoLeader(ACTOR_STORM_JENNA);
         scWalkIntoLeader(ACTOR_STORM_CHARGED_UP_STRONGMAN);
-        syFieldActorWatchAndStartScript(ACTOR_STORM_GARETS_GRANDFATHER,
+        scFieldActorWatchAndStartScript(ACTOR_STORM_GARETS_GRANDFATHER,
                                         ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                         ValePlazaFaceTargetActions);
         gmFlagSet(FLAG_VALE_STORM_SENT_TO_AID_ELDERS);
@@ -1297,7 +1298,7 @@ static void scValePlazaFightTravelers(void)
     fdActorRunRepeatedMotion(ACTOR_STORM_GARET, 2);
     // "Isaac..."
     scValePlazaSayThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_STORM_GARET, 10);
-    syFieldActorWatchAndStartScript(ACTOR_PARTY_LEADER,
+    scFieldActorWatchAndStartScript(ACTOR_PARTY_LEADER,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_STORM_GARET,
                                     ValePlazaFaceTargetActions);
     fdActorWalkToAndWait(ACTOR_STORM_GARET, 93, 361);
@@ -1494,9 +1495,9 @@ static void scValePlazaDepartForQuest(void)
     fdActorSetScript(ACTOR_FAREWELL_DOG, ValePlazaFarewellDogActions);
     fdScriptWait(40);
     faceActions = ValePlazaFaceTargetActions;
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_FAREWELL_FIRST_CHILD, ACTOR_WATCH_KEEP_MOTION | ACTOR_FAREWELL_DOG, faceActions);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_FAREWELL_SECOND_CHILD, ACTOR_WATCH_KEEP_MOTION | ACTOR_FAREWELL_DOG, faceActions);
     fdActorWaitForScriptEndById(ACTOR_FAREWELL_DOG);
     fdActorStop(ACTOR_FAREWELL_FIRST_CHILD);
@@ -1856,7 +1857,7 @@ static void scValePlazaSpawnEffectPair(ACTOR *parent)
     sySoundPlay(SE_PSYNERGY_SPARKLE);
     for (i = 0; i < 2; ++i)
     {
-        child = syFieldActorCreate(
+        child = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, parent->x.fixed, parent->y.fixed, parent->z.fixed);
         pair[i] = child;
         if (child != NULL)

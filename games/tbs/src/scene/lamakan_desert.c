@@ -733,7 +733,7 @@ static void scLamakanDesertBatheInOasis(void)
 
     // Hop the leader into the middle of the oasis before draining the heat gauge.
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2);
-    syFieldActorSetMoveTargetFX(
+    scFieldActorSetMoveTargetFX(
         fdActorGet(ACTOR_PARTY_LEADER), oases[nearest], 0, oases[nearest + 1]);
     fdActorGet(ACTOR_PARTY_LEADER)->velocityY = toFIXED(6);
     sySoundPlay(SE_JUMP);
@@ -991,7 +991,7 @@ static void scLamakanDesertSlipDownSand(void)
     probePos.x = actor->x.fixed;
     probePos.y = actor->y.fixed;
     probePos.z = actor->z.fixed + toFIXED(3) / 2;
-    hit        = syFieldActorCheckMovementCollision(actor, &probePos);
+    hit        = scFieldActorCheckMovementCollision(actor, &probePos);
     phase      = TickCount & 4;
     if (phase == 0)
     {
@@ -1009,7 +1009,7 @@ static void scLamakanDesertSlipDownSand(void)
     if (hit < 0)
     {
         fdActorSetAttachedEffect(id, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        syFieldActorSetMoveTargetFX(
+        scFieldActorSetMoveTargetFX(
             actor, actor->x.fixed, actor->y.fixed, actor->z.fixed + toFIXED(8));
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
         fdActorWaitForMove(actor);
@@ -1025,7 +1025,7 @@ static void scLamakanDesertSlipDownSand(void)
     probePos.x = actor->x.fixed;
     probePos.y = actor->y.fixed;
     probePos.z = actor->z.fixed + toFIXED(8);
-    hit        = syFieldActorCheckMovementCollision(actor, &probePos);
+    hit        = scFieldActorCheckMovementCollision(actor, &probePos);
     if (hit > 0)
     {
         return;
@@ -1033,7 +1033,7 @@ static void scLamakanDesertSlipDownSand(void)
     probePos.x = actor->x.fixed + toFIXED(57) / 10;
     probePos.y = actor->y.fixed;
     probePos.z = actor->z.fixed + toFIXED(57) / 10;
-    hit        = syFieldActorCheckMovementCollision(actor, &probePos);
+    hit        = scFieldActorCheckMovementCollision(actor, &probePos);
     if (hit > 0)
     {
         return;
@@ -1041,7 +1041,7 @@ static void scLamakanDesertSlipDownSand(void)
     probePos.x = actor->x.fixed - toFIXED(57) / 10;
     probePos.y = actor->y.fixed;
     probePos.z = actor->z.fixed + toFIXED(57) / 10;
-    hit        = syFieldActorCheckMovementCollision(actor, &probePos);
+    hit        = scFieldActorCheckMovementCollision(actor, &probePos);
     if (hit > 0)
     {
         return;
@@ -1089,7 +1089,7 @@ static void scLamakanDesertMeetManticore(void)
     backward.x                                     = 0;
     backward.y                                     = 0;
     backward.z                                     = 0;
-    syFieldVectorAddPolarOffset(-16, fdActorGet(ACTOR_PARTY_LEADER)->facing, &backward);
+    scFieldVectorAddPolarOffset(-16, fdActorGet(ACTOR_PARTY_LEADER)->facing, &backward);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorSetDestinationOffset(
@@ -1362,7 +1362,7 @@ static void scHeatGaugeDraw(void)
 // Loads the gauge's tiles, claims VRAM for them and starts drawing it.
 void scHeatGaugeStart(void)
 {
-    syFieldDecompressTaggedLZ(HeatGaugeTiles, HeatGaugeTileBuffer);
+    scFieldDecompressTaggedLZ(HeatGaugeTiles, HeatGaugeTileBuffer);
     HeatGaugeVramSlot = syVRAMCacheFindFreeEntry();
     syVRAMCacheLoad(HeatGaugeVramSlot, HEAT_GAUGE_TILE_BYTES, 0);
     HeatGaugeShown = 0;

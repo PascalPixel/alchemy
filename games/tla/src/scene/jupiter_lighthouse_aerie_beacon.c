@@ -15,16 +15,16 @@
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
 #include "graphics/glyph.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "edition.h"
 #include "field/call.h"
 #include "scene/scene.h"
-#include "shared/jupiter_lighthouse_aerie.h"
+#include "scene/jupiter_lighthouse_aerie.h"
 #include "window/window.h"
 #include "field/actor_script.h"
 
 // The placed actors this file moves by number, besides the angels, the archers and the lid
-// (shared/jupiter_lighthouse_aerie.h). The party's rows take their characters' numbers; the rest
+// (scene/jupiter_lighthouse_aerie.h). The party's rows take their characters' numbers; the rest
 // count on from 8.
 enum
 {
@@ -132,7 +132,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-#include "../field/actor_stop_where_it_stands.c"
+#include "shared/actor_stop_where_it_stands.c"
 
 // Turns a particle round the column of light's bottom (ACTOR_BEAM_BOTTOM) by its timer, a
 // thirty-second of a turn a tick, as far across as its speed and two pixels deep.
@@ -145,7 +145,7 @@ void scJupiterLighthouseCircleBeacon(ACTOR *self)
     FIXED  z;
 
     self->x.fixed  = centre->x.fixed + syCos(angle) * (self->speedLimit + 3);
-    sine           = syMathSin(angle);
+    sine           = sySin(angle);
     z              = centre->z.fixed;
     x              = self->x.fixed;
     z             += sine * 2;
@@ -164,7 +164,7 @@ void scJupiterLighthouseCircleBeaconWide(ACTOR *self)
     FIXED  cosine  = syCos(angle);
     Sint32 radius  = self->speedLimit + self->sceneCount;
     self->x.fixed  = centre->x.fixed + cosine * (radius + 6);
-    self->z.fixed  = centre->z.fixed + syMathSin(angle) * (self->sceneCount + 4);
+    self->z.fixed  = centre->z.fixed + sySin(angle) * (self->sceneCount + 4);
     self->targetX  = self->x.fixed;
     self->targetZ  = self->z.fixed;
     self->timer   -= DEGtoANG(45) / 4;
@@ -341,7 +341,7 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
                 effect->sceneCount = counter;
             }
             effect->update     = scJupiterLighthouseCircleBeaconWide;
-            effect->speedLimit = syMathSin((Uint32)(syRandom() * 65535) >> 20) * 24;
+            effect->speedLimit = sySin((Uint32)(syRandom() * 65535) >> 20) * 24;
             effect->speedLimit = FIXEDtoINT(center->speedLimit);
             sprite->flags      = 0;
             sprite->priority   = 1;
@@ -362,8 +362,8 @@ void scJupiterLighthouseKarstAndAgatioWait(void)
         if (!fdScriptGetFlag(FLAG_JUPITER_BEACON_LIT))
         {
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
-            syFieldScriptSetMessageId((Sint32)MsgYouReLate);
+            scFieldScriptEndLastingPsynergy(0);
+            scFieldScriptSetMessageId((Sint32)MsgYouReLate);
             fdActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
             // "You're late, Felix!"
             fdScriptShowMessage(ACTOR_KARST, 0);
@@ -421,7 +421,7 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
         effect->timer       = angle;
         effect->userValue   = 0;
         effect->update      = scJupiterLighthouseCircleBeacon;
-        effect->speedLimit  = syMathSin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
+        effect->speedLimit  = sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
         sprite->flags       = 0;
         sprite->priority    = 1;
     }
@@ -490,7 +490,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
     if (syGameFlagGet(FLAG_ISAAC_AND_IVAN_FELL) != 0)
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         // "There seems to be a wide hole for the Elemental Star. Cast the..."
         mnMessageShowCentered((Sint32)MsgThereSeemsTo,
                               FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
@@ -512,11 +512,11 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             fdActorSetSpeed(ACTOR_FELIX, 1);
             fdActorWalkToAndWait(ACTOR_FELIX, 512, 294);
             fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTH);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
             fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
             fdPaletteFadeInterpolate(20);
-            syWait(20);
+            sySynch(20);
             gmPartyInventoryRemove(ITEM_MYTHRIL_BAG_B);
             felix = fdActorGetById(ACTOR_FELIX);
             star  = scFieldActorCreate(
@@ -548,7 +548,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             shadow->speedLimit   = toFIXED(2) / 5;
             shadow->scaleX       = toFIXED(1) / 8;
             shadow->scaleY       = toFIXED(1) / 8;
-            syFieldScriptSetMessageId((Sint32)MsgThereSeemsTo + 1);
+            scFieldScriptSetMessageId((Sint32)MsgThereSeemsTo + 1);
             fdScriptPlaySound(MUS_CONFRONTATION);
             if (star != 0)
             {
@@ -560,26 +560,26 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
                 scFieldActorSetMoveTarget(star, 512, 128, 294);
                 scFieldActorSetMoveTargetFX(shadow, toFIXED(512), -1, toFIXED(294));
                 fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
-                syWait(1);
+                sySynch(1);
                 fdActorSetSpeed(ACTOR_PIERS, 0.8);
                 fdActorWalkBy(ACTOR_PIERS, 12, 0);
                 fdActorWalkByAndWait(ACTOR_FELIX, -12, 0);
                 scFieldActorWaitForMoveById(ACTOR_PIERS);
                 scFieldActorStop(ACTOR_PIERS);
-                syWait(1);
+                sySynch(1);
                 fdActorSetAnimation(ACTOR_PIERS, ANIM_STAND);
-                syWait(1);
+                sySynch(1);
                 fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
                 fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
                 scFieldActorWaitForMove(star);
                 state  = ACTOR_FLOATS;
                 *flags = state;
-                syFieldScriptWait(90);
+                scFieldScriptWait(90);
                 *flags = 0;
                 scFieldActorSetMoveTarget(star, 512, 128, 264);
                 scFieldActorSetMoveTargetFX(shadow, toFIXED(512), -1, toFIXED(264));
                 *flags = state;
-                syFieldScriptWait(60);
+                scFieldScriptWait(60);
                 *flags            = 0;
                 shadow->x.fixed   = 0;
                 shadow->targetX   = ACTOR_NO_TARGET;
@@ -594,7 +594,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
                 shadow->timer     = 0;
                 scFieldActorWaitForMove(star);
                 *flags = state;
-                syFieldScriptWait(90);
+                scFieldScriptWait(90);
                 *flags = 0;
                 scFieldActorSetMoveTarget(star, 512, 92, 264);
                 scFieldActorWaitForMove(star);
@@ -609,22 +609,22 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
                 star->velocityZ = 0;
                 star->timer     = 0;
             }
-            syFieldScriptWait(40);
+            scFieldScriptWait(40);
             fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
             fdPaletteFadeInterpolate(20);
-            syWait(20);
+            sySynch(20);
             fdActorWalkBy(ACTOR_FELIX, 0, -16);
             fdActorWalkBy(ACTOR_PIERS, 0, -16);
             scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
             fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
             fdActorSetAnimation(ACTOR_PIERS, ANIM_STAND);
-            syFieldScriptWait(50);
+            scFieldScriptWait(50);
             fdScriptPlaySound(SE_RUMBLE);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdMapGridSetShake(1, 1, 1);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdMapGridSetShake(2, 2, 1);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdActorGetById(ACTOR_ISAAC)->priorityFlags       |= ACTOR_PRIORITY_AUTOMATIC;
             fdActorGetById(ACTOR_GARET)->priorityFlags       |= ACTOR_PRIORITY_AUTOMATIC;
             fdActorGetById(ACTOR_IVAN)->priorityFlags        |= ACTOR_PRIORITY_AUTOMATIC;
@@ -644,7 +644,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             scFieldActorSetSpritePriority(ACTOR_BEAM_TOP, 1);
             scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
             scFieldActorSetSpritePriority(ACTOR_PIERS, 1);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_BEAM_BOTTOM), 0);
             scFieldActorSetSpriteColor(fdActorGetById(ACTOR_BEAM_BOTTOM), SPRITE_COLOR_WHITE);
             bottom                 = fdActorGetById(ACTOR_BEAM_BOTTOM);
@@ -676,16 +676,16 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             fdMapGridSetShake(6, 6, 1);
             fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24), PALETTES_ALL);
             fdPaletteFadeInterpolate(16);
-            syWait(16);
+            sySynch(16);
             fdScriptPlaySound(MUS_ALCHEMY_UNLEASHED);
-            syWait(180);
+            sySynch(180);
             fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
             fdPaletteFadeInterpolate(60);
             fdScriptPlaySound(SE_RUMBLE);
-            syWait(60);
-            syFieldCloseEvent(scJupiterLighthouseSpawnBeaconParticle);
+            sySynch(60);
+            scFieldCloseEvent(scJupiterLighthouseSpawnBeaconParticle);
             fdScriptSetFlag(FLAG_KEEP_MUSIC_ONCE);
-            syFieldScriptSetExitRequest(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_WORLD_MAP);
+            scFieldScriptSetExitRequest(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_WORLD_MAP);
         }
         fdScriptEnd();
     }
@@ -700,7 +700,7 @@ void scJupiterLighthouseBeaconIsLit(void)
     Sint32       facing;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     state                  = FieldStateWork;
     state->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     state->transitionFrame = 120;
@@ -710,7 +710,7 @@ void scJupiterLighthouseBeaconIsLit(void)
     sySynch(1);
     fdMapGridCenterOnFollowedPoint();
     sySynch(1);
-    syFieldScriptSetMessageId((Sint32)MsgWeHaveIgnited);
+    scFieldScriptSetMessageId((Sint32)MsgWeHaveIgnited);
     fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(508), toFIXED(278), facing = FACING_NORTH);
     fdActorSetPosAndFacing(ACTOR_PIERS, toFIXED(532), toFIXED(278), facing);
     fdScriptPlaySound(SE_RUMBLE);
@@ -718,21 +718,21 @@ void scJupiterLighthouseBeaconIsLit(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdMapGridSetShake(3, 3, 1);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdMapGridSetShake(2, 2, 1);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     fdCameraSetSpeed(0.4);
     fdCameraMoveTo(512, 96, 296, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_PIERS, ANIM_NOD, 20);
     fdActorAnimateThenWait(ACTOR_FELIX, ANIM_NOD, 20);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTH);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkBy(ACTOR_FELIX, 0, 8);
     fdActorWalkBy(ACTOR_PIERS, 0, 8);
     fdActorWalkBy(ACTOR_AGATIO, 32, -16);
@@ -746,53 +746,53 @@ void scJupiterLighthouseBeaconIsLit(void)
     fdActorFaceDirection(ACTOR_AGATIO, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_KARST, FACING_NORTH_NORTHWEST, 0);
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     // "We have ignited the beacon... The third lighthouse is lit... Now let..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
     fdActorAnimateThenWait(ACTOR_KARST, ANIM_SHAKE_HEAD, 33);
     fdScriptPlaySound(MUS_KARST_AND_AGATIO);
     // "I don't think so..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_SHAKE_HEAD, 33);
     // "You see, you've betrayed us once already..."
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_WEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_KARST, ANIM_SHAKE_HEAD, 33);
     // "We simply can't trust you anymore..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_NOD, 20);
     // "And now that Jupiter Lighthouse is lit, I'm afraid we have little use..."
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Poor dear... You look puzzled. Would you like to know why we don't..."
     fdScriptOpenMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0);
-    if (!syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
         // "I'd be happy to tell you. Mars Lighthouse is in Prox."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
         FieldStateWork->msg++;
     }
     else
     {
         FieldStateWork->msg++;
         // "Figured it out, have you? Yes, Mars Lighthouse is in Prox."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KARST, 0, 0);
     }
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_EAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_KARST, -16, -24);
     fdActorFaceDirection(ACTOR_KARST, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
@@ -805,52 +805,52 @@ void scJupiterLighthouseBeaconIsLit(void)
     fdActorFaceDirection(ACTOR_KARST, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
     // "What are you doing!?"
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
     // "They stole the Mars Star!"
     mnMessageShowCentered(FieldStateWork->msg++, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
     gmPartyInventoryAdd(ITEM_MYTHRIL_BAG);
     for (slot = 0; slot < INVENTORY_SLOTS; slot++)
     {
-        if ((syUnitGet(FELIX)->inventory[slot] & INVENTORY_ITEM_ID_MASK) == ITEM_MYTHRIL_BAG)
+        if ((gmUnitGet(FELIX)->inventory[slot] & INVENTORY_ITEM_ID_MASK) == ITEM_MYTHRIL_BAG)
         {
             gmInventoryEquip(FELIX, slot);
             break;
         }
     }
     fdActorRunRepeatedMotion(ACTOR_FELIX, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorWalkBy(ACTOR_FELIX, 0, 8);
     fdActorWalkByAndWait(ACTOR_AGATIO, -24, -8);
     fdActorGet(ACTOR_FELIX)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorSetDestinationOffset(ACTOR_FELIX, 0, -8);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Your job is done now."
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     scFieldActorWaitForMoveById(ACTOR_FELIX);
     fdActorGet(ACTOR_FELIX)->steeringFlags &= ~ACTOR_FACES_MOTION;
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_WEST);
     // "We're not done yet..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
     scFieldActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     fdActorFaceDirection(ACTOR_AGATIO, FACING_NORTH_NORTHEAST, 0);
     // "We've got the Mars Star! We don't need you anymore!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     fdActorFaceDirection(ACTOR_KARST, FACING_NORTH_NORTHWEST, 0);
     // "You know what that means, of course, don't you?"
     fdScriptOpenMessage(ACTOR_KARST, 0);
-    if (!syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
         fdActorAnimateThenWait(ACTOR_KARST, ANIM_NOD, 20);
         // "Exactly! That means it's time to die, Felix!"
-        syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
         FieldStateWork->msg++;
     }
     else
@@ -858,38 +858,38 @@ void scJupiterLighthouseBeaconIsLit(void)
         fdActorAnimateThenWait(ACTOR_KARST, ANIM_NOD, 20);
         FieldStateWork->msg++;
         // "No? Well, how can I put this? It's time to die!"
-        syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     }
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "But what will happen to Felix's parents?"
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
     scFieldActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     fdActorFaceDirection(ACTOR_AGATIO, FACING_NORTH_NORTHEAST, 0);
     // "We keep our promises! Once all four lighthouses have been lit, we..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     fdActorFaceDirection(ACTOR_KARST, FACING_NORTH_NORTHEAST, 0);
     fdActorAnimateThenWait(ACTOR_KARST, ANIM_SHAKE_HEAD, 33);
     // "We would never do anything as terrible as breaking our word... as you..."
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorFaceDirection(ACTOR_AGATIO, FACING_NORTH_NORTHWEST, 0);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_SHAKE_HEAD, 33);
     // "But if you're dead... Who will come to take them home from Prox?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
     fdActorAnimateThenWait(ACTOR_KARST, ANIM_NOD, 20);
     // "I guess they'll just have to spend their remaining years in the..."
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 2);
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_NOD, 20);
     // "Don't worry! They'll be fine! Now prepare for the end!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-    syFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
+    scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                            ENTRANCE_AFTER_FIRST_BATTLE);
     fdScriptSetDefeatDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                  ENTRANCE_AFTER_FIRST_BATTLE);
@@ -910,7 +910,7 @@ void scJupiterLighthouseJennaJoinsTheFight(void)
     Sint32 southeast;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     northwest = FACING_NORTHWEST;
     fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(512), toFIXED(312), northwest);
     fdActorSetPosAndFacing(ACTOR_PIERS, toFIXED(528), toFIXED(304), northwest);
@@ -925,9 +925,9 @@ void scJupiterLighthouseJennaJoinsTheFight(void)
     fdCameraMoveTo(520, 104, 312, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetMessageId((Sint32)MsgCallJenna);
+    scFieldScriptSetMessageId((Sint32)MsgCallJenna);
     // "Felix!"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -949,25 +949,25 @@ void scJupiterLighthouseJennaJoinsTheFight(void)
     fdActorGet(ACTOR_PIERS)->steeringFlags  |= ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_AGATIO)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_KARST)->steeringFlags  |= ACTOR_FACES_MOTION;
-    syScriptCameraFollowActor(ACTOR_FELIX, 1);
+    scScriptCameraFollowActor(ACTOR_FELIX, 1);
     fdActorWalkToAndWait(ACTOR_JENNA, 552, 344);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "I thought you were taking too long, so I came to check on you...."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "They say they don't need us anymore..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_KARST, FACING_SOUTHWEST);
     fdActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Agatio! Felix's sister isn't supposed to be here..."
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     // "What do you want me to do? We can't just leave now! We have to..."
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     fdActorFaceDirection(ACTOR_KARST, southeast, 0);
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, southeast);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, northwest);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Don't worry, Felix! I'm here to help!"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorWalkBy(ACTOR_JENNA, -8, -24);
@@ -976,7 +976,7 @@ void scJupiterLighthouseJennaJoinsTheFight(void)
     fdActorFaceDirection(ACTOR_PIERS, northwest, 0);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, northwest);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, northwest);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetDestinationOffset(ACTOR_FELIX, -16, -8);
     fdActorSetDestinationOffset(ACTOR_PIERS, -16, -8);
     fdActorSetDestinationOffset(ACTOR_JENNA, -16, -8);
@@ -987,14 +987,14 @@ void scJupiterLighthouseJennaJoinsTheFight(void)
     fdActorGet(ACTOR_JENNA)->velocityY  = toFIXED(4);
     fdActorGet(ACTOR_AGATIO)->velocityY = toFIXED(4);
     fdActorGet(ACTOR_KARST)->velocityY  = toFIXED(4);
-    syFieldScriptWait(4);
+    scFieldScriptWait(4);
     if (MainRoutineStateWork.modeResult == BATTLE_OUTCOME_LOST)
     {
         scFieldUnitAddHp(FELIX, -DEFEAT_REVIVAL_HP_TAKEN);
     }
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-    syFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
+    scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                            ENTRANCE_AFTER_SECOND_BATTLE);
     fdScriptSetDefeatDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                  ENTRANCE_AFTER_SECOND_BATTLE);
@@ -1010,7 +1010,7 @@ void scJupiterLighthouseShebaJoinsTheFight(void)
     Sint32 north;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(512), toFIXED(312), northwest);
     fdActorSetPosAndFacing(ACTOR_PIERS, toFIXED(528), toFIXED(304), northwest);
     southeast = FACING_SOUTHEAST;
@@ -1022,9 +1022,9 @@ void scJupiterLighthouseShebaJoinsTheFight(void)
     fdCameraMoveTo(520, 104, 312, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetMessageId((Sint32)MsgCallSheba);
+    scFieldScriptSetMessageId((Sint32)MsgCallSheba);
     // "Jenna!"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorSetAnimation(ACTOR_AGATIO, ANIM_AGATIO_BATTLE_STANCE);
     fdActorSetAnimation(ACTOR_KARST, ANIM_KARST_BATTLE_STANCE);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_LEADER_BATTLE_STANCE);
@@ -1056,27 +1056,27 @@ void scJupiterLighthouseShebaJoinsTheFight(void)
     fdActorGet(ACTOR_JENNA)->steeringFlags  |= ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_AGATIO)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_KARST)->steeringFlags  |= ACTOR_FACES_MOTION;
-    syScriptCameraFollowActor(ACTOR_FELIX, 1);
+    scScriptCameraFollowActor(ACTOR_FELIX, 1);
     fdActorWalkToAndWait(ACTOR_SHEBA, 552, 344);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "I got the feeling something was wrong, so I rushed up here. Just in..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Thank you, Sheba! I'm not looking forward to fighting, but I'm glad..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Another one? Agatio, we're rapidly being outnumbered!"
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_AGATIO, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "It's too late to flee now! We have to keep fighting!"
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, north);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Isaac and the others are safe! Now let's take care of these two rats!"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorWalkBy(ACTOR_SHEBA, 0, -24);
     scFieldActorWaitForMoveById(ACTOR_SHEBA);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, southeast);
@@ -1085,7 +1085,7 @@ void scJupiterLighthouseShebaJoinsTheFight(void)
     fdActorFaceDirection(ACTOR_PIERS, northwest, 0);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, northwest);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, northwest);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetDestinationOffset(ACTOR_FELIX, -16, -8);
     fdActorSetDestinationOffset(ACTOR_PIERS, -16, -8);
     fdActorSetDestinationOffset(ACTOR_JENNA, -16, -8);
@@ -1098,12 +1098,12 @@ void scJupiterLighthouseShebaJoinsTheFight(void)
     fdActorGet(ACTOR_SHEBA)->velocityY  = toFIXED(4);
     fdActorGet(ACTOR_AGATIO)->velocityY = toFIXED(4);
     fdActorGet(ACTOR_KARST)->velocityY  = toFIXED(4);
-    syFieldScriptWait(4);
+    scFieldScriptWait(4);
     if (MainRoutineStateWork.modeResult == BATTLE_OUTCOME_LOST)
         scFieldUnitAddHp(FELIX, -DEFEAT_REVIVAL_HP_TAKEN);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-    syFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
+    scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                            ENTRANCE_LAST_BATTLE_WON);
     fdScriptSetDefeatDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                  ENTRANCE_LAST_BATTLE_LOST);
@@ -1118,7 +1118,7 @@ void scJupiterLighthouseHealActor(Sint32 casterId, Sint32 targetId)
     fdBattleEffectStartArcEffect();
     fdBattleEffectSetObjectUpdateMode(fdActorGet(casterId), CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_ASCEND);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdBattleEffectSetObjectUpdateMode(fdActorGet(casterId), CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
@@ -1154,7 +1154,7 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
         {
             MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
-            member                    = syUnitGet(party->party[n]);
+            member                    = gmUnitGet(party->party[n]);
             maxHp = member->hp = member->hpMax;
             member->hpGauge    = gmUnitClampGauge((maxHp << UNIT_GAUGE_SHIFT) / maxHp);
             if (member->hpGauge == 0 && member->hp != 0)
@@ -1171,7 +1171,7 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     }
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorGet(ACTOR_ISAAC)->priorityFlags  |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorGet(ACTOR_GARET)->priorityFlags  |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorGet(ACTOR_IVAN)->priorityFlags   |= ACTOR_PRIORITY_AUTOMATIC;
@@ -1205,99 +1205,99 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdCameraMoveTo(520, 104, 312, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetMessageId((Sint32)MsgWasnTThe);
+    scFieldScriptSetMessageId((Sint32)MsgWasnTThe);
     fdActorSetAnimation(ACTOR_AGATIO, ANIM_AGATIO_BATTLE_STANCE);
     fdActorSetAnimation(ACTOR_KARST, ANIM_KARST_BATTLE_STANCE);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Isaac wasn't the only surprise. They were all far more powerful than..."
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, FACING_NORTHEAST);
     scFieldActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Don't worry, Karst! We'll win in the end..."
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_FELIX, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorFaceDirectionAndWait(ACTOR_KARST, southeast);
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, southeast);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
     // "This one moved... I can't believe they're still alive! The pests!"
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_SHAKE_HEAD, 33);
     // "If we stay here much longer, Isaac and the others will come! We..."
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "I know... But treason deserves death! We must finish them!"
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     // "There's no time for petty grudges!"
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     fdActorFaceDirection(ACTOR_AGATIO, FACING_SOUTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_KARST, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdCameraMoveTo(520, 104, 344, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptPlaySound(MUS_ALEX);
     scFieldActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Alex! You..."
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_SHAKE_HEAD, 33);
     // "You no longer consider me a friend? I do not care."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "It goes beyond that, Alex! You've betrayed us, and treason deserves..."
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Yes, I heard you the first time. But shouldn't you heal yourselves..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorSetAnimation(ACTOR_KARST, ANIM_STAND);
     fdActorFaceDirection(ACTOR_KARST, FACING_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, FACING_NORTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_SHAKE_HEAD, 33);
     // "After fighting both Isaac and Felix, you're in no condition to fight me."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_EAST);
     // "And if Isaac and the others come, what chance will you have?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     // "What's keeping Felix and the others?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_KARST, 2);
     fdActorRunRepeatedMotion(ACTOR_AGATIO, 2);
     fdActorFaceDirection(ACTOR_KARST, southeast, 0);
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, southeast);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_SHAKE_HEAD, 33);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, north);
     // "There's no time to talk!"
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirection(ACTOR_KARST, FACING_SOUTH, 0);
     // "Then what should we do?"
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_NOD, 20);
     // "We take the elevator! With the beacon lit, it should be fully..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_KARST, FACING_SOUTHWEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, FACING_NORTHEAST);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_NOD, 20);
     // "We have no choice. Let's go."
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Good! You're listening to reason! Now follow me!"
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorSetAnimation(ACTOR_AGATIO, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_KARST, ANIM_NOD, 20);
-    syFieldScriptWait(10);
-    syScriptCameraFollowActor(ACTOR_AGATIO, 1);
+    scFieldScriptWait(10);
+    scScriptCameraFollowActor(ACTOR_AGATIO, 1);
     fdActorSetScript(ACTOR_AGATIO, JupiterLighthouseWalkToPlatformsScript);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetScript(ACTOR_ALEX, JupiterLighthouseWalkToPlatformsScript);
     fdActorSetScript(ACTOR_KARST, JupiterLighthouseWalkToPlatformsScript);
     scFieldActorWaitForScriptEndById(ACTOR_ALEX);
@@ -1325,18 +1325,18 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     // "Felix! Jenna!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(512), toFIXED(328), north);
     scJupiterLighthouseLowerElevator(DESCENT_ALEX_AGATIO_KARST);
     gmPlayMusic();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetPosAndFacing(ACTOR_ISAAC, toFIXED(536), toFIXED(368), north);
     fdActorSetPosAndFacing(ACTOR_GARET, toFIXED(536), toFIXED(384), north);
     fdActorSetPosAndFacing(ACTOR_IVAN, toFIXED(552), toFIXED(368), north);
     fdActorSetPosAndFacing(ACTOR_MIA, toFIXED(552), toFIXED(352), north);
     // "What's happened?"
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
-    syScriptCameraFollowActor(ACTOR_ISAAC, 1);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+    scScriptCameraFollowActor(ACTOR_ISAAC, 1);
     fdActorWalkTo(ACTOR_ISAAC, 536, 336);
     fdActorWalkTo(ACTOR_GARET, 536, 352);
     fdActorWalkTo(ACTOR_IVAN, 552, 336);
@@ -1346,64 +1346,64 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     scFieldActorWaitForMoveById(ACTOR_IVAN);
     scFieldActorWaitForMoveById(ACTOR_MIA);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD, 33);
     // "It seems they fought with Agatio and Karst..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 33);
     // "I had a really bad feeling after Sheba left. I hate it when I'm right..."
-    syFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_MIA, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Your power of prediction must be even stronger than you'd thought..."
-    syFieldScriptShowMessageThenWait(ACTOR_MIA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MIA, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, northwest);
     fdCameraMoveTo(320, 96, 360, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Blast! They must have taken the elevator to escape!"
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     fdCameraMoveTo(512, 96, 352, 1);
     fdCameraWaitForArrival();
     scJupiterLighthouseRaiseElevator(ASCENT_AT_ONCE);
     fdActorAnimateThenWait(ACTOR_GARET, ANIM_SHAKE_HEAD, 33);
     // "How could they have done that to Jenna? Those monsters!"
-    syFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_IVAN, northwest);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Felix tried to help us... They must have attacked him because he..."
-    syFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "So, does that mean Felix isn't really our enemy?"
-    syFieldScriptShowMessageThenWait(ACTOR_MIA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MIA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_FELIX, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, north);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Felix! You're alive!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptWait(10);
     scFieldActorStartRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     scFieldActorStartRepeatedMotion(ACTOR_PIERS, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHEAST);
     // "Mia, he needs healing, quickly! There's still time!"
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     fdActorAnimateThenWait(ACTOR_MIA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_GARET, northwest);
     // "Don't let 'em die! Felix still has a lot of questions to answer..."
-    syFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, southeast);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If you save Felix, we'll tell you everything..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, north);
     fdActorWalkByAndWait(ACTOR_MIA, -48, 0);
     fdActorFaceDirection(ACTOR_MIA, north, 0);
@@ -1427,14 +1427,14 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdActorRunRepeatedMotion(ACTOR_ISAAC, 2);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, northwest);
     // "All right, Felix! We want to know what's going on!"
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, southeast, 0);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "It's all quite complicated, Isaac. There are a number of extenuating..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "What are you talking about, Kraden?"
-    syFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     fdActorWalkTo(ACTOR_IVAN, 552, 320);
     fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_WEST);
@@ -1442,50 +1442,50 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdActorAnimateThenWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 33);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
     // "Look, I don't think any of us are in any shape for another fight..."
-    syFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHEAST);
     fdActorRunRepeatedMotion(ACTOR_ISAAC, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "What do you mean, Ivan?"
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_SOUTHWEST);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "I'm just saying we should get ourselves back to Contigo and sort..."
-    syFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
     fdActorFaceEachOther(ACTOR_JENNA, ACTOR_SHEBA, 0);
     fdActorFaceEachOther(ACTOR_PIERS, ACTOR_FELIX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
     // "That's a sound plan, Ivan... I fully agree."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorAnimateThenWait(ACTOR_GARET, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, north);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, northwest);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, southeast);
-    if (!syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
         fdActorAnimateThenWait(ACTOR_ISAAC, ANIM_NOD, 20);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "You're right. We can't fight right now. Let's head back to..."
-        syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     }
     else
     {
@@ -1494,17 +1494,17 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
         FieldStateWork->msg += 2;
         fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_WEST);
         // "He's right, Felix. It's time we explained ourselves to them. We..."
-        syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
         fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_SOUTH);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         // "We'll be there, Isaac. I promise. I hope you can still trust me."
-        syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
         fdActorAnimateThenWait(ACTOR_ISAAC, ANIM_NOD, 20);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "I've never stopped trusting you, Jenna. I'll be waiting for you in..."
-        syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     }
     fdActorSetAnimation(ACTOR_IVAN, ANIM_WALK);
     actor = fdActorGet(ACTOR_ISAAC);
@@ -1530,22 +1530,22 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     scFieldActorWaitForScriptEndById(ACTOR_IVAN);
     scFieldActorWaitForScriptEndById(ACTOR_MIA);
     scFieldActorWaitForScriptEndById(ACTOR_GARET);
-    syScriptCameraFollowActor(ACTOR_ISAAC, 1);
+    scScriptCameraFollowActor(ACTOR_ISAAC, 1);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, 0);
     scFieldActorWatchAndSetScript(ACTOR_PIERS, 0);
     scFieldActorWatchAndSetScript(ACTOR_JENNA, 0);
     scFieldActorWatchAndSetScript(ACTOR_SHEBA, 0);
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_ISAAC, 1.5);
     fdActorWalkToAndWait(ACTOR_ISAAC, 543, 363);
     scFieldActorWaitForMoveById(ACTOR_ISAAC);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
     fdActorRunRepeatedMotion(ACTOR_ISAAC, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // Yes: "We'll be waiting for you... So don't think you can sneak off again!"; No: "We'll be
     // expecting you. Don't think you can sneak out of this!..."
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     fdActorWalkToAndWait(ACTOR_ISAAC, 573, 358);
     fdActorWalkToAndWait(ACTOR_ISAAC, 584, 300);
     fdActorWalkToAndWait(ACTOR_ISAAC, 584, 252);
@@ -1555,7 +1555,7 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdActorSetScript(ACTOR_ISAAC, JupiterLighthouseHopEastOverPlatformsScript);
     scFieldActorWaitForScriptEndById(ACTOR_ISAAC);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorGet(ACTOR_ISAAC)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_EAST, 0);
@@ -1563,21 +1563,21 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
     scJupiterLighthouseLowerElevator(DESCENT_ISAAC);
-    syFieldScriptWait(100);
+    scFieldScriptWait(100);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     scJupiterLighthouseRaiseElevator(ASCENT_RISING);
-    syFieldScriptWait(60);
-    syScriptCameraFollowActor(ACTOR_FELIX, 1);
+    scFieldScriptWait(60);
+    scScriptCameraFollowActor(ACTOR_FELIX, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_EAST);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTHEAST);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_SHEBA, ANIM_NOD, 20);
@@ -1613,7 +1613,7 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     scFieldActorWaitForScriptEndById(ACTOR_SHEBA);
     scFieldActorWaitForScriptEndById(ACTOR_JENNA);
     scFieldActorWaitForScriptEndById(ACTOR_KRADEN);
-    syScriptCameraFollowActor(ACTOR_FELIX, 1);
+    scScriptCameraFollowActor(ACTOR_FELIX, 1);
     fdActorWalkByAndWait(ACTOR_FELIX, -16, 0);
     fdActorSetScript(ACTOR_FELIX, JupiterLighthouseWalkToPlatformsScript);
     scFieldActorWaitForScriptEndById(ACTOR_FELIX);
@@ -1623,7 +1623,7 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     scFieldActorWaitForScriptEndById(ACTOR_FELIX);
     fdActorWalkToAndWait(ACTOR_FELIX, 311, 256);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scJupiterLighthouseLowerElevator(DESCENT_FELIX);
     state                  = FieldStateWork;
@@ -1632,7 +1632,7 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     scJupiterLighthouseHealParty(0);
-    syFieldScriptSetExitRequest(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
+    scFieldScriptSetExitRequest(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
     fdScriptEnd();
     return;
 }
@@ -1649,7 +1649,7 @@ void scJupiterLighthouseWeBeatThem(void)
     FIELD_STATE *state;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorGet(ACTOR_ISAAC)->priorityFlags  |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorGet(ACTOR_GARET)->priorityFlags  |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorGet(ACTOR_IVAN)->priorityFlags   |= ACTOR_PRIORITY_AUTOMATIC;
@@ -1679,79 +1679,79 @@ void scJupiterLighthouseWeBeatThem(void)
     fdCameraMoveTo(520, 104, 312, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetMessageId((Sint32)MsgWeDidItWe);
+    scFieldScriptSetMessageId((Sint32)MsgWeDidItWe);
     fdActorAnimateThenWait(ACTOR_PIERS, ANIM_SHAKE_HEAD, 33);
     // "We did it... We beat them..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Barely..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_SOUTHWEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "What should we do with them?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_AGATIO, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Finish us!"
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "But think: what happens to your parents if neither we nor Saturos..."
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_WEST);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_FELIX, northwest, 0);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, northwest);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_SHAKE_HEAD, 33);
     // "Are you saying your people will kill our parents if you don't return..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_AGATIO, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Well then, I suppose you'd better finish us off, like I said."
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_SOUTHWEST);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
     // "What's the matter? Are you going to do it or not?"
     fdScriptOpenMessage(ACTOR_KARST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_WEST);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
-    if (!syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
         // "No, Felix! Don't!"
-        syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
     else
     {
         FieldStateWork->msg = (FieldStateWork->msg + 1);
         // "You've made the better choice, Felix."
-        syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     }
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     fdCameraMoveTo(520, 104, 352, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptPlaySound(MUS_ALEX);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHWEST, 0);
     // "When did you get here, Alex?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdCameraMoveTo(520, 104, 312, 1);
     fdActorWalkToAndWait(ACTOR_ALEX, 480, 320);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_SHAKE_HEAD, 33);
     // "If Karst is not bluffing... If you kill them, all of your efforts..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_EAST);
     // "Do you understand, Felix? If that happens, Isaac will suffer the same..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
     scFieldActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 0);
@@ -1762,83 +1762,83 @@ void scJupiterLighthouseWeBeatThem(void)
     scJupiterLighthouseHealActor(ACTOR_ALEX, ACTOR_AGATIO);
     scFieldActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Alex! What are you doing!?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, north);
     scJupiterLighthouseHealActor(ACTOR_ALEX, ACTOR_KARST);
     fdActorWalkByAndWait(ACTOR_ALEX, -20, 20);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_EAST);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "I have revived them."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_AGATIO, 2);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Why!? Are you going to make us fight them again?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_SHAKE_HEAD, 33);
     // "Don't worry, Jenna. Look at them... They can barely walk right now."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorAnimateThenWait(ACTOR_PIERS, ANIM_SHAKE_HEAD, 33);
     // "Still, that doesn't give you the right to..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 0);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "If you're not going to finish them off, you'll just be leaving them..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, FACING_SOUTH);
     scFieldActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "You're not going to help us defeat these brats?"
-    syFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_KARST, FACING_SOUTH);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "You'd better not be expecting a big thank-you for this, Alex!"
-    syFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KARST, 0, 0);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Of course not, Karst. I would never ask for your gratitude."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     // "What's keeping Felix and the others?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_AGATIO, FACING_NORTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KARST, FACING_SOUTHWEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     scFieldActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_EAST);
     fdActorFaceDirection(ACTOR_KARST, FACING_SOUTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "We should be going before Isaac and the others arrive."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "If they're coming up, how do you plan on avoiding them on your way down?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     scFieldActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Do not worry about us... We'll just take the elevator."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_SOUTHWEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Now that the lighthouse has been lit, it should be fully operational..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, north);
     fdActorAnimateThenWait(ACTOR_ALEX, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_KARST, FACING_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, FACING_NORTHEAST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_KARST, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_AGATIO, ANIM_NOD, 20);
-    syFieldScriptWait(10);
-    syScriptCameraFollowActor(ACTOR_AGATIO, 1);
+    scFieldScriptWait(10);
+    scScriptCameraFollowActor(ACTOR_AGATIO, 1);
     fdActorSetScript(ACTOR_ALEX, JupiterLighthouseWalkToPlatformsScript);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetScript(ACTOR_AGATIO, JupiterLighthouseWalkToPlatformsScript);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetScript(ACTOR_KARST, JupiterLighthouseWalkToPlatformsScript);
     scFieldActorWaitForScriptEndById(ACTOR_ALEX);
     fdActorGet(ACTOR_ALEX)->priorityFlags   |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
@@ -1865,7 +1865,7 @@ void scJupiterLighthouseWeBeatThem(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     // "Oh! You're looking better!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(512), toFIXED(328), FACING_NORTH);
     fdActorSetPosAndFacing(ACTOR_ISAAC, toFIXED(536), toFIXED(336), FACING_NORTH);
     fdActorSetPosAndFacing(ACTOR_GARET, toFIXED(536), toFIXED(352), FACING_NORTH);
@@ -1878,30 +1878,30 @@ void scJupiterLighthouseWeBeatThem(void)
     scJupiterLighthouseLowerElevator(DESCENT_ALEX_AGATIO_KARST_FOLLOWING_ISAAC);
     gmPlayMusic();
     // "Felix, Jenna..."
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Isaac... Garet..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_GARET, FACING_WEST);
     fdActorFaceDirectionAndWait(ACTOR_GARET, FACING_NORTH);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scJupiterLighthouseRaiseElevator(ASCENT_AT_ONCE);
     scFieldActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "Man! They got away! What a bunch of jerks!"
-    syFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHWEST);
     fdActorRunRepeatedMotion(ACTOR_ISAAC, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "All right, Felix! We want to know what's going on!"
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTHEAST);
     // "It's all quite complicated, Isaac. There are a number of extenuating..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     scFieldActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "What are you talking about, Kraden?"
-    syFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 0);
     scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     fdActorWalkTo(ACTOR_IVAN, 552, 320);
     fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_NORTH);
@@ -1910,55 +1910,55 @@ void scJupiterLighthouseWeBeatThem(void)
     fdActorAnimateThenWait(ACTOR_IVAN, ANIM_SHAKE_HEAD, 33);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
     // "Look, I don't think any of us are in any shape for another fight..."
-    syFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_ISAAC, 2);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHEAST);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "What do you mean, Ivan?"
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_SOUTHWEST);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "I'm just saying we should get ourselves back to Contigo and sort..."
-    syFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_IVAN, 0, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
     // "That's a sound plan, Ivan... I fully agree."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorFaceDirectionAndWait(ACTOR_GARET, FACING_NORTH);
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_GARET, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHEAST);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTH);
-    if (!syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
         fdActorAnimateThenWait(ACTOR_ISAAC, ANIM_NOD, 20);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "You're right. We can't fight right now. Let's head back to..."
-        syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
         fdActorAnimateThenWait(ACTOR_ISAAC, ANIM_NOD, 20);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
     }
     else
     {
@@ -1967,17 +1967,17 @@ void scJupiterLighthouseWeBeatThem(void)
         FieldStateWork->msg = (FieldStateWork->msg + 2);
         fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_WEST);
         // "He's right, Felix. It's time we explained ourselves to them. We..."
-        syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
         fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_SOUTH);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         // "We'll be there, Isaac. I promise. I hope you can still trust me."
-        syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
         fdActorAnimateThenWait(ACTOR_ISAAC, ANIM_NOD, 20);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "I've never stopped trusting you, Jenna. I'll be waiting for you in..."
-        syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     }
     fdActorSetAnimation(ACTOR_IVAN, ANIM_WALK);
     leader = fdActorGet(ACTOR_ISAAC);
@@ -2003,22 +2003,22 @@ void scJupiterLighthouseWeBeatThem(void)
     scFieldActorWaitForScriptEndById(ACTOR_IVAN);
     scFieldActorWaitForScriptEndById(ACTOR_MIA);
     scFieldActorWaitForScriptEndById(ACTOR_GARET);
-    syScriptCameraFollowActor(ACTOR_ISAAC, 1);
+    scScriptCameraFollowActor(ACTOR_ISAAC, 1);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, 0);
     scFieldActorWatchAndSetScript(ACTOR_PIERS, 0);
     scFieldActorWatchAndSetScript(ACTOR_JENNA, 0);
     scFieldActorWatchAndSetScript(ACTOR_SHEBA, 0);
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_ISAAC, 1.5);
     fdActorWalkToAndWait(ACTOR_ISAAC, 543, 363);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_ISAAC, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // Yes: "We'll be waiting for you... So don't think you can sneak off again!"; No: "We'll be
     // expecting you. Don't think you can sneak out of this!..."
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 0);
     fdActorWalkToAndWait(ACTOR_ISAAC, 573, 358);
     fdActorWalkToAndWait(ACTOR_ISAAC, 584, 300);
     fdActorWalkToAndWait(ACTOR_ISAAC, 584, 252);
@@ -2028,7 +2028,7 @@ void scJupiterLighthouseWeBeatThem(void)
     fdActorSetScript(ACTOR_ISAAC, JupiterLighthouseHopEastOverPlatformsScript);
     scFieldActorWaitForScriptEndById(ACTOR_ISAAC);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorGet(ACTOR_ISAAC)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_EAST, 0);
@@ -2036,21 +2036,21 @@ void scJupiterLighthouseWeBeatThem(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
     scJupiterLighthouseLowerElevator(DESCENT_ISAAC);
-    syFieldScriptWait(100);
+    scFieldScriptWait(100);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     scJupiterLighthouseRaiseElevator(ASCENT_RISING);
-    syFieldScriptWait(60);
-    syScriptCameraFollowActor(ACTOR_FELIX, 1);
+    scFieldScriptWait(60);
+    scScriptCameraFollowActor(ACTOR_FELIX, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_EAST);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTHEAST);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_SHEBA, ANIM_NOD, 20);
@@ -2086,7 +2086,7 @@ void scJupiterLighthouseWeBeatThem(void)
     scFieldActorWaitForScriptEndById(ACTOR_SHEBA);
     scFieldActorWaitForScriptEndById(ACTOR_JENNA);
     scFieldActorWaitForScriptEndById(ACTOR_KRADEN);
-    syScriptCameraFollowActor(ACTOR_FELIX, 1);
+    scScriptCameraFollowActor(ACTOR_FELIX, 1);
     fdActorWalkByAndWait(ACTOR_FELIX, -16, 0);
     fdActorSetScript(ACTOR_FELIX, JupiterLighthouseWalkToPlatformsScript);
     scFieldActorWaitForScriptEndById(ACTOR_FELIX);
@@ -2096,7 +2096,7 @@ void scJupiterLighthouseWeBeatThem(void)
     scFieldActorWaitForScriptEndById(ACTOR_FELIX);
     fdActorWalkToAndWait(ACTOR_FELIX, 311, 256);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scJupiterLighthouseLowerElevator(DESCENT_FELIX);
     state                  = FieldStateWork;
@@ -2104,7 +2104,7 @@ void scJupiterLighthouseWeBeatThem(void)
     state->transitionFrame = 24;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
+    scFieldScriptSetExitRequest(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
     fdScriptEnd();
 }
 
@@ -2212,7 +2212,7 @@ void scJupiterLighthouseLowerElevator(Sint32 mode)
             speed += toFIXED(1) / 10;
         if (speed > toFIXED(3) / 2 - 1)
             speed = toFIXED(3) / 2;
-        syWait(1);
+        sySynch(1);
         if (mode == DESCENT_ALEX_AGATIO_KARST)
         {
             if (i == ELEVATOR_CAMERA_TICK)
@@ -2230,7 +2230,7 @@ void scJupiterLighthouseLowerElevator(Sint32 mode)
         else if (mode == DESCENT_ALEX_AGATIO_KARST_FOLLOWING_ISAAC)
         {
             if (i == ELEVATOR_CAMERA_TICK)
-                syScriptCameraFollowActor(ACTOR_ISAAC, 1);
+                scScriptCameraFollowActor(ACTOR_ISAAC, 1);
             if (i == ELEVATOR_RIDE_TICKS)
                 break;
         }
@@ -2297,7 +2297,7 @@ void scJupiterLighthouseRaiseElevator(Sint32 mode)
                 speed = toFIXED(1) / 20;
             if (mode == ASCENT_RISING && i == ELEVATOR_CAMERA_TICK)
                 fdCameraMoveTo(288, 104, 368, 1);
-            syWait(1);
+            sySynch(1);
             i++;
             if (i >= ELEVATOR_RIDE_TICKS)
                 break;
@@ -2306,7 +2306,7 @@ void scJupiterLighthouseRaiseElevator(Sint32 mode)
     }
     elevator->offsetY = JupiterLighthouseElevatorLevel;
     fdMapGridCenterOnFollowedPoint();
-    syWait(2);
+    sySynch(2);
 }
 
 // Sets up the scene as the party enters: the floating platforms and the lid, the beacon's light,
@@ -2334,9 +2334,9 @@ Sint32 scInit(void)
         fdActorGet(ACTOR_UNSEEN_LID)->scaleX = 0;
     }
     if (MainRoutineStateWork.entrance
-            != JUPITER_LIGHTHOUSE_AERIE_BEACON_FROM_JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR_A
+            != JUPITER_LIGHTHOUSE_AERIE_BEACON_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_A
         && MainRoutineStateWork.entrance
-               != JUPITER_LIGHTHOUSE_AERIE_BEACON_FROM_JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR_B)
+               != JUPITER_LIGHTHOUSE_AERIE_BEACON_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_B)
     {
         fdActorSetPos(ACTOR_UNSEEN_LID, 0, 0);
     }
@@ -2402,7 +2402,7 @@ Sint32 scPrepareMap(void)
 
 extern Sint32 PaletteCyclePausesInScripts;
 
-#include "shared/palette_cycle_set_pauses_in_scripts.h"
+#include "shared/palette_cycle_set_pauses_in_scripts.c"
 
 extern Sint32      PaletteCycleTick;
 
@@ -2412,19 +2412,15 @@ static inline void scPaletteCycleSetTick(Sint32 value)
     PaletteCycleTick = value;
 }
 
-#include "shared/palette_cycle_step.h"
-
-#include "shared/jupiter_lighthouse_load_palettes.h"
-
-#include "shared/actor_raise_from_metatile.h"
-
-#include "shared/whirlwind_carry_leader.h"
-
-#include "shared/position_flat_distance.h"
+#include "shared/palette_cycle_step.c"
+#include "shared/jupiter_lighthouse_load_palettes.c"
+#include "shared/actor_raise_from_metatile.c"
+#include "shared/whirlwind_carry_leader.c"
+#include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
 
-#include "shared/whirlwind_update.h"
+#include "shared/whirlwind_update.c"
 
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
@@ -2435,21 +2431,14 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/whirlwind_spawn.h"
-
-#include "shared/actor_emit_smoke_b.h"
-
-#include "shared/jupiter_lighthouse_place_raised_actors.h"
-
-#include "shared/light_sprites_draw.h"
-
-#include "shared/light_sprites_init_a.h"
-
-#include "shared/light_sprites_init_b.h"
-
-#include "shared/light_sprites_init_c.h"
-
-#include "shared/light_sprites_add_counted.h"
+#include "shared/whirlwind_spawn.c"
+#include "shared/actor_emit_smoke_b.c"
+#include "shared/jupiter_lighthouse_place_raised_actors.c"
+#include "shared/light_sprites_draw.c"
+#include "shared/light_sprites_init_a.c"
+#include "shared/light_sprites_init_b.c"
+#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_add_counted.c"
 
 // Sets the priority the lit actors' sprites are drawn at.
 void scLightSpritesSetPriority(Sint32 value)
@@ -2457,30 +2446,26 @@ void scLightSpritesSetPriority(Sint32 value)
     LightSpritePriority = value;
 }
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
+
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
 #define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
-#include "../field/cracked_tile_mask.c"
+#include "shared/cracked_tile_mask.c"
 
 void fdCrackedTileUpdate(void);
 
-#include "shared/cracked_tile_find.h"
-
-#include "shared/leader_center_in_metatile.h"
-
-#include "shared/cracked_tile_crack.h"
-
-#include "shared/cracked_tile_fall.h"
-
+#include "shared/cracked_tile_find.c"
+#include "shared/leader_center_in_metatile.c"
+#include "shared/cracked_tile_crack.c"
+#include "shared/cracked_tile_fall.c"
 #include "../field/field_effect_advance_motion.c"
 
 #undef METATILE_PUSH_SLOT_ENTRY
@@ -2493,12 +2478,11 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/cracked_tile_drop_in.h"
+#include "shared/cracked_tile_drop_in.c"
 
 void syGameFlagSetByte(Sint32 flag, Sint32 value);
-#include "shared/cracked_tile_step.h"
-
-#include "shared/cracked_tile_place_landing.h"
+#include "shared/cracked_tile_step.c"
+#include "shared/cracked_tile_place_landing.c"
 
 // Who the elevator carries down, by scJupiterLighthouseLowerElevator's mode: Alex, Agatio and
 // Karst; Isaac; Felix; no one.
@@ -2702,10 +2686,10 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXITS(JupiterLighthouseAerieBeacon),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ENTRANCE, JupiterLighthouseEntrance, JUPITER_LIGHTHOUSE_ENTRANCE_FROM_JUPITER_LIGHTHOUSE_AERIE_BEACON),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_WORLD_MAP, WorldMap, WORLD_MAP_JUPITER_BEACON),
-    SCENE_EXIT(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR_A, JupiterLighthouseRoomCrackedFloor, JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_SOUTHEAST),
-    SCENE_EXIT(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR_B, JupiterLighthouseRoomCrackedFloor, JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_EAST),
-    SCENE_EXIT(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR_C, JupiterLighthouseRoomCrackedFloor, JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_WEST),
-    SCENE_EXIT(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ROOM_PHAETONS_BLADE_CHEST, JupiterLighthouseRoomPhaetonsBladeChest, JUPITER_LIGHTHOUSE_ROOM_PHAETONS_BLADE_CHEST_FROM_JUPITER_LIGHTHOUSE_AERIE),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_A, JupiterLighthouseCrackedFloor, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_SOUTHEAST),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_B, JupiterLighthouseCrackedFloor, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_EAST),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_C, JupiterLighthouseCrackedFloor, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_AERIE_WEST),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER, JupiterLighthouseRightTowerUpper, JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_FROM_JUPITER_LIGHTHOUSE_AERIE),
     SCENE_EXITS_END,
 };
 
@@ -2786,10 +2770,10 @@ void          scJupiterLighthouseCastTheJupiterStar(void);
 LATE_DATA CUE SceneCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
-     JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR_A},
+     JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_A},
     {CUE_EXIT,
      2, CONDITION_ALWAYS,
-     JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR_B},
+     JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_B},
     {CUE_STEP,
      METATILE_BEFORE_KARST_AND_AGATIO, FLAG_KARST_AND_AGATIO_MET_FELIX,
      SCRIPT_REF(scJupiterLighthouseKarstAndAgatioWait)},

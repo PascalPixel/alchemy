@@ -80,15 +80,15 @@ overlays/ShamanVillage.lz	OverlayShamanVillage	9c	c4f2	0267	48	c0ef8c	c0
 overlays/TrialRoad.lz	OverlayTrialRoad	cc		cc	0144cc	0144cc	cc
 overlays/JupiterLighthouseEntrance.lz	OverlayJupiterLighthouseEntrance	50	50	80			a0
 overlays/JupiterLighthouseBasement.lz	OverlayJupiterLighthouseBasement	68	68	fc2747	fc2747	e468	1a
-overlays/JupiterLighthouseRoomGateButton.lz	OverlayJupiterLighthouseRoomGateButton			34	34
-overlays/JupiterLighthouseRoomBeam.lz	OverlayJupiterLighthouseRoomBeam	ae0d63	ae0d63				da3096
-overlays/JupiterLighthouseRoomErinyesTunicChest.lz	OverlayJupiterLighthouseRoomErinyesTunicChest	5a000c	6b0130	af05	af05	e1b500	5e0b80
-overlays/JupiterLighthouseRoomLockedDoors.lz	OverlayJupiterLighthouseRoomLockedDoors	132b	2b	4eac08	b122	22dc	2b
-overlays/JupiterLighthouseRoomRedKey.lz	OverlayJupiterLighthouseRoomRedKey	c6c94f	273f		f07b		c938f9
-overlays/JupiterLighthouseRoomCrackedFloor.lz	OverlayJupiterLighthouseRoomCrackedFloor	8e02f9	85a340	b0	04fb		380ae4
-overlays/JupiterLighthouseWhorl.lz	OverlayJupiterLighthouseWhorl			b8	652e
-overlays/JupiterLighthouseRoomBlueKey.lz	OverlayJupiterLighthouseRoomBlueKey	5a791e	5a791e	f3e8ac	e7d159		5a791e
-overlays/JupiterLighthouseRoomPhaetonsBladeChest.lz	OverlayJupiterLighthouseRoomPhaetonsBladeChest	1e20	1e20	78800c		3260	1e20
+overlays/JupiterLighthouseGroundFloor.lz	OverlayJupiterLighthouseGroundFloor			34	34
+overlays/JupiterLighthouseCentralRoom.lz	OverlayJupiterLighthouseCentralRoom	ae0d63	ae0d63				da3096
+overlays/JupiterLighthouseSideHalls.lz	OverlayJupiterLighthouseSideHalls	5a000c	6b0130	af05	af05	e1b500	5e0b80
+overlays/JupiterLighthouseLockedDoors.lz	OverlayJupiterLighthouseLockedDoors	132b	2b	4eac08	b122	22dc	2b
+overlays/JupiterLighthouseUpperHall.lz	OverlayJupiterLighthouseUpperHall	c6c94f	273f		f07b		c938f9
+overlays/JupiterLighthouseCrackedFloor.lz	OverlayJupiterLighthouseCrackedFloor	8e02f9	85a340	b0	04fb		380ae4
+overlays/JupiterLighthouseRightTowerLower.lz	OverlayJupiterLighthouseRightTowerLower			b8	652e
+overlays/JupiterLighthouseLeftTowerLower.lz	OverlayJupiterLighthouseLeftTowerLower	5a791e	5a791e	f3e8ac	e7d159		5a791e
+overlays/JupiterLighthouseRightTowerUpper.lz	OverlayJupiterLighthouseRightTowerUpper	1e20	1e20	78800c		3260	1e20
 overlays/JupiterLighthouseTerraces.lz	OverlayJupiterLighthouseTerraces		d36590	7bba	7bba	604f97	7419
 overlays/JupiterLighthouseAerie.lz	OverlayJupiterLighthouseAerie	056589	20240a	7b	d301f6		120889
 overlays/JupiterLighthouseAerieBeacon.lz	OverlayJupiterLighthouseAerieBeacon	334362		201409	15	a642	622ad4
@@ -99,11 +99,11 @@ overlays/Caverns.lz	OverlayCaverns	330b01	688360	60	11	11	836011
 overlays/MarsLighthouseEntrance.lz	OverlayMarsLighthouseEntrance	1481	e780		ac10e8	1d1e	fb39
 overlays/MarsLighthouseStarRoom.lz	OverlayMarsLighthouseStarRoom	b830	ca90		90	920c57
 overlays/MarsLighthouseHall.lz	OverlayMarsLighthouseHall		61	7a0e0e	38ac	7a0e	0e
-overlays/MarsLighthouseRoomF.lz	OverlayMarsLighthouseRoomF		01ff00	ff00		01ff00	01ff00
+overlays/MarsLighthouseTowers.lz	OverlayMarsLighthouseTowers		01ff00	ff00		01ff00	01ff00
 overlays/MarsLighthouseAerie.lz	OverlayMarsLighthouseAerie	092330		346b	6b	6b	6b
 overlays/TreasureIsle.lz	OverlayTreasureIsle	03		bc43ac	ac	ac
 overlays/AnemosInnerSanctum.lz	OverlayAnemosInnerSanctum	c401	02	040102	020401	020401	01
-overlays/AnemosInnerSanctumEntrance.lz	OverlayAnemosInnerSanctumEntrance			f421d8		f421d8	f421d8
+overlays/AnemosInnerSanctumDullahan.lz	OverlayAnemosInnerSanctumDullahan			f421d8		f421d8	f421d8
 overlays/MercuryLighthouse.lz	OverlayMercuryLighthouse	10		99	99	99	99
 overlays/Epilogue.lz	OverlayEpilogue	14a6	4a4e	0c2c	45c9	45c9	45c9
 overlays/MtAlephSummit.lz	OverlayMtAlephSummit	80	57	e204	9ce0	7de204	9ce0

@@ -131,12 +131,11 @@ typedef enum FLURRY_COLUMN
     FLURRY_ARC_SHEET, // the arcs (FLURRY_ARC)
     FLURRY_PALETTE,   // whose palette (FLURRY_PAL)
     FLURRY_STRIKES,
-    // motes thrown by each strike, at most its run of FLURRY_STRIKE_MOTES
-    FLURRY_MOTES,
-    FLURRY_INTERVAL, // ticks between strikes
-    FLURRY_TICKS,    // ticks in the whole effect
-    FLURRY_FLASH,    // 1 fills the canvas with FLURRY_FLASH_LEVEL on each hit
-    FLURRY_EXTRA     // what else plays around the target (FLURRY_EXTRA_KIND)
+    FLURRY_MOTES,     // motes thrown by each strike, at most its run of FLURRY_STRIKE_MOTES
+    FLURRY_INTERVAL,  // ticks between strikes
+    FLURRY_TICKS,     // ticks in the whole effect
+    FLURRY_FLASH,     // 1 fills the canvas with FLURRY_FLASH_LEVEL on each hit
+    FLURRY_EXTRA      // what else plays around the target (FLURRY_EXTRA_KIND)
 } FLURRY_COLUMN;
 
 // The user closes on the first target and strikes it again and again, each strike an arc or a wave

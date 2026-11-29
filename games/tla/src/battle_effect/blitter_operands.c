@@ -1,6 +1,7 @@
-// The ARM immediate operands for powers of two, which the blitter builder (battle_effect_moloch.c)
+// The ARM immediate operands for powers of two, which the blitter builder (battle_effect_blitter.c)
 // adds to its clip instructions to fit them to the canvas width, as The Broken Seal's builder does.
 
+#include "battle_effect/blitter_operands.h"
 #include "types.h"
 
 // The 12-bit operand field that makes an ARM data-processing immediate equal to 1 << n: below 8 the

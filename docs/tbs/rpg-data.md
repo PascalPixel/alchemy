@@ -39,16 +39,16 @@ and its localized name catalog:
 },
 ```
 
-Rebalancing an item, ability, enemy, class, or Djinni only takes editing its row
-in `games/tbs/src/game/*_table.c`
-([Debugging & Modding](modding.md#3-edit-an-item-enemy-ability-or-shop)).
+Every item, ability, enemy, class, and Djinni definition lives in its
+corresponding `games/tbs/src/game/*_table.c` file
+([Codebase Map](../../games/tbs/src/README.md)).
 
 ## Unified `UNIT` records and from-scratch stat recalculation
 
 ![Isaac opens the Status screen in Xian: watch his class, derived stats, Flint and Granite set on him, and elemental levels update together from one UNIT record](https://alchemy.pascalpixel.com/guides/menu/summary-screen.gif)
 
 Every fighter uses the exact same **332-byte `UNIT` struct**, fetched through
-`syUnitGet`. That covers both the 4 playable characters in
+`gmUnitGet`. That covers both the 4 playable characters in
 `MainRoutineStateWork` and up to 5 active enemies in battle. Each `UNIT` stores
 base stats, effective stats, HP and PP, class, Djinn, learned Psynergy, status
 ailments, and **15 packed inventory slots**.

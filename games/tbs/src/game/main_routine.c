@@ -1,11 +1,15 @@
 // The main routine and scene changes: exits, returns from battle, entering.
 
-#include "stubs.h"
 #include "flags.h"
 #include "battle/battle.h"
+#include "battle/stubs.h"
+#include "field/lucky_dice_stubs.h"
+#include "field/lucky_wheels_stubs.h"
 #include "field/script.h"
 #include "field/field_psynergy_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
+#include "game/stubs.h"
+#include "window/stubs.h"
 
 // The scene of a table's first exit word, the destination when no exit matches: nine bits, where
 // EXIT_SCENE_MASK takes twelve.
@@ -170,8 +174,7 @@ Sint32 gmGetArea(Sint32 sceneId)
 enum
 {
     MINIGAME_PALETTE_FIRST = 14, // BG palette 14
-    // palettes 14 and 15: 2 x 16 colours x 2 bytes
-    MINIGAME_PALETTE_BYTES = 64
+    MINIGAME_PALETTE_BYTES = 64  // palettes 14 and 15: 2 x 16 colours x 2 bytes
 };
 
 // Each runs a minigame's mode, preserving BG palettes 14 and 15 in a 64-byte syHeapAllocate copy
@@ -182,7 +185,6 @@ enum
         void  *palette = (void *)&BG_PLTT_COLOR(MINIGAME_PALETTE_FIRST, 0);                        \
         void  *saved   = syHeapAllocate(MINIGAME_PALETTE_BYTES);                                   \
         Sint32 result;                                                                             \
-                                                                                                   \
         syDMAXCopy(palette, saved, DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4), REG_DMA3);          \
         result = start(entrance);                                                                  \
         syDMAXCopy(saved, palette, DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4), REG_DMA3);          \

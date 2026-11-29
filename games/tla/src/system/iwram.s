@@ -1,155 +1,60 @@
 	.section .sym_iwram_slots,"aw",%nobits
-	.global HeapSlotsWork
-HeapSlotsWork:
-	.space 0x00000070
+.macro ram name, size=0
+    .global \name
+\name:
+.if \size
+    .space \size
+.endif
+.endm
+	ram HeapSlotsWork, 112
 	.section .sym_iwram,"aw",%nobits
-	.space 0x00000060
-	.global FrameCount
-FrameCount:
-	.space 0x00000008
-	.global EventsRunning
-EventsRunning:
-	.space 0x00000004
-	.global ScreenFadeFramesLeft
-ScreenFadeFramesLeft:
-	.space 0x00000004
-	.global DebugTextEnabled
-DebugTextEnabled:
-	.space 0x00000010
-	.global BgScrollWork
-BgScrollWork:
-	.space 0x00000018
-	.global SoundVBlankStateWork
-SoundVBlankStateWork:
-	.space 0x00000004
-	.global ScreenFadeStartLevel
-ScreenFadeStartLevel:
-	.space 0x00000004
-	.global CpuLoadTimer
-CpuLoadTimer:
-	.space 0x00000004
-	.global ScanlinePitch
-ScanlinePitch:
-	.space 0x0000000c
-	.global PerWork
-PerWork:
-	.space 0x00000024
-	.global DecodeFillByte
-DecodeFillByte:
-	.space 0x00000004
-	.global ScreenFadeFrames
-ScreenFadeFrames:
-	.space 0x00000004
-	.global PlayTimeTicks
-PlayTimeTicks:
-	.space 0x00000004
-	.global SleepDisabled
-SleepDisabled:
-	.space 0x00000004
-	.global CpuLoadPeak
-CpuLoadPeak:
-	.space 0x0000000c
-	.global OamDepthMasks
-OamDepthMasks:
-	.space 0x00000020
-	.global ScreenFadeTargetLevel
-ScreenFadeTargetLevel:
-	.space 0x00000008
-	.global SerialExchangeActive
-SerialExchangeActive:
-	.space 0x00000004
-	.global RandomSeed
-RandomSeed:
-	.space 0x00000004
-	.global ResetRequested
-ResetRequested:
-	.space 0x00000004
-	.global DebugTextCursor
-DebugTextCursor:
-	.space 0x00000008
-	.global MatrixStackDepth
-MatrixStackDepth:
-	.space 0x00000004
-	.global SleepRequested
-SleepRequested:
-	.space 0x00000004
-	.global TickFrames
-TickFrames:
-	.space 0x00000004
-	.global LastTickFrames
-LastTickFrames:
-	.space 0x00000004
-	.global ScreenFadeToWhite
-ScreenFadeToWhite:
-	.space 0x00000004
-	.global ProjectionWork
-ProjectionWork:
-	.space 0x0000000c
-	.global Data030011ec
-Data030011ec:
-	.space 0x00000004
-	.global Data030011f0
-Data030011f0:
-	.space 0x00000004
-	.global ScreenFadeLayers
-ScreenFadeLayers:
-	.space 0x00000004
-	.global VBlankCallback
-VBlankCallback:
-	.space 0x00000004
-	.global OamMatrixCount
-OamMatrixCount:
-	.space 0x00000004
-	.global IdleSleepEnabled
-IdleSleepEnabled:
-	.space 0x0000000c
-	.global OamCopyEnabled
-OamCopyEnabled:
-	.space 0x00000008
-	.global DebugPaused
-DebugPaused:
-	.space 0x00000004
-	.global IdleTicks
-IdleTicks:
-	.space 0x00000004
-	.global VBlankDone
-VBlankDone:
-	.space 0x00000004
-	.global MatrixStackTop
-MatrixStackTop:
-	.space 0x00000008
-	.global EventsInitialized
-EventsInitialized:
-	.space 0x00000004
-	.global TickCount
-TickCount:
-	.space 0x00000004
-	.global TickRenderPending
-TickRenderPending:
-	.space 0x00000008
-	.global DebugMode
-DebugMode:
-	.space 0x00000004
-	.global CpuLoadDisplayEnabled
-CpuLoadDisplayEnabled:
-	.space 0x00000008
-	.global ScanlineAngle
-ScanlineAngle:
-	.space 0x00000004
-	.global OamUsageWork
-OamUsageWork:
-	.space 0x00000004
-	.global LinkStatusWork
-LinkStatusWork:
-	.space 0x00000004
-	.global NumberTextBuffer
-NumberTextBuffer:
-	.space 0x00000008
-	.global NumberTextHexEnd
-NumberTextHexEnd:
-	.space 0x00000002
-	.global NumberTextDecimalEnd
-NumberTextDecimalEnd:
-	.space 0x000000a6
-	.global IwramHeap
-IwramHeap:
+	.space 96
+	ram IntCount, 8
+	ram EventsRunning, 4
+	ram ScreenFadeFramesLeft, 4
+	ram DebugTextEnabled, 16
+	ram BgScrollWork, 24
+	ram SoundVBlankStateWork, 4
+	ram ScreenFadeStartLevel, 4
+	ram CpuLoadTimer, 4
+	ram ScanlinePitch, 12
+	ram PerWork, 36
+	ram DecodeFillByte, 4
+	ram ScreenFadeFrames, 4
+	ram PlayTimeTicks, 4
+	ram SleepDisabled, 4
+	ram CpuLoadPeak, 12
+	ram OamDepthMasks, 32
+	ram ScreenFadeTargetLevel, 8
+	ram SerialExchangeActive, 4
+	ram RandWork, 4
+	ram ResetRequested, 4
+	ram DebugTextCursor, 8
+	ram MatrixStackDepth, 4
+	ram SleepRequested, 4
+	ram TickFrames, 4
+	ram LastTickFrames, 4
+	ram ScreenFadeToWhite, 4
+	ram ProjectionWork, 16
+	ram Data030011f0, 4
+	ram ScreenFadeLayers, 4
+	ram UserFunction, 4
+	ram OamMatrixCount, 4
+	ram IdleSleepEnabled, 12
+	ram OamCopyEnabled, 8
+	ram DebugPaused, 4
+	ram IdleTicks, 4
+	ram VBlankDone, 4
+	ram MatrixStackTop, 8
+	ram EventsInitialized, 4
+	ram TickCount, 4
+	ram TickRenderPending, 8
+	ram DebugMode, 4
+	ram CpuLoadDisplayEnabled, 8
+	ram ScanlineAngle, 4
+	ram OamUsageWork, 4
+	ram LinkStatusWork, 4
+	ram NumberTextBuffer, 8
+	ram NumberTextHexEnd, 2
+	ram NumberTextDecimalEnd, 166
+	ram IwramHeap

@@ -642,9 +642,6 @@ void CgbSound(void)
     volatile u8       *frequencyOrNoiseRegister;
     volatile u8       *triggerRegister;
     s32                envelopeControl;
-    // FAKEMATCH(temporary): byteMask, 0xff, cuts each byte field it is anded
-    // * with to the byte it already is.
-    u32                byteMask = 0xff;
 
     if (work->c15)
         work->c15--;
@@ -743,8 +740,7 @@ void CgbSound(void)
                             note->cue = 0;
                         break;
                 }
-                note->counter = note->attack;
-                if ((s8)(note->counter & byteMask))
+                if ((note->counter = note->attack) != 0)
                 {
                     note->level = 0;
                     goto count_down;
@@ -756,8 +752,7 @@ void CgbSound(void)
         else if (note->state & SOUND_CHANNEL_SF_IEC)
         {
             // A released note's echo holds until its length runs out.
-            note->echoLength--;
-            if ((s8)(note->echoLength & byteMask) > 0)
+            if ((s8)--note->echoLength > 0)
                 goto write;
         off:
             CgbOscOff(channel);
@@ -767,9 +762,8 @@ void CgbSound(void)
         else if ((note->state & SOUND_CHANNEL_SF_STOP) && (note->state & SOUND_CHANNEL_SF_ENV))
         {
             // A note let go enters its release, then its echo.
-            note->state   &= ~SOUND_CHANNEL_SF_ENV;
-            note->counter  = note->release;
-            if ((s8)(note->counter & byteMask))
+            note->state &= ~SOUND_CHANNEL_SF_ENV;
+            if ((note->counter = note->release) != 0)
             {
                 note->modified |= CGB_CHANNEL_MO_VOL;
                 if (channel != CGB_CHANNEL_WAVE)
@@ -789,8 +783,7 @@ void CgbSound(void)
                 CgbModVol(note);
                 if ((note->state & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_RELEASE)
                 {
-                    note->level--;
-                    if ((s8)(note->level & byteMask) <= 0)
+                    if ((s8)--note->level <= 0)
                     {
                     echo:
                         note->level =
@@ -815,8 +808,7 @@ void CgbSound(void)
                 }
                 else if ((note->state & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_DECAY)
                 {
-                    note->level--;
-                    if ((s8)(note->level & byteMask) <= (s8)note->sustainLevel)
+                    if ((s8)--note->level <= (s8)note->sustainLevel)
                     {
                     sustain_or_release:
                         if (note->sustain == 0)
@@ -834,13 +826,11 @@ void CgbSound(void)
                 }
                 else
                 {
-                    note->level++;
-                    if ((u8)(note->level & byteMask) >= note->peak)
+                    if (++note->level >= note->peak)
                     {
                     decay:
                         note->state--;
-                        note->counter = note->decay;
-                        if ((s8)(note->counter & byteMask) == 0)
+                        if ((note->counter = note->decay) == 0)
                             goto sustain_or_release;
                         note->modified |= CGB_CHANNEL_MO_VOL;
                         note->level     = note->peak;
@@ -883,9 +873,8 @@ void CgbSound(void)
                 *frequencyOrNoiseRegister =
                     (*frequencyOrNoiseRegister & NR43_WIDTH_7BIT) | note->frequency;
             // The frequency's top three bits go in the cue register's low bits.
-            note->cue =
+            *triggerRegister = note->cue =
                 (note->cue & (NRX4_RESTART | NRX4_LENGTH_STOP)) + *((u8 *)&note->frequency + 1);
-            *triggerRegister = (s8)(note->cue & byteMask);
         }
 
         if (note->modified & CGB_CHANNEL_MO_VOL)

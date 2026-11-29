@@ -3,13 +3,15 @@
 
 // The game module's functions, declared once each in the order of its stub table, without the
 // inline game.h brings in with battle/battle_unit.h. It is for the units that must not see that
-// inline: the scenes Apojii Islands, Naribwe and Jupiter Lighthouse's Erinyes Tunic chest room,
+// inline: the scenes Apojii Islands, Naribwe and Jupiter Lighthouse's side halls,
 // which have it through system_call.h. game.h includes it for everyone else.
 
 #include "types.h"
 #include "fixed_math.h"
 
 struct ABILITY_DEFINITION;
+struct CLASS_DEFINITION;
+struct DJINN_DEFINITION;
 struct DJINN_RECOVERY_TABLE;
 struct ENEMY_DEFINITION;
 struct ITEM_DEFINITION;
@@ -313,5 +315,7 @@ Sint32                          gmOwnerSumDjinnCounts(Sint32 unitId, Sint32 elem
 // Carries Clear Data over to a new quest: the options, coins and each unit's base stats, level and
 // experience.
 void                            gmClearDataApply(Uint8 *save);
+struct CLASS_DEFINITION        *gmClassGetDefinition(Sint32 classId);
+const struct DJINN_DEFINITION  *gmDjinnGetDefinition(Uint32 element, Uint32 djinn);
 
 #endif

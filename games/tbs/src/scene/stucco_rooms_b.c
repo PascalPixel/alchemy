@@ -320,7 +320,7 @@ static void scStuccoRoomsBWatchWomanHideMedal(void)
 
     // A sparkle on the floor where she finds it.
     fdScriptWait(40);
-    sparkle = syFieldActorCreate(SPRITE_PARTICLE, toFIXED(600), 0, toFIXED(824));
+    sparkle = scFieldActorCreate(SPRITE_PARTICLE, toFIXED(600), 0, toFIXED(824));
     fdActorSetSpriteFlags(sparkle, 0);
     fdActorSelectAnimation(sparkle, PARTICLE_ANIMATION_GROW_AND_FLICKER);
     fdScriptWait(10);

@@ -47,8 +47,10 @@ typedef enum LOHO_ACTOR_ID
     ACTOR_MINER_PUZZLED_BY_THE_CANNON,
     ACTOR_LULL,
     ACTOR_CANNON,
-    ACTOR_MAGMA_BALL, // shown as ITEM_MAGMA_BALL as it is loaded
-    ACTOR_BOULDER     // raised by Lift, over the Golem Core
+    // Shown as ITEM_MAGMA_BALL as it is loaded.
+    ACTOR_MAGMA_BALL,
+    // Raised by Lift, over the Golem Core.
+    ACTOR_BOULDER
 } LOHO_ACTOR_ID;
 
 // Loho's houses, by the rows of LohoRoomsPlacements.

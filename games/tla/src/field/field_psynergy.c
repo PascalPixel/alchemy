@@ -14,7 +14,14 @@
 #include "field_psynergy_internal.h"
 
 // The parts, in ROM order.
-#include "field_psynergy_radial_effects.c"
+#include "field_psynergy_whirlwind.c"
+#include "field_psynergy_halt.c"
+#include "field_psynergy_catch.c"
+#include "field_psynergy_lash.c"
+#include "field_psynergy_retreat.c"
+#include "field_psynergy_avoid.c"
+#include "field_psynergy_arcs.c"
+#include "field_psynergy_arrow.c"
 
 #undef fdActorCreateStub
 #undef fdEffectSpriteDrawAtWorldPos
@@ -38,8 +45,6 @@
 #include "field_psynergy_shape_entries.c"
 
 #undef fdEffectSpriteDrawAtWorldPos
-#undef fdResourceGetMetadataRecordStubStub
-
 #include "field_psynergy_actor_metatiles.c"
 #include "field_psynergy_step_vector.c"
 

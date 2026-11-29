@@ -12,12 +12,15 @@
 typedef struct HANGING_VINE_LINK
 {
     struct HANGING_VINE_LINK *next;
-    FIXED                     x; // 16.16 fixed-point pixels
+    // 16.16 fixed-point pixels.
+    FIXED                     x;
     FIXED                     y;
     FIXED                     z;
     Uint16                    angle;
-    Sint8                     kind;            // 0 or 1: not drawn; else its picture, from 2
-    Uint8                     unusedAfterKind; // no code names it
+    // 0 or 1: not drawn; else its picture, from 2.
+    Sint8                     kind;
+    // No code names it.
+    Uint8                     unusedAfterKind;
     ANIMATION_SPR_PART        sprite;
 } HANGING_VINE_LINK;
 
@@ -44,5 +47,7 @@ typedef struct HANGING_VINE_WORK
 } HANGING_VINE_WORK;
 
 #define HANGING_VINE_STATE ((HANGING_VINE_WORK *)RamHeapSlots->hangingVine)
-
+HANGING_VINE_SLOT *fdHangingVineFindSlot(Sint32 id);
+void               fdHangingVineDraw(void);
+void               fdHangingVineUpdate(void);
 #endif

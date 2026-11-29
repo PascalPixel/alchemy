@@ -2,8 +2,10 @@
 // shaking the screen and throwing up dust from its root, and the targets react a few ticks later.
 // Part of battle_effect.c.
 
-#define GROWTH_DUST                          512 // puffs of dust in PARTICLES
-#define THORN_DUST                           64  // puffs of dust in PARTICLES for the thorns
+// Puffs of dust in PARTICLES.
+#define GROWTH_DUST                          512
+// Puffs of dust in PARTICLES for the thorns.
+#define THORN_DUST                           64
 // The ticks a puff of dust lasts: its seven pictures, two ticks each.
 #define DUST_PUFF_TICKS                      14
 // The columns set out, of which GrowthColumnCounts picks how many grow.
@@ -33,14 +35,12 @@ typedef enum GROWING_COLUMNS_MODE
 // One growing column, laid over a PARTICLE in state->particles.
 typedef struct GROWING_COLUMN
 {
-    Sint32 x;      // the root, in canvas pixels
-    Sint32 y;      // the root's row: 108 to 115, lower for later columns
+    Sint32 x;               // the root, in canvas pixels
+    Sint32 y;               // the root's row: 108 to 115, lower for later columns
     Sint32 unused[2];
-    Sint32 height; // the full length, 55 to 118 capped by its shape
-    // the PARTICLE's velocityZ, which the columns leave alone
-    Sint32 unusedVelocityZ;
-    // The tick it starts to grow; set, but the tick loop computes its own.
-    Sint32 start;
+    Sint32 height;          // the full length, 55 to 118 capped by its shape
+    Sint32 unusedVelocityZ; // the PARTICLE's velocityZ, which the columns leave alone
+    Sint32 start;           // the tick it starts to grow; set, but the tick loop computes its own
 } GROWING_COLUMN;
 
 // Vines grow from the ground, scattering dust from each root.
@@ -296,8 +296,7 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
 #define VINE_COLUMNS        16 // columns that rise
 #define VINE_TICKS          70
-// GreenVineSheet: five 32 by 32 pictures of a vine, drawn in turn.
-#define GREEN_VINE_WIDTH    32
+#define GREEN_VINE_WIDTH    32 // GreenVineSheet: five 32 by 32 pictures of a vine, drawn in turn
 #define GREEN_VINE_HEIGHT   32
 #define GREEN_VINE_PICTURES 5
 

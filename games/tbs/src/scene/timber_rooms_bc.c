@@ -471,9 +471,9 @@ static void scTimberRoomsBCReportToFaran(void)
     fdActorWalkByAndWait(ACTOR_PARTY_LEADER, 0, -16);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 104, 136);
     fdScriptWait(10);
-    syFieldActorLaunchFromLeader(ACTOR_GARET, -16, 16, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_MIA, 0, 24, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_IVAN, 16, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_GARET, -16, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_MIA, 0, 24, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_IVAN, 16, 16, FACING_NORTH);
     fdActorWaitForMoveById(ACTOR_GARET);
     fdScriptWait(20);
     fdScriptWait(10);

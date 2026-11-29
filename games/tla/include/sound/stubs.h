@@ -5,6 +5,12 @@
 
 #include "types.h"
 
+// Plays a sound number: a fade control, a sound effect, a jingle or music.
+void   sySoundPlayStub(Sint32 id);
+
+// Returns nonzero while a jingle holds the music.
+Sint32 sySoundGetBGMRestoreDelayStub(void);
+
 // Returns the music sySoundPlay last chose.
 Sint32 sySoundGetCurrentBGMStub(void);
 // Brings the music back after a jingle and steps its volume, tempo and pitch ramps; called once a

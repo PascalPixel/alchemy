@@ -73,7 +73,7 @@
 #include "field/field_blend.h"
 #include "field/field_effect.h"
 #include "field/field_psynergy_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
 
@@ -655,14 +655,14 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_SHAKE_HEAD);
     fdScriptSetMessageId(firstMsg + 2);
     // "The Mt. Aleph Boulder is going to fall!"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_DORA, 0, 60);
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_DORA, 1);
     fdScriptWait(40);
     // "Come on, Isaac. We have to go-now!"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_LEFT | ACTOR_DORA, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     // Isaac gets out of bed and jumps down beside Dora.
@@ -1165,7 +1165,7 @@ static void scCottageRoomsBShowMythrilBag(void)
     fdActorSetPos(ACTOR_KRADEN, 480, 202);
     sySynch(1);
     fdCameraFollowActor(ACTOR_KRADEN, 1);
-    actor              = syFieldActorCreate(SPRITE_BLANK, toFIXED(328), toFIXED(2), toFIXED(195));
+    actor              = scFieldActorCreate(SPRITE_BLANK, toFIXED(328), toFIXED(2), toFIXED(195));
     actor->motionFlags = clear;
     sprite             = actor->sprite;
     actor->y.fixed     = toFIXED(5);
@@ -1246,7 +1246,7 @@ static void scCottageRoomsBSpawnRingPair(ACTOR *parent)
 
     for (effectIndex = 0; effectIndex < 2; ++effectIndex)
     {
-        child = syFieldActorCreate(
+        child = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, parent->x.fixed, parent->y.fixed, parent->z.fixed);
         pair[effectIndex] = child;
         if (child != NULL)

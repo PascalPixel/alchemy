@@ -11,7 +11,7 @@
 #include "resource_ids.h"
 #include "debug/debug.h"
 #include "field/script.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/title.h"
 #include "sound/sound_driver_symbols.h"
@@ -207,7 +207,7 @@ static void scFileScreenLoadBackground(void)
     resource          = syResourceGetTableEntry(resourceId);
     syDMAXCopy(resource, (void *)BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2), REG_DMA3);
     resource += LOGO_PALETTE_COLORS * 2;
-    syFieldDecompressTaggedLZ(resource, RamMapGridMetatileBuffer);
+    scFieldDecompressTaggedLZ(resource, RamMapGridMetatileBuffer);
     syDMAXCopy((void *)RamMapGridMetatileBuffer,
                LOGO_TILES,
                DMA_COPY_WORDS(SCREEN_TILE_BYTES / 4),
@@ -1027,7 +1027,7 @@ UNUSED static void scFileScreenFillTileGridByWindowWidth(WINDOW     *window,
 
     shadow       = ((WIN_STATE *)WindowStateWork[0])->tilemap;
     decodedTiles = syHeapAllocateEWRAM(768);
-    syFieldDecompressTaggedLZ(compressedTiles, decodedTiles);
+    scFieldDecompressTaggedLZ(compressedTiles, decodedTiles);
     corner  = window->y * BG_SCREEN_WIDTH + window->x;
     vram    = (Uint16 *)WINDOW_TILEMAP_VRAM + corner;
     shadow += corner;
@@ -1090,7 +1090,7 @@ UNUSED static void scFileScreenFillTileGridByGridWidth(const WINDOW *window)
 // They are UNIT's from baseHp to baseLuck, at the same offsets.
 typedef struct PASSWORD_STATS
 {
-    Sint16 baseHp;      // clamped to 0 to UNIT_CHARACTER_HP_MAX; 11 bits
+    Sint16 baseHp;      // clamped to 0 to UNIT_CHARACTER_HP_MAX; 11 bits in the password
     Sint16 basePp;      // clamped to 0 to UNIT_CHARACTER_HP_MAX; 11 bits
     Sint16 hpGauge;     // Unit's; not read here
     Sint16 ppGauge;     // Unit's; not read here
@@ -1110,8 +1110,7 @@ typedef struct PASSWORD_MEMBER
     Uint8          regenToActions[184];        // Unit's baseHpRegen to psynergy
     Uint16         inventory[INVENTORY_SLOTS]; // an INVENTORY_ENCODING each
     Uint8          padding[2];                 // Unit's paddingBeforeDjinn
-    // the Djinn held, a bit per Djinni, by element
-    Uint32         djinnHeld[ELEMENT_COUNT];
+    Uint32         djinnHeld[ELEMENT_COUNT];   // the Djinn held, a bit per Djinni, by element
 } PASSWORD_MEMBER;
 
 // Packs the four heroes' data for a password of level mode (enum PASSWORD_LEVEL), its checksum's
@@ -1435,7 +1434,7 @@ static Uint16 scFileScreenCalculatePasswordCrc16(Uint32 byteCount, Uint8 *data)
     return ~crc;
 }
 
-#include "shared/screen_entrances.c"
+#include "shared/scene_entrances_mapless.c"
 
 Uint32 FileScreenExits[] = {
     SCENE_EXITS_END,

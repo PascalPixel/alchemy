@@ -29,9 +29,9 @@ void          scGabombaStatueHopAcrossNorthOrSouth(void);
 
 void          scGabombaStatueHearTheOffering(void);
 
-void          scGabombaStatueClimbDownBoneArmletChestLadder(void);
+void          scGabombaStatueClimbDownCorridorsLadder(void);
 
-void          scGabombaStatueClimbDownElixirChestLadder(void);
+void          scGabombaStatueClimbDownLowerCogsLadder(void);
 
 void          scGabombaStatueClimbDownSteelNortheastLadder(void);
 
@@ -40,9 +40,9 @@ void          scGabombaStatueClimbDownMouseNorthLadder(void);
 
 void          scGabombaStatueClimbDownMouseWestLadder(void);
 
-void          scGabombaStatueClimbDownCogsLadder(void);
+void          scGabombaStatueClimbDownUpperCogsLadder(void);
 
-void          scGabombaStatueClimbDownArrowsLadder(void);
+void          scGabombaStatueClimbDownEyesLadder(void);
 
 void          scGabombaStatuePinionsThrowLeaderSouth(void);
 void          scGabombaStatueCogsTurnBack(void);
@@ -68,8 +68,8 @@ extern Uint32 GabombaStatueAkafubuComesUpScript[];
 
 void          scGabombaStatueRestartClock(void);
 
-void          scGabombaStatueHideBoneArmletChestLadderTopBlock(void);
-void          scGabombaStatueHideElixirChestLadderTopBlocks(void);
+void          scGabombaStatueHideCorridorsLadderTopBlock(void);
+void          scGabombaStatueHideLowerCogsLadderTopBlocks(void);
 
 Sint32        scGabombaStatueGetPuzzleSeed(void);
 Sint32        scGabombaStatueSetUpChannelPuzzle(Sint32 x, Sint32 z, Sint32 value, Sint32 id);
@@ -79,12 +79,12 @@ extern Uint32 GabombaStatueLookAtChannelScript[];
 
 void          scGabombaStatueDrawCogMetatiles(void);
 
-void          scGabombaStatueInitBoneArmletChest(void);
-void          scGabombaStatueInitElixirChest(void);
+void          scGabombaStatueInitCorridors(void);
+void          scGabombaStatueInitLowerCogs(void);
 void          scGabombaStatueInitSteel(void);
-void          scGabombaStatueInitCogs(void);
-void          scGabombaStatueInitArrows(void);
-void          scGabombaStatueInitPinion(void);
+void          scGabombaStatueInitUpperCogs(void);
+void          scGabombaStatueInitEyes(void);
+void          scGabombaStatueInitEntrance(void);
 void          scGabombaStatueStartClock(Sint32 mode);
 void          scGabombaStatueResetClock(void);
 Sint32        scGabombaStatueLayPath(Sint32 x0,

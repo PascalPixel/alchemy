@@ -293,7 +293,7 @@ void mnSelectionMenuDraw(void)
             slot = OAM_DEPTH_WINDOW + 1;
             if (cursor->kind != ICON_KIND_NONE)
             {
-                if (btMotionProjectScaledPosStub(node->base, syScreenPointCoordinates(&pos)) != -1)
+                if (btMotionProjectScaledPosStub(node->base, fdScreenPointCoordinates(&pos)) != -1)
                 {
                     cursor->targetX = pos.x;
                     cursor->targetY = pos.y;
@@ -346,7 +346,7 @@ void mnSelectionMenuDraw(void)
         // in, the double-size area moves it 16 up and left, wrapped as the 9-bit x and the 8-bit y
         // wrap.
         commandSprite->x        = node->x - 4;
-        commandSprite->y        = node->y + (MenuCursorBobOffsets[(FrameCount >> 1) & 15] >> 1) - 4;
+        commandSprite->y        = node->y + (MenuCursorBobOffsets[(IntCount >> 1) & 15] >> 1) - 4;
         if (largeIcon->scale != largeIcon->scaleEnd)
         {
             state->transform.scaleX  = largeIcon->scale;
@@ -422,7 +422,7 @@ void mnSelectionMenuDraw(void)
         // The hand's picture: one of 16, each shown for 4 frames.
         entryIndex = (Sint32)MenuAnimatedCursorTiles;
         {
-            void *src         = (void *)(entryIndex + (((FrameCount >> 2) & 15) << 8));
+            void *src         = (void *)(entryIndex + (((IntCount >> 2) & 15) << 8));
 
             cursorEntry->tile = syVRAMCacheLoad(cursor->slot, HAND_FRAME_BYTES, src);
         }
@@ -449,7 +449,7 @@ void mnSelectionMenuDraw(void)
                 cursor->y = cursor->targetY;
             }
         }
-        cursorEntry->y = cursor->y + MenuCursorBobOffsets[(FrameCount >> 2) & 15] - 32;
+        cursorEntry->y = cursor->y + MenuCursorBobOffsets[(IntCount >> 2) & 15] - 32;
         cursorEntry->x = cursor->x - 4;
         if (gmFlagGetStub(FLAG_IN_BATTLE) != 0)
         {
@@ -472,7 +472,7 @@ void mnSelectionMenuDraw(void)
 // the nudge in pixels.
 void mnSelectionMenuDrawArrow(SELECTION_MENU_STATE *state, Sint32 side)
 {
-    Uint32         animationStep = (FrameCount >> 2) & 7;
+    Uint32         animationStep = (IntCount >> 2) & 7;
     SELECTION_SPR *arrow;
     const Uint8   *arrowTiles;
     const Uint8   *tmp;

@@ -7,7 +7,7 @@
 	.global fdTileConvertMapGrid
 fdTileConvertMapGrid:
 	push	{r5, r6, r7, r8}
-	mov	r5, #-16777216
+	mov	r5, #0xff000000
 	orr	r5, r5, r5, lsr #4
 	orr	r4, r5, r5, lsr #8
 	add	r4, r4, #1
@@ -26,7 +26,7 @@ fdTileConvertMapGrid:
 	add	r0, r2, #16384
 	sub	r1, r1, #65536
 	add	r1, r1, #2
-	mov	r5, #255
+	mov	r5, #0xff
 	orr	r5, r5, r5, lsl #16
 	mov	r8, #4096
 .Linterleave:
@@ -50,8 +50,6 @@ fdTileConvertMapGrid:
 	bx	lr
 	.global fdTileConvertMapGridCodeSize
 	.set fdTileConvertMapGridCodeSize, . - fdTileConvertMapGrid
-.syntax unified
-	.arm
 	.global fdTileCopyStrided
 fdTileCopyStrided:
 	bics	r1, r1, #7

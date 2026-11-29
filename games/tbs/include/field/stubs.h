@@ -3,6 +3,15 @@
 
 // The field module's stub calls: actors and their sprites, movement, and the map and world map.
 
+#include "types.h"
+
+struct ACTOR;
+struct FIELD_POS;
+struct SPR;
+struct SPR_ANIMATION;
+struct SPR_PLACEMENT;
+struct SPR_SCALE;
+struct WORLD_POS;
 void          fdActorSystemConfigureStub(Sint32 mode);
 // Places a sprite for the scrolling camera and queues it, with its shadow, in a draw slot by depth
 // (fdRenderApplyProjectedPlacement). `pos` is in 16.16 pixels; an affine matrix is built when the

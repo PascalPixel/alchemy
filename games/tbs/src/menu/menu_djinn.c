@@ -5,11 +5,19 @@
 
 // The highlight over a Djinni's name in the Djinn list, in tiles: wider outside Japanese, for the
 // longer names.
-#define DJINN_CURSOR_WIDTH        JAPANESE_OR(5, 6)
+#define DJINN_CURSOR_WIDTH JAPANESE_OR(5, 6)
 
 // DJINN_MENU_STATE.pairEntries before a Djinni is chosen: every element and number bit set, which
 // no list entry has.
-#define DJINN_ENTRY_NONE          (DJINN_ENTRY_ELEMENT | DJINN_ENTRY_INDEX)
+#define DJINN_ENTRY_NONE   (DJINN_ENTRY_ELEMENT | DJINN_ENTRY_INDEX)
+
+// Whether list entry entry's Djinni can be set now, and whether it is set or can be: the Djinni the
+// list does not show in yellow as recovering.
+#define DJINN_CAN_SET(entry)                                                                       \
+    gmDjinnCanSetStub(DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry))
+#define DJINN_NOT_RECOVERING(entry)                                                                \
+    (DJINN_CAN_SET(entry)                                                                          \
+     || gmDjinnIsSetStub(DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry)))
 
 // The tile of BG character block 1 the backdrop's digits are copied to.
 #define DJINN_BACKDROP_DIGIT_TILE 128
@@ -696,12 +704,7 @@ void mnDjinnMenuDrawElementList(DJINN_LIST_TABLE *table)
                 if ((entries[listIndex] & DJINN_ENTRY_IS_SET) == 0)
                     mnTextSetColorStub(TEXT_COLOR_RED);
                 canChangeState = 0;
-                if (gmDjinnCanSetStub(DJINN_MEMBER(entries[listIndex]),
-                                      DJINN_ELEMENT(entries[listIndex]),
-                                      DJINN_NUMBER(entries[listIndex]))
-                    || gmDjinnIsSetStub(DJINN_MEMBER(entries[listIndex]),
-                                        DJINN_ELEMENT(entries[listIndex]),
-                                        DJINN_NUMBER(entries[listIndex])))
+                if (DJINN_NOT_RECOVERING(entries[listIndex]))
                     canChangeState = 1;
                 if (!canChangeState)
                     mnTextSetColorStub(TEXT_COLOR_YELLOW);
@@ -1149,13 +1152,9 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                     {
                         mnTextDrawMessageAsTilesStub(MsgDjinnAllStandby, menu->helpWindow, 0, 0);
                     }
-                    if (gmDjinnCanSetStub(
-                            DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn))
-                        || gmDjinnIsSetStub(
-                            DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn)))
+                    if (DJINN_NOT_RECOVERING(djinn))
                     {
-                        if (gmDjinnCanSetStub(
-                                DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn)))
+                        if (DJINN_CAN_SET(djinn))
                             mnDjinnFiguresReplaceSlot(mode, DJINN_ELEMENT(djinn), ANIM_STAND);
                         else
                             mnDjinnFiguresReplaceSlot(mode, DJINN_ELEMENT(djinn), ANIM_WALK);
@@ -1173,13 +1172,9 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 else
                 {
                     mnTextDrawMessageAsTilesStub(MsgDjinnChoose, menu->helpWindow, 0, 0);
-                    if (gmDjinnCanSetStub(
-                            DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn))
-                        || gmDjinnIsSetStub(
-                            DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn)))
+                    if (DJINN_NOT_RECOVERING(djinn))
                     {
-                        if (gmDjinnCanSetStub(
-                                DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn)))
+                        if (DJINN_CAN_SET(djinn))
                         {
                             // "R:Set Select:Help"
                             mnTextDrawMessageAsTilesStub(
@@ -1208,13 +1203,9 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             }
             else
             {
-                if (gmDjinnCanSetStub(
-                        DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn))
-                    || gmDjinnIsSetStub(
-                        DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn)))
+                if (DJINN_NOT_RECOVERING(djinn))
                 {
-                    if (gmDjinnCanSetStub(
-                            DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn)))
+                    if (DJINN_CAN_SET(djinn))
                         mnDjinnFiguresReplaceSlot(mode, DJINN_ELEMENT(djinn), ANIM_STAND);
                     else
                         mnDjinnFiguresReplaceSlot(mode, DJINN_ELEMENT(djinn), ANIM_WALK);
@@ -1484,8 +1475,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 continue;
             }
             i = 0;
-            if (gmDjinnCanSetStub(DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn))
-                || gmDjinnIsSetStub(DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn)))
+            if (DJINN_NOT_RECOVERING(djinn))
                 i = 1;
             groupMode    = TRUE;
             PerPushLatch = 0;
@@ -1534,10 +1524,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                     continue;
                 }
                 i = 0;
-                if (gmDjinnCanSetStub(
-                        DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn))
-                    || gmDjinnIsSetStub(
-                        DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn)))
+                if (DJINN_NOT_RECOVERING(djinn))
                     i = 1;
             }
             if (i == 0)
@@ -1606,10 +1593,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                         Uint32 entry = backdrop->list.ids[i][j];
                         Bool   usable;
                         usable = FALSE;
-                        if (gmDjinnCanSetStub(
-                                DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry))
-                            || gmDjinnIsSetStub(
-                                DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry)))
+                        if (DJINN_NOT_RECOVERING(entry))
                             usable = TRUE;
                         if (usable)
                         {
@@ -2262,6 +2246,8 @@ Sint32 mnDjinnMenuDrawStatPreview(WINDOW *window,
 #undef DJINN_ENTRY_SET
 #undef DJINN_PACK_ELEMENT
 #undef DJINN_PACK_MEMBER
+#undef DJINN_CAN_SET
+#undef DJINN_NOT_RECOVERING
 #undef DJINN_COLUMN_TILES
 #undef DJINN_COLUMN_WIDTH
 #undef DJINN_FIGURE_X

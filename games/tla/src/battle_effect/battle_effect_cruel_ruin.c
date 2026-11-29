@@ -7,13 +7,14 @@
 
 #define SHATTERING_OPENING_TICKS       128
 
-// flashes thrown as the screen breaks
+// The flashes that float up once the screen has broken, and how long each floats: its six pictures
+// four ticks each, and the last held.
 #define SHATTERING_OPENING_FLASHES     32
-// How long a flash floats up, its six pictures four ticks each and the last held.
 #define SHATTERING_OPENING_FLASH_TICKS 40
-#define SHATTERING_OPENING_PIECES      33 // pieces the screen breaks into
-#define SHATTERING_OPENING_DISC_X      96 // the centre of the opening disc
-#define SHATTERING_OPENING_DISC_Y      60 // the centre of the opening disc
+// The pieces the screen breaks into, and the centre of the grey disc that grows over it.
+#define SHATTERING_OPENING_PIECES      33
+#define SHATTERING_OPENING_DISC_X      96
+#define SHATTERING_OPENING_DISC_Y      60
 
 // As the battle with the Doom Dragon opens over the Serpent's stars, the screen turns white and
 // breaks into pieces that fly apart and fall, while a grey disc grows over it and the battle
@@ -88,7 +89,7 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     REG_BLDCNT   = 0;
     btResourceLoadAndDecompress(RESOURCE_SHATTERING_OPENING_SHEET, state->sheet, 1, 1);
-    // each transfer clears the canvas
+    // Each transfer clears the canvas.
     state->transferMode  = CANVAS_COPY_AND_CLEAR;
     state->transferValue = 0;
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
@@ -1400,8 +1401,8 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                     // attribute 2.
                     {
                         Sint32 b                    = object->attribute.bytes[1];
-                        Uint8  x                    = b & -13;
-                        x                          |= 4;
+                        Uint8  x                    = b & ~0x0c;
+                        x                          |= 0x04;
                         object->attribute.bytes[1]  = x;
                     }
                     syWordsCopy((void *)OBJ_TILES(object), src, OBJ_32X32_4BPP_BYTES);

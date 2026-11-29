@@ -1,8 +1,8 @@
 // The mirrored wall of Berserk, Spasm, Recovery and Sack, and the summon Daedalus with its second
 // strike. Part of battle_effect.c.
 
-#define MIRRORED_WALL_TICKS      48 // ticks of the wall
-// ticks the wall's pictures are drawn
+// The wall's ticks, and the first of them, on which its pictures are drawn.
+#define MIRRORED_WALL_TICKS      48
 #define MIRRORED_WALL_DRAW_TICKS 28
 
 // The wall's three 64x64 pictures, each a half wall and its mirror image, built at the start of the

@@ -35,14 +35,16 @@ extern char ResourceIdWindowTiles;
 // look it up there and then draw from WindowTiles.
 extern char ResourceIdSmallFont;
 #define RESOURCE_SMALL_FONT ((Sint32)&ResourceIdSmallFont)
-// Shown first by mnTitleShowPublisherLogo.
+// The publisher's logo, the first screen at power-on: its colours, then its packed tiles
+// (mnTitleShowPublisherLogo).
 extern char ResourceIdPublisherLogo;
 #define RESOURCE_PUBLISHER_LOGO ((Sint32)&ResourceIdPublisherLogo)
-// The Camelot logo's four ticks of tiles, which mnTitleShowCamelotLogo cycles.
+// The Camelot logo, packed: its colours, map and tiles, then the four pictures of its waving flag
+// (mnTitleShowCamelotLogo).
 extern char ResourceIdCamelotLogo;
 #define RESOURCE_CAMELOT_LOGO ((Sint32)&ResourceIdCamelotLogo)
-// The title picture on BG2, loaded by scTitleLoadBackground and, for the main menu, by
-// scFileScreenLoadBackground.
+// The Golden Sun logo on BG2: behind the File Screen's menu (scFileScreenLoadBackground), and over
+// "To Be Continued" after the ending (scTitleLoadBackground).
 extern char ResourceIdGoldenSunLogo;
 #define RESOURCE_GOLDEN_SUN_LOGO ((Sint32)&ResourceIdGoldenSunLogo)
 // The still world map fdMapScreenShow shows for a FIELD_RAISED_CUE_MAP_SCREEN script; it loads this
@@ -243,7 +245,7 @@ extern char ResourceIdFlameColumnSheet;
 // Plasma, Ragnarok, Tiamat and Titan Blade.
 extern char ResourceIdFlashBurstSheet;
 #define RESOURCE_FLASH_BURST_SHEET ((Sint32)&ResourceIdFlashBurstSheet)
-extern char ResourceIdThornSheet;
+extern char ResourceIdThornSheet; // Thorn.
 #define RESOURCE_THORN_SHEET ((Sint32)&ResourceIdThornSheet)
 // Slash's comet, which the impact's comets (PROJECTILE_VOLLEY_IMPACT_COMETS) fire too, and the
 // colours of Crazy Voice's pellets.
@@ -279,9 +281,9 @@ extern char ResourceIdSmokeSheet;
 // Colours for one style of the blessings' showers and of the monster strikes.
 extern char ResourceIdPinkPalette;
 #define RESOURCE_PINK_PALETTE ((Sint32)&ResourceIdPinkPalette)
-extern char ResourceIdGreenVineSheet;
+extern char ResourceIdGreenVineSheet; // Vine.
 #define RESOURCE_GREEN_VINE_SHEET ((Sint32)&ResourceIdGreenVineSheet)
-extern char ResourceIdReaperSheet; // Condemn and the casting impact.
+extern char ResourceIdReaperSheet;    // Condemn and the casting impact.
 #define RESOURCE_REAPER_SHEET ((Sint32)&ResourceIdReaperSheet)
 // Condemn and the casting impact, beside ReaperSheet.
 extern char ResourceIdRedCrescentSheetA;

@@ -69,16 +69,12 @@ battle camera using `btRenderTransformVertices`. It then copies ARM rasterizer
 kernels (`MODEL_KIND`) into IWRAM to draw rings, columns, coils (Coatlicue),
 whirlpools, and pillars (Iris) directly onto the 128×128 canvas:
 
-- **Solid (`render_solid_kernels.s`):** Flat-shaded faces (replace,
-  max-brightness, additive).
-- **Textured (`render_textured_*kernel.s`):** Affine texture-mapped faces
-  (replace, max-brightness, additive, narrow-span).
-- **Shaded (`render_shaded_*.s`):** Adds a per-model shade value to each texel
-  and discards pixels darkened to `0`.
-- **Transforms and unused kernel:**
-  `render_solid_narrow_and_transform_kernels.s` holds narrow solid spans and
-  `btRenderTransformVertices`. `render_fill_mesh_kernels.s` is an unused ARM
-  build of `btRenderFillMesh`.
+- **Solid, textured, shaded, and transform kernels (`render_kernels.s`):** Flat-shaded
+  faces (replace, max-brightness, additive), affine texture-mapped faces
+  (replace, max-brightness, additive, narrow-span), shaded texels that discard
+  pixels darkened to `0`, narrow solid spans, and `btRenderTransformVertices`.
+- **Unused fill kernel (`render_fill_mesh_kernels.s`):** An unused ARM build of
+  `btRenderFillMesh`.
 
 ## File map
 
@@ -86,6 +82,6 @@ whirlpools, and pillars (Iris) directly onto the 128×128 canvas:
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | [`battle_effect.c`](battle_effect.c), `battle_effect_internal.h` | Parent translation unit `#include`ing all `battle_effect_*.c` parts in ROM order |
 | `battle_effect_*.c`                                              | Per-ability and 25 dedicated summon handlers (`btEffectRunBolt`, etc.)           |
-| [`effect_table.c`](effect_table.c)                               | Effect asset and handler dispatch tables                                         |
-| `render_*.s`                                                     | ARM IWRAM 3D software polygon rasterizer and vertex transform kernels            |
+| [`battle_effect_table.c`](battle_effect_table.c)                 | Effect asset and handler dispatch tables                                         |
+| `render_kernels.s`, `render_fill_mesh_kernels.s`                 | ARM IWRAM 3D software polygon rasterizer and vertex transform kernels            |
 | Assembly blitters, `stubs.s`                                     | 2D canvas blitter fragments and jump-table stubs                                 |

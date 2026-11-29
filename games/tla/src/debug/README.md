@@ -22,18 +22,18 @@ on enabling debug mode and editing the game, see
 When `DebugMode` is non-zero, the retail engine unlocks these shortcuts (grep
 `games/tla/src/` for `DebugMode` to see every hook):
 
-| Input or flag                                     | Where it lives                                       | Effect                                                                                                          |
-| ------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `Start + B` (field)                               | `window/` (`mnDebugSceneSelectRun`)                  | Open the 325-scene selector (`DELY00`, `WORLD`, `SHOPTEST`, ...) and warp directly there                        |
-| `Start + L` (field)                               | `field/` (`fdPaletteEditorRun`)                      | Open the live hardware palette editor                                                                           |
-| `Select + B` (field)                              | `window/` (`mnDebugFlagEditorRun`)                   | Open the 4,096-flag grid editor                                                                                 |
-| Hold `L` while walking                            | `field/field_player_control.c`                       | Walk through walls                                                                                              |
-| `Start + Select`                                  | `system/system_frame.c`                              | Freeze and single-tick step (`DebugPaused`: `A`, `B`, `Select`, or the D-pad steps 1 tick, and `Start` resumes) |
-| `R` or `L` during cutscenes                       | `field/field_mode_script.c`                          | Fast-forward `fdScriptWait` (`R` on, `L` off)                                                                   |
-| Hold `R` in battle (`FLAG_DEBUG_BATTLE_KEYS`)     | `battle/battle_action.c`                             | Instant battle victory (`R + Select` defeats the party)                                                         |
-| Hold `Start` + Status in battle                   | `window/screens_battle_party_commands.c`             | Inspect enemy Status screens                                                                                    |
-| `FLAG_DEBUG_STEPS_OFF`, or `FLAG_FAST_WALK` + `B` | `field/`                                             | Disable random encounters, or move at fast-walk speed                                                           |
-| Pause menu and 4 hidden boot starts               | `window/screens_pause_menu.c`, `game/main_routine.c` | Adds `Rough menu`, `Debug menu`, `Restart quest`, and 4 hidden `gmMainRoutineRun` starts                        |
+| Input or flag                                     | Where it lives                                         | Effect                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `Start + B` (field)                               | `window/` (`mnDebugSceneSelectRun`)                    | Open the 325-scene selector (`DELY00`, `WORLD`, `SHOPTEST`, ...) and warp directly there                        |
+| `Start + L` (field)                               | `field/` (`fdPaletteEditorRun`)                        | Open the live hardware palette editor                                                                           |
+| `Select + B` (field)                              | `window/` (`mnDebugFlagEditorRun`)                     | Open the 4,096-flag grid editor                                                                                 |
+| Hold `L` while walking                            | `field/field_player_control.c`                         | Walk through walls                                                                                              |
+| `Start + Select`                                  | `system/system_frame.c`                                | Freeze and single-tick step (`DebugPaused`: `A`, `B`, `Select`, or the D-pad steps 1 tick, and `Start` resumes) |
+| `R` or `L` during cutscenes                       | `field/field_mode_script.c`                            | Fast-forward `fdScriptWait` (`R` on, `L` off)                                                                   |
+| Hold `R` in battle (`FLAG_DEBUG_BATTLE_KEYS`)     | `battle/battle_action.c`                               | Instant battle victory (`R + Select` defeats the party)                                                         |
+| Hold `Start` + Status in battle                   | `window/screens_battle_party_commands.c`               | Inspect enemy Status screens                                                                                    |
+| `FLAG_DEBUG_STEPS_OFF`, or `FLAG_FAST_WALK` + `B` | `field/`                                               | Disable random encounters, or move at fast-walk speed                                                           |
+| Pause menu and 4 hidden boot starts               | `window/window_settings_menu.c`, `game/main_routine.c` | Adds `Rough menu`, `Debug menu`, `Restart quest`, and 4 hidden `gmMainRoutineRun` starts                        |
 
 ## The five debug overlays (12 test rooms)
 

@@ -41,6 +41,6 @@ followed by the full file map. For the conceptual architecture, see
 | [`menu.c`](menu.c)                                                               | Parent translation unit `#include`ing the field menu parts in ROM order                              |
 | `menu_psynergy.c`, `menu_item.c`, `menu_status.c`                                | Psynergy (`L` and `R` shortcuts), Item (6 greyed-out and active commands), and 3-page Status screens |
 | `menu_djinn.c`, `menu_djinn_preview.c`, `menu_djinn_figures.c`                   | Djinn screen, live-copy stat preview, and character Djinn figures                                    |
-| `menu_use.c`, `menu_shared.c`, `menu_icons.c`, `menu_tables.c`, `menu_strings.c` | Action dispatch, shared prompt helpers, icons, tables, strings, `menu_tiles.s`, and `stubs.s`        |
+| `menu_use.c`, `menu_shared.c`, `menu_icons.c`, `menu_tables.c`, `menu_strings.c` | Action dispatch, shared prompt helpers, icons, tables, strings, `menu_tiles.list.tsv`, and `stubs.s` |
 | `title_intro.c`, `title_stubs.s`                                                 | Standalone resident module for the pre-Title opening sequence                                        |
 | `credits.c`, `credits_stubs.s`, `credits_background_*.s`                         | Standalone resident module for the ending staff roll (crossfading 128-color battle backgrounds)      |

@@ -98,7 +98,7 @@ To change a display name or description, edit the matching `msgctxt` entry in
   points paired with `field/scene_items.s`).
 - **Music and SFX:** Area music rules live in
   `games/tla/src/field/music_rules.s`, and special boss tracks live in
-  `EncounterBattleMusic` inside `games/tla/src/field/scene_rules.c`. Editable
+  `EncounterBattleMusic` inside `games/tla/src/field/battle_music.c`. Editable
   MIDI sequences and 8-bit PCM WAV samples live in `games/tla/sound/`.
 
 ## Code reference

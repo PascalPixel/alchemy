@@ -89,7 +89,7 @@ dialogue voice blips cleanly cut off the previous blip rather than overlapping.
 Sequences (`songs/*.mid`) play over pitched 8-bit PCM samples
 (`direct_sound_samples/*.pcm8.wav`) and the four legacy Game Boy tone channels.
 Camelot's custom **352-sample/frame** IWRAM mixer renders the stream from
-`system/mixer_render.s`, where it shares the system library's `r4`-scratch ABI.
+`system/resident_mixer.s`, where it shares the system library's `r4`-scratch ABI.
 
 ### Rule-based music selection and VBlank jingle ducking
 

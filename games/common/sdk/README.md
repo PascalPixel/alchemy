@@ -36,7 +36,7 @@ Each edition builds its own objects under `out/<edition>/obj/games/common/sdk/`:
 - `flash.c`, `sst.c`, `atmel.c`, and `program_flash_sector.c` (`FLASH_C` in the
   root `Makefile`) compile with **`old_agbcc -O`**.
 - `sound.c`, `driver.c`, `tables.c`, and TLA's
-  `games/tla/src/sdk/sound/player_work_copy.c` (`SOUND_C` in the root
+  `games/tla/src/sound/sdk/player_work_copy.c` (`SOUND_C` in the root
   `Makefile`) compile with **`old_agbcc -O2`**.
 - The chip parameter tables and `empty_callback.c` compile with the game's
   primary GCC toolchain.
@@ -63,10 +63,10 @@ comes from the active game's headers and linker script.
 
 - **`include/sound/sound_driver_symbols.h`:** Camelot's per-game sound ID
   ranges, player assignments, reverb codes, and volume ramp definitions.
-- **`src/system/{channel_update_entry.s, resident_mixer.s, resident_mixer_interpolate.s, mixer_render.s}`:**
+- **`src/system/{channel_update_entry.s, resident_mixer.s}`:**
   Camelot's custom IWRAM mixer. The Broken Seal mixes 352 samples per frame,
   while The Lost Age mixes 528 samples per frame with different instructions.
-- **`games/tla/src/sdk/sound/`:** Extra SDK bytes present only on _The Lost
+- **`games/tla/src/sound/sdk/`:** Extra SDK bytes present only on _The Lost
   Age_'s cartridge. This folder holds TLA's active `MPlayMain` and `ply_note`
   (`mplay_main.s`), unreferenced older driver copies (`leftover_driver.s`,
   `player_work_copy.c`, `dummy_func_work_copy.c`), and two unused BIOS wrappers

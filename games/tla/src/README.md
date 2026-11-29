@@ -31,17 +31,17 @@ leads straight to the code showing it:
 That trick works for dialogue, menus, item descriptions, and battle messages
 alike. For everything else:
 
-| To find                                                  | Open                                                                                                                                              |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A town's NPCs, lines, and cutscenes                      | Its overlay in `src/scene/`, e.g. [`scene/daila.c`](scene/daila.c)                                                                                |
-| The inside of a house                                    | Follow the town's exit row to its rooms map, e.g. [`scene/champa_rooms.c`](scene/champa_rooms.c)                                                  |
-| Item, ability, enemy, class, Djinni, or summon stats     | Its row in `src/game/*_table.c`                                                                                                                   |
-| Shop inventories & Sunshine's Forge recipes              | [`shop/shop_tables.c`](shop/shop_tables.c)                                                                                                        |
-| How a spell, unleash, or 3D summon animates              | Its `src/battle_effect/battle_effect_*.c` file (or `render_*.s` for 3D kernels)                                                                   |
-| A sprite, monster, tileset, or UI picture                | A PNG under `src/graphics/`                                                                                                                       |
-| A song, SFX, or music rule                               | [`../sound/`](../sound), [`field/music_rules.s`](field/music_rules.s), and `EncounterBattleMusic` in [`field/scene_rules.c`](field/scene_rules.c) |
-| A map's tiles, terrain flags, heights, or items          | `src/map/<place>/` (`grid_*.tsv`, `shape_grid.tsv`, `points.tsv`)                                                                                 |
-| Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `ability_ids.h`, `sprite_ids.h`                                  |
+| To find                                                  | Open                                                                                                                                                |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A town's NPCs, lines, and cutscenes                      | Its overlay in `src/scene/`, e.g. [`scene/daila.c`](scene/daila.c)                                                                                  |
+| The inside of a house                                    | Follow the town's exit row to its rooms map, e.g. [`scene/champa_rooms.c`](scene/champa_rooms.c)                                                    |
+| Item, ability, enemy, class, Djinni, or summon stats     | Its row in `src/game/*_table.c`                                                                                                                     |
+| Shop inventories & Sunshine's Forge recipes              | [`shop/shop_tables.c`](shop/shop_tables.c)                                                                                                          |
+| How a spell, unleash, or 3D summon animates              | Its `src/battle_effect/battle_effect_*.c` file (or `render_*.s` for 3D kernels)                                                                     |
+| A sprite, monster, tileset, or UI picture                | A PNG under `src/graphics/`                                                                                                                         |
+| A song, SFX, or music rule                               | [`../sound/`](../sound), [`field/music_rules.s`](field/music_rules.s), and `EncounterBattleMusic` in [`field/battle_music.c`](field/battle_music.c) |
+| A map's tiles, terrain flags, heights, or items          | `src/map/<place>/` (`grid_*.tsv`, `shape_grid.tsv`, `points.tsv`)                                                                                   |
+| Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `ability_ids.h`, `sprite_ids.h`                                    |
 
 To read the game in execution order from power-on, start at `syInit` in
 [`system/system_start_up.c`](system/system_start_up.c), which hands off to
@@ -62,7 +62,7 @@ To read the game in execution order from power-on, start at `syInit` in
 | [`menu/`](menu/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tla/ui.md)  | Paginated 8-member field menu with convenience shortcuts, live-copy Djinn preview, Echo tutorial, `title_intro.c`, `credits.c` (prologue crawl and ending scroll)                                                               |
 | [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tla/ui.md)  | Shops and General Stores (`shop_tables.c`), sanctums, inns, Sunshine's Forge (`shop_forge.c`), item picker (reused by Naribwe's fortune teller)                                                                                 |
 | [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tla/assets.md)     | Indexed PNGs and `.tsv` tables (sprites, monsters, tilesets, standalone palettes, battle backgrounds, summon textures, fonts, UI)                                                                                               |
-| [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tla/assets.md)     | `sySoundPlay` (`700+` BGM, heard-track bitfield, 4-player SFX fallback), BGM ramps, debug sound test, plus TLA driver overrides in [`sdk/sound/`](sdk/sound)                                                                    |
+| [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tla/assets.md)     | `sySoundPlay` (`700+` BGM, heard-track bitfield, 4-player SFX fallback), BGM ramps, debug sound test, plus TLA driver overrides in [`sound/sdk/`](sound/sdk)                                                                    |
 | [`debug/`](debug/README.md)                 | [Debugging & Modding](../../../docs/tla/modding.md) | 5 debug overlays covering 12 test rooms (`TEST0`–`TEST7`, `level.c`, `shop_test.c`, `psynergy_test.c`, `psynergy_test_2.c`)                                                                                                     |
 
 ## How the files are cut

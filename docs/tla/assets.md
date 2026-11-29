@@ -72,7 +72,7 @@ assets register in the 2,048-row resource directory.
 
 ![Felix scoops under a puddle in Daila: watch the Psy Crystal rise as the treasure jingle ducks Daila's music](https://alchemy.pascalpixel.com/tla/guides/field/scoop.gif)
 
-All audio routes through `sySoundPlay` in `sound/sound_play.c`, taking a numeric
+All audio routes through `sySoundPlay` in `sound/sound.c`, taking a numeric
 ID from `include/sounds.h`:
 
 | Range     | Kind                      | Behavior                                                                                      |
@@ -84,15 +84,15 @@ ID from `include/sounds.h`:
 
 Every `sySoundPlay` call marks the ID in a **heard-track bitfield**
 (`sySoundFlagSet`) that drives the Battle Arena lobby's sound test
-(`L + R + Select` unlocks all tracks). Under `sound_play.c` sits Nintendo's
+(`L + R + Select` unlocks all tracks). Under `sound.c` sits Nintendo's
 **MusicPlayer2000 (`m4a`)** driver (shared in `games/common/sdk/sound/` plus
-five TLA-specific files in `games/tla/src/sdk/sound/`) across **8 players** (1
+five TLA-specific files in `games/tla/src/sound/sdk/`) across **8 players** (1
 BGM, 1 jingle, and 6 SFX).
 
 For sounds assigned to `MUSIC_PLAYER_SE_LAST`, TLA searches back across **3
 prior SFX players (4 total)** for an idle slot before cutting off an earlier
 sound. Audio mixes at 31,536 Hz inside Camelot's upgraded **528-sample/frame**
-IWRAM mixer in `system/mixer_render.s`, where it shares the system library's
+IWRAM mixer in `system/resident_mixer.s`, where it shares the system library's
 `r4`-scratch ABI.
 
 ### Rule-based area music, party-aware battle music, and VBlank ducking
@@ -104,7 +104,7 @@ IWRAM mixer in `system/mixer_render.s`, where it shares the system library's
   overlay loads. For example, Daila has 2 rules and the World Map has 6, two of
   them gated by story flags.
 - **Battle rules (`fdEncounterSelectBattleMusic`):** Special bosses match
-  `EncounterBattleMusic` (`field/scene_rules.c`), and link battles keep lobby
+  `EncounterBattleMusic` (`field/battle_music.c`), and link battles keep lobby
   music. Normal fights play `MUS_BATTLE_ON_THE_SEA` while sailing before the
   ship gains wings, or pick the standard battle theme from whoever leads the
   front row (`MUS_BATTLE_THE_LOST_AGE` with Felix, `MUS_BATTLE_THE_BROKEN_SEAL`
@@ -120,6 +120,6 @@ IWRAM mixer in `system/mixer_render.s`, where it shares the system library's
   Folder inventory of all ~3,400 PNGs and `.tsv` tables, monster strips, and
   `ags-graphics` build details.
 - **[Audio engine & assets (`games/tla/src/sound/`)](../../games/tla/src/sound/README.md):**
-  `sound_play.c`, `sound_test.c`, `sounds.h`, `music_rules.s`,
-  `EncounterBattleMusic`, the 528-sample/frame mixer, TLA's `sdk/sound/`
+  `sound.c`, `sound_test.c`, `sounds.h`, `music_rules.s`,
+  `EncounterBattleMusic`, the 528-sample/frame mixer, TLA's `sound/sdk/`
   overrides, and MIDI and WAV sources.

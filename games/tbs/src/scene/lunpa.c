@@ -184,7 +184,9 @@ enum
     SPARKLE_SCALE_Y = toFIXED(3) / 2
 };
 
-// Where Retreat at the gates sends the party (MAIN_ROUTINE_STATE.retreatEntrance).
+// Where Retreat at the gates sends the party (MAIN_ROUTINE_STATE.retreatEntrance). XXX: which
+// scene's entrance 10 this is; the retreatScene in force on arrival, or a Retreat cast at the
+// gates, would settle it.
 enum
 {
     GATE_RETREAT_ENTRANCE = 10

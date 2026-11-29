@@ -337,6 +337,8 @@ static void scLemurianShipSetSail(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
+    // XXX: what row 0's ground makes of the first row of the Black Orb's spot, (18, 12) to
+    // (20, 12); the behavior of those metatiles before and after would settle it.
     fdMapGridCopyMetatileAttributes(18, 0, 3, 1, 18, 12);
     // Garet, Mia and Ivan step out around the leader, and they say how much has happened.
     fdScriptSetMessageId(MsgFieldLooksLikeFinally);

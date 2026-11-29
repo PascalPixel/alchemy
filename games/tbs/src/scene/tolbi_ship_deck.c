@@ -2360,6 +2360,9 @@ static void scTolbiShipDeckChooseOarStrokes(void)
             *mode = OAR_STROKE_STEADY;
         mode++;
     }
+    // The strokes just given are overwritten at once: the first two oars on the west side take the
+    // first and third seats, the first two on the east side the second and fourth, and the rest
+    // swing steadily.
     if (scTolbiShipDeckGetRowerAtSeat(0) != 0)
         OarStroke[0] = scTolbiShipDeckGetSeatStroke(0);
     else
@@ -2570,8 +2573,8 @@ static void scTolbiShipDeckRestOars(void)
     scTolbiShipDeckSwingOar(ACTOR_FIRST_OAR + 7, 7, OAR_SWING_AT_REST | OAR_SWING_MIRRORED);
 }
 
-// Redraws a block of the deck's metatiles and attributes, as it is whenever the ship has left the
-// Kalay dock.
+// Takes in the gangplank to the Kalay dock on the east side, once the ship has left it: its
+// metatiles are drawn over with sea and its ground walled off.
 static void scTolbiShipDeckCopyUnderwayMetatiles(void)
 {
     fdMapGridCopyMetatilesTo(78, 39, 78, 40, 5, 1);
@@ -2581,7 +2584,7 @@ static void scTolbiShipDeckCopyUnderwayMetatiles(void)
     fdMapGridCopyMetatileAttributes(17, 38, 5, 2, 17, 40);
 }
 
-// Redraws two more blocks of metatiles, as they are at anchor.
+// Lays the gangplank on the west side, at anchor off the island and at Tolbi, and opens its ground.
 static void scTolbiShipDeckCopyAnchoredMetatiles(void)
 {
     fdMapGridCopyMetatilesTo(66, 61, 64, 40, 5, 4);

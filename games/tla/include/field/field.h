@@ -241,7 +241,7 @@ typedef struct TIGHTROPE_NODE
     Sint32                 x;
     Sint32                 y;
     Sint32                 z;
-    Sint8                  kind; // 0 while free; 1 a node the leader can step onto; 2 coiled
+    Sint8                  kind; // ROPE_NODE_KIND
     Sint8                  slot; // the tightrope's index plus one while it is thrown, else 0
     Uint8                  unusedAfterSlot[2]; // no code names it
     ANIMATION_SPR_PART     sprite;
@@ -270,8 +270,8 @@ typedef struct TIGHTROPE_SLOT
 // The tightropes' state (HEAP_SLOT_TIGHTROPE).
 typedef struct TIGHTROPE_WORK
 {
-    ACTOR
-    *recoilFrom;              // the posts fdTightropeUntie gives fdTightropeRecoil
+    // The posts fdTightropeUntie gives fdTightropeRecoil.
+    ACTOR         *recoilFrom;
     ACTOR         *recoilTo;
     Sint32         vramEntry; // the nodes' picture
     TIGHTROPE_SLOT slots[ROPE_SLOT_COUNT];
@@ -342,16 +342,14 @@ typedef struct LINE_SCROLL_STATE
     Uint8     mode;            // set at the start; not read by name
     Uint16    frame;           // ticks built so far, added to BG3's y for the wave's phase
     Uint8     unused[4];       // zeroed with the block; nothing reads or writes it
-    FIXED     frequencyX;      // phase per tick and per BG3 row, 16.16 wave table
-                               // entries
-    FIXED     frequencyY;      // phase per tick and per BG3 row, 16.16 wave table
-                               // entries
-    FIXED     stepX;           // 16.16 wave table entries a scanline, 256 a cycle
-    FIXED     stepY;           // 16.16 wave table entries a scanline, 256 a cycle
-    FIXED
-    ampX;                      // 16.16 scale on the sine entry, which is then divided by 256
-    FIXED
-    ampY;                      // 16.16 scale on the sine entry, which is then divided by 256
+    // The wave's phase per tick and per BG3 row, and per scanline, in 16.16 wave table entries,
+    // 256 a cycle; and its size, a 16.16 scale on the sine entry, which is then divided by 256.
+    FIXED     frequencyX;
+    FIXED     frequencyY;
+    FIXED     stepX;
+    FIXED     stepY;
+    FIXED     ampX;
+    FIXED     ampY;
 } LINE_SCROLL_STATE;
 
 // ROPE_NODE.kind and TIGHTROPE_NODE.kind.

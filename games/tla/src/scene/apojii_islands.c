@@ -147,6 +147,15 @@ typedef struct METATILE_MARKER
     Uint32 oam[3];
 } METATILE_MARKER;
 
+// A marker's states: none, shown over its metatile, and one nothing here sets, which the drawing
+// keeps above the lowest priority (it is aqua_rock_inside.c's water pillar on an actor).
+enum
+{
+    METATILE_MARKER_NONE,
+    METATILE_MARKER_SHOWN,
+    METATILE_MARKER_ON_ACTOR
+};
+
 // scApojiiIslandsDrawMetatileMarkers's table: the markers' VRAM cache entry and the markers.
 typedef struct METATILE_MARKER_SET
 {
@@ -585,7 +594,7 @@ void scApojiiIslandsScatterWeeds(void)
 
 // Cyclone on the clump of weeds south of the Aqua Stone, at metatile (23, 23), blows it away and
 // uncovers the Herb buried there.
-DEFINE_SCATTER_WEEDS_OVER_TREASURE(ApojiiIslandsScatterWeedsOverHerb,
+DEFINE_SCATTER_WEEDS_OVER_TREASURE(scApojiiIslandsScatterWeedsOverHerb,
                                    68,
                                    4,
                                    38,
@@ -597,7 +606,7 @@ DEFINE_SCATTER_WEEDS_OVER_TREASURE(ApojiiIslandsScatterWeedsOverHerb,
 
 // Cyclone on the clump of weeds in the village's south-east corner, at metatile (37, 25), blows it
 // away and uncovers the Mint buried there.
-DEFINE_SCATTER_WEEDS_OVER_TREASURE(ApojiiIslandsScatterWeedsOverMint,
+DEFINE_SCATTER_WEEDS_OVER_TREASURE(scApojiiIslandsScatterWeedsOverMint,
                                    68,
                                    4,
                                    38,
@@ -737,8 +746,8 @@ void scApojiiIslandsTalkToInnkeeper(Sint32 actor)
     fdScriptEnd();
 }
 
-// The inn worker asks whether the party are the warriors who came in the boat, and answers the yes
-// or the no.
+// The old woman at the inn asks whether the party are the warriors who came in the boat, and
+// answers the yes or the no.
 void scApojiiIslandsAskAboutWarriors(Sint32 actor)
 {
     Sint32 msg;
@@ -1018,13 +1027,13 @@ void scApojiiIslandsDrawMetatileMarkers(void)
     record = ApojiiIslandsMetatileMarkers.markers;
     for (i = METATILE_MARKERS - 1; i >= 0; i--, record++)
     {
-        if (record->state != 0)
+        if (record->state != METATILE_MARKER_NONE)
         {
             Sint32  dx      = record->x - viewX;
             Sint32  height  = record->y - viewY;
             Sint32  z       = record->z - viewZ - viewY;
             Sint32  dy      = z - height;
-            Sint32  palette = record->y == record->rest && record->state != 2
+            Sint32  palette = record->y == record->rest && record->state != METATILE_MARKER_ON_ACTOR
                                 ? OBJ_PALETTE(STONE_SPRITE_PALETTE) | OBJ_PRIORITY(3)
                                 : OBJ_PALETTE(STONE_SPRITE_PALETTE) | OBJ_PRIORITY(2);
             Sint32  y       = FIXEDtoINT(dy);
@@ -1035,13 +1044,13 @@ void scApojiiIslandsDrawMetatileMarkers(void)
             Sint32  flip, kind, picture;
             Uint32 *attribute;
 
+            // A marker off the screen is not drawn.
             if ((Uint32)(x + 7) > 334)
                 continue;
             if ((Uint32)(y + 39) > 286)
                 continue;
             left                  &= OBJ_X_MASK;
-            // FAKEMATCH(dead): a self-update of RamHeapSlots->mapGrid after
-            // * left's mask.
+            // FAKEMATCH(dead): a self-update of RamHeapSlots->mapGrid after left's mask.
             RamHeapSlots->mapGrid += 0;
             top                   &= OBJ_Y_MASK;
             attribute              = record->oam;
@@ -1080,15 +1089,14 @@ void scApojiiIslandsAddMetatileMarkers(Uint32 base, Sint32 level, Sint32 restLev
     MAP_METATILE        *metatiles = fdMapGridGetLayer(MAPGRID_LAYER_MIDDLE)->metatiles;
     Sint32               left      = fdMapGridGetLayer(MAPGRID_LAYER_GROUND)->offsetX + map->minX;
     Sint32               top       = fdMapGridGetLayer(MAPGRID_LAYER_GROUND)->offsetY + map->minZ;
-    // FAKEMATCH(temporary): markers, a pointer standing in for
-
-    // ApojiiIslandsMetatileMarkers's address; as the table by name.
+    // FAKEMATCH(temporary): markers, a pointer standing in for ApojiiIslandsMetatileMarkers's
+    // address; as the table by name.
     METATILE_MARKER_SET *markers   = &ApojiiIslandsMetatileMarkers;
     Sint32               width     = FIELD_METATILE(map->maxX - map->minX);
     Sint32               height    = FIELD_METATILE(map->maxZ - map->minZ);
     METATILE_MARKER     *entry     = &markers->markers[markers->count];
-    // FAKEMATCH(temporary): slot, a pointer standing in for the marked shape's
-    // * entry; as the entry written through its cast address.
+    // FAKEMATCH(temporary): slot, a pointer standing in for the marked shape's entry; as the entry
+    // written through its cast address.
     Sint32              *slot      = (Sint32 *)(MapGridShapes + MAP_SHAPE_MARKED * 4);
     Sint32               origin    = (FIELD_METATILE(map->minZ) << 7) + FIELD_METATILE(map->minX);
     MAP_METATILE        *metatile;
@@ -1110,7 +1118,7 @@ void scApojiiIslandsAddMetatileMarkers(Uint32 base, Sint32 level, Sint32 restLev
                 entry->rest  = restLevel * toFIXED(8);
                 entry->y     = level * toFIXED(8);
                 entry->kind  = value - base;
-                entry->state = 1;
+                entry->state = METATILE_MARKER_SHOWN;
                 entry++;
                 markers->count++;
                 {
@@ -1151,7 +1159,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The cautious mother paces her house: a step east and up to the north wall, a pause, then back to her place, a pause.
+// The cautious mother paces her house: a step east and up to the north wall, a pause, then back to
+// her place, a pause.
 Sint32 ApojiiIslandsPaceScript[] = {
     SC_SET(SW_COLLISION, PACER_COLLISION),
     SC_ACCELERATION(0.2),
@@ -1307,8 +1316,8 @@ CUE ApojiiIslandsVillageCues[] = {
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsPauseSeaColors)},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsResumeSeaColors)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_WEEDS, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsScatterWeeds)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_WEEDS_OVER_HERB, CONDITION_ALWAYS, SCRIPT_REF(ApojiiIslandsScatterWeedsOverHerb)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_WEEDS_OVER_MINT, CONDITION_ALWAYS, SCRIPT_REF(ApojiiIslandsScatterWeedsOverMint)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_WEEDS_OVER_HERB, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsScatterWeedsOverHerb)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_WEEDS_OVER_MINT, CONDITION_ALWAYS, SCRIPT_REF(scApojiiIslandsScatterWeedsOverMint)},
     {CUE_TABLE_END},
 };
 
@@ -1347,7 +1356,9 @@ CUE ApojiiIslandsShopsCues[] = {
     {CUE_TABLE_END},
 };
 
-// Haze's islet's ways into the water, its ledge, Haze, Lash on the rope and Cyclone on the weeds. Each way down into the water to the cave is the metatile behaviour of the exit it leaves by, which scLeaderSinkAway takes.
+// Haze's islet's ways into the water, its ledge, Haze, Lash on the rope and Cyclone on the weeds.
+// Each way down into the water to the cave is the metatile behaviour of the exit it leaves by,
+// which scLeaderSinkAway takes.
 CUE ApojiiIslandsHazeCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_NORTH},
     {CUE_EXIT, 2, CONDITION_ALWAYS, APOJII_ISLANDS_HAZE_TO_APOJII_ISLANDS_SOUTH},

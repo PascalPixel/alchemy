@@ -9,6 +9,7 @@
 #include "macros.h"
 #include "edition.h"
 #include "window/stubs.h"
+#include "window/window.h"
 
 // A whole turn of an OAM entry's 9-bit x and 8-bit y. OBJ_POSITION keeps only those bits, so a
 // place plus a turn is the same place; the dice game writes its sprites' places so, which keeps the
@@ -431,8 +432,39 @@ typedef enum SUPER_LUCKY_DICE_STATE
         }                                                                                          \
     }
 
-// Runs Super Lucky Dice until the player quits or cannot afford a throw. Each throw costs ten coins
-// per level of the party's average.
+// A window of the game's: it opens at once, with no zoom.
+#define DICE_WINDOW_FLAGS (WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD)
+
+// What a throw costs: ten coins per level of the party's average.
+#define DICE_BET()        (gmPartyGetAverageLevelStub() * DICE_BET_PER_LEVEL)
+
+// fdSuperLuckyDiceRun's redraws of the bet and the coins, its help window's Throw and Quit buttons,
+// and the glowing and dimmed choice in a pair.
+#define SHOW_BET()                                                                                 \
+    mnTextDrawNumberInWindowStub(bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5)
+#define SHOW_COINS()                                                                               \
+    mnTextDrawNumberInWindowStub(                                                                  \
+        MainRoutineStateWork.coins, DICE_COIN_DIGITS, (Sint32)sprites->coinsWindow, 0, 0)
+// clang-format off
+#define OPEN_THROW_HELP()                                                                          \
+    window = mnWindowCreateStub(SUPER_LUCKY_DICE_HELP_WINDOW_X, 16,                                \
+                                SUPER_LUCKY_DICE_HELP_WINDOW_WIDTH, 4, DICE_WINDOW_FLAGS);         \
+    sprites->helpWindow = window;                                                                  \
+    mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameThrow, window, 0, 0);                         \
+    mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameThrow + 1, sprites->helpWindow, 0, 8)
+// clang-format on
+#define GLOW_PALETTE(palette)                                                                      \
+    fdSuperLuckyDiceBrightenColors(spritePalette + (palette) * PALETTE_COLORS,                     \
+                                   (Uint16 *)&OBJ_PLTT_COLOR(palette, 0),                          \
+                                   PALETTE_COLORS,                                                 \
+                                   timer * (TRIG_TURN / 16))
+#define DIM_PALETTE(palette)                                                                       \
+    fdSuperLuckyDiceScaleRGB555Buffer(spritePalette + (palette) * PALETTE_COLORS,                  \
+                                      (Uint16 *)&OBJ_PLTT_COLOR(palette, 0),                       \
+                                      toFIXED(1) / 2,                                              \
+                                      PALETTE_COLORS)
+
+// Runs Super Lucky Dice until the player quits or cannot afford a throw (DICE_BET).
 void fdSuperLuckyDiceRun(void)
 {
     Uint16         bgPalette[BG_PLTT_COLORS];
@@ -656,27 +688,21 @@ void fdSuperLuckyDiceRun(void)
     }
 
     mnWindowSystemInitFieldStub();
-    window               = mnWindowCreateStub(COIN_WINDOW_X, 0, COIN_WINDOW_WIDTH, 3, 6);
+    window = mnWindowCreateStub(COIN_WINDOW_X, 0, COIN_WINDOW_WIDTH, 3, DICE_WINDOW_FLAGS);
     sprites->coinsWindow = window;
     mnTextDrawMessageAsTilesStub((Sint32)&MsgLuckyDiceCoins, window, COIN_TEXT_X, 0);
-    mnTextDrawNumberInWindowStub(
-        MainRoutineStateWork.coins, DICE_COIN_DIGITS, (Sint32)sprites->coinsWindow, 0, 0);
-    window             = mnWindowCreateStub(BET_WINDOW_X, 3, BET_WINDOW_WIDTH, 3, 6);
+    SHOW_COINS();
+    window = mnWindowCreateStub(BET_WINDOW_X, 3, BET_WINDOW_WIDTH, 3, DICE_WINDOW_FLAGS);
     sprites->betWindow = window;
     // "Bet", the message before.
     mnTextDrawMessageAsTilesStub((Sint32)&MsgLuckyDiceCoins - 1, window, 0, 0);
-    window = mnWindowCreateStub(
-        SUPER_LUCKY_DICE_HELP_WINDOW_X, 16, SUPER_LUCKY_DICE_HELP_WINDOW_WIDTH, 4, 6);
-    sprites->helpWindow = window;
-    // The Throw and Quit buttons.
-    mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameThrow, window, 0, 0);
-    mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameThrow + 1, sprites->helpWindow, 0, 8);
-    bet = gmPartyGetAverageLevelStub() * DICE_BET_PER_LEVEL;
+    OPEN_THROW_HELP();
+    bet = DICE_BET();
 #if !SUPER_LUCKY_DICE_NO_FIRST_BET_CLAMP
     if ((Uint32)bet > MainRoutineStateWork.coins)
         bet = MainRoutineStateWork.coins;
 #endif
-    mnTextDrawNumberInWindowStub(bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5);
+    SHOW_BET();
     sySoundPlayStub(MUS_SUPER_LUCKY_DICE);
 
     frame = 0;
@@ -697,8 +723,7 @@ void fdSuperLuckyDiceRun(void)
         {
             if (frame > 17)
             {
-                if (MainRoutineStateWork.coins
-                    < (Uint32)(gmPartyGetAverageLevelStub() * DICE_BET_PER_LEVEL))
+                if (MainRoutineStateWork.coins < (Uint32)(DICE_BET()))
                 {
                     mnWindowCloseStub(sprites->helpWindow, 1);
                     break;
@@ -715,23 +740,17 @@ void fdSuperLuckyDiceRun(void)
                     mnWindowCloseStub(sprites->helpWindow, 1);
                     sySoundPlayStub(SE_LUCKY_DICE_THROW);
                     DICE_GAME_THROW(dice, spinRate);
-                    bet = gmPartyGetAverageLevelStub() * DICE_BET_PER_LEVEL;
+                    bet = DICE_BET();
                     if ((Uint32)bet > MainRoutineStateWork.coins)
                         bet = MainRoutineStateWork.coins;
-                    mnTextDrawNumberInWindowStub(
-                        bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5);
+                    SHOW_BET();
                     gmPartyAdjustCoinsStub(-bet);
-                    mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
-                                                 DICE_COIN_DIGITS,
-                                                 (Sint32)sprites->coinsWindow,
-                                                 0,
-                                                 0);
+                    SHOW_COINS();
                     state = SUPER_LUCKY_DICE_ROLL;
                     timer = 0;
                     slide = 0;
-                    bet   = gmPartyGetAverageLevelStub() * DICE_BET_PER_LEVEL;
-                    mnTextDrawNumberInWindowStub(
-                        bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5);
+                    bet   = DICE_BET();
+                    SHOW_BET();
                 }
             }
         }
@@ -761,15 +780,7 @@ void fdSuperLuckyDiceRun(void)
                 else
                 {
                     mnWindowCloseStub(sprites->helpWindow, 1);
-                    window              = mnWindowCreateStub(SUPER_LUCKY_DICE_HELP_WINDOW_X,
-                                                16,
-                                                SUPER_LUCKY_DICE_HELP_WINDOW_WIDTH,
-                                                4,
-                                                6);
-                    sprites->helpWindow = window;
-                    mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameThrow, window, 0, 0);
-                    mnTextDrawMessageAsTilesStub(
-                        (Sint32)&MsgDiceGameThrow + 1, sprites->helpWindow, 0, 8);
+                    OPEN_THROW_HELP();
                     sySoundPlayStub(SE_MENU_CANCEL);
                     state = SUPER_LUCKY_DICE_THROW;
                     // BUG: the hi-lo game and its total are kept, so the next throw, its bet paid
@@ -791,17 +802,12 @@ void fdSuperLuckyDiceRun(void)
                 // only after a win.
                 if (hiLoGame == 0)
                 {
-                    bet = gmPartyGetAverageLevelStub() * DICE_BET_PER_LEVEL;
+                    bet = DICE_BET();
                     if ((Uint32)bet > MainRoutineStateWork.coins)
                         bet = MainRoutineStateWork.coins;
-                    mnTextDrawNumberInWindowStub(
-                        bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5);
+                    SHOW_BET();
                     gmPartyAdjustCoinsStub(-bet);
-                    mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
-                                                 DICE_COIN_DIGITS,
-                                                 (Sint32)sprites->coinsWindow,
-                                                 0,
-                                                 0);
+                    SHOW_COINS();
                 }
             }
             else
@@ -852,49 +858,17 @@ void fdSuperLuckyDiceRun(void)
             }
             if (lower == 0)
             {
-                fdSuperLuckyDiceBrightenColors(
-                    spritePalette + DICE_PALETTE_RELOADED_A * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_A, 0),
-                    PALETTE_COLORS,
-                    timer * (TRIG_TURN / 16));
-                fdSuperLuckyDiceScaleRGB555Buffer(
-                    spritePalette + DICE_PALETTE_RELOADED_B * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_B, 0),
-                    toFIXED(1) / 2,
-                    PALETTE_COLORS);
-                fdSuperLuckyDiceBrightenColors(
-                    spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
-                    PALETTE_COLORS,
-                    timer * (TRIG_TURN / 16));
-                fdSuperLuckyDiceScaleRGB555Buffer(
-                    spritePalette + DICE_PALETTE_RELOADED_D * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
-                    toFIXED(1) / 2,
-                    PALETTE_COLORS);
+                GLOW_PALETTE(DICE_PALETTE_RELOADED_A);
+                DIM_PALETTE(DICE_PALETTE_RELOADED_B);
+                GLOW_PALETTE(DICE_PALETTE_RELOADED_C);
+                DIM_PALETTE(DICE_PALETTE_RELOADED_D);
             }
             else
             {
-                fdSuperLuckyDiceBrightenColors(
-                    spritePalette + DICE_PALETTE_RELOADED_B * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_B, 0),
-                    PALETTE_COLORS,
-                    timer * (TRIG_TURN / 16));
-                fdSuperLuckyDiceScaleRGB555Buffer(
-                    spritePalette + DICE_PALETTE_RELOADED_A * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_A, 0),
-                    toFIXED(1) / 2,
-                    PALETTE_COLORS);
-                fdSuperLuckyDiceBrightenColors(
-                    spritePalette + DICE_PALETTE_RELOADED_D * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
-                    PALETTE_COLORS,
-                    timer * (TRIG_TURN / 16));
-                fdSuperLuckyDiceScaleRGB555Buffer(
-                    spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
-                    toFIXED(1) / 2,
-                    PALETTE_COLORS);
+                GLOW_PALETTE(DICE_PALETTE_RELOADED_B);
+                DIM_PALETTE(DICE_PALETTE_RELOADED_A);
+                GLOW_PALETTE(DICE_PALETTE_RELOADED_D);
+                DIM_PALETTE(DICE_PALETTE_RELOADED_C);
             }
         }
         else if (state == SUPER_LUCKY_DICE_ROLL)
@@ -1093,8 +1067,7 @@ void fdSuperLuckyDiceRun(void)
                         bet *= multiplier;
                     else
                         bet <<= 1;
-                    mnTextDrawNumberInWindowStub(
-                        bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5);
+                    SHOW_BET();
                     multiplier <<= 1;
                     if (hiLoGame == DICE_FINAL_GAME)
                     {
@@ -1108,7 +1081,7 @@ void fdSuperLuckyDiceRun(void)
                         state               = SUPER_LUCKY_DICE_DOUBLE_UP;
                         loadPictures        = DICE_PICTURES_DOUBLE_UP;
                         cashOut             = 0;
-                        window              = mnWindowCreateStub(4, 16, 20, 4, 6);
+                        window              = mnWindowCreateStub(4, 16, 20, 4, DICE_WINDOW_FLAGS);
                         sprites->helpWindow = window;
                         mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameDoubleUp, window, 0, 0);
                     }
@@ -1119,21 +1092,12 @@ void fdSuperLuckyDiceRun(void)
                 {
                     target   = DICE_MIDDLE_TOTAL;
                     hiLoGame = 0;
-                    bet      = gmPartyGetAverageLevelStub() * DICE_BET_PER_LEVEL;
-                    mnTextDrawNumberInWindowStub(
-                        bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5);
+                    bet      = DICE_BET();
+                    SHOW_BET();
                     multiplier = 0;
                     sySoundPlayStub(MUS_SUPER_LUCKY_DICE);
-                    state               = SUPER_LUCKY_DICE_THROW;
-                    window              = mnWindowCreateStub(SUPER_LUCKY_DICE_HELP_WINDOW_X,
-                                                16,
-                                                SUPER_LUCKY_DICE_HELP_WINDOW_WIDTH,
-                                                4,
-                                                6);
-                    sprites->helpWindow = window;
-                    mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameThrow, window, 0, 0);
-                    mnTextDrawMessageAsTilesStub(
-                        (Sint32)&MsgDiceGameThrow + 1, sprites->helpWindow, 0, 8);
+                    state = SUPER_LUCKY_DICE_THROW;
+                    OPEN_THROW_HELP();
                     slide        = 0;
                     timer        = 0;
                     loadPictures = DICE_PICTURES_HIGHER_LOWER;
@@ -1160,7 +1124,7 @@ void fdSuperLuckyDiceRun(void)
                                             16,
                                             digits + WINNINGS_WINDOW_MARGIN,
                                             3,
-                                            6);
+                                            DICE_WINDOW_FLAGS);
                 sprites->helpWindow = window;
                 mnTextDrawMessageAsTilesStub((Sint32)&MsgLuckyDiceWinnings, window, 0, 0);
                 mnTextDrawMessageAsTilesStub((Sint32)&MsgLuckyDiceWinnings - 1,
@@ -1177,31 +1141,18 @@ void fdSuperLuckyDiceRun(void)
                     mnWindowCloseStub(sprites->helpWindow, 1);
                     sySoundPlayStub(MUS_SUPER_LUCKY_DICE);
                     sySoundPlayStub(SE_MENU_CONFIRM);
-                    state               = SUPER_LUCKY_DICE_THROW;
-                    window              = mnWindowCreateStub(SUPER_LUCKY_DICE_HELP_WINDOW_X,
-                                                16,
-                                                SUPER_LUCKY_DICE_HELP_WINDOW_WIDTH,
-                                                4,
-                                                6);
-                    sprites->helpWindow = window;
-                    mnTextDrawMessageAsTilesStub((Sint32)&MsgDiceGameThrow, window, 0, 0);
-                    mnTextDrawMessageAsTilesStub(
-                        (Sint32)&MsgDiceGameThrow + 1, sprites->helpWindow, 0, 8);
+                    state = SUPER_LUCKY_DICE_THROW;
+                    OPEN_THROW_HELP();
                     slide        = 0;
                     timer        = 0;
                     loadPictures = DICE_PICTURES_HIGHER_LOWER;
-                    bet          = gmPartyGetAverageLevelStub() * DICE_BET_PER_LEVEL;
-                    mnTextDrawNumberInWindowStub(
-                        bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5);
+                    bet          = DICE_BET();
+                    SHOW_BET();
                     if (winnings > 0)
                     {
                         sySoundPlayStub(SE_COIN_PAYOUT);
                         gmPartyAdjustCoinsStub(winnings);
-                        mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
-                                                     DICE_COIN_DIGITS,
-                                                     (Sint32)sprites->coinsWindow,
-                                                     0,
-                                                     0);
+                        SHOW_COINS();
                     }
                 }
                 else if (winnings > 0)
@@ -1209,14 +1160,9 @@ void fdSuperLuckyDiceRun(void)
                     if (--winnings == 0)
                         sySoundPlayStub(SE_COIN_PAYOUT);
                     gmPartyAdjustCoinsStub(1);
-                    mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
-                                                 DICE_COIN_DIGITS,
-                                                 (Sint32)sprites->coinsWindow,
-                                                 0,
-                                                 0);
+                    SHOW_COINS();
                     bet--;
-                    mnTextDrawNumberInWindowStub(
-                        bet, DICE_COIN_DIGITS, (Sint32)sprites->betWindow, BET_TEXT_X, 5);
+                    SHOW_BET();
                 }
             }
         }
@@ -1240,7 +1186,8 @@ void fdSuperLuckyDiceRun(void)
                         target = total;
                         hiLoGame++;
                         state  = SUPER_LUCKY_DICE_GUESS;
-                        window = mnWindowCreateStub(RESULT_WINDOW_X, 16, RESULT_WINDOW_WIDTH, 4, 6);
+                        window = mnWindowCreateStub(
+                            RESULT_WINDOW_X, 16, RESULT_WINDOW_WIDTH, 4, DICE_WINDOW_FLAGS);
                         sprites->helpWindow = window;
                         if (total == DICE_HIGHEST_TOTAL)
                         {
@@ -1286,29 +1233,13 @@ void fdSuperLuckyDiceRun(void)
             }
             if (cashOut == 0)
             {
-                fdSuperLuckyDiceBrightenColors(
-                    spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
-                    PALETTE_COLORS,
-                    timer * (TRIG_TURN / 16));
-                fdSuperLuckyDiceScaleRGB555Buffer(
-                    spritePalette + DICE_PALETTE_RELOADED_D * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
-                    toFIXED(1) / 2,
-                    PALETTE_COLORS);
+                GLOW_PALETTE(DICE_PALETTE_RELOADED_C);
+                DIM_PALETTE(DICE_PALETTE_RELOADED_D);
             }
             else
             {
-                fdSuperLuckyDiceBrightenColors(
-                    spritePalette + DICE_PALETTE_RELOADED_D * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
-                    PALETTE_COLORS,
-                    timer * (TRIG_TURN / 16));
-                fdSuperLuckyDiceScaleRGB555Buffer(
-                    spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
-                    (Uint16 *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
-                    toFIXED(1) / 2,
-                    PALETTE_COLORS);
+                GLOW_PALETTE(DICE_PALETTE_RELOADED_D);
+                DIM_PALETTE(DICE_PALETTE_RELOADED_C);
             }
         }
 

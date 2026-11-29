@@ -85,6 +85,25 @@ enum
 #define STATUS_ELEMENT_COLUMN(element) ((element) * 4 + 15)
 #define STATUS_ELEMENT_X(element)      (STATUS_ELEMENT_COLUMN(element) * 8)
 
+// The highlight palette, and the first sprite palette into background palettes 0 and 1 for the
+// element icons drawn as window tiles: palette 0, for the highlighted row, takes
+// HIGHLIGHT_PALETTE's WINDOW_BACKGROUND_COLOR as its TEXT_BACKGROUND_COLOR, palette 1
+// WINDOW_PALETTE's (mnStatusScreenShowPsynergyRow).
+static __inline__ void mnStatusScreenLoadIconPalettes(void)
+{
+    mnPaletteLightenHighlight(HIGHLIGHT_PALETTE);
+    syDMAXCopy((void *)OBJ_PLTT, (void *)BG_PLTT, DMA_COPY_HALFWORDS(16), REG_DMA3);
+    syDMAXCopy((void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, WINDOW_BACKGROUND_COLOR),
+               (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
+               DMA_COPY_HALFWORDS(1),
+               REG_DMA3);
+    syDMAXCopy((void *)OBJ_PLTT, (void *)&BG_PLTT_COLOR(1, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
+    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+               (void *)&BG_PLTT_COLOR(1, TEXT_BACKGROUND_COLOR),
+               DMA_COPY_HALFWORDS(1),
+               REG_DMA3);
+}
+
 // Lets the player choose one party member, over the field (the Colosso scenes use it, through
 // menu.s, and so does the debug test).
 Sint32 mnPartyMemberChooserOpen(void)
@@ -158,21 +177,7 @@ Sint32 mnStatusScreenRun(void)
 #if !STATUS_MENU_EXTRA_TEXT_TILES
     syWordsCopy(tiles, BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES);
 #endif
-    mnPaletteLightenHighlight(HIGHLIGHT_PALETTE);
-    // The first sprite palette into background palettes 0 and 1, for the element icons drawn as
-    // window tiles: palette 0, for the highlighted row, takes HIGHLIGHT_PALETTE's
-    // WINDOW_BACKGROUND_COLOR as its TEXT_BACKGROUND_COLOR, palette 1 WINDOW_PALETTE's
-    // (mnStatusScreenShowPsynergyRow).
-    syDMAXCopy((void *)OBJ_PLTT, (void *)BG_PLTT, DMA_COPY_HALFWORDS(16), REG_DMA3);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
-               REG_DMA3);
-    syDMAXCopy((void *)OBJ_PLTT, (void *)&BG_PLTT_COLOR(1, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(1, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
-               REG_DMA3);
+    mnStatusScreenLoadIconPalettes();
 #if STATUS_MENU_EXTRA_TEXT_TILES
     syWordsCopy(tiles, BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES);
     syWordsFill(BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES, PIXELS_4BPP(3));
@@ -436,19 +441,7 @@ Sint32 mnStatusScreenRunPartyRow(void)
         menu->rowX[rowIndex] = STATUS_FIGURE_X(rowIndex);
         menu->rowY[rowIndex] = STATUS_FIGURE_ROW_Y;
     }
-    // The highlight palette, and the first sprite palette into background palettes 0 and 1, as
-    // mnStatusScreenRun sets them.
-    mnPaletteLightenHighlight(HIGHLIGHT_PALETTE);
-    syDMAXCopy((void *)OBJ_PLTT, (void *)BG_PLTT, DMA_COPY_HALFWORDS(16), REG_DMA3);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
-               REG_DMA3);
-    syDMAXCopy((void *)OBJ_PLTT, (void *)&BG_PLTT_COLOR(1, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(1, TEXT_BACKGROUND_COLOR),
-               DMA_COPY_HALFWORDS(1),
-               REG_DMA3);
+    mnStatusScreenLoadIconPalettes();
     while (!gmFlagGetStub(FLAG_MENU_START_PRESSED))
     {
         if (redraw)
@@ -552,38 +545,36 @@ Sint32 mnStatusScreenRunPartyRow(void)
 // showing their status and Psynergy icons; A chooses and B backs out.
 Sint32 mnPartyMemberChooserChooseMember(void)
 {
-    PSYNERGY_MENU_STATE *menu        = MenuState;
-    Sint32               memberIndex = menu->tabIndex[0];
-    Sint32               memberCount = menu->tabCounts[0];
-    Bool                 redraw      = TRUE;
-    Sint32               page        = menu->flags;
-    Sint32               result;
-    Sint32               rowIndex;
+    STAT_SCREEN_STATE *menu        = MenuState;
+    Sint32             memberIndex = menu->memberIndex[0];
+    Sint32             memberCount = menu->memberCount[0];
+    Bool               redraw      = TRUE;
+    Sint32             page        = menu->page;
+    Sint32             result;
+    Sint32             rowIndex;
 
-    gmUnitGetStub(menu->memberTable[memberIndex]);
-    mnWindowSpriteRedrawSavedRectStub(menu->msgWindow);
-    mnTextDrawMessageAsTilesStub(MsgChooseCharacter, menu->msgWindow, 0, 0);
-    mnTextDrawMessageAsTilesStub(MsgChooseCharacter + 1, menu->msgWindow, 0, 16);
+    gmUnitGetStub(menu->memberIds[memberIndex]);
+    mnWindowSpriteRedrawSavedRectStub(menu->selectorWindow);
+    mnTextDrawMessageAsTilesStub(MsgChooseCharacter, menu->selectorWindow, 0, 0);
+    mnTextDrawMessageAsTilesStub(MsgChooseCharacter + 1, menu->selectorWindow, 0, 16);
     for (;;)
     {
         if (redraw)
         {
             redraw      = FALSE;
             memberIndex = (memberIndex + memberCount) % memberCount;
-            gmUnitGetStub(menu->memberTable[memberIndex]);
+            gmUnitGetStub(menu->memberIds[memberIndex]);
             page = (page + 3) % 3;
-            mnStatusScreenShowMemberStatus(menu->memberTable[memberIndex], page);
-            mnReloadMemberPortrait(menu, menu->memberTable[memberIndex]);
+            mnStatusScreenShowMemberStatus(menu->memberIds[memberIndex], page);
+            mnReloadMemberPortrait(menu, menu->memberIds[memberIndex]);
             for (rowIndex = 0; rowIndex < STATUS_MEMBER_FIGURE_COUNT; rowIndex++)
-                menu->rowPositions[rowIndex] = MENU_MEMBER_Y;
-            menu->rowPositions[memberIndex] = MENU_MEMBER_RAISED_Y;
-            menu->psynergyCount =
-                mnPsynergyMenuCollectActions(gmUnitGetStub(menu->memberTable[memberIndex]),
-                                             (Uint16 *)menu->psynergies,
-                                             PSYNERGY_LIST_ALL);
-            mnPsynergyMenuDrawPsynergyIcons(menu->psynergies);
+                menu->memberY[rowIndex] = MENU_MEMBER_Y;
+            menu->memberY[memberIndex] = MENU_MEMBER_RAISED_Y;
+            menu->entryCount           = mnPsynergyMenuCollectActions(
+                gmUnitGetStub(menu->memberIds[memberIndex]), menu->entries, PSYNERGY_LIST_ALL);
+            mnPsynergyMenuDrawPsynergyIcons(menu->entries);
             mnPlaceEntryIconsInGrid(96, 96, 8);
-            mnHideEmptyEntryIcons(menu->psynergies);
+            mnHideEmptyEntryIcons(menu->entries);
         }
         mnCursorPos(MENU_MEMBER_CURSOR_X(memberIndex), 16);
         sySynch(1);
@@ -618,9 +609,9 @@ Sint32 mnPartyMemberChooserChooseMember(void)
             }
         }
     }
-    menu->tabIndex[0]    = memberIndex;
-    menu->selectedMember = menu->memberTable[memberIndex];
-    menu->memberIds[0]   = menu->memberTable[memberIndex];
+    menu->memberIndex[0] = memberIndex;
+    menu->selectedMember = menu->memberIds[memberIndex];
+    menu->selectedIds[0] = menu->memberIds[memberIndex];
     return result;
 }
 
@@ -1589,7 +1580,12 @@ Sint32 mnStatusScreenDrawPsynergyPage(WINDOW *window, Sint32 unused, const PAGED
 
 // The Status menu's Psynergy page: the party member's Psynergy, STATUS_LIST_PAGE_ROWS to a page,
 // each with its PP cost and range icon; the cursor's Psynergy is described in the info window with
-// where it can be used.
+// where it can be used. The page lists and draws the Psynergy with the Psynergy menu's own routines
+// and keeps each party member's row in selectedIndexByMember, which lies past STAT_SCREEN_STATE's
+// end, so it and its helpers read the state as PSYNERGY_MENU_STATE. There tabIndex, tabCounts,
+// memberTable, memberCount and memberIds are STAT_SCREEN_STATE's memberIndex, memberCount,
+// memberIds, partyCount and selectedIds, and infoWindow and msgWindow its helpWindow and
+// selectorWindow.
 Sint32 mnStatusScreenRunPsynergyPage(void)
 {
 
@@ -1609,7 +1605,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
     mnBuildPatternTiles();
     mnWindowSpriteRedrawSavedRectStub(menu->msgWindow);
     mnWindowUpdateOrCreate(&menu->infoWindow, 0, 0, 30, 5, WINDOW_FLAG_INSTANT);
-    // slotY is STAT_SCREEN_STATE's rowY: the four Djinn figures go above the screen while this page
+    // The four Djinn figures (slotY, STAT_SCREEN_STATE's rowY) go above the screen while this page
     // is up, until the party member row or the status page puts them back.
     for (iconIndex = 0; iconIndex < ELEMENT_COUNT; iconIndex++)
         menu->slotY[iconIndex] = STATUS_FIGURE_ABOVE_SCREEN_Y;

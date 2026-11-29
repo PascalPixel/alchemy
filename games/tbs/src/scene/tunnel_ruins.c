@@ -15,7 +15,8 @@
 //   hop across their tops past a wall. Beyond, a room of stone columns in a
 //   pit gets one more column for each route opened. One route goes by a
 //   second pair of pillars and a room where Whirlwind blows ivy off a small
-//   pillar, then by the balance and its carved stones to the Oracle's Robe.
+//   pillar (the small pillars' room, WHIRLWIND_ROOM in its entrances' names),
+//   then by the balance and its carved stones to the Oracle's Robe.
 //   The other goes by a room of two pillars that sink onto water crests,
 //   raising stepping stones from a pit, to the Asura's Armor.
 // - TunnelRuinsLadyStatues (SceneIdTunnelRuinsLadyStatues) holds the rest:
@@ -55,9 +56,9 @@
 // The rest keep scene flags, which mean different things in each scene:
 //
 // - TunnelRuinsGreatStatue: the two halves of the ivy over the small pillar
-//   blown away (FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE and _EAST_HALF_GONE),
-// and in the sinking pillars' room, on the same two flags, the two pillars'
-//       Frost targets frozen; and the south-east pillar soaked by Douse.
+//   blown away (FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE and _EAST_HALF_GONE);
+//   in the sinking pillars' room, on the same two flags, the two pillars'
+//   Frost targets frozen; and the south-east pillar soaked by Douse.
 // - TunnelRuinsLadyStatues: the carved stones set on the balance
 //   (FLAG_TUNNEL_RUINS_FIRST_STONE_SET on), and the Douse pillar soaked and
 //   its Frost target frozen.
@@ -247,6 +248,15 @@ enum
     TREASURE_SPOT_ASURAS_ARMOR
 };
 
+// SPRITE_SINKING_PILLAR's pictures (sinking_pillar.tsv): the grey pillar with its top empty, the
+// same with water filling its top, and only the square of water left once it has sunk.
+enum
+{
+    SINKING_PILLAR_ANIMATION_EMPTY = 1,
+    SINKING_PILLAR_ANIMATION_FULL,
+    SINKING_PILLAR_ANIMATION_SUNK
+};
+
 static UNREAD_RESULT scTunnelRuinsRideStoneBelow(ACTOR *actor);
 static void          scTunnelRuinsUpdateFirstPillarMetatiles(void);
 static void          scTunnelRuinsUpdateSecondPillarMetatiles(void);
@@ -266,7 +276,8 @@ static Sint32 scTunnelRuinsHideLighthouseShadow(ACTOR *actor)
     return 0;
 }
 
-// Later patches land at the metatile's centre. The base release uses the target pixel.
+// Where a hop lands: the target metatile's centre in the editions that fix it, the target pixel
+// itself in the first release.
 static inline Sint32 scTunnelRuinsGetLandingPixel(FIXED coordinate)
 {
 #if JUMP_LANDS_ON_CELL_CENTER
@@ -277,8 +288,8 @@ static inline Sint32 scTunnelRuinsGetLandingPixel(FIXED coordinate)
 }
 
 // Isaac crouches, leaps over the metatile ahead with the jump sound and lands on the target, when
-// that metatile is no wall and the target is clear: across a gap or over a pillar. Returns 1 when
-// there is no hop.
+// that metatile is no wall and the target is clear: across a gap or over a pillar. Returns TRUE
+// when there is no room to hop.
 static Bool scTunnelRuinsHopLeaderTo(FIELD_POS *target)
 {
     ACTOR    *actor            = fdActorGet(ACTOR_PARTY_LEADER);
@@ -324,8 +335,8 @@ static Bool scTunnelRuinsHopLeaderTo(FIELD_POS *target)
 // metatiles on: from the ledge onto a small pillar's top, from top to top, or over a pillar on its
 // walkway in the sinking pillars' room.
 //
-// It also runs from the row of Babi Lighthouse's two grey pillars in the basement (metatiles (44,
-// 19) and (47, 19)).
+// It also runs from the row of Babi Lighthouse's two grey pillars in the basement, metatiles
+// (44, 19) and (47, 19).
 static void scTunnelRuinsHopSouth(void)
 {
     FIELD_POS target;
@@ -396,8 +407,8 @@ static void scTunnelRuinsUpdateGroundMaskLeader(void)
 
 #include "shared/actor_depth.c"
 
-// While Douse rains on a pillar: its two ticks alternate, and every fourth tick a small splash
-// appears on its top.
+// While Douse rains on a pillar it flickers between empty and full every two ticks, and every
+// fourth tick a small splash appears on its top.
 static UNREAD_RESULT scTunnelRuinsSplashDousedPillar(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
@@ -405,9 +416,9 @@ static UNREAD_RESULT scTunnelRuinsSplashDousedPillar(ACTOR *actor)
     FIXED          z;
 
     if (TickCount & 2)
-        fdActorSelectAnimation(actor, 1);
+        fdActorSelectAnimation(actor, SINKING_PILLAR_ANIMATION_EMPTY);
     else
-        fdActorSelectAnimation(actor, 2);
+        fdActorSelectAnimation(actor, SINKING_PILLAR_ANIMATION_FULL);
     if (TickCount & 3)
         RETURN_UNREAD(0);
     options.startScaleX = toFIXED(3) / 10;
@@ -449,7 +460,8 @@ static UNREAD_RESULT scTunnelRuinsFrostTargetFollowsPillar(ACTOR *frostTarget)
     RETURN_UNREAD(0);
 }
 
-// Waits up to 60 ticks for landing, then stops vertical motion at the ground.
+// Waits up to 60 ticks for a carved stone dropping into the pit to reach the ground, and stops it
+// there.
 static void scTunnelRuinsWaitForActorToLand(ACTOR *actor)
 {
     Sint32 remainingTicks = 60;
@@ -597,7 +609,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // Walking into one of the two gold-topped pillars in the room south of the giant statue pushes it a
-// metatile, across their floor (metatiles (9, 38) to (13, 43)).
+// metatile, across their floor (metatiles (9, 38) to (13, 42)).
 //
 // Pushing one east lets Isaac hop from the ledge east of them onto its top and on past the wall.
 static void scTunnelRuinsPushFirstPillars(void)
@@ -626,7 +638,7 @@ static void scTunnelRuinsHopWest(void)
 }
 
 // Walking into one of the second pair of gold-topped pillars, on the route past the small pillars,
-// pushes it a metatile, across their floor (metatiles (28, 30) to (34, 34)).
+// pushes it a metatile, across their floor (metatiles (29, 30) to (34, 34)).
 //
 // With both pushed down and to the west, Isaac can hop onto their tops from the ledge at metatile
 // (27, 33) and cross to the next room.
@@ -789,7 +801,7 @@ static inline void scTunnelRuinsRaiseSteppingStone(Sint32 srcColumn, Sint32 colu
 static void scTunnelRuinsSinkNorthwestPillar(void)
 {
     Uint32         i;
-    ACTOR         *overlay;
+    ACTOR         *floorMask;
     FIXED          effectX;
     FIXED          effectZ;
     EFFECT_OPTIONS options;
@@ -799,7 +811,8 @@ static void scTunnelRuinsSinkNorthwestPillar(void)
         == NORTHWEST_PILLAR_CREST_COLUMN)
     {
         fdScriptWait(30);
-        overlay             = fdActorPrepare(744, 0, 184, SPRITE_CAPPED_PILLAR);
+        // A black mask over the floor south of the pillar hides its foot as it sinks.
+        floorMask           = fdActorPrepare(744, 0, 184, SPRITE_CAPPED_PILLAR);
         // The pillar sinks a pixel every three ticks, raising dust around it.
         options.startScaleX = toFIXED(3) / 5;
         options.startScaleY = toFIXED(3) / 5;
@@ -824,8 +837,8 @@ static void scTunnelRuinsSinkNorthwestPillar(void)
         fdMapGridCopyMetatileAttributes(51, 8, 1, 1, 49, 8);
         fdScriptWait(30);
         fdActorGet(ACTOR_NORTHWEST_SINKING_PILLAR)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-        fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR, 3);
-        fdActorRelease(overlay);
+        fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR, SINKING_PILLAR_ANIMATION_SUNK);
+        fdActorRelease(floorMask);
         fdMapGridCopyMetatileAttributes(45, 4, 1, 1, 46, 8);
         fdActorSetPos(ACTOR_NORTHWEST_PILLAR_FROST_TARGET, 744, 136);
         scTunnelRuinsRaiseSteppingStone(58, 49, 8);
@@ -868,7 +881,7 @@ static void scTunnelRuinsFreezeNorthwestPillarFrostTarget(void)
 static void scTunnelRuinsSinkSoutheastPillar(void)
 {
     Uint32         i;
-    ACTOR         *overlay;
+    ACTOR         *floorMask;
     FIXED          effectX;
     FIXED          effectZ;
     EFFECT_OPTIONS options;
@@ -880,7 +893,7 @@ static void scTunnelRuinsSinkSoutheastPillar(void)
         if (gmFlagGet(FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED) != 0)
         {
             fdScriptWait(30);
-            overlay             = fdActorPrepare(770, 0, 274, SPRITE_CRATE);
+            floorMask           = fdActorPrepare(770, 0, 274, SPRITE_CRATE);
             options.startScaleX = toFIXED(3) / 5;
             options.startScaleY = toFIXED(3) / 5;
             options.palette     = SPRITE_COLOR_WHITE;
@@ -904,8 +917,8 @@ static void scTunnelRuinsSinkSoutheastPillar(void)
             fdMapGridCopyMetatileAttributes(51, 8, 1, 1, 45, 14);
             fdScriptWait(30);
             fdActorGet(ACTOR_SOUTHEAST_SINKING_PILLAR)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-            fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR, 3);
-            fdActorRelease(overlay);
+            fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR, SINKING_PILLAR_ANIMATION_SUNK);
+            fdActorRelease(floorMask);
             fdMapGridCopyMetatileAttributes(45, 4, 1, 1, 48, 14);
             fdActorSetPos(ACTOR_SOUTHEAST_PILLAR_FROST_TARGET, 776, 232);
             scTunnelRuinsRaiseSteppingStone(58, 45, 14);
@@ -1083,6 +1096,7 @@ static void scTunnelRuinsSettleBalance(Sint32 ticks)
     {
         sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
     }
+    // The two platforms and the three carved stones.
     for (i = 0; i < 5; i++)
     {
         if (fdActorGet(i + ACTOR_BALANCE_WEST)->y.fixed / toFIXED(1) < 0
@@ -1107,6 +1121,7 @@ static void scTunnelRuinsDropStoneOnStack(Sint32 actorId)
     FIXED  highestHeight = -toFIXED(80);
     Uint32 i;
 
+    // The two platforms and the three carved stones, besides the one dropping.
     for (i = 0; i <= 4; i++)
     {
         Sint32 candidateId = i + ACTOR_BALANCE_WEST;
@@ -1165,6 +1180,8 @@ static void scTunnelRuinsSetStoneOnBalance(void)
     fdScriptStart();
     for (i = 0; i <= 2; i++)
     {
+        // A stone set down over the pit has dropped behind the floor (sprite priority 3): it falls
+        // out of sight and is gone for this visit.
         if (fdActorGet(i + ACTOR_WEST_CARRY_STONE)->sprite->image.priority == 3
             && fdScriptGetFlag(i + FLAG_TUNNEL_RUINS_FIRST_STONE_SET) == 0)
         {
@@ -1173,6 +1190,7 @@ static void scTunnelRuinsSetStoneOnBalance(void)
             gmFlagSet(i + FLAG_TUNNEL_RUINS_FIRST_STONE_SET);
             break;
         }
+        // A stone set down over the platforms, in map row 9.
         if (FIELD_METATILE(fdActorGet(i + ACTOR_WEST_CARRY_STONE)->z.fixed) == 9
             && gmFlagGet(i + FLAG_TUNNEL_RUINS_FIRST_STONE_SET) == 0)
         {
@@ -1214,6 +1232,7 @@ static void scTunnelRuinsSetStoneOnBalance(void)
             fdCameraMoveTo(168, 8, 184, 1);
             fdCameraWaitForMove();
             scTunnelRuinsDropStoneOnStack(settledIndex + ACTOR_WEST_CARRY_STONE);
+            // A stone on the west platform, in map column 8, weighs it down and raises the east.
             if (FIELD_METATILE(fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->x.fixed) == 8)
             {
                 fdActorGet(ACTOR_BALANCE_WEST)->timer++;
@@ -1490,7 +1509,7 @@ const CUE *scGetCues(void)
 // Isaac can leap onto it.
 //
 // It also runs after a push and on entering the room. The floor's own behaviours are kept in a
-// spare copy at metatiles (73, 38) to (77, 43); the hop square is copied from metatile (2, 36).
+// spare copy at metatiles (73, 38) to (77, 42); the hop square is copied from metatile (2, 36).
 static void scTunnelRuinsUpdateFirstPillarMetatiles(void)
 {
     Sint32 row;
@@ -1510,7 +1529,7 @@ static void scTunnelRuinsUpdateFirstPillarMetatiles(void)
 }
 
 // Nothing visible happens after Move shifts one of the second pair of gold-topped pillars. As for
-// the first pair, the game resets their floor (kept at metatiles (92, 30) to (98, 34)) and makes
+// the first pair, the game resets their floor (kept at metatiles (93, 30) to (98, 34)) and makes
 // each pillar's top a hop square.
 static void scTunnelRuinsUpdateSecondPillarMetatiles(void)
 {
@@ -1531,7 +1550,7 @@ static void scTunnelRuinsUpdateSecondPillarMetatiles(void)
 }
 
 // Nothing visible happens after Move shifts one of the three small pillars. The game resets their
-// floor (kept at metatiles (89, 49) to (96, 56)) and makes each pillar's top a square Isaac can
+// floor (kept at metatiles (89, 49) to (96, 55)) and makes each pillar's top a square Isaac can
 // leap from in any direction.
 static void scTunnelRuinsUpdateSmallPillarMetatiles(void)
 {
@@ -1558,8 +1577,8 @@ static void scTunnelRuinsUpdateSmallPillarMetatiles(void)
                                     FIELD_METATILE(fdActorGet(ACTOR_SMALL_PILLAR_C)->z.fixed));
 }
 
-// Resets the row of Babi Lighthouse's two grey pillars (kept at metatiles (108,
-// 19) to (111, 19)) and makes each pillar's metatile a wall.
+// Resets the row of Babi Lighthouse's two grey pillars (kept at metatiles (108, 19) to (111, 19))
+// and makes each pillar's metatile a wall.
 static void scTunnelRuinsUpdateGreyPillarMetatiles(void)
 {
     fdMapGridCopyMetatileAttributes(108, 19, 4, 1, 44, 19);
@@ -1660,7 +1679,7 @@ Sint32 scInit(void)
             case TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_FROM_COLUMNS_SOUTH:
                 fdActorSetSpriteFlags(fdActorGet(ACTOR_NORTHWEST_SINKING_PILLAR), 0);
                 fdActorSetSpriteFlags(fdActorGet(ACTOR_SOUTHEAST_SINKING_PILLAR), 0);
-                fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR, 2);
+                fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR, SINKING_PILLAR_ANIMATION_FULL);
                 fdActorSetSpriteFlags(fdActorGet(ACTOR_NORTHWEST_PILLAR_FROST_TARGET), 0);
                 fdActorSetSpriteFlags(fdActorGet(ACTOR_SOUTHEAST_PILLAR_FROST_TARGET), 0);
                 fdActorSetSpriteColorById(ACTOR_NORTHWEST_PILLAR_FROST_TARGET, SPRITE_COLOR_HIDDEN);
@@ -1674,7 +1693,8 @@ Sint32 scInit(void)
                     fdMapGridCopyMetatileAttributes(51, 8, 1, 1, 49, 8);
                     fdActorGet(ACTOR_NORTHWEST_SINKING_PILLAR)->priorityFlags |=
                         ACTOR_PRIORITY_UNDERFOOT;
-                    fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR, 3);
+                    fdActorSetAnimation(ACTOR_NORTHWEST_SINKING_PILLAR,
+                                        SINKING_PILLAR_ANIMATION_SUNK);
                     fdMapGridCopyMetatileAttributes(45, 4, 1, 1, 46, 8);
                     fdActorSetPos(ACTOR_NORTHWEST_SINKING_PILLAR, 744, 136);
                     fdActorGet(ACTOR_NORTHWEST_SINKING_PILLAR)->y.fixed = -toFIXED(16);
@@ -1688,14 +1708,16 @@ Sint32 scInit(void)
                                         PUDDLE_ANIMATION_PILLAR);
                 }
                 if (fdScriptGetFlag(FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED))
-                    fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR, 2);
+                    fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR,
+                                        SINKING_PILLAR_ANIMATION_FULL);
                 if (gmFlagGet(FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_IN_FLOOR))
                 {
                     fdMapGridCopyMetatilesTo(59, 8, 45, 14, 1, 3);
                     fdMapGridCopyMetatileAttributes(51, 8, 1, 1, 45, 14);
                     fdActorGet(ACTOR_SOUTHEAST_SINKING_PILLAR)->priorityFlags |=
                         ACTOR_PRIORITY_UNDERFOOT;
-                    fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR, 3);
+                    fdActorSetAnimation(ACTOR_SOUTHEAST_SINKING_PILLAR,
+                                        SINKING_PILLAR_ANIMATION_SUNK);
                     fdMapGridCopyMetatileAttributes(45, 4, 1, 1, 48, 14);
                     fdActorSetPos(ACTOR_SOUTHEAST_SINKING_PILLAR, 776, 232);
                     fdActorGet(ACTOR_SOUTHEAST_SINKING_PILLAR)->y.fixed = -toFIXED(16);

@@ -1,4 +1,6 @@
-// Growth, Punji, Vine and Thorn. Part of battle_effect.c.
+// Growth, Punji, Vine and Thorn: columns, vines and thorns spring up one after another, each
+// shaking the screen and throwing up dust from its root, and the targets react a few ticks later.
+// Part of battle_effect.c.
 
 #define GROWTH_DUST                          512 // puffs of dust in PARTICLES
 #define THORN_DUST                           64  // puffs of dust in PARTICLES for the thorns
@@ -7,12 +9,9 @@
 // The columns set out, of which GrowthColumnCounts picks how many grow.
 #define GROWING_COLUMNS                      16
 
-// Growing columns and thorns spring up one after another, each shaking the screen and throwing up
-// dust from its root, and the targets react a few ticks later.
-
-// The dust pictures in the vine sprite sheet, after the vines.
+// Where the dust pictures begin in the vine sprite sheet, in bytes, after the vines.
 #define GROWING_COLUMNS_VINE_DUST_PICTURES   7769
-// The dust pictures in the pillar sprite sheet, after the pillars.
+// Where they begin in the pillar sprite sheet, after the pillars.
 #define GROWING_COLUMNS_PILLAR_DUST_PICTURES 2815
 // ThornSheet: the big thorn, then the small one.
 #define THORN_BIG_WIDTH                      48
@@ -34,12 +33,12 @@ typedef enum GROWING_COLUMNS_MODE
 // One growing column, laid over a PARTICLE in state->particles.
 typedef struct GROWING_COLUMN
 {
-    Sint32 x;               // the root, in canvas pixels
-    Sint32 y;               // the root's row: 108 to 115, lower for later columns
+    Sint32 x;      // the root, in canvas pixels
+    Sint32 y;      // the root's row: 108 to 115, lower for later columns
     Sint32 unused[2];
-    Sint32 height;          // the full length, 55 to 118 capped by its shape
-    Sint32 unusedVelocityZ; // the Particle's velocityZ, which the columns leave
-                            // alone
+    Sint32 height; // the full length, 55 to 118 capped by its shape
+    // the PARTICLE's velocityZ, which the columns leave alone
+    Sint32 unusedVelocityZ;
     // The tick it starts to grow; set, but the tick loop computes its own.
     Sint32 start;
 } GROWING_COLUMN;
@@ -68,7 +67,7 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
     void                *canvas;
     BLITTER_PAIR         rectangle;
 
-    Sint32               frame;
+    Sint32               tick;
     Sint32               duration;
     DRAW_RECTANGLE      *draw;
     Sint32               start;
@@ -85,7 +84,7 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
     Sint8                pillarHeight;
 
     Sint32               n; // a target that reacts, then a free slot for the dust
-    Sint32               reactFrame;
+    Sint32               reactTick;
 
     Sint32               i;
     PARTICLE            *puff;
@@ -145,35 +144,35 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
 
-    for (frame = 0; frame != duration; frame++)
+    for (tick = 0; tick != duration; tick++)
     {
-        if (frame == duration - 64)
+        if (tick == duration - 64)
         {
             EFFECT_SHOW_DAMAGE(SE_WATER);
         }
-        if (frame >= duration - 20 && frame < duration - 4)
+        if (tick >= duration - 20 && tick < duration - 4)
         {
             // Fade out over the last 16 ticks.
             REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-            REG_BLDALPHA = EFFECT_BLEND_CANVAS((duration - frame) - 5);
+            REG_BLDALPHA = EFFECT_BLEND_CANVAS((duration - tick) - 5);
         }
-        if (frame < duration - 4)
+        if (tick < duration - 4)
         {
             for (i = 0; i != GrowthColumnCounts[state->args->variant]; i++)
             {
                 column = &((GROWING_COLUMN *)state->particles)[i];
                 start  = i * 4 + 8;
-                if (frame == i * 4 + 9)
+                if (tick == i * 4 + 9)
                 {
                     state->shakeFrame = 2;
                 }
 
                 // A column grows from its root.
-                if (frame > start)
+                if (tick > start)
                 {
                     Uint32 shape = i % 3;
 
-                    length       = (frame - start) * 8;
+                    length       = (tick - start) * 8;
                     reach        = column->height;
                     if (length > reach)
                     {
@@ -218,10 +217,10 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 n = 0;
                 if (state->args->targetCount != 0)
                 {
-                    reactFrame = start + 4;
+                    reactTick = start + 4;
                     for (; n != state->args->targetCount; n++)
                     {
-                        if (frame == reactFrame)
+                        if (tick == reactTick)
                         {
                             if (!(i & 1))
                             {
@@ -234,11 +233,11 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 else
                 {
-                    reactFrame = start + 4;
+                    reactTick = start + 4;
                 }
 
                 // Dust puffs from the root.
-                if ((frame == reactFrame) || (frame == (start + 8)))
+                if ((tick == reactTick) || (tick == (start + 8)))
                 {
                     for (n = 0; n != GROWTH_DUST; n++)
                     {
@@ -312,7 +311,7 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
     BLITTER_PAIR         draw;
     Sint32               originX, originY;
     SCREEN_POINT         first, last;
-    Sint32               i, frame, picture, height, offset, middle;
+    Sint32               i, tick, picture, height, offset, middle;
     PARTICLE            *column;
 
     state       = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
@@ -347,9 +346,9 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
         column[i].x = VineColumnOffsets[i] + CANVAS_SIZE / 2;
     }
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
-    for (frame = 0; frame != VINE_TICKS; frame++)
+    for (tick = 0; tick != VINE_TICKS; tick++)
     {
-        if (frame == 32)
+        if (tick == 32)
         {
             sySoundPlayStub(SE_CRACK);
             EFFECT_FOR_EACH_TARGET(i, state->args)
@@ -358,23 +357,23 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
         for (i = 0; i != VINE_COLUMNS; i++)
         {
             column = &state->particles[i];
-            if (frame == i * 4 + 5)
+            if (tick == i * 4 + 5)
                 state->shakeFrame = 2;
 
             // Each vine grows, then shrinks back.
             offset = i * 2;
-            if (frame > offset + 4)
+            if (tick > offset + 4)
             {
-                picture = (frame / 4 + i) % GREEN_VINE_PICTURES;
-                if (frame < offset + 32)
+                picture = (tick / 4 + i) % GREEN_VINE_PICTURES;
+                if (tick < offset + 32)
                 {
-                    height = (frame - offset) * 4 - 16;
+                    height = (tick - offset) * 4 - 16;
                     if (height > GREEN_VINE_HEIGHT)
                         height = GREEN_VINE_HEIGHT;
                 }
                 else
                 {
-                    height = 160 - (frame - offset) * 4;
+                    height = 160 - (tick - offset) * 4;
                 }
                 if (height > 0)
                     draw[i & 1](canvas,
@@ -397,10 +396,10 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
 void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
 {
     void                *canvas;
-    Sint32               frame;
+    Sint32               tick;
     DRAW_RECTANGLE       drawFlip;
     DRAW_RECTANGLE       draw;
-    Sint32               frameCount;
+    Sint32               tickCount;
     BATTLE_EFFECT_STATE *state;
     Sint32               i;
     Sint32               j;
@@ -428,31 +427,31 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
     state->transferValue = 0;
     drawFlip             = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
-    frameCount = ThornCounts[state->args->variant] * 8 + 56;
+    tickCount = ThornCounts[state->args->variant] * 8 + 56;
 
     for (i = 0; i != PARTICLE_POOL_COUNT; i++)
     {
         PARTICLES[i].variant = -1;
     }
 
-    for (frame = 0; frame != frameCount; frame++)
+    for (tick = 0; tick != tickCount; tick++)
     {
-        if (frame == frameCount - 64)
+        if (tick == tickCount - 64)
         {
             EFFECT_SHOW_DAMAGE(SE_WATER);
         }
-        if (frame >= frameCount - 16)
+        if (tick >= tickCount - 16)
         {
             // Fade out over the last 16 ticks.
             REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-            REG_BLDALPHA = EFFECT_BLEND_CANVAS(frameCount - frame - 1);
+            REG_BLDALPHA = EFFECT_BLEND_CANVAS(tickCount - tick - 1);
         }
 
         for (i = 0; i != ThornCounts[state->args->variant]; i++)
         {
             start = i * 8 + 8;
-            age   = frame - (i * 8 + 8);
-            if (frame > start)
+            age   = tick - (i * 8 + 8);
+            if (tick > start)
             {
                 Sint32 height;
                 Sint32 lean;
@@ -520,13 +519,13 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
                              height);
                     }
                 }
-                if (frame == start + 1)
+                if (tick == start + 1)
                 {
                     state->shakeFrame = 3;
                 }
 
                 // Dust puffs beside the thorn.
-                if (frame < start + 3)
+                if (tick < start + 3)
                 {
                     Sint32    y = (syRandom() & 31) + 72;
                     PARTICLE *puff;
@@ -549,7 +548,7 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
             }
             EFFECT_FOR_EACH_TARGET(j, state->args)
             {
-                if (frame == start + 4)
+                if (tick == start + 4)
                 {
                     sySoundPlayStub(SE_WATER);
                     btEffectTintBattler(

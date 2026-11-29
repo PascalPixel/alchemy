@@ -1,8 +1,9 @@
-// Effect positions, projection and id dispatch helpers. Part of battle_effect.c.
-
-// Particle motion and projection. A particle moves a tick by its velocity, gravity on its vertical
-// speed, and a damping out of DAMPING_SCALE; the projection helpers return a point 16 pixels above
-// where a unit stands, where effects anchor on it.
+// Where an effect's pieces are: particles moved a tick at a time, and the screen points of units,
+// which effects anchor on; and the runner for a casting impact, a plain attack or a critical hit.
+// Part of battle_effect.c.
+//
+// A particle moves a tick by its velocity, gravity added to its vertical speed, then slows by a
+// damping out of DAMPING_SCALE. The projections return a point 16 pixels above where a unit stands.
 
 // Moves a particle one tick in three dimensions.
 void btParticleAdvanceWithGravity3D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
@@ -64,8 +65,7 @@ Sint32 btUnitProjectToScreen(Sint32 unit, Sint32 *screen)
     ACTOR         *actor;
     SPR           *sprite;
     FIXED          scale;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED Sint32  unused[3];
 
     actor  = btObjectGetStub(unit)->actor;
@@ -88,8 +88,9 @@ UNUSED void btEffectReadKeysForEnemyTarget(void)
         (void)PerData;
 }
 
-// Runs a battle effect from the second range of kinds: the casting impacts, the beams and the ring
-// and spark effects.
+// Runs an effect the battle names by kind rather than from the handler table: from
+// EFFECT_RANGE_CASTING_IMPACT a casting impact, from EFFECT_RANGE_BEAM a plain attack's slash, and
+// from EFFECT_RANGE_RING_AND_SPARK a critical hit.
 void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
 {
     Sint32 kind;

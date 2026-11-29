@@ -49,9 +49,8 @@ enum
     TARGET_STRIKE_FLAGS,         // STRIKE_SMOKE and so on
     TARGET_STRIKE_COLOR,         // background palette, a STRIKE_COLOR_
     TARGET_STRIKE_PICTURE_TICKS, // ticks each strike picture is shown
-    // how the fangs are drawn (COMPOSITE_LIGHTEN or _ADDITIVE)
-    TARGET_STRIKE_COMPOSITE,
-    TARGET_STRIKE_TICKS // length of the effect in ticks
+    TARGET_STRIKE_COMPOSITE,     // how the fangs blend, a COMPOSITE_
+    TARGET_STRIKE_TICKS          // length of the effect in ticks
 };
 
 // One slash strikes the first target among glints, in lightning colours.
@@ -206,9 +205,9 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btResourceLoadAndDecompress(
         RESOURCE_SMOKE_SHEET, state->sheet + TARGET_STRIKE_SMOKE_PICTURES, 1, 0);
 
-    // LEFTOVER(template): a per-target loop whose count is 1, the first target
-    // * only, as btEffectRunDrain (battle_effect_drain.c) seeds each target's
-    // * motes over every target; as its body once with k 0.
+    // LEFTOVER(template): a per-target loop whose count is 1, the first target only, as
+    // btEffectRunDrain (battle_effect_drain.c) seeds each target's motes over every target; as its
+    // body once with k 0.
     for (k = 0; k != 1; k++)
     {
         target = btObjectGetStub(state->args->targets[k])->actor;
@@ -266,6 +265,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
+    // The strikes land halfway between the target's scaled and plain screen points.
     btProjectionScaledUnit(state->args->targets[0], &targetPos);
     btProjectionUnit(state->args->targets[0], &alternate);
     targetPos.y += (alternate.y - targetPos.y) / 2;
@@ -435,30 +435,30 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 glint = 1;
         }
 
-        // Glints scatter around the target, up to half their radius away.
+        // Three glints a tick sparkle around the target, 2 to 17 pixels from it.
         if ((TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_FLAGS) & STRIKE_GLINTS) && glint)
         {
             for (i = 0; i != 3; i++)
             {
-                Sint32 image  = frame & 3;
-                Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
-                Sint32 radius = (syRandom() & 31) + 4;
+                Sint32 picture = frame & 3;
+                Sint32 angle   = syRandom() & TRIG_ANGLE_MASK;
+                Sint32 radius  = (syRandom() & 31) + 4;
                 Sint32 x;
                 Sint32 y;
 
                 x = targetPos.x / 2 + (FIXEDtoINT(sySin(angle) * radius) >> 1)
-                  - (BattleEffectGlintPictureWidths[image] / 2);
+                  - (BattleEffectGlintPictureWidths[picture] / 2);
                 y = targetPos.y - (FIXEDtoINT(syCos(angle) * radius) >> 1)
-                  - (BattleEffectGlintPictureHeights[image] / 2);
+                  - (BattleEffectGlintPictureHeights[picture] / 2);
                 EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                     TargetStrikeGlintDrawFlags[syRandom() & 3] | EFFECT_CLIP_BOUNDS,
                                     COMPOSITE_ADDITIVE);
                 (*pairedBlitter)(canvas,
-                                 state->sheet + BattleEffectGlintPictures[image],
+                                 state->sheet + BattleEffectGlintPictures[picture],
                                  x,
                                  y,
-                                 BattleEffectGlintPictureWidths[image],
-                                 BattleEffectGlintPictureHeights[image]);
+                                 BattleEffectGlintPictureWidths[picture],
+                                 BattleEffectGlintPictureHeights[picture]);
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
         }

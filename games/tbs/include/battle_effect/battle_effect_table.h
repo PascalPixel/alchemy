@@ -9,18 +9,18 @@
 #include "graphics/render_placement.h"
 #include "system.h"
 
-// The two kinds of target strike (TargetStrikeStyles).
-#define STRIKE_KIND_SLASH      0 // sideways slashes
-// rows of fangs above and below that close on it
+// The two kinds of target strike (TargetStrikeStyles): sideways slashes, or a bite, rows of fangs
+// above and below that close on the target.
+#define STRIKE_KIND_SLASH      0
 #define STRIKE_KIND_BITE       1
 
-// A target strike style's extras. each hit raises smoke puffs from the target's feet
+// A target strike style's extras: each hit raises smoke puffs from the target's feet; motes fly out
+// of the target and back into the user; glints sparkle around the target; each hit scatters sparks;
+// or one heavy hit gives a big shake and the target recoils.
 #define STRIKE_SMOKE           1
-// motes fly out of the target and back into the user
 #define STRIKE_ABSORB          2
-#define STRIKE_GLINTS          4 // glints sparkle around the target
-#define STRIKE_SPARKS          8 // each hit scatters sparks
-// one heavy hit: a big shake and the target recoils
+#define STRIKE_GLINTS          4
+#define STRIKE_SPARKS          8
 #define STRIKE_HEAVY           16
 
 // The palettes a target strike's background takes (TARGET_STRIKE_COLOR).
@@ -200,7 +200,7 @@ extern Uint8  NereidColumns[][2];
 // A falling drop's gravity in 16.16 pixels a tick each tick, by drop index & 3.
 extern Sint32 NereidGravity[];
 
-// Each Froth variant: its motes and ticks.
+// Each Froth variant: its bubbles and ticks.
 enum
 {
     FROTH_BUBBLE_COUNT, // bubbles, at most 30 (battle_effect_vortices.c)
@@ -268,8 +268,8 @@ enum
 // their callers set before the run.
 enum
 {
-    SPARK_GROUPS_SEVERE_BLOW = 3, // 340 sparks and a flash: Severe Blow's
-    // impact and btEffectRunUnusedSevereBlowLeap
+    // 340 sparks and a flash: Severe Blow's impact and btEffectRunUnusedSevereBlowLeap
+    SPARK_GROUPS_SEVERE_BLOW = 3,
     SPARK_GROUPS_THRASH // 32 sparks: Thrash
 };
 
@@ -411,9 +411,8 @@ extern Uint8  BoltCounts[][4];
 extern Uint8  BoltGlintFlips[];
 extern Uint8  BoltGlintModes[];
 
-// The volley's three comet sheets: Slash, Wind Slash and Sonic
-
-// Slash fire the one their variant picks.
+// The volley's three comet sheets: Slash, Wind Slash and Sonic Slash fire the one their variant
+// picks.
 typedef enum PROJECTILE_VOLLEY_COMET
 {
     PROJECTILE_VOLLEY_COMET_A, // SlashCometSheet, Slash's
@@ -580,7 +579,8 @@ extern Uint8  RagnarokFlashPictures[];
 // Titan Blade's fading flash pictures and its dust's gravity.
 extern Uint8  TitanBladeFlashPictures[];
 extern Sint32 TitanBladeDustGravity[];
-// Judgment: its burst's seven quarter pictures, and the six shards thrown from it.
+// Judgment: its burst's seven quarter pictures (height and offset), and the six shards thrown from
+// it.
 extern Uint8  JudgmentBurstHeights[];
 extern Uint16 JudgmentShieldSprites[];
 extern Uint16 JudgmentShardPictures[];

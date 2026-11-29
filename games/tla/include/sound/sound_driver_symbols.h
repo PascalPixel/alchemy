@@ -71,7 +71,7 @@ enum SoundReverbCode
 // VBlank, from whichever reaches it first.
 struct SoundVBlankState
 {
-    // The low byte of IntCount when the update last ran.
+    // The low byte of FrameCount when the update last ran.
     Uint8 lastFrame;
     // SoundInfo.transferCountdown as the update last left it: the VBlank handler copies it, the
     // tick wait counts it a frame ahead.

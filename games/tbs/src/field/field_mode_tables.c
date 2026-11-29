@@ -392,7 +392,7 @@ const SPARKLE_PICTURE FieldEffectSparklePictures[32] = {
     {-120, 0},
 };
 
-// Two scales that alternate ((IntCount >> 2) & 1): full size and 0.97 of it (fdEffectPulseActorScale, script_commands_jupiter.c); nothing reads the third word.
+// Two scales that alternate ((FrameCount >> 2) & 1): full size and 0.97 of it (fdEffectPulseActorScale, script_commands_jupiter.c); nothing reads the third word.
 const Uint32 FieldEffectPulseScales[3] = {toFIXED(1), toFIXED(97) / 100, 16};
 
 // [0] only releases the actor, +1 waits for it to arrive and releases it; +3 is FieldEffectSourceHoldScript, which follows.

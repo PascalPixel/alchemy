@@ -465,7 +465,7 @@ void fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *pos
     // With B held the ring starts at an angle that turns with the tick counter, a full turn every
     // 256 ticks.
     if ((PerData & KEY_B) != 0)
-        angle = (Sint16)(IntCount << 8);
+        angle = (Sint16)(FrameCount << 8);
     // The steps are a sixth, an eighth, a tenth and a quarter of a turn.
     switch ((Uint32)facingKind)
     {

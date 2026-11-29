@@ -248,7 +248,7 @@ void btPlaybackRun(void)
             {
                 events->phase         = PLAY_ADVANCE;
                 events->arrowResource = -1;
-                events->timer         = IntCount;
+                events->timer         = FrameCount;
             }
         }
         else if (events->phase == PLAY_ADVANCE)
@@ -277,7 +277,7 @@ void btPlaybackRun(void)
             prompt->x             = x;
             prompt->y             = CURSOR_BOB_Y() + window->y * 8 + (offset->y >> 8) + 6;
             if ((PerData & KEY_B) || (PerPushLatch & KEY_ADVANCE)
-                || ((Uint32)(IntCount - events->timer) > 10 && (PerData & KEY_ADVANCE)))
+                || ((Uint32)(FrameCount - events->timer) > 10 && (PerData & KEY_ADVANCE)))
             {
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 events->phase = BATTLE_PLAYBACK_PHASE_DISPATCH;

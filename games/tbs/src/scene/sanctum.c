@@ -1725,7 +1725,7 @@ static Sint32 scSanctumChooseRestartOption(void)
         {
             choice ^= 1;
         }
-        x = SanctumCursorOffsets[(IntCount >> 1) & 15] + CURSOR_X;
+        x = SanctumCursorOffsets[(FrameCount >> 1) & 15] + CURSOR_X;
         scFieldMenuArrowSetPos(&cursor, x, (choice << 4) + 60);
         fdScriptWait(1);
     }

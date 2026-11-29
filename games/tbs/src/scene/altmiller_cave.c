@@ -2410,7 +2410,7 @@ static void scAltmillerCaveUpdateWallFragment(FIELD_PARTICLE *fragment)
         fragment->speedMax        = toFIXED(5);
         fragment->turnStepLimited = 0;
         fragment->state++;
-        if ((IntCount & 3) == 0)
+        if ((FrameCount & 3) == 0)
             sySoundPlay(SE_HEAVY_IMPACT);
     }
     else if (fragment->state == 1)

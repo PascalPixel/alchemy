@@ -1304,7 +1304,7 @@ Sint32 scClearEnterPassword(void)
             Sint32 symbolColumn;
             Sint32 x;
 
-            frame        = (IntCount >> 1) & 7;
+            frame        = (FrameCount >> 1) & 7;
             symbolColumn = metatile % PASSWORD_SYMBOLS_PER_ROW;
             x            = symbolColumn * 12 + grid->x * 8 + 16;
 
@@ -2096,7 +2096,7 @@ Uint16 ClearExtraButtonCode[] = {
 #endif
 };
 
-// The grid cursor's bobbing offsets in pixels, which scClearEnterPassword adds to its x at step (IntCount >> 1) & 7 and to its y five steps on, so that it circles.
+// The grid cursor's bobbing offsets in pixels, which scClearEnterPassword adds to its x at step (FrameCount >> 1) & 7 and to its y five steps on, so that it circles.
 Sint8 ClearCursorBob[] = {
     0, 1, 2, 3, 3, 2, 1, 0,
 };

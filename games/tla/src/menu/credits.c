@@ -269,7 +269,7 @@ void mnCreditsBuildBackgroundTilemap(Uint32 *dest)
 // aligned throughout the crossfade.
 void mnCreditsScrollBackgrounds(void)
 {
-    if ((IntCount & 3) == 0)
+    if ((FrameCount & 3) == 0)
     {
         BgScrollWork[2].x--;
         BgScrollWork[3].x--;
@@ -405,9 +405,9 @@ void mnCreditsUpdateCrawlSprites(void)
 #endif
     if (DisplayScrollBusy == CRAWL_SCROLLING)
     {
-        if ((IntCount & 3) == 0)
+        if ((FrameCount & 3) == 0)
             DisplayScrollPosition++;
-        if ((PerWork.data & KEY_B) && (IntCount & 3))
+        if ((PerWork.data & KEY_B) && (FrameCount & 3))
             DisplayScrollPosition++;
     }
 }
@@ -601,7 +601,7 @@ void mnCreditsUpdateTextSprites(void)
         }
     }
     syDMAXCopy(DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
-    if (IntCount % 3 == 0)
+    if (FrameCount % 3 == 0)
         DisplayScrollPosition++;
 }
 

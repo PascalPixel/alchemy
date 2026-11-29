@@ -32,10 +32,9 @@ void btTurnStartNoOperation(void)
 
 // The plan of the extra action Daedalus queues for the turn's end (COMMAND_DAEDALUS):
 // ABILITY_DAEDALUS_STRIKE from a random unit of the queuing side against every unit of the other,
-// staged as the summon SUMMON_EFFECT_DAEDALUS_STRIKE. source is the queued BATTLE_ACTION_RECORD,
-// read as halfwords: [0] its unit, [3] its command. Declared Sint32, though it returns no value;
-// its one caller reads none.
-Sint32 btStagingPlanDaedalus(Uint16 *src, BATTLE_PLAN *plan)
+// staged as the summon SUMMON_EFFECT_DAEDALUS_STRIKE. src is the queued BATTLE_ACTION_RECORD, read
+// as halfwords: [0] its unit, [3] its command.
+UNREAD_RESULT btStagingPlanDaedalus(Uint16 *src, BATTLE_PLAN *plan)
 {
     Uint16 ids[10];
     Sint32 count;
@@ -204,6 +203,8 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION_RECORD *request, Sint32 delay)
             case 0                   : /* an ability with no staging plays nothing */ break;
             case STAGING_MESSAGES    : btStagingRunMessages(&battle->plan, 0); break;
             case STAGING_ATTACK      : btStagingRunAttack(&battle->plan, 0); break;
+            // A beast's attack passes mode 2, a bit btStagingRunAttack never tests: the beast comes
+            // from the plan's staging (btMotionCallBeast).
             case STAGING_BEAST_ATTACK: btStagingRunAttack(&battle->plan, 2); break;
             case STAGING_SUMMON      : btStagingRunFullScreen(&battle->plan, STAGING_HIDE_ACTOR); break;
             case STAGING_FULL_SCREEN : btStagingRunFullScreen(&battle->plan, 0); break;
@@ -585,8 +586,8 @@ Sint32 btStagingRunFullScreen(BATTLE_PLAN *plan, Sint32 mode)
 
         if (units[i] == BATTLE_UNIT_REMOVED)
             continue;
-        // Gaia's caster stays out of the fade back in, and so, as kind SUMMON_EFFECT_KIRIN, does
-        // Kirin's summoner: it is back at once where Tiamat's fades in with the rest.
+        // Gaia's caster is shown at once rather than fading back in with its side. The test reads
+        // only the kind, so Kirin's summoner, SUMMON_EFFECT_KIRIN being the same number, is too.
         if (!(mode & STAGING_NO_CAST) && units[i] == actor && state.kind == BATTLE_EFFECT_GAIA)
             continue;
         unit = units[i];

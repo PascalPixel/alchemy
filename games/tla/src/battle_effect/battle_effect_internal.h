@@ -1779,7 +1779,7 @@ extern const Uint8        MeteorBlowWaveStretch[];
 extern const Uint8        MeteorBlowRingStarts[];
 extern const Uint8        MeteorBlowRingGrowth[];
 extern const Sint8        MeteorBlowRingHeights[];
-// Liquifier's splash: its corners, start ticks and heights.
+// Liquifier's fan of flames: a flame's corners, and when each starts and how high it rises.
 extern const MODEL_VERTEX LiquifierSplashCorners[];
 extern const Uint8        LiquifierSplashStarts[];
 extern const Uint8        LiquifierSplashHeights[];

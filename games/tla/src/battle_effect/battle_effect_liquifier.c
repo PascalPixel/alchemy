@@ -6,8 +6,17 @@
 #define LIQUIFIER_SPARKS               32
 #define LIQUIFIER_FIRST_BEAM           LIQUIFIER_SPARKS
 #define LIQUIFIER_BEAMS                16
-// The tick of the first beam and the first of the eight strikes.
+// From LIQUIFIER_STRIKE_TICK a beam stabs down every LIQUIFIER_BEAM_INTERVAL ticks, each for
+// LIQUIFIER_BEAM_TICKS, and the target is struck LIQUIFIER_STRIKES times, every
+// LIQUIFIER_STRIKE_INTERVAL ticks.
 #define LIQUIFIER_STRIKE_TICK          54
+#define LIQUIFIER_BEAM_INTERVAL        2
+#define LIQUIFIER_BEAM_TICKS           16
+#define LIQUIFIER_STRIKES              8
+#define LIQUIFIER_STRIKE_INTERVAL      4
+// The flames that fan out above the user, each for LIQUIFIER_FLAME_TICKS.
+#define LIQUIFIER_FLAMES               8
+#define LIQUIFIER_FLAME_TICKS          16
 // The sparks' speeds: a sine times 512 to 1023, shifted down by this as they burst out, one less
 // upward, and two more as they gather.
 #define LIQUIFIER_BURST_SHIFT          8
@@ -99,30 +108,30 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
             // The burst: sparks fly out of the user, upward and forward.
             if (frame == 16)
             {
-                PARTICLE *step = state->particles;
+                PARTICLE *spark = state->particles;
 
                 for (i = 0; i != LIQUIFIER_SPARKS; i++)
                 {
-                    Uint32 angle    = syRandom() % (DEGtoANG(135) - 1) + TRIG_TURN * 5 / 16;
-                    Sint32 speed    = (syRandom() & 511) + 512;
+                    Uint32 angle     = syRandom() % (DEGtoANG(135) - 1) + TRIG_TURN * 5 / 16;
+                    Sint32 speed     = (syRandom() & 511) + 512;
 
-                    step->velocityX = (sySin(angle) * speed) >> LIQUIFIER_BURST_SHIFT;
-                    step->velocityY = (syCos(angle) * speed) >> (LIQUIFIER_BURST_SHIFT - 1);
-                    step->x         = toFIXED(from.x / 2);
-                    step->y         = toFIXED(from.y - (syRandom() & 15) - 8);
-                    step->variant   = 0;
-                    step++;
+                    spark->velocityX = (sySin(angle) * speed) >> LIQUIFIER_BURST_SHIFT;
+                    spark->velocityY = (syCos(angle) * speed) >> (LIQUIFIER_BURST_SHIFT - 1);
+                    spark->x         = toFIXED(from.x / 2);
+                    spark->y         = toFIXED(from.y - (syRandom() & 15) - 8);
+                    spark->variant   = 0;
+                    spark++;
                 }
             }
             // Two steps a tick, the n-th spark from tick n / 4.
             for (i = 0; i != LIQUIFIER_SPARKS; i++)
             {
                 // FAKEMATCH(temporary): one, 1 held in a local; as 1 at its
-                // * uses.
-                Sint32    one  = 1;
-                PARTICLE *step = &state->particles[i];
+                // uses.
+                Sint32    one   = 1;
+                PARTICLE *spark = &state->particles[i];
 
-                if (step->variant >= 0 && frame >= i / 4)
+                if (spark->variant >= 0 && frame >= i / 4)
                 {
                     Sint32 odd  = i & one;
                     Sint32 size = odd + 5;
@@ -133,7 +142,7 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
 
                     j     = 0;
                     // FAKEMATCH(temporary): blend, odd * 4 held as a byte
-                    // * offset into draw; as draw[odd].
+                    // offset into draw; as draw[odd].
                     blend = odd * 4;
                     twice = size * 2;
                     half  = size / 2;
@@ -142,24 +151,24 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                         (*(DRAW_RECTANGLE *)((Uint8 *)draw + blend))(
                             canvas,
                             graphics + BattleEffectMotePictures[size - 1],
-                            FIXED_INTEGER_PART(step->x) - half,
-                            FIXED_INTEGER_PART(step->y) - size,
+                            FIXED_INTEGER_PART(spark->x) - half,
+                            FIXED_INTEGER_PART(spark->y) - size,
                             size,
                             twice);
-                        btParticleAdvanceWithGravity2D(step, PARTICLE_DAMPING_NONE, 0);
+                        btParticleAdvanceWithGravity2D(spark, PARTICLE_DAMPING_NONE, 0);
                     }
-                    step->variant++;
+                    spark->variant++;
                 }
             }
         }
         else
         {
-            PARTICLE *step;
+            PARTICLE *spark;
 
             // The gathering: sparks start 64 steps out and fall into the user.
             if (frame == 0)
             {
-                PARTICLE *step = state->particles;
+                PARTICLE *spark = state->particles;
 
                 for (i = 0; i != LIQUIFIER_SPARKS; i++)
                 {
@@ -167,20 +176,20 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                     Sint32 speed = (syRandom() & 511) + 512;
                     Sint32 y;
 
-                    step->velocityX  = (sySin(angle) * speed) >> (LIQUIFIER_BURST_SHIFT + 2);
-                    step->velocityY  = (syCos(angle) * speed) >> (LIQUIFIER_BURST_SHIFT + 1);
-                    step->x          = toFIXED(from.x / 2);
-                    y                = from.y - (syRandom() & 15) - 8;
-                    step->x         -= step->velocityX << 6;
-                    step->y          = toFIXED(y) - (step->velocityY << 6);
-                    step->variant    = 0;
-                    step++;
+                    spark->velocityX  = (sySin(angle) * speed) >> (LIQUIFIER_BURST_SHIFT + 2);
+                    spark->velocityY  = (syCos(angle) * speed) >> (LIQUIFIER_BURST_SHIFT + 1);
+                    spark->x          = toFIXED(from.x / 2);
+                    y                 = from.y - (syRandom() & 15) - 8;
+                    spark->x         -= spark->velocityX << 6;
+                    spark->y          = toFIXED(y) - (spark->velocityY << 6);
+                    spark->variant    = 0;
+                    spark++;
                 }
             }
             // Four steps a tick.
-            for (i = 0, step = state->particles; i != LIQUIFIER_SPARKS; i++, step++)
+            for (i = 0, spark = state->particles; i != LIQUIFIER_SPARKS; i++, spark++)
             {
-                if (step->variant >= 0)
+                if (spark->variant >= 0)
                 {
                     Sint32 size = (i & 1) + 2;
                     Sint32 j;
@@ -190,12 +199,12 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                         EFFECT_DRAW_MOTE(draw[i & 1],
                                          canvas,
                                          graphics,
-                                         FIXED_INTEGER_PART(step->x),
-                                         FIXED_INTEGER_PART(step->y),
+                                         FIXED_INTEGER_PART(spark->x),
+                                         FIXED_INTEGER_PART(spark->y),
                                          size);
-                        btParticleAdvanceWithGravity2D(step, PARTICLE_DAMPING_NONE, 0);
+                        btParticleAdvanceWithGravity2D(spark, PARTICLE_DAMPING_NONE, 0);
                     }
-                    step->variant++;
+                    spark->variant++;
                 }
             }
         }
@@ -214,11 +223,11 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
             texture.logHeight       = 6;
             texture.pixels          = state->sheet;
             model->mesh             = BattleEffectTallMesh;
-            for (i = 0; i != 8; i++)
+            for (i = 0; i != LIQUIFIER_FLAMES; i++)
             {
                 Sint32 start = LiquifierSplashStarts[i];
 
-                if (frame >= start && frame < start + 16)
+                if (frame >= start && frame < start + LIQUIFIER_FLAME_TICKS)
                 {
                     Sint32 age;
 
@@ -245,10 +254,10 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != LIQUIFIER_BEAMS; i++)
             {
                 Sint32    shade = 0;
-                PARTICLE *step  = &state->particles[LIQUIFIER_FIRST_BEAM + i];
-                Sint32    start = i * 2 + LIQUIFIER_STRIKE_TICK;
+                PARTICLE *beam  = &state->particles[LIQUIFIER_FIRST_BEAM + i];
+                Sint32    start = i * LIQUIFIER_BEAM_INTERVAL + LIQUIFIER_STRIKE_TICK;
 
-                if (frame >= start && frame < start + 16)
+                if (frame >= start && frame < start + LIQUIFIER_BEAM_TICKS)
                 {
                     Sint32 scale;
 
@@ -256,8 +265,8 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                     model->shade = shade;
                     syInitMatrix();
                     syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    syTranslate(step->x - toFIXED(128), step->y - toFIXED(64), 0);
-                    syRotZ(step->z);
+                    syTranslate(beam->x - toFIXED(128), beam->y - toFIXED(64), 0);
+                    syRotZ(beam->z);
                     syScale(scale, toFIXED(1), toFIXED(1) / 2);
                     btRenderTransformVertices(BattleEffectBeamCorners, projected, 4);
                     btRenderDrawModelList(model);
@@ -272,11 +281,12 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
             model->kind       = MODEL_SHADED_ADDITIVE;
             for (i = 0; i != LIQUIFIER_BEAMS; i++)
             {
-                PARTICLE *step = &state->particles[i + LIQUIFIER_FIRST_BEAM];
-                Sint32    age  = frame - LIQUIFIER_STRIKE_TICK - i * 2;
+                PARTICLE *beam = &state->particles[i + LIQUIFIER_FIRST_BEAM];
+                Sint32    age  = frame - LIQUIFIER_STRIKE_TICK - i * LIQUIFIER_BEAM_INTERVAL;
 
-                if (frame >= i * 2 + LIQUIFIER_STRIKE_TICK
-                    && frame < i * 2 + LIQUIFIER_STRIKE_TICK + 16)
+                if (frame >= i * LIQUIFIER_BEAM_INTERVAL + LIQUIFIER_STRIKE_TICK
+                    && frame < i * LIQUIFIER_BEAM_INTERVAL + LIQUIFIER_STRIKE_TICK
+                                   + LIQUIFIER_BEAM_TICKS)
                 {
                     Sint32 shade = -age * 4;
                     Sint32 scale = age * (toFIXED(1) / 4);
@@ -289,7 +299,7 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                     model->shade = shade;
                     syInitMatrix();
                     syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    syTranslate(step->x - toFIXED(128), step->y - toFIXED(64), 0);
+                    syTranslate(beam->x - toFIXED(128), beam->y - toFIXED(64), 0);
                     syRotX(TRIG_TURN * 15 / 64);
                     syScale(scale, scale, scale);
                     btRenderTransformVertices(BattleEffectSquareCorners, projected, 4);
@@ -322,11 +332,11 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
             }
 
             // A strike every four ticks; the last shows the damage.
-            for (i = 0; i != 8; i++)
+            for (i = 0; i != LIQUIFIER_STRIKES; i++)
             {
-                if (frame == i * 4 + LIQUIFIER_STRIKE_TICK)
+                if (frame == i * LIQUIFIER_STRIKE_INTERVAL + LIQUIFIER_STRIKE_TICK)
                 {
-                    if (i == 7)
+                    if (i == LIQUIFIER_STRIKES - 1)
                         EFFECT_SHOW_DAMAGE(SE_CLATTER);
                     else
                         sySoundPlayStub(SE_CLATTER);
@@ -434,8 +444,8 @@ DrawDisc(void *canvas, Sint16 *discs, Sint32 cells, Sint32 x, Sint32 y, Sint32 s
 #define CANVAS_BURST_SMALL_BALL_SIZE      24
 #define CANVAS_BURST_LARGE_BALL_SIZE      40
 // The motes of each of Shred's rays. A ray counts down from its own delay and shows from
-// CANVAS_BURST_RAY_FIRST to CANVAS_BURST_RAY_LAST; its motes, 2 * (2 count + j) pixels out, have
-// all closed in on the target by -8.
+// CANVAS_BURST_RAY_FIRST to CANVAS_BURST_RAY_LAST; mote j is 2 * (2 * countdown + j) pixels out,
+// so all have closed in on the target by -8.
 #define CANVAS_BURST_RAY_MOTES            16
 #define CANVAS_BURST_RAY_FIRST            15
 #define CANVAS_BURST_RAY_LAST             (-32)
@@ -456,7 +466,7 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
     void                *canvas;
     Sint32               frame;
     // LEFTOVER(frame): draw[1], the pair's idle second blitter, which the ROM's
-    // * tick reserves and never touches; as one DRAW_RECTANGLE.
+    // frame reserves and never touches; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE       draw[2];
     Uint8               *graphics;
     Sint16              *discs;
@@ -523,14 +533,14 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
         {
             if (mode == CANVAS_BURST_SHRED)
             {
-                PARTICLE *step;
+                PARTICLE *ray;
 
                 // The rays: one every 1/16 turn, each starting after its own delay.
                 for (i = 0; i != CANVAS_BURST_RAYS; i++)
                 {
-                    step          = &state->particles[i];
-                    step->z       = i * (TRIG_TURN / CANVAS_BURST_RAYS);
-                    step->variant = (syRandom() & 31) + 16;
+                    ray          = &state->particles[i];
+                    ray->z       = i * (TRIG_TURN / CANVAS_BURST_RAYS);
+                    ray->variant = (syRandom() & 31) + 16;
                 }
             }
             else
@@ -589,27 +599,26 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
         // Shred, ticks 0-53: sixteen rays of motes close on the target, each from its own delay.
         if (mode == CANVAS_BURST_SHRED && frame <= 53)
         {
-            PARTICLE *step = state->particles;
+            PARTICLE *ray = state->particles;
 
             for (i = 0; i != CANVAS_BURST_RAYS; i++)
             {
-                step->variant--;
-                if (step->variant >= CANVAS_BURST_RAY_LAST
-                    && step->variant <= CANVAS_BURST_RAY_FIRST)
+                ray->variant--;
+                if (ray->variant >= CANVAS_BURST_RAY_LAST && ray->variant <= CANVAS_BURST_RAY_FIRST)
                 {
                     Sint32 size = 4;
 
                     for (j = 0; j != CANVAS_BURST_RAY_MOTES; j++)
                     {
-                        Sint32 radius = (step->variant * 2 + j) * 2;
+                        Sint32 radius = (ray->variant * 2 + j) * 2;
 
                         if (radius >= 0)
                         {
                             Sint32 width  = 4;
-                            Sint32 x      = to.x / 2 + (FIXEDtoINT(sySin(step->z) * radius));
+                            Sint32 x      = to.x / 2 + (FIXEDtoINT(sySin(ray->z) * radius));
                             Sint32 height = size * 2;
                             Sint32 half   = size >> 1;
-                            Sint32 y      = to.y + (FIXEDtoINT(syCos(step->z) * radius));
+                            Sint32 y      = to.y + (FIXEDtoINT(syCos(ray->z) * radius));
 
                             draw[0](canvas,
                                     graphics + BattleEffectMotePictures[size - 1],
@@ -620,7 +629,7 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         }
                     }
                 }
-                step++;
+                ray++;
             }
         }
 
@@ -786,4 +795,32 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
     }
 }
 
+#undef LIQUIFIER_TICKS
+#undef LIQUIFIER_SPARKS
+#undef LIQUIFIER_FIRST_BEAM
+#undef LIQUIFIER_BEAMS
+#undef LIQUIFIER_STRIKE_TICK
+#undef LIQUIFIER_BEAM_INTERVAL
+#undef LIQUIFIER_BEAM_TICKS
+#undef LIQUIFIER_STRIKES
+#undef LIQUIFIER_STRIKE_INTERVAL
+#undef LIQUIFIER_FLAMES
+#undef LIQUIFIER_FLAME_TICKS
+#undef LIQUIFIER_BURST_SHIFT
+#undef LIQUIFIER_FLASH_BURST_PICTURES
+#undef LIQUIFIER_GLOW_BAND
 #undef CANVAS_BURST_BALL
+#undef CANVAS_BURST_FLASH_BURST_PICTURES
+#undef CANVAS_BURST_RAYS
+#undef CANVAS_BURST_FLAMES
+#undef CANVAS_BURST_FIRST_SPARK
+#undef CANVAS_BURST_SPARKS
+#undef CANVAS_BURST_LIFE
+#undef CANVAS_BURST_DISCS
+#undef CANVAS_BURST_GLOW_SIZE
+#undef CANVAS_BURST_SMALL_BALL_SIZE
+#undef CANVAS_BURST_LARGE_BALL_SIZE
+#undef CANVAS_BURST_RAY_MOTES
+#undef CANVAS_BURST_RAY_FIRST
+#undef CANVAS_BURST_RAY_LAST
+#undef CANVAS_BURST_BALL_STEP_SHIFT

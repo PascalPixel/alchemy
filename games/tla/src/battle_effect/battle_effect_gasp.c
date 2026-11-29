@@ -1,4 +1,5 @@
-// The body that sixteen abilities' effects share, from Gasp to Demon Eye. Part of battle_effect.c.
+// The body that sixteen abilities' effects share, named for Gasp, the first of them. Part of
+// battle_effect.c.
 
 // Where the small Djinni sprite sheet is decoded in the effect's pictures, as The Broken Seal
 // places it.
@@ -131,17 +132,17 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;
     Uint8               *canvas = RamHeapSlots->battleCanvas;
     // LEFTOVER(frame): draw[1], the pair's idle second blitter, which the ROM's
-    // * tick reserves and never touches; as one DRAW_RECTANGLE.
+    // frame reserves and never touches; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE       draw[2];
     Sint32               ticks;
     Uint8               *sprites = RamHeapSlots->battleSheet;
     BATTLE_CAMERA       *camera  = RamHeapSlots->cameraState;
     Uint8               *cells   = RamMapMetatileBuffer;
     RENDER_MODEL        *model;
-    void                *verts;
+    void                *vertices;
     MODEL_TEXTURE        texture;
-    Sint32               screen[3];
-    Sint32               other[3];
+    Sint32               djinniScreen[3];
+    Sint32               djinniWorld[3];
     Sint32               frame;
     Sint32               i;
 
@@ -152,8 +153,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btEffectRunDjinniEntrance(
             args,
             DJINNI_ENTRANCE(ELEMENT_JUPITER, args->side ^ 1, DJINNI_ANCHOR_TARGET_X),
-            screen,
-            other);
+            djinniScreen,
+            djinniWorld);
         btResourceLoadAndDecompress(RESOURCE_JUPITER_DJINN_SMALL_SHEET, FIGURE(state), 1, 1);
         btResourceLoadAndDecompress(RESOURCE_BURNING_SKULL_SHEET, state->sheet, 0, 0);
         REG_BG2CNT =
@@ -165,8 +166,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btEffectRunDjinniEntrance(
             args,
             DJINNI_ENTRANCE(ELEMENT_MERCURY, args->side ^ 1, DJINNI_ANCHOR_TARGET_X),
-            screen,
-            other);
+            djinniScreen,
+            djinniWorld);
         btResourceLoadAndDecompress(RESOURCE_LIGHT_BURST_SHEET, state->sheet, 1, 0);
         btResourceLoadAndDecompress(RESOURCE_MERCURY_DJINN_SMALL_SHEET, FIGURE(state), 1, 1);
         LOAD_BG_PALETTE(RESOURCE_ORANGE_PALETTE_B);
@@ -180,8 +181,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btEffectRunDjinniEntrance(
             args,
             DJINNI_ENTRANCE(ELEMENT_VENUS, args->side ^ 1, DJINNI_ANCHOR_HIGH_TARGET_X),
-            screen,
-            other);
+            djinniScreen,
+            djinniWorld);
         btResourceLoadAndDecompress(RESOURCE_VENUS_DJINN_SMALL_SHEET, FIGURE(state), 1, 0);
         btResourceLoadAndDecompress(
             RESOURCE_VENUS_DJINN_SHEET, state->sheet + GASP_FAMILY_VENUS_DJINN_PICTURES, 1, 0);
@@ -198,8 +199,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btEffectRunDjinniEntrance(
             args,
             DJINNI_ENTRANCE(ELEMENT_JUPITER, args->side ^ 1, DJINNI_ANCHOR_CENTRE),
-            screen,
-            other);
+            djinniScreen,
+            djinniWorld);
         btResourceLoadAndDecompress(RESOURCE_JUPITER_DJINN_SMALL_SHEET, FIGURE(state), 1, 1);
         btResourceLoadAndDecompress(RESOURCE_MUSIC_NOTE_SHEET, state->sheet, 0, 0);
         ticks = 80;
@@ -251,8 +252,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btEffectRunDjinniEntrance(
             args,
             DJINNI_ENTRANCE(ELEMENT_MARS, args->side, DJINNI_ANCHOR_LOW_CENTRE),
-            screen,
-            other);
+            djinniScreen,
+            djinniWorld);
         REG_BG2CNT =
             BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
         btResourceLoadAndDecompress(RESOURCE_MARS_DJINN_SMALL_SHEET, FIGURE(state), 1, 0);
@@ -328,8 +329,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btEffectRunDjinniEntrance(
                 args,
                 DJINNI_ENTRANCE(ELEMENT_MARS, args->side ^ 1, DJINNI_ANCHOR_OVER_TARGET),
-                screen,
-                other);
+                djinniScreen,
+                djinniWorld);
             ticks = 76;
         }
         else
@@ -375,7 +376,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     for (frame = 0; frame != ticks; frame++)
     {
-        Sint32 a;
+        Sint32 angle;
         Sint32 twice;
         Sint32 x;
         Sint32 y;
@@ -442,18 +443,18 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             to.x   /= 2;
             if ((Uint32)(frame - 32) <= 8)
             {
-                Sint32 n = frame - 31;
+                Sint32 stage = frame - 31;
                 Sint32 dx;
                 Sint32 head;
                 Sint32 tail;
                 Sint32 step;
                 Sint32 accumulator;
 
-                if (n > 8)
-                    n = 8;
+                if (stage > 8)
+                    stage = 8;
                 dx   = to.x - from.x;
-                head = from.x + GaspFamilyStreakSteps[n] * dx / 16;
-                tail = from.x + GaspFamilyStreakSteps[n - 1] * dx / 16;
+                head = from.x + GaspFamilyStreakSteps[stage] * dx / 16;
+                tail = from.x + GaspFamilyStreakSteps[stage - 1] * dx / 16;
                 for (i = 0, step = head - tail, accumulator = 0; i != 4; i++, accumulator += step)
                     draw[0](canvas,
                             FIGURE(state),
@@ -469,14 +470,14 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     for (i = 0; i != GASP_MOTES; i++)
                     {
                         PARTICLE *p = &state->particles[i];
-                        Sint32    s;
+                        Sint32    speed;
 
                         p->x         = toFIXED(to.x);
                         p->y         = toFIXED(to.y);
-                        a            = syRandom();
-                        s            = (syRandom() & 511) + 256;
-                        p->velocityX = sySin(a) * s >> 8;
-                        p->velocityY = syCos(a) * s >> 7;
+                        angle        = syRandom();
+                        speed        = (syRandom() & 511) + 256;
+                        p->velocityX = sySin(angle) * speed >> 8;
+                        p->velocityY = syCos(angle) * speed >> 7;
                         p->variant   = (syRandom() & 15) + 16;
                     }
                     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -490,14 +491,14 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     if (p->variant >= 0)
                     {
-                        Sint32 n = (p->variant >> 3) + 2;
+                        Sint32 size = (p->variant >> 3) + 2;
 
                         EFFECT_DRAW_MOTE(draw[0],
                                          canvas,
                                          sprites,
                                          FIXED_INTEGER_PART(p->x),
                                          FIXED_INTEGER_PART(p->y),
-                                         n);
+                                         size);
                         btParticleAdvanceWithGravity2D(p, 60, toFIXED(1) / 64);
                         p->variant--;
                     }
@@ -507,12 +508,13 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
         else if (mode == GASP_MODE_LULL)
         {
             // The small Djinni sways over the targets and rises from tick 45.
-            Sint32 b = frame * (TRIG_TURN / 32);
+            Sint32 sway = frame * (TRIG_TURN / 32);
             Sint32 x;
             Sint32 y;
 
-            x = (FIXEDtoINT(sySin(b) * GASP_DJINNI_SWAY)) + screen[0] / 2 - SMALL_DJINNI_WIDTH / 2;
-            y = (FIXEDtoINT(syCos(b) * 4)) + screen[1] - 24;
+            x = (FIXEDtoINT(sySin(sway) * GASP_DJINNI_SWAY)) + djinniScreen[0] / 2
+              - SMALL_DJINNI_WIDTH / 2;
+            y = (FIXEDtoINT(syCos(sway) * 4)) + djinniScreen[1] - 24;
             if (frame > 44)
             {
                 twice = frame * 2;
@@ -528,15 +530,15 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             if (mode == GASP_MODE_REFLUX)
             {
-                Sint32 r = frame;
+                Sint32 radius = frame;
 
-                x        = screen[0] / 2 - SMALL_DJINNI_WIDTH / 2;
-                y        = screen[1] - SMALL_DJINNI_HEIGHT / 2;
-                if (r > GASP_REFLUX_RADIUS)
-                    r = GASP_REFLUX_RADIUS;
-                a  = frame * (TRIG_TURN / 128);
-                x -= FIXEDtoINT(sySin(a) * r * 2);
-                y -= (FIXEDtoINT(syCos(a) * r)) - r;
+                x             = djinniScreen[0] / 2 - SMALL_DJINNI_WIDTH / 2;
+                y             = djinniScreen[1] - SMALL_DJINNI_HEIGHT / 2;
+                if (radius > GASP_REFLUX_RADIUS)
+                    radius = GASP_REFLUX_RADIUS;
+                angle  = frame * (TRIG_TURN / 128);
+                x     -= FIXEDtoINT(sySin(angle) * radius * 2);
+                y     -= (FIXEDtoINT(syCos(angle) * radius)) - radius;
                 if (frame <= 61)
                     draw[0](canvas, FIGURE(state), x, y, SMALL_DJINNI_WIDTH, SMALL_DJINNI_HEIGHT);
             }
@@ -563,14 +565,14 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                 if ((Uint32)p->variant < GASP_SWIRL_MOTE_TICKS)
                 {
-                    Sint32 n      = p->variant / 8 + 2;
+                    Sint32 size   = p->variant / 8 + 2;
                     Sint32 x      = (FIXEDtoINT(sySin(p->z) * p->velocityZ / 2)) + target.x / 2;
                     Sint32 y      = (FIXEDtoINT(syCos(p->z) * p->velocityZ)) + target.y;
 
                     p->z         += 512;
                     p->velocityZ -= 4;
                     if (p->velocityZ > 0)
-                        EFFECT_DRAW_MOTE(draw[0], canvas, sprites, x, y, n);
+                        EFFECT_DRAW_MOTE(draw[0], canvas, sprites, x, y, size);
                 }
                 p->variant--;
             }
@@ -586,17 +588,17 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             if (frame == 0)
             {
-                ball->velocityX = other[0];
-                ball->velocityY = other[1];
-                ball->velocityZ = other[2];
+                ball->velocityX = djinniWorld[0];
+                ball->velocityY = djinniWorld[1];
+                ball->velocityZ = djinniWorld[2];
             }
             if (frame <= 47)
             {
                 MOTION_OBJECT *user  = btObjectGetStub(args->user)->object;
 
-                ball->velocityX     += (user->x - other[0]) / GASP_SHINE_GLIDE;
-                ball->velocityY     += (toFIXED(60) - other[1]) / GASP_SHINE_GLIDE;
-                ball->velocityZ     += (user->z - other[2]) / GASP_SHINE_GLIDE;
+                ball->velocityX     += (user->x - djinniWorld[0]) / GASP_SHINE_GLIDE;
+                ball->velocityY     += (toFIXED(60) - djinniWorld[1]) / GASP_SHINE_GLIDE;
+                ball->velocityZ     += (user->z - djinniWorld[2]) / GASP_SHINE_GLIDE;
             }
             else
             {
@@ -649,12 +651,13 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
         else if (mode == GASP_MODE_GASP)
         {
             // The small Djinni sways over the targets and rises from tick 49.
-            Sint32 b = frame * (TRIG_TURN / 32);
+            Sint32 sway = frame * (TRIG_TURN / 32);
             Sint32 x;
             Sint32 y;
 
-            x = (FIXEDtoINT(sySin(b) * GASP_DJINNI_SWAY)) + screen[0] / 2 - SMALL_DJINNI_WIDTH / 2;
-            y = (FIXEDtoINT(syCos(b) * 4)) + screen[1] - 24;
+            x = (FIXEDtoINT(sySin(sway) * GASP_DJINNI_SWAY)) + djinniScreen[0] / 2
+              - SMALL_DJINNI_WIDTH / 2;
+            y = (FIXEDtoINT(syCos(sway) * 4)) + djinniScreen[1] - 24;
             if (frame > 48)
             {
                 twice = frame * 2;
@@ -667,10 +670,10 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // The model layer.
         syInitMatrix();
         ProjectionWork.centerY = 104;
-        verts                  = syHeapAllocateEWRAM(1024);
+        vertices               = syHeapAllocateEWRAM(1024);
         model                  = btRenderAllocateModelList(1);
         model->texture         = &texture;
-        model->vertices        = verts;
+        model->vertices        = vertices;
         if (mode == GASP_MODE_GASP)
         {
             // Burning skulls rise from the ground, swaying, one every 8 ticks.
@@ -717,11 +720,13 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     syInitMatrix();
                     p->y += p->velocityY;
                     p->x += p->velocityX;
-                    syTranslate(
-                        sySin(p->x) * 16 + INTtoFIXED(screen[0] / 2 - CANVAS_SIZE / 2), p->y, 0);
+                    syTranslate(sySin(p->x) * 16
+                                    + INTtoFIXED(djinniScreen[0] / 2 - CANVAS_SIZE / 2),
+                                p->y,
+                                0);
                     syScale(size >> 1, size, size >> 1);
                     syRotX(-DEGtoANG(90));
-                    btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+                    btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
                 p->variant++;
@@ -737,19 +742,19 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             model->kind       = MODEL_SHADED_MAX;
             model->texture    = &texture;
             model->mesh       = BattleEffectSmallSquareMeshReversed;
-            model->vertices   = verts;
+            model->vertices   = vertices;
             // One ring: the loop that could start another every 32 ticks runs once.
             for (k = 0; k != 1; k++)
             {
                 if (frame >= k * 32)
                 {
-                    Sint32 t     = frame - k * 32;
-                    Sint32 scale = t * (toFIXED(1) / 64) + toFIXED(1) / 16;
+                    Sint32 age   = frame - k * 32;
+                    Sint32 scale = age * (toFIXED(1) / 64) + toFIXED(1) / 16;
                     Sint32 shade = 0;
 
-                    if (t >= GASP_LULL_RING_TICKS)
+                    if (age >= GASP_LULL_RING_TICKS)
                     {
-                        shade = (GASP_LULL_RING_TICKS - t) * 4;
+                        shade = (GASP_LULL_RING_TICKS - age) * 4;
                         if (shade < MODEL_SHADE_INVISIBLE)
                             continue;
                     }
@@ -765,7 +770,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         syRotZ(frame * 356 + i * (TRIG_TURN / GASP_LULL_NOTES));
                         syTranslate(0, toFIXED(116), 0);
                         syScale(scale >> 1, scale >> 1, scale >> 1);
-                        btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+                        btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                         syPopMatrix();
                         btRenderDrawModelList(model);
                     }
@@ -791,7 +796,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 syRotX(DEGtoANG(90));
                 syRotY((frame << 9) - TRIG_TURN / 16);
                 syScale(frame * 2596 >> 1, frame * 2596 >> 1, frame * 2596 >> 1);
-                btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+                btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
         }
@@ -811,7 +816,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 model->texture    = &texture;
                 model->kind       = MODEL_SHADED_ADDITIVE;
                 model->mesh       = GaspFamilyStreakMesh;
-                model->vertices   = verts;
+                model->vertices   = vertices;
                 if (frame == 0)
                 {
                     for (i = 0; i != GASP_SEEDS; i++)
@@ -844,7 +849,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         syScale(sySin(p->variant * (TRIG_TURN / 96)) * 3 + toFIXED(3) / 4,
                                 toFIXED(2),
                                 toFIXED(1));
-                        btRenderTransformVertices(BattleEffectTaperedBeamCorners, verts, 4);
+                        btRenderTransformVertices(BattleEffectTaperedBeamCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }
@@ -859,18 +864,18 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 model->kind       = MODEL_SHADED_ADDITIVE;
                 model->texture    = &texture;
                 model->mesh       = BattleEffectLargeSquareMesh;
-                model->vertices   = verts;
+                model->vertices   = vertices;
                 for (i = 0; i != 3; i++)
                 {
-                    Sint32 t = frame - i * 4 - 55;
+                    Sint32 age = frame - i * 4 - 55;
 
-                    if (t >= 0)
+                    if (age >= 0)
                     {
-                        Sint32 scale = t * 3 * (toFIXED(1) / 16) + toFIXED(1) / 4;
+                        Sint32 scale = age * 3 * (toFIXED(1) / 16) + toFIXED(1) / 4;
                         Sint32 shade = 0;
 
-                        if (t > 7)
-                            shade = (8 - t) * 8;
+                        if (age > 7)
+                            shade = (8 - age) * 8;
                         model->shade = shade;
                         if (shade > MODEL_SHADE_INVISIBLE)
                         {
@@ -880,7 +885,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             syRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
                             syRotX(-TRIG_TURN / 16);
                             syMatrixScaleUniform(scale);
-                            btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+                            btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                             btRenderDrawModelList(model);
                         }
                     }
@@ -892,11 +897,11 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // The Djinni's sprite, twice, shrinks onto the target.
             if ((Uint32)(frame - 16) <= 64)
             {
-                Sint32       t = frame - 16;
+                Sint32       age = frame - 16;
                 Sint32       scale;
                 SCREEN_POINT pos;
 
-                if (t < GASP_MOLD_SLOW_FADE_TICKS)
+                if (age < GASP_MOLD_SLOW_FADE_TICKS)
                     state->transferValue = CANVAS_FADE_THREE_QUARTERS;
                 else
                     state->transferValue = CANVAS_FADE_HALF;
@@ -906,7 +911,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 model->kind       = MODEL_SHADED_ADDITIVE;
                 texture.pixels    = state->sheet;
                 btEffectPosProjectScaledBattler(args->targets[0], &pos);
-                for (i = 0, scale = t * -GASP_MOLD_SHRINK + toFIXED(1); i != 2;
+                for (i = 0, scale = age * -GASP_MOLD_SHRINK + toFIXED(1); i != 2;
                      scale += toFIXED(1) / 4, i++)
                 {
                     if (scale > 0)
@@ -920,7 +925,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         syTranslate(INTtoFIXED(pos.x / 2 - 64), INTtoFIXED(pos.y - 48), 0);
                         syRotX(TRIG_TURN * 3 / 4);
                         syScale(scale, scale, scale);
-                        btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+                        btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }
@@ -946,40 +951,40 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 SCREEN_POINT to;
                 PARTICLE    *ball = &state->particles[GASP_CENTRE];
-                PARTICLE    *q;
+                PARTICLE    *mote;
 
                 btEffectPosProjectScaledBattler(args->targets[0], &to);
                 ball->x = to.x;
                 ball->y = to.y;
                 EFFECT_FREE_PARTICLES(i, state->particles, GASP_EMU_PUFFS);
-                for (i = 0, q = EXTRA_PARTICLES; i != GASP_EMU_MOTES; i++, q++)
+                for (i = 0, mote = EXTRA_PARTICLES; i != GASP_EMU_MOTES; i++, mote++)
                 {
                     Sint32 speed = 511;
-                    Sint32 a;
+                    Sint32 angle;
 
-                    speed        &= syRandom();
-                    a             = syRandom();
-                    speed        += GASP_EMU_MOTE_SPEED_MIN;
-                    q->velocityX  = sySin(a) * speed >> 6;
-                    q->velocityY  = syCos(a) * speed >> 4;
+                    speed           &= syRandom();
+                    angle            = syRandom();
+                    speed           += GASP_EMU_MOTE_SPEED_MIN;
+                    mote->velocityX  = sySin(angle) * speed >> 6;
+                    mote->velocityY  = syCos(angle) * speed >> 4;
                     if (args->variant == EFFECT_VARIANT_BASIC)
                     {
-                        q->velocityX /= 4;
-                        q->velocityY /= 4;
+                        mote->velocityX /= 4;
+                        mote->velocityY /= 4;
                     }
                     else if (args->variant == EFFECT_VARIANT_STRONGER)
                     {
-                        q->velocityX /= 2;
-                        q->velocityY /= 2;
+                        mote->velocityX /= 2;
+                        mote->velocityY /= 2;
                     }
-                    q->x       = toFIXED(to.x / 2);
-                    q->y       = INTtoFIXED(to.y + 16);
-                    q->variant = (syRandom() & 15) + 8;
+                    mote->x       = toFIXED(to.x / 2);
+                    mote->y       = INTtoFIXED(to.y + 16);
+                    mote->variant = (syRandom() & 15) + 8;
                 }
             }
             if (frame <= 9)
             {
-                Sint32 v;
+                Sint32 speed;
                 Sint32 mask  = 255;
 
                 i            = 0;
@@ -987,10 +992,10 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 p            = (void *)(twice * sizeof(PARTICLE) + (Sint32)state->particles);
                 p->x         = toFIXED(from.x / 2);
                 p->y         = INTtoFIXED(from.y + 8);
-                v            = ((syRandom() & mask) + 256) << 8;
-                p->velocityX = v;
+                speed        = ((syRandom() & mask) + 256) << 8;
+                p->velocityX = speed;
                 if (args->side == EFFECT_SIDE_PARTY)
-                    p->velocityX = -v;
+                    p->velocityX = -speed;
                 p->velocityY = -((syRandom() & mask) + 256) << 4;
                 p->variant   = i;
             }
@@ -1014,28 +1019,28 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 for (i = 0; i != GaspFamilyCounts[args->variant]; i++)
                 {
-                    PARTICLE *q = &EXTRA_PARTICLES[i];
+                    PARTICLE *mote = &EXTRA_PARTICLES[i];
 
-                    if (q->variant >= 0)
+                    if (mote->variant >= 0)
                     {
-                        Sint32 n = q->variant / 4 + 3;
+                        Sint32 size = mote->variant / 4 + 3;
 
                         EFFECT_DRAW_MOTE(draw[0],
                                          canvas,
                                          sprites,
-                                         FIXED_INTEGER_PART(q->x),
-                                         FIXED_INTEGER_PART(q->y),
-                                         n);
-                        btParticleAdvanceWithGravity2D(q, 62, 0);
-                        q->variant--;
+                                         FIXED_INTEGER_PART(mote->x),
+                                         FIXED_INTEGER_PART(mote->y),
+                                         size);
+                        btParticleAdvanceWithGravity2D(mote, 62, 0);
+                        mote->variant--;
                     }
                 }
             }
             if (frame > 9)
             {
                 PARTICLE *ball  = &state->particles[GASP_CENTRE];
-                Sint32    t     = frame - 10;
-                Sint32    scale = t * (toFIXED(1) / 2) + toFIXED(1) / 4;
+                Sint32    age   = frame - 10;
+                Sint32    scale = age * (toFIXED(1) / 2) + toFIXED(1) / 4;
                 Sint32    shade = 0;
 
                 if (args->variant == EFFECT_VARIANT_BASIC)
@@ -1055,7 +1060,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     syInitMatrix();
                     syTranslate(INTtoFIXED(ball->x / 2 - 64), INTtoFIXED(ball->y - 48), 0);
                     syScale(scale / 4, scale, scale / 2);
-                    btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                    btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
             }
@@ -1080,13 +1085,13 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     PARTICLE *p     = &state->particles[i];
                     Sint32    speed = 255;
-                    Sint32    a;
+                    Sint32    angle;
 
                     speed        &= syRandom();
-                    a             = (syRandom() & (DEGtoANG(180) - 1)) + DEGtoANG(90);
+                    angle         = (syRandom() & (DEGtoANG(180) - 1)) + DEGtoANG(90);
                     speed        += GASP_NOTE_SPEED_MIN;
-                    p->velocityX  = sySin(a) * speed >> 7;
-                    p->velocityY  = syCos(a) * speed >> 6;
+                    p->velocityX  = sySin(angle) * speed >> 7;
+                    p->velocityY  = syCos(angle) * speed >> 6;
                     p->velocityZ  = toFIXED(1) / 64;
                     SET_POSITION(p,
                                  toFIXED(pos.x / 2),
@@ -1102,19 +1107,19 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             model->kind       = MODEL_SHADED_MAX;
             model->texture    = &texture;
             model->mesh       = BattleEffectSmallSquareMeshReversed;
-            model->vertices   = verts;
+            model->vertices   = vertices;
             for (i = 0; i != GASP_NOTES; i++)
             {
                 PARTICLE *p = &state->particles[i];
 
                 if (frame >= i * 2)
                 {
-                    Sint32 t     = frame - i * 2;
+                    Sint32 age   = frame - i * 2;
                     Sint32 shade = 0;
 
-                    if (t >= GASP_NOTE_TICKS)
+                    if (age >= GASP_NOTE_TICKS)
                     {
-                        shade = (GASP_NOTE_TICKS - t) * 4;
+                        shade = (GASP_NOTE_TICKS - age) * 4;
                         if (shade < MODEL_SHADE_INVISIBLE)
                             continue;
                     }
@@ -1122,7 +1127,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     texture.pixels = state->sheet + i % 3 * GASP_TEXTURE_BYTES;
                     PLACE_PARTICLE(p);
                     syMatrixScaleUniform(toFIXED(1) / 2);
-                    btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                    btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                     btParticleAdvanceWithGravity3D(p, 60, 0);
                 }
@@ -1141,13 +1146,13 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     PARTICLE *p     = &state->particles[i];
                     Sint32    speed = 255;
-                    Sint32    a;
+                    Sint32    angle;
 
                     speed        &= syRandom();
-                    a             = (syRandom() & (DEGtoANG(180) - 1)) + DEGtoANG(90);
+                    angle         = (syRandom() & (DEGtoANG(180) - 1)) + DEGtoANG(90);
                     speed        += GASP_NOTE_SPEED_MIN;
-                    p->velocityX  = sySin(a) * speed >> 6;
-                    p->velocityY  = syCos(a) * speed >> 6;
+                    p->velocityX  = sySin(angle) * speed >> 6;
+                    p->velocityY  = syCos(angle) * speed >> 6;
                     p->velocityZ  = toFIXED(1) / 64;
                     SET_POSITION(
                         p, toFIXED(pos.x / 2), toFIXED(pos.y - (syRandom() & 31) - 16), syRandom());
@@ -1159,19 +1164,19 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             model->kind       = MODEL_SHADED_MAX;
             model->texture    = &texture;
             model->mesh       = BattleEffectSmallSquareMeshReversed;
-            model->vertices   = verts;
+            model->vertices   = vertices;
             for (i = 0; i != GASP_NOTES; i++)
             {
                 PARTICLE *p = &state->particles[i];
 
                 if (frame >= i * 2)
                 {
-                    Sint32 t     = frame - i * 2;
+                    Sint32 age   = frame - i * 2;
                     Sint32 shade = 0;
 
-                    if (t >= GASP_NOTE_TICKS)
+                    if (age >= GASP_NOTE_TICKS)
                     {
-                        shade = (GASP_NOTE_TICKS - t) * 4;
+                        shade = (GASP_NOTE_TICKS - age) * 4;
                         if (shade < MODEL_SHADE_INVISIBLE)
                             continue;
                     }
@@ -1179,7 +1184,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     texture.pixels = state->sheet + i % 3 * GASP_TEXTURE_BYTES;
                     PLACE_PARTICLE(p);
                     syMatrixScaleUniform(toFIXED(1) / 2);
-                    btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                    btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                     btParticleAdvanceWithGravity3D(p, 60, 0);
                 }
@@ -1215,25 +1220,25 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             if (frame > 27)
             {
-                PARTICLE *q;
+                PARTICLE *spark;
                 PARTICLE *p;
 
                 if (frame == 28)
                 {
                     btEffectPosProjectScaledBattler(args->targets[0], &pos);
-                    for (q = EXTRA_PARTICLES, i = 0; i != GASP_DULLAHAN_SPARKS; i++, q++)
+                    for (spark = EXTRA_PARTICLES, i = 0; i != GASP_DULLAHAN_SPARKS; i++, spark++)
                     {
                         Sint32 speed = 511;
-                        Sint32 a;
+                        Sint32 angle;
 
-                        speed        &= syRandom();
-                        a             = syRandom();
-                        speed        += GASP_DULLAHAN_SPARK_SPEED_MIN;
-                        q->velocityX  = sySin(a) * speed >> 7;
-                        q->velocityY  = syCos(a) * speed >> 6;
-                        q->x          = INTtoFIXED(pos.x / 2) + q->velocityX * 2;
-                        q->y          = INTtoFIXED(pos.y + 16) + q->velocityY * 2;
-                        q->variant    = (syRandom() & 15) + 16;
+                        speed            &= syRandom();
+                        angle             = syRandom();
+                        speed            += GASP_DULLAHAN_SPARK_SPEED_MIN;
+                        spark->velocityX  = sySin(angle) * speed >> 7;
+                        spark->velocityY  = syCos(angle) * speed >> 6;
+                        spark->x          = INTtoFIXED(pos.x / 2) + spark->velocityX * 2;
+                        spark->y          = INTtoFIXED(pos.y + 16) + spark->velocityY * 2;
+                        spark->variant    = (syRandom() & 15) + 16;
                     }
                 }
                 for (p = EXTRA_PARTICLES, i = 0; i != GASP_DULLAHAN_SPARKS_DRAWN; i++, p++)
@@ -1245,14 +1250,14 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         // Each spark moves four steps a tick, drawn at each.
                         for (j = 0; j != 4; j++)
                         {
-                            Sint32 n = p->variant / 8 + 1;
+                            Sint32 size = p->variant / 8 + 1;
 
                             EFFECT_DRAW_MOTE(draw[0],
                                              canvas,
                                              sprites,
                                              FIXED_INTEGER_PART(p->x),
                                              FIXED_INTEGER_PART(p->y),
-                                             n);
+                                             size);
                             btParticleAdvanceWithGravity2D(p, 63, toFIXED(1) / 32);
                             if (p->y > toFIXED(104))
                             {
@@ -1270,7 +1275,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             model->kind       = MODEL_SHADED_ADDITIVE;
             model->texture    = &texture;
             model->mesh       = BattleEffectColumnMesh;
-            model->vertices   = verts;
+            model->vertices   = vertices;
             syInitMatrix();
             syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
             if (args->side == EFFECT_SIDE_ENEMIES)
@@ -1287,18 +1292,19 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 texture.logHeight = 7;
                 if (frame > 23)
                 {
-                    Sint32 d = frame * 16 - i * 2 - 352;
+                    Sint32 reach = frame * 16 - i * 2 - 352;
                     Sint32 angle;
 
-                    if (d < 0)
+                    if (reach < 0)
                         continue;
-                    if (d > GASP_DULLAHAN_REACH)
-                        d = GASP_DULLAHAN_REACH;
+                    if (reach > GASP_DULLAHAN_REACH)
+                        reach = GASP_DULLAHAN_REACH;
                     if (args->side == EFFECT_SIDE_ENEMIES)
-                        syTranslate(d * 3 * (toFIXED(1) / 8), d * 7 * (toFIXED(1) / 32), 0);
+                        syTranslate(reach * 3 * (toFIXED(1) / 8), reach * 7 * (toFIXED(1) / 32), 0);
                     else
-                        syTranslate(-(d * 3 * (toFIXED(1) / 8)), d * 7 * (toFIXED(1) / 32), 0);
-                    angle = d * GASP_DULLAHAN_SWING / GASP_DULLAHAN_REACH + TRIG_TURN * 3 / 8;
+                        syTranslate(
+                            -(reach * 3 * (toFIXED(1) / 8)), reach * 7 * (toFIXED(1) / 32), 0);
+                    angle = reach * GASP_DULLAHAN_SWING / GASP_DULLAHAN_REACH + TRIG_TURN * 3 / 8;
                     if (args->side == EFFECT_SIDE_ENEMIES)
                         angle = -angle;
                     syRotZ(angle);
@@ -1320,7 +1326,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (scale > 0)
                 {
                     syScale(scale * 6, scale * 2, toFIXED(1));
-                    btRenderTransformVertices(BattleEffectLongBeamCorners, verts, 4);
+                    btRenderTransformVertices(BattleEffectLongBeamCorners, vertices, 4);
                     btRenderDrawModelList(model);
                     syPopMatrix();
                 }
@@ -1353,7 +1359,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         syTranslate(INTtoFIXED(pos.x / 2 + i * 16 - 72), INTtoFIXED(pos.y - 64), 0);
                         syScale(scale / 2, scale, scale / 2);
                         syRotZ(DEGtoANG(45));
-                        btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                        btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }
@@ -1382,7 +1388,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 shade = -16;
             model->shade      = shade;
             model->texture    = &texture;
-            model->vertices   = verts;
+            model->vertices   = vertices;
             model->kind       = MODEL_SHADED_MAX;
             model->mesh       = BattleEffectCylinderMesh;
             texture.pixels    = state->sheet;
@@ -1410,7 +1416,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     syRotY(frame * (TRIG_TURN / 128));
                     syRotZ((frame + i * 16) * (TRIG_TURN / 128));
                     syScale(toFIXED(1), toFIXED(1) / 2, toFIXED(1));
-                    btRenderTransformVertices(BattleEffectCylinderCorners, verts, 32);
+                    btRenderTransformVertices(BattleEffectCylinderCorners, vertices, 32);
                     btRenderDrawModelList(model);
                 }
             }
@@ -1436,7 +1442,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                 model->shade = 0;
                 syScale(scale >> 1, scale, scale >> 1);
-                btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
             syInitMatrix();
@@ -1448,7 +1454,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 texture.pixels = state->sheet;
                 syScale(scale / 2, scale, scale / 2);
                 syRotZ((frame << 9) + DEGtoANG(45));
-                btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
             // A mote's x is its distance from the user in sixteenths of a pixel, 48 to 142 pixels
@@ -1476,10 +1482,10 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         Sint32 x = (FIXEDtoINT(sySin(p->y) * p->x) >> (GASP_SWAP_MOTE_SHIFT + 1))
                                  + pos.x / 2;
-                        Sint32 y = (FIXEDtoINT(p->x * syCos(p->y)) >> GASP_SWAP_MOTE_SHIFT) + 60;
-                        Sint32 n = 4;
+                        Sint32 y    = (FIXEDtoINT(p->x * syCos(p->y)) >> GASP_SWAP_MOTE_SHIFT) + 60;
+                        Sint32 size = 4;
 
-                        EFFECT_DRAW_MOTE(draw[0], canvas, sprites, x, y, n);
+                        EFFECT_DRAW_MOTE(draw[0], canvas, sprites, x, y, size);
                         p->x += p->velocityX;
                     }
                 }
@@ -1518,22 +1524,22 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btEffectPosProjectScaledBattler(args->user, &pos);
             for (i = 0; i != 2; i++)
             {
-                Sint32 t = frame - i * 8;
+                Sint32 age = frame - i * 8;
 
                 syInitMatrix();
                 syTranslate(INTtoFIXED(pos.x / 2 - 64), INTtoFIXED(pos.y - 48), 0);
-                if ((Uint32)t < GASP_PSY_BOOST_RING_TICKS)
+                if ((Uint32)age < GASP_PSY_BOOST_RING_TICKS)
                 {
-                    Sint32 scale = toFIXED(4) - t * (toFIXED(1) / 4);
+                    Sint32 scale = toFIXED(4) - age * (toFIXED(1) / 4);
                     Sint32 shade = 0;
 
-                    if (t <= 7)
-                        shade = t * 8 + MODEL_SHADE_INVISIBLE;
+                    if (age <= 7)
+                        shade = age * 8 + MODEL_SHADE_INVISIBLE;
                     model->shade = shade;
                     syScale(scale / 2, scale, scale / 2);
                     syRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
                     syRotX(-TRIG_TURN / 16);
-                    btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+                    btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
             }
@@ -1546,7 +1552,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 texture.pixels = state->sheet;
                 syScale(scale / 2, scale, scale / 2);
                 syRotZ((frame << 9) + DEGtoANG(45));
-                btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
             if (frame == 0)
@@ -1605,12 +1611,12 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     syRotY(-frame * (TRIG_TURN / 64));
                 else
                     syRotY(frame * (TRIG_TURN / 64));
-                btRenderTransformVertices(BattleEffectGroundSquareCorners, verts, 4);
+                btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
         }
         syHeapRelease(model);
-        syHeapRelease(verts);
+        syHeapRelease(vertices);
         ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
         ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
         btEffectCountDownBattlerTints();

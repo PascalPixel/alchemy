@@ -511,13 +511,13 @@ WINDOW *mnCursorCreate(void *state)
 void mnCreatePartyFigures(
     void *parent, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused)
 {
-    Uint16               memberIds[14];
-    PSYNERGY_MENU_STATE *menu        = MenuState;
-    WINDOW              *window      = parent;
-    Sint32               memberCount = (Uint16)gmPartyListMembersStub(memberIds);
-    Sint32               i;
+    Uint16             memberIds[14];
+    STAT_SCREEN_STATE *menu        = MenuState;
+    WINDOW            *window      = parent;
+    Sint32             memberCount = (Uint16)gmPartyListMembersStub(memberIds);
+    Sint32             i;
 
-    menu->tabCounts[0] = memberCount;
+    menu->memberCount[0] = memberCount;
     // Create and position the figures before scheduling their updates.
     for (i = 0; i < memberCount; i++)
     {
@@ -528,13 +528,13 @@ void mnCreatePartyFigures(
             Sint32 windowX;
             Sint32 tileX;
 
-            menu->tabSprites[i]     = figure;
+            menu->memberSprites[i]  = figure;
             windowX                 = window->x;
             offsetX                 = spacing + 16;
             offsetX                *= i;
             tileX                   = originX + windowX;
-            menu->tabX[i]           = tileX * 8 + offsetX;
-            menu->rowPositions[i]   = (originY + window->y) * 8 + 16;
+            menu->memberX[i]        = tileX * 8 + offsetX;
+            menu->memberY[i]        = (originY + window->y) * 8 + 16;
             menu->memberScale[i]    = toFIXED(1);
             figure->image.priority  = 0;
             figure->flags           = 0;
@@ -544,7 +544,7 @@ void mnCreatePartyFigures(
     // Clear the unused party slots so the event can skip them.
     for (; i < 8; i++)
     {
-        menu->tabSprites[i] = 0;
+        menu->memberSprites[i] = 0;
     }
     sySetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
 }
@@ -552,16 +552,16 @@ void mnCreatePartyFigures(
 // Releases the party figures mnCreatePartyFigures created and stops their placement event.
 void mnReleasePartyFigures(void)
 {
-    Uint16               memberIds[14];
-    PSYNERGY_MENU_STATE *menu = MenuState;
-    Sint32               count;
-    SPR                **figures;
-    Sint32               i;
+    Uint16             memberIds[14];
+    STAT_SCREEN_STATE *menu = MenuState;
+    Sint32             count;
+    SPR              **figures;
+    Sint32             i;
 
     count = (Uint16)gmPartyListMembersStub(memberIds);
     if (count != 0)
     {
-        figures = menu->tabSprites;
+        figures = menu->memberSprites;
         i       = count;
         do
         {
@@ -585,27 +585,27 @@ void mnReleasePartyFigures(void)
 // position and scale, through the field's projected placement.
 void mnPlacePartyFigures(void)
 {
-    PSYNERGY_MENU_STATE *menu = MenuState;
-    SPR_SCALE            scale;
-    SPR_PLACEMENT        pos;
-    Sint32               i;
-    Sint32               count;
+    STAT_SCREEN_STATE *menu = MenuState;
+    SPR_SCALE          scale;
+    SPR_PLACEMENT      pos;
+    Sint32             i;
+    Sint32             count;
 
     count = (Uint16)gmPartyCountMembersStub();
     for (i = 0; i < count; i++)
     {
-        SPR  *figure = menu->tabSprites[i];
-        FIXED placeY = toFIXED(PARTY_FIGURE_GROUND_Y) - toFIXED(menu->rowPositions[i]);
+        SPR  *figure = menu->memberSprites[i];
+        FIXED placeY = toFIXED(PARTY_FIGURE_GROUND_Y) - toFIXED(menu->memberY[i]);
 
         if (figure != 0)
         {
             figure->image.priority = 0;
             scale.x                = menu->memberScale[i];
             scale.y                = menu->memberScale[i];
-            pos.x                  = toFIXED(menu->tabX[i]);
+            pos.x                  = toFIXED(menu->memberX[i]);
             pos.height             = placeY;
             // PARTY_FIGURE_GROUND_Y, whatever the row.
-            pos.y                  = toFIXED(menu->rowPositions[i]) + placeY;
+            pos.y                  = toFIXED(menu->memberY[i]) + placeY;
             pos.groundHeight       = 0;
             fdRenderApplyProjectedPlacementStub(figure, &pos, &scale, FACING_SOUTH);
         }

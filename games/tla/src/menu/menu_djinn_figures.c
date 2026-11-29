@@ -27,27 +27,26 @@ void mnDjinnFiguresUpdateTopRow(void)
         if (figure != NULL)
         {
             // 114.5 less half the figure's screen y, in 16.16.
-            FIXED  placeY = toFIXED(229) / 2 - menu->memberY[i] * (toFIXED(1) / 2);
-            Sint32 value  = menu->figureScales[i];
-
+            FIXED  top     = toFIXED(229) / 2 - menu->memberY[i] * (toFIXED(1) / 2);
+            Sint32 current = menu->figureScales[i];
             Sint32 next;
 
-            if (value < 0)
+            if (current < 0)
             {
-                next    = -value;
+                next    = -current;
                 scale.x = next;
                 scale.y = next;
             }
             else
             {
-                next                  = value + (toFIXED(1) - value) / 4;
+                next                  = current + (toFIXED(1) - current) / 4;
                 scale.x               = next;
                 scale.y               = next;
                 menu->figureScales[i] = next;
             }
             pos.x            = toFIXED(menu->figureX[i]);
-            pos.height       = placeY;
-            pos.y            = toFIXED(menu->figureY[i]) + placeY;
+            pos.height       = top;
+            pos.y            = toFIXED(menu->figureY[i]) + top;
             pos.groundHeight = 0;
             fdRenderApplyProjectedPlacementAtDepthStub(
                 figure, &pos, &scale, menu->figureFacings[i], MENU_FIGURE_DEPTH);
@@ -114,8 +113,8 @@ void mnDjinnFiguresReleaseTopRow(void)
     syCloseEvent(mnDjinnFiguresUpdateTopRow);
 }
 
-// Replaces Djinn figure index with a Djinni of element kind (DjinnFiguresSpriteIds) playing
-// animation.
+// Replaces Djinn figure `index` with a Djinni of element `kind` (DjinnFiguresSpriteIds) playing
+// `animation`.
 void mnDjinnFiguresReplaceSlot(Sint32 index, Sint32 kind, Sint32 animation)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -135,7 +134,7 @@ void mnDjinnFiguresReplaceSlot(Sint32 index, Sint32 kind, Sint32 animation)
     menu->figures[index] = object;
 }
 
-// Moves Djinn figure index to screen pixel (x, y), if it exists.
+// Moves Djinn figure `index` to screen pixel (x, y), if it exists.
 void mnDjinnFiguresSetSlotPos(Sint32 index, Sint32 x, Sint32 y)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -147,7 +146,7 @@ void mnDjinnFiguresSetSlotPos(Sint32 index, Sint32 x, Sint32 y)
     }
 }
 
-// Turns Djinn figure index to face facing (FACING), if it exists.
+// Turns Djinn figure `index` to face `facing` (FACING), if it exists.
 void mnDjinnFiguresSetSlotFacing(Sint32 index, Sint32 facing)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -156,8 +155,8 @@ void mnDjinnFiguresSetSlotFacing(Sint32 index, Sint32 facing)
         menu->figureFacings[index] = facing;
 }
 
-// Sets Djinn figure index's scale, if it exists: positive grows towards full size, negative holds
-// at its size.
+// Sets Djinn figure `index`'s scale, if it exists: a positive scale grows towards full size, a
+// negative one holds at its size.
 void mnDjinnFiguresSetSlotPhase(Sint32 index, Sint32 scale)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -184,12 +183,11 @@ void mnIconPushSlots(void)
     }
 }
 
-extern Uint16 StatusScreenStatusIcons[5];
+extern Uint16 StatusScreenStatusIcons[CHARACTER_AILMENT_COUNT];
 
 // Loads the five status icons (StatusScreenStatusIcons), one for each status mnPanelDrawEntryList
 // lists (UNIT_STAT), into free VRAM cache slots, and starts drawing them (mnIconPushSlots). They
-// are the battle Status screen's pictures for downed, poison, deadly poison, a cursed item and
-// haunt.
+// are the battle Status screen's pictures for Down, Poison, Venom, Curse and Haunt.
 void          mnIconLoadSlots(void)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -231,7 +229,7 @@ void mnIconReleaseSlots(void)
         syVRAMCacheFreeEntry(*resource++);
 }
 
-// Moves status icon index to screen position (x, y).
+// Moves status icon `index` to screen position (x, y).
 void mnIconSetSlot(Sint32 index, Uint32 x, Sint32 y)
 {
     ITEM_MENU_STATE *menu              = RamHeapSlots->menuState;
@@ -248,7 +246,7 @@ void mnIconSetActive(Sint32 active)
     menu->menuIconsShown  = active;
 }
 
-// Lists the statuses enabled marks into panel from (x, y), one a 16-pixel row with its icon, or
+// Lists the statuses `enabled` marks into `panel` from (x, y), one a 16-pixel row with its icon, or
 // "Your status is normal." when there are none; the icons of the others go off screen.
 void mnPanelDrawEntryList(WINDOW *panel, Sint32 x, Sint32 y, const Uint8 *enabled)
 {
@@ -276,8 +274,8 @@ void mnPanelDrawEntryList(WINDOW *panel, Sint32 x, Sint32 y, const Uint8 *enable
         mnTextDrawMessageAsTilesStub((Sint32)MsgStatusNameNormal, panel, x, y);
 }
 
-// Fills ailments (UNIT_STAT) with party member memberId's statuses, down only when requested is 1,
-// and returns how many they have.
+// Fills `ailments` (UNIT_STAT) with party member `memberId`'s statuses, Down only when `requested`
+// is 1, and returns how many they have.
 Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memberId)
 {
     UNIT  *unit;
@@ -299,7 +297,7 @@ Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memb
     poison = unit->poison;
     if (poison != 0)
     {
-        if (poison == 1) // poison; any other value is venom
+        if (poison == 1) // Poison; any other value is Venom
             ailments[CHARACTER_POISON] = poison;
         else
             ailments[CHARACTER_VENOM] = 1;

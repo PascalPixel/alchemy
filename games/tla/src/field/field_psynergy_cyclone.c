@@ -56,26 +56,34 @@ void fdParticleBurstEnd(void)
     syVRAMCacheFreeEntry(state->cacheEntry);
 }
 
+// The stages of the leader's ride on Cyclone's whirlwind (CYCLONE_STATE.state).
+enum
+{
+    CYCLONE_RIDE_CARRIED = 0, // carried round and along to the metatile
+    CYCLONE_RIDE_ARRIVED = 1, // a lifted leader settles on the metatile
+    CYCLONE_RIDE_RISES   = 2  // then is swept up out of sight
+};
+
 // The ticks the whirlwind takes to carry or lift the leader.
 #define CYCLONE_CARRY_TICKS     128
 
 // How far the whirlwind turns the leader round each tick of the ride.
 #define CYCLONE_CARRY_TURN_STEP (TRIG_TURN * 5 / 256)
 
-// Event of the Cyclone: the whirlwind carries the leader over 128 ticks from where it stood to the
-// nearby CYCLONE_METATILE_CARRY metatile (a Cyclone teleporter), circling and arcing up and down on
-// the way, its follower with it.
+// Each tick of Cyclone's ride: the whirlwind carries the leader over 128 ticks from where it stood
+// to the nearby CYCLONE_METATILE_CARRY metatile (a Cyclone teleporter), circling and arcing up and
+// down on the way, its follower with it.
 void fdCycloneCarryLeader(void)
 {
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
     CYCLONE_STATE      *state  = RamHeapSlots->battleEffect;
-    ACTOR              *owner  = effect->caster;
+    ACTOR              *caster = effect->caster;
     Sint32              timer  = state->timer;
     Sint32              pos[3];
 
     switch (state->state)
     {
-        case 0:
+        case CYCLONE_RIDE_CARRIED:
             state->radius  = sySin(timer * (TRIG_TURN / 2 / CYCLONE_CARRY_TICKS)) << 5;
             state->angle  += CYCLONE_CARRY_TURN_STEP;
             pos[0] = state->from[0] + (state->to[0] - state->from[0]) * timer / CYCLONE_CARRY_TICKS;
@@ -83,49 +91,50 @@ void fdCycloneCarryLeader(void)
                    + (sySin(timer * (TRIG_TURN / 2 / CYCLONE_CARRY_TICKS)) << 6);
             pos[2] = state->from[2] + (state->to[2] - state->from[2]) * timer / CYCLONE_CARRY_TICKS;
             syVectorAddPolarOffset(state->radius, state->angle, pos);
-            SET_ACTOR_POSITION(owner, pos[0], pos[1], pos[2]);
+            SET_ACTOR_POSITION(caster, pos[0], pos[1], pos[2]);
             if (timer >= CYCLONE_CARRY_TICKS)
             {
                 state->state++;
                 state->timer = -1;
             }
             break;
-        case 1: state->state = FIELD_PSYNERGY_FINISHED; break;
+        case CYCLONE_RIDE_ARRIVED: state->state = FIELD_PSYNERGY_FINISHED; break;
     }
     state->timer++;
-    state->follower->x.fixed = owner->x.fixed;
-    state->follower->y.fixed = owner->y.fixed;
-    state->follower->z.fixed = owner->z.fixed;
+    state->follower->x.fixed = caster->x.fixed;
+    state->follower->y.fixed = caster->y.fixed;
+    state->follower->z.fixed = caster->z.fixed;
 }
 
 // fdCycloneCarryLeader for a CYCLONE_METATILE_LIFT metatile: the leader is carried there 32 pixels
-// up, circling, without the arc.
+// up, circling, without the arc, settles for 40 ticks, and unless the scene asks to keep the leader
+// there (sceneVariant 1) is swept 152 pixels up over 40 more.
 void fdCycloneLiftLeader(void)
 {
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
     CYCLONE_STATE      *state  = RamHeapSlots->battleEffect;
-    ACTOR              *owner  = effect->caster;
+    ACTOR              *caster = effect->caster;
     Sint32              timer  = state->timer;
     Sint32              pos[3];
 
     switch (state->state)
     {
-        case 0:
+        case CYCLONE_RIDE_CARRIED:
             state->radius  = sySin(timer * (TRIG_TURN / 2 / CYCLONE_CARRY_TICKS)) << 5;
             state->angle  += CYCLONE_CARRY_TURN_STEP;
             pos[0] = state->from[0] + (state->to[0] - state->from[0]) * timer / CYCLONE_CARRY_TICKS;
             pos[1] = state->from[1] + (state->to[1] - state->from[1]) * timer / CYCLONE_CARRY_TICKS;
             pos[2] = state->from[2] + (state->to[2] - state->from[2]) * timer / CYCLONE_CARRY_TICKS;
             syVectorAddPolarOffset(state->radius, state->angle, pos);
-            SET_ACTOR_POSITION(owner, pos[0], pos[1], pos[2]);
+            SET_ACTOR_POSITION(caster, pos[0], pos[1], pos[2]);
             if (timer >= CYCLONE_CARRY_TICKS)
             {
                 state->state++;
                 state->timer = -1;
             }
             break;
-        case 1:
-            owner->y.fixed -= toFIXED(2) / 5;
+        case CYCLONE_RIDE_ARRIVED:
+            caster->y.fixed -= toFIXED(2) / 5;
             if (effect->sceneVariant == 1)
             {
                 if (timer == 40)
@@ -137,22 +146,22 @@ void fdCycloneLiftLeader(void)
                 state->timer = -1;
             }
             break;
-        case 2:
-            owner->y.fixed += toFIXED(19) / 5;
+        case CYCLONE_RIDE_RISES:
+            caster->y.fixed += toFIXED(19) / 5;
             if (timer == 40)
                 state->state = FIELD_PSYNERGY_FINISHED;
             break;
     }
     state->timer++;
-    state->follower->x.fixed = owner->x.fixed;
-    state->follower->y.fixed = owner->y.fixed;
-    state->follower->z.fixed = owner->z.fixed;
+    state->follower->x.fixed = caster->x.fixed;
+    state->follower->y.fixed = caster->y.fixed;
+    state->follower->z.fixed = caster->z.fixed;
 }
 
 // Per-tick update: turns an actor 1/16 turn a tick.
-void fdActorUpdateSpin(MOTION_OBJECT *object)
+void fdActorUpdateSpin(MOTION_OBJECT *actor)
 {
-    object->angle += TRIG_TURN / 16;
+    actor->angle += TRIG_TURN / 16;
 }
 
 // Cyclone cast on a target: runs fdPsynergyCyclone.
@@ -184,7 +193,7 @@ void fdPsynergyCyclone(void)
     CYCLONE_STATE      *state  = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(CYCLONE_STATE));
     FIELD_STATE        *field  = RamHeapSlots->fieldState;
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
-    ACTOR              *owner  = effect->caster;
+    ACTOR              *caster = effect->caster;
     Sint16             *points = &field->psynergyMetatiles[0];
     FIXED               spread = toFIXED(4);
     Sint32              step   = toFIXED(7) / 8;
@@ -195,23 +204,23 @@ void fdPsynergyCyclone(void)
     Uint16             *palette;
     FIXED               pos[3];
     Sint32              mode;
-    Sint32              frame;
+    Sint32              tick;
     Sint32              i, j;
-    Sint32              blue, c;
+    Sint32              blue, shade;
     Sint32              point;
 
     fdPsynergyFadeToCastColor();
     fdPsynergyGatherNearbyMetatiles();
     fdBattleEffectSetObjectUpdateMode(effect->caster, CASTER_LOOK_NORMAL);
-    owner->update = fdActorUpdateSpin;
-    owner->timer  = owner->facing;
+    caster->update = fdActorUpdateSpin;
+    caster->timer  = caster->facing;
     // The whirl's colours: blue full, red and green rising from half to full.
-    palette       = (Uint16 *)&OBJ_PLTT_COLOR(CANVAS_PALETTE, 0);
-    blue          = RGB(0, 0, RGB_LEVEL_MAX);
+    palette        = (Uint16 *)&OBJ_PLTT_COLOR(CANVAS_PALETTE, 0);
+    blue           = RGB(0, 0, RGB_LEVEL_MAX);
     for (j = 0; j < PALETTE_COLORS; j++)
     {
-        c = j + (RGB_LEVEL_MAX + 1) / 2;
-        IO_WRITE16(RGB(0, c, 0) | blue | c, palette);
+        shade = j + (RGB_LEVEL_MAX + 1) / 2;
+        IO_WRITE16(RGB(0, shade, 0) | blue | shade, palette);
         palette++;
     }
     fdBattleEffectStartCanvasSprite();
@@ -232,8 +241,8 @@ void fdPsynergyCyclone(void)
     canvas->sprite.oam.palette   = 0;
     offsets                      = RamHeapSlots->canvasMap;
     pixels                       = RamHeapSlots->battleCanvas;
-    whirlwind =
-        fdActorSpawn(SPRITE_WHIRLWIND, owner->x.fixed, owner->y.fixed - toFIXED(6), owner->z.fixed);
+    whirlwind                    = fdActorSpawn(
+        SPRITE_WHIRLWIND, caster->x.fixed, caster->y.fixed - toFIXED(6), caster->z.fixed);
     fdActorSelectAnimationStub(whirlwind, 2);
     whirlwind->scaleX = toFIXED(3) / 2;
     whirlwind->scaleY = 0;
@@ -261,22 +270,23 @@ void fdPsynergyCyclone(void)
     }
     fdPsynergyFadeFromCastColor();
     state->follower = whirlwind;
-    state->from[0]  = owner->x.fixed;
-    state->from[1]  = owner->y.fixed;
-    state->from[2]  = owner->z.fixed;
-    state->to[0]    = owner->x.fixed;
-    state->to[1]    = owner->y.fixed;
-    state->to[2]    = owner->z.fixed;
+    state->from[0]  = caster->x.fixed;
+    state->from[1]  = caster->y.fixed;
+    state->from[2]  = caster->z.fixed;
+    state->to[0]    = caster->x.fixed;
+    state->to[1]    = caster->y.fixed;
+    state->to[2]    = caster->z.fixed;
     state->angle    = 0;
-    state->state    = 0;
+    state->state    = CYCLONE_RIDE_CARRIED;
     state->timer    = 0;
-    state->state    = 0;
+    state->state    = CYCLONE_RIDE_CARRIED;
     if (field->cycloneLiftX != -1)
         mode = CYCLONE_METATILE_LIFT;
     else if (field->cycloneCarryX != -1)
         mode = CYCLONE_METATILE_CARRY;
     else
     {
+        // CYCLONE_METATILE_BURST when it reached a metatile to blow away, else none.
         point = points[0];
         mode  = point != -1;
     }
@@ -292,26 +302,26 @@ void fdPsynergyCyclone(void)
             sySynch(1);
         }
         fdCameraMoveWithinMapBounds(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-        fdActorSetPosAndResetMotionStub(owner, owner->x.fixed, owner->y.fixed, owner->z.fixed);
-        fdActorSetSpriteFlagsStub(owner, 0);
+        fdActorSetPosAndResetMotionStub(caster, caster->x.fixed, caster->y.fixed, caster->z.fixed);
+        fdActorSetSpriteFlagsStub(caster, 0);
         fdActorSetSpritePriority(effect->casterId, 1);
-        owner->motionFlags = 0;
-        frame              = 0;
+        caster->motionFlags = 0;
+        tick                = 0;
         sySynch(1);
         state->to[0] = toFIXED(field->cycloneLiftX);
-        state->to[1] = owner->y.fixed + toFIXED(32);
+        state->to[1] = caster->y.fixed + toFIXED(32);
         state->to[2] = toFIXED(field->cycloneLiftZ);
         sySetEvent(fdCycloneLiftLeader, EVENT_PASS_TICK);
         while (state->state != FIELD_PSYNERGY_FINISHED)
         {
-            if (frame == 30)
+            if (tick == 30)
                 fdPsynergyRunTouchedScripts();
-            frame++;
+            tick++;
             sySynch(1);
         }
         syCloseEvent(fdCycloneLiftLeader);
         if (effect->sceneVariant == 0)
-            owner->scaleX = 0;
+            caster->scaleX = 0;
         whirlwind->scaleX = 0;
         if (state->kind)
             fdParticleBurstEnd();
@@ -327,30 +337,30 @@ void fdPsynergyCyclone(void)
             sySynch(1);
         }
         fdCameraMoveWithinMapBounds(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-        fdActorSetPosAndResetMotionStub(owner, owner->x.fixed, owner->y.fixed, owner->z.fixed);
-        fdActorSetSpriteFlagsStub(owner, 0);
-        owner->motionFlags = 0;
+        fdActorSetPosAndResetMotionStub(caster, caster->x.fixed, caster->y.fixed, caster->z.fixed);
+        fdActorSetSpriteFlagsStub(caster, 0);
+        caster->motionFlags = 0;
         sySynch(1);
         state->to[0] = toFIXED(field->cycloneCarryX);
-        state->to[1] = owner->y.fixed;
+        state->to[1] = caster->y.fixed;
         state->to[2] = toFIXED(field->cycloneCarryZ);
         sySetEvent(fdCycloneCarryLeader, EVENT_PASS_TICK);
-        frame = 0;
+        tick = 0;
         while (state->state != FIELD_PSYNERGY_FINISHED)
         {
-            if (frame == 30)
+            if (tick == 30)
                 fdPsynergyRunTouchedScripts();
-            frame++;
+            tick++;
             sySynch(1);
         }
         syCloseEvent(fdCycloneCarryLeader);
         for (i = 0; i < ACTOR_RESIZE_TICKS; i++)
         {
-            owner->scaleX += -WHIRLWIND_RESIZE_STEP;
-            owner->scaleY  = owner->scaleX;
+            caster->scaleX += -WHIRLWIND_RESIZE_STEP;
+            caster->scaleY  = caster->scaleX;
             sySynch(1);
         }
-        owner->scaleX = 0;
+        caster->scaleX = 0;
         for (i = 0; i < WHIRLWIND_RESIZE_TICKS; i++)
         {
             whirlwind->scaleX += -WHIRLWIND_RESIZE_STEP;
@@ -373,15 +383,15 @@ void fdPsynergyCyclone(void)
             canvas->command  = CANVAS_UPLOAD_AND_DARKEN_ONE_LEVEL;
             sySynch(1);
         }
-        owner->update = NULL;
-        owner->facing = owner->timer;
-        frame         = 0;
+        caster->update = NULL;
+        caster->facing = caster->timer;
+        tick           = 0;
         while (state->count != 0)
         {
-            if (frame == 30)
+            if (tick == 30)
                 fdPsynergyRunTouchedScripts();
             sySynch(1);
-            frame++;
+            tick++;
         }
         if (state->kind)
             fdParticleBurstEnd();
@@ -392,7 +402,7 @@ void fdPsynergyCyclone(void)
         fdActorSelectAnimationStub(whirlwind, 6);
         for (i = 0; i < CYCLONE_SPIN_TICKS; i++)
         {
-            owner->facing   += FACING_STEP;
+            caster->facing  += FACING_STEP;
             canvas->angle   += TRIG_TURN / 64;
             canvas->command  = CANVAS_UPLOAD_AND_DARKEN_ONE_LEVEL;
             sySynch(1);
@@ -400,8 +410,8 @@ void fdPsynergyCyclone(void)
     }
     sySoundPlayStub(SE_WHOOSH);
     fdActorReleaseStub(whirlwind);
-    owner->update = NULL;
-    owner->facing = owner->timer;
+    caster->update = NULL;
+    caster->facing = caster->timer;
     fdBattleEffectEndCanvasSprite();
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
@@ -548,7 +558,7 @@ typedef struct BLAZE_STATE
 // The tick callback of fdPsynergyBlaze's spray. Every fourth tick while it is emitting, a free one
 // of sixteen flames starts at the origin with the mode's speed (BLAZE_LONG_SPRAY faster, longer and
 // lighter) along the spray's angle. Each live flame grows, cycles its four tiles, is drawn at its
-// position, and dies after the mode's lifetime, on reaching an object of the script state's list
+// position, and dies after the mode's lifetime, on reaching a solid actor of the field state's list
 // (whose index is kept and which stops the spray for the tick) or on something solid; an odd flame
 // that dies leaves one of sixteen puffs of smoke that rise for 32 ticks. The angle then turns
 // toward the scene's facing by at most 1/64 turn a tick.

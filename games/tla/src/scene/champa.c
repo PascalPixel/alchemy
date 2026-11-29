@@ -220,7 +220,6 @@ void scChampaEnterDoor(Sint32 door)
 // into the village, holding the Viking Helm, for as long as the Psynergy lasts.
 void scChampaRevealTreasureSpot(void)
 {
-
     fdTreasureSpotSetPos(ACTOR_VIKING_HELM_CHEST, toFIXED(392), toFIXED(568));
     fdActorGet(ACTOR_VIKING_HELM_CHEST)->motionFlags = 0;
     fdActorGet(ACTOR_VIKING_HELM_CHEST)->y.fixed     = toFIXED(32);
@@ -240,7 +239,6 @@ void scChampaHideTreasureSpot(void)
 // sailors after him.
 void scChampaSailorsSpotFelix(void)
 {
-
     fdScriptSetFlag(FLAG_SAILORS_SPOTTED_FELIX);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -314,7 +312,7 @@ void scChampaSailorsSpotFelix(void)
     fdScriptEnd();
 }
 
-// Talking to the boy practising Psynergy by his small rock: he stands up straight, tells of Eoleo's
+// Talking to the boy practicing Psynergy by his small rock: he stands up straight, tells of Eoleo's
 // strange ability, and goes back to straining at the rock, squashed down with the effort.
 void scChampaTalkToPracticingBoy(Sint32 actorId)
 {
@@ -403,7 +401,6 @@ void scChampaAskAboutAnkohlRuins(Sint32 actor)
 // tells of Obaba, last of the Ankohl, and after that of how she acts now that Briggs is back.
 void scChampaTellOfObaba(Sint32 actor)
 {
-
     if (!fdScriptGetFlag(FLAG_TOLD_OF_OBABA))
     {
         fdScriptSetFlag(FLAG_TOLD_OF_OBABA);
@@ -446,7 +443,6 @@ void scChampaAskIfSailorsAreWellLiked(Sint32 actor)
 // it, it stays there for later.
 void scChampaTakeFeizhisGift(Sint32 actor)
 {
-
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     if (!Value3(fdScriptPickUpItem, actor, ITEM_GOLDEN_RING, -1))
@@ -661,10 +657,9 @@ void scChampaCycleWaterfallPalettes(void)
 
 // Sets up the village as the party enters: the waterfalls flowing, the sanctum's door shut, the
 // tightrope strung, the sailors and Briggs as the story leaves them, and Feizhi's gift where she
-// left it. Returns 0.
+// left it.
 Sint32 scInit(void)
 {
-
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     sySetTickEvent((Sint32)scChampaCycleWaterfallPalettes, EVENT_PASS_VBLANK);
     fdTilesetAnimationPause(SANCTUM_DOOR_ANIMATION);
@@ -697,10 +692,9 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Once Briggs has sailed, crates of the food he brought stand in the village. Returns 0.
+// Once Briggs has sailed, crates of the food he brought stand in the village.
 Sint32 scPrepareMap(void)
 {
-
     if (fdScriptGetFlag(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
     {
         fdMapGridCopyMetatilesLayered(11, 51, 5, 4, 16, 23);
@@ -831,7 +825,6 @@ static __inline__ void scChampaMessageOpen(Sint32 speaker, Sint32 flags)
 // about what he has learned leave Jenna and Sheba demanding to be told.
 void scChampaMeetAlex(void)
 {
-
     if (!fdScriptGetFlag(FLAG_WALKED_INTO_THE_VILLAGE))
     {
         return;
@@ -1755,7 +1748,8 @@ ACTOR_PLACE ChampaActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// Champa's actors once Briggs has sailed from Alhafra: the sailors at the mouth of his cave and Briggs too.
+// Champa's actors once Briggs has sailed from Alhafra: the sailors at the mouth of his cave and
+// Briggs too.
 ACTOR_PLACE ChampaActorPlacementsOnceBriggsSailed[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 344, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),

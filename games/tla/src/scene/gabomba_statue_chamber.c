@@ -90,6 +90,23 @@ enum
     ACTOR_BLACK_CRYSTAL
 };
 
+// The seated idol's animations, by where the scene picks them: at rest, as the Great Gabomba speaks
+// a line through it, and as its power works (as the voice begins, as Akafubu changes, and as the
+// second hole opens).
+enum
+{
+    ANIM_IDOL_AT_REST = 1,
+    ANIM_IDOL_SPEAKING,
+    ANIM_IDOL_WORKING_POWER
+};
+
+// The pink drums' animations, numbered as the cogs' in gabomba_statue.c: still, and turning.
+enum
+{
+    ANIM_DRUM_STILL = 1,
+    ANIM_DRUM_TURNING
+};
+
 // The final chamber, where the Great Gabomba names the witch doctor: Kraden, Akafubu ("I have
 // followed Oeia's instructions and entered the final chamber!"), the chest, and Akafubu again in
 // the witch doctor's dress.
@@ -181,7 +198,7 @@ void scGabombaStatueChamberStatueSpeaks(void)
     volatile Uint16 *color = (volatile Uint16 *)&CENTERED_TEXT_COLOR;
     FIELD_STATE     *state;
 
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 2);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_SPEAKING);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 2);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 2);
     fdPaletteFadeStartInterpolation(20);
@@ -193,7 +210,7 @@ void scGabombaStatueChamberStatueSpeaks(void)
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 2);
     fdPaletteFadeStartInterpolation(20);
     sySynch(20);
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 1);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_AT_REST);
 }
 
 // The item shown on the idol, while it is there: the Dragon's Eye in the small idol's chamber, the
@@ -225,7 +242,7 @@ void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdScriptEndLastingPsynergy(0);
     sySoundPlay(MUS_JUPITER_LIGHTHOUSE);
     sySoundPlay(SE_POWER_UP);
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 3);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_WORKING_POWER);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 2);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 2);
     fdPaletteFadeSetSource(PALETTE_TINT_NONE, 1);
@@ -245,7 +262,7 @@ void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
         }
         GabombaStatueChamberShownItem->motionFlags = ACTOR_FLOATS;
     }
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 1);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_AT_REST);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 358, 108);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
@@ -255,7 +272,7 @@ void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdActorWalkToAndWait(ACTOR_CHAMBER_KRADEN, 364, 124);
     fdActorFaceDirection(ACTOR_CHAMBER_KRADEN, FACING_NORTH_NORTHEAST, 0);
     fdScriptSetMessageId(MsgOhYoungWitch);
-    // "Oh, young witch doctor... You have succeeded in your event. You have..."
+    // "Oh, young witch doctor... You have succeeded in your task. You have..."
     scGabombaStatueChamberStatueSpeaks();
     fdActorFaceDirectionById(ACTOR_CHAMBER_AKAFUBU, FACING_EAST, 20);
     fdActorFaceDirection(ACTOR_CHAMBER_AKAFUBU, FACING_WEST, 40);
@@ -279,7 +296,7 @@ void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdActorShowEmote(ACTOR_CHAMBER_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_CHAMBER_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 3);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_WORKING_POWER);
     fdActorFaceDirectionById(ACTOR_CHAMBER_AKAFUBU, FACING_SOUTH_SOUTHEAST, 20);
     actor         = fdActorGet(ACTOR_WITCH_DOCTOR);
     actor->facing = fdActorGet(ACTOR_CHAMBER_AKAFUBU)->facing;
@@ -291,15 +308,15 @@ void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdScriptWait(60);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_WITCH_DOCTOR, FACING_NORTH_NORTHWEST, 0);
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 1);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_AT_REST);
     fdScriptWait(40);
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 3);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_WORKING_POWER);
     sySoundPlay(SE_CHIME);
     fdActorSetAnimationById(ACTOR_WITCH_DOCTOR, 6);
     fdScriptWait(60);
     fdActorSetAnimationById(ACTOR_WITCH_DOCTOR, ANIM_STAND);
     fdScriptWait(20);
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 1);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_AT_REST);
     fdScriptWait(40);
     // "Akafubu, from this day forward, you shall be Kibombo's witch doctor."
     scGabombaStatueChamberStatueSpeaks();
@@ -338,7 +355,7 @@ void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 20);
     fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_WEST, 40);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 20);
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 3);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_WORKING_POWER);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 2);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 2);
     {
@@ -354,7 +371,7 @@ void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 2);
     fdPaletteFadeStartInterpolation(20);
     sySynch(20);
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 1);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_AT_REST);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
     fdActorShowEmoteById(
         MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
@@ -416,7 +433,7 @@ void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     scGabombaStatueChamberStatueSpeaks();
     sySoundPlay(MUS_SILENCE);
     sySoundPlay(SE_SHIMMER);
-    fdActorSetAnimationById(ACTOR_SEATED_IDOL, 3);
+    fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_WORKING_POWER);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_HOLE_COVER), SPRITE_COLOR_WHITE);
     fdActorSetPos(ACTOR_HOLE_COVER, 424, 104);
     fdPaletteFadeSetTarget(RGB_WHITE, 0);
@@ -758,69 +775,46 @@ void scGabombaStatueChamberKeepItemWithIdol(ACTOR *actor)
     actor->x.fixed = fdActorGetById(ACTOR_SEATED_IDOL)->x.fixed;
 }
 
-// Shows the Dragon's Eye, its red item icon, set in the front of the small idol, where Akafubu
-// places it.
-void scGabombaStatueChamberShowDragonsEye(void)
-{
-    ACTOR *idol = fdActorGetById(ACTOR_SEATED_IDOL);
-    Sint32 x    = idol->x.fixed;
-    Sint32 z    = idol->z.fixed;
-    ACTOR *item;
-    SPR   *sprite;
-    Uint8 *icon;
-    Uint8  clear                  = 0;
-
-    GabombaStatueChamberShownItem = item =
-        syImportActorCreate(SPRITE_UNSEEN_MARKER, x, toFIXED(18), z);
-    if (item != NULL)
-    {
-        sprite                  = item->sprite;
-        sprite->image.fullColor = 0;
-        sprite->image.palette   = 0;
-        sprite->image.priority  = 2;
-        item->motionFlags       = clear;
-        item->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
-        item->update            = scGabombaStatueChamberKeepItemWithIdol;
-        sprite->flags           = clear;
-        sprite->count           = clear;
-        icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
-        mnIconDrawItem(ITEM_DRAGONS_EYE);
-        syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, ((ICON_TRANSFER *)icon)->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+// Shows an item's icon resting on the idol, carried with it as it moves.
+#define DEFINE_GABOMBA_STATUE_CHAMBER_SHOW_ITEM(name, itemId)                                      \
+    void name(void)                                                                                \
+    {                                                                                              \
+        ACTOR *idol = fdActorGetById(ACTOR_SEATED_IDOL);                                           \
+        Sint32 x    = idol->x.fixed;                                                               \
+        Sint32 z    = idol->z.fixed;                                                               \
+        ACTOR *item;                                                                               \
+        SPR   *sprite;                                                                             \
+        Uint8 *icon;                                                                               \
+        Uint8  clear                  = 0;                                                         \
+                                                                                                   \
+        GabombaStatueChamberShownItem = item =                                                     \
+            syImportActorCreate(SPRITE_UNSEEN_MARKER, x, toFIXED(18), z);                          \
+        if (item != NULL)                                                                          \
+        {                                                                                          \
+            sprite                  = item->sprite;                                                \
+            sprite->image.fullColor = 0;                                                           \
+            sprite->image.palette   = 0;                                                           \
+            sprite->image.priority  = 2;                                                           \
+            item->motionFlags       = clear;                                                       \
+            item->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;                                      \
+            item->update            = scGabombaStatueChamberKeepItemWithIdol;                      \
+            sprite->flags           = clear;                                                       \
+            sprite->count           = clear;                                                       \
+            icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));             \
+            mnIconDrawItem(itemId);                                                                \
+            syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, ((ICON_TRANSFER *)icon)->tiles);        \
+            syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);                                            \
+        }                                                                                          \
     }
-}
 
-// Shows the black orb, the Black Crystal's item icon, resting in the hands of the final chamber's
-// idol.
-void scGabombaStatueChamberShowBlackCrystal(void)
-{
-    ACTOR *idol = fdActorGetById(ACTOR_SEATED_IDOL);
-    Sint32 x    = idol->x.fixed;
-    Sint32 z    = idol->z.fixed;
-    ACTOR *item;
-    SPR   *sprite;
-    Uint8 *icon;
-    Uint8  clear                  = 0;
+// The Dragon's Eye, its red item icon, set in the front of the small idol, where Akafubu places
+// it.
+DEFINE_GABOMBA_STATUE_CHAMBER_SHOW_ITEM(scGabombaStatueChamberShowDragonsEye, ITEM_DRAGONS_EYE)
 
-    GabombaStatueChamberShownItem = item =
-        syImportActorCreate(SPRITE_UNSEEN_MARKER, x, toFIXED(18), z);
-    if (item != NULL)
-    {
-        sprite                  = item->sprite;
-        sprite->image.fullColor = 0;
-        sprite->image.palette   = 0;
-        sprite->image.priority  = 2;
-        item->motionFlags       = clear;
-        item->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
-        item->update            = scGabombaStatueChamberKeepItemWithIdol;
-        sprite->flags           = clear;
-        sprite->count           = clear;
-        icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
-        mnIconDrawItem(ITEM_BLACK_CRYSTAL);
-        syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, ((ICON_TRANSFER *)icon)->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
-    }
-}
+// The black orb, the Black Crystal's item icon, resting in the hands of the final chamber's idol.
+DEFINE_GABOMBA_STATUE_CHAMBER_SHOW_ITEM(scGabombaStatueChamberShowBlackCrystal, ITEM_BLACK_CRYSTAL)
+
+#undef DEFINE_GABOMBA_STATUE_CHAMBER_SHOW_ITEM
 
 // Unrolls the statue's tongue in the map: the orange roll between the two pink drums becomes a
 // tongue running south out of the small idol's chamber, its end (metatiles (23, 21) to (25, 21))
@@ -918,8 +912,8 @@ void          scGabombaStatueChamberWhereIsTheOrb(void)
     fdPaletteFadeSetTarget(PALETTE_TINT_SEPIA, 0);
     fdPaletteFadeStartInterpolation(40);
     sySynch(40);
-    fdActorSetAnimationById(ACTOR_LEFT_DRUM, 2);
-    fdActorSetAnimationById(ACTOR_RIGHT_DRUM, 2);
+    fdActorSetAnimationById(ACTOR_LEFT_DRUM, ANIM_DRUM_TURNING);
+    fdActorSetAnimationById(ACTOR_RIGHT_DRUM, ANIM_DRUM_TURNING);
     fdActorWatchAndSetScript(MainRoutineStateWork.leaderActorId, ACTOR_BLACK_CRYSTAL);
     fdActorWatchAndSetScript(ACTOR_JENNA, ACTOR_BLACK_CRYSTAL);
     fdActorWatchAndSetScript(ACTOR_SHEBA, ACTOR_BLACK_CRYSTAL);
@@ -930,8 +924,8 @@ void          scGabombaStatueChamberWhereIsTheOrb(void)
     fdCameraMoveTo(392, CAMERA_KEEP, 246, 1);
     fdActorSetSpeed(ACTOR_BLACK_CRYSTAL, 0.8);
     fdActorMoveToAndWait(ACTOR_BLACK_CRYSTAL, 392, 246);
-    fdActorSetAnimationById(ACTOR_LEFT_DRUM, 1);
-    fdActorSetAnimationById(ACTOR_RIGHT_DRUM, 1);
+    fdActorSetAnimationById(ACTOR_LEFT_DRUM, ANIM_DRUM_STILL);
+    fdActorSetAnimationById(ACTOR_RIGHT_DRUM, ANIM_DRUM_STILL);
     crystal->velocityY = toFIXED(3);
     crystal->gravity   = toFIXED(1) / 2;
     fdActorSetSpeed(ACTOR_BLACK_CRYSTAL, 1.6);
@@ -1177,6 +1171,7 @@ void          scGabombaStatueChamberAkafubuOffersToHelp(void)
     fdScriptEnd();
 }
 
+// Sets up whichever of the three rooms is being entered.
 Sint32 scInit(void)
 {
     FIELD_STATE *state;
@@ -1331,7 +1326,7 @@ void scGabombaStatueChamberInitWitchDoctor(void)
 // clang-format off
 // Jenna, then Akafubu, walks east out of the small idol's chamber.
 Uint32 GabombaStatueChamberWalkOffScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(428, 0, 234),
     SC_SYNC,
     SC_MOVE(488, 0, 234),
@@ -1341,10 +1336,10 @@ Uint32 GabombaStatueChamberWalkOffScript[] = {
 
 // A companion walks to Felix's place and is put away, as the party follows Akafubu.
 Uint32 GabombaStatueChamberRejoinLeaderScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(360, 0, 216),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION_ORIGIN,
     SC_END,
 };
@@ -1380,9 +1375,9 @@ Uint32 GabombaStatueChamberChestRisesScript[] = {
 
 // Kraden, then Felix, walks to the path below the idol and down it, south, out of the final chamber.
 Uint32 GabombaStatueChamberPartyLeavesScript[] = {
-    SC_ANIMATION(2), SC_MOVE(392, 0, 148),
+    SC_ANIMATION(ANIM_WALK), SC_MOVE(392, 0, 148),
     SC_SYNC,   SC_MOVE(392, 0, 236),
-    SC_SYNC,   SC_ANIMATION(1),
+    SC_SYNC,   SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 

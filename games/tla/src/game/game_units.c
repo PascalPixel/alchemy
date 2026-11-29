@@ -13,8 +13,9 @@ void gmRestartQuest(void)
     gmMainRoutineRunStub(0);
 }
 
-// Returns the party's Djinn recovery bank, the standby Djinn and their turns to recover, or for the
-// enemy side a battle unit read as one.
+// Returns a side's Djinn recovery table, its standby Djinn and their turns to recover: the party's,
+// or for the enemy side (a link battle's opponent) the fourth enemy unit's memory, which an
+// opponent of three never fills.
 DJINN_RECOVERY_TABLE *gmDjinnGetRecoveryTable(Sint32 enemySide)
 {
     if (enemySide != 0)
@@ -406,9 +407,9 @@ void gmFlagRefreshLureCap(void)
 }
 
 // Returns the unit's PP over its maximum PP, in 16.16; 0 with no maximum.
-static __inline__ FIXED gmOwnerGetPpRatio(Sint32 owner)
+static __inline__ FIXED gmUnitGetPpRatio(Sint32 unitId)
 {
-    UNIT *unit = gmUnitGet(owner);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->ppMax <= 0)
         return 0;
@@ -440,27 +441,27 @@ FIXED gmPartyGetPpRatio(void)
 // Takes 1 PP from the member whose PP is fullest for its maximum.
 Sint32 gmPartyDrainPpFromFullest(void)
 {
-    FIXED  best      = 0;
-    Sint32 bestOwner = -1;
-    Sint32 count     = gmPartyCountMembers();
+    FIXED  best          = 0;
+    Sint32 fullestMember = -1;
+    Sint32 count         = gmPartyCountMembers();
     Sint32 i;
 
     if (count == 0)
         return 0;
     for (i = 0; i < count; i++)
     {
-        FIXED ratio = gmOwnerGetPpRatio(MainRoutineStateWork.party[i]);
+        FIXED ratio = gmUnitGetPpRatio(MainRoutineStateWork.party[i]);
 
         if (ratio > best)
         {
-            best      = ratio;
-            bestOwner = MainRoutineStateWork.party[i];
+            best          = ratio;
+            fullestMember = MainRoutineStateWork.party[i];
         }
     }
-    if (bestOwner == -1)
+    if (fullestMember == -1)
         return 0;
     // Its result taken as a whole word, where the definition returns Sint16.
-    return ((Sint32 (*)(Sint32, Sint32))gmUnitAddPp)(bestOwner, -1);
+    return ((Sint32 (*)(Sint32, Sint32))gmUnitAddPp)(fullestMember, -1);
 }
 
 // Takes `count` PP from the party, one at a time from the fullest member.
@@ -745,10 +746,11 @@ void gmPartyRestorePpInLighthouse(void)
     }
 }
 
-// Writes the element and index of unit's last Djinni and returns 0, or returns -1 when it has none.
-Sint32 gmUnitFindLastDjinn(Sint32 unit, Sint32 *elementOut, Sint32 *indexOut)
+// Writes the element and index of the unit's last Djinni and returns 0, or returns -1 when it has
+// none.
+Sint32 gmUnitFindLastDjinn(Sint32 unitId, Sint32 *elementOut, Sint32 *indexOut)
 {
-    Uint32 *sets    = gmUnitGet(unit)->djinnHeld;
+    Uint32 *sets    = gmUnitGet(unitId)->djinnHeld;
     Sint32  element = -1;
     Sint32  index   = -1;
     Sint32  i;
@@ -775,18 +777,18 @@ Sint32 gmUnitFindLastDjinn(Sint32 unit, Sint32 *elementOut, Sint32 *indexOut)
 // More Djinn than a party member can hold: where the search for the fewest starts.
 #define DJINN_COUNT_ABOVE_ANY 999
 
-// Until the Djinn counts of the active owners are within one, moves the last Djinni of the owner
-// holding most to the one holding least.
+// Until the party members' Djinn counts are within one, moves the last Djinni of the member holding
+// most to the member holding fewest.
 void gmPartyBalanceDjinn(void)
 {
     Sint32 count = gmPartyCountMembers();
 
     for (;;)
     {
-        Sint32 lowOwner  = 0;
-        Sint32 high      = 0;
-        Sint32 low       = DJINN_COUNT_ABOVE_ANY;
-        Sint32 highOwner = 0;
+        Sint32 fewestMember = 0;
+        Sint32 high         = 0;
+        Sint32 low          = DJINN_COUNT_ABOVE_ANY;
+        Sint32 mostMember   = 0;
         Sint32 i;
         Sint32 sum;
         Sint32 element;
@@ -794,8 +796,8 @@ void gmPartyBalanceDjinn(void)
 
         for (i = 0; i < count; i++)
         {
-            Sint32 owner = MainRoutineStateWork.party[i];
-            UNIT  *unit  = gmUnitGet(owner);
+            Sint32 member = MainRoutineStateWork.party[i];
+            UNIT  *unit   = gmUnitGet(member);
             Uint8 *counts;
             Sint32 j;
 
@@ -809,25 +811,25 @@ void gmPartyBalanceDjinn(void)
             }
             if (sum > high)
             {
-                high      = sum;
-                highOwner = owner;
+                high       = sum;
+                mostMember = member;
             }
             if (sum < low)
             {
-                low      = sum;
-                lowOwner = owner;
+                low          = sum;
+                fewestMember = member;
             }
         }
         if (high - low <= 1)
             break;
-        sum = gmUnitFindLastDjinn(highOwner, &element, &index);
+        sum = gmUnitFindLastDjinn(mostMember, &element, &index);
         if (sum != 0)
             break;
-        gmDjinnTransfer(highOwner, element, index, lowOwner);
+        gmDjinnTransfer(mostMember, element, index, fewestMember);
     }
 }
 
-// Returns flag `flags` of flag bytes laid out as GameFlagBytes: another save's flags, as
+// Returns flag `flag` of flag bytes laid out as GameFlagBytes: another save's flags, as
 // gmDataTransferApply reads them.
 Sint32 gmFlagBitsTest(Uint8 *bytes, Sint32 flag)
 {
@@ -839,9 +841,9 @@ Sint32 gmFlagBitsTest(Uint8 *bytes, Sint32 flag)
 }
 
 // The data transfer from Golden Sun ("Transfer data from Golden Sun",
-// MsgTransferDataFromGoldenSun): copies a The Broken Seal save's Djinn, six of its flags, its
-// coins, its options (when it came by link rather than by password) and its four units into this
-// game's state.
+// MsgTransferDataFromGoldenSun): copies the Djinn, six of the flags, the coins, the options (when
+// the data came by link rather than by password) and the four units of a save of The Broken Seal
+// into this game's state.
 void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
 {
     Uint8              *flags = save + BUP_IMAGE_GAME_FLAGS;
@@ -894,7 +896,7 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
         mnWindowColorApplyStub(state->windowHue, state->windowBrightness);
     }
 
-    // Isaac's party, the units moved (j reused).
+    // Isaac, Garet, Ivan and Mia, units ISAAC to MIA, are copied from the save.
     j = MIA + 1;
     for (i = 0; i < (Sint32)j; i++)
     {
@@ -966,11 +968,11 @@ void gmClearDataApply(Uint8 *save)
     MainRoutineStateWork.coins = party->coins;
 }
 
-// Gives owner item unless a party member already has it.
-void gmPartyGiveItemIfMissing(Sint32 item, Sint32 owner)
+// Gives `item` to `unitId` unless a party member already carries one.
+void gmPartyGiveItemIfMissing(Sint32 item, Sint32 unitId)
 {
     if (gmPartyInventoryFindMember(item) == -1)
-        gmInventoryAddItem(owner, item);
+        gmInventoryAddItem(unitId, item);
 }
 
 // Isaac's party joins: the transferred Djinn flags move to their places, Isaac, Garet, Ivan and Mia
@@ -1042,14 +1044,14 @@ void gmUnitReservedNoOperation(void)
 {
 }
 
-// Gives `owner` a Djinni on standby and sets its found flag, as if met in the field.
-void gmDjinnAddFoundToOwner(Sint32 owner, Sint32 element, Sint32 djinn)
+// Gives character `unitId` a Djinni on standby and sets its found flag, as if met in the field.
+void gmDjinnAddFoundToOwner(Sint32 unitId, Sint32 element, Sint32 djinn)
 {
     Sint32 flag = element * DJINN_PER_ELEMENT + djinn;
 
-    gmDjinnGive(owner, element, djinn);
+    gmDjinnGive(unitId, element, djinn);
     flag += FLAG_DJINN_FIRST;
-    gmDjinnRecoveryAddStandby(owner, element, djinn);
+    gmDjinnRecoveryAddStandby(unitId, element, djinn);
     syGameFlagSet(flag);
 }
 

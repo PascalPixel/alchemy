@@ -273,7 +273,7 @@ report:
 }
 
 // Turns the actor toward angle, at most a sixteenth of a turn.
-static inline void TurnToward(ACTOR *actor, Uint16 angle)
+static inline void fdTurnToward(ACTOR *actor, Uint16 angle)
 {
     Sint16 delta = angle - actor->facing;
 
@@ -397,7 +397,7 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
         actor->velocityY = 0;
         actor->velocityZ = 0;
         if (collisionFlags & PLAYER_STEP_BLOCKED)
-            TurnToward(actor, angle);
+            fdTurnToward(actor, angle);
         actor->y.fixed = pos.y;
     }
     else
@@ -405,7 +405,7 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
         actor->y.fixed = pos.y;
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
         if (actor->x.fixed == pos.x && actor->z.fixed == pos.z)
-            TurnToward(actor, angle);
+            fdTurnToward(actor, angle);
     }
     actor->scriptCursor++;
     return 1;
@@ -466,7 +466,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
 {
     POS    pos;
     POS    testPos;
-    Sint16 angleOffsets[10];
+    Sint16 headingsToTry[10];
     POS    spawn;
     Sint32 collision;
     Sint32 heading;
@@ -502,7 +502,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             FIXED topZ = metatileZ - toFIXED(8);
 
             if (fdMapGridCheckCollisionAt(actor->x.fixed, topZ, actor->layer, actor->groundHeight)
-                == 2)
+                == COLLISION_IMPASSABLE)
             {
                 actor->y.fixed -= toFIXED(1);
             }
@@ -630,17 +630,17 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             }
             else
             {
-                Uint16 direction      = angle;
+                Uint16 direction       = angle;
 
-                angleOffsets[count++] = direction + FIELD_PROBE_ANGLE;
-                angleOffsets[count++] = direction - FIELD_PROBE_ANGLE;
-                angleOffsets[count++] = direction + DEGtoANG(45);
-                angleOffsets[count++] = direction - DEGtoANG(45);
-                angleOffsets[count++] = direction + FIELD_PROBE_ANGLE * 3;
-                angleOffsets[count++] = direction - FIELD_PROBE_ANGLE * 3;
+                headingsToTry[count++] = direction + FIELD_PROBE_ANGLE;
+                headingsToTry[count++] = direction - FIELD_PROBE_ANGLE;
+                headingsToTry[count++] = direction + DEGtoANG(45);
+                headingsToTry[count++] = direction - DEGtoANG(45);
+                headingsToTry[count++] = direction + FIELD_PROBE_ANGLE * 3;
+                headingsToTry[count++] = direction - FIELD_PROBE_ANGLE * 3;
                 for (angleIndex = 0; angleIndex < count; angleIndex++)
                 {
-                    heading = angleOffsets[angleIndex];
+                    heading = headingsToTry[angleIndex];
                     if (STEP_IS_CLEAR(actor, &pos, (Uint16)heading)
                         && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading + FIELD_PROBE_ANGLE)
                         && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading - FIELD_PROBE_ANGLE)
@@ -788,7 +788,7 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
     POS             pos;
     POS             leftPos;
     POS             rightPos;
-    Sint16          angleOffsets[22];
+    Sint16          headingsToTry[22];
     Sint32          collision;
     Sint32          angle;
     Uint16          direction;
@@ -841,15 +841,15 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
                  | fdWorldMapIsWalkable(actor, &rightPos))
                 != 0)
             {
-                angleOffsets[count++] = direction + FIELD_PROBE_ANGLE;
-                angleOffsets[count++] = direction - FIELD_PROBE_ANGLE;
-                angleOffsets[count++] = direction + DEGtoANG(45);
-                angleOffsets[count++] = direction - DEGtoANG(45);
-                angleOffsets[count++] = direction + FIELD_PROBE_ANGLE * 3;
-                angleOffsets[count++] = direction - FIELD_PROBE_ANGLE * 3;
+                headingsToTry[count++] = direction + FIELD_PROBE_ANGLE;
+                headingsToTry[count++] = direction - FIELD_PROBE_ANGLE;
+                headingsToTry[count++] = direction + DEGtoANG(45);
+                headingsToTry[count++] = direction - DEGtoANG(45);
+                headingsToTry[count++] = direction + FIELD_PROBE_ANGLE * 3;
+                headingsToTry[count++] = direction - FIELD_PROBE_ANGLE * 3;
                 for (angleIndex = 0; angleIndex < count; angleIndex++)
                 {
-                    direction = angleOffsets[angleIndex];
+                    direction = headingsToTry[angleIndex];
                     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
                     syVectorAddPolarOffset(toFIXED(8), direction, &pos);
                     SET_POSITION(&leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);

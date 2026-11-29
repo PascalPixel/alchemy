@@ -6,8 +6,8 @@ void fdPsynergyCatchOnTarget(Sint32 unused)
     fdPsynergyCatch();
 }
 
-// The value step tenths of the way from from to to.
-static __inline__ Sint32 Interpolate(Sint32 from, Sint32 to, Sint32 step)
+// The value `step` tenths of the way from `from` to `to`.
+static __inline__ Sint32 fdCatchInterpolate(Sint32 from, Sint32 to, Sint32 step)
 {
     return from + (to - from) * step / CAST_THROW_STEPS;
 }
@@ -17,31 +17,30 @@ static __inline__ Sint32 Interpolate(Sint32 from, Sint32 to, Sint32 step)
 #define CATCH_RISE_TICKS  13
 
 // Catch: carries the hand (SPRITE_MOVE_HAND) from 16 pixels above the caster to the goal in 10
-// steps, growing from a quarter to full size, presses down 20 pixels moving the target to (-9, -9),
-// rises 19.5 pixels and shrinks back.
+// steps, growing from a quarter to full size, presses down 20 pixels and puts what it caught away
+// off the map, at (-9, -9), then rises 19.5 pixels and shrinks back to the caster.
 void fdPsynergyCatch(void)
 {
-    FIELD_EFFECT_STATE *scene     = RamHeapSlots->fieldEffectState;
-    ACTOR              *mainActor = scene->caster;
-    ACTOR              *secondary = scene->target;
+    FIELD_EFFECT_STATE *scene  = RamHeapSlots->fieldEffectState;
+    ACTOR              *caster = scene->caster;
+    ACTOR              *caught = scene->target;
     ACTOR              *actor;
     VECTOR3             spawn;
     VECTOR3             origin;
-    VECTOR3             target;
+    VECTOR3             goal;
     Sint32              step;
-    Sint32              index;
+    Sint32              i;
     Sint32              steps = CAST_THROW_STEPS + 1;
 
-    SET_POSITION(&origin, mainActor->x.fixed, mainActor->y.fixed + toFIXED(16), mainActor->z.fixed);
+    SET_POSITION(&origin, caster->x.fixed, caster->y.fixed + toFIXED(16), caster->z.fixed);
     if (scene->aimAhead)
     {
-        SET_POSITION(
-            &target, mainActor->x.fixed, mainActor->y.fixed + toFIXED(32), mainActor->z.fixed);
-        syVectorAddPolarOffset(toFIXED(32), scene->angle, &target.x);
+        SET_POSITION(&goal, caster->x.fixed, caster->y.fixed + toFIXED(32), caster->z.fixed);
+        syVectorAddPolarOffset(toFIXED(32), scene->angle, &goal.x);
     }
     else
     {
-        SET_POSITION(&target, scene->x, scene->y + toFIXED(32), scene->z);
+        SET_POSITION(&goal, scene->x, scene->y + toFIXED(32), scene->z);
     }
     SET_POSITION(&spawn, scene->x, scene->y + toFIXED(32), scene->z);
     actor = fdActorSpawn(SPRITE_MOVE_HAND, spawn.x, spawn.y, spawn.z);
@@ -49,7 +48,7 @@ void fdPsynergyCatch(void)
         return;
     fdPsynergyFadeToCastColor();
     sySoundPlayStub(SE_ITEM_BREAK);
-    actor->facing      = mainActor->facing;
+    actor->facing      = caster->facing;
     actor->speedLimit  = toFIXED(13) / 10;
     actor->motionFlags = 0;
     fdActorSelectAnimationStub(actor, MOVE_HAND_ANIMATION_FIST);
@@ -60,10 +59,10 @@ void fdPsynergyCatch(void)
         Sint32 scale;
 
         SET_ACTOR_POSITION(actor,
-                           origin.x + (target.x - origin.x) * step / CAST_THROW_STEPS,
-                           origin.y + (target.y - origin.y) * step / CAST_THROW_STEPS,
-                           origin.z + (target.z - origin.z) * step / CAST_THROW_STEPS);
-        scale         = Interpolate(toFIXED(1) / 4, toFIXED(1), step);
+                           origin.x + (goal.x - origin.x) * step / CAST_THROW_STEPS,
+                           origin.y + (goal.y - origin.y) * step / CAST_THROW_STEPS,
+                           origin.z + (goal.z - origin.z) * step / CAST_THROW_STEPS);
+        scale         = fdCatchInterpolate(toFIXED(1) / 4, toFIXED(1), step);
         actor->scaleX = scale;
         actor->scaleY = scale;
         sySynch(1);
@@ -72,17 +71,17 @@ void fdPsynergyCatch(void)
     sySynch(10);
     fdActorSelectAnimationStub(actor, MOVE_HAND_ANIMATION_CLENCH);
     sySynch(15);
-    for (index = 0; index < CATCH_PRESS_TICKS; index++)
+    for (i = 0; i < CATCH_PRESS_TICKS; i++)
     {
         actor->y.fixed -= toFIXED(2);
         sySynch(1);
     }
     fdActorSelectAnimationStub(actor, MOVE_HAND_ANIMATION_FIST);
     sySoundPlayStub(SE_WATER);
-    if (secondary != 0)
-        fdActorSetPosAndResetMotionStub(secondary, -toFIXED(9), secondary->y.fixed, -toFIXED(9));
+    if (caught != 0)
+        fdActorSetPosAndResetMotionStub(caught, -toFIXED(9), caught->y.fixed, -toFIXED(9));
     sySynch(20);
-    for (index = 0; index < CATCH_RISE_TICKS; index++)
+    for (i = 0; i < CATCH_RISE_TICKS; i++)
     {
         actor->y.fixed += toFIXED(3) / 2;
         sySynch(1);
@@ -95,10 +94,10 @@ void fdPsynergyCatch(void)
         Sint32 scale;
 
         SET_ACTOR_POSITION(actor,
-                           target.x + (origin.x - target.x) * step / CAST_THROW_STEPS,
-                           target.y + (origin.y - target.y) * step / CAST_THROW_STEPS,
-                           target.z + (origin.z - target.z) * step / CAST_THROW_STEPS);
-        scale         = Interpolate(toFIXED(1), toFIXED(1) / 4, step);
+                           goal.x + (origin.x - goal.x) * step / CAST_THROW_STEPS,
+                           goal.y + (origin.y - goal.y) * step / CAST_THROW_STEPS,
+                           goal.z + (origin.z - goal.z) * step / CAST_THROW_STEPS);
+        scale         = fdCatchInterpolate(toFIXED(1), toFIXED(1) / 4, step);
         actor->scaleX = scale;
         actor->scaleY = scale;
         sySynch(1);

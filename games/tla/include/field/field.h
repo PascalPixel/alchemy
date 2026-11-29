@@ -241,7 +241,7 @@ typedef struct TIGHTROPE_NODE
     Sint32                 x;
     Sint32                 y;
     Sint32                 z;
-    Sint8                  kind;               // 0 free; 1 leader can step onto; 2 coiled
+    Sint8                  kind;               // ROPE_NODE_KIND
     Sint8                  slot;               // tightrope index + 1 while thrown, else 0
     Uint8                  unusedAfterSlot[2]; // no code names it
     ANIMATION_SPR_PART     sprite;

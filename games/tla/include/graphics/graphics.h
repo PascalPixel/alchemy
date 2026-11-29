@@ -1,13 +1,13 @@
 #ifndef ALCHEMY_GRAPHICS_H
 #define ALCHEMY_GRAPHICS_H
 
-// Other parts' code run from RAM, and the sprite colour remap. The screen fade's state and the
-// decoders belong to the system library (system.h).
+// Code the window engine copies to RAM to run, and the sprite colour remap. The screen fade's state
+// and the decoders belong to the system library (system.h).
 //
-// Several functions declared here are handwritten ARM code that the game copies to RAM before it
-// runs it (RAM_CODE_LOAD, system.h). Such a function is declared as an array of bytes, and a symbol
-// ending in CodeSize is the length of the copy: no object, but an address the linker sets equal to
-// the length, which the loader reads by casting it to a number.
+// A routine of handwritten ARM code that the game copies to RAM before running it (RAM_CODE_LOAD,
+// system.h) is declared as an array of bytes, and a symbol ending in CodeSize is the length of the
+// copy: no object, but an address the linker sets equal to the length, which the loader reads by
+// casting it to a number.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -24,7 +24,7 @@ extern Uint8       TextLookupSymbolCodeSize[];
 // run.
 extern Uint8       mnScanlineWindowBuildSpansCodeSize[];
 
-// Remaps size bytes of pixels in place through SpriteColorGreyTable.
+// Remaps `size` bytes of pixels in place through SpriteColorGreyTable.
 void               fdSpriteColorRemapPixelsStub(void *buf, Sint32 size);
 
 // The compressed item icons, indexed by an item's icon field.

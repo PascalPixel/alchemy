@@ -49,8 +49,8 @@
 #define TEXT_COLOR_NORMAL     TEXT_COLOR_WHITE // the window text's default colour
 
 // WINDOW_SPR.motion as the menu sets it: shown, or hidden but kept.
-#define ICON_SHOWN            1  // WINDOW_SPRITE_MOTION_STILL
-#define ICON_HIDDEN           13 // WINDOW_SPRITE_MOTION_HIDDEN
+#define ICON_SHOWN            WINDOW_SPRITE_MOTION_STILL
+#define ICON_HIDDEN           WINDOW_SPRITE_MOTION_HIDDEN
 
 // The menus' list entries, each with an icon sprite.
 #define MENU_ENTRY_ICONS      32
@@ -179,11 +179,6 @@ typedef enum DJINN_SELECT_MODE
 #define DJINN_BACKDROP_BORDER_TILE 150
 #define DJINN_BACKDROP_BORDER_VRAM (BG_CHAR_BLOCK(1) + DJINN_BACKDROP_BORDER_TILE * TILE_SIZE_4BPP)
 
-// A Djinn list entry's party member, element and index, shifted down.
-#define DJINN_MEMBER(v)            (((v) & DJINN_ENTRY_MEMBER) >> 8)
-#define DJINN_ENTRY_ELEMENT_OF(v)  (((v) & DJINN_ENTRY_ELEMENT) >> 5)
-#define DJINN_NUMBER(v)            ((v) & DJINN_ENTRY_INDEX)
-
 // The preview loop's four operations, as its confirmation text describes them
 // (mnDjinnMenuRunPreview's mode).
 typedef enum DJINN_COMPARE_OPERATION
@@ -194,6 +189,13 @@ typedef enum DJINN_COMPARE_OPERATION
     DJINN_COMPARE_SET     = 3
 } DJINN_COMPARE_OPERATION;
 
+// A Djinn list entry's party member, element and index, shifted down.
+#define DJINN_MEMBER(entry)           (((entry) & DJINN_ENTRY_MEMBER) >> DJINN_ENTRY_MEMBER_SHIFT)
+#define DJINN_ENTRY_ELEMENT_OF(entry) (((entry) & DJINN_ENTRY_ELEMENT) >> DJINN_ENTRY_ELEMENT_SHIFT)
+#define DJINN_NUMBER(entry)           ((entry) & DJINN_ENTRY_INDEX)
+
+// Placing the lists' entry icons in their grids, and a window's bounds, which several screens
+// share.
 void mnPlaceEntryIconInGrid(
     WINDOW_SPR *icon, Sint32 index, Sint32 originX, Sint32 originY, Sint32 columns);
 void mnPsynergyMenuPlaceEntryIcon(
@@ -274,7 +276,7 @@ typedef struct ITEM_MENU_STATE
     // Each side's party member.
     Uint8       sideMember[2];
     WINDOW_SPR *selectedItemIcon;
-    // bits: 1 the item's name and command grid are drawn (Details sets it in Japanese)
+    // Bit 1 is set once the item's name and command grid are drawn (Details sets it in Japanese).
     Uint16      flags;
     // Set to 1 as item commands end.
     Sint16      completionFlag;
@@ -305,7 +307,7 @@ typedef struct ITEM_MENU_STATE
     Uint8       unusedAfterMode[3];
     // SHOP_STATE's stock and party; not named here.
     Uint8       shopStock[638];
-    // VRAM cache slots of two arrow pictures.
+    // VRAM cache slots of the two arrow pictures (mnLoadDjinnArrows).
     Uint16      resourceSlots[2];
     // SHOP_STATE's cursor and keeper; not named here.
     Uint8       shopKeeper[23];
@@ -496,7 +498,7 @@ typedef struct PSYNERGY_MENU_STATE
     // The user and the target: [1] is MENU_TARGET_WHOLE_PARTY for Psynergy on the whole party.
     Uint8       memberIds[2];
     WINDOW_SPR *cursorIcon;
-    // bits: 0 set after a use or a cancelled target
+    // Bit 0 is set after a use or a cancelled target.
     Uint16      flags;
     // 1 skips the cursor's next slide once.
     Uint16      skipSlide;
@@ -538,12 +540,12 @@ void mnTextDrawStatComparison(const UNIT *after, const UNIT *before, Sint32 wind
 struct DJINN_MENU_BACKDROP;
 
 // What several parts call, declared once here for all of them.
-Sint32 gmInventoryEquipStub(Sint32 owner, Sint32 slot);
+Sint32 gmInventoryEquipStub(Sint32 unitId, Sint32 slot);
 void   mnMarkChosenMember(Sint32 unused, Sint32 index, Sint32 count);
 Sint32 mnMoveGridCursor(Sint32 *selection, Sint32 count, Sint32 columns);
 Sint32 fdSpriteStartAnimationStub(void *object, Sint32 argument);
-Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 owner);
-void   mnItemMenuDrawEquipment(Sint32 window, Sint32 ownerId, Sint32 mode);
+Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memberId);
+void   mnItemMenuDrawEquipment(Sint32 window, Sint32 memberId, Sint32 mode);
 Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId, Sint32 plainPower);
 void   mnAbilityPlayUseSound(Sint32 abilityId);
 void   mnFreeArrows(void);
@@ -553,7 +555,7 @@ extern Uint8 MenuBackdropBorderTile[];
 // The draw slot of the party and Djinn figures the menus place, among the windows' sprites.
 #define MENU_FIGURE_DEPTH (OAM_DEPTH_WINDOW + 10)
 // Places a sprite through the field's projected placement, facing as an actor faces, into draw slot
-// depth.
+// `depth`.
 void fdRenderApplyProjectedPlacementAtDepthStub(
     SPR *object, SPR_PLACEMENT *pos, SPR_SCALE *scale, Sint32 facing, Sint32 depth);
 
@@ -651,11 +653,10 @@ typedef enum DJINN_COMPARE_PAGE
     DJINN_COMPARE_PAGE_BOTH     = 2  // both party members' stats, shown first
 } DJINN_COMPARE_PAGE;
 
-// The Japanese status panel's PP row, "EP    /": label and slash in one
-// string, drawn by the unit summary.
+// The Japanese status panel's PP row, "EP    /": label and slash in one string, drawn by the unit
+// summary.
 extern const Uint8 StatusPanelPpRowString[];
-// The Japanese status panel's HP row, "HP    /", the slash already in its
-// cell at 48.
+// The Japanese status panel's HP row, "HP    /", the slash already in its cell at 48.
 extern const Uint8 StatusPanelHpRowString[];
 // The HP label outside Japan, in each language's form ("KP" in German, "PV" in Spanish and French,
 // "PS" in Italian).

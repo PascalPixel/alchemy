@@ -37,7 +37,7 @@ typedef struct SCATTER_STATE
 // What Whirlwind's orb does once it reaches its target (fdPsynergyWhirlwind).
 typedef enum ORB_KIND
 {
-    ORB_PLAIN,    // the scene is enabled: the orb only comes and goes
+    ORB_PLAIN,    // cast at nothing: the orb only comes and goes
     ORB_ORBITING, // leaves circle the orb while the target shrinks
     ORB_WANDER,   // sprouting leaves: leaves wander off, the target is handed on
     ORB_HANDOFF,  // a seedling: the target is handed on
@@ -68,10 +68,9 @@ typedef struct BOW_MOTION
 // BOW_STATE.frame while the bow holds its pose and is not drawing.
 #define BOW_TICK_IDLE   999
 
-// The Arrow's state (fdPsynergyArrow, in heap slot
-
-// HEAP_SLOT_BATTLE_EFFECT): its 32 sparks, the arrow and the bow with their motions, the points the
-// arrow flies between, and the phase of its event.
+// The Arrow's state (fdPsynergyArrow, in heap slot HEAP_SLOT_BATTLE_EFFECT): its 32 sparks, the
+// arrow and the bow with their motions, the points the arrow flies between, and the phase of its
+// event.
 typedef struct BOW_STATE
 {
     Uint8     *tiles;
@@ -108,7 +107,7 @@ typedef struct POINT_STATE
 } POINT_STATE;
 
 // A falling arc's sprite (SPR), seen as the image attributes, VRAM cache entry and first layer that
-// Avoid's arcs set on it, under struct Sprite's names; its image bit fields are read here as bytes.
+// Avoid's arcs set on it, under SPR's names; its image bit fields are read here as bytes.
 typedef struct DESCENDING_ARC_SPR
 {
     Uint8 link[4];

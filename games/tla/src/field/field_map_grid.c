@@ -377,7 +377,7 @@ void fdMapGridRenderMetatileTilesRow(Uint32 layer, Sint32 tileX, Sint32 tileY)
     Uint32     screenColumnOffset;
     Uint32     maskX;
     Uint32     originX;
-    Uint32     metatileTilesIndex;
+    Uint32     i;
 
     // A window narrower than the 128 by 128 metatiles starts at its origin.
     if (maskY != MAPGRID_ROW_MASK)
@@ -395,8 +395,7 @@ void fdMapGridRenderMetatileTilesRow(Uint32 layer, Sint32 tileX, Sint32 tileY)
         srcColumn  = (srcColumn - originX) & maskX;
         metatiles += originX;
     }
-    for (metatileTilesIndex = 0; metatileTilesIndex < MAPGRID_SCREEN_METATILES;
-         metatileTilesIndex++)
+    for (i = 0; i < MAPGRID_SCREEN_METATILES; i++)
     {
         Uint32 *srcMetatile;
         Uint32 *metatileTilesRows;
@@ -421,11 +420,11 @@ void fdMapGridRenderMetatileTilesRow(Uint32 layer, Sint32 tileX, Sint32 tileY)
 
 // Copies one column (tileHalf 0 or 1) of a metatile's 2 by 2 picture tiles into the screen map at
 // the row and column offsets.
-static __inline__ void CopyMetatileTilesHalfColumn(Uint32 *metatile,
-                                                   Uint8  *screenMap,
-                                                   Uint32  screenRowOffset,
-                                                   Uint32  screenColumnOffset,
-                                                   Uint32  tileHalf)
+static __inline__ void fdMapGridCopyMetatileTilesHalfColumn(Uint32 *metatile,
+                                                            Uint8  *screenMap,
+                                                            Uint32  screenRowOffset,
+                                                            Uint32  screenColumnOffset,
+                                                            Uint32  tileHalf)
 {
     Uint16 *metatileTilesEntry;
     Uint8  *screenTile;
@@ -459,7 +458,7 @@ void fdMapGridRenderMetatileTilesColumn(Uint32 layer, Sint32 tileX, Sint32 tileY
     Uint32     maskX;
     Uint32     originX;
     Uint32     tileHalf;
-    Uint32     metatileTilesIndex;
+    Uint32     i;
 
     if (maskY != MAPGRID_ROW_MASK)
     {
@@ -477,14 +476,13 @@ void fdMapGridRenderMetatileTilesColumn(Uint32 layer, Sint32 tileX, Sint32 tileY
         metatiles += originX;
     }
     tileHalf = tileX & 1;
-    for (metatileTilesIndex = 0; metatileTilesIndex <= DISPLAY_HEIGHT / MAPGRID_METATILE_PIXELS;
-         metatileTilesIndex++)
+    for (i = 0; i <= DISPLAY_HEIGHT / MAPGRID_METATILE_PIXELS; i++)
     {
-        CopyMetatileTilesHalfColumn(metatiles + sourceRow + srcColumn,
-                                    screenMap,
-                                    screenRowOffset,
-                                    screenColumnOffset,
-                                    tileHalf);
+        fdMapGridCopyMetatileTilesHalfColumn(metatiles + sourceRow + srcColumn,
+                                             screenMap,
+                                             screenRowOffset,
+                                             screenColumnOffset,
+                                             tileHalf);
         sourceRow       = (sourceRow + MAPGRID_SIZE) & maskY;
         screenRowOffset = (screenRowOffset + 2 * BG_SCREEN_WIDTH) & MAPGRID_SCREEN_ROW_MASK;
     }
@@ -600,10 +598,10 @@ void fdMapGridUpdateLayerScroll(void)
 }
 
 // Copies a metatile's 2 by 2 picture tiles into the screen map at the row and column offsets.
-static __inline__ void CopyMetatileTilesToScreen(Uint32 *metatile,
-                                                 Uint8  *screenMap,
-                                                 Uint32  screenRowOffset,
-                                                 Uint32  screenColumnOffset)
+static __inline__ void fdMapGridCopyMetatileTilesToScreen(Uint32 *metatile,
+                                                          Uint8  *screenMap,
+                                                          Uint32  screenRowOffset,
+                                                          Uint32  screenColumnOffset)
 {
     Uint32 *metatileTilesRows;
     Uint8  *screenTile;
@@ -689,10 +687,10 @@ void fdMapGridSetCameraCenter(FIXED x, FIXED y)
                 for (metatileTilesColumn = 0; metatileTilesColumn < MAPGRID_SCREEN_METATILES;
                      metatileTilesColumn++)
                 {
-                    CopyMetatileTilesToScreen(metatiles + srcRow + srcColumn,
-                                              screenMap,
-                                              screenRowOffset,
-                                              screenColumnOffset);
+                    fdMapGridCopyMetatileTilesToScreen(metatiles + srcRow + srcColumn,
+                                                       screenMap,
+                                                       screenRowOffset,
+                                                       screenColumnOffset);
                     srcColumn          = (srcColumn + 1) & maskX;
                     screenColumnOffset = (screenColumnOffset + 2) & MAPGRID_SCREEN_TILE_MASK;
                 }
@@ -858,8 +856,8 @@ void fdMapCopyMetatileAttributeRect(
 // Copies the drawn metatile tiles numbers (MAPGRID_DRAWN_PICTURE_MASK) of a rectangle of metatiles
 // from (srcX, srcY) to (destX, destY), width by height metatiles, keeping each destination's bits
 // above them, and redraws the copied metatiles that are on screen.
-// fdMapGridCopyMetatileTilesIndicesRect's loop with the narrower mask and the size before the
-// destination: the ROM keeps both.
+// The loop of fdMapGridCopyMetatileTilesIndicesRect with the narrower mask, and the size before the
+// destination; the game keeps both routines.
 void fdMapGridCopyMetatileTilesMetatilesRect(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)
 {
@@ -1116,7 +1114,6 @@ void fdMapGetCameraBounds(Sint32 map, Sint32 *bounds)
 void fdMapLoadMetatilesAndShapes(void)
 {
     Uint8      *src;
-    // MapsWork through a pointer to its rows.
     MAP_HEADER *header =
         MAPGRID_RESOURCE(((const MAP_RESOURCES *)MapsWork)[MainRoutineStateWork.mapId].header);
 

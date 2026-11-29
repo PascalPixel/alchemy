@@ -48,7 +48,7 @@ void                scAquaRockDrawBubbles(void);
 
 extern Uint32       WadingSplashScript[];
 extern Uint32       RippleScript[];
-// The bubbles' four ticks, compressed (graphics/aqua_rock/tiles.s).
+// The bubbles' four pictures, compressed (graphics/aqua_rock/tiles.s).
 extern const Uint8  AquaRockBubbleTiles[];
 extern SCENE_REGION AquaRockSlopesRegions[];
 extern SCENE_REGION AquaRockSummitRegions[];
@@ -283,8 +283,7 @@ const Uint32 *scGetExits(void)
 Sint32 scAquaRockPickRandomSpot(ACTOR *actor)
 {
     VECTOR3 spot;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     VECTOR3 unused;
     Sint32  x;
     FIXED   coordinate;
@@ -306,15 +305,14 @@ again:
         b        = syRandom();
         syVectorAddPolarOffset(distance, actor->facing + (a >> 2) - (b >> 2), &spot);
         // The spot's distance from home in whole pixels, rounded toward zero. FAKEMATCH(temporary):
-        // x, a copy of spot.x on which the division by
-        // * toFIXED(1) is written out by hand; as spot.x / toFIXED(1).
+        // x, a copy of spot.x on which the division by toFIXED(1) is written out by hand; as
+        // spot.x / toFIXED(1).
         x = spot.x;
         if (x < 0)
             x += toFIXED(1) - 1;
         dx         = FIXEDtoINT(x) - actor->timer;
-        // FAKEMATCH(temporary): coordinate, a copy of spot.z on which the
-        // * division by toFIXED(1) is written out by hand; as spot.z /
-        // * toFIXED(1).
+        // FAKEMATCH(temporary): coordinate, a copy of spot.z on which the division by toFIXED(1)
+        // is written out by hand; as spot.z / toFIXED(1).
         coordinate = spot.z;
         if (coordinate < 0)
             coordinate += toFIXED(1) - 1;
@@ -705,7 +703,6 @@ void syGameFlagSetByte(Sint32 flag, Sint32 value);
 // drops into it.
 void scAquaRockMovePillar(Sint32 unused, Sint32 id)
 {
-
     if (id == ACTOR_MOAI_PILLAR)
     {
         Sint32 column;
@@ -841,7 +838,8 @@ void scAquaRockRideStreamUp(void)
 }
 
 // The attribute byte of a metatile of a layer.
-static inline Uint8 MetatileAttribute(MAP_METATILE *metatiles, Sint32 row, Sint32 column)
+static inline Uint8
+scAquaRockGetMetatileAttribute(MAP_METATILE *metatiles, Sint32 row, Sint32 column)
 {
     metatiles += row * MAPGRID_SIZE + column;
     return metatiles->attributeB;
@@ -864,14 +862,14 @@ void scAquaRockStepIntoCurrent(void)
     {
         column = FIELD_METATILE(actor->x.fixed);
         row    = FIELD_METATILE(actor->z.fixed - actor->y.fixed - toFIXED(12));
-        if (MetatileAttribute(map->layers[1].metatiles, row, column) != 0)
+        if (scAquaRockGetMetatileAttribute(map->layers[1].metatiles, row, column) != 0)
             state->raisedCue = CUE_DROP_DOWN_FALLS;
     }
     else
     {
         column = FIELD_METATILE(actor->x.fixed);
         row    = FIELD_METATILE(actor->z.fixed - actor->y.fixed);
-        if (MetatileAttribute(map->layers[1].metatiles, row, column) != 0)
+        if (scAquaRockGetMetatileAttribute(map->layers[1].metatiles, row, column) != 0)
             scLeaderFlowWithStream();
     }
 }
@@ -930,13 +928,13 @@ void scAquaRockDropDownFalls(void)
     }
 
 // Frost on the summit's first puddle: it freezes into a step.
-DEFINE_AQUA_ROCK_FREEZE_PUDDLE(AquaRockFreezeFirstPuddle, 42, 32, 44, FLAG_PUDDLE_A_FROZEN)
+DEFINE_AQUA_ROCK_FREEZE_PUDDLE(scAquaRockFreezeFirstPuddle, 42, 32, 44, FLAG_PUDDLE_A_FROZEN)
 
 // Frost on the second puddle: it freezes into a step.
-DEFINE_AQUA_ROCK_FREEZE_PUDDLE(AquaRockFreezeSecondPuddle, 48, 32, 46, FLAG_PUDDLE_B_FROZEN)
+DEFINE_AQUA_ROCK_FREEZE_PUDDLE(scAquaRockFreezeSecondPuddle, 48, 32, 46, FLAG_PUDDLE_B_FROZEN)
 
 // Frost on the third puddle: it freezes into a step.
-DEFINE_AQUA_ROCK_FREEZE_PUDDLE(AquaRockFreezeThirdPuddle, 44, 44, 46, FLAG_PUDDLE_C_FROZEN)
+DEFINE_AQUA_ROCK_FREEZE_PUDDLE(scAquaRockFreezeThirdPuddle, 44, 44, 46, FLAG_PUDDLE_C_FROZEN)
 
 // Defines Move on a rock: pushed to the stream's column it drops in, its flag is set and its
 // metatile in `row` takes the attributes of the stream's rock-filled metatile.
@@ -955,10 +953,10 @@ DEFINE_AQUA_ROCK_FREEZE_PUDDLE(AquaRockFreezeThirdPuddle, 44, 44, 46, FLAG_PUDDL
     }
 
 // Move on the first rock to the stream: it drops in.
-DEFINE_AQUA_ROCK_DROP_AT_COLUMN(AquaRockDropFirstRock, FLAG_AQUA_ROCK_FIRST_ROCK_DROPPED, 52)
+DEFINE_AQUA_ROCK_DROP_AT_COLUMN(scAquaRockDropFirstRock, FLAG_AQUA_ROCK_FIRST_ROCK_DROPPED, 52)
 
 // Move on the second rock to the stream: it drops in.
-DEFINE_AQUA_ROCK_DROP_AT_COLUMN(AquaRockDropSecondRock, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED, 58)
+DEFINE_AQUA_ROCK_DROP_AT_COLUMN(scAquaRockDropSecondRock, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED, 58)
 
 // Douse on the summit's Water Stone: the screen flashes four colours and turns white, the stone's
 // bubbles start, the pool's metatiles change and the camera pans down to the pool, where rings of
@@ -1149,8 +1147,8 @@ void scAquaRockStopShakingMoai(ACTOR *actor)
     sprite->rotation = syMulFX(sySin(actor->timer), actor->userValue);
 }
 
-// The last guardian moai rocks a sixty-fourth of a turn either way: its sine, whose one is a whole
-// turn, divided by this.
+// The last guardian moai rocks up to a sixty-fourth of a turn either way: the sine of its phase,
+// which as a rotation reaches a whole turn, divided by this.
 #define MOAI_ROCK_DIVISOR 64
 // The last guardian moai's lean, about which it rocks.
 #define MOAI_LEAN         (TRIG_TURN * 3 / 128)
@@ -1864,7 +1862,8 @@ LATE_DATA CUE AquaRockCues[] = {
     {CUE_TABLE_END},
 };
 
-// The slopes' exits, currents and streams, Move on the pillars and Douse on the dry moai and the Water Stone.
+// The slopes' exits, currents and streams, Move on the pillars and Douse on the dry moai and the
+// Water Stone.
 LATE_DATA CUE AquaRockSlopesCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, AQUA_ROCK_ENTRANCE_TO_WORLD_MAP_SOUTH},
     {STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_SPARKLING_PASSAGE, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockEnterSparklingPassage)},
@@ -1888,16 +1887,16 @@ LATE_DATA CUE AquaRockSummitCues[] = {
     {CUE_STEP, AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_INSIDE_ENTRANCE, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockSinkInside)},
     {CUE_EXIT, 2, CONDITION_ALWAYS, AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_ENTRANCE_A},
     {CUE_EXIT, 3, CONDITION_ALWAYS, AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_ENTRANCE_B},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, WAY_SUMMIT_WEST_TO_EAST},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, WAY_SUMMIT_EAST_TO_WEST},
     {CUE_STEP, METATILE_BEHAVIOR_DOWNHILL_STREAM, CONDITION_ALWAYS, SCRIPT_REF(scLeaderFlowWithStream)},
     {CUE_STEP, METATILE_BEHAVIOR_TURNING_STREAM, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockRideStreamUp)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE_A, FLAG_PUDDLE_A_FROZEN, SCRIPT_REF(AquaRockFreezeFirstPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE_B, FLAG_PUDDLE_B_FROZEN, SCRIPT_REF(AquaRockFreezeSecondPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE_C, FLAG_PUDDLE_C_FROZEN, SCRIPT_REF(AquaRockFreezeThirdPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROCK, FLAG_AQUA_ROCK_FIRST_ROCK_DROPPED, SCRIPT_REF(AquaRockDropFirstRock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_ROCK, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED, SCRIPT_REF(AquaRockDropSecondRock)},
-    {CUE_PUSHED, 0, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED, SCRIPT_REF(AquaRockDropSecondRock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE_A, FLAG_PUDDLE_A_FROZEN, SCRIPT_REF(scAquaRockFreezeFirstPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE_B, FLAG_PUDDLE_B_FROZEN, SCRIPT_REF(scAquaRockFreezeSecondPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE_C, FLAG_PUDDLE_C_FROZEN, SCRIPT_REF(scAquaRockFreezeThirdPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROCK, FLAG_AQUA_ROCK_FIRST_ROCK_DROPPED, SCRIPT_REF(scAquaRockDropFirstRock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_ROCK, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED, SCRIPT_REF(scAquaRockDropSecondRock)},
+    {CUE_PUSHED, 0, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED, SCRIPT_REF(scAquaRockDropSecondRock)},
     {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_SUMMIT_WATER_STONE, FLAG_AQUA_ROCK_SUMMIT_WATER_STONE_DOUSED, SCRIPT_REF(scAquaRockDouseSummitWaterStone)},
     {CUE_TABLE_END},
 };

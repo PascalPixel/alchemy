@@ -1,5 +1,6 @@
 // The burst shower: a stream of shots from the user at the targets, which most monster breaths and
-// a few Djinn play, each with its own picture. Part of battle_effect.c.
+// a few Djinn play, each with its own picture. And the two H-blank DMAs that wave a layer line by
+// line from the effect's line table. Part of battle_effect.c.
 
 // The burst shower's styles, its mode argument (btEffectRunBurstShower): The Broken Seal's eight,
 // then this game's, each named for the effect that plays it.
@@ -288,7 +289,6 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
     Sint32               launchTicks;
     Sint32               row;
     Sint32               column;
-
     Uint8               *palette;
     Sint32               origin[3];
     Sint32               djinniTarget[3];
@@ -725,6 +725,8 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
             else if (mode == BURST_SHOWER_MODE_GREY)
             {
+                // Dark Breath's tick 60 is past its 56, so its damage shows only once the shower
+                // has ended.
                 if (frame == 60)
                     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             }
@@ -747,6 +749,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
 
                 if (frame > 56)
                     y = y - frame * 2 + 112;
+                // Drawn twice over its first four ticks, so that it appears brighter.
                 if (frame <= 3)
                     pair[1](canvas,
                             state->sheet + BURST_SHOWER_DJINNI,

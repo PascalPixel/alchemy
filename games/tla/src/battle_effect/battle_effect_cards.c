@@ -7,8 +7,8 @@
 // SheepCardSheet's four sheep follow it. CARD_SHEEP reaches the same buffer by its fixed address.
 #define CARD                     (MapGridMetatileBuffer + RED_CRESCENT_BYTES)
 #define CARD_SHEEP               (RamMapMetatileBuffer + RED_CRESCENT_BYTES + CARD_WIDTH * CARD_HEIGHT)
-// After the Death and Sword cards' pictures: the step of the dissolve, 0 to 15, at which each pixel
-// clears, for eight rows repeated down the card.
+// After the Death and Sword cards' pictures: the particle of the dissolve, 0 to 15, at which each
+// pixel clears, for eight rows repeated down the card.
 #define CARD_DISSOLVE_STEPS      (CARD + CARD_WIDTH * CARD_HEIGHT)
 
 // The card flies to the targets for CARD_FLIGHT_TICKS, turning back a CARD_SPIN a tick about its
@@ -23,7 +23,7 @@
 // dagger strikes.
 #define CARD_SHOWN_TICKS         80
 #define SLEEP_CARD_SHOWN_TICKS   120
-// The Death and Sword cards dissolve a step a tick from CARD_FLIGHT_TICKS.
+// The Death and Sword cards dissolve a particle a tick from CARD_FLIGHT_TICKS.
 #define CARD_DISSOLVE_TICKS      16
 
 // The Death Card's Reaper rises from REAPER_RISE_TICK and swings at REAPER_SWING_TICK; two ticks of
@@ -73,7 +73,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
     SCREEN_POINT         card;
     SCREEN_POINT         middle;
     MODEL_TEXTURE        texture;
-    PARTICLE            *step;
+    PARTICLE            *particle;
     RENDER_MODEL        *model;
     void                *vertices;
     Sint32               i;
@@ -202,14 +202,14 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // can scroll.
         if (frame < CARD_FLIGHT_TICKS)
         {
-            Sint32 t = frame * (middle.x - card.x);
-            Sint32 q;
+            Sint32 progress = frame * (middle.x - card.x);
+            Sint32 travelled;
             Sint32 x;
 
-            first  = card.x;
-            q      = t / CARD_FLIGHT_TICKS;
-            first -= CANVAS_SIZE / 2;
-            x      = first + q;
+            first      = card.x;
+            travelled  = progress / CARD_FLIGHT_TICKS;
+            first     -= CANVAS_SIZE / 2;
+            x          = first + travelled;
 
             if (x < 0)
             {
@@ -244,8 +244,8 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             else
             {
-                // The canvas's colours step to the smoke's, then to the Reaper's or the dagger's;
-                // the card dissolves in 16 random steps.
+                // The canvas's colours particle to the smoke's, then to the Reaper's or the
+                // dagger's; the card dissolves in 16 random steps.
                 Uint8 *steps = CARD_DISSOLVE_STEPS;
 
                 if ((mode == CARD_DEATH || mode == CARD_SWORD)
@@ -273,7 +273,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         for (j = 0; j != CARD_WIDTH; j++)
                         {
                             // FAKEMATCH(dead): first cleared inside the test,
-                            // * or'd into the step; as first = 0 at the top of
+                            // * or'd into the particle; as first = 0 at the top of
                             // * the outer body.
                             if (steps[(i & 7) * CARD_WIDTH + j]
                                 == ((frame - CARD_FLIGHT_TICKS) | (first = 0)))
@@ -346,33 +346,33 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 slot        = time * 2;
                 for (i = 0; i != 2; i++)
                 {
-                    step            = &state->particles[slot + i];
-                    step->x         = toFIXED(64);
-                    step->y         = toFIXED(48);
-                    step->velocityX = ((syRandom() & 127) - 64) << 11;
-                    step->velocityY = ((syRandom() & 127) + 64) << 11;
-                    step->variant   = 0;
+                    particle            = &state->particles[slot + i];
+                    particle->x         = toFIXED(64);
+                    particle->y         = toFIXED(48);
+                    particle->velocityX = ((syRandom() & 127) - 64) << 11;
+                    particle->velocityY = ((syRandom() & 127) + 64) << 11;
+                    particle->variant   = 0;
                 }
             }
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
-                step = &state->particles[i];
-                if (step->variant >= 0 && step->variant < BAFFLE_PUFF_TICKS)
+                particle = &state->particles[i];
+                if (particle->variant >= 0 && particle->variant < BAFFLE_PUFF_TICKS)
                 {
                     draw[0](canvas,
-                            state->sheet + step->variant / 4 * PICTURE_BYTES(CLOUD_PUFF),
-                            overflow + FIXED_INTEGER_PART(step->x) - CLOUD_PUFF_WIDTH / 2,
-                            FIXED_INTEGER_PART(step->y) - CLOUD_PUFF_HEIGHT / 2,
+                            state->sheet + particle->variant / 4 * PICTURE_BYTES(CLOUD_PUFF),
+                            overflow + FIXED_INTEGER_PART(particle->x) - CLOUD_PUFF_WIDTH / 2,
+                            FIXED_INTEGER_PART(particle->y) - CLOUD_PUFF_HEIGHT / 2,
                             CLOUD_PUFF_WIDTH,
                             CLOUD_PUFF_HEIGHT);
-                    btParticleAdvanceWithGravity2D(step, 62, -toFIXED(1) / 16);
-                    if (step->y > toFIXED(96))
+                    btParticleAdvanceWithGravity2D(particle, 62, -toFIXED(1) / 16);
+                    if (particle->y > toFIXED(96))
                     {
-                        step->velocityY  = 0;
-                        step->y          = toFIXED(96);
-                        step->velocityX *= 2;
+                        particle->velocityY  = 0;
+                        particle->y          = toFIXED(96);
+                        particle->velocityX *= 2;
                     }
-                    step->variant++;
+                    particle->variant++;
                 }
             }
         }
@@ -395,21 +395,21 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 sheep->y         = toFIXED(48);
                 sheep->velocityX = ((syRandom() & mask) - 64) << 11;
                 sheep->velocityY = ((syRandom() & mask) - 64) << 11;
-                sheep->variant   = mode;
+                sheep->variant   = 0;
             }
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
-                step = &state->particles[i];
-                if (step->variant >= 0 && step->variant < SHEEP_TICKS)
+                particle = &state->particles[i];
+                if (particle->variant >= 0 && particle->variant < SHEEP_TICKS)
                 {
                     draw[0](canvas,
-                            CARD_SHEEP + (step->variant / 4 & 3) * PICTURE_BYTES(SHEEP),
-                            overflow + FIXED_INTEGER_PART(step->x) - SHEEP_WIDTH / 2,
-                            FIXED_INTEGER_PART(step->y) - SHEEP_HEIGHT / 2,
+                            CARD_SHEEP + (particle->variant / 4 & 3) * PICTURE_BYTES(SHEEP),
+                            overflow + FIXED_INTEGER_PART(particle->x) - SHEEP_WIDTH / 2,
+                            FIXED_INTEGER_PART(particle->y) - SHEEP_HEIGHT / 2,
                             SHEEP_WIDTH,
                             SHEEP_HEIGHT);
-                    btParticleAdvanceWithGravity2D(step, 62, toFIXED(1) / 8);
-                    step->variant++;
+                    btParticleAdvanceWithGravity2D(particle, 62, toFIXED(1) / 8);
+                    particle->variant++;
                 }
             }
         }
@@ -437,18 +437,18 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 16);
                 for (i = 0; i != SWORD_CARD_PARTICLES; i++)
                 {
-                    Sint32 angle     = syRandom() & TRIG_ANGLE_MASK;
-                    Sint32 force     = 127;
+                    Sint32 angle         = syRandom() & TRIG_ANGLE_MASK;
+                    Sint32 force         = 127;
 
                     // A random force below 128.
-                    force           &= syRandom();
+                    force               &= syRandom();
 
-                    step             = &state->particles[i];
-                    step->x          = toFIXED(64);
-                    step->y          = INTtoFIXED(i + SWORD_CARD_SHARD_TOP);
-                    step->velocityX  = (syCos(angle) * (force + SWORD_CARD_SHARD_SPEED)) >> 6;
-                    step->velocityY  = (sySin(angle) * (force + SWORD_CARD_SHARD_SPEED)) >> 6;
-                    step->variant    = syRandom() & 255;
+                    particle             = &state->particles[i];
+                    particle->x          = toFIXED(64);
+                    particle->y          = INTtoFIXED(i + SWORD_CARD_SHARD_TOP);
+                    particle->velocityX  = (syCos(angle) * (force + SWORD_CARD_SHARD_SPEED)) >> 6;
+                    particle->velocityY  = (sySin(angle) * (force + SWORD_CARD_SHARD_SPEED)) >> 6;
+                    particle->variant    = syRandom() & 255;
                 }
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
                 REG_BLDALPHA = EFFECT_BLEND_ADD;
@@ -470,18 +470,18 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     Sint32 picture;
 
-                    step    = &state->particles[i];
-                    picture = i % 4 * 3 + (step->variant + time) / 8 % 3;
+                    particle = &state->particles[i];
+                    picture  = i % 4 * 3 + (particle->variant + time) / 8 % 3;
                     draw[0](canvas,
                             state->sheet + STAT_REDUCTION_SHARD_PICTURES
                                 + (fade * STAT_REDUCTION_SHARD_BYTES
                                    + StatChangeShardPictures[picture]),
-                            overflow + FIXED_INTEGER_PART(step->x)
+                            overflow + FIXED_INTEGER_PART(particle->x)
                                 - StatChangeShardWidths[picture] / 2,
-                            FIXED_INTEGER_PART(step->y) - StatChangeShardHeights[picture] / 2,
+                            FIXED_INTEGER_PART(particle->y) - StatChangeShardHeights[picture] / 2,
                             StatChangeShardWidths[picture],
                             StatChangeShardHeights[picture]);
-                    btParticleAdvanceWithGravity2D(step, 60, 0);
+                    btParticleAdvanceWithGravity2D(particle, 60, 0);
                 }
             }
         }

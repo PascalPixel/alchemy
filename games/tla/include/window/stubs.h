@@ -161,16 +161,16 @@ void mnWindowDrawBorderStub(Sint32 x, Sint32 y, Sint32 width, Sint32 height);
 // Erases a rectangle of the windows' tilemap, in tiles, and frees the text tiles it showed.
 void mnWindowEraseBorderRectStub(Sint32 x, Sint32 y, Sint32 width, Sint32 height);
 
-// Frees the second range of text tiles and, with flag set, lets text take them too.
+// Frees the second range of text tiles and, with `flag` set, lets text take them too.
 void mnTextUseExtraTilesStub(Sint32 flag);
 
 // Marks the text tiles the tilemap shows and frees those it no longer shows.
 void mnWindowMarkVisibleTextTilesStub(void);
 
-// Loads entry id's icon of kind mode into sprite tile slot slot (a free one when -1).
+// Loads entry `id`'s icon of kind `mode` into sprite tile slot `slot` (a free one when -1).
 void mnSelectionIconLoadIntoSlotStub(Sint32 mode, Sint32 id, Sint32 slot, Sint32 flags);
 
-// Animates the page arrows on a window's top border, from tile offset.
+// Animates the page arrows on a window's top border, from tile `offset`.
 void mnPageArrowsDrawStub(Sint32 offset);
 
 // Redraws a window empty, its border and fill, at its current rectangle.

@@ -11,11 +11,11 @@
 // Each tick, with the scrolling camera: places every actor's sprite on the screen.
 void fdActorSystemPlaceSprites(void)
 {
-    // Unused: gives the stack frame its 36 bytes, as The Broken Seal's.
+    // Unused, as in The Broken Seal.
     ACTOR_CAMERA_POINT  unusedPoints[3];
     SPR_PLACEMENT       point;
     SPR_SCALE           scale;
-    Sint32              objectIndex;
+    Sint32              i;
     MAP_STATE          *map;
     Sint32              viewX;
     Sint32              viewZ;
@@ -29,10 +29,10 @@ void fdActorSystemPlaceSprites(void)
     FIXED               screenTop;
     Uint8              *priorityFlags;
     Sint32              layer;
-    Uint8              *terrainId;
+    Uint8              *standingLayer;
     MAP_METATILE       *metatiles;
     FIXED               feetZ;
-    Sint32              objectHeight;
+    Sint32              feetHeight;
     FIXED               probeX;
     Sint32              priority;
     Sint32              leftPriority;
@@ -51,7 +51,7 @@ void fdActorSystemPlaceSprites(void)
     btRenderLoadDecoder();
     system->used = 0;
     actor        = RamHeapSlots->actors;
-    for (objectIndex = 0; objectIndex < ACTOR_COUNT; objectIndex++, actor++)
+    for (i = 0; i < ACTOR_COUNT; i++, actor++)
     {
         if (actor->script == NULL)
             continue;
@@ -86,9 +86,9 @@ void fdActorSystemPlaceSprites(void)
             {
                 // &actor->layer in a declared local, by the same stack-slot evidence as
                 // priorityFlags above; its type and name are not known.
-                terrainId = &actor->layer;
-                layer     = *terrainId & 3;
-                metatiles = map->layers[layer].metatiles;
+                standingLayer = &actor->layer;
+                layer         = *standingLayer & 3;
+                metatiles     = map->layers[layer].metatiles;
                 // The sprite takes the priority of the metatiles under its feet: 7 pixels left of
                 // its middle and 6 right where the ground is level with its own, and its middle.
                 // With none, it takes the map's base priority, or one further back where the ground
@@ -98,16 +98,12 @@ void fdActorSystemPlaceSprites(void)
                 {
                     probeX        = actor->x.fixed - toFIXED(7);
                     feetZ         = actor->z.fixed + toFIXED(2);
-                    objectHeight  = FIXEDtoINT(actor->groundHeight);
+                    feetHeight    = FIXEDtoINT(actor->groundHeight);
                     priority      = 0;
                     leftPriority  = 0;
                     rightPriority = 0;
                     if (!(*priorityFlags & ACTOR_PRIORITY_IGNORES_RISES))
                     {
-                        // &map->basePriority in a declared local, by the same evidence: set inside
-                        // this arm, yet numbered before the loop body's first statements, so
-                        // declared at function level or at the loop body's head. Its type and name
-                        // are not known.
                         basePriority = &map->basePriority;
                         priority     = *basePriority;
                         if (fdMapGridGetTerrainHeight(layer, probeX, feetZ) == actor->groundHeight)
@@ -120,7 +116,7 @@ void fdActorSystemPlaceSprites(void)
                                  - MAPGRID_METATILE_PIXELS;
                             if (rise > height)
                                 height = rise;
-                            if (height > objectHeight)
+                            if (height > feetHeight)
                                 priority = map->basePriority + 1;
                         }
                         probeX += toFIXED(13);
@@ -134,7 +130,7 @@ void fdActorSystemPlaceSprites(void)
                                  - MAPGRID_METATILE_PIXELS;
                             if (rise > height)
                                 height = rise;
-                            if (height > objectHeight)
+                            if (height > feetHeight)
                                 priority = map->basePriority + 1;
                         }
                         probeX         -= toFIXED(6);
@@ -146,7 +142,7 @@ void fdActorSystemPlaceSprites(void)
                              - MAPGRID_METATILE_PIXELS;
                         if (rise > height)
                             height = rise;
-                        if (height > objectHeight)
+                        if (height > feetHeight)
                             priority = map->basePriority + 1;
                     }
                     else
@@ -183,7 +179,7 @@ void fdActorSystemPlaceSprites(void)
                 }
                 layerPlusOne = METATILE_LAYER(metatiles, actor->x.fixed, actor->z.fixed);
                 if (layerPlusOne != 0)
-                    *terrainId = layerPlusOne - 1;
+                    *standingLayer = layerPlusOne - 1;
                 scale.x            = syMulFX(actor->scaleX, sprite->scale);
                 scale.y            = syMulFX(actor->scaleY, sprite->scale);
                 point.x            = dx;
@@ -286,7 +282,7 @@ void fdActorPlaceSprites(ACTOR *actor, Sint32 angle)
 }
 
 // Each tick, with the fixed camera: places every actor in use, from the 64th down. While battle
-// commands are chosen (FLAG_CHOOSING_COMMANDS) it uses the fixed view matrix and turns the objects
+// commands are chosen (FLAG_CHOOSING_COMMANDS) it uses the fixed view matrix and turns the actors
 // by an eighth of a turn less.
 void fdActorSystemProjectSprites(void)
 {
@@ -297,8 +293,7 @@ void fdActorSystemProjectSprites(void)
     ACTOR              *actor;
     Sint32              angle;
     Sint32              i;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     ACTOR_CAMERA_POINT  unused;
 
     btRenderLoadDecoder();

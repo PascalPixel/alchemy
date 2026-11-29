@@ -28,18 +28,18 @@ ABILITY_DEFINITION *gmAbilityGetDirect(Sint32 abilityId)
 // Returns the first party member who knows Psynergy `action`, or -1.
 Sint32 gmPartyFindOwnerWithAction(Sint32 action)
 {
-    Sint16 owners[10];
-    Sint32 count = gmPartyListMembers(owners);
+    Sint16 members[10];
+    Sint32 count = gmPartyListMembers(members);
     Sint32 i;
 
     for (i = 0; i < count; i++)
     {
-        if (gmUnitKnowsPsynergy(owners[i], action) != 0)
+        if (gmUnitKnowsPsynergy(members[i], action) != 0)
             break;
     }
     if (i == count)
         return -1;
-    return owners[i];
+    return members[i];
 }
 
 // Returns 1 when `abilityId` is in the unit's Psynergy list. Called by the scripts that check
@@ -65,7 +65,7 @@ Bool gmUnitKnowsPsynergy(Sint32 unitId, Sint32 abilityId)
 
 // Rebuilds a character's Psynergy list: what it learned for good stays, in order, then come its
 // class's Psynergy up to its level and its equipped items' Psynergy, while the list has room.
-Sint32 gmUnitRebuildPsynergyList(Sint32 owner)
+Sint32 gmUnitRebuildPsynergyList(Sint32 unitId)
 {
     UNIT             *unit;
     PSYNERGY_ENTRY   *abilities;
@@ -76,7 +76,7 @@ Sint32 gmUnitRebuildPsynergyList(Sint32 owner)
     Uint16            mask;
     CLASS_ABILITY    *classAbility;
 
-    unit            = gmUnitGet(owner);
+    unit            = gmUnitGet(unitId);
     abilities       = unit->psynergy;
     classDefinition = gmClassGetDefinition(unit->classId);
     if (unit->classId == CLASS_NONE)
@@ -175,12 +175,12 @@ Sint32 gmUnitRebuildPsynergyList(Sint32 owner)
     return 0;
 }
 
-// Teaches character `owner` ability `ability` for good (or makes a class action permanent by
-// clearing its marks), then rebuilds its list. Returns the action's place in the list, or -1 when
-// the list is full.
-Sint32 gmUnitLearnPsynergy(Sint32 owner, Sint32 ability)
+// Teaches character `unitId` Psynergy `ability` for good (or makes one its class or an item gives
+// permanent by clearing its marks), then rebuilds its list. Returns the Psynergy's place in the
+// list, or -1 when the list is full.
+Sint32 gmUnitLearnPsynergy(Sint32 unitId, Sint32 ability)
 {
-    UNIT  *unit  = gmUnitGet(owner);
+    UNIT  *unit  = gmUnitGet(unitId);
     Sint32 key   = ability & PSYNERGY_ABILITY_MASK;
     Sint32 found = -1;
     Sint32 index;
@@ -219,7 +219,7 @@ Sint32 gmUnitLearnPsynergy(Sint32 owner, Sint32 ability)
         }
     }
 
-    gmUnitRefreshPsynergy(owner);
+    gmUnitRefreshPsynergy(unitId);
     for (index = 0; index < PSYNERGY_SLOTS; index++)
     {
         if (unit->psynergy[index].encodedAction == key)
@@ -417,6 +417,7 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
         unit->baseActionCount  = 1;
         unit->baseHpRegen      = 0;
         unit->basePpRegen      = 0;
+        // Called as returning a word, though it returns nothing.
         ((Sint32 (*)(Sint32))gmUnitRefreshPsynergy)(unitId);
         gmUnitCalculate(unitId);
     }
@@ -436,7 +437,7 @@ LEVEL_UP_RESULT *gmUnitTryLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
     {
         return gains;
     }
-    return 0;
+    return NULL;
 }
 
 // Levels character `unitId` up one level at a time until `targetLevel`, then recomputes its stats.

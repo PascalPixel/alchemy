@@ -25,6 +25,13 @@ void mnCreatePairFigures(Sint32 first, Sint32 second);
 // and put back after it closes.
 #define DJINN_TUTORIAL_COVERED_ROWS   8
 
+// The most Psynergy mnPsynergyListDifference lists, gained and lost together.
+#define DJINN_DIFFERENCE_ENTRIES      48
+
+// What mnDjinnMenuRunPreview redraws on its next pass: both windows, or both windows a tick later.
+#define DJINN_PREVIEW_REDRAW          1
+#define DJINN_PREVIEW_REDRAW_LATER    2
+
 // Shows or hides the menu's cursor while a line of the Djinn tutorial points at the preview.
 #define DJINN_TUTORIAL_SET_CURSOR(menu, value)                                                     \
     do                                                                                             \
@@ -45,7 +52,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
     DJINN_PREVIEW_WINDOW *list;
     Sint32                pageCounts[2];
     Sint32                selectedPages[2];
-    Uint16                owners[14];
+    Uint16                members[14];
     Sint32                confirmationChoice;
     Uint32                redraw;
     Sint32                frame;
@@ -66,16 +73,16 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
     menu                 = RamHeapSlots->menuState;
     confirmationChoice   = YES;
     result               = 0;
-    redraw               = 1;
+    redraw               = DJINN_PREVIEW_REDRAW;
     frame                = 0;
     page                 = DJINN_COMPARE_PAGE_BOTH;
     help                 = menu->helpWindow;
     menu->cursor->motion = ICON_HIDDEN;
     selectedPages[0]     = 0;
     selectedPages[1]     = 0;
-    gmPartyListMembersStub(owners);
-    first  = owners[menu->selectedColumn[0]];
-    second = owners[menu->selectedColumn[1]];
+    gmPartyListMembersStub(members);
+    first  = members[menu->selectedColumn[0]];
+    second = members[menu->selectedColumn[1]];
     mnCreatePairFigures(first, second);
     for (memberIndex = 0; memberIndex < 4; memberIndex++)
         menu->memberY[memberIndex] = MENU_FIGURE_HIDDEN_Y;
@@ -94,7 +101,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
     pageCounts[1] = 1;
     if (mode <= DJINN_COMPARE_GIVE)
     {
-        Uint16 *differenceState;
+        Uint16 *differences;
         UNIT   *original;
         UNIT   *unit;
         Sint32  memberId;
@@ -108,16 +115,16 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         Sint32  gainedCount;
         Sint32  size;
 
-        differenceState = syHeapAllocateEWRAM(96);
-        size            = sizeof(UNIT);
-        original        = syHeapAllocateEWRAM(size);
-        secondElement   = 0;
-        secondIndex     = 0;
-        memberId        = menu->shownMember[0];
-        firstElement    = menu->pairElement[0];
-        firstIndex      = menu->pairIndex[0] & DJINN_ENTRY_INDEX;
-        firstWasSet     = (Uint16)(menu->pairEntries[0] & DJINN_ENTRY_IS_SET);
-        unit            = gmUnitGet(memberId);
+        differences   = syHeapAllocateEWRAM(DJINN_DIFFERENCE_ENTRIES * sizeof(Uint16));
+        size          = sizeof(UNIT);
+        original      = syHeapAllocateEWRAM(size);
+        secondElement = 0;
+        secondIndex   = 0;
+        memberId      = menu->shownMember[0];
+        firstElement  = menu->pairElement[0];
+        firstIndex    = menu->pairIndex[0] & DJINN_ENTRY_INDEX;
+        firstWasSet   = (Uint16)(menu->pairEntries[0] & DJINN_ENTRY_IS_SET);
+        unit          = gmUnitGet(memberId);
         syWordsCopyEntry(original, unit, size);
         gmDjinnPutOnStandbyStub(memberId, firstElement, firstIndex);
         if (mode == DJINN_COMPARE_TRADE)
@@ -131,7 +138,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         }
         gmUnitCalculateStub(memberId);
         pageCounts[0] = mnPsynergyListDifference(
-            original->psynergy, unit->psynergy, differenceState, &gainedCount, &lostCount);
+            original->psynergy, unit->psynergy, differences, &gainedCount, &lostCount);
         syWordsCopyEntry(unit, original, size);
 
         memberId = menu->shownMember[1];
@@ -144,42 +151,42 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             gmDjinnSetStub(memberId, firstElement, firstIndex);
         gmUnitCalculateStub(memberId);
         pageCounts[1] = mnPsynergyListDifference(
-            original->psynergy, unit->psynergy, differenceState, &gainedCount, &lostCount);
+            original->psynergy, unit->psynergy, differences, &gainedCount, &lostCount);
         syWordsCopyEntry(unit, original, size);
         syHeapRelease(original);
-        syHeapRelease(differenceState);
+        syHeapRelease(differences);
     }
     else if (mode == DJINN_COMPARE_STANDBY || mode == DJINN_COMPARE_SET)
     {
-        Uint16 *differenceState;
+        Uint16 *differences;
         UNIT   *original;
         UNIT   *unit;
         Sint32  memberId;
         Sint32  firstElement;
         Sint32  firstIndex;
-        Sint32  applySecond;
+        Sint32  setsDjinni;
         Sint32  lostCount;
         Sint32  gainedCount;
 
-        differenceState = syHeapAllocateEWRAM(96);
-        original        = syHeapAllocateEWRAM(sizeof(UNIT));
-        memberId        = menu->shownMember[0];
-        firstElement    = menu->pairElement[0];
-        firstIndex      = menu->pairIndex[0] & DJINN_ENTRY_INDEX;
-        applySecond     = (mode == DJINN_COMPARE_SET);
-        unit            = gmUnitGet(memberId);
+        differences  = syHeapAllocateEWRAM(DJINN_DIFFERENCE_ENTRIES * sizeof(Uint16));
+        original     = syHeapAllocateEWRAM(sizeof(UNIT));
+        memberId     = menu->shownMember[0];
+        firstElement = menu->pairElement[0];
+        firstIndex   = menu->pairIndex[0] & DJINN_ENTRY_INDEX;
+        setsDjinni   = (mode == DJINN_COMPARE_SET);
+        unit         = gmUnitGet(memberId);
         syWordsCopyEntry(original, unit, sizeof(UNIT));
         gmDjinnPutOnStandbyStub(memberId, firstElement, firstIndex);
-        if (applySecond != 0)
+        if (setsDjinni != 0)
             gmDjinnSetStub(memberId, firstElement, firstIndex);
         gmUnitCalculateStub(memberId);
         pageCounts[0] = mnPsynergyListDifference(
-            original->psynergy, unit->psynergy, differenceState, &gainedCount, &lostCount);
+            original->psynergy, unit->psynergy, differences, &gainedCount, &lostCount);
         syWordsCopyEntry(unit, original, sizeof(UNIT));
         pageCounts[1] = pageCounts[0];
         page          = DJINN_COMPARE_PAGE_GIVER;
         syHeapRelease(original);
-        syHeapRelease(differenceState);
+        syHeapRelease(differences);
     }
     pageCounts[0] = (pageCounts[0] - 1) / (DJINN_PREVIEW_PSYNERGY_ROWS - 1) + 1;
     if (pageCounts[0] == 0)
@@ -287,7 +294,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                         syWordsCopyEntry(state->tilemap, saved, size);
                         mnWindowMarkVisibleTextTilesStub();
                         state->dirty            = 1;
-                        redraw                  = 1;
+                        redraw                  = DJINN_PREVIEW_REDRAW;
                         backdrop->tutorialTimer = 0;
                         backdrop->tutorialStep  = DJINN_TUTORIAL_CLASS_PSYNERGY;
                         DJINN_TUTORIAL_SET_CURSOR(menu, ICON_HIDDEN);
@@ -314,7 +321,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                         mnWindowMarkVisibleTextTilesStub();
                         state->dirty = 1;
                         sySynch(1);
-                        redraw                  = 1;
+                        redraw                  = DJINN_PREVIEW_REDRAW;
                         backdrop->tutorialTimer = 0;
                         backdrop->tutorialStep  = DJINN_TUTORIAL_SET_PREVIEW;
                         DJINN_TUTORIAL_SET_CURSOR(menu, ICON_HIDDEN);
@@ -344,6 +351,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             state->holdTilemapUpload = 1;
             mnWindowSpritePrepareForRedrawStub(menu->window);
             mnWindowSpritePrepareForRedrawStub((Sint32)menu->secondWindow);
+            // DJINN_PREVIEW_REDRAW_LATER waits a tick first.
             if ((redraw >> 1) != 0)
                 sySynch(1);
             if (mode == DJINN_COMPARE_SET)
@@ -513,7 +521,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             if (mode <= DJINN_COMPARE_GIVE)
             {
                 page   = (page + 1) % 3;
-                redraw = 2;
+                redraw = DJINN_PREVIEW_REDRAW_LATER;
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
         }
@@ -525,7 +533,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                 selectedPages[page] = mnWrapIndex(selectedPages[page], pageCounts[page]);
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 syInputResetKeyRepeat();
-                redraw = 1;
+                redraw = DJINN_PREVIEW_REDRAW;
             }
         }
         else if ((repeat & KEY_RIGHT) != 0)
@@ -535,7 +543,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 syInputResetKeyRepeat();
                 selectedPages[page]++;
-                redraw              = 1;
+                redraw              = DJINN_PREVIEW_REDRAW;
                 selectedPages[page] = mnWrapIndex(selectedPages[page], pageCounts[page]);
             }
         }
@@ -601,7 +609,7 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
     sySynch(1);
     pageCounts[0] = 1;
     pageCounts[1] = 1;
-    listedActions = syHeapAllocateEWRAM(96);
+    listedActions = syHeapAllocateEWRAM(DJINN_DIFFERENCE_ENTRIES * sizeof(Uint16));
     saved         = syHeapAllocateEWRAM(sizeof(UNIT));
     unit          = gmUnitGet(menu->shownMember[0]);
     pageCounts[0] =
@@ -648,8 +656,7 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
                                        1);
             render->holdTilemapUpload = 0;
         }
-        // The page numbers, written out as in mnDjinnMenuRunPreview: one function shared by both
-        // does not keep the ROM's bytes.
+        // The page numbers over the Psynergy window, drawn as mnDjinnMenuRunPreview draws them.
         if (pageCounts[side] > 1)
         {
             window = menu->secondWindow;
@@ -735,8 +742,8 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
 Sint32 mnDjinnCheckGiveBalance(Sint32 self, Sint32 other);
 
 // Marks the party members the second Djinn chooser offers only Trade: requiresTrade[i] becomes 1
-// for each other party member i who, given one of srcMemberColumn's Djinn, would hold two or more
-// more than the giver (mnDjinnCheckGiveBalance), else 0. Returns how many there are.
+// for each other party member i who, given one of `srcMemberColumn`'s Djinn, would hold two Djinn
+// or more beyond the giver's (mnDjinnCheckGiveBalance), else 0. Returns how many there are.
 Sint32 mnDjinnMarkTradeOnlyRecipients(Sint8 *requiresTrade, Sint32 srcMemberColumn)
 {
     Sint32            tradeCount;
@@ -770,8 +777,8 @@ Sint32 mnDjinnMarkTradeOnlyRecipients(Sint8 *requiresTrade, Sint32 srcMemberColu
 
 void   mnDjinnCountOwned(Uint8 *counts);
 
-// Returns whether column from could give column to a Djinni: not when the receiver would then hold
-// two or more Djinn more than the giver.
+// Returns whether column `from` could give column `to` a Djinni: not when the receiver would then
+// hold two Djinn or more beyond the giver's.
 Sint32 mnDjinnCheckGiveBalance(Sint32 from, Sint32 to)
 {
     Sint8 counts[16];
@@ -786,7 +793,7 @@ Sint32 mnDjinnCheckGiveBalance(Sint32 from, Sint32 to)
     return balanced;
 }
 
-// Writes how many Djinn each party member holds, set or not, into ownedCounts by list column.
+// Writes how many Djinn each party member holds, set or not, into `ownedCounts` by list column.
 void mnDjinnCountOwned(Uint8 *ownedCounts)
 {
     DJINN_MENU_STATE *menu;

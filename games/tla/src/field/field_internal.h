@@ -160,7 +160,7 @@ typedef struct SPR_LAYER_VIEW
 } SPR_LAYER_VIEW;
 
 // The actor as SC_SYNC clears it when it gives up waiting: its target, arrival axis and blocked
-// count. Read through ACTOR, fdActorScriptWaitForArrival compiles otherwise.
+// count.
 typedef struct WAITING_ACTOR
 {
     // No code names it.

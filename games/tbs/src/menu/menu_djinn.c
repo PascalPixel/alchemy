@@ -1474,6 +1474,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 sySoundPlayStub(SE_MENU_ERROR);
                 continue;
             }
+            // i, free here, says whether the Djinni is not recovering, as it does for A below.
             i = 0;
             if (DJINN_NOT_RECOVERING(djinn))
                 i = 1;
@@ -1515,6 +1516,8 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
         }
         if ((pressed & KEY_A) || (mode == DJINN_SELECT_ACTION && (pressed & KEY_R)))
         {
+            // i: whether the choice can go ahead; a column's header always can, a Djinni unless it
+            // is recovering.
             i = 1;
             if (!(columnFlags[memberColumn] & DJINN_COLUMN_ON_HEADER))
             {

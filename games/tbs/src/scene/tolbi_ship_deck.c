@@ -1835,7 +1835,9 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     syImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_THIRD_ATTACK);
 }
 
-// The party jumps down to the deck, gathers and charges the Kraken.
+// Isaac comes up through the carved door at the north end to find Ouranos lying flat on the deck.
+// With a boom the deck shakes, the Kraken roars and Sean is hurled through the air to land flat
+// beside him; then the party gathers and charges the Kraken.
 static void scTolbiShipDeckJumpIntoKrakenBattle(void)
 {
     ACTOR *actor;

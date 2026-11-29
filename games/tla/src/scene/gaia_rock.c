@@ -19,8 +19,6 @@
 #include "shared/gaia_rock.h"
 #include "field/field_mode.h"
 #include "game/game.h"
-// Set once Susa has said he only needs rest ("I'm not dying... I'm just so tired...").
-#define FLAG_SUSA_RESTED 0xa61
 #include "edition.h"
 #include "field/script_inline.h"
 #include "field/call.h"
@@ -29,6 +27,9 @@
 #include "field/map_grid.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
+
+// Set once Susa has said he only needs rest ("I'm not dying... I'm just so tired...").
+#define FLAG_SUSA_RESTED 0xa61
 
 // The first cliffs, from the world map's path to the cave mouth (SceneIdGaiaRockSusa): the eight
 // hanging vines, the two pillars Moved into the gaps, the statue that blows whirlwinds, a
@@ -50,9 +51,9 @@ enum
 // Felix.
 enum
 {
-    ACTOR_FIRST_RISING_STATUE = ACTOR_FIRST_VINE + 9,
-    ACTOR_SECOND_RISING_STATUE,
-    ACTOR_THIRD_RISING_STATUE
+    ACTOR_LOWEST_STONE_FACE = ACTOR_FIRST_VINE + 9,
+    ACTOR_MIDDLE_STONE_FACE,
+    ACTOR_HIGHEST_STONE_FACE
 };
 
 // The top, with the altar's mesa (SceneIdGaiaRockDancingIdol): the pillar that slides in its slot,
@@ -66,21 +67,22 @@ enum
 
 // Set once each stone face has burst out of the great wall, so that it stays out until the party
 // enters another area.
-#define FLAG_FIRST_STATUE_RISEN    FLAG_AREA_TEMP_00
-#define FLAG_SECOND_STATUE_RISEN   FLAG_AREA_TEMP_01
-#define FLAG_THIRD_STATUE_RISEN    FLAG_AREA_TEMP_02
+#define FLAG_LOWEST_STONE_FACE_OUT  FLAG_AREA_TEMP_00
+#define FLAG_MIDDLE_STONE_FACE_OUT  FLAG_AREA_TEMP_01
+#define FLAG_HIGHEST_STONE_FACE_OUT FLAG_AREA_TEMP_02
 
 // The two pillars Moved into the gaps: each stands sunk into its gap, its top level with the ledge
 // it was Moved along, for good.
-#define FLAG_FIRST_PILLAR_DROPPED  0x920
-#define FLAG_SECOND_PILLAR_DROPPED 0x921
+#define FLAG_FIRST_PILLAR_DROPPED   0x920
+#define FLAG_SECOND_PILLAR_DROPPED  0x921
 
 // The metatile behaviors of the cue tables.
 typedef enum GAIA_ROCK_METATILE_BEHAVIOR
 {
-    // The tufts of weeds below the cliff east of the cave mouth, which Cyclone blows away.
+    // On the first cliffs, the tufts of weeds below the cliff east of the cave mouth, which Cyclone
+    // blows away.
     METATILE_BEHAVIOR_CAVE_MOUTH_WEEDS  = 20,
-    // The great wall's three trap holds, lowest first, in its overhead layer
+    // On the next cliffs, the great wall's three trap holds, lowest first, in its overhead layer
     // (scGaiaRockCueWallMetatile reads them as Felix climbs).
     METATILE_BEHAVIOR_LOWEST_STONE_FACE = 20,
     METATILE_BEHAVIOR_MIDDLE_STONE_FACE,
@@ -183,21 +185,21 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // until the party enters another area.
 void scGaiaRockClimbOntoLowestStoneFace(void)
 {
-    scStoneHeadBurstOut(ACTOR_FIRST_RISING_STATUE, FLAG_FIRST_STATUE_RISEN);
+    scStoneHeadBurstOut(ACTOR_LOWEST_STONE_FACE, FLAG_LOWEST_STONE_FACE_OUT);
 }
 
 // As scGaiaRockClimbOntoLowestStoneFace, for the middle trap hold, a little higher and to the east:
 // metatile (113, 42) of the overhead layer, drawn at (49, 42).
 void scGaiaRockClimbOntoMiddleStoneFace(void)
 {
-    scStoneHeadBurstOut(ACTOR_SECOND_RISING_STATUE, FLAG_SECOND_STATUE_RISEN);
+    scStoneHeadBurstOut(ACTOR_MIDDLE_STONE_FACE, FLAG_MIDDLE_STONE_FACE_OUT);
 }
 
 // As scGaiaRockClimbOntoLowestStoneFace, for the highest trap hold, a little west of the middle
 // one: metatile (112, 33) of the overhead layer, drawn at (48, 33).
 void scGaiaRockClimbOntoHighestStoneFace(void)
 {
-    scStoneHeadBurstOut(ACTOR_THIRD_RISING_STATUE, FLAG_THIRD_STATUE_RISEN);
+    scStoneHeadBurstOut(ACTOR_HIGHEST_STONE_FACE, FLAG_HIGHEST_STONE_FACE_OUT);
 }
 
 // The Japanese edition lets a pillar land with no sound, through the function of Taopo Swamp and
@@ -228,7 +230,7 @@ void scGaiaRockStartMovingPillar(void)
 // that Felix can walk across. The pillar on the ledge past the swinging vine, at metatile (37, 46),
 // once Moved east off the ledge's end drops onto the ledge below, and one Move more sets it for
 // good in the notch where a grey block shows, metatile (40, 46), its top a square Felix hops
-// across. (The walkthrough says to Move it to the left; the game takes it east.)
+// across.
 void scGaiaRockFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -294,15 +296,15 @@ void scGaiaRockCycloneBlowsAwayWeeds(void)
 void scGaiaRockRevealIdol(void)
 {
     ACTOR *actor = fdActorGet(FIELD_TREASURE_ACTOR);
-    Sint32 done;
+    Sint32 taken;
 
     if (actor == NULL)
         return;
-    done = fdScriptGetFlag(FLAG_DANCING_IDOL_TAKEN);
-    if (done == 0)
+    taken = fdScriptGetFlag(FLAG_DANCING_IDOL_TAKEN);
+    if (taken == 0)
     {
         fdActorSetPos(FIELD_TREASURE_ACTOR, 657, 246);
-        actor->motionFlags = done;
+        actor->motionFlags = taken;
         actor->y.fixed     = toFIXED(80);
     }
 }
@@ -494,7 +496,7 @@ Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
 }
 
 // The hanging vine of actor id, or NULL: this overlay's copy of fdHangingVineFindSlot.
-static inline HANGING_VINE_SLOT *FindSlot(Sint32 id)
+static inline HANGING_VINE_SLOT *scGaiaRockFindVineSlot(Sint32 id)
 {
     HANGING_VINE_WORK *state = HANGING_VINE_STATE;
     HANGING_VINE_SLOT *found = NULL;
@@ -514,7 +516,7 @@ static inline HANGING_VINE_SLOT *FindSlot(Sint32 id)
 // The statue's whirlwind reaches the vine beside it and starts it swinging.
 void scGaiaRockWhirlwindBlowsVine(void)
 {
-    HANGING_VINE_SLOT *slot = FindSlot(ACTOR_FIRST_VINE);
+    HANGING_VINE_SLOT *slot = scGaiaRockFindVineSlot(ACTOR_FIRST_VINE);
 
     slot->phase             = DEGtoANG(90);
     slot->swing             = TRIG_TURN / 1024;
@@ -523,7 +525,7 @@ void scGaiaRockWhirlwindBlowsVine(void)
 // The statue's whirlwind swings the vine beside it wider.
 void scGaiaRockWhirlwindBlowsVineHarder(void)
 {
-    HANGING_VINE_SLOT *slot  = FindSlot(ACTOR_FIRST_VINE);
+    HANGING_VINE_SLOT *slot  = scGaiaRockFindVineSlot(ACTOR_FIRST_VINE);
 
     slot->phase              = DEGtoANG(90);
     slot->swing             += TRIG_TURN / 512;
@@ -559,13 +561,17 @@ void scGaiaRockStatueBlowsWind(void)
 }
 
 // The transition Gaia Rock opens with: the window's shape in the Japanese edition, an interlaced
-// wipe from it.
+// wipe in the later ones.
 #if !REVISED_ENTRANCE_TRANSITIONS
 #    define SCREEN_EFFECT SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE)
 #else
 #    define SCREEN_EFFECT SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE)
 #endif
 
+// Sets up whichever of the three areas is being entered: on the first cliffs the vines, the
+// statue's whirlwinds, the pillars where they were left and Susa after the Serpent; on the next
+// cliffs the vines and the stone faces already out; at the top, the Dancing Idol kept hidden for
+// Reveal and the pillar in its slot.
 Sint32 scInit(void)
 {
     ACTOR       *actor;
@@ -656,17 +662,17 @@ Sint32 scInit(void)
         {
             scGaiaRockStartWallCues();
         }
-        if (syGameFlagGet(FLAG_FIRST_STATUE_RISEN))
+        if (syGameFlagGet(FLAG_LOWEST_STONE_FACE_OUT))
         {
-            scStoneHeadPlace(ACTOR_FIRST_RISING_STATUE, toFIXED(764), -toFIXED(391), toFIXED(424));
+            scStoneHeadPlace(ACTOR_LOWEST_STONE_FACE, toFIXED(764), -toFIXED(391), toFIXED(424));
         }
-        if (syGameFlagGet(FLAG_SECOND_STATUE_RISEN))
+        if (syGameFlagGet(FLAG_MIDDLE_STONE_FACE_OUT))
         {
-            scStoneHeadPlace(ACTOR_SECOND_RISING_STATUE, toFIXED(789), -toFIXED(248), toFIXED(424));
+            scStoneHeadPlace(ACTOR_MIDDLE_STONE_FACE, toFIXED(789), -toFIXED(248), toFIXED(424));
         }
-        if (syGameFlagGet(FLAG_THIRD_STATUE_RISEN))
+        if (syGameFlagGet(FLAG_HIGHEST_STONE_FACE_OUT))
         {
-            scStoneHeadPlace(ACTOR_THIRD_RISING_STATUE, toFIXED(778), -toFIXED(119), toFIXED(424));
+            scStoneHeadPlace(ACTOR_HIGHEST_STONE_FACE, toFIXED(778), -toFIXED(119), toFIXED(424));
         }
     }
     else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_DANCING_IDOL)
@@ -686,6 +692,8 @@ Sint32 scInit(void)
     return 0;
 }
 
+// Arriving on the great wall's side of the next cliffs, the map's second layer is offset by (-128,
+// 1096) pixels, for the camera of that part of the map.
 Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_STATUE_SPOTS && ARRIVES_AT_GREAT_WALL())
@@ -831,9 +839,9 @@ CUE GaiaRockSusaCues[] = {
 CUE GaiaRockStatueSpotsCues[] = {
     {CUE_EXIT, GAIA_ROCK_STATUE_SPOTS_TO_GAIA_ROCK_SUSA, CONDITION_ALWAYS, GAIA_ROCK_STATUE_SPOTS_TO_GAIA_ROCK_SUSA},
     {CUE_EXIT, GAIA_ROCK_STATUE_SPOTS_TO_GAIA_ROCK_DANCING_IDOL, CONDITION_ALWAYS, GAIA_ROCK_STATUE_SPOTS_TO_GAIA_ROCK_DANCING_IDOL},
-    {CUE_STEP, METATILE_BEHAVIOR_LOWEST_STONE_FACE, FLAG_FIRST_STATUE_RISEN, SCRIPT_REF(scGaiaRockClimbOntoLowestStoneFace)},
-    {CUE_STEP, METATILE_BEHAVIOR_MIDDLE_STONE_FACE, FLAG_SECOND_STATUE_RISEN, SCRIPT_REF(scGaiaRockClimbOntoMiddleStoneFace)},
-    {CUE_STEP, METATILE_BEHAVIOR_HIGHEST_STONE_FACE, FLAG_THIRD_STATUE_RISEN, SCRIPT_REF(scGaiaRockClimbOntoHighestStoneFace)},
+    {CUE_STEP, METATILE_BEHAVIOR_LOWEST_STONE_FACE, FLAG_LOWEST_STONE_FACE_OUT, SCRIPT_REF(scGaiaRockClimbOntoLowestStoneFace)},
+    {CUE_STEP, METATILE_BEHAVIOR_MIDDLE_STONE_FACE, FLAG_MIDDLE_STONE_FACE_OUT, SCRIPT_REF(scGaiaRockClimbOntoMiddleStoneFace)},
+    {CUE_STEP, METATILE_BEHAVIOR_HIGHEST_STONE_FACE, FLAG_HIGHEST_STONE_FACE_OUT, SCRIPT_REF(scGaiaRockClimbOntoHighestStoneFace)},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE, CONDITION_ALWAYS, 0},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE + 1, CONDITION_ALWAYS, 0},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FIRST_VINE + 2, CONDITION_ALWAYS, 0},

@@ -195,13 +195,18 @@ typedef enum KALAY_TOWN_ACTOR_ID
     ACTOR_TOWN_STATUE,
     // Circles in the air until Catch pulls it in.
     ACTOR_TOWN_NUT,
-    // The tour group, ACTOR_FIRST_TOURIST and the six after it, then ACTOR_OURANOS. In row order
-    // they are a chef (SPRITE_CHEF), a young woman in green, a young man with brown hair, a woman
-    // with fair hair, a woman with a sword, a bald, muscular man, a young man with blue hair, and
-    // Ouranos, a young man with red hair.
-    ACTOR_FIRST_TOURIST,
-    // The tourist the one beside him calls Ouranos.
-    ACTOR_OURANOS = ACTOR_FIRST_TOURIST + 7
+    // The tour group, in KalayTourGroupActorPlacements' order: a chef, a young woman in green, a
+    // young man with brown hair, a woman with fair hair, a woman with a sword, a bald, muscular
+    // man, a young man with blue hair, and Ouranos, a young man with red hair, whom the one beside
+    // him calls so.
+    ACTOR_CHEF_TOURIST,
+    ACTOR_TOURIST_IN_GREEN,
+    ACTOR_BROWN_HAIRED_TOURIST,
+    ACTOR_FAIR_HAIRED_TOURIST,
+    ACTOR_TOURIST_WITH_SWORD,
+    ACTOR_BALD_TOURIST,
+    ACTOR_BLUE_HAIRED_TOURIST,
+    ACTOR_OURANOS
 } KALAY_TOWN_ACTOR_ID;
 
 // Hammet Palace's front (HammetPalaceGrounds), numbering KalayHammetPalaceActorPlacements, whose
@@ -645,13 +650,13 @@ static void scKalayWatchTourGroupDeparture(void)
     {
         fdScriptAppendActorPlacements(KalayTourGroupActorPlacements);
         fdActorSetPos(ACTOR_HEAD_GUIDE, 252, 272);
-        fdActorSetPos(ACTOR_FIRST_TOURIST, 284, 264);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 1, 284, 280);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 2, 300, 264);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 3, 300, 280);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 5, 316, 264);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 4, 316, 280);
-        fdActorSetPos(ACTOR_FIRST_TOURIST + 6, 332, 264);
+        fdActorSetPos(ACTOR_CHEF_TOURIST, 284, 264);
+        fdActorSetPos(ACTOR_TOURIST_IN_GREEN, 284, 280);
+        fdActorSetPos(ACTOR_BROWN_HAIRED_TOURIST, 300, 264);
+        fdActorSetPos(ACTOR_FAIR_HAIRED_TOURIST, 300, 280);
+        fdActorSetPos(ACTOR_BALD_TOURIST, 316, 264);
+        fdActorSetPos(ACTOR_TOURIST_WITH_SWORD, 316, 280);
+        fdActorSetPos(ACTOR_BLUE_HAIRED_TOURIST, 332, 264);
         fdActorSetPos(ACTOR_OURANOS, 332, 280);
         fdActorSetPos(ACTOR_SECOND_GUIDE, 364, 272);
         sySoundPlay(SOUND_FADE_OUT_BGM);
@@ -673,23 +678,23 @@ static void scKalayWatchTourGroupDeparture(void)
         }
         // Stagger the speeds so the group arrives in rows.
         fdActorSetSpeed(ACTOR_HEAD_GUIDE, 1.1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST, 1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 1, 1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 2, 0.9);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 3, 0.9);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 5, 0.8);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 4, 0.8);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 6, 0.7);
+        fdActorSetSpeed(ACTOR_CHEF_TOURIST, 1);
+        fdActorSetSpeed(ACTOR_TOURIST_IN_GREEN, 1);
+        fdActorSetSpeed(ACTOR_BROWN_HAIRED_TOURIST, 0.9);
+        fdActorSetSpeed(ACTOR_FAIR_HAIRED_TOURIST, 0.9);
+        fdActorSetSpeed(ACTOR_BALD_TOURIST, 0.8);
+        fdActorSetSpeed(ACTOR_TOURIST_WITH_SWORD, 0.8);
+        fdActorSetSpeed(ACTOR_BLUE_HAIRED_TOURIST, 0.7);
         fdActorSetSpeed(ACTOR_OURANOS, 0.7);
         fdActorSetSpeed(ACTOR_SECOND_GUIDE, 0.6);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 1, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 2, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 3, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 5, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 4, KalayTourGroupWalkScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 6, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_CHEF_TOURIST, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_TOURIST_IN_GREEN, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_BROWN_HAIRED_TOURIST, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_FAIR_HAIRED_TOURIST, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_BALD_TOURIST, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_TOURIST_WITH_SWORD, KalayTourGroupWalkScript);
+        fdActorSetScript(ACTOR_BLUE_HAIRED_TOURIST, KalayTourGroupWalkScript);
         fdActorSetScript(ACTOR_OURANOS, KalayTourGroupWalkScript);
         last        = fdActorGet(ACTOR_SECOND_GUIDE);
         last->timer = 0;
@@ -702,34 +707,34 @@ static void scKalayWatchTourGroupDeparture(void)
             sySynch(1);
         } while (last->timer == 0);
         fdScriptWait(40);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST, 2);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_SOUTH_SOUTHWEST, 20);
+        fdActorRunRepeatedMotion(ACTOR_CHEF_TOURIST, 2);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_SOUTH_SOUTHWEST, 20);
         fdScriptSetMessageId(MsgKalayWhyWeStoppingAtPlace);
         // "Why are we stopping at a place like this?"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST, 0, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 1, 2);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_NORTH_NORTHWEST, 10);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 1, ANIM_NOD);
+        fdScriptShowMessageThenWait(ACTOR_CHEF_TOURIST, 0, 10);
+        fdActorRunRepeatedMotion(ACTOR_TOURIST_IN_GREEN, 2);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_NORTH_NORTHWEST, 10);
+        fdActorSetAnimation(ACTOR_TOURIST_IN_GREEN, ANIM_NOD);
         // "Yeah! We have to hurry, or we'll be late for Colosso!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 1, 0, 10);
-        fdActorSetAttachedEffect(ACTOR_FIRST_TOURIST + 5,
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_IN_GREEN, 0, 10);
+        fdActorSetAttachedEffect(ACTOR_BALD_TOURIST,
                                  ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         // "Late for Colosso? We can't have that!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 5, 0, 10);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST + 4, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_NORTH_NORTHWEST, 10);
+        fdScriptShowMessageThenWait(ACTOR_BALD_TOURIST, 0, 10);
+        fdActorShowEmote(ACTOR_TOURIST_WITH_SWORD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_NORTH_NORTHWEST, 10);
         // "That won't do at all!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 4, 0, 10);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_WEST, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 4, 2);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 4, ANIM_SHAKE_HEAD);
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_WITH_SWORD, 0, 10);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_WEST, 10);
+        fdActorRunRepeatedMotion(ACTOR_TOURIST_WITH_SWORD, 2);
+        fdActorSetAnimation(ACTOR_TOURIST_WITH_SWORD, ANIM_SHAKE_HEAD);
         // "We paid good money to see Colosso! We can't be late!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 4, 0, 10);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_NORTH_NORTHWEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_SOUTH_SOUTHWEST, 20);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 4, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_FIRST_TOURIST + 5, ANIM_NOD);
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_WITH_SWORD, 0, 10);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_NORTH_NORTHWEST, 0);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_SOUTH_SOUTHWEST, 20);
+        fdActorSetAnimation(ACTOR_TOURIST_WITH_SWORD, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_BALD_TOURIST, ANIM_NOD);
         fdActorRunRepeatedMotion(ACTOR_HEAD_GUIDE, 2);
         fdActorSetAttachedEffect(ACTOR_HEAD_GUIDE, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
@@ -740,10 +745,10 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorWalkToAndWait(ACTOR_HEAD_GUIDE, 172, 264);
         fdScriptWait(1);
         fdActorGet(ACTOR_HEAD_GUIDE)->steeringFlags |= ACTOR_FACES_MOTION;
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_WEST, 20);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_WEST, 20);
         fdActorSetAnimationAndWait(ACTOR_HEAD_GUIDE, ANIM_NOD);
         fdScriptWait(20);
         fdActorGet(ACTOR_HEAD_GUIDE)->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -759,12 +764,12 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetAnimationAndWait(ACTOR_OURANOS, ANIM_NOD);
         // "Well, I guess that's OK..."
         fdScriptShowMessageThenWait(ACTOR_OURANOS, 0, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 6, 1);
+        fdActorRunRepeatedMotion(ACTOR_BLUE_HAIRED_TOURIST, 1);
         // "But if anyone is missing, we're the one's who'll miss out."
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 6, 0, 10);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 6, ANIM_SHAKE_HEAD);
+        fdScriptShowMessageThenWait(ACTOR_BLUE_HAIRED_TOURIST, 0, 10);
+        fdActorSetAnimation(ACTOR_BLUE_HAIRED_TOURIST, ANIM_SHAKE_HEAD);
         // "Forget about them! Let's just get a move on!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 6, 0, 10);
+        fdScriptShowMessageThenWait(ACTOR_BLUE_HAIRED_TOURIST, 0, 10);
         fdActorRunRepeatedMotion(ACTOR_SECOND_GUIDE, 2);
         fdActorShowEmote(ACTOR_SECOND_GUIDE, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         // "Oh, dear..."
@@ -830,37 +835,37 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorWalkToAndWait(ACTOR_HEAD_GUIDE, 178, 272);
         fdActorFaceDirection(ACTOR_HEAD_GUIDE, FACING_EAST, 0);
         fdScriptWait(240);
-        fdActorStop(ACTOR_FIRST_TOURIST);
+        fdActorStop(ACTOR_CHEF_TOURIST);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_WEST, 10);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_WEST, 10);
+        fdActorShowEmote(ACTOR_CHEF_TOURIST, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         // "What's going on? Why aren't we leaving for Tolbi yet?"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST, 0, 10);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST);
+        fdScriptShowMessageThenWait(ACTOR_CHEF_TOURIST, 0, 10);
+        scKalayStartTouristWaiting(ACTOR_CHEF_TOURIST);
         fdScriptWait(80);
-        fdActorStop(ACTOR_FIRST_TOURIST + 1);
+        fdActorStop(ACTOR_TOURIST_IN_GREEN);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_NORTH_NORTHEAST, 20);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 1, 2);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_NORTH_NORTHEAST, 20);
+        fdActorRunRepeatedMotion(ACTOR_TOURIST_IN_GREEN, 2);
         // "There are a lot of people waiting to see Colosso, here!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 1, 0, 10);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 1);
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_IN_GREEN, 0, 10);
+        scKalayStartTouristWaiting(ACTOR_TOURIST_IN_GREEN);
         fdScriptWait(160);
-        fdActorStop(ACTOR_FIRST_TOURIST + 5);
+        fdActorStop(ACTOR_BALD_TOURIST);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_SOUTH_SOUTHWEST, 10);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST + 5, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_SOUTH_SOUTHWEST, 10);
+        fdActorShowEmote(ACTOR_BALD_TOURIST, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         // "Hey? What's up? Why are the guides pacing back and forth?"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 5, 0, 10);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 5);
+        fdScriptShowMessageThenWait(ACTOR_BALD_TOURIST, 0, 10);
+        scKalayStartTouristWaiting(ACTOR_BALD_TOURIST);
         fdScriptWait(80);
-        fdActorStop(ACTOR_FIRST_TOURIST + 3);
+        fdActorStop(ACTOR_FAIR_HAIRED_TOURIST);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 3, FACING_NORTH_NORTHWEST, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 3, 1);
+        fdActorFaceDirection(ACTOR_FAIR_HAIRED_TOURIST, FACING_NORTH_NORTHWEST, 10);
+        fdActorRunRepeatedMotion(ACTOR_FAIR_HAIRED_TOURIST, 1);
         fdScriptSetMessageId(msg + 6);
         // "Come on! Why aren't we leaving yet?"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 3, 0, 10);
+        fdScriptShowMessageThenWait(ACTOR_FAIR_HAIRED_TOURIST, 0, 10);
         syCloseEvent(scKalayUpdatePacingGuides);
         fdActorStop(ACTOR_HEAD_GUIDE);
         fdActorStop(ACTOR_SECOND_GUIDE);
@@ -871,16 +876,16 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetSpeed(ACTOR_SECOND_GUIDE, 0.8);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayHeadGuideStopScript);
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalaySecondGuideStopScript);
-        fdActorStop(ACTOR_FIRST_TOURIST + 2);
+        fdActorStop(ACTOR_BROWN_HAIRED_TOURIST);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 2, FACING_SOUTH_SOUTHWEST, 10);
+        fdActorFaceDirection(ACTOR_BROWN_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 10);
         msg += 5;
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 2, 2);
+        fdActorRunRepeatedMotion(ACTOR_BROWN_HAIRED_TOURIST, 2);
         fdScriptSetMessageId(msg);
         // "I hear there was a landslide on the road to Tolbi. We paid..."
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 2, 0, 20);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 2);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 3);
+        fdScriptShowMessageThenWait(ACTOR_BROWN_HAIRED_TOURIST, 0, 20);
+        scKalayStartTouristWaiting(ACTOR_BROWN_HAIRED_TOURIST);
+        scKalayStartTouristWaiting(ACTOR_FAIR_HAIRED_TOURIST);
         do
         {
             sySynch(1);
@@ -888,65 +893,65 @@ static void scKalayWatchTourGroupDeparture(void)
                  || fdActorGet(ACTOR_SECOND_GUIDE)->timer != 1);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayHeadGuideReturnScript);
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalaySecondGuideReturnScript);
-        fdActorStop(ACTOR_FIRST_TOURIST + 4);
+        fdActorStop(ACTOR_TOURIST_WITH_SWORD);
         sySynch(1);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_SOUTH_SOUTHWEST, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 4, 1);
-        fdActorSetAnimationAndWait(ACTOR_FIRST_TOURIST + 4, ANIM_SHAKE_HEAD);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_SOUTH_SOUTHWEST, 10);
+        fdActorRunRepeatedMotion(ACTOR_TOURIST_WITH_SWORD, 1);
+        fdActorSetAnimationAndWait(ACTOR_TOURIST_WITH_SWORD, ANIM_SHAKE_HEAD);
         msg = MsgKalayDecideEnteringColosso;
         fdScriptSetMessageId(msg);
         // "We have to decide if we're entering Colosso once we reach Tolbi."
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 4, 0, 10);
-        scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 4);
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_WITH_SWORD, 0, 10);
+        scKalayStartTouristWaiting(ACTOR_TOURIST_WITH_SWORD);
         fdActorStop(ACTOR_OURANOS);
-        fdActorStop(ACTOR_FIRST_TOURIST + 6);
+        fdActorStop(ACTOR_BLUE_HAIRED_TOURIST);
         sySynch(1);
         fdActorShowEmote(ACTOR_OURANOS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST + 6, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
+        fdActorShowEmote(ACTOR_BLUE_HAIRED_TOURIST, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
         fdActorFaceDirection(ACTOR_OURANOS, FACING_NORTH_NORTHWEST, 10);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 6, FACING_SOUTH_SOUTHWEST, 10);
+        fdActorFaceDirection(ACTOR_BLUE_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 10);
         msg += 3;
         fdActorSetAnimationAndWait(ACTOR_OURANOS, ANIM_SHAKE_HEAD);
         fdScriptSetMessageId(msg);
         // "Right when we're leaving, they tell us we have to ride a boat?..."
         fdScriptShowMessageThenWait(ACTOR_OURANOS, 0, 10);
-        fdActorRunRepeatedMotion(ACTOR_FIRST_TOURIST + 6, 1);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 6, ANIM_SHAKE_HEAD);
+        fdActorRunRepeatedMotion(ACTOR_BLUE_HAIRED_TOURIST, 1);
+        fdActorSetAnimation(ACTOR_BLUE_HAIRED_TOURIST, ANIM_SHAKE_HEAD);
         // "It's just a shame a man like you can't ride on a boat, Ouranos."
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 6, 0, 10);
+        fdScriptShowMessageThenWait(ACTOR_BLUE_HAIRED_TOURIST, 0, 10);
         fdActorShowEmote(ACTOR_OURANOS, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
         fdActorShowEmote(ACTOR_HEAD_GUIDE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
         fdActorRunRepeatedMotion(ACTOR_HEAD_GUIDE, 2);
         fdScriptSetMessageId(MsgKalayThatsWeCantWaitAny);
         // "That's it... We can't wait any longer!"
         fdScriptShowMessageThenWait(ACTOR_HEAD_GUIDE, 0, 10);
-        fdActorStop(ACTOR_FIRST_TOURIST);
-        fdActorStop(ACTOR_FIRST_TOURIST + 1);
-        fdActorStop(ACTOR_FIRST_TOURIST + 2);
-        fdActorStop(ACTOR_FIRST_TOURIST + 3);
-        fdActorStop(ACTOR_FIRST_TOURIST + 5);
-        fdActorStop(ACTOR_FIRST_TOURIST + 4);
-        fdActorStop(ACTOR_FIRST_TOURIST + 6);
+        fdActorStop(ACTOR_CHEF_TOURIST);
+        fdActorStop(ACTOR_TOURIST_IN_GREEN);
+        fdActorStop(ACTOR_BROWN_HAIRED_TOURIST);
+        fdActorStop(ACTOR_FAIR_HAIRED_TOURIST);
+        fdActorStop(ACTOR_BALD_TOURIST);
+        fdActorStop(ACTOR_TOURIST_WITH_SWORD);
+        fdActorStop(ACTOR_BLUE_HAIRED_TOURIST);
         fdActorStop(ACTOR_OURANOS);
         fdActorStop(ACTOR_HEAD_GUIDE);
         fdActorStop(ACTOR_SECOND_GUIDE);
         sySynch(1);
-        fdActorJump(ACTOR_FIRST_TOURIST, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 1, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 2, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 3, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 5, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 4, 2, 0);
-        fdActorJump(ACTOR_FIRST_TOURIST + 6, 2, 0);
+        fdActorJump(ACTOR_CHEF_TOURIST, 2, 0);
+        fdActorJump(ACTOR_TOURIST_IN_GREEN, 2, 0);
+        fdActorJump(ACTOR_BROWN_HAIRED_TOURIST, 2, 0);
+        fdActorJump(ACTOR_FAIR_HAIRED_TOURIST, 2, 0);
+        fdActorJump(ACTOR_BALD_TOURIST, 2, 0);
+        fdActorJump(ACTOR_TOURIST_WITH_SWORD, 2, 0);
+        fdActorJump(ACTOR_BLUE_HAIRED_TOURIST, 2, 0);
         fdActorJump(ACTOR_OURANOS, 2, 0);
         fdActorJump(ACTOR_SECOND_GUIDE, 2, 40);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 2, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 3, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 6, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_BROWN_HAIRED_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_FAIR_HAIRED_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_BLUE_HAIRED_TOURIST, FACING_WEST, 0);
         fdActorFaceDirection(ACTOR_OURANOS, FACING_WEST, 40);
         fdActorJump(ACTOR_SECOND_GUIDE, 4, 40);
         // "Can't wait? What do you mean?"
@@ -960,13 +965,13 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetAnimationAndWait(ACTOR_HEAD_GUIDE, ANIM_NOD);
         // "Then what's the problem? We'll miss the boat if we wait any..."
         fdScriptShowMessageThenWait(ACTOR_HEAD_GUIDE, 0, 10);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
-        fdActorStartRepeatedMotion(ACTOR_FIRST_TOURIST, 1);
+        fdActorShowEmote(ACTOR_CHEF_TOURIST, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
+        fdActorStartRepeatedMotion(ACTOR_CHEF_TOURIST, 1);
         // "Miss the boat? We can't let that happen!"
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST, 0, 10);
-        fdActorShowEmote(ACTOR_FIRST_TOURIST + 1, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
+        fdScriptShowMessageThenWait(ACTOR_CHEF_TOURIST, 0, 10);
+        fdActorShowEmote(ACTOR_TOURIST_IN_GREEN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
         // "We paid a lot of money... We have to arrive before the..."
-        fdScriptShowMessageThenWait(ACTOR_FIRST_TOURIST + 1, 0, 10);
+        fdScriptShowMessageThenWait(ACTOR_TOURIST_IN_GREEN, 0, 10);
         fdActorSetAnimationAndWait(ACTOR_SECOND_GUIDE, ANIM_SHAKE_HEAD);
         fdScriptWait(40);
         fdActorSetAnimationAndWait(ACTOR_SECOND_GUIDE, ANIM_NOD);
@@ -975,72 +980,72 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetAnimationAndWait(ACTOR_HEAD_GUIDE, ANIM_NOD);
         // "Yeah! Let's go!"
         fdScriptShowMessageThenWait(ACTOR_HEAD_GUIDE, 0, 10);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_SOUTH_SOUTHWEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_NORTH_NORTHWEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 2, FACING_SOUTH_SOUTHWEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 3, FACING_NORTH_NORTHWEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_SOUTH_SOUTHWEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_NORTH_NORTHWEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 6, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_NORTH_NORTHWEST, 4);
+        fdActorFaceDirection(ACTOR_BROWN_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirection(ACTOR_FAIR_HAIRED_TOURIST, FACING_NORTH_NORTHWEST, 4);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_NORTH_NORTHWEST, 4);
+        fdActorFaceDirection(ACTOR_BLUE_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 0);
         fdActorFaceDirection(ACTOR_OURANOS, FACING_NORTH_NORTHWEST, 4);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_FIRST_TOURIST + 1, ANIM_NOD);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 2, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_FIRST_TOURIST + 3, ANIM_NOD);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 5, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_FIRST_TOURIST + 4, ANIM_NOD);
-        fdActorSetAnimation(ACTOR_FIRST_TOURIST + 6, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_CHEF_TOURIST, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_TOURIST_IN_GREEN, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_BROWN_HAIRED_TOURIST, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_FAIR_HAIRED_TOURIST, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_BALD_TOURIST, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_TOURIST_WITH_SWORD, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_BLUE_HAIRED_TOURIST, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_OURANOS, ANIM_NOD);
         fdActorJump(ACTOR_HEAD_GUIDE, 2, 40);
         // "OK... Follow me, and stay in line!"
         fdScriptShowMessageThenWait(ACTOR_HEAD_GUIDE, 0, 10);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 1, FACING_WEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 2, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 3, FACING_WEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 5, FACING_WEST, 0);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 4, FACING_WEST, 4);
-        fdActorFaceDirection(ACTOR_FIRST_TOURIST + 6, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_IN_GREEN, FACING_WEST, 4);
+        fdActorFaceDirection(ACTOR_BROWN_HAIRED_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_FAIR_HAIRED_TOURIST, FACING_WEST, 4);
+        fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_WEST, 0);
+        fdActorFaceDirection(ACTOR_TOURIST_WITH_SWORD, FACING_WEST, 4);
+        fdActorFaceDirection(ACTOR_BLUE_HAIRED_TOURIST, FACING_WEST, 0);
         fdActorFaceDirection(ACTOR_OURANOS, FACING_WEST, 4);
         fdActorSetSpeed(ACTOR_HEAD_GUIDE, 1.1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST, 1.05);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 1, 1.05);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 2, 1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 3, 1);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 5, 0.95);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 4, 0.95);
-        fdActorSetSpeed(ACTOR_FIRST_TOURIST + 6, 0.9);
+        fdActorSetSpeed(ACTOR_CHEF_TOURIST, 1.05);
+        fdActorSetSpeed(ACTOR_TOURIST_IN_GREEN, 1.05);
+        fdActorSetSpeed(ACTOR_BROWN_HAIRED_TOURIST, 1);
+        fdActorSetSpeed(ACTOR_FAIR_HAIRED_TOURIST, 1);
+        fdActorSetSpeed(ACTOR_BALD_TOURIST, 0.95);
+        fdActorSetSpeed(ACTOR_TOURIST_WITH_SWORD, 0.95);
+        fdActorSetSpeed(ACTOR_BLUE_HAIRED_TOURIST, 0.9);
         fdActorSetSpeed(ACTOR_OURANOS, 0.9);
         fdActorSetSpeed(ACTOR_SECOND_GUIDE, 0.85);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 1, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 2, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 3, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 5, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 4, 1);
-        fdActorSetSpritePriority(ACTOR_FIRST_TOURIST + 6, 1);
+        fdActorSetSpritePriority(ACTOR_CHEF_TOURIST, 1);
+        fdActorSetSpritePriority(ACTOR_TOURIST_IN_GREEN, 1);
+        fdActorSetSpritePriority(ACTOR_BROWN_HAIRED_TOURIST, 1);
+        fdActorSetSpritePriority(ACTOR_FAIR_HAIRED_TOURIST, 1);
+        fdActorSetSpritePriority(ACTOR_BALD_TOURIST, 1);
+        fdActorSetSpritePriority(ACTOR_TOURIST_WITH_SWORD, 1);
+        fdActorSetSpritePriority(ACTOR_BLUE_HAIRED_TOURIST, 1);
         fdActorSetSpritePriority(ACTOR_OURANOS, 1);
         fdActorSetSpritePriority(ACTOR_HEAD_GUIDE, 1);
         fdActorSetSpritePriority(ACTOR_SECOND_GUIDE, 1);
-        fdActorStop(ACTOR_FIRST_TOURIST);
-        fdActorStop(ACTOR_FIRST_TOURIST + 1);
-        fdActorStop(ACTOR_FIRST_TOURIST + 2);
-        fdActorStop(ACTOR_FIRST_TOURIST + 3);
-        fdActorStop(ACTOR_FIRST_TOURIST + 5);
-        fdActorStop(ACTOR_FIRST_TOURIST + 4);
-        fdActorStop(ACTOR_FIRST_TOURIST + 6);
+        fdActorStop(ACTOR_CHEF_TOURIST);
+        fdActorStop(ACTOR_TOURIST_IN_GREEN);
+        fdActorStop(ACTOR_BROWN_HAIRED_TOURIST);
+        fdActorStop(ACTOR_FAIR_HAIRED_TOURIST);
+        fdActorStop(ACTOR_BALD_TOURIST);
+        fdActorStop(ACTOR_TOURIST_WITH_SWORD);
+        fdActorStop(ACTOR_BLUE_HAIRED_TOURIST);
         fdActorStop(ACTOR_OURANOS);
         fdActorStop(ACTOR_HEAD_GUIDE);
         fdActorStop(ACTOR_SECOND_GUIDE);
         sySynch(1);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 1, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 2, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 3, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 5, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 4, KalayTourGroupLeaveScript);
-        fdActorSetScript(ACTOR_FIRST_TOURIST + 6, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_CHEF_TOURIST, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_TOURIST_IN_GREEN, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_BROWN_HAIRED_TOURIST, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_FAIR_HAIRED_TOURIST, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_BALD_TOURIST, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_TOURIST_WITH_SWORD, KalayTourGroupLeaveScript);
+        fdActorSetScript(ACTOR_BLUE_HAIRED_TOURIST, KalayTourGroupLeaveScript);
         fdActorSetScript(ACTOR_OURANOS, KalayTourGroupLeaveScript);
         closing        = fdActorGet(ACTOR_SECOND_GUIDE);
         closing->timer = 0;
@@ -1088,13 +1093,13 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorGet(ACTOR_HEAD_GUIDE)->facing = FACING_NORTH_NORTHEAST;
         fdActorSetPos(ACTOR_SECOND_GUIDE, 464, 416);
         fdActorGet(ACTOR_SECOND_GUIDE)->facing = FACING_SOUTH_SOUTHWEST;
-        fdActorReleaseById(ACTOR_FIRST_TOURIST);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 1);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 2);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 3);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 4);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 5);
-        fdActorReleaseById(ACTOR_FIRST_TOURIST + 6);
+        fdActorReleaseById(ACTOR_CHEF_TOURIST);
+        fdActorReleaseById(ACTOR_TOURIST_IN_GREEN);
+        fdActorReleaseById(ACTOR_BROWN_HAIRED_TOURIST);
+        fdActorReleaseById(ACTOR_FAIR_HAIRED_TOURIST);
+        fdActorReleaseById(ACTOR_TOURIST_WITH_SWORD);
+        fdActorReleaseById(ACTOR_BALD_TOURIST);
+        fdActorReleaseById(ACTOR_BLUE_HAIRED_TOURIST);
         fdActorReleaseById(ACTOR_OURANOS);
         sySoundPlay(SOUND_FADE_OUT_BGM);
         if (state->stepCue == KALAY_TO_WORLD_MAP)
@@ -1478,13 +1483,13 @@ static void scKalayPrepareTunnelTreasureRoom(void)
 // All eight tourists in Kalay start waiting.
 static void scKalayStartTouristsWaiting(void)
 {
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 1);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 2);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 3);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 5);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 4);
-    scKalayStartTouristWaiting(ACTOR_FIRST_TOURIST + 6);
+    scKalayStartTouristWaiting(ACTOR_CHEF_TOURIST);
+    scKalayStartTouristWaiting(ACTOR_TOURIST_IN_GREEN);
+    scKalayStartTouristWaiting(ACTOR_BROWN_HAIRED_TOURIST);
+    scKalayStartTouristWaiting(ACTOR_FAIR_HAIRED_TOURIST);
+    scKalayStartTouristWaiting(ACTOR_BALD_TOURIST);
+    scKalayStartTouristWaiting(ACTOR_TOURIST_WITH_SWORD);
+    scKalayStartTouristWaiting(ACTOR_BLUE_HAIRED_TOURIST);
     scKalayStartTouristWaiting(ACTOR_OURANOS);
 }
 

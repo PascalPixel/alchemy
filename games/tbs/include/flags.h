@@ -129,11 +129,11 @@
 // The next battle is a link battle (btRun); the Battle Arena sets it, and every normal scene entry
 // (not a return keeping the party's position) clears it.
 #define FLAG_LINK_BATTLE                                      0x16c
-// XXX: likely a debug switch at the colosseum too, because Jenna is never in the party there in
-// normal play; a reader outside the debug keys would say otherwise. In debug mode, with it set,
-// holding R as an action is planned defeats every enemy, and R with Select the party
-// (btActionRunBuild); that is its only reader. The debug story preset for Vale's plaza sets it, and
-// so do the colosseum's escorts as they swap Mia in for Jenna.
+// Battle cheats for testing: in debug mode, with it set, holding R as an action is planned defeats
+// every enemy, and R with Select the party (btActionRunBuild, its only reader). The debug story
+// preset for Vale's plaza sets it, and so do the colosseum's escorts when they find Jenna in the
+// party and swap Mia in, which only a debug preset brings about: she is never with the party at
+// Colosso in normal play. Outside debug mode it changes nothing.
 #define FLAG_DEBUG_BATTLE_KEYS                                0x16d
 // The highest of these that is set picks the tint a field Psynergy fades toward,
 // FieldPsynergyCastColors[n], in place of the tick counter's pick (fdPsynergyFadeToCastColor).
@@ -496,8 +496,8 @@
 #define FLAG_COLOSSO_SECOND_MATCH_WON                         0x90f
 // Set while the Colosso holds the party's equipment (the inventory snapshot).
 #define FLAG_COLOSSO_HOLDS_EQUIPMENT                          0x952
-// XXX: no code of this game reads it; a reader would say what it changes. The soldiers have taken
-// the party into the colosseum on the finals day.
+// The soldiers have taken the party into the colosseum on the finals day. Nothing reads it, so it
+// changes nothing.
 #define FLAG_COLOSSEUM_FINALS_ENTERED                         0x93f
 // Also FLAG_COLOSSO_OVER: the colosseum is closed until next year. Also FLAG_BABI_SAVED: the trials
 // are over, the finals day.
@@ -949,8 +949,8 @@
 #define FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS                    0x990
 // The ship has reached Tolbi.
 #define FLAG_TOLBI_SHIP_REACHED_TOLBI                         0x93e
-// XXX: no code of this game reads it; a reader would say what it changes. The party lost a battle
-// at sea and is back in the passenger hold, where the voyage starts over.
+// The party lost a battle at sea and is back in the passenger hold, where the voyage starts over.
+// Nothing reads it, so it changes nothing.
 #define FLAG_TOLBI_SHIP_DEFEATED_AT_SEA                       0x902
 // The ship's containers below decks, set once each is searched: a barrel in the cargo hold, one in
 // the passenger hold and a jar in the captain's quarters.
@@ -977,8 +977,8 @@
 // before them is open; moving one off closes it again. Coming back into the room puts the statues
 // back on their marks.
 #define FLAG_TUNNEL_RUINS_STATUE_DOOR_OPEN                    0x984
-// XXX: no code of this game reads it; a reader would say what it records. The party has entered
-// TunnelRuinsLadyStatues' room of four paths over a pit.
+// The party has entered TunnelRuinsLadyStatues' room of four paths over a pit. Nothing reads it,
+// so it changes nothing.
 #define FLAG_TUNNEL_RUINS_FOUR_PATHS_ROOM_ENTERED             0x973
 // A chest in the second scene.
 #define FLAG_TUNNEL_RUINS_ORACLES_ROBE                        0xf32
@@ -991,10 +991,11 @@
 // when the strangers leave the boys lying in the storm; Vale's houses empty and their doors lead
 // into the storm.
 #define FLAG_VALE_STORM                                       0x834
-// XXX: the patched editions also set it on beating Lamakan Desert's Manticore; why is not known.
 // The party has reached Kalay: every Kalay scene sets it on entry. Vale's villagers then talk of
 // the journey, Garet's homecoming plays, Vault leads to its later scene and the Sanctum's talk
-// changes.
+// changes. The Spanish, French and Italian editions set it again on beating Lamakan Desert's
+// Manticore, which changes nothing: the desert lies past Tolbi, and the ship there sails from
+// Kalay.
 #define FLAG_KALAY_REACHED                                    0x87a
 // Catch has taken the Nut floating in Vale.
 #define FLAG_VALE_NUT_CAUGHT                                  0xfd0

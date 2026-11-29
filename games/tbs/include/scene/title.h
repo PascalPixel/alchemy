@@ -16,12 +16,6 @@ typedef struct TITLE_SPR
     Uint32 attribute[3];
 } TITLE_SPR;
 
-// Ticks since the lettering's reveal began; a column appears every two.
-extern Sint16    TitleRevealTick;
-// The lettering's sprites, in the overlay's BSS (scene/title_bss.s): 18 in the English and Japanese
-// editions, 120 in the others.
-extern TITLE_SPR TitleSprites[];
-
 // The Golden Sun logo the Title and the File Screen show: an 8-bit background on BG2, its map in
 // screen block 6 and its tiles from tile 416 of character block 0.
 #define LOGO_BGCNT      (BGCNT_PRIORITY(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6))

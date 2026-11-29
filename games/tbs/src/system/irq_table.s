@@ -1,5 +1,6 @@
-@ Why assembly: the ARM loop uses svc 0x00030000, a software
-@ interrupt, then branches back to the same svc instruction.
+@ Why assembly: in European editions (HALT_ON_CARTRIDGE_REMOVED), entries 10
+@ and 11 of DefaultIrqHandlers hold an inline ARM `svc 0x00030000; b .` halt
+@ loop copied into IWRAM at `syHalt`.
 	.include "games/tbs/include/edition.inc"
 .syntax unified
 	.section .data,"aw",%progbits
@@ -7,41 +8,38 @@
 
 	.global IrqHandlers
 IrqHandlers:
-	.4byte 0	@ VBlank
-	.4byte 0	@ HBlank
-	.4byte 0	@ VCount
-	.4byte 0	@ Timer0
-	.4byte 0	@ Timer1
-	.4byte 0	@ Timer2
-	.4byte 0	@ Timer3
-	.4byte 0	@ Serial
-	.4byte 0	@ Dma0
-	.4byte 0	@ Dma1
+	.4byte	0	@ VBlank
+	.4byte	0	@ HBlank
+	.4byte	0	@ VCount
+	.4byte	0	@ Timer0
+	.4byte	0	@ Timer1
+	.4byte	0	@ Timer2
+	.4byte	0	@ Timer3
+	.4byte	0	@ Serial
+	.4byte	0	@ Dma0
+	.4byte	0	@ Dma1
 	.if HALT_ON_CARTRIDGE_REMOVED
 	.global syHalt
 syHalt:
 	.endif
-	.4byte 0	@ Dma2
-	.4byte 0	@ Dma3
-	.4byte 0	@ Keypad
-	.4byte 0	@ GamePak
+	.4byte	0	@ Dma2
+	.4byte	0	@ Dma3
+	.4byte	0	@ Keypad
+	.4byte	0	@ GamePak
 
-	.section .rodata.irq_head,"a",%progbits
+	.section .rodata,"a",%progbits
 	.balign 4
 	.global DefaultIrqHandlers
 DefaultIrqHandlers:
-	.rept 10
-	.4byte syIRQIgnore
+	.rept	10
+	.4byte	syIRQIgnore
 	.endr
 	.if HALT_ON_CARTRIDGE_REMOVED
-	.section .text.irq_halt,"ax",%progbits
 	.arm
 .L_irq_halt:
 	svc	0x00030000
 	b	.L_irq_halt
 	.else
-	.section .rodata.irq_middle,"a",%progbits
-	.4byte syIRQIgnore, syIRQIgnore
+	.4byte	syIRQIgnore, syIRQIgnore
 	.endif
-	.section .rodata.irq_tail,"a",%progbits
-	.4byte syInputHandleKeyInterrupt, syIRQIgnore
+	.4byte	syInputHandleKeyInterrupt, syIRQIgnore

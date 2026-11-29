@@ -54,7 +54,6 @@ static inline void fdActorInitSparkle(ACTOR *actor)
         POLAR_OFFSET_POS pos;                                                                      \
         ACTOR           *sparkle;                                                                  \
         Uint32           randomRadius;                                                             \
-                                                                                                   \
         pos.vector.x = (source)->x.fixed;                                                          \
         pos.vector.y = (source)->y.fixed;                                                          \
         pos.vector.z = (source)->z.fixed;                                                          \
@@ -297,8 +296,8 @@ void fdEffectSpawnRevealMarkers(void)
 {
     Sint16    *entry   = fdSceneItemGetRows();
     MAP_STATE *map     = RamHeapSlots->mapGrid;
-    Sint32     originX = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    Sint32     originZ = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    Sint32     originX = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    Sint32     originZ = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
 
     // A word of the map header, then the point fdSceneItemFindPos fills for each row.
     struct

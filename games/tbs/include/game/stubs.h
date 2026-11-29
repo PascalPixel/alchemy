@@ -3,6 +3,15 @@
 
 // Party members, items, Djinn and game-state operations.
 
+#include "types.h"
+
+struct ABILITY_DEFINITION;
+struct DJINN_RECOVERY_TABLE;
+struct ENEMY_DEFINITION;
+struct ITEM_DEFINITION;
+struct LEVEL_UP_RESULT;
+struct SUMMON_DEFINITION;
+struct UNIT;
 struct DJINN_RECOVERY_TABLE *gmDjinnGetRecoveryTableStub(Sint32 enemySide);
 struct UNIT                 *gmUnitGetStub(Uint32 unitId);
 // Works a unit's stats out again from its base stats, equipment, set Djinn, class and battle stat

@@ -1,23 +1,19 @@
 // Saving: flash sectors, parts and the save workspace. Part of system.c.
 
-// DMA 3's enable bit in its count and control word, which the hardware clears when the transfer is
-// done.
-#define DMA3_BUSY (DMA_ENABLE << 16)
-
 // Starts DMA 3 copying from source_ to destination_ with control_.
 #define BUP_START_DMA(source_, destination_, control_)                                             \
     syDMAXCopy((const void *)(source_), (void *)(destination_), (control_), REG_DMA3)
 
 // Waits until `channel`'s transfer is done.
-static __inline__ void syWaitDMA(DMA_REGISTERS volatile *channel)
+static __inline__ void syDMAWait(DMA_REGISTERS volatile *channel)
 {
-    while ((channel->control & DMA3_BUSY) != 0)
+    while ((channel->control & DMA_BUSY) != 0)
     {
     }
 }
 
 // Waits until a BUP_START_DMA transfer is done.
-#define WAIT_DMA()                              syWaitDMA(DMA3)
+#define WAIT_DMA()                              syDMAWait(DMA3)
 
 // The bytes of a part's first sector that its BUP_SECTOR_HEADER takes, before the payload.
 #define BUP_HEADER_BYTES                        sizeof(BUP_SECTOR_HEADER)
@@ -448,6 +444,22 @@ void syBupReleaseState(void)
     syHeapSlotRelease(HEAP_SLOT_BUP);
 }
 
-#undef DMA3_BUSY
+// Sets the function the save calls between sector writes (0 for none) and starts its count again at
+// 0 of BUP_SECTORS_PER_PART; does nothing while no save workspace (heap slot HEAP_SLOT_BUP) is
+// allocated.
+void syBupSetProgressCallback(void (*progress)(Sint32 step))
+{
+    BUP_WORKSPACE *state = RamHeapSlots->bupState;
+
+    if (state == 0)
+        return;
+    state->progress    = progress;
+    state->sectorCount = 0;
+    state->sectorTotal = BUP_SECTORS_PER_PART;
+}
+
 #undef WAIT_DMA
 #undef BUP_START_DMA
+#undef BUP_HEADER_BYTES
+#undef BUP_SECOND_PLAY_TIME_OFFSET
+#undef BUP_BROKEN_SEAL_SECOND_PLAY_TIME_OFFSET

@@ -16,12 +16,9 @@ struct ACTOR;
 // fdActorStartMovementModeScript runs for it.
 typedef enum LEADER_MOVEMENT_MODE
 {
-    // Walking: the pad moves the leader on a layered map.
-    LEADER_MOVEMENT_WALK = 0,
-    LEADER_MOVEMENT_WORLD_MAP =
-        1, // walking on the World Map
-           // Only the configured keys are checked; the leader is moved by others.
-    LEADER_MOVEMENT_KEYS        = 2,
+    LEADER_MOVEMENT_WALK        = 0,  // walking: the pad moves the leader on a layered map
+    LEADER_MOVEMENT_WORLD_MAP   = 1,  // walking on the World Map
+    LEADER_MOVEMENT_KEYS        = 2,  // only configured keys checked; leader moved by others
     LEADER_MOVEMENT_ROPE        = 3,  // crossing a tied rope
     LEADER_MOVEMENT_TIGHTROPE   = 4,  // crossing a tightrope
     LEADER_MOVEMENT_SAND        = 5,  // as sand, by Sand, on a layered map
@@ -38,10 +35,14 @@ typedef enum LEADER_MOVEMENT_MODE
 // fdScreenTransitionUpdateScanlineTable draws.
 typedef enum WINDOW_TRANSITION_MODE
 {
-    WINDOW_TRANSITION_BARS            = 0, // a bar on each line, at random
-    WINDOW_TRANSITION_SHAPE           = 1, // a shape from ScreenTransitionShapes
-    WINDOW_TRANSITION_NOISE           = 2, // ragged lines from the left edge
-    WINDOW_TRANSITION_CIRCLE          = 3, // a circle at the screen's centre
+    // A bar on each line, at random.
+    WINDOW_TRANSITION_BARS            = 0,
+    // A shape from ScreenTransitionShapes.
+    WINDOW_TRANSITION_SHAPE           = 1,
+    // Ragged lines from the left edge.
+    WINDOW_TRANSITION_NOISE           = 2,
+    // A circle at the screen's centre.
+    WINDOW_TRANSITION_CIRCLE          = 3,
     // Alternate lines wiping in from the left and the right.
     WINDOW_TRANSITION_INTERLACED_WIPE = 4,
     // As WINDOW_TRANSITION_LEADER with inside and outside swapped and the progress run the other

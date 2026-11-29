@@ -13,7 +13,7 @@ Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId)
     UNIT            *unit;
     ITEM_DEFINITION *item;
 
-    unit   = syUnitGet(memberId);
+    unit   = gmUnitGet(memberId);
     menu   = RamHeapSlots->menuState;
     itemId = INVENTORY_ITEM_ID_MASK & unit->inventory[slot];
     item   = gmItemGetDirectStub(itemId);
@@ -65,9 +65,9 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
     partyMsgChosen = 0;
 
     if (targetId == MENU_TARGET_WHOLE_PARTY)
-        target = syUnitGet(MainRoutineStateWork.leaderActorId);
+        target = gmUnitGet(MainRoutineStateWork.leaderActorId);
     else
-        target = syUnitGet(targetId);
+        target = gmUnitGet(targetId);
 
     // FAKEMATCH(dead): the dead test loads ability->range ahead of the count
     // * guard.
@@ -79,7 +79,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
         if (ability->range == ABILITY_RANGE_ALL)
         {
             targetId = (Uint16)menu->memberIds[targetIndex];
-            target   = syUnitGet(targetId);
+            target   = gmUnitGet(targetId);
         }
 
         amount = ability->power;
@@ -92,7 +92,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
                     {
                         Sint32 elementIndex;
 
-                        caster       = syUnitGet(userId);
+                        caster       = gmUnitGet(userId);
                         elementIndex = ability->element;
                         elementPower = caster->element[elementIndex].power;
                     }

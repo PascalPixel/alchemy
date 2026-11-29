@@ -14,11 +14,11 @@
 #include "battle/battle.h"
 #include "battle/battle_random.h"
 #include "battle/battle_side.h"
+#include "field/mode_stubs.h"
 #include "field/script.h"
 #include "game/game_flags.h"
-#include "game/starting_equipment.h"
 #include "graphics/graphics.h"
-#include "system/bup.h"
+#include "window/stubs.h"
 #include "text/msg_ids.h"
 
 // Keeps occupied slots in order and clears the unused inventory tail, for gmInventoryRemove

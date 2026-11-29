@@ -8,9 +8,12 @@
 #define VIOLET_LIGHTNING_PICTURE_BYTES (VIOLET_LIGHTNING_WIDTH * 64)
 #define DEMON_FACE_WIDTH               32
 #define DEMON_FACE_HEIGHT              64
-#define BURST_SHOWER_TICKS             64 // ticks the shower lasts
-#define BURST_SHOWER_BURSTS            48 // one fired a tick from tick 0
-#define BURST_SHOWER_BURST_LIFE        24 // ticks each burst lives
+// Ticks the shower lasts.
+#define BURST_SHOWER_TICKS             64
+// Bursts fired, one a tick from tick 0.
+#define BURST_SHOWER_BURSTS            48
+// Ticks each burst lives.
+#define BURST_SHOWER_BURST_LIFE        24
 
 // The burst shower's styles, its mode argument.
 typedef enum BURST_SHOWER_MODE

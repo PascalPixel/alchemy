@@ -33,28 +33,28 @@ extern const SCENE ScenesWork[];
 // leans to.
 typedef enum FACING
 {
-    FACING_EAST            = 0,
-    FACING_EAST_SOUTHEAST  = TRIG_TURN / 16,
-    FACING_SOUTHEAST       = DEGtoANG(45),
-    FACING_SOUTH_SOUTHEAST = TRIG_TURN * 3 / 16,
-    FACING_SOUTH           = DEGtoANG(90),
-    FACING_SOUTH_SOUTHWEST = TRIG_TURN * 5 / 16,
-    FACING_SOUTHWEST       = TRIG_TURN * 3 / 8,
-    FACING_WEST_SOUTHWEST  = TRIG_TURN * 7 / 16,
-    FACING_WEST            = DEGtoANG(180),
-    FACING_WEST_NORTHWEST  = TRIG_TURN * 9 / 16,
-    FACING_NORTHWEST       = TRIG_TURN * 5 / 8,
-    FACING_NORTH_NORTHWEST = TRIG_TURN * 11 / 16,
-    FACING_NORTH           = TRIG_TURN * 3 / 4,
-    FACING_NORTH_NORTHEAST = TRIG_TURN * 13 / 16,
-    FACING_NORTHEAST       = TRIG_TURN * 7 / 8,
-    FACING_EAST_NORTHEAST  = TRIG_TURN * 15 / 16
+    FACING_EAST            = 0x0000,
+    FACING_EAST_SOUTHEAST  = 0x1000,
+    FACING_SOUTHEAST       = 0x2000,
+    FACING_SOUTH_SOUTHEAST = 0x3000,
+    FACING_SOUTH           = 0x4000,
+    FACING_SOUTH_SOUTHWEST = 0x5000,
+    FACING_SOUTHWEST       = 0x6000,
+    FACING_WEST_SOUTHWEST  = 0x7000,
+    FACING_WEST            = 0x8000,
+    FACING_WEST_NORTHWEST  = 0x9000,
+    FACING_NORTHWEST       = 0xa000,
+    FACING_NORTH_NORTHWEST = 0xb000,
+    FACING_NORTH           = 0xc000,
+    FACING_NORTH_NORTHEAST = 0xd000,
+    FACING_NORTHEAST       = 0xe000,
+    FACING_EAST_NORTHEAST  = 0xf000
 } FACING;
 
 // A sixteenth of a turn, half the step between two headings.
 enum
 {
-    FACING_STEP = TRIG_TURN / 16
+    FACING_STEP = 0x1000
 };
 
 // A sliver of a turn off a heading: an actor turning round to face the opposite way turns by the
@@ -153,10 +153,9 @@ typedef struct SCENE_ENTRANCE
 // stands and which way it faces, and how it turns to talk.
 typedef struct ACTOR_PLACE
 {
-    Sint16 sprite;    // the actor's sprite; SCENE_TABLE_END ends the table
-    Sint16 condition; // CONDITION_ALWAYS, or a flag condition
-    // A movement type (MOVEMENT_TYPE) or an actor script, for fdActorSetMovementType.
-    Sint32 behavior;
+    Sint16 sprite;     // the actor's sprite; SCENE_TABLE_END ends the table
+    Sint16 condition;  // CONDITION_ALWAYS, or a flag condition
+    Sint32 behavior;   // MOVEMENT_TYPE or actor script, for fdActorSetMovementType
     FIXED  x;          // 16.16 fixed-point pixels
     FIXED  y;          // 16.16 fixed-point pixels
     FIXED  z;          // 16.16 fixed-point pixels
@@ -180,21 +179,25 @@ typedef struct ACTOR_PLACE
 // into scripts.
 typedef enum MOVEMENT_TYPE
 {
-    MOVEMENT_TYPE_STAND              = 1, // its script only ends
+    // Its script only ends.
+    MOVEMENT_TYPE_STAND              = 1,
     MOVEMENT_TYPE_WANDER             = 2,
     MOVEMENT_TYPE_WANDER_NEAR        = 3,
     MOVEMENT_TYPE_WANDER_CLOSE       = 4,
-    MOVEMENT_TYPE_FOLLOW_WATCHED     = 5, // moves toward the watched actor
-    MOVEMENT_TYPE_FACE_LEADER        = 6, // watches the leader and turns toward it
+    // Moves toward the watched actor.
+    MOVEMENT_TYPE_FOLLOW_WATCHED     = 5,
+    // Watches the leader and turns toward it.
+    MOVEMENT_TYPE_FACE_LEADER        = 6,
     // MovementTypeClearCollisionScript: clears the actor's child and collision flags
     // (fdActorClearSpriteAndCollisionFlags).
     MOVEMENT_TYPE_CLEAR_COLLISION    = 7,
     // MovementTypeSquashScript: squashes and stretches for ever.
     MOVEMENT_TYPE_SQUASH             = 8,
-    // MovementTypeTakeLeaderLayerScript
+    // MovementTypeTakeLeaderLayerScript.
     MOVEMENT_TYPE_TAKE_LEADER_LAYER  = 9,
-    MOVEMENT_TYPE_IGNORE_RISES       = 10, // MovementTypeIgnoreRisesScript
-    // MovementTypeClearSpriteFlagsScript
+    // MovementTypeIgnoreRisesScript.
+    MOVEMENT_TYPE_IGNORE_RISES       = 10,
+    // MovementTypeClearSpriteFlagsScript.
     MOVEMENT_TYPE_CLEAR_SPRITE_FLAGS = 11
 } MOVEMENT_TYPE;
 
@@ -220,14 +223,15 @@ typedef struct CUE
     // What the cue answers: an actor id or a tile code. Item cues read it as bits: 15..12 facing |
     // 11 needs facing | 7..0 target
     Sint16 subject;
-    Sint16 condition; // CONDITION_ALWAYS, or a flag condition
-    Uint32 value;     // a message (FIND_MESSAGE) or a script (SCRIPT_REF)
+    // CONDITION_ALWAYS, or a flag condition.
+    Sint16 condition;
+    // A message (FIND_MESSAGE) or a script (SCRIPT_REF).
+    Uint32 value;
 } CUE;
 
-// CUE.subject bit 10: a Psynergy cue runs in place of its field
-
-// Psynergy, as Mind Read on someone who notices it does; an item cue's script shows its own message
-// in place of the "uses" message (MsgActorUsesItem); an examine cue shows no checking message.
+// CUE.subject bit 10: a Psynergy cue runs in place of its field Psynergy, as Mind Read on someone
+// who notices it does; an item cue's script shows its own message in place of the "uses" message
+// (MsgActorUsesItem); an examine cue shows no checking message.
 #define CUE_SUBJECT_OWN_EFFECT   0x400
 // The examine code the search finds aboard the ship facing open sea (World Map collision 3), for
 // the World Map's examine cue on it (scWorldMapGazeIntoPond).
@@ -369,36 +373,28 @@ typedef enum ACTOR_ID
 typedef enum CUE_KIND
 {
     CUE_TALK        = 0, // the A button on an actor; the subject is its id
-    // Stepping onto a metatile whose metatile behavior is the subject, when no step cue answers it;
-    // value is the exit kind.
-    CUE_EXIT        = 1,
+    CUE_EXIT        = 1, // stepping onto subject behavior (no step cue); value is exit kind
     CUE_STEP        = 2, // stepping onto or pushing against a metatile behavior
     CUE_EXAMINE     = 3, // the A button on what is ahead, when it is no actor
     CUE_ITEM        = 4, // an item used on a metatile or an actor
     CUE_PSYNERGY    = 5,
     CUE_RAISED      = 6, // raised by code
     CUE_TALK_HALTED = 7, // talking to an actor Halt has stopped
-    // Pushing an actor ahead, for any actor: it runs, with the keys and the actor's id, before the
-    // leader pushes (fdRunPushMetatile).
-    CUE_PUSH        = 8,
-    CUE_PUSHED      = 9 // as CUE_PUSH, once the leader has pushed
+    CUE_PUSH        = 8, // pushing any actor: runs with keys, id before push (fdRunPushMetatile)
+    CUE_PUSHED      = 9  // as CUE_PUSH, once the leader has pushed
 } CUE_KIND;
 
 // When a Psynergy cue runs around its field Psynergy, control bits 31..28.
 typedef enum PSYNERGY_PHASE
 {
-    // After the field Psynergy, PSYNERGY_ON_ACTOR's phase.
-    PSYNERGY_PHASE_AFTER_CAST  = 0,
+    PSYNERGY_PHASE_AFTER_CAST  = 0, // after the field Psynergy, PSYNERGY_ON_ACTOR's phase
     PSYNERGY_PHASE_BEFORE_CAST = 1, // once the PP is paid, before the cast
-                                    // After a Psynergy that runs out by itself has ended.
-    PSYNERGY_PHASE_AFTER_END   = 2,
+    PSYNERGY_PHASE_AFTER_END   = 2, // after a Psynergy that runs out by itself has ended
     PSYNERGY_PHASE_BEFORE_END  = 3, // as PSYNERGY_PHASE_AFTER_END, before it
     PSYNERGY_PHASE_FADES       = 4, // as Reveal's colours come back
     PSYNERGY_PHASE_ACTS        = 5, // run by the field Psynergy as it acts
     PSYNERGY_PHASE_HITS        = 6, // as Blaze's fire reaches what it is aimed at
-                             // Before every other phase, as soon as the Psynergy is chosen and
-                             // Retreat has asked its question.
-    PSYNERGY_PHASE_FIRST       = 8,
+    PSYNERGY_PHASE_FIRST       = 8, // before all others, once chosen (after Retreat's question)
     PSYNERGY_PHASE_ANY         = 15 // fdFindPsynergyCue matches every phase
 } PSYNERGY_PHASE;
 
@@ -455,9 +451,10 @@ typedef enum PSYNERGY_TARGET
      | CUE_PSYNERGY)
 
 // A scene overlay's own entrances, actor placements and cues, which its getters return.
-extern SCENE_ENTRANCE SceneEntrances[];
-extern ACTOR_PLACE    ActorPlacements[];
-extern CUE            SceneCues[];
+extern SCENE_ENTRANCE    SceneEntrances[];
+extern ACTOR_PLACE       ActorPlacements[];
+extern const ACTOR_PLACE FieldDefaultPlacements[];
+extern CUE               SceneCues[];
 
 // A scene's exit region: the box that, while its condition holds, takes the party leader out
 // through the exit whose number is its value (fdCheckExitRegions).
@@ -465,10 +462,12 @@ typedef struct SCENE_REGION
 {
     // Its lower corner in pixels, inclusive; a minX of SCENE_TABLE_END ends the table.
     Sint16 minX, minY, minZ;
-    Sint16 maxX, maxY, maxZ; // its upper corner in pixels, exclusive
-    // CONDITION_ALWAYS, a flag | CONDITION_FLAG_SET set, else the flag clear
+    // Its upper corner in pixels, exclusive.
+    Sint16 maxX, maxY, maxZ;
+    // CONDITION_ALWAYS, a flag | CONDITION_FLAG_SET set, else the flag clear.
     Sint16 condition;
-    Sint16 value; // the exit kind, stored in FIELD_STATE's exit
+    // The exit kind, stored in FIELD_STATE's exit.
+    Sint16 value;
 } SCENE_REGION;
 
 // The table a scene overlay starts with (OverlayArea): a stub word and an entry point for each of

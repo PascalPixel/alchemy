@@ -138,9 +138,12 @@ extern const SCALE CharonFinaleScale;
 // The glow ring that rises at each cursed target grows this much a step.
 #define CHARON_GLOW_RING_GROWTH  1016
 
-#define CHARON_TICKS             394 // the ticks of Charon's coming, unless A or B skips it
-#define CHARON_ATTACK_TICKS      180 // ticks of the attack that follows
-#define CHARON_FLASHES           3   // the backdrop's flashes, at CharonFlashTicks
+// The ticks of Charon's coming, unless A or B skips it.
+#define CHARON_TICKS             394
+// Ticks of the attack that follows.
+#define CHARON_ATTACK_TICKS      180
+// The backdrop's flashes, at CharonFlashTicks.
+#define CHARON_FLASHES           3
 // Charon's coming, in ticks. From CHARON_DRAIN_TICK the backdrop's red drains away and its blue
 // comes back; the rune seal is stamped on the ground after the canvas flashes (CHARON_SEAL_TICK),
 // and the swirls fade from CHARON_SWIRL_FADE_TICK. The backdrop's green and then its red drain away

@@ -27,4 +27,22 @@ extern Uint8       mnScanlineWindowBuildSpansCodeSize[];
 // Remaps `size` bytes of pixels in place through SpriteColorGreyTable.
 void               fdSpriteColorRemapPixelsStub(void *buf, Sint32 size);
 
+// The compressed item icons, indexed by an item's icon field.
+extern Uint8      *ItemIcons[];
+
+// The end of ItemIcons, so mnIconCountItemIcons can count them.
+extern Uint8      *ItemIconsEnd[];
+
+// The other compressed icons, among them the Status screen's status icons.
+extern Uint8      *IconMiscellaneousIconPointers[];
+
+// The compressed Psynergy icons, drawn over the shared icon base.
+extern Uint8      *PsynergyIcons[];
+
+// The end of PsynergyIcons, for mnIconCountPsynergyIcons.
+extern Uint8      *PsynergyIconsEnd[];
+
+// The orbs of RESOURCE_COLOURED_ORBS, one 256-colour tile each: sixteen in five colours, large and
+// small, three colours twice.
+#define ORB_PICTURES 16
 #endif

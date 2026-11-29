@@ -119,7 +119,7 @@ void scGaugeUpdate(void)
 {
     Uint32 *oam    = GaugeSprite;
     Sint32  tile   = VramCacheEntries[GaugeVram].offset >> 5;
-    ACTOR  *leader = fdActorGet(syFieldPartyGetLeaderActor());
+    ACTOR  *leader = fdActorGet(scFieldPartyGetLeaderActor());
     Sint32  screen[3];
     Uint32  attributes;
 
@@ -164,7 +164,7 @@ void scGaugeEnd(void)
     syDecompressTaggedLZ(WorldMapPackedTilesC, GaugeSourceTiles);
     syVRAMCacheFreeEntry(GaugeVram);
     GaugeShown = -1;
-    syFieldCloseEvent(scGaugeUpdate);
+    scFieldCloseEvent(scGaugeUpdate);
 }
 
 #undef GAUGE_LIT_BAR

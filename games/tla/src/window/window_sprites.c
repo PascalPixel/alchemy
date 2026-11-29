@@ -411,8 +411,6 @@ void mnWindowSetTilemapEntry(WINDOW *window, Sint32 value, Sint32 x, Sint32 y, U
     }
 }
 
-extern const Uint16 WindowSpriteBounceScales[];
-
 // The steps of WindowSpriteBounceScales: a swell to 1.5 times and back.
 #define BOUNCE_SCALE_STEPS 32
 
@@ -522,7 +520,6 @@ typedef struct POP_TRANSFORM
 // The page arrow's pictures, a tick each.
 extern const Uint8 WindowSpritePageArrowTiles[];
 
-extern const Uint8 WindowSpriteCursorBobOffsets[];
 extern const Sint8 WindowSpriteWobbleOffsets[][2];
 extern const Sint8 WindowSpriteBounceOffsets[];
 
@@ -554,7 +551,7 @@ void mnWindowSpriteUpdateAll(void)
         if (!(window->flags & WINDOW_FLAG_OPEN))
             continue;
         output = (ANIM_OUTPUT *)window->sprites.head;
-        while (phase = (FrameCount >> 2) & 7, output != NULL)
+        while (phase = (IntCount >> 2) & 7, output != NULL)
         {
             ANIM_SPR *sprite = &output->attribute;
 
@@ -574,13 +571,13 @@ void mnWindowSpriteUpdateAll(void)
                         sprite->colors = OBJ_COLORS_256;
                         sprite->size   = 0;
                         sprite->shape  = OBJ_SHAPE_VERTICAL;
-                        sprite->y = output->y + WindowSpriteCursorBobOffsets[FrameCount % 80] + 2;
+                        sprite->y = output->y + WindowSpriteCursorBobOffsets[IntCount % 80] + 2;
                         sprite->affine      = OAM_AFFINE_OFF;
                         sprite->affineIndex = 0;
                     }
                     break;
                 case WINDOW_SPRITE_MOTION_SHAKE:
-                    if (FrameCount & 1)
+                    if (IntCount & 1)
                     {
                         sprite->x = output->x
                                   + (Sint32)(((syRandomBelow(3)) + (syRandomBelow(3))) >> 1) - 1;
@@ -627,7 +624,7 @@ void mnWindowSpriteUpdateAll(void)
                         - 2;
                     break;
                 case WINDOW_SPRITE_MOTION_WOBBLE:
-                    if (FrameCount & 1)
+                    if (IntCount & 1)
                         output->animationStep++;
                     sprite->x = output->x
                               + WindowSpriteWobbleOffsets[output->animationStep % WOBBLE_STEPS][0];

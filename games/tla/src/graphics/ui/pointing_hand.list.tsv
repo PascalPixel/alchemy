@@ -1,0 +1,5 @@
+name	file	section	align	left	pad
+				00000000
+PointingHandTiles	menu_sprites/hand.4bpp16x16
+DjinnMenuArrowUpTiles	djinn_arrow_up.4bpp16x16
+DjinnMenuArrowDownTiles	djinn_arrow_down.4bpp16x16

@@ -11,13 +11,9 @@
 // its affine parameters are built (fdWorldMapBuildScanlineTable, when the pitch changes).
 typedef struct WORLD_MAP_SCANLINE
 {
-    // The line's width scale, 16.16 fixed point; 0 for a line above the horizon.
-    FIXED  scale;
-    // The line's signed ground distance, halved, 16.16 fixed point; 0 for a line above the horizon.
-    FIXED  depth;
-    // Where the line starts on the map, from the origin, 16.16; 0 from
-    // fdWorldMapBuildScanlineTable.
-    Sint32 offsetX;
+    FIXED  scale;   // line's width scale, 16.16 fixed point; 0 for a line above the horizon
+    FIXED  depth;   // signed ground distance, halved, 16.16 fixed point; 0 above horizon
+    Sint32 offsetX; // map start from origin, 16.16; 0 from fdWorldMapBuildScanlineTable
     Sint32 offsetY; // the same, down the map
     Sint16 pa;      // BG2PA as last worked out, kept while the yaw holds
     Sint16 pc;      // BG2PC, the same

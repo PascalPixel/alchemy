@@ -18,30 +18,29 @@ typedef Sint32 (*SCRIPT_COMMAND)(struct ACTOR *);
 // for what the field keeps there.
 typedef struct SCRIPT_OPERANDS
 {
-    Uint32 scriptAddr;    // SW_SCRIPT; an add steps it by whole words
-    Uint16 cursor;        // SW_CURSOR, compared as signed
-    Uint16 facing;        // SW_FACING, and the state values either side
-    Uint32 x;             // SW_X, 16.16 fixed-point pixels
-    Uint32 y;             // SW_Y
-    Uint32 z;             // SW_Z
-    Uint32 groundHeight;  // SW_GROUND
-    Uint32 scaleX;        // SW_SCALE_X, 16.16 fixed point
-    Uint32 scaleY;        // SW_SCALE_Y, and the state value after it
-    Uint16 radius;        // SW_RADIUS, in pixels; compared as signed
-    Uint8  layer;         // no state value
-    Uint8  priorityFlags; // no state value
-    Uint32 velocityX;     // SW_VELOCITY_X, 16.16 fixed-point pixels per tick
-    Uint32 velocityY;     // SW_VELOCITY_Y
-    Uint32 velocityZ;     // SW_VELOCITY_Z
-    Uint32 speedLimit;    // SW_SPEED
-    Uint32 acceleration;  // SW_ACCELERATION
-    Uint32 targetX;       // SW_TARGET_X; ACTOR_NO_TARGET when unset
-    Uint32 targetY;       // SW_TARGET_Y
-    Uint32 targetZ;       // SW_TARGET_Z
-    Uint32 bounce;        // SW_BOUNCE, or a floating actor's phase
-    Uint32 gravity;       // SW_GRAVITY
-    // SW_SCENE_WORD: the word fdActorCreate zeroes and only scene code reads.
-    Uint32 sceneWord;
+    Uint32 scriptAddr;        // SW_SCRIPT; an add steps it by whole words
+    Uint16 cursor;            // SW_CURSOR, compared as signed
+    Uint16 facing;            // SW_FACING, and the state values either side
+    Uint32 x;                 // SW_X, 16.16 fixed-point pixels
+    Uint32 y;                 // SW_Y
+    Uint32 z;                 // SW_Z
+    Uint32 groundHeight;      // SW_GROUND
+    Uint32 scaleX;            // SW_SCALE_X, 16.16 fixed point
+    Uint32 scaleY;            // SW_SCALE_Y, and the state value after it
+    Uint16 radius;            // SW_RADIUS, in pixels; compared as signed
+    Uint8  layer;             // no state value
+    Uint8  priorityFlags;     // no state value
+    Uint32 velocityX;         // SW_VELOCITY_X, 16.16 fixed-point pixels per tick
+    Uint32 velocityY;         // SW_VELOCITY_Y
+    Uint32 velocityZ;         // SW_VELOCITY_Z
+    Uint32 speedLimit;        // SW_SPEED
+    Uint32 acceleration;      // SW_ACCELERATION
+    Uint32 targetX;           // SW_TARGET_X; ACTOR_NO_TARGET when unset
+    Uint32 targetY;           // SW_TARGET_Y
+    Uint32 targetZ;           // SW_TARGET_Z
+    Uint32 bounce;            // SW_BOUNCE, or a floating actor's phase
+    Uint32 gravity;           // SW_GRAVITY
+    Uint32 sceneWord;         // SW_SCENE_WORD: word fdActorCreate zeroes; only scene code reads
     Uint32 sprite;            // SW_SPRITE: the sprite, or its list of four
     Uint8  spriteStorageKind; // SW_SPRITE_KIND, an ACTOR_SPR_KIND
     Uint8  motionFlags;       // SW_MOTION, ACTOR_MOTION_FLAG bits
@@ -78,5 +77,13 @@ STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, timer) == 100);
 STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, watchedActor) == 104);
 STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, update) == 108);
 STATIC_ASSERT(sizeof(SCRIPT_OPERANDS) == 112);
+
+// A state value's handler: by operation (SCRIPT_OPERAND_OPERATION in field_script_commands.c) it
+// sets the actor field it names to value, adds value to it, or stores whether it equals value in
+// conditionResult.
+typedef void              (*OPERAND_FUNC)(SCRIPT_OPERANDS *state, Sint32 operation, Sint32 value);
+
+// The handler for each state value number (map_grid_data.c).
+extern const OPERAND_FUNC ActorScriptOperandHandlerTable[41];
 
 #endif

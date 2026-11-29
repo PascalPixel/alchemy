@@ -1,43 +1,38 @@
-@ Why syIWRAMMulFXReturnIp is assembly:
-@ Unpaired live smull halves r2/r0; add ip,#1 and bx ip return through a
-@ non-procedure-standard register.
-@ Why syIWRAMMulFX is assembly:
-@ smull r2, r0, r1, r0 puts the low half in r2 and the high half in r0.
-@ mulsidi3 writes a DI register pair, RdHi = RdLo + 1, earlyclobbered and so
-@ apart from both inputs; here RdHi is r0, not r3, and is also an input. So
-@ this multiply did not come from mulsidi3. smulsi3_highpart can emit this
-@ same smull, but its low half is a dead scratch, and orr r0, r0, r2, lsr #16
-@ reads it.
-@ This proves a hand-written multiply, not by itself a hand-written
-@ file. The function has no other tell: its four instructions are a frameless
-@ leaf that reuses the argument registers, as compiled code also may.
-@ Why syIWRAMDivFX is assembly:
-@ Both smull halves are consumed from nonconsecutive r3/r0; compiler DI
-@ multiply patterns require consecutive halves, highpart patterns discard low
-@ half.
-@ Why syIWRAMWordsClear to syIWRAMWordsFill are assembly:
-@ push saves r5-r9 without lr and computed add pc enters the unrolled store
-@ body.
-@ Why syIWRAMSquart is assembly:
-@ movs r1, r0 copies and tests without a shift. The compilers' copy-and-test
-@ (*movsi_compare0) is subs r1, r0, #0; a register-to-register movs comes only
-@ with a shift.
-@ Secondary: the sign exit that follows is bxmi lr. *movsi_compare0 sets plain
-@ CC, where a signed < 0 test is lt; mi is the CC_NOOV spelling, which a
-@ copy-and-test never has.
-@ Why syIWRAMExpandBitRuns is assembly:
-@ bcc and bcs consume the carry set by lsls r3 in the bit-run loop.
-@ Why syIWRAMTransformVector to syIWRAMMultiMatrix are assembly:
-@ fp is a product high half rather than a frame pointer; stmia writes
-@ arithmetic-transformed vectors, not compiler block-copy data.
-@ Why syIWRAMSignedDivide to syIWRAMUnsignedDivide are assembly:
-@ signed wrappers use unshifted movs and return through ip. The core
-@ returns quotient in r0 and remainder in r1; the remainder wrappers read
-@ that second result, a custom internal linkage.
-@ Why syIWRAMDecompress is assembly:
-@ push saves r5/r6/r7 without lr.
+@ Resident IWRAM math, fill, matrix, division, and sprite-decompression
+@ routines (`syIWRAMMulFXReturnIp` through `syIWRAMDecompress`).
+@
+@ Why assembly:
+@ - `syIWRAMMulFXReturnIp`, `syIWRAMMulFX`, `syIWRAMDivFX` read both halves of
+@   `smull` from nonconsecutive registers (`r2`/`r0` or `r3`/`r0`), and
+@   `syIWRAMMulFXReturnIp` returns via `add ip, ip, #1; bx ip`.
+@ - `syIWRAMWordsClear`/`syIWRAMWordsFill` save r5-r9 without lr and enter an
+@   unrolled store loop via computed `add pc`.
+@ - `syIWRAMSquart` uses unshifted `movs r1, r0` and `bxmi lr`.
+@ - `syIWRAMExpandBitRuns` branches on carry set by `lsls r3`.
+@ - `syIWRAMTransformVector`/`syIWRAMMultiMatrix` use fp as a product high half
+@   and load `CurrentMatrix` via PC-relative `adr`.
+@ - `syIWRAMSignedDivide`..`syIWRAMUnsignedDivide` return quotient in r0 and
+@   remainder in r1 with ip-based wrapper returns.
+@ - `syIWRAMDecompress` saves r5-r7 without lr.
+	.include "games/tbs/include/edition.inc"
 .syntax unified
+.text
 	.arm
+
+.macro div_step shift
+	rsbs	r3, r2, r1, lsr #\shift
+	orrcs	r0, r0, #(1 << \shift)
+	subcs	r1, r1, r2, lsl #\shift
+.endm
+
+.macro div_nibble shift, skip_label
+	rsbs	r3, r2, r1, lsr #\shift
+	bcc	\skip_label
+	div_step (\shift + 3)
+	div_step (\shift + 2)
+	div_step (\shift + 1)
+	div_step \shift
+.endm
 
 	.global syIWRAMMulFXReturnIp
 syIWRAMMulFXReturnIp:
@@ -46,8 +41,6 @@ syIWRAMMulFXReturnIp:
 	orr	r0, r0, r2, lsr #16
 	add	ip, ip, #1
 	bx	ip
-.syntax unified
-	.arm
 
 	.global syIWRAMMulFX
 syIWRAMMulFX:
@@ -55,8 +48,6 @@ syIWRAMMulFX:
 	lsl	r0, r0, #16
 	orr	r0, r0, r2, lsr #16
 	bx	lr
-.syntax unified
-	.arm
 
 	.global syIWRAMDivFX
 syIWRAMDivFX:
@@ -70,8 +61,6 @@ syIWRAMDivFX:
 	lsl	r0, r0, #18
 	orr	r0, r0, r3, lsr #14
 	bx	lr
-.syntax unified
-	.arm
 
 	.global syIWRAMWordsClear
 syIWRAMWordsClear:
@@ -90,14 +79,9 @@ syIWRAMWordsFill:
 	rsb	ip, ip, #0xe0
 	add	pc, pc, ip, lsr #3
 .L_clear_256:
+	.rept	8
 	stmia	r0!, {r2, r3, r4, r5, r6, r7, r8, r9}
-	stmia	r0!, {r2, r3, r4, r5, r6, r7, r8, r9}
-	stmia	r0!, {r2, r3, r4, r5, r6, r7, r8, r9}
-	stmia	r0!, {r2, r3, r4, r5, r6, r7, r8, r9}
-	stmia	r0!, {r2, r3, r4, r5, r6, r7, r8, r9}
-	stmia	r0!, {r2, r3, r4, r5, r6, r7, r8, r9}
-	stmia	r0!, {r2, r3, r4, r5, r6, r7, r8, r9}
-	stmia	r0!, {r2, r3, r4, r5, r6, r7, r8, r9}
+	.endr
 	subs	r1, r1, #256
 	bpl	.L_clear_256
 	ands	r1, r1, #0x1c
@@ -109,8 +93,6 @@ syIWRAMWordsFill:
 .L_clear_done:
 	pop	{r5, r6, r7, r8, r9}
 	bx	lr
-.syntax unified
-	.arm
 
 	.global syIWRAMSquart
 syIWRAMSquart:
@@ -130,9 +112,6 @@ syIWRAMSquart:
 	lsrs	r2, r2, #2
 	bne	.L_sqrt_coarse
 	bx	lr
-	.include "games/tbs/include/edition.inc"
-.syntax unified
-	.arm
 
 	.global syIWRAMExpandBitRuns
 syIWRAMExpandBitRuns:
@@ -159,14 +138,12 @@ syIWRAMExpandBitRuns:
 	cmp	r0, ip
 	bne	.L_expand_halfword
 	bx	lr
-.syntax unified
-	.arm
 
 	.global syIWRAMTransformVector
 syIWRAMTransformVector:
 	push	{r5, r6, r7, r8, r9, sl, fp, lr}
 	ldm	r0, {r2, r3, r4}
-	add	r0, pc, #240
+	adr	r0, .L_current_matrix
 	ldmia	r0!, {r5, r6, r7}
 	smull	r8, r9, r2, r5
 	smull	sl, fp, r2, r6
@@ -199,7 +176,7 @@ syIWRAMMultiMatrix:
 	sub	sp, sp, #36
 	mov	r4, sp
 .L_matrix_row:
-	add	r1, pc, #124
+	adr	r1, .L_current_matrix
 	ldmia	r0!, {r2, r3}
 	ldmia	r1!, {r5, r6, r7}
 	smull	r8, r9, r5, r2
@@ -232,18 +209,13 @@ syIWRAMMultiMatrix:
 	stmdb	r1, {r0, r2, r3, r4, r5, r6, r7, r8, r9, sl, fp, ip}
 	pop	{r5, r6, r7, r8, r9, sl, fp, lr}
 	bx	lr
-.syntax unified
-	.section .data,"aw",%progbits
-	.arm
 
 	.global CurrentMatrix
+.L_current_matrix:
 CurrentMatrix:
-	.4byte 1 << 16, 0, 0, 0
-	.4byte 1 << 16, 0, 0, 0
-	.4byte 1 << 16, 0, 0, 0
-.syntax unified
-	.section .text.iwram_divide,"ax",%progbits
-	.arm
+	.4byte	1 << 16, 0, 0, 0
+	.4byte	1 << 16, 0, 0, 0
+	.4byte	1 << 16, 0, 0, 0
 
 	.global syIWRAMSignedDivide
 syIWRAMSignedDivide:
@@ -288,128 +260,29 @@ syIWRAMUnsignedDivide:
 	mov	r1, r0
 	mov	r0, #0
 .L_divide_core:
-	rsbs	r3, r2, r1, lsr #28
-	bcc	.L_divide_24
-	rsbs	r3, r2, r1, lsr #31
-	orrcs	r0, r0, #0x80000000
-	subcs	r1, r1, r2, lsl #31
-	rsbs	r3, r2, r1, lsr #30
-	orrcs	r0, r0, #0x40000000
-	subcs	r1, r1, r2, lsl #30
-	rsbs	r3, r2, r1, lsr #29
-	orrcs	r0, r0, #0x20000000
-	subcs	r1, r1, r2, lsl #29
-	rsbs	r3, r2, r1, lsr #28
-	orrcs	r0, r0, #0x10000000
-	subcs	r1, r1, r2, lsl #28
+	div_nibble 28, .L_divide_24
 .L_divide_24:
-	rsbs	r3, r2, r1, lsr #24
-	bcc	.L_divide_20
-	rsbs	r3, r2, r1, lsr #27
-	orrcs	r0, r0, #0x08000000
-	subcs	r1, r1, r2, lsl #27
-	rsbs	r3, r2, r1, lsr #26
-	orrcs	r0, r0, #0x04000000
-	subcs	r1, r1, r2, lsl #26
-	rsbs	r3, r2, r1, lsr #25
-	orrcs	r0, r0, #0x02000000
-	subcs	r1, r1, r2, lsl #25
-	rsbs	r3, r2, r1, lsr #24
-	orrcs	r0, r0, #0x01000000
-	subcs	r1, r1, r2, lsl #24
+	div_nibble 24, .L_divide_20
 .L_divide_20:
-	rsbs	r3, r2, r1, lsr #20
-	bcc	.L_divide_16
-	rsbs	r3, r2, r1, lsr #23
-	orrcs	r0, r0, #0x00800000
-	subcs	r1, r1, r2, lsl #23
-	rsbs	r3, r2, r1, lsr #22
-	orrcs	r0, r0, #0x00400000
-	subcs	r1, r1, r2, lsl #22
-	rsbs	r3, r2, r1, lsr #21
-	orrcs	r0, r0, #0x00200000
-	subcs	r1, r1, r2, lsl #21
-	rsbs	r3, r2, r1, lsr #20
-	orrcs	r0, r0, #0x00100000
-	subcs	r1, r1, r2, lsl #20
+	div_nibble 20, .L_divide_16
 .L_divide_16:
-	rsbs	r3, r2, r1, lsr #16
-	bcc	.L_divide_12
-	rsbs	r3, r2, r1, lsr #19
-	orrcs	r0, r0, #0x00080000
-	subcs	r1, r1, r2, lsl #19
-	rsbs	r3, r2, r1, lsr #18
-	orrcs	r0, r0, #0x00040000
-	subcs	r1, r1, r2, lsl #18
-	rsbs	r3, r2, r1, lsr #17
-	orrcs	r0, r0, #0x00020000
-	subcs	r1, r1, r2, lsl #17
-	rsbs	r3, r2, r1, lsr #16
-	orrcs	r0, r0, #0x00010000
-	subcs	r1, r1, r2, lsl #16
+	div_nibble 16, .L_divide_12
 .L_divide_12:
-	rsbs	r3, r2, r1, lsr #12
-	bcc	.L_divide_8
-	rsbs	r3, r2, r1, lsr #15
-	orrcs	r0, r0, #0x00008000
-	subcs	r1, r1, r2, lsl #15
-	rsbs	r3, r2, r1, lsr #14
-	orrcs	r0, r0, #0x00004000
-	subcs	r1, r1, r2, lsl #14
-	rsbs	r3, r2, r1, lsr #13
-	orrcs	r0, r0, #0x00002000
-	subcs	r1, r1, r2, lsl #13
-	rsbs	r3, r2, r1, lsr #12
-	orrcs	r0, r0, #0x00001000
-	subcs	r1, r1, r2, lsl #12
+	div_nibble 12, .L_divide_8
 .L_divide_8:
-	rsbs	r3, r2, r1, lsr #8
-	bcc	.L_divide_4
-	rsbs	r3, r2, r1, lsr #11
-	orrcs	r0, r0, #0x00000800
-	subcs	r1, r1, r2, lsl #11
-	rsbs	r3, r2, r1, lsr #10
-	orrcs	r0, r0, #0x00000400
-	subcs	r1, r1, r2, lsl #10
-	rsbs	r3, r2, r1, lsr #9
-	orrcs	r0, r0, #0x00000200
-	subcs	r1, r1, r2, lsl #9
-	rsbs	r3, r2, r1, lsr #8
-	orrcs	r0, r0, #0x00000100
-	subcs	r1, r1, r2, lsl #8
+	div_nibble 8, .L_divide_4
 .L_divide_4:
-	rsbs	r3, r2, r1, lsr #4
-	bcc	.L_divide_low
-	rsbs	r3, r2, r1, lsr #7
-	orrcs	r0, r0, #0x80
-	subcs	r1, r1, r2, lsl #7
-	rsbs	r3, r2, r1, lsr #6
-	orrcs	r0, r0, #0x40
-	subcs	r1, r1, r2, lsl #6
-	rsbs	r3, r2, r1, lsr #5
-	orrcs	r0, r0, #0x20
-	subcs	r1, r1, r2, lsl #5
-	rsbs	r3, r2, r1, lsr #4
-	orrcs	r0, r0, #0x10
-	subcs	r1, r1, r2, lsl #4
+	div_nibble 4, .L_divide_low
 .L_divide_low:
 	rsbs	r3, r2, r1
 	bxcc	lr
-	rsbs	r3, r2, r1, lsr #3
-	orrcs	r0, r0, #8
-	subcs	r1, r1, r2, lsl #3
-	rsbs	r3, r2, r1, lsr #2
-	orrcs	r0, r0, #4
-	subcs	r1, r1, r2, lsl #2
-	rsbs	r3, r2, r1, lsr #1
-	orrcs	r0, r0, #2
-	subcs	r1, r1, r2, lsl #1
+	div_step 3
+	div_step 2
+	div_step 1
 	rsbs	r3, r2, r1
 	orrcs	r0, r0, #1
 	subcs	r1, r1, r2
 	bx	lr
-.syntax unified
-	.arm
 
 	.global syIWRAMDecompress
 syIWRAMDecompress:

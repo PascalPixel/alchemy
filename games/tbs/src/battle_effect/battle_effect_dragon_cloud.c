@@ -1,38 +1,44 @@
 // Dragon Cloud. Part of battle_effect.c.
 
-#define DRAGON_CLOUD_TICKS        150
-#define DRAGON_CLOUD_STRIKE_TICK  83 // the flame strikes the first target
-// The trail picture's size, in pixels.
-#define DRAGON_CLOUD_TRAIL_WIDTH  24
-#define DRAGON_CLOUD_TRAIL_HEIGHT 39
-#define DRAGON_CLOUD_TRAIL_PICTURE_BYTES                                                           \
-    PICTURE_BYTES(DRAGON_CLOUD_TRAIL)      /* bytes in each trail copy */
-#define DRAGON_CLOUD_FIRST_EMBER        8  // the first ember in state->particles
-#define DRAGON_CLOUD_FIRST_FLASH        48 // the first flash in state->particles
+#define DRAGON_CLOUD_TICKS               150
+#define DRAGON_CLOUD_STRIKE_TICK         83 // the flame strikes the first target
+#define DRAGON_CLOUD_TRAIL_WIDTH         24 // The trail picture's size, in pixels
+#define DRAGON_CLOUD_TRAIL_HEIGHT        39
+
+// Bytes in each trail copy.
+#define DRAGON_CLOUD_TRAIL_PICTURE_BYTES PICTURE_BYTES(DRAGON_CLOUD_TRAIL)
+// The first ember in state->particles.
+#define DRAGON_CLOUD_FIRST_EMBER         8
+// The first flash in state->particles.
+#define DRAGON_CLOUD_FIRST_FLASH         48
 // FirePillarSheetB: five flames, then the trail picture.
-#define DRAGON_CLOUD_FLAME_WIDTH        24
-#define DRAGON_CLOUD_FLAME_HEIGHT       48
-#define DRAGON_CLOUD_TRAIL_PICTURE      (5 * PICTURE_BYTES(DRAGON_CLOUD_FLAME))
-#define DRAGON_CLOUD_PUFF_PICTURES      15360 // the puff pictures in the sprite sheet
-#define DRAGON_CLOUD_PUFFS              8     // puffs, particles 0 to 7
-#define DRAGON_CLOUD_EMBERS             40    // embers, from DRAGON_CLOUD_FIRST_EMBER
-#define DRAGON_CLOUD_FLASHES            16    // flashes, from DRAGON_CLOUD_FIRST_FLASH
+#define DRAGON_CLOUD_FLAME_WIDTH         24
+#define DRAGON_CLOUD_FLAME_HEIGHT        48
+#define DRAGON_CLOUD_TRAIL_PICTURE       (5 * PICTURE_BYTES(DRAGON_CLOUD_FLAME))
+// The puff pictures in the sprite sheet.
+#define DRAGON_CLOUD_PUFF_PICTURES       15360
+// Puffs, particles 0 to 7.
+#define DRAGON_CLOUD_PUFFS               8
+// Embers, from DRAGON_CLOUD_FIRST_EMBER.
+#define DRAGON_CLOUD_EMBERS              40
+// Flashes, from DRAGON_CLOUD_FIRST_FLASH.
+#define DRAGON_CLOUD_FLASHES             16
 // The trail's copies of the flame's path, the older ones from DRAGON_CLOUD_TRAIL_BRIGHT on drawn
 // darker, four levels a copy.
-#define DRAGON_CLOUD_TRAIL_LENGTH       20
-#define DRAGON_CLOUD_TRAIL_BRIGHT       10
+#define DRAGON_CLOUD_TRAIL_LENGTH        20
+#define DRAGON_CLOUD_TRAIL_BRIGHT        10
 // The puffs' arc: this many pixels across and down from its centre.
-#define DRAGON_CLOUD_PUFF_RADIUS_X      24
-#define DRAGON_CLOUD_PUFF_RADIUS_Y      16
+#define DRAGON_CLOUD_PUFF_RADIUS_X       24
+#define DRAGON_CLOUD_PUFF_RADIUS_Y       16
 // The particles from DRAGON_CLOUD_FIRST_EMBER drawn as embers: the embers and the first eight
 // flashes; the rest play the flash pictures. The Lost Age keeps the same count for Dragon Cloud
 // (DragonCloudSparkCounts).
-#define DRAGON_CLOUD_DRAWN_EMBERS       48
+#define DRAGON_CLOUD_DRAWN_EMBERS        48
 // An ember is drawn at size DRAGON_CLOUD_EMBER_SIZE_MAX at MOTE_DEPTH_NEAR or nearer, one size
 // smaller every MOTE_DEPTH_STEP farther.
-#define DRAGON_CLOUD_EMBER_SIZE_MAX     9
+#define DRAGON_CLOUD_EMBER_SIZE_MAX      9
 // The flash and puff animations: six pictures, two ticks each.
-#define DRAGON_CLOUD_ANIMATION_PICTURES 6
+#define DRAGON_CLOUD_ANIMATION_PICTURES  6
 
 // Draws one puff picture sized by the puff tables.
 #define DRAGON_CLOUD_DRAW_PUFF(blit, canvas, sheet, picture, x, y)                                 \

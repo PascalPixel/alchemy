@@ -8,7 +8,6 @@
 #include "battle/battle_action_run.h"
 #include "battle/playback_queue.h"
 #include "game/item.h"
-#include "stubs.h"
 #include "system.h"
 #include "game/main_routine_state.h"
 

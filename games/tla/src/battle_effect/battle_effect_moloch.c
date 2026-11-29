@@ -630,7 +630,8 @@ void btEffectDrawDiagonalCanvasLine(Sint32 x, Sint32 y, Sint32 length, Uint8 col
 // in state->particles, and the opening's streaks, each a head and the points that trail it.
 #define IRIS_PETALS                    36
 #define IRIS_PETAL_PICTURES            15
-#define IRIS_PETAL_SIZE                16 // a petal's 16-colour sprite, in IRIS_PETAL_PALETTE
+// A petal's 16-colour sprite, in IRIS_PETAL_PALETTE.
+#define IRIS_PETAL_SIZE                16
 #define IRIS_PETAL_BYTES               (IRIS_PETAL_SIZE * IRIS_PETAL_SIZE / 2)
 #define IRIS_PETAL_PALETTE             15
 // One tick of a petal's life, which counts down in its high byte; the petal is drawn at twice its
@@ -717,7 +718,8 @@ void btEffectDrawDiagonalCanvasLine(Sint32 x, Sint32 y, Sint32 length, Uint8 col
 #define IRIS_POWER_UP_SOUNDS           6
 // As she appears, a ring of IRIS_APPEAR_RING_POINTS motes spreads about her, a pixel a tick.
 #define IRIS_APPEAR_RING_POINTS        256
-#define IRIS_APPEAR_RING_MOTE          4 // its motes' size
+// Its motes' size.
+#define IRIS_APPEAR_RING_MOTE          4
 // The share of each pixel's level her canvas keeps a tick: any share but CANVAS_FADE_HALF keeps
 // three quarters.
 #define IRIS_CANVAS_FADE_SHARE         70
@@ -734,7 +736,8 @@ void btEffectDrawDiagonalCanvasLine(Sint32 x, Sint32 y, Sint32 length, Uint8 col
 // pixels.
 #define IRIS_HEAL_RINGS                10
 #define IRIS_HEAL_RING_GAP             8
-#define IRIS_HEAL_RING_TICKS           31 // each ring's life
+// Each ring's life.
+#define IRIS_HEAL_RING_TICKS           31
 #define IRIS_HEAL_RING_POINTS          128
 #define IRIS_WIDE_ARC_MOTES            96
 #define IRIS_TALL_RING_MOTES           197

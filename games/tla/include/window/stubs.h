@@ -6,6 +6,7 @@
 #include "types.h"
 
 struct BATTLE_ACTION_RECORD;
+struct MESSAGE;
 struct WINDOW;
 struct WINDOW_SPR;
 // Sets up the window system for battle.
@@ -128,5 +129,75 @@ void mnWindowDrawDividerLineStub(Sint32 window, Sint32 x1, Sint32 y1, Sint32 x2,
 // Reloads the portrait picture for the key into a portrait slot with that slot's palette
 // (PORTRAIT_PALETTE + slot), reusing the slot's VRAM cache entry.
 void mnPortraitReloadStub(Sint32 slot, Sint32 key, Sint32 unused);
+
+// Takes a free window sprite showing VRAM cache slot `slot`, places it (offsetX, offsetY) pixels
+// from the window's inner corner and appends it to the window's list.
+struct WINDOW_SPR *mnWindowSpriteCreateStub(
+    Sint32 slot, Sint32 oamFlags, struct WINDOW *window, Sint32 offsetX, Sint32 offsetY);
+
+// Loads resource `resource` in loading mode `mode` into a VRAM slot and shows it as a 16x16 sprite
+// at (x, y) in `window`.
+struct WINDOW_SPR *mnWindowSpriteCreateFromResourceStub(
+    Sint32 mode, Sint32 resource, struct WINDOW *window, Sint32 x, Sint32 y);
+
+// Decodes a message and draws it into a text canvas window at pixel (x, y), all at once.
+void mnTextDrawMessageStub(Sint32 msg, Sint32 window, Sint32 x, Sint32 y);
+
+// Switches the UI tilemap entries of the `width` x `height` tile rectangle at screen tile (x, y) to
+// WINDOW_PALETTE or HIGHLIGHT_PALETTE by bit 12.
+void mnWindowHighlightRectStub(Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 style);
+
+// Writes value into a window's tilemap at tile (x, y) of its interior, in the palette mode given
+// (TILEMAP_ENTRY_).
+void mnWindowSetTilemapEntryStub(Sint32 window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
+
+// Draws an item's icon with layers `mode` and loads it into VRAM cache entry `resource`.
+void mnItemIconLoadLayersIntoSlotStub(Sint32 item, Sint32 mode, Sint32 resource);
+
+// Draws an empty window at tile (x, y), width by height tiles, and frees the text tiles the
+// rectangle showed.
+void mnWindowDrawBorderStub(Sint32 x, Sint32 y, Sint32 width, Sint32 height);
+
+// Erases a rectangle of the windows' tilemap, in tiles, and frees the text tiles it showed.
+void mnWindowEraseBorderRectStub(Sint32 x, Sint32 y, Sint32 width, Sint32 height);
+
+// Frees the second range of text tiles and, with `flag` set, lets text take them too.
+void mnTextUseExtraTilesStub(Sint32 flag);
+
+// Marks the text tiles the tilemap shows and frees those it no longer shows.
+void mnWindowMarkVisibleTextTilesStub(void);
+
+// Loads entry `id`'s icon of kind `mode` into sprite tile slot `slot` (a free one when -1).
+void mnSelectionIconLoadIntoSlotStub(Sint32 mode, Sint32 id, Sint32 slot, Sint32 flags);
+
+// Animates the page arrows on a window's top border, from tile `offset`.
+void mnPageArrowsDrawStub(Sint32 offset);
+
+// Redraws a window empty, its border and fill, at its current rectangle.
+void mnWindowSpriteRedrawSavedRectStub(void *window);
+
+// Clears an area of a window's interior to the window fill.
+void mnWindowClearInteriorTilesStub(
+    struct WINDOW *window, Sint32 left, Sint32 top, Sint32 right, Sint32 bottom);
+
+// Releases every window sprite in a window's list and empties it.
+void  mnWindowSpriteClearListStub(void *window);
+
+// Creates party member owner's portrait in window at pixel (x, y), with side's palette.
+void *mnPortraitCreateStub(
+    Sint32 owner, Sint32 pos, Sint32 side, struct WINDOW *window, Sint32 x, Sint32 y);
+
+// Copies the UI's ten digit tiles twice into `tiles`, mapped through GraphicsExpandNibbleTable.
+void            mnGraphicsExpandVRAMTilesByColorTableStub(void *tiles);
+
+// Decodes message and starts it typing in window, which is already open.
+struct MESSAGE *mnMessageOpenDecodedStub(void *window, Sint32 msg);
+
+// Decodes message into buf, at most length halfwords with the terminator.
+void            mnMessageCopyExpandedStub(Sint32 msgId, void *buf, Sint32 length);
+
+// Draws a zero-terminated string of 16-bit character codes into a text canvas window at pixel (x,
+// y).
+void            mnTextDrawWideStringAtOffsetStub(void *text, void *window, Sint32 x, Sint32 y);
 
 #endif

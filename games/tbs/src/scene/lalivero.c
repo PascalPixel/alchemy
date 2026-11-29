@@ -259,7 +259,7 @@ static void scLaliveroWatchWoundedSoldiers(void)
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
     // Iodem steps out from the party and looks them over.
-    syFieldActorLaunchFromLeader(ACTOR_IODEM, 8, -16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_IODEM, 8, -16, FACING_NORTH);
     fdActorWaitForMoveById(ACTOR_IODEM);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_IODEM, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
@@ -475,8 +475,8 @@ static void scLaliveroIodemGivesBlackOrb(void)
     // Garet reminds the leader that Iodem asked them to wait; the answer picks Mia's reply.
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 104, 376);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 0);
-    syFieldActorLaunchFromLeader(ACTOR_GARET, -32, 0, FACING_EAST);
-    syFieldActorLaunchFromLeader(ACTOR_MIA, -16, 16, FACING_NORTHEAST);
+    scFieldActorLaunchFromLeader(ACTOR_GARET, -32, 0, FACING_EAST);
+    scFieldActorLaunchFromLeader(ACTOR_MIA, -16, 16, FACING_NORTHEAST);
     fdActorLaunchFromLeader(ACTOR_IVAN, 0, 16, FACING_NORTH);
     fdActorWaitForMoveById(ACTOR_GARET);
     fdScriptWait(30);

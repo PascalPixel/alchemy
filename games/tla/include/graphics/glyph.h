@@ -49,16 +49,15 @@ STATIC_ASSERT(sizeof(GLYPH) == (2 + FONT_GLYPH_ROWS * 2));
 extern const GLYPH FontGlyphs[];
 
 // The buffers an icon or a portrait is decoded through, in HEAP_SLOT_ICON_TRANSFER for one build:
-// mnIconDecode unpacks encoded into input, then expands input into tiles.
+// mnIconDecode unpacks encoded into input, then expands input into tiles. A 256-colour command
+// icon (ResourceIdCommandIcons) is unpacked into input by syDecompressByteLZ and used as it is.
 typedef struct
 {
-    // The icon unpacked a byte a pixel; a 256-colour command icon (ResourceIdCommandIcons) is
-    // unpacked here by syDecompressByteLZ and used as it is.
-    Uint8  input[1024];
-    Uint8  tiles[512]; // the icon as sprite tiles, ready for VRAM
-    Sint16 width;      // tiles
-    Sint16 height;     // tiles
-    Uint8 *encoded;    // the compressed icon
+    Uint8  input[1024]; // unpacked, a byte a pixel
+    Uint8  tiles[512];  // the icon as sprite tiles, ready for VRAM
+    Sint16 width;       // tiles
+    Sint16 height;      // tiles
+    Uint8 *encoded;     // the compressed icon
 } ICON_TRANSFER;
 
 STATIC_ASSERT(sizeof(ICON_TRANSFER) == 1544);

@@ -75,9 +75,12 @@ void btEffectRunRottenBlood(BATTLE_EFFECT_PARM *args)
 
 // The bursts, after the shells in PARTICLES.
 #define LOBBED_SHELLS_BURSTS           (PARTICLES + 256)
-#define LOBBED_SHELLS_SLOTS            16    // particles reserved for each target
-#define LOBBED_SHELLS_BURST_SLOTS      256   // burst particles after the shells
-#define LOBBED_SHELLS_SMOKE_PICTURES   16000 // where the smoke starts in the sheet
+// Particles reserved for each target.
+#define LOBBED_SHELLS_SLOTS            16
+// Burst particles after the shells.
+#define LOBBED_SHELLS_BURST_SLOTS      256
+// Where the smoke starts in the sheet.
+#define LOBBED_SHELLS_SMOKE_PICTURES   16000
 // GoldShellSheet's shell as it tumbles, upright and then turned on its side.
 #define LOBBED_SHELL_WIDTH             24
 #define LOBBED_SHELL_HEIGHT            32

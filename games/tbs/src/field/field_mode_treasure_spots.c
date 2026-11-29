@@ -25,9 +25,8 @@ enum
 {
     TREASURE_SPOT_CHEST_OPEN    = 2, // standing open
     TREASURE_SPOT_CHEST_OPENING = 4,
-    // closing again on what nobody could carry
-    TREASURE_SPOT_CHEST_CLOSING = 5,
-    TREASURE_SPOT_CHEST_MIMIC   = 7 // jumping up as a mimic
+    TREASURE_SPOT_CHEST_CLOSING = 5, // closing again on what nobody could carry
+    TREASURE_SPOT_CHEST_MIMIC   = 7  // jumping up as a mimic
 };
 
 // Places an actor at each of the map's treasure spots (ids 100 to 239) that the scene has a script

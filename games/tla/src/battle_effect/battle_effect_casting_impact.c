@@ -68,7 +68,8 @@ typedef enum CASTING_IMPACT
     CASTING_IMPACT_TERRA_STRIKE = 38,
     CASTING_IMPACT_POISON_CLOUD,
     CASTING_IMPACT_POISON_DEATH,
-    CASTING_IMPACT_MORTAL_DANGER, // also Death Scythe
+    // Also Death Scythe.
+    CASTING_IMPACT_MORTAL_DANGER,
     CASTING_IMPACT_BAD_OMEN,
     CASTING_IMPACT_LIFE_NOURISH,
     CASTING_IMPACT_AQUA_SOCK,
@@ -79,7 +80,8 @@ typedef enum CASTING_IMPACT
     CASTING_IMPACT_PSY_LEECH,
     CASTING_IMPACT_BROIL,
     CASTING_IMPACT_MELTDOWN,
-    CASTING_IMPACT_HEAT_MIRAGE, // also Heat Flash
+    // Also Heat Flash.
+    CASTING_IMPACT_HEAT_MIRAGE,
     CASTING_IMPACT_BARRAGE,
     CASTING_IMPACT_UNUSED_MYSTIC_FLAME,
     CASTING_IMPACT_ACID_BATH,
@@ -90,7 +92,8 @@ typedef enum CASTING_IMPACT
     CASTING_IMPACT_CYCLONE_SLASH,
     CASTING_IMPACT_PSYPHON_SEAL,
     CASTING_IMPACT_ASURA,
-    CASTING_IMPACT_FORCIBLE_ARM, // also Grand Golem
+    // Also Grand Golem.
+    CASTING_IMPACT_FORCIBLE_ARM,
     CASTING_IMPACT_TRUNCHEON_FIST,
     CASTING_IMPACT_UNUSED_SEVERE_BLOW,
     CASTING_IMPACT_POWER_DRIVE,
@@ -122,162 +125,167 @@ typedef enum CASTING_IMPACT
     CASTING_IMPACT_QUICK_SLASH,
     CASTING_IMPACT_BOSCA_HIT,
     CASTING_IMPACT_MOTHER_EARTH,
-    CASTING_IMPACT_ROC,       // also Orc
-    CASTING_IMPACT_WILD_WOLF, // also Fatal Fang
-    CASTING_IMPACT_DINOX,     // also Power Bite
+    // Also Orc.
+    CASTING_IMPACT_ROC,
+    // Also Fatal Fang.
+    CASTING_IMPACT_WILD_WOLF,
+    // Also Power Bite.
+    CASTING_IMPACT_DINOX,
     CASTING_IMPACT_TERRIBLE_BITE,
     CASTING_IMPACT_CALL_ZOMBIE,
     CASTING_IMPACT_UNUSED_MERCURY_DJINNI
 } CASTING_IMPACT;
 
 // The Djinn's kinds come before this one, the first unleash's.
-#define CASTING_IMPACT_DJINN_KINDS           CASTING_IMPACT_TERRA_STRIKE
+#define CASTING_IMPACT_DJINN_KINDS          CASTING_IMPACT_TERRA_STRIKE
 
 // The impact orb's pictures, packed at half width, after the streak's.
-#define CASTING_IMPACT_ORB_PICTURES          (6 * PICTURE_BYTES(FIRE_STREAK))
+#define CASTING_IMPACT_ORB_PICTURES         (6 * PICTURE_BYTES(FIRE_STREAK))
 // The Djinni's picture, in the effect's pictures after the impact's own.
-#define CASTING_IMPACT_DJINNI_WIDTH          20
-#define CASTING_IMPACT_DJINNI_HEIGHT         40
-#define CASTING_IMPACT_DJINNI_PICTURE        15446
-#define CASTING_IMPACT_GATHER_TICKS          32 // ticks the sparks gather
-#define CASTING_IMPACT_SPARKS                64 // sparks in state->particles
+#define CASTING_IMPACT_DJINNI_WIDTH         20
+#define CASTING_IMPACT_DJINNI_HEIGHT        40
+#define CASTING_IMPACT_DJINNI_PICTURE       15446
+// Ticks the sparks gather.
+#define CASTING_IMPACT_GATHER_TICKS         32
+// Sparks in state->particles.
+#define CASTING_IMPACT_SPARKS               64
 // How far either side of the caster the gathering sparks' depth is clamped.
-#define CASTING_IMPACT_SPARK_DEPTH           60
+#define CASTING_IMPACT_SPARK_DEPTH          60
 // The impact pictures' particles, in the map cell buffer after the Djinni and Stun Jip's flame
 // band.
-#define CASTING_IMPACT_IMPACT_PARTICLES      ((PARTICLE *)(RamMapMetatileBuffer + 24576))
-#define CASTING_IMPACT_IMPACT_PARTICLE_COUNT 64
+#define CASTING_IMPACT_PARTICLES            ((PARTICLE *)(RamMapMetatileBuffer + 24576))
+#define CASTING_IMPACT_PARTICLE_COUNT       64
 // A spark scattered over the target's life at the least, counted down two a tick (the draw visits
 // each spark twice); it is drawn a mote size smaller for every CASTING_IMPACT_SPARK_SHRINK of life
 // lost.
-#define CASTING_IMPACT_SPARK_LIFE            32
-#define CASTING_IMPACT_SPARK_SHRINK          20
+#define CASTING_IMPACT_SPARK_LIFE           32
+#define CASTING_IMPACT_SPARK_SHRINK         20
 
 // Asura's sprite sheet: the masked swordsman with his sword low, then swung up, then the red
 // crescent his stroke leaves.
-#define ASURA_SHEET_LOW_WIDTH                80
-#define ASURA_SHEET_LOW_HEIGHT               96
-#define ASURA_SHEET_SWUNG_WIDTH              80
-#define ASURA_SHEET_SWUNG_HEIGHT             104
-#define ASURA_SHEET_CRESCENT_WIDTH           128
-#define ASURA_SHEET_CRESCENT_HEIGHT          91
-#define ASURA_SHEET_SWUNG                    PICTURE_BYTES(ASURA_SHEET_LOW)
-#define ASURA_SHEET_CRESCENT                 (ASURA_SHEET_SWUNG + PICTURE_BYTES(ASURA_SHEET_SWUNG))
+#define ASURA_SHEET_LOW_WIDTH               80
+#define ASURA_SHEET_LOW_HEIGHT              96
+#define ASURA_SHEET_SWUNG_WIDTH             80
+#define ASURA_SHEET_SWUNG_HEIGHT            104
+#define ASURA_SHEET_CRESCENT_WIDTH          128
+#define ASURA_SHEET_CRESCENT_HEIGHT         91
+#define ASURA_SHEET_SWUNG                   PICTURE_BYTES(ASURA_SHEET_LOW)
+#define ASURA_SHEET_CRESCENT                (ASURA_SHEET_SWUNG + PICTURE_BYTES(ASURA_SHEET_SWUNG))
 
 // RedCrescentSheetB, Asura's crescent fading in four pictures the width of the canvas.
-#define ASURA_CRESCENT_FADE_A_HEIGHT         91
-#define ASURA_CRESCENT_FADE_B_HEIGHT         59
-#define ASURA_CRESCENT_FADE_C_HEIGHT         29
-#define ASURA_CRESCENT_FADE_D_HEIGHT         26
-#define ASURA_CRESCENT_FADE_B                (CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT)
-#define ASURA_CRESCENT_FADE_C                (ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT)
-#define ASURA_CRESCENT_FADE_D                (ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT)
+#define ASURA_CRESCENT_FADE_A_HEIGHT        91
+#define ASURA_CRESCENT_FADE_B_HEIGHT        59
+#define ASURA_CRESCENT_FADE_C_HEIGHT        29
+#define ASURA_CRESCENT_FADE_D_HEIGHT        26
+#define ASURA_CRESCENT_FADE_B               (CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT)
+#define ASURA_CRESCENT_FADE_C               (ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT)
+#define ASURA_CRESCENT_FADE_D               (ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT)
 
 // Sarcophagus's sprite sheet: the coffin, then seven pictures of the ghost rising out of it, one
 // after another.
-#define SARCOPHAGUS_COFFIN_WIDTH             69
-#define SARCOPHAGUS_COFFIN_HEIGHT            96
-#define SARCOPHAGUS_GHOST_A                  PICTURE_BYTES(SARCOPHAGUS_COFFIN)
-#define SARCOPHAGUS_GHOST_A_WIDTH            59
-#define SARCOPHAGUS_GHOST_A_HEIGHT           24
-#define SARCOPHAGUS_GHOST_B                  (SARCOPHAGUS_GHOST_A + PICTURE_BYTES(SARCOPHAGUS_GHOST_A))
-#define SARCOPHAGUS_GHOST_B_WIDTH            70
-#define SARCOPHAGUS_GHOST_B_HEIGHT           27
-#define SARCOPHAGUS_GHOST_C                  (SARCOPHAGUS_GHOST_B + PICTURE_BYTES(SARCOPHAGUS_GHOST_B))
-#define SARCOPHAGUS_GHOST_C_WIDTH            84
-#define SARCOPHAGUS_GHOST_C_HEIGHT           55
-#define SARCOPHAGUS_GHOST_D                  (SARCOPHAGUS_GHOST_C + PICTURE_BYTES(SARCOPHAGUS_GHOST_C))
-#define SARCOPHAGUS_GHOST_D_WIDTH            75
-#define SARCOPHAGUS_GHOST_D_HEIGHT           57
-#define SARCOPHAGUS_GHOST_E                  (SARCOPHAGUS_GHOST_D + PICTURE_BYTES(SARCOPHAGUS_GHOST_D))
-#define SARCOPHAGUS_GHOST_E_WIDTH            67
-#define SARCOPHAGUS_GHOST_E_HEIGHT           86
-#define SARCOPHAGUS_GHOST_F                  (SARCOPHAGUS_GHOST_E + PICTURE_BYTES(SARCOPHAGUS_GHOST_E))
-#define SARCOPHAGUS_GHOST_F_WIDTH            50
-#define SARCOPHAGUS_GHOST_F_HEIGHT           65
-#define SARCOPHAGUS_GHOST_G                  (SARCOPHAGUS_GHOST_F + PICTURE_BYTES(SARCOPHAGUS_GHOST_F))
-#define SARCOPHAGUS_GHOST_G_WIDTH            48
-#define SARCOPHAGUS_GHOST_G_HEIGHT           29
+#define SARCOPHAGUS_COFFIN_WIDTH            69
+#define SARCOPHAGUS_COFFIN_HEIGHT           96
+#define SARCOPHAGUS_GHOST_A                 PICTURE_BYTES(SARCOPHAGUS_COFFIN)
+#define SARCOPHAGUS_GHOST_A_WIDTH           59
+#define SARCOPHAGUS_GHOST_A_HEIGHT          24
+#define SARCOPHAGUS_GHOST_B                 (SARCOPHAGUS_GHOST_A + PICTURE_BYTES(SARCOPHAGUS_GHOST_A))
+#define SARCOPHAGUS_GHOST_B_WIDTH           70
+#define SARCOPHAGUS_GHOST_B_HEIGHT          27
+#define SARCOPHAGUS_GHOST_C                 (SARCOPHAGUS_GHOST_B + PICTURE_BYTES(SARCOPHAGUS_GHOST_B))
+#define SARCOPHAGUS_GHOST_C_WIDTH           84
+#define SARCOPHAGUS_GHOST_C_HEIGHT          55
+#define SARCOPHAGUS_GHOST_D                 (SARCOPHAGUS_GHOST_C + PICTURE_BYTES(SARCOPHAGUS_GHOST_C))
+#define SARCOPHAGUS_GHOST_D_WIDTH           75
+#define SARCOPHAGUS_GHOST_D_HEIGHT          57
+#define SARCOPHAGUS_GHOST_E                 (SARCOPHAGUS_GHOST_D + PICTURE_BYTES(SARCOPHAGUS_GHOST_D))
+#define SARCOPHAGUS_GHOST_E_WIDTH           67
+#define SARCOPHAGUS_GHOST_E_HEIGHT          86
+#define SARCOPHAGUS_GHOST_F                 (SARCOPHAGUS_GHOST_E + PICTURE_BYTES(SARCOPHAGUS_GHOST_E))
+#define SARCOPHAGUS_GHOST_F_WIDTH           50
+#define SARCOPHAGUS_GHOST_F_HEIGHT          65
+#define SARCOPHAGUS_GHOST_G                 (SARCOPHAGUS_GHOST_F + PICTURE_BYTES(SARCOPHAGUS_GHOST_F))
+#define SARCOPHAGUS_GHOST_G_WIDTH           48
+#define SARCOPHAGUS_GHOST_G_HEIGHT          29
 
 // Terra Strike's rock spire at its tallest.
-#define ROCK_SPIRE_WIDTH                     32
-#define ROCK_SPIRE_HEIGHT                    96
+#define ROCK_SPIRE_WIDTH                    32
+#define ROCK_SPIRE_HEIGHT                   96
 // The flame Forcible Arm and Truncheon Fist drop.
-#define FALLING_FLAME_WIDTH                  32
-#define FALLING_FLAME_HEIGHT                 64
+#define FALLING_FLAME_WIDTH                 32
+#define FALLING_FLAME_HEIGHT                64
 // CloudPuffSheet: Chill's four puffs of cloud, each fainter than the last.
-#define CHILL_PUFF_WIDTH                     32
-#define CHILL_PUFF_HEIGHT                    64
-#define CHILL_PUFFS                          24 // puffs Chill sends up
+#define CHILL_PUFF_WIDTH                    32
+#define CHILL_PUFF_HEIGHT                   64
+#define CHILL_PUFFS                         24 // puffs Chill sends up
 // Bad Omen's skulls rise faster by the tick, the slowest by toFIXED(1) / 32 more a tick, written as
 // a shift of 1, and each of the next three twice as fast as the one before.
-#define BAD_OMEN_SKULL_LIFT_SHIFT            11
+#define BAD_OMEN_SKULL_LIFT_SHIFT           11
 // The level the canvas flashes to, three times, in Flash Edge.
-#define FLASH_EDGE_FLASH_LEVEL               47
+#define FLASH_EDGE_FLASH_LEVEL              47
 // How far Stun Jip's ring of fire and bands of flame and Armor Crush's rings of billows lean back.
-#define CASTING_IMPACT_RING_TILT             1000
+#define CASTING_IMPACT_RING_TILT            1000
 
 // ImpFaceSheet's 32x32 face, and the seven dimmer copies Wheeze makes after it.
-#define IMP_FACE_WIDTH                       32
-#define IMP_FACE_HEIGHT                      32
-#define IMP_FACE_FADES                       8
+#define IMP_FACE_WIDTH                      32
+#define IMP_FACE_HEIGHT                     32
+#define IMP_FACE_FADES                      8
 // How far Blitz's four bolts turn about the target each tick, about a 35th of a turn.
-#define BLITZ_BOLT_SPIN                      1848
+#define BLITZ_BOLT_SPIN                     1848
 // The Stun Bolt's four bolts, LightningBoltSheet's pictures centred in 32x128 textures after the
 // tornado's glints.
-#define STUN_BOLT_TEXTURE_WIDTH              32
-#define STUN_BOLT_TEXTURE_HEIGHT             128
-#define STUN_BOLT_TEXTURES                   GLINT_SET_BYTES
-#define STUN_BOLT_PICTURES                   4
+#define STUN_BOLT_TEXTURE_WIDTH             32
+#define STUN_BOLT_TEXTURE_HEIGHT            128
+#define STUN_BOLT_TEXTURES                  GLINT_SET_BYTES
+#define STUN_BOLT_PICTURES                  4
 // Hammersphere's ball: a 48x48 shaded circle mirrored into a 48x96 picture.
-#define HAMMERSPHERE_BALL                    2048
-#define HAMMERSPHERE_BALL_WIDTH              48
-#define HAMMERSPHERE_BALL_HEIGHT             96
+#define HAMMERSPHERE_BALL                   2048
+#define HAMMERSPHERE_BALL_WIDTH             48
+#define HAMMERSPHERE_BALL_HEIGHT            96
 
 // Where SmokeSheet is decoded in the effect's pictures.
-#define CASTING_IMPACT_SMOKE_PICTURES        6153
+#define CASTING_IMPACT_SMOKE_PICTURES       6153
 // Where FlashBurstSheet is decoded in the effect's pictures.
-#define CASTING_IMPACT_FLASH_BURST_PICTURES  3456
+#define CASTING_IMPACT_FLASH_BURST_PICTURES 3456
 // Where RuneSheet is decoded in the effect's pictures.
-#define CASTING_IMPACT_RUNE_PICTURES         4096
+#define CASTING_IMPACT_RUNE_PICTURES        4096
 // Where BoulderPicture is decoded in the effect's pictures: Mother Earth's boulder, 64 pixels
 // square.
-#define CASTING_IMPACT_BOULDER_PICTURES      8192
-#define BOULDER_PICTURE_SIZE                 64
+#define CASTING_IMPACT_BOULDER_PICTURES     8192
+#define BOULDER_PICTURE_SIZE                64
 // The shards Mother Earth's boulder breaks into.
-#define MOTHER_EARTH_SHARDS                  32
+#define MOTHER_EARTH_SHARDS                 32
 // Stun Jip's flame band, after the 128x128 fire ring.
-#define CASTING_IMPACT_FLAME_BAND            (128 * 128)
+#define CASTING_IMPACT_FLAME_BAND           (128 * 128)
 
 // The impact particles that carry the rising pictures: flash bursts, skulls or puffs of smoke.
-#define CASTING_IMPACT_RISING_PICTURES       16
+#define CASTING_IMPACT_RISING_PICTURES      16
 // The ticks a rising picture lives, and a flash burst, two to each picture.
-#define CASTING_IMPACT_RISING_LIFE           24
-#define CASTING_IMPACT_BURST_LIFE            12
+#define CASTING_IMPACT_RISING_LIFE          24
+#define CASTING_IMPACT_BURST_LIFE           12
 // Power Drive's fireballs, and the ticks each flies.
-#define POWER_DRIVE_FIREBALLS                16
-#define POWER_DRIVE_FIREBALL_LIFE            24
+#define POWER_DRIVE_FIREBALLS               16
+#define POWER_DRIVE_FIREBALL_LIFE           24
 // Terrible Bite's flash bursts; Dinox's are CASTING_IMPACT_RISING_PICTURES.
-#define TERRIBLE_BITE_BURSTS                 24
+#define TERRIBLE_BITE_BURSTS                24
 // Raiden's Wrath's pictures after its first, and Apocalypse's.
-#define RAIDENS_WRATH_PICTURES               10
-#define APOCALYPSE_PICTURES                  7
+#define RAIDENS_WRATH_PICTURES              10
+#define APOCALYPSE_PICTURES                 7
 // Raiden's Wrath's first picture, the warrior with his sword; Apocalypse's, the woman in green with
 // her ribbons.
-#define RAIDENS_WRATH_WARRIOR_WIDTH          96
-#define RAIDENS_WRATH_WARRIOR_HEIGHT         88
-#define APOCALYPSE_WOMAN_WIDTH               60
-#define APOCALYPSE_WOMAN_HEIGHT              95
+#define RAIDENS_WRATH_WARRIOR_WIDTH         96
+#define RAIDENS_WRATH_WARRIOR_HEIGHT        88
+#define APOCALYPSE_WOMAN_WIDTH              60
+#define APOCALYPSE_WOMAN_HEIGHT             95
 // The rows of Sarcophagus's coffin dissolving at once, the lowest the most.
-#define SARCOPHAGUS_DISSOLVE_ROWS            34
+#define SARCOPHAGUS_DISSOLVE_ROWS           34
 // Broil's ember streaks, and the motes in each streak's trail of Crucible Fire and Supernova.
-#define BROIL_STREAKS                        12
-#define CASTING_IMPACT_TRAIL_MOTES           12
+#define BROIL_STREAKS                       12
+#define CASTING_IMPACT_TRAIL_MOTES          12
 // Stun Bolt's bolts, each turning about the target: STUN_BOLT_COUNT are given a spin and a picture,
 // and the first STUN_BOLT_STRIKES strike, one starting each tick.
-#define STUN_BOLT_BOLTS                      ((PARTICLE *)(RamMapMetatileBuffer + 28160))
-#define STUN_BOLT_COUNT                      32
-#define STUN_BOLT_STRIKES                    20
+#define STUN_BOLT_BOLTS                     ((PARTICLE *)(RamMapMetatileBuffer + 28160))
+#define STUN_BOLT_COUNT                     32
+#define STUN_BOLT_STRIKES                   20
 
 // Gathers sparks around the caster, launches the Djinni and draws the impact on the first target.
 //
@@ -321,7 +329,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
     Sint32              *vector;
 
     pictures        = RamMapMetatileBuffer;
-    impactParticles = CASTING_IMPACT_IMPACT_PARTICLES;
+    impactParticles = CASTING_IMPACT_PARTICLES;
     state           = RamHeapSlots->battleEffect;
     canvas          = RamHeapSlots->battleCanvas;
     camera          = RamHeapSlots->cameraState;
@@ -1013,7 +1021,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         }
         else if (kind == CASTING_IMPACT_POWER_DRIVE)
         {
-            for (i = 0; i != CASTING_IMPACT_IMPACT_PARTICLE_COUNT; i++)
+            for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++)
             {
                 PARTICLE *fireball;
 
@@ -1037,7 +1045,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             else
                 height = toFIXED(20);
             p = impactParticles;
-            for (i = 0; i != CASTING_IMPACT_IMPACT_PARTICLE_COUNT; i++, p++)
+            for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++, p++)
             {
                 SET_POSITION(p, targetObject->x, height, targetObject->z);
                 if (kind == CASTING_IMPACT_SCORCH || kind == CASTING_IMPACT_BARRAGE)
@@ -1378,7 +1386,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     PARTICLE *p;
 
                     p = impactParticles;
-                    for (i = 0; i != CASTING_IMPACT_IMPACT_PARTICLE_COUNT; i++, p++)
+                    for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++, p++)
                     {
                         SET_POSITION(p, targetObject->x, toFIXED(20), targetObject->z);
                         p->velocityX = ((syRandom() & 255) - 128) << 10;
@@ -1399,7 +1407,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     casterObject = btObjectGetStub(action->user)->object;
                     half         = btUnitGetEffectHeightStub(action->user) / 2;
                     slot         = kind == CASTING_IMPACT_FLARE_BURST;
-                    for (i = 0; i != CASTING_IMPACT_IMPACT_PARTICLE_COUNT / 2; i++, p++)
+                    for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT / 2; i++, p++)
                     {
                         if (p->variant >= 0)
                         {
@@ -2325,7 +2333,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     PARTICLE *p;
 
                     p = impactParticles;
-                    for (i = 0; i != CASTING_IMPACT_IMPACT_PARTICLE_COUNT; i++, p++)
+                    for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++, p++)
                     {
                         SET_POSITION(p, (syRandom() & 127) + 32, 0, 0);
                         p->velocityX = syRandom() & TRIG_ANGLE_MASK;
@@ -2336,10 +2344,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     // line, so the target's last flinch, when its radius runs out, comes with no
                     // chip on it. XXX (no evidence): whether its radius was meant, as 159 is the
                     // largest the others draw (32 + 127); only the author's intent would say.
-                    impactParticles[CASTING_IMPACT_IMPACT_PARTICLE_COUNT - 1].y = 159;
+                    impactParticles[CASTING_IMPACT_PARTICLE_COUNT - 1].y = 159;
                 }
                 p = impactParticles;
-                for (i = 0; i != CASTING_IMPACT_IMPACT_PARTICLE_COUNT; i++, p++)
+                for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++, p++)
                 {
                     if (p->x >= 0 && frame >= i / 2)
                     {
@@ -2359,8 +2367,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                                     8,
                                     8);
                         p->x -= 6;
-                        if (p->x < 0
-                            && ((i & 7) == 0 || i == CASTING_IMPACT_IMPACT_PARTICLE_COUNT - 1))
+                        if (p->x < 0 && ((i & 7) == 0 || i == CASTING_IMPACT_PARTICLE_COUNT - 1))
                         {
                             sySoundPlayStub(SE_IMPACT);
                             btEffectTintBattler(
@@ -2920,7 +2927,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     {
                         PARTICLE *p;
 
-                        for (i = 0; i != CASTING_IMPACT_IMPACT_PARTICLE_COUNT; i++)
+                        for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++)
                         {
                             PARTICLE *p;
 
@@ -2932,7 +2939,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     }
                     if (frame > 4)
                     {
-                        for (i = 0; i != CASTING_IMPACT_IMPACT_PARTICLE_COUNT; i++)
+                        for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++)
                         {
                             PARTICLE *p;
                             Sint32    k;
@@ -3150,7 +3157,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             {
                 // Imp faces rise and fade.
                 p = impactParticles;
-                for (i = 0; i != CASTING_IMPACT_IMPACT_PARTICLE_COUNT / 2; i++, p++)
+                for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT / 2; i++, p++)
                 {
                     if (frame >= i / 2 + 4 && p->variant < CASTING_IMPACT_RISING_LIFE)
                     {
@@ -3256,7 +3263,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 if (frame == 8)
                     sySoundPlayStub(SE_CURSE);
                 p = impactParticles;
-                for (i = 0; i != CASTING_IMPACT_IMPACT_PARTICLE_COUNT / 2; i++, p++)
+                for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT / 2; i++, p++)
                 {
                     if (frame >= i / 2 + 4)
                     {
@@ -3511,8 +3518,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
 #undef CASTING_IMPACT_GATHER_TICKS
 #undef CASTING_IMPACT_SPARKS
 #undef CASTING_IMPACT_SPARK_DEPTH
-#undef CASTING_IMPACT_IMPACT_PARTICLES
-#undef CASTING_IMPACT_IMPACT_PARTICLE_COUNT
+#undef CASTING_IMPACT_PARTICLES
+#undef CASTING_IMPACT_PARTICLE_COUNT
 #undef CASTING_IMPACT_SPARK_LIFE
 #undef CASTING_IMPACT_SPARK_SHRINK
 #undef ASURA_SHEET_LOW_WIDTH

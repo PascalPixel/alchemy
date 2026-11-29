@@ -326,12 +326,10 @@ void mnRunSelectionHook(void)
 typedef struct SELECTION_STATE
 {
     Uint8   unusedBeforeFirst[70];
-    // Nonzero when firstResource is a VRAM cache entry to free on release.
-    Uint16  firstActive;
-    Uint16  firstResource; // a VRAM cache entry
+    Uint16  firstActive;    // nonzero when firstResource is a VRAM cache entry to free on release
+    Uint16  firstResource;  // a VRAM cache entry
     Uint8   unusedBetweenResources[850 - 74];
-    // Nonzero when secondResource is a VRAM cache entry to free on release.
-    Uint16  secondActive;
+    Uint16  secondActive;   // nonzero when secondResource is a VRAM cache entry to free on release
     Uint16  secondResource; // a VRAM cache entry
     Uint8   unusedBeforeWindow[4084 - 854];
     WINDOW *window;         // closed, and waited for, on release

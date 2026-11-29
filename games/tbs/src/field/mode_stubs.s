@@ -1,200 +1,200 @@
 @ Sounds, field Psynergy, actors and field effect lifecycles.
 	.include "games/tbs/include/edition.inc"
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsOverworld
 StubsOverworld:
-	stub fdModeRunStub, fdModeRun
-	stub gmMainRoutineRunStub, gmMainRoutineRun
-	stub fdScriptWaitStub, fdScriptWait
-	stub fdScriptStartStub, fdScriptStart
-	stub fdScriptEndStub, fdScriptEnd
+	export_stub fdModeRun
+	export_stub gmMainRoutineRun
+	export_stub fdScriptWait
+	export_stub fdScriptStart
+	export_stub fdScriptEnd
 	unnamed_stub fdScriptRunActorUpdateAndWait
-	stub fdScriptAppendActorPlacementsStub, fdScriptAppendActorPlacements
-	stub fdAssignViewFlagsStub, fdAssignViewFlags
-	stub fdScriptSetCuesStub, fdScriptSetCues
-	stub fdScriptAddPartyMemberStub, fdScriptAddPartyMember
-	stub fdScriptAddPartyMemberPairStub, fdScriptAddPartyMemberPair
-	stub fdPartyRemoveMemberRestoredStub, fdPartyRemoveMemberRestored
-	stub fdPartyInventoryGiveItemStub, fdPartyInventoryGiveItem
+	export_stub fdScriptAppendActorPlacements
+	export_stub fdAssignViewFlags
+	export_stub fdScriptSetCues
+	export_stub fdScriptAddPartyMember
+	export_stub fdScriptAddPartyMemberPair
+	export_stub fdPartyRemoveMemberRestored
+	export_stub fdPartyInventoryGiveItem
 	unnamed_stub fdInventoryTryAddAndReturnMember
-	stub fdScriptAskYesNoWithActorAnimationStub, fdScriptAskYesNoWithActorAnimation
-	stub fdPartyLearnAbilityStub, fdPartyLearnAbility
-	stub fdActorGetByIdStub, fdActorGetById
-	stub fdActorReleaseByIdStub, fdActorReleaseById
-	stub fdActorSetSpeedParamsStub, fdActorSetSpeedParams
-	stub fdActorSetMovementTypeByIdStub, fdActorSetMovementTypeById
-	stub fdActorWaitForScriptEndByIdStub, fdActorWaitForScriptEndById
-	stub fdActorStopStub, fdActorStop
-	stub fdActorSetMovementTypeAndWaitByIdStub, fdActorSetMovementTypeAndWaitById
-	stub fdActorSetDestinationByIdStub, fdActorSetDestinationById
-	stub fdActorMoveToAndWaitByIdStub, fdActorMoveToAndWaitById
-	stub fdActorWalkToByIdStub, fdActorWalkToById
-	stub fdActorWalkToAndWaitByIdStub, fdActorWalkToAndWaitById
-	stub fdActorCenterOnColumnStub, fdActorCenterOnColumn
-	stub fdActorSetDestinationOffsetByIdStub, fdActorSetDestinationOffsetById
-	stub fdActorWaitForMoveByIdStub, fdActorWaitForMoveById
-	stub fdActorSetHorizontalPosWithTerrainStub, fdActorSetHorizontalPosWithTerrain
+	export_stub fdScriptAskYesNoWithActorAnimation
+	export_stub fdPartyLearnAbility
+	export_stub fdActorGetById
+	export_stub fdActorReleaseById
+	export_stub fdActorSetSpeedParams
+	export_stub fdActorSetMovementTypeById
+	export_stub fdActorWaitForScriptEndById
+	export_stub fdActorStop
+	export_stub fdActorSetMovementTypeAndWaitById
+	export_stub fdActorSetDestinationById
+	export_stub fdActorMoveToAndWaitById
+	export_stub fdActorWalkToById
+	export_stub fdActorWalkToAndWaitById
+	export_stub fdActorCenterOnColumn
+	export_stub fdActorSetDestinationOffsetById
+	export_stub fdActorWaitForMoveById
+	export_stub fdActorSetHorizontalPosWithTerrain
 	unnamed_stub fdActorSetPosWithTerrain
-	stub fdActorSetAnimationByIdStub, fdActorSetAnimationById
-	stub fdActorSetAnimationSpeedByIdStub, fdActorSetAnimationSpeedById
-	stub fdActorSetAnimationAndWaitStub, fdActorSetAnimationAndWait
-	stub fdActorWaitForAnimationChangeStub, fdActorWaitForAnimationChange
+	export_stub fdActorSetAnimationById
+	export_stub fdActorSetAnimationSpeedById
+	export_stub fdActorSetAnimationAndWait
+	export_stub fdActorWaitForAnimationChange
 	unnamed_stub fdActorNoOperation
-	stub fdActorJumpStub, fdActorJump
-	stub fdActorStartRepeatedMotionStub, fdActorStartRepeatedMotion
-	stub fdActorRunRepeatedMotionStub, fdActorRunRepeatedMotion
-	stub fdActorJumpDownLedgeStub, fdActorJumpDownLedge
-	stub fdActorFaceActorByIdStub, fdActorFaceActorById
-	stub fdActorTurnToFaceEachOtherStub, fdActorTurnToFaceEachOther
-	stub fdActorConfigureSpriteColorStub, fdActorConfigureSpriteColor
-	stub fdActorSetSpriteColorStub, fdActorSetSpriteColor
-	stub fdActorWatchAndStartScriptStub, fdActorWatchAndStartScript
-	stub fdScriptSetMessageIdStub, fdScriptSetMessageId
-	stub fdMessageShowAtActorStub, fdMessageShowAtActor
-	stub fdScriptShowMessageAndWaitStub, fdScriptShowMessageAndWait
-	stub fdScriptShowMessageThenWaitStub, fdScriptShowMessageThenWait
-	stub fdScriptAskYesNoAndShowResponseStub, fdScriptAskYesNoAndShowResponse
+	export_stub fdActorJump
+	export_stub fdActorStartRepeatedMotion
+	export_stub fdActorRunRepeatedMotion
+	export_stub fdActorJumpDownLedge
+	export_stub fdActorFaceActorById
+	export_stub fdActorTurnToFaceEachOther
+	export_stub fdActorConfigureSpriteColor
+	export_stub fdActorSetSpriteColor
+	export_stub fdActorWatchAndStartScript
+	export_stub fdScriptSetMessageId
+	export_stub fdMessageShowAtActor
+	export_stub fdScriptShowMessageAndWait
+	export_stub fdScriptShowMessageThenWait
+	export_stub fdScriptAskYesNoAndShowResponse
 	unnamed_stub fdScriptNoOperationCallback
 	unnamed_stub fdScriptShowSpeakerMessage
 	unnamed_stub fdScriptForwardShowMessageAtPos
 	unnamed_stub fdScriptShowMessageAtPos
-	stub fdActorFaceDirectionByIdStub, fdActorFaceDirectionById
+	export_stub fdActorFaceDirectionById
 	unnamed_stub fdActorClearDestinationAndStand
 	unnamed_stub fdActorClosePortrait
-	stub fdScriptShowTwoMessagesAndWaitStub, fdScriptShowTwoMessagesAndWait
-	stub fdMessageSetVoiceFromActorStub, fdMessageSetVoiceFromActor
-	stub fdActorSetSpritePriorityStub, fdActorSetSpritePriority
-	stub fdActorShowEmoteByIdStub, fdActorShowEmoteById
-	stub fdEffectSetAttachedStub, fdEffectSetAttached
-	stub fdActorCopyGraphicsStub, fdActorCopyGraphics
-	stub fdCameraFollowActorStub, fdCameraFollowActor
-	stub fdCameraSetSpeedParamsStub, fdCameraSetSpeedParams
-	stub fdCameraMoveWithinMapBoundsStub, fdCameraMoveWithinMapBounds
-	stub fdCameraWaitForArrivalStub, fdCameraWaitForArrival
-	stub fdCameraMoveToActorByIdStub, fdCameraMoveToActorById
-	stub fdCameraGetActorStub, fdCameraGetActor
-	stub fdMapGridSetCameraBoundsStub, fdMapGridSetCameraBounds
-	stub fdScriptSetDestinationStub, fdScriptSetDestination
+	export_stub fdScriptShowTwoMessagesAndWait
+	export_stub fdMessageSetVoiceFromActor
+	export_stub fdActorSetSpritePriority
+	export_stub fdActorShowEmoteById
+	export_stub fdEffectSetAttached
+	export_stub fdActorCopyGraphics
+	export_stub fdCameraFollowActor
+	export_stub fdCameraSetSpeedParams
+	export_stub fdCameraMoveWithinMapBounds
+	export_stub fdCameraWaitForArrival
+	export_stub fdCameraMoveToActorById
+	export_stub fdCameraGetActor
+	export_stub fdMapGridSetCameraBounds
+	export_stub fdScriptSetDestination
 	unnamed_stub fdScriptSetRestartPoint
-	stub fdScriptSetExitRequestStub, fdScriptSetExitRequest
-	stub fdRequestBattleFromEncounterTableStub, fdRequestBattleFromEncounterTable
-	stub fdRequestDjinnBattleStub, fdRequestDjinnBattle
-	stub fdScriptSetAfterBattleDestinationStub, fdScriptSetAfterBattleDestination
-	stub fdScriptSetDefeatDestinationStub, fdScriptSetDefeatDestination
-	stub fdScriptLeaveForStub, fdScriptLeaveFor
-	stub fdActorGetScreenPosStub, fdActorGetScreenPos
-	stub fdActorGetCueMetatileAheadOfCurrentStub, fdActorGetCueMetatileAheadOfCurrent
-	stub fdPartyGetCharacterSpriteStub, fdPartyGetCharacterSprite
+	export_stub fdScriptSetExitRequest
+	export_stub fdRequestBattleFromEncounterTable
+	export_stub fdRequestDjinnBattle
+	export_stub fdScriptSetAfterBattleDestination
+	export_stub fdScriptSetDefeatDestination
+	export_stub fdScriptLeaveFor
+	export_stub fdActorGetScreenPos
+	export_stub fdActorGetCueMetatileAheadOfCurrent
+	export_stub fdPartyGetCharacterSprite
 	unnamed_stub fdPsynergySteerPushedTarget
 	unnamed_stub fdPsynergyStartCloak
-	stub fdTryJumpForwardStub, fdTryJumpForward
-	stub fdClimbDownStub, fdClimbDown
-	stub fdClimbUpStub, fdClimbUp
-	stub fdLeaderStopMovingStub, fdLeaderStopMoving
-	stub fdWeatherStartRainStub, fdWeatherStartRain
-	stub fdWeatherStartLightningStub, fdWeatherStartLightning
-	stub fdWeatherStopLightningStub, fdWeatherStopLightning
-	stub fdWeatherLastLightningStub, fdWeatherLastLightning
-	stub fdWeatherResumeLightningStub, fdWeatherResumeLightning
-	stub fdWeatherStartLightningFlashStub, fdWeatherStartLightningFlash
+	export_stub fdTryJumpForward
+	export_stub fdClimbDown
+	export_stub fdClimbUp
+	export_stub fdLeaderStopMoving
+	export_stub fdWeatherStartRain
+	export_stub fdWeatherStartLightning
+	export_stub fdWeatherStopLightning
+	export_stub fdWeatherLastLightning
+	export_stub fdWeatherResumeLightning
+	export_stub fdWeatherStartLightningFlash
 	unnamed_stub fdMotesStart
-	stub fdEffectInitSparklesStub, fdEffectInitSparkles
-	stub fdScreenTransitionStartHeldWindowStub, fdScreenTransitionStartHeldWindow
+	export_stub fdEffectInitSparkles
+	export_stub fdScreenTransitionStartHeldWindow
 	unnamed_stub fdScreenTransitionStartDissolveHeld
 	unnamed_stub fdScreenTransitionStart
 	unnamed_stub fdScreenTransitionFinish
 	unnamed_stub fdScreenTransitionHideBackgrounds
 	unnamed_stub fdPaletteFadeInit
-	stub fdPaletteFadeSetTargetStub, fdPaletteFadeSetTarget
-	stub fdPaletteFadeSetSourceStub, fdPaletteFadeSetSource
+	export_stub fdPaletteFadeSetTarget
+	export_stub fdPaletteFadeSetSource
 	unnamed_stub fdPaletteFadeCalculateSteps
-	stub fdPaletteFadeStartInterpolationStub, fdPaletteFadeStartInterpolation
+	export_stub fdPaletteFadeStartInterpolation
 	unnamed_stub fdPaletteFadeRelease
 	unnamed_stub fdPaletteFadeSetBackdrop
-	stub fdScriptStartScreenTransitionStub, fdScriptStartScreenTransition
-	stub fdScriptFinishScreenTransitionStub, fdScriptFinishScreenTransition
-	stub fdScriptWaitTransitionTicksStub, fdScriptWaitTransitionTicks
-	stub scLineScrollInitWaveStub, scLineScrollInitWave
-	stub fdLineScrollStopStub, fdLineScrollStop
-	stub fdChestOpenAndShowItemStub, fdChestOpenAndShowItem
-	stub fdItemDisplayShowPictureStub, fdItemDisplayShowPicture
-	stub fdItemDisplayShowItemStub, fdItemDisplayShowItem
+	export_stub fdScriptStartScreenTransition
+	export_stub fdScriptFinishScreenTransition
+	export_stub fdScriptWaitTransitionTicks
+	export_stub scLineScrollInitWave
+	export_stub fdLineScrollStop
+	export_stub fdChestOpenAndShowItem
+	export_stub fdItemDisplayShowPicture
+	export_stub fdItemDisplayShowItem
 	unnamed_stub fdTreasureSpotGetActor
 	unnamed_stub fdTreasureSpotOpenChest
 	unnamed_stub fdTreasureSpotCloseChest
 	unnamed_stub fdTreasureSpotShowOpened
-	stub fdTreasureSpotSetActorPosStub, fdTreasureSpotSetActorPos
+	export_stub fdTreasureSpotSetActorPos
 	unnamed_stub fdTreasureSpotHide
-	stub fdTreasureSpotMoveLeaderAwayStub, fdTreasureSpotMoveLeaderAway
-	stub fdWorldMapFreezeStub, fdWorldMapFreeze
-	stub fdWorldMapUnfreezeStub, fdWorldMapUnfreeze
+	export_stub fdTreasureSpotMoveLeaderAway
+	export_stub fdWorldMapFreeze
+	export_stub fdWorldMapUnfreeze
 	unnamed_stub fdActorResetForLeader
 	unnamed_stub fdScriptSpawnActorPlacements
 	unnamed_stub fdActorReleaseAtIndex
-	stub fdActorLookupStub, fdActorLookup
-	stub fdEffectStartGroundMaskStub, fdEffectStartGroundMask
+	export_stub fdActorLookup
+	export_stub fdEffectStartGroundMask
 	unnamed_stub fdGroundMaskSuspend
 	unnamed_stub fdGroundMaskResume
-	stub fdPsynergyRunHandlerStub, fdPsynergyRunHandler
-	stub fdPsynergyLoadResourcesStub, fdPsynergyLoadResources
-	stub fdPsynergySetupActorPairStub, fdPsynergySetupActorPair
-	stub fdPsynergyStopCasterUpdateStub, fdPsynergyStopCasterUpdate
-	stub fdPsynergyEndStub, fdPsynergyEnd
-	stub fdPsynergyStartCastStub, fdPsynergyStartCast
+	export_stub fdPsynergyRunHandler
+	export_stub fdPsynergyLoadResources
+	export_stub fdPsynergySetupActorPair
+	export_stub fdPsynergyStopCasterUpdate
+	export_stub fdPsynergyEnd
+	export_stub fdPsynergyStartCast
 	unnamed_stub fdPsynergyFadeToCastColor
 	unnamed_stub fdPsynergyFadeFromCastColor
-	stub fdEndBusyAndRevealStub, fdEndBusyAndReveal
-	stub fdPsynergyStartMindReadWaveStub, fdPsynergyStartMindReadWave
-	stub fdPsynergyStopMindReadWaveStub, fdPsynergyStopMindReadWave
+	export_stub fdEndBusyAndReveal
+	export_stub fdPsynergyStartMindReadWave
+	export_stub fdPsynergyStopMindReadWave
 	unnamed_stub fdPsynergyGreyMindReadPalette
-	stub fdPsynergyRestoreMindReadPaletteStub, fdPsynergyRestoreMindReadPalette
-	stub fdHasPsynergyCueStub, fdHasPsynergyCue
-	stub fdHasItemCueStub, fdHasItemCue
-	stub fdSpriteShareVRAMCacheEntryStub, fdSpriteShareVRAMCacheEntry
-	stub fdBattleBackgroundGetSelectedStub, fdBattleBackgroundGetSelected
+	export_stub fdPsynergyRestoreMindReadPalette
+	export_stub fdHasPsynergyCue
+	export_stub fdHasItemCue
+	export_stub fdSpriteShareVRAMCacheEntry
+	export_stub fdBattleBackgroundGetSelected
 	unnamed_stub fdEffectSpawnMoveHand
 	unnamed_stub fdEffectGrowHandAndWait
 	unnamed_stub fdEffectBurstHand
-	stub fdPartyAddPpStub, fdPartyAddPp
+	export_stub fdPartyAddPp
 	unnamed_stub fdPartyAddHp
 	unnamed_stub fdVRAMCacheCountFreeBlocks
-	stub fdYesNoAskStub, fdYesNoAsk
+	export_stub fdYesNoAsk
 	unnamed_stub fdEncounterGetFormationAtSlot
 	unnamed_stub fdEncounterGetDjinnFormation
-	stub gmPlayMusicStub, gmPlayMusic
-	stub fdDjinnJoinPartyStub, fdDjinnJoinParty
-	stub fdParticleUpdateStub, fdParticleUpdate
-	stub fdParticleHasPendingTargetStub, fdParticleHasPendingTarget
-	stub fdParticleSetPosStub, fdParticleSetPos
-	stub fdParticleSetAnimationStub, fdParticleSetAnimation
-	stub fdParticleSetCallbackStub, fdParticleSetCallback
-	stub fdParticleInitStub, fdParticleInit
-	stub fdEffectClearOwnedSlotStub, fdEffectClearOwnedSlot
-	stub fdCameraWorldToScreenStub, fdCameraWorldToScreen
-	stub fdSpeakerGetVoiceStub, fdSpeakerGetVoice
-	stub fdPartyClearUnusableShortcutsStub, fdPartyClearUnusableShortcuts
-	stub fdEffectInitSlotsStub, fdEffectInitSlots
-	stub fdEffectReleaseSlotsStub, fdEffectReleaseSlots
+	export_stub gmPlayMusic
+	export_stub fdDjinnJoinParty
+	export_stub fdParticleUpdate
+	export_stub fdParticleHasPendingTarget
+	export_stub fdParticleSetPos
+	export_stub fdParticleSetAnimation
+	export_stub fdParticleSetCallback
+	export_stub fdParticleInit
+	export_stub fdEffectClearOwnedSlot
+	export_stub fdCameraWorldToScreen
+	export_stub fdSpeakerGetVoice
+	export_stub fdPartyClearUnusableShortcuts
+	export_stub fdEffectInitSlots
+	export_stub fdEffectReleaseSlots
 	unnamed_stub fdActorClearOutOfBounds
 	unnamed_stub fdActorRespawn
-	stub fdActorLaunchFromLeaderStub, fdActorLaunchFromLeader
-	stub fdActorWalkByByIdStub, fdActorWalkByById
-	stub fdActorWalkByAndWaitByIdStub, fdActorWalkByAndWaitById
-	stub fdActorWatchAndSetScriptStub, fdActorWatchAndSetScript
-	stub fdPsynergyHaltActorStub, fdPsynergyHaltActor
+	export_stub fdActorLaunchFromLeader
+	export_stub fdActorWalkByById
+	export_stub fdActorWalkByAndWaitById
+	export_stub fdActorWatchAndSetScript
+	export_stub fdPsynergyHaltActor
 	unnamed_stub fdPsynergyResumeHaltedActor
 	unnamed_stub fdActorFindBySprite
 	unnamed_stub fdActorGetSpriteById
-	stub fdActorSnapshotStub, fdActorSnapshot
-	stub fdActorRestoreStub, fdActorRestore
-	stub fdWorldMapStartZoomStub, fdWorldMapStartZoom
-	stub fdScriptWaitForZoomTransitionStub, fdScriptWaitForZoomTransition
-	stub fdAreaGetNameIndexStub, fdAreaGetNameIndex
-	stub fdActorSetMovementTypeStub, fdActorSetMovementType
-	stub fdQueueMusicStub, fdQueueMusic
-	stub fdPlayQueuedMusicStub, fdPlayQueuedMusic
-	stub fdPartyGetCharacterSpriteForChildhoodStub, fdPartyGetCharacterSpriteForChildhood
+	export_stub fdActorSnapshot
+	export_stub fdActorRestore
+	export_stub fdWorldMapStartZoom
+	export_stub fdScriptWaitForZoomTransition
+	export_stub fdAreaGetNameIndex
+	export_stub fdActorSetMovementType
+	export_stub fdQueueMusic
+	export_stub fdPlayQueuedMusic
+	export_stub fdPartyGetCharacterSpriteForChildhood
 	@ German, French, Spanish and Italian
 	.if FIELD_MENU_STOPS_REVEAL_SPARKLES
-	stub fdEffectReleaseRevealSparklesStub, fdEffectReleaseRevealSparkles
+	export_stub fdEffectReleaseRevealSparkles
 	.endif

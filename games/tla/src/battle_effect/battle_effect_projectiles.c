@@ -508,9 +508,12 @@ void btEffectRunChillBreath(BATTLE_EFFECT_PARM *args)
 // The particle buffer at the map cell buffer: flashes from 0, sparks from 100, the smoke trails
 // from 512, the falling-streak particles from 960.
 #define PROJECTILE_VOLLEY_PARTICLE_COUNT PARTICLE_POOL_COUNT
-#define PROJECTILE_VOLLEY_FIRST_SPARK    100 // the first spark in PARTICLES
-#define PROJECTILE_VOLLEY_FIRST_TRAIL    512 // the first trail in PARTICLES
-#define PROJECTILE_VOLLEY_FIRST_STREAK   960 // the first streak in PARTICLES
+// The first spark in PARTICLES.
+#define PROJECTILE_VOLLEY_FIRST_SPARK    100
+// The first trail in PARTICLES.
+#define PROJECTILE_VOLLEY_FIRST_TRAIL    512
+// The first streak in PARTICLES.
+#define PROJECTILE_VOLLEY_FIRST_STREAK   960
 #define PROJECTILE_VOLLEY_STREAKS                                                                  \
     (PROJECTILE_VOLLEY_PARTICLE_COUNT - PROJECTILE_VOLLEY_FIRST_STREAK)
 // The stings' short streak, then what each draws where it lands: Poison Sting's smoke, Stun Sting's

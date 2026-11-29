@@ -27,7 +27,8 @@ typedef struct SCRIPT_OPERANDS
     Uint32 scaleX;
     Uint32 scaleY;
     Uint16 radius;
-    Uint8  unusedAfterRadius[2]; // no code names them
+    // No code names them.
+    Uint8  unusedAfterRadius[2];
     Uint32 velocityX;
     Uint32 velocityY;
     Uint32 velocityZ;
@@ -40,18 +41,23 @@ typedef struct SCRIPT_OPERANDS
     Uint32 gravity;
     Uint32 sceneWord;
     Uint32 sprite;
-    Uint8  spriteStorageKind; // ACTOR.spriteStorageKind
+    // ACTOR.spriteStorageKind.
+    Uint8  spriteStorageKind;
     Uint8  motionFlags;
     Uint8  arrivalAxis;
-    Uint8  conditionResult;   // the last test; every compare sets it
+    // The last test; every compare sets it.
+    Uint8  conditionResult;
     Uint8  snapToTarget;
     Uint8  collisionFlags;
     Uint8  steeringFlags;
     Uint8  paused;
     Uint8  retainSpriteCache;
-    Uint8  repeatCount; // the SC_LOOP count
-    Sint16 wait;        // SC_WAIT's ticks left
-    Uint8  refused;     // ACTOR.refused, the blocked ticks
+    // The SC_LOOP count.
+    Uint8  repeatCount;
+    // SC_WAIT's ticks left.
+    Sint16 wait;
+    // ACTOR.refused, the blocked ticks.
+    Uint8  refused;
     Uint8  frozen;
     Uint8  sceneCount;
     Uint8  sceneByte;

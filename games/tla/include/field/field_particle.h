@@ -18,36 +18,33 @@ typedef void (*EFFECT_CALLBACK)(struct FIELD_PARTICLE *);
 // scale and heading, and its per-tick callback.
 typedef struct FIELD_PARTICLE
 {
-    void           *sprite;        // the sprite it draws (SPR), released with it
-    FIXED           x;             // 16.16 fixed-point pixels
-    FIXED           z;             // 16.16 fixed-point pixels
-    FIXED           targetX;       // 16.16 fixed-point pixels; EFFECT_NO_TARGET at rest
-    FIXED           targetZ;       // 16.16 fixed-point pixels; EFFECT_NO_TARGET at rest
-    FIXED           originX;       // 16.16 fixed-point pixels
-    FIXED           originZ;       // 16.16 fixed-point pixels
-    FIXED           speed;         // 16.16 fixed-point pixels per tick
-    FIXED           speedMax;      // 16.16 fixed-point pixels per tick
-    FIXED           acceleration;  // 16.16 fixed-point pixels per tick, each tick
-    FIXED           scaleX;        // 16.16 fixed point, toFIXED(1) full size
-    FIXED           scaleY;        // 16.16 fixed point, toFIXED(1) full size
-    Uint16          heading;       // 1/65536 turns
-    Sint16          turnStepMax;   // 1/65536 turns a tick
-    EFFECT_CALLBACK callback;      // run each tick once callbackDelay is 0
-    Uint16          age;           // ticks
-    Sint16          callbackDelay; // ticks
-    Sint16          orbitRadius;   // pixels
-    Sint16          orbitAngle;    // 1/32 turns
-    Sint8           state;         // the callback's own step
-    Sint8           stopAtTarget;  // nonzero: lands on the target within 8 pixels
-    // Nonzero turns it toward the target at most turnStepMax a tick; zero faces it straight at the
-    // target.
-    Sint8           turnStepLimited;
-    // nonzero: fdParticleUpdateMotion moves it each tick
-    Sint8           updateMotion;
-    Sint8           render;      // nonzero: drawn each tick
-    Sint8           active;      // nonzero while the slot is in use
-    Uint8           randomValue; // not read by name
-    Uint8           flags;       // FIELD_PARTICLE_LIFTED_BY_Z
+    void           *sprite;          // the sprite it draws (SPR), released with it
+    FIXED           x;               // 16.16 fixed-point pixels
+    FIXED           z;               // 16.16 fixed-point pixels
+    FIXED           targetX;         // 16.16 fixed-point pixels; EFFECT_NO_TARGET at rest
+    FIXED           targetZ;         // 16.16 fixed-point pixels; EFFECT_NO_TARGET at rest
+    FIXED           originX;         // 16.16 fixed-point pixels
+    FIXED           originZ;         // 16.16 fixed-point pixels
+    FIXED           speed;           // 16.16 fixed-point pixels per tick
+    FIXED           speedMax;        // 16.16 fixed-point pixels per tick
+    FIXED           acceleration;    // 16.16 fixed-point pixels per tick, each tick
+    FIXED           scaleX;          // 16.16 fixed point, toFIXED(1) full size
+    FIXED           scaleY;          // 16.16 fixed point, toFIXED(1) full size
+    Uint16          heading;         // 1/65536 turns
+    Sint16          turnStepMax;     // 1/65536 turns a tick
+    EFFECT_CALLBACK callback;        // run each tick once callbackDelay is 0
+    Uint16          age;             // ticks
+    Sint16          callbackDelay;   // ticks
+    Sint16          orbitRadius;     // pixels
+    Sint16          orbitAngle;      // 1/32 turns
+    Sint8           state;           // the callback's own step
+    Sint8           stopAtTarget;    // nonzero: lands on the target within 8 pixels
+    Sint8           turnStepLimited; // nonzero: turns <= turnStepMax/tick; 0: faces target directly
+    Sint8           updateMotion;    // nonzero: fdParticleUpdateMotion moves it each tick
+    Sint8           render;          // nonzero: drawn each tick
+    Sint8           active;          // nonzero while the slot is in use
+    Uint8           randomValue;     // not read by name
+    Uint8           flags;           // FIELD_PARTICLE_LIFTED_BY_Z
 } FIELD_PARTICLE;
 
 // FIELD_PARTICLE.flags: z also lifts the sprite off the ground.

@@ -72,16 +72,21 @@ typedef struct BATTLE_MENU_STATE
     // The sprites mnBattleMenuUpdateEachTick draws each tick: the chosen command's icon, the chosen
     // ability's icon and the party member's portrait.
     MENU_SPR       icons[3];
-    Uint8          iconShown[3]; // whether each of icons is drawn
-    Uint8          padding;      // up to the word targetViewOffset starts on
+    // Whether each of icons is drawn.
+    Uint8          iconShown[3];
+    // Up to the word targetViewOffset starts on.
+    Uint8          padding;
     // Where the battle view slides to (btCameraSetCommandView's vertical offset): -2 or 16 by the
     // target menu's mode, 0 otherwise.
     Sint32         targetViewOffset;
-    // where the slide has reached; a third of the way a tick
+    // Where the slide has reached; a third of the way a tick.
     Sint32         viewOffset;
-    Sint32         row;          // the list row chosen last
-    Sint32         page;         // the list page chosen last
-    Sint32         preferredRow; // the row to return to
+    // The list row chosen last.
+    Sint32         row;
+    // The list page chosen last.
+    Sint32         page;
+    // The row to return to.
+    Sint32         preferredRow;
     // The command row's choice: [0] for the party's row (fight, flee, status), [1] for a party
     // member's commands.
     Sint32         commandSelection[2];
@@ -92,22 +97,28 @@ typedef struct BATTLE_MENU_STATE
     // Ticks left to choose commands in a link battle; -1 outside link battles. At 0 a menu ends as
     // if cancelled, or takes the first command.
     Sint32         timer;
-    Sint32         linkTimer; // 1 while the link battle's timer runs
+    // 1 while the link battle's timer runs.
+    Sint32         linkTimer;
     // The party's standby Djinn by element before each command: what the summons chosen by the
     // earlier commands leave.
     Uint8          standbyDjinn[8][4];
-    Uint8          listSlots[34];     // the Psynergy list's action slots, ended by 0
-    Uint16         listAbilities[33]; // the Psynergy list's ability ids, ended by 0
+    // The Psynergy list's action slots, ended by 0.
+    Uint8          listSlots[34];
+    // The Psynergy list's ability ids, ended by 0.
+    Uint16         listAbilities[33];
     // The Djinn tutorial's step: 0 off, 1 from the start of each turn while FLAG_DJINN_LESSON is
     // set, then one more for each hint shown.
     Sint32         tutorialStep;
-    Sint32         tutorialDelay; // ticks until the tutorial's next key press
+    // Ticks until the tutorial's next key press.
+    Sint32         tutorialDelay;
     // The party member whose commands are being chosen; -1 between members.
     Sint32         commandActor;
     // The Djinni each command has chosen, element << 8 | index, or BATTLE_MENU_NO_DJINNI.
     Uint32         chosenDjinn[8];
-    Sint32         swappedUnit;  // the unit a reserve swap replaced, -1 for none
-    Sint32         swappedPlace; // its party place
+    // The unit a reserve swap replaced, -1 for none.
+    Sint32         swappedUnit;
+    // Its party place.
+    Sint32         swappedPlace;
     // The target mnBattleTargetRunSelection chose last, where it starts again.
     Sint32         lastTarget;
 } BATTLE_MENU_STATE;

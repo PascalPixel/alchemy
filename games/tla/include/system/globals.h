@@ -1,5 +1,5 @@
-#ifndef ALCHEMY_GLOBALS_H
-#define ALCHEMY_GLOBALS_H
+#ifndef ALCHEMY_SYSTEM_GLOBALS_H
+#define ALCHEMY_SYSTEM_GLOBALS_H
 
 // The system library's variables, as SGL keeps its system variables and work areas: each group's
 // variables in IWRAM, EWRAM and ROM. system.h includes it; a file built by another compiler can
@@ -14,10 +14,7 @@
 // The structures of other parts that the system library's RAM holds, named here by their tags; each
 // part's own header completes its type.
 struct DISPLAY_SCROLL_OBJECT;
-struct FlashType;
 struct MusicPlayerInfo;
-struct MusicPlayerTrack;
-struct SoundInfo;
 struct SoundVBlankState;
 
 // The event group. Events, their priorities and the event table, with room for 24 events. 1 while
@@ -56,7 +53,7 @@ extern Uint16                           LinkPeerSignatures[][12];
 // 32; syOAMResetTick sets it back to 0 after each VBlank.
 extern Uint8                            OamMatrixCount;
 // This tick's 32 matrices, copied into OAM with the sprites.
-extern AFFINE_MATRIX                    OamMatrices[];
+extern OAM_MATRIX                       OamMatrices[];
 
 // The bg_scroll group. The four backgrounds' scroll offsets, written to the hardware each VBlank.
 // BG0 to BG3's scroll offsets, which the VBlank handler copies to REG_BG0HOFS to REG_BG3VOFS in the
@@ -137,7 +134,7 @@ extern Uint32                           CartridgeResetMarker;
 extern Uint32                           TickCount;
 extern Uint32                           PlayTimeTicks; // the play time clock, in ticks
 
-extern Uint32                           FrameCount;    // counted up by every VBlank
+extern Uint32                           IntCount;      // counted up by every VBlank
 // volatile: the VBlank handler sets it while syWaitForVBlankInterrupt waits on it, so it is no
 // device. Bit 0 is set by the VBlank handler; syWaitForVBlankInterrupt clears it and halts until it
 // is set again.
@@ -153,7 +150,7 @@ extern Uint8                            IwramHeap[];
 extern INPUT_STATE                      PerWork;
 
 // The io_write_queue group. The I/O write queue: register writes held until VBlank. The queue
-// IO_WRITE_QUEUE_PUSH and the IoWriteQueueStore writers fill, and syIOWriteQueueFlushPending
+// IO_WRITE_QUEUE_PUSH and the syIOWriteQueue* writers fill, and syIOWriteQueueFlushPending
 // empties at VBlank.
 extern IO_WRITE_QUEUE                   IoWriteQueueWork;
 
@@ -182,12 +179,15 @@ extern PROJECTION                       ProjectionWork;
 
 // The random group. The battle engine's own random numbers. gmBattleRandom's seed, apart from
 // syRandom's so the battle's rolls repeat on both consoles of a link battle: it starts at 0 there,
-// and each turn the parent (link side 0) copies RandomSeed into it and sends it to the child.
+// and each turn the parent (link side 0) copies RandWork into it and sends it to the child.
 extern Sint32                           BattleRandomSeed;
 
 // The ram_buffer group. EWRAM's and IWRAM's buffers at fixed addresses, named by their address
 // where a function reaches them so (FIXED_ADDRESS, with the linked symbol beside it), and the
-// scene's own state. The map's shape grid, a byte a metatile, which fdMapGridLoadMap decodes from
+// scene's own state. The map's metatile buffer, 64 KB of EWRAM at 0x02010000, borrowed as a byte
+// scratch buffer by battle effects and menus.
+extern Uint8                            MapGridMetatileBuffer[];
+// The map's shape grid, a byte a metatile, which fdMapGridLoadMap decodes from
 // the map header's shapes and the field's actor metatiles read.
 extern Uint8                            MapShapeGrid[];
 
@@ -197,7 +197,7 @@ extern Uint32                           MetatileTiles[];
 
 // Called once by the next VBlank, which clears it first; the world map sets it to show its next
 // picture.
-extern void                             (*VBlankCallback)(void);
+extern void                             (*UserFunction)(void);
 
 // A scene's own state in EWRAM, which each scene lays out as it needs.
 extern Sint8                            SceneLocalState[];
@@ -236,6 +236,8 @@ extern Uint8                            MapScene[];
 extern Uint8                            MapSceneEditsOffset[];
 // The scene data's halfword offset of its bounds, from MapScene.
 extern Uint8                            MapSceneBoundsOffset[];
+// The scene data's points table, in EWRAM at 0x0202e008.
+extern Uint8                            MapScenePoints[];
 
 // Where each of `The Lost Age`'s pictures is unpacked before it is copied into sprite tiles.
 extern Uint8                            TitleIntroLogoTileBuffer[];
@@ -290,10 +292,12 @@ extern FIXED                           *MapScreenCursor;
 // Where the cursor goes back to when Start is let go: the place R or L last stepped to, 16.16
 // pixels.
 extern Sint32                           MapScreenCursorStartX;
-extern Sint32                           MapScreenCursorStartY; // as MapScreenCursorStartX
+// As MapScreenCursorStartX.
+extern Sint32                           MapScreenCursorStartY;
 // The map screen's scroll as Select toggles the zoom, 16.16 pixels.
 extern Sint32                           MapScreenScrollX;
-extern Sint32                           MapScreenScrollY; // as MapScreenScrollX
+// As MapScreenScrollX.
+extern Sint32                           MapScreenScrollY;
 
 // The credits' state in EWRAM. Slides the crawl has released for the slideshow to show next; the
 // slideshow waits while there are none.
@@ -309,15 +313,23 @@ extern Sint16                           DisplayScrollLastPosition;
 extern Uint16                           DisplayScrollPosition;
 // The scrolling image's state. mnEndingImageScroll, a VBlank event, moves the scroll toward its
 // target while mnEndingImageWaitForScroll waits for it to arrive.
-extern Sint16                           EndingImageBlock; // which character block the image is in
-extern Sint16                           EndingImageFadeFrames; // frames of the fade-in, to 64
-extern Uint32                           EndingImageMapScroll;  // the tilemap's scroll, 16.16 pixels
-extern volatile Sint32                  EndingImageScroll;     // the scroll, 16.16 pixels
+
+// Which character block the image is in.
+extern Sint16                           EndingImageBlock;
+// Frames of the fade-in, to 64.
+extern Sint16                           EndingImageFadeFrames;
+// The tilemap's scroll, 16.16 pixels.
+extern Uint32                           EndingImageMapScroll;
+// The scroll, 16.16 pixels.
+extern volatile Sint32                  EndingImageScroll;
 // The row a scene asks for (mnEndingImageSetTargetRow); Row moves toward it.
 extern Sint16                           EndingImageTargetRow;
-extern Sint16                           EndingImageRow;   // the row the scroll is heading for
-extern Sint16                           EndingImageSpeed; // the most rows a tick moves
-extern Uint8                           *EndingImageMap;   // the image's map
+// The row the scroll is heading for.
+extern Sint16                           EndingImageRow;
+// The most rows a tick moves.
+extern Sint16                           EndingImageSpeed;
+// The image's map.
+extern Uint8                           *EndingImageMap;
 // The 24 sprites of the image's border strips.
 extern void                            *EndingImageStrips;
 

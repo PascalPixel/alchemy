@@ -10,6 +10,7 @@
 #include "field/field.h"
 #include "field/field_mode_script.h"
 #include "game/game.h"
+#include "macros.h"
 #include "menu/menu.h"
 #include "scene/scene.h"
 #include "scene/title.h"
@@ -28,12 +29,19 @@ typedef struct TITLE_SPR
     Uint32 attribute[3];
 } TITLE_SPR;
 
-// Ticks since the lettering's reveal began; a column appears every two.
-extern Sint16         TitleRevealTick;
-// The lettering's 18 sprites, in the overlay's BSS (scene/title_bss.s).
-extern TITLE_SPR      TitleSprites[];
+// Unused: nothing reads these bytes.
+Uint8                  TitleUnusedBeforeRevealTick[52] BSS_DATA;
 
-const SCENE_ENTRANCE *scGetEntrances(void)
+// Ticks since the lettering's reveal began; a column appears every two.
+Sint16 TitleRevealTick BSS_DATA;
+
+// Unused: nothing reads these bytes.
+Uint8                  TitleUnusedAfterRevealTick[18] BSS_DATA;
+
+// The lettering's 18 sprites.
+TITLE_SPR              TitleSprites[18] BSS_DATA;
+
+const SCENE_ENTRANCE  *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -134,7 +142,7 @@ Sint32 scInit(void)
         {
             fdScriptPlaySound(MUS_MAIN_THEME_TITLE);
             mnTitleIntroRun(0);
-            syFieldWindowColorApply(MainRoutineStateWork.windowHue,
+            scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                                     MainRoutineStateWork.windowBrightness);
             gmPartySetLeaderJenna();
             fdScriptSetDestination(SCENE_VENUS_LIGHTHOUSE, VENUS_LIGHTHOUSE_FROM_TITLE);
@@ -143,7 +151,7 @@ Sint32 scInit(void)
         {
             fdScriptPlaySound(MUS_TITLE_AFTER_PROLOGUE);
             mnTitleShowTitleScreen(0);
-            syFieldWindowColorApply(MainRoutineStateWork.windowHue,
+            scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                                     MainRoutineStateWork.windowBrightness);
             gmPartySetLeaderFelix();
             fdScriptSetDestination(SCENE_IDEJIMA, IDEJIMA_RIDE_THE_TIDAL_WAVE);
@@ -288,7 +296,7 @@ static void scTitleLoadBackground(void)
     encodedGraphics   = syResourceGetTableEntry(resourceId);
     syDMAXCopy(encodedGraphics, (void *)BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2), REG_DMA3);
     encodedGraphics += LOGO_PALETTE_COLORS * 2;
-    syFieldDecompressTaggedLZ(encodedGraphics, RamMapMetatileBuffer);
+    scFieldDecompressTaggedLZ(encodedGraphics, RamMapMetatileBuffer);
     syDMAXCopy((void *)RamMapMetatileBuffer, LOGO_TILES, DMA_COPY_WORDS(9600), REG_DMA3);
     tilemap   = LOGO_MAP;
     tileIndex = LOGO_FIRST_TILE;

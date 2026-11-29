@@ -35,10 +35,10 @@ extern char SceneIdVenusLighthouse;
 // Suhalla Gate
 extern char SceneIdSuhallaGateRoad;
 #define SCENE_SUHALLA_GATE_ROAD ((Sint32)&SceneIdSuhallaGateRoad)
-extern char SceneIdSuhallaGateAmbush;
-#define SCENE_SUHALLA_GATE_AMBUSH ((Sint32)&SceneIdSuhallaGateAmbush)
-extern char SceneIdSuhallaGatePsynergyStone;
-#define SCENE_SUHALLA_GATE_PSYNERGY_STONE ((Sint32)&SceneIdSuhallaGatePsynergyStone)
+extern char SceneIdSuhallaGateCliffs;
+#define SCENE_SUHALLA_GATE_CLIFFS ((Sint32)&SceneIdSuhallaGateCliffs)
+extern char SceneIdGatewayCave;
+#define SCENE_GATEWAY_CAVE ((Sint32)&SceneIdGatewayCave)
 
 // Idejima
 extern char SceneIdIdejima;
@@ -64,8 +64,8 @@ extern char SceneIdKandoreanTempleMimic;
 // The Kandorean Temple room where the Chestbeaters are fought.
 extern char SceneIdKandoreanTempleChestbeaters;
 #define SCENE_KANDOREAN_TEMPLE_CHESTBEATERS ((Sint32)&SceneIdKandoreanTempleChestbeaters)
-extern char SceneIdKandoreanTemplePillar;
-#define SCENE_KANDOREAN_TEMPLE_PILLAR ((Sint32)&SceneIdKandoreanTemplePillar)
+extern char SceneIdKandoreanTempleVents;
+#define SCENE_KANDOREAN_TEMPLE_VENTS ((Sint32)&SceneIdKandoreanTempleVents)
 // The cave of shallow water behind the bush by the Kandorean Temple's gate, the hidden way in.
 extern char SceneIdKandoreanTempleStream;
 #define SCENE_KANDOREAN_TEMPLE_STREAM ((Sint32)&SceneIdKandoreanTempleStream)
@@ -83,8 +83,8 @@ extern char SceneIdKandoreanTemplePoi;
 #define SCENE_KANDOREAN_TEMPLE_POI ((Sint32)&SceneIdKandoreanTemplePoi)
 
 // Yampi Desert
-extern char SceneIdYampiDesertGuardianRingChest;
-#define SCENE_YAMPI_DESERT_GUARDIAN_RING_CHEST ((Sint32)&SceneIdYampiDesertGuardianRingChest)
+extern char SceneIdYampiDesertEntrance;
+#define SCENE_YAMPI_DESERT_ENTRANCE ((Sint32)&SceneIdYampiDesertEntrance)
 extern char SceneIdYampiDesertSpring;
 #define SCENE_YAMPI_DESERT_SPRING ((Sint32)&SceneIdYampiDesertSpring)
 // The Yampi Desert scene where Blitz is fought.
@@ -94,25 +94,24 @@ extern char SceneIdYampiDesertPsynergyStone;
 #define SCENE_YAMPI_DESERT_PSYNERGY_STONE ((Sint32)&SceneIdYampiDesertPsynergyStone)
 extern char SceneIdYampiDesertKingScorpion;
 #define SCENE_YAMPI_DESERT_KING_SCORPION ((Sint32)&SceneIdYampiDesertKingScorpion)
-extern char SceneIdYampiDesertCoinsPuddle;
-#define SCENE_YAMPI_DESERT_COINS_PUDDLE ((Sint32)&SceneIdYampiDesertCoinsPuddle)
+extern char SceneIdYampiDesertPuddles;
+#define SCENE_YAMPI_DESERT_PUDDLES ((Sint32)&SceneIdYampiDesertPuddles)
 extern char SceneIdYampiDesertSandPass;
 #define SCENE_YAMPI_DESERT_SAND_PASS ((Sint32)&SceneIdYampiDesertSandPass)
-extern char SceneIdYampiDesertTrainersWhipChest;
-#define SCENE_YAMPI_DESERT_TRAINERS_WHIP_CHEST ((Sint32)&SceneIdYampiDesertTrainersWhipChest)
-extern char SceneIdYampiDesertHiddenPsynergyStone;
-#define SCENE_YAMPI_DESERT_HIDDEN_PSYNERGY_STONE ((Sint32)&SceneIdYampiDesertHiddenPsynergyStone)
+extern char SceneIdYampiDesertSandSlides;
+#define SCENE_YAMPI_DESERT_SAND_SLIDES ((Sint32)&SceneIdYampiDesertSandSlides)
+extern char SceneIdYampiDesertSouthExit;
+#define SCENE_YAMPI_DESERT_SOUTH_EXIT ((Sint32)&SceneIdYampiDesertSouthExit)
 extern char SceneIdYampiDesertScorpionPit;
 #define SCENE_YAMPI_DESERT_SCORPION_PIT ((Sint32)&SceneIdYampiDesertScorpionPit)
 extern char SceneIdYampiDesertSpringCave;
 #define SCENE_YAMPI_DESERT_SPRING_CAVE ((Sint32)&SceneIdYampiDesertSpringCave)
-extern char SceneIdYampiDesertBlowMaceChest;
-#define SCENE_YAMPI_DESERT_BLOW_MACE_CHEST ((Sint32)&SceneIdYampiDesertBlowMaceChest)
+extern char SceneIdYampiDesertCavern;
+#define SCENE_YAMPI_DESERT_CAVERN ((Sint32)&SceneIdYampiDesertCavern)
 
 // Yampi Desert Cave
-extern char SceneIdYampiDesertCaveWaterOfLifeChest;
-#define SCENE_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST                                                \
-    ((Sint32)&SceneIdYampiDesertCaveWaterOfLifeChest)
+extern char SceneIdYampiDesertCaveEntrance;
+#define SCENE_YAMPI_DESERT_CAVE_ENTRANCE ((Sint32)&SceneIdYampiDesertCaveEntrance)
 extern char SceneIdYampiDesertCaveGuardian;
 #define SCENE_YAMPI_DESERT_CAVE_GUARDIAN ((Sint32)&SceneIdYampiDesertCaveGuardian)
 // The Yampi Desert cave room where Crystal is fought.
@@ -120,32 +119,31 @@ extern char SceneIdYampiDesertCaveCrystal;
 #define SCENE_YAMPI_DESERT_CAVE_CRYSTAL ((Sint32)&SceneIdYampiDesertCaveCrystal)
 
 // Air's Rock
-extern char SceneIdAirsRockStormBrandChest;
-#define SCENE_AIRS_ROCK_STORM_BRAND_CHEST ((Sint32)&SceneIdAirsRockStormBrandChest)
 extern char SceneIdAirsRockEntrance;
 #define SCENE_AIRS_ROCK_ENTRANCE ((Sint32)&SceneIdAirsRockEntrance)
-extern char SceneIdAirsRockFujinShieldChest;
-#define SCENE_AIRS_ROCK_FUJIN_SHIELD_CHEST ((Sint32)&SceneIdAirsRockFujinShieldChest)
+extern char SceneIdAirsRockCliff;
+#define SCENE_AIRS_ROCK_CLIFF ((Sint32)&SceneIdAirsRockCliff)
+extern char SceneIdAirsRockSummit;
+#define SCENE_AIRS_ROCK_SUMMIT ((Sint32)&SceneIdAirsRockSummit)
 extern char SceneIdAirsRockInsideHall;
 #define SCENE_AIRS_ROCK_INSIDE_HALL ((Sint32)&SceneIdAirsRockInsideHall)
-extern char SceneIdAirsRockInsideVialChest;
-#define SCENE_AIRS_ROCK_INSIDE_VIAL_CHEST ((Sint32)&SceneIdAirsRockInsideVialChest)
-extern char SceneIdAirsRockInsideClarityCircletChest;
-#define SCENE_AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST                                               \
-    ((Sint32)&SceneIdAirsRockInsideClarityCircletChest)
+extern char SceneIdAirsRockInsideEntrance;
+#define SCENE_AIRS_ROCK_INSIDE_ENTRANCE ((Sint32)&SceneIdAirsRockInsideEntrance)
+extern char SceneIdAirsRockInsideStatues;
+#define SCENE_AIRS_ROCK_INSIDE_STATUES ((Sint32)&SceneIdAirsRockInsideStatues)
 extern char SceneIdAirsRockInsideTightropes;
 #define SCENE_AIRS_ROCK_INSIDE_TIGHTROPES ((Sint32)&SceneIdAirsRockInsideTightropes)
 // The room inside Air's Rock with the tablet that teaches Reveal.
 extern char SceneIdAirsRockInsideRevealTablet;
 #define SCENE_AIRS_ROCK_INSIDE_REVEAL_TABLET ((Sint32)&SceneIdAirsRockInsideRevealTablet)
-extern char SceneIdAirsRockInsideElixirChest;
-#define SCENE_AIRS_ROCK_INSIDE_ELIXIR_CHEST ((Sint32)&SceneIdAirsRockInsideElixirChest)
+extern char SceneIdAirsRockInsideTurningBridge;
+#define SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE ((Sint32)&SceneIdAirsRockInsideTurningBridge)
 extern char SceneIdAirsRockInsidePairedStakes;
 #define SCENE_AIRS_ROCK_INSIDE_PAIRED_STAKES ((Sint32)&SceneIdAirsRockInsidePairedStakes)
 extern char SceneIdAirsRockInsideFaceVents;
 #define SCENE_AIRS_ROCK_INSIDE_FACE_VENTS ((Sint32)&SceneIdAirsRockInsideFaceVents)
-extern char SceneIdAirsRockInsideCoinsChest;
-#define SCENE_AIRS_ROCK_INSIDE_COINS_CHEST ((Sint32)&SceneIdAirsRockInsideCoinsChest)
+extern char SceneIdAirsRockInsideWindStone;
+#define SCENE_AIRS_ROCK_INSIDE_WIND_STONE ((Sint32)&SceneIdAirsRockInsideWindStone)
 // The room inside Air's Rock with a Psynergy Stone.
 extern char SceneIdAirsRockInsidePsynergyStone;
 #define SCENE_AIRS_ROCK_INSIDE_PSYNERGY_STONE ((Sint32)&SceneIdAirsRockInsidePsynergyStone)
@@ -161,8 +159,8 @@ extern char SceneIdAlhafraRooms;
 // Sea of Time
 extern char SceneIdSeaOfTimeSwirls;
 #define SCENE_SEA_OF_TIME_SWIRLS ((Sint32)&SceneIdSeaOfTimeSwirls)
-extern char SceneIdSeaOfTimeToLemuria;
-#define SCENE_SEA_OF_TIME_TO_LEMURIA ((Sint32)&SceneIdSeaOfTimeToLemuria)
+extern char SceneIdSeaOfTimePoseidon;
+#define SCENE_SEA_OF_TIME_POSEIDON ((Sint32)&SceneIdSeaOfTimePoseidon)
 
 // Lemuria
 extern char SceneIdLemuriaEntrance;
@@ -179,14 +177,14 @@ extern char SceneIdMadraRoomsCavernHomes;
 #define SCENE_MADRA_ROOMS_CAVERN_HOMES ((Sint32)&SceneIdMadraRoomsCavernHomes)
 
 // Madra Catacombs
-extern char SceneIdMadraCatacombsEntrance;
-#define SCENE_MADRA_CATACOMBS_ENTRANCE ((Sint32)&SceneIdMadraCatacombsEntrance)
+extern char SceneIdMadraCatacombsVillage;
+#define SCENE_MADRA_CATACOMBS_VILLAGE ((Sint32)&SceneIdMadraCatacombsVillage)
 extern char SceneIdMadraCatacombsLadders;
 #define SCENE_MADRA_CATACOMBS_LADDERS ((Sint32)&SceneIdMadraCatacombsLadders)
 extern char SceneIdMadraCatacombsChampaTunnel;
 #define SCENE_MADRA_CATACOMBS_CHAMPA_TUNNEL ((Sint32)&SceneIdMadraCatacombsChampaTunnel)
-extern char SceneIdMadraCatacombsStoneDoor;
-#define SCENE_MADRA_CATACOMBS_STONE_DOOR ((Sint32)&SceneIdMadraCatacombsStoneDoor)
+extern char SceneIdMadraCatacombsMainHall;
+#define SCENE_MADRA_CATACOMBS_MAIN_HALL ((Sint32)&SceneIdMadraCatacombsMainHall)
 extern char SceneIdMadraCatacombsBookshelf;
 #define SCENE_MADRA_CATACOMBS_BOOKSHELF ((Sint32)&SceneIdMadraCatacombsBookshelf)
 extern char SceneIdMadraCatacombsTablet;
@@ -223,12 +221,12 @@ extern char SceneIdMikasallaRoomsSanctum;
 // Garoh
 extern char SceneIdGaroh;
 #define SCENE_GAROH ((Sint32)&SceneIdGaroh)
-// The path up to Garoh from its way up, whose chest holds the Hypnos Sword.
+// The path up to Garoh from its entrance, whose chest holds the Hypnos Sword.
 extern char SceneIdGarohPath;
 #define SCENE_GAROH_PATH ((Sint32)&SceneIdGarohPath)
-// The way up to Garoh from the World Map.
-extern char SceneIdGarohWayUp;
-#define SCENE_GAROH_WAY_UP ((Sint32)&SceneIdGarohWayUp)
+// The entrance to Garoh from the World Map.
+extern char SceneIdGarohEntrance;
+#define SCENE_GAROH_ENTRANCE ((Sint32)&SceneIdGarohEntrance)
 extern char SceneIdGarohTunnels;
 #define SCENE_GAROH_TUNNELS ((Sint32)&SceneIdGarohTunnels)
 extern char SceneIdGarohWerewolfCave;
@@ -279,53 +277,51 @@ extern char SceneIdGarohRoomsSanctum;
 #define SCENE_GAROH_ROOMS_SANCTUM ((Sint32)&SceneIdGarohRoomsSanctum)
 
 // Gabomba Statue
-extern char SceneIdGabombaStatueBoneArmletChest;
-#define SCENE_GABOMBA_STATUE_BONE_ARMLET_CHEST ((Sint32)&SceneIdGabombaStatueBoneArmletChest)
-extern char SceneIdGabombaStatueElixirChest;
-#define SCENE_GABOMBA_STATUE_ELIXIR_CHEST ((Sint32)&SceneIdGabombaStatueElixirChest)
+extern char SceneIdGabombaStatueCorridors;
+#define SCENE_GABOMBA_STATUE_CORRIDORS ((Sint32)&SceneIdGabombaStatueCorridors)
+extern char SceneIdGabombaStatueLowerCogs;
+#define SCENE_GABOMBA_STATUE_LOWER_COGS ((Sint32)&SceneIdGabombaStatueLowerCogs)
 // The room inside the Gabomba Statue where Steel is fought.
 extern char SceneIdGabombaStatueSteel;
 #define SCENE_GABOMBA_STATUE_STEEL ((Sint32)&SceneIdGabombaStatueSteel)
 extern char SceneIdGabombaStatueMouse;
 #define SCENE_GABOMBA_STATUE_MOUSE ((Sint32)&SceneIdGabombaStatueMouse)
-extern char SceneIdGabombaStatueCogs;
-#define SCENE_GABOMBA_STATUE_COGS ((Sint32)&SceneIdGabombaStatueCogs)
-extern char SceneIdGabombaStatueArrows;
-#define SCENE_GABOMBA_STATUE_ARROWS ((Sint32)&SceneIdGabombaStatueArrows)
-extern char SceneIdGabombaStatuePinion;
-#define SCENE_GABOMBA_STATUE_PINION ((Sint32)&SceneIdGabombaStatuePinion)
+extern char SceneIdGabombaStatueUpperCogs;
+#define SCENE_GABOMBA_STATUE_UPPER_COGS ((Sint32)&SceneIdGabombaStatueUpperCogs)
+extern char SceneIdGabombaStatueEyes;
+#define SCENE_GABOMBA_STATUE_EYES ((Sint32)&SceneIdGabombaStatueEyes)
+extern char SceneIdGabombaStatueEntrance;
+#define SCENE_GABOMBA_STATUE_ENTRANCE ((Sint32)&SceneIdGabombaStatueEntrance)
 
 // Anemos Inner Sanctum
-extern char SceneIdAnemosInnerSanctumDragonSkinChest;
-#define SCENE_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST                                               \
-    ((Sint32)&SceneIdAnemosInnerSanctumDragonSkinChest)
+extern char SceneIdAnemosInnerSanctumGate;
+#define SCENE_ANEMOS_INNER_SANCTUM_GATE ((Sint32)&SceneIdAnemosInnerSanctumGate)
 extern char SceneIdAnemosInnerSanctumElevator;
 #define SCENE_ANEMOS_INNER_SANCTUM_ELEVATOR ((Sint32)&SceneIdAnemosInnerSanctumElevator)
-extern char SceneIdAnemosInnerSanctumSwitches;
-#define SCENE_ANEMOS_INNER_SANCTUM_SWITCHES ((Sint32)&SceneIdAnemosInnerSanctumSwitches)
-extern char SceneIdAnemosInnerSanctumOrihalconChest;
-#define SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST                                                 \
-    ((Sint32)&SceneIdAnemosInnerSanctumOrihalconChest)
-extern char SceneIdAnemosInnerSanctumGuardian;
-#define SCENE_ANEMOS_INNER_SANCTUM_GUARDIAN ((Sint32)&SceneIdAnemosInnerSanctumGuardian)
+extern char SceneIdAnemosInnerSanctumBoulder;
+#define SCENE_ANEMOS_INNER_SANCTUM_BOULDER ((Sint32)&SceneIdAnemosInnerSanctumBoulder)
+extern char SceneIdAnemosInnerSanctumCrackedFloor;
+#define SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR ((Sint32)&SceneIdAnemosInnerSanctumCrackedFloor)
+extern char SceneIdAnemosInnerSanctumMimicStones;
+#define SCENE_ANEMOS_INNER_SANCTUM_MIMIC_STONES ((Sint32)&SceneIdAnemosInnerSanctumMimicStones)
 
 // Gaia Rock
-extern char SceneIdGaiaRockSusa;
-#define SCENE_GAIA_ROCK_SUSA ((Sint32)&SceneIdGaiaRockSusa)
-extern char SceneIdGaiaRockStatueSpots;
-#define SCENE_GAIA_ROCK_STATUE_SPOTS ((Sint32)&SceneIdGaiaRockStatueSpots)
+extern char SceneIdGaiaRockEntrance;
+#define SCENE_GAIA_ROCK_ENTRANCE ((Sint32)&SceneIdGaiaRockEntrance)
+extern char SceneIdGaiaRockCliffs;
+#define SCENE_GAIA_ROCK_CLIFFS ((Sint32)&SceneIdGaiaRockCliffs)
 extern char SceneIdGaiaRockDancingIdol;
 #define SCENE_GAIA_ROCK_DANCING_IDOL ((Sint32)&SceneIdGaiaRockDancingIdol)
 extern char SceneIdGaiaRockInsideMaze;
 #define SCENE_GAIA_ROCK_INSIDE_MAZE ((Sint32)&SceneIdGaiaRockInsideMaze)
-extern char SceneIdGaiaRockInsideFirstAltar;
-#define SCENE_GAIA_ROCK_INSIDE_FIRST_ALTAR ((Sint32)&SceneIdGaiaRockInsideFirstAltar)
+extern char SceneIdGaiaRockInsideEntrance;
+#define SCENE_GAIA_ROCK_INSIDE_ENTRANCE ((Sint32)&SceneIdGaiaRockInsideEntrance)
 extern char SceneIdGaiaRockInsideTwinAltars;
 #define SCENE_GAIA_ROCK_INSIDE_TWIN_ALTARS ((Sint32)&SceneIdGaiaRockInsideTwinAltars)
 extern char SceneIdGaiaRockInsidePlatforms;
 #define SCENE_GAIA_ROCK_INSIDE_PLATFORMS ((Sint32)&SceneIdGaiaRockInsidePlatforms)
-extern char SceneIdGaiaRockInsideAltar;
-#define SCENE_GAIA_ROCK_INSIDE_ALTAR ((Sint32)&SceneIdGaiaRockInsideAltar)
+extern char SceneIdGaiaRockInsideCobweb;
+#define SCENE_GAIA_ROCK_INSIDE_COBWEB ((Sint32)&SceneIdGaiaRockInsideCobweb)
 
 // Champa
 
@@ -334,14 +330,14 @@ extern char SceneIdChampa;
 #define SCENE_CHAMPA ((Sint32)&SceneIdChampa)
 
 // Magma Rock
-extern char SceneIdMagmaRockSlide;
-#define SCENE_MAGMA_ROCK_SLIDE ((Sint32)&SceneIdMagmaRockSlide)
-extern char SceneIdMagmaRockSalamanderTailChest;
-#define SCENE_MAGMA_ROCK_SALAMANDER_TAIL_CHEST ((Sint32)&SceneIdMagmaRockSalamanderTailChest)
-extern char SceneIdMagmaRockStatue;
-#define SCENE_MAGMA_ROCK_STATUE ((Sint32)&SceneIdMagmaRockStatue)
-extern char SceneIdMagmaRockInsideLuckyMedalChest;
-#define SCENE_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST ((Sint32)&SceneIdMagmaRockInsideLuckyMedalChest)
+extern char SceneIdMagmaRockEntrance;
+#define SCENE_MAGMA_ROCK_ENTRANCE ((Sint32)&SceneIdMagmaRockEntrance)
+extern char SceneIdMagmaRockCliff;
+#define SCENE_MAGMA_ROCK_CLIFF ((Sint32)&SceneIdMagmaRockCliff)
+extern char SceneIdMagmaRockSummit;
+#define SCENE_MAGMA_ROCK_SUMMIT ((Sint32)&SceneIdMagmaRockSummit)
+extern char SceneIdMagmaRockInsideUpperPassages;
+#define SCENE_MAGMA_ROCK_INSIDE_UPPER_PASSAGES ((Sint32)&SceneIdMagmaRockInsideUpperPassages)
 extern char SceneIdMagmaRockInsideEntrance;
 #define SCENE_MAGMA_ROCK_INSIDE_ENTRANCE ((Sint32)&SceneIdMagmaRockInsideEntrance)
 // The room inside Magma Rock where Fury is fought.
@@ -349,11 +345,10 @@ extern char SceneIdMagmaRockInsideFury;
 #define SCENE_MAGMA_ROCK_INSIDE_FURY ((Sint32)&SceneIdMagmaRockInsideFury)
 extern char SceneIdMagmaRockInsideCrackedPillars;
 #define SCENE_MAGMA_ROCK_INSIDE_CRACKED_PILLARS ((Sint32)&SceneIdMagmaRockInsideCrackedPillars)
-extern char SceneIdMagmaRockInsideGolemCoreChest;
-#define SCENE_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST ((Sint32)&SceneIdMagmaRockInsideGolemCoreChest)
-extern char SceneIdMagmaRockInsideSalamanderTailChest;
-#define SCENE_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST                                              \
-    ((Sint32)&SceneIdMagmaRockInsideSalamanderTailChest)
+extern char SceneIdMagmaRockInsideChains;
+#define SCENE_MAGMA_ROCK_INSIDE_CHAINS ((Sint32)&SceneIdMagmaRockInsideChains)
+extern char SceneIdMagmaRockInsideLowerRooms;
+#define SCENE_MAGMA_ROCK_INSIDE_LOWER_ROOMS ((Sint32)&SceneIdMagmaRockInsideLowerRooms)
 extern char SceneIdMagmaRockInsideEmberStone;
 #define SCENE_MAGMA_ROCK_INSIDE_EMBER_STONE ((Sint32)&SceneIdMagmaRockInsideEmberStone)
 // The room inside Magma Rock with the tablet that teaches Blaze.
@@ -365,15 +360,15 @@ extern char SceneIdTundariaTowerEntrance;
 #define SCENE_TUNDARIA_TOWER_ENTRANCE ((Sint32)&SceneIdTundariaTowerEntrance)
 extern char SceneIdTundariaTowerCenterProng;
 #define SCENE_TUNDARIA_TOWER_CENTER_PRONG ((Sint32)&SceneIdTundariaTowerCenterProng)
-extern char SceneIdTundariaTowerIceSlide;
-#define SCENE_TUNDARIA_TOWER_ICE_SLIDE ((Sint32)&SceneIdTundariaTowerIceSlide)
+extern char SceneIdTundariaTowerBlackIce;
+#define SCENE_TUNDARIA_TOWER_BLACK_ICE ((Sint32)&SceneIdTundariaTowerBlackIce)
 // The Tundaria Tower room where Reflux is fought.
 extern char SceneIdTundariaTowerReflux;
 #define SCENE_TUNDARIA_TOWER_REFLUX ((Sint32)&SceneIdTundariaTowerReflux)
 extern char SceneIdTundariaTowerIceColumns;
 #define SCENE_TUNDARIA_TOWER_ICE_COLUMNS ((Sint32)&SceneIdTundariaTowerIceColumns)
-extern char SceneIdTundariaTowerPillarPuzzle;
-#define SCENE_TUNDARIA_TOWER_PILLAR_PUZZLE ((Sint32)&SceneIdTundariaTowerPillarPuzzle)
+extern char SceneIdTundariaTowerPillars;
+#define SCENE_TUNDARIA_TOWER_PILLARS ((Sint32)&SceneIdTundariaTowerPillars)
 extern char SceneIdTundariaTowerBurstBrooch;
 #define SCENE_TUNDARIA_TOWER_BURST_BROOCH ((Sint32)&SceneIdTundariaTowerBurstBrooch)
 
@@ -384,10 +379,10 @@ extern char SceneIdGondowanSettlementHouses;
 #define SCENE_GONDOWAN_SETTLEMENT_HOUSES ((Sint32)&SceneIdGondowanSettlementHouses)
 
 // Shrine of the Sea God
-extern char SceneIdShrineOfTheSeaGodRope;
-#define SCENE_SHRINE_OF_THE_SEA_GOD_ROPE ((Sint32)&SceneIdShrineOfTheSeaGodRope)
-extern char SceneIdShrineOfTheSeaGodPlankBridge;
-#define SCENE_SHRINE_OF_THE_SEA_GOD_PLANK_BRIDGE ((Sint32)&SceneIdShrineOfTheSeaGodPlankBridge)
+extern char SceneIdShrineOfTheSeaGodEntrance;
+#define SCENE_SHRINE_OF_THE_SEA_GOD_ENTRANCE ((Sint32)&SceneIdShrineOfTheSeaGodEntrance)
+extern char SceneIdShrineOfTheSeaGodSideRoom;
+#define SCENE_SHRINE_OF_THE_SEA_GOD_SIDE_ROOM ((Sint32)&SceneIdShrineOfTheSeaGodSideRoom)
 extern char SceneIdShrineOfTheSeaGodCrossroads;
 #define SCENE_SHRINE_OF_THE_SEA_GOD_CROSSROADS ((Sint32)&SceneIdShrineOfTheSeaGodCrossroads)
 extern char SceneIdShrineOfTheSeaGodFootprints;
@@ -395,12 +390,12 @@ extern char SceneIdShrineOfTheSeaGodFootprints;
 // The Shrine of the Sea God room where Breath is chased and fought.
 extern char SceneIdShrineOfTheSeaGodBreath;
 #define SCENE_SHRINE_OF_THE_SEA_GOD_BREATH ((Sint32)&SceneIdShrineOfTheSeaGodBreath)
-extern char SceneIdShrineOfTheSeaGodPillarHole;
-#define SCENE_SHRINE_OF_THE_SEA_GOD_PILLAR_HOLE ((Sint32)&SceneIdShrineOfTheSeaGodPillarHole)
-extern char SceneIdShrineOfTheSeaGodPillars;
-#define SCENE_SHRINE_OF_THE_SEA_GOD_PILLARS ((Sint32)&SceneIdShrineOfTheSeaGodPillars)
-extern char SceneIdShrineOfTheSeaGodSeaGodsTear;
-#define SCENE_SHRINE_OF_THE_SEA_GOD_SEA_GODS_TEAR ((Sint32)&SceneIdShrineOfTheSeaGodSeaGodsTear)
+extern char SceneIdShrineOfTheSeaGodExterior;
+#define SCENE_SHRINE_OF_THE_SEA_GOD_EXTERIOR ((Sint32)&SceneIdShrineOfTheSeaGodExterior)
+extern char SceneIdShrineOfTheSeaGodBrokenBridges;
+#define SCENE_SHRINE_OF_THE_SEA_GOD_BROKEN_BRIDGES ((Sint32)&SceneIdShrineOfTheSeaGodBrokenBridges)
+extern char SceneIdShrineOfTheSeaGodIsland;
+#define SCENE_SHRINE_OF_THE_SEA_GOD_ISLAND ((Sint32)&SceneIdShrineOfTheSeaGodIsland)
 extern char SceneIdShrineOfTheSeaGodStatue;
 #define SCENE_SHRINE_OF_THE_SEA_GOD_STATUE ((Sint32)&SceneIdShrineOfTheSeaGodStatue)
 extern char SceneIdShrineOfTheSeaGodLadders;
@@ -409,20 +404,20 @@ extern char SceneIdShrineOfTheSeaGodRightProng;
 #define SCENE_SHRINE_OF_THE_SEA_GOD_RIGHT_PRONG ((Sint32)&SceneIdShrineOfTheSeaGodRightProng)
 
 // Aqua Rock
-extern char SceneIdAquaRockMoai;
-#define SCENE_AQUA_ROCK_MOAI ((Sint32)&SceneIdAquaRockMoai)
-extern char SceneIdAquaRockMistSabreChest;
-#define SCENE_AQUA_ROCK_MIST_SABRE_CHEST ((Sint32)&SceneIdAquaRockMistSabreChest)
+extern char SceneIdAquaRockEntrance;
+#define SCENE_AQUA_ROCK_ENTRANCE ((Sint32)&SceneIdAquaRockEntrance)
+extern char SceneIdAquaRockSummit;
+#define SCENE_AQUA_ROCK_SUMMIT ((Sint32)&SceneIdAquaRockSummit)
 
 // Dehkan Plateau
-extern char SceneIdDehkanPlateauFullMetalVestChest;
-#define SCENE_DEHKAN_PLATEAU_FULL_METAL_VEST_CHEST ((Sint32)&SceneIdDehkanPlateauFullMetalVestChest)
-extern char SceneIdDehkanPlateauThemisAxeChest;
-#define SCENE_DEHKAN_PLATEAU_THEMIS_AXE_CHEST ((Sint32)&SceneIdDehkanPlateauThemisAxeChest)
+extern char SceneIdDehkanPlateauEntrance;
+#define SCENE_DEHKAN_PLATEAU_ENTRANCE ((Sint32)&SceneIdDehkanPlateauEntrance)
+extern char SceneIdDehkanPlateauPillars;
+#define SCENE_DEHKAN_PLATEAU_PILLARS ((Sint32)&SceneIdDehkanPlateauPillars)
 extern char SceneIdDehkanPlateauTightropes;
 #define SCENE_DEHKAN_PLATEAU_TIGHTROPES ((Sint32)&SceneIdDehkanPlateauTightropes)
-extern char SceneIdDehkanPlateauMintChest;
-#define SCENE_DEHKAN_PLATEAU_MINT_CHEST ((Sint32)&SceneIdDehkanPlateauMintChest)
+extern char SceneIdDehkanPlateauCaves;
+#define SCENE_DEHKAN_PLATEAU_CAVES ((Sint32)&SceneIdDehkanPlateauCaves)
 extern char SceneIdDehkanPlateauPoundCube;
 #define SCENE_DEHKAN_PLATEAU_POUND_CUBE ((Sint32)&SceneIdDehkanPlateauPoundCube)
 // The Dehkan Plateau scene where Cannon is met and fought.
@@ -444,10 +439,10 @@ extern char SceneIdMadra;
 // Kibombo Mountains
 
 // The Kibombo Mountains scene where Waft is fought.
-extern char SceneIdKibomboMountainsWaft;
-#define SCENE_KIBOMBO_MOUNTAINS_WAFT ((Sint32)&SceneIdKibomboMountainsWaft)
-extern char SceneIdKibomboMountainsDiskAxeChest;
-#define SCENE_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST ((Sint32)&SceneIdKibomboMountainsDiskAxeChest)
+extern char SceneIdKibomboMountainsNorth;
+#define SCENE_KIBOMBO_MOUNTAINS_NORTH ((Sint32)&SceneIdKibomboMountainsNorth)
+extern char SceneIdKibomboMountainsSouth;
+#define SCENE_KIBOMBO_MOUNTAINS_SOUTH ((Sint32)&SceneIdKibomboMountainsSouth)
 extern char SceneIdKibomboMountainsCavern;
 #define SCENE_KIBOMBO_MOUNTAINS_CAVERN ((Sint32)&SceneIdKibomboMountainsCavern)
 
@@ -483,8 +478,8 @@ extern char SceneIdApojiiIslandsCave;
 #define SCENE_APOJII_ISLANDS_CAVE ((Sint32)&SceneIdApojiiIslandsCave)
 
 // Aqua Rock
-extern char SceneIdAquaRockInsideWaterOfLifeChest;
-#define SCENE_AQUA_ROCK_INSIDE_WATER_OF_LIFE_CHEST ((Sint32)&SceneIdAquaRockInsideWaterOfLifeChest)
+extern char SceneIdAquaRockInsideFloodedHall;
+#define SCENE_AQUA_ROCK_INSIDE_FLOODED_HALL ((Sint32)&SceneIdAquaRockInsideFloodedHall)
 // The room inside Aqua Rock with the tablet that teaches Parch.
 extern char SceneIdAquaRockInsideParchTablet;
 #define SCENE_AQUA_ROCK_INSIDE_PARCH_TABLET ((Sint32)&SceneIdAquaRockInsideParchTablet)
@@ -496,10 +491,10 @@ extern char SceneIdIzumo;
 #define SCENE_IZUMO ((Sint32)&SceneIdIzumo)
 
 // Izumo Ruins
-extern char SceneIdIzumoRuinsFirstRoom;
-#define SCENE_IZUMO_RUINS_FIRST_ROOM ((Sint32)&SceneIdIzumoRuinsFirstRoom)
-extern char SceneIdIzumoRuinsSecondRoom;
-#define SCENE_IZUMO_RUINS_SECOND_ROOM ((Sint32)&SceneIdIzumoRuinsSecondRoom)
+extern char SceneIdIzumoRuinsUpper;
+#define SCENE_IZUMO_RUINS_UPPER ((Sint32)&SceneIdIzumoRuinsUpper)
+extern char SceneIdIzumoRuinsLower;
+#define SCENE_IZUMO_RUINS_LOWER ((Sint32)&SceneIdIzumoRuinsLower)
 
 // Aqua Rock
 
@@ -508,20 +503,19 @@ extern char SceneIdAquaRockInsideSteam;
 #define SCENE_AQUA_ROCK_INSIDE_STEAM ((Sint32)&SceneIdAquaRockInsideSteam)
 extern char SceneIdAquaRockInsideAquariusStone;
 #define SCENE_AQUA_ROCK_INSIDE_AQUARIUS_STONE ((Sint32)&SceneIdAquaRockInsideAquariusStone)
-extern char SceneIdAquaRockInsideRustySwordChest;
-#define SCENE_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST ((Sint32)&SceneIdAquaRockInsideRustySwordChest)
-extern char SceneIdAquaRockInsideCrystalPowderChest;
-#define SCENE_AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST                                                \
-    ((Sint32)&SceneIdAquaRockInsideCrystalPowderChest)
-extern char SceneIdAquaRockInsideVialChest;
-#define SCENE_AQUA_ROCK_INSIDE_VIAL_CHEST ((Sint32)&SceneIdAquaRockInsideVialChest)
+extern char SceneIdAquaRockInsideLowerExit;
+#define SCENE_AQUA_ROCK_INSIDE_LOWER_EXIT ((Sint32)&SceneIdAquaRockInsideLowerExit)
+extern char SceneIdAquaRockInsideVents;
+#define SCENE_AQUA_ROCK_INSIDE_VENTS ((Sint32)&SceneIdAquaRockInsideVents)
+extern char SceneIdAquaRockInsideEntrance;
+#define SCENE_AQUA_ROCK_INSIDE_ENTRANCE ((Sint32)&SceneIdAquaRockInsideEntrance)
 // The room inside Aqua Rock with a Psynergy Stone.
 extern char SceneIdAquaRockInsidePsynergyStone;
 #define SCENE_AQUA_ROCK_INSIDE_PSYNERGY_STONE ((Sint32)&SceneIdAquaRockInsidePsynergyStone)
 extern char SceneIdAquaRockInsideTightrope;
 #define SCENE_AQUA_ROCK_INSIDE_TIGHTROPE ((Sint32)&SceneIdAquaRockInsideTightrope)
-extern char SceneIdAquaRockInsideTearStone;
-#define SCENE_AQUA_ROCK_INSIDE_TEAR_STONE ((Sint32)&SceneIdAquaRockInsideTearStone)
+extern char SceneIdAquaRockInsideWaterfall;
+#define SCENE_AQUA_ROCK_INSIDE_WATERFALL ((Sint32)&SceneIdAquaRockInsideWaterfall)
 
 // Atteka Inlet
 extern char SceneIdAttekaInlet;
@@ -535,52 +529,48 @@ extern char SceneIdProxSouthGate;
 #define SCENE_PROX_SOUTH_GATE ((Sint32)&SceneIdProxSouthGate)
 extern char SceneIdProx;
 #define SCENE_PROX ((Sint32)&SceneIdProx)
-extern char SceneIdProxMold;
-#define SCENE_PROX_MOLD ((Sint32)&SceneIdProxMold)
+extern char SceneIdProxNorth;
+#define SCENE_PROX_NORTH ((Sint32)&SceneIdProxNorth)
 extern char SceneIdProxHouses;
 #define SCENE_PROX_HOUSES ((Sint32)&SceneIdProxHouses)
 extern char SceneIdProxCaveHomes;
 #define SCENE_PROX_CAVE_HOMES ((Sint32)&SceneIdProxCaveHomes)
-extern char SceneIdProxCaves;
-#define SCENE_PROX_CAVES ((Sint32)&SceneIdProxCaves)
+extern char SceneIdProxSanctum;
+#define SCENE_PROX_SANCTUM ((Sint32)&SceneIdProxSanctum)
 
 // Indra Cavern
-extern char SceneIdCavernsIndra;
-#define SCENE_CAVERNS_INDRA ((Sint32)&SceneIdCavernsIndra)
+extern char SceneIdIndraCavern;
+#define SCENE_INDRA_CAVERN ((Sint32)&SceneIdIndraCavern)
 
 // Osenia Cavern
-extern char SceneIdCavernsOsenia;
-#define SCENE_CAVERNS_OSENIA ((Sint32)&SceneIdCavernsOsenia)
+extern char SceneIdOseniaCavern;
+#define SCENE_OSENIA_CAVERN ((Sint32)&SceneIdOseniaCavern)
 
 // Atteka Cavern
-extern char SceneIdCavernsAtteka;
-#define SCENE_CAVERNS_ATTEKA ((Sint32)&SceneIdCavernsAtteka)
+extern char SceneIdAttekaCavern;
+#define SCENE_ATTEKA_CAVERN ((Sint32)&SceneIdAttekaCavern)
 
 // Angara Cavern
-extern char SceneIdCavernsAngara;
-#define SCENE_CAVERNS_ANGARA ((Sint32)&SceneIdCavernsAngara)
+extern char SceneIdAngaraCavern;
+#define SCENE_ANGARA_CAVERN ((Sint32)&SceneIdAngaraCavern)
 
 // Mars Lighthouse
 extern char SceneIdMarsLighthouseOutside;
 #define SCENE_MARS_LIGHTHOUSE_OUTSIDE ((Sint32)&SceneIdMarsLighthouseOutside)
 // The Mars Lighthouse room where Fugue is fought.
-extern char SceneIdMarsLighthouseEntranceFugue;
-#define SCENE_MARS_LIGHTHOUSE_ENTRANCE_FUGUE ((Sint32)&SceneIdMarsLighthouseEntranceFugue)
-extern char SceneIdMarsLighthouseEntranceTeleportLapis;
-#define SCENE_MARS_LIGHTHOUSE_ENTRANCE_TELEPORT_LAPIS                                              \
-    ((Sint32)&SceneIdMarsLighthouseEntranceTeleportLapis)
+extern char SceneIdMarsLighthouseIceShaft;
+#define SCENE_MARS_LIGHTHOUSE_ICE_SHAFT ((Sint32)&SceneIdMarsLighthouseIceShaft)
+extern char SceneIdMarsLighthouseEntrance;
+#define SCENE_MARS_LIGHTHOUSE_ENTRANCE ((Sint32)&SceneIdMarsLighthouseEntrance)
 // The Mars Lighthouse room where Balm is fought.
-extern char SceneIdMarsLighthouseEntranceBalm;
-#define SCENE_MARS_LIGHTHOUSE_ENTRANCE_BALM ((Sint32)&SceneIdMarsLighthouseEntranceBalm)
-extern char SceneIdMarsLighthouseEntranceHiddenCircle;
-#define SCENE_MARS_LIGHTHOUSE_ENTRANCE_HIDDEN_CIRCLE                                               \
-    ((Sint32)&SceneIdMarsLighthouseEntranceHiddenCircle)
-extern char SceneIdMarsLighthouseEntranceValkyrieMailChest;
-#define SCENE_MARS_LIGHTHOUSE_ENTRANCE_VALKYRIE_MAIL_CHEST                                         \
-    ((Sint32)&SceneIdMarsLighthouseEntranceValkyrieMailChest)
-extern char SceneIdMarsLighthouseEntranceSolBladeChest;
-#define SCENE_MARS_LIGHTHOUSE_ENTRANCE_SOL_BLADE_CHEST                                             \
-    ((Sint32)&SceneIdMarsLighthouseEntranceSolBladeChest)
+extern char SceneIdMarsLighthouseBalm;
+#define SCENE_MARS_LIGHTHOUSE_BALM ((Sint32)&SceneIdMarsLighthouseBalm)
+extern char SceneIdMarsLighthouseHiddenCircle;
+#define SCENE_MARS_LIGHTHOUSE_HIDDEN_CIRCLE ((Sint32)&SceneIdMarsLighthouseHiddenCircle)
+extern char SceneIdMarsLighthouseDragonFace;
+#define SCENE_MARS_LIGHTHOUSE_DRAGON_FACE ((Sint32)&SceneIdMarsLighthouseDragonFace)
+extern char SceneIdMarsLighthouseCrackedIce;
+#define SCENE_MARS_LIGHTHOUSE_CRACKED_ICE ((Sint32)&SceneIdMarsLighthouseCrackedIce)
 // Mars Lighthouse's room of the Mars Star.
 extern char SceneIdMarsLighthouseStarRoom;
 #define SCENE_MARS_LIGHTHOUSE_STAR_ROOM ((Sint32)&SceneIdMarsLighthouseStarRoom)
@@ -613,8 +603,8 @@ extern char SceneIdTreasureIsleEntrance;
 #define SCENE_TREASURE_ISLE_ENTRANCE ((Sint32)&SceneIdTreasureIsleEntrance)
 extern char SceneIdTreasureIsleChests;
 #define SCENE_TREASURE_ISLE_CHESTS ((Sint32)&SceneIdTreasureIsleChests)
-extern char SceneIdTreasureIsleJestersArmletChest;
-#define SCENE_TREASURE_ISLE_JESTERS_ARMLET_CHEST ((Sint32)&SceneIdTreasureIsleJestersArmletChest)
+extern char SceneIdTreasureIsleSpikyRocks;
+#define SCENE_TREASURE_ISLE_SPIKY_ROCKS ((Sint32)&SceneIdTreasureIsleSpikyRocks)
 // The Treasure Isle room where Gale is fought.
 extern char SceneIdTreasureIsleGale;
 #define SCENE_TREASURE_ISLE_GALE ((Sint32)&SceneIdTreasureIsleGale)
@@ -693,14 +683,14 @@ extern char SceneIdTaopoSwampVents;
 #define SCENE_TAOPO_SWAMP_VENTS ((Sint32)&SceneIdTaopoSwampVents)
 extern char SceneIdTaopoSwampPool;
 #define SCENE_TAOPO_SWAMP_POOL ((Sint32)&SceneIdTaopoSwampPool)
-extern char SceneIdTaopoSwampPillarGap;
-#define SCENE_TAOPO_SWAMP_PILLAR_GAP ((Sint32)&SceneIdTaopoSwampPillarGap)
-extern char SceneIdTaopoSwampDrips;
-#define SCENE_TAOPO_SWAMP_DRIPS ((Sint32)&SceneIdTaopoSwampDrips)
+extern char SceneIdTaopoSwampIcePillar;
+#define SCENE_TAOPO_SWAMP_ICE_PILLAR ((Sint32)&SceneIdTaopoSwampIcePillar)
+extern char SceneIdTaopoSwampRope;
+#define SCENE_TAOPO_SWAMP_ROPE ((Sint32)&SceneIdTaopoSwampRope)
 extern char SceneIdTaopoSwampLavaRocks;
 #define SCENE_TAOPO_SWAMP_LAVA_ROCKS ((Sint32)&SceneIdTaopoSwampLavaRocks)
-extern char SceneIdTaopoSwampTremor;
-#define SCENE_TAOPO_SWAMP_TREMOR ((Sint32)&SceneIdTaopoSwampTremor)
+extern char SceneIdTaopoSwampLavaStream;
+#define SCENE_TAOPO_SWAMP_LAVA_STREAM ((Sint32)&SceneIdTaopoSwampLavaStream)
 extern char SceneIdTaopoSwampStarDust;
 #define SCENE_TAOPO_SWAMP_STAR_DUST ((Sint32)&SceneIdTaopoSwampStarDust)
 
@@ -713,37 +703,37 @@ extern char SceneIdGabombaStatueChamberWitchDoctor;
 #define SCENE_GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR ((Sint32)&SceneIdGabombaStatueChamberWitchDoctor)
 
 // Champa
-extern char SceneIdChampaCliffCavesBriggs;
-#define SCENE_CHAMPA_CLIFF_CAVES_BRIGGS ((Sint32)&SceneIdChampaCliffCavesBriggs)
-extern char SceneIdChampaCliffCavesHouses;
-#define SCENE_CHAMPA_CLIFF_CAVES_HOUSES ((Sint32)&SceneIdChampaCliffCavesHouses)
-extern char SceneIdChampaCliffCavesObaba;
-#define SCENE_CHAMPA_CLIFF_CAVES_OBABA ((Sint32)&SceneIdChampaCliffCavesObaba)
+extern char SceneIdChampaCliffCavesLower;
+#define SCENE_CHAMPA_CLIFF_CAVES_LOWER ((Sint32)&SceneIdChampaCliffCavesLower)
+extern char SceneIdChampaCliffCavesMiddle;
+#define SCENE_CHAMPA_CLIFF_CAVES_MIDDLE ((Sint32)&SceneIdChampaCliffCavesMiddle)
+extern char SceneIdChampaCliffCavesUpper;
+#define SCENE_CHAMPA_CLIFF_CAVES_UPPER ((Sint32)&SceneIdChampaCliffCavesUpper)
 // The Champa cliff cave where the Avimander is fought and the Trident taken.
-extern char SceneIdChampaCliffCavesAvimander;
-#define SCENE_CHAMPA_CLIFF_CAVES_AVIMANDER ((Sint32)&SceneIdChampaCliffCavesAvimander)
+extern char SceneIdChampaCliffCavesForge;
+#define SCENE_CHAMPA_CLIFF_CAVES_FORGE ((Sint32)&SceneIdChampaCliffCavesForge)
 
 // Ankohl Ruins
-extern char SceneIdAnkohlRuinsStoneFaces;
-#define SCENE_ANKOHL_RUINS_STONE_FACES ((Sint32)&SceneIdAnkohlRuinsStoneFaces)
-extern char SceneIdAnkohlRuinsThanatosMaceChest;
-#define SCENE_ANKOHL_RUINS_THANATOS_MACE_CHEST ((Sint32)&SceneIdAnkohlRuinsThanatosMaceChest)
-extern char SceneIdAnkohlRuinsGreatFace;
-#define SCENE_ANKOHL_RUINS_GREAT_FACE ((Sint32)&SceneIdAnkohlRuinsGreatFace)
-extern char SceneIdAnkohlRuinsFaceHalves;
-#define SCENE_ANKOHL_RUINS_FACE_HALVES ((Sint32)&SceneIdAnkohlRuinsFaceHalves)
-extern char SceneIdAnkohlRuinsCrystalPowderChest;
-#define SCENE_ANKOHL_RUINS_CRYSTAL_POWDER_CHEST ((Sint32)&SceneIdAnkohlRuinsCrystalPowderChest)
-extern char SceneIdAnkohlRuinsSandDoors;
-#define SCENE_ANKOHL_RUINS_SAND_DOORS ((Sint32)&SceneIdAnkohlRuinsSandDoors)
+extern char SceneIdAnkohlRuinsFirstFloor;
+#define SCENE_ANKOHL_RUINS_FIRST_FLOOR ((Sint32)&SceneIdAnkohlRuinsFirstFloor)
+extern char SceneIdAnkohlRuinsSecondFloor;
+#define SCENE_ANKOHL_RUINS_SECOND_FLOOR ((Sint32)&SceneIdAnkohlRuinsSecondFloor)
+extern char SceneIdAnkohlRuinsThirdFloor;
+#define SCENE_ANKOHL_RUINS_THIRD_FLOOR ((Sint32)&SceneIdAnkohlRuinsThirdFloor)
+extern char SceneIdAnkohlRuinsFourthFloor;
+#define SCENE_ANKOHL_RUINS_FOURTH_FLOOR ((Sint32)&SceneIdAnkohlRuinsFourthFloor)
+extern char SceneIdAnkohlRuinsFifthFloor;
+#define SCENE_ANKOHL_RUINS_FIFTH_FLOOR ((Sint32)&SceneIdAnkohlRuinsFifthFloor)
+extern char SceneIdAnkohlRuinsSandRooms;
+#define SCENE_ANKOHL_RUINS_SAND_ROOMS ((Sint32)&SceneIdAnkohlRuinsSandRooms)
 extern char SceneIdAnkohlRuinsEntrance;
 #define SCENE_ANKOHL_RUINS_ENTRANCE ((Sint32)&SceneIdAnkohlRuinsEntrance)
 extern char SceneIdAnkohlRuinsLeftProng;
 #define SCENE_ANKOHL_RUINS_LEFT_PRONG ((Sint32)&SceneIdAnkohlRuinsLeftProng)
 
 // Anemos Inner Sanctum
-extern char SceneIdAnemosInnerSanctumEntrance;
-#define SCENE_ANEMOS_INNER_SANCTUM_ENTRANCE ((Sint32)&SceneIdAnemosInnerSanctumEntrance)
+extern char SceneIdAnemosInnerSanctumDullahan;
+#define SCENE_ANEMOS_INNER_SANCTUM_DULLAHAN ((Sint32)&SceneIdAnemosInnerSanctumDullahan)
 
 // Mercury Lighthouse
 extern char SceneIdMercuryLighthouse;
@@ -814,8 +804,8 @@ extern char SceneIdTrialRoadStages;
 #define SCENE_TRIAL_ROAD_STAGES ((Sint32)&SceneIdTrialRoadStages)
 extern char SceneIdTrialRoadSummit;
 #define SCENE_TRIAL_ROAD_SUMMIT ((Sint32)&SceneIdTrialRoadSummit)
-extern char SceneIdTrialRoadCaveRock;
-#define SCENE_TRIAL_ROAD_CAVE_ROCK ((Sint32)&SceneIdTrialRoadCaveRock)
+extern char SceneIdTrialRoadCave;
+#define SCENE_TRIAL_ROAD_CAVE ((Sint32)&SceneIdTrialRoadCave)
 // The Trial Road scene where Gasp is fought.
 extern char SceneIdTrialRoadGasp;
 #define SCENE_TRIAL_ROAD_GASP ((Sint32)&SceneIdTrialRoadGasp)
@@ -823,35 +813,32 @@ extern char SceneIdTrialRoadGasp;
 // Jupiter Lighthouse
 extern char SceneIdJupiterLighthouseEntrance;
 #define SCENE_JUPITER_LIGHTHOUSE_ENTRANCE ((Sint32)&SceneIdJupiterLighthouseEntrance)
-extern char SceneIdJupiterLighthouseBasementTeleporters;
-#define SCENE_JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS                                              \
-    ((Sint32)&SceneIdJupiterLighthouseBasementTeleporters)
+extern char SceneIdJupiterLighthouseBasement;
+#define SCENE_JUPITER_LIGHTHOUSE_BASEMENT ((Sint32)&SceneIdJupiterLighthouseBasement)
 extern char SceneIdJupiterLighthouseBasementPsynergyStone;
 #define SCENE_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE                                           \
     ((Sint32)&SceneIdJupiterLighthouseBasementPsynergyStone)
-extern char SceneIdJupiterLighthouseRoomGateButton;
-#define SCENE_JUPITER_LIGHTHOUSE_ROOM_GATE_BUTTON ((Sint32)&SceneIdJupiterLighthouseRoomGateButton)
-extern char SceneIdJupiterLighthouseRoomBeam;
-#define SCENE_JUPITER_LIGHTHOUSE_ROOM_BEAM ((Sint32)&SceneIdJupiterLighthouseRoomBeam)
-extern char SceneIdJupiterLighthouseRoomErinyesTunicChest;
-#define SCENE_JUPITER_LIGHTHOUSE_ROOM_ERINYES_TUNIC_CHEST                                          \
-    ((Sint32)&SceneIdJupiterLighthouseRoomErinyesTunicChest)
-extern char SceneIdJupiterLighthouseRoomLockedDoors;
-#define SCENE_JUPITER_LIGHTHOUSE_ROOM_LOCKED_DOORS                                                 \
-    ((Sint32)&SceneIdJupiterLighthouseRoomLockedDoors)
-extern char SceneIdJupiterLighthouseRoomRedKey;
-#define SCENE_JUPITER_LIGHTHOUSE_ROOM_RED_KEY ((Sint32)&SceneIdJupiterLighthouseRoomRedKey)
-extern char SceneIdJupiterLighthouseRoomCrackedFloor;
-#define SCENE_JUPITER_LIGHTHOUSE_ROOM_CRACKED_FLOOR                                                \
-    ((Sint32)&SceneIdJupiterLighthouseRoomCrackedFloor)
+extern char SceneIdJupiterLighthouseGroundFloor;
+#define SCENE_JUPITER_LIGHTHOUSE_GROUND_FLOOR ((Sint32)&SceneIdJupiterLighthouseGroundFloor)
+extern char SceneIdJupiterLighthouseCentralRoom;
+#define SCENE_JUPITER_LIGHTHOUSE_CENTRAL_ROOM ((Sint32)&SceneIdJupiterLighthouseCentralRoom)
+extern char SceneIdJupiterLighthouseSideHalls;
+#define SCENE_JUPITER_LIGHTHOUSE_SIDE_HALLS ((Sint32)&SceneIdJupiterLighthouseSideHalls)
+extern char SceneIdJupiterLighthouseLockedDoors;
+#define SCENE_JUPITER_LIGHTHOUSE_LOCKED_DOORS ((Sint32)&SceneIdJupiterLighthouseLockedDoors)
+extern char SceneIdJupiterLighthouseUpperHall;
+#define SCENE_JUPITER_LIGHTHOUSE_UPPER_HALL ((Sint32)&SceneIdJupiterLighthouseUpperHall)
+extern char SceneIdJupiterLighthouseCrackedFloor;
+#define SCENE_JUPITER_LIGHTHOUSE_CRACKED_FLOOR ((Sint32)&SceneIdJupiterLighthouseCrackedFloor)
 // The Jupiter Lighthouse room where Whorl is fought.
-extern char SceneIdJupiterLighthouseWhorl;
-#define SCENE_JUPITER_LIGHTHOUSE_WHORL ((Sint32)&SceneIdJupiterLighthouseWhorl)
-extern char SceneIdJupiterLighthouseRoomBlueKey;
-#define SCENE_JUPITER_LIGHTHOUSE_ROOM_BLUE_KEY ((Sint32)&SceneIdJupiterLighthouseRoomBlueKey)
-extern char SceneIdJupiterLighthouseRoomPhaetonsBladeChest;
-#define SCENE_JUPITER_LIGHTHOUSE_ROOM_PHAETONS_BLADE_CHEST                                         \
-    ((Sint32)&SceneIdJupiterLighthouseRoomPhaetonsBladeChest)
+extern char SceneIdJupiterLighthouseRightTowerLower;
+#define SCENE_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER                                                 \
+    ((Sint32)&SceneIdJupiterLighthouseRightTowerLower)
+extern char SceneIdJupiterLighthouseLeftTowerLower;
+#define SCENE_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER ((Sint32)&SceneIdJupiterLighthouseLeftTowerLower)
+extern char SceneIdJupiterLighthouseRightTowerUpper;
+#define SCENE_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER                                                 \
+    ((Sint32)&SceneIdJupiterLighthouseRightTowerUpper)
 
 // Gondowan Settlement
 extern char SceneIdGondowanSettlementCave;

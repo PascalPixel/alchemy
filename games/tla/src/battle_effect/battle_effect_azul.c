@@ -28,10 +28,12 @@ typedef struct AZUL_FACE
 #define AZUL_SHATTER_TICK         10
 #define AZUL_BUBBLES_TICK         16
 #define AZUL_SWIM_TICK            54
-#define AZUL_SPHERE_TICK          78  // the sphere is built; it shows two ticks on
+// The sphere is built; it shows two ticks on.
+#define AZUL_SPHERE_TICK          78
 #define AZUL_DART_TICK            138
 #define AZUL_SWIRL_TICK           152
-#define AZUL_DEEPEN_TICK          160 // the water deepens again
+// The water deepens again.
+#define AZUL_DEEPEN_TICK          160
 #define AZUL_RISE_TICK            168
 #define AZUL_BURST_TICK           186
 #define AZUL_DAMAGE_TICK          214
@@ -930,82 +932,6 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     }
     btEffectEndCanvasLayer();
-}
-
-// Unused: moves a particle one tick in three dimensions, as btParticleAdvanceWithGravity3D does,
-// which the effects call; nothing calls this copy.
-UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
-{
-    Sint32 vx    = particle->velocityX;
-    Sint32 vy    = particle->velocityY;
-    Sint32 vz    = particle->velocityZ;
-
-    particle->x += vx;
-    particle->y += vy;
-    particle->z += vz;
-    SET_VELOCITY(particle,
-                 vx * damping / DAMPING_SCALE,
-                 (vy + gravity) * damping / DAMPING_SCALE,
-                 vz * damping / DAMPING_SCALE);
-}
-
-// Unused: moves a particle one tick on the screen, as btParticleAdvanceWithGravity2D does; nothing
-// calls this copy.
-UNUSED void btEffectPosAdvanceWithGravity2D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
-{
-    Sint32 x             = particle->x;
-    Sint32 vx            = particle->velocityX;
-    Sint32 vy            = particle->velocityY;
-
-    particle->x          = x + vx;
-    particle->y         += vy;
-    particle->velocityX  = vx * damping / DAMPING_SCALE;
-    particle->velocityY  = (vy + gravity) * damping / DAMPING_SCALE;
-}
-
-// Projects a 16.16 point onto the screen through the current transform, 16 pixels higher; returns
-// syConvert3Dto2D's result.
-Sint32 btEffectPosProjectPoint(const void *point, SCREEN_POINT *pos)
-{
-    Sint32 result  = syConvert3Dto2D(point, syScreenPointCoordinates(pos));
-    pos->y        -= 16;
-    return result;
-}
-
-// Projects a unit's sprite onto the screen, raised by half its height, 16 pixels higher.
-void btEffectPosProjectSprite(Sint32 id, SCREEN_POINT *pos)
-{
-    btUnitProjectToScreen(id, syScreenPointCoordinates(pos));
-    pos->y -= 16;
-}
-
-// Projects a unit's place onto the screen at its scale, 16 pixels higher.
-void btEffectPosProjectScaledBattler(Sint32 id, SCREEN_POINT *pos)
-{
-    btMotionProjectScaledPosStub(id, syScreenPointCoordinates(pos));
-    pos->y -= 16;
-}
-
-// Projects a unit's place onto the screen, 16 pixels higher.
-void btEffectPosProjectBattler(Sint32 id, SCREEN_POINT *pos)
-{
-    btMotionProjectPosStub(id, syScreenPointCoordinates(pos));
-    pos->y -= 16;
-}
-
-// Midpoint between the first and last targets.
-void btEffectGetTargetsMidpoint(SCREEN_POINT *pos)
-{
-    BATTLE_EFFECT_STATE *state;
-    SCREEN_POINT         first;
-    SCREEN_POINT         last;
-
-    state = RamHeapSlots->battleEffect;
-    btEffectPosProjectBattler(state->args->targets[0], &first);
-    btEffectPosProjectBattler(state->args->targets[state->args->targetCount - 1], &last);
-    pos->x     = first.x + (last.x - first.x) / 2;
-    pos->y     = first.y;
-    pos->depth = first.depth;
 }
 
 #undef CLAMP_Y

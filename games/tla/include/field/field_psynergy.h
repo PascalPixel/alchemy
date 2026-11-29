@@ -39,7 +39,7 @@ typedef enum ORB_KIND
 {
     ORB_PLAIN,    // cast at nothing: the orb only comes and goes
     ORB_ORBITING, // leaves circle the orb while the target shrinks
-    ORB_WANDER,   // sprouting leaves: the leaves wander off and the target is handed on
+    ORB_WANDER,   // sprouting leaves: leaves wander off, the target is handed on
     ORB_HANDOFF,  // a seedling: the target is handed on
 } ORB_KIND;
 
@@ -115,8 +115,10 @@ typedef struct DESCENDING_ARC_SPR
     Uint8 affine     : 2;
     Uint8 objectMode : 2;
     Uint8 mosaic     : 1;
-    Uint8 fullColor  : 1; // 0 for 16 colours
-    Uint8 shape      : 2; // 1 wide
+    // 0 for 16 colours.
+    Uint8 fullColor  : 1;
+    // 1 wide.
+    Uint8 shape      : 2;
     Uint8 xLow;
     Uint8 xHigh       : 1;
     Uint8 affineIndex : 5;
@@ -140,9 +142,12 @@ typedef struct DESCENDING_ARC_SPR
         } byte;
     } attribute;
 
-    FIXED              scale;                // 16.16 fixed point, toFIXED(1) full size
-    Uint8              slot;                 // the VRAM cache entry holding its tiles
-    Uint8              retainCacheEntry : 1; // the borrowed tiles stay loaded
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED              scale;
+    // The VRAM cache entry holding its tiles.
+    Uint8              slot;
+    // The borrowed tiles stay loaded.
+    Uint8              retainCacheEntry : 1;
     Uint8              useOwnScale      : 1;
     Uint8              unusedFlags      : 6;
     Uint16             rotation;
@@ -152,10 +157,12 @@ typedef struct DESCENDING_ARC_SPR
     Sint8              offsetY;
     Uint8              lastNo;
     Uint8              dirty;
-    Uint8              flags;      // 0 drops the shadow
+    // 0 drops the shadow.
+    Uint8              flags;
     Uint8              count;
     ANIMATION_SPR_PART shadow;
-    SPR_ANIMATION     *firstEntry; // entries[0], its first layer
+    // entries[0], its first layer.
+    SPR_ANIMATION     *firstEntry;
 } DESCENDING_ARC_SPR;
 
 // The arc sparks' tiles.

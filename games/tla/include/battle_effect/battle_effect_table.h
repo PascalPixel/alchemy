@@ -87,4 +87,4 @@ enum
     SPARK_GROUPS_MIGHTY_PRESS     // 200 sparks in one burst: Mighty Press
 };
 
-#endif                            // ALCHEMY_BATTLE_EFFECT_TABLE_H
+#endif

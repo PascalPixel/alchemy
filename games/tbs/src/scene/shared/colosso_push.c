@@ -61,7 +61,7 @@ static void scColossoPushActorAhead(void)
     step          = DIRECTION_STEP_Z_FIXED(step);
     pos.z         = pushed->z.fixed + step;
 
-    if (syFieldActorCheckMovementCollision(pushed, &pos) > 0)
+    if (scFieldActorCheckMovementCollision(pushed, &pos) > 0)
     {
         return;
     }
@@ -71,11 +71,11 @@ static void scColossoPushActorAhead(void)
 
     pushed->speedLimit   = toFIXED(1) / 5;
     pushed->acceleration = toFIXED(1) / 5;
-    syFieldActorSetMoveTargetFX(pushed, pos.x, pos.y, pos.z);
+    scFieldActorSetMoveTargetFX(pushed, pos.x, pos.y, pos.z);
 
     leader->speedLimit   = toFIXED(1) / 5;
     leader->acceleration = toFIXED(1) / 5;
-    syFieldActorSetMoveTargetFX(leader, pos.x, pos.y, pos.z);
+    scFieldActorSetMoveTargetFX(leader, pos.x, pos.y, pos.z);
 
     sySoundPlay(SE_PUSH_STEP);
     fdActorWaitForMove(pushed);

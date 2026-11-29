@@ -1,5 +1,230 @@
-// Carry cast where there is nothing to carry, and the hands Carry spawns. Part of
-// script_commands.c.
+// Carry: two hands lift the target, move it with the d-pad and drop it, or crash together when cast
+// at nothing. Part of script_commands.c.
+
+// The sparkles Carry throws out as it drops its target.
+#define CARRY_SHARDS 20
+
+// Event while Carry holds its target: drops one particle a tick round the lifted actor, 8 to 24
+// pixels above it and 0 to 48 pixels away in a random direction (fdEffectInitFallingFragment).
+void fdEffectSpawnFallingParticles(void)
+{
+    ACTOR  *liftedActor;
+    VECTOR3 pos;
+    ACTOR  *fragment;
+    Uint32  radius;
+
+    liftedActor = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->target;
+    pos.x       = liftedActor->x.fixed;
+    pos.y       = liftedActor->y.fixed - syRandom() * 16 + toFIXED(24);
+    pos.z       = liftedActor->z.fixed;
+
+    radius      = syRandom() * 3;
+    syVectorAddPolarOffset(radius * 16, syRandom(), &pos);
+
+    fragment = fdActorSpawn(SPRITE_SPARKLE, pos.x, pos.y, pos.z);
+    fdEffectInitFallingFragment(fragment);
+}
+
+void                     fdEffectSpawnRadialParticleRing(ACTOR *actor);
+
+// The collision at position for the actor standing 16 pixels higher.
+static __inline__ Sint32 fdActorProbeRaised(ACTOR *actor, VECTOR3 *pos)
+{
+    Sint32 hit;
+
+    actor->groundHeight += toFIXED(16);
+    hit                  = fdMapGridCheckCollisionStub(actor, pos);
+    actor->groundHeight -= toFIXED(16);
+    return hit;
+}
+
+// When Carry is cast on a target, two hands lift it to 24 pixels above the ground; the d-pad moves
+// it 16 pixels at a time and A, B, L or R drops it where it is.
+void fdPsynergySteerLiftedTarget(Sint32 targetId)
+{
+    FIELD_EFFECT_STATE *state;
+    ACTOR              *src;
+    ACTOR              *target;
+    ACTOR              *shards[CARRY_SHARDS];
+    VECTOR3             pos;
+    ACTOR              *anchors[2];
+    ACTOR              *actor;
+    ACTOR              *right;
+    Sint32              i;
+    Sint32              angle;
+    Sint32              magnitude;
+
+    state  = RamHeapSlots->fieldEffectState;
+    src    = state->caster;
+    target = state->target;
+    if (target == NULL)
+        return;
+    fdPsynergyFadeToCastColor();
+    src->watchedActor = (union FIELD_OBJECT *)target;
+    fdActorStartScriptStub(src, (Uint32)FieldEffectSourceHoldScript);
+    SET_POSITION(&pos, state->x, state->y + toFIXED(16), state->z);
+    actor      = fdEffectSpawnCarryHand(pos.x + toFIXED(32), pos.y, pos.z, DEGtoANG(180));
+    anchors[0] = actor;
+    right      = fdEffectSpawnCarryHand(pos.x - toFIXED(32), pos.y, pos.z, 0);
+    anchors[1] = right;
+    if (anchors[0] == NULL || right == NULL)
+    {
+        fdPsynergyFadeFromCastColor();
+        return;
+    }
+    sySynch(15);
+    SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
+    fdActorSetMoveTargetStub(actor, pos.x + toFIXED(16), pos.y, pos.z);
+    fdActorSetMoveTargetStub(right, pos.x - toFIXED(16), pos.y, pos.z);
+    fdActorWaitForMoveStub(actor);
+    fdActorWaitForMoveStub(right);
+    actor->x.fixed   = pos.x + toFIXED(16);
+    actor->velocityX = 0;
+    right->x.fixed   = pos.x - toFIXED(16);
+    right->velocityX = 0;
+    target->update   = fdActorCycleSpriteColors;
+    sySetEvent((Sint32)fdEffectSpawnFallingParticles, EVENT_PASS_TICK);
+    sySoundPlayStub(SE_PSYNERGY_START);
+    target->motionFlags = ACTOR_FLOATS;
+    fdActorSetSpriteFlagsStub(target, 0);
+    if (anchors[0] != NULL && anchors[1] != NULL)
+    {
+        while (target->y.fixed - target->groundHeight <= toFIXED(24))
+        {
+            actor->y.fixed  += toFIXED(3) / 8;
+            right->y.fixed  += toFIXED(3) / 8;
+            target->y.fixed += toFIXED(3) / 8;
+            sySynch(1);
+        }
+    }
+    anchors[0]->speedLimit   = toFIXED(4);
+    anchors[0]->acceleration = toFIXED(1) / 2;
+    anchors[1]->speedLimit   = toFIXED(4);
+    anchors[1]->acceleration = toFIXED(1) / 2;
+    target->speedLimit       = toFIXED(2) / 5;
+    target->acceleration     = toFIXED(1) / 5;
+    target->steeringFlags    = 0;
+    target->layer            = MAPGRID_LAYER_OVERHEAD;
+    for (;;)
+    {
+        sySynch(1);
+        if ((PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)) != 0)
+            break;
+        angle = (Uint16)fdInputGetDpadAngle(PerWork.data);
+        if (angle == DPAD_ANGLE_NONE)
+        {
+            SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
+            fdActorSetMoveTargetStub(anchors[0], pos.x + toFIXED(16), pos.y, pos.z);
+            fdActorSetMoveTargetStub(anchors[1], pos.x - toFIXED(16), pos.y, pos.z);
+            fdActorSelectAnimationStub(anchors[0], 1);
+            fdActorSelectAnimationStub(anchors[1], 1);
+            continue;
+        }
+        SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
+        syVectorAddPolarOffset(toFIXED(2), angle, &pos);
+        fdActorSetMoveTargetStub(anchors[0], pos.x + toFIXED(16), pos.y, pos.z);
+        fdActorSetMoveTargetStub(anchors[1], pos.x - toFIXED(16), pos.y, pos.z);
+        fdActorWaitForMoveStub(anchors[0]);
+        fdActorWaitForMoveStub(anchors[1]);
+        SET_POSITION(&pos, target->x.fixed, target->groundHeight, target->z.fixed);
+        syVectorAddPolarOffset(toFIXED(16), angle, &pos);
+        i = fdActorScriptCheckOverlapStub(target, &pos);
+        // Blocked by an actor or by the ground: the hands strain and a buzz sounds.
+        if (i != 0)
+            goto blocked;
+        if (fdActorProbeRaised(target, &pos) > 0)
+        {
+        blocked:
+            fdActorSelectAnimationStub(anchors[0], 4);
+            fdActorSelectAnimationStub(anchors[1], 4);
+            if ((TickCount & 15) == 0)
+                sySoundPlayStub(SE_MENU_ERROR);
+            continue;
+        }
+        {
+            ACTOR *second;
+            FIXED  x;
+            FIXED  z;
+
+            sySoundPlayStub(SE_NOTE_HIGH);
+            x = pos.x;
+            z = pos.z;
+            fdActorSelectAnimationStub(anchors[0], 4);
+            fdActorSelectAnimationStub(anchors[1], 4);
+            sySynch(15);
+            target->paused       = 0;
+            target->speedLimit   = toFIXED(1) / 5;
+            target->acceleration = toFIXED(1) / 5;
+            fdActorSetMoveTargetStub(target, pos.x, pos.y, pos.z);
+            anchors[0]->speedLimit   = toFIXED(1) / 5;
+            anchors[0]->acceleration = toFIXED(1) / 5;
+            second                   = anchors[1];
+            second->speedLimit       = toFIXED(1) / 5;
+            second->acceleration     = toFIXED(1) / 5;
+            fdActorSetMoveTargetStub(anchors[0], pos.x + toFIXED(16), pos.y, pos.z);
+            fdActorSetMoveTargetStub(second, pos.x - toFIXED(16), pos.y, pos.z);
+            fdActorWaitForMoveStub(target);
+            target->x.fixed   = x;
+            target->z.fixed   = z;
+            target->velocityX = 0;
+            target->velocityZ = 0;
+            sySynch(10);
+            break;
+        }
+    }
+    fdActorSelectAnimationStub(anchors[0], 4);
+    fdActorSelectAnimationStub(anchors[1], 4);
+    syCloseEvent((Uint32)fdEffectSpawnFallingParticles);
+    sySoundPlayStub(SE_CLICK);
+    sySynch(15);
+    sySoundPlayStub(SE_CLICK);
+    sySynch(15);
+    SET_POSITION(&pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
+    for (i = 0; i < CARRY_SHARDS; i++)
+    {
+        actor     = fdActorSpawn(SPRITE_SPARKLE, pos.x, pos.y, pos.z);
+        // DEAD: nothing reads the shards back; the ROM keeps the stores.
+        shards[i] = actor;
+        if (actor != NULL)
+        {
+            fdActorStartScriptStub(actor, (Uint32)FieldEffectFragmentScript);
+            actor->speedLimit   = syRandom() + toFIXED(2);
+            actor->acceleration = toFIXED(2);
+            actor->motionFlags  = 0;
+            magnitude           = syRandom() * 24 + toFIXED(8);
+            fdActorSetTargetPosFromMagnitudeAngle(actor, magnitude, syRandom());
+        }
+    }
+    sySoundPlayStub(SE_PSYNERGY_SPARKLE);
+    fdActorReleaseStub(anchors[0]);
+    fdActorReleaseStub(anchors[1]);
+    fdActorSetSpriteColorModeStub(target, state->savedPalette);
+    fdActorStartScriptStub(target, (Uint32)(state->savedScript));
+    target->update      = state->savedCallback;
+    target->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    target->velocityY   = toFIXED(10);
+    target->bounce      = toFIXED(1) / 5;
+    target->layer       = MAPGRID_LAYER_GROUND;
+    src->update         = NULL;
+    fdActorSetSpriteColorModeStub(src, SPRITE_COLOR_NORMAL);
+    if ((Sint8)state->sceneVariant != 0)
+    {
+        for (i = 0; i < 90 && target->velocityY >= 0; i++)
+            sySynch(1);
+        sySynch(1);
+        for (i = 0; i < 90 && target->velocityY < 0; i++)
+            sySynch(1);
+        fdEffectSpawnRadialParticleRing(target);
+        fdPsynergyFadeFromCastColor();
+        sySynch(30);
+    }
+    else
+    {
+        fdPsynergyFadeFromCastColor();
+    }
+}
+
+#undef CARRY_SHARDS
 
 // Carry cast with no target: two hands appear 32 pixels to either side of the spot, close 24 pixels
 // in and meet with a crash that scatters ITEM_BREAK_SHARD_MAX sparkles, then vanish.

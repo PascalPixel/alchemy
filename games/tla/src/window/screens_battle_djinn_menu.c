@@ -82,7 +82,7 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
     listWindow = mnWindowCreate(
         DJINN_LIST_X, 9, DJINN_LIST_WIDTH, 11, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
     BATTLE_MENU_GET_CURSOR(firstEntry, selectedRow, preferredRow);
-    unit = syUnitGet(member);
+    unit = gmUnitGet(member);
 
     for (element = 0; element <= 3; element++)
     {

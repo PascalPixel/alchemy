@@ -332,7 +332,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     {
         fdScriptSetMessageId(MsgSolSanctumSomeoneIsLiftingIt);
     }
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 80);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 80);
     fdScriptSetMessageId(MsgSolSanctumKradenCouldThatBeThe);
     // "Could that be... the Wise One?!?"
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 20);
@@ -470,7 +470,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 20);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 40);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
     fdActorShowEmote(ACTOR_SATUROS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -701,7 +701,7 @@ static void scSolSanctumEruptionThrowEruptionRing(void)
         sprite->rotation = angle - DEGtoANG(90);
         offsetX          = syMulFX(syCos(angle), toFIXED(256));
         offsetZ          = syMulFX(sySin(angle), toFIXED(256));
-        syFieldActorSetMoveTargetFX(
+        scFieldActorSetMoveTargetFX(
             spun, spun->x.fixed + offsetX, spun->y.fixed, spun->z.fixed + offsetZ);
     }
     fdScriptWait(20);
@@ -823,7 +823,7 @@ static void scSolSanctumEruptionStepEmbers(void)
                 + toFIXED(302);
             x = syMulFX(syCos((Uint16)angle), toFIXED(syRandomNext() & 63) + toFIXED(8));
             z = syMulFX(sySin((Uint16)angle), toFIXED(syRandomNext() & 63) + toFIXED(8));
-            syFieldActorSetMoveTargetFX(ember, x + toFIXED(325), 0, z + toFIXED(286));
+            scFieldActorSetMoveTargetFX(ember, x + toFIXED(325), 0, z + toFIXED(286));
             fdActorSetSpriteColor(ember, SPRITE_COLOR_NORMAL);
             EmberTimer = 30;
             return;
@@ -1330,7 +1330,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     }
 
     starOrigin = fdActorGet(ACTOR_PARTY_LEADER);
-    star       = syFieldActorCreate(
+    star       = scFieldActorCreate(
         SPRITE_BLANK, starOrigin->x.fixed, starOrigin->y.fixed + toFIXED(36), starOrigin->z.fixed);
     if (star != NULL)
     {
@@ -1705,7 +1705,7 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
                 break;
         }
         RisingLightTimers[lightIndex] = clear;
-        actor                         = syFieldActorCreate(SPRITE_PARTICLE, x, y, z);
+        actor                         = scFieldActorCreate(SPRITE_PARTICLE, x, y, z);
         RisingLights[lightIndex]      = actor;
         actor->motionFlags            = clear;
         sprite                        = actor->sprite;
@@ -1908,7 +1908,7 @@ static void scSolSanctumEruptionSpawnEffectPair(ACTOR *parent)
     sySoundPlay(SE_ERUPTION_COLUMNS);
     for (effectIndex = 0; effectIndex < 2; ++effectIndex)
     {
-        child = syFieldActorCreate(
+        child = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, parent->x.fixed, parent->y.fixed, parent->z.fixed);
         pair[effectIndex] = child;
         if (child != NULL)

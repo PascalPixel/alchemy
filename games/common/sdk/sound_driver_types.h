@@ -23,18 +23,25 @@
 
 // A sound mode word, as m4aSoundMode and a song header's mode byte take it, under pret's names
 // (include/gba/m4a_internal.h); a zero field leaves its setting unchanged.
-#define SOUND_MODE_REVERB_VAL        0x0000007F // the reverb level
-#define SOUND_MODE_REVERB_SET        0x00000080 // sets the reverb level
-#define SOUND_MODE_MAXCHN            0x00000F00 // PCM notes in use
+
+// The reverb level.
+#define SOUND_MODE_REVERB_VAL        0x0000007F
+// Sets the reverb level.
+#define SOUND_MODE_REVERB_SET        0x00000080
+// PCM notes in use.
+#define SOUND_MODE_MAXCHN            0x00000F00
 #define SOUND_MODE_MAXCHN_SHIFT      8
-#define SOUND_MODE_MASVOL            0x0000F000 // PCM volume
+// PCM volume.
+#define SOUND_MODE_MASVOL            0x0000F000
 #define SOUND_MODE_MASVOL_SHIFT      12
 // Rate 4, 13379 samples a second: the rate SoundInit starts the driver at (pret's
 // SOUND_MODE_FREQ_13379).
 #define SOUND_MODE_FREQ_INITIAL      0x00040000
-#define SOUND_MODE_FREQ              0x000F0000 // the rate
+// The rate.
+#define SOUND_MODE_FREQ              0x000F0000
 #define SOUND_MODE_FREQ_SHIFT        16
-#define SOUND_MODE_DA_BIT            0x00B00000 // the sound bias's resolution
+// The sound bias's resolution.
+#define SOUND_MODE_DA_BIT            0x00B00000
 // The resolution itself, SOUNDBIAS_H's bits 7..6 (SOUNDBIAS_H_RESOLUTION) at bit
 // SOUND_MODE_DA_BIT_SHIFT; bit 23 lets a mode ask for resolution 0.
 #define SOUND_MODE_DA_BIT_RESOLUTION 0x00300000
@@ -61,20 +68,27 @@
 #define REG_NR51                     (*(volatile u8 *)0x04000081)
 
 // The CGB channels' register bits, as GBATEK gives them.
-#define NRX2_ENVELOPE_UP             0x08 // NRx2: the envelope counts the volume up
+
+// NRx2: the envelope counts the volume up.
+#define NRX2_ENVELOPE_UP             0x08
 // NRx2: the envelope's direction and its step time, below the start volume.
 #define NRX2_ENVELOPE                0x0F
 // NR10: the sweep lowers the frequency; with no shift or time, no sweep.
 #define NR10_SWEEP_DOWN              0x08
 // NR43: the noise counter is 7 bits wide, not 15.
 #define NR43_WIDTH_7BIT              0x08
-#define NRX4_LENGTH_STOP             0x40 // NRx4: the length counter stops the sound
-#define NRX4_RESTART                 0x80 // NRx4: (re)starts the channel's sound
+// NRx4: the length counter stops the sound.
+#define NRX4_LENGTH_STOP             0x40
+// NRx4: (re)starts the channel's sound.
+#define NRX4_RESTART                 0x80
 // NR30: plays wave RAM's second bank, so the CPU writes the first.
 #define NR30_SECOND_BANK             0x40
-#define NR30_PLAY                    0x80 // NR30: channel 3 plays
-#define NR51_RIGHT_ALL               0x0F // NR51: the four channels to the right speaker
-#define NR51_LEFT_ALL                0xF0 // NR51: the four channels to the left speaker
+// NR30: channel 3 plays.
+#define NR30_PLAY                    0x80
+// NR51: the four channels to the right speaker.
+#define NR51_RIGHT_ALL               0x0F
+// NR51: the four channels to the left speaker.
+#define NR51_LEFT_ALL                0xF0
 // NR51: CGB channel n, 1 to 4, to both speakers (bit n - 1 for the right, n + 3 for the left).
 #define NR51_CHANNEL_BOTH(n)         (0x11 << ((n) - 1))
 // NR50: the master volume at its loudest, 7, on both speakers.
@@ -93,8 +107,10 @@
 // step one bit fewer at twice the rate.
 #define SOUNDBIAS_H_RESOLUTION       0xC0
 #define SOUNDBIAS_H_RESOLUTION_SHIFT 6
-#define SOUNDBIAS_H_RESOLUTION_8BIT  0x40 // 8 bits at 65536 a second
-#define SOUNDBIAS_H_RESOLUTION_7BIT  0x80 // 7 bits at 131072 a second
+// 8 bits at 65536 a second.
+#define SOUNDBIAS_H_RESOLUTION_8BIT  0x40
+// 7 bits at 131072 a second.
+#define SOUNDBIAS_H_RESOLUTION_7BIT  0x80
 #define REG_WAVE_RAM                 ((volatile u32 *)0x04000090)
 
 struct SoundChannel;
@@ -111,7 +127,8 @@ typedef void (*MPlayFunc)(struct MusicPlayerInfo *player, struct MusicPlayerTrac
 // Entries of MPlayJumpTable, in MPlayJumpTableTemplate's order. Byte 0xB1: ends the track,
 // releasing and unlinking its notes.
 #define MPLAY_JUMP_FINE                0
-#define MPLAY_JUMP_GOTO                1 // Byte 0xB2: jumps to the address after it.
+// Byte 0xB2: jumps to the address after it.
+#define MPLAY_JUMP_GOTO                1
 // Byte 0xB9, installed by MPlayExtender: an operation, a work byte and an operand; sets, adds to or
 // compares a byte of the player's workBytes (MemAccOp), jumping like GOTO when a comparison holds.
 #define MPLAY_JUMP_MEMACC              8
@@ -128,7 +145,8 @@ typedef void (*MPlayFunc)(struct MusicPlayerInfo *player, struct MusicPlayerTrac
 #define MPLAY_JUMP_SAMPLE_FREQ_SET     30
 // TrackStop: silences the track's notes and empties its list.
 #define MPLAY_JUMP_TRACK_STOP          31
-#define MPLAY_JUMP_FADE_OUT_BODY       32 // FadeOutBody: a fade's step a frame.
+// FadeOutBody: a fade's step a frame.
+#define MPLAY_JUMP_FADE_OUT_BODY       32
 #define MPLAY_JUMP_TRK_VOL_PIT_SET     33
 // RealClearChain: unlinks a note from its track's list (ClearChain).
 #define MPLAY_JUMP_CLEAR_CHAIN         34
@@ -140,17 +158,17 @@ enum SoundDriverLimit
     // The PCM notes in SoundInfo.pcmNotes; mode changes and SoundClear clear all 12, though only
     // pcmNoteCount play.
     MAX_DIRECTSOUND_CHANNELS = 12,
-    SOUND_CGB_CHANNEL_COUNT  = 4, // CGB channels, one per enum CgbChannelId
-                                  // Most tracks a player takes; MPlayOpen caps its count here, and
-                                  // the track masks of the m4aMPlay control functions are 16 bits.
+    // CGB channels, one per enum CgbChannelId.
+    SOUND_CGB_CHANNEL_COUNT  = 4,
+    // Most tracks a player takes; MPlayOpen caps its count here, and the track masks of the
+    // m4aMPlay control functions are 16 bits.
     MAX_MUSICPLAYER_TRACKS   = 16
 };
 
 // The four CGB channels, numbered as the hardware's NR registers are.
 enum CgbChannelId
 {
-    // a square wave with a sweep (NR10 to NR14)
-    CGB_CHANNEL_SWEEP_SQUARE = 1,
+    CGB_CHANNEL_SWEEP_SQUARE = 1, // a square wave with a sweep (NR10 to NR14)
     CGB_CHANNEL_SQUARE       = 2, // a square wave (NR21 to NR24)
     CGB_CHANNEL_WAVE         = 3, // a pattern from wave RAM (NR30 to NR34)
     CGB_CHANNEL_NOISE        = 4  // noise (NR41 to NR44)
@@ -194,8 +212,10 @@ struct ToneData
     // bits: 7 rhythm | 6 key split | 3 fixed rate for PCM, bias rounding for CGB | 2..0 CGB channel
     // (0 PCM).
     u8          kind;
-    u8          baseKey; // Key a rhythm entry plays every note at.
-    u8          length;  // CGB sound length (NRx1); 0 plays until released.
+    // Key a rhythm entry plays every note at.
+    u8          baseKey;
+    // CGB sound length (NRx1); 0 plays until released.
+    u8          length;
     // CGB_CHANNEL_SWEEP_SQUARE's sweep (NR10) when bit 7 is clear and bits 6..4 are not; else no
     // sweep.
     u8          panOrSweep;
@@ -205,8 +225,10 @@ struct ToneData
     // PCM: added to the envelope each VBlank until 255. CGB: frames a step. In a split voice, these
     // four bytes are a pointer to its key map.
     u8          attack;
-    u8          decay;   // PCM: envelope * decay / 256 a frame. CGB: frames a step.
-    u8          sustain; // Level decay stops at: 0 to 255 for PCM, 0 to 15 for CGB.
+    // PCM: envelope * decay / 256 a frame. CGB: frames a step.
+    u8          decay;
+    // Level decay stops at: 0 to 255 for PCM, 0 to 15 for CGB.
+    u8          sustain;
     // PCM: envelope * release / 256 a frame. CGB: frames a step.
     u8          release;
 };
@@ -229,28 +251,47 @@ struct SoundChannel
     // 0 when free. bits: 7 start | 6 released | 4 looping | 2 echo | 1..0 phase (3 attack, 2 decay,
     // 1 sustain, 0 release).
     u8                       state;
-    u8                       kind;     // The voice's kind; bits 2..0 nonzero for a CGB note.
-    u8                       outRight; // Velocity and track volume to the right, 0 to 255.
-    u8                       outLeft;  // Velocity and track volume to the left, 0 to 255.
-    u8                       attack;   // The voice's attack.
-    u8                       decay;    // The voice's decay.
-    u8                       sustain;  // The voice's sustain level.
-    u8                       release;  // The voice's release.
-    u8                       key;      // The key played.
-    u8                       level;    // The envelope level, 0 to 255.
+    // The voice's kind; bits 2..0 nonzero for a CGB note.
+    u8                       kind;
+    // Velocity and track volume to the right, 0 to 255.
+    u8                       outRight;
+    // Velocity and track volume to the left, 0 to 255.
+    u8                       outLeft;
+    // The voice's attack.
+    u8                       attack;
+    // The voice's decay.
+    u8                       decay;
+    // The voice's sustain level.
+    u8                       sustain;
+    // The voice's release.
+    u8                       release;
+    // The key played.
+    u8                       key;
+    // The envelope level, 0 to 255.
+    u8                       level;
     // For a PCM note, the mixer writes the envelope's right level here each VBlank; the name comes
     // from CgbChannel.peak.
     u8                       peak;
-    u8                       levelLeft;  // The envelope's left level, written by the mixer.
-    u8                       echoLevel;  // After release, the level held.
-    u8                       echoLength; // Frames the echo lasts.
-    u8                       paddingAfterEcho[2]; // Unused by this driver (pret's dummy1, dummy2).
-    u8                       gate;                // Ticks until the note is released.
-    u8                       songKey;             // The key as the song wrote it.
-    u8                       velocity;            // 0 to 127, from the note command.
-    u8                       priority;  // A new note of higher priority takes this one's place.
-    u8                       rhythmPan; // A rhythm voice's pan.
-    u8                       paddingAfterPan[3]; // Unused by this driver (pret's dummy3).
+    // The envelope's left level, written by the mixer.
+    u8                       levelLeft;
+    // After release, the level held.
+    u8                       echoLevel;
+    // Frames the echo lasts.
+    u8                       echoLength;
+    // Unused by this driver (pret's dummy1, dummy2).
+    u8                       paddingAfterEcho[2];
+    // Ticks until the note is released.
+    u8                       gate;
+    // The key as the song wrote it.
+    u8                       songKey;
+    // 0 to 127, from the note command.
+    u8                       velocity;
+    // A new note of higher priority takes this one's place.
+    u8                       priority;
+    // A rhythm voice's pan.
+    u8                       rhythmPan;
+    // Unused by this driver (pret's dummy3).
+    u8                       paddingAfterPan[3];
     // For a PCM note, this byte and the three after it are one word, the samples left, which the
     // mixer keeps; for a CGB note, they are CgbChannel's. The driver's C, built by old_agbcc,
     // cannot name the word in an unnamed union, which that compiler leaves out of the struct.
@@ -264,62 +305,94 @@ struct SoundChannel
     // CgbChannel.channelBits; for a PCM note, this byte and the three after it are one word, the
     // mixer's fraction of a sample position.
     u8                       channelBits;
-    u8                       modified;   // CgbChannel.modified.
-    u8                       length;     // CgbChannel.length.
-    u8                       sweep;      // CgbChannel.sweep.
-    u32                      frequency;  // The note's frequency, as in CgbChannel.
-    const void              *sample;     // The voice's target: the sample it plays.
-    const s8                *nextSample; // The next sample byte the mixer reads.
+    // CgbChannel.modified.
+    u8                       modified;
+    // CgbChannel.length.
+    u8                       length;
+    // CgbChannel.sweep.
+    u8                       sweep;
+    // The note's frequency, as in CgbChannel.
+    u32                      frequency;
+    // The voice's target: the sample it plays.
+    const void              *sample;
+    // The next sample byte the mixer reads.
+    const s8                *nextSample;
     // The track whose list holds this note; NULL once detached.
     struct MusicPlayerTrack *track;
     // The note started after this one in the track's list (nearer its head); NULL at the head.
     struct SoundChannel     *previous;
     // The note started before this one in the track's list; NULL at the end.
     struct SoundChannel     *next;
-    u32                      paddingAfterNext; // Unused by this driver (pret's dummy4).
+    // Unused by this driver (pret's dummy4).
+    u32                      paddingAfterNext;
     // pret's later mixer keeps the index of the compressed-sample block it last decoded here; this
     // driver plays no compressed samples and never touches it.
     u16                      xpi;
-    u16                      xpc; // Unused by this driver, as in pret's.
+    // Unused by this driver, as in pret's.
+    u16                      xpc;
 };
 
 // A note on one of the four CGB channels of the hardware: its state and envelope, its levels and
 // pan, its frequency and its wave.
 struct CgbChannel
 {
-    // SoundChannelFlag and SoundChannelEnvelope; 0 when the channel
+    // SoundChannelFlag and SoundChannelEnvelope; 0 when the channel is free.
     u8                       state;
-    // is free. Its enum CgbChannelId at setup, then the voice's kind; bit 3 rounds the frequency to
-    // the sound bias's resolution on every channel but CGB_CHANNEL_NOISE.
+    // Its enum CgbChannelId at setup, then the voice's kind; bit 3 rounds the frequency to the
+    // sound bias's resolution on every channel but CGB_CHANNEL_NOISE.
     u8                       kind;
-    u8                       outRight; // Velocity and track volume to the right, 0 to 255.
-    u8                       outLeft;  // Velocity and track volume to the left, 0 to 255.
-    u8                       attack;   // Frames per attack step.
-    u8                       decay;    // Frames per decay step.
-    u8                       sustain;  // Sustain level 0 to 15, scaled by peak.
-    u8                       release;  // Frames per release step.
-    u8                       key;      // The key played, before the track's pitch.
-    u8                       level;    // Envelope level 0 to 15 written to the channel.
+    // Velocity and track volume to the right, 0 to 255.
+    u8                       outRight;
+    // Velocity and track volume to the left, 0 to 255.
+    u8                       outLeft;
+    // Frames per attack step.
+    u8                       attack;
+    // Frames per decay step.
+    u8                       decay;
+    // Sustain level 0 to 15, scaled by peak.
+    u8                       sustain;
+    // Frames per release step.
+    u8                       release;
+    // The key played, before the track's pitch.
+    u8                       key;
+    // Envelope level 0 to 15 written to the channel.
+    u8                       level;
     // Top of the envelope: (outRight + outLeft) / 16, at most 15 when one side plays.
     u8                       peak;
-    u8                       counter;    // Frames left in the current envelope step.
-    u8                       echoLevel;  // After release, the level held is peak * echoLevel / 256.
-    u8                       echoLength; // Frames the echo lasts.
-    u8                       paddingAfterEcho[2]; // Unused by this driver (pret's dummy1, dummy2).
-    u8                       gate;                // Ticks until the note is released.
-    u8                       songKey;             // The key as the song wrote it.
-    u8                       velocity;            // 0 to 127, from the note command.
-    u8                       priority;  // A new note of higher priority takes the channel.
-    u8                       rhythmPan; // A rhythm voice's pan.
+    // Frames left in the current envelope step.
+    u8                       counter;
+    // After release, the level held is peak * echoLevel / 256.
+    u8                       echoLevel;
+    // Frames the echo lasts.
+    u8                       echoLength;
+    // Unused by this driver (pret's dummy1, dummy2).
+    u8                       paddingAfterEcho[2];
+    // Ticks until the note is released.
+    u8                       gate;
+    // The key as the song wrote it.
+    u8                       songKey;
+    // 0 to 127, from the note command.
+    u8                       velocity;
+    // A new note of higher priority takes the channel.
+    u8                       priority;
+    // A rhythm voice's pan.
+    u8                       rhythmPan;
     // Unused by this driver (pret's dummy3 and dummy5).
     u8                       paddingAfterPan[4];
-    u8                       sustainLevel; // (peak * sustain + 15) / 16.
-    u8                       cue;         // Value for NRx4: 7 restart, 6 length on, 2..0 frequency.
-    u8                       panBits;     // NR51 bits this note sets: one side or both.
-    u8                       channelBits; // This channel's NR51 bits, NR51_CHANNEL_BOTH(n).
-    u8                       modified;    // CgbChannelModify: what to write to the channel.
-    u8                       length;      // The voice's length.
-    u8                       sweep;       // CGB_CHANNEL_SWEEP_SQUARE's NR10 sweep; 8 when none.
+    // (peak * sustain + 15) / 16.
+    u8                       sustainLevel;
+    // Value for NRx4: 7 restart, 6 length on, 2..0 frequency.
+    u8                       cue;
+    // NR51 bits this note sets: one side or both.
+    u8                       panBits;
+    // This channel's NR51 bits, NR51_CHANNEL_BOTH(n).
+    u8                       channelBits;
+    // CgbChannelModify: what to write to the channel.
+    u8                       modified;
+    // The voice's length.
+    u8                       length;
+    // CGB_CHANNEL_SWEEP_SQUARE's NR10 sweep; 8 when none.
+    u8                       sweep;
     // Tone frequency from MidiKeyToCgbFreq (2048 added), or CGB_CHANNEL_NOISE's NR43 value.
     u32                      frequency;
     // CGB_CHANNEL_WAVE: the 16-byte wave pattern. The square channels: the duty, into NRx1's
@@ -327,10 +400,14 @@ struct CgbChannel
     u32                     *wave;
     // CGB_CHANNEL_WAVE: the pattern last copied into wave RAM.
     u32                     *loadedWave;
-    struct MusicPlayerTrack *track;               // As in SoundChannel.
-    struct SoundChannel     *previous;            // As in SoundChannel.
-    struct SoundChannel     *next;                // As in SoundChannel.
-    u8                       paddingAfterNext[8]; // Unused by this driver (pret's dummy4).
+    // As in SoundChannel.
+    struct MusicPlayerTrack *track;
+    // As in SoundChannel.
+    struct SoundChannel     *previous;
+    // As in SoundChannel.
+    struct SoundChannel     *next;
+    // Unused by this driver (pret's dummy4).
+    u8                       paddingAfterNext[8];
 };
 
 // A sound channel's status bits: its envelope phase (SOUND_CHANNEL_SF_ENV), echo, and a note asked
@@ -412,12 +489,18 @@ struct MusicPlayerTrack
     // MusicPlayerTrackFlag. bits: 7 active | 6 reset | 3..2 pitch to update | 1..0 volume to
     // update.
     u8                   flags;
-    u8                   wait;         // Ticks until the next command.
-    u8                   patternDepth; // Patterns entered and not yet left, 0 to 3.
-    u8                   repeatCount;  // Times the current repeat has run.
-    u8                   gate;         // The last note's gate in ticks.
-    u8                   key;          // The last note's key.
-    u8                   velocity;     // The last note's velocity.
+    // Ticks until the next command.
+    u8                   wait;
+    // Patterns entered and not yet left, 0 to 3.
+    u8                   patternDepth;
+    // Times the current repeat has run.
+    u8                   repeatCount;
+    // The last note's gate in ticks.
+    u8                   gate;
+    // The last note's key.
+    u8                   key;
+    // The last note's velocity.
+    u8                   velocity;
     // The last command byte from 0xBD up, which a byte below 0x80 repeats.
     u8                   lastCommand;
     // Whole semitones of the track's pitch, read as signed and added to each note's key (a sum
@@ -426,36 +509,53 @@ struct MusicPlayerTrack
     // The pitch's fraction, 0 to 255 in 1/256 semitone, passed as the fine pitch to the
     // key-to-frequency step.
     u8                   pitchLo;
-    s8                   keyOffsetA; // Semitones, from the song's key-shift command.
-    s8                   keyOffsetB; // Semitones, from m4aMPlayPitchControl.
-    s8                   tune;       // The tune command's byte - 64: 1/64 semitone.
-    u8                   fine;       // 1/256 semitone, from m4aMPlayPitchControl.
-    s8                   bend;       // The bend command's byte - 64: full bend is bendRange.
-    u8                   bendRange;  // Semitones a full bend reaches; 2 at reset.
-    u8                   outVolumeA; // Right volume: (pan + 128) * scaled volume / 256.
-    u8                   outVolumeB; // Left volume: (127 - pan) * scaled volume / 256.
-    u8                   volume;     // The song's volume command, scaled by volumeScale / 32.
+    // Semitones, from the song's key-shift command.
+    s8                   keyOffsetA;
+    // Semitones, from m4aMPlayPitchControl.
+    s8                   keyOffsetB;
+    // The tune command's byte - 64: 1/64 semitone.
+    s8                   tune;
+    // 1/256 semitone, from m4aMPlayPitchControl.
+    u8                   fine;
+    // The bend command's byte - 64: full bend is bendRange.
+    s8                   bend;
+    // Semitones a full bend reaches; 2 at reset.
+    u8                   bendRange;
+    // Right volume: (pan + 128) * scaled volume / 256.
+    u8                   outVolumeA;
+    // Left volume: (127 - pan) * scaled volume / 256.
+    u8                   outVolumeB;
+    // The song's volume command, scaled by volumeScale / 32.
+    u8                   volume;
     // 0 to 64 (full, the reset value): a player volume or fade level of 0 to 256 divided by 4.
     u8                   volumeScale;
-    s8                   pan;       // The pan command's byte - 64, -64 to 63; doubled for output.
-    s8                   panOffset; // Added to the doubled pan, from m4aMPlayPanpotControl.
+    // The pan command's byte - 64, -64 to 63; doubled for output.
+    s8                   pan;
+    // Added to the doubled pan, from m4aMPlayPanpotControl.
+    s8                   panOffset;
     // The LFO's output, modDepth * wave / 64: added to the pitch in 1/16 semitone, to the pan, or
     // scaling the volume by (amount + 128) / 128.
     s8                   modAmount;
     // 0 to 255, from the modulation command or m4aMPlayModDepthSet; 0 stops the LFO and clears
     // modAmount.
     u8                   modDepth;
-    u8                   modTarget; // SoundModulationTarget.
+    // SoundModulationTarget.
+    u8                   modTarget;
     // LFO phase step a tick, 22 at reset; 0 stops the LFO and clears modAmount.
     u8                   lfoSpeed;
     // 0 to 255, wrapping; the wave is phase over 0 to 63, 128 - phase over 64 to 191 and phase -
     // 256 over 192 to 255, so -64 to 64.
     u8                   lfoPhase;
-    u8                   lfoDelay;        // Ticks before the LFO starts, from the song.
-    u8                   lfoDelayCounter; // lfoDelay's countdown, reloaded by each note.
-    u8                   priority;        // Added to the player's priority for its notes.
-    u8                   echoLevel;       // Each new note's echo level.
-    u8                   echoLength;      // Each new note's echo length in frames.
+    // Ticks before the LFO starts, from the song.
+    u8                   lfoDelay;
+    // lfoDelay's countdown, reloaded by each note.
+    u8                   lfoDelayCounter;
+    // Added to the player's priority for its notes.
+    u8                   priority;
+    // Each new note's echo level.
+    u8                   echoLevel;
+    // Each new note's echo length in frames.
+    u8                   echoLength;
     // The notes this track started, newest first, linked through SoundChannel.next; PCM notes from
     // SoundInfo.pcmNotes and CGB notes.
     struct SoundChannel *notes;
@@ -483,65 +583,94 @@ struct SongHeader
     u8                     trackCount; // At most 16; 0 in the empty songs.
     u8                     blockCount; // 0 in every song; ags-music refuses another.
     u8                     priority;   // Becomes the player's priority.
-    // With bit 7 set, passed to m4aSoundMode (bits 6..0 the reverb); ags-music's reverb field.
+    u8                     mode;       // Bit 7: to m4aSoundMode (6..0 reverb); ags-music reverb.
+    const struct ToneData *voices;     // The voice table its tracks choose from.
+    const u8              *tracks[1];  // Each track's first command, trackCount of them.
+};
+
+// A trackless song header (8 bytes): used by silence and stop-SE songs.
+struct EmptySongHeader
+{
+    u8                     trackCount;
+    u8                     blockCount;
+    u8                     priority;
     u8                     mode;
-    const struct ToneData *voices;    // The voice table its tracks choose from.
-    const u8              *tracks[1]; // Each track's first command, trackCount of them.
+    const struct ToneData *voices;
 };
 
 // A music player, which plays one song: its header and status, its tracks, its tempo and fade.
 struct MusicPlayerInfo
 {
-    const struct SongHeader *header; // The song playing or last played.
+    // The song playing or last played.
+    const struct SongHeader *header;
     // bits: 31 paused | 15..0 tracks active after the last tick. Set to MUSICPLAYER_STATUS_PAUSE
     // alone when no track is left.
     u32                      status;
-    u8                       trackCount;  // Tracks this player owns, at most 16.
-    u8                       priority;    // The song's priority.
-    u8                       lastCommand; // The last command run: its byte - 0xB1.
+    // Tracks this player owns, at most 16.
+    u8                       trackCount;
+    // The song's priority.
+    u8                       priority;
+    // The last command run: its byte - 0xB1.
+    u8                       lastCommand;
     // Nonzero: a song of lower priority does not replace a playing one. From MPlayTable, 0 for
     // every player.
     u8                       checkPriority;
-    u32                      clock;     // Song ticks played since the song started.
-    u8                       gap[8];    // Unused by this driver, as in pret's.
-    u8                      *workBytes; // MPlayMemAccArea, which the work-byte command uses.
+    // Song ticks played since the song started.
+    u32                      clock;
+    // Unused by this driver, as in pret's.
+    u8                       gap[8];
+    // MPlayMemAccArea, which the work-byte command uses.
+    u8                      *workBytes;
     // Twice the tempo command's byte; SOUND_TEMPO_PER_TICK at start.
     u16                      tempo;
-    u16                      tempoScale; // SOUND_TEMPO_SCALE_NORMAL plays at the song's tempo.
+    // SOUND_TEMPO_SCALE_NORMAL plays at the song's tempo.
+    u16                      tempoScale;
     // tempo * tempoScale / 256, added to tempoCount each VBlank.
     u16                      tempoStep;
     // Each SOUND_TEMPO_PER_TICK in it runs one tick.
     u16                      tempoCount;
-    u16                      fadePeriod;  // Frames between fade steps; 0 when not fading.
-    u16                      fadeCounter; // Frames left until the next fade step.
+    // Frames between fade steps; 0 when not fading.
+    u16                      fadePeriod;
+    // Frames left until the next fade step.
+    u16                      fadeCounter;
     // bits: 8..4 level, 0 to 256 in steps of 16 | 1 fade in | 0 pause at the end
     // (MusicPlayerFadeFlag).
     u16                      fadeVolume;
-    u8                       padding[2]; // Up to the word tracks starts on; implicit in pret's.
-    struct MusicPlayerTrack *tracks;     // trackCount tracks.
-    const struct ToneData   *voices;     // The song's voice table.
+    // Up to the word tracks starts on; implicit in pret's.
+    u8                       padding[2];
+    // trackCount tracks.
+    struct MusicPlayerTrack *tracks;
+    // The song's voice table.
+    const struct ToneData   *voices;
     // ID_NUMBER when free; raised while the music player is changed or run.
     u32                      ident;
     // The MPlayMain function and player that were first in the chain before this player was added;
     // this player's MPlayMain runs them first.
     void                     (*MPlayMainNext)(struct MusicPlayerInfo *player);
-    struct MusicPlayerInfo  *musicPlayerNext; // Passed to MPlayMainNext.
+    // Passed to MPlayMainNext.
+    struct MusicPlayerInfo  *musicPlayerNext;
 };
 
 // The sound driver's work: its ident, the mixer's rate and buffers, the PCM and CGB notes, and the
 // functions the driver calls.
 struct SoundInfo
 {
-    u32                     ident; // ID_NUMBER when free; raised while the driver changes it.
+    // ID_NUMBER when free; raised while the driver changes it.
+    u32                     ident;
     // Frames until the DMA restart, which reloads it from transferPeriod; also picks which VBlank's
     // part of the buffers is mixed. volatile, as pret's pcmDmaCounter is: m4aSoundVSyncOn clears it
     // while the game's VBlank handler reads it, so it is no device.
     volatile u8             transferCountdown;
-    u8                      reverb;       // 0 to 127 (mode bits 6..0); 0 skips the reverb pass.
-    u8                      pcmNoteCount; // PCM notes in use, 8 at start (mode bits 11..8).
-    u8                      volume;       // PCM volume 0 to 15, 15 at start (mode bits 15..12).
-    u8                      rate; // 1 to 12, indexes PcmSamplesPerVBlankTable (mode bits 19..16).
-    u8                      mode; // Unused by this driver, as in pret's.
+    // 0 to 127 (mode bits 6..0); 0 skips the reverb pass.
+    u8                      reverb;
+    // PCM notes in use, 8 at start (mode bits 11..8).
+    u8                      pcmNoteCount;
+    // PCM volume 0 to 15, 15 at start (mode bits 15..12).
+    u8                      volume;
+    // 1 to 12, indexes PcmSamplesPerVBlankTable (mode bits 19..16).
+    u8                      rate;
+    // Unused by this driver, as in pret's.
+    u8                      mode;
     // Counts 14 down to 0 once a CGB update; at 0 the envelopes take an extra step.
     u8                      c15;
     // Frames the buffers hold: SOUND_PCM_BUFFER_SIZE / pcmSamplesPerVBlank.
@@ -549,29 +678,37 @@ struct SoundInfo
     // Nonzero: the mixer stops taking notes once the scanline passes this many lines after its
     // start. MaxLines, 0.
     u8                      lineLimit;
-    u8                      gap[3]; // Unused by this driver, as in pret's.
+    // Unused by this driver, as in pret's.
+    u8                      gap[3];
     // Samples mixed a frame, from PcmSamplesPerVBlankTable.
     u32                     pcmSamplesPerVBlank;
     // Samples a second: pcmSamplesPerVBlank * 59.7275, rounded.
     u32                     outputRate;
     // 2^23 / outputRate, rounded; a note's frequency times it is its step a sample.
     u32                     rateStep;
-    struct CgbChannel      *cgbNotes; // CgbChans; NULL before CGB setup.
+    // CgbChans; NULL before CGB setup.
+    struct CgbChannel      *cgbNotes;
     // First of the chain of MPlayMain functions run each VBlank; NULL for none.
     void                    (*MPlayMainHead)(struct MusicPlayerInfo *player);
-    struct MusicPlayerInfo *musicPlayerHead;        // Passed to MPlayMainHead.
-    void                    (*cgbUpdate)(void);     // Run each VBlank: CgbSound.
-    void                    (*cgbMute)(u8 channel); // CgbOscOff, by enum CgbChannelId.
-    s32                     (*cgbFrequency)(u8 kind, u8 key, u8 fine); // MidiKeyToCgbFreq.
-    MPlayFunc              *commands;                                  // MPlayJumpTable.
-    // ply_note, run for song bytes from 0xCF up with the byte
-    // - 0xCF.
+    // Passed to MPlayMainHead.
+    struct MusicPlayerInfo *musicPlayerHead;
+    // Run each VBlank: CgbSound.
+    void                    (*cgbUpdate)(void);
+    // CgbOscOff, by enum CgbChannelId.
+    void                    (*cgbMute)(u8 channel);
+    // MidiKeyToCgbFreq.
+    s32                     (*cgbFrequency)(u8 kind, u8 key, u8 fine);
+    // MPlayJumpTable.
+    MPlayFunc              *commands;
+    // ply_note, run for song bytes from 0xCF up with the byte - 0xCF.
     void (*noteOn)(u32 command, struct MusicPlayerInfo *player, struct MusicPlayerTrack *track);
     // The hook pret's MusicPlayer2000 calls ExtVolPit; set to DummyFunc by SoundInit, and no code
     // calls it.
     void (*externalVolumePitch)(void);
-    u8   paddingBeforeNotes[16];      // Unused by this driver (pret's gap2).
-    struct SoundChannel pcmNotes[12]; // pcmNoteCount of them play.
+    // Unused by this driver (pret's gap2).
+    u8   paddingBeforeNotes[16];
+    // pcmNoteCount of them play.
+    struct SoundChannel pcmNotes[12];
     // Right (0, DMA 1 to FIFO A) and left (1, DMA 2 to FIFO B) samples, transferPeriod frames of
     // pcmSamplesPerVBlank each.
     s8                  buffers[2][SOUND_PCM_BUFFER_SIZE];
@@ -599,6 +736,7 @@ struct Song
 };
 
 STATIC_ASSERT(sizeof(struct ToneData) == 12);
+STATIC_ASSERT(sizeof(struct EmptySongHeader) == 8);
 STATIC_ASSERT(sizeof(struct SoundChannel) == 64);
 STATIC_ASSERT(sizeof(struct CgbChannel) == 64);
 STATIC_ASSERT(offsetof(struct CgbChannel, frequency) == 0x20);

@@ -11,7 +11,6 @@
 // This unit declares its own form of fdActorTakeLeaderLayer, below.
 #define OWN_fdActorTakeLeaderLayer
 
-#include "scene/script_layer.h"
 #include "macros.h"
 #include "field/script_inline.h"
 #include "field/call.h"
@@ -29,11 +28,12 @@ typedef enum LEMURIA_ACTOR_ID
     // where the rope lies coiled, and the high one on the tower's middle balcony.
     ACTOR_ROPE_LOW_POST = ACTOR_FIRST_PLACED,
     ACTOR_ROPE_HIGH_POST,
-    ACTOR_SPROUT, // grown into a hanging vine (FLAG_LEMURIA_VINE_GROWN)
-    ACTOR_SIGN,   // "House of the Senate", below the Senate's door
-                  // A girl at the south of the town, whom the scripts dress as Kraden to
-                  // speak his lines, and as Lunpa on the top balcony of his tower;
-                  // scLemuriaRestoreGirl puts her back.
+    // Grown into a hanging vine (FLAG_LEMURIA_VINE_GROWN).
+    ACTOR_SPROUT,
+    // "House of the Senate", below the Senate's door.
+    ACTOR_SIGN,
+    // A girl at the south of the town, whom the scripts dress as Kraden to speak his lines, and as
+    // Lunpa on the top balcony of his tower; scLemuriaRestoreGirl puts her back.
     ACTOR_KRADEN_STAND_IN,
     // "Lemuria has no disease, no war..."
     ACTOR_WOMAN_ON_PARADISE,
@@ -45,8 +45,10 @@ typedef enum LEMURIA_ACTOR_ID
     ACTOR_OLD_WOMAN,
     // "How old am I again?"
     ACTOR_GIRL_FORGETTING_HER_AGE,
-    ACTOR_SPOILED_CHILD, // scLemuriaTalkToSpoiledChild
-    ACTOR_LONELY_CHILD,  // scLemuriaTalkToLonelyChild
+    // scLemuriaTalkToSpoiledChild.
+    ACTOR_SPOILED_CHILD,
+    // scLemuriaTalkToLonelyChild.
+    ACTOR_LONELY_CHILD,
     ACTOR_CAT,
     ACTOR_DOG,
     ACTOR_COW,
@@ -62,15 +64,17 @@ typedef enum LEMURIA_ACTOR_ID
     ACTOR_LET_DOWN_ROPE_LOW_END,
     ACTOR_LET_DOWN_ROPE_HIGH_POST,
     ACTOR_GIRL_BY_THE_SPRING,
-    ACTOR_MAN_AT_THE_SPRING, // scLemuriaOfferSpringLuck
-    ACTOR_SPRING             // scLemuriaDrinkFromSpring
+    // scLemuriaOfferSpringLuck.
+    ACTOR_MAN_AT_THE_SPRING,
+    // scLemuriaDrinkFromSpring.
+    ACTOR_SPRING
 } LEMURIA_ACTOR_ID;
 
 // The metatiles whose step, examine and Psynergy cues run Lemuria's scripts: before the palace
 // guards, the paths west and east of the avenue above the spring, the stairs down through the
 // colonnade, the spring's pool, Lunpa's stuck front door, the clumps of weeds Cyclone scatters and
 // the spots Scoop digs. A door's or an exit's metatiles take the number of the exit they lead
-// through (LEMURIA_TO_), which scLemuriaEnterDoor passes to syFieldScriptSetExitRequest. A Scoop
+// through (LEMURIA_TO_), which scLemuriaEnterDoor passes to scFieldScriptSetExitRequest. A Scoop
 // spot's number is its row in the scene's treasure spots and items.
 typedef enum LEMURIA_METATILE_BEHAVIOR
 {
@@ -111,7 +115,7 @@ extern Sint32 LemuriaSecondWalkerPaces[];
 extern Uint16 LemuriaDoorOpening[];
 extern Uint16 LemuriaWideDoorOpening[];
 
-#include "shared/position_distance.h"
+#include "shared/position_distance.c"
 
 // Set once the party has taken the Hard Nut hidden in the pasture's weeds (Lemuria's scene item
 // 106).
@@ -146,7 +150,7 @@ typedef enum LEMURIA_TREASURE_ACTOR_ID
     ACTOR_BURIED_VIAL
 } LEMURIA_TREASURE_ACTOR_ID;
 
-#include "shared/actor_is_facing_near.h"
+#include "shared/actor_is_facing_near.c"
 
 // An update for the two walking children: each stands while it is talked to, while Mind Read shows
 // its thoughts, or while it faces the other child or the leader close by, and walks on otherwise or
@@ -232,7 +236,7 @@ void scLemuriaOpenDoorAndEnter(const MAP_GRID_METATILE_ANIMATION *door, Sint32 e
     Sint32 id;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(door->steps, door->x, door->y);
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = ACTOR_FALLS;
@@ -243,8 +247,8 @@ void scLemuriaOpenDoorAndEnter(const MAP_GRID_METATILE_ANIMATION *door, Sint32 e
         fdActorCenterAndWalk(id, 2, -8);
     else
         fdActorSetDestinationOffset(id, 0, -8);
-    syFieldScriptWait(10);
-    syFieldScriptSetExitRequest(exit);
+    scFieldScriptWait(10);
+    scFieldScriptSetExitRequest(exit);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -264,7 +268,7 @@ void scLemuriaEnterDoor(Sint32 exit)
 
     if (exit == LEMURIA_TO_LEMURIA_ROOMS_WEST_C && fdScriptGetFlag(FLAG_MET_KING_HYDROS))
     {
-        syFieldScriptSetMessageId((Sint32)&MsgLemuriaDoorIsLockedItSounds);
+        scFieldScriptSetMessageId((Sint32)&MsgLemuriaDoorIsLockedItSounds);
         // "The door is locked... It sounds as if there's a raucous caucus going..."
         fdScriptShowMessage(-1, 0);
         return;
@@ -319,24 +323,24 @@ void scLemuriaTalkToSpoiledChild(void)
 
     actor->timer       = 1;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (state->psynergy == 0)
     {
-        syFieldScriptSetMessageId((Sint32)&MsgLemuriaItHasBeenManyMany);
+        scFieldScriptSetMessageId((Sint32)&MsgLemuriaItHasBeenManyMany);
         fdActorFaceEachOther(ACTOR_SPOILED_CHILD, MainRoutineStateWork.leaderActorId, 2);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)&MsgLemuriaEveryoneSpoilsMeSoMuch);
+        scFieldScriptSetMessageId((Sint32)&MsgLemuriaEveryoneSpoilsMeSoMuch);
     }
     fdActorSetAnimation(ACTOR_SPOILED_CHILD, 0);
     // "It has been many, many years since a new child was born in Lemuria." or, to Mind Read,
     // "Everyone spoils me so much... I don't ever want to grow up!"
-    syFieldScriptShowMessageThenWait(ACTOR_SPOILED_CHILD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SPOILED_CHILD, 0, 10);
     fdScriptEnd();
     actor->timer  = 0;
     actor->facing = angle;
-    syWait(1);
+    sySynch(1);
 }
 
 // Felix talks to the other walking child in the west of the town: the child stops and turns to him,
@@ -350,31 +354,31 @@ void scLemuriaTalkToLonelyChild(void)
 
     actor->timer       = 1;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (state->psynergy == 0)
     {
-        syFieldScriptSetMessageId((Sint32)&MsgLemuriaWeAreOnlyChildren);
+        scFieldScriptSetMessageId((Sint32)&MsgLemuriaWeAreOnlyChildren);
         fdActorFaceEachOther(ACTOR_LONELY_CHILD, MainRoutineStateWork.leaderActorId, 2);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)&MsgLemuriaAreThereOtherChildren);
+        scFieldScriptSetMessageId((Sint32)&MsgLemuriaAreThereOtherChildren);
     }
     fdActorSetAnimation(ACTOR_LONELY_CHILD, 0);
     // "We are the only children in Lemuria. I often wish there were other..." or, to Mind Read,
     // "Are there other children in the lands beyond the Sea of..."
-    syFieldScriptShowMessageThenWait(ACTOR_LONELY_CHILD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_LONELY_CHILD, 0, 10);
     fdScriptEnd();
     actor->timer  = 0;
     actor->facing = angle;
-    syWait(1);
+    sySynch(1);
 }
 
 // Felix casts Cyclone on the lone clump of weeds south-east of the spring, metatiles (39, 67) to
 // (40, 68): leaves whirl up and the clump is gone, leaving bare grass.
 void scLemuriaCycloneWestWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(37, 72, 2, 2, 39, 71, 2);
+    scFieldTileCopiesCopyTouchedMetatiles(37, 72, 2, 2, 39, 71, 2);
 }
 
 // Felix casts Cyclone on the weeds beside the tree in the cow's pasture, below the cliff under
@@ -382,21 +386,21 @@ void scLemuriaCycloneWestWeeds(void)
 // bare grass.
 void scLemuriaCyclonePastureWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(59, 64, 4, 3, 49, 71, 2);
+    scFieldTileCopiesCopyTouchedMetatiles(59, 64, 4, 3, 49, 71, 2);
 }
 
 // Felix casts Cyclone on the clump of weeds just south of the cow in its pasture, metatile (53,
 // 65): leaves whirl up and the clump is gone.
 void scLemuriaCycloneWeedsSouthOfCow(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(52, 69, 1, 1, 53, 69, 2);
+    scFieldTileCopiesCopyTouchedMetatiles(52, 69, 1, 1, 53, 69, 2);
 }
 
 // Felix casts Cyclone on the clump of weeds just north of the cow, at the foot of the cliff the
 // vine hangs down, metatile (52, 60): leaves whirl up and the clump is gone.
 void scLemuriaCycloneWeedsNorthOfCow(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(53, 64, 1, 1, 52, 64, 2);
+    scFieldTileCopiesCopyTouchedMetatiles(53, 64, 1, 1, 52, 64, 2);
 }
 
 // Where the Hard Nut shows once its weeds are scattered.
@@ -414,7 +418,7 @@ void scLemuriaCycloneHardNutWeeds(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
-    syFieldTileCopiesCopyTouchedMetatiles(59, 64, 4, 3, 49, 71, 2);
+    scFieldTileCopiesCopyTouchedMetatiles(59, 64, 4, 3, 49, 71, 2);
     if (fdScriptGetFlag(FLAG_LEMURIA_HARD_NUT) == 0)
     {
         fdActorSetPos(ACTOR_HARD_NUT, HARD_NUT_X, HARD_NUT_Z);
@@ -422,7 +426,7 @@ void scLemuriaCycloneHardNutWeeds(void)
             && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(toFIXED(HARD_NUT_Z)))
         {
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                                      ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
             fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 16, 0);
@@ -538,64 +542,64 @@ void scLemuriaTryStuckDoor(void)
     if (!fdScriptGetFlag(FLAG_PIERS_AT_MOTHERS_GRAVE)
         || fdScriptGetFlag(FLAG_LEMURIA_TOLD_DOOR_IS_BROKEN))
     {
-        syFieldScriptSetMessageId((Sint32)&MsgLemuriaDoorDoesntWantToOpen);
+        scFieldScriptSetMessageId((Sint32)&MsgLemuriaDoorDoesntWantToOpen);
         // "The door doesn't want to open."
         fdScriptShowMessage(-1, 0);
         return;
     }
     fdScriptSetFlag(FLAG_LEMURIA_TOLD_DOOR_IS_BROKEN);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)&MsgLemuriaAreYouKidsPierssTraveling);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)&MsgLemuriaAreYouKidsPierssTraveling);
     fdActorSetPos(ACTOR_KRADEN_STAND_IN, 872, 880);
     actor = fdActorGet(ACTOR_KRADEN_STAND_IN);
     fdActorSetFirstSpriteAnimation(actor, SPRITE_LUNPA);
     fdActorSetAnimation(ACTOR_KRADEN_STAND_IN, 3);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_SOUTH_SOUTHWEST, 0);
     // "Are you kids Piers's traveling companions?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
     fdCameraMoveTo(872, CAMERA_KEEP, 776, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN_STAND_IN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "The door's broken, I'm afraid."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN_STAND_IN, 4);
     // "But I opened up a window just above the door."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
     fdCameraMoveTo(872, CAMERA_KEEP, 856, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Sorry about this, but you'll have to climb through there."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
     fdCameraMoveTo(872, CAMERA_KEEP, 928, 1);
     fdCameraWaitForArrival();
     if (gmPartyFindOwnerWithAction(ABILITY_LASH) == -1 && !fdScriptGetFlag(FLAG_LEMURIA_ROPE_TIED))
     {
-        syFieldScriptSetMessageId((Sint32)&MsgLemuriaWhatsMatterCantYouClimb);
-        syFieldScriptWait(20);
+        scFieldScriptSetMessageId((Sint32)&MsgLemuriaWhatsMatterCantYouClimb);
+        scFieldScriptWait(20);
         fdActorWalkToAndWait(ACTOR_FELIX, 856, 952);
         fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTH);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
         fdCameraMoveTo(872, CAMERA_KEEP, 792, 1);
         fdCameraWaitForArrival();
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorShowEmote(ACTOR_KRADEN_STAND_IN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         // "What's the matter? Can't you climb up? ...Fine. Just a moment."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
         fdCameraMoveTo(872, CAMERA_KEEP, 856, 1);
         scFieldActorJump(ACTOR_KRADEN_STAND_IN, 4, 0);
         fdActorWalkToAndWait(ACTOR_KRADEN_STAND_IN, 872, 912);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetSpeed(ACTOR_KRADEN_STAND_IN, 1);
         fdActorWalkByAndWait(ACTOR_KRADEN_STAND_IN, -32, 0);
         fdActorFaceDirectionAndWait(ACTOR_KRADEN_STAND_IN, FACING_SOUTH_SOUTHEAST);
         fdCameraMoveTo(848, CAMERA_KEEP, 904, 1);
         fdCameraWaitForArrival();
-        syFieldScriptWait(15);
+        scFieldScriptWait(15);
         // "You came all this way and then got stuck here? You can't be very bright."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
         fdActorSetPos(ACTOR_LET_DOWN_ROPE_HIGH_POST, 840, 920);
         fdActorSetPos(ACTOR_LET_DOWN_ROPE_LOW_END, 840, 936);
         Value3((Sint32 (*)())fdRopeCoil,
@@ -603,11 +607,11 @@ void scLemuriaTryStuckDoor(void)
                ACTOR_LET_DOWN_ROPE_HIGH_POST,
                ACTOR_LET_DOWN_ROPE_LOW_END);
         fdRopeLash(1, ACTOR_LET_DOWN_ROPE_HIGH_POST, ACTOR_LET_DOWN_ROPE_LOW_END);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         // "There! Is that better? Now climb up here."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
         fdActorWalkByAndWait(ACTOR_KRADEN_STAND_IN, 32, 0);
-        syScriptCameraFollowActor(ACTOR_FELIX, 1);
+        scScriptCameraFollowActor(ACTOR_FELIX, 1);
         fdActorWalkByAndWait(ACTOR_KRADEN_STAND_IN, 0, -32);
         fdScriptSetFlag(FLAG_LEMURIA_ROPE_LET_DOWN);
     }
@@ -644,37 +648,37 @@ void scLemuriaOfferSpringLuck(void)
     {
         fdActorFaceActor(ACTOR_MAN_AT_THE_SPRING, MainRoutineStateWork.leaderActorId, 0);
         scFieldActorWaitForScriptEndById(ACTOR_MAN_AT_THE_SPRING);
-        syFieldScriptSetMessageId((Sint32)MsgLemuriaYouLookLikeYoure);
+        scFieldScriptSetMessageId((Sint32)MsgLemuriaYouLookLikeYoure);
         // "You look like you're in for a spell of good luck. After all, your..."
         fdScriptShowMessage(ACTOR_MAN_AT_THE_SPRING, 0);
         fdActorFaceDirectionAndWait(ACTOR_MAN_AT_THE_SPRING, FACING_NORTH_NORTHEAST);
         return;
     }
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgLemuriaDoYouWishToTest);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgLemuriaDoYouWishToTest);
     fdActorShowEmote(ACTOR_MAN_AT_THE_SPRING, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceActor(ACTOR_MAN_AT_THE_SPRING, MainRoutineStateWork.leaderActorId, 0);
     scFieldActorWaitForScriptEndById(ACTOR_MAN_AT_THE_SPRING);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Do you wish to test your luck at the Spring of Lemuria?"
     fdScriptOpenMessage(ACTOR_MAN_AT_THE_SPRING, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         // "Well, then, I'll just take a turn... If you change your mind, let me..."
-        syFieldScriptShowMessageThenWait(ACTOR_MAN_AT_THE_SPRING, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_MAN_AT_THE_SPRING, 0, 0);
     }
     else
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_MAN_AT_THE_SPRING, 3);
         (FieldStateWork->msg)++;
         // "Go ahead. Test your luck!"
-        syFieldScriptShowMessageThenWait(ACTOR_MAN_AT_THE_SPRING, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_MAN_AT_THE_SPRING, 0, 5);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 464, 1040);
         fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         fdActorSetSpeed(ACTOR_MAN_AT_THE_SPRING, 1.2);
         fdActorWalkToAndWait(ACTOR_MAN_AT_THE_SPRING, 440, 1048);
         fdScriptSetFlag(FLAG_LEMURIA_SPRING_LUCK_TRIED);
@@ -730,7 +734,7 @@ void scLemuriaStartRippleDMA(void)
     Sint16          *lines = LemuriaRippleLines[LemuriaRippleBuffer];
     volatile Uint16 *dma;
 
-    syIOWrite16(lines[0], &REG_BG2HOFS);
+    IO_WRITE16(lines[0], &REG_BG2HOFS);
     dma     = REG_DMA0;
 
     dma[5] &= ~DMA_START_TIMING_DRQ_REPEAT;
@@ -758,7 +762,7 @@ void scLemuriaFillRippleLines(void)
 
     for (*count = 0; *count != DISPLAY_HEIGHT; (*count)++)
     {
-        sine     = syMathSin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
+        sine     = sySin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
         v[0]     = sine;
         *lines++ = FIXEDtoINT(layer->x) + (sine >> RIPPLE_SWAY_SHIFT) + *count % 3 - 1;
     }
@@ -784,7 +788,7 @@ Sint32 scInit(void)
     ACTOR *actor;
 
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
-    syFieldSetTickEvent((Sint32)scLemuriaCycleWaterColors, EVENT_PASS_VBLANK);
+    scFieldSetTickEvent((Sint32)scLemuriaCycleWaterColors, EVENT_PASS_VBLANK);
     fdEffectStartBlankOverlay(0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SIGN), 0);
     scFieldActorSetSpritePriority(ACTOR_ROPE_HIGH_POST, 3);
@@ -893,8 +897,8 @@ void scLemuriaAdmirePalace(Sint32 id)
     Sint32 c;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgLemuriaOh);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgLemuriaOh);
     fdActorSetFirstSpriteAnimation(fdActorGet(ACTOR_KRADEN_STAND_IN), SPRITE_KRADEN);
     if (id == METATILE_BEHAVIOR_LEMURIA_WEST_PATH)
     {
@@ -917,35 +921,35 @@ void scLemuriaAdmirePalace(Sint32 id)
     scFieldActorWaitForMoveById(ACTOR_KRADEN_STAND_IN);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_KRADEN_STAND_IN);
     fdActorSetSpeed(ACTOR_KRADEN_STAND_IN, 1);
-    syScriptCameraFollowActor(ACTOR_KRADEN_STAND_IN, 1);
+    scScriptCameraFollowActor(ACTOR_KRADEN_STAND_IN, 1);
     fdActorWalkToAndWait(ACTOR_KRADEN_STAND_IN, 464, 952);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN_STAND_IN, a);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN_STAND_IN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Oh!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN_STAND_IN, b);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN_STAND_IN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Goodness!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
     fdActorWalkToAndWait(ACTOR_KRADEN_STAND_IN, 464, 784);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scFieldActorJump(ACTOR_KRADEN_STAND_IN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN_STAND_IN, 6, 23);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN_STAND_IN, c);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Felix! Look over here! This palace is magnificient!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
-    syFieldScriptWait(20);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
+    scFieldScriptWait(20);
     scFieldActorSetSpritePriority(ACTOR_FELIX, 1);
     fdActorSetPos(ACTOR_FELIX, 464, 856);
     fdActorWalkToAndWait(ACTOR_FELIX, 464, 796);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN_STAND_IN, 3);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_KRADEN_STAND_IN, 1.2);
     fdActorSetAnimation(ACTOR_KRADEN_STAND_IN, 2);
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -954,7 +958,7 @@ void scLemuriaAdmirePalace(Sint32 id)
             ACTOR_KRADEN_STAND_IN, leader->x.part[0].integer, leader->z.part[0].integer);
     scFieldActorWaitForMoveById(ACTOR_KRADEN_STAND_IN);
     fdActorSetPos(ACTOR_KRADEN_STAND_IN, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorGet(ACTOR_FELIX)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorWalkToAndWait(ACTOR_FELIX, 464, 776);
     scLemuriaRestoreGirl();
@@ -969,16 +973,16 @@ void scLemuriaKeepLookingAround(void)
     ACTOR *leader;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgLemuriaWhereAreYouGoingFelix);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgLemuriaWhereAreYouGoingFelix);
     fdActorSetFirstSpriteAnimation(fdActorGet(ACTOR_KRADEN_STAND_IN), SPRITE_KRADEN);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTH);
     scFieldActorSetSpritePriority(ACTOR_KRADEN_STAND_IN, 1);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN_STAND_IN, 0, 16, FACING_NORTH_NORTHEAST);
     scFieldActorWaitForMoveById(ACTOR_KRADEN_STAND_IN);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Where are you going, Felix? Let's take a longer look around!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
     fdActorSetSpeed(ACTOR_KRADEN_STAND_IN, 1.2);
     fdActorSetAnimation(ACTOR_KRADEN_STAND_IN, 2);
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -987,7 +991,7 @@ void scLemuriaKeepLookingAround(void)
             ACTOR_KRADEN_STAND_IN, leader->x.part[0].integer, leader->z.part[0].integer);
     scFieldActorWaitForMoveById(ACTOR_KRADEN_STAND_IN);
     fdActorSetPos(ACTOR_KRADEN_STAND_IN, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_FELIX, 0, -16);
     scLemuriaRestoreGirl();
     fdScriptEnd();
@@ -1004,8 +1008,8 @@ void scLemuriaMarvelAtCity(void)
 
     fdScriptSetFlag(FLAG_LEMURIA_CITY_ADMIRED);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgLemuriaThisPlaceIsRemarkableTruly);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgLemuriaThisPlaceIsRemarkableTruly);
     fdActorSetSpeed(ACTOR_WEST_PALACE_GUARD, 1);
     fdActorSetSpeed(ACTOR_EAST_PALACE_GUARD, 1);
     fdActorSetFirstSpriteAnimation(fdActorGet(ACTOR_KRADEN_STAND_IN), SPRITE_KRADEN);
@@ -1015,146 +1019,146 @@ void scLemuriaMarvelAtCity(void)
     scFieldActorWaitForMoveById(ACTOR_KRADEN_STAND_IN);
     fdCameraMoveTo(464, CAMERA_KEEP, 544, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorJump(ACTOR_KRADEN_STAND_IN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN_STAND_IN, 6, 23);
     // "This place is remarkable... Truly remarkable..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
     fdActorShowEmote(ACTOR_WEST_PALACE_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorWalkByAndWait(ACTOR_WEST_PALACE_GUARD, 16, 0);
     fdActorFaceDirection(ACTOR_WEST_PALACE_GUARD, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Who goes there! I've not seen you in Lemuria before!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
-    syFieldScriptWait(45);
+    scFieldScriptWait(45);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_EAST_PALACE_GUARD, -16, 0);
     // "Wait a moment..."
-    syFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
     fdActorWalkToAndWait(ACTOR_EAST_PALACE_GUARD, 464, 552);
     fdActorFaceDirection(ACTOR_EAST_PALACE_GUARD, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scFieldActorSetSpritePriority(ACTOR_EAST_PALACE_GUARD, 2);
     fdActorWalkByAndWait(ACTOR_EAST_PALACE_GUARD, 16, 0);
     fdActorFaceDirection(ACTOR_EAST_PALACE_GUARD, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorWalkByAndWait(ACTOR_EAST_PALACE_GUARD, -8, 0);
     fdActorFaceDirection(ACTOR_EAST_PALACE_GUARD, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_EAST_PALACE_GUARD, 3);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkToAndWait(ACTOR_EAST_PALACE_GUARD, 472, 520);
     fdActorFaceDirection(ACTOR_EAST_PALACE_GUARD, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "You must be the travelers who arrived with Piers. Is your name..."
-    syFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN_STAND_IN, 3);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_WEST_PALACE_GUARD, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_WEST_PALACE_GUARD, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Piers? You mean Piers, the Lost One?"
-    syFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
     scFieldActorLaunchFromLeader(ACTOR_PIERS, -8, -16, FACING_NORTH);
     scFieldActorWaitForMoveById(ACTOR_PIERS);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Have I earned a title in my absence? Well, worry not! Piers is lost..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_WEST_PALACE_GUARD, 3);
     fdActorSetAttachedEffect(ACTOR_WEST_PALACE_GUARD,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_EAST_PALACE_GUARD, 3);
     fdActorSetAttachedEffect(ACTOR_EAST_PALACE_GUARD,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(45);
+    scFieldScriptWait(45);
     fdActorFaceDirection(ACTOR_WEST_PALACE_GUARD, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_EAST_PALACE_GUARD, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I seek counsel with King Hydros. Has His Highness been told of my..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorFaceDirection(ACTOR_WEST_PALACE_GUARD, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_EAST_PALACE_GUARD, FACING_WEST, 0);
-    syFieldScriptWait(35);
+    scFieldScriptWait(35);
     fdActorFaceDirection(ACTOR_EAST_PALACE_GUARD, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_EAST_PALACE_GUARD, 3);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Word was sent, but I do not know if it has reached the king."
-    syFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What do you mean?"
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorFaceDirection(ACTOR_WEST_PALACE_GUARD, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Lord Conservato is meeting with His Highness as we speak."
-    syFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "Not Conservato..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN_STAND_IN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What's wrong, Piers? You don't look pleased to hear that name..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Kraden... What do you think of what you have seen of Lemuria?"
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN_STAND_IN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_KRADEN_STAND_IN);
     scFieldActorWatchAndSetScript(ACTOR_PIERS, ACTOR_KRADEN_STAND_IN);
     scFieldActorWatchAndSetScript(ACTOR_WEST_PALACE_GUARD, ACTOR_KRADEN_STAND_IN);
     scFieldActorWatchAndSetScript(ACTOR_EAST_PALACE_GUARD, ACTOR_KRADEN_STAND_IN);
     fdActorSetSpeed(ACTOR_KRADEN_STAND_IN, 1);
-    syScriptCameraFollowActor(ACTOR_KRADEN_STAND_IN, 1);
+    scScriptCameraFollowActor(ACTOR_KRADEN_STAND_IN, 1);
     fdActorWalkToAndWait(ACTOR_KRADEN_STAND_IN, 424, 600);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(400, CAMERA_KEEP, 648, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(40);
-    syScriptCameraFollowActor(ACTOR_KRADEN_STAND_IN, 1);
+    scFieldScriptWait(40);
+    scScriptCameraFollowActor(ACTOR_KRADEN_STAND_IN, 1);
     fdActorWalkToAndWait(ACTOR_KRADEN_STAND_IN, 432, 536);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdCameraMoveTo(440, CAMERA_KEEP, 288, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdCameraMoveTo(440, CAMERA_KEEP, 528, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN_STAND_IN, 3);
-    syFieldScriptWait(10);
-    syScriptCameraFollowActor(ACTOR_KRADEN_STAND_IN, 1);
+    scFieldScriptWait(10);
+    scScriptCameraFollowActor(ACTOR_KRADEN_STAND_IN, 1);
     fdActorWalkToAndWait(ACTOR_KRADEN_STAND_IN, 456, 568);
     fdCameraMoveTo(464, CAMERA_KEEP, 544, 1);
     fdCameraWaitForArrival();
@@ -1163,34 +1167,34 @@ void scLemuriaMarvelAtCity(void)
     fdActorFaceDirection(ACTOR_WEST_PALACE_GUARD, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_EAST_PALACE_GUARD, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "It is a magnificent city! Or do you mean the castle? Both are..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
     fdActorSetSpeed(ACTOR_PIERS, 0.7);
     fdActorWalkByAndWait(ACTOR_PIERS, 8, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "And you, Felix? Do you agree?"
     fdScriptOpenMessage(ACTOR_PIERS, 0);
-    result = syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
+    result = scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
     if (result == 0)
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_SHAKE_HEAD);
         // "Any newcomer to our town would doubtless feel the same at first."
-        syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
         FieldStateWork->msg++;
     }
     else
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         FieldStateWork->msg++;
         // "Ah! Yes, you marvel not at its present condition, but at the greater..."
-        syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     }
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_PIERS);
     scFieldActorWatchAndSetScript(ACTOR_KRADEN_STAND_IN, ACTOR_PIERS);
@@ -1201,101 +1205,101 @@ void scLemuriaMarvelAtCity(void)
     fdActorFaceDirection(ACTOR_WEST_PALACE_GUARD, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_EAST_PALACE_GUARD, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_SHAKE_HEAD);
     // "In ages past, Lemuria was a far lovelier, more grand, and more lively..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "His Highness, the king, tells of days gone by, of a more brilliant..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "Over the countless years, our people have lost vigor, enthusiasm..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Lemuria as you see it is only a shadow of the city of legend."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_EAST, 0);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_EAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_KRADEN_STAND_IN, 3);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If only I had the chance to see the city in all its splendor. But how..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "King Hydros believes that our decay is related in some way to Alchemy."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN_STAND_IN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Alchemy!?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
     scFieldActorJump(ACTOR_KRADEN_STAND_IN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN_STAND_IN, 6, 23);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "King Hydros wants to find a way to stop the ruin of Lemuria."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_WEST_PALACE_GUARD, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If there were anything we could do to help stop it, we would."
-    syFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_EAST_PALACE_GUARD, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "But the senators are unwilling to take action! They're stubborn, and..."
-    syFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_EAST, 0);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorFaceDirection(ACTOR_EAST_PALACE_GUARD, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorShowEmote(ACTOR_KRADEN_STAND_IN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     // "Senate? What is a senate?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_SHAKE_HEAD);
     // "The senate is the group of elders who determine policy in Lemuria."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_WEST_PALACE_GUARD, 3);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Lord Conservato holds the highest office in the senate."
-    syFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_EAST_PALACE_GUARD, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "The senate usually opposes any new ideas or proposals introduced..."
-    syFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 45);
     fdActorWalkByAndWait(ACTOR_PIERS, -16, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHWEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Word of our arrival will never reach the king as long as Conservato..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_WEST_PALACE_GUARD, 3);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "And his conversations with the king are incredibly long."
-    syFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WEST_PALACE_GUARD, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_EAST_PALACE_GUARD, 4);
     // "We have no choice but to wait patiently here."
-    syFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EAST_PALACE_GUARD, 0, 10);
     fdActorWalkByAndWait(ACTOR_PIERS, -16, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Why don't we spend our time looking around Lemuria until then..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN_STAND_IN, 3);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorSetSpeed(ACTOR_PIERS, 1.2);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_WALK);

@@ -17,8 +17,9 @@ enum
     BGM_DEFAULT_RAMP_STEP    = 4,
     // The track mask of every music command here.
     TRACKS_ALL               = 0xff,
-    MUSIC_PLAYER_COUNT       = 8, // MusicPlayerLastSound' entries, one a player.
-                            // Frames after a jingle starts before the music waits for it to end.
+    // MusicPlayerLastSound's entries, one a player.
+    MUSIC_PLAYER_COUNT       = 8,
+    // Frames after a jingle starts before the music waits for it to end.
     BGM_RESTORE_DELAY_FRAMES = 10,
     // sySoundWaitForBGMRestore gives up after this many ticks, about five seconds.
     BGM_WAIT_TIMEOUT_TICKS   = 300,

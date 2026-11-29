@@ -24,7 +24,9 @@ struct BATTLE_EFFECT_PARM;
 #define BLAST_PICTURE_SIZES        {16, 32, 48, 48, 48, 48, 48}
 // Where each blast picture begins.
 #define BLAST_PICTURES             {0, 256, 1280, 3584, 5888, 8192, 10496}
-#define EARTH_WALL_PICTURE_WIDTHS  {17, 19, 20} // the earth wall's three widths
+
+// the earth wall's three widths
+#define EARTH_WALL_PICTURE_WIDTHS  {17, 19, 20}
 #define EARTH_WALL_PICTURE_HEIGHTS {49, 55, 64}
 // Where each earth wall picture begins.
 #define EARTH_WALL_PICTURES        {2702, 3535, 4580}
@@ -434,14 +436,16 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_QUAKE - 1]                   = btEffectRunQuake,
     // battle_effect_spire.c: Spire
     [BATTLE_EFFECT_SPIRE - 1]                   = btEffectRunSpire,
-    [BATTLE_EFFECT_GAIA - 1]                    = btEffectRunGaia, // battle_effect_gaia.c: Gaia
+    // battle_effect_gaia.c: Gaia
+    [BATTLE_EFFECT_GAIA - 1]                    = btEffectRunGaia,
     // battle_effect_growth.c: Growth
     [BATTLE_EFFECT_GROWTH - 1]                  = btEffectRunGrowth,
     // battle_effect_growth.c: Thorn
     [BATTLE_EFFECT_THORN - 1]                   = btEffectRunThorn,
     // battle_effect_frost.c: Frost
     [BATTLE_EFFECT_FROST - 1]                   = btEffectRunFrost,
-    [BATTLE_EFFECT_ICE - 1]                     = btEffectRunIce, // battle_effect_falling.c: Ice
+    // battle_effect_falling.c: Ice
+    [BATTLE_EFFECT_ICE - 1]                     = btEffectRunIce,
     // battle_effect_prism.c: Prism
     [BATTLE_EFFECT_PRISM - 1]                   = btEffectRunPrism,
     // battle_effect_falling.c: Douse
@@ -450,15 +454,18 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_FROTH - 1]                   = btEffectRunFroth,
     // battle_effect_flare.c: Flare
     [BATTLE_EFFECT_FLARE - 1]                   = btEffectRunFlare,
-    [BATTLE_EFFECT_FIRE - 1]                    = btEffectRunFire, // battle_effect_fire.c: Fire
+    // battle_effect_fire.c: Fire
+    [BATTLE_EFFECT_FIRE - 1]                    = btEffectRunFire,
     // battle_effect_volcano.c: Volcano
     [BATTLE_EFFECT_VOLCANO - 1]                 = btEffectRunVolcano,
     // battle_effect_eruption.c: Blast
     [BATTLE_EFFECT_BLAST - 1]                   = btEffectRunBlast,
     // battle_effect_plasma.c: Nova
     [BATTLE_EFFECT_NOVA - 1]                    = btEffectRunNova,
-    [BATTLE_EFFECT_BOLT - 1]                    = btEffectRunBolt, // battle_effect_bolt.c: Bolt
-    [BATTLE_EFFECT_RAY - 1]                     = btEffectRunRay,  // battle_effect_ray.c: Ray
+    // battle_effect_bolt.c: Bolt
+    [BATTLE_EFFECT_BOLT - 1]                    = btEffectRunBolt,
+    // battle_effect_ray.c: Ray
+    [BATTLE_EFFECT_RAY - 1]                     = btEffectRunRay,
     // battle_effect_plasma.c: Plasma
     [BATTLE_EFFECT_PLASMA - 1]                  = btEffectRunPlasma,
     // battle_effect_projectiles.c: Slash
@@ -467,7 +474,8 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_WHIRLWIND - 1]               = btEffectRunWhirlwind,
     // battle_effect_healing.c: Cure
     [BATTLE_EFFECT_CURE - 1]                    = btEffectRunCure,
-    [BATTLE_EFFECT_PLY - 1]                     = btEffectRunPly, // battle_effect_healing.c: Ply
+    // battle_effect_healing.c: Ply
+    [BATTLE_EFFECT_PLY - 1]                     = btEffectRunPly,
     // battle_effect_healing.c: Wish
     [BATTLE_EFFECT_WISH - 1]                    = btEffectRunWish,
     // battle_effect_healing.c: Cure Poison
@@ -490,7 +498,7 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_TAINT - 1]                   = btEffectRunTaint,
     // battle_effect_target_motes.c: Delude
     [BATTLE_EFFECT_DELUDE - 1]                  = btEffectRunDelude,
-    // battle_effect_planet_diver.c
+    // battle_effect_haunt.c
     [BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS - 1] = btEffectRunUnusedOrbitingSpirals,
     // battle_effect_target_motes.c: Heartrender
     [BATTLE_EFFECT_UNUSED_HEARTRENDER - 1]      = btEffectRunHeartrender,
@@ -498,7 +506,8 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_PARALYZE - 1]                = btEffectRunParalyze,
     // battle_effect_target_motes.c: Sleep
     [BATTLE_EFFECT_SLEEP - 1]                   = btEffectRunSleep,
-    [BATTLE_EFFECT_BIND - 1]                    = btEffectRunBind, // battle_effect_bind.c: Bind
+    // battle_effect_bind.c: Bind
+    [BATTLE_EFFECT_BIND - 1]                    = btEffectRunBind,
     // battle_effect_planet_diver.c: Haunt
     [BATTLE_EFFECT_HAUNT - 1]                   = btEffectRunHaunt,
     // battle_effect_condemn.c: Condemn
@@ -571,7 +580,8 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_SLEET - 1]                   = btEffectRunSleet,
     // battle_effect_healing.c: Wish
     [BATTLE_EFFECT_SPRITZ - 1]                  = btEffectRunWish,
-    [BATTLE_EFFECT_HAIL - 1]                    = btEffectRunHail, // battle_effect_hail.c: Hail
+    // battle_effect_hail.c: Hail
+    [BATTLE_EFFECT_HAIL - 1]                    = btEffectRunHail,
     // battle_effect_healing.c: Tonic
     [BATTLE_EFFECT_TONIC - 1]                   = btEffectRunTonic,
     // battle_effect_djinn_beams.c: Dew
@@ -592,7 +602,8 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_ZEPHYR - 1]                  = btEffectRunZephyr,
     // battle_effect_torch.c: Kite
     [BATTLE_EFFECT_KITE - 1]                    = btEffectRunKite,
-    [BATTLE_EFFECT_LUFF - 1]                    = btEffectRunBind, // battle_effect_bind.c: Bind
+    // battle_effect_bind.c: Bind
+    [BATTLE_EFFECT_LUFF - 1]                    = btEffectRunBind,
     // battle_effect_flurry.c: Gust
     [BATTLE_EFFECT_GUST - 1]                    = btEffectRunGust,
     // battle_effect_djinn_attacks.c: Venus

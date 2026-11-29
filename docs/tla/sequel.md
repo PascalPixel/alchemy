@@ -87,9 +87,9 @@ build of _The Broken Seal_ rather than the later international builds:
   unused stack arrays in both ROMs: `btLinkBattleSyncTurn` (20 bytes),
   `fdLuckyDiceRun` (32 bytes), and `fdPsynergyMove` when cast with no target (12
   bytes).
-- **One cleanup in TLA:** TBS's `syUnitGet`
+- **One cleanup in TLA:** TBS's `gmUnitGet`
   ([`game_units.c`](../../games/tbs/src/game/game_units.c)) reads its caller's
-  return address and discards it. When Camelot moved `syUnitGet` and
+  return address and discards it. When Camelot moved `gmUnitGet` and
   `syGameFlag*` into TLA's system module
   ([`system_flags.c`](../../games/tla/src/system/system_flags.c)), that dead
   read disappeared.

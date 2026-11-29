@@ -30,30 +30,30 @@ enum SoundControl
 {
     SOUND_NUM_MASK     = 0xfff,
     SOUND_FLAGS_MASK   = 0xf000,
-    SOUND_FLAG_FADE_IN = 0x1000, // music fades in over 64 frames
+    // Music fades in over 64 frames.
+    SOUND_FLAG_FADE_IN = 0x1000,
     // Sounds from here to SOUND_SE_FIRST are jingles; those below are music, but for
     // SOUND_FADE_OUT_BGM and SOUND_KEEP_BGM.
     SOUND_JINGLE_FIRST = MUS_PUZZLE_SOLVED,
     // Sounds from here to SOUND_SE_END, but for the two fades, each play on the player SongTable
     // names for them.
     SOUND_SE_FIRST     = SE_BELL,
-    SOUND_SE_END       = MUS_VILLAGE_THEME // sounds from here on are music again
+    // Sounds from here on are music again.
+    SOUND_SE_END       = MUS_VILLAGE_THEME
 };
 
 // The music players by their row in MPlayTable (sound/music_player_table.s), as a song table row
-// names them (Song.slot).
+// names them (Song.slot). A sound on MUSIC_PLAYER_SE_LAST takes the first idle player from there
+// down to MUSIC_PLAYER_SE_FIRST, else MUSIC_PLAYER_SE_LAST itself (sySoundPlay).
 enum MusicPlayerId
 {
     MUSIC_PLAYER_JINGLE    = 0, // MPlayInfoJingle
     MUSIC_PLAYER_BGM       = 1, // MPlayInfoBGM
     MUSIC_PLAYER_MENU_SE   = 2, // MPlayInfoMenuSE
     MUSIC_PLAYER_ACTION_SE = 3, // MPlayInfoActionSE
-    // The lowest music player a sound on MUSIC_PLAYER_SE_LAST may borrow.
-    MUSIC_PLAYER_SE_FIRST  = 4,
+    MUSIC_PLAYER_SE_FIRST  = 4, // lowest player MUSIC_PLAYER_SE_LAST may borrow
     MUSIC_PLAYER_SE5       = 5, // MPlayInfoSE5
-    // A sound on it takes the first idle music player from here down to MUSIC_PLAYER_SE_FIRST, else
-    // this one (sySoundPlay).
-    MUSIC_PLAYER_SE_LAST   = 7
+    MUSIC_PLAYER_SE_LAST   = 7  // borrows first idle player down to MUSIC_PLAYER_SE_FIRST
 };
 
 // The mixer's reverb codes. sySoundLoadReverbCode loads none of them, and sySoundGetReverbCode
@@ -71,7 +71,7 @@ enum SoundReverbCode
 // VBlank, from whichever reaches it first.
 struct SoundVBlankState
 {
-    // The low byte of FrameCount when the update last ran.
+    // The low byte of IntCount when the update last ran.
     Uint8 lastFrame;
     // SoundInfo.transferCountdown as the update last left it: the VBlank handler copies it, the
     // tick wait counts it a frame ahead.

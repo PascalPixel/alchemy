@@ -53,11 +53,12 @@ enum
 // Seal's.
 typedef enum INCREASE_ITEM_AND_LEVEL_ACTOR_ID
 {
-    // dbIncreaseItemAndLevelSelectItem
+    // dbIncreaseItemAndLevelSelectItem.
     ACTOR_ITEM_BROWSER = ACTOR_FIRST_PLACED,
-    ACTOR_ICON_BROWSER, // dbIncreaseItemAndLevelOpenIconBrowser
-                        // dbIncreaseItemAndLevelOpenPortraitBrowser; Force cast at it runs
-                        // dbIncreaseItemAndLevelRunMotionTest.
+    // dbIncreaseItemAndLevelOpenIconBrowser.
+    ACTOR_ICON_BROWSER,
+    // dbIncreaseItemAndLevelOpenPortraitBrowser; Force cast at it runs
+    // dbIncreaseItemAndLevelRunMotionTest.
     ACTOR_PORTRAIT_BROWSER,
     // dbIncreaseItemAndLevelRunLevelEditor, drawn larger than the others.
     ACTOR_LEVEL_EDITOR
@@ -144,7 +145,7 @@ const CUE *scGetCues(void)
 // Raises one party member `amount` levels and works out their new stats.
 void dbIncreaseItemAndLevelRaiseMemberLevel(Sint32 ownerId, Sint32 amount)
 {
-    gmUnitLevelUpTo(ownerId, syUnitGet(ownerId)->level + amount);
+    gmUnitLevelUpTo(ownerId, gmUnitGet(ownerId)->level + amount);
     gmUnitCalculate(ownerId);
 }
 
@@ -155,7 +156,7 @@ void dbIncreaseItemAndLevelRaisePartyLevels(Sint32 amount)
     Sint32 ownerCount;
     Sint32 i;
 
-    ownerCount = syFieldPartyListMembers(ownerIds);
+    ownerCount = scFieldPartyListMembers(ownerIds);
     for (i = 0; i < ownerCount; i++)
         dbIncreaseItemAndLevelRaiseMemberLevel(ownerIds[i], amount);
 }
@@ -171,7 +172,7 @@ void dbIncreaseItemAndLevelRunLevelEditor(void)
     Sint32  redraw;
     Sint32  msgId;
 
-    unit   = syUnitGet(MainRoutineStateWork.leaderActorId);
+    unit   = gmUnitGet(MainRoutineStateWork.leaderActorId);
     window = mnWindowCreate(0, 0, 30, 9, WINDOW_FLAG_INSTANT);
 
     msgId  = (Sint32)MsgRaiseEveryoneS;

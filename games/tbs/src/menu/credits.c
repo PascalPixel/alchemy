@@ -1,14 +1,33 @@
 // The credits at the end of the game: the staff names, drawn line by line into a ring of sprite
 // tiles, scroll up over battle backgrounds that crossfade behind them.
 
-#include "menu/credits.h"
+#include "menu/menu.h"
 #include "flags.h"
 #include "resource_ids.h"
 #include "battle/battle_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
+#include "game/stubs.h"
 #include "sdk/flash.h"
 #include "sdk/flash_data.h"
 #include "graphics/graphics.h"
+
+void                mnCreditsClearBuffer(Sint32 alternate);
+
+// The battle backgrounds shown in turn, ending with 0, which clears.
+extern const Uint32 CreditsBackgrounds[];
+void                mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate);
+void                mnCreditsBuildBackgroundTilemap(Uint32 *dest);
+void                mnCreditsScrollBackgrounds(void);
+
+// The credits' lines, one per 8 pixels of scroll, ending with NULL.
+extern const void  *CreditsLines[];
+
+// The credits font's widths in pixels, for characters 32 to 127.
+extern const Uint8  CreditsGlyphWidths[96];
+void                mnCreditsUpdateTextSprites(void);
+void                mnCreditsDrawEnteringLine(void);
+void                mnCreditsInitTextSprites(void);
+Sint32              mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment);
 
 // Credits text uses six 32-pixel sprites across each 192-pixel line.
 #define CREDITS_LINE_PIXELS       192
@@ -201,7 +220,7 @@ void mnCreditsBuildBackgroundTilemap(Uint32 *dest)
 // aligned throughout the crossfade.
 void mnCreditsScrollBackgrounds(void)
 {
-    if ((FrameCount & 3) == 0)
+    if ((IntCount & 3) == 0)
     {
         Uint32 decrement   = (Uint16)-1;
 
@@ -982,7 +1001,7 @@ void mnCreditsUpdateTextSprites(void)
         }
     }
     syDMAXCopy(SCROLL_OBJECTS, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
-    if (CREDITS_END_OF_TEXT == 0 && (FrameCount & 3) == 0)
+    if (CREDITS_END_OF_TEXT == 0 && (IntCount & 3) == 0)
         CreditsScrollPosition++;
 }
 

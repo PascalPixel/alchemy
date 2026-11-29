@@ -1,6 +1,6 @@
 // The heap: its two bump allocators and heap slots. Part of system.c.
 
-// The heap: two bump allocators, one in IWRAM up to syRamIWRAMHeapEnd and one in EWRAM up to its
+// The heap: two bump allocators, one in IWRAM up to RamIWRAMHeapEnd and one in EWRAM up to its
 // end (EWRAM_END), and 62 heap slots for long-lived blocks (HEAP_SLOT). Nothing is freed one block
 // at a time.
 
@@ -15,7 +15,7 @@ void syHeapInit(void)
     state->heap.nextEwram = EwramHeap;
 }
 
-// Returns the IWRAM bytes left to allocate, up to syRamIWRAMHeapEnd (the address of
+// Returns the IWRAM bytes left to allocate, up to RamIWRAMHeapEnd (the address of
 // CartridgeResetMarker), the end the allocators test.
 Sint32 syHeapGetRemainingIWRAM(void)
 {
@@ -52,7 +52,7 @@ void *syHeapSlotAllocate(Sint32 slot, Sint32 size)
         alignedSize   = (((Uint32)size + 3) >> 2) * 4;
         next          = cachedAddress + alignedSize;
         // A block ending exactly at the pool's end is refused too
-        if (next >= (Uint32)syRamIWRAMHeapEnd)
+        if (next >= (Uint32)RamIWRAMHeapEnd)
         {
             address     = (Uint32)state->heap.nextEwram;
             nextAddress = address + alignedSize;
@@ -93,7 +93,7 @@ void *syHeapSlotAllocateEWRAM(Sint32 slot, Sint32 size)
         {
             address     = (Uint32)state->heap.nextIwram;
             nextAddress = address + alignedSize;
-            if (nextAddress >= (Uint32)syRamIWRAMHeapEnd)
+            if (nextAddress >= (Uint32)RamIWRAMHeapEnd)
             {
                 return NULL;
             }
@@ -121,7 +121,7 @@ void *syHeapAllocate(Sint32 size)
     allocationAddress        = (Uint32)state->heap.nextIwram;
     size                     = alignedWords << 2;
     next                     = allocationAddress + size;
-    if (next >= (Uint32)syRamIWRAMHeapEnd)
+    if (next >= (Uint32)RamIWRAMHeapEnd)
     {
         allocationAddress = (Uint32)state->heap.nextEwram;
         nextAddress       = allocationAddress + size;
@@ -155,7 +155,7 @@ void *syHeapAllocateEWRAM(Sint32 size)
     {
         allocationAddress    = (Uint32)state->heap.nextIwram;
         alternateNextAddress = allocationAddress + size;
-        if (alternateNextAddress >= (Uint32)syRamIWRAMHeapEnd)
+        if (alternateNextAddress >= (Uint32)RamIWRAMHeapEnd)
         {
             return NULL;
         }

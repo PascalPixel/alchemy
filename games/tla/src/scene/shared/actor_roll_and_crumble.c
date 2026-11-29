@@ -51,7 +51,7 @@ void scActorRollAndCrumble(ACTOR *actor)
         pos.x         = actor->x.fixed;
         pos.y         = actor->y.fixed;
         pos.z         = actor->z.fixed;
-        syFieldVectorAddPolarOffset(8, actor->facing, &pos);
+        scFieldVectorAddPolarOffset(8, actor->facing, &pos);
         if (fdMapGridGetTerrainKindOrBumpAt(0, pos.x, pos.z) == TERRAIN_ROUNDED_SQUARE)
         {
             actor->targetZ      = ACTOR_NO_TARGET;

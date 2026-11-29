@@ -1,49 +1,49 @@
 @ Window construction, text drawing and selection interfaces.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsWindow
 StubsWindow:
-	stub mnWindowSystemInitFieldStub, mnWindowSystemInitField
-	stub mnWindowSystemInitBattleStub, mnWindowSystemInitBattle
-	stub mnWindowCreateStub, mnWindowCreate
-	stub mnWindowCloseStub, mnWindowClose
-	stub mnMessageDecodeRawUnboundedStub, mnMessageDecodeRawUnbounded
-	stub mnMessageDecodeRawStub, mnMessageDecodeRaw
-	stub mnMessageCopyExpandedStub, mnMessageCopyExpanded
-	stub mnMessageOpenWindowStub, mnMessageOpenWindow
-	stub mnFieldMessageShowStub, mnFieldMessageShow
-	stub mnMessageAllTypedStub, mnMessageAllTyped
-	stub mnWindowIsClosedStub, mnWindowIsClosed
-	stub mnMessageSetDecodeFlagsStub, mnMessageSetDecodeFlags
-	stub mnWindowSpritePrepareForRedrawStub, mnWindowSpritePrepareForRedraw
-	stub mnWindowClearInteriorTilesStub, mnWindowClearInteriorTiles
-	stub mnWindowDrawDividerLineStub, mnWindowDrawDividerLine
-	stub mnTextDrawMessageStub, mnTextDrawMessage
-	stub mnTextDrawMessageAsTilesStub, mnTextDrawMessageAsTiles
-	stub mnTextDrawStringStub, mnTextDrawString
-	stub mnTextDrawStringAtOffsetStub, mnTextDrawStringAtOffset
-	stub mnTextDrawStringInWindowStub, mnTextDrawStringInWindow
-	stub mnTextDrawNumberStub, mnTextDrawNumber
-	stub mnTextDrawNumberAtOffsetStub, mnTextDrawNumberAtOffset
-	stub mnTextDrawNumberInWindowStub, mnTextDrawNumberInWindow
-	stub mnTextSetColorStub, mnTextSetColor
+	export_stub mnWindowSystemInitField
+	export_stub mnWindowSystemInitBattle
+	export_stub mnWindowCreate
+	export_stub mnWindowClose
+	export_stub mnMessageDecodeRawUnbounded
+	export_stub mnMessageDecodeRaw
+	export_stub mnMessageCopyExpanded
+	export_stub mnMessageOpenWindow
+	export_stub mnFieldMessageShow
+	export_stub mnMessageAllTyped
+	export_stub mnWindowIsClosed
+	export_stub mnMessageSetDecodeFlags
+	export_stub mnWindowSpritePrepareForRedraw
+	export_stub mnWindowClearInteriorTiles
+	export_stub mnWindowDrawDividerLine
+	export_stub mnTextDrawMessage
+	export_stub mnTextDrawMessageAsTiles
+	export_stub mnTextDrawString
+	export_stub mnTextDrawStringAtOffset
+	export_stub mnTextDrawStringInWindow
+	export_stub mnTextDrawNumber
+	export_stub mnTextDrawNumberAtOffset
+	export_stub mnTextDrawNumberInWindow
+	export_stub mnTextSetColor
 	unnamed_stub mnTextSetStyle
-	stub mnWindowSpriteCreateStub, mnWindowSpriteCreate
-	stub mnWindowSpriteCreateFromResourceStub, mnWindowSpriteCreateFromResource
-	stub mnPortraitCreateStub, mnPortraitCreate
-	stub mnPortraitReloadStub, mnPortraitReload
+	export_stub mnWindowSpriteCreate
+	export_stub mnWindowSpriteCreateFromResource
+	export_stub mnPortraitCreate
+	export_stub mnPortraitReload
 	unnamed_stub mnWindowSpriteSetMotion
 	unnamed_stub mnWindowSpriteSetPriority
-	stub mnPortraitOpenWindowStub, mnPortraitOpenWindow
-	stub mnPortraitCloseWindowStub, mnPortraitCloseWindow
-	stub mnTextGetMessageSizeStub, mnTextGetMessageSize
-	stub mnTextGetMessageSizeAllPagesStub, mnTextGetMessageSizeAllPages
-	stub mnMessageArgumentClearAllStub, mnMessageArgumentClearAll
-	stub mnMessageArgumentPushStub, mnMessageArgumentPush
-	stub mnPartyStatusCreateWindowStub, mnPartyStatusCreateWindow
-	stub mnPartyStatusDrawStub, mnPartyStatusDraw
-	stub mnPartyStatusCloseStub, mnPartyStatusClose
-	stub mnMessageCloseFinishedWindowsStub, mnMessageCloseFinishedWindows
-	stub mnWindowCloseAllStub, mnWindowCloseAll
+	export_stub mnPortraitOpenWindow
+	export_stub mnPortraitCloseWindow
+	export_stub mnTextGetMessageSize
+	export_stub mnTextGetMessageSizeAllPages
+	export_stub mnMessageArgumentClearAll
+	export_stub mnMessageArgumentPush
+	export_stub mnPartyStatusCreateWindow
+	export_stub mnPartyStatusDraw
+	export_stub mnPartyStatusClose
+	export_stub mnMessageCloseFinishedWindows
+	export_stub mnWindowCloseAll
 	unnamed_stub mnSelectionMenuCreate
 	unnamed_stub mnSelectionMenuClear
 	unnamed_stub mnSelectionMenuAddEntry
@@ -58,81 +58,81 @@ StubsWindow:
 	unnamed_stub mnArrowNoOperationCallbackA
 	unnamed_stub mnSelectionMenuBuildEntries
 	unnamed_stub mnSelectionMenuReservedNoOperation
-	stub mnBattleCollectPartyCommandsStub, mnBattleCollectPartyCommands
-	stub mnBattleMessageShowAndWaitStub, mnBattleMessageShowAndWait
-	stub mnBattleMessageOpenStub, mnBattleMessageOpen
+	export_stub mnBattleCollectPartyCommands
+	export_stub mnBattleMessageShowAndWait
+	export_stub mnBattleMessageOpen
 	unnamed_stub mnArrowNoOperationCallbackD
-	stub mnPortraitGetForSpeakerStub, mnPortraitGetForSpeaker
-	stub mnFieldMenuRunStub, mnFieldMenuRun
-	stub mnFileListSelectActionStub, mnFileListSelectAction
-	stub mnIconMenuChooseSendOptionStub, mnIconMenuChooseSendOption
-	stub mnAreaNameWindowShowStub, mnAreaNameWindowShow
-	stub mnAreaNameWindowHideStub, mnAreaNameWindowHide
-	stub mnFieldMessageShowCenteredStub, mnFieldMessageShowCentered
-	stub mnBattleMessageCloseStub, mnBattleMessageClose
-	stub mnMessageResetIdleStub, mnMessageResetIdle
-	stub mnArrowCreateStub, mnArrowCreate
-	stub mnArrowSetPosStub, mnArrowSetPos
-	stub mnArrowReleaseStub, mnArrowRelease
+	export_stub mnPortraitGetForSpeaker
+	export_stub mnFieldMenuRun
+	export_stub mnFileListSelectAction
+	export_stub mnIconMenuChooseSendOption
+	export_stub mnAreaNameWindowShow
+	export_stub mnAreaNameWindowHide
+	export_stub mnFieldMessageShowCentered
+	export_stub mnBattleMessageClose
+	export_stub mnMessageResetIdle
+	export_stub mnArrowCreate
+	export_stub mnArrowSetPos
+	export_stub mnArrowRelease
 	unnamed_stub mnRunSelectionHook
 	unnamed_stub mnItemRemoveFromInventory
-	stub mnIconDrawItemStub, mnIconDrawItem
-	stub mnTextDrawWideStringAtOffsetStub, mnTextDrawWideStringAtOffset
+	export_stub mnIconDrawItem
+	export_stub mnTextDrawWideStringAtOffset
 	unnamed_stub mnSettingsMenuSelectionNoOperation
-	stub mnScanlineWindowFillSpansStub, mnScanlineWindowFillSpans
-	stub mnWindowSpriteRedrawSavedRectStub, mnWindowSpriteRedrawSavedRect
-	stub mnWindowSpriteClearListStub, mnWindowSpriteClearList
-	stub mnWindowSetTilemapEntryStub, mnWindowSetTilemapEntry
-	stub mnDebugSceneSelectRunStub, mnDebugSceneSelectRun
-	stub mnDebugFlagEditorRunStub, mnDebugFlagEditorRun
-	stub mnSelectionIconLoadIntoSlotStub, mnSelectionIconLoadIntoSlot
+	export_stub mnScanlineWindowFillSpans
+	export_stub mnWindowSpriteRedrawSavedRect
+	export_stub mnWindowSpriteClearList
+	export_stub mnWindowSetTilemapEntry
+	export_stub mnDebugSceneSelectRun
+	export_stub mnDebugFlagEditorRun
+	export_stub mnSelectionIconLoadIntoSlot
 	unnamed_stub mnDebugSelectShortcuts
-	stub mnWindowMarkVisibleTextTilesStub, mnWindowMarkVisibleTextTiles
+	export_stub mnWindowMarkVisibleTextTiles
 	unnamed_stub mnItemIconCompose
-	stub mnPartyStatusHighlightMembersStub, mnPartyStatusHighlightMembers
+	export_stub mnPartyStatusHighlightMembers
 	unnamed_stub mnIconBuildItemIconTiles
 	unnamed_stub mnIconBuildAbilityIconTiles
-	stub mnWindowSpriteCreateLoadedStub, mnWindowSpriteCreateLoaded
+	export_stub mnWindowSpriteCreateLoaded
 	unnamed_stub mnWindowSpriteCreateFromTable
 	unnamed_stub mnSaveWriteCurrentFile
-	stub mnSaveToChosenFileStub, mnSaveToChosenFile
-	stub mnSaveChooseAndLoadFileStub, mnSaveChooseAndLoadFile
-	stub mnSaveCopyFileStub, mnSaveCopyFile
-	stub mnSaveEraseSelectedFileStub, mnSaveEraseSelectedFile
-	stub mnSaveWriteLinkTalliesStub, mnSaveWriteLinkTallies
+	export_stub mnSaveToChosenFile
+	export_stub mnSaveChooseAndLoadFile
+	export_stub mnSaveCopyFile
+	export_stub mnSaveEraseSelectedFile
+	export_stub mnSaveWriteLinkTallies
 	unnamed_stub mnSaveWriteFile
-	stub mnSaveScanFileSummariesStub, mnSaveScanFileSummaries
-	stub mnNameEntryEditMemberNameStub, mnNameEntryEditMemberName
+	export_stub mnSaveScanFileSummaries
+	export_stub mnNameEntryEditMemberName
 	unnamed_stub mnNameEntryLoadPointingHandTiles
 	unnamed_stub mnNameEntryLoadCaretTiles
 	unnamed_stub mnSelectionMenuSetPos
-	stub mnDebugBrowserIconsStub, mnDebugBrowserIcons
-	stub mnDebugBrowserPortraitsStub, mnDebugBrowserPortraits
+	export_stub mnDebugBrowserIcons
+	export_stub mnDebugBrowserPortraits
 	unnamed_stub mnItemReturnTrue
-	stub mnDjinnShowJoinedMessageStub, mnDjinnShowJoinedMessage
-	stub mnWindowColorApplyStub, mnWindowColorApply
+	export_stub mnDjinnShowJoinedMessage
+	export_stub mnWindowColorApply
 	unnamed_stub mnSettingsMenuRun
-	stub mnPauseMenuRunStub, mnPauseMenuRun
+	export_stub mnPauseMenuRun
 	unnamed_stub mnBgScreenFillRect
-	stub mnSelectShopCommandStub, mnSelectShopCommand
-	stub mnSelectSanctumServiceStub, mnSelectSanctumService
-	stub mnYesNoMenuRunStub, mnYesNoMenuRun
-	stub mnSelectCoinsOrMedalsStub, mnSelectCoinsOrMedals
-	stub mnColossoMenuChooseStub, mnColossoMenuChoose
+	export_stub mnSelectShopCommand
+	export_stub mnSelectSanctumService
+	export_stub mnYesNoMenuRun
+	export_stub mnSelectCoinsOrMedals
+	export_stub mnColossoMenuChoose
 	unnamed_stub mnTitleLoadFirstTile
-	stub mnYesNoMenuRunAtStub, mnYesNoMenuRunAt
-	stub mnPointingHandLoadIntoFreeSlotStub, mnPointingHandLoadIntoFreeSlot
-	stub mnTextMeasureMessageStub, mnTextMeasureMessage
-	stub mnWindowHighlightRectStub, mnWindowHighlightRect
-	stub mnAbilityBuildIconTilesStub, mnAbilityBuildIconTiles
-	stub mnGraphicsExpandVRAMTilesByColorTableStub, mnGraphicsExpandVRAMTilesByColorTable
-	stub mnTextUseExtraTilesStub, mnTextUseExtraTiles
-	stub mnAnimateSelectionToEntryStub, mnAnimateSelectionToEntry
-	stub mnWindowSpriteGetPointerTilesStub, mnWindowSpriteGetPointerTiles
-	stub mnMessageOpenDecodedStub, mnMessageOpenDecoded
-	stub mnSaveCountFilesExcludingSentStub, mnSaveCountFilesExcludingSent
-	stub mnWindowDrawBorderStub, mnWindowDrawBorder
-	stub mnWindowEraseBorderRectStub, mnWindowEraseBorderRect
-	stub mnPageArrowsDrawStub, mnPageArrowsDraw
-	stub mnPartyShowJoinedMessageStub, mnPartyShowJoinedMessage
-	stub mnPartyShowPairJoinedMessageStub, mnPartyShowPairJoinedMessage
+	export_stub mnYesNoMenuRunAt
+	export_stub mnPointingHandLoadIntoFreeSlot
+	export_stub mnTextMeasureMessage
+	export_stub mnWindowHighlightRect
+	export_stub mnAbilityBuildIconTiles
+	export_stub mnGraphicsExpandVRAMTilesByColorTable
+	export_stub mnTextUseExtraTiles
+	export_stub mnAnimateSelectionToEntry
+	export_stub mnWindowSpriteGetPointerTiles
+	export_stub mnMessageOpenDecoded
+	export_stub mnSaveCountFilesExcludingSent
+	export_stub mnWindowDrawBorder
+	export_stub mnWindowEraseBorderRect
+	export_stub mnPageArrowsDraw
+	export_stub mnPartyShowJoinedMessage
+	export_stub mnPartyShowPairJoinedMessage

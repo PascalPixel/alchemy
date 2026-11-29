@@ -70,8 +70,7 @@ typedef struct DJINN_RECOVERY_ENTRY
     Uint8 element; // ELEMENT
     Uint8 index;   // the Djinni within its element
     Uint8 unitId;  // the unit it belongs to
-    // Turns until it is set again, or DJINN_RECOVERY_AFTER_BATTLE or DJINN_RECOVERY_SUMMONED.
-    Sint8 turns;
+    Sint8 turns;   // turns until set, DJINN_RECOVERY_AFTER_BATTLE, or DJINN_RECOVERY_SUMMONED
 } DJINN_RECOVERY_ENTRY;
 
 STATIC_ASSERT(sizeof(DJINN_RECOVERY_ENTRY) == 4);

@@ -12,9 +12,14 @@
 #include "resource_ids.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "field/mode_stubs.h"
 #include "field/script.h"
 #include "field/particle.h"
+#include "game/stubs.h"
 #include "graphics/graphics.h"
+#include "menu/stubs.h"
+#include "shop/stubs.h"
 #include "window/articles.h"
 #include "window/glyph_arm.h"
 #include "window/message_reader.h"
@@ -58,8 +63,7 @@ void mnWindowClearTextTilesInRect(Sint32 x, Sint32 y, Uint32 width, Uint32 heigh
 #define MESSAGE_LINE_COUNT           4                // lines a page; spacing has one gap each
 #define TEXT_DEFAULT_COLOR           TEXT_COLOR_WHITE // a message's text colour at start
 #define TEXT_DEFAULT_LINE_SPACING    10               // a message's line spacing at start
-// The pixels a line of text takes in a window fitted to it.
-#define TEXT_LINE_HEIGHT             15
+#define TEXT_LINE_HEIGHT             15               // pixels per text line in a fitted window
 
 // Window animation lengths.
 #define WINDOW_OPEN_TICKS            8
@@ -72,25 +76,35 @@ void mnWindowClearTextTilesInRect(Sint32 x, Sint32 y, Uint32 width, Uint32 heigh
 #define TEXT_WIDE_STRING_BUFFER_SIZE 512
 // A name the decoder writes out into a message, decoded first into a buffer of this many halfwords.
 #define MESSAGE_NAME_HALFWORDS       24
-#define MESSAGE_ARGUMENT_COUNT       8  // the message argument table's places
-#define SELECTION_MENU_ENTRY_LIMIT   16 // entries a selection row can list
-#define AREA_NAME_WINDOW_TICKS       90 // how long the area's name shows
+// The message argument table's places.
+#define MESSAGE_ARGUMENT_COUNT       8
+// Entries a selection row can list.
+#define SELECTION_MENU_ENTRY_LIMIT   16
+// How long the area's name shows.
+#define AREA_NAME_WINDOW_TICKS       90
 
 // The control codes of decoded message text (WIN_STATE.textBuf). Codes from TEXT_SPACE up are
 // characters.
 enum
 {
-    TEXT_END                       = 0, // the text ends; the window stays open
-    TEXT_PAGE                      = 1, // wait for a button, then clear the window for a new page
-    TEXT_WAIT_KEY                  = 2, // wait for a button, then close the window
+    // The text ends; the window stays open.
+    TEXT_END                       = 0,
+    // Wait for a button, then clear the window for a new page.
+    TEXT_PAGE                      = 1,
+    // Wait for a button, then close the window.
+    TEXT_WAIT_KEY                  = 2,
     TEXT_NEWLINE                   = 3,
-    TEXT_PAUSE_LONG                = 4, // a 60-tick pause
-    TEXT_PAUSE_SHORT               = 5, // a 20-tick pause a button can cut short
-    TEXT_PAUSE_LONGEST             = 6, // a 120-tick pause a button can cut short
+    // A 60-tick pause.
+    TEXT_PAUSE_LONG                = 4,
+    // A 20-tick pause a button can cut short.
+    TEXT_PAUSE_SHORT               = 5,
+    // A 120-tick pause a button can cut short.
+    TEXT_PAUSE_LONGEST             = 6,
     // TEXT_DEFAULT_COLOR, TEXT_STYLE_PLAIN and TEXT_DEFAULT_LINE_SPACING again (the catalogs'
     // reset_text_style).
     TEXT_RESET_STYLE               = 7,
-    TEXT_COLOR                     = 8, // the next entry is the text colour
+    // The next entry is the text colour.
+    TEXT_COLOR                     = 8,
     // The next entry is the text style (TXT_STYLE).
     TEXT_STYLE                     = 9,
     // The next entry is the line spacing; a glyph sprite sits half of it below its line's top.
@@ -101,7 +115,7 @@ enum
     TEXT_UNUSED_11                 = 11,
     TEXT_UNUSED_12                 = 12,
     TEXT_UNUSED_14                 = 14,
-    // the next entry is the window animation to run
+    // The next entry is the window animation to run.
     TEXT_WINDOW_ANIMATION          = 15,
     // MESSAGE_ACTOR_NAME as mnMessageDecodeRaw keeps it, unexpanded: the next entry names the unit,
     // and drawing and measuring skip both.
@@ -113,18 +127,27 @@ enum
     // MESSAGE_ARTICLE_CLASS as mnMessageDecodeRaw keeps it outside Japanese, at the head of an item
     // or class name: drawing skips it and its class.
     TEXT_ARTICLE_CLASS             = 29,
-    TEXT_END_ALT                   = 30, // ends the text as TEXT_END does
+    // Ends the text as TEXT_END does.
+    TEXT_END_ALT                   = 30,
     // The message runs the codes below it as control codes and draws the rest.
     TEXT_COMMANDS                  = 31,
     TEXT_SPACE                     = 32,
+
     // Characters the decoder and the measure test by code, as the fonts draw them: the Japanese one
     // by charmap_ja.tsv, the others by Latin-1 and its CP1252 extension (tools/ags-text).
-    TEXT_OPENING_QUOTE             = 142, // “, outside Japanese
-    TEXT_INVERTED_EXCLAMATION_MARK = 161, // ¡, outside Japanese
-    TEXT_JAPANESE_FULL_STOP        = 161, // 。
-    TEXT_JAPANESE_COMMA            = 164, // 、
-    TEXT_JAPANESE_MIDDLE_DOT       = 165, // ・
-    TEXT_INVERTED_QUESTION_MARK    = 191  // ¿, outside Japanese
+
+    // “, outside Japanese.
+    TEXT_OPENING_QUOTE             = 142,
+    // ¡, outside Japanese.
+    TEXT_INVERTED_EXCLAMATION_MARK = 161,
+    // 。
+    TEXT_JAPANESE_FULL_STOP        = 161,
+    // 、
+    TEXT_JAPANESE_COMMA            = 164,
+    // ・
+    TEXT_JAPANESE_MIDDLE_DOT       = 165,
+    // ¿, outside Japanese.
+    TEXT_INVERTED_QUESTION_MARK    = 191
 };
 
 // The kana mark drawn with a character, in the top two bits of its code (the index into

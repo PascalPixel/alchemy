@@ -10,7 +10,8 @@
 // count.
 typedef struct WEATHER_PARTICLE
 {
-    Uint8  unused[4]; // no code names it
+    // No code names it.
+    Uint8  unused[4];
     Uint16 y           : 8;
     Uint16 affine      : 2;
     Uint16 objectMode  : 2;
@@ -23,13 +24,15 @@ typedef struct WEATHER_PARTICLE
     Uint16 tile        : 10;
     Uint16 priority    : 2;
     Uint16 palette     : 4;
-    Uint8  unusedAfterPalette[2]; // no code names it
+    // No code names it.
+    Uint8  unusedAfterPalette[2];
     FIXED  posX;
     FIXED  posY;
     FIXED  posZ;
     Sint32 delay;
     Uint16 timer;
-    Uint8  unusedAfterTimer[2]; // no code names it
+    // No code names it.
+    Uint8  unusedAfterTimer[2];
 } WEATHER_PARTICLE;
 
 // WEATHER_PARTICLE.timer after the decrement that counts a live particle down, when it was already
@@ -54,5 +57,10 @@ typedef struct WEATHER_STATE
     Uint8            unused[8]; // no code reads them
     Sint32           stopped;   // nonzero stops new sparkle bursts
 } WEATHER_STATE;
+
+// The weather and the ground's particles, each tick.
+void fdGroundParticlesUpdate(void);
+void fdMotesUpdate(void);
+void fdWeatherUpdateRain(void);
 
 #endif

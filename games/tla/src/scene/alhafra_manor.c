@@ -228,25 +228,25 @@ void scAlhafraManorDefendTheMayor(void)
     fdActorRunRepeatedMotion(ACTOR_JIYA, 2);
     fdScriptWait(10);
     // "I'm sure the mayor has his reasons for halting repairs on the..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_JIYA, 3);
     fdScriptWait(10);
     // "The mayor feels that Madra should only get back what was stolen from..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_JIYA, 2);
     fdScriptWait(10);
     // "But now, it seems the Madrans are getting the better end of the deal..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
     fdActorFaceDirectionById(ACTOR_JIYA, FACING_NORTHEAST, 0);
     fdScriptWait(50);
     fdActorFaceDirectionById(ACTOR_JIYA, FACING_EAST, 0);
     fdScriptWait(10);
     // "The mayor thinks it unfair that Madra should benefit while Alhafra..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_JIYA, 2);
     fdScriptWait(10);
     // "That's why he's keeping the pirates' money and using it to repair..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_JIYA, 4);
     // "If Madra wants their boat fixed, then they can just pay us to have..."
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JIYA, 0, 10);
@@ -426,10 +426,10 @@ void scAlhafraManorBriggsEscapes(void)
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_MAYOR, 4);
     // "Don't be silly. You've done us a great deed."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorShowEmote(ACTOR_MAYOR, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "It was the least I could do."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHEAST, 0);
@@ -446,7 +446,7 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorFaceDirection(ACTOR_MAYOR, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptWait(20);
     // "I'm sorry, did you girls have something you'd like to share with us?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_SHEBA, 3);
     fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_JENNA, 3);
@@ -461,7 +461,7 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorSetAnimationAndWait(ACTOR_MAYOR, 3);
     fdScriptWait(20);
     // "I see!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_MAYOR, FACING_WEST, 0);
     fdScriptWait(40);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
@@ -688,11 +688,11 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorStop(ACTOR_SHEBA);
     fdActorShowEmoteById(ACTOR_MAYOR, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
     // "Oh, and Felix and his crew were there, too, weren't they?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorFaceDirectionById(ACTOR_MAYOR, FACING_NORTH_NORTHWEST, 0);
     fdScriptWait(20);
     // "I treated you like an honored guest in my home..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorFaceDirectionById(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHWEST, 0);
@@ -701,7 +701,7 @@ void scAlhafraManorBriggsEscapes(void)
     fdScriptWait(50);
     fdActorShowEmoteById(ACTOR_MAYOR, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Usually, one feels a certain obligation to those who do them such a..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHEAST, 0);
@@ -773,13 +773,13 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorSetAnimationAndWait(ACTOR_KRADEN, 3);
     fdScriptWait(10);
     // "Felix can decide for himself what to do..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHEAST, 0);
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
     fdScriptWait(30);
     fdActorShowEmoteById(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "At the very least, I want to go see the sailing ship now that it's..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, 3);
     fdScriptWait(10);
     // "Let's just go outside and take a quick look."

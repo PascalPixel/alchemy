@@ -31,7 +31,7 @@
 #define FIELD_BANK_START          0x08009000
 #define WINDOW_BANK_START         0x08015000
 #define GAME_BANK_START           0x0806d000
-#define FIELD_MODE_BANK_START 0x08081000
+#define FIELD_MODE_BANK_START     0x08081000
 #define MENU_BANK_START           0x08098000
 #define SHOP_BANK_START           0x080a7000
 #define BATTLE_BANK_START         0x080ac000
@@ -47,7 +47,7 @@
 #define FIELD_BANK_START          0x08008800
 #define WINDOW_BANK_START         0x08013d00
 #define GAME_BANK_START           0x0807ae00
-#define FIELD_MODE_BANK_START 0x0808d600
+#define FIELD_MODE_BANK_START     0x0808d600
 #define MENU_BANK_START           0x080a3e00
 #define SHOP_BANK_START           0x080b2600
 #define BATTLE_BANK_START         0x080b7600
@@ -63,7 +63,7 @@
 #define FIELD_BANK_START          0x08008800
 #define WINDOW_BANK_START         0x08014000
 #define GAME_BANK_START           0x0807c000
-#define FIELD_MODE_BANK_START 0x0808f000
+#define FIELD_MODE_BANK_START     0x0808f000
 #define MENU_BANK_START           0x080a5800
 #define SHOP_BANK_START           0x080b4000
 #define BATTLE_BANK_START         0x080b9000
@@ -79,7 +79,7 @@
 #define FIELD_BANK_START          0x08009000
 #define WINDOW_BANK_START         0x08015000
 #define GAME_BANK_START           0x08077000
-#define FIELD_MODE_BANK_START 0x0808a000
+#define FIELD_MODE_BANK_START     0x0808a000
 #define MENU_BANK_START           0x080a1000
 #define SHOP_BANK_START           0x080b0000
 #define BATTLE_BANK_START         0x080b5000
@@ -100,15 +100,13 @@ OUTPUT_ARCH(arm)
 ENTRY(syEntry)
 DecompressMoveToFrontLzCommandsCodeSize = syResourceExecuteTransfer - syDecompressMoveToFrontLZCommands;
 RenderDecodePictureCodeSize = fdTileMapDrawRows - fdRenderDecodePicture;
-TileDecompress4bppCodeSize = mnTileExpandMasked - mnTileDecompress4bpp;
-TileExpandMaskedCodeSize = mnTileExpandOpaque - mnTileExpandMasked;
-TileExpandOpaqueCodeSize = mnWindowSpriteAcquireFree - mnTileExpandOpaque;
-CreditsDecodeBackgroundCodeSize = mnCreditsClearBuffer - mnCreditsDecodeBackground;
 fdActorUpdateAllCodeSize = fdDecompressLZ - fdActorUpdateAll;
 mnScanlineWindowBuildEdgesCodeSize = mnTileDecompress4bpp - mnScanlineWindowBuildEdges;
 fdWorldMapUpdateAffineLinesCodeSize = fdTileConvertMapGrid - fdWorldMapUpdateAffineLines;
 mnGlyphDrawCodeSize = mnScanlineWindowBuildEdges - mnGlyphDrawArm;
 BitDecoderSize = btDebugParamSetLoad - btBitDecoderDecodeImage;
+NumMusicPlayers = 8;
+MaxLines = 0;
 
 MEMORY
 {
@@ -125,19 +123,17 @@ SECTIONS
     } > EWRAM
     .rom_start :
     {
-        "*/games/tbs/src/system/rom_header.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/system/stubs.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/system/entry.o"(.text .padding .text.resampler_kernels_1 .padding.resampler_kernels_pad_1 .text.resampler_kernels_2)
-        "*/games/tbs/src/system/channel_update_entry.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/system/rom_header.o"(.rodata)
+        "*/games/tbs/src/system/stubs.o"(.text)
+        "*/games/tbs/src/system/entry.o"(.text)
+        "*/games/tbs/src/system/channel_update_entry.o"(.text)
     } > ROM
     .iwram_resident :
     {
-        "*/games/tbs/src/system/irq.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/system/irq_table.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/system/iwram_routines.o"(.text .data .text.iwram_divide)
-        "*/games/tbs/src/system/resident_mixer.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/system/resident_mixer_interpolate.o"(.text .data .text.sound_mixer_channel)
-        "*/games/tbs/src/system/mixer_render.o"(.text .data .text.iwram_copy_words)
+        "*/games/tbs/src/system/irq.o"(.text)
+        "*/games/tbs/src/system/irq_table.o"(.data)
+        "*/games/tbs/src/system/iwram_routines.o"(.text)
+        "*/games/tbs/src/system/resident_mixer.o"(.text)
     } > IWRAM AT>ROM
     iwram (NOLOAD) :
     {
@@ -145,23 +141,23 @@ SECTIONS
     } > IWRAM
     .rom_main :
     {
-        "*/games/tbs/src/system/decompress_byte_lz.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/system/decompress_byte_lz.o"(.text)
         "*/games/tbs/src/system/iwram_entry.o"(.text)
-        "*/games/tbs/src/system/trig.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/system/decompress_tagged_lz.o"(.text .rodata .text.decode_2_loop)
-        "*/games/tbs/src/system/heap_release.o"(.text .text.* .rodata .data .padding)
+        "*/games/tbs/src/system/trig.o"(.text)
+        "*/games/tbs/src/system/decompress_tagged_lz.o"(.text)
+        "*/games/tbs/src/system/heap_release.o"(.text)
         "*/games/tbs/src/system/system.o"(.text)
-        "*/games/tbs/src/system/bios.o"(.text .padding .text.sound_vsync_on)
+        "*/games/tbs/src/system/bios.o"(.text)
         "*/games/common/sdk/flash/flash.o"(.text)
         "*/games/common/sdk/flash/sst.o"(.text)
         "*/games/common/sdk/flash/program_flash_sector.o"(.text)
         "*/games/common/sdk/flash/atmel.o"(.text)
         "*libgcc.a:_call_via_rX.o"(.text)
-        "*/games/tbs/src/system/irq_table.o"(.rodata.irq_head .rodata.irq_middle .text.irq_halt .rodata.irq_tail)
+        "*/games/tbs/src/system/irq_table.o"(.rodata)
         "*/games/tbs/src/system/math_table.o"(.rodata)
         "*/games/tbs/src/graphics/palettes/palettes.list.o"(.rodata)
         "*/games/tbs/src/system/number_text.o"(.rodata)
-        "*/games/tbs/src/system/inner_product.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/system/inner_product.o"(.text)
         "*/games/tbs/src/system/bupdata.o"(.rodata)
         "*/games/common/sdk/flash/flashtab.o"(.rodata)
         "*/games/common/sdk/flash/flash.o"(.rodata)
@@ -172,79 +168,66 @@ SECTIONS
         "*/games/common/sdk/flash/flashat.o"(.rodata)
         "*/games/common/sdk/flash/atmel.o"(.rodata)
         . = ABSOLUTE(ROM_SHIFT + FIELD_BANK_START);
-        "*/games/tbs/src/field/stubs.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/sprite_color_tables.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/sprite_color_remap.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/picture_decode.o"(.text .data .text.draw_map)
-        "*/games/tbs/src/field/world_map_lines.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/map_grid_convert.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/actor_update_arm.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/actor_update_far.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/field.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/actor_shadow.list.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/sprite_sources.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/facing.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/world_map_resources.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/terrain_tables.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/map_grid_data.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/sprite_viewer_scale.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/actor_script.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/actor_script_operands.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/map/resources.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/field/stubs.o"(.text)
+        "*/games/tbs/src/field/sprite_color_tables.o"(.rodata)
+        "*/games/tbs/src/field/picture_decode.o"(.text .text.draw_map)
+        "*/games/tbs/src/field/world_map_lines.o"(.text)
+        "*/games/tbs/src/field/map_grid_convert.o"(.text)
+        "*/games/tbs/src/field/actor_update_arm.o"(.text)
+        "*/games/tbs/src/field/actor_update_far.o"(.text)
+        "*/games/tbs/src/field/field.o"(.text)
+        "*/games/tbs/src/field/actor_shadow.list.o"(.rodata)
+        "*/games/tbs/src/field/sprite_sources.o"(.rodata)
+        "*/games/tbs/src/field/facing.o"(.rodata)
+        "*/games/tbs/src/field/facing.o"(.data)
+        "*/games/tbs/src/field/terrain_tables.o"(.rodata)
+        "*/games/tbs/src/field/map_grid_data.o"(.rodata)
+        "*/games/tbs/src/map/resources.o"(.rodata)
         . = ABSOLUTE(ROM_SHIFT + WINDOW_BANK_START);
-        "*/games/tbs/src/window/stubs.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/window/message_decode.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/window/stubs.o"(.text)
+        "*/games/tbs/src/window/message_decode.o"(.text)
         "*/games/tbs/src/window/glyph_arm.o"(.text)
-        "*/games/tbs/src/window/decompress_4bpp.o"(.text .rodata .text.decompress_4bpp_loop)
-        "*/games/tbs/src/window/expand_opaque.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/window/window_spans.o"(.text)
+        "*/games/tbs/src/window/decompress_4bpp.o"(.text)
+        "*/games/tbs/src/window/expand_masked.o"(.text)
+        "*/games/tbs/src/window/expand_opaque.o"(.text)
         "*/games/tbs/src/window/window.o"(.text)
         "*/games/tbs/src/window/screens.o"(.text)
         "*/games/tbs/src/graphics/ui/slider.list.o"(.rodata)
         "*/games/tbs/src/graphics/ui/marks.o"(.rodata)
         "*/games/tbs/src/graphics/ui/menu_icons/list.o"(.rodata)
-        "*/games/tbs/src/graphics/ui/pointing_hand.o"(.rodata)
+        "*/games/tbs/src/graphics/ui/pointing_hand.list.o"(.rodata)
         "*/games/tbs/src/graphics/ui/menu_titles.o"(.rodata)
         "*/games/tbs/src/graphics/font/text.o"(.rodata)
         "*/games/tbs/src/window/articles.o"(.rodata)
         "*/games/tbs/src/graphics/ui/sprite_cursors.list.o"(.rodata)
         "*/games/tbs/src/window/scales.o"(.rodata)
-        "*/games/tbs/src/window/window_tables.o"(.rodata)
-        "*/games/tbs/src/window/menu_title_tables.o"(.rodata)
+        "*/games/tbs/src/graphics/ui/page_arrow.list.o"(.rodata)
+        "*/games/tbs/src/window/text_tables.o"(.rodata)
+        "*/games/tbs/src/window/screen_tables.o"(.rodata)
         "*/games/tbs/src/window/shift_prompt.list.o"(.rodata)
         "*/games/tbs/src/window/expand_nibble_table.o"(.rodata)
         "*/games/tbs/src/window/djinn_blink.list.o"(.rodata)
-        "*/games/tbs/src/window/battle_status_cursors.o"(.rodata)
-        "*/games/tbs/src/window/battle_status_strings.o"(.rodata)
-        "*/games/tbs/src/window/menu_positions.o"(.rodata)
+        "*/games/tbs/src/window/status_tables.o"(.rodata)
+        "*/games/tbs/src/window/icon_menu_tables.o"(.data)
         "*/games/tbs/src/window/debug_labels.o"(.rodata)
         "*/games/tbs/text/messages.o"(.rodata)
-        /* The item genders: only German and Italian give them entries, and the
-           Japanese edition does not build them. */
+        /* Only German and Italian link the item genders, each its own table. */
+#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_ITALIAN
         "*/games/tbs/src/window/item_genders.o"(.rodata)
+#endif
         "*/games/tbs/src/window/message_speed.o"(.rodata)
-        /* English and German link the counted nouns; only German gives them
-           entries. */
-#if LANGUAGE == LANGUAGE_ENGLISH || LANGUAGE == LANGUAGE_GERMAN
+        /* Only German links the counted nouns. */
+#if LANGUAGE == LANGUAGE_GERMAN
         "*/games/tbs/src/window/counted_nouns.o"(.rodata)
 #endif
         "*/games/tbs/src/graphics/ui/slider_palette.list.o"(.rodata)
-        "*/games/tbs/src/window/keyboard.o"(.rodata)
+        "*/games/tbs/src/window/file_list_sprites.o"(.rodata)
+        "*/games/tbs/src/window/keyboard.list.o"(.rodata)
+        "*/games/tbs/src/window/fixed_tile_blocks.o"(.data)
         . = ABSOLUTE(ROM_SHIFT + GAME_BANK_START);
-        "*/games/tbs/src/game/stubs.o"(.text .padding)
-        "*/games/tbs/src/game/game.o"(.text .padding)
-        "*/games/tbs/src/game/experience_table.o"(.text .padding)
-        "*/games/tbs/src/game/rare_item_stock.o"(.text .padding)
-        "*/games/tbs/src/game/starting_equipment.o"(.text .padding)
-        "*/games/tbs/src/game/item_table.o"(.text .padding)
-        "*/games/tbs/src/game/ability_table.o"(.text .padding)
-        "*/games/tbs/src/game/enemy_table.o"(.text .padding)
-        "*/games/tbs/src/game/character_table.o"(.text .padding)
-        "*/games/tbs/src/game/summon_table.o"(.text .padding)
-        "*/games/tbs/src/game/class_table.o"(.text .padding)
-        "*/games/tbs/src/game/element_table.o"(.text .padding)
-        "*/games/tbs/src/game/djinn_table.o"(.text .padding)
-        "*/games/tbs/src/game/stubs.o"(.rodata)
-        "*/games/tbs/src/game/game.o"(.rodata)
+        "*/games/tbs/src/game/stubs.o"(.text)
+        "*/games/tbs/src/game/game.o"(.text)
         "*/games/tbs/src/game/experience_table.o"(.rodata)
         "*/games/tbs/src/game/rare_item_stock.o"(.rodata)
         "*/games/tbs/src/game/starting_equipment.o"(.rodata)
@@ -256,128 +239,93 @@ SECTIONS
         "*/games/tbs/src/game/class_table.o"(.rodata)
         "*/games/tbs/src/game/element_table.o"(.rodata)
         "*/games/tbs/src/game/djinn_table.o"(.rodata)
-        "*/games/tbs/src/game/stubs.o"(.data .overlays)
-        "*/games/tbs/src/game/game.o"(.data .overlays)
-        "*/games/tbs/src/game/experience_table.o"(.data .overlays)
-        "*/games/tbs/src/game/rare_item_stock.o"(.data .overlays)
-        "*/games/tbs/src/game/starting_equipment.o"(.data .overlays)
-        "*/games/tbs/src/game/item_table.o"(.data .overlays)
-        "*/games/tbs/src/game/ability_table.o"(.data .overlays)
-        "*/games/tbs/src/game/enemy_table.o"(.data .overlays)
-        "*/games/tbs/src/game/character_table.o"(.data .overlays)
-        "*/games/tbs/src/game/summon_table.o"(.data .overlays)
-        "*/games/tbs/src/game/class_table.o"(.data .overlays)
-        "*/games/tbs/src/game/element_table.o"(.data .overlays)
-        "*/games/tbs/src/game/djinn_table.o"(.data .overlays)
         . = ABSOLUTE(ROM_SHIFT + FIELD_MODE_BANK_START);
-        "*/games/tbs/src/field/mode_stubs.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/field/mode_stubs.o"(.text)
         "*/games/tbs/src/game/main_routine.o"(.text)
-        "*/games/tbs/src/field/field_mode.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/script_commands.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/graphics/field_effects/spark_tiles.list.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/encounter_zones.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/encounter_rules.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/world_map_encounter_rules.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/music_rules.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/area_name_rules.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/restart_rules.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/battle_background_rules.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/battle_music.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/graphics/palette_editor/swatch.list.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/field_mode_tables.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/scenes.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/leader_placement.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/screen_transition_shapes.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/movement_scripts.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/field_effect_tiles.list.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/field_effect_tables.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/field/map_screen_markers.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/field/field_mode.o"(.text)
+        "*/games/tbs/src/field/script_commands.o"(.text)
+        "*/games/tbs/src/graphics/field_effects/field_effects.list.o"(.rodata)
+        "*/games/tbs/src/field/encounter_zones.o"(.rodata)
+        "*/games/tbs/src/field/encounter_rules.o"(.rodata)
+        "*/games/tbs/src/field/world_map_encounter_rules.o"(.rodata)
+        "*/games/tbs/src/field/music_rules.o"(.rodata)
+        "*/games/tbs/src/field/area_name_rules.o"(.rodata)
+        "*/games/tbs/src/field/return_rules.o"(.rodata)
+        "*/games/tbs/src/field/battle_background_rules.o"(.data)
+        "*/games/tbs/src/field/battle_music.o"(.rodata)
+        "*/games/tbs/src/graphics/palette_editor/swatch.list.o"(.rodata)
+        "*/games/tbs/src/field/field_mode_tables.o"(.rodata)
+        "*/games/tbs/src/field/scenes.o"(.rodata)
+        "*/games/tbs/src/field/actor_placement.o"(.rodata)
+        "*/games/tbs/src/field/screen_transition_shapes.o"(.data)
+        "*/games/tbs/src/field/actor_scripts.o"(.rodata)
+        "*/games/tbs/src/field/field_effect_particles.list.o"(.rodata)
+        "*/games/tbs/src/field/field_effect_tables.o"(.rodata)
+        "*/games/tbs/src/field/map_screen_markers.o"(.rodata)
         . = ABSOLUTE(ROM_SHIFT + MENU_BANK_START);
-        "*/games/tbs/src/menu/stubs.o"(.text .padding)
-        "*/games/tbs/src/menu/menu.o"(.text .padding)
-        "*/games/tbs/src/graphics/ui/menu_sprites.list.o"(.text .padding)
-        "*/games/tbs/src/menu/menu_tables.o"(.text .padding)
-        "*/games/tbs/src/menu/stubs.o"(.rodata)
-        "*/games/tbs/src/menu/menu.o"(.rodata)
+        "*/games/tbs/src/menu/stubs.o"(.text)
+        "*/games/tbs/src/menu/menu.o"(.text)
         "*/games/tbs/src/graphics/ui/menu_sprites.list.o"(.rodata)
+        "*/games/tbs/src/menu/status_panel_strings.o"(.rodata)
         "*/games/tbs/src/menu/menu_strings.o"(.rodata)
-        "*/games/tbs/src/menu/menu_tiles.o"(.rodata)
+        "*/games/tbs/src/menu/menu_pattern_masks.o"(.rodata)
+        "*/games/tbs/src/menu/menu_tiles.list.o"(.rodata)
         "*/games/tbs/src/menu/djinn_menu_strings.o"(.rodata)
-        "*/games/tbs/src/menu/menu_tables.o"(.rodata)
-        "*/games/tbs/src/menu/stubs.o"(.data .overlays)
-        "*/games/tbs/src/menu/menu.o"(.data .overlays)
-        "*/games/tbs/src/graphics/ui/menu_sprites.list.o"(.data .overlays)
-        "*/games/tbs/src/menu/menu_tables.o"(.data .overlays)
+        "*/games/tbs/src/menu/menu_tables.o"(.data)
         . = ABSOLUTE(ROM_SHIFT + SHOP_BANK_START);
-        "*/games/tbs/src/shop/stubs.o"(.text .padding)
-        "*/games/tbs/src/graphics/ui/shop_sprites.list.o"(.text .padding)
-        "*/games/tbs/src/shop/shop.o"(.text .padding)
-        "*/games/tbs/src/shop/stubs.o"(.rodata)
+        "*/games/tbs/src/shop/stubs.o"(.text)
+        "*/games/tbs/src/shop/shop.o"(.text)
         "*/games/tbs/src/graphics/ui/shop_sprites.list.o"(.rodata)
-        "*/games/tbs/src/shop/shop.o"(.rodata)
-        "*/games/tbs/src/shop/stubs.o"(.data .overlays)
-        "*/games/tbs/src/graphics/ui/shop_sprites.list.o"(.data .overlays)
-        "*/games/tbs/src/shop/shop.o"(.data .overlays)
+        "*/games/tbs/src/shop/shop_tables.o"(.rodata)
         . = ABSOLUTE(ROM_SHIFT + BATTLE_BANK_START);
-        "*/games/tbs/src/battle/stubs.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/background_decode.o"(.text .rodata .text.bit_dispatch)
-        "*/games/tbs/src/battle/background_decode.o"(.data .text.bit_commands)
-        "*/games/tbs/src/battle/battle.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/battle_tables.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/ability_staging.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/turn_end_tables.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/element_glow_tables.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/unused_portrait_pairs.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/advance_arrow.list.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/debug_parameter_sets.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/battle_unit_tables.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/knockback_tables.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/transition/curtain.list.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/highlight_tables.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/formations.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/battle/battle_sprites.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/battle/stubs.o"(.text)
+        "*/games/tbs/src/battle/background_decode.o"(.text)
+        "*/games/tbs/src/battle/battle.o"(.text)
+        "*/games/tbs/src/battle/battle_tables.o"(.rodata)
+        "*/games/tbs/src/battle/action_weights.o"(.rodata)
+        "*/games/tbs/src/battle/ability_staging.o"(.rodata)
+        "*/games/tbs/src/battle/turn_end_tables.o"(.rodata)
+        "*/games/tbs/src/battle/element_glow_tables.o"(.data)
+        "*/games/tbs/src/battle/unused_portrait_pairs.o"(.rodata)
+        "*/games/tbs/src/graphics/ui/battle_message_arrow.list.o"(.rodata)
+        "*/games/tbs/src/battle/debug_parameter_sets.o"(.data)
+        "*/games/tbs/src/battle/battle_unit_tables.o"(.rodata)
+        "*/games/tbs/src/battle/knockback_tables.o"(.data)
+        "*/games/tbs/src/battle/transition/curtain.list.o"(.rodata)
+        "*/games/tbs/src/battle/highlight_tables.o"(.data)
+        "*/games/tbs/src/battle/formations.o"(.data)
+        "*/games/tbs/src/battle/battle_sprites.o"(.rodata)
         . = ABSOLUTE(ROM_SHIFT + BATTLE_EFFECT_BANK_START);
-        "*/games/tbs/src/battle_effect/stubs.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/battle_effect/stubs.o"(.text)
         "*/games/tbs/src/battle_effect/battle_effect.o"(.text .data)
-        "*/games/tbs/src/battle_effect/blitter_fragments.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/battle_effect/blitter_fragments.o"(.text)
+        "*/games/tbs/src/battle_effect/blitter_template.o"(.text)
         "*/games/tbs/src/battle_effect/battle_effect_table.o"(.data)
-        "*/games/tbs/src/battle_effect/blitter_color_fragments.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/battle_effect/blitter_color_fragments.o"(.text)
         "*/games/tbs/src/battle_effect/blitter_operands.o"(.data)
         . = ABSOLUTE(ROM_SHIFT + CREDITS_BANK_START);
-        "*/games/tbs/src/menu/credits_stubs.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/menu/credits_background_decode.o"(.text .rodata .data .padding)
-        "*/games/tbs/src/menu/credits_background_expand.o"(.rodata)
-        "*/games/tbs/src/menu/credits_background_expand.o"(.text .data .text.credits_background_expand_commands)
+        "*/games/tbs/src/menu/credits_stubs.o"(.text)
+        "*/games/tbs/src/menu/credits_background_decode.o"(.text)
         "*/games/tbs/src/menu/credits.o"(.text)
         "*/games/tbs/src/menu/credits.o"(.rodata)
         "*/games/tbs/src/menu/credits.o"(.data)
         "*/games/tbs/src/graphics/credits/font.list.o"(.rodata)
         . = ABSOLUTE(ROM_SHIFT + TITLE_BANK_START);
-        "*/games/tbs/src/menu/title_stubs.o"(.text .padding)
-        "*/games/tbs/src/graphics/title/prompt.list.o"(.text .padding)
-        "*/games/tbs/src/menu/title_intro.o"(.text .padding)
-        "*/games/tbs/src/menu/title_stubs.o"(.rodata)
+        "*/games/tbs/src/menu/title_stubs.o"(.text)
+        "*/games/tbs/src/menu/title_intro.o"(.text)
         "*/games/tbs/src/graphics/title/prompt.list.o"(.rodata)
         "*/games/tbs/src/menu/title_intro.o"(.rodata)
-        "*/games/tbs/src/menu/title_stubs.o"(.data .overlays)
-        "*/games/tbs/src/graphics/title/prompt.list.o"(.data .overlays)
-        "*/games/tbs/src/menu/title_intro.o"(.data .overlays)
+        "*/games/tbs/src/menu/title_intro.o"(.data)
         . = ABSOLUTE(ROM_SHIFT + LUCKY_DICE_BANK_START);
-        "*/games/tbs/src/field/lucky_dice_stubs.o"(.text .padding)
-        "*/games/tbs/src/field/lucky_dice.o"(.text .padding)
-        "*/games/tbs/src/field/lucky_dice_stubs.o"(.rodata)
+        "*/games/tbs/src/field/lucky_dice_stubs.o"(.text)
+        "*/games/tbs/src/field/lucky_dice.o"(.text)
         "*/games/tbs/src/field/lucky_dice.o"(.rodata)
-        "*/games/tbs/src/field/lucky_dice_stubs.o"(.data .overlays)
-        "*/games/tbs/src/field/lucky_dice.o"(.data .overlays)
         . = ABSOLUTE(ROM_SHIFT + LUCKY_WHEELS_BANK_START);
-        "*/games/tbs/src/field/lucky_wheels_stubs.o"(.text .padding)
-        "*/games/tbs/src/field/lucky_wheels.o"(.text .padding)
-        "*/games/tbs/src/field/lucky_wheels_stubs.o"(.rodata)
+        "*/games/tbs/src/field/lucky_wheels_stubs.o"(.text)
+        "*/games/tbs/src/field/lucky_wheels.o"(.text)
         "*/games/tbs/src/field/lucky_wheels.o"(.rodata)
-        "*/games/tbs/src/field/lucky_wheels_stubs.o"(.data .overlays)
-        "*/games/tbs/src/field/lucky_wheels.o"(.data .overlays)
         . = ABSOLUTE(ROM_SHIFT + SOUND_BANK_START);
-        "*/games/tbs/src/sound/stubs.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/sound/stubs.o"(.text)
         "*/games/tbs/src/sound/sound.o"(.text)
         "*/games/common/sdk/sound/umul_high.o"(.text .padding)
     } > ROM
@@ -391,9 +339,9 @@ SECTIONS
     } > IWRAM
     .rom_tail :
     {
-        "*/games/common/sdk/sound/clear_buffer.o"(.text .text.command_byte_reader .text.command_byte_setters)
+        "*/games/common/sdk/sound/clear_buffer.o"(.text)
         "*/games/common/sdk/sound/sound.o"(.text)
-        "*/games/common/sdk/sound/sound_get_jump_list.o"(.text .rodata .data .padding)
+        "*/games/common/sdk/sound/sound_get_jump_list.o"(.text)
         "*/games/common/sdk/sound/driver.o"(.text)
         "*/games/common/sdk/sound/empty_callback.o"(.text)
         "*/games/tbs/src/sound/sound.o"(.rodata)
@@ -668,7 +616,7 @@ SECTIONS
         "*/games/tbs/sound/songs/se_fall.o"(.rodata)
         "*/games/tbs/sound/songs/se_unused_sparkling_lettering.o"(.rodata)
         . = ABSOLUTE(ROM_SHIFT + SPRITE_BANK_START);
-        "*/games/tbs/src/system/sprite_stubs.o"(.text .rodata .data .padding)
+        "*/games/tbs/src/system/sprite_stubs.o"(.text)
         "*/games/tbs/src/system/sprite_metadata.o"(.text)
         "*/games/tbs/src/graphics/sprite/sprites.o"(.rodata)
         "*/games/tbs/src/graphics/sprite/self_pointers_after_first_block.o"(.rodata)
@@ -676,22 +624,6 @@ SECTIONS
         "*/games/tbs/src/graphics/sprite/self_pointers_after_second_block.o"(.rodata)
         "*/games/tbs/src/graphics/sprite/sprites.o"(.rodata.b)
         . = ABSOLUTE(ROM_SHIFT + RESOURCE_DIRECTORY_START);
-        "*/games/tbs/src/system/resource_directory.o"(.text .padding)
-        "*/games/tbs/src/graphics/ui/ui.list.o"(.text .padding)
-        "*/games/tbs/src/graphics/title/title.list.o"(.text .padding)
-        "*/games/tbs/src/graphics/battle_backgrounds/battle_backgrounds.list.o"(.text .padding)
-        "*/games/tbs/src/graphics/lucky_wheels/lucky_wheels.list.o"(.text .padding)
-        "*/games/tbs/src/graphics/lucky_dice/lucky_dice.list.o"(.text .padding)
-        "*/games/tbs/src/graphics/battle_effects/battle_effects.list.o"(.text .padding)
-        "*/games/tbs/src/graphics/battle_effects/paths.o"(.text .padding)
-        "*/games/tbs/src/map/world_map.list.o"(.text .padding)
-        "*/games/tbs/src/graphics/world_map/world_map.list.o"(.text .padding)
-        "*/games/tbs/src/map/colosso/colosso.list.o"(.text .padding)
-        "*/games/tbs/src/graphics/ui/menu_cursor.list.o"(.text .padding)
-        "*/games/tbs/src/graphics/ui/icons.list.o"(.text .padding)
-        "*/games/tbs/src/graphics/monster/monster.list.o"(.text .padding)
-        "*/games/tbs/src/map/maps.o"(.text .padding)
-        "*/games/tbs/src/system/overlay/overlays.list.o"(.text .padding)
         "*/games/tbs/src/system/resource_directory.o"(.rodata)
         "*/games/tbs/src/graphics/ui/ui.list.o"(.rodata)
         "*/games/tbs/src/graphics/title/title.list.o"(.rodata)
@@ -700,7 +632,8 @@ SECTIONS
         "*/games/tbs/src/graphics/lucky_dice/lucky_dice.list.o"(.rodata)
         "*/games/tbs/src/graphics/battle_effects/battle_effects.list.o"(.rodata)
         "*/games/tbs/src/graphics/battle_effects/paths.o"(.rodata)
-        "*/games/tbs/src/map/world_map.list.o"(.rodata)
+        "*/games/tbs/src/map/world/blocks.list.o"(.rodata)
+        "*/games/tbs/src/map/default/default.list.o"(.rodata)
         "*/games/tbs/src/graphics/world_map/world_map.list.o"(.rodata)
         "*/games/tbs/src/map/colosso/colosso.list.o"(.rodata)
         "*/games/tbs/src/graphics/ui/menu_cursor.list.o"(.rodata)
@@ -708,22 +641,6 @@ SECTIONS
         "*/games/tbs/src/graphics/monster/monster.list.o"(.rodata)
         "*/games/tbs/src/map/maps.o"(.rodata)
         "*/games/tbs/src/system/overlay/overlays.list.o"(.rodata)
-        "*/games/tbs/src/system/resource_directory.o"(.data .overlays)
-        "*/games/tbs/src/graphics/ui/ui.list.o"(.data .overlays)
-        "*/games/tbs/src/graphics/title/title.list.o"(.data .overlays)
-        "*/games/tbs/src/graphics/battle_backgrounds/battle_backgrounds.list.o"(.data .overlays)
-        "*/games/tbs/src/graphics/lucky_wheels/lucky_wheels.list.o"(.data .overlays)
-        "*/games/tbs/src/graphics/lucky_dice/lucky_dice.list.o"(.data .overlays)
-        "*/games/tbs/src/graphics/battle_effects/battle_effects.list.o"(.data .overlays)
-        "*/games/tbs/src/graphics/battle_effects/paths.o"(.data .overlays)
-        "*/games/tbs/src/map/world_map.list.o"(.data .overlays)
-        "*/games/tbs/src/graphics/world_map/world_map.list.o"(.data .overlays)
-        "*/games/tbs/src/map/colosso/colosso.list.o"(.data .overlays)
-        "*/games/tbs/src/graphics/ui/menu_cursor.list.o"(.data .overlays)
-        "*/games/tbs/src/graphics/ui/icons.list.o"(.data .overlays)
-        "*/games/tbs/src/graphics/monster/monster.list.o"(.data .overlays)
-        "*/games/tbs/src/map/maps.o"(.data .overlays)
-        "*/games/tbs/src/system/overlay/overlays.list.o"(.data .overlays)
     } > ROM
     IwramResidentRom = LOADADDR(.iwram_resident);
     sySoundMainRAMRom = LOADADDR(.iwram_mixer) + 1;

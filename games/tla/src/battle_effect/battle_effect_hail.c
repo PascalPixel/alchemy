@@ -1,18 +1,15 @@
 // Hail and Ground, and the battle camera's shakes. Part of battle_effect.c.
 
-#define HAIL_CHIPS          64 // ice chips in PARTICLES
+#define HAIL_CHIPS          64                        // ice chips in PARTICLES
 
-#define GROUND_TICKS        96 // ticks of Ground
-#define HAIL_TICKS          64 // ticks of Hail
-// Hail's last ticks, which fade the canvas out.
-#define HAIL_FADE_TICKS     16
+#define GROUND_TICKS        96                        // ticks of Ground
+#define HAIL_TICKS          64                        // ticks of Hail
+#define HAIL_FADE_TICKS     16                        // Hail's last ticks, fading the canvas out
 
-// The ice chips, after the wave.
-#define HAIL_CHIP_PICTURES  PICTURE_BYTES(WATER_WAVE)
-// PortalSheet's portal.
-#define PORTAL_WIDTH        24
+#define HAIL_CHIP_PICTURES  PICTURE_BYTES(WATER_WAVE) // the ice chips, after the wave
+#define PORTAL_WIDTH        24                        // PortalSheet's portal
 #define PORTAL_HEIGHT       48
-#define HAIL_DJINNI_PICTURE 26048 // the small Mercury Djinni
+#define HAIL_DJINNI_PICTURE 26048                     // the small Mercury Djinni
 
 // After a Mercury Djinni enters, ice chips burst out of the first target and waves of water rise
 // along the bottom of the screen.

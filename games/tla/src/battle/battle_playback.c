@@ -1,7 +1,14 @@
 // Battle playback: starting it, scheduling its phases, resetting it and waiting until it is ready.
 // Part of battle.c.
 
-#include "window/screens.h"
+// Unused: makes three empty DMA3 transfers after a multiplication whose result it drops.
+void btDMAStopDMA3(void)
+{
+    syMathUnsignedMultiplyHigh(5, 0);
+    syDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
+    syDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
+    syDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
+}
 
 // Starts playback of the action's targets when the effect's blow lands, with sound as the hit's
 // sound (0 keeps the one set); later calls change nothing.
@@ -175,7 +182,7 @@ void btPlaybackRun(void)
                             events->unitId = events->queue.operands[eventIndex];
                             btEnemyRecordDefeat(events->unitId, events->djinnBonus);
                             btUnitClearStatuses(events->unitId);
-                            unit = syUnitGet(events->unitId);
+                            unit = gmUnitGet(events->unitId);
                             for (recordIndex = 0;
                                  (record = btActorGetSprite(btObjectGet(events->unitId)->object,
                                                             recordIndex))
@@ -233,7 +240,7 @@ void btPlaybackRun(void)
             {
                 events->phase         = PLAY_ADVANCE;
                 events->arrowResource = -1;
-                events->timer         = FrameCount;
+                events->timer         = IntCount;
             }
         }
         else if (events->phase == PLAY_ADVANCE)
@@ -253,15 +260,13 @@ void btPlaybackRun(void)
             mnMessageArgumentClearAllStub();
             syIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
             syIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
-            prompt->oam.word.attr01 = PLAYBACK_ARROW_ATTR0;
-            prompt->oam.word.attr23 = x;
-            ASM_NOTHING();
+            MENU_SPR_INIT(*prompt, PLAYBACK_ARROW_ATTR0);
             prompt->oam.f.tile = syVRAMCacheReload(events->arrowResource, pictureTiles);
             x                  = window->x * 8 + (msg->x >> 8) + 4;
             prompt->oam.f.x    = x;
             prompt->oam.f.y    = CURSOR_BOB_Y() + window->y * 8 + (msg->y >> 8) + 6;
             if ((PerWork.data & KEY_B) || (PerWork.pendingPush & KEY_ADVANCE)
-                || ((Uint32)(FrameCount - events->timer) > 10 && (PerWork.data & KEY_ADVANCE)))
+                || ((Uint32)(IntCount - events->timer) > 10 && (PerWork.data & KEY_ADVANCE)))
             {
                 sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 events->phase = BATTLE_PLAYBACK_PHASE_DISPATCH;
@@ -312,7 +317,7 @@ void btPlaybackRun(void)
 
                 if (events->timer == 0 && events->djinnBonus != 0)
                 {
-                    Sint32 kind = btSpriteGetDefeatSound(syUnitGet(events->unitId)->enemyId);
+                    Sint32 kind = btSpriteGetDefeatSound(gmUnitGet(events->unitId)->enemyId);
 
                     if (kind >= 0)
                     {
@@ -327,7 +332,7 @@ void btPlaybackRun(void)
                     events->timer = 0;
                 if (events->timer == 0)
                 {
-                    Sint32 kind = btSpriteGetDefeatSound(syUnitGet(events->unitId)->enemyId);
+                    Sint32 kind = btSpriteGetDefeatSound(gmUnitGet(events->unitId)->enemyId);
 
                     if (kind >= 0)
                         sySoundPlayStub(SE_ENEMY_CRY + kind);

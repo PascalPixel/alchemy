@@ -14,7 +14,7 @@
 #include "script_commands_internal.h"
 
 // The parts, in ROM order (src/README.md, "Objects and parts").
-#include "script_commands_script.c"
+#include "script_commands_scripts.c"
 #include "script_commands_requests.c"
 #include "script_commands_actor_commands.c"
 #include "script_commands_messages.c"
@@ -25,6 +25,8 @@
 #include "script_commands_exit_animations.c"
 #include "script_commands_line_scroll.c"
 #include "script_commands_weather.c"
+#include "script_commands_ground_particles.c"
+#include "script_commands_motes.c"
 #include "script_commands_djinni.c"
 #include "script_commands_jupiter.c"
 #include "script_commands_mars.c"

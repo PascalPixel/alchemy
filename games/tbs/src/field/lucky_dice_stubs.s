@@ -1,5 +1,5 @@
 @ Lucky Dice's entry point.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsLuckyDice
 StubsLuckyDice:
-	stub fdLuckyDiceStartStub, fdLuckyDiceStart
+	export_stub fdLuckyDiceStart

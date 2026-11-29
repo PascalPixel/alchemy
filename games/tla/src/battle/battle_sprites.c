@@ -3,7 +3,7 @@
 
 #include "enemy_ids.h"
 #include "sprite_ids.h"
-#include "battle/battle_summon.h"
+#include "battle/battle_sprites.h"
 #include "game/character_ids.h"
 
 // clang-format off

@@ -1,8 +1,10 @@
 // The plain attack's slash, and the critical hit's gathering light and crescent. Part of
 // battle_effect.c.
 
-#define BEAM_TICKS              32 // the slash's and the critical hit's length
-#define BEAM_SPARKS             64 // sparks in state->particles, drawn in pairs
+// The slash's and the critical hit's length.
+#define BEAM_TICKS              32
+// Sparks in state->particles, drawn in pairs.
+#define BEAM_SPARKS             64
 // The ticks the first spark lives, shrinking as it goes; each later one lives a tick longer.
 #define BEAM_SPARK_LIFE         16
 // BG1's scroll that shows the canvas, 96 pixels down BG1's map (btEffectSetupCanvasTileMap), from
@@ -263,7 +265,7 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
 
                 if (size > 0)
                 {
-                    syConvert3Dto2D(&spark->x, syScreenPointCoordinates(&screen));
+                    syConvert3Dto2D(&spark->x, fdScreenPointCoordinates(&screen));
                     screen.x  += scrollX;
                     size     >>= 3;
                     size      += 2;

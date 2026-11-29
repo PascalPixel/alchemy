@@ -289,10 +289,10 @@ static Bool scTunnelRuinsHopLeaderTo(FIELD_POS *target)
     adjacentTile.y = actor->y.fixed;
     adjacentTile.z = (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
 
-    syFieldVectorAddPolarOffset(16, FACING_NEAREST_CARDINAL(actor->facing), &adjacentTile);
+    scFieldVectorAddPolarOffset(16, FACING_NEAREST_CARDINAL(actor->facing), &adjacentTile);
 
-    if (syFieldActorCheckMovementCollision(actor, &adjacentTile) != 1
-        && syFieldActorCheckMovementCollision(actor, target) == 0)
+    if (scFieldActorCheckMovementCollision(actor, &adjacentTile) != 1
+        && scFieldActorCheckMovementCollision(actor, target) == 0)
     {
         fdScriptStart();
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
@@ -501,7 +501,7 @@ static void scTunnelRuinsHopDownStep(void)
     leader->motionFlags |= ACTOR_FALLS;
     sySoundPlay(SE_JUMP);
     leader->velocityY = toFIXED(4);
-    syFieldActorSetMoveTargetFX(
+    scFieldActorSetMoveTargetFX(
         leader, leader->x.fixed, leader->y.fixed, leader->z.fixed + toFIXED(12));
     sySynch(6);
     leader->motionFlags = 0;
@@ -644,7 +644,7 @@ static void scTunnelRuinsPushSecondPillars(void)
 // Douse pillar (metatile (28, 10)), makes Isaac jump down to the floor below.
 static void scTunnelRuinsJumpDownLedge(void)
 {
-    syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
+    scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
 }
 
 // Walking east against a one-metatile gap or a pillar makes Isaac leap over it and land two
@@ -1065,11 +1065,11 @@ static void scTunnelRuinsSettleBalance(Sint32 ticks)
     {
         sySoundPlay(SE_SETTLE);
     }
-    syFieldActorSetMoveTargetFX(fdActorGet(ACTOR_BALANCE_WEST),
+    scFieldActorSetMoveTargetFX(fdActorGet(ACTOR_BALANCE_WEST),
                                 fdActorGet(ACTOR_BALANCE_WEST)->x.fixed,
                                 BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_WEST)->timer],
                                 fdActorGet(ACTOR_BALANCE_WEST)->z.fixed);
-    syFieldActorSetMoveTargetFX(fdActorGet(ACTOR_BALANCE_EAST),
+    scFieldActorSetMoveTargetFX(fdActorGet(ACTOR_BALANCE_EAST),
                                 fdActorGet(ACTOR_BALANCE_EAST)->x.fixed,
                                 BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_EAST)->timer],
                                 fdActorGet(ACTOR_BALANCE_EAST)->z.fixed);
@@ -1135,7 +1135,7 @@ static void scTunnelRuinsDropStoneOnStack(Sint32 actorId)
         ACTOR *srcActor = fdActorGet(actorId);
         FIXED  z        = fdActorGet(actorId)->z.fixed;
 
-        syFieldActorSetMoveTargetFX(actor, srcActor->x.fixed, highestHeight, z);
+        scFieldActorSetMoveTargetFX(actor, srcActor->x.fixed, highestHeight, z);
     }
 
     fdActorWaitForMoveById(actorId);

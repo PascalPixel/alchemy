@@ -1,24 +1,15 @@
-@ Why assembly: fdWorldMapBuildScanlineTableArm is a Thumb entry whose bx pc switches to the ARM
-@ code of WorldMapBuildScanlineTableInArm that follows, a mode switch inside a function; its
-@ halfword after bx pc is never run. WorldMapBuildScanlineTableInArm, an ARM copy of the
-@ perspective map's scanline table builder (fdWorldMapBuildScanlineTable is the Thumb one),
-@ calls syIWRAMSquart and syIWRAMTransformVector by bl through two 8-byte stub call
-@ stubs placed after its literal pool, and two of its smull take free
+@ Why assembly: fdWorldMapBuildScanlineTableArm is a Thumb entry whose bx pc
+@ switches to the ARM scanline table builder that follows (a mode switch inside
+@ a function; the halfword after bx pc is never run). An unused ARM copy of the
+@ perspective map's scanline table builder (fdWorldMapBuildScanlineTable is the
+@ Thumb one), it calls syIWRAMSquart and syIWRAMTransformVector by bl through
+@ two 8-byte stubs placed after its literal pool, and two of its smull take free
 @ registers for their high halves (r2/r1 and r2/r0) and shift them back, which
 @ GCC's register-pair multiply cannot emit.
 .syntax unified
-	.thumb
-	.global fdWorldMapBuildScanlineTableArm
-	.thumb_func
-fdWorldMapBuildScanlineTableArm:
-	bx	pc
-AlchemyUncredited080212da:
-	.2byte	0x0200
-AlchemyUncreditedEnd080212da:
-	.arm
-	.global WorldMapBuildScanlineTableInArm
-	.type WorldMapBuildScanlineTableInArm, %function
-WorldMapBuildScanlineTableInArm:
+	.include "games/tla/src/system/stub.inc"
+
+	arm_entry fdWorldMapBuildScanlineTableArm
 	push	{r5, r6, r7, r8, r9, sl, lr}
 	mov	r5, #0
 	sub	sp, sp, #76
@@ -31,7 +22,7 @@ WorldMapBuildScanlineTableInArm:
 	ldr	r3, [r1, #8]
 	add	r1, sp, #12
 	str	r3, [sp, #52]
-	bl	.L_08021438
+	bl	.Lcall_transform
 	ldr	r3, [sp, #20]
 	ldr	r1, [sp, #8]
 	smull	r2, r3, r1, r3
@@ -39,26 +30,26 @@ WorldMapBuildScanlineTableInArm:
 	orr	r3, r3, r2, lsr #16
 	ldr	r0, [sp, #16]
 	mov	r8, r5
-	ldr	r2, [pc, #240]
+	ldr	r2, .Lprojection_work
 	rsb	r0, r3, r0
 	str	r0, [sp, #4]
-	mov	r9, #32768
+	mov	r9, #0x8000
 	ldr	r1, [r2]
 	mov	sl, r8
 	rsb	r1, r1, #0
 	str	r1, [sp]
-.L_0802134c:
-	ldr	r2, [pc, #212]
+.Lscanline:
+	ldr	r2, .Lscanline_origin_y
 	ldr	r0, [sp]
 	ldr	r1, [r2]
-	ldr	r3, [pc, #204]
+	ldr	r3, .Ldiv_fx
 	rsb	r1, r8, r1
 	lsl	r1, r1, #16
 	mov	lr, pc
 	bx	r3
 	ldr	r1, [sp, #8]
 	mov	r5, r0
-	ldr	r2, [pc, #176]
+	ldr	r2, .Ldiv_fx
 	cmp	r5, r1
 	subne	r0, r5, r1
 	moveq	r0, #1
@@ -66,13 +57,13 @@ WorldMapBuildScanlineTableInArm:
 	mov	lr, pc
 	bx	r2
 	subs	r6, r0, #0
-	bge	.L_08021440
+	bge	.Labove_horizon
 	rsb	r1, r6, #0
 	smull	r3, r1, r9, r1
 	lsl	r1, r1, #16
 	orr	r1, r1, r3, lsr #16
-	ldr	r3, [pc, #116]
-	ldr	r2, [pc, #120]
+	ldr	r3, .Lprojection_work
+	ldr	r2, .Ldiv_fx
 	ldr	r0, [r3]
 	mov	lr, pc
 	bx	r2
@@ -93,7 +84,7 @@ WorldMapBuildScanlineTableInArm:
 	lsl	r0, r0, #16
 	orr	r0, r0, r1, lsr #16
 	add	r0, r3, r0
-	bl	.L_08021430
+	bl	.Lcall_squart
 	lsl	r0, r0, #12
 	cmp	r5, #0
 	rsblt	r0, r0, #0
@@ -101,33 +92,38 @@ WorldMapBuildScanlineTableInArm:
 	lsl	r0, r0, #16
 	orr	r0, r0, r3, lsr #16
 	str	r0, [r7, #4]
-	b	.L_08021448
-	.4byte ProjectionWork
-	.4byte Data030011f0
-	.4byte syIWRAMDivFX
-.L_08021430:
+	b	.Lnext_scanline
+
+.Lprojection_work:
+	.4byte	ProjectionWork
+.Lscanline_origin_y:
+	.4byte	Data030011f0
+.Ldiv_fx:
+	.4byte	syIWRAMDivFX
+.Lcall_squart:
 	ldr	pc, [pc, #-4]
-	.4byte syIWRAMSquart
-.L_08021438:
+	.4byte	syIWRAMSquart
+.Lcall_transform:
 	ldr	pc, [pc, #-4]
 	@ The Japanese edition's second stub reaches syIWRAMSquart, as its first
 	@ does, so the transform's call takes a square root there; the later
 	@ editions reach syIWRAMTransformVector.
 	.ifdef TLA_EDITION_JA
-	.4byte syIWRAMSquart
+	.4byte	syIWRAMSquart
 	.else
-	.4byte syIWRAMTransformVector
+	.4byte	syIWRAMTransformVector
 	.endif
-.L_08021440:
+
+.Labove_horizon:
 	str	sl, [r7]
 	str	sl, [r7, #4]
-.L_08021448:
+.Lnext_scanline:
 	str	sl, [r7, #8]
 	add	r8, r8, #1
 	str	sl, [r7, #12]
 	add	r7, r7, #20
 	cmp	r8, #159
-	ble	.L_0802134c
+	ble	.Lscanline
 	add	sp, sp, #76
 	pop	{r5, r6, r7, r8, r9, sl, lr}
 	bx	lr

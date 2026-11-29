@@ -58,7 +58,7 @@
 #include "macros.h"
 #include "debug/debug.h"
 #include "field/script_inline.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
 #include "sound/sound_driver_symbols.h"
@@ -758,8 +758,8 @@ static void scSolSanctumStatueUpdateScrollingSprites(void)
 {
     MAP_GRID_SCROLL_STATE *grid    = MapGridState[0];
     ANIMATION_SPR_PART    *sprite  = ScrollingSprites.parts;
-    Sint32                 cameraX = syMapGridScrollStateView(grid)[0] / toFIXED(1);
-    Sint32                 screenY = 80 - syMapGridScrollStateView(grid)[1] / toFIXED(1);
+    Sint32                 cameraX = fdMapGridScrollStateView(grid)[0] / toFIXED(1);
+    Sint32                 screenY = 80 - fdMapGridScrollStateView(grid)[1] / toFIXED(1);
     Sint32                 scrollX;
     Uint32                 column;
 

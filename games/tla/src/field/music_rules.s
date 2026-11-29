@@ -34,7 +34,7 @@ SceneMusicRules:
 	area_music AREA_KANDOREAN_TEMPLE, -1, -1, MUS_KANDOREAN_TEMPLE_CAVES
 	area_music AREA_KANDOREAN_TEMPLE_GATE, -1, -1, MUS_CHAMPA
 	area_music AREA_SHRINE_OF_THE_SEA_GOD, -1, -1, MUS_CAVERNS
-	scene_music DehkanPlateauMintChest, -1, -1, MUS_DEHKAN_PLATEAU
+	scene_music DehkanPlateauCaves, -1, -1, MUS_DEHKAN_PLATEAU
 	scene_music DehkanPlateauPoundCube, -1, -1, MUS_DEHKAN_PLATEAU
 	scene_music DehkanPlateauCannon, -1, -1, MUS_DEHKAN_PLATEAU
 	area_music AREA_DEHKAN_PLATEAU, -1, -1, MUS_DEHKAN_PLATEAU
@@ -137,9 +137,9 @@ SceneMusicRules:
 	area_music AREA_MARS_LIGHTHOUSE, -1, -1, MUS_MARS_LIGHTHOUSE
 	area_music AREA_MERCURY_LIGHTHOUSE, -1, -1, MUS_MERCURY_LIGHTHOUSE
 	area_music AREA_TREASURE_ISLE, -1, -1, MUS_DEHKAN_PLATEAU
-	scene_music AnemosInnerSanctumDragonSkinChest, 1, -1, MUS_ELEMENTAL_STARS
-	scene_music AnemosInnerSanctumDragonSkinChest, 2, -1, MUS_ELEMENTAL_STARS
-	scene_music AnemosInnerSanctumDragonSkinChest, 99, -1, MUS_ELEMENTAL_STARS
+	scene_music AnemosInnerSanctumGate, 1, -1, MUS_ELEMENTAL_STARS
+	scene_music AnemosInnerSanctumGate, 2, -1, MUS_ELEMENTAL_STARS
+	scene_music AnemosInnerSanctumGate, 99, -1, MUS_ELEMENTAL_STARS
 	area_music AREA_ANEMOS_INNER_SANCTUM, -1, -1, MUS_ANEMOS_INNER_SANCTUM
 	area_music AREA_MERCURY_LIGHTHOUSE, -1, -1, SOUND_KEEP_BGM
 	area_music AREA_STAFF_CREDIT, -1, -1, SOUND_KEEP_BGM

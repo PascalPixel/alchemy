@@ -950,11 +950,9 @@ static void scFuchinTempleStudentWalksAroundTree(void)
 // What the student by the tree explains (scFuchinTempleStudentExplainsChiRules).
 typedef enum FUCHIN_TEMPLE_CHI_RULE
 {
-    // Psynergy felled the tree, but not from the line.
-    FUCHIN_TEMPLE_CHI_NOT_FROM_LINE  = 0,
+    FUCHIN_TEMPLE_CHI_NOT_FROM_LINE  = 0, // Psynergy felled the tree, but not from the line
     FUCHIN_TEMPLE_CHI_PUSHED_BY_HAND = 1, // Isaac pushed it over by hand
-                                          // Praise for a warrior Feh has already seen.
-    FUCHIN_TEMPLE_CHI_SEEN_BEFORE    = 2
+    FUCHIN_TEMPLE_CHI_SEEN_BEFORE    = 2  // praise for a warrior Feh has already seen
 } FUCHIN_TEMPLE_CHI_RULE;
 
 // The student by the tree explains the rules, as `mode`, an enum FUCHIN_TEMPLE_CHI_RULE, says, and

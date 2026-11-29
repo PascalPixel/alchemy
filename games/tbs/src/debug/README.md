@@ -12,15 +12,15 @@ viewer ever turns it on.
 Once enabled, button combos open live debugging tools right on top of the field
 or let you jump straight into test rooms packed with Djinn, items, and UI
 triggers. Below are all the `DebugMode` shortcuts and the three debug overlays.
-For step-by-step instructions on enabling it and editing the game, see
-[Debugging & Modding](../../../../docs/tbs/modding.md).
+For an overview of how `DebugMode` is gated, see
+[Debug Mode](../../../../docs/tbs/debug.md).
 
 ## `DebugMode` shortcuts and flags
 
 ![The TBS debug scene selector opened in Vale, stepping through SPWV00, PLOGV00, WORLD, UTIL, TITLE, MENU, and GET_ITEM](https://alchemy.pascalpixel.com/guides/debug/map-select.gif)
 
-Set `DebugMode = 1` inside `syInit()` in `system/system_start_up.c` (or in an
-emulator's RAM watch) to enable every hook below:
+When `DebugMode` is non-zero in memory (initialized to `0` inside `syInit()` in
+`system/system_start_up.c`), the retail engine enables every hook below:
 
 | Input or Flag                              | Where     | Effect                                                                                                                                                                              |
 | ------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,6 +41,6 @@ emulator's RAM watch) to enable every hook below:
 
 | File                             | Scenes                                   | Purpose                                                                                                                                                                                                                                                                                                          |
 | -------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`test_scenes.c`](test_scenes.c) | `TEST0`–`TEST7` (8 scenes)               | Dark room with four Djinn that join when talked to and immediately clear their caught flag for re-testing. At under 130 lines, it's the cleanest minimal scene overlay to read first.                                                                                                                            |
+| [`test_scenes.c`](test_scenes.c) | `TEST0`–`TEST7` (8 scenes)               | Dark room with four Djinn that join when talked to and immediately clear their caught flag for re-testing. At 150 lines, it's the cleanest minimal scene overlay to read first.                                                                                                                                  |
 | [`level.c`](level.c)             | `GET_ITEM` (**Increase item and level**) | Room for granting any item or level. International editions add an ability browser, two emote testers, `1.6×` level-editor scaling (vs. `1.7×` in `tbs-ja`), and a different Force test ([How The Lost Age Evolved from The Broken Seal](../../../../docs/tla/sequel.md#it-grew-from-the-japanese-broken-seal)). |
 | [`test.c`](test.c)               | `MENU` (**Menu test**)                   | NPCs that each trigger one UI test: shop, inn, sanctum, or messages.                                                                                                                                                                                                                                             |

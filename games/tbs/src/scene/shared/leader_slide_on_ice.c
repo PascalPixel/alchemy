@@ -65,7 +65,7 @@ static void scLeaderSlideOnIce(void)
         z             = probe.z;
         x             = probe.x;
         startBehavior = fdMapGridGetMetatileBehaviorAt(actor->layer, x, z);
-        syFieldVectorAddPolarOffset(16, heading, &probe);
+        scFieldVectorAddPolarOffset(16, heading, &probe);
 
         nextBehavior = fdMapGridGetMetatileBehaviorAt(actor->layer, probe.x, probe.z);
         if (nextBehavior == METATILE_BEHAVIOR_WALL
@@ -81,7 +81,7 @@ static void scLeaderSlideOnIce(void)
         actor->speedLimit   = toFIXED(2);
         actor->acceleration = toFIXED(1) / 10;
         actor->timer        = 0;
-        syFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
+        scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
 
         fdActorSelectAnimation(actor, ANIM_WALK);
         fdActorSetAnimationSpeed(actor, ANIM_STEP_NORMAL * 3);
@@ -90,7 +90,7 @@ static void scLeaderSlideOnIce(void)
 
         for (;;)
         {
-            syFieldVectorAddPolarOffset(16, heading, &probe);
+            scFieldVectorAddPolarOffset(16, heading, &probe);
             nextBehavior = fdMapGridGetMetatileBehaviorAt(actor->layer, probe.x, probe.z);
             if (nextBehavior == METATILE_BEHAVIOR_WALL)
             {
@@ -105,7 +105,7 @@ static void scLeaderSlideOnIce(void)
             z                   = probe.z;
             actor->speedLimit   = toFIXED(2);
             actor->acceleration = toFIXED(1) / 10;
-            syFieldActorSetMoveTargetFX(actor, probe.x, probe.y, probe.z);
+            scFieldActorSetMoveTargetFX(actor, probe.x, probe.y, probe.z);
             fdActorWaitForMove(actor);
             if (nextBehavior != startBehavior)
             {
@@ -115,7 +115,7 @@ static void scLeaderSlideOnIce(void)
 
         actor->speedLimit   = toFIXED(2);
         actor->acceleration = toFIXED(1);
-        syFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
+        scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
         fdActorWaitForMove(actor);
         sySynch(2);
     }

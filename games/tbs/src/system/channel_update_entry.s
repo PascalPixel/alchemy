@@ -1,33 +1,26 @@
-@ Why assembly: MusicPlayer2000's shared call_r3 helper supplies the bx r3 hook entry.
-@ The mixer's VBlank setup transfers into a shared live-stack IWRAM mixer rather
-@ than returning through an ordinary call's stack frame.
+@ Why assembly: MusicPlayer2000's shared call_r3 helper supplies the bx r3 hook
+@ entry. The mixer's VBlank setup transfers into a shared live-stack IWRAM
+@ mixer rather than returning through an ordinary call's stack frame.
 @ MixerEnter is Camelot's copy of SoundMain's entry
 @ (games/common/sdk/sound/umul_high.s) for the VBlank handler: it neither
 @ raises the ident nor sets up the mixer's line limit, and it jumps to the
-@ game's own IWRAM mixer, IwramSoundMixEntry, instead of SoundMainRAM;
-@ MixerEnterCallViaR3 is its own call_r3.
+@ game's own IWRAM mixer, IwramSoundMixEntry, instead of SoundMainRAM.
 .syntax unified
 .text
 	.thumb
 	.global MixerEnter
 	.thumb_func
 MixerEnter:
-	ldr	r0, [pc, #108]
+	ldr	r0, .Lsound_info_ptr
 	ldr	r0, [r0, #0]
-	ldr	r2, [pc, #100]
+	ldr	r2, .Lsound_ident
 	ldr	r3, [r0, #0]
 	cmp	r2, r3
-	beq MixerRun
+	beq.n	.Lmixer_run
 	bx	lr
-	.global MixerEnterCallViaR3
-	.thumb_func
-MixerEnterCallViaR3:
+.Lcall_via_r3:
 	bx	r3
-.syntax unified
-	.thumb
-	.global MixerRun
-	.thumb_func
-MixerRun:
+.Lmixer_run:
 	push	{r5, r6, r7, lr}
 	mov	r1, r8
 	mov	r2, r9
@@ -37,27 +30,27 @@ MixerRun:
 	sub	sp, #24
 	ldr	r3, [r0, #32]
 	cmp	r3, #0
-	beq.n	.L0
+	beq.n	.Lskip_mplay
 	ldr	r0, [r0, #36]
-	bl	MixerEnterCallViaR3
+	bl	.Lcall_via_r3
 	ldr	r0, [sp, #24]
-.L0:
+.Lskip_mplay:
 	ldr	r3, [r0, #40]
-	bl	MixerEnterCallViaR3
+	bl	.Lcall_via_r3
 	ldr	r0, [sp, #24]
 	ldr	r3, [r0, #16]
 	str	r3, [sp, #0]
-	ldr	r5, [pc, #40]
+	ldr	r5, .Lpcm_buffer_offset
 	adds	r5, r5, r0
 	ldrb	r4, [r0, #4]
 	subs	r7, r4, #1
-	bls.n	.L1
+	bls.n	.Lbuffer_ready
 	ldrb	r1, [r0, #11]
 	subs	r1, r1, r7
 	adds	r2, r3, #0
 	muls	r2, r1
 	adds	r5, r5, r2
-.L1:
+.Lbuffer_ready:
 	str	r5, [sp, #8]
 	ldr	r4, [sp, #24]
 	ldr	r0, [r4, #20]
@@ -66,12 +59,14 @@ MixerRun:
 	mov	ip, r0
 	ldrb	r0, [r4, #6]
 	adds	r4, #80
-	ldr	r3, [pc, #0]
+	ldr	r3, .Lmix_entry
 	bx	r3
-	.4byte IwramSoundMixEntry
-	.4byte 0x00000350
-AlchemyUncreditedChannelUpdateEntry1:
-	.4byte 0x04000006
-AlchemyUncreditedEndChannelUpdateEntry1:
-	.4byte 0x68736d53
-	.4byte 0x03007ff0
+.Lmix_entry:
+	.4byte	IwramSoundMixEntry
+.Lpcm_buffer_offset:
+	.4byte	0x00000350
+	.4byte	0x04000006		@ unused REG_VCOUNT (leftover from SoundMain)
+.Lsound_ident:
+	.4byte	0x68736d53
+.Lsound_info_ptr:
+	.4byte	0x03007ff0

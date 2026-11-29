@@ -8,11 +8,14 @@
 #define NEREID_COLUMNS_TICK     32
 #define NEREID_COLUMNS_END_TICK 80
 
-#define NEREID_OBJECTS          12 // the sprites that draw Nereid on her turtle
+// The sprites that draw Nereid on her turtle.
+#define NEREID_OBJECTS          12
 // Wrapping columns of water; NereidColumns has a fourth row that nothing draws.
 #define NEREID_COLUMNS          3
-#define NEREID_DROPS            PARTICLE_POOL_COUNT // drops of spray in PARTICLES
-#define NEREID_COLUMN_PICTURE   1764                // where the column of water starts in the sheet
+// Drops of spray in PARTICLES.
+#define NEREID_DROPS            PARTICLE_POOL_COUNT
+// Where the column of water starts in the sheet.
+#define NEREID_COLUMN_PICTURE   1764
 // The drops burst up: every free one of the first NEREID_BURST_DROPS as the columns gather, then
 // NEREID_DROPS_A_TICK a tick while they rise.
 #define NEREID_BURST_DROPS      256
@@ -24,7 +27,6 @@
     {                                                                                              \
         Sint32 radius     = syRandom() & 63;                                                       \
         Sint32 angle      = syRandom() & TRIG_ANGLE_MASK;                                          \
-                                                                                                   \
         (drop)->x         = ((sySin(angle) * radius) >> 3) + toFIXED(32);                          \
         (drop)->y         = ((syCos(angle) * radius) >> 2) + toFIXED(96);                          \
         (drop)->velocityX = ((syRandom() & 63) - 32) << 14;                                        \

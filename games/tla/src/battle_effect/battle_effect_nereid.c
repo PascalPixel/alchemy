@@ -5,11 +5,13 @@
 #define NEREID_COLUMNS_TICK     32
 #define NEREID_COLUMNS_END_TICK 80
 
-#define NEREID_OBJECTS          12 // the sprites that draw Nereid on her turtle
+// The sprites that draw Nereid on her turtle.
+#define NEREID_OBJECTS          12
 // Wrapping columns of water.
 #define NEREID_COLUMNS          3
-#define NEREID_DROPS            PARTICLE_POOL_COUNT // drops of spray in PARTICLES
-// the column of water in the sprite sheet
+// Drops of spray in PARTICLES.
+#define NEREID_DROPS            PARTICLE_POOL_COUNT
+// The column of water in the sprite sheet.
 #define NEREID_COLUMN_PICTURE   1764
 // The canvas line below which a falling drop has sunk into the waves.
 #define NEREID_WAVES_Y          104

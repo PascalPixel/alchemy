@@ -40,10 +40,15 @@ static inline void                 scActorHeadToward(Sint32 id, Sint32 target)
 }
 
 // The town's own story, which no other scene reads.
-#define FLAG_TOLD_OF_OBABA            0x972 // a villager told of Obaba
-#define FLAG_SAILORS_SPOTTED_FELIX    0x973 // two sailors ran to warn Briggs
-#define FLAG_FEIZHIS_GIFT_WAITING     0xa74 // Feizhi holds out her gift
-#define FLAG_FEIZHI_CAME              0xa75 // Feizhi came, taking Felix for a friend
+
+// A villager told of Obaba.
+#define FLAG_TOLD_OF_OBABA            0x972
+// Two sailors ran to warn Briggs.
+#define FLAG_SAILORS_SPOTTED_FELIX    0x973
+// Feizhi holds out her gift.
+#define FLAG_FEIZHIS_GIFT_WAITING     0xa74
+// Feizhi came, taking Felix for a friend.
+#define FLAG_FEIZHI_CAME              0xa75
 // The party walked up the path into the village, so Alex meets it on the plank bridge on its way
 // back out (scChampaMeetAlex).
 #define FLAG_WALKED_INTO_THE_VILLAGE  0x970
@@ -173,7 +178,7 @@ void scChampaOpenDoorAndEnter(const MAP_GRID_METATILE_ANIMATION *opening, Sint32
     Sint32 id;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_DOOR_OPEN);
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = ACTOR_FALLS;
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
@@ -183,8 +188,8 @@ void scChampaOpenDoorAndEnter(const MAP_GRID_METATILE_ANIMATION *opening, Sint32
         fdActorCenterAndWalk(id, 2, -8);
     else
         fdActorSetDestinationOffset(id, 0, -8);
-    syFieldScriptWait(10);
-    syFieldScriptSetExitRequest(door);
+    scFieldScriptWait(10);
+    scFieldScriptSetExitRequest(door);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -236,27 +241,27 @@ void scChampaSailorsSpotFelix(void)
 {
     fdScriptSetFlag(FLAG_SAILORS_SPOTTED_FELIX);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgChampaWhoaYouYoureFelix);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgChampaWhoaYouYoureFelix);
     fdActorFaceDirection(ACTOR_SAILOR_WHO_SPOTS_FELIX, FACING_SOUTH_SOUTHEAST, 0);
     scFieldActorJump(ACTOR_SAILOR_WHO_SPOTS_FELIX, 6, 20);
     // "Whoa! You... You're Felix!"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_SPOTS_FELIX, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_SPOTS_FELIX, 0, 5);
     fdCameraMoveTo(176, CAMERA_KEEP, 256, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorStartRepeatedMotion(ACTOR_SAILOR_WHO_SPOTS_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_SAILOR_WHO_SPOTS_FELIX,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirectionAndWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, FACING_EAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_SAILOR_WHO_WARNS_BRIGGS, EMOTE_IN_FRONT | EMOTE_QUESTION, 35);
     fdActorFaceDirectionAndWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, FACING_SOUTH_SOUTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_SAILOR_WHO_WARNS_BRIGGS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "What? Really? It's Felix?"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, 0, 5);
     scFieldActorJump(ACTOR_SAILOR_WHO_SPOTS_FELIX, 6, 0);
     scFieldActorJump(ACTOR_SAILOR_WHO_WARNS_BRIGGS, 6, 0);
     fdActorSetSpeed(ACTOR_SAILOR_WHO_SPOTS_FELIX, 1.8);
@@ -265,19 +270,19 @@ void scChampaSailorsSpotFelix(void)
     fdActorWalkBy(ACTOR_SAILOR_WHO_SPOTS_FELIX, 0, -16);
     fdActorGet(ACTOR_SAILOR_WHO_WARNS_BRIGGS)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, 0, -16);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_SAILOR_WHO_WARNS_BRIGGS)->steeringFlags |= ACTOR_FACES_MOTION;
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorShowEmote(ACTOR_SAILOR_WHO_SPOTS_FELIX, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "You're awfully persistent, aren't you?"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_SPOTS_FELIX, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_SPOTS_FELIX, 0, 5);
     fdActorFaceDirection(ACTOR_SAILOR_WHO_SPOTS_FELIX, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_SAILOR_WHO_WARNS_BRIGGS, FACING_NORTH_NORTHEAST);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Briggs, get outta here! Felix is here to finish you off!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_SAILOR_WHO_WARNS_BRIGGS, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_SAILOR_WHO_WARNS_BRIGGS, 0, 5);
     // "What was that!? Felix? Here?"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
     scFieldActorWatchAndSetScript(ACTOR_SAILOR_WHO_SPOTS_FELIX, ACTOR_BRIGGS);
     scFieldActorWatchAndSetScript(ACTOR_SAILOR_WHO_WARNS_BRIGGS, ACTOR_BRIGGS);
     fdActorSetSpeed(ACTOR_BRIGGS, 1.2);
@@ -285,11 +290,11 @@ void scChampaSailorsSpotFelix(void)
     fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_SOUTH_SOUTHEAST);
     fdCameraMoveTo(208, CAMERA_KEEP, 296, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     scFieldActorJump(ACTOR_BRIGGS, 6, 15);
     scFieldActorJump(ACTOR_BRIGGS, 6, 23);
     // "Oh no! It's really him! I've got to get out of here!!!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
     scFieldActorJump(ACTOR_BRIGGS, 6, 20);
     fdActorSetSpeed(ACTOR_BRIGGS, 2);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 0, -48);
@@ -315,7 +320,7 @@ void scChampaTalkToPracticingBoy(Sint32 actorId)
 
     actor->scaleY = toFIXED(1);
     actor->scaleX = toFIXED(1);
-    syFieldScriptSetMessageId((Sint32)MsgChampaEoleoBriggssSonHasA);
+    scFieldScriptSetMessageId((Sint32)MsgChampaEoleoBriggssSonHasA);
     // "Eoleo, Briggs's son, has a really strange ability... I'll bet if I..."
     fdScriptShowMessage(actorId, 0);
     fdActorFaceDirectionAndWait(actorId, FACING_EAST);
@@ -329,20 +334,20 @@ void scChampaTellOfBriggsTreasure(Sint32 actor)
 {
     Sint32 msg = (Sint32)&MsgChampaHeyYouJustCameTo;
 
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     // "Hey, you just came to Champa not too long ago, didn't you?" Yes: "You'll be pleased to know
     // that Briggs found ancient pirate treasure..." No: "Well, you wouldn't know it to look at us
     // now, but Champa was quite poor..."
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
 }
@@ -354,39 +359,39 @@ void scChampaAskAboutAnkohlRuins(Sint32 actor)
 {
     if (fdScriptGetFlag(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
     {
-        syFieldScriptSetMessageId((Sint32)MsgChampaBriggsTookALongTime);
+        scFieldScriptSetMessageId((Sint32)MsgChampaBriggsTookALongTime);
         // "Briggs took a long time to return to us. You want to know why?" Yes: "He was being held
         // by an evil man who stole his money..." No: "Briggs overcame great danger to return home
         // to us. I admire him."
         fdScriptOpenMessage(actor, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
         {
-            syFieldScriptWait(10);
-            syFieldScriptSetMessageId((Sint32)MsgChampaBriggsTookALongTime + 1);
+            scFieldScriptWait(10);
+            scFieldScriptSetMessageId((Sint32)MsgChampaBriggsTookALongTime + 1);
         }
         else
         {
-            syFieldScriptWait(20);
-            syFieldScriptSetMessageId((Sint32)MsgChampaBriggsTookALongTime + 2);
+            scFieldScriptWait(20);
+            scFieldScriptSetMessageId((Sint32)MsgChampaBriggsTookALongTime + 2);
         }
         fdScriptShowMessage(actor, 0);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgChampaYouveTheLookOfA);
+        scFieldScriptSetMessageId((Sint32)MsgChampaYouveTheLookOfA);
         // "You've the look of a traveler about you... Have you been to Ankohl Ruins?" Yes: "Only
         // those who have mastered the powers of the earth can enter the ruins." No: "My mistake...
         // These old eyes aren't what they used to be..."
         fdScriptOpenMessage(actor, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
         {
-            syFieldScriptWait(10);
-            syFieldScriptSetMessageId((Sint32)MsgChampaYouveTheLookOfA + 1);
+            scFieldScriptWait(10);
+            scFieldScriptSetMessageId((Sint32)MsgChampaYouveTheLookOfA + 1);
         }
         else
         {
-            syFieldScriptWait(20);
-            syFieldScriptSetMessageId((Sint32)MsgChampaYouveTheLookOfA + 2);
+            scFieldScriptWait(20);
+            scFieldScriptSetMessageId((Sint32)MsgChampaYouveTheLookOfA + 2);
         }
         fdScriptShowMessage(actor, 0);
     }
@@ -399,11 +404,11 @@ void scChampaTellOfObaba(Sint32 actor)
     if (!fdScriptGetFlag(FLAG_TOLD_OF_OBABA))
     {
         fdScriptSetFlag(FLAG_TOLD_OF_OBABA);
-        syFieldScriptSetMessageId((Sint32)MsgChampaObabaIsTheLastPossessor);
+        scFieldScriptSetMessageId((Sint32)MsgChampaObabaIsTheLastPossessor);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgChampaYoudThinkObabaWouldBe);
+        scFieldScriptSetMessageId((Sint32)MsgChampaYoudThinkObabaWouldBe);
     }
     // "Obaba is the last possessor of the ancient secrets of Ankhol..." the first time, then "You'd
     // think Obaba would be glad that Briggs was back."
@@ -416,20 +421,20 @@ void scChampaAskIfSailorsAreWellLiked(Sint32 actor)
 {
     Sint32 msg = (Sint32)&MsgChampaTheChampaSailorsArentWell;
 
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     // "The Champa sailors aren't...well liked outside of here, are we?" Yes: "Hey, that hurts...
     // You could at least lie to me, just to be polite..." No: "Really? That's nice to hear. But if
     // you do hear anything, don't believe a word of it."
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
 }
@@ -439,7 +444,7 @@ void scChampaAskIfSailorsAreWellLiked(Sint32 actor)
 void scChampaTakeFeizhisGift(Sint32 actor)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (!Value3(fdScriptPickUpItem, actor, ITEM_GOLDEN_RING, -1))
     {
         fdScriptClearFlag(FLAG_FEIZHIS_GIFT_WAITING);
@@ -478,137 +483,137 @@ void scChampaFeizhiArrives(void)
         {
             fdScriptSetFlag(FLAG_FEIZHI_CAME);
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
-            syFieldScriptSetMessageId((Sint32)MsgChampaIsaac);
+            scFieldScriptEndLastingPsynergy(0);
+            scFieldScriptSetMessageId((Sint32)MsgChampaIsaac);
             fdActorSetPosAndFacing(ACTOR_FEIZHI, toFIXED(314), toFIXED(679), FACING_NORTH);
             // "Isaac!"
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorWalkToAndWait(ACTOR_FELIX, 314, 580);
             fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
-            syFieldScriptWait(10);
-            syScriptCameraFollowActor(ACTOR_FEIZHI, 1);
+            scFieldScriptWait(10);
+            scScriptCameraFollowActor(ACTOR_FEIZHI, 1);
             fdCameraWaitForArrival();
-            syFieldScriptWait(40);
+            scFieldScriptWait(40);
             fdActorWalkToAndWait(ACTOR_FEIZHI, 314, 624);
             fdActorShowEmote(ACTOR_FEIZHI, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
             // "Isaac, is it you? Do my eyes deceive me?"
             fdScriptOpenMessage(ACTOR_FEIZHI, 0);
-            if (!syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+            if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
             {
                 // "Oh. I must have been mistaken."
-                syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+                scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
                 FieldStateWork->msg = (FieldStateWork->msg + 1);
             }
             else
             {
                 FieldStateWork->msg = (FieldStateWork->msg + 1);
                 // "No, you are not Isaac, are you?"
-                syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+                scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             }
             fdActorShowEmote(ACTOR_FEIZHI, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
             scFieldActorLaunchFromLeader(ACTOR_KRADEN_MEETING_FEIZHI, 16, 0, FACING_SOUTH);
             scFieldActorWaitForMoveById(ACTOR_KRADEN_MEETING_FEIZHI);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
             // "Young lady, are you looking for someone by the name of Isaac?"
-            syFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorRunRepeatedMotion(ACTOR_FEIZHI, 2);
-            syFieldScriptWait(5);
+            scFieldScriptWait(5);
             // "Yes, old man! I am looking for one called Isaac!"
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorSetAnimationAndWait(ACTOR_KRADEN_MEETING_FEIZHI, ANIM_NOD);
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdActorFaceDirectionAndWait(ACTOR_FEIZHI, FACING_SOUTH);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdActorFaceDirectionAndWait(ACTOR_FEIZHI, FACING_NORTH);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdActorFaceDirectionAndWait(ACTOR_FEIZHI, FACING_SOUTH);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdActorFaceDirectionAndWait(ACTOR_FEIZHI, FACING_NORTH);
             // "Where is Isaac?"
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorFaceEachOther(ACTOR_KRADEN_MEETING_FEIZHI, ACTOR_FELIX, 0);
-            syFieldScriptWait(40);
+            scFieldScriptWait(40);
             fdActorFaceDirection(ACTOR_KRADEN_MEETING_FEIZHI, FACING_SOUTH, 0);
             fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdActorSetAnimationAndWait(ACTOR_KRADEN_MEETING_FEIZHI, ANIM_SHAKE_HEAD);
             // "I'm sorry... Isaac isn't with us..."
-            syFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorShowEmote(ACTOR_FEIZHI, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
             scFieldActorJump(ACTOR_FEIZHI, 2, 0);
             // "Well then, where can I find Isaac?"
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
             // "Why do you want to find him so badly?"
-            syFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorRunRepeatedMotion(ACTOR_FEIZHI, 2);
-            syFieldScriptWait(5);
+            scFieldScriptWait(5);
             // "Me? I am Feizhi... Isaac helped me once."
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             // "He helped Ulmuch. Ulmuch was trapped, but Isaac saved him. He is a..."
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
             // "I suppose... But why are you looking for him? Do you like him? Is..."
-            syFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorShowEmote(ACTOR_FEIZHI, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
             // "You're a mean old man. It is not polite to tease me."
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorSetAnimationAndWait(ACTOR_KRADEN_MEETING_FEIZHI, ANIM_NOD);
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             // "That's what it is! You like Isaac!"
-            syFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             // "No! I am so embarrassed!"
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorFaceDirectionAndWait(ACTOR_FEIZHI, FACING_SOUTH);
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
             // "Don't worry, Feizhi... We'll tell Isaac how you feel!"
-            syFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorFaceDirectionAndWait(ACTOR_FEIZHI, FACING_NORTH);
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdActorShowEmote(ACTOR_FEIZHI, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
             // "I... Really?"
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorSetAnimationAndWait(ACTOR_KRADEN_MEETING_FEIZHI, ANIM_NOD);
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdActorRunRepeatedMotion(ACTOR_FEIZHI, 2);
-            syFieldScriptWait(5);
+            scFieldScriptWait(5);
             // "Then...will you give him this when you tell him?"
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             scChampaFeizhiHoldsHerGift();
             fdActorFaceEachOther(ACTOR_KRADEN_MEETING_FEIZHI, ACTOR_FELIX, 0);
-            syFieldScriptWait(40);
+            scFieldScriptWait(40);
             fdActorFaceDirection(ACTOR_KRADEN_MEETING_FEIZHI, FACING_SOUTH, 0);
             fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             // "What is it?"
-            syFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorSetAnimationAndWait(ACTOR_FEIZHI, ANIM_NOD);
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             // "Isaac is on a dangerous journey. I am worried about him, so I made..."
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorShowEmote(ACTOR_KRADEN_MEETING_FEIZHI, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
             // "Ah, a good luck charm... I see."
-            syFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_KRADEN_MEETING_FEIZHI, 0, 5);
             fdActorSetAnimationAndWait(ACTOR_FEIZHI, ANIM_NOD);
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             // "I am going home now, old man. Thank you for doing this favor for me."
-            syFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
+            scFieldScriptShowMessageThenWait(ACTOR_FEIZHI, 0, 5);
             fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
             fdActorSetAnimationAndWait(ACTOR_KRADEN_MEETING_FEIZHI, ANIM_NOD);
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdActorSetAnimationAndWait(ACTOR_FEIZHI, ANIM_NOD);
-            syFieldScriptWait(10);
-            syScriptCameraFollowActor(ACTOR_FELIX, 1);
+            scFieldScriptWait(10);
+            scScriptCameraFollowActor(ACTOR_FELIX, 1);
             fdActorSetSpeed(ACTOR_FEIZHI, 1.2);
             fdActorWalkBy(ACTOR_FEIZHI, 0, 100);
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdActorFaceEachOther(ACTOR_FELIX, ACTOR_KRADEN_MEETING_FEIZHI, 0);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdActorSetAnimation(ACTOR_KRADEN_MEETING_FEIZHI, ANIM_NOD);
             fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdActorSetAnimation(ACTOR_KRADEN_MEETING_FEIZHI, ANIM_WALK);
             scActorHeadToward(ACTOR_KRADEN_MEETING_FEIZHI, ACTOR_FELIX);
             scFieldActorWaitForMoveById(ACTOR_KRADEN_MEETING_FEIZHI);
@@ -736,19 +741,19 @@ void scChampaJennaAndShebaLookPuzzled(Sint32 firstId, Sint32 secondId)
     y = first->y.fixed;
     scChampaSpawnQuestionMark(first->x.fixed, y + rise, first->z.fixed, DEGtoANG(22.5), 15);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     y = second->y.fixed;
     scChampaSpawnQuestionMark(second->x.fixed, y + rise, second->z.fixed, DEGtoANG(337.5), 15);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     scChampaSpawnQuestionMark(
         first->x.fixed, first->y.fixed + rise, first->z.fixed, DEGtoANG(22.5), 15);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     scChampaSpawnQuestionMark(
         second->x.fixed, second->y.fixed + rise, second->z.fixed, DEGtoANG(337.5), 15);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
 }
 
 // fdScriptShowTwoMessagesAndWait's first half, kept in the scene: two actors speak at once, the
@@ -775,7 +780,7 @@ void scChampaShowTwoMessages(Sint32 first,
     if (delay != 0)
     {
         while (!mnMessageAllTyped())
-            syWait(delay);
+            sySynch(delay);
     }
     mnMessageOpenWindow((Sint16)event->msg++,
                         secondX,
@@ -783,8 +788,8 @@ void scChampaShowTwoMessages(Sint32 first,
                         MESSAGE_WINDOW_VOICE(fdSpeakerGetVoice(secondSprite)));
     mnPortraitOpenWindow(secondSprite, 0, secondPortraitX, secondPortraitY);
     while (!mnMessageAllTyped())
-        syWait(1);
-    syWait(1);
+        sySynch(1);
+    sySynch(1);
 }
 
 // Closes the two windows scChampaShowTwoMessages opened.
@@ -826,8 +831,8 @@ void scChampaMeetAlex(void)
     }
     fdScriptSetFlag(FLAG_CHAMPA_MET_ALEX);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgChampaISeeYouveCaughtUp);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgChampaISeeYouveCaughtUp);
     fdActorSetSpeed(ACTOR_ALEX, 0.8);
     fdActorSetSpeed(ACTOR_KARST, 1);
     fdActorSetSpeed(ACTOR_AGATIO, 1);
@@ -841,10 +846,10 @@ void scChampaMeetAlex(void)
     fdActorWalkToAndWait(ACTOR_FELIX, 312, 616);
     fdCameraMoveTo(312, CAMERA_KEEP, 600, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdScriptPlaySound(MUS_ALEX);
     fdActorWalkToAndWait(ACTOR_ALEX, 304, 576);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     scFieldActorLaunchFromLeader(ACTOR_PIERS, -16, 0, FACING_NORTH);
     scFieldActorLaunchFromLeader(ACTOR_JENNA, 0, 16, FACING_NORTH);
     scFieldActorLaunchFromLeader(ACTOR_SHEBA, -16, 16, FACING_NORTH);
@@ -854,12 +859,12 @@ void scChampaMeetAlex(void)
     // "Alex!"
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_EAST);
     // "Alex? Who is Alex?"
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Alex is a Water Adept. We had been traveling together, but he left..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHEAST, 0);
@@ -871,23 +876,23 @@ void scChampaMeetAlex(void)
     // "Ah, and I see you've made a new friend! You..." Yes: "And you've found yourself a new Water
     // Adept..." No: "Please... It's quite obvious that you decided..."
     scChampaMessageOpen(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
-        syFieldScriptWait(15);
+        scFieldScriptWait(15);
         // "And you've found yourself a new Water Adept! Do you mean to cast me..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
     else
     {
-        syFieldScriptWait(35);
+        scFieldScriptWait(35);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
         // "Please... It's quite obvious that you decided to replace me with a..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     }
     fdActorFaceDirection(ACTOR_PIERS, FACING_EAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_WEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
@@ -897,36 +902,36 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "My dear Jenna..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Have you come to despise me so, after all..." Yes: "That's right, Felix! Why should we care
     // about..." No: "Duh! You're the one who left us. It's pretty..."
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_EAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_NORTH);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "That's right, Felix! Why should we care about someone who just left..."
         fdScriptShowMessage(ACTOR_SHEBA, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
     else
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_NORTH);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
         // "Duh! You're the one who left us. It's pretty clear who despises whom..."
         fdScriptShowMessage(ACTOR_SHEBA, 0);
@@ -955,7 +960,7 @@ void scChampaMeetAlex(void)
     fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
@@ -963,7 +968,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_PIERS, FACING_EAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
     fdActorWalkToAndWait(ACTOR_KARST, 344, 616);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
@@ -993,7 +998,7 @@ void scChampaMeetAlex(void)
     fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
@@ -1001,7 +1006,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_WEST);
     fdActorWalkToAndWait(ACTOR_AGATIO, 232, 616);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -1023,12 +1028,12 @@ void scChampaMeetAlex(void)
     // "They look like an unreliable bunch of ragamuffins."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "Yes, they are rather useless, aren't they? That's why I finally had to..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_EAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 50);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST);
@@ -1040,9 +1045,9 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTH_NORTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "You are Piers?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
@@ -1050,7 +1055,7 @@ void scChampaMeetAlex(void)
     // "H-How do you know my name?"
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "How soon they forget! We met you before, when you were being...detained."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
@@ -1062,7 +1067,7 @@ void scChampaMeetAlex(void)
     // "Ah! You saw that! That must be how you knew Piers was a Water Adept."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_NORTH_NORTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "In fact, I was even thinking of borrowing his ship at one point."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
@@ -1077,7 +1082,7 @@ void scChampaMeetAlex(void)
     // "Whatever you might have meant, that doesn't make it right!"
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "And just when I was about to seize the opportunity, you had to come back."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
@@ -1085,33 +1090,33 @@ void scChampaMeetAlex(void)
     // "You mean from Kibombo..."
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I was mere moments too late."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorSetSpeed(ACTOR_KRADEN, 1);
     fdActorWalkByAndWait(ACTOR_KRADEN, 8, -8);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Isn't that a shame."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetSpeed(ACTOR_ALEX, 1);
     fdActorGet(ACTOR_ALEX)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_ALEX, -7, 7);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_ALEX)->steeringFlags |= ACTOR_FACES_MOTION;
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 40);
     // "Still, because of that, I did meet Karst and Agatio, so perhaps it was..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
     // "Can't you just stop talking about yourself for one second, Alex?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
     scFieldActorStartRepeatedMotion(ACTOR_ALEX, 3);
     fdActorSetAttachedEffect(ACTOR_ALEX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
     fdActorFaceDirectionAndWait(ACTOR_KARST, FACING_NORTH_NORTHWEST);
     // "Enough of your childish gibes! Alex, I want to know what makes these..."
@@ -1120,9 +1125,9 @@ void scChampaMeetAlex(void)
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_EAST);
     fdActorWalkBy(ACTOR_ALEX, 8, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Because they brought us the orb that Akafubu had taken. That shows..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
@@ -1140,20 +1145,20 @@ void scChampaMeetAlex(void)
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirectionAndWait(ACTOR_AGATIO, FACING_EAST);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Oh? What methods would those be?"
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_EAST);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetSpeed(ACTOR_KRADEN, 0.6);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     fdActorGet(ACTOR_KRADEN)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_KRADEN, -8, 8);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_KRADEN)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
@@ -1169,7 +1174,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_EAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_KARST, FACING_WEST);
     // "Stop changing the subject! When are you going to light the remaining..."
     fdScriptShowMessage(ACTOR_KARST, 0);
@@ -1179,7 +1184,7 @@ void scChampaMeetAlex(void)
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     fdActorSetSpeed(ACTOR_KARST, 1.8);
     fdActorWalkByAndWait(ACTOR_KARST, -12, 0);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "If you waste much more of our time, we'll take those Elemental Stars..."
     fdScriptShowMessage(ACTOR_KARST, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
@@ -1189,7 +1194,7 @@ void scChampaMeetAlex(void)
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 45);
     fdActorSetSpeed(ACTOR_AGATIO, 1.8);
     fdActorWalkByAndWait(ACTOR_AGATIO, 12, 0);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorShowEmote(ACTOR_AGATIO, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "If we had a Wind Adept like Sheba and the Elemental Stars, we wouldn't..."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
@@ -1207,7 +1212,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTH_NORTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "My experience with Saturos and Menardi suggests that, while they were..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
@@ -1234,7 +1239,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "I'm afraid so..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
@@ -1248,7 +1253,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "I am on no one's side. My only concern is to see the lighthouse..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
@@ -1261,16 +1266,16 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
     // "Then why have we come all this way looking for Felix?"
     fdScriptShowMessage(ACTOR_KARST, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST);
     // "I merely wanted to confirm that he and his companions had not..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_AGATIO, 2);
     // "Is that truly all?"
     fdScriptShowMessage(ACTOR_AGATIO, 0);
@@ -1283,7 +1288,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTH_NORTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Why would you want to do that?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
@@ -1302,7 +1307,7 @@ void scChampaMeetAlex(void)
     // "Is that some kind of threat?"
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_NORTH_NORTHEAST);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Take it as you wish. I just wanted to provide you with the proper..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
@@ -1310,9 +1315,9 @@ void scChampaMeetAlex(void)
     // "So, what? You've used us to your satisfaction, and now, our role is done?"
     fdScriptShowMessage(ACTOR_KARST, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_AGATIO, 2);
     // "You only wanted us around to flex a little muscle and scare them into..."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
@@ -1324,7 +1329,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_WEST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_AGATIO);
     scFieldActorWatchAndSetScript(ACTOR_PIERS, ACTOR_AGATIO);
     scFieldActorWatchAndSetScript(ACTOR_JENNA, ACTOR_AGATIO);
@@ -1344,7 +1349,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_KARST);
     scFieldActorWatchAndSetScript(ACTOR_PIERS, ACTOR_KARST);
     scFieldActorWatchAndSetScript(ACTOR_JENNA, ACTOR_KARST);
@@ -1359,11 +1364,11 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTH_NORTHEAST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetPos(ACTOR_KARST, 0, 0);
     fdActorSetPos(ACTOR_AGATIO, 0, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I look forward to seeing you soon, Felix, somewhere very near Jupiter..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_ALEX);
@@ -1373,7 +1378,7 @@ void scChampaMeetAlex(void)
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, ACTOR_ALEX);
     fdActorSetSpeed(ACTOR_ALEX, 1);
     fdActorWalkByAndWait(ACTOR_ALEX, 22, 24);
-    syScriptCameraFollowActor(ACTOR_ALEX, 1);
+    scScriptCameraFollowActor(ACTOR_ALEX, 1);
     fdActorWalkByAndWait(ACTOR_ALEX, 0, 32);
     fdActorWalkByAndWait(ACTOR_ALEX, -16, 16);
     fdActorWalkByAndWait(ACTOR_ALEX, 0, 8);
@@ -1381,15 +1386,15 @@ void scChampaMeetAlex(void)
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_NORTH_NORTHWEST);
     fdCameraMoveTo(304, CAMERA_KEEP, 648, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Kraden, am I right in recalling that you pursue this quest on the..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_KRADEN, 1);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, 32);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     // "This is true. I'm studying Alchemy because Lord Babi has ordered it."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -1407,25 +1412,25 @@ void scChampaMeetAlex(void)
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_EAST);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTH);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorSetSpeed(ACTOR_KRADEN, 0.4);
     fdActorGet(ACTOR_KRADEN)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, -24);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_KRADEN)->steeringFlags |= ACTOR_FACES_MOTION;
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_KRADEN_KEEP_SHAKING_HEAD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Lord Babi is dead?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
@@ -1436,7 +1441,7 @@ void scChampaMeetAlex(void)
     // "Lord Babi? Dead? Could that really be true?"
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
     // "Alex! How would you know such a thing?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
@@ -1448,16 +1453,16 @@ void scChampaMeetAlex(void)
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_EAST);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Alex! Cut the melodrama and get to the point for a change!"
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Simply put, I would recommend against traveling to north Gondowan for..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
@@ -1470,16 +1475,16 @@ void scChampaMeetAlex(void)
     // "Take it as you will..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdActorFaceDirectionAndWait(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Very well. May we meet again."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     fdActorWalkByAndWait(ACTOR_ALEX, 0, 80);
     fdActorSetPos(ACTOR_ALEX, 0, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraMoveTo(304, CAMERA_KEEP, 624, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptPlaySound(MUS_CHAMPA);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "So the only reason Alex came here was to threaten us?"
@@ -1491,7 +1496,7 @@ void scChampaMeetAlex(void)
     // "Perhaps he had his own reasons for telling Kraden..."
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_NORTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What do you mean, Piers?"
     fdScriptShowMessage(ACTOR_SHEBA, 0);
@@ -1501,18 +1506,18 @@ void scChampaMeetAlex(void)
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_NORTHWEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Oh. Of course! I hadn't thought of that. Your orders were to find..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "That's right. But if Babi really has died, you're free to go where you..."
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_STAND);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, 16);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "That's not true, Sheba."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -1520,7 +1525,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_WEST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     // "Certainly, my original reason for researching Alchemy was for Lord..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -1532,7 +1537,7 @@ void scChampaMeetAlex(void)
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     scFieldActorStartRepeatedMotion(ACTOR_PIERS, 3);
     fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(45);
+    scFieldScriptWait(45);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Your research?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
@@ -1541,36 +1546,36 @@ void scChampaMeetAlex(void)
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_EAST + 1);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     scChampaJennaAndShebaLookPuzzled(ACTOR_JENNA, ACTOR_SHEBA);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_WEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_SHAKE_HEAD);
     // Jenna: "I'm not following you at all!" Sheba: "I don't understand a word of this."
-    syFieldScriptShowTwoMessagesAndWait(ACTOR_JENNA, 5, 5, 18, 8, ACTOR_SHEBA, 6, 14, 8, 9, 0);
+    scFieldScriptShowTwoMessagesAndWait(ACTOR_JENNA, 5, 5, 18, 8, ACTOR_SHEBA, 6, 14, 8, 9, 0);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     // "Of course you don't! Felix is the only one I've spoken to about any of..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_NORTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // Jenna: "What!? You knew!?" Sheba: "That's not fair! Tell us!" Yes: "Please, Felix... Let's
     // not say too much..." No: "Felix is right. Now is not the time to tell you about it all..."
     scChampaShowTwoMessages(ACTOR_JENNA, 8, 5, 18, 8, ACTOR_SHEBA, 8, 14, 8, 9, 0);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTHWEST);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         scChampaCloseTwoMessages(ACTOR_JENNA, ACTOR_SHEBA);
-        syFieldScriptWait(15);
+        scFieldScriptWait(15);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         // "Please, Felix... Let's not say too much about it just yet."
         fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -1579,7 +1584,7 @@ void scChampaMeetAlex(void)
     else
     {
         scChampaCloseTwoMessages(ACTOR_JENNA, ACTOR_SHEBA);
-        syFieldScriptWait(35);
+        scFieldScriptWait(35);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
         // "Felix is right. Now is not the time to tell you about it all..."
@@ -1588,7 +1593,7 @@ void scChampaMeetAlex(void)
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_WEST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SCOWL, 45);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
@@ -1608,11 +1613,11 @@ void scChampaMeetAlex(void)
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     // "I promise..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, -8);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Piers? You don't mind waiting?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
@@ -1622,28 +1627,28 @@ void scChampaMeetAlex(void)
     // "A guess? What do you mean?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You are a great scholar, Kraden, are you not?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_PIERS, 0);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 45);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I believe your theory is correct. And to prove it, I want to return to..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_PIERS, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_PIERS, FACING_EAST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_JENNA, 1.2);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_WALK);
     scActorHeadToward(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
@@ -1694,18 +1699,18 @@ Uint32 SceneExits[] = {
         CHAMPA_TO_CHAMPA_ROOMS_EAST, ChampaRooms, CHAMPA_ROOMS_FROM_CHAMPA_EAST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(
         CHAMPA_TO_CHAMPA_SANCTUM, ChampaSanctum, CHAMPA_SANCTUM_FROM_CHAMPA, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_CLIFF_CAVES_BRIGGS,
-                      ChampaCliffCavesBriggs,
-                      CHAMPA_CLIFF_CAVES_BRIGGS_FROM_CHAMPA,
+    SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_CLIFF_CAVES_LOWER,
+                      ChampaCliffCavesLower,
+                      CHAMPA_CLIFF_CAVES_LOWER_FROM_CHAMPA,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(CHAMPA_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_CHAMPA, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_CLIFF_CAVES_HOUSES,
-                      ChampaCliffCavesHouses,
-                      CHAMPA_CLIFF_CAVES_HOUSES_FROM_CHAMPA,
+    SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_CLIFF_CAVES_MIDDLE,
+                      ChampaCliffCavesMiddle,
+                      CHAMPA_CLIFF_CAVES_MIDDLE_FROM_CHAMPA,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_CLIFF_CAVES_OBABA,
-                      ChampaCliffCavesObaba,
-                      CHAMPA_CLIFF_CAVES_OBABA_FROM_CHAMPA,
+    SCENE_EXIT_UNLESS(CHAMPA_TO_CHAMPA_CLIFF_CAVES_UPPER,
+                      ChampaCliffCavesUpper,
+                      CHAMPA_CLIFF_CAVES_UPPER_FROM_CHAMPA,
                       EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
@@ -1823,14 +1828,14 @@ CUE ChampaCues[] = {
      CHAMPA_TO_CHAMPA_SANCTUM, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     CHAMPA_TO_CHAMPA_CLIFF_CAVES_BRIGGS, CONDITION_ALWAYS,
+     CHAMPA_TO_CHAMPA_CLIFF_CAVES_LOWER, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaEnterDoor)},
     {CUE_EXIT, CHAMPA_TO_WORLD_MAP, CONDITION_ALWAYS, CHAMPA_TO_WORLD_MAP},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     CHAMPA_TO_CHAMPA_CLIFF_CAVES_HOUSES, CONDITION_ALWAYS,
+     CHAMPA_TO_CHAMPA_CLIFF_CAVES_MIDDLE, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     CHAMPA_TO_CHAMPA_CLIFF_CAVES_OBABA, CONDITION_ALWAYS,
+     CHAMPA_TO_CHAMPA_CLIFF_CAVES_UPPER, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaEnterDoor)},
     {EXAMINE_CUE_FACING(FACING_NORTH),
      METATILE_BEHAVIOR_VILLAGE_SIGN, CONDITION_ALWAYS,
@@ -1938,14 +1943,14 @@ CUE ChampaCuesOnceBriggsSailed[] = {
      CHAMPA_TO_CHAMPA_SANCTUM, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     CHAMPA_TO_CHAMPA_CLIFF_CAVES_BRIGGS, CONDITION_ALWAYS,
+     CHAMPA_TO_CHAMPA_CLIFF_CAVES_LOWER, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaEnterDoor)},
     {CUE_EXIT, CHAMPA_TO_WORLD_MAP, CONDITION_ALWAYS, CHAMPA_TO_WORLD_MAP},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     CHAMPA_TO_CHAMPA_CLIFF_CAVES_HOUSES, CONDITION_ALWAYS,
+     CHAMPA_TO_CHAMPA_CLIFF_CAVES_MIDDLE, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     CHAMPA_TO_CHAMPA_CLIFF_CAVES_OBABA, CONDITION_ALWAYS,
+     CHAMPA_TO_CHAMPA_CLIFF_CAVES_UPPER, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaEnterDoor)},
     {EXAMINE_CUE_FACING(FACING_NORTH),
      METATILE_BEHAVIOR_VILLAGE_SIGN, CONDITION_ALWAYS,

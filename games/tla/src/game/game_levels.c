@@ -46,7 +46,7 @@ Sint32 gmPartyFindOwnerWithAction(Sint32 action)
 // whether a party member knows a Psynergy (fdPartyCheckShortcut).
 Bool gmUnitKnowsPsynergy(Sint32 unitId, Sint32 abilityId)
 {
-    UNIT           *unit = syUnitGet(unitId);
+    UNIT           *unit = gmUnitGet(unitId);
     PSYNERGY_ENTRY *entry;
     Sint32          index      = 0;
     Sint32          actionMask = PSYNERGY_ABILITY_MASK;
@@ -76,7 +76,7 @@ Sint32 gmUnitRebuildPsynergyList(Sint32 unitId)
     Uint16            mask;
     CLASS_ABILITY    *classAbility;
 
-    unit            = syUnitGet(unitId);
+    unit            = gmUnitGet(unitId);
     abilities       = unit->psynergy;
     classDefinition = gmClassGetDefinition(unit->classId);
     if (unit->classId == CLASS_NONE)
@@ -180,7 +180,7 @@ Sint32 gmUnitRebuildPsynergyList(Sint32 unitId)
 // list, or -1 when the list is full.
 Sint32 gmUnitLearnPsynergy(Sint32 unitId, Sint32 ability)
 {
-    UNIT  *unit  = syUnitGet(unitId);
+    UNIT  *unit  = gmUnitGet(unitId);
     Sint32 key   = ability & PSYNERGY_ABILITY_MASK;
     Sint32 found = -1;
     Sint32 index;
@@ -260,7 +260,7 @@ void gmPartyInitCharacters(void)
 
     for (unitId = 0; unitId <= ALLY_MAX; unitId++)
     {
-        unit = syUnitGet(unitId);
+        unit = gmUnitGet(unitId);
         mnMessageDecodeRawUnboundedStub(unitId + (Sint32)MsgCharacterName, nameBuf);
         name    = unit->name;
         name[0] = nameBuf[0];
@@ -284,7 +284,7 @@ void gmPartyInitCharacters(void)
     {
         for (; *startingUnitId != -1; startingUnitId++)
         {
-            unit = syUnitGet(*startingUnitId);
+            unit = gmUnitGet(*startingUnitId);
             if (unit != 0)
             {
                 unit->enemyId = *startingUnitId;
@@ -319,7 +319,7 @@ UNUSED void gmUnitLevelNoOperation(void)
 // level past UNIT_LEVEL_MAX.
 Uint32 gmUnitGetExperienceForLevel(Sint32 unitId, Sint32 level)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->classId != CLASS_NONE)
     {
@@ -349,7 +349,7 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
     Sint32          growthDifference;
     Sint32          level;
 
-    unit              = syUnitGet(unitId);
+    unit              = gmUnitGet(unitId);
     state             = syHeapAllocateEWRAM(sizeof(LEVEL_UP_STATE));
     state->classIndex = unit->classId;
     level             = unit->level;
@@ -431,7 +431,7 @@ LEVEL_UP_RESULT *gmUnitTryLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
 {
     UNIT *unit;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if ((unit->experience >= gmUnitGetExperienceForLevel(unitId, unit->level + 1))
         && (gmUnitLevelUp(unitId, gains) != NULL))
     {
@@ -447,7 +447,7 @@ void gmUnitLevelUpTo(Sint32 unitId, Sint32 targetLevel)
     LEVEL_UP_RESULT gains;
     Sint32          currentLevel;
 
-    for (currentLevel = syUnitGet(unitId)->level; currentLevel < targetLevel; currentLevel++)
+    for (currentLevel = gmUnitGet(unitId)->level; currentLevel < targetLevel; currentLevel++)
     {
         gmUnitLevelUp(unitId, &gains);
     }

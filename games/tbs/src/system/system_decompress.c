@@ -17,7 +17,6 @@ void syDecompressHalfwords(const void *src, void *dest)
     {                                                                                              \
         Sint32 (*routine)(const void *, void *);                                                   \
         Sint32 result;                                                                             \
-                                                                                                   \
         RAM_CODE_LOAD(routine, code, bytes);                                                       \
         result = routine(src, dest);                                                               \
         syHeapRelease(routine);                                                                    \
@@ -57,31 +56,33 @@ RESOURCE_DEFINE_DECODE(syDecompressByteLZ, syDecompressByteLZArm, syDecompressBy
     }
 
 // Raises every pixel in the canvas by `amount`, stopping at 63.
-CANVAS_DEFINE_FADE_BY(syCanvasCopyAndBrighten, syCanvasBrightenArm, syCanvasCopyAndBrightenCodeSize)
+CANVAS_DEFINE_FADE_BY(syColorBufferBrighten,
+                      syColorBufferBrightenArm,
+                      syColorBufferBrightenCodeSize)
 // Lowers every pixel in the canvas by `amount`, stopping at 0.
-CANVAS_DEFINE_FADE_BY(syCanvasCopyAndDarken, syCanvasDarkenArm, syCanvasCopyAndDarkenCodeSize)
+CANVAS_DEFINE_FADE_BY(syColorBufferDarken, syColorBufferDarkenArm, syColorBufferDarkenCodeSize)
 // Scales every pixel to three quarters.
-CANVAS_DEFINE_FADE(syCanvasCopyAndScaleThreeQuarters,
-                   syCanvasScaleThreeQuartersArm,
-                   syCanvasCopyAndScaleThreeQuartersCodeSize)
+CANVAS_DEFINE_FADE(syColorBufferScaleThreeQuarters,
+                   syColorBufferScaleThreeQuartersArm,
+                   syColorBufferScaleThreeQuartersCodeSize)
 // Halves every pixel.
-CANVAS_DEFINE_FADE(syCanvasCopyAndHalve, syCanvasHalveArm, syCanvasCopyAndHalveCodeSize)
-// As syCanvasCopyAndBrighten, skipping groups already all at 63.
-CANVAS_DEFINE_FADE_BY(syCanvasCopyAndBrightenPartial,
-                      syCanvasBrightenPartialArm,
-                      syCanvasCopyAndBrightenPartialCodeSize)
-// As syCanvasCopyAndDarken, skipping groups already all at 0.
-CANVAS_DEFINE_FADE_BY(syCanvasCopyAndDarkenPartial,
-                      syCanvasDarkenPartialArm,
-                      syCanvasCopyAndDarkenPartialCodeSize)
+CANVAS_DEFINE_FADE(syColorBufferHalve, syColorBufferHalveArm, syColorBufferHalveCodeSize)
+// As syColorBufferBrighten, skipping groups already all at 63.
+CANVAS_DEFINE_FADE_BY(syColorBufferBrightenPartial,
+                      syColorBufferBrightenPartialArm,
+                      syColorBufferBrightenPartialCodeSize)
+// As syColorBufferDarken, skipping groups already all at 0.
+CANVAS_DEFINE_FADE_BY(syColorBufferDarkenPartial,
+                      syColorBufferDarkenPartialArm,
+                      syColorBufferDarkenPartialCodeSize)
 // Scales every pixel to three quarters, skipping all-zero groups.
-CANVAS_DEFINE_FADE(syCanvasCopyAndScaleNonzeroThreeQuarters,
-                   syCanvasScaleNonzeroThreeQuartersArm,
-                   syCanvasCopyAndScaleNonzeroThreeQuartersCodeSize)
+CANVAS_DEFINE_FADE(syColorBufferScaleNonzeroThreeQuarters,
+                   syColorBufferScaleNonzeroThreeQuartersArm,
+                   syColorBufferScaleNonzeroThreeQuartersCodeSize)
 // Halves every pixel, skipping all-zero groups.
-CANVAS_DEFINE_FADE(syCanvasCopyAndHalveNonzero,
-                   syCanvasHalveNonzeroArm,
-                   syCanvasCopyAndHalveNonzeroCodeSize)
+CANVAS_DEFINE_FADE(syColorBufferHalveNonzero,
+                   syColorBufferHalveNonzeroArm,
+                   syColorBufferHalveNonzeroCodeSize)
 
 #undef RESOURCE_DEFINE_DECODE
 #undef CANVAS_DEFINE_FADE_BY

@@ -1203,7 +1203,7 @@ static void scSolSanctumElementalStarRoomAlexTakesStars(void)
     scSolSanctumElementalStarRoomShowMessageAndWait(ACTOR_ALEX, 30);
     actor->motionFlags = 0;
     fdActorSetSpeed(ACTOR_ALEX, 2.4);
-    syFieldActorSetMoveTarget(actor, 460, 0, 360);
+    scFieldActorSetMoveTarget(actor, 460, 0, 360);
     fdActorWaitForMoveById(ACTOR_ALEX);
     fdActorSetSpriteColorById(ACTOR_ALEX, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ALEX), SPRITE_FLAG_SHADOW);
@@ -2264,7 +2264,7 @@ static Sint32 scSolSanctumElementalStarRoomPresentStarFX(Sint32 item, FIXED x, F
     Sint32         slot;
 
     glyph  = NULL;
-    actor  = syFieldActorCreate(SPRITE_BLANK, x, y, z);
+    actor  = scFieldActorCreate(SPRITE_BLANK, x, y, z);
     member = gmPartyInventoryFindMember(ITEM_MYTHRIL_BAG);
     slot   = gmInventoryFind(member, ITEM_MYTHRIL_BAG);
     if (actor == NULL)

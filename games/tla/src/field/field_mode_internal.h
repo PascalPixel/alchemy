@@ -7,8 +7,8 @@
 
 #include "types.h"
 #include "resource_ids.h"
-#include "window/message_argument.h"
 #include "window/window.h"
+#include "window/battle_status.h"
 #include "field/world_map.h"
 #include "system.h"
 #include "game/main_routine_state.h"
@@ -24,31 +24,24 @@
 #include "field/field_mode_script.h"
 #include "field/map_grid.h"
 #include "field/field_sprite.h"
-#include "game/unit_hp.h"
+#include "game/stubs.h"
 #include "battle/battle_unit.h"
-#include "game/class_djinn.h"
+#include "game/character.h"
 #include "fixed_math.h"
 #include "battle/range_falloff.h"
 #include "field/field_script.h"
 #include "macros.h"
 #include "game/item.h"
-#include "battle/battle_system.h"
 #include "text/msg_ids.h"
 #include "edition.h"
-#include "field/objdisp.h"
 #include "graphics/display_transition.h"
 #include "graphics/palette_buffers.h"
 #include "field/sprite.h"
-#include "graphics/resource.h"
-#include "graphics/vram_tab.h"
 #include "window/stubs.h"
 #include "field/field_mode.h"
-#include "field/object.h"
 #include "field/stubs.h"
 #include "field/encounter_zone.h"
 #include "game/inventory.h"
-#include "graphics/uiwindow.h"
-#include "field/actor_view.h"
 
 // No user named: fdUsePsynergy takes the first party member, and fdUseItem whoever holds the item
 // in the most inventory slots.
@@ -108,8 +101,7 @@ typedef enum CONTAINER_KIND
     CONTAINER_CHEST          = 128, // "checked the chest..."
     CONTAINER_MIMIC          = 129, // a chest that is "really a Mimic!"
     CONTAINER_PSYNERGY_STONE = 130, // restores the party's PP
-    // "There's something buried here!": the Scoop spot, actor 79.
-    CONTAINER_GROUND         = 131,
+    CONTAINER_GROUND         = 131, // "There's something buried here!": the Scoop spot, actor 79
     CONTAINER_STONE_TABLET   = 132, // a summon tablet
     CONTAINER_POND           = 133  // "...gazed into the pond..."
 } CONTAINER_KIND;
@@ -117,12 +109,13 @@ typedef enum CONTAINER_KIND
 // A row of the scene's container table (fdSceneItemGetRows), numbered from actor 64.
 typedef struct CONTAINER_ROW
 {
-    Sint16 type; // CONTAINER_KIND
-    // The scene point it stands on (fdSceneItemFindPos); in Venus
-
-    // Lighthouse the chest on point 0 is "already open" until its flag is set.
+    // CONTAINER_KIND.
+    Sint16 type;
+    // The scene point it stands on (fdSceneItemFindPos); in Venus Lighthouse the chest on point 0
+    // is "already open" until its flag is set.
     Sint16 point;
-    Sint16 flags; // set once it has been opened; -1 for none
+    // Set once it has been opened; -1 for none.
+    Sint16 flags;
     // The item inside, 0 for none; a Mimic's formation slot; a Psynergy Stone's number; a tablet's
     // summon.
     Sint16 contents;
@@ -130,14 +123,14 @@ typedef struct CONTAINER_ROW
 
 // CONTAINER_ROW.contents and FIELD_STATE.scoopedItem: coins rather than an item, their count in the
 // bits under it.
-#define CONTAINER_COINS           (1 << 15)
+#define CONTAINER_COINS           0x8000
 // The most treasure spots a scene places, each an actor from FIELD_TREASURE_ACTOR on.
 #define TREASURE_SPOT_MAX         16
 // ACTOR.sceneWord of a treasure spot that stands for a map metatile rather than an actor: its
 // metatile is in timer and userValue, and it stands at x and z 0.
 #define TREASURE_SPOT_ON_METATILE 0x31415927
 // SceneItems: bit 14 marks a scene's header (SCENE_ITEMS), its scene number in the bits under it.
-#define SCENE_ITEMS_HEADER        (1 << 14)
+#define SCENE_ITEMS_HEADER        0x4000
 
 // A box of the map in whole metatiles (16.16 when compared) and the value it selects while its
 // condition holds; a row with minX -1 ends the list.
@@ -181,11 +174,9 @@ enum
 {
     TREASURE_SPOT_CHEST_OPEN          = 2, // standing open
     TREASURE_SPOT_CHEST_OPENING       = 4, // its lid lifting
-    // closing again on what nobody could carry
-    TREASURE_SPOT_CHEST_CLOSING       = 5,
-    // its lid lifting on nothing inside
-    TREASURE_SPOT_CHEST_OPENING_EMPTY = 6,
-    TREASURE_SPOT_CHEST_MIMIC         = 7 // jumping up as a mimic
+    TREASURE_SPOT_CHEST_CLOSING       = 5, // closing again on what nobody could carry
+    TREASURE_SPOT_CHEST_OPENING_EMPTY = 6, // its lid lifting on nothing inside
+    TREASURE_SPOT_CHEST_MIMIC         = 7  // jumping up as a mimic
 };
 
 #endif

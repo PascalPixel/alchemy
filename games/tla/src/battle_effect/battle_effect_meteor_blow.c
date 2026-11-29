@@ -1,6 +1,73 @@
 // Meteor Blow: a flight through a sky of stars behind a burning meteor, which then crashes down on
 // the foes. Part of battle_effect.c.
 
+// Meteor Blow's horizontal-blank callback, the same function as battle_effect_particle_streams.c's
+// btEffectArmPaletteHBlankDMA: stops DMA 0, then arms it to copy one BG palette word per scanline
+// from the line table in the effect state, so the backdrop's colour changes down the screen.
+void btEffectArmMeteorBlowPaletteDMA(void)
+{
+    BATTLE_EFFECT_STATE *state    = RamHeapSlots->battleEffect;
+    volatile Uint16     *channel  = REG_DMA0;
+
+    channel[DMA_CONTROL_HALF]    &= (Uint16)~DMA_START_TIMING_DRQ_REPEAT;
+    channel[DMA_CONTROL_HALF]    &= (Uint16)~DMA_ENABLE;
+    (void)channel[DMA_CONTROL_HALF];
+    syDMAXCopy(state->backdropLines,
+               (void *)BG_PLTT,
+               DMA_HBLANK_HALFWORD_PER_LINE,
+               (volatile Uint32 *)channel);
+}
+
+// Fills a grid of columns by rows vertices with two triangles a cell, each cell cellWidth by
+// cellHeight texels of the texture, and ends the list with an all-zero triangle.
+void btMeshBuildGrid(
+    MESH_TRIANGLE *triangles, Sint32 columns, Sint32 rows, Sint32 cellWidth, Sint32 cellHeight)
+{
+    Sint32         row;
+    Sint32         column;
+    MESH_TRIANGLE *second;
+
+    for (row = 0; row != rows; row++)
+    {
+        for (column = 0; column != columns; column++)
+        {
+            if (row < rows - 1)
+            {
+                MESH_TRIANGLE *triangle =
+                    (MESH_TRIANGLE *)((row * columns + column) * (2 * sizeof(MESH_TRIANGLE))
+                                      + (Uint32)triangles);
+                Sint32 left          = column * cellWidth;
+                Sint32 right         = left + cellWidth - 1;
+                Sint32 top           = row * cellHeight;
+                Sint32 bottom        = top + cellHeight - 1;
+
+                triangle[0].uv[0][0] = right;
+                triangle[0].uv[0][1] = top;
+                triangle[0].uv[1][0] = left;
+                triangle[0].uv[1][1] = bottom;
+                triangle[0].uv[2][0] = right;
+                triangle[0].uv[2][1] = bottom;
+                second               = triangle + 1;
+                second->uv[0][0]     = left;
+                second->uv[0][1]     = top;
+                second->uv[1][0]     = left;
+                second->uv[1][1]     = bottom;
+                second->uv[2][0]     = right;
+                second->uv[2][1]     = top;
+                triangle->vertex[0]  = (column + 1) % columns + row * columns;
+                triangle->vertex[1]  = column % columns + columns + row * columns;
+                triangle->vertex[2]  = (column + 1) % columns + columns + row * columns;
+                second->vertex[0]    = column % columns + row * columns;
+                second->vertex[1]    = column % columns + columns + row * columns;
+                second->vertex[2]    = (column + 1) % columns + row * columns;
+            }
+        }
+    }
+    triangles[(rows - 1) * columns * 2].vertex[0] = 0;
+    triangles[(rows - 1) * columns * 2].vertex[1] = 0;
+    triangles[(rows - 1) * columns * 2].vertex[2] = 0;
+}
+
 // One star of the sky the meteor flies through: a point on a sphere and the picture it is drawn
 // with, or METEOR_BLOW_PIXEL_STAR.
 typedef struct METEOR_STAR

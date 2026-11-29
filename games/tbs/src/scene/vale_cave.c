@@ -459,7 +459,7 @@ static Bool scValeCaveLeapOffRidingLog(Sint32 unusedArgument)
     landingPos[1].fixed = leader->y.fixed;
     landingPos[2].fixed = leader->z.fixed + toFIXED(32);
 #endif
-    if (syFieldActorCheckMovementCollision(leader, (FIELD_POS *)landingPos) == 0)
+    if (scFieldActorCheckMovementCollision(leader, (FIELD_POS *)landingPos) == 0)
     {
         fdScriptStart();
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -954,7 +954,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-#include "shared/fallback_entrances.c"
+#include "shared/scene_entrances_default.c"
 
 SCENE_ENTRANCE ValeCaveMouthEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, 16, 0, 336, 368, 0 },

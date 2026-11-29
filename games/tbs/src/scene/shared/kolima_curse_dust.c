@@ -2,7 +2,7 @@
 // falls over the party when Tret's curse strikes ("Watch out! It's happening again!").
 
 #include "macros.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 
 // Where the dust falls, east of the point the map view follows: the band's west edge, 16.16 pixels
 // from that point, and its width, in 256ths of a pixel; the script closes the band in
@@ -48,7 +48,7 @@ void                         scKolimaUpdateCurseDust(void)
             }
             break;
     }
-    if ((TickCount & 7) == 0 && (actor = syFieldActorCreate(SPRITE_SPARKLE, 0, 0, 0)) != 0)
+    if ((TickCount & 7) == 0 && (actor = scFieldActorCreate(SPRITE_SPARKLE, 0, 0, 0)) != 0)
     {
         origin = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->origin;
         if ((TickCount & 63) == 0)

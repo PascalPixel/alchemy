@@ -18,7 +18,7 @@
 #include "scene/staff_credit.h"
 #include "window/window.h"
 
-#include "shared/ship_flight.h"
+#include "scene/ship_flight.h"
 
 // The beacon's buffer: the glow's or the beams' tiles, then from BEACON_MAPS their maps.
 #define BEACON_BUFFER_SIZE 24576
@@ -250,7 +250,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
                      toFIXED(StaffCreditFlightStarts[stage][1]),
                      0);
     fdWorldMapUpdateCurrentTileBlock();
-    syFieldWorldMapStartZoom(StaffCreditStartZooms[stage], 1);
+    scFieldWorldMapStartZoom(StaffCreditStartZooms[stage], 1);
     map->yaw   = TRIG_TURN / 16;
     map->pitch = TRIG_TURN * 13 / 16;
     syWordsClearEntry((void *)&BG_PLTT_COLOR(PICTURE_PALETTE, 0), PALETTE_COLORS * 2);
@@ -269,7 +269,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
 
             map->yaw      = (length - frame) * FLIGHT_TURN_STEP;
             if (frame == length - 59)
-                syFieldWorldMapStartZoom(StaffCreditEndZooms[stage], 60);
+                scFieldWorldMapStartZoom(StaffCreditEndZooms[stage], 60);
         }
         if (frame >= StaffCreditFlightTicks[stage] - 64)
         {
@@ -532,7 +532,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
         }
         sySynch(1);
     }
-    syFieldCloseEvent(scStaffCreditBlendBeacon);
+    scFieldCloseEvent(scStaffCreditBlendBeacon);
     if (stage != BEACON_BEAMS_MEET)
     {
         fdCameraSetSpeed(6);
@@ -541,7 +541,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
                          CAMERA_KEEP,
                          toFIXED(StaffCreditFlightReturns[stage][1]),
                          1);
-        syFieldWorldMapStartZoom(toFIXED(7) / 10, 60);
+        scFieldWorldMapStartZoom(toFIXED(7) / 10, 60);
         for (frame = 0; frame != 124;)
         {
             map->yaw -= FLIGHT_TURN_STEP;
@@ -571,13 +571,16 @@ void scStaffCreditShowBeacon(Sint32 stage)
 // each beacon's stretch enters the next.
 typedef enum STAFF_CREDIT_ENTRANCE
 {
-    STAFF_CREDIT_OPENING,    // then back to the summit
-    STAFF_CREDIT_TO_BEACONS, // then on to the beacons
+    // Then back to the summit.
+    STAFF_CREDIT_OPENING,
+    // Then on to the beacons.
+    STAFF_CREDIT_TO_BEACONS,
     STAFF_CREDIT_MARS_BEACON,
     STAFF_CREDIT_MERCURY_BEACON,
     STAFF_CREDIT_VENUS_BEACON,
     STAFF_CREDIT_JUPITER_BEACON,
-    STAFF_CREDIT_BEAMS_MEET // the four beams over Mt. Aleph, then the summit
+    // The four beams over Mt. Aleph, then the summit.
+    STAFF_CREDIT_BEAMS_MEET
 } STAFF_CREDIT_ENTRANCE;
 
 // mnCreditsRun's mode for the scrolling credits from the given page (mode 1 is the title's slide
@@ -603,7 +606,7 @@ Sint32 scInit(void)
     state                  = RamHeapSlots->fieldState;
     state->transition      = 0;
     state->transitionFrame = 16;
-    syWait(1);
+    sySynch(1);
     fdCameraSetSpeed(8);
     fdScriptClearFlag(FLAG_SHOW_AREA_NAME);
     scWorldMapStartPlacedActors();
@@ -656,8 +659,7 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/tile_sprite_reset.h"
-
+#include "shared/tile_sprite_reset.c"
 #include "shared/world_map_objects.c"
 
 // The ship's flicker and its sparks while it powers up (flight mode 1).
@@ -714,12 +716,12 @@ void scActorSetFlightMode(ACTOR *actor, Sint32 mode)
     }
 }
 
-#include "shared/ship_take_flight.h"
+#include "shared/ship_take_flight.c"
 
 // Unused: the leader's ship lands, plain again.
 UNUSED void scStaffCreditEndFlight(void)
 {
-    scActorSetFlightMode(fdActorGet(syFieldPartyGetLeaderActor()), SHIP_LANDED);
+    scActorSetFlightMode(fdActorGet(scFieldPartyGetLeaderActor()), SHIP_LANDED);
 }
 
 // The copy of the world map's scWorldMapUpdateTransitionBlend, which
@@ -739,7 +741,7 @@ void scStaffCreditUpdateTransitionBlend(void)
     }
 }
 
-#include "shared/camera_jitter.h"
+#include "shared/camera_jitter.c"
 
 // Unused: the copy of the world map's scWorldMapPlayLighthouseTransition, the view of a lighthouse
 // lit, which the credits never call.
@@ -747,7 +749,7 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 mode)
 {
     Uint8 *buf;
 
-    syWait(1);
+    sySynch(1);
     fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
     FieldStateWork->transition                                        = 0;
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
@@ -786,44 +788,44 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 mode)
     }
     sySetTickEvent(scStaffCreditUpdateTransitionBlend, EVENT_PASS_TICK);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_GLITTER);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 14);
     PUSH_PICTURE(6);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 13);
     PUSH_PICTURE(5);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 12);
     PUSH_PICTURE(4);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 11);
     PUSH_PICTURE(3);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 10);
     PUSH_PICTURE(2);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 9);
     PUSH_PICTURE(1);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 8);
     PUSH_PICTURE(0);
-    syFieldScriptWait(140);
+    scFieldScriptWait(140);
     PUSH_PICTURE(1);
-    syFieldScriptWait(4);
+    scFieldScriptWait(4);
     PUSH_PICTURE(2);
-    syFieldScriptWait(4);
+    scFieldScriptWait(4);
     PUSH_PICTURE(3);
-    syFieldScriptWait(4);
+    scFieldScriptWait(4);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 9);
     PUSH_PICTURE(4);
-    syFieldScriptWait(4);
+    scFieldScriptWait(4);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 10);
     PUSH_PICTURE(5);
-    syFieldScriptWait(4);
+    scFieldScriptWait(4);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 11);
     PUSH_PICTURE(6);
-    syFieldScriptWait(4);
+    scFieldScriptWait(4);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 12);
     PUSH_PICTURE(7);
     if (mode == 1)
@@ -831,14 +833,14 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 mode)
         fdMapGridSetShake(2, 2, 1);
         fdScriptPlaySound(SE_RUMBLE);
         StaffCreditTransitionBlend = BLEND_ALPHA(0, 13);
-        syFieldScriptWait(4);
+        scFieldScriptWait(4);
         StaffCreditTransitionBlend = BLEND_ALPHA(0, 14);
-        syFieldScriptWait(4);
+        scFieldScriptWait(4);
         StaffCreditTransitionBlend = BLEND_ALPHA(0, 15);
-        syFieldScriptWait(4);
+        scFieldScriptWait(4);
         StaffCreditTransitionBlend = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
-        syFieldScriptWait(45);
-        syFieldCloseEvent(scStaffCreditUpdateTransitionBlend);
+        scFieldScriptWait(45);
+        scFieldCloseEvent(scStaffCreditUpdateTransitionBlend);
         syPrintClear();
         scQueueIOWrite16((Uint32)&REG_BLDALPHA, StaffCreditTransitionBlend);
         scQueueIOWrite16((Uint32)&REG_BLDCNT, 0);
@@ -846,14 +848,14 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 mode)
     else
     {
         StaffCreditTransitionBlend = BLEND_ALPHA(0, 13);
-        syFieldScriptWait(4);
+        scFieldScriptWait(4);
         StaffCreditTransitionBlend = BLEND_ALPHA(0, 14);
-        syFieldScriptWait(4);
+        scFieldScriptWait(4);
         StaffCreditTransitionBlend = BLEND_ALPHA(0, 15);
-        syFieldScriptWait(4);
+        scFieldScriptWait(4);
         StaffCreditTransitionBlend = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
-        syFieldScriptWait(45);
-        syFieldCloseEvent(scStaffCreditUpdateTransitionBlend);
+        scFieldScriptWait(45);
+        scFieldCloseEvent(scStaffCreditUpdateTransitionBlend);
         syPrintClear();
         scQueueIOWrite16((Uint32)&REG_BLDALPHA, StaffCreditTransitionBlend);
         scQueueIOWrite16((Uint32)&REG_BLDCNT, 0);
@@ -891,11 +893,9 @@ void scActorAnimateAndEmit(ACTOR *actor)
         scStaffCreditSpawnGrowingPair(actor);
 }
 
-#include "shared/actor_animate.h"
-
-#include "shared/actor_grow_up.h"
-
-#include "shared/actor_grow_down.h"
+#include "shared/actor_animate.c"
+#include "shared/actor_grow_up.c"
+#include "shared/actor_grow_down.c"
 
 // Adds a pair of sparks under an actor, one growing and one shrinking.
 void scStaffCreditSpawnGrowingPair(ACTOR *parent)

@@ -30,4 +30,7 @@ void   btEffectEndElementStreaksStub(void);
 // word: mode << 4 | flags.
 Sint32 btEffectLoadBlitterStub(Sint32 slot, Sint32 modeAndFlags);
 
+// The Doom Dragon's opening: the screen shatters over the Serpent's stars.
+void   btEffectRunShatteringOpeningStub(struct BATTLE_PRESENTATION_STATE *state);
+
 #endif

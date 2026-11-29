@@ -371,12 +371,10 @@ void btActionOrderSort(BATTLE_ACTION *entries, Sint32 count)
 // consoles agree, and the parent's seed for the turn.
 typedef struct BATTLE_LINK_HEADER
 {
-    Sint32 count; // actions that follow the header
-    // the parent's next gmBattleRandomStub; the child checks its own
-    Sint32 check;
-    Sint32 seed; // the parent's RandomSeed, the turn's battle seed
-    // padding; a header packet carries only the first 20 bytes
-    Uint8  unused[28];
+    Sint32 count;      // actions that follow the header
+    Sint32 check;      // the parent's next gmBattleRandomStub; the child checks its own
+    Sint32 seed;       // the parent's RandWork, the turn's battle seed
+    Uint8  unused[28]; // padding; a header packet carries only the first 20 bytes
 } BATTLE_LINK_HEADER;
 
 // The link sends in packets of 20 bytes (the header is one), and a transfer may take 300 ticks.
@@ -539,7 +537,7 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION *actions, Sint32 count)
             header->count = count;
             header->check = gmBattleRandomStub();
             IRQ_LOCK(saved);
-            SET_RANDOM_SEED(header->seed = RandomSeed);
+            SET_RANDOM_SEED(header->seed = RandWork);
             IRQ_UNLOCK(saved);
             if (btLinkBattleSendActions() < 0 || btLinkBattleReceiveActions() < 0)
                 goto fail;

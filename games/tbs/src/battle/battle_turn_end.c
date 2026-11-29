@@ -66,7 +66,6 @@ Bool btUnitCountDownAttackStage(Sint32 unitId)
     Sint32 name(Sint32 unitId)                                                                     \
     {                                                                                              \
         UNIT *unit = gmUnitGetStub(unitId);                                                        \
-                                                                                                   \
         if (unit->counter != 0)                                                                    \
         {                                                                                          \
             unit->counter--;                                                                       \

@@ -53,6 +53,7 @@ extern Sint8       MenuTopEntryPositionByCommand[];
 extern const Uint8 StatusMenuLevelLetterString[];
 // Moves the 32 entry icons off screen before a screen lays them out again.
 void               mnHideEntryIcons(void);
+struct ABILITY_DEFINITION;
 
 struct WINDOW;
 struct WINDOW_SPR;
@@ -198,13 +199,14 @@ void mnEndingImageStart(void);
 // the heap (the fill word marks the second block's tiles), and queues the resource's 128-colour
 // palette. Then it copies the map at position into the tilemap (CopyScrollMap), flips the block and
 // restarts the fade-in counter.
-void mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos);
+void   mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos);
 // Sets the row the ending's scrolling image moves to, in pixels from its top, at most
 // EndingImageSpeed a tick.
-void mnEndingImageSetTargetRow(Uint16 row);
+void   mnEndingImageSetTargetRow(Uint16 row);
 // Waits, for at most 300 ticks, until the scroll reaches its row.
-void mnEndingImageWaitForScroll(void);
-// Moves the top strip's eight sprites to y 120 when `enable` is set, and to y 0 otherwise.
-void mnEndingImageLowerTopStrip(Sint32 enable);
+void   mnEndingImageWaitForScroll(void);
+// Moves the top strip's eight sprites to y 120 when enable is set, and to y 0 otherwise.
+void   mnEndingImageLowerTopStrip(Sint32 enable);
+Sint32 mnBattleClassifyEntryKind(const struct ABILITY_DEFINITION *entry);
 
 #endif

@@ -29,7 +29,8 @@ typedef struct MERCURY_LIGHTHOUSE_LIGHTS
 {
     // The leader's lights, 0 to 3: the heart gives three and each hop into the pool spends one.
     Sint32        levels;
-    Sint32        poolBehavior; // the pool's metatile behavior, the floor's region
+    // The pool's metatile behavior, the floor's region.
+    Sint32        poolBehavior;
     // Ticks to the next ripple in METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER, 10 to 39; a hop
     // zeroes it.
     Sint32        rippleTimer;
@@ -37,7 +38,8 @@ typedef struct MERCURY_LIGHTHOUSE_LIGHTS
     // back.
     FIXED         targetX;
     FIXED         targetZ;
-    struct ACTOR *pillar; // the column of light over the leader, or null
+    // The column of light over the leader, or null.
+    struct ACTOR *pillar;
     // The light holding the leader up where they landed in the pool, or null.
     struct ACTOR *stepEffect;
 } MERCURY_LIGHTHOUSE_LIGHTS;

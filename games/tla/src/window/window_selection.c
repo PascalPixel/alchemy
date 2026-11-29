@@ -51,11 +51,9 @@ void   mnSelectionMenuSetupIcon(Uint32 kind, Sint32 base, SELECTION_NODE *node, 
 Uint32 mnConfirmSelection(SELECTION_MENU_STATE *screen);
 void   mnPartyStatusOpenAndWait(void);
 
-extern const Uint8 MenuAnimatedCursorTiles[];
-
 // Allocates and resets the selection screen: the row of icons the player picks from, with arrows at
 // each end and a pointing hand over the chosen target, whose picture takes a VRAM cache entry.
-void               mnSelectionMenuCreate(void)
+void   mnSelectionMenuCreate(void)
 {
     SELECTION_MENU_STATE *screen;
     SELECTION_SPR        *visual;
@@ -246,11 +244,9 @@ void mnSelectionMenuStopDrawing(void)
     syCloseEvent(mnSelectionMenuDraw);
 }
 
-extern const Sint8 MenuCursorBobOffsets[];
-
 // The selection screen's per-tick event: slides and draws the row of icons, the large icon over the
 // chosen one, the end arrows, the icons already chosen and the pointing hand.
-void               mnSelectionMenuDraw(void)
+void mnSelectionMenuDraw(void)
 {
     SELECTION_MENU_STATE *state       = RamHeapSlots->selectionMenu;
     SELECTION_SPR        *cursorEntry = &state->records[SELECTION_RECORD_HAND].sprite;
@@ -359,7 +355,7 @@ void               mnSelectionMenuDraw(void)
         // A 32x32 sprite over the icon, bobbing by half the hand's bob; while it zooms in, its
         // double-size area moves it 16 pixels up and left.
         largeSprite->x        = node->x - 4;
-        largeSprite->y        = node->y + (MenuCursorBobOffsets[(FrameCount >> 1) & 15] >> 1) - 4;
+        largeSprite->y        = node->y + (MenuCursorBobOffsets[(IntCount >> 1) & 15] >> 1) - 4;
         if (largeIcon->scale != largeIcon->scaleEnd)
         {
             state->transform.scaleX  = largeIcon->scale;
@@ -431,7 +427,7 @@ void               mnSelectionMenuDraw(void)
     {
         place = (Sint32)MenuAnimatedCursorTiles;
         {
-            void *src         = (void *)(place + ((FrameCount >> 2) & 15) * HAND_FRAME_BYTES);
+            void *src         = (void *)(place + ((IntCount >> 2) & 15) * HAND_FRAME_BYTES);
 
             cursorEntry->tile = syVRAMCacheLoad(cursor->slot, HAND_FRAME_BYTES, src);
         }
@@ -458,7 +454,7 @@ void               mnSelectionMenuDraw(void)
                 cursor->y = cursor->targetY;
             }
         }
-        cursorEntry->y = cursor->y + MenuCursorBobOffsets[(FrameCount >> 2) & 15] - 32;
+        cursorEntry->y = cursor->y + MenuCursorBobOffsets[(IntCount >> 2) & 15] - 32;
         cursorEntry->x = cursor->x - 4;
         if (syGameFlagGet(FLAG_IN_BATTLE) != 0)
         {
@@ -484,7 +480,7 @@ extern Uint8 MenuCursorActorTiles[], MenuCursorLeftActorTiles[];
 // and is the nudge in pixels.
 void         mnSelectionMenuDrawArrow(SELECTION_MENU_STATE *state, Sint32 side)
 {
-    Uint32         animationStep = (FrameCount >> 2) & 7;
+    Uint32         animationStep = (IntCount >> 2) & 7;
     SELECTION_SPR *arrow;
     const Uint8   *arrowTiles;
     const Uint8   *tmp;

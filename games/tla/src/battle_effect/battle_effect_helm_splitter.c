@@ -1,14 +1,18 @@
 // Helm Splitter. Part of battle_effect.c.
 
 #define HELM_SPLITTER_TICKS          70
-#define HELM_SPLITTER_LEAP_TICKS     16 // the user's leap at the target
-#define HELM_SPLITTER_STRIKE_TICK    18 // the swirl strikes the target
+// The user's leap at the target.
+#define HELM_SPLITTER_LEAP_TICKS     16
+// The swirl strikes the target.
+#define HELM_SPLITTER_STRIKE_TICK    18
 // FireSwirlSheet's bytes; the sparks' pictures, PinkStarSheet's stars or SkullSheet's skulls,
 // follow them.
 #define HELM_SPLITTER_SWIRL_BYTES    16000
 #define HELM_SPLITTER_SPARK_PICTURES HELM_SPLITTER_SWIRL_BYTES
-#define HELM_SPLITTER_SPARKS         16 // sparks the strike scatters, a variant
-#define HELM_SPLITTER_SPARK_SLOTS    64 // spark slots moved and drawn
+// Sparks the strike scatters, a variant.
+#define HELM_SPLITTER_SPARKS         16
+// Spark slots moved and drawn.
+#define HELM_SPLITTER_SPARK_SLOTS    64
 // The side of each of PinkStarSheet's six square stars.
 #define HELM_SPLITTER_STAR_SIZE      16
 #define HELM_SPLITTER_STARS          6

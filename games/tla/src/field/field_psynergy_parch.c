@@ -32,8 +32,7 @@ typedef enum PARCH_RESULT
 {
     PARCH_NOTHING = 0, // no water: the disc swells and shrinks
     PARCH_WATER   = 1, // water with no Parch script: steam rises from it
-    // A puddle, or water with a Parch script: it dries up in a white flash.
-    PARCH_DRIES   = 2
+    PARCH_DRIES   = 2  // A puddle, or water with a Parch script: it dries up in a white flash
 } PARCH_RESULT;
 
 // The stages of Parch's disc, which differ by what it finds (PARCH_RESULT). Every result starts
@@ -261,7 +260,7 @@ loaded:
             blue += add;
             if (blue > RGB_LEVEL_MAX)
                 blue = RGB_LEVEL_MAX;
-            syIOWrite16(RGB(red, green, blue), &OBJ_PLTT[OBJ_PLTT_SIZE / 2 - 1 - i]);
+            IO_WRITE16(RGB(red, green, blue), &OBJ_PLTT[OBJ_PLTT_SIZE / 2 - 1 - i]);
         }
         if (fade != -1 && fade <= 126)
             fade++;

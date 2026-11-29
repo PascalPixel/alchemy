@@ -126,7 +126,7 @@ void dbPsynergyTest2ScatterRocks(Sint32 id)
 
     dbPsynergyTest2StartRocks();
     dbPsynergyTest2SpawnRocks(actor->x.fixed, actor->y.fixed, actor->z.fixed, 20);
-    syWait(20);
+    sySynch(20);
     dbPsynergyTest2EndRocks();
 }
 
@@ -274,11 +274,11 @@ void dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
             rock->x       = x;
             rock->y       = y;
             rock->z       = z;
-            syFieldVectorAddPolarOffsetFX((syRandom() << 3) + toFIXED(8), angle, &rock->x);
+            scFieldVectorAddPolarOffsetFX((syRandom() << 3) + toFIXED(8), angle, &rock->x);
             rock->velocityX = 0;
             rock->velocityY = toFIXED(5);
             rock->velocityZ = 0;
-            syFieldVectorAddPolarOffsetFX((syRandom() << 1) + toFIXED(2), angle, &rock->velocityX);
+            scFieldVectorAddPolarOffsetFX((syRandom() << 1) + toFIXED(2), angle, &rock->velocityX);
             state->next++;
             state->next &= ROCK_COUNT - 1;
             i--;
@@ -314,7 +314,7 @@ void dbPsynergyTest2StartRocks(void)
         rock++;
     }
     state->next = 0;
-    syFieldSetTickEvent(dbPsynergyTest2UpdateRocks, EVENT_PASS_TICK);
+    scFieldSetTickEvent(dbPsynergyTest2UpdateRocks, EVENT_PASS_TICK);
 }
 
 // Stops the rocks and frees their tiles and state.
@@ -322,7 +322,7 @@ void dbPsynergyTest2EndRocks(void)
 {
     ROCK_PARTICLE_STATE *state = RamHeapSlots->menuState;
 
-    syFieldCloseEvent(dbPsynergyTest2UpdateRocks);
+    scFieldCloseEvent(dbPsynergyTest2UpdateRocks);
     syVRAMCacheFreeEntry(state->resource);
     syHeapSlotRelease(HEAP_SLOT_MENU);
 }
@@ -352,7 +352,7 @@ UNUSED void dbPsynergyTest2GrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z
     {
         while (actor->scaleX < toFIXED(1))
         {
-            syWait(1);
+            sySynch(1);
             scale          = actor->scaleX;
             scale         += toFIXED(0.02);
             actor->scaleX  = scale;
@@ -375,7 +375,7 @@ UNUSED void dbPsynergyTest2DropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z
         actor->y.fixed     = toFIXED(32);
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         actor->gravity     = toFIXED(0.09);
-        syWait(50);
+        sySynch(50);
     }
 }
 
@@ -406,7 +406,7 @@ UNUSED void dbPsynergyTest2RaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 
             actor->scaleY    = toFIXED(2) / 5;
             while (actor->scaleX < toFIXED(1))
             {
-                syWait(1);
+                sySynch(1);
                 scale          = actor->scaleX + toFIXED(0.02);
                 actor->facing += FACING_STEP;
                 actor->scaleX  = scale;

@@ -1037,7 +1037,7 @@ static void scAltinBeastSpewWater(void)
     ACTOR *drop;
     if ((TickCount & 3) == 0)
     {
-        drop = ((ACTOR *)syFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(64), 0, toFIXED(400)));
+        drop = ((ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(64), 0, toFIXED(400)));
         if (drop != NULL)
         {
             drop->timer                       = SPEW_LIFETIME;

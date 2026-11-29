@@ -37,25 +37,35 @@ typedef enum BATTLE_ACTION_FAILURE
 // One action, as btActionRunBuild lays it out for btAbilityApplyToTarget to apply target by target.
 typedef struct BATTLE_ACTION_RUN
 {
-    Uint8  unitId;                            // the acting unit
-    Sint8  targetCount;                       // targets in targetIds
-    Uint8  targetIds[BATTLE_TARGET_CAPACITY]; // in battlefield order
+    // The acting unit.
+    Uint8  unitId;
+    // Targets in targetIds.
+    Sint8  targetCount;
+    // In battlefield order.
+    Uint8  targetIds[BATTLE_TARGET_CAPACITY];
     // Each target's place relative to the aimed one: negative to one side.
     Sint8  targetOffset[BATTLE_TARGET_CAPACITY];
     // The damage multiplier: 0 a miss, 1 a blow, 2 or 3 a double or triple.
     Sint8  targetMultiplier[BATTLE_TARGET_CAPACITY];
-    Sint8  targetCritical[BATTLE_TARGET_CAPACITY]; // BATTLE_CRITICAL
-    Sint8  targetHit[BATTLE_TARGET_CAPACITY];      // 1, 0 or HIT_NOT_ROLLED
-    Sint16 command;                                // BATTLE_COMMAND
-    Uint8  padding[2];                             // up to the word abilityId starts on
+    // BATTLE_CRITICAL.
+    Sint8  targetCritical[BATTLE_TARGET_CAPACITY];
+    // 1, 0 or HIT_NOT_ROLLED.
+    Sint8  targetHit[BATTLE_TARGET_CAPACITY];
+    // BATTLE_COMMAND.
+    Sint16 command;
+    // Up to the word abilityId starts on.
+    Uint8  padding[2];
     Sint32 abilityId;
-    Sint32 element;                                // ELEMENT
-    Sint32 staging;                                // BATTLE_STAGING: how the action is shown
+    // ELEMENT.
+    Sint32 element;
+    // BATTLE_STAGING: how the action is shown.
+    Sint32 staging;
     // The effect word: how it is staged (STAGING_ in battle_internal.h). bits: 19 view reversed |
     // 18 view across | 17 other side | 16 on downed | 15 large effect | 14 by id range | 13..12
     // variant | 11..0 effect kind
     Uint32 battleEffect;
-    Sint32 failure; // BATTLE_ACTION_FAILURE
+    // BATTLE_ACTION_FAILURE.
+    Sint32 failure;
     // The damage the evil spirit deals a haunted unit at the end of its action.
     Uint32 hauntDamage;
 } BATTLE_ACTION_RUN;

@@ -146,9 +146,6 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode);
 // Moves a Djinni from owner to recipient, set or on standby as it was; returns -1 when it cannot.
 Sint32 gmDjinnTransferStub(Sint32 owner, Sint32 element, Sint32 index, Sint32 recipient);
 
-Uint32 gmDjinnPutOnStandbyStub(Sint32 owner, Sint32 element, Sint32 index);
-Sint32 gmDjinnRecoveryAddStandbyStub(Sint32 owner, Sint32 element, Sint32 index);
-
 void   mnDjinnMenuBuildLists(DJINN_MENU_BACKDROP *backdrop);
 
 // Finds the moved Djinni in the list and puts the cursor on it.
@@ -158,7 +155,6 @@ void   mnDjinnMenuBuildLists(DJINN_MENU_BACKDROP *backdrop);
         Sint32 column;                                                                             \
         Sint32 found;                                                                              \
         Uint8  entry;                                                                              \
-                                                                                                   \
         column = (Uint16)((Uint32)(menu)->selection[1] % DJINN_CURSOR_ROW_STRIDE);                 \
         found  = 0;                                                                                \
         entry  = (menu)->pairEntries[0];                                                           \
@@ -490,10 +486,6 @@ void mnDjinnMenuAdjustPalettes(Sint32 brightnessDelta)
         }
     }
 }
-
-// Copies the window font's ten digit tiles twice into tiles, the first copy with colour 1 drawn as
-// colour 10.
-void mnGraphicsExpandVRAMTilesByColorTableStub(void *tiles);
 
 // Opens the Djinn menu's backdrop screen: saves the tiles and palettes it covers, draws the
 // backdrop, lists the party's Djinn (mnDjinnMenuBuildLists), then makes the list's cursor and the
@@ -856,15 +848,11 @@ void mnWindowSetInteriorRectPalette(
     mnWindowSetRectPalette(panel->x + x + 1, panel->y + y + 1, width, height, palette);
 }
 
-// Builds a message's render entries and queues them in window; returns 0 when the message is empty
-// or there is no window.
-MESSAGE *mnMessageOpenDecodedStub(void *window, Sint32 msg);
-
 // The Djinn menu's help, opened by Select on the first chooser: a list of seven topics (Djinn, Set,
 // Standby, Summon, Recovery, Class, Psynergy) with the chosen one's text typed beside it. The d-pad
 // moves through the topics, and A moves on once the text has finished. Returns DJINN_RESULT_BACK
 // for B or Select, back to the list, or DJINN_RESULT_START for Start, which closes the Djinn menu.
-Sint32   mnDjinnMenuShowHelp(void)
+Sint32 mnDjinnMenuShowHelp(void)
 {
     WINDOW           *helpWindow;
     WINDOW           *statusWindow;
@@ -1229,7 +1217,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 mnDjinnFiguresReplaceSlot(mode, element, animation);
             }
             window = menu->statusWindow;
-            unit   = syUnitGet(menu->members[memberColumn]);
+            unit   = gmUnitGet(menu->members[memberColumn]);
             mnWindowSpriteRedrawSavedRectStub(window);
             mnTextDrawStringAtOffsetStub(unit->name, window, 0, 0);
             mnTextDrawMessageAsTilesStub(unit->classId + (Sint32)MsgClassName, window, 0, 8);
@@ -1776,7 +1764,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
 // every element's, each entry with its party member.
 Sint32 mnDjinnListUnitEntries(Uint16 *entriesOut, Sint32 memberId, Sint32 element)
 {
-    UNIT  *unit  = syUnitGet(memberId);
+    UNIT  *unit  = gmUnitGet(memberId);
     Sint32 count = 0;
     Sint32 elementIndex;
     Sint32 djinnIndex;
@@ -1939,7 +1927,7 @@ Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
     Uint16            actions[48];
     DJINN_MENU_STATE *menu;
 
-    unit         = syUnitGet(memberId);
+    unit         = gmUnitGet(memberId);
     menu         = RamHeapSlots->menuState;
     giveElement  = menu->pairElement[removePairSlot];
     giveIndex    = menu->pairIndex[removePairSlot];
@@ -2025,7 +2013,7 @@ Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
     }
 
     gmUnitCalculateStub(memberId);
-    unit = syUnitGet(memberId);
+    unit = gmUnitGet(memberId);
 
     if (page == 0)
     {

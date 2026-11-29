@@ -21,14 +21,9 @@ SongTable:
 	song SongMusColosseum, 1
 	song SongMusTryYourLuck, 1
 	song SongMusTolbi, 1
+	.rept 8
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongMusSilence, 1
 	song SongMusSolSanctum, 1
 	song SongMusForestTheme, 1
@@ -41,25 +36,16 @@ SongTable:
 	song SongMusDungeon, 1
 	song SongMusTheSleepingTreasureOfAltmillerCave, 1
 	song SongMusBabisTheme, 1
+	.rept 9
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongMusUnused, 1
 	song SongMusSetSailOnTheKaragolSea, 1
 	song SongMusALongJourney, 1
 	song SongMusVenusLighthouse, 1
+	.rept 6
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongMusBattle, 1
 	song SongMusSwornEnemiesStandInYourWay, 1
 	song SongMusBattlingAPowerfulFoe, 1
@@ -106,10 +92,9 @@ SongTable:
 	song SongMusSuperLucky, 0
 	song SoundEmptySong, 0
 	song SongMusUnusedSilenceJingle, 0
+	.rept 4
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongSeBell, 7
 	song SongSeShopPurchase, 2
 	song SongSeShopSell, 2
@@ -304,10 +289,9 @@ SongTable:
 	song SongSeTakeFlight, 3
 	song SongSeEruptionColumns, 2
 	song SongSeUnusedEruptionColumnsLow, 2
+	.rept 4
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongSeStopExitSe, 5
 	song SoundEmptySong, 0
 	song SongSeTolbiSpringToss, 3

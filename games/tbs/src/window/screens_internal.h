@@ -7,18 +7,25 @@
 
 #include "ability_ids.h"
 #include "enemy_ids.h"
+#include "fixed_math.h"
 #include "flags.h"
 #include "macros.h"
 #include "resource_ids.h"
+#include "static_assert.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "field/mode_stubs.h"
 #include "field/script.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "field/particle.h"
+#include "field/stubs.h"
+#include "game/stubs.h"
 #include "graphics/display_transition.h"
 #include "graphics/graphics.h"
-#include "menu/item_menu.h"
-#include "system/bup.h"
+#include "menu/menu.h"
+#include "shop/stubs.h"
+#include "text/msg_ids.h"
 #include "window/battle_status.h"
 #include "window/djinn_preview.h"
 #include "window/glyph_arm.h"
@@ -196,8 +203,7 @@ enum
 typedef enum COMMAND_ROW_MODE
 {
     COMMAND_ROW_PARTY  = 0, // the start of a turn: Fight, Flee and Status
-    // a party member's commands; any mode but 0 is this row
-    COMMAND_ROW_MEMBER = 1
+    COMMAND_ROW_MEMBER = 1  // a party member's commands; any mode but 0 is this row
 } COMMAND_ROW_MODE;
 
 // What mnBattleTargetRunSelection shows on a party member for the action being aimed
@@ -205,8 +211,10 @@ typedef enum COMMAND_ROW_MODE
 typedef enum BATTLE_TARGET_HINT
 {
     TARGET_HINT_NONE        = 0,
-    TARGET_HINT_HP          = 1, // heals HP: the party member's HP
-    TARGET_HINT_PP          = 2, // restores PP: the party member's PP
+    // Heals HP: the party member's HP.
+    TARGET_HINT_HP          = 1,
+    // Restores PP: the party member's PP.
+    TARGET_HINT_PP          = 2,
     // Cures poison (ABILITY_EFFECT_CURE_POISON): starts on a poisoned party member.
     TARGET_HINT_CURE_POISON = 3,
     // Cures what Restore cures (ABILITY_EFFECT_RESTORE): starts on a party member who has one of
@@ -217,10 +225,11 @@ typedef enum BATTLE_TARGET_HINT
     // Cures Restore's statuses, poison and the evil spirit, as Tonic does
     // (ABILITY_EFFECT_CURE_ALL).
     TARGET_HINT_CURE_ALL    = 6,
-    TARGET_HINT_SET_DJINNI  = 7 // setting a Djinni: "Set Djinni"
+    // Setting a Djinni: "Set Djinni".
+    TARGET_HINT_SET_DJINNI  = 7
 } BATTLE_TARGET_HINT;
 
-#define BATTLE_OK 0x80          // ABILITY_DEFINITION.flags: usable in battle
+#define BATTLE_OK 0x80 // ABILITY_DEFINITION.flags: usable in battle
 
 // Whether a party member can use an item in battle (mnItemCheckBattleUse).
 typedef enum BATTLE_ITEM_USE
@@ -232,6 +241,26 @@ typedef enum BATTLE_ITEM_USE
     // "Cannot be used during battle.": its action lacks ABILITY_USABLE_IN_BATTLE.
     BATTLE_ITEM_NOT_IN_BATTLE = 2
 } BATTLE_ITEM_USE;
+
+// The menus' state (heap slot HEAP_SLOT_MENU) as the file list reads it: the party row and the four
+// Djinn sprites of the file under the cursor.
+typedef struct FILE_LIST_STATE
+{
+    Uint8       menuScreens[276];    // the windows and lists before the party row
+    struct SPR *partyMemberIcons[8]; // up to four party sprites, null for none; room for eight
+    Sint16      partyMemberX[8];     // pixels
+    Sint16      partyMemberY[8];     // pixels
+    FIXED       partyMemberScale[8]; // 16.16 fixed point, toFIXED(1) full size
+    Uint8       betweenRows[176];    // menu fields between the party row and the Djinn row
+    struct SPR *figures[4];          // the four Djinn sprites, one per element
+    Sint16      figureX[4];          // pixels
+    Sint16      figureY[4];          // pixels
+} FILE_LIST_STATE;
+
+STATIC_ASSERT(offsetof(FILE_LIST_STATE, partyMemberIcons) == 276);
+STATIC_ASSERT(offsetof(FILE_LIST_STATE, figures) == 548);
+STATIC_ASSERT(offsetof(FILE_LIST_STATE, figureX) == 564);
+STATIC_ASSERT(offsetof(FILE_LIST_STATE, figureY) == 572);
 
 // What mnSaveScanFileSummaries adds to its count of files when every file is cleared (its sendFlag
 // set by saving at the game's end).

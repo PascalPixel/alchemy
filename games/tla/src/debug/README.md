@@ -11,9 +11,8 @@ behind one global byte, `DebugMode`. Inside `system/system_start_up.c`,
 on.
 
 The two tables below map every `DebugMode` button shortcut across the engine and
-walk through the five debug overlays stored here. For step-by-step instructions
-on enabling debug mode and editing the game, see
-[Debugging & Modding](../../../../docs/tla/modding.md).
+walk through the five debug overlays stored here. For an overview of how
+`DebugMode` is gated, see [Debug Mode](../../../../docs/tla/debug.md).
 
 ## `DebugMode` shortcuts and tools
 
@@ -22,18 +21,18 @@ on enabling debug mode and editing the game, see
 When `DebugMode` is non-zero, the retail engine unlocks these shortcuts (grep
 `games/tla/src/` for `DebugMode` to see every hook):
 
-| Input or flag                                     | Where it lives                                       | Effect                                                                                                          |
-| ------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `Start + B` (field)                               | `window/` (`mnDebugSceneSelectRun`)                  | Open the 325-scene selector (`DELY00`, `WORLD`, `SHOPTEST`, ...) and warp directly there                        |
-| `Start + L` (field)                               | `field/` (`fdPaletteEditorRun`)                      | Open the live hardware palette editor                                                                           |
-| `Select + B` (field)                              | `window/` (`mnDebugFlagEditorRun`)                   | Open the 4,096-flag grid editor                                                                                 |
-| Hold `L` while walking                            | `field/field_player_control.c`                       | Walk through walls                                                                                              |
-| `Start + Select`                                  | `system/system_frame.c`                              | Freeze and single-tick step (`DebugPaused`: `A`, `B`, `Select`, or the D-pad steps 1 tick, and `Start` resumes) |
-| `R` or `L` during cutscenes                       | `field/field_mode_script.c`                          | Fast-forward `fdScriptWait` (`R` on, `L` off)                                                                   |
-| Hold `R` in battle (`FLAG_DEBUG_BATTLE_KEYS`)     | `battle/battle_action.c`                             | Instant battle victory (`R + Select` defeats the party)                                                         |
-| Hold `Start` + Status in battle                   | `window/screens_battle_party_commands.c`             | Inspect enemy Status screens                                                                                    |
-| `FLAG_DEBUG_STEPS_OFF`, or `FLAG_FAST_WALK` + `B` | `field/`                                             | Disable random encounters, or move at fast-walk speed                                                           |
-| Pause menu and 4 hidden boot starts               | `window/screens_pause_menu.c`, `game/main_routine.c` | Adds `Rough menu`, `Debug menu`, `Restart quest`, and 4 hidden `gmMainRoutineRun` starts                        |
+| Input or flag                                     | Where it lives                                         | Effect                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `Start + B` (field)                               | `window/` (`mnDebugSceneSelectRun`)                    | Open the 325-scene selector (`DELY00`, `WORLD`, `SHOPTEST`, ...) and warp directly there                        |
+| `Start + L` (field)                               | `field/` (`fdPaletteEditorRun`)                        | Open the live hardware palette editor                                                                           |
+| `Select + B` (field)                              | `window/` (`mnDebugFlagEditorRun`)                     | Open the 4,096-flag grid editor                                                                                 |
+| Hold `L` while walking                            | `field/field_player_control.c`                         | Walk through walls                                                                                              |
+| `Start + Select`                                  | `system/system_frame.c`                                | Freeze and single-tick step (`DebugPaused`: `A`, `B`, `Select`, or the D-pad steps 1 tick, and `Start` resumes) |
+| `R` or `L` during cutscenes                       | `field/field_mode_script.c`                            | Fast-forward `fdScriptWait` (`R` on, `L` off)                                                                   |
+| Hold `R` in battle (`FLAG_DEBUG_BATTLE_KEYS`)     | `battle/battle_action.c`                               | Instant battle victory (`R + Select` defeats the party)                                                         |
+| Hold `Start` + Status in battle                   | `window/screens_battle_party_commands.c`               | Inspect enemy Status screens                                                                                    |
+| `FLAG_DEBUG_STEPS_OFF`, or `FLAG_FAST_WALK` + `B` | `field/`                                               | Disable random encounters, or move at fast-walk speed                                                           |
+| Pause menu and 4 hidden boot starts               | `window/window_settings_menu.c`, `game/main_routine.c` | Adds `Rough menu`, `Debug menu`, `Restart quest`, and 4 hidden `gmMainRoutineRun` starts                        |
 
 ## The five debug overlays (12 test rooms)
 
@@ -42,7 +41,7 @@ The final 12 of TLA's 325 scenes live across five overlays here, each linking
 
 | File                                     | Purpose                                                                                                                                                                                                                                                                                                                                        |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`test_scenes.c`](test_scenes.c)         | Shared by 8 scenes (`TEST0`–`TEST7`). Carries four one-line Djinni scripts (Flint, Fizz, Forge, and Gust), though TLA empties the room's actor placement table so no Djinn spawn. At ~100 lines, it's the cleanest minimal TLA scene overlay to read first.                                                                                    |
+| [`test_scenes.c`](test_scenes.c)         | Shared by 8 scenes (`TEST0`–`TEST7`). Carries four one-line Djinni scripts (Flint, Fizz, Forge, and Gust), though TLA empties the room's actor placement table so no Djinn spawn. At about 120 lines, it's the cleanest minimal TLA scene overlay to read first.                                                                               |
 | [`level.c`](level.c)                     | **Increase item and level.** Inherited directly from the **Japanese** _Broken Seal_, omitting international TBS's extra testers (see [How The Lost Age Evolved from The Broken Seal](../../../../docs/tla/sequel.md#it-grew-from-the-japanese-broken-seal)). Four alternate entrances turn it into rows of NPCs who each speak their own name. |
 | [`shop_test.c`](shop_test.c)             | Test NPCs for shops, an inn, a Sanctum, character naming, Sunshine's Forge, and a party level-up window.                                                                                                                                                                                                                                       |
 | [`psynergy_test.c`](psynergy_test.c)     | Sandbox for TLA's new field Psynergies (4 Scoop spots, Cyclone leaves and warp ring, Pound torch, Parch floor, and Blaze startling Kraden), plus shop, inn, Sanctum, and naming NPCs.                                                                                                                                                          |

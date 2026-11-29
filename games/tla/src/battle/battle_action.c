@@ -88,7 +88,7 @@ typedef enum ACTION_CHANCE
 // it, ACTION_REPORTED when it failed with its message shown, or ACTION_NOTHING_TO_SHOW.
 Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
 {
-    UNIT         *actor  = syUnitGet(request->unitId);
+    UNIT         *actor  = gmUnitGet(request->unitId);
     BATTLE_STATE *battle = (BATTLE_STATE *)RamHeapSlots->battleState;
     Sint32        selectedTargetId;
     Sint32        abilityId;
@@ -153,7 +153,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                                 targetId = battle->enemyIds[place];
                                 if (targetId == BATTLE_UNIT_REMOVED)
                                     continue;
-                                if (!includeDowned && syUnitGet(targetId)->hp == 0)
+                                if (!includeDowned && gmUnitGet(targetId)->hp == 0)
                                     continue;
                                 plan->targetMultiplier[targetCount] = 1;
                                 plan->targetOffset[targetCount]     = place - aimedPlace;
@@ -167,7 +167,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                                 targetId = battle->partyUnits[place];
                                 if (targetId == BATTLE_UNIT_REMOVED)
                                     continue;
-                                if (!includeDowned && syUnitGet(targetId)->hp == 0)
+                                if (!includeDowned && gmUnitGet(targetId)->hp == 0)
                                     continue;
                                 plan->targetMultiplier[targetCount] = 1;
                                 plan->targetOffset[targetCount]     = place - aimedPlace;
@@ -604,7 +604,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
 
     if (abilityId == ABILITY_ATTACK)
     {
-        UNIT *target    = syUnitGet(plan->targetIds[0]);
+        UNIT *target    = gmUnitGet(plan->targetIds[0]);
 
         plan->abilityId = ABILITY_ATTACK;
         plan->element   = gmUnitGetAttackElementStub(request->unitId);

@@ -15,8 +15,8 @@ void fdGroundMaskDrawMarks(void)
 {
     GROUND_MASK_STATE     *state   = HEAP_SLOT_BLOCK(HEAP_SLOT_GROUND_MASK);
     MAP_GRID_SCROLL_STATE *grid    = MapGridState[0];
-    Sint32                 cameraX = (Sint16)FIXEDtoINT(syMapGridScrollStateView(grid)[0]);
-    Sint32                 cameraZ = (Sint16)FIXEDtoINT(syMapGridScrollStateView(grid)[1]);
+    Sint32                 cameraX = (Sint16)FIXEDtoINT(fdMapGridScrollStateView(grid)[0]);
+    Sint32                 cameraZ = (Sint16)FIXEDtoINT(fdMapGridScrollStateView(grid)[1]);
     ANIMATION_SPR_PART    *mark    = state->marks;
     ACTOR                 *actor   = state->actor;
     FIXED                  x;

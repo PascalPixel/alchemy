@@ -194,7 +194,6 @@ METATILE_MARKER_SET ApojiiIslandsMetatileMarkers BSS_DATA;
 extern Uint32                                    WadingSplashScript[];
 extern Uint32                                    RippleScript[];
 
-#include "field/call.h"
 #include "field/field_script.h"
 #include "scene/scene.h"
 #include "scene/ground_effects.h"
@@ -489,7 +488,7 @@ void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
         fdPaletteFadeSetTarget(syRandom() & 0x7fff, 0);
         fdPaletteFadeStartInterpolation(15);
         sySynch(10);
-        Value2((Sint32 (*)())fdPaletteFadeSetTarget, PALETTE_TINT_NONE, 0);
+        fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
         fdPaletteFadeStartInterpolation(10);
         sySynch(10);
     }

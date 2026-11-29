@@ -12,45 +12,37 @@
 // finals day. FLAG_COLOSSO_OVER, set after the third finals match, closes the colosseum until next
 // year.
 //
-// - Colosseum Entrance (SceneIdColosseumEntrance), before the gates,
-//   reached from Tolbi. During the trials the crowd cannot get in. Its
-// people talk of the heats and of the Lucky Guess, a bet on which warrior will win the finals, and
-// Mind Read hears what they hope for. On the finals day
-//       scGetActorPlacements places a second crowd, with Isaac's
-//       companions and four of the colosseum's soldiers, and the cues' flag
-//       conditions give everyone new lines. The scalpers sell seats. The Lucky
-//       Guess man recognizes Isaac and will not let a finalist play, and
-//       FLAG_LUCKY_GUESS_REFUSED_ISAAC remembers that he said so. Stepping
-// toward the gates (scColosseumEntranceCrowdRecognizesIsaac) plays the soldiers' quarrel over the
-// boy Babi picked. They lead the party in. If Isaac will not go, they and his companions talk him
-// round, and Garet leads the way
-//       if he still refuses. The party arrives at the Colosseum's
-//       COLOSSEUM_FROM_COLOSSEUM_ENTRANCE. Once Colosso is over,
-// scColosseumEntranceUpdateEntranceMetatiles changes the layout's metatiles before
-//       the gates, and two people linger to say the colosseum is closed until
-// next year. COLOSSEUM_ENTRANCE_TO_TOLBI leads back to Tolbi.
-// - Colosseum Tunnel (SceneIdColosseumTunnel), the passage from Babi's
-//   Palace (BABI_PALACE_TO_COLOSSEUM_TUNNEL) into the Colosseum. The
-//   Colosseum's end of the tunnel (COLOSSEUM_TUNNEL_FROM_COLOSSEUM and
-//   COLOSSEUM_FROM_COLOSSEUM_TUNNEL) takes the same area name. The tunnel
-// has only its two exits.
-// - Colosseum (SceneIdColosseum), one scene that holds the stands, the trial
-//   grounds, the finals' waiting room and the passages to the finals
-// stages, each an entrance's camera box on it. Every arrival is an entrance of its own, and
-// scColosseumEntranceApplyArrivalState plays the script that
-//       entrance stands for. During the trials the stands' entrances
-//       (COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST,
-//       COLOSSEUM_STANDS_FROM_TRIAL_GROUNDS) alternate with the two trial
-//       scripts (COLOSSEUM_FAILED_TRIAL_FROM_STANDS,
-//       COLOSSEUM_CLEARED_TRIAL_FROM_STANDS), which
-// FLAG_COLOSSO_FAILED_TRIAL_SEEN and FLAG_COLOSSO_CLEARED_TRIAL_SEEN record. On the finals day
-// COLOSSEUM_FROM_COLOSSEUM_ENTRANCE keeps the party's items
-//       (gmInventorySnapshotSave) for Babi's Palace to give back, and the
-// waiting room's line asks whether Isaac is ready (scColosseumEntranceFinalsStart). Each finals
-// stage returns to its own entrance here (COLOSSEUM_FROM_COLOSSEUM_*_MATCH_*).
-// FLAG_COLOSSO_FIRST_MATCH_WON and FLAG_COLOSSO_SECOND_MATCH_WON choose which stage the long
-// passages lead to next. The stages themselves are colosseum_azart_match.c,
-// colosseum_satrage_match.c and colosseum_navampa_match.c.
+// - Colosseum Entrance (SceneIdColosseumEntrance), before the gates, reached from Tolbi. During the
+//   trials the crowd cannot get in. Its people talk of the heats and of the Lucky Guess, a bet on
+//   which warrior will win the finals, and Mind Read hears what they hope for. On the finals day
+//   scGetActorPlacements places a second crowd, with Isaac's companions and four of the
+//   colosseum's soldiers, and the cues' flag conditions give everyone new lines. The scalpers sell
+//   seats. The Lucky Guess man recognizes Isaac and will not let a finalist play, and
+//   FLAG_LUCKY_GUESS_REFUSED_ISAAC remembers that he said so. Stepping toward the gates
+//   (scColosseumEntranceCrowdRecognizesIsaac) plays the soldiers' quarrel over the boy Babi
+//   picked. They lead the party in. If Isaac will not go, they and his companions talk him round,
+//   and Garet leads the way if he still refuses. The party arrives at the Colosseum's
+//   COLOSSEUM_FROM_COLOSSEUM_ENTRANCE. Once Colosso is over, the colosseum's doors are shut
+//   (scColosseumEntranceUpdateEntranceMetatiles), and two people linger to say it is closed until
+//   next year. COLOSSEUM_ENTRANCE_TO_TOLBI leads back to Tolbi.
+// - Colosseum Tunnel (SceneIdColosseumTunnel), the passage from Babi's Palace
+//   (BABI_PALACE_TO_COLOSSEUM_TUNNEL) into the Colosseum. The Colosseum's end of the tunnel
+//   (COLOSSEUM_TUNNEL_FROM_COLOSSEUM and COLOSSEUM_FROM_COLOSSEUM_TUNNEL) takes the same area name.
+//   The tunnel has only its two exits.
+// - Colosseum (SceneIdColosseum), one scene that holds the stands, the trial grounds, the finals'
+//   waiting room and the passages to the finals stages, each an entrance's camera box on it. Every
+//   arrival is an entrance of its own, and scColosseumEntranceApplyArrivalState plays the script
+//   that entrance stands for. During the trials the stands' entrances
+//   (COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST, COLOSSEUM_STANDS_FROM_TRIAL_GROUNDS) alternate with
+//   the two trial scripts (COLOSSEUM_FAILED_TRIAL_FROM_STANDS,
+//   COLOSSEUM_CLEARED_TRIAL_FROM_STANDS), which FLAG_COLOSSO_FAILED_TRIAL_SEEN and
+//   FLAG_COLOSSO_CLEARED_TRIAL_SEEN record. On the finals day COLOSSEUM_FROM_COLOSSEUM_ENTRANCE
+//   keeps the party's items (gmInventorySnapshotSave) for Babi's Palace to give back, and the
+//   waiting room's line asks whether Isaac is ready (scColosseumEntranceFinalsStart). Each finals
+//   stage returns to its own entrance here (COLOSSEUM_FROM_COLOSSEUM_*_MATCH_*).
+//   FLAG_COLOSSO_FIRST_MATCH_WON and FLAG_COLOSSO_SECOND_MATCH_WON choose which stage the long
+//   passages lead to next. The stages themselves are colosseum_azart_match.c,
+//   colosseum_satrage_match.c and colosseum_navampa_match.c.
 //
 // The three scenes share one exit table, a run of exits for each scene. The Colosseum's exits are
 // how its arrivals chain into one another and into the finals stages.
@@ -432,7 +424,8 @@ static void scColosseumEntranceDiscussLuckyGuessSeats(void)
     fdScriptEnd();
 }
 
-// At the Colosseum Entrance, a strongman talks about his bet.
+// At the Colosseum Entrance, a strongman talks about his bet; on the finals day he is a scalper
+// busy with a customer.
 static void scColosseumEntranceDiscussLuckyGuessWinnings(void)
 {
     fdScriptStart();
@@ -444,6 +437,8 @@ static void scColosseumEntranceDiscussLuckyGuessWinnings(void)
         scColosseumEntranceShowMessageAndPause(ACTOR_SCALPER);
         fdActorTurnToFaceEachOther(ACTOR_SCALPER, ACTOR_PARTY_LEADER, 0);
         fdScriptWait(20);
+        // "You want seats?" Yes: "I've got a customer I'm talking to here! Catch me later." No:
+        // "Then, what? You got a problem? I'm busy. I don't need any distractions!"
         fdScriptAskYesNo(ACTOR_SCALPER, 0);
         scColosseumEntranceFaceDirection(ACTOR_SCALPER, FACING_EAST);
     }
@@ -506,12 +501,13 @@ static void scColosseumEntranceOfferLuckyGuess(void)
     fdScriptEnd();
 }
 
-// Azart won't lose to someone who skipped the trials.
+// In the Colosseum's waiting room, Azart, the second-best, won't lose to someone who skipped the
+// trials.
 static void scColosseumEntranceTalkToAzart(void)
 {
-    ACTOR *contestant;
+    ACTOR *azart;
 
-    contestant = fdActorGet(ACTOR_AZART);
+    azart = fdActorGet(ACTOR_AZART);
     fdScriptStart();
     fdActorStop(ACTOR_AZART);
     fdActorTurnToFaceEachOther(ACTOR_AZART, ACTOR_PARTY_LEADER, 20);
@@ -522,8 +518,8 @@ static void scColosseumEntranceTalkToAzart(void)
     // "I'm not going to lose to someone who didn't even clear the trials."
     fdScriptShowMessage(ACTOR_AZART, 0);
     // He wanders about his place again, the home SC_WANDER_HOME keeps.
-    contestant->homeX = 720;
-    contestant->homeZ = 112;
+    azart->homeX = 720;
+    azart->homeZ = 112;
     fdActorSetMovementTypeById(ACTOR_AZART, MOVEMENT_TYPE_WANDER);
     fdScriptEnd();
 }
@@ -793,8 +789,7 @@ static void scColosseumEntranceCrowdRecognizesIsaac(void)
         scColosseumEntranceShowMessageAndPause(ACTOR_FIRST_GATE_SOLDIER);
         fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
         fdScriptWait(20);
-        // "Well, it seems we have no choice—we have to fight in the
-        // finals!"
+        // "Well, it seems we have no choice—we have to fight in the finals!"
         scColosseumEntranceShowMessageAndPause(ACTOR_IVAN);
         fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
         // "Would it cause problems for everyone if we didn't do this?"
@@ -1027,11 +1022,8 @@ static void scColosseumEntranceStepBackFromFinalsLine(void)
 // The trial attendant in the Colosseum's stands shows the party two warriors' trials.
 static void scColosseumEntranceTalkToTrialAttendant(void)
 {
-    Sint32 clearedTrialSeen;
-
     fdScriptStart();
-    clearedTrialSeen = gmFlagGet(FLAG_COLOSSO_CLEARED_TRIAL_SEEN);
-    if (clearedTrialSeen != 0)
+    if (gmFlagGet(FLAG_COLOSSO_CLEARED_TRIAL_SEEN) != 0)
     {
         fdActorTurnToFaceEachOther(ACTOR_TRIAL_ATTENDANT, ACTOR_PARTY_LEADER, 40);
         fdScriptSetMessageId(MsgColosseumHavePerfectTechniquesLikeThose);
@@ -1045,7 +1037,7 @@ static void scColosseumEntranceTalkToTrialAttendant(void)
         fdScriptSetMessageId(MsgColosseumSilence);
         // "!!!"
         fdScriptShowMessage(ACTOR_TRIAL_ATTENDANT, 0);
-        fdCameraGetActor()->motionFlags = clearedTrialSeen;
+        fdCameraGetActor()->motionFlags = 0;
         sySynch(1);
         fdCameraSetSpeed(6.4);
         fdCameraMoveTo(540, CAMERA_KEEP, 208, 1);
@@ -1215,8 +1207,8 @@ static void scColosseumEntranceExplainTrial(void)
 // In the Colosseum's trial grounds, a warrior clears his trial.
 static void scColosseumEntranceShowClearedTrial(void)
 {
-    Uint32 counter;
-    ACTOR *trialEffect;
+    Uint32 i;
+    ACTOR *pillar;
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
@@ -1286,14 +1278,14 @@ static void scColosseumEntranceShowClearedTrial(void)
     scColosseumEntranceFaceDirection(ACTOR_FIRST_TRIAL_WARRIOR + 4, FACING_SOUTH_SOUTHEAST);
     fdActorSetAttachedEffect(ACTOR_CLEARING_WARRIOR,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
-    // The object rises a little with every heave.
-    trialEffect              = fdActorGet(ACTOR_TRIAL_PILLAR);
-    trialEffect->motionFlags = 0;
-    for (counter = 0; counter < TRIAL_PILLAR_HEAVES; counter++)
+    // The pillar rises a little with every heave.
+    pillar              = fdActorGet(ACTOR_TRIAL_PILLAR);
+    pillar->motionFlags = 0;
+    for (i = 0; i < TRIAL_PILLAR_HEAVES; i++)
     {
-        trialEffect->y.fixed += toFIXED(3) / 5;
+        pillar->y.fixed += toFIXED(3) / 5;
         sySynch(4);
-        trialEffect->y.fixed -= toFIXED(3) / 10;
+        pillar->y.fixed -= toFIXED(3) / 10;
         sySynch(4);
     }
     fdActorSetAnimation(ACTOR_FIRST_FLAG_BEARER, FLAG_BEARER_ANIMATION_WHITE_FLAG);
@@ -1304,9 +1296,9 @@ static void scColosseumEntranceShowClearedTrial(void)
     fdActorStop(ACTOR_CLEARING_WARRIOR);
     fdActorSetAnimation(ACTOR_CLEARING_WARRIOR, ANIM_STAND);
     fdActorGet(ACTOR_CLEARING_WARRIOR)->facing = FACING_NORTH_NORTHEAST;
-    trialEffect->motionFlags                   = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    trialEffect->scaleX                        = toFIXED(1);
-    trialEffect->scaleY                        = toFIXED(1);
+    pillar->motionFlags                        = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    pillar->scaleX                             = toFIXED(1);
+    pillar->scaleY                             = toFIXED(1);
     fdScriptWait(10);
     sySoundPlay(SE_TREMOR);
     fdMapGridSetShake(1, 1, 1);
@@ -1428,8 +1420,7 @@ static void scColosseumEntranceFaceDirection(Sint32 actorId, Sint32 facing)
 // Once Colosso is over the colosseum's doors are shut: the doorway, on map layer 1 at
 // (48..49, 5..6), takes the closed doors kept at (64..65, 0..1), and the doorway's floor, (16..17,
 // 8), the walls beside it at (14..15, 8). Before then, once Babi is saved, the tops of the westmost
-// stone posts on the cliff below the gates, (14, 11..12), take the walls kept at (30, 22..23)
-// (render probe ColosseumEntrance with and without FLAG_COLOSSO_OVER, --mark-metatiles).
+// stone posts on the cliff below the gates, (14, 11..12), take the walls kept at (30, 22..23).
 static void scColosseumEntranceUpdateEntranceMetatiles(void)
 {
     Sint32 column, row;
@@ -1465,7 +1456,7 @@ static inline void scColosseumEntrancePlaceCompanionsBehindIsaac(void)
 // (COLOSSEUM_FROM_COLOSSEUM_ENTRANCE).
 static void scColosseumEntranceExplainPartySupport(void)
 {
-    Sint32 flag;
+    Sint32 saidNo;
 
     fdScriptStart();
     scColosseumEntrancePlaceCompanionsBehindIsaac();
@@ -1609,12 +1600,12 @@ static void scColosseumEntranceExplainPartySupport(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
-    flag = 0;
+    saidNo = 0;
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 1)
     {
         // "Of course, we won't argue if you don't, but if you can, you should."
         scColosseumEntranceShowMessageAndPause(ACTOR_IVAN);
-        flag = 1;
+        saidNo = 1;
     }
     else
     {
@@ -1624,7 +1615,7 @@ static void scColosseumEntranceExplainPartySupport(void)
         // "Come on, you can make another exception, can't you?"
         scColosseumEntranceShowMessageAndPause(ACTOR_IVAN);
     }
-    if (flag != 0)
+    if (saidNo != 0)
     {
         FieldStateWork->msg++;
     }
@@ -1691,9 +1682,12 @@ static void scColosseumEntranceExplainPartySupport(void)
 }
 
 // In the Colosseum's east passage, a soldier leads Isaac to the next finals match's tour.
+//
+// Jenna is never with the party at Colosso in normal play; if she is, Mia takes her place and the
+// debug battle keys are switched on (FLAG_DEBUG_BATTLE_KEYS).
 static void scColosseumEntranceEscortToEastExit(void)
 {
-    if (gmFlagGet(JENNA) != 0)
+    if (gmFlagGet(FLAG_IN_PARTY(JENNA)) != 0)
     {
         gmFlagSet(FLAG_DEBUG_BATTLE_KEYS);
         gmPartyRemoveMember(JENNA);
@@ -1731,9 +1725,9 @@ static void scColosseumEntranceEscortToEastExit(void)
 // warriors to prepare.
 static void scColosseumEntranceAnnounceFinals(void)
 {
-    ACTOR *contestant;
+    ACTOR *azart;
 
-    contestant = fdActorGet(ACTOR_AZART);
+    azart = fdActorGet(ACTOR_AZART);
     fdScriptStart();
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1755,8 +1749,8 @@ static void scColosseumEntranceAnnounceFinals(void)
     scColosseumEntranceShowMessageAndPause(ACTOR_FINALS_SOLDIER);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     // Azart wanders about his place again, as in scColosseumEntranceTalkToAzart.
-    contestant->homeX = 720;
-    contestant->homeZ = 112;
+    azart->homeX = 720;
+    azart->homeZ = 112;
     fdActorSetMovementTypeById(ACTOR_AZART, MOVEMENT_TYPE_WANDER);
     fdActorFaceDirection(ACTOR_MORGAN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_GALAHAD, FACING_NORTH_NORTHWEST, 0);
@@ -1845,10 +1839,11 @@ static void scColosseumEntrancePraiseFirstMatchWon(void)
     syImportScriptSetExitRequest(COLOSSEUM_WAITING_ROOM_TO_LONG_PASSAGE_WEST);
 }
 
-// In the Colosseum's west passage, a soldier leads Isaac to Colosseum Final 2's tour.
+// In the Colosseum's west passage, a soldier leads Isaac to Colosseum Final 2's tour, Mia taking
+// Jenna's place as in scColosseumEntranceEscortToEastExit.
 static void scColosseumEntranceEscortToWestExit(void)
 {
-    if (gmFlagGet(JENNA) != 0)
+    if (gmFlagGet(FLAG_IN_PARTY(JENNA)) != 0)
     {
         gmFlagSet(FLAG_DEBUG_BATTLE_KEYS);
         gmPartyRemoveMember(JENNA);

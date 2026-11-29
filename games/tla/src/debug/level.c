@@ -49,18 +49,17 @@ enum
     ENTRANCE_NAMES_ABOVE     = 94
 };
 
-// The debug room's actors, numbering the rows of IncreaseItemAndLevelActorPlacements, as The Broken
-// Seal's.
+// The debug room's actors, numbering the rows of IncreaseItemAndLevelActorPlacements.
 typedef enum INCREASE_ITEM_AND_LEVEL_ACTOR_ID
 {
-    // dbIncreaseItemAndLevelSelectItem.
+    // The lady statue: dbIncreaseItemAndLevelSelectItem.
     ACTOR_ITEM_BROWSER = ACTOR_FIRST_PLACED,
-    // dbIncreaseItemAndLevelOpenIconBrowser.
+    // The winged statue: dbIncreaseItemAndLevelOpenIconBrowser.
     ACTOR_ICON_BROWSER,
-    // dbIncreaseItemAndLevelOpenPortraitBrowser; Force cast at it runs
+    // The sun disc statue: dbIncreaseItemAndLevelOpenPortraitBrowser; Force cast at it runs
     // dbIncreaseItemAndLevelRunMotionTest.
     ACTOR_PORTRAIT_BROWSER,
-    // dbIncreaseItemAndLevelRunLevelEditor, drawn larger than the others.
+    // The cat: dbIncreaseItemAndLevelRunLevelEditor, drawn larger than the others.
     ACTOR_LEVEL_EDITOR
 } INCREASE_ITEM_AND_LEVEL_ACTOR_ID;
 
@@ -161,8 +160,8 @@ void dbIncreaseItemAndLevelRaisePartyLevels(Sint32 amount)
         dbIncreaseItemAndLevelRaiseMemberLevel(ownerIds[i], amount);
 }
 
-// Displays the leader's level and changes the whole party's, as The Broken Seal's: talking to
-// ACTOR_LEVEL_EDITOR shows `Raise everyone's level.` over the leader's name and level; Start or
+// Displays the leader's level and changes the whole party's: talking to ACTOR_LEVEL_EDITOR
+// shows `Raise everyone's level.` over the leader's name and level; Start or
 // Select raises the whole party five levels to the Super Lucky jingle, A one level to the Lucky
 // one. B closes the window and works out the stats of Isaac, Garet, Mia and Ivan again.
 void dbIncreaseItemAndLevelRunLevelEditor(void)
@@ -228,8 +227,8 @@ void dbIncreaseItemAndLevelRunLevelEditor(void)
 // The browser's item numbers, 0 to 511, wrapping.
 #define ITEM_BROWSER_ITEM_COUNT 512
 
-// Browses nonempty item definitions and gives the selected item to the party, as The Broken Seal's:
-// talking to ACTOR_ITEM_BROWSER. Up and Down step one number, Right and Left ten, R and L thirty,
+// Browses nonempty item definitions and gives the selected item to the party: talking to
+// ACTOR_ITEM_BROWSER. Up and Down step one number, Right and Left ten, R and L thirty,
 // passing over numbers whose item has no icon; A gives the item to the first party member with
 // room, and B, or A with every bag full, closes the browser.
 void dbIncreaseItemAndLevelSelectItem(void)
@@ -253,8 +252,8 @@ void dbIncreaseItemAndLevelSelectItem(void)
 #else
     details = mnWindowCreate(0, 9, 18, 10, WINDOW_FLAG_INSTANT);
 #endif
-    // Lend the highlight palette to the item icons, as The Broken Seal's: sprite palette 0 into it,
-    // then the window background colour over its text background.
+    // Lend the highlight palette to the item icons: sprite palette 0 into it, then the window
+    // background colour over its text background.
     syDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
@@ -1005,122 +1004,73 @@ ACTOR_PLACE IncreaseItemAndLevelFourthNamePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// Talking to each tester runs its tool, as The Broken Seal's Japanese edition has it: Force cast at
-// the portrait browser runs a motion test, and a second row on the same person, run before the
-// cast, sets the effect's child mode, so Force's shot leaves the portrait browser where it stands.
+// A row that runs script when actor is talked to.
+#define TALK_CUE(actor, script) {CUE_TALK, actor, CONDITION_ALWAYS, SCRIPT_REF(script)}
+
+// Force cast at the sun disc statue runs the motion test; the second row, on the same statue and
+// run before the cast, sets the effect's child mode, so Force's shot leaves the statue where it
+// stands.
+// clang-format off
+#define FORCE_CUES                                                                                 \
+    {PSYNERGY_ON_ACTOR(ABILITY_FORCE), ACTOR_PORTRAIT_BROWSER, CONDITION_ALWAYS,                   \
+     SCRIPT_REF(dbIncreaseItemAndLevelRunMotionTest)},                                             \
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_FORCE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PORTRAIT_BROWSER,   \
+     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelKeepPortraitBrowserInPlace)}
+// clang-format on
+
+// Talking to each statue, or the cat, runs its tool, and Force at the sun disc statue its test, as
+// in The Broken Seal's Japanese edition.
 CUE IncreaseItemAndLevelCues[] = {
-    {CUE_TALK, ACTOR_ITEM_BROWSER, CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelSelectItem)},
-    {CUE_TALK,
-     ACTOR_ICON_BROWSER, CONDITION_ALWAYS,
-     SCRIPT_REF(dbIncreaseItemAndLevelOpenIconBrowser)},
-    {CUE_TALK,
-     ACTOR_PORTRAIT_BROWSER, CONDITION_ALWAYS,
-     SCRIPT_REF(dbIncreaseItemAndLevelOpenPortraitBrowser)},
-    {CUE_TALK,
-     ACTOR_LEVEL_EDITOR, CONDITION_ALWAYS,
-     SCRIPT_REF(dbIncreaseItemAndLevelRunLevelEditor)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FORCE),
-     ACTOR_PORTRAIT_BROWSER, CONDITION_ALWAYS,
-     SCRIPT_REF(dbIncreaseItemAndLevelRunMotionTest)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_FORCE, PSYNERGY_PHASE_BEFORE_CAST),
-     ACTOR_PORTRAIT_BROWSER, CONDITION_ALWAYS,
-     SCRIPT_REF(dbIncreaseItemAndLevelKeepPortraitBrowserInPlace)},
+    TALK_CUE(ACTOR_ITEM_BROWSER, dbIncreaseItemAndLevelSelectItem),
+    TALK_CUE(ACTOR_ICON_BROWSER, dbIncreaseItemAndLevelOpenIconBrowser),
+    TALK_CUE(ACTOR_PORTRAIT_BROWSER, dbIncreaseItemAndLevelOpenPortraitBrowser),
+    TALK_CUE(ACTOR_LEVEL_EDITOR, dbIncreaseItemAndLevelRunLevelEditor),
+    FORCE_CUES,
     {CUE_TABLE_END},
 };
 
 // The rooms of names' cues: each party member says their name, and each of the first 25 people
 // placed theirs. The debug room's two Force rows stay at the end.
+#define NAME_CUE(person) TALK_CUE(ACTOR_FIRST_PLACED + (person), dbIncreaseItemAndLevelShowName)
 CUE IncreaseItemAndLevelNameCues[] = {
-    {CUE_TALK, ISAAC, CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowCharacterName)},
-    {CUE_TALK, GARET, CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowCharacterName)},
-    {CUE_TALK, IVAN, CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowCharacterName)},
-    {CUE_TALK, MIA, CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowCharacterName)},
-    {CUE_TALK, JENNA, CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowCharacterName)},
-    {CUE_TALK, SHEBA, CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowCharacterName)},
-    {CUE_TALK, PIERS, CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowCharacterName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 0,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 1,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 2,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 3,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 4,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 5,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 6,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 7,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 8,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 9,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 10,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 11,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 12,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 13,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 14,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 15,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 16,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 17,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 18,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 19,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 20,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 21,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 22,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 23,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {CUE_TALK,
-     ACTOR_FIRST_PLACED + 24,
-     CONDITION_ALWAYS, SCRIPT_REF(dbIncreaseItemAndLevelShowName)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FORCE),
-     ACTOR_PORTRAIT_BROWSER, CONDITION_ALWAYS,
-     SCRIPT_REF(dbIncreaseItemAndLevelRunMotionTest)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_FORCE, PSYNERGY_PHASE_BEFORE_CAST),
-     ACTOR_PORTRAIT_BROWSER, CONDITION_ALWAYS,
-     SCRIPT_REF(dbIncreaseItemAndLevelKeepPortraitBrowserInPlace)},
+    TALK_CUE(ISAAC, dbIncreaseItemAndLevelShowCharacterName),
+    TALK_CUE(GARET, dbIncreaseItemAndLevelShowCharacterName),
+    TALK_CUE(IVAN, dbIncreaseItemAndLevelShowCharacterName),
+    TALK_CUE(MIA, dbIncreaseItemAndLevelShowCharacterName),
+    TALK_CUE(JENNA, dbIncreaseItemAndLevelShowCharacterName),
+    TALK_CUE(SHEBA, dbIncreaseItemAndLevelShowCharacterName),
+    TALK_CUE(PIERS, dbIncreaseItemAndLevelShowCharacterName),
+    NAME_CUE(0),
+    NAME_CUE(1),
+    NAME_CUE(2),
+    NAME_CUE(3),
+    NAME_CUE(4),
+    NAME_CUE(5),
+    NAME_CUE(6),
+    NAME_CUE(7),
+    NAME_CUE(8),
+    NAME_CUE(9),
+    NAME_CUE(10),
+    NAME_CUE(11),
+    NAME_CUE(12),
+    NAME_CUE(13),
+    NAME_CUE(14),
+    NAME_CUE(15),
+    NAME_CUE(16),
+    NAME_CUE(17),
+    NAME_CUE(18),
+    NAME_CUE(19),
+    NAME_CUE(20),
+    NAME_CUE(21),
+    NAME_CUE(22),
+    NAME_CUE(23),
+    NAME_CUE(24),
+    FORCE_CUES,
     {CUE_TABLE_END},
 };
+#undef NAME_CUE
+#undef FORCE_CUES
+#undef TALK_CUE
 
 // Unused: requests an exit through a window transition over 24 ticks; no cue row names it.
 void dbIncreaseItemAndLevelRequestExit(Sint32 countdown)
@@ -1132,8 +1082,8 @@ void dbIncreaseItemAndLevelRequestExit(Sint32 countdown)
     syImportScriptSetExitRequest(countdown);
 }
 
-// Opens the room through the window transition, and in the debug room draws ACTOR_LEVEL_EDITOR 1.7
-// times its size, as The Broken Seal's Japanese edition does.
+// Opens the room through the window transition, and in the debug room draws the cat 1.7 times its
+// size.
 Sint32 scInit(void)
 {
     FIELD_STATE *event     = RamHeapSlots->fieldState;
@@ -1148,10 +1098,8 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Runs the animation test, then moves ACTOR_LEVEL_EDITOR to its test position, as The Broken Seal's
-// Japanese edition: Force cast at ACTOR_PORTRAIT_BROWSER walks it and ACTOR_LEVEL_EDITOR shakes its
-// head; once ACTOR_PORTRAIT_BROWSER's animation has changed, ACTOR_LEVEL_EDITOR moves to (312,
-// 416).
+// The motion test, Force cast at the sun disc statue: the statue takes its walk and the cat shakes
+// its head, and once the statue's animation has changed the cat moves to (312, 416).
 void dbIncreaseItemAndLevelRunMotionTest(void)
 {
     fdScriptStart();

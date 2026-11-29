@@ -306,6 +306,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
         chance += DJINN_BONUS_CHANCE;
         // Percent to a fraction of the 16-bit random range.
         chance *= toFIXED(1) / 100;
+        // The event's operand is not read.
         if (chance > (gmBattleRandomStub() & 0xffff))
             btPlaybackPush(PLAYBACK_DJINN_BONUS, 5);
     }
@@ -332,9 +333,9 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
             hit = plannedHit;
     }
 
-    // 3. Calling an ally; Speed Surge is an enemy splitting in two. A Star
-    // Magician calls one of its four balls, any other caller a Sea Fighter, and Regen Dance the
-    // next enemy waiting in the queue.
+    // 3. Calling an ally; Speed Surge is an enemy splitting in two. A Star Magician calls one of
+    // its four balls, any other caller a Sea Fighter, and Regen Dance the next enemy waiting in the
+    // queue.
     if (ability->effect == ABILITY_EFFECT_CALL_ALLY || ability->effect == ABILITY_EFFECT_CALL_HELP
         || ability->effect == ABILITY_EFFECT_CALL_REINFORCEMENT
         || ability->effect == ABILITY_EFFECT_CALL_QUEUED)
@@ -496,8 +497,8 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
         }
     }
 
-    // 5. Damage and healing; a downed target is skipped unless the ability
-    // revives, and Shine's damage falls on its first target alone.
+    // 5. Damage and healing; a downed target is skipped unless the ability revives, and Shine's
+    // damage falls on its first target alone.
     if ((ability->effect != ABILITY_EFFECT_DAZZLE || slot == 0) && skipDamage == 0
         && (target->hp != 0 || gmBattleIsReviveEffectStub(ability->effect) != 0))
     {
@@ -525,6 +526,9 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     else
                         defense = baseDefense / 2;
                 }
+                // The blow is worked out once, as pass 1: the pass 0 that would leave out the
+                // element bonus and announce the critical hit ("A critical hit!", or "A bitter
+                // blow!" on the party) never runs.
                 pass = 1;
                 do
                 {
@@ -552,6 +556,8 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                             gmBattleCalculateAttackDamageStub(attack, defense, power, elementBonus);
                     }
                     amount *= multiplier;
+                    // A critical hit deals a quarter more, or an ability's half more, and then 6
+                    // and a fifth of the target's level besides.
                     if (critical != CRITICAL_NONE)
                     {
                         if (critical == CRITICAL_HIT)
@@ -585,6 +591,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                                 amount = 1;
                         }
                     }
+                    // In Echo's Djinn lesson a Djinni's blow never fells its target.
                     if (syGameFlagGet(FLAG_DJINN_LESSON) != 0 && plan->command == COMMAND_DJINN
                         && hp <= amount)
                     {
@@ -750,6 +757,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 if (ability->power == 0)
                     break;
                 newHp = target->hp;
+                // As for an attack, only pass 1 runs.
                 pass  = 1;
                 do
                 {
@@ -828,6 +836,8 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     }
                     amount += gmBattleRandomStub() & 3;
                     REDUCE_BY_GUARD(amount, target);
+                    // In a battle the party is meant to lose, and from a summon in the Djinn
+                    // lesson, every blow fells its target.
                     if ((MainRoutineStateWork.battleType == BATTLE_TYPE_LOST
                          || (syGameFlagGet(FLAG_DJINN_LESSON) != 0
                              && plan->command == COMMAND_SUMMON))
@@ -974,8 +984,8 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
         PUSH_MESSAGE(MsgFieldBroken);
         battle->forceField = 0;
     }
-    // 6. The added effect; each message after the first pushes the name again.
-    // Shine's falls on the targets after its first.
+    // 6. The added effect; each message after the first pushes the name again. Shine's falls on the
+    // targets after its first.
     btPlaybackPush(PLAYBACK_UNIT_NAME, targetId);
     if ((ability->effect != ABILITY_EFFECT_DAZZLE || slot != 0)
         && (gmBattleIsReviveEffectStub(ability->effect) != 0 || target->hp != 0
@@ -1633,8 +1643,8 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 target->ready = 2;
                 break;
 
-            // The target rises to the challenge and won't flee; on the party, no one may run ("No
-            // time to run!").
+            // The target rises to the challenge and won't flee; on the party, no one may run ("This
+            // is no time to be running away!").
             case ABILITY_EFFECT_CHALLENGE:
                 PUSH_MESSAGE(MsgChallenge);
                 target->challenge = 1;

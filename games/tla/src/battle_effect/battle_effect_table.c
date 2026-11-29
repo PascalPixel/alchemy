@@ -280,8 +280,8 @@ const Uint8  EclipseRingGrowth[]     = {4, 3, 5, 3};
 // and stretched.
 const Sint8  EclipseRingHeights[]    = {16, 12, 4, -8};
 
-// The four crystals: the tick each starts after 48; the tables after it give how fast each grows
-// and how tall.
+// The four waves that rise from the ground after the burst: the tick each starts, counted from
+// FORM_CHANGE_BURST; the tables after it give how fast each grows and how tall.
 const Uint8  FormChangeWaveStarts[]  = {0, 4, 9, 10};
 
 // How fast each wave grows: its scale gains this many times 2000/65536 a tick, from a quarter.
@@ -1049,7 +1049,7 @@ const Uint8  RaySparks[][2]       = {
     {4, 8}
 };
 
-// Eruption's counts, by variant.
+// Eruption's counts, by variant: the motes, the puffs of smoke and the ticks (ERUPTION_COUNT_).
 const Uint8 EruptionCounts[][3] = {
     {16,  8,  72},
     {32,  16, 80},

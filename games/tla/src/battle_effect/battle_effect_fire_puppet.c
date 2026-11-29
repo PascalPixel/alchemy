@@ -277,7 +277,7 @@ void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
     Sint32               frame;
     PARTICLE            *mote;
     // LEFTOVER(frame): draw[1], the pair's idle second blitter, which the ROM's
-    // * tick reserves and never touches; as one DRAW_RECTANGLE.
+    // frame reserves and never touches; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE       draw[2];
     Uint8               *motes;
     Sint32               i;

@@ -26,7 +26,9 @@ Uint8 TerrainRoundedSquareMask[256] = {
     0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
 };
 
-// Which of three heights each pixel of a metatile takes, row by row: 1 on a wedge from the left edge that narrows to the middle of the right, 0 above it and 2 below.
+// Which of a metatile's three heights each pixel takes for TERRAIN_SAMPLE_TABLE (and, mirrored or
+// turned, its three kin), row by row: 1 on a wedge that spans the left edge and narrows to the
+// middle of the right, 0 above it and 2 below.
 Uint8 TerrainSampleIndexTable[256] = {
     1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

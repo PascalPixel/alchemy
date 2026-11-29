@@ -1,7 +1,8 @@
 // Battle arithmetic: element multipliers, random rolls and success rates. Part of game.c.
 
-// Returns the multiplier, 256 for 1x, for an element difference: 256 plus 1.28 a point, the
-// difference held to -200 to 200, its effect half with `halve`.
+// Returns the multiplier, 256 for 1x, for an element difference (the attacker's power less the
+// target's resistance): 256 plus 1.28 a point, the difference held to -200 to 200, its effect half
+// with `halve`.
 Sint32 gmBattleGetElementMultiplier(Sint32 difference, Sint32 halve)
 {
     Sint32 minimumDifference;
@@ -63,8 +64,8 @@ Uint32 gmBattleRandomPercent(void)
     return ((Uint32)gmBattleRandom() * 100) >> 16;
 }
 
-// Scales max(attack - defense, 0) plus twice the added power by half the element multiplier, then
-// halves it.
+// A physical attack's damage: half of what the attack exceeds the defense by, plus the added power,
+// scaled by the element difference at half its effect.
 Sint32 gmBattleCalculateAttackDamage(Sint32 attack,
                                      Sint32 defense,
                                      Sint32 addedPower,
@@ -301,7 +302,7 @@ Bool gmBattleIsReviveEffect(Sint32 effectId)
 // gmBattleRandomPercent gives 0, about 1 time in 100. Luff, Gasp and Fire Puppet's Paralyze get
 // three tries. Raiden's Wrath and the Trident take hold only on a dragon or a sea creature; a
 // target with LUCK_IMMUNITY Luck or more shrugs off poison, haunting, instant death, the curse,
-// Leave One HP, Gasp and Gale, and a character Gale too.
+// Leave One HP, Gasp and Gale, and a character always shrugs off Gale.
 Sint32 gmBattleRollEffectSuccess(
     Sint32 caster, Sint32 target, Sint32 element, Sint32 effectId, Sint32 successScale)
 {

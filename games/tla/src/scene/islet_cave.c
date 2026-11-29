@@ -377,7 +377,7 @@ Sint32        scInit(void)
 {
     Sint32 dim;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 9);
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdEffectStartBlankOverlay(0);
     if (MainRoutineStateWork.next == SCENE_ISLET_CAVE_HALLS)
     {
@@ -594,50 +594,38 @@ void scIsletCavePlaceLogs(void)
                                 FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED);
 }
 
-// Stepping onto the first log, between the Teleport circle's island and the west shore of the west
-// hall, plays the log's dip under Felix's step.
+// Stepping onto a log plays its dip under Felix's step (scIsletCaveSettleLog): one routine for each
+// of the seven, for the halls' cues.
 void scIsletCaveSettleFirstLog(void)
 {
     scIsletCaveSettleLog(ACTOR_FIRST_LOG);
 }
 
-// Stepping onto the second log, at the north of the west hall's lake, plays the log's dip under
-// Felix's step.
 void scIsletCaveSettleSecondLog(void)
 {
     scIsletCaveSettleLog(ACTOR_SECOND_LOG);
 }
 
-// Stepping onto the third log, at the north end of the east hall's channel, plays the log's dip
-// under Felix's step.
 void scIsletCaveSettleThirdLog(void)
 {
     scIsletCaveSettleLog(ACTOR_THIRD_LOG);
 }
 
-// Stepping onto the fourth log, at the north end of the east hall's channel, plays the log's dip
-// under Felix's step.
 void scIsletCaveSettleFourthLog(void)
 {
     scIsletCaveSettleLog(ACTOR_FOURTH_LOG);
 }
 
-// Stepping onto the fifth log, halfway down the east hall's channel, plays the log's dip under
-// Felix's step.
 void scIsletCaveSettleFifthLog(void)
 {
     scIsletCaveSettleLog(ACTOR_FIFTH_LOG);
 }
 
-// Stepping onto the sixth log, halfway down the east hall's channel, plays the log's dip under
-// Felix's step.
 void scIsletCaveSettleSixthLog(void)
 {
     scIsletCaveSettleLog(ACTOR_SIXTH_LOG);
 }
 
-// Stepping onto the seventh log, which lies across the east hall's channel, plays the log's dip
-// under Felix's step.
 void scIsletCaveSettleSeventhLog(void)
 {
     scIsletCaveSettleLog(ACTOR_SEVENTH_LOG);
@@ -714,8 +702,11 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFirstLogEast,
 // Walking west from the Teleport circle's island onto the first log (metatiles (10, 30) to (10,
 // 32)) floats it two metatiles west with Felix aboard, across to the west shore and the Turtle
 // Boots chest.
-DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(
-    IsletCaveRideFirstLogWest, ACTOR_FIRST_LOG, -32, syGameFlagSet, FLAG_ISLET_CAVE_FIRST_LOG_MOVED)
+DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFirstLogWest,
+                                  ACTOR_FIRST_LOG,
+                                  -32,
+                                  syGameFlagSet,
+                                  FLAG_ISLET_CAVE_FIRST_LOG_MOVED)
 
 // Walking east from the little ledge of the Rusty Staff chest, at the west of the west hall's lake,
 // onto the second log (metatiles (8, 13) to (8, 15)) floats it 13 metatiles east with Felix aboard,
@@ -772,7 +763,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideThirdLogEast,
 // Walking west from the east hall's narrow east bank onto the third log (metatiles (53, 8) to (53,
 // 10)) floats it five metatiles west with Felix aboard, back to the ledge at the channel's
 // north-west.
-DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(IsletCaveRideThirdLogWest,
+DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideThirdLogWest,
                                   ACTOR_THIRD_LOG,
                                   -80,
                                   syGameFlagClear,
@@ -918,14 +909,14 @@ void scIsletCaveTremorRevealsSerac(void)
 {
     if (!fdScriptGetFlag(FLAG_SERAC_REVEALED))
     {
-        ACTOR *actor = fdActorGetById(ACTOR_SERAC);
-        ACTOR *owner = fdActorGetById(MainRoutineStateWork.leaderActorId);
+        ACTOR *actor  = fdActorGetById(ACTOR_SERAC);
+        ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
         fdScriptSetFlag(FLAG_SERAC_REVEALED);
         fdActorSetPos(ACTOR_SERAC, 296, 160);
         actor->speedLimit = toFIXED(3) / 2;
         actor->velocityY  = toFIXED(15);
-        fdActorMoveToAndWait(ACTOR_SERAC, 344, FIELD_HALF_METATILE(owner->z.fixed) * 8 + 24);
+        fdActorMoveToAndWait(ACTOR_SERAC, 344, FIELD_HALF_METATILE(leader->z.fixed) * 8 + 24);
         fdActorStop(ACTOR_WINGED_STATUE);
         actor->speedLimit = toFIXED(1);
         fdActorTurnToFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_SERAC, 0);
@@ -1032,11 +1023,11 @@ CUE IsletCaveHallsCues[] = {
     {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
     {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_FIRST_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideFirstLogEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_FIRST_LOG, CONDITION_ALWAYS, SCRIPT_REF(IsletCaveRideFirstLogWest)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_FIRST_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideFirstLogWest)},
     {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_SECOND_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideSecondLogEast)},
     {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_SECOND_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideSecondLogWest)},
     {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_THIRD_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideThirdLogEast)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_THIRD_LOG, CONDITION_ALWAYS, SCRIPT_REF(IsletCaveRideThirdLogWest)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_THIRD_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideThirdLogWest)},
     {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_FOURTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideFourthLogEast)},
     {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_ISLET_CAVE_FOURTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideFourthLogWest)},
     {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_ISLET_CAVE_FIFTH_LOG, CONDITION_ALWAYS, SCRIPT_REF(scIsletCaveRideFifthLogEast)},
@@ -1088,7 +1079,9 @@ Sint16 IsletCaveDoorFrames[] = {
 // clang-format on
 
 // The five corridors' doors, a row for each exit from the first: the opening and the metatile it
-// plays at.
+// plays at. The doors are drawn on map layer 1, whose cells begin at the map's column 64: the first
+// door, which Felix walks into at metatile (8, 6), is drawn at the map's (72, 4), its layer's (8,
+// 4).
 MAP_GRID_METATILE_ANIMATION IsletCaveDoors[] = {
     {IsletCaveDoorFrames, 72,  4},
     {IsletCaveDoorFrames, 84,  4},

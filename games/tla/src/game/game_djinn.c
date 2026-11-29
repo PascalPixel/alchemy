@@ -1,9 +1,10 @@
-// Djinn: definitions, setting and standby, and their counts. Part of game.c.
+// The Djinn the party holds: a Djinni found and given to a member, set or put on standby, moved
+// between members and back from recovery, and the counts the menus show. Part of game.c.
 
 // The most Djinn of one element a party member holds or sets.
 #define DJINN_HELD_PER_ELEMENT_MAX 10
-// Above any party member's count of Djinn: the fewest found so far before the search, and still
-// when nobody has room.
+// More Djinn than any party member can hold: where the search for the member holding fewest starts,
+// and what it still reads when nobody has room.
 #define DJINN_COUNT_NONE           999
 
 // Returns the definition of Djinni `djinn` of `element`; anything out of range gives
@@ -178,8 +179,8 @@ Sint32 gmDjinnRecoveryRemove(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
     return removed;
 }
 
-// Puts a unit's Djinni at the end of its side's list on standby. Nothing checks the list's
-// capacity.
+// Puts a unit's Djinni at the end of its side's list on standby, and returns the address of the
+// list's count. Nothing checks the list's capacity.
 Uint32 *gmDjinnRecoveryAddStandby(Uint32 unitId, Uint32 element, Uint32 djinnIndex)
 {
     DJINN_RECOVERY_LIST *list;
@@ -238,7 +239,6 @@ Sint32 gmDjinnRecoveryCountStandby(Uint8 *counts)
     {
         Sint32 element;
 
-        // Each element's count starts at 0.
         for (element = 0; element < ELEMENT_COUNT; element++)
             counts[element] = 0;
     }

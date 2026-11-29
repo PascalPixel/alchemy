@@ -440,6 +440,8 @@ void scAirsRockTakeOverWhirlwind(void)
     ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->sceneVariant = 1;
 }
 
+extern Sint16 AirsRockGustTargets[][4];
+
 // The turn a gust's spark makes each tick: a lap every 32 ticks.
 #define GUST_LAP_STEP (TRIG_TURN / 32)
 
@@ -484,10 +486,6 @@ void scAirsRockFlickerTarget(ACTOR *actor)
     scFieldActorSetSpriteColor(actor, (Uint8)(on * actor->sceneCount));
 }
 
-// The Whirlwind gust in Air's Rock.
-
-extern Sint16 AirsRockGustTargets[][4];
-
 // Felix casts Whirlwind on one of the five Wind Stones on the first screen: a whirlwind rises from
 // the stone, which flickers as it grows, then blows off the way Felix faces, sparkling as it goes.
 // If a barrier of sand or rocks stands in its path it blows it away for good, opening the path;
@@ -497,7 +495,7 @@ extern Sint16 AirsRockGustTargets[][4];
 // (METATILE_MARK_BLOCKED) or a barrier (METATILE_MARK_FIRST_GUST_TARGET plus its kind). It travels
 // to that metatile, sweeps a barrier's metatiles away as it blows three metatiles on, and sets the
 // flag counted from FLAG_AIRS_ROCK_FIRST_BARRIER_BLOWN by the metatile beyond it.
-void          scAirsRockBlowGust(void)
+void scAirsRockBlowGust(void)
 {
     ACTOR              *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
@@ -581,9 +579,7 @@ void          scAirsRockBlowGust(void)
     newX   = effect->target->x.part[0].integer + ((steps * delta.x) << 3);
     newZ   = effect->target->z.part[0].integer + ((steps * delta.z) << 3);
     ((FIELD_SPR *)gust->sprite)->priority = 1;
-    // metatile takes the gust's target in pixels: the ROM stores both words in metatile's slots
-    // before the move, though nothing reads them (a later arm stores its own target there and reads
-    // it back).
+    // metatile now holds the gust's target, in pixels.
     metatile.x                            = newX;
     metatile.z                            = newZ;
     gust->speedLimit                      = toFIXED(4);
@@ -774,7 +770,7 @@ void scAirsRockWhirlwindClearsWall(void)
 {
     MAIN_ROUTINE_STATE *state;
     Uint16             *buf = syHeapAllocate(2 * WHIRLWIND_TILE_ROW_SIZE);
-    Uint16             *metatile;
+    Uint16             *entry;
     ACTOR              *spark;
     Uint32              i;
     FIXED               x;
@@ -800,21 +796,21 @@ void scAirsRockWhirlwindClearsWall(void)
     DMA_FILL16(WHIRLWIND_FILL_TILE, BG_SCREEN_BLOCK(4), 1280);
     buf = syHeapAllocate(WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH * sizeof(Uint16));
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_MAP), buf);
-    metatile = buf;
+    entry = buf;
     for (i = 0; i != WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH; i++)
     {
-        *metatile -= WHIRLWIND_MAP_FIRST_TILE - WHIRLWIND_TOP_TILE;
-        metatile++;
+        *entry -= WHIRLWIND_MAP_FIRST_TILE - WHIRLWIND_TOP_TILE;
+        entry++;
     }
-    metatile = buf;
+    entry = buf;
     for (i = 0; i != WHIRLWIND_MAP_HEIGHT; i++)
     {
-        syDMAXCopy(metatile,
+        syDMAXCopy(entry,
                    BG_SCREEN_BLOCK(4) + WHIRLWIND_MAP_ROW_OFFSET
                        + i * BG_SCREEN_WIDTH * sizeof(Uint16),
                    DMA_COPY_WORDS(WHIRLWIND_MAP_WIDTH / 2),
                    REG_DMA3);
-        metatile += WHIRLWIND_MAP_WIDTH;
+        entry += WHIRLWIND_MAP_WIDTH;
     }
     syHeapRelease(buf);
     fdScriptPlaySound(SE_GLITTER);
@@ -932,10 +928,10 @@ void scAirsRockWhirlwindClearsWall(void)
         fdActorGet(*ownerId)->priorityFlags &= ~ACTOR_PRIORITY_IGNORES_RISES;
         fdActorGet(*ownerId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
         {
-            Uint8 *flags = &fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->priorityFlags;
-            Uint8  v     = *flags | ACTOR_PRIORITY_AUTOMATIC;
+            Uint8 *flags     = &fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->priorityFlags;
+            Uint8  automatic = *flags | ACTOR_PRIORITY_AUTOMATIC;
 
-            *flags       = v;
+            *flags           = automatic;
         }
         scScriptCameraFollowActor(*ownerId, 1);
     }
@@ -1390,7 +1386,7 @@ void scAirsRockCrumbleRock(Sint32 x, Sint32 z)
 void scAirsRockWhirlwindOpensTheTop(void)
 {
     Uint16 *buf = syHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
-    Uint16 *metatile;
+    Uint16 *entry;
     ACTOR  *spark;
     Uint32  i;
 
@@ -1407,21 +1403,21 @@ void scAirsRockWhirlwindOpensTheTop(void)
     DMA_FILL16(0, (void *)BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
     buf = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS * sizeof(Uint16));
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_MAP), buf);
-    metatile = buf;
-    // The map's tile numbers less 512.
+    entry = buf;
+    // The map numbers the bolt's tiles from 512: brought down to the tiles just loaded.
     for (i = 0; i != LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS; i++)
     {
-        *metatile &= 0xfcff;
-        metatile++;
+        *entry &= 0xfcff;
+        entry++;
     }
-    metatile = buf;
+    entry = buf;
     for (i = 0; i != LIGHTNING_MAP_ROWS; i++)
     {
-        syDMAXCopy(metatile,
+        syDMAXCopy(entry,
                    (void *)(BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK) + i * MAP_ROW_BYTES),
                    DMA_COPY_WORDS(LIGHTNING_MAP_COLUMNS * sizeof(Uint16) / 4),
                    REG_DMA3);
-        metatile += LIGHTNING_MAP_COLUMNS;
+        entry += LIGHTNING_MAP_COLUMNS;
     }
     syHeapRelease(buf);
     fdScriptPlaySound(SE_GLITTER);
@@ -1630,7 +1626,7 @@ void scAirsRockWhirlwindClearsFog(void)
 {
     Uint16    *buf = syHeapAllocate(2 * WHIRLWIND_TILE_ROW_SIZE);
     MAP_LAYER *fog = fdMapGridGetLayer(2);
-    Uint16    *metatile;
+    Uint16    *entry;
     ACTOR     *spark;
     Sint32     i;
     Sint32     z;
@@ -1652,21 +1648,21 @@ void scAirsRockWhirlwindClearsFog(void)
     DMA_FILL16(WHIRLWIND_FILL_TILE, BG_SCREEN_BLOCK(4), 1280);
     buf = syHeapAllocate(WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH * sizeof(Uint16));
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_MAP), buf);
-    metatile = buf;
+    entry = buf;
     for (i = 0; i != WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH; i++)
     {
-        *metatile -= WHIRLWIND_MAP_FIRST_TILE - WHIRLWIND_TOP_TILE;
-        metatile++;
+        *entry -= WHIRLWIND_MAP_FIRST_TILE - WHIRLWIND_TOP_TILE;
+        entry++;
     }
-    metatile = buf;
+    entry = buf;
     for (i = 0; i != WHIRLWIND_MAP_HEIGHT; i++)
     {
-        syDMAXCopy(metatile,
+        syDMAXCopy(entry,
                    BG_SCREEN_BLOCK(4) + WHIRLWIND_MAP_ROW_OFFSET
                        + i * BG_SCREEN_WIDTH * sizeof(Uint16),
                    DMA_COPY_WORDS(WHIRLWIND_MAP_WIDTH / 2),
                    REG_DMA3);
-        metatile += WHIRLWIND_MAP_WIDTH;
+        entry += WHIRLWIND_MAP_WIDTH;
     }
     syHeapRelease(buf);
     fdScriptPlaySound(SE_GLITTER);
@@ -1802,7 +1798,6 @@ void scAirsRockSetLedgeMetatilesByLevel(void)
 
 #include "shared/leader_lift.c"
 
-// The leader's actor.
 #define LEADER() fdActorGetById(MainRoutineStateWork.leaderActorId)
 
 // The fog's picture repeats every FOG_WRAP map metatiles (64 pixels) across and down.
@@ -2340,7 +2335,10 @@ CUE AirsRockSummitCues[] = {
     {CUE_TABLE_END},
 };
 
-// The kinds of barrier a gust sweeps away (AIRS_ROCK_GUST_BARRIER), a row each: the map metatile the cleared ground's picture is copied from, and how far the barrier's pictures lie from the metatiles the gust crosses, 64 metatiles east. An odd kind clears a column three metatiles tall, an even one a metatile; no barrier is of kind 1.
+// The kinds of barrier a gust sweeps away (AIRS_ROCK_GUST_BARRIER), a row each: the map metatile
+// the cleared ground's picture is copied from, and how far the barrier's pictures lie from the
+// metatiles the gust crosses, 64 metatiles east. An odd kind clears a column three metatiles tall,
+// an even one a metatile; no barrier is of kind 1.
 Sint16 AirsRockGustTargets[][4] = {
     {64, 0, 64, 0}, {64, 0, 64, 0}, {64, 0, 64, 0}, {64, 0, 64, 0},
 };

@@ -206,10 +206,10 @@ typedef struct ENEMY_DEFINITION
     Uint8  weakEffects[4];
     // Coins won.
     Uint16 coins;
-    // The item it may leave, 0 for none.
+    // The item it may leave behind when defeated, 0 for none.
     Sint16 item;
-    // The chance of the item, as a power of two: 1 in 2 to the power n - 1 (1 always, 6 one in 32);
-    // 0 for none.
+    // The chance of the item, as a power of two: 1 in 2 to the power n - 1 (1 always, 6 one in 32),
+    // four times as likely with btEnemyRecordDefeat's djinnBonus; 0 for none.
     Sint16 itemChance;
     // Experience won.
     Uint16 experience;
@@ -229,7 +229,7 @@ STATIC_ASSERT(offsetof(ENEMY_DEFINITION, experience) == 72);
 // each element, and its base power and resistance in each.
 typedef struct ENEMY_ELEMENT_PRESET
 {
-    // the element it attacks with (gmEnemyGetAttackElement)
+    // The element it attacks with (gmEnemyGetAttackElement).
     Sint32               attackElement;
     // Its level in each element; gmUnitGetElementLevels returns ten times each.
     Uint8                elementLevels[4];

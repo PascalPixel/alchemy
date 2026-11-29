@@ -18,6 +18,12 @@
 #include "edition.h"
 #include "field/actor_script.h"
 #include "shop/shop.h"
+#include "text/msg_ids.h"
+
+// The old couple's heads and shoulders, drawn again over the crates they stand in front of
+// (scAlhafraRoomsDrawFirstGuestSprite, scAlhafraRoomsDrawSecondGuestSprite).
+EFFECT_SPR AlhafraRoomsSecondGuestSprite BSS_DATA ALIGNED(16);
+EFFECT_SPR AlhafraRoomsFirstGuestSprite BSS_DATA  ALIGNED(16);
 
 // Talks each person gives once, the first time spoken to.
 #define FLAG_GUESTS_ASKED_FOR_TEA 0x8b1
@@ -27,10 +33,39 @@
 // then are the sailors of the Crossbone Isle tale placed.
 #define FLAG_ENTERED_IN_THE_EAST  FLAG_SCENE_TEMP_00
 
-EFFECT_SPR AlhafraRoomsSecondGuestSprite BSS_DATA ALIGNED(16);
-EFFECT_SPR AlhafraRoomsFirstGuestSprite BSS_DATA  ALIGNED(16);
+// The metatile behaviours the step and examine cues answer, by their behaviour in the map.
+enum
+{
+    // Across the inn's upstairs room, metatiles (28, 19) to (28, 21): Felix meets Alex.
+    METATILE_BEHAVIOR_MEET_ALEX        = 30,
+    // Across Alex's old room, metatiles (31, 19) to (31, 22): the sailors' tale.
+    METATILE_BEHAVIOR_SAILORS_TALE     = 31,
+    // The stoves and the oven, by what is cooking on them: seasonal veggies with lamb, metatile
+    // (5, 4); a seafood pie, metatiles (4, 18) and (5, 18); a seafood soup, metatile (23, 4); and
+    // Alhafra's famous broiled lobster, metatiles (46, 4) and (47, 4).
+    METATILE_BEHAVIOR_VEGGIES_AND_LAMB = 214,
+    METATILE_BEHAVIOR_SEAFOOD_PIE      = 215,
+    METATILE_BEHAVIOR_SEAFOOD_SOUP     = 216,
+    METATILE_BEHAVIOR_BROILED_LOBSTER  = 217,
+    // Unused: no metatile of the map has it. Its row tells of a seafood stew.
+    METATILE_BEHAVIOR_SEAFOOD_STEW     = 200
+};
 
-const SCENE_ENTRANCE                             *scGetEntrances(void)
+// The ways between the east building's rooms: from its hall into the small back room with a bed
+// and out again, from the room upstairs into the family's room behind it and out, and up the
+// hall's stairs to the room upstairs and down. A way's exit and the entrance it leads to share its
+// number.
+typedef enum ALHAFRA_ROOMS_WAY
+{
+    WAY_OUT_OF_THE_BACK_ROOM = 20,
+    WAY_INTO_THE_BACK_ROOM,
+    WAY_OUT_OF_THE_FAMILYS_ROOM,
+    WAY_INTO_THE_FAMILYS_ROOM,
+    WAY_DOWN_THE_STAIRS,
+    WAY_UP_THE_STAIRS
+} ALHAFRA_ROOMS_WAY;
+
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -44,8 +79,6 @@ const Uint32 *scGetExits(void)
 {
     return SceneExits;
 }
-
-#include "text/msg_ids.h"
 
 // Alhafra's houses' people, numbering the rows of all three placement tables: the same row is the
 // same person in each, put out of sight (-56, -56) while away. The tables part only in their last
@@ -115,6 +148,7 @@ extern ACTOR_PLACE AlhafraRoomsActorPlacementsOnceTheMastIsCleared[];
 extern CUE         AlhafraRoomsCues[];
 extern CUE         AlhafraRoomsCuesOnceBriggsIsCaught[];
 extern CUE         AlhafraRoomsCuesOnceTheMastIsCleared[];
+extern Uint32      AlhafraRoomsTravelersWalkOffScript[];
 
 // The houses' people: before Briggs is caught, after, and once the mast is cleared.
 const ACTOR_PLACE *scGetActorPlacements(void)
@@ -389,10 +423,6 @@ Sint32 scAlhafraRoomsDrawSecondGuestSprite(ACTOR *guest)
     return 0;
 }
 
-// The Japanese edition sets no FLAG_ENTERED_IN_THE_EAST by the leader's position and places neither
-// sailor of the Crossbone Isle tale.
-#if CROSSBONE_TALE_NEEDS_EAST_ENTRY
-
 // Sets up the houses: the old couple's second sprites, and once the mast is cleared the two sailors
 // in Alex's room.
 Sint32 scInit(void)
@@ -420,6 +450,8 @@ Sint32 scInit(void)
     fdActorGet(ACTOR_DEMANDING_GUESTS_WIFE)->update = scAlhafraRoomsDrawSecondGuestSprite;
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
     {
+// The Japanese edition leaves the sailors where their rows place them whichever way Felix came in.
+#if CROSSBONE_TALE_NEEDS_EAST_ENTRY
         if (fdActorGet(MainRoutineStateWork.leaderActorId)->x.fixed >= toFIXED(512))
             fdScriptSetFlag(FLAG_ENTERED_IN_THE_EAST);
         else
@@ -436,55 +468,14 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_ALEX, 0, 0);
             fdActorSetPos(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 0);
         }
-    }
-    else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
-    {
-        if (fdScriptGetFlag(FLAG_CHAMPA_MET_ALEX))
-            fdActorSetPos(ACTOR_ALEX, 0, 0);
-    }
-    else
-    {
-        scFieldActorSetSpritePriority(ACTOR_CHILD_MISSING_MEAT, 2);
-        scFieldActorSetSpritePriority(ACTOR_WOMAN_ON_THE_CRAMMED_ROOMS, 3);
-        scFieldActorSetSpritePriority(ACTOR_CHILD_COOPED_UP, 2);
-        scFieldActorSetSpritePriority(ACTOR_MAN_ANGRY_AT_THE_MAYOR, 3);
-    }
-    return 0;
-}
 #else
-
-// Sets up the houses and the old couple's second sprites.
-Sint32 scInit(void)
-{
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    fdActorGet(ACTOR_INNKEEPER)->collisionFlags |= ACTOR_NEAR_TALK;
-    fdActorGet(ACTOR_INNKEEPER)->collisionFlags |= ACTOR_NEAR_PSYNERGY;
-    scFieldActorSetSpritePriority(ACTOR_PRIEST, 3);
-    scFieldActorSetSpritePriority(ACTOR_ALEX, 3);
-    scFieldActorSetSpritePriority(ACTOR_DEMANDING_GUEST, 3);
-    scFieldActorSetSpritePriority(ACTOR_DEMANDING_GUESTS_WIFE, 3);
-    fdFadeOverlayFillTiles(0);
-    Call4((void (*)())fdEffectSpriteInitWithFadeOverlay,
-          (Sint32)&AlhafraRoomsFirstGuestSprite,
-          8,
-          15,
-          OBJ_SIZE_16X16);
-    Call4((void (*)())fdEffectSpriteInitWithFadeOverlay,
-          (Sint32)&AlhafraRoomsSecondGuestSprite,
-          8,
-          15,
-          OBJ_SIZE_16X16);
-    AlhafraRoomsSecondGuestSprite.scaleY            = toFIXED(3) / 2;
-    fdActorGet(ACTOR_DEMANDING_GUEST)->update       = scAlhafraRoomsDrawFirstGuestSprite;
-    fdActorGet(ACTOR_DEMANDING_GUESTS_WIFE)->update = scAlhafraRoomsDrawSecondGuestSprite;
-    if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
-    {
         if (!fdScriptGetFlag(FLAG_ISAAC_CLEARED_CROSSBONE_ISLE)
             || fdScriptGetFlag(FLAG_ALHAFRA_HEARD_OF_CROSSBONE_ISLE))
         {
             fdActorSetPos(ACTOR_ALEX, 0, 0);
             fdActorSetPos(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 0);
         }
+#endif
     }
     else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
     {
@@ -500,14 +491,11 @@ Sint32 scInit(void)
     }
     return 0;
 }
-#endif
 
 Sint32 scPrepareMap(void)
 {
     return 0;
 }
-
-extern Uint32 AlhafraRoomsTravelersWalkOffScript[];
 
 // In a game carried over from Golden Sun in which Isaac beat Deadbeard, Felix walks into Alex's old
 // room upstairs in the inn after the mast is cleared (metatiles (31, 19) to (31, 22)) and overhears
@@ -517,7 +505,7 @@ extern Uint32 AlhafraRoomsTravelersWalkOffScript[];
 // It runs while FLAG_ISAAC_CLEARED_CROSSBONE_ISLE is set and sets
 // FLAG_ALHAFRA_HEARD_OF_CROSSBONE_ISLE; outside the Japanese edition, only when Felix came in from
 // the east of the map (FLAG_ENTERED_IN_THE_EAST).
-void          scAlhafraRoomsOverhearCrossboneIsleTale(void)
+void scAlhafraRoomsOverhearCrossboneIsleTale(void)
 {
     if (fdScriptGetFlag(FLAG_ALHAFRA_HEARD_OF_CROSSBONE_ISLE))
         return;
@@ -646,17 +634,17 @@ Uint32 AlhafraRoomsTravelersWalkOffScript[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(AlhafraRooms),
-    SCENE_EXIT_UNLESS(1, Alhafra, 1, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, Alhafra, 2, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(5, Alhafra, 5, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(6, Alhafra, 6, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(7, Alhafra, 7, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(20, AlhafraRooms, 20, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(21, AlhafraRooms, 21, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(22, AlhafraRooms, 22, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(23, AlhafraRooms, 23, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(24, AlhafraRooms, 24, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(25, AlhafraRooms, 25, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_ROOMS_TO_ALHAFRA_NORTH, Alhafra, ALHAFRA_FROM_ALHAFRA_ROOMS_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_ROOMS_TO_ALHAFRA_SOUTH, Alhafra, ALHAFRA_FROM_ALHAFRA_ROOMS_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_ROOMS_TO_ALHAFRA_NORTHWEST, Alhafra, ALHAFRA_FROM_ALHAFRA_ROOMS_NORTHWEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_ROOMS_TO_ALHAFRA_EAST, Alhafra, ALHAFRA_FROM_ALHAFRA_ROOMS_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ALHAFRA_ROOMS_TO_ALHAFRA_WEST, Alhafra, ALHAFRA_FROM_ALHAFRA_ROOMS_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_OUT_OF_THE_BACK_ROOM, AlhafraRooms, WAY_OUT_OF_THE_BACK_ROOM, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_INTO_THE_BACK_ROOM, AlhafraRooms, WAY_INTO_THE_BACK_ROOM, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_OUT_OF_THE_FAMILYS_ROOM, AlhafraRooms, WAY_OUT_OF_THE_FAMILYS_ROOM, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_INTO_THE_FAMILYS_ROOM, AlhafraRooms, WAY_INTO_THE_FAMILYS_ROOM, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_DOWN_THE_STAIRS, AlhafraRooms, WAY_DOWN_THE_STAIRS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_UP_THE_STAIRS, AlhafraRooms, WAY_UP_THE_STAIRS, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -747,17 +735,23 @@ ACTOR_PLACE AlhafraRoomsActorPlacementsOnceTheMastIsCleared[] = {
 // clang-format on
 
 CUE AlhafraRoomsCues[] = {
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 20, CONDITION_ALWAYS, 20},
-    {CUE_EXIT, 21, CONDITION_ALWAYS, 21},
-    {CUE_EXIT, 22, CONDITION_ALWAYS, 22},
-    {CUE_EXIT, 23, CONDITION_ALWAYS, 23},
-    {CUE_EXIT, 24, CONDITION_ALWAYS, 24},
-    {CUE_EXIT, 25, CONDITION_ALWAYS, 25},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     1, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     2, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_SOUTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     5, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTHWEST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_EAST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_WEST},
+    {CUE_EXIT, 20, CONDITION_ALWAYS, WAY_OUT_OF_THE_BACK_ROOM},
+    {CUE_EXIT, 21, CONDITION_ALWAYS, WAY_INTO_THE_BACK_ROOM},
+    {CUE_EXIT, 22, CONDITION_ALWAYS, WAY_OUT_OF_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 23, CONDITION_ALWAYS, WAY_INTO_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 24, CONDITION_ALWAYS, WAY_DOWN_THE_STAIRS},
+    {CUE_EXIT, 25, CONDITION_ALWAYS, WAY_UP_THE_STAIRS},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToItemMerchant)},
@@ -768,21 +762,23 @@ CUE AlhafraRoomsCues[] = {
      ACTOR_PRIEST, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToPriest)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     214, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_VEGGIES_AND_LAMB, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsSeasonalVeggiesBoilingWithSome))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     215, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_PIE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThereIsASeafoodPie))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     216, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_SOUP, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItLooksLikeSomeKind))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     217, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_BROILED_LOBSTER, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItsAlhafrasFamousBroiledLobsterits))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_STEW, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThatSeafoodStewHasAn))},
-    {CUE_STEP, 30, FLAG_ALHAFRA_MET_ALEX, SCRIPT_REF(scAlhafraRoomsMeetAlex)},
+    {CUE_STEP,
+     METATILE_BEHAVIOR_MEET_ALEX, FLAG_ALHAFRA_MET_ALEX,
+     SCRIPT_REF(scAlhafraRoomsMeetAlex)},
     {CUE_TALK,
      ACTOR_WOMAN_ANGRY_AT_THE_SALE, CONDITION_ALWAYS,
      MSGNO(MsgAlhafraRoomsIDontCareIfIt)},
@@ -917,17 +913,23 @@ CUE AlhafraRoomsCues[] = {
 };
 
 CUE AlhafraRoomsCuesOnceBriggsIsCaught[] = {
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 20, CONDITION_ALWAYS, 20},
-    {CUE_EXIT, 21, CONDITION_ALWAYS, 21},
-    {CUE_EXIT, 22, CONDITION_ALWAYS, 22},
-    {CUE_EXIT, 23, CONDITION_ALWAYS, 23},
-    {CUE_EXIT, 24, CONDITION_ALWAYS, 24},
-    {CUE_EXIT, 25, CONDITION_ALWAYS, 25},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     1, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     2, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_SOUTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     5, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTHWEST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_EAST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_WEST},
+    {CUE_EXIT, 20, CONDITION_ALWAYS, WAY_OUT_OF_THE_BACK_ROOM},
+    {CUE_EXIT, 21, CONDITION_ALWAYS, WAY_INTO_THE_BACK_ROOM},
+    {CUE_EXIT, 22, CONDITION_ALWAYS, WAY_OUT_OF_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 23, CONDITION_ALWAYS, WAY_INTO_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 24, CONDITION_ALWAYS, WAY_DOWN_THE_STAIRS},
+    {CUE_EXIT, 25, CONDITION_ALWAYS, WAY_UP_THE_STAIRS},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToItemMerchant)},
@@ -938,19 +940,19 @@ CUE AlhafraRoomsCuesOnceBriggsIsCaught[] = {
      ACTOR_PRIEST, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToPriest)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     214, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_VEGGIES_AND_LAMB, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsSeasonalVeggiesBoilingWithSome))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     215, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_PIE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThereIsASeafoodPie))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     216, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_SOUP, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItLooksLikeSomeKind))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     217, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_BROILED_LOBSTER, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItsAlhafrasFamousBroiledLobsterits))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_STEW, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThatSeafoodStewHasAn))},
     {CUE_TALK,
      ACTOR_WOMAN_EYEING_THE_WARRIOR, IF_FLAG_SET(FLAG_CHAMPA_MET_ALEX),
@@ -1051,17 +1053,23 @@ CUE AlhafraRoomsCuesOnceBriggsIsCaught[] = {
 };
 
 CUE AlhafraRoomsCuesOnceTheMastIsCleared[] = {
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 20, CONDITION_ALWAYS, 20},
-    {CUE_EXIT, 21, CONDITION_ALWAYS, 21},
-    {CUE_EXIT, 22, CONDITION_ALWAYS, 22},
-    {CUE_EXIT, 23, CONDITION_ALWAYS, 23},
-    {CUE_EXIT, 24, CONDITION_ALWAYS, 24},
-    {CUE_EXIT, 25, CONDITION_ALWAYS, 25},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     1, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     2, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_SOUTH},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
+     5, CONDITION_ALWAYS,
+     ALHAFRA_ROOMS_TO_ALHAFRA_NORTHWEST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 6, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_EAST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH, 7, CONDITION_ALWAYS, ALHAFRA_ROOMS_TO_ALHAFRA_WEST},
+    {CUE_EXIT, 20, CONDITION_ALWAYS, WAY_OUT_OF_THE_BACK_ROOM},
+    {CUE_EXIT, 21, CONDITION_ALWAYS, WAY_INTO_THE_BACK_ROOM},
+    {CUE_EXIT, 22, CONDITION_ALWAYS, WAY_OUT_OF_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 23, CONDITION_ALWAYS, WAY_INTO_THE_FAMILYS_ROOM},
+    {CUE_EXIT, 24, CONDITION_ALWAYS, WAY_DOWN_THE_STAIRS},
+    {CUE_EXIT, 25, CONDITION_ALWAYS, WAY_UP_THE_STAIRS},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_ITEM_SHOPKEEPER, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToItemMerchant)},
@@ -1072,22 +1080,22 @@ CUE AlhafraRoomsCuesOnceTheMastIsCleared[] = {
      ACTOR_PRIEST, CONDITION_ALWAYS,
      SCRIPT_REF(scAlhafraRoomsTalkToPriest)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     214, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_VEGGIES_AND_LAMB, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsSeasonalVeggiesBoilingWithSome))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     215, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_PIE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThereIsASeafoodPie))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     216, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_SOUP, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItLooksLikeSomeKind))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     217, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_BROILED_LOBSTER, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsItsAlhafrasFamousBroiledLobsterits))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SEAFOOD_STEW, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgAlhafraRoomsThatSeafoodStewHasAn))},
     {CUE_STEP,
-     31, IF_FLAG_SET(FLAG_ISAAC_CLEARED_CROSSBONE_ISLE),
+     METATILE_BEHAVIOR_SAILORS_TALE, IF_FLAG_SET(FLAG_ISAAC_CLEARED_CROSSBONE_ISLE),
      SCRIPT_REF(scAlhafraRoomsOverhearCrossboneIsleTale)},
     {CUE_TALK,
      ACTOR_WOMAN_ANGRY_AT_THE_SALE, CONDITION_ALWAYS,

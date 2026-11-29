@@ -523,11 +523,7 @@ typedef enum RED_CRESCENT_PICTURE
 #define WATER_SPLASH_WIDTH            48
 #define WATER_SPLASH_HEIGHT           48
 
-// The canvas life cycle, shared by every canvas effect.
-
-// The bytes an effect's state is lent: more than struct
-
-// BATTLE_EFFECT_STATE holds.
+// The bytes an effect's state is lent: more than struct BATTLE_EFFECT_STATE holds.
 #define BATTLE_EFFECT_STATE_SIZE      31612
 
 // The bytes of one set of the ten mote pictures: 2 * (1 + 4 + ... + 100).
@@ -639,9 +635,8 @@ typedef enum TARGET_STRIKE_STYLE
 
 // Builds a blitter for the canvas in heap slot `slot`, for one clip, mirror and blend mode
 // (BLITTER_ADDITIVE to BLITTER_COPY): where both are constants they go packed into one word to
-// btEffectLoadBlitter, the shorter call, and otherwise to btEffectBuildBlitter as they are. The
-// name is ours: every glint draw and mirrored pair that picks its flags or its mode at run time is
-// written so.
+// btEffectLoadBlitter, the shorter call, and otherwise to btEffectBuildBlitter as they are, as
+// every glint draw and mirrored pair that picks its flags or its mode at run time needs.
 #define EFFECT_LOAD_BLITTER(slot, flags, mode)                                                     \
     (__builtin_constant_p((flags) | (mode) << 4)                                                   \
          ? btEffectLoadBlitter(slot, (flags) | (mode) << 4)                                        \
@@ -912,13 +907,17 @@ void btEffectBuildCanvasTilemap(void);
     ((Uint8 *)(state) + offsetof(BATTLE_EFFECT_STATE, transferMode) - OBJ_64X64_8BPP_BYTES)
 void btEffectProcessPendingStampTransfer(void);
 
-// djinn_beams.c Fetches the max and additive blitters, flipped or not.
+// djinn_beams.c
+
+// Fetches the max and additive blitters, flipped or not.
 void btEffectBuildCanvasBlitters(Sint32 flip, DRAW_RECTANGLE *out);
 
 // prism.c
 void btEffectUpdatePhasePalette(Sint32 frame, Sint32 redPhase, Sint32 greenPhase, Sint32 bluePhase);
 
-// djinn_heal.c state->cameraPhase, which btCameraApplyPhasedDelta and the effects that turn the
+// djinn_heal.c
+
+// state->cameraPhase, which btCameraApplyPhasedDelta and the effects that turn the
 // camera through it (Fire, Froth) pass between them.
 typedef enum CAMERA_PHASE
 {
@@ -934,7 +933,9 @@ void btEffectShowLivingTargets(BATTLE_EFFECT_PARM *args);
 void btEffectCallNoOperation(Sint32 count);
 void btEffectBuildWindowEdgeTable(void);
 
-// battler_tint.c Shows a battler in a palette and a pose, for `ticks` ticks counted in timer slot
+// battler_tint.c
+
+// Shows a battler in a palette and a pose, for `ticks` ticks counted in timer slot
 // `timerSlot`; TINT_KEEP leaves any of them as it is.
 void btEffectTintBattler(
     Sint32 unitId, Sint32 palette, Sint32 pose, Sint32 timerSlot, Sint32 ticks);
@@ -960,7 +961,9 @@ void btEffectSetApproachMotion(Sint32 id, Sint32 targetId, Sint32 ticks, Sint32 
 // djinn_attacks.c
 void btResourceLoadAndDecompress(Sint32 id, void *dest, Sint32 skipPalette, Sint32 copyPalette);
 
-// hail.c Shakes the camera while state->shakeFrame lasts.
+// hail.c
+
+// Shakes the camera while state->shakeFrame lasts.
 void btCameraShake(Sint32 rangeX, Uint32 rangeY);
 void btCameraApplyVerticalShake(Sint32 range);
 
@@ -993,7 +996,9 @@ void   btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind);
 void   btEffectRunCriticalHit(BATTLE_EFFECT_PARM *effect);
 void   btEffectRunAttackSlash(BATTLE_EFFECT_PARM *effect);
 
-// casting_impact.c Steps the background colours one shade toward a resource's palette.
+// casting_impact.c
+
+// Steps the background colours one shade toward a resource's palette.
 void   btEffectStepPaletteToResource(Sint32 resource);
 
 // canvas_wipe.c
@@ -1005,7 +1010,9 @@ void   btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y);
 void   btEffectArmPaletteHBlankDMA(void);
 void   fdRenderApplyProjectedPlacementStub(SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode);
 
-// ramses.c An actor's recoil motion, through a stub call.
+// ramses.c
+
+// An actor's recoil motion, through a stub call.
 void   btMotionApplyKnockbackStub(Sint32 actor, Sint32 motion);
 
 // ragnarok.c
@@ -1068,7 +1075,9 @@ void   btEffectArmMeteorBlowPaletteDMA(void);
 // liquifier.c
 void   btEffectRunBallAttack(BATTLE_EFFECT_PARM *effect);
 
-// odyssey.c The five-argument blitter builder's stub call, which only a call in odyssey.c that is
+// odyssey.c
+
+// The five-argument blitter builder's stub call, which only a call in odyssey.c that is
 // never taken names.
 Sint32 btEffectBuildBlitterStub(
     Sint32 slot, Sint32 widthShift, Sint32 heightShift, Sint32 flags, Uint32 mode);
@@ -1080,7 +1089,9 @@ void btEffectBuildSteepShadeRampWave(Uint8 *table, Uint32 count, Uint32 repeats,
 RENDER_MODEL *btRenderAllocateModelList(Sint32 count);
 void          btRenderTransformVertices(const void *corners, void *vertices, Sint32 count);
 
-// target_motes.c Glowing orbs spiral in on each target.
+// target_motes.c
+
+// Glowing orbs spiral in on each target.
 //
 // Abilities: Mystic Flame.
 void          btEffectRunMysticFlame(BATTLE_EFFECT_PARM *args);
@@ -1615,7 +1626,8 @@ extern Uint16             HeartbreakHeartBurnPictures[];
 extern const Uint8        RagingHeatStyles[][4];
 // Juggle's styles, one row a mode.
 extern Uint8              JuggleStyles[][7];
-// Flora: the petals' pictures, and when and where each bloom opens and how it is turned.
+// Flora: the glows' sizes and pictures, and when and where each ring of light opens and how it is
+// turned.
 extern const Uint8        FloraPetalSizes[];
 extern const Uint16       FloraPetalPictures[];
 extern const Uint16       FloraBloomTicks[];
@@ -1762,7 +1774,7 @@ extern const Uint8        MeteorBlowWaveStretch[];
 extern const Uint8        MeteorBlowRingStarts[];
 extern const Uint8        MeteorBlowRingGrowth[];
 extern const Sint8        MeteorBlowRingHeights[];
-// Liquifier's splash: its corners, start ticks and heights.
+// Liquifier's fan of flames: a flame's corners, and when each starts and how high it rises.
 extern const MODEL_VERTEX LiquifierSplashCorners[];
 extern const Uint8        LiquifierSplashStarts[];
 extern const Uint8        LiquifierSplashHeights[];
@@ -1816,7 +1828,9 @@ extern const Uint16       IrisConeMesh[];
 
 // The buffers and tables the parts share, by the first part that reads them.
 
-// falling.c The map cell buffer at its own address, which the effects borrow: no map is loaded
+// falling.c
+
+// The map cell buffer at its own address, which the effects borrow: no map is loaded
 // during a battle.
 extern Uint8              MapGridMetatileBuffer[];
 
@@ -1872,7 +1886,9 @@ typedef enum FLURRY_EXTRA_KIND
 // The scale each of Gaia's rocks starts from before it grows.
 extern const SCALE     GaiaUnitScale;
 
-// spider_web.c A scale of one in 16.16 on both axes.
+// spider_web.c
+
+// A scale of one in 16.16 on both axes.
 extern const SPR_SCALE UlyssesParticleScale;
 
 // neptune.c
@@ -1880,10 +1896,14 @@ extern const SCALE     NeptuneUnitScale;     // the serpent's scale
 
 extern const Sint8     VoidBeamCorners[][2]; // the hexagon's corners (z, y)
 
-// flora.c Flora's scale, one to one.
+// flora.c
+
+// Flora's scale, one to one.
 extern const SCALE     FloraUnitScale;
 
-// daedalus.c The scales of the forest canopy Daedalus flies over, of his machine's pieces and of
+// daedalus.c
+
+// The scales of the forest canopy Daedalus flies over, of his machine's pieces and of
 // his missiles.
 extern const SCALE     DaedalusCanopyScale;
 extern const SCALE     DaedalusMachineScale;
@@ -1893,12 +1913,16 @@ extern const SCALE     DaedalusMissileScale;
 extern const SCALE     CoatlicueUnitScale;
 extern const SCALE     CatastropheUnitScale;
 
-// haures.c Haures's scales as he charges, as he circles and as he opens.
+// haures.c
+
+// Haures's scales as he charges, as he circles and as he opens.
 extern const SCALE     HauresChargeScale;
 extern const SCALE     HauresOrbitScale;
 extern const SCALE     HauresOpeningScale;
 
-// moloch.c Moloch's motes' sizes, by a mote's number's low three bits.
+// moloch.c
+
+// Moloch's motes' sizes, by a mote's number's low three bits.
 extern const Uint8     MolochMoteSizes[];
 // Iris's scale while she rises.
 extern const SCALE     IrisUnitScale;
@@ -1908,8 +1932,8 @@ extern const Uint32    BlitterTemplate[];
 
 // The pixel fragments btEffectBuildBlitter copies into its blitters, from blitter_fragments.s:
 // Forward reads the picture left to right and Reverse right to left. None of them runs where it is.
-// Sets 0x40 in every byte of sl, which caps an additive word's pixels at the brightest canvas
-// level.
+// Loads the mask the word-at-a-time additive fragments use: 0x40 in every byte, which caps an
+// additive word's pixels at the brightest canvas level.
 extern const Uint32    BattleEffectMask[];
 
 // Copy, one pixel, right to left.
@@ -1945,15 +1969,13 @@ extern const Uint32    BattleEffectColorReverse[];
 // Additive, four pixels added a word at a time, left to right; a full cell's row takes it twice.
 extern const Uint32    BattleEffectColorForward[];
 
-// The model renderer's ARM functions, which run from IWRAM, each with its size in bytes and, for
-// three of them, in DMA words. An ARM build of btRenderFillMesh, which btRenderRunFillMeshKernel
-// runs.
+// The model renderer's ARM functions, which run from IWRAM, each with its size in bytes (CodeSize)
+// and, for three of them, in DMA words (CodeWords). btRenderFillMeshKernel is an ARM build of
+// btRenderFillMesh, which btRenderRunFillMeshKernel runs; btRenderTransformKernel is the vertex
+// transform btRenderTransformVertices runs.
 extern const Uint8     btRenderFillMeshKernel[];
-// btRenderFillMeshKernel's bytes
 extern Uint8           btRenderFillMeshKernelCodeSize[];
-// The vertex transform btRenderTransformVertices runs.
 extern const Uint8     btRenderTransformKernel[];
-// btRenderTransformKernel's bytes
 extern Uint8           btRenderTransformKernelCodeSize[];
 
 // The rasterizer kernels btRenderDrawModelList copies into IWRAM, one for each MODEL_KIND, with
@@ -1981,35 +2003,23 @@ extern const Uint8     btRenderShadedKernel[];
 extern const Uint8     btRenderTexturedNarrowKernel[];
 // MODEL_SOLID_NARROW
 extern const Uint8     btRenderSolidNarrowKernel[];
-// btRenderSolidKernel's bytes
 extern Uint8           btRenderSolidKernelCodeSize[];
-// btRenderSolidMaxKernel's bytes
 extern Uint8           btRenderSolidMaxKernelCodeSize[];
-// btRenderSolidAdditiveKernel's bytes
 extern Uint8           btRenderSolidAdditiveKernelCodeSize[];
-// btRenderTexturedKernel's bytes
 extern Uint8           btRenderTexturedKernelCodeSize[];
-// btRenderTexturedMaxKernel's bytes
 extern Uint8           btRenderTexturedMaxKernelCodeSize[];
-// btRenderTexturedAdditiveKernel's bytes
 extern Uint8           btRenderTexturedAdditiveKernelCodeSize[];
-// btRenderShadedMaxKernel's bytes
 extern Uint8           btRenderShadedMaxKernelCodeSize[];
-// btRenderShadedAdditiveKernel's bytes
 extern Uint8           btRenderShadedAdditiveKernelCodeSize[];
-extern Uint8           btRenderShadedKernelCodeSize[]; // btRenderShadedKernel's bytes
-// btRenderTexturedNarrowKernel's bytes
+extern Uint8           btRenderShadedKernelCodeSize[];
 extern Uint8           btRenderTexturedNarrowKernelCodeSize[];
-// btRenderSolidNarrowKernel's bytes
 extern Uint8           btRenderSolidNarrowKernelCodeSize[];
-// btRenderTexturedKernel's words
 extern Uint8           btRenderTexturedKernelCodeWords[];
-extern Uint8           btRenderShadedKernelCodeWords[]; // btRenderShadedKernel's words
-// btRenderTexturedNarrowKernel's words
+extern Uint8           btRenderShadedKernelCodeWords[];
 extern Uint8           btRenderTexturedNarrowKernelCodeWords[];
 
-// The IWRAM bytes left to allocate, read as unsigned here: the comparison in
-// btRenderCopyTextureToIWRAM is unsigned in the ROM, though the function returns a signed number.
+// The IWRAM bytes left to allocate, declared unsigned here because btRenderCopyTextureToIWRAM
+// compares it as unsigned, though the function returns a signed number.
 Uint32                 syHeapGetRemainingIWRAM(void);
 
 #endif

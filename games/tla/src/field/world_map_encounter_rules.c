@@ -7,7 +7,7 @@
 #include "field/script_commands.h"
 #include "field/world_map_encounter_rules.h"
 
-// The World Map's encounter regions, a block's region number modulo 20
+// The World Map's encounter regions, the region number of the ground underfoot modulo 20
 // (WORLD_MAP_ENCOUNTER_REGIONS), named by where they lie.
 typedef enum WORLD_MAP_ENCOUNTER_REGION
 {
@@ -124,7 +124,10 @@ const WORLD_MAP_ENCOUNTER_RULE WorldMapShipEncounterRules[] = {
     {-1},
 };
 
-// The encounter of each Djinni battle (fdEncounterGetDjinnFormation): {zone, slot}, by Djinni number, as The Broken Seal's EncounterDjinnBattles.
+// The encounter of each Djinni battle (fdEncounterGetDjinnFormation): {zone, slot}, by Djinni
+// number, as The Broken Seal's EncounterDjinnBattles. The Broken Seal's seven of each element
+// (Flint to Bane) have no battle of their own here and share the slots of this game's (Flint's is
+// Iron's).
 const Uint16 EncounterDjinnBattles[][2] = {
     [DJINNI_FLINT] = {ENCOUNTER_ZONE_VENUS_DJINN, 1},
     [DJINNI_GRANITE] = {ENCOUNTER_ZONE_VENUS_DJINN, 2},

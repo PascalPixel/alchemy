@@ -27,14 +27,13 @@
 // (scGabombaCatacombsGabombaBestowsPower).
 #define FLAG_GABOMBA_BESTOWED_POWER 0x9ce
 
-extern Uint32          GabombaCatacombsSplashScript[];
-
 // A Mad Plant of the given sprite leaps out at Felix from (x, z) and attacks.
 static __inline__ void scGabombaCatacombsMadPlantLeaps(Sint32 sprite, Sint32 x, Sint32 z)
 {
     fdMadPlantLeapAtLeader(sprite, x, z);
 }
 
+extern Uint32       GabombaCatacombsSplashScript[];
 extern Uint32       FieldEffectMediumScript[];
 extern SCENE_REGION GabombaCatacombsTeleportersExitRegions[];
 extern ACTOR_PLACE  GabombaCatacombsPlacements[];
@@ -43,6 +42,7 @@ extern ACTOR_PLACE  GabombaCatacombsMudActorPlacements[];
 extern ACTOR_PLACE  GabombaCatacombsHiddenWallActorPlacements[];
 extern ACTOR_PLACE  GabombaCatacombsTomegathericonActorPlacements[];
 extern ACTOR_PLACE  GabombaCatacombsStreamActorPlacements[];
+extern CUE          GabombaCatacombsCues[];
 extern CUE          GabombaCatacombsTeleportersCues[];
 extern CUE          GabombaCatacombsMudCues[];
 extern CUE          GabombaCatacombsHiddenWallCues[];
@@ -56,12 +56,20 @@ extern CUE          GabombaCatacombsStreamCues[];
     (FIELD_METATILE((leader)->x.fixed) == (metatileX)                                              \
      && FIELD_METATILE((leader)->z.fixed) == (metatileZ))
 
-// Takes control from the player and starts Felix's hop off a square.
-#define LEADER_HOP()                                                                               \
-    (fdScriptStart(),                                                                              \
-     fdScriptEndLastingPsynergy(0),                                                                \
-     fdEffectSetAttached(MainRoutineStateWork.leaderActorId,                                       \
-                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE))
+// Felix, standing where a puddle or the Mint has just been uncovered, hops a square off it, dx and
+// dz pixels away, the player waiting until he lands.
+#define LEADER_HOP_OFF(leader, dx, dz)                                                             \
+    do                                                                                             \
+    {                                                                                              \
+        fdScriptStart();                                                                           \
+        fdScriptEndLastingPsynergy(0);                                                             \
+        fdEffectSetAttached(MainRoutineStateWork.leaderActorId,                                    \
+                            ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);                      \
+        fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, dx, dz);                   \
+        (leader)->velocityY = toFIXED(6);                                                          \
+        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);                                \
+        fdScriptEnd();                                                                             \
+    } while (0)
 
 // Mud, the Djinni waiting in the cave below the teleport stones.
 enum
@@ -69,10 +77,9 @@ enum
     ACTOR_MUD = ACTOR_FIRST_PLACED
 };
 
-// The hidden wall's cave's seven puddles under the weeds Cyclone scatters (the first under the
+// The hidden wall's cave's seven puddles under the weeds Cyclone scatters: the first under the
 // cross of five weeds in the west, the rest in the ring of six at the dead end below the hidden
-// wall), the stream cave's puddle, and the last cave's seated idol the Great Gabomba speaks
-// through, and Kraden.
+// wall.
 enum
 {
     ACTOR_FIRST_PUDDLE = ACTOR_FIRST_PLACED,
@@ -209,13 +216,7 @@ void scGabombaCatacombsUncoverMint(void)
     {
         fdActorSetPos(FIELD_TREASURE_ACTOR, 392, 344);
         if (LEADER_ON_METATILE(leader, 24, 21))
-        {
-            LEADER_HOP();
-            fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-            leader->velocityY = toFIXED(6);
-            fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-            fdScriptEnd();
-        }
+            LEADER_HOP_OFF(leader, 16, 0);
     }
 }
 
@@ -255,13 +256,7 @@ void scGabombaCatacombsUncoverFirstPuddle(void)
     scFieldCycloneCopyTouchedMetatiles(7, 22, 0, 3, 3, 56, 58);
     fdActorSetPos(ACTOR_FIRST_PUDDLE, 136, 376);
     if (LEADER_ON_METATILE(leader, 8, 23))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the weeds in the north-east of the ring of six weeds at the dead end below the hidden
@@ -274,13 +269,7 @@ void scGabombaCatacombsUncoverSecondPuddle(void)
     scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_SECOND_PUDDLE, 136, 248);
     if (LEADER_ON_METATILE(leader, 8, 15))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the weeds in the east of the ring of six weeds at the dead end below the hidden wall,
@@ -293,13 +282,7 @@ void scGabombaCatacombsUncoverThirdPuddle(void)
     scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_THIRD_PUDDLE, 152, 264);
     if (LEADER_ON_METATILE(leader, 9, 16))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, -16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, -16, 0);
 }
 
 // Cyclone on the weeds in the south-east of the ring of six weeds at the dead end below the hidden
@@ -312,13 +295,7 @@ void scGabombaCatacombsUncoverFourthPuddle(void)
     scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_FOURTH_PUDDLE, 136, 280);
     if (LEADER_ON_METATILE(leader, 8, 17))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the weeds in the south-west of the ring of six weeds at the dead end below the hidden
@@ -331,13 +308,7 @@ void scGabombaCatacombsUncoverFifthPuddle(void)
     scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_FIFTH_PUDDLE, 104, 280);
     if (LEADER_ON_METATILE(leader, 6, 17))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the weeds in the west of the ring of six weeds at the dead end below the hidden wall,
@@ -350,13 +321,7 @@ void scGabombaCatacombsUncoverSixthPuddle(void)
     scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_SIXTH_PUDDLE, 88, 264);
     if (LEADER_ON_METATILE(leader, 5, 16))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the weeds in the north-west of the ring of six weeds at the dead end below the hidden
@@ -369,13 +334,7 @@ void scGabombaCatacombsUncoverSeventhPuddle(void)
     scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_SEVENTH_PUDDLE, 104, 248);
     if (LEADER_ON_METATILE(leader, 6, 15))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffsetById(MainRoutineStateWork.leaderActorId, 16, 0);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 16, 0);
 }
 
 // Cyclone on the column of weeds in the west of the stream cave shows the puddle under them at
@@ -387,13 +346,7 @@ void scGabombaCatacombsUncoverStreamPuddle(void)
     scFieldCycloneCopyTouchedMetatiles(16, 13, 0, 4, 8, 61, 52);
     fdActorSetPos(ACTOR_STREAM_PUDDLE, 280, 296);
     if (LEADER_ON_METATILE(leader, 17, 18))
-    {
-        LEADER_HOP();
-        fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, -16);
-        leader->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
-        fdScriptEnd();
-    }
+        LEADER_HOP_OFF(leader, 0, -16);
 }
 
 // Cyclone scatters the clump of weeds in the south-west of the last cave.
@@ -635,7 +588,7 @@ void scGabombaCatacombsGabombaBestowsPower(void)
     sySoundPlay(SE_SHIMMER);
     glow = ((ACTOR *)syImportActorCreate(SPRITE_FIREBALL, 0, 0, 0));
     fdActorStartScript(glow, FieldEffectMediumScript);
-    fdActorSetSpriteColorMode(glow, 1);
+    fdActorSetSpriteColorMode(glow, SPRITE_COLOR_GRB);
     glow->motionFlags  = 0;
     glow->x.fixed      = treasure->x.fixed;
     glow->y.fixed      = treasure->y.fixed + toFIXED(8);
@@ -743,8 +696,6 @@ const Uint32 *scGetExits(void)
 {
     return SceneExits;
 }
-
-extern CUE         GabombaCatacombsCues[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -856,6 +807,7 @@ Sint32 scPrepareMap(void)
 }
 
 // clang-format off
+// A splash about Felix's feet as he wades: shown 15 ticks, then put away and freed.
 Uint32 GabombaCatacombsSplashScript[] = {
     SC_WAIT(15),
     SC_POSITION_ORIGIN,
@@ -863,6 +815,7 @@ Uint32 GabombaCatacombsSplashScript[] = {
     SC_RELEASE,
 };
 
+// The flash about the Tomegathericon: held 45 ticks, then put away and freed.
 Uint32 FieldEffectMediumScript[] = {
     SC_WAIT(1), SC_LOOP(44, SC_TOP),
     SC_WAIT(1), SC_POSITION(0, 0, 0),
@@ -872,8 +825,9 @@ Uint32 FieldEffectMediumScript[] = {
 
 #include "shared/scene_entrances_default.c"
 
+// The top of the ladder in the first cave, back up into the statue.
 SCENE_REGION GabombaCatacombsTeleportersExitRegions[] = {
-    {388, 46, 276, 396, 54, 284, CONDITION_ALWAYS, 1},
+    {388, 46, 276, 396, 54, 284, CONDITION_ALWAYS, GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR},
     {SCENE_TABLE_END},
 };
 

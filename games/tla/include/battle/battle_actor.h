@@ -38,6 +38,7 @@ typedef struct MOTION_OBJECT
     Uint16        height;
     // The map layer its ground height is read from.
     Uint8         layer;
+    // ACTOR_PRIORITY bits.
     Uint8         priorityFlags;
     // 16.16 fixed-point pixels per tick.
     FIXED         velocityX;
@@ -61,6 +62,7 @@ typedef struct MOTION_OBJECT
     // Gravity: taken from velocityY each tick above the ground with motionFlags bit 1, in 16.16
     // fixed-point pixels per tick.
     FIXED         verticalMotionStrength;
+    // ACTOR's; no battle code names it.
     Sint32        sceneWord;
     // One sprite, or a table of them (recordStorageKind).
     void         *records;
@@ -68,7 +70,7 @@ typedef struct MOTION_OBJECT
     Uint8         recordStorageKind;
     // bits: 1 falls under gravity and bounces | 0 follows the terrain
     Uint8         motionFlags;
-    // The ARRIVAL_AXIS_* watched for arrival at the target, as Actor's.
+    // The ARRIVAL_AXIS_* watched for arrival at the target, as ACTOR's.
     Uint8         arrivalAxis;
     // The object script's last flag test.
     Uint8         conditionResult;
@@ -86,9 +88,9 @@ typedef struct MOTION_OBJECT
     Uint8         repeatCount;
     // The object script's wait, in ticks.
     Sint16        wait;
-    // Actor's hook; no battle code names it.
+    // ACTOR's hook; no battle code names it.
     void         *callback;
-    // Actor's timer and userValue; no battle code names it.
+    // ACTOR's timer and userValue; no battle code names it.
     Sint32        timer;
     struct ACTOR *watchedActor;
     void          (*update)(union FIELD_OBJECT *object);

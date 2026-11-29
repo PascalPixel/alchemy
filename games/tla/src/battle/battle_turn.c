@@ -46,10 +46,12 @@ void btCameraSetCommandView(Sint32 verticalOffset)
     SET_VECTOR(eyeOffset, 0, 0, camera->distance);
     syCalcPoint(eyeOffset, (Sint32 *)camera);
 
+    // The near plane at four thirds of 969 pixels, the far plane at twice that.
     result = syDivFX(toFIXED(969), toFIXED(3) / 4);
     sySetScreenDist(0, result, toFIXED(1938));
 
-    // While the view is busy, btCameraSetRange leaves BG1's scroll alone.
+    // The background at twice its size about the screen's middle, 8 pixels down. While the view is
+    // busy, btCameraSetRange leaves BG1's scroll alone.
     ProjectionWork.centerY = verticalOffset + BATTLE_PROJECTION_CENTER_Y;
     view->busy             = 1;
     btCameraSetRange(toFIXED(120), toFIXED(118 - verticalOffset), 0, 8 << 8, toFIXED(2));
@@ -77,7 +79,7 @@ void btUnitResetGuardLevels(void)
 
 // Rolls whether the party gets away: 50 percent, 20 more for each failed attempt, and 5 for each
 // level the party's average is above the enemies'. A party that struck first always gets away, and
-// no one from a battle that forbids it. Returns 1 when the party gets away.
+// none ever leaves a battle that cannot be fled. Returns 1 when the party gets away.
 Sint32 btFleeCheckSuccess(void)
 {
     Bool          escaped;
@@ -186,6 +188,7 @@ Sint32 btBuildEnemyActions(BATTLE_ACTION_RECORD *entries)
         UNIT  *unit   = gmUnitGet(unitId);
         Sint32 copyIndex;
 
+        // A unit that acts more than once a turn takes its later actions at a share of its Agility.
         for (copyIndex = 0; copyIndex < unit->actionsPerTurn; copyIndex++)
         {
             BATTLE_ACTION_RECORD *entry = &entries[entryCount];
@@ -426,6 +429,8 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
         return 0;
     }
 
+    // Both consoles must sort the two sides' actions alike: priorities are made even on the first
+    // console and odd on the second, so that no action of one ties an action of the other.
     for (index = 0; index < count; index++)
     {
         BATTLE_ACTION_RECORD *action = &actions[index];
@@ -563,7 +568,7 @@ Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
     btCameraSetCommandView(0);
     mnBattleMessageCloseStub();
 
-    // Ally commands (unavailable when enemies strike first).
+    // The party's commands, none when the enemies strike first.
     if (*firstStrike != FIRST_STRIKE_ENEMIES)
     {
         count = btBuildUnitActions(actions);
@@ -578,7 +583,7 @@ Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
         count = 0;
     }
 
-    // Link opponent or enemy actions.
+    // The link opponent's actions, or the enemies'.
     if (RamHeapSlots->battleState->isLink != 0)
     {
         received = btAppendLinkedActions(actions, count);

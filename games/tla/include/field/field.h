@@ -420,7 +420,9 @@ extern const Sint32 FieldEffectShortEffectScript[];
 extern const Sint32 FieldEffectMediumEffectScript[];
 extern const Sint32 FieldEffectLongEffectScript[];
 
+// The camera following the leader within the map's bounds.
 extern const Sint32 ActorCameraScript[];
+// A script that ends at once.
 extern const Sint32 ActorScriptEndScript[];
 
 Sint32              fdMapGridCheckCollisionStub(ACTOR *actor, Sint32 *pos);

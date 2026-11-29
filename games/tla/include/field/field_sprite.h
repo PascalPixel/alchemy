@@ -34,7 +34,7 @@ typedef struct FIELD_SPR
     Uint8                 slot;                  // VRAM cache entry holding its tiles
     Uint8                 retainCacheEntry : 1;
     Uint8                 useOwnScale      : 1;
-    // rows SPRITE_FLAG_SUNK sinks or SPRITE_FLAG_SHADED * shades
+    // the rows SPRITE_FLAG_SUNK pushes the picture down, or SPRITE_FLAG_SHADED tints at its foot
     Uint8                 sunkRows         : 6;
     Uint16                rotation; // 1/65536 turns
     Uint8                 width;    // pixels; zero marks a free sprite

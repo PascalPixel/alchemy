@@ -13,40 +13,35 @@
 //
 // In story order:
 //
-// - The day the story begins, three years after the storm (cottage_rooms_b.c),
-//   which took Jenna's family and Isaac's father, Kyle. The game opens with
-//   scValeMendingTheRoof. Under the caption "Three years later...", Isaac
-// is mending the roof of his house while Dora, his mother, calls up to him.
-//       Garet, who will travel with him, trains his Psynergy on his training
-//       stone. Jenna comes up from the south, and the two speak of that day
-// before going to fetch Isaac to go to Kraden's. The party comes back in front of Isaac's house
-// (VALE_FROM_ROOF_MENDED), where scValeRoofMended plays once.
-//       Dora praises the roof and remembers Kyle, and Jenna and Garet tell her
-//       they are going up Mt. Aleph with Kraden, the scholar who teaches them
-//       Alchemy. For the rest of that visit Dora frets about the hole clumsy
-//       Garet left.
-// - Vale before the party leaves. Until Kraden has planned the visit to Sol
-//   Sanctum (FLAG_SANCTUM_VISIT_PLANNED), Jenna turns Isaac back at the
-// steps up Mt. Aleph. The first time Isaac takes the path there, a bearded man in a long robe jumps
-// out from the trees by the river to warn him against
-//       sneaking up the sacred peak. He then walks a beat in front of the
-// Sanctum and along the path, and drives Isaac back whenever he catches him on it. Three puppies
-// play in the southern way to Kraden's cottage. Walking up to
-//       them from either side sets them barking and Isaac turns back, until the
-//       party has met Saturos and Menardi, two of the strangers staying at the
-//       inn; then the puppies are gone. Villagers talk of the mayor, Garet's
-//       grandfather, and of not going beyond Kraden's cottage. Garet's sister
-//       scolds him for crushing her flowers, and Dora says Isaac can fix the
-// hole later.
-// - After the party has left Vale (FLAG_VALE_PARTY_LEFT), Dora will not open
-//   the door of Isaac's house to him ("My Isaac would keep his promise...
-// Go away."). The villagers speak of the tremors and of Kraden, who has not
-//       come back.
-// - Back from Kalay (FLAG_KALAY_REACHED), Garet meets his sister by the
-//   training stone and asks his little brother to protect the family while
-// he is gone. A young man asks whether Jenna is back, a woman feels another
-//       tremor, and a man wonders why no travellers have come since the
-// eruption. Isaac's house opens again, and Dora lies ill inside (cottage_rooms_b.c).
+// The day the story begins, three years after the storm (cottage_rooms_b.c) that took Jenna's
+// family and Isaac's father, Kyle, the game opens with scValeMendingTheRoof. Under the caption
+// "Three years later...", Isaac is mending the roof of his house while Dora, his mother, calls up
+// to him. Garet, who will travel with him, trains his Psynergy on his training stone. Jenna comes
+// up from the south, and the two speak of that day before going to fetch Isaac to go to Kraden's.
+// The party comes back in front of Isaac's house (VALE_FROM_ROOF_MENDED), where scValeRoofMended
+// plays once: Dora praises the roof and remembers Kyle, and Jenna and Garet tell her they are going
+// up Mt. Aleph with Kraden, the scholar who teaches them Alchemy. For the rest of that visit Dora
+// frets about the hole clumsy Garet left.
+//
+// Before the party leaves Vale, until Kraden has planned the visit to Sol Sanctum
+// (FLAG_SANCTUM_VISIT_PLANNED), Jenna turns Isaac back at the steps up Mt. Aleph. The first time
+// Isaac takes the path there, a bearded man in a long robe jumps out from the trees by the river to
+// warn him against sneaking up the sacred peak. He then walks a beat in front of the Sanctum and
+// along the path, and drives Isaac back whenever he catches him on it. Three puppies play in the
+// southern way to Kraden's cottage. Walking up to them from either side sets them barking and Isaac
+// turns back, until the party has met Saturos and Menardi, two of the strangers staying at the inn;
+// then the puppies are gone. Villagers talk of the mayor, Garet's grandfather, and of not going
+// beyond Kraden's cottage. Garet's sister scolds him for crushing her flowers, and Dora says Isaac
+// can fix the hole later.
+//
+// After the party has left Vale (FLAG_VALE_PARTY_LEFT), Dora will not open the door of Isaac's
+// house to him ("My Isaac would keep his promise... Go away."). The villagers speak of the tremors
+// and of Kraden, who has not come back.
+//
+// Back from Kalay (FLAG_KALAY_REACHED), Garet meets his sister by the training stone and asks his
+// little brother to protect the family while he is gone. A young man asks whether Jenna is back, a
+// woman feels another tremor, and a man wonders why no travellers have come since the eruption.
+// Isaac's house opens again, and Dora lies ill inside (cottage_rooms_b.c).
 //
 // In every set Catch takes the Nut from the tree on the ledge by the river above the wrecked house
 // (FLAG_VALE_NUT_CAUGHT), Isaac can push or Move Garet's training stone a metatile east or west,
@@ -64,8 +59,8 @@
 //   south to the plaza with the Psynergy Stone (SceneIdValePlaza).
 // - The doors of Garet's house, the house north-west of Isaac's, the house of
 //   Jenna's grandparents and the house south of theirs lead into the rooms
-// of SceneIdCottageRoomsA (cottage_rooms_a.c), and the door of Isaac's house
-//       into SceneIdCottageRoomsB.
+//   of SceneIdCottageRoomsA (cottage_rooms_a.c), and the door of Isaac's
+//   house into SceneIdCottageRoomsB.
 // - The Sanctum's door leads into SceneIdSanctum.
 //
 // Two scripts no table reaches remain. They are scValeUnusedRoofMended, a copy of the roof's end,
@@ -75,8 +70,8 @@
 // The Spanish and Italian editions also set Dora's sprite priority before Kalay.
 //
 // In the opening Garet trains his Psynergy on his training stone. His sprite flashes white, then
-// cycles through its colour modes with sparks about him. Meanwhile the hand of Move pushes the
-// stone west and sheds sparkles, and the stone cycles its colour modes too.
+// cycles through its colour modes as golden rings rise about him. Meanwhile the hand of Move pushes
+// the stone west and sheds sparkles, and the stone cycles its colour modes too.
 
 #include "item_ids.h"
 #include "battle/battle.h"
@@ -206,11 +201,11 @@ typedef enum VALE_ACTOR_ID
     // sister's flowers. Isaac pushes it (scValePushPillar) or moves it with Move
     // (scValeMovePillarBelowCliff).
     ACTOR_PILLAR,
-    ACTOR_DORA, // Isaac's mother
-                // A man with long brown hair and a beard in a long robe. He jumps out to
-                // warn Isaac off the sacred peak, then keeps watching him
-                // (scValeWarnAgainstSneakingUpMtAleph). "Mt. Aleph is a sacred peak. It is
-                // forbidden to climb it!"
+    // Isaac's mother.
+    ACTOR_DORA,
+    // A man with long brown hair and a beard in a long robe. He jumps out to warn Isaac off the
+    // sacred peak, then keeps watching him (scValeWarnAgainstSneakingUpMtAleph). "Mt. Aleph is a
+    // sacred peak. It is forbidden to climb it!"
     ACTOR_MAN_GUARDING_MT_ALEPH,
     // The boards on the roof, SPRITE_ROOF_BOARDS, which Isaac moves into place with Psynergy at the
     // roof's end (scValeRoofMended).
@@ -265,8 +260,9 @@ typedef enum VALE_OPENING_ACTOR_ID
     ACTOR_OPENING_WOMAN = ACTOR_FIRST_PLACED,
     // The pillar of ACTOR_PILLAR, which Garet trains his Psynergy on.
     ACTOR_OPENING_PILLAR,
-    ACTOR_OPENING_DORA, // calls up to Isaac on the roof
-                        // The boards on the roof, as ACTOR_FIRST_BOARD.
+    // Dora, who calls up to Isaac on the roof.
+    ACTOR_OPENING_DORA,
+    // The boards on the roof, as ACTOR_FIRST_BOARD.
     ACTOR_OPENING_FIRST_BOARD,
     ACTOR_OPENING_SECOND_BOARD,
     ACTOR_OPENING_THIRD_BOARD,
@@ -317,8 +313,8 @@ typedef enum VALE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_VALE_EAST_OF_TRAINING_STONE,
     // The north end of the path up the Sanctum's west side: metatile (10, 23).
     METATILE_BEHAVIOR_VALE_GUARD_JUMPS_OUT = 50,
-    // The path up the Sanctum's west side: metatiles (11, 23) to (13, 27), and (12, 30) and (13,
-    // 30) south of its foot.
+    // The path up the Sanctum's west side: metatiles (11, 23) to (13, 27), and (12, 30) and
+    // (13, 30) south of its foot.
     METATILE_BEHAVIOR_VALE_PATH_UP_MT_ALEPH,
     // The corner west of the Sanctum's front: metatiles (14, 28) and (14, 29).
     METATILE_BEHAVIOR_VALE_BESIDE_THE_SANCTUM,
@@ -669,17 +665,16 @@ static void scValeExitToValeKradensCottageNorth(void)
     syImportScriptSetExitRequest(VALE_TO_VALE_KRADENS_COTTAGE_NORTH);
 }
 
-// Walking out of Vale by the southern of its two ways west, where the puppies play, metatiles (0,
-// 49) and (0, 50), takes Isaac on to the part of the village around Kraden's cottage.
+// Walking out of Vale by the southern of its two ways west, where the puppies play, metatiles
+// (0, 49) and (0, 50), takes Isaac on to the part of the village around Kraden's cottage.
 static void scValeExitToValeKradensCottageSouth(void)
 {
     sySoundPlay(SE_MAP_EXIT);
     syImportScriptSetExitRequest(VALE_TO_VALE_KRADENS_COTTAGE_SOUTH);
 }
 
-// Walking out of Vale by the path at its east edge in the south, metatiles (29,
-// 86) and (29, 87), takes Isaac on to the plaza with the Psynergy Stone and the
-// town gate.
+// Walking out of Vale by the path at its east edge in the south, metatiles (29, 86) and (29, 87),
+// takes Isaac on to the plaza with the Psynergy Stone and the town gate.
 static void scValeExitToValePlaza(void)
 {
     sySoundPlay(SE_MAP_EXIT);
@@ -721,7 +716,7 @@ static void scValeEnterIsaacsHouse(void)
         fdScriptOpenMessage(ACTOR_DORA, 0);
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
         {
-            // "Isaac... That's a lie!"
+            // Yes: "Isaac... That's a lie!"
             fdScriptShowMessageThenWait(ACTOR_DORA, 0, 60);
             // "He promised not to return until he fulfills his mission. My..."
             fdScriptShowMessage(ACTOR_DORA, 0);
@@ -730,6 +725,7 @@ static void scValeEnterIsaacsHouse(void)
         {
             FieldStateWork->msg += 2;
             fdScriptWait(40);
+            // No: "I don't know who you are. I'm sorry, but I don't want to see anyone today."
             fdScriptShowMessage(ACTOR_DORA, 0);
         }
         fdScriptEnd();
@@ -880,9 +876,9 @@ static void scValeWatchThePuppies(void)
     }
 }
 
-// Walking up to the puppies in the southern way west out of Vale from the south, at metatiles (3,
-// 53) and (4, 53), sets them barking. A message reads "There are some puppies playing over there.
-// We should let them be." and Isaac walks back south.
+// Walking up to the puppies in the southern way west out of Vale from the south, at metatiles
+// (3, 53) and (4, 53), sets them barking. A message reads "There are some puppies playing over
+// there. We should let them be." and Isaac walks back south.
 //
 // The view stays on him, as the puppies are already in sight from this side. Once the party has met
 // Saturos and Menardi the puppies are gone, and nothing happens here.
@@ -1093,9 +1089,10 @@ static void scValeCatchSneakingAtThePathsFoot(void)
 
 // Unused: another cut of scValeRoofMended, the end of the morning the story begins.
 //
-// No table names it. It plays the same lines as the script the game uses, `Good job, Isaac.` and `I
-// was devastated when Kyle died...` among them, but ticks them with its own camera and map grid
-// metatiles, and sets FLAG_VALE_ROOF_JUST_MENDED as that script does.
+// No table names it. It plays the same lines as the script the game uses, "Good job, Isaac." and
+// "I was devastated when Kyle died..." among them, with waits and camera moves of its own and one
+// still colour for the Psynergy in place of the cycling ones, and sets FLAG_VALE_ROOF_JUST_MENDED
+// as that script does.
 UNUSED static void scValeUnusedRoofMended(void)
 {
     ACTOR *leader;
@@ -1238,6 +1235,7 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_NOD);
     fdScriptWait(10);
+    // "You patched it nicely."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorWalkToAndWait(ACTOR_DORA, 372, 832);
     fdScriptWait(20);
@@ -1246,15 +1244,18 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_NOD);
     fdScriptWait(10);
+    // "All right. You're all done."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH_SOUTHWEST, 30);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_NOD);
     fdScriptWait(10);
+    // "You're very reliable, Isaac...just like your father was."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
+    // "What is it, Isaac? Do you still think about the accident?"
     fdScriptOpenMessage(ACTOR_DORA, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -1262,6 +1263,7 @@ UNUSED static void scValeUnusedRoofMended(void)
     }
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
+    // Yes: "I thought so... Isaac..." No: "I don't believe you..."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdScriptSetMessageId(MsgValeWorkingYourselvesBone);
     fdActorWalkToAndWait(ACTOR_DORA, 386, 841);
@@ -1279,6 +1281,7 @@ UNUSED static void scValeUnusedRoofMended(void)
         FieldStateWork->msg++;
     }
     fdScriptWait(20);
+    // Yes: "That's what I thought." No: "Hmmm... I wonder..."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorFaceDirection(ACTOR_DORA, FACING_NORTH_NORTHEAST, 60);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
@@ -1324,6 +1327,7 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorSetAnimation(ACTOR_GARET, ANIM_STAND);
     scValeClimbUpRoofLadder(ACTOR_JENNA, ANIM_LEADER_CLIMB, ANIM_LEADER_CLIMB_OVER_TOP, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
+    // "MA'AAAAM!!!"
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
     fdScriptWait(10);
@@ -1336,13 +1340,16 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH_NORTHEAST, 40);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_NOD);
     fdScriptWait(20);
+    // "Hello, Jenna."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
     fdScriptWait(20);
+    // "Good morning."
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
     fdActorSetAnimation(ACTOR_DORA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdScriptWait(20);
+    // "Yes, yes... Good morning."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     scValeClimbUpRoofLadder(ACTOR_GARET, ANIM_LEADER_CLIMB, ANIM_LEADER_CLIMB_OVER_TOP, 0);
     fdActorSetSpeed(ACTOR_JENNA, 0.3);
@@ -1357,10 +1364,12 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorSetAnimation(ACTOR_GARET, ANIM_STAND);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 30);
     fdActorJump(ACTOR_DORA, 4, 30);
+    // "Well, if it isn't Garet, too!"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     fdScriptWait(30);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH_SOUTHWEST, 30);
+    // "Where do you all plan to go today?"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH_NORTHEAST, 0);
     fdActorJump(ACTOR_PARTY_LEADER, 2, 30);
@@ -1368,12 +1377,14 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH_SOUTHEAST, 40);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
+    // "We're going to Mt. Aleph with Kraden."
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_QUESTION, 80);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH_SOUTHWEST, 30);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 80);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH_NORTHEAST, 40);
+    // "Mountain climbing with Kraden, eh?"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     fdScriptWait(100);
@@ -1382,38 +1393,45 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
+    // "Kids and their games..."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 30);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
     fdScriptWait(30);
+    // "No! It's part of our studies..."
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
     fdActorStartRepeatedMotion(ACTOR_DORA, 2);
     fdScriptWait(30);
+    // "Ah, yes... Alchemy."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
     fdScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
+    // "Alchemy is the foundation of all Psynergy..."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_NOD);
     fdScriptWait(20);
+    // "And you all know Mt. Aleph is the greatest source of Alchemy."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
     fdScriptWait(30);
+    // "They say Kraden is the best teacher around."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdCameraSetSpeed(0.6);
     fdCameraMoveTo(373, 160, 837, 1);
     fdActorWalkToAndWait(ACTOR_DORA, 364, 816);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH_SOUTHEAST, 30);
+    // "Alchemy... I wonder what use it all is?"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 40);
     fdActorFaceEachOther(ACTOR_JENNA, ACTOR_GARET, 30);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
@@ -1422,16 +1440,20 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 30);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH_SOUTHWEST, 30);
+    // "Your mother would rather see you grow up to be a happy, ordinary man."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 30);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_SHAKE_HEAD);
     fdScriptWait(10);
+    // "But I suppose you still want to go..."
     fdScriptOpenMessage(ACTOR_DORA, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 1)
     {
         FieldStateWork->msg++;
     }
     fdScriptWait(40);
+    // Yes: "Well, if that won't persuade you, I guess nothing will!" No: "It's nice of you to humor
+    // me, but I know you don't mean it."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
 
     fdScriptSetMessageId(MsgValeAsStubbornAsYourFather);
@@ -1462,6 +1484,7 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorSetSpeed(ACTOR_GARET, 3);
     fdActorJump(ACTOR_GARET, 6, 0);
     fdActorWalkToAndWait(ACTOR_GARET, 374, 827);
+    // "Garet, don't!"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHWEST, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -1493,6 +1516,7 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
     fdScriptWait(20);
+    // "Oh! That was exciting!"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdCameraSetSpeed(0.3);
     fdCameraMoveTo(372, 160, 859, 1);
@@ -1505,10 +1529,12 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdScriptWait(30);
     actor                 = fdActorGet(ACTOR_DORA);
     actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+    // "I'm sorry I scared you like that."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 80);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_QUESTION, 80);
     fdActorFaceDirection(ACTOR_DORA, FACING_EAST, 60);
     fdActorRunRepeatedMotion(ACTOR_DORA, 3);
+    // "Well!"
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorSetAttachedEffect(ACTOR_DORA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(80);
@@ -1516,6 +1542,7 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 80);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptWait(20);
+    // "I... I'm sorry, ma'am. I'll get out of your way right away!"
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 30);
     fdActorRunRepeatedMotion(ACTOR_GARET, 3);
@@ -1530,9 +1557,11 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorSetDestination(ACTOR_GARET, 403, 827);
     fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 20);
+    // "Wait! Not there!"
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 1);
     fdActorWaitForMoveById(ACTOR_GARET);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHWEST, 20);
+    // "Huh? What's wrong with—"
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorSetAnimation(ACTOR_GARET, ANIM_GARET_STARTLED);
@@ -1559,6 +1588,7 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdScriptWait(80);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_NOD);
     fdScriptWait(10);
+    // "Oh, never mind..."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
@@ -1568,6 +1598,7 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_DORA, FACING_EAST, 80);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 80);
+    // "But you'd better get going..."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 60);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -1575,29 +1606,35 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_SHAKE_HEAD);
     fdScriptWait(30);
+    // "This old house will fall apart if you stay much longer."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 70);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 60);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH, 30);
+    // "I'll get this fixed up. You don't have to hang around here."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 30);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
     fdScriptWait(10);
+    // "Thank you, ma'am."
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
     fdActorFaceDirection(ACTOR_DORA, FACING_EAST, 30);
     fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
+    // "Please, call me Dora."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 3);
     fdScriptWait(10);
+    // "We'll get going right away!"
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH_NORTHEAST, 0);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorRunRepeatedMotion(ACTOR_DORA, 3);
     fdScriptWait(30);
+    // "Wait, Garet... Just watch your step."
     fdScriptShowMessageThenWait(ACTOR_DORA, 0, 60);
     fdActorRunRepeatedMotion(ACTOR_GARET, 3);
     fdActorSetSpeed(ACTOR_GARET, 1);
@@ -2012,8 +2049,8 @@ static void scValeGaretAsksToProtectFamily(void)
 // Unused: water bursts up by the river after a tremor. Back from Kalay, a tremor shakes Vale and
 // water bursts up three times north of the strongman by the river who remembers Felix.
 //
-// No table names it. He would have started, sniffled through `I still remember when Felix and I
-// used to play here...*Sniff*`, turned to the leader to say that Felix must be protecting Jenna,
+// No table names it. He would have started, sniffled through "I still remember when Felix and I
+// used to play here...*Sniff*", turned to the leader to say that Felix must be protecting Jenna,
 // and set area flag FLAG_VALE_UNUSED_WATER_BURST_SEEN. His talk and Mind Read rows show the same
 // two lines.
 UNUSED static void scValeUnusedWaterBurstsByTheRiver(void)
@@ -2051,7 +2088,8 @@ UNUSED static void scValeUnusedWaterBurstsByTheRiver(void)
 }
 
 // Walks an actor to the foot of the ladder beside Isaac's house and climbs it onto the roof, in
-// `approachAnimationId` on the rungs and `departureAnimationId` over the eaves.
+// `approachAnimationId` on the rungs and `departureAnimationId` over the eaves. With `resumeMotion`
+// set the actor walks the roof freely afterwards; in the scenes it stays where the script puts it.
 static void scValeClimbUpRoofLadder(Sint32 actorId,
                                     Sint32 approachAnimationId,
                                     Sint32 departureAnimationId,
@@ -2085,8 +2123,9 @@ static void scValeClimbUpRoofLadder(Sint32 actorId,
     fdActorSetAnimation(actorId, ANIM_STAND);
 }
 
-// Climbs an actor down the ladder beside Isaac's house from the roof, and restores falling motion
-// if requested.
+// Climbs an actor down the ladder beside Isaac's house from the roof to the ground, in
+// `approachAnimationId` over the eaves and `departureAnimationId` on the rungs. With `resumeMotion`
+// set the actor walks freely afterwards.
 static void scValeClimbDownRoofLadder(Sint32 actorId,
                                       Sint32 approachAnimationId,
                                       Sint32 departureAnimationId,
@@ -3145,15 +3184,15 @@ static void scValeRoofMended(void)
 
 #include "shared/script_psynergy.c"
 
-// Garet using his Psynergy on his training stone in the opening: his colours shift and sparks fly
-// about him (scValeCycleActorPaletteAndSpawnEffects).
+// Garet using his Psynergy on his training stone in the opening: his colours shift and golden rings
+// rise about him (scValeCycleActorPaletteAndSpawnEffects).
 static void scValeUpdateGaretPaletteAndEffects(void)
 {
     scValeCycleActorPaletteAndSpawnEffects(fdActorGet(ACTOR_GARET));
 }
 
 // Isaac using his Psynergy on the roof's boards at the end of the opening: his colours shift and
-// sparks fly about him.
+// golden rings rise about him.
 static void scValeUpdateLeaderPaletteAndEffects(void)
 {
     scValeCycleActorPaletteAndSpawnEffects(fdActorGet(ACTOR_PARTY_LEADER));
@@ -3471,8 +3510,8 @@ static void scValeSetPillarPriorityByLeaderHeight(void)
 
 #include "shared/floating_nut.c"
 
-// Someone calling up Psynergy. They are drawn SPRITE_COLOR_WHITE for two ticks in four, with the
-// World Map's attached sparks every 16 ticks.
+// Someone calling up Psynergy: they flash white two ticks in four, and a golden ring rises about
+// them every 16 ticks.
 static void scValeFlashActorAndSpawnEffects(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
@@ -3483,7 +3522,8 @@ static void scValeFlashActorAndSpawnEffects(ACTOR *actor)
         scSpawnGoldenRing(actor);
 }
 
-// Someone using Psynergy.
+// Someone using Psynergy: they step through the six colour modes, one every second tick, and a
+// golden ring rises about them every 16 ticks.
 static void scValeCycleActorPaletteAndSpawnEffects(ACTOR *actor)
 {
     if ((TickCount & 1) != 0)
@@ -3507,7 +3547,9 @@ static void scValeCycleActorPalette(ACTOR *actor)
 
 // clang-format off
 
-// The beat the man guarding Mt. Aleph walks once he has warned Isaac, looking about at each stop: east along the front of the Sanctum and up behind it, back before its door, then west and up the path along its west side, and back. SW_TIMER says which stretch of it he is on (VALE_GUARD_BEAT).
+// The beat the man guarding Mt. Aleph walks once he has warned Isaac, looking about at each stop:
+// east along the front of the Sanctum and up behind it, back before its door, then west and up the
+// path along its west side, and back. SW_TIMER says which stretch of it he is on (VALE_GUARD_BEAT).
 Sint32 ValeAlephGuardPatrolRoute[] = {
     SC_SPEED(0.5),
     SC_ACCELERATION(0.25),
@@ -3632,7 +3674,8 @@ Sint32 ValeJennaWalksToTheHouse[] = {
     SC_END,
 };
 
-// A spout of water grows from a tenth of its size north of the strongman by the river and vanishes (scValeUnusedWaterBurstsByTheRiver).
+// A spout of water grows from a tenth of its size north of the strongman by the river and vanishes
+// (scValeUnusedWaterBurstsByTheRiver).
 Sint32 ValeUnusedWaterGrows[] = {
     SC_ANIMATION(ANIM_STAND),
     SC_POSITION(266, 0, 1230),
@@ -3649,7 +3692,8 @@ Sint32 ValeUnusedWaterGrows[] = {
     SC_END,
 };
 
-// A sparkle falls and vanishes after 10 ticks. The burst's sparkles start at its second word, past the first SC_RELEASE.
+// A sparkle falls and vanishes after 10 ticks. The burst's sparkles start at its second word, past
+// the first SC_RELEASE.
 Sint32 ValeSparkleScript[] = {
     SC_RELEASE,
     SC_SYNC,

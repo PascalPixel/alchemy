@@ -13,19 +13,19 @@
 // first time he lands on a leaf it tears. The next time it breaks, and he falls through into the
 // room below, straight under the leaf (scTreeRoomsStepOnLeaf). Four leaves are torn from the start.
 //
-// - The second floor's web holds nine leaves, and its west and east doors
-//   lead out onto the branches. Its leaves drop Isaac into the entrance
-// room.
-// - The third floor, entered from the branches by its south or east door, has
-//   a leaf on a web either side of the Healing Ring's chest, a Psynergy
-// Stone by its north wall and a vine up to the fourth floor. Its leaves drop him to the second
-// floor. A third web, in the south-west, has only a small
-//       spider on it.
-// - The fourth floor is bare, with a hole in the middle of its floor, the top
-//   of the vine from the third floor, a west door and a south door.
-// - The fifth floor, the highest, is one great web of ten leaves beside the
-//   Nut's chest, entered by its west or east door. Its leaves drop him to
-// the fourth floor.
+// The second floor's web holds nine leaves, and its west and east doors lead out onto the
+// branches. Its leaves drop Isaac into the entrance room.
+//
+// The third floor, entered from the branches by its south or east door, has a leaf on a web either
+// side of the Healing Ring's chest, a Psynergy Stone by its north wall and a vine up to the fourth
+// floor. Its leaves drop him to the second floor. A third web, in the south-west, has only a small
+// spider on it.
+//
+// The fourth floor is bare, with a hole in the middle of its floor, the top of the vine from the
+// third floor, a west door and a south door.
+//
+// The fifth floor, the highest, is one great web of ten leaves beside the Nut's chest, entered by
+// its west or east door. Its leaves drop him to the fourth floor.
 //
 // The leaf in the middle of the fifth floor's web is the way to Tret. It drops Isaac through the
 // holes in the fourth, third and second floors and the entrance room, in turn, into Tret's room
@@ -118,12 +118,14 @@ typedef enum TREE_ROOMS_METATILE_BEHAVIOR
 
 // How long Isaac spins as he drops through a broken leaf.
 #define LEAF_FALL_SPIN_TICKS         30
+// A spark Tret sends out spirals away from his face for 80 ticks, shrinking over the first 40.
 #define SWIRL_SPARK_LAST_TICK        79
 #define SWIRL_SPARK_SHRINK_LAST_TICK 39
 // The light's slow swell inside Tret (scTretPaletteUpdateMapTint) covers background palettes 1 to 4
 // but palette 4's last colour.
 #define TRET_TINT_COLOR_COUNT        (4 * PALETTE_COLORS - 1)
 #define TRET_TINT_CHANNEL_MAX        31
+// The red step that ends TreeRoomsTintSteps, where the swell starts over.
 #define TRET_TINT_END                99
 
 // The fall from the fifth floor's centre leaf goes down a floor at a time through entrances ten
@@ -158,8 +160,8 @@ static void                  scTreeRoomsSpawnSwirlSparks(void);
 static void                  scTreeRoomsApplyFlaggedMapPatches(void);
 static void                  scTreeRoomsLandFromFall(void);
 
-// Where the sparks spring from, the tick of their 121-tick cycle, and the metatile keeping the
-// entrance of the leaf last landed on, -1 once he jumps off.
+// Where the sparks spring from, the tick of their 121-tick cycle, and the halfword of the scene's
+// local state that keeps the entrance of the leaf Isaac last landed on, -1 once he jumps off.
 static FIELD_POS SparkOrigin ALIGNED(8);
 static Sint32                SparkTick;
 static Sint16               *LastLeaf;
@@ -590,6 +592,8 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdCameraMoveTo(168, CAMERA_KEEP, 152, 1);
     fdCameraWaitForMove();
     fdScriptWait(10);
+    // The vine grows up out of the middle of the floor, a metatile taller every four ticks, and
+    // can be climbed like the one in the entrance room.
     sySoundPlay(SE_MAP_EXIT);
     fdMapGridCopyMetatileAttributes(26, 3, 1, 2, 10, 8);
     fdMapGridCopyMetatiles(26, 38, 1, 1, 10, 43);

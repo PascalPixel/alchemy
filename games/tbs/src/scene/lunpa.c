@@ -6,20 +6,18 @@
 //
 // Two areas share this overlay, each a scene of its own:
 //
-// - Lunpa (SceneIdLunpa): the town. Doors lead into three homes, the weapon
-//   and armor shop, the item shop, the inn, the temple and the crate room
-// (RockRooms, rock_rooms.c). The road out of the top of the town (metatiles (13, 0) to (16, 0))
-// climbs to the Lunpa Fortress Gates.
-// - Lunpa Fortress Gates (SceneIdLunpaFortressGates): the slope up to the
-//   golden fortress door in the cliff. Two log palisades cross it, each
-// with a gap in the middle, and two guards stand in the yard between them, just
-//       below the upper gap. The party slips past them under Cloak.
+// - Lunpa (SceneIdLunpa): the town. Doors lead into three homes, the weapon and armor shop, the
+//   item shop, the inn, the temple and the crate room (RockRooms, rock_rooms.c). The road out of
+//   the top of the town (metatiles (13, 0) to (16, 0)) climbs to the Lunpa Fortress Gates.
+// - Lunpa Fortress Gates (SceneIdLunpaFortressGates): the slope up to the golden fortress door in
+//   the cliff. Two log palisades cross it, each with a gap in the middle, and two guards stand in
+//   the yard between them, just below the upper gap. The party slips past them under Cloak.
 //
 // The getters choose by MainRoutineStateWork.next. The town's cues also choose by
 // FLAG_DODONPA_LOCKED_UP, which Donpa's judgment in the fortress sets. Before it the townspeople
 // live under Dodonpa's men (LunpaSealedCues). After it they talk of the intruders in the fortress
-// (LunpaReopenedCues). Both tables share the roads and doors (LUNPA_ROADS_AND_DOORS) and Reveal's
-// secrets (LUNPA_SECRETS).
+// (LunpaReopenedCues). Both tables share the roads and doors (LUNPA_ROADS_AND_DOORS), and Reveal's
+// secrets and the spots to search (LUNPA_SECRETS_AND_SEARCHES).
 //
 // Reveal turns the town grey and shows three secrets (scLunpaRevealSecrets): a blue puddle between
 // the two log pillars below the road to the gates, which Frost freezes into an ice pillar; a
@@ -162,8 +160,9 @@ typedef enum LUNPA_ACTOR_ID
     // The two soldiers in spiked helmets (SPRITE_SOLDIER_IN_SPIKED_HELMET); this one keeps the road
     // in from the World Map.
     ACTOR_WEST_GUARD,
-    ACTOR_EAST_GUARD, // wants Dodonpa's authorization
-                      // The hidden switch's sparkle, shown by Reveal.
+    // The other, who wants Dodonpa's authorization.
+    ACTOR_EAST_GUARD,
+    // The hidden switch's sparkle, shown by Reveal.
     ACTOR_SWITCH_SPARKLE,
     // The Nut that floats over the town, for Catch.
     ACTOR_FLOATING_NUT
@@ -798,9 +797,9 @@ static void scLunpaEnterDoor(void)
     fdScriptEnd();
 }
 
-// Walking north into the cave mouth the hidden switch opened in Lunpa's west cliff (metatile (2,
-// 19)) takes Isaac into Lunpa's hidden room. It works only while Reveal shows the mouth; otherwise
-// nothing happens there.
+// Walking north into the cave mouth the hidden switch opened in Lunpa's west cliff, metatile
+// (2, 19), takes Isaac into Lunpa's hidden room. It works only while Reveal shows the mouth;
+// otherwise nothing happens there.
 static void scLunpaEnterHiddenPassage(void)
 {
     if (gmFlagGet(FLAG_LUNPA_HIDDEN_PASSAGE_OPEN) != 0)
@@ -817,8 +816,8 @@ static void scLunpaEnterHiddenPassage(void)
     }
 }
 
-// Walking up to the golden door in the cliff at the top of the Lunpa Fortress Gates (metatiles (9,
-// 5) and (10, 5)), it opens and Isaac goes into Lunpa Fortress.
+// Walking up to the golden door in the cliff at the top of the Lunpa Fortress Gates, metatiles
+// (9, 5) and (10, 5), it opens and Isaac goes into Lunpa Fortress.
 static void scLunpaEnterFortress(void)
 {
     gmFlagSet(FLAG_LUNPA_FORTRESS_GATES_ENTERING_FORTRESS);
@@ -838,6 +837,7 @@ static void scLunpaEnterFortress(void)
     fdScriptEnd();
 }
 
+// Unused: jumps Isaac forward. Nothing calls it.
 static void UNUSED scLunpaTryJumpForward(void)
 {
     fdTryJumpForward();
@@ -852,9 +852,8 @@ UNUSED static void scLunpaPlayRevealSound(void)
     }
 }
 
-// Searching the sparkle Reveal shows on Lunpa's west cliff, from metatile (3,
-// 18) below it, makes the rock crumble away into a dark cave mouth, the passage
-// to Lunpa's hidden room.
+// Searching the sparkle Reveal shows on Lunpa's west cliff, from metatile (3, 18) below it, makes
+// the rock crumble away into a dark cave mouth, the passage to Lunpa's hidden room.
 static void scLunpaPressHiddenSwitch(void)
 {
     if (gmFlagGet(FLAG_LUNPA_SECRETS_HIDDEN) != 0)
@@ -881,9 +880,8 @@ static void scLunpaPressHiddenSwitch(void)
     gmFlagSet(FLAG_LUNPA_HIDDEN_PASSAGE_OPEN);
 }
 
-// Copies the metatile at (srcColumn, srcRow) over the three metatiles (7,
-// 11) to (9, 11) at the Lunpa Fortress Gates, just below the west half of the
-// upper palisade.
+// Copies the metatile at (srcColumn, srcRow) over the three metatiles (7, 11) to (9, 11) at the
+// Lunpa Fortress Gates, just below the west half of the upper palisade.
 static inline void scLunpaCopyGatewayCollision(Sint32 srcColumn, Sint32 srcRow)
 {
     fdMapGridCopyMetatileAttributes(srcColumn, srcRow, 1, 1, 7, 11);
@@ -922,12 +920,13 @@ static void scLunpaGuardsBlockGate(void)
     }
 }
 
+// Unused: does nothing, and nothing calls it.
 static void UNUSED scLunpaNoOperation(void)
 {
 }
 
-// Casting Cloak at the Lunpa Fortress Gates rewrites the three metatiles (7,
-// 11) to (9, 11) from the one at (6, 11); scLunpaCloakFades puts them back.
+// Casting Cloak at the Lunpa Fortress Gates rewrites the three metatiles (7, 11) to (9, 11) from
+// the one at (6, 11); scLunpaCloakFades puts them back.
 static void scLunpaCastCloak(void)
 {
     scLunpaCopyGatewayCollision(6, 11);
@@ -954,7 +953,7 @@ static void scLunpaGuardsCatchParty(void)
     fdActorStartRepeatedMotion(ACTOR_RIGHT_GUARD, 1);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_LEFT_GUARD, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
-    // Warn the party before escorting everyone down the two sections of the gate.
+    // The guards' four lines, then Isaac is marched down out of the yard and on down the slope.
     warningMsgBase = MsgLunpaGuardsCatchParty;
     fdScriptSetMessageId(warningMsgBase + CATCH_LEFT_GUARD_CHALLENGES);
     fdScriptShowMessage(ACTOR_LEFT_GUARD, 0);
@@ -1252,8 +1251,8 @@ Sint32 scInit(void)
 
 #include "shared/floating_nut.c"
 
-// An entrance of the town, with its camera free, and of the Fortress gates, its camera kept in
-// their bounds.
+// An entrance of the town, with its camera free, and of the Lunpa Fortress Gates, its camera kept
+// in their bounds.
 #define LUNPA_ENTRANCE(entrance, x, z, facing)                                                     \
     {(entrance), CONDITION_ALWAYS, (x), 0, (z), (facing), 0, -1, -1, -1, -1, 0}
 #define GATE_ENTRANCE(entrance, x, z, facing)                                                      \
@@ -1362,66 +1361,45 @@ ACTOR_PLACE GateActorPlacements[] = {
 #define DOOR(cue)                                                                                  \
     {STEP_CUE_WALKING_INTO(FACING_NORTH), (cue), CONDITION_ALWAYS, SCRIPT_REF(scLunpaEnterDoor)}
 
+// clang-format off
 // The roads out of town and the doors, which every one of the town's cue tables holds.
-#define LUNPA_ROADS_AND_DOORS                                                                      \
-    {CUE_EXIT, METATILE_BEHAVIOR_LUNPA_WORLD_MAP_ROAD, CONDITION_ALWAYS, LUNPA_TO_WORLD_MAP},      \
-        {CUE_EXIT,                                                                                 \
-         METATILE_BEHAVIOR_LUNPA_GATE_ROAD,                                                        \
-         CONDITION_ALWAYS,                                                                         \
-         LUNPA_TO_LUNPA_FORTRESS_GATES},                                                           \
-        {CUE_EXIT, METATILE_BEHAVIOR_LUNPA_CAVE_ROAD, CONDITION_ALWAYS, LUNPA_TO_WEST_LUNPA_CAVE}, \
-        DOOR(METATILE_BEHAVIOR_LUNPA_FIRST_HOME_DOOR),                                             \
-        DOOR(METATILE_BEHAVIOR_LUNPA_SECOND_HOME_DOOR),                                            \
-        DOOR(METATILE_BEHAVIOR_LUNPA_THIRD_HOME_DOOR),                                             \
-        DOOR(METATILE_BEHAVIOR_LUNPA_ARMS_SHOP_DOOR),                                              \
-        DOOR(METATILE_BEHAVIOR_LUNPA_ITEM_SHOP_DOOR), DOOR(METATILE_BEHAVIOR_LUNPA_INN_DOOR),      \
-        DOOR(METATILE_BEHAVIOR_LUNPA_TEMPLE_DOOR), DOOR(METATILE_BEHAVIOR_LUNPA_CRATE_ROOM_DOOR),  \
-    {                                                                                              \
-        STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_HIDDEN_PASSAGE,               \
-            CONDITION_ALWAYS, SCRIPT_REF(scLunpaEnterHiddenPassage)                                \
-    }
+#define LUNPA_ROADS_AND_DOORS                                                                            \
+    { CUE_EXIT, METATILE_BEHAVIOR_LUNPA_WORLD_MAP_ROAD, CONDITION_ALWAYS, LUNPA_TO_WORLD_MAP },          \
+    { CUE_EXIT, METATILE_BEHAVIOR_LUNPA_GATE_ROAD, CONDITION_ALWAYS, LUNPA_TO_LUNPA_FORTRESS_GATES },    \
+    { CUE_EXIT, METATILE_BEHAVIOR_LUNPA_CAVE_ROAD, CONDITION_ALWAYS, LUNPA_TO_WEST_LUNPA_CAVE },         \
+    DOOR(METATILE_BEHAVIOR_LUNPA_FIRST_HOME_DOOR),                                                       \
+    DOOR(METATILE_BEHAVIOR_LUNPA_SECOND_HOME_DOOR),                                                      \
+    DOOR(METATILE_BEHAVIOR_LUNPA_THIRD_HOME_DOOR),                                                       \
+    DOOR(METATILE_BEHAVIOR_LUNPA_ARMS_SHOP_DOOR),                                                        \
+    DOOR(METATILE_BEHAVIOR_LUNPA_ITEM_SHOP_DOOR),                                                        \
+    DOOR(METATILE_BEHAVIOR_LUNPA_INN_DOOR),                                                              \
+    DOOR(METATILE_BEHAVIOR_LUNPA_TEMPLE_DOOR),                                                           \
+    DOOR(METATILE_BEHAVIOR_LUNPA_CRATE_ROOM_DOOR),                                                       \
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_HIDDEN_PASSAGE, CONDITION_ALWAYS,     \
+      SCRIPT_REF(scLunpaEnterHiddenPassage) }
 
-// The hidden puddle and what Reveal shows, which the town's cue tables share.
-#define LUNPA_SECRETS                                                                              \
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST),                                                             \
-     ACTOR_HIDDEN_PUDDLE,                                                                          \
-     FLAG_LUNPA_PUDDLE_FROZEN,                                                                     \
-     SCRIPT_REF(scLunpaFreezeHiddenPuddle)},                                                       \
-        {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS),                                   \
-         0,                                                                                        \
-         CONDITION_ALWAYS,                                                                         \
-         SCRIPT_REF(scLunpaRevealSecrets)},                                                        \
-        {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES),                                  \
-         0,                                                                                        \
-         CONDITION_ALWAYS,                                                                         \
-         SCRIPT_REF(scLunpaHideSecrets)},                                                          \
-        {EXAMINE_CUE(EXAMINE_SILENT),                                                              \
-         METATILE_BEHAVIOR_LUNPA_HIDDEN_SWITCH,                                                    \
-         FLAG_LUNPA_SECRETS_HIDDEN,                                                                \
-         SCRIPT_REF(scLunpaPressHiddenSwitch)},                                                    \
-        {EXAMINE_CUE(EXAMINE_SILENT),                                                              \
-         METATILE_BEHAVIOR_LUNPA_PSYNERGY_STONE,                                                   \
-         FLAG_LUNPA_PSYNERGY_STONE,                                                                \
-         FIND_PSYNERGY_STONE},                                                                     \
-        {EXAMINE_CUE(EXAMINE_GRAVE),                                                               \
-         METATILE_BEHAVIOR_LUNPA_GRAVE_SLEEP_BOMB,                                                 \
-         FLAG_LUNPA_GRAVE_SLEEP_BOMB,                                                              \
-         FIND_ITEM(ITEM_SLEEP_BOMB)},                                                              \
-        {EXAMINE_CUE(EXAMINE_BARREL),                                                              \
-         METATILE_BEHAVIOR_LUNPA_BARREL_NUT,                                                       \
-         FLAG_LUNPA_BARREL_NUT,                                                                    \
-         FIND_ITEM(ITEM_NUT)},                                                                     \
-        {PSYNERGY_ON_ACTOR(ABILITY_CATCH),                                                         \
-         ACTOR_FLOATING_NUT,                                                                       \
-         FLAG_LUNPA_NUT_CAUGHT,                                                                    \
-         SCRIPT_REF(scLunpaCatchFloatingNut)},                                                     \
-        {EXAMINE_CUE(EXAMINE_SILENT),                                                              \
-         METATILE_BEHAVIOR_LUNPA_WELL,                                                             \
-         CONDITION_ALWAYS,                                                                         \
-         SCRIPT_REF(scLunpaSearchWell)},                                                           \
-    {                                                                                              \
-        CUE_TABLE_END                                                                              \
-    }
+// The hidden puddle, what Reveal shows, the grave, barrel and well to search and the Nut to Catch,
+// which the town's cue tables share.
+#define LUNPA_SECRETS_AND_SEARCHES                                                                       \
+    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_HIDDEN_PUDDLE, FLAG_LUNPA_PUDDLE_FROZEN,                   \
+      SCRIPT_REF(scLunpaFreezeHiddenPuddle) },                                                           \
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS,                       \
+      SCRIPT_REF(scLunpaRevealSecrets) },                                                                \
+    { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS,                      \
+      SCRIPT_REF(scLunpaHideSecrets) },                                                                  \
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_HIDDEN_SWITCH, FLAG_LUNPA_SECRETS_HIDDEN,     \
+      SCRIPT_REF(scLunpaPressHiddenSwitch) },                                                            \
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_PSYNERGY_STONE, FLAG_LUNPA_PSYNERGY_STONE,    \
+      FIND_PSYNERGY_STONE },                                                                             \
+    { EXAMINE_CUE(EXAMINE_GRAVE), METATILE_BEHAVIOR_LUNPA_GRAVE_SLEEP_BOMB, FLAG_LUNPA_GRAVE_SLEEP_BOMB, \
+      FIND_ITEM(ITEM_SLEEP_BOMB) },                                                                      \
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_LUNPA_BARREL_NUT, FLAG_LUNPA_BARREL_NUT,            \
+      FIND_ITEM(ITEM_NUT) },                                                                             \
+    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_FLOATING_NUT, FLAG_LUNPA_NUT_CAUGHT,                       \
+      SCRIPT_REF(scLunpaCatchFloatingNut) },                                                             \
+    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_WELL, CONDITION_ALWAYS,                       \
+      SCRIPT_REF(scLunpaSearchWell) }
+// clang-format on
 
 CUE LunpaSealedCues[] = {
     LUNPA_ROADS_AND_DOORS,
@@ -1445,7 +1423,8 @@ CUE LunpaSealedCues[] = {
     MIND_READ(ACTOR_GIRL_ON_THE_CHEFS_MEALS, MSGNO(MsgLunpaVillageVillagerHSealedThoughts)),
     MIND_READ(ACTOR_WEST_GUARD, MSGNO(MsgLunpaVillageWestGuardSealedThoughts)),
     MIND_READ(ACTOR_EAST_GUARD, SCRIPT_REF(scLunpaReadEastGuardsThoughts)),
-    LUNPA_SECRETS,
+    LUNPA_SECRETS_AND_SEARCHES,
+    {CUE_TABLE_END},
 };
 
 CUE LunpaReopenedCues[] = {
@@ -1470,7 +1449,8 @@ CUE LunpaReopenedCues[] = {
     MIND_READ(ACTOR_GIRL_ON_THE_CHEFS_MEALS, MSGNO(MsgLunpaVillageVillagerHReopenedThoughts)),
     MIND_READ(ACTOR_WEST_GUARD, MSGNO(MsgLunpaVillageWestGuardReopenedThoughts)),
     MIND_READ(ACTOR_EAST_GUARD, SCRIPT_REF(scLunpaReadEastGuardsThoughts)),
-    LUNPA_SECRETS,
+    LUNPA_SECRETS_AND_SEARCHES,
+    {CUE_TABLE_END},
 };
 
 // clang-format off

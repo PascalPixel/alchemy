@@ -5,6 +5,17 @@
 #include "graphics/palette_cycles.h"
 #include "field/curve.h"
 
+// The ground height function of each terrain kind (map_grid_data.c), those below.
+typedef Sint32           (*TERRAIN_HEIGHT_FN)(Uint8 *heights, Sint32 x, Sint32 z);
+extern TERRAIN_HEIGHT_FN MapGridTerrainHeightFunctions[16];
+
+// How the ground at a point stands to a height (fdMapGridCheckCollisionAt): level enough to walk
+// on, rising more than 8 pixels above it, falling more than 12 below it, or a wall.
+#define GROUND_LEVEL                       0
+#define GROUND_RISES                       1
+#define GROUND_DROPS                       -1
+#define GROUND_WALL                        2
+
 // A tileset animation script's commands, a halfword each where a source tile would stand
 // (fdTilesetAnimationUpdate and fdTilesetAnimationStartAll).
 #define TILESET_ANIM_LOOP                  0xffff // back to the start of the script
@@ -15,7 +26,7 @@
 // A layout with wide tiles animates 64-byte (256-colour) tiles in char block 2; others animate
 // 16-colour ones in char block 1.
 #define TILESET_ANIM_WIDE_TILE_BYTES       (TILE_SIZE_4BPP * 2)
-// low four bits: the animation it starts
+// The marker before an animation's script, its low four bits the animation it starts.
 #define TILESET_ANIM_MARKER                0xfd00
 #define TILESET_ANIM_MARKER_PAUSED         0x80 // a marker's bit: start it paused
 #define TILESET_ANIM_MARKER_ANIMATION_MASK 0xf  // a marker's animation
@@ -37,8 +48,8 @@
 #define WORLD_MAP_COLLISION_TILE_BYTES     8
 #define WORLD_MAP_COLLISION_TILES          256
 
-// The last collision the flying ship crosses once it is up (fdWorldMapIsFlyable): past it, the
-// forest and the ground after it stop it, all but 10.
+// The last world map collision the flying ship crosses once it is up, counting on from the sea and
+// the shallows (fdWorldMapIsFlyable); of the collisions after it, only 10 lets it over.
 #define WORLD_MAP_COLLISION_FLYABLE_LAST   8
 
 // The ticks a world map graphics set takes to reload, one step a tick, counted down from this: its
@@ -621,15 +632,16 @@ void fdPaletteCycleStep(void)
     }
 }
 
-// The encounter regions the world map is tinted in, and their tints in BLDY's sixteenths: one
-// brightened, one darkened until the Gabomba ceremony ends.
-#define TINT_BRIGHT_REGION 9
-#define TINT_BRIGHT        12
-#define TINT_DARK_REGION   18
-#define TINT_DARK          6
+// The encounter regions the world map is tinted in (WORLD_MAP_ENCOUNTER_REGION), and their tints in
+// BLDY's sixteenths: the Sea of Time brightened, and the land around Kibombo darkened until the
+// Gabomba ceremony ends.
+#define TINT_SEA_OF_TIME_REGION 9
+#define TINT_BRIGHT             12
+#define TINT_KIBOMBO_REGION     18
+#define TINT_DARK               6
 
-// Tints the world map for the encounter region under the party, any region but TINT_BRIGHT_REGION
-// and TINT_DARK_REGION clearing the tint. Gradually, the tint moves one step every 16 ticks; at
+// Tints the world map for the encounter region under the party, any region but the Sea of Time's
+// and Kibombo's clearing the tint. Gradually, the tint moves one step every 16 ticks; at
 // once, it jumps there. While a menu is open the tint stays as it is.
 void fdWorldMapUpdateRegionTint(Sint32 region, Sint32 gradual)
 {
@@ -638,9 +650,9 @@ void fdWorldMapUpdateRegionTint(Sint32 region, Sint32 gradual)
     if (perspective->tintRegion != region)
     {
         perspective->tintRegion = region;
-        if (region == TINT_BRIGHT_REGION)
+        if (region == TINT_SEA_OF_TIME_REGION)
             perspective->tintTarget = TINT_BRIGHT;
-        else if (region == TINT_DARK_REGION && !syGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
+        else if (region == TINT_KIBOMBO_REGION && !syGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
             perspective->tintTarget = -TINT_DARK;
         else
             perspective->tintTarget = 0;
@@ -939,10 +951,6 @@ FIXED fdTerrainGetSplitBottomStepHeight(const Sint8 *samples, Uint32 column, Uin
     return value << CURVE_VALUE_SHIFT;
 }
 
-typedef Sint32           (*TERRAIN_HEIGHT_FN)(Uint8 *heights, Sint32 x, Sint32 z);
-
-extern TERRAIN_HEIGHT_FN MapGridTerrainHeightFunctions[16];
-
 // The ground height the shape at code gives at pixel (x, z) of its metatile, in 16.16 pixels: its
 // terrain kind's height function on its samples. UB: the kind byte is read, and the samples after
 // it passed, in one unsequenced expression.
@@ -1058,8 +1066,7 @@ Sint32 fdMapGridGetMetatileHeight(FIXED x, FIXED z, Sint32 layer)
     return fdMapGridGetTerrainHeight(layer, x, z) >> CURVE_VALUE_SHIFT;
 }
 
-// As fdMapGridGetTerrainKindAt: the ROM keeps two functions with this body, each with callers of
-// its own (the scenes' overlays import only this one).
+// As fdMapGridGetTerrainKindAt, under the name the scenes' overlays import.
 Sint32 fdMapGridGetTerrainKind(Sint32 layer, Sint32 x, Sint32 z)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
@@ -1135,10 +1142,9 @@ FIXED fdMapGridGetTerrainHeightAbove(FIXED px, FIXED pz, Sint32 layer, FIXED bas
     return fdMapGridGetShapeHeight(code, x, z) - base;
 }
 
-// How the ground at (px, pz) (16.16 pixels) on the given layer stands to height: 2 on a wall, 1
-// when the ground rises more than 8 pixels above it, -1 when it falls more than 12 below, else 0. A
-// layer past 2 reads the metatile buffer and shape grid. With no map, or on the World Map, every
-// point is level (0).
+// How the ground at (px, pz) (16.16 pixels) on the given layer stands to height: GROUND_WALL,
+// GROUND_RISES, GROUND_DROPS or GROUND_LEVEL. A layer past 2 reads the metatile buffer and shape
+// grid. With no map, or on the World Map, every point is level.
 Sint32 fdMapGridCheckCollisionAt(FIXED px, FIXED pz, Sint32 layer, Sint32 height)
 {
     Sint32       x     = FIXEDtoINT(px);
@@ -1152,9 +1158,9 @@ Sint32 fdMapGridCheckCollisionAt(FIXED px, FIXED pz, Sint32 layer, Sint32 height
     Sint32       rise;
 
     if (map == NULL)
-        return 0;
+        return GROUND_LEVEL;
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
-        return 0;
+        return GROUND_LEVEL;
     if (layer <= 2)
     {
         metatiles = (Uint8 *)map->layers[layer].metatiles;
@@ -1169,14 +1175,14 @@ Sint32 fdMapGridCheckCollisionAt(FIXED px, FIXED pz, Sint32 layer, Sint32 height
     metatiles += index * 4;
     shapes    += index;
     if (metatiles[2] == METATILE_BEHAVIOR_WALL)
-        return 2;
+        return GROUND_WALL;
     code = RamMapCollision + *shapes * 4;
     rise = fdMapGridGetShapeHeight(code, x, z) - height;
     if (rise > toFIXED(8))
-        return 1;
+        return GROUND_RISES;
     if (rise < -toFIXED(12))
-        return -1;
-    return 0;
+        return GROUND_DROPS;
+    return GROUND_LEVEL;
 }
 
 // As fdMapGridCheckCollisionAt for the point position (16.16 pixels, read as its whole-pixel
@@ -1194,9 +1200,9 @@ Sint32 fdMapGridCheckCollision(ACTOR *actor, POS *pos)
     Sint32       rise;
 
     if (map == NULL)
-        return 0;
+        return GROUND_LEVEL;
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
-        return 0;
+        return GROUND_LEVEL;
     if (actor->layer <= 2)
     {
         metatiles = (Uint8 *)map->layers[actor->layer].metatiles;
@@ -1211,18 +1217,18 @@ Sint32 fdMapGridCheckCollision(ACTOR *actor, POS *pos)
     metatiles += index * 4;
     shapes    += index;
     if (metatiles[2] == METATILE_BEHAVIOR_WALL)
-        return 2;
+        return GROUND_WALL;
     code = RamMapCollision + *shapes * 4;
     rise = fdMapGridGetShapeHeight(code, x, z) - actor->groundHeight;
     if (rise > toFIXED(8))
-        return 1;
+        return GROUND_RISES;
     if (rise < -toFIXED(12))
-        return -1;
-    return 0;
+        return GROUND_DROPS;
+    return GROUND_LEVEL;
 }
 
-// As fdMapGridCheckCollision, against the actor's height and with no -1: 2 on a wall, 1 when the
-// ground rises more than 8 pixels above it, else 0.
+// As fdMapGridCheckCollision, against the actor's height and never GROUND_DROPS: the ground the
+// hovering leader (SC_HOVER) cannot float over.
 Sint32 fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos)
 {
     Sint32       x     = ((FIELD_COORDINATE *)&pos->x)->part[0].integer;
@@ -1235,9 +1241,9 @@ Sint32 fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos)
     Sint32       index;
 
     if (map == NULL)
-        return 0;
+        return GROUND_LEVEL;
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
-        return 0;
+        return GROUND_LEVEL;
     if (actor->layer <= 2)
     {
         metatiles = (Uint8 *)map->layers[actor->layer].metatiles;
@@ -1252,11 +1258,11 @@ Sint32 fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos)
     metatiles += index * 4;
     shapes    += index;
     if (metatiles[2] == METATILE_BEHAVIOR_WALL)
-        return 2;
+        return GROUND_WALL;
     code = RamMapCollision + *shapes * 4;
     if (fdMapGridGetShapeHeight(code, x, z) - actor->y.fixed > toFIXED(8))
-        return 1;
-    return 0;
+        return GROUND_RISES;
+    return GROUND_LEVEL;
 }
 
 // Returns -1 when the metatile under position (its x, and z less its height) in the overhead layer

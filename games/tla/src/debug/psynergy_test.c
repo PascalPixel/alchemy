@@ -35,28 +35,31 @@ void syImportDebugMadPlantLeap(Sint32 sprite, Sint32 x, Sint32 z);
 typedef enum PSYNERGY_TEST_METATILE_BEHAVIOR
 {
     // The tile marked "Ouch!" in Japanese, metatile (11, 2).
-    METATILE_BEHAVIOR_OUCH_TILE = 10,
-    METATILE_BEHAVIOR_LV_TILE, // the tile marked LV, metatile (11, 4)
-                               // marked with the kanji for treasure, metatile (11, 6)
-    METATILE_BEHAVIOR_TREASURE_TILE,
-    // the tile marked with a red cross, metatile (11, 8)
-    METATILE_BEHAVIOR_RED_CROSS_TILE,
+    METATILE_BEHAVIOR_OUCH_TILE        = 10,
+    // The tile marked LV, metatile (11, 4).
+    METATILE_BEHAVIOR_LV_TILE          = 11,
+    // The tile marked with the kanji for treasure, metatile (11, 6).
+    METATILE_BEHAVIOR_TREASURE_TILE    = 12,
+    // The tile marked with a red cross, metatile (11, 8).
+    METATILE_BEHAVIOR_RED_CROSS_TILE   = 13,
     // The floor of a dug hole, copied in from metatile (36, 28): its number is the exit it leaves
     // by (psynergy_test_exits.c), back to entrance 2.
-    METATILE_BEHAVIOR_HOLE_EXIT = 20,
+    METATILE_BEHAVIOR_HOLE_EXIT        = 20,
     // The four Scoop spots, corner to corner from (10, 10) to (13, 13).
-    METATILE_BEHAVIOR_HOLE_SPOT = 50,
-    METATILE_BEHAVIOR_PUDDLE_SPOT,
-    METATILE_BEHAVIOR_WICKED_MACE_SPOT,
-    METATILE_BEHAVIOR_STATUE_SPOT,
-    METATILE_BEHAVIOR_LEAVES =
-        // the patch of leaves at (2, 10), 5 by 4 metatiles
-    55,
-    METATILE_BEHAVIOR_RING_LEAF,      // one of its leaves, metatile (5, 11)
-    METATILE_BEHAVIOR_MAD_PLANT_LEAF, // its top left leaf, metatile (2, 10)
-                                      // The pool of water, 2 by 4 metatiles at (16, 10).
-    METATILE_BEHAVIOR_POOL  = 60,
-    METATILE_BEHAVIOR_CHEST = 100     // the chest, metatile (14, 9)
+    METATILE_BEHAVIOR_HOLE_SPOT        = 50,
+    METATILE_BEHAVIOR_PUDDLE_SPOT      = 51,
+    METATILE_BEHAVIOR_WICKED_MACE_SPOT = 52,
+    METATILE_BEHAVIOR_STATUE_SPOT      = 53,
+    // The patch of leaves at (2, 10), 5 by 4 metatiles.
+    METATILE_BEHAVIOR_LEAVES           = 55,
+    // One of its leaves, metatile (5, 11).
+    METATILE_BEHAVIOR_RING_LEAF        = 56,
+    // Its top left leaf, metatile (2, 10).
+    METATILE_BEHAVIOR_MAD_PLANT_LEAF   = 57,
+    // The pool of water, 2 by 4 metatiles at (16, 10).
+    METATILE_BEHAVIOR_POOL             = 60,
+    // The chest, metatile (14, 9).
+    METATILE_BEHAVIOR_CHEST            = 100
 } PSYNERGY_TEST_METATILE_BEHAVIOR;
 
 // The entrances Cyclone's spots bring the party back in by: there the leader leaves in a ring of
@@ -73,24 +76,33 @@ typedef enum PSYNERGY_TEST_ACTOR_ID
 {
     // The four shops, one for each side he is talked to from.
     ACTOR_SHOPKEEPER = ACTOR_FIRST_PLACED,
-    ACTOR_FALLEN_MAN,      // lies on the floor; talking to him does nothing
-                           // Lies on the floor too: the inn from the south, the Sanctum otherwise.
+    // Lies on the floor; talking to him does nothing.
+    ACTOR_FALLEN_MAN,
+    // Lies on the floor too: the inn from the south, the Sanctum otherwise.
     ACTOR_INNKEEPER,
-    ACTOR_MESSAGE_BROWSER, // the shops' and the Sanctum's lines
-    ACTOR_MARS_DJINNI,     // lies on its side; Mind Read hears it
-    ACTOR_WEEDS,           // the icon browser
-    ACTOR_SPROUT,          // ignores Force
-                           // A puddle frozen as the room starts: Isaac's name entry from the north,
-                           // the item picker from elsewhere; it ignores Force, Whirlwind, Catch,
-                           // Tremor and Grind.
+    // The shops' and the Sanctum's lines, one set for each side.
+    ACTOR_MESSAGE_BROWSER,
+    // Lies on its side; Mind Read hears it.
+    ACTOR_MARS_DJINNI,
+    // The icon browser.
+    ACTOR_WEEDS,
+    // Ignores Force.
+    ACTOR_SPROUT,
+    // A puddle frozen as the room starts: Isaac's name entry from the north, the item picker from
+    // elsewhere; it ignores Force, Whirlwind, Catch, Tremor and Grind.
     ACTOR_ICE_PILLAR,
-    ACTOR_FLAME,           // burns; Blaze at it does nothing
-                           // In Kraden's sprite, he answers Blaze as Daila's practising man.
+    // Burns; Blaze at it does nothing.
+    ACTOR_FLAME,
+    // He answers Blaze as Daila's practising man.
     ACTOR_KRADEN,
-    ACTOR_PUDDLE,          // grows out of the second Scoop spot
-    ACTOR_WICKED_MACE,     // the item's icon, which drops onto the third
-    ACTOR_WINGED_STATUE,   // placed off the map; nothing moves it
-    ACTOR_TORCH            // Pound or A?? lights it
+    // Grows out of the second Scoop spot.
+    ACTOR_PUDDLE,
+    // The item's icon, which drops onto the third.
+    ACTOR_WICKED_MACE,
+    // Placed off the map; nothing moves it.
+    ACTOR_WINGED_STATUE,
+    // Pound or A?? lights it.
+    ACTOR_TORCH
 } PSYNERGY_TEST_ACTOR_ID;
 
 void dbPsynergyTestDigMetatiles(Sint32 stage,
@@ -468,14 +480,14 @@ void dbPsynergyTestPoundTorch(Sint32 stage)
 // picture from the same place of the bare block at (34, 26).
 void dbPsynergyTestBlowAwayLeaves(void)
 {
-    Sint32 windowX;
-    Sint32 windowZ;
+    Sint32 destX;
+    Sint32 destY;
     Sint32 layer;
 
-    windowX = 2;
-    windowZ = 10;
-    layer   = 0;
-    fdTileCopiesCopyTouchedMetatiles(34, 26, 5, 4, windowX, windowZ, layer);
+    destX = 2;
+    destY = 10;
+    layer = 0;
+    fdTileCopiesCopyTouchedMetatiles(34, 26, 5, 4, destX, destY, layer);
 }
 
 // Cyclone at METATILE_BEHAVIOR_RING_LEAF blows the leaves away too, then brings the party back in
@@ -1165,8 +1177,6 @@ CUE SceneCues[] = {
      SCRIPT_REF(dbPsynergyTestIgnoreGrind)},
     {CUE_TABLE_END},
 };
-
-// The rings' start and stop.
 
 // Starts an actor's rings, kept in `state`: loads their tiles and hooks dbPsynergyTestUpdateRings
 // to the actor.

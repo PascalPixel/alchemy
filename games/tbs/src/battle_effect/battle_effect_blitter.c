@@ -54,14 +54,12 @@
 
 // The template walk, written once and expanded twice: first to count the words, then to write them.
 #define BLITTER_WALK()                                                                             \
-    /* Block 1, the entry code (blitter_fragments.s describes the registers).                      \
-     */                                                                                            \
+    /* Block 1, the entry code (blitter_template.s describes the slots). */                        \
     COPY(3);                                                                                       \
     if (mode == COMPOSITE_ADDITIVE)                                                                \
     {                                                                                              \
         COPY_FROM(BattleEffectMask, 3);                                                            \
     }                                                                                              \
-                                                                                                   \
     if ((flags & COMPOSITE_FLIP) == COMPOSITE_FLIP_X)                                              \
     {                                                                                              \
         COPY_FROM(templateWords, 3);                                                               \
@@ -108,7 +106,6 @@
     PUT(*templateWords++);                                                                         \
     MARK(emptyRowsBranch);                                                                         \
     PUT(*templateWords++);                                                                         \
-                                                                                                   \
     if ((flags & BLITTER_CLIP_X) == 0)                                                             \
     {                                                                                              \
         PUT(templateWords[0] + (1 << widthShift) - 1);                                             \
@@ -142,20 +139,16 @@
         PUT(templateWords[11] + BlitterImmediatePowers[widthShift]);                               \
     }                                                                                              \
     templateWords += 12;                                                                           \
-                                                                                                   \
     PUT(*templateWords++);                                                                         \
     MARK(emptyColumnsBranch);                                                                      \
     PUT(*templateWords++);                                                                         \
-                                                                                                   \
     COPY(6);                                                                                       \
-                                                                                                   \
     PUT(*templateWords++);                                                                         \
     if ((flags & BLITTER_CLIP_X) == 0)                                                             \
     {                                                                                              \
         PUT(templateWords[0]);                                                                     \
     }                                                                                              \
     templateWords += 1;                                                                            \
-                                                                                                   \
     COPY(5);                                                                                       \
                                                                                                    \
     /* Block 4, the row loop: its head, the leading partial run, the full-cell                     \
@@ -166,13 +159,11 @@
     PUT(templateWords[2] + ((widthShift - 3) << 7));                                               \
     PUT(templateWords[3]);                                                                         \
     templateWords += 4;                                                                            \
-                                                                                                   \
     if ((flags & BLITTER_CLIP_X) == 0)                                                             \
     {                                                                                              \
         PUT(templateWords[0]);                                                                     \
     }                                                                                              \
     templateWords += 1;                                                                            \
-                                                                                                   \
     PUT(*templateWords++);                                                                         \
     MARK(skipBranch);                                                                              \
     PUT(*templateWords++);                                                                         \
@@ -185,11 +176,9 @@
         PUT(templateWords[1]);                                                                     \
     }                                                                                              \
     templateWords += 2;                                                                            \
-                                                                                                   \
     MARK(partialRun);                                                                              \
     BLITTER_PARTIAL_RUN(mode, flags);                                                              \
     templateWords += 4;                                                                            \
-                                                                                                   \
     PUT(*templateWords++);                                                                         \
     PUT_BRANCH(partialRun);                                                                        \
     PUT(*templateWords++);                                                                         \
@@ -200,11 +189,9 @@
     }                                                                                              \
     templateWords += 2;                                                                            \
     PATCH(skipBranch);                                                                             \
-                                                                                                   \
     PUT(*templateWords++);                                                                         \
     MARK(skipBranch);                                                                              \
     PUT(*templateWords++);                                                                         \
-                                                                                                   \
     MARK(fullCellLoop);                                                                            \
     /* The words of the full-cell loop body, eight pixels per pass: the copy                       \
      * fragment eight times, or the mode's 8-pixel fragment (the 4-pixel                           \
@@ -215,7 +202,6 @@
         case COMPOSITE_COPY:                                                                       \
         {                                                                                          \
             Sint32 i;                                                                              \
-                                                                                                   \
             for (i = 0; i < 8; i++)                                                                \
             {                                                                                      \
                 if ((flags & COMPOSITE_FLIP_X) != 0)                                               \
@@ -261,7 +247,6 @@
             break;                                                                                 \
     }                                                                                              \
     templateWords += 4;                                                                            \
-                                                                                                   \
     PUT(*templateWords++);                                                                         \
     if ((flags & BLITTER_CLIP_X) == 0)                                                             \
     {                                                                                              \
@@ -269,11 +254,9 @@
         PUT(templateWords[1]);                                                                     \
     }                                                                                              \
     templateWords += 2;                                                                            \
-                                                                                                   \
     PUT(*templateWords++);                                                                         \
     PUT_BRANCH(fullCellLoop);                                                                      \
     PATCH(skipBranch);                                                                             \
-                                                                                                   \
     PUT(*templateWords++);                                                                         \
     MARK(skipBranch);                                                                              \
     PUT(*templateWords++);                                                                         \
@@ -286,17 +269,13 @@
         PUT(templateWords[1]);                                                                     \
     }                                                                                              \
     templateWords += 2;                                                                            \
-                                                                                                   \
     MARK(partialRun);                                                                              \
     BLITTER_PARTIAL_RUN(mode, flags);                                                              \
     templateWords += 4;                                                                            \
-                                                                                                   \
     PUT(*templateWords++);                                                                         \
     PUT_BRANCH(partialRun);                                                                        \
     PATCH(skipBranch);                                                                             \
-                                                                                                   \
     COPY(3);                                                                                       \
-                                                                                                   \
     PUT_BRANCH(rowLoop);                                                                           \
     PATCH(emptyRowsBranch);                                                                        \
     PATCH(emptyColumnsBranch);                                                                     \

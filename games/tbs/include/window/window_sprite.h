@@ -7,7 +7,6 @@
 #include "edition.h"
 #include "static_assert.h"
 #include "types.h"
-#include "stubs.h"
 
 // A 16-byte rectangle. Only the Japanese glyph renderer declares one, and no code reads its fields.
 typedef struct GLYPH_RECT
@@ -47,21 +46,18 @@ typedef union OAM_ATTR2_WORD
 // Attributes zero through two copied to OAM, plus the halfword after them.
 typedef struct OAM_DATA
 {
-    Uint16 y          : 8; // screen pixels
-    // OBJ_AFFINE, and OBJ_DOUBLE_SIZE to turn it without clipping.
-    Uint16 affineMode : 2;
-    Uint16 objectMode : 2; // an SPR_MODE
+    Uint16 y          : 8;  // screen pixels
+    Uint16 affineMode : 2;  // OBJ_AFFINE, and OBJ_DOUBLE_SIZE to turn it without clipping
+    Uint16 objectMode : 2;  // an SPR_MODE
     Uint16 mosaic     : 1;
-    Uint16 fullColor  : 1; // 256 colours instead of a 16-colour palette
-    Uint16 shape      : 2; // square, wide or tall, as the OBJ_SIZE_ macros
-    Uint16 x          : 9; // screen pixels
-    // The affine matrix; for a plain sprite, the OBJ_HFLIP and OBJ_VFLIP bits.
-    Uint16 matrix     : 5;
+    Uint16 fullColor  : 1;  // 256 colours instead of a 16-colour palette
+    Uint16 shape      : 2;  // square, wide or tall, as the OBJ_SIZE_ macros
+    Uint16 x          : 9;  // screen pixels
+    Uint16 matrix     : 5;  // affine matrix; for a plain sprite, OBJ_HFLIP and OBJ_VFLIP bits
     Uint16 size       : 2;  // with shape, the sprite's size
     Uint16 index      : 10; // first sprite tile in VRAM
-    // 0 to 3: drawn over every background of the same or a larger priority number.
-    Uint16 priority   : 2;
-    Uint16 palette    : 4; // 16-colour palette
+    Uint16 priority   : 2;  // 0 to 3: drawn over BGs of the same or a larger priority number
+    Uint16 palette    : 4;  // 16-colour palette
     Uint16 high;
 } OAM_DATA;
 
@@ -82,7 +78,8 @@ typedef enum WINDOW_SPR_KIND
 } WINDOW_SPR_KIND;
 
 // A window sprite: a sprite in a window's sprite list (a character, an icon or a portrait), with
-// its VRAM cache slot and OAM attributes.
+// its VRAM cache slot, depth slot (syOAMAddSpriteAtDepth: higher draws in front; glyphs use 254)
+// and OAM attributes.
 typedef struct WINDOW_SPR
 {
     struct WINDOW_SPR *next;          // the next sprite in its list
@@ -93,10 +90,8 @@ typedef struct WINDOW_SPR
     Uint16             unused;
     Uint16             animationStep; // step of its motion's animation
     Uint8              index;         // VRAM cache slot, or a glyph's tile after glyphTiles
-    // The depth slot it is drawn at (syOAMAddSpriteAtDepth): a higher slot is drawn in front. The
-    // windows' glyphs take 254.
-    Uint8              depth;
-    QUEUED_SPR         sprite; // queued at its depth each tick
+    Uint8              depth;         // depth slot (higher in front; glyphs use 254)
+    QUEUED_SPR         sprite;        // queued at its depth each tick
 } WINDOW_SPR;
 
 // A list of window sprites: its first sprite and the link to append after.

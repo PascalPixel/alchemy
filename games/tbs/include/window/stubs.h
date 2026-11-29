@@ -4,6 +4,12 @@
 // The window module's stub calls: windows, text and portraits, the menus and screens built from
 // them (Pause menu, File Screen, Yes/No), and the debug selectors.
 
+#include "types.h"
+
+struct BATTLE_ACTION;
+struct MENU_SPR;
+struct WINDOW;
+struct WINDOW_SPR;
 void mnWindowSystemInitFieldStub(void);
 void mnWindowSystemInitBattleStub(Sint32 loadGlyphTiles);
 struct WINDOW        *

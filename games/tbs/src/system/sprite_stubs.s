@@ -1,5 +1,5 @@
 @ Resource animation metadata lookup.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsResource
 StubsResource:
-	stub syResourceGetMetadataRecordStub, syResourceGetMetadataRecord
+	export_stub syResourceGetMetadataRecord

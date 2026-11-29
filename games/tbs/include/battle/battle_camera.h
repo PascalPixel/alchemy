@@ -9,7 +9,7 @@
 #include "types.h"
 #include "battle/battle_action.h"
 #include "battle/battle_effect_params.h"
-#include "stubs.h"
+#include "system/globals.h"
 
 // The battle camera: its eye, the focus it turns about, and its pitch, yaw and distance. It lives
 // in the HEAP_SLOT_CAMERA heap slot.
@@ -18,16 +18,23 @@ typedef struct BATTLE_CAMERA
     // The eye, 16.16 fixed-point pixels: written each tick distance behind the focus along the
     // turned view.
     FIXED   eye[3];
-    FIXED   focus[3]; // the focus, 16.16 fixed-point pixels
+    // The focus, 16.16 fixed-point pixels.
+    FIXED   focus[3];
     // When set, fdActorSystemProjectSprites faces the sprites from it instead of eye; every camera
     // setup clears it and nothing sets it.
     Sint32 *followEye;
-    Sint32 *followPos;               // when set, followed instead of focus
-    FIXED   distance;                // eye to focus, 16.16 fixed-point pixels
-    Uint8   unusedAfterDistance[16]; // no code names it
-    Sint16  pitch;                   // 1/65536 turns
-    Sint16  yaw;                     // 1/65536 turns
-    Uint8   unusedAfterYaw[20];      // no code names it
+    // When set, followed instead of focus.
+    Sint32 *followPos;
+    // Eye to focus, 16.16 fixed-point pixels.
+    FIXED   distance;
+    // No code names it.
+    Uint8   unusedAfterDistance[16];
+    // 1/65536 turns.
+    Sint16  pitch;
+    // 1/65536 turns.
+    Sint16  yaw;
+    // No code names it.
+    Uint8   unusedAfterYaw[20];
 } BATTLE_CAMERA;
 
 STATIC_ASSERT(sizeof(BATTLE_CAMERA) == 76);
@@ -47,17 +54,21 @@ STATIC_ASSERT(offsetof(BATTLE_CAMERA, yaw) == 54);
 // left to ease it, and how the battle background is shown.
 typedef struct BATTLE_BACKGROUND_STATE
 {
-    Sint32 targetYaw; // 1/65536 turns
-    Sint32 ticks;     // ticks left to ease the yaw, a sixteenth a tick
-    Sint32 mode;      // BATTLE_BACKGROUND_MODE
+    // 1/65536 turns.
+    Sint32 targetYaw;
+    // Ticks left to ease the yaw, a sixteenth a tick.
+    Sint32 ticks;
+    // BATTLE_BACKGROUND_MODE.
+    Sint32 mode;
     // BATTLE_BACKGROUND_FIXED also sets BG1's scroll whatever the mode; the battle effects' canvas
     // layers set it.
     Sint32 secondMode;
-    Sint32 busy; // while set, btCameraSetRange leaves BG1's scroll
+    // While set, btCameraSetRange leaves BG1's scroll.
+    Sint32 busy;
     // 0 lets the camera update set the background's range each tick; 1 for a critical hit's zoom
     // and once a turn's view is set.
     Sint32 keepRange;
-    // cleared when a battle starts; nothing reads them
+    // Cleared when a battle starts; nothing reads them.
     Sint32 unusedAfterKeepRange[2];
 } BATTLE_BACKGROUND_STATE;
 
@@ -110,8 +121,10 @@ typedef struct BATTLE_AFFINE
 // BG2CNT values, swapped each tick, and the affine parameters.
 typedef struct BATTLE_AFFINE_HDMA
 {
-    Uint32        page;       // the page of lines shown; the other one is built
-    Uint8         unused[12]; // no code names it
+    // The page of lines shown; the other one is built.
+    Uint32        page;
+    // No code names it.
+    Uint8         unused[12];
     BATTLE_AFFINE affine;
     // Each scanline's BG2CNT, one page per tick: which half of the picture a line shows, or the
     // plane off, with BGCNT_WRAP at a zoom of 1 or more.

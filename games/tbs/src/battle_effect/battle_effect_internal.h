@@ -22,6 +22,7 @@
 #include "battle/battle_state.h"
 #include "battle/blitter.h"
 #include "battle/playback_queue.h"
+#include "battle/stubs.h"
 #include "battle_effect/battle_effect.h"
 #include "battle_effect/battle_effect_table.h"
 #include "battle_effect/blitter_operands.h"
@@ -29,12 +30,12 @@
 #include "field/script_commands.h"
 #include "field/field.h"
 #include "field/field_mode.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "field/particle.h"
 #include "field/sprite.h"
+#include "field/stubs.h"
 #include "game/game.h"
-#include "stubs.h"
-#include "graphics/battle_sprite_id.h"
+#include "game/stubs.h"
 #include "graphics/graphics.h"
 #include "menu/menu.h"
 #include "sound/sound.h"
@@ -436,7 +437,6 @@ typedef enum RED_CRESCENT_PICTURE
     {                                                                                              \
         Sint32 tileIndex;                                                                          \
         Sint16 pair;                                                                               \
-                                                                                                   \
         tileIndex = (row) * 16 + (column) * 2;                                                     \
         pair      = ((tileIndex + 1) << 8) | tileIndex;                                            \
         *(volatile Sint16 *)((Uint8 *)BG_CANVAS_MAP + (offset)) = pair;                            \
@@ -488,9 +488,8 @@ typedef enum CANVAS_FILL
 // named for the summon that keeps it.
 typedef enum SUMMON_FORMATION
 {
-    SUMMON_FORMATION_THOR, // nine in a 3x3 grid at 32-pixel spacing
-    // twelve in rows of 1, 3, 4 and 4, from 16 left and 32 up
-    SUMMON_FORMATION_NEREID,
+    SUMMON_FORMATION_THOR,   // nine in a 3x3 grid at 32-pixel spacing
+    SUMMON_FORMATION_NEREID, // twelve in rows of 1, 3, 4 and 4, from 16 left and 32 up
     SUMMON_FORMATION_CYBELE, // eight in rows of 3, 2 and 3, from 16 right
     SUMMON_FORMATION_TIAMAT  // eight drawn at 1.25 times their size
 } SUMMON_FORMATION;
@@ -508,9 +507,8 @@ typedef enum SPIN_AXIS
 // it (Fire, Froth) pass between them.
 typedef enum CAMERA_PHASE
 {
-    CAMERA_PHASE_IDLE, // nothing marked since the last turn
-    // the effect has finished a tick: turn the whole delta
-    CAMERA_PHASE_TICK_DONE,
+    CAMERA_PHASE_IDLE,       // nothing marked since the last turn
+    CAMERA_PHASE_TICK_DONE,  // the effect has finished a tick: turn the whole delta
     CAMERA_PHASE_HALF_TURNED // half a delta turned on an unmarked tick
 } CAMERA_PHASE;
 
@@ -523,4 +521,4 @@ typedef enum BATTLE_EFFECT_ID_RANGE
     EFFECT_RANGE_RING_AND_SPARK = EFFECT_ID_CRITICAL_OFFSET
 } BATTLE_EFFECT_ID_RANGE;
 
-#endif // ALCHEMY_BATTLE_EFFECT_INTERNAL_H
+#endif

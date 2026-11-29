@@ -1,9 +1,9 @@
 @ The title, the introduction and the publisher's and Camelot's logos.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsTitle
 StubsTitle:
-	stub mnTitleShowTitleScreenStub, mnTitleShowTitleScreen
+	export_stub mnTitleShowTitleScreen
 	unnamed_stub mnTitleAfterIntroNoOperation
 	unnamed_stub mnTitleBeforeLogosNoOperation
-	stub mnTitleShowPublisherLogoStub, mnTitleShowPublisherLogo
-	stub mnTitleShowCamelotLogoStub, mnTitleShowCamelotLogo
+	export_stub mnTitleShowPublisherLogo
+	export_stub mnTitleShowCamelotLogo

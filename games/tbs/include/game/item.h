@@ -5,7 +5,7 @@
 
 #include "edition.h"
 #include "static_assert.h"
-#include "stubs.h"
+#include "types.h"
 
 struct UNIT;
 
@@ -24,8 +24,10 @@ typedef enum INVENTORY_ENCODING
     // One more in the stack.
     INVENTORY_QUANTITY_STEP  = 1 << INVENTORY_QUANTITY_SHIFT,
     INVENTORY_QUANTITY_MASK  = 0xf800,
-    INVENTORY_SLOTS          = 15, // UNIT.inventory's entries
-    INVENTORY_STACK_MAX      = 30  // the most items a stack holds
+    // UNIT.inventory's entries.
+    INVENTORY_SLOTS          = 15,
+    // The most items a stack holds.
+    INVENTORY_STACK_MAX      = 30
 } INVENTORY_ENCODING;
 
 // What gmInventoryRemove and gmInventoryDiscard return.
@@ -33,8 +35,7 @@ typedef enum INVENTORY_REMOVE_RESULT
 {
     INVENTORY_REMOVE_EMPTY_SLOT = -1, // nothing was there to take
     INVENTORY_REMOVE_ONE        = 1,  // the stack is one smaller
-    // The last one left its slot, and the slots after it moved up.
-    INVENTORY_REMOVE_LAST       = 2
+    INVENTORY_REMOVE_LAST       = 2   // the last one left its slot, and the slots after it moved up
 } INVENTORY_REMOVE_RESULT;
 
 // What gmInventoryEquip returns.
@@ -42,8 +43,7 @@ typedef enum INVENTORY_EQUIP_RESULT
 {
     INVENTORY_EQUIP_DONE    = 0,  // equipped, or it was already
     INVENTORY_EQUIP_REFUSED = -1, // the character cannot equip it
-    // The item it would replace is cursed on (ITEM_CANNOT_UNEQUIP).
-    INVENTORY_EQUIP_STUCK   = -2
+    INVENTORY_EQUIP_STUCK   = -2  // the item it would replace is cursed on (ITEM_CANNOT_UNEQUIP)
 } INVENTORY_EQUIP_RESULT;
 
 // What gmInventoryCheckDiscard returns: whether an item may be dropped or sold, and why not.
@@ -60,7 +60,8 @@ typedef enum INVENTORY_DISCARD_CHECK
 // The bits of ITEM_DEFINITION.flags.
 typedef enum ITEM_FLAGS
 {
-    ITEM_CURSED         = 1, // equipping it curses the wearer (UNIT.curse)
+    // Equipping it curses the wearer (UNIT.curse).
+    ITEM_CURSED         = 1,
     // Once equipped it cannot be taken off, or dropped while worn.
     ITEM_CANNOT_UNEQUIP = 2,
     // A rare item: "A rare item" on the Item screen, the shop's MsgRareSellOffer, and second rank
@@ -69,15 +70,15 @@ typedef enum ITEM_FLAGS
     // "An important item" on the Item screen: never dropped, worth nothing to a shop
     // (mnShopSalePrice), and first among a battle's drops kept.
     ITEM_INDISPENSABLE  = 8,
-    ITEM_STACKABLE      = 16 // kept in one inventory entry with a quantity
+    // Kept in one inventory entry with a quantity.
+    ITEM_STACKABLE      = 16
 } ITEM_FLAGS;
 
 // What using an item costs (ITEM_DEFINITION's useType).
 #define ITEM_USE_FREE      0 // nothing: it is kept, as equipment is
 #define ITEM_USE_CONSUMED  1 // one is used up
 #define ITEM_USE_MAY_BREAK 2 // breaks one time in eight
-// Not used up: equipped, it teaches its abilityId as Psynergy.
-#define ITEM_USE_TEACHES   3
+#define ITEM_USE_TEACHES   3 // not used up: equipped, it teaches its abilityId as Psynergy
 #define ITEM_USE_EMPTIES   4 // Hermes' Water leaves an Empty Bottle
 
 // What kind of thing an item is (gmItemGetEquipmentGroup), which picks the comparison a shop shows.
@@ -94,17 +95,14 @@ typedef enum EQUIPMENT_GROUP
 // each type, except Psynergy items.
 typedef enum ITEM_TYPE
 {
-    // Not equipment: Herb, Game Ticket, the keys, unused rows.
-    ITEM_TYPE_NONE     = 0,
+    ITEM_TYPE_NONE     = 0, // not equipment: Herb, Game Ticket, the keys, unused rows
     ITEM_TYPE_WEAPON   = 1, // swords, axes, maces, rods and staffs
     ITEM_TYPE_ARMOR    = 2, // armor, clothes and robes
     ITEM_TYPE_SHIELD   = 3, // shields, gloves and armlets
     ITEM_TYPE_HELM     = 4, // helms, caps, crowns and circlets
     ITEM_TYPE_BOOTS    = 5, // Hyper Boots to Turtle Boots
-                         // The items that teach Psynergy while held: Orb of Force to Catch Beads.
-    ITEM_TYPE_PSYNERGY = 6,
-    // no row of item_table.c has it; listed as equipment
-    ITEM_TYPE_UNUSED   = 7,
+    ITEM_TYPE_PSYNERGY = 6, // items that teach Psynergy while held: Orb of Force to Catch Beads
+    ITEM_TYPE_UNUSED   = 7, // no row of item_table.c has it; listed as equipment
     ITEM_TYPE_RING     = 8, // Adept Ring to Cleric's Ring
     ITEM_TYPE_SHIRT    = 9  // Mythril Shirt, Silk Shirt, Running Shirt
 } ITEM_TYPE;
@@ -178,21 +176,20 @@ STATIC_ASSERT(offsetof(EQUIP_EFFECT, amount) == 1);
 // the action it is used for.
 typedef struct ITEM_DEFINITION
 {
-    Sint16       price;          // coins
-    Uint8        type;           // ITEM_TYPE; 0 for an item that is not equipment
-    Uint8        flags;          // ITEM_FLAGS
-    Uint16       equipMask;      // one bit per character that can equip it, bit 0 Isaac
-    Uint16       icon;           // indexes ItemIcons
-    Sint16       attack;         // Attack added while equipped
-    Sint8        defense;        // Defense added while equipped
-    Uint8        unleashChance;  // in steps of 5 percent
-    Uint8        useType;        // what using it costs (an ITEM_USE_ value)
-    Uint16       unleashAbility; // the action a weapon unleashes, or 0
+    Sint16       price;                       // coins
+    Uint8        type;                        // ITEM_TYPE; 0 for an item that is not equipment
+    Uint8        flags;                       // ITEM_FLAGS
+    Uint16       equipMask;                   // 1 bit per character that can equip it, bit 0 Isaac
+    Uint16       icon;                        // indexes ItemIcons
+    Sint16       attack;                      // Attack added while equipped
+    Sint8        defense;                     // Defense added while equipped
+    Uint8        unleashChance;               // in steps of 5 percent
+    Uint8        useType;                     // what using it costs (an ITEM_USE_ value)
+    Uint16       unleashAbility;              // the action a weapon unleashes, or 0
     Uint8        padding[4];
-    long         element;        // a weapon's attack element; ELEMENT_NONE for none
-    // What it does while equipped.
-    EQUIP_EFFECT effects[EQUIP_EFFECT_SLOTS];
-    Uint16       abilityId; // the ability used, or taught as Psynergy
+    long         element;                     // a weapon's attack element; ELEMENT_NONE for none
+    EQUIP_EFFECT effects[EQUIP_EFFECT_SLOTS]; // what it does while equipped
+    Uint16       abilityId;                   // the ability used, or taught as Psynergy
 } ITEM_DEFINITION;
 
 STATIC_ASSERT(sizeof(ITEM_DEFINITION) == 44);

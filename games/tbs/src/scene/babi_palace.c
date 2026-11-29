@@ -238,7 +238,7 @@ static inline void scBabiPalaceRestorePartyAndInventory(void)
     Sint32 memberCount;
     Sint32 i;
 
-    memberCount = syFieldPartyListMembers(members);
+    memberCount = scFieldPartyListMembers(members);
     for (i = 0; i < memberCount; i++)
     {
         state     = gmUnitGet(members[i]);
@@ -505,7 +505,7 @@ static void scBabiPalaceReadShebasMind(Sint32 casterId, Sint32 actorId)
     if (fdScriptGetFlag(FLAG_SHEBA_NOTICED_MIND_READ) == 0)
     {
         gmFlagSet(FLAG_SHEBA_NOTICED_MIND_READ);
-        syPsynergyCancel();
+        fdPsynergyCancel();
         fdScriptWait(50);
         fdActorShowEmote(actorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 70);
         fdActorFaceActor(actorId, ACTOR_PARTY_LEADER, 40);
@@ -750,7 +750,7 @@ static void scBabiPalaceRestInPalaceBeds(void)
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 184, 120);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 0);
         fdScriptWait(10);
-        syFieldActorLaunchFromLeader(ACTOR_GARET, 16, 0, FACING_WEST);
+        scFieldActorLaunchFromLeader(ACTOR_GARET, 16, 0, FACING_WEST);
         fdActorWaitForScriptEndById(ACTOR_GARET);
         fdScriptWait(10);
         // "Ohh, I'm so tired..."
@@ -765,7 +765,7 @@ static void scBabiPalaceRestInPalaceBeds(void)
         fdScriptWait(20);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 0);
         fdScriptWait(20);
-        syFieldActorLaunchFromLeader(ACTOR_IVAN, -16, 0, FACING_EAST);
+        scFieldActorLaunchFromLeader(ACTOR_IVAN, -16, 0, FACING_EAST);
         fdActorWaitForScriptEndById(ACTOR_IVAN);
         fdScriptWait(10);
         // "I didn't think we'd ever find a place to stay. What a relief!"
@@ -780,7 +780,7 @@ static void scBabiPalaceRestInPalaceBeds(void)
         fdScriptWait(20);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 0);
         fdScriptWait(20);
-        syFieldActorLaunchFromLeader(ACTOR_MIA, 16, 0, FACING_WEST);
+        scFieldActorLaunchFromLeader(ACTOR_MIA, 16, 0, FACING_WEST);
         fdActorWaitForScriptEndById(ACTOR_MIA);
         fdScriptWait(10);
         // "Let's rest up for tomorrow."
@@ -1511,9 +1511,9 @@ static void scBabiPalaceMeetBabiAfterColosso(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 208, 760);
     fdScriptWait(10);
     fdCameraMoveTo(216, CAMERA_KEEP, 736, 1);
-    syFieldActorLaunchFromLeader(ACTOR_GARET, -16, 16, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_MIA, 0, 24, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_IVAN, 16, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_GARET, -16, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_MIA, 0, 24, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_IVAN, 16, 16, FACING_NORTH);
     fdActorWaitForMoveById(ACTOR_GARET);
     fdScriptWait(30);
     fdScriptWait(10);

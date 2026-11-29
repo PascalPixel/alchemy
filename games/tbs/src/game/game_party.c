@@ -202,7 +202,6 @@ Sint32 gmPartyAdjustCoins(Sint32 amount)
     {                                                                                              \
         Sint32              value;                                                                 \
         MAIN_ROUTINE_STATE *progress  = &MainRoutineStateWork;                                     \
-                                                                                                   \
         value                         = progress->field;                                           \
         value                        += amount;                                                    \
         if (value > max)                                                                           \

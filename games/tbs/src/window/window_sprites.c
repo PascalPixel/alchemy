@@ -449,7 +449,7 @@ void mnWindowSpriteUpdateAll(void)
             continue;
         windowSprite = window->sprites.head;
         // The page arrow's picture: one of 8, each shown for 4 frames.
-        phase        = (FrameCount >> 2) & 7;
+        phase        = (IntCount >> 2) & 7;
         while (windowSprite != NULL)
         {
             QUEUED_SPR *sprite = &windowSprite->sprite;
@@ -477,7 +477,7 @@ void mnWindowSpriteUpdateAll(void)
                         sprite->oam.size       = 0;
                         sprite->oam.shape      = SPRITE_SHAPE_TALL;
                         sprite->oam.y =
-                            windowSprite->y + WindowSpriteCursorBobOffsets[FrameCount % 80] + 2;
+                            windowSprite->y + WindowSpriteCursorBobOffsets[IntCount % 80] + 2;
                         sprite->oam.affineMode = SPRITE_AFFINE_OFF;
                         sprite->oam.matrix     = 0;
                     }
@@ -485,7 +485,7 @@ void mnWindowSpriteUpdateAll(void)
                 case WINDOW_SPRITE_MOTION_SHAKE:
                     // Every other tick each axis moves -1 to 1 pixels from its place: half the sum
                     // of two random 0 to 2, less 1.
-                    if (FrameCount & 1)
+                    if (IntCount & 1)
                     {
                         sprite->oam.x = windowSprite->x
                                       + (Sint32)((syRandom16Below(3) + syRandom16Below(3)) >> 1)
@@ -531,7 +531,7 @@ void mnWindowSpriteUpdateAll(void)
                     break;
                 case WINDOW_SPRITE_MOTION_WOBBLE:
                     // One step of WindowSpriteWobbleOffsets every other tick.
-                    if (FrameCount & 1)
+                    if (IntCount & 1)
                         windowSprite->animationStep++;
                     sprite->oam.x =
                         windowSprite->x
@@ -601,7 +601,7 @@ void mnWindowSpriteUpdateAll(void)
                 syOAMAddSpriteAtDepth(sprite, windowSprite->depth);
             }
             windowSprite = windowSprite->next;
-            phase        = (FrameCount >> 2) & 7;
+            phase        = (IntCount >> 2) & 7;
         }
     }
 }

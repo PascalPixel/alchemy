@@ -62,7 +62,7 @@
 #include "battle/battle.h"
 #include "debug/debug.h"
 #include "field/script_inline.h"
-#include "field/pushed_actor.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
@@ -670,17 +670,17 @@ static void scSolSanctumEntrancePushStatue(void)
         statue->layer = 2;
         fdActorStepFrom(&target, statue, PushedActorDirectionSteps[direction]);
         // Move only after the statue's proposed position passes collision.
-        if (syFieldActorCheckMovementCollision(statue, &target) <= 0)
+        if (scFieldActorCheckMovementCollision(statue, &target) <= 0)
         {
             fdActorSelectAnimation(leader, ANIM_PUSH);
             sySynch(15);
             sySoundPlay(SE_PUSH);
             statue->speedLimit   = toFIXED(1) / 5;
             statue->acceleration = toFIXED(1) / 5;
-            syFieldActorSetMoveTargetFX(statue, target.x, target.y, target.z);
+            scFieldActorSetMoveTargetFX(statue, target.x, target.y, target.z);
             leader->speedLimit   = toFIXED(1) / 5;
             leader->acceleration = toFIXED(1) / 5;
-            syFieldActorSetMoveTargetFX(leader, target.x, target.y, target.z);
+            scFieldActorSetMoveTargetFX(leader, target.x, target.y, target.z);
             fdActorWaitForMove(statue);
             statue->x.fixed   = target.x;
             statue->z.fixed   = target.z;
@@ -1168,7 +1168,7 @@ static void scSolSanctumEntranceKradenSeesStatuesOutOfReach(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 30);
     fdScriptSetMessageId(MsgSolSanctumMoreStatuesOutOfReach);
     // "More statues... Hmm... It doesn't look like we can reach..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 1);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 20);

@@ -1,10 +1,12 @@
 // An unused Mercury Djinni heal, and the camera turn Fire and Froth share. Part of battle_effect.c.
 
-#define DJINN_HEAL_SPARKS             512 // sparks in PARTICLES, 64 for each target
+// Sparks in PARTICLES, 64 for each target.
+#define DJINN_HEAL_SPARKS             512
 #define DJINN_HEAL_SPARKS_PER_TARGET  64
 
 #define DJINN_HEAL_SWIRL_TICKS        98
-#define DJINN_HEAL_SWIRL_MOTES        32 // motes swirled in
+// Motes swirled in.
+#define DJINN_HEAL_SWIRL_MOTES        32
 // The motes set out to swirl, of which DJINN_HEAL_SWIRL_MOTES are drawn.
 #define DJINN_HEAL_SWIRL_SLOTS        64
 // A swirling mote is drawn at size DJINN_HEAL_MOTE_SIZE_MAX at depth DJINN_HEAL_MOTE_DEPTH_NEAR or

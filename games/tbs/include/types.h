@@ -93,7 +93,5 @@ enum Judgement
 // names.
 #    define FIXED_OFFSET(value, linked, from)    value
 #endif
-// Marks one of the few proven handwritten helpers inside C; proof says what no C compiles to. It
-// expands to nothing.
 
 #endif

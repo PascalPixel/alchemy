@@ -1,43 +1,43 @@
 @ Battle state, unit motion and presentation services.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsBattle
 StubsBattle:
-	stub btDebugBattleRunMenuStub, btDebugBattleRunMenu
+	export_stub btDebugBattleRunMenu
 	unnamed_stub btTransitionRunMosaicFadeOut
-	stub btObjectSpawnObjectsForListStub, btObjectSpawnObjectsForList
+	export_stub btObjectSpawnObjectsForList
 	unnamed_stub btBackgroundFadeAlphaOut
 	unnamed_stub btBackgroundFadeAlphaIn
-	stub btCameraSetViewStub, btCameraSetView
-	stub btCameraSetViewAtPairMidpointStub, btCameraSetViewAtPairMidpoint
-	stub btBackgroundSetModeStub, btBackgroundSetMode
-	stub btBackgroundLoadStub, btBackgroundLoad
-	stub btBackgroundSetPaletteLevelStub, btBackgroundSetPaletteLevel
+	export_stub btCameraSetView
+	export_stub btCameraSetViewAtPairMidpoint
+	export_stub btBackgroundSetMode
+	export_stub btBackgroundLoad
+	export_stub btBackgroundSetPaletteLevel
 	unnamed_stub btSpriteGetEffectHeight
-	stub btSpriteHasHeavyImpactStub, btSpriteHasHeavyImpact
+	export_stub btSpriteHasHeavyImpact
 	unnamed_stub btSpriteGetAttackHop
 	unnamed_stub btSpriteIsSmall
-	stub btUnitGetEffectHeightStub, btUnitGetEffectHeight
-	stub btMotionApproachTargetStub, btMotionApproachTarget
+	export_stub btUnitGetEffectHeight
+	export_stub btMotionApproachTarget
 	unnamed_stub btMotionLeapBack
-	stub btMotionApplyKnockbackStub, btMotionApplyKnockback
-	stub btUnitListIdsStub, btUnitListIds
-	stub btObjectGetStub, btObjectGet
-	stub btRunStub, btRun
-	stub btMotionProjectPosStub, btMotionProjectPos
-	stub btMotionProjectScaledPosStub, btMotionProjectScaledPos
-	stub btMotionProjectCursorPointStub, btMotionProjectCursorPoint
+	export_stub btMotionApplyKnockback
+	export_stub btUnitListIds
+	export_stub btObjectGet
+	export_stub btRun
+	export_stub btMotionProjectPos
+	export_stub btMotionProjectScaledPos
+	export_stub btMotionProjectCursorPoint
 	unnamed_stub btUnitListLiving
-	stub btPartyPrepareMembersStub, btPartyPrepareMembers
-	stub btCameraSetCommandViewStub, btCameraSetCommandView
-	stub btActorGetSpriteStub, btActorGetSprite
-	stub btHighlightSetModesStub, btHighlightSetModes
-	stub btPlaybackStartStub, btPlaybackStart
-	stub btGraphicsScaleRGB555ClampedStub, btGraphicsScaleRGB555Clamped
-	stub btDjinnRecoveryCountDownStub, btDjinnRecoveryCountDown
-	stub btObjectGetPaletteStub, btObjectGetPalette
-	stub btDjinnRecoveryCountDownTwentyStub, btDjinnRecoveryCountDownTwenty
-	stub btDebugParamSetLoadStub, btDebugParamSetLoad
-	stub btObjectPutStub, btObjectPut
+	export_stub btPartyPrepareMembers
+	export_stub btCameraSetCommandView
+	export_stub btActorGetSprite
+	export_stub btHighlightSetModes
+	export_stub btPlaybackStart
+	export_stub btGraphicsScaleRGB555Clamped
+	export_stub btDjinnRecoveryCountDown
+	export_stub btObjectGetPalette
+	export_stub btDjinnRecoveryCountDownTwenty
+	export_stub btDebugParamSetLoad
+	export_stub btObjectPut
 	unnamed_stub btObjectDestroySprites
-	stub btMessageWaitForAdvanceAtStub, btMessageWaitForAdvanceAt
-	stub btDjinnCountStandbyStub, btDjinnCountStandby
+	export_stub btMessageWaitForAdvanceAt
+	export_stub btDjinnCountStandby

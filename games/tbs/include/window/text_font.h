@@ -9,6 +9,11 @@
 // In Japanese, the glyphs of character codes from 256: KANJI_GLYPH_SIZE bytes each, drawn
 // KANJI_WIDTH pixels wide.
 extern const Uint8 FontKanjiGlyphs[];
+
+// The mark each of a kana's top-bit values stands for (TEXT_CODE_MARK_SHIFT): none, voiced,
+// semi-voiced, none. Defined writable in .rodata so GCC keeps the original instruction order in
+// tbs-ja.
+extern Uint16      FontMarkGlyphCodes[];
 #define KANJI_GLYPH_SIZE 24 // bytes
 #define KANJI_WIDTH      10 // pixels
 

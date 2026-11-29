@@ -214,7 +214,7 @@ static void scXianSpawnTrainingParticles(void)
     }
 }
 
-#include "shared/actor_distance.c"
+#include "shared/position_distance.c"
 
 // Stops the water carrier where she stands while `target` is within `distanceLimit` pixels of her
 // and no more than a sixteenth of a turn off her heading, or whenever `alwaysStop` is set, and sets
@@ -554,7 +554,7 @@ static void scXianTalkToKungFuStudent(void)
         fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
         fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &= ~ACTOR_FACES_MOTION;
         SET_VECTOR(stepBackOffset, 0, 0, 0);
-        syFieldVectorAddPolarOffset(
+        scFieldVectorAddPolarOffset(
             -8, fdActorGet(ACTOR_PARTY_LEADER)->facing, (FIELD_POS *)stepBackOffset);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
         fdActorSetDestinationOffset(
@@ -696,8 +696,8 @@ static void scXianJumpOverSpilledWater(void)
         landingPos.x = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         landingPos.y = leader->y.fixed;
         landingPos.z = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-        syFieldVectorAddPolarOffset(32, FACING_NEAREST_CARDINAL(leader->facing), &landingPos);
-        if (syFieldActorCheckMovementCollision(leader, &landingPos) == 0)
+        scFieldVectorAddPolarOffset(32, FACING_NEAREST_CARDINAL(leader->facing), &landingPos);
+        if (scFieldActorCheckMovementCollision(leader, &landingPos) == 0)
         {
             fdScriptStart();
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);

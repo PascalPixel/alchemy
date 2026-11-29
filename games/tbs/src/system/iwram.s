@@ -1,317 +1,128 @@
 	.include "games/tbs/include/edition.inc"
 	.section .sym_iwram,"aw",%nobits
+.macro ram name, size=0
+    .global \name
+\name:
+.if \size
+    .space \size
+.endif
+.endm
 	.if IWRAM_LAYOUT_SHIFT
 	.space 16
 	.endif
-	.global OamDepthLists
-OamDepthLists:
-	.space 1024
-	.global FrameCount
-FrameCount:
-	.space 4
-	.global SavedStackSize
-SavedStackSize:
-	.space 12
-	.global VramCacheBlockOwners
-VramCacheBlockOwners:
-	.space 512
-	.global EventsRunning
-EventsRunning:
-	.space 16
-	.global EventBuf
-EventBuf:
-	.space 160
-	.global ScreenFadeFramesLeft
-ScreenFadeFramesLeft:
-	.space 4
-	.global DebugTextEnabled
-DebugTextEnabled:
-	.space 12
-	.global BgScrollWork
-BgScrollWork:
-	.space 24
-	.global PerData
-PerData:
-	.space 4
-	.global ScreenFadeStartLevel
-ScreenFadeStartLevel:
-	.space 4
-	.global CpuLoadTimer
-CpuLoadTimer:
-	.space 4
-	.global ScanlinePitch
-ScanlinePitch:
-	.space 4
-	.global PerPushLatch
-PerPushLatch:
-	.space 4
-	.global PerRepeatDirected
-PerRepeatDirected:
-	.space 4
-	.global PerRepeatTimer
-PerRepeatTimer:
-	.space 4
-	.global PerRepeat
-PerRepeat:
-	.space 12
-	.global VramCacheEntries
-VramCacheEntries:
-	.space 384
-	.global DecodeFillByte
-DecodeFillByte:
-	.space 4
-	.global PerPush
-PerPush:
-	.space 4
-	.global ScreenFadeFrames
-ScreenFadeFrames:
-	.space 4
-	.global PlayTimeTicks
-PlayTimeTicks:
-	.space 4
-	.global SleepDisabled
-SleepDisabled:
-	.space 4
-	.global CpuLoadPeak
-CpuLoadPeak:
-	.space 4
-	.global ScreenFadeTargetLevel
-ScreenFadeTargetLevel:
-	.space 8
-	.global SerialExchangeActive
-SerialExchangeActive:
-	.space 4
-	.global RandomSeed
-RandomSeed:
-	.space 4
-	.global ResetRequested
-ResetRequested:
-	.space 4
-	.global DebugTextCursor
-DebugTextCursor:
-	.space 4
-	.global CameraUnreadWordA
-CameraUnreadWordA:
-	.space 4
-	.global MatrixStackDepth
-MatrixStackDepth:
-	.space 4
-	.global SleepRequested
-SleepRequested:
-	.space 4
-	.global TickFrames
-TickFrames:
-	.space 4
-	.global LastTickFrames
-LastTickFrames:
-	.space 4
-	.global ScreenFadeToWhite
-ScreenFadeToWhite:
-	.space 12
-	.global ProjectionWork
-ProjectionWork:
-	.space 20
-	.global PerDataLast
-PerDataLast:
-	.space 4
-	.global ScreenFadeLayers
-ScreenFadeLayers:
-	.space 4
-	.global VBlankCallback
-VBlankCallback:
-	.space 4
-	.global OamMatrixCount
-OamMatrixCount:
-	.space 4
-	.global PerDirection
-PerDirection:
+	ram OamDepthLists, 1024
+	ram IntCount, 4
+	ram SavedStackSize, 12
+	ram VramCacheBlockOwners, 512
+	ram EventsRunning, 16
+	ram EventBuf, 160
+	ram ScreenFadeFramesLeft, 4
+	ram DebugTextEnabled, 12
+	ram BgScrollWork, 24
+	ram PerData, 4
+	ram ScreenFadeStartLevel, 4
+	ram CpuLoadTimer, 4
+	ram ScanlinePitch, 4
+	ram PerPushLatch, 4
+	ram PerRepeatDirected, 4
+	ram PerRepeatTimer, 4
+	ram PerRepeat, 12
+	ram VramCacheEntries, 384
+	ram DecodeFillByte, 4
+	ram PerPush, 4
+	ram ScreenFadeFrames, 4
+	ram PlayTimeTicks, 4
+	ram SleepDisabled, 4
+	ram CpuLoadPeak, 4
+	ram ScreenFadeTargetLevel, 8
+	ram SerialExchangeActive, 4
+	ram RandWork, 4
+	ram ResetRequested, 4
+	ram DebugTextCursor, 4
+	ram CameraUnreadWordA, 4
+	ram MatrixStackDepth, 4
+	ram SleepRequested, 4
+	ram TickFrames, 4
+	ram LastTickFrames, 4
+	ram ScreenFadeToWhite, 12
+	ram ProjectionWork, 20
+	ram PerDataLast, 4
+	ram ScreenFadeLayers, 4
+	ram UserFunction, 4
+	ram OamMatrixCount, 4
+	ram PerDirection
 	.if IWRAM_GAP_AFTER_KEYS_DIRECTION
 	.space 12
 	.else
 	.space 4
 	.endif
-	.global IdleSleepEnabled
-IdleSleepEnabled:
-	.space 4
-	.global PerDataAtVBlank
-PerDataAtVBlank:
-	.space 12
-	.global OamCopyEnabled
-OamCopyEnabled:
-	.space 4
-	.global CameraUnreadWordB
-CameraUnreadWordB:
-	.space 4
-	.global DebugPaused
-DebugPaused:
-	.space 4
-	.global IdleTicks
-IdleTicks:
-	.space 4
-	.global VBlankDone
-VBlankDone:
-	.space 4
-	.global MatrixStackTop
-MatrixStackTop:
-	.space 8
-	.global EventsInitialized
-EventsInitialized:
+	ram IdleSleepEnabled, 4
+	ram PerDataAtVBlank, 12
+	ram OamCopyEnabled, 4
+	ram CameraUnreadWordB, 4
+	ram DebugPaused, 4
+	ram IdleTicks, 4
+	ram VBlankDone, 4
+	ram MatrixStackTop, 8
+	ram EventsInitialized
 	.if IWRAM_GAP_AFTER_KEYS_DIRECTION
 	.space 4
 	.else
 	.space 12
 	.endif
-	.global OamMatrices
-OamMatrices:
-	.space 256
-	.global TickCount
-TickCount:
-	.global TickCount
-TickCount:
-	.space 4
-	.global TickRenderPending
-TickRenderPending:
-	.space 12
-	.global HeapSlots
-HeapSlots:
+	ram OamMatrices, 256
+	ram TickCount, 4
+	ram TickRenderPending, 12
 	.global HeapSlots
 	.type HeapSlots, %object
 	.size HeapSlots, 256
 HeapSlots:
 	.space 12
-	.global SpriteAnimations
-SpriteAnimations:
-	.space 4
-	.global SpritesWork
-SpritesWork:
-	.space 4
-	.global ActorsWork
-ActorsWork:
-	.space 4
-	.global ActorSystemStateWork
-ActorSystemStateWork:
-	.space 4
-	.global WorldMapAffineStateWork
-WorldMapAffineStateWork:
-	.space 4
-	.global MapGridState
-MapGridState:
-	.space 4
-	.global BattleStateWork
-BattleStateWork:
-	.space 12
-	.global BattleCameraWork
-BattleCameraWork:
-	.space 12
-	.global WindowStateWork
-WindowStateWork:
-	.global WindowStateWork
-WindowStateWork:
-	.space 4
-	.global PartyStatusState
-PartyStatusState:
-	.space 4
-	.global GlyphState
-GlyphState:
-	.space 4
-	.global SelectionMenuStateWork
-SelectionMenuStateWork:
-	.space 4
-	.global SelectionStateWork
-SelectionStateWork:
-	.space 4
-	.global OptionMenuState
-OptionMenuState:
-	.space 8
-	.global MindReadStateWork
-MindReadStateWork:
-	.space 20
-	.global FieldStateWork
-FieldStateWork:
-	.space 4
-	.global PaletteCycleStateWork
-PaletteCycleStateWork:
-	.space 4
-	.global WeatherStateWork
-WeatherStateWork:
-	.space 4
-	.global FieldBlendStateWork
-FieldBlendStateWork:
-	.space 4
-	.global ScreenTransitionStateWork
-ScreenTransitionStateWork:
-	.space 4
-	.global PaletteFadeState
-PaletteFadeState:
-	.space 8
-	.global LineScroll
-LineScroll:
-	.space 8
-	.global GroundMaskStateWork
-GroundMaskStateWork:
-	.space 4
-	.global BattleMessageStateWork
-BattleMessageStateWork:
-	.space 8
-	.global BattleEffectStateWork
-BattleEffectStateWork:
-	.space 12
-	.global BattleEntryTimer
-BattleEntryTimer:
-	.space 8
-	.global BattleBackgroundStateWork
-BattleBackgroundStateWork:
-	.space 28
-	.global BupStateWork
-BupStateWork:
-	.space 12
-	.global EnemyUnits
-EnemyUnits:
-	.space 4
-	.global MenuState
-MenuState:
-	.space 4
-	.global FieldEffectStateWork
-FieldEffectStateWork:
-	.global FieldEffectStateWork
-FieldEffectStateWork:
-	.space 4
-	.global BattleMenuStateWork
-BattleMenuStateWork:
-	.space 4
-	.global IconMenuStateWork
-IconMenuStateWork:
-	.space 4
-	.global ColossoState
-ColossoState:
-	.space 24
-	.global DebugMode
-DebugMode:
-	.space 4
-	.global CpuLoadDisplayEnabled
-CpuLoadDisplayEnabled:
-	.space 4
-	.global SleepComboTicks
-SleepComboTicks:
-	.space 4
-	.global ScanlineAngle
-ScanlineAngle:
-	.space 4
-	.global LinkStatusWork
-LinkStatusWork:
-	.space 12
-	.global NumberBuffer
-NumberBuffer:
-	.space 8
-	.global NumberBufferHexEnd
-NumberBufferHexEnd:
-	.space 2
-	.global NumberBufferDecimalEnd
-NumberBufferDecimalEnd:
+	ram SpriteAnimations, 4
+	ram SpritesWork, 4
+	ram ActorsWork, 4
+	ram ActorSystemStateWork, 4
+	ram WorldMapAffineStateWork, 4
+	ram MapGridState, 4
+	ram BattleStateWork, 12
+	ram BattleCameraWork, 12
+	ram WindowStateWork, 4
+	ram PartyStatusState, 4
+	ram GlyphState, 4
+	ram SelectionMenuStateWork, 4
+	ram SelectionStateWork, 4
+	ram OptionMenuState, 8
+	ram MindReadStateWork, 20
+	ram FieldStateWork, 4
+	ram PaletteCycleStateWork, 4
+	ram WeatherStateWork, 4
+	ram FieldBlendStateWork, 4
+	ram ScreenTransitionStateWork, 4
+	ram PaletteFadeState, 8
+	ram LineScroll, 8
+	ram GroundMaskStateWork, 4
+	ram BattleMessageStateWork, 8
+	ram BattleEffectStateWork, 12
+	ram BattleEntryTimer, 8
+	ram BattleBackgroundStateWork, 28
+	ram BupStateWork, 12
+	ram EnemyUnits, 4
+	ram MenuState, 4
+	ram FieldEffectStateWork, 4
+	ram BattleMenuStateWork, 4
+	ram IconMenuStateWork, 4
+	ram ColossoState, 24
+	ram DebugMode, 4
+	ram CpuLoadDisplayEnabled, 4
+	ram SleepComboTicks, 4
+	ram ScanlineAngle, 4
+	ram LinkStatusWork, 12
+	ram NumberBuffer, 8
+	ram NumberBufferHexEnd, 2
+	ram NumberBufferDecimalEnd
 	.if IWRAM_LAYOUT_SHIFT
 	.space 118
 	.else
 	.space 134
 	.endif
-	.global IwramHeap
-IwramHeap:
+	ram IwramHeap

@@ -10,8 +10,7 @@
 typedef struct COLOSSO_GAUGE_SPR
 {
     Sint32 link;      // written 0; syOAMAddSpriteAtDepth links the queue through it
-    Sint32 attribute; // OAM attributes 0 and 1: y | x << 16 | shape and size
-                      // bits
+    Sint32 attribute; // OAM attributes 0 and 1: y | x << 16 | shape and size bits
     Sint32 tile;      // OAM attribute 2: the tile, with palette 14 and priority 1
 } COLOSSO_GAUGE_SPR;
 
@@ -30,7 +29,8 @@ typedef struct COLOSSO_GAUGE_STATE
     Sint16            level;
     // Nonzero keeps the gauge down (level 2); only the unused scColossoSetGaugeHold sets it.
     Sint16            hold;
-    Sint16            playerActorId; // the actor id drawn as the player's marker
+    // The actor id drawn as the player's marker.
+    Sint16            playerActorId;
     // The actor id drawn as the opponent's marker, and the actor that runs the recorded path.
     Sint16            opponentActorId;
     // The first finisher's prize: the actor raised over that finisher, who stops at finishZ minus
@@ -44,7 +44,8 @@ typedef struct COLOSSO_GAUGE_STATE
     // 16.16 fixed-point pixels: the opponent starts opposite Isaac across it and runs its path
     // mirrored across it.
     FIXED             finishX;
-    FIXED             finishZ; // 16.16 fixed-point pixels
+    // 16.16 fixed-point pixels.
+    FIXED             finishZ;
 } COLOSSO_GAUGE_STATE;
 
 STATIC_ASSERT(sizeof(COLOSSO_GAUGE_SPR) == 12);

@@ -1,14 +1,14 @@
 @ Party menus and their interactive selection screens.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsMenu
 StubsMenu:
-	stub mnItemMenuRunStub, mnItemMenuRun
-	stub mnPsynergyMenuRunStub, mnPsynergyMenuRun
-	stub mnStatusScreenRunStub, mnStatusScreenRun
-	stub mnPartyMemberChooserOpenStub, mnPartyMemberChooserOpen
+	export_stub mnItemMenuRun
+	export_stub mnPsynergyMenuRun
+	export_stub mnStatusScreenRun
+	export_stub mnPartyMemberChooserOpen
 	unnamed_stub mnIconCreateHandCursor
-	stub mnCreatePartyFiguresStub, mnCreatePartyFigures
-	stub mnReleasePartyFiguresStub, mnReleasePartyFigures
-	stub mnIconShowStub, mnIconShow
-	stub mnDjinnMenuRunStub, mnDjinnMenuRun
-	stub mnItemMenuDrawItemDetailsStub, mnItemMenuDrawItemDetails
+	export_stub mnCreatePartyFigures
+	export_stub mnReleasePartyFigures
+	export_stub mnIconShow
+	export_stub mnDjinnMenuRun
+	export_stub mnItemMenuDrawItemDetails

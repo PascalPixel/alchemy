@@ -1,18 +1,18 @@
 @ Shops, inns and the cursors used by their screens.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsShop
 StubsShop:
-	stub mnShopOpenDebugShopStub, mnShopOpenDebugShop
-	stub mnShopRunStub, mnShopRun
-	stub mnSanctumRunStub, mnSanctumRun
-	stub mnInnCheckInStub, mnInnCheckIn
-	stub mnCursorAdvanceStub, mnCursorAdvance
-	stub mnCursorMoveTowardTargetStub, mnCursorMoveTowardTarget
-	stub mnCursorSetStub, mnCursorSet
-	stub mnCursorSetPosImmediateStub, mnCursorSetPosImmediate
-	stub mnQuantityBarFillStub, mnQuantityBarFill
-	stub mnShopSaveAndTintFieldPaletteStub, mnShopSaveAndTintFieldPalette
-	stub mnShopRestoreFieldPaletteStub, mnShopRestoreFieldPalette
-	stub mnItemPickerRunStub, mnItemPickerRun
-	stub mnSoundWaitForJingleStub, mnSoundWaitForJingle
-	stub mnInnPlaySleepStub, mnInnPlaySleep
+	export_stub mnShopOpenDebugShop
+	export_stub mnShopRun
+	export_stub mnSanctumRun
+	export_stub mnInnCheckIn
+	export_stub mnCursorAdvance
+	export_stub mnCursorMoveTowardTarget
+	export_stub mnCursorSet
+	export_stub mnCursorSetPosImmediate
+	export_stub mnQuantityBarFill
+	export_stub mnShopSaveAndTintFieldPalette
+	export_stub mnShopRestoreFieldPalette
+	export_stub mnItemPickerRun
+	export_stub mnSoundWaitForJingle
+	export_stub mnInnPlaySleep

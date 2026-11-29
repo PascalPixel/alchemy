@@ -17,8 +17,7 @@ enum
 typedef enum BATTLE_PLAYBACK_PHASE
 {
     BATTLE_PLAYBACK_PHASE_IDLE           = 0, // paused until the effect resumes it
-    // Resolves the next target's commands.
-    BATTLE_PLAYBACK_PHASE_RESOLVE_TARGET = 1,
+    BATTLE_PLAYBACK_PHASE_RESOLVE_TARGET = 1, // Resolves the next target's commands
     BATTLE_PLAYBACK_PHASE_DISPATCH       = 2, // plays the queued commands in order
     BATTLE_PLAYBACK_PHASE_READY          = 4  // every target has been played
 } BATTLE_PLAYBACK_PHASE;
@@ -28,11 +27,10 @@ typedef enum BATTLE_PLAYBACK_PHASE
 // BATTLE_STATE.playback.queue: btPlaybackPush appends to it and playback reads it.
 typedef struct BATTLE_PLAYBACK_QUEUE
 {
-    Uint8  opcodes[BATTLE_PLAYBACK_CAPACITY]; // BATTLE_PLAYBACK_COMMAND
-    // Each command's operand: a unit, item or ability id, a number, a message or a sound.
-    Uint32 operands[BATTLE_PLAYBACK_CAPACITY];
-    Sint32 targetIndex; // the plan's next target to resolve
-    Sint32 count;       // commands queued
+    Uint8  opcodes[BATTLE_PLAYBACK_CAPACITY];  // BATTLE_PLAYBACK_COMMAND
+    Uint32 operands[BATTLE_PLAYBACK_CAPACITY]; // unit/item/ability id, number, message, or sound
+    Sint32 targetIndex;                        // the plan's next target to resolve
+    Sint32 count;                              // commands queued
 } BATTLE_PLAYBACK_QUEUE;
 
 STATIC_ASSERT(sizeof(BATTLE_PLAYBACK_QUEUE) == 328);

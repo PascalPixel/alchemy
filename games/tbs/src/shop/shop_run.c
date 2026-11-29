@@ -320,12 +320,12 @@ Sint32 mnSanctumAskYesNo(Sint32 choice)
 }
 
 // Returns the node `state->count` next links on from `state->node`. Nothing calls it.
-UNUSED SELECTION_NODE_LINK_VIEW *syNodeChainGetNodeAtIndex(SELECTION_MENU_CURSOR_VIEW *state)
+UNUSED SELECTION_NODE *mnNodeChainGetNodeAtIndex(SELECTION_MENU_STATE *state)
 {
-    SELECTION_NODE_LINK_VIEW *node = state->node;
-    Sint32                    linkIndex;
+    SELECTION_NODE *node = state->head;
+    Sint32          linkIndex;
 
-    for (linkIndex = 0; linkIndex != state->count; ++linkIndex)
+    for (linkIndex = 0; linkIndex != state->cursorIndex; ++linkIndex)
     {
         node = node->next;
     }

@@ -56,7 +56,7 @@
 #include "field/script_inline.h"
 #include "field/field_psynergy_state.h"
 #include "field/ground_mask.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
@@ -464,7 +464,7 @@ static void scCrossboneIsleSteppingStonesReadMapGridMetatile(Sint32             
 
         metatile                    += x + (y << MAPGRID_ROW_SHIFT);
         syDMAXCopy(metatile, dest, DMA_COPY_WORDS(sizeof(*metatile) / sizeof(Uint32)), REG_DMA3);
-        syDMAWait(REG_DMA3);
+        syDMAWait(DMA3);
     }
 }
 
@@ -641,7 +641,7 @@ static Bool scCrossboneIsleSteppingStonesTryJumpAcrossPillar(void)
     jumpDirection = FACING_INDEX(leader->facing);
     fdActorStepFrom(&dest, leader, PushedActorDirectionSteps[jumpDirection]);
 #endif
-    if (syFieldActorCheckMovementCollision(leader, &dest) != 1
+    if (scFieldActorCheckMovementCollision(leader, &dest) != 1
         && scPushedActorFindAtTile(&dest, leader) == 0)
     {
 #if JUMP_LANDS_ON_CELL_CENTER
@@ -658,7 +658,7 @@ static Bool scCrossboneIsleSteppingStonesTryJumpAcrossPillar(void)
         dest.z = leader->z.fixed + step;
 #endif
         if (scPushedActorFindAtTile(&dest, leader) == 0
-            && syFieldActorCheckMovementCollision(leader, &dest) == 0)
+            && scFieldActorCheckMovementCollision(leader, &dest) == 0)
         {
             fdScriptStart();
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -1134,32 +1134,32 @@ static void scCrossboneIsleSteppingStonesSortPillarActors(void)
                        &savedActor,
                        DMA_COPY_WORDS(sizeof(savedActor) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             syDMAXCopy(firstActor,
                        secondActor,
                        DMA_COPY_WORDS(sizeof(savedActor) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             syDMAXCopy(&savedActor,
                        firstActor,
                        DMA_COPY_WORDS(sizeof(savedActor) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             syDMAXCopy(&PillarSlots[j],
                        &savedPlacement,
                        DMA_COPY_WORDS(sizeof(PILLAR_PLACEMENT) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             syDMAXCopy(&PillarSlots[i],
                        &PillarSlots[j],
                        DMA_COPY_WORDS(sizeof(PILLAR_PLACEMENT) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             syDMAXCopy(&savedPlacement,
                        &PillarSlots[i],
                        DMA_COPY_WORDS(sizeof(PILLAR_PLACEMENT) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(REG_DMA3);
+            syDMAWait(DMA3);
             if (gmFlagGet(PillarSlots[i].flags) && !gmFlagGet(PillarSlots[j].flags))
             {
                 gmFlagClear(PillarSlots[i].flags);
@@ -1203,8 +1203,8 @@ static void scCrossboneIsleSteppingStonesMovePillar(void)
                    &ProbePosition,
                    DMA_COPY_WORDS(sizeof(ProbePosition) / sizeof(Uint32)),
                    REG_DMA3);
-        syDMAWait(REG_DMA3);
-        if (syFieldActorCheckMovementCollision(actor, &ProbePosition) == -1)
+        syDMAWait(DMA3);
+        if (scFieldActorCheckMovementCollision(actor, &ProbePosition) == -1)
         {
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         }
@@ -1436,7 +1436,7 @@ static void scCrossboneIsleSteppingStonesFrostRaisesPillar(void)
     pillar->sprite->image.priority                           = 2;
     pillar->acceleration                                     = toFIXED(2) / 5;
     pillar->speedLimit                                       = toFIXED(4) / 5;
-    syFieldActorSetMoveTargetFX(pillar, pillar->x.fixed, toFIXED(32), pillar->z.fixed);
+    scFieldActorSetMoveTargetFX(pillar, pillar->x.fixed, toFIXED(32), pillar->z.fixed);
     fdActorWaitForMoveById(ACTOR_RISING_PILLAR);
     fdMapGridCopyMetatileAttributes(20, 14, 1, 1, 22, 16);
 }
@@ -1899,7 +1899,7 @@ Uint16 CrossboneIsleSteppingStonesFloodgateFootSteps[] = {
     MAPGRID_ANIMATION_STEP(75, 38, 2, 1, 4), MAPGRID_ANIMATION_STEP(77, 38, 2, 1, 6), MAPGRID_ANIMATION_STEP(79, 38, 2, 1, 8), MAPGRID_ANIMATION_STEP(65, 53, 2, 1, 1), MAPGRID_ANIMATION_STEPS_END,
 };
 
-#include "shared/fallback_entrances.c"
+#include "shared/scene_entrances_default.c"
 
 SCENE_ENTRANCE CrossboneIsleSteppingStonesEntrances[] = {
     { CROSSBONE_ISLE_STEPPING_STONES_FROM_CROSSBONE_ISLE_FIRST_FLOOR_EAST, CONDITION_ALWAYS, 712, 0, 760, FACING_NORTH, 0, 560, 368, 992, 792, 0 },

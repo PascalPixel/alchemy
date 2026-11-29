@@ -1,6 +1,6 @@
 // The characters a new game sets up with their starting equipment, class and level.
 
-#include "game/starting_equipment.h"
+#include "game/game.h"
 #include "game/character_ids.h"
 
 // The five who fight in this game, ended by -1: gmPartyInitCharacters equips each with their

@@ -12,8 +12,7 @@ struct BATTLE_EFFECT_PARM;
 // picture.
 enum
 {
-    // Skips columns outside the canvas; without it a width mask wraps x.
-    BLITTER_CLIP_X   = 1,
+    BLITTER_CLIP_X   = 1, // skips columns outside the canvas; without it a width mask wraps x
     BLITTER_CLIP_Y   = 2, // skips rows outside the canvas's height
     COMPOSITE_FLIP_X = 4, // mirrors the picture left to right
     COMPOSITE_FLIP_Y = 8, // mirrors the picture top to bottom

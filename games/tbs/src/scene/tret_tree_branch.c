@@ -48,7 +48,7 @@
 #include "battle/battle.h"
 #include "debug/debug.h"
 #include "field/script.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/display_transition.h"
 #include "graphics/graphics.h"
 #include "game/system_call.h"

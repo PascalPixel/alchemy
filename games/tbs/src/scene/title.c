@@ -11,14 +11,30 @@
 // left, held a minute or until a key, then back to the logos.
 
 #include "scene/title.h"
+#include "macros.h"
 #include "resource_ids.h"
 #include "debug/debug.h"
 #include "field/script_inline.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
-#include "menu/title_intro.h"
+#include "menu/menu.h"
 #include "sound/sound_driver_symbols.h"
 
+// Unused: forty-four bytes nothing reads or writes.
+Uint8 TitleUnusedBeforeRevealTick[44] BSS_DATA ALIGNED(16);
+
+// Ticks since the lettering's reveal began; a column appears every two.
+Sint16 TitleRevealTick                         BSS_DATA;
+
+// Unused: eighteen bytes nothing reads or writes.
+Uint8                                          TitleUnusedAfterRevealTick[18] BSS_DATA;
+
+// The lettering's sprites: 18 in the Japanese and English editions, 120 in the others.
+#if LANGUAGE == LANGUAGE_JAPANESE || LANGUAGE == LANGUAGE_ENGLISH
+TITLE_SPR TitleSprites[18] BSS_DATA;
+#else
+TITLE_SPR TitleSprites[120] BSS_DATA;
+#endif
 extern Uint32         TitleExits[];
 extern ACTOR_PLACE    TitleActorPlacements[];
 extern CUE            TitleCues[];
@@ -87,7 +103,7 @@ Sint32 scInit(void)
     // The hook is handed the module whose stub table the logo and intro calls below go through, and
     // does nothing with it (system/system_start_up.c). XXX (no evidence): what the call once did;
     // the stub is empty in every edition, so only an earlier build of the game would show.
-    syDummyNoOperationHook(RESOURCE_TITLE_STUBS);
+    syResourceReservedNoOperation(RESOURCE_TITLE_STUBS);
     if (MainRoutineStateWork.entrance == TITLE_AFTER_RUN)
     {
         for (;;)
@@ -171,7 +187,7 @@ static void scTitleLoadSprites(Sint32 unused)
     syDMAXCopy(
         encodedGraphics, (void *)OBJ_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2), REG_DMA3);
     encodedGraphics += LOGO_PALETTE_COLORS * 2;
-    syFieldDecompressTaggedLZ(encodedGraphics, decodedSprites);
+    scFieldDecompressTaggedLZ(encodedGraphics, decodedSprites);
     // The picture is a whole screen in 256 colours (to_be_continued_de.png and the others). The
     // lettering is its bottom LETTERING_ROWS rows: 120 sprites of one 64-byte tile. The tiles of
     // one colour above it are not loaded.
@@ -183,7 +199,7 @@ static void scTitleLoadSprites(Sint32 unused)
     decodedSprites = syHeapAllocateEWRAM(PALETTE_COLORS * 2 + 40 * TILE_SIZE_4BPP);
     if (TitleVramBlock == -1)
         TitleVramBlock = syVRAMCacheFindFreeEntry();
-    syFieldDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED_LETTERING),
+    scFieldDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED_LETTERING),
                               decodedSprites);
     syDMAXCopy(decodedSprites,
                (void *)&OBJ_PLTT_COLOR(LETTERING_PALETTE, 0),
@@ -333,7 +349,7 @@ static void scTitleLoadBackground(void)
     encodedGraphics   = syResourceGetTableEntry(resourceId);
     syDMAXCopy(encodedGraphics, (void *)BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2), REG_DMA3);
     encodedGraphics += LOGO_PALETTE_COLORS * 2;
-    syFieldDecompressTaggedLZ(encodedGraphics, RamMapGridMetatileBuffer);
+    scFieldDecompressTaggedLZ(encodedGraphics, RamMapGridMetatileBuffer);
     syDMAXCopy((void *)RamMapGridMetatileBuffer, LOGO_TILES, DMA_COPY_WORDS(9600), REG_DMA3);
     tilemap   = LOGO_MAP;
     tileIndex = LOGO_FIRST_TILE;
@@ -355,7 +371,7 @@ static void scTitleLoadBackground(void)
     ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->flags = DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
 }
 
-#include "shared/screen_entrances.c"
+#include "shared/scene_entrances_mapless.c"
 
 Uint32 TitleExits[] = {
     SCENE_EXITS_END,

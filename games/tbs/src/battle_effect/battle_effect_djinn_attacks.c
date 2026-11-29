@@ -35,9 +35,11 @@ typedef enum MERCURY_SHEET_PICTURE
 
 #define MERCURY_FLAMES                  5   // flames thrown
 #define MERCURY_MOTE_SLOTS              256 // slots of PARTICLES the motes may take
-// In each summon what bursts throws its motes into its own slots of PARTICLES; a mote falls, slows
-// and shrinks a size for each DJINN_ATTACKS_MOTE_SHRINK_TICKS of its life it loses.
-#define DJINN_ATTACKS_MOTES_PER_FLAME   32 // slots for each flame's motes
+
+// In each summon what bursts throws its motes into its own slots of PARTICLES
+// (DJINN_ATTACKS_MOTES_PER_FLAME slots per flame); a mote falls, slows and shrinks a size for each
+// DJINN_ATTACKS_MOTE_SHRINK_TICKS of its life it loses.
+#define DJINN_ATTACKS_MOTES_PER_FLAME   32
 #define DJINN_ATTACKS_MOTE_SLOTS        512
 #define DJINN_ATTACKS_MOTE_SHRINK_TICKS 16
 
@@ -183,11 +185,14 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
 }
 
 #define JUPITER_TICKS           96
-#define JUPITER_FLAMEBALLS      8 // flameballs that fall
+// Flameballs that fall.
+#define JUPITER_FLAMEBALLS      8
 // The flameballs given a place to start from, of which only JUPITER_FLAMEBALLS fall.
 #define JUPITER_FLAMEBALL_SLOTS 32
-#define JUPITER_BURST_Y         95 // a flameball bursts once below this line
-#define JUPITER_FLAMEBALL       PICTURE_BYTES(SMALL_DJINNI) // after the Djinni
+// A flameball bursts once below this line.
+#define JUPITER_BURST_Y         95
+// After the Djinni.
+#define JUPITER_FLAMEBALL       PICTURE_BYTES(SMALL_DJINNI)
 
 // The Jupiter Djinni whirls by the caster, trailing pink, while eight pink flameballs fall from the
 // top right onto the targets, 4 ticks apart; each bursts into 32 motes and hits every target.
@@ -455,7 +460,8 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
 }
 
 #define MARS_TICKS            112
-#define MARS_FLAMES           9 // flames along the arc
+// Flames along the arc.
+#define MARS_FLAMES           9
 #define MARS_EMBERS_PER_FLAME 16
 // The row of flames: from the canvas's x MARS_ROW_X out to MARS_ROW_REACH to either side, along
 // line MARS_ROW_Y bowed four pixels.
@@ -464,7 +470,8 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
 #define MARS_ROW_REACH        24
 // The ticks a flame burns: eight to each of its six pictures.
 #define MARS_FLAME_LIFE       48
-#define MARS_GLOW_ORB         PICTURE_BYTES(SMALL_DJINNI) // six pictures, after the Djinni
+// Six pictures, after the Djinni.
+#define MARS_GLOW_ORB         PICTURE_BYTES(SMALL_DJINNI)
 
 // A fireball blooms high over the targets and burns out, the Mars Djinni appears where it was and
 // dives onto them, nine flames erupt in a row along the ground beneath them and embers stream up.

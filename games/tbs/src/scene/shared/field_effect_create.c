@@ -11,7 +11,7 @@ UNUSED static void scSetActorSpritePriority(ACTOR *actor, Sint32 priority)
 // position.
 UNUSED static void *scActorPrepareFX(FIXED x, FIXED y, FIXED z, Sint32 type)
 {
-    ACTOR *actor = syFieldActorCreate(type, x, y, z);
+    ACTOR *actor = scFieldActorCreate(type, x, y, z);
 
     if (actor != NULL)
     {
@@ -33,7 +33,7 @@ UNUSED static void *scActorPrepareFX(FIXED x, FIXED y, FIXED z, Sint32 type)
 // position.
 UNUSED static void *scActorCreateConfiguredFX(FIXED x, FIXED y, FIXED z, Sint32 type)
 {
-    ACTOR *actor = syFieldActorCreate(type, x, y, z);
+    ACTOR *actor = scFieldActorCreate(type, x, y, z);
 
     if (actor != NULL)
     {

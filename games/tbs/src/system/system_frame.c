@@ -408,10 +408,10 @@ void syVBlankHandler(void)
         TickRenderPending = 0;
     }
     // The hook runs once: it is cleared before it is called
-    hook = VBlankCallback;
+    hook = UserFunction;
     if (hook != 0)
     {
-        VBlankCallback = 0;
+        UserFunction = 0;
         hook();
     }
     syExecuteEvent(EVENT_PASS_VBLANK);
@@ -440,7 +440,7 @@ void syVBlankHandler(void)
         PerRepeatTimer--;
     }
     PerDataAtVBlank = keys;
-    FrameCount++;
+    IntCount++;
     TickFrames++;
     VBlankDone = 1;
     MixerEnter();

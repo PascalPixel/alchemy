@@ -1,7 +1,8 @@
 // The colour map mnGraphicsExpandVRAMTilesByColorTable draws the UI's digits through, and the link
 // battle timer's heading.
 
-#include "stubs.h"
+#include "edition.h"
+#include "types.h"
 
 // The colour each pixel's colour becomes: the first sixteen draw colour 1 as colour 10, the second
 // sixteen leave every colour as it is.

@@ -4,13 +4,16 @@ enum
 {
     // A packet: its number, missing mask, checksum and the 24-byte payload.
     SERIAL_PACKET_HALFWORDS       = 14,
-    SERIAL_PAYLOAD_BYTES          = 24,     // one console's payload each tick
-    SERIAL_BLOCK_BYTES            = 20,     // bulk data carried in each payload
-                                            // About 10,000 seconds, nearly three hours.
+    // One console's payload each tick.
+    SERIAL_PAYLOAD_BYTES          = 24,
+    // Bulk data carried in each payload.
+    SERIAL_BLOCK_BYTES            = 20,
+    // About 10,000 seconds, nearly three hours.
     SERIAL_TRANSFER_TIMEOUT_TICKS = 600000,
-    SERIAL_IDLE_HALFWORD          = 0xfefe, // sent and seen between packets
-                                   // Timer 3's reload: it overflows 13981 cycles on, from one
-                                   // halfword transfer to the next, about 20 a tick.
+    // Sent and seen between packets.
+    SERIAL_IDLE_HALFWORD          = 0xfefe,
+    // Timer 3's reload: it overflows 13981 cycles on, from one halfword transfer to the next,
+    // about 20 a tick.
     SERIAL_TIMER_RELOAD           = 65536 - 13981
 };
 
@@ -476,7 +479,6 @@ Sint32 sySerialStartReceive(void *dest)
     void name(void)                                                                                \
     {                                                                                              \
         Uint32 count = 0;                                                                          \
-                                                                                                   \
         if (pending != 0)                                                                          \
         {                                                                                          \
             do                                                                                     \

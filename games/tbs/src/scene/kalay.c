@@ -61,7 +61,7 @@
 #include "field/script.h"
 #include "field/ground_mask.h"
 #include "field/map_grid.h"
-#include "field/pushed_actor.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "scene/floating_nut.h"
 #include "scene/catch_nut.h"
@@ -1584,7 +1584,7 @@ static void scKalayIvanMeetsPalaceGuards(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHWEST, 20);
     // "Leave this to me."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorWalkToAndWait(ACTOR_IVAN, 202, 254);
     fdScriptWait(20);
@@ -1654,7 +1654,7 @@ static void scKalayIvanMeetsPalaceGuards(void)
         FieldStateWork->msg++;
         fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
         // "My companions and I have overcome many hardships together!"
-        syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 10);
     }
     fdActorRunRepeatedMotion(ACTOR_SECOND_PALACE_GUARD, 2);
     // "Very well, then... Why were you not with Lord Hammet?"
@@ -1834,7 +1834,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorSetScript(ACTOR_MIA, KalayPartyLookAboutScript);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "Arrived where?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorShowEmote(ACTOR_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorFaceDirection(ACTOR_HAMMET, FACING_SOUTH_SOUTHEAST, 20);
     // "Oh, didn't I tell you about this entrance, Ivan?"
@@ -1854,7 +1854,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdScriptShowMessageThenWait(ACTOR_HAMMET, 0, 10);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "An underground passage? What for?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_HAMMET, ANIM_NOD);
     // "Just to be safe."
     fdScriptShowMessageThenWait(ACTOR_HAMMET, 0, 10);
@@ -1894,7 +1894,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdScriptShowMessageThenWait(ACTOR_BUNZA, 0, 10);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     // "I'm confused..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MIA, 0, 10);
     fdActorFaceDirection(ACTOR_HAMMET, FACING_SOUTH_SOUTHEAST, 10);
     fdActorShowEmote(ACTOR_HAMMET, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
     // "You have no reason to hide, now, do you?"
@@ -2059,17 +2059,17 @@ static void scKalayPushTunnelStatue(void)
     {
         statue->layer = MAPGRID_LAYER_OVERHEAD;
         fdActorStepFrom(&dest, statue, PushedActorDirectionSteps[direction]);
-        if (syFieldActorCheckMovementCollision(statue, &dest) <= 0)
+        if (scFieldActorCheckMovementCollision(statue, &dest) <= 0)
         {
             fdActorSelectAnimation(leader, ANIM_PUSH);
             sySynch(15);
             sySoundPlay(SE_PUSH);
             statue->speedLimit   = toFIXED(1) / 5;
             statue->acceleration = toFIXED(1) / 5;
-            syFieldActorSetMoveTargetFX(statue, dest.x, dest.y, dest.z);
+            scFieldActorSetMoveTargetFX(statue, dest.x, dest.y, dest.z);
             leader->speedLimit   = toFIXED(1) / 5;
             leader->acceleration = toFIXED(1) / 5;
-            syFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
+            scFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
             fdActorWaitForMove(statue);
             fdPlayQueuedMusic();
             statue->x.fixed   = dest.x;
@@ -2326,7 +2326,7 @@ static void scKalaySpawnTunnelParticle(Sint32 x, Sint32 height, Sint32 z)
     ACTOR *particle;
 
     // It starts up to 7 pixels above 16 over the height.
-    particle = syFieldActorCreate(
+    particle = scFieldActorCreate(
         SPRITE_DUST_PUFF, x - toFIXED(8), toFIXED(syRandomBelow(8)) + height + toFIXED(16), z);
     if (particle != NULL)
     {

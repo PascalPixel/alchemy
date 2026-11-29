@@ -29,12 +29,12 @@ static inline Sint32 sySetTickEvent(EVENT_FUNC callback, Sint32 priority)
 }
 
 // The overlays' names for the functions they import, each the function itself.
-static inline void syFieldMenuArrowCreate(MENU_SPR *cursor, Sint32 *slot)
+static inline void scFieldMenuArrowCreate(MENU_SPR *cursor, Sint32 *slot)
 {
     mnArrowCreate(cursor, slot);
 }
 
-static inline void syFieldMenuArrowSetPos(MENU_SPR *cursor, Sint32 x, Sint32 y)
+static inline void scFieldMenuArrowSetPos(MENU_SPR *cursor, Sint32 x, Sint32 y)
 {
     mnArrowSetPos(cursor, x, y);
 }
@@ -49,38 +49,38 @@ static inline void fdSetCameraBounds(Sint32 minX, Sint32 minY, Sint32 maxX, Sint
     fdMapGridSetCameraBounds(minX, minY, maxX, maxY);
 }
 
-static inline void syFieldActorJumpDownLedge(Sint32 actorId, Sint32 mode, Sint32 action)
+static inline void scFieldActorJumpDownLedge(Sint32 actorId, Sint32 mode, Sint32 action)
 {
     fdActorJumpDownLedge(actorId, mode, action);
 }
 
-static inline Sint32 syFieldActorCheckMovementCollision(ACTOR *actor, FIELD_POS *pos)
+static inline Sint32 scFieldActorCheckMovementCollision(ACTOR *actor, FIELD_POS *pos)
 {
     return fdMapGridCheckCollision(actor, pos);
 }
 
-static inline Sint32 syFieldGameFlagGetByte(Sint32 flag)
+static inline Sint32 scFieldGameFlagGetByte(Sint32 flag)
 {
     return gmFlagGetByte(flag);
 }
 
-static inline void syFieldGameFlagSetByte(Sint32 flag, Sint32 value)
+static inline void scFieldGameFlagSetByte(Sint32 flag, Sint32 value)
 {
     gmFlagSetByte(flag, value);
 }
 
-static inline Sint32 syFieldPartyListMembers(Sint16 *owners)
+static inline Sint32 scFieldPartyListMembers(Sint16 *owners)
 {
     return gmPartyListMembers(owners);
 }
 
-static inline Sint32 syFieldUnitAddHp(Sint32 owner, Sint32 delta)
+static inline Sint32 scFieldUnitAddHp(Sint32 owner, Sint32 delta)
 {
     return gmUnitAddHp(owner, delta);
 }
 
 // Decodes a tagged LZ stream (a first byte of 0 or 1) from `src` into `dest`.
-static inline Sint32 syFieldDecompressTaggedLZ(const void *src, void *dest)
+static inline Sint32 scFieldDecompressTaggedLZ(const void *src, void *dest)
 {
     return syDecompressTaggedLZ(src, dest);
 }

@@ -50,10 +50,14 @@ struct FlashType
 // chips'.
 struct FlashSetupInfo
 {
-    u16              (*program)(u16 sector, u8 *source); // programs one sector
-    u16              (*eraseChip)(void);                 // erases the whole chip
-    u16              (*eraseSector)(u16 sector);         // erases one sector
-    FlashWaitProc    wait;                               // waits for a write to finish
+    // Programs one sector.
+    u16              (*program)(u16 sector, u8 *source);
+    // Erases the whole chip.
+    u16              (*eraseChip)(void);
+    // Erases one sector.
+    u16              (*eraseSector)(u16 sector);
+    // Waits for a write to finish.
+    FlashWaitProc    wait;
     // The time limits: a row for each enum FlashPhase, of the flash timer's interrupts (about a
     // millisecond each), its reload value and its control. No phase reads row 0.
     u16             *maxTime;

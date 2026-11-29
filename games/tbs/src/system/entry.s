@@ -1,258 +1,136 @@
-@ Why syEntry is assembly:
-@ msr CPSR_fc selects IRQ and system modes before their stack setup.
-@ Why IwramSoundReverbCodes is assembly:
-@ fp is a packed sample operand in arithmetic and rotates, not a tick
-@ pointer.
-@ Why IwramCodeRecord1 is assembly:
-@ fp is a packed sample operand in arithmetic and rotates, not a tick
-@ pointer.
-@ Why IwramCodeRecord2 is assembly:
-@ fp is a packed sample operand in arithmetic and rotates, not a tick
-@ pointer.
-@ Why IwramSoundReverbCodesEnd is assembly:
-@ this unused packed-sample arithmetic suffix uses fp (r11) as an
-@ arithmetic and rotate operand, not a frame pointer.
-@ The final 152-byte reverb code begins in the preceding object with
-@ four zeroing moves and a branch over this 132-byte suffix. The DMA loader
-@ copies the whole reverb code; its known entry skips to the mixer continuation
-@ immediately after the copied reverb code.
+@ Power-on entry point (`syEntry`) and ROM reverb code templates copied into
+@ IWRAM (`IwramSoundReverbCodes`).
+@
+@ Why assembly:
+@ - `syEntry` uses `msr CPSR_fc` to select IRQ and System modes before setting
+@   their stack pointers.
+@ - `IwramSoundReverbCodes` uses fp (r11) as a packed sample operand in
+@   arithmetic and rotates, not a frame pointer. The final 152-byte reverb code
+@   begins with four zeroing moves and a branch over a 132-byte unused suffix;
+@   the DMA loader copies all 152 bytes into `IwramSoundReverbCode`.
 .syntax unified
 .text
 	.arm
+
+@ Mono reverb lane (SOUND_REVERB_MONO): sums both channels into one value.
+.macro reverb_mono_lane reg, rot=0
+	asrs	r1, fp, #20
+	bicpl	r1, r1, #31
+	adds	r1, r1, ip, asr #20
+	addmi	r1, r1, #32
+	add	r1, r1, r1, asr #1
+	add	\reg, r1, r1, lsl #16
+.if \rot
+	ror	fp, fp, #\rot
+	ror	ip, ip, #\rot
+.endif
+.endm
+
+@ Crossed reverb lane (SOUND_REVERB_CROSSED): crosses old L/R samples.
+.macro reverb_crossed_lane reg, rot=0
+	asrs	r7, fp, #19
+	adds	r7, r7, ip, asr #20
+	addmi	r7, r7, #48
+	asrs	r6, ip, #19
+	adds	r6, r6, fp, asr #20
+	addmi	r6, r6, #48
+	adds	\reg, r7, r6, lsl #16
+.if \rot
+	ror	fp, fp, #\rot
+	ror	ip, ip, #\rot
+.endif
+.endm
+
+@ Feedback reverb lane parameterized by mix/old shifts, rounding bias, and
+@ channel feedback registers (normal, long, and the unused trailing variant).
+.macro reverb_feedback_lane reg, shift_in, shift_fb, bias, fb1=fp, fb2=ip, rot=0
+	asrs	r6, \reg, #\shift_in
+	adds	r6, r6, \fb1, asr #\shift_fb
+	addmi	r6, r6, #\bias
+	ror	\reg, \reg, #16
+	asrs	r7, \reg, #\shift_in
+	adds	r7, r7, \fb2, asr #\shift_fb
+	addmi	r7, r7, #\bias
+	adds	\reg, r7, r6, lsl #16
+.if \rot
+	ror	fp, fp, #\rot
+	ror	ip, ip, #\rot
+.endif
+.endm
+
 	.global syEntry
 syEntry:
 	mov	r0, #18
 	msr	CPSR_fc, r0
-	ldr	sp, [pc, #40]
+	ldr	sp, .Lirq_stack
 	mov	r0, #31
 	msr	CPSR_fc, r0
-	ldr	sp, [pc, #24]
-	ldr	r1, [pc, #28]
-	add	r0, pc, #908
+	ldr	sp, .Luser_stack
+	ldr	r1, .Lirq_vector
+	add	r0, pc, #908		@ IwramResidentRom (syIWRAMIRQMain in ROM)
 	str	r0, [r1]
-	ldr	r1, [pc, #20]
+	ldr	r1, .Lsy_init
 	mov	lr, pc
 	bx	r1
-	b syEntry
-	.4byte 0x03007f00
-	.4byte 0x03007fa0
-	.4byte 0x03007ffc
-	.4byte syInit
-.syntax unified
-.text
-	.arm
+	b	syEntry
+.Luser_stack:
+	.4byte	0x03007f00
+.Lirq_stack:
+	.4byte	0x03007fa0
+.Lirq_vector:
+	.4byte	0x03007ffc
+.Lsy_init:
+	.4byte	syInit
+
+@ Five 152-byte reverb templates copied to `IwramSoundReverbCode` by
+@ `sySoundLoadReverbCode`: mono, crossed, normal, long, and none.
 	.global IwramSoundReverbCodes
 IwramSoundReverbCodes:
-	asrs	r1, fp, #20
-	bicpl	r1, r1, #31
-	adds	r1, r1, ip, asr #20
-	addmi	r1, r1, #32
-	add	r1, r1, r1, asr #1
-	add	r4, r1, r1, lsl #16
-	ror	fp, fp, #16
-	ror	ip, ip, #16
-	asrs	r1, fp, #20
-	bicpl	r1, r1, #31
-	adds	r1, r1, ip, asr #20
-	addmi	r1, r1, #32
-	add	r1, r1, r1, asr #1
-	add	r2, r1, r1, lsl #16
-	ror	fp, fp, #8
-	ror	ip, ip, #8
-	asrs	r1, fp, #20
-	bicpl	r1, r1, #31
-	adds	r1, r1, ip, asr #20
-	addmi	r1, r1, #32
-	add	r1, r1, r1, asr #1
-	add	r3, r1, r1, lsl #16
-	ror	fp, fp, #16
-	ror	ip, ip, #16
-	asrs	r1, fp, #20
-	bicpl	r1, r1, #31
-	adds	r1, r1, ip, asr #20
-	addmi	r1, r1, #32
-	add	r1, r1, r1, asr #1
-	add	r1, r1, r1, lsl #16
-	b	IwramCodeRecord1
-.syntax unified
-	.section .padding,"a",%progbits
-	.arm
+	reverb_mono_lane r4, 16
+	reverb_mono_lane r2, 8
+	reverb_mono_lane r3, 16
+	reverb_mono_lane r1
+	b	.Lreverb_crossed
+	.rept	7
 	nop
+	.endr
+
+.Lreverb_crossed:
+	reverb_crossed_lane r4, 16
+	reverb_crossed_lane r2, 8
+	reverb_crossed_lane r3, 16
+	reverb_crossed_lane r1
+	b	.Lreverb_normal
+	.rept	3
 	nop
-	nop
-	nop
-	nop
-	nop
-	nop
-.syntax unified
-	.section .text.resampler_kernels_1,"ax",%progbits
-	.arm
-	.global IwramCodeRecord1
-IwramCodeRecord1:
-	asrs	r7, fp, #19
-	adds	r7, r7, ip, asr #20
-	addmi	r7, r7, #48
-	asrs	r6, ip, #19
-	adds	r6, r6, fp, asr #20
-	addmi	r6, r6, #48
-	adds	r4, r7, r6, lsl #16
-	ror	fp, fp, #16
-	ror	ip, ip, #16
-	asrs	r7, fp, #19
-	adds	r7, r7, ip, asr #20
-	addmi	r7, r7, #48
-	asrs	r6, ip, #19
-	adds	r6, r6, fp, asr #20
-	addmi	r6, r6, #48
-	adds	r2, r7, r6, lsl #16
-	ror	fp, fp, #8
-	ror	ip, ip, #8
-	asrs	r7, fp, #19
-	adds	r7, r7, ip, asr #20
-	addmi	r7, r7, #48
-	asrs	r6, ip, #19
-	adds	r6, r6, fp, asr #20
-	addmi	r6, r6, #48
-	adds	r3, r7, r6, lsl #16
-	ror	fp, fp, #16
-	ror	ip, ip, #16
-	asrs	r7, fp, #19
-	adds	r7, r7, ip, asr #20
-	addmi	r7, r7, #48
-	asrs	r6, ip, #19
-	adds	r6, r6, fp, asr #20
-	addmi	r6, r6, #48
-	adds	r1, r7, r6, lsl #16
-	b	IwramCodeRecord2
-.syntax unified
-	.section .padding.resampler_kernels_pad_1,"a",%progbits
-	.arm
-	nop
-	nop
-	nop
-.syntax unified
-	.section .text.resampler_kernels_2,"ax",%progbits
-	.arm
-	.global IwramCodeRecord2
-IwramCodeRecord2:
-	asrs	r6, r4, #18
-	adds	r6, r6, fp, asr #19
-	addmi	r6, r6, #40
-	ror	r4, r4, #16
-	asrs	r7, r4, #18
-	adds	r7, r7, ip, asr #19
-	addmi	r7, r7, #40
-	adds	r4, r7, r6, lsl #16
-	ror	fp, fp, #16
-	ror	ip, ip, #16
-	asrs	r6, r2, #18
-	adds	r6, r6, fp, asr #19
-	addmi	r6, r6, #40
-	ror	r2, r2, #16
-	asrs	r7, r2, #18
-	adds	r7, r7, ip, asr #19
-	addmi	r7, r7, #40
-	adds	r2, r7, r6, lsl #16
-	ror	fp, fp, #8
-	ror	ip, ip, #8
-	asrs	r6, r3, #18
-	adds	r6, r6, fp, asr #19
-	addmi	r6, r6, #40
-	ror	r3, r3, #16
-	asrs	r7, r3, #18
-	adds	r7, r7, ip, asr #19
-	addmi	r7, r7, #40
-	adds	r3, r7, r6, lsl #16
-	ror	fp, fp, #16
-	ror	ip, ip, #16
-	asrs	r6, r1, #18
-	adds	r6, r6, fp, asr #19
-	addmi	r6, r6, #40
-	ror	r1, r1, #16
-	asrs	r7, r1, #18
-	adds	r7, r7, ip, asr #19
-	addmi	r7, r7, #40
-	adds	r1, r7, r6, lsl #16
-.Lrecord_3:
-	asrs	r6, r4, #19
-	adds	r6, r6, fp, asr #18
-	addmi	r6, r6, #72
-	ror	r4, r4, #16
-	asrs	r7, r4, #19
-	adds	r7, r7, ip, asr #18
-	addmi	r7, r7, #72
-	adds	r4, r7, r6, lsl #16
-	ror	fp, fp, #16
-	ror	ip, ip, #16
-	asrs	r6, r2, #19
-	adds	r6, r6, fp, asr #18
-	addmi	r6, r6, #72
-	ror	r2, r2, #16
-	asrs	r7, r2, #19
-	adds	r7, r7, ip, asr #18
-	addmi	r7, r7, #72
-	adds	r2, r7, r6, lsl #16
-	ror	fp, fp, #8
-	ror	ip, ip, #8
-	asrs	r6, r3, #19
-	adds	r6, r6, fp, asr #18
-	addmi	r6, r6, #72
-	ror	r3, r3, #16
-	asrs	r7, r3, #19
-	adds	r7, r7, ip, asr #18
-	addmi	r7, r7, #72
-	adds	r3, r7, r6, lsl #16
-	ror	fp, fp, #16
-	ror	ip, ip, #16
-	asrs	r6, r1, #19
-	adds	r6, r6, fp, asr #18
-	addmi	r6, r6, #72
-	ror	r1, r1, #16
-	asrs	r7, r1, #19
-	adds	r7, r7, ip, asr #18
-	addmi	r7, r7, #72
-	adds	r1, r7, r6, lsl #16
-.Lrecord_4:
+	.endr
+
+.Lreverb_normal:
+	reverb_feedback_lane r4, 18, 19, 40, fp, ip, 16
+	reverb_feedback_lane r2, 18, 19, 40, fp, ip, 8
+	reverb_feedback_lane r3, 18, 19, 40, fp, ip, 16
+	reverb_feedback_lane r1, 18, 19, 40, fp, ip
+
+.Lreverb_long:
+	reverb_feedback_lane r4, 19, 18, 72, fp, ip, 16
+	reverb_feedback_lane r2, 19, 18, 72, fp, ip, 8
+	reverb_feedback_lane r3, 19, 18, 72, fp, ip, 16
+	reverb_feedback_lane r1, 19, 18, 72, fp, ip
+
+.Lreverb_none:
 	mov	r1, #0
 	mov	r2, #0
 	mov	r3, #0
 	mov	r4, #0
-	b	IwramSoundReverbCodesEnd
-.syntax unified
-	.section .text.resampler_kernels_2,"ax",%progbits
-	.arm
+	b	.Lreverb_end
+@ Unused 132-byte suffix inside the 5th reverb slot (skipped by the branch
+@ above; copied with it into IWRAM).
 	adds	r7, r7, fp, asr #18
 	addmi	r7, r7, #64
 	adds	r4, r7, r6, lsl #16
 	ror	fp, fp, #16
 	ror	ip, ip, #16
-	asrs	r6, r2, #19
-	adds	r6, r6, ip, asr #18
-	addmi	r6, r6, #64
-	ror	r2, r2, #16
-	asrs	r7, r2, #19
-	adds	r7, r7, fp, asr #18
-	addmi	r7, r7, #64
-	adds	r2, r7, r6, lsl #16
-	ror	fp, fp, #8
-	ror	ip, ip, #8
-	asrs	r6, r3, #19
-	adds	r6, r6, ip, asr #18
-	addmi	r6, r6, #64
-	ror	r3, r3, #16
-	asrs	r7, r3, #19
-	adds	r7, r7, fp, asr #18
-	addmi	r7, r7, #64
-	adds	r3, r7, r6, lsl #16
-	ror	fp, fp, #16
-	ror	ip, ip, #16
-	asrs	r6, r1, #19
-	adds	r6, r6, ip, asr #18
-	addmi	r6, r6, #64
-	ror	r1, r1, #16
-	asrs	r7, r1, #19
-	adds	r7, r7, fp, asr #18
-	addmi	r7, r7, #64
-	adds	r1, r7, r6, lsl #16
-	.global IwramSoundReverbCodesEnd
-IwramSoundReverbCodesEnd:
+	reverb_feedback_lane r2, 19, 18, 64, ip, fp, 8
+	reverb_feedback_lane r3, 19, 18, 64, ip, fp, 16
+	reverb_feedback_lane r1, 19, 18, 64, ip, fp
+.Lreverb_end:

@@ -400,9 +400,10 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
             Sint32 windowY = pos[1];
             Sint32 window;
 #else
-        Sint32 windowX = pos.x;
-        Sint32 windowY = pos.y;
-        Sint32 window;
+        {
+            Sint32 windowX = pos.x;
+            Sint32 windowY = pos.y;
+            Sint32 window;
 #endif
 
             if (windowY > MESSAGE_POSITION_HEIGHT / 2 - 1)
@@ -420,9 +421,7 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
             fieldState->msgWindow = window;
             while (mnWindowIsClosedStub((WINDOW *)window) == 0)
                 sySynch(1);
-#if FIX_UNINITIALIZED_READ
         }
-#endif
     }
     fieldState->msg++;
 }

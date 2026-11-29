@@ -695,7 +695,8 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             break;
 #    if LANGUAGE == LANGUAGE_GERMAN
                         case MESSAGE_LOCALIZED_WORD:
-                            // A counted noun, singular or plural, by its kind.
+                            // A counted noun, singular or plural, by its kind (the operand, held in
+                            // articleForm).
                             articleForm = decode(&reader) - 1;
                             for (nameBytes =
                                      LocalizedWordCountedNouns[(articleForm & 7) * 2 + plural];

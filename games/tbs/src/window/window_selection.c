@@ -1100,8 +1100,8 @@ void mnSelectionMenuHighlightIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex)
     }
 }
 
-// Stops the battle engine's highlight of units (btHighlightSetModesStub with mode 0);
-// mnConfirmSelection calls it as an entry is chosen.
+// Stops the battle engine's highlight of units as an entry is chosen (mnConfirmSelection). The unit
+// list is set only at its end, which HIGHLIGHT_OFF never reads.
 void mnClearBattleHighlight(SELECTION_MENU_STATE *state)
 {
     Uint16          data[6];
@@ -1114,7 +1114,7 @@ void mnClearBattleHighlight(SELECTION_MENU_STATE *state)
         count++;
     }
     data[count] = BATTLE_UNIT_LIST_END;
-    btHighlightSetModesStub(data, 0);
+    btHighlightSetModesStub(data, HIGHLIGHT_OFF);
 }
 
 // Scrolls the row one entry: forward brings an icon in from the right as the leftmost shrinks away,

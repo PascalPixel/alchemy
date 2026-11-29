@@ -1,5 +1,5 @@
-// The Azul summon, the effect steps under gravity and the projection of effect positions onto the
-// screen. Part of battle_effect.c.
+// The Azul summon, two unused copies of the particles' step under gravity, and the projection of
+// effect positions onto the screen. Part of battle_effect.c.
 
 struct MESH_TRIANGLE;
 struct STRIP_QUAD;
@@ -42,6 +42,8 @@ typedef struct AZUL_FACE
 #define AZUL_BODY_SEGMENT         5
 #define AZUL_BODY_COPIES          16
 #define AZUL_OBJECTS              (AZUL_SERPENT_OBJECTS + AZUL_BODY_COPIES)
+// The serpent's first sprites, which alone show as it swims in and circles the foes.
+#define AZUL_SWIMMING_OBJECTS     8
 #define AZUL_PARTS                31
 // A shard's points in AzulPartPoints: its middle, then its four corners.
 #define AZUL_PART_POINTS          5
@@ -77,8 +79,9 @@ typedef struct AZUL_FACE
 #define AZUL_BUBBLE_DELAY         32
 // The water behind the foes: the backdrop's colour on each line of the battle view, its top line
 // these levels of blue, green and red (cyan, the brighter levels held at the brightest), each
-// channel a level darker every so many lines down. The water deepens a level every 8 ticks to
-// AZUL_WATER_DEPTH, and from tick 160 a level every 4 ticks to AZUL_WATER_DEEPEST.
+// channel a level darker every so many lines down. The water deepens a level every 8 ticks for
+// AZUL_WATER_DEPTH ticks of 8, and from tick 160 a level every 4 ticks from AZUL_WATER_DEPTH to
+// AZUL_WATER_DEEPEST.
 #define AZUL_WATER_BLUE           40
 #define AZUL_WATER_GREEN          32
 #define AZUL_WATER_RED            16
@@ -116,10 +119,10 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
     Sint32               i;
     Sint32               j;
     Sint32               k;
-    Sint32               n; // a byte along a line of the background, then a shard
+    Sint32               n;        // a byte along a line of the background, then a shard
     Uint32               shatterFrame;
     Uint32               sphereFrame;
-    FIXED                place[4];
+    FIXED                place[4]; // a sprite's x, height, y and ground
     MODEL_TEXTURE        texture;
     MODEL_TEXTURE        scratchTexture;
     PARTICLE            *particle;
@@ -326,7 +329,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             }
         }
         // The water behind the foes deepens.
-        if (frame <= 95 || (Uint32)(frame - AZUL_DEEPEN_TICK) <= 31)
+        if (frame < AZUL_WATER_DEPTH * 8 || (Uint32)(frame - AZUL_DEEPEN_TICK) <= 31)
         {
             Uint16 *c     = state->backdropLines;
             Sint32  level = frame / 8;
@@ -518,7 +521,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 x = base.x + (sySin(frame << 9) << 4);
                 y = (syCos(frame << 9) << 3) + base.y;
             }
-            for (i = 0; i != 8; i++)
+            for (i = 0; i != AZUL_SWIMMING_OBJECTS; i++)
             {
                 place[0] = toFIXED(AzulLateObjectX[i]) + x;
                 place[2] = toFIXED(AzulLateObjectZ[i]) + y;
@@ -527,7 +530,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             }
         }
         // The sphere drifts left as the serpent darts off, then back.
-        if ((Uint32)(frame - AZUL_DART_TICK) <= 29)
+        if ((Uint32)(frame - AZUL_DART_TICK) < AZUL_RISE_TICK - AZUL_DART_TICK)
         {
             Sint32 drift = -toFIXED(2);
 
@@ -630,7 +633,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             }
         }
         // The shards tumble away until the serpent swims in.
-        if (shatterFrame <= 43)
+        if (shatterFrame < AZUL_SWIM_TICK - AZUL_SHATTER_TICK)
         {
             vertices          = syHeapAllocateEWRAM(32);
             model             = btRenderAllocateModelList(1);
@@ -746,7 +749,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
 
             REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
             // Foam streams up beside the rising serpent.
-            if ((Uint32)(frame - AZUL_RISE_TICK) <= 17)
+            if ((Uint32)(frame - AZUL_RISE_TICK) < AZUL_BURST_TICK - AZUL_RISE_TICK)
             {
                 Sint32 y;
                 Sint32 wisp;
@@ -928,16 +931,16 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
 
 // Unused: moves a particle one tick in three dimensions, as btParticleAdvanceWithGravity3D does,
 // which the effects call; nothing calls this copy.
-UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *step, Sint32 damping, Sint32 gravity)
+UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
 {
-    Sint32 vx  = step->velocityX;
-    Sint32 vy  = step->velocityY;
-    Sint32 vz  = step->velocityZ;
+    Sint32 vx    = particle->velocityX;
+    Sint32 vy    = particle->velocityY;
+    Sint32 vz    = particle->velocityZ;
 
-    step->x   += vx;
-    step->y   += vy;
-    step->z   += vz;
-    SET_VELOCITY(step,
+    particle->x += vx;
+    particle->y += vy;
+    particle->z += vz;
+    SET_VELOCITY(particle,
                  vx * damping / DAMPING_SCALE,
                  (vy + gravity) * damping / DAMPING_SCALE,
                  vz * damping / DAMPING_SCALE);
@@ -945,16 +948,16 @@ UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *step, Sint32 damping, Sint
 
 // Unused: moves a particle one tick on the screen, as btParticleAdvanceWithGravity2D does; nothing
 // calls this copy.
-UNUSED void btEffectPosAdvanceWithGravity2D(PARTICLE *step, Sint32 damping, Sint32 gravity)
+UNUSED void btEffectPosAdvanceWithGravity2D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
 {
-    Sint32 x         = step->x;
-    Sint32 vx        = step->velocityX;
-    Sint32 vy        = step->velocityY;
+    Sint32 x             = particle->x;
+    Sint32 vx            = particle->velocityX;
+    Sint32 vy            = particle->velocityY;
 
-    step->x          = x + vx;
-    step->y         += vy;
-    step->velocityX  = vx * damping / DAMPING_SCALE;
-    step->velocityY  = (vy + gravity) * damping / DAMPING_SCALE;
+    particle->x          = x + vx;
+    particle->y         += vy;
+    particle->velocityX  = vx * damping / DAMPING_SCALE;
+    particle->velocityY  = (vy + gravity) * damping / DAMPING_SCALE;
 }
 
 // Projects a 16.16 point onto the screen through the current transform, 16 pixels higher; returns
@@ -1018,6 +1021,7 @@ void btEffectGetTargetsMidpoint(SCREEN_POINT *pos)
 #undef AZUL_BODY_SEGMENT
 #undef AZUL_BODY_COPIES
 #undef AZUL_OBJECTS
+#undef AZUL_SWIMMING_OBJECTS
 #undef AZUL_PARTS
 #undef AZUL_PART_POINTS
 #undef AZUL_SHATTER_CENTER

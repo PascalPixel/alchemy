@@ -20,30 +20,33 @@ struct RING
 };
 
 // The star field's sparks and rings, and the ticks in which a spent spark starts again.
-#define STAR_FIELD_SPARKS       16
-#define STAR_FIELD_RINGS        3
-#define STAR_FIELD_SPAWN_TICKS  25
+#define STAR_FIELD_SPARKS         16
+#define STAR_FIELD_RINGS          3
+#define STAR_FIELD_SPAWN_TICKS    25
 
 // The canvas's width and height in pixels.
-#define STAR_FIELD_SIZE         128
-#define STAR_FIELD_CENTER       (STAR_FIELD_SIZE / 2)
-#define STAR_FIELD_RING_SIZE    32
+#define STAR_FIELD_SIZE           128
+#define STAR_FIELD_CENTER         (STAR_FIELD_SIZE / 2)
+#define STAR_FIELD_RING_SIZE      32
 
 // The ticks a cast's glow lasts.
-#define STAR_FIELD_TICKS        45
+#define STAR_FIELD_TICKS          45
 
 // The ticks the background darkens through as the star field gathers, a BACKGROUND_LEVEL_STEP each.
-#define STAR_FIELD_DARKEN_TICKS 25
+#define STAR_FIELD_DARKEN_TICKS   25
 
 // The ticks an enemy's cast shows its element's streaks.
-#define ELEMENT_STREAK_TICKS    40
+#define ELEMENT_STREAK_TICKS      40
 
 // The blue ring sprite sheet's colours, before its pictures; an element's palette replaces them.
-#define STAR_FIELD_COLORS       64
+#define STAR_FIELD_COLORS         64
+
+// A spark's pictures, by ticks of life left: the rows of ElementGlowSparkSizes.
+#define STAR_FIELD_SPARK_PICTURES 7
 
 // The sparks and rings move in 1/1024 canvas pixels: STAR_FIELD_PIXEL to a pixel.
-#define STAR_FIELD_PIXEL_SHIFT  10
-#define STAR_FIELD_PIXEL        (1 << STAR_FIELD_PIXEL_SHIFT)
+#define STAR_FIELD_PIXEL_SHIFT    10
+#define STAR_FIELD_PIXEL          (1 << STAR_FIELD_PIXEL_SHIFT)
 
 // The star field's state, for the 45 ticks of a cast's glow.
 struct STAR_FIELD_STATE
@@ -73,7 +76,7 @@ extern const Sint32 ElementGlowRingPictures[];
 void                btElementGlowUpdateStarField(void)
 {
     Sint32                   ringsLeft;
-    Sint32                   frame;
+    Sint32                   picture;
     Uint32                   size;
     Sint32                   ringX;
     Sint32                   ringY;
@@ -152,16 +155,16 @@ void                btElementGlowUpdateStarField(void)
         }
         if (life != 0)
         {
-            x     = (spark->motion[0] >> STAR_FIELD_PIXEL_SHIFT) + STAR_FIELD_CENTER;
-            y     = (spark->motion[1] >> STAR_FIELD_PIXEL_SHIFT) + STAR_FIELD_CENTER;
-            frame = life;
-            if (frame < 0)
-                frame = 0;
-            else if (frame > 6)
-                frame = 6;
-            size = ElementGlowSparkSizes[frame];
+            x       = (spark->motion[0] >> STAR_FIELD_PIXEL_SHIFT) + STAR_FIELD_CENTER;
+            y       = (spark->motion[1] >> STAR_FIELD_PIXEL_SHIFT) + STAR_FIELD_CENTER;
+            picture = life;
+            if (picture < 0)
+                picture = 0;
+            else if (picture > STAR_FIELD_SPARK_PICTURES - 1)
+                picture = STAR_FIELD_SPARK_PICTURES - 1;
+            size = ElementGlowSparkSizes[picture];
             draw(dest,
-                 (Uint8 *)state + ElementGlowSparkPictures[frame],
+                 (Uint8 *)state + ElementGlowSparkPictures[picture],
                  x - (size >> 1),
                  y - (size >> 1),
                  size,
@@ -336,7 +339,7 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
     BATTLE_STATE             *battle = RamHeapSlots->battleState;
     volatile Uint16          *ime;
     struct STAR_FIELD_STATE  *state;
-    Sint32                    frame;
+    Sint32                    tick;
     Sint32                   *brightness;
 
     SCREEN_POINT             *pos;
@@ -351,6 +354,8 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
     syIOWriteQueueStore16((Uint32)&REG_BLDCNT,
                           BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
     sySynch(1);
+    // The glow shows only in the battle view, lines 16 to 135, between the top window and the
+    // party status.
     IO_WRITE16(DISPLAY_WIDTH, &REG_WIN0H);
     IO_WRITE16(WIN_RANGE(16, 136), &REG_WIN0V);
     IO_WRITE16(WININ_WIN0_ALL, &REG_WININ);
@@ -360,15 +365,15 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
         // The star field, the background darkening as it starts.
         syIOWriteQueueStore16((Uint32)&REG_BLDALPHA, BLEND_ALPHA(14, BLEND_WEIGHT_MAX));
         btElementGlowInitStarField(element);
-        for (frame = 0, pos = &starPos; frame < STAR_FIELD_TICKS; frame++)
+        for (tick = 0, pos = &starPos; tick < STAR_FIELD_TICKS; tick++)
         {
             brightness = &battle->brightness;
             ime        = &REG_IME;
             state      = (struct STAR_FIELD_STATE *)RamHeapSlots->battleEffect;
-            if (frame < STAR_FIELD_DARKEN_TICKS)
+            if (tick < STAR_FIELD_DARKEN_TICKS)
                 btColorBufferScale(battle->palette,
                                    BATTLE_BG_PALETTE,
-                                   *brightness = toFIXED(1) - frame * BACKGROUND_LEVEL_STEP,
+                                   *brightness = toFIXED(1) - tick * BACKGROUND_LEVEL_STEP,
                                    BATTLE_BACKGROUND_COLORS);
             btMotionProjectScaledPos(unitId, (Sint32 *)pos);
             state->originX = (STAR_FIELD_CENTER - pos->x) << 8;
@@ -384,7 +389,7 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
     {
         // The streaks, their canvas centred on the unit likewise.
         btEffectStartElementStreaksStub(element);
-        for (frame = 0; frame < ELEMENT_STREAK_TICKS; frame++)
+        for (tick = 0; tick < ELEMENT_STREAK_TICKS; tick++)
         {
             btMotionProjectScaledPos(unitId, (Sint32 *)&streakPos);
             origin[0] = (STAR_FIELD_CENTER - streakPos.x) << 8;

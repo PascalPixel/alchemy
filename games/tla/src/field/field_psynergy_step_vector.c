@@ -13,7 +13,8 @@ void fdBattleEffectStepVector3(Sint32 *vector, Sint32 damping, Sint32 gravity)
     fdAdvanceWithGravity3D(vector, damping, gravity);
 }
 
-// Plots a pixel of colour color at (x, y) on the 64-pixel canvas.
+// Plots a pixel of colour color at (x, y) on the half canvas, the first 64-pixel square of the
+// pair.
 void fdBattleEffectPlotHalfCanvasPixel(Sint32 x, Sint32 y, Sint32 color)
 {
     Uint16 *map = RamHeapSlots->canvasMap;
@@ -130,9 +131,9 @@ void fdBattleEffectDrawHalfCanvasCircle(Sint32 cx, Sint32 cy, Sint32 radius, Sin
     }
 }
 
-// Copies a width by height block of colour indices onto the battle canvas through its metatile map
-// at x, y, skipping zeros; nothing is drawn when the block starts off the map or its far edge
-// passes metatile 63.
+// Copies a width by height block of colour indices onto the half canvas at x, y, skipping zeros
+// (clear pixels). Nothing is drawn of a block that would not fit inside the canvas's first 63
+// pixels each way.
 void fdBattleEffectDrawCanvasBlock(
     const Uint8 *src, Sint32 x, Sint32 y, Sint32 width, Sint32 height)
 {
@@ -311,8 +312,6 @@ void fdBattleEffectDrawCanvasSprite(void)
     state->drawnFrame++;
 }
 
-// The canvas sprite of the field Psynergy scenes.
-
 // Starts the canvas sprite of the field Psynergy scenes: its state, a cleared 64x64 canvas copied
 // into the sprite's tiles, and a map from each canvas pixel (row by row) to its place in the tiles.
 // fdBattleEffectDrawCanvasSprite draws the sprite and fdBattleEffectUploadCanvas uploads the canvas
@@ -383,14 +382,19 @@ typedef struct APPEAR_SPARKS_STATE
     EFFECT_SPR  sprites[APPEAR_SPARK_COUNT];
 } APPEAR_SPARKS_STATE;
 
-#define SPARK_LIFE         50
-#define PHASE_DONE         999 // the appearance's phases are over
+// The ticks one spark lives.
+#define SPARK_LIFE          50
+// The appearance's phases: sparks gather alone at first, then the actor spins and widens among
+// them.
+#define PHASE_SPARKS_GATHER 0
+#define PHASE_ACTOR_WIDENS  1
+#define PHASE_DONE          999
 // RESOURCE_SPARKLE_FADE's sparkles, each smaller and fainter than the last.
-#define SPARKLE_PICTURES   4
+#define SPARKLE_PICTURES    4
 // The ticks the sparks keep coming, and the ticks the actor then takes to widen from nothing to
 // full width.
-#define APPEAR_SPAWN_TICKS 10
-#define APPEAR_WIDEN_TICKS 64
+#define APPEAR_SPAWN_TICKS  10
+#define APPEAR_WIDEN_TICKS  64
 
 // An actor appears in a whirl of sparks, as Alex does on Venus Lighthouse: APPEAR_SPARK_COUNT
 // sparkles (RESOURCE_SPARKLE_FADE) circle round where it stands, each rising and closing in for
@@ -436,7 +440,7 @@ void fdActorAppearInSparks(Sint32 actorId)
     actor->scaleY = toFIXED(1);
     fdActorSetSpriteFlagsStub(actor, 0);
     spawning = 1;
-    phase    = 0;
+    phase    = PHASE_SPARKS_GATHER;
     next     = 0;
     frame    = 0;
     do
@@ -496,14 +500,14 @@ void fdActorAppearInSparks(Sint32 actorId)
         }
         switch (phase)
         {
-            case 0:
+            case PHASE_SPARKS_GATHER:
                 if (frame == APPEAR_SPAWN_TICKS)
                 {
-                    phase = 1;
+                    phase = PHASE_ACTOR_WIDENS;
                     frame = -1;
                 }
                 break;
-            case 1:
+            case PHASE_ACTOR_WIDENS:
                 if (frame < APPEAR_WIDEN_TICKS)
                 {
                     actor->facing -= FACING_STEP;
@@ -529,8 +533,8 @@ void fdActorAppearInSparks(Sint32 actorId)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
-// Updates one field effect sprite: counts its age, runs its callback (after any delay), moves it
-// and draws it.
+// Updates one field particle: counts its age, runs its callback (after any delay), moves it and
+// draws it.
 void fdParticleUpdate(FIELD_PARTICLE *effect)
 {
     if (effect->active != 0)
@@ -550,8 +554,8 @@ void fdParticleUpdate(FIELD_PARTICLE *effect)
     }
 }
 
-// Draws a field effect sprite at its screen position and scale, when it is near the screen: x from
-// -32 to 272 pixels and z from -32 to 224, both exclusive.
+// Draws a field particle at its screen position and scale, when it is near the screen: x from -32
+// to 272 pixels and z from -32 to 224, both exclusive.
 void fdEffectDrawScaledActor(FIELD_PARTICLE *object)
 {
     SPR   *sprite;
@@ -572,7 +576,7 @@ void fdEffectDrawScaledActor(FIELD_PARTICLE *object)
         fdRenderApplyProjectedPlacementStub(sprite, pos, scale, 0);
 }
 
-// Moves a field effect sprite toward its target, turning at most turnStepMax a tick when
+// Moves a field particle toward its target, turning at most turnStepMax a tick when
 // turnStepLimited is set and speeding up by acceleration to speedMax. One that stops at its target
 // lands on it once within 8 pixels.
 void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
@@ -635,7 +639,7 @@ void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
     effect->z     += syMulFX(sySin(angle), speed);
 }
 
-// Reports an unfinished target only for effects that stop on arrival.
+// Whether a particle that stops at its target is still on its way there.
 Uint32 fdParticleHasPendingTarget(FIELD_PARTICLE *effect)
 {
     if (effect->stopAtTarget == 0)
@@ -645,7 +649,7 @@ Uint32 fdParticleHasPendingTarget(FIELD_PARTICLE *effect)
     return 0;
 }
 
-// Places a field effect sprite at (x, z), at rest with no target.
+// Places a field particle at (x, z), at rest with no target.
 void fdParticleSetPos(FIELD_PARTICLE *effect, Sint32 x, Sint32 z)
 {
     effect->targetX = EFFECT_NO_TARGET;
@@ -655,13 +659,12 @@ void fdParticleSetPos(FIELD_PARTICLE *effect, Sint32 x, Sint32 z)
     effect->speed   = 0;
 }
 
-// Sets the animation of a field effect sprite.
 void fdParticleSetAnimation(FIELD_PARTICLE *effect, Sint32 mode)
 {
     fdSpriteStartAnimationStub(effect->sprite, mode);
 }
 
-// Gives a field effect sprite its per-tick callback, starting at state 0.
+// Gives a field particle its per-tick callback, starting at state 0.
 void fdParticleSetCallback(FIELD_PARTICLE *effect, EFFECT_CALLBACK callback)
 {
     effect->callback      = callback;
@@ -706,7 +709,7 @@ void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z)
     fdParticleSetAnimation(effect, 1);
 }
 
-// Frees a field effect sprite and its sprite, clearing it to zero (inactive).
+// Frees a field particle's sprite and clears the particle, leaving it inactive.
 void fdEffectClearOwnedSlot(FIELD_PARTICLE *effect)
 {
     if (effect->sprite)

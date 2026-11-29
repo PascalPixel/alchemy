@@ -15,7 +15,8 @@ const Uint32 BattleTablesUnusedWord           = 17;
 const Sint8  BattleFormationCenteredOffsets[] = {0, -1, 1, -2, 2, -3, 3, -4, 4};
 
 // clang-format off
-// Each by BATTLE_WEAPON_KIND. Isaac's battle sprite for each kind of weapon he holds.
+// Each party member's weapon in battle, by BATTLE_WEAPON_KIND. Isaac's battle sprite for each kind
+// of weapon he holds.
 const Uint16 BattleUnitWeaponAnimationsIsaac[] ALIGNED(4) = {
     [WEAPON_KIND_LONG_SWORD]  = SPRITE_WEAPON_ISAAC_SWORD,
     [WEAPON_KIND_LIGHT_BLADE] = SPRITE_WEAPON_ISAAC_LIGHT_BLADE,
@@ -96,7 +97,9 @@ const Uint16 BattleUnitWeaponAnimationsPiers[] = {
     [WEAPON_KIND_NONE]        = SPRITE_WEAPON_PIERS_SWORD,
 };
 
-// Where the party's places stand, x and y pixel pairs from the battlefield's centre, a 0, 0 pair after each layout; only the unused btPlacementGetStepPair reads it.
+// Spots on the battlefield, x and y pixels from its centre, each layout ended by a 0, 0 pair: the
+// party's four, the same four again, then six in the enemies' column (ENEMY_COLUMN_X). Only the
+// unused btPlacementGetStepPair reads it, by party place.
 const Sint8 BattlePlacementSpots[] = {
     80, 48,
     80, 16,
@@ -127,8 +130,10 @@ const FIXED BattleCameraCommandMatrix[] = {
 };
 // clang-format on
 
-// The same in both games: each a percent by the target's distance from the unit aimed at
-// (battle_targeting.c). The chance an effect lands.
+// How an ability weakens away from the unit aimed at, the same in both games: each a percent by
+// the target's distance from it (battle_targeting.c).
+
+// The chance an effect lands.
 Uint8        RangeFalloffEffectChance[]       = {100, 60, 30, 30, 30, 30};
 // The PP an effect drains.
 Sint32       RangeFalloffPpLoss[]             = {100, 50, 30, 10, 10, 10};

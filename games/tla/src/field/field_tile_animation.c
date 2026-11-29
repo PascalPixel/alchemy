@@ -16,7 +16,7 @@
 // 16-colour ones in char block 1.
 #define TILESET_ANIM_WIDE_TILE_BYTES       (TILE_SIZE_4BPP * 2)
 
-// Marker command and flags.
+// Marker command and flags; a marker comes before an animation's script.
 #define TILESET_ANIM_MARKER                0xfd00 // low four bits: the animation it starts
 #define TILESET_ANIM_MARKER_PAUSED         0x80   // a marker's bit: start it paused
 #define TILESET_ANIM_MARKER_ANIMATION_MASK 0xf    // a marker's animation
@@ -39,8 +39,8 @@
 #define WORLD_MAP_COLLISION_TILE_BYTES     8
 #define WORLD_MAP_COLLISION_TILES          256
 
-// The last collision the flying ship crosses once it is up (fdWorldMapIsFlyable): past it, the
-// forest and the ground after it stop it, all but 10.
+// The last world map collision the flying ship crosses once it is up, counting on from the sea and
+// the shallows (fdWorldMapIsFlyable); of the collisions after it, only 10 lets it over.
 #define WORLD_MAP_COLLISION_FLYABLE_LAST   8
 
 // The ticks a world map graphics set takes to reload, one step a tick, counted down from this: its
@@ -81,8 +81,7 @@ void fdWorldMapPreloadCurrentTileBlock(void)
         {
             for (column = 0; column <= 1; column++)
             {
-                tile = (((firstQuarterY + row) & (WORLD_MAP_TILES_ACROSS - 1)) << 5)
-                     + ((firstQuarterX + column) & (WORLD_MAP_TILES_ACROSS - 1));
+                tile  = WORLD_MAP_TILE_INDEX(firstQuarterX + column, firstQuarterY + row);
                 tile  = perspective->tileIds[tile];
                 tile += layer * WORLD_MAP_LAYER_TILES;
                 if (fdWorldMapWriteLayerMetatileTile(
@@ -623,15 +622,16 @@ void fdPaletteCycleStep(void)
     }
 }
 
-// The encounter regions the world map is tinted in, and their tints in BLDY's sixteenths: one
-// brightened, one darkened until the Gabomba ceremony ends.
-#define TINT_BRIGHT_REGION 9
-#define TINT_BRIGHT        12
-#define TINT_DARK_REGION   18
-#define TINT_DARK          6
+// The encounter regions the world map is tinted in (WORLD_MAP_ENCOUNTER_REGION), and their tints in
+// BLDY's sixteenths: the Sea of Time brightened, and the land around Kibombo darkened until the
+// Gabomba ceremony ends.
+#define TINT_SEA_OF_TIME_REGION 9
+#define TINT_BRIGHT             12
+#define TINT_KIBOMBO_REGION     18
+#define TINT_DARK               6
 
-// Tints the world map for the encounter region under the party, any region but TINT_BRIGHT_REGION
-// and TINT_DARK_REGION clearing the tint. Gradually, the tint moves one step every 16 ticks; at
+// Tints the world map for the encounter region under the party, any region but the Sea of Time's
+// and Kibombo's clearing the tint. Gradually, the tint moves one step every 16 ticks; at
 // once, it jumps there. While a menu is open the tint stays as it is.
 void fdWorldMapUpdateRegionTint(Sint32 region, Sint32 gradual)
 {
@@ -640,9 +640,9 @@ void fdWorldMapUpdateRegionTint(Sint32 region, Sint32 gradual)
     if (perspective->tintRegion != region)
     {
         perspective->tintRegion = region;
-        if (region == TINT_BRIGHT_REGION)
+        if (region == TINT_SEA_OF_TIME_REGION)
             perspective->tintTarget = TINT_BRIGHT;
-        else if (region == TINT_DARK_REGION && !syGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
+        else if (region == TINT_KIBOMBO_REGION && !syGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
             perspective->tintTarget = -TINT_DARK;
         else
             perspective->tintTarget = 0;

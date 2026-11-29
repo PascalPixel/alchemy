@@ -1,10 +1,9 @@
 #ifndef ALCHEMY_FLAG_CALL_H
 #define ALCHEMY_FLAG_CALL_H
 
-// The flag tests and changes Izumo and the World Map's placed actors make through small inlines of
-// their own, where the rest call script.h's fdScriptGetFlag, fdScriptSetFlag and fdScriptClearFlag:
-// written through those, Izumo's stone and its guards and scWorldMapUpdatePlacedActors compile
-// otherwise.
+// The game flag tests and changes that Izumo's stone and its guards and the World Map's placed
+// actors (scWorldMapUpdatePlacedActors) make through small inlines of their own; the other scenes
+// call script.h's fdScriptGetFlag, fdScriptSetFlag and fdScriptClearFlag.
 
 #include "types.h"
 #include "system.h"
@@ -20,8 +19,7 @@ static inline Sint32 fdFlagIsSet(Sint32 flag)
     return syGameFlagGet(flag);
 }
 
-// Sets a game flag. The scenes and the field call it for no result, though the function returns the
-// flag's old state: the ROM's callers are compiled against this form.
+// Sets a game flag. Its callers here take no result, though it returns the flag's old state.
 void               syGameFlagSet(Sint32 flag);
 
 static inline void fdFlagSet(Sint32 flag)

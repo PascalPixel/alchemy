@@ -1,10 +1,12 @@
-// Death Plunge. Part of battle_effect.c.
+// Death Plunge and Death Leap, the user's leap at a foe. Part of battle_effect.c.
 
 #define DEATH_PLUNGE_TICKS           96
 // The plunge strikes: the target flashes, the user flashes and the damage shows.
 #define DEATH_PLUNGE_STRIKE_TICK     54
 // Both land the right way up, and Death Leap's rings start to fade.
 #define DEATH_PLUNGE_LAND_TICK       64
+// Two ticks after the strike the ring of flashes, or Death Leap's bursts and rings, start.
+#define DEATH_PLUNGE_BURST_TICK      56
 // How far toward the target the user runs, in hundredths of the way.
 #define DEATH_PLUNGE_RUN_PERCENT     90
 // The flashes thrown in a ring after the strike.
@@ -17,16 +19,15 @@
 #define DEATH_LEAP_BURSTS            16
 #define DEATH_LEAP_BURST_TICKS       (6 * 4)
 // Death Leap's two rings of light, FireRingTexture a quarter turn apart, swell from a quarter of
-// their size by an eighth a tick (toFIXED(1) >> (16
-// - DEATH_LEAP_RING_GROWTH_SHIFT)) and fade DEATH_LEAP_RING_FADE a tick from
-//   DEATH_PLUNGE_LAND_TICK.
+// their size by an eighth a tick (one shifted left by DEATH_LEAP_RING_GROWTH_SHIFT is an eighth of
+// toFIXED(1)) and fade DEATH_LEAP_RING_FADE levels a tick from DEATH_PLUNGE_LAND_TICK.
 #define DEATH_LEAP_RINGS             2
 #define DEATH_LEAP_RING_GROWTH_SHIFT 13
 #define DEATH_LEAP_RING_FADE         4
 
 // The user runs at the first target, both leap and turn upside down, and on the hit they bounce
-// apart while a ball of fire swells over them. Death Leap draws in violet: bursts fly up from the
-// target and two rings of light swell over it.
+// apart in a white flash while a ring of flashes swells into a ball of fire over them. Death Leap
+// draws in violet: bursts fly up from the target and two rings of light swell over it.
 //
 // Abilities: Death Plunge, Death Leap.
 void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
@@ -151,7 +152,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                         screen.y - 16,
                         FLASH_BURST_WIDTH,
                         FLASH_BURST_HEIGHT);
-            if (frame >= 56 && frame <= 67)
+            if (frame >= DEATH_PLUNGE_BURST_TICK && frame <= 67)
             {
                 for (i = 0; i != DEATH_PLUNGE_RING_FLASHES; i++)
                 {
@@ -160,7 +161,9 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                     Sint32 ry    = (FIXEDtoINT(syCos(angle) * (frame - 46) * 2)) - frame + 100;
 
                     draw[0](canvas,
-                            state->sheet + (frame - 56) / 2 * PICTURE_BYTES(FLASH_BURST),
+                            state->sheet
+                                + (frame - DEATH_PLUNGE_BURST_TICK) / 2
+                                      * PICTURE_BYTES(FLASH_BURST),
                             rx - FLASH_BURST_WIDTH / 2,
                             ry,
                             FLASH_BURST_WIDTH,
@@ -168,10 +171,10 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        else if (frame > 55)
+        else if (frame >= DEATH_PLUNGE_BURST_TICK)
         {
             // The bursts fly from the target.
-            if (frame == 56)
+            if (frame == DEATH_PLUNGE_BURST_TICK)
             {
                 burst = state->particles;
                 for (i = 0; i != DEATH_LEAP_BURST_SLOTS; i++)
@@ -209,12 +212,13 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
 
         if (args->variant == EFFECT_VARIANT_STRONGER)
         {
-            // The rings swell from tick 56.
+            // The rings swell from DEATH_PLUNGE_BURST_TICK.
             vertices = syHeapAllocateEWRAM(512);
             model    = btRenderAllocateModelList(1);
-            if (frame > 55)
+            if (frame >= DEATH_PLUNGE_BURST_TICK)
             {
-                FIXED  scale = ((frame - 56) << DEATH_LEAP_RING_GROWTH_SHIFT) + toFIXED(1) / 4;
+                FIXED scale = ((frame - DEATH_PLUNGE_BURST_TICK) << DEATH_LEAP_RING_GROWTH_SHIFT)
+                            + toFIXED(1) / 4;
                 Sint32 shade = 0;
 
                 if (frame >= DEATH_PLUNGE_LAND_TICK)
@@ -269,7 +273,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             sySoundPlayStub(SE_WHOOSH);
         if (frame == 0)
             state->shakeFrame = 6;
-        if (frame == 53)
+        if (frame == DEATH_PLUNGE_STRIKE_TICK - 1)
             state->shakeFrame = 6;
         btCameraShake(16, 16);
         EFFECT_PRESENT_CANVAS(state);
@@ -281,6 +285,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
 #undef DEATH_PLUNGE_TICKS
 #undef DEATH_PLUNGE_STRIKE_TICK
 #undef DEATH_PLUNGE_LAND_TICK
+#undef DEATH_PLUNGE_BURST_TICK
 #undef DEATH_PLUNGE_RUN_PERCENT
 #undef DEATH_PLUNGE_RING_FLASHES
 #undef DEATH_LEAP_BURST_SLOTS

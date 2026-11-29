@@ -2,6 +2,13 @@
 
 #include "field/curve.h"
 
+// How the ground at a point stands to a height (fdMapGridCheckCollisionAt): level enough to walk
+// on, rising more than 8 pixels above it, falling more than 12 below it, or a wall.
+#define GROUND_LEVEL 0
+#define GROUND_RISES 1
+#define GROUND_DROPS -1
+#define GROUND_WALL  2
+
 // The ground height functions (MapGridTerrainHeightFunctions): each takes a metatile's height
 // samples after its kind byte and a pixel (x, y) within the 16x16 metatile, and returns the ground
 // height there in 16.16 pixels.
@@ -378,8 +385,7 @@ Sint32 fdMapGridGetMetatileHeight(FIXED x, FIXED z, Sint32 layer)
     return fdMapGridGetTerrainHeight(layer, x, z) >> CURVE_VALUE_SHIFT;
 }
 
-// As fdMapGridGetTerrainKindAt: the ROM keeps two functions with this body, each with callers of
-// its own (the scenes' overlays import only this one).
+// As fdMapGridGetTerrainKindAt, under the name the scenes' overlays import.
 Sint32 fdMapGridGetTerrainKind(Sint32 layer, Sint32 x, Sint32 z)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
@@ -455,10 +461,9 @@ FIXED fdMapGridGetTerrainHeightAbove(FIXED px, FIXED pz, Sint32 layer, FIXED bas
     return fdMapGridGetShapeHeight(code, x, z) - base;
 }
 
-// How the ground at (px, pz) (16.16 pixels) on the given layer stands to height: 2 on a wall, 1
-// when the ground rises more than 8 pixels above it, -1 when it falls more than 12 below, else 0. A
-// layer past 2 reads the metatile buffer and shape grid. With no map, or on the World Map, every
-// point is level (0).
+// How the ground at (px, pz) (16.16 pixels) on the given layer stands to height: GROUND_WALL,
+// GROUND_RISES, GROUND_DROPS or GROUND_LEVEL. A layer past 2 reads the metatile buffer and shape
+// grid. With no map, or on the World Map, every point is level.
 Sint32 fdMapGridCheckCollisionAt(FIXED px, FIXED pz, Sint32 layer, Sint32 height)
 {
     Sint32       x     = FIXEDtoINT(px);
@@ -472,9 +477,9 @@ Sint32 fdMapGridCheckCollisionAt(FIXED px, FIXED pz, Sint32 layer, Sint32 height
     Sint32       rise;
 
     if (map == NULL)
-        return 0;
+        return GROUND_LEVEL;
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
-        return 0;
+        return GROUND_LEVEL;
     if (layer <= 2)
     {
         metatiles = (Uint8 *)map->layers[layer].metatiles;
@@ -489,14 +494,14 @@ Sint32 fdMapGridCheckCollisionAt(FIXED px, FIXED pz, Sint32 layer, Sint32 height
     metatiles += index * 4;
     shapes    += index;
     if (metatiles[2] == METATILE_BEHAVIOR_WALL)
-        return 2;
+        return GROUND_WALL;
     code = RamMapCollision + *shapes * 4;
     rise = fdMapGridGetShapeHeight(code, x, z) - height;
     if (rise > toFIXED(8))
-        return 1;
+        return GROUND_RISES;
     if (rise < -toFIXED(12))
-        return -1;
-    return 0;
+        return GROUND_DROPS;
+    return GROUND_LEVEL;
 }
 
 // As fdMapGridCheckCollisionAt for the point position (16.16 pixels, read as its whole-pixel
@@ -514,9 +519,9 @@ Sint32 fdMapGridCheckCollision(ACTOR *actor, POS *pos)
     Sint32       rise;
 
     if (map == NULL)
-        return 0;
+        return GROUND_LEVEL;
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
-        return 0;
+        return GROUND_LEVEL;
     if (actor->layer <= 2)
     {
         metatiles = (Uint8 *)map->layers[actor->layer].metatiles;
@@ -531,18 +536,18 @@ Sint32 fdMapGridCheckCollision(ACTOR *actor, POS *pos)
     metatiles += index * 4;
     shapes    += index;
     if (metatiles[2] == METATILE_BEHAVIOR_WALL)
-        return 2;
+        return GROUND_WALL;
     code = RamMapCollision + *shapes * 4;
     rise = fdMapGridGetShapeHeight(code, x, z) - actor->groundHeight;
     if (rise > toFIXED(8))
-        return 1;
+        return GROUND_RISES;
     if (rise < -toFIXED(12))
-        return -1;
-    return 0;
+        return GROUND_DROPS;
+    return GROUND_LEVEL;
 }
 
-// As fdMapGridCheckCollision, against the actor's height and with no -1: 2 on a wall, 1 when the
-// ground rises more than 8 pixels above it, else 0.
+// As fdMapGridCheckCollision, against the actor's height and never GROUND_DROPS: the ground the
+// hovering leader (SC_HOVER) cannot float over.
 Sint32 fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos)
 {
     Sint32       x     = ((FIELD_COORDINATE *)&pos->x)->part[0].integer;
@@ -555,9 +560,9 @@ Sint32 fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos)
     Sint32       index;
 
     if (map == NULL)
-        return 0;
+        return GROUND_LEVEL;
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
-        return 0;
+        return GROUND_LEVEL;
     if (actor->layer <= 2)
     {
         metatiles = (Uint8 *)map->layers[actor->layer].metatiles;
@@ -572,11 +577,11 @@ Sint32 fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos)
     metatiles += index * 4;
     shapes    += index;
     if (metatiles[2] == METATILE_BEHAVIOR_WALL)
-        return 2;
+        return GROUND_WALL;
     code = RamMapCollision + *shapes * 4;
     if (fdMapGridGetShapeHeight(code, x, z) - actor->y.fixed > toFIXED(8))
-        return 1;
-    return 0;
+        return GROUND_RISES;
+    return GROUND_LEVEL;
 }
 
 // Returns -1 when the metatile under position (its x, and z less its height) in the overhead layer

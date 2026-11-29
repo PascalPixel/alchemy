@@ -6,6 +6,9 @@
 
 #include "sounds.h"
 
+// The heading of each direction-pad combination, -1 for none (facing.c).
+extern const Sint16 WorldMapKeyHeadings[16];
+
 // The actor script commands' limits, angles and distances.
 enum
 {
@@ -396,11 +399,11 @@ Sint32 fdActorScriptTestFlag(ACTOR *interpreter)
 // SC_FLAG_ON(f): tests game flag f, then sets it.
 Sint32 fdActorScriptSetFlagAndTest(ACTOR *interpreter)
 {
-    Sint32 value;
+    Sint32 flag;
 
-    value                        = interpreter->script[interpreter->scriptCursor + 1];
-    interpreter->conditionResult = syGameFlagGet(value);
-    syGameFlagSet(value);
+    flag                         = interpreter->script[interpreter->scriptCursor + 1];
+    interpreter->conditionResult = syGameFlagGet(flag);
+    syGameFlagSet(flag);
     interpreter->scriptCursor += 2;
     return 1;
 }
@@ -408,11 +411,11 @@ Sint32 fdActorScriptSetFlagAndTest(ACTOR *interpreter)
 // SC_FLAG_OFF(f): tests game flag f, then clears it.
 Sint32 fdActorScriptClearFlagAndTest(ACTOR *interpreter)
 {
-    Sint32 value;
+    Sint32 flag;
 
-    value                        = interpreter->script[interpreter->scriptCursor + 1];
-    interpreter->conditionResult = syGameFlagGet(value);
-    syGameFlagClear(value);
+    flag                         = interpreter->script[interpreter->scriptCursor + 1];
+    interpreter->conditionResult = syGameFlagGet(flag);
+    syGameFlagClear(flag);
     interpreter->scriptCursor += 2;
     return 1;
 }
@@ -420,14 +423,14 @@ Sint32 fdActorScriptClearFlagAndTest(ACTOR *interpreter)
 // SC_FLAG_REV(f): tests game flag f, then flips it.
 Sint32 fdActorScriptToggleFlagAndTest(ACTOR *interpreter)
 {
-    Sint32 value;
+    Sint32 flag;
 
-    value                        = interpreter->script[interpreter->scriptCursor + 1];
-    interpreter->conditionResult = syGameFlagGet(value);
+    flag                         = interpreter->script[interpreter->scriptCursor + 1];
+    interpreter->conditionResult = syGameFlagGet(flag);
     if (interpreter->conditionResult == 1)
-        syGameFlagClear(value);
+        syGameFlagClear(flag);
     else
-        syGameFlagSet(value);
+        syGameFlagSet(flag);
     interpreter->scriptCursor += 2;
     return 1;
 }
@@ -471,9 +474,9 @@ Sint32 fdActorScriptPlaySoundInView(ACTOR *interpreter)
     return 1;
 }
 
-// Returns -1 when an actor at position values would overlap a solid actor, each radius less 2
+// Returns -1 when an actor at pos would overlap a solid actor, each radius less 2
 // pixels; otherwise 0.
-Sint32 fdActorScriptCheckOverlap(ACTOR *actor, Sint32 *values)
+Sint32 fdActorScriptCheckOverlap(ACTOR *actor, Sint32 *pos)
 {
     Sint32 actorIndex;
     ACTOR *candidate = ((ACTOR *)RamHeapSlots->actors);
@@ -484,7 +487,7 @@ Sint32 fdActorScriptCheckOverlap(ACTOR *actor, Sint32 *values)
             && candidate != actor)
         {
             if (fdCheckSpheresOverlap(
-                    &candidate->x.fixed, candidate->radius - 2, values, actor->radius - 2)
+                    &candidate->x.fixed, candidate->radius - 2, pos, actor->radius - 2)
                 >= 0)
                 return -1;
         }
@@ -492,9 +495,9 @@ Sint32 fdActorScriptCheckOverlap(ACTOR *actor, Sint32 *values)
     return 0;
 }
 
-// Returns the first solid actor that an actor at position values would overlap, as
+// Returns the first solid actor that an actor at pos would overlap, as
 // fdActorScriptCheckOverlap tests, or NULL.
-ACTOR *fdActorScriptFindOverlappingActor(ACTOR *actor, Sint32 *values)
+ACTOR *fdActorScriptFindOverlappingActor(ACTOR *actor, Sint32 *pos)
 {
     Sint32 actorIndex;
     ACTOR *candidate = ((ACTOR *)RamHeapSlots->actors);
@@ -505,7 +508,7 @@ ACTOR *fdActorScriptFindOverlappingActor(ACTOR *actor, Sint32 *values)
             && candidate != actor)
         {
             if (fdCheckSpheresOverlap(
-                    &candidate->x.fixed, candidate->radius - 2, values, actor->radius - 2)
+                    &candidate->x.fixed, candidate->radius - 2, pos, actor->radius - 2)
                 >= 0)
                 return candidate;
         }
@@ -579,7 +582,6 @@ Sint32 fdActorScriptSetMoveTargetXZ(ACTOR *actor)
 // SC_MOVE_BY(x, y, z): sends the actor towards its position plus (x, y, z).
 Sint32 fdActorScriptApplyRelativePos(ACTOR *actor)
 {
-
     Uint8  *commandBytes = (Uint8 *)(actor->script + actor->scriptCursor);
     Sint32 *arguments    = (Sint32 *)(commandBytes + 4);
     Sint32  deltaX       = *arguments++;
@@ -595,7 +597,6 @@ Sint32 fdActorScriptApplyRelativePos(ACTOR *actor)
 // SC_FACE_WATCHED: turns the actor to face its watched actor, on the ground plane (x and z).
 Sint32 fdActorScriptStoreAngleToWatchedActor(ACTOR *actor)
 {
-
     ACTOR *target;
 
     target        = (ACTOR *)actor->watchedActor;
@@ -607,7 +608,6 @@ Sint32 fdActorScriptStoreAngleToWatchedActor(ACTOR *actor)
 // SC_MOVE_TO_WATCHED: sends the actor towards its watched actor.
 Sint32 fdActorScriptApplyWatchedActorPos(ACTOR *actor)
 {
-
     ACTOR *target;
 
     target = (ACTOR *)actor->watchedActor;
@@ -620,7 +620,6 @@ Sint32 fdActorScriptApplyWatchedActorPos(ACTOR *actor)
 // the operands are skipped unread.
 Sint32 fdActorScriptApplyLocalOffsetPos(ACTOR *actor)
 {
-
     Sint32 localOffset[3];
 
     // BUG: offset is never set, so the target is the position plus whatever the stack held.
@@ -1213,9 +1212,7 @@ SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSteeringFlags, steeringFla
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrComparePaused, paused, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareRepeatCount, repeatCount, Uint8)
 
-// Work value SW_WAIT: sets, adds to or compares the wait counter.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareWait, wait, Sint16)
-
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareTimer, timer, Sint16)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareUserValue, userValue, Sint16)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareWatchedActor, watchedActor)
@@ -1269,12 +1266,9 @@ UNUSED void fdActorSetUpdate(ACTOR *actor, void (*update)(void))
         actor->update = update;
 }
 
-// The heading of each direction-pad combination, -1 for none.
-extern const Sint16 WorldMapKeyHeadings[16];
-
 // SC_HOVER: the leader hovering (the Hover Psynergy), moved by the direction pad over what lies
 // below.
-Bool                fdActorUpdateHoverControl(ACTOR *actor)
+Bool fdActorUpdateHoverControl(ACTOR *actor)
 {
     POS    pos;
     POS    testPos;

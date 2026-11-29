@@ -1,14 +1,16 @@
 #ifndef ALCHEMY_CYCLE_PICTURES_H
 #define ALCHEMY_CYCLE_PICTURES_H
 
-// A sprite that steps through its pictures and colour modes.
+// The field sprite scActorCyclePictures (scene/shared/actor_cycle_pictures.c) flashes white as an
+// actor gathers power: Lunpa before he charges the door in Lemuria, and the leader as Hover wakes
+// Jupiter Lighthouse.
 
 #include "types.h"
 
 struct SPR_ANIMATION;
 
-// A field sprite (FIELD_SPR) as the scenes that cycle its pictures read it: its rotation, the flag
-// that redraws it, its sprite flags and its animation.
+// A field sprite (FIELD_SPR) a byte at a time, with what the flash sets named: the flag that
+// redraws it, its sprite flags and its animation, whose colour mode turns white and back.
 typedef struct ANIMATED_SPR
 {
     Uint8                 link[4];

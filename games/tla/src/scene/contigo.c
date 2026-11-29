@@ -23,6 +23,7 @@
 #include "graphics/palette_buffers.h"
 #include "edition.h"
 #include "shop/shop.h"
+#include "window/screens.h"
 
 // Force has freed Shine from the tree stump it was stuck in.
 #define FLAG_SHINE_FREED           0x9e7
@@ -255,7 +256,8 @@ typedef enum CONTIGO_GEOGLYPH_ACTOR_ID
     ACTOR_MAN_ON_HAMMET,
     // The sign with a translation of the characters carved into the wall.
     ACTOR_SIGN,
-    // The wings' parts lying about: three ticks, five metal feathers and seven loose pieces.
+    // The wings' parts lying about: three wooden frames, five metal feathers and seven loose
+    // pieces.
     ACTOR_WING_FRAME_A,
     ACTOR_WING_FRAME_B,
     ACTOR_WING_FRAME_C,
@@ -278,7 +280,7 @@ typedef enum CONTIGO_GEOGLYPH_ACTOR_ID
 
 struct ACTOR;
 
-void scContigoOfferLuckyWheels(Sint32 mode);
+void scContigoOfferLuckyWheels(Sint32 returning);
 void scContigoOpenSanctumDoor(Sint32 srcX, Sint32 srcY, Sint32 doorX, Sint32 doorY);
 
 #include "scene/scene.h"
@@ -387,6 +389,17 @@ void scContigoFreedDjinniJoinsParty(void)
 #include "shared/position_distance.c"
 #include "shared/actor_is_facing_near.c"
 
+// The two children walking round the middle of the village keep, in their scene counter, which of
+// them each is, so that each looks out for the other, and in their scene byte whether one is being
+// talked to.
+enum
+{
+    CHILD_GIRL      = 0,
+    CHILD_BOY       = 1,
+    CHILD_WALKING   = 0,
+    CHILD_TALKED_TO = 1
+};
+
 // The update of the two children walking round the middle of the village: each stands while it is
 // talked to, while Mind Read shows its thoughts, or while it faces the other child or the leader
 // close by, and walks on otherwise or once the leader is right by it.
@@ -408,12 +421,12 @@ Sint32 scContigoPauseWhenFaced(ACTOR *self)
         if ((Sint8)effect->msgShown != 0)
             goto stand;
     }
-    if (self->sceneByte == 1)
+    if (self->sceneByte == CHILD_TALKED_TO)
         goto stand;
     other = fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (scPosDistance(&self->x.fixed, &other->x.fixed) <= CHILD_WALKS_ON_RANGE)
         goto walk;
-    if (self->sceneCount == 1)
+    if (self->sceneCount == CHILD_BOY)
         other = fdActorGetById(ACTOR_GIRL_ON_THE_SHIP);
     else
         other = fdActorGetById(ACTOR_BOY_DOUBTING_THE_LEGENDS);
@@ -1021,7 +1034,7 @@ void scContigoTalkToDoubtingBoy(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    actor->sceneByte = 1;
+    actor->sceneByte = CHILD_TALKED_TO;
     if (state->psynergy == 0)
     {
         fdActorFaceActorById(ACTOR_BOY_DOUBTING_THE_LEGENDS, MainRoutineStateWork.leaderActorId, 0);
@@ -1050,7 +1063,7 @@ void scContigoTalkToDoubtingBoy(void)
     fdScriptShowMessageAndWait(ACTOR_BOY_DOUBTING_THE_LEGENDS, 0);
     if (state->psynergy == 0)
         actor->facing = angle;
-    actor->sceneByte = 0;
+    actor->sceneByte = CHILD_WALKING;
     fdScriptEnd();
 }
 
@@ -1065,7 +1078,7 @@ void scContigoTalkAboutTheShip(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    actor->sceneByte = 1;
+    actor->sceneByte = CHILD_TALKED_TO;
     if (event->psynergy == 0)
     {
         fdActorFaceActorById(ACTOR_GIRL_ON_THE_SHIP, MainRoutineStateWork.leaderActorId, 0);
@@ -1088,7 +1101,7 @@ void scContigoTalkAboutTheShip(void)
     fdScriptShowMessageAndWait(ACTOR_GIRL_ON_THE_SHIP, 0);
     if (event->psynergy == 0)
         actor->facing = angle;
-    actor->sceneByte = 0;
+    actor->sceneByte = CHILD_WALKING;
     fdScriptEnd();
 }
 
@@ -1337,7 +1350,7 @@ void scContigoForceFreesDjinni(void)
                            &options);
     }
     fdActorSetSpriteColor(fdActorGetById(ACTOR_SHINE), SPRITE_COLOR_NORMAL);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_SHINE), 1);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_SHINE), SPRITE_FLAG_SHADOW);
     fdActorSetSpeed(ACTOR_SHINE, 3);
     actor->velocityY = toFIXED(12);
     fdActorMoveToAndWait(ACTOR_SHINE, 40, 680);
@@ -1372,7 +1385,7 @@ void scContigoLockDoors(void)
     fdMapCopyMetatileAttributeRect(0, 32, 1, 1, 16, 57);
 }
 
-// Lays a tick or feather of the wings flat on the ground, drawn behind.
+// Lays a frame or feather of the wings flat on the ground, drawn behind.
 void scContigoPlaceWingPart(Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
@@ -1384,7 +1397,7 @@ void scContigoPlaceWingPart(Sint32 id)
     actor->y.fixed         = toFIXED(64);
 }
 
-// Lays out the wings' parts by the geoglyph: each tick and feather shows its own piece and lies
+// Lays out the wings' parts by the geoglyph: each frame and feather shows its own piece and lies
 // flat, and the loose parts block the way.
 void scContigoSetUpWingParts(void)
 {
@@ -1424,15 +1437,15 @@ void scContigoSetUpWingParts(void)
 }
 
 // The Lucky Wheels attendant asks whether Felix will use his game tickets, warns when the party has
-// little room for prizes, and sends it to the slot machine; `spoken` is nonzero as the party comes
+// little room for prizes, and sends it to the slot machine; returning is nonzero as the party comes
 // back from a game, when she asks only whether to keep playing.
-void scContigoOfferLuckyWheels(Sint32 spoken)
+void scContigoOfferLuckyWheels(Sint32 returning)
 {
     Sint32 tickets = gmPartyInventoryCountItem(ITEM_GAME_TICKET);
     Sint32 room;
 
     fdActorTableSnapshot();
-    if (spoken == 0)
+    if (returning == 0)
     {
         Sint32 msg = (Sint32)MsgContigoStepRightUpAndTry;
 
@@ -1449,7 +1462,7 @@ void scContigoOfferLuckyWheels(Sint32 spoken)
         mnMessageArgumentPush(tickets, MESSAGE_ARGUMENT_NUMBER);
         // "You have ... game ticket, Felix. Would you like to use these tickets?"
         fdMessageShowAtActor(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
-        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 1)
+        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == NO)
         {
             // "The rules are listed on the sign. Take a look, take a look."
             fdScriptShowMessageAndWait(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
@@ -1469,7 +1482,7 @@ void scContigoOfferLuckyWheels(Sint32 spoken)
             fdMessageShowAtActor(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
         }
         if (room <= 6
-            && fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 1)
+            && fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == NO)
         {
             fdScriptSetMessageId((Sint32)MsgContigoThenGetRidOfSome);
             // "Then get rid of some items and come again."
@@ -1489,7 +1502,7 @@ void scContigoOfferLuckyWheels(Sint32 spoken)
         fdScriptSetMessageId((Sint32)MsgContigoTooBadWouldYouLike);
         // "Too bad... Would you like to use your tickets to keep playing?"
         fdMessageShowAtActor(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
-        if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
+        if (fdScriptAskYesNoWithActorAnimation(0, 0) == NO)
         {
             fdScriptSetMessageId((Sint32)MsgContigoComeAgain);
             // "Come again!"
@@ -1558,7 +1571,7 @@ void scContigoOfferLuckyDice(void)
     // "Hey, buddy, wanna try yer luck at the dice? It's coin to play." Yes: "OK! Then take the
     // dice." No: "No? Oh, well. Who's next?"
     fdMessageShowAtActor(ACTOR_LUCKY_DICE_ATTENDANT, 0);
-    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == YES)
     {
         *(Sint32 *)SceneStateWork = MainRoutineStateWork.coins;
         // FAKEMATCH(dead): tests of the coins, never above COIN_MAX, around a
@@ -1608,7 +1621,7 @@ void scContigoOfferSuperLuckyDice(void)
     // "Welcome, welcome, step right up! Care for a round of Super Lucky Dice?" Yes: "OK, then let
     // 'em roll!" No: "Oh really? That's a shame!"
     fdMessageShowAtActor(ACTOR_SUPER_LUCKY_DICE_ATTENDANT, 0);
-    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == YES)
     {
         *(Sint32 *)SceneStateWork = MainRoutineStateWork.coins;
         // FAKEMATCH(dead): tests of the coins, never above COIN_MAX, around a
@@ -1872,7 +1885,7 @@ void scContigoTheReunion(void)
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
     answer = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
-    if (answer == 0)
+    if (answer == YES)
     {
         fdActorWaitForAnimationChange(MainRoutineStateWork.leaderActorId);
         fdActorSetAnimationById(ACTOR_IVAN, ANIM_NOD);
@@ -1952,7 +1965,7 @@ void scContigoTheReunion(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
     answer = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
-    if (answer == 0)
+    if (answer == YES)
     {
         fdActorWaitForAnimationChange(MainRoutineStateWork.leaderActorId);
         fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -2200,7 +2213,7 @@ void scContigoTheReunion(void)
     // "Aren't you happy?"
     fdMessageShowAtActor(ACTOR_JENNA, 0);
     fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == YES)
     {
         fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST);
         fdActorSetAnimationById(ACTOR_KRADEN, ANIM_NOD);
@@ -2423,7 +2436,7 @@ void          scContigoReturnToNewHome(void)
         fdMessageShowAtActor(ACTOR_KRADEN, 0);
         scFieldActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
-        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == YES)
         {
             fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_NORTHEAST);
             fdActorSetAnimationById(ACTOR_IVAN, ANIM_NOD);
@@ -2445,7 +2458,7 @@ void          scContigoReturnToNewHome(void)
         fdMessageShowAtActor(ACTOR_KRADEN, 0);
         scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTHWEST, 0);
-        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+        if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == YES)
         {
             fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHEAST);
             fdActorSetAnimationById(ACTOR_ISAAC, ANIM_NOD);
@@ -2558,8 +2571,8 @@ void scContigoInitVillage(void)
     ACTOR *actor = fdActorGetById(ACTOR_BOY_DOUBTING_THE_LEGENDS);
 
     sySetEvent(scContigoKeepPriorityWithLeader, EVENT_PASS_TICK);
-    actor->sceneCount = 1;
-    actor->sceneByte  = 0;
+    actor->sceneCount = CHILD_BOY;
+    actor->sceneByte  = CHILD_WALKING;
     actor->update     = scContigoPauseWhenFaced;
     if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0 && syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) == 0)
     {
@@ -2571,8 +2584,8 @@ void scContigoInitVillage(void)
     else
     {
         actor             = fdActorGetById(ACTOR_GIRL_ON_THE_SHIP);
-        actor->sceneCount = 0;
-        actor->sceneByte  = 0;
+        actor->sceneCount = CHILD_GIRL;
+        actor->sceneByte  = CHILD_WALKING;
         actor->update     = scContigoPauseWhenFaced;
     }
     if (syGameFlagGet(FLAG_SHINE_FREED) != 0 && syGameFlagGet(FLAG_SHINE_CAUGHT) == 0)
@@ -2796,6 +2809,8 @@ void scContigoInitLuckyDice(void)
                     fdScriptShowMessageAndWait(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
                     fdItemDisplayShowItem(item, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
                     fdPartyInventoryGiveItem(item, 0);
+                    // XXX: turns actor 0, Isaac, north after each prize, as if he led the party;
+                    // is the leader meant? A recording of Lucky Wheels prizes would settle it.
                     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
                 }
             }
@@ -2807,6 +2822,13 @@ void scContigoInitLuckyDice(void)
         fdScriptEnd();
     }
 }
+
+// The sparkle's scene counter: rings still starting, or ending once both pairs have risen.
+enum
+{
+    SPARKLE_RISING = 0,
+    SPARKLE_ENDING = 1
+};
 
 // The sparkle's update, played over Hamma as she speaks of Mars Lighthouse in the reunion: two
 // pairs of white half-rings rise around her, a pair starting every 16 ticks, until both have
@@ -2824,7 +2846,7 @@ void scContigoRaiseSparkle(ACTOR *actor)
     if (*count & 1)
         fdActorSetSpriteColorMode(
             actor, (Uint8)((Uint32)((COUNTER_BITS *)count)->rest % (SPRITE_COLOR_BRG + 1)));
-    if (actor->sceneCount == 0)
+    if (actor->sceneCount == SPARKLE_RISING)
     {
         if ((*count & (RING_INTERVAL - 1)) == 0)
         {
@@ -2833,7 +2855,7 @@ void scContigoRaiseSparkle(ACTOR *actor)
             state->nextPair                 ^= 1;
         }
     }
-    else if (actor->sceneCount == 1)
+    else if (actor->sceneCount == SPARKLE_ENDING)
     {
         if (state->heights[0] >= RING_CLIMB && state->heights[1] >= RING_CLIMB)
         {
@@ -2899,7 +2921,7 @@ void scContigoStartSparkle(ACTOR *actor, SPARKLE_STATE *state)
     state->heights[0]   = RING_NOT_STARTED;
     state->heights[1]   = RING_NOT_STARTED;
     state->actor        = actor;
-    actor->sceneCount   = 0;
+    actor->sceneCount   = SPARKLE_RISING;
     actor->sceneByte    = 0;
     actor->update       = scContigoRaiseSparkle;
     tile                = VramCacheEntries[state->vramEntry].offset >> 5;
@@ -2920,7 +2942,7 @@ void scContigoStartSparkle(ACTOR *actor, SPARKLE_STATE *state)
 // Ends the sparkle: its update finishes once both pairs have risen.
 void scContigoStopSparkle(ACTOR *actor)
 {
-    actor->sceneCount = 1;
+    actor->sceneCount = SPARKLE_ENDING;
 }
 
 // clang-format off
@@ -3040,7 +3062,8 @@ Uint32 ContigoKradenReunionScript[] = {
     SC_END,
 };
 
-// The end of the reunion: each walks to the leader and goes into him, as the two parties become one.
+// The end of the reunion: each walks to the leader and goes into him, as the two parties become
+// one.
 Uint32 ContigoJoinLeaderScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(160, 0, 382),
@@ -3056,7 +3079,8 @@ Uint32 ContigoJoinLeaderScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The old man on Hesperia shivering once the party has set out with the wings: "Brrr...Brrr... It's been really cold since the lighthouse beacon was lit!"
+// The old man on Hesperia shivering once the party has set out with the wings: "Brrr...Brrr...
+// It's been really cold since the lighthouse beacon was lit!"
 Sint32 ContigoShiverScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
@@ -3089,7 +3113,8 @@ Uint32 ContigoLeaderVisitsScript[] = {
     SC_END,
 };
 
-// The end of the visit to Hamma's new home: Ivan, Isaac and Kraden walk to the leader and go into him.
+// The end of the visit to Hamma's new home: Ivan, Isaac and Kraden walk to the leader and go
+// into him.
 Uint32 ContigoRejoinLeaderScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(132, 0, 359),
@@ -3101,7 +3126,8 @@ Uint32 ContigoRejoinLeaderScript[] = {
     SC_END,
 };
 
-// The worker wondering which part goes where looks from one part of the wings to another, and wonders (scContigoShowWorkerPuzzled).
+// The worker wondering which part goes where looks from one part of the wings to another, and
+// wonders (scContigoShowWorkerPuzzled).
 Sint32 ContigoPuzzledWorkerScript[] = {
     SC_SET(SW_FACING, FACING_WEST),
     SC_WAIT(120),

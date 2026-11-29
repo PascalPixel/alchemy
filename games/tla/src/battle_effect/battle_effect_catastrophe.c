@@ -147,6 +147,14 @@ typedef struct MESH_VERTEX
 #define CATASTROPHE_SEAL_TILT             18768
 #define CATASTROPHE_SEAL_SIDE_TILT        19712
 #define CATASTROPHE_SEAL_SCALE_MAX        140600
+// The pentagon swells by CATASTROPHE_SEAL_GROWTH a tick; its triangles fold up by
+// CATASTROPHE_SEAL_FOLD a tick from tick 580, and from tick 590 the swirl over it swells
+// CATASTROPHE_SWIRL_GROWTH a tick faster still.
+#define CATASTROPHE_SEAL_GROWTH           4424
+#define CATASTROPHE_SEAL_FOLD             1096
+#define CATASTROPHE_SWIRL_GROWTH          11060
+// The swirl and the rings of fire are drawn squashed to under half their height, as ellipses.
+#define CATASTROPHE_GROUND_FLATTEN        32000
 // The swirl over the seal rises this much a tick for its first CATASTROPHE_SWIRL_RISE_TICKS ticks.
 #define CATASTROPHE_SWIRL_RISE            120000
 #define CATASTROPHE_SWIRL_RISE_TICKS      7
@@ -183,6 +191,9 @@ typedef struct MESH_VERTEX
 // upright.
 #define CATASTROPHE_SWEEP_SCALE   (toFIXED(1) - 10000)
 #define CATASTROPHE_BAND_SCALE    274144
+// The claw slash over the band, about twice as wide and half as tall again.
+#define CATASTROPHE_SLASH_SCALE_X 135536
+#define CATASTROPHE_SLASH_SCALE_Y 105536
 // Act three opens CATASTROPHE_PAN pixels right of the battle and pans back at CATASTROPHE_PAN_SPEED
 // pixels a tick, slowing to a stop from tick 62.
 #define CATASTROPHE_PAN           1088
@@ -827,15 +838,15 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         // Forks of lightning flash in the sky, each fading over eight ticks.
         for (i = 0; i != 7; i++)
         {
-            Sint32 st = CatastropheForkStarts[i];
+            Sint32 start = CatastropheForkStarts[i];
 
-            if (frame >= st && frame < st + 8)
+            if (frame >= start && frame < start + 8)
             {
-                Sint32 c       = CatastropheForkPictures[i];
+                Sint32 picture = CatastropheForkPictures[i];
 
-                shade          = (st - frame) << 3;
+                shade          = (start - frame) << 3;
                 model->shade   = shade;
-                texture.pixels = state->sheet + c * PICTURE_BYTES(LIGHTNING_FORK);
+                texture.pixels = state->sheet + picture * PICTURE_BYTES(LIGHTNING_FORK);
                 syInitMatrix();
                 syTranslate(
                     INTtoFIXED(CatastropheForkX[i] - 48), INTtoFIXED(CatastropheForkY[i] - 44), 0);
@@ -1006,11 +1017,11 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 }
                 if (p->velocityX != -1)
                 {
-                    Sint32 cell    = p->velocityX;
+                    Sint32 picture = p->velocityX;
 
                     model->shade   = shade;
                     texture.pixels = state->sheet + CATASTROPHE_JAGGED_STREAKS
-                                   + cell * PICTURE_BYTES(JAGGED_STREAK);
+                                   + picture * PICTURE_BYTES(JAGGED_STREAK);
                     syInitMatrix();
                     {
                         Sint32 t = p->x / 8;
@@ -1091,18 +1102,18 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             model->shade = shade;
             for (i = 0; i != n; i++)
             {
-                PARTICLE *p4 = &state->particles[i];
+                PARTICLE *streak = &state->particles[i];
 
-                SET_POSITION(p4,
+                SET_POSITION(streak,
                              toFIXED(syRandom() % spread - spread / 2),
                              cameraZ + toFIXED(200),
                              (base + i) % 3 * PICTURE_BYTES(JAGGED_STREAK)
                                  + CATASTROPHE_JAGGED_STREAKS);
-                texture.pixels = state->sheet + p4->z;
+                texture.pixels = state->sheet + streak->z;
                 syInitMatrix();
-                syTranslate(toFIXED(1), p4->y, 0);
+                syTranslate(toFIXED(1), streak->y, 0);
                 syScale(sx, toFIXED(1), toFIXED(1) / 2);
-                syTranslate(p4->x, 0, 0);
+                syTranslate(streak->x, 0, 0);
                 syScale(toFIXED(1) / 2, toFIXED(2), toFIXED(1));
                 syRotZ(DEGtoANG(180));
                 btRenderTransformVertices(BattleEffectLongBeamCorners, verts, 4);
@@ -1136,7 +1147,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
 
             if ((Uint32)sealFrame <= 58)
             {
-                Sint32 s = sealFrame * 4424;
+                Sint32 s = sealFrame * CATASTROPHE_SEAL_GROWTH;
                 Sint32 a;
                 Sint32 b;
 
@@ -1177,7 +1188,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     syTranslate(0, -toFIXED(16), 0);
                     if (frame > 579)
                     {
-                        Sint32 v = (frame - 580) * 1096;
+                        Sint32 v = (frame - 580) * CATASTROPHE_SEAL_FOLD;
 
                         if (v > CATASTROPHE_SEAL_SIDE_TILT)
                         {
@@ -1191,7 +1202,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 }
                 if (frame > 589)
                 {
-                    s += (frame - 590) * 11060;
+                    s += (frame - 590) * CATASTROPHE_SWIRL_GROWTH;
                 }
                 if (s > 0 && frame <= 601)
                 {
@@ -1216,7 +1227,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                             syTranslate(0, v, 0);
                         }
                         syTranslate((span - drift) / 2 + toFIXED(5), cameraZ + toFIXED(220), 0);
-                        syScale(toFIXED(1), 32000, toFIXED(1));
+                        syScale(toFIXED(1), CATASTROPHE_GROUND_FLATTEN, toFIXED(1));
                         syRotZ(frame * (TRIG_TURN / 32));
                         syMatrixScaleUniform(s);
                         btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
@@ -1246,7 +1257,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 texture.logHeight = 7;
                 syInitMatrix();
                 syTranslate(toFIXED(1), -toFIXED(16), 0);
-                syScale(toFIXED(1), 32000, toFIXED(1));
+                syScale(toFIXED(1), CATASTROPHE_GROUND_FLATTEN, toFIXED(1));
                 syRotZ(frame * (TRIG_TURN / 64));
                 syMatrixScaleUniform(s);
                 btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
@@ -1584,7 +1595,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                         aerialTexture.logHeight = 7;
                         syInitMatrix();
                         syTranslate(0, toFIXED(16), 0);
-                        syScale(toFIXED(1), 32000, toFIXED(1));
+                        syScale(toFIXED(1), CATASTROPHE_GROUND_FLATTEN, toFIXED(1));
                         syRotZ(frame * (TRIG_TURN / 64));
                         syMatrixScaleUniform(s);
                         btRenderTransformVertices(BattleEffectSquareCorners, aerialVertices, 4);
@@ -1952,7 +1963,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     y1  = (s1 << 5) + syCos(b) * 24;
                     syRotZ((y0 - y1) / 512 - TRIG_TURN / 64);
                 }
-                syScale(135536, 105536, toFIXED(1));
+                syScale(CATASTROPHE_SLASH_SCALE_X, CATASTROPHE_SLASH_SCALE_Y, toFIXED(1));
                 btRenderTransformVertices(BattleEffectSquareCorners, quads, 4);
                 btRenderDrawModelList(sweepModel);
                 syHeapRelease(sweepModel);

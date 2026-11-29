@@ -20,10 +20,9 @@ struct MOTION_OBJECT;
 // battle test menu, which never returns. It fights the first encounter again and again with auto
 // battle on, unless Down is held at the start to open the chooser of encounter and parameter set.
 void   btDebugBattleRunMenu(void);
-// Fades the screen to black over sixteen ticks as every background's mosaic grows, then shows no
-// layer. Sets REG_BLDCNT to darken the backgrounds, leaves REG_MOSAIC at its largest and
-// REG_DISPCNT in mode 1 with every layer off; the four BGxCNT are put back as they were. It draws
-// four random numbers a tick, which only advances the random number generator. Returns 0.
+// Fades the screen to black over sixteen ticks as every background's mosaic grows, and leaves every
+// layer off with the backgrounds' controls as they were. The four random numbers it draws a tick
+// are used for nothing. Returns 0.
 Sint32 btTransitionRunMosaicFadeOut(void);
 // Readies the sprites of the units in list, ended by BATTLE_UNIT_LIST_END, and destroys every other
 // unit's; with refresh, sets the listed units' poses again.
@@ -51,18 +50,18 @@ void   btBackgroundLoad(Sint32 mode, Sint32 resource, Sint32 level);
 // Darkens the battle background's palette by level steps of a sixtieth; level 0 restores its saved
 // colours.
 void   btBackgroundSetPaletteLevel(Sint32 unused, Sint32 level);
-// Returns the height an animation is drawn at over a class, in pixels, or 0 for its size's default;
-// 0 out of range.
+// Returns the height a battle effect is drawn at over an enemy, in pixels, or 0 for its size's
+// default; 0 out of range.
 Uint32 btSpriteGetEffectHeight(Uint32 index);
-// Returns 1 for a class whose blow lands with a heavier impact; 0 out of range.
+// Returns 1 for an enemy whose blow lands with a heavier impact; 0 out of range.
 Sint32 btSpriteHasHeavyImpact(Sint32 index);
-// Returns how high a class hops as it runs up to attack, in pixels; 0 out of range.
+// Returns how high an enemy hops as it runs up to attack, in pixels; 0 out of range.
 Uint32 btSpriteGetAttackHop(Uint32 index);
-// Returns 1 for a small class, which takes one enemy sprite slot instead of two and stands closer
+// Returns 1 for a small enemy, which takes one enemy sprite slot instead of two and stands closer
 // to its neighbours; 0 out of range.
 Sint32 btSpriteIsSmall(Sint32 index);
-// Returns the height above a unit where its battle effects play, in 16.16 pixels: its class's own,
-// else EFFECT_HEIGHT_SMALL for a small enemy and EFFECT_HEIGHT_LARGE for others.
+// Returns the height above a unit where its battle effects play, in 16.16 pixels: its BattleSprites
+// row's own, else EFFECT_HEIGHT_SMALL for a small enemy and EFFECT_HEIGHT_LARGE for others.
 FIXED  btUnitGetEffectHeight(Sint32 unitId);
 // Sends one unit leaping three quarters of the way to another, arriving in travelTicks ticks.
 void   btMotionApproachTarget(Sint32 actorId,
@@ -336,7 +335,7 @@ Sint32 btStagingRunFlee(BATTLE_PLAN *plan);
 void   btStagingBuildTargetList(BATTLE_PLAN *plan, struct BATTLE_PRESENTATION_STATE *effect);
 Sint32 btAutoBattleBuildActions(struct BATTLE_ACTION_RECORD *entries);
 Sint32 btAutoBattleRunAction(struct BATTLE_ACTION_RECORD *action);
-Sint32 btAutoBattleShowDefend(Sint16 *);
+Sint32 btAutoBattleShowDefend(Sint16 *action);
 Sint32 btAutoBattleRunAttackOrItem(struct BATTLE_ACTION_RECORD *action);
 Sint32 btAutoBattleRunPsynergy(struct BATTLE_ACTION_RECORD *action);
 void   btPlaybackPush(Uint32 opcode, Uint32 operand);
@@ -383,7 +382,7 @@ void          btBackgroundInit(void);
 void          btBackgroundFree(void);
 void          btBackgroundRestorePalette(void);
 void          btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 value);
-void          btHighlightSetModesStub(Uint16 *, Sint32);
+void          btHighlightSetModesStub(Uint16 *actors, Sint32 mode);
 
 // The battle effects these call by name (battle_effect/).
 void          btEffectNoOperation(void);
@@ -444,7 +443,7 @@ void   fdActorSetAnimationSpeedStub(struct ACTOR *actor, Sint32 value);
 void   fdActorReleaseStub(struct ACTOR *actor);
 void   fdRenderApplyProjectedPlacementStub(SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode);
 Sint32 fdSpriteDissolveRunStub(void *object);
-void   fdSpriteDissolveRunManyStub(void **, Sint32);
+void   fdSpriteDissolveRunManyStub(void **sprites, Sint32 count);
 void   fdSpriteDissolveStepStub(void *record, Sint32 step);
 void   fdSpriteSkipToStopStub(void *record);
 void   fdSpriteRemoveAnimationAtStub(void *record, Sint32 slot);
@@ -455,6 +454,6 @@ void   mnBattleMessageOpenStub(Sint32 msg);
 void   mnBattleMessageShowAndWaitStub(Sint32 msgId);
 void   mnBattleMessageCloseStub(void);
 void   mnPartyStatusDrawStub(Sint32 mode);
-void   mnPartyStatusHighlightMembersStub(Uint16 *);
+void   mnPartyStatusHighlightMembersStub(Uint16 *unitIds);
 
 #endif

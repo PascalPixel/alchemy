@@ -20,8 +20,8 @@ enum
 };
 
 // How a blitter btEffectBuildBlitter builds lays a picture on the canvas (its mode):
-// BLITTER_ADDITIVE adds the picture's levels to the canvas's, and BLITTER_MAX keeps the brighter of
-// the two.
+// BLITTER_ADDITIVE adds the picture's levels to the canvas's, BLITTER_MAX keeps the brighter of the
+// two, and BLITTER_COPY copies the picture as it is.
 enum
 {
     BLITTER_ADDITIVE,

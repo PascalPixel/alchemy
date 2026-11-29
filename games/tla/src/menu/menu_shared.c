@@ -95,7 +95,7 @@ void mnWindowCloseIfOpen(void **handle, Sint32 release)
 // What the status panel shows in its lower part (STATUS_PANEL_KIND_MASK's bits): the experience,
 // the equipment, the Psynergy learned, the class, the stats, or the equipment with the class it
 // would give.
-typedef enum STAT_PANEL_KIND
+typedef enum STATUS_PANEL_KIND
 {
     STATUS_PANEL_EXPERIENCE  = 0,
     STATUS_PANEL_EQUIP       = 2,
@@ -103,7 +103,7 @@ typedef enum STAT_PANEL_KIND
     STATUS_PANEL_CLASS       = 6,
     STATUS_PANEL_STATS       = 8,
     STATUS_PANEL_EQUIP_CLASS = 9
-} STAT_PANEL_KIND;
+} STATUS_PANEL_KIND;
 
 // The status panel's messages, as its functions pass them.
 #define MESSAGE_CLASS_NAME       ((Sint32)&MsgClassName)
@@ -391,7 +391,7 @@ void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window)
     mnTextDrawNumberRightAligned(value, window, 88, 40);
     value = unit->hp;
     if (value < unit->hpMax >> 2)
-    { // below a quarter of maximum HP
+    {
         mnTextSetColorStub(TEXT_COLOR_YELLOW);
     }
     if (value == 0)
@@ -416,7 +416,7 @@ void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window)
     mnTextDrawNumberInWindowStub(value, 4, window, 56, 40);
     value = unit->hp;
     if (value < unit->hpMax >> 2)
-    { // below a quarter of maximum HP
+    {
         mnTextSetColorStub(TEXT_COLOR_YELLOW);
     }
     if (value == 0)
@@ -531,9 +531,9 @@ void mnReloadMemberPortrait(Sint32 menu, Sint32 unit)
 // Opens the menu's top-left window (13 by 5 tiles) with a divider, puts the hand cursor in it,
 // hidden, and adds the up and down arrow icons at its right edge when a VRAM entry is free. Returns
 // the window.
-WINDOW *mnCursorCreate(void *src)
+WINDOW *mnCursorCreate(void *state)
 {
-    PSYNERGY_MENU_STATE *menu = src;
+    PSYNERGY_MENU_STATE *menu = state;
     WINDOW              *window;
     WINDOW_SPR          *icon;
     Sint32               slot;
@@ -640,6 +640,8 @@ void mnCursorSlide(Sint32 x, Sint32 y)
         menu->skipSlide = 0;
         return;
     }
+    // While it slides the cursor's place is kept 64 pixels right and down, so that a start off the
+    // window's left or top edge stays positive; 56 back is that 64 less the window border's 8.
     cursor = menu->sideIcon[0];
     {
         Sint32 spriteX = cursor->sprite.oam.x;
@@ -916,7 +918,7 @@ Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
 void mnCopyListOrder(Sint32 mode, Uint8 *order)
 {
     Uint8 *src;
-    Sint32 n;
+    Sint32 copied;
 
     src = MenuListOrderItemsFirst;
     switch (mode)
@@ -926,12 +928,12 @@ void mnCopyListOrder(Sint32 mode, Uint8 *order)
         case LIST_SORT_EQUIPMENT_FIRST        : src = MenuListOrderEquipmentFirst; break;
     }
     *order = *src;
-    n      = 0;
+    copied = 0;
     if (*order != LIST_ORDER_END)
     {
         do
         {
-            if (++n >= LIST_ORDER_MAX_LENGTH)
+            if (++copied >= LIST_ORDER_MAX_LENGTH)
                 break;
             src++;
             order++;
@@ -1169,7 +1171,7 @@ void mnPaletteLoadIconsIntoHighlight(void)
 {
     syDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
-               DMA_COPY_HALFWORDS(16),
+               DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
     syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
@@ -1227,7 +1229,7 @@ void mnWindowSetBounds(WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 
     }
 }
 
-// Plays sound sound and returns 1.
+// Plays sound and returns 1: the item menu's use sounds (mnItemPlayUseSound) go through it.
 Sint32 mnSoundPlayReturnOne(Sint32 sound)
 {
     sySoundPlayStub(sound);
@@ -1238,15 +1240,15 @@ Sint32 mnSoundPlayReturnOne(Sint32 sound)
 // and on Start plays the cancel sound, sets FLAG_MENU_START_PRESSED and removes itself.
 void mnWatchStart(void)
 {
-    Uint32       frame;
+    Uint32       tick;
     Uint32      *node;
     INPUT_STATE *input;
     Uint32       mask;
 
-    frame = TickCount;
-    if ((frame & 3) == 0)
+    tick = TickCount;
+    if ((tick & 3) == 0)
     {
-        if (frame & 4)
+        if (tick & 4)
             syWordsCopy(BG_CHAR_BLOCK(0) + CLASS_CHANGE_ARROW_TILE * TILE_SIZE_4BPP,
                         MenuClassChangeArrowTile,
                         TILE_SIZE_4BPP);

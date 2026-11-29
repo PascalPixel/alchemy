@@ -139,7 +139,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
         if (mode == TWISTING_COLUMN_LETHE_ALBION)
         {
             Sint32 row;
-            Sint32 k;
+            Sint32 column;
             Sint32 size = RUNE_TEXTURE_SIZE * RUNE_TEXTURE_SIZE;
 
             // The rune's half, mirrored into a whole rune on the texture.
@@ -147,13 +147,14 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             syWordsClearEntry(sheet, size);
             for (row = 0; row != RUNE_HALF_HEIGHT; row++)
             {
-                for (k = 0; k != RUNE_HALF_WIDTH; k++)
+                for (column = 0; column != RUNE_HALF_WIDTH; column++)
                 {
-                    (TWISTING_COLUMN_SHEET + RUNE_TEXTURE_RUNE)[row * RUNE_TEXTURE_SIZE + k] =
-                        sheet[row * RUNE_HALF_WIDTH + RUNE_TEXTURE_SIZE * RUNE_TEXTURE_SIZE + k];
+                    (TWISTING_COLUMN_SHEET + RUNE_TEXTURE_RUNE)[row * RUNE_TEXTURE_SIZE + column] =
+                        sheet[row * RUNE_HALF_WIDTH + RUNE_TEXTURE_SIZE * RUNE_TEXTURE_SIZE
+                              + column];
                     sheet[row * RUNE_TEXTURE_SIZE + (RUNE_TEXTURE_RUNE + 2 * RUNE_HALF_WIDTH - 1)
-                          - k] =
-                        sheet[row * RUNE_HALF_WIDTH + RUNE_TEXTURE_SIZE * RUNE_TEXTURE_SIZE + k];
+                          - column] = sheet[row * RUNE_HALF_WIDTH
+                                            + RUNE_TEXTURE_SIZE * RUNE_TEXTURE_SIZE + column];
                 }
             }
             syWordsCopyEntry(
@@ -176,7 +177,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
         ticks = TWISTING_COLUMN_TICKS;
     }
-    if (!args->side)
+    if (args->side == EFFECT_SIDE_ENEMIES)
     {
         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     }
@@ -285,17 +286,18 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             syLookAtLoad(camera->eye, camera->focus);
             if (mode <= TWISTING_COLUMN_GALE)
             {
-                Sint32 k;
+                Sint32 bob;
 
                 djinniPlace[0] =
                     djinniStart[0] + sySin(frame * (TRIG_TURN / 32)) * TWISTING_COLUMN_DJINNI_SWAY;
-                k = 4;
+                // It bobs 4 pixels, and from tick 40 a pixel more each tick.
+                bob = 4;
                 if (frame > 39)
                 {
-                    k = frame - 36;
+                    bob = frame - 36;
                 }
                 djinniPlace[1] =
-                    djinniStart[1] + toFIXED(k) - syCos(frame * TWISTING_COLUMN_BOB_STEP) * k;
+                    djinniStart[1] + toFIXED(bob) - syCos(frame * TWISTING_COLUMN_BOB_STEP) * bob;
                 if (frame > 27)
                 {
                     djinniPlace[1] = djinniPlace[1] + frame * toFIXED(4) - toFIXED(112);
@@ -315,6 +317,8 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 {
                     state->shakeFrame = 3;
                 }
+                // Whorl draws the target up toward the Djinni and at tick 32 lets it fall, struck;
+                // its stronger variant instead lifts it on, out of the column, until the end.
                 if (mode == TWISTING_COLUMN_WHORL)
                 {
                     if (frame == 32)
@@ -332,7 +336,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                             target->scaleY =
                                 state->particles[TWISTING_COLUMN_SAVED_TARGET].velocityY;
                             btEffectStartActorMotion(
-                                args->targets[0], 1, toFIXED(2), toFIXED(8), toFIXED(4), 150);
+                                args->targets[0], TRUE, toFIXED(2), toFIXED(8), toFIXED(4), 150);
                         }
                     }
                     else if (frame <= 19)
@@ -370,6 +374,8 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                             / TWISTING_COLUMN_LIFT_STEPS;
                     }
                 }
+                // Gale blows the target away, slowly to tick 31 and then 16 pixels a tick. Gale
+                // lasts 38 ticks, so the drop to y 144 after tick 55 never comes.
                 else if (mode == TWISTING_COLUMN_GALE)
                 {
                     target->verticalMotionStrength = 0;
@@ -458,8 +464,8 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             {
                 for (j = 0; j != TWISTING_COLUMN_ROWS; j++)
                 {
-                    Sint32 ripple = j * 4;
-                    Sint32 w      = j * 2 + 4;
+                    Sint32 ripple    = j * 4;
+                    Sint32 halfWidth = j * 2 + 4;
 
                     if (ripple > TWISTING_COLUMN_STREAM_RIPPLE)
                     {
@@ -471,7 +477,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         TWISTING_COLUMN_CORNERS[j][i][1] =
                             (FIXEDtoINT(syCos(j * (TRIG_TURN / 64) - frame * (TRIG_TURN / 32))
                                         * ripple))
-                            + (i * w << 1) - w;
+                            + (i * halfWidth << 1) - halfWidth;
                         TWISTING_COLUMN_CORNERS[j][i][2] = 0;
                     }
                 }
@@ -480,23 +486,23 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             {
                 for (j = 0; j != TWISTING_COLUMN_ROWS; j++)
                 {
-                    Sint32 ripple = j * 3;
-                    Sint32 w      = j * 2;
+                    Sint32 ripple    = j * 3;
+                    Sint32 halfWidth = j * 2;
 
                     if (ripple > TWISTING_COLUMN_FUNNEL_RIPPLE)
                     {
                         ripple = TWISTING_COLUMN_FUNNEL_RIPPLE;
                     }
-                    if (w > TWISTING_COLUMN_FUNNEL_HALF_WIDTH)
+                    if (halfWidth > TWISTING_COLUMN_FUNNEL_HALF_WIDTH)
                     {
-                        w = TWISTING_COLUMN_FUNNEL_HALF_WIDTH;
+                        halfWidth = TWISTING_COLUMN_FUNNEL_HALF_WIDTH;
                     }
                     for (i = 0; i != 2; i++)
                     {
                         TWISTING_COLUMN_CORNERS[j][i][0] = -(j * 2) << 1;
                         TWISTING_COLUMN_CORNERS[j][i][1] =
                             (FIXEDtoINT(syCos((frame + j * 2) * (TRIG_TURN / 64)) * ripple))
-                            + (i * w << 1) - w;
+                            + (i * halfWidth << 1) - halfWidth;
                         TWISTING_COLUMN_CORNERS[j][i][2] = 0;
                     }
                 }
@@ -540,7 +546,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
             if (shade < MODEL_SHADE_INVISIBLE)
             {
-                shade = -64;
+                shade = MODEL_SHADE_INVISIBLE;
             }
             if (mode == TWISTING_COLUMN_LETHE_ALBION || mode == TWISTING_COLUMN_RAGING_FLOOD)
             {
@@ -563,7 +569,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 if (frame == 16)
                 {
                     EFFECT_SHOW_DAMAGE(SE_CLATTER);
-                    btEffectStartActorMotion(args->targets[0], 1, 0, 0, toFIXED(7), 100);
+                    btEffectStartActorMotion(args->targets[0], TRUE, 0, 0, toFIXED(7), 100);
                     state->shakeFrame = 8;
                     btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
                 }
@@ -585,8 +591,8 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         }
                     }
                 }
-                // Clouds of spray: FlashBurstSheet's bursts in the water spray's colours, four
-                // ticks a picture.
+                // Eight clouds of spray: FlashBurstSheet's bursts in the water spray's colours,
+                // four ticks a picture.
                 if (frame > 15)
                 {
                     {
@@ -686,7 +692,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     if (frame == i * 4 + 16)
                     {
                         sySoundPlayStub(SE_HEAVY_IMPACT);
-                        btEffectStartActorMotion(args->targets[i], 1, 0, 0, toFIXED(7), 100);
+                        btEffectStartActorMotion(args->targets[i], TRUE, 0, 0, toFIXED(7), 100);
                         btEffectTintBattler(
                             args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 8);
                         state->shakeFrame = 8;
@@ -719,7 +725,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
             else
             {
-                // The funnel and Poison Flow's stream fade in alike, and out from
+                // The funnel fades in as the bands and Poison Flow's stream do, but out from
                 // TWISTING_COLUMN_FUNNEL_FADE_TICK.
                 if (frame < TWISTING_COLUMN_FUNNEL_FADE_TICK)
                 {

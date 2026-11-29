@@ -382,9 +382,10 @@ typedef struct BATTLE_LINK_HEADER
 // The link sends in packets of 20 bytes (the header is one), and a transfer may take 300 ticks.
 #define LINK_PACKET_BYTES     20
 #define LINK_TRANSFER_TIMEOUT 300
-// The bytes of count actions (16 each, a BATTLE_ACTION), in whole packets.
+// The bytes of count actions, in whole packets.
 #define LINK_ACTIONS_BYTES(count)                                                                  \
-    ((Uint32)((count) * 16 + LINK_PACKET_BYTES - 1) / LINK_PACKET_BYTES * LINK_PACKET_BYTES)
+    ((Uint32)((count) * sizeof(BATTLE_ACTION) + LINK_PACKET_BYTES - 1) / LINK_PACKET_BYTES         \
+     * LINK_PACKET_BYTES)
 
 // Link battle: exchanges the turn's actions with the other console and appends the opponent's,
 // their units and targets seen from this side. Returns how many were received, or -1 when the
@@ -517,6 +518,8 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION *actions, Sint32 count)
 
         action->slot          = battle->opponentSlots[action->unitId];
 
+        // Ties in action order fall the same way on both consoles: the parent's priorities are made
+        // even, the child's odd.
         if (battle->linkSide == 0)
         {
             if (action->priority & 1)

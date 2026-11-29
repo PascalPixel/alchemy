@@ -1,35 +1,24 @@
-// Inside Kalay are the houses and the inn, and the Kalay Sanctum.
+// Stucco rooms A (SceneIdStuccoRoomsA) is a rooms map drawn in stucco holding every house of Kalay
+// and its inn, each entered by its own door in the town (kalay.c) and left by the exit of the same
+// name. The Kalay Sanctum (SceneIdKalaySanctum), whose healer serves across the counter, is a scene
+// of its own in this file, entered from the town too.
 //
-// - Stucco rooms A (SceneIdStuccoRoomsA), a rooms map drawn in stucco,
-//   all of them Kalay's, whose area name is Kalay. It holds every house and
-//   the inn, each entered from its own door in the town (kalay.c) at an
-//   entrance of its own, and left by the matching exit. The inn's
-// entrances, STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE to
-// STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHEAST and
-// STUCCO_ROOMS_A_GUEST_ROOM_NORTHWEST_FROM_INN_PASSAGE, take the inn's actor placements and cues.
-// Every other entrance takes the houses'. The inn is full of tourists on their way to see Colosso
-// in Tolbi. The innkeeper offers a room when spoken to across the counter. From elsewhere he asks
-// `Are you going to Tolbi also?`, and the tour's guide in the dining room says `Please finish
-// eating if you are taking the tour!` Either sets FLAG_KALAY_HEARD_OF_COLOSSO_TOUR, after which
-// leaving the town plays the tour group's departure. Once the tour has left
-// (FLAG_KALAY_COLOSSO_TOUR_LEFT), its guests are gone from the inn. Two people are gone from the
-// houses, one of whom was about to join it, and those who stay say so. Searching the ovens shows
-// what the cooks are making, except that the oven with roasted eggplant gives a Smoke Bomb. Its
-// find comes first in the table under the same metatile behavior, and a named examine cue ignores
-// its condition, so it answers every time and  the eggplant line is unused. Barrels hold 11 coins
-// and an Elixir. The  inn's table and the houses' both carry these examine cues. The  Smoke Bomb's
-// oven is in the easternmost house (metatile (34, 6)), the 11  coins' barrel
-// in the house in the town's lower right corner (metatile  (12, 27)), and
-// the Elixir's barrel in the inn's basement (metatile (24, 40)).
+// The inn is full of tourists on their way to see Colosso in Tolbi. Stairs lead down to its
+// basement, a passage with two wooden doors in its north wall and two doorways in its south wall,
+// each into a guest room; the rooms behind the doorways have wooden doors of their own back out.
+// One of those holds a young man and a woman about to join the tour, the other two men who fled
+// Lalivero; the rooms behind the doors hold Ouranos and Sean, and nobody.
 //
-// Stairs lead down from the inn to its basement: a passage with two wooden doors in its north wall
-// and two doorways in its south wall, each into a guest room. The rooms behind the south doorways
-// have wooden doors of their own back out, in their north walls. One holds a young man and a woman
-// about to join the tour, the other two men who fled Lalivero; the rooms north of the passage hold
-// Ouranos and Sean, and an empty one.
-// - Kalay Sanctum (SceneIdKalaySanctum), whose healer offers the
-//   Sanctum's services when spoken to across the counter. Its exit leads
-//   back into the town (KALAY_FROM_KALAY_SANCTUM).
+// The innkeeper offers a room when spoken to across the counter. From elsewhere he asks "Are you
+// going to Tolbi also?", and the guide in the dining room says "Please finish eating if you are
+// taking the tour!" Either sets FLAG_KALAY_HEARD_OF_COLOSSO_TOUR, after which leaving the town
+// plays the tour group's departure. Once the tour has left (FLAG_KALAY_COLOSSO_TOUR_LEFT) its
+// guests are gone from the inn, and the young man and the woman from the guest room, and those who
+// stay say so.
+//
+// Searching the ovens shows what the cooks are making. Barrels hold 11 coins, in the house at the
+// town's lower right, and an Elixir, in the inn's basement; the oven of the easternmost house gives
+// a Smoke Bomb.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -53,16 +42,12 @@ extern CUE                         StuccoRoomsAInnCues[];
 extern CUE                         StuccoRoomsASanctumCues[];
 extern MAP_GRID_METATILE_ANIMATION StuccoRoomsADoorMetatiles[];
 
-// Each table numbers its own rows from ACTOR_FIRST_PLACED.
-//
-// The tables are the houses' (StuccoRoomsAHouseActorPlacements), the inn's, whose rooms are entered
-// through the inn's entrances (StuccoRoomsAInnActorPlacements), and the Kalay Sanctum's
-// (StuccoRoomsASanctumActorPlacements).
-//
-// Unless a note says otherwise, it quotes what its actor says before the Colosso tour leaves.
+// The placed actors of the houses, the inn and the Kalay Sanctum, each table numbered from
+// ACTOR_FIRST_PLACED. The inn's table serves the inn, its basement passage and the guest room
+// behind its north-west door; the other guest rooms take the houses'.
 typedef enum STUCCO_ROOMS_A_ACTOR_ID
 {
-    // Kalay's houses
+    // Kalay's houses, and the two guest rooms behind the inn's south doorways
 
     // A young man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR).
     ACTOR_YOUNG_MAN_ON_LUNPA_GONE_BAD = ACTOR_FIRST_PLACED,
@@ -91,8 +76,11 @@ typedef enum STUCCO_ROOMS_A_ACTOR_ID
     // Two men in white turbans (SPRITE_MAN_IN_WHITE_TURBAN) who fled Lalivero, in Gondowan.
     ACTOR_MAN_FROM_LALIVERO,
     ACTOR_SECOND_MAN_FROM_LALIVERO,
+
     // Kalay's inn: all but the innkeeper, his wife and ACTOR_INN_GUEST are gone once the tour has
-    // left. A man with dark hair (SPRITE_MAN_WITH_DARK_HAIR).
+    // left.
+
+    // A man with dark hair (SPRITE_MAN_WITH_DARK_HAIR).
     ACTOR_INNKEEPER = ACTOR_FIRST_PLACED,
     // The innkeeper's wife, a woman in a pink apron (SPRITE_WOMAN_IN_PINK_APRON), who says once the
     // tour has left that even their chef went with it.
@@ -100,9 +88,6 @@ typedef enum STUCCO_ROOMS_A_ACTOR_ID
     // A chef (SPRITE_CHEF).
     ACTOR_FIRST_TOURIST,
     // A young woman in green (SPRITE_YOUNG_WOMAN_IN_GREEN), who talks of the Colosso gladiators.
-    //
-    // Like the other guests the tour takes, she is named by what Kalay's people say of the inn's
-    // guests.
     ACTOR_SECOND_TOURIST,
     // The tour's guides, men carrying packs (SPRITE_MAN_CARRYING_A_PACK), in the inn's dining room.
     ACTOR_TOUR_GUIDE,
@@ -116,12 +101,11 @@ typedef enum STUCCO_ROOMS_A_ACTOR_ID
     ACTOR_INN_GUEST,
     // A woman with a sword (SPRITE_PERSON_WITH_SWORD).
     ACTOR_WARRIOR_SIGNING_UP_FOR_COLOSSO,
-    // The warriors bound for Colosso, Ouranos and Sean.
-    //
-    // They are young men with red and with blue hair (SPRITE_YOUNG_MAN_WITH_RED_HAIR and
-    // SPRITE_YOUNG_MAN_WITH_BLUE_HAIR, as in ship_rooms.c), named by what each says of the other.
+    // The warriors bound for Colosso, Ouranos and Sean, young men with red and with blue hair
+    // (SPRITE_YOUNG_MAN_WITH_RED_HAIR and SPRITE_YOUNG_MAN_WITH_BLUE_HAIR, as in ship_rooms.c).
     ACTOR_OURANOS,
     ACTOR_SEAN,
+
     // The Kalay Sanctum
 
     // A man in a tall hat (SPRITE_MAN_IN_TALL_HAT).
@@ -133,6 +117,19 @@ enum
 {
     KALAY_INN = 7
 };
+
+// The things searched in the houses and the inn, by what they give or what their message says is
+// cooking. The roasted eggplant oven shares the Smoke Bomb's.
+typedef enum STUCCO_ROOMS_A_METATILE_BEHAVIOR
+{
+    METATILE_BEHAVIOR_ELEVEN_COINS_BARREL = 100,
+    METATILE_BEHAVIOR_SMOKE_BOMB_OVEN     = 101,
+    METATILE_BEHAVIOR_ELIXIR_BARREL       = 102,
+    METATILE_BEHAVIOR_TOAST_OVEN          = 200,
+    METATILE_BEHAVIOR_CURRY_OVEN          = 201,
+    METATILE_BEHAVIOR_KALAY_SALAD         = 203,
+    METATILE_BEHAVIOR_GARLIC_PICKLES      = 204
+} STUCCO_ROOMS_A_METATILE_BEHAVIOR;
 
 static void           scStuccoRoomsAApplyRoomState(void);
 
@@ -309,14 +306,9 @@ static void scStuccoRoomsATalkToHealer(void)
 }
 
 // Isaac walks north into one of the four wooden doors of the inn's basement, and it opens as he
-// walks through: the two in the north wall of the passage (metatiles (34, 40) and (39, 40)), into
-// the guest rooms north of it, or the door in the north wall of either guest room behind the
-// passage's south doorways (metatiles (50, 38) and (52, 49)), back out to the passage.
-//
-// Each door's step cue is the exit it leaves by, and StuccoRoomsADoorMetatiles holds the metatiles
-// its opening is drawn on: the two metatiles over the door's step metatile on map layer 2, whose
-// metatiles begin at the map's row 60, so the door at (34, 40) opens at the map's (34, 98) and (34,
-// 99).
+// walks through: the two in the north wall of the passage (metatiles (34, 40) and (39, 40)), or the
+// door back out of either guest room behind the passage's south doorways (metatiles (50, 38) and
+// (52, 49)). Each door's step cue is the exit it leaves by.
 static void scStuccoRoomsAOpenDoorAndExit(void)
 {
     FIELD_STATE *state = FieldStateWork;
@@ -368,7 +360,7 @@ static void scStuccoRoomsAOpenDoorAndExit(void)
     fdScriptEnd();
 }
 
-// Sets the opening transition and restores room-specific actors and tiles.
+// Opens the room with the window transition around the leader and sets up the room entered.
 Sint32 scInit(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
@@ -380,9 +372,9 @@ Sint32 scInit(void)
 }
 
 // Once the Colosso tour has left, its guests are gone from Kalay's inn, and two people from the
-// houses. In the north-east house's lower room the weapon shop's top right corner, metatiles (30,
-// 16) to (33, 17), would show at the bottom left of the view, so the empty metatiles north of it
-// cover it.
+// houses. In the north-east house's lower room the weapon shop's top right corner, metatiles
+// (30, 16) to (33, 17), would show at the bottom left of the view, so the empty metatiles north of
+// it are copied over it.
 static void scStuccoRoomsAApplyRoomState(void)
 {
     Sint16 entrance = MainRoutineStateWork.entrance;
@@ -699,9 +691,9 @@ CUE StuccoRoomsANoCues[] = {
     { CUE_TABLE_END },
 };
 
-// A bare flag as a condition holds while that flag is clear.
-//
-// So these lines are spoken before the Colosso tour leaves, the next ones after.
+// A row whose condition is a bare flag answers while that flag is clear, so a row on
+// FLAG_KALAY_COLOSSO_TOUR_LEFT is what its actor says before the tour leaves, and the row after it
+// what they say once it has gone.
 CUE StuccoRoomsAHouseCues[] = {
     { CUE_EXIT, STUCCO_ROOMS_A_HOUSE_NORTHWEST_TO_KALAY, CONDITION_ALWAYS, STUCCO_ROOMS_A_HOUSE_NORTHWEST_TO_KALAY },
     { CUE_EXIT, STUCCO_ROOMS_A_HOUSE_NORTHEAST_UPPER_TO_KALAY, CONDITION_ALWAYS, STUCCO_ROOMS_A_HOUSE_NORTHEAST_UPPER_TO_KALAY },
@@ -742,15 +734,15 @@ CUE StuccoRoomsAHouseCues[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_MAN_FROM_LALIVERO, CONDITION_ALWAYS, MSGNO(MsgKalayInteriorsIWonderWhatColossoIsLike) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SECOND_MAN_FROM_LALIVERO, FLAG_KALAY_COLOSSO_TOUR_LEFT, MSGNO(MsgKalayInteriorsItLooksLikeColossoWillSoon) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SECOND_MAN_FROM_LALIVERO, CONDITION_ALWAYS, MSGNO(MsgKalayInteriorsIWasSoScaredComingTo) },
-    { EXAMINE_CUE(EXAMINE_BARREL), 100, FLAG_STUCCO_ROOMS_A_COINS_BARREL, FIND_COINS(11) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 101, FLAG_STUCCO_ROOMS_A_SMOKE_BOMB_OVEN, FIND_ITEM(ITEM_SMOKE_BOMB) },
-    { EXAMINE_CUE(EXAMINE_BARREL), 102, FLAG_STUCCO_ROOMS_A_ELIXIR_BARREL, FIND_ITEM(ITEM_ELIXIR) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 200, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsShesToastingSomeBreadItSmells)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 201, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsHesMakingCurryItsSpicyScent)) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ELEVEN_COINS_BARREL, FLAG_STUCCO_ROOMS_A_COINS_BARREL, FIND_COINS(11) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_SMOKE_BOMB_OVEN, FLAG_STUCCO_ROOMS_A_SMOKE_BOMB_OVEN, FIND_ITEM(ITEM_SMOKE_BOMB) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ELIXIR_BARREL, FLAG_STUCCO_ROOMS_A_ELIXIR_BARREL, FIND_ITEM(ITEM_ELIXIR) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_TOAST_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsShesToastingSomeBreadItSmells)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_CURRY_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsHesMakingCurryItsSpicyScent)) },
     // Unused: this oven's item row answers first (see the maps README).
-    { EXAMINE_CUE(EXAMINE_OVEN), 101, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsHesMakingRoastedEggplantWithCheese)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 203, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsItsAKalaySaladWithCucumber)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 204, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsItsPicklesWithGarlicThePickle)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_SMOKE_BOMB_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsHesMakingRoastedEggplantWithCheese)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_KALAY_SALAD, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsItsAKalaySaladWithCucumber)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_GARLIC_PICKLES, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsItsPicklesWithGarlicThePickle)) },
     { CUE_TABLE_END },
 };
 
@@ -792,15 +784,15 @@ CUE StuccoRoomsAInnCues[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WARRIOR_SIGNING_UP_FOR_COLOSSO, CONDITION_ALWAYS, MSGNO(MsgKalayInteriorsImGoingToSignUpFor) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OURANOS, CONDITION_ALWAYS, MSGNO(MsgKalayInteriorsIHavePowerAndSeanHas) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SEAN, CONDITION_ALWAYS, MSGNO(MsgKalayInteriorsWeAreTheToughestOfAll) },
-    { EXAMINE_CUE(EXAMINE_BARREL), 100, FLAG_STUCCO_ROOMS_A_COINS_BARREL, FIND_COINS(11) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 101, FLAG_STUCCO_ROOMS_A_SMOKE_BOMB_OVEN, FIND_ITEM(ITEM_SMOKE_BOMB) },
-    { EXAMINE_CUE(EXAMINE_BARREL), 102, FLAG_STUCCO_ROOMS_A_ELIXIR_BARREL, FIND_ITEM(ITEM_ELIXIR) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 200, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsShesToastingSomeBreadItSmells)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 201, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsHesMakingCurryItsSpicyScent)) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ELEVEN_COINS_BARREL, FLAG_STUCCO_ROOMS_A_COINS_BARREL, FIND_COINS(11) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_SMOKE_BOMB_OVEN, FLAG_STUCCO_ROOMS_A_SMOKE_BOMB_OVEN, FIND_ITEM(ITEM_SMOKE_BOMB) },
+    { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ELIXIR_BARREL, FLAG_STUCCO_ROOMS_A_ELIXIR_BARREL, FIND_ITEM(ITEM_ELIXIR) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_TOAST_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsShesToastingSomeBreadItSmells)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_CURRY_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsHesMakingCurryItsSpicyScent)) },
     // Unused: this oven's item row answers first (see the maps README).
-    { EXAMINE_CUE(EXAMINE_OVEN), 101, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsHesMakingRoastedEggplantWithCheese)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 203, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsItsAKalaySaladWithCucumber)) },
-    { EXAMINE_CUE(EXAMINE_OVEN), 204, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsItsPicklesWithGarlicThePickle)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_SMOKE_BOMB_OVEN, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsHesMakingRoastedEggplantWithCheese)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_KALAY_SALAD, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsItsAKalaySaladWithCucumber)) },
+    { EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_GARLIC_PICKLES, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgKalayInteriorsItsPicklesWithGarlicThePickle)) },
     { CUE_TABLE_END },
 };
 
@@ -812,9 +804,9 @@ CUE StuccoRoomsASanctumCues[] = {
 };
 // clang-format on
 
-// A door of the rooms opening, and where each door is: its two metatiles on map layer 2, 58 rows
-// below the door's step metatile in the map (60 rows down to the layer, then the two rows over the
-// step metatile).
+// A wooden door of the inn's basement opening, and where each door is drawn: its two metatiles on
+// map layer 2, whose rows begin at the map's row 60, over the door's step metatile, so the door
+// stepped into at (34, 40) opens at (34, 98) and (34, 99).
 Uint16 StuccoRoomsADoorMetatileSteps[] = {
     MAPGRID_ANIMATION_STEP(7, 125, 1, 2, 5),
     MAPGRID_ANIMATION_STEP(8, 125, 1, 2, 5),

@@ -1,10 +1,17 @@
 # Battle Effects (`games/tla/src/battle_effect/`)
 
-Every combat spectacle in The Lost Age runs here as a blocking C handler on a
-128×128 brightness canvas, adding IWRAM software-rasterized 3D meshes for sequel
-summons. Each handler decides no combat math and simply signals
-`btPlaybackStart` at the impact tick
-([Battle & Effects](../../../../docs/tla/battle.md#decoupled-battle-effects-the-playback-queue-and-3d-models)).
+Spells, weapon unleashes, and summon animations all come to life on the
+battlefield from this folder.
+
+Each animation runs as a blocking C handler on a shared 128×128 brightness
+canvas, deciding no combat math at all. When the strike lands, the handler
+signals `btPlaybackStart` so damage numbers and reactions play in sync. For
+sequel summons, The Lost Age also adds IWRAM software-rasterized 3D meshes.
+
+Read on for how abilities dispatch into shared variants, how VBlank canvas decay
+creates free motion trails, and how the 2D blitters and ARM 3D kernels work,
+followed by a file map. For the broader design, see
+[Battle & Effects](../../../../docs/tla/battle.md#decoupled-battle-effects-the-playback-queue-and-3d-models).
 
 ## Dispatch, variants, and the 128×128 brightness canvas
 
@@ -12,15 +19,15 @@ summons. Each handler decides no combat math and simply signals
 
 `AbilityBattleEffects` in
 [`../battle/ability_staging.c`](../battle/ability_staging.c) maps each ability
-to an effect ID plus a variant (`0`, `1`, `2`, ...) so tiered lines like Quake,
+to an effect ID plus a variant (`0`, `1`, `2`, ...), so tiered lines like Quake,
 Earthquake, and Quake Sphere share one handler. The 4 basic elemental summons
-run through the table; the remaining **25 summons** (Ramses through Iris,
+run through that same table. The remaining **25 summons** (Ramses through Iris,
 including all 13 multi-element summons) dispatch to dedicated handlers via
 `btEffectRunSummon`.
 
 Nearly every effect draws 6-bit brightness intensities (`0..63`) onto a 128×128
-RAM canvas mapped through a 64-color palette ramp — so the same drawing comes
-out as fire under one ramp and ice under another. Most effects stretch the
+RAM canvas mapped through a 64-color palette ramp. That lets the same drawing
+come out as fire under one ramp and ice under another. Most effects stretch the
 canvas 2× horizontally and blend additively so blasts glow like light, while
 solid effects like Quake draw 1× opaque so pillars occlude sprites behind them.
 
@@ -43,20 +50,24 @@ VRAM during VBlank and applies one post-copy rule:
 ![Sheba casts Bolt at Felix: sparks gather, lightning strikes, and damage text streams while sparks linger](https://alchemy.pascalpixel.com/tla/abilities/bolt.gif)
 
 Assembly blitters stamp graphics with replace, max-brightness, or additive
-blending (Ray keeps the brighter pixel so bolts stay uniform, while stronger
-variants add every other bolt so crossings flare). Shared round motes and square
-flares unpack at 10 sizes from `../graphics/battle_effects/` and summon textures
-from `../graphics/summon/` ([Graphics assets](../graphics/README.md)). Gaia and
-Rockfall share one rock wall at different widths, Herbs borrow Ply's sparkles,
-Djinn share a **prelude** handler, and one shared **casting impact** handler
-covers 101 effect IDs. Start with `btEffectRunBolt` for a compact handler loop.
+blending. For example, Ray keeps the brighter pixel so bolts stay uniform, while
+stronger variants add every other bolt so crossings flare. Shared round motes
+and square flares unpack at 10 sizes from `../graphics/battle_effects/`, and
+summon textures live in `../graphics/summon/`
+([Graphics assets](../graphics/README.md)).
+
+Many effects reuse the same routines under the hood. Gaia and Rockfall share one
+rock wall at different widths, Herbs borrow Ply's sparkles, Djinn share a
+**prelude** handler, and one shared **casting impact** handler covers 101 effect
+IDs. If you want a compact handler loop to read first, start with
+`btEffectRunBolt`.
 
 ## IWRAM 3D software-rasterized polygon kernels
 
-New in The Lost Age, `btRenderDrawModelList` projects 3D meshes
-(`btRenderTransformVertices`) through the battle camera and copies ARM
-rasterizer kernels (`MODEL_KIND`) into IWRAM to draw rings, columns, coils
-(Coatlicue), whirlpools, and pillars (Iris) directly onto the 128×128 canvas:
+New in The Lost Age, `btRenderDrawModelList` projects 3D meshes through the
+battle camera using `btRenderTransformVertices`. It then copies ARM rasterizer
+kernels (`MODEL_KIND`) into IWRAM to draw rings, columns, coils (Coatlicue),
+whirlpools, and pillars (Iris) directly onto the 128×128 canvas:
 
 - **Solid (`render_solid_kernels.s`):** Flat-shaded faces (replace,
   max-brightness, additive).
@@ -64,9 +75,10 @@ rasterizer kernels (`MODEL_KIND`) into IWRAM to draw rings, columns, coils
   (replace, max-brightness, additive, narrow-span).
 - **Shaded (`render_shaded_*.s`):** Adds a per-model shade value to each texel
   and discards pixels darkened to `0`.
-- **Transforms & unused kernel:** `render_solid_narrow_and_transform_kernels.s`
-  holds narrow solid spans and `btRenderTransformVertices`;
-  `render_fill_mesh_kernels.s` is an unused ARM build of `btRenderFillMesh`.
+- **Transforms and unused kernel:**
+  `render_solid_narrow_and_transform_kernels.s` holds narrow solid spans and
+  `btRenderTransformVertices`. `render_fill_mesh_kernels.s` is an unused ARM
+  build of `btRenderFillMesh`.
 
 ## File map
 

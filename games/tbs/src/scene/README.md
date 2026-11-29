@@ -1,34 +1,43 @@
 # Scene Overlays (`games/tbs/src/scene/`)
 
-Each C file in this folder compiles into a compressed scene overlay — 93
-gameplay overlays here plus 3 debug overlays in
-[`../debug/`](../debug/README.md) covering all 201 scenes of The Broken Seal.
-Open any file (such as [`vale.c`](vale.c)) to read its tables and cutscenes; for
-conceptual context, see [World, Scenes & Maps](../../../../docs/tbs/world.md).
+Every town, dungeon, cutscene, and menu screen in Golden Sun: The Broken Seal
+gets its local logic from a compressed scene overlay in this folder.
+
+Each C file here compiles into a standalone overlay that unpacks on demand when
+you walk through a door or change areas. Together, the 93 gameplay overlays in
+this folder and the 3 debug overlays in [`../debug/`](../debug/README.md) cover
+all 201 scenes in the game. You can open any file, like [`vale.c`](vale.c), to
+read a town's NPCs, triggers, and cutscenes straight through.
+
+Below, we walk through the six-stub entry table every overlay shares, show real
+cue and door script examples, explain how temporary flags reset between areas,
+and trace how Clear Data passwords are encoded. For conceptual context, see
+[World, Scenes & Maps](../../../../docs/tbs/world.md).
 
 ## The 6-stub entry table (`entry.s`)
 
 ![Isaac climbs the steps to Vale's Sanctum door, fading out of Vale and loading the Sanctum overlay](https://alchemy.pascalpixel.com/guides/front/sanctum-door.gif)
 
 Every overlay links [`entry.s`](entry.s) at its start, exposing 6 fixed-order C
-functions queried by the field engine (returning different tables dynamically by
-story flag when needed, as Vale chooses among three cue tables):
+functions queried by the field engine. An overlay can return different tables
+dynamically by story flag when needed, as Vale does when choosing among three
+cue tables:
 
-1. `scInit` — Custom setup before fade-in (restoring pushed pillars, hiding
-   story NPCs, or redirecting scenes).
-2. `scGetEntrances` — Spawn coordinates, facing, and camera bounds (isolating
+1. `scInit`: Custom setup before fade-in, such as restoring pushed pillars,
+   hiding story NPCs, or redirecting scenes.
+2. `scGetEntrances`: Spawn coordinates, facing, and camera bounds (isolating
    interiors on rooms maps).
-3. `scGetExits` — Conditional `(exitId → scene, entrance)` rows.
-4. `scGetActorPlacements` — Placed NPC/object rows (`actor IDs 8+`; skipped rows
-   keep their indices so IDs never shift).
-5. `scGetCues` — Top-down first-match interaction table (`CUE_TALK`, `CUE_STEP`,
-   `CUE_EXAMINE`, `PSYNERGY_ON_ACTOR`, etc.).
-6. `scGetExitRegions` — Map-edge exit checks.
+3. `scGetExits`: Conditional `(exitId → scene, entrance)` rows.
+4. `scGetActorPlacements`: Placed NPC and object rows (`actor IDs 8+`). Skipped
+   rows keep their indices so IDs never shift.
+5. `scGetCues`: Top-down first-match interaction table (`CUE_TALK`, `CUE_STEP`,
+   `CUE_EXAMINE`, `PSYNERGY_ON_ACTOR`, and more).
+6. `scGetExitRegions`: Map-edge exit checks.
 
 ## Cue, exit, and script examples
 
-Cues match top to bottom ("active until flag is set", or `CONDITION_ALWAYS`;
-examine cues always match so opened chests report `"but the chest was empty."`):
+Cues match top to bottom ("active until flag is set", or `CONDITION_ALWAYS`).
+Examine cues always match so opened chests report `"but the chest was empty."`:
 
 ```c
 /* Vault's mayor: setting the welcome flag lets a second talk fall through */
@@ -54,25 +63,26 @@ static void scValeEnterJennasGrandparentsHouse(void)
 ![In Kolima Forest, Isaac rolls a log into the river, returns from a battle to find it still there, then leaves and re-enters to find it reset on the bank](https://alchemy.pascalpixel.com/guides/scene/log-state.gif)
 
 - **Temp flags:** Each scene `#define`s local names at the top of its `.c` file
-  for the 256 scene-temp flags (cleared every scene load) and 256 area-temp
-  flags (cleared when entering a different area; battles clear neither).
+  for the 256 scene-temp flags (cleared on every scene load) and 256 area-temp
+  flags (cleared when entering a different area). Battles clear neither range.
 - **Shared overlay code (`shared/`):** Because only one overlay resides in EWRAM
   at a time, helpers in `shared/` are `#include`d into each overlay that uses
   them.
-- **Rooms maps & multi-scene overlays:** Same-style interiors share one rooms
-  map (`cottage_rooms_a.c`, `log_rooms_b.c`) separated by camera bounds; related
-  dungeons share one overlay (`crossbone_isle.c`); different story phases can
-  pair two overlays with one map.
+- **Rooms maps and multi-scene overlays:** Same-style interiors share one rooms
+  map (`cottage_rooms_a.c`, `log_rooms_b.c`) separated by camera bounds. Related
+  dungeons share one overlay (`crossbone_isle.c`), and different story phases
+  can pair two overlays with one map.
 - **Non-place scenes:** [`title.c`](title.c), [`file_screen.c`](file_screen.c),
   and [`battle_arena.c`](battle_arena.c) are ordinary overlays in `ScenesWork`.
 
 ### Clear Data passwords (`file_screen.c`)
 
 To carry a cleared TBS save into _The Lost Age_ without a link cable,
-`file_screen.c` packs three tiers — **Bronze** (levels, Djinn, 1 byte of story
-flags, and a Psynergy-item bitmask), **Silver** (+ base stats), and **Gold**
-(dropping the separate Psynergy-item bitmask in favor of all 15 inventory slots
-per character, stack quantities, and coins) — through five clean steps:
+`file_screen.c` packs save data into three tiers. **Bronze** stores levels,
+Djinn, 1 byte of story flags, and a Psynergy-item bitmask. **Silver** adds base
+stats. **Gold** drops the separate Psynergy-item bitmask in favor of all 15
+inventory slots per character, stack quantities, and coins. Every tier encodes
+through five clean steps:
 
 1. Append a **CRC-16** over the payload bytes.
 2. XOR every preceding byte with the final byte so changing any single character
@@ -81,4 +91,4 @@ per character, stack quantities, and coins) — through five clean steps:
 4. Insert a checksum symbol (sum of the previous 9 symbols) after every 9
    symbols, and add each symbol's position offset.
 5. Map symbols onto an alphabet that omits look-alikes (`I`, `l`, `1`, `O`, `o`,
-   `0`; Japanese uses hiragana).
+   and `0`). Japanese editions use hiragana instead.

@@ -1,8 +1,16 @@
 # Maps & Tilesets (`games/tla/src/map/`)
 
-The Lost Age's 301 map folders store every place as four open `.tsv` grids,
-listed in ROM order in [`maps.tsv`](maps.tsv) and wired through the 332-row
-`MapsWork` table in [`../field/map_resources.s`](../field/map_resources.s). For
+All 301 towns, dungeons, interiors, and sailing maps in Golden Sun: The Lost Age
+live here as editable grids.
+
+Rather than opaque binary dumps, every place in the game sits in this tree as
+four open `.tsv` grids you can inspect and edit directly. All 301 folders appear
+in ROM order inside [`maps.tsv`](maps.tsv) and hook into the engine through the
+332-row `MapsWork` table in
+[`../field/map_resources.s`](../field/map_resources.s).
+
+This guide breaks down how The Lost Age splits terrain flags into a fourth map
+grid, then covers animated tiles, World Map streaming, and special folders. For
 how maps drive movement and height collision, see
 [World, Scenes & Maps](../../../../docs/tla/world.md#four-grid-maps-and-height-based-collision).
 
@@ -12,41 +20,42 @@ how maps drive movement and height collision, see
 
 Unlike The Broken Seal's three-grid maps, TLA splits universal terrain flags
 into their own byte grid (**4 grids per 128×128 map**), alongside
-`grid_actors.tsv` for walking behind roofs with zero script code. Three hardware
-background layers stack vertically on screen while sitting side-by-side inside
-`grid_picture.tsv`, with column offsets, scroll ratios, and drift rates in
-`layers.tsv`:
+`grid_actors.tsv` so characters can walk behind roofs with zero script code.
+Three hardware background layers stack vertically on screen while sitting
+side-by-side inside `grid_picture.tsv`, with column offsets, scroll ratios, and
+drift rates stored in `layers.tsv`:
 
-| File                                                       | Contents                                                                                                                                   |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `grid_picture.tsv`                                         | 128×128 metatile appearance indices into `metatile_tiles.tsv` (3 layers laid side-by-side)                                                 |
-| `grid_behavior.tsv`                                        | Metatile behavior IDs (`0` = plain ground, `255` = wall, `242–247` = universal searchable jars/barrels/etc., `1–230` = scene cue triggers) |
-| `grid_shape.tsv`                                           | **TLA terrain flags byte:** wadeable water, hop ledges, ladders, secondary encounter zone                                                  |
-| `shape_grid.tsv`                                           | Ground height shape indices into `shapes.tsv` (up to 3 heights per shape)                                                                  |
-| `grid_actors.tsv`                                          | Metatiles overriding an actor's BG layer or OAM priority (walking behind roofs)                                                            |
-| `metatile_tiles.tsv`, `shapes.tsv`                         | 2×2 tile definitions and per-pixel terrain height profiles                                                                                 |
-| `points.tsv`, `entrances.tsv`, `bounds.tsv`                | Numbered anchor points (paired with `field/scene_items.s` to spawn up to 16 chests/hidden items), entrances, and camera bounds             |
-| `animation.tsv`, `blend.tsv`                               | Timer-driven tile animations (maps may borrow another map's animations) and alpha-blend scripts                                            |
-| `header.tsv`, `layers.tsv`, `contents.tsv`, `tilesets.tsv` | Map metadata, layer offsets/drift, and referenced palette + 4 tileset resources                                                            |
+| File                                                       | Contents                                                                                                                                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `grid_picture.tsv`                                         | 128×128 metatile appearance indices into `metatile_tiles.tsv` (3 layers laid side-by-side)                                                                  |
+| `grid_behavior.tsv`                                        | Metatile behavior IDs (`0` = plain ground, `255` = wall, `242–247` = universal searchable jars, barrels, and similar objects, `1–230` = scene cue triggers) |
+| `grid_shape.tsv`                                           | **TLA terrain flags byte:** wadeable water, hop ledges, ladders, and secondary encounter zone                                                               |
+| `shape_grid.tsv`                                           | Ground height shape indices into `shapes.tsv` (up to 3 heights per shape)                                                                                   |
+| `grid_actors.tsv`                                          | Metatiles overriding an actor's BG layer or OAM priority (for walking behind roofs)                                                                         |
+| `metatile_tiles.tsv`, `shapes.tsv`                         | 2×2 tile definitions and per-pixel terrain height profiles                                                                                                  |
+| `points.tsv`, `entrances.tsv`, `bounds.tsv`                | Numbered anchor points (paired with `field/scene_items.s` to spawn up to 16 chests or hidden items), entrances, and camera bounds                           |
+| `animation.tsv`, `blend.tsv`                               | Timer-driven tile animations (maps can borrow another map's animations) and alpha-blend scripts                                                             |
+| `header.tsv`, `layers.tsv`, `contents.tsv`, `tilesets.tsv` | Map metadata, layer offsets and drift, and referenced palette plus 4 tileset resources                                                                      |
 
-Japanese-only map variants sit beside base files (e.g., `grid_picture_ja.tsv`).
+Japanese-only map variants sit beside base files (for example,
+`grid_picture_ja.tsv`).
 
 ## Tile animations, World Map blocks, and special folders
 
 ![A spot in Daila beside its tileset: watch the red outline mark animated pond tiles at the moment they repaint](https://alchemy.pascalpixel.com/tla/guides/map/tile-animation.gif)
 
-- **`animation.tsv` & `blend.tsv`:** Water ponds and torches repaint VRAM tiles
-  on timers without modifying metatiles; maps without their own table can borrow
-  another map's animations.
-- **`world/`:** World Map 512×512 compressed terrain blocks (`world/blocks.tsv`,
-  32×32 blocks streamed 4 at a time — at most 1 new block unpacked per tick as
-  the party walks or sails).
+- **`animation.tsv` and `blend.tsv`:** Water ponds and torches repaint VRAM
+  tiles on timers without modifying metatiles. Maps without their own table can
+  borrow another map's animations.
+- **`world/`:** World Map 512×512 compressed terrain blocks
+  (`world/blocks.tsv`), split into 32×32 blocks streamed 4 at a time. At most 1
+  new block unpacks per tick as the party walks or sails.
 - **`default/`:** Fallback World Map metatiles and shared map tables.
 - **`empty_map/`:** Empty row 0 of `MapsWork` used by the Title, World Map,
   credits, and debug level room.
 - **`unused_test_room/`:** Unreferenced test map retained in the ROM (0-based
   index `290`, line 292 of `maps.tsv`).
 - Every other folder is named for the first scene in `ScenesWork` that uses it
-  (e.g., `daila_flooded/` for `MapsWork` row 9). Map-reading code lives in
-  [Field engine](../field/README.md) and tileset PNGs live in
+  (for example, `daila_flooded/` for `MapsWork` row 9). Map-reading code lives
+  in [Field engine](../field/README.md) and tileset PNGs live in
   [Graphics assets](../graphics/README.md).

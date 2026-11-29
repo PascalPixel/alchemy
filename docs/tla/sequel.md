@@ -1,12 +1,17 @@
 # How The Lost Age Evolved from The Broken Seal
 
-Golden Sun: The Lost Age (`tla`) is a direct evolution of Golden Sun: The Broken
-Seal's (`tbs`) codebase. Comparing the two decompilations side by side shows
-both how the engine scaled up for the sequel and concrete clues about how
-Camelot branched and developed the two cartridges.
+Golden Sun: The Lost Age is a direct evolution of Golden Sun: The Broken Seal's
+codebase.
 
-Everything on this page comes directly from reading both games' source code —
-what the ROMs actually contain, without speculation.
+Because both games were originally designed as one story split across two Game
+Boy Advance cartridges, reading their decompilations side by side is like
+opening two snapshots of the same studio's source tree a year apart. You can see
+exactly where Camelot scaled systems up for a 16 MB sequel, which unused pieces
+from the first game came alive in the second, and even concrete proof of which
+edition the sequel forked from.
+
+Everything on this page comes straight from reading both games' source code,
+sticking strictly to what the retail ROMs actually contain without speculation.
 
 ## Engine differences at a glance
 
@@ -34,8 +39,8 @@ what the ROMs actually contain, without speculation.
 Two pieces of code show clearly that _The Lost Age_ forked from the **Japanese**
 build of _The Broken Seal_ rather than the later international builds:
 
-- **The debug level/item room (`debug/level.c`):** _The Broken Seal_ ships two
-  versions of **Increase item and level**. The Japanese edition has 4 tester
+- **The debug level and item room (`debug/level.c`):** _The Broken Seal_ ships
+  two versions of **Increase item and level**. The Japanese edition has 4 tester
   NPCs, scales the level editor at `1.7×`, and binds Force on the portrait
   browser to a small motion test. TBS's international editions add an ability
   browser and 2 emote testers, change the scale to `1.6×`, and change Force's
@@ -46,24 +51,24 @@ build of _The Broken Seal_ rather than the later international builds:
   ([`lemuria_spring.c`](../../games/tla/src/scene/lemuria_spring.c)) with the
   same single-loop structure as Japanese TBS's Tolbi spring
   ([`tolbi_games.c`](../../games/tbs/src/scene/tolbi_games.c)), whereas the
-  international editions of both games rewrite the flow separately. (Japanese
-  TLA also deducts the coin/medal immediately on selection so backing out loses
-  it — a bug absent in TBS and fixed in international TLA builds.)
+  international editions of both games rewrite the flow separately. Japanese TLA
+  also deducts the coin or medal immediately on selection so backing out loses
+  it, a bug absent in TBS and fixed in international TLA builds.
 
 ## What The Broken Seal already holds
 
 - **All eight playable characters:** TBS's
   [`character_ids.h`](../../games/tbs/include/game/character_ids.h) already
   defines IDs and portrait slots from Isaac through Piers. Felix, Sheba, and
-  Piers have empty growth/starting-gear rows in TBS's
+  Piers have empty growth and starting-gear rows in TBS's
   [`character_table.c`](../../games/tbs/src/game/character_table.c), while Jenna
-  has a populated row with early stats (starting at level 1 rather than TLA's
-  level 5 — compare
+  has a populated row with early stats starting at level 1 rather than TLA's
+  level 5 (compare
   [TLA `character_table.c`](../../games/tla/src/game/character_table.c)).
 - **Unused battle effects activated in TLA:** TBS's effect table contains an
   unreferenced leap-and-sparks handler (`btEffectRunUnusedSevereBlowLeap` in
-  [`battle_effect_thrash.c`](../../games/tbs/src/battle_effect/battle_effect_thrash.c))
-  while TBS's Severe Blow plays a generic casting impact; in TLA, that leap _is_
+  [`battle_effect_thrash.c`](../../games/tbs/src/battle_effect/battle_effect_thrash.c)),
+  while TBS's Severe Blow plays a generic casting impact. In TLA, that leap _is_
   Severe Blow
   ([TLA `battle_effect_thrash.c`](../../games/tla/src/battle_effect/battle_effect_thrash.c)).
   Likewise, TBS's
@@ -84,7 +89,7 @@ build of _The Broken Seal_ rather than the later international builds:
   bytes).
 - **One cleanup in TLA:** TBS's `syUnitGet`
   ([`game_units.c`](../../games/tbs/src/game/game_units.c)) reads its caller's
-  return address and discards it; when Camelot moved `syUnitGet` and
+  return address and discards it. When Camelot moved `syUnitGet` and
   `syGameFlag*` into TLA's system module
   ([`system_flags.c`](../../games/tla/src/system/system_flags.c)), that dead
   read disappeared.
@@ -93,23 +98,23 @@ build of _The Broken Seal_ rather than the later international builds:
 
 - **Heap slot indirection:** Both games cache subsystem states in 62
   [heap slots](glossary.md#iwram-ewram-and-heap-slots). TBS looks them up
-  through a linked array, `HeapSlots` (with macros like `FieldStateWork`); TLA
-  puts them at a fixed address cast to `RamHeapSlots` (e.g.,
+  through a linked array, `HeapSlots`, wrapped in macros like `FieldStateWork`.
+  TLA puts them at a fixed address cast to `RamHeapSlots` (such as
   `RamHeapSlots->fieldState`, used across nearly 400 files). Logically identical
   functions therefore often compile to quite different instructions across the
   two games.
-- **Tick & event refinements** (compare
+- **Tick and event refinements:** Comparing
   [TLA `system_frame.c`](../../games/tla/src/system/system_frame.c) beside
-  [TBS `system_frame.c`](../../games/tbs/src/system/system_frame.c)): TLA
-  expands `EventBuf` from 20 to 24 slots, drops `sySynch()`'s IWRAM stack
-  relocation, swaps `EVENT_PASS_VBLANK` (`0xC80`) ahead of `EVENT_PASS_TICK`
-  (`0x480`) so the VBlank IRQ handler scans from slot 0 and stops at the first
-  tick-pass entry, adds `fdActorMoveWithCarriers` at rank `+10` (bumping
-  `fdActorUpdateAllOnField` to `+11`), and services field step/push requests
+  [TBS `system_frame.c`](../../games/tbs/src/system/system_frame.c) shows
+  several cleanups. TLA expands `EventBuf` from 20 to 24 slots, drops
+  `sySynch()`'s IWRAM stack relocation, swaps `EVENT_PASS_VBLANK` (`0xC80`)
+  ahead of `EVENT_PASS_TICK` (`0x480`) so the VBlank IRQ handler stops at the
+  first tick-pass entry, adds `fdActorMoveWithCarriers` at rank `+10` (bumping
+  `fdActorUpdateAllOnField` to `+11`), and services field step and push requests
   before random battles.
 - **Non-standard compiler indirect calls:** TBS called `syMulFX` through an
   `ip`-return helper macro to preserve `lr`. TLA's compiler emits inline 4-byte
-  indirect calls (`mov lr, rN` + second half of `bl`, which no released GCC
-  produces), letting Thumb routines like `syMatrixBuildLookAt` park the
+  indirect calls (`mov lr, rN` plus the second half of `bl`, which no released
+  GCC produces). That lets Thumb routines like `syMatrixBuildLookAt` park the
   addresses of multiply, divide, and dot product in high registers `r11`, `r9`,
   and `r10` by name.

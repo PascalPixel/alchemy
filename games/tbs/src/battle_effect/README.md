@@ -1,27 +1,35 @@
 # Battle Effects (`games/tbs/src/battle_effect/`)
 
-Every weapon slash, Psynergy blast, Djinni prelude, and summon in The Broken
-Seal is a blocking C handler painting onto a 128×128 brightness canvas. Each
-effect decides no combat math and simply fires `btPlaybackStart` at the impact
-tick
-([Battle & Effects](../../../../docs/tbs/battle.md#decoupled-battle-effects-and-the-playback-queue)).
+Every weapon slash, Psynergy blast, Djinni prelude, and summon animation in
+Golden Sun: The Broken Seal lives here as a self-contained visual effect.
+
+Each animation is a blocking C handler that paints onto a 128×128 brightness
+canvas. None of these handlers decide combat math, damage numbers, or hit
+checks. They simply run the light show on screen and fire `btPlaybackStart` at
+the exact impact tick so the battle engine can resolve the hit.
+
+When you cast Fire, call down Bolt, or unleash a sword in battle, this folder is
+what lights up the darkened arena. The sections below cover ability dispatch,
+palette ramps, glowing trails, assembly blitters, unused effects, and the file
+map. For how effects stay decoupled from combat rules, see
+[Battle & Effects](../../../../docs/tbs/battle.md#decoupled-battle-effects-and-the-playback-queue).
 
 ## Dispatch, variants, and the 128×128 brightness canvas
 
 ![Garet casts Heat Wave at Mia: an additive brightness canvas makes fire glow across the darkened battlefield](https://alchemy.pascalpixel.com/abilities/heat-wave.gif)
 
 `battle_effect_table.c` maps every ability to an `(effectId, variant)` pair, so
-tiered spells like Quake / Earthquake / Quake Sphere share one handler at
+tiered spells like Quake, Earthquake, and Quake Sphere share one handler at
 variants `0`, `1`, and `2`. Families reuse art generously: Herbs borrow Ply's
 sparkles, Gaia and Rockfall share one rock-wall handler, and
 `battle_effect_casting_impact.c` drives 8 Djinn plus many weapon unleashes.
 
 Nearly every effect draws 6-bit brightness values (`0..63`) onto a **128×128
-software canvas** mapped through an effect-supplied 64-color palette ramp — so
-the exact same drawing routine comes out as fire under one ramp and as ice under
-another. Most spells stretch the canvas 2× horizontally and blend additively so
-blasts glow like light, while solid effects like Quake display 1× opaque so
-pillars hide sprites behind them.
+software canvas**, then maps those values through an effect-supplied 64-color
+palette ramp. That way, the exact same drawing routine comes out as fire under
+one ramp and as ice under another. Most spells stretch the canvas 2×
+horizontally and blend additively so blasts glow like light, while solid effects
+like Quake display 1× opaque so pillars hide sprites behind them.
 
 ## VBlank transfer and glowing trails
 
@@ -29,9 +37,9 @@ pillars hide sprites behind them.
 
 Handlers draw onto a RAM copy of the canvas and wait a tick via `sySynch(1)`. At
 VBlank, a transfer event copies the canvas to VRAM and immediately applies one
-of four post-copy decay modes to RAM — which is how Fire's fireballs leave
-glowing tails nobody explicitly draws: **the tail is last tick's fireball, a
-quarter dimmer.**
+of four post-copy decay modes to RAM. That's how Fire's fireballs leave glowing
+tails nobody explicitly draws: **the tail is last tick's fireball, a quarter
+dimmer.**
 
 | Post-transfer mode    | Visual result                                     |
 | --------------------- | ------------------------------------------------- |
@@ -45,21 +53,21 @@ quarter dimmer.**
 ![Ivan casts Bolt at Isaac: purple sparks gather, lightning strikes, and damage text starts while sparks linger](https://alchemy.pascalpixel.com/abilities/bolt.gif)
 
 - **Assembly blitters (`blitter_*`):** Stamp sprites onto the canvas with
-  replace, additive, or max-brightness blending (Ray keeps max brightness so
-  crossing bolts stay uniform; stronger variants switch to additive so crossings
-  flare).
-- **Motes & particles:** Round motes and square flares unpack from
+  replace, additive, or max-brightness blending. Ray keeps max brightness so
+  crossing bolts stay uniform, while stronger variants switch to additive so
+  crossings flare.
+- **Motes and particles:** Round motes and square flares unpack from
   `../graphics/battle_effects/` ([Graphics assets](../graphics/README.md)) at 10
   sizes so particles shrink smoothly as they die.
-- **Viewport framing & HBlank lines:** Effects use GBA display windows
-  (`WIN0`/`WIN1`) to frame the viewport while darkening the backdrop, and
-  register temporary HBlank DMA events for per-scanline effects (Ice's slanted
-  shard band, Heartrender's wave, Meteor's sky gradient). Every handler
-  unregisters its events before freeing heap memory.
-- **Starting point & unused handlers:** Read
+- **Viewport framing and HBlank lines:** Effects use GBA display windows (`WIN0`
+  and `WIN1`) to frame the viewport while darkening the backdrop. They also
+  register temporary HBlank DMA events for per-scanline effects like Ice's
+  slanted shard band, Heartrender's wave, and Meteor's sky gradient. Every
+  handler unregisters its events before freeing heap memory.
+- **Starting point and unused handlers:** Read
   [`battle_effect_bolt.c`](battle_effect_bolt.c) for a short handler loop.
   `btEffectRunUnusedSevereBlowLeap` (`battle_effect_thrash.c`) goes unused in
-  TBS and becomes Severe Blow in _The Lost Age_;
+  TBS and becomes Severe Blow in _The Lost Age_.
   `btEffectRunUnusedTriangleStrike` (`battle_effect_bind.c`) is unused in both
   games
   ([How The Lost Age Evolved from The Broken Seal](../../../../docs/tla/sequel.md)).

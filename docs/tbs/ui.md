@@ -1,36 +1,41 @@
 # Dialogue, Menus & Shops
 
-Every bordered UI box in Golden Sun: The Broken Seal — villager dialogue, battle
-messages, the field menu, the Pause menu, shops, sanctums, and inns — runs on
-one shared UI engine (`window/`, `menu/`, `shop/`).
+Every bordered UI box in Golden Sun: The Broken Seal runs on one shared
+interface engine.
 
-It rests on two patterns from [Engine & Runtime](engine.md): one per-tick event
-(`mnWindowSystemUpdate`) animates and types into every open window, and every
-menu or shop counter is a blocking C function running its own `sySynch(1)` input
-loop and returning directly to its caller.
+Villager dialogue, battle messages, the field menu, the Pause menu, shops,
+sanctums, and inns all share the exact same window primitives spread across
+`window/`, `menu/`, and `shop/`. Because every box is drawn by the same code
+with one shared palette, changing your Window Color in Settings immediately
+recolors everything from Garet's sister's dialogue box to Bilibin's item shop.
+
+The whole interface rests on two patterns from [Engine & Runtime](engine.md).
+One per-tick event (`mnWindowSystemUpdate`) animates and types into every open
+window behind the scenes, and every menu or shop counter is simply a blocking C
+function that runs its own `sySynch(1)` input loop and returns directly to its
+caller.
 
 ## Shared windows and text rendering
 
 ![Slowed-down view of a dialogue box in Vale growing from its center to full size, displaying text, and shrinking back to its center on close](https://alchemy.pascalpixel.com/guides/window/window-zoom.gif)
 
-A **[window](glossary.md#window-and-message)** draws its border and fill as
-tiles on the UI background layer while owning sprites or tile strips for its
-glyphs, portrait, and cursor hand. Capacity is **12** simultaneous windows in
-the Japanese edition (`tbs-ja`) and **8** in the five international editions.
+A **[window](glossary.md#window-and-message)** draws its border and background
+fill as tiles on the UI background layer, while owning sprites or tile strips
+for its letters, portrait, and cursor hand. Capacity is **12** simultaneous
+windows in the Japanese edition (`tbs-ja`) and **8** in the five international
+editions.
 
-Callers create a window and wait in `sySynch(1)`; every tick,
+Callers create a window and wait inside `sySynch(1)`. Every tick,
 `mnWindowSystemUpdate` steps zoom animations, advances typing across up to 3
-active messages, and prepares the UI tilemap for VBlank upload. Because every
-box shares one renderer and palette, changing **Window Color** in Settings
-recolors dialogue, menus, and shops simultaneously.
+active messages, and prepares the UI tilemap for VBlank upload.
 
 ### Huffman messages, placeholders, and three glyph backends
 
 ![Isaac asks Bilibin's innkeeper for a room; the night's price is dynamically filled into the sentence beside Yes/No and Your Coins](https://alchemy.pascalpixel.com/guides/window/message-blanks.gif)
 
-All localized text lives in `games/tbs/text/<lang>.po`, referenced strictly by
-symbol (`MSGNO(...)`), and stored **Huffman-compressed** on the cartridge.
-Sentences carry named placeholders instead of hardcoded values:
+All localized text lives in `games/tbs/text/<lang>.po`, referenced by symbol
+(`MSGNO(...)`) and stored **Huffman-compressed** on the cartridge. Sentences
+carry named placeholders instead of hardcoded names or prices:
 
 ```text
 You guys are so lucky, {actor_name:2}.
@@ -40,16 +45,17 @@ You guys are so lucky, {actor_name:2}.
 Displaying a message takes two steps:
 
 1. **Decode (`window_decode.c`):** Decompresses the full string into a 512-entry
-   16-bit ring buffer (`textBuf`), substituting state placeholders (custom
-   character names), typed caller arguments (reorderable per language), and
-   European grammar tags (articles, genders, capitalization).
-2. **Type & render (`window_typing.c`):** Advances glyphs per tick using
-   proportional widths, pausing at `{page_break}` and `{end_wait}`, through
-   three backends:
-   - **Field dialogue:** One OAM sprite per glyph (supports shaking letters,
-     bounded by OAM slots).
-   - **Battle log:** Painted into a shared tile strip (consumes zero sprites).
-   - **Static menu labels:** Painted instantaneously into window tiles.
+   16-bit ring buffer (`textBuf`), filling in custom character names, typed
+   caller arguments (which each language can reorder freely), and European
+   grammar tags for articles, genders, and capitalization.
+2. **Type and render (`window_typing.c`):** Advances glyphs per tick using
+   proportional widths and pauses at `{page_break}` and `{end_wait}`, choosing
+   from three rendering backends:
+   - **Field dialogue:** One OAM sprite per glyph, which supports shaking
+     letters at the cost of OAM slots.
+   - **Battle log:** Painted into a shared tile strip so it consumes zero
+     sprites.
+   - **Static menu labels:** Painted instantaneously straight into window tiles.
 
 ## Call-stack field menus
 
@@ -68,19 +74,20 @@ flowchart LR
   class talk,counter,menu,pause request
 ```
 
-Opening the field menu does not switch modes: `fdModeRun` hides actors, suspends
-overlay events, and calls the menu as a blocking C function. Each screen
-(Psynergy, Djinn, Item, Status) chains nested blocking prompts (`A` calls
-deeper, `B` returns up one level, and `Start` sets an unwind flag that every
-prompt treats as `B`, closing any nesting depth cleanly back to the icon bar).
+Opening the field menu does not switch gameplay modes. Instead, `fdModeRun`
+hides field actors, suspends overlay events, and calls the menu as a normal
+blocking C function. Each screen (Psynergy, Djinn, Item, and Status) chains
+nested blocking prompts. Pressing `A` calls deeper, `B` returns up one level,
+and `Start` sets an unwind flag that every prompt treats as `B`, backing cleanly
+out of any nesting depth to the icon bar.
 
-One clean boundary separates actions:
+One clean boundary separates what runs where:
 
-- **Party-only actions** (healing Psynergy, equipping items, swapping Djinn)
-  execute directly inside the menu.
-- **World-affecting actions** (Move, Frost, Reveal) record caster and ability in
-  `FieldStateWork`, set a field Psynergy request, and unwind the menu so
-  `fdModeRun` runs the spell on the field.
+- **Party-only actions** such as healing Psynergy, equipping gear, and swapping
+  Djinn run right inside the menu.
+- **World-affecting actions** such as Move, Frost, and Reveal record the caster
+  and ability in `FieldStateWork`, set a field Psynergy request, and unwind the
+  menu so `fdModeRun` casts the spell out on the field.
 
 ## Shops, sanctums, inns, and saving UI
 
@@ -88,25 +95,28 @@ One clean boundary separates actions:
 
 - **Counters are talk scripts:** When Isaac faces a keeper across a counter, the
   NPC's talk script calls the shop, sanctum, or inn function directly and
-  resumes dialogue when it returns (talking from the side plays gossip instead).
+  resumes dialogue once it returns. Talking from behind or beside the counter
+  just plays ordinary gossip instead.
 - **One shop, three voices (`shop_stock.c`):** Weapon, armor, and item shops run
-  identical code with offset dialogue blocks; rare artifacts share global
+  identical code with offset dialogue blocks. Rare artifacts share global
   counters across all towns
   ([RPG Data & Rules](rpg-data.md#leveling-party-roster-and-global-rare-counters)).
   Buying also feeds a hidden coin-spent tally that hands out a Game Ticket each
-  time it passes the next threshold — it looks like luck and is not.
-- **Pause menu & save headers:** Pressing `Start` opens Save, Sleep, and
-  Settings. Each save slot stores a compact summary header (leader, area, play
-  time) so the File Screen lists all three slots without reading full saves.
+  time it crosses the next threshold. It looks like random luck, though it is
+  purely deterministic.
+- **Pause menu and save headers:** Pressing `Start` opens Save, Sleep, and
+  Settings. Each save slot keeps a compact summary header (leader, area, and
+  play time) so the File Screen can list all three slots without loading full
+  saves.
 
 ## Code references
 
-- **[Windows & text (`games/tbs/src/window/`)](../../games/tbs/src/window/README.md)**
-  — File map, `mnWindowSystemUpdate`, Huffman decoding, glyph blitting,
-  Pause/save UI, and shared battle/debug screens.
-- **[Field menus, intro & credits (`games/tbs/src/menu/`)](../../games/tbs/src/menu/README.md)**
-  — File map, live-copy Djinn preview, self-playing Flint tutorial,
+- **[Windows & text (`games/tbs/src/window/`)](../../games/tbs/src/window/README.md):**
+  File map, `mnWindowSystemUpdate`, Huffman decoding, glyph blitting, Pause and
+  save UI, and shared battle and debug screens.
+- **[Field menus, intro & credits (`games/tbs/src/menu/`)](../../games/tbs/src/menu/README.md):**
+  File map, live-copy Djinn preview, the self-playing Flint tutorial,
   `title_intro.c`, and `credits.c`.
-- **[Shops, sanctums & inns (`games/tbs/src/shop/`)](../../games/tbs/src/shop/README.md)**
-  — File map, `shop_stock.c`, buy/sell/repair pricing, Game Tickets, sanctums,
-  inns, and full-pack item picker.
+- **[Shops, sanctums & inns (`games/tbs/src/shop/`)](../../games/tbs/src/shop/README.md):**
+  File map, `shop_stock.c`, buy, sell, and repair pricing, Game Tickets,
+  sanctums, inns, and the full-pack item picker.

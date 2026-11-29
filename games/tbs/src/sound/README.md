@@ -1,25 +1,33 @@
 # Audio Engine & Assets (`games/tbs/src/sound/`)
 
-This folder implements The Broken Seal's high-level audio API (`sySoundPlay` in
-[`sound.c`](sound.c)), BGM volume ramps, post-jingle fade-back, and links to the
-shared `m4a` driver and MIDI/WAV sources. For sound ID ranges, player slots, and
-VBlank ducking concepts, see
+This folder provides the high-level audio controls for Golden Sun: The Broken
+Seal and ties together the music rules, custom mixer, and sound assets.
+
+Inside [`sound.c`](sound.c), `sySoundPlay` drives every song, jingle, and sound
+effect in the game, along with smooth BGM volume ramps and post-jingle
+fade-backs. From here, audio work connects to the shared `m4a` sound driver,
+Camelot's custom IWRAM mixer, and the editable MIDI and WAV sources.
+
+That setup is why town music keeps looping seamlessly when you step inside a
+house, and why a victory fanfare fades smoothly back into the field theme. Below
+are the core engine notes and a complete file map. For sound ID ranges, player
+slots, and VBlank ducking concepts, see
 [Graphics & Sound](../../../../docs/tbs/assets.md#sound-architecture-and-musicplayer2000-m4a).
 
 ## Engine notes
 
-- **ID dispatch & 8 players (`sound.c`, `../../include/sounds.h`):** `0–79`
-  (`MUS_*`) loop as BGM (repeating the active track is a no-op across indoor
-  doors), `80–99` play as jingles, `100+` (`SE_*`) play as SFX, and high
-  sentinels fade out or keep current BGM. Each sound ID binds to one of 8
-  `SongTable` players (1 BGM, 1 jingle, 6 SFX).
+- **ID dispatch and 8 players (`sound.c`, `../../include/sounds.h`):** IDs
+  `0–79` (`MUS_*`) loop as BGM, and requesting the active track is a no-op
+  across indoor doors. IDs `80–99` play as jingles, `100+` (`SE_*`) play as SFX,
+  and high sentinels fade out or keep the current BGM. Each sound ID binds to
+  one of 8 `SongTable` players: 1 BGM, 1 jingle, and 6 SFX.
 - **Rule-driven music (`../field/music_rules.s`, `../field/battle_music.c`):**
-  Priority-ordered area/flag rules pick music before a scene overlay loads
-  (Vale's 5 rules cover its whole story arc and every indoor house
-  automatically); boss fights check `battle_music.c`.
-- **IWRAM mixer & SDK split:** Nintendo's MusicPlayer2000 (`m4a`) driver lives
-  in [`../../../common/sdk/sound/`](../../../common/sdk/sound) (compiled with
-  `old_agbcc`). Camelot's 352-sample/frame IWRAM mixer keeps its inner loop
+  Priority-ordered area and flag rules pick music before a scene overlay loads,
+  so Vale's 5 rules cover its whole story arc and every indoor house
+  automatically. Boss fights check `battle_music.c` instead.
+- **IWRAM mixer and SDK split:** Nintendo's MusicPlayer2000 (`m4a`) driver lives
+  in [`../../../common/sdk/sound/`](../../../common/sdk/sound) and compiles with
+  `old_agbcc`. Camelot's 352-samples-per-frame IWRAM mixer keeps its inner loop
   [`../system/mixer_render.s`](../system/mixer_render.s) inside `system/` so it
   shares the `-fcall-used-r4` register contract.
 
@@ -28,8 +36,8 @@ VBlank ducking concepts, see
 | Path                                                                                                                                           | Role                                                                                                                             |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | [`sound.c`](sound.c), [`stubs.s`](stubs.s)                                                                                                     | `sySoundPlay`, BGM volume ramps, post-jingle fade-back, and stubs                                                                |
-| [`../../include/sounds.h`](../../include/sounds.h), [`../../include/sound/sound_driver_symbols.h`](../../include/sound/sound_driver_symbols.h) | `MUS_*`/`SE_*` enums, 8-player assignments (`SongTable`), and reverb definitions                                                 |
-| [`../field/music_rules.s`](../field/music_rules.s), [`../field/battle_music.c`](../field/battle_music.c)                                       | Priority-ordered area/flag music rules and special boss battle themes                                                            |
-| [`../system/mixer_render.s`](../system/mixer_render.s), `resident_mixer*.s`                                                                    | Camelot's custom 352-sample/frame IWRAM mixer (`-fcall-used-r4`)                                                                 |
+| [`../../include/sounds.h`](../../include/sounds.h), [`../../include/sound/sound_driver_symbols.h`](../../include/sound/sound_driver_symbols.h) | `MUS_*` and `SE_*` enums, 8-player assignments (`SongTable`), and reverb definitions                                             |
+| [`../field/music_rules.s`](../field/music_rules.s), [`../field/battle_music.c`](../field/battle_music.c)                                       | Priority-ordered area and flag music rules and special boss battle themes                                                        |
+| [`../system/mixer_render.s`](../system/mixer_render.s), `resident_mixer*.s`                                                                    | Camelot's custom 352-samples-per-frame IWRAM mixer (`-fcall-used-r4`)                                                            |
 | [`../../../common/sdk/sound/`](../../../common/sdk/sound)                                                                                      | Shared MusicPlayer2000 (`m4a`) sound driver compiled with `old_agbcc` ([SDK notes](../../../common/sdk/README.md))               |
 | [`../../sound/`](../../sound)                                                                                                                  | Editable MIDI songs (`songs/*.mid`), 8-bit PCM WAV samples (`direct_sound_samples/*.pcm8.wav`), voice groups, and `song_table.s` |

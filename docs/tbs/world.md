@@ -1,20 +1,28 @@
 # World, Scenes & Maps
 
 One shared field engine runs everything outside battle and menus in Golden Sun:
-The Broken Seal: towns, houses, dungeons, the World Map, and even the Title
-Screen, File Screen, and Battle Arena. Every place runs on the same engine
-(`field/`), querying the currently loaded scene overlay (`scene/`) for local
-NPCs, cues, exits, and cutscenes.
+The Broken Seal.
+
+Towns, houses, dungeons, the World Map, and even the Title Screen, File Screen,
+and Battle Arena all run on the exact same engine in `field/`. When you walk
+through Vale or solve a puzzle in Mercury Lighthouse, the field engine handles
+your movement, collision, camera, and input while querying the active scene
+overlay in `scene/` for local people, dialogue cues, doorways, and cutscenes.
+
+This page traces how field mode boots a scene and answers requests cleanly
+between ticks, how scenes pair overlays with maps and areas, how actors run
+their own non-blocking scripts, and how height-based collision and the tilted
+World Map work.
 
 ## Field mode and the request loop
 
 ![In Vault, Isaac walks up to a villager and talks to him; the two turn to face each other, the villager speaks, and both resume walking](https://alchemy.pascalpixel.com/guides/field/talk-walk.gif)
 
-Field mode is a single function, `fdModeRun` (`field/field_mode_run.c`). It
-boots the scene in fixed dependency order — load map and tilesets, pick
-encounter zones, clear the 64-actor table, query the scene overlay, spawn
-party/NPCs/chests, run `scInit`, and fade in — then enters a tight foreground
-poll-and-dispatch loop:
+Field mode is a single function, `fdModeRun` in `field/field_mode_run.c`. It
+boots a scene in a fixed dependency order: load the map and tilesets, choose
+encounter zones, clear the 64-actor table, query the scene overlay, spawn the
+party, NPCs, and chests, run `scInit`, and fade in. Once the scene is live, it
+enters a tight poll-and-dispatch loop:
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
@@ -35,12 +43,13 @@ flowchart TD
 ```
 
 Nothing interrupts a tick mid-flight. Pressing `A` during a tick only records a
-prioritized **[field request](glossary.md#field-request)** in `FieldStateWork`;
-stepping onto a doorstep or crossing an encounter threshold sets a request right
+prioritized **[field request](glossary.md#field-request)** in `FieldStateWork`.
+Stepping onto a doorstep or crossing an encounter threshold sets a request right
 after `sySynch(1)` returns. Every interaction starts cleanly between ticks and
-can block as long as it needs (one villager line or a multi-minute cutscene).
+can block for as long as it needs, whether it is one villager line or a
+multi-minute cutscene.
 
-Starting a battle is just another exit from field mode: `fdModeRun` snapshots
+Starting a battle is just another exit from field mode. `fdModeRun` snapshots
 all actors into `ActorSnapshotWork`, requests `MODE_BATTLE`, and returns to
 `gmMainRoutineRun`.
 
@@ -48,13 +57,13 @@ all actors into `ActorSnapshotWork`, requests `MODE_BATTLE`, and returns to
 
 The world divides into **201 scenes** listed in `ScenesWork` (`field/scenes.s`).
 Each row binds four things independently: its **overlay**, its **map**, its
-**area** (71 areas total), and its **flags** (town vs. dungeon, etc.). Because
-they are decoupled:
+**area** (71 areas total), and its **flags** (such as town versus dungeon).
+Because those pieces stay decoupled:
 
-- Two story phases of Vault can pair different overlays with the same map.
+- Two story phases of Vault can pair different overlays with the exact same map.
 - Five towns' Sanctums share one scene by branching on entrance ID.
-- Building interiors pack side-by-side onto a shared 128×128 **rooms map**,
-  isolated strictly by entrance camera bounds.
+- Building interiors pack side by side onto a shared 128×128 **rooms map**,
+  separated strictly by entrance camera bounds.
 
 Areas govern the arrival banner, default music rules, and the 256-bit **area
 temp flags**
@@ -64,37 +73,38 @@ temp flags**
 
 ![In Vault's mayor's house after Kalay, talking to the mayor once plays his welcome; talking again falls through to his warning about the thieves](https://alchemy.pascalpixel.com/guides/map/talk-twice.gif)
 
-Whenever the player talks, searches, steps on a trigger tile, or casts field
+Whenever you talk, examine something, step on a trigger tile, or cast field
 Psynergy, `fdModeRun` scans the overlay's
-**[cue](glossary.md#cue-script-and-script-command) table** top to bottom and
-executes the **first matching row**. Each row binds a trigger (`CUE_TALK`,
-`CUE_STEP`, `CUE_EXAMINE`, `PSYNERGY_ON_ACTOR`, etc.), a target actor or
+**[cue](glossary.md#cue-script-and-script-command) table** from top to bottom
+and runs the **first matching row**. Each row binds a trigger (`CUE_TALK`,
+`CUE_STEP`, `CUE_EXAMINE`, `PSYNERGY_ON_ACTOR`, and so on), a target actor or
 metatile behavior ID, a flag condition, and an action (a blocking C `sc*`
 cutscene script, a single message ID, or an exit).
 
-Story progression needs no NPC state machines: once a script sets its completion
-flag, earlier rows stop matching and later rows take over. Conditional **exits**
-work identically — mapping a doorway to a destination `(scene, entrance)` based
-on story flags (e.g., Sol Sanctum's exit leading to pre- or post-eruption Vale).
-Each **entrance** specifies arrival coordinates, facing, and camera bounds.
+Story progression needs no NPC state machines. Once a script sets its completion
+flag, earlier rows stop matching and later rows take over naturally. Conditional
+**exits** work the exact same way, mapping a doorway to a `(scene, entrance)`
+destination based on story flags (for example, Sol Sanctum's exit leading to
+either pre-eruption or post-eruption Vale). Each **entrance** specifies arrival
+coordinates, facing, and camera bounds.
 
 ## Actors, movement, and actor scripts
 
 ![Isaac walks through Imil's snow, leaving footprints that are each short-lived actors fading out on their own timers](https://alchemy.pascalpixel.com/guides/field/snow.gif)
 
 Every independent moving or animated entity on the field is an
-**[actor](glossary.md#actor-and-actor-script)** in `ActorsWork` (up to **64**
-per scene): Isaac, NPCs, chests, snow footprints, Move's floating hand, Psynergy
-sparks, and the invisible camera target.
+**[actor](glossary.md#actor-and-actor-script)** in `ActorsWork`, up to **64**
+per scene. That includes Isaac, villagers, chests, snow footprints, Move's
+floating hand, Psynergy sparks, and even the invisible camera target.
 
 Each actor runs a non-blocking `SC_*` bytecode **actor script** stepped once per
-tick by `fdActorUpdateAllOnField` — never confused with a blocking C scene
-script (`sc*`). Even player control is an actor script: while you walk around,
+tick by `fdActorUpdateAllOnField`. This is separate from a blocking C scene
+script (`sc*`). Even player control is an actor script. While you walk around,
 Isaac runs `SC_PLAYER`, which eases acceleration and braking smoothly, probes
-**8 pixels** ahead and at angled offsets to slide along walls, and finds talk
-targets **within 32 px** (beyond 11 px, the target must lie roughly in front).
-Taking control away for a cutscene simply swaps Isaac's actor script and
-restores `SC_PLAYER` afterward.
+**8 pixels** ahead and at angled offsets to slide past corners, and looks for
+talk targets **within 32 px** (beyond 11 px, the target must lie roughly in
+front). Taking control away for a cutscene simply swaps Isaac's actor script and
+restores `SC_PLAYER` when the cutscene ends.
 
 ## Maps and height-based collision
 
@@ -102,45 +112,50 @@ restores `SC_PLAYER` afterward.
 
 A map is a 128×128 grid of 16×16-pixel
 **[metatiles](glossary.md#map-and-metatile)** drawn across three GBA background
-layers (ground, walls, roofs), with actors interleaved via hardware priority
-overrides so Isaac walks cleanly behind roofs purely from map data.
+layers: ground, walls, and roofs. Hardware priority overrides interleave actors
+between those layers so Isaac walks cleanly behind house roofs purely from map
+data.
 
 Each metatile combines three values: 2×2 tiles, a ground height shape, and a
 **metatile behavior** ID (`240+` for universal walls, ledges, ladders, and
 searchable jars; lower numbers for scene-specific cue triggers). Collision is
-primarily **height-based**: Isaac can step up at most **8 pixels** and down **12
-pixels**, so cliffs and most walls need no wall flags.
+primarily **height-based**. Isaac can step up at most **8 pixels** and down at
+most **12 pixels**, so cliffs and most walls work automatically without needing
+explicit wall flags.
 
 ## Field Psynergy, random encounters, and the World Map
 
 ![Isaac walks and runs on the World Map near Vale as the terrain tilts toward the horizon](https://alchemy.pascalpixel.com/guides/field/world-map-walk.gif)
 
-- **Field Psynergy:** Casting Move, Frost, Reveal, etc. closes the menu, plays
-  the cast animation, and checks the active scene's cue table in priority order:
-  faced metatile first, then nearest in-reach actor target, then any scene-wide
-  row (playing harmlessly if none matches).
-- **Random battles:** Each walking tick adds distance traveled (weighted by
-  terrain encounter rate) to a counter, triggering a battle on overflow. Running
-  reaches encounters sooner in real time, after the same distance.
-- **The World Map:** An ordinary scene with a 4× larger map streamed in
-  compressed 512×512 chunks (4 resident at a time). The GBA can stretch an
-  affine background layer differently on every scanline via HBlank DMA
-  (`world_map_lines.c` in IWRAM): lines near the bottom show a short strip of
-  ground drawn large, lines near the top show a long strip squeezed small —
-  stack all 160 scanlines and the flat map leans away toward the horizon.
-  Because that perspective mode leaves no free background layer for UI boxes,
-  opening dialogue or menus freezes the view onto a static **still image** layer
-  first; pressing `R` opens the flat **map screen** (scaling each visited area's
-  own World Map coordinates onto the chart with no separate dot table).
+- **Field Psynergy:** Casting Move, Frost, Reveal, or another field spell closes
+  the menu, plays the cast animation, and checks the active scene's cue table in
+  priority order. It tests the faced metatile first, then the nearest in-reach
+  actor target, and finally any scene-wide row, playing harmlessly if nothing
+  matches.
+- **Random battles:** Each walking tick adds distance traveled, weighted by the
+  terrain's encounter rate, to a running counter that triggers a battle on
+  overflow. Running reaches battles sooner in real time, after covering the same
+  distance.
+- **The World Map:** The World Map is an ordinary scene on a 4× larger map
+  streamed in compressed 512×512 chunks, keeping 4 chunks resident at a time. On
+  every scanline, HBlank DMA (`world_map_lines.c` in IWRAM) stretches the GBA's
+  affine background layer differently: lines near the bottom show a short strip
+  of ground drawn large, while lines near the top show a long strip squeezed
+  small. Stack all 160 scanlines together and the flat map leans away toward the
+  horizon. Because that perspective mode leaves no free background layer for UI
+  boxes, opening dialogue or menus freezes the view onto a static **still
+  image** layer first. Pressing `R` opens the flat **map screen**, which places
+  each visited area's marker directly from its World Map coordinates with no
+  separate dot table.
 
 ## Code references
 
-- **[Field engine (`games/tbs/src/field/`)](../../games/tbs/src/field/README.md)**
-  — `fdModeRun` setup/event priority table, the 12 field requests, actor
+- **[Field engine (`games/tbs/src/field/`)](../../games/tbs/src/field/README.md):**
+  `fdModeRun` setup and event priority table, the 12 field requests, actor
   scripts, World Map HBlank math, encounters, Lucky Dice, and Lucky Wheels.
-- **[Scene overlays (`games/tbs/src/scene/`)](../../games/tbs/src/scene/README.md)**
-  — 6-stub `entry.s`, annotated real cue/exit/script examples, rooms maps, Clear
-  Data passwords, and Battle Arena.
-- **[Maps & tilesets (`games/tbs/src/map/`)](../../games/tbs/src/map/README.md)**
-  — `.tsv` grid format, height shapes, 3-layer priority, treasure spots, tileset
-  animations, and blend scripts.
+- **[Scene overlays (`games/tbs/src/scene/`)](../../games/tbs/src/scene/README.md):**
+  The 6-stub `entry.s`, annotated real cue, exit, and script examples, rooms
+  maps, Clear Data passwords, and the Battle Arena.
+- **[Maps & tilesets (`games/tbs/src/map/`)](../../games/tbs/src/map/README.md):**
+  The `.tsv` grid format, height shapes, three-layer priority, treasure spots,
+  tileset animations, and blend scripts.

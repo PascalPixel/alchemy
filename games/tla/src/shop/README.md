@@ -1,8 +1,16 @@
 # Shops, Sanctums, Inns & Forge (`games/tla/src/shop/`)
 
-This folder implements The Lost Age's blocking town counters — weapon, armor,
-and item shops, General Stores, sanctums, inns, Sunshine's Forge in Yallam, and
-the item picker. For conceptual context, see
+Every town counter in Golden Sun: The Lost Age runs here, from weapon shops and
+inns to sanctums and Sunshine's Forge.
+
+These blocking UI routines take over whenever Felix buys gear, rests at an inn,
+or revives a fallen ally at a Sanctum. Beyond The Broken Seal's counters, The
+Lost Age adds General Stores, Sunshine's Forge in Yallam, and an item picker
+reused by Naribwe's fortune teller.
+
+First comes Sunshine's Forge and how it rolls and delivers forged equipment,
+followed by notes on shops, sanctums, inns, the item picker, and a file map. For
+conceptual context, see
 [Dialogue, Menus & Shops](../../../../docs/tla/ui.md#shops-general-stores-sunshines-forge-and-saving-ui).
 
 ## Sunshine's Forge (`shop_forge.c`)
@@ -12,28 +20,30 @@ the item picker. For conceptual context, see
 `mnForgeRun` reuses the Sell UI filtered to forgeable items, backed by weighted
 recipe tables in [`shop_tables.c`](shop_tables.c). The 9 forgeable materials
 each roll among 4–7 weighted outcomes (a **Tear Stone** can become a Cloud Wand
-or a Spirit Ring), while the 11 rusty weapons each map to one fixed weapon. The
-output rolls at drop-off, saves in `MainRoutineStateWork`, and finishes as soon
-as you talk to Yallam's innkeeper across the counter — staying the night is not
-required — after which Sunshine's wife sells you the finished item.
+or a Spirit Ring), while the 11 rusty weapons each map to one fixed weapon.
+
+The output rolls at drop-off and saves in `MainRoutineStateWork`. It finishes as
+soon as you talk to Yallam's innkeeper across the counter (staying the night
+isn't required), after which Sunshine's wife sells you the finished item.
 
 ## Shops, sanctums, inns, and the item picker
 
 ![At Daila's sanctum, choosing Revive highlights downed Jenna, skips healthy allies, and revives Jenna with sparkles](https://alchemy.pascalpixel.com/tla/guides/shop/sanctum.gif)
 
-- **Shops & General Stores (`mnShopRun`, [`shop_tables.c`](shop_tables.c)):**
-  One row per shop across 4 dialogue voices (Weapon, Armor, Item, General Store;
-  General Stores resell global rare artifacts of every equipment category from
-  [`../game/`](../game/README.md)). Buys at 75% (50% if broken), repairs at 25%,
-  and tracks a deterministic hidden coin-spent tally for Game Tickets.
+- **Shops and General Stores (`mnShopRun`, [`shop_tables.c`](shop_tables.c)):**
+  Each shop gets one table row across 4 dialogue voices (Weapon, Armor, Item,
+  and General Store). General Stores resell global rare artifacts of every
+  equipment category tracked in [`../game/`](../game/README.md). Shops buy at
+  75% (50% if broken), repair at 25%, and track a deterministic hidden
+  coin-spent tally for Game Tickets.
 - **Sanctums (`shop_sanctum.c`, `mnSanctumRun`):** Revive, Cure Poison, Repel
-  Evil, and Remove Curse share one light-show sequence differing only in status
-  check, clear mask, and fee.
-- **Inns (`shop_inn.c`, `mnInnCheckIn`):** Charge per living party member;
+  Evil, and Remove Curse share one light-show sequence, differing only in their
+  status check, clear mask, and fee.
+- **Inns (`shop_inn.c`, `mnInnCheckIn`):** Inns charge per living party member;
   downed allies are neither billed nor healed.
 - **Item picker (`shop_item_picker.c`, `mnItemPickerRun`):** Reuses the Sell UI
-  without a shopkeeper for full-pack drops, and is also reused by Naribwe's
-  fortune teller to pick any unequipped or removable item.
+  without a shopkeeper for full-pack drops. Naribwe's fortune teller also reuses
+  it to let you pick any unequipped or removable item.
 
 ## File map
 
@@ -41,6 +51,6 @@ required — after which Sunshine's wife sells you the finished item.
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | [`shop.c`](shop.c), `shop_internal.h`                                       | Parent translation unit `#include`ing all `shop_*.c` parts into one object |
 | `shop_run.c`, `shop_buy.c`, `shop_sell.c`, `shop_repair.c`, `shop_cursor.c` | `mnShopRun` loop across Buy, Sell, Artifacts, and Repair                   |
-| [`shop_tables.c`](shop_tables.c), `shop_stock.c`                            | Master shop stock table and Sunshine's Forge recipe/weight tables          |
+| [`shop_tables.c`](shop_tables.c), `shop_stock.c`                            | Master shop stock table and Sunshine's Forge recipe and weight tables      |
 | `shop_forge.c`                                                              | `mnForgeRun`: Sunshine's smithy in Yallam                                  |
 | `shop_sanctum.c`, `shop_inn.c`, `shop_item_picker.c`, `stubs.s`             | Sanctum, inn, item picker, and jump-table stubs exported to scene overlays |

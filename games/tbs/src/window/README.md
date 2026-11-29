@@ -1,8 +1,17 @@
 # Windows & Text (`games/tbs/src/window/`)
 
-This folder implements The Broken Seal's window engine (`mnWindowSystemUpdate`),
-Huffman message decoder, proportional text typer, Pause and Save UI, and shared
-battle/debug screens. For the conceptual architecture, see
+This folder draws every dialogue box, proportional text line, save menu, and
+shared battle or debug screen in Golden Sun: The Broken Seal.
+
+At its core is the window engine in `mnWindowSystemUpdate`, paired with a
+Huffman message decoder and a proportional text typer. It also builds the Pause
+and Save screens, character name entry, shared battle command menus, and the
+debug overlays used across game modes.
+
+Whenever a villager's portrait slides up beside a zooming border and text types
+out letter by letter, this code does the work without stalling the game loop.
+Below are the decoding and typing mechanics, the Pause and Save UI, and a full
+file map. For the conceptual architecture, see
 [Dialogue, Menus & Shops](../../../../docs/tbs/ui.md).
 
 ## Engine mechanics and decoding
@@ -10,15 +19,16 @@ battle/debug screens. For the conceptual architecture, see
 ![Isaac talks to Garet's sister in Vale: her portrait appears beside a window typing text letter by letter with a bobbing advance arrow](https://alchemy.pascalpixel.com/guides/window/talk.gif)
 
 - **Window capacity (`window_windows.c`):** `WINDOW_COUNT` is **12** in `tbs-ja`
-  and **8** in international editions; `mnWindowSystemUpdate` steps border
+  and **8** in international editions. `mnWindowSystemUpdate` steps border
   zooms, advances up to 3 active messages per tick, and queues the tilemap
   without ever calling `sySynch()`.
 - **Message decoding (`window_decode.c`, `message_decode.s`):** Unpacks Huffman
   strings from [`../../text/`](../../text) into a **512-entry 16-bit ring
-  buffer** (`textBuf`), resolving state blanks (`{actor_name:2}`), reorderable
-  typed arguments (`{argument_signed_number}`), and European grammar metadata
-  (`articles.c`, `counted_nouns.c`, `item_genders.c`) while passing control
-  codes (`{page_break}`, `{end_wait}`) to the typer.
+  buffer** (`textBuf`). As it decodes, it resolves state blanks
+  (`{actor_name:2}`), reorderable typed arguments (`{argument_signed_number}`),
+  and European grammar metadata (`articles.c`, `counted_nouns.c`,
+  `item_genders.c`) while passing control codes (`{page_break}`, `{end_wait}`)
+  to the typer.
 - **Typing and rendering (`window_typing.c`, `window_measure.c`,
   `glyph_arm.c`):** Justifies lines against proportional widths from
   [`../graphics/`](../graphics/README.md), rendering through OAM sprites on the
@@ -37,14 +47,14 @@ safety).
 
 ## File map
 
-| File(s)                                                                                    | Role                                                                                       |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `window.c`, `window_internal.h`                                                            | Parent translation unit `#include`ing the `window_*.c` parts below in ROM order            |
-| `window_windows.c`, `window_borders.c`, `window_icons.c`, `window_sprites.c`               | Window lifecycle, zoom borders, icons, portraits, and cursor sprites                       |
-| `window_decode.c`, `window_messages.c`, `window_typing.c`, `window_measure.c`              | Huffman decoding, message queue, per-tick typing, and right-edge justification             |
-| `window_glyphs.c`, `window_text_tiles.c`, `window_selection.c`, `window_shortcuts.c`       | Glyph blitting, tile-strip text, list selectors, and shortcut bindings                     |
-| `window_settings_menu.c`, `screens_save.c`                                                 | Pause menu settings, Sleep, Save workflow, and File Screen summaries                       |
-| `screens.c`, `screens_internal.h`, `screens_battle_*.c`                                    | Shared battle menus (command row, Psynergy/Djinn/Item/Summon, target cursor, status)       |
-| `screens_party_status.c`, `screens_name_entry.c`, `screens_icon_menu.c`, `screens_debug.c` | Party status panel, name entry, icon menus, joined/link timers, and debug windows          |
-| `message_decode.s`, `glyph_arm.c`, `decompress_4bpp.s`, `expand_opaque.s`                  | Fast ARM/assembly Huffman decoding and 1bpp-to-4bpp glyph blitting                         |
-| `articles.c`, `counted_nouns.c`, `item_genders.c`, `message_speed.c`, `keyboard*.tsv`      | European grammar tables, message speeds, debug labels, name-entry keyboards, and `stubs.s` |
+| File(s)                                                                                    | Role                                                                                        |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `window.c`, `window_internal.h`                                                            | Parent translation unit `#include`ing the `window_*.c` parts below in ROM order             |
+| `window_windows.c`, `window_borders.c`, `window_icons.c`, `window_sprites.c`               | Window lifecycle, zoom borders, icons, portraits, and cursor sprites                        |
+| `window_decode.c`, `window_messages.c`, `window_typing.c`, `window_measure.c`              | Huffman decoding, message queue, per-tick typing, and right-edge justification              |
+| `window_glyphs.c`, `window_text_tiles.c`, `window_selection.c`, `window_shortcuts.c`       | Glyph blitting, tile-strip text, list selectors, and shortcut bindings                      |
+| `window_settings_menu.c`, `screens_save.c`                                                 | Pause menu settings, Sleep, Save workflow, and File Screen summaries                        |
+| `screens.c`, `screens_internal.h`, `screens_battle_*.c`                                    | Shared battle menus (command row, Psynergy, Djinn, Item, Summon, target cursor, and status) |
+| `screens_party_status.c`, `screens_name_entry.c`, `screens_icon_menu.c`, `screens_debug.c` | Party status panel, name entry, icon menus, joined and link timers, and debug windows       |
+| `message_decode.s`, `glyph_arm.c`, `decompress_4bpp.s`, `expand_opaque.s`                  | Fast ARM assembly Huffman decoding and 1bpp-to-4bpp glyph blitting                          |
+| `articles.c`, `counted_nouns.c`, `item_genders.c`, `message_speed.c`, `keyboard*.tsv`      | European grammar tables, message speeds, debug labels, name-entry keyboards, and `stubs.s`  |

@@ -1,23 +1,32 @@
 # Battle & Effects
 
-Battle mode (`btRun`) runs every fight in Golden Sun: The Broken Seal through
-one turn-and-action pipeline decoupled from its visual spell effects. Random
-encounters, Mimics, story bosses, Colosso, and link-cable Battle Arena matches
-all share the same engine (`battle/`) and 128×128 effect renderer
-(`battle_effect/`).
+Battle mode runs every fight in Golden Sun: The Broken Seal through one
+turn-and-action pipeline decoupled from its visual spell effects.
+
+Whether you stumble into skeletons in Goma Cave, open a Mimic, fight Saturos
+atop Mercury Lighthouse, compete in Colosso, or link two Game Boy Advances in
+the Battle Arena, the exact same engine (`btRun` in `battle/`) drives the fight.
+Visual animations live beside it in `battle_effect/`, painting glowing spells
+and summons onto a 128×128 brightness canvas without knowing anything about HP
+or damage formulas.
+
+This page follows a battle from formation setup through turn order, enemy AI,
+the four-step action pipeline, the hand-off between spell animations and damage
+playback, and zoomed battlefield backdrops.
 
 ## Entering a battle and spawning formations
 
 ![A battle opens: watch the camera swing in as a Lizard King, a Harridan, and two Stone Soldiers are announced one after another and the Fight menu appears](https://alchemy.pascalpixel.com/guides/battle/opening.gif)
 
-Random encounters, Mimics, and cutscene scripts all start a battle identically:
-write a **[formation](glossary.md#unit-and-formation)** ID (`Formations`, **380
-rows**) into `MainRoutineStateWork`, snapshot field actors, request
+Random encounters, Mimics, and cutscene scripts all start a battle the same way.
+They write a **[formation](glossary.md#unit-and-formation)** ID (`Formations`,
+**380 rows**) into `MainRoutineStateWork`, snapshot field actors, request
 `MODE_BATTLE`, and return to `gmMainRoutineRun`.
 
-Each formation specifies up to 5 enemy species with min/max spawn counts (up to
-**5 screen slots**; giant bosses occupy two slots). Spawned enemies instantiate
-into the same 332-byte `UNIT` struct as party members
+Each formation specifies up to 5 enemy species with minimum and maximum spawn
+counts, fitting into **5 screen slots** (giant bosses occupy two slots). Spawned
+enemies instantiate into the exact same 332-byte `UNIT` struct used by party
+members
 ([RPG Data & Rules](rpg-data.md#unified-unit-records-and-from-scratch-stat-recalculation)).
 
 ## Turn loop, two-phase enemy AI, and the action pipeline
@@ -25,14 +34,14 @@ into the same 332-byte `UNIT` struct as party members
 ![One turn against a Lizard King, a Harridan, and two Stone Soldiers: watch Ivan, Isaac, Garet, and Mia execute their commands in Agility order](https://alchemy.pascalpixel.com/guides/battle/turn-order.gif)
 
 Each turn collects commands, sorts active fighters by Agility and priority, and
-checks for victory or defeat after every single action so a fight can end
-mid-turn.
+checks for victory or defeat after every single action so a fight can end right
+in the middle of a turn.
 
 One subtle design choice is easy to miss: **enemies choose twice.** An enemy's
-turn-start pick counts only if it decides to guard or flee (which must take
-effect before the first blow). Otherwise, the AI picks again right at execution
-time — so an enemy never wastes an attack on a party member who just went down
-earlier in the turn.
+turn-start pick only sticks if it chooses to guard or flee, since both must take
+effect before the first blow lands. Otherwise, the AI picks again right when its
+turn executes, so an enemy never wastes an attack on a party member who already
+fell earlier in the round.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
@@ -56,16 +65,17 @@ flowchart TD
 ```
 
 1. **Build (`battle_action.c`, `battle_targeting.c`):** `btActionRunBuild`
-   decides everything uncertain up front — weapon unleashes, target spread,
-   critical hits, and dodges — because each animates differently.
+   decides everything uncertain up front, including weapon unleashes, target
+   spread, critical hits, and dodges, because each animates differently.
 2. **Stage (`battle_staging.c`):** `btStagingDispatchAction` runs the camera
-   swing, attacker lunge or cast glow, installs `btPlaybackRun` on the tick
-   pass, and launches the foreground **battle effect**.
-3. **Impact & resolution (`battle_playback.c`, `battle_ability.c`):** At the
+   swing and the attacker's lunge or cast glow, installs `btPlaybackRun` on the
+   tick pass, and launches the foreground **battle effect**.
+3. **Impact and resolution (`battle_playback.c`, `battle_ability.c`):** At the
    impact tick, the battle effect signals `btPlaybackStart()`. `btPlaybackRun`
-   then resolves each target via `btAbilityApplyToTarget` (applying HP/status
-   math instantly and queueing reactions via `btPlaybackPush`) and drains
-   flinches, damage numbers, and log lines while the spell finishes animating.
+   then resolves each target via `btAbilityApplyToTarget` (applying HP and
+   status math right away and queueing reactions via `btPlaybackPush`) and
+   drains flinches, damage numbers, and log lines while the spell finishes
+   animating.
 
 ## Decoupled battle effects and the playback queue
 
@@ -76,12 +86,12 @@ still shaking. That overlap comes from the cleanest architectural boundary in
 battle mode:
 
 - The **battle effect** (`battle_effect_*.c`) is foreground blocking C painting
-  onto a **128×128 6-bit brightness canvas** (using palette ramps and VBlank
-  trail decay) while looping on `sySynch(1)`. It knows nothing about damage.
+  onto a **128×128 6-bit brightness canvas** with palette ramps and VBlank trail
+  decay while looping on `sySynch(1)`. It knows nothing about damage.
 - The **playback queue** (`battle_playback.c`) is a tick-pass event that knows
   nothing about rocks or fire.
 
-They meet at one hand-off: at the exact impact frame (for Quake, **16 ticks
+They meet at one hand-off. At the exact impact frame (for Quake, **16 ticks
 before its end**), the effect calls **`btPlaybackStart()`**. From that tick
 onward, the playback event resolves each target and drains hit shakes, HP drops,
 damage lines, and enemy dissolves concurrently while the spell fades out.
@@ -90,22 +100,22 @@ damage lines, and enemy dissolves concurrently while the spell fades out.
 
 ![A battle in Goma Cave ends: watch the last enemy dissolve, experience and coins tally up, and the cave return where the party stood](https://alchemy.pascalpixel.com/guides/battle/won.gif)
 
-- **Zoomed 2-half backgrounds:** The battlefield is one flat backdrop on the
-  GBA's single affine layer that can zoom and slide smoothly via HBlank DMA as
-  the camera swings between front and back monster poses; units are sprites over
-  it and UI windows sit in front on a non-zooming layer.
+- **Zoomed two-half backgrounds:** The battlefield is one flat backdrop on the
+  GBA's single affine layer that zooms and slides smoothly via HBlank DMA as the
+  camera swings between front and back monster poses. Units sit as sprites over
+  it, and UI windows sit in front on a non-zooming layer.
 - **End of battle:** Victory awards XP, coins, Djinn-kill bonuses, and random
-  drops, running level-up windows inline; defeat returns the party to the last
-  Sanctum (unless a cutscene set a custom loss destination).
+  drops, running level-up windows inline. Defeat returns the party to the last
+  Sanctum unless a cutscene set a custom loss destination.
 - **Link battles:** Both GBAs seed `gmBattleRandom` identically and trade
   commands over the link cable so both consoles simulate the exact same turn
   deterministically.
 
 ## Code references
 
-- **[Battle engine (`games/tbs/src/battle/`)](../../games/tbs/src/battle/README.md)**
-  — File map, turn/AI/action/staging/ability/playback modules, weapon unleashes,
-  zoomed backgrounds, spoils, auto-battle, and link battles.
-- **[Battle effects (`games/tbs/src/battle_effect/`)](../../games/tbs/src/battle_effect/README.md)**
-  — 128×128 brightness canvas, palette ramps, VBlank trail decay, assembly
+- **[Battle engine (`games/tbs/src/battle/`)](../../games/tbs/src/battle/README.md):**
+  File map, turn, AI, action, staging, ability, and playback modules, weapon
+  unleashes, zoomed backgrounds, spoils, auto-battle, and link battles.
+- **[Battle effects (`games/tbs/src/battle_effect/`)](../../games/tbs/src/battle_effect/README.md):**
+  The 128×128 brightness canvas, palette ramps, VBlank trail decay, assembly
   blitters, motes, and all 16 single-element summons.

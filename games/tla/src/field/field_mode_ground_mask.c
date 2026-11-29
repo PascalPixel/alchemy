@@ -16,8 +16,8 @@
 void fdFadeOverlayDrawMarks(void)
 {
     FADE_OVERLAY_STATE *state   = RamHeapSlots->fadeOverlay;
-    Sint32              cameraX = (Sint16)FIXEDtoINT(syMapStateView(RamHeapSlots->mapGrid)[0]);
-    Sint32              cameraZ = (Sint16)FIXEDtoINT(syMapStateView(RamHeapSlots->mapGrid)[1]);
+    Sint32              cameraX = (Sint16)FIXEDtoINT(fdMapStateView(RamHeapSlots->mapGrid)[0]);
+    Sint32              cameraZ = (Sint16)FIXEDtoINT(fdMapStateView(RamHeapSlots->mapGrid)[1]);
     ANIMATION_SPR_PART *mark    = state->marks;
     FADE_ACTOR         *actor   = state->actor;
     FIXED               x;
@@ -97,12 +97,12 @@ void fdEffectStartFadeOverlay(void *actor)
     syVRAMCacheLoad(VRAM_CACHE_ENTRY_FADE_OVERLAY, 512, tiles);
     syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     sySetEvent(fdFadeOverlayDrawMarks, EVENT_PASS_TICK);
-    syIOWrite16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ
-                    | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
-                &REG_BLDCNT);
-    syIOWrite16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
+    IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ
+                   | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
+               &REG_BLDCNT);
+    IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
     // 31 is above the register's useful maximum, BLEND_FADE_MAX, and acts as it.
-    syIOWrite16(31, &REG_BLDY);
+    IO_WRITE16(31, &REG_BLDY);
     DMA_FILL32_CELL(fill, 0, state, sizeof(*state));
     if (actor == NULL)
         actor = fdActorLookup(MainRoutineStateWork.leaderActorId);
@@ -128,8 +128,8 @@ void fdBlankOverlayDrawMarks(void)
 {
     ANIMATION_SPR_PART *mark    = RamHeapSlots->fadeOverlay;
     MAP_STATE          *map     = RamHeapSlots->mapGrid;
-    Sint16              cameraX = FIXEDtoINT(syMapStateView(map)[0]);
-    Sint16              cameraZ = FIXEDtoINT(syMapStateView(map)[1]);
+    Sint16              cameraX = FIXEDtoINT(fdMapStateView(map)[0]);
+    Sint16              cameraZ = FIXEDtoINT(fdMapStateView(map)[1]);
     FADE_ACTOR         *actor   = ((FADE_OVERLAY_STATE *)mark)->actor;
     Sint32              x;
     Sint32              row;

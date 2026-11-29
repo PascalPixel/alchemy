@@ -1669,7 +1669,7 @@ enum
     FUCHIN_TEMPLE_GROUNDS_FROM_LACQUER_ROOMS_A            = 2,
     FUCHIN_TEMPLE_GROUNDS_FROM_FUCHIN_FALLS_CAVE_ENTRANCE = 3,
     // In front of the traveling healer, where a party defeated anywhere at Fuchin Temple wakes (its
-    // return point in field/restart_rules.s).
+    // return point in field/return_rules.s).
     FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT                    = 5,
 };
 
@@ -1996,19 +1996,19 @@ enum
 // SceneIdLacquerRoomsB's entrances.
 enum
 {
-    // the room behind Xian's house door; through XIAN_TO_HOUSE
+    // The room behind Xian's house door; through XIAN_TO_HOUSE.
     LACQUER_ROOMS_B_HOUSE                            = 1,
-    // the room holds the hsus house; through XIAN_TO_HOUSE_NORTH
+    // The room holds the hsus house; through XIAN_TO_HOUSE_NORTH.
     LACQUER_ROOMS_B_HOUSE_NORTH                      = 2,
     LACQUER_ROOMS_B_FROM_XIAN_EAST                   = 3,
-    // the room holds the inn; through XIAN_TO_INN
+    // The room holds the inn; through XIAN_TO_INN.
     LACQUER_ROOMS_B_INN_SOUTH                        = 4,
     LACQUER_ROOMS_B_INN_GUEST_ROOMS_FROM_INN         = 5,
-    // through XIAN_TO_WEAPON_AND_ARMOR_SHOP
+    // Through XIAN_TO_WEAPON_AND_ARMOR_SHOP.
     LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP            = 6,
-    LACQUER_ROOMS_B_INN_FROM_INN_GUEST_ROOMS         = 7, // the room holds the inn;
-                                                  // the room behind LacquerRoomsA's house door;
-                                                  // through LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE
+    // The room holds the inn.
+    LACQUER_ROOMS_B_INN_FROM_INN_GUEST_ROOMS         = 7,
+    // The room behind LacquerRoomsA's house door; through LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE.
     LACQUER_ROOMS_B_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL = 8,
 };
 
@@ -2305,7 +2305,7 @@ enum
     LAMA_TEMPLE_FROM_LACQUER_ROOMS_A_HAMAS_ROOM = 2,
     LAMA_TEMPLE_FROM_ALPINE_CROSSING            = 3,
     // In front of the traveling healer, where a party defeated anywhere in Lama Temple wakes (its
-    // return point in field/restart_rules.s).
+    // return point in field/return_rules.s).
     LAMA_TEMPLE_AFTER_DEFEAT                    = 5,
 };
 
@@ -3310,25 +3310,24 @@ enum
 // SceneIdStuccoRoomsB's entrances.
 enum
 {
-    // the room behind Tolbi's house east door;
-    STUCCO_ROOMS_B_HOUSE_EAST            = 1,
-    // through TOLBI_TO_HOUSE_EAST the room behind Tolbi's house north door; through
-    // TOLBI_TO_HOUSE_NORTH
-    STUCCO_ROOMS_B_HOUSE_NORTH           = 2,
-    // the room behind Tolbi's house southeast door; through
-    STUCCO_ROOMS_B_HOUSE_SOUTHEAST       = 3,
-    // TOLBI_TO_HOUSE_SOUTHEAST the room behind Tolbi's house northwest door; through
-    STUCCO_ROOMS_B_HOUSE_NORTHWEST       = 4,
-    // TOLBI_TO_HOUSE_NORTHWEST the room behind Tolbi's house southwest door; through
-    STUCCO_ROOMS_B_HOUSE_SOUTHWEST       = 5,
-    // TOLBI_TO_HOUSE_SOUTHWEST through TOLBI_TO_WEAPON_AND_ARMOR_SHOP
-    STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP = 6,
-    STUCCO_ROOMS_B_SANCTUM               = 8, // the room behind Tolbi's sanctum door; the
-                                // room holds the sanctum; through TOLBI_TO_SANCTUM the room behind
-                                // Tolbi's inn door; through TOLBI_TO_INN
-    STUCCO_ROOMS_B_INN                   = 9,
-    STUCCO_ROOMS_B_INN_FROM_INN_PASSAGE  = 10,
-    STUCCO_ROOMS_B_INN_PASSAGE_FROM_INN  = 11,
+    // The room behind Tolbi's house east door; through TOLBI_TO_HOUSE_EAST.
+    STUCCO_ROOMS_B_HOUSE_EAST                            = 1,
+    // The room behind Tolbi's house north door; through TOLBI_TO_HOUSE_NORTH.
+    STUCCO_ROOMS_B_HOUSE_NORTH                           = 2,
+    // The room behind Tolbi's house southeast door; through TOLBI_TO_HOUSE_SOUTHEAST.
+    STUCCO_ROOMS_B_HOUSE_SOUTHEAST                       = 3,
+    // The room behind Tolbi's house northwest door; through TOLBI_TO_HOUSE_NORTHWEST.
+    STUCCO_ROOMS_B_HOUSE_NORTHWEST                       = 4,
+    // The room behind Tolbi's house southwest door; through TOLBI_TO_HOUSE_SOUTHWEST.
+    STUCCO_ROOMS_B_HOUSE_SOUTHWEST                       = 5,
+    // Through TOLBI_TO_WEAPON_AND_ARMOR_SHOP.
+    STUCCO_ROOMS_B_WEAPON_AND_ARMOR_SHOP                 = 6,
+    // The room behind Tolbi's sanctum door; the room holds the sanctum; through TOLBI_TO_SANCTUM.
+    STUCCO_ROOMS_B_SANCTUM                               = 8,
+    // The room behind Tolbi's inn door; through TOLBI_TO_INN.
+    STUCCO_ROOMS_B_INN                                   = 9,
+    STUCCO_ROOMS_B_INN_FROM_INN_PASSAGE                  = 10,
+    STUCCO_ROOMS_B_INN_PASSAGE_FROM_INN                  = 11,
     STUCCO_ROOMS_B_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHWEST = 12,
     STUCCO_ROOMS_B_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHEAST = 13,
     STUCCO_ROOMS_B_INN_PASSAGE_FROM_GUEST_ROOM_NORTHWEST = 14,
@@ -3337,7 +3336,8 @@ enum
     STUCCO_ROOMS_B_GUEST_ROOM_SOUTHWEST_FROM_INN_PASSAGE = 17,
     STUCCO_ROOMS_B_GUEST_ROOM_NORTHWEST_FROM_INN_PASSAGE = 18,
     STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_FROM_INN_PASSAGE = 19,
-    STUCCO_ROOMS_B_SANCTUM_NORTH                         = 30, // the room holds the sanctum;
+    // The room holds the sanctum.
+    STUCCO_ROOMS_B_SANCTUM_NORTH                         = 30,
 };
 
 // SceneIdStuccoRoomsB's exits.
@@ -4097,18 +4097,19 @@ enum
 enum
 {
     TIMBER_ROOMS_A_INN                      = 1,
-    TIMBER_ROOMS_A_SANCTUM                  = 2, // the room behind Suhalla's sanctum door;
-    // the room holds the sanctum; through SUHALLA_TO_SANCTUM the shop behind Suhalla's south-west
-    // door; through SUHALLA_TO_SHOP
+    // The room behind Suhalla's sanctum door; the room holds the sanctum; through
+    // SUHALLA_TO_SANCTUM.
+    TIMBER_ROOMS_A_SANCTUM                  = 2,
+    // The shop behind Suhalla's south-west door; through SUHALLA_TO_SHOP.
     TIMBER_ROOMS_A_SHOP                     = 3,
-    // the room behind Suhalla's house south door; through SUHALLA_TO_HOUSE_SOUTH
+    // The room behind Suhalla's house south door; through SUHALLA_TO_HOUSE_SOUTH.
     TIMBER_ROOMS_A_HOUSE_SOUTH              = 4,
-    // the room behind Suhalla's house east door; through SUHALLA_TO_HOUSE_EAST
+    // The room behind Suhalla's house east door; through SUHALLA_TO_HOUSE_EAST.
     TIMBER_ROOMS_A_HOUSE_EAST               = 5,
-    // before the priest in Suhalla Sanctum,
+    // Before the priest in Suhalla Sanctum, where a party defeated in Suhalla wakes.
     TIMBER_ROOMS_A_SANCTUM_NORTH            = 6,
-    // where a party defeated in Suhalla wakes
-    TIMBER_ROOMS_A_SHOP_UNUSED              = 7, // no exit leads here
+    // No exit leads here.
+    TIMBER_ROOMS_A_SHOP_UNUSED              = 7,
     TIMBER_ROOMS_A_INN_FROM_GUEST_ROOM_WEST = 10,
     TIMBER_ROOMS_A_INN_FROM_GUEST_ROOM_EAST = 11,
     TIMBER_ROOMS_A_GUEST_ROOM_WEST_FROM_INN = 12,
@@ -4747,17 +4748,18 @@ enum
 enum
 {
     VENUS_LIGHTHOUSE_AERIE_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR = 1,
-    // after Saturos and Menardi
+    // After Saturos and Menardi.
     VENUS_LIGHTHOUSE_AERIE_AFTER_FIRST_BATTLE                 = 2,
-    VENUS_LIGHTHOUSE_AERIE_AFTER_SECOND_BATTLE                = 3, // after their fused form
+    // After their fused form.
+    VENUS_LIGHTHOUSE_AERIE_AFTER_SECOND_BATTLE                = 3,
     VENUS_LIGHTHOUSE_AERIE_FROM_WORLD_MAP                     = 4,
-    VENUS_LIGHTHOUSE_AERIE_AFTER_DEFEAT                       = 9, // after either battle is lost
-    VENUS_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT =
-        // the world map sends the party back here after its lighthouse cut
-    93,
-    VENUS_LIGHTHOUSE_AERIE_TO_WORLD_MAP      = 1,
-    VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_C = 2,
-    VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_B = 9,
+    // After either battle is lost.
+    VENUS_LIGHTHOUSE_AERIE_AFTER_DEFEAT                       = 9,
+    // The world map sends the party back here after its lighthouse cut.
+    VENUS_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT                   = 93,
+    VENUS_LIGHTHOUSE_AERIE_TO_WORLD_MAP                       = 1,
+    VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_C                  = 2,
+    VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_B                  = 9,
 };
 
 // SceneIdLemurianShip's entrances.

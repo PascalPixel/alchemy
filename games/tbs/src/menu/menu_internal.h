@@ -6,20 +6,384 @@
 // read on its own resolves. It places no bytes.
 
 #include "ability_ids.h"
+#include "fixed_math.h"
 #include "flags.h"
 #include "item_ids.h"
 #include "macros.h"
+#include "static_assert.h"
+#include "system.h"
 #include "battle/battle.h"
+#include "battle/stubs.h"
 #include "field/field.h"
+#include "field/mode_stubs.h"
+#include "field/sprite.h"
+#include "field/stubs.h"
 #include "game/game.h"
+#include "game/stubs.h"
 #include "graphics/graphics.h"
 #include "menu/djinn_menu.h"
-#include "menu/item_menu.h"
-#include "menu/psynergy_menu.h"
-#include "menu/status_screen.h"
+#include "menu/menu.h"
+#include "menu/paged_list.h"
 #include "game/main_routine_state.h"
+#include "shop/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
 #include "window/battle_status.h"
 #include "window/message_speed.h"
+
+#include "window/screens.h"
+#include "window/stubs.h"
+#include "window/window.h"
+#include "window/window_sprite.h"
+
+// The icons the menus keep for their entries: items, Psynergy and Djinn.
+#define MENU_ENTRY_ICONS     32
+
+// Where an entry or category icon waits, just past the screen's bottom right corner, until a screen
+// places it.
+#define MENU_ICON_HIDDEN_X   (DISPLAY_WIDTH + 8)
+#define MENU_ICON_HIDDEN_Y   (DISPLAY_HEIGHT + 8)
+
+// The y a party or Djinni figure is parked at, below the screen, while a screen has no place for
+// it.
+#define MENU_FIGURE_HIDDEN_Y 200
+
+// The item menu's state, in the HEAP_SLOT_MENU heap slot: its windows, the party figures, the items
+// listed and the two choices a command makes.
+typedef struct ITEM_MENU_STATE
+{
+    // No view of the menu state names it (see menu/README.md).
+    Uint8          unused[8];
+    // The party member chosen.
+    Sint32         selectedMember;
+    // SHOP_STATE's; not named here.
+    struct WINDOW *moneyWindow;
+    struct WINDOW *mainWindow;
+    // The two sides: the party member whose items are shown, and the one an item is given to.
+    WINDOW_SPR    *sideIcons[2];
+    // The party member chosen, in memberIds; -1 for none at first.
+    Sint8          sideIndex[2];
+    // Party members to choose from; 1 at first.
+    Sint8          sideCount[2];
+    struct WINDOW *itemWindow;
+    struct WINDOW *statusWindow;
+    struct WINDOW *buttonHelpWindow;
+    struct WINDOW *descriptionWindow;
+    struct WINDOW *equipWindow;
+    struct WINDOW *listWindow;
+    // Never given a window; only closed.
+    struct WINDOW *unopenedWindow;
+    struct WINDOW *modalWindow;
+    // Never given a window; only closed.
+    struct WINDOW *secondUnopenedWindow;
+    // Only prepared by name.
+    WINDOW_SPR    *gridCursor;
+    WINDOW_SPR    *entryIcons[MENU_ENTRY_ICONS];
+    WINDOW_SPR    *statusIcons[8];
+    // No view of the menu state names it.
+    Uint8          unusedAfterIcons[36];
+    struct WINDOW *questionWindow;
+    // The cursor grid: its place and its size, 1 by 1 at first.
+    Uint8          selectedColumn;
+    Uint8          selectedRow;
+    Uint8          columnCount;
+    Uint8          rowCount;
+    // The party members' figures.
+    struct SPR    *memberSprites[8];
+    // Screen pixels.
+    Sint16         memberX[8];
+    // Screen pixels.
+    Sint16         memberY[8];
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED          memberScale[8];
+    // Each side's inventory slot chosen.
+    Uint16         selectedSlots[2];
+    // Each side's inventory entry chosen.
+    Uint16         selectedItems[2];
+    WINDOW_SPR    *cursor;
+    // DJINN_MENU_STATE's backdrop pointer at 388; no view names the rest.
+    Uint8          aroundBackdrop[72];
+    // The inventory entries listed.
+    Uint16         items[32];
+    // The party in order (gmPartyListMembers).
+    Uint16         memberIds[8];
+    Uint8          itemCount;
+    Uint8          partyCount;
+    // Each side's party member.
+    Uint8          sideMember[2];
+    WINDOW_SPR    *selectedItemIcon;
+    // 1 while the item's name and command grid are drawn.
+    Uint16         flags;
+    // Set to 1 as item commands end; not read by name.
+    Sint16         completionFlag;
+    // The row of four figures the Djinn and status screens show (menu_djinn_figures.c): each one's
+    // sprite and place in screen pixels, and its scale in 16.16, which closes a third of its gap to
+    // toFIXED(1) each tick, or holds -scale while negative.
+    struct SPR    *figures[4];
+    Sint16         figureX[4];
+    Sint16         figureY[4];
+    Sint32         figureScales[4];
+    // DJINN_MENU_STATE's pair; not named here.
+    Uint8          unusedAfterFigures[6];
+    // The item use's result, after MsgItemUseResult.
+    Sint16         msgOffset;
+    // 1 while the stats preview a removal, not an equip.
+    Sint8          equipPreview;
+    // The command chosen last (ITEM_MENU_COMMAND); -1 for none.
+    Uint8          listMode;
+    // No view of the menu state names it.
+    Uint8          unusedAfterListMode[2];
+    // Each party member's entry chosen last.
+    Sint8          selectedIndexByMember[8];
+    // Not named through this struct; PSYNERGY_MENU_STATE.mode.
+    Uint8          mode;
+    // SHOP_STATE's stock, party and cursor; not named here.
+    Uint8          shopStock[297];
+    // VRAM cache slots of two arrow pictures.
+    Uint16         resourceSlots[2];
+} ITEM_MENU_STATE;
+
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, sideIcons) == 20);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, sideIndex) == 28);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, sideCount) == 30);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, itemWindow) == 32);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, descriptionWindow) == 44);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, gridCursor) == 68);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, entryIcons) == 72);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, statusIcons) == 200);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, questionWindow) == 268);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, selectedColumn) == 272);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, selectedRow) == 273);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, columnCount) == 274);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, rowCount) == 275);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, memberSprites) == 276);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, memberX) == 308);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, memberY) == 324);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, memberScale) == 340);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, selectedSlots) == 372);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, selectedItems) == 376);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, cursor) == 380);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, items) == 456);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, memberIds) == 520);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, itemCount) == 536);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, sideMember) == 538);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, selectedItemIcon) == 540);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, figures) == 548);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, msgOffset) == 602);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, equipPreview) == 604);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, selectedIndexByMember) == 608);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, mode) == 616);
+STATIC_ASSERT(offsetof(ITEM_MENU_STATE, resourceSlots) == 914);
+STATIC_ASSERT(sizeof(ITEM_MENU_STATE) == 920);
+
+// The item command grid, by row * 3 + column: Use, Equip and Details on top, Give, Remove and Drop
+// below (mnItemMenuChooseCommand).
+typedef enum ITEM_MENU_COMMAND
+{
+    ITEM_COMMAND_USE,
+    ITEM_COMMAND_EQUIP,
+    ITEM_COMMAND_DETAILS, // Details
+    ITEM_COMMAND_GIVE,
+    ITEM_COMMAND_REMOVE,
+    ITEM_COMMAND_DROP
+} ITEM_MENU_COMMAND;
+
+// The Psynergy menu: its windows, icons and cursors, the party members' tabs and the Psynergy
+// listed for the chosen party member.
+typedef struct PSYNERGY_MENU_STATE
+{
+    // No view of the menu state names it (see menu/README.md).
+    Uint8          unused[8];
+    // The party member chosen.
+    Sint32         selectedMember;
+    // SHOP_STATE's; not named here.
+    struct WINDOW *moneyWindow;
+    struct WINDOW *auxiliaryWindow;
+    // Each side's cursor.
+    WINDOW_SPR    *sideIcon[2];
+    // Each side's party member, in memberTable.
+    Sint8          tabIndex[2];
+    // Party members each side chooses from.
+    Sint8          tabCounts[2];
+    struct WINDOW *psynergyWindow;
+    struct WINDOW *statusWindow;
+    struct WINDOW *shortcutWindow;
+    struct WINDOW *infoWindow;
+    // ITEM_MENU_STATE's; not named here.
+    struct WINDOW *equipWindow;
+    struct WINDOW *listWindow;
+    // ITEM_MENU_STATE's modalWindow and the two windows it never opens; not named here.
+    Uint8          itemWindows[12];
+    WINDOW_SPR    *entryGridCursor;
+    WINDOW_SPR    *entryIcons[32];
+    // ITEM_MENU_STATE's; not named here.
+    WINDOW_SPR    *statusIcons[8];
+    // No view of the menu state names it.
+    Uint8          unusedAfterIcons[36];
+    struct WINDOW *msgWindow;
+    // The cursor grid: its place and its size.
+    Uint8          selectedColumn;
+    Uint8          selectedRow;
+    Uint8          columnCount;
+    Uint8          rowCount;
+    // The party members' figures.
+    struct SPR    *tabSprites[8];
+    // Screen pixels.
+    Sint16         tabX[8];
+    // Screen pixels.
+    Sint16         rowPositions[8];
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED          memberScale[8];
+    // Each side's Psynergy row chosen.
+    Uint16         sideRow[2];
+    // Each side's Psynergy chosen, as a party member action entry.
+    Uint16         sideAction[2];
+    // ITEM_MENU_STATE's; not named here.
+    WINDOW_SPR    *cursor;
+    // DJINN_MENU_STATE's backdrop pointer at 388; no view names the rest.
+    Uint8          aroundBackdrop[72];
+    // The chosen party member's Psynergy listed.
+    Uint16         psynergies[32];
+    // The party in order (gmPartyListMembers).
+    Uint16         memberTable[8];
+    Uint8          psynergyCount;
+    Uint8          memberCount;
+    // The user and the target: [1] is MENU_TARGET_WHOLE_PARTY for Psynergy on the whole party.
+    Uint8          memberIds[2];
+    WINDOW_SPR    *cursorIcon;
+    // bits: 1 the list shows the shortcut help | 0 set after a use or a cancelled target
+    Uint16         flags;
+    // 1 skips the cursor's next slide once.
+    Uint16         skipSlide;
+    // ItemMenuFiguresView's figures and their x; not named here.
+    Uint8          figureRow[24];
+    // Screen pixels.
+    Sint16         slotY[4];
+    // ItemMenuFiguresView's phases and DJINN_MENU_STATE's pair; not named here.
+    Uint8          figurePhases[22];
+    // The use's result message, after MsgItemUseResult.
+    Sint16         useResult;
+    // ITEM_MENU_STATE's; not named here.
+    Sint8          equipPreview;
+    // ITEM_MENU_STATE's; not named here.
+    Uint8          listMode;
+    // No view of the menu state names it.
+    Uint8          unusedAfterListMode[2];
+    // Each party member's entry chosen last.
+    Sint8          selectedIndexByMember[8];
+    // 0 to use Psynergy; 1 or 2 to set the L or R shortcut.
+    Uint8          mode;
+} PSYNERGY_MENU_STATE;
+
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, auxiliaryWindow) == 16);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, psynergyWindow) == 32);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, entryGridCursor) == 68);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, entryIcons) == 72);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, msgWindow) == 268);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, selectedColumn) == 272);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, selectedRow) == 273);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, columnCount) == 274);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, rowCount) == 275);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, sideAction[0]) == 376);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, psynergies) == 456);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, psynergyCount) == 536);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, memberIds) == 538);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, selectedIndexByMember) == 608);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, skipSlide) == 546);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, tabSprites) == 276);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, memberScale) == 340);
+
+// The state of the party member chooser and the Status menu, in the HEAP_SLOT_MENU heap slot, which
+// each takes as it opens and frees before it returns.
+typedef struct STAT_SCREEN_STATE
+{
+    // No view of the menu state names it (see menu/README.md).
+    Uint8       unused[8];
+    // The party member chosen.
+    Sint32      selectedMember;
+    // SHOP_STATE's; not named here.
+    WINDOW     *moneyWindow;
+    WINDOW     *memberWindow;
+    WINDOW_SPR *memberCursors[2];
+    // Each side's party member, in memberIds.
+    Sint8       memberIndex[2];
+    // Party members each side chooses from.
+    Sint8       memberCount[2];
+    WINDOW     *actionWindow;
+    WINDOW     *statusWindow;
+    // Never given a window; only cleared.
+    WINDOW     *unopenedWindow;
+    WINDOW     *helpWindow;
+    // ITEM_MENU_STATE's equipWindow to gridCursor; not named here.
+    Uint8       itemWindows[24];
+    WINDOW_SPR *entryIcons[32];
+    WINDOW_SPR *statusIcons[8];
+    // No view of the menu state names it.
+    Uint8       unusedAfterIcons[36];
+    WINDOW     *selectorWindow;
+    Uint8       selectedColumn;
+    Uint8       selectedRow;
+    Uint8       columnCount;
+    Uint8       rowCount;
+    SPR        *memberSprites[8];
+    // Screen pixels.
+    Sint16      memberX[8];
+    // Screen pixels.
+    Sint16      memberY[8];
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED       memberScale[8];
+    Uint16      selectedSlots[2];
+    Uint16      selectedActions[2];
+    WINDOW_SPR *statusCursor;
+    // DJINN_MENU_STATE's backdrop pointer at 388; no view names the rest.
+    Uint8       aroundBackdrop[72];
+    Uint16      entries[32];
+    // The party in order (gmPartyListMembers).
+    Uint16      memberIds[8];
+    Uint8       entryCount;
+    Uint8       partyCount;
+    // Each side's party member.
+    Uint8       selectedIds[2];
+    WINDOW_SPR *selectedIcon;
+    // 3 for the party member chooser, 0 for the Status menu.
+    Uint16      page;
+    // ITEM_MENU_STATE's; not named here.
+    Sint16      completionFlag;
+    SPR        *rowSprites[4];
+    // Screen pixels.
+    Sint16      rowX[4];
+    // Screen pixels.
+    Sint16      rowY[4];
+} STAT_SCREEN_STATE;
+
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberWindow) == 16);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberCursors) == 20);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, statusWindow) == 36);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, entryIcons) == 72);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectorWindow) == 268);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectedColumn) == 272);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberSprites) == 276);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberY) == 324);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectedSlots) == 372);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, statusCursor) == 380);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberIds) == 520);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectedIds) == 538);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, page) == 544);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, rowSprites) == 548);
+STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, rowX) == 564);
+STATIC_ASSERT(sizeof(STAT_SCREEN_STATE) == 580);
+
+// The statuses the Status screens show, as mnStatusScreenListStatuses fills them: one byte each,
+// nonzero while the party member has it.
+typedef enum UNIT_STAT
+{
+    CHARACTER_DOWN,   // HP 0; listed only when the caller asks for it
+    CHARACTER_POISON, // UNIT.poison 1
+    CHARACTER_VENOM,  // UNIT.poison any other nonzero value
+    CHARACTER_CURSE,  // UNIT.curse nonzero
+    CHARACTER_HAUNT,  // UNIT.haunt nonzero
+    CHARACTER_AILMENT_COUNT
+} UNIT_STAT;
 
 // Game flags of the menus. Start was pressed: every menu screen unwinds and the whole menu closes.
 #define FLAG_MENU_START_PRESSED 0x150
@@ -33,24 +397,22 @@
 // (mnAbilityApplyToTargets).
 typedef enum ITEM_USE_RESULT
 {
-    ITEM_USE_RESULT_HP_FULLY_RECOVERED = 0, // "You recovered all HP!"
-    ITEM_USE_RESULT_HP_RECOVERED       = 1, // "You recovered HP!"
-    ITEM_USE_RESULT_HP_NOT_RECOVERED   = 2, // "You couldn't recover HP."
-    ITEM_USE_RESULT_PARTY_HP_RECOVERED = 3, // "Everyone recovered HP!"
-    ITEM_USE_RESULT_HP_FULL            = 4, // "Your HP is maxed out!"
-    ITEM_USE_RESULT_PP_FULLY_RECOVERED = 5, // "You recovered all PP!"
-    ITEM_USE_RESULT_PP_RECOVERED       = 6, // "You recovered some PP!"
-    ITEM_USE_RESULT_PP_FULL            = 7, // "Your PP is maxed out!"
-    ITEM_USE_RESULT_PARTY_PP_RECOVERED = 8, // "Everyone recovered PP!"
-    // A second "Your PP is maxed out!", which no use chooses.
-    ITEM_USE_RESULT_PP_FULL_UNUSED     = 9,
+    ITEM_USE_RESULT_HP_FULLY_RECOVERED = 0,  // "You recovered all HP!"
+    ITEM_USE_RESULT_HP_RECOVERED       = 1,  // "You recovered HP!"
+    ITEM_USE_RESULT_HP_NOT_RECOVERED   = 2,  // "You couldn't recover HP."
+    ITEM_USE_RESULT_PARTY_HP_RECOVERED = 3,  // "Everyone recovered HP!"
+    ITEM_USE_RESULT_HP_FULL            = 4,  // "Your HP is maxed out!"
+    ITEM_USE_RESULT_PP_FULLY_RECOVERED = 5,  // "You recovered all PP!"
+    ITEM_USE_RESULT_PP_RECOVERED       = 6,  // "You recovered some PP!"
+    ITEM_USE_RESULT_PP_FULL            = 7,  // "Your PP is maxed out!"
+    ITEM_USE_RESULT_PARTY_PP_RECOVERED = 8,  // "Everyone recovered PP!"
+    ITEM_USE_RESULT_PP_FULL_UNUSED     = 9,  // a second "Your PP is maxed out!", never chosen
     ITEM_USE_RESULT_POISON_PURGED      = 10, // "The poison was purged!"
     ITEM_USE_RESULT_NOT_POISONED       = 11, // "You're not poisoned."
     ITEM_USE_RESULT_REVIVED            = 12, // "You were revived!"
     ITEM_USE_RESULT_NOT_DOWN           = 13, // "You're not down."
-    // "The curse was removed." and "You are not cursed.", which no use chooses.
-    ITEM_USE_RESULT_CURSE_REMOVED      = 14,
-    ITEM_USE_RESULT_NOT_CURSED         = 15,
+    ITEM_USE_RESULT_CURSE_REMOVED      = 14, // "The curse was removed." (never chosen)
+    ITEM_USE_RESULT_NOT_CURSED         = 15, // "You are not cursed." (never chosen)
     ITEM_USE_RESULT_MAX_HP_UP          = 16, // "Your maximum HP increased!"
     ITEM_USE_RESULT_MAX_PP_UP          = 17, // "Your maximum PP increased!"
     ITEM_USE_RESULT_AGILITY_UP         = 18, // "Your Agility increased!"
@@ -63,8 +425,7 @@ typedef enum ITEM_USE_RESULT
 typedef enum STAT_SCREEN_PAGE
 {
     STATUS_SCREEN_PAGE_STATUS  = 0, // the Status menu (mnStatusScreenRun)
-    // The party member chooser (mnPartyMemberChooserOpen).
-    STATUS_SCREEN_PAGE_CHOOSER = 3
+    STATUS_SCREEN_PAGE_CHOOSER = 3  // The party member chooser (mnPartyMemberChooserOpen)
 } STAT_SCREEN_PAGE;
 
 // PSYNERGY_MENU_STATE.mode: what choosing a Psynergy does.
@@ -85,11 +446,9 @@ typedef enum PSYNERGY_SHORTCUT
 // Which Psynergy mnPsynergyMenuCollectActions lists.
 typedef enum PSYNERGY_LIST_MODE
 {
-    // Those with a field effect or usable in the field first, then the rest.
-    PSYNERGY_LIST_ALL       = 0,
+    PSYNERGY_LIST_ALL       = 0, // field effect or usable in the field first, then the rest
     PSYNERGY_LIST_SHORTCUTS = 1, // only those that work on the field
-                                 // Those with a field effect or usable in the field.
-    PSYNERGY_LIST_FIELD     = 2
+    PSYNERGY_LIST_FIELD     = 2  // those with a field effect or usable in the field
 } PSYNERGY_LIST_MODE;
 
 // How the item menu can use an item (mnItemClassifyUseMode).
@@ -101,8 +460,9 @@ typedef enum ITEM_USE_MODE
     // It works on the field (fdHasItemCueStub), or its action is usable neither in the field nor in
     // battle, and is used once the menu closes.
     ITEM_USE_MODE_FROM_FIELD    = 0,
-    ITEM_USE_MODE_CHOOSE_MEMBER = 1, // choose a party member to use it on
-                                     // ABILITY_RANGE_ALL: the whole party at once
+    // Choose a party member to use it on.
+    ITEM_USE_MODE_CHOOSE_MEMBER = 1,
+    // ABILITY_RANGE_ALL: the whole party at once.
     ITEM_USE_MODE_WHOLE_PARTY   = 2
 } ITEM_USE_MODE;
 
@@ -130,13 +490,10 @@ typedef enum ITEM_TARGET_MODE
 typedef enum STAT_PANEL_KIND
 {
     STATUS_PANEL_EXPERIENCE = 0, // class, HP, PP and experience
-    // Stats if the item were equipped, or removed when equipPreview is set. STATUS_PANEL_EQUIP + 1
-    // draws the same.
-    STATUS_PANEL_EQUIP      = 2,
+    STATUS_PANEL_EQUIP      = 2, // stats if equipped (or removed if equipPreview); +1 draws same
     STATUS_PANEL_LEARN      = 4, // the Psynergy a Psynergy item teaches
     STATUS_PANEL_CLASS      = 6, // class, HP and PP; no call passes it
-    // Attack, Defense, Agility and Luck, while R is held on the Item screen.
-    STATUS_PANEL_STATS      = 8,
+    STATUS_PANEL_STATS      = 8, // Attack, Defense, Agility and Luck (R held on Item screen)
 } STAT_PANEL_KIND;
 
 // The panel kind in mnStatusPanelDraw's mode; the bits above it are STATUS_PANEL_LOWER_ONLY.
@@ -170,8 +527,7 @@ typedef enum DJINN_PREVIEW_MODE
 {
     DJINN_PREVIEW_ADD_AND_SET = 0, // the other's Djinni is added and set
     DJINN_PREVIEW_UNSET       = 1, // the chosen Djinni is unset
-    // A trade: the own Djinni is unset if set, the other's is added, and set if it was.
-    DJINN_PREVIEW_TRADE       = 2,
+    DJINN_PREVIEW_TRADE       = 2, // trade: own Djinni unset if set; other's added, set if it was
     DJINN_PREVIEW_NO_CHANGE   = 3, // nothing changes; maximum HP and PP shown
     DJINN_PREVIEW_ADD         = 4  // the other's Djinni is added, set if it was
 } DJINN_PREVIEW_MODE;
@@ -188,10 +544,13 @@ typedef enum DJINN_COMPARE_PAGE
 // What the Djinn menu's choosers return.
 typedef enum DJINN_MENU_RESULT
 {
-    DJINN_RESULT_START       = -2, // Start: the Djinn menu closes
+    // Start: the Djinn menu closes.
+    DJINN_RESULT_START       = -2,
     DJINN_RESULT_BACK        = -1,
-    DJINN_RESULT_CHOSEN      = 1,  // A on a Djinni
-    DJINN_RESULT_CONFIRMED   = 1,  // A on the preview's "Is this OK?"
+    // A on a Djinni.
+    DJINN_RESULT_CHOSEN      = 1,
+    // A on the preview's "Is this OK?"
+    DJINN_RESULT_CONFIRMED   = 1,
     DJINN_RESULT_SET         = 1,
     DJINN_RESULT_STANDBY     = 2,
     DJINN_RESULT_GIVE        = 3,
@@ -199,10 +558,12 @@ typedef enum DJINN_MENU_RESULT
     // The four commands applied without their preview, which no chooser returns.
     DJINN_RESULT_SET_NOW     = 5,
     DJINN_RESULT_STANDBY_NOW = 6,
-    DJINN_RESULT_STATUS      = 7, // L: the party member's status
+    // L: the party member's status.
+    DJINN_RESULT_STATUS      = 7,
     DJINN_RESULT_GIVE_NOW    = 8,
     DJINN_RESULT_TRADE_NOW   = 9,
-    DJINN_RESULT_HELP        = 10 // Select: the help
+    // Select: the help.
+    DJINN_RESULT_HELP        = 10
 } DJINN_MENU_RESULT;
 
 // DJINN_MENU_BACKDROP.tutorialStep: where the Djinn tutorial is. Each lesson's own steps follow it:
@@ -213,35 +574,52 @@ typedef enum DJINN_TUTORIAL_STEP
     DJINN_TUTORIAL_OFF               = 0,
     // Giving a Djinni and setting it: "To give your Djinni to someone else..."
     DJINN_TUTORIAL_GIVE              = 1,
-    DJINN_TUTORIAL_GIVE_PICK         = 2, // A, taking the Djinni
-    DJINN_TUTORIAL_GIVE_MOVE         = 3, // Right, to the next party member
-    DJINN_TUTORIAL_GIVE_DROP         = 4, // A there
-    DJINN_TUTORIAL_GIVE_PREVIEW      = 5, // A on the give preview
+    // A, taking the Djinni.
+    DJINN_TUTORIAL_GIVE_PICK         = 2,
+    // Right, to the next party member.
+    DJINN_TUTORIAL_GIVE_MOVE         = 3,
+    // A there.
+    DJINN_TUTORIAL_GIVE_DROP         = 4,
+    // A on the give preview.
+    DJINN_TUTORIAL_GIVE_PREVIEW      = 5,
     // "After choosing who will take the Djinni, you can set it."
     DJINN_TUTORIAL_SET_AFTER_GIVE    = 6,
     // As DJINN_TUTORIAL_SET_AFTER_GIVE; no step leads here.
     DJINN_TUTORIAL_SET_SPARE         = 7,
-    DJINN_TUTORIAL_SET_PICK          = 8, // A, taking the Djinni
-    DJINN_TUTORIAL_SET_CHOOSE        = 9, // A on its own column
+    // A, taking the Djinni.
+    DJINN_TUTORIAL_SET_PICK          = 8,
+    // A on its own column.
+    DJINN_TUTORIAL_SET_CHOOSE        = 9,
     // "Setting a Djinni changes your attributes and maybe even your class."
     DJINN_TUTORIAL_SET_CHANGES       = 10,
     // "When your class changes, the Psynergy you can use may also change."
     DJINN_TUTORIAL_CLASS_PSYNERGY    = 11,
-    DJINN_TUTORIAL_SET_PREVIEW       = 12, // A on the set preview
-    DJINN_TUTORIAL_SET_DONE          = 13, // B, out of the menu
+    // A on the set preview.
+    DJINN_TUTORIAL_SET_PREVIEW       = 12,
+    // B, out of the menu.
+    DJINN_TUTORIAL_SET_DONE          = 13,
     // The Djinn's powers: "Each Djinni has different powers."
     DJINN_TUTORIAL_POWERS            = 14,
-    DJINN_TUTORIAL_POWERS_TALK       = 15, // Flint's three lines on the powers
-    DJINN_TUTORIAL_POWERS_WAIT       = 16, // a wait
-    DJINN_TUTORIAL_POWERS_WAIT_MORE  = 17, // another
-    DJINN_TUTORIAL_POWERS_PICK       = 18, // A, taking the Djinni
+    // Flint's three lines on the powers.
+    DJINN_TUTORIAL_POWERS_TALK       = 15,
+    // A wait.
+    DJINN_TUTORIAL_POWERS_WAIT       = 16,
+    // Another wait.
+    DJINN_TUTORIAL_POWERS_WAIT_MORE  = 17,
+    // A, taking the Djinni.
+    DJINN_TUTORIAL_POWERS_PICK       = 18,
     // As DJINN_TUTORIAL_POWERS_PICK; no step leads here.
     DJINN_TUTORIAL_POWERS_PICK_SPARE = 20,
-    DJINN_TUTORIAL_POWERS_MOVE       = 21, // Left
-    DJINN_TUTORIAL_POWERS_CHOOSE     = 22, // A there
-    DJINN_TUTORIAL_POWERS_PREVIEW    = 23, // A on the preview
-    DJINN_TUTORIAL_POWERS_DONE       = 24, // B, out of the menu
-    DJINN_TUTORIAL_POWERS_END        = 25, // nothing more is pressed
+    // Left.
+    DJINN_TUTORIAL_POWERS_MOVE       = 21,
+    // A there.
+    DJINN_TUTORIAL_POWERS_CHOOSE     = 22,
+    // A on the preview.
+    DJINN_TUTORIAL_POWERS_PREVIEW    = 23,
+    // B, out of the menu.
+    DJINN_TUTORIAL_POWERS_DONE       = 24,
+    // Nothing more is pressed.
+    DJINN_TUTORIAL_POWERS_END        = 25,
     // Recovery after a summon: "After a Djinni has been used to summon..."
     DJINN_TUTORIAL_RECOVERY          = 27,
     // Waits for the player's A, then presses B.

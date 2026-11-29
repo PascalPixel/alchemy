@@ -211,7 +211,7 @@ void fdPsynergyCyclone(void)
     for (j = 0; j < PALETTE_COLORS; j++)
     {
         c = j + (RGB_LEVEL_MAX + 1) / 2;
-        syIOWrite16(RGB(0, c, 0) | blue | c, palette);
+        IO_WRITE16(RGB(0, c, 0) | blue | c, palette);
         palette++;
     }
     fdBattleEffectStartCanvasSprite();
@@ -509,11 +509,9 @@ void fdActorArriveInRing(Sint32 actorId)
 typedef enum BLAZE_MODE
 {
     BLAZE_FLICKER     = 0, // cast at nothing with no torch in reach: a flicker
-    // cast at nothing: lights the nearest torch in reach
-    BLAZE_LIGHT_TORCH = 1,
+    BLAZE_LIGHT_TORCH = 1, // cast at nothing: lights the nearest torch in reach
     BLAZE_SPRAY       = 2, // cast at a target: the jet of flame
-    // The jet, faster and longer (FIELD_STATE.blazeLongSpray).
-    BLAZE_LONG_SPRAY  = 3
+    BLAZE_LONG_SPRAY  = 3  // The jet, faster and longer (FIELD_STATE.blazeLongSpray)
 } BLAZE_MODE;
 
 // The flames of Blaze's jet, and the smoke puffs they leave.
@@ -526,7 +524,8 @@ typedef enum BLAZE_MODE
 // with their motion, where the jet starts and where it points, and the actor it has reached.
 typedef struct BLAZE_STATE
 {
-    Uint8                   unused[4096]; // no code names it
+    // No code names it.
+    Uint8                   unused[4096];
     EFFECT_SPR              flames[BLAZE_FLAMES];
     FIELD_PSYNERGY_PARTICLE flameMotion[BLAZE_FLAMES];
     EFFECT_SPR              puffs[BLAZE_FLAMES];
@@ -542,7 +541,8 @@ typedef struct BLAZE_STATE
     Sint32                  speed;
     Sint32                  lifetime;
     Sint32                  gravity;
-    Sint8                   mode; // BLAZE_MODE
+    // BLAZE_MODE.
+    Sint8                   mode;
 } BLAZE_STATE;
 
 // The tick callback of fdPsynergyBlaze's spray. Every fourth tick while it is emitting, a free one

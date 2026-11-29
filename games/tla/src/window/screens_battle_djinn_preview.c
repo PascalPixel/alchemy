@@ -190,7 +190,7 @@ WINDOW *mnBattleDjinnMenuShowChangePreview(
         }
     }
 
-    unit = syUnitGet(member);
+    unit = gmUnitGet(member);
     if (window != NULL)
         mnWindowClose(window, 1);
     if (page == 0)

@@ -30,7 +30,7 @@ MenuTitlePause:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/pause_ja.4bpp32x16.plz"
 MenuTitleSettings:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/setup_ja.4bpp32x16.plz"
-	.else
+	.endif
 	.ifdef TBS_EDITION_EN
 MenuTitleSave:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/save_en.4bpp32x16.plz"
@@ -48,7 +48,7 @@ MenuTitlePause:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/pause_en.4bpp32x16.plz"
 MenuTitleSettings:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/setup_en.4bpp32x16.plz"
-	.else
+	.endif
 	.ifdef TBS_EDITION_DE
 MenuTitleSave:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/save_de.4bpp32x16.plz"
@@ -66,7 +66,7 @@ MenuTitlePause:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/pause_de.4bpp32x16.plz"
 MenuTitleSettings:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/setup_de.4bpp32x16.plz"
-	.else
+	.endif
 	.ifdef TBS_EDITION_ES
 MenuTitleSave:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/save_es.4bpp32x16.plz"
@@ -84,7 +84,7 @@ MenuTitlePause:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/pause_es.4bpp32x16.plz"
 MenuTitleSettings:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/setup_es.4bpp32x16.plz"
-	.else
+	.endif
 	.ifdef TBS_EDITION_FR
 MenuTitleSave:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/save_fr.4bpp32x16.plz"
@@ -102,7 +102,7 @@ MenuTitlePause:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/pause_de.4bpp32x16.plz"
 MenuTitleSettings:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/setup_fr.4bpp32x16.plz"
-	.else
+	.endif
 	.ifdef TBS_EDITION_IT
 MenuTitleSave:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/save_it.4bpp32x16.plz"
@@ -120,10 +120,5 @@ MenuTitlePause:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/pause_es.4bpp32x16.plz"
 MenuTitleSettings:
 	.incbin "games/tbs/src/graphics/ui/menu_titles/setup_it.4bpp32x16.plz"
-	.endif
-	.endif
-	.endif
-	.endif
-	.endif
 	.endif
 	.balign 4, 0

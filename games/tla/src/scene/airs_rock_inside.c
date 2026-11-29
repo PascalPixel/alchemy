@@ -11,7 +11,6 @@
 // (scAirsRockInsideReadRevealTablet), and a Psynergy Stone in another room restores the party's PP
 // (scAirsRockInsideCheckPsynergyStone).
 
-#include "scene/script_layer.h"
 #include "field/field_mode.h"
 #include "field/script_inline.h"
 #include "macros.h"
@@ -22,82 +21,82 @@
 #include "window/window.h"
 
 // Set once Move has left the hall's movable statue on half metatile (103, 41).
-#define FLAG_AIRS_ROCK_HALL_MOVABLE_STATUE_PLACED                 0xa8e
-// Set once Move has left the Vial chest room's western pillar on (13, 49).
-#define FLAG_AIRS_ROCK_VIAL_CHEST_WEST_PILLAR_PLACED              0x898
+#define FLAG_AIRS_ROCK_HALL_MOVABLE_STATUE_PLACED      0xa8e
+// Set once Move has left the entrance room's western pillar on (13, 49).
+#define FLAG_AIRS_ROCK_ENTRANCE_WEST_PILLAR_PLACED     0x898
 // Set once Move has left its eastern pillar on (41, 49).
-#define FLAG_AIRS_ROCK_VIAL_CHEST_EAST_PILLAR_PLACED              0x897
-// Set once Move has left the Clarity Circlet chest room's first pillar on (33, 79).
-#define FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_FIRST_PILLAR_PLACED  0x89b
+#define FLAG_AIRS_ROCK_ENTRANCE_EAST_PILLAR_PLACED     0x897
+// Set once Move has left the statues room's first pillar on (33, 79).
+#define FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED     0x89b
 // Its second, on (77, 71).
-#define FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_SECOND_PILLAR_PLACED 0x89c
+#define FLAG_AIRS_ROCK_STATUES_SECOND_PILLAR_PLACED    0x89c
 // Its third, on (59, 65).
-#define FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_THIRD_PILLAR_PLACED  0x89d
+#define FLAG_AIRS_ROCK_STATUES_THIRD_PILLAR_PLACED     0x89d
 // Set once Move has left the tightropes room's pillar on (81, 37).
-#define FLAG_AIRS_ROCK_TIGHTROPES_PILLAR_PLACED                   0x89e
-// Set once a gust has dropped the Elixir chest room's pillar below its bridge
+#define FLAG_AIRS_ROCK_TIGHTROPES_PILLAR_PLACED        0x89e
+// Set once a gust has dropped the turning bridge room's pillar below its bridge
 // (scAirsRockInsideBlowGust). The set-up sets it on every entry, so the room always shows the
 // pillar dropped and its Move cue never runs.
-#define FLAG_AIRS_ROCK_ELIXIR_CHEST_PILLAR_MOVED                  0x89f
+#define FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED     0x89f
 // Set once Move has left the paired stakes room's pillar on (43, 87).
-#define FLAG_AIRS_ROCK_PAIRED_STAKES_PILLAR_PLACED                0x8d0
+#define FLAG_AIRS_ROCK_PAIRED_STAKES_PILLAR_PLACED     0x8d0
 // Set once Move has left the face vents room's first pillar on (35, 59).
-#define FLAG_AIRS_ROCK_FACE_VENTS_FIRST_PILLAR_PLACED             0x8d1
+#define FLAG_AIRS_ROCK_FACE_VENTS_FIRST_PILLAR_PLACED  0x8d1
 // Its second, on (45, 105).
-#define FLAG_AIRS_ROCK_FACE_VENTS_SECOND_PILLAR_PLACED            0x8d2
+#define FLAG_AIRS_ROCK_FACE_VENTS_SECOND_PILLAR_PLACED 0x8d2
 // Its third, on (23, 77).
-#define FLAG_AIRS_ROCK_FACE_VENTS_THIRD_PILLAR_PLACED             0xa8f
-// Set once Move has left the coins chest room's pillar on (45, 33).
-#define FLAG_AIRS_ROCK_COINS_CHEST_PILLAR_PLACED                  0x8d3
+#define FLAG_AIRS_ROCK_FACE_VENTS_THIRD_PILLAR_PLACED  0xa8f
+// Set once Move has left the Wind Stone room's pillar on (45, 33).
+#define FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED        0x8d3
 
-// Story flags: the statues of the hall and the Vial chest room woken by Whirlwind, and the Reveal
+// Story flags: the statues of the hall and the entrance room woken by Whirlwind, and the Reveal
 // tablet read.
-#define FLAG_AIRS_ROCK_HALL_STATUE_WOKEN                          0x89a
-#define FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN                    0x899
-#define FLAG_REVEAL_TABLET_READ                                   0x8d4
+#define FLAG_AIRS_ROCK_HALL_STATUE_WOKEN               0x89a
+#define FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN           0x899
+#define FLAG_REVEAL_TABLET_READ                        0x8d4
 
 // The paired stakes room's stakes, each set while it is down; B and C go down as the party comes
 // in.
-#define FLAG_STAKE_A_DOWN                                         FLAG_SCENE_TEMP_00
-#define FLAG_STAKE_B_DOWN                                         FLAG_SCENE_TEMP_01
-#define FLAG_STAKE_C_DOWN                                         FLAG_SCENE_TEMP_02
-#define FLAG_STAKE_D_DOWN                                         FLAG_SCENE_TEMP_03
+#define FLAG_STAKE_A_DOWN                              FLAG_SCENE_TEMP_00
+#define FLAG_STAKE_B_DOWN                              FLAG_SCENE_TEMP_01
+#define FLAG_STAKE_C_DOWN                              FLAG_SCENE_TEMP_02
+#define FLAG_STAKE_D_DOWN                              FLAG_SCENE_TEMP_03
 
 // The face vents room's vents kept still by where Move leaves a pillar
 // (scAirsRockInsideFinishPushingPillar): the vent beside each puffs in its turn
 // (scAirsRockInsidePuffVents).
-#define FLAG_SOUTHEAST_VENT_STILL                                 FLAG_SCENE_TEMP_00
-#define FLAG_MIDDLE_WEST_VENT_STILL                               FLAG_SCENE_TEMP_01
-#define FLAG_NORTHEAST_VENT_STILL                                 FLAG_SCENE_TEMP_02
+#define FLAG_SOUTHEAST_VENT_STILL                      FLAG_SCENE_TEMP_00
+#define FLAG_MIDDLE_WEST_VENT_STILL                    FLAG_SCENE_TEMP_01
+#define FLAG_NORTHEAST_VENT_STILL                      FLAG_SCENE_TEMP_02
 
 // The Reveal tablet room: set once a stepping stone has vanished, and one flag for each stone from
 // the southernmost, set once it has.
-#define FLAG_STONE_VANISHED                                       FLAG_SCENE_TEMP_00
-#define FLAG_FIRST_STONE_VANISHED                                 FLAG_SCENE_TEMP_02
+#define FLAG_STONE_VANISHED                            FLAG_SCENE_TEMP_00
+#define FLAG_FIRST_STONE_VANISHED                      FLAG_SCENE_TEMP_02
 
 // What the gusts leave for the rest of the visit: the metatiles a gust clears on its path in the
 // tightropes room (the set-up sets it on every entry, so the room always shows them cleared), a
-// turning bridge turned from its first lie, the Elixir chest room's pillar left on its bridge, and
-// a golden barrier blown away in the paired stakes and coins chest rooms.
-#define FLAG_TIGHTROPES_GUST_PATH_CLEARED                         FLAG_AREA_TEMP_00
-#define FLAG_TIGHTROPES_BRIDGE_TURNED                             FLAG_AREA_TEMP_01
-#define FLAG_ELIXIR_CHEST_BRIDGE_TURNED                           FLAG_AREA_TEMP_02
-#define FLAG_ELIXIR_CHEST_PILLAR_ON_BRIDGE                        FLAG_AREA_TEMP_03
-#define FLAG_PAIRED_STAKES_NORTH_BARRIER_BLOWN_AWAY               FLAG_AREA_TEMP_04
-#define FLAG_PAIRED_STAKES_SOUTH_BARRIER_BLOWN_AWAY               FLAG_AREA_TEMP_05
-#define FLAG_COINS_CHEST_BARRIER_BLOWN_AWAY                       FLAG_AREA_TEMP_06
+// turning bridge turned from its first lie, the turning bridge room's pillar left on its bridge,
+// and a golden barrier blown away in the paired stakes and Wind Stone rooms.
+#define FLAG_TIGHTROPES_GUST_PATH_CLEARED              FLAG_AREA_TEMP_00
+#define FLAG_TIGHTROPES_BRIDGE_TURNED                  FLAG_AREA_TEMP_01
+#define FLAG_TURNING_BRIDGE_TURNED                     FLAG_AREA_TEMP_02
+#define FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE           FLAG_AREA_TEMP_03
+#define FLAG_PAIRED_STAKES_NORTH_BARRIER_BLOWN_AWAY    FLAG_AREA_TEMP_04
+#define FLAG_PAIRED_STAKES_SOUTH_BARRIER_BLOWN_AWAY    FLAG_AREA_TEMP_05
+#define FLAG_WIND_STONE_BARRIER_BLOWN_AWAY             FLAG_AREA_TEMP_06
 
-// The Elixir chest room's pillar column, in half metatiles, that stands it on the turning bridge.
-#define ELIXIR_CHEST_PILLAR_ON_BRIDGE_X                           65
+// The turning bridge room's pillar column, in half metatiles, that stands it on the turning bridge.
+#define TURNING_BRIDGE_PILLAR_ON_BRIDGE_X              65
 
 // The hall's entrance from the Reveal tablet's room, and where the party lands after dropping from
-// the Vial chest room (scAirsRockInsideLandInHall); the Vial chest room's entrance on the lift from
+// the entrance room (scAirsRockInsideLandInHall); the entrance room's entrance on the lift from
 // the hall (scAirsRockInsideRiseOnLift).
 enum
 {
     ENTRANCE_HALL_FROM_REVEAL_TABLET = 16,
     ENTRANCE_HALL_LANDING            = 11,
-    ENTRANCE_VIAL_CHEST_ON_THE_LIFT  = 3
+    ENTRANCE_ROOM_ON_THE_LIFT        = 3
 };
 
 // The hall's entrances by the part of it they open on: up to the first of these the great hall
@@ -111,7 +110,7 @@ enum
 
 // The collision codes this scene reads by name. On the overhead layer a whirlwind ends where it
 // reaches WHIRLWIND_END; on the ground a raised stake's top is STAKE_TOP; in the hall the tower's
-// door is TOWER_DOOR, and the Vial chest room is left by jumping off VIAL_CHEST_LEDGE. The Reveal
+// door is TOWER_DOOR, and the entrance room is left by jumping off ENTRANCE_LEDGE. The Reveal
 // tablet room's stepping stones run north from STONES_SOUTH_END to STONES_NORTH_END on the overhead
 // layer, the five between them vanishing, and its tablet, as the Psynergy Stone room's stone, is
 // examined on its metatile.
@@ -120,7 +119,7 @@ typedef enum AIRS_ROCK_INSIDE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STONES_SOUTH_END      = 1,
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_FIRST_VANISHING_STONE = 2,
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STONES_NORTH_END      = 7,
-    METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_VIAL_CHEST_LEDGE      = 20,
+    METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_ENTRANCE_LEDGE        = 20,
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_TOWER_DOOR            = 30,
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_REVEAL_TABLET         = 30,
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_PSYNERGY_STONE        = 30,
@@ -152,7 +151,7 @@ typedef enum AIRS_ROCK_INSIDE_FACE_VENTS_VENT
 
 // Where a gust stops on the overhead layer (scAirsRockInsideBlowGust), its code less
 // METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_GUST_STOP: up to LAST_BARRIER it blows on, clearing what
-// blocks its path, as the golden barriers of the paired stakes and coins chest rooms; a turning
+// blocks its path, as the golden barriers of the paired stakes and Wind Stone rooms; a turning
 // bridge reads BRIDGE_NORTH_SOUTH while it runs north and south, and BRIDGE_EAST_WEST while it lies
 // east and west, and the gust turns it the other way.
 typedef enum AIRS_ROCK_INSIDE_GUST_STOP
@@ -194,25 +193,25 @@ typedef enum AIRS_ROCK_INSIDE_HALL_ACTOR_ID
     ACTOR_HALL_FIRST_WHIRLWIND
 } AIRS_ROCK_INSIDE_HALL_ACTOR_ID;
 
-// The Vial chest's room (AirsRockInsideVialChestPlacements).
-typedef enum AIRS_ROCK_INSIDE_VIAL_CHEST_ACTOR_ID
+// The entrance room (AirsRockInsideEntrancePlacements).
+typedef enum AIRS_ROCK_INSIDE_ENTRANCE_ACTOR_ID
 {
-    ACTOR_VIAL_CHEST_STATUE = ACTOR_FIRST_PLACED,
-    ACTOR_VIAL_CHEST_EAST_PILLAR,
-    ACTOR_VIAL_CHEST_TWISTER_ROCK,
-    ACTOR_VIAL_CHEST_WEST_PILLAR
-} AIRS_ROCK_INSIDE_VIAL_CHEST_ACTOR_ID;
+    ACTOR_ENTRANCE_STATUE = ACTOR_FIRST_PLACED,
+    ACTOR_ENTRANCE_EAST_PILLAR,
+    ACTOR_ENTRANCE_TWISTER_ROCK,
+    ACTOR_ENTRANCE_WEST_PILLAR
+} AIRS_ROCK_INSIDE_ENTRANCE_ACTOR_ID;
 
-// The Clarity Circlet chest's room (AirsRockInsideClarityCircletChestPlacements).
-typedef enum AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST_ACTOR_ID
+// The statues' room (AirsRockInsideStatuesPlacements).
+typedef enum AIRS_ROCK_INSIDE_STATUES_ACTOR_ID
 {
-    ACTOR_CLARITY_CIRCLET_CHEST_FIRST_PILLAR = ACTOR_FIRST_PLACED,
-    ACTOR_CLARITY_CIRCLET_CHEST_STATUE_A,
-    ACTOR_CLARITY_CIRCLET_CHEST_STATUE_B,
-    ACTOR_CLARITY_CIRCLET_CHEST_SECOND_PILLAR,
-    ACTOR_CLARITY_CIRCLET_CHEST_THIRD_PILLAR,
-    ACTOR_CLARITY_CIRCLET_CHEST_STATUE_C
-} AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST_ACTOR_ID;
+    ACTOR_STATUES_FIRST_PILLAR = ACTOR_FIRST_PLACED,
+    ACTOR_STATUES_STATUE_A,
+    ACTOR_STATUES_STATUE_B,
+    ACTOR_STATUES_SECOND_PILLAR,
+    ACTOR_STATUES_THIRD_PILLAR,
+    ACTOR_STATUES_STATUE_C
+} AIRS_ROCK_INSIDE_STATUES_ACTOR_ID;
 
 // The tightropes' room (AirsRockInsideTightropesPlacements).
 typedef enum AIRS_ROCK_INSIDE_TIGHTROPES_ACTOR_ID
@@ -236,20 +235,20 @@ typedef enum AIRS_ROCK_INSIDE_TIGHTROPES_ACTOR_ID
 // The Reveal tablet (SPRITE_SLATE), which rises as Sheba reads it.
 #define ACTOR_REVEAL_TABLET ACTOR_FIRST_PLACED
 
-// The Elixir chest's room (AirsRockInsideElixirChestPlacements).
-typedef enum AIRS_ROCK_INSIDE_ELIXIR_CHEST_ACTOR_ID
+// The turning bridge's room (AirsRockInsideTurningBridgePlacements).
+typedef enum AIRS_ROCK_INSIDE_TURNING_BRIDGE_ACTOR_ID
 {
-    // The stone pillar scAirsRockInsideMoveElixirChestPillar moves.
-    ACTOR_ELIXIR_CHEST_PILLAR = ACTOR_FIRST_PLACED,
-    ACTOR_ELIXIR_CHEST_SOUTH_WIND_STONE,
-    ACTOR_ELIXIR_CHEST_NORTH_WIND_STONE,
-    ACTOR_ELIXIR_CHEST_POST_A,
-    ACTOR_ELIXIR_CHEST_POST_B,
-    ACTOR_ELIXIR_CHEST_POST_C,
-    ACTOR_ELIXIR_CHEST_POST_D,
-    ACTOR_ELIXIR_CHEST_POST_E,
-    ACTOR_ELIXIR_CHEST_POST_F
-} AIRS_ROCK_INSIDE_ELIXIR_CHEST_ACTOR_ID;
+    // The stone pillar scAirsRockInsideMoveTurningBridgePillar moves.
+    ACTOR_TURNING_BRIDGE_PILLAR = ACTOR_FIRST_PLACED,
+    ACTOR_TURNING_BRIDGE_SOUTH_WIND_STONE,
+    ACTOR_TURNING_BRIDGE_NORTH_WIND_STONE,
+    ACTOR_TURNING_BRIDGE_POST_A,
+    ACTOR_TURNING_BRIDGE_POST_B,
+    ACTOR_TURNING_BRIDGE_POST_C,
+    ACTOR_TURNING_BRIDGE_POST_D,
+    ACTOR_TURNING_BRIDGE_POST_E,
+    ACTOR_TURNING_BRIDGE_POST_F
+} AIRS_ROCK_INSIDE_TURNING_BRIDGE_ACTOR_ID;
 
 // The paired stakes' room (AirsRockInsidePairedStakesPlacements).
 typedef enum AIRS_ROCK_INSIDE_PAIRED_STAKES_ACTOR_ID
@@ -280,13 +279,13 @@ typedef enum AIRS_ROCK_INSIDE_FACE_VENTS_ACTOR_ID
     ACTOR_FACE_VENTS_PILLAR_B
 } AIRS_ROCK_INSIDE_FACE_VENTS_ACTOR_ID;
 
-// The coins chest's room (AirsRockInsideCoinsChestPlacements).
-typedef enum AIRS_ROCK_INSIDE_COINS_CHEST_ACTOR_ID
+// The Wind Stone's room (AirsRockInsideWindStonePlacements).
+typedef enum AIRS_ROCK_INSIDE_WIND_STONE_ACTOR_ID
 {
-    ACTOR_COINS_CHEST_WIND_STONE = ACTOR_FIRST_PLACED,
-    ACTOR_COINS_CHEST_PILLAR,
-    ACTOR_COINS_CHEST_STATUE
-} AIRS_ROCK_INSIDE_COINS_CHEST_ACTOR_ID;
+    ACTOR_WIND_STONE = ACTOR_FIRST_PLACED,
+    ACTOR_WIND_STONE_PILLAR,
+    ACTOR_WIND_STONE_STATUE
+} AIRS_ROCK_INSIDE_WIND_STONE_ACTOR_ID;
 
 // The metatile stampers keep their last metatile and the block they copy.
 extern Sint32                      AirsRockInsideStampedMetatile;
@@ -304,8 +303,8 @@ struct ACTOR;
 
 extern ACTOR_PLACE AirsRockInsidePlacements[];
 extern ACTOR_PLACE AirsRockInsideHallPlacements[];
-extern ACTOR_PLACE AirsRockInsideVialChestPlacements[];
-extern ACTOR_PLACE AirsRockInsideClarityCircletChestPlacements[];
+extern ACTOR_PLACE AirsRockInsideEntrancePlacements[];
+extern ACTOR_PLACE AirsRockInsideStatuesPlacements[];
 extern ACTOR_PLACE AirsRockInsideRevealTabletPlacements[];
 
 void               scAirsRockInsideRestoreMetatileBehindLeader(void);
@@ -314,25 +313,25 @@ void               scAirsRockInsideBurstDust(Sint32 x, Sint32 z);
 void               scAirsRockInsideScatterSparks(Sint32 x, Sint32 z);
 
 extern Sint16      AirsRockInsideHallPillars[];
-extern Sint16      AirsRockInsideVialChestPillars[];
-extern Sint16      AirsRockInsideClarityCircletChestPillars[];
+extern Sint16      AirsRockInsideEntrancePillars[];
+extern Sint16      AirsRockInsideStatuesPillars[];
 extern Sint16      AirsRockInsideTightropesPillars[];
 extern Sint16      AirsRockInsidePairedStakesPillars[];
 extern Sint16      AirsRockInsideFaceVentsPillars[];
-extern Sint16      AirsRockInsideCoinsChestPillars[];
+extern Sint16      AirsRockInsideWindStonePillars[];
 
 void               scAirsRockInsideStampMetatileUnderLeader(void);
 void               scAirsRockInsideReadRevealTablet(void);
 
 extern CUE         AirsRockInsideHallCues[];
-extern CUE         AirsRockInsideVialChestCues[];
-extern CUE         AirsRockInsideClarityCircletChestCues[];
+extern CUE         AirsRockInsideEntranceCues[];
+extern CUE         AirsRockInsideStatuesCues[];
 extern CUE         AirsRockInsideTightropesCues[];
 extern CUE         AirsRockInsideRevealTabletCues[];
-extern CUE         AirsRockInsideElixirChestCues[];
+extern CUE         AirsRockInsideTurningBridgeCues[];
 extern CUE         AirsRockInsidePairedStakesCues[];
 extern CUE         AirsRockInsideFaceVentsCues[];
-extern CUE         AirsRockInsideCoinsChestCues[];
+extern CUE         AirsRockInsideWindStoneCues[];
 extern CUE         AirsRockInsidePsynergyStoneCues[];
 
 void               scAirsRockInsideStartRestoringMetatiles(void);
@@ -353,9 +352,9 @@ void               scAirsRockInsideWakeHallStatue(void);
 void               scAirsRockInsideOpenTabletRoomDoor(void);
 void               scAirsRockInsideStartPushingPillar(void);
 void               scAirsRockInsideFinishPushingPillar(void);
-void               scAirsRockInsideWakeVialChestStatue(void);
+void               scAirsRockInsideWakeEntranceStatue(void);
 void               scAirsRockInsideJumpDownLedge(void);
-void               scAirsRockInsideRideClarityCircletVent(void);
+void               scAirsRockInsideRideStatuesVent(void);
 void               scAirsRockInsideStepOffVanishingStone(void);
 void               scAirsRockInsideStampWideMetatileUnderLeader(void);
 void               scAirsRockInsideHideRevealedDoors(void);
@@ -363,7 +362,7 @@ void               scAirsRockInsideRevealDoors(void);
 void               scAirsRockInsideWalkToRevealTablet(void);
 void               scAirsRockInsideReadTabletFacingWest(void);
 void               scAirsRockInsideReadTabletFacingEast(void);
-void               scAirsRockInsideMoveElixirChestPillar(void);
+void               scAirsRockInsideMoveTurningBridgePillar(void);
 void               scAirsRockInsidePoundPairedStakesStake(Sint32 mode, Sint32 step);
 void               scAirsRockInsideStepOntoStake(void);
 void               scAirsRockInsideRideFaceVent(void);
@@ -377,7 +376,7 @@ void               fdActorPlaySoundInView(ACTOR *actor, Sint32 sound);
 
 void               scAirsRockInsideSetStakeMetatiles(ACTOR *actor);
 
-// Unused: places the pillars of a list as shared/pillar_place.h does, reading its halfwords as
+// Unused: places the pillars of a list as shared/pillar_place.c does, reading its halfwords as
 // signed.
 UNUSED void        scPillarPlace(Sint16 *list)
 {
@@ -398,28 +397,23 @@ UNUSED void        scPillarPlace(Sint16 *list)
     }
 }
 
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
-
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_imported_actor.h"
-
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_imported_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 extern ACTOR_PLACE AirsRockInsideTightropesPlacements[];
-extern ACTOR_PLACE AirsRockInsideElixirChestPlacements[];
+extern ACTOR_PLACE AirsRockInsideTurningBridgePlacements[];
 extern ACTOR_PLACE AirsRockInsidePairedStakesPlacements[];
 extern ACTOR_PLACE AirsRockInsideFaceVentsPlacements[];
-extern ACTOR_PLACE AirsRockInsideCoinsChestPlacements[];
+extern ACTOR_PLACE AirsRockInsideWindStonePlacements[];
 
 // A mote of light moves on to a random spot, x 176 to 431 pixels and y and z up to 31 and 127
 // pixels past the leader's, to drift there for its timer's ticks, swelling slowly or quickly by its
@@ -481,7 +475,7 @@ void scAirsRockInsideStartWhirlwind(void)
 // Nothing visible happens of its own as Felix casts Whirlwind on a twister rock or a Wind Stone
 // inside the rock; the game tells Whirlwind to leave out its usual little whirlwind, so that what
 // follows is the rock's or the stone's own (scAirsRockInsideBlowGust,
-// scAirsRockInsideWakeHallStatue and scAirsRockInsideWakeVialChestStatue).
+// scAirsRockInsideWakeHallStatue and scAirsRockInsideWakeEntranceStatue).
 void scAirsRockInsideTakeOverWhirlwind(void)
 {
     ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->sceneVariant = 1;
@@ -489,9 +483,8 @@ void scAirsRockInsideTakeOverWhirlwind(void)
 
 #include "shared/map_metatile_set.c"
 
-#include "../field/actor_wait_until_landed.c"
-
-#include "../field/map_metatile_get.c"
+#include "shared/actor_wait_until_landed.c"
+#include "shared/map_metatile_get.c"
 
 // Sets a stake's metatiles by its flag (its timer), set once it has sunk: a sunk stake's metatile
 // is open ground and its height drops 32 pixels unless it stands on its ground, drawn under the
@@ -672,11 +665,11 @@ void scAirsRockInsideRideWhirlwind(void)
         sySynch(1);
     }
     sySoundPlay(SE_STOP_ACTION_SE);
-    // The hall's whirlwind at x 312 lifts him into the Vial chest room.
+    // The hall's whirlwind at x 312 lifts him into the entrance room.
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_HALL
         && FIELD_HALF_METATILE(leader->x.fixed) == 39)
     {
-        fdScriptSetExitRequest(AIRS_ROCK_INSIDE_HALL_TO_AIRS_ROCK_INSIDE_VIAL_CHEST_SOUTH_B);
+        fdScriptSetExitRequest(AIRS_ROCK_INSIDE_HALL_TO_AIRS_ROCK_INSIDE_ENTRANCE_SOUTH_B);
         fdScriptEnd();
         return;
     }
@@ -804,9 +797,8 @@ void scAirsRockInsideRideWhirlwind(void)
     fdScriptEnd();
 }
 
-#include "shared/position_flat_distance.h"
-
-#include "shared/position_distance_above.h"
+#include "shared/position_flat_distance.c"
+#include "shared/position_distance_above.c"
 
 extern Uint32 AirsRockInsideWhirlwindFadesScript[];
 extern Uint32 AirsRockInsideWhirlwindRisesScript[];
@@ -1146,9 +1138,9 @@ void scAirsRockInsideUpdateVentPuff(ACTOR *actor)
         actor->speedLimit = -actor->speedLimit >> 1;
         actor->z.fixed    = leader->z.fixed - toFIXED(8);
     }
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST)
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_STATUES)
     {
-        other = fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_FIRST_PILLAR);
+        other = fdActorGetById(ACTOR_STATUES_FIRST_PILLAR);
         if (scPosFlatDistance(&other->x.fixed, pos) <= 8)
         {
             actor->speedLimit = -actor->speedLimit >> 1;
@@ -1198,9 +1190,9 @@ void scAirsRockInsidePuffVent(Sint32 x, Sint32 y, Sint32 z)
 }
 
 // An event: on two ticks in eight, while no menu, Psynergy or item is in use, a vent puffs steam
-// (scAirsRockInsidePuffVent). In the Clarity Circlet chest room the west vent puffs, or on odd
-// ticks the east one until its pillar is placed; in the face vents room a vent near the leader
-// puffs, the scene's flags passing over a vent a pillar has blocked.
+// (scAirsRockInsidePuffVent). In the statues room the west vent puffs, or on odd ticks the east
+// one until its pillar is placed; in the face vents room a vent near the leader puffs, the scene's
+// flags passing over a vent a pillar has blocked.
 void scAirsRockInsidePuffVents(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -1213,11 +1205,11 @@ void scAirsRockInsidePuffVents(void)
     if ((frame & 6) != 0)
         return;
     scene = MainRoutineStateWork.next;
-    if (scene == SCENE_AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST)
+    if (scene == SCENE_AIRS_ROCK_INSIDE_STATUES)
     {
         FIXED x;
 
-        if ((frame & 1) && !syGameFlagGet(FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_FIRST_PILLAR_PLACED))
+        if ((frame & 1) && !syGameFlagGet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED))
             x = toFIXED(376);
         else
             x = toFIXED(280);
@@ -1312,7 +1304,7 @@ void scAirsRockInsideSpiralGust(ACTOR *actor);
 // Whirlwind on a Wind Stone: a gust rises from it and blows away from the leader until a wall or
 // something on the overhead layer stops it, carrying the room's pillar or statue it passes
 // (GUST_DROP). A golden barrier in its way is blown away, and the turning bridge it reaches turns
-// with a shake, unless the Elixir chest room's pillar stands on it.
+// with a shake, unless the turning bridge room's pillar stands on it.
 void scAirsRockInsideBlowGust(void)
 {
     ACTOR              *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1343,7 +1335,7 @@ void scAirsRockInsideBlowGust(void)
     while (gust->scaleY < toFIXED(13) / 10)
     {
         gust->scaleY += toFIXED(1) / 10;
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
     fdActorWaitForMove(gust);
     gust->z.fixed = TARGET(effect)->z.fixed - toFIXED(1);
@@ -1378,7 +1370,7 @@ void scAirsRockInsideBlowGust(void)
         {
             fdActorSetSpriteColor(TARGET(effect), SPRITE_COLOR_GBR);
         }
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
     fdActorSetSpriteColor(TARGET(effect), SPRITE_COLOR_NORMAL);
     sySoundPlay(SE_WHOOSH);
@@ -1433,9 +1425,9 @@ void scAirsRockInsideBlowGust(void)
     carried = 0;
     while (fdActorHasArrived(gust) == 0)
     {
-        if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_ELIXIR_CHEST)
+        if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
         {
-            actor = fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR);
+            actor = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR);
             if (FIELD_HALF_METATILE(gust->x.fixed) == FIELD_HALF_METATILE(actor->x.fixed)
                 && carried == 0)
                 PICK_UP(actor, GUST_DROP(312, 296));
@@ -1447,9 +1439,9 @@ void scAirsRockInsideBlowGust(void)
                 && FIELD_METATILE(gust->z.fixed) == FIELD_METATILE(actor->z.fixed) && carried == 0)
                 PICK_UP(actor, GUST_DROP(328, 840));
         }
-        else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_COINS_CHEST)
+        else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
         {
-            actor = fdActorGetById(ACTOR_COINS_CHEST_STATUE);
+            actor = fdActorGetById(ACTOR_WIND_STONE_STATUE);
             if (FIELD_METATILE(gust->x.fixed) == FIELD_METATILE(actor->x.fixed)
                 && FIELD_METATILE(gust->z.fixed) == FIELD_METATILE(actor->z.fixed) && carried == 0)
                 PICK_UP(actor, GUST_DROP(120, 408));
@@ -1471,7 +1463,7 @@ void scAirsRockInsideBlowGust(void)
                                EFFECT_USE_TYPE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
                                &glints);
         }
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
     if (carried != 0)
     {
@@ -1486,11 +1478,11 @@ void scAirsRockInsideBlowGust(void)
         actor->priorityFlags &= ~(ACTOR_PRIORITY_UNDERFOOT | ACTOR_PRIORITY_OVERHEAD);
         fdActorSetSpriteFlags(actor, 1);
         fdSetActorSpritePriority(actor, 2);
-        if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_ELIXIR_CHEST)
+        if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
         {
             actor->groundHeight = -toFIXED(32);
             fdMapGridCopyMetatileAttributes(19, 16, 1, 1, 19, 18);
-            syGameFlagSet(FLAG_AIRS_ROCK_ELIXIR_CHEST_PILLAR_MOVED);
+            syGameFlagSet(FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED);
         }
         else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_FACE_VENTS)
         {
@@ -1503,7 +1495,7 @@ void scAirsRockInsideBlowGust(void)
             actor->y.fixed      = 0;
             fdMapGridSetMetatileHeight(toFIXED(320), toFIXED(832), 0, 4);
         }
-        else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_COINS_CHEST)
+        else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
         {
             fdActorWaitUntilLanded(actor);
             sySynch(1);
@@ -1513,7 +1505,7 @@ void scAirsRockInsideBlowGust(void)
             actor->groundHeight = 0;
             actor->y.fixed      = 0;
             fdMapGridSetMetatileHeight(toFIXED(120), toFIXED(408), 0, 4);
-            if (syGameFlagGet(FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN))
+            if (syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
                 scAirsRockInsideWakeStatue(actor, 60, 0);
         }
     }
@@ -1587,9 +1579,9 @@ void scAirsRockInsideBlowGust(void)
                         fdMapGridCopyMetatileAttributes(38, 35, 1, 1, 38, 37);
                     }
                 }
-                else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_COINS_CHEST)
+                else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
                 {
-                    syGameFlagSet(FLAG_COINS_CHEST_BARRIER_BLOWN_AWAY);
+                    syGameFlagSet(FLAG_WIND_STONE_BARRIER_BLOWN_AWAY);
                     metatile.x = FIELD_METATILE(gust->x.fixed);
                     fdMapGridCopyMetatilesTo(15, 80, metatile.x, 77, 1, 3);
                     fdMapGridCopyMetatileAttributes(15, 80, 1, 1, 15, 79);
@@ -1597,7 +1589,7 @@ void scAirsRockInsideBlowGust(void)
                 }
                 fdMapGridCenterOnFollowedPoint();
             }
-            syFieldScriptWait(1);
+            scFieldScriptWait(1);
         }
         sySoundPlay(SE_STOP_EXIT_SE);
     }
@@ -1612,7 +1604,7 @@ shrink:
         gust->scaleX  -= toFIXED(3) / 20;
         gust->scaleY  -= toFIXED(1) / 4;
         gust->y.fixed += toFIXED(7) / 2;
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
     fdActorRelease(gust);
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TIGHTROPES)
@@ -1621,7 +1613,7 @@ shrink:
         {
             SHAKE();
             fdMapGridCopyMetatilesTo(79, 64, 29, 85, 5, 7);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             SHAKE();
             fdMapGridCopyMetatilesTo(69, 64, 29, 85, 5, 7);
             fdMapGridCopyMetatileAttributes(46, 20, 5, 5, 29, 21);
@@ -1633,7 +1625,7 @@ shrink:
         {
             SHAKE();
             fdMapGridCopyMetatilesTo(74, 64, 29, 85, 5, 7);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             SHAKE();
             fdMapGridCopyMetatilesTo(64, 64, 29, 85, 5, 7);
             fdMapGridCopyMetatileAttributes(52, 20, 5, 5, 29, 21);
@@ -1642,19 +1634,19 @@ shrink:
             syGameFlagClear(FLAG_TIGHTROPES_BRIDGE_TURNED);
         }
     }
-    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_ELIXIR_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
     {
         if (hit == GUST_STOP_BRIDGE_NORTH_SOUTH)
         {
             SHAKE();
             fdMapGridCopyMetatilesTo(79, 64, 32, 79, 5, 7);
-            if (FIELD_HALF_METATILE(fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->x.fixed)
-                == ELIXIR_CHEST_PILLAR_ON_BRIDGE_X)
+            if (FIELD_HALF_METATILE(fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed)
+                == TURNING_BRIDGE_PILLAR_ON_BRIDGE_X)
             {
-                velocity.x = fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->x.fixed - toFIXED(8);
-                velocity.y = fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->y.fixed;
-                velocity.z = fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->z.fixed + toFIXED(8);
-                fdActorSetSpritePriority(ACTOR_ELIXIR_CHEST_PILLAR, 2);
+                velocity.x = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed - toFIXED(8);
+                velocity.y = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->y.fixed;
+                velocity.z = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->z.fixed + toFIXED(8);
+                fdActorSetSpritePriority(ACTOR_TURNING_BRIDGE_PILLAR, 2);
                 for (i = 0; i != 8; i++)
                 {
                     dust.priority = 1;
@@ -1670,29 +1662,29 @@ shrink:
                 sySynch(30);
                 SHAKE();
                 fdMapGridCopyMetatilesTo(64, 64, 32, 79, 5, 7);
-                fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->priorityFlags |=
+                fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->priorityFlags |=
                     ACTOR_PRIORITY_AUTOMATIC;
             }
             else
             {
-                syFieldScriptWait(30);
+                scFieldScriptWait(30);
                 SHAKE();
                 fdMapGridCopyMetatilesTo(69, 64, 32, 79, 5, 7);
                 fdMapGridCopyMetatileAttributes(49, 15, 5, 5, 32, 15);
                 fdMapGridCopyMetatileAttributes(33, 82, 1, 1, 34, 82);
                 fdMapGridCopyMetatileAttributes(52, 81, 1, 1, 36, 81);
-                syGameFlagClear(FLAG_ELIXIR_CHEST_BRIDGE_TURNED);
+                syGameFlagClear(FLAG_TURNING_BRIDGE_TURNED);
             }
         }
         else if (hit == GUST_STOP_BRIDGE_EAST_WEST)
         {
             SHAKE();
-            if (FIELD_HALF_METATILE(fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->x.fixed)
-                == ELIXIR_CHEST_PILLAR_ON_BRIDGE_X)
+            if (FIELD_HALF_METATILE(fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed)
+                == TURNING_BRIDGE_PILLAR_ON_BRIDGE_X)
             {
-                velocity.x = fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->x.fixed - toFIXED(8);
-                velocity.y = fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->y.fixed;
-                velocity.z = fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->z.fixed;
+                velocity.x = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed - toFIXED(8);
+                velocity.y = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->y.fixed;
+                velocity.z = fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->z.fixed;
                 for (i = 0; i != 8; i++)
                 {
                     dust.priority = 1;
@@ -1711,17 +1703,17 @@ shrink:
             {
                 fdMapGridCopyMetatilesTo(79, 64, 32, 79, 5, 7);
                 sySoundPlay(SE_GATE_MOVE);
-                syFieldScriptWait(30);
+                scFieldScriptWait(30);
                 SHAKE();
                 fdMapGridCopyMetatilesTo(64, 64, 32, 79, 5, 7);
                 fdMapGridCopyMetatileAttributes(49, 21, 5, 5, 32, 15);
                 fdMapGridCopyMetatileAttributes(35, 81, 1, 1, 36, 81);
                 fdMapGridCopyMetatileAttributes(50, 82, 1, 1, 34, 82);
-                syGameFlagSet(FLAG_ELIXIR_CHEST_BRIDGE_TURNED);
+                syGameFlagSet(FLAG_TURNING_BRIDGE_TURNED);
             }
         }
     }
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraMoveToActorById(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdScriptEnd();
@@ -1751,22 +1743,22 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_HALL)
         return AirsRockInsideHallPlacements;
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_VIAL_CHEST)
-        return AirsRockInsideVialChestPlacements;
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST)
-        return AirsRockInsideClarityCircletChestPlacements;
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_ENTRANCE)
+        return AirsRockInsideEntrancePlacements;
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_STATUES)
+        return AirsRockInsideStatuesPlacements;
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TIGHTROPES)
         return AirsRockInsideTightropesPlacements;
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_REVEAL_TABLET)
         return AirsRockInsideRevealTabletPlacements;
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_ELIXIR_CHEST)
-        return AirsRockInsideElixirChestPlacements;
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
+        return AirsRockInsideTurningBridgePlacements;
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_PAIRED_STAKES)
         return AirsRockInsidePairedStakesPlacements;
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_FACE_VENTS)
         return AirsRockInsideFaceVentsPlacements;
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_COINS_CHEST)
-        return AirsRockInsideCoinsChestPlacements;
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
+        return AirsRockInsideWindStonePlacements;
     return AirsRockInsidePlacements;
 }
 
@@ -1839,16 +1831,16 @@ void scAirsRockInsideStampMetatileUnderLeader(void)
     AirsRockInsideStampedWidth    = 1;
     AirsRockInsideStampedHeight   = 2;
     scene                         = MainRoutineStateWork.next;
-    if (scene == SCENE_AIRS_ROCK_INSIDE_HALL || scene == SCENE_AIRS_ROCK_INSIDE_VIAL_CHEST
-        || scene == SCENE_AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST)
+    if (scene == SCENE_AIRS_ROCK_INSIDE_HALL || scene == SCENE_AIRS_ROCK_INSIDE_ENTRANCE
+        || scene == SCENE_AIRS_ROCK_INSIDE_STATUES)
     {
         AirsRockInsideStampedX = x;
         AirsRockInsideStampedZ = z - y + 64;
     }
     else if (scene == SCENE_AIRS_ROCK_INSIDE_REVEAL_TABLET
-             || scene == SCENE_AIRS_ROCK_INSIDE_ELIXIR_CHEST
+             || scene == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE
              || scene == SCENE_AIRS_ROCK_INSIDE_PAIRED_STAKES
-             || scene == SCENE_AIRS_ROCK_INSIDE_COINS_CHEST)
+             || scene == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
     {
         AirsRockInsideStampedX = x + 64;
         AirsRockInsideStampedZ = z - y;
@@ -1867,8 +1859,8 @@ void scAirsRockInsideStampMetatileUnderLeader(void)
                                   AirsRockInsideStampedZ);
 }
 
-// The same for the stepping stones of a second kind, in the hall, the Vial chest room, the Reveal
-// tablet's room and the Elixir chest room: the stone is drawn again under Felix's feet from the
+// The same for the stepping stones of a second kind, in the hall, the entrance room, the Reveal
+// tablet's room and the turning bridge room: the stone is drawn again under Felix's feet from the
 // picture kept at (71, 72).
 void scAirsRockInsideStampOtherMetatileUnderLeader(void)
 {
@@ -1885,13 +1877,13 @@ void scAirsRockInsideStampOtherMetatileUnderLeader(void)
     AirsRockInsideStampedWidth    = 1;
     AirsRockInsideStampedHeight   = 2;
     scene                         = MainRoutineStateWork.next;
-    if (scene == SCENE_AIRS_ROCK_INSIDE_HALL || scene == SCENE_AIRS_ROCK_INSIDE_VIAL_CHEST)
+    if (scene == SCENE_AIRS_ROCK_INSIDE_HALL || scene == SCENE_AIRS_ROCK_INSIDE_ENTRANCE)
     {
         AirsRockInsideStampedX = x;
         AirsRockInsideStampedZ = z - y + 64;
     }
     else if (scene == SCENE_AIRS_ROCK_INSIDE_REVEAL_TABLET
-             || scene == SCENE_AIRS_ROCK_INSIDE_ELIXIR_CHEST)
+             || scene == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
     {
         AirsRockInsideStampedX = x + 64;
         AirsRockInsideStampedZ = z - y;
@@ -1920,7 +1912,6 @@ void scAirsRockInsideStampOtherMetatileUnderLeader(void)
         Sint32 y     = FIELD_METATILE(actor->y.fixed);                                             \
         Sint32 z     = FIELD_METATILE(actor->z.fixed);                                             \
         Sint32 key   = METATILE_KEY(x, z);                                                         \
-                                                                                                   \
         if (key != AirsRockInsideStampedMetatile)                                                  \
         {                                                                                          \
             AirsRockInsideStampedMetatile = key;                                                   \
@@ -2008,7 +1999,7 @@ void scAirsRockInsideScatterSparks(Sint32 x, Sint32 z)
                            0,
                            EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY,
                            &options);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
     }
 }
 
@@ -2068,7 +2059,7 @@ void scAirsRockInsideWakeHallStatue(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
-    syIOWrite16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
+    IO_WRITE16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES), buffer);
     syDMAXCopy(buffer,
                (void *)BG_CHAR_BLOCK(0),
@@ -2121,7 +2112,7 @@ void scAirsRockInsideWakeHallStatue(void)
             fdActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
             spark->update = scAirsRockInsideSpiralSpark;
         }
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_ALL);
@@ -2208,26 +2199,26 @@ void scAirsRockInsideOpenTabletRoomDoor(void)
     width  = 1;
     height = 2;
     fdMapGridCopyMetatileTilesIndicesRect(65, 76, 19, 92, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatileTilesIndicesRect(66, 76, 19, 92, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatileTilesIndicesRect(67, 76, 19, 92, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatileTilesIndicesRect(62, 76, 19, 92, width, height);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdActorGetById(MainRoutineStateWork.leaderActorId)->speedLimit =
         fdActorGetById(MainRoutineStateWork.leaderActorId)->acceleration = toFIXED(1) / 2;
     sySoundPlay(SE_MAP_EXIT);
     fdActorWalkToById(MainRoutineStateWork.leaderActorId, 312, 792);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdScriptSetExitRequest(AIRS_ROCK_INSIDE_HALL_TO_AIRS_ROCK_INSIDE_REVEAL_TABLET);
     fdScriptEnd();
 }
 
 // Nothing visible happens of its own as Felix starts to push a pillar or a statue inside the rock,
 // or casts Move on one; the game takes it off the metatiles it was blocking so that it can slide.
-// In the paired statues room it also smooths two metatiles' ground, and in the coins chest room the
+// In the paired stakes room it also smooths two metatiles' ground, and in the Wind Stone room the
 // statue being moved stops breathing whirlwinds.
 void scAirsRockInsideStartPushingPillar(void)
 {
@@ -2237,13 +2228,13 @@ void scAirsRockInsideStartPushingPillar(void)
     {
         fdActorLiftTargetBlock(AirsRockInsideHallPillars);
     }
-    else if (scene == SCENE_AIRS_ROCK_INSIDE_VIAL_CHEST)
+    else if (scene == SCENE_AIRS_ROCK_INSIDE_ENTRANCE)
     {
-        fdActorLiftTargetBlock(AirsRockInsideVialChestPillars);
+        fdActorLiftTargetBlock(AirsRockInsideEntrancePillars);
     }
-    else if (scene == SCENE_AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST)
+    else if (scene == SCENE_AIRS_ROCK_INSIDE_STATUES)
     {
-        fdActorLiftTargetBlock(AirsRockInsideClarityCircletChestPillars);
+        fdActorLiftTargetBlock(AirsRockInsideStatuesPillars);
     }
     else if (scene == SCENE_AIRS_ROCK_INSIDE_TIGHTROPES)
     {
@@ -2251,7 +2242,7 @@ void scAirsRockInsideStartPushingPillar(void)
     }
     else if (scene == SCENE_AIRS_ROCK_INSIDE_PAIRED_STAKES)
     {
-        syFieldMapGridSetMetatileHeight(toFIXED(608), toFIXED(336), 2, 0);
+        scFieldMapGridSetMetatileHeight(toFIXED(608), toFIXED(336), 2, 0);
         fdMapGridSetMetatileHeight(toFIXED(624), toFIXED(336), 2, 0);
         fdActorLiftTargetBlock(AirsRockInsidePairedStakesPillars);
     }
@@ -2259,10 +2250,10 @@ void scAirsRockInsideStartPushingPillar(void)
     {
         fdActorLiftTargetBlock(AirsRockInsideFaceVentsPillars);
     }
-    else if (scene == SCENE_AIRS_ROCK_INSIDE_COINS_CHEST)
+    else if (scene == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
     {
-        fdActorGetById(ACTOR_COINS_CHEST_STATUE)->timer = 0;
-        fdActorLiftTargetBlock(AirsRockInsideCoinsChestPillars);
+        fdActorGetById(ACTOR_WIND_STONE_STATUE)->timer = 0;
+        fdActorLiftTargetBlock(AirsRockInsideWindStonePillars);
     }
 }
 
@@ -2270,7 +2261,7 @@ void scAirsRockInsideStartPushingPillar(void)
 // drops onto it with a thump, and one left in the place it belongs stays there on later visits, as
 // a shortcut or a step.
 //
-// In the paired statues' room and the face vents room the metatiles along the pillar's rows are
+// In the paired stakes' room and the face vents room the metatiles along the pillar's rows are
 // marked or cleared again, which in the face vents room decides which vents it keeps still.
 void scAirsRockInsideFinishPushingPillar(void)
 {
@@ -2297,21 +2288,21 @@ void scAirsRockInsideFinishPushingPillar(void)
         if (x == 103 && z == 41)
             syGameFlagSet(FLAG_AIRS_ROCK_HALL_MOVABLE_STATUE_PLACED);
     }
-    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_VIAL_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_ENTRANCE)
     {
         if (x == 13 && z == 49)
-            syGameFlagSet(FLAG_AIRS_ROCK_VIAL_CHEST_WEST_PILLAR_PLACED);
+            syGameFlagSet(FLAG_AIRS_ROCK_ENTRANCE_WEST_PILLAR_PLACED);
         else if (x == 41 && z == 49)
-            syGameFlagSet(FLAG_AIRS_ROCK_VIAL_CHEST_EAST_PILLAR_PLACED);
+            syGameFlagSet(FLAG_AIRS_ROCK_ENTRANCE_EAST_PILLAR_PLACED);
     }
-    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_STATUES)
     {
         if (x == 33 && z == 79)
-            syGameFlagSet(FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_FIRST_PILLAR_PLACED);
+            syGameFlagSet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED);
         else if (x == 77 && z == 71)
-            syGameFlagSet(FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_SECOND_PILLAR_PLACED);
+            syGameFlagSet(FLAG_AIRS_ROCK_STATUES_SECOND_PILLAR_PLACED);
         else if (x == 59 && z == 65)
-            syGameFlagSet(FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_THIRD_PILLAR_PLACED);
+            syGameFlagSet(FLAG_AIRS_ROCK_STATUES_THIRD_PILLAR_PLACED);
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TIGHTROPES)
     {
@@ -2320,8 +2311,8 @@ void scAirsRockInsideFinishPushingPillar(void)
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_PAIRED_STAKES)
     {
-        syFieldMapGridSetMetatileHeight(toFIXED(608), toFIXED(336), 2, -4);
-        syFieldMapGridSetMetatileHeight(toFIXED(624), toFIXED(336), 2, -4);
+        scFieldMapGridSetMetatileHeight(toFIXED(608), toFIXED(336), 2, -4);
+        scFieldMapGridSetMetatileHeight(toFIXED(624), toFIXED(336), 2, -4);
         if (x == 43 && z == 87)
             syGameFlagSet(FLAG_AIRS_ROCK_PAIRED_STAKES_PILLAR_PLACED);
         if ((FIELD_HALF_METATILE(fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_A)->x.fixed) == 73
@@ -2371,24 +2362,23 @@ void scAirsRockInsideFinishPushingPillar(void)
             FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->z.fixed),
             0);
     }
-    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_COINS_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
     {
         if (x == 45 && z == 33)
-            syGameFlagSet(FLAG_AIRS_ROCK_COINS_CHEST_PILLAR_PLACED);
-        scMapMetatileSetAttributes(
-            MAPGRID_LAYER_OVERHEAD,
-            FIELD_METATILE(fdActorGetById(ACTOR_COINS_CHEST_STATUE)->x.fixed),
-            FIELD_METATILE(fdActorGetById(ACTOR_COINS_CHEST_STATUE)->z.fixed),
-            0);
+            syGameFlagSet(FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED);
+        scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD,
+                                   FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->x.fixed),
+                                   FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->z.fixed),
+                                   0);
     }
     fdScriptEnd();
 }
 
-// Felix casts Whirlwind on the twister rock in the Vial chest room: it glows, a ball of purple
-// light flies north to the room's great stone face, whose eyes light red and whose mouth opens with
-// a roar (the metatiles from (12, 77) down), and the statue below it wakes and starts breathing
+// Felix casts Whirlwind on the twister rock in the entrance room: it glows, a ball of purple light
+// flies north to the room's great stone face, whose eyes light red and whose mouth opens with a
+// roar (the metatiles from (12, 77) down), and the statue below it wakes and starts breathing
 // whirlwinds. The rock turns grey, spent.
-void scAirsRockInsideWakeVialChestStatue(void)
+void scAirsRockInsideWakeEntranceStatue(void)
 {
     Uint16 *buf = syHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
     Uint16 *metatile;
@@ -2398,7 +2388,7 @@ void scAirsRockInsideWakeVialChestStatue(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
-    syIOWrite16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
+    IO_WRITE16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES), buf);
     syDMAXCopy(buf,
                (void *)BG_CHAR_BLOCK(0),
@@ -2426,19 +2416,19 @@ void scAirsRockInsideWakeVialChestStatue(void)
     }
     syHeapRelease(buf);
     sySoundPlay(SE_GLITTER);
-    fdActorGetById(ACTOR_VIAL_CHEST_TWISTER_ROCK)->sceneCount = SPRITE_COLOR_BLUE_TINT;
-    fdActorGetById(ACTOR_VIAL_CHEST_TWISTER_ROCK)->sceneByte  = 1;
-    fdActorGetById(ACTOR_VIAL_CHEST_TWISTER_ROCK)->update     = scAirsRockInsideFlickerTarget;
+    fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->sceneCount = SPRITE_COLOR_BLUE_TINT;
+    fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->sceneByte  = 1;
+    fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->update     = scAirsRockInsideFlickerTarget;
     for (i = 0; i != 45; i++)
     {
         if ((TickCount & 3) == 0)
         {
             spark = syImportActorCreate(SPRITE_PARTICLE,
-                                        fdActorGetById(ACTOR_VIAL_CHEST_TWISTER_ROCK)->x.fixed,
-                                        fdActorGetById(ACTOR_VIAL_CHEST_TWISTER_ROCK)->y.fixed,
-                                        fdActorGetById(ACTOR_VIAL_CHEST_TWISTER_ROCK)->z.fixed);
+                                        fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->x.fixed,
+                                        fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->y.fixed,
+                                        fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->z.fixed);
             ((FIELD_SPR *)spark->sprite)->priority =
-                ((FIELD_SPR *)fdActorGetById(ACTOR_VIAL_CHEST_TWISTER_ROCK)->sprite)->priority;
+                ((FIELD_SPR *)fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->sprite)->priority;
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -2451,7 +2441,7 @@ void scAirsRockInsideWakeVialChestStatue(void)
             fdActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
             spark->update = scAirsRockInsideSpiralSpark;
         }
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_ALL);
@@ -2461,8 +2451,8 @@ void scAirsRockInsideWakeVialChestStatue(void)
     fdCameraSetSpeedFX(toFIXED(1), toFIXED(1) / 8);
     fdCameraMoveToFX(toFIXED(216), -1, toFIXED(224), 1);
     fdCameraWaitForArrival();
-    fdActorGetById(ACTOR_VIAL_CHEST_TWISTER_ROCK)->update = 0;
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_VIAL_CHEST_TWISTER_ROCK), SPRITE_COLOR_GREY);
+    fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->update = 0;
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK), SPRITE_COLOR_GREY);
     REG_BLDALPHA      = BLEND_ALPHA(16, 16);
     REG_BLDCNT        = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     BgScrollWork[0].x = -104;
@@ -2493,18 +2483,18 @@ void scAirsRockInsideWakeVialChestStatue(void)
     scAirsRockInsideBurstDust(toFIXED(216), toFIXED(301));
     fdMapGridCopyMetatilesTo(68, 84, 12, 77, 3, 6);
     fdCameraSetSpeedParams(toFIXED(3) / 2, toFIXED(3) / 16);
-    fdCameraMoveToActorById(ACTOR_VIAL_CHEST_STATUE, 1);
+    fdCameraMoveToActorById(ACTOR_ENTRANCE_STATUE, 1);
     fdCameraWaitForArrival();
     sySoundPlay(SE_ENEMY_CRY);
-    fdActorSetSpriteColorById(ACTOR_VIAL_CHEST_STATUE, SPRITE_COLOR_BLINK);
-    scAirsRockInsideScatterSparks(fdActorGetById(ACTOR_VIAL_CHEST_STATUE)->x.fixed,
-                                  fdActorGetById(ACTOR_VIAL_CHEST_STATUE)->z.fixed + toFIXED(32));
-    fdActorConfigureSpriteColor(ACTOR_VIAL_CHEST_STATUE, SPRITE_COLOR_NORMAL);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_VIAL_CHEST_STATUE), SPRITE_COLOR_WHITE);
+    fdActorSetSpriteColorById(ACTOR_ENTRANCE_STATUE, SPRITE_COLOR_BLINK);
+    scAirsRockInsideScatterSparks(fdActorGetById(ACTOR_ENTRANCE_STATUE)->x.fixed,
+                                  fdActorGetById(ACTOR_ENTRANCE_STATUE)->z.fixed + toFIXED(32));
+    fdActorConfigureSpriteColor(ACTOR_ENTRANCE_STATUE, SPRITE_COLOR_NORMAL);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE), SPRITE_COLOR_WHITE);
     sySynch(3);
-    fdActorSetSpriteColor(fdActorGetById(ACTOR_VIAL_CHEST_STATUE), SPRITE_COLOR_NORMAL);
+    fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE), SPRITE_COLOR_NORMAL);
     sySynch(40);
-    scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_VIAL_CHEST_STATUE), 8, 0);
+    scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_ENTRANCE_STATUE), 8, 0);
     syWindowLoadGraphics();
     syPrintClear();
     mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
@@ -2513,11 +2503,11 @@ void scAirsRockInsideWakeVialChestStatue(void)
     REG_DISPCNT       |= DISPCNT_BG0_ON;
     BgScrollWork[0].x  = 0;
     BgScrollWork[0].y  = 0;
-    syGameFlagSet(FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN);
+    syGameFlagSet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN);
     fdScriptEnd();
 }
 
-// Walking south off the Vial chest room's ledge: the leader jumps down, to land in the hall below
+// Walking south off the entrance room's ledge: the leader jumps down, to land in the hall below
 // (scAirsRockInsideLandInHall).
 void scAirsRockInsideJumpDownLedge(void)
 {
@@ -2525,14 +2515,14 @@ void scAirsRockInsideJumpDownLedge(void)
     fdScriptEndLastingPsynergy(0);
     fdActorCreateSilhouette(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
     fdActorJumpDownLedge(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, 0);
-    fdScriptSetExitRequest(AIRS_ROCK_INSIDE_VIAL_CHEST_TO_AIRS_ROCK_INSIDE_HALL_SOUTH);
+    fdScriptSetExitRequest(AIRS_ROCK_INSIDE_ENTRANCE_TO_AIRS_ROCK_INSIDE_HALL_SOUTH);
     fdScriptEnd();
 }
 
-// A puff of steam from one of the vents in the Clarity Circlet chest room catches Felix north of
-// the vents and, with a chime, blows him back south to metatile (23, 41) in front of them, without
-// turning him round. South of them the puff does nothing.
-void scAirsRockInsideRideClarityCircletVent(void)
+// A puff of steam from one of the vents in the statues room catches Felix north of the vents and,
+// with a chime, blows him back south to metatile (23, 41) in front of them, without turning him
+// round. South of them the puff does nothing.
+void scAirsRockInsideRideStatuesVent(void)
 {
 
     if (fdActorGetById(MainRoutineStateWork.leaderActorId)->z.part[0].integer > 653)
@@ -2675,7 +2665,7 @@ DEFINE_AIRS_ROCK_INSIDE_SET_DOORS(scAirsRockInsideHideRevealedDoors, 26, 90)
 // metatiles (8, 19) and (24, 19), for as long as it lasts.
 DEFINE_AIRS_ROCK_INSIDE_SET_DOORS(scAirsRockInsideRevealDoors, 25, 89)
 
-#include "shared/orbit_spark_spawn.h"
+#include "shared/orbit_spark_spawn.c"
 
 // An orbiter's update: circles 8 pixels above its anchor, closing in 4 pixels a step and leaving
 // sparks, until its countdown ends; 1 once it is 2 pixels out.
@@ -2687,7 +2677,7 @@ Bool scAirsRockInsideOrbitAnchor(ORBITER *orbiter)
     orbiter->x      = anchor->x.fixed;
     orbiter->y      = anchor->y.fixed + toFIXED(8);
     orbiter->z      = anchor->z.fixed;
-    syFieldVectorAddPolarOffsetFX(orbiter->orbitRadius, orbiter->angle, (Sint32)&orbiter->x);
+    scFieldVectorAddPolarOffsetFX(orbiter->orbitRadius, orbiter->angle, (Sint32)&orbiter->x);
     if (--orbiter->countdown == 0)
         return FALSE;
     if (orbiter->orbitRadius == toFIXED(2))
@@ -2704,13 +2694,10 @@ Bool scAirsRockInsideOrbitAnchor(ORBITER *orbiter)
     return TRUE;
 }
 
-#include "shared/orbit_update.h"
-
-#include "shared/actor_aim_at_watched.h"
-
-#include "shared/actor_step_to_watched.h"
-
-#include "shared/actor_emit_sparkles.h"
+#include "shared/orbit_update.c"
+#include "shared/actor_aim_at_watched.c"
+#include "shared/actor_step_to_watched.c"
+#include "shared/actor_emit_sparkles.c"
 
 extern Uint32 LessonTabletRiseScript[];
 extern Uint32 AirsRockInsideRisingSparkScript[];
@@ -2734,7 +2721,7 @@ enum
 };
 
 // The sparks that then close in on her start every 2 pixels up her, each circling out as far as the
-// sine of its height in 64ths of a turn (syOrbitUpdate's phase), short of SEEKING_SPARK_PHASES,
+// sine of its height in 64ths of a turn (scOrbitUpdate's phase), short of SEEKING_SPARK_PHASES,
 // half a turn, where the sine is 0 again.
 enum
 {
@@ -2752,7 +2739,7 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
     Sint32 unused[3];
 
     sySoundPlay(SOUND_FADE_OUT_BGM);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraSetSpeedParams(toFIXED(1) / 2, toFIXED(1) / 16);
     fdCameraMoveWithinMapBounds(toFIXED(tablet->x.part[0].integer),
                                 toFIXED(tablet->y.part[0].integer),
@@ -2768,7 +2755,7 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
     tablet->speedLimit   = toFIXED(1) / 5;
     fdActorSetMovementTypeById(tabletId, LessonTabletRiseScript);
     sySoundPlay(SE_TABLET_RISE);
-    syFieldScriptWait(45);
+    scFieldScriptWait(45);
     fdActorConfigureSpriteColor(tabletId, SPRITE_COLOR_BLINK);
     REG_BLDALPHA = BLEND_ALPHA(8, 16);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
@@ -2816,7 +2803,7 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
-        syFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, (Sint32)&spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, (Sint32)&spark->x.fixed);
         fdActorStartScript(spark, AirsRockInsideOrbitingSparkScript);
         if (i == 3)
         {
@@ -2898,30 +2885,30 @@ void scAirsRockInsideReadRevealTablet(void)
         fdActorSetSpeedFX(MainRoutineStateWork.leaderActorId, toFIXED(7) / 10, toFIXED(7) / 20);
         fdActorSetSpeedFX(ACTOR_SHEBA, toFIXED(7) / 10, toFIXED(7) / 20);
         fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
         fdActorWalkTo(MainRoutineStateWork.leaderActorId, 256, 136);
         fdActorWalkToById(ACTOR_SHEBA, 272, 136);
         fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
         fdActorWaitForMoveById(ACTOR_SHEBA);
         fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdActorFaceDirectionById(ACTOR_SHEBA, FACING_WEST, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "Do you think I ought to touch it?"
         fdScriptShowMessageAndWait(ACTOR_SHEBA, 0);
         fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 256, 152);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorFaceDirectionById(ACTOR_SHEBA, FACING_SOUTH, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimationById(ACTOR_SHEBA, ANIM_NOD);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorWalkToAndWait(ACTOR_SHEBA, 264, 137);
         fdActorFaceDirectionById(ACTOR_SHEBA, FACING_NORTH, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // "Sheba touched the tablet."
         mnFieldMessageShow(MsgCheckedTheTablet + 2, FIELD_MESSAGE_ZOOM);
         fdMapGridSetShake(5, 7, 1);
@@ -2931,10 +2918,10 @@ void scAirsRockInsideReadRevealTablet(void)
         fdPartyLearnAbility(SHEBA, ABILITY_REVEAL);
         syGameFlagSet(FLAG_REVEAL_TABLET_READ);
         fdActorTurnToFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_SHEBA, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetAnimationById(ACTOR_SHEBA, ANIM_NOD);
         fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetSpeedFX(ACTOR_SHEBA, toFIXED(6) / 5, toFIXED(3) / 5);
         fdActorSetAnimationById(ACTOR_SHEBA, ANIM_WALK);
         actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -2966,7 +2953,7 @@ void scAirsRockInsideWalkToRevealTablet(void)
         fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 248, 136);
         fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 264, 136);
         fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         scAirsRockInsideReadRevealTablet();
     }
 }
@@ -2988,7 +2975,7 @@ void scAirsRockInsideWalkToRevealTablet(void)
             fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, sideX, 136);              \
             fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 264, 136);                \
             fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);         \
-            syFieldScriptWait(10);                                                                 \
+            scFieldScriptWait(10);                                                                 \
             scAirsRockInsideReadRevealTablet();                                                    \
         }                                                                                          \
     }
@@ -3005,18 +2992,18 @@ void scAirsRockInsideIgnoreStep(void)
 {
 }
 
-// Felix casts Move on the pillar in the Elixir chest room; nothing more than the move shows, but
+// Felix casts Move on the pillar in the turning bridge room; nothing more than the move shows, but
 // the game remembers whether it now stands on the turning bridge, which then cannot turn under a
 // gust.
-void scAirsRockInsideMoveElixirChestPillar(void)
+void scAirsRockInsideMoveTurningBridgePillar(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (FIELD_HALF_METATILE(fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->x.fixed)
-        == ELIXIR_CHEST_PILLAR_ON_BRIDGE_X)
-        syGameFlagSet(FLAG_ELIXIR_CHEST_PILLAR_ON_BRIDGE);
+    if (FIELD_HALF_METATILE(fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed)
+        == TURNING_BRIDGE_PILLAR_ON_BRIDGE_X)
+        syGameFlagSet(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE);
     else
-        syGameFlagClear(FLAG_ELIXIR_CHEST_PILLAR_ON_BRIDGE);
+        syGameFlagClear(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE);
     fdScriptEnd();
 }
 
@@ -3107,7 +3094,7 @@ void          scAirsRockInsideStepOntoStake(void)
     fdActorSelectAnimation(second, ((FIELD_SPR *)second->sprite)->lastNo - 1);
     scAirsRockInsideSetStakeMetatiles(first);
     scAirsRockInsideSetStakeMetatiles(second);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptEnd();
 }
 
@@ -3175,7 +3162,7 @@ void scAirsRockInsideCheckPsynergyStone(void)
     mnFieldMessageShow(msg, FIELD_MESSAGE_ZOOM);
     sySoundPlay(SE_RECOVERY);
     fdPartyAddPp(PARTY_PP_REPLENISH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     syGameFlagClear(FLAG_NOTHING_HAPPENS);
     // "Everyone's PP was replenished!"
     mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
@@ -3189,25 +3176,25 @@ const CUE *scGetCues(void)
 
     if (scene == SCENE_AIRS_ROCK_INSIDE_HALL)
         return AirsRockInsideHallCues;
-    if (scene == SCENE_AIRS_ROCK_INSIDE_VIAL_CHEST)
-        return AirsRockInsideVialChestCues;
-    if (scene == SCENE_AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST)
-        return AirsRockInsideClarityCircletChestCues;
+    if (scene == SCENE_AIRS_ROCK_INSIDE_ENTRANCE)
+        return AirsRockInsideEntranceCues;
+    if (scene == SCENE_AIRS_ROCK_INSIDE_STATUES)
+        return AirsRockInsideStatuesCues;
     if (scene == SCENE_AIRS_ROCK_INSIDE_TIGHTROPES)
         return AirsRockInsideTightropesCues;
     if (scene == SCENE_AIRS_ROCK_INSIDE_REVEAL_TABLET)
         return AirsRockInsideRevealTabletCues;
-    if (scene == SCENE_AIRS_ROCK_INSIDE_ELIXIR_CHEST)
-        return AirsRockInsideElixirChestCues;
+    if (scene == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
+        return AirsRockInsideTurningBridgeCues;
     if (scene == SCENE_AIRS_ROCK_INSIDE_PAIRED_STAKES)
         return AirsRockInsidePairedStakesCues;
     if (scene == SCENE_AIRS_ROCK_INSIDE_FACE_VENTS)
         return AirsRockInsideFaceVentsCues;
-    if (scene == SCENE_AIRS_ROCK_INSIDE_COINS_CHEST)
-        return AirsRockInsideCoinsChestCues;
+    if (scene == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
+        return AirsRockInsideWindStoneCues;
     if (scene == SCENE_AIRS_ROCK_INSIDE_PSYNERGY_STONE)
         return AirsRockInsidePsynergyStoneCues;
-    return AirsRockInsideVialChestCues;
+    return AirsRockInsideEntranceCues;
 }
 
 // The leader rises 80 pixels on a lift into the room.
@@ -3248,7 +3235,7 @@ void scAirsRockInsideRiseOnLift(void)
         sySynch(1);
     }
     sySoundPlay(SE_STOP_ACTION_SE);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     height               = fdMapGetTerrainHeight(0, lift->x.fixed, lift->z.fixed - toFIXED(16));
     leader->y.fixed      = height;
@@ -3373,7 +3360,7 @@ void          scAirsRockInsideSetLedgeMetatilesByLevel(void)
 #undef PICK_UP
 #undef SHAKE
 
-// Dropping from the Vial chest room: the leader falls 130 pixels into the hall and lands in a ring
+// Dropping from the entrance room: the leader falls 130 pixels into the hall and lands in a ring
 // of dust.
 void scAirsRockInsideLandInHall(void)
 {
@@ -3395,7 +3382,7 @@ void scAirsRockInsideLandInHall(void)
     fdScriptWaitTransitionTicks();
     sySoundPlay(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syFieldScriptWait(24);
+    scFieldScriptWait(24);
     options.palette     = SPRITE_COLOR_WHITE;
     options.update      = fdEffectAdvanceMotion;
     options.startScaleX = toFIXED(4) / 5;
@@ -3452,7 +3439,7 @@ Sint32 scInit(void)
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     syGameFlagSet(FLAG_TIGHTROPES_GUST_PATH_CLEARED);
-    syGameFlagSet(FLAG_AIRS_ROCK_ELIXIR_CHEST_PILLAR_MOVED);
+    syGameFlagSet(FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED);
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_HALL)
     {
         scAirsRockInsideStartRestoringMetatiles();
@@ -3494,7 +3481,7 @@ Sint32 scInit(void)
             fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_ROCK), SPRITE_COLOR_GREY);
             fdMapGridCopyMetatilesTo(64, 78, 18, 105, 3, 5);
         }
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN))
+        if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
         {
             fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_WEST_STATUE), SPRITE_COLOR_GREY);
             fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_EAST_STATUE), SPRITE_COLOR_GREY);
@@ -3513,68 +3500,63 @@ Sint32 scInit(void)
             && !syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
             scAirsRockInsideLandInHall();
     }
-    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_VIAL_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_ENTRANCE)
     {
         REG_BLDALPHA = BLEND_ALPHA(8, 16);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
         scAirsRockInsideStartRestoringMetatiles();
-        if (syGameFlagGet(FLAG_AIRS_ROCK_VIAL_CHEST_EAST_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_VIAL_CHEST_EAST_PILLAR, toFIXED(328), toFIXED(392));
-        if (syGameFlagGet(FLAG_AIRS_ROCK_VIAL_CHEST_WEST_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_VIAL_CHEST_WEST_PILLAR, toFIXED(104), toFIXED(392));
-        fdActorPlaceBlocks(AirsRockInsideVialChestPillars);
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN))
+        if (syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_EAST_PILLAR_PLACED))
+            fdActorSetPosFX(ACTOR_ENTRANCE_EAST_PILLAR, toFIXED(328), toFIXED(392));
+        if (syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_WEST_PILLAR_PLACED))
+            fdActorSetPosFX(ACTOR_ENTRANCE_WEST_PILLAR, toFIXED(104), toFIXED(392));
+        fdActorPlaceBlocks(AirsRockInsideEntrancePillars);
+        if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
         {
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_VIAL_CHEST_STATUE), SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE), SPRITE_COLOR_GREY);
         }
         else
         {
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_VIAL_CHEST_STATUE), 60, 0);
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_VIAL_CHEST_TWISTER_ROCK), SPRITE_COLOR_GREY);
+            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_ENTRANCE_STATUE), 60, 0);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK), SPRITE_COLOR_GREY);
             fdMapGridCopyMetatilesTo(68, 84, 12, 77, 3, 6);
         }
-        fdActorSetSpriteFlags(fdActorGetById(ACTOR_VIAL_CHEST_STATUE), 0);
-        if (MainRoutineStateWork.entrance == ENTRANCE_VIAL_CHEST_ON_THE_LIFT
+        fdActorSetSpriteFlags(fdActorGetById(ACTOR_ENTRANCE_STATUE), 0);
+        if (MainRoutineStateWork.entrance == ENTRANCE_ROOM_ON_THE_LIFT
             && !syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
             scAirsRockInsideRiseOnLift();
     }
-    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_CLARITY_CIRCLET_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_STATUES)
     {
         scAirsRockInsideStartRestoringMetatiles();
         fdQueueMusic(SE_AMBIENT_STREAM);
         REG_BLDALPHA = BLEND_ALPHA(8, 12);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
         sySetEvent(scAirsRockInsidePuffVents, EVENT_PASS_TICK);
-        if (syGameFlagGet(FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_FIRST_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_CLARITY_CIRCLET_CHEST_FIRST_PILLAR, toFIXED(264), toFIXED(632));
-        if (syGameFlagGet(FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_SECOND_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_CLARITY_CIRCLET_CHEST_SECOND_PILLAR, toFIXED(616), toFIXED(568));
-        if (syGameFlagGet(FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_THIRD_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_CLARITY_CIRCLET_CHEST_THIRD_PILLAR, toFIXED(472), toFIXED(520));
-        fdActorPlaceBlocks(AirsRockInsideClarityCircletChestPillars);
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN))
+        if (syGameFlagGet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED))
+            fdActorSetPosFX(ACTOR_STATUES_FIRST_PILLAR, toFIXED(264), toFIXED(632));
+        if (syGameFlagGet(FLAG_AIRS_ROCK_STATUES_SECOND_PILLAR_PLACED))
+            fdActorSetPosFX(ACTOR_STATUES_SECOND_PILLAR, toFIXED(616), toFIXED(568));
+        if (syGameFlagGet(FLAG_AIRS_ROCK_STATUES_THIRD_PILLAR_PLACED))
+            fdActorSetPosFX(ACTOR_STATUES_THIRD_PILLAR, toFIXED(472), toFIXED(520));
+        fdActorPlaceBlocks(AirsRockInsideStatuesPillars);
+        if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
         {
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_A),
-                                  SPRITE_COLOR_GREY);
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_B),
-                                  SPRITE_COLOR_GREY);
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_C),
-                                  SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUES_STATUE_A), SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUES_STATUE_B), SPRITE_COLOR_GREY);
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUES_STATUE_C), SPRITE_COLOR_GREY);
         }
         else
         {
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_A), 60, 0);
-            scAirsRockInsideWakeStatue(
-                fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_B), 180, 0);
-            scAirsRockInsideWakeStatue(
-                fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_C), 200, 0);
+            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_STATUES_STATUE_A), 60, 0);
+            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_STATUES_STATUE_B), 180, 0);
+            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_STATUES_STATUE_C), 200, 0);
         }
-        fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_A)->steeringFlags = 0;
-        fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_B)->steeringFlags = 0;
-        fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_C)->steeringFlags = 0;
-        fdActorSetSpriteFlags(fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_A), 0);
-        fdActorSetSpriteFlags(fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_B), 0);
-        fdActorSetSpriteFlags(fdActorGetById(ACTOR_CLARITY_CIRCLET_CHEST_STATUE_C), 0);
+        fdActorGetById(ACTOR_STATUES_STATUE_A)->steeringFlags = 0;
+        fdActorGetById(ACTOR_STATUES_STATUE_B)->steeringFlags = 0;
+        fdActorGetById(ACTOR_STATUES_STATUE_C)->steeringFlags = 0;
+        fdActorSetSpriteFlags(fdActorGetById(ACTOR_STATUES_STATUE_A), 0);
+        fdActorSetSpriteFlags(fdActorGetById(ACTOR_STATUES_STATUE_B), 0);
+        fdActorSetSpriteFlags(fdActorGetById(ACTOR_STATUES_STATUE_C), 0);
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TIGHTROPES)
     {
@@ -3620,7 +3602,7 @@ Sint32 scInit(void)
             {
                 z = 24 - (i << 1);
                 fdMapGridCopyMetatilesTo(65, 1, 80, z, 1, 2);
-                syFieldMapMetatileSetAttributes(
+                scFieldMapMetatileSetAttributes(
                     MAPGRID_LAYER_GROUND, 16, z, METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0));
             }
         }
@@ -3631,14 +3613,14 @@ Sint32 scInit(void)
         fdActorSetMovementType(fdActorGetById(ACTOR_REVEAL_TABLET),
                                MOVEMENT_TYPE_TAKE_LEADER_LAYER);
     }
-    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_ELIXIR_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
     {
         scAirsRockInsideStartRestoringMetatiles();
         fdTightropeInit();
-        fdTightropePlace(0, ACTOR_ELIXIR_CHEST_POST_A, ACTOR_ELIXIR_CHEST_POST_B);
-        fdTightropePlace(1, ACTOR_ELIXIR_CHEST_POST_C, ACTOR_ELIXIR_CHEST_POST_D);
-        fdTightropePlace(2, ACTOR_ELIXIR_CHEST_POST_E, ACTOR_ELIXIR_CHEST_POST_F);
-        if (!syGameFlagGet(FLAG_ELIXIR_CHEST_BRIDGE_TURNED))
+        fdTightropePlace(0, ACTOR_TURNING_BRIDGE_POST_A, ACTOR_TURNING_BRIDGE_POST_B);
+        fdTightropePlace(1, ACTOR_TURNING_BRIDGE_POST_C, ACTOR_TURNING_BRIDGE_POST_D);
+        fdTightropePlace(2, ACTOR_TURNING_BRIDGE_POST_E, ACTOR_TURNING_BRIDGE_POST_F);
+        if (!syGameFlagGet(FLAG_TURNING_BRIDGE_TURNED))
         {
             fdMapGridCopyMetatilesTo(69, 64, 32, 79, 5, 7);
             fdMapGridCopyMetatileAttributes(49, 15, 5, 5, 32, 15);
@@ -3652,14 +3634,14 @@ Sint32 scInit(void)
             fdMapGridCopyMetatileAttributes(35, 81, 1, 1, 36, 81);
             fdMapGridCopyMetatileAttributes(50, 82, 1, 1, 34, 82);
         }
-        if (syGameFlagGet(FLAG_ELIXIR_CHEST_PILLAR_ON_BRIDGE))
-            fdActorSetPosFX(ACTOR_ELIXIR_CHEST_PILLAR, toFIXED(520), toFIXED(296));
-        if (syGameFlagGet(FLAG_AIRS_ROCK_ELIXIR_CHEST_PILLAR_MOVED))
+        if (syGameFlagGet(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE))
+            fdActorSetPosFX(ACTOR_TURNING_BRIDGE_PILLAR, toFIXED(520), toFIXED(296));
+        if (syGameFlagGet(FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED))
         {
-            fdActorSetPosFX(ACTOR_ELIXIR_CHEST_PILLAR, toFIXED(312), toFIXED(296));
-            fdActorSetSpritePriority(ACTOR_ELIXIR_CHEST_PILLAR, 2);
-            fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->motionFlags  = ACTOR_FALLS;
-            fdActorGetById(ACTOR_ELIXIR_CHEST_PILLAR)->groundHeight = -toFIXED(32);
+            fdActorSetPosFX(ACTOR_TURNING_BRIDGE_PILLAR, toFIXED(312), toFIXED(296));
+            fdActorSetSpritePriority(ACTOR_TURNING_BRIDGE_PILLAR, 2);
+            fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->motionFlags  = ACTOR_FALLS;
+            fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->groundHeight = -toFIXED(32);
             fdMapGridCopyMetatileAttributes(19, 16, 1, 1, 19, 18);
         }
     }
@@ -3719,30 +3701,29 @@ Sint32 scInit(void)
             FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->x.fixed),
             FIELD_METATILE(fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->z.fixed),
             0);
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN))
+        if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
             fdActorSetSpriteColor(fdActorGetById(ACTOR_FACE_VENTS_STATUE), SPRITE_COLOR_GREY);
         else
             scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_FACE_VENTS_STATUE), 8, 0);
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_FACE_VENTS_STATUE), 0);
     }
-    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_COINS_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
     {
         scAirsRockInsideStartRestoringMetatiles();
-        if (syGameFlagGet(FLAG_AIRS_ROCK_COINS_CHEST_PILLAR_PLACED))
-            fdActorSetPosFX(ACTOR_COINS_CHEST_PILLAR, toFIXED(360), toFIXED(264));
-        fdActorPlaceBlocks(AirsRockInsideCoinsChestPillars);
-        scMapMetatileSetAttributes(
-            MAPGRID_LAYER_OVERHEAD,
-            FIELD_METATILE(fdActorGetById(ACTOR_COINS_CHEST_STATUE)->x.fixed),
-            FIELD_METATILE(fdActorGetById(ACTOR_COINS_CHEST_STATUE)->z.fixed),
-            0);
-        fdActorGetById(ACTOR_COINS_CHEST_STATUE)->steeringFlags = 0;
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN))
-            fdActorSetSpriteColor(fdActorGetById(ACTOR_COINS_CHEST_STATUE), SPRITE_COLOR_GREY);
+        if (syGameFlagGet(FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED))
+            fdActorSetPosFX(ACTOR_WIND_STONE_PILLAR, toFIXED(360), toFIXED(264));
+        fdActorPlaceBlocks(AirsRockInsideWindStonePillars);
+        scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD,
+                                   FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->x.fixed),
+                                   FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->z.fixed),
+                                   0);
+        fdActorGetById(ACTOR_WIND_STONE_STATUE)->steeringFlags = 0;
+        if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
+            fdActorSetSpriteColor(fdActorGetById(ACTOR_WIND_STONE_STATUE), SPRITE_COLOR_GREY);
         else
-            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_COINS_CHEST_STATUE), 60, 0);
-        fdActorSetSpriteFlags(fdActorGetById(ACTOR_COINS_CHEST_STATUE), 0);
-        if (syGameFlagGet(FLAG_COINS_CHEST_BARRIER_BLOWN_AWAY))
+            scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_WIND_STONE_STATUE), 60, 0);
+        fdActorSetSpriteFlags(fdActorGetById(ACTOR_WIND_STONE_STATUE), 0);
+        if (syGameFlagGet(FLAG_WIND_STONE_BARRIER_BLOWN_AWAY))
         {
             fdMapGridCopyMetatilesTo(15, 80, 15, 77, 2, 3);
             fdMapGridCopyMetatileAttributes(15, 80, 1, 1, 15, 79);
@@ -3772,17 +3753,17 @@ Sint16 AirsRockInsideHallPillars[] = {
     ACTOR_HALL_MOVABLE_STATUE, -1,
 };
 
-// The Vial chest room's two pillars.
-Sint16 AirsRockInsideVialChestPillars[] = {
-    ACTOR_VIAL_CHEST_EAST_PILLAR, ACTOR_VIAL_CHEST_WEST_PILLAR, -1,
+// The entrance room's two pillars.
+Sint16 AirsRockInsideEntrancePillars[] = {
+    ACTOR_ENTRANCE_EAST_PILLAR, ACTOR_ENTRANCE_WEST_PILLAR, -1,
 };
 
-// The Clarity Circlet chest room's three pillars and its statue.
-Sint16 AirsRockInsideClarityCircletChestPillars[] = {
-    ACTOR_CLARITY_CIRCLET_CHEST_FIRST_PILLAR,
-    ACTOR_CLARITY_CIRCLET_CHEST_SECOND_PILLAR,
-    ACTOR_CLARITY_CIRCLET_CHEST_THIRD_PILLAR,
-    ACTOR_CLARITY_CIRCLET_CHEST_STATUE_B,
+// The statues room's three pillars and its statue.
+Sint16 AirsRockInsideStatuesPillars[] = {
+    ACTOR_STATUES_FIRST_PILLAR,
+    ACTOR_STATUES_SECOND_PILLAR,
+    ACTOR_STATUES_THIRD_PILLAR,
+    ACTOR_STATUES_STATUE_B,
     -1,
 };
 
@@ -3805,9 +3786,9 @@ Sint16 AirsRockInsideFaceVentsPillars[] = {
     ACTOR_FACE_VENTS_PILLAR_B, -1,
 };
 
-// The coins chest room's pillar and statue.
-Sint16 AirsRockInsideCoinsChestPillars[] = {
-    ACTOR_COINS_CHEST_PILLAR, ACTOR_COINS_CHEST_STATUE, -1,
+// The Wind Stone room's pillar and statue.
+Sint16 AirsRockInsideWindStonePillars[] = {
+    ACTOR_WIND_STONE_PILLAR, ACTOR_WIND_STONE_STATUE, -1,
 };
 
 Uint32 OrbitSparkScript[] = {
@@ -3905,37 +3886,37 @@ SCENE_ENTRANCE AirsRockInsideHallEntrances[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(AirsRockInsideHall),
-    SCENE_EXIT_UNLESS(1, AirsRockInsideVialChest, 2, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, AirsRockInsideClarityCircletChest, 1, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(1, AirsRockInsideEntrance, 2, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(2, AirsRockInsideStatues, 1, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(3, AirsRockInsideTightropes, 4, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(4, AirsRockInsideElixirChest, 2, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(4, AirsRockInsideTurningBridge, 2, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(5, AirsRockInsideHall, 12, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(6, AirsRockInsidePsynergyStone, 1, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(7, AirsRockInsidePsynergyStone, 2, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(8, AirsRockInsidePairedStakes, 1, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(9, AirsRockInsideFaceVents, 1, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(10, AirsRockEntrance, 4, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(10, AirsRockCliff, 4, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(11, AirsRockInsideHall, 14, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(12, AirsRockInsideHall, 5, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(13, AirsRockInsideHall, 13, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(14, AirsRockInsideCoinsChest, 2, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(14, AirsRockInsideWindStone, 2, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(15, AirsRockInsideRevealTablet, 1, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(16, AirsRockInsideVialChest, 3, EXIT_FLAG_NONE),
-    SCENE_EXITS(AirsRockInsideVialChest),
-    SCENE_EXIT_UNLESS(1, AirsRockFujinShieldChest, 14, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(16, AirsRockInsideEntrance, 3, EXIT_FLAG_NONE),
+    SCENE_EXITS(AirsRockInsideEntrance),
+    SCENE_EXIT_UNLESS(1, AirsRockSummit, 14, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, AirsRockInsideHall, 1, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(3, AirsRockInsideHall, 11, EXIT_FLAG_NONE),
-    SCENE_EXITS(AirsRockInsideClarityCircletChest),
+    SCENE_EXITS(AirsRockInsideStatues),
     SCENE_EXIT_UNLESS(1, AirsRockInsideHall, 2, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, AirsRockInsideTightropes, 1, EXIT_FLAG_NONE),
     SCENE_EXITS(AirsRockInsideTightropes),
-    SCENE_EXIT_UNLESS(1, AirsRockInsideClarityCircletChest, 2, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, AirsRockInsideElixirChest, 1, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, AirsRockInsideCoinsChest, 1, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(1, AirsRockInsideStatues, 2, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(2, AirsRockInsideTurningBridge, 1, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(3, AirsRockInsideWindStone, 1, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(4, AirsRockInsideHall, 3, EXIT_FLAG_NONE),
     SCENE_EXITS(AirsRockInsideRevealTablet),
     SCENE_EXIT_UNLESS(1, AirsRockInsideHall, 16, EXIT_FLAG_NONE),
-    SCENE_EXITS(AirsRockInsideElixirChest),
+    SCENE_EXITS(AirsRockInsideTurningBridge),
     SCENE_EXIT_UNLESS(1, AirsRockInsideTightropes, 2, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, AirsRockInsideHall, 4, EXIT_FLAG_NONE),
     SCENE_EXITS(AirsRockInsidePairedStakes),
@@ -3944,7 +3925,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS(AirsRockInsideFaceVents),
     SCENE_EXIT_UNLESS(1, AirsRockInsideHall, 9, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, AirsRockInsidePairedStakes, 2, EXIT_FLAG_NONE),
-    SCENE_EXITS(AirsRockInsideCoinsChest),
+    SCENE_EXITS(AirsRockInsideWindStone),
     SCENE_EXIT_UNLESS(1, AirsRockInsideTightropes, 3, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, AirsRockInsideHall, 15, EXIT_FLAG_NONE),
     SCENE_EXITS(AirsRockInsidePsynergyStone),
@@ -3969,7 +3950,7 @@ ACTOR_PLACE AirsRockInsideHallPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideVialChestPlacements[] = {
+ACTOR_PLACE AirsRockInsideEntrancePlacements[] = {
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 2, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_TWISTER_ROCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 3, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
@@ -3977,7 +3958,7 @@ ACTOR_PLACE AirsRockInsideVialChestPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideClarityCircletChestPlacements[] = {
+ACTOR_PLACE AirsRockInsideStatuesPlacements[] = {
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 2, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 3, 0, 0, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
@@ -4010,7 +3991,7 @@ ACTOR_PLACE AirsRockInsideRevealTabletPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideElixirChestPlacements[] = {
+ACTOR_PLACE AirsRockInsideTurningBridgePlacements[] = {
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockInsideWindStoneScript, 2, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockInsideWindStoneScript, 3, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
@@ -4048,7 +4029,7 @@ ACTOR_PLACE AirsRockInsideFaceVentsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideCoinsChestPlacements[] = {
+ACTOR_PLACE AirsRockInsideWindStonePlacements[] = {
     {SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockInsideWindStoneScript, 1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 2, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 3, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
@@ -4089,41 +4070,41 @@ CUE AirsRockInsideHallCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideVialChestCues[] = {
+CUE AirsRockInsideEntranceCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_VIAL_CHEST_LEDGE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideJumpDownLedge)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_ENTRANCE_LEDGE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideJumpDownLedge)},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STEPPING_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStampMetatileUnderLeader)},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_OTHER_STEPPING_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStampOtherMetatileUnderLeader)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_VIAL_CHEST_EAST_PILLAR, FLAG_AIRS_ROCK_VIAL_CHEST_EAST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VIAL_CHEST_EAST_PILLAR, FLAG_AIRS_ROCK_VIAL_CHEST_EAST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_VIAL_CHEST_WEST_PILLAR, FLAG_AIRS_ROCK_VIAL_CHEST_WEST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_VIAL_CHEST_WEST_PILLAR, FLAG_AIRS_ROCK_VIAL_CHEST_WEST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST), ACTOR_VIAL_CHEST_TWISTER_ROCK, FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN, SCRIPT_REF(scAirsRockInsideStartWhirlwind)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_VIAL_CHEST_TWISTER_ROCK, FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN, SCRIPT_REF(scAirsRockInsideTakeOverWhirlwind)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_VIAL_CHEST_TWISTER_ROCK, FLAG_AIRS_ROCK_VIAL_CHEST_STATUE_WOKEN, SCRIPT_REF(scAirsRockInsideWakeVialChestStatue)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_ENTRANCE_EAST_PILLAR, FLAG_AIRS_ROCK_ENTRANCE_EAST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_ENTRANCE_EAST_PILLAR, FLAG_AIRS_ROCK_ENTRANCE_EAST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_ENTRANCE_WEST_PILLAR, FLAG_AIRS_ROCK_ENTRANCE_WEST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_ENTRANCE_WEST_PILLAR, FLAG_AIRS_ROCK_ENTRANCE_WEST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST), ACTOR_ENTRANCE_TWISTER_ROCK, FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN, SCRIPT_REF(scAirsRockInsideStartWhirlwind)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_ENTRANCE_TWISTER_ROCK, FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN, SCRIPT_REF(scAirsRockInsideTakeOverWhirlwind)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_ENTRANCE_TWISTER_ROCK, FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN, SCRIPT_REF(scAirsRockInsideWakeEntranceStatue)},
     {CUE_RAISED, RAISED_RIDE_WHIRLWIND, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideRideWhirlwind)},
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideClarityCircletChestCues[] = {
+CUE AirsRockInsideStatuesCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STEPPING_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStampMetatileUnderLeader)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_CLARITY_CIRCLET_CHEST_FIRST_PILLAR, FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_FIRST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CLARITY_CIRCLET_CHEST_FIRST_PILLAR, FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_FIRST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_CLARITY_CIRCLET_CHEST_SECOND_PILLAR, FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_SECOND_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CLARITY_CIRCLET_CHEST_SECOND_PILLAR, FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_SECOND_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_CLARITY_CIRCLET_CHEST_THIRD_PILLAR, FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_THIRD_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CLARITY_CIRCLET_CHEST_THIRD_PILLAR, FLAG_AIRS_ROCK_CLARITY_CIRCLET_CHEST_THIRD_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_CLARITY_CIRCLET_CHEST_STATUE_B, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CLARITY_CIRCLET_CHEST_STATUE_B, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_STATUES_FIRST_PILLAR, FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STATUES_FIRST_PILLAR, FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_STATUES_SECOND_PILLAR, FLAG_AIRS_ROCK_STATUES_SECOND_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STATUES_SECOND_PILLAR, FLAG_AIRS_ROCK_STATUES_SECOND_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_STATUES_THIRD_PILLAR, FLAG_AIRS_ROCK_STATUES_THIRD_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STATUES_THIRD_PILLAR, FLAG_AIRS_ROCK_STATUES_THIRD_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_STATUES_STATUE_B, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STATUES_STATUE_B, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
     {CUE_RAISED, RAISED_RIDE_WHIRLWIND, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideRideWhirlwind)},
-    {CUE_RAISED, CUE_PUFF_REACHES_LEADER, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideRideClarityCircletVent)},
+    {CUE_RAISED, CUE_PUFF_REACHES_LEADER, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideRideStatuesVent)},
     {CUE_TABLE_END},
 };
 
@@ -4165,18 +4146,18 @@ CUE AirsRockInsideRevealTabletCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideElixirChestCues[] = {
+CUE AirsRockInsideTurningBridgeCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STEPPING_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStampMetatileUnderLeader)},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_OTHER_STEPPING_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStampOtherMetatileUnderLeader)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_ELIXIR_CHEST_PILLAR, FLAG_AIRS_ROCK_ELIXIR_CHEST_PILLAR_MOVED, SCRIPT_REF(scAirsRockInsideMoveElixirChestPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST), ACTOR_ELIXIR_CHEST_SOUTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartWhirlwind)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_ELIXIR_CHEST_SOUTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideTakeOverWhirlwind)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_ELIXIR_CHEST_SOUTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideBlowGust)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST), ACTOR_ELIXIR_CHEST_NORTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartWhirlwind)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_ELIXIR_CHEST_NORTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideTakeOverWhirlwind)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_ELIXIR_CHEST_NORTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideBlowGust)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_TURNING_BRIDGE_PILLAR, FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED, SCRIPT_REF(scAirsRockInsideMoveTurningBridgePillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST), ACTOR_TURNING_BRIDGE_SOUTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartWhirlwind)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_TURNING_BRIDGE_SOUTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideTakeOverWhirlwind)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_TURNING_BRIDGE_SOUTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideBlowGust)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST), ACTOR_TURNING_BRIDGE_NORTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartWhirlwind)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_TURNING_BRIDGE_NORTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideTakeOverWhirlwind)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_TURNING_BRIDGE_NORTH_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideBlowGust)},
     {CUE_TABLE_END},
 };
 
@@ -4231,18 +4212,18 @@ CUE AirsRockInsideFaceVentsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideCoinsChestCues[] = {
+CUE AirsRockInsideWindStoneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STEPPING_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStampMetatileUnderLeader)},
     {CUE_RAISED, RAISED_RIDE_WHIRLWIND, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideRideWhirlwind)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_COINS_CHEST_PILLAR, FLAG_AIRS_ROCK_COINS_CHEST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_COINS_CHEST_PILLAR, FLAG_AIRS_ROCK_COINS_CHEST_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST), ACTOR_COINS_CHEST_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartWhirlwind)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_COINS_CHEST_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideTakeOverWhirlwind)},
-    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_COINS_CHEST_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideBlowGust)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_WIND_STONE_PILLAR, FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideStartPushingPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WIND_STONE_PILLAR, FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED, SCRIPT_REF(scAirsRockInsideFinishPushingPillar)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST), ACTOR_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideStartWhirlwind)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideTakeOverWhirlwind)},
+    {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_WIND_STONE, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockInsideBlowGust)},
     {CUE_TABLE_END},
 };
 

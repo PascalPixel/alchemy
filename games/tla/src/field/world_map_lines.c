@@ -8,14 +8,13 @@
 #include "fixed_math.h"
 #include "system/mul_fx.h"
 #include "system/globals.h"
-#include "system/vector3.h"
 #include "field/world_map_affine.h"
 #include "system/asm.h"
 
 // A 16.16 value in the 8.8 fixed point of the affine registers, rounded toward zero, and an 8.8
 // value back in 16.16.
 #define FIXEDtoQ_8_8(value) ((value) / (toFIXED(1) / Q_8_8(1)))
-#define syQ88toFIXED(value) ((value) * (toFIXED(1) / Q_8_8(1)))
+#define Q_8_8toFIXED(value) ((value) * (toFIXED(1) / Q_8_8(1)))
 
 // Calls the Thumb function whose address is in ip with (x, y) from this ARM code and returns its
 // result: here the stub table's arctangent, for the camera's yaw, called from the asm below by
@@ -88,8 +87,8 @@ void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
             // UB: affine coefficients can be negative, and shifting a negative value left is
             // undefined; UBFIX multiplies.
 #if FIX_UNDEFINED_SHIFT
-            horizontalOffset = syQ88toFIXED(horizontalOffset) * centerX;
-            depthOffset      = syQ88toFIXED((Sint16)affinePc) * -centerX;
+            horizontalOffset = Q_8_8toFIXED(horizontalOffset) * centerX;
+            depthOffset      = Q_8_8toFIXED((Sint16)affinePc) * -centerX;
 #else
             horizontalOffset = (horizontalOffset << 8) * centerX;
             depthOffset      = ((Sint16)affinePc << 8) * -centerX;
@@ -137,4 +136,4 @@ void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
 }
 
 #undef FIXEDtoQ_8_8
-#undef syQ88toFIXED
+#undef Q_8_8toFIXED

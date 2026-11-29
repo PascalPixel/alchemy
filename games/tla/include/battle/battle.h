@@ -9,10 +9,11 @@
 #include "types.h"
 #include "edition.h"
 #include "system.h"
-#include "battle/battle_type.h"
+#include "battle/battle_action_run.h"
 #include "field/sprite.h"
 
 struct BATTLE_OBJECT;
+struct BATTLE_SIDE_ORDER;
 struct MOTION_OBJECT;
 
 // The battle module's functions in the order of its stub table (src/battle/stubs.s). Debug: the
@@ -182,11 +183,10 @@ typedef enum BATTLE_SPR_MODE
 // The glows btElementGlowPlay plays about a unit in its element.
 typedef enum BATTLE_ELEMENT_GLOW
 {
-    // The star field gathering on the unit while the background darkens: a cast.
-    GLOW_STAR_FIELD,
-    GLOW_STREAKS, // the element's streaks: an enemy's cast
-    GLOW_PILLAR,  // the element's pillar, at a strength: a summon's boost
-    GLOW_BURST    // the element's burst: a Djinni set
+    GLOW_STAR_FIELD, // The star field gathering on the unit while the background darkens: a cast
+    GLOW_STREAKS,    // the element's streaks: an enemy's cast
+    GLOW_PILLAR,     // the element's pillar, at a strength: a summon's boost
+    GLOW_BURST       // the element's burst: a Djinni set
 } BATTLE_ELEMENT_GLOW;
 
 // btHighlightSetModes's modes: the units listed take one blend and every other unit the other (mode
@@ -195,9 +195,7 @@ typedef enum BATTLE_HIGHLIGHT
 {
     HIGHLIGHT_OFF      = 0, // every unit opaque, the blend stopped
     HIGHLIGHT_SELECTED = 1, // the units listed lighten by the ramp
-    // The units listed, semi-transparent, pulse by the ramp: the reserve member a party command
-    // offers.
-    HIGHLIGHT_PULSE    = 2,
+    HIGHLIGHT_PULSE    = 2, // listed units pulse semi-transparently by the ramp (party reserve)
     HIGHLIGHT_FADE_OUT = 4, // the units listed fade out over 32 ticks
     HIGHLIGHT_FADE_IN  = 6  // the units listed fade in over 32 ticks
 } BATTLE_HIGHLIGHT;
@@ -206,9 +204,7 @@ typedef enum BATTLE_HIGHLIGHT
 // picks by name.
 typedef enum BATTLE_POSE
 {
-    // The battler held still: an enemy asleep, stunned or held, or a party member standing again
-    // between turns.
-    POSE_STILL      = 0,
+    POSE_STILL      = 0, // held still: asleep/stunned/held enemy, or party standing between turns
     POSE_STANDING   = 1,
     POSE_LEAP       = 2, // running up to a target and leaping
     POSE_CAST       = 3, // a hand raised to cast or use an item
@@ -234,51 +230,107 @@ typedef enum BATTLE_POSE
 #define HEALING_BASE_POWER         100
 
 // The tables other modules lend the battle, in the order they are declared.
-extern const Sint8  HaltFlickerColorModes[];
-extern const Sint8  BattlePlacementSpots[];
-extern Uint8        EncounterDjinnBattles[];
-extern Uint16       BattleUnitWeaponKinds[];
+extern const Sint8                    HaltFlickerColorModes[];
+extern const Sint8                    BattlePlacementSpots[];
+extern Uint8                          EncounterDjinnBattles[];
+extern Uint16                         BattleUnitWeaponKinds[];
 // The 32x16 spark the swelling arcs over a caster are drawn with (field_effects.s).
-extern const Uint8  FieldEffectSparkTiles[];
-extern const Uint16 InputDpadAnglesEightWay[];
-extern const Sint32 ItemDisplaySparkleScript[];
-extern const Uint8  MindReadCrescentEndScript[];
-extern const Uint8  ColorBufferDarkenOneLevelMap[32];
-extern const Uint8  ColorBufferDarkenTwoLevelsMap[32];
-extern const Uint8  ColorBufferDarkenFourLevelsMap[32];
+extern const Uint8                    FieldEffectSparkTiles[];
+extern const Uint16                   InputDpadAnglesEightWay[];
+extern const Sint32                   ItemDisplaySparkleScript[];
+extern const Uint8                    MindReadCrescentEndScript[];
+extern const Uint8                    ColorBufferDarkenOneLevelMap[32];
+extern const Uint8                    ColorBufferDarkenTwoLevelsMap[32];
+extern const Uint8                    ColorBufferDarkenFourLevelsMap[32];
+
+// The bit decoder btBackgroundLoad copies to RAM to decode a battle background's tiles
+// (background_decode.s).
+extern const Uint8                    btModelDecodeCode[];
+
+extern Uint8                          ModelDecodeCodeSize[]; // btModelDecodeCode's
+// bytes
+
+// The advance arrow beside a battle message: eight 128-byte pictures of a 256-colour sprite, one
+// every four ticks.
+extern Uint8                          BattleMessageAdvanceArrowTiles[];
+
+// btAIChooseAction's rolls for the first three action strategies, a row each: the chance in 256 of
+// each place in the enemy's actions.
+extern Uint8                          BattleAIActionWeights[3][8];
+
+// The enemy definitions Dullahan acts as, one drawn at random.
+extern Uint16                         BattleAIDullahanForms[];
+
+// The battle transition's curtain tile in eight variants, 32 bytes (one 4-bit tile) each, a new one
+// every four ticks.
+extern const Uint8                    BattleTransitionCurtainVariants[];
+
+// The battle transition's curtain tiles, 32 bytes (one 4-bit tile) each.
+extern Uint8                          BattleTransitionCurtainTiles[];
+
+// The party, then the enemies: the order the sides take their turn-end effects in.
+extern const struct BATTLE_SIDE_ORDER BattleTurnEndSideOrder;
 
 // The battle's run and turn: the battle itself, the actions gathered and sorted, the turn's end and
 // the spoils.
-void                btIntroAnnounceEncounter(Sint32 enemyCount);
-void                btTurnStartNoOperation(void);
-Sint32              btGatherActions(struct BATTLE_ACTION_RECORD *actions);
+void                                  btIntroAnnounceEncounter(Sint32 enemyCount);
+void                                  btTurnStartNoOperation(void);
+void                                  btTurnEndNoOperation(void);
+Sint32                                btGatherActions(struct BATTLE_ACTION_RECORD *actions);
 #ifndef OWN_btBuildEnemyActions
 Sint32 btBuildEnemyActions(struct BATTLE_ACTION_RECORD *entries);
 #endif
 #ifndef OWN_btBuildUnitActions
 Sint32 btBuildUnitActions(struct BATTLE_ACTION_RECORD *entries);
 #endif
-Sint32 btLinkBattleWaitSync(void);
-Sint32 btAppendLinkedActions(struct BATTLE_ACTION_RECORD *actions, Sint32 count);
-void   btActionOrderSort(struct BATTLE_ACTION_RECORD *actions, Sint32 count);
-Sint32 btFindUnitPlace(Uint32 id);
-void   btUnitResetGuardLevels(void);
-void   btUnitProcessActionEnd(BATTLE_PLAN *plan);
-void   btProcessTurnEnd(void);
-void   btSpoilsClear(void);
-Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 earned);
-void   btAwardSpoils(void);
+Sint32        btLinkBattleWaitSync(void);
+Sint32        btAppendLinkedActions(struct BATTLE_ACTION_RECORD *actions, Sint32 count);
+void          btActionOrderSort(struct BATTLE_ACTION_RECORD *actions, Sint32 count);
+Sint32        btFindUnitPlace(Uint32 id);
+void          btUnitResetGuardLevels(void);
+void          btUnitProcessActionEnd(BATTLE_PLAN *plan);
+void          btProcessTurnEnd(void);
+Sint32        btDjinnRecoveryCountDownSide(Sint32 side);
+void          btUnitDrainDjinn(Sint32 unitId, Sint32 all, Sint32 announce);
+void          btSpoilsClear(void);
+Sint32        btEnemyRecordDefeat(Sint32 unitId, Sint32 earned);
+void          btAwardSpoils(void);
 
 // The battle's units: who is living, on which side, and where.
-Sint32 btUnitListLivingWithReserve(Sint32 sideMask, Uint16 *unitIds);
-void   btUnitRefreshPlacement(void);
-Sint32 btUnitGetPartyAttackEffect(Sint32 kind);
-Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot);
+Uint32        btUnitIsListed(Uint32 id);
+
+Sint32        btUnitListLivingWithReserve(Sint32 sideMask, Uint16 *unitIds);
+void          btUnitRefreshPlacement(void);
+Sint32        btUnitGetPartyAttackEffect(Sint32 kind);
+Sint32        btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot);
+Uint32        btAbilityIsPsynergy(Sint32 actionId);
+Sint32        btAbilityReplaceDefeated(const struct BATTLE_ACTION_RECORD *action);
+Sint32        btActionRunBuild(struct BATTLE_ACTION_RECORD *request, struct BATTLE_PLAN *plan);
+Sint32        btAIChooseAction(struct BATTLE_ACTION_RECORD *request, Sint32 retry);
+Sint32        btAIChooseRandomTarget(Sint32 party);
+Sint32        btFleeCheckSuccess(void);
+Bool          btFleePlayRun(struct BATTLE_ACTION_RECORD *action);
+Sint32        btEnemyGetFreeUnitId(void);
+Sint32        btEnemyHasSpriteRoom(Sint32 classId);
+Sint32        btFormationGetRandomMember(Sint32 recordId);
+Sint32        btFormationBuildEnemyList(Sint32 recordId);
+Sint32        btEnemyClaimNameLetter(Sint32 classId, Sint32 n);
+UNREAD_RESULT btEnemyReleaseNameLetter(Sint32 unitId);
+Sint32        btEnemyLetterFirstOfKind(Sint32 classId);
+void          btPlacementRelayoutEnemies(void);
+Sint32        btUnitRemoveEnemy(Sint32 unitId);
+
+// An enemy kind's battle sprite, palette, attack effect and defeat sound.
+Sint32        btSpriteGetSprite(Sint32 index);
+Sint32        btSpriteGetPalette(Sint32 index);
+Uint32        btSpriteGetAttackEffect(Uint32 index);
+Uint32        btSpriteGetDefeatSound(Sint32 index);
 
 // An action's staging, and the battle as Auto Battle plays it.
-Sint32 btStagingDispatchAction(struct BATTLE_ACTION_RECORD *action, Sint32 delay);
-Sint32 btStagingRunFullScreen(BATTLE_PLAN *plan, Sint32 mode);
-Sint32 btStagingRunPsynergyCast(BATTLE_PLAN *plan, Sint32 mode);
+Sint32        btStagingDispatchAction(struct BATTLE_ACTION_RECORD *action, Sint32 delay);
+Sint32        btStagingRunAttack(struct BATTLE_PLAN *plan, Sint32 mode);
+Sint32        btStagingRunFullScreen(BATTLE_PLAN *plan, Sint32 mode);
+Sint32        btStagingRunPsynergyCast(BATTLE_PLAN *plan, Sint32 mode);
 Sint32 btStagingRunItem(BATTLE_PLAN *plan, Sint32 unused, struct BATTLE_ACTION_RECORD *selection);
 Sint32 btStagingRunFlee(BATTLE_PLAN *plan);
 void   btStagingBuildTargetList(BATTLE_PLAN *plan, struct BATTLE_PRESENTATION_STATE *effect);
@@ -287,6 +339,11 @@ Sint32 btAutoBattleRunAction(struct BATTLE_ACTION_RECORD *action);
 Sint32 btAutoBattleShowDefend(Sint16 *);
 Sint32 btAutoBattleRunAttackOrItem(struct BATTLE_ACTION_RECORD *action);
 Sint32 btAutoBattleRunPsynergy(struct BATTLE_ACTION_RECORD *action);
+void   btPlaybackPush(Uint32 opcode, Uint32 operand);
+
+// Queues a message that waits for the player.
+#define PUSH_MESSAGE(message) btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)(message))
+Uint32 btPlaybackRunAll(void);
 void   btPlaybackRun(void);
 Sint32 btPlaybackWaitForReady(void);
 Uint32 btPlaybackReset(void);
@@ -302,7 +359,13 @@ void          btObjectSetColorMode(struct MOTION_OBJECT *object, Sint32 value);
 void          btObjectUpdatePose(Sint32 id);
 void          btObjectPutKeepingPoses(void);
 void          btObjectUpdateSpritePriorities(void);
+void          btUnitBuildStatusFlags(Sint32 id, struct BATTLE_OBJECT *slot);
+void          btStatusIconCycle(struct BATTLE_OBJECT *slot);
+void          btSpriteDetachScripts(void *recordGroup);
+void          btActorDetachSpriteScripts(struct MOTION_OBJECT *object);
+Sint32        btObjectMarkForRelease(Sint32 objectId);
 Sint32        btEnemySpriteLoadIntoSlots(Sint32 unit);
+void          btMotionReturnToSpot(Sint32 slot);
 void          btMotionHopBack(Sint32 objectId);
 void          btMotionPlayFall(Sint32 unitId);
 void          btMotionSetupEscapeObject(Sint32 objectId);
@@ -315,6 +378,9 @@ void          btMotionApproachTargetStub(Sint32 actorId,
 
 // The camera, the background and the units' highlight.
 void          btCameraSetDefaultView(void);
+void          btTransitionRun(Sint32 enemyCount, Sint32 kind);
+void          btBackgroundInit(void);
+void          btBackgroundFree(void);
 void          btBackgroundRestorePalette(void);
 void          btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 value);
 void          btHighlightSetModesStub(Uint16 *, Sint32);
@@ -350,9 +416,6 @@ void          fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 
 void          fdPaletteFadeUpdate(void);
 
 // The scene's cues and encounters, as field Psynergy and the battle's start read them.
-#ifndef OWN_gmGetArea
-Sint32 gmGetArea(Sint32 sceneId);
-#endif
 struct ACTION_DESCRIPTOR *fdFindActorPlacement(Sint32 id);
 Sint32                    fdSelectPsynergyTarget(Sint32 kind);
 struct CUE               *fdFindPsynergyCue(Sint32 filter, Sint32 kind, Sint32 selector);
@@ -382,8 +445,13 @@ void   fdActorReleaseStub(struct ACTOR *actor);
 void   fdRenderApplyProjectedPlacementStub(SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode);
 Sint32 fdSpriteDissolveRunStub(void *object);
 void   fdSpriteDissolveRunManyStub(void **, Sint32);
+void   fdSpriteDissolveStepStub(void *record, Sint32 step);
+void   fdSpriteSkipToStopStub(void *record);
+void   fdSpriteRemoveAnimationAtStub(void *record, Sint32 slot);
+Sint32 fdSpriteAnimationSumCommandLengthsStub(Sint32 id, Sint32 animation, Sint32 timedCount);
 void   mnMessageArgumentClearAllStub(void);
 void   mnMessageArgumentPushStub(Sint32 value, Sint32 kind);
+void   mnBattleMessageOpenStub(Sint32 msg);
 void   mnBattleMessageShowAndWaitStub(Sint32 msgId);
 void   mnBattleMessageCloseStub(void);
 void   mnPartyStatusDrawStub(Sint32 mode);

@@ -10,22 +10,18 @@
 #include "resource_ids.h"
 #include "battle/battle.h"
 #include "battle/battle_camera.h"
-#include "field/actor_builtin_scripts.h"
 #include "field/actor_script.h"
-#include "field/actor_script_operands.h"
 #include "field/actor_update_arm.h"
 #include "field/curve.h"
 #include "field/script.h"
+#include "field/script_operands.h"
 #include "field/facing.h"
-#include "field/map_grid_data.h"
-#include "field/map_grid_scroll.h"
-#include "field/sprite_viewer_scale.h"
-#include "field/terrain_tables.h"
+#include "field/map_grid.h"
+#include "field/mode_stubs.h"
 #include "field/world_map_affine.h"
-#include "field/world_map_lines.h"
+#include "game/stubs.h"
 #include "graphics/graphics.h"
 #include "graphics/palette_cycles.h"
-#include "system/sprite_metadata.h"
 
 // Animation script commands.
 typedef enum ANIMATION_COMMAND
@@ -45,8 +41,7 @@ enum
     RESOURCE_SLOT_COUNT          = 8,  // ACTOR_SYSTEM_STATE.pictureCaches
     ANIM_OBJECT_COUNT            = 64, // sprites and sprite animations
     ANIM_LAYER_COUNT             = 4,  // SPR.entries
-    // Sixteenths of a tick taken off a sprite animation's timer each tick: one tick.
-    SPRITE_ANIMATION_NORMAL_STEP = 16
+    SPRITE_ANIMATION_NORMAL_STEP = 16  // 1/16 ticks taken off animation timer per tick (1 tick)
 };
 
 // Layered-map viewport distances in 16.16 pixels. The followed point is below the vertical centre;
@@ -62,9 +57,8 @@ enum
 // Sprite ids the field engine's own code creates actors of.
 enum
 {
-    // the ripple behind the leader in shallow water
-    FIELD_SPRITE_RIPPLE    = 24,
-    FIELD_SPRITE_FOOTPRINT = 25 // a footprint, on maps that show them
+    FIELD_SPRITE_RIPPLE    = 24, // the ripple behind the leader in shallow water
+    FIELD_SPRITE_FOOTPRINT = 25  // a footprint, on maps that show them
 };
 
 // How a layout's metatile tiles are packed: the method byte fdTileMapDecodeStagedBuffer reads

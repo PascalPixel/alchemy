@@ -4,9 +4,9 @@ enum
 {
     // The layers the four plain fades take: all but BG0.
     FADE_GAME_LAYERS = BLDCNT_TGT1_ALL & ~BLDCNT_TGT1_BG0,
-    FADE_LAYER_MASK  = BLDCNT_TGT1_ALL, // the layers a fade can take
-                                        // BLDY's strongest level: all white or all black; 0 leaves
-                                        // the screen as drawn.
+    // The layers a fade can take.
+    FADE_LAYER_MASK  = BLDCNT_TGT1_ALL,
+    // BLDY's strongest level: all white or all black; 0 leaves the screen as drawn.
     FADE_LEVEL_MAX   = 16
 };
 
@@ -37,10 +37,10 @@ void syScreenFadeUpdate(void)
         // BLDY = target + (start - target) * remaining / duration: it moves in a straight line and
         // reaches the target as remaining reaches 0.
         ScreenFadeFramesLeft--;
-        syIOWrite16(ScreenFadeTargetLevel
-                        + (ScreenFadeStartLevel - ScreenFadeTargetLevel) * ScreenFadeFramesLeft
-                              / ScreenFadeFrames,
-                    &REG_BLDY);
+        IO_WRITE16(ScreenFadeTargetLevel
+                       + (ScreenFadeStartLevel - ScreenFadeTargetLevel) * ScreenFadeFramesLeft
+                             / ScreenFadeFrames,
+                   &REG_BLDY);
         if (ScreenFadeFramesLeft == 0)
             ScreenFadeFrames = 0;
     }

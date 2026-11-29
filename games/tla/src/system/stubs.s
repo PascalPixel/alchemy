@@ -1,114 +1,113 @@
-	.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
+@ The system library's stub table: the entries other modules call through.
+	.include "games/tla/src/system/stub.inc"
 	.global StubsSystem
 StubsSystem:
-	stub sySynchStub, sySynch
-	stub syInitEventStub, syInitEvent
-	stub sySetEventStub, sySetEvent
-	stub syCloseEventStub, syCloseEvent
-	stub sySuspendEventStub, sySuspendEvent
-	stub syResumeEventStub, syResumeEvent
-	stub syExecuteEventStub, syExecuteEvent
-	stub syRandomStub, syRandom
-	stub syAtanStub, syAtan
-	stub sySquartStub, sySquart
-	stub sySquartFXStub, sySquartFX
-	stub sySinStub, sySin
-	stub syCosStub, syCos
-	stub syVectorAddPolarOffsetStub, syVectorAddPolarOffset
-	stub syIntFunctionStub, syIntFunction
-	stub syHeapInitStub, syHeapInit
-	stub syHeapSlotAllocateStub, syHeapSlotAllocate
-	stub syHeapSlotAllocateEWRAMStub, syHeapSlotAllocateEWRAM
-	stub syHeapSlotReleaseStub, syHeapSlotRelease
-	stub syHeapGetRemainingIWRAMStub, syHeapGetRemainingIWRAM
-	stub syHeapGetRemainingEWRAMStub, syHeapGetRemainingEWRAM
-	stub syHeapAllocateStub, syHeapAllocate
-	stub syHeapAllocateEWRAMStub, syHeapAllocateEWRAM
-	stub syHeapReleaseStub, syHeapRelease
-	stub syPrintStub, syPrint
-	stub syPrintHexStub, syPrintHex
-	stub syPrintDecimalStub, syPrintDecimal
-	stub syPrintBlanksStub, syPrintBlanks
-	stub syDecompressByteLZStub, syDecompressByteLZ
-	stub syDecompressTaggedLZStub, syDecompressTaggedLZ
-	stub syVRAMCacheResetStub, syVRAMCacheReset
-	stub syVRAMCacheFreeEntryStub, syVRAMCacheFreeEntry
-	stub syVRAMCacheReleaseVRAMStub, syVRAMCacheReleaseVRAM
-	stub syVRAMCacheLoadStub, syVRAMCacheLoad
-	stub syVRAMCacheFindFreeEntryStub, syVRAMCacheFindFreeEntry
-	stub syPrintClearStub, syPrintClear
-	stub syOAMMatrixAllocateFromTransformStub, syOAMMatrixAllocateFromTransform
-	stub syOAMAddSpriteAtDepthClampedStub, syOAMAddSpriteAtDepthClamped
-	stub syWindowLoadGraphicsStub, syWindowLoadGraphics
-	stub syPaletteLoadBasicSpriteColorsStub, syPaletteLoadBasicSpriteColors
-	stub syInitMatrixStub, syInitMatrix
-	stub syUnitMatrixCurrentStub, syUnitMatrixCurrent
-	stub syPushMatrixStub, syPushMatrix
-	stub syPopMatrixStub, syPopMatrix
-	stub syMatrixRotateStub, syMatrixRotate
-	stub syRotXStub, syRotX
-	stub syRotYStub, syRotY
-	stub syRotZStub, syRotZ
-	stub syMatrixTranslateVectorStub, syMatrixTranslateVector
-	stub syMatrixScaleVectorStub, syMatrixScaleVector
-	stub syMatrixRotateTranslateStub, syMatrixRotateTranslate
-	stub syMatrixRotateTranslateScaleStub, syMatrixRotateTranslateScale
-	stub syLookAtLoadStub, syLookAtLoad
-	stub syConvert3Dto2DStub, syConvert3Dto2D
-	stub syPerspectiveStub, syPerspective
-	stub sySetScreenDistStub, sySetScreenDist
-	stub syCopyBuildStampStub, syCopyBuildStamp
-	stub syDummyReturnZeroStub, syDummyReturnZero
-	stub syResourceGetTableEntryStub, syResourceGetTableEntry
-	stub syResourceReservedNoOperationStub, syResourceReservedNoOperation
-	stub syOverlayLoadStub, syOverlayLoad
-	stub syScreenFadeToBlackStub, syScreenFadeToBlack
-	stub syScreenFadeFromBlackStub, syScreenFadeFromBlack
-	stub syScreenFadeToWhiteStub, syScreenFadeToWhite
-	stub syScreenFadeFromWhiteStub, syScreenFadeFromWhite
-	stub syScreenFadeStartStub, syScreenFadeStart
-	stub syScreenFadeWaitStub, syScreenFadeWait
-	stub syDummyReservedNoOperationAStub, syDummyReservedNoOperationA
-	stub syDummyReservedNoOperationBStub, syDummyReservedNoOperationB
-	stub syDummyReservedNoOperationCStub, syDummyReservedNoOperationC
-	stub syDummyReservedNoOperationDStub, syDummyReservedNoOperationD
-	stub syDummyReservedNoOperationEStub, syDummyReservedNoOperationE
-	stub sySerialInitStub, sySerialInit
-	stub sySerialPollAndTransferStub, sySerialPollAndTransfer
-	stub syIOWriteQueueStore8Stub, syIOWriteQueueStore8
-	stub syIOWriteQueueStore16Stub, syIOWriteQueueStore16
-	stub syIOWriteQueueStore32Stub, syIOWriteQueueStore32
-	stub syIOWriteQueueSetBits8Stub, syIOWriteQueueSetBits8
-	stub syIOWriteQueueSetBits16Stub, syIOWriteQueueSetBits16
-	stub syIOWriteQueueSetBits32Stub, syIOWriteQueueSetBits32
-	stub syIOWriteQueueClearBits8Stub, syIOWriteQueueClearBits8
-	stub syIOWriteQueueClearBits16Stub, syIOWriteQueueClearBits16
-	stub syIOWriteQueueClearBits32Stub, syIOWriteQueueClearBits32
-	stub syInputResetKeyRepeatStub, syInputResetKeyRepeat
-	stub syLookAtStub, syLookAt
-	stub sySerialWaitForStatusMaskStub, sySerialWaitForStatusMask
-	stub sySerialRemoveIRQHandlersStub, sySerialRemoveIRQHandlers
-	stub sySoundLoadReverbCodeStub, sySoundLoadReverbCode
-	stub sySerialStartSendStub, sySerialStartSend
-	stub sySerialStartReceiveStub, sySerialStartReceive
-	stub sySerialWaitForSendStub, sySerialWaitForSend
-	stub sySerialWaitForReceiveStub, sySerialWaitForReceive
-	stub sySerialWaitForTransfersStub, sySerialWaitForTransfers
-	stub sySerialGetActiveTransfersStub, sySerialGetActiveTransfers
-	stub sySerialStepBlockTransferStub, sySerialStepBlockTransfer
-	stub sySetEventFlagsStub, sySetEventFlags
-	stub syUnitGetStub, syUnitGet
-	stub syGameFlagGetStub, syGameFlagGet
-	stub syGameFlagSetStub, syGameFlagSet
-	stub syGameFlagClearStub, syGameFlagClear
-	stub syGameFlagToggleStub, syGameFlagToggle
-	stub syGameFlagGetByteStub, syGameFlagGetByte
-	stub syGameFlagSetByteStub, syGameFlagSetByte
-	stub syGameFlagIncrementByteStub, syGameFlagIncrementByte
-	stub syGameFlagDecrementByteStub, syGameFlagDecrementByte
-	stub syGameFlagGetNibbleStub, syGameFlagGetNibble
-	stub syGameFlagSetNibbleStub, syGameFlagSetNibble
-	stub syFindEventStub, syFindEvent
-	stub syVRAMCacheCountFreeBlocksStub, syVRAMCacheCountFreeBlocks
+	export_stub sySynch
+	export_stub syInitEvent
+	export_stub sySetEvent
+	export_stub syCloseEvent
+	export_stub sySuspendEvent
+	export_stub syResumeEvent
+	export_stub syExecuteEvent
+	export_stub syRandom
+	export_stub syAtan
+	export_stub sySquart
+	export_stub sySquartFX
+	export_stub sySin
+	export_stub syCos
+	export_stub syVectorAddPolarOffset
+	export_stub syIntFunction
+	export_stub syHeapInit
+	export_stub syHeapSlotAllocate
+	export_stub syHeapSlotAllocateEWRAM
+	export_stub syHeapSlotRelease
+	export_stub syHeapGetRemainingIWRAM
+	export_stub syHeapGetRemainingEWRAM
+	export_stub syHeapAllocate
+	export_stub syHeapAllocateEWRAM
+	export_stub syHeapRelease
+	export_stub syPrint
+	export_stub syPrintHex
+	export_stub syPrintDecimal
+	export_stub syPrintBlanks
+	export_stub syDecompressByteLZ
+	export_stub syDecompressTaggedLZ
+	export_stub syVRAMCacheReset
+	export_stub syVRAMCacheFreeEntry
+	export_stub syVRAMCacheReleaseVRAM
+	export_stub syVRAMCacheLoad
+	export_stub syVRAMCacheFindFreeEntry
+	export_stub syPrintClear
+	export_stub syOAMMatrixAllocateFromTransform
+	export_stub syOAMAddSpriteAtDepthClamped
+	export_stub syWindowLoadGraphics
+	export_stub syPaletteLoadBasicSpriteColors
+	export_stub syInitMatrix
+	export_stub syUnitMatrixCurrent
+	export_stub syPushMatrix
+	export_stub syPopMatrix
+	export_stub syMatrixRotate
+	export_stub syRotX
+	export_stub syRotY
+	export_stub syRotZ
+	export_stub syMatrixTranslateVector
+	export_stub syMatrixScaleVector
+	export_stub syMatrixRotateTranslate
+	export_stub syMatrixRotateTranslateScale
+	export_stub syLookAtLoad
+	export_stub syConvert3Dto2D
+	export_stub syPerspective
+	export_stub sySetScreenDist
+	export_stub syCopyBuildStamp
+	export_stub syDummyReturnZero
+	export_stub syResourceGetTableEntry
+	export_stub syResourceReservedNoOperation
+	export_stub syOverlayLoad
+	export_stub syScreenFadeToBlack
+	export_stub syScreenFadeFromBlack
+	export_stub syScreenFadeToWhite
+	export_stub syScreenFadeFromWhite
+	export_stub syScreenFadeStart
+	export_stub syScreenFadeWait
+	export_stub syDummyReservedNoOperationA
+	export_stub syDummyReservedNoOperationB
+	export_stub syDummyReservedNoOperationC
+	export_stub syDummyReservedNoOperationD
+	export_stub syDummyReservedNoOperationE
+	export_stub sySerialInit
+	export_stub sySerialPollAndTransfer
+	export_stub syIOWriteQueueStore8
+	export_stub syIOWriteQueueStore16
+	export_stub syIOWriteQueueStore32
+	export_stub syIOWriteQueueSetBits8
+	export_stub syIOWriteQueueSetBits16
+	export_stub syIOWriteQueueSetBits32
+	export_stub syIOWriteQueueClearBits8
+	export_stub syIOWriteQueueClearBits16
+	export_stub syIOWriteQueueClearBits32
+	export_stub syInputResetKeyRepeat
+	export_stub syLookAt
+	export_stub sySerialWaitForStatusMask
+	export_stub sySerialRemoveIRQHandlers
+	export_stub sySoundLoadReverbCode
+	export_stub sySerialStartSend
+	export_stub sySerialStartReceive
+	export_stub sySerialWaitForSend
+	export_stub sySerialWaitForReceive
+	export_stub sySerialWaitForTransfers
+	export_stub sySerialGetActiveTransfers
+	export_stub sySerialStepBlockTransfer
+	export_stub sySetEventFlags
+	export_stub gmUnitGet
+	export_stub syGameFlagGet
+	export_stub syGameFlagSet
+	export_stub syGameFlagClear
+	export_stub syGameFlagToggle
+	export_stub syGameFlagGetByte
+	export_stub syGameFlagSetByte
+	export_stub syGameFlagIncrementByte
+	export_stub syGameFlagDecrementByte
+	export_stub syGameFlagGetNibble
+	export_stub syGameFlagSetNibble
+	export_stub syFindEvent
+	export_stub syVRAMCacheCountFreeBlocks

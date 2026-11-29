@@ -40,7 +40,7 @@
 #include "debug/debug.h"
 #include "field/script_inline.h"
 #include "field/lucky_wheels.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
 
@@ -171,14 +171,12 @@ typedef enum TOLBI_SPRING_ANIMATION
     ANIM_TOKEN_FLOAT      = 1, // turning as it drifts toward the rings
     ANIM_TOKEN_REST       = 2, // lying still
     ANIM_TOKEN_SHADOW     = 3, // a grey spot on the ground below it
-    // A twinkle, as each of the three marks trailing a flying token.
-    ANIM_TOKEN_GLINT      = 4,
+    ANIM_TOKEN_GLINT      = 4, // a twinkle, as each of the three marks trailing a flying token
     ANIM_CRAB_SCUTTLE     = 1, // stepping sideways (crab.png)
     ANIM_CRAB_RAISE_CLAWS = 3, // snapping its raised claws (crab.png)
     ANIM_TURTLE_SWIM      = 2, // paddling (turtle.png)
     ANIM_TURTLE_HIDE      = 3, // head and flippers drawn in (turtle.png)
-    // The signpost sprite sheet's second picture, a tuft of grass (signpost.png).
-    ANIM_SIGN_GRASS       = 2
+    ANIM_SIGN_GRASS       = 2  // signpost sheet's second picture, a tuft of grass (signpost.png)
 } TOLBI_SPRING_ANIMATION;
 
 // The actor that draws toss->trail[n] of a tossed coin or medal, n from 1 to 3.

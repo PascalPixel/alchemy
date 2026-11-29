@@ -16,13 +16,11 @@
 // it: which pictures it shows and how the user moves.
 typedef enum FLASHING_STRIKE_MODE
 {
-    // UnusedFlashingStrikeImageA and F; nothing passes it
-    FLASHING_STRIKE_UNUSED,
+    FLASHING_STRIKE_UNUSED,       // UnusedFlashingStrikeImageA and F; nothing passes it
     FLASHING_STRIKE_QUICK_STRIKE, // QuickStrikeImageA and D, with a hop
     FLASHING_STRIKE_VORPAL_SLASH, // VorpalSlashImageA and B
     FLASHING_STRIKE_LUNAR_SLASH,  // QuickStrikeImageA and D, then Weaken
-                                  // VorpalSlashImageA and B in other colours, a pose
-    FLASHING_STRIKE_BOOST_HACK,
+    FLASHING_STRIKE_BOOST_HACK,   // VorpalSlashImageA and B in other colours, a pose
     FLASHING_STRIKE_TWIN_SHEAR    // the arc fragments, each with its reflection
 } FLASHING_STRIKE_MODE;
 

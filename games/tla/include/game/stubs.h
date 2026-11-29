@@ -5,8 +5,10 @@
 
 #include "types.h"
 
-struct UNIT;
+struct ABILITY_DEFINITION;
 struct ENEMY_DEFINITION;
+struct SUMMON_DEFINITION;
+struct UNIT;
 // Levels character unitId up one level at a time until targetLevel, then recomputes its stats.
 void    gmUnitLevelUpToStub(Sint32 unitId, Sint32 targetLevel);
 // Teaches character owner ability `ability` for good (or makes a class action permanent by clearing
@@ -36,8 +38,9 @@ const struct ENEMY_DEFINITION *gmEnemyGetDefinitionStub(Sint32 enemyId);
 // Writes the summons the party can call to output, in menu order, ending with SUMMON_END, and
 // returns how many.
 Sint32                         gmSummonListLearnedStub(Uint8 *output);
+
 // Takes a set Djinni off the unit and works out its class again.
-void   gmDjinnPutOnStandbyStub(Sint32 unitId, Sint32 element, Sint32 djinnIndex);
+Uint32 gmDjinnPutOnStandbyStub(Sint32 unitId, Sint32 element, Sint32 djinnIndex);
 // Returns the average level of the party members, rounded down (0 with no party members).
 Sint32 gmPartyGetAverageLevelStub(void);
 // Adds delta to how many of a rare item the shops may sell, and returns the new count.
@@ -47,8 +50,9 @@ Sint32 gmInventoryCountItemStub(Sint32 unitId, Sint32 itemId);
 // Removes one item as gmInventoryRemove does, and puts a rare item back into circulation (its
 // counter goes up by one) for the shops to sell.
 void   gmInventoryDiscardStub(Sint32 unitId, Sint32 slot);
+
 // Works out a character's class, Psynergy and base elements again.
-void   gmUnitRefreshPsynergyStub(Sint32 unitId);
+Sint32 gmUnitRefreshPsynergyStub(Sint32 unitId);
 // Counts `itemId` across the party.
 Sint32 gmPartyInventoryCountItemStub(Sint32 itemId);
 // Removes one `itemId` from whoever carries it first.
@@ -97,5 +101,30 @@ void   gmUnitSetPpStub(struct UNIT *unit, Sint32 pp);
 void   gmSummonLearnStub(Sint32 summonId);
 // Returns the party's PP over its maximum PP, in 16.16; 0 with no members.
 Sint32 gmPartyGetPpRatioStub(void);
+
+// Adds `delta` to the unit's HP, kept between 0 and its maximum, updates its gauges and returns the
+// new HP.
+Sint32 gmUnitAddHpStub(Sint32 owner, Sint32 delta);
+
+// Returns a summon's definition, or NULL past the last.
+const struct SUMMON_DEFINITION *gmSummonDefinitionGetNearStub(Sint32 summonId);
+
+// Returns the definition of an ability by its low 14 bits, the first for an id past the table
+// (gmAbilityGetDirect); every module reads abilities so.
+struct ABILITY_DEFINITION      *gmAbilityGetDirectStub(Sint32 abilityId);
+
+// Recomputes the unit's HP and PP gauges from its current HP and PP.
+void                            gmUnitRecalculateGaugesStub(Sint32 unitId);
+
+// Returns the battle's next random number, bits 8 to 23 of its new seed.
+Sint32                          gmBattleRandomStub(void);
+
+// Returns 1 for the revive effects, which only work on a downed unit.
+Sint32                          gmBattleIsReviveEffectStub(Sint32 effect);
+
+// Levels the unit up once if its experience reaches the next level, filling gains, a
+// LEVEL_UP_RESULT read as halfwords (LEVEL_UP_GAIN); its address, or 0 when the unit did not level
+// up.
+Sint32                          gmUnitTryLevelUpStub(Sint32 unitId, Sint16 *gains);
 
 #endif

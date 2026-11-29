@@ -65,8 +65,8 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script.h"
-#include "field/map_grid_scroll.h"
-#include "field/pushed_actor.h"
+#include "field/map_grid.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "game/system_call.h"
 
@@ -174,16 +174,13 @@ typedef enum BILIBIN_CAVE_METATILE_BEHAVIOR
 
 // Spare metatiles near the top-left corner of the entrance's and the ice room's maps, whose
 // behaviors are copied where the low mouth, the vine and the puddles change, as (column, row).
-#define LOW_MOUTH_OPEN_METATILE            0, 0 // the low mouth's way into the cave
-// plain ground on the cliff-top path
-#define LOW_MOUTH_CLOSED_METATILE          1, 0
+#define LOW_MOUTH_OPEN_METATILE            0, 0  // the low mouth's way into the cave
+#define LOW_MOUTH_CLOSED_METATILE          1, 0  // plain ground on the cliff-top path
 #define VINE_METATILE                      31, 0 // a vine to climb
 #define FIRST_PILLAR_METATILE              0, 0  // a hop square on the ice pillar's top
-// hop squares beside the puddle
-#define THIRD_PUDDLE_NORTH_HOP_METATILE    0, 1
+#define THIRD_PUDDLE_NORTH_HOP_METATILE    0, 1  // hop squares beside the puddle
 #define THIRD_PUDDLE_SOUTH_HOP_METATILE    0, 2
-// plain ground beside the pillar
-#define THIRD_PUDDLE_NORTH_GROUND_METATILE 1, 1
+#define THIRD_PUDDLE_NORTH_GROUND_METATILE 1, 1  // plain ground beside the pillar
 #define THIRD_PUDDLE_SOUTH_GROUND_METATILE 1, 2
 
 // A script command that draws the puddle it runs on without a shadow.
@@ -643,7 +640,7 @@ static void scBilibinCavePushTorch(void)
 
     fdActorStepFrom(&dest, target, PushedActorDirectionSteps[heading]);
 
-    if (syFieldActorCheckMovementCollision(target, &dest) > 0)
+    if (scFieldActorCheckMovementCollision(target, &dest) > 0)
         return;
 
     fdActorSelectAnimation(leader, ANIM_PUSH);
@@ -652,11 +649,11 @@ static void scBilibinCavePushTorch(void)
 
     target->speedLimit   = toFIXED(1) / 5;
     target->acceleration = toFIXED(1) / 5;
-    syFieldActorSetMoveTargetFX(target, dest.x, dest.y, dest.z);
+    scFieldActorSetMoveTargetFX(target, dest.x, dest.y, dest.z);
 
     leader->speedLimit   = toFIXED(1) / 5;
     leader->acceleration = toFIXED(1) / 5;
-    syFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
+    scFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
 
     fdActorWaitForMove(target);
 

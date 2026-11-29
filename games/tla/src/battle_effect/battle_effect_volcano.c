@@ -6,9 +6,12 @@
 #define VOLCANO_PILLAR_TICKS       64
 // The camera's turn each of those ticks: three sixteenths of a turn in all.
 #define VOLCANO_CAMERA_SPIN        (TRIG_TURN * 3 / 16 / VOLCANO_PILLAR_TICKS)
-#define VOLCANO_ERUPTION           200                 // sparks thrown as a pillar starts
-#define VOLCANO_TRICKLE            4                   // and each tick after
-#define VOLCANO_SPARK_POOL         PARTICLE_POOL_COUNT // sparks in PARTICLES
+// Sparks thrown as a pillar starts.
+#define VOLCANO_ERUPTION           200
+// Sparks thrown each tick after.
+#define VOLCANO_TRICKLE            4
+// Sparks in PARTICLES.
+#define VOLCANO_SPARK_POOL         PARTICLE_POOL_COUNT
 // The flame on odd ticks, then on even ticks, after the 34x104 column.
 #define VOLCANO_FLAME_PICTURE_ODD  PICTURE_BYTES(FIRE_PILLAR)
 #define VOLCANO_FLAME_PICTURE_EVEN (VOLCANO_FLAME_PICTURE_ODD + PICTURE_BYTES(FIRE_PILLAR_FLAME))

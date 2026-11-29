@@ -24,10 +24,14 @@ typedef enum WIND_FUNNEL_MODE
 // Where BlastSheet is decoded, after the column.
 #define UNDEAD_SWORD_SPARK_SHEET PICTURE_BYTES(LIME_COLUMN)
 
-#define UNDEAD_SWORD_TICKS       54 // ticks of the columns
-#define UNDEAD_SWORD_HIT_TICK    10 // the targets are hit
-#define UNDEAD_SWORD_RISE_TICK   8  // the columns break the ground
-#define UNDEAD_SWORD_PEAK_TICK   31 // the columns stop rising
+// Ticks of the columns.
+#define UNDEAD_SWORD_TICKS       54
+// The targets are hit.
+#define UNDEAD_SWORD_HIT_TICK    10
+// The columns break the ground.
+#define UNDEAD_SWORD_RISE_TICK   8
+// The columns stop rising.
+#define UNDEAD_SWORD_PEAK_TICK   31
 // The canvas line the columns stand on and the sparks start from.
 #define UNDEAD_SWORD_GROUND      112
 
@@ -796,14 +800,14 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     continue;
                 }
                 if (btEffectPosProjectPoint(smoke, &screen) == 0
-                    && FIXED_INTEGER_PART(syScreenPointCoordinates(&screen)[2])
+                    && FIXED_INTEGER_PART(fdScreenPointCoordinates(&screen)[2])
                            > WATERY_GRAVE_PUFF_DEPTH)
                 {
-                    Sint32 x = FIXED_INTEGER_PART(syScreenPointCoordinates(&screen)[0]);
+                    Sint32 x = FIXED_INTEGER_PART(fdScreenPointCoordinates(&screen)[0]);
                     Sint32 y;
 
                     screen.x = x + 64;
-                    y        = FIXED_INTEGER_PART(syScreenPointCoordinates(&screen)[1]);
+                    y        = FIXED_INTEGER_PART(fdScreenPointCoordinates(&screen)[1]);
                     screen.y = y + 64;
                     blit[0](canvas,
                             state->sheet + WATER_SHEET_SMOKE + picture * PICTURE_BYTES(SMOKE_PUFF),

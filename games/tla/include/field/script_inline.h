@@ -7,9 +7,10 @@
 // A script writes `fdActorFaceEachOther(4, 8, 30);` and the inline makes the call. Where an inline
 // would have its function's name, the function keeps it and the inline takes the Field prefix, as
 // scFieldActorJump does, or Script in place of a Field the function's name already has
-// (syScriptCameraGetActor).
+// (scScriptCameraGetActor).
 
-#include "script.h"
+#include "field/effect_sprite.h"
+#include "field/script.h"
 #include "fixed_math.h"
 #include "system.h"
 #include "game/system_call.h"
@@ -51,12 +52,6 @@ static inline void gmItemLoadIcon(Sint32 item)
     mnIconDrawItem(item);
 }
 
-// The sine of an angle, a full turn being TRIG_TURN, in 16.16.
-static inline FIXED syMathSin(ANGLE angle)
-{
-    return sySin(angle);
-}
-
 // Shows a message in the middle of the screen rather than in a speech window.
 static inline void mnMessageShowCentered(Sint32 msg, Sint32 flags)
 {
@@ -84,15 +79,15 @@ static inline void scFieldActorLaunchFromLeader(Sint32 actorId, Sint32 dx, Sint3
 
 // Moves a point radius, in 16.16 fixed point, along a heading on the ground plane
 // (syVectorAddPolarOffset).
-static inline void syFieldVectorAddPolarOffsetFX(FIXED radius, Sint32 heading, FIXED *probe)
+static inline void scFieldVectorAddPolarOffsetFX(FIXED radius, Sint32 heading, FIXED *probe)
 {
     syVectorAddPolarOffset(radius, heading, probe);
 }
 
-// Moves a point a radius in whole pixels along a heading: `syFieldVectorAddPolarOffset(16, heading,
+// Moves a point a radius in whole pixels along a heading: `scFieldVectorAddPolarOffset(16, heading,
 // &probe)`.
-#define syFieldVectorAddPolarOffset(radius, heading, probe)                                        \
-    syFieldVectorAddPolarOffsetFX(toFIXED(radius), heading, probe)
+#define scFieldVectorAddPolarOffset(radius, heading, probe)                                        \
+    scFieldVectorAddPolarOffsetFX(toFIXED(radius), heading, probe)
 
 // Changes the metatile behavior of the metatile at (x, y), in 16.16 pixels, opening or closing the
 // way (fdMapGridSetMetatileBehaviorAt).
@@ -110,7 +105,7 @@ fdSetWorldMapWindowMetatileTile(Sint32 x, Sint32 y, Sint32 metatileX, Sint32 met
 }
 
 // Holds the script for ticks while the field goes on (fdScriptWait).
-static inline void syFieldScriptWait(Sint32 ticks)
+static inline void scFieldScriptWait(Sint32 ticks)
 {
     fdScriptWait(ticks);
 }
@@ -171,19 +166,19 @@ static inline void scFieldActorWaitForMoveById(Sint32 actorId)
 }
 
 // Ends Reveal, the ring of light and Sand, each unless skip holds its bit.
-static inline void syFieldScriptEndLastingPsynergy(Sint32 skip)
+static inline void scFieldScriptEndLastingPsynergy(Sint32 skip)
 {
     fdScriptEndLastingPsynergy(skip);
 }
 
 // Makes message the script's next line.
-static inline void syFieldScriptSetMessageId(Sint32 msg)
+static inline void scFieldScriptSetMessageId(Sint32 msg)
 {
     fdScriptSetMessageId(msg);
 }
 
 // Makes the camera follow an actor (fdCameraFollowActor).
-static inline void syScriptCameraFollowActor(Sint32 actorId, Sint32 keepPos)
+static inline void scScriptCameraFollowActor(Sint32 actorId, Sint32 keepPos)
 {
     fdCameraFollowActor(actorId, keepPos);
 }
@@ -213,7 +208,7 @@ static inline void scFieldActorStop(Sint32 actorId)
 }
 
 // Requests the exit the field leaves the scene by.
-static inline void syFieldScriptSetExitRequest(Sint32 exit)
+static inline void scFieldScriptSetExitRequest(Sint32 exit)
 {
     syImportScriptSetExitRequest(exit);
 }
@@ -225,61 +220,61 @@ static inline void scFieldActorWaitForMove(void *actor)
 }
 
 // Who carries an item, asking the leader first, or -1.
-static inline Sint32 syFieldPartyInventoryFindMember(Sint32 item)
+static inline Sint32 scFieldPartyInventoryFindMember(Sint32 item)
 {
     return gmPartyInventoryFindMember(item);
 }
 
 // Shows a message in a window in the middle of the screen (mnFieldMessageShowCentered).
-static inline void syScriptMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset)
+static inline void scScriptMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset)
 {
     mnFieldMessageShowCentered(msg, mode, yOffset);
 }
 
 // The leader's actor id.
-static inline Sint32 syFieldPartyGetLeaderActor(void)
+static inline Sint32 scFieldPartyGetLeaderActor(void)
 {
     return fdPartyGetLeaderActor();
 }
 
 // Asks yes or no as the speaker nods or shakes its head; returns 0 for yes.
-static inline Sint32 syFieldScriptAskYesNoWithActorAnimation(Sint32 actorId, Sint32 flags)
+static inline Sint32 scFieldScriptAskYesNoWithActorAnimation(Sint32 actorId, Sint32 flags)
 {
     return fdScriptAskYesNoWithActorAnimation(actorId, flags);
 }
 
 // Sets where the party goes after the script's battle (fdScriptSetAfterBattleDestination).
-static inline void syFieldScriptSetAfterBattleDestination(Sint32 sceneId, Sint32 entrance)
+static inline void scFieldScriptSetAfterBattleDestination(Sint32 sceneId, Sint32 entrance)
 {
     fdScriptSetAfterBattleDestination(sceneId, entrance);
 }
 
 // Adds a Djinni to the party (fdDjinnJoinParty).
-static inline void syFieldDjinnJoinParty(Sint32 slot, Sint32 element, Sint32 djinn)
+static inline void scFieldDjinnJoinParty(Sint32 slot, Sint32 element, Sint32 djinn)
 {
     fdDjinnJoinParty(slot, element, djinn);
 }
 
 // The actor the camera follows (fdCameraGetActor).
-static inline struct ACTOR *syScriptCameraGetActor(void)
+static inline struct ACTOR *scScriptCameraGetActor(void)
 {
     return fdCameraGetActor();
 }
 
 // Asks the player yes or no (fdYesNoAsk).
-static inline Sint32 syScriptYesNoAsk(Sint32 atBottom)
+static inline Sint32 scScriptYesNoAsk(Sint32 atBottom)
 {
     return fdYesNoAsk(atBottom);
 }
 
 // Zooms the World Map's view to zoom, 16.16, over ticks.
-static inline void syFieldWorldMapStartZoom(FIXED zoom, Sint32 ticks)
+static inline void scFieldWorldMapStartZoom(FIXED zoom, Sint32 ticks)
 {
     fdWorldMapStartZoom(zoom, ticks);
 }
 
 // Applies a window colour (mnWindowColorApply).
-static inline void syFieldWindowColorApply(Sint32 color, Sint32 brightness)
+static inline void scFieldWindowColorApply(Sint32 color, Sint32 brightness)
 {
     mnWindowColorApply(color, brightness);
 }
@@ -291,19 +286,19 @@ static inline void fdScriptRequestDjinnBattle(Sint32 actorId, Sint32 djinni)
 }
 
 // Adds unit to the party, announcing it when announce is nonzero.
-static inline void syFieldScriptAddPartyMember(Sint32 unit, Sint32 announce)
+static inline void scFieldScriptAddPartyMember(Sint32 unit, Sint32 announce)
 {
     fdScriptAddPartyMember(unit, announce);
 }
 
 // Holds the script until the screen shake dies down (fdMapGridWaitForShakeToSettle).
-static inline void syFieldMapGridWaitForShakeToSettle(void)
+static inline void scFieldMapGridWaitForShakeToSettle(void)
 {
     fdMapGridWaitForShakeToSettle();
 }
 
 // The metatile behavior of the metatile at (x, y) (fdMapGridGetMetatileBehaviorAt).
-static inline Sint32 syFieldMapGridGetMetatileBehaviorAt(Sint32 layer, FIXED x, FIXED y)
+static inline Sint32 scFieldMapGridGetMetatileBehaviorAt(Sint32 layer, FIXED x, FIXED y)
 {
     return fdMapGridGetMetatileBehaviorAt(layer, x, y);
 }
@@ -322,13 +317,13 @@ static inline void scFieldActorSetItemIcon(struct ACTOR *actor, Sint32 item)
 
 // Changes one tile of the World Map and draws it (fdWorldMapSetWindowMetatileTileAndDraw).
 static inline void
-syFieldWorldMapSetWindowMetatileTileAndDraw(Sint32 x, Sint32 y, Sint32 metatileX, Sint32 metatileY)
+scFieldWorldMapSetWindowMetatileTileAndDraw(Sint32 x, Sint32 y, Sint32 metatileX, Sint32 metatileY)
 {
     fdWorldMapSetWindowMetatileTileAndDraw(x, y, metatileX, metatileY);
 }
 
 // Moves the camera onto an actor, to its height too (fdCameraMoveToActor).
-static inline void syScriptCameraMoveToActor(Sint32 actorId, Sint32 pan)
+static inline void scScriptCameraMoveToActor(Sint32 actorId, Sint32 pan)
 {
     fdCameraMoveToActor(actorId, pan);
 }
@@ -341,7 +336,7 @@ static inline void scFieldActorSetSpriteRotationById(Sint32 actorId, Sint32 angl
 
 // Sets the metatile behavior of a metatile (fdMapGridSetMetatileBehavior).
 static inline Sint32
-syFieldMapGridSetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer, Sint32 behavior)
+scFieldMapGridSetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer, Sint32 behavior)
 {
     return fdMapGridSetMetatileBehavior(x, z, layer, behavior);
 }
@@ -351,6 +346,76 @@ syFieldMapGridSetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer, Sint32 behav
 static inline void fdScriptDigUpTreasure(Sint32 mode, Sint32 actorId, Sint32 flag)
 {
     fdActorReturnHome(mode, actorId, flag);
+}
+
+// Gives the metatile at (x, z) of a layer the ground height `height`, in 8-pixel steps
+// (fdMapGridSetMetatileHeight).
+static inline void scFieldMapGridSetMetatileHeight(Sint32 x, Sint32 z, Sint32 layer, Sint32 height)
+{
+    fdMapGridSetMetatileHeight(x, z, layer, height);
+}
+
+Sint32             scMapMetatileSetAttributes(Uint32 layer, Sint32 x, Sint32 z, Sint32 value);
+
+// Replaces a metatile's collision code and attributes on a layer (scMapMetatileSetAttributes).
+static inline void scFieldMapMetatileSetAttributes(Sint32 layer, Sint32 x, Sint32 z, Sint32 value)
+{
+    scMapMetatileSetAttributes(layer, x, z, value);
+}
+
+// Fades the palettes to `color` over `ticks` ticks, keeping the field engine's colours to fade back
+// to (fdStartColorTransition).
+static inline void fdScriptStartColorTransition(Sint32 ticks, Sint32 color)
+{
+    fdStartColorTransition(ticks, color);
+}
+
+// Cyclone scatters the bushes or weeds it touches: the metatiles of the width by height rectangle
+// at (x, z) of the layer take those of the scattered plants, kept at (toX, toZ) in the map
+// (fdCycloneCopyTouchedMetatiles).
+static inline void scFieldCycloneCopyTouchedMetatiles(
+    Sint32 x, Sint32 z, Sint32 layerIndex, Sint32 width, Sint32 height, Sint32 toX, Sint32 toZ)
+{
+#if FIX_FUNCTION_SIGNATURES
+    fdCycloneCopyTouchedMetatiles(x, z, layerIndex, width, height, toX, toZ);
+#else
+    // UB: the ROM's callers pass Sint32 for layerIndex, width and height where the definition takes
+    // Sint16.
+    ((void (*)(Sint32, Sint32, Sint32, Sint32, Sint32, Sint32, Sint32))
+         fdCycloneCopyTouchedMetatiles)(x, z, layerIndex, width, height, toX, toZ);
+#endif
+}
+
+// Opens the metatiles of a window that the leader can reach, taking their pictures from the same
+// place of another window, as Cyclone clears a bush (fdTileCopiesCopyTouchedMetatiles).
+static inline void scFieldTileCopiesCopyTouchedMetatiles(Sint32 srcX,
+                                                         Sint32 srcZ,
+                                                         Sint32 width,
+                                                         Sint32 height,
+                                                         Sint32 windowX,
+                                                         Sint32 windowZ,
+                                                         Sint32 layer)
+{
+#if FIX_FUNCTION_SIGNATURES
+    fdTileCopiesCopyTouchedMetatiles(srcX, srcZ, width, height, windowX, windowZ, layer);
+#else
+    // UB: the ROM's callers pass Sint32 for windowZ where the definition takes Sint16.
+    ((void (*)(Sint32, Sint32, Sint32, Sint32, Sint32, Sint32, Sint32))
+         fdTileCopiesCopyTouchedMetatiles)(srcX, srcZ, width, height, windowX, windowZ, layer);
+#endif
+}
+
+// A Mad Plant leaps out of a cleared bush at the leader (fdMadPlantLeapAtLeader).
+static inline void scFieldMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z)
+{
+    fdMadPlantLeapAtLeader(sprite, x, z);
+}
+
+// Sets up an effect sprite: its pivot, its OAM attributes and its first tile (fdEffectSpriteInit).
+static inline void scFieldEffectSpriteInit(
+    EFFECT_SPR *sprite, Sint32 pivotX, Sint32 pivotY, Uint32 attributes, Sint32 tile)
+{
+    fdEffectSpriteInit(sprite, pivotX, pivotY, attributes, tile);
 }
 
 #endif

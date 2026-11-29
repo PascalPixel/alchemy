@@ -130,7 +130,7 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
     Sint32                  slot;
     Sint32                  classIndex;
 
-    unit   = syUnitGet(unitId);
+    unit   = gmUnitGet(unitId);
     battle = RamHeapSlots->battleState;
     spoils = &battle->spoils;
     if (unitId >= 0 && unitId <= ALLY_MAX)
@@ -261,7 +261,7 @@ void btAwardSpoils(void)
     for (i = 0; i < count; i++)
     {
         unitId = list[i];
-        unit   = syUnitGet(unitId);
+        unit   = gmUnitGet(unitId);
         if (i >= living)
             unit->experience += (Uint32)spoils->experience >> 1;
         else

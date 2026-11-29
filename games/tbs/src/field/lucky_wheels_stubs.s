@@ -1,5 +1,5 @@
 @ The Lucky Wheels entry point.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsLuckyWheels
 StubsLuckyWheels:
-	stub fdLuckyWheelsStartStub, fdLuckyWheelsStart
+	export_stub fdLuckyWheelsStart

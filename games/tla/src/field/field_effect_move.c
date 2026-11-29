@@ -1,6 +1,6 @@
 // A field effect's motion, growth and spin each tick, with no drag.
 
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "field/sprite.h"
 
 // An effect's update function: moves the effect by its velocity, which keeps its speed, grows it at

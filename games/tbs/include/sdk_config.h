@@ -7,6 +7,10 @@
 
 #include "types.h"
 
+#ifdef MODERN
+extern Uint8 SoundMainRAM[];
+#endif
+
 // The sound driver's jump table, MPlayJumpTable, at its fixed address, the first EWRAM after the
 // sound work: the driver's core (driver.c) reaches it by this number, MPlayExtender by its name.
 #define RamMPlayJumpTable FIXED_ADDRESS((MPlayFunc *), 0x02004000, MPlayJumpTable)

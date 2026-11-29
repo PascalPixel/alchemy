@@ -5,11 +5,10 @@ here to read, study, and rebuild from source.
 
 ![The Title Screen of Golden Sun: The Broken Seal with the golden sun rising over Mt. Aleph](https://alchemy.pascalpixel.com/story/title.gif)
 
-Welcome to The Broken Seal. This is the 2001 original, stretching from the
-stormy night in Vale to the top of Venus Lighthouse. All six retail editions
-(`tbs-ja`, `tbs-en`, `tbs-de`, `tbs-es`, `tbs-fr`, and `tbs-it`) compile
-byte-for-byte from this tree, covering 201 scenes, every battle formation, and
-every line of localized dialogue.
+This is the 2001 original, stretching from the stormy night in Vale to the top
+of Venus Lighthouse. All six retail editions (`tbs-ja`, `tbs-en`, `tbs-de`,
+`tbs-es`, `tbs-fr`, and `tbs-it`) compile byte-for-byte from this tree, covering
+201 scenes, every battle formation, and every line of localized dialogue.
 
 It is a wonderful program to wander around in. Camelot built the engine in a
 style you rarely see today, favoring plain blocking C and clean cold starts over
@@ -30,8 +29,8 @@ up:
    scrolls maps, and types dialogue one frame at a time.
 
 Start with **[Engine & Runtime](../../docs/tbs/engine.md)** to see both ideas in
-action, or jump straight to **[Debugging & Modding](../../docs/tbs/modding.md)**
-if you want to edit the game right away.
+action, or open **[Debug Mode](../../docs/tbs/debug.md)** to explore Camelot's
+built-in developer toolkit.
 
 ## Guide by division
 
@@ -53,9 +52,8 @@ if you want to edit the game right away.
 6. **[Graphics & Sound](../../docs/tbs/assets.md):** GBA indexed palettes,
    5-direction sprites, palette-swapped monsters, shared tilesets, area music
    rules, jingle ducking, and the custom audio mixer.
-7. **[Debugging & Modding](../../docs/tbs/modding.md):** Step-by-step recipes
-   for editing items, dialogue, sprites, maps, scenes, and music, plus Camelot's
-   hidden debug menus and test rooms.
+7. **[Debug Mode](../../docs/tbs/debug.md):** Camelot's built-in retail debug
+   menus, shortcuts, and test rooms.
 
 ## Looking something up
 
@@ -64,8 +62,6 @@ if you want to edit the game right away.
   conventions.
 - **[Places](https://alchemy.pascalpixel.com/tbs/places):** Every town, room,
   and dungeon in story order with rendered maps and recorded events.
-- **[Unused](https://alchemy.pascalpixel.com/tbs/unused):** Every unused
-  function, table row, and room left on the retail cartridge.
 - **[Glossary](../../docs/tbs/glossary.md):** Plain definitions of Golden Sun,
   SGL, studio, and GBA terms.
 

@@ -9,7 +9,6 @@
 #include "sound/sound.h"
 #include "macros.h"
 #include "sdk/flash.h"
-#include "graphics/resource.h"
 #include "system/rom_header.h"
 #include "sound/sound_driver_symbols.h"
 #include "sdk/sound_driver.h"

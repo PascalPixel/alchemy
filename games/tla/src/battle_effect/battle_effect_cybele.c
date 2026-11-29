@@ -1,7 +1,4 @@
-// The Cybele summon. Part of battle_effect.c.
 
-#include "field/object.h"
-#include "window/screens.h"
 
 // Writes the canvas's tile map for BG2, then closes the canvas layer.
 UNUSED void btEffectInitTilemapAndFlushQueue(void)
@@ -17,14 +14,19 @@ UNUSED void btEffectInitTilemapAndFlushQueue(void)
 
 // Where the blast pictures start in state->sheet, after the yellow ring's.
 #define CYBELE_BLAST_PICTURES    5760
-#define CYBELE_VINES             16 // vines, from state->particles[0]
+// Vines, from state->particles[0].
+#define CYBELE_VINES             16
 #define CYBELE_SPARKS            16
 #define CYBELE_THORNS            16
 #define CYBELE_CHIPS             48
-#define CYBELE_FIRST_SPARK       16 // the first spark in state->particles
-#define CYBELE_FIRST_THORN       32 // the first thorn in state->particles
-#define CYBELE_FIRST_CHIP        16 // the first chip in state->particles
-#define CYBELE_DUST_PICTURE      6  // the dust cloud in CybeleBlastPictures
+// The first spark in state->particles.
+#define CYBELE_FIRST_SPARK       16
+// The first thorn in state->particles.
+#define CYBELE_FIRST_THORN       32
+// The first chip in state->particles.
+#define CYBELE_FIRST_CHIP        16
+// The dust cloud in CybeleBlastPictures.
+#define CYBELE_DUST_PICTURE      6
 #define CYBELE_SPRITES           8
 // The left and right sprites of Cybele's middle row, her mouth, which take the poses of
 // CybeleObjectPoses as it opens and shuts.

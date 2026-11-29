@@ -105,12 +105,13 @@ enum
     // it!" and "Of course it's us! We can hear you, Mia!"
     ACTOR_BOY = ACTOR_FIRST_PLACED,
     ACTOR_GIRL,
-    // placed at the map's corner, out of sight; nothing uses her
+    // Placed at the map's corner, out of sight; nothing uses her.
     ACTOR_WOMAN,
     // "I don't know. They've been standing here telling everyone to leave..."
     ACTOR_OLD_MAN,
-    ACTOR_OLD_WOMAN, // "Who are those two kids talking to?"
-                     // Two unseen actors the voices' Mind Read wave runs between.
+    // "Who are those two kids talking to?"
+    ACTOR_OLD_WOMAN,
+    // Two unseen actors the voices' Mind Read wave runs between.
     ACTOR_VOICES_SOURCE,
     ACTOR_VOICES_TARGET
 };
@@ -269,7 +270,7 @@ void scMercuryLighthouseHearVoices(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptSetFlag(FLAG_MARS_BEACON_BURNING);
-    syFieldScriptSetExitRequest(MERCURY_LIGHTHOUSE_TO_MARS_LIGHTHOUSE_AERIE_EAST_B);
+    scFieldScriptSetExitRequest(MERCURY_LIGHTHOUSE_TO_MARS_LIGHTHOUSE_AERIE_EAST_B);
 }
 
 Sint32 scInit(void)
@@ -284,7 +285,7 @@ Sint32 scInit(void)
         fdPaletteFadeSetTarget(RGB_WHITE, 0);
         fdPaletteFadeStartInterpolation(20);
         sySynch(20);
-        syFieldScriptSetExitRequest(EXIT_BACK_TO_THE_VOICES);
+        scFieldScriptSetExitRequest(EXIT_BACK_TO_THE_VOICES);
     }
     else
     {

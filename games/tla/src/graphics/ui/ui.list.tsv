@@ -11,7 +11,7 @@ UiWindowBorderFlash	window_border_flash.4bpp
 UiIcons	icons/icons.icons4						
 UiCommandIcons	command_icons.icons			0000			
 UiFlags	flags.4bpp16x16						
-UiWindowTiles	window_tiles_tla_ja.4bpp	a				ja	
+UiWindowTiles	window_tiles_ja.4bpp	a				ja	
 UiWindowTiles	window_tiles.4bpp	a				en	
 UiWindowTiles	window_tiles_de.4bpp	a				de	
 UiWindowTiles	window_tiles_es.4bpp	a				es	

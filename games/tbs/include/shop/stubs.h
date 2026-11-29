@@ -3,6 +3,9 @@
 
 // Shops, inns and the cursors used by their screens.
 
+#include "types.h"
+
+struct MENU_CURSOR;
 Sint32 mnShopOpenDebugShopStub(Sint32 unused);
 Sint32 mnShopRunStub(Sint32 stockRow, Sint32 keeperId);
 Sint32 mnSanctumRunStub(Sint32 unitId);

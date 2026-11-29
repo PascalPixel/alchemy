@@ -6,7 +6,7 @@
 #include "fixed_math.h"
 #include "types.h"
 #include "static_assert.h"
-#include "field_particle.h"
+#include "field/field_particle.h"
 #include "field/effect_sprite.h"
 
 struct SPR;
@@ -49,14 +49,15 @@ typedef struct SCOOP_STATE
     EFFECT_SPR              sprites[SCOOP_PARTICLE_COUNT];
     FIELD_PSYNERGY_PARTICLE particles[SCOOP_PARTICLE_COUNT];
     EFFECT_SPR              pictureSprite;
-    // the stage of the cast; FIELD_PSYNERGY_FINISHED once it ends
+    // The stage of the cast; FIELD_PSYNERGY_FINISHED once it ends.
     Sint16                  phase;
-    Sint16                  timer; // ticks into the stage
+    // Ticks into the stage.
+    Sint16                  timer;
     Sint16                  particleTile;
     Sint16                  pictureTile;
-    // SPRITE_SCOOP_HAND, which digs and sinks as it does
+    // SPRITE_SCOOP_HAND, which digs and sinks as it does.
     struct ACTOR           *actor;
-    // SPRITE_BROWN_BOULDER (grey where lit), where it digs
+    // SPRITE_BROWN_BOULDER (grey where lit), where it digs.
     struct ACTOR           *other;
     // The kind of dig: 2 cast on a target; cast at nothing, 1 one time in sixteen (an item turns
     // up), else 0, or 3 where lit is set.
@@ -72,55 +73,79 @@ typedef struct FIELD_EFFECT_STATE
     Uint16         angle;
     // The caster's facing, rounded to eight directions, 1/65536 turns.
     Uint16         angle8;
-    FIXED          x;             // 16.16 fixed-point pixels
-    FIXED          y;             // 16.16 fixed-point pixels
-    FIXED          z;             // 16.16 fixed-point pixels
-    struct ACTOR  *caster;        // the caster's actor
-    struct ACTOR  *target;        // the target's actor, or NULL
-    Sint16         casterId;      // the caster's actor id
-    Sint16         targetId;      // the target's actor id, -1 for none
-    Sint16         ability;       // the ability id
-    Sint16         fieldPsynergy; // the ability's field Psynergy kind
+    // 16.16 fixed-point pixels.
+    FIXED          x;
+    // 16.16 fixed-point pixels.
+    FIXED          y;
+    // 16.16 fixed-point pixels.
+    FIXED          z;
+    // The caster's actor.
+    struct ACTOR  *caster;
+    // The target's actor, or NULL.
+    struct ACTOR  *target;
+    // The caster's actor id.
+    Sint16         casterId;
+    // The target's actor id, -1 for none.
+    Sint16         targetId;
+    // The ability id.
+    Sint16         ability;
+    // The ability's field Psynergy kind.
+    Sint16         fieldPsynergy;
     // Set at the start; cleared once the target has been dispatched.
     Sint8          aimAhead;
-    Uint8          mode;         // where it runs; ACTOR_SYSTEM_WORLD_MAP on the World Map
-    Sint8          flashCaster;  // set at the start: the caster flashes with a sound
-    Sint8          announceName; // set at the start: the ability's name is announced
-    void           (*finishCallback)(void); // run, when set, as the Psynergy ends
+    // Where it runs; ACTOR_SYSTEM_WORLD_MAP on the World Map.
+    Uint8          mode;
+    // Set at the start: the caster flashes with a sound.
+    Sint8          flashCaster;
+    // Set at the start: the ability's name is announced.
+    Sint8          announceName;
+    // Run, when set, as the Psynergy ends.
+    void           (*finishCallback)(void);
     Uint8          unusedAfterFinish[12];
     // Set by some scenes before a field Psynergy; it treats the target differently with it.
     Sint8          sceneVariant;
-    Sint8          childMode; // set by some scenes: the Psynergy leaves the target be
+    // Set by some scenes: the Psynergy leaves the target be.
+    Sint8          childMode;
     Uint8          paddingAfterChildMode[2];
     // The target's update function and script, saved at the start and restored when the Psynergy
     // lets it go.
     void           (*savedCallback)(union FIELD_OBJECT *object);
     const Sint32  *savedScript;
-    Uint8          savedPalette; // the target's first sprite animation's colour mode
+    // The target's first sprite animation's colour mode.
+    Uint8          savedPalette;
     // Set in a few scenes (Gabomba Catacombs, Tundaria Tower, Jupiter Lighthouse's aerie, Loho)
     // before a field Psynergy.
     Uint8          lit;
-    Uint16         freeBlocks; // 512 less the free VRAM cache blocks at the start
+    // 512 less the free VRAM cache blocks at the start.
+    Uint16         freeBlocks;
     // The map's shake and its decay, restored when the field Psynergy ends.
     Sint32         savedShakeX;
     Sint32         savedShakeY;
     Sint32         savedShakeDecay;
     // Its field effect sprites.
     FIELD_PARTICLE particles[PSYNERGY_EFFECT_SLOT_COUNT];
-    Sint16         arcTileSlot;            // the VRAM cache entry of the falling arcs' tiles
-    Sint8          msgMode;                // the announcement's box mode: 1, a script adds 8
-    Uint8          msgShown;               // set while the announcement's message is open
-    Uint8          unusedAfterMsgShown[4]; // no code names it
+    // The VRAM cache entry of the falling arcs' tiles.
+    Sint16         arcTileSlot;
+    // The announcement's box mode: 1, a script adds 8.
+    Sint8          msgMode;
+    // Set while the announcement's message is open.
+    Uint8          msgShown;
+    // No code names it.
+    Uint8          unusedAfterMsgShown[4];
     // The caster's priority flags and sprite priority, saved at the start and restored as it ends.
     Uint8          savedPriorityFlags;
     Uint8          savedSpritePriority;
-    Uint8          unusedAfterSavedSpritePriority[170]; // no code names it
+    // No code names it.
+    Uint8          unusedAfterSavedSpritePriority[170];
     // A lasting Psynergy's stage and tick, passed to its script as it runs.
     Sint16         stage;
     Sint16         frame;
-    EFFECT_SPR     sprite;         // a field Psynergy's own sprite on screen
-    Sint16         spriteVramSlot; // its VRAM cache entry
-    Sint16         spriteActive;   // nonzero while sprite is drawn
+    // A field Psynergy's own sprite on screen.
+    EFFECT_SPR     sprite;
+    // Its VRAM cache entry.
+    Sint16         spriteVramSlot;
+    // Nonzero while sprite is drawn.
+    Sint16         spriteActive;
 } FIELD_EFFECT_STATE;
 
 STATIC_ASSERT(sizeof(FIELD_EFFECT_STATE) == 2036);

@@ -1,11 +1,12 @@
-@ Why assembly: push saves r5-r9/sl without lr.
+@ Why mnTileExpandOpaque is assembly:
+@ push saves r5-r9/sl without lr.
 .syntax unified
 .text
 	.arm
 	.global mnTileExpandOpaque
 mnTileExpandOpaque:
 	push	{r5, r6, r7, r8, r9, sl}
-	add	sl, pc, #100
+	adr	sl, .Lmasks
 	ldm	sl, {r4, r6, r7}
 .Lline:
 	add	sl, r0, r2, lsl #3
@@ -24,20 +25,21 @@ mnTileExpandOpaque:
 	str	ip, [r1], #4
 	add	r0, r0, r2, lsl #3
 	cmp	r1, r9
-	bne .Lrow
+	bne	.Lrow
 	sub	r0, r0, r2, lsl #6
 	add	r0, r0, #8
 	cmp	r0, sl
-	bne .Ltile
+	bne	.Ltile
 	add	r0, r0, r2, lsl #6
 	sub	r0, r0, r2, lsl #3
 	subs	r3, r3, #1
-	bne .Lline
+	bne	.Lline
 	pop	{r5, r6, r7, r8, r9, sl}
 	bx	lr
-.syntax unified
-	.section .rodata,"a",%progbits
-	.arm
-	.4byte 0x00ff00ff
-	.4byte 0x0000ffff
-	.4byte 0x11111111
+.Lmasks:
+	.4byte	0x00ff00ff
+	.4byte	0x0000ffff
+	.4byte	0x11111111
+
+	.global TileExpandOpaqueCodeSize
+	.set TileExpandOpaqueCodeSize, . - mnTileExpandOpaque

@@ -242,9 +242,9 @@ typedef enum LUNPA_FORTRESS_ANIMATION
     ANIM_GUARD_BEATEN            = 5,
     // Donpa lying in bed, only his head on the pillow showing (donpa.png).
     ANIM_DONPA_IN_BED            = 5,
-    // Toadonpa sprawled on its side (toadonpa.png).
+    // Sprawled on its side (toadonpa.png).
     ANIM_TOADONPA_FALLEN         = 3,
-    // Toadonpa reared up, its mouth open (toadonpa.png).
+    // Reared up, its mouth open (toadonpa.png).
     ANIM_TOADONPA_REAR_UP        = 4,
     // Dodonpa lying on his front, propped on his hands, his head raised (dodonpa.png).
     ANIM_DODONPA_PRONE           = 7,

@@ -3,13 +3,13 @@
 Every scene, battle, sprite, song, and line of Golden Sun: The Lost Age is here
 to read, study, and rebuild from source.
 
-![The Golden Sun: The Lost Age title logo fades in from white over the valley and Venus Lighthouse](https://alchemy.pascalpixel.com/tla/story/title.gif)
+![The Golden Sun: The Lost Age title opening dropping through clouds onto Venus Lighthouse as a gull crosses the valley, revealing The Lost Age and fading through white into the full logo](https://alchemy.pascalpixel.com/tla/story/title.gif)
 
-Welcome to The Lost Age. This is the 2002 sequel, following Felix's party from
-Venus Lighthouse and Idejima across the seas of Weyard to Mars Lighthouse. All
-six retail editions (`tla-ja`, `tla-en`, `tla-de`, `tla-es`, `tla-fr`, and
-`tla-it`) compile byte-for-byte from this tree, covering 325 scenes, 660 battle
-formations, and every line of dialogue.
+This is the 2002 sequel, following Felix's party from Venus Lighthouse and
+Idejima across the seas of Weyard to Mars Lighthouse. All six retail editions
+(`tla-ja`, `tla-en`, `tla-de`, `tla-es`, `tla-fr`, and `tla-it`) compile
+byte-for-byte from this tree, covering 325 scenes, 660 battle formations, and
+every line of dialogue.
 
 The Lost Age doubles the cartridge to 16 MB and scales up nearly every system.
 It adds an eight-member party, 29 summons with software-rendered 3D models, the
@@ -34,7 +34,8 @@ Start with **[Engine & Runtime](../../docs/tla/engine.md)** if you are new to
 the engine, jump to
 **[How The Lost Age Evolved from The Broken Seal](../../docs/tla/sequel.md)** if
 you already know the first game, or open
-**[Debugging & Modding](../../docs/tla/modding.md)** to make your first edit.
+**[Debug Mode](../../docs/tla/debug.md)** to explore Camelot's built-in
+developer toolkit and boot shortcuts.
 
 ## Guide by division
 
@@ -56,9 +57,8 @@ you already know the first game, or open
 6. **[Graphics & Sound](../../docs/tla/assets.md):** GBA indexed palettes,
    5-direction sprites, palette-swapped monsters, shared tilesets, 3D summon
    textures, sequel music tracks, jingle ducking, and the upgraded audio mixer.
-7. **[Debugging & Modding](../../docs/tla/modding.md):** Step-by-step recipes
-   for editing items, forge recipes, dialogue, sprites, maps, scenes, and music,
-   plus Camelot's hidden debug menus, boot shortcuts, and test rooms.
+7. **[Debug Mode](../../docs/tla/debug.md):** Camelot's built-in retail debug
+   menus, boot shortcuts, and test rooms.
 
 ## Looking something up
 

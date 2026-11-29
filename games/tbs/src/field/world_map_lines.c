@@ -3,19 +3,18 @@
 // HEAP_SLOT_RAM_CODE (field_world_map.c), so it calls the arctangent, sine and cosine through the
 // stub table of the system library's module.
 
-#include "field/world_map_lines.h"
+#include "field/field_functions.h"
 #include "field/world_map_affine.h"
 #include "fixed_math.h"
 #include "static_assert.h"
 #include "types.h"
 #include "system/globals.h"
 #include "system/mul_fx.h"
-#include "system/vector3.h"
 
 // A 16.16 value in the 8.8 fixed point of the affine registers, rounded toward zero, and an 8.8
 // value back in 16.16.
 #define FIXEDtoQ_8_8(value) ((value) / (toFIXED(1) / Q_8_8(1)))
-#define syQ88toFIXED(value) ((value) * (toFIXED(1) / Q_8_8(1)))
+#define Q_8_8toFIXED(value) ((value) * (toFIXED(1) / Q_8_8(1)))
 
 // Builds the world map's per-scanline affine table for one tick: the ground plane seen from eye
 // towards target. line points at the 160 scanlines' ground terms, whose rotation terms stay cached
@@ -78,8 +77,8 @@ void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
             // UB: affine coefficients can be negative, and shifting a negative value left is
             // undefined; UBFIX multiplies.
 #if FIX_UNDEFINED_SHIFT
-            horizontalOffset = syQ88toFIXED(horizontalOffset) * centerX;
-            depthOffset      = syQ88toFIXED((Sint16)affinePc) * -centerX;
+            horizontalOffset = Q_8_8toFIXED(horizontalOffset) * centerX;
+            depthOffset      = Q_8_8toFIXED((Sint16)affinePc) * -centerX;
 #else
             horizontalOffset = (horizontalOffset << 8) * centerX;
             depthOffset      = ((Sint16)affinePc << 8) * -centerX;
@@ -127,4 +126,4 @@ void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
 }
 
 #undef FIXEDtoQ_8_8
-#undef syQ88toFIXED
+#undef Q_8_8toFIXED

@@ -56,7 +56,7 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/pushed_actor.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "scene/colosso_gauge.h"
 #include "scene/colosso_guide.h"
@@ -433,7 +433,7 @@ static void scColosseumAzartMatchUpdateRockMetatiles(void)
     {
         Sint32 x = FIELD_METATILE(actor->x.fixed);
 
-        syFieldGameFlagSetByte(FLAG_SECOND_ROCK_COLUMN, x);
+        scFieldGameFlagSetByte(FLAG_SECOND_ROCK_COLUMN, x);
     }
     {
         Sint32 x = FIELD_METATILE(actor->x.fixed);
@@ -476,12 +476,12 @@ static void scColosseumAzartMatchDousePipe(void)
     actor->motionFlags  = 0;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
-    syFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(8), actor->z.fixed);
+    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(8), actor->z.fixed);
     actor               = fdActorGet(ACTOR_PIPE_EAST);
     actor->motionFlags  = 0;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
-    syFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(32), actor->z.fixed);
+    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(32), actor->z.fixed);
     fdActorWaitForMove(actor);
     fdScriptWait(45);
     // The way on, (41, 12), becomes a square to hop to, as (43, 12) is.
@@ -506,14 +506,14 @@ static void scColosseumAzartMatchMoveActorPairByOffset(Sint32 actorId, Sint32 dx
 
     leader->speedLimit   = toFIXED(1);
     leader->acceleration = toFIXED(1) / 2;
-    syFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z);
+    scFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z);
     fdActorSelectAnimation(leader, ANIM_LEADER_WALK_BACKWARDS);
     x                   = ((actor->x.fixed + toFIXED(dx)) & FIELD_METATILE_MASK) + toFIXED(8);
     z                   = ((actor->z.fixed + toFIXED(dz)) & FIELD_METATILE_MASK) + toFIXED(8);
 
     actor->speedLimit   = toFIXED(1);
     actor->acceleration = toFIXED(1) / 2;
-    syFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
+    scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
     if (dx < 0 || dz < 0)
     {
         fdActorSelectAnimation(actor, FLOATING_LOG_ANIMATION_ROLL_WEST_OR_NORTH);
@@ -640,14 +640,14 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     actor->acceleration = toFIXED(1) / 5;
     sySoundPlay(SE_HEAVY_MOVE);
     fdActorSelectAnimation(actor, PIPE_ANIMATION_ROLLING);
-    syFieldActorSetMoveTargetFX(actor, actor->x.fixed - toFIXED(48), 0, actor->z.fixed);
+    scFieldActorSetMoveTargetFX(actor, actor->x.fixed - toFIXED(48), 0, actor->z.fixed);
     fdScriptWait(6);
     fdActorSetAnimation(leaderId, ANIM_WALK);
     fdActorStartCamera(
         ((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))->camera,
         (Sint32)actor);
     fdActorSetSpeedAndAcceleration(leaderId, 0.3, 0.2);
-    syFieldActorSetMoveTargetFX(leader, leader->x.fixed - toFIXED(24), 0, leader->z.fixed);
+    scFieldActorSetMoveTargetFX(leader, leader->x.fixed - toFIXED(24), 0, leader->z.fixed);
     fdActorWaitForMoveById(leaderId);
     fdActorSetAnimation(leaderId, ANIM_STAND);
     fdActorWaitForMove(actor);
@@ -681,14 +681,14 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     actor->motionFlags  = none;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
-    syFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(8), actor->z.fixed);
+    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(8), actor->z.fixed);
     fdActorSelectAnimation(actor, PAN_ANIMATION_FULL);
     scColosseumAzartMatchAnimatePipeworksWater();
     actor               = fdActorGet(ACTOR_PIPE_EAST);
     actor->motionFlags  = none;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
-    syFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(32), actor->z.fixed);
+    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(32), actor->z.fixed);
     fdActorWaitForMove(actor);
     fdScriptWait(15);
     fdScriptEnd();
@@ -840,7 +840,7 @@ Sint32 scInit(void)
                                         FIELD_METATILE(actor->x.fixed),
                                         FIELD_METATILE(actor->z.fixed));
     }
-    x = syFieldGameFlagGetByte(FLAG_SECOND_ROCK_COLUMN);
+    x = scFieldGameFlagGetByte(FLAG_SECOND_ROCK_COLUMN);
     if (x == 0)
     {
         x = 25;
@@ -1195,7 +1195,7 @@ static inline void scColosseumAzartMatchSetPipeHeight(ACTOR *actor, FIXED height
     actor->motionFlags  = 0;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
-    syFieldActorSetMoveTargetFX(actor, actor->x.fixed, height, actor->z.fixed);
+    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, height, actor->z.fixed);
 }
 
 // The Pipeworks' attendant explains stage 2 of Colosseum Final 1.

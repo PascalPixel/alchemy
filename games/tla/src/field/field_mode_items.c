@@ -149,7 +149,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
             actorId = 0;
             for (partyIndex = 0; partyIndex < partyCount; partyIndex++)
             {
-                unit          = syUnitGet(MainRoutineStateWork.party[partyIndex]);
+                unit          = gmUnitGet(MainRoutineStateWork.party[partyIndex]);
                 matchingSlots = 0;
                 for (inventorySlot = 0; inventorySlot < INVENTORY_SLOTS; inventorySlot++)
                 {
@@ -166,7 +166,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
         }
         else
         {
-            unit = syUnitGet(actorId);
+            unit = gmUnitGet(actorId);
             for (inventorySlot = 0; inventorySlot < INVENTORY_SLOTS; inventorySlot++)
             {
                 if ((unit->inventory[inventorySlot] & INVENTORY_ITEM_ID_MASK) == itemId)

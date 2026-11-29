@@ -17,17 +17,24 @@ typedef struct FIELD_EFFECT
     const Sint32 *script;
     Uint16        scriptCursor;
     Uint16        facing;
-    FIXED         x;            // 16.16 fixed-point pixels
-    FIXED         y;            // 16.16 fixed-point pixels
-    FIXED         z;            // 16.16 fixed-point pixels
-    Sint32        groundHeight; // Actor's; not named by this view
-    FIXED         scaleX;       // 16.16 fixed point, toFIXED(1) full size
-    FIXED         scaleY;       // 16.16 fixed point, toFIXED(1) full size
-    Uint16        radius;       // Actor's; not named by this view
-    Uint8         layer;        // Actor's; not named by this view
-    // ACTOR_PRIORITY_FLAG bits: the spawner clears
-
-    // ACTOR_PRIORITY_AUTOMATIC when EFFECT_USE_PRIORITY sets the sprite's priority.
+    // 16.16 fixed-point pixels.
+    FIXED         x;
+    // 16.16 fixed-point pixels.
+    FIXED         y;
+    // 16.16 fixed-point pixels.
+    FIXED         z;
+    // Actor's; not named by this view.
+    Sint32        groundHeight;
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED         scaleX;
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED         scaleY;
+    // Actor's; not named by this view.
+    Uint16        radius;
+    // Actor's; not named by this view.
+    Uint8         layer;
+    // ACTOR_PRIORITY_FLAG bits: the spawner clears ACTOR_PRIORITY_AUTOMATIC when
+    // EFFECT_USE_PRIORITY sets the sprite's priority.
     Uint8         priorityFlags;
     // Actor's velocityX to velocityZ; effects move by velocity instead.
     VECTOR3       objectVelocity;
@@ -42,14 +49,18 @@ typedef struct FIELD_EFFECT
     // Added to x, y and z each tick by the update functions, in 16.16 fixed-point pixels per tick;
     // Actor's bounce, gravity and sceneWord.
     VECTOR3       velocity;
-    SPR          *sprite;            // the sprite spin turns
-    Uint8         spriteStorageKind; // Actor's; not named by this view
-    Uint8         motionFlags;       // ACTOR_MOTION_FLAG bits; zeroed by the spawner
+    // The sprite spin turns.
+    SPR          *sprite;
+    // Actor's; not named by this view.
+    Uint8         spriteStorageKind;
+    // ACTOR_MOTION_FLAG bits; zeroed by the spawner.
+    Uint8         motionFlags;
     // Actor's arrival axis, last flag test and snap flag; not named by this view.
     Uint8         arrivalAxis;
     Uint8         conditionResult;
     Uint8         snapToTarget;
-    Uint8         collisionFlags; // Actor's collisionFlags; not named by this view
+    // Actor's collisionFlags; not named by this view.
+    Uint8         collisionFlags;
     // Actor's steeringFlags to sceneByte; not named by this view.
     Uint8         steeringFlags;
     Uint8         paused;
@@ -63,7 +74,8 @@ typedef struct FIELD_EFFECT
     // Added to the sprite's rotation each tick by the update functions, in 1/65536 turns per tick;
     // Imil's rising effects keep a drift here instead.
     Uint16        spin;
-    Sint16        userValue; // Actor's; not named by this view
+    // Actor's; not named by this view.
+    Sint16        userValue;
     // Ticks until a scene's update function releases the effect: 20 for Altin Peak's spray, 60 for
     // Imil's rising effects.
     Sint32        countdown;
@@ -93,17 +105,25 @@ typedef enum EFFECT_SPAWN_FLAGS
     // An EFFECT_DURATION, picking one of FieldEffectDurationScripts; the actor's mode is this
     // plus 1.
     EFFECT_SCRIPT_MASK     = 0x0f,
-    EFFECT_USE_PALETTE     = 0x10000, // options.palette, as its group child value
-    EFFECT_USE_PRIORITY    = 0x20000, // options.priority, as the sprite's priority
-                                   // Grows from the start scale, or full size, to the target scale
-                                   // over the script's repeat count.
+    // options.palette, as its group child value.
+    EFFECT_USE_PALETTE     = 0x10000,
+    // options.priority, as the sprite's priority.
+    EFFECT_USE_PRIORITY    = 0x20000,
+    // Grows from the start scale, or full size, to the target scale over the script's repeat
+    // count.
     EFFECT_SCALE_TO_TARGET = 0x40000,
-    EFFECT_USE_START_SCALE = 0x80000,  // options.startScaleX and startScaleY
-    EFFECT_USE_TYPE        = 0x100000, // options.type, else EFFECT_DEFAULT_TYPE
-    EFFECT_USE_SCRIPT      = 0x200000, // options.script, run in mode 1
-    EFFECT_USE_ROTATION    = 0x400000, // options.rotation, as the sprite's
-    EFFECT_USE_SPIN        = 0x800000, // options.spin
-    EFFECT_USE_UPDATE      = 0x1000000 // options.update
+    // options.startScaleX and startScaleY.
+    EFFECT_USE_START_SCALE = 0x80000,
+    // options.type, else EFFECT_DEFAULT_TYPE.
+    EFFECT_USE_TYPE        = 0x100000,
+    // options.script, run in mode 1.
+    EFFECT_USE_SCRIPT      = 0x200000,
+    // options.rotation, as the sprite's.
+    EFFECT_USE_ROTATION    = 0x400000,
+    // options.spin.
+    EFFECT_USE_SPIN        = 0x800000,
+    // options.update.
+    EFFECT_USE_UPDATE      = 0x1000000
 } EFFECT_SPAWN_FLAGS;
 
 // The spawn flags that pick one of EFFECT_OPTIONS' fields (EFFECT_USE_PALETTE and up), above the
@@ -116,8 +136,7 @@ typedef enum EFFECT_SPAWN_FLAGS
 // the resident one alike: each holds the effect for a while, then releases it.
 typedef enum EFFECT_DURATION
 {
-    // 22 one-tick repeats in a scene, 24 ticks resident
-    EFFECT_SCRIPT_SHORT  = 0,
+    EFFECT_SCRIPT_SHORT  = 0, // 22 one-tick repeats in a scene, 24 ticks resident
     EFFECT_SCRIPT_MEDIUM = 1, // 44 repeats in a scene, 46 ticks resident
     EFFECT_SCRIPT_LONG   = 2  // 126 repeats in a scene, 128 ticks resident
 } EFFECT_DURATION;

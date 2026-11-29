@@ -1,10 +1,4 @@
-// Power-up, the cartridge's language, the build stamp and code loading. Part of system.c.
 
-// The German, French, Spanish and Italian editions also take the cartridge-removed interrupt, whose
-// handler is syHalt.
-#if HALT_ON_CARTRIDGE_REMOVED
-#    define SYSTEM_HALT_ON_GAMEPAK_IRQ 1
-#endif
 
 // Powers the game up: stops any HBlank DMA left running, sets the cartridge wait states, clears
 // IWRAM, installs the interrupt handlers and the resident IWRAM code, loads the window graphics and
@@ -33,7 +27,7 @@ void syInit(void)
     syPrintClear();
     REG_DISPCNT = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON;
     syIntFunction(IRQ_VBLANK, 1, (void (*)(void))syVBlankHandler);
-#if defined(SYSTEM_HALT_ON_GAMEPAK_IRQ)
+#if HALT_ON_CARTRIDGE_REMOVED
     syIntFunction(IRQ_GAMEPAK, 1, syHalt);
 #endif
     IO_WRITE16(KEYCNT_SOFT_RESET, &REG_KEYCNT);
@@ -128,14 +122,14 @@ void syCopyBuildStamp(void)
 
 // An exported stub that does nothing with its argument. The Title, Lucky Dice and Lucky Wheels
 // (fdLuckyWheelsRun) call it with a stub call resource id.
-void syDummyNoOperationHook(Sint32 unused)
+void syResourceReservedNoOperation(Sint32 unused)
 {
 }
 
 // Returns the ROM address of resource `index` from the resource directory.
 void *syResourceGetTableEntry(Sint32 index)
 {
-    return syResourceDirectoryTable[index];
+    return ResourceDirectoryTable[index];
 }
 
 // A Thumb long branch (BL) is two halfwords: the first carries the marker THUMB_BL_HIGH and the
@@ -253,7 +247,7 @@ void syInstallIWRAMAndIRQs(void)
     IO_WRITE16(0, &REG_DISPSTAT);
     // Disarmed until syInit arms the soft-reset keys
     IO_WRITE16(KEYCNT_DISARMED, &REG_KEYCNT);
-#if defined(SYSTEM_HALT_ON_GAMEPAK_IRQ)
+#if HALT_ON_CARTRIDGE_REMOVED
     IO_WRITE16(INTR_FLAG_VBLANK | INTR_FLAG_KEYPAD | INTR_FLAG_GAMEPAK, &REG_IE);
 #else
     IO_WRITE16(INTR_FLAG_VBLANK | INTR_FLAG_KEYPAD, &REG_IE);
@@ -261,7 +255,6 @@ void syInstallIWRAMAndIRQs(void)
     IO_WRITE16(1, &REG_IME);
 }
 
-#undef SYSTEM_HALT_ON_GAMEPAK_IRQ
 #undef THUMB_BL_HIGH
 #undef THUMB_BL_LOW
 #undef THUMB_BL_OFFSET_BITS

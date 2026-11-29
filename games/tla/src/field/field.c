@@ -11,6 +11,7 @@
 #include "field_sprite_draw.c"
 #include "field_sprite_animation.c"
 #include "field_actors.c"
+#include "field_actor_camera.c"
 #include "field_actor_motion.c"
 #include "field_script_commands.c"
 #include "field_player_control.c"
@@ -19,6 +20,7 @@
 #include "field_map_grid.c"
 #include "field_world_map.c"
 #include "field_tile_animation.c"
+#include "field_terrain.c"
 #include "field_view.c"
 
 #include "field_sprite_viewer.c"

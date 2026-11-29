@@ -48,7 +48,7 @@ void gmInventorySnapshotSave(void)
         // Save each inventory before dropping what the Trial Road takes away.
         for (unitId = FELIX; unitId <= PIERS; unitId++)
         {
-            unit = syUnitGet(unitId);
+            unit = gmUnitGet(unitId);
             for (slot = 0; slot < INVENTORY_SLOTS; slot++)
                 *save++ = unit->inventory[slot];
             for (slot = 0; slot < INVENTORY_SLOTS; slot++)
@@ -97,7 +97,7 @@ void gmInventorySnapshotRestore(void)
     {
         for (unitId = FELIX; unitId <= PIERS; unitId++)
         {
-            Uint16 *dest = syUnitGet(unitId)->inventory;
+            Uint16 *dest = gmUnitGet(unitId)->inventory;
             Sint32  slot;
 
             for (slot = 0; slot < INVENTORY_SLOTS; slot++)

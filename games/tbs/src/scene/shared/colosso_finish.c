@@ -64,7 +64,7 @@ static void scColossoSparkleAroundPrize(ACTOR *prize)
             Sint32 y = pos[1];
             Sint32 z = pos[2];
 
-            sparkle  = syFieldActorCreate(SPRITE_SPARKLE, x, y, z);
+            sparkle  = scFieldActorCreate(SPRITE_SPARKLE, x, y, z);
         }
         if (sparkle != NULL)
         {
@@ -84,7 +84,7 @@ static Sint32 scColossoRaisePrize(ACTOR *warrior)
 {
     ACTOR *prize = fdActorGet(warrior->timer);
 
-    syFieldActorSetMoveTargetFX(
+    scFieldActorSetMoveTargetFX(
         prize, warrior->x.fixed, warrior->y.fixed + toFIXED(36), warrior->z.fixed);
     prize->motionFlags = 0;
     fdActorStartScript(prize, ColossoPrizeScript);
@@ -130,7 +130,7 @@ static Sint32 scColossoTakePrize(Sint32 firstItem, Sint32 secondItem)
     *raisedPrizeActorId  = *prizeActorId;
     leader->acceleration = toFIXED(1) / 4;
     leader->speedLimit   = toFIXED(1);
-    syFieldActorSetMoveTargetFX(leader, x, 0, z);
+    scFieldActorSetMoveTargetFX(leader, x, 0, z);
     gmFlagSet(FLAG_ARENA_REACHED);
     fdActorStartScript(leader, ColossoLeaderFinishScript);
     while (*raisedPrizeActorId != 0)

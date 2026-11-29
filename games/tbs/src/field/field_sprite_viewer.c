@@ -4,13 +4,17 @@
 
 #include "field_internal.h"
 
+// The debug sprite viewer's ring scale (map_grid_data.c).
+extern const SPR_SCALE SpriteViewerScale;
+
 enum
 {
     // The copies of the sprite and their places on the ring; a facing kind uses 4, 6, 8 or 10 of
     // them (fdSpriteViewerLayOutRing).
     SPRITE_VIEWER_COPY_COUNT      = 10,
-    // Sprite ids 0 to 511 are offered, and animations 0 to 99.
+    // Sprite ids 0 to 511 are offered.
     SPRITE_VIEWER_SPRITE_LIMIT    = 512,
+    // Animations 0 to 99.
     SPRITE_VIEWER_ANIMATION_LIMIT = 100,
     // A sprite animation priority above 3, which fdSpriteComposePicture skips.
     SPRITE_VIEWER_HIDDEN_PRIORITY = 8,
@@ -461,7 +465,7 @@ void fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *pos
     // With B held the ring starts at an angle that turns with the tick counter, a full turn every
     // 256 ticks.
     if ((PerData & KEY_B) != 0)
-        angle = (Sint16)(FrameCount << 8);
+        angle = (Sint16)(IntCount << 8);
     // The steps are a sixth, an eighth, a tenth and a quarter of a turn.
     switch ((Uint32)facingKind)
     {
@@ -572,7 +576,6 @@ void fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *pos
     {                                                                                              \
         SPR   *spriteGroup = SpritesWork;                                                          \
         Sint32 spriteIndex;                                                                        \
-                                                                                                   \
         layerIndex &= ANIM_LAYER_COUNT - 1;                                                        \
         for (spriteIndex = 0; spriteIndex < SPRITE_VIEWER_COPY_COUNT; spriteIndex++)               \
         {                                                                                          \

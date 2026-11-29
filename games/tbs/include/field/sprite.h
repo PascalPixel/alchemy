@@ -43,28 +43,33 @@ typedef enum SPR_COL_MODE
 // One of a sprite's four sprite animations: its animation id, pictures, running script and timer.
 typedef struct SPR_ANIMATION
 {
-    Sint16  animationId; // the sprite id whose metadata and pictures it uses
+    // The sprite id whose metadata and pictures it uses.
+    Sint16  animationId;
     // Time left on the current picture in sixteenths of a tick, read signed: each timed command
     // adds its argument times 16, each tick takes off step.
     Uint16  timer;
     // The facing table its pictures follow (from the metadata, or ANIMCMD_SET_KIND); zero marks a
     // free sprite animation.
     Uint8   kind;
-    Uint8   colorMode; // SPR_COL_MODE its pixels are drawn with; 0 when taken
-    // drawing order 0 to 3 among the animations; above 3 not drawn
+    // SPR_COL_MODE its pixels are drawn with; 0 when taken.
+    Uint8   colorMode;
+    // Drawing order 0 to 3 among the animations; above 3 not drawn.
     Uint8   priority;
-    Uint8   mode; // an SPR_PICTURE_CODEC; anything else is raw
-    // picture pointers, from the metadata or a picture cache
+    // An SPR_PICTURE_CODEC; anything else is raw.
+    Uint8   mode;
+    // Picture pointers, from the metadata or a picture cache.
     void  **pictures;
-    // the metadata's command scripts, one per animation number
+    // The metadata's command scripts, one per animation number.
     Uint8 **scripts;
-    Uint8  *script;       // the running script; null when stopped (ANIMCMD_END)
-    Uint8   scriptOffset; // byte offset of the next command in script
-    // taken off timer each tick; ANIM_STEP_NORMAL is normal speed
+    // The running script; null when stopped (ANIMCMD_END).
+    Uint8  *script;
+    // Byte offset of the next command in script.
+    Uint8   scriptOffset;
+    // Taken off timer each tick; ANIM_STEP_NORMAL is normal speed.
     Uint8   step;
-    // picture shown, pictureBase plus the facing offset; SPRITE_PICTURE_NONE for none
+    // Picture shown, pictureBase plus the facing offset; SPRITE_PICTURE_NONE for none.
     Uint8   picture;
-    // picture the script chose, before facing; SPRITE_PICTURE_NONE for none
+    // Picture the script chose, before facing; SPRITE_PICTURE_NONE for none.
     Uint8   pictureBase;
 } SPR_ANIMATION;
 
@@ -86,20 +91,27 @@ typedef struct SPR_PICTURE_CACHE
 // holds them.
 #define SPRITE_PICTURE_TAG(slot, id) ((id) + ((slot) << PICTURE_CACHE_TAG_SLOT_SHIFT))
 
+// A battle sprite id's low twelve bits, the sprite. The bits above hold the enemy sprite slot its
+// pictures are loaded into (btEnemySpriteLoadIntoSlots).
+#define SPRITE_ID_MASK               0xfff
+
+// What the Kraken's and the Fusion Dragon's second part adds to their first: the next sprite, its
+// pictures two slots on, past the two slots a large enemy's first part takes.
+#define SPRITE_SECOND_PART           SPRITE_PICTURE_TAG(2, 1)
+
 // The actor system's state: the flag that suspends sprite projection, the outline's edge and fill
 // colours, and the sprite picture caches (HEAP_SLOT_ACTOR_SYSTEM).
 typedef struct ACTOR_SYSTEM_STATE
 {
-    Uint16      used;      // sprite pixel bytes composed since the camera reset it
+    Uint16      used;            // sprite pixel bytes composed since the camera reset it
     Uint8       unused[2];
-    Sint16      suspended; // nonzero while a menu has suspended sprite projection
-    Uint8       edge;      // outline edge colour; 15 when the field engine sets up
-    Uint8       fill;      // outline fill colour; 0 when the field engine sets up
-    // The sprite group tables, taken in turn by count.
-    struct SPR *spriteGroups[4];
-    Sint32      count; // sprite group tables taken from spriteGroups
+    Sint16      suspended;       // nonzero while a menu has suspended sprite projection
+    Uint8       edge;            // outline edge colour; 15 when the field engine sets up
+    Uint8       fill;            // outline fill colour; 0 when the field engine sets up
+    struct SPR *spriteGroups[4]; // The sprite group tables, taken in turn by count
+    Sint32      count;           // sprite group tables taken from spriteGroups
     SPR_PICTURE_CACHE
-    pictureCaches[8];  // found by tag (fdSpritePictureCacheFindByTag)
+    pictureCaches[8];            // found by tag (fdSpritePictureCacheFindByTag)
 } ACTOR_SYSTEM_STATE;
 
 STATIC_ASSERT(offsetof(ACTOR_SYSTEM_STATE, suspended) == 4);
@@ -108,12 +120,10 @@ STATIC_ASSERT(offsetof(ACTOR_SYSTEM_STATE, pictureCaches) == 28);
 STATIC_ASSERT(sizeof(ACTOR_SYSTEM_STATE) == 92);
 
 // The hardware sprite attributes one part of an animated sprite (its image or its shadow) is drawn
-// with.
+// with: the depth-slot link followed by OAM attributes 0 to 2 and the fourth halfword.
 typedef struct ANIMATION_SPR_PART
 {
-    // The link to the next part queued in the same depth slot this tick (syOAMAddSpriteAtDepth).
-    struct SPR *link;
-    // The OAM entry's attributes 0 to 2.
+    struct SPR *link;             // next part in same depth slot this tick (syOAMAddSpriteAtDepth)
     Uint16      y           : 8;  // screen pixels
     Uint16      affine      : 2;  // 0 plain, 1 affine, 3 affine at double size
     Uint16      objectMode  : 2;  // an SPR_MODE
@@ -126,8 +136,7 @@ typedef struct ANIMATION_SPR_PART
     Uint16      tile        : 10; // first sprite tile in VRAM
     Uint16      priority    : 2;  // 2 when created
     Uint16      palette     : 4;  // 16-colour palette; unused at 256 colours
-    // the OAM entry's fourth halfword, an affine parameter's place; zero when created, not named
-    Uint8       attr3[2];
+    Uint8       attr3[2];         // OAM 4th halfword (affine param slot); 0 on create, unnamed
 } ANIMATION_SPR_PART;
 
 // An animated sprite: its image and shadow, scale, rotation, size and up to four sprite animations.
@@ -136,25 +145,36 @@ typedef struct SPR
     ANIMATION_SPR_PART image;
     // Its shadow, shown while flags has SPRITE_FLAG_SHADOW.
     ANIMATION_SPR_PART shadow;
-    FIXED              scale; // 16.16 fixed point, toFIXED(1) full size
-    Uint8              slot;  // VRAM cache entry holding its tiles
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED              scale;
+    // VRAM cache entry holding its tiles.
+    Uint8              slot;
     // Keeps the VRAM cache entry when it is released or off screen.
     Uint8              retainCacheEntry : 1;
     // Drawn at its own scale, not scaled by distance (fixed camera).
     Uint8              useOwnScale      : 1;
-    Uint8              unusedFlags      : 6; // no code names them
-    Uint16             rotation;             // 1/65536 turns
-    Uint8              width;                // pixels; zero marks a free sprite
-    Uint8              height;               // pixels
-    Sint8              offsetX;              // pixels
-    Sint8              offsetY;              // pixels
+    // No code names them.
+    Uint8              unusedFlags      : 6;
+    // 1/65536 turns.
+    Uint16             rotation;
+    // Pixels; zero marks a free sprite.
+    Uint8              width;
+    // Pixels.
+    Uint8              height;
+    // Pixels.
+    Sint8              offsetX;
+    // Pixels.
+    Sint8              offsetY;
     // The animation number last selected, which selecting again skips.
     Uint8              lastNo;
-    Uint8              dirty; // nonzero redraws its pixels into VRAM when next drawn
+    // Nonzero redraws its pixels into VRAM when next drawn.
+    Uint8              dirty;
     // SPR_FLAG bits: SPRITE_FLAG_OUTLINED and SPRITE_FLAG_SHADOW (set when created).
     Uint8              flags;
-    Uint8              count;      // layers in use, up to the last one present
-    SPR_ANIMATION     *entries[4]; // its layers; empty ones null
+    // Layers in use, up to the last one present.
+    Uint8              count;
+    // Its layers; empty ones null.
+    SPR_ANIMATION     *entries[4];
 } SPR;
 
 STATIC_ASSERT(sizeof(SPR_ANIMATION) == 24);
@@ -178,26 +198,30 @@ typedef enum ACTOR_ANIMATION
     // Running, leaning forward, four ticks a step to the walk's six. This and the leader's other
     // poses below are as Isaac's sprite (isaac.png) draws them.
     ANIM_LEADER_RUN                 = 5,
-    ANIM_LEADER_SPRING              = 6, // leaning back for a moment before a jump
-    ANIM_LEADER_LEAP                = 7, // in mid-stride, leaning forward
-                          // The leader leaning into what it pushes, as scenes play it while a
-                          // statue or stone pillar slides ahead of it.
+    // Leaning back for a moment before a jump.
+    ANIM_LEADER_SPRING              = 6,
+    // In mid-stride, leaning forward.
+    ANIM_LEADER_LEAP                = 7,
+    // The leader leaning into what it pushes, as scenes play it while a statue or stone pillar
+    // slides ahead of it.
     ANIM_PUSH                       = 8,
     // ANIM_STAND's idle with more glances to each side, as when a whirlwind catches the leader.
     ANIM_LEADER_LOOK_AROUND         = 9,
-    ANIM_LEADER_CLIMB               = 10, // climbing a wall, seen from behind
-                            // Stepping off the top of a ladder, as onto the roof beside Isaac's
-                            // house.
+    // Climbing a wall, seen from behind.
+    ANIM_LEADER_CLIMB               = 10,
+    // Stepping off the top of a ladder, as onto the roof beside Isaac's house.
     ANIM_LEADER_CLIMB_OVER_TOP      = 11,
-    ANIM_LEADER_CLING               = 12, // still on a wall, seen from behind
-                            // ANIM_LEADER_CLIMB_OVER_TOP played backwards: stepping from the top of
-                            // a ladder onto its rungs.
+    // Still on a wall, seen from behind.
+    ANIM_LEADER_CLING               = 12,
+    // ANIM_LEADER_CLIMB_OVER_TOP played backwards: stepping from the top of a ladder onto its
+    // rungs.
     ANIM_LEADER_CLIMB_DOWN_FROM_TOP = 13,
-    ANIM_LEADER_CLIMB_EAST          = 14, // reaching along a wall as he climbs east
-    ANIM_LEADER_CLIMB_WEST          = 15, // reaching along a wall as he climbs west
-                                 // One leg forward, braced, held briefly: the tick ANIM_LEADER_LEAP
-                                 // holds and the run starts on, as when he lunges into a fight or
-                                 // pulls someone from a river.
+    // Reaching along a wall as he climbs east.
+    ANIM_LEADER_CLIMB_EAST          = 14,
+    // Reaching along a wall as he climbs west.
+    ANIM_LEADER_CLIMB_WEST          = 15,
+    // One leg forward, braced, held briefly: the tick ANIM_LEADER_LEAP holds and the run starts on,
+    // as when he lunges into a fight or pulls someone from a river.
     ANIM_LEADER_STRIDE              = 16,
     // Holding out a glowing hand, as the party's sprites cast Psynergy (isaac.png, garet.png).
     ANIM_CAST_PSYNERGY              = 17,
@@ -206,33 +230,32 @@ typedef enum ACTOR_ANIMATION
     // Lying collapsed on the ground; every party member's sprite sheet maps this number to such a
     // pose (isaac.png to mia.png).
     ANIM_COLLAPSE                   = 19,
-    ANIM_LEADER_LEAN_BACK =
-        22, // leaning back, his head thrown back
-            // The arrivals and leavings of the animated exits (EXIT_STYLE), each four
-            // ticks of the leader turning: an arrival grows from a small figure seen
-            // side-on to full size facing the player, a leaving turns from his back to
-            // side-on as he shrinks and is then hidden.
-    ANIM_LEADER_ARRIVE_ALTERNATE = 23,
-    ANIM_LEADER_ARRIVE           = 24,
-    ANIM_LEADER_LEAVE_ALTERNATE  = 25,
-    ANIM_LEADER_LEAVE            = 26,
+    // Leaning back, his head thrown back.
+    ANIM_LEADER_LEAN_BACK           = 22,
+    // The arrivals and leavings of the animated exits (EXIT_STYLE), each four ticks of the leader
+    // turning: an arrival grows from a small figure seen side-on to full size facing the player, a
+    // leaving turns from his back to side-on as he shrinks and is then hidden.
+    ANIM_LEADER_ARRIVE_ALTERNATE    = 23,
+    ANIM_LEADER_ARRIVE              = 24,
+    ANIM_LEADER_LEAVE_ALTERNATE     = 25,
+    ANIM_LEADER_LEAVE               = 26,
     // ANIM_WALK's six pictures in reverse order, three ticks each, played as a log carries the
     // leader across water or a torn leaf drops him. XXX (no evidence): what the player sees of it;
     // render script reaches neither a torn leaf's fall (the second touch of one leaf) nor a ride on
     // Crossbone Isle's floating logs.
-    ANIM_LEADER_WALK_BACKWARDS   = 27,
-    ANIM_LEADER_ARMS_RAISED      = 28, // both arms raised over his head
-                                  // Swinging an arm out to throw, as he tosses a coin or medal at
-                                  // Tolbi's spring.
-    ANIM_LEADER_TOSS             = 29,
+    ANIM_LEADER_WALK_BACKWARDS      = 27,
+    // Both arms raised over his head.
+    ANIM_LEADER_ARMS_RAISED         = 28,
+    // Swinging an arm out to throw, as he tosses a coin or medal at Tolbi's spring.
+    ANIM_LEADER_TOSS                = 29,
     // ANIM_LEADER_RUN again, on every party member's sprite sheet: the shops run the chosen party
     // member in place with it.
-    ANIM_PARTY_RUN               = 30,
+    ANIM_PARTY_RUN                  = 30,
     // Held in ANIM_LEADER_SPRING's crouch, knees bent, as after a lost match.
-    ANIM_LEADER_CROUCH           = 35,
+    ANIM_LEADER_CROUCH              = 35,
     // Staggering, reeling back, then lying flat (isaac.png), as he collapses at the end of a
     // Colosso match.
-    ANIM_LEADER_FALL             = 36
+    ANIM_LEADER_FALL                = 36
 } ACTOR_ANIMATION;
 
 #endif

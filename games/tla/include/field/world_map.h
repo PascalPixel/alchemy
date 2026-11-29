@@ -27,7 +27,8 @@ typedef enum WORLD_MAP_MARKER_KIND
 typedef struct WORLD_MAP_PLACE
 {
     Uint8  flags;
-    Uint8  value; // its markers: low nibble, high nibble on the map screen
+    // Its markers: low nibble, high nibble on the map screen.
+    Uint8  value;
     // The actor the World Map places there (scWorldMapUpdatePlacedActors): its sprite, place in
     // pixels and facing, and the flag it is shown by (-1 always; bit 12 set: shown while the rest
     // is set, else while clear).
@@ -40,8 +41,10 @@ typedef struct WORLD_MAP_PLACE
     // area name the map screen shows for it; an entrance of -1 matches any.
     Sint16 visitScene;
     Sint16 visitEntrance;
-    Sint16 scene;    // where choosing it leads
-    Sint16 entrance; // that scene's entrance
+    // Where choosing it leads.
+    Sint16 scene;
+    // That scene's entrance.
+    Sint16 entrance;
 } WORLD_MAP_PLACE;
 
 STATIC_ASSERT(offsetof(WORLD_MAP_PLACE, visitScene) == 12);

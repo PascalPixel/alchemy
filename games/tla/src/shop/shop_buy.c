@@ -408,8 +408,6 @@ draw:
 #undef SHOP_PRICE_NUMBER_X
 #undef SHOP_PRICE_LABEL_X
 
-void mnWindowSpriteClearListStub(void *window);
-
 // Shows `msg`, an item's description, in the help window; a NULL window is ignored. The Japanese
 // release clears the window and waits a tick; the others redraw the window's saved rectangle.
 void mnShopDrawMessage(WINDOW *window, Sint32 msg)
@@ -486,7 +484,7 @@ void mnShopDrawParty(WINDOW *window, Sint32 selected, Sint32 itemId)
 void mnShopDrawEquipComparison(WINDOW *window, Sint32 unitId, Sint32 itemId)
 {
     SHOP_STATE      *shop           = RamHeapSlots->menuState;
-    UNIT            *unit           = syUnitGet(unitId);
+    UNIT            *unit           = gmUnitGet(unitId);
     ITEM_DEFINITION *item           = gmItemGetDirectStub(itemId);
     Sint32           replacedItemId = -1;
     Sint32           previewSlot;
@@ -571,7 +569,7 @@ void mnShopDrawCarriedItem(WINDOW *window, Sint32 unitId, Sint32 itemId)
     UNIT  *unit;
     Sint32 slot;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if (window != 0)
     {
         mnWindowSpritePrepareForRedrawStub(window);
@@ -605,7 +603,7 @@ Sint32 mnShopSelectBuyCount(Sint32 unitId, Sint32 itemId)
     Sint32           result;
 
     shop   = RamHeapSlots->menuState;
-    unit   = syUnitGet(unitId);
+    unit   = gmUnitGet(unitId);
     item   = gmItemGetDirectStub(itemId);
     result = 1;
     if (item->flags & ITEM_STACKABLE)
@@ -811,7 +809,7 @@ void mnShopBuyDone(Sint32 unitId, Sint32 itemId, Sint32 quantity)
 Bool mnShopConfirmEquip(Sint32 unitId, Sint32 slot)
 {
     SHOP_STATE      *shop   = RamHeapSlots->menuState;
-    UNIT            *unit   = syUnitGet(unitId);
+    UNIT            *unit   = gmUnitGet(unitId);
     Sint32           itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
     ITEM_DEFINITION *item   = gmItemGetDirectStub(itemId);
     Sint32           replacedSlot;
@@ -864,7 +862,7 @@ Bool mnShopSellOld(Sint32 unitId, Sint32 slot)
     UNIT  *unit;
     Sint32 itemId;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if (slot == -1)
     {
         return FALSE;

@@ -64,7 +64,7 @@
 #include "field/facing.h"
 #include "field/field_psynergy_state.h"
 #include "field/ground_mask.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/mercury_lighthouse_lights.h"
 #include "scene/mercury_lighthouse_pillar.h"
@@ -2305,14 +2305,14 @@ static void scMercuryLighthouseJumpDownPastCrystal(void)
         fdMapGridCopyMetatilesTo(92, 46, 92, 40, 3, 2);
         fdActorGet(ACTOR_PARTY_LEADER)->gravity = toFIXED(1) / 2;
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
-        syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, -1);
+        scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, -1);
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
         fdScriptWait(60);
         syImportScriptSetExitRequest(MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_HOLE);
     }
     else
     {
-        syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, -1);
+        scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, -1);
     }
     fdScriptEnd();
 }
@@ -3215,7 +3215,7 @@ static void scMercuryLighthouseSpawnRipple(ACTOR *src)
     ACTOR *effect;
     SPR   *sprite;
 
-    effect = syFieldActorCreate(SPRITE_RIPPLE, src->x.fixed, src->y.fixed, src->z.fixed);
+    effect = scFieldActorCreate(SPRITE_RIPPLE, src->x.fixed, src->y.fixed, src->z.fixed);
     if (effect == NULL)
     {
         return;

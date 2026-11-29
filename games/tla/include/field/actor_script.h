@@ -71,8 +71,10 @@ typedef enum ACTOR_SCRIPT_COMMAND
 // Name label n as a jump's destination; fdActorScriptFindLabel matches it with SC_LABEL(n) without
 // bit 30.
 #define SC_TO(n)             (Sint32)(0xc0000000 | (n) << 16)
-#define SC_TOP               0     // Name the script's start as a jump's destination.
-#define SC_FOREVER           65535 // Give SC_LOOP a count that never runs out.
+// Name the script's start as a jump's destination.
+#define SC_TOP               0
+// Give SC_LOOP a count that never runs out.
+#define SC_FOREVER           65535
 
 // Wait n ticks, this one the first.
 #define SC_WAIT(n)           SCRIPT_COMMAND_WAIT, (n)
@@ -226,8 +228,10 @@ typedef enum ACTOR_SCRIPT_VALUE
     // crashes (scActorRollAndCrumble).
     SW_WATCHED_ACTOR     = 37,
     SW_HOOK              = 38,
-    SW_SCENE_COUNTER     = 39, // ACTOR.sceneCount, scene code's own byte
-    SW_SCENE_BYTE        = 40  // ACTOR.sceneByte, scene code's own byte
+    // ACTOR.sceneCount, scene code's own byte.
+    SW_SCENE_COUNTER     = 39,
+    // ACTOR.sceneByte, scene code's own byte.
+    SW_SCENE_BYTE        = 40
 } ACTOR_SCRIPT_VALUE;
 
 #endif

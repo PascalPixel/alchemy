@@ -124,8 +124,8 @@ Sint32 fdMapGridGetScreenRelativePos(ACTOR *actor, Sint32 *screenPos)
     FIXED                  x;
     FIXED                  y;
 
-    viewX = syMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
-    viewZ = syMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
+    viewX = fdMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
+    viewZ = fdMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
     x     = actor->x.fixed - viewX;
     y     = actor->z.fixed - viewZ;
     // Across, from 32 pixels left of the screen to 32 past its 240; down, below the view's top and
@@ -332,7 +332,6 @@ void fdActorStartScript(ACTOR *actor, const Sint32 *script)
         void **sprites;                                                                            \
         Sint32 part;                                                                               \
         void  *sprite;                                                                             \
-                                                                                                   \
         actor = rawActor;                                                                          \
         if (actor != 0)                                                                            \
         {                                                                                          \

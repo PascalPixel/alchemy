@@ -20,6 +20,23 @@ enum
     XYZ
 };
 
+// Matrix cell indices, matching SGL's M00..M32 (constenm).
+enum
+{
+    M00,
+    M01,
+    M02,
+    M10,
+    M11,
+    M12,
+    M20,
+    M21,
+    M22,
+    M30,
+    M31,
+    M32
+};
+
 // A direction or a scale in three 16.16 coordinates, as SGL types one.
 typedef FIXED VECTOR[XYZ];
 // A position in three 16.16 coordinates, as SGL types one.
@@ -45,6 +62,8 @@ typedef FIXED MATRIX[4 * XYZ];
 // 52428. SGL multiplies by 65536.0; here the factor is the integer 65536, so a whole number stays
 // integer arithmetic, and a multiply rather than a shift keeps toFIXED(-64) defined C.
 #define toFIXED(value)          ((Sint32)((value) * 65536))
+
+#define POStoFIXED(x, y, z)     {toFIXED(x), toFIXED(y), toFIXED(z)}
 
 // A whole turn in the angles that sySin, syCos and the transform's turns take, 65,536 to the turn.
 #define TRIG_TURN               (1 << 16)

@@ -55,7 +55,7 @@
 #include "debug/debug.h"
 #include "field/script_inline.h"
 #include "field/field_effect.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/frost_glint.h"
 #include "text/msg_ids.h"
@@ -537,7 +537,7 @@ static void scAltinPeakRideCart(Sint32 cartId)
         ((ABS(cart->y.fixed - leader->y.fixed) >> QUARTER_PIXEL_SHIFT) << QUARTER_PIXEL_SHIFT)
         + toFIXED(4);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAP);
-    syFieldActorSetMoveTargetFX(leader, cart->x.fixed, cart->y.fixed, cart->z.fixed);
+    scFieldActorSetMoveTargetFX(leader, cart->x.fixed, cart->y.fixed, cart->z.fixed);
     sySynch(10);
     leader->sprite->image.priority = 3;
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
@@ -1612,7 +1612,7 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdCameraSetSpeed(4.8);
     fdCameraMoveWithinMapBounds(leader->x.fixed, leader->y.fixed, leader->z.fixed, 1);
     fdCameraWaitForMove();
-    syFieldActorWatchAndStartScript(ACTOR_FIRST_WATER_BEAST,
+    scFieldActorWatchAndStartScript(ACTOR_FIRST_WATER_BEAST,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                     AltinPeakFaceLeaderScript);
     gmFlagSet(FLAG_ALTIN_PEAK_FIRST_BEAST_CROSSED_GAP);
@@ -1814,7 +1814,7 @@ static void scAltinPeakRestoreFirstWaterBeastRoom(void)
         fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE)->y.fixed     = toFIXED(32);
         fdMapGridCopyMetatileAttributes(2, 0, 1, 1, 18, 13);
         fdActorSetPos(ACTOR_FIRST_WATER_BEAST, 260, 215);
-        syFieldActorWatchAndStartScript(ACTOR_FIRST_WATER_BEAST,
+        scFieldActorWatchAndStartScript(ACTOR_FIRST_WATER_BEAST,
                                         ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                         AltinPeakFaceLeaderScript);
     }
@@ -2237,7 +2237,7 @@ static void scAltinPeakSpawnDebris(void)
 
     if (TickCount % 3 == 0)
     {
-        debris = syFieldActorCreate(
+        debris = scFieldActorCreate(
             SPRITE_ROCK, toFIXED(syRandomBelow(48)) + toFIXED(765), -toFIXED(64), toFIXED(608));
         if (debris != NULL)
         {
@@ -2606,7 +2606,7 @@ static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
     actor->acceleration  = toFIXED(2);
     x                   += centerZ;
     centerZ             += z;
-    syFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, centerZ);
+    scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, centerZ);
     fdActorWaitForMove(actor);
     actor->layer     = 0;
     actor->x.fixed   = x;
@@ -2630,7 +2630,7 @@ static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
     leader->z.fixed                = centerZ;
     leader->sprite->image.priority = 0;
     fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
-    syFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z + toFIXED(24));
+    scFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z + toFIXED(24));
     leader->facing = FACING_SOUTH;
     sySynch(20);
     leader->sprite->image.priority = 2;
@@ -2653,7 +2653,7 @@ static void scAltinPeakTurnCartRight(ACTOR *actor)
 
     angle = FACING_QUARTER(actor->facing + DEGtoANG(90));
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syFieldVectorAddPolarOffset(24, angle, &pos);
+    scFieldVectorAddPolarOffset(24, angle, &pos);
     x      = (pos.x + toFIXED(8)) & FIELD_METATILE_MASK;
     z      = (pos.z + toFIXED(8)) & FIELD_METATILE_MASK;
     angle += DEGtoANG(180);
@@ -2664,7 +2664,7 @@ static void scAltinPeakTurnCartRight(ACTOR *actor)
         angle += TRIG_TURN / 64;
         pos.x  = x;
         pos.z  = z;
-        syFieldVectorAddPolarOffset(24, angle, &pos);
+        scFieldVectorAddPolarOffset(24, angle, &pos);
         actor->x.fixed = pos.x;
         actor->z.fixed = pos.z;
         actor->facing  = angle + DEGtoANG(90);
@@ -2684,7 +2684,7 @@ static void scAltinPeakTurnCartLeft(ACTOR *actor)
 
     angle = FACING_QUARTER(actor->facing - DEGtoANG(90));
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syFieldVectorAddPolarOffset(24, angle, &pos);
+    scFieldVectorAddPolarOffset(24, angle, &pos);
     x      = (pos.x + toFIXED(8)) & FIELD_METATILE_MASK;
     z      = (pos.z + toFIXED(8)) & FIELD_METATILE_MASK;
     angle += DEGtoANG(180);
@@ -2695,7 +2695,7 @@ static void scAltinPeakTurnCartLeft(ACTOR *actor)
         angle -= TRIG_TURN / 64;
         pos.x  = x;
         pos.z  = z;
-        syFieldVectorAddPolarOffset(24, angle, &pos);
+        scFieldVectorAddPolarOffset(24, angle, &pos);
         actor->x.fixed = pos.x;
         actor->z.fixed = pos.z;
         actor->facing  = angle - DEGtoANG(90);
@@ -2745,11 +2745,11 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
         }
     }
     SET_POSITION(&position, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syFieldVectorAddPolarOffsetFX(syMulFX(speed, toFIXED(3) / 4), angle, &position);
+    scFieldVectorAddPolarOffsetFX(syMulFX(speed, toFIXED(3) / 4), angle, &position);
     actor->x.fixed = position.x;
     actor->z.fixed = position.z;
     ahead          = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, position.x, position.z);
-    syFieldVectorAddPolarOffsetFX(-syMulFX(speed, toFIXED(3) / 2), angle, &position);
+    scFieldVectorAddPolarOffsetFX(-syMulFX(speed, toFIXED(3) / 2), angle, &position);
     behind = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, position.x, position.z);
     if (actor->userValue <= CART_COUNTDOWN_TURN)
     {
@@ -2803,7 +2803,7 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
         position.x = actor->x.fixed;
         position.y = actor->y.fixed;
         position.z = actor->z.fixed;
-        syFieldVectorAddPolarOffset(16, heading, &position);
+        scFieldVectorAddPolarOffset(16, heading, &position);
         if (fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, position.x, position.z)
             == actor->y.fixed)
         {
@@ -2831,8 +2831,8 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
     position.x          = actor->x.fixed;
     position.y          = actor->y.fixed;
     position.z          = actor->z.fixed;
-    syFieldVectorAddPolarOffset(24, heading, &position);
-    syFieldActorSetMoveTargetFX(actor, position.x, actor->y.fixed, position.z);
+    scFieldVectorAddPolarOffset(24, heading, &position);
+    scFieldActorSetMoveTargetFX(actor, position.x, actor->y.fixed, position.z);
     fdActorWaitForMove(actor);
     sySoundPlay(SE_CART_ROLL);
     // The route metatiles select turns, a countdown sound, and the destination.

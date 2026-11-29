@@ -1,13 +1,13 @@
 @ Battle effect dispatch, drawing and presentation setup.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global btStubsBattleEffect
 btStubsBattleEffect:
-	stub btEffectBuildBlitterStub, btEffectBuildBlitter
-	stub btEffectRunByIdRangeStub, btEffectRunByIdRange
-	stub btEffectRunSummonStub, btEffectRunSummon
-	stub btEffectRunFromTableStub, btEffectRunFromTable
-	stub btEffectRunElementPillarStub, btEffectRunElementPillar
-	stub btEffectRunShatteringOpeningStub, btEffectRunShatteringOpening
-	stub btEffectRunElementBurstStub, btEffectRunElementBurst
-	stub btEffectStartElementStreaksStub, btEffectStartElementStreaks
-	stub btEffectEndElementStreaksStub, btEffectEndElementStreaks
+	export_stub btEffectBuildBlitter
+	export_stub btEffectRunByIdRange
+	export_stub btEffectRunSummon
+	export_stub btEffectRunFromTable
+	export_stub btEffectRunElementPillar
+	export_stub btEffectRunShatteringOpening
+	export_stub btEffectRunElementBurst
+	export_stub btEffectStartElementStreaks
+	export_stub btEffectEndElementStreaks

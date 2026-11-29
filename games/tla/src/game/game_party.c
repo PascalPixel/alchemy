@@ -21,13 +21,13 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
     index = enemyId - ENEMY_ID_FIRST;
     if (unitId < FIRST_ENEMY_UNIT)
         return FALSE;
-    // BUG: one too many: unit FIRST_ENEMY_UNIT + 6 passes, but syUnitGet has no seventh enemy unit
+    // BUG: one too many: unit FIRST_ENEMY_UNIT + 6 passes, but gmUnitGet has no seventh enemy unit
     // and gives NULL. No caller passes it.
     if (unitId > FIRST_ENEMY_UNIT + 6)
         return FALSE;
     if (index > ENEMY_ID_MAX - ENEMY_ID_FIRST)
         return FALSE;
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     syWordsClear(unit, BATTLE_UNIT_SIZE);
     if (index >= ENEMY_COUNT)
         index = 0;
@@ -183,7 +183,6 @@ Sint32 gmPartyAdjustCoins(Sint32 amount)
     {                                                                                              \
         Sint32              value;                                                                 \
         MAIN_ROUTINE_STATE *progress  = &MainRoutineStateWork;                                     \
-                                                                                                   \
         value                         = progress->field;                                           \
         value                        += amount;                                                    \
         if (value > max)                                                                           \

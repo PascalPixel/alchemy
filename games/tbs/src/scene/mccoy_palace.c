@@ -753,13 +753,13 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
         // The captain announces the warriors before they enter the audience.
         fdScriptSetMessageId(MsgBilibinMatter);
         // "What's the matter, then?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorRunRepeatedMotion(ACTOR_CAPTAIN, 2);
         // "Sir! Some new warriors have just arrived in the palace!"
         fdScriptShowMessageThenWait(ACTOR_CAPTAIN, 0, 20);
         fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 1);
         // "New warriors, yeh say?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
         fdScriptWait(40);
         fdActorShowEmote(ACTOR_LORD_MCCOY, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
@@ -767,7 +767,7 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0);
         fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 1);
         // "These warriors... Did yeh get a good look at 'em?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorSetAttachedEffect(ACTOR_CAPTAIN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(60);
         fdActorFaceDirection(ACTOR_CAPTAIN, FACING_SOUTH_SOUTHEAST, 10);
@@ -820,14 +820,14 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
         fdActorJump(ACTOR_LORD_MCCOY, 2, 20);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_WEST_SOUTHWEST, 10);
         // "Hey... Are these the ones yeh were talking about?"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorFaceDirection(ACTOR_CAPTAIN, FACING_EAST_SOUTHEAST, 10);
         fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 40);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_WEST_SOUTHWEST, 10);
         fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
         // "They're but children!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorSetAttachedEffect(ACTOR_CAPTAIN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 20);
@@ -844,7 +844,7 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
     declined:
         fdScriptSetMessageId(MsgBilibinTooYoungForTheJob);
         // "Bah! Yeh're too young. Yeh cannae handle the job."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorFaceDirection(ACTOR_CAPTAIN, FACING_SOUTH_SOUTHEAST, 0);
         fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
         // "Yeh can leave now..."
@@ -964,7 +964,7 @@ accepted:
     fdActorMoveToAndWait(ACTOR_BARRICADE_KEY, 894, 668);
     fdScriptWait(40);
     // "Here. This key'll get yeh past the barricades tae the east..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -994,7 +994,7 @@ accepted:
     // Garet gets over his anger before McCoy dismisses the party.
     fdScriptSetMessageId(MsgBilibinWellDontLet);
     // "Well, don't let him get to you. We'll just have to prove we..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
@@ -1012,7 +1012,7 @@ accepted:
     fdActorFaceDirection(ACTOR_GARET, FACING_EAST, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     // "Hey, Ivan! You... You don't look too enthusiastic."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_MIA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 20);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
@@ -1023,7 +1023,7 @@ accepted:
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     // "What? Yeah, of course we do!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 10);
     fdActorStartRepeatedMotion(ACTOR_GARET, 1);
     // "You know we do, right, Isaac?"
@@ -1047,12 +1047,12 @@ accepted:
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     fdScriptSetMessageId(MsgBilibinWellSGoing);
     // "Well, if Isaac's going, I guess I'm in, too."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 1);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
     // "At least we all agree on something!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
@@ -1072,13 +1072,13 @@ accepted:
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_WEST_SOUTHWEST, 20);
     // "They call themselves warriors...but they're naught but wee..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
     fdActorSetAnimation(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
     // "Aye, these are desperate times, but I cannae send such wee..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorJump(ACTOR_BARRICADE_KEY, 6, 0);
     actor = fdActorGet(ACTOR_LORD_MCCOY);
     if (actor != NULL)
@@ -1099,31 +1099,31 @@ accepted:
     fdScriptShowMessageThenWait(ACTOR_CAPTAIN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     // "We cannae give up hope on our other champions!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
     fdScriptWait(20);
     // "But... But what about us?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 10);
     fdActorFaceDirection(ACTOR_CAPTAIN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHEAST, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
     // "We cannae send yeh intae certain doom."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 60);
     // "What if we said that we were going east anyway?"
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 10);
     fdActorSetAnimation(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
     // "Yeh can go once things have settled down."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     // "But that means... you're not going to let us go?"
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_IVAN, 0, 10);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHEAST, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     // "Ach, it's fer yer own good, lad."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
@@ -1137,13 +1137,13 @@ accepted:
     fdActorFaceDirection(ACTOR_CAPTAIN, FACING_EAST_SOUTHEAST, 10);
     fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
     fdScriptWait(20);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_PARTY_LEADER, ACTOR_WATCH_KEEP_MOTION | ACTOR_CAPTAIN, McCoyPalaceTurnTowardWatched);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_GARET, ACTOR_WATCH_KEEP_MOTION | ACTOR_CAPTAIN, McCoyPalaceTurnTowardWatched);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_IVAN, ACTOR_WATCH_KEEP_MOTION | ACTOR_CAPTAIN, McCoyPalaceTurnTowardWatched);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_MIA, ACTOR_WATCH_KEEP_MOTION | ACTOR_CAPTAIN, McCoyPalaceTurnTowardWatched);
     fdActorSetSpeed(ACTOR_CAPTAIN, 0.6);
     fdActorWalkToAndWait(ACTOR_CAPTAIN, 852, 646);
@@ -1161,7 +1161,7 @@ accepted:
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_CAPTAIN, ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER, McCoyPalaceTurnTowardWatched);
     fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
     actor = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1378,7 +1378,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     }
     fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 3);
     // "So, yeh're the wee--I mean, brave--lads I met before!" or "...lads who saved Kolima..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
     if (advanceAlternateReply != 0)
     {
         FieldStateWork->msg++;
@@ -1424,7 +1424,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     fdScriptWait(20);
     // "Isaac and company..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
 
@@ -1472,7 +1472,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     }
 
     scMcCoyPalaceFaceCompanionsForAudience();
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_CAPTAIN, 1);
     // McCoy explains his caution and offers a choice from the treasury. His first line names the
     // captain as its speaker, so it shows without McCoy's portrait.
@@ -1485,13 +1485,13 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_WEST, 40);
     fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 2);
     // "I want tae show my appreciation for yer help..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     scMcCoyPalaceFaceCompanionsForAudience();
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_LORD_MCCOY, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     // "I relied oan my money, but I forgot about my people's needs."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
@@ -1499,13 +1499,13 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     // "Yeh reminded me of my duties."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorShowEmote(ACTOR_LORD_MCCOY, EMOTE_IN_FRONT | EMOTE_SMILE, 60);
     // "As lord of these lands, I will do my best for everyone's behalf."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHEAST, 10);
     // "Isaac, it would honor me greatly if yeh'd accept a wee token of my gratitude."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     // "I could give it tae yeh here, but would yeh no' rather choose it yerself?" Yes: "Very well.
     // Yeh can choose somethin' that'll help yeh along yer way." No: "Words are nae enough tae
@@ -1520,7 +1520,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
         advanceAlternateReply = 0;
     }
     scMcCoyPalaceFaceCompanionsForAudience();
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     if (advanceAlternateReply != 0)
     {
         FieldStateWork->msg++;
@@ -1538,7 +1538,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHEAST, 20);
     fdActorRunRepeatedMotion(ACTOR_LORD_MCCOY, 1);
     // "Many thanks tae yeh, and tae yer companions, as well!!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_NOD);
     // "Visit me anytime! Yeh'll always find a warm hearth here!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
@@ -1574,7 +1574,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
     fdActorSetPos(ACTOR_MIA, 0, 0);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_PARTY_LEADER, ACTOR_WATCH_KEEP_MOTION | ACTOR_CAPTAIN, McCoyPalaceTurnTowardWatched);
     fdActorWalkToAndWait(ACTOR_CAPTAIN, 852, 646);
     fdActorWalkToAndWait(ACTOR_CAPTAIN, 852, 666);

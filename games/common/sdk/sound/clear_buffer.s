@@ -67,11 +67,7 @@ SoundMainBTM:
 	stmia	r0!, {r1, r2, r3, r4}
 	mov	r4, ip
 	bx	lr
-AlchemyUncreditedClearBuffer1:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer1:
-.syntax unified
-	.thumb
 	.global RealClearChain
 	.thumb_func
 RealClearChain:
@@ -123,11 +119,7 @@ ply_fine:
 	pop	{r4, r5}
 	pop	{r0}
 	bx	r0
-AlchemyUncreditedClearBuffer2:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer2:
-.syntax unified
-	.thumb
 	.global MPlayJumpTableCopy
 	.thumb_func
 MPlayJumpTableCopy:
@@ -142,13 +134,11 @@ MPlayJumpTableCopy:
 	subs	r1, #1
 	bgt.n	.Lload_entry
 	bx	ip
-AlchemyUncreditedClearBuffer3:
 	.2byte 0
 
 	.global ldrb_r3_r2
 	.thumb_func
 ldrb_r3_r2:
-AlchemyUncreditedEndClearBuffer3:
 	ldrb	r3, [r2, #0]
 	.global chk_adr_r2
 	.thumb_func
@@ -181,13 +171,11 @@ ld_r3_tp_adr_i_r2:
 	str	r3, [r1, #64]
 	ldrb	r3, [r2, #0]
 	b.n	chk_adr_r2
-AlchemyUncreditedClearBuffer4:
 	.2byte 0
 
 .global ply_goto
 	.thumb_func
 ply_goto:
-AlchemyUncreditedEndClearBuffer4:
 	push	{lr}
 .Lgoto_jump:
 	ldr	r2, [r1, #64]
@@ -222,13 +210,11 @@ ply_patt:
 	b.n	ply_goto
 .Lpattern_full:
 	b.n	ply_fine
-AlchemyUncreditedClearBuffer5:
 	.2byte 0
 
 .global ply_pend
 	.thumb_func
 ply_pend:
-AlchemyUncreditedEndClearBuffer5:
 	ldrb	r2, [r1, #2]
 	cmp	r2, #0
 	beq.n	.Lpattern_return
@@ -268,24 +254,20 @@ ply_rept:
 	str	r2, [r1, #64]
 	pop	{r0}
 	bx	r0
-AlchemyUncreditedClearBuffer6:
 	.2byte 0
 
 .global ply_prio
 	.thumb_func
 ply_prio:
-AlchemyUncreditedEndClearBuffer6:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	strb	r3, [r1, #29]
 	bx	ip
 
-AlchemyUncreditedClearBuffer7:
 	.balign 4, 0
 .global ply_tempo
 	.thumb_func
 ply_tempo:
-AlchemyUncreditedEndClearBuffer7:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	lsls	r3, r3, #1
@@ -308,12 +290,10 @@ ply_keysh:
 	strb	r3, [r1, #0]
 	bx	ip
 
-AlchemyUncreditedClearBuffer8:
 	.balign 4, 0
 .global ply_voice
 	.thumb_func
 ply_voice:
-AlchemyUncreditedEndClearBuffer8:
 	mov	ip, lr
 	ldr	r2, [r1, #64]
 	ldrb	r3, [r2, #0]
@@ -335,12 +315,10 @@ AlchemyUncreditedEndClearBuffer8:
 	str	r3, [r1, #44]
 	bx	ip
 
-AlchemyUncreditedClearBuffer9:
 	.balign 4, 0
 .global ply_vol
 	.thumb_func
 ply_vol:
-AlchemyUncreditedEndClearBuffer9:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	strb	r3, [r1, #18]
@@ -350,12 +328,10 @@ AlchemyUncreditedEndClearBuffer9:
 	strb	r3, [r1, #0]
 	bx	ip
 
-AlchemyUncreditedClearBuffer10:
 	.balign 4, 0
 .global ply_pan
 	.thumb_func
 ply_pan:
-AlchemyUncreditedEndClearBuffer10:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	subs	r3, #64
@@ -391,23 +367,19 @@ ply_bendr:
 	strb	r3, [r1, #0]
 	bx	ip
 
-AlchemyUncreditedClearBuffer11:
 	.balign 4, 0
 .global ply_lfodl
 	.thumb_func
 ply_lfodl:
-AlchemyUncreditedEndClearBuffer11:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	strb	r3, [r1, #27]
 	bx	ip
 
-AlchemyUncreditedClearBuffer12:
 	.balign 4, 0
 .global ply_modt
 	.thumb_func
 ply_modt:
-AlchemyUncreditedEndClearBuffer12:
 	mov	ip, lr
 	bl	ld_r3_tp_adr_i
 	ldrb	r0, [r1, #24]
@@ -441,20 +413,19 @@ ply_port:
 	ldr	r2, [r1, #64]
 	ldrb	r3, [r2, #0]
 	adds	r2, #1
-	ldr	r0, [pc, #8]
+	ldr	r0, .Lport_io_base
 	adds	r0, r0, r3
 	bl	ld_r3_tp_adr_i_r2
 	strb	r3, [r0, #0]
 	bx	ip
+.Lport_io_base:
 	.4byte 0x04000060
-.syntax unified
-	.thumb
 	.global m4aSoundVSync
 	.thumb_func
 m4aSoundVSync:
-	ldr r0, [pc, #680]
+	ldr r0, .Lmplay_sound_info
 	ldr r0, [r0, #0]
-	ldr r2, [pc, #680]
+	ldr r2, .Lmplay_ident
 	ldr r3, [r0, #0]
 	subs r3, r3, r2
 	cmp r3, #1
@@ -465,17 +436,17 @@ m4aSoundVSync:
 	bgt .Ltimer_done
 	ldrb r1, [r0, #11]
 	strb r1, [r0, #4]
-	ldr r2, [pc, #40]
+	ldr r2, .Lvsync_dma_base
 	ldr r1, [r2, #8]
 	lsls r1, r1, #7
 	bcc .Ltimer_second
-	ldr r1, [pc, #36]
+	ldr r1, .Lvsync_dma_stop
 	str r1, [r2, #8]
 .Ltimer_second:
 	ldr r1, [r2, #20]
 	lsls r1, r1, #7
 	bcc .Ltimer_restart
-	ldr r1, [pc, #24]
+	ldr r1, .Lvsync_dma_stop
 	str r1, [r2, #20]
 .Ltimer_restart:
 	movs r1, #4
@@ -488,19 +459,15 @@ m4aSoundVSync:
 	strh r1, [r2, #22]
 .Ltimer_done:
 	bx lr
-AlchemyUncreditedClearBuffer13:
 	.balign 4, 0
-	.global m4aSoundVSync_Pool
-m4aSoundVSync_Pool:
-AlchemyUncreditedEndClearBuffer13:
+.Lvsync_dma_base:
 	.4byte 0x040000bc
+.Lvsync_dma_stop:
 	.4byte 0x84400004
-.syntax unified
-	.thumb
 	.weak MPlayMain
 	.thumb_func
 MPlayMain:
-	ldr	r2, [pc, #608]
+	ldr	r2, .Lmplay_ident
 	ldr	r3, [r0, #52]
 	cmp	r2, r3
 	beq.n	.Lident_matches
@@ -528,7 +495,7 @@ MPlayMain:
 	bge.n	.L2
 	b.n	.L3
 .L2:
-	ldr	r0, [pc, #552]
+	ldr	r0, .Lmplay_sound_info
 	ldr	r0, [r0, #0]
 	mov	r8, r0
 	adds	r0, r7, #0
@@ -643,7 +610,7 @@ MPlayMain:
 	beq.n	.L17
 	b.n	.L12
 .L16:
-	ldr	r0, [pc, #336]
+	ldr	r0, .Lmplay_clock_table
 	subs	r1, #128
 	adds	r1, r1, r0
 	ldrb	r0, [r1, #0]
@@ -819,7 +786,7 @@ MPlayMain:
 	adds	r5, r5, r0
 	bgt.n	.L37
 .L3:
-	ldr	r0, [pc, #24]
+	ldr	r0, .Lmplay_ident
 	str	r0, [r7, #52]
 	pop	{r0, r1, r2, r3, r4, r5, r6, r7}
 	mov	r8, r0
@@ -831,14 +798,13 @@ MPlayMain:
 	.global call_r3
 call_r3:
 	bx	r3
-AlchemyUncreditedClearBuffer14:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer14:
+.Lmplay_clock_table:
 	.4byte ClockTable
+.Lmplay_sound_info:
 	.4byte 0x03007ff0
+.Lmplay_ident:
 	.4byte 0x68736d53
-.syntax unified
-	.thumb
 	.global TrackStop
 	.thumb_func
 TrackStop:
@@ -860,7 +826,7 @@ TrackStop:
 	movs	r3, #7
 	ands	r0, r3
 	beq.n	.Lstop_note_off
-	ldr	r3, [pc, #28]
+	ldr	r3, .Lstop_sound_info
 	ldr	r3, [r3, #0]
 	ldr	r3, [r3, #44]
 	bl	call_r3
@@ -877,12 +843,9 @@ TrackStop:
 	pop	{r4, r5, r6}
 	pop	{r0}
 	bx	r0
-AlchemyUncreditedClearBuffer15:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer15:
+.Lstop_sound_info:
 	.4byte	0x03007ff0
-.syntax unified
-	.thumb
 	.global ChnVolSetAsm
 	.thumb_func
 ChnVolSetAsm:
@@ -912,8 +875,6 @@ ChnVolSetAsm:
 .L_tail1:
 	strb	r0, [r4, #3]
 	bx	lr
-.syntax unified
-	.thumb
 	.weak ply_note
 	.thumb_func
 ply_note:
@@ -926,10 +887,10 @@ ply_note:
 	sub	sp, #24
 	str	r1, [sp, #0]
 	adds	r5, r2, #0
-	ldr	r1, [pc, #484]
+	ldr	r1, .Lnote_sound_info
 	ldr	r1, [r1, #0]
 	str	r1, [sp, #4]
-	ldr	r1, [pc, #480]
+	ldr	r1, .Lnote_clock_table
 	adds	r0, r0, r1
 	ldrb	r0, [r0, #0]
 	strb	r0, [r5, #4]
@@ -1190,13 +1151,11 @@ ply_note:
 	mov	fp, r3
 	pop	{r0}
 	bx	r0
-AlchemyUncreditedClearBuffer16:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer16:
+.Lnote_sound_info:
 	.4byte	0x03007ff0
+.Lnote_clock_table:
 	.4byte	ClockTable
-.syntax unified
-	.thumb
 	.global ply_endtie
 	.thumb_func
 ply_endtie:
@@ -1237,8 +1196,6 @@ ply_endtie:
 .Lrelease_done:
 	pop	{r4, r5}
 	bx	lr
-.syntax unified
-	.thumb
 	.global clear_modM
 	.thumb_func
 clear_modM:
@@ -1257,12 +1214,7 @@ clear_modM:
 	orrs	r3, r2
 	strb	r3, [r1, #0]
 	bx	lr
-AlchemyUncreditedClearBuffer17:
 	.2byte	0x0000
-AlchemyUncreditedEndClearBuffer17:
-.syntax unified
-	.section .text.command_byte_reader,"ax",%progbits
-	.thumb
 
 .global ld_r3_tp_adr_i_unchecked
 .thumb_func
@@ -1272,9 +1224,7 @@ ld_r3_tp_adr_i_unchecked:
 	str	r3, [r1, #64]
 	ldrb	r3, [r2, #0]
 	bx	lr
-.syntax unified
-	.section .text.command_byte_setters,"ax",%progbits
-	.thumb
+	.balign 4, 0
 
 	.global ply_lfos
 	.thumb_func
@@ -1287,10 +1237,8 @@ ply_lfos:
 	bl	clear_modM
 .Llfo_speed_done:
 	bx	ip
-AlchemyUncreditedClearBuffer18:
 	.balign 4, 0
 
-AlchemyUncreditedEndClearBuffer18:
 	.global ply_mod
 	.thumb_func
 ply_mod:
@@ -1302,6 +1250,4 @@ ply_mod:
 	bl	clear_modM
 .Lmodulation_done:
 	bx	ip
-AlchemyUncreditedClearBuffer19:
 	.2byte 0
-AlchemyUncreditedEndClearBuffer19:

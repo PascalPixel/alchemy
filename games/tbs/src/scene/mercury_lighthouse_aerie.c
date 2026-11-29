@@ -63,7 +63,7 @@
 #include "battle/battle.h"
 #include "debug/debug.h"
 #include "field/script.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/sparkle_warp.h"
 #include "game/system_call.h"
@@ -381,7 +381,7 @@ static void scMercuryLighthouseAeriePartyArrives(void)
     fdScriptEnd();
 }
 
-#include "shared/actor_distance.c"
+#include "shared/position_distance.c"
 #include "shared/floating_platform.c"
 
 // Walking on from a platform, or from the tower edge beside one, makes Isaac crouch and leap two
@@ -406,7 +406,7 @@ static void scMercuryLighthouseAerieJumpToNextPlatform(void)
                  actor->y.fixed,
                  (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(8));
     syVectorAddPolarOffset(toFIXED(32), angle, (FIXED *)&pos);
-    if (syFieldActorCheckMovementCollision(actor, &pos) == 0)
+    if (scFieldActorCheckMovementCollision(actor, &pos) == 0)
     {
         gmFlagClear(FLAG_ON_PLATFORM);
         scMercuryLighthouseAerieFloatPlatforms();
@@ -2017,7 +2017,7 @@ static void scMercuryLighthouseAerieFlickerBeacon(void)
     {
         return;
     }
-    spark    = syFieldActorCreate(SPRITE_PARTICLE,
+    spark    = scFieldActorCreate(SPRITE_PARTICLE,
                                beacon->x.fixed + toFIXED(8),
                                beacon->y.fixed + height + toFIXED(8),
                                beacon->z.fixed);

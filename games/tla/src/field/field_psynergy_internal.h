@@ -7,15 +7,19 @@
 // world_map.h first: battle.h names WORLD_MAP_STATE, and a struct declared before its definition
 // keeps a smaller alignment, which field_psynergy_map_screen.c's copies of it show.
 #include "field/world_map.h"
-#include "window/message_argument.h"
+#include "window/window.h"
+#include "window/stubs.h"
 #include "field/perspective.h"
 #include "system.h"
 #include "game/main_routine_state.h"
-#include "system/field_effect.h"
-#include "field/objdisp.h"
+#include "field/field_effect.h"
+#include "field/field_effect_scripts.h"
+#include "field/stubs.h"
+#include "field/facing.h"
 #include "fixed_math.h"
 #include "types.h"
-#include "battle/motobj.h"
+#include "macros.h"
+#include "battle/battle_actor.h"
 #include "field/scene_tables.h"
 #include "battle/battle.h"
 #include "debug/debug.h"
@@ -24,24 +28,28 @@
 #include "menu/menu.h"
 #include "sound/sound.h"
 #include "field/actor.h"
+#include "field/field_psynergy.h"
 #include "field/field_psynergy_state.h"
 #include "field/sprite.h"
 #include "field/field_script.h"
 #include "field/field_particle.h"
-#include "field/actor_view.h"
 #include "field/effect_sprite.h"
-#include "graphics/resource.h"
+#include "field/script.h"
+#include "graphics/graphics.h"
 #include "scene_ids.h"
-#include "graphics/vram_tab.h"
+#include "item_ids.h"
+#include "text/msg_ids.h"
 #include "field/arc_effect.h"
 #include "field/canvas_sprite.h"
 #include "field/map_grid.h"
 #include "field/field_mode.h"
 
-// The shape of a free entry among the map's shape entries (fdMapShapeFindOrAdd).
-#define MAP_SHAPE_FREE 255
+// The steps, one a tick, in which Halt's and Catch's effects fly from the caster to their target or
+// back.
+#define CAST_THROW_STEPS 10
 
-void fdEffectAdvanceMotion(FIELD_OBJECT *object);
+// The shape of a free entry among the map's shape entries (fdMapShapeFindOrAdd).
+#define MAP_SHAPE_FREE   255
 
 // A spark that circles a centre: the centre in 16.16 fixed-point pixels, the angle and radius it is
 // drawn at, and its age in ticks (-1 while unused).
@@ -61,8 +69,7 @@ typedef enum RETREAT_PARTICLE_STATE
 {
     RETREAT_PARTICLE_AIM         = 0, // placed on the main actor and aimed
     RETREAT_PARTICLE_FLYING      = 1, // back to RETREAT_PARTICLE_AIM on arrival
-    // Set by fdPsynergyRetreat: freed on arrival.
-    RETREAT_PARTICLE_LAST_FLIGHT = 2
+    RETREAT_PARTICLE_LAST_FLIGHT = 2  // Set by fdPsynergyRetreat: freed on arrival
 } RETREAT_PARTICLE_STATE;
 
 // The view's sway (fdViewMoveSwing) as fdPsynergyRun casts Tremor and Grind at no object, in 16.16
@@ -74,7 +81,8 @@ typedef enum RETREAT_PARTICLE_STATE
 #define SWAY_HOLD_TICKS 10
 
 // Cyclone's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the particle burst (PARTICLE_BURST_STATE) at
-// its start, then the leader's ride on the whirlwind.
+// its start (run when kind is nonzero for a nearby kind-1 metatile from
+// fdPsynergyGatherNearbyMetatiles), then the leader's ride on the whirlwind.
 typedef struct CYCLONE_STATE
 {
     Uint8  particleBurst[6920];
@@ -87,9 +95,7 @@ typedef struct CYCLONE_STATE
     Sint32 radius;
     FIXED  from[3];             // where the ride starts, 16.16 pixels
     FIXED  to[3];               // where it ends, 16.16 pixels
-    // Nonzero runs the particle burst with it: a nearby metatile of kind 1
-    // (fdPsynergyGatherNearbyMetatiles).
-    Sint8  kind;
+    Sint8  kind;                // nonzero runs the particle burst (nearby kind-1 metatile)
 } CYCLONE_STATE;
 
 // The cycling glow of the Parch disc and the Ring: red stays put while green and blue swing either
@@ -109,11 +115,10 @@ typedef enum WORLD_MARKER_TILE
 {
     WORLD_MARKER_TILE_PARTY   = 0, // where the party is
     WORLD_MARKER_TILE_SHIP    = 2,
-    // the larger dot on the place nearest the cursor
-    WORLD_MARKER_TILE_NEAREST = 3
+    WORLD_MARKER_TILE_NEAREST = 3  // the larger dot on the place nearest the cursor
 } WORLD_MARKER_TILE;
 
 // A 256-colour picture's size in the 16-colour tiles a sprite counts.
 #define OBJ_TILES_PER_8BPP_TILE (TILE_SIZE_8BPP / TILE_SIZE_4BPP)
 
-#endif // ALCHEMY_FIELD_PSYNERGY_INTERNAL_H
+#endif

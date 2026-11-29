@@ -1,7 +1,44 @@
 // Actors' motion each tick: their scripts, steering toward a target, falling, floating and riding a
 // platform, and being sent somewhere. Part of field.c.
 
-#include "field/resource_slot.h"
+#include "field/mode_stubs.h"
+
+// SC_GOTO(script): goes on in script, from its first command, this tick.
+Sint32 fdActorScriptGoto(ACTOR *interpreter)
+{
+    interpreter->script       = (const Sint32 *)interpreter->script[interpreter->scriptCursor + 1];
+    interpreter->scriptCursor = 0;
+    return 1;
+}
+
+// SC_HIDE_SPRITES: clears spriteStorageKind, hiding the sprites, and moves on to the next command.
+Sint32 fdActorScriptHideSprites(ACTOR *interpreter)
+{
+    interpreter->spriteStorageKind = ACTOR_SPRITE_NONE;
+    interpreter->scriptCursor++;
+    return 1;
+}
+
+// SC_SHOW_SPRITE: shows the actor's one sprite again (ACTOR_SPRITE_ONE) and moves on to the next
+// command.
+Sint32 fdActorScriptShowSprite(ACTOR *interpreter)
+{
+    interpreter->spriteStorageKind = ACTOR_SPRITE_ONE;
+    interpreter->scriptCursor++;
+    return 1;
+}
+
+// Waits, at most ACTOR_WAIT_TICKS_MAX ticks, for an actor to reach where it is going.
+void fdActorWaitForMove(ACTOR *actor)
+{
+    Sint32 waitedTicks;
+
+    for (waitedTicks = 0; waitedTicks < ACTOR_WAIT_TICKS_MAX && fdActorIsTargetUnset(actor) == 0;
+         waitedTicks++)
+    {
+        sySynch(1);
+    }
+}
 
 // Returns 1 when the actor has no movement target: none of its target coordinates set, or for an
 // actor moved by the ground (any motion flag) neither its target x nor z.

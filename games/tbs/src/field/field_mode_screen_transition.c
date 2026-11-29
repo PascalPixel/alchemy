@@ -327,8 +327,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
         {
             Sint32 cameraX;
 
-            cameraX = syMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
-            cameraY = syMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
+            cameraX = fdMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
+            cameraY = fdMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
             // Centred on the leader's place on screen, above its feet.
             actor   = fdActorLookup(MainRoutineStateWork.leaderActorId);
             centerX = (actor->x.fixed - cameraX) / toFIXED(1);
@@ -373,8 +373,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
             break;
         }
         case WINDOW_TRANSITION_RIPPLE:
-            rippleCameraX = syMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
-            rippleCameraY = syMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
+            rippleCameraX = fdMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
+            rippleCameraY = fdMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
             // Centred on state->centerX and centerY; each line's edges move out by
             // ScreenTransitionEdgeOffsets, indexed two entries a line and one a tick, so the
             // outline ripples.
@@ -424,8 +424,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
         {
             Sint32 cameraX;
 
-            cameraX = syMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
-            cameraY = syMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
+            cameraX = fdMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
+            cameraY = fdMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
             actor   = fdActorLookup(MainRoutineStateWork.leaderActorId);
             centerX = (actor->x.fixed - cameraX) / toFIXED(1);
             centerY = ((actor->z.fixed - actor->y.fixed) - cameraY) / toFIXED(1)
@@ -463,8 +463,8 @@ void fdScreenTransitionUpdateScanlineTable(void)
         {
             Sint32 cameraX;
 
-            cameraX = syMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
-            cameraY = syMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
+            cameraX = fdMapGridScrollStateView(grid)[0] & FIELD_PIXEL_MASK;
+            cameraY = fdMapGridScrollStateView(grid)[1] & FIELD_PIXEL_MASK;
             actor   = fdActorLookup(MainRoutineStateWork.leaderActorId);
             centerX = (actor->x.fixed - cameraX) / toFIXED(1);
             // Centred lower above the leader's feet than WINDOW_TRANSITION_LEADER's.
@@ -740,8 +740,8 @@ void fdScreenTransitionHideBackgrounds(Sint32 clearBg3, Sint32 clearBg2, Sint32 
 // where the screen switches between shown and blank.
 void fdScreenTransitionUpdate(void)
 {
-    SCREEN_TRANSITION_STATE   *state   = *syRamDisplayState;
-    SCREEN_TRANSITION_DISPLAY *display = *(SCREEN_TRANSITION_DISPLAY **)syRamMapGridState;
+    SCREEN_TRANSITION_STATE   *state   = *RamDisplayState;
+    SCREEN_TRANSITION_DISPLAY *display = *(SCREEN_TRANSITION_DISPLAY **)RamMapGridState;
     Uint32                     edgeDistance;
 
     if (state->duration != 0)
@@ -781,8 +781,8 @@ void fdScreenTransitionUpdate(void)
 // As fdScreenTransitionUpdate, but the lines flicker every other tick.
 void fdScreenTransitionUpdateFromCenter(void)
 {
-    SCREEN_TRANSITION_STATE   *state  = *syRamDisplayState;
-    SCREEN_TRANSITION_DISPLAY *window = *(SCREEN_TRANSITION_DISPLAY **)syRamMapGridState;
+    SCREEN_TRANSITION_STATE   *state  = *RamDisplayState;
+    SCREEN_TRANSITION_DISPLAY *window = *(SCREEN_TRANSITION_DISPLAY **)RamMapGridState;
     Uint16                     edgeDistance;
 
     if (state->duration != 0)
@@ -827,12 +827,9 @@ void fdScreenTransitionUpdateFromCenter(void)
 typedef enum SCREEN_TRANSITION_IRQ_PHASE
 {
     DISPLAY_TRANSITION_IRQ_WAIT_SCREEN = 0, // waits for a line on screen
-    // Waits for whichever edge line comes first.
-    DISPLAY_TRANSITION_IRQ_WAIT_EITHER = 1,
-    // The first line has passed: waits for the second.
-    DISPLAY_TRANSITION_IRQ_WAIT_SECOND = 2,
-    // The second line has passed: waits for the first.
-    DISPLAY_TRANSITION_IRQ_WAIT_FIRST  = 3,
+    DISPLAY_TRANSITION_IRQ_WAIT_EITHER = 1, // Waits for whichever edge line comes first
+    DISPLAY_TRANSITION_IRQ_WAIT_SECOND = 2, // The first line has passed: waits for the second
+    DISPLAY_TRANSITION_IRQ_WAIT_FIRST  = 3, // The second line has passed: waits for the first
     DISPLAY_TRANSITION_IRQ_DONE        = 9
 } SCREEN_TRANSITION_IRQ_PHASE;
 
@@ -893,7 +890,7 @@ again:
 // fill the clear tile fdScreenTransitionFinish starts from).
 void fdScreenTransitionUpdateDissolve(void)
 {
-    SCREEN_TRANSITION_STATE *state = *syRamDisplayState;
+    SCREEN_TRANSITION_STATE *state = *RamDisplayState;
     Sint32                   ditherIndex;
     Sint32                   colorIndex;
     Uint32                   i;

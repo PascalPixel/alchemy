@@ -15,6 +15,7 @@
 // The canvas row the sparks bounce on.
 #define RAGNAROK_GROUND_Y          108
 
+// Columns and particles.
 #define RAGNAROK_COLUMNS           2   // columns that strike
 #define RAGNAROK_SEEDED            3   // columns given particles; the third is unused
 #define RAGNAROK_FLASHES           16  // flashes kept per column

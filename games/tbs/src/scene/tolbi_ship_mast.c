@@ -59,7 +59,7 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/tolbi_ship.h"
 #include "text/msg_ids.h"
@@ -620,13 +620,13 @@ static void scTolbiShipMastPlaySecondAttack(void)
     scTolbiShipMastStopBirdDrifting(approachingActor);
     fdScriptWait(20);
     fdActorSetSpeed(ACTOR_FIRST_BIRD, 8);
-    syFieldActorSetMoveTarget(approachingActor, 164, 144, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 144, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 204, 124, 321);
+    scFieldActorSetMoveTarget(approachingActor, 204, 124, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 144, 0, 169);
+    scFieldActorSetMoveTarget(approachingActor, 144, 0, 169);
     fdActorStop(ACTOR_LOOKOUT);
     sySynch(1);
     fdActorFaceDirection(ACTOR_LOOKOUT, FACING_WEST, 0);
@@ -640,18 +640,18 @@ static void scTolbiShipMastPlaySecondAttack(void)
     scTolbiShipMastStopBirdDrifting(approachingActor);
     fdScriptWait(20);
     fdActorSetSpeed(ACTOR_FIRST_BIRD, 8);
-    syFieldActorSetMoveTarget(approachingActor, 164, 144, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 144, 321);
     fdActorWaitForMove(approachingActor);
     fdActorSetSpeed(ACTOR_FIRST_BIRD, 5);
-    syFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 164, 114, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 114, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
+    scFieldActorSetMoveTarget(approachingActor, 164, 104, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 204, 124, 321);
+    scFieldActorSetMoveTarget(approachingActor, 204, 124, 321);
     fdActorWaitForMove(approachingActor);
-    syFieldActorSetMoveTarget(approachingActor, 144, 0, 169);
+    scFieldActorSetMoveTarget(approachingActor, 144, 0, 169);
     fdActorStop(ACTOR_LOOKOUT);
     sySynch(1);
     fdActorFaceDirection(ACTOR_LOOKOUT, FACING_WEST, 0);

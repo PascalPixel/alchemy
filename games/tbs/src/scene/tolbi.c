@@ -163,12 +163,12 @@ typedef enum TOLBI_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_TOLBI_EDGE             = 12
 } TOLBI_METATILE_BEHAVIOR;
 
-// What each running child keeps in its ACTOR.timer: whether it is the older brother, who runs
-// after his sister, and whether the party is talking to it.
+// The running children keep these flags in ACTOR.timer, their scene scratch halfword. Bits: 1
+// talking | 0 chases the younger sister.
 enum
 {
-    KID_CHASES_YOUNGER = 1,
-    KID_TALKING        = 2,
+    KID_CHASES_YOUNGER = 1, // Set on the older brother, who runs after ACTOR_TOLBI_YOUNGER_SISTER
+    KID_TALKING        = 2, // set while the party talks to this child
 };
 
 // How the town's jar is searched: in every edition but the Japanese only facing north.
@@ -189,7 +189,7 @@ static void scTolbiJoinEmber(void)
     fdDjinnJoinParty(ACTOR_TOLBI_EMBER, ELEMENT_MARS, DJINNI_INDEX(DJINNI_EMBER));
 }
 
-#include "shared/actor_distance.c"
+#include "shared/position_distance.c"
 
 // Stops a running child when the target is close by and ahead of it, or always when force is set.
 //

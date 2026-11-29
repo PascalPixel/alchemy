@@ -70,7 +70,7 @@
 #include "debug/debug.h"
 #include "field/script_inline.h"
 #include "field/ground_mask.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/actor_step.h"
 #include "scene/field_effect_spawn.h"
@@ -440,7 +440,7 @@ static ACTOR *scVenusLighthouseCreateBlendedPassageEffect(Sint32 x, Sint32 y, Si
 {
     ACTOR *effect;
 
-    effect = syFieldActorCreate(type, x, y, z);
+    effect = scFieldActorCreate(type, x, y, z);
     if (effect != NULL)
     {
         ((SPR *)effect->sprite)->image.priority = 0;
@@ -461,7 +461,7 @@ scVenusLighthouseCreateOccludingPassageEffect(Sint32 x, Sint32 y, Sint32 z, Sint
 {
     ACTOR *actor;
 
-    actor = syFieldActorCreate(type, x, y, z);
+    actor = scFieldActorCreate(type, x, y, z);
     if (actor != NULL)
     {
         ((SPR *)actor->sprite)->image.priority = 1;
@@ -483,7 +483,7 @@ enum
     SW_VENUS_LIGHT_ARRIVED = SW_SCENE_BYTE
 };
 
-#include "shared/actor_distance.c"
+#include "shared/position_distance.c"
 #include "shared/actor_find_at_position.c"
 
 // Pushing a pillar moves the pillar ahead of the leader one metatile on with him, leaning into it
@@ -519,7 +519,7 @@ static void scVenusLighthousePushPillarAhead(void)
 
     pillar->layer = 2;
     fdActorStepFrom(&targetPos, pillar, PushedActorDirectionSteps[directionIndex]);
-    if (syFieldActorCheckMovementCollision(pillar, &targetPos) > 0)
+    if (scFieldActorCheckMovementCollision(pillar, &targetPos) > 0)
         return;
 
     // A pillar still sinking into its socket stays where it is.
@@ -533,10 +533,10 @@ static void scVenusLighthousePushPillarAhead(void)
     sySoundPlay(SE_PUSH);
     pillar->speedLimit   = moveRate;
     pillar->acceleration = moveRate;
-    syFieldActorSetMoveTargetFX(pillar, targetPos.x, targetPos.y, targetPos.z);
+    scFieldActorSetMoveTargetFX(pillar, targetPos.x, targetPos.y, targetPos.z);
     leader->speedLimit   = moveRate;
     leader->acceleration = moveRate;
-    syFieldActorSetMoveTargetFX(leader, targetPos.x, targetPos.y, targetPos.z);
+    scFieldActorSetMoveTargetFX(leader, targetPos.x, targetPos.y, targetPos.z);
     fdActorWaitForMove(pillar);
     fdPlayQueuedMusic();
     pillar->x.fixed   = targetPos.x;
@@ -750,7 +750,7 @@ static void scVenusLighthouseLeaveCappedPillarRows(void)
 }
 
 #include "shared/actor_depth.c"
-#include "shared/actor_wait_until_idle.c"
+#include "shared/actor_wait_until_landed.c"
 #include "shared/field_effect_advance.c"
 
 // Isaac drops from above into the first floor's lower room after falling through the hole at the
@@ -862,7 +862,7 @@ static ACTOR *scVenusLighthouseCreateLight(Sint32 x, Sint32 z, const Sint32 *scr
 
     fixedX = toFIXED(x);
     fixedZ = toFIXED(z);
-    effect = syFieldActorCreate(SPRITE_PARTICLE, fixedX, 0, fixedZ);
+    effect = scFieldActorCreate(SPRITE_PARTICLE, fixedX, 0, fixedZ);
     if (effect == NULL)
     {
         return 0;
@@ -909,7 +909,7 @@ static Bool scVenusLighthouseJumpAcrossGap(void)
     direction = FACING_INDEX(leader->facing);
     fdActorStepFrom(&landing, leader, PushedActorDirectionSteps[direction]);
 #endif
-    if (syFieldActorCheckMovementCollision(leader, &landing) != 1
+    if (scFieldActorCheckMovementCollision(leader, &landing) != 1
         && scActorFindAtPos(&landing, leader) == 0)
     {
 #if JUMP_LANDS_ON_CELL_CENTER
@@ -927,7 +927,7 @@ static Bool scVenusLighthouseJumpAcrossGap(void)
         landing.z = leader->z.fixed + step;
 #endif
         if (scActorFindAtPos(&landing, leader) == 0
-            && syFieldActorCheckMovementCollision(leader, &landing) == 0)
+            && scFieldActorCheckMovementCollision(leader, &landing) == 0)
         {
             fdScriptStart();
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
@@ -1224,7 +1224,7 @@ static void scVenusLighthouseThrowBackFromLightning(void)
     }
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, leader->x.part[0].integer, landingQuarterZ << 2);
     fdScriptWait(1);
-    syActorFlagsSet(&fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags, ACTOR_FACES_MOTION);
+    fdActorFlagsSet(&fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags, ACTOR_FACES_MOTION);
     fdScriptWait(20);
     leader->update = (void (*)(ACTOR *))scVenusLighthouseEmitRisingParticles;
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
@@ -1529,9 +1529,9 @@ static void scVenusLighthouseFallThroughFloor(void)
     // velocityY from the BIOS, which outside a BIOS call reads as its last instruction, never 0:
     // the wait always takes its full second, however soon the leader lands.
 #if FIX_FALL_WAIT_NULL_ACTOR
-    scActorWaitUntilIdle(leader);
+    scActorWaitUntilLanded(leader);
 #else
-    scActorWaitUntilIdle(0);
+    scActorWaitUntilLanded(0);
 #endif
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     syImportScriptSetExitRequest(VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM_HOLE);
@@ -1663,7 +1663,7 @@ static void scVenusLighthouseReleaseFallenCarryPillar(ACTOR *pillar)
         pillar->bounce         = 0;
         passageEffect          = scVenusLighthouseCreateBlendedPassageEffect(
             pillar->x.fixed, 0, toFIXED(512), SPRITE_CRATE);
-        scActorWaitUntilIdle(pillar);
+        scActorWaitUntilLanded(pillar);
         pillar->x.fixed = 0;
         pillar->z.fixed = 0;
         fdActorRelease(passageEffect);
@@ -1685,7 +1685,7 @@ static void scVenusLighthouseCarryPillarAcrossGap(void)
     pillar = fdActorGet(ACTOR_FIRST_CARRY_PILLAR);
     if (FIELD_METATILE(pillar->x.fixed) == 8)
     {
-        scActorWaitUntilIdle(pillar);
+        scActorWaitUntilLanded(pillar);
         scVenusLighthouseFixPillarAtDestination(pillar);
     }
     else
@@ -1695,7 +1695,7 @@ static void scVenusLighthouseCarryPillarAcrossGap(void)
     pillar = fdActorGet(ACTOR_FIRST_CARRY_PILLAR + 1);
     if (FIELD_METATILE(pillar->x.fixed) == 7)
     {
-        scActorWaitUntilIdle(pillar);
+        scActorWaitUntilLanded(pillar);
         scVenusLighthouseFixPillarAtDestination(pillar);
     }
     else
@@ -1849,7 +1849,7 @@ static void scVenusLighthouseMoveGatePillar(void)
                 pillar->gravity     = toFIXED(1) / 10;
                 pillar->bounce      = 0;
                 fdMapGridCopyMetatileAttributes(43, 45, 1, 1, column, row);
-                scActorWaitUntilIdle(pillar);
+                scActorWaitUntilLanded(pillar);
                 sySoundPlay(SE_THUMP);
                 pillar->motionFlags = 0;
                 pillar->y.fixed     = -toFIXED(16);
@@ -1977,7 +1977,7 @@ static void scVenusLighthouseMoveSwitchPillar(void)
                                         1,
                                         VenusThirdFloorSockets[socketIndex].x,
                                         VenusThirdFloorSockets[socketIndex].z);
-        scActorWaitUntilIdle(pillar);
+        scActorWaitUntilLanded(pillar);
         sySoundPlay(SE_THUMP);
         pillar->collisionFlags = 0;
         pillar->motionFlags    = 0;
@@ -2078,11 +2078,11 @@ static void scVenusLighthouseLowerFloatingPillars(Sint32 waitTicks)
     {
         sySoundPlay(SE_SETTLE);
     }
-    syFieldActorSetMoveTargetFX(westSupport,
+    scFieldActorSetMoveTargetFX(westSupport,
                                 westSupport->x.fixed,
                                 BalancePlatformHeights[westSupport->timer],
                                 westSupport->z.fixed);
-    syFieldActorSetMoveTargetFX(eastSupport,
+    scFieldActorSetMoveTargetFX(eastSupport,
                                 eastSupport->x.fixed,
                                 BalancePlatformHeights[eastSupport->timer],
                                 eastSupport->z.fixed);
@@ -2149,7 +2149,7 @@ static void scVenusLighthouseStackFloatingPillar(Sint32 pillarId)
     }
 
     fdActorSetSpeed(pillarId, 4);
-    syFieldActorSetMoveTargetFX(pillar, pillar->x.fixed, supportHeight, pillar->z.fixed);
+    scFieldActorSetMoveTargetFX(pillar, pillar->x.fixed, supportHeight, pillar->z.fixed);
     fdActorWaitForMoveById(pillarId);
     sySoundPlay(SE_THUMP);
     scFieldEffectSpawnNineRadialEffects(pillarId);
@@ -2202,7 +2202,7 @@ static void scVenusLighthouseCarryFloatingPillar(void)
         if (column == 13 && (row = FIELD_METATILE(pillar->z.fixed)) == 7
             && !gmFlagGet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex))
         {
-            scActorWaitUntilIdle(pillar);
+            scActorWaitUntilLanded(pillar);
             gmFlagSet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex);
             pillar->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
             pillar->collisionFlags  = 0;
@@ -2224,7 +2224,7 @@ static void scVenusLighthouseCarryFloatingPillar(void)
                 secondPassageEffect = scVenusLighthouseCreateBlendedPassageEffect(
                     pillar->x.fixed, 0, toFIXED(240), SPRITE_CAPPED_PILLAR);
             }
-            scActorWaitUntilIdle(pillar);
+            scActorWaitUntilLanded(pillar);
             fdActorSetPos(pillarIndex + ACTOR_FIRST_FLOATING_PILLAR, 0, 0);
             fdActorRelease(firstPassageEffect);
             fdActorRelease(secondPassageEffect);
@@ -2544,7 +2544,7 @@ static void scVenusLighthouseMoveSocketPillar(void)
                                         1,
                                         VenusFourthFloorSockets[socketIndex].x,
                                         VenusFourthFloorSockets[socketIndex].z);
-        scActorWaitUntilIdle(pillar);
+        scActorWaitUntilLanded(pillar);
         sySoundPlay(SE_THUMP);
         pillar->collisionFlags = 0;
         pillar->motionFlags    = 0;
@@ -2644,7 +2644,7 @@ static void scVenusLighthouseEnterRisingPassage(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 520, 712);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 10);
     (void)scVenusLighthouseCreateBlendedPassageEffect(toFIXED(520), 0, toFIXED(784), SPRITE_CRATE);
-    syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
+    scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
     fdScriptWait(60);
     syImportScriptSetExitRequest(
         VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES_RISING);
@@ -3055,7 +3055,7 @@ Sint32 scInit(void)
                 if (gmFlagGet(FLAG_KEEP_PARTY_POSITION))
                 {
                     scVenusLighthouseLowerFloatingPillars(0);
-                    scActorWaitUntilIdle(fdActorGet(ACTOR_PARTY_LEADER));
+                    scActorWaitUntilLanded(fdActorGet(ACTOR_PARTY_LEADER));
                     for (pillarIndex = 0; pillarIndex <= 3; pillarIndex++)
                     {
                         actor  = fdActorGet(pillarIndex + ACTOR_FIRST_FLOATING_PILLAR);
@@ -3294,7 +3294,7 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
     nextPos.x  = actor->x.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
     nextPos.y  = actor->y.fixed;
     nextPos.z  = actor->z.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z * 3, 15);
-    collision  = syFieldActorCheckMovementCollision(actor, &nextPos);
+    collision  = scFieldActorCheckMovementCollision(actor, &nextPos);
     framePhase = TickCount & 4;
     if (framePhase == 0)
     {
@@ -3314,7 +3314,7 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
     if (collision < 0)
     {
         fdActorSetAttachedEffect(actorId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        syFieldActorSetMoveTargetFX(
+        scFieldActorSetMoveTargetFX(
             actor, actor->x.fixed, actor->y.fixed, actor->z.fixed + toFIXED(8));
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
         fdActorWaitForMove(actor);
@@ -3329,7 +3329,7 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
     nextPos.x = actor->x.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x, 19);
     nextPos.y = actor->y.fixed;
     nextPos.z = actor->z.fixed + VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z, 19);
-    collision = syFieldActorCheckMovementCollision(actor, &nextPos);
+    collision = scFieldActorCheckMovementCollision(actor, &nextPos);
     if (collision > 0)
     {
         return;
@@ -3339,7 +3339,7 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
     nextPos.y = actor->y.fixed;
     nextPos.z =
         actor->z.fixed + direction->z * (toFIXED(57) / 10) - direction->x * (toFIXED(57) / 10);
-    collision = syFieldActorCheckMovementCollision(actor, &nextPos);
+    collision = scFieldActorCheckMovementCollision(actor, &nextPos);
     if (collision > 0)
     {
         actor->x.fixed += VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z * 3, 15);
@@ -3349,7 +3349,7 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
     nextPos.x = (direction->x + direction->z) * (toFIXED(57) / 10) + actor->x.fixed;
     nextPos.y = actor->y.fixed;
     nextPos.z = (direction->x + direction->z) * (toFIXED(57) / 10) + actor->z.fixed;
-    collision = syFieldActorCheckMovementCollision(actor, &nextPos);
+    collision = scFieldActorCheckMovementCollision(actor, &nextPos);
     if (collision > 0)
     {
         actor->x.fixed -= VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z * 3, 15);

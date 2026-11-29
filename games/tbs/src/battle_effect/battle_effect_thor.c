@@ -1,7 +1,9 @@
 // The Thor summon. Part of battle_effect.c.
 
-#define THOR_OPENING_TICKS              170 // ticks of the ring, triangle and beam
-#define THOR_STORM_TICKS                192 // ticks of the pillar, Thor and his bolts
+// Ticks of the ring, triangle and beam.
+#define THOR_OPENING_TICKS              170
+// Ticks of the pillar, Thor and his bolts.
+#define THOR_STORM_TICKS                192
 // The opening's beam of light, and the storm's bolts.
 #define THOR_BEAM_TICK                  151
 #define THOR_BOLTS_TICK                 80
@@ -77,8 +79,10 @@
 #define THOR_PILLAR_INTERVAL            128
 #define THOR_PILLAR_TICK                8
 
-#define THOR_BOLTS                      30 // violet bolts, one each 2 ticks on from THOR_BOLTS_TICK
-#define THOR_FLASHES                    6  // the canvas flashes, one each 8 ticks from then
+// Violet bolts, one each 2 ticks on from THOR_BOLTS_TICK.
+#define THOR_BOLTS                      30
+// The canvas flashes, one each 8 ticks from then.
+#define THOR_FLASHES                    6
 // The level each flash fills the canvas to.
 #define THOR_BOLT_FLASH_LEVEL           16
 

@@ -22,7 +22,6 @@ FIXED fdTerrainGetFlatHeight(const Uint8 *heightBytes, Sint32 pixelX, Sint32 pix
         const Sint8 *samples = (const Sint8 *)heightBytes;                                         \
         Sint32       startHeight;                                                                  \
         Sint32       heightDelta;                                                                  \
-                                                                                                   \
         startHeight = CURVE_HEIGHT_FIXED(samples[0]);                                              \
         heightDelta = (CURVE_HEIGHT_FIXED(samples[1]) - startHeight) * (along);                    \
         return startHeight + heightDelta / CURVE_FULL_STEPS;                                       \

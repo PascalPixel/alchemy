@@ -1,7 +1,9 @@
 // Growth, Punji, Vine and Thorn. Part of battle_effect.c.
 
-#define GROWTH_FLARES                         512 // impact flares in PARTICLES
-#define THORN_FLARES                          64  // impact flares in PARTICLES for the thorns
+// Impact flares in PARTICLES.
+#define GROWTH_FLARES                         512
+// Impact flares in PARTICLES for the thorns.
+#define THORN_FLARES                          64
 // The ticks an impact flare lasts: its seven pictures, two ticks each.
 #define GROWTH_FLARE_TICKS                    14
 // The columns set out, of which GrowthColumnCounts picks how many grow.
@@ -273,10 +275,8 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
 #define VINE_COLUMNS        16 // columns that rise
 #define VINE_TICKS          70
-// The tick the vines reach the targets, which flash.
-#define VINE_REACH_TICK     32
-// GreenVineSheet: five 32 by 32 pictures of a vine, drawn in turn.
-#define GREEN_VINE_WIDTH    32
+#define VINE_REACH_TICK     32 // The tick the vines reach the targets, which flash
+#define GREEN_VINE_WIDTH    32 // GreenVineSheet: five 32 by 32 pictures of a vine, drawn in turn
 #define GREEN_VINE_HEIGHT   32
 #define GREEN_VINE_PICTURES 5
 

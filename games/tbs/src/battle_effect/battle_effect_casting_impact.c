@@ -55,23 +55,21 @@ static inline void btCastingImpactEndPrelude(BATTLE_EFFECT_STATE *state, void *c
 // UNUSED_ and for the effect they hand off to.
 typedef enum CASTING_IMPACT
 {
-    CASTING_IMPACT_BANE = 0,      // smoke
-    CASTING_IMPACT_SMOG,          // smoke
-    CASTING_IMPACT_MIST,          // smoke
-    CASTING_IMPACT_FEVER,         // smoke
-    CASTING_IMPACT_FLINT,         // nothing
-    CASTING_IMPACT_SCORCH,        // flash bursts rise from the target
-    CASTING_IMPACT_SQUALL,        // two bolts strike among glints
-    CASTING_IMPACT_SAP,           // motes fly back to the caster
-    CASTING_IMPACT_TERRA_STRIKE,  // a rock spire grows and sinks
-    CASTING_IMPACT_POISON_CLOUD,  // smoke
-    CASTING_IMPACT_DEADLY_POISON, // smoke
-    // also Death Size; the reaper swings its scythe
-    CASTING_IMPACT_MORTAL_DANGER,
-    CASTING_IMPACT_BAD_OMEN,     // skulls rise from the target
-    CASTING_IMPACT_LIFE_NOURISH, // motes fly back to the caster
-    // a blue flame column falls onto the target
-    CASTING_IMPACT_AQUA_SOCK,
+    CASTING_IMPACT_BANE = 0,            // smoke
+    CASTING_IMPACT_SMOG,                // smoke
+    CASTING_IMPACT_MIST,                // smoke
+    CASTING_IMPACT_FEVER,               // smoke
+    CASTING_IMPACT_FLINT,               // nothing
+    CASTING_IMPACT_SCORCH,              // flash bursts rise from the target
+    CASTING_IMPACT_SQUALL,              // two bolts strike among glints
+    CASTING_IMPACT_SAP,                 // motes fly back to the caster
+    CASTING_IMPACT_TERRA_STRIKE,        // a rock spire grows and sinks
+    CASTING_IMPACT_POISON_CLOUD,        // smoke
+    CASTING_IMPACT_DEADLY_POISON,       // smoke
+    CASTING_IMPACT_MORTAL_DANGER,       // also Death Size; the reaper swings its scythe
+    CASTING_IMPACT_BAD_OMEN,            // skulls rise from the target
+    CASTING_IMPACT_LIFE_NOURISH,        // motes fly back to the caster
+    CASTING_IMPACT_AQUA_SOCK,           // a blue flame column falls onto the target
     CASTING_IMPACT_UNUSED_ICE_CHIPS,    // hands off
     CASTING_IMPACT_FROST_BITE,          // ice chips converge on the target
     CASTING_IMPACT_UNUSED_GATHERING,    // hands off
@@ -103,8 +101,10 @@ typedef enum CASTING_IMPACT
 #define CASTING_IMPACT_DJINNI_WIDTH    20
 #define CASTING_IMPACT_DJINNI_HEIGHT   40
 #define CASTING_IMPACT_DJINNI_PICTURE  (GLINT_SET_BYTES + 6 * PICTURE_BYTES(FLASH_BURST))
-#define CASTING_IMPACT_GATHER_TICKS    32 // ticks the sparks gather
-#define CASTING_IMPACT_SPARKS          64 // sparks in state->particles
+// Ticks the sparks gather.
+#define CASTING_IMPACT_GATHER_TICKS    32
+// Sparks in state->particles.
+#define CASTING_IMPACT_SPARKS          64
 // How far either side of the caster the gathering sparks' depth is clamped.
 #define CASTING_IMPACT_SPARK_DEPTH     60
 // A spark scattered over the target lives this long at the least, counted down two a tick (the draw

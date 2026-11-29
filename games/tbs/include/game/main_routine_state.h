@@ -61,11 +61,14 @@ typedef struct PARTY_HOLDINGS
 {
     // The summons the party can call, bit n for summon n: the DJINN_RECOVERY_TABLE's summonMask.
     Uint32 summonMask;
-    Uint32 coins; // 0 to COIN_MAX (gmPartyAdjustCoins)
+    // 0 to COIN_MAX (gmPartyAdjustCoins).
+    Uint32 coins;
     // The party's Djinn recovery list (DJINN_RECOVERY_LIST), read through gmDjinnGetRecoveryTable.
     Uint8  djinnRecovery[260];
-    Sint32 shopCredit; // spent on a Game Ticket
-    Sint8  shopGifts;  // indexes the Game Ticket's credit cost
+    // Spent on a Game Ticket.
+    Sint32 shopCredit;
+    // Indexes the Game Ticket's credit cost.
+    Sint8  shopGifts;
     // The spring game's prize weights, three prizes to each of 4, 8, 16, 32 and 64 on a new game.
     Sint8  prizeWeights[15];
     // Lucky Wheels: 0 to 7 the prize categories won, ended by -1 (-2 once awarded); 8 on the last
@@ -81,7 +84,8 @@ typedef struct MAIN_ROUTINE_STATE
     // gmBuildStampGetTime's value when the game was last saved; its low half goes into the file's
     // summary.
     Uint32         buildStamp;
-    Uint32         playTime; // ticks, copied from PlayTimeTicks when saving
+    // Ticks, copied from PlayTimeTicks when saving.
+    Uint32         playTime;
     Uint8          unused[4];
     PARTY_HOLDINGS holdings;
     Uint8          unusedAfterPrizes[132];
@@ -93,92 +97,126 @@ typedef struct MAIN_ROUTINE_STATE
     // The restart point, usually the last Sanctum: read after a defeat with no defeat destination,
     // and by the File Screen.
     Sint16         restartScene;
-    Sint16         restartEntrance; // the restart point's entrance
+    // The restart point's entrance.
+    Sint16         restartEntrance;
     // The return point: the scene that was running when a battle or minigame started, where
     // gmReturnFromMode returns unless an after-battle destination is set.
     Sint16         returnScene;
-    Sint16         returnEntrance; // the return point's entrance
-    Sint16         area;           // the current scene's area; a new one resets its flags
+    // The return point's entrance.
+    Sint16         returnEntrance;
+    // The current scene's area; a new one resets its flags.
+    Sint16         area;
     // The after-battle destination, -1 for none: read by gmReturnFromMode when the party was not
     // defeated, before the return point (a minigame's return reads it too), and cleared as each
     // scene starts.
     Sint16         afterBattleScene;
-    Sint16         afterBattleEntrance; // its entrance; -1 for none
+    // Its entrance; -1 for none.
+    Sint16         afterBattleEntrance;
     // The defeat destination, -1 for none: read by gmReturnFromMode after a defeat, before the
     // restart point.
     Sint16         defeatScene;
-    Sint16         defeatEntrance; // its entrance; -1 for none
-    // the battle background chosen for the scene or battle environment
+    // Its entrance; -1 for none.
+    Sint16         defeatEntrance;
+    // The battle background chosen for the scene or battle environment.
     Sint16         battleBg;
     Uint8          unusedAfterBg[2];
     // The scene's map (SCENE.mapIndex); the World Map's is MAP_INDEX_WORLD.
     Sint16         mapId;
-    FIXED          x;                // 16.16 fixed-point pixels
-    FIXED          y;                // 16.16 fixed-point pixels
-    FIXED          z;                // 16.16 fixed-point pixels
-    Uint32         heading;          // 1/65536 turns
-    Uint16         layer;            // the leader's layer, kept with its position
-    Sint16         battleMusic;      // the battle music chosen for the encounter
-    Sint16         sceneMusic;       // the current scene's field music
-    Uint8          movementMode;     // 1 while the leader is climbing, 0 otherwise
-    Sint32         leaderActorId;    // the leader: its unit and its actor
-    Uint8          party[8];         // the party in order
+    // 16.16 fixed-point pixels.
+    FIXED          x;
+    // 16.16 fixed-point pixels.
+    FIXED          y;
+    // 16.16 fixed-point pixels.
+    FIXED          z;
+    // 1/65536 turns.
+    Uint32         heading;
+    // The leader's layer, kept with its position.
+    Uint16         layer;
+    // The battle music chosen for the encounter.
+    Sint16         battleMusic;
+    // The current scene's field music.
+    Sint16         sceneMusic;
+    // 1 while the leader is climbing, 0 otherwise.
+    Uint8          movementMode;
+    // The leader: its unit and its actor.
+    Sint32         leaderActorId;
+    // The party in order.
+    Uint8          party[8];
     Uint8          unusedAfterParty[5];
-    Uint8          windowHue;        // the "Window color" setting, 0 to 23
-    Uint8          windowBrightness; // the "Window brightness" setting, 0 to 14
+    // The "Window color" setting, 0 to 23.
+    Uint8          windowHue;
+    // The "Window brightness" setting, 0 to 14.
+    Uint8          windowBrightness;
     Uint8          unusedAfterBrightness[3];
     // The voice sound option: 1, as on a new game, plays each speaker's voice sound as their
     // message types (fdSpeakerGetVoice).
     Uint8          speech;
-    Uint8          unusedAfterSpeech; // 1 on a new game; nothing reads it
-    Uint8          msgSpeed;          // 0 to 2; 1 on a new game
+    // 1 on a new game; nothing reads it.
+    Uint8          unusedAfterSpeech;
+    // 0 to 2; 1 on a new game.
+    Uint8          msgSpeed;
     Uint8          unusedAfterMsgSpeed[2];
     // Set on saving at the end of the game, marking the file cleared: its data can be sent. Copied
     // to the file's summary as sendFlag.
     Uint8          sendFlag;
     // The buttons for each field command, as KEY_ masks; read with PerPush except dashKeys, held.
-    Uint16         aKeys;      // examine; KEY_A
+
+    // Examine; KEY_A.
+    Uint16         aKeys;
     Uint16         bKeys;
-    Uint16         selectKeys; // the menu; KEY_SELECT
+    // The menu; KEY_SELECT.
+    Uint16         selectKeys;
     Uint16         startKeys;
     Uint16         firstShortcutKeys;
     Uint16         secondShortcutKeys;
     Uint16         dashKeys;
-    Sint16         returnMusic; // music playing when the field left; -1 for none
+    // Music playing when the field left; -1 for none.
+    Sint16         returnMusic;
     // The shortcuts' assignments. bits: 15..14 kind (0 Psynergy, 1 an item) | 13..0 which one.
     Uint16         firstShortcut;
     Uint16         secondShortcut;
-    Uint8          perspectiveMap;   // set to 1 on the world map
+    // Set to 1 on the world map.
+    Uint8          perspectiveMap;
     Uint8          unusedAfterPerspective[5];
-    Uint8          idleSleepEnabled; // the option, saved from IdleSleepEnabled
-    Uint8          battleType;       // an BATTLE_TYPE
+    // The option, saved from IdleSleepEnabled.
+    Uint8          idleSleepEnabled;
+    // An BATTLE_TYPE.
+    Uint8          battleType;
     // Hazardous ground (the Lamakan Desert's heat): when hazardSteps reaches hazardLimit the party
-    // takes hazardDamage and the count starts again. pixels walked on hazard metatiles, or ticks,
-    // by hazardMode
+    // takes hazardDamage and the count starts again. Pixels walked on hazard metatiles, or ticks,
+    // by hazardMode.
     Sint16         hazardLimit;
-    Sint16         hazardMode; // an HAZARD_MODE
+    // An HAZARD_MODE.
+    Sint16         hazardMode;
     // bits: 8 the amount is a percentage of maximum HP | 7..0 the amount
     Sint16         hazardDamage;
-    Sint16         hazardSteps; // reset on entering a new area
+    // Reset on entering a new area.
+    Sint16         hazardSteps;
     // The Djinni battle pending (DJINNI_BATTLE_SCRIPT_FIRST plus its number, flags in bits 15 to
     // 11), resolved on returning to the field.
     Sint16         pendingDjinni;
-    Sint16         modeResult;     // the last battle's result; -1 for a defeat
-    Sint32         encounterSteps; // the encounter count, reset with a new area
-    // given on returning to the field if the party has room
+    // The last battle's result; -1 for a defeat.
+    Sint16         modeResult;
+    // The encounter count, reset with a new area.
+    Sint32         encounterSteps;
+    // Given on returning to the field if the party has room.
     Uint16         pendingItem;
-    // the current scene's variant from its row in ScenesWork
+    // The current scene's variant from its row in ScenesWork.
     Sint16         sceneType;
     // Where Retreat goes: the scene and entrance the party came into the area by.
     Sint16         retreatScene;
     Sint16         retreatEntrance;
-    FIXED          avoidDistance; // distance left of Avoid, 16.16 pixels; 0 when off
-    Sint8          avoidByItem;   // Avoid came from an item (the Sacred Feather)
+    // Distance left of Avoid, 16.16 pixels; 0 when off.
+    FIXED          avoidDistance;
+    // Avoid came from an item (the Sacred Feather).
+    Sint8          avoidByItem;
     // Halt: the stopped actor's sprite colour mode, which Halt flickers and puts back when the
     // actor resumes.
     Sint8          haltedColorMode;
-    Sint16         haltedActor; // Halt: the stopped actor; -1 for none
-    Sint16         cloaked;     // 1 under Cloak, which prevents battles
+    // Halt: the stopped actor; -1 for none.
+    Sint16         haltedActor;
+    // 1 under Cloak, which prevents battles.
+    Sint16         cloaked;
     // Halt: the stopped actor's per-tick update, put back when it resumes.
     Uint32         haltedUpdate;
     Uint8          unusedAfterHalt[80];
@@ -186,7 +224,8 @@ typedef struct MAIN_ROUTINE_STATE
     // on choosing a monster battle; the others not named by the game.
     Uint16         linkTallies[8];
     Uint8          unusedAfterTallies[4];
-    Uint32         startStamp; // gmBuildStampGetTime's value at a new game
+    // gmBuildStampGetTime's value at a new game.
+    Uint32         startStamp;
     Uint8          unusedAfterStartStamp[4];
 } MAIN_ROUTINE_STATE;
 

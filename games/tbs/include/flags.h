@@ -29,7 +29,8 @@
 // their own working, shared with the scenes that set or test them, rather than the story's
 // progress.
 #define FLAG_SYSTEM_FIRST                                     0x100
-#define FLAG_SYSTEM_LAST                                      0x1ff // the last of the 256 system flags
+// The last of the 256 system flags.
+#define FLAG_SYSTEM_LAST                                      0x1ff
 // The next scene change is silent: the scene loader clears it in place of playing
 // SE_STOP_ACTION_SE, once. The world map sets it after its lighthouse transition.
 #define FLAG_SKIP_SCENE_CHANGE_SOUND                          0x101
@@ -65,7 +66,8 @@
 #define FLAG_KEEP_MUSIC_ONCE                                  0x11a
 // As FLAG_KEEP_MUSIC_ONCE, for as long as it is set.
 #define FLAG_KEEP_MUSIC_HELD                                  0x11b
-#define FLAG_WORLD_MAP_LEFT                                   0x11c // the current scene is not the World Map
+// The current scene is not the World Map.
+#define FLAG_WORLD_MAP_LEFT                                   0x11c
 // The leader left through an EXIT_STYLE_STAIRS_UP exit; the next scene plays the leader's arrival
 // (fdEntrancePlayArrival), unless its setup clears this first.
 #define FLAG_ARRIVAL_STAIRS_UP                                0x120
@@ -97,19 +99,22 @@
 // Set before the party acts on the field; still set afterwards, nothing came of it and the game
 // says so. A script that acts clears it.
 #define FLAG_NOTHING_HAPPENS                                  0x142
-#define FLAG_ITEM_USED_UP                                     0x143 // the item just used is removed afterwards
+// The item just used is removed afterwards.
+#define FLAG_ITEM_USED_UP                                     0x143
 // Retreat is blocked, whether cast or used from an item, and the game says "It doesn't work here."
 // Cleared on every normal scene entry (not a return keeping the party's position); the scenes that
 // forbid Retreat set it.
 #define FLAG_RETREAT_BLOCKED                                  0x144
-#define FLAG_PSYNERGY_FROM_ITEM                               0x145 // the Psynergy comes from an item
+// The Psynergy comes from an item.
+#define FLAG_PSYNERGY_FROM_ITEM                               0x145
 // No random encounters while set (fdEncounterCountStepsAndSelectFormation), unless
 // FLAG_IGNORE_ENCOUNTER_CHECKS is set; debug entrances set it.
 #define FLAG_NO_ENCOUNTERS                                    0x160
 // No random battles until the party enters another area: Venus Lighthouse sets it on its Reveal
 // path, the world map's debug entrance too, and gmArrive clears it with a new area.
 #define FLAG_NO_ENCOUNTERS_IN_AREA                            0x161
-#define FLAG_DEBUG_BATTLE                                     0x162 // set before every debug battle
+// Set before every debug battle.
+#define FLAG_DEBUG_BATTLE                                     0x162
 // In debug mode, steps on the field are not processed (fdModeRun) and the world map's places do not
 // react to the leader; debug entrances set it.
 #define FLAG_DEBUG_STEPS_OFF                                  0x163
@@ -119,7 +124,8 @@
 // menu (btAutoBattleBuildActions). The debug battle menu sets it, and clears it again for its
 // chooser.
 #define FLAG_AUTO_BATTLE                                      0x16a
-#define FLAG_CHOOSING_COMMANDS                                0x16b // set while the commands are chosen
+// Set while the commands are chosen.
+#define FLAG_CHOOSING_COMMANDS                                0x16b
 // The next battle is a link battle (btRun); the Battle Arena sets it, and every normal scene entry
 // (not a return keeping the party's position) clears it.
 #define FLAG_LINK_BATTLE                                      0x16c
@@ -178,12 +184,14 @@
 // A scene's own flags, cleared on every ordinary entry (gmArrive): puzzles reset when the party
 // walks back in.
 #define FLAG_SCENE_TEMP_FIRST                                 0x200
-#define FLAG_SCENE_TEMP_LAST                                  0x2ff // the last of the scene's 256 flags
+// The last of the scene's 256 flags.
+#define FLAG_SCENE_TEMP_LAST                                  0x2ff
 // An area's flags, kept while the party moves between the scenes of one area and cleared when it
 // enters another. Each area uses the numbers for its own, so the scenes name them; the next two are
 // the Battle Arena's.
 #define FLAG_AREA_TEMP_FIRST                                  0x300
-#define FLAG_AREA_TEMP_LAST                                   0x3ff // the last of the area's 256 flags
+// The last of the area's 256 flags.
+#define FLAG_AREA_TEMP_LAST                                   0x3ff
 // Byte flags, read and written eight at a time. The party members the linked opponent sent.
 #define FLAG_LINK_PARTY_COUNT                                 0x3f0
 // Monster Battles won in a row, added to the monsters' level; -1 after the series ends.

@@ -22,11 +22,11 @@ typedef enum LIST_SORT
     LIST_SORT_EQUIPPED_THEN_ITEMS     = 0,
     // The equipped items, the other equipment, then the rest (MenuListOrderEquippedThenEquipment).
     LIST_SORT_EQUIPPED_THEN_EQUIPMENT = 1,
-    LIST_SORT_EQUIPMENT_FIRST =
-        2, // MenuListOrderEquipmentFirst
-           // The items that are not equipment first (MenuListOrderItemsFirst).
-    LIST_SORT_ITEMS_FIRST = 3,
-    LIST_SORT_COUNT       = 4
+    // MenuListOrderEquipmentFirst.
+    LIST_SORT_EQUIPMENT_FIRST         = 2,
+    // The items that are not equipment first (MenuListOrderItemsFirst).
+    LIST_SORT_ITEMS_FIRST             = 3,
+    LIST_SORT_COUNT                   = 4
 } LIST_SORT;
 
 // The rows a page of the item and Psynergy lists shows.
@@ -52,6 +52,7 @@ extern Sint8       MenuTopEntryPositionByCommand[];
 // `L`, before a level in the file list (screens_save.c).
 extern const Uint8 StatusMenuLevelLetterString[];
 void               mnHideEntryIcons(void);
+struct ABILITY_DEFINITION;
 
 struct WINDOW;
 struct WINDOW_SPR;
@@ -200,13 +201,14 @@ void mnEndingImageStart(void);
 // the heap (the fill word marks the second block's tiles), and queues the resource's 128-colour
 // palette. Then it copies the map at position into the tilemap (CopyScrollMap), flips the block and
 // restarts the fade-in counter.
-void mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos);
+void   mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos);
 // Sets the row the ending's scrolling image moves to, in pixels from its top, at most
 // EndingImageSpeed a tick.
-void mnEndingImageSetTargetRow(Uint16 row);
+void   mnEndingImageSetTargetRow(Uint16 row);
 // Waits, for at most 300 ticks, until the scroll reaches its row.
-void mnEndingImageWaitForScroll(void);
+void   mnEndingImageWaitForScroll(void);
 // Moves the top strip's eight sprites to y 120 when enable is set, and to y 0 otherwise.
-void mnEndingImageLowerTopStrip(Sint32 enable);
+void   mnEndingImageLowerTopStrip(Sint32 enable);
+Sint32 mnBattleClassifyEntryKind(const struct ABILITY_DEFINITION *entry);
 
 #endif

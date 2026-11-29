@@ -195,12 +195,12 @@ void scShamanVillageCaveDropPillarIntoGap(Sint32 id)
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     while (ticks != 0)
     {
-        syWait(1);
+        sySynch(1);
         if (actor->velocityY == 0)
             break;
         ticks--;
     }
-    syWait(10);
+    sySynch(10);
     fdActorSetSpriteFlags(actor, 0);
     actor->motionFlags = 0;
 }
@@ -276,7 +276,7 @@ void scShamanVillageCaveEddyFlees(void)
         if (fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_CAVE_EDDY_CORNERED) != 0)
             return;
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scFieldActorJump(ACTOR_EDDY, 4, 20);
         fdActorSetDestinationOffset(ACTOR_EDDY, 0, 32);
         scFieldActorWaitForMoveById(ACTOR_EDDY);
@@ -287,19 +287,19 @@ void scShamanVillageCaveEddyFlees(void)
         scFieldActorWaitForMoveById(ACTOR_EDDY);
         scFieldActorJump(ACTOR_EDDY, 4, 20);
         fdActorSetAttachedEffect(ACTOR_EDDY, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorGetById(ACTOR_EDDY)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorWalkBy(ACTOR_EDDY, 8, 0);
         scFieldActorWaitForMoveById(ACTOR_EDDY);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorShowEmote(ACTOR_EDDY, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdScriptEnd();
         fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_CAVE_EDDY_CORNERED);
         return;
     }
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     dz *= 32;
     scFieldActorJump(ACTOR_EDDY, 4, 20);
     fdActorSetDestinationOffset(ACTOR_EDDY, 0, dz);
@@ -381,7 +381,7 @@ void scShamanVillageCaveTakeGoldenShirt(void)
     Sint32 result;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     result = Value3((Sint32 (*)())fdScriptPickUpItem, ACTOR_GOLDEN_SHIRT, ITEM_GOLDEN_SHIRT, -1);
     if (result == 0)
         fdScriptClearFlag(FLAG_SHAMAN_VILLAGE_CAVE_GOLDEN_SHIRT_LEFT);
@@ -423,26 +423,26 @@ void scShamanVillageCaveMeetGladiators(void)
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_ISAAC)) == 0)
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_CAVE_FOUND_BY_GLADIATORS);
-    syFieldScriptSetMessageId((Sint32)MsgIFoundName);
+    scFieldScriptSetMessageId((Sint32)MsgIFoundName);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_STAND);
     // "I found Isaac!"
-    syFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 1);
+    scFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 1);
     fdActorWalkToAndWait(ACTOR_FELIX, 200, 221);
     fdActorRunRepeatedMotion(ACTOR_FELIX, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorWalkBy(ACTOR_FELIX, -16, 8);
     scFieldActorLaunchFromLeader(ACTOR_ISAAC, 0, 0, FACING_NORTH);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 8, 16, FACING_NORTH);
     scFieldActorWaitForMoveById(ACTOR_ISAAC);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
@@ -451,10 +451,10 @@ void scShamanVillageCaveMeetGladiators(void)
     angle = FACING_SOUTH;
     fdActorSetPosAndFacing(ACTOR_SATRAGE, toFIXED(199), toFIXED(130), angle);
     fdActorWalkTo(ACTOR_SATRAGE, 231, 199);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetPosAndFacing(ACTOR_AZART, toFIXED(199), toFIXED(130), angle);
     fdActorWalkTo(ACTOR_AZART, 220, 191);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetPosAndFacing(ACTOR_NAVAMPA, toFIXED(199), toFIXED(130), angle);
     fdActorWalkTo(ACTOR_NAVAMPA, 204, 191);
     fdCameraMoveTo(199, CAMERA_KEEP, 225, 1);
@@ -467,79 +467,79 @@ void scShamanVillageCaveMeetGladiators(void)
     fdActorFaceDirectionAndWait(ACTOR_NAVAMPA, FACING_SOUTH_SOUTHWEST);
     fdActorRunRepeatedMotion(ACTOR_NAVAMPA, 2);
     // "We've been looking for you, Isaac!"
-    syFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Who are you guys?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorShowEmote(ACTOR_SATRAGE, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "The name's Satrage. You took me out in the last round at Colosso."
-    syFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_AZART, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "And I'm Azart!"
-    syFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
     fdActorShowEmote(ACTOR_NAVAMPA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "And don't forget Navampa!"
-    syFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHEAST);
     fdActorSetAnimationAndWait(ACTOR_ISAAC, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Oh. It's you guys."
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_SATRAGE, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Is that any way to say hello to some old friends?"
-    syFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
     fdActorFaceEachOther(ACTOR_KRADEN, ACTOR_FELIX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What's your problem?"
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 5);
     fdActorShowEmote(ACTOR_AZART, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "We want to talk to you about your fighting style at Colosso."
-    syFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTHEAST);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_NAVAMPA, ANIM_SHAKE_HEAD);
     // "Yeah. And we think you shouldn't have won, Isaac. We think you..."
-    syFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "It sounds like you resent the fact that Isaac beat you..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorSetAnimation(ACTOR_NAVAMPA, ANIM_SHAKE_HEAD);
     fdActorSetAnimation(ACTOR_SATRAGE, ANIM_SHAKE_HEAD);
     fdActorSetAnimationAndWait(ACTOR_AZART, ANIM_SHAKE_HEAD);
     // "We've just been thinking about it, and there's no way that Isaac..."
-    syFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Right. So you think I cheated just because I used my Pynergy..."
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 5);
     fdActorFaceEachOther(ACTOR_AZART, ACTOR_NAVAMPA, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_AZART, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "I don't know how you did it. I'm just sayin' I think you cheated is..."
-    syFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
     fdActorFaceDirection(ACTOR_AZART, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_NAVAMPA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTHEAST);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "Ah, but Psynergy is a warrior's skill, every bit as much as your..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_NAVAMPA, ANIM_SHAKE_HEAD);
     // "You're not listening, are you, old man? That fight was fixed, and..."
-    syFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     fdActorSetDestinationOffset(ACTOR_AZART, -16, 24);
     fdActorSetDestinationOffset(ACTOR_NAVAMPA, -16, 24);
     fdActorSetDestinationOffset(ACTOR_SATRAGE, -16, 24);
     scFieldActorWaitForMoveById(ACTOR_SATRAGE);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-    syFieldScriptSetAfterBattleDestination(SCENE_SHAMAN_VILLAGE_CAVE,
+    scFieldScriptSetAfterBattleDestination(SCENE_SHAMAN_VILLAGE_CAVE,
                                            ENTRANCE_AFTER_BEATING_GLADIATORS);
     fdScriptSetDefeatDestination(SCENE_SHAMAN_VILLAGE_CAVE, ENTRANCE_AFTER_LOSING_TO_GLADIATORS);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
@@ -550,9 +550,9 @@ void scShamanVillageCaveMeetGladiators(void)
 void scShamanVillageCaveFightGladiators(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-    syFieldScriptSetAfterBattleDestination(SCENE_SHAMAN_VILLAGE_CAVE,
+    scFieldScriptSetAfterBattleDestination(SCENE_SHAMAN_VILLAGE_CAVE,
                                            ENTRANCE_AFTER_BEATING_GLADIATORS);
     fdScriptSetDefeatDestination(SCENE_SHAMAN_VILLAGE_CAVE, ENTRANCE_AFTER_LOSING_TO_GLADIATORS);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
@@ -563,9 +563,9 @@ void scShamanVillageCaveFightGladiators(void)
 void scShamanVillageCaveLoseToGladiators(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(199, CAMERA_KEEP, 273, 0);
-    syFieldScriptSetMessageId((Sint32)MsgHeyTheseGuys);
+    scFieldScriptSetMessageId((Sint32)MsgHeyTheseGuys);
     fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(184), toFIXED(229), FACING_NORTHWEST);
     fdActorSetPosAndFacing(ACTOR_ISAAC, toFIXED(200), toFIXED(221), FACING_NORTHWEST);
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(218), toFIXED(320), FACING_NORTH);
@@ -574,18 +574,18 @@ void scShamanVillageCaveLoseToGladiators(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorRunRepeatedMotion(ACTOR_NAVAMPA, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorShowEmote(ACTOR_NAVAMPA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Hey, these guys aren't very strong at all!"
-    syFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     fdActorShowEmote(ACTOR_SATRAGE, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Ha! We were right! They were cheating at Colosso!"
     fdScriptOpenMessage(ACTOR_SATRAGE, 0);
-    if (syScriptYesNoAsk(1) == 0)
+    if (scScriptYesNoAsk(1) == 0)
     {
         mnMessageCloseFinishedWindows();
         // Yes: "I knew it!"
-        syFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
         FieldStateWork->msg++;
     }
     else
@@ -593,20 +593,20 @@ void scShamanVillageCaveLoseToGladiators(void)
         mnMessageCloseFinishedWindows();
         FieldStateWork->msg++;
         // No: "It takes a lot to reach the finals at Colosso... A lot more..."
-        syFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
     }
     fdActorSetAnimationAndWait(ACTOR_NAVAMPA, ANIM_SHAKE_HEAD);
     // "You look like you've got business in here, but there's no way you're..."
-    syFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_SATRAGE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Give it up! We're staying here. We've got our eyes peeled, and..."
-    syFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
     fdCameraSetSpeed(0.5);
     fdCameraMoveTo(199, CAMERA_KEEP, 373, 1);
-    syFieldScriptWait(100);
+    scFieldScriptWait(100);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 1);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdScriptSetDestination((Sint16)MainRoutineStateWork.restartScene,
                            (Sint16)MainRoutineStateWork.restartEntrance);
 #if DEFEAT_SCENE_RESTART_MOVES_SHIP
@@ -623,9 +623,9 @@ void scShamanVillageCaveBeatGladiators(void)
     fdScriptClearFlag(FLAG_SHAMAN_VILLAGE_CAVE_LOST_TO_GLADIATORS);
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_CAVE_BEAT_GLADIATORS);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(199, CAMERA_KEEP, 273, 0);
-    syFieldScriptSetMessageId((Sint32)MsgTheseGuysWere);
+    scFieldScriptSetMessageId((Sint32)MsgTheseGuysWere);
     fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(184), toFIXED(229), FACING_NORTHEAST);
     fdActorSetPosAndFacing(ACTOR_ISAAC, toFIXED(200), toFIXED(221), FACING_NORTHEAST);
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(208), toFIXED(237), FACING_NORTHEAST);
@@ -635,26 +635,26 @@ void scShamanVillageCaveBeatGladiators(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorRunRepeatedMotion(ACTOR_AZART, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "These guys were phenomenal!"
-    syFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     // "Which one of you didn't think they won Colosso fair and square?"
-    syFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
     // "It wasn't me! I think both you and Navampa were saying something..."
-    syFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
     fdActorShowEmote(ACTOR_SATRAGE, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_NAVAMPA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "So. You don't still think our victory at Colosso was fixed, do you?"
-    syFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_ISAAC, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_NAVAMPA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "No way, Isaac! We've seen the error of our ways!"
-    syFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     fdActorShowEmote(ACTOR_SATRAGE, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "We promise we won't badmouth you or call you a fraud ever again. Will..."
     fdScriptOpenMessage(ACTOR_SATRAGE, 0);
-    while (syFieldScriptAskYesNoWithActorAnimation(0, 0) != 0)
+    while (scFieldScriptAskYesNoWithActorAnimation(0, 0) != 0)
     {
         fdActorShowEmote(ACTOR_SATRAGE, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         // No: "Don't be that way! We've learned our lesson! Forgive us!"
@@ -663,59 +663,59 @@ void scShamanVillageCaveBeatGladiators(void)
     }
     FieldStateWork->msg++;
     // Yes: "You're not such a bad kid after all!"
-    syFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
     fdActorSetAnimation(ACTOR_AZART, ANIM_STAND);
     fdActorSetAnimation(ACTOR_SATRAGE, ANIM_STAND);
     fdActorSetAnimation(ACTOR_NAVAMPA, ANIM_STAND);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_NAVAMPA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You came out here looking for treasure, didn't you?"
-    syFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     scShamanVillageCavePlaceGoldenShirt();
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorSetAnimationAndWait(ACTOR_SATRAGE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Here, this was in the chest we found."
-    syFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_AZART, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTHEAST, 0);
     // "You were nice enough to forgive us, so we think you should have it."
-    syFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
     fdActorShowEmote(ACTOR_NAVAMPA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Right, well... I guess we'll be leaving now."
-    syFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_NAVAMPA, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_SATRAGE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "By the time the next Colosso rolls around, we ought to be strong..."
-    syFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SATRAGE, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_AZART, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Maybe we'll see you there."
-    syFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_AZART, 0, 5);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_SATRAGE, 1);
     fdActorSetSpeed(ACTOR_AZART, 1);
     fdActorSetSpeed(ACTOR_NAVAMPA, 1);
     fdActorSetScript(ACTOR_SATRAGE, ShamanVillageCaveGladiatorLeaves);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetScript(ACTOR_AZART, ShamanVillageCaveGladiatorFollowsOut);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetScript(ACTOR_NAVAMPA, ShamanVillageCaveGladiatorFollowsOut);
-    syFieldScriptWait(100);
+    scFieldScriptWait(100);
     fdActorFaceEachOther(ACTOR_ISAAC, ACTOR_FELIX, 0);
     fdActorFaceActor(ACTOR_KRADEN, ACTOR_FELIX, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_WALK);
     felix = fdActorGet(ACTOR_FELIX);
     if (felix != NULL)
@@ -743,7 +743,7 @@ void scShamanVillageCaveEnterPassage(void)
     Uint32       id;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     for (id = ACTOR_FIRST_PLACED; id < FIELD_TREASURE_ACTOR; id++)
     {
         actor = fdActorGet(id);
@@ -753,9 +753,9 @@ void scShamanVillageCaveEnterPassage(void)
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -8);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdScriptPlaySound(SE_MAP_EXIT);
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();

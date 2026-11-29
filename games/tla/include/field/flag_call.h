@@ -10,12 +10,12 @@
 #include "system.h"
 
 // Whether a game flag is clear or set, and setting or clearing it.
-static inline Sint32 syFlagIsClear(Sint32 flag)
+static inline Sint32 fdFlagIsClear(Sint32 flag)
 {
     return !syGameFlagGet(flag);
 }
 
-static inline Sint32 syFlagIsSet(Sint32 flag)
+static inline Sint32 fdFlagIsSet(Sint32 flag)
 {
     return syGameFlagGet(flag);
 }
@@ -24,12 +24,12 @@ static inline Sint32 syFlagIsSet(Sint32 flag)
 // flag's old state: the ROM's callers are compiled against this form.
 void               syGameFlagSet(Sint32 flag);
 
-static inline void syFlagSet(Sint32 flag)
+static inline void fdFlagSet(Sint32 flag)
 {
     syGameFlagSet(flag);
 }
 
-static inline void syFlagClear(Sint32 flag)
+static inline void fdFlagClear(Sint32 flag)
 {
     syGameFlagClear(flag);
 }

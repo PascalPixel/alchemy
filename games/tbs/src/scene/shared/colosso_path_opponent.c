@@ -66,7 +66,7 @@ static void scColossoUpdatePathOpponent(void)
             actor->timer        = *itemActorId;
             actor->acceleration = toFIXED(1) / 4;
             actor->speedLimit   = toFIXED(1);
-            syFieldActorSetMoveTargetFX(actor, x, 0, finishZ);
+            scFieldActorSetMoveTargetFX(actor, x, 0, finishZ);
             gmFlagSet(FLAG_ARENA_REACHED);
             fdActorStartScript(actor, ColossoOpponentFinishScript);
             return;
@@ -187,7 +187,7 @@ static void scColossoDrawGauge(void)
                        DMA_COPY_HALFWORDS(16),
                        REG_DMA3);
             buf = syHeapCallAlternatePool(syHeapAllocateEWRAM, GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
-            syFieldDecompressTaggedLZ(ColossoGaugeGraphics, buf);
+            scFieldDecompressTaggedLZ(ColossoGaugeGraphics, buf);
             syVRAMCacheLoad(gauge->vramBlock, GAUGE_TILE_COUNT * TILE_SIZE_4BPP, buf);
             syHeapRelease(buf);
         }

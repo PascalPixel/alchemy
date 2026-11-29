@@ -1,34 +1,36 @@
-/*
- * assembly.h
- *
- * Byte payloads with ordered labels and relocations. Each Assembly owns its
- * bytes and symbol names; appendAssembly copies rather than transfers them.
- */
+// assembly.h
+//
+// Byte payloads with ordered labels and relocations. Each Assembly owns its bytes and symbol names;
+// appendAssembly copies rather than transfers them.
 #ifndef AGS_ASSEMBLY_H
 #define AGS_ASSEMBLY_H
 #include "shared.h"
+
 typedef struct
 {
-	size_t offset;
-	char *name;
-	bool global;
+    size_t offset;
+    char  *name;
+    bool   global;
 } Label;
+
 typedef struct
 {
-	size_t offset;
-	char *symbol;
-	int64_t addend;
+    size_t  offset;
+    char   *symbol;
+    int64_t addend;
 } Pointer;
-/* Append labels and pointers in byte order, including when joining blocks. */
+
+// Append labels and pointers in byte order, including when joining blocks.
 typedef struct
 {
-	Buffer bytes;
-	Label *labels;
-	size_t labelCount;
-	Pointer *pointers;
-	size_t pointerCount;
-	size_t alignment;
+    Buffer   bytes;
+    Label   *labels;
+    size_t   labelCount;
+    Pointer *pointers;
+    size_t   pointerCount;
+    size_t   alignment;
 } Assembly;
+
 bool identifier(const char *name);
 void labelAt(Assembly *a, const char *name, size_t offset, bool global);
 void pointerAt(Assembly *a, const char *name, size_t offset, int64_t addend);

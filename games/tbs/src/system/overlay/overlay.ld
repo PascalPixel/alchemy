@@ -15,127 +15,60 @@
    so the objects keep their order in each. Its globals follow in .bss, in the
    order its C defines them (BSS_DATA keeps a global out of the commons). */
 
-#define OVERLAY_TEXT(object) \
-    .text 0x2008000 : \
-    { \
-        */games/tbs/src/scene/entry.o(.text .padding) \
-        */games/tbs/src/object.o(.text .padding) \
-        */imports.o(.text .padding) \
-        *libgcc.a:_call_via_rX.o(.text .padding) \
-        *libgcc.a:_addsub_df.o(.text .padding) \
-        *libgcc.a:_si_to_df.o(.text .padding) \
-        *libgcc.a:_df_to_si.o(.text .padding) \
-        *libgcc.a:_lshrdi3.o(.text .padding) \
-        *libgcc.a:_pack_df.o(.text .padding) \
-        *libgcc.a:_unpack_df.o(.text .padding) \
-        *libgcc.a:_thenan_df.o(.text .padding) \
-        */games/tbs/src/scene/entry.o(.rodata) \
-        */games/tbs/src/object.o(.rodata) \
-        */imports.o(.rodata) \
-        *libgcc.a:_call_via_rX.o(.rodata) \
-        *libgcc.a:_addsub_df.o(.rodata) \
-        *libgcc.a:_si_to_df.o(.rodata) \
-        *libgcc.a:_df_to_si.o(.rodata) \
-        *libgcc.a:_lshrdi3.o(.rodata) \
-        *libgcc.a:_pack_df.o(.rodata) \
-        *libgcc.a:_unpack_df.o(.rodata) \
-        *libgcc.a:_thenan_df.o(.rodata) \
-        */games/tbs/src/scene/entry.o(.data .overlays) \
-        */games/tbs/src/object.o(.data .overlays) \
-        */imports.o(.data .overlays) \
-        *libgcc.a:_call_via_rX.o(.data .overlays) \
-        *libgcc.a:_addsub_df.o(.data .overlays) \
-        *libgcc.a:_si_to_df.o(.data .overlays) \
-        *libgcc.a:_df_to_si.o(.data .overlays) \
-        *libgcc.a:_lshrdi3.o(.data .overlays) \
-        *libgcc.a:_pack_df.o(.data .overlays) \
-        *libgcc.a:_unpack_df.o(.data .overlays) \
-        *libgcc.a:_thenan_df.o(.data .overlays) \
-    }
-#define OVERLAY_TEXT_AND(object, part) \
-    .text 0x2008000 : \
-    { \
-        */games/tbs/src/scene/entry.o(.text .padding) \
-        */games/tbs/src/object.o(.text .padding) \
-        */imports.o(.text .padding) \
-        *libgcc.a:_call_via_rX.o(.text .padding) \
-        *libgcc.a:_addsub_df.o(.text .padding) \
-        *libgcc.a:_si_to_df.o(.text .padding) \
-        *libgcc.a:_df_to_si.o(.text .padding) \
-        *libgcc.a:_lshrdi3.o(.text .padding) \
-        *libgcc.a:_pack_df.o(.text .padding) \
-        *libgcc.a:_unpack_df.o(.text .padding) \
-        *libgcc.a:_thenan_df.o(.text .padding) \
-        */games/tbs/src/part.o(.text .padding) \
-        */games/tbs/src/scene/entry.o(.rodata) \
-        */games/tbs/src/object.o(.rodata) \
-        */imports.o(.rodata) \
-        *libgcc.a:_call_via_rX.o(.rodata) \
-        *libgcc.a:_addsub_df.o(.rodata) \
-        *libgcc.a:_si_to_df.o(.rodata) \
-        *libgcc.a:_df_to_si.o(.rodata) \
-        *libgcc.a:_lshrdi3.o(.rodata) \
-        *libgcc.a:_pack_df.o(.rodata) \
-        *libgcc.a:_unpack_df.o(.rodata) \
-        *libgcc.a:_thenan_df.o(.rodata) \
-        */games/tbs/src/part.o(.rodata) \
-        */games/tbs/src/scene/entry.o(.data .overlays) \
-        */games/tbs/src/object.o(.data .overlays) \
-        */imports.o(.data .overlays) \
-        *libgcc.a:_call_via_rX.o(.data .overlays) \
-        *libgcc.a:_addsub_df.o(.data .overlays) \
-        *libgcc.a:_si_to_df.o(.data .overlays) \
-        *libgcc.a:_df_to_si.o(.data .overlays) \
-        *libgcc.a:_lshrdi3.o(.data .overlays) \
-        *libgcc.a:_pack_df.o(.data .overlays) \
-        *libgcc.a:_unpack_df.o(.data .overlays) \
-        *libgcc.a:_thenan_df.o(.data .overlays) \
-        */games/tbs/src/part.o(.data .overlays) \
-    }
-/* A scene: src/scene/NAME.c, its globals in its own .bss. */
-#define SCENE(name) \
+#define OVERLAY_BASE 0x2008000
+
+#define LIBGCC_TEXT \
+    *libgcc.a:_call_via_rX.o(.text) \
+    *libgcc.a:_addsub_df.o(.text) \
+    *libgcc.a:_si_to_df.o(.text) \
+    *libgcc.a:_df_to_si.o(.text) \
+    *libgcc.a:_lshrdi3.o(.text) \
+    *libgcc.a:_pack_df.o(.text) \
+    *libgcc.a:_unpack_df.o(.text) \
+    *libgcc.a:_thenan_df.o(.text)
+
+#define OVERLAY_TEXT_BODY(object) \
+    */games/tbs/src/scene/entry.o(.text) \
+    */games/tbs/src/object.o(.text) \
+    */imports.o(.text) \
+    LIBGCC_TEXT \
+    */games/tbs/src/object.o(.rodata) \
+    *libgcc.a:_thenan_df.o(.rodata)
+
+#define OVERLAY_LAYOUT(object, body, bss_sections) \
 SECTIONS \
 { \
-    OVERLAY_TEXT(scene/name) \
+    .text OVERLAY_BASE : \
+    { \
+        OVERLAY_TEXT_BODY(object) \
+        body \
+    } \
     .bss : \
     { \
-        */games/tbs/src/scene/name.o(.bss COMMON) \
+        bss_sections \
     } \
-}
-/* A scene whose globals are written in assembly, in src/scene/NAME_bss.s. */
-#define SCENE_WITH_BSS(name) \
-SECTIONS \
-{ \
-    OVERLAY_TEXT(scene/name) \
-    .bss : \
-    { \
-        */games/tbs/src/scene/name.o(.bss COMMON) \
-        */games/tbs/src/scene/name##_bss.o(.bss) \
-    } \
-}
-/* A scene with a part in an object of its own, linked after its code. */
-#define SCENE_AND(name, part) \
-SECTIONS \
-{ \
-    OVERLAY_TEXT_AND(scene/name, part) \
-    .bss : \
-    { \
-        */games/tbs/src/scene/name.o(.bss COMMON) \
-    } \
-}
-/* A debug room: src/debug/NAME.c. */
-#define DEBUG_ROOM(name) \
-SECTIONS \
-{ \
-    OVERLAY_TEXT(debug/name) \
-    .bss : \
-    { \
-        */games/tbs/src/debug/name.o(.bss COMMON) \
-    } \
+    /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) } \
 }
 
+/* A scene: src/scene/NAME.c, its globals in its own .bss. */
+#define SCENE(name) \
+    OVERLAY_LAYOUT(scene/name, \
+        */games/tbs/src/scene/name.o(.data), \
+        */games/tbs/src/scene/name.o(.bss COMMON))
+/* A scene with a part in an object of its own, linked after its code. */
+#define SCENE_AND(name, part) \
+    OVERLAY_LAYOUT(scene/name, \
+        */games/tbs/src/part.o(.rodata) \
+        */games/tbs/src/scene/name.o(.data), \
+        */games/tbs/src/scene/name.o(.bss COMMON))
+/* A debug room: src/debug/NAME.c. */
+#define DEBUG_ROOM(name) \
+    OVERLAY_LAYOUT(debug/name, \
+        */games/tbs/src/debug/name.o(.data), \
+        */games/tbs/src/debug/name.o(.bss COMMON))
+
 #if defined(OVERLAY_Title)
-SCENE_WITH_BSS(title)
+SCENE(title)
 #elif defined(OVERLAY_FileScreen)
 SCENE_AND(file_screen, scene/file_screen_keyboard.list)
 #elif defined(OVERLAY_WorldMap)
@@ -326,9 +259,6 @@ DEBUG_ROOM(test_scenes)
 DEBUG_ROOM(level)
 #elif defined(OVERLAY_MenuTest)
 DEBUG_ROOM(test)
+#else
+#error "unknown overlay"
 #endif
-
-SECTIONS
-{
-    /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) }
-}

@@ -4,7 +4,7 @@
 // Resource numbers, named where their contents are known.
 //
 // Each ResourceId is an absolute symbol whose value is the resource's row in
-// syResourceDirectoryTable (system/resource_directory.s); C names the number by its macro,
+// ResourceDirectoryTable (system/resource_directory.s); C names the number by its macro,
 // RESOURCE_WINDOW_TILES for ResourceIdWindowTiles.
 
 // Twelve ASCII digits, yymmddhhmmss, and a newline, different in each edition. syCopyBuildStamp
@@ -12,11 +12,11 @@
 // compare.
 extern char ResourceIdBuildStamp;
 #define RESOURCE_BUILD_STAMP ((Sint32)&ResourceIdBuildStamp)
-// The row of StubsTitle. The Title hands it to syDummyNoOperationHook, which ignores it.
+// The row of StubsTitle. The Title hands it to syResourceReservedNoOperation, which ignores it.
 extern char ResourceIdTitleStubs;
 #define RESOURCE_TITLE_STUBS ((Sint32)&ResourceIdTitleStubs)
-// The row of btStubsBattleEffect. Lucky Dice and Lucky Wheels hand it to syDummyNoOperationHook as
-// they start.
+// The row of btStubsBattleEffect. Lucky Dice and Lucky Wheels hand it to
+// syResourceReservedNoOperation as they start.
 extern char ResourceIdBattleEffectStubs;
 #define RESOURCE_BATTLE_EFFECT_STUBS ((Sint32)&ResourceIdBattleEffectStubs)
 // The row of StubsResource, which the sprite viewer passes to syDummyReturnZero when Select is
@@ -92,8 +92,10 @@ extern char ResourceIdBabiLighthouseBackdrop;
 #define RESOURCE_BABI_LIGHTHOUSE_BACKDROP ((Sint32)&ResourceIdBabiLighthouseBackdrop)
 // Lamakan Desert's three scenes.
 extern char ResourceIdLamakanDesertBackdrop;
+
+// Mogall Forest's three scenes.
 #define RESOURCE_LAMAKAN_DESERT_BACKDROP ((Sint32)&ResourceIdLamakanDesertBackdrop)
-extern char ResourceIdMogallForestBackdrop; // Mogall Forest's three scenes.
+extern char ResourceIdMogallForestBackdrop;
 #define RESOURCE_MOGALL_FOREST_BACKDROP ((Sint32)&ResourceIdMogallForestBackdrop)
 // SceneIdMercuryLighthouseAerie.
 extern char ResourceIdMercuryLighthouseAerieBackdrop;
@@ -104,8 +106,10 @@ extern char ResourceIdTolbiShipRoomsBackdrop;
 #define RESOURCE_TOLBI_SHIP_ROOMS_BACKDROP ((Sint32)&ResourceIdTolbiShipRoomsBackdrop)
 // Fuchin Falls Cave, and SceneIdCrossboneIsleFloatingLogs on Crossbone Isle.
 extern char ResourceIdFuchinFallsCaveBackdrop;
+
+// Kolima Forest's five scenes.
 #define RESOURCE_FUCHIN_FALLS_CAVE_BACKDROP ((Sint32)&ResourceIdFuchinFallsCaveBackdrop)
-extern char ResourceIdKolimaForestBackdrop; // Kolima Forest's five scenes.
+extern char ResourceIdKolimaForestBackdrop;
 #define RESOURCE_KOLIMA_FOREST_BACKDROP ((Sint32)&ResourceIdKolimaForestBackdrop)
 // SceneIdTreeRooms.
 extern char ResourceIdTretTreeRoomsBackdrop;
@@ -515,12 +519,16 @@ extern char ResourceIdVolcanoRedPalette;
 #define RESOURCE_VOLCANO_RED_PALETTE ((Sint32)&ResourceIdVolcanoRedPalette)
 // Colours for Plasma and Volcano.
 extern char ResourceIdVolcanoOrangePalette;
+
+// Planet Diver and the Djinn attacks.
 #define RESOURCE_VOLCANO_ORANGE_PALETTE ((Sint32)&ResourceIdVolcanoOrangePalette)
-extern char ResourceIdFlameballSheet; // Planet Diver and the Djinn attacks.
+extern char ResourceIdFlameballSheet;
+
+// Spire.
 #define RESOURCE_FLAMEBALL_SHEET ((Sint32)&ResourceIdFlameballSheet)
-extern char ResourceIdBoulderSheet;   // Spire.
+extern char ResourceIdBoulderSheet;  // Spire.
 #define RESOURCE_BOULDER_SHEET ((Sint32)&ResourceIdBoulderSheet)
-extern char ResourceIdRockWallSheet;  // Quake.
+extern char ResourceIdRockWallSheet; // Quake.
 #define RESOURCE_ROCK_WALL_SHEET ((Sint32)&ResourceIdRockWallSheet)
 // The large Jupiter Djinni of Bind and the stat changes; Lucky Wheels takes its colours.
 extern char ResourceIdJupiterDjinnSheet;
@@ -531,8 +539,10 @@ extern char ResourceIdDaggerSheet; // The stat changes.
 #define RESOURCE_DAGGER_SHEET ((Sint32)&ResourceIdDaggerSheet)
 // The shards a stat reduction's dagger or shield breaks into (STAT_REDUCTION_SHARD_PICTURES).
 extern char ResourceIdStatReductionShardSheet;
+
+// Heartrender, among the status motes.
 #define RESOURCE_STAT_REDUCTION_SHARD_SHEET ((Sint32)&ResourceIdStatReductionShardSheet)
-extern char ResourceIdHeartSheet; // Heartrender, among the status motes.
+extern char ResourceIdHeartSheet;
 #define RESOURCE_HEART_SHEET ((Sint32)&ResourceIdHeartSheet)
 // Revive and its family (battle_effect_djinn_beams.c).
 extern char ResourceIdCrescentMoonSheet;
@@ -562,16 +572,22 @@ extern char ResourceIdLightningPillarSheet; // Plasma and the Thor summon.
 #define RESOURCE_LIGHTNING_PILLAR_SHEET ((Sint32)&ResourceIdLightningPillarSheet)
 // The shattering opening (btEffectRunShatteringOpening).
 extern char ResourceIdShatteringOpeningSheet;
+
+// Colours for Death Plunge.
 #define RESOURCE_SHATTERING_OPENING_SHEET ((Sint32)&ResourceIdShatteringOpeningSheet)
 extern char ResourceIdDeathPlungeVioletPalette; // Colours for Death Plunge.
 #define RESOURCE_DEATH_PLUNGE_VIOLET_PALETTE ((Sint32)&ResourceIdDeathPlungeVioletPalette)
 extern char ResourceIdDeathPlungeRedPalette;    // Colours for Death Plunge.
 #define RESOURCE_DEATH_PLUNGE_RED_PALETTE ((Sint32)&ResourceIdDeathPlungeRedPalette)
-extern char ResourceIdDeathPlungeYellowPalette; // Colours for Death Plunge.
+extern char ResourceIdDeathPlungeYellowPalette;
+
+// Ragnarok.
 #define RESOURCE_DEATH_PLUNGE_YELLOW_PALETTE ((Sint32)&ResourceIdDeathPlungeYellowPalette)
-extern char ResourceIdFlameBladeSheet;          // Ragnarok.
+extern char ResourceIdFlameBladeSheet;
+
+// Death Plunge.
 #define RESOURCE_FLAME_BLADE_SHEET ((Sint32)&ResourceIdFlameBladeSheet)
-extern char ResourceIdIceTileSheet;             // Death Plunge.
+extern char ResourceIdIceTileSheet; // Death Plunge.
 #define RESOURCE_ICE_TILE_SHEET ((Sint32)&ResourceIdIceTileSheet)
 // The streak volleys' images: three colour rows of six 20x40 images.
 extern char ResourceIdFlameArcSheet;

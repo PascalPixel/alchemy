@@ -2,8 +2,8 @@
 // tints, and the lookup tables of its transitions, speakers, weather and Psynergy.
 
 #include "field/actor_script.h"
+#include "field/field.h"
 #include "field/script_commands.h"
-#include "field/line_scroll_wave_sine.h"
 #include "field/scene_tables.h"
 #include "field/speaker.h"
 #include "field/sprite.h"
@@ -404,7 +404,7 @@ const SPARKLE_PICTURE FieldEffectSparklePictures[32] = {
     {-120, 0},
 };
 
-// Two scales that alternate ((FrameCount >> 2) & 1): full size and 0.97 of it
+// Two scales that alternate ((IntCount >> 2) & 1): full size and 0.97 of it
 // (fdEffectPulseActorScale, script_commands_jupiter.c); nothing reads the third word.
 const Uint32 FieldEffectPulseScales[3] = {toFIXED(1), toFIXED(97) / 100, 16};
 

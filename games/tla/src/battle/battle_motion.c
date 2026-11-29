@@ -139,7 +139,7 @@ void btMotionApplyKnockback(Sint32 id, Sint32 variant)
 
     slot    = btObjectGet(id);
     object  = slot->object;
-    enemyId = syUnitGet(id)->enemyId;
+    enemyId = gmUnitGet(id)->enemyId;
     if (enemyId != ENEMY_FUSION_DRAGON && enemyId != ENEMY_DOOM_DRAGON_A
         && enemyId != ENEMY_DOOM_DRAGON_E && enemyId != ENEMY_DOOM_DRAGON_H)
     {
@@ -330,7 +330,7 @@ Sint32 btMotionProjectCursorPoint(Sint32 unitId, Sint32 *screen)
 
     btCameraApplyTransform();
     scale = syMulFX(syConvert3Dto2D(&object->x, screen), record->scale);
-    if (btSpriteIsSmall(syUnitGet(unitId)->enemyId) != 0)
+    if (btSpriteIsSmall(gmUnitGet(unitId)->enemyId) != 0)
         screen[1] -= syMulFX(scale, EFFECT_HEIGHT_SMALL);
     else
         screen[1] -= syMulFX(scale, EFFECT_HEIGHT_LARGE);
@@ -341,11 +341,11 @@ Sint32 btMotionProjectCursorPoint(Sint32 unitId, Sint32 *screen)
 // else EFFECT_HEIGHT_SMALL for a small enemy and EFFECT_HEIGHT_LARGE for others.
 FIXED btUnitGetEffectHeight(Sint32 unitId)
 {
-    FIXED value = toFIXED((Uint8)btSpriteGetEffectHeight(syUnitGet(unitId)->enemyId));
+    FIXED value = toFIXED((Uint8)btSpriteGetEffectHeight(gmUnitGet(unitId)->enemyId));
 
     if (value == 0)
     {
-        if (btSpriteIsSmall(syUnitGet(unitId)->enemyId) != 0)
+        if (btSpriteIsSmall(gmUnitGet(unitId)->enemyId) != 0)
             value = toFIXED(EFFECT_HEIGHT_SMALL);
         else
             value = toFIXED(EFFECT_HEIGHT_LARGE);

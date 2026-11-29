@@ -9,14 +9,19 @@
 // The interpreter's limits, distances and turns.
 enum
 {
-    SCRIPT_LABEL_SEARCH_WORDS    = 1024, // script words a jump searches
-    SCRIPT_BLOCKED_MOVE_TICKS    = 60,   // refused ticks SC_SYNC waits through
-    SCRIPT_WANDER_TRIES          = 7,    // random points a wander tries a tick
+    // Script words a jump searches.
+    SCRIPT_LABEL_SEARCH_WORDS    = 1024,
+    // Refused ticks SC_SYNC waits through.
+    SCRIPT_BLOCKED_MOVE_TICKS    = 60,
+    // Random points a wander tries a tick.
+    SCRIPT_WANDER_TRIES          = 7,
     // The wander probes' distance, 8 pixels in 16.16: past the point for ground, and along the
     // heading for solid actors (SC_WANDER_HOME).
     SCRIPT_WANDER_PROBE_DISTANCE = toFIXED(8),
-    SCRIPT_WANDER_DIAGONAL_ANGLE = DEGtoANG(45), // one eighth of a turn
-    SCRIPT_WANDER_SIDE_ANGLE     = DEGtoANG(90), // one quarter of a turn
+    // One eighth of a turn.
+    SCRIPT_WANDER_DIAGONAL_ANGLE = DEGtoANG(45),
+    // One quarter of a turn.
+    SCRIPT_WANDER_SIDE_ANGLE     = DEGtoANG(90),
     SCRIPT_HALF_TURN             = DEGtoANG(180),
     // Whole pixels SC_APPROACH_WATCHED stays short of its watched actor.
     SCRIPT_APPROACH_DISTANCE     = 16,
@@ -199,7 +204,6 @@ Sint32 fdActorScriptTestFlag(ACTOR *interpreter)
     Sint32 name(ACTOR *interpreter)                                                                \
     {                                                                                              \
         Sint32 flagId;                                                                             \
-                                                                                                   \
         flagId                       = interpreter->script[interpreter->scriptCursor + 1];         \
         interpreter->conditionResult = gmFlagGetStub(flagId);                                      \
         change(flagId);                                                                            \

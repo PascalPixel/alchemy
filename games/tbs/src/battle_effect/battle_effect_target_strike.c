@@ -49,7 +49,7 @@ enum
     TARGET_STRIKE_FLAGS,         // STRIKE_SMOKE and so on
     TARGET_STRIKE_COLOR,         // background palette, a STRIKE_COLOR_
     TARGET_STRIKE_PICTURE_TICKS, // ticks each strike picture is shown
-    TARGET_STRIKE_COMPOSITE,     // how the fangs blend, a COMPOSITE_
+    TARGET_STRIKE_COMPOSITE,     // how the fangs are drawn (COMPOSITE_LIGHTEN or _ADDITIVE)
     TARGET_STRIKE_TICKS          // length of the effect in ticks
 };
 

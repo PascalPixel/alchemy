@@ -63,7 +63,7 @@
 #include "battle/battle.h"
 #include "debug/debug.h"
 #include "field/field_psynergy_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/field_effect_spawn.h"
 #include "scene/walk_into_leader.h"
@@ -303,7 +303,7 @@ static void scSuhallaDesertUpdateCaptureTimer(void)
     state          = FieldStateWork;
     leader->facing = TickCount * FACING_STEP;
 
-    remainingTicks = syFieldGameFlagGetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT);
+    remainingTicks = scFieldGameFlagGetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT);
     if (remainingTicks != 0)
     {
         if (remainingTicks == 1)
@@ -315,7 +315,7 @@ static void scSuhallaDesertUpdateCaptureTimer(void)
             remainingTicks -= 1;
         }
     }
-    syFieldGameFlagSetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT, remainingTicks);
+    scFieldGameFlagSetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT, remainingTicks);
 }
 
 // The leader walks into a storm: he is drawn to its centre, looking about, and lifted spinning into
@@ -347,15 +347,15 @@ static void scSuhallaDesertCatchInStorm(Sint32 stormId)
         sySoundPlay(SE_SANDSTORM);
         sySetTickEvent(scSuhallaDesertUpdateCaptureTimer, EVENT_PASS_TICK);
         leader->motionFlags = 0;
-        syFieldActorSetMoveTargetFX(
+        scFieldActorSetMoveTargetFX(
             leader, leader->x.fixed, leader->y.fixed + toFIXED(32), leader->z.fixed);
         fdActorWaitForMoveById(leaderId);
         leader->velocityY                 = 0;
         leader->motionFlags               = ACTOR_FLOATS;
         MainRoutineStateWork.movementMode = LEADER_MOVEMENT_AIRBORNE;
         gmFlagSet(FLAG_SUHALLA_DESERT_CAUGHT_IN_SANDSTORM);
-        syFieldGameFlagSetByte(FLAG_SUHALLA_DESERT_CATCHING_SANDSTORM, stormId);
-        syFieldGameFlagSetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT, SANDSTORM_CAPTURE_TICKS);
+        scFieldGameFlagSetByte(FLAG_SUHALLA_DESERT_CATCHING_SANDSTORM, stormId);
+        scFieldGameFlagSetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT, SANDSTORM_CAPTURE_TICKS);
         fdScriptEnd();
         FieldStateWork->encounter = 0; // drop any battle this step rolled
     }
@@ -705,7 +705,7 @@ static void scSuhallaDesertDouseStorm(Sint32 unused, Sint32 stormId)
                        - ACTOR_FIRST_SANDSTORM));
         }
     }
-    syFieldGameFlagSetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT, 0);
+    scFieldGameFlagSetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT, 0);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_TORNADO_LIZARD);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     if (MainRoutineStateWork.next == SCENE_SUHALLA_DESERT_SOUTH)
@@ -743,7 +743,7 @@ static void scSuhallaDesertStormCarriesPartyAway(void)
     ACTOR *storm;
     Sint32 frame;
 
-    stormId = syFieldGameFlagGetByte(FLAG_SUHALLA_DESERT_CATCHING_SANDSTORM);
+    stormId = scFieldGameFlagGetByte(FLAG_SUHALLA_DESERT_CATCHING_SANDSTORM);
     leader  = fdActorGet(MainRoutineStateWork.leaderActorId);
     storm   = fdActorGet(stormId);
     fdScriptStart();
@@ -772,7 +772,7 @@ static void scSuhallaDesertStormCarriesPartyAway(void)
     fdScriptEnd();
     gmFlagSet(FLAG_ARRIVE_FALLING);
     if (MainRoutineStateWork.next == SCENE_SUHALLA_DESERT_SOUTH
-        && syFieldGameFlagGetByte(FLAG_SUHALLA_DESERT_CATCHING_SANDSTORM) == ACTOR_FOURTH_SANDSTORM)
+        && scFieldGameFlagGetByte(FLAG_SUHALLA_DESERT_CATCHING_SANDSTORM) == ACTOR_FOURTH_SANDSTORM)
     {
         fdScriptSetDestination(SCENE_WORLD_MAP, WORLD_MAP_FROM_SUHALLA_DESERT_SANDSTORM);
     }
@@ -881,7 +881,7 @@ Sint32 scInit(void)
 
     grid                       = MapGridState[0];
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
-    if (syFieldGameFlagGetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT) != 0)
+    if (scFieldGameFlagGetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT) != 0)
     {
         MainRoutineStateWork.movementMode = LEADER_MOVEMENT_AIRBORNE;
         sySetTickEvent(scSuhallaDesertUpdateCaptureTimer, EVENT_PASS_TICK);

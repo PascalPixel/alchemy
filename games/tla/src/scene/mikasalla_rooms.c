@@ -108,8 +108,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 Sint32 scMikasallaRoomsReadHealersMind(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsIWonderIfThere);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsIWonderIfThere);
     // "I wonder if there are werewolves beyond those in Garoh... I also..."
     fdScriptShowMessage(ACTOR_MIKASALLA_HEALER, 0);
     fdScriptEnd();
@@ -121,8 +121,8 @@ Sint32 scMikasallaRoomsReadHealersMind(void)
 Sint32 scMikasallaRoomsReadApojiiHealersMind(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsWheneverVisitorsComeOutIslanders);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsWheneverVisitorsComeOutIslanders);
     // "Whenever visitors come out, the islanders start to complain about..."
     fdScriptShowMessage(ACTOR_APOJII_HEALER, 0);
     fdScriptEnd();
@@ -142,19 +142,19 @@ const CUE *scGetCues(void)
 void scMikasallaRoomsAskAreYouExplorer(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer);
     // "Hey, mister! Are you an explorer?"
     fdScriptOpenMessage(ACTOR_EXPLORERS_GRANDSON, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHeyMisterAreYouExplorer + 2);
     }
     fdScriptShowMessage(ACTOR_EXPLORERS_GRANDSON, 0);
     fdScriptEnd();
@@ -173,7 +173,7 @@ void scMikasallaRoomsTalkToGeneralStorekeeper(Sint32 speaker)
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsWeOnlyHaveSmallShop);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsWeOnlyHaveSmallShop);
         // "We only have a small shop here. I used to specialize in items... But..."
         fdScriptShowMessage(speaker, 0);
     }
@@ -193,8 +193,8 @@ void scMikasallaRoomsTalkToInnkeeper(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsYouveComeLongWayFriends);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsYouveComeLongWayFriends);
         // "You've come a long way, friends. Stay a while, and rest your feet."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -215,19 +215,19 @@ void scMikasallaRoomsTalkToHealer(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh);
         // "Have you been to Garoh?"
         fdScriptOpenMessage(speaker, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
         {
-            syFieldScriptWait(10);
-            syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 1);
+            scFieldScriptWait(10);
+            scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 1);
         }
         else
         {
-            syFieldScriptWait(20);
-            syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 2);
+            scFieldScriptWait(20);
+            scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsHaveYouBeenToGaroh + 2);
         }
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -248,8 +248,8 @@ void scMikasallaRoomsTalkToApojiiHealer(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsThisLittleIslandMustSeem);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsThisLittleIslandMustSeem);
         // "This little island must seem quite boring to you sophisticated..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -270,8 +270,8 @@ void scMikasallaRoomsTalkToYallamHealer(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgEvenOutInFarOffShores);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgEvenOutInFarOffShores);
         // "Even out in these far-off shores, people need the services and hope..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -329,7 +329,7 @@ Sint32 scPrepareMap(void)
 }
 
 // Arriving from the East Tundaria Islet, the rooms open around the leader and show no area name.
-#include "shared/scene_fade_in_and_clear_flag.h"
+#include "shared/scene_fade_in_and_clear_flag.c"
 
 void scMikasallaRoomsMeetGalahad(void);
 
@@ -342,7 +342,7 @@ void scMikasallaRoomsTalkToGalahad(void)
     {
         // "I think Isaac must be somewhere in the Eastern Sea right now..." or "Isaac's enemies are
         // gathering now, to destroy him and erase their shame."
-        syFieldScriptSetMessageId(fdScriptGetFlag(FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC)
+        scFieldScriptSetMessageId(fdScriptGetFlag(FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC)
                                       ? (Sint32)MsgMikasallaRoomsIThinkIsaacMust
                                       : (Sint32)MsgMikasallaRoomsIsaacsEnemiesAreGatheringNow);
         fdScriptShowMessage(ACTOR_GALAHAD, 0);
@@ -363,7 +363,7 @@ void scMikasallaRoomsMindReadGalahad(void)
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsIFearWhatMightHappen);
+        scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsIFearWhatMightHappen);
         // "I fear what might happen if the three find Isaac before I can warn..."
         fdScriptShowMessage(ACTOR_GALAHAD, 0);
     }
@@ -374,21 +374,21 @@ void scMikasallaRoomsMindReadGalahad(void)
 void scMikasallaRoomsMeetGalahad(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsForgiveMyManners);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgMikasallaRoomsForgiveMyManners);
     fdActorShowEmote(ACTOR_GALAHAD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     fdActorFaceActor(ACTOR_GALAHAD, MainRoutineStateWork.leaderActorId, 0);
     // "Forgive my manners..."
     fdScriptShowMessage(ACTOR_GALAHAD, 0);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     fdActorSetAnimation(ACTOR_GALAHAD, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "No, please... Do not fear me."
     fdScriptShowMessage(ACTOR_GALAHAD, 0);
     fdActorShowEmote(ACTOR_GALAHAD, EMOTE_IN_FRONT | EMOTE_SMILE, 60);
     // "I am the warrior Galahad. I am looking for someone, and I need your..."
     fdScriptOpenMessage(ACTOR_GALAHAD, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         // "You do? I must warn Sir Isaac that he is in danger most grievous......"
         fdScriptShowMessage(ACTOR_GALAHAD, 0);

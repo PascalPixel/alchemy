@@ -6,120 +6,75 @@
    name, and each overlay's objects from its statements.
 
    A scene's .text opens with its entry table, src/scene/entry.s, which every
-   scene links (each resolves its names against its own code), or
-   DIR/entry/NAME.s for the few whose functions are named otherwise, where DIR
-   is src/scene (or src/debug). Its import table, imports.o, follows its
-   code: the build writes it for each overlay from imports.inc, a stub for
+   scene links (each resolves its names against its own code). Its
+   import table, imports.o, follows its code: the build writes it for each overlay from imports.inc, a stub for
    each main-image function the overlay's code calls. Each statement names the
    section it places, so the objects keep their order. Its globals follow in
    .bss, in the order its C first declares them (BSS_DATA keeps a global out
    of the commons). */
 
-/* Most scenes are one overlay of one shape: the entry table, the scene's
-   code, its import table, then the scene's tables, and its globals;
-   SCENE_WITH_BSS adds those written in assembly, in src/scene/NAME_bss.s. A
-   scene of another shape writes its block out. */
-#define SCENE(name) \
+#define OVERLAY_BASE 0x2008000
+#define RODATA(part) */games/tla/src/part.o(.rodata)
+#define CACHED_ABC \
+    RODATA(graphics/field/cached_a.list) \
+    RODATA(graphics/field/cached_b.list) \
+    RODATA(graphics/field/cached_c.list)
+
+#define OVERLAY_LAYOUT(entry, object, body, bss_sections) \
 SECTIONS \
 { \
-    .text 0x2008000 : \
+    .text OVERLAY_BASE : \
     { \
-        */games/tla/src/scene/entry.o(.text) \
-        */games/tla/src/scene/name.o(.text) \
+        */games/tla/src/entry.o(.text) \
+        */games/tla/src/object.o(.text) \
         */imports.o(.text) \
-        */games/tla/src/scene/name.o(.data) \
+        body \
     } \
     .bss : \
     { \
-        */games/tla/src/scene/name.o(.bss COMMON) \
+        bss_sections \
     } \
-}
-#define SCENE_WITH_BSS(name) \
-SECTIONS \
-{ \
-    .text 0x2008000 : \
-    { \
-        */games/tla/src/scene/entry.o(.text) \
-        */games/tla/src/scene/name.o(.text) \
-        */imports.o(.text) \
-        */games/tla/src/scene/name.o(.data) \
-    } \
-    .bss : \
-    { \
-        */games/tla/src/scene/name.o(.bss COMMON) \
-        */games/tla/src/scene/name##_bss.o(.bss) \
-    } \
+    /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) } \
 }
 
+#define OVERLAY_SECTIONS(entry, object, body) \
+    OVERLAY_LAYOUT(entry, object, body, */games/tla/src/object.o(.bss COMMON))
+
+/* Standard scene: entry, scene code, imports, scene data, scene bss. */
+#define SCENE(name) \
+    OVERLAY_SECTIONS(scene/entry, scene/name, */games/tla/src/scene/name.o(.data))
+/* Scene with shared rodata placed before, after, or between .data and .data.late. */
+#define SCENE_BEFORE(name, before) \
+    OVERLAY_SECTIONS(scene/entry, scene/name, before */games/tla/src/scene/name.o(.data))
+#define SCENE_AFTER(name, after) \
+    OVERLAY_SECTIONS(scene/entry, scene/name, */games/tla/src/scene/name.o(.data) after)
+#define SCENE_SPLIT(name, mid) \
+    OVERLAY_SECTIONS(scene/entry, scene/name, \
+        */games/tla/src/scene/name.o(.data) mid */games/tla/src/scene/name.o(.data.late))
+/* Debug room: src/debug/NAME.c. */
+#define DEBUG_ROOM(name) \
+    OVERLAY_SECTIONS(scene/entry, debug/name, */games/tla/src/debug/name.o(.data))
+
 #if defined(OVERLAY_Title)
-SCENE_WITH_BSS(title)
+SCENE(title)
 #elif defined(OVERLAY_Clear)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/clear.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/clear.o"(.data)
-        "*/games/tla/src/graphics/clear/tilemap.o"(.rodata)
-        "*/games/tla/src/scene/clear.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/clear.o"(.bss COMMON)
-    }
-}
+SCENE_SPLIT(clear,
+    RODATA(graphics/clear/tilemap.list)
+    RODATA(scene/clear))
 #elif defined(OVERLAY_WorldMap)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/world_map.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/world_map.o"(.data)
-        "*/games/tla/src/graphics/world_map/story.list.o"(.rodata)
-        "*/games/tla/src/graphics/world_map/storyb.list.o"(.rodata)
-        "*/games/tla/src/graphics/world_map/storyc.list.o"(.rodata)
-        "*/games/tla/src/scene/world_map.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/world_map.o"(.bss COMMON)
-    }
-}
+SCENE_SPLIT(world_map,
+    RODATA(graphics/world_map/story.list)
+    RODATA(graphics/world_map/storyb.list)
+    RODATA(graphics/world_map/storyc.list))
 #elif defined(OVERLAY_StaffCredit)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/staff_credit.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/staff_credit/graphics.list.o"(.rodata)
-        "*/games/tla/src/scene/staff_credit.o"(.data)
-        "*/games/tla/src/graphics/world_map/story.list.o"(.rodata)
-        "*/games/tla/src/graphics/world_map/storyc.list.o"(.rodata)
-        "*/games/tla/src/scene/staff_credit.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/staff_credit.o"(.bss COMMON)
-    }
-}
+OVERLAY_SECTIONS(scene/entry, scene/staff_credit,
+    RODATA(graphics/staff_credit/graphics.list)
+    */games/tla/src/scene/staff_credit.o(.data)
+    RODATA(graphics/world_map/story.list)
+    RODATA(graphics/world_map/storyc.list)
+    */games/tla/src/scene/staff_credit.o(.data.late))
 #elif defined(OVERLAY_VenusLighthouseEntrance)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/venus_lighthouse_entrance.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/geyser.list.o"(.rodata)
-        "*/games/tla/src/scene/venus_lighthouse_entrance.o"(.data)
-    }
-}
+SCENE_BEFORE(venus_lighthouse_entrance, RODATA(graphics/field/geyser.list))
 #elif defined(OVERLAY_VenusLighthouse)
 SCENE(venus_lighthouse)
 #elif defined(OVERLAY_SuhallaGate)
@@ -159,18 +114,7 @@ SCENE(garoh)
 #elif defined(OVERLAY_GarohRooms)
 SCENE(garoh_rooms)
 #elif defined(OVERLAY_YampiDesert)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/yampi_desert.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/yampi_desert.o"(.data)
-        "*/games/tla/src/graphics/field/geyser.list.o"(.rodata)
-        "*/games/tla/src/scene/yampi_desert.o"(.data.late)
-    }
-}
+SCENE_SPLIT(yampi_desert, RODATA(graphics/field/geyser.list))
 #elif defined(OVERLAY_YampiDesertCave)
 SCENE(yampi_desert_cave)
 #elif defined(OVERLAY_AirsRock)
@@ -190,22 +134,7 @@ SCENE(eastern_alhafra_ship)
 #elif defined(OVERLAY_AlhafranCave)
 SCENE(alhafran_cave)
 #elif defined(OVERLAY_GondowanCliffs)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/gondowan_cliffs.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/gondowan_cliffs.o"(.data)
-        "*/games/tla/src/graphics/field/geyser.list.o"(.rodata)
-        "*/games/tla/src/scene/gondowan_cliffs.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/gondowan_cliffs.o"(.bss COMMON)
-    }
-}
+SCENE_SPLIT(gondowan_cliffs, RODATA(graphics/field/geyser.list))
 #elif defined(OVERLAY_GondowanCliffsHideout)
 SCENE(gondowan_cliffs_hideout)
 #elif defined(OVERLAY_Naribwe)
@@ -217,22 +146,7 @@ SCENE(kibombo_mountains)
 #elif defined(OVERLAY_Kibombo)
 SCENE(kibombo)
 #elif defined(OVERLAY_GabombaStatue)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/gabomba_statue.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/gabomba_statue.o"(.data)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/scene/gabomba_statue.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/gabomba_statue.o"(.bss COMMON)
-    }
-}
+SCENE_SPLIT(gabomba_statue, RODATA(graphics/field/cached_a.list))
 #elif defined(OVERLAY_GabombaStatueChamber)
 SCENE(gabomba_statue_chamber)
 #elif defined(OVERLAY_GabombaCatacombs)
@@ -248,58 +162,17 @@ SCENE(yallam_rooms)
 #elif defined(OVERLAY_TaopoSwamp)
 SCENE(taopo_swamp)
 #elif defined(OVERLAY_ApojiiIslands)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/apojii_islands.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/apojii_islands.o"(.data)
-        "*/games/tla/src/graphics/field/ground_tiles.list.o"(.rodata)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/apojii_islands.o"(.bss COMMON)
-    }
-}
+SCENE_AFTER(apojii_islands, RODATA(graphics/field/ground_tiles.list))
 #elif defined(OVERLAY_ApojiiIslandsCave)
 SCENE(apojii_islands_cave)
 #elif defined(OVERLAY_AquaRock)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/aqua_rock.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/aqua_rock.o"(.data)
-        "*/games/tla/src/graphics/aqua_rock/tiles.list.o"(.rodata)
-        "*/games/tla/src/scene/aqua_rock.o"(.data.late)
-        "*/games/tla/src/graphics/field/ground_tiles.list.o"(.rodata)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/aqua_rock.o"(.bss COMMON)
-    }
-}
+OVERLAY_SECTIONS(scene/entry, scene/aqua_rock,
+    */games/tla/src/scene/aqua_rock.o(.data)
+    RODATA(graphics/aqua_rock/tiles.list)
+    */games/tla/src/scene/aqua_rock.o(.data.late)
+    RODATA(graphics/field/ground_tiles.list))
 #elif defined(OVERLAY_AquaRockInside)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/aqua_rock_inside.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/aqua_rock_inside.o"(.data)
-        "*/games/tla/src/graphics/aqua_rock_inside/tiles.list.o"(.rodata)
-        "*/games/tla/src/scene/aqua_rock_inside.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/aqua_rock_inside.o"(.bss COMMON)
-    }
-}
+SCENE_SPLIT(aqua_rock_inside, RODATA(graphics/aqua_rock_inside/tiles.list))
 #elif defined(OVERLAY_IzumoRooms)
 SCENE(izumo_rooms)
 #elif defined(OVERLAY_Izumo)
@@ -317,18 +190,7 @@ SCENE(champa_rooms)
 #elif defined(OVERLAY_ChampaSanctum)
 SCENE(champa_sanctum)
 #elif defined(OVERLAY_ChampaCliffCaves)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/champa_cliff_caves.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/champa_cliff_caves.o"(.data)
-        "*/games/tla/src/graphics/field/explosion_palette.list.o"(.rodata)
-        "*/games/tla/src/scene/champa_cliff_caves.o"(.data.late)
-    }
-}
+SCENE_SPLIT(champa_cliff_caves, RODATA(graphics/field/explosion_palette.list))
 #elif defined(OVERLAY_AnkohlRuins)
 SCENE(ankohl_ruins)
 #elif defined(OVERLAY_SeaOfTime)
@@ -344,22 +206,9 @@ SCENE(lemuria)
 #elif defined(OVERLAY_LemuriaRooms)
 SCENE(lemuria_rooms)
 #elif defined(OVERLAY_LemuriaPalace)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/lemuria_palace.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/lemuria_palace.o"(.data)
-        "*/games/tla/src/graphics/lemuria_palace/tiles.o"(.rodata)
-        "*/games/tla/src/scene/lemuria_palace.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/lemuria_palace.o"(.bss COMMON)
-    }
-}
+SCENE_SPLIT(lemuria_palace,
+    RODATA(graphics/lemuria_palace/tiles.list)
+    RODATA(scene/lemuria_palace))
 #elif defined(OVERLAY_LemuriaSpring)
 SCENE(lemuria_spring)
 #elif defined(OVERLAY_TundariaTower)
@@ -379,305 +228,44 @@ SCENE(shaman_village_cave)
 #elif defined(OVERLAY_ShamanVillage)
 SCENE(shaman_village)
 #elif defined(OVERLAY_TrialRoad)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/trial_road.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/trial_road.o"(.data)
-        "*/games/tla/src/graphics/field/geyser.list.o"(.rodata)
-        "*/games/tla/src/scene/trial_road.o"(.data.late)
-        "*/games/tla/src/graphics/trial_road/picture.list.o"(.rodata)
-        "*/games/tla/src/scene/trial_road.o"(.data.last)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/trial_road.o"(.bss COMMON)
-    }
-}
+OVERLAY_SECTIONS(scene/entry, scene/trial_road,
+    */games/tla/src/scene/trial_road.o(.data)
+    RODATA(graphics/field/geyser.list)
+    */games/tla/src/scene/trial_road.o(.data.late)
+    RODATA(graphics/trial_road/picture.list)
+    */games/tla/src/scene/trial_road.o(.data.last))
 #elif defined(OVERLAY_JupiterLighthouseEntrance)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_entrance.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_entrance.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_entrance.o"(.bss COMMON)
-    }
-}
+SCENE_BEFORE(jupiter_lighthouse_entrance, CACHED_ABC)
 #elif defined(OVERLAY_JupiterLighthouseBasement)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_basement.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_basement.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_basement.o"(.bss COMMON)
-    }
-}
-#elif defined(OVERLAY_JupiterLighthouseRoomGateButton)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_gate_button.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_gate_button.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_room_gate_button.o"(.bss COMMON)
-    }
-}
-#elif defined(OVERLAY_JupiterLighthouseRoomBeam)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_beam.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_beam.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_room_beam.o"(.bss COMMON)
-    }
-}
-#elif defined(OVERLAY_JupiterLighthouseRoomErinyesTunicChest)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_erinyes_tunic_chest.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_erinyes_tunic_chest.o"(.data)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_erinyes_tunic_chest.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_room_erinyes_tunic_chest.o"(.bss COMMON)
-    }
-}
-#elif defined(OVERLAY_JupiterLighthouseRoomLockedDoors)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_locked_doors.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_locked_doors.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_room_locked_doors.o"(.bss COMMON)
-    }
-}
-#elif defined(OVERLAY_JupiterLighthouseRoomRedKey)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_red_key.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_red_key.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_room_red_key.o"(.bss COMMON)
-    }
-}
-#elif defined(OVERLAY_JupiterLighthouseRoomCrackedFloor)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_cracked_floor.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_cracked_floor.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_room_cracked_floor.o"(.bss COMMON)
-    }
-}
-#elif defined(OVERLAY_JupiterLighthouseWhorl)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_whorl.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_whorl.o"(.data)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_whorl.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_whorl.o"(.bss COMMON)
-    }
-}
-#elif defined(OVERLAY_JupiterLighthouseRoomBlueKey)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_blue_key.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_blue_key.o"(.data)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_blue_key.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_room_blue_key.o"(.bss COMMON)
-    }
-}
-#elif defined(OVERLAY_JupiterLighthouseRoomPhaetonsBladeChest)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_phaetons_blade_chest.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_room_phaetons_blade_chest.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_room_phaetons_blade_chest.o"(.bss COMMON)
-    }
-}
+SCENE_BEFORE(jupiter_lighthouse_basement, CACHED_ABC)
+#elif defined(OVERLAY_JupiterLighthouseGroundFloor)
+SCENE_BEFORE(jupiter_lighthouse_ground_floor, CACHED_ABC)
+#elif defined(OVERLAY_JupiterLighthouseCentralRoom)
+SCENE_BEFORE(jupiter_lighthouse_central_room, CACHED_ABC)
+#elif defined(OVERLAY_JupiterLighthouseSideHalls)
+SCENE_SPLIT(jupiter_lighthouse_side_halls, CACHED_ABC)
+#elif defined(OVERLAY_JupiterLighthouseLockedDoors)
+SCENE_BEFORE(jupiter_lighthouse_locked_doors, CACHED_ABC)
+#elif defined(OVERLAY_JupiterLighthouseUpperHall)
+SCENE_BEFORE(jupiter_lighthouse_upper_hall, CACHED_ABC)
+#elif defined(OVERLAY_JupiterLighthouseCrackedFloor)
+SCENE_BEFORE(jupiter_lighthouse_cracked_floor, CACHED_ABC)
+#elif defined(OVERLAY_JupiterLighthouseRightTowerLower)
+SCENE_SPLIT(jupiter_lighthouse_right_tower_lower, CACHED_ABC)
+#elif defined(OVERLAY_JupiterLighthouseLeftTowerLower)
+SCENE_SPLIT(jupiter_lighthouse_left_tower_lower, CACHED_ABC)
+#elif defined(OVERLAY_JupiterLighthouseRightTowerUpper)
+SCENE_BEFORE(jupiter_lighthouse_right_tower_upper, CACHED_ABC)
 #elif defined(OVERLAY_JupiterLighthouseTerraces)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_terraces.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_terraces.o"(.data)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_terraces.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_terraces.o"(.bss COMMON)
-    }
-}
+SCENE_SPLIT(jupiter_lighthouse_terraces, CACHED_ABC)
 #elif defined(OVERLAY_JupiterLighthouseAerie)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_aerie.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_aerie.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_aerie.o"(.bss COMMON)
-    }
-}
+SCENE_BEFORE(jupiter_lighthouse_aerie, CACHED_ABC)
 #elif defined(OVERLAY_JupiterLighthouseAerieBeacon)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_aerie_beacon.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/jupiter_lighthouse_aerie_beacon.o"(.data)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/jupiter_lighthouse_aerie_beacon.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/jupiter_lighthouse_aerie_beacon.o"(.bss COMMON)
-    }
-}
+SCENE_SPLIT(jupiter_lighthouse_aerie_beacon, CACHED_ABC)
 #elif defined(OVERLAY_Loho)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/loho.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/explosion_palette.list.o"(.rodata)
-        "*/games/tla/src/scene/loho.o"(.data)
-    }
-}
+SCENE_BEFORE(loho, RODATA(graphics/field/explosion_palette.list))
 #elif defined(OVERLAY_NorthernReaches)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/northern_reaches.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/field/explosion_palette.list.o"(.rodata)
-        "*/games/tla/src/scene/northern_reaches.o"(.data)
-    }
-}
+SCENE_BEFORE(northern_reaches, RODATA(graphics/field/explosion_palette.list))
 #elif defined(OVERLAY_Prox)
 SCENE(prox)
 #elif defined(OVERLAY_Caverns)
@@ -688,146 +276,36 @@ SCENE(mars_lighthouse_entrance)
 SCENE(mars_lighthouse_star_room)
 #elif defined(OVERLAY_MarsLighthouseHall)
 SCENE(mars_lighthouse_hall)
-#elif defined(OVERLAY_MarsLighthouseRoomF)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/mars_lighthouse_room_f.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/mars_lighthouse_room_f.o"(.data)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_b.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_c.list.o"(.rodata)
-        "*/games/tla/src/scene/mars_lighthouse_room_f.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/mars_lighthouse_room_f.o"(.bss COMMON)
-    }
-}
+#elif defined(OVERLAY_MarsLighthouseTowers)
+SCENE_SPLIT(mars_lighthouse_towers, CACHED_ABC)
 #elif defined(OVERLAY_MarsLighthouseAerie)
 SCENE(mars_lighthouse_aerie)
 #elif defined(OVERLAY_TreasureIsle)
 SCENE(treasure_isle)
 #elif defined(OVERLAY_AnemosInnerSanctum)
 SCENE(anemos_inner_sanctum)
-#elif defined(OVERLAY_AnemosInnerSanctumEntrance)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/anemos_inner_sanctum_entrance.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/anemos_inner_sanctum_entrance.o"(.data)
-        "*/games/tla/src/graphics/field/cached_a.list.o"(.rodata)
-        "*/games/tla/src/graphics/field/cached_d.list.o"(.rodata)
-        "*/games/tla/src/scene/anemos_inner_sanctum_entrance.o"(.data.late)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/anemos_inner_sanctum_entrance.o"(.bss COMMON)
-    }
-}
+#elif defined(OVERLAY_AnemosInnerSanctumDullahan)
+SCENE_SPLIT(anemos_inner_sanctum_dullahan,
+    RODATA(graphics/field/cached_a.list)
+    RODATA(graphics/field/cached_d.list))
 #elif defined(OVERLAY_MercuryLighthouse)
 SCENE(mercury_lighthouse)
 #elif defined(OVERLAY_Epilogue)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/scene/epilogue.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/graphics/epilogue/pal.list.o"(.rodata)
-        "*/games/tla/src/scene/epilogue.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/epilogue.o"(.bss COMMON)
-    }
-}
+SCENE_BEFORE(epilogue, RODATA(graphics/epilogue/pal.list))
 #elif defined(OVERLAY_MtAlephSummit)
 SCENE(mt_aleph_summit)
 #elif defined(OVERLAY_Lobby)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry/lobby.o"(.text)
-        "*/games/tla/src/scene/lobby.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/scene/lobby.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/scene/lobby.o"(.bss COMMON)
-    }
-}
+SCENE(lobby)
 #elif defined(OVERLAY_TestScenes)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/debug/test_scenes.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/debug/test_scenes.o"(.data)
-    }
-}
+DEBUG_ROOM(test_scenes)
 #elif defined(OVERLAY_IconTest)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/debug/level.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/debug/level.o"(.data)
-    }
-}
+DEBUG_ROOM(level)
 #elif defined(OVERLAY_PsynergyTest)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/debug/psynergy_test.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/debug/psynergy_test.o"(.data)
-    }
-    .bss :
-    {
-        "*/games/tla/src/debug/psynergy_test.o"(.bss COMMON)
-    }
-}
+DEBUG_ROOM(psynergy_test)
 #elif defined(OVERLAY_PsynergyTest2)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/debug/psynergy_test_2.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/debug/psynergy_test_2.o"(.data)
-    }
-}
+DEBUG_ROOM(psynergy_test_2)
 #elif defined(OVERLAY_ShopTest)
-SECTIONS
-{
-    .text 0x2008000 :
-    {
-        "*/games/tla/src/scene/entry.o"(.text)
-        "*/games/tla/src/debug/shop_test.o"(.text)
-        "*/imports.o"(.text)
-        "*/games/tla/src/debug/shop_test.o"(.data)
-    }
-}
+DEBUG_ROOM(shop_test)
+#else
+#error "unknown overlay"
 #endif
-
-SECTIONS
-{
-    /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) }
-}

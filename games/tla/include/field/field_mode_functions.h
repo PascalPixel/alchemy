@@ -364,7 +364,7 @@ void          fdWeatherStartLightningFlash(Sint32 from, Sint32 to);
 // 80), staggering their timers by 2 ticks, and schedules the update.
 void          fdRisingParticlesStart(void);
 // Unused: nothing calls fdEffectInitSparklesStub; Aqua Rock and the Apojii Islands keep their own
-// copy (shared/ground_particles_start.h). Starts the sparkles (fdEffectUpdateSparkles): loads their
+// copy (shared/ground_particles_start.c). Starts the sparkles (fdEffectUpdateSparkles): loads their
 // tiles and lays every sparkle at the map's top left corner with a staggered timer.
 void          fdEffectInitSparkles(void);
 // Starts window transition mode at value 0, with no duration: the caller moves it.

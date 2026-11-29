@@ -32,7 +32,7 @@ void btParticleAdvanceWithGravity2D(PARTICLE *particle, Sint32 damping, Sint32 g
 // projection's scale.
 Sint32 btProjectionPoint(const void *point, SCREEN_POINT *pos)
 {
-    Sint32 result  = syConvert3Dto2D(point, syScreenPointCoordinates(pos));
+    Sint32 result  = syConvert3Dto2D(point, fdScreenPointCoordinates(pos));
     pos->y        -= 16;
     return result;
 }
@@ -40,21 +40,21 @@ Sint32 btProjectionPoint(const void *point, SCREEN_POINT *pos)
 // The screen position of a unit's sprite, at its scaled height, 16 pixels higher.
 void btProjectionSprite(Sint32 id, SCREEN_POINT *pos)
 {
-    btUnitProjectToScreen(id, syScreenPointCoordinates(pos));
+    btUnitProjectToScreen(id, fdScreenPointCoordinates(pos));
     pos->y -= 16;
 }
 
 // The screen position of a unit, scaled for the battle view, 16 pixels higher.
 void btProjectionScaledUnit(Sint32 id, SCREEN_POINT *pos)
 {
-    btMotionProjectScaledPosStub(id, syScreenPointCoordinates(pos));
+    btMotionProjectScaledPosStub(id, fdScreenPointCoordinates(pos));
     pos->y -= 16;
 }
 
 // The screen position of a unit, 16 pixels higher.
 void btProjectionUnit(Sint32 id, SCREEN_POINT *pos)
 {
-    btMotionProjectPosStub(id, syScreenPointCoordinates(pos));
+    btMotionProjectPosStub(id, fdScreenPointCoordinates(pos));
     pos->y -= 16;
 }
 

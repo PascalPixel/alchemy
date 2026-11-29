@@ -1,7 +1,17 @@
-@ Why fdAdvanceWithGravity3D to fdAdvanceWithGravity2D are assembly:
-@ each bge.n after muls branches on the multiply's flags with no compare.
+@ Why fdAdvanceWithGravity3D and fdAdvanceWithGravity2D are assembly:
+@ each bge.n branches on the flags of the muls before it (muls reg, r1; bge.n),
+@ a conditional branch on flags with no compare.
 .syntax unified
 	.thumb
+
+.macro damp_axis reg
+	muls	\reg, r1
+	bge.n	.Ldamp_shift\@
+	adds	\reg, #63
+.Ldamp_shift\@:
+	asrs	\reg, \reg, #6
+.endm
+
 	.global fdAdvanceWithGravity3D
 	.thumb_func
 fdAdvanceWithGravity3D:
@@ -14,23 +24,12 @@ fdAdvanceWithGravity3D:
 	adds	r4, r4, r7
 	stmia	r0!, {r2, r3, r4}
 	add	r6, lr
-	muls	r5, r1
-	bge.n	.L_080c8990
-	adds	r5, #63
-.L_080c8990:
-	asrs	r5, r5, #6
-	muls	r6, r1
-	bge.n	.L_080c8998
-	adds	r6, #63
-.L_080c8998:
-	asrs	r6, r6, #6
-	muls	r7, r1
-	bge.n	.L_080c89a0
-	adds	r7, #63
-.L_080c89a0:
-	asrs	r7, r7, #6
+	damp_axis r5
+	damp_axis r6
+	damp_axis r7
 	stmia	r0!, {r5, r6, r7}
 	pop	{r5, r6, r7, pc}
+
 	.global fdAdvanceWithGravity2D
 	.thumb_func
 fdAdvanceWithGravity2D:
@@ -43,15 +42,7 @@ fdAdvanceWithGravity2D:
 	stmia	r0!, {r2, r3}
 	adds	r0, #4
 	add	r6, lr
-	muls	r5, r1
-	bge.n	.L_080c89be
-	adds	r5, #63
-.L_080c89be:
-	asrs	r5, r5, #6
-	muls	r6, r1
-	bge.n	.L_080c89c6
-	adds	r6, #63
-.L_080c89c6:
-	asrs	r6, r6, #6
+	damp_axis r5
+	damp_axis r6
 	stmia	r0!, {r5, r6}
 	pop	{r5, r6, pc}

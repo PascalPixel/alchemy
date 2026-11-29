@@ -21,7 +21,7 @@
 #include "field/field_script.h"
 #include "field/actor_script.h"
 #include "scene/falling_rocks.h"
-#include "shared/tables.h"
+#include "scene/pushed_actor.h"
 #include "graphics/palette_buffers.h"
 #include "macros.h"
 
@@ -184,19 +184,6 @@ struct ACTOR;
 struct EFFECT_SPR;
 struct VECTOR3;
 
-// A push, as scPushTargetFindStop works it out: where the pushed actor comes to rest, how big it is
-// and which actor it is.
-typedef struct PUSH_TARGET
-{
-    // Where it stops, in 16.16 fixed-point pixels: as far as it slides before it would run into
-    // something, its height as it stood.
-    FIXED  x, y, z;
-    Sint32 rectangle; // its footprint, a row of PushRectangles
-    Sint32 id;        // the pushed actor
-    // Run as the leader follows it; scPushTargetFindStop leaves none.
-    void  *callback;
-} PUSH_TARGET;
-
 void               scEasternAlhafraPlaceClearedDebris(void);
 
 // A party member walks to the leader and is gone, back in the party.
@@ -327,7 +314,7 @@ void scEasternAlhafraPoundStake(Sint32 mode, Sint32 frame)
         {
             fdTightropePlace(1, ACTOR_FIRST_STAKE_ROPE_START, ACTOR_FIRST_STAKE_ROPE_END);
             fdTightropePlace(2, ACTOR_SECOND_STAKE_ROPE_START, ACTOR_SECOND_STAKE_ROPE_END);
-            syWait(1);
+            sySynch(1);
             fdTightropeRelease(1);
             fdTightropeRelease(2);
             if (fdActorHasArrived(firstEnd) != 0 && fdActorHasArrived(secondEnd) != 0)
@@ -359,10 +346,10 @@ void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
         x       = FIELD_METATILE(actor->x.fixed);
         z       = FIELD_METATILE(actor->z.fixed);
         if (x == 34 && z == 32 && leaderX == 33)
-            syFieldMapGridSetMetatileBehavior(
+            scFieldMapGridSetMetatileBehavior(
                 toFIXED(528), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
         if (x == 33 && z == 32 && leaderX == 32)
-            syFieldMapGridSetMetatileBehavior(
+            scFieldMapGridSetMetatileBehavior(
                 toFIXED(512), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
     }
 }
@@ -392,8 +379,8 @@ void                               scEasternAlhafraFinishPushing(Sint32 mode, Si
     z     = FIELD_METATILE(actor->z.fixed);
     if (id == ACTOR_DOCK_CRATE)
     {
-        syFieldMapGridSetMetatileBehavior(toFIXED(528), toFIXED(512), 2, 0);
-        syFieldMapGridSetMetatileBehavior(toFIXED(512), toFIXED(512), 2, 0);
+        scFieldMapGridSetMetatileBehavior(toFIXED(528), toFIXED(512), 2, 0);
+        scFieldMapGridSetMetatileBehavior(toFIXED(512), toFIXED(512), 2, 0);
     }
     if (x == 31 && z == 32)
     {
@@ -422,11 +409,11 @@ void                               scEasternAlhafraFinishPushing(Sint32 mode, Si
         actor->gravity     = toFIXED(9) / 100;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         fdActorSetSpriteFlags(fdActorGet(id), SPRITE_FLAG_SHADOW);
-        syWait(5);
+        sySynch(5);
         for (i = 0; i < 60 && actor->y.fixed > 0; i++)
-            syWait(1);
+            sySynch(1);
         fdScriptPlaySound(SE_STOP_EXIT_SE);
-        syWait(1);
+        sySynch(1);
         fdScriptPlaySound(SE_LOG_FALL);
         actor->collisionFlags  = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
@@ -440,11 +427,11 @@ void                               scEasternAlhafraFinishPushing(Sint32 mode, Si
             fdActorSelectAnimation(splash, 1);
             fdActorSetSpriteFlags(splash, 0);
             fdScriptPlaySound(SE_CAST);
-            syWait(5);
+            sySynch(5);
         }
         scEasternAlhafraPlaceClearedDebris();
         scFieldActorStop(MainRoutineStateWork.leaderActorId);
-        syWait(30);
+        sySynch(30);
         for (i = 0; i <= 2; i++)
             fdActorRelease(splashes[i]);
     }
@@ -456,15 +443,15 @@ void                               scEasternAlhafraFinishPushing(Sint32 mode, Si
 void scEasternAlhafraStartPushingRockUnderLog(Sint32 unused, Sint32 id)
 {
     scEasternAlhafraStartPushing(unused, id);
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(464), 2, METATILE_BEHAVIOR_WALL);
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(480), 2, METATILE_BEHAVIOR_WALL);
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(496), 2, METATILE_BEHAVIOR_WALL);
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(464), 2, METATILE_BEHAVIOR_WALL);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(480), 2, METATILE_BEHAVIOR_WALL);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(496), 2, METATILE_BEHAVIOR_WALL);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
-    syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, 0);
+    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(464), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(480), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(496), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(464), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(480), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(496), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, 0);
 }
 
 // The rock under the log stops after a push along the sail's west pole. If it has come off the
@@ -483,20 +470,20 @@ void scEasternAlhafraFinishPushingRockUnderLog(Sint32 mode, Sint32 id)
     open  = 0;
     if (x == 21 && z == 33)
         open = 1;
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(464), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(480), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(496), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(512), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(464), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(480), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(496), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(512), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(464), 2, 0);
+    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(480), 2, 0);
+    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(496), 2, 0);
+    scFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(512), 2, 0);
+    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(464), 2, 0);
+    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(480), 2, 0);
+    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(496), 2, 0);
+    scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(512), 2, 0);
+    scFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, METATILE_BEHAVIOR_WALL);
     if (open)
         fdCameraMoveTo(336, CAMERA_KEEP, 560, 1);
     scEasternAlhafraFinishPushing(mode, id);
     if (open)
-        syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+        scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
 }
 
 void scEasternAlhafraOverhearWorkers(void);
@@ -533,7 +520,7 @@ void scEasternAlhafraRollLog(void)
         {
             fdScriptSetFlag(FLAG_LOG_ROLLED);
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             fdCameraMoveTo(336, CAMERA_KEEP, 560, 1);
             scPushTargetPush(target);
             fdMapGridSetMetatileBehavior(log->x.fixed - toFIXED(24), log->z.fixed, 0, 0);
@@ -544,7 +531,7 @@ void scEasternAlhafraRollLog(void)
             fdMapGridSetMetatileBehavior(log->x.fixed + toFIXED(24), log->z.fixed, 2, 0);
             fdActorSetAnimation(ACTOR_LOG, ANIM_LOG_ROLL_SOUTH);
             fdActorSetDestinationOffset(ACTOR_LOG, 0, 16);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             log->gravity     = toFIXED(1) / 20;
             log->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
             ticks            = 0;
@@ -552,14 +539,14 @@ void scEasternAlhafraRollLog(void)
             {
                 for (; ticks < 60 && log->y.fixed > 0; ticks++)
                 {
-                    syWait(1);
+                    sySynch(1);
                 }
             }
             scEasternAlhafraPlaceClearedDebris();
             fdScriptPlaySound(SE_LOG_FALL);
             fdActorSetAnimation(ACTOR_LOG, ANIM_LOG_SPLASH_DOWN);
-            syFieldScriptWait(60);
-            syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+            scFieldScriptWait(60);
+            scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
             fdScriptEnd();
         }
     }
@@ -595,57 +582,57 @@ void scEasternAlhafraTalkToSailor(void)
 {
     fdScriptSetFlag(FLAG_TALKED_TO_SAILOR);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId(MsgWhatSYour);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId(MsgWhatSYour);
     fdActorShowEmote(ACTOR_SAILOR_GIVING_UP, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorFaceActor(ACTOR_SAILOR_GIVING_UP, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "What's your problem?"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_SAILOR_GIVING_UP, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You're new in town, aren't you?" Yes: "You're probably curious about this here ship..." No:
     // "Well, I've never seen you before, but whatever..."
     fdScriptOpenMessage(ACTOR_SAILOR_GIVING_UP, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         // "Well, I've never seen you before, but whatever..."
-        syFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
     }
     else
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         FieldStateWork->msg += 1;
         // "You're probably curious about this here ship, huh?" Yes: "They call this a "sailing"
         // ship... Wind is..." No: "Masted ships like this were originally built..."
         fdScriptOpenMessage(ACTOR_SAILOR_GIVING_UP, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
         {
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             // "Masted ships like this were originally built by the Champa... Oh..."
-            syFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
+            scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
         }
         else
         {
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             FieldStateWork->msg += 1;
             // "They call this a "sailing" ship... Wind is the only thing that'll..." Yes: "Yeah,
             // well, think how surprised we were to..." No: "You kids today, with your "been there,
             // done..."
             fdScriptOpenMessage(ACTOR_SAILOR_GIVING_UP, 0);
-            if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
+            if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
             {
-                syFieldScriptWait(30);
+                scFieldScriptWait(30);
                 // "You kids today, with your "been there, done that" attitudes... It's..."
-                syFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
+                scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
             }
             else
             {
-                syFieldScriptWait(20);
+                scFieldScriptWait(20);
                 FieldStateWork->msg += 1;
                 // "Yeah, well, think how surprised we were to find that Alhafra had..."
-                syFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
+                scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 0);
             }
         }
     }
@@ -685,7 +672,7 @@ void scEasternAlhafraStepByCabinDoor(void)
     }
 }
 
-#include "shared/leader_open_door_and_enter.h"
+#include "shared/leader_open_door_and_enter.c"
 
 // Felix walks north into the cabin door at the north end of the ship's deck (metatile (16, 23)); it
 // opens and he goes inside, down into the ship.
@@ -723,14 +710,14 @@ void scEasternAlhafraGiveUpOnMastBlock(void)
             return;
         fdScriptSetFlag(FLAG_GAVE_UP_ON_MAST_BLOCK);
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdActorWalkToAndWait(ACTOR_FELIX, 488, 440);
         scFieldActorLaunchFromLeader(ACTOR_JENNA, -16, 0, FACING_EAST);
         fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_WEST);
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId(MsgIDonTKnowWhatWe);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId(MsgIDonTKnowWhatWe);
         // "I don't know what we're going to do about this rock... I think we've..."
-        syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
         fdActorSetAnimation(ACTOR_JENNA, ANIM_WALK);
         leader = fdActorGet(MainRoutineStateWork.leaderActorId);
         if (leader != NULL)
@@ -781,8 +768,8 @@ void scEasternAlhafraFillWaveLines(void)
     for (i = 0; i != DISPLAY_HEIGHT; i++)
     {
         *line++ = FIXEDtoINT(layer->y)
-                + FIXEDtoINT_TWICE(syMathSin(
-                    ((Uint8)TickCount - i - FIXEDtoINT(layer->y) + DISPLAY_HEIGHT) << 9));
+                + FIXEDtoINT_TWICE(
+                      sySin(((Uint8)TickCount - i - FIXEDtoINT(layer->y) + DISPLAY_HEIGHT) << 9));
     }
     EasternAlhafraWaveTableIndex[0] ^= 1;
 }
@@ -954,9 +941,9 @@ void scEasternAlhafraPlaceClearedDebris(void)
         actor->velocityY      = 0;
         actor->y.fixed        = -toFIXED(4);
         actor->groundHeight   = -toFIXED(4);
-        syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, 0);
-        syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 0, 0);
-        syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(528), 0, 0);
+        scFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, 0);
+        scFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 0, 0);
+        scFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(528), 0, 0);
     }
     if (fdScriptGetFlag(FLAG_ROCK_UNDER_LOG_SUNK))
     {
@@ -973,7 +960,7 @@ void scEasternAlhafraPlaceClearedDebris(void)
         fdActorSetAnimation(ACTOR_DOCK_CRATE, ANIM_CRATE_SUNK);
         actor->collisionFlags  = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-        syFieldMapGridSetMetatileBehavior(actor->x.fixed, actor->z.fixed, 0, 0);
+        scFieldMapGridSetMetatileBehavior(actor->x.fixed, actor->z.fixed, 0, 0);
         fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
     }
     if (fdScriptGetFlag(FLAG_SAIL_CRATE_SUNK))
@@ -983,7 +970,7 @@ void scEasternAlhafraPlaceClearedDebris(void)
         fdActorSetAnimation(ACTOR_SAIL_CRATE, ANIM_CRATE_SUNK);
         actor->collisionFlags  = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-        syFieldMapGridSetMetatileBehavior(actor->x.fixed, actor->z.fixed, 0, 0);
+        scFieldMapGridSetMetatileBehavior(actor->x.fixed, actor->z.fixed, 0, 0);
         fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
     }
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
@@ -1000,123 +987,123 @@ void scEasternAlhafraOverhearWorkers(void)
 {
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgItSIt);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgItSIt);
     fdCameraSetSpeed(4);
     // "It's... It's no use!"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 10);
     fdActorWalkToAndWait(ACTOR_FELIX, 232, 392);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 0, -16, FACING_SOUTHEAST);
     scFieldActorLaunchFromLeader(ACTOR_JENNA, 0, 0, FACING_SOUTHEAST);
     scFieldActorLaunchFromLeader(ACTOR_SHEBA, 0, 16, FACING_SOUTHEAST);
     fdActorWalkByAndWait(ACTOR_FELIX, 16, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(30);
-    syScriptCameraMoveToActor(ACTOR_SAILOR_GIVING_UP, 1);
+    scFieldScriptWait(30);
+    scScriptCameraMoveToActor(ACTOR_SAILOR_GIVING_UP, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_SAILOR_GIVING_UP, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "The mast just won't budge, no matter how many people we get to help us!"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 10);
-    syScriptCameraMoveToActor(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 1);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 10);
+    scScriptCameraMoveToActor(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorJump(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 6, 15);
     scFieldActorJump(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 6, 23);
     // "We're going to have to get all this junk off the mast first."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 0, 10);
     fdActorFaceDirection(ACTOR_SAILOR_GIVING_UP, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SAILOR_LONGING_FOR_CHAMPA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
-    syScriptCameraMoveToActor(ACTOR_SAIL_CRATE, 1);
+    scFieldScriptWait(20);
+    scScriptCameraMoveToActor(ACTOR_SAIL_CRATE, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If we could just get some decent footing, we could have this thing..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 0, 10);
-    syScriptCameraMoveToActor(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, 1);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 0, 10);
+    scScriptCameraMoveToActor(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, ANIM_SHAKE_HEAD);
     // "There's more to it than that, though..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, 0, 10);
     fdActorFaceDirection(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
-    syScriptCameraMoveToActor(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 1);
+    scFieldScriptWait(20);
+    scScriptCameraMoveToActor(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_SAILOR_LONGING_FOR_CHAMPA, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "We still have to do something about that rope over there."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 0, 10);
     fdActorFaceDirection(ACTOR_SAILOR_GIVING_UP, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(20);
-    syScriptCameraMoveToActor(ACTOR_STAKE, 1);
+    scFieldScriptWait(20);
+    scScriptCameraMoveToActor(ACTOR_STAKE, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Untangling that'll be a piece of cake, once we get a boat we can use..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 0, 10);
-    syScriptCameraMoveToActor(ACTOR_SAILOR_GIVING_UP, 1);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 0, 10);
+    scScriptCameraMoveToActor(ACTOR_SAILOR_GIVING_UP, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_SAILOR_GIVING_UP, EMOTE_IN_FRONT | EMOTE_SCOWL, 40);
     // "Oh, yeah... A piece of cake... Except for that huge rock over there!"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_GIVING_UP, 0, 10);
     fdCameraMoveTo(488, 0, 416, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     fdActorFaceDirection(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Oh yeah... The rock..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, 0, 10);
     fdActorFaceDirection(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_SAILOR_LONGING_FOR_CHAMPA, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 3);
     fdActorSetAttachedEffect(ACTOR_SAILOR_LONGING_FOR_CHAMPA,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "How are we supposed to get the mast out from under that thing? It's..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 0, 10);
     fdCameraMoveTo(392, 16, 416, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, ANIM_SHAKE_HEAD);
     // "There's no way we're gonna move it by ourselves..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, 0, 10);
     fdActorFaceDirection(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, FACING_WEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorShowEmote(ACTOR_SAILOR_GIVING_UP, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_SAILOR_LONGING_FOR_CHAMPA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_SAILOR_LONGING_FOR_CHAMPA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Well, either way, we can't do anything until Zack finishes the canoe."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_LONGING_FOR_CHAMPA, 0, 20);
     fdActorSetAnimation(ACTOR_SAILOR_GIVING_UP, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_SAILOR_GIVING_UP, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_SAILOR_WAITING_FOR_HIS_PAL, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SAILOR_LONGING_FOR_CHAMPA, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
-    syScriptCameraMoveToActor(MainRoutineStateWork.leaderActorId, 1);
+    scFieldScriptWait(20);
+    scScriptCameraMoveToActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scActorRejoinLeader(ACTOR_JENNA);
     scActorRejoinLeader(ACTOR_SHEBA);
     scActorRejoinLeader(ACTOR_KRADEN);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdScriptEnd();
     return;
@@ -1133,8 +1120,8 @@ void scEasternAlhafraAskToHelpWithMast(void)
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) != 0)
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgYouDoPlan);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgYouDoPlan);
     fdScriptSetFlag(FLAG_ASKED_TO_HELP);
     fdActorWalkToAndWait(ACTOR_FELIX, 264, 448);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 0, -16, FACING_SOUTH);
@@ -1146,31 +1133,31 @@ void scEasternAlhafraAskToHelpWithMast(void)
     }
     scFieldActorWaitForMoveById(ACTOR_SHEBA);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You do plan to help with the mast, right?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Not even Briggs and his pirates could fix that mast. How are we..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "They need our help... We at least have to try..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Isn't that right, Felix?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
     // "Well then, we'd better get right to it, hadn't we?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)) != 0)
     {
         scActorRejoinLeader(ACTOR_PIERS);
@@ -1188,8 +1175,8 @@ void scEasternAlhafraAskIfFinished(void)
 {
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgAreYouFinished);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgAreYouFinished);
     fdActorWalkToAndWait(ACTOR_FELIX, 232, 392);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 0, -16, FACING_SOUTH);
     scFieldActorLaunchFromLeader(ACTOR_JENNA, 16, 0, FACING_WEST);
@@ -1200,81 +1187,81 @@ void scEasternAlhafraAskIfFinished(void)
     }
     scFieldActorWaitForMoveById(ACTOR_SHEBA);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Are you finished here, Felix?"
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
         // "Wait, you wanted to do this, and now you're telling me we should just give up?"
-        syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 10);
         fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
         // "I just don't see how much more help we can be here, Sheba."
-        syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
         FieldStateWork->msg += 2;
     }
     else
     {
         FieldStateWork->msg += 2;
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
         fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // "Oh, don't be ridiculous! We've already done so much."
-        syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 10);
         fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
         // "I know how you feel, but there's nothing else we can do right now."
-        syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     }
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)) != 0)
     {
         fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
         fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_WEST);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
     }
     else
     {
         scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         // "So... Maybe we should start searching for another ship then..."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
         fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         // "...Not that I was planning on "borrowing" the Madran's ship!"
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         // "Although...I did plan on asking them if we could use it once we got back to Madra..."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
         fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
         fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         // "But it doesn't look like the ship will be leaving anytime soon."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     }
-    syFieldScriptSetMessageId((Sint32)MsgSoIThink);
+    scFieldScriptSetMessageId((Sint32)MsgSoIThink);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "So I think maybe we should just forget about that and start on our..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)) != 0)
     {
         scActorRejoinLeader(ACTOR_PIERS);
@@ -1289,7 +1276,7 @@ void scEasternAlhafraAskIfFinished(void)
 extern Uint32 QuestionMarkScript[];
 
 // Pops a "?" bubble up at (x, y, z), tilted by `rotation`, for `ticks`, on sprite priority 1:
-// shared/question_mark_pop.h's bubble as the dock draws it.
+// shared/question_mark_pop.c's bubble as the dock draws it.
 void          scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
 {
     ACTOR *mark;
@@ -1309,7 +1296,7 @@ void          scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint
     }
 }
 
-#include "shared/actor_pop_question_marks.h"
+#include "shared/actor_pop_question_marks.c"
 
 // Heading off the ship once the block is Burst, Felix sees two workers below the ship find it gone:
 // "Hey! That block on the mast has disappeared!" They run to tell the mayor, and Chaucha, brought
@@ -1317,8 +1304,8 @@ void          scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint
 void scEasternAlhafraWorkersSeeBlockGone(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgHeyThatBlock);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgHeyThatBlock);
     fdActorSetSpeed(ACTOR_FIRST_WORKER, 2.8);
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 2.8);
     fdActorSetSpeed(ACTOR_CHAUCHA, 1.8);
@@ -1328,36 +1315,36 @@ void scEasternAlhafraWorkersSeeBlockGone(void)
     fdActorSetPos(ACTOR_SECOND_WORKER, 296, 616);
     fdActorFaceDirection(ACTOR_SECOND_WORKER, FACING_NORTHEAST, 0);
     // "Hey! That block on the mast has disappeared!"
-    syFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     fdCameraMoveTo(328, CAMERA_KEEP, 632, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_FIRST_WORKER, 3);
     fdActorSetAttachedEffect(ACTOR_FIRST_WORKER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     scFieldActorShowEmote(ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Hey! Now, we can raise the mast and use the sail again!"
-    syFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
     fdActorFaceDirection(ACTOR_FIRST_WORKER, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_FIRST_WORKER, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Hey, mate, let's go tell the mayor the good news!"
-    syFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
     fdActorFaceDirection(ACTOR_SECOND_WORKER, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_SECOND_WORKER, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Yeah, let's do that!"
-    syFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
     fdActorFaceDirection(ACTOR_SECOND_WORKER, FACING_WEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkBy(ACTOR_FIRST_WORKER, -160, 0);
     fdActorWalkByAndWait(ACTOR_SECOND_WORKER, -160, 0);
     fdActorSetPos(ACTOR_FIRST_WORKER, 0, 0);
     fdActorSetPos(ACTOR_SECOND_WORKER, 0, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetPos(ACTOR_CHAUCHA, 264, 384);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_EAST, 0);
     fdActorSetPos(ACTOR_EOLEO, 280, 392);
@@ -1365,56 +1352,56 @@ void scEasternAlhafraWorkersSeeBlockGone(void)
     fdActorSetPos(ACTOR_FELIX, 232, 384);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     // "Baba babubu!!"
-    syFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     // "What is it, Eoleo? What are you so excited about?"
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     // "Baba babubu!"
-    syFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     // "It's true! The block that was pinning the mast down is gone!"
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     fdCameraMoveTo(264, CAMERA_KEEP, 392, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_CHAUCHA, -16, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "You were the ones who did it, weren't you?"
     fdScriptOpenMessage(ACTOR_CHAUCHA, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "I knew you would do it someday."
-        syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
         FieldStateWork->msg += 1;
     }
     else
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_SHAKE_HEAD);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         FieldStateWork->msg += 1;
         // "But, of course, I also know that you didn't do it for our benefit."
-        syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     }
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_EOLEO, FACING_WEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Still, Briggs will be pleased when he hears about this."
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     scFieldActorShowEmote(ACTOR_EOLEO, EMOTE_IN_FRONT | EMOTE_SMILE, 45);
     scFieldActorJump(ACTOR_EOLEO, 6, 15);
     scFieldActorJump(ACTOR_EOLEO, 6, 23);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Well then, let's go tell him!"
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_EOLEO, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_EOLEO, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_CHAUCHA, 0, 8);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_CHAUCHA);
     fdActorWalkBy(ACTOR_EOLEO, -96, 0);
@@ -1425,7 +1412,7 @@ void scEasternAlhafraWorkersSeeBlockGone(void)
     scFieldActorStop(ACTOR_FELIX);
     fdActorSetPos(ACTOR_EOLEO, 0, 0);
     fdActorSetPos(ACTOR_CHAUCHA, 0, 0);
-    syScriptCameraFollowActor(ACTOR_FELIX, 1);
+    scScriptCameraFollowActor(ACTOR_FELIX, 1);
     fdCameraWaitForArrival();
     fdScriptEnd();
 }
@@ -1440,8 +1427,8 @@ void scEasternAlhafraWorkersTellMayor(void)
         return;
     fdScriptSetFlag(FLAG_WORKERS_TOLD_MAYOR);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgIStillJust);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgIStillJust);
     fdCameraSetSpeed(4);
     fdActorSetPos(ACTOR_ALHAFRAS_MAYOR, 56, 632);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_EAST, 0);
@@ -1451,11 +1438,11 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdActorFaceDirection(ACTOR_FIRST_WORKER, FACING_EAST, 0);
     fdActorSetPos(ACTOR_SECOND_WORKER, 32, 608);
     fdActorFaceDirection(ACTOR_SECOND_WORKER, FACING_EAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I still just can't quite believe that the stone block on top of the..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdCameraMoveTo(144, CAMERA_KEEP, 664, 1);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_FIRST_WORKER, 1);
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 1);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 1);
@@ -1469,7 +1456,7 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdActorFaceDirection(ACTOR_FIRST_WORKER, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_SECOND_WORKER, FACING_EAST, 0);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_FIRST_WORKER, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     scFieldActorShowEmote(ACTOR_FIRST_WORKER, EMOTE_IN_FRONT | EMOTE_SCOWL, 40);
     fdActorSetSpeed(ACTOR_FIRST_WORKER, 3);
@@ -1478,14 +1465,14 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdActorSetScript(ACTOR_SECOND_WORKER, EasternAlhafraSecondWorkerCheerScript);
     scFieldActorWaitForScriptEndById(ACTOR_FIRST_WORKER);
     scFieldActorWaitForScriptEndById(ACTOR_SECOND_WORKER);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_FIRST_WORKER, 2);
     // "I'm telling you, Mayor, I saw it with my own eyes! ...I mean, I..."
-    syFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
     scFieldActorJump(ACTOR_SECOND_WORKER, 6, 15);
     scFieldActorJump(ACTOR_SECOND_WORKER, 6, 23);
     // "If you don't believe us, you can go see for yourself!"
-    syFieldScriptShowMessageThenWait(ACTOR_SECOND_WORKER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SECOND_WORKER, 0, 10);
     fdActorSetSpeed(ACTOR_FIRST_WORKER, 1.6);
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 1.6);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 1.6);
@@ -1494,11 +1481,11 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdActorSetAttachedEffect(ACTOR_ALHAFRAS_MAYOR, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_JIYA, 3);
     fdActorSetAttachedEffect(ACTOR_JIYA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorSetScript(ACTOR_FIRST_WORKER, EasternAlhafraFirstWorkerRunScript);
     fdActorSetScript(ACTOR_SECOND_WORKER, EasternAlhafraSecondWorkerRunScript);
-    syFieldScriptWait(20);
-    syScriptCameraFollowActor(ACTOR_ALHAFRAS_MAYOR, 1);
+    scFieldScriptWait(20);
+    scScriptCameraFollowActor(ACTOR_ALHAFRAS_MAYOR, 1);
     fdActorWalkBy(ACTOR_ALHAFRAS_MAYOR, 64, 0);
     fdActorWalkByAndWait(ACTOR_JIYA, 64, 0);
     fdActorWalkTo(ACTOR_ALHAFRAS_MAYOR, 168, 616);
@@ -1509,83 +1496,83 @@ void scEasternAlhafraWorkersTellMayor(void)
     fdActorFaceDirection(ACTOR_JIYA, FACING_NORTHEAST, 0);
     scFieldActorWaitForScriptEndById(ACTOR_FIRST_WORKER);
     scFieldActorWaitForScriptEndById(ACTOR_SECOND_WORKER);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 3);
     fdActorSetAttachedEffect(ACTOR_ALHAFRAS_MAYOR, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_JIYA, 3);
     fdActorSetAttachedEffect(ACTOR_JIYA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdCameraSetSpeed(6);
     fdCameraMoveTo(384, CAMERA_KEEP, 480, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Huh?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdCameraSetSpeed(6);
     fdCameraMoveTo(480, CAMERA_KEEP, 344, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "What?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdCameraSetSpeed(6);
     fdCameraMoveTo(488, CAMERA_KEEP, 456, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Whoa, hey!!!"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdCameraSetSpeed(6);
     fdCameraMoveTo(192, CAMERA_KEEP, 616, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "It's gone! That huge block is really gone!"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_FIRST_WORKER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SECOND_WORKER, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_FIRST_WORKER, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_SECOND_WORKER, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_JIYA, FACING_WEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_JIYA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Excellent news, Mayor!"
-    syFieldScriptShowMessageThenWait(ACTOR_JIYA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_JIYA, 0, 10);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Unfortunately, the mayor of Madra will probably try to take it from..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetAnimation(ACTOR_FIRST_WORKER, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_SECOND_WORKER, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JIYA, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "But that can wait. Who was able to move the block?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_FIRST_WORKER, 3);
     fdActorSetAttachedEffect(ACTOR_FIRST_WORKER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_SECOND_WORKER, 3);
     fdActorSetAttachedEffect(ACTOR_SECOND_WORKER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorFaceDirection(ACTOR_FIRST_WORKER, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_SECOND_WORKER, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scFieldActorShowEmote(ACTOR_FIRST_WORKER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_JIYA, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(144, CAMERA_KEEP, 544, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Felix!"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 1.5);
     fdActorSetSpeed(ACTOR_JIYA, 1.5);
@@ -1596,113 +1583,113 @@ void scEasternAlhafraWorkersTellMayor(void)
     scFieldActorWaitForMoveById(ACTOR_ALHAFRAS_MAYOR);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JIYA, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Felix, did you do this?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorWalkToAndWait(ACTOR_FELIX, 136, 520);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 16, 0, FACING_SOUTH_SOUTHWEST);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Surprised to see us, Mayor?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Did you do this?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "We left Alhafra some time ago, but we just returned and destroyed..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Exploring? What brought you back to Alhafra right now?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Felix had a hunch that we might be needed here."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_JIYA, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_JIYA, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Mayor, not to interrupt, but shouldn't we begin repairs on your ship..."
-    syFieldScriptShowMessageThenWait(ACTOR_JIYA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_JIYA, 0, 10);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Yes, yes... You're right, of course."
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_JIYA, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorJump(ACTOR_ALHAFRAS_MAYOR, 6, 15);
     scFieldActorJump(ACTOR_ALHAFRAS_MAYOR, 6, 23);
     // "Gather the townspeople and get them to work on the mast."
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_FIRST_WORKER, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Yes, sir! We're on our way!"
-    syFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_FIRST_WORKER, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_SECOND_WORKER, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "We shouldn't need too many people to raise the mast!"
-    syFieldScriptShowMessageThenWait(ACTOR_SECOND_WORKER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SECOND_WORKER, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "All right. I'm counting on you."
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 20);
     fdActorWalkBy(ACTOR_FIRST_WORKER, 0, 64);
     fdActorWalkBy(ACTOR_SECOND_WORKER, 0, 64);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorSetPos(ACTOR_FIRST_WORKER, 0, 0);
     fdActorSetPos(ACTOR_SECOND_WORKER, 0, 0);
     fdActorFaceDirection(ACTOR_JIYA, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Destroying that stone must have been quite a challenge."
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Why don't you come back to my manor to get some rest?"
     fdScriptOpenMessage(ACTOR_ALHAFRAS_MAYOR, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         // "We could use the rest, Felix. We should accept the mayor's offer."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
         FieldStateWork->msg += 1;
     }
     else
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         FieldStateWork->msg += 1;
         // "You're too kind, Mayor. We'd be happy to..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     }
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JIYA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_FELIX, 0.8);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 0.8);
@@ -1743,50 +1730,50 @@ void scEasternAlhafraBriggsStealsShip(void)
     fdScriptSetFlag(FLAG_ALHAFRA_SHIP_GONE);
     fdScriptSetFlag(FLAG_BRIGGS_SAILED_FROM_ALHAFRA);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgEasternAlhafraBriggs);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgEasternAlhafraBriggs);
     // "Briggs!!!"
-    syFieldScriptShowMessageThenWait(ACTOR_SECOND_WORKER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SECOND_WORKER, 0, 10);
     fdActorWalkToAndWait(ACTOR_FELIX, 136, 552);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, -16, 0, FACING_NORTHWEST);
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdCameraMoveTo(176, CAMERA_KEEP, 392, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Briggs, where are you taking my boat?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_JIYA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "He's attempting to steal it! Thief! Thief!"
-    syFieldScriptShowMessageThenWait(ACTOR_JIYA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_JIYA, 0, 10);
     fdActorSetPos(ACTOR_BRIGGS, 224, 8);
     // "Did you call me a thief?"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minX = 0;
     ((MAP_STATE *)RamHeapSlots->mapGrid)->maxX = toFIXED(1024);
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minZ = 0;
     ((MAP_STATE *)RamHeapSlots->mapGrid)->maxZ = toFIXED(1024);
     fdCameraSetSpeed(4);
     fdCameraMoveTo(208, CAMERA_KEEP, 168, 1);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     fdScriptFinishScreenTransition();
     fdPaletteFadeInterpolate(16);
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdCameraMoveTo(808, CAMERA_KEEP, 664, 0);
     {
         ACTOR *center = FieldStateWork->camera;
 
         scFieldActorSetPosAndResetMotion(center, center->x.fixed, center->y.fixed, center->z.fixed);
     }
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     scFieldActorSetSpritePriority(ACTOR_BRIGGS, 1);
     scFieldActorSetSpritePriority(ACTOR_CHAUCHA, 1);
     fdActorSetSpeed(ACTOR_CHAUCHA, 1.2);
@@ -1799,187 +1786,187 @@ void scEasternAlhafraBriggsStealsShip(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraSetSpeed(2);
     fdCameraMoveTo(808, CAMERA_KEEP, 848, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorJump(ACTOR_BRIGGS, 6, 15);
     scFieldActorJump(ACTOR_BRIGGS, 6, 23);
     // "I paid for this boat, fair and square. I'm no thief."
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You're the thieves! You tried to take our boat away, after we paid..."
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     // "... ..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirectionById(ACTOR_BRIGGS, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_WEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "You're the one who stole OUR boat!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     // "Ahoy, Briggs!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     scFieldActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     scFieldActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
     fdActorSetAttachedEffect(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 0, 16);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Uh-oh... It's Felix!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     fdActorWalkByAndWait(ACTOR_CHAUCHA, 0, 16);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "You're not afraid of them, are you?"
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Look how far away they are... There's no way they can catch us now!"
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     fdActorFaceDirectionById(ACTOR_BRIGGS, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_QUESTION, 45);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 0, 32);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 45);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 0, -32);
     fdActorFaceDirectionById(ACTOR_BRIGGS, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You're right... They're stuck on the land, and we've got this boat!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorFaceDirectionById(ACTOR_CHAUCHA, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "They can't catch us... What would they do, swim?"
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 0, 32);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 50);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 0, -32);
     fdActorFaceDirectionById(ACTOR_BRIGGS, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Hah! You're right! They can't board us from way over there!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     scFieldActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Wasn't there something you wanted to do the next time you saw Felix?"
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scActorPopQuestionMarks(ACTOR_BRIGGS);
     fdScriptPlaySound(SE_CURSE);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
     fdActorFaceDirectionById(ACTOR_BRIGGS, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_SHAKE_HEAD);
     // "Don't tell me you forgot... It's all you ever talked about when you..."
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scActorPopQuestionMarks(ACTOR_BRIGGS);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 50);
     fdActorFaceDirectionById(ACTOR_BRIGGS, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Oh yeah... I almost forgot."
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     scFieldActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "So now's your chance! Do what you swore to do!"
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_BRIGGS, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST);
     fdActorSetAnimation(ACTOR_BRIGGS, ANIM_BRIGGS_HANDS_TO_FACE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_BRIGGS, ANIM_BRIGGS_TONGUE_OUT);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Bleah!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     scFieldActorJump(ACTOR_CHAUCHA, 6, 15);
     scFieldActorJump(ACTOR_CHAUCHA, 6, 23);
     // "Is that the best you could come up with?"
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     fdActorSetAnimation(ACTOR_BRIGGS, ANIM_BRIGGS_HANDS_TO_FACE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_BRIGGS, ANIM_STAND);
     fdActorFaceDirectionById(ACTOR_BRIGGS, FACING_EAST, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "But, Chaucha, they're an awfully tough bunch..."
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     scFieldActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "See? It's that attitude right there! That's why you'll never amount..."
-    syFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "You know what? You're right!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 0, 8);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 10, 16);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorWalkByAndWait(ACTOR_BRIGGS, 6, 16);
     fdActorFaceDirectionById(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorJump(ACTOR_BRIGGS, 6, 15);
     scFieldActorJump(ACTOR_BRIGGS, 6, 23);
     // "Hey! Felix! You guys take care! And keep Alhafra safe from thieves..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_BRIGGS, 0, 10);
     // "What!?!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "I doubt we'll ever meet again, but if we do, remember this!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_BRIGGS, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_BRIGGS, 0, 20);
     fdActorSetAnimation(ACTOR_BRIGGS, ANIM_BRIGGS_WAG_HEAD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Neener neener neener! Neener neener neener!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     scFieldActorJump(ACTOR_BRIGGS, 7, 0);
     for (ticks = 0; ticks < 16; ticks++)
     {
         *(Sint16 *)&fdActorGetById(ACTOR_BRIGGS)->facing -= TRIG_TURN / 16;
-        syWait(1);
+        sySynch(1);
     }
     fdActorSetAnimation(ACTOR_BRIGGS, ANIM_BRIGGS_PULL_FACE);
-    syFieldScriptWait(7);
+    scFieldScriptWait(7);
     // "Neener neener bleah!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 20);
     scFieldActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_SMILE, 50);
     fdActorWalkByAndWait(ACTOR_CHAUCHA, 0, 36);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorSetAnimation(ACTOR_BRIGGS, ANIM_STAND);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorJump(ACTOR_CHAUCHA, 6, 15);
     scFieldActorJump(ACTOR_CHAUCHA, 6, 23);
     // "That may have been a bit much. If you make him mad, he might chase us right back to Champa."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_CHAUCHA, 0, 15);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_CHAUCHA, 0, 15);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_BRIGGS, ANIM_BRIGGS_PULL_FACE_SLOWLY);
-    syFieldScriptWait(70);
+    scFieldScriptWait(70);
     map                                        = RamHeapSlots->mapGrid;
     fdActorGetById(ACTOR_BRIGGS)->motionFlags  = 0;
     fdActorGetById(ACTOR_CHAUCHA)->motionFlags = 0;
@@ -1993,10 +1980,10 @@ void scEasternAlhafraBriggsStealsShip(void)
         map->layers[1].offsetY                 += toFIXED(1);
         fdActorGetById(ACTOR_BRIGGS)->z.fixed  -= step;
         fdActorGetById(ACTOR_CHAUCHA)->z.fixed -= step;
-        syWait(1);
+        sySynch(1);
     }
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptEnd();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptSetDestination(SCENE_EASTERN_ALHAFRA, ENTRANCE_AFTER_SHIP_STOLEN);
@@ -2008,52 +1995,52 @@ void scEasternAlhafraBriggsStealsShip(void)
 void scEasternAlhafraMayorFindsShipGone(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgWhatYouLet);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgWhatYouLet);
     fdCameraMoveTo(152, CAMERA_KEEP, 272, 0);
     {
         ACTOR *center = FieldStateWork->camera;
 
         scFieldActorSetPosAndResetMotion(center, center->x.fixed, center->y.fixed, center->z.fixed);
     }
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "What!!! You let Briggs get away!"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdCameraMoveTo(152, CAMERA_KEEP, 392, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "You and your friends talk a good game, but when trouble happens..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Well, isn't this a fine mess!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     scFieldActorJump(ACTOR_ALHAFRAS_MAYOR, 6, 15);
     scFieldActorJump(ACTOR_ALHAFRAS_MAYOR, 6, 23);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "My prize ship, stolen by a bunch of filthy pirate scum!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 0.7);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, 8);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 2.4);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, -16);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkBy(ACTOR_ALHAFRAS_MAYOR, 0, 8);
@@ -2061,33 +2048,33 @@ void scEasternAlhafraMayorFindsShipGone(void)
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 2.4);
     fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, -4);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_SECOND_WORKER)->facing         = FACING_WEST;
     fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, -4);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_SECOND_WORKER)->facing         = FACING_NORTH_NORTHWEST;
     fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, -4);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_SECOND_WORKER)->facing         = FACING_NORTH_NORTHEAST;
     fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, -4);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_SECOND_WORKER)->facing         = 0;
     fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, -4);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_SECOND_WORKER)->facing         = FACING_SOUTH_SOUTHEAST;
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
     // "Get up!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetPos(ACTOR_SECOND_WORKER, 168, 368);
     scFieldActorSetSpriteRotationById(ACTOR_SECOND_WORKER, 0);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_SECOND_WORKER), SPRITE_FLAG_SHADOW);
@@ -2095,48 +2082,48 @@ void scEasternAlhafraMayorFindsShipGone(void)
     scFieldActorJump(ACTOR_SECOND_WORKER, 6, 40);
     scFieldActorShowEmote(ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorFaceDirectionById(ACTOR_ALHAFRAS_MAYOR, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 0.7);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, -8);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 2.4);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, 16);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptPlaySound(SE_IMPACT);
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 2.4);
     fdActorGetById(ACTOR_JIYA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_JIYA, 0, 3);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_JIYA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_JIYA)->facing         = 0;
     fdActorGetById(ACTOR_JIYA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_JIYA, 0, 3);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_JIYA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_JIYA)->facing         = FACING_NORTH_NORTHEAST;
     fdActorGetById(ACTOR_JIYA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_JIYA, 0, 3);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_JIYA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_JIYA)->facing         = FACING_NORTH_NORTHWEST;
     fdActorGetById(ACTOR_JIYA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_JIYA, 0, 3);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_JIYA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_JIYA)->facing         = FACING_WEST;
     fdActorGetById(ACTOR_JIYA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_JIYA, 0, 3);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_JIYA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_JIYA)->facing         = FACING_SOUTH_SOUTHWEST;
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "They're gone, and you let them escape!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetPos(ACTOR_JIYA, 168, 424);
     scFieldActorSetSpriteRotationById(ACTOR_JIYA, 0);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_JIYA), SPRITE_FLAG_SHADOW);
@@ -2144,50 +2131,50 @@ void scEasternAlhafraMayorFindsShipGone(void)
     scFieldActorJump(ACTOR_JIYA, 6, 40);
     scFieldActorShowEmote(ACTOR_JIYA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorFaceDirectionById(ACTOR_ALHAFRAS_MAYOR, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "You guys have royally botched this one. This ruins everything!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     scFieldActorShowEmote(ACTOR_SECOND_WORKER, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 50);
     fdActorFaceDirectionById(ACTOR_ALHAFRAS_MAYOR, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "You all ought to be ashamed! All of you were cowering, while I was..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     scFieldActorShowEmote(ACTOR_JIYA, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     fdActorSetAnimation(ACTOR_ALHAFRAS_MAYOR, ANIM_MAYOR_KEEP_SHAKING_HEAD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "All of you!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirectionById(ACTOR_SECOND_WORKER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirectionById(ACTOR_JIYA, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_SECOND_WORKER, 3);
     fdActorSetAttachedEffect(ACTOR_SECOND_WORKER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_JIYA, 3);
     fdActorSetAttachedEffect(ACTOR_JIYA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 1.8);
     fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 16, 16);
     fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, 40);
     fdActorFaceDirectionById(ACTOR_SECOND_WORKER, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_ALHAFRAS_MAYOR, ANIM_STAND);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirectionById(ACTOR_SECOND_WORKER, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirectionById(ACTOR_JIYA, FACING_NORTH_NORTHWEST, 0);
     // "I'm going back to my manor!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetAnimation(ACTOR_JIYA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_SECOND_WORKER, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 0.8);
     fdActorSetSpeed(ACTOR_JIYA, 0.8);
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 0.8);
     fdActorSetSpeed(ACTOR_FIRST_WORKER, 0.8);
     fdActorSetSpeed(ACTOR_YOUNG_MAN_KNOCKED_DOWN, 0.8);
     fdActorSetSpeed(ACTOR_MAN_KNOCKED_DOWN, 0.8);
-    syScriptCameraFollowActor(ACTOR_ALHAFRAS_MAYOR, 1);
+    scScriptCameraFollowActor(ACTOR_ALHAFRAS_MAYOR, 1);
     fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, -16, 16);
     fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, 16);
     fdActorWalkTo(ACTOR_ALHAFRAS_MAYOR, 152, 504);
@@ -2202,39 +2189,39 @@ void scEasternAlhafraMayorFindsShipGone(void)
     fdActorFaceDirectionById(ACTOR_SECOND_WORKER, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirectionById(ACTOR_JIYA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirectionById(ACTOR_ALHAFRAS_MAYOR, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_SHAKE_HEAD);
     // "And you, Felix. I am extremely disappointed in you."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorWalkBy(ACTOR_JIYA, 0, 64);
     fdActorWalkBy(ACTOR_SECOND_WORKER, 0, 64);
     fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, 64);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "There will be no reward for you, Felix!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "You let that Briggs steal MY ship! You're lucky I don't lock you up..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, 16);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Bah! I've had enough of this! Don't just stand there with your..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_YOUNG_MAN_KNOCKED_DOWN, 2);
     scFieldActorStartRepeatedMotion(ACTOR_MAN_KNOCKED_DOWN, 2);
     fdActorRunRepeatedMotion(ACTOR_FIRST_WORKER, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetPos(ACTOR_FIRST_WORKER, 176, 592);
     scFieldActorSetSpriteRotationById(ACTOR_FIRST_WORKER, 0);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_FIRST_WORKER), SPRITE_FLAG_SHADOW);
@@ -2250,14 +2237,14 @@ void scEasternAlhafraMayorFindsShipGone(void)
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_YOUNG_MAN_KNOCKED_DOWN), SPRITE_FLAG_SHADOW);
     scFieldActorJump(ACTOR_YOUNG_MAN_KNOCKED_DOWN, 6, 20);
     fdActorFaceDirectionById(ACTOR_YOUNG_MAN_KNOCKED_DOWN, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_SHAKE_HEAD);
     // "We don't have a boat, so there's no reason for anyone to be here at..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
     fdActorSetAnimation(ACTOR_YOUNG_MAN_KNOCKED_DOWN, ANIM_NOD);
     fdActorSetAnimation(ACTOR_MAN_KNOCKED_DOWN, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_FIRST_WORKER, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_ALHAFRAS_MAYOR);
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, ACTOR_ALHAFRAS_MAYOR);
     scFieldActorWatchAndSetScript(ACTOR_YOUNG_MAN_KNOCKED_DOWN, ACTOR_ALHAFRAS_MAYOR);
@@ -2265,78 +2252,78 @@ void scEasternAlhafraMayorFindsShipGone(void)
     scFieldActorWatchAndSetScript(ACTOR_FIRST_WORKER, ACTOR_ALHAFRAS_MAYOR);
     fdActorSetScript(ACTOR_ALHAFRAS_MAYOR, EasternAlhafraRunOffScript);
     fdActorSetScript(ACTOR_JIYA, EasternAlhafraRunOffScript);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetScript(ACTOR_SECOND_WORKER, EasternAlhafraRunOffScript);
-    syFieldScriptWait(70);
+    scFieldScriptWait(70);
     fdActorWalkByAndWait(ACTOR_FIRST_WORKER, -16, 0);
     fdActorSetScript(ACTOR_FIRST_WORKER, EasternAlhafraRunOffScript);
-    syFieldScriptWait(33);
+    scFieldScriptWait(33);
     fdActorWalkByAndWait(ACTOR_MAN_KNOCKED_DOWN, 16, 0);
     fdActorSetScript(ACTOR_MAN_KNOCKED_DOWN, EasternAlhafraRunOffScript);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorSetScript(ACTOR_YOUNG_MAN_KNOCKED_DOWN, EasternAlhafraRunOffScript);
     scFieldActorWaitForScriptEndById(ACTOR_ALHAFRAS_MAYOR);
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     scFieldActorWaitForScriptEndById(ACTOR_YOUNG_MAN_KNOCKED_DOWN);
-    syFieldScriptWait(20);
-    syScriptCameraFollowActor(ACTOR_FELIX, 1);
+    scFieldScriptWait(20);
+    scScriptCameraFollowActor(ACTOR_FELIX, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_EAST, 0);
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "What an awful person. Do you suppose he's always this self-centered?"
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // "Yes, he's terribly irritating. You're quite right, Felix."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         FieldStateWork->msg += 1;
     }
     else
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         FieldStateWork->msg += 1;
         // "You can stay calm after listening to that windbag? That's quite mature of you."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     }
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, -16);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I'll wager Briggs is returning to Champa, personally."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, 16);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Well, it doesn't matter. I think I've had enough of this town. Shall we be leaving?"
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) != 0)
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         // "Ah, yes, well... If you still have business to attend to here."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "All right. But the sooner we leave, the better. Lead on, Felix!"
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         FieldStateWork->msg += 2;
     }
     else
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         FieldStateWork->msg += 2;
         // "Great! Let's leave as soon as possible, shall we?"
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     }
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_KRADEN, 1.2);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     {
@@ -2348,15 +2335,15 @@ void scEasternAlhafraMayorFindsShipGone(void)
     }
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptEnd();
 }
 
-#include "shared/particle_update_falling.h"
+#include "shared/particle_update_falling.c"
 
 // Spawns count rocks around (x, y, z), each pushed out at a random angle and thrown up and out
 // along it.
-#include "shared/rock_spawn.h"
+#include "shared/rock_spawn.c"
 
 // Loads the falling rocks' tiles and sprites into the menu heap slot and starts their update.
 void scEasternAlhafraStartFallingRocks(void)
@@ -2386,33 +2373,25 @@ void scEasternAlhafraStartFallingRocks(void)
         rock++;
     }
     state->next = 0;
-    syFieldSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
 }
 
-#include "shared/rock_end_falling.h"
+#include "shared/rock_end_falling.c"
 
 extern Sint8 PushRectangles[][4];
 
-#include "shared/push_target_fill_rectangle.h"
-
-#include "../field/map_metatile_fill.c"
+#include "shared/push_target_fill_rectangle.c"
+#include "shared/map_metatile_fill.c"
 
 extern Sint32 PushLeaderSteps[];
 
-#include "shared/push_target_find_stop.h"
-
-#include "shared/push_target_find_ahead.h"
-
-#include "shared/push_target_push.h"
-
-#include "shared/actor_stop_at_push_target.h"
-
-#include "shared/pillar_place.h"
-
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
-
+#include "shared/push_target_find_stop.c"
+#include "shared/push_target_find_ahead.c"
+#include "shared/push_target_push.c"
+#include "shared/actor_stop_at_push_target.c"
+#include "shared/pillar_place.c"
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
 // clang-format off
 #include "shared/push_kinds.c"
 

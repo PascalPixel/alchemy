@@ -195,25 +195,22 @@ typedef struct MAP_LAYER
 } MAP_LAYER;
 
 // A layout's header: the camera's bounds, the layers' priorities, tile bases and setup, and the
-// offsets of its packed tiles, shapes, tilemap, tileset animation, blend script and treasure spots.
+// offsets from the header's start of its packed tiles, shapes, tilemap, tileset animation, blend
+// script and treasure spots (packed for syDecompressTaggedLZ, except markers which are read in
+// place).
 typedef struct MAP_HEADER
 {
-    // The camera's bounds in 8-pixel tiles: left, top, right and bottom.
-    Uint8     cameraBounds[4];
-    // Each layer's BG priority, 1 to 3; 0 leaves the layer off.
-    Uint8     priority[3];
-    Uint8     charBase[3]; // each layer's BG char block
-    Uint16    reserved;    // 0 in every layout of both games; nothing reads it
+    Uint8     cameraBounds[4]; // camera bounds in 8-pixel tiles: left, top, right, bottom
+    Uint8     priority[3];     // each layer's BG priority, 1 to 3; 0 leaves the layer off
+    Uint8     charBase[3];     // each layer's BG char block
+    Uint16    reserved;        // 0 in every layout of both games; nothing reads it
     MAP_LAYER layers[3];
-    // Offsets from the header's start, of data packed for syDecompressTaggedLZ but for the treasure
-    // spots, which are read in place. The first is the metatile tiles, staged and unpacked into
-    // MetatileTiles.
-    Sint32    metatileTiles;
-    Sint32    shapes;    // the shapes, into RamMapGridShapes
-    Sint32    metatiles; // the metatiles, into RamMapGridMetatileBuffer
-    Sint32    animation; // the tileset animation script, or 0 for none
-    Sint32    blend;     // the blend script, or 0 for none
-    Sint32    markers;   // the chests and Psynergy stones (fdPlaceTreasureSpots)
+    Sint32    metatileTiles;   // metatile tiles, staged and unpacked into MetatileTiles
+    Sint32    shapes;          // the shapes, into RamMapGridShapes
+    Sint32    metatiles;       // the metatiles, into RamMapGridMetatileBuffer
+    Sint32    animation;       // the tileset animation script, or 0 for none
+    Sint32    blend;           // the blend script, or 0 for none
+    Sint32    markers;         // the chests and Psynergy stones (fdPlaceTreasureSpots)
 } MAP_HEADER;
 
 // One of a layout's resources, from its row of MapsWork.
@@ -644,7 +641,6 @@ typedef struct MAP_GRID_TILE_POS
             && visibleLayer->y + MAPGRID_VISIBLE_HEIGHT > (metatileY))                             \
         {                                                                                          \
             Uint8 *screen, *metatileTiles;                                                         \
-                                                                                                   \
             screen             = BG_SCREEN_BLOCK(5);                                               \
             screen            += offset;                                                           \
             bytes              = metatileTilesId * 8;                                              \

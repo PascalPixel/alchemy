@@ -23,9 +23,7 @@ typedef struct GRIND_STATE
 // What Grind does.
 typedef enum GRIND_MODE
 {
-    GRIND_ON_TARGET =
-        // the target's Grind script runs as the shaking peaks
-    0,
+    GRIND_ON_TARGET  = 0, // the target's Grind script runs as the shaking peaks
     GRIND_SEA_ROCK   = 1, // a sea rock is ground down row by row
     GRIND_ON_NOTHING = 2  // spray rises before the caster
 } GRIND_MODE;

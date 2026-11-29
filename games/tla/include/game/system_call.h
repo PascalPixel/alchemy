@@ -7,7 +7,7 @@
 // script_inline.h includes it.
 
 #include "field/script.h"
-#include "graphics/resource.h"
+#include "field/sprite.h"
 #include "game/game_functions.h"
 #include "window/window.h"
 
@@ -20,13 +20,13 @@ static inline Sint32 sySetTickEvent(EVENT_FUNC callback, Sint32 priority)
 }
 
 // sySetTickEvent, for a caller that leaves the slot unread.
-static inline void syFieldSetTickEvent(EVENT_FUNC callback, Sint32 priority)
+static inline void scFieldSetTickEvent(EVENT_FUNC callback, Sint32 priority)
 {
     sySetEvent(callback, priority);
 }
 
 // Decodes a tagged LZ stream (a first byte of 0 or 1) from `src` into `dest`.
-static inline Sint32 syFieldDecompressTaggedLZ(const void *src, void *dest)
+static inline Sint32 scFieldDecompressTaggedLZ(const void *src, void *dest)
 {
     return syDecompressTaggedLZ(src, dest);
 }
@@ -46,7 +46,7 @@ static inline Sint32 scFieldGameFlagGetByte(Sint32 flag)
     return syGameFlagGetByte(flag);
 }
 
-static inline Sint32 syFieldPartyListMembers(Sint16 *owners)
+static inline Sint32 scFieldPartyListMembers(Sint16 *owners)
 {
     return gmPartyListMembers(owners);
 }
@@ -56,14 +56,8 @@ static inline Sint32 scFieldUnitAddHp(Sint32 owner, Sint32 delta)
     return gmUnitAddHp(owner, delta);
 }
 
-// Lets ticks of the game pass (sySynch()).
-static inline void syWait(Sint32 ticks)
-{
-    sySynch(ticks);
-}
-
 // syCloseEvent, from an overlay.
-static inline void syFieldCloseEvent(EVENT_FUNC callback)
+static inline void scFieldCloseEvent(EVENT_FUNC callback)
 {
     syCloseEvent(callback);
 }

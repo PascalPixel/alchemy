@@ -1,0 +1,9 @@
+name	file	section	align	left	pad	edition	fill
+NameEntryKeyboardTilemap	keyboard_ja.tilemap.lz					ja	
+NameEntryAlternateKeyboardTilemap	keyboard_ja_latin.tilemap.lz					ja	
+NameEntryUnusedKeyboardTilemap	keyboard_ja_latin_unused.tilemap.lz					ja	
+NameEntryKeyboardTilemap	keyboard.tilemap.lz					en	
+NameEntryKeyboardTilemap	keyboard.tilemap.lz					de	
+NameEntryKeyboardTilemap	keyboard_es.tilemap.lz					es	
+NameEntryKeyboardTilemap	keyboard.tilemap.lz					fr	
+NameEntryKeyboardTilemap	keyboard.tilemap.lz					it	

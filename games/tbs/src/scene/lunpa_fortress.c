@@ -1,5 +1,5 @@
 // Lunpa Fortress, the stronghold of the thief Dodonpa at the top of Lunpa, where he holds Hammet,
-// the great merchant of Kalay, for ransom; and the cave and metatiles under it, where Hammet is
+// the great merchant of Kalay, for ransom; and the cave and the cells under it, where Hammet is
 // kept.
 //
 // The party slips in by the door at the back of the Lunpa Fortress Gates (lunpa.c) and sneaks
@@ -8,41 +8,37 @@
 // and throws the party back out to the gates. The rooms off the halls are lit, and their people
 // only talk. In story order:
 //
-// - The ground floor (`LunpaFortressGroundFloor`). A small room inside the
-//   door opens on a long winding hall, where a guard at its west end and
-// two sentries at its east end keep watch; stairs at its west end lead up. Off it are a feast room
-// where Dodonpa's men eat and drink on Hammet's ransom; a winding hall in the north-east, with one
-// guard, and beyond it a room of barrels where a startled old man hides and a barrel holds a Vial;
-// and a hall in the east walked by a patrolling guard, where a locked metatile door at its
-// north-west keeps a room of four chests (an Elixir, a Lucky Medal, a Mythril Circlet and 100
-// coins). In the hall at the top of the map a second metatile door shuts off the stairs down to the
-// cave from the rest of the floor.
-// - The upper floor (`LunpaFortressUpperFloor`). Two guards walk to and fro
-//   across the tall west hall in step, one above the other. Past it, three
-//   red-capped guards in a room in the north fight the party together as
-//   three Brigands, and a guard in the doorway of Donpa's room, another in
-// the middle hall and another in the Metatile Key room each fight it as one Brigand. Donpa,
-// Dodonpa's old father, lies asleep in his room; a guard walks the east hall; the Metatile Key lies
-// on a stool just inside a metatile  door of the Metatile Key room, where Catch reaches it from the
-// passage  outside. Dodonpa's wife and children, and the women he brought to
-// the  fortress, talk in their rooms. Stairs from the Metatile Key room lead
-// down  to the north end of the ground floor, by the stairs to the cave.
-// - The cave (`LunpaFortressCave`), a ring of ledges round an underground
-//   lake. Whirlwind blows ivy off two switches hidden in its walls, Reveal
-//   shows them, and each opens a sealed doorway. More ivy hides a passage
-// to the metatiles, and a stack of crates pushed down a corridor fills a gap at
-// its  foot.
-// - The metatiles (`LunpaFortressToadonpa`): a row of three metatiles, the
-// middle  one holding a Power Bread, and the room where Hammet is held.
-// Walking  in to him, Dodonpa traps the party and sets his monster Toadonpa
-// on it  (scLunpaFortressFindHammet). After the battle Dodonpa lies pinned
-// under  the fallen monster, and his father Donpa comes down and locks him
-// in  Hammet's metatile (scLunpaFortressDonpaJudgesDodonpa), which sets
-// FLAG_DODONPA_LOCKED_UP and changes all of Lunpa. The party leaves with Hammet, and may come back
-// to Donpa for his reward, Tonic, a Mercury Djinni.
+// - The ground floor (`LunpaFortressGroundFloor`). A small room inside the door opens on a long
+//   winding hall, where a guard at its west end and two sentries at its east end keep watch;
+//   stairs at its west end lead up. Off it are a feast room where Dodonpa's men eat and drink on
+//   Hammet's ransom; a winding hall in the north-east, with one guard, and beyond it a room of
+//   barrels where a startled old man hides and a barrel holds a Vial; and a hall in the east
+//   walked by a patrolling guard, where a locked cell door at its north-west keeps a room of four
+//   chests (an Elixir, a Lucky Medal, a Mythril Circlet and 100 coins). In the hall at the top of
+//   the map a second cell door shuts off the stairs down to the cave from the rest of the floor.
+// - The upper floor (`LunpaFortressUpperFloor`). Two guards walk to and fro across the tall west
+//   hall in step, one above the other. Past it, three red-capped guards in a room in the north
+//   fight the party together as three Brigands, and a guard in the doorway of Donpa's room,
+//   another in the middle hall and another in the Cell Key room each fight it as one Brigand.
+//   Donpa, Dodonpa's old father, lies asleep in his room; a guard walks the east hall; the Cell Key
+//   lies on a stool just inside a cell door of the Cell Key room, where Catch reaches it from the
+//   passage outside. Dodonpa's wife and children, and the women he brought to the fortress, talk
+//   in their rooms. Stairs from the Cell Key room lead down to the north end of the ground floor,
+//   by the stairs to the cave.
+// - The cave (`LunpaFortressCave`), a ring of ledges round an underground lake. Whirlwind blows
+//   ivy off two switches hidden in its walls, Reveal shows them, and each opens a sealed doorway.
+//   More ivy hides a passage to the cells, and a stack of crates pushed down a corridor fills a
+//   gap at its foot.
+// - The cells (`LunpaFortressToadonpa`): a row of three cells, the middle one holding a Power
+//   Bread, and the cell where Hammet is held. Walking in to him, Dodonpa traps the party and sets
+//   his monster Toadonpa on it (scLunpaFortressFindHammet). After the battle Dodonpa lies pinned
+//   under the fallen monster, and his father Donpa comes down and locks him in Hammet's cell
+//   (scLunpaFortressDonpaJudgesDodonpa), which sets FLAG_DODONPA_LOCKED_UP and changes all of
+//   Lunpa. The party leaves with Hammet, and may come back to Donpa for his reward, Tonic, a
+//   Mercury Djinni.
 //
 // The four scenes share this overlay and the area name Lunpa Fortress. The getters choose by
-// `MainRoutineStateWork.next`; the cave and the metatiles share one exit table. Every return to the
+// `MainRoutineStateWork.next`; the cave and the cells share one exit table. Every return to the
 // Lunpa Fortress Gates clears the fortress's puzzle and beaten-guard flags, so the fortress starts
 // over.
 //
@@ -65,8 +61,8 @@
 // The guards who fight greet the party with one of four challenges, drawn at random on every
 // arrival (LunpaFortressRandomPick).
 //
-// With the Metatile Key in the party, walking up to a metatile door opens it, in all four scenes.
-// Each opened door is remembered in an area flag from FLAG_AREA_TEMP_50 (TOADONPA_DOOR_FLAG and the
+// With the Cell Key in the party, walking up to a cell door opens it, in all four scenes. Each
+// opened door is remembered in an area flag from FLAG_AREA_TEMP_50 (TOADONPA_DOOR_FLAG and the
 // others).
 //
 // Unused: four item pickups that would give an Arctic Blade, a Masamune, a Silver Blade and a
@@ -138,11 +134,11 @@ enum
     ACTOR_GROUND_FLOOR_SECOND_SENTRY
 };
 
-// The upper floor's people and the Metatile Key, numbered in the order of
+// The upper floor's people and the Cell Key, numbered in the order of
 // LunpaFortressUpperFloorActorPlacements from ACTOR_FIRST_PLACED.
 enum
 {
-    ACTOR_UPPER_FLOOR_METATILE_KEY = ACTOR_FIRST_PLACED,
+    ACTOR_UPPER_FLOOR_CELL_KEY = ACTOR_FIRST_PLACED,
     // The pair who walk to and fro across the west hall in step, the first to the north of the
     // second.
     ACTOR_UPPER_FLOOR_FIRST_PATROL,
@@ -154,8 +150,8 @@ enum
     ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST,
     ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE,
     ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST,
-    // The guard beside the Metatile Key in the Metatile Key room.
-    ACTOR_UPPER_FLOOR_METATILE_KEY_ROOM_GUARD,
+    // The guard beside the Cell Key in the Cell Key room.
+    ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD,
     // The guard in the doorway up to Donpa's room.
     ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD,
     // The guard who walks his rounds of the east hall.
@@ -190,7 +186,7 @@ enum
     // Ivy on the north wall of the room at the foot of the stairs, west of its sealed doorway,
     // hiding the first switch.
     ACTOR_CAVE_FIRST_SWITCH_IVY = ACTOR_FIRST_PLACED,
-    // Ivy on the north wall of the cave's east ledge, hiding the passage to the metatiles.
+    // Ivy on the north wall of the cave's east ledge, hiding the passage to the cells.
     ACTOR_CAVE_PASSAGE_IVY,
     // Ivy on the wall of the small north-west chamber, west of its sealed doorway, hiding the
     // second switch.
@@ -201,18 +197,18 @@ enum
     // short of it. A blank sprite draws only its shadow, which scLunpaFortressInitCave turns off.
     ACTOR_INVISIBLE_CAVE_JAR,
     // A stack of wooden crates (the sprite of the crates at the Bilibin Barricade and on Tolbi
-    // Docks) in a nook behind the cave's middle metatile door, pushed or moved with Move down the
+    // Docks) in a nook behind the cave's middle cell door, pushed or moved with Move down the
     // corridor into its gap.
     ACTOR_CAVE_CRATES
 };
 
-// The metatiles' people, numbered in the order of LunpaFortressToadonpaActorPlacements from
+// The cells' people, numbered in the order of LunpaFortressToadonpaActorPlacements from
 // ACTOR_FIRST_PLACED. Its rows for Ivan, Mia and Garet keep the party's own slots.
 enum
 {
     // Three invisible solid actors (SPRITE_BLANK, ACTOR_SOLID) at (56, 72), (136, 72) and (216,
-    // 72). They stand in line with the metatile doors LunpaFortressToadonpaDoorMetatiles lists
-    // third, second and first. They make the jar, chest and jar the layout draws in those metatiles
+    // 72). They stand in line with the cell doors LunpaFortressToadonpaDoorMetatiles lists
+    // third, second and first. They make the jar, chest and jar the layout draws in those cells
     // stop the leader. The layout's metatile behaviors let him walk onto the two jars. The chest's
     // own metatiles already stop him, so the middle actor changes nothing. scInit turns off the
     // shadows their blank sprites would draw and lays them underfoot.
@@ -229,10 +225,10 @@ enum
     // 4/5 as wide.
     ACTOR_INVISIBLE_TOADONPA_BOSS_PART,
     // One of Dodonpa's men, a man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), placed by
-    // Dodonpa's metatile after Donpa's judgment. Read with Mind Read: "Actually, Dodonpa's in here,
+    // Dodonpa's cell after Donpa's judgment. Read with Mind Read: "Actually, Dodonpa's in here,
     // but only a few people know that."
-    ACTOR_TOADONPA_METATILE_GUARD,
-    // An invisible actor that stands before Dodonpa's metatile after Donpa's judgment. Talking to
+    ACTOR_TOADONPA_CELL_GUARD,
+    // An invisible actor that stands before Dodonpa's cell after Donpa's judgment. Talking to
     // it or reading its mind reaches Dodonpa.
     ACTOR_INVISIBLE_TOADONPA_DODONPA
 };
@@ -246,10 +242,11 @@ typedef enum LUNPA_FORTRESS_ANIMATION
     ANIM_GUARD_BEATEN            = 5,
     // Donpa lying in bed, only his head on the pillow showing (donpa.png).
     ANIM_DONPA_IN_BED            = 5,
-    ANIM_TOADONPA_FALLEN         = 3, // sprawled on its side (toadonpa.png)
-    ANIM_TOADONPA_REAR_UP        = 4, // reared up, its mouth open (toadonpa.png)
-                               // Dodonpa lying on his front, propped on his hands, his head raised
-                               // (dodonpa.png).
+    // Toadonpa sprawled on its side (toadonpa.png).
+    ANIM_TOADONPA_FALLEN         = 3,
+    // Toadonpa reared up, its mouth open (toadonpa.png).
+    ANIM_TOADONPA_REAR_UP        = 4,
+    // Dodonpa lying on his front, propped on his hands, his head raised (dodonpa.png).
     ANIM_DODONPA_PRONE           = 7,
     // ANIM_DODONPA_PRONE with his head sinking to the floor and lifting again, over and over.
     ANIM_DODONPA_PRONE_SLUMP     = 5,
@@ -261,39 +258,39 @@ typedef enum LUNPA_FORTRESS_ANIMATION
 // mean one thing on one floor and another below.
 typedef enum LUNPA_FORTRESS_METATILE_BEHAVIOR
 {
-    // A metatile door, in every scene.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR                    = 99,
+    // A cell door, in every scene.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR                = 99,
     // The cave's two sealed doorways, which only their hidden switches open.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_SEALED_DOOR                    = 98,
-    // The metatiles either side of a scene's first metatile door; its other doors count on from
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_SEALED_DOOR                = 98,
+    // The metatiles either side of a scene's first cell door; its other doors count on from
     // here.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR                     = 40,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR                 = 40,
     // Unused: no metatile of the ground floor has these. Walking onto them would have had the
     // entrance guard, or the sentries, throw the party out.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_ENTRANCE_GUARD_POST            = 50,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_SENTRIES_POST                  = 51,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_ENTRANCE_GUARD_POST        = 50,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_SENTRIES_POST              = 51,
     // The upper floor: the floor in front of each guard who fights.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_MIDDLE_HALL_GUARD       = 30,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_THREE_GUARDS            = 31,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_DONPAS_DOOR_GUARD       = 32,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_METATILE_KEY_ROOM_GUARD = 33,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_MIDDLE_HALL_GUARD   = 30,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_THREE_GUARDS        = 31,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_DONPAS_DOOR_GUARD   = 32,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_CELL_KEY_ROOM_GUARD = 33,
     // The cave: the floor Isaac can push the crates over, from their nook down the corridor.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH                    = 70,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH                = 70,
     // The cave: the end of the crates' corridor, at the edge of the gap.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_GAP                     = 50,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_GAP                 = 50,
     // The cave: where each hidden switch is searched while Reveal shows it.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_SECOND_SWITCH                  = 51,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_SWITCH                   = 52,
-    // The metatiles: the row just inside the door of Hammet's metatile.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_METATILE               = 20,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_SECOND_SWITCH              = 51,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_SWITCH               = 52,
+    // The cells: the row just inside the door of Hammet's cell.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_CELL               = 20,
     // The ground floor's room of four chests, and the barrel room's barrel.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_ELIXIR                   = 100,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL              = 101,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET          = 102,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_COINS                    = 103,
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_BARREL_VIAL                    = 104,
-    // The chest in the middle one of the three metatiles.
-    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_POWER_BREAD              = 101
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_ELIXIR               = 100,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL          = 101,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET      = 102,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_COINS                = 103,
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_BARREL_VIAL                = 104,
+    // The chest in the middle one of the three cells.
+    METATILE_BEHAVIOR_LUNPA_FORTRESS_CHEST_POWER_BREAD          = 101
 } LUNPA_FORTRESS_METATILE_BEHAVIOR;
 
 // The scripts a watching guard raises on spotting the party.
@@ -313,7 +310,7 @@ enum
     EXIT_THROWN_OUT = 60
 };
 
-// The first of the flags that remember which metatile doors the Metatile Key opened, per scene: one
+// The first of the flags that remember which cell doors the Cell Key opened, per scene: one
 // for each door cue from METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR.
 enum
 {
@@ -323,7 +320,7 @@ enum
     GROUND_FLOOR_DOOR_FLAG = FLAG_AREA_TEMP_5A
 };
 
-// Hammet's reunion with Ivan in his metatile and Dodonpa's interruption
+// Hammet's reunion with Ivan in his cell and Dodonpa's interruption
 // (scLunpaFortressFindHammet), in order. The scene shows its own MsgLunpaDodonpaPulledLever in
 // place of REUNION_DODONPA_PULLS_LEVER.
 typedef enum REUNION_MESSAGE
@@ -430,7 +427,7 @@ typedef enum JUDGMENT_MESSAGE
     JUDGMENT_DONPA_WARNS_OF_HENCHMEN,
     JUDGMENT_DONPA_IS_ASHAMED,
     JUDGMENT_DONPA_WARNS_OF_ATTACK,
-    JUDGMENT_DONPA_FEARS_METATILE_CHECK,
+    JUDGMENT_DONPA_FEARS_CELL_CHECK,
     JUDGMENT_HAMMET_FORESEES_RELEASE,
     JUDGMENT_DONPA_FORESEES_REVENGE,
     JUDGMENT_GARET_AGREES,
@@ -482,7 +479,7 @@ static void   scLunpaFortressRestoreToadonpaDoors(void);
 
 #include "shared/pushed_actor.c"
 
-// Donpa has judged Dodonpa, so Hammet's metatile no longer starts the trap.
+// Donpa has judged Dodonpa, so Hammet's cell no longer starts the trap.
 #define FLAG_LUNPA_FORTRESS_DODONPA_JUDGED              FLAG_AREA_TEMP_01
 // Donpa's attendant has told the party of Donpa and his spoiled son.
 #define FLAG_LUNPA_FORTRESS_ATTENDANT_TOLD_OF_DONPA     FLAG_AREA_TEMP_13
@@ -618,7 +615,7 @@ static void scLunpaFortressLowerCrates(void)
 }
 
 // Walking into the stack of crates in the cave pushes it one metatile along: out of its nook behind
-// the middle metatile door, through the room below and down the corridor to the gap at its foot.
+// the middle cell door, through the room below and down the corridor to the gap at its foot.
 //
 // The floor of the nook, the doorway, the room and the corridor is
 // METATILE_BEHAVIOR_LUNPA_FORTRESS_CRATES_PATH; standing there and pushing runs
@@ -674,7 +671,7 @@ static void scLunpaFortressRestoreLoweredCrates(void)
     scLunpaFortressLowerCrates();
 }
 
-// Draws one of the metatiles' doors open.
+// Draws one of the cells' doors open.
 static void scLunpaFortressOpenToadonpaDoor(Sint32 doorIndex)
 {
     Sint32 doorMetatileX = LunpaFortressToadonpaDoorMetatiles[doorIndex * 2];
@@ -686,11 +683,11 @@ static void scLunpaFortressOpenToadonpaDoor(Sint32 doorIndex)
         doorMetatileX, doorMetatileY - 48, 1, 1, doorMetatileX, doorMetatileY - 46);
 }
 
-// Walking up to one of the metatiles' doors with the Metatile Key in the party opens it, and the
-// screen shakes. These are the doors of the three metatiles in a row and the door of Hammet's
-// metatile; after Donpa's judgment Dodonpa is behind that last one, and it stays shut.
+// Walking up to one of the cells' doors with the Cell Key in the party opens it, and the screen
+// shakes. These are the doors of the three cells in a row and the door of Hammet's cell; after
+// Donpa's judgment Dodonpa is behind that last one, and it stays shut.
 //
-// The doors are listed in LunpaFortressToadonpaDoorMetatiles, east metatile first; the fourth, at
+// The doors are listed in LunpaFortressToadonpaDoorMetatiles, east cell first; the fourth, at
 // metatile (28, 39), lies outside both rooms, where the party never goes.
 static void scLunpaFortressUnlockToadonpaDoor(void)
 {
@@ -714,7 +711,7 @@ static void scLunpaFortressUnlockToadonpaDoor(void)
     }
 }
 
-// Draws one of the cave's metatile doors open and lets the party through. The middle door, to the
+// Draws one of the cave's cell doors open and lets the party through. The middle door, to the
 // crates' nook, opens two metatiles.
 static void scLunpaFortressOpenCaveDoor(Sint32 doorIndex)
 {
@@ -734,7 +731,7 @@ static void scLunpaFortressOpenCaveDoor(Sint32 doorIndex)
             doorMetatileX, attributeMetatileY, 1, 1, doorMetatileX, doorMetatileY - 43);
 }
 
-// Walking up to one of the cave's three metatile doors with the Metatile Key in the party opens it,
+// Walking up to one of the cave's three cell doors with the Cell Key in the party opens it,
 // and the screen shakes. The doors stand in the north wall of the ledge above the lake: the east
 // one at metatile (31, 17), the middle one, to the crates, at metatile (15, 13), and the west one,
 // to the chamber of the second switch, at metatile (6, 17).
@@ -755,7 +752,7 @@ static void scLunpaFortressUnlockCaveDoor(void)
     }
 }
 
-// Draws one of the upper floor's two metatile doors open.
+// Draws one of the upper floor's two cell doors open.
 static void scLunpaFortressOpenUpperFloorDoor(Sint32 doorIndex)
 {
     Sint32 doorMetatileX = LunpaFortressUpperFloorDoorMetatiles[doorIndex * 2];
@@ -767,8 +764,8 @@ static void scLunpaFortressOpenUpperFloorDoor(Sint32 doorIndex)
         doorMetatileX, doorMetatileY - 63, 1, 1, doorMetatileX, doorMetatileY - 62);
 }
 
-// Walking up to the north metatile door of the Metatile Key room, at metatile (16, 51), with the
-// Metatile Key in the party opens it, and the screen shakes.
+// Walking up to the north cell door of the Cell Key room, at metatile (16, 51), with the
+// Cell Key in the party opens it, and the screen shakes.
 // scLunpaFortressCheckUpperFloorDoorApproach opens the room's south door, at metatile (16, 57), the
 // same way.
 static void scLunpaFortressUnlockUpperFloorDoor(void)
@@ -788,7 +785,7 @@ static void scLunpaFortressUnlockUpperFloorDoor(void)
     }
 }
 
-// Draws one of the ground floor's metatile doors open and lets the party through.
+// Draws one of the ground floor's cell doors open and lets the party through.
 static void scLunpaFortressOpenGroundFloorDoor(Sint32 doorIndex)
 {
     // BUG: the third door's cue and flag (GROUND_FLOOR_DOOR_FLAG + 2) ask for index 2, past the two
@@ -802,8 +799,8 @@ static void scLunpaFortressOpenGroundFloorDoor(Sint32 doorIndex)
         doorMetatileX, doorMetatileY - 63, 1, 1, doorMetatileX, doorMetatileY - 62);
 }
 
-// Walking up to the metatile door in the hall at the top of the ground floor, at metatile (28, 10),
-// from either side with the Metatile Key in the party opens it, and the screen shakes.
+// Walking up to the cell door in the hall at the top of the ground floor, at metatile (28, 10),
+// from either side with the Cell Key in the party opens it, and the screen shakes.
 // scLunpaFortressCheckGroundFloorDoorApproach opens the east hall's door to the room of chests, at
 // metatile (43, 30), the same way.
 static void scLunpaFortressUnlockGroundFloorDoor(void)
@@ -823,7 +820,7 @@ static void scLunpaFortressUnlockGroundFloorDoor(void)
     }
 }
 
-// Searching any metatile door of the fortress without the Metatile Key shows "The door is tightly
+// Searching any cell door of the fortress without the Cell Key shows "The door is tightly
 // locked."
 static void scLunpaFortressSearchLockedDoor(void)
 {
@@ -842,10 +839,10 @@ static void scLunpaFortressSearchSealedDoor(void)
     mnFieldMessageShow(MsgFieldDoorTightlyLocked, 1);
 }
 
-// XXX (no evidence): which scene's actors these are; the pickups are unused and name no scene, and
-// LunpaFortressGroundFloor's first four rows (in a chest's sprite, at the map's origin) are the
-// only rows nothing else uses. The four chests from ACTOR_FIRST_SWORD_CHEST that the unused sword
-// pickups open, in a scene they do not name.
+// The four chests, from ACTOR_FIRST_SWORD_CHEST, that the unused sword pickups open.
+//
+// XXX (no evidence): which scene's chests these are; the pickups name no scene, and the ground
+// floor's first four rows (chests at the map's origin) are the only rows nothing else uses.
 enum
 {
     ACTOR_FIRST_SWORD_CHEST = ACTOR_FIRST_PLACED
@@ -916,35 +913,32 @@ static Sint32 scLunpaFortressTryTakeChestItem(Sint32 actorId, Sint32 itemId)
     return itemGiven;
 }
 
-// Unused: an empty function nothing refers to.
+// Unused: four empty functions nothing refers to.
 static void UNUSED scLunpaFortressNoOperationA(void)
 {
 }
 
-// Unused: an empty function nothing refers to.
 static void UNUSED scLunpaFortressNoOperationB(void)
 {
 }
 
-// Unused: an empty function nothing refers to.
 static void UNUSED scLunpaFortressNoOperationC(void)
 {
 }
 
-// Unused: an empty function nothing refers to.
 static void UNUSED scLunpaFortressNoOperationD(void)
 {
 }
 
-// Isaac takes the Metatile Key, which lies on a stool just inside the north metatile door of the
-// Metatile Key room, on the upper floor. Catch on it from the passage outside the door, or talking
+// Isaac takes the Cell Key, which lies on a stool just inside the north cell door of the
+// Cell Key room, on the upper floor. Catch on it from the passage outside the door, or talking
 // to it, walks him up to the door at metatile (16, 49), turns him to face the key, and he holds it
-// up while a window says he got the Metatile Key.
+// up while a window says he got the Cell Key.
 //
 // Talked to from inside the room, the same walk takes him north into the shut door, where he stands
 // on top of it while he holds the key up. The key is put out of sight once taken, and
 // FLAG_LUNPA_FORTRESS_METATILE_KEY keeps it gone.
-static void scLunpaFortressTakeMetatileKey(void)
+static void scLunpaFortressTakeCellKey(void)
 {
     fdActorWalkTo(ACTOR_PARTY_LEADER, 264, 792);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
@@ -955,7 +949,7 @@ static void scLunpaFortressTakeMetatileKey(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     gmPartyGiveItem(ITEM_CELL_KEY, 0);
     gmFlagSet(FLAG_LUNPA_FORTRESS_METATILE_KEY);
-    fdActorSetPos(ACTOR_UPPER_FLOOR_METATILE_KEY, 0, 0);
+    fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY, 0, 0);
 }
 
 // Where the pair in the upper floor's west hall cannot see Isaac: the top of the hall, rows 5 to 7
@@ -1467,8 +1461,8 @@ static Bool scLunpaFortressIsGuardNearViewCenter(Sint32 actorId)
     return TRUE;
 }
 
-// Every tick in the ground floor's east hall: walking into the column of its metatile door, at
-// metatile (43, 30), with the Metatile Key in the party opens it.
+// Every tick in the ground floor's east hall: walking into the column of its cell door, at
+// metatile (43, 30), with the Cell Key in the party opens it.
 static void scLunpaFortressCheckGroundFloorDoorApproach(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1489,8 +1483,8 @@ static void scLunpaFortressCheckGroundFloorDoorApproach(void)
     }
 }
 
-// Every tick in the Metatile Key room: walking north or south into the column of its south metatile
-// door, at metatile (16, 57), with the Metatile Key in the party opens it.
+// Every tick in the Cell Key room: walking north or south into the column of its south cell door,
+// at metatile (16, 57), with the Cell Key in the party opens it.
 static void scLunpaFortressCheckUpperFloorDoorApproach(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1532,6 +1526,7 @@ static void UNUSED scLunpaFortressUnusedFirstPatrolThrowsPartyOut(void)
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
         fdScriptSetMessageId(challengeMessage + 1);
     }
+    // "How did you get in here?"
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_FIRST_PATROL, 0);
     syImportScriptSetExitRequest(EXIT_THROWN_OUT);
     fdScriptFinishScreenTransition();
@@ -1568,6 +1563,7 @@ static void scLunpaFortressGuardThrowsPartyOut(Sint32 actorId)
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
         fdScriptSetMessageId(challengeMessage + 1);
     }
+    // "How did you get in here?"
     fdScriptShowMessage(actorId, 0);
     fdScriptFinishScreenTransition();
     fdScriptWait(60);
@@ -1676,20 +1672,19 @@ static void scLunpaFortressCallPartyScoundrel(Sint32 actorId)
     fdScriptShowMessage(actorId, 0);
 }
 
-// Walking up to the guard beside the Metatile Key, on the floor in front of him in the Metatile Key
+// Walking up to the guard beside the Cell Key, on the floor in front of him in the Cell Key
 // room (metatiles (17, 52) to (24, 53)), he starts, challenges the party and fights it as a
 // Brigand, and is gone after the battle.
-static void scLunpaFortressFightMetatileKeyRoomGuard(void)
+static void scLunpaFortressFightCellKeyRoomGuard(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     sySoundPlay(SE_MENU_CANCEL);
-    fdActorShowEmote(
-        ACTOR_UPPER_FLOOR_METATILE_KEY_ROOM_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
-    scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_METATILE_KEY_ROOM_GUARD);
+    fdActorShowEmote(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
+    scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
-    fdActorSetPos(ACTOR_UPPER_FLOOR_METATILE_KEY_ROOM_GUARD, 0, 0);
+    fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, 0, 0);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN);
 }
@@ -1841,6 +1836,7 @@ static void scLunpaFortressEntranceGuardThrowsPartyOut(void)
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
         fdScriptSetMessageId(challengeMessage + 1);
     }
+    // "How did you get in here?"
     fdScriptShowMessage(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, 0);
     fdScriptFinishScreenTransition();
     fdScriptWait(60);
@@ -1892,7 +1888,7 @@ static void scLunpaFortressOpenFirstSwitchPassage(void)
 }
 
 // The sealed doorway of the small north-west chamber, at metatile (6, 10), opens on the stairs down
-// to Hammet's metatile.
+// to Hammet's cell.
 static void scLunpaFortressOpenSecondSwitchPassage(void)
 {
     fdMapGridCopyMetatiles(2, 84, 1, 2, 6, 55);
@@ -1900,7 +1896,7 @@ static void scLunpaFortressOpenSecondSwitchPassage(void)
 }
 
 // The passage behind the ivy on the north wall of the cave's east ledge, at metatile (27, 17),
-// opens on the way to the metatiles.
+// opens on the way to the cells.
 static void scLunpaFortressOpenIvyPassage(void)
 {
     fdMapGridCopyMetatiles(2, 86, 1, 2, 27, 62);
@@ -1941,7 +1937,7 @@ static void scLunpaFortressFlipFirstSwitch(void)
 
 // Searching the wall behind where the ivy grew in the small north-west chamber (metatile (3, 10)),
 // while Reveal shows the switch there: "Isaac flipped the switch.", and the chamber's sealed
-// doorway opens on the stairs down to Hammet's metatile.
+// doorway opens on the stairs down to Hammet's cell.
 static void scLunpaFortressFlipSecondSwitch(void)
 {
     if (FieldStateWork->revealActive != 0)
@@ -1991,7 +1987,7 @@ static void scLunpaFortressBlowAwayFirstSwitchIvy(void)
 }
 
 // Whirlwind on the ivy on the north wall of the cave's east ledge blows it away, and the passage
-// behind it to the metatiles opens.
+// behind it to the cells opens.
 static void scLunpaFortressBlowAwayPassageIvy(void)
 {
     gmFlagSet(FLAG_LUNPA_FORTRESS_PASSAGE_IVY_BLOWN_AWAY);
@@ -2035,7 +2031,7 @@ static void scLunpaFortressGatherPartyAroundHammet(void)
     fdScriptWait(15);
 }
 
-// Dodonpa's lever: the metatile rumbles and shakes, its north wall crashes open on the den behind
+// Dodonpa's lever: the cell rumbles and shakes, its north wall crashes open on the den behind
 // it, and everyone starts.
 static void scLunpaFortressActivateLeverTrap(void)
 {
@@ -2056,7 +2052,7 @@ static void scLunpaFortressActivateLeverTrap(void)
 }
 
 // The camera goes up through the opened wall to Toadonpa in its den; Dodonpa cries "Prepare to
-// become monster fodder!", and the monster lumbers down into the metatile and rears up.
+// become monster fodder!", and the monster lumbers down into the cell and rears up.
 static void scLunpaFortressRevealMonster(void)
 {
     fdCameraMoveToActorById(ACTOR_TOADONPA_BOSS, 1);
@@ -2093,14 +2089,14 @@ static void scLunpaFortressPosPartyForMonster(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
 }
 
-// Walking into Hammet's metatile, through its metatile door and up to the row at metatile (26, 15)
+// Walking into Hammet's cell, through its cell door and up to the row at metatile (26, 15)
 // to (30, 15), the party finds Hammet on his straw mat; Ivan and Hammet are reunited, then Dodonpa
-// appears in the doorway behind them, pulls a lever that opens the metatile's north wall on his
+// appears in the doorway behind them, pulls a lever that opens the cell's north wall on his
 // monster Toadonpa, and the battle with Toadonpa begins.
 //
-// After a lost battle, coming back into the metatile skips the reunion and goes straight to
+// After a lost battle, coming back into the cell skips the reunion and goes straight to
 // Dodonpa's "Back for more? I guess you didn't learn your lesson!" and his trap. Once Donpa has
-// judged Dodonpa, the metatile starts nothing.
+// judged Dodonpa, the cell starts nothing.
 static void scLunpaFortressFindHammet(void)
 {
     Sint32 msgBase;
@@ -2398,7 +2394,7 @@ static void scLunpaFortressFindHammet(void)
 
 // After the battle with Toadonpa, the monster has fallen on Dodonpa and pinned him; Isaac is asked
 // whether to lift it off him and they lift it either way, argue over what to do with him, and his
-// father Donpa comes down, locks him in Hammet's metatile to think over what he has done, and asks
+// father Donpa comes down, locks him in Hammet's cell to think over what he has done, and asks
 // the party to slip out with Hammet before Dodonpa's loyal men find them.
 //
 // It plays as the party comes back from the battle (LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE). It sets
@@ -2982,8 +2978,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptWait(80);
     fdActorSetAnimation(ACTOR_TOADONPA_DONPA, ANIM_SHAKE_HEAD);
     fdScriptWait(120);
-    fdScriptSetMessageId(donpaMsg + JUDGMENT_DONPA_FEARS_METATILE_CHECK);
-    // "And they may come to check his metatile, right?"
+    fdScriptSetMessageId(donpaMsg + JUDGMENT_DONPA_FEARS_CELL_CHECK);
+    // "And they may come to check his cell, right?"
     fdScriptShowMessage(ACTOR_TOADONPA_DONPA, 0);
     fdActorShowEmote(ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     fdScriptSetMessageId(donpaMsg + JUDGMENT_HAMMET_FORESEES_RELEASE);
@@ -3357,7 +3353,7 @@ static void scLunpaFortressReadAttendantMind(void)
 
 // Mind Read on Donpa, asleep in his bed on the upper floor: before the rescue he is sorry about
 // Dodonpa and sure someone will teach him a lesson someday; after it he would like to let Dodonpa
-// out of his metatile already.
+// out of his cell already.
 static void scLunpaFortressReadDonpaMind(void)
 {
     if (gmFlagGet(FLAG_DODONPA_LOCKED_UP))
@@ -3586,9 +3582,9 @@ static void UNUSED scLunpaFortressNoOperationF(void)
 {
 }
 
-// Talking to Dodonpa behind the door of Hammet's old metatile, after Donpa's judgment, he begs his
+// Talking to Dodonpa behind the door of Hammet's old cell, after Donpa's judgment, he begs his
 // father's forgiveness: "I was wrong! I'll turn over a new leaf, Dad! Please forgive me!" With the
-// Metatile Key in the party, "The key doesn't work. Maybe Donpa changed the locks."
+// Cell Key in the party, "The key doesn't work. Maybe Donpa changed the locks."
 //
 // The party talks to an invisible actor standing in front of the door
 // (ACTOR_INVISIBLE_TOADONPA_DODONPA).
@@ -3606,7 +3602,7 @@ static void scLunpaFortressTalkToJailedDodonpa(void)
     }
 }
 
-// Mind Read on Dodonpa in his metatile after Donpa's judgment: "I can't believe what you did to me!
+// Mind Read on Dodonpa in his cell after Donpa's judgment: "I can't believe what you did to me!
 // When I get out of here, I'll get you all!"
 static void scLunpaFortressReadJailedDodonpaMind(void)
 {
@@ -3615,8 +3611,8 @@ static void scLunpaFortressReadJailedDodonpaMind(void)
     fdScriptShowMessage(ACTOR_TOADONPA_DODONPA, 0);
 }
 
-// Sets each of the four scenes up. In the metatiles, coming back by the stairs after Donpa's
-// judgment, Hammet is gone, one of Dodonpa's men stands by the door of the metatile where Dodonpa
+// Sets each of the four scenes up. In the cells, coming back by the stairs after Donpa's
+// judgment, Hammet is gone, one of Dodonpa's men stands by the door of the cell where Dodonpa
 // is locked up, and Dodonpa is behind it; coming back from the battle with Toadonpa plays the
 // judgment (scLunpaFortressDonpaJudgesDodonpa).
 Sint32 scInit(void)
@@ -3666,8 +3662,8 @@ Sint32 scInit(void)
             if (gmFlagGet(FLAG_DODONPA_LOCKED_UP) != 0)
             {
                 fdActorSetPos(ACTOR_TOADONPA_HAMMET, 0, 0);
-                fdActorSetPos(ACTOR_TOADONPA_METATILE_GUARD, 432, 344);
-                fdActorFaceDirection(ACTOR_TOADONPA_METATILE_GUARD, FACING_SOUTH_SOUTHWEST, 0);
+                fdActorSetPos(ACTOR_TOADONPA_CELL_GUARD, 432, 344);
+                fdActorFaceDirection(ACTOR_TOADONPA_CELL_GUARD, FACING_SOUTH_SOUTHWEST, 0);
                 fdActorSetPos(ACTOR_TOADONPA_DODONPA, 456, 288);
                 fdActorFaceDirection(ACTOR_TOADONPA_DODONPA, FACING_SOUTH_SOUTHWEST, 0);
                 fdActorSetPos(ACTOR_INVISIBLE_TOADONPA_DODONPA, 456, 320);
@@ -3684,7 +3680,7 @@ Sint32 scInit(void)
 }
 
 // Sets the ground floor up by the way the party came in: the guards who watch that part of the
-// floor, and the metatile doors already opened.
+// floor, and the cell doors already opened.
 static void scLunpaFortressInitGroundFloor(void)
 {
     scLunpaFortressRestoreGroundFloorDoors();
@@ -3744,7 +3740,7 @@ static void scLunpaFortressInitGroundFloor(void)
 }
 
 // Sets the upper floor up by the way the party came in: the guards who watch that part, the guards
-// already beaten, the Metatile Key once taken, and Donpa's attendant at the door to Tonic's room
+// already beaten, the Cell Key once taken, and Donpa's attendant at the door to Tonic's room
 // once the reward has been shown.
 static void scLunpaFortressInitUpperFloor(void)
 {
@@ -3756,7 +3752,7 @@ static void scLunpaFortressInitUpperFloor(void)
     fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_HALL_PATROL, SPRITE_COLOR_GRB);
     if (gmFlagGet(FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN))
     {
-        fdActorSetPos(ACTOR_UPPER_FLOOR_METATILE_KEY_ROOM_GUARD, 0, 0);
+        fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, 0, 0);
     }
     if (gmFlagGet(FLAG_LUNPA_FORTRESS_MIDDLE_HALL_GUARD_BEATEN))
     {
@@ -3768,7 +3764,7 @@ static void scLunpaFortressInitUpperFloor(void)
     }
     if (gmFlagGet(FLAG_LUNPA_FORTRESS_METATILE_KEY))
     {
-        fdActorSetPos(ACTOR_UPPER_FLOOR_METATILE_KEY, 0, 0);
+        fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY, 0, 0);
     }
     switch (MainRoutineStateWork.entrance)
     {
@@ -3832,9 +3828,9 @@ static void scLunpaFortressInitUpperFloor(void)
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
             break;
     }
-    keyActor = fdActorGet(ACTOR_UPPER_FLOOR_METATILE_KEY);
-    fdActorSetSpriteFlags(fdActorGet(ACTOR_UPPER_FLOOR_METATILE_KEY), 0);
-    fdActorSetSpritePriority(ACTOR_UPPER_FLOOR_METATILE_KEY, 1);
+    keyActor = fdActorGet(ACTOR_UPPER_FLOOR_CELL_KEY);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_UPPER_FLOOR_CELL_KEY), 0);
+    fdActorSetSpritePriority(ACTOR_UPPER_FLOOR_CELL_KEY, 1);
     keyActor->scaleX = toFIXED(3) / 4;
     keyActor->scaleY = toFIXED(3) / 4;
 }
@@ -3907,7 +3903,7 @@ static void scLunpaFortressInitCave(void)
     fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
 }
 
-// The ground floor's opened metatile doors stay open.
+// The ground floor's opened cell doors stay open.
 static void scLunpaFortressRestoreGroundFloorDoors(void)
 {
     if (gmFlagGet(GROUND_FLOOR_DOOR_FLAG))
@@ -3924,7 +3920,7 @@ static void scLunpaFortressRestoreGroundFloorDoors(void)
     }
 }
 
-// The upper floor's opened metatile doors stay open.
+// The upper floor's opened cell doors stay open.
 static void scLunpaFortressRestoreUpperFloorDoors(void)
 {
     if (gmFlagGet(UPPER_FLOOR_DOOR_FLAG))
@@ -3937,7 +3933,7 @@ static void scLunpaFortressRestoreUpperFloorDoors(void)
     }
 }
 
-// The cave's opened metatile doors stay open.
+// The cave's opened cell doors stay open.
 static void scLunpaFortressRestoreCaveDoors(void)
 {
     if (gmFlagGet(CAVE_DOOR_FLAG))
@@ -3954,7 +3950,7 @@ static void scLunpaFortressRestoreCaveDoors(void)
     }
 }
 
-// The metatiles' opened doors stay open.
+// The cells' opened doors stay open.
 static void scLunpaFortressRestoreToadonpaDoors(void)
 {
     if (gmFlagGet(TOADONPA_DOOR_FLAG))
@@ -3988,7 +3984,8 @@ static void scLunpaFortressRestoreToadonpaDoors(void)
 // Which of the four challenges the guards who fight greet the party with, drawn on every arrival.
 Sint32 LunpaFortressRandomPick = 0;
 
-// The patrolling guards' rounds: the west hall's pair walk east and west across it in step, and the east halls' guards walk theirs to and fro, the ground floor's pausing at each end.
+// The patrolling guards' rounds: the west hall's pair walk east and west across it in step, and
+// the east halls' guards walk theirs to and fro, the ground floor's pausing at each end.
 Sint32 LunpaFortressSecondPatrolRoute[] = {
     SC_ACCELERATION(1.1),
     SC_SPEED(1.1),
@@ -4163,7 +4160,8 @@ SCENE_ENTRANCE LunpaFortressEntrancesOther[] = {
     { SCENE_TABLE_END },
 };
 
-// The ground floor's exits. Unused: its rows first copy West Lunpa Cave's, which no scene of this overlay reads.
+// The ground floor's exits. Unused: its rows first copy West Lunpa Cave's, which no scene of this
+// overlay reads.
 Uint32 LunpaFortressExitsOther[] = {
     SCENE_EXITS(WestLunpaCave),
     SCENE_EXIT(WEST_LUNPA_CAVE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_WEST_LUNPA_CAVE),
@@ -4246,7 +4244,8 @@ ACTOR_PLACE LunpaFortressActorPlacementsOther[] = {
     { SCENE_TABLE_END },
 };
 
-// Unused: a copy of West Lunpa Cave's actor placements, taken only by a scene this overlay never runs for.
+// Unused: a copy of West Lunpa Cave's actor placements, taken only by a scene this overlay never
+// runs for.
 ACTOR_PLACE LunpaFortressUnusedWestLunpaCaveActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         184, 0, 328, FACING_SOUTH, TALK_FACING_PARTY, 0),
@@ -4270,7 +4269,8 @@ ACTOR_PLACE LunpaFortressUnusedWestLunpaCaveActorPlacements[] = {
 };
 
 ACTOR_PLACE LunpaFortressGroundFloorActorPlacements[] = {
-    // Unused: four chests at the map's origin, likely those the unused sword pickups open (ACTOR_FIRST_SWORD_CHEST).
+    // Unused: four chests at the map's origin, likely those the unused sword pickups open
+    // (ACTOR_FIRST_SWORD_CHEST).
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4475,13 +4475,13 @@ CUE LunpaFortressUpperFloorCues[] = {
     { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_MIDDLE_HALL_GUARD, FLAG_LUNPA_FORTRESS_MIDDLE_HALL_GUARD_BEATEN, SCRIPT_REF(scLunpaFortressFightMiddleHallGuard) },
     { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_THREE_GUARDS, FLAG_LUNPA_FORTRESS_THREE_GUARDS_BEATEN, SCRIPT_REF(scLunpaFortressFightThreeGuards) },
     { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_DONPAS_DOOR_GUARD, FLAG_LUNPA_FORTRESS_DONPAS_DOOR_GUARD_BEATEN, SCRIPT_REF(scLunpaFortressFightDonpasDoorGuard) },
-    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_METATILE_KEY_ROOM_GUARD, FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN, SCRIPT_REF(scLunpaFortressFightMetatileKeyRoomGuard) },
+    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_CELL_KEY_ROOM_GUARD, FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN, SCRIPT_REF(scLunpaFortressFightCellKeyRoomGuard) },
     { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressSearchLockedDoor) },
     { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR, UPPER_FLOOR_DOOR_FLAG, SCRIPT_REF(scLunpaFortressUnlockUpperFloorDoor) },
     { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, UPPER_FLOOR_DOOR_FLAG + 1, SCRIPT_REF(scLunpaFortressUnlockUpperFloorDoor) },
     { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1, UPPER_FLOOR_DOOR_FLAG + 1, SCRIPT_REF(scLunpaFortressUnlockUpperFloorDoor) },
-    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_UPPER_FLOOR_METATILE_KEY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTakeMetatileKey) },
-    { CUE_TALK, ACTOR_UPPER_FLOOR_METATILE_KEY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTakeMetatileKey) },
+    { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_UPPER_FLOOR_CELL_KEY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTakeCellKey) },
+    { CUE_TALK, ACTOR_UPPER_FLOOR_CELL_KEY, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTakeCellKey) },
     { CUE_TALK, ACTOR_UPPER_FLOOR_DODONPAS_WIFE, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressAskWhereDodonpaIs) },
     { CUE_TALK, ACTOR_UPPER_FLOOR_DONPAPPA, CONDITION_ALWAYS, MSGNO(MsgLunpaChildMustGrowUp) },
     { CUE_TALK, ACTOR_UPPER_FLOOR_DODONPAS_DAUGHTER, CONDITION_ALWAYS, MSGNO(MsgLunpaPapaWatchesLadies) },
@@ -4546,10 +4546,17 @@ CUE LunpaFortressCuesOther[] = {
     { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 2, TOADONPA_DOOR_FLAG + 2, SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
     { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 3, TOADONPA_DOOR_FLAG + 3, SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
     { STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 4, TOADONPA_DOOR_FLAG + 4, SCRIPT_REF(scLunpaFortressUnlockToadonpaDoor) },
-    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_METATILE, FLAG_LUNPA_FORTRESS_FINDING_HAMMET, SCRIPT_REF(scLunpaFortressFindHammet) },
-    { CUE_TALK, ACTOR_TOADONPA_METATILE_GUARD, CONDITION_ALWAYS, MSGNO(MsgLunpaHammetStillInside) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TOADONPA_METATILE_GUARD, CONDITION_ALWAYS, MSGNO(MsgLunpaDodonpaSecretlyInside) },
-    // Unused: these two rows give ACTOR_TOADONPA_HAMMET Dodonpa's lines from his metatile, but the player never reaches them. Before Dodonpa is jailed Hammet stands in his metatile, whose only way in is the row of five metatiles of METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_METATILE, so scLunpaFortressFindHammet starts before the leader is beside him, and no ground outside the metatile is within Mind Read's reach of him. After the battle scLunpaFortressDonpaJudgesDodonpa ends with the party leading him out, and once Dodonpa is jailed he is put out of sight at (0, 0). Talking to him would have shown Dodonpa's "I was wrong! I'll turn over a new leaf, Dad!" (MsgLunpaWrongTurnOver).
+    { CUE_STEP, METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_CELL, FLAG_LUNPA_FORTRESS_FINDING_HAMMET, SCRIPT_REF(scLunpaFortressFindHammet) },
+    { CUE_TALK, ACTOR_TOADONPA_CELL_GUARD, CONDITION_ALWAYS, MSGNO(MsgLunpaHammetStillInside) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TOADONPA_CELL_GUARD, CONDITION_ALWAYS, MSGNO(MsgLunpaDodonpaSecretlyInside) },
+    // Unused: these two rows give ACTOR_TOADONPA_HAMMET Dodonpa's lines from his cell, but the
+    // player never reaches them. Before Dodonpa is jailed Hammet stands in his cell, whose only way
+    // in is the row of five metatiles of METATILE_BEHAVIOR_LUNPA_FORTRESS_HAMMETS_CELL, so
+    // scLunpaFortressFindHammet starts before the leader is beside him, and no ground outside the
+    // cell is within Mind Read's reach of him. After the battle scLunpaFortressDonpaJudgesDodonpa
+    // ends with the party leading him out, and once Dodonpa is jailed he is put out of sight at
+    // (0, 0). Talking to him would have shown Dodonpa's "I was wrong! I'll turn over a new leaf,
+    // Dad!" (MsgLunpaWrongTurnOver).
     { CUE_TALK, ACTOR_TOADONPA_HAMMET, CONDITION_ALWAYS, MSGNO(MsgLunpaWrongTurnOver) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_TOADONPA_HAMMET, CONDITION_ALWAYS, MSGNO(MsgLunpaCantBelieveWhen) },
     { CUE_TALK, ACTOR_INVISIBLE_TOADONPA_DODONPA, CONDITION_ALWAYS, SCRIPT_REF(scLunpaFortressTalkToJailedDodonpa) },
@@ -4558,7 +4565,8 @@ CUE LunpaFortressCuesOther[] = {
     { CUE_TABLE_END },
 };
 
-// The metatile doors' map metatiles, (x, y) pairs: Toadonpa's (east metatile first), the cave's, the upper floor's and the ground floor's.
+// The cell doors' map metatiles, (x, y) pairs: the cells' own (east cell first), the cave's, the
+// upper floor's and the ground floor's.
 Uint32 LunpaFortressToadonpaDoorMetatiles[] = {
     13, 56, 8, 56, 3, 56, 28, 85,
     28, 65,

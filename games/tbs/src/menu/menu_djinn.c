@@ -5,19 +5,28 @@
 
 // The highlight over a Djinni's name in the Djinn list, in tiles: wider outside Japanese, for the
 // longer names.
-#define DJINN_CURSOR_WIDTH JAPANESE_OR(5, 6)
+#define DJINN_CURSOR_WIDTH    JAPANESE_OR(5, 6)
 
 // DJINN_MENU_STATE.pairEntries before a Djinni is chosen: every element and number bit set, which
 // no list entry has.
-#define DJINN_ENTRY_NONE   (DJINN_ENTRY_ELEMENT | DJINN_ENTRY_INDEX)
+#define DJINN_ENTRY_NONE      (DJINN_ENTRY_ELEMENT | DJINN_ENTRY_INDEX)
+
+// List entry entry's Djinni as the gmDjinn routines take it: its party member, element and number.
+#define DJINN_OF_ENTRY(entry) DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry)
 
 // Whether list entry entry's Djinni can be set now, and whether it is set or can be: the Djinni the
 // list does not show in yellow as recovering.
-#define DJINN_CAN_SET(entry)                                                                       \
-    gmDjinnCanSetStub(DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry))
+#define DJINN_CAN_SET(entry)  gmDjinnCanSetStub(DJINN_OF_ENTRY(entry))
 #define DJINN_NOT_RECOVERING(entry)                                                                \
-    (DJINN_CAN_SET(entry)                                                                          \
-     || gmDjinnIsSetStub(DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry)))
+    (DJINN_CAN_SET(entry) || gmDjinnIsSetStub(DJINN_OF_ENTRY(entry)))
+
+// Sets list entry entry's Djinni, taking it off its side's standby list, or puts it on standby, at
+// the end of that list.
+#define DJINN_SET_ENTRY(entry)                                                                     \
+    (gmDjinnSetStub(DJINN_OF_ENTRY(entry)), gmDjinnRecoveryRemoveStub(DJINN_OF_ENTRY(entry)))
+#define DJINN_PUT_ENTRY_ON_STANDBY(entry)                                                          \
+    (gmDjinnPutOnStandbyStub(DJINN_OF_ENTRY(entry)),                                               \
+     gmDjinnRecoveryAddStandbyStub(DJINN_OF_ENTRY(entry)))
 
 // The tile of BG character block 1 the backdrop's digits are copied to.
 #define DJINN_BACKDROP_DIGIT_TILE 128
@@ -931,6 +940,12 @@ Sint32 mnDjinnMenuShowHelp(void)
     return result;
 }
 
+// Colours the name of the Djinni at column and row of the Djinn list in window: HIGHLIGHT_PALETTE
+// under the cursor, WINDOW_PALETTE once it leaves.
+#define DJINN_LIST_COLOR_NAME(window, column, row, palette)                                        \
+    mnWindowSetInteriorPaletteBitRect(                                                             \
+        window, (column) * DJINN_COLUMN_TILES + 1, (row) + 2, DJINN_CURSOR_WIDTH, 1, palette)
+
 // DJINN_ENTRY_IS_SET read as a signed halfword, for entries built in Sint32.
 #define DJINN_ENTRY_SET           ((Sint16)DJINN_ENTRY_IS_SET)
 // A list entry's element and party member in their places (DJINN_ENTRY_ELEMENT and _MEMBER).
@@ -952,6 +967,67 @@ typedef enum DJINN_REDRAW
     DJINN_REDRAW_ALL   = 1,
     DJINN_REDRAW_MOVED = 2
 } DJINN_REDRAW;
+
+// Left and Right in mnDjinnMenuSelectDjinn: the cursor moves step columns, wrapping, and on past
+// empty columns while a Djinni is being chosen, back to the row Up or Down last left it on, wrapped
+// into the column.
+#define DJINN_CURSOR_MOVE_COLUMN(key, step)                                                        \
+    if (repeat & (key))                                                                            \
+    {                                                                                              \
+        sySoundPlayStub(SE_MENU_CURSOR_MOVE);                                                      \
+        if (!(columnFlags[memberColumn] & DJINN_COLUMN_EMPTY))                                     \
+            DJINN_LIST_COLOR_NAME(menu->listWindow, memberColumn, djinnRow, WINDOW_PALETTE);       \
+        memberColumn += (step);                                                                    \
+        memberColumn  = mnWrapIndex(memberColumn, menu->memberCount);                              \
+        if (mode == DJINN_SELECT_DJINNI)                                                           \
+        {                                                                                          \
+            for (i = 0; i < menu->memberCount; i++)                                                \
+            {                                                                                      \
+                if (columnFlags[memberColumn] == DJINN_COLUMN_EMPTY)                               \
+                {                                                                                  \
+                    memberColumn += (step);                                                        \
+                    memberColumn  = mnWrapIndex(memberColumn, menu->memberCount);                  \
+                }                                                                                  \
+            }                                                                                      \
+        }                                                                                          \
+        djinnRow = savedRow;                                                                       \
+        count    = backdrop->list.counts[memberColumn];                                            \
+        if (count == 0)                                                                            \
+            count = 1;                                                                             \
+        djinnRow = mnWrapIndex(djinnRow, count);                                                   \
+        redraw   = DJINN_REDRAW_MOVED;                                                             \
+        continue;                                                                                  \
+    }
+
+// The tutorial's speech in mnDjinnMenuSelectDjinn, statements for a block of their own: message
+// msg in a window over the list, which closes once its text is all out or, for the second form,
+// once A is pressed after. The list is redrawn after it.
+#define DJINN_TUTORIAL_SAY(msg)                                                                    \
+    msgWindow                     = mnMessageOpenWindowStub(msg, 9, 9, MESSAGE_WINDOW_ZOOM);       \
+    MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_NORMAL;                                          \
+    while (mnMessageAllTypedStub() == 0)                                                           \
+        sySynch(1);                                                                                \
+    mnWindowCloseStub(msgWindow, 1);                                                               \
+    mnDjinnMenuDrawElementList(&backdrop->list)
+#define DJINN_TUTORIAL_SAY_UNTIL_A(msg)                                                            \
+    msgWindow = mnMessageOpenWindowStub(msg, 9, 9, MESSAGE_WINDOW_ZOOM);                           \
+    while (mnMessageAllTypedStub() == 0)                                                           \
+        sySynch(1);                                                                                \
+    while (!(PerPush & KEY_A))                                                                     \
+    {                                                                                              \
+        mnCursorPos(2, 146);                                                                       \
+        sySynch(1);                                                                                \
+    }                                                                                              \
+    mnWindowCloseStub(msgWindow, 1);                                                               \
+    mnDjinnMenuDrawElementList(&backdrop->list)
+
+// The error sound and "Now recovering" in place of the unleash effect, for a Djinni chosen while
+// it recovers.
+#define DJINN_REFUSE_RECOVERING(window)                                                            \
+    (sySoundPlayStub(SE_MENU_ERROR),                                                               \
+     mnWindowSpriteClearListStub(window),                                                          \
+     mnWindowClearInteriorTilesStub(window, 0, 80, 216, 104),                                      \
+     mnTextDrawMessageStub(MsgDjinnNowRecovering, window, 0, 96))
 
 // The Djinn list's chooser. DJINN_SELECT_DJINNI picks a Djinni in any party member's column: R sets
 // it or puts it on standby at once, R held with Select does so for every Djinni, L shows the
@@ -1041,12 +1117,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
         srcCursor = menu->selection[0];
         fromX     = (Uint16)((Uint32)srcCursor % (Uint32)DJINN_CURSOR_ROW_STRIDE);
         fromY     = (Uint16)((Uint32)srcCursor / (Uint32)DJINN_CURSOR_ROW_STRIDE);
-        mnWindowSetInteriorPaletteBitRect(menu->listWindow,
-                                          fromX * DJINN_COLUMN_TILES + 1,
-                                          fromY + 2,
-                                          DJINN_CURSOR_WIDTH,
-                                          1,
-                                          HIGHLIGHT_PALETTE);
+        DJINN_LIST_COLOR_NAME(menu->listWindow, fromX, fromY, HIGHLIGHT_PALETTE);
         mnWindowSetInteriorRectPalette(menu->listWindow,
                                        fromX * DJINN_COLUMN_TILES + 1,
                                        2,
@@ -1238,12 +1309,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
 #endif
             }
             if (!(columnFlags[memberColumn] & DJINN_COLUMN_ON_HEADER))
-                mnWindowSetInteriorPaletteBitRect(menu->listWindow,
-                                                  memberColumn * DJINN_COLUMN_TILES + 1,
-                                                  djinnRow + 2,
-                                                  DJINN_CURSOR_WIDTH,
-                                                  1,
-                                                  HIGHLIGHT_PALETTE);
+                DJINN_LIST_COLOR_NAME(menu->listWindow, memberColumn, djinnRow, HIGHLIGHT_PALETTE);
             WINDOW_STATE->dirty = 1;
         }
         if (columnFlags[memberColumn] & DJINN_COLUMN_ON_HEADER)
@@ -1287,23 +1353,11 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                     if (backdrop->tutorialTimer == 60)
                     {
                         // "After a Djinni has been used to summon, it must spend time in recovery."
-                        msgWindow = mnMessageOpenWindowStub(
-                            MsgDjinnTutorialRecovery, 9, 9, MESSAGE_WINDOW_ZOOM);
-                        MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_NORMAL;
-                        while (mnMessageAllTypedStub() == 0)
-                            sySynch(1);
-                        mnWindowCloseStub(msgWindow, 1);
-                        mnDjinnMenuDrawElementList(&backdrop->list);
+                        DJINN_TUTORIAL_SAY(MsgDjinnTutorialRecovery);
                         sySynch(1);
                         // "And after we recover, we will set ourselves again and be ready to
                         // attack."
-                        msgWindow = mnMessageOpenWindowStub(
-                            MsgDjinnTutorialSetAgain, 9, 9, MESSAGE_WINDOW_ZOOM);
-                        MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_NORMAL;
-                        while (mnMessageAllTypedStub() == 0)
-                            sySynch(1);
-                        mnWindowCloseStub(msgWindow, 1);
-                        mnDjinnMenuDrawElementList(&backdrop->list);
+                        DJINN_TUTORIAL_SAY(MsgDjinnTutorialSetAgain);
                         backdrop->tutorialTimer = 0;
                         btDjinnRecoveryCountDownStub();
                         btDjinnRecoveryCountDownStub();
@@ -1319,13 +1373,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                     if (backdrop->tutorialTimer == 60)
                     {
                         // "To give your Djinni to someone else, move it like this."
-                        msgWindow = mnMessageOpenWindowStub(
-                            MsgDjinnTutorialGive, 9, 9, MESSAGE_WINDOW_ZOOM);
-                        MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_NORMAL;
-                        while (mnMessageAllTypedStub() == 0)
-                            sySynch(1);
-                        mnWindowCloseStub(msgWindow, 1);
-                        mnDjinnMenuDrawElementList(&backdrop->list);
+                        DJINN_TUTORIAL_SAY(MsgDjinnTutorialGive);
                         backdrop->tutorialTimer = 0;
                         backdrop->tutorialStep  = DJINN_TUTORIAL_GIVE_PICK;
                     }
@@ -1357,13 +1405,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                     if (backdrop->tutorialTimer == 60)
                     {
                         // "After choosing who will take the Djinni, you can set it."
-                        msgWindow = mnMessageOpenWindowStub(
-                            MsgDjinnTutorialSetAfterGive, 9, 9, MESSAGE_WINDOW_ZOOM);
-                        MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_NORMAL;
-                        while (mnMessageAllTypedStub() == 0)
-                            sySynch(1);
-                        mnWindowCloseStub(msgWindow, 1);
-                        mnDjinnMenuDrawElementList(&backdrop->list);
+                        DJINN_TUTORIAL_SAY(MsgDjinnTutorialSetAfterGive);
                         backdrop->tutorialTimer = 0;
                         backdrop->tutorialStep  = DJINN_TUTORIAL_SET_PICK;
                     }
@@ -1405,30 +1447,10 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                         mnDjinnMenuDrawElementList(&backdrop->list);
                         sySynch(1);
                         // "Once we are set, you can unleash us to use our powers."
-                        msgWindow = mnMessageOpenWindowStub(
-                            MsgDjinnTutorialUnleash, 9, 9, MESSAGE_WINDOW_ZOOM);
-                        while (mnMessageAllTypedStub() == 0)
-                            sySynch(1);
-                        while (!(PerPush & KEY_A))
-                        {
-                            mnCursorPos(2, 146);
-                            sySynch(1);
-                        }
-                        mnWindowCloseStub(msgWindow, 1);
-                        mnDjinnMenuDrawElementList(&backdrop->list);
+                        DJINN_TUTORIAL_SAY_UNTIL_A(MsgDjinnTutorialUnleash);
                         sySynch(1);
                         // "So, let me demonstrate the power of my attack, Isaac."
-                        msgWindow = mnMessageOpenWindowStub(
-                            MsgDjinnTutorialDemonstrate, 9, 9, MESSAGE_WINDOW_ZOOM);
-                        while (mnMessageAllTypedStub() == 0)
-                            sySynch(1);
-                        while (!(PerPush & KEY_A))
-                        {
-                            mnCursorPos(2, 146);
-                            sySynch(1);
-                        }
-                        mnWindowCloseStub(msgWindow, 1);
-                        mnDjinnMenuDrawElementList(&backdrop->list);
+                        DJINN_TUTORIAL_SAY_UNTIL_A(MsgDjinnTutorialDemonstrate);
                         sySynch(1);
                         backdrop->tutorialTimer = 0;
                         backdrop->tutorialStep  = DJINN_TUTORIAL_POWERS_WAIT;
@@ -1473,7 +1495,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 sySoundPlayStub(SE_MENU_ERROR);
                 continue;
             }
-            // i, free here, says whether the Djinni is not recovering, as it does for A below.
+            // i, free here, holds whether the Djinni is out of recovery and so can change.
             i = 0;
             if (DJINN_NOT_RECOVERING(djinn))
                 i = 1;
@@ -1481,27 +1503,19 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             PerPushLatch = 0;
             if (i == 0)
             {
-                sySoundPlayStub(SE_MENU_ERROR);
-                mnWindowSpriteClearListStub(menu->listWindow);
-                mnWindowClearInteriorTilesStub(menu->listWindow, 0, 80, 216, 104);
-                mnTextDrawMessageStub(MsgDjinnNowRecovering, menu->listWindow, 0, 96);
+                DJINN_REFUSE_RECOVERING(menu->listWindow);
                 redraw = DJINN_REDRAW_ALL;
                 continue;
             }
             if (djinn & DJINN_ENTRY_IS_SET)
             {
                 sySoundPlayStub(SE_NOTE_HIGH);
-                gmDjinnPutOnStandbyStub(
-                    DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn));
-                gmDjinnRecoveryAddStandbyStub(
-                    DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn));
+                DJINN_PUT_ENTRY_ON_STANDBY(djinn);
             }
             else
             {
                 sySoundPlayStub(SE_DJINNI_SET);
-                gmDjinnSetStub(DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn));
-                gmDjinnRecoveryRemoveStub(
-                    DJINN_MEMBER(djinn), DJINN_ELEMENT(djinn), DJINN_NUMBER(djinn));
+                DJINN_SET_ENTRY(djinn);
             }
             gmUnitCalculateStub(DJINN_MEMBER(djinn));
             mnDjinnMenuDrawElementList(&backdrop->list);
@@ -1515,8 +1529,8 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
         }
         if ((pressed & KEY_A) || (mode == DJINN_SELECT_ACTION && (pressed & KEY_R)))
         {
-            // i: whether the choice can go ahead; a column's header always can, a Djinni unless it
-            // is recovering.
+            // i again: whether the choice can go ahead; a column's header always can, a Djinni once
+            // it is out of recovery.
             i = 1;
             if (!(columnFlags[memberColumn] & DJINN_COLUMN_ON_HEADER))
             {
@@ -1531,10 +1545,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             }
             if (i == 0)
             {
-                sySoundPlayStub(SE_MENU_ERROR);
-                mnWindowSpriteClearListStub(menu->listWindow);
-                mnWindowClearInteriorTilesStub(menu->listWindow, 0, 80, 216, 104);
-                mnTextDrawMessageStub(MsgDjinnNowRecovering, menu->listWindow, 0, 96);
+                DJINN_REFUSE_RECOVERING(menu->listWindow);
                 continue;
             }
             if (mode == DJINN_SELECT_ACTION)
@@ -1603,21 +1614,13 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                             {
                                 if (!(entry & DJINN_ENTRY_IS_SET))
                                 {
-                                    gmDjinnSetStub(DJINN_MEMBER(entry),
-                                                   DJINN_ELEMENT(entry),
-                                                   DJINN_NUMBER(entry));
-                                    gmDjinnRecoveryRemoveStub(DJINN_MEMBER(entry),
-                                                              DJINN_ELEMENT(entry),
-                                                              DJINN_NUMBER(entry));
+                                    DJINN_SET_ENTRY(entry);
                                     gmUnitCalculateStub(DJINN_MEMBER(entry));
                                 }
                             }
                             else if (entry & DJINN_ENTRY_IS_SET)
                             {
-                                gmDjinnPutOnStandbyStub(
-                                    DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry));
-                                gmDjinnRecoveryAddStandbyStub(
-                                    DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry));
+                                DJINN_PUT_ENTRY_ON_STANDBY(entry);
                                 gmUnitCalculateStub(DJINN_MEMBER(entry));
                             }
                         }
@@ -1629,12 +1632,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             else
             {
                 result = DJINN_RESULT_HELP;
-                mnWindowSetInteriorPaletteBitRect(menu->listWindow,
-                                                  memberColumn * DJINN_COLUMN_TILES + 1,
-                                                  djinnRow + 2,
-                                                  DJINN_CURSOR_WIDTH,
-                                                  1,
-                                                  WINDOW_PALETTE);
+                DJINN_LIST_COLOR_NAME(menu->listWindow, memberColumn, djinnRow, WINDOW_PALETTE);
                 sySoundPlayStub(SE_MENU_CONFIRM);
                 break;
             }
@@ -1644,12 +1642,8 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             if (columnFlags[memberColumn] & DJINN_COLUMN_EMPTY)
                 continue;
-            mnWindowSetInteriorPaletteBitRect(menu->listWindow,
-                                              memberColumn * DJINN_COLUMN_TILES + 1,
-                                              djinnRow + 2,
-                                              DJINN_CURSOR_WIDTH,
-                                              1,
-                                              WINDOW_PALETTE);
+            DJINN_LIST_COLOR_NAME(menu->listWindow, memberColumn, djinnRow, WINDOW_PALETTE);
+            // DEAD: the column is not empty, as the test above found; the ROM keeps the test again.
             if (columnFlags[memberColumn] & DJINN_COLUMN_EMPTY)
                 continue;
             if (columnFlags[memberColumn] & DJINN_COLUMN_ON_HEADER)
@@ -1677,12 +1671,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             if (columnFlags[memberColumn] & DJINN_COLUMN_EMPTY)
                 continue;
-            mnWindowSetInteriorPaletteBitRect(menu->listWindow,
-                                              memberColumn * DJINN_COLUMN_TILES + 1,
-                                              djinnRow + 2,
-                                              DJINN_CURSOR_WIDTH,
-                                              1,
-                                              WINDOW_PALETTE);
+            DJINN_LIST_COLOR_NAME(menu->listWindow, memberColumn, djinnRow, WINDOW_PALETTE);
             djinnRow++;
             count = backdrop->list.counts[memberColumn];
             if (count == 0)
@@ -1702,67 +1691,8 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             redraw   = DJINN_REDRAW_MOVED;
             continue;
         }
-        if (repeat & KEY_LEFT)
-        {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            if (!(columnFlags[memberColumn] & DJINN_COLUMN_EMPTY))
-                mnWindowSetInteriorPaletteBitRect(menu->listWindow,
-                                                  memberColumn * DJINN_COLUMN_TILES + 1,
-                                                  djinnRow + 2,
-                                                  DJINN_CURSOR_WIDTH,
-                                                  1,
-                                                  WINDOW_PALETTE);
-            memberColumn--;
-            memberColumn = mnWrapIndex(memberColumn, menu->memberCount);
-            if (mode == DJINN_SELECT_DJINNI)
-            {
-                for (i = 0; i < menu->memberCount; i++)
-                {
-                    if (columnFlags[memberColumn] == DJINN_COLUMN_EMPTY)
-                    {
-                        memberColumn--;
-                        memberColumn = mnWrapIndex(memberColumn, menu->memberCount);
-                    }
-                }
-            }
-            djinnRow = savedRow;
-            count    = backdrop->list.counts[memberColumn];
-            if (count == 0)
-                count = 1;
-            djinnRow = mnWrapIndex(djinnRow, count);
-            redraw   = DJINN_REDRAW_MOVED;
-            continue;
-        }
-        if (repeat & KEY_RIGHT)
-        {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            if (!(columnFlags[memberColumn] & DJINN_COLUMN_EMPTY))
-                mnWindowSetInteriorPaletteBitRect(menu->listWindow,
-                                                  memberColumn * DJINN_COLUMN_TILES + 1,
-                                                  djinnRow + 2,
-                                                  DJINN_CURSOR_WIDTH,
-                                                  1,
-                                                  WINDOW_PALETTE);
-            memberColumn++;
-            memberColumn = mnWrapIndex(memberColumn, menu->memberCount);
-            if (mode == DJINN_SELECT_DJINNI)
-            {
-                for (i = 0; i < menu->memberCount; i++)
-                {
-                    if (columnFlags[memberColumn] == DJINN_COLUMN_EMPTY)
-                    {
-                        memberColumn++;
-                        memberColumn = mnWrapIndex(memberColumn, menu->memberCount);
-                    }
-                }
-            }
-            djinnRow = savedRow;
-            count    = backdrop->list.counts[memberColumn];
-            if (count == 0)
-                count = 1;
-            djinnRow = mnWrapIndex(djinnRow, count);
-            redraw   = DJINN_REDRAW_MOVED;
-        }
+        DJINN_CURSOR_MOVE_COLUMN(KEY_LEFT, -1);
+        DJINN_CURSOR_MOVE_COLUMN(KEY_RIGHT, 1);
     }
     menu->selectedColumn[mode] = memberColumn;
     if (selectedRow != -1)

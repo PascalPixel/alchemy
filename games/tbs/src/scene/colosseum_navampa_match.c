@@ -1178,7 +1178,7 @@ Sint32 scInit(void)
 
     if (gmFlagGet(FLAG_PLANT_GROWN) != 0)
     {
-        fdActorSetAnimation(ACTOR_GROWTH_PLANT, ANIM_SHAKE_HEAD);
+        fdActorSetAnimation(ACTOR_GROWTH_PLANT, SPROUT_ANIMATION_GROWN);
         fdMapGridCopyMetatileAttributes(47, 61, 1, 4, 49, 61);
     }
 
@@ -1593,10 +1593,8 @@ static void scColosseumNavampaMatchIntroduceThirdFinals(Sint32 guideId)
 // The Scales of Justice's attendant explains stage 1 of Colosseum Final 3.
 static void scColosseumNavampaMatchTalkToScalesAttendant(Sint32 attendant)
 {
-    ACTOR *westPan;
-    ACTOR *eastPan;
-    ACTOR *westPanAgain;
-    ACTOR *eastPanAgain;
+    ACTOR *westLedge;
+    ACTOR *eastLedge;
     Sint32 result;
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH)
@@ -1623,21 +1621,21 @@ static void scColosseumNavampaMatchTalkToScalesAttendant(Sint32 attendant)
         fdScriptShowMessage(attendant, 0);
         scColossoHidePointer();
         sySynch(2);
-        westPan              = fdActorGet(ACTOR_SCALES_WEST_LEDGE);
-        westPan->motionFlags = 0;
-        scColosseumNavampaMatchMoveOnScales(westPan, 4);
-        eastPan              = fdActorGet(ACTOR_SCALES_EAST_LEDGE);
-        eastPan->motionFlags = 0;
-        scColosseumNavampaMatchMoveOnScales(eastPan, 32);
-        fdActorWaitForMove(eastPan);
+        westLedge              = fdActorGet(ACTOR_SCALES_WEST_LEDGE);
+        westLedge->motionFlags = 0;
+        scColosseumNavampaMatchMoveOnScales(westLedge, 4);
+        eastLedge              = fdActorGet(ACTOR_SCALES_EAST_LEDGE);
+        eastLedge->motionFlags = 0;
+        scColosseumNavampaMatchMoveOnScales(eastLedge, 32);
+        fdActorWaitForMove(eastLedge);
         fdScriptWait(45);
-        westPanAgain              = fdActorGet(ACTOR_SCALES_WEST_LEDGE);
-        westPanAgain->motionFlags = 0;
-        scColosseumNavampaMatchMoveOnScales(westPanAgain, 32);
-        eastPanAgain              = fdActorGet(ACTOR_SCALES_EAST_LEDGE);
-        eastPanAgain->motionFlags = 0;
-        scColosseumNavampaMatchMoveOnScales(eastPanAgain, 4);
-        fdActorWaitForMove(eastPanAgain);
+        westLedge              = fdActorGet(ACTOR_SCALES_WEST_LEDGE);
+        westLedge->motionFlags = 0;
+        scColosseumNavampaMatchMoveOnScales(westLedge, 32);
+        eastLedge              = fdActorGet(ACTOR_SCALES_EAST_LEDGE);
+        eastLedge->motionFlags = 0;
+        scColosseumNavampaMatchMoveOnScales(eastLedge, 4);
+        fdActorWaitForMove(eastLedge);
         fdScriptWait(15);
         // "When one ledge rises, the other falls."
         fdScriptShowMessage(attendant, 0);
@@ -1759,6 +1757,10 @@ static void scColosseumNavampaMatchTalkToWallWedgeAttendant(Sint32 attendant)
             scColosseumNavampaMatchWaitForWallWedgeOpening();
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
             scColossoWalkActorTo(ACTOR_PARTY_LEADER, 680, 200);
+            // Isaac walks on until a piston shoves him out, or four seconds pass. The ticks are
+            // counted in promptResult, and the count is what scColossoOfferCheeringSpot gets below
+            // as its mode: any count but 2 (COLOSSO_GUIDE_CHEER) or 3 (COLOSSO_GUIDE_NOTHING) goes
+            // on to the offer, as after the other stages' descriptions.
             for (promptResult = 0; promptResult < 4 * TICKS_PER_SECOND
                                    && state->raisedCue != PISTON_ANIMATION_PUSH_OUT;
                  promptResult++)

@@ -1394,7 +1394,7 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
     Sint32               i;
     PARTICLE            *bubble;
 
-    // Each tick the transfer event copies the canvas and clears it.
+    // Each tick the transfer event copies the canvas to the screen and fades it by half.
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);

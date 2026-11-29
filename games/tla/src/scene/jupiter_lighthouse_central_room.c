@@ -220,11 +220,7 @@ void scJupiterLighthouseCycloneDropsLeader(Sint32 kind)
         target[1] = toFIXED(144);
         target[2] = toFIXED(576);
     }
-    {
-        Sint32 priority = EVENT_PASS_TICK;
-
-        sySetTickEvent(scJupiterLighthouseDrawGlow, priority);
-    }
+    sySetTickEvent(scJupiterLighthouseDrawGlow, EVENT_PASS_TICK);
     scScriptCameraFollowActor(owner, 1);
     for (frame = 0; frame < 36; frame++)
     {
@@ -290,11 +286,7 @@ void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
         target[1] = toFIXED(144);
         target[2] = toFIXED(576);
     }
-    {
-        Sint32 priority = EVENT_PASS_TICK;
-
-        sySetTickEvent(scJupiterLighthouseDrawGlow, priority);
-    }
+    sySetTickEvent(scJupiterLighthouseDrawGlow, EVENT_PASS_TICK);
     scScriptCameraFollowActor(owner, 1);
     leader->scaleX = toFIXED(1);
     leader->scaleY = toFIXED(1);

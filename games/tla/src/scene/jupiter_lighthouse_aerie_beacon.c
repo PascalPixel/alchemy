@@ -886,7 +886,6 @@ void scJupiterLighthouseBeaconIsLit(void)
     // "Don't worry! They'll be fine! Now prepare for the end!"
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_AGATIO, 0, 0);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
-    SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                            ENTRANCE_AFTER_FIRST_BATTLE);
     fdScriptSetDefeatDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
@@ -989,7 +988,6 @@ void scJupiterLighthouseJennaJoinsTheFight(void)
     {
         scFieldUnitAddHp(FELIX, -DEFEAT_REVIVAL_HP_TAKEN);
     }
-    SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                            ENTRANCE_AFTER_SECOND_BATTLE);
@@ -1098,7 +1096,6 @@ void scJupiterLighthouseShebaJoinsTheFight(void)
     scFieldScriptWait(4);
     if (MainRoutineStateWork.modeResult == BATTLE_OUTCOME_LOST)
         scFieldUnitAddHp(FELIX, -DEFEAT_REVIVAL_HP_TAKEN);
-    SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdJupiterLighthouseAerieBeacon,
                                            ENTRANCE_LAST_BATTLE_WON);

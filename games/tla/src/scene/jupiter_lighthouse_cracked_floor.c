@@ -254,24 +254,8 @@ void syGameFlagSetByte(Sint32 flag, Sint32 value);
 #include "shared/palette_cycle_step.c"
 #include "shared/jupiter_lighthouse_load_palettes.c"
 
-// Unused: holds an actor 32 pixels above its ground, without gravity, its metatile raised 6 steps
-// over the terrain and made a gap to jump.
-UNUSED void scJupiterLighthouseFloatAboveGround(Sint32 id)
-{
-    ACTOR *actor;
-    Sint32 height;
-
-    actor                 = fdActorGet(id);
-    actor->motionFlags    = ACTOR_FLOATS;
-    height                = actor->groundHeight;
-    actor->bounce         = 0;
-    actor->y.fixed        = height + toFIXED(32);
-    actor->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    height                = fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
-    fdMapGridSetMetatileHeight(
-        actor->x.fixed, actor->z.fixed, 0, METATILE_HEIGHT_STEPS(height) + 6);
-    fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
-}
+// Unused here: no actor in these rooms rises to hover.
+#include "shared/actor_raise_from_metatile.c"
 
 #include "shared/whirlwind_carry_leader.c"
 #include "shared/position_flat_distance.c"

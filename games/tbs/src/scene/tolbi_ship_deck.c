@@ -2487,6 +2487,7 @@ static void scTolbiShipDeckSwingOar(Sint32 id, Sint32 slot, Sint32 flags)
                 break;
         }
     }
+    // The blade tilts with the swing and moves up to 6 pixels fore and aft of its depth.
     if (flags & OAR_SWING_MIRRORED)
     {
         sine             = sySin(OarAngle[slot]);

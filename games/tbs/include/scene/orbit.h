@@ -1,32 +1,31 @@
 #ifndef ALCHEMY_ORBIT_H
 #define ALCHEMY_ORBIT_H
 
-// A floating Nut's actor and sprite, seen through the fields its scenes set (shared/floating_nut.c
-// and kalay.c): the actor's fields where the Nut keeps the spot it sways round and how far through
-// the sway it is.
+// A floating Nut's actor and sprite (shared/floating_nut.c and kalay.c): ACTOR and SPR as the Nut
+// sees them, with the actor's fields it borrows to keep the spot it sways round and how far through
+// the sway it is, and the sprite's attribute bits it sets one by one.
 
 #include "fixed_math.h"
 #include "types.h"
 
-// A floating Nut's sprite, seen as the attribute bits, slot and count its scenes set: SPR read a
-// byte at a time.
+// A floating Nut's sprite: SPR a byte at a time, with the attribute bits scFloatNut sets.
 typedef struct ORBITING_MAP_ACTOR_SPR
 {
     Uint8 link[4]; // Sprite's queue link
     Uint8 y;       // attribute 0's y
     // Sprite's attribute 0 high byte. bits: 7..6 shape | 5 full colour | 4 mosaic | 3..2 sprite
     // mode | 1..0 affine
-    Uint8 affineModeMosaic : 5; // the scenes leave these
-    Uint8 fullColor        : 1; // the Nut's scenes clear it
-    Uint8 shape            : 2; // the scenes leave it
+    Uint8 affineModeMosaic : 5;
+    Uint8 fullColor        : 1;
+    Uint8 shape            : 2;
     Uint8 attr1[2];
-    Uint8 tileLow;              // attribute 2's low byte
+    Uint8 tileLow; // attribute 2's low byte
     // Sprite's attribute 2 high byte. bits: 7..4 palette | 3..2 priority | 1..0 tile bits 9..8
-    Uint8 tileHigh      : 2; // tile number bits 9..8; the scenes leave them
-    Uint8 priority      : 2; // the Nut's scenes set 1
-    Uint8 paletteNumber : 4; // the Nut's scenes set 0
+    Uint8 tileHigh      : 2; // tile number bits 9..8
+    Uint8 priority      : 2;
+    Uint8 paletteNumber : 4;
     Uint8 attr3[2];
-    Uint8 shadow[12];        // Sprite's shadow part
+    Uint8 shadow[12]; // Sprite's shadow part
     Uint8 scale[4];
     // Sprite's slot: the VRAM cache entry the Nut's icon is loaded into.
     Uint8 slot;

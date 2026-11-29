@@ -426,7 +426,7 @@ Sint32 scInit(void)
 }
 
 // Lays out the path blocks: gone into their gaps, their paths lit, for each angel already shot, and
-// glowing where they stand otherwise.
+// glowing where they stand otherwise. Returns 0.
 Sint32 scPrepareMap(void)
 {
     ACTOR *actor;
@@ -461,6 +461,8 @@ Sint32 scPrepareMap(void)
     actor              = fdActorGet(ACTOR_RIGHT_PATH_BLOCK);
     actor->motionFlags = 0;
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, PATH_BLOCK_TOP_HEIGHT);
+    // The archer statues cannot be pushed (fdLeaderCanPushObjectAhead refuses an actor whose
+    // sceneCount is set).
     fdActorGet(ACTOR_LEFT_ARCHER)->sceneCount  = 1;
     fdActorGet(ACTOR_RIGHT_ARCHER)->sceneCount = 1;
     return 0;
@@ -887,9 +889,9 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #include "shared/cracked_tile_step.h"
 
-// Unused here: on landing below a cracked tile, puts the leader on the metatile the flag bytes
-// saved, offset by (dx, dz), and starts the screen transition, as the rooms with cracked floors do
-// (scCrackedTilePlaceLanding); the aerie has none to fall through.
+// Unused here, where there is no cracked floor to fall through: in the rooms with one, it puts the
+// leader who has fallen through on the metatile the flag bytes saved, offset by (dx, dz), and
+// starts the screen transition.
 UNUSED void scCrackedTilePlaceLanding(Sint32 dx, Sint32 dz, Sint32 transition)
 {
     ACTOR           *actor = fdActorGet(MainRoutineStateWork.leaderActorId);

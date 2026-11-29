@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_ACTOR_VIEW_H
 #define ALCHEMY_ACTOR_VIEW_H
 
-// Starting an actor's sprite animations and setting its sprite's colour mode and priority.
+// The sprite settings the field's code reaches through its stubs (an animation's or an actor's
+// colour mode, an actor's sprite flags), and two scripts any actor can run.
 
 #include "types.h"
 #include "system.h"
@@ -17,7 +18,9 @@ void                fdSpriteSetAnimationColorModesStub(struct SPR *sprite, Uint3
 void                fdActorSetSpriteFlagsStub(ACTOR *actor, Uint32 flags);
 void                fdActorSetSpriteColorModeStub(ACTOR *actor, Uint32 colorMode);
 
+// The camera following the leader within the map's bounds.
 extern const Sint32 ActorCameraScript[];
+// A script that ends at once.
 extern const Sint32 ActorScriptEndScript[];
 
 #endif

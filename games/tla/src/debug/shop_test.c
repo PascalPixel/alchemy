@@ -57,15 +57,6 @@ typedef enum SHOP_TEST_ACTOR_ID
     ACTOR_LIGHT_BULB_D
 } SHOP_TEST_ACTOR_ID;
 
-void                  dbShopTestDamageAndAfflictParty(void);
-void                  dbShopTestGivePartyDjinn(void);
-void                  dbShopTestGiveMuramasaAndSummon(void);
-void                  dbShopTestRunLevelEditor(void);
-void                  dbShopTestSelectItem(void);
-void                  dbShopTestOpenIconBrowser(void);
-void                  dbShopTestOpenPortraitBrowser(void);
-void                  dbShopTestNoOperation(void);
-
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
@@ -85,6 +76,16 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     return ActorPlacements;
 }
+
+// The testers' tools that SceneCues names before their definitions.
+void dbShopTestDamageAndAfflictParty(void);
+void dbShopTestGivePartyDjinn(void);
+void dbShopTestGiveMuramasaAndSummon(void);
+void dbShopTestRunLevelEditor(void);
+void dbShopTestSelectItem(void);
+void dbShopTestOpenIconBrowser(void);
+void dbShopTestOpenPortraitBrowser(void);
+void dbShopTestNoOperation(void);
 
 // Shows `count` messages from `msg` in turn: each waits 60 ticks, or until A or B is pressed, then
 // types out at once, and the next follows 10 ticks later or on A. B closes the browser.

@@ -118,11 +118,14 @@ void dbPsynergyTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sin
 void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state);
 void dbPsynergyTestStopRings(ACTOR *actor);
 
-extern Uint32                                  LightRingTiles[];
+// The light rings' tiles, and the rings Mia raises about herself and the leader.
+// clang-format off
+extern Uint32 LightRingTiles[];
 SPARKLE_STATE PsynergyTestLeaderRings BSS_DATA ALIGNED(16);
 SPARKLE_STATE PsynergyTestTargetRings BSS_DATA ALIGNED(16);
+// clang-format on
 
-const SCENE_ENTRANCE                          *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
 }

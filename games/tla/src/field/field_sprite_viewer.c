@@ -2,14 +2,8 @@
 // four sprite animations laid over it and the keys to change each one's sprite, animation, priority
 // and colour mode. Part of field.c.
 
-// The backdrop colours B steps through, the sprite ids a fast step stops at (ended by (Uint16)-1),
-// and the copies' scale (map_grid_data.c).
-extern const Uint16    SpriteViewerBackdropColors[8];
-extern const Uint16    SpriteViewerSkipStops[];
-extern const SPR_SCALE SpriteViewerScale;
-
-void                   fdSpriteViewerSetLayerPriority(Sint32 layerIndex, Sint32 priority);
-void                   fdSpriteViewerSetLayerColorMode(Sint32 layerIndex, Sint32 colorMode);
+void   fdSpriteViewerSetLayerPriority(Sint32 layerIndex, Sint32 priority);
+void   fdSpriteViewerSetLayerColorMode(Sint32 layerIndex, Sint32 colorMode);
 Sint32 fdSpriteViewerStartStaggeredAnimations(Sint32 layerIndex, Sint32 animationIndex);
 void   fdSpriteViewerSetLayerSprite(Sint32 layerIndex, Sint32 spriteId);
 void   fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *positions);
@@ -20,11 +14,11 @@ enum
 {
     // The copies of the sprite and their places on the ring; a facing kind uses 4, 6, 8 or 10 of
     // them (fdSpriteViewerLayOutRing).
-    SPRITE_VIEWER_COPY_COUNT   = 10,
-    SPRITE_VIEWER_SPRITE_LIMIT = 716, // sprite ids 0 to 715 are offered
-    SPRITE_VIEWER_ANIMATION_LIMIT =
-        100,                          // animations 0 to 99
-             // A sprite animation priority above 3, which fdSpriteComposePicture skips.
+    SPRITE_VIEWER_COPY_COUNT      = 10,
+    // Sprite ids 0 to 715 and animations 0 to 99 are offered.
+    SPRITE_VIEWER_SPRITE_LIMIT    = 716,
+    SPRITE_VIEWER_ANIMATION_LIMIT = 100,
+    // A sprite animation priority above 3, which fdSpriteComposePicture skips.
     SPRITE_VIEWER_HIDDEN_PRIORITY = 8,
     // The sprite ids L and R step by while Start is held: any step past one goes to the next stop
     // of SpriteViewerSkipStops.
@@ -38,6 +32,12 @@ enum
     // same debug keys any other value would.
     SPRITE_VIEWER_DEBUG_MODE      = 2
 };
+
+// The backdrop colours B steps through, the sprite ids a fast step stops at (ended by (Uint16)-1),
+// and the copies' scale (map_grid_data.c).
+extern const Uint16    SpriteViewerBackdropColors[8];
+extern const Uint16    SpriteViewerSkipStops[];
+extern const SPR_SCALE SpriteViewerScale;
 
 // An angle's bits: shifted up and back down, a value keeps only them.
 #define ANGLE_BITS 16

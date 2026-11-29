@@ -157,7 +157,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     perspective->scaleY  = toFIXED(64);
     perspective->limitX  = toFIXED(8160);
     perspective->limitY  = toFIXED(8160);
-    perspective->script  = NULL;
+    perspective->markers = NULL;
     perspective->tiles   = syResourceGetTableEntry(RESOURCE_WORLD_MAP_PERSPECTIVE_TILES);
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_TILE_ANIMATION),
                          MAPGRID_ANIMATION_SCRIPT);

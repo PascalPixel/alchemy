@@ -89,11 +89,11 @@ typedef enum PALETTE_TINT
     PALETTE_TINT_FROM_SOURCE = 0x8000,
     // Each colour unchanged; the tints after it are numbered on from it.
     PALETTE_TINT_NONE        = 0x10000,
-    PALETTE_TINT_GRAYSCALE, // grey of brightness (2R + 4G + B) / 7
-                            // Brownish grey, as when Ivan reports to Layana in Hammet Palace: the
-                            // shade (R + G + B) / SEPIA_SHADE_DIVISOR, red at 4 times it plus 5,
-                            // green and blue 3 times plus 5, each held to SEPIA_LEVEL_MIN to
-                            // SEPIA_LEVEL_MAX.
+    // Grey of brightness (2R + 4G + B) / 7.
+    PALETTE_TINT_GRAYSCALE,
+    // Brownish grey, as when Ivan reports to Layana in Hammet Palace: the shade (R + G + B) /
+    // SEPIA_SHADE_DIVISOR, red at 4 times it plus 5, green and blue 3 times plus 5, each held to
+    // SEPIA_LEVEL_MIN to SEPIA_LEVEL_MAX.
     PALETTE_TINT_SEPIA,
     // The storm's gloom: Vale's grass and paths go a dull, dark olive while the sprites keep their
     // colours, between the lightning's flashes and at the ending's darkened sea. Half R + 10, two

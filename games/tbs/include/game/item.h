@@ -100,8 +100,7 @@ typedef enum ITEM_TYPE
     ITEM_TYPE_SHIELD   = 3, // shields, gloves and armlets
     ITEM_TYPE_HELM     = 4, // helms, caps, crowns and circlets
     ITEM_TYPE_BOOTS    = 5, // Hyper Boots to Turtle Boots
-                         // The items that teach Psynergy while held: Orb of Force to Catch Beads.
-    ITEM_TYPE_PSYNERGY = 6,
+    ITEM_TYPE_PSYNERGY = 6, // they teach Psynergy while held: Orb of Force to Catch Beads
     ITEM_TYPE_UNUSED   = 7, // no row of item_table.c has it; listed as equipment
     ITEM_TYPE_RING     = 8, // Adept Ring to Cleric's Ring
     ITEM_TYPE_SHIRT    = 9  // Mythril Shirt, Silk Shirt, Running Shirt

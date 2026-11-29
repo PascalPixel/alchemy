@@ -307,9 +307,10 @@ typedef enum PSYNERGY_PHASE
     // After a Psynergy that runs out by itself has ended: fdRunPsynergyEndScripts runs it for a use
     // with ACT_PACKED, as Cloak fades or Reveal runs out.
     PSYNERGY_PHASE_AFTER_END   = 2,
-    PSYNERGY_PHASE_BEFORE_END  = 3, // as PSYNERGY_PHASE_AFTER_END, before it
-                                   // As Reveal's colours come back (fdPsynergyEndReveal): the
-                                   // scenes hide again what Reveal showed.
+    // As PSYNERGY_PHASE_AFTER_END, before it.
+    PSYNERGY_PHASE_BEFORE_END  = 3,
+    // As Reveal's colours come back (fdPsynergyEndReveal): the scenes hide again what Reveal
+    // showed.
     PSYNERGY_PHASE_FADES       = 4,
     // A script in this phase also makes fdUsePsynergy aim the field Psynergy at the actor ahead.
     PSYNERGY_PHASE_ACTS        = 5,

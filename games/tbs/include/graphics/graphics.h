@@ -165,7 +165,7 @@ extern Uint8        mnMessageFindCodeSize[];
 extern const Sint8  WindowPartyColumnOffsets[];
 // The battle effect module's stub table, declared as a function so that a call reaches its first
 // stub, btEffectBuildBlitterStub; nothing in this game calls it by this name.
-Sint32              btStubsBattleEffect(
-                 Sint32 slot, Sint32 width_shift, Sint32 height_shift, Sint32 flags, Uint32 mode);
+Sint32
+btStubsBattleEffect(Sint32 slot, Sint32 widthShift, Sint32 heightShift, Sint32 flags, Uint32 mode);
 
 #endif

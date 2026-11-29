@@ -15,7 +15,7 @@ typedef struct WORLD_MAP_VIEW
     Sint32 *origin; // the followed point, as in MAP_GRID_SCROLL_STATE
     // The screen shake, as in MAP_GRID_SCROLL_STATE.
     Sint32  shakeX, shakeY, shakeDecay;
-    Uint8  *script; // NULL at load
+    Uint8  *markers; // MAP_GRID_SCROLL_STATE's treasure spots; none on the world map
     // MAP_GRID_SCROLL_STATE's flags: REG_DISPCNT bits, BG0 to BG3 and the sprites at load.
     Uint16  shownLayers;
     Uint8   wideTiles; // MAP_GRID_SCROLL_STATE's wideTiles, 0x80 at load

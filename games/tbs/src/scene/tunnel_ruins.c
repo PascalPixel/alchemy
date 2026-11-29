@@ -711,6 +711,8 @@ static void scTunnelRuinsHopSouthOrPushSmallPillars(void)
 static void scTunnelRuinsBlowAwayIvyA(void)
 {
     gmFlagSet(FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE);
+    // While ivy is left, a sceneCount of 1 keeps the pillar from being pushed
+    // (scPushedActorAdvancePair), and Move cannot take hold of it.
     if (gmFlagGet(FLAG_TUNNEL_RUINS_IVY_EAST_HALF_GONE) != 0)
     {
         fdActorGet(ACTOR_SMALL_PILLAR_C)->sceneCount      = 0;
@@ -1957,13 +1959,13 @@ Sint32 TunnelRuinsStretchScript[] = {
     SC_END,
 };
 
-// Douse splashes on the pillar from tick 35 for 130 ticks.
+// Douse splashes on the pillar from tick 35 for 130 ticks, and leaves it full of water.
 Sint32 TunnelRuinsDouseSplashScript[] = {
     SC_WAIT(35),
     SC_SET(SW_HOOK, (Sint32)scTunnelRuinsSplashDousedPillar),
     SC_WAIT(130),
     SC_SET(SW_HOOK, 0),
-    SC_ANIMATION(ANIM_WALK),
+    SC_ANIMATION(SINKING_PILLAR_ANIMATION_FULL),
     SC_END,
 };
 

@@ -5,11 +5,10 @@ here to read, study, and rebuild from source.
 
 ![The Title Screen of Golden Sun: The Broken Seal with the golden sun rising over Mt. Aleph](https://alchemy.pascalpixel.com/story/title.gif)
 
-Welcome to The Broken Seal. This is the 2001 original, stretching from the
-stormy night in Vale to the top of Venus Lighthouse. All six retail editions
-(`tbs-ja`, `tbs-en`, `tbs-de`, `tbs-es`, `tbs-fr`, and `tbs-it`) compile
-byte-for-byte from this tree, covering 201 scenes, every battle formation, and
-every line of localized dialogue.
+This is the 2001 original, stretching from the stormy night in Vale to the top
+of Venus Lighthouse. All six retail editions (`tbs-ja`, `tbs-en`, `tbs-de`,
+`tbs-es`, `tbs-fr`, and `tbs-it`) compile byte-for-byte from this tree, covering
+201 scenes, every battle formation, and every line of localized dialogue.
 
 It is a wonderful program to wander around in. Camelot built the engine in a
 style you rarely see today, favoring plain blocking C and clean cold starts over

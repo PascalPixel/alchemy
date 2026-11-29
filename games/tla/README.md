@@ -5,11 +5,11 @@ to read, study, and rebuild from source.
 
 ![The Golden Sun: The Lost Age title logo fades in from white over the valley and Venus Lighthouse](https://alchemy.pascalpixel.com/tla/story/title.gif)
 
-Welcome to The Lost Age. This is the 2002 sequel, following Felix's party from
-Venus Lighthouse and Idejima across the seas of Weyard to Mars Lighthouse. All
-six retail editions (`tla-ja`, `tla-en`, `tla-de`, `tla-es`, `tla-fr`, and
-`tla-it`) compile byte-for-byte from this tree, covering 325 scenes, 660 battle
-formations, and every line of dialogue.
+This is the 2002 sequel, following Felix's party from Venus Lighthouse and
+Idejima across the seas of Weyard to Mars Lighthouse. All six retail editions
+(`tla-ja`, `tla-en`, `tla-de`, `tla-es`, `tla-fr`, and `tla-it`) compile
+byte-for-byte from this tree, covering 325 scenes, 660 battle formations, and
+every line of dialogue.
 
 The Lost Age doubles the cartridge to 16 MB and scales up nearly every system.
 It adds an eight-member party, 29 summons with software-rendered 3D models, the

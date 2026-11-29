@@ -1,26 +1,23 @@
 # The Alchemy Project
 
-Welcome, fellow Adept, to the guide to how Golden Sun: The Broken Seal and
-Golden Sun: The Lost Age work from the inside out.
+The complete reconstructed source code of Golden Sun and Golden Sun: The Lost
+Age, two Game Boy Advance RPGs rebuilt into readable C and editable assets that
+compile byte-for-byte into all twelve original retail cartridges.
 
-Alchemy is a complete
-[matching decompilation](../docs/tbs/glossary.md#matching-decompilation) of both
-Game Boy Advance cartridges. Every C function, cutscene script, sprite, tileset,
-song, and line of dialogue has been reconstructed into clean, editable files
-that compile byte-for-byte into the original retail ROMs across all six
-languages they shipped in: Japanese, English, German, Spanish, French, and
-Italian.
+In 2001 and 2002, Camelot Software Planning pushed Nintendo's 16.8 MHz handheld
+to its limit with two connected fantasy role-playing games about young Adepts
+wielding elemental magic called Psynergy. When a game ships on a cartridge, its
+original source code is gone, leaving only raw machine code. Through a
+[matching decompilation](../docs/tbs/glossary.md#matching-decompilation), every
+C function, cutscene script, sprite, tileset, song, and line of dialogue in both
+games has been reconstructed by hand into clean, editable files that rebuild
+every retail ROM across all six languages: Japanese, English, German, Spanish,
+French, and Italian.
 
-This lets you explore how Camelot built two of the most ambitious games on the
-Game Boy Advance, make mods directly from readable source, and preserve both
-cartridges in a form anyone can study and build on.
-
-These pages are the companion guide to the codebase. They explain both games
-from the moment the console powers on through walking around towns, fighting
-battles, casting Psynergy, opening shops, and even playing Lucky Wheels. They
-are fascinating games with distinctive engineering, and everything here is
-separated cleanly by cartridge so every symbol, map, and file path matches the
-game you are exploring.
+That opens up both games to everyone. Curious players can see how towns,
+swinging battle cameras, and towering summons actually work under the hood.
+Modders can edit readable C, PNGs, MIDIs, and dialogue tables instead of hex
+bytes. And both classics are preserved in a form anyone can study and build on.
 
 ## How this site is organized
 

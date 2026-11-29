@@ -525,8 +525,8 @@ void fdPsynergyCatchOnTarget(Sint32 unused)
     fdPsynergyCatch();
 }
 
-// The value step tenths of the way from from to to.
-static __inline__ Sint32 Interpolate(Sint32 from, Sint32 to, Sint32 step)
+// The value `step` tenths of the way from `from` to `to`.
+static __inline__ Sint32 fdCatchInterpolate(Sint32 from, Sint32 to, Sint32 step)
 {
     return from + (to - from) * step / CAST_THROW_STEPS;
 }
@@ -536,31 +536,30 @@ static __inline__ Sint32 Interpolate(Sint32 from, Sint32 to, Sint32 step)
 #define CATCH_RISE_TICKS  13
 
 // Catch: carries the hand (SPRITE_MOVE_HAND) from 16 pixels above the caster to the goal in 10
-// steps, growing from a quarter to full size, presses down 20 pixels moving the target to (-9, -9),
-// rises 19.5 pixels and shrinks back.
+// steps, growing from a quarter to full size, presses down 20 pixels and puts what it caught away
+// off the map, at (-9, -9), then rises 19.5 pixels and shrinks back to the caster.
 void fdPsynergyCatch(void)
 {
-    FIELD_EFFECT_STATE *scene     = RamHeapSlots->fieldEffectState;
-    ACTOR              *mainActor = scene->caster;
-    ACTOR              *secondary = scene->target;
+    FIELD_EFFECT_STATE *scene  = RamHeapSlots->fieldEffectState;
+    ACTOR              *caster = scene->caster;
+    ACTOR              *caught = scene->target;
     ACTOR              *actor;
     VECTOR3             spawn;
     VECTOR3             origin;
-    VECTOR3             target;
+    VECTOR3             goal;
     Sint32              step;
-    Sint32              index;
+    Sint32              i;
     Sint32              steps = CAST_THROW_STEPS + 1;
 
-    SET_POSITION(&origin, mainActor->x.fixed, mainActor->y.fixed + toFIXED(16), mainActor->z.fixed);
+    SET_POSITION(&origin, caster->x.fixed, caster->y.fixed + toFIXED(16), caster->z.fixed);
     if (scene->aimAhead)
     {
-        SET_POSITION(
-            &target, mainActor->x.fixed, mainActor->y.fixed + toFIXED(32), mainActor->z.fixed);
-        syVectorAddPolarOffset(toFIXED(32), scene->angle, &target.x);
+        SET_POSITION(&goal, caster->x.fixed, caster->y.fixed + toFIXED(32), caster->z.fixed);
+        syVectorAddPolarOffset(toFIXED(32), scene->angle, &goal.x);
     }
     else
     {
-        SET_POSITION(&target, scene->x, scene->y + toFIXED(32), scene->z);
+        SET_POSITION(&goal, scene->x, scene->y + toFIXED(32), scene->z);
     }
     SET_POSITION(&spawn, scene->x, scene->y + toFIXED(32), scene->z);
     actor = fdActorSpawn(SPRITE_MOVE_HAND, spawn.x, spawn.y, spawn.z);
@@ -568,7 +567,7 @@ void fdPsynergyCatch(void)
         return;
     fdPsynergyFadeToCastColor();
     sySoundPlayStub(SE_ITEM_BREAK);
-    actor->facing      = mainActor->facing;
+    actor->facing      = caster->facing;
     actor->speedLimit  = toFIXED(13) / 10;
     actor->motionFlags = 0;
     fdActorSelectAnimationStub(actor, MOVE_HAND_ANIMATION_FIST);
@@ -579,10 +578,10 @@ void fdPsynergyCatch(void)
         Sint32 scale;
 
         SET_ACTOR_POSITION(actor,
-                           origin.x + (target.x - origin.x) * step / CAST_THROW_STEPS,
-                           origin.y + (target.y - origin.y) * step / CAST_THROW_STEPS,
-                           origin.z + (target.z - origin.z) * step / CAST_THROW_STEPS);
-        scale         = Interpolate(toFIXED(1) / 4, toFIXED(1), step);
+                           origin.x + (goal.x - origin.x) * step / CAST_THROW_STEPS,
+                           origin.y + (goal.y - origin.y) * step / CAST_THROW_STEPS,
+                           origin.z + (goal.z - origin.z) * step / CAST_THROW_STEPS);
+        scale         = fdCatchInterpolate(toFIXED(1) / 4, toFIXED(1), step);
         actor->scaleX = scale;
         actor->scaleY = scale;
         sySynch(1);
@@ -591,17 +590,17 @@ void fdPsynergyCatch(void)
     sySynch(10);
     fdActorSelectAnimationStub(actor, MOVE_HAND_ANIMATION_CLENCH);
     sySynch(15);
-    for (index = 0; index < CATCH_PRESS_TICKS; index++)
+    for (i = 0; i < CATCH_PRESS_TICKS; i++)
     {
         actor->y.fixed -= toFIXED(2);
         sySynch(1);
     }
     fdActorSelectAnimationStub(actor, MOVE_HAND_ANIMATION_FIST);
     sySoundPlayStub(SE_WATER);
-    if (secondary != 0)
-        fdActorSetPosAndResetMotionStub(secondary, -toFIXED(9), secondary->y.fixed, -toFIXED(9));
+    if (caught != 0)
+        fdActorSetPosAndResetMotionStub(caught, -toFIXED(9), caught->y.fixed, -toFIXED(9));
     sySynch(20);
-    for (index = 0; index < CATCH_RISE_TICKS; index++)
+    for (i = 0; i < CATCH_RISE_TICKS; i++)
     {
         actor->y.fixed += toFIXED(3) / 2;
         sySynch(1);
@@ -614,10 +613,10 @@ void fdPsynergyCatch(void)
         Sint32 scale;
 
         SET_ACTOR_POSITION(actor,
-                           target.x + (origin.x - target.x) * step / CAST_THROW_STEPS,
-                           target.y + (origin.y - target.y) * step / CAST_THROW_STEPS,
-                           target.z + (origin.z - target.z) * step / CAST_THROW_STEPS);
-        scale         = Interpolate(toFIXED(1), toFIXED(1) / 4, step);
+                           goal.x + (origin.x - goal.x) * step / CAST_THROW_STEPS,
+                           goal.y + (origin.y - goal.y) * step / CAST_THROW_STEPS,
+                           goal.z + (origin.z - goal.z) * step / CAST_THROW_STEPS);
+        scale         = fdCatchInterpolate(toFIXED(1), toFIXED(1) / 4, step);
         actor->scaleX = scale;
         actor->scaleY = scale;
         sySynch(1);
@@ -639,7 +638,7 @@ typedef enum LASH_PHASE
     LASH_HAND_GONE   = 4  // its sparkles die away
 } LASH_PHASE;
 
-// Event of the Lash on a rope: the hand trembles, takes the rope's end and rises away, scattering
+// Each tick of Lash on a rope: the hand trembles, takes the rope's end and rises away, scattering
 // sparkles all the while.
 void fdPsynergyUpdateLash(void)
 {
@@ -694,14 +693,14 @@ void fdPsynergyUpdateLash(void)
     {
         case LASH_HAND_SHAKES:
         {
-            Sint32 a = syRandom();
-            Sint32 b = syRandom();
-            Sint32 c, d;
+            Sint32 left  = syRandom();
+            Sint32 right = syRandom();
+            Sint32 up, down;
 
-            pos.x = scene->x + a * 3 - b * 3;
-            c     = syRandom();
-            d     = syRandom();
-            pos.y = scene->y + c * 3 - d * 3;
+            pos.x = scene->x + left * 3 - right * 3;
+            up    = syRandom();
+            down  = syRandom();
+            pos.y = scene->y + up * 3 - down * 3;
             pos.z = scene->z;
             fdActorSetPosAndResetMotionStub(actor, pos.x, pos.y, pos.z);
             if (state->timer == 20)
@@ -755,23 +754,22 @@ void fdPsynergyUpdateLash(void)
     state->timer++;
 }
 
-// Lash cast on a target: finds the rope's two ends (fdRopeFindById); with none, Lash runs as if
-// cast on nothing (enabled), else the field state keeps the rope and its ends. Then runs
-// fdPsynergyLash.
-void fdPsynergyLashOnTarget(Sint32 value)
+// Lash cast on a rope: finds the rope's two ends (fdRopeFindById); with none, Lash runs as if cast
+// on nothing, else the field state keeps the rope and its ends. Then runs fdPsynergyLash.
+void fdPsynergyLashOnTarget(Sint32 rope)
 {
     FIELD_STATE        *field = RamHeapSlots->fieldState;
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
     Sint32              second;
     Sint32              first;
 
-    if (fdRopeFindById(value, &first, &second))
+    if (fdRopeFindById(rope, &first, &second))
     {
         state->aimAhead = 1;
     }
     else
     {
-        field->targetY = value;
+        field->targetY = rope;
         field->targetZ = first;
         field->targetX = second;
     }
@@ -912,24 +910,24 @@ void fdEffectUpdateRetreatCaster(ACTOR *actor)
         actor->spriteStorageKind = ACTOR_SPRITE_NONE;
 }
 
-// Field effect sprite callback: a particle flies 120 pixels from the main actor's screen position
-// (8 pixels lower) in a direction within 1/8 turn of up the screen, at up to 5 pixels a tick, and
-// starts again from the main actor on arrival until it takes its last flight.
+// Field effect sprite callback: a spark flies 120 pixels from the caster's place on screen (8
+// pixels lower) in a direction within 1/8 turn of up the screen, at up to 5 pixels a tick, and
+// starts again from the caster on arrival until it takes its last flight.
 void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
 {
     VECTOR3 pos;
-    ACTOR  *main;
+    ACTOR  *caster;
     Sint32  state;
     Uint32  spread;
 
-    main  = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
-    state = effect->state;
+    caster = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
+    state  = effect->state;
 
     if (state == RETREAT_PARTICLE_AIM)
     {
-        pos.x = main->x.fixed;
-        pos.y = main->y.fixed;
-        pos.z = main->z.fixed;
+        pos.x = caster->x.fixed;
+        pos.y = caster->y.fixed;
+        pos.z = caster->z.fixed;
         fdCameraWorldToScreen(&pos);
 
         effect->x = effect->originX = pos.x;
@@ -1300,7 +1298,7 @@ void fdBattleEffectWaitForArcGroups(void)
     }
 }
 
-// Per-tick update: flashes an actor between colour mode 7 and 0 every 2 ticks and spawns the
+// Per-tick update: flashes an actor white every other 2 ticks and spawns the
 // swelling arcs on it every 16.
 void fdEffectFlickerActorAndSpawnArcs(ACTOR *actor)
 {
@@ -1369,8 +1367,8 @@ void fdBattleEffectSpawnScaledArcObjects(ACTOR *target)
     state->group      ^= 1;
 }
 
-// Event: draws the two pairs of swelling arcs on their actor: each pair swells and shrinks over 32
-// ticks (scale sin(age / 64 turn)) as it rises a pixel a tick, the second arc of a pair upside
+// Each tick: draws the two pairs of swelling arcs on their actor: each pair swells and shrinks over
+// 32 ticks (scale sin(age / 64 turn)) as it rises a pixel a tick, the second arc of a pair upside
 // down, one in front of the actor and one behind.
 void fdBattleEffectUpdateArcEffect(void)
 {
@@ -1464,7 +1462,7 @@ typedef enum ARROW_PHASE
     ARROW_BOW_SHRINKS = 5  // ends once the bow is gone
 } ARROW_PHASE;
 
-// Event of the Arrow, the field Psynergy of the unused ability "A??" (named here for the bow it
+// Each tick of the Arrow, the field Psynergy of the unused ability "A??" (named here for the bow it
 // draws and the arrow it looses): the bow and the flaming arrow.
 void fdPsynergyUpdateArrow(void)
 {
@@ -1476,7 +1474,7 @@ void fdPsynergyUpdateArrow(void)
     BOW_MOTION         *motion;
     EFFECT_SPR         *sprite;
     Sint32              pos[3];
-    Sint32              objectIndex;
+    Sint32              actorIndex;
     Sint32              i;
     Sint32              dx;
     Sint32              dz;
@@ -1565,16 +1563,16 @@ again:
                 state->timer = -1;
                 goto again;
             }
-            for (objectIndex = 0; objectIndex < FIELD_ACTOR_COUNT; objectIndex++)
+            for (actorIndex = 0; actorIndex < FIELD_ACTOR_COUNT; actorIndex++)
             {
-                actor = field->actors[objectIndex];
+                actor = field->actors[actorIndex];
                 if (actor != NULL && actor->script != NULL && (actor->collisionFlags & ACTOR_SOLID)
                     && actor != scene->caster
                     && fdPsynergyCheckOverlap(&motion->x, 2, &actor->x.fixed, actor->radius - 2)
                            >= 0)
                 {
                     state->done   = 1;
-                    state->result = objectIndex;
+                    state->result = actorIndex;
                     BOW_NEXT_PHASE(state);
                     goto again;
                 }
@@ -1883,7 +1881,7 @@ void fdPsynergyGatherNearbyMetatiles(void)
     POINT_STATE        *field  = RamHeapSlots->fieldState;
     CYCLONE_STATE      *state  = RamHeapSlots->battleEffect;
     Sint16             *points = field->points;
-    ACTOR              *owner  = effect->caster;
+    ACTOR              *caster = effect->caster;
     FIXED               pos[3];
     FIXED               x, z;
     Sint32              kind;
@@ -1897,14 +1895,14 @@ void fdPsynergyGatherNearbyMetatiles(void)
     field->cycloneLiftZ       = -1;
     for (i = 0; i < FIELD_PSYNERGY_NEARBY_METATILES; i++)
     {
-        x = owner->x.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2]);
-        z = owner->z.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2 + 1]);
-        kind   = fdMapGridGetCycloneMetatileKind(x, z, owner->layer);
-        // position[1] is never set: only x and z reach fdMeasurePsynergyHeight.
+        x = caster->x.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2]);
+        z = caster->z.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2 + 1]);
+        kind   = fdMapGridGetCycloneMetatileKind(x, z, caster->layer);
+        // pos[1] is left unset: fdMeasurePsynergyHeight reads only x and z.
         pos[0] = x;
         pos[2] = z;
         if (kind == CYCLONE_METATILE_BURST
-            && fdMeasurePsynergyHeight(effect->fieldPsynergy, owner, pos) != -1)
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos) != -1)
         {
             points[count * 2]     = x / toFIXED(16);
             points[count * 2 + 1] = z / toFIXED(16);
@@ -1912,7 +1910,7 @@ void fdPsynergyGatherNearbyMetatiles(void)
             state->kind = kind;
         }
         if (kind == CYCLONE_METATILE_CARRY
-            && fdMeasurePsynergyHeight(effect->fieldPsynergy, owner, pos) != -1)
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos) != -1)
         {
             field->cycloneCarryX = FIXEDtoINT(x);
             field->cycloneCarryZ = FIXEDtoINT(z);
@@ -1925,7 +1923,7 @@ void fdPsynergyGatherNearbyMetatiles(void)
             count++;
         }
         if (kind == CYCLONE_METATILE_LIFT
-            && fdMeasurePsynergyHeight(effect->fieldPsynergy, owner, pos) != -1)
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos) != -1)
         {
             field->cycloneLiftX = FIXEDtoINT(x);
             field->cycloneLiftZ = FIXEDtoINT(z);
@@ -1942,8 +1940,7 @@ void fdPsynergyGatherNearbyMetatiles(void)
     points[count * 2 + 1] = -1;
 }
 
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// Read here as a word, though the definition returns a Uint8.
 Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
 // Runs the place's Psynergy script once for each kind of metatile Cyclone touched
@@ -2015,18 +2012,18 @@ void          fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
                                                Sint16 windowZ,
                                                Sint32 layerIndex)
 {
-    FIELD_STATE *field       = RamHeapSlots->fieldState;
-    ACTOR       *owner       = fdActorGetById(fdPartyGetLeaderActor());
-    Sint16      *metatile    = field->psynergyMetatiles;
-    Sint32       ownerHeight = FIELD_METATILE(owner->groundHeight);
-    MAP_STATE   *map         = RamHeapSlots->mapGrid;
-    MAP_LAYER   *layer       = &map->layers[layerIndex];
+    FIELD_STATE *field        = RamHeapSlots->fieldState;
+    ACTOR       *leader       = fdActorGetById(fdPartyGetLeaderActor());
+    Sint16      *metatile     = field->psynergyMetatiles;
+    Sint32       leaderHeight = FIELD_METATILE(leader->groundHeight);
+    MAP_STATE   *map          = RamHeapSlots->mapGrid;
+    MAP_LAYER   *layer        = &map->layers[layerIndex];
     Sint32       i;
 
     for (i = 0; metatile[i * 2] != -1; i++)
     {
         Sint32 x  = metatile[i * 2] - windowX;
-        Sint32 z  = metatile[i * 2 + 1] - windowZ - ownerHeight;
+        Sint32 z  = metatile[i * 2 + 1] - windowZ - leaderHeight;
 
         x        += FIELD_METATILE(layer->offsetX);
         z        += FIELD_METATILE(layer->offsetY);

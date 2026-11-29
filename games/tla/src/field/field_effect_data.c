@@ -4,9 +4,6 @@
 #include "field/actor_script.h"
 #include "field/field.h"
 
-// -------------------------------------------------------------------------- Effect tables after
-// the particle pictures. --------------------------------------------------------------------------
-
 // Six words of zero. The functions that read them also write to them (wave phases and two flags),
 // but they lie in the cartridge, so the writes are lost and each stays zero.
 const Sint32 RopeLashPhase               = 0;

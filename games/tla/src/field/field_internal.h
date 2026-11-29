@@ -65,27 +65,27 @@ typedef struct ACTOR_CAMERA_FIXED
 // under SPR's names.
 typedef struct PLAYER_SPR
 {
-    Uint8  unused[5]; // no code names it
-    Uint8  affine     : 2;
-    Uint8  objectMode : 2;
-    Uint8  mosaic     : 1;
-    Uint8  fullColor  : 1;
-    Uint8  shape      : 2;
-    Uint8  unusedAfterShape[3];   // no code names it
-    Uint8  tileHigh : 2;          // tile number bits 9..8
-    Uint8  priority : 2;
-    Uint8  palette  : 4;
-    Uint8  unusedAfterPalette[7]; // no code names it
-    Uint8  cacheFlags : 2;        // retainCacheEntry and useOwnScale
+    Uint8          unused[5]; // no code names it
+    Uint8          affine     : 2;
+    Uint8          objectMode : 2;
+    Uint8          mosaic     : 1;
+    Uint8          fullColor  : 1;
+    Uint8          shape      : 2;
+    Uint8          unusedAfterShape[3];   // no code names it
+    Uint8          tileHigh : 2;          // tile number bits 9..8
+    Uint8          priority : 2;
+    Uint8          palette  : 4;
+    Uint8          unusedAfterPalette[7]; // no code names it
+    Uint8          cacheFlags : 2;        // retainCacheEntry and useOwnScale
     // rows SPRITE_FLAG_SUNK sinks or SPRITE_FLAG_SHADED * shades
-    Uint8  sunkRows   : 6;
-    Uint16 rotation;
-    Uint8  unusedAfterRotation[5]; // no code names it
-    Uint8  dirty;
-    Uint8  flags;
-    Uint8  unusedAfterFlags[17];   // no code names it
-    SPR_ANIMATION
-    *secondLayer;                  // entries[1]; above priority 3 hidden
+    Uint8          sunkRows   : 6;
+    Uint16         rotation;
+    Uint8          unusedAfterRotation[5]; // no code names it
+    Uint8          dirty;
+    Uint8          flags;
+    Uint8          unusedAfterFlags[17];   // no code names it
+    // entries[1]; above priority 3 hidden
+    SPR_ANIMATION *secondLayer;
 } PLAYER_SPR;
 
 // One background layer's setup in a layout's header: its origin, its parallax and drift, and where
@@ -159,7 +159,7 @@ typedef struct SPR_LAYER_VIEW
 } SPR_LAYER_VIEW;
 
 // The actor as SC_SYNC clears it when it gives up waiting: its target, arrival axis and blocked
-// count. Read through ACTOR, fdActorScriptWaitForArrival compiles otherwise.
+// count.
 typedef struct WAITING_ACTOR
 {
     Uint8  unused[56]; // no code names it

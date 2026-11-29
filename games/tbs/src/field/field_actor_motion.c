@@ -591,6 +591,7 @@ void fdActorUpdateAllMotion(void)
                 }
                 else
                 {
+                    // dx is taken over for the new z velocity.
                     ratio            = syDivFX(distance, actor->acceleration);
                     velocityX        = actor->velocityX + syMulFX(dx, ratio);
                     actor->velocityX = velocityX;

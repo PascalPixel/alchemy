@@ -1,23 +1,23 @@
 # The Alchemy Project
 
-The complete reconstructed source code of Golden Sun and Golden Sun: The Lost
-Age, two Game Boy Advance RPGs rebuilt into readable C and editable assets that
-compile byte-for-byte into all twelve original retail cartridges.
+A clean matching decompilation of Golden Sun and Golden Sun: The Lost Age, built
+using nothing but the retail ROMs and done entirely by LLMs for study and
+preservation, with a companion wiki explaining both games from facts in the code
+and live recordings.
 
-In 2001 and 2002, Camelot Software Planning pushed Nintendo's 16.8 MHz handheld
-to its limit with two connected fantasy role-playing games about young Adepts
-wielding elemental magic called Psynergy. When a game ships on a cartridge, its
-original source code is gone, leaving only raw machine code. Through a
-[matching decompilation](../docs/tbs/glossary.md#matching-decompilation), every
-C function, cutscene script, sprite, tileset, song, and line of dialogue in both
-games has been reconstructed by hand into clean, editable files that rebuild
-every retail ROM across all six languages: Japanese, English, German, Spanish,
-French, and Italian.
+Camelot's original source code was never released. In 2001 and 2002, Camelot
+Software Planning built two connected Game Boy Advance RPGs using inventive
+hand-crafted techniques on a 16.8 MHz handheld with no 3D graphics chip. Through
+a [matching decompilation](../docs/tbs/glossary.md#matching-decompilation),
+every C function, cutscene script, sprite, tileset, song, and line of dialogue
+in both cartridges has been reconstructed into clean, editable files that
+compile back byte-for-byte into all twelve original retail releases across
+Japanese, English, German, Spanish, French, and Italian.
 
-That opens up both games to everyone. Curious players can see how towns,
-swinging battle cameras, and towering summons actually work under the hood.
-Modders can edit readable C, PNGs, MIDIs, and dialogue tables instead of hex
-bytes. And both classics are preserved in a form anyone can study and build on.
+These pages are the companion guide to that reconstructed source code. Instead
+of guessing how the games behave from playtesting, every page explains them from
+facts in the code and illustrates towns, cutscenes, battles, abilities, and
+unused leftovers with recordings captured straight from the games.
 
 ## How this site is organized
 

@@ -3,7 +3,7 @@
 Every scene, battle, sprite, song, and line of Golden Sun: The Lost Age is here
 to read, study, and rebuild from source.
 
-![The Golden Sun: The Lost Age title logo fades in from white over the valley and Venus Lighthouse](https://alchemy.pascalpixel.com/tla/story/title.gif)
+![The Golden Sun: The Lost Age title opening dropping through clouds onto Venus Lighthouse as a gull crosses the valley, revealing The Lost Age and fading through white into the full logo](https://alchemy.pascalpixel.com/tla/story/title.gif)
 
 This is the 2002 sequel, following Felix's party from Venus Lighthouse and
 Idejima across the seas of Weyard to Mars Lighthouse. All six retail editions

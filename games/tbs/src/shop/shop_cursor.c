@@ -1,5 +1,5 @@
-// The quantity bar and the price sprites, the field's tint behind a counter, and the hand cursor's
-// moves. Part of shop.c.
+// The shop's quantity bar and price sprites, the field's colours tinted and restored (the Sanctum's
+// healing, a Djinni joining the party), and the hand cursor's glides. Part of shop.c.
 
 #include "shop_internal.h"
 
@@ -57,9 +57,9 @@ void mnShopDrawPriceDigit(Sint32 digit, Uint8 *tileBuf, Uint32 digitPos)
 {
     Uint8 *src  = ShopGlyphBytes + digit * TILE_SIZE_4BPP;
     Uint8 *dest = tileBuf + PriceDigitTileOffsets[digitPos] + 2;
-    Sint32 count;
+    Sint32 row;
 
-    for (count = 0; count < 4; count++)
+    for (row = 0; row < 4; row++)
     {
         if (*src != 0)
         {
@@ -162,7 +162,7 @@ void mnCursorAdvance(MENU_CURSOR *cursor)
 {
     WINDOW_SPR *sprite;
     Sint32      durationTicks;
-    Sint32      frame;
+    Sint32      ticksDone;
     Sint32      cursorX;
     Sint32      cursorY;
 
@@ -172,14 +172,14 @@ void mnCursorAdvance(MENU_CURSOR *cursor)
     if (durationTicks == 0)
         return;
     sprite    = cursor->anchor;
-    frame     = ++cursor->frame;
-    cursorX   = cursor->x + (cursor->targetX - (Sint16)cursor->x) * frame / durationTicks;
+    ticksDone = ++cursor->frame;
+    cursorX   = cursor->x + (cursor->targetX - (Sint16)cursor->x) * ticksDone / durationTicks;
     sprite->x = cursorX;
     sprite->sprite.oam.x = cursorX;
-    cursorY   = cursor->y + (cursor->targetY - (Sint16)cursor->y) * frame / durationTicks;
+    cursorY   = cursor->y + (cursor->targetY - (Sint16)cursor->y) * ticksDone / durationTicks;
     sprite->y = cursorY;
     sprite->sprite.oam.y = cursorY;
-    if (frame == durationTicks)
+    if (ticksDone == durationTicks)
     {
         cursor->ticks = 0;
         cursor->frame = 0;
@@ -280,7 +280,7 @@ void mnCursorPlace(WINDOW *window, Sint32 x, Sint32 y)
     cursorX = x;
     cursorY = y;
     shop    = MenuState;
-    // A window's position is in tiles, and its interior starts one tile (its tick) in
+    // A window's position is in tiles, and its interior starts a tile in, past its border.
     if (window != NULL)
     {
         cursorX = cursorX + (window->x * 8) + 8;

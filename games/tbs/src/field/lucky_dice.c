@@ -125,7 +125,7 @@ enum
 
 // Lucky Dice's state block (HEAP_SLOT_LUCKY_GAME): its sprites and windows, between two runs of
 // bytes it allocates and never touches.
-typedef struct LUCKY_DICE_SPR
+typedef struct LUCKY_DICE_SCREEN
 {
     Uint8     unused[200];
     OAM_WORDS oam[128];       // copied to OAM each tick
@@ -133,7 +133,7 @@ typedef struct LUCKY_DICE_SPR
     WINDOW   *winningsWindow; // the winnings of the last throw
     WINDOW   *helpWindow;     // the Throw and Quit buttons
     Uint8     unusedEnd[324];
-} LUCKY_DICE_SPR;
+} LUCKY_DICE_SCREEN;
 
 // sprites.tsv's seven sheets, from the rolling die to the lucky numbers: 496 256-colour tiles,
 // nearly all of sprite VRAM.
@@ -152,8 +152,6 @@ typedef enum DICE_RESULT
     DICE_RESULT_TWO_PAIR,  // two pairs: twice the bet
     DICE_RESULT_ONE_PAIR   // one pair: the bet back
 } DICE_RESULT;
-
-// Lucky Dice's tables, the same in both games.
 
 // Unused: a table of signs.
 const Sint32 LuckyDiceUnusedSigns[] = {-1, 1, -1, 1, -1, -1, 1, 1};
@@ -185,14 +183,15 @@ const Uint8 LuckyDiceLabelTiles[] = {
 // (variant), three to a face.
 const Uint8  LuckyDiceFaceTiles[] = {0, 12, 16, 1, 14, 8, 2, 15, 10, 3, 9, 13, 4, 7, 6, 5, 17, 11};
 
-// The board's rows by depth: a die at rest is in the first row whose value its z (16.16 pixels)
-// exceeds, -32767 taking the rest.
-const Sint16 LuckyDiceFaceHeights[] = {147, 80, 15, -42, -95, -32767};
+// The board's six numbered rows, from the far end: a die at rest is in the first row whose depth
+// its z (in pixels) exceeds, the last taking the rest.
+const Sint16 LuckyDiceRowDepths[] = {147, 80, 15, -42, -95, -32767};
 
-// The dice, the faces of each, and the sprites of a throw: the two dice, then their shadows.
+// Two dice of six faces; a throw reads four numbers, the faces the two dice show and the rows they
+// stop in.
 #define DICE_COUNT                   2
 #define DICE_FACE_COUNT              6
-#define DICE_RESULT_COUNT            4
+#define DICE_NUMBER_COUNT            4
 // The result's lettering is a row of 32 by 32 sprites centred on DICE_RESULT_LABEL_CENTER_X.
 #define DICE_LABEL_SPRITE_WIDTH      32
 #define DICE_BET_PER_LEVEL           10
@@ -271,14 +270,12 @@ typedef enum LUCKY_DICE_STATE
 void fdLuckyDiceRun(void)
 {
     Uint16        bgPalette[BG_PLTT_COLORS];
-    // the two dice, then their shadows
-    Sint32        spriteDepth[DICE_RESULT_COUNT];
+    Sint32        spriteDepth[DICE_COUNT * 2]; // the two dice, then their shadows
     // The two faces, then the two rows the dice stopped in.
-    Sint32        numbers[DICE_RESULT_COUNT];
+    Sint32        numbers[DICE_NUMBER_COUNT];
     Sint32        groundPoint[3];
     Sint32        screen[3];
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED Sint32 unused[8];
     Sint32        spinRate[DICE_COUNT];
     Sint32        flashTimer[DICE_COUNT]; // set on a win; nothing here reads it
@@ -293,7 +290,7 @@ void fdLuckyDiceRun(void)
 #endif
     Uint16              *spritePalette;
     BATTLE_EFFECT_STATE *diceState;
-    LUCKY_DICE_SPR      *sprites;
+    LUCKY_DICE_SCREEN   *sprites;
     BATTLE_CAMERA       *camera;
     Sint32               frame;
     Sint32               state;
@@ -509,7 +506,7 @@ void fdLuckyDiceRun(void)
         // After a throw, reveal the four numbers five ticks apart, then the result's lettering.
         if (state == LUCKY_DICE_RESULT || state == LUCKY_DICE_PAYOUT)
         {
-            for (index = 0; index != DICE_RESULT_COUNT; index++)
+            for (index = 0; index != DICE_NUMBER_COUNT; index++)
             {
                 if (resultTimer == index * DICE_NUMBER_REVEAL_TICKS)
                 {
@@ -867,7 +864,7 @@ void fdLuckyDiceRun(void)
             for (index = 0; index != DICE_COUNT; index++)
             {
                 rollingDie     = &diceState->particles[index];
-                // Move, and push the dice apart when they touch (closer than 50).
+                // Move, and push the dice apart when they touch.
                 rollingDie->x += rollingDie->velocityX;
                 rollingDie->y += rollingDie->velocityY;
                 rollingDie->z += rollingDie->velocityZ;
@@ -994,10 +991,9 @@ void fdLuckyDiceRun(void)
                     numbers[index] = rollingDie->variant / DICE_ROLL_PER_FACE;
                     for (otherIndex = 0; otherIndex != DICE_FACE_COUNT; otherIndex++)
                     {
-                        // Row boundaries include negative signed halfwords.
                         Sint32 rowDepth;
 
-                        rowDepth = toFIXED(LuckyDiceFaceHeights[otherIndex]);
+                        rowDepth = toFIXED(LuckyDiceRowDepths[otherIndex]);
                         if (rollingDie->z > rowDepth)
                         {
                             numbers[index + 2] = otherIndex;
@@ -1044,9 +1040,9 @@ void fdLuckyDiceRun(void)
                 else
                 {
                     pairCount = 0;
-                    for (index = 0; index != DICE_RESULT_COUNT - 1; index++)
+                    for (index = 0; index != DICE_NUMBER_COUNT - 1; index++)
                     {
-                        for (otherIndex = index + 1; otherIndex != DICE_RESULT_COUNT; otherIndex++)
+                        for (otherIndex = index + 1; otherIndex != DICE_NUMBER_COUNT; otherIndex++)
                         {
                             if (numbers[index] == numbers[otherIndex])
                             {
@@ -1102,12 +1098,11 @@ void fdLuckyDiceRun(void)
             sprites->oam[spriteCount].attr2 = 0;
         }
 
-        // OAM keeps affine matrix n in the fourth halfwords of entries 4n to 4n
-        // + 3, which attr2's high half covers here.
-        for (index = 0; index != DICE_RESULT_COUNT; index++)
+        // OAM keeps affine matrix n in the fourth halfwords of entries 4n to 4n + 3, which attr2's
+        // high half covers here.
+        for (index = 0; index != DICE_COUNT * 2; index++)
         {
-            // The sprite's matrix: its scale on the diagonal and none across, each element stored
-            // through its address.
+            // The sprite's matrix: its scale on the diagonal and none across.
             Uint16 affineA;
             Uint16 affineB;
             Uint16 affineC;

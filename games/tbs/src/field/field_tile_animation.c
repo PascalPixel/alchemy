@@ -10,17 +10,17 @@
 #define TILESET_ANIM_OPCODE_MASK           0xff00 // the high byte: the command
 #define TILESET_ANIM_JUMP                  0xfe00 // low byte: the halfword pair to jump to
 #define TILESET_ANIM_STOP                  0xff   // TILESET_ANIM_JUMP's low byte to stop
-// The low byte: the command's argument.
-#define TILESET_ANIM_ARGUMENT_MASK         0xff
-// A layout with wide tiles animates 64-byte (256-colour) tiles in char block 2; others animate
-// 16-colour ones in char block 1.
-#define TILESET_ANIM_WIDE_TILE_BYTES       (TILE_SIZE_4BPP * 2)
-// low four bits: the animation it starts
+#define TILESET_ANIM_ARGUMENT_MASK         0xff   // the low byte: the command's argument
+// In the map's list of scripts, the start of one: its low four bits name the animation.
 #define TILESET_ANIM_MARKER                0xfd00
 #define TILESET_ANIM_MARKER_PAUSED         0x80 // a marker's bit: start it paused
 #define TILESET_ANIM_MARKER_ANIMATION_MASK 0xf  // a marker's animation
-// The first source tile read from MapGridAnimationTiles rather than VRAM, for 32-byte and for
-// 64-byte (wide) tiles: both bases put it at its start.
+// A layout with wide tiles animates 64-byte (256-colour) tiles in char block 2; others animate
+// 16-colour ones in char block 1.
+#define TILESET_ANIM_WIDE_TILE_BYTES       (TILE_SIZE_4BPP * 2)
+// Source tiles from these on are read from MapGridAnimationTiles in RAM rather than from VRAM:
+// counted from RamDecodeBuffer in 32-byte tiles, or from RamMetatileTiles in 64-byte ones, both
+// reach its start.
 #define TILESET_ANIM_RAM_TILE              1536
 #define TILESET_ANIM_RAM_WIDE_TILE         512
 
@@ -121,7 +121,7 @@ void fdTilesetAnimationUpdate(void)
     }
 }
 
-// Resumes tileset animation channelIndex by clearing its paused byte.
+// Lets tileset animation channelIndex run on from where it was held.
 void fdTilesetAnimationResume(Uint32 channelIndex)
 {
     MAP_GRID_SCROLL_STATE *gridState = MapGridState[0];
@@ -130,7 +130,7 @@ void fdTilesetAnimationResume(Uint32 channelIndex)
     channel->paused                  = 0;
 }
 
-// Pauses tileset animation channelIndex by setting its paused byte.
+// Holds tileset animation channelIndex on the tiles it shows now.
 void fdTilesetAnimationPause(Uint32 channelIndex)
 {
     MAP_GRID_SCROLL_STATE *gridState = MapGridState[0];
@@ -254,16 +254,14 @@ again:
     blend->delay = delayOrJumpIndex - 1;
 }
 
-// Starts a map's blend script, unless it is empty. Clears the map state's three-word blend state
-// first, then adds fdBlendScriptRun as an event.
+// Starts a map's blend script, which then runs each tick; a map whose script is empty keeps its
+// blend as it is.
 void fdBlendScriptStart(Uint16 *script)
 {
     BLEND_SCRIPT_STATE *blend;
     Sint32              hasScript;
     volatile Uint32     zero;
 
-    // A fixed-source DMA of the zero word clears script, cursor, delay and paused; a script that is
-    // only its end marker leaves the blend unset.
     hasScript = 0;
     zero      = 0;
     blend     = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->blend;
@@ -326,18 +324,18 @@ UNUSED void fdPaletteCycleInit(void)
 UNUSED Sint32
 fdPaletteCycleAdd(Sint16 paletteNumber, Sint16 firstColor, Sint16 delay, Sint16 colorCount)
 {
-    PALETTE_CYCLE_STATE *paletteQueue;
+    PALETTE_CYCLE_STATE *paletteCycles;
     PALETTE_CYCLE       *cycle;
     Uint16              *paletteColors;
     Uint32               cycleIndex;
     Uint16               colorCount16;
 
-    paletteQueue = PaletteCycleStateWork;
-    cycleIndex   = paletteQueue->count;
-    if (cycleIndex >= ARRAY_COUNT(paletteQueue->entries))
+    paletteCycles = PaletteCycleStateWork;
+    cycleIndex    = paletteCycles->count;
+    if (cycleIndex >= ARRAY_COUNT(paletteCycles->entries))
         return -1;
     // The cycle saves the colours as they are now.
-    cycle = &paletteQueue->entries[cycleIndex];
+    cycle = &paletteCycles->entries[cycleIndex];
     paletteColors =
         (Uint16 *)BG_PLTT + (((Uint16)paletteNumber * PALETTE_COLORS) + (Uint16)firstColor);
     colorCount16 = colorCount;
@@ -347,7 +345,7 @@ fdPaletteCycleAdd(Sint16 paletteNumber, Sint16 firstColor, Sint16 delay, Sint16 
     cycle->src   = paletteColors;
     cycle->delay = delay;
     syDMAXCopy(paletteColors, cycle->colors, DMA_COPY_HALFWORDS(colorCount16), REG_DMA3);
-    paletteQueue->count++;
+    paletteCycles->count++;
     return 0;
 }
 
@@ -368,15 +366,15 @@ UNUSED void fdPaletteCycleStart(void)
 // colours back to the palette.
 void fdPaletteCycleStep(void)
 {
-    PALETTE_CYCLE_STATE *paletteQueue = PaletteCycleStateWork;
+    PALETTE_CYCLE_STATE *paletteCycles = PaletteCycleStateWork;
     Uint8                cycleIndex;
     // BUG: four queued cycles become zero here, so none advance.
-    Uint16               activeCycles = paletteQueue->count & 3;
+    Uint16               activeCycles = paletteCycles->count & 3;
     Uint16               rotatedColors[PALETTE_COLORS];
 
     for (cycleIndex = 0; cycleIndex < activeCycles; cycleIndex++)
     {
-        PALETTE_CYCLE *cycle = &paletteQueue->entries[cycleIndex];
+        PALETTE_CYCLE *cycle = &paletteCycles->entries[cycleIndex];
         if (cycle->timer == 0)
         {
             Uint16  rotationOffset = cycle->pos;

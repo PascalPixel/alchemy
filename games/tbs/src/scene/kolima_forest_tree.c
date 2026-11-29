@@ -884,13 +884,13 @@ static void scKolimaForestTreeSpawnRepelSpark(void)
     if (effect == NULL)
         return;
     sprite                  = effect->sprite;
-    sprite->flags           = phase;
+    sprite->flags           = 0;
     effect->priorityFlags  &= ~ACTOR_PRIORITY_AUTOMATIC;
     sprite->image.priority  = 1;
     effect->scaleX          = toFIXED(1) / 10;
     effect->speedLimit      = toFIXED(4);
     effect->acceleration    = toFIXED(4);
-    effect->motionFlags     = phase;
+    effect->motionFlags     = 0;
     fdActorSelectAnimation(effect, GOLDEN_RINGS_ANIMATION_FRONT_ARC);
     syFieldActorSetMoveTargetFX(effect, toFIXED(326), 0, toFIXED(240));
     fdActorStartScript(effect, KolimaForestTreeRepelRingScript);

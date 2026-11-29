@@ -1630,13 +1630,13 @@ static void scKolimaSpawnCurseSparkle(void)
         return;
     }
     sprite                  = sparkle->sprite;
-    sprite->flags           = framePhase;
+    sprite->flags           = 0;
     sparkle->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
     sprite->image.priority  = 1;
     sparkle->scaleX         = toFIXED(1) / 10;
     sparkle->speedLimit     = toFIXED(8);
     sparkle->acceleration   = toFIXED(8);
-    sparkle->motionFlags    = framePhase;
+    sparkle->motionFlags    = 0;
     fdActorSelectAnimation(sparkle, GOLDEN_RINGS_ANIMATION_FRONT_ARC);
     syFieldActorSetMoveTargetFX(sparkle, toFIXED(98), 0, toFIXED(269));
     fdActorStartScript(sparkle, KolimaGoldenRingsScript);

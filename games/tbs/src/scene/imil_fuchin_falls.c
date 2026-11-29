@@ -1882,7 +1882,7 @@ static void scFuchinFallsCaveBreatheDragonFire(void)
                                toFIXED(222),
                                velocityX,
                                velocityY,
-                               framePhase,
+                               0,
                                EFFECT_SCRIPT_MEDIUM | EFFECT_USE_PALETTE | EFFECT_USE_START_SCALE
                                    | EFFECT_SCALE_TO_TARGET,
                                (const EFFECT_OPTIONS *)&options);

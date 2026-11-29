@@ -1854,6 +1854,25 @@ Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex)
     return 1;
 }
 
+// On a stat preview's row `row` for a stat that changes: its new value, digits wide at valueX, and
+// an arrow up or down. A whole if statement, written without a semicolon after it.
+#define DJINN_PREVIEW_DRAW_CHANGE(stat, digits, valueX, row)                                       \
+    if (unit->stat != originalUnit->stat)                                                          \
+    {                                                                                              \
+        mnTextDrawNumberInWindowStub(                                                              \
+            unit->stat, digits, window, valueX, DJINN_PREVIEW_STAT_Y(y, row));                     \
+        if (unit->stat > originalUnit->stat)                                                       \
+            mnIconCreateDjinnArrow(window,                                                         \
+                                   DJINN_PREVIEW_ARROW_X(x, iconX),                                \
+                                   DJINN_PREVIEW_STAT_Y(y, row),                                   \
+                                   STAT_ARROW_UP);                                                 \
+        else                                                                                       \
+            mnIconCreateDjinnArrow(window,                                                         \
+                                   DJINN_PREVIEW_ARROW_X(x, iconX),                                \
+                                   DJINN_PREVIEW_STAT_Y(y, row),                                   \
+                                   STAT_ARROW_DOWN);                                               \
+    }
+
 // Copies a full unit for a temporary Djinn-stat preview.
 static __inline__ void mnUnitCopy(UNIT *dest, UNIT *src)
 {
@@ -2058,96 +2077,13 @@ Sint32 mnDjinnMenuDrawStatPreview(WINDOW *window,
 #if LANGUAGE != LANGUAGE_JAPANESE
             iconX = x * 8 + 70;
 #endif
-            if (unit->hp != originalUnit->hp)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->hp, 4, window, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_Y(y, 0));
-                if (unit->hp > originalUnit->hp)
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 0),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 0),
-                                           STAT_ARROW_DOWN);
-            }
-            if (unit->pp != originalUnit->pp)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->pp, 4, window, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_Y(y, 1));
-                if (unit->pp > originalUnit->pp)
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 1),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 1),
-                                           STAT_ARROW_DOWN);
-            }
-            if (unit->attack != originalUnit->attack)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->attack, 4, window, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_Y(y, 2));
-                if (unit->attack > originalUnit->attack)
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 2),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 2),
-                                           STAT_ARROW_DOWN);
-            }
-            if (unit->defense != originalUnit->defense)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->defense, 4, window, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_Y(y, 3));
-                if (unit->defense > originalUnit->defense)
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 3),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 3),
-                                           STAT_ARROW_DOWN);
-            }
-            if (unit->agility != originalUnit->agility)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->agility, 4, window, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_Y(y, 4));
-                if (unit->agility > originalUnit->agility)
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 4),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 4),
-                                           STAT_ARROW_DOWN);
-            }
-            if (unit->luck != originalUnit->luck)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->luck, 2, window, x * 8 + 88, DJINN_PREVIEW_STAT_Y(y, 5));
-                if (unit->luck > originalUnit->luck)
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 5),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           DJINN_PREVIEW_ARROW_X(x, iconX),
-                                           DJINN_PREVIEW_STAT_Y(y, 5),
-                                           STAT_ARROW_DOWN);
-            }
+            // Each changed stat's new value beside the old, with an up or down arrow.
+            DJINN_PREVIEW_DRAW_CHANGE(hp, 4, DJINN_PREVIEW_VALUE_X(x), 0)
+            DJINN_PREVIEW_DRAW_CHANGE(pp, 4, DJINN_PREVIEW_VALUE_X(x), 1)
+            DJINN_PREVIEW_DRAW_CHANGE(attack, 4, DJINN_PREVIEW_VALUE_X(x), 2)
+            DJINN_PREVIEW_DRAW_CHANGE(defense, 4, DJINN_PREVIEW_VALUE_X(x), 3)
+            DJINN_PREVIEW_DRAW_CHANGE(agility, 4, DJINN_PREVIEW_VALUE_X(x), 4)
+            DJINN_PREVIEW_DRAW_CHANGE(luck, 2, x * 8 + 88, 5)
         }
     }
 
@@ -2253,3 +2189,4 @@ Sint32 mnDjinnMenuDrawStatPreview(WINDOW *window,
 #undef DJINN_FIGURE_X
 #undef DJINN_CURSOR_ROW_STRIDE
 #undef DJINN_PREVIEW_VALUE_X
+#undef DJINN_PREVIEW_DRAW_CHANGE

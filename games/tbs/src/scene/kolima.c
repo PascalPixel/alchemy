@@ -1792,6 +1792,7 @@ Uint16 KolimaDoorMetatiles[] = {
     MAPGRID_ANIMATION_STEPS_END,
 };
 
+// clang-format off
 // Kolima's entrances. No exit leads to entrances 2, 10 and 12. Entrance 10 puts the party where
 // KOLIMA_FROM_WORLD_MAP does.
 SCENE_ENTRANCE KolimaEntrances[] = {
@@ -1801,15 +1802,7 @@ SCENE_ENTRANCE KolimaEntrances[] = {
     {KOLIMA_FROM_INN, CONDITION_ALWAYS, 119, 0, 182, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_FROM_ITEM_SHOP, CONDITION_ALWAYS, 151, 0, 310, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_FROM_HOUSE_SOUTH, CONDITION_ALWAYS, 264, 0, 373, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KOLIMA_FROM_WEAPON_AND_ARMOR_SHOP,
-     CONDITION_ALWAYS, 329,
-     0, 230,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {KOLIMA_FROM_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS, 329, 0, 230, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_FROM_HOUSE_NORTH, CONDITION_ALWAYS, 263, 0, 326, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_FROM_KOLIMA_TUNNEL, CONDITION_ALWAYS, 360, 0, 346, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {10, CONDITION_ALWAYS, 44, 0, 267, FACING_EAST, 0, -1, -1, -1, -1, 0},
@@ -1818,38 +1811,17 @@ SCENE_ENTRANCE KolimaEntrances[] = {
 };
 
 SCENE_ENTRANCE KolimaBridgeEntrances[] = {
-    {KOLIMA_BRIDGE_FROM_WORLD_MAP_SOUTH,
-     CONDITION_ALWAYS, 170,
-     0, 386,
-     FACING_NORTH, 0,
-     0, 0,
-     288, 416,
-     0},
-    {KOLIMA_BRIDGE_FROM_WORLD_MAP_NORTH,
-     CONDITION_ALWAYS, 168,
-     0, 50,
-     FACING_SOUTH, 0,
-     48, 0,
-     288, 416,
-     0},
+    {KOLIMA_BRIDGE_FROM_WORLD_MAP_SOUTH, CONDITION_ALWAYS, 170, 0, 386, FACING_NORTH, 0, 0, 0, 288, 416, 0},
+    {KOLIMA_BRIDGE_FROM_WORLD_MAP_NORTH, CONDITION_ALWAYS, 168, 0, 50, FACING_SOUTH, 0, 48, 0, 288, 416, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KolimaTunnelEntrances[] = {
-    {KOLIMA_TUNNEL_FROM_LOG_ROOMS_C,
-     CONDITION_ALWAYS, 216,
-     0, 320,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {KOLIMA_TUNNEL_FROM_LOG_ROOMS_C, CONDITION_ALWAYS, 216, 0, 320, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_TUNNEL_FROM_KOLIMA, CONDITION_ALWAYS, 312, 0, 312, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
-// clang-format off
 SCENE_EXIT_REGION KolimaTunnelRegions[] = {
     {207, 31, 311, 225, 49, 329, -1, 1},
     {303, 31, 303, 321, 49, 321, -1, 2},

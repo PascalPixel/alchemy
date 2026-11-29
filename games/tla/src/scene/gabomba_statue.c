@@ -1939,8 +1939,8 @@ void scGabombaStatueTurnCogs(Sint32 direction)
     }
     else if (scene == SCENE_GABOMBA_STATUE_EYES)
     {
-        // The arrows room has no cogs. The charge waits off the map at (0, 0) until the offering,
-        // so this changes nothing on screen.
+        // The eyes room has no cogs. The charge waits off the map at (0, 0) until the offering, so
+        // this changes nothing on screen.
         // XXX: what animation 5 of SPRITE_ENERGY_CHARGE is, and whether actor 13 was meant to be
         // another room's cog; the charge's animation table would settle it.
         fdActorSetAnimation(ACTOR_CHARGE_C, 5);
@@ -3575,7 +3575,7 @@ void scGabombaStatueDrawRaisedBlocks(void)
     }
 }
 
-// Sets up the channel puzzle on entering the arrows room: its grid from the map's metatile (x, z),
+// Sets up the channel puzzle on entering the eyes room: its grid from the map's metatile (x, z),
 // laid from seed, its blocks the actors from id. Coming back, it is redrawn as the party left it.
 // Returns the seed it was laid from.
 Sint32 scGabombaStatueSetUpChannelPuzzle(Sint32 x, Sint32 z, Sint32 seed, Sint32 id)

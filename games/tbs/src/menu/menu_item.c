@@ -143,7 +143,9 @@ typedef enum ITEM_MENU_STEP
 } ITEM_MENU_STEP;
 
 // Runs the item menu: choose a party member, one of their items and a command (Use, Equip, Give,
-// Drop, Remove or Inspect), then carry it out, until the player backs out or presses Start.
+// Drop, Remove or Details), then carry it out, until the player backs out or presses Start. Returns
+// 1 when an item is to be used from the field, with its user, target and item through the three
+// pointers, or -1.
 Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
 {
     Sint32 done;
@@ -428,6 +430,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 if (mnItemMenuConfirmDrop(selection) == 0)
                 {
 #if ITEM_EVENT_USED_BY_SHOWN_HOLDER
+                    // command, free here, holds the party member dropping it.
                     command = menu->sideMember[0];
                     gmUnitGetStub(command);
                     for (removedCount = 0; removedCount < result + 1; removedCount++)
@@ -511,8 +514,8 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                             state = ITEM_STEP_TARGET;
                             break;
                         }
-                        // Move result + 1 one at a time; the broken bit goes with each, the
-                        // equipped bit and the quantity do not.
+                        // Move result + 1 one at a time (counted in command, free here); the broken
+                        // bit goes with each, the equipped bit and the quantity do not.
                         for (command = 0; command < result + 1; command++)
                         {
                             heldCount = gmInventoryAddItemStub(
@@ -882,7 +885,7 @@ Sint32 mnItemMenuUse(void)
 }
 
 // Sets up the item menu's first screen: the cursor window with the party's figures, the info window
-// along the bottom, and an 8 by 2 cursor grid.
+// along the bottom, and an 8 by 2 cursor grid. x, y, mode and columns are not used.
 void mnItemMenuInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns)
 {
     ITEM_MENU_STATE *menu = MenuState;
@@ -934,8 +937,8 @@ void mnSpawnIconEntries(ITEM_MENU_STATE *menu, WINDOW *window)
         secondIcons = &menu->entryIcons[ICON_GRID_ROW];
         for (; secondSlot < 2 * ICON_GRID_ROW; secondSlot++)
         {
-            *secondIcons++ =
-                mnWindowSpriteCreateFromResourceStub(ICON_KIND_ITEM, secondSlot, window, 256, y);
+            *secondIcons++ = mnWindowSpriteCreateFromResourceStub(
+                ICON_KIND_ITEM, secondSlot, window, MENU_ICON_HIDDEN_X + 8, y);
         }
     }
 
@@ -946,8 +949,8 @@ void mnSpawnIconEntries(ITEM_MENU_STATE *menu, WINDOW *window)
         remainingIcons = &menu->entryIcons[2 * ICON_GRID_ROW];
         for (; remainingSlot < MENU_ENTRY_ICONS; remainingSlot++)
         {
-            *remainingIcons++ =
-                mnWindowSpriteCreateFromResourceStub(ICON_KIND_ITEM, remainingSlot, window, 256, y);
+            *remainingIcons++ = mnWindowSpriteCreateFromResourceStub(
+                ICON_KIND_ITEM, remainingSlot, window, MENU_ICON_HIDDEN_X + 8, y);
         }
     }
 }
@@ -1043,7 +1046,10 @@ Sint32 mnItemMenuSelectMember(Sint32 side)
     return result;
 }
 
-// The party member row of the item menu.
+// The item menu's party member row: Left and Right choose whose items to look at, showing their
+// items and status, R held shows their equipment and stats instead, L and A sorts their items into
+// the next of the four orders, and A chooses a party member who has items. Returns their id, or -1
+// for B.
 Sint32 mnItemMenuRunMemberSelection(Uint16 *memberIds, Uint16 *items)
 {
     ITEM_MENU_STATE *menu;
@@ -1183,7 +1189,6 @@ void mnItemMenuShowEquipment(Sint32 memberId)
 // Chooses the party member to use or give the selected item (enum ITEM_TARGET_MODE) to.
 Sint32 mnItemMenuSelectTarget(Sint32 mode)
 {
-
     ITEM_MENU_STATE *menu;
     WINDOW          *window;
     Sint32           memberCount;
@@ -1588,6 +1593,7 @@ void mnItemMenuDrawEquipPreview(Sint32 member, Sint32 slot, Sint32 mode, Sint32 
             {
                 Sint32 size;
 
+                // member, no longer needed, holds the copy of target's unit to put back.
                 unit   = gmUnitGetStub(target);
                 size   = BATTLE_UNIT_SIZE;
                 member = (Sint32)syHeapAllocate(size);
@@ -1657,8 +1663,8 @@ void mnItemMenuDrawEquipPreview(Sint32 member, Sint32 slot, Sint32 mode, Sint32 
     }
 }
 
-// Makes room in memberId's inventory: if no slot is free, removes the whole stack in the first slot
-// that is not equipped.
+// Makes room in memberId's inventory for a preview: if no slot is free, removes the whole stack in
+// the first slot that is not equipped. Returns 1 when there is room, else 0.
 Sint32 mnInventoryRemoveFirstUnflagged(Sint32 memberId)
 {
     UNIT  *unit   = gmUnitGetStub(memberId);
@@ -1870,16 +1876,14 @@ Sint32 mnItemMenuChooseCommand(void)
             }
             else
             {
+                // Use and Equip play a note of their own, Remove its sound, the rest the confirm.
                 switch (commandIndex)
                 {
-                    // Use
                     case ITEM_COMMAND_USE    : sySoundPlayStub(SE_NOTE_MID); break;
-                    // Equip
                     case ITEM_COMMAND_EQUIP  : sySoundPlayStub(SE_NOTE_HIGH); break;
                     case ITEM_COMMAND_DETAILS:
                     case ITEM_COMMAND_GIVE   :
                     case ITEM_COMMAND_DROP   : sySoundPlayStub(SE_MENU_CONFIRM); break;
-                    // Remove
                     case ITEM_COMMAND_REMOVE : sySoundPlayStub(SE_ITEM_REMOVE); break;
                     default                  : sySoundPlayStub(SE_MENU_CONFIRM); break;
                 }
@@ -2995,7 +2999,9 @@ UNUSED void mnItemMenuItemNamePageNoOperation(void)
 }
 
 // The item list of the party member in sideIndex (0: the holder, 1: the receiver of a trade), five
-// items a page.
+// items a page: Up and Down choose, Left and Right turn the page, L and R go to the previous or
+// next party member with items (side 0 only), and A chooses. Returns the chosen inventory entry, or
+// -1 for B.
 Sint32 mnItemMenuRunList(Sint32 sideIndex)
 {
     ITEM_MENU_STATE *menu;

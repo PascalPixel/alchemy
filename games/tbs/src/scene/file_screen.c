@@ -72,8 +72,8 @@ extern Uint16      FileScreenPasswordStackItems[];
 // The x of a one-page password's help line, "B: Return", in pixels.
 #define FILE_SCREEN_PASSWORD_RETURN_X JAPANESE_OR(0, 80)
 
-// The help window of a password of several pages ("Left & Right: Change
-// Page  B: Return"), in tiles.
+// The help window of a password of several pages ("Left & Right: Change Page  B: Return"), in
+// tiles.
 #if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH     \
     || LANGUAGE == LANGUAGE_ITALIAN
 #    define FILE_SCREEN_PASSWORD_HELP_X     0
@@ -131,10 +131,10 @@ extern Uint16 FileScreenPasswordKeyItems[PASSWORD_KEY_ITEMS];
 #define PASSWORD_AGILITY_SHIFT 12
 #define PASSWORD_LUCK_SHIFT    4
 
-// The password's symbols in the font: in the Japanese edition kana in their
-// order (charmap_ja.tsv's codes), あ to そ, た to ん and を, then with the
-// voiced mark が to ぞ, だ, で, ど and ば to ぼ; in the others capitals
-// without I and O, the digits 2 to 9, small letters without l and o, then ! ? # & $ % + and =.
+// The password's symbols in the font: in the Japanese edition kana in their order (charmap_ja.tsv's
+// codes), あ to そ, た to ん and を, then with the voiced mark が to ぞ, だ, で, ど and ば to ぼ;
+// in the others capitals without I and O, the digits 2 to 9, small letters without l and o, then !
+// ? # & $ % + and =.
 #if LANGUAGE == LANGUAGE_JAPANESE
 #    define SYMBOL_TA 15
 #    define SYMBOL_WO 45
@@ -326,60 +326,60 @@ static void scFileScreenCheckButtonCodes(void)
 
 // The character a password symbol stands for, in the font's codes, with the voiced mark after it
 // where it has one.
-static void scFileScreenGetPasswordCharacter(Sint32 metatile, Uint8 *text)
+static void scFileScreenGetPasswordCharacter(Sint32 symbol, Uint8 *text)
 {
     text[1] = 0;
     text[2] = 0;
 #if LANGUAGE != LANGUAGE_JAPANESE
-    if (metatile <= 'H' - 'A')
-        text[0] = metatile + 'A';
-    else if (metatile <= 'N' - 'A' - 1)
-        text[0] = metatile + 'A' + 1;
-    else if (metatile <= 'Z' - 'A' - 2)
-        text[0] = metatile + 'A' + 2;
-    else if (metatile < SYMBOL_SMALL_LETTERS)
-        text[0] = metatile - SYMBOL_DIGITS + '2';
-    else if (metatile <= SYMBOL_SMALL_LETTERS + 'k' - 'a')
-        text[0] = metatile - SYMBOL_SMALL_LETTERS + 'a';
-    else if (metatile <= SYMBOL_SMALL_LETTERS + 'n' - 'a' - 1)
-        text[0] = metatile - SYMBOL_SMALL_LETTERS + 'a' + 1;
-    else if (metatile <= SYMBOL_SMALL_LETTERS + 'z' - 'a' - 2)
-        text[0] = metatile - SYMBOL_SMALL_LETTERS + 'a' + 2;
-    else if (metatile == SYMBOL_SIGNS)
+    if (symbol <= 'H' - 'A')
+        text[0] = symbol + 'A';
+    else if (symbol <= 'N' - 'A' - 1)
+        text[0] = symbol + 'A' + 1;
+    else if (symbol <= 'Z' - 'A' - 2)
+        text[0] = symbol + 'A' + 2;
+    else if (symbol < SYMBOL_SMALL_LETTERS)
+        text[0] = symbol - SYMBOL_DIGITS + '2';
+    else if (symbol <= SYMBOL_SMALL_LETTERS + 'k' - 'a')
+        text[0] = symbol - SYMBOL_SMALL_LETTERS + 'a';
+    else if (symbol <= SYMBOL_SMALL_LETTERS + 'n' - 'a' - 1)
+        text[0] = symbol - SYMBOL_SMALL_LETTERS + 'a' + 1;
+    else if (symbol <= SYMBOL_SMALL_LETTERS + 'z' - 'a' - 2)
+        text[0] = symbol - SYMBOL_SMALL_LETTERS + 'a' + 2;
+    else if (symbol == SYMBOL_SIGNS)
         text[0] = '!';
-    else if (metatile == SYMBOL_SIGNS + 1)
+    else if (symbol == SYMBOL_SIGNS + 1)
         text[0] = '?';
-    else if (metatile == SYMBOL_SIGNS + 2)
+    else if (symbol == SYMBOL_SIGNS + 2)
         text[0] = '#';
-    else if (metatile == SYMBOL_SIGNS + 3)
+    else if (symbol == SYMBOL_SIGNS + 3)
         text[0] = '&';
-    else if (metatile == SYMBOL_SIGNS + 4)
+    else if (symbol == SYMBOL_SIGNS + 4)
         text[0] = '$';
-    else if (metatile == SYMBOL_SIGNS + 5)
+    else if (symbol == SYMBOL_SIGNS + 5)
         text[0] = '%';
-    else if (metatile == SYMBOL_SIGNS + 6)
+    else if (symbol == SYMBOL_SIGNS + 6)
         text[0] = '+';
     else
         text[0] = '=';
 #else
-    if (metatile < SYMBOL_TA)
-        text[0] = metatile + KANA_A;
-    else if (metatile < SYMBOL_WO)
-        text[0] = metatile - SYMBOL_TA + KANA_TA;
-    else if (metatile == SYMBOL_WO)
+    if (symbol < SYMBOL_TA)
+        text[0] = symbol + KANA_A;
+    else if (symbol < SYMBOL_WO)
+        text[0] = symbol - SYMBOL_TA + KANA_TA;
+    else if (symbol == SYMBOL_WO)
         text[0] = KANA_WO;
     else
     {
-        if (metatile < SYMBOL_DA)
-            text[0] = metatile - SYMBOL_GA + KANA_KA;
-        else if (metatile == SYMBOL_DA)
+        if (symbol < SYMBOL_DA)
+            text[0] = symbol - SYMBOL_GA + KANA_KA;
+        else if (symbol == SYMBOL_DA)
             text[0] = KANA_TA;
-        else if (metatile == SYMBOL_DA + 1)
+        else if (symbol == SYMBOL_DA + 1)
             text[0] = KANA_TE;
-        else if (metatile == SYMBOL_DA + 2)
+        else if (symbol == SYMBOL_DA + 2)
             text[0] = KANA_TO;
         else
-            text[0] = metatile - SYMBOL_BA + KANA_HA;
+            text[0] = symbol - SYMBOL_BA + KANA_HA;
         text[1] = TEXT_MARK_VOICED;
     }
 #endif
@@ -425,9 +425,10 @@ typedef struct SAVE_LINK_GREETING
     Uint8  reserved[16]; // the rest of the 24 bytes; not read
 } SAVE_LINK_GREETING;
 
-// The overlay's initialize entry: the File Screen.
-//
-// Returns 0 once a destination is set.
+// Runs the File Screen. Come from the credits, it offers to save the cleared game and goes on to
+// the world map; otherwise it shows the start menu and carries out the choice: a new game in
+// Isaac's bedroom, a file continued, copied or erased, the Battle Arena, or a cleared game's data
+// sent.
 Sint32 scInit(void)
 {
     Sint32  pageCount;
@@ -764,6 +765,8 @@ menu_top:;
             // "Sending data"
             mnTextDrawMessage(MsgClearSendingData, linkWindow, 0, 4);
             sySynch(10);
+            // XXX: what the 4100 bytes sent from BupBuffer hold, a sector's 4096 and four more; the
+            // receiving code in The Lost Age would settle it.
             sySerialStartSend(BupBuffer, 4100);
             sySynch(10);
             limit = 0;
@@ -847,8 +850,8 @@ menu_top:;
             // "Password"
             mnTextDrawMessage(passwordHeadingMsg, headingWindow, 6, 4);
             index = 1;
-            // The help line below: "B: Return" for one page, "Left & Right: Change
-            // Page  B: Return" for more.
+            // The help line below: "B: Return" for one page, "Left & Right: Change Page  B: Return"
+            // for more.
             if (pageCount == 1)
             {
                 helpWindow = mnWindowCreate(5, 16, 20, 3, WINDOW_FLAG_INSTANT);
@@ -959,8 +962,7 @@ menu_top:;
                          index != result;
                          index++, pageGlyphIndex++)
                     {
-                        // FAKEMATCH(dead): a once-only block round the draw
-                        // * call.
+                        // FAKEMATCH(dead): a once-only block round the draw call.
                         do
                         {
                             scFileScreenGetPasswordCharacter(password[index] & PASSWORD_SYMBOL_MASK,
@@ -1011,8 +1013,8 @@ leave:;
 #define TILE_GRID_FIRST_TILE 32
 
 // Unused: unpacks the tiles into a scratch buffer, then fills a grid of the window tilemap, in VRAM
-// and in its shadow, at the window's metatile: each metatile's tile the row times the window's
-// width plus the column.
+// and in its shadow, from the window's corner: each entry's tile the row times the window's width
+// plus the column.
 UNUSED static void scFileScreenFillTileGridByWindowWidth(WINDOW     *window,
                                                          const void *compressedTiles)
 {
@@ -1021,14 +1023,14 @@ UNUSED static void scFileScreenFillTileGridByWindowWidth(WINDOW     *window,
     void   *decodedTiles;
     Sint32  row;
     Sint32  column;
-    Sint32  metatile;
+    Sint32  corner;
 
     shadow       = ((WIN_STATE *)WindowStateWork[0])->tilemap;
     decodedTiles = syHeapAllocateEWRAM(768);
     scFieldDecompressTaggedLZ(compressedTiles, decodedTiles);
-    metatile  = window->y * BG_SCREEN_WIDTH + window->x;
-    vram      = (Uint16 *)WINDOW_TILEMAP_VRAM + metatile;
-    shadow   += metatile;
+    corner  = window->y * BG_SCREEN_WIDTH + window->x;
+    vram    = (Uint16 *)WINDOW_TILEMAP_VRAM + corner;
+    shadow += corner;
     for (row = 0; row < TILE_GRID_ROWS; row++)
     {
         for (column = 0; column < TILE_GRID_COLUMNS; column++)
@@ -1051,15 +1053,15 @@ UNUSED static void scFileScreenFillTileGridByGridWidth(const WINDOW *window)
     Sint16 *mirror = ((WIN_STATE *)WindowStateWork[0])->tilemap;
     Sint16 *buf    = syHeapAllocateEWRAM(768);
     Sint16 *vram;
-    Sint32  metatile;
+    Sint32  corner;
     Sint32  row;
     Sint32  base;
 
-    metatile  = window->y * BG_SCREEN_WIDTH + window->x;
-    vram      = (Sint16 *)WINDOW_TILEMAP_VRAM + metatile;
-    mirror   += metatile;
-    row       = 0;
-    base      = 0;
+    corner  = window->y * BG_SCREEN_WIDTH + window->x;
+    vram    = (Sint16 *)WINDOW_TILEMAP_VRAM + corner;
+    mirror += corner;
+    row     = 0;
+    base    = 0;
     do
     {
         Sint32 tile = base + TILE_GRID_FIRST_TILE;
@@ -1279,8 +1281,7 @@ static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *ou
                          >> INVENTORY_QUANTITY_SHIFT;
                     }
                 }
-                // FAKEMATCH(dead): a halfword copy of the quantity nothing
-                // * reads.
+                // FAKEMATCH(dead): a halfword copy of the quantity nothing reads.
                 quantity = j;
                 if (bitOffset < 0)
                 {
@@ -1481,9 +1482,8 @@ ALIGNED(4) Uint16 FileScreenPasswordFlags[PASSWORD_FLAGS] = {
     FLAG_VISITED_SICK_DORA, FLAG_VAULT_WARNED_OF_ESCAPED_THIEVES,
 };
 
-// The eight Psynergy items, ITEM_ORB_OF_FORCE to ITEM_CATCH_BEADS, which
-
-// Silver and Bronze record in PASSWORD_KEY_ITEMS_BYTE.
+// The eight Psynergy items, ITEM_ORB_OF_FORCE to ITEM_CATCH_BEADS, which Silver and Bronze record
+// in PASSWORD_KEY_ITEMS_BYTE.
 ALIGNED(4) Uint16 FileScreenPasswordKeyItems[PASSWORD_KEY_ITEMS] = {
     ITEM_ORB_OF_FORCE, ITEM_DOUSE_DROP,
     ITEM_FROST_JEWEL, ITEM_LIFTING_GEM,
@@ -1492,8 +1492,6 @@ ALIGNED(4) Uint16 FileScreenPasswordKeyItems[PASSWORD_KEY_ITEMS] = {
 };
 
 // The items whose quantity a Gold password keeps for each party member.
-//
-// They are Herb, Nut, Vial, Potion, Psy Crystal, Antidote, Elixir, Water of Life, Power Bread, Cookie, Apple, Hard Nut, Mint, Lucky Pepper, Smoke Bomb, Sleep Bomb, Game Ticket, Lucky Medal, Sacred Feather, Oil Drop, Weasel's Claw, Bramble Seed and Crystal Powder.
 Uint16 FileScreenPasswordStackItems[PASSWORD_STACK_ITEMS] = {
     ITEM_HERB, ITEM_NUT, ITEM_VIAL, ITEM_POTION, ITEM_PSY_CRYSTAL,
     ITEM_ANTIDOTE, ITEM_ELIXIR, ITEM_WATER_OF_LIFE, ITEM_POWER_BREAD,

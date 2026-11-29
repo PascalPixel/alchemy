@@ -1,16 +1,23 @@
 // Revive, Water of Life, Quartz and Dew. Part of battle_effect.c.
 
 #define DJINN_BEAMS_MOTES             512 // motes in PARTICLES
-// Each target's own run of the motes, of which the first eight are drawn.
+// Each target's own run of the motes, of which the first DJINN_BEAMS_DRAWN_MOTES are drawn.
 #define DJINN_BEAMS_TARGET_MOTES      64
+#define DJINN_BEAMS_DRAWN_MOTES       8
 // Each target's motes and column start this many ticks after the last's.
 #define DJINN_BEAMS_TARGET_TICKS      16
+// Counted from its target's start: the column falls and the target glows, the glow ends and the
+// column narrows, and the column is gone.
+#define DJINN_BEAMS_COLUMN_TICK       72
+#define DJINN_BEAMS_NARROW_TICK       88
+#define DJINN_BEAMS_COLUMN_END_TICK   104
 // How far a mote sways either side, and the Djinni across and up and down, in pixels.
 #define DJINN_BEAMS_MOTE_SWAY         16
 #define DJINN_BEAMS_DJINNI_SWAY_X     20
 #define DJINN_BEAMS_DJINNI_SWAY_Y     4
 
-// The motes (CrescentMoonSheet), then the Djinni.
+// Where the motes' pictures (CrescentMoonSheet) and then the Djinni's begin in state->sheet, in
+// bytes, after EarthWallSheet's.
 #define DJINN_BEAMS_MOTE_PICTURES     10000
 #define DJINN_BEAMS_MOTE_WIDTH        24
 #define DJINN_BEAMS_MOTE_HEIGHT       24
@@ -53,7 +60,7 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
     BLITTER_PAIR         draw;
     BATTLE_EFFECT_STATE *state;
     void                *canvas;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               offsetX;
     Uint8               *palette;
     Sint32               i;
@@ -110,33 +117,33 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
     REG_BG2X = offsetX << 8;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
-    for (frame = 0; frame != state->args->targetCount * DJINN_BEAMS_TARGET_TICKS + 116; frame++)
+    for (tick = 0; tick != state->args->targetCount * DJINN_BEAMS_TARGET_TICKS + 116; tick++)
     {
         BATTLE_CAMERA *camera = BattleCameraWork;
 
-        if (frame == 64)
+        if (tick == 64)
             sySoundPlayStub(SE_POWER_UP);
-        if (frame == 80)
+        if (tick == 80)
             EFFECT_SHOW_DAMAGE(0);
 
         // The Djinni sways, then rises away.
         if (state->args->prelude == 1)
         {
-            Sint32 angle = frame * (TRIG_TURN / 32);
+            Sint32 angle = tick * (TRIG_TURN / 32);
             Sint32 x     = FIXEDtoINT(-sySin(angle) * DJINN_BEAMS_DJINNI_SWAY_X) + djinniX + offsetX
                      - DJINNI_WIDTH / 2;
             Sint32 y = FIXEDtoINT(syCos(angle) * DJINN_BEAMS_DJINNI_SWAY_Y) + djinniY - 24;
 
             btEffectBuildCanvasBlitters(state->args->side ^ 1, draw);
-            if (frame > 32)
-                y = y - frame * 2 + 64;
+            if (tick > 32)
+                y = y - tick * 2 + 64;
             draw[1](canvas,
                     state->sheet + DJINN_BEAMS_DJINNI_PICTURE,
                     x,
                     y,
                     DJINNI_WIDTH,
                     DJINNI_HEIGHT);
-            if (frame <= 3)
+            if (tick <= 3)
                 draw[1](canvas,
                         state->sheet + DJINN_BEAMS_DJINNI_PICTURE,
                         x,
@@ -160,13 +167,13 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(point, target->x.fixed, 0, target->z.fixed);
             syMatrixTranslateVector(point);
-            if (frame > start)
+            if (tick > start)
             {
-                for (i = 0; i != 8; i++)
+                for (i = 0; i != DJINN_BEAMS_DRAWN_MOTES; i++)
                 {
                     PARTICLE *mote = &PARTICLES[k * DJINN_BEAMS_TARGET_MOTES + i];
 
-                    if (frame > i * 8 + start && mote->y > toFIXED(8))
+                    if (tick > i * 8 + start && mote->y > toFIXED(8))
                     {
                         Sint32 sway;
 
@@ -199,30 +206,31 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
         {
             Sint32 start = i * DJINN_BEAMS_TARGET_TICKS;
 
-            if (frame >= start + 72)
+            if (tick >= start + DJINN_BEAMS_COLUMN_TICK)
             {
                 ACTOR *target = btObjectGetStub(state->args->targets[i])->actor;
 
                 EFFECT_VIEW_FROM_CAMERA(camera);
-                if (frame == start + 72)
+                if (tick == start + DJINN_BEAMS_COLUMN_TICK)
                     btEffectTintBattler(
                         state->args->targets[i], SPRITE_COLOR_GRB, TINT_KEEP, TINT_KEEP, 0);
-                if (frame == start + 88)
+                if (tick == start + DJINN_BEAMS_NARROW_TICK)
                     btEffectTintBattler(
                         state->args->targets[i], SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
                 SET_VECTOR(ground, target->x.fixed, 0, target->z.fixed);
                 btProjectionPoint(ground, &screenPos);
                 screenPos.x += offsetX;
-                if (frame < start + 104)
+                if (tick < start + DJINN_BEAMS_COLUMN_END_TICK)
                 {
-                    Sint32 picture = frame / 4;
+                    Sint32 picture = tick / 4;
                     Sint32 width   = DJINN_BEAMS_COLUMN_HALF_WIDTH;
 
-                    if (frame > start + 88)
-                        width = DJINN_BEAMS_COLUMN_HALF_WIDTH - (frame - start - 88) / 3;
+                    if (tick > start + DJINN_BEAMS_NARROW_TICK)
+                        width = DJINN_BEAMS_COLUMN_HALF_WIDTH
+                              - (tick - start - DJINN_BEAMS_NARROW_TICK) / 3;
                     if (picture > 2)
                         picture = (picture & 1) + 1;
-                    if (frame < start + 100)
+                    if (tick < start + 100)
                     {
                         draw[0](canvas,
                                 state->sheet + DjinnBeamsHeadPictures[picture],
@@ -270,6 +278,10 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
 #undef DJINN_BEAMS_MOTE_HEIGHT
 #undef DJINN_BEAMS_TARGET_MOTES
 #undef DJINN_BEAMS_TARGET_TICKS
+#undef DJINN_BEAMS_DRAWN_MOTES
+#undef DJINN_BEAMS_COLUMN_TICK
+#undef DJINN_BEAMS_NARROW_TICK
+#undef DJINN_BEAMS_COLUMN_END_TICK
 #undef DJINN_BEAMS_MOTE_SWAY
 #undef DJINN_BEAMS_DJINNI_SWAY_X
 #undef DJINN_BEAMS_DJINNI_SWAY_Y

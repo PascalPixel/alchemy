@@ -11,7 +11,7 @@
 // list entry.
 enum
 {
-    ABILITY_DEFINITION_SIZE = 16,    // bytes in a ABILITY_DEFINITION
+    ABILITY_DEFINITION_SIZE = 16,    // bytes in an ABILITY_DEFINITION
     BATTLE_UNIT_SIZE        = 332,   // Bytes in a UNIT, which the code clears and copies whole
     PSYNERGY_ABILITY_MASK   = 0x3fff // PSYNERGY_ENTRY.encodedAction's action id
 };
@@ -357,7 +357,7 @@ typedef struct UNIT
     // Actions a turn before equipment: the low four bits are read. An enemy's comes from its
     // definition's actionCount; a level up sets a character's to 1.
     Uint8                baseActionCount;
-    // HP regained each turn before equipment; 0 for a character.
+    // HP regained each turn before equipment; a level up sets a character's to 0.
     Uint8                baseHpRegen;
     // PP regained each turn before equipment and lighthouses.
     Uint8                basePpRegen;

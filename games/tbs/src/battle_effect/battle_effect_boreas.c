@@ -1,39 +1,43 @@
 // The Boreas summon. Part of battle_effect.c.
 
-// ticks of the crystals, block and spray
-#define BOREAS_OPENING_TICKS      288
-#define BOREAS_TORRENT_TICKS      146 // ticks of the torrent
+// The two parts' lengths in ticks: the opening, of the crystals, the block and the spray, and the
+// torrent.
+#define BOREAS_OPENING_TICKS       288
+#define BOREAS_TORRENT_TICKS       146
 // The opening: the crystals crumble three times, the big ice block drops, lands on Boreas's head
-// and sinks, and the spray streams out.
-#define BOREAS_CRUMBLE_A_TICK     32
-#define BOREAS_CRUMBLE_B_TICK     64
-#define BOREAS_CRUMBLE_C_TICK     104
-#define BOREAS_BLOCK_DROP_TICK    160
-#define BOREAS_BLOCK_LAND_TICK    176
-#define BOREAS_BLOCK_SINK_TICK    208
-#define BOREAS_SPRAY_TICK         224
-// The torrent: crystals rise among the targets, then crash down as the streak of ice falls.
-#define BOREAS_TORRENT_RISE_TICK  16
-#define BOREAS_TORRENT_CRASH_TICK 72
+// and sinks, and the spray streams out, a sparkle trailing each fleck from BOREAS_SPARKLES_TICK.
+#define BOREAS_CRUMBLE_A_TICK      32
+#define BOREAS_CRUMBLE_B_TICK      64
+#define BOREAS_CRUMBLE_C_TICK      104
+#define BOREAS_BLOCK_DROP_TICK     160
+#define BOREAS_BLOCK_LAND_TICK     176
+#define BOREAS_BLOCK_SINK_TICK     208
+#define BOREAS_SPRAY_TICK          224
+#define BOREAS_SPARKLES_TICK       (BOREAS_SPRAY_TICK + 4)
+// The torrent: crystals rise among the targets, then crash down as the streak of ice falls, and the
+// targets take their damage.
+#define BOREAS_TORRENT_RISE_TICK   16
+#define BOREAS_TORRENT_CRASH_TICK  72
+#define BOREAS_TORRENT_DAMAGE_TICK 96
 
 // The first part's particles in PARTICLES: the crystals of the mass, the shards that fly from it in
 // two batches, and the flecks of spray, with a sparkle trailing each after them.
-#define BOREAS_MASS_CRYSTALS      64
-#define BOREAS_SHARDS             64
-#define BOREAS_SPRAY              128
-#define BOREAS_SPRAY_SPARKLES     (PARTICLES + BOREAS_SPRAY)
+#define BOREAS_MASS_CRYSTALS       64
+#define BOREAS_SHARDS              64
+#define BOREAS_SPRAY               128
+#define BOREAS_SPRAY_SPARKLES      (PARTICLES + BOREAS_SPRAY)
 // The second part: the crystals of the torrent in state->particles and the sparkles among them in
 // PARTICLES.
-#define BOREAS_TORRENT_CRYSTALS   64
-#define BOREAS_TORRENT_SPARKLES   64
+#define BOREAS_TORRENT_CRYSTALS    64
+#define BOREAS_TORRENT_SPARKLES    64
 
 // IceBlockSheet's first crystal, its big block and its streak.
-#define BOREAS_CRYSTAL_WIDTH      24
-#define BOREAS_CRYSTAL_HEIGHT     48
-#define BOREAS_BIG_BLOCK_WIDTH    24
-#define BOREAS_BIG_BLOCK_HEIGHT   48
-#define BOREAS_STREAK_WIDTH       40
-#define BOREAS_STREAK_HEIGHT      80
+#define BOREAS_CRYSTAL_WIDTH       24
+#define BOREAS_CRYSTAL_HEIGHT      48
+#define BOREAS_BIG_BLOCK_WIDTH     24
+#define BOREAS_BIG_BLOCK_HEIGHT    48
+#define BOREAS_STREAK_WIDTH        40
+#define BOREAS_STREAK_HEIGHT       80
 
 // The pictures in the ice block sprite sheet that this file draws; the tables in
 // battle_effect_table.c read the rest.
@@ -191,6 +195,7 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
             count = BOREAS_CRYSTALS_AFTER_CRUMBLE_A;
         }
 
+        // The rumble shakes everything until just before the block lands.
         if (tick <= 167)
         {
             shakeX            = (syRandom() & 3) - 1;
@@ -295,8 +300,9 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
         {
             sySoundPlayStub(SE_HEAVY_IMPACT);
         }
+        // The spray bursts out.
         if (tick == BOREAS_SPRAY_TICK + 2)
-        { // the spray bursts out
+        {
             sySoundPlayStub(SE_CRASH);
         }
         syInitMatrix();
@@ -343,6 +349,8 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
                 if (PARTICLES[i].variant >= 0)
                 {
                     Sint32 picture;
+
+                    // The large shards first, the seven small ones as the block settles.
                     if (tick > 191)
                     {
                         picture = i % 7 + 4;
@@ -405,7 +413,7 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
                     PARTICLES[i].variant++;
                 }
             }
-            if (tick == 228)
+            if (tick == BOREAS_SPARKLES_TICK)
             {
                 for (i = 0; i != BOREAS_SPRAY; i++)
                 {
@@ -419,7 +427,7 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
             for (i = 0, trail = BOREAS_SPRAY_SPARKLES, spray = PARTICLES; i != BOREAS_SPRAY;
                  i++, trail++, spray++)
             {
-                if (tick >= i + 228)
+                if (tick >= i + BOREAS_SPARKLES_TICK)
                 {
                     Sint32 picture = trail->variant / 2 % 9;
                     Sint32 size    = BattleEffectSparkleSizes[picture];
@@ -470,7 +478,7 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
     for (tick = 0; tick != BOREAS_TORRENT_TICKS; tick++)
     {
         count = 0;
-        if (tick == 96)
+        if (tick == BOREAS_TORRENT_DAMAGE_TICK)
         {
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         }

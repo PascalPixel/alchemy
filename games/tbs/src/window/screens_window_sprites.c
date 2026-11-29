@@ -91,8 +91,8 @@ mnWindowSpriteCreateLoaded(Sint32 icon, Sint32 layers, WINDOW *window, Sint32 x,
     return sprite;
 }
 
-// Builds a 16x16 icon from tick pattern 1 with overlay pattern `icon` drawn over it, and shows it
-// at (x, y) in `window` on draw layer 251.
+// Builds command icon `icon` over the command frame ICON_FRAME_COMMAND_RED and shows it as a 16x16
+// sprite at (x, y) in `window`, on draw layer 251.
 WINDOW_SPR *mnWindowSpriteCreateOverlaidIcon(Sint32 icon, WINDOW *window, Sint32 x, Sint32 y)
 {
     Sint32      slot;

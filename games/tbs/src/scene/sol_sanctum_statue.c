@@ -2,9 +2,10 @@
 // Luna and Sol rooms (SceneIdSolSanctumLunaSolRooms) and leading on to a room with a Psynergy Stone
 // (SceneIdSolSanctumPsynergyStone).
 //
-// Eight winged statues stand around a ninth, the center statue, which bears a sun disc. Four can be
-// pushed, or moved with Move, onto seals in the floor. Two others, pushed in front of the center
-// statue, shine a beam at it. The last two never move.
+// The room is two halls. In the west hall the sun-disc statue, the center statue, stands at the
+// north, with four winged statues before it: two that slide on tracks to stand beside it and shine
+// a beam at it, and two that never move. In the east hall four more winged statues can each be
+// pushed, or moved with Move, onto a seal in the floor.
 //
 // Walking into a statue pushes it a metatile (scSolSanctumStatuePushStatue), and Move ends in a
 // check of where it stands.
@@ -14,27 +15,21 @@
 // from those story flags on every entry.
 //
 // The puzzle is a trap, and the room follows the story flags in order:
-// - Until the center statue has moved (FLAG_SOL_SANCTUM_CENTER_STATUE_MOVED),
-//   the first seal opened cuts away to the Luna and Sol rooms, where the
-// trap is sprung
-//       (SOL_SANCTUM_STATUE_TO_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_TRIGGERED,
-//       FLAG_SOL_SANCTUM_FALLING_LIGHTS_SEEN). Kraden then comes here to
-// explain that moving one statue springs the sanctum's trap
-//       (scSolSanctumStatueExplainStatuePuzzle,
-//       FLAG_SOL_SANCTUM_STATUE_PUZZLE_EXPLAINED). From then on a seal opened
-//       too soon closes again. Its statue slides back and the leader jumps
-// clear.
+// - Until the center statue has moved (FLAG_SOL_SANCTUM_CENTER_STATUE_MOVED), the first seal
+//   opened cuts away to the Luna and Sol rooms, where the trap is sprung
+//   (SOL_SANCTUM_STATUE_TO_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_TRIGGERED,
+//   FLAG_SOL_SANCTUM_FALLING_LIGHTS_SEEN). Kraden then comes here to explain that moving one statue
+//   springs the sanctum's trap (scSolSanctumStatueExplainStatuePuzzle,
+//   FLAG_SOL_SANCTUM_STATUE_PUZZLE_EXPLAINED). From then on a seal opened too soon closes again.
+//   Its statue slides back and the leader jumps clear.
 // - With both beams shining, the floor before the center statue opens
-//   (scSolSanctumStatueOpenCenterHole), and the center statue, moved south
-//   with Move, drops into it (scSolSanctumStatueCenterStatueMoved).
-// - From then on the seals stay open. The first one opened cuts away to the
-//   Luna and Sol rooms with the trap disarmed
-//   (SOL_SANCTUM_STATUE_TO_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_DISARMED), and
-//   Kraden comes here to find the hole
-// (scSolSanctumStatueExplainTrapDisarmed,
-//       FLAG_SOL_SANCTUM_TRAP_DISARMED_EXPLAINED). Once all four seals are open
-//       (FLAG_SOL_SANCTUM_ALL_SEALS_OPEN), the way on is found in the Luna and
-// Sol rooms.
+//   (scSolSanctumStatueOpenCenterHole), and the center statue, moved south with Move, drops into it
+//   (scSolSanctumStatueCenterStatueMoved).
+// - From then on the seals stay open. The first one opened cuts away to the Luna and Sol rooms with
+//   the trap disarmed (SOL_SANCTUM_STATUE_TO_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_DISARMED), and Kraden
+//   comes here to find the hole (scSolSanctumStatueExplainTrapDisarmed,
+//   FLAG_SOL_SANCTUM_TRAP_DISARMED_EXPLAINED). Once all four seals are open
+//   (FLAG_SOL_SANCTUM_ALL_SEALS_OPEN), the way on is found in the Luna and Sol rooms.
 //
 // Both of Kraden's visits hold Jenna and Garet in place beside the leader, then walk them back into
 // the party. Any other arrival hides them.
@@ -123,9 +118,9 @@ typedef enum SOL_SANCTUM_STATUE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_NORTHEAST_STATUE = 6,
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_SOUTHWEST_STATUE = 7,
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_SOUTHEAST_STATUE = 8,
-    // a jump spot, crossed northward
+    // A jump spot, crossed northward.
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_JUMP_NORTH       = 10,
-    // a jump spot, crossed southward
+    // A jump spot, crossed southward.
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_JUMP_SOUTH       = 11,
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_CENTER_STATUE    = 32
 } SOL_SANCTUM_STATUE_METATILE_BEHAVIOR;
@@ -150,15 +145,6 @@ typedef enum SOL_SANCTUM_STATUE_BEAM_TRACK
 } SOL_SANCTUM_STATUE_BEAM_TRACK;
 
 static void scSolSanctumStatueInitScrollingSprites(void);
-// Isaac uses Move to draw the sun-disc statue one metatile south from its place at the north of the
-// west hall (metatiles (17, 7) and (18, 7)). Once both beam statues shine on it, it slides on south
-// into the hole that has opened in the sun on the floor and settles in it with a grinding of stone;
-// the room shakes hard, settles, and "Something clicked!" From then on the seals in the east hall
-// stay open.
-//
-// With the beams not both shining, the statue only moves the one metatile, and if Isaac stood in
-// its way he first steps back south of it. A beam completing the pair runs this too, dropping a
-// statue Move has already brought down.
 static void scSolSanctumStatueCenterStatueMoved(void);
 static void scSolSanctumStatuePushStatue(
     Sint32 statueId, Sint32 statueColumn, Sint32 statueRow, Sint32 leaderColumn, Sint32 leaderRow);
@@ -324,6 +310,7 @@ static void scSolSanctumStatueOpenCenterHole(void)
     DRAW_LEFT_BEAM();
     DRAW_RIGHT_BEAM();
     DRAW_CROSSED_BEAMS();
+    // The open hole is walled off, from the wall metatiles the map keeps at its top left.
     fdMapGridCopyMetatileAttributes(0, 0, 2, 1, 17, 8);
     gmFlagSet(FLAG_SOL_SANCTUM_CENTER_HOLE_OPEN);
     scSolSanctumStatueCenterStatueMoved();
@@ -840,18 +827,18 @@ UNUSED static void scSolSanctumStatueUnusedMoveNorthwestStatue(void)
 // Restores the room's statues, beams and seals from their flags and plays Kraden's two visits.
 Sint32 scInit(void)
 {
-    ACTOR *centerEffect;
+    ACTOR *movedStatue;
 
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     scSolSanctumStatueInitScrollingSprites();
     gmFlagSet(FLAG_RETREAT_BLOCKED);
-    centerEffect                 = fdActorGet(ACTOR_MOVED_CENTER_STATUE);
-    centerEffect->collisionFlags = 0;
+    movedStatue                 = fdActorGet(ACTOR_MOVED_CENTER_STATUE);
+    movedStatue->collisionFlags = 0;
     {
-        Uint8 flags                 = centerEffect->priorityFlags | ACTOR_PRIORITY_UNDERFOOT;
+        Uint8 flags                = movedStatue->priorityFlags | ACTOR_PRIORITY_UNDERFOOT;
 
-        centerEffect->priorityFlags = flags;
+        movedStatue->priorityFlags = flags;
     }
     fdActorSetSpriteFlags(fdActorGet(ACTOR_MOVED_CENTER_STATUE), 0);
     fdActorGet(ACTOR_MOVED_CENTER_STATUE)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
@@ -877,6 +864,7 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_RIGHT_BEAM_STATUE, 344, 120);
         DRAW_RIGHT_BEAM();
         DRAW_CROSSED_BEAMS();
+        // Where the statue stood, metatiles (17, 7) and (18, 7), is open floor.
         fdMapGridCopyMetatileAttributes(0, 1, 2, 1, 17, 7);
     }
     else if (gmFlagGet(FLAG_SOL_SANCTUM_LEFT_BEAM_SHINING) != 0
@@ -890,6 +878,7 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_RIGHT_BEAM_STATUE, 344, 120);
         DRAW_RIGHT_BEAM();
         DRAW_CROSSED_BEAMS();
+        // The open hole is walled off.
         fdMapGridCopyMetatileAttributes(0, 0, 2, 1, 17, 8);
     }
     else
@@ -1138,7 +1127,15 @@ static void scSolSanctumStatuePrepareMoveOnRightBeamStatue(void)
     }
 }
 
-// The sun-disc statue's Move and drop, described at its declaration above.
+// Isaac uses Move to draw the sun-disc statue one metatile south from its place at the north of the
+// west hall (metatiles (17, 7) and (18, 7)). Once both beam statues shine on it, it slides on south
+// into the hole that has opened in the sun on the floor and settles in it with a grinding of stone;
+// the room shakes hard, settles, and "Something clicked!" From then on the seals in the east hall
+// stay open.
+//
+// With the beams not both shining, the statue only moves the one metatile, and if Isaac stood in
+// its way he first steps back south of it. A beam completing the pair runs this too, dropping a
+// statue Move has already brought down.
 static void scSolSanctumStatueCenterStatueMoved(void)
 {
     ACTOR *statue;
@@ -1215,7 +1212,10 @@ static void scSolSanctumStatueCenterStatueMoved(void)
                     gmFlagSet(FLAG_SOL_SANCTUM_ALL_SEALS_OPEN);
                 }
                 fdScriptWait(40);
+                // "Something clicked!"
                 mnFieldMessageShow(MsgSolSanctumSomethingClicked, 1);
+                // The filled hole is open floor again, and the statue's old place takes the
+                // attributes of the floor below the hole.
                 fdMapGridCopyMetatileAttributes(0, 1, 2, 1, 17, 8);
                 fdMapGridCopyMetatileAttributes(17, 9, 2, 1, 17, 7);
             }
@@ -1624,81 +1624,19 @@ static void scSolSanctumStatueSayThenWait(Sint32 speaker, Sint32 ticks)
     fdScriptWait(ticks);
 }
 
+// clang-format off
 SCENE_ENTRANCE SolSanctumStatueEntrances[] = {
-    {SOL_SANCTUM_STATUE_FROM_VALE_PLAZA,
-     CONDITION_ALWAYS, 287,
-     0, 176,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS,
-     CONDITION_ALWAYS, 646,
-     0, 329,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_PSYNERGY_STONE,
-     CONDITION_ALWAYS, 647,
-     0, 470,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_DISARMED,
-     CONDITION_ALWAYS, 576,
-     0, 136,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_TRIGGERED,
-     CONDITION_ALWAYS, 576,
-     0, 136,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_LIGHTS_SHOWN,
-     CONDITION_ALWAYS, 576,
-     0, 136,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_UNUSED,
-     CONDITION_ALWAYS, 576,
-     0, 136,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {SOL_SANCTUM_STATUE_DEBUG_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS,
-     CONDITION_ALWAYS, 576,
-     0, 136,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {SOL_SANCTUM_STATUE_FROM_VALE_PLAZA, CONDITION_ALWAYS, 287, 0, 176, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS, CONDITION_ALWAYS, 646, 0, 329, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_PSYNERGY_STONE, CONDITION_ALWAYS, 647, 0, 470, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_DISARMED, CONDITION_ALWAYS, 576, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_TRIGGERED, CONDITION_ALWAYS, 576, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_LIGHTS_SHOWN, CONDITION_ALWAYS, 576, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_UNUSED, CONDITION_ALWAYS, 576, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SOL_SANCTUM_STATUE_DEBUG_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS, CONDITION_ALWAYS, 576, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
+// clang-format on
 
 Uint32 SolSanctumStatueExits[] = {
     SCENE_EXITS(SolSanctumStatue),

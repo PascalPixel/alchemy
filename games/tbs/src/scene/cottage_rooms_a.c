@@ -7,44 +7,36 @@
 //
 // Here are the rooms in story order, by the exits that lead in:
 //
-// - From the village (SceneIdVale, and on the stormy night
-//   SceneIdValePrologue): the house of Garet's family
-//   (COTTAGE_ROOMS_A_FROM_VALE_EAST), his grandfather the mayor, his
-//   grandmother and his parents; the house of Jenna's grandparents
-//   (COTTAGE_ROOMS_A_FROM_VALE_NORTH); and two more houses
-//   (COTTAGE_ROOMS_A_FROM_VALE_SOUTH and COTTAGE_ROOMS_A_FROM_VALE_WEST).
-// - From the part of Vale with the Psynergy Stone (SceneIdValePlaza): the
-//   shops (COTTAGE_ROOMS_A_FROM_VALE_PLAZA_SOUTH), where the item, weapon
-// and armor shops each open across a counter, and three houses
-//       (COTTAGE_ROOMS_A_FROM_VALE_PLAZA_NORTH,
-//       COTTAGE_ROOMS_A_FROM_VALE_PLAZA_WEST and
-//       COTTAGE_ROOMS_A_FROM_VALE_PLAZA_EAST).
-// - Unused: a ninth room drawn at the map's lower left, whose camera box no
-//   entrance gives, so no door leads in.
+// - From the village (SceneIdVale, and on the stormy night SceneIdValePrologue): the house of
+//   Garet's family (COTTAGE_ROOMS_A_FROM_VALE_EAST), his grandfather the mayor, his grandmother and
+//   his parents; the house of Jenna's grandparents (COTTAGE_ROOMS_A_FROM_VALE_NORTH); and two more
+//   houses (COTTAGE_ROOMS_A_FROM_VALE_SOUTH and COTTAGE_ROOMS_A_FROM_VALE_WEST).
+// - From the part of Vale with the Psynergy Stone (SceneIdValePlaza): the shops
+//   (COTTAGE_ROOMS_A_FROM_VALE_PLAZA_SOUTH), where the item, weapon and armor shops each open
+//   across a counter, and three houses (COTTAGE_ROOMS_A_FROM_VALE_PLAZA_NORTH,
+//   COTTAGE_ROOMS_A_FROM_VALE_PLAZA_WEST and COTTAGE_ROOMS_A_FROM_VALE_PLAZA_EAST).
+// - Unused: a ninth room drawn at the map's lower left, whose camera box no entrance gives, so no
+//   door leads in.
 //
 // The actor placements and cues follow the story:
 //
-// - The stormy night of the prologue (FLAG_VALE_STORM). Everyone is out.
-//   scInit removes every resident and flashes the
-//   lightning outside. The doors out to the village lead into the storm's
-//   scene (SceneIdValePrologue) instead (scGetExits). The jars
-//   and the barrel are empty, and six more bookcases than by day can be
-//   read, a notebook called "Study of Alchemy" among them.
-// - Three years later, the day the story begins. The villagers talk of
-//   Kraden's visitors and of Vale's law that keeps Psynergy secret from
-//   outsiders. The jars and the barrel hold coins, an Antidote and a Smoke
-//   Bomb, each found once.
-// - After the party has left Vale (FLAG_VALE_PARTY_LEFT), Jenna having been
-//   taken on Mt. Aleph. Her grandmother lies sick in bed (Initialize, from
-//   COTTAGE_ROOMS_A_FROM_VALE_NORTH). The villagers talk of the quest and
-// of Felix, and the item merchant gives Isaac a Herb as a farewell gift
-//       (FLAG_VALE_FAREWELL_HERB_RECEIVED).
-// - Back from Kalay (FLAG_KALAY_REACHED), with Ivan and Mia in the party. The
-//   first time the party enters Garet's house,
-// scCottageRoomsAGaretComesHome plays (FLAG_GARET_CAME_HOME). His parents are wondering whether to
-// look for him when his grandmother sees him. The family greets him, Ivan and Mia introduce
-// themselves ("I am Mia, from Imil."), and his father is left pacing. The villagers now worry about
-// Dora, ill since Isaac left.
+// - The stormy night of the prologue (FLAG_VALE_STORM). Everyone is out: scInit removes every
+//   resident and flashes the lightning outside, and the doors out to the village lead into the
+//   storm's scene (SceneIdValePrologue) instead (scGetExits). The jars and the barrel are empty,
+//   and six more bookcases than by day can be read, a notebook called "Study of Alchemy" among
+//   them.
+// - Three years later, the day the story begins. The villagers talk of Kraden's visitors and of
+//   Vale's law that keeps Psynergy secret from outsiders. The jars and the barrel hold coins, an
+//   Antidote and a Smoke Bomb, each found once.
+// - After the party has left Vale (FLAG_VALE_PARTY_LEFT), Jenna having been taken on Mt. Aleph.
+//   Her grandmother lies sick in bed (scInit, from COTTAGE_ROOMS_A_FROM_VALE_NORTH). The villagers
+//   talk of the quest and of Felix, and the item merchant gives Isaac a Herb as a farewell gift
+//   (FLAG_VALE_FAREWELL_HERB_RECEIVED).
+// - Back from Kalay (FLAG_KALAY_REACHED), with Ivan and Mia in the party. The first time the party
+//   enters Garet's house, scCottageRoomsAGaretComesHome plays (FLAG_GARET_CAME_HOME). His parents
+//   are wondering whether to look for him when his grandmother sees him. The family greets him,
+//   Ivan and Mia introduce themselves ("I am Mia, from Imil."), and his father is left pacing. The
+//   villagers now worry about Dora, ill since Isaac left.
 //
 // While Garet's grandfather dozes in scCottageRoomsAGaretComesHome, three letters Z
 // (ACTOR_FIRST_SLEEP_Z and the two after it) rise from him. One appears at each of ticks 10, 20 and
@@ -294,6 +286,7 @@ static void scCottageRoomsAGiveFarewellHerb(void)
         fdScriptSetMessageId(gift);
         // "This is my farewell gift."
         fdScriptShowMessageThenWait(ACTOR_ITEM_MERCHANT, 0, 20);
+        // "Isaac took the Herb."
         mnFieldMessageShow((gift + 1), 1);
         gmPartyGiveItem(ITEM_HERB, 0);
         gmFlagSet(FLAG_VALE_FAREWELL_HERB_RECEIVED);
@@ -403,7 +396,6 @@ static void scCottageRoomsALeaveToValePlazaNorth(void)
 // Sets up a house of Vale as the party arrives.
 Sint32 scInit(void)
 {
-
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     // On the stormy night every resident is out, and lightning flashes outside.
     if (gmFlagGet(FLAG_VALE_STORM) != 0)
@@ -696,22 +688,27 @@ static void scCottageRoomsAGaretComesHome(void)
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_GARETS_GRANDMOTHER, 3);
     fdScriptWait(40);
+    // "Guh... Gah... Ugh..."
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 40);
     fdActorSetAnimation(ACTOR_GARETS_MOTHER, ANIM_STILL);
     fdActorRunRepeatedMotion(ACTOR_GARETS_MOTHER, 2);
+    // "Grandma! What's the matter? Are you choking?"
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDMOTHER, ANIM_SHAKE_HEAD);
     fdActorRunRepeatedMotion(ACTOR_GARETS_GRANDMOTHER, 2);
+    // "It's... It's Garet!"
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 10);
     fdActorShowEmote(ACTOR_GARETS_FATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirection(ACTOR_GARETS_FATHER, FACING_SOUTH_SOUTHWEST, 40);
     fdActorSetAnimationAndWait(ACTOR_GARETS_FATHER, ANIM_NOD);
+    // "She must miss Garet, too..."
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_FATHER, 0, 10);
     // No, it really is Garet: both parents turn and call his name together.
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDMOTHER, ANIM_SHAKE_HEAD);
     fdActorFaceDirection(ACTOR_GARETS_GRANDMOTHER, FACING_NORTH_NORTHEAST, 10);
     fdActorJump(ACTOR_GARETS_GRANDMOTHER, 2, 0);
     fdActorSetAnimation(ACTOR_GARETS_GRANDMOTHER, ANIM_SHAKE_HEAD);
+    // "No, it's really Garet! Look, look!"
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDMOTHER, 0, 10);
     fdActorShowEmote(ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARETS_FATHER, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
@@ -719,6 +716,8 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorFaceDirection(ACTOR_GARETS_FATHER, FACING_SOUTH_SOUTHWEST, 60);
     fdActorStartRepeatedMotion(ACTOR_GARETS_FATHER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARETS_MOTHER, 2);
+    // His father's "Garet!" and his mother's "Oh, Garet...!" at once, each window and portrait
+    // placed in tiles.
     scFieldScriptShowTwoMessagesAndWait(
         ACTOR_GARETS_FATHER, 11, 6, 6, 6, ACTOR_GARETS_MOTHER, 12, 1, 7, 1, 0);
     fdScriptWait(20);
@@ -727,6 +726,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdCameraWaitForMove();
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
+    // "Mom, Dad... I'm home..."
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_GARETS_GRANDFATHER, 2);
     // His grandfather wakes, and the sleep stops drifting.
@@ -734,6 +734,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER, ANIM_GRANDFATHER_LOOK_ABOUT);
     fdScriptWait(20);
+    // "What, Garet?"
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0, 20);
     // The grandfather looks about, then jumps up with Garet's name.
     fdCameraMoveTo(750, 0, 451, 1);
@@ -748,6 +749,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER, ANIM_GRANDFATHER_LOOK_ABOUT);
     fdScriptWait(60);
     fdActorJump(ACTOR_GARETS_GRANDFATHER, 6, 0);
+    // "Oh, Garet...!"
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0, 20);
     // Garet goes to him; the grandfather asks whether the Wise One's mission is done, and a no
     // skips one line of Garet's father.
@@ -755,9 +757,11 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorWalkToAndWait(ACTOR_GARET, 789, 473);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST_SOUTHWEST, 20);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
+    // "Grandpa, I'm home..."
     scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_GARETS_GRANDFATHER, FACING_EAST_SOUTHEAST, 20);
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER, ANIM_NOD);
+    // "Yes, yes... Did you complete your mission for the Wise One?"
     fdScriptOpenMessage(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_GRANDFATHER, 0);
     fdActorFaceDirection(ACTOR_GARETS_FATHER, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_GARETS_GRANDMOTHER, FACING_EAST_SOUTHEAST, 0);
@@ -771,6 +775,8 @@ static void scCottageRoomsAGaretComesHome(void)
     fdCameraMoveTo(777, 0, 428, 1);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_GARETS_FATHER, 2);
+    // Yes: "Oh, you mean it's going well? You probably have to continue on soon, then." No: "Not
+    // yet? Well, I'm glad you're home, even if it's just for a little while..."
     fdScriptShowMessage(ACTOR_GARETS_FATHER, 0);
     fdActorSetAnimationAndWait(ACTOR_GARETS_MOTHER, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
@@ -832,6 +838,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorWalkToAndWait(ACTOR_MIA, 784, 496);
     fdActorFaceDirection(ACTOR_MIA, FACING_WEST_NORTHWEST, 10);
     fdActorGet(ACTOR_MIA)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+    // "I am Mia, from Imil. Nice to meet you."
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 20);
     scCottageRoomsAFamilyNods();
     fdScriptWait(20);
@@ -842,6 +849,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorWalkToAndWait(ACTOR_GARETS_MOTHER, 835, 388);
     fdActorFaceDirection(ACTOR_GARETS_MOTHER, FACING_SOUTH_SOUTHWEST, 0);
     fdActorShowEmote(ACTOR_GARETS_MOTHER, EMOTE_IN_FRONT | EMOTE_SMILE, 40);
+    // "Nice to meet you. Please look after young Garet for us."
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARETS_MOTHER, 0, 20);
     fdCameraMoveTo(777, 0, 468, 1);
     fdScriptWait(40);
@@ -852,10 +860,11 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     fdScriptWait(20);
-    // His father: enough chit-chat, relax and enjoy your stay.
+    // His father sends them off to rest; the party walks out and he goes back to pacing.
     fdActorRunRepeatedMotion(ACTOR_GARETS_FATHER, 1);
     fdScriptWait(20);
     fdActorSetAnimation(ACTOR_GARETS_FATHER, ANIM_NOD);
+    // "Well, enough chit-chat. Relax and enjoy your stay here..."
     fdScriptShowMessageThenWait(ACTOR_GARETS_FATHER, 0, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHEAST, 0);
@@ -919,50 +928,55 @@ static void scCottageRoomsASpawnSleepZ(void)
     fdActorSetScript(actorId, CottageRoomsASleepZScript);
 }
 
+// Keeps an actor turned toward the actor it watches.
 Sint32 CottageRoomsAFaceTargetScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
+// Garet's father paces the room: he walks west, turns slowly through south to face east, walks back
+// and turns about to face west, a quarter or half turn over 16 ticks.
 Sint32 CottageRoomsAFatherPacingScript[] = {
     SC_SPEED(0.6),
     SC_ACCELERATION(0.3),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(784, 0, 405),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(40),
     SC_LABEL(1),
-    SC_ADD(SW_FACING, -1024),
+    SC_ADD(SW_FACING, -(DEGtoANG(90) / 16)),
     SC_WAIT(1),
     SC_LOOP(16, SC_TO(1)),
     SC_WAIT(40),
     SC_LABEL(3),
-    SC_ADD(SW_FACING, -1024),
+    SC_ADD(SW_FACING, -(DEGtoANG(90) / 16)),
     SC_WAIT(1),
     SC_LOOP(16, SC_TO(3)),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(819, 0, 405),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_LABEL(2),
-    SC_ADD(SW_FACING, -2048),
+    SC_ADD(SW_FACING, -(DEGtoANG(180) / 16)),
     SC_WAIT(1),
     SC_LOOP(16, SC_TO(2)),
     SC_WAIT(40),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
+// Garet, Ivan and Mia walk to where Isaac stands and are taken off the stage.
 Sint32 CottageRoomsAPartyLeavesScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(808, 0, 508),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_WAIT(1),
     SC_END,
 };
 
+// A Z drifts up for 60 ticks, then is taken off the stage until it is sent again.
 Sint32 CottageRoomsASleepZScript[] = {
     SC_CALL(scCottageRoomsAAdvanceSleepZ),
     SC_WAIT(1),
@@ -1181,14 +1195,14 @@ ACTOR_PLACE CottageRoomsAActorPlacementsAfterKalay[] = {
 };
 
 CUE CottageRoomsAStormCues[] = {
-    { CUE_STEP, 1, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
-    { CUE_STEP, 2, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
-    { CUE_STEP, 3, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
-    { CUE_STEP, 4, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
-    { CUE_STEP, 5, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
-    { CUE_STEP, 6, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
-    { CUE_STEP, 7, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
-    { CUE_STEP, 8, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
     { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_NORTHERN_CONTINENT_BOOKS, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBooksAboutContinents)) },
     { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_LAWS_OF_VALE_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookLawsOfVale)) },
     { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_POWER_OF_NATURE_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookPowerOfNature)) },
@@ -1225,14 +1239,14 @@ CUE CottageRoomsACues[] = {
     { CUE_TALK, ACTOR_WEAPON_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsATalkToWeaponMerchant) },
     { CUE_TALK, ACTOR_ARMOR_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsATalkToArmorMerchant) },
     { CUE_TALK, ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsATalkToItemMerchant) },
-    { CUE_STEP, 1, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
-    { CUE_STEP, 2, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
-    { CUE_STEP, 3, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
-    { CUE_STEP, 4, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
-    { CUE_STEP, 5, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
-    { CUE_STEP, 6, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
-    { CUE_STEP, 7, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
-    { CUE_STEP, 8, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
     { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_NORTHERN_CONTINENT_BOOKS, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBooksAboutContinents)) },
     { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_LAWS_OF_VALE_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookLawsOfVale)) },
     { EXAMINE_CUE(EXAMINE_BOOKCASE) | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_POWER_OF_NATURE_BOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgValeBookPowerOfNature)) },
@@ -1278,14 +1292,14 @@ CUE CottageRoomsACuesAfterLeaving[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_DREAMING_OF_LEAVING, CONDITION_ALWAYS, MSGNO(MsgValeIfOnlyIdGoneToSol) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ON_PERMISSION_TO_LEAVE, CONDITION_ALWAYS, MSGNO(MsgValeValesLawsStateThatYouCannot) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_SCARING_VISITORS, CONDITION_ALWAYS, MSGNO(MsgValeIWishIWereTheOne) },
-    { CUE_STEP, 1, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
-    { CUE_STEP, 2, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
-    { CUE_STEP, 3, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
-    { CUE_STEP, 4, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
-    { CUE_STEP, 5, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
-    { CUE_STEP, 6, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
-    { CUE_STEP, 7, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
-    { CUE_STEP, 8, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
     { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ANTIDOTE_BARREL, FLAG_COTTAGE_ROOMS_A_BARREL_ANTIDOTE, FIND_ITEM(ITEM_ANTIDOTE) },
     { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_SIX_COINS_JAR, FLAG_COTTAGE_ROOMS_A_JAR_6_COINS, FIND_COINS(6) },
     { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_TWO_COINS_JAR, FLAG_COTTAGE_ROOMS_A_JAR_2_COINS, FIND_COINS(2) },
@@ -1332,14 +1346,14 @@ CUE CottageRoomsACuesAfterKalay[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_YOUNG_MAN_DREAMING_OF_LEAVING, CONDITION_ALWAYS, MSGNO(MsgValeIfThePsynergyStonesInThe) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WOMAN_ON_PERMISSION_TO_LEAVE, CONDITION_ALWAYS, MSGNO(MsgValeTheySayTheLavaLookedLike) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_SCARING_VISITORS, CONDITION_ALWAYS, MSGNO(MsgValeTheHealersAreSupposedToGuard) },
-    { CUE_STEP, 1, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
-    { CUE_STEP, 2, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
-    { CUE_STEP, 3, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
-    { CUE_STEP, 4, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
-    { CUE_STEP, 5, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
-    { CUE_STEP, 6, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
-    { CUE_STEP, 7, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
-    { CUE_STEP, 8, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_SOUTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
+    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
     { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ANTIDOTE_BARREL, FLAG_COTTAGE_ROOMS_A_BARREL_ANTIDOTE, FIND_ITEM(ITEM_ANTIDOTE) },
     { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_SIX_COINS_JAR, FLAG_COTTAGE_ROOMS_A_JAR_6_COINS, FIND_COINS(6) },
     { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_TWO_COINS_JAR, FLAG_COTTAGE_ROOMS_A_JAR_2_COINS, FIND_COINS(2) },

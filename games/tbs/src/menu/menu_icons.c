@@ -38,9 +38,9 @@ void mnIconMenuReleaseArrows(void)
     syVRAMCacheFreeEntry(menu->resourceSlots[1]);
 }
 
-// Loads the Psynergy icon of ability abilityId into VRAM block slot, building it
-// (mnAbilityBuildIconTilesStub) in a ICON_TRANSFER in HEAP_SLOT_ICON_TRANSFER, which is released
-// again. Returns the block's first tile.
+// Loads ability abilityId's Psynergy icon into VRAM block slot: its tiles are built
+// (mnAbilityBuildIconTilesStub) in a scratch ICON_TRANSFER in HEAP_SLOT_ICON_TRANSFER, which is
+// released again. Returns the block's first tile.
 Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot)
 {
     Sint32         decodedResource;
@@ -74,8 +74,9 @@ Sint32 mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 abili
 #endif
 }
 
-// Creates a stat-change arrow from one of the two loaded resources: the up arrow (STAT_ARROW_UP) or
-// the down arrow at (x, y) of window, for the equipment preview (mnTextDrawStatComparison).
+// Shows the up arrow (STAT_ARROW_UP) or down arrow (STAT_ARROW_DOWN) loaded by mnLoadStatArrows at
+// (x, y) of window, beside a stat the equipment preview changes (mnTextDrawStatComparison). Returns
+// 1, or -1 when the window has no sprite free.
 Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
 {
     WINDOW_SPR      *object;
@@ -95,21 +96,23 @@ Sint32 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 va
         else
             return -1;
     }
-    object->kind          = 0;
+    // A glyph to the window, so that clearing it leaves the shared arrow block loaded.
+    object->kind          = WINDOW_SPRITE_PLAIN;
     object->animationStep = 0;
     object->motion        = ICON_SHOWN;
     return 1;
 }
 
-// Shows the Djinn menu's up arrow (variant 0) or down arrow at (x, y) of window, as
-// mnIconCreateStatChangeArrow does, raised 3 pixels for the up arrow and 4 for the down one.
+// Shows the Djinn menu's up arrow (STAT_ARROW_UP) or down arrow at (x, y) of window, beside a stat
+// the Djinn preview changes, as mnIconCreateStatChangeArrow does: raised 3 pixels for the up arrow
+// and 4 for the down one.
 Sint32 mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
 {
     WINDOW_SPR      *object;
     Uint32           resource;
     ITEM_MENU_STATE *menu = MenuState;
 
-    if (variant == 0)
+    if (variant == STAT_ARROW_UP)
     {
         resource  = menu->resourceSlots[0];
         y        -= 3;
@@ -128,7 +131,7 @@ Sint32 mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant
         else
             return -1;
     }
-    object->kind          = 0;
+    object->kind          = WINDOW_SPRITE_PLAIN;
     object->animationStep = 0;
     object->motion        = ICON_SHOWN;
     return 1;

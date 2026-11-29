@@ -52,9 +52,9 @@ typedef struct OPTION_MENU_ENTRY
 } OPTION_MENU_ENTRY;
 
 // Clears the settings menu's seven entry states, its row, its tint and its cursor animation.
-UNUSED void mnSettingsMenuResetEntries(SETTINGS_MENU_STATE *optionMenuState)
+UNUSED void mnSettingsMenuResetEntries(SETTINGS_MENU_STATE *state)
 {
-    OPTION_MENU_ENTRY *entry = (OPTION_MENU_ENTRY *)optionMenuState->entries;
+    OPTION_MENU_ENTRY *entry = (OPTION_MENU_ENTRY *)state->entries;
 
     entry->state             = 0;
     entry++;
@@ -68,12 +68,12 @@ UNUSED void mnSettingsMenuResetEntries(SETTINGS_MENU_STATE *optionMenuState)
     entry++;
     entry->state = 0;
     entry++;
-    entry->state                 = 0;
-    optionMenuState->page        = 0;
-    optionMenuState->tint[0]     = 0;
-    optionMenuState->tint[1]     = 0;
-    optionMenuState->tint[2]     = 0;
-    optionMenuState->cursorFrame = 0;
+    entry->state       = 0;
+    state->page        = 0;
+    state->tint[0]     = 0;
+    state->tint[1]     = 0;
+    state->tint[2]     = 0;
+    state->cursorFrame = 0;
 }
 
 // Works out the window tint (red, green and blue, 0 to 31) from the window colour settings: the
@@ -490,7 +490,7 @@ Sint32 mnSettingsMenuRun(void)
     SETTINGS_MENU_STATE *state;
     WINDOW              *settingsWindow;
     WINDOW              *helpWindow;
-    WINDOW_SPR          *pair;
+    WINDOW_SPR          *title;
     Sint8               *windowColor;
     Sint8               *brightness;
     Bool                 redraw;
@@ -501,7 +501,7 @@ Sint32 mnSettingsMenuRun(void)
     Sint32               x;
     Sint32               y;
     Sint32               result;
-    WINDOW_SPR          *frame;
+    WINDOW_SPR          *choiceIcon;
 
     redraw         = TRUE;
     selectedOption = 0;
@@ -509,7 +509,7 @@ Sint32 mnSettingsMenuRun(void)
     state      = OptionMenuState;
     helpWindow = mnWindowCreate(OPTION_WINDOW_X, 2, OPTION_WINDOW_WIDTH, 3, WINDOW_FLAG_INSTANT);
     settingsWindow = mnSettingsMenuOpen();
-    pair           = mnTitleCreate(MENU_TITLE_SETTINGS, settingsWindow, 64, -48);
+    title          = mnTitleCreate(MENU_TITLE_SETTINGS, settingsWindow, 64, -48);
     sySynch(1);
     windowColor = &state->option[SETTINGS_ROW_WINDOW_COLOR];
     brightness  = &state->option[SETTINGS_ROW_WINDOW_BRIGHTNESS];
@@ -531,9 +531,9 @@ Sint32 mnSettingsMenuRun(void)
             // setting.
             for (i = 0; i <= 2; i++)
             {
-                frame        = state->choiceIcons[0][i];
-                frame->depth = OAM_DEPTH_FRONT - 4;
-                mnIconShowStub(frame);
+                choiceIcon        = state->choiceIcons[0][i];
+                choiceIcon->depth = OAM_DEPTH_FRONT - 4;
+                mnIconShowStub(choiceIcon);
                 resourceIndex = (Uint8)state->choiceIcons[0][i]->index;
                 dimmed        = FALSE;
                 if (i != state->option[SETTINGS_ROW_MESSAGE_SPEED])
@@ -542,9 +542,9 @@ Sint32 mnSettingsMenuRun(void)
             }
             for (i = 0; i <= 1; i++)
             {
-                frame        = state->choiceIcons[1][i];
-                frame->depth = OAM_DEPTH_FRONT - 4;
-                mnIconShowStub(frame);
+                choiceIcon        = state->choiceIcons[1][i];
+                choiceIcon->depth = OAM_DEPTH_FRONT - 4;
+                mnIconShowStub(choiceIcon);
                 resourceIndex = (Uint8)state->choiceIcons[1][i]->index;
                 dimmed        = FALSE;
                 if (i != state->option[SETTINGS_ROW_SPEECH])
@@ -553,9 +553,9 @@ Sint32 mnSettingsMenuRun(void)
             }
             for (i = 0; i <= 1; i++)
             {
-                frame        = state->choiceIcons[2][i];
-                frame->depth = OAM_DEPTH_FRONT - 4;
-                mnIconShowStub(frame);
+                choiceIcon        = state->choiceIcons[2][i];
+                choiceIcon->depth = OAM_DEPTH_FRONT - 4;
+                mnIconShowStub(choiceIcon);
                 resourceIndex = (Uint8)state->choiceIcons[2][i]->index;
                 dimmed        = FALSE;
                 if (i != state->option[SETTINGS_ROW_AUTO_SLEEP])
@@ -599,7 +599,7 @@ Sint32 mnSettingsMenuRun(void)
             mnWindowSpriteClearList(helpWindow);
             mnTextDrawMessage(selectedOption + MsgOptionHelp, helpWindow, 0, 0);
         }
-        mnTitleBob(pair);
+        mnTitleBob(title);
         sySynch(1);
 
         // SELECT steps through the colour presets (window/scales.c).
@@ -796,7 +796,7 @@ Sint32 mnPauseMenuChoose(void)
 {
     WINDOW              *window;
     Bool                 redraw;
-    WINDOW_SPR          *pair;
+    WINDOW_SPR          *title;
     Sint32               first;
     Sint32               i;
     Sint32               j;
@@ -827,9 +827,9 @@ Sint32 mnPauseMenuChoose(void)
     {
         y = -16;
     }
-    pair = mnTitleCreate(MENU_TITLE_PAUSE, window, 40, y);
+    title = mnTitleCreate(MENU_TITLE_PAUSE, window, 40, y);
 #else
-    pair = mnTitleCreate(MENU_TITLE_PAUSE, window, 40, -24);
+    title = mnTitleCreate(MENU_TITLE_PAUSE, window, 40, -24);
 #endif
     sySynch(1);
     // The cursor starts where the block's page is, 0 after the fill.
@@ -876,7 +876,7 @@ Sint32 mnPauseMenuChoose(void)
             y   = (((selectedEntry * 3) + top) * 8) + 16;
             mnCursorSetStub(&state->cursor.cursor, x, y, 3);
         }
-        mnTitleBob(pair);
+        mnTitleBob(title);
         sySynch(1);
         if (PerPush & KEY_A)
         {

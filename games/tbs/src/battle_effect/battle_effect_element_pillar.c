@@ -30,7 +30,7 @@ UNUSED void btEffectRunBladeRain(BATTLE_EFFECT_PARM *args)
     void                *canvas;
     DRAW_RECTANGLE      *blit;
     PARTICLE            *blade;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
 
     slots       = &HeapSlots[HEAP_SLOT_BATTLE_EFFECT];
@@ -81,18 +81,18 @@ UNUSED void btEffectRunBladeRain(BATTLE_EFFECT_PARM *args)
         blade->x         <<= 16;
     }
     sySoundPlayStub(SE_POWER_UP);
-    for (frame = 0; frame != BLADE_RAIN_TICKS; frame++)
+    for (tick = 0; tick != BLADE_RAIN_TICKS; tick++)
     {
-        if (frame <= 16)
+        if (tick <= 16)
         {
-            REG_BLDALPHA = EFFECT_BLEND_CANVAS(frame);
-            if (frame == 16)
+            REG_BLDALPHA = EFFECT_BLEND_CANVAS(tick);
+            if (tick == 16)
                 REG_BLDCNT = 0;
         }
-        if (frame > 103)
+        if (tick > 103)
         {
-            REG_BLDALPHA = EFFECT_BLEND_CANVAS(120 - frame);
-            if (frame == 104)
+            REG_BLDALPHA = EFFECT_BLEND_CANVAS(120 - tick);
+            if (tick == 104)
                 REG_BLDCNT = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
         }
 
@@ -110,7 +110,7 @@ UNUSED void btEffectRunBladeRain(BATTLE_EFFECT_PARM *args)
             if (drift < 0)
                 speed = -drift;
             picture = speed >> BLADE_RAIN_STEP_SHIFT;
-            if (frame < i * 4 + 25)
+            if (tick < i * 4 + 25)
             {
                 Uint32 width;
                 Uint32 height;
@@ -135,7 +135,7 @@ UNUSED void btEffectRunBladeRain(BATTLE_EFFECT_PARM *args)
                     width,
                     height);
 #endif
-                if (frame >= i * 4 + 16)
+                if (tick >= i * 4 + 16)
                 {
                     blade->x += blade->velocityX;
                     blade->y += blade->velocityY;
@@ -169,11 +169,11 @@ UNUSED void btEffectRunBladeRain(BATTLE_EFFECT_PARM *args)
         }
 
         // The target flashes and the screen shakes every 4 ticks.
-        if (frame >= 23 && frame <= 87 && (frame & 3) == 0)
+        if (tick >= 23 && tick <= 87 && (tick & 3) == 0)
         {
             btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 2);
             state->shakeFrame = 1;
-            if ((frame & 7) == 0)
+            if ((tick & 7) == 0)
                 sySoundPlayStub(SE_IMPACT);
         }
         btCameraShake(8, 8);
@@ -209,7 +209,7 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
     BLITTER_PAIR         draw;
     Uint8               *sheet;
     BATTLE_CAMERA       *camera;
-    Sint32               frame;
+    Sint32               tick;
     void                *palette;
     Sint32               i;
 
@@ -255,32 +255,33 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
         state->args->variant = 4;
     sySoundPlayStub(SE_POWER_UP);
 
-    for (frame = 0; frame != ELEMENT_PILLAR_TICKS; frame++)
+    for (tick = 0; tick != ELEMENT_PILLAR_TICKS; tick++)
     {
         btProjectionUnit(state->args->user, &ground);
         REG_BG2X = (CANVAS_SIZE / 2 - ground.x) << 8;
-        if (frame > 49)
-            REG_BLDALPHA = EFFECT_BLEND_CANVAS(112 - frame * 2);
-        if (frame == 16)
+        if (tick > 49)
+            REG_BLDALPHA = EFFECT_BLEND_CANVAS(112 - tick * 2);
+        if (tick == 16)
             btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 20);
 
         // The pillar, its right half mirrored.
-        if (frame <= 55)
+        if (tick <= 55)
         {
-            Sint32 n;
+            Sint32 picture;
             Uint8 *glow;
 
-            n = frame / 2 % 4;
+            picture = tick / 2 % 4;
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
             draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
             draw[1](canvas,
-                    state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
+                    state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
                     47,
                     ground.y - ELEMENT_PILLAR_HALF_HEIGHT,
                     ELEMENT_PILLAR_HALF_WIDTH,
                     ELEMENT_PILLAR_HALF_HEIGHT);
-            n    = frame / 4 % 3;
-            glow = state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_GLOW) + ELEMENT_PILLAR_GLOW;
+            picture = tick / 4 % 3;
+            glow =
+                state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_GLOW) + ELEMENT_PILLAR_GLOW;
             draw[1](canvas,
                     glow,
                     40,
@@ -292,9 +293,9 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                                 COMPOSITE_LIGHTEN);
             draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
-            n       = frame / 2 % 4;
+            picture = tick / 2 % 4;
             draw[1](canvas,
-                    state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
+                    state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
                     64,
                     ground.y - ELEMENT_PILLAR_HALF_HEIGHT,
                     ELEMENT_PILLAR_HALF_WIDTH,
@@ -371,12 +372,11 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
 // colours return.
 void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
 {
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED SCREEN_POINT      pos;
     BATTLE_EFFECT_STATE     *state;
     void                    *canvas;
-    Sint32                   frame;
+    Sint32                   tick;
     BLITTER_PAIR             draw;
     BATTLE_STATE            *battle;
     BATTLE_BACKGROUND_STATE *view;
@@ -481,27 +481,27 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
     sySoundPlayStub(SE_POWER_UP);
     btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_CAST, 0, 30);
 
-    for (frame = 0; frame != SHATTERING_OPENING_TICKS; frame++)
+    for (tick = 0; tick != SHATTERING_OPENING_TICKS; tick++)
     {
-        if (frame == 2)
+        if (tick == 2)
             sySoundPlayStub(SE_POWER_UP);
-        if (frame == 3)
+        if (tick == 3)
             sySoundPlayStub(SE_POWER_UP);
-        if (frame == 28)
+        if (tick == 28)
             btEffectTintBattler(state->args->targets[0], TINT_KEEP, POSE_CAST, TINT_KEEP, 0);
-        if (frame == 32)
+        if (tick == 32)
             sySoundPlayStub(SE_MONSTER_ROAR);
-        if (frame == 5)
+        if (tick == 5)
             sySoundPlayStub(SE_CRASH);
         // Bring the battle background back on BG1.
-        if (frame == 5)
+        if (tick == 5)
         {
             BgScrollWork[1].x = state->savedBg1X;
             btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, battle->bg, -1);
         }
 
         // Ease the white back to the battle background's colours.
-        if (frame > 7)
+        if (tick > 7)
         {
             Uint16 *color;
 
@@ -532,17 +532,17 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
         }
 
         // The whole screen turns the disc's grey.
-        if (frame == 4)
+        if (tick == 4)
             syWordsFill((void *)BG_CHAR_BLOCK(2), BATTLE_BACKGROUND_BYTES, CANVAS_FILL_WORD(2));
 
         // Grow the grey disc.
-        if (frame <= 3)
+        if (tick <= 3)
         {
-            Sint32 v;
+            Sint32 level;
 
-            v            = frame * 4 + 8;
-            targetRadius = frame * 32;
-            BG_PLTT[2]   = RGB(v, v, v);
+            level        = tick * 4 + 8;
+            targetRadius = tick * 32;
+            BG_PLTT[2]   = RGB(level, level, level);
             for (; radius != targetRadius; radius++)
             {
                 octantX = radius;
@@ -607,7 +607,7 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
         }
 
         // The pieces fly and fall.
-        if (frame <= 50)
+        if (tick <= 50)
         {
             for (i = 0; i != SHATTERING_OPENING_PIECES; i++)
             {
@@ -618,33 +618,33 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
                         FIXEDtoINT(piece->y),
                         ShatteringOpeningPieceWidths[i],
                         ShatteringOpeningPieceHeights[i]);
-                if (frame > 3)
+                if (tick > 3)
                     btParticleAdvanceWithGravity2D(piece, PARTICLE_DAMPING_NONE, toFIXED(1) / 4);
             }
         }
 
-        if (frame >= 8 && frame <= 50)
+        if (tick >= 8 && tick <= 50)
         {
-            Sint32 v;
+            Sint32 level;
 
-            v = frame - 8;
-            if (v > RGB_LEVEL_MAX)
-                v = RGB_LEVEL_MAX;
-            BG_PLTT[1] = RGB(v, v, v);
+            level = tick - 8;
+            if (level > RGB_LEVEL_MAX)
+                level = RGB_LEVEL_MAX;
+            BG_PLTT[1] = RGB(level, level, level);
         }
 
-        if (frame == 51)
+        if (tick == 51)
         {
             btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET, state->sheet, 1, 0);
             for (i = 1; i != SHEET_PALETTE_COLORS; i++)
             {
-                Sint32 v;
+                Sint32 level;
 
-                v = i / 2;
-                // DEAD: v is never below 0; the ROM keeps the test.
-                if (v < 0)
-                    v = 0;
-                BG_PLTT[i] = RGB(v, v / 2, v);
+                level = i / 2;
+                // DEAD: level is never below 0; the ROM keeps the test.
+                if (level < 0)
+                    level = 0;
+                BG_PLTT[i] = RGB(level, level / 2, level);
             }
             REG_BLDCNT = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
             for (i = 0; i != SHATTERING_OPENING_FLASHES; i++)
@@ -661,12 +661,12 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
         }
 
         // Flashes float up and fade.
-        if (frame > 52)
+        if (tick > 52)
         {
             for (i = 0; i != SHATTERING_OPENING_FLASHES; i++)
             {
                 piece = &state->particles[i];
-                if (frame >= i / 4 + 52 && piece->variant < SHATTERING_OPENING_FLASH_TICKS)
+                if (tick >= i / 4 + 52 && piece->variant < SHATTERING_OPENING_FLASH_TICKS)
                 {
                     Sint32 picture;
 
@@ -716,11 +716,11 @@ typedef struct PLUNGE_STREAK
 {
     Sint32 head;          // the head's distance from the centre
     Sint32 tail;          // the tail's distance; both close in 4 a tick
-    Sint32 unusedZ;       // the Particle's z, which the streaks leave alone
+    Sint32 unusedZ;       // the PARTICLE's z, which the streaks leave alone
     Sint32 pitch;         // the axis's turn, a random 16-bit angle
     Sint32 yaw;           // the axis's turn, a random 16-bit angle
     Sint32 roll;          // the axis's turn, a random 16-bit angle
-    Sint32 unusedVariant; // the Particle's variant, which the streaks leave alone
+    Sint32 unusedVariant; // the PARTICLE's variant, which the streaks leave alone
 } PLUNGE_STREAK;
 
 // CyanSparkSheet: five small sparks, then the burst's pictures.
@@ -742,7 +742,7 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
     BLITTER_PAIR         draw;
     Uint8               *sheet;
     void                *palette;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
 
     state       = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof *state);
@@ -790,28 +790,28 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     sySoundPlayStub(SE_SPIN);
 
-    for (frame = 0; frame != ELEMENT_BURST_TICKS; frame++)
+    for (tick = 0; tick != ELEMENT_BURST_TICKS; tick++)
     {
         btProjectionScaledUnit(args->user, &ground);
         REG_BG2X = (CANVAS_SIZE / 2 - ground.x) << 8;
-        if (frame > 49)
-            REG_BLDALPHA = EFFECT_BLEND_CANVAS(112 - frame * 2);
-        if (frame == 26)
+        if (tick > 49)
+            REG_BLDALPHA = EFFECT_BLEND_CANVAS(112 - tick * 2);
+        if (tick == 26)
         {
             sySoundPlayStub(SE_POWER_UP);
             btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 20);
         }
-        if (frame >= 28 && frame <= 48)
+        if (tick >= 28 && tick <= 48)
             draw[0](canvas,
-                    state->sheet + (frame - 28) / 3 * PICTURE_BYTES(ELEMENT_BURST_BURST)
+                    state->sheet + (tick - 28) / 3 * PICTURE_BYTES(ELEMENT_BURST_BURST)
                         + ELEMENT_BURST_BURST,
                     40,
                     ground.y - 24,
                     ELEMENT_BURST_BURST_WIDTH,
                     ELEMENT_BURST_BURST_HEIGHT);
-        if (frame >= 0 && frame <= 14)
+        if (tick >= 0 && tick <= 14)
         {
-            Sint32 picture = frame / 3 % 5;
+            Sint32 picture = tick / 3 % 5;
 
             for (i = 0; i != 4; i++)
             {
@@ -828,7 +828,7 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
         }
-        if (frame >= 0)
+        if (tick >= 0)
         {
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
@@ -866,26 +866,26 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
 void btEffectDrawStreaks(void)
 {
     BATTLE_EFFECT_STATE *state = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
     PLUNGE_STREAK       *streak;
     VECTOR3              point;
     SCREEN_POINT         head;
     SCREEN_POINT         tail;
 
-    frame = (state->frame)++;
-    if (frame == 0)
+    tick = (state->frame)++;
+    if (tick == 0)
     {
         for (i = 0; i != STREAK_SEEDS; i++)
         {
-            PLUNGE_STREAK *seed = &((PLUNGE_STREAK *)RamMapGridMetatileBuffer)[i];
-            Sint32         r    = syRandom() & 15;
+            PLUNGE_STREAK *seed   = &((PLUNGE_STREAK *)RamMapGridMetatileBuffer)[i];
+            Sint32         spread = syRandom() & 15;
 
-            seed->head          = r + STREAK_START_DISTANCE;
-            seed->tail          = r + STREAK_START_DISTANCE - STREAK_LENGTH;
-            seed->pitch         = syRandom() & TRIG_ANGLE_MASK;
-            seed->yaw           = syRandom() & TRIG_ANGLE_MASK;
-            seed->roll          = syRandom() & TRIG_ANGLE_MASK;
+            seed->head            = spread + STREAK_START_DISTANCE;
+            seed->tail            = spread + STREAK_START_DISTANCE - STREAK_LENGTH;
+            seed->pitch           = syRandom() & TRIG_ANGLE_MASK;
+            seed->yaw             = syRandom() & TRIG_ANGLE_MASK;
+            seed->roll            = syRandom() & TRIG_ANGLE_MASK;
         }
     }
     point.y = 0;
@@ -893,7 +893,7 @@ void btEffectDrawStreaks(void)
     for (i = 0; i != STREAKS; i++)
     {
         streak = &((PLUNGE_STREAK *)RamMapGridMetatileBuffer)[i];
-        if (frame > i / 4 && streak->head > 0)
+        if (tick > i / 4 && streak->head > 0)
         {
             Sint32 fade;
 

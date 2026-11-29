@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_BLITTER_H
 #define ALCHEMY_BLITTER_H
 
-// The battle effect argument and the rectangle-drawing functions battle effects call.
+// How battle effects draw a picture onto their canvas: the blitter btEffectBuildBlitter builds, the
+// edges it clips at, how it mirrors and how its pixels combine with the canvas's.
 
 #include "edition.h"
 #include "types.h"

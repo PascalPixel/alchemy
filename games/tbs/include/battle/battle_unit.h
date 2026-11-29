@@ -11,7 +11,7 @@
 // list entry.
 enum
 {
-    ABILITY_DEFINITION_SIZE = 16, // bytes in a ABILITY_DEFINITION
+    ABILITY_DEFINITION_SIZE = 16, // bytes in an ABILITY_DEFINITION
     // Bytes in a UNIT, which the code clears and copies whole.
     BATTLE_UNIT_SIZE        = 332,
     // PSYNERGY_ENTRY.encodedAction's action id
@@ -186,12 +186,13 @@ typedef enum ABILITY_TARGET
     // Search and Flee have it.
     ABILITY_TARGET_ONE    = 0,
     ABILITY_TARGET_FOES   = 1,
-    ABILITY_TARGET_ALLIES = 2, // the user's side, the user included
-                               // Unused: no ability has it. An enemy that draws it aims at itself
-                               // and picks again (btAIChooseAction); the party's cursor and
-                               // btActionRunSetTargets take it as ABILITY_TARGET_FOES.
+    // the user's side, the user included
+    ABILITY_TARGET_ALLIES = 2,
+    // Unused: no ability has it. An enemy that draws it aims at itself and picks again
+    // (btAIChooseAction); the party's cursor and btActionRunSetTargets take it as
+    // ABILITY_TARGET_FOES.
     ABILITY_TARGET_UNUSED = 3,
-    ABILITY_TARGET_SELF   = 4  // the user alone, whatever the range
+    ABILITY_TARGET_SELF   = 4 // the user alone, whatever the range
 } ABILITY_TARGET;
 
 // UNIT.curse bits, the curse.
@@ -208,17 +209,16 @@ typedef enum CURSE_FLAG
 // effect, range, PP cost and power.
 typedef struct ABILITY_DEFINITION
 {
-    Uint8 targetMode; // ABILITY_TARGET
+    Uint8  targetMode; // ABILITY_TARGET
     // bits: 7 usable in battle | 6 usable in the field | 5..4 clear in every row | 3..0 ability
     // kind (ABILITY_FORMULA_MASK).
-    Uint8 flags;
-    Uint8 element;              // ELEMENT
-    Uint8 effect;               // ABILITY_EFFECT
-    Uint8 icon;                 // the icon the menus draw
-    Uint8 reservedAfterIcon[3]; // 0 in every row
-    Uint8
-        // the aimed unit and range - 1 either side, or ABILITY_RANGE_ALL
-           range;
+    Uint8  flags;
+    Uint8  element;              // ELEMENT
+    Uint8  effect;               // ABILITY_EFFECT
+    Uint8  icon;                 // the icon the menus draw
+    Uint8  reservedAfterIcon[3]; // 0 in every row
+    // the aimed unit and range - 1 either side, or ABILITY_RANGE_ALL
+    Uint8  range;
     Uint8  ppCost; // PP the ability costs
     // The ability's power, as its ability kind reads it: for damage, about what the aimed target
     // loses when the user's Power in the element equals the target's Resist (a summon adds to it,
@@ -330,7 +330,7 @@ typedef struct UNIT
     // Actions a turn before equipment: the low four bits are read. An enemy's comes from its
     // definition's actionCount; a level up sets a character's to 1.
     Uint8                baseActionCount;
-    // HP regained each turn before equipment; 0 for a * character
+    // HP regained each turn before equipment; a level up sets a character's to 0
     Uint8                baseHpRegen;
     // PP regained each turn before equipment and lighthouses
     Uint8                basePpRegen;
@@ -372,10 +372,10 @@ typedef struct UNIT
     Uint32               djinnSet[ELEMENT_COUNT];
     // the Djinn held in each element, at most 10
     Uint8                djinnHeldCounts[ELEMENT_COUNT];
-    Uint8                djinnSetCounts[ELEMENT_COUNT]; // the Djinn set in each element; the
-    // class's element levels are read from these Copied from the enemy's definition, where it is 0
-    // in every row. During a battle the enemy's action choice keeps its place in its action list
-    // here (btAIChooseAction).
+    // the Djinn set in each element; the class's element levels are read from these
+    Uint8                djinnSetCounts[ELEMENT_COUNT];
+    // Copied from the enemy's definition, where it is 0 in every row. During a battle the enemy's
+    // action choice keeps its place in its action list here (btAIChooseAction).
     BATTLE_AI_STATE      aiState;
     Uint32               experience; // a character's experience points
     // Who the unit is: a character's id (ISAAC to PIERS, below 8) or an enemy's id

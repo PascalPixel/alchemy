@@ -7,12 +7,10 @@
 
 // What the save functions return when they fail, after showing the message.
 #define SAVE_ERROR_READ          -2 // a part could not be read
-// Writing failed. "Failed to save." (or "Failed to erase.")
-#define SAVE_ERROR_WRITE         -3
-#define SAVE_ERROR_ERASE         -4 // erasing failed. "Failed to erase."
+#define SAVE_ERROR_WRITE         -3 // writing failed: "Failed to save." (or "Failed to erase.")
+#define SAVE_ERROR_ERASE         -4 // erasing failed: "Failed to erase."
 #define SAVE_ERROR_NO_FILE       -5 // no empty file to copy into
-// No backup memory. "Unable to detect backup memory."
-#define SAVE_ERROR_NO_MEMORY     -9
+#define SAVE_ERROR_NO_MEMORY     -9 // no backup memory: "Unable to detect backup memory."
 
 // The play time shown stops at PLAY_TIME_HOURS_MAX hours and 59 minutes.
 #define PLAY_TIME_HOURS_MAX      999
@@ -153,7 +151,7 @@ Sint32 mnSaveWritePartMasked(Sint32 partId, void *buf)
 
     IRQ_LOCK(ime);
     ie = REG_IE;
-    syIOWrite16(0, &REG_IE);
+    IO_WRITE16(0, &REG_IE);
     DMA_STOP(0);
     DMA_STOP(1);
     DMA_STOP(2);
@@ -179,7 +177,7 @@ Sint32 mnSaveDeletePartMasked(Sint32 partId)
 
     IRQ_LOCK(ime);
     ie = REG_IE;
-    syIOWrite16(0, &REG_IE);
+    IO_WRITE16(0, &REG_IE);
     DMA_STOP(0);
     DMA_STOP(1);
     DMA_STOP(2);
@@ -403,7 +401,7 @@ Sint32 mnSaveBuildFileSummary(void)
     // A second copy of the play time, at the start of SceneLocalState.
     *(Uint32 *)SceneLocalState      = PlayTimeTicks;
     MainRoutineStateWork.idleSleepEnabled = IdleSleepEnabled;
-    leader                                = syUnitGet(MainRoutineStateWork.leaderActorId);
+    leader                                = gmUnitGet(MainRoutineStateWork.leaderActorId);
     dest                                  = summary->name;
     src                                   = leader->name;
     for (i = 0; i < (Sint32)sizeof(summary->name); i++)
@@ -443,7 +441,7 @@ Sint32 mnSaveBuildFileSummary(void)
         n       = BUP_CHECKSUM_WORDS / 4;
         i       = 0;
         n     <<= 2;
-        syIOWrite32(ticks, &summary->buildStamp);
+        IO_WRITE32(ticks, &summary->buildStamp);
         goto test;
         do
         {
@@ -801,7 +799,7 @@ void mnFileListUpdatePulse(void)
     FIXED            sine;
     Sint32           i;
 
-    frameCount = (Sint32 *)&FrameCount;
+    frameCount = (Sint32 *)&IntCount;
     palette    = (volatile Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 8);
     for (i = 0; i <= 3; i++)
     {
@@ -824,7 +822,7 @@ void mnFileListUpdatePulse(void)
             red          += FILE_LIST_GLOW_RED;
             green        += FILE_LIST_GLOW_GREEN;
             colour       += FILE_LIST_GLOW_BLUE;
-            syIOWrite16(RGB(red, green, colour), palette++);
+            IO_WRITE16(RGB(red, green, colour), palette++);
         }
     }
 }

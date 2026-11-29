@@ -1,11 +1,6 @@
-// A whole battle, btRun, its tutorial helpers, and the lists of the units in it. Part of battle.c.
 
-#include "window/stubs.h"
-#include "battle_effect/stubs.h"
-#include "menu/djinn_menu.h"
-#include "sound/sound_driver_symbols.h"
 
-// The six enemy units, which syUnitGet reads for unit ids 128 to 133 while the battle lasts (heap
+// The six enemy units, which gmUnitGet reads for unit ids 128 to 133 while the battle lasts (heap
 // slot HEAP_SLOT_ENEMY_UNITS).
 #define ENEMY_UNITS_SIZE           (ENEMY_BATTLE_SIZE * BATTLE_UNIT_SIZE)
 
@@ -520,7 +515,7 @@ Sint32 btPartyPrepareMembers(Uint16 *owners)
 
         if (owners != 0)
             *owners++ = owner;
-        syUnitGet(owner)->side = BATTLE_SIDE_PARTY;
+        gmUnitGet(owner)->side = BATTLE_SIDE_PARTY;
     }
 
     if (owners != 0)
@@ -549,7 +544,7 @@ Sint32 btPartyPrepareReserveOwners(Uint16 *owners)
 
         if (owners != 0)
             *owners++ = owner;
-        syUnitGet(owner)->side = BATTLE_SIDE_PARTY;
+        gmUnitGet(owner)->side = BATTLE_SIDE_PARTY;
     }
 
     if (owners != 0)
@@ -578,7 +573,7 @@ Sint32 btEnemyList(Sint16 *unitIds)
         limit += FIRST_ENEMY_UNIT;
         for (; id < limit; id++)
         {
-            if (syUnitGet(id)->side != BATTLE_SIDE_NONE)
+            if (gmUnitGet(id)->side != BATTLE_SIDE_NONE)
             {
                 *output = id;
                 listed++;
@@ -625,7 +620,7 @@ Sint32 btUnitListLiving(Sint32 sideMask, Uint16 *unitIds)
             {
                 unitId  = *member;
                 member += 1;
-                hp      = syUnitGet(unitId)->hp;
+                hp      = gmUnitGet(unitId)->hp;
                 if (hp > 0)
                 {
                     if (output != NULL)
@@ -648,7 +643,7 @@ Sint32 btUnitListLiving(Sint32 sideMask, Uint16 *unitIds)
         {
             for (; remaining < enemyLimit; remaining += 1)
             {
-                unit = syUnitGet(remaining);
+                unit = gmUnitGet(remaining);
                 if (unit->side != BATTLE_SIDE_NONE && unit->hp > 0)
                 {
                     if (output != NULL)
@@ -704,7 +699,7 @@ Sint32 btUnitListLivingWithReserve(Sint32 sideMask, Uint16 *unitIds)
             {
                 unitId  = *member;
                 member += 1;
-                hp      = syUnitGet(unitId)->hp;
+                hp      = gmUnitGet(unitId)->hp;
                 if (hp > 0)
                 {
                     if (output != NULL)
@@ -726,7 +721,7 @@ Sint32 btUnitListLivingWithReserve(Sint32 sideMask, Uint16 *unitIds)
         {
             for (; remaining < enemyLimit; remaining += 1)
             {
-                unit = syUnitGet(remaining);
+                unit = gmUnitGet(remaining);
                 if (unit->side != BATTLE_SIDE_NONE && unit->hp > 0)
                 {
                     if (output != NULL)
@@ -798,7 +793,7 @@ Sint32 btUnitListLivingIds(Sint32 sideMask, Uint16 *unitIds)
         for (i = 0; battle->partyUnits[i] != BATTLE_UNIT_LIST_END; i++)
         {
             if (battle->partyUnits[i] != BATTLE_UNIT_REMOVED
-                && syUnitGet(battle->partyUnits[i])->hp != 0)
+                && gmUnitGet(battle->partyUnits[i])->hp != 0)
             {
                 if (unitIds != NULL)
                     *unitIds++ = battle->partyUnits[i];
@@ -811,7 +806,7 @@ Sint32 btUnitListLivingIds(Sint32 sideMask, Uint16 *unitIds)
         for (i = 0; battle->enemyIds[i] != BATTLE_UNIT_LIST_END; i++)
         {
             if (battle->enemyIds[i] != BATTLE_UNIT_REMOVED
-                && syUnitGet(battle->enemyIds[i])->hp != 0)
+                && gmUnitGet(battle->enemyIds[i])->hp != 0)
             {
                 if (unitIds != NULL)
                     *unitIds++ = battle->enemyIds[i];

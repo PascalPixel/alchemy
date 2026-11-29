@@ -27,7 +27,7 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/pushed_actor.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
 
@@ -218,15 +218,13 @@ typedef enum BILIBIN_METATILE_BEHAVIOR
 typedef enum BILIBIN_SPARE_METATILE
 {
     SPARE_METATILE_ROW              = 0,
-    // Bilibin's: the exit down into the Treasury
-    VILLAGE_HOLE_METATILE_COLUMN    = 0,
+    VILLAGE_HOLE_METATILE_COLUMN    = 0, // Bilibin's: the exit down into the Treasury
     VILLAGE_WALL_METATILE_COLUMN    = 1,
     TREASURY_ALCOVE_METATILE_COLUMN = 0, // the empty alcove's
     TREASURY_FOOT_METATILE_COLUMN   = 1, // the empty walkway foot's
     TREASURY_WALL_METATILE_COLUMN   = 2,
     BARRICADE_WALL_METATILE_COLUMN  = 0,
-    // METATILE_BEHAVIOR_BILIBIN_BARRICADE_CRATES_PUSH
-    BARRICADE_PUSH_METATILE_COLUMN  = 1
+    BARRICADE_PUSH_METATILE_COLUMN  = 1  // METATILE_BEHAVIOR_BILIBIN_BARRICADE_CRATES_PUSH
 } BILIBIN_SPARE_METATILE;
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -636,13 +634,13 @@ static void scBilibinJillGivesHardNut(void)
     fdActorSetAnimation(ACTOR_GANG_MEMBER_WEST, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_JILL, ANIM_NOD);
     // From now on the three turn to face the leader wherever he goes.
-    syFieldActorWatchAndStartScript(ACTOR_GANG_MEMBER_EAST,
+    scFieldActorWatchAndStartScript(ACTOR_GANG_MEMBER_EAST,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                     BilibinFaceLeaderScript);
-    syFieldActorWatchAndStartScript(ACTOR_GANG_MEMBER_WEST,
+    scFieldActorWatchAndStartScript(ACTOR_GANG_MEMBER_WEST,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                     BilibinFaceLeaderScript);
-    syFieldActorWatchAndStartScript(
+    scFieldActorWatchAndStartScript(
         ACTOR_JILL, ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER, BilibinFaceLeaderScript);
     gmFlagSet(FLAG_BILIBIN_JILL_GIFT_RECEIVED);
     fdScriptEnd();
@@ -923,7 +921,7 @@ static void scBilibinPushStatueOrCrates(void)
     {
         pushed->layer = 2;
         fdActorStepFrom(&dest, pushed, PushedActorDirectionSteps[direction]);
-        if (syFieldActorCheckMovementCollision(pushed, &dest) <= 0)
+        if (scFieldActorCheckMovementCollision(pushed, &dest) <= 0)
         {
             // The leader leans on it, then both move together.
             fdActorSelectAnimation(leader, ANIM_PUSH);
@@ -931,10 +929,10 @@ static void scBilibinPushStatueOrCrates(void)
             sySoundPlay(SE_PUSH);
             pushed->speedLimit   = toFIXED(1) / 5;
             pushed->acceleration = toFIXED(1) / 5;
-            syFieldActorSetMoveTargetFX(pushed, dest.x, dest.y, dest.z);
+            scFieldActorSetMoveTargetFX(pushed, dest.x, dest.y, dest.z);
             leader->speedLimit   = toFIXED(1) / 5;
             leader->acceleration = toFIXED(1) / 5;
-            syFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
+            scFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
             fdActorWaitForMove(pushed);
             pushed->x.fixed   = dest.x;
             pushed->z.fixed   = dest.z;
@@ -982,7 +980,7 @@ static void scBilibinSpawnRipple(ACTOR *actor)
     ACTOR *effect;
     SPR   *sprite;
 
-    effect = syFieldActorCreate(SPRITE_RIPPLE, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    effect = scFieldActorCreate(SPRITE_RIPPLE, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     if (effect == NULL)
         return;
 

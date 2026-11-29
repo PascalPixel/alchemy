@@ -174,7 +174,6 @@ Sint32 mnDjinnMenuRun(void)
         Sint32 column;                                                                             \
         Sint32 found;                                                                              \
         Uint8  entry;                                                                              \
-                                                                                                   \
         column = (Uint16)((Uint32)(menu)->selection[1] % DJINN_LIST_ROWS);                         \
         found  = 0;                                                                                \
         entry  = (menu)->pairEntries[0];                                                           \
@@ -195,18 +194,21 @@ typedef enum DJINN_MENU_STEP
     // After a chooser: a negative result closes the screen, any other goes back to choosing a
     // Djinni.
     DJINN_STEP_HANDLE_RESULT      = 0,
-    DJINN_STEP_RESERVED           = 1, // nothing sets it
+    // Nothing sets it.
+    DJINN_STEP_RESERVED           = 1,
     DJINN_STEP_SELECT_DJINN       = 2,
-    DJINN_STEP_SELECT_ACTION      = 3, // what to do with the chosen Djinni
-                                  // After a second choice: back to the Djinn, or on to a trade's
-                                  // second Djinni or a gift's confirmation.
+    // What to do with the chosen Djinni.
+    DJINN_STEP_SELECT_ACTION      = 3,
+    // After a second choice: back to the Djinn, or on to a trade's second Djinni or a gift's
+    // confirmation.
     DJINN_STEP_HANDLE_PAIR_RESULT = 4,
     DJINN_STEP_CONFIRM_SET        = 5,
     DJINN_STEP_CONFIRM_STANDBY    = 6,
     DJINN_STEP_CONFIRM_GIVE       = 7,
-    DJINN_STEP_SELECT_SECOND      = 8, // the other Djinni of a trade
+    // The other Djinni of a trade.
+    DJINN_STEP_SELECT_SECOND      = 8,
     DJINN_STEP_CONFIRM_TRADE      = 9,
-    // the status of the chosen column's party member
+    // The status of the chosen column's party member.
     DJINN_STEP_SHOW_STATUS        = 10,
     DJINN_STEP_APPLY_SET          = 11,
     DJINN_STEP_APPLY_STANDBY      = 12,

@@ -11,26 +11,21 @@ void btObjectReset(BATTLE_OBJECT *battleObject, Sint32 keep)
 {
     MOTION_OBJECT *object;
     Sint32         facingAngle;
-
+    FIXED          centre;
     if (battleObject->object == 0)
         object = (MOTION_OBJECT *)fdActorCreateStub(
             ACTOR_CREATE_KIND(BATTLE_OBJECT_ACTOR_KIND), 0, 0, 0);
     else
         object = battleObject->object;
-    // FAKEMATCH(dead): a once-only block placing centre's declaration; as centre declared with the
-    // routine's locals.
+    centre               = 0;
+    battleObject->scale  = toFIXED(9) / 10;
+    battleObject->object = object;
+    if (keep == 0)
     {
-        FIXED centre         = 0;
-
-        battleObject->scale  = toFIXED(9) / 10;
-        battleObject->object = object;
-        if (keep == 0)
-        {
-            battleObject->anchorZ = centre;
-            battleObject->anchorX = centre;
-            object->x             = battleObject->anchorX;
-            object->z             = battleObject->anchorZ;
-        }
+        battleObject->anchorZ = centre;
+        battleObject->anchorX = centre;
+        object->x             = battleObject->anchorX;
+        object->z             = battleObject->anchorZ;
     }
     battleObject->palette           = 0;
     battleObject->resource          = 0;
@@ -68,7 +63,7 @@ void btObjectMake(BATTLE_OBJECT *battleObject, Sint32 unitId, Sint32 x, Sint32 y
     fixedX  = toFIXED(x);
     fixedZ  = toFIXED(y);
     object  = fdActorCreateStub(ACTOR_CREATE_KIND(BATTLE_OBJECT_ACTOR_KIND), fixedX, 0, fixedZ);
-    unit    = syUnitGet(unitId);
+    unit    = gmUnitGet(unitId);
     palette = 0;
     registeredSprite = btEnemySpriteLoadIntoSlots(unitId);
 
@@ -342,7 +337,7 @@ void btPlacementLayoutEnemies(Uint16 *actorIds,
             spacing = ENEMY_SPACING_EMPTY;
             if (!IS_PLACEHOLDER_ID(actorIds[index]))
             {
-                actor = syUnitGet(actorIds[index]);
+                actor = gmUnitGet(actorIds[index]);
                 spacing =
                     btSpriteIsSmall(actor->enemyId) ? ENEMY_SPACING_SMALL : ENEMY_SPACING_LARGE;
                 enemy = actor->enemyId;
@@ -361,7 +356,7 @@ void btPlacementLayoutEnemies(Uint16 *actorIds,
         spacing            = ENEMY_SPACING_EMPTY;
         if (!IS_PLACEHOLDER_ID(actorIds[index]))
         {
-            UNIT *actor = syUnitGet(actorIds[index]);
+            UNIT *actor = gmUnitGet(actorIds[index]);
 
             spacing = btSpriteIsSmall(actor->enemyId) ? ENEMY_SPACING_SMALL : ENEMY_SPACING_LARGE;
         }
@@ -378,7 +373,7 @@ Sint32 btEnemyGetFreeUnitId(void)
     for (enemySlot = 0; enemySlot < ENEMY_BATTLE_SIZE; enemySlot++)
     {
         unitId = enemySlot + FIRST_ENEMY_UNIT;
-        if (syUnitGet(unitId)->side == BATTLE_SIDE_NONE)
+        if (gmUnitGet(unitId)->side == BATTLE_SIDE_NONE)
             break;
     }
     if (enemySlot == ENEMY_BATTLE_SIZE)

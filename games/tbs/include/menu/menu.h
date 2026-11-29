@@ -6,31 +6,30 @@
 #include "fixed_math.h"
 #include "types.h"
 #include "edition.h"
-#include "stubs.h"
 #include "system/globals.h"
 
 // The Status screen highlight's width in tiles on each status row: Down, Poison, Venom, Curse and
 // Haunt.
-extern Uint8 StatusScreenCursorWidths[];
+extern Uint8       StatusScreenCursorWidths[];
 // The item menu's four sort orders (LIST_SORT), each a list of LIST_ORDER_ bytes.
-extern Uint8 MenuListOrderItemsFirst[];
-extern Uint8 MenuListOrderEquippedThenItems[];
-extern Uint8 MenuListOrderEquippedThenEquipment[];
-extern Uint8 MenuListOrderEquipmentFirst[];
+extern Uint8       MenuListOrderItemsFirst[];
+extern Uint8       MenuListOrderEquippedThenItems[];
+extern Uint8       MenuListOrderEquippedThenEquipment[];
+extern Uint8       MenuListOrderEquipmentFirst[];
 // `-`, before a stat change that is not a gain (mnItemMenuDrawStat).
-extern Uint8 MenuMinusSignString;
+extern Uint8       MenuMinusSignString;
 // `+`, before a stat gain.
-extern Uint8 MenuPlusSignString;
+extern Uint8       MenuPlusSignString;
 // The field menu's command by icon position plus one, a row of 6 with the Djinn icon and one
 // without: 1 Psynergy, 2 Djinn, 3 Item, 4 Status (mnFieldMenuSelectCommand).
-extern Sint8 FieldMenuCommandByPosition[];
+extern Sint8       FieldMenuCommandByPosition[];
 // The inverse: each command's icon position plus one, in the same two rows.
-extern Sint8 FieldMenuPositionByCommand[];
+extern Sint8       FieldMenuPositionByCommand[];
 // The price digits 0 to 9, 32 bytes each (digits.4bpp), copied into a price sprite's tiles
 // (mnShopDrawPriceDigit).
-extern Uint8 ShopGlyphBytes[];
+extern Uint8       ShopGlyphBytes[];
 // The level label of a save summary: `L`; `Nv.` in Spanish, `Niv` in French.
-extern Uint8 StatusScreenLevelLetterString[];
+extern const Uint8 StatusScreenLevelLetterString[];
 
 struct SPR;
 struct ACTOR_SYSTEM_STATE;
@@ -478,5 +477,19 @@ extern const Uint8 StatusPanelHpString[];
 extern const Uint8 StatusPanelPpString[];
 // The slash between a current and maximum figure on the status panel, outside Japan.
 extern const Uint8 StatusPanelSlashString[];
+
+// The title module's functions in the order of its stub table (src/menu/title_stubs.s).
+Sint32             mnTitleShowTitleScreen(Sint32 prompt);
+
+// Unused: an empty entry of the title's stub table, after mnTitleShowTitleScreen's.
+void               mnTitleAfterIntroNoOperation(void);
+
+// Unused: an empty entry of the title's stub table, before the logos.
+void               mnTitleBeforeLogosNoOperation(void);
+Sint32             mnTitleShowPublisherLogo(Sint32 fadeOut);
+Sint32             mnTitleShowCamelotLogo(void);
+
+// The credits module's entry point (src/menu/credits_stubs.s).
+Sint32             mnCreditsRun(void);
 
 #endif

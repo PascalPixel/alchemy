@@ -115,7 +115,6 @@ void mnTextMeasureMessage(Sint32 msg, Sint32 *x, Sint32 *y)
     {                                                                                              \
         WIN_STATE *state;                                                                          \
         Sint32     entry;                                                                          \
-                                                                                                   \
         state = WINDOW_STATE;                                                                      \
         entry = mnMessageDecode(msg, 0);                                                           \
         if (state->textBuf[entry] == 0)                                                            \

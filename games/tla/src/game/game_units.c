@@ -18,7 +18,7 @@ void gmRestartQuest(void)
 DJINN_RECOVERY_TABLE *gmDjinnGetRecoveryTable(Sint32 enemySide)
 {
     if (enemySide != 0)
-        return (DJINN_RECOVERY_TABLE *)syUnitGet(FIRST_ENEMY_UNIT + 3);
+        return (DJINN_RECOVERY_TABLE *)gmUnitGet(FIRST_ENEMY_UNIT + 3);
     return (DJINN_RECOVERY_TABLE *)&MainRoutineStateWork.summonMask;
 }
 
@@ -32,7 +32,7 @@ Uint32 gmPartyGetAverageLevel(void)
     if (partySize == 0)
         return 0;
     for (i = 0; i < partySize; i++)
-        totalLevels += syUnitGet(MainRoutineStateWork.party[i])->level;
+        totalLevels += gmUnitGet(MainRoutineStateWork.party[i])->level;
     totalLevels /= partySize;
     return totalLevels;
 }
@@ -97,7 +97,7 @@ void gmUnitCalculate(Sint32 unitId)
 
     // Start with the unit's base stats and elemental power/resistance.
     stats              = syHeapAllocateEWRAM(sizeof(STAT_STATE));
-    unit               = syUnitGet(unitId);
+    unit               = gmUnitGet(unitId);
     stats->hp          = unit->baseHp;
     stats->pp          = unit->basePp;
     stats->attack      = unit->baseAttack;
@@ -385,7 +385,7 @@ void gmFlagRefreshLureCap(void)
     partySize = gmPartyCountMembers();
     for (member = 0; member < partySize; member++)
     {
-        UNIT  *unit = syUnitGet(MainRoutineStateWork.party[member]);
+        UNIT  *unit = gmUnitGet(MainRoutineStateWork.party[member]);
         Sint32 slot;
 
         for (slot = 0; slot < INVENTORY_SLOTS; slot++)
@@ -408,7 +408,7 @@ void gmFlagRefreshLureCap(void)
 // Returns the unit's PP over its maximum PP, in 16.16; 0 with no maximum.
 static __inline__ FIXED gmOwnerGetPpRatio(Sint32 owner)
 {
-    UNIT *unit = syUnitGet(owner);
+    UNIT *unit = gmUnitGet(owner);
 
     if (unit->ppMax <= 0)
         return 0;
@@ -427,7 +427,7 @@ FIXED gmPartyGetPpRatio(void)
         return 0;
     for (i = 0; i < count; i++)
     {
-        UNIT *unit  = syUnitGet(MainRoutineStateWork.party[i]);
+        UNIT *unit  = gmUnitGet(MainRoutineStateWork.party[i]);
 
         pp         += unit->pp;
         max        += unit->ppMax;
@@ -537,22 +537,6 @@ static __inline__ void gmWaitDMA(DMA_REGISTERS volatile *channel)
 #define SCENE_STATE_TABLE_COPY                                                                     \
     (SCENE_STATE_RANDOM_ROWS + SCENE_STATE_RANDOM_ROW_COUNT * SCENE_STATE_RANDOM_ROW_BYTES)
 
-#if !NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
-// The Japanese release's first two fills of a new game, through `zero`: MainRoutineStateWork and
-// the scene state. FAKEMATCH(wrapper): a Japanese-only inline layer round the first two fills.
-// * Its definition takes two constant-pool labels (MainRoutineStateWork and
-// * SceneLocalState) before the deferred functions are compiled, so the pool
-// * symbols of gmMainRoutineStateInitDefaults are numbered two higher, and
-// * reload_cse's lookup of 0x040000d4 meets the one syDMAXCopy left in r3: the
-// * wait's pointer becomes the ROM's copy of r3. The plain fills with
-// * gmWaitDMA(DMA3) rebuild 0x040000d4 (4 lines in tla-ja).
-static __inline__ void gmMainRoutineStateClearStates(volatile Sint32 *zero)
-{
-    DMA_FILL32_CELL(*zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
-    DMA_FILL32_CELL(*zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
-}
-#endif
-
 // Starts a new game's state: clears MainRoutineStateWork, the scene state and the snapshots, the
 // flags and the characters by DMA, builds the characters, sets the defaults (the button layout,
 // Felix and Jenna in the party, their first Psynergy, NEW_GAME_COINS, the message settings and the
@@ -564,12 +548,15 @@ void gmMainRoutineStateInitDefaults(void)
     Sint32          j;
 
     // Clear the state up to the characters, the scene state with its snapshots, and the flags.
-#if NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
+#if !NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
+    // FAKEMATCH(dead): empty test comparing GameFlagBytes and CharacterUnits to take two
+    // * constant-pool labels before the fills; as no test, 10 of 320 instructions differ in tla-ja.
+    if ((void *)GameFlagBytes == (void *)CharacterUnits)
+    {
+    }
+#endif
     DMA_FILL32_CELL(zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
-#else
-    gmMainRoutineStateClearStates(&zero);
-#endif
     gmWaitDMA(DMA3);
     DMA_FILL32_CELL(zero, 0, GameFlagBytes, 128 * 4);
     // A new game holds no saved actors.
@@ -699,7 +686,7 @@ void gmPartyRestoreHpPp(Sint32 cureConditions)
     partySize = gmPartyCountMembers();
     for (partyIndex = 0; partyIndex < partySize; partyIndex++)
     {
-        unit     = syUnitGet(MainRoutineStateWork.party[partyIndex]);
+        unit     = gmUnitGet(MainRoutineStateWork.party[partyIndex]);
 
         unit->hp = unit->hpMax;
         unit->pp = unit->ppMax;
@@ -752,7 +739,7 @@ void gmPartyRestorePpInLighthouse(void)
             continue;
         }
 
-        unit     = syUnitGet(unitId);
+        unit     = gmUnitGet(unitId);
         unit->pp = unit->ppMax;
         UNIT_UPDATE_GAUGES(unit);
     }
@@ -761,7 +748,7 @@ void gmPartyRestorePpInLighthouse(void)
 // Writes the element and index of unit's last Djinni and returns 0, or returns -1 when it has none.
 Sint32 gmUnitFindLastDjinn(Sint32 unit, Sint32 *elementOut, Sint32 *indexOut)
 {
-    Uint32 *sets    = syUnitGet(unit)->djinnHeld;
+    Uint32 *sets    = gmUnitGet(unit)->djinnHeld;
     Sint32  element = -1;
     Sint32  index   = -1;
     Sint32  i;
@@ -808,7 +795,7 @@ void gmPartyBalanceDjinn(void)
         for (i = 0; i < count; i++)
         {
             Sint32 owner = MainRoutineStateWork.party[i];
-            UNIT  *unit  = syUnitGet(owner);
+            UNIT  *unit  = gmUnitGet(owner);
             Uint8 *counts;
             Sint32 j;
 
@@ -911,7 +898,7 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
     j = MIA + 1;
     for (i = 0; i < (Sint32)j; i++)
     {
-        UNIT *unit = syUnitGet(i);
+        UNIT *unit = gmUnitGet(i);
 
         // The saved name is put aside and written back over the copy, so the unit takes The Broken
         // Seal's name either way.
@@ -958,7 +945,7 @@ void gmClearDataApply(Uint8 *save)
     count = PIERS + 1;
     for (i = 0; i < count; i++)
     {
-        UNIT *unit        = syUnitGet(i);
+        UNIT *unit        = gmUnitGet(i);
         UNIT *saved       = &units[i];
 
         unit->baseHp      = saved->baseHp;
@@ -1163,7 +1150,7 @@ void gmUnitRecalculateGauges(Sint32 unitId)
 {
     UNIT *unit;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     UNIT_UPDATE_GAUGES(unit);
 }
 
@@ -1188,7 +1175,6 @@ static inline Sint32 gmUnitClampGaugeValue(Sint32 value, Sint32 maximum)
     void name(UNIT *unit, Sint32 value)                                                            \
     {                                                                                              \
         Sint32 clamped;                                                                            \
-                                                                                                   \
         clamped     = gmUnitClampGaugeValue(value, unit->maximum);                                 \
         unit->field = clamped;                                                                     \
         UNIT_UPDATE_GAUGES(unit);                                                                  \
@@ -1202,12 +1188,11 @@ UNIT_DEFINE_SET(gmUnitSetPp, pp, ppMax)
 #define UNIT_DEFINE_ADD(type, name, field, maximum)                                                \
     type name(Sint32 unitId, Sint32 delta)                                                         \
     {                                                                                              \
-        UNIT  *unit    = syUnitGet(unitId);                                                        \
+        UNIT  *unit    = gmUnitGet(unitId);                                                        \
         Sint32 current = unit->field;                                                              \
         Sint32 limit   = unit->maximum;                                                            \
         Sint32 value   = current + delta;                                                          \
         Sint32 result;                                                                             \
-                                                                                                   \
         result      = gmUnitClampGaugeValue(value, limit);                                         \
         unit->field = result;                                                                      \
         gmUnitRecalculateGauges(unitId);                                                           \

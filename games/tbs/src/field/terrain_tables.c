@@ -2,7 +2,7 @@
 // raised or sunken square rounds off at its corners, and which of three heights each pixel takes,
 // split along two diagonals.
 
-#include "field/terrain_tables.h"
+#include "field/curve.h"
 
 // Which sample a TERRAIN_ROUNDED_SQUARE metatile takes at each pixel, by (row << 4) + column: the
 // second (1) inside a square whose corners are rounded off, the first (0) in the corners.

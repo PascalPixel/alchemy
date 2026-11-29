@@ -19,8 +19,10 @@
 // The stronger sway at an object (16.16 pixels): from SWAY_START up to STRONG_SWAY_PEAK, ramping
 // more slowly and holding longer.
 #define STRONG_SWAY_PEAK             toFIXED(12)
-#define STRONG_SWAY_RAMP             (toFIXED(1) / 10) // 0.1 pixels a tick
-#define SWAY_SHAKE                   toFIXED(4)        // sprites shake only past this
+// 0.1 pixels a tick.
+#define STRONG_SWAY_RAMP             (toFIXED(1) / 10)
+// Sprites shake only past this.
+#define SWAY_SHAKE                   toFIXED(4)
 #define STRONG_SWAY_HOLD_TICKS       40
 
 // The stages of a sway of the view (Tremor's and Grind's): it grows, holds, shrinks and settles,

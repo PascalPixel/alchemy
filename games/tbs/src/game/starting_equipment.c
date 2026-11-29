@@ -1,6 +1,6 @@
 // The characters a new game sets up with their starting equipment, class and level.
 
-#include "game/starting_equipment.h"
+#include "game/game.h"
 #include "game/character_ids.h"
 
 // The characters a new game sets up, ended by -1: the four who fight in this game, and Jenna, who

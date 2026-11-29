@@ -6,10 +6,9 @@
 #define HAIL_TICKS          64                        // ticks of Hail
 
 #define HAIL_CHIP_PICTURES  PICTURE_BYTES(WATER_WAVE) // the ice chips, after the wave
-// PortalSheet's portal.
-#define PORTAL_WIDTH        24
+#define PORTAL_WIDTH        24                        // PortalSheet's portal
 #define PORTAL_HEIGHT       48
-#define HAIL_DJINNI_PICTURE 26048 // the small Mercury Djinni
+#define HAIL_DJINNI_PICTURE 26048                     // the small Mercury Djinni
 
 // After a Mercury Djinni enters, ice chips burst out of the first target and waves of water rise
 // along the bottom of the screen.

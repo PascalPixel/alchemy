@@ -33,9 +33,12 @@ typedef struct TITLE_PALETTE_FADE
     Uint16 delta[TITLE_PALETTE_FADE_CHANNELS];
     // Two pages of RGB555 colours: one is built while the other is queued.
     Uint16 packed[2][PLTT_COLORS];
-    Uint8  page;     // the packed page queued this tick
-    Sint8  duration; // ticks; 0 when the colours are not moving
-    Uint8  step;     // ticks
+    // The packed page queued this tick.
+    Uint8  page;
+    // Ticks; 0 when the colours are not moving.
+    Sint8  duration;
+    // Ticks.
+    Uint8  step;
     Uint8  padding;
 } TITLE_PALETTE_FADE;
 
@@ -62,10 +65,14 @@ typedef struct PALETTE_FADE
     Uint16 delta[PALETTE_FADE_CHANNELS];
     // Two pages of RGB555 colours: one is built while the other is queued.
     Uint16 packed[2][2 * PALETTE_FADE_BG_COLORS];
-    Uint8  page;            // the packed page queued this tick
-    Sint8  duration;        // ticks; 0 when the colours are not moving
-    Sint8  step;            // ticks
-    Uint8  unusedAfterStep; // never read; two scenes set it to 1 with step
+    // The packed page queued this tick.
+    Uint8  page;
+    // Ticks; 0 when the colours are not moving.
+    Sint8  duration;
+    // Ticks.
+    Sint8  step;
+    // Never read; two scenes set it to 1 with step.
+    Uint8  unusedAfterStep;
 } PALETTE_FADE;
 
 STATIC_ASSERT(sizeof(PALETTE_FADE) == 10756);
@@ -118,7 +125,8 @@ typedef enum PALETTE_TINT
     PALETTE_TINT_CUSTOM = 0x200000,
     // The brightness R + G + B shared out in the proportions of the colour carried.
     PALETTE_TINT_BLEND  = 0x400000,
-    PALETTE_TINT_SPLIT  = 0x800000 // each colour unchanged
+    // Each colour unchanged.
+    PALETTE_TINT_SPLIT  = 0x800000
 } PALETTE_TINT;
 
 // The brightness 2R + 4G + B that PALETTE_TINT_GRAYSCALE and PALETTE_TINT_CUSTOM build, with each

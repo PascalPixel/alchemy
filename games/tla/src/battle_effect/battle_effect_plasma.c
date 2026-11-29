@@ -15,6 +15,7 @@
 
 // PlasmaColumns has seven pillars for each side.
 #define PLASMA_COLUMN_X(side, pillar) PlasmaColumns[(pillar) + (side) * 7]
+
 // Each Plasma variant's pair in PlasmaSparks: the sparks per pillar and the ticks of shake.
 #define PLASMA_SPARKS                 0 // sparks each lightning pillar throws
 #define PLASMA_SHAKE_TICKS            1 // ticks the screen shakes at each strike
@@ -199,18 +200,17 @@ void btEffectRunDynamite(BATTLE_EFFECT_PARM *args)
 
 // Each spark group variant's row of SparkGroupsShapes: sparks per burst, bursts, and from
 // SPARK_GROUPS_OFFSET each burst's offset across.
-#define SPARK_GROUPS_SPARKS       0  // sparks each burst throws
-#define SPARK_GROUPS_BURSTS       1  // bursts, SPARK_GROUPS_SPACING ticks apart
-#define SPARK_GROUPS_OFFSET       2  // burst i's offset across, at [2 + i]
+#define SPARK_GROUPS_SPARKS       0   // sparks each burst throws
+#define SPARK_GROUPS_BURSTS       1   // bursts, SPARK_GROUPS_SPACING ticks apart
+#define SPARK_GROUPS_OFFSET       2   // burst i's offset across, at [2 + i]
 
-#define SPARK_GROUPS_FLASHES      16 // flashes kept per burst
-#define SPARK_GROUPS_SPACING      8  // ticks between bursts
-#define SPARK_GROUPS_RING         12 // of which drawn as the ring
-#define SPARK_GROUPS_FLASH_DRAWN  18 // a flash is drawn over its final 18 ticks
-// A ring flash's ticks, a tick more for every second flash out.
-#define SPARK_GROUPS_FLASH_LIFE   25
-// The ground the sparks bounce off.
-#define SPARK_GROUPS_GROUND_Y     108
+#define SPARK_GROUPS_FLASHES      16  // flashes kept per burst
+#define SPARK_GROUPS_SPACING      8   // ticks between bursts
+#define SPARK_GROUPS_RING         12  // of which drawn as the ring
+#define SPARK_GROUPS_FLASH_DRAWN  18  // a flash is drawn over its final 18 ticks
+#define SPARK_GROUPS_FLASH_LIFE   25  // a ring flash's ticks, one more every second flash out
+#define SPARK_GROUPS_GROUND_Y     108 // the ground the sparks bounce off
+
 // Burst i is centred at the origin plus its offset less this, across the screen; when the party
 // casts, at the origin less its offset plus this.
 #define SPARK_GROUPS_CENTRE_SHIFT 28

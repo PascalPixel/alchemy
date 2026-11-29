@@ -34,7 +34,8 @@
 
 // The tables, in ROM order.
 #include "experience_table.c"
-#include "rare_item_counters.c"
+#include "rare_item_stock.c"
+#include "starting_equipment.c"
 #include "item_table.c"
 #include "ability_table.c"
 #include "enemy_table.c"

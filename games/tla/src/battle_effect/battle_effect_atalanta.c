@@ -66,11 +66,15 @@ typedef enum SLASH_SHEET_PICTURE
 #define ATALANTA_FLIGHT_LAST_TICK    209
 // The tick of the gathering the sky starts to darken.
 #define ATALANTA_DARKEN_TICK         48
-#define ATALANTA_FALL_TICKS          88 // ticks of the shafts' fall
+// Ticks of the shafts' fall.
+#define ATALANTA_FALL_TICKS          88
 
-#define ATALANTA_SHAFTS              16 // shafts of light that gather over the field
-#define ATALANTA_TRAIL_MOTES         24 // motes in each gathering shaft's trail
-#define ATALANTA_FALLING_SHAFTS      24 // shafts that rain down on the targets
+// Shafts of light that gather over the field.
+#define ATALANTA_SHAFTS              16
+// Motes in each gathering shaft's trail.
+#define ATALANTA_TRAIL_MOTES         24
+// Shafts that rain down on the targets.
+#define ATALANTA_FALLING_SHAFTS      24
 // The particles the falling shafts are set up in, more than fall.
 #define ATALANTA_FALLING_SHAFT_SLOTS 32
 

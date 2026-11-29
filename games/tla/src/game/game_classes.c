@@ -48,7 +48,7 @@ Sint32 gmUnitGetElementLevels(Sint32 enemyId, const Uint8 *src, Sint32 output[EL
 // gmUnitGetElementLevels counts), and 0 for `ELEMENT_NONE`.
 Sint32 gmUnitGetElementLevel(Sint32 unitId, Sint32 element)
 {
-    UNIT  *unit = syUnitGet(unitId);
+    UNIT  *unit = gmUnitGet(unitId);
     Sint32 levels[ELEMENT_COUNT];
     Sint32 result = 0;
 
@@ -75,7 +75,7 @@ Sint32 gmEnemyGetAttackElement(UNIT *unit)
 // character's from its element levels.
 void gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
 {
-    UNIT                            *unit = syUnitGet(unitId);
+    UNIT                            *unit = gmUnitGet(unitId);
     Uint32                           index;
     Sint32                           levels[ELEMENT_COUNT];
     Sint32                           i;
@@ -217,7 +217,7 @@ CLASS_DEFINITION *gmClassGetDefinition(Sint32 classId)
 // Psynergy list and its base elements.
 void gmUnitUpdateClass(Sint32 unitId)
 {
-    UNIT *unit    = syUnitGet(unitId);
+    UNIT *unit    = gmUnitGet(unitId);
 
     unit->classId = gmClassDetermine(
         unit->enemyId, unit->djinnHeld, gmInventoryGetEquippedItem(unit, ITEM_TYPE_CLASS_CHANGE));

@@ -1,7 +1,7 @@
 // The leader is thrown back by the flames that struck them: they take the fall damage, blink, and
 // are pushed metatile by metatile in the flames' direction, sliding over ice, until a wall, another
 // actor or a ledge stops them. Four Mars Lighthouse rooms keep a copy; each includes this file as
-// text after shared/party_take_fall_damage.h (FALL_DAMAGE) and after defining KNOCK_BACK, its name,
+// text after shared/party_take_fall_damage.c (FALL_DAMAGE) and after defining KNOCK_BACK, its name,
 // and the names its copy calls: KNOCK_BACK_TAKE_DAMAGE, KNOCK_BACK_BLINK, the update hook while
 // they are thrown, KNOCK_BACK_SET_ANIMATION, KNOCK_BACK_METATILE_ATTRIBUTE and
 // KNOCK_BACK_CHECK_COLLISION.
@@ -27,7 +27,7 @@ Sint32 KNOCK_BACK(void)
         actor = fdActorGet(main->leaderActorId);
         state = FLAME_THROWERS_STATE;
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         actor->update = KNOCK_BACK_BLINK;
         actor->facing = DEGtoANG(90);
         KNOCK_BACK_SET_ANIMATION(actor, ANIM_LEADER_SIT);
@@ -54,7 +54,7 @@ Sint32 KNOCK_BACK(void)
                         actor->velocityZ = 0;
                         break;
                     }
-                    syWait(1);
+                    sySynch(1);
                 }
                 break;
             }
@@ -95,7 +95,7 @@ Sint32 KNOCK_BACK(void)
                                &other->x.fixed, radius, (Sint32 *)&pos, other->radius - 2)
                                >= 0)
                     {
-                        syWait(1);
+                        sySynch(1);
                         goto done;
                     }
                 }
@@ -117,7 +117,7 @@ Sint32 KNOCK_BACK(void)
                     off = -toFIXED(1);
                 actor->z.fixed = z - off;
                 state->active  = 0;
-                syWait(1);
+                sySynch(1);
             }
         }
 #if KNOCK_BACK_STOPS_AT_ACTORS
@@ -129,7 +129,7 @@ Sint32 KNOCK_BACK(void)
     // UB: state is set only when renderMode is 0; otherwise the store goes through whatever its
     // register holds.
 #if FIX_UNINITIALIZED_READ
-    if (main->renderMode == 0)
+    if (main->movementMode == LEADER_MOVEMENT_WALK)
 #endif
         state->active = 0;
 }

@@ -1,8 +1,7 @@
 // Spire. Part of battle_effect.c.
 
 #define SPIRE_SHARDS     21 // shards per rock
-// Ticks a boulder falls before it lands and strikes the targets.
-#define SPIRE_FALL_TICKS 18
+#define SPIRE_FALL_TICKS 18 // Ticks a boulder falls before it lands and strikes the targets
 
 // Boulders drop along the row of targets, centred on it, and shatter into tumbling shards, hitting
 // every target as each lands.

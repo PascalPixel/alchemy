@@ -49,7 +49,7 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/pushed_actor.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "scene/tolbi_ship.h"
 #include "scene/walk_into_leader.h"
@@ -533,7 +533,7 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
             break;
         case KAJA_PACE_WALK_SOUTH:
             fdActorSelectAnimation(actor, ANIM_WALK);
-            syFieldActorSetMoveTarget(actor, 468, 32, 632);
+            scFieldActorSetMoveTarget(actor, 468, 32, 632);
             actor->sceneWord = 60;
             actor->userValue++;
             break;
@@ -560,7 +560,7 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
             break;
         case KAJA_PACE_WALK_BACK:
             fdActorSelectAnimation(actor, ANIM_WALK);
-            syFieldActorSetMoveTarget(actor, 480, 32, 600);
+            scFieldActorSetMoveTarget(actor, 480, 32, 600);
             actor->sceneWord = 60;
             actor->userValue++;
             if (captain->paused == 0)
@@ -1020,7 +1020,6 @@ static void scShipRoomsTalkToWaitingMuscleAdmirer(void)
     if (gmFlagGet(FLAG_TOLBI_SHIP_ROWER_CHOSEN) != 0)                                              \
     {                                                                                              \
         Sint32 rowerId = scShipRoomsGetChosenOarsman();                                            \
-                                                                                                   \
         fdScriptStart();                                                                           \
         scShipRoomsStepBesideLeader(rowerId);                                                      \
         fdScriptSetMessageId(chosenMessage);                                                       \
@@ -1397,7 +1396,7 @@ static Bool scShipRoomsIsSpotFree(Sint32 direction)
         point.y = actor->y.fixed;
         point.z = toFIXED(z);
 
-        if (syFieldActorCheckMovementCollision(actor, &point) != 0)
+        if (scFieldActorCheckMovementCollision(actor, &point) != 0)
         {
             return FALSE;
         }
@@ -1881,7 +1880,7 @@ static void scShipRoomsWatchWarriorsStormOff(void)
     scShipRoomsSay(guideSpeaker);
     fdActorRunRepeatedMotion(ACTOR_HOLD_SEAN, 1);
     // "When is "real soon"?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER(ACTOR_HOLD_SEAN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT), 0, 20);
     scShipRoomsTurn(ACTOR_HOLD_SECOND_GUIDE, FACING_EAST);
     seanSpeaker = SPEAKER(ACTOR_HOLD_SEAN, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT);
@@ -2080,7 +2079,7 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_OURANOS, 1);
     fdScriptWait(20);
     // "..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_QUARTERS_OURANOS, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_QUARTERS_OURANOS, 0, 40);
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_OURANOS, 2);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHEAST, 0);
     // "Dangerous sea... That's what you said, isn't it?"
@@ -2390,7 +2389,7 @@ static void scShipRoomsReturnLuckyAnchor(void)
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_SEAN, 1);
     scShipRoomsTurn(ACTOR_QUARTERS_SEAN, FACING_SOUTH_SOUTHEAST);
     // "Mmm, not just yet..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_QUARTERS_SEAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_QUARTERS_SEAN, 0, 20);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHWEST, 20);
     fdActorShowEmote(ACTOR_QUARTERS_OURANOS, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     // "Not yet? What's the problem this time?"
@@ -3507,7 +3506,7 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
     {
         fdScriptSetMessageId(MsgTolbiShipBack);
         // "Isaac, you're back."
-        syFieldScriptShowMessageThenWait(KAJA_ROWING_SPEAKER, 0, 40);
+        scFieldScriptShowMessageThenWait(KAJA_ROWING_SPEAKER, 0, 40);
         fdActorShowEmote(ACTOR_ROWING_KAJA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         // "Hey! Where's the replacement for our injured oarsman?"
         scShipRoomsSay(KAJA_ROWING_SPEAKER);
@@ -3543,7 +3542,7 @@ static ACTOR *scShipRoomsPlaceAnchorCharm(void)
     {
         return ShipRoomsAnchorCharm;
     }
-    actor              = syFieldActorCreate(SPRITE_BLANK, toFIXED(455), toFIXED(4), toFIXED(544));
+    actor              = scFieldActorCreate(SPRITE_BLANK, toFIXED(455), toFIXED(4), toFIXED(544));
     actor->motionFlags = set;
     actor->retainSpriteCache = 1;
     sprite                   = actor->sprite;

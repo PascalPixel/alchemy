@@ -601,7 +601,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-#include "shared/fallback_entrances.c"
+#include "shared/scene_entrances_default.c"
 
 SCENE_ENTRANCE GondowanPassageEntrances[] = {
     { GONDOWAN_PASSAGE_FROM_WORLD_MAP_NORTH, CONDITION_ALWAYS, 152, 0, 120, FACING_SOUTH, 0, 32, 32, 272, 480, 0 },

@@ -49,9 +49,8 @@ typedef enum FILE_MENU_MODE
     FILE_LIST_CONTINUE, // continuing: files not yet cleared
     FILE_LIST_COPY,     // copying: any file with data
     FILE_LIST_ERASE,    // erasing: any file with data
-    // The title's Battle: files whose party has found a Djinni (BUP_FILE_SUMMARY.djinnCount).
-    FILE_LIST_BATTLE,
-    FILE_LIST_CLEARED // the title's Send: cleared files only
+    FILE_LIST_BATTLE,   // the title's Battle: files with a Djinni (BUP_FILE_SUMMARY.djinnCount)
+    FILE_LIST_CLEARED   // the title's Send: cleared files only
 } FILE_MENU_MODE;
 
 void   mnFileListDrawDjinnCounts(struct WINDOW *window, struct BUP_FILE_SUMMARY *summary);
@@ -199,14 +198,14 @@ void   mnDjinnSetFoundFlagAndAdd(Sint32 member, Sint32 element, Sint32 index);
 extern const Uint8 NameEntryAlternateKeyboardTilemap[];
 // Eight offsets, 0 to 3 and back, that make the name entry screen's caret circle: the x offset
 // leads the y offset by five steps.
-extern Sint8       NameEntryCaretWave[];
+extern const Sint8 NameEntryCaretWave[];
 // The kana that take the voiced mark, as first and last pairs ended by 0.
 extern const Uint8 NameEntryVoicedMarkRanges[];
 // The Delete key's label on the German, Spanish and French name entry screen keyboards ("ENT",
 // "SUP", "EFF").
-extern Uint8       NameEntryDeleteKeyLabel[];
+extern const Uint8 NameEntryDeleteKeyLabel[];
 // The End key's label on the German, Spanish and French keyboards ("ENDE", "FIN", "FIN").
-extern Uint8       NameEntryEndKeyLabel[];
+extern const Uint8 NameEntryEndKeyLabel[];
 // The kana that take the semi-voiced mark, in the same pairs.
 extern const Uint8 NameEntrySemivoicedMarkRanges[];
 // The name entry screen keyboard's compressed tilemap, the Spanish edition's with its own letters.

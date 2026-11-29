@@ -8,6 +8,7 @@
 #include "types.h"
 #include "edition.h"
 #include "sdk/sound_driver.h"
+#include "sound/stubs.h"
 #include "system.h"
 
 // The sound module's functions in the order of its stub table. Runs the sound driver for one VBlank
@@ -73,9 +74,6 @@ void   sySoundNoOperation(void);
 
 Sint32 sySoundGetReverbCode(Sint32 sound);
 
-// Returns nonzero while a jingle holds the music.
-Sint32 sySoundGetBGMRestoreDelayStub(void);
-
 // The three sounds the sound test's selectors start on.
 typedef struct SND_TEST_SNDS
 {
@@ -90,8 +88,9 @@ enum
     BGM_DEFAULT_RAMP_STEP    = 4,
     // The track mask of every music command here: tracks 0 to 7.
     TRACKS_ALL               = 0xff,
-    MUSIC_PLAYER_COUNT       = 8, // MusicPlayerLastSound's entries, one a player.
-                            // Frames after a jingle starts before the music waits for it to end.
+    // MusicPlayerLastSound's entries, one a player.
+    MUSIC_PLAYER_COUNT       = 8,
+    // Frames after a jingle starts before the music waits for it to end.
     BGM_RESTORE_DELAY_FRAMES = 10,
     // sySoundWaitForBGMRestore gives up after this many ticks, about five seconds.
     BGM_WAIT_TIMEOUT_TICKS   = 300

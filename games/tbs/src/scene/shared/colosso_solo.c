@@ -32,20 +32,20 @@ enum
 void scColossoPlaceFriendsAtCheeringSpots(void)
 {
     {
-        Sint32 x = syFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(GARET));
-        Sint32 y = syFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(GARET));
+        Sint32 x = scFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(GARET));
+        Sint32 y = scFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(GARET));
 
         fdActorSetPosFX(ACTOR_GARET, FIELD_METATILE_CENTER(x), FIELD_METATILE_CENTER(y));
     }
     {
-        Sint32 x = syFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(IVAN));
-        Sint32 y = syFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(IVAN));
+        Sint32 x = scFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(IVAN));
+        Sint32 y = scFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(IVAN));
 
         fdActorSetPosFX(ACTOR_IVAN, FIELD_METATILE_CENTER(x), FIELD_METATILE_CENTER(y));
     }
     {
-        Sint32 x = syFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(MIA));
-        Sint32 y = syFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(MIA));
+        Sint32 x = scFieldGameFlagGetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(MIA));
+        Sint32 y = scFieldGameFlagGetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(MIA));
 
         fdActorSetPosFX(ACTOR_MIA, FIELD_METATILE_CENTER(x), FIELD_METATILE_CENTER(y));
     }
@@ -154,11 +154,11 @@ static void scColossoTakePlaceForMatch(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     flagBase = COLOSSO_CHEER_SLOT(supporterId);
-    syFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_COLUMN, FIELD_METATILE(supporter->x.fixed));
+    scFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_COLUMN, FIELD_METATILE(supporter->x.fixed));
     {
         Sint32 metatileRow = FIELD_METATILE(supporter->z.fixed);
 
-        syFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_ROW, metatileRow);
+        scFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_ROW, metatileRow);
     }
     supporterId++;
     if (supporterId > MIA)
@@ -208,9 +208,9 @@ void scColossoAskDoneCheering(Sint32 id)
         state->transitionFrame = 15;
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
-        syFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_COLUMN,
+        scFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_COLUMN,
                                FIELD_METATILE(actor->x.fixed));
-        syFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_ROW,
+        scFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_ROW,
                                FIELD_METATILE(actor->z.fixed));
         friendId++;
         if (friendId > MIA)
@@ -279,12 +279,12 @@ static void scColossoAskDoneLookingAround(Sint32 actorId)
 // Forgets where Garet, Ivan and Mia cheer from.
 void scColossoClearCheeringSpots(void)
 {
-    syFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(GARET), 0);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(GARET), 0);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(IVAN), 0);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(IVAN), 0);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(MIA), 0);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(MIA), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(GARET), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(GARET), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(IVAN), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(IVAN), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_COLUMN + COLOSSO_CHEER_SLOT(MIA), 0);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_ROW + COLOSSO_CHEER_SLOT(MIA), 0);
 }
 
 // A stage's guide names the stage and decides what to do next. "This is stage N of the first finals
@@ -495,9 +495,9 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     gmFlagSet(stage + COLOSSO_STAGE_CHEERED);
     actor  = fdActorGetById(friendId);
     column = FIELD_METATILE(actor->x.fixed);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_COLUMN, column);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_COLUMN, column);
     row = FIELD_METATILE(actor->z.fixed);
-    syFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_ROW, row);
+    scFieldGameFlagSetByte(COLOSSO_CHEER_SLOT(friendId) + COLOSSO_CHEER_ROW, row);
 }
 
 #undef COLOSSO_CHEER_COLUMN

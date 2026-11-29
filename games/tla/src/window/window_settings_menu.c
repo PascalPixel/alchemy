@@ -30,8 +30,6 @@ Uint16 mnColorScaleComponents(Sint16 *rgb, FIXED redScale, FIXED greenScale, FIX
     return red;
 }
 
-extern const Uint8 WindowColorWaveTable[];
-
 // The window colours the window colour settings set: WINDOW_PALETTE's colours from its background
 // (shade 0, WINDOW_BACKGROUND_COLOR) to shade 6.
 #define WINDOW_SHADE(n) BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR + (n))
@@ -185,7 +183,6 @@ void mnSettingsMenuRelease(void)
 // The pixels a settings slider's marker runs across, from OPTION_SLIDER_X.
 #define OPTION_SLIDER_WIDTH 60
 
-extern const Uint8  PointingHandTiles[];
 // The hue and brightness sliders' picture and colours.
 extern const Uint8  SettingsMenuSliderTiles[];
 extern const Uint16 SettingsMenuSliderPalette[];
@@ -333,12 +330,10 @@ WINDOW     *mnSettingsMenuOpen(void)
 
 extern Uint8 MsgMessageSpeedSlow[], MsgSpeechOff[], MsgAutoSleepOff[], MsgWindowColorHelp[],
     MsgSleepModeHelp[];
-extern const Uint8 SettingsMenuHuePresets[], SettingsMenuBrightnessPresets[];
 
 // The colour presets SELECT steps through (SettingsMenuHuePresets).
 #define SETTINGS_PRESET_COUNT 6
 
-void   mnIconShowStub(WINDOW_SPR *icon);
 void   mnCommandIconLoad(Sint32 index, Sint32 value, Sint32 flag);
 
 // Runs the settings menu (window colour and brightness, message speed, speech, auto-sleep) until A
@@ -573,10 +568,9 @@ void mnPauseMenuRelease(void)
     syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
-extern Uint8       MsgSaveYourQuest[];
-extern Uint8       MsgChangeSettings[];
-extern Uint8       MsgRoughMenu[];
-extern const Sint8 PauseMenuIcons[];
+extern Uint8 MsgSaveYourQuest[];
+extern Uint8 MsgChangeSettings[];
+extern Uint8 MsgRoughMenu[];
 
 #define PAUSE_MENU_ROWS       3  // Save your quest, Sleep and Change settings
 #define PAUSE_MENU_DEBUG_ROWS 3  // the entries added in debug mode

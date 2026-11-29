@@ -6,13 +6,20 @@
 #include "fixed_math.h"
 #include "types.h"
 
+struct ANIMATION_METADATA;
+struct RESOURCE_OBJECT;
+struct SPR;
+
+// Looks up animation metadata using the descriptor ID in the low twelve bits.
+struct ANIMATION_METADATA *fdResourceGetMetadataRecordStubStub(Uint32 number);
+
 // Loads the world map's palette and tiles for the area at (x, z).
-void          fdWorldMapLoadGraphicsStub(Sint32 x, Sint32 z);
+void                       fdWorldMapLoadGraphicsStub(Sint32 x, Sint32 z);
 // Sets up the actor system: its 64 actors, its state and its per-tick updates (mode is an
 // ACTOR_SYSTEM_MODE).
-void          fdActorSystemInitStub(Sint32 mode);
+void                       fdActorSystemInitStub(Sint32 mode);
 // Starts an animation on a sprite, unless the sprite plays it already.
-Sint32        fdSpriteStartAnimationStub(void *sprite, Sint32 animation);
+Sint32                     fdSpriteStartAnimationStub(void *sprite, Sint32 animation);
 // The height of the ground at (x, z) (16.16 pixels) on the given layer, less base.
 FIXED         fdMapGridGetTerrainHeightAboveStub(FIXED x, FIXED z, Sint32 layer, FIXED base);
 // Creates an actor at (x, y, z), in 16.16 pixels, or returns 0 when every slot is in use;
@@ -47,5 +54,27 @@ void          fdWorldMapStartStillImageStub(void);
 // Reloads the world map area's palette and tiles after the still image, puts the default metatiles
 // back and returns to the perspective view.
 void          fdWorldMapLoadAreaGraphicsStub(void);
+
+// Creates a sprite for animation `resource`, taking one of the 64 free sprites and a VRAM cache
+// entry for its tiles.
+struct RESOURCE_OBJECT *fdSpriteCreateStub(Sint32 resource);
+
+// Releases a sprite and, unless it keeps it, its VRAM cache entry.
+void                    fdSpriteDestroyStub(struct SPR *sprite);
+
+// Gives an actor a script and starts it from the top.
+void                    fdActorStartScriptStub(struct ACTOR *actor, const Sint32 *script);
+
+// Sets the colour mode of every sprite animation of the sprite that is not hidden.
+void                    fdSpriteSetAnimationColorModesStub(void *sprite, Uint32 colorMode);
+
+// Sets a one-sprite actor's sprite flags.
+void                    fdActorSetSpriteFlagsStub(struct ACTOR *actor, Uint32 flags);
+
+// Sets the colour mode of a one-sprite actor's sprite.
+void                    fdActorSetSpriteColorModeStub(struct ACTOR *actor, Uint32 colorMode);
+
+// Fixes the priority of a one-sprite actor's sprite and its shadow.
+void                    fdActorSetSpritePriorityDirectStub(struct ACTOR *actor, Sint32 priority);
 
 #endif

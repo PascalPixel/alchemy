@@ -6,7 +6,7 @@
 
 #include "game/item.h"
 
-#include "game/class_djinn.h"
+#include "game/character.h"
 #include "system.h"
 #include "game/main_routine_state.h"
 

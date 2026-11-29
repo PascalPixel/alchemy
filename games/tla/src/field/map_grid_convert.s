@@ -1,42 +1,37 @@
-@ Why assembly: push saves r5-r8 without lr.
-@ Its Thumb entry's bx pc switches to the ARM code that follows, a mode
+@ Why fdRenderConvertMapCode is assembly:
+@ push saves r5-r8 without lr.
+@ Why fdRenderCopyStridedCode is assembly:
+@ push saves r5-r9/sl/fp without lr; fp holds copied data.
+@ Each Thumb entry's bx pc switches to the ARM code that follows, a mode
 @ switch inside a function; the halfword after bx pc is never run.
 .syntax unified
-	.thumb
-	.global fdRenderConvertMapCode
-fdRenderConvertMapCode:
-	.global fdRenderConvertMap
-	.thumb_func
-fdRenderConvertMap:
-	bx	pc
-AlchemyUncredited08021706:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08021706:
+	.include "games/tla/src/system/stub.inc"
+
+	arm_entry fdRenderConvertMapCode
 	push	{r5, r6, r7, r8}
 	mov	r5, #0xff000000
 	orr	r5, r5, r5, lsr #4
 	orr	r4, r5, r5, lsr #8
 	add	r4, r4, #1
 	mov	r6, #0x4000
-.L_08021720:
+.Lcell:
 	ldrh	ip, [r0], #2
 	cmp	r5, ip, lsl #20
-	bne	.L_08021738
+	bne	.Lstore_cell
 	add	ip, ip, r4
 	cmp	r4, #0
 	addne	r4, r4, #1
-.L_08021738:
+.Lstore_cell:
 	strh	ip, [r1], #4
 	subs	r6, r6, #1
-	bne	.L_08021720
+	bne	.Lcell
 	add	r0, r2, #0x4000
 	sub	r1, r1, #0x10000
 	add	r1, r1, #2
-	mov	r5, #255
+	mov	r5, #0xff
 	orr	r5, r5, r5, lsl #16
 	mov	r8, #0x1000
-.L_0802175c:
+.Linterleave:
 	ldr	r4, [r2], #4
 	ldr	ip, [r0], #4
 	and	r3, r4, r5
@@ -52,8 +47,45 @@ AlchemyUncreditedEnd08021706:
 	strh	r3, [r1], #4
 	strh	r7, [r1], #4
 	subs	r8, r8, #1
-	bne	.L_0802175c
+	bne	.Linterleave
 	pop	{r5, r6, r7, r8}
 	bx	lr
 	.global fdRenderConvertMapCodeSize
 	.set fdRenderConvertMapCodeSize, . - fdRenderConvertMapCode
+
+	arm_entry fdRenderCopyStridedCode
+	bics	r1, r1, #7
+	bicsne	r2, r2, #7
+	bxeq	lr
+	push	{r5, r6, r7, r8, r9, sl, fp}
+.Lstride_row:
+	mov	ip, r1
+.Lstride_block:
+	ldm	r0, {r4, r5}
+	add	r0, r0, r1
+	ldm	r0, {r6, r7}
+	add	r0, r0, r1
+	ldm	r0, {r8, r9}
+	add	r0, r0, r1
+	ldm	r0, {sl, fp}
+	add	r0, r0, r1
+	stmia	r3!, {r4, r5, r6, r7, r8, r9, sl, fp}
+	ldm	r0, {r4, r5}
+	add	r0, r0, r1
+	ldm	r0, {r6, r7}
+	add	r0, r0, r1
+	ldm	r0, {r8, r9}
+	add	r0, r0, r1
+	ldm	r0!, {sl, fp}
+	add	r0, r0, r1
+	stmia	r3!, {r4, r5, r6, r7, r8, r9, sl, fp}
+	subs	ip, ip, #8
+	subgt	r0, r0, r1, lsl #3
+	bgt	.Lstride_block
+	sub	r0, r0, r1
+	subs	r2, r2, #8
+	bgt	.Lstride_row
+	pop	{r5, r6, r7, r8, r9, sl, fp}
+	bx	lr
+	.global fdRenderCopyStridedCodeSize
+	.set fdRenderCopyStridedCodeSize, . - fdRenderCopyStridedCode

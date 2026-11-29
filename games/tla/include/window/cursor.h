@@ -25,4 +25,12 @@ STATIC_ASSERT(sizeof(MENU_CURSOR) == 16);
 STATIC_ASSERT(offsetof(MENU_CURSOR, targetX) == 8);
 STATIC_ASSERT(offsetof(MENU_CURSOR, frame) == 12);
 
+// A menu cursor: its window sprite, or the cursor that approaches its target. Screens that set only
+// the image pointer write it through the union.
+typedef union MENU_CURSOR_REF
+{
+    struct WINDOW_SPR *sprite; // the image alone; cursor.anchor
+    MENU_CURSOR        cursor;
+} MENU_CURSOR_REF;
+
 #endif

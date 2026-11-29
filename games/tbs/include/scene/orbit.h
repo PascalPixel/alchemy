@@ -11,25 +11,36 @@
 // A floating Nut's sprite: SPR a byte at a time, with the attribute bits scFloatNut sets.
 typedef struct ORBITING_MAP_ACTOR_SPR
 {
-    Uint8 link[4]; // Sprite's queue link
-    Uint8 y;       // attribute 0's y
+    // Sprite's queue link.
+    Uint8 link[4];
+    // Attribute 0's y.
+    Uint8 y;
     // Sprite's attribute 0 high byte. bits: 7..6 shape | 5 full colour | 4 mosaic | 3..2 sprite
     // mode | 1..0 affine
+    // affineModeMosaic: the scenes leave these.
     Uint8 affineModeMosaic : 5;
+    // The Nut's scenes clear it.
     Uint8 fullColor        : 1;
+    // The scenes leave it.
     Uint8 shape            : 2;
     Uint8 attr1[2];
-    Uint8 tileLow; // attribute 2's low byte
+    // Attribute 2's low byte.
+    Uint8 tileLow;
     // Sprite's attribute 2 high byte. bits: 7..4 palette | 3..2 priority | 1..0 tile bits 9..8
-    Uint8 tileHigh      : 2; // tile number bits 9..8
+    // tileHigh: tile number bits 9..8; the scenes leave them.
+    Uint8 tileHigh      : 2;
+    // The Nut's scenes set 1.
     Uint8 priority      : 2;
+    // The Nut's scenes set 0.
     Uint8 paletteNumber : 4;
     Uint8 attr3[2];
-    Uint8 shadow[12]; // Sprite's shadow part
+    // Sprite's shadow part.
+    Uint8 shadow[12];
     Uint8 scale[4];
     // Sprite's slot: the VRAM cache entry the Nut's icon is loaded into.
     Uint8 slot;
-    Uint8 cacheFlags; // retainCacheEntry and useOwnScale
+    // retainCacheEntry and useOwnScale.
+    Uint8 cacheFlags;
     Uint8 rotation[2];
     Uint8 width;
     Uint8 height;
@@ -38,7 +49,8 @@ typedef struct ORBITING_MAP_ACTOR_SPR
     Uint8 lastNo;
     Uint8 dirty;
     Uint8 flags;
-    Uint8 count; // Sprite's count of layers; the Nut's scenes zero it
+    // Sprite's count of layers; the Nut's scenes zero it.
+    Uint8 count;
 } ORBITING_MAP_ACTOR_SPR;
 
 // A floating Nut's actor: its position, the spot it sways around and how far through the sway it
@@ -48,9 +60,12 @@ typedef struct ORBITING_MAP_ACTOR
     const Sint32           *script;
     Sint16                  scriptCursor;
     Uint16                  facing;
-    FIXED                   x; // 16.16 fixed-point pixels
-    FIXED                   y; // 16.16 fixed-point pixels
-    FIXED                   z; // 16.16 fixed-point pixels
+    // 16.16 fixed-point pixels.
+    FIXED                   x;
+    // 16.16 fixed-point pixels.
+    FIXED                   y;
+    // 16.16 fixed-point pixels.
+    FIXED                   z;
     Sint32                  groundHeight;
     Sint32                  scaleX;
     Sint32                  scaleY;
@@ -64,15 +79,19 @@ typedef struct ORBITING_MAP_ACTOR
     // ACTOR.speedLimit: 1/65536 turns; advanced by TRIG_TURN / 64 plus two random steps each tick.
     Sint32                  orbitAngle;
     Sint32                  acceleration;
-    FIXED                   orbitCenterX; // ACTOR.targetX: 16.16 fixed-point pixels
-    FIXED                   orbitCenterY; // ACTOR.targetY: 16.16 fixed-point pixels
-    FIXED                   orbitCenterZ; // ACTOR.targetZ: 16.16 fixed-point pixels
+    // ACTOR.targetX: 16.16 fixed-point pixels.
+    FIXED                   orbitCenterX;
+    // ACTOR.targetY: 16.16 fixed-point pixels.
+    FIXED                   orbitCenterY;
+    // ACTOR.targetZ: 16.16 fixed-point pixels.
+    FIXED                   orbitCenterZ;
     Sint32                  bounce;
     Sint32                  gravity;
     Sint32                  sceneWord;
     ORBITING_MAP_ACTOR_SPR *sprite;
     Uint8                   spriteStorageKind;
-    Uint8                   motionFlags; // the Nut's scenes zero it
+    // The Nut's scenes zero it.
+    Uint8                   motionFlags;
     // ACTOR.arrivalAxis, the axis watched for arrival; scFloatNut zeroes it.
     Uint8                   arrivalAxis;
     Uint8                   conditionResult;

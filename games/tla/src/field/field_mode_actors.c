@@ -359,8 +359,7 @@ Sint32 fdActorFindLastActiveId(void)
 }
 
 #define FLAG_IN_VIEW     0x164 // kept clear, so a placement using it appears
-// kept set, so a placement using it does not
-#define FLAG_OUT_OF_VIEW 0x165
+#define FLAG_OUT_OF_VIEW 0x165 // kept set, so a placement using it does not
 
 // Gives each actor placement with condition 0 a condition saying whether it lies within the map's
 // view bounds, so that only those inside appear.

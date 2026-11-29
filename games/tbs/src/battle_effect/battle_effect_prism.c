@@ -1,9 +1,12 @@
 // Prism. Part of battle_effect.c.
 
 #define PRISM_SHARDS_PER_CRYSTAL  16
-#define PRISM_GROUND_Y            toFIXED(56)            // y 56, where the crystals shatter
-#define PRISM_SHARD_PICTURES      PICTURE_BYTES(CRYSTAL) // the shards, after the crystal
-#define PRISM_SHATTERED           1                      // a crystal's z once it has hit the ground
+// y 56, where the crystals shatter.
+#define PRISM_GROUND_Y            toFIXED(56)
+// The shards, after the crystal.
+#define PRISM_SHARD_PICTURES      PICTURE_BYTES(CRYSTAL)
+// A crystal's z once it has hit the ground.
+#define PRISM_SHATTERED           1
 // The x in PrismShardStarts over the crystal's middle.
 #define PRISM_SHARD_START_MIDDLE  40
 // The shard kinds a crystal breaks into, and the pictures of each as it spins: a shard turns to its

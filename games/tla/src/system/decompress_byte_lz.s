@@ -1,81 +1,52 @@
-@ Why assembly: bcs/bcc consume lsls lr's carry. The decoder dispatch also
-@ enters eight-byte code slots, unlike the compiler's four-byte switch
-@ entries. Its return pops the r1 saved at entry into r0. Its Thumb entry's
-@ bx pc switches to the ARM code that follows, a mode switch inside a function;
-@ the halfword after bx pc is never run.
-@ Why syRenderBuildOAMListKernel is assembly:
-@ its Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
-@ bcs consumes the carry of lsls r3, r3, #1; movs r3, r3 copies and tests
-@ without a shift; add r1, pc, #0x118 / ldm r1, {r2, sl, fp, ip} reads its
-@ four addresses with one pc-relative block load; and fp (r11) holds
-@ OamUsageWork's address, not a frame pointer.
-@ Why syRenderBuildOAMList is assembly:
-@ it reads its three DMA words, the channel's address, the kernel and the
-@ control, with one pc-relative block load (add r1, pc, #16; ldmia r1,
-@ {r1, r2, r4}).
-@ Why ColorBufferScaleThreeQuartersKernelCode to ColorBufferHalveKernelCode are assembly:
-@ each Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
-@ push {r5-sl} saves callee-saved registers without lr.
-@ Why ColorBufferDarkenKernelCode is assembly:
-@ its Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
-@ fp (r11) holds the eighth colour word of each ldm and stmia, not a tick
-@ pointer.
-@ Why assembly: its Thumb entry's bx pc switches to the ARM code that follows,
-@ a mode switch inside a function; the halfword after bx pc is never run.
-@ push {r5-r9} saves callee-saved registers without lr.
-@ Why syColorBufferScaleThreeQuarters to syColorBufferDarken are assembly:
-@ each reads its three DMA words, the channel's address, the kernel and the
-@ control, with one pc-relative block load (add r4, pc, #16; ldmia r4,
-@ {r4, r5, r7}).
-@ The loaders of the backup kernels above and of the brighten kernel: each
-@ copies its ARM kernel by DMA into a buffer on
-@ the stack and calls it there, through lr with a lone BL suffix.
-@ Why ColorBufferScaleNonzeroThreeQuartersKernelCode to ColorBufferHalveNonzeroKernelCode are assembly:
-@ each Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
-@ push {r5, r6} saves callee-saved registers without lr.
-@ Why ColorBufferDarkenPartialKernelCode is assembly:
-@ its Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
-@ ldm r0!, {r4-r7} and stmia r2!, {r4-r7} write back through a
-@ four-register list starting at r4. GCC 2.95.2's block-copy expander
-@ fixes that list at r0-r3; its general ldm/stm peepholes never write back.
-@ Why ColorBufferBrightenPartialKernelCode is assembly:
-@ its Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
-@ push {r5-r9} saves callee-saved registers without lr.
-@ Why syColorBufferScaleNonzeroThreeQuarters to ColorBufferDarkenPartial are assembly:
-@ each reads its three DMA words, the channel's address, the kernel and the
-@ control, with one pc-relative block load (add r4, pc, #16; ldmia r4,
-@ {r4, r5, r7}).
-@ Why assembly: bcc and adc consume lsls r3's carry; the intervening ldrh
-@ keeps flags. Its Thumb entry's bx pc switches to the ARM code that follows, a mode switch inside a function;
-@ the halfword after bx pc is never run.
-	.section .text,"ax",%progbits
-	.balign 4
-.syntax unified
+@ Why assembly: ResourceDecodeByteLz branches on carry from lsls lr, dispatches
+@ into 8-byte unrolled copy slots, and pops entry r1 into r0.
+@ syOAMBuildBufferKernel loads four addresses via pc-relative ldm (using fp
+@ for OamUsageWork) and branches on lsls carry; its loader and the colour
+@ buffer loaders load three DMA words via pc-relative ldmia and call stack
+@ copies via bl_via sp or _call_via_sp. The colour buffer kernels save
+@ callee-saved registers without lr, use fp for pixel words, or write back
+@ four-register lists starting at r4. syDecompressHalfwordLZ consumes lsls r3's
+@ carry across ldrh. All ARM kernels enter via Thumb-to-ARM veneers (arm_entry).
+	.include "games/tla/src/system/stub.inc"
+
+	.equ REG_DMA3, 0x040000d4
+
+	.macro dma_stack_call name:req, kernel:req, size:req, via_sp=0
 	.thumb
-	.global ResourceDecodeByteLzCode
-ResourceDecodeByteLzCode:
-	.global ResourceDecodeByteLz
+	.balign 4
+	.global \name
 	.thumb_func
-ResourceDecodeByteLz:
-	bx	pc
-AlchemyUncredited0800165a:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd0800165a:
+\name:
+	push	{r5, r6, r7, lr}
+	adr	r4, .Ldma_\name
+	ldmia	r4, {r4, r5, r7}
+	sub	sp, #\size
+	mov	r6, sp
+	stmia	r4!, {r5, r6, r7}
+	.if \via_sp
+	bl	_call_via_sp
+	.else
+	bl_via	sp
+	.endif
+	add	sp, #\size
+	pop	{r5, r6, r7, pc}
+	.balign 4
+.Ldma_\name:
+	.4byte	REG_DMA3
+	.4byte	\kernel
+	.4byte	0x84000000 | (\size / 4)
+	.endm
+
+	.section .text,"ax",%progbits
+	arm_entry ResourceDecodeByteLzCode, ResourceDecodeByteLz
 	push	{r1, r5, r6, r7, lr}
-.L_08001660:
+.Lbyte_flags:
 	ldrb	lr, [r0], #1
 	lsls	lr, lr, #24
-	bne	.L_08001718
+	bne	.Lbyte_mixed
 	ands	r2, r0, #3
 	ldmeq	r0!, {r4, r5}
-	beq	.L_08001698
+	beq	.Lbyte_literals_8
 	ldm	r0, {r4, r5, r6}
 	lsl	r2, r2, #3
 	rsb	r7, r2, #32
@@ -84,183 +55,96 @@ AlchemyUncreditedEnd0800165a:
 	lsr	r5, r5, r2
 	orr	r5, r5, r6, lsl r7
 	add	r0, r0, #8
-.L_08001698:
+.Lbyte_literals_8:
 	strb	r4, [r1], #1
+	.rept	3
 	lsr	r4, r4, #8
 	strb	r4, [r1], #1
-	lsr	r4, r4, #8
-	strb	r4, [r1], #1
-	lsr	r4, r4, #8
-	strb	r4, [r1], #1
+	.endr
 	strb	r5, [r1], #1
+	.rept	3
 	lsr	r5, r5, #8
 	strb	r5, [r1], #1
-	lsr	r5, r5, #8
-	strb	r5, [r1], #1
-	lsr	r5, r5, #8
-	strb	r5, [r1], #1
-	b	.L_08001660
+	.endr
+	b	.Lbyte_flags
+	.rept	4
 	ldrb	r3, [r0], #1
 	strb	r3, [r1], #1
 	ldrb	r2, [r0], #1
 	strb	r2, [r1], #1
-	ldrb	r3, [r0], #1
-	strb	r3, [r1], #1
-	ldrb	r2, [r0], #1
-	strb	r2, [r1], #1
-	ldrb	r3, [r0], #1
-	strb	r3, [r1], #1
-	ldrb	r2, [r0], #1
-	strb	r2, [r1], #1
-	ldrb	r3, [r0], #1
-	strb	r3, [r1], #1
-	ldrb	r2, [r0], #1
-	strb	r2, [r1], #1
-	b	.L_08001660
-.L_08001718:
+	.endr
+	b	.Lbyte_flags
+.Lbyte_mixed:
 	orr	lr, lr, #0x800000
 	lsls	lr, lr, #1
-	bcs	.L_08001738
-.L_08001724:
+	bcs	.Lbyte_match
+.Lbyte_literal:
 	ldrb	r3, [r0], #1
 	strb	r3, [r1], #1
 	lsls	lr, lr, #1
-	bcc	.L_08001724
-	beq	.L_08001660
-.L_08001738:
+	bcc	.Lbyte_literal
+	beq	.Lbyte_flags
+.Lbyte_match:
 	ldrb	ip, [r0], #1
 	ldrb	r3, [r0], #1
 	and	r2, ip, #240
 	rsb	r3, r3, r1
 	sub	r4, r3, r2, lsl #4
 	ands	ip, ip, #15
-	beq	.L_080017f0
+	beq	.Lbyte_match_long
 	rsb	ip, ip, #15
 	add	pc, pc, ip, lsl #3
 @ The slot pc + 8 skips; never run.
-AlchemyUncredited0800175c:
 	nop
-AlchemyUncreditedEnd0800175c:
+	.rept	16
 	ldrb	r3, [r4], #1
 	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
+	.endr
 	lsls	lr, lr, #1
-	bcc	.L_08001724
-	beq	.L_08001660
-	b	.L_08001738
-.L_080017f0:
+	bcc	.Lbyte_literal
+	beq	.Lbyte_flags
+	b	.Lbyte_match
+.Lbyte_match_long:
 	cmp	r4, r1
-	beq	.L_080018a8
+	beq	.Lbyte_done
 	ldrb	r3, [r0], #1
 	add	r3, r3, #16
 	and	ip, r3, #15
 	rsb	ip, ip, #15
 	add	pc, pc, ip, lsl #3
 @ The slot pc + 8 skips; never run.
-AlchemyUncredited0800180c:
 	nop
-.L_08001810:
-AlchemyUncreditedEnd0800180c:
+.Lbyte_match_block:
+	.rept	16
 	ldrb	r2, [r4], #1
 	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
+	.endr
 	subs	r3, r3, #16
-	bge	.L_08001810
+	bge	.Lbyte_match_block
 	lsls	lr, lr, #1
-	bcc	.L_08001724
-	beq	.L_08001660
-	b	.L_08001738
-.L_080018a8:
+	bcc	.Lbyte_literal
+	beq	.Lbyte_flags
+	b	.Lbyte_match
+.Lbyte_done:
 	pop	{r0, r5, r6, r7, ip}
 	sub	r0, r1, r0
 	bx	ip
 	.global ResourceDecodeByteLzCodeSize
 	.set ResourceDecodeByteLzCodeSize, . - ResourceDecodeByteLzCode
 
-	.section .text,"ax",%progbits
-	.balign 4
-.syntax unified
-	.thumb
-	.global syRenderBuildOAMListKernel
-	.thumb_func
-syRenderBuildOAMListKernel:
-	.global syRenderBuildOAMListKernelCode
-syRenderBuildOAMListKernelCode:
-	bx	pc
-AlchemyUncredited080018b6:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd080018b6:
+	arm_entry syOAMBuildBufferKernelCode, syOAMBuildBufferKernel
 	push	{r5, r6, r7, r8, r9, sl, fp, lr}
-	add	r1, pc, #0x118
+	adr	r1, .Loam_ptrs
 	ldm	r1, {r2, sl, fp, ip}
 	mov	r1, #128
 	mov	r9, r0
 	mov	r4, #0x100
-.L_080018d0:
+.Loam_bucket:
 	ldmdb	r2!, {r3}
 	movs	r3, r3
-	blne	.L_0800192c
+	blne	.Loam_chain
 	subs	r4, r4, #32
-	bgt	.L_080018d0
+	bgt	.Loam_bucket
 	rsb	r2, r1, #128
 	ldrb	r4, [sl]
 	cmp	r2, r4, lsl #2
@@ -272,53 +156,53 @@ AlchemyUncreditedEnd080018b6:
 	subs	r3, r4, r3, lsl #1
 	orr	r4, r4, r2, lsl #17
 	str	r4, [fp]
-	ble	.L_08001998
+	ble	.Loam_affine
 	lsl	r1, r3, #2
 	mov	r2, #192
 	orr	r2, r2, #0xc00000
-	ldr	r4, [pc, #200]
-	add	lr, pc, #108
+	ldr	r4, .Loam_words_fill
+	adr	lr, .Loam_affine
 	bx	r4
-.L_0800192c:
+.Loam_chain:
 	add	r5, ip, r4, lsl #2
-.L_08001930:
+.Loam_mask_bit:
 	lsls	r3, r3, #1
 	sub	r5, r5, #4
-	bcs	.L_08001954
+	bcs	.Loam_load_node
 	bxeq	lr
 	lsls	r3, r3, #1
 	sub	r5, r5, #4
-	bcs	.L_08001954
-	bne	.L_08001930
+	bcs	.Loam_load_node
+	bne	.Loam_mask_bit
 	bxeq	lr
-.L_08001954:
+.Loam_load_node:
 	ldrcs	r6, [r5]
-.L_08001958:
+.Loam_emit_pair:
 	ldm	r6, {r6, r7, r8}
 	stmia	r0!, {r7, r8}
 	subs	r1, r1, #1
-	beq	.L_0800198c
+	beq	.Loam_full
 	cmp	r6, #0
-	beq	.L_08001930
+	beq	.Loam_mask_bit
 	ldm	r6, {r6, r7, r8}
 	stmia	r0!, {r7, r8}
 	subs	r1, r1, #1
-	beq	.L_0800198c
+	beq	.Loam_full
 	cmp	r6, #0
-	beq	.L_08001930
-	b	.L_08001958
-.L_0800198c:
+	beq	.Loam_mask_bit
+	b	.Loam_emit_pair
+.Loam_full:
 	mov	r1, #0x100
 	orr	r1, r1, #0x1000000
 	str	r1, [fp]
-.L_08001998:
+.Loam_affine:
 	add	r0, r9, #6
-	ldr	r2, [pc, #60]
+	ldr	r2, .Loam_matrix_count
 	ldrb	r4, [r2]
-	ldr	r1, [pc, #64]
+	ldr	r1, .Loam_matrices
 	cmp	r4, #0
-	beq	.L_080019d4
-.L_080019b0:
+	beq	.Loam_done
+.Loam_affine_next:
 	ldm	r1!, {r2, r3}
 	strh	r2, [r0], #32
 	lsr	r2, r2, #16
@@ -327,332 +211,147 @@ AlchemyUncreditedEnd080018b6:
 	lsr	r3, r3, #16
 	strh	r3, [r0, #-8]
 	subs	r4, r4, #1
-	bne	.L_080019b0
-.L_080019d4:
+	bne	.Loam_affine_next
+.Loam_done:
 	pop	{r5, r6, r7, r8, r9, sl, fp, lr}
 	bx	lr
+.Loam_ptrs:
 	.4byte	OamDepthMasks + 32
+.Loam_matrix_count:
 	.4byte	OamMatrixCount
 	.4byte	OamUsageWork
 	.4byte	OamDepthLists
+.Loam_matrices:
 	.4byte	OamMatrices
+.Loam_words_fill:
 	.4byte	syIWRAMWordsFill
+	.set syOAMBuildBufferKernelCodeSize, . - syOAMBuildBufferKernelCode
 
 @ The kernel's loader: copies the ARM kernel by DMA into a buffer on the stack
-@ and calls it there, through lr with a lone BL suffix, as the palette
-@ kernels' loaders do.
+@ and calls it there via bl_via sp, as the palette kernels' loaders do.
 	.thumb
-	.global syRenderBuildOAMList
+	.global syOAMBuildBuffer
 	.thumb_func
-syRenderBuildOAMList:
+syOAMBuildBuffer:
 	push	{lr}
-	add	r1, pc, #16
+	adr	r1, .Loam_dma_params
 	ldmia	r1, {r1, r2, r4}
-	sub	sp, #0x140
+	sub	sp, #syOAMBuildBufferKernelCodeSize
 	mov	r3, sp
 	stmia	r1!, {r2, r3, r4}
-	mov	lr, sp
-	.inst.n	0xf800
-	add	sp, #0x140
+	bl_via	sp
+	add	sp, #syOAMBuildBufferKernelCodeSize
 	pop	{pc}
-	.4byte	0x040000d4
-	.4byte	syRenderBuildOAMListKernelCode
-	.4byte	0x84000050
-
-	.section .text,"ax",%progbits
 	.balign 4
-.syntax unified
-	.thumb
-	.global ColorBufferScaleThreeQuartersKernelCode
-ColorBufferScaleThreeQuartersKernelCode:
-.L_08001a14:
-	bx	pc
-AlchemyUncredited08001a16:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08001a16:
+.Loam_dma_params:
+	.4byte	REG_DMA3
+	.4byte	syOAMBuildBufferKernelCode
+	.4byte	0x84000000 | (syOAMBuildBufferKernelCodeSize / 4)
+
+	arm_entry ColorBufferScaleThreeQuartersKernelCode
 	push	{r5, r6, r7, r8, r9, sl}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
 	add	ip, ip, #63
 	orr	ip, ip, ip, lsl #16
-.L_08001a2c:
+.Lthree_quarters_next:
+	.rept	2
 	ldm	r0, {r3, r4, r5, r6, r7, r8, r9, sl}
 	stmia	r1!, {r3, r4, r5, r6, r7, r8, r9, sl}
-	adds	r3, r3, r3, lsl #1
-	andne	r3, ip, r3, lsr #2
-	adds	r4, r4, r4, lsl #1
-	andne	r4, ip, r4, lsr #2
-	adds	r5, r5, r5, lsl #1
-	andne	r5, ip, r5, lsr #2
-	adds	r6, r6, r6, lsl #1
-	andne	r6, ip, r6, lsr #2
-	adds	r7, r7, r7, lsl #1
-	andne	r7, ip, r7, lsr #2
-	adds	r8, r8, r8, lsl #1
-	andne	r8, ip, r8, lsr #2
-	adds	r9, r9, r9, lsl #1
-	andne	r9, ip, r9, lsr #2
-	adds	sl, sl, sl, lsl #1
-	andne	sl, ip, sl, lsr #2
+	.irp	reg, r3, r4, r5, r6, r7, r8, r9, sl
+	adds	\reg, \reg, \reg, lsl #1
+	andne	\reg, ip, \reg, lsr #2
+	.endr
 	stmia	r0!, {r3, r4, r5, r6, r7, r8, r9, sl}
-	ldm	r0, {r3, r4, r5, r6, r7, r8, r9, sl}
-	stmia	r1!, {r3, r4, r5, r6, r7, r8, r9, sl}
-	adds	r3, r3, r3, lsl #1
-	andne	r3, ip, r3, lsr #2
-	adds	r4, r4, r4, lsl #1
-	andne	r4, ip, r4, lsr #2
-	adds	r5, r5, r5, lsl #1
-	andne	r5, ip, r5, lsr #2
-	adds	r6, r6, r6, lsl #1
-	andne	r6, ip, r6, lsr #2
-	adds	r7, r7, r7, lsl #1
-	andne	r7, ip, r7, lsr #2
-	adds	r8, r8, r8, lsl #1
-	andne	r8, ip, r8, lsr #2
-	adds	r9, r9, r9, lsl #1
-	andne	r9, ip, r9, lsr #2
-	adds	sl, sl, sl, lsl #1
-	andne	sl, ip, sl, lsr #2
-	stmia	r0!, {r3, r4, r5, r6, r7, r8, r9, sl}
+	.endr
 	cmp	r0, r2
-	bne	.L_08001a2c
+	bne	.Lthree_quarters_next
 	pop	{r5, r6, r7, r8, r9, sl}
 	bx	lr
-	.thumb
-	.global ColorBufferHalveKernelCode
-ColorBufferHalveKernelCode:
-.L_08001ad4:
-	bx	pc
-AlchemyUncredited08001ad6:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08001ad6:
+	.set ColorBufferScaleThreeQuartersKernelSize, . - ColorBufferScaleThreeQuartersKernelCode
+
+	arm_entry ColorBufferHalveKernelCode
 	push	{r5, r6, r7, r8, r9, sl}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
 	add	ip, ip, #63
 	orr	ip, ip, ip, lsl #16
-.L_08001aec:
+.Lhalve_next:
+	.rept	2
 	ldm	r0, {r3, r4, r5, r6, r7, r8, r9, sl}
 	stmia	r1!, {r3, r4, r5, r6, r7, r8, r9, sl}
-	and	r3, ip, r3, lsr #1
-	and	r4, ip, r4, lsr #1
-	and	r5, ip, r5, lsr #1
-	and	r6, ip, r6, lsr #1
-	and	r7, ip, r7, lsr #1
-	and	r8, ip, r8, lsr #1
-	and	r9, ip, r9, lsr #1
-	and	sl, ip, sl, lsr #1
+	.irp	reg, r3, r4, r5, r6, r7, r8, r9, sl
+	and	\reg, ip, \reg, lsr #1
+	.endr
 	stmia	r0!, {r3, r4, r5, r6, r7, r8, r9, sl}
-	ldm	r0, {r3, r4, r5, r6, r7, r8, r9, sl}
-	stmia	r1!, {r3, r4, r5, r6, r7, r8, r9, sl}
-	and	r3, ip, r3, lsr #1
-	and	r4, ip, r4, lsr #1
-	and	r5, ip, r5, lsr #1
-	and	r6, ip, r6, lsr #1
-	and	r7, ip, r7, lsr #1
-	and	r8, ip, r8, lsr #1
-	and	r9, ip, r9, lsr #1
-	and	sl, ip, sl, lsr #1
-	stmia	r0!, {r3, r4, r5, r6, r7, r8, r9, sl}
+	.endr
 	cmp	r0, r2
-	bne	.L_08001aec
+	bne	.Lhalve_next
 	pop	{r5, r6, r7, r8, r9, sl}
 	bx	lr
-	.thumb
-	.global ColorBufferDarkenKernelCode
-ColorBufferDarkenKernelCode:
-.L_08001b54:
-	bx	pc
-AlchemyUncredited08001b56:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08001b56:
+	.set ColorBufferHalveKernelSize, . - ColorBufferHalveKernelCode
+
+	arm_entry ColorBufferDarkenKernelCode
 	push	{r5, r6, r7, r8, r9, sl, fp, lr}
-	ldr	ip, [pc, #160]
+	ldr	ip, .Ldarken_mask
 	rsb	r1, r1, ip, lsl #7
 	add	r3, r0, r3
-.L_08001b68:
+.Ldarken_next:
 	ldm	r0, {r4, r5, r6, r7, r8, r9, sl, fp}
 	stmia	r2!, {r4, r5, r6, r7, r8, r9, sl, fp}
-	add	r4, r4, r1
-	and	lr, ip, r4, lsr #7
+	.irp	reg, r4, r5, r6, r7, r8, r9, sl, fp
+	add	\reg, \reg, r1
+	and	lr, ip, \reg, lsr #7
 	rsb	lr, lr, lr, lsl #7
-	and	r4, r4, lr
-	add	r5, r5, r1
-	and	lr, ip, r5, lsr #7
-	rsb	lr, lr, lr, lsl #7
-	and	r5, r5, lr
-	add	r6, r6, r1
-	and	lr, ip, r6, lsr #7
-	rsb	lr, lr, lr, lsl #7
-	and	r6, r6, lr
-	add	r7, r7, r1
-	and	lr, ip, r7, lsr #7
-	rsb	lr, lr, lr, lsl #7
-	and	r7, r7, lr
-	add	r8, r8, r1
-	and	lr, ip, r8, lsr #7
-	rsb	lr, lr, lr, lsl #7
-	and	r8, r8, lr
-	add	r9, r9, r1
-	and	lr, ip, r9, lsr #7
-	rsb	lr, lr, lr, lsl #7
-	and	r9, r9, lr
-	add	sl, sl, r1
-	and	lr, ip, sl, lsr #7
-	rsb	lr, lr, lr, lsl #7
-	and	sl, sl, lr
-	add	fp, fp, r1
-	and	lr, ip, fp, lsr #7
-	rsb	lr, lr, lr, lsl #7
-	and	fp, fp, lr
+	and	\reg, \reg, lr
+	.endr
 	stmia	r0!, {r4, r5, r6, r7, r8, r9, sl, fp}
 	cmp	r0, r3
-	bne	.L_08001b68
+	bne	.Ldarken_next
 	pop	{r5, r6, r7, r8, r9, sl, fp, lr}
 	bx	lr
+.Ldarken_mask:
 	.4byte	0x01010101
+	.set ColorBufferDarkenKernelSize, . - ColorBufferDarkenKernelCode
 
-	.section .text,"ax",%progbits
-	.balign 4
-.syntax unified
-	.thumb
-	.global ColorBufferBrightenKernelCode
-ColorBufferBrightenKernelCode:
-.L_08001c08:
-	bx	pc
-AlchemyUncredited08001c0a:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08001c0a:
+	arm_entry ColorBufferBrightenKernelCode
 	push	{r5, r6, r7, r8, r9}
 	mov	r8, #64
 	orr	r8, r8, r8, lsl #8
 	orr	r8, r8, r8, lsl #16
 	sub	ip, r8, r8, lsr #6
 	add	r3, r0, r3
-.L_08001c24:
+.Lbrighten_next:
 	ldm	r0, {r4, r5, r6, r7}
 	stmia	r2!, {r4, r5, r6, r7}
-	add	r4, r4, r1
-	and	r9, r4, r8
-	bic	r4, r4, r9
+	.irp	reg, r4, r5, r6, r7
+	add	\reg, \reg, r1
+	and	r9, \reg, r8
+	bic	\reg, \reg, r9
 	sub	r9, r9, r9, lsr #6
-	orr	r4, r4, r9
-	add	r5, r5, r1
-	and	r9, r5, r8
-	bic	r5, r5, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r5, r5, r9
-	add	r6, r6, r1
-	and	r9, r6, r8
-	bic	r6, r6, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r6, r6, r9
-	add	r7, r7, r1
-	and	r9, r7, r8
-	bic	r7, r7, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r7, r7, r9
+	orr	\reg, \reg, r9
+	.endr
 	stmia	r0!, {r4, r5, r6, r7}
 	cmp	r0, r3
-	bne	.L_08001c24
+	bne	.Lbrighten_next
 	pop	{r5, r6, r7, r8, r9}
 	bx	lr
+	.set ColorBufferBrightenKernelSize, . - ColorBufferBrightenKernelCode
 
-	.section .text,"ax",%progbits
-	.balign 2
+@ The loaders of the four backup kernels above: each copies its ARM kernel by
+@ DMA into a buffer on the stack and calls it there via bl_via sp.
+	dma_stack_call syColorBufferScaleThreeQuarters, ColorBufferScaleThreeQuartersKernelCode, ColorBufferScaleThreeQuartersKernelSize
+	dma_stack_call syColorBufferHalve, ColorBufferHalveKernelCode, ColorBufferHalveKernelSize
+	dma_stack_call syColorBufferBrighten, ColorBufferBrightenKernelCode, ColorBufferBrightenKernelSize
+	dma_stack_call syColorBufferDarken, ColorBufferDarkenKernelCode, ColorBufferDarkenKernelSize
 
-.syntax unified
-	.thumb
-	.global syColorBufferScaleThreeQuarters
-	.thumb_func
-syColorBufferScaleThreeQuarters:
-	push	{r5, r6, r7, lr}
-	add	r4, pc, #16
-	ldmia	r4, {r4, r5, r7}
-	sub	sp, #192
-	mov	r6, sp
-	stmia	r4!, {r5, r6, r7}
-	mov	lr, sp
-	.inst.n	0xf800
-	add	sp, #192
-	pop	{r5, r6, r7, pc}
-	.4byte	0x040000d4
-	.4byte	ColorBufferScaleThreeQuartersKernelCode
-	.4byte	0x84000030
-	.global syColorBufferHalve
-	.thumb_func
-syColorBufferHalve:
-	push	{r5, r6, r7, lr}
-	add	r4, pc, #16
-	ldmia	r4, {r4, r5, r7}
-	sub	sp, #128
-	mov	r6, sp
-	stmia	r4!, {r5, r6, r7}
-	mov	lr, sp
-	.inst.n	0xf800
-	add	sp, #128
-	pop	{r5, r6, r7, pc}
-	.4byte	0x040000d4
-	.4byte	ColorBufferHalveKernelCode
-	.4byte	0x84000020
-	.global syColorBufferBrighten
-	.thumb_func
-syColorBufferBrighten:
-	push	{r5, r6, r7, lr}
-	add	r4, pc, #16
-	ldmia	r4, {r4, r5, r7}
-	sub	sp, #136
-	mov	r6, sp
-	stmia	r4!, {r5, r6, r7}
-	mov	lr, sp
-	.inst.n	0xf800
-	add	sp, #136
-	pop	{r5, r6, r7, pc}
-	.4byte	0x040000d4
-	.4byte	ColorBufferBrightenKernelCode
-	.4byte	0x84000022
-	.global syColorBufferDarken
-	.thumb_func
-syColorBufferDarken:
-	push	{r5, r6, r7, lr}
-	add	r4, pc, #16
-	ldmia	r4, {r4, r5, r7}
-	sub	sp, #180
-	mov	r6, sp
-	stmia	r4!, {r5, r6, r7}
-	mov	lr, sp
-	.inst.n	0xf800
-	add	sp, #180
-	pop	{r5, r6, r7, pc}
-	.4byte	0x040000d4
-	.4byte	ColorBufferDarkenKernelCode
-	.4byte	0x8400002d
-
-	.section .text,"ax",%progbits
-	.balign 4
-.syntax unified
-	.thumb
-	.global ColorBufferScaleNonzeroThreeQuartersKernelCode
-ColorBufferScaleNonzeroThreeQuartersKernelCode:
-	.global ColorBufferScaleNonzeroThreeQuartersKernel
-	.thumb_func
-ColorBufferScaleNonzeroThreeQuartersKernel:
-.L_08001d10:
-	bx	pc
-AlchemyUncredited08001d12:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08001d12:
+	arm_entry ColorBufferScaleNonzeroThreeQuartersKernelCode, ColorBufferScaleNonzeroThreeQuartersKernel
 	push	{r5, r6}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
 	add	ip, ip, #63
 	orr	ip, ip, ip, lsl #16
-.L_08001d28:
+.Lnonzero_three_quarters_next:
 	ldm	r0!, {r3, r4, r5, r6}
 	stmia	r1!, {r3, r4, r5, r6}
 	adds	r3, r3, r3, lsl #1
@@ -668,27 +367,18 @@ AlchemyUncreditedEnd08001d12:
 	andne	r6, ip, r6, lsr #2
 	strne	r6, [r0, #-4]
 	cmp	r0, r2
-	bne	.L_08001d28
+	bne	.Lnonzero_three_quarters_next
 	pop	{r5, r6}
 	bx	lr
-	.thumb
-	.global ColorBufferHalveNonzeroKernelCode
-ColorBufferHalveNonzeroKernelCode:
-	.global ColorBufferHalveNonzeroKernel
-	.thumb_func
-ColorBufferHalveNonzeroKernel:
-.L_08001d70:
-	bx	pc
-AlchemyUncredited08001d72:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08001d72:
+	.set ColorBufferScaleNonzeroThreeQuartersKernelSize, . - ColorBufferScaleNonzeroThreeQuartersKernelCode
+
+	arm_entry ColorBufferHalveNonzeroKernelCode, ColorBufferHalveNonzeroKernel
 	push	{r5, r6}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
 	add	ip, ip, #63
 	orr	ip, ip, ip, lsl #16
-.L_08001d88:
+.Lnonzero_halve_next:
 	ldm	r0!, {r3, r4, r5, r6}
 	stmia	r1!, {r3, r4, r5, r6}
 	cmp	r3, #0
@@ -704,21 +394,12 @@ AlchemyUncreditedEnd08001d72:
 	andne	r6, ip, r6, lsr #1
 	strne	r6, [r0, #-4]
 	cmp	r0, r2
-	bne	.L_08001d88
+	bne	.Lnonzero_halve_next
 	pop	{r5, r6}
 	bx	lr
-	.thumb
-	.global ColorBufferDarkenPartialKernelCode
-ColorBufferDarkenPartialKernelCode:
-	.global ColorBufferDarkenPartialKernel
-	.thumb_func
-ColorBufferDarkenPartialKernel:
-.L_08001dd0:
-	bx	pc
-AlchemyUncredited08001dd2:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08001dd2:
+	.set ColorBufferHalveNonzeroKernelSize, . - ColorBufferHalveNonzeroKernelCode
+
+	arm_entry ColorBufferDarkenPartialKernelCode, ColorBufferDarkenPartialKernel
 	rsb	ip, r1, #0x80000000
 	add	ip, ip, #0x800000
 	add	ip, ip, #0x8000
@@ -728,91 +409,82 @@ AlchemyUncreditedEnd08001dd2:
 	orr	r1, r1, r1, lsl #16
 	push	{r5, r6, r7, r8, lr}
 	add	lr, r0, r3
-.L_08001df8:
+.Ldarken_partial_next:
 	ldm	r0!, {r4, r5, r6, r7}
 	stmia	r2!, {r4, r5, r6, r7}
 	cmp	r4, #0
-	bne	.L_08001e2c
+	bne	.Ldarken_word0
 	cmp	r5, #0
-	bne	.L_08001e48
+	bne	.Ldarken_word1
 	cmp	r6, #0
-	bne	.L_08001e64
+	bne	.Ldarken_word2
 	cmp	r7, #0
-	bne	.L_08001e80
+	bne	.Ldarken_word3
 	cmp	r0, lr
-	bne	.L_08001df8
-	b	.L_08001e9c
-.L_08001e2c:
+	bne	.Ldarken_partial_next
+	b	.Ldarken_partial_done
+.Ldarken_word0:
 	add	r8, r4, ip
 	and	r3, r1, r8, lsr #7
 	rsb	r3, r3, r3, lsl #7
 	and	r3, r8, r3
 	strne	r3, [r0, #-16]
 	cmp	r5, #0
-	beq	.L_08001e5c
-.L_08001e48:
+	beq	.Ldarken_check2
+.Ldarken_word1:
 	add	r8, r5, ip
 	and	r3, r1, r8, lsr #7
 	rsb	r3, r3, r3, lsl #7
 	and	r3, r8, r3
 	strne	r3, [r0, #-12]
-.L_08001e5c:
+.Ldarken_check2:
 	cmp	r6, #0
-	beq	.L_08001e78
-.L_08001e64:
+	beq	.Ldarken_check3
+.Ldarken_word2:
 	add	r8, r6, ip
 	and	r3, r1, r8, lsr #7
 	rsb	r3, r3, r3, lsl #7
 	and	r3, r8, r3
 	strne	r3, [r0, #-8]
-.L_08001e78:
+.Ldarken_check3:
 	cmp	r7, #0
-	beq	.L_08001e94
-.L_08001e80:
+	beq	.Ldarken_partial_loop
+.Ldarken_word3:
 	add	r8, r7, ip
 	and	r3, r1, r8, lsr #7
 	rsb	r3, r3, r3, lsl #7
 	and	r3, r8, r3
 	strne	r3, [r0, #-4]
-.L_08001e94:
+.Ldarken_partial_loop:
 	cmp	r0, lr
-	bne	.L_08001df8
-.L_08001e9c:
+	bne	.Ldarken_partial_next
+.Ldarken_partial_done:
 	pop	{r5, r6, r7, r8, ip}
 	bx	ip
-	.thumb
-	.global ColorBufferBrightenPartialKernelCode
-ColorBufferBrightenPartialKernelCode:
-	.global ColorBufferBrightenPartialKernel
-	.thumb_func
-ColorBufferBrightenPartialKernel:
-.L_08001ea4:
-	bx	pc
-AlchemyUncredited08001ea6:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08001ea6:
+	.set ColorBufferDarkenPartialKernelSize, . - ColorBufferDarkenPartialKernelCode
+
+	arm_entry ColorBufferBrightenPartialKernelCode, ColorBufferBrightenPartialKernel
 	push	{r5, r6, r7, r8, r9}
 	mov	r8, #64
 	orr	r8, r8, r8, lsl #8
 	orr	r8, r8, r8, lsl #16
 	sub	ip, r8, r8, lsr #6
 	add	r3, r0, r3
-.L_08001ec0:
+.Lbrighten_partial_next:
 	ldm	r0!, {r4, r5, r6, r7}
 	stmia	r2!, {r4, r5, r6, r7}
 	cmp	r4, ip
-	bne	.L_08001ef4
+	bne	.Lbrighten_word0
 	cmp	r5, ip
-	bne	.L_08001f14
+	bne	.Lbrighten_word1
 	cmp	r6, ip
-	bne	.L_08001f34
+	bne	.Lbrighten_word2
 	cmp	r7, ip
-	bne	.L_08001f54
+	bne	.Lbrighten_word3
 	cmp	r0, r3
-	bne	.L_08001ec0
-	b	.L_08001f74
-.L_08001ef4:
+	bne	.Lbrighten_partial_next
+	b	.Lbrighten_partial_done
+.Lbrighten_word0:
 	add	r4, r4, r1
 	and	r9, r4, r8
 	bic	r4, r4, r9
@@ -820,145 +492,73 @@ AlchemyUncreditedEnd08001ea6:
 	orr	r4, r4, r9
 	str	r4, [r0, #-16]
 	cmp	r5, ip
-	beq	.L_08001f2c
-.L_08001f14:
+	beq	.Lbrighten_check2
+.Lbrighten_word1:
 	add	r5, r5, r1
 	and	r9, r5, r8
 	bic	r5, r5, r9
 	sub	r9, r9, r9, lsr #6
 	orr	r5, r5, r9
 	str	r5, [r0, #-12]
-.L_08001f2c:
+.Lbrighten_check2:
 	cmp	r6, ip
-	beq	.L_08001f4c
-.L_08001f34:
+	beq	.Lbrighten_check3
+.Lbrighten_word2:
 	add	r6, r6, r1
 	and	r9, r6, r8
 	bic	r6, r6, r9
 	sub	r9, r9, r9, lsr #6
 	orr	r6, r6, r9
 	str	r6, [r0, #-8]
-.L_08001f4c:
+.Lbrighten_check3:
 	cmp	r7, ip
-	beq	.L_08001f6c
-.L_08001f54:
+	beq	.Lbrighten_partial_loop
+.Lbrighten_word3:
 	add	r7, r7, r1
 	and	r9, r7, r8
 	bic	r7, r7, r9
 	sub	r9, r9, r9, lsr #6
 	orr	r7, r7, r9
 	str	r7, [r0, #-4]
-.L_08001f6c:
+.Lbrighten_partial_loop:
 	cmp	r0, r3
-	bne	.L_08001ec0
-.L_08001f74:
+	bne	.Lbrighten_partial_next
+.Lbrighten_partial_done:
 	pop	{r5, r6, r7, r8, r9}
 	bx	lr
+	.set ColorBufferBrightenPartialKernelSize, . - ColorBufferBrightenPartialKernelCode
 
-	.section .text,"ax",%progbits
-	.balign 2
-.syntax unified
-	.thumb
-	.global syColorBufferScaleNonzeroThreeQuarters
-	.thumb_func
-syColorBufferScaleNonzeroThreeQuarters:
-	push	{r5, r6, r7, lr}
-	add	r4, pc, #16
-	ldmia	r4, {r4, r5, r7}
-	sub	sp, #96
-	mov	r6, sp
-	stmia	r4!, {r5, r6, r7}
-	bl	_call_via_sp
-	add	sp, #96
-	pop	{r5, r6, r7, pc}
-	.4byte	0x040000d4
-	.4byte	ColorBufferScaleNonzeroThreeQuartersKernelCode
-	.4byte	0x84000018
-	.global syColorBufferHalveNonzero
-	.thumb_func
-syColorBufferHalveNonzero:
-	push	{r5, r6, r7, lr}
-	add	r4, pc, #16
-	ldmia	r4, {r4, r5, r7}
-	sub	sp, #96
-	mov	r6, sp
-	stmia	r4!, {r5, r6, r7}
-	bl	_call_via_sp
-	add	sp, #96
-	pop	{r5, r6, r7, pc}
-	.4byte	0x040000d4
-	.4byte	ColorBufferHalveNonzeroKernelCode
-	.4byte	0x84000018
-	.global ColorBufferBrightenPartial
-	.thumb_func
-ColorBufferBrightenPartial:
-	push	{r5, r6, r7, lr}
-	add	r4, pc, #16
-	ldmia	r4, {r4, r5, r7}
-	sub	sp, #216
-	mov	r6, sp
-	stmia	r4!, {r5, r6, r7}
-	bl	_call_via_sp
-	add	sp, #216
-	pop	{r5, r6, r7, pc}
-	.4byte	0x040000d4
-	.4byte	ColorBufferBrightenPartialKernelCode
-	.4byte	0x84000036
-	.global ColorBufferDarkenPartial
-	.thumb_func
-ColorBufferDarkenPartial:
-	push	{r5, r6, r7, lr}
-	add	r4, pc, #16
-	ldmia	r4, {r4, r5, r7}
-	sub	sp, #212
-	mov	r6, sp
-	stmia	r4!, {r5, r6, r7}
-	bl	_call_via_sp
-	add	sp, #212
-	pop	{r5, r6, r7, pc}
-	.4byte	0x040000d4
-	.4byte	ColorBufferDarkenPartialKernelCode
-	.4byte	0x84000035
+	dma_stack_call syColorBufferScaleNonzeroThreeQuarters, ColorBufferScaleNonzeroThreeQuartersKernelCode, ColorBufferScaleNonzeroThreeQuartersKernelSize, 1
+	dma_stack_call syColorBufferHalveNonzero, ColorBufferHalveNonzeroKernelCode, ColorBufferHalveNonzeroKernelSize, 1
+	dma_stack_call ColorBufferBrightenPartial, ColorBufferBrightenPartialKernelCode, ColorBufferBrightenPartialKernelSize, 1
+	dma_stack_call ColorBufferDarkenPartial, ColorBufferDarkenPartialKernelCode, ColorBufferDarkenPartialKernelSize, 1
 
-	.section .text,"ax",%progbits
-	.balign 4
-.syntax unified
-	.thumb
-	.global syDecompressHalfwordLZ
-syDecompressHalfwordLZ:
-	.global ResourceDecodeHalfwordLz
-	.thumb_func
-ResourceDecodeHalfwordLz:
-	bx	pc
-AlchemyUncredited08001ffe:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08001ffe:
+	arm_entry syDecompressHalfwordLZ, ResourceDecodeHalfwordLz
 	mov	r3, #0x80000000
-	b	.L_0800200c
-.L_08002008:
+	b	.Lhalfword_next_flag
+.Lhalfword_literal:
 	strh	r2, [r1], #2
-.L_0800200c:
+.Lhalfword_next_flag:
 	lsls	r3, r3, #1
-.L_08002010:
+.Lhalfword_read:
 	ldrh	r2, [r0], #2
-	bcc	.L_08002008
-	bne	.L_08002028
+	bcc	.Lhalfword_literal
+	bne	.Lhalfword_match
 	adc	r3, r2, r2
 	lsls	r3, r3, #16
-	b	.L_08002010
-.L_08002028:
+	b	.Lhalfword_read
+.Lhalfword_match:
 	cmp	r2, #0
 	bxeq	lr
 	sub	ip, r1, r2, lsr #5
 	sub	ip, ip, r2, lsr #5
 	and	r2, r2, #31
 	add	r2, r2, #2
-.L_08002040:
+.Lhalfword_copy:
 	ldrh	r4, [ip], #2
 	strh	r4, [r1], #2
 	subs	r2, r2, #1
-	bne	.L_08002040
-	b	.L_0800200c
+	bne	.Lhalfword_copy
+	b	.Lhalfword_next_flag
 	.global syDecompressHalfwordsCodeSize
 	.set syDecompressHalfwordsCodeSize, . - syDecompressHalfwordLZ

@@ -14,28 +14,44 @@ typedef struct SCENE_STATE_VIEW
 // The running totals gmUnitCalculate builds a unit's stats in.
 typedef struct STAT_STATE
 {
-    Sint32 hp;          // maximum HP
-    Sint32 pp;          // maximum PP
-    Sint32 attack;      // Attack, 0 to UNIT_STAT_MAX once clamped
-    Sint32 defense;     // Defense, 0 to UNIT_STAT_MAX once clamped
-    Sint32 agility;     // Agility, 0 to UNIT_STAT_MAX once clamped
-    Sint32 unused;      // never written; a gap between Agility and Luck
-    Sint32 luck;        // Luck, 0 to UNIT_LUCK_MAX once clamped
-    Sint32 actionCount; // actions a turn, 0 to 2
-    Sint32 hpRegen;     // HP regained each turn
-    Sint32 ppRegen;     // PP regained each turn
+    // Maximum HP.
+    Sint32 hp;
+    // Maximum PP.
+    Sint32 pp;
+    // Attack, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 attack;
+    // Defense, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 defense;
+    // Agility, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 agility;
+    // Never written; a gap between Agility and Luck.
+    Sint32 unused;
+    // Luck, 0 to UNIT_LUCK_MAX once clamped.
+    Sint32 luck;
+    // Actions a turn, 0 to 2.
+    Sint32 actionCount;
+    // HP regained each turn.
+    Sint32 hpRegen;
+    // PP regained each turn.
+    Sint32 ppRegen;
 
+    // Each element's power and resistance.
     struct
     {
         Sint32 power;
         Sint32 resistance;
-    } element[ELEMENT_COUNT];                  // each element's power and resistance
+    } element[ELEMENT_COUNT];
 
-    Sint32                 kind;               // the item effect being applied
-    Sint32                 unusedAfterKind[2]; // never written
-    Sint32                 amount;             // the amount of the item effect being applied
-    const ITEM_DEFINITION *item;               // the equipped item being applied
-    Sint32                 unusedAfterItem;    // never written
+    // The item effect being applied.
+    Sint32                 kind;
+    // Never written.
+    Sint32                 unusedAfterKind[2];
+    // The amount of the item effect being applied.
+    Sint32                 amount;
+    // The equipped item being applied.
+    const ITEM_DEFINITION *item;
+    // Never written.
+    Sint32                 unusedAfterItem;
 } STAT_STATE;
 
 // A new game's settings: voice sounds "On" (MsgSpeechSetting + 1) and "Window brightness" one step
@@ -514,7 +530,7 @@ void gmMainRoutineStateInitDefaults(void)
     // Clear the state up to the characters, the scene state with its snapshots, and the flags.
     DMA_FILL32_CELL(zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, sizeof(SCENE_STATE_VIEW));
-    WAIT_DMA();
+    syDMAWait(DMA3);
     DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_COUNT / 8);
     ((SCENE_STATE_VIEW *)SceneLocalState)->actorSnapshot.slots[0] = ACTOR_SNAPSHOT_EMPTY;
     DMA_FILL32_CELL(zero, 0, CharacterUnits, sizeof(CharacterUnits));
@@ -728,7 +744,6 @@ static inline Sint32 gmUnitClampGaugeValue(Sint32 value, Sint32 maximum)
     void name(UNIT *unit, Sint32 value)                                                            \
     {                                                                                              \
         Sint32 clamped;                                                                            \
-                                                                                                   \
         clamped     = gmUnitClampGaugeValue(value, unit->maximum);                                 \
         unit->field = clamped;                                                                     \
         UNIT_UPDATE_GAUGES(unit);                                                                  \
@@ -749,7 +764,6 @@ UNIT_DEFINE_SET(gmUnitSetPp, pp, ppMax)
         Sint32 limit   = unit->maximum;                                                            \
         Sint32 value   = current + delta;                                                          \
         Sint32 result;                                                                             \
-                                                                                                   \
         result      = gmUnitClampGaugeValue(value, limit);                                         \
         unit->field = result;                                                                      \
         gmUnitRecalculateGauges(unitId);                                                           \

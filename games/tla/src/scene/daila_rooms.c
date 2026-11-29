@@ -183,7 +183,7 @@ UNUSED void scDailaRoomsPracticeShout(Sint32 unused, Sint32 actor)
     scFieldActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     fdActorJump(actor, 6, 15);
     fdActorJump(actor, 6, 15);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     if (!fdScriptGetFlag(FLAG_DAILA_PRACTICE_AT_DOOR))
     {
         fdScriptSetMessageId((Sint32)MsgDailaRoomsGah);
@@ -202,22 +202,22 @@ UNUSED void scDailaRoomsPracticeShout(Sint32 unused, Sint32 actor)
         fdActorFaceDirectionById(actor, FACING_WEST, 0);
         syGameFlagClear(FLAG_DAILA_PRACTICE_AT_DOOR);
     }
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
 }
 
 // Unused: the practicing man turns to the leader, startled.
 UNUSED void scDailaRoomsStartleAtTheLeader(Sint32 unused, Sint32 actor)
 {
     fdActorFaceActorById(actor, ACTOR_FELIX, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 50);
     fdActorJump(actor, 6, 15);
     fdActorJump(actor, 6, 15);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptSetMessageId((Sint32)MsgDailaRoomsWhatAreYouDoing);
     // "What are you doing???"
     fdScriptShowMessageAndWait(actor, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
 }
 
 // Mind Read on the armor merchant behind the left-hand counter of the shop, before Tavi is rescued:
@@ -355,12 +355,12 @@ void scDailaRoomsTalkToHealer(Sint32 actor)
             fdMessageShowAtActor(actor, 0);
             if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
             {
-                syFieldScriptWait(10);
+                scFieldScriptWait(10);
                 fdScriptSetMessageId(msg + 1);
             }
             else
             {
-                syFieldScriptWait(20);
+                scFieldScriptWait(20);
                 fdScriptSetMessageId(msg + 2);
             }
             fdScriptShowMessageAndWait(actor, 0);
@@ -382,12 +382,12 @@ void scDailaRoomsTalkToHealer(Sint32 actor)
         fdMessageShowAtActor(actor, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdScriptSetMessageId(msg + 1);
         }
         else
         {
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdScriptSetMessageId(msg + 2);
         }
         fdScriptShowMessageAndWait(actor, 0);
@@ -495,12 +495,12 @@ void scDailaRoomsAskGoingToMadra(void)
     fdMessageShowAtActor(ACTOR_OLD_MAN_ON_MADRA, 0);
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessageAndWait(ACTOR_OLD_MAN_ON_MADRA, 0);
@@ -521,12 +521,12 @@ void scDailaRoomsAskLookingForBoat(void)
     fdMessageShowAtActor(ACTOR_MAYOR, 0);
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessageAndWait(ACTOR_MAYOR, 0);
@@ -542,15 +542,15 @@ void scDailaRoomsTalkCaughtPracticing(void)
     fdScriptSetMessageId((Sint32)MsgDailaRoomsWatchingPractice);
     // "Er... Aheh heh... You... weren't watching, were you?"
     fdScriptShowMessageAndWait(ACTOR_PRACTICING_PERFORMER, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationById(ACTOR_PRACTICING_PERFORMER, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "I was just practicing for the show we're putting on tonight."
     fdScriptShowMessageAndWait(ACTOR_PRACTICING_PERFORMER, 0);
     fdScriptEnd();
 }
 
-#include "shared/scene_freeze_puddle_into_pillar.h"
+#include "shared/scene_freeze_puddle_into_pillar.c"
 
 // Felix picks up the Sea God's Tear at the foot of the statue behind the healer (metatile (14,
 // 12)): "Felix got the Sea God's Tear." When the party's bags are full he is asked what to drop for
@@ -595,7 +595,7 @@ void scDailaRoomsTakeSeaGodsTear(void)
         else
         {
             fdActorSetPos(ACTOR_SEA_GODS_TEAR, 0, 0);
-            syFieldScriptWait(1);
+            scFieldScriptWait(1);
             fdActorGetById(ACTOR_SEA_GODS_TEAR)->velocityY = savedVelocityY;
             fdActorGetById(ACTOR_SEA_GODS_TEAR)->y.fixed   = savedY;
             fdActorGetById(ACTOR_SEA_GODS_TEAR)->gravity   = savedGravity;
@@ -663,7 +663,7 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
                 state->msg = saved;
                 return owner;
             }
-            syUnitGet(member);
+            gmUnitGet(member);
             count = gmInventoryGetQuantity(member, slot);
             if (gmInventoryCountItem(member, item) >= INVENTORY_STACK_MAX)
             {
@@ -803,7 +803,7 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/scene_fade_in_and_clear_flag.h"
+#include "shared/scene_fade_in_and_clear_flag.c"
 
 // Felix hops over one of the sanctuary's drained puddles when he walks into it from the metatile
 // beside it on any side, landing on the far side if the ground there is clear.

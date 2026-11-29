@@ -31,10 +31,8 @@ UNREAD_RESULT mnStringFormatNumberToHalfwords(Sint16 *out, Sint32 value)
 // preview draws a gained one in TEXT_COLOR_YELLOW and a lost one in TEXT_COLOR_RED.
 #define DJINN_PREVIEW_ABILITY_GAINED     0x8000 // new with the change
 #define DJINN_PREVIEW_ABILITY_LOST       0x4000 // gone with the change
-// Entries of the change list: the new list's 32 and the lost ones after.
-#define DJINN_PREVIEW_ABILITY_CAPACITY   48
-// The abilities a page of the preview lists.
-#define DJINN_PREVIEW_ABILITIES_PER_PAGE 5
+#define DJINN_PREVIEW_ABILITY_CAPACITY   48     // change list: the 32 new, then the lost ones
+#define DJINN_PREVIEW_ABILITIES_PER_PAGE 5      // the abilities a page of the preview lists
 
 // Lists into `out` the abilities usable in battle (ABILITY_USABLE_IN_BATTLE) of the action list
 // `newGrid`, in its order, marking with DJINN_PREVIEW_ABILITY_GAINED those `oldGrid` lacks; then

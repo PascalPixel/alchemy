@@ -4,16 +4,17 @@
 // The Djinn preview's sprites and arrow tiles.
 
 #include "edition.h"
-#include "graphics/battle_sprite_id.h"
+#include "field/sprite.h"
 #include "window/window_sprite.h"
 
 // The OAM entry of a window sprite (from WINDOW_SPR.link on), as the Djinn preview places its stat
 // arrows (mnDjinnMenuDrawStatArrow).
 typedef struct PREVIEW_SPR
 {
-    Uint32 link; // the output's depth-queue link (WINDOW_SPR.link)
+    // The output's depth-queue link (WINDOW_SPR.link).
+    Uint32 link;
 
-                 // OAM attributes 0 and 1, written whole first: a 16x16 semi-transparent sprite.
+    // OAM attributes 0 and 1, written whole first: a 16x16 semi-transparent sprite.
     union
     {
         Uint32 word;
@@ -27,11 +28,12 @@ typedef struct PREVIEW_SPR
         } bits;
     } attributes;
 
-    OAM_ATTR2_WORD tile; // OAM attribute 2: the arrow's VRAM tile
+    // OAM attribute 2: the arrow's VRAM tile.
+    OAM_ATTR2_WORD tile;
 } PREVIEW_SPR;
 
 // The stat arrows a Djinni preview shows beside a stat that would rise or fall, 16 by 16 pixels
-// each (graphics/ui/pointing_hand.s).
+// each (graphics/ui/pointing_hand.list.tsv).
 extern Uint8 DjinnMenuArrowUpTiles[];
 extern Uint8 DjinnMenuArrowDownTiles[];
 

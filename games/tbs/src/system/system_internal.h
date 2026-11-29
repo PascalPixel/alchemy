@@ -6,11 +6,13 @@
 
 #include "resource_ids.h"
 #include "battle/battle.h"
-#include "field/map_grid_scroll.h"
+#include "field/mode_stubs.h"
 #include "game/game.h"
+#include "sdk/flash.h"
+#include "sound/stubs.h"
 #include "system/rom_header.h"
 #include "graphics/graphics.h"
-#include "system/bup.h"
+#include "window/window.h"
 
 // The compiler library's call through r3, which system_oam.c uses to run code copied to RAM.
 Sint32 _call_via_r3(Sint32, Sint32, Sint32, Sint32);

@@ -11,7 +11,8 @@
 // (WORLD_MAP_ENCOUNTER_REGIONS), named by where they lie.
 typedef enum WORLD_MAP_ENCOUNTER_REGION
 {
-    WORLD_MAP_REGION_DAILA                = 1, // Indra's north: Daila, the Kandorean Temple
+    // Indra's north: Daila, the Kandorean Temple.
+    WORLD_MAP_REGION_DAILA                = 1,
     // Osenia: Mikasalla, Alhafra, Garoh.
     WORLD_MAP_REGION_OSENIA               = 2,
     // Gondowan: Naribwe and the Kibombo Mountains.
@@ -22,12 +23,14 @@ typedef enum WORLD_MAP_ENCOUNTER_REGION
     // Atteka and Hesperia: Contigo, the Shaman Village and the Gondowan Settlement, and also Loho
     // and Treasure Isle; Kalt Island (45) and the SW Atteka Islet (25) take them too.
     WORLD_MAP_REGION_ATTEKA_AND_HESPERIA  = 5,
-    WORLD_MAP_REGION_EASTERN_SEA          = 7, // aboard the ship
-    WORLD_MAP_REGION_WESTERN_SEA          = 8, // aboard the ship
-    WORLD_MAP_REGION_SEA_OF_TIME          = 9, // aboard the ship
+    // Aboard the ship.
+    WORLD_MAP_REGION_EASTERN_SEA          = 7,
+    WORLD_MAP_REGION_WESTERN_SEA          = 8,
+    WORLD_MAP_REGION_SEA_OF_TIME          = 9,
     // Indra's south: Madra, the Dehkan Plateau, the Osenia Cliffs' west.
     WORLD_MAP_REGION_MADRA                = 11,
-    WORLD_MAP_REGION_AIRS_ROCK            = 12, // around Air's Rock
+    // Around Air's Rock.
+    WORLD_MAP_REGION_AIRS_ROCK            = 12,
     // A strip of land north of the Shaman Village.
     WORLD_MAP_REGION_ABOVE_SHAMAN_VILLAGE = 15,
     // Prox and Mars Lighthouse, in the blizzard (region 36).
@@ -48,10 +51,12 @@ typedef enum WORLD_MAP_ENCOUNTER_ZONE
     ENCOUNTER_ZONE_WORLD_MAP_OSENIA_FOREST              = 30,
     ENCOUNTER_ZONE_WORLD_MAP_GONDOWAN                   = 42,
     ENCOUNTER_ZONE_WORLD_MAP_GONDOWAN_FOREST            = 43,
-    ENCOUNTER_ZONE_WORLD_MAP_EASTERN_SEA                = 52, // aboard the ship
+    // Aboard the ship.
+    ENCOUNTER_ZONE_WORLD_MAP_EASTERN_SEA                = 52,
     ENCOUNTER_ZONE_WORLD_MAP_EASTERN_SEA_LANDS          = 53,
     ENCOUNTER_ZONE_WORLD_MAP_EASTERN_SEA_LANDS_FOREST   = 54,
-    ENCOUNTER_ZONE_WORLD_MAP_WESTERN_SEA                = 77, // aboard the ship
+    // Aboard the ship.
+    ENCOUNTER_ZONE_WORLD_MAP_WESTERN_SEA                = 77,
     ENCOUNTER_ZONE_WORLD_MAP_ATTEKA_AND_HESPERIA        = 78,
     ENCOUNTER_ZONE_WORLD_MAP_ATTEKA_AND_HESPERIA_FOREST = 79,
     // The East Tundaria Islet's snowfield and its forest.

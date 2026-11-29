@@ -6,9 +6,12 @@
 #include "battle/battle.h"
 #include "battle/battle_camera.h"
 #include "battle/battle_effect_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "game/main_routine_state.h"
+#include "game/stubs.h"
 #include "game/system_call.h"
+#include "sound/stubs.h"
+#include "window/stubs.h"
 #include "text/msg_ids.h"
 
 // Starts the Lucky Dice minigame: leaves only the backdrop on screen, starts its music and plays
@@ -278,15 +281,18 @@ void fdLuckyDiceRun(void)
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED Sint32 unused[8];
     Sint32        spinRate[DICE_COUNT];
-    Sint32        flashTimer[DICE_COUNT]; // set on a win; nothing here reads it
-    // the two numbers shown at the top, never equal
+    // Set on a win; nothing here reads it.
+    Sint32        flashTimer[DICE_COUNT];
+    // The two numbers shown at the top, never equal.
     Sint32        luckyNumbers[DICE_COUNT];
-    Sint32        drawOrder[DICE_COUNT]; // the dice, the nearest first
+    // The dice, the nearest first.
+    Sint32        drawOrder[DICE_COUNT];
 // UB: three equal numbers produce three pairs, so the unused result list needs a third slot.
+// Written, never read.
 #if FIX_DICE_MATCH_LIST_OVERFLOW
-    UNUSED Sint32 matchedNumbers[3]; // written, never read
+    UNUSED Sint32 matchedNumbers[3];
 #else
-    UNUSED Sint32 matchedNumbers[2]; // written, never read
+    UNUSED Sint32 matchedNumbers[2];
 #endif
     Uint16              *spritePalette;
     BATTLE_EFFECT_STATE *diceState;
@@ -334,7 +340,7 @@ void fdLuckyDiceRun(void)
     diceState = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof(*diceState));
     sprites   = syHeapSlotAllocateEWRAM(HEAP_SLOT_LUCKY_GAME, sizeof(*sprites));
     camera    = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(*camera));
-    syDummyNoOperationHook(RESOURCE_BATTLE_EFFECT_STUBS);
+    syResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
     fdCameraResetViewDefaults();
     syInitEvent();
     OamCopyEnabled = 0;
@@ -358,7 +364,7 @@ void fdLuckyDiceRun(void)
                REG_DMA3);
     syDMAXCopy((void *)BG_PLTT, bgPalette, DMA_COPY_WORDS(sizeof bgPalette / 4), REG_DMA3);
     resourceAddr += DICE_BOARD_PALETTE_COLORS * 2;
-    syFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapGridMetatileBuffer);
+    scFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapGridMetatileBuffer);
     // One 256-colour tile for each tile of the screen.
     syDMAXCopy(RamMapGridMetatileBuffer,
                BG_CHAR_BLOCK(1),
@@ -374,7 +380,7 @@ void fdLuckyDiceRun(void)
                DMA_COPY_WORDS(DICE_SPRITES_PALETTE_COLORS / 2),
                REG_DMA3);
     resourceAddr += DICE_SPRITES_PALETTE_COLORS * 2;
-    syFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapGridMetatileBuffer);
+    scFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapGridMetatileBuffer);
     syDMAXCopy(RamMapGridMetatileBuffer,
                (void *)OBJ_VRAM0,
                DMA_COPY_WORDS(DICE_SPRITE_TILES * TILE_SIZE_8BPP / 4),

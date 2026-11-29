@@ -12,7 +12,7 @@
 // other things to say (`NaribweRoomsCuesOnReturn`).
 
 #include "graphics/palette_buffers.h"
-#include "window/message_argument.h"
+#include "window/window.h"
 #include "game/game.h"
 #include "field/field_mode.h"
 #include "field/field_mode_script.h"
@@ -116,8 +116,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 Sint32 scNaribweRoomsMindReadFortuneTeller(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsItemsThatOneCarries);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsItemsThatOneCarries);
     // "The items that one carries are filled with one's hopes and desires...."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     fdScriptEnd();
@@ -129,8 +129,8 @@ Sint32 scNaribweRoomsMindReadFortuneTeller(void)
 Sint32 scNaribweRoomsMindReadFortuneTellerOnReturn(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsItemsPlacedBeforeMe);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsItemsPlacedBeforeMe);
     // "Items placed before me are filled with the desires of those who..."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     fdScriptEnd();
@@ -180,8 +180,8 @@ void scNaribweRoomsTalkToWeaponMerchant(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsIfYouAreBurdened);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsIfYouAreBurdened);
         // "If you are burdened with many concerns, take a weapon to the..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -202,8 +202,8 @@ void scNaribweRoomsTalkToWeaponMerchantOnReturn(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsWheneverIGetCustomers);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsWheneverIGetCustomers);
         // "Whenever I get customers from out of town, I always tell them the..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -223,8 +223,8 @@ void scNaribweRoomsTalkToArmorMerchant(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouShouldVisitFortuneTeller);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouShouldVisitFortuneTeller);
         // "You should visit the fortune- teller while you are in our village...."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -245,8 +245,8 @@ void scNaribweRoomsTalkToArmorMerchantOnReturn(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsIfYouWishToKnow);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsIfYouWishToKnow);
         // "If you wish to know anything, go to the fortune-teller. He's fast..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -266,8 +266,8 @@ void scNaribweRoomsTalkToInnkeeper(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsOurCookingIsFamousAll);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsOurCookingIsFamousAll);
         // "Our cooking is famous all across Gondowan. If you find you like it..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -287,8 +287,8 @@ void scNaribweRoomsTalkToInnkeeperOnReturn(Sint32 speaker)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeSoManyTravelers);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeSoManyTravelers);
         // "I see so many travelers... How am I supposed to remember who Piers..."
         fdScriptShowMessage(speaker, 0);
         fdScriptEnd();
@@ -302,17 +302,17 @@ void scNaribweRoomsTalkToFortuneTeller(void)
     Uint8 *msg;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     msg = MsgNaribweRoomsIAmTellerOfFortunes;
-    syFieldScriptSetMessageId((Sint32)msg);
+    scFieldScriptSetMessageId((Sint32)msg);
     // "I am a teller of fortunes. Would you have a reading?"
     fdScriptOpenMessage(ACTOR_FORTUNE_TELLER, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptSetMessageId((Sint32)(msg + 2));
+        scFieldScriptSetMessageId((Sint32)(msg + 2));
         // "It costs 20 coins to hear what your future holds. Will you pay?"
         fdScriptOpenMessage(ACTOR_FORTUNE_TELLER, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
         {
             if (MainRoutineStateWork.coins > FORTUNE_PRICE - 1)
             {
@@ -321,7 +321,7 @@ void scNaribweRoomsTalkToFortuneTeller(void)
             }
             else
             {
-                syFieldScriptSetMessageId((Sint32)(msg + 4));
+                scFieldScriptSetMessageId((Sint32)(msg + 4));
                 // "Many want things they cannot afford. If you do not have the..."
                 fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
                 fdScriptEnd();
@@ -329,7 +329,7 @@ void scNaribweRoomsTalkToFortuneTeller(void)
             return;
         }
     }
-    syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsThenStandBack);
+    scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsThenStandBack);
     // "Then stand back."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     fdScriptEnd();
@@ -360,10 +360,10 @@ void scNaribweRoomsReadFortune(void)
     Uint8  type;
     Sint32 rawType;
 
-    syFieldScriptSetMessageId(MsgNaribweRoomsVeryWellShowMeOne);
+    scFieldScriptSetMessageId(MsgNaribweRoomsVeryWellShowMeOne);
     // "Very well. Show me one of your items."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     for (;;)
     {
 #if !FORTUNE_TELLER_READS_EQUIPPED_TRIDENT
@@ -378,63 +378,63 @@ void scNaribweRoomsReadFortune(void)
         {
 #endif
             refuse = MsgNaribweRoomsShallIGiveYouAnother;
-            syFieldScriptSetMessageId(refuse);
+            scFieldScriptSetMessageId(refuse);
             // "Shall I give you another reading for a different item?"
             fdScriptOpenMessage(ACTOR_FORTUNE_TELLER, 0);
-            if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) != 1)
+            if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) != 1)
                 continue;
-            syFieldScriptSetMessageId(refuse + 1);
+            scFieldScriptSetMessageId(refuse + 1);
             // "Then away with you."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             return;
         }
-        unitData = syUnitGet(unit);
+        unitData = gmUnitGet(unit);
         gmItemGetDirect(unitData->inventory[slot]);
         fdActorSetItemIcon(fdActorGet(ACTOR_PLACED_ITEM), unitData->inventory[slot]);
         fdActorSetPos(ACTOR_PLACED_ITEM, 672, 104);
-        syFieldScriptWait(60);
+        scFieldScriptWait(60);
         mnMessageArgumentPush(unitData->inventory[slot], MESSAGE_ARGUMENT_ITEM);
         // "... placed on the table."
         mnMessageShowCentered(MsgPlacedOnThe, 1);
         msg = MsgNaribweRoomsAreYouPrepared;
-        syFieldScriptSetMessageId(msg);
+        scFieldScriptSetMessageId(msg);
         // "Are you prepared?"
         fdScriptOpenMessage(ACTOR_FORTUNE_TELLER, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 1)
+        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 1)
         {
             fdActorSetPos(ACTOR_PLACED_ITEM, 0, 0);
             mnMessageArgumentPush(unitData->inventory[slot], MESSAGE_ARGUMENT_ITEM);
             // "... changed his mind and took back the item."
             mnMessageShowCentered(msg + 1, 1);
-            syFieldScriptSetMessageId(msg + 2);
+            scFieldScriptSetMessageId(msg + 2);
             // "Shall I give you another reading for a different item?"
             fdScriptOpenMessage(ACTOR_FORTUNE_TELLER, 0);
-            if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) != 1)
+            if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) != 1)
                 continue;
-            syFieldScriptSetMessageId(msg + 3);
+            scFieldScriptSetMessageId(msg + 3);
             // "Then away with you."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             return;
         }
         break;
     }
-    syFieldScriptSetMessageId(msg + 4);
+    scFieldScriptSetMessageId(msg + 4);
     // "I shall begin my reading..."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(13, 8, 9), PALETTES_BG);
     fdPaletteFadeInterpolate(30);
-    syFieldScriptWait(120);
+    scFieldScriptWait(120);
     fdScriptPlaySound(MUS_RITUALS);
     fdActorSetAnimation(ACTOR_FORTUNE_TELLER, ANIM_FORTUNE_TELLER_DANCE);
     fdActorWaitForAnimationChange(ACTOR_FORTUNE_TELLER);
     DANCE_TO(664);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     DANCE_TO(680);
     scFieldActorJump(ACTOR_FORTUNE_TELLER, 4, 90);
     DANCE_TO(664);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     DANCE_TO(680);
     scFieldActorJump(ACTOR_FORTUNE_TELLER, 4, 90);
     DANCE_TO(672);
@@ -450,20 +450,20 @@ void scNaribweRoomsReadFortune(void)
     fdActorSetAnimation(ACTOR_SMOKE_CLOUD, 2);
     fdActorWaitForAnimationChange(ACTOR_SMOKE_CLOUD);
     fdActorSetPos(ACTOR_SMOKE_CLOUD, 0, 0);
-    syFieldScriptWait(4);
+    scFieldScriptWait(4);
     fdActorSetPos(ACTOR_RISING_SMOKE, 672, 104);
     fdActorSetAnimation(ACTOR_RISING_SMOKE, 4);
     fdActorWaitForAnimationChange(ACTOR_RISING_SMOKE);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorSetPos(ACTOR_RISING_SMOKE, 0, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptPlaySound(MUS_KIBOMBO);
     fdActorShowEmote(ACTOR_FORTUNE_TELLER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     // "I see..."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
-    unitData = syUnitGet(unit);
+    unitData = gmUnitGet(unit);
     info     = gmItemGetDirect(unitData->inventory[slot]);
 #if !FORTUNE_TELLER_READS_EQUIPPED_TRIDENT
     item = unitData->inventory[slot];
@@ -476,18 +476,18 @@ void scNaribweRoomsReadFortune(void)
     }
     else if ((Uint16)item == ITEM_TRIDENT)
     {
-        syFieldScriptSetMessageId(msg + TRIDENT_FEARSOME_WEAPON);
+        scFieldScriptSetMessageId(msg + TRIDENT_FEARSOME_WEAPON);
         // "That object you have placed before me... It is a fearsome weapon to..."
         fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
         if (!fdScriptGetFlag(FLAG_SEA_OF_TIME_OPENED))
         {
-            syFieldScriptSetMessageId(msg + TRIDENT_DEFEAT_THE_BEAST);
+            scFieldScriptSetMessageId(msg + TRIDENT_DEFEAT_THE_BEAST);
             // "If you wield this weapon, you can defeat the legendary beast!"
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
         }
         else
         {
-            syFieldScriptSetMessageId(msg + TRIDENT_NO_MORE_BEASTS);
+            scFieldScriptSetMessageId(msg + TRIDENT_NO_MORE_BEASTS);
             // "But there are no more beasts for you to fear in this part of the..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
         }
@@ -517,24 +517,30 @@ enum FORTUNE_READING
     // Before Gabomba's message is carried, for a weapon "Many enemies await you, far beyond the
     // mountains.", for any other item "I see you inside a sacred icon."
     READING_BEFORE_GABOMBAS_MESSAGE = 0,
-    READING_FOE_IN_MISTY_SEA        = 1, // "In a misty sea, a mighty foe..."
-    READING_EAST_CONQUERED          = 2, // "None in the eastern world can stand..."
-                                // The first power still lacking: Reveal, Sand, Parch, the Burst
-                                // Brooch, the Grindstone, or none.
+    // "In a misty sea, a mighty foe..."
+    READING_FOE_IN_MISTY_SEA        = 1,
+    // "None in the eastern world can stand..."
+    READING_EAST_CONQUERED          = 2,
+    // The first power still lacking: Reveal, Sand, Parch, the Burst Brooch, the Grindstone, or
+    // none.
     READING_SEEK_REVEAL             = 3,
     READING_SEEK_SAND               = 4,
     READING_SEEK_PARCH              = 5,
     READING_SEEK_BURST_BROOCH       = 6,
     READING_SEEK_GRINDSTONE         = 7,
     READING_ALL_POWERS              = 8,
-    READING_FORGE_WEAPON            = 9,  // "You must forge a weapon..."
-    READING_RAISE_COLUMN            = 10, // "You will raise a mighty column..."
-                                          // "...help from a village on the eastern..."
+    // "You must forge a weapon..."
+    READING_FORGE_WEAPON            = 9,
+    // "You will raise a mighty column..."
+    READING_RAISE_COLUMN            = 10,
+    // "...help from a village on the eastern..."
     READING_EASTERN_VILLAGE         = 11,
-    READING_SEA_BEAST               = 12, // "You have the weapon you need..."
-    READING_WEST                    = 13, // "The object that you seek lies...west."
-                       // Where the prongs not yet held lie: the ruins by the beach, the
-                       // moss-covered ruins, the icy cape's tower, or all held.
+    // "You have the weapon you need..."
+    READING_SEA_BEAST               = 12,
+    // "The object that you seek lies...west."
+    READING_WEST                    = 13,
+    // Where the prongs not yet held lie: the ruins by the beach, the moss-covered ruins, the icy
+    // cape's tower, or all held.
     READING_PRONG_BY_BEACH          = 14,
     READING_PRONG_IN_MOSSY_RUINS    = 15,
     READING_PRONG_IN_TOWER          = 16,
@@ -552,23 +558,23 @@ void   scNaribweRoomsReadWeapon(void)
 {
     Uint8 *msg = MsgNaribweRoomsBeyondWeaponYouSetDown;
 
-    syFieldScriptSetMessageId((Sint32)msg);
+    scFieldScriptSetMessageId((Sint32)msg);
     // "Beyond the weapon you set down lies a terrible foe."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     switch (scNaribweRoomsFoeAhead())
     {
         case READING_BEFORE_GABOMBAS_MESSAGE:
-            syFieldScriptSetMessageId((Sint32)(msg + 1));
+            scFieldScriptSetMessageId((Sint32)(msg + 1));
             // "Many enemies await you, far beyond the mountains. If you move to..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_FOE_IN_MISTY_SEA:
-            syFieldScriptSetMessageId((Sint32)(msg + 2));
+            scFieldScriptSetMessageId((Sint32)(msg + 2));
             // "In a misty sea, a mighty foe... A fiersome battle awaits you..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_EAST_CONQUERED:
-            syFieldScriptSetMessageId((Sint32)(msg + 3));
+            scFieldScriptSetMessageId((Sint32)(msg + 3));
             // "None in the eastern world can stand against the power you possess."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
@@ -580,38 +586,38 @@ void scNaribweRoomsReadShiningItem(void)
 {
     Uint8 *msg = MsgNaribweRoomsIFeelShiningPowerGlowing;
 
-    syFieldScriptSetMessageId((Sint32)msg);
+    scFieldScriptSetMessageId((Sint32)msg);
     // "I feel a shining power glowing beyond the item before me."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     switch (scNaribweRoomsNextPowerToGain())
     {
         case READING_SEEK_REVEAL:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouAreLost);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouAreLost);
             // "You are lost in your way... Another continent needs your attention..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_SEEK_SAND:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsDistantIsleLiesFar);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsDistantIsleLiesFar);
             // "A distant isle lies far to the northeast... Sail there. High atop a..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_SEEK_PARCH:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeParadiseAwaiting);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeParadiseAwaiting);
             // "I see a paradise awaiting you... An island in the east. But even..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_SEEK_BURST_BROOCH:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsTinyFigureStandsAgainstWasteland);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsTinyFigureStandsAgainstWasteland);
             // "A tiny figure stands against a wasteland wrought in snow... The..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_SEEK_GRINDSTONE:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeYouLost);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeYouLost);
             // "I see you lost in mists, lost in time, lost in the seas... And..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         default:
-            syFieldScriptSetMessageId((Sint32)(msg + 6));
+            scFieldScriptSetMessageId((Sint32)(msg + 6));
             // "The eastern lands hold little for you now. You will not remain..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
@@ -626,17 +632,17 @@ void scNaribweRoomsReadArmor(void)
 
     if (msg == (Sint32)MsgNaribweRoomsInItemYouHavePlaced)
     {
-        syFieldScriptSetMessageId(msg);
+        scFieldScriptSetMessageId(msg);
         // "In the item you have placed before me, I can see nothing of the..."
         fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsInItemYouHavePlaced
+        scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsInItemYouHavePlaced
                                   - ARMOR_PRESENCE_SENSED_BEFORE);
         // "From the garb you have placed before me, I sense the presence of the..."
         fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
-        syFieldScriptSetMessageId(msg);
+        scFieldScriptSetMessageId(msg);
         fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     }
 }
@@ -644,38 +650,38 @@ void scNaribweRoomsReadArmor(void)
 // Any other item: the path the party should follow.
 void scNaribweRoomsReadOtherItem(void)
 {
-    syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsBeyondItemBeforeMe);
+    scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsBeyondItemBeforeMe);
     // "Beyond the item before me, I see a path for you to follow."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     switch (scNaribweRoomsNextPath())
     {
         case READING_BEFORE_GABOMBAS_MESSAGE:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeYouInsideSacred);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsISeeYouInsideSacred);
             // "I see you inside a sacred icon. By listening to the voices, you will..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_FORGE_WEAPON:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouMustForgeWeapon);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouMustForgeWeapon);
             // "You must forge a weapon to defeat a mortal enemy. Seek out the pieces!"
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_RAISE_COLUMN:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouWillRaiseMightyColumn);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouWillRaiseMightyColumn);
             // "You will raise a mighty column and gain assistance where it is least..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_EASTERN_VILLAGE:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouWillGainTremendousHelp);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouWillGainTremendousHelp);
             // "You will gain tremendous help from a village on the eastern reaches..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_SEA_BEAST:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouHaveWeaponYouNeed);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsYouHaveWeaponYouNeed);
             // "You have the weapon you need to defeat the sea beast. Go to the sea..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_WEST:
-            syFieldScriptSetMessageId((Sint32)MsgNaribweRoomsObjectThatYouSeekLies);
+            scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsObjectThatYouSeekLies);
             // "The object that you seek lies somewhere in the west. Why do you..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
@@ -687,28 +693,28 @@ void scNaribweRoomsReadProng(void)
 {
     Uint8 *msg = MsgNaribweRoomsObjectYouHavePlacedBefore;
 
-    syFieldScriptSetMessageId((Sint32)msg);
+    scFieldScriptSetMessageId((Sint32)msg);
     // "The object you have placed before me wields a mighty power over a..."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     switch (scNaribweRoomsProngToSeek())
     {
         case READING_PRONG_BY_BEACH:
-            syFieldScriptSetMessageId((Sint32)(msg + 1));
+            scFieldScriptSetMessageId((Sint32)(msg + 1));
             // "Near the beach where you washed ashore lie ancient ruins. Seek them..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_PRONG_IN_MOSSY_RUINS:
-            syFieldScriptSetMessageId((Sint32)(msg + 2));
+            scFieldScriptSetMessageId((Sint32)(msg + 2));
             // "In the northern reaches of the Eastern Sea lie moss-covered,..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_PRONG_IN_TOWER:
-            syFieldScriptSetMessageId((Sint32)(msg + 3));
+            scFieldScriptSetMessageId((Sint32)(msg + 3));
             // "In the distant south lies an icy cape. Above the rocky shore stands..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
         case READING_ALL_PRONGS:
-            syFieldScriptSetMessageId((Sint32)(msg + 4));
+            scFieldScriptSetMessageId((Sint32)(msg + 4));
             // "You have the weapon you need in many fragments.. Bring them to the..."
             fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
             break;
@@ -735,9 +741,9 @@ Sint32 scNaribweRoomsNextPowerToGain(void)
         return READING_SEEK_SAND;
     if (gmPartyFindOwnerWithAction(ABILITY_PARCH) == -1)
         return READING_SEEK_PARCH;
-    if (syFieldPartyInventoryFindMember(ITEM_BURST_BROOCH) == -1)
+    if (scFieldPartyInventoryFindMember(ITEM_BURST_BROOCH) == -1)
         return READING_SEEK_BURST_BROOCH;
-    if (syFieldPartyInventoryFindMember(ITEM_GRINDSTONE) == -1)
+    if (scFieldPartyInventoryFindMember(ITEM_GRINDSTONE) == -1)
         return READING_SEEK_GRINDSTONE;
     return READING_ALL_POWERS;
 }
@@ -748,13 +754,13 @@ Sint32 scNaribweRoomsNextPath(void)
 {
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED) == 0)
         return READING_BEFORE_GABOMBAS_MESSAGE;
-    if (syFieldPartyInventoryFindMember(ITEM_TRIDENT) == -1)
+    if (scFieldPartyInventoryFindMember(ITEM_TRIDENT) == -1)
     {
         if (fdScriptGetFlag(FLAG_SEA_OF_TIME_OPENED) == 0)
         {
-            if (syFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) == -1
-                || syFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) == -1
-                || syFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) == -1)
+            if (scFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) == -1
+                || scFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) == -1
+                || scFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) == -1)
                 return READING_FORGE_WEAPON;
             return (fdScriptGetFlag(FLAG_WORKERS_TOLD_MAYOR) != 0) + READING_RAISE_COLUMN;
         }
@@ -772,25 +778,25 @@ Sint32 scNaribweRoomsNextPath(void)
 // Center Prong is, and on once it holds all three.
 Sint32 scNaribweRoomsProngToSeek(void)
 {
-    if (syFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) == -1
-        && (syFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) != -1
-            || syFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) != -1))
+    if (scFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) == -1
+        && (scFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) != -1
+            || scFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) != -1))
         return READING_PRONG_BY_BEACH;
-    if (syFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) != -1
-        && syFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) == -1
-        && syFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) == -1)
+    if (scFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) != -1
+        && scFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) == -1
+        && scFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) == -1)
         return READING_PRONG_IN_MOSSY_RUINS;
-    if (syFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) != -1
-        && syFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) == -1
-        && syFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) != -1)
+    if (scFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) != -1
+        && scFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) == -1
+        && scFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) != -1)
         return READING_PRONG_IN_MOSSY_RUINS;
-    if (syFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) != -1
-        && syFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) != -1
-        && syFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) == -1)
+    if (scFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) != -1
+        && scFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) != -1
+        && scFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) == -1)
         return READING_PRONG_IN_TOWER;
-    if (syFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) != -1
-        && syFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) != -1
-        && syFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) != -1)
+    if (scFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) != -1
+        && scFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) != -1
+        && scFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) != -1)
         return READING_ALL_PRONGS;
 }
 

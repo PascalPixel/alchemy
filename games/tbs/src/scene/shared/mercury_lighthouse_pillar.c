@@ -137,7 +137,7 @@ static void scMercuryLighthouseSpawnSparkPair(void)
 
     leader = FieldStateWork->actors[MainRoutineStateWork.leaderActorId];
     spark =
-        syFieldActorCreate(SPRITE_GOLDEN_RINGS, leader->x.fixed, leader->y.fixed, leader->z.fixed);
+        scFieldActorCreate(SPRITE_GOLDEN_RINGS, leader->x.fixed, leader->y.fixed, leader->z.fixed);
     if (spark != NULL)
     {
         spark->groundHeight = leader->groundHeight;
@@ -154,7 +154,7 @@ static void scMercuryLighthouseSpawnSparkPair(void)
         }
     }
     spark =
-        syFieldActorCreate(SPRITE_GOLDEN_RINGS, leader->x.fixed, leader->y.fixed, leader->z.fixed);
+        scFieldActorCreate(SPRITE_GOLDEN_RINGS, leader->x.fixed, leader->y.fixed, leader->z.fixed);
     if (spark != NULL)
     {
         spark->groundHeight = leader->groundHeight;
@@ -193,7 +193,7 @@ void scMercuryLighthouseChargeLights(void)
     column = state->pillar;
     if (column == NULL)
     {
-        actor = syFieldActorCreate(
+        actor = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, leader->x.fixed, leader->y.fixed + toFIXED(24), leader->z.fixed);
         if (actor != NULL)
         {
@@ -306,7 +306,7 @@ void scMercuryLighthouseHopAcrossPool(void)
         return;
 
     fdScriptStart();
-    if (syFieldActorCheckMovementCollision(actor, (FIELD_POS *)pos) != 0)
+    if (scFieldActorCheckMovementCollision(actor, (FIELD_POS *)pos) != 0)
         return;
     light = state->stepEffect;
     if (light != NULL)
@@ -319,7 +319,7 @@ void scMercuryLighthouseHopAcrossPool(void)
     if (to->behavior == state->poolBehavior && state->levels != 0)
     {
         column = state->pillar;
-        light  = syFieldActorCreate(
+        light  = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, column->x.fixed, column->y.fixed, column->z.fixed);
         if (light != NULL)
         {
@@ -331,7 +331,7 @@ void scMercuryLighthouseHopAcrossPool(void)
             light->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
             light->speedLimit    = toFIXED(4);
             light->acceleration  = toFIXED(2);
-            syFieldActorSetMoveTargetFX(light, pos[0].fixed, pos[1].fixed, pos[2].fixed);
+            scFieldActorSetMoveTargetFX(light, pos[0].fixed, pos[1].fixed, pos[2].fixed);
             if (sprite != NULL)
             {
                 fdSpriteStartAnimation(sprite, GOLDEN_RINGS_ANIMATION_POOL_LIGHT);

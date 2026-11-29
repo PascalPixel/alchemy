@@ -123,9 +123,9 @@ extern Sint32         ValeJennaWalksToTheHouse[];
 // north in the Spanish and Italian editions.
 #define VALE_DORA_Z          WHEN(VALE_DORA_SPOT_MATCHES_ROOF_SCENE, 887, 889)
 
-// Where Garet's training stone stands in the west of the three metatiles it can be pushed between
-// below the cliff, (22, 36) to (24, 36), two pixels east of each metatile's middle.
-#define PILLAR_WEST_X        362
+// Where Garet's training stone stands among the three metatiles it can be pushed between below the
+// cliff, (22, 36) to (24, 36), two pixels east of each metatile's middle.
+#define PILLAR_WEST_X        362 // in the west column
 #define PILLAR_MIDDLE_X      378 // in the middle column
 #define PILLAR_EAST_X        394 // in the east column
 #define PILLAR_Z             584 // in row 36
@@ -212,7 +212,8 @@ typedef enum VALE_ACTOR_ID
     ACTOR_FIRST_BOARD,
     ACTOR_SECOND_BOARD,
     ACTOR_THIRD_BOARD,
-    ACTOR_NUT // the Nut for Catch, until FLAG_VALE_NUT_CAUGHT is set
+    // The Nut for Catch, until FLAG_VALE_NUT_CAUGHT is set.
+    ACTOR_NUT
 } VALE_ACTOR_ID;
 
 // Back from Kalay, the placed actors of ValeActorPlacementsAfterKalay. Garet's row takes his own
@@ -260,7 +261,7 @@ typedef enum VALE_OPENING_ACTOR_ID
     ACTOR_OPENING_WOMAN = ACTOR_FIRST_PLACED,
     // The pillar of ACTOR_PILLAR, which Garet trains his Psynergy on.
     ACTOR_OPENING_PILLAR,
-    // Dora, who calls up to Isaac on the roof.
+    // Calls up to Isaac on the roof.
     ACTOR_OPENING_DORA,
     // The boards on the roof, as ACTOR_FIRST_BOARD.
     ACTOR_OPENING_FIRST_BOARD,
@@ -1467,7 +1468,7 @@ UNUSED static void scValeUnusedRoofMended(void)
     fdActorSetAnimation(ACTOR_DORA, DORA_ANIMATION_HANDS_UP);
     fdScriptWait(5);
     // "Ahhh!" "Be careful, ma'am!"
-    syFieldScriptShowTwoMessagesAndWait(ACTOR_DORA, 14, 2, 24, 2, ACTOR_GARET, 10, 14, 4, 14, 0);
+    scFieldScriptShowTwoMessagesAndWait(ACTOR_DORA, 14, 2, 24, 2, ACTOR_GARET, 10, 14, 4, 14, 0);
     actor                 = fdActorGet(ACTOR_DORA);
     actor->sprite->flags  = 0;
     actor->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -1915,30 +1916,30 @@ static void scValeGaretMeetsHisSister(void)
         FieldStateWork->msg++;
         fdActorStartRepeatedMotion(ACTOR_GARETS_SISTER_AFTER_KALAY, 1);
     }
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_SISTER_AFTER_KALAY, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_SISTER_AFTER_KALAY, 0, 40);
     fdActorShowEmote(ACTOR_GARETS_SISTER_AFTER_KALAY, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdScriptSetMessageId(msg + 6);
     // "...So have I."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_SISTER_AFTER_KALAY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_SISTER_AFTER_KALAY, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     fdScriptWait(40);
     // "Sis..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 40);
     fdActorRunRepeatedMotion(ACTOR_GARETS_SISTER_AFTER_KALAY, 1);
     fdActorFaceDirection(ACTOR_GARETS_SISTER_AFTER_KALAY, FACING_NORTH_NORTHEAST, 20);
     // "Don't get me wrong. I... I was just worried you might get..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_SISTER_AFTER_KALAY, 0);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     // "Yeah, all right... Thanks, Sis."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 120);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 120);
     // "So, are you home for good? Or..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_SISTER_AFTER_KALAY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_SISTER_AFTER_KALAY, 0, 20);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
     // "Not just yet..."
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 40);
     fdActorSetAnimationAndWait(ACTOR_GARETS_SISTER_AFTER_KALAY, ANIM_SHAKE_HEAD);
     // "You're leaving... again?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_SISTER_AFTER_KALAY, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_GARETS_SISTER_AFTER_KALAY, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_GARETS_SISTER_AFTER_KALAY, FACING_SOUTH_SOUTHWEST, 20);
@@ -2289,7 +2290,7 @@ static void scValeMendingTheRoof(void)
     fdActorJump(ACTOR_OPENING_DORA, 2, 20);
     fdScriptSetMessageId(msg + 1);
     // "Isaac! Haven't you finished mending the roof yet?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_OPENING_DORA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_OPENING_DORA, 0, 10);
     leader->scaleX = toFIXED(1);
     leader->scaleY = toFIXED(1);
     fdActorSetMovementTypeById(ACTOR_PARTY_LEADER, MOVEMENT_TYPE_STAND);
@@ -2356,17 +2357,17 @@ static void scValeMendingTheRoof(void)
     moveHand->update      = scValeTrailSparkles;
     fdScriptWait(4);
     fdActorSetSpeedAndAcceleration(ACTOR_OPENING_MOVE_HAND, 2, 2);
-    syFieldActorSetMoveTarget(moveHand, 408, 208, 584);
+    scFieldActorSetMoveTarget(moveHand, 408, 208, 584);
     fdScriptWait(40);
     fdActorSetSpeed(ACTOR_OPENING_PILLAR, 0.15);
     fdActorSetSpeed(ACTOR_OPENING_MOVE_HAND, 0.15);
     // DEAD: the pillar is looked up and dropped; the ROM keeps the call.
     fdActorGet(ACTOR_OPENING_PILLAR);
-    syFieldActorSetMoveTarget(moveHand, 392, 208, 584);
+    scFieldActorSetMoveTarget(moveHand, 392, 208, 584);
     fdActorMoveToAndWait(ACTOR_OPENING_PILLAR, PILLAR_MIDDLE_X, PILLAR_Z);
     fdScriptWait(20);
     // "You sure do put your heart into it, Garet!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 10);
     moveHand->update = NULL;
     fdActorSetSpritePriority(ACTOR_GARET, 2);
     fdActorGet(ACTOR_GARET)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
@@ -2386,7 +2387,7 @@ static void scValeMendingTheRoof(void)
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptWait(10);
     // "Oh, I'm just finishing up."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_GARET, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
     fdScriptWait(10);
@@ -2415,7 +2416,7 @@ static void scValeMendingTheRoof(void)
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
     fdScriptWait(10);
     // "I just want to forget that day. I wish everyone would..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
@@ -2425,21 +2426,21 @@ static void scValeMendingTheRoof(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 40);
     // Garet: "That awful day... We went to get help, but they found us unconscious..." and at once
     // Jenna: "Well, let's get Isaac and go to Kraden's..."
-    syFieldScriptShowTwoMessagesAndWait(ACTOR_GARET, 1, 2, 25, 2, ACTOR_JENNA, 10, 14, 4, 14, 0);
+    scFieldScriptShowTwoMessagesAndWait(ACTOR_GARET, 1, 2, 25, 2, ACTOR_JENNA, 10, 14, 4, 14, 0);
     fdScriptWait(40);
     fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(80);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     // "What, Garet?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
     fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(80);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     // "Huh? You were about to say something, weren't you?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD);
@@ -2448,7 +2449,7 @@ static void scValeMendingTheRoof(void)
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     fdScriptWait(10);
     // "Don't be weird, Garet!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST_SOUTHEAST, 40);
     fdActorFaceActor(ACTOR_JENNA, ACTOR_GARET, 40);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
@@ -2456,14 +2457,14 @@ static void scValeMendingTheRoof(void)
     fdActorWalkToAndWait(ACTOR_JENNA, 380, 620);
     fdScriptWait(10);
     // "Whatever..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 10);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHWEST, 30);
     fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(80);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptWait(10);
     // "Jenna, are you mad at me?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_GARET, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     fdScriptWait(10);
@@ -2476,11 +2477,11 @@ static void scValeMendingTheRoof(void)
     fdActorRunRepeatedMotion(ACTOR_JENNA, 1);
     fdScriptWait(10);
     // "I don't want to talk about it."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 80);
     fdActorJump(ACTOR_JENNA, 4, 30);
     // "Come on!!!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 3);
     fdScriptWait(10);
     // "Huh?"
@@ -2947,7 +2948,7 @@ static void scValeRoofMended(void)
     fdActorSetAnimation(ACTOR_DORA, DORA_ANIMATION_HANDS_UP);
     fdScriptWait(5);
     // "Ahhh!" "Be careful, ma'am!"
-    syFieldScriptShowTwoMessagesAndWait(ACTOR_DORA, 14, 2, 24, 2, ACTOR_GARET, 10, 14, 4, 14, 0);
+    scFieldScriptShowTwoMessagesAndWait(ACTOR_DORA, 14, 2, 24, 2, ACTOR_GARET, 10, 14, 4, 14, 0);
     sySoundPlay(SE_RATTLE);
     actor                 = fdActorGet(ACTOR_DORA);
     actor->sprite->flags  = 0;
@@ -3308,7 +3309,7 @@ static void scValeTrailSparkles(ACTOR *src)
         spawnPos, src->x.fixed, src->y.fixed - (syRandomNext() << 4) - toFIXED(8), src->z.fixed);
     randomDistance = syRandomNext();
     syVectorAddPolarOffset(randomDistance * 48, syRandomNext(), spawnPos);
-    particle = syFieldActorCreate(SPRITE_SPARKLE, spawnPos[0], spawnPos[1], spawnPos[2]);
+    particle = scFieldActorCreate(SPRITE_SPARKLE, spawnPos[0], spawnPos[1], spawnPos[2]);
     if (particle != NULL)
     {
         particle->motionFlags = ACTOR_FALLS;
@@ -3341,7 +3342,7 @@ static void scValeVanishMoveHand(ACTOR *emitter)
 
     for (frame = 0; frame < 8; frame++)
     {
-        ACTOR *particle = syFieldActorCreate(
+        ACTOR *particle = scFieldActorCreate(
             SPRITE_SPARKLE, emitter->x.fixed, emitter->y.fixed, emitter->z.fixed);
 
         if (particle != NULL)
@@ -3375,7 +3376,7 @@ static void scValeVanishMoveHand(ACTOR *emitter)
     SET_VELOCITY(emitter, 0, 0, 0);
 }
 
-DEFINE_SET_TARGET_POSITION_FROM_MAGNITUDE_ANGLE(static, syFieldActorSetMoveTargetFX)
+DEFINE_SET_TARGET_POSITION_FROM_MAGNITUDE_ANGLE(static, scFieldActorSetMoveTargetFX)
 
 // Walking into Garet's training stone, below the cliff north of his house, pushes it a metatile:
 // east from its west side, metatiles (22, 36) to (23, 36), or west from its east side, metatiles

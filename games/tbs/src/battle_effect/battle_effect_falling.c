@@ -245,9 +245,8 @@ void btEffectRunIce(BATTLE_EFFECT_PARM *args)
 // RamMapGridMetatileBuffer as Douse uses it: window 0's table, then the drops' droplets.
 typedef struct DROP_SPLASH_BUFFER
 {
-    // WIN0H for each line, read by the HBlank DMA
-    Uint16   lines[DISPLAY_HEIGHT];
-    PARTICLE droplets[512]; // free while -1
+    Uint16   lines[DISPLAY_HEIGHT]; // WIN0H for each line, read by the HBlank DMA
+    PARTICLE droplets[512];         // free while -1
 } DROP_SPLASH_BUFFER;
 
 // RamMapGridMetatileBuffer seen as Douse's DROP_SPLASH_BUFFER.

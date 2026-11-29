@@ -1,5 +1,207 @@
-// The Cyclone's helpers: copying the metatiles it touched, its arcs and its burst, and a Mad Plant
-// leaping at the leader. Part of field_psynergy.c.
+
+
+// Finds what Cyclone reaches: of the 21 metatiles round the caster
+// (FieldPsynergyNearbyMetatileOffsets) on its layer, those of a CYCLONE_METATILE_KIND within reach
+// are listed, as metatiles, in the field state's points, which end with -1, -1. A metatile to blow
+// away (CYCLONE_METATILE_BURST) also sets CYCLONE_STATE.kind; the last carry and lift metatiles are
+// kept as the pixels of their centres, in cycloneCarryX, Z and cycloneLiftX, Z.
+void fdPsynergyGatherNearbyMetatiles(void)
+{
+    FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
+    POINT_STATE        *field  = RamHeapSlots->fieldState;
+    CYCLONE_STATE      *state  = RamHeapSlots->battleEffect;
+    Sint16             *points = field->points;
+    ACTOR              *owner  = effect->caster;
+    FIXED               pos[3];
+    FIXED               x, z;
+    Sint32              kind;
+    Uint32              i;
+    Sint32              count = 0;
+
+    state->kind               = count;
+    field->cycloneCarryX      = -1;
+    field->cycloneCarryZ      = -1;
+    field->cycloneLiftX       = -1;
+    field->cycloneLiftZ       = -1;
+    for (i = 0; i < FIELD_PSYNERGY_NEARBY_METATILES; i++)
+    {
+        x = owner->x.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2]);
+        z = owner->z.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2 + 1]);
+        kind   = fdMapGridGetCycloneMetatileKind(x, z, owner->layer);
+        // position[1] is never set: only x and z reach fdMeasurePsynergyHeight.
+        pos[0] = x;
+        pos[2] = z;
+        if (kind == CYCLONE_METATILE_BURST
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, owner, pos) != -1)
+        {
+            points[count * 2]     = x / toFIXED(16);
+            points[count * 2 + 1] = z / toFIXED(16);
+            count++;
+            state->kind = kind;
+        }
+        if (kind == CYCLONE_METATILE_CARRY
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, owner, pos) != -1)
+        {
+            field->cycloneCarryX = FIXEDtoINT(x);
+            field->cycloneCarryZ = FIXEDtoINT(z);
+            field->cycloneCarryX = (field->cycloneCarryX & ~(MAPGRID_METATILE_PIXELS - 1))
+                                 + MAPGRID_METATILE_PIXELS / 2;
+            field->cycloneCarryZ = (field->cycloneCarryZ & ~(MAPGRID_METATILE_PIXELS - 1))
+                                 + MAPGRID_METATILE_PIXELS / 2;
+            points[count * 2]     = x / toFIXED(16);
+            points[count * 2 + 1] = z / toFIXED(16);
+            count++;
+        }
+        if (kind == CYCLONE_METATILE_LIFT
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, owner, pos) != -1)
+        {
+            field->cycloneLiftX = FIXEDtoINT(x);
+            field->cycloneLiftZ = FIXEDtoINT(z);
+            field->cycloneLiftX = (field->cycloneLiftX & ~(MAPGRID_METATILE_PIXELS - 1))
+                                + MAPGRID_METATILE_PIXELS / 2;
+            field->cycloneLiftZ = (field->cycloneLiftZ & ~(MAPGRID_METATILE_PIXELS - 1))
+                                + MAPGRID_METATILE_PIXELS / 2;
+            points[count * 2]     = x / toFIXED(16);
+            points[count * 2 + 1] = z / toFIXED(16);
+            count++;
+        }
+    }
+    points[count * 2]     = -1;
+    points[count * 2 + 1] = -1;
+}
+
+// The ROM's callers here are compiled against this form, which returns an Sint32 where the
+// definition returns a Uint8.
+Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+
+// Runs the place's Psynergy script once for each kind of metatile Cyclone touched
+// (FIELD_STATE.psynergyMetatiles), lowest metatile behaviour first.
+void   fdPsynergyRunTouchedScripts(void)
+{
+    FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
+    TOUCH_METATILE     *metatiles   = (TOUCH_METATILE *)FieldStateWork->psynergyMetatiles;
+    ACTOR              *caster      = effectState->caster;
+    Sint32              count       = 0;
+    Sint16              ids[24];
+    Sint32              i, j;
+
+    for (i = 0; metatiles[i].x != -1; i++)
+    {
+        Sint16 id = fdMapGridGetMetatileBehavior(FIELD_METATILE_ORIGIN(metatiles[i].x),
+                                                 FIELD_METATILE_ORIGIN(metatiles[i].z),
+                                                 caster->layer);
+
+        for (j = 0; j < count; j++)
+        {
+            if (ids[j] == id)
+                break;
+        }
+        if (j == count)
+            ids[count++] = id;
+    }
+    ids[count] = -1;
+
+    if (count > 1)
+    {
+        for (i = 0; i < count - 1; i++)
+        {
+            for (j = i + 1; j < count; j++)
+            {
+                if (ids[i] > ids[j])
+                {
+                    Sint16 swap = ids[i];
+
+                    ids[i]      = ids[j];
+                    ids[j]      = swap;
+                }
+            }
+        }
+    }
+
+    for (i = 0; ids[i] != -1; i++)
+    {
+        Sint32 id = ids[i];
+        Sint32 event =
+            fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), effectState->fieldPsynergy, id);
+
+        if (event != 0)
+            fdRunPsynergyScript(event, effectState->casterId, effectState->targetId);
+    }
+}
+
+MAP_METATILE *fdMapGridGetMetatileAt(Sint32 x, Sint32 z, Sint32 layer);
+
+// Clears what Cyclone blew away: each metatile of FIELD_STATE.psynergyMetatiles that falls in the
+// width by height window at (windowX, windowZ) of layerIndex (counted from the layer's scroll and
+// the leader's height) takes the metatile picture from the same place of the window at (srcX,
+// srcZ), is opened on layer 2, and is recorded (up to 64) in TouchCopiesWork to be made again.
+void          fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
+                                               Sint32 srcZ,
+                                               Sint32 width,
+                                               Sint32 height,
+                                               Sint32 windowX,
+                                               Sint16 windowZ,
+                                               Sint32 layerIndex)
+{
+    FIELD_STATE *field       = RamHeapSlots->fieldState;
+    ACTOR       *owner       = fdActorGetById(fdPartyGetLeaderActor());
+    Sint16      *metatile    = field->psynergyMetatiles;
+    Sint32       ownerHeight = FIELD_METATILE(owner->groundHeight);
+    MAP_STATE   *map         = RamHeapSlots->mapGrid;
+    MAP_LAYER   *layer       = &map->layers[layerIndex];
+    Sint32       i;
+
+    for (i = 0; metatile[i * 2] != -1; i++)
+    {
+        Sint32 x  = metatile[i * 2] - windowX;
+        Sint32 z  = metatile[i * 2 + 1] - windowZ - ownerHeight;
+
+        x        += FIELD_METATILE(layer->offsetX);
+        z        += FIELD_METATILE(layer->offsetY);
+
+        if (x >= 0 && x < width && z >= 0 && z < height)
+        {
+            Sint32 n;
+
+            fdMapGridCopyMetatileTilesMetatilesRectStub(
+                srcX + x, srcZ + z, 1, 1, windowX + x, windowZ + z);
+            fdMapGridGetMetatileAt(FIELD_METATILE_ORIGIN(metatile[i * 2]),
+                                   FIELD_METATILE_ORIGIN(metatile[i * 2 + 1]),
+                                   2)
+                ->collisionCode = 0;
+            n                   = TouchCopiesWork.count;
+            if (n < (Sint32)ARRAY_COUNT(TouchCopiesWork.copies))
+            {
+                TouchCopiesWork.copies[n].toX       = srcX + x;
+                TouchCopiesWork.copies[n].toZ       = srcZ + z;
+                TouchCopiesWork.copies[n].fromX     = windowX + x;
+                TouchCopiesWork.copies[n].fromZ     = windowZ + z;
+                TouchCopiesWork.copies[n].metatileX = metatile[i * 2];
+                TouchCopiesWork.copies[n].metatileZ = metatile[i * 2 + 1];
+                TouchCopiesWork.count++;
+            }
+        }
+    }
+}
+
+// Makes again each copy fdTileCopiesCopyTouchedMetatiles recorded: copies the metatile picture back
+// and opens the metatile on layer 2.
+void fdTileCopiesRestore(void)
+{
+    TOUCH_COPIES *base = &TouchCopiesWork;
+    Sint32        i;
+
+    for (i = 0; i < TouchCopiesWork.count; i++)
+    {
+        TOUCH_COPY *entry = &base->copies[i];
+
+        fdMapGridCopyMetatileTilesMetatilesRectStub(
+            entry->toX, entry->toZ, 1, 1, entry->fromX, entry->fromZ);
+        fdMapGridGetMetatileAt(
+            FIELD_METATILE_ORIGIN(entry->metatileX), FIELD_METATILE_ORIGIN(entry->metatileZ), 2)
+            ->collisionCode = 0;
+    }
+}
 
 // The ticks of a Mad Plant's leap at the leader.
 #define MAD_PLANT_LEAP_TICKS   20

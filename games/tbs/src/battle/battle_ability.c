@@ -69,7 +69,6 @@ Bool btAbilityEffectAppliesToDowned(Sint32 effect)
 #define REDUCE_BY_GUARD(damage, unit)                                                              \
     {                                                                                              \
         Sint32 guard = (unit)->defendLevel;                                                        \
-                                                                                                   \
         if (guard != 0)                                                                            \
         {                                                                                          \
             if (guard == DEFEND_NORMAL)                                                            \

@@ -9,7 +9,6 @@
 #include "field/field.h"
 #include "game/game.h"
 #include "edition.h"
-#include "string.h"
 #include "game/game_flags.h"
 #include "game/inventory.h"
 #include "ability_ids.h"
@@ -70,28 +69,44 @@ typedef struct LEVEL_UP_STATE
 // The running totals gmUnitCalculate builds a unit's stats in.
 typedef struct STAT_STATE
 {
-    Sint32 hp;          // maximum HP
-    Sint32 pp;          // maximum PP
-    Sint32 attack;      // Attack, 0 to UNIT_STAT_MAX once clamped
-    Sint32 defense;     // Defense, 0 to UNIT_STAT_MAX once clamped
-    Sint32 agility;     // Agility, 0 to UNIT_STAT_MAX once clamped
-    Sint32 unused;      // never written; a gap between Agility and Luck
-    Sint32 luck;        // Luck, 0 to UNIT_LUCK_MAX once clamped
-    Sint32 actionCount; // actions a turn
-    Sint32 hpRegen;     // HP regained each turn
-    Sint32 ppRegen;     // PP regained each turn
+    // Maximum HP.
+    Sint32 hp;
+    // Maximum PP.
+    Sint32 pp;
+    // Attack, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 attack;
+    // Defense, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 defense;
+    // Agility, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 agility;
+    // Never written; a gap between Agility and Luck.
+    Sint32 unused;
+    // Luck, 0 to UNIT_LUCK_MAX once clamped.
+    Sint32 luck;
+    // Actions a turn.
+    Sint32 actionCount;
+    // HP regained each turn.
+    Sint32 hpRegen;
+    // PP regained each turn.
+    Sint32 ppRegen;
 
+    // Each element's power and resistance.
     struct
     {
         Sint32 power;
         Sint32 resistance;
-    } element[ELEMENT_COUNT];            // each element's power and resistance
+    } element[ELEMENT_COUNT];
 
-    Sint32           kind;               // the item effect being applied
-    Sint32           unusedAfterKind[2]; // never written
-    Sint32           amount;             // the amount of the item effect being applied
-    ITEM_DEFINITION *item;               // the equipped item being applied
-    Sint32           unusedAfterItem;    // never written
+    // The item effect being applied.
+    Sint32           kind;
+    // Never written.
+    Sint32           unusedAfterKind[2];
+    // The amount of the item effect being applied.
+    Sint32           amount;
+    // The equipped item being applied.
+    ITEM_DEFINITION *item;
+    // Never written.
+    Sint32           unusedAfterItem;
 } STAT_STATE;
 
 #endif

@@ -1,28 +1,26 @@
 @ Audio mixing, playback commands and music-player updates.
-	.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
+	.include "games/tla/src/system/stub.inc"
 	.global StubsSound
 StubsSound:
-	stub m4aSoundMainStub, m4aSoundMain
-	stub sySoundInitStub, sySoundInit
-	stub sySoundPlayStub, sySoundPlay
-	stub sySoundVSyncStub, sySoundVSync
-	stub sySoundSetBGMTempoStub, sySoundSetBGMTempo
-	stub sySoundSetBGMPitchStub, sySoundSetBGMPitch
-	stub sySoundSetBGMTempoPitchTargetStub, sySoundSetBGMTempoPitchTarget
-	stub sySoundSetBGMVolumeStub, sySoundSetBGMVolume
-	stub sySoundSetBGMVolumeTargetStub, sySoundSetBGMVolumeTarget
-	stub sySoundGetBGMRestoreDelayStub, sySoundGetBGMRestoreDelay
-	stub sySoundTestRunStub, sySoundTestRun
-	stub sySoundStopAllMusicPlayersStub, sySoundStopAllMusicPlayers
-	stub sySoundResumeAllMusicPlayersStub, sySoundResumeAllMusicPlayers
-	stub sySoundUpdateCommandMaskStub, sySoundUpdateCommandMask
-	stub sySoundGetCurrentBGMStub, sySoundGetCurrentBGM
-	stub sySoundWaitForBGMRestoreStub, sySoundWaitForBGMRestore
-	stub sySoundSuspendDirectSoundStub, sySoundSuspendDirectSound
-	stub sySoundUpdateBGMRampsStub, sySoundUpdateBGMRamps
-	stub sySoundFlagTestStub, sySoundFlagTest
-	stub sySoundFlagSetStub, sySoundFlagSet
-	stub sySoundFlagClearStub, sySoundFlagClear
-	stub sySoundNoOperationStub, sySoundNoOperation
+	export_stub m4aSoundMain
+	export_stub sySoundInit
+	export_stub sySoundPlay
+	export_stub sySoundVSync
+	export_stub sySoundSetBGMTempo
+	export_stub sySoundSetBGMPitch
+	export_stub sySoundSetBGMTempoPitchTarget
+	export_stub sySoundSetBGMVolume
+	export_stub sySoundSetBGMVolumeTarget
+	export_stub sySoundGetBGMRestoreDelay
+	export_stub sySoundTestRun
+	export_stub sySoundStopAllMusicPlayers
+	export_stub sySoundResumeAllMusicPlayers
+	export_stub sySoundUpdateCommandMask
+	export_stub sySoundGetCurrentBGM
+	export_stub sySoundWaitForBGMRestore
+	export_stub sySoundSuspendDirectSound
+	export_stub sySoundUpdateBGMRamps
+	export_stub sySoundFlagTest
+	export_stub sySoundFlagSet
+	export_stub sySoundFlagClear
+	export_stub sySoundNoOperation

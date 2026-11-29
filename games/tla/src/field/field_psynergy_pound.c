@@ -30,9 +30,8 @@ typedef struct POUND_STATE
     FIELD_PSYNERGY_PARTICLE particles[POUND_SPARK_COUNT];
     EFFECT_SPR              sprites[POUND_SPARK_COUNT];
     EFFECT_SPR              glow;
-    ACTOR                  *actor; // the fist, then what sinks into the ground
-    // the stage of the fall; FIELD_PSYNERGY_FINISHED once it ends
-    Sint16                  state;
+    ACTOR                  *actor;    // the fist, then what sinks into the ground
+    Sint16                  state;    // stage of the fall; FIELD_PSYNERGY_FINISHED once it ends
     Sint16                  timer;    // ticks into the stage
     Sint8                   sparkles; // nonzero draws the sparks
     Sint8                   landed;   // set on the tick the fist lands, passed to the script
@@ -63,7 +62,7 @@ void fdPsynergyUpdatePound(void)
                   * CANVAS_SHINE_SWING;
             red   = FIXEDtoINT(red) + CANVAS_SHINE_MIDDLE;
             green = FIXEDtoINT(green) + CANVAS_SHINE_MIDDLE;
-            syIOWrite16(RGB(0, green, 0) | blue | red, &OBJ_PLTT_COLOR(CANVAS_PALETTE, i));
+            IO_WRITE16(RGB(0, green, 0) | blue | red, &OBJ_PLTT_COLOR(CANVAS_PALETTE, i));
         }
     }
     if (state->sparkles)

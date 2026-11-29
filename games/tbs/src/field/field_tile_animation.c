@@ -6,21 +6,29 @@
 
 // A tileset animation script's commands, a halfword each where a source tile would stand
 // (fdTilesetAnimationUpdate and fdTilesetAnimationStartAll).
-#define TILESET_ANIM_LOOP                  0xffff // back to the start of the script
-#define TILESET_ANIM_OPCODE_MASK           0xff00 // the high byte: the command
-#define TILESET_ANIM_JUMP                  0xfe00 // low byte: the halfword pair to jump to
-#define TILESET_ANIM_STOP                  0xff   // TILESET_ANIM_JUMP's low byte to stop
-#define TILESET_ANIM_ARGUMENT_MASK         0xff   // the low byte: the command's argument
-// In the map's list of scripts, the start of one: its low four bits name the animation.
-#define TILESET_ANIM_MARKER                0xfd00
-#define TILESET_ANIM_MARKER_PAUSED         0x80 // a marker's bit: start it paused
-#define TILESET_ANIM_MARKER_ANIMATION_MASK 0xf  // a marker's animation
+
+// Back to the start of the script.
+#define TILESET_ANIM_LOOP                  0xffff
+// The high byte: the command.
+#define TILESET_ANIM_OPCODE_MASK           0xff00
+// Low byte: the halfword pair to jump to.
+#define TILESET_ANIM_JUMP                  0xfe00
+// TILESET_ANIM_JUMP's low byte to stop.
+#define TILESET_ANIM_STOP                  0xff
+// The low byte: the command's argument.
+#define TILESET_ANIM_ARGUMENT_MASK         0xff
 // A layout with wide tiles animates 64-byte (256-colour) tiles in char block 2; others animate
 // 16-colour ones in char block 1.
 #define TILESET_ANIM_WIDE_TILE_BYTES       (TILE_SIZE_4BPP * 2)
-// Source tiles from these on are read from MapGridAnimationTiles in RAM rather than from VRAM:
-// counted from RamDecodeBuffer in 32-byte tiles, or from RamMetatileTiles in 64-byte ones, both
-// reach its start.
+// In the map's list of scripts, the start of one; low four bits: the animation it starts.
+#define TILESET_ANIM_MARKER                0xfd00
+// A marker's bit: start it paused.
+#define TILESET_ANIM_MARKER_PAUSED         0x80
+// A marker's animation.
+#define TILESET_ANIM_MARKER_ANIMATION_MASK 0xf
+// The first source tile read from MapGridAnimationTiles rather than VRAM, for 32-byte and for
+// 64-byte (wide) tiles: counted from RamDecodeBuffer or from RamMetatileTiles, both reach its
+// start.
 #define TILESET_ANIM_RAM_TILE              1536
 #define TILESET_ANIM_RAM_WIDE_TILE         512
 

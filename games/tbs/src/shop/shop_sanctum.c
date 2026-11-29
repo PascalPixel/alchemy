@@ -499,14 +499,6 @@ void mnSanctumUpdateBurst(void)
                                            syRandom16Below(SANCTUM_BURST_COLOR_MODES));
 }
 
-// The tune each service's burst plays.
-static const Sint8 SanctumServiceSounds[4] = {
-    [SANCTUM_SERVICE_REVIVE]       = MUS_RECOVERING_AFTER_COMBAT,
-    [SANCTUM_SERVICE_CURE_POISON]  = MUS_POISON_CURED,
-    [SANCTUM_SERVICE_REPEL_EVIL]   = MUS_EXORCISED,
-    [SANCTUM_SERVICE_REMOVE_CURSE] = MUS_CURSE_LIFTED,
-};
-
 // Plays the service's burst on a party member's icon: its tune, the field greyed, and
 // SANCTUM_BURST_SPARKLES sparkles flying in at the icon as it flickers through colours, then the
 // recovery sound.
@@ -522,7 +514,7 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
     savedCursorMode             = shop->cursor.anchor->motion;
     shop->burstMember           = -1;
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HIDDEN;
-    sySoundPlayStub(SanctumServiceSounds[shop->action]);
+    sySoundPlayStub(SanctumServiceTunes[shop->action]);
     mnShopSaveAndTintFieldPalette(PALETTE_TINT_CUSTOM | RGB(8, 8, 8));
     fdSpriteSetAnimationSpeedStub(shop->partyMemberIcons[member], 0);
     sySynch(20);

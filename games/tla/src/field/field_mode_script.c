@@ -138,7 +138,7 @@ void fdScriptSetSceneCues(Sint32 events)
 void fdScriptAddPartyMember(Sint32 unit, Sint32 announce)
 {
     // DEAD: the unit looked up and never used; the ROM keeps the call.
-    syUnitGet(unit);
+    gmUnitGet(unit);
     gmPartyAddMemberStub(unit);
     if (announce != 0)
     {
@@ -200,7 +200,7 @@ void fdPartyRemoveMemberRestored(Sint32 unit)
 
     gmPartyRemoveMemberStub(unit);
     fdPartyClearUnusableShortcuts();
-    vitals     = syUnitGet(unit);
+    vitals     = gmUnitGet(unit);
     vitals->hp = vitals->hpMax;
     vitals->pp = vitals->ppMax;
     UNIT_UPDATE_GAUGES(vitals);
@@ -210,13 +210,13 @@ void fdPartyRemoveMemberRestored(Sint32 unit)
     partyCount       = gmPartyCountMembersStub();
     for (partyIndex = 0; partyIndex < partyCount; partyIndex++)
     {
-        vitals = syUnitGet(MainRoutineStateWork.party[partyIndex]);
+        vitals = gmUnitGet(MainRoutineStateWork.party[partyIndex]);
         if (vitals->hp != 0)
             survivingMembers++;
     }
     if (survivingMembers == 0)
     {
-        vitals     = syUnitGet(MainRoutineStateWork.leaderActorId);
+        vitals     = gmUnitGet(MainRoutineStateWork.leaderActorId);
         vitals->hp = 1;
         UNIT_UPDATE_GAUGES(vitals);
     }
@@ -293,7 +293,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
         // A carried item was picked: drop it (the whole stack) and take the new one. A party member
         // who already carries INVENTORY_STACK_MAX of the new item cannot take it: say so and ask
         // again.
-        syUnitGet(member);
+        gmUnitGet(member);
         count = gmInventoryGetQuantityStub(member, slot);
         if (gmInventoryCountItemStub(member, item) >= INVENTORY_STACK_MAX)
         {

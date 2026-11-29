@@ -4,7 +4,7 @@
 
 #include "menu/menu.h"
 #include "game/item.h"
-#include "window/screens.h"
+#include "window/battle_status.h"
 #include "sprite_ids.h"
 
 // The hand cursor's bob in pixels, a step every two ticks: right and up by up to two and back
@@ -55,7 +55,8 @@ Uint8 MenuListOrderEquippedThenItems[24] = {
     LIST_ORDER_END,
 };
 
-#if (LANGUAGE == LANGUAGE_GERMAN) || (LANGUAGE == LANGUAGE_SPANISH) || (LANGUAGE == LANGUAGE_FRENCH)
+#if (LANGUAGE == LANGUAGE_GERMAN) || (LANGUAGE == LANGUAGE_SPANISH) \
+    || (LANGUAGE == LANGUAGE_FRENCH)
 // The hand's x at each of the six item commands, in their two rows of three (mnItemMenuGetCommandCursorX): the middle column stands 9 pixels left of the even 40-pixel spacing the other editions use.
 Sint32 ItemMenuCommandColumnXTable[6] = {
     86, 117, 166,

@@ -2,7 +2,7 @@
 // curves. mnMessageDecode copies an article table whole (ARTICLE_TABLE); each table's words come
 // just before it.
 
-#include "graphics/text_font.h"
+#include "window/text_font.h"
 
 #if (LANGUAGE == LANGUAGE_JAPANESE) || (LANGUAGE == LANGUAGE_ENGLISH)
 // clang-format off

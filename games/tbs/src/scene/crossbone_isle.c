@@ -258,8 +258,10 @@ enum
     FLOOR_FROM_PREVIOUS_ROOM  = 1,
     // At the west end, from the room after (CrossboneIslePier for the last).
     FLOOR_FROM_NEXT_ROOM      = 2,
-    FLOOR_FROM_SIDE_ROOM_EAST = 3, // out of the side room by the east door
-    FLOOR_FROM_SIDE_ROOM_WEST = 4  // out of the side room by the west door
+    // Out of the side room by the east door.
+    FLOOR_FROM_SIDE_ROOM_EAST = 3,
+    // Out of the side room by the west door.
+    FLOOR_FROM_SIDE_ROOM_WEST = 4
 };
 
 // The nine floors' exits, numbered as their entrances.
@@ -941,14 +943,14 @@ static void scCrossboneIsleRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
 
     leader->speedLimit   = toFIXED(1);
     leader->acceleration = toFIXED(1) / 2;
-    syFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z);
+    scFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z);
     fdActorSelectAnimation(leader, ANIM_LEADER_WALK_BACKWARDS);
     x                 = ((log->x.fixed + toFIXED(dx)) & FIELD_METATILE_MASK) + toFIXED(8);
     z                 = ((log->z.fixed + toFIXED(dz)) & FIELD_METATILE_MASK) + toFIXED(8);
 
     log->speedLimit   = toFIXED(1);
     log->acceleration = toFIXED(1) / 2;
-    syFieldActorSetMoveTargetFX(log, x, log->y.fixed, z);
+    scFieldActorSetMoveTargetFX(log, x, log->y.fixed, z);
     if (dx < 0 || dz < 0)
     {
         fdActorSelectAnimation(log, FLOATING_LOG_ANIMATION_ROLL_WEST_OR_NORTH);
@@ -1130,10 +1132,10 @@ static Bool scCrossboneIsleTryHop(ACTOR *actor, FIELD_POS *requested)
 
         syVectorAddPolarOffset(toFIXED(32), direction, (FIXED *)&dest);
     }
-    if (syFieldActorCheckMovementCollision(actor, &dest) == 0)
+    if (scFieldActorCheckMovementCollision(actor, &dest) == 0)
     {
 #else
-    if (syFieldActorCheckMovementCollision(actor, requested) == 0)
+    if (scFieldActorCheckMovementCollision(actor, requested) == 0)
     {
 #endif
         fdScriptStart();
@@ -2712,7 +2714,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-#include "shared/fallback_entrances.c"
+#include "shared/scene_entrances_default.c"
 
 SCENE_ENTRANCE CrossboneIsleIsleEntrances[] = {
     { CROSSBONE_ISLE_FROM_WORLD_MAP, CONDITION_ALWAYS, 280, 0, 544, FACING_NORTH, 0, 0, 0, 512, 560, 0 },

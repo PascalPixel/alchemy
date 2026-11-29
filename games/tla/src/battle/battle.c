@@ -1,10 +1,10 @@
-// The battle module's code, as one object in parts: the debug functions, a battle's setup, link
-// battles, the whole battle, the battle sprites and objects, the units' movements, auto battle, a
-// turn's actions and the start of an action's staging, then a unit's motion graphics, the strongest
-// unit, applying an ability to its targets, playback, the end of a turn, the screen transitions,
-// the background, camera and highlights, enemy formations and the spoils. The parts are cut where
-// The Broken Seal's are and included in the order their code lies in the module; battle_internal.h
-// holds what they share.
+// The battle object: a battle from its opening transition to its spoils.
+
+// A battle runs from btRun (battle_run.c). Each turn the actions are gathered and put in action
+// order (battle_turn.c, or battle_auto_battle.c under auto battle), and each action is announced,
+// built for its targets (btActionRunBuild, battle_action.c), staged (btStagingDispatchAction,
+// battle_staging.c) and applied to each target (btAbilityApplyToTarget, battle_ability.c), which
+// queues the playback btPlaybackRun plays (battle_playback.c).
 
 #include "battle_internal.h"
 
@@ -21,16 +21,16 @@
 #include "battle_turn.c"
 #include "battle_staging.c"
 
-// The view battle_turn.c keeps ends here; the parts below see the name as its header declares it.
-#undef gmUnitCalculateStub
-
-#include "battle_motion_graphics.c"
-#include "battle_strongest_unit.c"
 #include "battle_targeting.c"
+#include "battle_playback_queue.c"
+#include "battle_ability.c"
+#include "battle_enemy_ai.c"
 #include "battle_playback.c"
 #include "battle_action.c"
 #include "battle_turn_end.c"
 #include "battle_transition.c"
 #include "battle_background.c"
+#include "battle_element_glow.c"
 #include "battle_formation.c"
+#include "battle_sprite.c"
 #include "battle_spoils.c"

@@ -560,13 +560,13 @@ static void scGomaCaveEntranceWhirlwindOnStumpIvy(void)
 // item; after SHAMANS_ROD_TRIES tries a slot is emptied by force.
 static void scGomaCaveEntranceGiveShamansRod(void)
 {
-    UNIT            *member;
-    ITEM_DEFINITION *item;
-    Sint32           tries;
-    Sint32           i;
-    Sint32           id = ITEM_SHAMANS_ROD;
-    member              = gmUnitGet(IVAN);
-    tries               = 0;
+    UNIT                  *member;
+    const ITEM_DEFINITION *item;
+    Sint32                 tries;
+    Sint32                 i;
+    Sint32                 id = ITEM_SHAMANS_ROD;
+    member                    = gmUnitGet(IVAN);
+    tries                     = 0;
 retry:
     if (++tries > SHAMANS_ROD_TRIES)
     {

@@ -1,6 +1,6 @@
 // Script commands on actors: placing, moving and animating them. Part of field_mode.c.
 
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 
 // Returns an actor, or NULL if it does not exist.
 ACTOR *fdActorGetById(Uint32 actorId)

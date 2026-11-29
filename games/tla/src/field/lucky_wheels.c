@@ -8,7 +8,7 @@
 #include "field/lucky_wheels_lzpack.h"
 #include "game/stubs.h"
 #include "window/stubs.h"
-#include "field/dice_game.h"
+#include "field/lucky_wheels.h"
 #include "field/field_mode.h"
 #include "battle/battle_effect_state.h"
 #include "item_ids.h"
@@ -70,23 +70,30 @@ void fdLuckyWheelsRun(void);
 // Where each picture of icons.png starts in sprite tiles, in OAM's 32-byte steps (a 256-colour tile
 // is two): the sprite sheet is 32 pixels wide, so a picture starts at the tile numbered as its row.
 // The six symbols are 16 apart from 0.
-#define LUCKY_WHEELS_LAMP_TILES         96  // a wheel's lamp, not locked
-#define LUCKY_WHEELS_LOCKED_LAMP_TILES  128 // a locked wheel's lamp
+
+// A wheel's lamp, not locked.
+#define LUCKY_WHEELS_LAMP_TILES         96
+// A locked wheel's lamp.
+#define LUCKY_WHEELS_LOCKED_LAMP_TILES  128
 #define LUCKY_WHEELS_CORNER_LIGHT_TILES 224
 #define LUCKY_WHEELS_FRAME_LIGHT_TILES  232
 #define LUCKY_WHEELS_LEVER_TILES        256
-#define LUCKY_WHEELS_LINE_TILES         272 // a payline's gem, not bet on
-#define LUCKY_WHEELS_LIT_LINE_TILES     464 // a payline's gem, bet on
+// A payline's gem, not bet on.
+#define LUCKY_WHEELS_LINE_TILES         272
+// A payline's gem, bet on.
+#define LUCKY_WHEELS_LIT_LINE_TILES     464
 // The slot the lever runs in, drawn in eight pieces 16 pixels tall down beside the wheels from
 // (LUCKY_WHEELS_LEVER_SLOT_X, LUCKY_WHEELS_LEVER_SLOT_Y).
 #define LUCKY_WHEELS_LEVER_SLOT_TILES   320
 #define LUCKY_WHEELS_LEVER_SLOT_PIECES  8
 #define LUCKY_WHEELS_LEVER_SLOT_X       206
 #define LUCKY_WHEELS_LEVER_SLOT_Y       12
-#define LUCKY_WHEELS_HAND_TILES         496 // the cursor's hand
-// a pull's number, the current one large
+// The cursor's hand.
+#define LUCKY_WHEELS_HAND_TILES         496
+// A pull's number, the current one large.
 #define LUCKY_WHEELS_PULL_TILES         528
-#define LUCKY_WHEELS_ARROW_TILES        688 // the cursor's blinking arrows
+// The cursor's blinking arrows.
+#define LUCKY_WHEELS_ARROW_TILES        688
 // The symbols round a wheel, each 16 pixels tall: a wheel turns once in 336 pixels, 8 a tick, and
 // stops only with a symbol centred on a line.
 #define LUCKY_WHEELS_REEL_SYMBOLS       21
@@ -148,17 +155,14 @@ typedef enum LUCKY_WHEELS_PRIZE
 // Lucky Wheels' stages (LUCKY_WHEELS_STATE.state).
 typedef enum LUCKY_WHEELS_STAGE
 {
-    // Up and Down change the bet, A spins, B leaves
-    LUCKY_WHEELS_BETTING        = 0,
+    LUCKY_WHEELS_BETTING        = 0,  // Up and Down change the bet, A spins, B leaves
     LUCKY_WHEELS_SPINNING       = 1,  // the wheels spin until R or time stops each
     LUCKY_WHEELS_WON            = 2,  // a payline won: a pause
     LUCKY_WHEELS_SHOWING_WIN    = 3,  // the win is shown until A
-                                      // choose wheels to lock, or pull the lever
-    LUCKY_WHEELS_CHOOSING_LOCKS = 5,
+    LUCKY_WHEELS_CHOOSING_LOCKS = 5,  // choose wheels to lock, or pull the lever
     LUCKY_WHEELS_DONE           = 10, // the game ends
     LUCKY_WHEELS_NO_WIN         = 11, // no payline won: A to choose locks
-                                      // the fourth spin lost: a pause, then the end
-    LUCKY_WHEELS_OUT_OF_SPINS   = 20,
+    LUCKY_WHEELS_OUT_OF_SPINS   = 20, // the fourth spin lost: a pause, then the end
 } LUCKY_WHEELS_STAGE;
 
 // The machine's lights, its four corners first and then the lights along its tick.
@@ -216,7 +220,7 @@ const Uint8 LuckyWheelsTitleLetterWidths[LUCKY_WHEELS_TITLE_LETTERS] = {
 Sint32 fdLuckyWheelsStart(void)
 {
     REG_DISPCNT = DISPCNT_OBJ_1D_MAP;
-    RandomSeed  = MainRoutineStateWork.playTime;
+    RandWork    = MainRoutineStateWork.playTime;
     sySoundPlayStub(MUS_TRY_YOUR_LUCK);
     fdLuckyWheelsRun();
     return 0;

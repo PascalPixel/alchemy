@@ -9,9 +9,13 @@
 #include "battle/battle.h"
 #include "battle/battle_effect_state.h"
 #include "battle/blitter.h"
+#include "battle_effect/stubs.h"
 #include "field/lucky_wheels_lzpack.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "window/stubs.h"
 #include "text/msg_ids.h"
 
 // The sparks of the jackpot, kept in the map metatile buffer.
@@ -64,7 +68,7 @@
 Sint32 fdLuckyWheelsStart(void)
 {
     REG_DISPCNT = DISPCNT_OBJ_1D_MAP;
-    RandomSeed  = MainRoutineStateWork.playTime;
+    RandWork    = MainRoutineStateWork.playTime;
     sySoundPlayStub(MUS_TRY_YOUR_LUCK);
     fdLuckyWheelsRun();
     return 0;
@@ -96,10 +100,10 @@ void fdLuckyWheelsTransferCanvas(void)
             case CANVAS_COPY_AND_FADE:
                 // Trails: nonzero colour numbers drop to 1/2 or 3/4.
                 if (effect->transferValue == CANVAS_FADE_HALF)
-                    syCanvasCopyAndHalveNonzero(
+                    syColorBufferHalveNonzero(
                         canvas, LUCKY_WHEELS_CANVAS_TILES, LUCKY_WHEELS_CANVAS_SIZE);
                 else
-                    syCanvasCopyAndScaleNonzeroThreeQuarters(
+                    syColorBufferScaleNonzeroThreeQuarters(
                         canvas, LUCKY_WHEELS_CANVAS_TILES, LUCKY_WHEELS_CANVAS_SIZE);
                 break;
         }
@@ -315,23 +319,30 @@ void fdLuckyWheelsDrawCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sin
 // Where each picture of icons.png starts in sprite tiles, in OAM's 32-byte steps (a 256-colour tile
 // is two): the sprite sheet is 32 pixels wide, so a picture starts at the tile numbered as its row.
 // The six symbols are 16 apart from 0.
-#define LUCKY_WHEELS_LAMP_TILES         96  // a wheel's lamp, not held
-#define LUCKY_WHEELS_HELD_LAMP_TILES    128 // a held wheel's lamp
+
+// A wheel's lamp, not held.
+#define LUCKY_WHEELS_LAMP_TILES         96
+// A held wheel's lamp.
+#define LUCKY_WHEELS_HELD_LAMP_TILES    128
 #define LUCKY_WHEELS_CORNER_LIGHT_TILES 224
 #define LUCKY_WHEELS_FRAME_LIGHT_TILES  232
 #define LUCKY_WHEELS_LEVER_TILES        256
-#define LUCKY_WHEELS_LINE_TILES         272 // a payline's gem, not bet on
-#define LUCKY_WHEELS_LIT_LINE_TILES     464 // a payline's gem, bet on
+// A payline's gem, not bet on.
+#define LUCKY_WHEELS_LINE_TILES         272
+// A payline's gem, bet on.
+#define LUCKY_WHEELS_LIT_LINE_TILES     464
 // The slot the lever runs in, drawn in eight pieces 16 pixels tall down beside the wheels from
 // (LUCKY_WHEELS_LEVER_SLOT_X, LUCKY_WHEELS_LEVER_SLOT_Y).
 #define LUCKY_WHEELS_LEVER_SLOT_TILES   320
 #define LUCKY_WHEELS_LEVER_SLOT_PIECES  8
 #define LUCKY_WHEELS_LEVER_SLOT_X       206
 #define LUCKY_WHEELS_LEVER_SLOT_Y       12
-#define LUCKY_WHEELS_HAND_TILES         496 // the cursor's hand
-// a pull's number, the current one large
+// The cursor's hand.
+#define LUCKY_WHEELS_HAND_TILES         496
+// A pull's number, the current one large.
 #define LUCKY_WHEELS_PULL_TILES         528
-#define LUCKY_WHEELS_ARROW_TILES        688 // the cursor's blinking arrows
+// The cursor's blinking arrows.
+#define LUCKY_WHEELS_ARROW_TILES        688
 // The symbols round a wheel, each 16 pixels tall: a wheel turns once in 336 pixels, 8 a frame, and
 // stops only with a symbol centred on a line.
 #define LUCKY_WHEELS_REEL_SYMBOLS       21
@@ -405,15 +416,12 @@ typedef enum LUCKY_WHEELS_PHASE
 typedef enum LUCKY_WHEELS_PROMPT
 {
     LUCKY_WHEELS_PROMPT_NONE                = 0,
-    // "If you lock all the slots,", its first line.
-    LUCKY_WHEELS_PROMPT_ALL_HELD            = 1,
-    // Then "you can't pull the lever!" under it.
-    LUCKY_WHEELS_PROMPT_ALL_HELD_BOTH_LINES = 2,
+    LUCKY_WHEELS_PROMPT_ALL_HELD            = 1, // "If you lock all the slots,", its first line
+    LUCKY_WHEELS_PROMPT_ALL_HELD_BOTH_LINES = 2, // then "you can't pull the lever!" under it
     LUCKY_WHEELS_PROMPT_START               = 3, // ":Start machine", on the lever
     LUCKY_WHEELS_PROMPT_HOLD                = 4, // ":Stop", on a spinning wheel
     LUCKY_WHEELS_PROMPT_RELEASE             = 5, // ":Spin", on a locked wheel
-    // After a pull that won nothing: "to lock, pull the lever!" is drawn.
-    LUCKY_WHEELS_PROMPT_PULL_LEVER          = 1
+    LUCKY_WHEELS_PROMPT_PULL_LEVER          = 1  // on a no-win pull: "to lock, pull the lever!"
 } LUCKY_WHEELS_PROMPT;
 
 // Lucky Wheels' state in LUCKY_WHEELS_HEAP_SLOT: its wheels, state, bet and spins, keys, timer,
@@ -429,13 +437,15 @@ typedef struct LUCKY_WHEELS_STATE
     Uint16    direction;
     Uint16    pressed;
     Uint16    repeat;
-    Uint8     unused[4]; // no code names it
+    // No code names it.
+    Uint8     unused[4];
     Sint32    timer;
     Sint32    winningLines[LUCKY_WHEELS_PAYLINES];
     OAM_WORDS oam[128];
     WINDOW   *window;
     WINDOW   *subWindow;
-    Uint8     unusedAfterWindows[8]; // no code names it
+    // No code names it.
+    Uint8     unusedAfterWindows[8];
     Uint16    scanlineOffsets[DISPLAY_HEIGHT];
 #if LUCKY_WHEELS_PROMPT_DRAWN_ONCE
     // The prompt shown (LUCKY_WHEELS_PROMPT). The Japanese release has none: it closes and reopens
@@ -1326,7 +1336,7 @@ void fdLuckyWheelsRun(void)
     wheels   = syHeapSlotAllocateEWRAM(LUCKY_WHEELS_HEAP_SLOT, sizeof(LUCKY_WHEELS_STATE));
     tiles    = RamMapGridMetatileBuffer;
     holdings = &MainRoutineStateWork.holdings;
-    syDummyNoOperationHook(RESOURCE_BATTLE_EFFECT_STUBS);
+    syResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
     holdings->wonPrizes[0] = LUCKY_WHEELS_PRIZE_LIST_END;
     wheels->repeat         = 0;
     wheels->bet            = 1;

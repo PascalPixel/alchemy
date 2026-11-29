@@ -49,11 +49,9 @@ void mnDjinnFiguresInitTopRow(void *window, Sint32 unused)
     {                                                                                              \
         ITEM_MENU_STATE *state = MenuState;                                                        \
         Sint32           index;                                                                    \
-                                                                                                   \
         for (index = 0; index < 4; index++)                                                        \
         {                                                                                          \
             SPR *figure = state->figures[index];                                                   \
-                                                                                                   \
             if (figure != NULL)                                                                    \
             {                                                                                      \
                 fdSpriteDestroyStub(figure);                                                       \

@@ -52,7 +52,7 @@
 #include "macros.h"
 #include "debug/debug.h"
 #include "field/script_inline.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "field/speaker.h"
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
@@ -144,14 +144,16 @@ typedef enum TREE_ROOMS_FACE_CHANGE
     TRET_FACE_CHANGE_OPEN_EYES           = 1,
     TRET_FACE_CHANGE_LOOK_LEFT           = 2,
     TRET_FACE_CHANGE_LOOK_RIGHT          = 3,
-    TRET_FACE_CHANGE_BLINK               = 4, // twice
+    // Twice.
+    TRET_FACE_CHANGE_BLINK               = 4,
     TRET_FACE_CHANGE_HALF_CLOSE_EYES     = 5,
     TRET_FACE_CHANGE_WRATHFUL_CLOSE_EYES = 7,
     TRET_FACE_CHANGE_WRATHFUL_OPEN_EYES  = 8,
     TRET_FACE_CHANGE_WRATHFUL_LOOK_RIGHT = 9,
     TRET_FACE_CHANGE_WRATHFUL_LOOK_LEFT  = 10,
-    TRET_FACE_CHANGE_WRATHFUL_BLINK      = 11, // twice
-    // as TRET_FACE_CHANGE_WRATHFUL_OPEN_EYES
+    // Twice.
+    TRET_FACE_CHANGE_WRATHFUL_BLINK      = 11,
+    // As TRET_FACE_CHANGE_WRATHFUL_OPEN_EYES.
     TRET_FACE_CHANGE_WRATHFUL_STARE      = 12
 } TREE_ROOMS_FACE_CHANGE;
 
@@ -521,7 +523,7 @@ static void scTreeRoomsFightTret(void)
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_WRATHFUL_BLINK);
     // "Fools! You should never have come here, and now, you shall never leave!"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_TRET), 0, 10);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 1);
     fdActorStartRepeatedMotion(ACTOR_GARET, 1);
     fdActorStartRepeatedMotion(ACTOR_MIA, 1);
@@ -606,7 +608,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     sySynch(80);
     fdScriptSetMessageId(MsgTretMmmmm);
     // "Oh... Mmmmm..."
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorStartRepeatedMotion(ACTOR_MIA, 2);
@@ -620,7 +622,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     sySoundPlay(MUS_FOREST_THEME);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     // "What has happened to me?"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -629,18 +631,18 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdScriptShowMessage(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0);
     fdScriptWait(40);
     // "And you defeated the evil within me?"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
     fdScriptWait(20);
     // "I thank you. I could not leave this world with so much evil in my heart."
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(40);
     // "I am free now to leave the world without regret. Good-bye, great warriors."
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -650,16 +652,16 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 10);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 10);
     // "Hey! Wait a minute! We can't let Tret die like this!"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_GARET), 0, 10);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_GARET), 0, 10);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
     // "That's right, Isaac. We still need his help!!"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_IVAN), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_IVAN), 0, 20);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(40);
     // "...What?"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorStartRepeatedMotion(ACTOR_MIA, 2);
@@ -688,9 +690,9 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     fdScriptSetMessageId(MsgTretTurnedPeopleKolima);
     // "I turned the people of Kolima into trees?"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
     // "Hroom! I must release them before they die with the forest!"
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     fdScriptWait(20);
     // Tret tries to release the people of Kolima: the room turns purple and sparks swirl out from
@@ -723,7 +725,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     fdScriptWait(20);
     // "I can't do it... My power no longer reaches Kolima..."
-    syFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
+    scFieldScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 10);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     // "People of Kolima... Forgive me..."
     fdScriptShowMessage(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0);
@@ -1108,7 +1110,7 @@ static void scTreeRoomsSpawnSwirlSparks(void)
             for (sparkIndex = 0; sparkIndex < 6 - wave; sparkIndex++)
             {
                 spark =
-                    syFieldActorCreate(SPRITE_SPARKLE, SparkOrigin.x, SparkOrigin.y, SparkOrigin.z);
+                    scFieldActorCreate(SPRITE_SPARKLE, SparkOrigin.x, SparkOrigin.y, SparkOrigin.z);
                 if (spark != NULL)
                 {
                     previousResourceEntry =

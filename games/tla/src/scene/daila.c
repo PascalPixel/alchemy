@@ -621,7 +621,7 @@ DEFINE_DAILA_PARCH_PUDDLE(
 DEFINE_DAILA_PARCH_PUDDLE(
     DailaParchSixthPuddle, 16, 23, 17, SIXTH_PUDDLE_HIDDEN, FLAG_DAILA_SIXTH_PUDDLE_PARCHED)
 
-#include "shared/scene_freeze_puddle_into_pillar.h"
+#include "shared/scene_freeze_puddle_into_pillar.c"
 
 Sint32 scInit(void)
 {

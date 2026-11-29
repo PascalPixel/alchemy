@@ -50,7 +50,7 @@
 #include "field/actor_script.h"
 #include "field/script_inline.h"
 #include "field/map_grid.h"
-#include "field/pushed_actor.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "scene/colosso_gauge.h"
 #include "scene/colosso_guide.h"
@@ -283,15 +283,17 @@ enum
 // scInit restores the stages from them.
 enum
 {
-    FLAG_PLANT_GROWN                  = FLAG_AREA_TEMP_60, // by Growth, into a shortcut
-    // by Halt on ACTOR_WALL_OPERATOR
+    // By Growth, into a shortcut.
+    FLAG_PLANT_GROWN                  = FLAG_AREA_TEMP_60,
+    // By Halt on ACTOR_WALL_OPERATOR.
     FLAG_WALL_WEDGE_HALTED            = FLAG_AREA_TEMP_61,
-    FLAG_SCALES_FROZEN                = FLAG_AREA_TEMP_62, // by Frost on ACTOR_PUDDLE
+    // By Frost on ACTOR_PUDDLE.
+    FLAG_SCALES_FROZEN                = FLAG_AREA_TEMP_62,
     // By Force on ACTOR_SIDEWALK_LOG. The belt carries no one any more.
     FLAG_SIDEWALK_LOG_KNOCKED_OFF     = FLAG_AREA_TEMP_63,
     // Someone stands on the western ledge, which has sunk (scColosseumNavampaMatchStepOnScales).
     FLAG_ON_SCALES                    = FLAG_AREA_TEMP_67,
-    // ACTOR_SCALES_WEIGHT is on the western ledge
+    // ACTOR_SCALES_WEIGHT is on the western ledge.
     FLAG_WEIGHT_ON_SCALES             = FLAG_AREA_TEMP_68,
     // The long log has rolled to the east end and dropped into the tank
     // (scColosseumNavampaMatchRollLongLog).
@@ -499,7 +501,7 @@ static inline void scColosseumNavampaMatchMoveOnScales(ACTOR *ledge, Sint32 heig
 {
     ledge->acceleration = toFIXED(2) / 5;
     ledge->speedLimit   = toFIXED(4) / 5;
-    syFieldActorSetMoveTargetFX(ledge, ledge->x.fixed, toFIXED(height), ledge->z.fixed);
+    scFieldActorSetMoveTargetFX(ledge, ledge->x.fixed, toFIXED(height), ledge->z.fixed);
 }
 
 // Frost on the puddle on the Scales of Justice's eastern ledge freezes it into a pillar of ice, and
@@ -633,7 +635,7 @@ static void scColosseumNavampaMatchMoveStone(void)
     Sint32 x;
 
     x = FIELD_METATILE(fdActorGet(ACTOR_STONE)->x.fixed);
-    syFieldGameFlagSetByte(FLAG_STONE_COLUMN, x);
+    scFieldGameFlagSetByte(FLAG_STONE_COLUMN, x);
     // Row 11 takes the plain floor of (18..20, 10), and the pillar's metatile the square to hop to
     // at (17, 11).
     fdMapGridCopyMetatileAttributes(18, 10, 3, 1, 18, 11);
@@ -849,7 +851,7 @@ static void scColosseumNavampaMatchRollLongLog(void)
     acceleration      = toFIXED(1) / 5;
     log->acceleration = acceleration;
     fdActorSelectAnimation(log, rollAnimation);
-    syFieldActorSetMoveTargetFX(log, x, 0, z);
+    scFieldActorSetMoveTargetFX(log, x, 0, z);
     fdScriptWait(6);
     fdActorSetAnimation(actorId, ANIM_WALK);
     state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
@@ -857,7 +859,7 @@ static void scColosseumNavampaMatchRollLongLog(void)
     fdActorSetSpeedFX(actorId, toFIXED(1) / 2, acceleration);
     sySoundPlay(SE_HEAVY_MOVE);
     fdActorSelectAnimation(rider, ANIM_WALK);
-    syFieldActorSetMoveTargetFX(rider, toFIXED(steps * step) + rider->x.fixed, 0, rider->z.fixed);
+    scFieldActorSetMoveTargetFX(rider, toFIXED(steps * step) + rider->x.fixed, 0, rider->z.fixed);
     fdActorWaitForMove(rider);
     fdActorSelectAnimation(rider, ANIM_STAND);
     fdActorWaitForMove(log);
@@ -954,7 +956,7 @@ static void scColosseumNavampaMatchShovedByPiston(void)
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSelectAnimation(actor, ANIM_LEADER_RUN);
     z = actor->z.fixed & FIELD_METATILE_MASK;
-    syFieldActorSetMoveTargetFX(actor, actor->x.fixed, actor->y.fixed, z + toFIXED(24));
+    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, actor->y.fixed, z + toFIXED(24));
     fdActorWaitForMove(actor);
 }
 
@@ -977,11 +979,11 @@ static void scColosseumNavampaMatchShovedOffWalkway(void)
     actor->speedLimit   = toFIXED(2);
     fdActorSelectAnimation(actor, ANIM_LEADER_RUN);
     z = actor->z.fixed & FIELD_METATILE_MASK;
-    syFieldActorSetMoveTargetFX(actor, actor->x.fixed, actor->y.fixed, z + toFIXED(12));
+    scFieldActorSetMoveTargetFX(actor, actor->x.fixed, actor->y.fixed, z + toFIXED(12));
     fdActorWaitForMove(actor);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldActorJumpDownLedge(MainRoutineStateWork.leaderActorId, 6, 0);
+    scFieldActorJumpDownLedge(MainRoutineStateWork.leaderActorId, 6, 0);
 }
 
 // Unused: an empty function nothing refers to.
@@ -1181,7 +1183,7 @@ Sint32 scInit(void)
         actor->y.fixed       = toFIXED(32);
     }
 
-    column = syFieldGameFlagGetByte(FLAG_STONE_COLUMN);
+    column = scFieldGameFlagGetByte(FLAG_STONE_COLUMN);
     if (column == 0)
     {
         column = 19;
@@ -1931,17 +1933,17 @@ static void scColosseumNavampaMatchTalkToFreeClimbAttendant(Sint32 attendant)
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_CLIMB);
             raisedHeight = toFIXED(6) + y;
-            syFieldActorSetMoveTargetFX(actor, x, raisedHeight, actor->z.fixed);
+            scFieldActorSetMoveTargetFX(actor, x, raisedHeight, actor->z.fixed);
             fdActorWaitForMove(actor);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_CLIMB_EAST);
             shiftedX = toFIXED(64) + x;
-            syFieldActorSetMoveTargetFX(actor, shiftedX, raisedHeight, actor->z.fixed);
+            scFieldActorSetMoveTargetFX(actor, shiftedX, raisedHeight, actor->z.fixed);
             fdActorWaitForMove(actor);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_CLIMB);
-            syFieldActorSetMoveTargetFX(actor, shiftedX, y + toFIXED(54), actor->z.fixed);
+            scFieldActorSetMoveTargetFX(actor, shiftedX, y + toFIXED(54), actor->z.fixed);
             fdActorWaitForMove(actor);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_CLIMB_WEST);
-            syFieldActorSetMoveTargetFX(actor, x + toFIXED(48), y + toFIXED(54), actor->z.fixed);
+            scFieldActorSetMoveTargetFX(actor, x + toFIXED(48), y + toFIXED(54), actor->z.fixed);
             fdActorWaitForMove(actor);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_CLING);
             // "Using those bumps, feel your way up the wall and climb to the..."

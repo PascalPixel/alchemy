@@ -77,18 +77,24 @@ typedef struct SCREEN_TRANSITION_STATE
     // 16.16 fixed-point pixels: the centre of Reveal's rippling ellipse (WINDOW_TRANSITION_RIPPLE),
     // the leader's place on the map.
     FIXED  centerX;
-    FIXED  centerY; // as centerX: the leader's z less its height
+    // As centerX: the leader's z less its height.
+    FIXED  centerY;
     // The layers shown inside the window: WININ, or WINOUT in the modes that swap the two.
     Sint16 insideLayers;
     // The layers shown outside it, BG0 alone when a transition starts: WINOUT, or WININ in the
     // modes that swap the two.
     Sint16 outsideLayers;
     Uint8  unused;
-    Uint8  page;     // the pages entry shown; the next is built in the other
-    Sint8  start;    // the value's first step
-    Sint8  end;      // the value's last step
-    Sint8  duration; // ticks; 0 when the value is not moving
-    Sint8  step;     // ticks
+    // The pages entry shown; the next is built in the other.
+    Uint8  page;
+    // The value's first step.
+    Sint8  start;
+    // The value's last step.
+    Sint8  end;
+    // Ticks; 0 when the value is not moving.
+    Sint8  duration;
+    // Ticks.
+    Sint8  step;
     // The mode taken when the value reaches its end; 0 ends the transition.
     Sint8  nextMode;
 } SCREEN_TRANSITION_STATE;

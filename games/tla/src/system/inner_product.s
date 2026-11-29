@@ -10,18 +10,10 @@
 @ load-multiple patterns. Its Thumb entry's bx pc switches to the ARM code
 @ that follows, a mode switch inside a function; the halfword after bx pc is
 @ never run.
-.syntax unified
-	.thumb
-	.global RelocatedInnerProduct
-RelocatedInnerProduct:
-	.global MathInnerProduct
-	.thumb_func
-MathInnerProduct:
-	bx	pc
-AlchemyUncredited08017cea:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08017cea:
+	.include "games/tla/src/system/stub.inc"
+
+	.section .text,"ax",%progbits
+	arm_entry RelocatedInnerProduct
 	smull	ip, r0, r1, r0
 	smlal	ip, r0, r2, r3
 	ldm	sp, {r2, r3}

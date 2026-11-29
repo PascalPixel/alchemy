@@ -14,7 +14,7 @@ shape_grid	shape_grid.plane.lz	4	fr
 grid	map.grid.lz	4	it
 shape_grid	shape_grid.plane.lz	4	it
 animation	animation.script.lz	4
-blend	yampi_desert_guardian_ring_chest/blend.script.lz	4
+blend	yampi_desert_entrance/blend.script.lz	4
 scene	scene_ja.scene.lz	4	ja
 scene	scene.scene.lz	4	en
 scene	scene.scene.lz	4	de

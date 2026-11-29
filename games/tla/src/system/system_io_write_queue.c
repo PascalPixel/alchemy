@@ -29,7 +29,9 @@ IO_QUEUE_DEFINE_WRITE(syIOWriteQueueClearBits32, IO_WRITE_CLEAR | IO_WRITE_WORD)
 
 // Runs the queued register writes and empties the queue, with a copy of the executor function on
 // the stack.
-void syIOWriteQueueFlushPending(void)
+typedef void (*QUEUE_FLUSH_ROUTINE)(IO_WRITE_QUEUE *queue, Uint32 count);
+
+void         syIOWriteQueueFlushPending(void)
 {
     IO_WRITE_QUEUE *queue;
     Uint32          count;

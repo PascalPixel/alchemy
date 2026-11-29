@@ -2,9 +2,12 @@
 
 // One of PrismCounts' three numbers for a variant.
 #define PRISM_COUNT(variant, column) PrismCounts[(variant) * 3 + (column)]
-#define PRISM_CRYSTAL_COUNT          0 // the crystals that fall
-#define PRISM_TICKS                  1 // the effect's ticks
-#define PRISM_DAMAGE_TICK            2 // the tick the damage is shown
+// The crystals that fall.
+#define PRISM_CRYSTAL_COUNT          0
+// The effect's ticks.
+#define PRISM_TICKS                  1
+// The tick the damage is shown.
+#define PRISM_DAMAGE_TICK            2
 // The camera's turn a tick in the strongest variant, until it slows from PRISM_CAMERA_SLOWING to a
 // stop at PRISM_CAMERA_STOP.
 #define PRISM_CAMERA_TURN            192
@@ -12,9 +15,12 @@
 #define PRISM_CAMERA_STOP            104
 // The x in PrismShardStarts under the middle of the crystal.
 #define PRISM_SHARD_MIDDLE_X         40
-#define PRISM_GROUND_Y               toFIXED(56)            // y 56, where the crystals shatter
-#define PRISM_SHARD_PICTURES         PICTURE_BYTES(CRYSTAL) // the shards, after the crystal
-#define PRISM_SHATTERED              1 // a crystal's z once it has hit the ground
+// y 56, where the crystals shatter.
+#define PRISM_GROUND_Y               toFIXED(56)
+// The shards, after the crystal.
+#define PRISM_SHARD_PICTURES         PICTURE_BYTES(CRYSTAL)
+// A crystal's z once it has hit the ground.
+#define PRISM_SHATTERED              1
 // The shard pictures that PrismShardPictures, PrismShardWidths and PrismShardHeights hold.
 #define PRISM_SHARD_PICTURE_COUNT    12
 

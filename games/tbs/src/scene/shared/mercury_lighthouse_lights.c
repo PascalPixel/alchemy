@@ -31,7 +31,7 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
              + actor->x.fixed / toFIXED(16);
     if (lights->levels != 0 && lights->pillar != 0)
     {
-        light = syFieldActorCreate(
+        light = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed + toFIXED(24), z);
         if (light != NULL)
         {
@@ -57,7 +57,7 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
     if (metatile->behavior == poolBehavior && lights->stepEffect != 0)
     {
         light =
-            syFieldActorCreate(SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+            scFieldActorCreate(SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed, actor->z.fixed);
         if (light == NULL)
             return;
         light->groundHeight = actor->groundHeight;

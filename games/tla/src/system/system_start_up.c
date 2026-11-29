@@ -8,7 +8,7 @@
 void syInit(void)
 {
     DMA0_STOP();
-    syIOWrite16(WAITCNT_GAME, &REG_WAITCNT);
+    IO_WRITE16(WAITCNT_GAME, &REG_WAITCNT);
     // Clear IWRAM up to CartridgeResetMarker; the stacks above it are in use.
     DMA_FILL32(0, (void *)IWRAM_START, 30 * 1024);
     syHeapInit();
@@ -28,7 +28,7 @@ void syInit(void)
     REG_DISPCNT = DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP;
     syIntFunction(IRQ_VBLANK, 1, syVBlankHandler);
     syIntFunction(IRQ_GAMEPAK, 1, syHalt);
-    syIOWrite16(KEYCNT_SOFT_RESET, &REG_KEYCNT);
+    IO_WRITE16(KEYCNT_SOFT_RESET, &REG_KEYCNT);
     sySoundInitStub();
     syVRAMCacheReset();
     syInitEvent();
@@ -118,7 +118,7 @@ void syResourceReservedNoOperation(Sint32 unused)
 // game before decoding a resource.
 void *syResourceGetTableEntry(Sint32 index)
 {
-    return syResourceDirectoryTable[index];
+    return ResourceDirectoryTable[index];
 }
 
 // A Thumb long branch (BL) is two halfwords: the first carries the marker THUMB_BL_HIGH and the
@@ -224,15 +224,15 @@ void syIRQIgnore(void)
 void syInstallIWRAMAndIRQs(void)
 {
     // Keep interrupts masked while replacing both the dispatcher and its table.
-    syIOWrite16(0, &REG_IME);
+    IO_WRITE16(0, &REG_IME);
     syDMAXCopy(IwramResidentRom, RamIwramIrqMain, DMA_COPY_WORDS(1024), REG_DMA3);
     *RamIrqVector = syIWRAMIRQMain;
     syDMAXCopy(DefaultIrqHandlers, IrqHandlers, DMA_COPY_WORDS(IRQ_COUNT), REG_DMA3);
-    syIOWrite16(0, &REG_DISPSTAT);
+    IO_WRITE16(0, &REG_DISPSTAT);
     // Disarmed until syInit arms the soft-reset keys
-    syIOWrite16(KEYCNT_DISARMED, &REG_KEYCNT);
-    syIOWrite16(INTR_FLAG_VBLANK | INTR_FLAG_KEYPAD | INTR_FLAG_GAMEPAK, &REG_IE);
-    syIOWrite16(1, &REG_IME);
+    IO_WRITE16(KEYCNT_DISARMED, &REG_KEYCNT);
+    IO_WRITE16(INTR_FLAG_VBLANK | INTR_FLAG_KEYPAD | INTR_FLAG_GAMEPAK, &REG_IE);
+    IO_WRITE16(1, &REG_IME);
 }
 
 #undef THUMB_BL_HIGH

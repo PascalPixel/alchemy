@@ -3,9 +3,11 @@
 // The lightning pillars throw their sparks into one pool in PARTICLES, as Volcano's fire pillars
 // do, and the sparks bounce off the ground.
 
-#define PLASMA_SPARK_COUNT            PARTICLE_POOL_COUNT // sparks in PARTICLES, shared by every pillar
+// Sparks in PARTICLES, shared by every pillar.
+#define PLASMA_SPARK_COUNT            PARTICLE_POOL_COUNT
 
-#define PLASMA_SPACING                8                   // ticks between pillars
+// Ticks between pillars.
+#define PLASMA_SPACING                8
 // The second picture in the sprite sheet, after the first 48x112 one.
 #define PLASMA_SECOND_PICTURE         PICTURE_BYTES(LIGHTNING_PILLAR)
 
@@ -198,8 +200,8 @@ void btEffectRunDynamite(BATTLE_EFFECT_PARM *args)
 #define SPARK_GROUPS_SPACING     8  // ticks between bursts
 #define SPARK_GROUPS_RING        12 // of which drawn as the ring
 #define SPARK_GROUPS_FLASH_DRAWN 18 // a flash is drawn over its final 18 ticks
-// A ring flash's ticks, a tick more for every second flash out.
-#define SPARK_GROUPS_FLASH_LIFE  25
+#define SPARK_GROUPS_FLASH_LIFE  25 // a ring flash's ticks, a tick more for every second flash out
+
 // Where a burst goes off: this far across from the origin, mirrored on the enemies' side, less its
 // SPARK_GROUPS_OFFSET. The weaker strengths' one burst (offset 16) goes off 12 pixels across, the
 // strongest's three (offsets 0, 24 and 48) 28, 4 and -20.

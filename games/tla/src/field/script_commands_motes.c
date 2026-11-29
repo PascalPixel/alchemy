@@ -53,9 +53,9 @@ void fdMotesStart(void)
         mote->timer   = (i & (FIRST_SPAWN_TICKS - 1)) + 1;
         mote++;
     }
-    syIOWrite16(BLDCNT_TGT2_ALL, &REG_BLDCNT);
-    syIOWrite16(BLEND_ALPHA(8, 16), &REG_BLDALPHA);
-    syIOWrite16(0, &REG_BLDY);
+    IO_WRITE16(BLDCNT_TGT2_ALL, &REG_BLDCNT);
+    IO_WRITE16(BLEND_ALPHA(8, 16), &REG_BLDALPHA);
+    IO_WRITE16(0, &REG_BLDY);
     sySetEvent(fdMotesUpdate, EVENT_PASS_TICK);
 }
 
@@ -111,9 +111,9 @@ void fdWeatherStartRain(Sint32 withSound)
         // Timers 1 to 4 and 9 to 12, by the drop's index.
         particle->timer  = (i & 0xb) + 1;
     }
-    syIOWrite16(BLDCNT_TGT2_ALL, &REG_BLDCNT);
-    syIOWrite16(BLEND_ALPHA(16, 16), &REG_BLDALPHA);
-    syIOWrite16(0, &REG_BLDY);
+    IO_WRITE16(BLDCNT_TGT2_ALL, &REG_BLDCNT);
+    IO_WRITE16(BLEND_ALPHA(16, 16), &REG_BLDALPHA);
+    IO_WRITE16(0, &REG_BLDY);
     sySetEvent(fdWeatherUpdateRain, EVENT_PASS_TICK);
     if (withSound != 0)
         fdQueueMusic(SE_KIRIN);
@@ -242,7 +242,7 @@ void fdEffectUpdateSparkles(void)
 #define syDecompressByteLZ ((void (*)(const void *, void *))syDecompressByteLZ)
 
 // Unused: nothing calls fdEffectInitSparklesStub; Aqua Rock and the Apojii Islands keep their own
-// copy (shared/ground_particles_start.h). Starts the sparkles (fdEffectUpdateSparkles): loads their
+// copy (shared/ground_particles_start.c). Starts the sparkles (fdEffectUpdateSparkles): loads their
 // tiles and lays every sparkle at the map's top left corner with a staggered timer.
 void fdEffectInitSparkles(void)
 {

@@ -16,17 +16,11 @@ UiHeadings:
 	.4byte .LUi_Heading04 - UiHeadings
 	.4byte .LUi_Heading05 - UiHeadings
 	.4byte .LUi_Heading06 - UiHeadings
-	.4byte .LUi_Heading07 - UiHeadings
-	.4byte .LUi_Heading08 - UiHeadings
-	.4byte .LUi_Heading09 - UiHeadings
-	.4byte .LUi_Heading10 - UiHeadings
-	.4byte .LUi_Heading11 - UiHeadings
-	.4byte .LUi_Heading12 - UiHeadings
-	.4byte .LUi_Heading13 - UiHeadings
-	.4byte .LUi_Heading14 - UiHeadings
-	.4byte .LUi_Heading15 - UiHeadings
-	.4byte .LUi_Heading16 - UiHeadings
-	.4byte .LUi_Heading17 - UiHeadings
+	.set .Lblank_index, 0
+	.rept 11
+	.4byte (.LUi_HeadingBlank - UiHeadings) + .Lblank_index * ((.LUi_HeadingBlankEnd - .LUi_HeadingBlank) / 11)
+	.set .Lblank_index, .Lblank_index + 1
+	.endr
 .LUi_Heading00:
 	.incbin "games/tla/src/graphics/ui/headings/heading_00.4bpp.plz"
 	.balign 4, 0
@@ -48,25 +42,8 @@ UiHeadings:
 .LUi_Heading06:
 	.incbin "games/tla/src/graphics/ui/headings/heading_06.4bpp.plz"
 	.balign 4, 0
-.LUi_Heading07:
+.LUi_HeadingBlank:
+	.rept 11
 	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
-.LUi_Heading08:
-	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
-.LUi_Heading09:
-	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
-.LUi_Heading10:
-	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
-.LUi_Heading11:
-	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
-.LUi_Heading12:
-	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
-.LUi_Heading13:
-	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
-.LUi_Heading14:
-	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
-.LUi_Heading15:
-	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
-.LUi_Heading16:
-	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
-.LUi_Heading17:
-	.incbin "games/tla/src/graphics/ui/headings/heading_blank.4bpp.plz"
+	.endr
+.LUi_HeadingBlankEnd:

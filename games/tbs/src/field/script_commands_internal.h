@@ -16,10 +16,12 @@
 #include "field/field_effect_scripts.h"
 #include "field/field_psynergy_state.h"
 #include "field/ground_mask.h"
-#include "field/line_scroll.h"
-#include "field/world_map_lines.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+#include "game/stubs.h"
 #include "graphics/display_transition.h"
-#include "system/sprite_metadata.h"
+#include "shop/stubs.h"
+#include "window/stubs.h"
 #include "text/msg_ids.h"
 
 // Sends an actor toward the point magnitude (16.16 pixels) away from it in direction angle
@@ -88,7 +90,6 @@ static __inline__ void fdEffectUpdateEffectSlots(void)
     void name(ACTOR *actor)                                                                        \
     {                                                                                              \
         Sint32 scale;                                                                              \
-                                                                                                   \
         scale          = actor->scaleX + step;                                                     \
         actor->scaleY += step;                                                                     \
         actor->facing += DEGtoANG(45);                                                             \
@@ -144,7 +145,6 @@ static inline void fdEffectInitFallingFragment(ACTOR *fragment)
         ACTOR             **walk;                                                                  \
         Sint32              n;                                                                     \
         Sint32              distance;                                                              \
-                                                                                                   \
         effectState = FieldEffectStateWork;                                                        \
         fdPsynergyFadeToCastColor();                                                               \
         pos.x   = effectState->x;                                                                  \
@@ -152,7 +152,6 @@ static inline void fdEffectInitFallingFragment(ACTOR *fragment)
         pos.z   = effectState->z;                                                                  \
         pair[0] = spawn(pos.x + toFIXED(32), pos.y, pos.z, FACING_WEST);                           \
         pair[1] = spawn(pos.x - toFIXED(32), pos.y, pos.z, FACING_EAST);                           \
-                                                                                                   \
         sySynch(15);                                                                               \
         walk = pair;                                                                               \
         for (n = 0; n < 2; n++)                                                                    \
@@ -161,7 +160,6 @@ static inline void fdEffectInitFallingFragment(ACTOR *fragment)
             if (object != 0)                                                                       \
                 fdActorSetTargetPosFromMagnitudeAngle(object, toFIXED(24), object->facing);        \
         }                                                                                          \
-                                                                                                   \
         fdActorWaitForMoveStub(pair[0]);                                                           \
         sySoundPlayStub(SE_HEAVY_IMPACT);                                                          \
         for (n = 0; n < CLAP_SPARKLE_COUNT; n++)                                                   \
@@ -180,7 +178,6 @@ static inline void fdEffectInitFallingFragment(ACTOR *fragment)
                 fdActorSetTargetPosFromMagnitudeAngle(object, distance, syRandom());               \
             }                                                                                      \
         }                                                                                          \
-                                                                                                   \
         fdActorReleaseStub(pair[0]);                                                               \
         fdActorReleaseStub(pair[1]);                                                               \
         fdPsynergyFadeFromCastColor();                                                             \
@@ -226,8 +223,7 @@ typedef enum MARS_SPARK_STATE
 {
     MARS_SPARK_AIM        = 0, // aimed 120 pixels up the screen from its origin
     MARS_SPARK_RISING     = 1, // back to MARS_SPARK_AIM once it arrives
-    // Stops where it arrives, hidden, and waits 40 ticks.
-    MARS_SPARK_STOPPING   = 2,
+    MARS_SPARK_STOPPING   = 2, // Stops where it arrives, hidden, and waits 40 ticks
     MARS_SPARK_AIM_LEADER = 3, // aimed at a point by the leader
     MARS_SPARK_SWARMING   = 4, // back to MARS_SPARK_AIM_LEADER on arrival
     MARS_SPARK_LEAVING    = 5  // freed once it arrives

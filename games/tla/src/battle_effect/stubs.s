@@ -1,17 +1,15 @@
 @ Battle effect dispatch, drawing and presentation setup.
-	.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
+	.include "games/tla/src/system/stub.inc"
 	.global StubsBattleEffect
 StubsBattleEffect:
-	stub btEffectBuildBlitterStub, btEffectBuildBlitter
-	stub btEffectRunByIdRangeStub, btEffectRunByIdRange
-	stub btEffectRunSummonStub, btEffectRunSummon
-	stub btEffectRunFromTableStub, btEffectRunFromTable
-	stub btEffectRunElementPillarStub, btEffectRunElementPillar
-	stub btEffectRunShatteringOpeningStub, btEffectRunShatteringOpening
-	stub btEffectRunElementBurstStub, btEffectRunElementBurst
-	stub btEffectStartElementStreaksStub, btEffectStartElementStreaks
-	stub btEffectEndElementStreaksStub, btEffectEndElementStreaks
-	stub btEffectLoadBlitterStub, btEffectLoadBlitter
-	stub btEffectRunFormChangeStub, btEffectRunFormChange
+	export_stub btEffectBuildBlitter
+	export_stub btEffectRunByIdRange
+	export_stub btEffectRunSummon
+	export_stub btEffectRunFromTable
+	export_stub btEffectRunElementPillar
+	export_stub btEffectRunShatteringOpening
+	export_stub btEffectRunElementBurst
+	export_stub btEffectStartElementStreaks
+	export_stub btEffectEndElementStreaks
+	export_stub btEffectLoadBlitter
+	export_stub btEffectRunFormChange

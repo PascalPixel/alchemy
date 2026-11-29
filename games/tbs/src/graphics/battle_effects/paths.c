@@ -7,7 +7,14 @@
 // clang-format off
 // A path's first two rows: the starting point in pixels, x and y each split into a high and a low
 // byte. Every row after it is one tick's move, x then y in pixels.
-#define PATH_START(x, y) {(x) >> 8, (Sint8)(x)}, {(y) >> 8, (Sint8)(y)}
+#define PATH_START(x, y)     \
+    {                        \
+        (x) >> 8, (Sint8)(x) \
+    }                        \
+    ,                        \
+    {                        \
+        (y) >> 8, (Sint8)(y) \
+    }
 
 // Atalanta's path while her shafts of light gather: a move a tick for 209 ticks, the last move never
 // read.

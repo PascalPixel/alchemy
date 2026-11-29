@@ -27,14 +27,12 @@ typedef enum COLOSSO_LETTERING_COMMAND
 typedef enum COLOSSO_LETTERING_PICTURE
 {
     COLOSSO_PICTURE_LEND_A_HAND       = 0,
-    // "The 1st Match", then the 2nd and 3rd.
-    COLOSSO_PICTURE_MATCH_TITLE_FIRST = 1,
+    COLOSSO_PICTURE_MATCH_TITLE_FIRST = 1, // "The 1st Match", then the 2nd and 3rd
     COLOSSO_PICTURE_WIN_LOSE          = 4,
     COLOSSO_PICTURE_COUNTDOWN_START   = 5, // the countdown's 3 and 2
     COLOSSO_PICTURE_COUNTDOWN_END     = 6, // the countdown's 1
     COLOSSO_PICTURE_GO                = 7,
-    // COLOSSO_PICTURE_WIN_LOSE in the blue palette a loss shows it in.
-    COLOSSO_PICTURE_WIN_LOSE_FOR_LOSS = 8
+    COLOSSO_PICTURE_WIN_LOSE_FOR_LOSS = 8  // COLOSSO_PICTURE_WIN_LOSE in the blue loss palette
 } COLOSSO_LETTERING_PICTURE;
 
 // The bytes of one lettering picture's tiles: 2,048 pixels at 4 bits each, as four 32x16 pieces or
@@ -56,8 +54,7 @@ typedef enum COLOSSO_LETTERING_PICTURE
 // picks the second half of a picture.
 typedef enum COLOSSO_LETTERING_SHAPE
 {
-    // Four 32x16 pieces in a row: The 1st to 3rd Match, Lend a Hand!
-    COLOSSO_SHAPE_TITLE  = 1,
+    COLOSSO_SHAPE_TITLE  = 1, // Four 32x16 pieces in a row: The 1st to 3rd Match, Lend a Hand!
     COLOSSO_SHAPE_DIGIT  = 2, // one 32x32 piece: 3, 2, 1
     COLOSSO_SHAPE_RESULT = 3, // two 32x16 pieces: WIN or LOSE
     COLOSSO_SHAPE_GO     = 4  // Go!: one 64x32 piece, or two 32x16 in French
@@ -88,7 +85,7 @@ static void    scColossoLoadLettering(Sint32 id)
     paletteOffset = ColossoLetteringPaletteOffsets[id];
     if (id == COLOSSO_PICTURE_WIN_LOSE_FOR_LOSS)
         id = COLOSSO_PICTURE_WIN_LOSE;
-    syFieldDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LETTERING), buf);
+    scFieldDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LETTERING), buf);
     syDMAXCopy(buf + paletteOffset,
                (void *)&OBJ_PLTT_COLOR(COLOSSO_LETTERING_PALETTE, 0),
                DMA_COPY_WORDS(8),
@@ -97,7 +94,7 @@ static void    scColossoLoadLettering(Sint32 id)
         ColossoLetteringSlot,
         COLOSSO_LETTERING_PICTURE_BYTES,
         (Uint8 *)((id * COLOSSO_LETTERING_PICTURE_BYTES) + (Sint32)buf + COLOSSO_PALETTE_BYTES));
-    syDMAWait(REG_DMA3);
+    syDMAWait(DMA3);
     syHeapRelease(buf);
 }
 

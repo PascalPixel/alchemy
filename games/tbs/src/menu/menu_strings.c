@@ -1,32 +1,11 @@
-// The menus' labels, as each edition words them: the status panel's level, HP and PP, the item
-// menu's key hints and the signs beside a number.
+// The menus' labels, as each edition words them: the item menu's key hints and the signs and units
+// beside a number.
 
+#include "edition.h"
 #include "types.h"
 
-#if LANGUAGE == LANGUAGE_SPANISH
-const Uint8 StatusPanelLevelString[] = "Nv.";
-#elif LANGUAGE == LANGUAGE_FRENCH
-const Uint8 StatusPanelLevelString[] = "Niv";
-#else
-const Uint8 StatusPanelLevelString[] = "Lv";
-#endif
-#if LANGUAGE == LANGUAGE_JAPANESE
-const Uint8 StatusPanelHpRowString[] = "HP    /";
-const Uint8 StatusPanelPpRowString[] = "EP    /";
-#endif
-#if LANGUAGE == LANGUAGE_GERMAN
-const Uint8 StatusPanelHpString[] = "KP";
-#elif LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH
-const Uint8 StatusPanelHpString[] = "PV";
-#elif LANGUAGE == LANGUAGE_ITALIAN
-const Uint8 StatusPanelHpString[] = "PS";
-#elif LANGUAGE == LANGUAGE_ENGLISH
-const Uint8 StatusPanelHpString[] = "HP";
-#endif
 #if LANGUAGE != LANGUAGE_JAPANESE
-const Uint8 StatusPanelSlashString[] = "/";
-const Uint8 StatusPanelPpString[]    = "PP";
-const Uint8 MenuTimesString[]        = "x";
+const Uint8 MenuTimesString[] = "x";
 #endif
 #if LANGUAGE == LANGUAGE_JAPANESE
 const Uint8 ItemMenuArrangeKeysString[]  = "L+A:";

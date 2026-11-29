@@ -7,7 +7,7 @@
 // overlay's import stub takes the name of the function it reaches, except the few the overlays
 // share under another (syImportActorCreate, syImportScriptSetExitRequest). script_inline.h's
 // inlines are written over them. A script reads `fdActorFaceDirection(4, FACING_NORTH, 0);
-// syFieldScriptWait(20);`.
+// scFieldScriptWait(20);`.
 
 #include "field/emote.h"
 #include "field/field_functions.h"
@@ -33,8 +33,10 @@ typedef struct MAP_GRID_METATILE_ANIMATION
     // MAPGRID_ANIMATION_STEP entries, ended by MAPGRID_ANIMATION_STEPS_END, for
     // fdMapGridPlayMapEdit.
     const Uint16 *steps;
-    Uint16        x; // destination metatile column
-    Uint16        y; // destination metatile row
+    // Destination metatile column.
+    Uint16        x;
+    // Destination metatile row.
+    Uint16        y;
 } MAP_GRID_METATILE_ANIMATION;
 
 // Sets a game flag, called for no result: field/flag_call.h says why.
@@ -48,9 +50,8 @@ void          fdMapGridCopyMetatileTilesIndicesRect(
 // What the scenes ask of a treasure spot's actor (fdActorSetWideSprite).
 typedef enum TREASURE_SPOT_SPR_MODE
 {
-    // Off the map at x and z 0, marked TREASURE_SPOT_ON_METATILE.
-    TREASURE_SPOT_PUT_AWAY = 0,
-    TREASURE_SPOT_WIDE     = 1 // (or any other) drawn 16 by 8, 4 pixels lower
+    TREASURE_SPOT_PUT_AWAY = 0, // Off the map at x and z 0, marked TREASURE_SPOT_ON_METATILE
+    TREASURE_SPOT_WIDE     = 1  // (or any other) drawn 16 by 8, 4 pixels lower
 } TREASURE_SPOT_SPR_MODE;
 
 // What fdActorReturnHome does with a buried treasure's actor.
@@ -319,7 +320,7 @@ static inline void fdActorWalkByAndWait(Sint32 actorId, Sint32 dx, Sint32 dz)
 }
 
 // Shows a line of dialogue, then pauses before the script goes on.
-static inline void syFieldScriptShowMessageThenWait(Sint32 speaker, Sint32 flags, Sint32 ticks)
+static inline void scFieldScriptShowMessageThenWait(Sint32 speaker, Sint32 flags, Sint32 ticks)
 {
     fdScriptShowMessageThenWait(speaker, flags, ticks);
 }
@@ -374,7 +375,7 @@ static inline void fdActorWalkToAndWait(Sint32 actorId, Sint32 x, Sint32 z)
 
 // Has two actors speak at once, each window placed by the script (fdScriptShowTwoMessagesAndWait):
 // places in tiles, delay in ticks.
-static inline void syFieldScriptShowTwoMessagesAndWait(Sint32 first,
+static inline void scFieldScriptShowTwoMessagesAndWait(Sint32 first,
                                                        Sint32 firstX,
                                                        Sint32 firstY,
                                                        Sint32 firstPortraitX,

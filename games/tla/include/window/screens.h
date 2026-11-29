@@ -12,29 +12,6 @@
 struct WINDOW;
 struct WINDOW_SPR;
 
-// A cursor stop among the Status screen's stats: its help entry, where the cursor points and the
-// run of the row it highlights.
-typedef struct BATTLE_SUMMARY_STAT_CURSOR
-{
-    Uint8 entry;
-    Uint8 column;
-    Uint8 row;
-    Uint8 highlightColumn;
-    Uint8 highlightRow;
-    Uint8 highlightWidth;
-    Uint8 reserved[2]; // 0 in every row
-} BATTLE_SUMMARY_STAT_CURSOR;
-
-// A cursor stop on the Status screen's equipment or statuses: its help entry and where the cursor
-// points.
-typedef struct BATTLE_SUMMARY_CURSOR
-{
-    Uint8 entry;
-    Uint8 column;
-    Uint8 row;
-    Uint8 reserved; // 0 in every row
-} BATTLE_SUMMARY_CURSOR;
-
 // A row of MenuBarPatternRows: the two words a menu bar's tile pair is XORed with
 // (mnRangeIconBuildTiles).
 typedef struct BAR_PATTERN_ROW
@@ -78,14 +55,6 @@ void   sySoundSetBGMVolumeTargetStub(Sint32 target, Sint32 step);
 void   fdPlayQueuedMusicStub(void);
 // Saves up to 32 actors into SnapshotObjects so that they can be put back.
 void   fdActorTableSnapshotStub(void);
-// Creates the four Djinn figures of the file list's top row.
-void   mnDjinnFiguresInitTopRowStub(void);
-// Destroys the four Djinn figures and stops placing them.
-void   mnDjinnFiguresReleaseTopRowStub(void);
-// Shows the Djinn figures (nonzero) or hides them (0).
-void   mnDjinnFiguresSetShownStub(Sint32 shown);
-// Moves Djinn figure `index` to screen pixel (x, y), if it exists.
-void   mnDjinnFiguresSetSlotPosStub(Sint32 index, Sint32 x, Sint32 y);
 Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode);
 void   mnTitleBob(struct WINDOW_SPR *object);
 
@@ -123,40 +92,6 @@ typedef enum FILE_ACTION
 // it closes.
 #define MENU_STATE_SIZE 3308
 
-// The OAM entry of a window sprite, as the Djinn preview places its stat arrows
-// (mnDjinnMenuDrawStatArrow): from the output's byte 16 on.
-typedef struct PREVIEW_SPR
-{
-    Uint32 link; // the output's depth-queue link (WINDOW_SPR.link)
-
-                 // OAM attributes 0 and 1, written whole as 0x40000400 first.
-    union
-    {
-        Uint32 word;
-
-        struct
-        {
-            unsigned y     : 8; // screen pixels
-            // attribute 0's high byte: 0x04, semi-transparent
-            unsigned flags : 8;
-            unsigned x     : 9; // screen pixels
-            unsigned high  : 7; // attribute 1's flip and size bits: 16 by 16
-        } bits;
-    } attributes;
-
-    // OAM attribute 2: the arrow's VRAM tile.
-    union
-    {
-        Uint32 value;
-
-        struct
-        {
-            unsigned index : 10; // the tile in object VRAM
-            unsigned high  : 6;  // priority and palette, 0 here
-        } bits;
-    } tile;
-} PREVIEW_SPR;
-
 // The field menu's commands, as mnFieldMenuSelectCommand takes and returns them
 // (MenuTopEntryCommandByPosition).
 typedef enum FIELD_MENU_COMMAND
@@ -175,11 +110,9 @@ typedef enum FILE_MENU_MODE
     FILE_LIST_CONTINUE, // continuing: files not yet cleared
     FILE_LIST_COPY,     // copying: any file with data
     FILE_LIST_ERASE,    // erasing: any file with data
-    // The title's Battle: files that have found a Djinni.
-    FILE_LIST_BATTLE,
-    FILE_LIST_CLEARED, // the title's Send: cleared files only
-    // The title's Update: files saved before FLAG_REUNION was set.
-    FILE_LIST_UPDATE
+    FILE_LIST_BATTLE,   // The title's Battle: files that have found a Djinni
+    FILE_LIST_CLEARED,  // the title's Send: cleared files only
+    FILE_LIST_UPDATE    // The title's Update: files saved before FLAG_REUNION was set
 } FILE_MENU_MODE;
 
 // The places of the transfer method menu.
@@ -210,32 +143,6 @@ typedef enum YES_NO
     YES = 0,
     NO  = 1
 } YES_NO;
-
-// A status the Status screen shows as an icon, which picks both the icon and its help
-// (MsgNormalStatus + condition).
-typedef enum BATTLE_SUMMARY_STAT
-{
-    OWNER_CONDITION_EMPTY           = -1, // a place with no icon
-    OWNER_CONDITION_NORMAL          = 0,  // no status: "Normal status."
-    OWNER_CONDITION_POISON          = 1,
-    OWNER_CONDITION_DEADLY_POISON   = 2,
-    OWNER_CONDITION_STUN            = 3,
-    OWNER_CONDITION_PSYNERGY_SEALED = 4,
-    OWNER_CONDITION_SLEEP           = 5,
-    OWNER_CONDITION_DELUSION        = 6,
-    OWNER_CONDITION_HAUNT           = 7,
-    OWNER_CONDITION_GRIM_REAPER     = 8, // downed when its turns run out
-    OWNER_CONDITION_ATTACK_UP       = 9,
-    OWNER_CONDITION_ATTACK_DOWN     = 10,
-    OWNER_CONDITION_DEFENSE_UP      = 11,
-    OWNER_CONDITION_DEFENSE_DOWN    = 12,
-    OWNER_CONDITION_RESISTANCE_UP   = 13,
-    OWNER_CONDITION_RESISTANCE_DOWN = 14,
-    OWNER_CONDITION_CURSED_ITEM     = 15,
-    OWNER_CONDITION_DOWNED          = 16,
-    OWNER_CONDITION_AGILITY_UP      = 17,
-    OWNER_CONDITION_AGILITY_DOWN    = 18
-} BATTLE_SUMMARY_STAT;
 
 // The two tiles of the link screen's page arrows, which mnPageArrowsDraw shifts and merges into the
 // window border each tick.

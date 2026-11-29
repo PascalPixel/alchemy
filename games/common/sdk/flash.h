@@ -17,19 +17,13 @@
 #define FLASH_UNLOCK_ADDRESS        0x2AAA // the second unlock write's address
 #define FLASH_UNLOCK_A              0xAA   // the first unlock byte
 #define FLASH_UNLOCK_B              0x55   // the second unlock byte
-// The chip answers with its maker and device ids at offsets 0 and 1.
-#define FLASH_COMMAND_ENTER_ID_MODE 0x90
-// Leaves ID mode; also resets a Macronix chip after a timeout.
-#define FLASH_COMMAND_RESET         0xF0
-#define FLASH_COMMAND_ERASE         0x80 // prepares an erase
-// After FLASH_COMMAND_ERASE: erases the whole chip.
-#define FLASH_COMMAND_ERASE_CHIP    0x10
-// After FLASH_COMMAND_ERASE, written to the sector itself: erases it.
-#define FLASH_COMMAND_ERASE_SECTOR  0x30
-// The next byte written is programmed (on Atmel, the next 128 bytes).
-#define FLASH_COMMAND_PROGRAM       0xA0
-// What every byte of an erased chip reads.
-#define FLASH_ERASED_BYTE           0xFF
+#define FLASH_COMMAND_ENTER_ID_MODE 0x90   // replies with maker/device ids at offsets 0 and 1
+#define FLASH_COMMAND_RESET         0xF0   // leaves ID mode; resets Macronix after a timeout
+#define FLASH_COMMAND_ERASE         0x80   // prepares an erase
+#define FLASH_COMMAND_ERASE_CHIP    0x10   // after FLASH_COMMAND_ERASE: erases whole chip
+#define FLASH_COMMAND_ERASE_SECTOR  0x30   // after FLASH_COMMAND_ERASE, to sector: erases it
+#define FLASH_COMMAND_PROGRAM       0xA0   // programs next byte (on Atmel, next 128 bytes)
+#define FLASH_ERASED_BYTE           0xFF   // byte value read from an erased chip
 
 // Writes one command to the chip, after its two unlock writes.
 #define FLASH_SEND_COMMAND(command)                                                                \

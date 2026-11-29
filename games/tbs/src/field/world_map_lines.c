@@ -3,14 +3,13 @@
 // HEAP_SLOT_RAM_CODE (field_world_map.c), so it calls the arctangent, sine and cosine through the
 // stub table of the system library's module.
 
-#include "field/world_map_lines.h"
+#include "field/field_functions.h"
 #include "field/world_map_affine.h"
 #include "fixed_math.h"
 #include "static_assert.h"
 #include "types.h"
 #include "system/globals.h"
 #include "system/mul_fx.h"
-#include "system/vector3.h"
 
 // A 16.16 value in the 8.8 fixed point of the affine registers, rounded toward zero, and an 8.8
 // value back in 16.16.

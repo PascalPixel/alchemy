@@ -3,8 +3,7 @@
 // The eruption's modes (btEffectRunEruption).
 typedef enum ERUPTION_MODE
 {
-    ERUPTION_BLAST, // fire streak colours; the variant picks the counts and
-    // the targets recoil
+    ERUPTION_BLAST,     // fire streak colours; the variant picks the counts and the targets recoil
     ERUPTION_SMOKE_BOMB // greys, with Mad Blast's counts
 } ERUPTION_MODE;
 

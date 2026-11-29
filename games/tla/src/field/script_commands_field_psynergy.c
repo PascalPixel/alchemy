@@ -27,11 +27,11 @@ MAP_METATILE *fdMapGridGetMetatileAt(Sint32 x, Sint32 z, Sint32 layer)
 
     if (event->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        metatiles = &((MAP_METATILE *)syRamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
+        metatiles = &((MAP_METATILE *)RamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                                                     & (WORLD_MAP_VIEW_METATILES - 1))
+                                                    + ((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
                                                        & (WORLD_MAP_VIEW_METATILES - 1))
-                                                      + ((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
-                                                         & (WORLD_MAP_VIEW_METATILES - 1))
-                                                            * WORLD_MAP_VIEW_METATILES];
+                                                          * WORLD_MAP_VIEW_METATILES];
     }
     else
     {

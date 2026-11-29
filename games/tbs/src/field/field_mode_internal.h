@@ -11,17 +11,20 @@
 #include "macros.h"
 #include "resource_ids.h"
 #include "battle/battle.h"
+#include "battle/stubs.h"
 #include "field/actor_script.h"
-#include "field/battle_music.h"
 #include "field/encounter_zone.h"
 #include "field/script.h"
 #include "field/field_psynergy_state.h"
 #include "field/ground_mask.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
 #include "field/world_map_encounter_rules.h"
+#include "game/stubs.h"
 #include "graphics/display_transition.h"
 #include "graphics/graphics.h"
 #include "window/battle_status.h"
+#include "window/stubs.h"
 #include "text/msg_ids.h"
 
 // The speakers' definitions (field_mode_tables.c), read by fdSpeakerFindDefinition.
@@ -46,16 +49,15 @@ STATIC_ASSERT(sizeof(POLAR_OFFSET_POS) == 12);
      mnMessageArgumentPushStub((act), MESSAGE_ARGUMENT_ABILITY),                                   \
      mnFieldMessageShowStub((m), FIELD_MESSAGE_ZOOM))
 
-// A scene's encounter zones (SceneEncounterRules, encounter_rules.s), ended by scene -1.
+// A scene's encounter zones (SceneEncounterRules, encounter_rules.s; rows of encounter_zones.c),
+// ended by scene -1.
 typedef struct SCENE_ENCOUNTER_RULE
 {
     Sint16 sceneId;                // -1 ends the table
     Sint16 entrance;               // -1 for any entrance
     Sint16 flags             : 15; // -1, or a flag that turns the rule off once set
     Sint16 firstZoneOnGround : 1;  // the first zone is for ground 0, not 1
-    // The first of up to seven consecutive zones, rows of encounter_zones.c; 0 for none on any
-    // ground.
-    Sint16 firstZone;
+    Sint16 firstZone;              // first of up to 7 consecutive zones; 0 for none on any ground
 } SCENE_ENCOUNTER_RULE;
 
 // The scenes' encounter rules; the first that matches the scene and entrance, with its flag unset,
@@ -76,66 +78,33 @@ typedef struct MAP_MUSIC_RULE
 // gives the music.
 extern const MAP_MUSIC_RULE SceneMusicRules[];
 
-// A rule naming the area a scene is in (AreaNameRules, area_name_rules.s), ended by id -1.
+// A rule naming the area a scene is in (AreaNameRules, area_name_rules.s), ended by id -1. Area
+// 0's rule (index 0, the Title's name) is also what an unmatched scene gets.
 typedef struct AREA_NAME_RULE
 {
     Sint16 id;            // a scene, or an area
     Sint16 entrance : 15; // -1 for any entrance
     Uint16 useMapId : 1;  // 1 when id is a scene, 0 when it is an area
-    // The area name, as an offset that most readers add to MsgDebugAreaName. 0 is the Title's name
-    // (area 0's rule), which a scene no rule matches also gets.
-    Sint32 areaNameIndex;
+    Sint32 areaNameIndex; // offset most readers add to MsgDebugAreaName (0: Title's name)
 } AREA_NAME_RULE;
 
 // The area name rules; the first that matches the scene or its area and the entrance gives the
 // name.
 extern const AREA_NAME_RULE AreaNameRules[];
 
-// A run of screen lines in a transition shape: one window edge pair for every line, or, when that
-// is 0, edges moving from left x0 and right y0 to left x1 and right y1 down the run.
-typedef struct TRANSITION_SPAN
-{
-    Uint16 count; // lines; 0 for an unused run
-    // The (left << 8 | right) pair every line of the run takes, or 0 for the sloped edges below.
-    Uint16 value;
-    Uint8  x0; // screen pixels: the left edge on the run's first line
-    Uint8  x1; // screen pixels: the left edge the run moves toward
-    Uint8  y0; // screen pixels: the right edge on the run's first line
-    Uint8  y1; // screen pixels: the right edge the run moves toward
-} TRANSITION_SPAN;
-
-// A window transition's value: from 0, the screen covered, it opens to TRANSITION_OPEN and closes
-// again to TRANSITION_CLOSED; a mode draws the opening half and the closing half mirrored.
-#define TRANSITION_OPEN          32
-#define TRANSITION_CLOSED        64
-// WININ or WINOUT showing every layer in both windows (bits 6 and 14 set too).
-#define TRANSITION_SHOW_ALL      0x7f7f
-// WININ or WINOUT showing every layer in its low byte (window 0, or outside both windows; bit 6 set
-// too) and nothing in its high byte.
-#define TRANSITION_SHOW_LOW_BYTE 0x007f
-// WININ or WINOUT showing BG0 alone, in both bytes.
-#define TRANSITION_SHOW_BG0      (WININ_WIN0_BG0 | WININ_WIN1_BG0)
-
-// One step of WINDOW_TRANSITION_SHAPE, a row of ScreenTransitionShapes chosen by the progress: the
-// WININ and WINOUT values, swapped as the transition opens or closes, and three runs of lines
-// written one after another from the top of the screen.
-typedef struct TRANSITION_SHAPE
-{
-    Uint16          first;  // WINOUT while opening, WININ while closing
-    Uint16          second; // WININ while opening, WINOUT while closing
-    TRANSITION_SPAN spans[3];
-} TRANSITION_SHAPE;
-
-extern TRANSITION_SHAPE  ScreenTransitionShapes[TRANSITION_OPEN];
+// The battles that play music of their own (battle_music.c): each song as
+// ENCOUNTER_BATTLE_MUSIC(song), followed by ENCOUNTER_KEY(zone, slot) rows.
+extern const Uint16         EncounterBattleMusic[35];
 
 // The party leader's actor placement table (leader_placement.c), which fdActorResetForLeader copies
 // into the field state.
-extern const ACTOR_PLACE FieldDefaultActorPlacements[2];
+extern const ACTOR_PLACE    FieldDefaultActorPlacements[2];
 
 // Curves mapping a 5-bit colour channel to the colour buffer's channel, shifted up 10 bits: plain,
-// lightened and with more contrast.
-extern Uint16            ColorBufferChannelCurve[];
-extern Uint16            ColorBufferChannelCurveLight[];
-extern Uint16            ColorBufferChannelCurveContrast[];
+// lightened and with more contrast (declared non-const to match GCC 2.9's aliasing in
+// field_mode_palette_fade.c).
+extern Uint16               ColorBufferChannelCurve[];
+extern Uint16               ColorBufferChannelCurveLight[];
+extern Uint16               ColorBufferChannelCurveContrast[];
 
 #endif

@@ -414,8 +414,8 @@ Sint32 mnStatusScreenRunPartyRow(void)
     redraw     = 2;
     result     = 0;
     page       = menu->page;
-    // DEAD: syUnitGet's result is not used; the ROM keeps the call.
-    syUnitGet(menu->memberIds[ownerIndex]);
+    // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
+    gmUnitGet(menu->memberIds[ownerIndex]);
     for (rowIndex = 0; rowIndex < 4; rowIndex++)
     {
         menu->rowX[rowIndex] = STATUS_FIGURE_X(rowIndex);
@@ -443,8 +443,8 @@ Sint32 mnStatusScreenRunPartyRow(void)
                 mnTextDrawMessageAsTilesStub(MsgDjinnListHelp, menu->selectorWindow, 0, 16);
             mnTextDrawMessageAsTilesStub(MsgRearrangeHelp - 3, menu->selectorWindow, 0, 8);
             ownerIndex = (ownerIndex + ownerCount) % ownerCount;
-            // DEAD: syUnitGet's result is not used; the ROM keeps the call.
-            syUnitGet(menu->memberIds[ownerIndex]);
+            // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
+            gmUnitGet(menu->memberIds[ownerIndex]);
             page = (page + 3) % 3;
             mnStatusScreenShowMemberStatus(menu->memberIds[ownerIndex], page);
             mnReloadMemberPortrait(menu, menu->memberIds[ownerIndex]);
@@ -531,8 +531,8 @@ Sint32 mnPartyMemberChooserChooseMember(void)
     Sint32             page      = menu->page;
     Sint32             result;
 
-    // DEAD: syUnitGet's result is not used; the ROM keeps the call.
-    syUnitGet(menu->memberIds[selection]);
+    // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
+    gmUnitGet(menu->memberIds[selection]);
     mnWindowSpriteRedrawSavedRectStub(menu->selectorWindow);
     mnTextDrawMessageAsTilesStub((Sint32)MsgChooseCharacter, menu->selectorWindow, 0, 0);
     mnTextDrawMessageAsTilesStub((Sint32)MsgChooseCharacter + 1, menu->selectorWindow, 0, 16);
@@ -541,13 +541,13 @@ Sint32 mnPartyMemberChooserChooseMember(void)
         if (pending)
         {
             selection = (selection + count) % count;
-            // DEAD: syUnitGet's result is not used; the ROM keeps the call.
-            syUnitGet(menu->memberIds[selection]);
+            // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
+            gmUnitGet(menu->memberIds[selection]);
             page = (page + 3) % 3;
             mnStatusScreenShowMemberStatus(menu->memberIds[selection], page);
             mnReloadMemberPortrait(menu, menu->memberIds[selection]);
             menu->entryCount = mnPsynergyMenuCollectActions(
-                syUnitGet(menu->memberIds[selection]), menu->entries, PSYNERGY_LIST_ALL);
+                gmUnitGet(menu->memberIds[selection]), menu->entries, PSYNERGY_LIST_ALL);
             mnPsynergyMenuDrawPsynergyIcons(menu->entries);
             mnPlaceEntryIconsInGrid(96, 96, 8);
             mnHideEmptyEntryIcons(menu->entries);
@@ -727,8 +727,8 @@ Sint32 mnStatusScreenRunStatusPage(void)
 
     while (done == 0 && !syGameFlagGet(FLAG_MENU_START_PRESSED))
     {
-        // DEAD: syUnitGet's result is not used; the ROM keeps the call.
-        syUnitGet(menu->selectedIds[0]);
+        // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
+        gmUnitGet(menu->selectedIds[0]);
         mnStatusScreenDrawStatusPage(window, menu->selectedIds[0], STATUS_PAGE_FULL);
         count       = mnStatusScreenListStatuses(entries, 1, menu->selectedIds[0]);
         hasAilments = FALSE;
@@ -935,28 +935,20 @@ void mnStatusScreenDrawSelectionLabels(Sint32 target, Sint32 selected, const Uin
 
 // Returns the experience party member memberId needs for level.
 Uint32 gmUnitGetExperienceForLevelStub(Sint32 memberId, Sint32 level);
-// Copies a message's text, its arguments expanded, into buffer: up to length characters with its
-// terminator.
-void   mnMessageCopyExpandedStub(Sint32 msgId, void *buf, Sint32 length);
-// Draws a decoded string of 16-bit characters into window at pixel (x, y), all at once.
-void   mnTextDrawWideStringAtOffsetStub(void *text, void *window, Sint32 x, Sint32 y);
 
 // The help lines of the status page's right-hand column, counted from
 // MsgYourNameAndLevelExperience.
 typedef enum STAT_HELP
 {
     STATUS_HELP_NAME_AND_LEVEL    = 0, // "Your name and level. Experience..."
-    // "Experience points. You need ... more to reach the next level."
-    STATUS_HELP_EXPERIENCE        = 1,
+    STATUS_HELP_EXPERIENCE        = 1, // "Experience points. You need ... more to reach..."
     STATUS_HELP_HP                = 2, // "Your current and max Hit Points..."
     STATUS_HELP_PP                = 3, // "Your Psynergy Points..."
-    // "Your Djinn. This also shows which ones are set."
-    STATUS_HELP_DJINN             = 4,
+    STATUS_HELP_DJINN             = 4, // "Your Djinn. This also shows which ones are set."
     STATUS_HELP_LEVELS            = 5, // "Elemental Levels indicate..."
     STATUS_HELP_POWER             = 6, // "Power reflects the damage you..."
     STATUS_HELP_RESIST            = 7, // "Resist reflects your defensive..."
-    // "These are your experience points.", at the highest level.
-    STATUS_HELP_EXPERIENCE_AT_MAX = 8
+    STATUS_HELP_EXPERIENCE_AT_MAX = 8  // "These are your experience points." (at max level)
 } STAT_HELP;
 
 // Writes help line help of the status page's right-hand column into window, skipping the Djinn line
@@ -972,7 +964,7 @@ void mnStatusScreenShowMemberProgressMessage(void *window, Sint32 help, Sint32 f
     if (help == STATUS_HELP_EXPERIENCE)
     {
         Uint8 *owner = &menu->selectedIds[0];
-        UNIT  *state = syUnitGet(*owner);
+        UNIT  *state = gmUnitGet(*owner);
 
         if (state->level == UNIT_LEVEL_MAX)
             help = STATUS_HELP_EXPERIENCE_AT_MAX;
@@ -1018,7 +1010,7 @@ void               mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, S
         hasDjinn = 1;
     else
         hasDjinn = 0;
-    unit = syUnitGet(ownerId);
+    unit = gmUnitGet(ownerId);
     // The Djinn row, in tiles: higher on the full page (mode 1), which has the elemental rows below
     // it.
     if ((mode & STATUS_PAGE_MODE_MASK) == STATUS_PAGE_FULL)
@@ -1120,7 +1112,7 @@ void mnStatusScreenDrawTopRows(Sint32 window, Sint32 owner, Sint32 flags)
     UNIT            *unit;
 
     menu                  = RamHeapSlots->menuState;
-    unit                  = syUnitGet(owner);
+    unit                  = gmUnitGet(owner);
     menu->cursor->motion  = ICON_SHOWN;
     flags                &= STATUS_PAGE_NO_CLEAR;
     if (flags == 0)
@@ -1176,7 +1168,7 @@ Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 index)
     Sint32           row;
     Sint32           pages;
 
-    owner = syUnitGet(menu->sideMember[index]);
+    owner = gmUnitGet(menu->sideMember[index]);
     count = menu->itemCount;
     value = menu->selectedIndexByMember[menu->sideMember[index]];
 
@@ -1441,7 +1433,7 @@ Sint32 mnPsynergyMenuDrawListPage(Sint32 window, Sint32 unused, const PAGED_LIST
 
     (void)unused;
 
-    member = syUnitGet(menu->memberIds[0]);
+    member = gmUnitGet(menu->memberIds[0]);
 
     mnWindowSpriteRedrawSavedRectStub(window);
 
@@ -1559,7 +1551,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
             if (refresh == 2)
             {
                 menu->psynergyCount = mnPsynergyMenuCollectActions(
-                    syUnitGet(menu->memberIds[0]), menu->psynergies, PSYNERGY_LIST_ALL);
+                    gmUnitGet(menu->memberIds[0]), menu->psynergies, PSYNERGY_LIST_ALL);
                 mnPagedListBuild(&state, 0);
                 mnItemMenuHideAllIcons();
                 mnPsynergyMenuDrawPsynergyIcons(menu->psynergies);
@@ -1773,7 +1765,7 @@ Sint32 mnItemMenuDrawItemPage(Sint32 window, Sint32 unused, PAGED_LIST *state)
     Uint32           rowIndex;
     Uint8           *msg;
 
-    unit = syUnitGet(menu->sideMember[0]);
+    unit = gmUnitGet(menu->sideMember[0]);
     mnWindowClearInteriorTilesStub(window, 128, 8, 224, 96);
     firstEntry = state->page * STATUS_LIST_PAGE_ROWS;
     rowCount   = (Uint8)(state->entryCount - firstEntry);
@@ -1846,7 +1838,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
     result          = 0;
     refresh         = 2;
     listNeedsRedraw = TRUE;
-    owner           = syUnitGet(menu->sideMember[0]);
+    owner           = gmUnitGet(menu->sideMember[0]);
     mnWindowUpdateOrCreate(&menu->equipWindow, 0, 10, EQUIP_WINDOW_WIDTH, 10, WINDOW_FLAG_INSTANT);
     mnSpawnIconEntries(menu, menu->questionWindow);
     // "A:Status" and "L-R:Switch characters"
@@ -1858,7 +1850,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
         {
             if (refresh == 2)
             {
-                owner           = syUnitGet(menu->sideMember[0]);
+                owner           = gmUnitGet(menu->sideMember[0]);
                 menu->itemCount = mnItemMenuCollectItems(owner, menu->items, 0);
                 mnWindowSpriteRedrawSavedRectStub(window);
                 for (i = 0; i < INVENTORY_SLOTS; i++)

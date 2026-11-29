@@ -20,14 +20,14 @@
 
 Sint32              fdMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
 
-extern SCENE_REGION AirsRockStormBrandChestRegions[];
 extern SCENE_REGION AirsRockEntranceRegions[];
-extern ACTOR_PLACE  AirsRockStormBrandChestPlacements[];
+extern SCENE_REGION AirsRockCliffRegions[];
 extern ACTOR_PLACE  AirsRockEntrancePlacements[];
-extern ACTOR_PLACE  AirsRockFujinShieldChestPlacements[];
-extern CUE          AirsRockStormBrandChestCues[];
+extern ACTOR_PLACE  AirsRockCliffPlacements[];
+extern ACTOR_PLACE  AirsRockSummitPlacements[];
 extern CUE          AirsRockEntranceCues[];
-extern CUE          AirsRockFujinShieldChestCues[];
+extern CUE          AirsRockCliffCues[];
+extern CUE          AirsRockSummitCues[];
 
 void                scAirsRockDriftFog(void);
 void                scAirsRockLiftFog(void);
@@ -35,7 +35,7 @@ void                scAirsRockLiftFog(void);
 // The great whirlwind's sway: BG0's line scroll, by HBlank DMA.
 void                scAirsRockScrollWave(void);
 
-extern Sint16       AirsRockEntrancePillars[];
+extern Sint16       AirsRockCliffPillars[];
 extern Sint16       AirsRockFrozenPuddle[];
 
 extern Sint8        AirsRockFogAlpha;

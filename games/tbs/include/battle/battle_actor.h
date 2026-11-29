@@ -7,7 +7,6 @@
 #include "static_assert.h"
 #include "types.h"
 #include "battle/battle_action.h"
-#include "stubs.h"
 
 struct ACTOR;
 

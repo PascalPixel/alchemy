@@ -1,8 +1,10 @@
 // Flare, and an unused function that lists the indices around a value. Part of battle_effect.c.
 
-#define FLARE_TICKS          60 // ticks of the flare
+// Ticks of the flare.
+#define FLARE_TICKS          60
 
-#define FLARE_ARC_COUNT      9  // flames on the arc
+// Flames on the arc.
+#define FLARE_ARC_COUNT      9
 // The half ellipse's radii, across and up and down, in canvas pixels.
 #define FLARE_ARC_RADIUS_X   32
 #define FLARE_ARC_RADIUS_Y   16

@@ -149,7 +149,7 @@
 #    define VIEW_MOVE_SHAKES_ON_CAMERA_BOX_MAPS             1
 #    define YALLAM_CURLY_HAIRED_MAN_WANDERS_LESS            1
 #    define YAMPI_WEST_PILLAR_BLOCKS_ITS_OWN_CELL           1
-#    define YAMPI_WHIP_CHEST_RETREAT_TO_LAST_DOOR           1
+#    define YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR          1
 #    define ZERO_WIDTH_GLYPH_ADVANCES                       1
 #elif defined(TLA_EDITION_DE)
 #    define ACHING_BACK_MAN_STAYS_PUT                       1
@@ -266,7 +266,7 @@
 #    define WIDE_STRING_FIXED_WIDTH                         1
 #    define YALLAM_CURLY_HAIRED_MAN_WANDERS_LESS            1
 #    define YAMPI_WEST_PILLAR_BLOCKS_ITS_OWN_CELL           1
-#    define YAMPI_WHIP_CHEST_RETREAT_TO_LAST_DOOR           1
+#    define YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR          1
 #    define YEPP_SONGS_VILLAGER_FURTHER_SOUTH               1
 #    define ZERO_WIDTH_GLYPH_ADVANCES                       1
 #elif defined(TLA_EDITION_ES)
@@ -389,7 +389,7 @@
 #    define WIDE_STRING_FIXED_WIDTH                         1
 #    define YALLAM_CURLY_HAIRED_MAN_WANDERS_LESS            1
 #    define YAMPI_WEST_PILLAR_BLOCKS_ITS_OWN_CELL           1
-#    define YAMPI_WHIP_CHEST_RETREAT_TO_LAST_DOOR           1
+#    define YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR          1
 #    define YEPP_SONGS_VILLAGER_FURTHER_SOUTH               1
 #    define ZERO_WIDTH_GLYPH_ADVANCES                       1
 #elif defined(TLA_EDITION_FR)
@@ -509,7 +509,7 @@
 #    define WIDE_STRING_FIXED_WIDTH                         1
 #    define YALLAM_CURLY_HAIRED_MAN_WANDERS_LESS            1
 #    define YAMPI_WEST_PILLAR_BLOCKS_ITS_OWN_CELL           1
-#    define YAMPI_WHIP_CHEST_RETREAT_TO_LAST_DOOR           1
+#    define YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR          1
 #    define YEPP_SONGS_VILLAGER_FURTHER_SOUTH               1
 #    define ZERO_WIDTH_GLYPH_ADVANCES                       1
 #elif defined(TLA_EDITION_IT)
@@ -633,7 +633,7 @@
 #    define WIDE_STRING_FIXED_WIDTH                         1
 #    define YALLAM_CURLY_HAIRED_MAN_WANDERS_LESS            1
 #    define YAMPI_WEST_PILLAR_BLOCKS_ITS_OWN_CELL           1
-#    define YAMPI_WHIP_CHEST_RETREAT_TO_LAST_DOOR           1
+#    define YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR          1
 #    define YEPP_SONGS_VILLAGER_FURTHER_SOUTH               1
 #    define ZERO_WIDTH_GLYPH_ADVANCES                       1
 #endif
@@ -671,9 +671,9 @@
 #    define AIRS_ROCK_REVEAL_ENTRANCE_KEEPS_POSITION 0
 #endif
 
-// When Felix casts Hover on the Anemos Inner Sanctum entrance's six floating blocks, the leader is
-// first sent to the centre of the cell he stands on, at his current height, before he turns and the
-// blocks lift. The Japanese edition leaves him where he stood.
+// When Felix casts Hover on the Anemos Inner Sanctum Dullahan chamber's six floating blocks, the
+// leader is first sent to the centre of the cell he stands on, at his current height, before he
+// turns and the blocks lift. The Japanese edition leaves him where he stood.
 #ifndef ANEMOS_HOVER_CENTRES_LEADER
 #    define ANEMOS_HOVER_CENTRES_LEADER 0
 #endif
@@ -838,8 +838,8 @@
 
 // Cyclone blows away six clumps of weeds on N Osenia Islet: around the cow's yard, by the house,
 // south of the yard, on the tilled field, east of it and by its fence. The cleared grass is
-// recorded (syFieldTileCopiesCopyTouchedCells), so it stays cleared after a battle or the menu. The
-// six events (scIsletsClearFirstPatch to scIsletsClearSixthPatch) are new at islets.c:1907, and
+// recorded (scFieldTileCopiesCopyTouchedMetatiles), so it stays cleared after a battle or the menu.
+// The six events (scIsletsClearFirstPatch to scIsletsClearSixthPatch) are new at islets.c:1907, and
 // their six Cyclone trigger rows are at islets.c:3081. In Japanese, Cyclone does nothing to these
 // weeds.
 #ifndef CYCLONE_CLEARS_OSENIA_WEEDS
@@ -982,9 +982,9 @@
 
 // Once both of Ankohl Ruins' face halves are in place, they chime (SE_ANKOHL_RUINS_PIECE) as the
 // party enters their hall. That already happens through the hall's other entrances, and now also on
-// arrival down the Crystal Powder chest's pit. The entrance range that chimes ends at
-// CRYSTAL_POWDER_CHEST_SOUTHWEST (17) instead of SOUTH_B (16). In Japanese the pit arrival makes no
-// chime.
+// arrival down the fifth floor's pit. The entrance range that chimes ends at
+// ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTHWEST (17) instead of SOUTH_B (16).
+// In Japanese the pit arrival makes no chime.
 #ifndef FACE_HALVES_CHIME_ON_PIT_ARRIVAL
 #    define FACE_HALVES_CHIME_ON_PIT_ARRIVAL 0
 #endif
@@ -1030,7 +1030,7 @@
 
 // Climbing from the Gabomba Catacombs into the witch doctor's chamber points Retreat back to the
 // door the party last entered the statue by: the hall of pinions or the idol's chamber, as
-// FLAG_GABOMBA_RETREAT_TO_PINION / _TO_IDOL record. The Japanese edition leaves Retreat at the
+// FLAG_GABOMBA_RETREAT_TO_ENTRANCE / _TO_IDOL record. The Japanese edition leaves Retreat at the
 // area-change default, which is the witch doctor's chamber itself.
 #ifndef GABOMBA_WITCH_DOCTOR_RETREAT_TO_LAST_DOOR
 #    define GABOMBA_WITCH_DOCTOR_RETREAT_TO_LAST_DOOR 0
@@ -1414,7 +1414,7 @@
 #    define PILLAR_PUDDLES_LOW_PRIORITY 0
 #endif
 
-// Two pit falls get their own landing scene: down the Crystal Powder chest's pit in Ankohl Ruins
+// Two pit falls get their own landing scene: down the fifth floor's pit in Ankohl Ruins
 // (scAnkohlRuinsLandFromFall) and down the cobweb pit in Gaia Rock (scGaiaRockInsideRaiseDust).
 // Felix drops in from 130 pixels and lands sitting in a ring of white dust. A thump shakes the
 // ground, then he stands. In Japanese neither function exists and both falls use the generic
@@ -1628,12 +1628,12 @@
 #    define YAMPI_WEST_PILLAR_BLOCKS_ITS_OWN_CELL 0
 #endif
 
-// Entering the Trainer's Whip chest room from the Yampi Desert Cave points Retreat at the World Map
-// door the party last came in by (the Guardian Ring chest, Trainer's Whip chest or hidden Psynergy
-// Stone room, from the ENTERED_BY flags). The Japanese edition leaves Retreat at the area-change
-// default, which is the room's own doorway from the cave.
-#ifndef YAMPI_WHIP_CHEST_RETREAT_TO_LAST_DOOR
-#    define YAMPI_WHIP_CHEST_RETREAT_TO_LAST_DOOR 0
+// Entering the sand slides room from the Yampi Desert Cave points Retreat at the World Map door the
+// party last came in by (the entrance, sand slides or south exit room, from the ENTERED_BY flags).
+// The Japanese edition leaves Retreat at the area-change default, which is the room's own doorway
+// from the cave.
+#ifndef YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR
+#    define YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR 0
 #endif
 
 // The villager who talks about Yepp's songs, in the house behind Yallam's south-east door (drawn

@@ -10,10 +10,12 @@
 
 // The effect's length and the ticks of its strike, flash and burst.
 #define ANNIHILATION_TICKS 64
-#define STREAK_TICK        6  // the user's fire streak, six ticks
+// The user's fire streak, six ticks.
+#define STREAK_TICK        6
 #define HIT_TICK           8
 #define FLASH_TICK         14
-#define BURST_TICK         16 // the burst on the target, until BURST_LAST_TICK
+// The burst on the target, until BURST_LAST_TICK.
+#define BURST_TICK         16
 #define BURST_LAST_TICK    47
 
 // The user closes on the first target and fire bursts from it in a shower of shards.

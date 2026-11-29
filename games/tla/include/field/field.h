@@ -12,13 +12,12 @@
 #include "field/particle.h"
 #include "field/sprite.h"
 #include "field/script_commands.h"
-#include "tla_edition.h"
+#include "edition_values.h"
 #include "field/field_functions.h"
 
 struct ACTOR;
 struct SCREEN_POINT;
 
-extern const FIXED CameraFixedViewMatrix[];
 extern Uint8       SpriteDissolvePixelOrder[];
 extern const Uint8 WorldMapTerrainBehaviorTable[];
 extern Uint8       SpriteColorGreyTable[];
@@ -173,19 +172,21 @@ typedef struct FIELD_UNIT
     Sint16 pp;
 } FIELD_UNIT;
 
-// The World Map's metatiles in view (syRamMapBlocks, and the blocks in MetatileTiles): 32 by 32
+// The World Map's metatiles in view (RamMapBlocks, and the blocks in MetatileTiles): 32 by 32
 // metatiles of 32 pixels, found by a position's metatile modulo 32 each way.
 #define WORLD_MAP_VIEW_METATILES  32
 #define WORLD_MAP_METATILE_PIXELS 32
 
-// One 32-pixel metatile of the World Map: its tile and its encounter region; syRamMapBlocks holds
+// One 32-pixel metatile of the World Map: its tile and its encounter region; RamMapBlocks holds
 // WORLD_MAP_VIEW_METATILES by WORLD_MAP_VIEW_METATILES of them.
 typedef struct WORLD_MAP_METATILE
 {
-    Uint32 tile   : 24; // low halfword: the metatile tiles
+    // Low halfword: the metatile tiles.
+    Uint32 tile   : 24;
     // Passed to fdWorldMapUpdateRegionTint; region / 10 picks the graphics set.
     Uint32 region : 6;
-    Uint32 unused : 1; // no code names it
+    // No code names it.
+    Uint32 unused : 1;
     // A beach: fdWorldMapGetBattleEnvironment fights on it from WorldMapTerrainBehaviorTable's
     // beach bank.
     Uint32 beach  : 1;
@@ -229,8 +230,7 @@ typedef enum COLLISION
     COLLISION_TOO_LOW    = -1, // the ground there is more than 12 pixels lower
     COLLISION_NONE       = 0,  // the actor can step there
     COLLISION_TOO_HIGH   = 1,  // the ground there is more than 8 pixels higher
-    // the metatile there is a wall (METATILE_BEHAVIOR_WALL)
-    COLLISION_IMPASSABLE = 2
+    COLLISION_IMPASSABLE = 2   // the metatile there is a wall (METATILE_BEHAVIOR_WALL)
 } COLLISION;
 
 // One node of a tightrope (fdTightropeInit's state): a point on the rope, and the sprite
@@ -241,8 +241,8 @@ typedef struct TIGHTROPE_NODE
     Sint32                 x;
     Sint32                 y;
     Sint32                 z;
-    Sint8                  kind; // 0 while free; 1 a node the leader can step onto; 2 coiled
-    Sint8                  slot; // the tightrope's index plus one while it is thrown, else 0
+    Sint8                  kind;               // 0 free; 1 leader can step onto; 2 coiled
+    Sint8                  slot;               // tightrope index + 1 while thrown, else 0
     Uint8                  unusedAfterSlot[2]; // no code names it
     ANIMATION_SPR_PART     sprite;
 } TIGHTROPE_NODE;
@@ -270,10 +270,9 @@ typedef struct TIGHTROPE_SLOT
 // The tightropes' state (HEAP_SLOT_TIGHTROPE).
 typedef struct TIGHTROPE_WORK
 {
-    ACTOR
-    *recoilFrom;              // the posts fdTightropeUntie gives fdTightropeRecoil
+    ACTOR         *recoilFrom; // the posts fdTightropeUntie gives fdTightropeRecoil
     ACTOR         *recoilTo;
-    Sint32         vramEntry; // the nodes' picture
+    Sint32         vramEntry;  // the nodes' picture
     TIGHTROPE_SLOT slots[ROPE_SLOT_COUNT];
     TIGHTROPE_NODE nodes[ROPE_NODE_COUNT];
 } TIGHTROPE_WORK;
@@ -290,20 +289,25 @@ typedef struct RISING_PARTICLE
 
         struct
         {
-            Uint8  unusedAfterWords[4]; // no code names it
+            // No code names it.
+            Uint8  unusedAfterWords[4];
             // OAM attributes 0 to 2.
-            Uint16 y          : 8; // screen pixels
+
+            // Screen pixels.
+            Uint16 y          : 8;
             Uint16 attr0      : 2;
             Uint16 objectMode : 2;
             Uint16 attr0b     : 2;
             Uint16 shape      : 2;
-            Uint16 x          : 9; // screen pixels
+            // Screen pixels.
+            Uint16 x          : 9;
             Uint16 attr1      : 5;
             Uint16 size       : 2;
             Uint16 tile       : 10;
             Uint16 priority   : 2;
             Uint16 palette    : 4;
-            Uint8  unusedAfterPalette[2]; // no code names it
+            // No code names it.
+            Uint8  unusedAfterPalette[2];
         } attributes;
     } sprite;
 
@@ -342,26 +346,20 @@ typedef struct LINE_SCROLL_STATE
     Uint8     mode;            // set at the start; not read by name
     Uint16    frame;           // ticks built so far, added to BG3's y for the wave's phase
     Uint8     unused[4];       // zeroed with the block; nothing reads or writes it
-    FIXED     frequencyX;      // phase per tick and per BG3 row, 16.16 wave table
-                               // entries
-    FIXED     frequencyY;      // phase per tick and per BG3 row, 16.16 wave table
-                               // entries
+    FIXED     frequencyX;      // phase per tick and per BG3 row, 16.16 wave table entries
+    FIXED     frequencyY;      // phase per tick and per BG3 row, 16.16 wave table entries
     FIXED     stepX;           // 16.16 wave table entries a scanline, 256 a cycle
     FIXED     stepY;           // 16.16 wave table entries a scanline, 256 a cycle
-    FIXED
-    ampX;                      // 16.16 scale on the sine entry, which is then divided by 256
-    FIXED
-    ampY;                      // 16.16 scale on the sine entry, which is then divided by 256
+    FIXED     ampX;            // 16.16 scale on the sine entry, which is then divided by 256
+    FIXED     ampY;            // 16.16 scale on the sine entry, which is then divided by 256
 } LINE_SCROLL_STATE;
 
 // ROPE_NODE.kind and TIGHTROPE_NODE.kind.
 typedef enum ROPE_NODE_KIND
 {
-    ROPE_NODE_FREE,      // in the pool, on no rope
-    ROPE_NODE_CROSSABLE, // laid along a rope, for the leader to step onto
-    // Laid but not to be crossed: a coil, a tied rope's end wound round its far post, every node of
-    // a settled tightrope.
-    ROPE_NODE_UNCROSSABLE
+    ROPE_NODE_FREE,       // in the pool, on no rope
+    ROPE_NODE_CROSSABLE,  // laid along a rope, for the leader to step onto
+    ROPE_NODE_UNCROSSABLE // laid, uncrossable: coil, tied rope's far-post end, settled tightrope
 } ROPE_NODE_KIND;
 
 // One node of a rope Lash throws and ties (fdRopeInit's state): a point on the rope, and the sprite
@@ -422,7 +420,8 @@ extern const Sint32 FieldEffectShortEffectScript[];
 extern const Sint32 FieldEffectMediumEffectScript[];
 extern const Sint32 FieldEffectLongEffectScript[];
 
-extern const Sint32 FieldEffectFragmentScript[];
+extern const Sint32 ActorCameraScript[];
+extern const Sint32 ActorScriptEndScript[];
 
 Sint32              fdMapGridCheckCollisionStub(ACTOR *actor, Sint32 *pos);
 
@@ -586,5 +585,71 @@ Uint32                       fdMapReadEditU16(Uint8 **cursor);
 void                         fdMapApplyFlagEdits(Sint32 flag, Sint32 attributes);
 
 void                         fdWorldMapMarkPlaceVisited(Sint32 id, Sint32 variant);
+
+// The arrival fdEntrancePlayArrival played, for the way the last scene was left.
+typedef enum ENTRANCE_ARRIVAL
+{
+    ARRIVAL_NONE        = 0, // none: the scene plays its own
+    ARRIVAL_STAIRS_UP   = 1, // up stairs, ANIM_LEADER_ARRIVE
+    ARRIVAL_STAIRS_DOWN = 2, // down stairs, ANIM_LEADER_ARRIVE_ALTERNATE
+    ARRIVAL_FALLING     = 3  // falling in from above
+} ENTRANCE_ARRIVAL;
+
+// Arriving in a scene, leaving by stairs, and the leader's jumps and climbs.
+Sint32 fdEntrancePlayArrival(void);
+void   fdExitAddHiddenLeaderLayer(void);
+
+// A rope's state (ROPE_SLOT.state), which fdRopeGetState returns.
+typedef enum ROPE_SLOT_STATE
+{
+    ROPE_COILED, // at its first post, or pulled back there
+    ROPE_THROWN  // thrown or laid tied from post to post
+} ROPE_SLOT_STATE;
+
+Sint32 fdRopeFindById(Sint32 id, Sint32 *value, Sint32 *index);
+void   fdRopeSwingBetween(Sint32 index, Sint32 fromId, Sint32 toId, FIXED height);
+Bool   fdRopeIsLeaderAtEnd(Sint32 firstId, Sint32 secondId);
+Sint32
+fdRopeLayTied(Sint32 index, Sint32 x1, Sint32 y1, Sint32 z1, Sint32 x2, Sint32 y2, Sint32 z2);
+Sint32
+fdRopeLayCoil(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ);
+Sint32 fdRopeLayBowed(
+    Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, FIXED height);
+void fdRopeDraw(void);
+void fdRopeUpdate(void);
+
+// The tightropes the party walks across, laid between two points or two posts as the ropes are.
+void fdTightropeWobbleBetween(Sint32 index, Sint32 fromId, Sint32 toId, FIXED height);
+Sint32
+fdTightropeLay(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ);
+Sint32 fdTightropeLayBowed(
+    Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, FIXED height);
+Sint32
+fdTightropeLayCoil(Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ);
+Sint32 fdTightropeRecoil(
+    Sint32 slot, Sint32 x1, Sint32 y1, Sint32 z1, Sint32 x2, Sint32 y2, Sint32 z2, Sint32 wave);
+void          fdTightropeDraw(void);
+void          fdTightropeUpdate(void);
+
+// The field effects the Psynergy and the found items show.
+Sint32        fdPsynergyCheckOverlap(Sint32 *a, Sint32 radiusA, Sint32 *b, Sint32 radiusB);
+void          fdPsynergyGrowFromCaster(struct ACTOR *actor, Sint32 x, Sint32 y, Sint32 z);
+void          fdPsynergyDrawCanvasSprite(void);
+void          fdPsynergyReleaseSceneSprite(void);
+struct ACTOR *fdBattleEffectSpawnScatterParticle(Sint32 x, Sint32 y, Sint32 z);
+void          fdEffectSpawnRevealMarkers(void);
+void          fdEffectShrinkActorAndDestroyFast(void *object);
+void          fdEffectShrinkActorAndDestroySlow(void *object);
+void          fdEffectUpdateRadialSpread(struct FIELD_PARTICLE *effect);
+void          fdEffectPulseActorScale(struct ACTOR *actor);
+void          fdEffectAdvanceAngleWithRamp(struct ACTOR *actor);
+void          fdEffectUpdateMarsSpark(struct FIELD_PARTICLE *effect);
+void          fdItemDisplayEmitSparkles(struct ACTOR *emitter);
+
+// A Djinni's hop as its battle starts, and its spin.
+void          fdDjinnRunBattleStartHop(Sint32 djinniId);
+void          fdDjinnAdvanceSpinAngle();
+Sint32        fdPaletteFadeClampComponent(Sint32 value);
+Sint32        fdPaletteFadeClampShiftedComponent(Sint32 value);
 
 #endif

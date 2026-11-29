@@ -1,26 +1,23 @@
 # The Alchemy Project
 
-Welcome, fellow Adept, to the guide to how Golden Sun: The Broken Seal and
-Golden Sun: The Lost Age work from the inside out.
+A clean matching decompilation of Golden Sun and Golden Sun: The Lost Age, built
+using nothing but the retail ROMs and done entirely by LLMs for study and
+preservation, with a companion wiki explaining both games from facts in the code
+and live recordings.
 
-Alchemy is a complete
-[matching decompilation](../docs/tbs/glossary.md#matching-decompilation) of both
-Game Boy Advance cartridges. Every C function, cutscene script, sprite, tileset,
-song, and line of dialogue has been reconstructed into clean, editable files
-that compile byte-for-byte into the original retail ROMs across all six
-languages they shipped in: Japanese, English, German, Spanish, French, and
-Italian.
+Camelot's original source code was never released. In 2001 and 2002, Camelot
+Software Planning built two connected Game Boy Advance RPGs using inventive
+hand-crafted techniques on a 16.8 MHz handheld with no 3D graphics chip. Through
+a [matching decompilation](../docs/tbs/glossary.md#matching-decompilation),
+every C function, cutscene script, sprite, tileset, song, and line of dialogue
+in both cartridges has been reconstructed into clean, readable source files that
+compile back byte-for-byte into all twelve original retail releases across
+Japanese, English, German, Spanish, French, and Italian.
 
-This lets you explore how Camelot built two of the most ambitious games on the
-Game Boy Advance, make mods directly from readable source, and preserve both
-cartridges in a form anyone can study and build on.
-
-These pages are the companion guide to the codebase. They explain both games
-from the moment the console powers on through walking around towns, fighting
-battles, casting Psynergy, opening shops, and even playing Lucky Wheels. They
-are fascinating games with distinctive engineering, and everything here is
-separated cleanly by cartridge so every symbol, map, and file path matches the
-game you are exploring.
+These pages are the companion guide to that reconstructed source code. Instead
+of guessing how the games behave from playtesting, every page explains them from
+facts in the code and illustrates towns, cutscenes, battles, and abilities with
+recordings captured straight from the games.
 
 ## How this site is organized
 
@@ -33,9 +30,8 @@ doing:
 - **Places:** A story-ordered tour of every town, interior room, and dungeon in
   both games, complete with rendered maps and recorded events.
 - **Codebase and reference:** A folder-by-folder map of the source tree, a
-  cross-linked C reference generated straight from the source comments, a
-  glossary for unfamiliar GBA and engine terms, and a catalog of unused content
-  left on the retail cartridge.
+  cross-linked C reference generated straight from the source comments, and a
+  glossary for unfamiliar GBA and engine terms.
 
 ## ☀️ [Golden Sun: The Broken Seal](tbs/README.md)
 
@@ -49,10 +45,9 @@ idea you learn here carries straight into the sequel.
   [Battle & Effects](../docs/tbs/battle.md) ·
   [Dialogue, Menus & Shops](../docs/tbs/ui.md) ·
   [Graphics & Sound](../docs/tbs/assets.md) ·
-  [Debugging & Modding](../docs/tbs/modding.md)
+  [Debug Mode](../docs/tbs/debug.md)
 - **Explore:** [Codebase Map](tbs/src/README.md) ·
   [Places](https://alchemy.pascalpixel.com/tbs/places) ·
-  [Unused](https://alchemy.pascalpixel.com/tbs/unused) ·
   [Glossary](../docs/tbs/glossary.md)
 
 ## ⚓️ [Golden Sun: The Lost Age](tla/README.md)
@@ -67,7 +62,7 @@ models, the Lemurian Ship, Sunshine's Forge, and Super Lucky Dice.
   [Battle & Effects](../docs/tla/battle.md) ·
   [Dialogue, Menus & Shops](../docs/tla/ui.md) ·
   [Graphics & Sound](../docs/tla/assets.md) ·
-  [Debugging & Modding](../docs/tla/modding.md)
+  [Debug Mode](../docs/tla/debug.md)
 - **Explore:**
   [How The Lost Age Evolved from The Broken Seal](../docs/tla/sequel.md) ·
   [Codebase Map](tla/src/README.md) ·
@@ -76,10 +71,10 @@ models, the Lemurian Ship, Sunshine's Forge, and Super Lucky Dice.
 
 ## Shared across both cartridges
 
-Only Nintendo's GBA SDK libraries live in [`games/common/`](common/README.md):
-the flash save library and the MusicPlayer2000 (`m4a`) sound driver
-([SDK notes](common/sdk/README.md)). All of Camelot's own code stays inside each
-game's directory.
+Only reconstructed flash and MusicPlayer2000 (`m4a`) routines matching the
+libraries linked into both cartridges live in
+[`games/common/`](common/README.md) ([SDK notes](common/sdk/README.md)). All of
+Camelot's own code stays inside each game's directory.
 
 Underneath, both cartridges rest on two clean ideas. A cold-start mode switcher
 (`gmMainRoutineRun`) wipes RAM clean between field scenes, battles, and

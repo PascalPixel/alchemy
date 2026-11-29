@@ -537,22 +537,6 @@ static __inline__ void gmWaitDMA(DMA_REGISTERS volatile *channel)
 #define SCENE_STATE_TABLE_COPY                                                                     \
     (SCENE_STATE_RANDOM_ROWS + SCENE_STATE_RANDOM_ROW_COUNT * SCENE_STATE_RANDOM_ROW_BYTES)
 
-#if !NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
-// The Japanese release's first two fills of a new game, through `zero`: MainRoutineStateWork and
-// the scene state. FAKEMATCH(wrapper): a Japanese-only inline layer round the first two fills.
-// * Its definition takes two constant-pool labels (MainRoutineStateWork and
-// * SceneLocalState) before the deferred functions are compiled, so the pool
-// * symbols of gmMainRoutineStateInitDefaults are numbered two higher, and
-// * reload_cse's lookup of 0x040000d4 meets the one syDMAXCopy left in r3: the
-// * wait's pointer becomes the ROM's copy of r3. The plain fills with
-// * gmWaitDMA(DMA3) rebuild 0x040000d4 (4 lines in tla-ja).
-static __inline__ void gmMainRoutineStateClearStates(volatile Sint32 *zero)
-{
-    DMA_FILL32_CELL(*zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
-    DMA_FILL32_CELL(*zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
-}
-#endif
-
 // Starts a new game's state: clears MainRoutineStateWork, the scene state and the snapshots, the
 // flags and the characters by DMA, builds the characters, sets the defaults (the button layout,
 // Felix and Jenna in the party, their first Psynergy, NEW_GAME_COINS, the message settings and the
@@ -564,12 +548,15 @@ void gmMainRoutineStateInitDefaults(void)
     Sint32          j;
 
     // Clear the state up to the characters, the scene state with its snapshots, and the flags.
-#if NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
+#if !NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
+    // FAKEMATCH(dead): empty test comparing GameFlagBytes and CharacterUnits to take two
+    // * constant-pool labels before the fills; as no test, 10 of 320 instructions differ in tla-ja.
+    if ((void *)GameFlagBytes == (void *)CharacterUnits)
+    {
+    }
+#endif
     DMA_FILL32_CELL(zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
-#else
-    gmMainRoutineStateClearStates(&zero);
-#endif
     gmWaitDMA(DMA3);
     DMA_FILL32_CELL(zero, 0, GameFlagBytes, 128 * 4);
     // A new game holds no saved actors.

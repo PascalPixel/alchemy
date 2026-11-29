@@ -742,13 +742,6 @@ typedef struct SPARK_RING_STATE
     Sint16     vramEntry;
 } SPARK_RING_STATE;
 
-// FAKEMATCH(wrapper): inline wrapper around sySin so reload keeps &pos in r6 and sine in r8 inside
-// scJupiterLighthouseUpdateSparkRing; as sySin.
-static inline FIXED scSparkRingSin(ANGLE angle)
-{
-    return sySin(angle);
-}
-
 // A tick event: moves each live spark along the way between the ring's ends, swinging out and back
 // on a half sine, and draws it.
 void scJupiterLighthouseUpdateSparkRing(void)
@@ -765,20 +758,16 @@ void scJupiterLighthouseUpdateSparkRing(void)
         duration = spark->duration;
         if (spark->age < 0 || spark->age > duration)
             continue;
-        {
-            FIXED sine = scSparkRingSin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration));
-            pos[0]     = state->from[0] + (state->to[0] - state->from[0]) * spark->age / duration
-                   + sine * spark->dx;
-            sine   = scSparkRingSin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration));
-            pos[1] = state->from[1] + (state->to[1] - state->from[1]) * spark->age / duration
-                   + sine * spark->dy;
-            pos[2] = state->from[2] + (state->to[2] - state->from[2]) * spark->age / duration;
-            fdCameraWorldToScreen(pos);
-            sprite->x = pos[0];
-            sprite->y = pos[2];
-            scJupiterLighthouseDrawSparkSprite(sprite);
-            spark->age++;
-        }
+        pos[0] = state->from[0] + (state->to[0] - state->from[0]) * spark->age / duration
+               + sySin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration)) * spark->dx;
+        pos[1] = state->from[1] + (state->to[1] - state->from[1]) * spark->age / duration
+               + sySin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration)) * spark->dy;
+        pos[2] = state->from[2] + (state->to[2] - state->from[2]) * spark->age / duration;
+        fdCameraWorldToScreen(pos);
+        sprite->x = pos[0];
+        sprite->y = pos[2];
+        scJupiterLighthouseDrawSparkSprite(sprite);
+        spark->age++;
     }
 }
 

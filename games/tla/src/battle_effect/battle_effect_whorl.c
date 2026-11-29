@@ -177,7 +177,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
         ticks = TWISTING_COLUMN_TICKS;
     }
-    if (!args->side)
+    if (args->side == EFFECT_SIDE_ENEMIES)
     {
         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     }
@@ -317,6 +317,8 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 {
                     state->shakeFrame = 3;
                 }
+                // Whorl draws the target up toward the Djinni and at tick 32 lets it fall, struck;
+                // its stronger variant instead lifts it on, out of the column, until the end.
                 if (mode == TWISTING_COLUMN_WHORL)
                 {
                     if (frame == 32)
@@ -372,6 +374,8 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                             / TWISTING_COLUMN_LIFT_STEPS;
                     }
                 }
+                // Gale blows the target away, slowly to tick 31 and then 16 pixels a tick. Gale
+                // lasts 38 ticks, so the drop to y 144 after tick 55 never comes.
                 else if (mode == TWISTING_COLUMN_GALE)
                 {
                     target->verticalMotionStrength = 0;
@@ -542,7 +546,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
             if (shade < MODEL_SHADE_INVISIBLE)
             {
-                shade = -64;
+                shade = MODEL_SHADE_INVISIBLE;
             }
             if (mode == TWISTING_COLUMN_LETHE_ALBION || mode == TWISTING_COLUMN_RAGING_FLOOD)
             {
@@ -565,7 +569,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 if (frame == 16)
                 {
                     EFFECT_SHOW_DAMAGE(SE_CLATTER);
-                    btEffectStartActorMotion(args->targets[0], 1, 0, 0, toFIXED(7), 100);
+                    btEffectStartActorMotion(args->targets[0], TRUE, 0, 0, toFIXED(7), 100);
                     state->shakeFrame = 8;
                     btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
                 }
@@ -587,8 +591,8 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         }
                     }
                 }
-                // Clouds of spray: FlashBurstSheet's bursts in the water spray's colours, four
-                // ticks a picture.
+                // Eight clouds of spray: FlashBurstSheet's bursts in the water spray's colours,
+                // four ticks a picture.
                 if (frame > 15)
                 {
                     {
@@ -688,7 +692,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     if (frame == i * 4 + 16)
                     {
                         sySoundPlayStub(SE_HEAVY_IMPACT);
-                        btEffectStartActorMotion(args->targets[i], 1, 0, 0, toFIXED(7), 100);
+                        btEffectStartActorMotion(args->targets[i], TRUE, 0, 0, toFIXED(7), 100);
                         btEffectTintBattler(
                             args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 8);
                         state->shakeFrame = 8;
@@ -721,7 +725,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
             else
             {
-                // The funnel and Poison Flow's stream fade in alike, and out from
+                // The funnel fades in as the bands and Poison Flow's stream do, but out from
                 // TWISTING_COLUMN_FUNNEL_FADE_TICK.
                 if (frame < TWISTING_COLUMN_FUNNEL_FADE_TICK)
                 {

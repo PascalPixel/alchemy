@@ -2,68 +2,55 @@
 // onto, and the four floors of the climb that ends in the Lighthouse Aerie at the top
 // (venus_lighthouse_aerie.c).
 //
-// Each scene has its own entrance, actor placement and cue tables (VenusLighthouseGroundFloor's
-// entrances are the fallback table). All share one exit table. scInit redraws each scene's puzzles
-// as their flags left them, case by entrance. Inside, only the actors of the room entered are
+// Each scene has its own entrances, actor placements and cues (VenusLighthouseGroundFloor's
+// entrances are the fallback table), and all six share one exit table. scInit redraws each scene's
+// puzzles as their flags left them, by entrance. Inside, only the actors of the room entered are
 // placed (CONDITION_IN_VIEW).
 //
-// - Venus Lighthouse Entry (SceneIdVenusLighthouseEntry), outside. The
-//   scholars and Babi's soldiers the wanderers attacked lie hurt and say
-// what they saw. A soldier who tells of the attack flickers and vanishes
-//       (FLAG_VENUS_LIGHTHOUSE_ATTACK_TOLD), and his spot no longer answers a
-//       search. VENUS_LIGHTHOUSE_ENTRY_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR, the
-// open door, leads in.
-// - Venus Lighthouse (SceneIdVenusLighthouseGroundFloor, named by an area
-//   rule of its own), the floor behind the front door, with three scholars.
-// The great statue (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GREAT_STATUE) opens
-// one  of two paths (FLAG_VENUS_LIGHTHOUSE_FIRST_PATH or _SECOND_PATH). The
-// first time the tick counter's parity picks the path, and each later
-//       search switches it. The statue lights the open path in gold lines
-// between the floor lamps before it, where a small model of the lighthouse stands
-// (VenusMiniatureLighthouseScript). The Tunnel Ruins under Babi Lighthouse redraw their ways to
-// match (tunnel_ruins.c), and they lead up into
-//       VenusLighthouseFirstFloor. The reliefs
-// (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF) are read, and Reveal
-// shows  a hidden path in two places. Move or a push brings a grey block up
-// against a wall (FLAG_VENUS_LIGHTHOUSE_PILLAR_AT_WALL), and Carry, from the Carry Stone in one of
-// the floor's chests, sets it down beyond (FLAG_VENUS_LIGHTHOUSE_PILLAR_CARRIED). In the room of
-// the lady statue,  a band of lightning crackles across the floor south of her and throws  back
-// whoever walks into it, until Move slides her onto the floor switch  in
-// front of her. Standing on the switch presses it only while he stays.
-// - Venus Lighthouse (SceneIdVenusLighthouseFirstFloor), where the Tunnel
-//   Ruins come up
-//   (VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_TUNNEL_RUINS_LADY_STATUES). A wide
-//   slide of flowing sand carries the party south down its big room, and a
-//   hole drops the leader into the room below.
-//   Three capped pillars are Moved or pushed. Two pillars by a gap are
-//   carried across it, or dropped through the floor. A chest holds the
-// Thunder Crown, and a Psynergy Stone lies here.
-// - Venus Lighthouse (SceneIdVenusLighthouseSecondFloor). A sparkling
-//   passage takes the leader through in a trail of sparks. A floor switch
-//   slides a wall aside in a cloud of dust the first time
-//   (FLAG_VENUS_LIGHTHOUSE_WALL_MOVED). A pillar Moved or pushed into its
-//   socket sinks, and a light runs from the lady statue along the gold
-// track over it to open the gate (FLAG_VENUS_LIGHTHOUSE_GATE_OPEN).
-// - Venus Lighthouse (SceneIdVenusLighthouseThirdFloor). Three more
-//   sparkling passages, slides of flowing sand, and three pillars carrying
-//   pieces of track that sink into four sockets. With all three sunk two
-//   lights run from the statue, and when the track leads one to the gate it
-//   opens (FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN, with
-//   FLAG_VENUS_LIGHTHOUSE_SOUTHEAST_SOCKET_EMPTY or
-//   FLAG_VENUS_LIGHTHOUSE_NORTHWEST_SOCKET_EMPTY for where the pillars
-// stand). A chest holds Dragon Scales.
-// - Venus Lighthouse (SceneIdVenusLighthouseFourthFloor). A maze of sand
-//   flowing north, south, west and east carries the party each way. A west
-// and an east floor switch slide their walls aside
-//       (FLAG_VENUS_LIGHTHOUSE_WEST_WALL_MOVED and _EAST_WALL_MOVED, which
-//       VenusLighthouseThirdFloor also redraws). Carry sets down four floating
-//       pillars on two balance platforms that sink and rise to their weight
-//       (BalancePlatformHeights). Four pillars carrying track sink into
-//       eight sockets, and the lights run on to the pillar room's gate
-//       (FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN). A chest holds the Gaia Blade,
-//       and a Psynergy Stone lies here. A passage raises the leader on a
-//       platform in rising sparkles to the Lighthouse Aerie
-//       (VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_AERIE).
+// - Venus Lighthouse Entry (SceneIdVenusLighthouseEntry), outside. The scholars and Babi's soldiers
+//   the wanderers attacked lie hurt and say what they saw. A soldier who tells of the attack
+//   flickers and vanishes (FLAG_VENUS_LIGHTHOUSE_ATTACK_TOLD), and his spot no longer answers a
+//   search. The open door (VENUS_LIGHTHOUSE_ENTRY_TO_VENUS_LIGHTHOUSE_GROUND_FLOOR) leads in.
+// - Venus Lighthouse (SceneIdVenusLighthouseGroundFloor, named by an area rule of its own), the
+//   floor behind the front door, with three scholars. The great statue
+//   (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GREAT_STATUE) opens one of two paths
+//   (FLAG_VENUS_LIGHTHOUSE_FIRST_PATH or _SECOND_PATH): the first time the tick counter's parity
+//   picks the path, and each later search switches it. The statue lights the open path in gold
+//   lines between the floor lamps before it, where a small model of the lighthouse stands
+//   (VenusMiniatureLighthouseScript), and the Tunnel Ruins under Babi Lighthouse redraw their ways
+//   to match (tunnel_ruins.c); they lead up into VenusLighthouseFirstFloor. The reliefs
+//   (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF) are read, and Reveal shows a hidden way in
+//   two places. Move or a push brings a grey block up against a wall
+//   (FLAG_VENUS_LIGHTHOUSE_PILLAR_AT_WALL), and Carry, from the Carry Stone in one of the floor's
+//   chests, sets it down beyond (FLAG_VENUS_LIGHTHOUSE_PILLAR_CARRIED). In the room of the lady
+//   statue a band of lightning crackles across the floor south of her and throws back whoever walks
+//   into it, until Move slides her onto the floor switch in front of her. Standing on the switch
+//   holds it down only while Isaac stays there.
+// - Venus Lighthouse (SceneIdVenusLighthouseFirstFloor), where the Tunnel Ruins come up
+//   (VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_TUNNEL_RUINS_LADY_STATUES). A wide slide of flowing sand
+//   carries the party south down its big room, and a hole drops the leader into the room below.
+//   Three capped pillars are Moved or pushed. Two pillars by a gap are carried across it, or
+//   dropped through the floor. A chest holds the Thunder Crown, and a Psynergy Stone lies here.
+// - Venus Lighthouse (SceneIdVenusLighthouseSecondFloor). A sparkling passage takes the leader
+//   through in a trail of sparks. A floor switch slides a wall aside in a cloud of dust the first
+//   time (FLAG_VENUS_LIGHTHOUSE_WALL_MOVED). A pillar Moved or pushed into its socket sinks, and a
+//   light runs from the lady statue along the gold track over it to open the gate
+//   (FLAG_VENUS_LIGHTHOUSE_GATE_OPEN).
+// - Venus Lighthouse (SceneIdVenusLighthouseThirdFloor). Three more sparkling passages, slides of
+//   flowing sand, and three pillars carrying pieces of track that sink into four sockets. With all
+//   three sunk two lights run from the statue, and when the track leads one to the gate it opens
+//   (FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN, with
+//   FLAG_VENUS_LIGHTHOUSE_SOUTHEAST_SOCKET_EMPTY or FLAG_VENUS_LIGHTHOUSE_NORTHWEST_SOCKET_EMPTY
+//   for where the pillars stand). A chest holds Dragon Scales.
+// - Venus Lighthouse (SceneIdVenusLighthouseFourthFloor). A maze of sand flowing north, south, west
+//   and east carries the party each way. A west and an east floor switch slide their walls aside
+//   (FLAG_VENUS_LIGHTHOUSE_WEST_WALL_MOVED and _EAST_WALL_MOVED, which VenusLighthouseThirdFloor
+//   also redraws). Carry sets down four floating pillars on two balance platforms that sink and
+//   rise to their weight (BalancePlatformHeights). Four pillars carrying track sink into eight
+//   sockets, and the lights run on to the pillar room's gate
+//   (FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN). A chest holds the Gaia Blade, and a Psynergy Stone
+//   lies here. A passage raises the leader on a platform in rising sparkles to the Lighthouse Aerie
+//   (VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_AERIE).
 //
 // Locked doors stand on the second floor and above
 // (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR).
@@ -94,67 +81,69 @@ extern SWITCH_METATILE VenusThirdFloorSockets[];
 extern Uint32          BalancePlatformHeights[];
 extern SWITCH_METATILE VenusFourthFloorSockets[];
 
+extern Uint8           VenusTracksMovingWest[];
+extern Uint8           VenusTracksMovingEast[];
+extern Uint8           VenusTracksMovingNorth[];
+extern Uint8           VenusTracksMovingSouth[];
+extern Sint32          VenusLeaderShockedScript[];
+extern Sint32          GlintTwinkleScript[];
+extern Sint32          VenusSecondFloorLightToGate[];
+extern Sint32          VenusThirdFloorLightToNortheast[];
+extern Sint32          VenusThirdFloorLightToSoutheast[];
+extern Sint32          VenusLightGoesOut[];
+extern Sint32          VenusFourthFloorLightFromStatue[];
+extern Sint32          VenusFourthFloorLightToSoutheast[];
+extern Sint32          VenusFourthFloorLightToSouthwest[];
+extern Uint16          VenusSecondFloorGateMetatiles[];
+extern Uint16          VenusThirdFloorGateMetatiles[];
+extern Uint16          VenusFourthFloorGateMetatiles[];
+extern SCENE_ENTRANCE  VenusLighthouseEntryEntrances[];
+extern SCENE_ENTRANCE  VenusLighthouseEntrancesOther[];
+extern SCENE_ENTRANCE  VenusLighthouseFirstFloorEntrances[];
+extern SCENE_ENTRANCE  VenusLighthouseSecondFloorEntrances[];
+extern SCENE_ENTRANCE  VenusLighthouseThirdFloorEntrances[];
+extern SCENE_ENTRANCE  VenusLighthouseFourthFloorEntrances[];
+extern Uint32          VenusLighthouseExits[];
+extern ACTOR_PLACE     VenusLighthouseActorPlacementsOther[];
+extern ACTOR_PLACE     VenusLighthouseEntryActorPlacements[];
+extern ACTOR_PLACE     VenusLighthouseGroundFloorActorPlacements[];
+extern ACTOR_PLACE     VenusLighthouseFirstFloorActorPlacements[];
+extern ACTOR_PLACE     VenusLighthouseSecondFloorActorPlacements[];
+extern ACTOR_PLACE     VenusLighthouseThirdFloorActorPlacements[];
+extern ACTOR_PLACE     VenusLighthouseFourthFloorActorPlacements[];
+extern CUE             VenusLighthouseEntryCues[];
+extern CUE             VenusLighthouseGroundFloorCues[];
+extern CUE             VenusLighthouseFirstFloorCues[];
+extern CUE             VenusLighthouseSecondFloorCues[];
+extern CUE             VenusLighthouseThirdFloorCues[];
+extern CUE             VenusLighthouseFourthFloorCues[];
+extern const Uint8    *VenusThirdFloorSocketTracks[];
+extern Sint32        **VenusThirdFloorSocketPaths[];
+extern const Uint8    *VenusFourthFloorSocketTracks[];
+extern Sint32        **VenusFourthFloorSocketPaths[];
+
 // A socket index past the third floor's four (VenusThirdFloorSockets) and the fourth floor's eight
 // (VenusFourthFloorSockets): the pillar is in none.
-#define NO_THIRD_FLOOR_SOCKET  5
-#define NO_FOURTH_FLOOR_SOCKET 8
-extern Uint8          VenusTracksMovingWest[];
-extern Uint8          VenusTracksMovingEast[];
-extern Uint8          VenusTracksMovingNorth[];
-extern Uint8          VenusTracksMovingSouth[];
-extern Sint32         VenusLeaderShockedScript[];
-extern Sint32         GlintTwinkleScript[];
-extern Sint32         VenusSecondFloorLightToGate[];
-extern Sint32         VenusThirdFloorLightToNortheast[];
-extern Sint32         VenusThirdFloorLightToSoutheast[];
-extern Sint32         VenusLightGoesOut[];
-extern Sint32         VenusFourthFloorLightFromStatue[];
-extern Sint32         VenusFourthFloorLightToSoutheast[];
-extern Sint32         VenusFourthFloorLightToSouthwest[];
-extern Uint16         VenusSecondFloorGateMetatiles[];
-extern Uint16         VenusThirdFloorGateMetatiles[];
-extern Uint16         VenusFourthFloorGateMetatiles[];
-extern SCENE_ENTRANCE VenusLighthouseEntryEntrances[];
-extern SCENE_ENTRANCE VenusLighthouseEntrancesOther[];
-extern SCENE_ENTRANCE VenusLighthouseFirstFloorEntrances[];
-extern SCENE_ENTRANCE VenusLighthouseSecondFloorEntrances[];
-extern SCENE_ENTRANCE VenusLighthouseThirdFloorEntrances[];
-extern SCENE_ENTRANCE VenusLighthouseFourthFloorEntrances[];
-extern Uint32         VenusLighthouseExits[];
-extern ACTOR_PLACE    VenusLighthouseActorPlacementsOther[];
-extern ACTOR_PLACE    VenusLighthouseEntryActorPlacements[];
-extern ACTOR_PLACE    VenusLighthouseGroundFloorActorPlacements[];
-extern ACTOR_PLACE    VenusLighthouseFirstFloorActorPlacements[];
-extern ACTOR_PLACE    VenusLighthouseSecondFloorActorPlacements[];
-extern ACTOR_PLACE    VenusLighthouseThirdFloorActorPlacements[];
-extern ACTOR_PLACE    VenusLighthouseFourthFloorActorPlacements[];
-extern CUE            VenusLighthouseEntryCues[];
-extern CUE            VenusLighthouseGroundFloorCues[];
-extern CUE            VenusLighthouseFirstFloorCues[];
-extern CUE            VenusLighthouseSecondFloorCues[];
-extern CUE            VenusLighthouseThirdFloorCues[];
-extern CUE            VenusLighthouseFourthFloorCues[];
-extern const Uint8   *VenusThirdFloorSocketTracks[];
-extern Sint32       **VenusThirdFloorSocketPaths[];
-extern const Uint8   *VenusFourthFloorSocketTracks[];
-extern Sint32       **VenusFourthFloorSocketPaths[];
+#define NO_THIRD_FLOOR_SOCKET                             5
+#define NO_FOURTH_FLOOR_SOCKET                            8
 
-// Area flags, cleared when the party enters another area, whose numbers other areas use for their
+// Area flags, kept while the party stays on the climb; other areas use the same numbers for their
 // own.
-
+//
 // The second floor's pink floor switch has slid the wall beside it aside.
 #define FLAG_VENUS_LIGHTHOUSE_WALL_MOVED                  FLAG_AREA_TEMP_00
+// The fourth floor's west and east floor switches have slid their walls aside.
 #define FLAG_VENUS_LIGHTHOUSE_WEST_WALL_MOVED             FLAG_AREA_TEMP_06
 #define FLAG_VENUS_LIGHTHOUSE_EAST_WALL_MOVED             FLAG_AREA_TEMP_07
-// The gates the sunken pillars opened: one pillar, three pillars (and which of two sets of sockets
-// they sank into) and the pillar room's four. The light from the second floor's lady statue has
-// opened the gate at the end of its track.
+// The light from the second floor's lady statue has opened the gate at the end of its track.
 #define FLAG_VENUS_LIGHTHOUSE_GATE_OPEN                   FLAG_AREA_TEMP_01
 // The pillars stand in every socket of VenusThirdFloorSockets but the southeast one.
 #define FLAG_VENUS_LIGHTHOUSE_SOUTHEAST_SOCKET_EMPTY      FLAG_AREA_TEMP_02
 // The pillars stand in every socket of VenusThirdFloorSockets but the northwest one.
 #define FLAG_VENUS_LIGHTHOUSE_NORTHWEST_SOCKET_EMPTY      FLAG_AREA_TEMP_03
+// The third floor's gate, opened by the light its three sunken pillars carry.
 #define FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN      FLAG_AREA_TEMP_04
+// The fourth floor's gate, opened by the light the four pillars of its pillar room carry.
 #define FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN            FLAG_AREA_TEMP_08
 // The first floor's Psynergy Stone, taken until the party leaves the climb.
 #define FLAG_VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE  FLAG_AREA_TEMP_50
@@ -169,26 +158,28 @@ extern Sint32       **VenusFourthFloorSocketPaths[];
 // (scVenusLighthouseEnterSparklingPassage).
 typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
 {
-    // a locked door, from the second floor up
+    // On every floor.
+    //
+    // A locked door, from the second floor up.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR               = 25,
-    // sand flowing south, which carries the party with it
+    // Sand flowing south, which carries the party with it.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_SOUTH               = 30,
-    // A floor's chest.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST                     = 100,
-    // A floor's Psynergy Stone.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_PSYNERGY_STONE            = 110,
-    // VenusLighthouseGroundFloor
 
+    // VenusLighthouseGroundFloor.
+    //
     // The first of the six reliefs, whose words scVenusLighthouseReadRelief shows in their order.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF              = 35,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GREAT_STATUE              = 41,
-    // the band of lightning south of the lady statue
+    // The band of lightning south of the lady statue.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LIGHTNING                 = 45,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOOR_SWITCH              = 46,
-    // walking into the grey block (ACTOR_WALL_PILLAR)
+    // Walking into the grey block (ACTOR_WALL_PILLAR).
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_PILLAR               = 50,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SECOND_CHEST              = 101,
-    // VenusLighthouseFirstFloor
+
+    // VenusLighthouseFirstFloor.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_HOLE                      = 35,
     // The floor bounding the rows where the capped pillars stand, where stepping back out ends
     // scVenusLighthouseEnterCappedPillarRows.
@@ -196,29 +187,32 @@ typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
     // The rows where the capped pillars stand. Walking into a pillar from either kind of metatile
     // pushes it.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AMONG_CAPPED_PILLARS      = 32,
-    // the gap and the two pillars beside it
+    // The gap and the two pillars beside it.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CARRY_PILLARS             = 45,
-    // VenusLighthouseSecondFloor
+
+    // VenusLighthouseSecondFloor.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_SWITCH               = 35,
-    // the gap and ACTOR_GATE_PILLAR
+    // The gap and ACTOR_GATE_PILLAR.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_GATE_PILLAR               = 36,
-    // VenusLighthouseThirdFloor the gaps and the three switch pillars
+
+    // VenusLighthouseThirdFloor: the gaps and the three switch pillars.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SWITCH_PILLARS            = 35,
-    // VenusLighthouseFourthFloor
+
+    // VenusLighthouseFourthFloor.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_RISING_PASSAGE            = 18,
     // The sand maze's flowing sand, by the way it carries the party.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_NORTH               = 31,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_WEST                = 32,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_EAST                = 33,
-    // pushing a floating pillar
+    // Walking into a floating pillar pushes it.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS          = 35,
-    // a gap jumped west or east
+    // A gap among the floating pillars, jumped west or east.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_GAP      = 36,
-    // a gap jumped east
+    // A gap jumped only east.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_EAST_GAP = 37,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WEST_WALL_SWITCH          = 40,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_EAST_WALL_SWITCH          = 41,
-    // the gaps and the four socket pillars
+    // The gaps and the four socket pillars.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SOCKET_PILLARS            = 45
 } VENUS_LIGHTHOUSE_METATILE_BEHAVIOR;
 
@@ -251,10 +245,17 @@ static void scVenusLighthousePourWestSandSlide(void);
 static void scVenusLighthousePourEastSandSlide(void);
 static void scVenusLighthouseRaiseLeaderInSparkles(void);
 
-// The scene flags: on the ground floor, FLAG_SCENE_TEMP_00 is the lady statue holding the floor
-// switch down and FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH the leader standing on it; on the
-// fourth floor, FLAG_SCENE_TEMP_00 plus a floating pillar's number (0 to 3) is that pillar set
-// down.
+// Scene flags, cleared at the next change of scene.
+//
+// On the ground floor, Move has slid the lady statue onto the floor switch in front of her, and the
+// lightning south of her has stopped.
+#define FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH              FLAG_SCENE_TEMP_00
+// On the ground floor, the leader stands on that switch and holds it down.
+#define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH        FLAG_SCENE_TEMP_01
+// On the fourth floor, the first of four flags, one for each floating pillar by its number (0 to
+// 3): that pillar has come to rest, set down on a balance platform or at metatile (13, 7), or
+// dropped through the floor.
+#define FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED FLAG_SCENE_TEMP_00
 
 // Each scene numbers its actors by the rows of its own actor placement table, so each has an enum
 // of its own; a row drawn as one of the party's characters (Garet in VenusLighthouseGroundFloor) is
@@ -292,10 +293,11 @@ typedef enum VENUS_LIGHTHOUSE_GROUND_FLOOR_ACTOR_ID
     ACTOR_SCHOLAR_ATTACKED_ANYWAY = ACTOR_FIRST_PLACED,
     // "Kraden went inside, but then came back and said this isn't the entrance."
     ACTOR_SCHOLAR_NOT_THE_ENTRANCE,
-    // scVenusLighthouseTalkToScholarByDoor.
+    // "I thought I'd explore after the door opened..." (scVenusLighthouseTalkToScholarByDoor)
     ACTOR_DOOR_SCHOLAR,
     // The pillar Move pushes to the wall and Carry sets down beyond it
-    // (scVenusLighthouseMovePillarTowardWall).
+    // (scVenusLighthouseMovePillarTowardWall). The row before it is a second spiral-marked pillar,
+    // at pixel (872, 120), that no script here moves.
     ACTOR_WALL_PILLAR = ACTOR_FIRST_PLACED + 4,
     // The lady statue Move pushes onto the floor switch (SPRITE_LADY_STATUE)
     // (scVenusLighthouseMovePillarOntoSwitch).
@@ -551,8 +553,8 @@ static void scVenusLighthousePushPillarAhead(void)
     fdActorSelectAnimation(leader, ANIM_STAND);
 }
 
-// Unused here: nothing in Venus Lighthouse calls it.
-
+// scMapGridFillCollisionRectangle, which the pushed-actor scenes use (pushed_actor.c). Nothing in
+// Venus Lighthouse calls it.
 #include "shared/pushed_actor_fill_rectangle.c"
 
 // After a battle, draws every actor whose timer holds a VENUS_COLOR_MARK in its colour mode again.
@@ -731,18 +733,17 @@ static void scVenusLighthouseArriveThroughSparkPassage(void)
     }
 }
 
-// Nothing visible happens when Isaac steps into the dotted square of floor where the first floor's
-// three capped pillars stand (metatiles (11..16, 43..53)). The game starts drawing the ground mask
-// on him, a see-through strip on each side wherever the floor beside him is higher than his own,
-// but on this flat floor it leaves him looking just as before.
+// Isaac steps into the dotted square of floor where the first floor's three capped pillars stand
+// (metatiles (11..16, 43..53)), and the ground mask is drawn on him from now on. It cuts away what
+// of him the floor beside him would hide where it is higher than his own, which on this flat floor
+// is nothing: he looks just as before.
 static void scVenusLighthouseEnterCappedPillarRows(void)
 {
     GroundMaskStateWork->actor = fdActorGet(ACTOR_PARTY_LEADER);
 }
 
-// Nothing visible happens when Isaac steps out of the dotted square of the capped pillars onto the
-// floor round it. The game stops drawing the ground mask (scVenusLighthouseEnterCappedPillarRows)
-// on him.
+// Isaac steps out of the dotted square of the capped pillars onto the floor round it, and the
+// ground mask (scVenusLighthouseEnterCappedPillarRows) is no longer drawn on him.
 static void scVenusLighthouseLeaveCappedPillarRows(void)
 {
     GroundMaskStateWork->actor = NULL;
@@ -812,10 +813,6 @@ static void scVenusLighthouseLandWithRadialDust(void)
 }
 
 #include "shared/field_effect_radial.c"
-
-// The leader stands on the pink floor switch in front of the ground floor's lady statue and holds
-// it down.
-#define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH FLAG_SCENE_TEMP_01
 
 // A light's update function: every four ticks a shrinking particle around it, and now and then a
 // sound while it moves.
@@ -1126,7 +1123,7 @@ static void scVenusLighthouseCarryPillarPastWall(void)
 //
 // Each relief's message is the first's plus its metatile's place after
 // METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FIRST_RELIEF. The English edition shows the first relief's
-// words for every relief and leave the two further in silent.
+// words for every relief and leaves the two further in silent.
 static void scVenusLighthouseReadRelief(void)
 {
     Sint32 msg;
@@ -1197,10 +1194,12 @@ static void scVenusLighthouseRevealPath(void)
 
 // Isaac walks into the band of yellow lightning that crackles across the floor south of the lady
 // statue (metatiles (41..43, 53..57)), and it strikes him. He flashes white, turns grey and is
-// thrown back south, sits dazed with smoke rising from him, and shakes his head before he comes to.
+// thrown back out of it, sits dazed with smoke rising from him, and shakes his head before he comes
+// to.
 //
 // It strikes until Move has slid the lady statue onto the floor switch in front of her
-// (FLAG_SCENE_TEMP_00). He lands on row 52 when he was struck at row 54 or above, else on row 59.
+// (FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH). He lands to the north on row 52 when he was struck at
+// row 54 or above, else to the south on row 59.
 static void scVenusLighthouseThrowBackFromLightning(void)
 {
     ACTOR *leader;
@@ -1404,7 +1403,7 @@ static void scVenusLighthousePushPillarTowardWall(void)
 
 // Isaac Moves the lady statue in the north-west corner of her room east onto the floor switch in
 // front of her (metatile (42, 49)). There she sinks in with a thump and holds the switch down, and
-// the lightning south of her stops (FLAG_SCENE_TEMP_00).
+// the lightning south of her stops (FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH).
 static void scVenusLighthouseMovePillarOntoSwitch(void)
 {
     ACTOR *pillar;
@@ -1420,7 +1419,7 @@ static void scVenusLighthouseMovePillarOntoSwitch(void)
         switchHeight         = -toFIXED(2);
         pillar->groundHeight = switchHeight;
         pillar->y.fixed      = switchHeight;
-        gmFlagSet(FLAG_SCENE_TEMP_00);
+        gmFlagSet(FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH);
         fdMapGridCopyMetatilesTo(44, 117, 41, 117, 3, 5);
     }
     fdScriptEnd();
@@ -1542,7 +1541,7 @@ static void scVenusLighthouseFallThroughFloor(void)
 }
 
 // Isaac Moves one of the three grey pillars with white tops that stand in the dotted square of
-// floor in the first floor's south-west room (metatiles (11..16, 43..53)), so that Isaac can leap
+// floor in the first floor's south-west room (metatiles (11..16, 43..53)), so that he can leap
 // onto their tops.
 //
 // Once a pillar has slid, the game marks the floor of the square afresh, so that walking into any
@@ -1586,10 +1585,9 @@ static void scVenusLighthousePushCappedPillar(void)
     fdScriptEnd();
 }
 
-// Nothing visible happens as Isaac begins Move or Carry on one of the two grey blocks marked with a
-// spiral by the pit on the first floor, or pushes one. The game first frees the metatiles under
-// both blocks, which walking into then tries a jump or a push, since one of them is about to leave
-// its metatile.
+// As Isaac begins Move or Carry on one of the two grey spiral-marked blocks by the pit on the first
+// floor, or pushes one, the metatiles under both blocks are made the kind that walking into tries a
+// jump or a push, since one of the blocks is about to leave its metatile. Nothing shows.
 static void scVenusLighthouseUnblockCarryPillarMetatiles(void)
 {
     Uint32 pillarIndex;
@@ -2168,7 +2166,7 @@ static inline void scVenusLighthouseSettleFloatingPillar(ACTOR *pillar)
     pillar->timer        = 0;
 }
 
-// Copies all three fixed-point position components without changing motion.
+// Puts one block where another stands, leaving its motion as it was.
 static inline void scVenusLighthouseCopyPos(ACTOR *destination, ACTOR *source)
 {
     destination->x.fixed = source->x.fixed;
@@ -2181,8 +2179,8 @@ static inline void scVenusLighthouseCopyPos(ACTOR *destination, ACTOR *source)
 // platforms sink and rise to the blocks' weight; one that ends between the floor and 30 pixels
 // below it can be stepped on (scVenusLighthouseLowerFloatingPillars).
 //
-// A block dropped on a platform stays there (FLAG_SCENE_TEMP_00 plus its number), and the camera
-// looks south at the platforms as they move.
+// A block dropped on a platform stays there (FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED
+// plus its number), and the camera looks south at the platforms as they move.
 static void scVenusLighthouseCarryFloatingPillar(void)
 {
     ACTOR  savedPosition;
@@ -2202,10 +2200,10 @@ static void scVenusLighthouseCarryFloatingPillar(void)
         pillar = fdActorGet(pillarIndex + ACTOR_FIRST_FLOATING_PILLAR);
         column = FIELD_METATILE(pillar->x.fixed);
         if (column == 13 && (row = FIELD_METATILE(pillar->z.fixed)) == 7
-            && !gmFlagGet(FLAG_SCENE_TEMP_00 + pillarIndex))
+            && !gmFlagGet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex))
         {
             scActorWaitUntilIdle(pillar);
-            gmFlagSet(FLAG_SCENE_TEMP_00 + pillarIndex);
+            gmFlagSet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex);
             pillar->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
             pillar->collisionFlags  = 0;
             pillar->motionFlags     = 0;
@@ -2213,9 +2211,9 @@ static void scVenusLighthouseCarryFloatingPillar(void)
             break;
         }
         if (pillar->sprite->image.priority == 3
-            && !fdScriptGetFlag(FLAG_SCENE_TEMP_00 + pillarIndex))
+            && !fdScriptGetFlag(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex))
         {
-            // Default: 0 until the settling search below sets it.
+            // Not read again on this path.
             earlierIndex = 0;
             fdActorSetSpritePriority(pillarIndex + ACTOR_FIRST_FLOATING_PILLAR, 1);
             pillar->bounce = 0;
@@ -2230,16 +2228,17 @@ static void scVenusLighthouseCarryFloatingPillar(void)
             fdActorSetPos(pillarIndex + ACTOR_FIRST_FLOATING_PILLAR, 0, 0);
             fdActorRelease(firstPassageEffect);
             fdActorRelease(secondPassageEffect);
-            gmFlagSet(FLAG_SCENE_TEMP_00 + pillarIndex);
+            gmFlagSet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex);
             break;
         }
-        if (FIELD_METATILE(pillar->z.fixed) == 19 && !gmFlagGet(FLAG_SCENE_TEMP_00 + pillarIndex))
+        if (FIELD_METATILE(pillar->z.fixed) == 19
+            && !gmFlagGet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + pillarIndex))
         {
             scVenusLighthouseSettleFloatingPillar(pillar);
             settledIndex = pillarIndex;
             for (earlierIndex = 0; earlierIndex < pillarIndex; earlierIndex++)
             {
-                if (!gmFlagGet(FLAG_SCENE_TEMP_00 + earlierIndex))
+                if (!gmFlagGet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + earlierIndex))
                 {
                     other = fdActorGet(earlierIndex + ACTOR_FIRST_FLOATING_PILLAR);
                     scVenusLighthouseCopyPos(&savedPosition, pillar);
@@ -2255,7 +2254,9 @@ static void scVenusLighthouseCarryFloatingPillar(void)
             fdCameraGetActor()->motionFlags = 0;
             fdCameraMoveTo(136, 8, 344, 1);
             fdCameraWaitForMove();
-            // Stack the pillar, then rebalance the two supports and attach the height follower.
+            // The block settles on top of whatever is under it. The platform it landed on (column
+            // 6 is the west one's) takes its weight and the other loses as much, and from now on
+            // the block rides up and down with what it rests on.
             scVenusLighthouseStackFloatingPillar(settledIndex + ACTOR_FIRST_FLOATING_PILLAR);
             if (FIELD_METATILE(fdActorGet(settledIndex + ACTOR_FIRST_FLOATING_PILLAR)->x.fixed)
                 == 6)
@@ -2278,7 +2279,7 @@ static void scVenusLighthouseCarryFloatingPillar(void)
             scVenusLighthouseLowerFloatingPillars(40);
             fdActorGet(settledIndex + ACTOR_FIRST_FLOATING_PILLAR)->priorityFlags |=
                 ACTOR_PRIORITY_UNDERFOOT;
-            gmFlagSet(FLAG_SCENE_TEMP_00 + settledIndex);
+            gmFlagSet(FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED + settledIndex);
             break;
         }
     }
@@ -2752,7 +2753,7 @@ Sint32 scInit(void)
                 break;
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_WEST:
                 gmFlagClear(FLAG_ARRIVAL_STAIRS_UP);
-                // The other scholar setup still applies. fall through
+                // fall through: the scholar lies here on this arrival too
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_FRONT_ROOM:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_EAST:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_PILLARS:
@@ -2779,7 +2780,7 @@ Sint32 scInit(void)
                 gmFlagClear(FLAG_SHOW_AREA_NAME);
                 // The metatiles scVenusLighthouseMovePillarOntoSwitch copies as it sets the flag,
                 // redrawn on arrival.
-                if (gmFlagGet(FLAG_SCENE_TEMP_00))
+                if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH))
                     fdMapGridCopyMetatilesTo(44, 117, 41, 117, 3, 5);
                 break;
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_RELIEFS:
@@ -2916,7 +2917,8 @@ Sint32 scInit(void)
                 FieldStateWork->transition =
                     SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
                 fdActorGet(ACTOR_PARTY_LEADER)->y.fixed = -toFIXED(2);
-                // It then redraws the moved wall as the others do. fall through
+                // fall through: back beside the switch, the moved wall is redrawn as on the other
+                // arrivals
             case VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST:
             case VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_FROM_GATE:
                 fdQueueMusic(SE_AMBIENT_WATER);
@@ -3061,7 +3063,9 @@ Sint32 scInit(void)
                         if (column == 13)
                         {
                             row = FIELD_METATILE(actor->z.fixed);
-                            if (row == 7 && gmFlagGet(pillarIndex + FLAG_SCENE_TEMP_00))
+                            if (row == 7
+                                && gmFlagGet(pillarIndex
+                                             + FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED))
                             {
                                 actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
                                 actor->collisionFlags  = 0;
@@ -3490,14 +3494,13 @@ static void scVenusLighthousePuffSandAtSlideHead(Sint32 x, Sint32 z)
     }
 }
 
-// Events, each tick once a slide pours: puffs of sand at the head of the west slide, and of the
-// east.
+// Each tick once the third floor's west slide pours, puffs of sand at its head.
 static void scVenusLighthousePuffWestSlideHead(void)
 {
     scVenusLighthousePuffSandAtSlideHead(432, 32);
 }
 
-// The east slide's puffs.
+// As scVenusLighthousePuffWestSlideHead, for the east slide.
 static void scVenusLighthousePuffEastSlideHead(void)
 {
     scVenusLighthousePuffSandAtSlideHead(560, 44);
@@ -3873,7 +3876,8 @@ SWITCH_METATILE VenusThirdFloorSockets[] = {
 // clang-format off
 #include "shared/balance_heights.c"
 
-// The fourth floor's eight sockets, by metatile: northwest, northeast, west, east, far west, middle, southwest and southeast.
+// The fourth floor's eight sockets, by metatile: northwest, northeast, west, east, far west,
+// middle, southwest and southeast.
 SWITCH_METATILE VenusFourthFloorSockets[] = {
     { 11, 39 },
     { 14, 39 },
@@ -3885,7 +3889,8 @@ SWITCH_METATILE VenusFourthFloorSockets[] = {
     { 16, 46 },
 };
 
-// The pieces of track a light can run onto in each direction, each list ended by VENUS_TRACK_END (scVenusLighthouseRouteLight).
+// The pieces of track a light can run onto in each direction, each list ended by VENUS_TRACK_END
+// (scVenusLighthouseRouteLight).
 Uint8 VenusTracksMovingWest[] = {
     VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST, VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_END,
 };
@@ -3899,25 +3904,38 @@ Uint8 VenusTracksMovingSouth[] = {
     VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END,
 };
 
-// The third floor's sockets' lists of the pieces they route, in the order of each socket's paths (VenusThirdFloorSocketTracks points into it).
+// The third floor's sockets' lists of the pieces they route, in the order of each socket's paths
+// (VenusThirdFloorSocketTracks points into it).
 Uint8 VenusThirdFloorTrackLists[] = {
-    VENUS_TRACK_WEST_EAST,  VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END, // northwest
-    VENUS_TRACK_WEST_EAST,  VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END, // northeast
-    VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST,  VENUS_TRACK_END, // southwest
-    VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST,  VENUS_TRACK_END, // southeast
+    // northwest
+    VENUS_TRACK_WEST_EAST, VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END,
+    // northeast
+    VENUS_TRACK_WEST_EAST, VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END,
+    // southwest
+    VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST, VENUS_TRACK_END,
+    // southeast
+    VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST, VENUS_TRACK_END,
 };
 
-// The fourth floor's sockets' lists, as VenusThirdFloorTrackLists. Each list ends where the next begins, and the northeast socket's is empty.
+// The fourth floor's sockets' lists, as VenusThirdFloorTrackLists. Each list ends where the next
+// begins, and the northeast socket's is empty.
 Uint8 VenusFourthFloorTrackLists[] = {
-    VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_END, // northwest
-    VENUS_TRACK_END,                   // northeast
-    VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END, // west
-    VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END, // east
-    VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END, // far west
+    // northwest
+    VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_END,
+    // northeast
+    VENUS_TRACK_END,
+    // west
+    VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END,
+    // east
+    VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END,
+    // far west
+    VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END,
     // middle
     VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END,
-    VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_END, // southwest
-    VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_END, // southeast
+    // southwest
+    VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_END,
+    // southeast
+    VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_END,
 };
 
 const Sint32 *FieldEffectDurationScripts[] = {
@@ -3926,7 +3944,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The lady statues' actor script. They are drawn grey (VENUS_COLOR_MARK), and never pushed (SW_VENUS_IMMOVABLE).
+// The lady statues' actor script. They are drawn grey (VENUS_COLOR_MARK), and never pushed
+// (SW_VENUS_IMMOVABLE).
 Sint32 VenusGreyStatueScript[] = {
     SC_SET(SW_TIMER, VENUS_COLOR_MARK(SPRITE_COLOR_GREY)),
     SC_SET(SW_VENUS_IMMOVABLE, 1),
@@ -3941,9 +3960,9 @@ Sint32 VenusGreyPillarScript[] = {
     SC_END,
 };
 
-// The leader's actor script as the lightning strikes him
-
-// (scVenusLighthouseThrowBackFromLightning). He swells and shrinks ten times, flashing white and crackling (scVenusLighthouseFlashStruckLeader).
+// The leader's actor script as the lightning strikes him (scVenusLighthouseThrowBackFromLightning).
+// He swells and shrinks ten times, flashing white and crackling
+// (scVenusLighthouseFlashStruckLeader).
 Sint32 VenusLeaderShockedScript[] = {
     // Seen from behind, his arms flung wide.
     SC_ANIMATION(ANIM_LEADER_CLING),
@@ -3961,7 +3980,9 @@ Sint32 VenusLeaderShockedScript[] = {
     SC_END,
 };
 
-// The actor script of the World Map's picture of Venus Lighthouse, placed in the ground floor's statue room at three fifths of its size, with no collision. It is a small purple tower standing among the floor lamps the statue's routes light (the room's render).
+// The actor script of the World Map's picture of Venus Lighthouse, placed in the ground floor's
+// statue room at three fifths of its size, with no collision. It is a small purple tower standing
+// among the floor lamps the statue's routes light (the room's render).
 Sint32 VenusMiniatureLighthouseScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(3) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 5),
@@ -4003,7 +4024,8 @@ Sint32 VenusTrackSouthWestScript[] = {
     SC_END,
 };
 
-// The second floor's light. It runs from the lady statue along the track, over the sunk gate pillar, to the gate (scVenusLighthouseTrailLight trails it).
+// The second floor's light. It runs from the lady statue along the track, over the sunk gate
+// pillar, to the gate (scVenusLighthouseTrailLight trails it).
 Sint32 VenusSecondFloorLightToGate[] = {
     SC_CALL(scVenusLighthouseClearScriptedSpriteFlags),
     SC_ANIMATION(PARTICLE_ANIMATION_FLICKER),
@@ -4025,7 +4047,9 @@ Sint32 VenusSecondFloorLightToGate[] = {
     SC_END,
 };
 
-// The third floor's lights, from the lady statue to a socket, from socket to socket, and from a socket to the gate, where SW_VENUS_LIGHT_ARRIVED opens it. Each that reaches a socket asks scVenusLighthouseRouteLight for its next path.
+// The third floor's lights, from the lady statue to a socket, from socket to socket, and from a
+// socket to the gate, where SW_VENUS_LIGHT_ARRIVED opens it. Each that reaches a socket asks
+// scVenusLighthouseRouteLight for its next path.
 Sint32 VenusThirdFloorLightToNortheast[] = {
     SC_MOVE(872, 0, 680),
     SC_SYNC,
@@ -4138,7 +4162,9 @@ Sint32 VenusThirdFloorLightSoutheastToSouthwest[] = {
     SC_END,
 };
 
-// The fourth floor's lights, as the third floor's. The first runs from the statue to the fork, where scVenusLighthouseMoveSocketPillar sends it on to the southeast socket and a second light to the southwest one.
+// The fourth floor's lights, as the third floor's. The first runs from the statue to the fork,
+// where scVenusLighthouseMoveSocketPillar sends it on to the southeast socket and a second light to
+// the southwest one.
 Sint32 VenusFourthFloorLightFromStatue[] = {
     SC_MOVE(216, 0, 776),
     SC_SYNC,
@@ -4719,7 +4745,7 @@ CUE VenusLighthouseGroundFloorCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_WEST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_WEST },
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_EAST, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_RELIEFS_EAST },
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_PILLARS, CONDITION_ALWAYS, VENUS_LIGHTHOUSE_GROUND_FLOOR_CARRY_STONE_TO_PILLARS },
-    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LIGHTNING, FLAG_SCENE_TEMP_00, SCRIPT_REF(scVenusLighthouseThrowBackFromLightning) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LIGHTNING, FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH, SCRIPT_REF(scVenusLighthouseThrowBackFromLightning) },
     { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOOR_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseStepOnFloorSwitch) },
     { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthousePushPillarTowardWall) },
     { CUE_TALK, ACTOR_SCHOLAR_ATTACKED_ANYWAY, CONDITION_ALWAYS, MSGNO(MsgVenusLighthouseKradenToldThemToStopBut) },
@@ -4742,7 +4768,7 @@ CUE VenusLighthouseGroundFloorCues[] = {
     { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST, FLAG_VENUS_LIGHTHOUSE_LUCKY_CAP, FIND_ITEM(ITEM_LUCKY_CAP) },
     { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SECOND_CHEST, FLAG_VENUS_LIGHTHOUSE_CARRY_STONE, FIND_ITEM(ITEM_CARRY_STONE) },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WALL_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseMovePillarTowardWall) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FLOOR_SWITCH_STATUE, FLAG_SCENE_TEMP_00, SCRIPT_REF(scVenusLighthouseMovePillarOntoSwitch) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FLOOR_SWITCH_STATUE, FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH, SCRIPT_REF(scVenusLighthouseMovePillarOntoSwitch) },
     { PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_WALL_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseCarryPillarPastWall) },
     { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseRevealPath) },
     { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseHidePath) },

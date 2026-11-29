@@ -1,182 +1,141 @@
-@ Why btBitDecoderDecodeImage is assembly:
-@ r11/fp is the mask 7 passed through the command linkage; the opening
-@ str loop rewrites the command table used by ldr pc in its dispatcher.
-@ Why btModelDispatchBitCommand is assembly:
-@ Dispatcher enters btModelBitCommands' shared r0/r2/r3 decoder linkage;
-@ bit_commands.s documents its unsaved r5 and ordinary fp mask.
-@ In this file itself: it is a two-instruction fragment of that decoder, with
-@ no entry code and no return of its own, and its tell is the computed pc into
-@ code. and ip, r3, #7 / ldr pc, [pc, ip, lsl #2] is unconditional and has
-@ no bounds test, where the compiler's casesi always emits cmp, ldrls pc and a
-@ default branch; the table it indexes starts after the nop, in the next
-@ object.
-@ Why btModelBitCommands to btModelSetBitValue are assembly:
-@ entries share live r0/r2/r3 decoder state with their caller; delta
-@ entries update unsaved r5 and use r11/fp as a data mask.
+@ Decodes a battle background's packed bitstream (r0) into 8bpp tiles (r1):
+@ 15 bands of 8 columns of 32 rows (8 pixels per row), biasing every pixel by
+@ 0x60. btBackgroundLoad (battle_background.c) copies this block into a heap
+@ slot and calls it there, so the opening loop relocates the command table
+@ indexed by the dispatcher's computed ldr pc.
+@
+@ Why assembly:
+@ The dispatcher (.Ldispatch_bit_command) jumps unconditionally via
+@ `and ip, r3, #0x7 / ldr pc, [pc, ip, lsl #2]` into seven internal handlers
+@ that share live r0/r2/r3 bitstream state, update unsaved r5, and use r11/fp
+@ as the bitmask 0x7 rather than a frame pointer; the opening loop rewrites
+@ the jump table in place for the RAM copy's address.
 .syntax unified
 .text
 	.arm
+
+.macro decode_word stride
+	bl	.Ldispatch_bit_command
+	lsr	r6, r5, #25
+	bl	.Ldispatch_bit_command
+	orr	r6, r6, r5, lsr #17
+	bl	.Ldispatch_bit_command
+	orr	r6, r6, r5, lsr #9
+	bl	.Ldispatch_bit_command
+	orr	r6, r6, r5, lsr #1
+	add	r6, r6, sl
+	str	r6, [r1], #\stride
+.endm
+
+.macro bit_refill bits
+	subs	r2, r2, #\bits
+	movpl	pc, lr
+	ldrh	ip, [r0], #2
+	add	r2, r2, #16
+	orr	r3, r3, ip, lsl r2
+	mov	pc, lr
+.endm
+
+.macro short_delta op
+	and	ip, r3, #0x8
+	lsrs	r3, r3, #4
+	add	ip, ip, #8
+	\op	r5, r5, ip, lsl #22
+	bit_refill 4
+.endm
+
+.macro long_delta op
+	and	ip, fp, r3, lsr #3
+	lsr	r3, r3, #6
+	add	ip, ip, #3
+	\op	r5, r5, ip, lsl #25
+	bit_refill 6
+.endm
+
 	.global btBitDecoderDecodeImage
 btBitDecoderDecodeImage:
 	push	{r5, r6, r7, r8, r9, sl, fp, lr}
-	ldr	r2, [pc, #196]
-	add	r3, pc, #240
+	ldr	r2, .Lhandlers_addr
+	adr	r3, .Ldispatch_handlers
 	sub	r2, r3, r2
-	add	r4, pc, #200
+	adr	r4, .Ldispatch_table
 	mov	r5, #8
 .Lrelocate:
 	ldr	r6, [r3], #4
 	add	r6, r6, r2
 	str	r6, [r4], #4
 	subs	r5, r5, #1
-	bne .Lrelocate
-	mov	fp, #7
+	bne	.Lrelocate
+	mov	fp, #0x7
 	ldrh	r3, [r0], #2
 	mov	r2, #0
 	mov	r5, #0
 	mov	r9, #15
-	ldr	sl, [pc, #132]
+	ldr	sl, .Lpalette_offset
 .Lband:
 	mov	r8, #8
 .Lcolumn:
 	mov	r7, #32
 .Lrow:
-	bl btModelDispatchBitCommand
-	lsr	r6, r5, #25
-	bl btModelDispatchBitCommand
-	orr	r6, r6, r5, lsr #17
-	bl btModelDispatchBitCommand
-	orr	r6, r6, r5, lsr #9
-	bl btModelDispatchBitCommand
-	orr	r6, r6, r5, lsr #1
-	add	r6, r6, sl
-	str	r6, [r1], #4
-	bl btModelDispatchBitCommand
-	lsr	r6, r5, #25
-	bl btModelDispatchBitCommand
-	orr	r6, r6, r5, lsr #17
-	bl btModelDispatchBitCommand
-	orr	r6, r6, r5, lsr #9
-	bl btModelDispatchBitCommand
-	orr	r6, r6, r5, lsr #1
-	add	r6, r6, sl
-	str	r6, [r1], #60
+	decode_word 4
+	decode_word 60
 	subs	r7, r7, #1
-	bne .Lrow
+	bne	.Lrow
 	sub	r1, r1, #2048
 	add	r1, r1, #8
 	subs	r8, r8, #1
-	bne .Lcolumn
+	bne	.Lcolumn
 	sub	r1, r1, #64
 	add	r1, r1, #2048
 	subs	r9, r9, #1
-	bne .Lband
+	bne	.Lband
 	pop	{r5, r6, r7, r8, r9, sl, fp, lr}
 	bx	lr
-	.section .rodata
+
 	.balign 4
-@ Constants for btBitDecoderDecodeImage
-	.4byte 0x60606060, btModelDispatchHandlers
-.syntax unified
-	.section .text.bit_dispatch,"ax",%progbits
-	.arm
-	.global btModelDispatchBitCommand
-btModelDispatchBitCommand:
-	and	ip, r3, #7
+.Lpalette_offset:
+	.4byte	0x60606060
+.Lhandlers_addr:
+	.4byte	.Ldispatch_handlers
+
+.Ldispatch_bit_command:
+	and	ip, r3, #0x7
 	ldr	pc, [pc, ip, lsl #2]
-AlchemyUncreditedTileDecode1:
 	nop
-AlchemyUncreditedEndTileDecode1:
-	.section .data,"aw",%progbits
-	.balign 4
-@ Branch targets filled in at runtime in the IWRAM copy
-	.space 32, 0
-	.global btModelDispatchHandlers
-btModelDispatchHandlers:
-	.4byte btModelBitCommands, btModelAddShortDelta, btModelAddSignedDelta, btModelAddLongDelta
-	.4byte btModelBitCommands, btModelSubtractShortDelta, btModelSetBitValue, btModelSubtractLongDelta
-.syntax unified
-	.section .text.bit_commands,"ax",%progbits
-	.arm
-	.global btModelBitCommands
-	.global btModelAddShortDelta
-	.global btModelSubtractShortDelta
-	.global btModelAddLongDelta
-	.global btModelSubtractLongDelta
-	.global btModelAddSignedDelta
-	.global btModelSetBitValue
-btModelBitCommands:
+@ Branch targets filled in at runtime in the RAM copy.
+.Ldispatch_table:
+	.space	32, 0
+.Ldispatch_handlers:
+	.4byte	.Lrepeat_pixel, .Ladd_short_delta, .Ladd_signed_delta, .Ladd_long_delta
+	.4byte	.Lrepeat_pixel, .Lsub_short_delta, .Lset_pixel, .Lsub_long_delta
+
+.Lrepeat_pixel:
 	lsr	r3, r3, #2
-	subs	r2, r2, #2
-	movpl	pc, lr
-	ldrh	ip, [r0], #2
-	add	r2, r2, #16
-	orr	r3, r3, ip, lsl r2
-	mov	pc, lr
-btModelAddShortDelta:
-	and	ip, r3, #8
-	lsrs	r3, r3, #4
-	add	ip, ip, #8
-	add	r5, r5, ip, lsl #22
-	subs	r2, r2, #4
-	movpl	pc, lr
-	ldrh	ip, [r0], #2
-	add	r2, r2, #16
-	orr	r3, r3, ip, lsl r2
-	mov	pc, lr
-btModelSubtractShortDelta:
-	and	ip, r3, #8
-	lsrs	r3, r3, #4
-	add	ip, ip, #8
-	sub	r5, r5, ip, lsl #22
-	subs	r2, r2, #4
-	movpl	pc, lr
-	ldrh	ip, [r0], #2
-	add	r2, r2, #16
-	orr	r3, r3, ip, lsl r2
-	mov	pc, lr
-btModelAddLongDelta:
-	and	ip, fp, r3, lsr #3
-	lsr	r3, r3, #6
-	add	ip, ip, #3
-	add	r5, r5, ip, lsl #25
-	subs	r2, r2, #6
-	movpl	pc, lr
-	ldrh	ip, [r0], #2
-	add	r2, r2, #16
-	orr	r3, r3, ip, lsl r2
-	mov	pc, lr
-btModelSubtractLongDelta:
-	and	ip, fp, r3, lsr #3
-	lsr	r3, r3, #6
-	add	ip, ip, #3
-	sub	r5, r5, ip, lsl #25
-	subs	r2, r2, #6
-	movpl	pc, lr
-	ldrh	ip, [r0], #2
-	add	r2, r2, #16
-	orr	r3, r3, ip, lsl r2
-	mov	pc, lr
-btModelAddSignedDelta:
-	mov	ip, #15
+	bit_refill 2
+
+.Ladd_short_delta:
+	short_delta add
+
+.Lsub_short_delta:
+	short_delta sub
+
+.Ladd_long_delta:
+	long_delta add
+
+.Lsub_long_delta:
+	long_delta sub
+
+.Ladd_signed_delta:
+	mov	ip, #0xf
 	ands	ip, ip, r3, lsr #4
 	add	ip, ip, #11
 	rsbcs	ip, ip, #0
 	add	r5, r5, ip, lsl #25
 	lsr	r3, r3, #8
-	subs	r2, r2, #8
-	movpl	pc, lr
-	ldrh	ip, [r0], #2
-	add	r2, r2, #16
-	orr	r3, r3, ip, lsl r2
-	mov	pc, lr
-btModelSetBitValue:
+	bit_refill 8
+
+.Lset_pixel:
 	ror	r5, r3, #10
-	and	r5, r5, #-33554432
+	and	r5, r5, #0xfe000000
 	lsr	r3, r3, #10
-	subs	r2, r2, #10
-	movpl	pc, lr
-	ldrh	ip, [r0], #2
-	add	r2, r2, #16
-	orr	r3, r3, ip, lsl r2
-	mov	pc, lr
+	bit_refill 10

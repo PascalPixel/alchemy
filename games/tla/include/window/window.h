@@ -6,20 +6,97 @@
 
 #include "types.h"
 #include "system.h"
-#include "window/window_tile.h"
-#include "window/message_argument.h"
 #include "window/message_speed.h"
 #include "edition.h"
-#include "tla_edition.h"
-#include "graphics/oam.h"
-#include "graphics/render_input.h"
-#include "graphics/window_close.h"
+#include "edition_values.h"
+#include "window/window_sprite.h"
 #include "static_assert.h"
 
+// A window: a bordered rectangle of the tilemap with its sprite outputs, its opening or closing
+// animation and the rectangle it last drew.
+typedef struct WINDOW
+{
+    WINDOW_SPR_LIST sprites;    // the sprites the window carries
+    Uint16          width;      // tiles
+    Uint16          height;     // tiles
+    Sint16          x;          // tiles
+    Sint16          y;          // tiles
+    Uint16          opened;     // 1 once opened, 0 once freed; nothing reads it
+    Uint16          animation;  // the animation a message's window-state code sets
+    Uint16          state;      // 0 while typing; nonzero once done (frees message for next text)
+    Uint16          flags;      // 0 once closing or free
+    Sint16          zoomStage;  // zoom stage: counts down opening, up to duration while closing
+    Sint16          duration;   // ticks of the zoom under way; 0 when none
+    Sint16          prevX;      // tiles
+    Sint16          prevY;      // tiles
+    Sint16          prevWidth;  // tiles
+    Sint16          prevHeight; // tiles
+} WINDOW;
+
+STATIC_ASSERT(sizeof(WINDOW) == 36);
+STATIC_ASSERT(offsetof(WINDOW, width) == 8);
+STATIC_ASSERT(offsetof(WINDOW, zoomStage) == 24);
+STATIC_ASSERT(offsetof(WINDOW, prevHeight) == 34);
+
+// A message, one of the three in WIN_STATE.msgs, which types decoded text into a window a few
+// characters a tick and runs its control codes. spacing[] holds each line's extra advance in
+// 1/256 pixels: after every character in Japanese, after a space in the other editions except
+// German, which takes none.
+typedef struct MESSAGE
+{
+    WINDOW *window;        // the window typed into; NULL when free
+    Uint16  x;             // pen, 8.8 fixed-point pixels
+    Uint16  y;             // pen, 8.8 fixed-point pixels
+    Uint16  spacing[4];    // extra advance per line, 1/256 px (per char JP, per space non-DE)
+    Uint16  line;          // line of the page, indexes spacing; at most 3
+    Uint16  textIndex;     // next code in WIN_STATE.textBuf
+    Uint16  countdown;     // ticks left of a pause, a page wait or a swell
+    Uint16  colour;        // text colour; TEXT_COLOR_WHITE at start
+    Uint16  outline;       // an TXT_STYLE; TEXT_STYLE_PLAIN at start
+    Uint16  lineSpacing;   // TEXT_DEFAULT_LINE_SPACING at start
+    Uint16  scrollFrame;   // ticks left of the canvas scrolling up a line
+    Uint16  startX;        // pen x each new line returns to, 8.8 fixed-point pixels
+    Uint16  ended;         // 1 once a TEXT_END code is reached
+    Uint16  glyphDelay;    // ticks to wait after a glyph while no button is held
+    Uint16  flags;         // nonzero keeps the window's size from page to page
+    Uint16  compressLines; // copied from spacing[3]; with WIN_STATE.textMode places glyphs y / 320
+} MESSAGE;
+
+STATIC_ASSERT(sizeof(MESSAGE) == 40);
+STATIC_ASSERT(offsetof(MESSAGE, textIndex) == 18);
+STATIC_ASSERT(offsetof(MESSAGE, countdown) == 20);
+STATIC_ASSERT(offsetof(MESSAGE, scrollFrame) == 28);
+STATIC_ASSERT(offsetof(MESSAGE, flags) == 36);
+
+// Marks the 4-row band of the window tilemap that holds `row` for upload (WIN_STATE.dirty): the
+// battle lists mark their top border's row so, and the Djinn list its preview's.
+#define WINDOW_MARK_TILEMAP_ROW(state, row)                                                        \
+    do                                                                                             \
+    {                                                                                              \
+        (state)->dirty |= 2 << ((Uint32)(row) >> 2);                                               \
+    } while (0)
+
+// The kinds of message argument (mnMessageArgumentPush), which the message codes such as
+// {argument_item_name} read; the window state keeps each kind beside its value
+// (WIN_STATE.argumentKinds).
+enum
+{
+    MESSAGE_ARGUMENT_NONE     = 0, // an empty place in the argument table
+    MESSAGE_ARGUMENT_ACTOR    = 1,
+    MESSAGE_ARGUMENT_ITEM     = 2,
+    MESSAGE_ARGUMENT_CLASS    = 3,
+    MESSAGE_ARGUMENT_ABILITY  = 4,
+    MESSAGE_ARGUMENT_NUMBER   = 5,
+    MESSAGE_ARGUMENT_LOCATION = 6,
+};
+
+// The BG palette of the windows and their text, the UI palette.
+#define WINDOW_PALETTE    15
+
+// A window tilemap entry: the tile in WINDOW_PALETTE.
+#define WINDOW_TILE(tile) (BG_TILE_PALETTE(WINDOW_PALETTE) | (tile))
 struct BATTLE_ACTION;
 struct MENU_SPR;
-struct WINDOW;
-struct WINDOW_SPR;
 
 // The window module's functions in the order of its stub table. Sets up the window system for the
 // field (and the other screens outside battle): allocates and clears its state, blanks the tilemap,
@@ -470,47 +547,66 @@ enum
 // three text messages, the 64 window sprites, and the decoded message and its arguments.
 typedef struct WIN_STATE
 {
-    Uint16
-        // the text tile the next search for a free one starts at
-                    nextTextTile;
-    Uint8           extraTextTiles; // 1 lets text use the second range of tiles
+    // The text tile the next search for a free one starts at.
+    Uint16          nextTextTile;
+    // 1 lets text use the second range of tiles.
+    Uint8           extraTextTiles;
     // The tilemap's 4-row bands to upload: bit 0 for all, bit n + 1 for band n.
     Uint8           dirty;
-    Uint8           mindRead;          // nonzero widens a message window by 2
-    Uint8           battleMode;        // where the windows are drawn (WINDOW_BATTLE_MODE)
-    Uint8           holdTilemapUpload; // while set, the tilemap is not uploaded
-    Uint8           textPalette;       // text tiles' palette; 15 by default
-    Uint16          tilemap[20][32];   // the windows' BG tilemap
+    // Nonzero widens a message window by 2.
+    Uint8           mindRead;
+    // Where the windows are drawn (WINDOW_BATTLE_MODE).
+    Uint8           battleMode;
+    // While set, the tilemap is not uploaded.
+    Uint8           holdTilemapUpload;
+    // Text tiles' palette; 15 by default.
+    Uint8           textPalette;
+    // The windows' BG tilemap.
+    Uint16          tilemap[20][32];
     WINDOW          windows[WINDOW_COUNT];
     MESSAGE         msgs[3];
     WINDOW_SPR      sprites[WINDOW_SPRITE_COUNT];
-    WINDOW_SPR_LIST freeSprites; // the sprites not in any window
+    // The sprites not in any window.
+    WINDOW_SPR_LIST freeSprites;
     // Per text tile (tiles 128 to 255, then 512 to 639): bit 0 once allocated, bit 1 while the
     // tilemap shows it, 0 when free.
     Uint8           textTileState[2 * TEXT_TILES];
-    Uint16          lineSpacing;                   // the current message's, copied in to draw
-    Uint16          unusedAfterLineSpacing;        // set to 1 with the text style; not read
-    Uint16          outline;                       // the current message's, copied in to draw
-    Uint16          colour;                        // the current message's, copied in to draw
-    Uint16          textBuf[TEXT_BUFFER_MASK + 1]; // decoded text, a ring of codes
-    Uint16          letterSpacing;                 // 9 with the text style
-    Uint16          textBufEnd;                    // where the next code goes in textBuf
-    // where the last decoded message began in textBuf
+    // The current message's, copied in to draw.
+    Uint16          lineSpacing;
+    // Set to 1 with the text style; not read.
+    Uint16          unusedAfterLineSpacing;
+    // The current message's, copied in to draw.
+    Uint16          outline;
+    // The current message's, copied in to draw.
+    Uint16          colour;
+    // Decoded text, a ring of codes.
+    Uint16          textBuf[TEXT_BUFFER_MASK + 1];
+    // 9 with the text style.
+    Uint16          letterSpacing;
+    // Where the next code goes in textBuf.
+    Uint16          textBufEnd;
+    // Where the last decoded message began in textBuf.
     Uint16          lastMsgStart;
-    Uint16          glyphResource; // VRAM cache slot of the page arrow; 99 when none
-    Uint16          glyphTiles;    // first of the glyph tiles (cache entry 95)
-    // message argument values (mnMessageArgumentPush)
+    // VRAM cache slot of the page arrow; 99 when none.
+    Uint16          glyphResource;
+    // First of the glyph tiles (cache entry 95).
+    Uint16          glyphTiles;
+    // Message argument values (mnMessageArgumentPush).
     Uint32          argumentValues[8];
-    // the MESSAGE_ARGUMENT_ kind of each; 0 when free
+    // The MESSAGE_ARGUMENT_ kind of each; 0 when free.
     Uint16          argumentKinds[8];
-    // picture shown in each portrait slot; 999 when free
+    // Picture shown in each portrait slot; 999 when free.
     Uint16          portraitPictures[2];
-    // VRAM cache slot of each portrait slot's picture
+    // VRAM cache slot of each portrait slot's picture.
     Uint16          portraitSprites[2];
-    Uint16          speakerVoiceSound;     // first of four voice blip sounds; 0 for none
-    Uint16          speakerVoiceCountdown; // characters until the next voice blip
-    Uint8           pageArrowShown;        // 1 while the next-page arrow is shown
-    Uint8           waitingForSound;       // set while a message waits on its sound
+    // First of four voice blip sounds; 0 for none.
+    Uint16          speakerVoiceSound;
+    // Characters until the next voice blip.
+    Uint16          speakerVoiceCountdown;
+    // 1 while the next-page arrow is shown.
+    Uint8           pageArrowShown;
+    // Set while a message waits on its sound.
+    Uint8           waitingForSound;
     // The decode flags set for the next messages (mnMessageSetDecodeFlags):
     // MESSAGE_DECODE_HALTING_SPEECH and MESSAGE_DECODE_SPACING_AFTER.
     Uint8           haltingSpeech;
@@ -570,9 +666,7 @@ typedef enum MESSAGE_DECODE_FLAG
 // WINDOW_SPR.kind: what a window sprite owns besides itself, which mnWindowSpriteRelease frees.
 typedef enum WINDOW_SPR_KIND
 {
-    // Nothing else to free: a glyph in the window's glyph tiles, or a shop's cursor or arrow, whose
-    // tiles the shop frees.
-    WINDOW_SPRITE_PLAIN    = 0,
+    WINDOW_SPRITE_PLAIN    = 0, // nothing to free: window glyph tile, or shop-freed cursor/arrow
     WINDOW_SPRITE_ICON     = 1, // its own VRAM cache entry
     WINDOW_SPRITE_PORTRAIT = 2  // a VRAM cache entry and a palette slot
 } WINDOW_SPR_KIND;
@@ -640,16 +734,15 @@ struct MENU_CURSOR;
 #define PAGE_NUMBER_LIT_TILE        WINDOW_TILE(PAGE_DIGITS_TILE + 10 + 1)
 
 // How mnWindowSetTilemapEntry writes its value: as it is, not at all, or as a tile in one of three
-// palettes.
+// palettes (palette 1 is filled by the Status screens with the basic sprite colours for their
+// element icons).
 typedef enum TILEMAP_ENTRY_MODE
 {
     TILEMAP_ENTRY_PLAIN     = 0,
     TILEMAP_ENTRY_NONE      = 1,
     TILEMAP_ENTRY_HIGHLIGHT = 2, // in HIGHLIGHT_PALETTE
     TILEMAP_ENTRY_WINDOW    = 3, // in WINDOW_PALETTE
-    // In palette 1, which the Status screens fill with the basic sprite colours for their element
-    // icons.
-    TILEMAP_ENTRY_ICON      = 4
+    TILEMAP_ENTRY_ICON      = 4  // in palette 1 (Status screens' element icons)
 } TILEMAP_ENTRY_MODE;
 
 // The window map entry of the first element icon, in BASIC_COLORS_PALETTE; the four elements follow
@@ -779,25 +872,47 @@ enum
     // In battle, the tile the command row fills its empty panels with, and mnWindowEraseBorderRect
     // below row 16.
     WINDOW_TILE_COMMAND_PANEL              = WINDOW_TILE(127),
+    // The HP and PP labels before a number (mnTextDrawPrefixedNumberAtOffset) or a Psynergy's cost:
+    // each label's first tile, and the second tile the HP label always takes.
+    WINDOW_TILE_HP_LABEL                   = WINDOW_TILE(29),
+    WINDOW_TILE_HP_LABEL_END               = WINDOW_TILE(30),
+    WINDOW_TILE_PP_LABEL                   = WINDOW_TILE(31),
 };
+
+// The PP label's second tile: the HP label's in English, German and Japanese, a tile of its own in
+// Spanish, French and Italian.
+#if (LANGUAGE == LANGUAGE_SPANISH) || (LANGUAGE == LANGUAGE_FRENCH)                                \
+    || (LANGUAGE == LANGUAGE_ITALIAN)
+#    define WINDOW_TILE_PP_LABEL_END WINDOW_TILE(5)
+#else
+#    define WINDOW_TILE_PP_LABEL_END WINDOW_TILE_HP_LABEL_END
+#endif
 
 // How a window sprite moves (WINDOW_SPR.motion), run each tick by mnWindowSpriteUpdateAll; 0 is a
 // free window sprite.
 enum
 {
     WINDOW_SPRITE_MOTION_STILL              = 1,
-    WINDOW_SPRITE_MOTION_PAGE_ARROW         = 2, // the next-page arrow, bobbing
-    WINDOW_SPRITE_MOTION_WOBBLE             = 4, // swings along a small arc
-    WINDOW_SPRITE_MOTION_SHAKE              = 5, // jitters by a pixel every other tick
-    WINDOW_SPRITE_MOTION_POP                = 6, // shown at double size, then normal size
-    WINDOW_SPRITE_MOTION_SPIN               = 7, // turns while circling its place
-    // pulses between 1 and 1.5 times its size
+    // The next-page arrow, bobbing.
+    WINDOW_SPRITE_MOTION_PAGE_ARROW         = 2,
+    // Swings along a small arc.
+    WINDOW_SPRITE_MOTION_WOBBLE             = 4,
+    // Jitters by a pixel every other tick.
+    WINDOW_SPRITE_MOTION_SHAKE              = 5,
+    // Shown at double size, then normal size.
+    WINDOW_SPRITE_MOTION_POP                = 6,
+    // Turns while circling its place.
+    WINDOW_SPRITE_MOTION_SPIN               = 7,
+    // Pulses between 1 and 1.5 times its size.
     WINDOW_SPRITE_MOTION_SWELL              = 9,
-    WINDOW_SPRITE_MOTION_SWELL_HALF         = 10, // the same at half the scale
-    // shrinks from 1.5 times to its size, once
+    // The same at half the scale.
+    WINDOW_SPRITE_MOTION_SWELL_HALF         = 10,
+    // Shrinks from 1.5 times to its size, once.
     WINDOW_SPRITE_MOTION_SHRINK             = 11,
-    WINDOW_SPRITE_MOTION_SHRINK_HALF        = 12, // the same at half the scale
-    WINDOW_SPRITE_MOTION_HIDDEN             = 13, // not drawn
+    // The same at half the scale.
+    WINDOW_SPRITE_MOTION_SHRINK_HALF        = 12,
+    // Not drawn.
+    WINDOW_SPRITE_MOTION_HIDDEN             = 13,
     // A hop and back, each in a direction of its own.
     WINDOW_SPRITE_MOTION_HOP_RIGHT          = 14,
     WINDOW_SPRITE_MOTION_HOP_DOWN_NEXT_PAGE = 15,
@@ -819,35 +934,40 @@ typedef enum TEXT_COL
     TEXT_COLOR_WHITE  = 15, // a message's colour at start
 } TEXT_COL;
 
+// The OAM shape and size a window sprite is created with (mnWindowSpriteCreate): attribute 0's
+// shape in the low half, attribute 1's size in the high half, as the hardware reads them.
+#define WINDOW_SPRITE_SIZE_16X16 0x40000000
+#define WINDOW_SPRITE_SIZE_32X32 0x80000000
+#define WINDOW_SPRITE_SIZE_32X8  0x40004000
+#define WINDOW_SPRITE_SIZE_32X16 0x80004000
+#define WINDOW_SPRITE_SIZE_16X32 0x80008000
+
 // The flags of a UI window (WINDOW.flags), which mnWindowCreate takes as its attributes.
 enum
 {
-    WINDOW_FLAG_OPEN            = 0x1, // the window slot is in use
-    WINDOW_FLAG_INSTANT         = 0x2, // opens and closes at once, with no zoom
+    // The window slot is in use.
+    WINDOW_FLAG_OPEN            = 0x1,
+    // Opens and closes at once, with no zoom.
+    WINDOW_FLAG_INSTANT         = 0x2,
     // Passed beside WINDOW_FLAG_INSTANT by the battle menus and the party status window;
     // mnWindowCreate never reads it.
     WINDOW_FLAG_UNREAD          = 0x4,
-    // text is drawn into a canvas of bitmap tiles (mnWindowMapTextCanvasTiles)
+    // Text is drawn into a canvas of bitmap tiles (mnWindowMapTextCanvasTiles).
     WINDOW_FLAG_TEXT_CANVAS     = 0x8,
-    // the canvas has a border and a filled background; without it the canvas is transparent and
-    // borderless
+    // The canvas has a border and a filled background; without it the canvas is transparent and
+    // borderless.
     WINDOW_FLAG_BORDERED_CANVAS = 0x20,
-    WINDOW_FLAG_OUTLINED_TEXT   = 0x40, // the canvas text gets an outline
-    // when a new page resizes the window, its bottom edge stays put
+    // The canvas text gets an outline.
+    WINDOW_FLAG_OUTLINED_TEXT   = 0x40,
+    // When a new page resizes the window, its bottom edge stays put.
     WINDOW_FLAG_ANCHOR_BOTTOM   = 0x80,
-    // when a new page resizes the window, its left edge stays put
+    // When a new page resizes the window, its left edge stays put.
     WINDOW_FLAG_FIXED_X         = 0x100,
 };
 
 // The spinning hand of the selection screen and the battle target cursor, 16 by 16 pixels in 256
 // colours, 256 bytes a tick (sprite_cursors.s).
 extern const Uint8 MenuAnimatedCursorTiles[];
-
-// The labels of the battle Status screen and target window: "HP" ("PS" in Italian), the slash
-// between a value and its maximum, and "PP".
-extern const Uint8 OwnerStatusHpString[];
-extern const Uint8 OwnerStatusSlashString[];
-extern const Uint8 OwnerStatusPpString[];
 
 // The width in pixels of a string of 16-bit character codes.
 Sint32             mnTextGetWideStringWidth(Uint16 *text);
@@ -876,12 +996,6 @@ Sint32             mnMessageDecodeAndClearArguments(Sint32 msg);
 // Decodes message after the text decoded last.
 void               mnMessageDecodeAppend(Sint32 msg);
 
-// Moves a menu cursor a tick along its straight line toward its target (mnCursorAdvance).
-void               mnCursorAdvanceStub(struct MENU_CURSOR *cursor);
-// Moves a menu cursor a quarter of the way to its target, at least a pixel
-// (mnCursorMoveTowardTarget).
-void               mnCursorMoveTowardTargetStub(struct MENU_CURSOR *cursor);
-
 // Writes input as decimal text into buffer and returns where it starts: with width 0 unpadded and
 // signed, else right-aligned in width characters.
 Uint8             *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width);
@@ -900,41 +1014,23 @@ Sint32             mnTextFillCanvasBackground(void);
 void               mnPartyStatusOpenAndWait(void);
 
 // The layers mnItemIconCompose draws over an item's icon.
-#define ICON_BASE            1 // the base under the icon
-#define ICON_COUNT_ABOVE_ONE 2 // the count, unless it is 1
-#define ICON_COUNT           4 // the count, always
-// Mark 1, the cross, on an item with INVENTORY_BROKEN.
-#define ICON_BROKEN          8
-// Mark 0, the equip mark, on an item with INVENTORY_EQUIPPED.
-#define ICON_EQUIPPED        16
-// Mark 2 on a cursed item that cannot be unequipped (ITEM_CURSED and ITEM_CANNOT_UNEQUIP) when its
-// code has INVENTORY_EQUIPPED.
-#define ICON_CURSED          32
+#define ICON_BASE            1  // the base under the icon
+#define ICON_COUNT_ABOVE_ONE 2  // the count, unless it is 1
+#define ICON_COUNT           4  // the count, always
+#define ICON_BROKEN          8  // mark 1, the cross, on an item with INVENTORY_BROKEN
+#define ICON_EQUIPPED        16 // mark 0, the equip mark, on an item with INVENTORY_EQUIPPED
+#define ICON_CURSED          32 // mark 2: ITEM_CURSED + ITEM_CANNOT_UNEQUIP on INVENTORY_EQUIPPED
 
 // An action's id in its encoded list entry, below its flags.
 #define ACTION_ID_MASK       0x3fff
 
-// The party status window's flags (mnPartyStatusDraw, mnPartyStatusCreateWindow): one column of six
-// tiles per party member (name, HP and, when shown, PP with a bar under each), and in battle an
-// optional five-tile column of standby Djinn counts on its left.
-typedef enum PARTY_STAT_FLAG
-{
-    PARTY_STATUS_HP_ONLY    = 0,  // names and HP
-    PARTY_STATUS_SHOW_PP    = 1,  // add the PP row
-    PARTY_STATUS_SHOW_DJINN = 2,  // add the Djinn column (needs the PP row)
-    PARTY_STATUS_CLOSED     = 9,  // erase the window
-    PARTY_STATUS_KEEP_FLAGS = -1, // redraw with the flags it has
-    // BATTLE_STATE.partyStatus while the party cannot summon.
-    PARTY_STATUS_NO_SUMMONS = PARTY_STATUS_SHOW_PP,
-    // BATTLE_STATE.partyStatus while it can, drawn only while a Djinni is on standby.
-    PARTY_STATUS_SUMMONS    = PARTY_STATUS_SHOW_PP | PARTY_STATUS_SHOW_DJINN
-} PARTY_STAT_FLAG;
-
 // Where the windows are drawn (WIN_STATE.battleMode).
 typedef enum WINDOW_BATTLE_MODE
 {
-    WINDOW_FIELD          = 0, // on the field; the field setup clears the block
-    WINDOW_BATTLE         = 1, // in battle, from mnWindowSystemInitBattle
+    // On the field; the field setup clears the block.
+    WINDOW_FIELD          = 0,
+    // In battle, from mnWindowSystemInitBattle.
+    WINDOW_BATTLE         = 1,
     // In battle, while mnBattleMessageOpen decodes a battle message: the Japanese decoder then sets
     // names off with spaces and style codes.
     WINDOW_BATTLE_MESSAGE = 2,
@@ -963,8 +1059,7 @@ typedef enum CENTERED_MESSAGE_MODE
 typedef enum FIELD_MESSAGE_FLAG
 {
     FIELD_MESSAGE_ZOOM              = 0x01, // the window zooms open and shut
-    // The window state is busy while it shows.
-    FIELD_MESSAGE_WAITING_FOR_SOUND = 0x02,
+    FIELD_MESSAGE_WAITING_FOR_SOUND = 0x02, // The window state is busy while it shows
     FIELD_MESSAGE_KEEP_OPEN         = 0x04, // the window is left open
     FIELD_MESSAGE_LOWER             = 0x08, // 4 tiles below the top rows' centre
     FIELD_MESSAGE_HOLD_UPLOAD       = 0x20, // the tilemap upload is held off
@@ -988,8 +1083,7 @@ typedef enum PAUSE_MENU_ENTRY
 } PAUSE_MENU_ENTRY;
 
 #define WINDOW_COLOR_COUNT              24 // "Window color" takes 0 to 23
-// "Window brightness" takes 0 to 14.
-#define WINDOW_BRIGHTNESS_COUNT         15
+#define WINDOW_BRIGHTNESS_COUNT         15 // "Window brightness" takes 0 to 14
 
 // The brightness that adds nothing to the hue's colour.
 #define WINDOW_BRIGHTNESS_NEUTRAL       7
@@ -1015,9 +1109,8 @@ typedef enum PAUSE_MENU_ENTRY
 // mnMessageOpenWindow's window options, in packed's low bits.
 typedef enum MESSAGE_WINDOW_OPTION
 {
-    MESSAGE_WINDOW_ZOOM          = 1, // zoom open rather than appear at once
-    // Set by the shopkeepers' windows and some others; mnMessageOpenWindow never reads it.
-    MESSAGE_WINDOW_UNREAD        = 2,
+    MESSAGE_WINDOW_ZOOM          = 1,  // zoom open rather than appear at once
+    MESSAGE_WINDOW_UNREAD        = 2,  // set by shopkeepers' windows and others; never read
     MESSAGE_WINDOW_TEXT_CANVAS   = 8,  // WINDOW_FLAG_TEXT_CANVAS
     MESSAGE_WINDOW_ANCHOR_BOTTOM = 16, // WINDOW_FLAG_ANCHOR_BOTTOM
     MESSAGE_WINDOW_FIXED_X       = 32  // WINDOW_FLAG_FIXED_X
@@ -1123,11 +1216,16 @@ typedef enum SPR_PORTRAIT
     SPRITE_PORTRAIT_MISSING = 76
 } SPR_PORTRAIT;
 
-void mnWindowHighlightRectStub(Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 style);
-void mnWindowSetTilemapEntryStub(Sint32 window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
-WINDOW_SPR *mnWindowSpriteCreateFromResourceStub(
-    Sint32 mode, Sint32 resource, WINDOW *window, Sint32 x, Sint32 y);
-void               mnTextDrawMessageStub(Sint32 msg, Sint32 window, Sint32 x, Sint32 y);
+// Draws one of the other icons into the glyph buffer.
+void mnIconDrawMiscellaneous(Uint32 index);
+
+// Builds a command icon, overlayIcon over baseIcon, and loads it into a sprite tile slot: *slot, or
+// a free one when reuse is 0.
+void mnIconBuildCommandIconTiles(
+    Sint32 overlayIcon, Sint32 baseIcon, Sint32 *slot, Sint32 *tile, Sint32 reuse);
+
+// Drawing text into tiles of its own in a window, rather than as sprites.
+Sint32             mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x);
 
 // Each main font glyph's width in pixels, from the space (32) on.
 extern const Uint8 FontGlyphWidths[];

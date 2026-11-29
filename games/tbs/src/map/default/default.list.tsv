@@ -1,0 +1,4 @@
+name	file	section	align	left	pad
+FieldDefaultGridMetatiles	metatile_tiles.table.lz			01	
+FieldDefaultTileAnimation	tileset_anims.script.lz			6b4ead	
+FieldDefaultMetatileTilesAttributes	collision.collision.lz			fa60	

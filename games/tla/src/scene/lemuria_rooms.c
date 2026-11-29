@@ -77,10 +77,14 @@ typedef enum LEMURIA_ROOMS_METATILE_BEHAVIOR
 // its partner's entrance and back.
 typedef enum LEMURIA_ROOMS_WAY
 {
-    WAY_HALL_WEST_ARCH     = 4, // to the senators' west back room
-    WAY_HALL_EAST_ARCH     = 5, // to the senators' east back room
-    WAY_WEST_BACK_ROOM     = 6, // to the hall's west arch
-    WAY_EAST_BACK_ROOM     = 7, // to the hall's east arch
+    // To the senators' west back room.
+    WAY_HALL_WEST_ARCH     = 4,
+    // To the senators' east back room.
+    WAY_HALL_EAST_ARCH     = 5,
+    // To the hall's west arch.
+    WAY_WEST_BACK_ROOM     = 6,
+    // To the hall's east arch.
+    WAY_EAST_BACK_ROOM     = 7,
     // The top of the stairs in Lunpa's room, its west and east halves, up to the tower's middle
     // room.
     WAY_LUNPAS_STAIRS_WEST = 8,
@@ -158,7 +162,7 @@ void scLemuriaRoomsTalkToPiersUncle(Sint32 actorId)
         fdScriptSetMessageId((Sint32)MsgLemuriaRoomsAreYouTravelersThatCame);
         // "Are you the travelers that came here with Piers?"
         fdScriptOpenMessage(actorId, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
         {
             scLemuriaRoomsPiersVisitsUncle();
         }
@@ -202,7 +206,7 @@ void scLemuriaRoomsAskFromBeyondSeaOfTime(Sint32 actorId)
     fdScriptSetMessageId((Sint32)MsgLemuriaRoomsAreYouWarriorsFromBeyond);
     // "Are you the warriors from beyond the Sea of Time who returned with..."
     fdScriptOpenMessage(actorId, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
         fdScriptWait(10);
         // Yes: "What can you uncivilized louts hope to bring to Lemuria?"
@@ -224,7 +228,7 @@ void scLemuriaRoomsAskAboutDraughts(Sint32 actorId)
     fdScriptSetMessageId((Sint32)MsgLemuriaRoomsDoYouSeekToKnow);
     // "Do you seek to know more about the draughts that provide us with..."
     fdScriptOpenMessage(actorId, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
         fdScriptWait(10);
         // Yes: "Once, Lemurians bottled special draughts to leave here and travel..."
@@ -254,7 +258,7 @@ void scLemuriaRoomsNoticeMindRead(Sint32 unused, Sint32 actorId)
     fdScriptSetMessageId((Sint32)MsgLemuriaRoomsWasThatSomeForm);
     // "Was that some form of Psynergy?"
     fdScriptOpenMessage(actorId, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
         fdScriptWait(10);
         // Yes: "Ho ho ho! We Lemurians are masters of Psynergy all! Your..."
@@ -349,7 +353,7 @@ void scLemuriaRoomsPiersVisitsUncle(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     fdScriptWait(20);
     // "What a fascinating coincidence! We've stumbled across Piers's..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     fdScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
@@ -431,7 +435,7 @@ void scLemuriaRoomsPiersVisitsUncle(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHEAST, 0);
     fdScriptWait(20);
     // "There is still illness in Lemuria?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTHWEST, 0);
@@ -518,7 +522,7 @@ void scLemuriaRoomsPiersVisitsUncle(void)
     fdScriptWait(20);
     // "What should we do, Felix? Should we follow Piers?"
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         fdScriptWait(20);
         // Yes: "After all we've been through, the least we can do is offer..."
@@ -571,138 +575,138 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         other->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     }
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)MsgLemuriaRoomsWait);
     fdActorSetSpeed(ACTOR_PIERS_UNCLE, 0.8);
     fdActorShowEmote(ACTOR_PIERS_UNCLE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Wait..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorWalkToAndWait(ACTOR_FELIX, 136, 152);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_PIERS_UNCLE, ANIM_SHAKE_HEAD);
     // "I ask that you leave Piers to his mourning for now..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorShowEmote(ACTOR_PIERS_UNCLE, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Now he is struggling with the loss of his mother. He needs time."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorWalkByAndWait(ACTOR_FELIX, 8, 16);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     fdActorRunRepeatedMotion(ACTOR_PIERS_UNCLE, 2);
     // "You came to Lemuria to learn more of Alchemy, did you not?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorWalkByAndWait(ACTOR_FELIX, -8, -16);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_PIERS_UNCLE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I suspected as much. Piers was right to bring you here."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_PIERS_UNCLE, ANIM_SHAKE_HEAD);
     // "Piers told me his secret... The mission he was given by His Highness..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_PIERS_UNCLE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Even had the tidal wave not carried Piers off, he would have left..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorWalkByAndWait(ACTOR_PIERS_UNCLE, 12, 12);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_PIERS_UNCLE, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "You look confused... Piers told you about this, did he not?"
     fdScriptOpenMessage(ACTOR_PIERS_UNCLE, 0);
     answer = fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
     if (answer == 0)
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         // Yes: "Of course... He must trust you a great deal."
-        syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
         FieldStateWork->msg = (FieldStateWork->msg) + 1;
     }
     else
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         FieldStateWork->msg = (FieldStateWork->msg) + 1;
         // No: "Curious... I can't understand why he would do that..."
-        syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     }
     fdActorSetAnimationAndWait(ACTOR_PIERS_UNCLE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If Lord Conservato had not led the senate to oppose him, he would..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "I wonder what news Piers has brought with him."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_PIERS_UNCLE, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Either way, I do know why he has brought you here."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorShowEmote(ACTOR_PIERS_UNCLE, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Felix... Don't tell me that he hasn't at least told you that much!"
     fdScriptOpenMessage(ACTOR_PIERS_UNCLE, 0);
     answer = fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
     if (answer == 0)
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         // Yes: "You say he's told you, but you look rather confused."
-        syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
         FieldStateWork->msg = (FieldStateWork->msg) + 1;
     }
     else
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         FieldStateWork->msg = (FieldStateWork->msg) + 1;
         // No: "Did Piers tell you nothing before bringing you here to Lemuria?"
-        syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     }
     fdActorShowEmote(ACTOR_PIERS_UNCLE, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "Unfortunately, I know little more than that..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 20);
     fdActorShowEmote(ACTOR_PIERS_UNCLE, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "While Piers confronts his sorrow over the loss of his mother, you..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorWalkToAndWait(ACTOR_PIERS_UNCLE, 89, 92);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I shall write you a letter..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_PIERS_UNCLE, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "So that you can see Lunpa..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_PIERS_UNCLE, ANIM_SHAKE_HEAD);
     // "Lunpa has locked himself in his tower and rarely comes out, but if I..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_WEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorShowEmote(ACTOR_PIERS_UNCLE, EMOTE_IN_FRONT | EMOTE_SMILE, 50);
     fdActorSetAnimation(ACTOR_PIERS_UNCLE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptPlaySound(SE_BIRD_CALL);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     scFieldActorStartRepeatedMotion(ACTOR_BIRD, 3);
     fdActorSetAttachedEffect(ACTOR_BIRD, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorStartRepeatedMotion(ACTOR_BIRD, 3);
     fdActorSetAttachedEffect(ACTOR_BIRD, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorSetAnimation(ACTOR_BIRD, ANIM_WHITE_BIRD_FLAP);
     actor->motionFlags = 0;
     start              = startBuf;
@@ -733,43 +737,43 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         {
             fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_SOUTH_SOUTHEAST, 0);
         }
-        syWait(1);
+        sySynch(1);
     }
     actor->facing = FACING_WEST;
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_BIRD, ANIM_WHITE_BIRD_PERCH);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_PIERS_UNCLE, 0.8);
     fdActorWalkToAndWait(ACTOR_PIERS_UNCLE, 100, 112);
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_PIERS_UNCLE, 0.4);
     fdActorWalkByAndWait(ACTOR_PIERS_UNCLE, 8, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_BIRD, ANIM_WHITE_BIRD_FLAP);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorSetAnimation(ACTOR_BIRD, ANIM_WHITE_BIRD_PERCH);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     {
         ACTOR *other          = fdActorGetById(ACTOR_PIERS_UNCLE);
         other->steeringFlags &= ~ACTOR_FACES_MOTION;
     }
     fdActorWalkByAndWait(ACTOR_PIERS_UNCLE, -8, 0);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     {
         ACTOR *other          = fdActorGetById(ACTOR_PIERS_UNCLE);
         other->steeringFlags |= ACTOR_FACES_MOTION;
     }
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "All I need is a bird to carry it to him in his tower."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_PIERS_UNCLE, EMOTE_IN_FRONT | EMOTE_SMILE, 40);
     fdActorSetAnimation(ACTOR_BIRD, ANIM_WHITE_BIRD_FLAP);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     actor->motionFlags = 0;
     start[0]           = actor->x.fixed;
     start[1]           = actor->y.fixed;
@@ -795,7 +799,7 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         {
             fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_WEST_SOUTHWEST, 0);
         }
-        syWait(1);
+        sySynch(1);
     }
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_NORTH_NORTHWEST, 0);
     actor->facing = FACING_NORTH_NORTHEAST;
@@ -810,25 +814,23 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         actor->x.fixed = start[0] + (target[0] - start[0]) * frame / 16;
         actor->y.fixed = start[1] + (target[1] - start[1]) * frame / 16;
         actor->z.fixed = start[2] + (target[2] - start[2]) * frame / 16;
-        syWait(1);
+        sySynch(1);
     }
     fdActorSetPos(ACTOR_BIRD, 0, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_PIERS_UNCLE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "There. You should be able to see him now."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     scFieldActorSetSpritePriority(ACTOR_PIERS_UNCLE, 2);
     fdScriptEnd();
 }
 
-#include "shared/question_mark_pop.h"
-
-#include "shared/actor_pop_question_marks.h"
-
-#include "shared/actor_cycle_pictures.h"
+#include "shared/question_mark_pop.c"
+#include "shared/actor_pop_question_marks.c"
+#include "shared/actor_cycle_pictures.c"
 
 // Lunpa comes to meet the party in his tower and asks after Piers, learns from Kraden that his old
 // friend Babi has died and that his grandson Dodonpa rules the village he settled, hears Kraden's
@@ -887,7 +889,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdActorShowEmote(ACTOR_LUNPA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "If Piers brought you, you must be working to break the seal on..."
     fdScriptOpenMessage(ACTOR_LUNPA, 0);
-    result = syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
+    result = scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
     if (result == 0)
     {
         fdScriptWait(20);
@@ -951,7 +953,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_LUNPA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "But that doesn't explain you, sir. You're clearly not related to..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
@@ -1001,14 +1003,14 @@ void scLemuriaRoomsMeetLunpa(void)
     fdActorFaceDirection(ACTOR_LUNPA, FACING_NORTH_NORTHEAST, 0);
     fdScriptWait(20);
     // "Most...accurate? My, you certainly have an odd way of turning a phrase..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "He was living, yes... Until recently, that is..."
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_LUNPA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdScriptWait(10);
     // "So, Babi passed away... But only recently, you say?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdScriptWait(10);
     // "When he finally ran out of his mystic draughts, his spirit began to wane."
@@ -1018,7 +1020,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_LUNPA, ANIM_SHAKE_HEAD);
     // "Then...I no longer know anyone in the world outside."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     // "But... Aren't you Lunpa, the Righteous Thief?"
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
@@ -1090,7 +1092,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdScriptWait(20);
     // "Is this the only reason we're here? To bring news of the outside world?"
     fdScriptOpenMessage(ACTOR_JENNA, 0);
-    result = syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
+    result = scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
     if (result == 0)
     {
         fdScriptWait(20);
@@ -1124,7 +1126,7 @@ void scLemuriaRoomsMeetLunpa(void)
     // "You don't mind, do you, Felix?"
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
-    result = syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
+    result = scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
     if (result == 0)
     {
         fdScriptWait(20);
@@ -1249,7 +1251,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdActorFaceDirection(ACTOR_LUNPA, FACING_NORTH_NORTHEAST, 0);
     fdScriptWait(10);
     // "If your theories are correct, the world itself will wane and..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -1261,7 +1263,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_LUNPA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Piers never spoke of this to you, did he?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorWalkByAndWait(ACTOR_KRADEN, -12, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptWait(15);
@@ -1270,13 +1272,13 @@ void scLemuriaRoomsMeetLunpa(void)
     fdActorSetAnimationAndWait(ACTOR_LUNPA, ANIM_NOD);
     fdScriptWait(10);
     // "If you came to this theory on your own, you are indeed a wise..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What do you mean?"
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_LUNPA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "King Hydros and I, as well as others in Lemuria, hold the same..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdScriptWait(40);
@@ -1289,7 +1291,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     fdScriptWait(25);
     // "Civilizations thrive by building upon the knowledge of the past."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
@@ -1298,7 +1300,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdActorSetAnimationAndWait(ACTOR_LUNPA, ANIM_NOD);
     fdScriptWait(10);
     // "Knowledge gained in one generation should be taken even further by..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
@@ -1306,18 +1308,18 @@ void scLemuriaRoomsMeetLunpa(void)
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_LUNPA, ANIM_SHAKE_HEAD);
     // "But where is the world today?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorFaceDirection(ACTOR_LUNPA, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptWait(30);
     // "The great civilizations of old have all withered and vanished. We are..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     fdScriptWait(30);
     // "You have encountered many cultures in your travels. Are any of them..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
@@ -1329,16 +1331,16 @@ void scLemuriaRoomsMeetLunpa(void)
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     fdActorSetAnimationAndWait(ACTOR_LUNPA, ANIM_SHAKE_HEAD);
     // "No, they are not... But this is not the only sign of the decay you..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdActorRunRepeatedMotion(ACTOR_LUNPA, 2);
     fdScriptWait(10);
     // "I think it best that you hear the rest directly from His Majesty..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorFaceDirection(ACTOR_LUNPA, FACING_NORTH_NORTHEAST + FACING_NUDGE, 0);
     fdScriptWait(20);
     // "Yes, Kraden! We shall go to visit the king!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Ah, but King Hydros is in counsel with Lord Conservato. We might not..."
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
@@ -1346,13 +1348,13 @@ void scLemuriaRoomsMeetLunpa(void)
     fdActorJump(ACTOR_LUNPA, 6, 15);
     fdActorJump(ACTOR_LUNPA, 6, 23);
     // "Conservato? That fool. He refuses to acknowledge what he can see with..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorWalkByAndWait(ACTOR_LUNPA, -2, -12);
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_LUNPA, ANIM_NOD);
     fdScriptWait(10);
     // "I will meet with the king and press our evidence upon Conservato...."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorSetSpeed(ACTOR_LUNPA, 1.6);
     fdActorWalkByAndWait(ACTOR_LUNPA, -8, 40);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
@@ -1369,7 +1371,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_LUNPA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Gah! Stupid door!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorSetSpeed(ACTOR_LUNPA, 0.6);
     fdActorGetById(ACTOR_LUNPA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_LUNPA, 0, -24);
@@ -1385,7 +1387,7 @@ void scLemuriaRoomsMeetLunpa(void)
     actor->timer  = 0;
     actor->update = (OBJECT_UPDATE)scActorCyclePictures;
     // "HAHHH-AHH!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorSetSpeed(ACTOR_LUNPA, 2.2);
     fdActorWalkByAndWait(ACTOR_LUNPA, 0, 32);
     target = fdActorGetById(ACTOR_LUNPA);
@@ -1405,7 +1407,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_LUNPA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Pah! At last, you are open!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_JENNA, 3);

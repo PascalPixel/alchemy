@@ -14,21 +14,24 @@
 #define JUDGMENT_RING_MOTES            128
 #define JUDGMENT_FLASH_RING_MOTES      256
 
-#define JUDGMENT_GATHER_TICKS          160 // ticks of the gathering
+// Ticks of the gathering.
+#define JUDGMENT_GATHER_TICKS          160
 #define JUDGMENT_SWEEP_TICKS           320
 // The gathering's crash: the canvas fills to JUDGMENT_CRASH_LEVEL the tick before, then the beams
 // fall.
 #define JUDGMENT_BEAM_TICK             144
 #define JUDGMENT_CRASH_LEVEL           42
-#define JUDGMENT_FORMATION_OBJECTS     16 // sprites in the formation, 4x4
+// Sprites in the formation, 4x4.
+#define JUDGMENT_FORMATION_OBJECTS     16
 #define JUDGMENT_FORMATION_COLUMNS     4
-// each sprite is 32 pixels square
+// Each sprite is 32 pixels square.
 #define JUDGMENT_FORMATION_SPRITE_SIZE 32
 // The formation's animations, one a sprite for each of Judgment's poses: its lion shield at its
 // side, swinging round, then held before it.
 #define JUDGMENT_POSE_SHIELD_SWINGING  JUDGMENT_FORMATION_OBJECTS
 #define JUDGMENT_POSE_SHIELD_FORWARD   (2 * JUDGMENT_FORMATION_OBJECTS)
-#define JUDGMENT_DEBRIS_OBJECTS        16 // debris sprites of the sweep
+// Debris sprites of the sweep.
+#define JUDGMENT_DEBRIS_OBJECTS        16
 
 // Where the motes gather on the canvas, at Judgment's shield: the burst's quarters and shards and
 // the falling beams are drawn about it.

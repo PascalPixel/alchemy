@@ -14,11 +14,10 @@
 // beaten, four rocks rise out of the water for Grind, and the way north to Lemuria is open.
 
 #include "graphics/palette_buffers.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "field/actor_script.h"
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
 #include "macros.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
@@ -28,7 +27,6 @@ extern volatile Uint32 SeaOfTimeWaveStartTick;
 extern Uint32          SeaOfTimeWaveState;
 // The scene's view of SceneStateWork (system/globals.h): its words.
 #define SceneStateWork ((Uint32 *)SceneStateWork)
-extern MAP_METATILE  MapGridMetatileBuffer[];
 
 void                 fdSetActorSpritePriority(ACTOR *actor, Sint32 priority);
 
@@ -52,16 +50,15 @@ static inline Sint32 scSeaOfTimeCos(Sint32 angle)
     return syCos(angle);
 }
 
-#include "shared/scene_create_imported_actor.h"
-
+#include "shared/scene_create_imported_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
-extern ACTOR_PLACE SeaOfTimeToLemuriaPlacements[];
+extern ACTOR_PLACE SeaOfTimePoseidonPlacements[];
 extern Uint32      SeaOfTimeLastLapTick;
 
 void               scSeaOfTimeTimeWaves(void);
@@ -83,13 +80,11 @@ extern Sint32      SeaOfTimeShipRests[];
 // The sea's horizontal offset for each screen line as it ripples sideways (scSeaOfTimeAnimateSea).
 Uint16 SeaOfTimeRippleLines[DISPLAY_HEIGHT] BSS_DATA ALIGNED(16);
 
-#include "shared/ship_drop_shadow.h"
-
-#include "../field/map_metatile_get.c"
-
+#include "shared/ship_drop_shadow.c"
+#include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
-#include "shared/position_flat_distance.h"
+#include "shared/position_flat_distance.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -203,8 +198,8 @@ enum
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    if (MainRoutineStateWork.next == SCENE_SEA_OF_TIME_TO_LEMURIA)
-        return SeaOfTimeToLemuriaPlacements;
+    if (MainRoutineStateWork.next == SCENE_SEA_OF_TIME_POSEIDON)
+        return SeaOfTimePoseidonPlacements;
     return SeaOfTimeSwirlsPlacements;
 }
 
@@ -778,7 +773,6 @@ extern Uint32 SeaOfTimeWaveState;
         Uint16 r     = RGB_RED(color);                                                             \
         Uint16 g     = RGB_GREEN(color);                                                           \
         Uint16 b     = RGB_BLUE(color);                                                            \
-                                                                                                   \
         STEP_TOWARD(r, WAVE_RED, changed);                                                         \
         STEP_TOWARD(g, WAVE_GREEN, changed);                                                       \
         STEP_TOWARD(b, WAVE_BLUE, changed);                                                        \
@@ -799,7 +793,6 @@ extern Uint32 SeaOfTimeWaveState;
         Uint16 tr     = RGB_RED(target);                                                           \
         Uint16 tg     = RGB_GREEN(target);                                                         \
         Uint16 tb     = RGB_BLUE(target);                                                          \
-                                                                                                   \
         STEP_TOWARD(r, tr, changed);                                                               \
         STEP_TOWARD(g, tg, changed);                                                               \
         STEP_TOWARD(b, tb, changed);                                                               \
@@ -1135,7 +1128,7 @@ void scSeaOfTimeFacePoseidon(void)
     fdActorSelectAnimation(actor, 1);
     fdScriptWait(40);
     MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
-    fdScriptSetAfterBattleDestination(SCENE_SEA_OF_TIME_TO_LEMURIA, ENTRANCE_AFTER_POSEIDON);
+    fdScriptSetAfterBattleDestination(SCENE_SEA_OF_TIME_POSEIDON, ENTRANCE_AFTER_POSEIDON);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SERPENT, ENCOUNTER_SLOT_POSEIDON);
     fdScriptEnd();
 }
@@ -1159,7 +1152,6 @@ void scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor)
     void name(void)                                                                                \
     {                                                                                              \
         ACTOR *actor;                                                                              \
-                                                                                                   \
         fdScriptStart();                                                                           \
         fdScriptEndLastingPsynergy(0);                                                             \
         actor = fdActorGetById(rock);                                                              \
@@ -1204,7 +1196,7 @@ DEFINE_GRIND_ROCK(SeaOfTimeGrindSouthRock, ACTOR_ROCK_A, FLAG_ROCK_SOUTH_CLEARED
 
 // The Lemurian ship sails off the west edge of the last stretch's south part, metatiles (1, 45) to
 // (3, 50), and the screen fades to the world map.
-DEFINE_LEAVE_BY_EXIT(SeaOfTimeLeaveForWorldMap, SEA_OF_TIME_TO_LEMURIA_TO_WORLD_MAP_NORTHEAST)
+DEFINE_LEAVE_BY_EXIT(SeaOfTimeLeaveForWorldMap, SEA_OF_TIME_POSEIDON_TO_WORLD_MAP_NORTHEAST)
 
 // The Lemurian ship sails off the east edge of the last stretch's south part, metatiles (55, 44)
 // and (55, 45), and the screen fades to its north part.
@@ -1525,7 +1517,7 @@ Sint32 scInit(void)
             sySetEvent(scSeaOfTimeTimeWaves, EVENT_PASS_TICK);
         }
     }
-    else if (MainRoutineStateWork.next == SCENE_SEA_OF_TIME_TO_LEMURIA)
+    else if (MainRoutineStateWork.next == SCENE_SEA_OF_TIME_POSEIDON)
     {
         SeaOfTimeWaveStartTick = TickCount;
         SeaOfTimeWaveState     = 0;
@@ -1625,32 +1617,31 @@ Uint32 SceneExits[] = {
                       WorldMap,
                       WORLD_MAP_FROM_SEA_OF_TIME_SWIRLS,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_TO_LEMURIA,
-                      SeaOfTimeToLemuria,
-                      SEA_OF_TIME_TO_LEMURIA_FROM_SEA_OF_TIME_SWIRLS,
+    SCENE_EXIT_UNLESS(SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_POSEIDON,
+                      SeaOfTimePoseidon,
+                      SEA_OF_TIME_POSEIDON_FROM_SEA_OF_TIME_SWIRLS,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(3, SeaOfTimeSwirls, SEA_OF_TIME_SWIRLS_FROM_WORLD_MAP, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(SEA_OF_TIME_SWIRLS_TO_LEMURIAN_SHIP_TILLER,
                       LemurianShipTiller,
                       LEMURIAN_SHIP_TILLER_FROM_SEA_OF_TIME_SWIRLS,
                       EXIT_FLAG_NONE),
-    SCENE_EXITS(SeaOfTimeToLemuria),
-    SCENE_EXIT_UNLESS(SEA_OF_TIME_TO_LEMURIA_TO_SEA_OF_TIME_SWIRLS,
+    SCENE_EXITS(SeaOfTimePoseidon),
+    SCENE_EXIT_UNLESS(SEA_OF_TIME_POSEIDON_TO_SEA_OF_TIME_SWIRLS,
                       SeaOfTimeSwirls,
-                      SEA_OF_TIME_SWIRLS_FROM_SEA_OF_TIME_TO_LEMURIA,
+                      SEA_OF_TIME_SWIRLS_FROM_SEA_OF_TIME_POSEIDON,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(
-        EXIT_TO_SOUTH_PART, SeaOfTimeToLemuria, ENTRANCE_FROM_NORTH_PART, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(SEA_OF_TIME_TO_LEMURIA_TO_WORLD_MAP_NORTH,
+        EXIT_TO_SOUTH_PART, SeaOfTimePoseidon, ENTRANCE_FROM_NORTH_PART, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(SEA_OF_TIME_POSEIDON_TO_WORLD_MAP_NORTH,
                       WorldMap,
-                      WORLD_MAP_FROM_SEA_OF_TIME_TO_LEMURIA_NORTH,
+                      WORLD_MAP_FROM_SEA_OF_TIME_POSEIDON_NORTH,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(SEA_OF_TIME_TO_LEMURIA_TO_WORLD_MAP_NORTHEAST,
+    SCENE_EXIT_UNLESS(SEA_OF_TIME_POSEIDON_TO_WORLD_MAP_NORTHEAST,
                       WorldMap,
-                      WORLD_MAP_FROM_SEA_OF_TIME_TO_LEMURIA_NORTHEAST,
+                      WORLD_MAP_FROM_SEA_OF_TIME_POSEIDON_NORTHEAST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        EXIT_BACK_NORTH, SeaOfTimeToLemuria, ENTRANCE_FROM_SOUTH_PART, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_BACK_NORTH, SeaOfTimePoseidon, ENTRANCE_FROM_SOUTH_PART, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -1667,7 +1658,7 @@ ACTOR_PLACE SeaOfTimeSwirlsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE SeaOfTimeToLemuriaPlacements[] = {
+ACTOR_PLACE SeaOfTimePoseidonPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BLANK,
                     CONDITION_ALWAYS,
                     (Sint32)SeaOfTimeShipRests,
@@ -1737,8 +1728,8 @@ Uint32          SeaOfTimeWaveState       = 0;
 CUE             SeaOfTimeSwirlsCues[]    = {
     {CUE_EXIT, SEA_OF_TIME_SWIRLS_TO_WORLD_MAP, CONDITION_ALWAYS, SEA_OF_TIME_SWIRLS_TO_WORLD_MAP},
     {CUE_EXIT,
-     SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_TO_LEMURIA, CONDITION_ALWAYS,
-     SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_TO_LEMURIA},
+     SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_POSEIDON, CONDITION_ALWAYS,
+     SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_POSEIDON},
     {CUE_STEP, METATILE_BEHAVIOR_SWEPT_BACK, CONDITION_ALWAYS, SCRIPT_REF(scSeaOfTimeSweptBack)},
     {CUE_STEP,
      METATILE_BEHAVIOR_SWIRL_RING_SOUTH, CONDITION_ALWAYS,
@@ -1814,12 +1805,12 @@ CUE             SeaOfTimeSwirlsCues[]    = {
 
 CUE SeaOfTimeNorthPartCues[] = {
     {CUE_EXIT,
-     SEA_OF_TIME_TO_LEMURIA_TO_SEA_OF_TIME_SWIRLS, CONDITION_ALWAYS,
-     SEA_OF_TIME_TO_LEMURIA_TO_SEA_OF_TIME_SWIRLS},
+     SEA_OF_TIME_POSEIDON_TO_SEA_OF_TIME_SWIRLS, CONDITION_ALWAYS,
+     SEA_OF_TIME_POSEIDON_TO_SEA_OF_TIME_SWIRLS},
     {CUE_EXIT, EXIT_TO_SOUTH_PART, CONDITION_ALWAYS, EXIT_TO_SOUTH_PART},
     {CUE_EXIT,
-     SEA_OF_TIME_TO_LEMURIA_TO_WORLD_MAP_NORTH, CONDITION_ALWAYS,
-     SEA_OF_TIME_TO_LEMURIA_TO_WORLD_MAP_NORTH},
+     SEA_OF_TIME_POSEIDON_TO_WORLD_MAP_NORTH, CONDITION_ALWAYS,
+     SEA_OF_TIME_POSEIDON_TO_WORLD_MAP_NORTH},
     {CUE_STEP, CUE_BEFORE_POSEIDON, FLAG_SEA_OF_TIME_OPENED, SCRIPT_REF(scSeaOfTimeFacePoseidon)},
     {CUE_STEP,
      METATILE_BEHAVIOR_SWIRL_RING_SOUTH, CONDITION_ALWAYS,

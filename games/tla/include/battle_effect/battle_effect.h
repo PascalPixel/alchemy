@@ -1,5 +1,5 @@
-#ifndef ALCHEMY_BATTLE_EFFECT_BATTLE_EFFECT_H
-#define ALCHEMY_BATTLE_EFFECT_BATTLE_EFFECT_H
+#ifndef ALCHEMY_BATTLE_EFFECT_H
+#define ALCHEMY_BATTLE_EFFECT_H
 
 // The battle effects as the rest of the battle calls them: a runner for each Psynergy, Djinni,
 // summon and monster ability, and the canvas, palette, particle and model helpers they share.
@@ -8,7 +8,7 @@
 #include "types.h"
 #include "resource_ids.h"
 #include "field/particle.h"
-#include "battle/battle_effect.h"
+#include "battle/blitter.h"
 #include "battle/battle_unit.h"
 #include "battle_effect/battle_effect_ids.h"
 #include "system.h"
@@ -68,14 +68,13 @@ struct STRIP_QUAD;
 // named for the summon that keeps it.
 typedef enum SUMMON_FORMATION
 {
-    SUMMON_FORMATION_THOR,    // nine in a 3x3 grid at 32-pixel spacing
-    SUMMON_FORMATION_NEREID,  // twelve in rows of 1, 3, 4 and 4
-    SUMMON_FORMATION_CYBELE,  // eight in rows of 3, 2 and 3
-    SUMMON_FORMATION_TIAMAT,  // eight drawn at 1.25 times their size
-    SUMMON_FORMATION_MEGAERA, // eleven from signed columns
-    SUMMON_FORMATION_MOLOCH,  // twelve in a 4x3 grid
-    // Tiamat's eight when the first target's animation kind is 2.
-    SUMMON_FORMATION_TIAMAT_ALTERNATE
+    SUMMON_FORMATION_THOR,            // nine in a 3x3 grid at 32-pixel spacing
+    SUMMON_FORMATION_NEREID,          // twelve in rows of 1, 3, 4 and 4
+    SUMMON_FORMATION_CYBELE,          // eight in rows of 3, 2 and 3
+    SUMMON_FORMATION_TIAMAT,          // eight drawn at 1.25 times their size
+    SUMMON_FORMATION_MEGAERA,         // eleven from signed columns
+    SUMMON_FORMATION_MOLOCH,          // twelve in a 4x3 grid
+    SUMMON_FORMATION_TIAMAT_ALTERNATE // Tiamat's eight when the first target's animation kind is 2
 } SUMMON_FORMATION;
 
 typedef DRAW_RECTANGLE BLITTER_PAIR[2];
@@ -120,16 +119,22 @@ typedef enum EFFECT_VARIANT
 // to at most 4.
 typedef enum BATTLE_KNOCKBACK
 {
-    KNOCKBACK_NUDGE,  // 140 percent, a hop of 3
-    KNOCKBACK_HOP,    // 140 percent, a hop of 6
-    KNOCKBACK_LEAP,   // 150 percent, a hop of 7
-    KNOCKBACK_LAUNCH, // 200 percent, a hop of 10
+    // 140 percent, a hop of 3.
+    KNOCKBACK_NUDGE,
+    // 140 percent, a hop of 6.
+    KNOCKBACK_HOP,
+    // 150 percent, a hop of 7.
+    KNOCKBACK_LEAP,
+    // 200 percent, a hop of 10.
+    KNOCKBACK_LAUNCH,
     // The hardest: 200 percent at 8 pixels a tick more each tick, to at most 20, with a hop of 5.
     KNOCKBACK_HURL,
     // 150 percent, a hop of 2. From here on a unit already in the air takes the new hop too.
     KNOCKBACK_SKID,
-    KNOCKBACK_BOUNCE, // the spot itself, a hop of 3
-    KNOCKBACK_JOLT,   // the spot itself, a hop of 5.5
+    // The spot itself, a hop of 3.
+    KNOCKBACK_BOUNCE,
+    // The spot itself, a hop of 5.5.
+    KNOCKBACK_JOLT,
     // Unused: the spot itself, a hop of 10; no knockback names it.
     KNOCKBACK_LIFT,
     // Unused: 300 percent, as KNOCKBACK_HURL otherwise; no knockback names it.
@@ -148,9 +153,7 @@ void btEffectCountDownBattlerTints(void);
 // Tints a unit's battle object, sets its pose and starts its flash timer.
 void btEffectTintBattler(
     Sint32 actor, Sint32 palette, Sint32 pose, Sint32 timerSlot, Sint32 timerTicks);
-// Draws the upper left quarter of a shaded disc into `map`, its rings darker outward by a cosine
-// falloff scaled by `scale`.
-void btEffectDrawShadedCircles(Uint8 *map, Sint32 size, FIXED scale);
+
 // Copies a width by height picture into one twice its size, mirrored into all four quadrants.
 void btPictureMirrorIntoQuadrants(Uint8 *src, Uint8 *dest, Sint32 width, Sint32 height);
 // A Djinni gathers out of sparks at an anchor, sways and bursts into motes (DJINNI_ENTRANCE packs
@@ -233,8 +236,6 @@ void btEffectClearTintTimers(void);
 void btEffectDrawClippedCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sint32 color);
 // Sets the registers that show the canvas on BG2.
 void btEffectSetupCanvasWindows(void);
-// Draws the whole disc btEffectDrawShadedCircles draws a quarter of.
-void btEffectDrawShadedCirclesMirrored(Uint8 *map, Sint32 size, Sint32 scale);
 
 // The effects with a runner of their own: the summons, Daedalus's second strike, and Trident, Cruel
 // Ruin and Meteor Blow.
@@ -267,8 +268,6 @@ void btEffectRunMeteorBlow(struct BATTLE_EFFECT_PARM *effect);
 // Effects several abilities share, those that take a `mode` told apart by it.
 void btEffectRunDjinnBeams(struct BATTLE_EFFECT_PARM *effect, Sint32 mode);
 void btEffectRunLobbedShells(struct BATTLE_EFFECT_PARM *effect, Sint32 mode);
-void btEffectRunImpair(struct BATTLE_EFFECT_PARM *args);
-void btEffectRunDull(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunGatheringLights(struct BATTLE_EFFECT_PARM *effect, Sint32 mode);
 // Arms the HBlank DMA that scrolls BG1 line by line.
 void btEffectArmBg1HBlankDMA(void);
@@ -326,20 +325,17 @@ typedef enum DJINNI_ENTRANCE_LENGTH
 // Where btEffectRunDjinniEntrance's Djinni appears; the first five anchors stand it 60 pixels up.
 typedef enum DJINNI_ENTRANCE_ANCHOR
 {
-    DJINNI_ANCHOR_OVER_TARGET, // over the first target
-    DJINNI_ANCHOR_TARGET_X,    // at the first target's x, at depth 0
-    DJINNI_ANCHOR_OVER_USER,   // over the user
-    DJINNI_ANCHOR_USER_X,      // at the user's x, at depth 0
-    DJINNI_ANCHOR_CENTRE,      // in the centre of the field
-    DJINNI_ANCHOR_HIGH_USER_X, // at the user's x, 80 pixels up
-    // In the centre: the entrance takes 40 ticks with no fade, and the backdrop brightens from
-    // tick 24.
-    DJINNI_ANCHOR_CENTRE_BRIGHTENING,
-    DJINNI_ANCHOR_LOW_CENTRE, // in the centre, 20 pixels up
-    // Over the first target: the entrance takes 54 ticks.
-    DJINNI_ANCHOR_OVER_TARGET_SHORT,
-    DJINNI_ANCHOR_HIGH_TARGET_X, // at the first target's x, 120 pixels up
-    DJINNI_ANCHOR_LOW_USER_X     // at the user's x, 30 pixels up
+    DJINNI_ANCHOR_OVER_TARGET,        // over the first target
+    DJINNI_ANCHOR_TARGET_X,           // at the first target's x, at depth 0
+    DJINNI_ANCHOR_OVER_USER,          // over the user
+    DJINNI_ANCHOR_USER_X,             // at the user's x, at depth 0
+    DJINNI_ANCHOR_CENTRE,             // in the centre of the field
+    DJINNI_ANCHOR_HIGH_USER_X,        // at the user's x, 80 pixels up
+    DJINNI_ANCHOR_CENTRE_BRIGHTENING, // centre, 40 ticks, no fade; backdrop brightens from tick 24
+    DJINNI_ANCHOR_LOW_CENTRE,         // in the centre, 20 pixels up
+    DJINNI_ANCHOR_OVER_TARGET_SHORT,  // over the first target (54 ticks)
+    DJINNI_ANCHOR_HIGH_TARGET_X,      // at the first target's x, 120 pixels up
+    DJINNI_ANCHOR_LOW_USER_X          // at the user's x, 30 pixels up
 } DJINNI_ENTRANCE_ANCHOR;
 
 // btEffectRunDjinniEntrance's packed argument: which Djinni (an element, plus DJINNI_ENTRANCE_LONG
@@ -658,7 +654,6 @@ void btEffectRunSmokeBomb(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunWingStroke(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunPoisonBeat(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunSpinningBeat(struct BATTLE_EFFECT_PARM *args);
-void btEffectRunOuterSpace(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunDragonDriver(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunDrainFang(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunSevereBlow(struct BATTLE_EFFECT_PARM *args);
@@ -739,5 +734,25 @@ void btEffectRunPsyBoost(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunStrongHit(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunChillBreath(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunStormBreathStrong(struct BATTLE_EFFECT_PARM *args);
+// Meteor's and Outer Space's fall through the starfield, then the burst; mode says which.
+void btEffectRunStarfieldFall(struct BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// The battle dissolves into darkness and a sun climbs over a ring of orbs while burning drops rain,
+// then the scene bursts in embers and flashes.
+void btEffectRunMeteor(struct BATTLE_EFFECT_PARM *effect);
+
+// As Meteor, with the user throwing two great flames.
+
+// Abilities: Outer Space.
+void btEffectRunOuterSpace(struct BATTLE_EFFECT_PARM *effect);
+void btEffectRunCybele(struct BATTLE_EFFECT_PARM *effect);
+
+// Fills a size by size/2 byte map with circles of growing radius, each shaded by the cosine of its
+// radius (0 to 63) times scale (16.16).
+void btEffectDrawShadedCircles(Uint8 *map, Sint32 size, FIXED scale);
+
+// btEffectDrawShadedCircles for a size by size map, each circle drawn in all four quarters.
+void btEffectDrawShadedCirclesMirrored(Uint8 *map, Sint32 size, Sint32 scale);
+void btResourceLoadAndDecompress(Sint32 resourceId, void *target, Sint32 unpack, Sint32 wait);
 
 #endif

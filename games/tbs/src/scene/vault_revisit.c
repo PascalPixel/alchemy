@@ -95,7 +95,7 @@ enum
 
 #include "shared/field_effect_create.c"
 #include "shared/field_effect_spawn.c"
-#include "shared/actor_distance.c"
+#include "shared/position_distance.c"
 #include "shared/vault_range.c"
 #include "shared/vault_nearby.c"
 

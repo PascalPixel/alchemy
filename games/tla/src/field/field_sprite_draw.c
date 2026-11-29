@@ -1,7 +1,7 @@
 // Drawing sprites: composing their animations' pictures and placing projected sprites on screen.
 // Part of field.c.
 
-#include "field/object.h"
+#include "field/facing.h"
 #include "macros.h"
 
 // SPR_ANIMATION.mode: how a layer's pictures are packed, each with its decoder.
@@ -678,10 +678,11 @@ void fdRenderPlaceProjectedSprite(
             if (scaleX != 0 && scaleY != 0)
             {
                 offsetX = syMulFX(sprite->offsetX, scaleX);
+                // OBJ_POSITION as shifts: x's 9 bits into attribute 1, y's 8 into attribute 0.
                 ((Uint32 *)&sprite->image)[1] =
                     (((Uint32 *)&sprite->image)[1] & OAM_ATTR01_KEPT_BITS) | (affine << 8)
                     | OBJ_AFFINE_MATRIX(matrix) |
-                    // OBJ_POSITION as shifts: x's 9 bits into attribute 1, y's 8 into attribute 0.
+
                     ((Uint32)(screen[0] - halfWidth + offsetX) << 23 >> 7)
                     | (Uint8)(screen[1] - halfHeight + offsetY);
                 if (depth == 0)

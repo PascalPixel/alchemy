@@ -2,7 +2,7 @@
 // and resources, the actor pair it works on, and Mind Read's wave and palettes. Part of
 // script_commands.c.
 
-#include "battle/battle_system.h"
+#include "game/stubs.h"
 #include "text/msg_ids.h"
 
 // How long fdPsynergyEnd waits at most for the World Map's palette fade.

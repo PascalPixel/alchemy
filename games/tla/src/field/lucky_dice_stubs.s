@@ -1,7 +1,5 @@
 @ Lucky Dice's entry point.
-	.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
+	.include "games/tla/src/system/stub.inc"
 	.global StubsLuckyDice
 StubsLuckyDice:
-	stub fdLuckyDiceStartStub, fdLuckyDiceStart
+	export_stub fdLuckyDiceStart

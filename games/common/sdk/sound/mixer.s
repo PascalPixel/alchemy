@@ -13,9 +13,7 @@ SoundMainRAM:
 	add	r1, pc, #4
 	bx	r1
 @ Never run: .arm pads to a word; bx r1 enters the ARM code after it.
-AlchemyUncreditedMixer1:
 	.arm
-AlchemyUncreditedEndMixer1:
 	cmp	r4, #2
 	addeq	r7, r0, #848
 	addne	r7, r5, r8
@@ -76,7 +74,7 @@ AlchemyUncreditedEndMixer1:
 	ldr	r0, [sp, #20]
 	cmp	r0, #0
 	beq .Lchannel_status
-	ldr	r1, [pc, #16]
+	ldr	r1, .Lvcount
 	ldrb	r1, [r1, #0]
 	cmp	r1, #160
 	bcs .Lline_known
@@ -86,9 +84,8 @@ AlchemyUncreditedEndMixer1:
 	bcc .Lchannel_status
 	b .Lexit
 @ Never run: a zero halfword after b that word-aligns the pool word.
-AlchemyUncreditedMixer2:
 	.2byte	0x0000
-AlchemyUncreditedEndMixer2:
+.Lvcount:
 	.4byte	0x04000006
 .Lchannel_status:
 	ldrb	r6, [r4, #0]
@@ -213,9 +210,7 @@ AlchemyUncreditedEndMixer2:
 	add	r0, pc, #4
 	bx	r0
 @ Never run: .arm pads to a word; bx r0 enters the ARM code after it.
-AlchemyUncreditedMixer3:
 	.arm
-AlchemyUncreditedEndMixer3:
 	str	r8, [sp]
 	ldrb	sl, [r4, #10]
 	ldrb	fp, [r4, #11]
@@ -365,7 +360,7 @@ AlchemyUncreditedEndMixer3:
 	b .Lchannel
 .Lexit:
 	ldr	r0, [sp, #24]
-	ldr	r3, [pc, #16]
+	ldr	r3, .Lsignature
 	str	r3, [r0, #0]
 	add	sp, #28
 	pop	{r0, r1, r2, r3, r4, r5, r6, r7}

@@ -425,8 +425,7 @@ void btBackgroundFadeAlphaIn(void)
 // matrix.
 typedef struct BATTLE_TRANSITION_ENTRY
 {
-    // the first word, read before and after the identity is set
-    Uint32 value;
+    Uint32 value;   // the first word, read before and after the identity is set
     Uint32 sum;     // set to the first word's old value plus its new one
     Uint32 rest[2]; // never read
 } BATTLE_TRANSITION_ENTRY;

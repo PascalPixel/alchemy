@@ -19,9 +19,11 @@
 #define DRAGON_CLOUD_FLAME_HEIGHT        48
 #define DRAGON_CLOUD_TRAIL_PICTURE       (5 * PICTURE_BYTES(DRAGON_CLOUD_FLAME))
 #define DRAGON_CLOUD_PUFF_PICTURES       15360
-#define DRAGON_CLOUD_PUFFS               8  // puffs, particles 0 to 7
+// Puffs, particles 0 to 7.
+#define DRAGON_CLOUD_PUFFS               8
 #define DRAGON_CLOUD_EMBERS              40
-#define DRAGON_CLOUD_FLASHES             16 // flashes, after the embers
+// Flashes, after the embers.
+#define DRAGON_CLOUD_FLASHES             16
 // The trail's copies of the flame's path, the older ones from DRAGON_CLOUD_TRAIL_BRIGHT on drawn
 // darker, four levels a copy.
 #define DRAGON_CLOUD_TRAIL_LENGTH        20

@@ -44,7 +44,7 @@ entity is identified by a dense integer row index defined in `include/*_ids.h`
 ![Felix opens the Status screen in Daila: watch his class, derived stats, Echo set on him, and elemental levels update together from one UNIT record](https://alchemy.pascalpixel.com/tla/guides/menu/summary-screen.gif)
 
 Every fighter uses the exact same **332-byte `UNIT` struct**, fetched through
-`syUnitGet` (which moved into `system/system_flags.c` in TLA). That covers all 8
+`gmUnitGet` (which moved into `system/system_flags.c` in TLA). That covers all 8
 playable characters in `CharacterUnits` and up to 6 active enemies in battle.
 Each `UNIT` holds base stats, effective stats, HP and PP, class, Djinn, learned
 Psynergy, status ailments, and **15 packed inventory slots**.

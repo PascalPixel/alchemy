@@ -14,7 +14,6 @@
 // Plant, and where the Great Gabomba, speaking through the idol at the top, gives the party the
 // Tomegathericon (scGabombaCatacombsGabombaBestowsPower).
 
-#include "scene/script_layer.h"
 #include "field/field_mode_script.h"
 #include "field/field_mode.h"
 #include "graphics/palette_buffers.h"
@@ -162,40 +161,40 @@ void scGabombaCatacombsFightMud(void)
 // Cyclone scatters the weeds of the first cave, below the ladder.
 void scGabombaCatacombsScatterTeleportersWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(7, 63, 1, 16, 16, 57, 63);
+    scFieldCycloneCopyTouchedMetatiles(7, 63, 1, 16, 16, 57, 63);
 }
 
 // Cyclone scatters the big patch of weeds in the east of the hidden wall's cave, around metatile
 // (24, 17).
 void scGabombaCatacombsScatterHiddenWallWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(22, 15, 0, 5, 5, 63, 52);
+    scFieldCycloneCopyTouchedMetatiles(22, 15, 0, 5, 5, 63, 52);
 }
 
 // Cyclone scatters the cross of five weeds in the west of the hidden wall's cave, around metatile
 // (8, 23).
 void scGabombaCatacombsScatterHiddenWallSmallWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(7, 22, 0, 3, 3, 56, 58);
+    scFieldCycloneCopyTouchedMetatiles(7, 22, 0, 3, 3, 56, 58);
 }
 
 // Cyclone scatters the weeds by the stairs up from the stream cave, around metatile (46, 26).
 void scGabombaCatacombsScatterStreamWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(44, 25, 0, 4, 3, 66, 57);
+    scFieldCycloneCopyTouchedMetatiles(44, 25, 0, 4, 3, 66, 57);
 }
 
 // Cyclone scatters the column of weeds over the puddle in the west of the stream cave, metatiles
 // (16, 14) to (19, 20).
 void scGabombaCatacombsScatterStreamWideWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(16, 13, 0, 4, 8, 61, 52);
+    scFieldCycloneCopyTouchedMetatiles(16, 13, 0, 4, 8, 61, 52);
 }
 
 // Cyclone scatters the weeds in the north of the stream cave, at metatile (22, 10).
 void scGabombaCatacombsScatterStreamSmallWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(21, 9, 0, 2, 2, 57, 52);
+    scFieldCycloneCopyTouchedMetatiles(21, 9, 0, 2, 2, 57, 52);
 }
 
 // Cyclone on the big patch of weeds in the east of the hidden wall's cave uncovers the Mint hidden
@@ -205,7 +204,7 @@ void scGabombaCatacombsUncoverMint(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(22, 15, 0, 5, 5, 63, 52);
+    scFieldCycloneCopyTouchedMetatiles(22, 15, 0, 5, 5, 63, 52);
     if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_MINT_TAKEN) == 0)
     {
         fdActorSetPos(FIELD_TREASURE_ACTOR, 392, 344);
@@ -253,7 +252,7 @@ void scGabombaCatacombsUncoverFirstPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(7, 22, 0, 3, 3, 56, 58);
+    scFieldCycloneCopyTouchedMetatiles(7, 22, 0, 3, 3, 56, 58);
     fdActorSetPos(ACTOR_FIRST_PUDDLE, 136, 376);
     if (LEADER_ON_METATILE(leader, 8, 23))
     {
@@ -272,7 +271,7 @@ void scGabombaCatacombsUncoverSecondPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_SECOND_PUDDLE, 136, 248);
     if (LEADER_ON_METATILE(leader, 8, 15))
     {
@@ -291,7 +290,7 @@ void scGabombaCatacombsUncoverThirdPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_THIRD_PUDDLE, 152, 264);
     if (LEADER_ON_METATILE(leader, 9, 16))
     {
@@ -310,7 +309,7 @@ void scGabombaCatacombsUncoverFourthPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_FOURTH_PUDDLE, 136, 280);
     if (LEADER_ON_METATILE(leader, 8, 17))
     {
@@ -329,7 +328,7 @@ void scGabombaCatacombsUncoverFifthPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_FIFTH_PUDDLE, 104, 280);
     if (LEADER_ON_METATILE(leader, 6, 17))
     {
@@ -348,7 +347,7 @@ void scGabombaCatacombsUncoverSixthPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_SIXTH_PUDDLE, 88, 264);
     if (LEADER_ON_METATILE(leader, 5, 16))
     {
@@ -367,7 +366,7 @@ void scGabombaCatacombsUncoverSeventhPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
+    scFieldCycloneCopyTouchedMetatiles(5, 13, 0, 5, 3, 56, 52);
     fdActorSetPos(ACTOR_SEVENTH_PUDDLE, 104, 248);
     if (LEADER_ON_METATILE(leader, 6, 15))
     {
@@ -385,7 +384,7 @@ void scGabombaCatacombsUncoverStreamPuddle(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(16, 13, 0, 4, 8, 61, 52);
+    scFieldCycloneCopyTouchedMetatiles(16, 13, 0, 4, 8, 61, 52);
     fdActorSetPos(ACTOR_STREAM_PUDDLE, 280, 296);
     if (LEADER_ON_METATILE(leader, 17, 18))
     {
@@ -400,7 +399,7 @@ void scGabombaCatacombsUncoverStreamPuddle(void)
 // Cyclone scatters the clump of weeds in the south-west of the last cave.
 void scGabombaCatacombsScatterTomegathericonWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(7, 23, 0, 4, 5, 60, 56);
+    scFieldCycloneCopyTouchedMetatiles(7, 23, 0, 4, 5, 60, 56);
 }
 
 // Cyclone on the clump of weeds in the south-west of the last cave, at metatile (10, 26), wakes the
@@ -408,7 +407,7 @@ void scGabombaCatacombsScatterTomegathericonWeeds(void)
 // does not come back.
 void scGabombaCatacombsUncoverMadPlant(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(7, 23, 0, 4, 5, 60, 56);
+    scFieldCycloneCopyTouchedMetatiles(7, 23, 0, 4, 5, 60, 56);
     if (syGameFlagGet(FLAG_MAD_PLANT(0)) == 0)
     {
         scGabombaCatacombsMadPlantLeaps(SPRITE_MAD_PLANT, 168, 424);
@@ -601,7 +600,7 @@ Sint32 scGabombaCatacombsShrinkGlow(ACTOR *actor)
 }
 
 // Shows the conversation's next line, centred.
-#define TALK() syScriptMessageShowCentered((Sint16)((SCRIPT_LINE *)&state->msg)->line++, 0, -3)
+#define TALK() scScriptMessageShowCentered((Sint16)((SCRIPT_LINE *)&state->msg)->line++, 0, -3)
 
 // When Felix steps in front of the idol at the top of the last cave, between the two candlesticks,
 // the cave darkens and the Great Gabomba speaks through the idol: "By reaching this place, you have
@@ -786,7 +785,7 @@ const CUE *scGetCues(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE)
 #endif
 
-extern char SceneIdGabombaStatuePinion, SceneIdGabombaStatueChamberIdol;
+extern char SceneIdGabombaStatueEntrance, SceneIdGabombaStatueChamberIdol;
 
 // Sets up the room the party comes into: coming down the ladder into the first cave, where a
 // retreat leads back to in the statue above; landing from a teleport stone beside Mud, in a ring of
@@ -803,9 +802,9 @@ Sint32      scInit(void)
         && (entrance = MainRoutineStateWork.entrance)
                == GABOMBA_CATACOMBS_TELEPORTERS_FROM_GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR)
     {
-        if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_PINION))
+        if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_ENTRANCE))
         {
-            MainRoutineStateWork.retreatScene    = SCENE_GABOMBA_STATUE_PINION;
+            MainRoutineStateWork.retreatScene    = SCENE_GABOMBA_STATUE_ENTRANCE;
             MainRoutineStateWork.retreatEntrance = entrance;
         }
         else if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_IDOL))

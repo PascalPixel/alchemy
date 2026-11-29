@@ -6,6 +6,11 @@
 
 #include "types.h"
 
+#ifdef MODERN
+extern const Uint8 RomStart[];
+extern const Uint8 RomLanguageCode;
+#endif
+
 // The cartridge's first instruction, where a reset jumps; as The Broken Seal's.
 #define CartStart        FIXED_ADDRESS((Uint32), 0x08000000, RomStart)
 

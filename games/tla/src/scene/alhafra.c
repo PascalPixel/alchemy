@@ -404,21 +404,21 @@ void scAlhafraSailorToldToWork(void)
 {
     fdScriptSetMessageId((Sint32)MsgAlhafraWhatDoesASailorLike);
     // "What does a sailor like me know about building houses, anyway?"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_BUILDING_HOUSES, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_BUILDING_HOUSES, 0, 10);
     // She turns to the sailor, just north of east.
     fdActorFaceDirectionById(
         ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, FACING_EAST - TRIG_TURN / 256, 0);
     fdScriptWait(10);
     fdActorShowEmoteById(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Hey! You there! Sailor boy! Get back to work!"
-    syFieldScriptShowMessageThenWait(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_SAILOR_BUILDING_HOUSES, 3);
     fdEffectSetAttached(ACTOR_SAILOR_BUILDING_HOUSES,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, FACING_WEST, 0);
     // "Hey! Give me a break! I'm on it!"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_BUILDING_HOUSES, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_BUILDING_HOUSES, 0, 0);
 }
 
 // Giving the hungry boy Large Bread: he eats it, jumps up full of energy and talks to the party.
@@ -506,7 +506,7 @@ void scAlhafraFindGoldCoins(void)
     fdActorRunRepeatedMotion(ACTOR_LUCKY_MOTHER, 2);
     fdScriptWait(10);
     // "Why, look at this!"
-    syFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHER, 0, 10);
     fdActorFaceDirection(ACTOR_LUCKY_MOTHERS_HUSBAND, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_BOY_HUNTING_FOR_COINS, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_LUCKY_MOTHERS_CHILD, FACING_SOUTHWEST, 0);
@@ -519,25 +519,25 @@ void scAlhafraFindGoldCoins(void)
     scFieldActorJump(ACTOR_LUCKY_MOTHERS_HUSBAND, 6, 15);
     scFieldActorJump(ACTOR_LUCKY_MOTHERS_HUSBAND, 6, 23);
     // "Wow, honey! You found some gold coins!"
-    syFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHERS_HUSBAND, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHERS_HUSBAND, 0, 10);
     fdActorFaceDirectionById(ACTOR_LUCKY_MOTHER, FACING_WEST, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_LUCKY_MOTHER, ANIM_NOD);
     fdScriptWait(20);
     fdActorShowEmoteById(ACTOR_LUCKY_MOTHERS_CHILD, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Way to go, Mom! So... How much did you find?"
-    syFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHERS_CHILD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHERS_CHILD, 0, 10);
     fdActorShowEmoteById(ACTOR_LUCKY_MOTHER, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorFaceDirection(ACTOR_LUCKY_MOTHER, FACING_SOUTH, 0);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_LUCKY_MOTHER, 2);
     fdScriptWait(10);
     // "Oh! Well, it's not too much... It's only 5 coins."
-    syFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHER, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_LUCKY_MOTHERS_CHILD, 2);
     fdScriptWait(10);
     // "That's great, though! We can use it to buy some food!"
-    syFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHERS_CHILD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_LUCKY_MOTHERS_CHILD, 0, 10);
     fdActorFaceDirectionById(ACTOR_LUCKY_MOTHER, FACING_EAST, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_LUCKY_MOTHER, ANIM_NOD);
@@ -545,7 +545,7 @@ void scAlhafraFindGoldCoins(void)
     scFieldActorJump(ACTOR_BOY_HUNTING_FOR_COINS, 6, 15);
     scFieldActorJump(ACTOR_BOY_HUNTING_FOR_COINS, 6, 23);
     // "I'm going to start looking, too!"
-    syFieldScriptShowMessageThenWait(ACTOR_BOY_HUNTING_FOR_COINS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BOY_HUNTING_FOR_COINS, 0, 10);
     fdActorFaceDirection(ACTOR_LUCKY_MOTHERS_CHILD, FACING_EAST, 0);
     fdActorSetAnimationAndWait(ACTOR_LUCKY_MOTHERS_CHILD, ANIM_NOD);
     fdScriptWait(20);
@@ -555,7 +555,7 @@ void scAlhafraFindGoldCoins(void)
     fdActorSetAnimation(ACTOR_LUCKY_MOTHERS_CHILD, 6);
     fdActorFaceDirection(ACTOR_LUCKY_MOTHER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_LUCKY_MOTHERS_HUSBAND, FACING_NORTH, 0);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdScriptEnd();
 }
@@ -744,12 +744,12 @@ Sint32 scPrepareMap(void)
     {
         Uint16 *src = (Uint16 *)&BG_PLTT_COLOR(DRY_GROUND_PALETTE, SEAWATER_POOL_COLOR);
 
-        syIOWrite16(*src, &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR));
+        IO_WRITE16(*src, &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR));
         src++;
-        syIOWrite16(*src, &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 1));
+        IO_WRITE16(*src, &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 1));
         src++;
-        syIOWrite16(*src, &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 2));
-        syIOWrite16(src[1], &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 3));
+        IO_WRITE16(*src, &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 2));
+        IO_WRITE16(src[1], &BG_PLTT_COLOR(SEAWATER_POOL_PALETTE, SEAWATER_POOL_COLOR + 3));
         fdMapGridCopyMetatileAttributes(37, 18, 2, 2, 37, 33);
         fdMapGridCopyMetatileAttributes(37, 18, 2, 3, 39, 31);
         fdMapGridCopyMetatileAttributes(50, 80, 7, 5, 35, 95);
@@ -839,7 +839,7 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorSetPos(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 392, 872);
     fdActorSetPos(ACTOR_SILENT_MADRAN, 408, 872);
     // "We-We're here?"
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 0, 10);
     fdActorFaceDirection(ACTOR_FIRST_MADRAN_SOLDIER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_SECOND_MADRAN_SOLDIER, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(20);
@@ -851,7 +851,7 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorRunRepeatedMotion(ACTOR_FIRST_MADRAN_SOLDIER, 2);
     fdScriptWait(10);
     // "Where's the Elder?"
-    syFieldScriptShowMessageThenWait(ACTOR_FIRST_MADRAN_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_FIRST_MADRAN_SOLDIER, 0, 10);
     fdActorShowEmote(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirection(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(40);
@@ -860,7 +860,7 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorFaceDirection(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, FACING_NORTH, 0);
     fdScriptWait(20);
     // "He's coming now..."
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 0, 10);
     fdActorFaceDirection(ACTOR_FIRST_MADRAN_SOLDIER, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_SECOND_MADRAN_SOLDIER, FACING_NORTHEAST, 0);
     fdScriptWait(20);
@@ -876,7 +876,7 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdScriptWait(20);
     fdActorSetPos(ACTOR_WEARY_MADRAN, 400, 872);
     // "Haaa hoo hooo... Are we...here? I feel like I just walked 500 miles."
-    syFieldScriptShowMessageThenWait(ACTOR_WEARY_MADRAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WEARY_MADRAN, 0, 10);
     fdActorFaceDirection(ACTOR_FIRST_MADRAN_SOLDIER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_SECOND_MADRAN_SOLDIER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, FACING_SOUTH, 0);
@@ -888,7 +888,7 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorRunRepeatedMotion(ACTOR_WEARY_MADRAN, 2);
     fdScriptWait(20);
     // "I'm fine... I feel like I could walk 500 more!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEARY_MADRAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WEARY_MADRAN, 0, 10);
     fdActorWalkByAndWaitById(ACTOR_WEARY_MADRAN, 0, -16);
     fdScriptWait(1);
     fdActorSetAnimationById(ACTOR_WEARY_MADRAN, 5);
@@ -921,7 +921,7 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     scFieldActorJump(ACTOR_MADRAS_MAYOR, 6, 23);
     fdActorSetAnimation(ACTOR_WEARY_MADRAN, ANIM_STAND);
     // "So...is this Alhafra?"
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
     fdActorSetMovementTypeById(ACTOR_MADRAS_ELDER, (Sint32)AlhafraElderStepsBackScript);
     fdScriptWait(20);
     fdActorWalkByAndWait(ACTOR_MADRAS_MAYOR, 0, -32);
@@ -930,24 +930,24 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorRunRepeatedMotion(ACTOR_MADRAS_MAYOR, 2);
     fdScriptWait(10);
     // "Madra's a pretty big place, but this town is huge!"
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_MADRAS_ELDER, ANIM_SHAKE_HEAD);
     // "We didn't come to Alhafra to shop, Mister Mayor."
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
     fdActorShowEmote(ACTOR_MADRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirectionById(ACTOR_MADRAS_MAYOR, FACING_EAST, 0);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_MADRAS_ELDER, 2);
     fdScriptWait(20);
     // "We're here to bring in Briggs the Champa."
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
     fdActorSetAnimation(ACTOR_MADRAS_ELDER, 5);
     fdActorWalkByAndWait(ACTOR_MADRAS_MAYOR, 64, 0);
     fdActorFaceDirection(ACTOR_MADRAS_ELDER, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_MADRAS_MAYOR, FACING_NORTHEAST, 0);
     fdScriptWait(20);
     // "I know that!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
     fdActorSetAnimationById(ACTOR_MADRAS_ELDER, ANIM_STAND);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_MADRAS_ELDER, ANIM_NOD);
@@ -984,15 +984,15 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorFaceDirectionById(ACTOR_SECOND_MADRAN_SOLDIER, FACING_EAST_SOUTHEAST, 0);
     fdScriptWait(20);
     // "Look, Briggs is obviously not here, and besides, we already know..."
-    syFieldScriptShowMessageThenWait(ACTOR_SECOND_MADRAN_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SECOND_MADRAN_SOLDIER, 0, 10);
     fdActorSetAnimationById(ACTOR_MADRAS_ELDER, ANIM_STAND);
     fdScriptWait(10);
     fdActorShowEmoteById(ACTOR_MADRAS_ELDER, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     fdActorFaceDirection(ACTOR_MADRAS_ELDER, FACING_WEST, 0);
     fdScriptWait(20);
     // "Silence!"
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
-    syScriptCameraFollowActor(ACTOR_MADRAS_ELDER, 1);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
+    scScriptCameraFollowActor(ACTOR_MADRAS_ELDER, 1);
     fdCameraWaitForArrival();
     fdActorWalkToAndWait(ACTOR_MADRAS_ELDER, 488, 808);
     fdActorFaceDirection(ACTOR_FIRST_MADRAN_SOLDIER, FACING_EAST, 0);
@@ -1009,7 +1009,7 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdCameraWaitForArrival();
     fdScriptWait(10);
     // "It seems Alhafra has felt the effects of the tidal wave as well..."
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
     fdCameraMoveTo(440, CAMERA_KEEP, 808, 1);
     fdCameraWaitForArrival();
     fdCameraSetSpeed(1);
@@ -1028,65 +1028,65 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorSetAnimationAndWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, ANIM_NOD);
     fdScriptWait(10);
     // "It looks like they suffered a good deal of damage..."
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAN_WAITING_FOR_THE_ELDER, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_MADRAS_ELDER, 2);
     fdScriptWait(20);
     fdActorFaceDirectionById(ACTOR_MADRAS_ELDER, FACING_EAST, 0);
     fdScriptWait(20);
     // "That would explain why Alhafra doesn't seem to have any boats for..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MADRAS_ELDER, 0, 10);
     fdActorShowEmoteById(ACTOR_WEARY_MADRAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "You know, just looking around, I get the impression they only had..."
-    syFieldScriptShowMessageThenWait(ACTOR_WEARY_MADRAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WEARY_MADRAN, 0, 10);
     fdActorFaceDirection(ACTOR_MADRAS_ELDER, FACING_WEST, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_MADRAS_ELDER, ANIM_NOD);
     fdScriptWait(10);
     // "So if you really needed a boat, the only way to get one would be to..."
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_MADRAS_MAYOR, 2);
     fdScriptWait(10);
     // "...Which means the pirates must still be here, trying to get a boat!"
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
     fdActorFaceDirection(ACTOR_FIRST_MADRAN_SOLDIER, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirectionById(ACTOR_SECOND_MADRAN_SOLDIER, FACING_NORTHEAST, 0);
     fdScriptWait(30);
     scFieldActorJump(ACTOR_FIRST_MADRAN_SOLDIER, 6, 15);
     scFieldActorJump(ACTOR_FIRST_MADRAN_SOLDIER, 6, 23);
     // "So, you think we've actually caught up with Briggs?"
-    syFieldScriptShowMessageThenWait(ACTOR_FIRST_MADRAN_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_FIRST_MADRAN_SOLDIER, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_SECOND_MADRAN_SOLDIER, ANIM_NOD);
     fdScriptWait(10);
     // "No doubt about it!"
-    syFieldScriptShowMessageThenWait(ACTOR_SECOND_MADRAN_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SECOND_MADRAN_SOLDIER, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_MADRAS_ELDER, 2);
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_FIRST_MADRAN_SOLDIER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SECOND_MADRAN_SOLDIER, FACING_SOUTHEAST, 0);
     // "That's why I want to meet the mayor of Alhafra before the Champa..."
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAS_ELDER, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_MADRAS_MAYOR, ANIM_NOD);
     fdScriptWait(10);
     // "Oh yeah... I get it now. In that case, let's go see Alhafra's mayor..."
-    syFieldScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
     fdActorSetPos(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 408, 696);
     fdActorWalkToAndWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 408, 760);
     fdActorWalkToAndWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 448, 792);
     fdActorWalkToAndWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 448, 808);
     fdActorWalkByAndWait(ACTOR_MADRAS_MAYOR, 8, 0);
     // "Um... Say, excuse me..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
     fdActorShowEmoteById(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdActorFaceDirection(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, FACING_WEST, 0);
     fdScriptWait(20);
     fdActorShowEmoteById(ACTOR_MADRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Where would we find the mayor of Alhafra?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_MAYOR, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 2);
     fdScriptWait(10);
     FieldStateWork->fastForward = 0;
     // "Uh... The mayor?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_MADRAS_MAYOR, ANIM_NOD);
     fdScriptWait(20);
     fdActorSetSpeed(ACTOR_MADRAS_ELDER, 0.5);
@@ -1097,7 +1097,7 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdActorSetSpeed(ACTOR_WEARY_MADRAN, 0.5);
     fdActorSetSpeed(ACTOR_SILENT_MADRAN, 0.5);
     fdActorSetSpeed(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 0.5);
-    syScriptCameraFollowActor(ACTOR_MADRAS_MAYOR, 1);
+    scScriptCameraFollowActor(ACTOR_MADRAS_MAYOR, 1);
     fdCameraWaitForArrival();
     if (metatileBehavior == METATILE_BEHAVIOR_MADRANS_ARRIVE_BESIDE_FELIX)
     {
@@ -1179,7 +1179,7 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
     fdCameraMoveTo(248, CAMERA_KEEP, 664, 1);
     fdCameraWaitForArrival();
     // "Just keep going down this road. It's the last house. You can't miss it."
-    syFieldScriptShowMessageThenWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, 0, 10);
     fdActorFaceDirectionById(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAN_GIVING_DIRECTIONS, ANIM_NOD);
@@ -1243,28 +1243,28 @@ void scAlhafraPirateSeesMadrasMayor(Sint32 how)
 {
     fdScriptSetFlag(FLAG_PIRATE_LEFT);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraOooThisAintGood);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraOooThisAintGood);
     if (how == PIRATE_READ_BY_MIND_READ)
     {
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 168, 736);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     }
     fdActorShowEmote(ACTOR_PIRATE, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Ooo... This ain't good!"
-    syFieldScriptShowMessageThenWait(ACTOR_PIRATE, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIRATE, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_PIRATE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "That guy looked like the mayor of Madra..."
-    syFieldScriptShowMessageThenWait(ACTOR_PIRATE, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIRATE, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_PIRATE, ANIM_SHAKE_HEAD);
     // "He must have come here looking for Briggs."
-    syFieldScriptShowMessageThenWait(ACTOR_PIRATE, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIRATE, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_PIRATE, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I'd better go tell the others!"
-    syFieldScriptShowMessageThenWait(ACTOR_PIRATE, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIRATE, 0, 10);
     if (how == PIRATE_READ_BY_MIND_READ)
     {
         fdActorWalkByAndWaitById(ACTOR_PIRATE, -8, 0);

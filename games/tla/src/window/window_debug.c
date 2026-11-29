@@ -263,13 +263,13 @@ UNUSED Sint32 mnDebugMenuRun(Sint32 index)
 // The warp menu's presets, named for their rows of DebugWarpPresets: each sets the flags and items
 // of a point in the story and sends the party to one room.
 
-// Preset 0, "Jupiter": Felix holds the Red Key and the Blue Key. To the Jupiter Lighthouse's room
-// of locked doors, at its entrance 4 (216x408 on the map), in sight of a red door.
+// Preset 0, "Jupiter": Felix holds the Red Key and the Blue Key. To Jupiter Lighthouse's locked
+// doors room, at its entrance 4 (216x408 on the map), in sight of a red door.
 void mnDebugWarpJupiter(void)
 {
     gmInventoryAddItemStub(FELIX, ITEM_RED_KEY);
     gmInventoryAddItemStub(FELIX, ITEM_BLUE_KEY);
-    fdScriptSetDestinationStub(SCENE_JUPITER_LIGHTHOUSE_ROOM_LOCKED_DOORS, 4);
+    fdScriptSetDestinationStub(SCENE_JUPITER_LIGHTHOUSE_LOCKED_DOORS, 4);
 }
 
 // Preset 1, "Arafura2": Briggs caught and the mayor at the ship, Alhafra's mast still blocking it;
@@ -680,14 +680,14 @@ UNUSED Sint32 mnDebugShortcutRun(void)
             }
         }
         pp                      = DEBUG_SHORTCUT_PP;
-        syUnitGet(FELIX)->pp    = pp;
-        syUnitGet(JENNA)->pp    = pp;
-        syUnitGet(SHEBA)->pp    = pp;
-        syUnitGet(PIERS)->pp    = pp;
-        syUnitGet(FELIX)->ppMax = pp;
-        syUnitGet(JENNA)->ppMax = pp;
-        syUnitGet(SHEBA)->ppMax = pp;
-        syUnitGet(PIERS)->ppMax = pp;
+        gmUnitGet(FELIX)->pp    = pp;
+        gmUnitGet(JENNA)->pp    = pp;
+        gmUnitGet(SHEBA)->pp    = pp;
+        gmUnitGet(PIERS)->pp    = pp;
+        gmUnitGet(FELIX)->ppMax = pp;
+        gmUnitGet(JENNA)->ppMax = pp;
+        gmUnitGet(SHEBA)->ppMax = pp;
+        gmUnitGet(PIERS)->ppMax = pp;
     }
     return result;
 }

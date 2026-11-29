@@ -8,37 +8,36 @@
 // Daedalus's second strike, Trident, Cruel Ruin and Meteor Blow.
 typedef enum SUMMON_EFFECT_ID
 {
-    SUMMON_EFFECT_NONE,        // runs Meteor's effect
-    SUMMON_EFFECT_RAMSES,      // btEffectRunRamses (ramses.c)
-    SUMMON_EFFECT_NEREID,      // btEffectRunNereid (nereid.c)
-    SUMMON_EFFECT_KIRIN,       // btEffectRunKirin (kirin.c)
-    SUMMON_EFFECT_ATALANTA,    // btEffectRunAtalanta (atalanta.c)
-    SUMMON_EFFECT_CYBELE,      // btEffectRunCybele (cybele.c)
-    SUMMON_EFFECT_NEPTUNE,     // btEffectRunNeptune (neptune.c)
-    SUMMON_EFFECT_TIAMAT,      // btEffectRunTiamat (procne.c)
-    SUMMON_EFFECT_PROCNE,      // btEffectRunProcne (procne.c)
-    SUMMON_EFFECT_JUDGMENT,    // btEffectRunJudgment (judgment.c)
-    SUMMON_EFFECT_BOREAS,      // btEffectRunBoreas (boreas.c)
-    SUMMON_EFFECT_METEOR,      // btEffectRunMeteor (particle_streams.c)
-    SUMMON_EFFECT_THOR,        // btEffectRunThor (thor.c)
-    SUMMON_EFFECT_ZAGAN,       // btEffectRunZagan (djinn_heal.c)
-    SUMMON_EFFECT_MEGAERA,     // btEffectRunMegaera (thunder_mine.c)
-    SUMMON_EFFECT_FLORA,       // btEffectRunFlora (flora.c)
-    SUMMON_EFFECT_MOLOCH,      // btEffectRunMoloch (moloch.c)
-    SUMMON_EFFECT_ULYSSES,     // btEffectRunUlysses (spider_web.c)
-    SUMMON_EFFECT_HAURES,      // btEffectRunHaures (haures.c)
-    SUMMON_EFFECT_ECLIPSE,     // btEffectRunEclipse (canvas.c)
-    SUMMON_EFFECT_COATLICUE,   // btEffectRunCoatlicue (vengeance.c)
-    SUMMON_EFFECT_DAEDALUS,    // btEffectRunDaedalus (daedalus.c)
-    SUMMON_EFFECT_AZUL,        // btEffectRunAzul (azul.c)
-    SUMMON_EFFECT_CATASTROPHE, // btEffectRunCatastrophe (catastrophe.c)
-    SUMMON_EFFECT_CHARON,      // btEffectRunCharon (charon.c)
-    SUMMON_EFFECT_IRIS,        // btEffectRunIris (moloch.c)
-    // btEffectRunDaedalusStrike (daedalus.c)
-    SUMMON_EFFECT_DAEDALUS_STRIKE,
-    SUMMON_EFFECT_TRIDENT,    // btEffectRunTrident (trident.c)
-    SUMMON_EFFECT_CRUEL_RUIN, // btEffectRunCruelRuin (cruel_ruin.c)
-    SUMMON_EFFECT_METEOR_BLOW // btEffectRunMeteorBlow (meteor_blow.c)
+    SUMMON_EFFECT_NONE,            // runs Meteor's effect
+    SUMMON_EFFECT_RAMSES,          // btEffectRunRamses (ramses.c)
+    SUMMON_EFFECT_NEREID,          // btEffectRunNereid (nereid.c)
+    SUMMON_EFFECT_KIRIN,           // btEffectRunKirin (kirin.c)
+    SUMMON_EFFECT_ATALANTA,        // btEffectRunAtalanta (atalanta.c)
+    SUMMON_EFFECT_CYBELE,          // btEffectRunCybele (cybele.c)
+    SUMMON_EFFECT_NEPTUNE,         // btEffectRunNeptune (neptune.c)
+    SUMMON_EFFECT_TIAMAT,          // btEffectRunTiamat (procne.c)
+    SUMMON_EFFECT_PROCNE,          // btEffectRunProcne (procne.c)
+    SUMMON_EFFECT_JUDGMENT,        // btEffectRunJudgment (judgment.c)
+    SUMMON_EFFECT_BOREAS,          // btEffectRunBoreas (boreas.c)
+    SUMMON_EFFECT_METEOR,          // btEffectRunMeteor (particle_streams.c)
+    SUMMON_EFFECT_THOR,            // btEffectRunThor (thor.c)
+    SUMMON_EFFECT_ZAGAN,           // btEffectRunZagan (djinn_heal.c)
+    SUMMON_EFFECT_MEGAERA,         // btEffectRunMegaera (thunder_mine.c)
+    SUMMON_EFFECT_FLORA,           // btEffectRunFlora (flora.c)
+    SUMMON_EFFECT_MOLOCH,          // btEffectRunMoloch (moloch.c)
+    SUMMON_EFFECT_ULYSSES,         // btEffectRunUlysses (spider_web.c)
+    SUMMON_EFFECT_HAURES,          // btEffectRunHaures (haures.c)
+    SUMMON_EFFECT_ECLIPSE,         // btEffectRunEclipse (canvas.c)
+    SUMMON_EFFECT_COATLICUE,       // btEffectRunCoatlicue (vengeance.c)
+    SUMMON_EFFECT_DAEDALUS,        // btEffectRunDaedalus (daedalus.c)
+    SUMMON_EFFECT_AZUL,            // btEffectRunAzul (azul.c)
+    SUMMON_EFFECT_CATASTROPHE,     // btEffectRunCatastrophe (catastrophe.c)
+    SUMMON_EFFECT_CHARON,          // btEffectRunCharon (charon.c)
+    SUMMON_EFFECT_IRIS,            // btEffectRunIris (moloch.c)
+    SUMMON_EFFECT_DAEDALUS_STRIKE, // btEffectRunDaedalusStrike (daedalus.c)
+    SUMMON_EFFECT_TRIDENT,         // btEffectRunTrident (trident.c)
+    SUMMON_EFFECT_CRUEL_RUIN,      // btEffectRunCruelRuin (cruel_ruin.c)
+    SUMMON_EFFECT_METEOR_BLOW      // btEffectRunMeteorBlow (meteor_blow.c)
 } SUMMON_EFFECT_ID;
 
 // Effect kinds: the kind an ability's AbilityBattleEffects row selects for btEffectRunFromTable, by
@@ -48,7 +47,8 @@ typedef enum SUMMON_EFFECT_ID
 // number of btEffectRunByIdRange's own.
 typedef enum BATTLE_EFFECT_ID
 {
-    BATTLE_EFFECT_NONE                    = 0, // no effect
+    // No effect.
+    BATTLE_EFFECT_NONE                    = 0,
     BATTLE_EFFECT_QUAKE                   = 1,
     BATTLE_EFFECT_SPIRE                   = 2,
     BATTLE_EFFECT_GAIA                    = 3,
@@ -82,8 +82,10 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_WEAKEN                  = 31,
     BATTLE_EFFECT_TAINT                   = 32,
     BATTLE_EFFECT_DELUDE                  = 33,
-    BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS = 34, // no ability uses it
-    BATTLE_EFFECT_UNUSED_HEARTRENDER      = 35, // no ability uses it
+    // No ability uses it.
+    BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS = 34,
+    // No ability uses it.
+    BATTLE_EFFECT_UNUSED_HEARTRENDER      = 35,
     BATTLE_EFFECT_PARALYZE                = 36,
     BATTLE_EFFECT_SLEEP                   = 37,
     BATTLE_EFFECT_BIND                    = 38,
@@ -92,10 +94,14 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_CURSE                   = 41,
     BATTLE_EFFECT_DRAIN                   = 42,
     BATTLE_EFFECT_BREAK                   = 43,
-    BATTLE_EFFECT_REGENERATE              = 44, // played by btEffectRunWish
-    BATTLE_EFFECT_REFLECT                 = 45, // played by btEffectRunWish
-    BATTLE_EFFECT_UNUSED_IMPACT           = 46, // no ability uses it
-    BATTLE_EFFECT_UNUSED_IMPAIR           = 47, // no ability uses it
+    // Played by btEffectRunWish.
+    BATTLE_EFFECT_REGENERATE              = 44,
+    // Played by btEffectRunWish.
+    BATTLE_EFFECT_REFLECT                 = 45,
+    // No ability uses it.
+    BATTLE_EFFECT_UNUSED_IMPACT           = 46,
+    // No ability uses it.
+    BATTLE_EFFECT_UNUSED_IMPAIR           = 47,
     BATTLE_EFFECT_DRAGON_CLOUD            = 49,
     BATTLE_EFFECT_DEMON_NIGHT             = 50,
     BATTLE_EFFECT_HELM_SPLITTER           = 51,
@@ -114,7 +120,8 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_DEMON_FIRE              = 64,
     BATTLE_EFFECT_VORPAL_SLASH            = 65,
     BATTLE_EFFECT_DROWN                   = 66,
-    BATTLE_EFFECT_UNUSED_TRIANGLE_STRIKE  = 67, // no ability uses it
+    // No ability uses it.
+    BATTLE_EFFECT_UNUSED_TRIANGLE_STRIKE  = 67,
     BATTLE_EFFECT_ASTRAL_BLAST            = 68,
     BATTLE_EFFECT_HEARTBREAK              = 69,
     BATTLE_EFFECT_AURA                    = 71,
@@ -174,31 +181,40 @@ typedef enum BATTLE_EFFECT_ID
     // Aurora Field, which btStagingPlanAuroraField plans.
     BATTLE_EFFECT_REVERSE_STAR            = 182,
     BATTLE_EFFECT_GRANITE                 = 200,
-    BATTLE_EFFECT_QUARTZ                  = 201, // played by btEffectRunRevive
+    // Played by btEffectRunRevive.
+    BATTLE_EFFECT_QUARTZ                  = 201,
     BATTLE_EFFECT_VINE                    = 202,
     BATTLE_EFFECT_GROUND                  = 203,
-    BATTLE_EFFECT_FIZZ                    = 204, // played by btEffectRunPly
+    // Played by btEffectRunPly.
+    BATTLE_EFFECT_FIZZ                    = 204,
     BATTLE_EFFECT_SLEET                   = 205,
-    BATTLE_EFFECT_SPRITZ                  = 206, // played by btEffectRunWish
+    // Played by btEffectRunWish.
+    BATTLE_EFFECT_SPRITZ                  = 206,
     BATTLE_EFFECT_HAIL                    = 207,
     BATTLE_EFFECT_TONIC                   = 208,
     BATTLE_EFFECT_DEW                     = 209,
-    BATTLE_EFFECT_FORGE                   = 210, // played by btEffectRunImpact
-    BATTLE_EFFECT_CORONA                  = 211, // played by btEffectRunGuard
+    // Played by btEffectRunImpact.
+    BATTLE_EFFECT_FORGE                   = 210,
+    // Played by btEffectRunGuard.
+    BATTLE_EFFECT_CORONA                  = 211,
     BATTLE_EFFECT_PSY_CRYSTAL             = 212,
     BATTLE_EFFECT_FLASH                   = 213,
     BATTLE_EFFECT_TORCH                   = 214,
-    BATTLE_EFFECT_BREEZE                  = 215, // played by btEffectRunWard
+    // Played by btEffectRunWard.
+    BATTLE_EFFECT_BREEZE                  = 215,
     BATTLE_EFFECT_ZEPHYR                  = 216,
     BATTLE_EFFECT_KITE                    = 217,
-    BATTLE_EFFECT_LUFF                    = 218, // played by btEffectRunBind
+    // Played by btEffectRunBind.
+    BATTLE_EFFECT_LUFF                    = 218,
     BATTLE_EFFECT_GUST                    = 219,
     BATTLE_EFFECT_IRON                    = 220,
     BATTLE_EFFECT_STEAM                   = 221,
     BATTLE_EFFECT_SHADE                   = 222,
-    BATTLE_EFFECT_KINDLE                  = 223, // played by btEffectRunImpact
+    // Played by btEffectRunImpact.
+    BATTLE_EFFECT_KINDLE                  = 223,
     BATTLE_EFFECT_COAL                    = 224,
-    BATTLE_EFFECT_FLOWER                  = 225, // played by btEffectRunCure
+    // Played by btEffectRunCure.
+    BATTLE_EFFECT_FLOWER                  = 225,
     BATTLE_EFFECT_SALT                    = 226,
     BATTLE_EFFECT_SPRING                  = 227,
     BATTLE_EFFECT_BREATH                  = 228,
@@ -244,7 +260,8 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_WING_FLUTTER            = 307,
     BATTLE_EFFECT_RUMBLE                  = 308,
     BATTLE_EFFECT_BONE_CHILLER            = 309,
-    BATTLE_EFFECT_RAPID_SMASH             = 310, // played by btEffectRunGust
+    // Played by btEffectRunGust.
+    BATTLE_EFFECT_RAPID_SMASH             = 310,
     BATTLE_EFFECT_BONE_CHARGE             = 311,
     BATTLE_EFFECT_MYSTIC_FLAME            = 312,
     BATTLE_EFFECT_NUMBING_STING           = 313,
@@ -257,13 +274,15 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_UNDEAD_SWORD            = 320,
     BATTLE_EFFECT_RANSACK                 = 321,
     BATTLE_EFFECT_STICKY_POISON           = 322,
-    BATTLE_EFFECT_POISON_FANG             = 323, // played by btEffectRunPoisonousBite
+    // Played by btEffectRunPoisonousBite.
+    BATTLE_EFFECT_POISON_FANG             = 323,
     BATTLE_EFFECT_ELECTRIC_BITE           = 324,
     BATTLE_EFFECT_POISON_TAIL             = 325,
     BATTLE_EFFECT_ONSLAUGHT               = 326,
     BATTLE_EFFECT_VAMPIRIC_FANG           = 327,
     BATTLE_EFFECT_BACTERIA_RUSH           = 328,
-    BATTLE_EFFECT_SWIFT_STRIKE            = 329, // played by btEffectRunFlyingAttack
+    // Played by btEffectRunFlyingAttack.
+    BATTLE_EFFECT_SWIFT_STRIKE            = 329,
     BATTLE_EFFECT_ROTTEN_BLOOD            = 330,
     BATTLE_EFFECT_DOUBLE_FANG             = 332,
     BATTLE_EFFECT_MORTAL_BLOW             = 333,
@@ -274,19 +293,24 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_DYNAMITE                = 338,
     BATTLE_EFFECT_HEADBUTT                = 339,
     BATTLE_EFFECT_POISON_INK              = 340,
-    BATTLE_EFFECT_COUNTERSTRIKE           = 342, // played by btEffectRunBearClaw
-    BATTLE_EFFECT_MAD_DASH                = 343, // played by btEffectRunRansack
+    // Played by btEffectRunBearClaw.
+    BATTLE_EFFECT_COUNTERSTRIKE           = 342,
+    // Played by btEffectRunRansack.
+    BATTLE_EFFECT_MAD_DASH                = 343,
     BATTLE_EFFECT_SOOTHING_STAR           = 344,
     BATTLE_EFFECT_SPIDER_WEB              = 345,
-    BATTLE_EFFECT_HEARTRENDER             = 346, // played by btEffectRunHeartrender
+    // Played by btEffectRunHeartrender.
+    BATTLE_EFFECT_HEARTRENDER             = 346,
     BATTLE_EFFECT_MAD_SPATTER             = 347,
     BATTLE_EFFECT_SPASM                   = 348,
     BATTLE_EFFECT_SLEEP_STAR              = 349,
     BATTLE_EFFECT_DECOMPOSE               = 350,
     BATTLE_EFFECT_HAUNTING                = 351,
-    BATTLE_EFFECT_WORMS                   = 352, // played by btEffectRunCure
+    // Played by btEffectRunCure.
+    BATTLE_EFFECT_WORMS                   = 352,
     BATTLE_EFFECT_BERSERK                 = 353,
-    BATTLE_EFFECT_LUCID_PROPHECY          = 354, // played by btEffectRunCurse
+    // Played by btEffectRunCurse.
+    BATTLE_EFFECT_LUCID_PROPHECY          = 354,
     BATTLE_EFFECT_SMOKE_BOMB              = 380,
     BATTLE_EFFECT_WING_STROKE             = 381,
     BATTLE_EFFECT_POISON_BEAT             = 382,
@@ -323,7 +347,8 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_GRAVEL_BLOW             = 413,
     BATTLE_EFFECT_BLAST_BREATH            = 414,
     BATTLE_EFFECT_DARKSOL_GASP            = 415,
-    BATTLE_EFFECT_FLAME_BREATH            = 416, // played by btEffectRunFireBreath
+    // Played by btEffectRunFireBreath.
+    BATTLE_EFFECT_FLAME_BREATH            = 416,
     BATTLE_EFFECT_MANEATER                = 421,
     BATTLE_EFFECT_UR_FLASH                = 422,
     BATTLE_EFFECT_CRUSHER_GRIP            = 423,
@@ -332,7 +357,8 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_TRIPLE_CHOMP            = 426,
     BATTLE_EFFECT_DOUBLESTEP              = 427,
     BATTLE_EFFECT_POISON_GEL              = 428,
-    BATTLE_EFFECT_MUCOUS_GEL              = 429, // played by btEffectRunDelude
+    // Played by btEffectRunDelude.
+    BATTLE_EFFECT_MUCOUS_GEL              = 429,
     BATTLE_EFFECT_RISING_VENOM            = 430,
     BATTLE_EFFECT_SACK                    = 431,
     BATTLE_EFFECT_FIRE_DANCE_UNLEASH      = 432,
@@ -341,8 +367,10 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_CAGE                    = 435,
     BATTLE_EFFECT_PHOENIX                 = 436,
     BATTLE_EFFECT_HUMAN_HUNT              = 437,
-    BATTLE_EFFECT_UNUSED_HEAVY_BITE       = 438, // no ability uses it
-    BATTLE_EFFECT_UNUSED_FLASH_BITE       = 439, // no ability uses it
+    // No ability uses it.
+    BATTLE_EFFECT_UNUSED_HEAVY_BITE       = 438,
+    // No ability uses it.
+    BATTLE_EFFECT_UNUSED_FLASH_BITE       = 439,
     // ABILITY_POISON_STING, played by btEffectRunPoisonTail.
     BATTLE_EFFECT_POISON_STING_TAIL       = 440,
     BATTLE_EFFECT_KILL_STING              = 441,
@@ -360,7 +388,8 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_FORMIC_ACID             = 453,
     BATTLE_EFFECT_CLAW_ATTACK             = 454,
     BATTLE_EFFECT_BEAT_DANCE              = 455,
-    BATTLE_EFFECT_UNUSED_SPARK_BITE       = 456, // no ability uses it
+    // No ability uses it.
+    BATTLE_EFFECT_UNUSED_SPARK_BITE       = 456,
     BATTLE_EFFECT_LIVING_ARMOR            = 457,
     BATTLE_EFFECT_HEAT_STUN               = 458,
     BATTLE_EFFECT_EARTH_FORCE             = 459,
@@ -376,7 +405,8 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_STRONG_HIT              = 469,
     BATTLE_EFFECT_CHILL_BREATH            = 470,
     BATTLE_EFFECT_STORM_BREATH_STRONG     = 471,
-    BATTLE_EFFECT_COUNT                   = 472 // one more than the last kind
+    // One more than the last kind.
+    BATTLE_EFFECT_COUNT                   = 472
 } BATTLE_EFFECT_ID;
 
 #endif

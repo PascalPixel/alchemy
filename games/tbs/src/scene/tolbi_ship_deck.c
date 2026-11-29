@@ -71,7 +71,7 @@
 #include "debug/debug.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/squash_and_stretch.h"
 #include "scene/tolbi_ship.h"
@@ -363,11 +363,10 @@ static Sint32 scTolbiShipDeckShowSprite(ACTOR *a)
 // each move is started one tick passes before the arrival is tested.
 typedef enum TOLBI_SHIP_DECK_DIVE_STEP
 {
-    DIVE_STEP_HOVERING, // drifting and bobbing on its side
-    DIVE_STEP_DIVE,     // sets off at the warrior
+    DIVE_STEP_HOVERING,  // drifting and bobbing on its side
+    DIVE_STEP_DIVE,      // sets off at the warrior
     DIVE_STEP_DIVE_STARTED,
-    // on arriving it cries, and the warrior turns and jumps
-    DIVE_STEP_DIVING,
+    DIVE_STEP_DIVING,    // on arriving it cries, and the warrior turns and jumps
     DIVE_STEP_WARRIOR_JUMPED,
     DIVE_STEP_RETURN,    // sets off back to its side
     DIVE_STEP_RETURN_STARTED,
@@ -394,7 +393,7 @@ typedef enum TOLBI_SHIP_DECK_DIVE_STEP
                 case DIVE_STEP_DIVE:                                                               \
                     actor->speedLimit   = toFIXED(4);                                              \
                     actor->acceleration = toFIXED(2);                                              \
-                    syFieldActorSetMoveTarget(actor, diveX, 20, diveZ);                            \
+                    scFieldActorSetMoveTarget(actor, diveX, 20, diveZ);                            \
                     actor->sceneCount++;                                                           \
                     break;                                                                         \
                 case DIVE_STEP_DIVE_STARTED: actor->sceneCount++; break;                           \
@@ -422,9 +421,9 @@ typedef enum TOLBI_SHIP_DECK_DIVE_STEP
                 case DIVE_STEP_WARRIOR_JUMPED: actor->sceneCount++; break;                         \
                 case DIVE_STEP_RETURN:                                                             \
                     if (actor->sceneByte != 0)                                                     \
-                        syFieldActorSetMoveTarget(actor, eastX, 0, eastZ);                         \
+                        scFieldActorSetMoveTarget(actor, eastX, 0, eastZ);                         \
                     else                                                                           \
-                        syFieldActorSetMoveTarget(actor, westX, 0, westZ);                         \
+                        scFieldActorSetMoveTarget(actor, westX, 0, westZ);                         \
                     actor->sceneCount++;                                                           \
                     break;                                                                         \
                 case DIVE_STEP_RETURN_STARTED: actor->sceneCount++; break;                         \
@@ -587,7 +586,7 @@ typedef enum TOLBI_SHIP_DECK_LEAP_STEP
                 actor->velocityY    = toFIXED(4);                                                  \
                 actor->speedLimit   = toFIXED(4);                                                  \
                 actor->acceleration = toFIXED(2);                                                  \
-                syFieldActorSetMoveTarget(actor, atX, 0, atZ);                                     \
+                scFieldActorSetMoveTarget(actor, atX, 0, atZ);                                     \
                 actor->timer++;                                                                    \
                 break;                                                                             \
             case LEAP_STEP_LEAP_STARTED: actor->timer++; break;                                    \
@@ -624,11 +623,11 @@ typedef enum TOLBI_SHIP_DECK_LEAP_STEP
                 actor->acceleration = toFIXED(1);                                                  \
                 if (actor->sceneByte != 0)                                                         \
                 {                                                                                  \
-                    syFieldActorSetMoveTarget(actor, setX, 0, setZ);                               \
+                    scFieldActorSetMoveTarget(actor, setX, 0, setZ);                               \
                 }                                                                                  \
                 else                                                                               \
                 {                                                                                  \
-                    syFieldActorSetMoveTarget(actor, clearX, 0, clearZ);                           \
+                    scFieldActorSetMoveTarget(actor, clearX, 0, clearZ);                           \
                 }                                                                                  \
                 break;                                                                             \
             case LEAP_STEP_HOP_STARTED: actor->timer++; break;                                     \

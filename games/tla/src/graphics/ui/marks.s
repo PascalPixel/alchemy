@@ -19,12 +19,6 @@ IconItemFrame:
 IconMarkPointers:
 	.4byte IconMarkEquip, IconMarkCross, IconMarkCursed
 IconMarkEquip:
-	.ifdef TBS_EDITION_DE
-	.incbin "games/tla/src/graphics/ui/marks/equip_de.icon4"
-	.else
-	.ifdef TBS_EDITION_IT
-	.incbin "games/tla/src/graphics/ui/marks/equip_de.icon4"
-	.else
 	.ifdef TLA_EDITION_DE
 	.incbin "games/tla/src/graphics/ui/marks/equip_de.icon4"
 	.else
@@ -32,8 +26,6 @@ IconMarkEquip:
 	.incbin "games/tla/src/graphics/ui/marks/equip_de.icon4"
 	.else
 	.incbin "games/tla/src/graphics/ui/marks/equip.icon4"
-	.endif
-	.endif
 	.endif
 	.endif
 IconMarkCross:

@@ -582,7 +582,8 @@ typedef enum STUMP_ANIMATION
     // Sinks until only its cut top shows, level with the ground or the water, which leaves it
     // afloat in Gondowan Cave's river.
     STUMP_ANIMATION_SINK   = 2,
-    STUMP_ANIMATION_SPLASH = 3 // drops into water with a splash
+    // Drops into water with a splash.
+    STUMP_ANIMATION_SPLASH = 3
 } STUMP_ANIMATION;
 
 // SPRITE_SPROUT's animations (sprout.tsv): grown into a vine, growing under Growth, and standing
@@ -639,9 +640,11 @@ typedef enum LOG_ANIMATION
     LOG_ANIMATION_AT_REST   = 1,
     // Pictures 10 to 13 in turn, rolling over toward the east, as a shove east or south rolls it.
     LOG_ANIMATION_ROLL_EAST = 2,
-    LOG_ANIMATION_ROLL_WEST = 3, // rolling over toward the west
-    LOG_ANIMATION_FLOAT     = 4, // bobbing in the water
-                             // Drops into the water with a ring of spray, then LOG_ANIMATION_FLOAT.
+    // Rolling over toward the west.
+    LOG_ANIMATION_ROLL_WEST = 3,
+    // Bobbing in the water.
+    LOG_ANIMATION_FLOAT     = 4,
+    // Drops into the water with a ring of spray, then LOG_ANIMATION_FLOAT.
     LOG_ANIMATION_DROP_IN   = 8
 } LOG_ANIMATION;
 
@@ -650,7 +653,8 @@ typedef enum LOG_ANIMATION
 // Crossbone Isle Cave.
 typedef enum FLOATING_LOG_ANIMATION
 {
-    FLOATING_LOG_ANIMATION_FLOAT              = 1, // bobbing on the water
+    // Bobbing on the water.
+    FLOATING_LOG_ANIMATION_FLOAT              = 1,
     // A dip under the leader's step, then FLOATING_LOG_ANIMATION_FLOAT.
     FLOATING_LOG_ANIMATION_SETTLE             = 2,
     // Rolling over as it rides east or south.
@@ -663,8 +667,7 @@ typedef enum FLOATING_LOG_ANIMATION
 typedef enum SPLASH_ANIMATION
 {
     SPLASH_ANIMATION_BURST = 1, // one burst of spray, then nothing
-    // Spray churning for about 120 ticks, then dying away to nothing.
-    SPLASH_ANIMATION_CHURN = 2
+    SPLASH_ANIMATION_CHURN = 2  // Spray churning for about 120 ticks, then dying away to nothing
 } SPLASH_ANIMATION;
 
 // The face animations of SPRITE_TRET and SPRITE_TRET_RAISED (tret.tsv): his gentle face, then his
@@ -697,7 +700,8 @@ typedef enum LAUREL_FACE_ANIMATION
 // SPRITE_CHEST's animations (chest.tsv).
 typedef enum CHEST_ANIMATION
 {
-    CHEST_ANIMATION_OPEN_EMPTY       = 2, // the lid up over an empty chest, held
+    // The lid up over an empty chest, held.
+    CHEST_ANIMATION_OPEN_EMPTY       = 2,
     // The lid lifting on treasure, then open over it as it glints.
     CHEST_ANIMATION_OPEN_ON_TREASURE = 4,
     // The lid lifted on the treasure for six ticks, then shut again (the sprite's animation 1,
@@ -708,39 +712,34 @@ typedef enum CHEST_ANIMATION
 // SPRITE_SHEBA's animations beyond ACTOR_ANIMATION (sheba.tsv).
 typedef enum SHEBA_ANIMATION
 {
-    // Hanging from a ledge by one hand, seen from the side.
-    SHEBA_ANIMATION_HANG_ONE_HAND = 5,
+    SHEBA_ANIMATION_HANG_ONE_HAND = 5, // hanging from a ledge by one hand, from the side
     SHEBA_ANIMATION_HANG          = 6, // hanging by both hands, seen from behind
-                              // Her grip slipping for a moment, then SHEBA_ANIMATION_HANG again.
-    SHEBA_ANIMATION_SLIP          = 7,
-    SHEBA_ANIMATION_LIE           = 8 // lying on her back
+    SHEBA_ANIMATION_SLIP          = 7, // grip slipping briefly, then SHEBA_ANIMATION_HANG again
+    SHEBA_ANIMATION_LIE           = 8  // lying on her back
 } SHEBA_ANIMATION;
 
 // SPRITE_ISAAC_CHILD's animations beyond ACTOR_ANIMATION (isaac_child.tsv).
 typedef enum ISAAC_CHILD_ANIMATION
 {
     ISAAC_CHILD_ANIMATION_RECOIL = 17, // arms flung out
-    // Asleep, only his head on the pillow.
-    ISAAC_CHILD_ANIMATION_ASLEEP = 18,
-    ISAAC_CHILD_ANIMATION_GET_UP = 19 // sitting up, then jumping out of bed
+    ISAAC_CHILD_ANIMATION_ASLEEP = 18, // Asleep, only his head on the pillow
+    ISAAC_CHILD_ANIMATION_GET_UP = 19  // sitting up, then jumping out of bed
 } ISAAC_CHILD_ANIMATION;
 
-// SPRITE_DORA's animations beyond ACTOR_ANIMATION (dora.tsv).
+// SPRITE_DORA's animations beyond ACTOR_ANIMATION (dora.tsv); DORA_ANIMATION_HEAD_SWAYING
+// alternates DORA_ANIMATION_HEAD_TURNED and DORA_ANIMATION_HEAD_BOWED twice.
 typedef enum DORA_ANIMATION
 {
-    DORA_ANIMATION_CLIMB          = 5, // climbing a ladder, seen from behind
-    DORA_ANIMATION_CLIMB_OVER_TOP = 6, // stepping over the top of it
-    DORA_ANIMATION_HANDS_UP       = 7, // both hands raised
-    // Only her head and hands showing, as she peeks back out.
-    DORA_ANIMATION_PEEK           = 8,
+    DORA_ANIMATION_CLIMB          = 5,  // climbing a ladder, seen from behind
+    DORA_ANIMATION_CLIMB_OVER_TOP = 6,  // stepping over the top of it
+    DORA_ANIMATION_HANDS_UP       = 7,  // both hands raised
+    DORA_ANIMATION_PEEK           = 8,  // only her head and hands showing, peeking back out
     DORA_ANIMATION_RUN            = 9,  // in mid-stride
     DORA_ANIMATION_IN_BED         = 10, // lying down, ill
-    // Seen from behind, her head bowed and turned aside.
-    DORA_ANIMATION_HEAD_TURNED    = 11,
+    DORA_ANIMATION_HEAD_TURNED    = 11, // seen from behind, head bowed and turned aside
     DORA_ANIMATION_HEAD_BOWED     = 12, // seen from behind, her head bowed low
-    // DORA_ANIMATION_HEAD_TURNED and DORA_ANIMATION_HEAD_BOWED in turn, twice.
-    DORA_ANIMATION_HEAD_SWAYING   = 13,
-    DORA_ANIMATION_STRAIGHTEN     = 14 // straightening, still seen from behind
+    DORA_ANIMATION_HEAD_SWAYING   = 13, // HEAD_TURNED and HEAD_BOWED in turn, twice
+    DORA_ANIMATION_STRAIGHTEN     = 14  // straightening, still seen from behind
 } DORA_ANIMATION;
 
 // SPRITE_SATUROS's animations beyond ACTOR_ANIMATION (saturos.tsv).
@@ -748,9 +747,10 @@ typedef enum SATUROS_ANIMATION
 {
     // Standing, two pictures alternating at long intervals.
     SATUROS_ANIMATION_BREATHE = 8,
-    SATUROS_ANIMATION_LIE     = 9, // lying on his side
-                               // Falling into the lighthouse: upright, then half his height, then
-                               // only his top above the floor.
+    // Lying on his side.
+    SATUROS_ANIMATION_LIE     = 9,
+    // Falling into the lighthouse: upright, then half his height, then only his top above the
+    // floor.
     SATUROS_ANIMATION_TIP     = 10,
     SATUROS_ANIMATION_SLUMP   = 11,
     SATUROS_ANIMATION_SINK    = 12
@@ -768,11 +768,12 @@ typedef enum OLD_MAN_WITH_CANE_ANIMATION
 {
     // Lying in bed, only his head above the covers.
     OLD_MAN_WITH_CANE_ANIMATION_LIE_IN_BED = 5,
-    OLD_MAN_WITH_CANE_ANIMATION_SIT_UP =
-        7, // sitting up in bed
-           // Lying back down, then OLD_MAN_WITH_CANE_ANIMATION_LIE_IN_BED.
-    OLD_MAN_WITH_CANE_ANIMATION_LIE_BACK = 8,
-    OLD_MAN_WITH_CANE_ANIMATION_ROW      = 9 // pulling an oar from a seat
+    // Sitting up in bed.
+    OLD_MAN_WITH_CANE_ANIMATION_SIT_UP     = 7,
+    // Lying back down, then OLD_MAN_WITH_CANE_ANIMATION_LIE_IN_BED.
+    OLD_MAN_WITH_CANE_ANIMATION_LIE_BACK   = 8,
+    // Pulling an oar from a seat.
+    OLD_MAN_WITH_CANE_ANIMATION_ROW        = 9
 } OLD_MAN_WITH_CANE_ANIMATION;
 
 // SPRITE_YOUNG_MAN_WITH_BROWN_HAIR's animations beyond ACTOR_ANIMATION
@@ -798,10 +799,9 @@ typedef enum STRONGMAN_ANIMATION
 {
     STRONGMAN_ANIMATION_RUN                  = 5, // in mid-stride
     STRONGMAN_ANIMATION_SPRAWLED             = 6, // fallen back on the ground
-    // Propped up on one hand, the two facing opposite ways.
-    STRONGMAN_ANIMATION_PROPPED_UP           = 7,
-    STRONGMAN_ANIMATION_PROPPED_UP_OTHER_WAY = 8,
-    STRONGMAN_ANIMATION_SQUATS               = 9 // his knees bending, over and over
+    STRONGMAN_ANIMATION_PROPPED_UP           = 7, // propped up on one hand
+    STRONGMAN_ANIMATION_PROPPED_UP_OTHER_WAY = 8, // propped up on one hand, facing the other way
+    STRONGMAN_ANIMATION_SQUATS               = 9  // his knees bending, over and over
 } STRONGMAN_ANIMATION;
 
 // Each of SPRITE_GOLDEN_RINGS's arcs, the halves of a ring, is a 32x16 sprite: OBJ Shape 1,
@@ -833,7 +833,8 @@ typedef enum GOLDEN_RINGS_ANIMATION
 // dot (7).
 typedef enum PARTICLE_ANIMATION
 {
-    PARTICLE_ANIMATION_SHRINK           = 1, // shrinking to the dot and holding it
+    // Shrinking to the dot and holding it.
+    PARTICLE_ANIMATION_SHRINK           = 1,
     // Growing from the dot, then PARTICLE_ANIMATION_FLICKER.
     PARTICLE_ANIMATION_GROW_AND_FLICKER = 6,
     // Flickering between the two largest pictures, two ticks each: a light's sparkle.
@@ -845,15 +846,16 @@ typedef enum TORCH_ANIMATION
 {
     TORCH_ANIMATION_UNLIT  = 1, // a cold torch, its bowl grey with ash
     TORCH_ANIMATION_LIT    = 2, // a flame flickering in the bowl
-    // the flame dies in smoke, then TORCH_ANIMATION_UNLIT
-    TORCH_ANIMATION_GO_OUT = 3
+    TORCH_ANIMATION_GO_OUT = 3  // the flame dies in smoke, then TORCH_ANIMATION_UNLIT
 } TORCH_ANIMATION;
 
 // SPRITE_MOVE_HAND's animations (move_hand.tsv).
 typedef enum MOVE_HAND_ANIMATION
 {
-    MOVE_HAND_ANIMATION_OPEN   = 1, // open, its fingers spread
-    MOVE_HAND_ANIMATION_GRIP   = 3, // its fingers bent as if gripping
+    // Open, its fingers spread.
+    MOVE_HAND_ANIMATION_OPEN   = 1,
+    // Its fingers bent as if gripping.
+    MOVE_HAND_ANIMATION_GRIP   = 3,
     // MOVE_HAND_ANIMATION_OPEN and MOVE_HAND_ANIMATION_GRIP in turn, as it strains against what it
     // pushes.
     MOVE_HAND_ANIMATION_FLEX   = 4,

@@ -12,8 +12,10 @@ SHARED := $(addprefix $(OBJ)/shared/,shared.o files.o strings.o)
 COMPRESS := $(addprefix $(OBJ)/shared/,compress.o lz.o arena.o)
 ASSEMBLY := $(OBJ)/shared/assembly.o
 # libpng-config ships with libpng's development package on every system.
-PNG_CFLAGS = $(shell $(LIBPNG_CONFIG) --cflags 2>/dev/null)
-PNG_LIBS = $(shell $(LIBPNG_CONFIG) --ldflags 2>/dev/null)
+ifneq ($(MAKECMDGOALS),clean)
+PNG_CFLAGS := $(shell $(LIBPNG_CONFIG) --cflags 2>/dev/null)
+PNG_LIBS   := $(shell $(LIBPNG_CONFIG) --ldflags 2>/dev/null)
+endif
 SOURCES := $(wildcard tools/ags-*/*.c tools/shared/*.c tools/tests/*.c)
 OBJECTS := $(patsubst tools/%.c,$(OBJ)/%.o,$(SOURCES))
 
@@ -22,32 +24,24 @@ all: dependencies $(BINARIES)
 
 dependencies:
 	@command -v $(LIBPNG_CONFIG) >/dev/null || { echo 'Install the libpng development package (see README.md).' >&2; exit 1; }
-	@printf '%s\n' -xc -std=c11 $(PNG_CFLAGS) > tools/compile_flags.txt
+	@new=tools/compile_flags.txt.$$$$.new; printf '%s\n' -xc -std=c11 $(PNG_CFLAGS) > $$new && \
+	  { cmp -s $$new tools/compile_flags.txt && rm $$new || mv $$new tools/compile_flags.txt; }
 
 $(OBJECTS): | dependencies
 
+SIMPLE := deps list maps check header enums
+$(foreach name,$(SIMPLE),$(eval $(OUT)/ags-$(name): $(OBJ)/ags-$(name)/ags-$(name).o $(SHARED)))
 $(OUT)/ags-graphics: $(patsubst tools/%.c,$(OBJ)/%.o,$(wildcard tools/ags-graphics/*.c)) $(SHARED) $(COMPRESS) $(ASSEMBLY)
-	$(HOST_CC) $^ $(HOST_LDFLAGS) $(PNG_LIBS) -o $@
+$(OUT)/ags-graphics $(OUT)/test-tools: LDLIBS := $(PNG_LIBS)
 $(OUT)/ags-audio: $(OBJ)/ags-audio/ags-audio.o $(SHARED)
-	$(HOST_CC) $^ $(HOST_LDFLAGS) -lm -o $@
+$(OUT)/ags-audio: LDLIBS := -lm
 $(OUT)/ags-music: $(patsubst tools/%.c,$(OBJ)/%.o,$(wildcard tools/ags-music/*.c)) $(SHARED) $(ASSEMBLY)
-	$(HOST_CC) $^ $(HOST_LDFLAGS) -o $@
 $(OUT)/ags-text: $(patsubst tools/%.c,$(OBJ)/%.o,$(wildcard tools/ags-text/*.c)) $(SHARED) $(ASSEMBLY)
-	$(HOST_CC) $^ $(HOST_LDFLAGS) -o $@
-$(OUT)/ags-deps: $(OBJ)/ags-deps/ags-deps.o $(SHARED)
-	$(HOST_CC) $^ $(HOST_LDFLAGS) -o $@
-$(OUT)/ags-list: $(OBJ)/ags-list/ags-list.o
-	$(HOST_CC) $^ $(HOST_LDFLAGS) -o $@
-$(OUT)/ags-maps: $(OBJ)/ags-maps/ags-maps.o
-	$(HOST_CC) $^ $(HOST_LDFLAGS) -o $@
-$(OUT)/ags-check: $(OBJ)/ags-check/ags-check.o
-	$(HOST_CC) $^ $(HOST_LDFLAGS) -o $@
-$(OUT)/ags-overlays:$(OBJ)/ags-overlays/ags-overlays.o $(SHARED) $(COMPRESS)
-	$(HOST_CC) $^ $(HOST_LDFLAGS) -o $@
-$(OUT)/ags-header: $(OBJ)/ags-header/ags-header.o $(SHARED)
-	$(HOST_CC) $^ $(HOST_LDFLAGS) -o $@
-$(OUT)/ags-enums: $(OBJ)/ags-enums/ags-enums.o $(SHARED)
-	$(HOST_CC) $^ $(HOST_LDFLAGS) -o $@
+$(OUT)/ags-overlays: $(OBJ)/ags-overlays/ags-overlays.o $(SHARED) $(COMPRESS)
+$(OUT)/test-tools: $(OBJ)/tests/tests.o $(OBJ)/ags-graphics/graphics.o $(OBJ)/ags-graphics/image.o $(SHARED) $(COMPRESS) $(ASSEMBLY)
+
+$(BINARIES) $(OUT)/test-tools:
+	$(HOST_CC) $^ $(HOST_LDFLAGS) $(LDLIBS) -o $@
 
 $(OBJ)/ags-graphics/%.o: CPPFLAGS += $(PNG_CFLAGS)
 $(OBJ)/%.o: tools/%.c
@@ -56,11 +50,9 @@ $(OBJ)/%.o: tools/%.c
 
 test: all $(OUT)/test-tools
 	$(OUT)/test-tools $(OUT)
-$(OUT)/test-tools: $(OBJ)/tests/tests.o $(OBJ)/ags-graphics/graphics.o $(OBJ)/ags-graphics/image.o $(SHARED) $(COMPRESS) $(ASSEMBLY)
-	$(HOST_CC) $^ $(HOST_LDFLAGS) $(PNG_LIBS) -o $@
 
 clean:
-	$(RM) $(BINARIES) $(OUT)/test-tools
+	$(RM) $(BINARIES) $(OUT)/test-tools tools/compile_flags.txt
 	$(RM) -r $(OBJ)
 
 -include $(OBJECTS:.o=.d)

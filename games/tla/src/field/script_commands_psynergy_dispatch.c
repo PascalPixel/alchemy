@@ -338,7 +338,7 @@ Sint32 fdActorGetSpriteDepth(ACTOR *actor)
     else
     {
         MAP_STATE *map  = RamHeapSlots->mapGrid;
-        Sint32     bias = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+        Sint32     bias = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
         Sint32     base = map->origin[1];
 
         depth           = FIXEDtoINT(actor->y.fixed - base + actor->z.fixed - base - bias)

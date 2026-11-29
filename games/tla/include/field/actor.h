@@ -16,8 +16,7 @@ typedef enum SCREEN_TRANSITION_STYLE
     TRANSITION_BACKDROP_FADE = 1, // from or to the backdrop colour
     TRANSITION_WINDOW        = 2, // a window shape the variant chooses
     TRANSITION_DISSOLVE      = 3,
-    // Opening from, or closing to, the centre line; the variant picks how.
-    TRANSITION_CENTRE_LINE   = 4
+    TRANSITION_CENTRE_LINE   = 4  // opens from or closes to centre line; variant picks how
 } SCREEN_TRANSITION_STYLE;
 
 // TRANSITION_CENTRE_LINE's variants: the lines open or close steadily, or flicker every other tick
@@ -52,18 +51,18 @@ typedef enum CENTRE_LINE_VARIANT
 typedef enum ACTOR_PRIORITY_FLAG
 {
     // The sprite takes its priority from the map metatile under it.
-    ACTOR_PRIORITY_AUTOMATIC = 0x01,
+    ACTOR_PRIORITY_AUTOMATIC          = 0x01,
     // The depth sort treats it as 320 pixels higher on the screen.
-    ACTOR_PRIORITY_UNDERFOOT = 0x02,
+    ACTOR_PRIORITY_UNDERFOOT          = 0x02,
     // The depth sort treats it as 320 pixels lower on the screen.
-    ACTOR_PRIORITY_OVERHEAD  = 0x04,
+    ACTOR_PRIORITY_OVERHEAD           = 0x04,
     // Drawn at the depth its sceneCount byte holds, not its own place
     // (fdRenderApplyProjectedPlacementAtDepth).
-    ACTOR_PRIORITY_OWN_DEPTH = 0x08,
-    ACTOR_PRIORITY_NOT_DRAWN =
-        0x10, // placed nowhere, as if off screen
-              // With ACTOR_PRIORITY_AUTOMATIC, takes the priority of the metatiles under
-              // it even where the ground in front rises, which would put it behind.
+    ACTOR_PRIORITY_OWN_DEPTH          = 0x08,
+    // Placed nowhere, as if off screen.
+    ACTOR_PRIORITY_NOT_DRAWN          = 0x10,
+    // With ACTOR_PRIORITY_AUTOMATIC, takes the priority of the metatiles under it even where the
+    // ground in front rises, which would put it behind.
     ACTOR_PRIORITY_IGNORES_RISES      = 0x20,
     // The actor steps up onto platform actors a metatile below it, as the leader does onto pushed
     // blocks and statues.
@@ -75,10 +74,14 @@ typedef enum ACTOR_PRIORITY_FLAG
 // ACTOR.motionFlags bits.
 typedef enum ACTOR_MOTION_FLAG
 {
-    ACTOR_FOLLOWS_TERRAIN       = 0x01, // moves with the ground height under it
-    ACTOR_FALLS                 = 0x02, // falls by its gravity and bounces
-    ACTOR_FLOATS                = 0x04, // bobs up and down by its gravity
-    ACTOR_FLOATS_HIGH           = 0x08, // with ACTOR_FLOATS, four times as far
+    // Moves with the ground height under it.
+    ACTOR_FOLLOWS_TERRAIN       = 0x01,
+    // Falls by its gravity and bounces.
+    ACTOR_FALLS                 = 0x02,
+    // Bobs up and down by its gravity.
+    ACTOR_FLOATS                = 0x04,
+    // With ACTOR_FLOATS, four times as far.
+    ACTOR_FLOATS_HIGH           = 0x08,
     // Keeps its speed on slopes, which slow others down.
     ACTOR_KEEPS_SPEED_ON_SLOPES = 0x10,
     // Unused: nothing sets or reads it; a jump clears it with ACTOR_FOLLOWS_TERRAIN.
@@ -96,8 +99,7 @@ typedef enum ACTOR_COLLISION_FLAG
     ACTOR_NEAR_TALK        = 0x04, // nearer to talk to
     ACTOR_NOT_TARGETED     = 0x08, // never a talk or Psynergy target
     ACTOR_NEAR_PSYNERGY    = 0x10, // nearer for Psynergy targets
-    // Refuses to move into a solid actor (ACTOR.refused).
-    ACTOR_BLOCKED_BY_SOLID = 0x80
+    ACTOR_BLOCKED_BY_SOLID = 0x80  // Refuses to move into a solid actor (ACTOR.refused)
 } ACTOR_COLLISION_FLAG;
 
 // ACTOR.steeringFlags bits.
@@ -143,30 +145,48 @@ typedef enum ACTOR_SPR_CACHE_FLAG
 // An actor on the field: its script, position, motion toward a target, sprites and update hook.
 typedef struct ACTOR
 {
-    const Sint32    *script;       // the actor script it runs; null when it is free
-    Sint16           scriptCursor; // the script cursor, in words
-    Uint16           facing;       // 1/65536 turns
-    FIELD_COORDINATE x;            // 16.16 fixed-point pixels
-    FIELD_COORDINATE y;            // 16.16 fixed-point pixels
-    FIELD_COORDINATE z;            // 16.16 fixed-point pixels
-    FIXED            groundHeight; // 16.16 fixed-point pixels
-    FIXED            scaleX;       // 16.16 fixed point, toFIXED(1) full size
-    FIXED            scaleY;       // 16.16 fixed point, toFIXED(1) full size
-    Uint16           radius;       // collision radius in pixels
-    Uint8            layer;        // the map layer its ground height is read from
+    // The actor script it runs; null when it is free.
+    const Sint32    *script;
+    // The script cursor, in words.
+    Sint16           scriptCursor;
+    // 1/65536 turns.
+    Uint16           facing;
+    // 16.16 fixed-point pixels.
+    FIELD_COORDINATE x;
+    // 16.16 fixed-point pixels.
+    FIELD_COORDINATE y;
+    // 16.16 fixed-point pixels.
+    FIELD_COORDINATE z;
+    // 16.16 fixed-point pixels.
+    FIXED            groundHeight;
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED            scaleX;
+    // 16.16 fixed point, toFIXED(1) full size.
+    FIXED            scaleY;
+    // Collision radius in pixels.
+    Uint16           radius;
+    // The map layer its ground height is read from.
+    Uint8            layer;
     // ACTOR_PRIORITY_FLAG bits; fdActorSetSpritePriorityDirect clears ACTOR_PRIORITY_AUTOMATIC as
     // it fixes its sprite's priority.
     Uint8            priorityFlags;
-    FIXED            velocityX;  // 16.16 fixed-point pixels per tick
-    FIXED            velocityY;  // 16.16 fixed-point pixels per tick
-    FIXED            velocityZ;  // 16.16 fixed-point pixels per tick
-    FIXED            speedLimit; // 16.16 fixed-point pixels per tick
+    // 16.16 fixed-point pixels per tick.
+    FIXED            velocityX;
+    // 16.16 fixed-point pixels per tick.
+    FIXED            velocityY;
+    // 16.16 fixed-point pixels per tick.
+    FIXED            velocityZ;
+    // 16.16 fixed-point pixels per tick.
+    FIXED            speedLimit;
     // Added toward the target each tick, or taken off the speed when there is none, in 16.16
     // fixed-point pixels per tick.
     FIXED            acceleration;
-    FIXED            targetX; // 16.16 fixed-point pixels; ACTOR_NO_TARGET when unset
-    FIXED            targetY; // 16.16 fixed-point pixels; ACTOR_NO_TARGET when unset
-    FIXED            targetZ; // 16.16 fixed-point pixels; ACTOR_NO_TARGET when unset
+    // 16.16 fixed-point pixels; ACTOR_NO_TARGET when unset.
+    FIXED            targetX;
+    // 16.16 fixed-point pixels; ACTOR_NO_TARGET when unset.
+    FIXED            targetY;
+    // 16.16 fixed-point pixels; ACTOR_NO_TARGET when unset.
+    FIXED            targetZ;
     // The share of its falling speed kept as it bounces on landing, 16.16 fixed point.
     FIXED            bounce;
     // Taken off the vertical velocity each tick while it is above the ground, in 16.16 fixed-point
@@ -181,20 +201,27 @@ typedef struct ACTOR
     // ACTOR_SPRITE_ONE or ACTOR_SPRITE_GROUP in the low four bits, which is all the field and the
     // scenes test.
     Uint8            spriteStorageKind;
-    Uint8            motionFlags; // ACTOR_MOTION_FLAG bits
+    // ACTOR_MOTION_FLAG bits.
+    Uint8            motionFlags;
     // The ARRIVAL_AXIS_* watched for arrival at the target; ARRIVAL_AXIS_NONE once it arrives, and
     // cleared with the target.
     Uint8            arrivalAxis;
-    Uint8            conditionResult; // the actor script's last flag test
-    Uint8            snapToTarget;    // nonzero lands it exactly on its target
-    Uint8            collisionFlags;  // ACTOR_COLLISION_FLAG bits
-    Uint8            steeringFlags;   // ACTOR_STEERING_FLAG bits
+    // The actor script's last flag test.
+    Uint8            conditionResult;
+    // Nonzero lands it exactly on its target.
+    Uint8            snapToTarget;
+    // ACTOR_COLLISION_FLAG bits.
+    Uint8            collisionFlags;
+    // ACTOR_STEERING_FLAG bits.
+    Uint8            steeringFlags;
     Uint8            paused;
     // ACTOR_SPR_CACHE_FLAG bits: what its sprite keeps while the field is suspended or the actor is
     // off screen (fdActorSystemPlaceSprites).
     Uint8            retainSpriteCache;
-    Uint8            repeatCount; // the actor script's loop count
-    Sint16           wait;        // the actor script's wait, in ticks
+    // The actor script's loop count.
+    Uint8            repeatCount;
+    // The actor script's wait, in ticks.
+    Sint16           wait;
 
     // The field's effects keep a hook here; a scene whose actor bobs keeps its own tick count in
     // the third byte instead.
@@ -204,10 +231,11 @@ typedef struct ACTOR
 
         struct
         {
-            // ticks in a row a solid actor has refused its move
+            // Ticks in a row a solid actor has refused its move.
             Uint8 refused;
             Uint8 frozen;
-            Uint8 sceneCount; // ticks into the bob, its low six bits a cycle
+            // Ticks into the bob, its low six bits a cycle.
+            Uint8 sceneCount;
             // A block's: nonzero while it blocks the metatiles ahead of and behind it.
             Uint8 sceneByte;
         };
@@ -221,19 +249,18 @@ typedef struct ACTOR
             Uint8 wakeFrame;           // a wake's ticks left
         };
 
-                                       // An actor showing an item (fdActorSetItemIcon).
+        // An actor showing an item (fdActorSetItemIcon).
         struct
         {
             Uint8 unusedBeforeIconItem[2]; // refused and frozen
             Uint8 iconItem;                // the item whose icon its sprite shows
         };
 
-                                           // The leader while it crosses a rope or tightrope.
+        // The leader while it crosses a rope or tightrope.
         struct
         {
             Uint8 unusedBeforeSavedPriority[2]; // refused and frozen
-            // its sprite's priority, given back after
-            Uint8 savedSpritePriority;
+            Uint8 savedSpritePriority;          // its sprite's priority, given back after
         };
 
         // A member of the party looking about in the Gabomba Statue (scGabombaStatueLookAround).
@@ -247,8 +274,10 @@ typedef struct ACTOR
         // A magical charge running along the Gabomba Statue's channel (scGabombaStatueMoveCharge).
         struct
         {
-            Uint8 unusedBeforeChargeHeading[2]; // refused and frozen
-            Uint8 chargeHeading;                // the quarter turn it runs toward
+            // Refused and frozen.
+            Uint8 unusedBeforeChargeHeading[2];
+            // The quarter turn it runs toward.
+            Uint8 chargeHeading;
             // 1 while it runs, 2 as it sinks or rises off the channel (its script then sets 0), 7
             // once it reaches the metatile (24, 14).
             Uint8 chargeState;
@@ -275,8 +304,7 @@ typedef struct ACTOR
         struct
         {
             Uint8 unusedBeforeRollSide[2]; // refused and frozen
-            // 0 or 1: which statue of its pair it flies toward
-            Uint8 rollSide;
+            Uint8 rollSide;                // 0 or 1: which statue of its pair it flies toward
         };
 
         // A part of a statue's rising flame at Magma Rock (scMagmaRockRaiseFlamePart).
@@ -295,12 +323,11 @@ typedef struct ACTOR
         };
 
         // An actor that blinks, as Magma Rock's statues and blasted wall do
-        // (syStatueFlashUnderBurst).
+        // (scStatueFlashUnderBurst).
         struct
         {
             Uint8 unusedBeforeFlashMask[3]; // refused, frozen and sceneCount
-            // its sprite flashes while TickCount & this is set
-            Uint8 flashMask;
+            Uint8 flashMask;                // its sprite flashes while TickCount & this is set
         };
 
         // A statue that launches a fireball (fdActorLaunchAhead), or the fireball an attached actor
@@ -311,14 +338,12 @@ typedef struct ACTOR
             Uint8 launchedActorId;              // the actor sent rolling ahead
         };
 
-                                                // An actor whose update flickers its colour
-        // (scShamanVillageFlickerRock).
+        // An actor whose update flickers its colour (scShamanVillageFlickerRock).
         struct
         {
             Uint8 unusedBeforeFlicker[2]; // refused and frozen
             Uint8 flickerColor;           // the colour attribute shown on its lit ticks
-            // lit every other tick at 0, every other two * at 1
-            Uint8 flickerShift;
+            Uint8 flickerShift;           // lit every other tick at 0, every other two * at 1
         };
     };
 
@@ -347,23 +372,21 @@ typedef struct ACTOR
             Sint16 arcFrame; // ticks since the arcs started
         };
 
-                             // A Venus Djinni's falling motes
-        // (fdEffectUpdateDescendingOrbitActor).
+        // A Venus Djinni's falling motes (fdEffectUpdateDescendingOrbitActor).
         struct
         {
             Uint16 orbitFrame; // ticks left of the spiral, 100 at the start
             Sint16 orbitAngle; // its start on the circle, 1/65536 turns
         };
 
-                               // A Whirlwind particle (fdEffectCircleAnchor,
-        // fdEffectWanderAroundAnchor).
+        // A Whirlwind particle (fdEffectCircleAnchor, fdEffectWanderAroundAnchor).
         struct
         {
             Uint16 swirlFrame; // ticks it has circled or wandered so far
             Sint16 turnFrame;  // ticks left of a sharp turn
         };
 
-                               // A spin that speeds up (fdEffectAdvanceAngleWithRamp).
+        // A spin that speeds up (fdEffectAdvanceAngleWithRamp).
         struct
         {
             Sint16 spinRampFrame; // ticks the spin has been speeding up for
@@ -402,25 +425,27 @@ typedef struct ACTOR
 STATIC_ASSERT(sizeof(ACTOR) == 128);
 STATIC_ASSERT(offsetof(ACTOR, collisionFlags) == 89);
 
-void                fdActorMoveHalfwayTowardTarget(ACTOR *actor);
-void                fdActorMoveHalfwayTowardTargetCopy(ACTOR *actor);
+void   fdActorMoveHalfwayTowardTarget(ACTOR *actor);
+void   fdActorMoveHalfwayTowardTargetCopy(ACTOR *actor);
 
-void                fdActorStartIdleStub(ACTOR *);
-void                fdActorSetMoveTargetStub(ACTOR *, Sint32, Sint32, Sint32);
+void   fdActorStartIdleStub(ACTOR *);
+void   fdActorSetMoveTargetStub(ACTOR *, Sint32, Sint32, Sint32);
 // Waits up to 600 ticks for an actor to reach its movement target.
-void                fdActorWaitForMoveStub(ACTOR *);
+void   fdActorWaitForMoveStub(ACTOR *);
 // Switches every sprite of an actor, one or a group of four, to an animation.
-void                fdActorSelectAnimationStub(ACTOR *, Sint32);
-void                fdActorWaitForScriptEndStub(ACTOR *);
-void                fdActorWaitUntilLanded(ACTOR *actor);
-void                sySoundPlayStub(Sint32);
+void   fdActorSelectAnimationStub(ACTOR *, Sint32);
+void   fdActorWaitForScriptEndStub(ACTOR *);
+void   fdActorWaitUntilLanded(ACTOR *actor);
+void   fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor, Sint32 magnitude, Sint32 angle);
+ACTOR *fdActorCreateSilhouette(Sint32 x, Sint32 y, Sint32 z, Sint32 type);
+extern const Sint32 ActorLaunchScript[];
 
 extern const Sint32 ActorFaceWatchedScript[];
 extern const Sint32 ActorOffsetScript[];
 extern const Uint8  ActorVariantScripts[];
 
 // Sets bits in one of an actor's flag bytes.
-static inline void  syActorFlagsSet(Uint8 *flags, Uint8 bits)
+static inline void  fdActorFlagsSet(Uint8 *flags, Uint8 bits)
 {
     *flags |= bits;
 }

@@ -60,7 +60,7 @@ Bool mnForgeUnitHasMaterial(Sint32 unitId)
     Uint16 *inventory;
     Sint32  slot;
 
-    unit      = syUnitGet(unitId);
+    unit      = gmUnitGet(unitId);
     slot      = 0;
     inventory = unit->inventory;
     for (; slot < INVENTORY_SLOTS; slot++)

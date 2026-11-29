@@ -27,16 +27,14 @@ typedef struct DJINN_LIST_TABLE
 } DJINN_LIST_TABLE;
 
 // The Djinn menu's lists, the field tiles and palette it restores on closing, and the tutorial's
-// state.
+// state (tutorialStep starts from FLAG_DJINN_LESSON_PART_A and FLAG_DJINN_LESSON_PART_B).
 typedef struct DJINN_MENU_BACKDROP
 {
     DJINN_LIST_TABLE list;
     Uint8            tiles[8192];   // BG character block 1's first 8 KB
     Uint16           palette[64];   // BG palettes 4 to 7
     Sint32           tutorialTimer; // ticks into the tutorial's current step
-    // The Djinn tutorial's step (DJINN_TUTORIAL_ in menu_internal.h), chosen to start by
-    // FLAG_DJINN_LESSON_PART_A and FLAG_DJINN_LESSON_PART_B.
-    long             tutorialStep;
+    long             tutorialStep;  // DJINN_TUTORIAL_ step (menu_internal.h)
 } DJINN_MENU_BACKDROP;
 
 // DJINN_MENU_STATE.pending's bits: what the chosen pair still waits for.
@@ -49,59 +47,76 @@ typedef enum DJINN_PENDING
 // The Djinn menu's state, in the HEAP_SLOT_MENU heap slot from the menu's opening to its closing.
 typedef struct DJINN_MENU_STATE
 {
-    // no view of the menu state names it (see menu/README.md)
+    // No view of the menu state names it (see menu/README.md).
     Uint8                unused[8];
     Sint32               member;
-    struct WINDOW       *moneyWindow; // SHOP_STATE's; not named here
+    // SHOP_STATE's; not named here.
+    struct WINDOW       *moneyWindow;
     struct WINDOW       *statusWindow;
     WINDOW_SPR          *cursor;
     // The second of ITEM_MENU_STATE's sideIcons; not named here.
     WINDOW_SPR          *secondSideIcon;
-    // each side's party member, an index into party members
+    // Each side's party member, an index into party members.
     Sint8                selectedColumn[2];
-    Sint8                sideCount[2]; // ITEM_MENU_STATE's; not named here
+    // ITEM_MENU_STATE's; not named here.
+    Sint8                sideCount[2];
     // ITEM_MENU_STATE's and SHOP_STATE's itemWindow; not named here.
     struct WINDOW       *itemWindow;
     struct WINDOW       *window;
     // Never given a window, so NULL from mnInitState on; the preview still redraws it, which reads
     // the window's place from the BIOS.
     struct WINDOW       *unopenedWindow;
-    struct WINDOW       *infoWindow; // ITEM_MENU_STATE's; not named here
+    // ITEM_MENU_STATE's; not named here.
+    struct WINDOW       *infoWindow;
     struct WINDOW       *listWindow;
     struct WINDOW       *secondWindow;
     // ITEM_MENU_STATE's last windows and its icons; not named here.
     Uint8                itemWindows[16];
     WINDOW_SPR          *entryIcons[32];
     WINDOW_SPR          *statusIcons[8];
-    Uint8                unusedAfterIcons[36]; // no view of the menu state names it
+    // No view of the menu state names it.
+    Uint8                unusedAfterIcons[36];
     struct WINDOW       *helpWindow;
     // ITEM_MENU_STATE's cursor grid, selectedColumn to rowCount; not named here.
     Uint8                cursorGrid[4];
     // ITEM_MENU_STATE's party figures; not named here.
     struct SPR          *memberSprites[8];
-    Sint16               memberX[8];                  // screen pixels
-    Sint16               memberY[8];                  // screen pixels
-    Sint32               memberScale[8];              // ITEM_MENU_STATE's; not named here
-    Uint16               selection[2];                // each side's Djinni row chosen
-    Uint16               pairEntries[2];              // 255 at first
+    // Screen pixels.
+    Sint16               memberX[8];
+    // Screen pixels.
+    Sint16               memberY[8];
+    // ITEM_MENU_STATE's; not named here.
+    Sint32               memberScale[8];
+    // Each side's Djinni row chosen.
+    Uint16               selection[2];
+    // 255 at first.
+    Uint16               pairEntries[2];
     WINDOW_SPR          *secondCursor;
-    Uint8                unusedBeforeBackdrop[4];     // no view of the menu state names it
+    // No view of the menu state names it.
+    Uint8                unusedBeforeBackdrop[4];
     DJINN_MENU_BACKDROP *backdrop;
-    Uint8                unusedAfterBackdrop[64];     // no view of the menu state names it
-    Uint16               entries[32];                 // ITEM_MENU_STATE's items; not named here
-    Uint16               members[DJINN_LIST_MEMBERS]; // the party in order
+    // No view of the menu state names it.
+    Uint8                unusedAfterBackdrop[64];
+    // ITEM_MENU_STATE's items; not named here.
+    Uint16               entries[32];
+    // The party in order.
+    Uint16               members[DJINN_LIST_MEMBERS];
     Uint8                pairCount;
     Uint8                memberCount;
-    Uint8                shownMember[2]; // the party member giving and the one receiving
+    // The party member giving and the one receiving.
+    Uint8                shownMember[2];
     // ITEM_MENU_STATE's selectedItemIcon; not named here.
     WINDOW_SPR          *selectedIcon;
-    Uint16               pending;        // DJINN_PENDING bits
-    Sint16               completionFlag; // ITEM_MENU_STATE's; not named here
+    // DJINN_PENDING bits.
+    Uint16               pending;
+    // ITEM_MENU_STATE's; not named here.
+    Sint16               completionFlag;
     // ItemMenuFiguresView's animations, the figures the Djinn screen moves through that view.
     struct SPR          *figures[4];
     Uint16               slotX[4];
     Uint16               slotY[4];
-    Sint32               figurePhases[4]; // ItemMenuFiguresView's phases; not named here
+    // ItemMenuFiguresView's phases; not named here.
+    Sint32               figurePhases[4];
     // The Djinn chosen in each side: index in their element, element, party member.
     Uint8                pairIndex[2];
     Uint8                pairElement[2];

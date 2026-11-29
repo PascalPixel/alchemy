@@ -3,6 +3,9 @@
 
 // The battle effects module's stub calls: the Psynergy, summon and element effects a battle plays.
 
+#include "types.h"
+
+struct BATTLE_EFFECT_PARM;
 Sint32 btEffectBuildBlitterStub(
     Sint32 slot, Sint32 widthShift, Sint32 heightShift, Sint32 flags, Uint32 mode);
 void btEffectRunByIdRangeStub(struct BATTLE_EFFECT_PARM *args);

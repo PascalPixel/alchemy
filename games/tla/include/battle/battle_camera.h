@@ -13,11 +13,11 @@
 #include "edition.h"
 #include "system.h"
 
-// The battle camera: its eye, the focus it turns about, and its pitch, yaw and distance.
+// The battle camera: its eye, the focus it turns about, and its pitch, yaw and distance. The eye is
+// written distance behind the focus along the turned view.
 typedef struct BATTLE_CAMERA
 {
-    // The eye, 16.16 fixed-point pixels: written distance behind the focus along the turned view.
-    FIXED   eye[3];
+    FIXED   eye[3];                  // the eye, 16.16 fixed-point pixels
     FIXED   focus[3];                // the focus, 16.16 fixed-point pixels
     Sint32  followEye;               // cleared beside followPos; nothing reads it
     Sint32 *followPos;               // when set, followed instead of focus
@@ -39,13 +39,16 @@ STATIC_ASSERT(offsetof(BATTLE_CAMERA, yaw) == 54);
 // left to ease it, and how the battle background is shown.
 typedef struct BATTLE_BACKGROUND_STATE
 {
-    Sint32 targetYaw; // 1/65536 turns
-    Sint32 ticks;     // ticks left to ease the yaw, a sixteenth a tick
-    Sint32 mode;      // BATTLE_BACKGROUND_MODE
+    // 1/65536 turns.
+    Sint32 targetYaw;
+    // Ticks left to ease the yaw, a sixteenth a tick.
+    Sint32 ticks;
+    // BATTLE_BACKGROUND_MODE.
+    Sint32 mode;
     // BATTLE_BACKGROUND_FIXED has the camera scroll BG1 whatever the mode, as the battle effects'
     // canvas layers on BG1 set it.
     Sint32 bg1ScrollMode;
-    // While set, a battle effect owns BG1's scroll and the camera leaves it.
+    // While set, an effect owns BG1's scroll and the camera leaves it.
     Sint32 busy;
     // While set, the camera update leaves the background's range as it is; 0 sets it each tick.
     Sint32 keepRange;

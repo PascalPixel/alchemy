@@ -1,19 +1,45 @@
-@ Why syDecompressTaggedLZArm is assembly:
-@ The bit reader branches on carry immediately after shifting its live
-@ bit reservoir; it also uses unshifted movs r2,r2 for copy-and-test.
-@ Why syDecompressMoveToFrontLZCommands is assembly:
-@ add ip, pc, #36 followed by ldm ip, {sl, fp} loads a data block
-@ relative to pc, including r11/fp as ordinary decoder state.
-@ Why syDecompressMoveToFrontLZLoop to ResourceRefillMoveToFrontLzBits are assembly:
-@ Computed add pc enters fixed-size decoder code slots; command execution
-@ also carries live reader register state across entry labels.
-@ Why syResourceExecuteTransfer is assembly:
-@ stmfd sp! saves callee-saved r5 without lr.
-@ Why syResourcePatchThumbBranch is assembly:
-@ push saves callee-saved r5/r6 without lr; body also edits branch
-@ instructions.
+@ Relocatable ARM decompressors and resource transfer/patch helpers copied into
+@ IWRAM (`syDecompressTaggedLZArm`, `syDecompressMoveToFrontLZCommands`,
+@ `syResourceExecuteTransfer`, `syResourcePatchThumbBranch`).
+@
+@ Why assembly:
+@ - `syDecompressTaggedLZArm` branches on carry directly after shifting its
+@   live bit reservoir and uses unshifted `movs r2, r2` for copy-and-test.
+@ - `syDecompressMoveToFrontLZCommands` loads its initial MTF queue via
+@   PC-relative `adr` into `sl`/`fp`, dispatches 32-byte code slots via
+@   computed `add pc`, and carries live bit-reader state across internal loops.
+@ - `syResourceExecuteTransfer` saves callee-saved r5 without lr.
+@ - `syResourcePatchThumbBranch` saves r5/r6 without lr and patches Thumb BL
+@   instructions in place.
 .syntax unified
+.text
 	.arm
+
+@ Pull nibble pos (1..6) of fp to nibble 0 of fp (32-byte dispatch slot).
+.macro mtf_take_low pos
+	lsr	r9, fp, #((\pos + 1) * 4)
+	orr	r9, r9, fp, lsl #(32 - \pos * 4)
+	and	r8, ip, fp, lsr #(\pos * 4)
+	orr	fp, r8, r9, ror #(28 - \pos * 4)
+	bx	lr
+	.rept	3
+	nop
+	.endr
+.endm
+
+@ Pull nibble pos-8 (pos in 9..14) of sl to the front of fp via `.Lpush_front`
+@ (32-byte dispatch slot).
+.macro mtf_take_high pos
+	and	r8, ip, sl, lsr #((\pos - 8) * 4)
+	lsr	r9, sl, #((\pos - 7) * 4)
+	orr	r9, r9, sl, lsl #(32 - (\pos - 8) * 4)
+	ror	r9, r9, #(28 - (\pos - 8) * 4)
+	b	.Lpush_front
+	.rept	3
+	nop
+	.endr
+.endm
+
 	.global syDecompressTaggedLZArm
 syDecompressTaggedLZArm:
 	push	{r5, r6, r7, r9, lr}
@@ -127,36 +153,11 @@ syDecompressTaggedLZArm:
 	mov	r7, #11
 	lsls	r6, r6, #22
 	bcs	.Ltype0_distance_read
+	.rept	10
 	sub	r7, r7, #1
 	lsls	r6, r6, #1
 	bcs	.Ltype0_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype0_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype0_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype0_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype0_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype0_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype0_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype0_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype0_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype0_distance_read
+	.endr
 	sub	r7, r7, #1
 .Ltype0_distance_read:
 	mov	r6, #1
@@ -168,7 +169,7 @@ syDecompressTaggedLZArm:
 	subs	r4, r4, r7
 	b	.Ltype0_copy
 .Ltype0_refill_to_distance:
-	sub	lr, pc, #284
+	adr	lr, .Ltype0_distance
 .Ltype0_refill:
 	ldrh	r3, [r0], #2
 	add	r4, r4, #16
@@ -222,8 +223,7 @@ syDecompressTaggedLZArm:
 	b	.Ltype1_copy
 	.global syDecompressTaggedLZCodeSize
 	.set syDecompressTaggedLZCodeSize, . - syDecompressTaggedLZArm
-.syntax unified
-	.arm
+
 	.global syDecompressMoveToFrontLZCommands
 syDecompressMoveToFrontLZCommands:
 	ldrb	r2, [r0], #1
@@ -231,7 +231,7 @@ syDecompressMoveToFrontLZCommands:
 	movne	r0, #4
 	bxne	lr
 	push	{r5, r6, r7, r8, r9, sl, fp, lr}
-	add	ip, pc, #36
+	adr	ip, .Ltype2_nibble_list
 	ldm	ip, {sl, fp}
 	mov	ip, #15
 	sub	r1, r1, #1
@@ -240,71 +240,65 @@ syDecompressMoveToFrontLZCommands:
 	lsl	r4, r2, #3
 	ldrbne	r2, [r0], #1
 	subs	r4, r4, #16
-	blmi	ResourceRefillMoveToFrontLzBits
-	b	syDecompressMoveToFrontLZLoop
-.syntax unified
-	.section .rodata,"a",%progbits
-	.arm
+	blmi	.Ltype2_refill
+	b	.Ltype2_loop
 .Ltype2_nibble_list:
-	.4byte 0xfedcba98
-	.4byte 0x76543210
-.syntax unified
-	.section .text.decode_2_loop,"ax",%progbits
-	.arm
+	.4byte	0xfedcba98
+	.4byte	0x76543210
+
 .Ltype2_literal_4bit:
 	and	r8, r2, #15
-	add	r9, pc, #684
+	adr	r9, .Ltake_0
 	mov	lr, pc
 	add	pc, r9, r8, lsl #5
 	mov	r5, r8
 	and	r8, r2, #240
-	add	r9, pc, #664
+	adr	r9, .Ltake_0
 	mov	lr, pc
 	add	pc, r9, r8, lsl #1
 	orr	r5, r5, r8, lsl #4
 	lsr	r2, r2, #8
 	subs	r4, r4, #11
-	blmi	ResourceRefillMoveToFrontLzBits
+	blmi	.Ltype2_refill
 	b	.Ltype2_literal_store
 .Ltype2_literal_3bit:
 	lsrs	r2, r2, #1
 	bcc	.Ltype2_literal_4bit
 	and	r8, r2, #7
-	add	r9, pc, #620
+	adr	r9, .Ltake_0
 	mov	lr, pc
 	add	pc, r9, r8, lsl #5
 	mov	r5, r8
 	and	r8, r2, #56
-	add	r9, pc, #600
+	adr	r9, .Ltake_0
 	mov	lr, pc
 	add	pc, r9, r8, lsl #2
 	orr	r5, r5, r8, lsl #4
 	lsr	r2, r2, #6
 	subs	r4, r4, #9
-	blmi	ResourceRefillMoveToFrontLzBits
+	blmi	.Ltype2_refill
 	b	.Ltype2_literal_store
 .Ltype2_literal:
 	push	{r5, r9}
 	lsrs	r2, r2, #1
 	bcc	.Ltype2_literal_3bit
 	and	r8, r2, #3
-	add	r9, pc, #552
+	adr	r9, .Ltake_0
 	mov	lr, pc
 	add	pc, r9, r8, lsl #5
 	mov	r5, r8
 	and	r8, r2, #12
-	add	r9, pc, #532
+	adr	r9, .Ltake_0
 	mov	lr, pc
 	add	pc, r9, r8, lsl #3
 	orr	r5, r5, r8, lsl #4
 	lsr	r2, r2, #4
 	subs	r4, r4, #6
-	blmi	ResourceRefillMoveToFrontLzBits
+	blmi	.Ltype2_refill
 .Ltype2_literal_store:
 	strb	r5, [r1, #1]!
 	pop	{r5, r9}
-	.global syDecompressMoveToFrontLZLoop
-syDecompressMoveToFrontLZLoop:
+.Ltype2_loop:
 	lsrs	r2, r2, #1
 	bcs	.Ltype2_literal
 	lsrs	r2, r2, #1
@@ -368,19 +362,19 @@ syDecompressMoveToFrontLZLoop:
 	subs	r4, r4, #6
 	lsr	r2, r2, #5
 .Ltype2_copy:
-	blmi	ResourceRefillMoveToFrontLzBits
+	blmi	.Ltype2_refill
 	ldrb	r7, [r1, -r6]
 	strb	r7, [r1, #1]!
 .Ltype2_copy_byte:
 	ldrb	r7, [r1, -r6]
 	strb	r7, [r1, #1]!
 	subs	r5, r5, #1
-	beq	syDecompressMoveToFrontLZLoop
+	beq	.Ltype2_loop
 	ldrb	r7, [r1, -r6]
 	strb	r7, [r1, #1]!
 	subs	r5, r5, #1
 	bne	.Ltype2_copy_byte
-	b	syDecompressMoveToFrontLZLoop
+	b	.Ltype2_loop
 .Ltype2_distance_long:
 	sub	r6, r1, r9
 	cmp	r6, #2048
@@ -395,36 +389,11 @@ syDecompressMoveToFrontLZLoop:
 	mov	r7, #11
 	lsls	r6, r6, #22
 	bcs	.Ltype2_distance_read
+	.rept	10
 	sub	r7, r7, #1
 	lsls	r6, r6, #1
 	bcs	.Ltype2_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype2_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype2_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype2_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype2_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype2_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype2_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype2_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype2_distance_read
-	sub	r7, r7, #1
-	lsls	r6, r6, #1
-	bcs	.Ltype2_distance_read
+	.endr
 	sub	r7, r7, #1
 .Ltype2_distance_read:
 	mov	r6, #1
@@ -436,9 +405,8 @@ syDecompressMoveToFrontLZLoop:
 	subs	r4, r4, r7
 	b	.Ltype2_copy
 .Ltype2_refill_to_distance:
-	sub	lr, pc, #280
-	.global ResourceRefillMoveToFrontLzBits
-ResourceRefillMoveToFrontLzBits:
+	adr	lr, .Ltype2_distance
+.Ltype2_refill:
 	ldrh	r3, [r0], #2
 	add	r4, r4, #16
 	orr	r2, r2, r3, lsl r4
@@ -451,175 +419,55 @@ ResourceRefillMoveToFrontLzBits:
 .Ltake_0:
 	and	r8, ip, fp
 	bx	lr
-AlchemyUncreditedDecodeTaggedLz1:
+	.rept	6
 	nop
-	nop
-	nop
-	nop
-	nop
-	nop
+	.endr
 .Ltake_1:
-AlchemyUncreditedEndDecodeTaggedLz1:
-	lsr	r9, fp, #8
-	orr	r9, r9, fp, lsl #28
-	and	r8, ip, fp, lsr #4
-	orr	fp, r8, r9, ror #24
-	bx	lr
-AlchemyUncreditedDecodeTaggedLz2:
-	nop
-	nop
-	nop
+	mtf_take_low 1
 .Ltake_2:
-AlchemyUncreditedEndDecodeTaggedLz2:
-	lsr	r9, fp, #12
-	orr	r9, r9, fp, lsl #24
-	and	r8, ip, fp, lsr #8
-	orr	fp, r8, r9, ror #20
-	bx	lr
-AlchemyUncreditedDecodeTaggedLz3:
-	nop
-	nop
-	nop
+	mtf_take_low 2
 .Ltake_3:
-AlchemyUncreditedEndDecodeTaggedLz3:
-	lsr	r9, fp, #16
-	orr	r9, r9, fp, lsl #20
-	and	r8, ip, fp, lsr #12
-	orr	fp, r8, r9, ror #16
-	bx	lr
-AlchemyUncreditedDecodeTaggedLz4:
-	nop
-	nop
-	nop
+	mtf_take_low 3
 .Ltake_4:
-AlchemyUncreditedEndDecodeTaggedLz4:
-	lsr	r9, fp, #20
-	orr	r9, r9, fp, lsl #16
-	and	r8, ip, fp, lsr #16
-	orr	fp, r8, r9, ror #12
-	bx	lr
-AlchemyUncreditedDecodeTaggedLz5:
-	nop
-	nop
-	nop
+	mtf_take_low 4
 .Ltake_5:
-AlchemyUncreditedEndDecodeTaggedLz5:
-	lsr	r9, fp, #24
-	orr	r9, r9, fp, lsl #12
-	and	r8, ip, fp, lsr #20
-	orr	fp, r8, r9, ror #8
-	bx	lr
-AlchemyUncreditedDecodeTaggedLz6:
-	nop
-	nop
-	nop
+	mtf_take_low 5
 .Ltake_6:
-AlchemyUncreditedEndDecodeTaggedLz6:
-	lsr	r9, fp, #28
-	orr	r9, r9, fp, lsl #8
-	and	r8, ip, fp, lsr #24
-	orr	fp, r8, r9, ror #4
-	bx	lr
-AlchemyUncreditedDecodeTaggedLz7:
-	nop
-	nop
-	nop
+	mtf_take_low 6
 .Ltake_7:
-AlchemyUncreditedEndDecodeTaggedLz7:
 	ror	fp, fp, #28
 	and	r8, ip, fp
 	bx	lr
-AlchemyUncreditedDecodeTaggedLz8:
+	.rept	5
 	nop
-	nop
-	nop
-	nop
-	nop
+	.endr
 .Ltake_8:
-AlchemyUncreditedEndDecodeTaggedLz8:
 	and	r8, ip, sl
 	bic	r9, sl, #15
 .Lpush_front:
 	orr	sl, r9, fp, lsr #28
 	orr	fp, r8, fp, lsl #4
 	bx	lr
-AlchemyUncreditedDecodeTaggedLz9:
+	.rept	3
 	nop
-	nop
-	nop
+	.endr
 .Ltake_9:
-AlchemyUncreditedEndDecodeTaggedLz9:
-	and	r8, ip, sl, lsr #4
-	lsr	r9, sl, #8
-	orr	r9, r9, sl, lsl #28
-	ror	r9, r9, #24
-	b	.Lpush_front
-AlchemyUncreditedDecodeTaggedLz10:
-	nop
-	nop
-	nop
+	mtf_take_high 9
 .Ltake_10:
-AlchemyUncreditedEndDecodeTaggedLz10:
-	and	r8, ip, sl, lsr #8
-	lsr	r9, sl, #12
-	orr	r9, r9, sl, lsl #24
-	ror	r9, r9, #20
-	b	.Lpush_front
-AlchemyUncreditedDecodeTaggedLz11:
-	nop
-	nop
-	nop
+	mtf_take_high 10
 .Ltake_11:
-AlchemyUncreditedEndDecodeTaggedLz11:
-	and	r8, ip, sl, lsr #12
-	lsr	r9, sl, #16
-	orr	r9, r9, sl, lsl #20
-	ror	r9, r9, #16
-	b	.Lpush_front
-AlchemyUncreditedDecodeTaggedLz12:
-	nop
-	nop
-	nop
+	mtf_take_high 11
 .Ltake_12:
-AlchemyUncreditedEndDecodeTaggedLz12:
-	and	r8, ip, sl, lsr #16
-	lsr	r9, sl, #20
-	orr	r9, r9, sl, lsl #16
-	ror	r9, r9, #12
-	b	.Lpush_front
-AlchemyUncreditedDecodeTaggedLz13:
-	nop
-	nop
-	nop
+	mtf_take_high 12
 .Ltake_13:
-AlchemyUncreditedEndDecodeTaggedLz13:
-	and	r8, ip, sl, lsr #20
-	lsr	r9, sl, #24
-	orr	r9, r9, sl, lsl #12
-	ror	r9, r9, #8
-	b	.Lpush_front
-AlchemyUncreditedDecodeTaggedLz14:
-	nop
-	nop
-	nop
+	mtf_take_high 13
 .Ltake_14:
-AlchemyUncreditedEndDecodeTaggedLz14:
-	and	r8, ip, sl, lsr #24
-	lsr	r9, sl, #28
-	orr	r9, r9, sl, lsl #8
-	ror	r9, r9, #4
-	b	.Lpush_front
-AlchemyUncreditedDecodeTaggedLz15:
-	nop
-	nop
-	nop
+	mtf_take_high 14
 .Ltake_15:
-AlchemyUncreditedEndDecodeTaggedLz15:
 	and	r8, ip, sl, lsr #28
 	lsl	r9, sl, #4
 	b	.Lpush_front
-.syntax unified
-	.arm
+
 	.global syResourceExecuteTransfer
 syResourceExecuteTransfer:
 	stmfd	sp!, {r5}
@@ -654,8 +502,7 @@ syResourceExecuteTransfer:
 	b	.Ltransfer_count
 	.global syResourceExecuteTransferCodeSize
 	.set syResourceExecuteTransferCodeSize, . - syResourceExecuteTransfer
-.syntax unified
-	.arm
+
 	.global syResourcePatchThumbBranch
 syResourcePatchThumbBranch:
 	push	{r5, r6}

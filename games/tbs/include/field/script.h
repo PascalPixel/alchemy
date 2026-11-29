@@ -17,12 +17,10 @@
 #include "field/field_mode.h"
 #include "game/game.h"
 #include "menu/menu.h"
-#include "scene/lemurian_ship_ripple.h"
 #include "shop/shop.h"
 #include "sound/sound.h"
 #include "system.h"
 #include "game/main_routine_state.h"
-#include "stubs.h"
 #include "window/window.h"
 
 // A scene stores into its own const tables: an overlay's data is in RAM.
@@ -62,11 +60,9 @@ extern Uint8 SceneLocalState[];
 // (fdMapGridPlayMapEdit, which blocks until the last).
 typedef struct MAP_GRID_METATILE_ANIMATION
 {
-    // MAPGRID_ANIMATION_STEP entries, ended by MAPGRID_ANIMATION_STEPS_END, for
-    // fdMapGridPlayMapEdit.
-    const Uint16 *steps;
-    Uint16        x; // destination metatile column
-    Uint16        y; // destination metatile row
+    const Uint16 *steps; // MAPGRID_ANIMATION_STEP entries, ended by MAPGRID_ANIMATION_STEPS_END
+    Uint16        x;     // destination metatile column
+    Uint16        y;     // destination metatile row
 } MAP_GRID_METATILE_ANIMATION;
 
 // syImportScriptSetExitRequest, syImportActorSetPos, syImportActorSetAnimation and
@@ -353,14 +349,14 @@ static inline Sint32 syMathDivide(Sint32 dividend, Sint32 divisor)
 }
 
 // Sends an actor toward a point in 16.16 fixed point, where it coasts to a stop.
-static inline void syFieldActorSetMoveTargetFX(ACTOR *actor, FIXED x, FIXED y, FIXED z)
+static inline void scFieldActorSetMoveTargetFX(ACTOR *actor, FIXED x, FIXED y, FIXED z)
 {
     fdActorSetMoveTarget(actor, x, y, z);
 }
 
-// Sends an actor toward a point in whole pixels: `syFieldActorSetMoveTarget(star, 308, 32, 164)`.
-#define syFieldActorSetMoveTarget(actor, x, y, z)                                                  \
-    syFieldActorSetMoveTargetFX(actor, toFIXED(x), toFIXED(y), toFIXED(z))
+// Sends an actor toward a point in whole pixels: `scFieldActorSetMoveTarget(star, 308, 32, 164)`.
+#define scFieldActorSetMoveTarget(actor, x, y, z)                                                  \
+    scFieldActorSetMoveTargetFX(actor, toFIXED(x), toFIXED(y), toFIXED(z))
 
 // Sets the colour mode (SPR_COL_MODE) of a one-sprite actor's layers, except those drawn hidden.
 static inline void fdActorSetColorMode(ACTOR *actor, Sint32 mode)
@@ -370,7 +366,7 @@ static inline void fdActorSetColorMode(ACTOR *actor, Sint32 mode)
 
 // Creates an actor in an empty slot of ActorsWork, outside the actor ids, or returns NULL when
 // every slot is taken.
-static inline ACTOR *syFieldActorCreate(Sint32 type, FIXED x, FIXED y, FIXED z)
+static inline ACTOR *scFieldActorCreate(Sint32 type, FIXED x, FIXED y, FIXED z)
 {
     return fdActorCreate(type, x, y, z);
 }
@@ -408,7 +404,7 @@ static inline void fdActorWalkByAndWait(Sint32 actorId, Sint32 dx, Sint32 dz)
 }
 
 // Shows a line of dialogue, then pauses before the script goes on.
-static inline void syFieldScriptShowMessageThenWait(Sint32 speaker, Sint32 flags, Sint32 ticks)
+static inline void scFieldScriptShowMessageThenWait(Sint32 speaker, Sint32 flags, Sint32 ticks)
 {
     fdScriptShowMessageThenWait(speaker, flags, ticks);
 }
@@ -460,7 +456,7 @@ static inline void fdActorWalkToAndWait(Sint32 actorId, Sint32 x, Sint32 z)
 }
 
 // Has two actors speak at once, each message and its portrait placed by the script, in tiles.
-static inline void syFieldScriptShowTwoMessagesAndWait(Sint32 speaker,
+static inline void scFieldScriptShowTwoMessagesAndWait(Sint32 speaker,
                                                        Sint32 x,
                                                        Sint32 y,
                                                        Sint32 portraitX,

@@ -11,13 +11,11 @@
 // A command icon of the icon menu: its OAM attributes, its place and its VRAM cache slot.
 typedef struct ICON_MENU_ENTRY
 {
-    // The sprite queue's link, then OAM attributes 0 and 1 and attribute 2, written each tick by
-    // mnIconMenuDrawIcons.
-    Uint32 sprite[3];
-    Sint16 x;    // screen pixels; an icon at 0 is not drawn
-    Sint16 y;    // screen pixels
+    Uint32 sprite[3]; // queue link, OAM attrs 0-1 and 2, written each tick by mnIconMenuDrawIcons
+    Sint16 x;         // screen pixels; an icon at 0 is not drawn
+    Sint16 y;         // screen pixels
     Uint16 unused;
-    Uint16 slot; // VRAM cache entry of the icon's picture
+    Uint16 slot;      // VRAM cache entry of the icon's picture
 } ICON_MENU_ENTRY;
 
 // The icon menu: up to six command icons in a row, the windows of their labels, the icons' resource
@@ -25,20 +23,26 @@ typedef struct ICON_MENU_ENTRY
 typedef struct ICON_MENU_STATE
 {
     ICON_MENU_ENTRY entries[6];
-    WINDOW         *window; // the label window naming the selected icon
+    // The label window naming the selected icon.
+    WINDOW         *window;
     // The password level and transfer menus' explanation window, below the heading.
     WINDOW         *lowerWindow;
-    WINDOW         *upperWindow; // those menus' heading window
+    // Those menus' heading window.
+    WINDOW         *upperWindow;
     // Each icon's number (ResourceIdCommandIcons), which is also its command name's: MsgCommandName
     // plus it.
     Uint8           commandIcons[8];
-    Sint16          selection; // the icon chosen, 0 to count - 1
-    Sint16          count;     // icons in the row, up to 6
-    Sint16          width;     // tiles
+    // The icon chosen, 0 to count - 1.
+    Sint16          selection;
+    // Icons in the row, up to 6.
+    Sint16          count;
+    // Tiles.
+    Sint16          width;
     // A nonzero first label message, the selection added to it; 0 labels each icon by its command
     // name.
     Sint16          labelBase;
-    Sint16          row; // tiles
+    // Tiles.
+    Sint16          row;
     // The selection the explanation was last drawn for; -1 draws it anew.
     Sint16          drawnSelection;
 } ICON_MENU_STATE;

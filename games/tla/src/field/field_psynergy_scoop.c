@@ -553,7 +553,7 @@ void                fdScoopDigUpItem(void)
 
     hand            = state->actor;
     field           = RamHeapSlots->fieldState;
-    unit            = syUnitGet(MainRoutineStateWork.leaderActorId);
+    unit            = gmUnitGet(MainRoutineStateWork.leaderActorId);
 
     actor           = fdActorGetById(id);
     if (actor == NULL)

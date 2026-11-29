@@ -30,7 +30,7 @@ Sint32 btLinkBattleReceiveParty(void)
     memberCount = 0;
     for (partySlot = 0; partySlot < LINK_PARTY_SIZE; partySlot++)
     {
-        opponent = syUnitGet(partySlot + FIRST_ENEMY_UNIT);
+        opponent = gmUnitGet(partySlot + FIRST_ENEMY_UNIT);
         if (sySerialStartReceive(opponent) == -1)
         {
             break;
@@ -105,7 +105,7 @@ Sint32 btLinkBattleSendParty(void)
         count = btPartyPrepareMembers(unitIds);
         for (i = 0; i < count; i++)
         {
-            syWordsCopyEntry(buf, syUnitGet(unitIds[i]), size);
+            syWordsCopyEntry(buf, gmUnitGet(unitIds[i]), size);
             ((UNIT *)buf)->side               = BATTLE_SIDE_PARTY;
             battle->opponentSlots[unitIds[i]] = FIRST_ENEMY_UNIT + i;
             if (sySerialStartSend(buf, LINK_PARTY_UNIT_BYTES) == -1)

@@ -16,14 +16,14 @@ struct POSITION;
 // The leader is thrown back by the flames that struck them (shared/leader_knock_back.c).
 Sint32 fdLeaderKnockBack(void);
 
-void   scMarsLighthouseEntranceDrawLapisCrackedSheet(void);
+void   scMarsLighthouseEntranceDrawCrackedSheet(void);
 
 void   scMarsLighthouseEntranceShootFireballAtHiddenCircleIceSheet(void);
 
 void   scTeleportStartShimmer(void);
 void   scTeleportStopShimmer(void);
 
-void   scMarsLighthouseEntranceShootFireballAtLapisIceSheet(void);
+void   scMarsLighthouseEntranceShootFireballAtIceSheet(void);
 
 void   scMarsLighthouseEntranceShootFireballThroughIce(void);
 
@@ -48,7 +48,7 @@ void   scLeaderSetSlideStopped(Sint32 value);
 
 void   scMarsLighthouseEntranceScatterIceChips(Sint32 value);
 
-void   scMarsLighthouseEntranceShootValkyrieLowerFireball(void);
+void   scMarsLighthouseEntranceShootDragonFaceLowerFireball(void);
 void   scMarsLighthouseEntranceShootBalmFireball(void);
 
 Bool   fdActorIsTouching(struct ACTOR *a, struct ACTOR *b);
@@ -67,11 +67,11 @@ void   scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
 void   scTeleportArriveWhirling(void);
 
-Sint32 syListCountEntries(Uint16 *list);
+Sint32 scListCountEntries(Uint16 *list);
 void   fdPaletteCycleFade(void);
 void   fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
-void   scMarsLighthouseEntranceCrackLapisIceSheet(void);
+void   scMarsLighthouseEntranceCrackIceSheet(void);
 
 void   scMarsLighthouseEntranceCrackHiddenCircleIceSheet(void);
 
@@ -83,9 +83,9 @@ void   scMarsLighthouseEntranceStartPoundIceCone(Sint32 mode, Sint32 index);
 
 void   scMarsLighthouseEntranceCheckIce(void);
 
-void   scMarsLighthouseEntranceTeleportFromLapisNorthCircle(void);
+void   scMarsLighthouseEntranceTeleportFromNorthCircle(void);
 
-void   scMarsLighthouseEntranceBlazeLapisTorch(void);
+void   scMarsLighthouseEntranceBlazeTorch(void);
 
 void   scMarsLighthouseEntranceBlockRetreatAtChest(void);
 
@@ -103,9 +103,9 @@ void   scMarsLighthouseEntranceTeleportFromHiddenCircle(void);
 
 void   scMarsLighthouseEntranceHideTeleportCircle(void);
 
-void   scMarsLighthouseEntranceTeleportFromValkyrieNorth(void);
+void   scMarsLighthouseEntranceTeleportFromDragonFaceNorth(void);
 
-void   scMarsLighthouseEntranceTeleportFromValkyrieSouth(void);
+void   scMarsLighthouseEntranceTeleportFromDragonFaceSouth(void);
 
 void   scMarsLighthouseEntranceWakeDragonFace(void);
 

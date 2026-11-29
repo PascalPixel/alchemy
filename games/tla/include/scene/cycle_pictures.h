@@ -1,7 +1,7 @@
 #ifndef ALCHEMY_CYCLE_PICTURES_H
 #define ALCHEMY_CYCLE_PICTURES_H
 
-// The field sprite scActorCyclePictures (scene/shared/actor_cycle_pictures.h) flashes white as an
+// The field sprite scActorCyclePictures (scene/shared/actor_cycle_pictures.c) flashes white as an
 // actor gathers power: Lunpa before he charges the door in Lemuria, and the leader as Hover wakes
 // Jupiter Lighthouse.
 
@@ -26,8 +26,7 @@ typedef struct ANIMATED_SPR
     Uint8                 lastAnimation; // the animation number last selected
     Uint8                 dirty;         // nonzero redraws its pixels
     Uint8                 flags;         // the sprite flags (SPR_FLAG)
-    // The layer count, then the shadow's link and attributes.
-    Uint8                 shadow[13];
+    Uint8                 shadow[13];    // The layer count, then the shadow's link and attributes
     struct SPR_ANIMATION *animation;
 } ANIMATED_SPR;
 

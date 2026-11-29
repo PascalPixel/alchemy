@@ -182,7 +182,7 @@ void fdSpriteAnimationReset(SPR_ANIMATION *spriteAnimation)
             if (pictures == 0)
                 pictures = (void **)fdSpritePictureCacheFindByTag(spriteAnimation->animationId);
             spriteAnimation->kind = metadata->drawKind;
-            syIOWrite32(0, (Uint32 *)&spriteAnimation->script);
+            IO_WRITE32(0, (Uint32 *)&spriteAnimation->script);
             scripts                       = metadata->animation;
             spriteAnimation->pictures     = pictures;
             spriteAnimation->scripts      = scripts;

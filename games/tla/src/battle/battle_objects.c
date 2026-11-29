@@ -28,7 +28,7 @@ void btUnitBuildStatusFlags(Sint32 id, BATTLE_OBJECT *object)
 
     if (object->visible == 0)
     {
-        UNIT *unit   = syUnitGet(id);
+        UNIT *unit   = gmUnitGet(id);
         Sint8 poison = unit->poison;
 
         if (poison == POISON_NORMAL)
@@ -168,7 +168,7 @@ void btObjectUpdatePose(Sint32 id)
     UNIT  *unit;
     Sint32 value;
 
-    unit  = syUnitGet(id);
+    unit  = gmUnitGet(id);
     value = POSE_STANDING;
     if (unit->hp != 0)
     {
@@ -481,7 +481,7 @@ void btObjectUpdateSpritePriorities(void)
                 case ACTOR_SPRITE_ONE:
                     record                 = object->records;
                     record->image.priority = partyPriority;
-                    if (syUnitGet(unitIds[unitIndex])->defendLevel == DEFEND_VANISHED)
+                    if (gmUnitGet(unitIds[unitIndex])->defendLevel == DEFEND_VANISHED)
                         record->flags |= SPRITE_FLAG_OUTLINED;
                     else
                         record->flags &= ~SPRITE_FLAG_OUTLINED;
@@ -513,7 +513,7 @@ void btObjectUpdateSpritePriorities(void)
                 case ACTOR_SPRITE_ONE:
                     record                 = object->records;
                     record->image.priority = enemyPriority;
-                    if (syUnitGet(unitIds[unitIndex])->defendLevel == DEFEND_VANISHED)
+                    if (gmUnitGet(unitIds[unitIndex])->defendLevel == DEFEND_VANISHED)
                         record->flags |= SPRITE_FLAG_OUTLINED;
                     else
                         record->flags &= ~SPRITE_FLAG_OUTLINED;

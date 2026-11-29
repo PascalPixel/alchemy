@@ -16,7 +16,6 @@
 // the temple's door in the courtyard opens as Felix walks up to it
 // (scKandoreanTempleOpenTheTempleDoor).
 
-#include "scene/script_layer.h"
 #include "item_ids.h"
 #include "macros.h"
 #include "field/actor_script.h"
@@ -29,13 +28,12 @@
 #include "field/call.h"
 #include "text/msg_ids.h"
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // The lift room's actors (SceneIdKandoreanTempleLifts), numbering the rows of
 // KandoreanTempleLiftRoomPlacements.
@@ -59,7 +57,7 @@ typedef enum KANDOREAN_TEMPLE_LIFT_ROOM_ACTOR_ID
 // KandoreanTempleChestbeaterRoomPlacements.
 typedef enum KANDOREAN_TEMPLE_CHESTBEATER_ROOM_ACTOR_ID
 {
-    // The pot of boiling water Move chucks aside (KandoreanTemplePillarActors).
+    // The pot of boiling water Move chucks aside (KandoreanTempleVentsActors).
     ACTOR_BOILING_POT = ACTOR_FIRST_PLACED,
     // The red embers the pot boils over: an actor in the pot's sprite at the pot's place, in its
     // animation 2, the sprite sheet's last picture alone. It is drawn underfoot with no shadow,
@@ -73,7 +71,7 @@ typedef enum KANDOREAN_TEMPLE_CHESTBEATER_ROOM_ACTOR_ID
     ACTOR_EAST_CHESTBEATER
 } KANDOREAN_TEMPLE_CHESTBEATER_ROOM_ACTOR_ID;
 
-// The vent room's actors (SceneIdKandoreanTemplePillar), numbering the rows of
+// The vent room's actors (SceneIdKandoreanTempleVents), numbering the rows of
 // KandoreanTempleVentRoomPlacements.
 typedef enum KANDOREAN_TEMPLE_VENT_ROOM_ACTOR_ID
 {
@@ -290,7 +288,7 @@ extern Sint32                           KandoreanTempleLevitateScript[];
 
 extern Uint32                           KandoreanTempleLookAroundScript[];
 extern Sint16                           KandoreanTempleBlockActors[];
-extern Sint16                           KandoreanTemplePillarActors[];
+extern Sint16                           KandoreanTempleVentsActors[];
 
 // Creates an actor of the given sprite at a 16.16 position.
 static __inline__ ACTOR *scKandoreanTempleCreateActor(Sint32 type, FIXED x, FIXED y, FIXED z)
@@ -460,7 +458,7 @@ void              *scGetActorPlacements(void)
         return KandoreanTempleLiftRoomPlacements;
     if (scene == SCENE_KANDOREAN_TEMPLE_CHESTBEATERS)
         return KandoreanTempleChestbeaterRoomPlacements;
-    if (scene == SCENE_KANDOREAN_TEMPLE_PILLAR)
+    if (scene == SCENE_KANDOREAN_TEMPLE_VENTS)
         return KandoreanTempleVentRoomPlacements;
     if (scene == SCENE_KANDOREAN_TEMPLE_FOG)
         return KandoreanTempleFogRoomPlacements;
@@ -553,7 +551,7 @@ void      *scGetCues(void)
         return KandoreanTempleMimicRoomCues;
     if (scene == SCENE_KANDOREAN_TEMPLE_CHESTBEATERS)
         return KandoreanTempleChestbeaterRoomCues;
-    if (scene == SCENE_KANDOREAN_TEMPLE_PILLAR)
+    if (scene == SCENE_KANDOREAN_TEMPLE_VENTS)
         return KandoreanTempleVentRoomCues;
     if (scene == SCENE_KANDOREAN_TEMPLE_STREAM)
         return KandoreanTempleStreamRoomCues;
@@ -880,7 +878,6 @@ void scKandoreanTempleCastLash(void)
     void name(void)                                                                                \
     {                                                                                              \
         Sint32 pos[3];                                                                             \
-                                                                                                   \
         if (blowing != 0 && TickCount % period == 0)                                               \
         {                                                                                          \
             SET_VECTOR(pos, x, 0, z);                                                              \
@@ -1097,7 +1094,6 @@ typedef enum VENT_TICK
         Sint32  raised;                                                                            \
         Sint32  last;                                                                              \
         Sint32  t;                                                                                 \
-                                                                                                   \
         t = *timer;                                                                                \
         if (t < VENT_BLOW)                                                                         \
         {                                                                                          \
@@ -1239,7 +1235,6 @@ typedef enum VENT_TICK
             else                                                                                   \
             {                                                                                      \
                 Sint32 none = isBlocked();                                                         \
-                                                                                                   \
                 if (none != 0)                                                                     \
                     return;                                                                        \
                 *timer += syRandomBelow(128);                                                      \
@@ -1322,7 +1317,6 @@ typedef enum LIFT_TICK
         ACTOR  *lift  = fdActorGetById(liftId);                                                    \
         ACTOR  *base  = fdActorGetById(columnId);                                                  \
         Sint32 *timer = &timerVar;                                                                 \
-                                                                                                   \
         if (*timer == LIFT_RISE)                                                                   \
         {                                                                                          \
             fdQueueMusic(SE_WAVE);                                                                 \
@@ -1354,7 +1348,6 @@ typedef enum LIFT_TICK
         else if (*timer < LIFT_SINK)                                                               \
         {                                                                                          \
             Uint16 *phase  = &phaseVar;                                                            \
-                                                                                                   \
             lift->y.fixed += sySin(*phase) >> 1;                                                   \
             *phase        += TRIG_TURN / 16;                                                       \
             if (*timer == LIFT_WALL_OFF)                                                           \
@@ -1759,7 +1752,7 @@ void scKandoreanTempleStartMovingPillar(void)
     if ((Uint32)(FIELD_METATILE(fdActorGetById(ACTOR_VENT_ROOM_PILLAR)->x.fixed) - 15) > 6)
         syGameFlagSet(FLAG_PILLAR_LIFTED_OFF_VENT);
     syGameFlagSet(FLAG_PILLAR_MOVING);
-    fdActorLiftTargetBlock(KandoreanTemplePillarActors);
+    fdActorLiftTargetBlock(KandoreanTempleVentsActors);
 }
 
 // The pillar in the vent room comes to rest. On the west vent's round cover, metatile (13, 13), or
@@ -1789,7 +1782,7 @@ void scKandoreanTempleStartMovingPot(void)
 {
     syGameFlagClear(FLAG_POT_PUSHED_WEST);
     syGameFlagClear(FLAG_POT_PUSHED_EAST);
-    fdActorLiftTargetBlock(KandoreanTemplePillarActors);
+    fdActorLiftTargetBlock(KandoreanTempleVentsActors);
 }
 
 // The pot of boiling water, chucked one metatile west or east by Move, lands out of the way, and
@@ -1892,7 +1885,7 @@ void scKandoreanTempleReceiveLash(void)
     FIELD_SPR *sprite;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraGetActor()->motionFlags = 0;
     ((void (*)())fdActorFaceDirectionById)(ACTOR_POI, FACING_EAST);
     fdScriptSetMessageId((Sint32)&MsgKandoreanTempleSecretOfLash);
@@ -2015,27 +2008,27 @@ void scKandoreanTempleFightChestbeaters(void)
 // others one metatile each, (15, 16), (14, 18), (20, 18) and (27, 15).
 void scKandoreanTempleCycloneFirstClump(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(76, 0, 2, 2, 73, 14, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(76, 0, 2, 2, 73, 14, 1);
 }
 
 void scKandoreanTempleCycloneSecondClump(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 75, 16, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 75, 16, 1);
 }
 
 void scKandoreanTempleCycloneThirdClump(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 74, 18, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 74, 18, 1);
 }
 
 void scKandoreanTempleCycloneFourthClump(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 80, 18, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 80, 18, 1);
 }
 
 void scKandoreanTempleCycloneFifthClump(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 87, 15, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 87, 15, 1);
 }
 
 // Sets up the room being entered.
@@ -2052,7 +2045,7 @@ Sint32 scInit(void)
         scKandoreanTempleStartMimicRoom();
     else if (scene == SCENE_KANDOREAN_TEMPLE_CHESTBEATERS)
         scKandoreanTempleStartChestbeaterRoom();
-    else if (scene == SCENE_KANDOREAN_TEMPLE_PILLAR)
+    else if (scene == SCENE_KANDOREAN_TEMPLE_VENTS)
         scKandoreanTempleStartVentRoom();
     else if (scene == SCENE_KANDOREAN_TEMPLE_STREAM)
         scKandoreanTempleStartStreamRoom();
@@ -2103,10 +2096,10 @@ void scKandoreanTempleStartLiftRoom(void)
     if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         if (MainRoutineStateWork.entrance
-            == KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_PILLAR_WEST_LIFT)
+            == KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_VENTS_WEST_LIFT)
             scKandoreanTempleArriveOnWestLift();
         else if (MainRoutineStateWork.entrance
-                 == KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_PILLAR_EAST_LIFT)
+                 == KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_VENTS_EAST_LIFT)
             scKandoreanTempleArriveOnEastLift();
     }
     if (syGameFlagGet(FLAG_PILLAR_ON_EAST_VENT))
@@ -2151,7 +2144,7 @@ void scKandoreanTempleStartChestbeaterRoom(void)
             fdActorGetById(ACTOR_BOILING_POT), toFIXED(344), toFIXED(32), toFIXED(472));
         fdMapGridCopyMetatileAttributes(0, 4, 3, 3, 19, 28);
     }
-    fdActorPlaceBlocks(KandoreanTemplePillarActors);
+    fdActorPlaceBlocks(KandoreanTempleVentsActors);
     actor                 = fdActorGetById(ACTOR_POIS_SIGN);
     actor->scaleX         = toFIXED(7) / 10;
     actor->scaleY         = toFIXED(7) / 10;
@@ -2238,14 +2231,14 @@ void scKandoreanTempleStartVentRoom(void)
     scKandoreanTemplePrepareColumn(ACTOR_EAST_COLUMN_MIDDLE_PIECE);
     scKandoreanTemplePrepareColumn(ACTOR_EAST_COLUMN_LOWER_PIECE);
     scKandoreanTemplePrepareColumn(ACTOR_EAST_COLUMN_FOOT);
-    fdActorPlaceBlocks(KandoreanTemplePillarActors);
+    fdActorPlaceBlocks(KandoreanTempleVentsActors);
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         if (MainRoutineStateWork.entrance
-            == KANDOREAN_TEMPLE_PILLAR_FROM_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT)
+            == KANDOREAN_TEMPLE_VENTS_FROM_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT)
             scKandoreanTempleArriveOnWestVent();
         else if (MainRoutineStateWork.entrance
-                 == KANDOREAN_TEMPLE_PILLAR_FROM_KANDOREAN_TEMPLE_LIFTS_EAST_LIFT)
+                 == KANDOREAN_TEMPLE_VENTS_FROM_KANDOREAN_TEMPLE_LIFTS_EAST_LIFT)
             scKandoreanTempleArriveOnEastVent();
     }
     KandoreanTempleWestTimer      = 0;
@@ -2257,7 +2250,7 @@ void scKandoreanTempleStartVentRoom(void)
     sySetEvent(KandoreanTempleRunEastVent, EVENT_PASS_TICK);
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.entrance
-               == KANDOREAN_TEMPLE_PILLAR_FROM_KANDOREAN_TEMPLE_LIFTS_SHAFT)
+               == KANDOREAN_TEMPLE_VENTS_FROM_KANDOREAN_TEMPLE_LIFTS_SHAFT)
         scKandoreanTempleLandFromAbove();
     sySetTickEvent(scKandoreanTempleWatchVents, EVENT_PASS_TICK);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
@@ -2380,7 +2373,6 @@ void scKandoreanTempleLandFromAbove(void)
         Sint16 i;                                                                                  \
         Uint16 next;                                                                               \
         Sint32 limit;                                                                              \
-                                                                                                   \
         fdScriptStart();                                                                           \
         fdScriptEndLastingPsynergy(0);                                                             \
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);                                  \
@@ -2416,8 +2408,7 @@ void scKandoreanTempleLandFromAbove(void)
         fdScriptStartScreenTransition();                                                           \
         fdScriptWaitTransitionTicks();                                                             \
         fdScriptWait(10);                                                                          \
-        SINK_COVER(top, upper, middle, lower, foot)                                                \
-        blowingVar = 0;                                                                            \
+        SINK_COVER(top, upper, middle, lower, foot) blowingVar = 0;                                \
         syGameFlagClear(blowingFlag);                                                              \
         sySoundPlay(SOUND_FADE_OUT_ACTION_SE);                                                     \
         fdActorSetPos(top, 0, 0);                                                                  \
@@ -2485,7 +2476,7 @@ void scKandoreanTempleLeaveBySteam(void)
 void scKandoreanTempleLeaveByWestVent(void)
 {
     scKandoreanTempleLeaveBySteam();
-    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_PILLAR_TO_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT);
+    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_VENTS_TO_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT);
 }
 
 // Felix rides the east vent's round cover as its column lifts it, up through the ceiling to the
@@ -2493,7 +2484,7 @@ void scKandoreanTempleLeaveByWestVent(void)
 void scKandoreanTempleLeaveByEastVent(void)
 {
     scKandoreanTempleLeaveBySteam();
-    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_PILLAR_TO_KANDOREAN_TEMPLE_LIFTS_EAST_LIFT);
+    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_VENTS_TO_KANDOREAN_TEMPLE_LIFTS_EAST_LIFT);
 }
 
 // Felix steps onto the lift room's shaft, metatiles (43, 10) to (43, 13), while the pillar does not
@@ -2546,7 +2537,7 @@ void scKandoreanTempleSinkIntoTheSteam(void)
             fdScriptFinishScreenTransition();
         }
     }
-    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_PILLAR_SHAFT);
+    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_SHAFT);
 }
 
 // Felix rises into view on a lift while its column grows under it.
@@ -2557,7 +2548,6 @@ void scKandoreanTempleSinkIntoTheSteam(void)
         ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);                        \
         ACTOR *first  = fdActorGetById(liftId);                                                    \
         ACTOR *second = fdActorGetById(columnId);                                                  \
-                                                                                                   \
         fdScriptStart();                                                                           \
         fdScriptEndLastingPsynergy(0);                                                             \
         fdQueueMusic(SE_WAVE);                                                                     \
@@ -2578,7 +2568,6 @@ void scKandoreanTempleSinkIntoTheSteam(void)
         {                                                                                          \
             Uint8 *flags = &second->priorityFlags;                                                 \
             Sint32 c     = ACTOR_PRIORITY_UNDERFOOT | *flags;                                      \
-                                                                                                   \
             *flags       = c;                                                                      \
         }                                                                                          \
         second->scaleY = toFIXED(1) / 64;                                                          \
@@ -2644,7 +2633,7 @@ void scKandoreanTempleRideWestLiftDown(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_PILLAR_WEST_LIFT);
+    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_WEST_LIFT);
 }
 
 // Felix steps onto the east lift in the lift room, metatile (37, 14), while it stands risen: it
@@ -2665,7 +2654,7 @@ void scKandoreanTempleRideEastLiftDown(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_PILLAR_EAST_LIFT);
+    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_EAST_LIFT);
 }
 
 // Sets up the cave of shallow water behind the bush by the gate, where the party wades.
@@ -3505,7 +3494,7 @@ Sint32 KandoreanTempleSteamScript[] = {
 Sint16 KandoreanTempleBlockActors[] = {
     ACTOR_LIFT_ROOM_PILLAR, -1,
 };
-Sint16 KandoreanTemplePillarActors[] = {
+Sint16 KandoreanTempleVentsActors[] = {
     ACTOR_VENT_ROOM_PILLAR, -1,
 };
 
@@ -3609,10 +3598,10 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_FOG_WEST, KandoreanTempleFog, KANDOREAN_TEMPLE_FOG_FROM_KANDOREAN_TEMPLE_LIFTS_WEST),
     SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_FOG_EAST, KandoreanTempleFog, KANDOREAN_TEMPLE_FOG_FROM_KANDOREAN_TEMPLE_LIFTS_EAST),
     SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_CURRENT, KandoreanTempleCurrent, KANDOREAN_TEMPLE_CURRENT_FROM_KANDOREAN_TEMPLE_LIFTS),
-    SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_PILLAR_NORTH, KandoreanTemplePillar, KANDOREAN_TEMPLE_PILLAR_FROM_KANDOREAN_TEMPLE_LIFTS_NORTH),
-    SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_PILLAR_SHAFT, KandoreanTemplePillar, KANDOREAN_TEMPLE_PILLAR_FROM_KANDOREAN_TEMPLE_LIFTS_SHAFT),
-    SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_PILLAR_WEST_LIFT, KandoreanTemplePillar, KANDOREAN_TEMPLE_PILLAR_FROM_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT),
-    SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_PILLAR_EAST_LIFT, KandoreanTemplePillar, KANDOREAN_TEMPLE_PILLAR_FROM_KANDOREAN_TEMPLE_LIFTS_EAST_LIFT),
+    SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_NORTH, KandoreanTempleVents, KANDOREAN_TEMPLE_VENTS_FROM_KANDOREAN_TEMPLE_LIFTS_NORTH),
+    SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_SHAFT, KandoreanTempleVents, KANDOREAN_TEMPLE_VENTS_FROM_KANDOREAN_TEMPLE_LIFTS_SHAFT),
+    SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_WEST_LIFT, KandoreanTempleVents, KANDOREAN_TEMPLE_VENTS_FROM_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT),
+    SCENE_EXIT(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_EAST_LIFT, KandoreanTempleVents, KANDOREAN_TEMPLE_VENTS_FROM_KANDOREAN_TEMPLE_LIFTS_EAST_LIFT),
     SCENE_EXITS(KandoreanTempleMimic),
     SCENE_EXIT(KANDOREAN_TEMPLE_MIMIC_TO_KANDOREAN_TEMPLE_POI, KandoreanTemplePoi, KANDOREAN_TEMPLE_POI_FROM_KANDOREAN_TEMPLE_MIMIC),
     SCENE_EXIT(KANDOREAN_TEMPLE_MIMIC_TO_KANDOREAN_TEMPLE_FOG_SOUTH, KandoreanTempleFog, KANDOREAN_TEMPLE_FOG_FROM_KANDOREAN_TEMPLE_MIMIC_SOUTH),
@@ -3621,17 +3610,17 @@ Uint32 SceneExits[] = {
     SCENE_EXITS(KandoreanTempleChestbeaters),
     SCENE_EXIT(KANDOREAN_TEMPLE_CHESTBEATERS_TO_KANDOREAN_TEMPLE_MIMIC, KandoreanTempleMimic, KANDOREAN_TEMPLE_MIMIC_FROM_KANDOREAN_TEMPLE_CHESTBEATERS),
     SCENE_EXIT(KANDOREAN_TEMPLE_CHESTBEATERS_TO_KANDOREAN_TEMPLE_POI, KandoreanTemplePoi, KANDOREAN_TEMPLE_POI_FROM_KANDOREAN_TEMPLE_CHESTBEATERS),
-    SCENE_EXITS(KandoreanTemplePillar),
-    SCENE_EXIT(KANDOREAN_TEMPLE_PILLAR_TO_KANDOREAN_TEMPLE_CURRENT, KandoreanTempleCurrent, KANDOREAN_TEMPLE_CURRENT_FROM_KANDOREAN_TEMPLE_PILLAR),
-    SCENE_EXIT(KANDOREAN_TEMPLE_PILLAR_TO_KANDOREAN_TEMPLE_LIFTS_NORTH, KandoreanTempleLifts, KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_PILLAR_NORTH),
-    SCENE_EXIT(KANDOREAN_TEMPLE_PILLAR_TO_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT, KandoreanTempleLifts, KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_PILLAR_WEST_LIFT),
-    SCENE_EXIT(KANDOREAN_TEMPLE_PILLAR_TO_KANDOREAN_TEMPLE_LIFTS_EAST_LIFT, KandoreanTempleLifts, KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_PILLAR_EAST_LIFT),
+    SCENE_EXITS(KandoreanTempleVents),
+    SCENE_EXIT(KANDOREAN_TEMPLE_VENTS_TO_KANDOREAN_TEMPLE_CURRENT, KandoreanTempleCurrent, KANDOREAN_TEMPLE_CURRENT_FROM_KANDOREAN_TEMPLE_VENTS),
+    SCENE_EXIT(KANDOREAN_TEMPLE_VENTS_TO_KANDOREAN_TEMPLE_LIFTS_NORTH, KandoreanTempleLifts, KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_VENTS_NORTH),
+    SCENE_EXIT(KANDOREAN_TEMPLE_VENTS_TO_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT, KandoreanTempleLifts, KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_VENTS_WEST_LIFT),
+    SCENE_EXIT(KANDOREAN_TEMPLE_VENTS_TO_KANDOREAN_TEMPLE_LIFTS_EAST_LIFT, KandoreanTempleLifts, KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_VENTS_EAST_LIFT),
     SCENE_EXITS(KandoreanTempleStream),
     SCENE_EXIT(KANDOREAN_TEMPLE_STREAM_TO_KANDOREAN_TEMPLE_GATE_WEST, KandoreanTempleGate, KANDOREAN_TEMPLE_GATE_FROM_KANDOREAN_TEMPLE_STREAM_WEST),
     SCENE_EXIT(KANDOREAN_TEMPLE_STREAM_TO_KANDOREAN_TEMPLE_GATE_EAST, KandoreanTempleGate, KANDOREAN_TEMPLE_GATE_FROM_KANDOREAN_TEMPLE_STREAM_EAST),
     SCENE_EXITS(KandoreanTempleCurrent),
     SCENE_EXIT(KANDOREAN_TEMPLE_CURRENT_TO_KANDOREAN_TEMPLE_LIFTS, KandoreanTempleLifts, KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_CURRENT),
-    SCENE_EXIT(KANDOREAN_TEMPLE_CURRENT_TO_KANDOREAN_TEMPLE_PILLAR, KandoreanTemplePillar, KANDOREAN_TEMPLE_PILLAR_FROM_KANDOREAN_TEMPLE_CURRENT),
+    SCENE_EXIT(KANDOREAN_TEMPLE_CURRENT_TO_KANDOREAN_TEMPLE_VENTS, KandoreanTempleVents, KANDOREAN_TEMPLE_VENTS_FROM_KANDOREAN_TEMPLE_CURRENT),
     SCENE_EXITS(KandoreanTempleFog),
     SCENE_EXIT(KANDOREAN_TEMPLE_FOG_TO_KANDOREAN_TEMPLE_LIFTS_WEST, KandoreanTempleLifts, KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_FOG_WEST),
     SCENE_EXIT(KANDOREAN_TEMPLE_FOG_TO_KANDOREAN_TEMPLE_MIMIC_NORTH, KandoreanTempleMimic, KANDOREAN_TEMPLE_MIMIC_FROM_KANDOREAN_TEMPLE_FOG_NORTH),
@@ -3746,7 +3735,7 @@ CUE KandoreanTempleLiftRoomCues[] = {
     {CUE_EXIT, KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_FOG_WEST, CONDITION_ALWAYS, KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_FOG_WEST},
     {CUE_EXIT, KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_FOG_EAST, CONDITION_ALWAYS, KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_FOG_EAST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_CURRENT, CONDITION_ALWAYS, KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_CURRENT},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_PILLAR_NORTH, CONDITION_ALWAYS, KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_PILLAR_NORTH},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_NORTH, CONDITION_ALWAYS, KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_NORTH},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scKandoreanTempleStartMovingBlock)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scKandoreanTempleFinishMovingBlock)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_LIFT_ROOM_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scKandoreanTempleStartMovingBlock)},
@@ -3778,8 +3767,8 @@ CUE KandoreanTempleChestbeaterRoomCues[] = {
 };
 
 CUE KandoreanTempleVentRoomCues[] = {
-    {CUE_EXIT, KANDOREAN_TEMPLE_PILLAR_TO_KANDOREAN_TEMPLE_CURRENT, CONDITION_ALWAYS, KANDOREAN_TEMPLE_PILLAR_TO_KANDOREAN_TEMPLE_CURRENT},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, KANDOREAN_TEMPLE_PILLAR_TO_KANDOREAN_TEMPLE_LIFTS_NORTH, CONDITION_ALWAYS, KANDOREAN_TEMPLE_PILLAR_TO_KANDOREAN_TEMPLE_LIFTS_NORTH},
+    {CUE_EXIT, KANDOREAN_TEMPLE_VENTS_TO_KANDOREAN_TEMPLE_CURRENT, CONDITION_ALWAYS, KANDOREAN_TEMPLE_VENTS_TO_KANDOREAN_TEMPLE_CURRENT},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, KANDOREAN_TEMPLE_VENTS_TO_KANDOREAN_TEMPLE_LIFTS_NORTH, CONDITION_ALWAYS, KANDOREAN_TEMPLE_VENTS_TO_KANDOREAN_TEMPLE_LIFTS_NORTH},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scKandoreanTempleStartMovingPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scKandoreanTempleFinishMovingPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_VENT_ROOM_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scKandoreanTempleStartMovingPillar)},
@@ -3800,8 +3789,8 @@ CUE           KandoreanTempleCurrentRoomCues[] = {
      KANDOREAN_TEMPLE_CURRENT_TO_KANDOREAN_TEMPLE_LIFTS, CONDITION_ALWAYS,
      KANDOREAN_TEMPLE_CURRENT_TO_KANDOREAN_TEMPLE_LIFTS},
     {CUE_EXIT,
-     KANDOREAN_TEMPLE_CURRENT_TO_KANDOREAN_TEMPLE_PILLAR, CONDITION_ALWAYS,
-     KANDOREAN_TEMPLE_CURRENT_TO_KANDOREAN_TEMPLE_PILLAR},
+     KANDOREAN_TEMPLE_CURRENT_TO_KANDOREAN_TEMPLE_VENTS, CONDITION_ALWAYS,
+     KANDOREAN_TEMPLE_CURRENT_TO_KANDOREAN_TEMPLE_VENTS},
     {CUE_STEP,
      METATILE_BEHAVIOR_CURRENT, CONDITION_ALWAYS,
      SCRIPT_REF(scKandoreanTemplePushAlongTheCurrent)},

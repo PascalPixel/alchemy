@@ -42,7 +42,7 @@ void scColossoStartRaceGauge(Sint32 playerActorId,
     state->gauge.level = 0;
     state->gauge.hold  = 0;
 
-    syFieldDecompressTaggedLZ(ColossoGaugeGraphics, graphics);
+    scFieldDecompressTaggedLZ(ColossoGaugeGraphics, graphics);
     vramSlot               = syVRAMCacheFindFreeEntry();
     state->gauge.vramBlock = vramSlot;
     syVRAMCacheLoad((Sint16)vramSlot, GAUGE_TILE_COUNT * TILE_SIZE_4BPP, graphics);
@@ -60,7 +60,7 @@ void scColossoStartOpponent(Sint32 resource)
     COLOSSO_RACE_STATE *state    = (COLOSSO_RACE_STATE *)ColossoState;
     PATH_RECORDER      *recorder = (PATH_RECORDER *)SceneLocalState;
 
-    syFieldDecompressTaggedLZ(syResourceGetTableEntry(resource), state->path);
+    scFieldDecompressTaggedLZ(syResourceGetTableEntry(resource), state->path);
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         recorder->mode      = PATH_RECORDER_PLAY;

@@ -4,6 +4,7 @@
 #include "fixed_math.h"
 #include "types.h"
 #include "field/actor_script.h"
+#include "field/field_effect_scripts.h"
 #include "field/script_commands.h"
 #include "field/field.h"
 #include "field/scene_tables.h"

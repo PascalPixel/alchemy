@@ -119,7 +119,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
     canvas  = RamHeapSlots->battleCanvas;
     camera  = RamHeapSlots->cameraState;
     sprites = RamHeapSlots->battleSheet;
-    unit    = syUnitGet(args->targets[0]);
+    unit    = gmUnitGet(args->targets[0]);
     btEffectStartCanvasLayer(0);
     if (mode <= TWISTING_COLUMN_GALE)
     {

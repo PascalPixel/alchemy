@@ -9,12 +9,8 @@
 @ call under the compiler's names and the Math names, and the few functions
 @ whose calls in the maps differ from their prototypes
 @ (games/tbs/include/field/script.h says how).
-	.syntax unified
-	.thumb
-	.balign 4
 	.include "games/tbs/src/system/stub.inc"
 @ divide functions in IWRAM
-	stub MathDivideSigned, syIWRAMSignedDivide
 	stub __divsi3, syIWRAMSignedDivide
 	stub __modsi3, syIWRAMSignedRemainder
 	stub syMathDivideUnsigned, syIWRAMUnsignedDivide
@@ -22,340 +18,340 @@
 	stub syMathRemainderUnsigned, syIWRAMUnsignedRemainder
 	stub __umodsi3, syIWRAMUnsignedRemainder
 @ System library module (system/stubs.s)
-	stub sySynch, sySynchStub
-	stub sySetEvent, sySetEventStub
-	stub syCloseEvent, syCloseEventStub
+	stub sySynch
+	stub sySetEvent
+	stub syCloseEvent
 	stub syImportRandomNext, syRandomStub
-	stub syAtan, syAtanStub
-	stub sySquartFX, sySquartFXStub
-	stub sySin, sySinStub
-	stub syCos, syCosStub
-	stub syVectorAddPolarOffset, syVectorAddPolarOffsetStub
-	stub syIntFunction, syIntFunctionStub
-	stub syHeapSlotAllocate, syHeapSlotAllocateStub
-	stub syHeapSlotAllocateEWRAM, syHeapSlotAllocateEWRAMStub
-	stub syHeapSlotRelease, syHeapSlotReleaseStub
-	stub syHeapAllocate, syHeapAllocateStub
-	stub syHeapAllocateEWRAM, syHeapAllocateEWRAMStub
-	stub syHeapRelease, syHeapReleaseStub
-	stub syDecompressByteLZ, syDecompressByteLZStub
-	stub syDecompressTaggedLZ, syDecompressTaggedLZStub
-	stub syVRAMCacheFreeEntry, syVRAMCacheFreeEntryStub
-	stub syVRAMCacheReleaseVRAM, syVRAMCacheReleaseVRAMStub
-	stub syVRAMCacheLoad, syVRAMCacheLoadStub
-	stub syVRAMCacheFindFreeEntry, syVRAMCacheFindFreeEntryStub
-	stub syOAMMatrixAllocateFromTransform, syOAMMatrixAllocateFromTransformStub
-	stub syOAMAddSpriteAtDepth, syOAMAddSpriteAtDepthStub
-	stub syWindowLoadGraphics, syWindowLoadGraphicsStub
-	stub syResourceGetTableEntry, syResourceGetTableEntryStub
-	stub syDummyNoOperationHook, syDummyNoOperationHookStub
-	stub syScreenFadeToBlack, syScreenFadeToBlackStub
-	stub syScreenFadeWait, syScreenFadeWaitStub
-	stub sySerialInit, sySerialInitStub
-	stub sySerialPollAndTransfer, sySerialPollAndTransferStub
-	stub syIOWriteQueueStore16, syIOWriteQueueStore16Stub
-	stub syIOWriteQueueStore32, syIOWriteQueueStore32Stub
-	stub sySerialRemoveIRQHandlers, sySerialRemoveIRQHandlersStub
-	stub sySoundLoadReverbCode, sySoundLoadReverbCodeStub
-	stub sySerialStartSend, sySerialStartSendStub
-	stub sySerialStartReceive, sySerialStartReceiveStub
-	stub sySerialGetActiveTransfers, sySerialGetActiveTransfersStub
-	stub sySetEventFlags, sySetEventFlagsStub
+	stub syAtan
+	stub sySquartFX
+	stub sySin
+	stub syCos
+	stub syVectorAddPolarOffset
+	stub syIntFunction
+	stub syHeapSlotAllocate
+	stub syHeapSlotAllocateEWRAM
+	stub syHeapSlotRelease
+	stub syHeapAllocate
+	stub syHeapAllocateEWRAM
+	stub syHeapRelease
+	stub syDecompressByteLZ
+	stub syDecompressTaggedLZ
+	stub syVRAMCacheFreeEntry
+	stub syVRAMCacheReleaseVRAM
+	stub syVRAMCacheLoad
+	stub syVRAMCacheFindFreeEntry
+	stub syOAMMatrixAllocateFromTransform
+	stub syOAMAddSpriteAtDepth
+	stub syWindowLoadGraphics
+	stub syResourceGetTableEntry
+	stub syResourceReservedNoOperation
+	stub syScreenFadeToBlack
+	stub syScreenFadeWait
+	stub sySerialInit
+	stub sySerialPollAndTransfer
+	stub syIOWriteQueueStore16
+	stub syIOWriteQueueStore32
+	stub sySerialRemoveIRQHandlers
+	stub sySoundLoadReverbCode
+	stub sySerialStartSend
+	stub sySerialStartReceive
+	stub sySerialGetActiveTransfers
+	stub sySetEventFlags
 @ Field module (field/stubs.s)
-	stub fdSpriteStartAnimation, fdSpriteStartAnimationStub
-	stub fdSpriteAddAnimation, fdSpriteAddAnimationStub
-	stub fdSpriteAnimationClear, fdSpriteAnimationClearStub
-	stub fdActorSelectAnimation, fdActorSelectAnimationStub
-	stub fdActorSetAnimationSpeed, fdActorSetAnimationSpeedStub
-	stub fdActorStartScript, fdActorStartScriptStub
-	stub fdActorCreate, fdActorCreateStub
-	stub fdActorRelease, fdActorReleaseStub
-	stub fdActorStartCamera, fdActorStartCameraStub
-	stub fdMapGridCenterOnFollowedPoint, fdMapGridCenterOnFollowedPointStub
-	stub fdActorStartIdle, fdActorStartIdleStub
-	stub fdActorWaitForScriptEnd, fdActorWaitForScriptEndStub
-	stub fdActorSetMoveTarget, fdActorSetMoveTargetStub
-	stub fdActorWaitForMove, fdActorWaitForMoveStub
-	stub fdWorldMapLoadDefaultMetatilesAndUpdateBlock, fdWorldMapLoadDefaultMetatilesAndUpdateBlockStub
-	stub fdMapGridPlayMapEdit, fdMapGridPlayMapEditStub
-	stub fdMapGridCopyMetatileTilesIndicesRect, fdMapGridCopyMetatileTilesIndicesRectStub
-	stub fdTilesetAnimationResume, fdTilesetAnimationResumeStub
-	stub fdTilesetAnimationPause, fdTilesetAnimationPauseStub
-	stub fdBlendScriptResume, fdBlendScriptResumeStub
-	stub fdBlendScriptSuspend, fdBlendScriptSuspendStub
-	stub fdMapGridGetTerrainHeight, fdMapGridGetTerrainHeightStub
-	stub fdMapGridGetMetatileBehaviorAt, fdMapGridGetMetatileBehaviorAtStub
-	stub fdMapGridCopyMetatileTilesMetatilesRect, fdMapGridCopyMetatileTilesMetatilesRectStub
-	stub fdMapGridCopyMetatileAttributeRect, fdMapGridCopyMetatileAttributeRectStub
-	stub fdMapGridCopyMetatileIndexRect, fdMapGridCopyMetatileIndexRectStub
-	stub fdWorldMapSetGridTile, fdWorldMapSetGridTileStub
-	stub fdMapGridCheckCollision, fdMapGridCheckCollisionStub
-	stub fdActorSetSpriteFlags, fdActorSetSpriteFlagsStub
-	stub fdActorSetBlendMode, fdActorSetBlendModeStub
-	stub fdMapGridSetScreenShake, fdMapGridSetScreenShakeStub
-	stub fdMapGridWaitForShakeToSettle, fdMapGridWaitForShakeToSettleStub
-	stub fdActorSystemSuspendProjectionAndShowSprites, fdActorSystemSuspendProjectionAndShowSpritesStub
-	stub fdActorSystemResumeProjectionAndHideLayers, fdActorSystemResumeProjectionAndHideLayersStub
-	stub fdActorRegisterSpriteMetadata, fdActorRegisterSpriteMetadataStub
-	stub fdWorldMapStartStillImage, fdWorldMapStartStillImageStub
-	stub fdWorldMapLoadAreaGraphics, fdWorldMapLoadAreaGraphicsStub
-	stub fdActorSetSpriteColorMode, fdActorSetSpriteColorModeStub
-	stub fdSpriteSetAnimationColorModes, fdSpriteSetAnimationColorModesStub
-	stub fdMapGridSetShownLayers, fdMapGridSetShownLayersStub
-	stub fdMapGridSetMetatileBehaviorAt, fdMapGridSetMetatileBehaviorAtStub
+	stub fdSpriteStartAnimation
+	stub fdSpriteAddAnimation
+	stub fdSpriteAnimationClear
+	stub fdActorSelectAnimation
+	stub fdActorSetAnimationSpeed
+	stub fdActorStartScript
+	stub fdActorCreate
+	stub fdActorRelease
+	stub fdActorStartCamera
+	stub fdMapGridCenterOnFollowedPoint
+	stub fdActorStartIdle
+	stub fdActorWaitForScriptEnd
+	stub fdActorSetMoveTarget
+	stub fdActorWaitForMove
+	stub fdWorldMapLoadDefaultMetatilesAndUpdateBlock
+	stub fdMapGridPlayMapEdit
+	stub fdMapGridCopyMetatileTilesIndicesRect
+	stub fdTilesetAnimationResume
+	stub fdTilesetAnimationPause
+	stub fdBlendScriptResume
+	stub fdBlendScriptSuspend
+	stub fdMapGridGetTerrainHeight
+	stub fdMapGridGetMetatileBehaviorAt
+	stub fdMapGridCopyMetatileTilesMetatilesRect
+	stub fdMapGridCopyMetatileAttributeRect
+	stub fdMapGridCopyMetatileIndexRect
+	stub fdWorldMapSetGridTile
+	stub fdMapGridCheckCollision
+	stub fdActorSetSpriteFlags
+	stub fdActorSetBlendMode
+	stub fdMapGridSetScreenShake
+	stub fdMapGridWaitForShakeToSettle
+	stub fdActorSystemSuspendProjectionAndShowSprites
+	stub fdActorSystemResumeProjectionAndHideLayers
+	stub fdActorRegisterSpriteMetadata
+	stub fdWorldMapStartStillImage
+	stub fdWorldMapLoadAreaGraphics
+	stub fdActorSetSpriteColorMode
+	stub fdSpriteSetAnimationColorModes
+	stub fdMapGridSetShownLayers
+	stub fdMapGridSetMetatileBehaviorAt
 @ Window module (window/stubs.s)
-	stub mnWindowCreate, mnWindowCreateStub
-	stub mnWindowClose, mnWindowCloseStub
-	stub mnMessageDecodeRawUnbounded, mnMessageDecodeRawUnboundedStub
-	stub mnMessageOpenWindow, mnMessageOpenWindowStub
-	stub mnFieldMessageShow, mnFieldMessageShowStub
-	stub mnMessageAllTyped, mnMessageAllTypedStub
-	stub mnWindowSpritePrepareForRedraw, mnWindowSpritePrepareForRedrawStub
-	stub mnWindowDrawDividerLine, mnWindowDrawDividerLineStub
-	stub mnTextDrawMessage, mnTextDrawMessageStub
-	stub mnTextDrawMessageAsTiles, mnTextDrawMessageAsTilesStub
-	stub mnTextDrawString, mnTextDrawStringStub
-	stub mnTextDrawStringAtOffset, mnTextDrawStringAtOffsetStub
-	stub mnTextDrawStringInWindow, mnTextDrawStringInWindowStub
-	stub mnTextDrawNumber, mnTextDrawNumberStub
-	stub mnTextDrawNumberAtOffset, mnTextDrawNumberAtOffsetStub
-	stub mnTextDrawNumberInWindow, mnTextDrawNumberInWindowStub
-	stub mnPortraitOpenWindow, mnPortraitOpenWindowStub
-	stub mnMessageArgumentClearAll, mnMessageArgumentClearAllStub
-	stub mnMessageArgumentPush, mnMessageArgumentPushStub
-	stub mnMessageCloseFinishedWindows, mnMessageCloseFinishedWindowsStub
-	stub mnFileListSelectAction, mnFileListSelectActionStub
-	stub mnIconMenuChooseSendOption, mnIconMenuChooseSendOptionStub
-	stub mnFieldMessageShowCentered, mnFieldMessageShowCenteredStub
-	stub mnArrowCreate, mnArrowCreateStub
-	stub mnArrowSetPos, mnArrowSetPosStub
-	stub mnArrowRelease, mnArrowReleaseStub
-	stub mnIconDrawItem, mnIconDrawItemStub
-	stub mnWindowSpriteRedrawSavedRect, mnWindowSpriteRedrawSavedRectStub
-	stub mnWindowSpriteClearList, mnWindowSpriteClearListStub
-	stub mnWindowSetTilemapEntry, mnWindowSetTilemapEntryStub
-	stub mnSaveToChosenFile, mnSaveToChosenFileStub
-	stub mnSaveChooseAndLoadFile, mnSaveChooseAndLoadFileStub
-	stub mnSaveCopyFile, mnSaveCopyFileStub
-	stub mnSaveEraseSelectedFile, mnSaveEraseSelectedFileStub
-	stub mnSaveWriteLinkTallies, mnSaveWriteLinkTalliesStub
-	stub mnSaveScanFileSummaries, mnSaveScanFileSummariesStub
-	stub mnNameEntryEditMemberName, mnNameEntryEditMemberNameStub
-	stub mnDebugBrowserIcons, mnDebugBrowserIconsStub
-	stub mnDebugBrowserPortraits, mnDebugBrowserPortraitsStub
-	stub mnWindowColorApply, mnWindowColorApplyStub
-	stub mnYesNoMenuRun, mnYesNoMenuRunStub
-	stub mnSelectCoinsOrMedals, mnSelectCoinsOrMedalsStub
-	stub mnColossoMenuChoose, mnColossoMenuChooseStub
-	stub mnPointingHandLoadIntoFreeSlot, mnPointingHandLoadIntoFreeSlotStub
-	stub mnGraphicsExpandVRAMTilesByColorTable, mnGraphicsExpandVRAMTilesByColorTableStub
-	stub mnAnimateSelectionToEntry, mnAnimateSelectionToEntryStub
-	stub mnSaveCountFilesExcludingSent, mnSaveCountFilesExcludingSentStub
-	stub mnPageArrowsDraw, mnPageArrowsDrawStub
+	stub mnWindowCreate
+	stub mnWindowClose
+	stub mnMessageDecodeRawUnbounded
+	stub mnMessageOpenWindow
+	stub mnFieldMessageShow
+	stub mnMessageAllTyped
+	stub mnWindowSpritePrepareForRedraw
+	stub mnWindowDrawDividerLine
+	stub mnTextDrawMessage
+	stub mnTextDrawMessageAsTiles
+	stub mnTextDrawString
+	stub mnTextDrawStringAtOffset
+	stub mnTextDrawStringInWindow
+	stub mnTextDrawNumber
+	stub mnTextDrawNumberAtOffset
+	stub mnTextDrawNumberInWindow
+	stub mnPortraitOpenWindow
+	stub mnMessageArgumentClearAll
+	stub mnMessageArgumentPush
+	stub mnMessageCloseFinishedWindows
+	stub mnFileListSelectAction
+	stub mnIconMenuChooseSendOption
+	stub mnFieldMessageShowCentered
+	stub mnArrowCreate
+	stub mnArrowSetPos
+	stub mnArrowRelease
+	stub mnIconDrawItem
+	stub mnWindowSpriteRedrawSavedRect
+	stub mnWindowSpriteClearList
+	stub mnWindowSetTilemapEntry
+	stub mnSaveToChosenFile
+	stub mnSaveChooseAndLoadFile
+	stub mnSaveCopyFile
+	stub mnSaveEraseSelectedFile
+	stub mnSaveWriteLinkTallies
+	stub mnSaveScanFileSummaries
+	stub mnNameEntryEditMemberName
+	stub mnDebugBrowserIcons
+	stub mnDebugBrowserPortraits
+	stub mnWindowColorApply
+	stub mnYesNoMenuRun
+	stub mnSelectCoinsOrMedals
+	stub mnColossoMenuChoose
+	stub mnPointingHandLoadIntoFreeSlot
+	stub mnGraphicsExpandVRAMTilesByColorTable
+	stub mnAnimateSelectionToEntry
+	stub mnSaveCountFilesExcludingSent
+	stub mnPageArrowsDraw
 @ Game module (game/stubs.s)
-	stub gmDjinnGetRecoveryTable, gmDjinnGetRecoveryTableStub
-	stub gmUnitGet, gmUnitGetStub
-	stub gmUnitCalculate, gmUnitCalculateStub
-	stub gmItemGetDirect, gmItemGetDirectStub
-	stub gmInventoryAddItem, gmInventoryAddItemStub
-	stub gmPartyInventoryAdd, gmPartyInventoryAddStub
-	stub gmInventoryFind, gmInventoryFindStub
-	stub gmPartyInventoryFindMember, gmPartyInventoryFindMemberStub
-	stub gmPartyInventoryRemove, gmPartyInventoryRemoveStub
-	stub gmInventoryEquip, gmInventoryEquipStub
-	stub gmAbilityGetDirect, gmAbilityGetDirectStub
-	stub gmMainRoutineStateInitDefaults, gmMainRoutineStateInitDefaultsStub
-	stub gmFlagGet, gmFlagGetStub
-	stub gmFlagSet, gmFlagSetStub
+	stub gmDjinnGetRecoveryTable
+	stub gmUnitGet
+	stub gmUnitCalculate
+	stub gmItemGetDirect
+	stub gmInventoryAddItem
+	stub gmPartyInventoryAdd
+	stub gmInventoryFind
+	stub gmPartyInventoryFindMember
+	stub gmPartyInventoryRemove
+	stub gmInventoryEquip
+	stub gmAbilityGetDirect
+	stub gmMainRoutineStateInitDefaults
+	stub gmFlagGet
+	stub gmFlagSet
 	stub syImportGameFlagSet, gmFlagSetStub
-	stub gmFlagClear, gmFlagClearStub
-	stub gmFlagGetByte, gmFlagGetByteStub
-	stub gmFlagSetByte, gmFlagSetByteStub
-	stub gmUnitAddHp, gmUnitAddHpStub
-	stub gmUnitAddPp, gmUnitAddPpStub
-	stub gmUnitRecalculateGauges, gmUnitRecalculateGaugesStub
-	stub gmPartyCountMembers, gmPartyCountMembersStub
-	stub gmPartyAddMember, gmPartyAddMemberStub
-	stub gmPartyListMembers, gmPartyListMembersStub
-	stub gmPartyRemoveMember, gmPartyRemoveMemberStub
-	stub gmDjinnGive, gmDjinnGiveStub
-	stub gmDjinnSet, gmDjinnSetStub
-	stub gmDjinnRecoveryAddStandby, gmDjinnRecoveryAddStandbyStub
-	stub gmDjinnTransfer, gmDjinnTransferStub
-	stub gmUnitLevelUpTo, gmUnitLevelUpToStub
-	stub gmPartyAdjustCoins, gmPartyAdjustCoinsStub
-	stub gmItemAdjustRareItemStock, gmItemAdjustRareItemStockStub
-	stub gmInventoryCount, gmInventoryCountStub
-	stub gmPartyInventoryHasSpace, gmPartyInventoryHasSpaceStub
-	stub gmPartyRestoreHpPp, gmPartyRestoreHpPpStub
-	stub gmPartyRestorePpInLighthouse, gmPartyRestorePpInLighthouseStub
-	stub gmPartyStartChildhood, gmPartyStartChildhoodStub
-	stub gmPartyEndChildhood, gmPartyEndChildhoodStub
-	stub gmInventoryDiscard, gmInventoryDiscardStub
-	stub gmPartyGetAverageLevel, gmPartyGetAverageLevelStub
-	stub gmPartyInventoryCountItem, gmPartyInventoryCountItemStub
-	stub gmPartyInventoryDiscard, gmPartyInventoryDiscardStub
-	stub gmBuildStampGetTime, gmBuildStampGetTimeStub
-	stub gmPartyInventoryCountFreeSlots, gmPartyInventoryCountFreeSlotsStub
-	stub gmInventorySnapshotSave, gmInventorySnapshotSaveStub
-	stub gmInventorySnapshotRestore, gmInventorySnapshotRestoreStub
+	stub gmFlagClear
+	stub gmFlagGetByte
+	stub gmFlagSetByte
+	stub gmUnitAddHp
+	stub gmUnitAddPp
+	stub gmUnitRecalculateGauges
+	stub gmPartyCountMembers
+	stub gmPartyAddMember
+	stub gmPartyListMembers
+	stub gmPartyRemoveMember
+	stub gmDjinnGive
+	stub gmDjinnSet
+	stub gmDjinnRecoveryAddStandby
+	stub gmDjinnTransfer
+	stub gmUnitLevelUpTo
+	stub gmPartyAdjustCoins
+	stub gmItemAdjustRareItemStock
+	stub gmInventoryCount
+	stub gmPartyInventoryHasSpace
+	stub gmPartyRestoreHpPp
+	stub gmPartyRestorePpInLighthouse
+	stub gmPartyStartChildhood
+	stub gmPartyEndChildhood
+	stub gmInventoryDiscard
+	stub gmPartyGetAverageLevel
+	stub gmPartyInventoryCountItem
+	stub gmPartyInventoryDiscard
+	stub gmBuildStampGetTime
+	stub gmPartyInventoryCountFreeSlots
+	stub gmInventorySnapshotSave
+	stub gmInventorySnapshotRestore
 @ Field mode module (field/mode_stubs.s)
-	stub fdScriptWait, fdScriptWaitStub
-	stub fdScriptStart, fdScriptStartStub
-	stub fdScriptEnd, fdScriptEndStub
-	stub fdScriptAppendActorPlacements, fdScriptAppendActorPlacementsStub
-	stub fdAssignViewFlags, fdAssignViewFlagsStub
-	stub fdScriptSetCues, fdScriptSetCuesStub
-	stub fdScriptAddPartyMember, fdScriptAddPartyMemberStub
-	stub fdScriptAddPartyMemberPair, fdScriptAddPartyMemberPairStub
-	stub fdPartyRemoveMemberRestored, fdPartyRemoveMemberRestoredStub
-	stub fdPartyInventoryGiveItem, fdPartyInventoryGiveItemStub
-	stub fdScriptAskYesNoWithActorAnimation, fdScriptAskYesNoWithActorAnimationStub
-	stub fdPartyLearnAbility, fdPartyLearnAbilityStub
-	stub fdActorGetById, fdActorGetByIdStub
-	stub fdActorReleaseById, fdActorReleaseByIdStub
-	stub fdActorSetSpeedParams, fdActorSetSpeedParamsStub
-	stub fdActorSetMovementTypeById, fdActorSetMovementTypeByIdStub
-	stub fdActorWaitForScriptEndById, fdActorWaitForScriptEndByIdStub
-	stub fdActorStop, fdActorStopStub
-	stub fdActorSetMovementTypeAndWaitById, fdActorSetMovementTypeAndWaitByIdStub
-	stub fdActorSetDestinationById, fdActorSetDestinationByIdStub
-	stub fdActorMoveToAndWaitById, fdActorMoveToAndWaitByIdStub
-	stub fdActorWalkToById, fdActorWalkToByIdStub
-	stub fdActorWalkToAndWaitById, fdActorWalkToAndWaitByIdStub
-	stub fdActorCenterOnColumn, fdActorCenterOnColumnStub
-	stub fdActorSetDestinationOffsetById, fdActorSetDestinationOffsetByIdStub
-	stub fdActorWaitForMoveById, fdActorWaitForMoveByIdStub
+	stub fdScriptWait
+	stub fdScriptStart
+	stub fdScriptEnd
+	stub fdScriptAppendActorPlacements
+	stub fdAssignViewFlags
+	stub fdScriptSetCues
+	stub fdScriptAddPartyMember
+	stub fdScriptAddPartyMemberPair
+	stub fdPartyRemoveMemberRestored
+	stub fdPartyInventoryGiveItem
+	stub fdScriptAskYesNoWithActorAnimation
+	stub fdPartyLearnAbility
+	stub fdActorGetById
+	stub fdActorReleaseById
+	stub fdActorSetSpeedParams
+	stub fdActorSetMovementTypeById
+	stub fdActorWaitForScriptEndById
+	stub fdActorStop
+	stub fdActorSetMovementTypeAndWaitById
+	stub fdActorSetDestinationById
+	stub fdActorMoveToAndWaitById
+	stub fdActorWalkToById
+	stub fdActorWalkToAndWaitById
+	stub fdActorCenterOnColumn
+	stub fdActorSetDestinationOffsetById
+	stub fdActorWaitForMoveById
 	stub syImportActorSetPos, fdActorSetHorizontalPosWithTerrainStub
 	stub syImportActorSetAnimation, fdActorSetAnimationByIdStub
-	stub fdActorSetAnimationSpeedById, fdActorSetAnimationSpeedByIdStub
-	stub fdActorSetAnimationAndWait, fdActorSetAnimationAndWaitStub
-	stub fdActorWaitForAnimationChange, fdActorWaitForAnimationChangeStub
-	stub fdActorJump, fdActorJumpStub
-	stub fdActorStartRepeatedMotion, fdActorStartRepeatedMotionStub
-	stub fdActorRunRepeatedMotion, fdActorRunRepeatedMotionStub
-	stub fdActorJumpDownLedge, fdActorJumpDownLedgeStub
-	stub fdActorFaceActorById, fdActorFaceActorByIdStub
-	stub fdActorTurnToFaceEachOther, fdActorTurnToFaceEachOtherStub
-	stub fdActorConfigureSpriteColor, fdActorConfigureSpriteColorStub
-	stub fdActorSetSpriteColor, fdActorSetSpriteColorStub
-	stub fdActorWatchAndStartScript, fdActorWatchAndStartScriptStub
-	stub fdScriptSetMessageId, fdScriptSetMessageIdStub
-	stub fdMessageShowAtActor, fdMessageShowAtActorStub
-	stub fdScriptShowMessageAndWait, fdScriptShowMessageAndWaitStub
-	stub fdScriptShowMessageThenWait, fdScriptShowMessageThenWaitStub
-	stub fdScriptAskYesNoAndShowResponse, fdScriptAskYesNoAndShowResponseStub
-	stub fdActorFaceDirectionById, fdActorFaceDirectionByIdStub
+	stub fdActorSetAnimationSpeedById
+	stub fdActorSetAnimationAndWait
+	stub fdActorWaitForAnimationChange
+	stub fdActorJump
+	stub fdActorStartRepeatedMotion
+	stub fdActorRunRepeatedMotion
+	stub fdActorJumpDownLedge
+	stub fdActorFaceActorById
+	stub fdActorTurnToFaceEachOther
+	stub fdActorConfigureSpriteColor
+	stub fdActorSetSpriteColor
+	stub fdActorWatchAndStartScript
+	stub fdScriptSetMessageId
+	stub fdMessageShowAtActor
+	stub fdScriptShowMessageAndWait
+	stub fdScriptShowMessageThenWait
+	stub fdScriptAskYesNoAndShowResponse
+	stub fdActorFaceDirectionById
 	stub syImportScriptShowTwoMessagesAndWait, fdScriptShowTwoMessagesAndWaitStub
-	stub fdMessageSetVoiceFromActor, fdMessageSetVoiceFromActorStub
-	stub fdActorSetSpritePriority, fdActorSetSpritePriorityStub
-	stub fdActorShowEmoteById, fdActorShowEmoteByIdStub
-	stub fdEffectSetAttached, fdEffectSetAttachedStub
-	stub fdActorCopyGraphics, fdActorCopyGraphicsStub
-	stub fdCameraFollowActor, fdCameraFollowActorStub
-	stub fdCameraSetSpeedParams, fdCameraSetSpeedParamsStub
-	stub fdCameraMoveWithinMapBounds, fdCameraMoveWithinMapBoundsStub
-	stub fdCameraWaitForArrival, fdCameraWaitForArrivalStub
-	stub fdCameraMoveToActorById, fdCameraMoveToActorByIdStub
-	stub fdCameraGetActor, fdCameraGetActorStub
-	stub fdMapGridSetCameraBounds, fdMapGridSetCameraBoundsStub
-	stub fdScriptSetDestination, fdScriptSetDestinationStub
+	stub fdMessageSetVoiceFromActor
+	stub fdActorSetSpritePriority
+	stub fdActorShowEmoteById
+	stub fdEffectSetAttached
+	stub fdActorCopyGraphics
+	stub fdCameraFollowActor
+	stub fdCameraSetSpeedParams
+	stub fdCameraMoveWithinMapBounds
+	stub fdCameraWaitForArrival
+	stub fdCameraMoveToActorById
+	stub fdCameraGetActor
+	stub fdMapGridSetCameraBounds
+	stub fdScriptSetDestination
 	stub syImportScriptSetExitRequest, fdScriptSetExitRequestStub
-	stub fdRequestBattleFromEncounterTable, fdRequestBattleFromEncounterTableStub
-	stub fdRequestDjinnBattle, fdRequestDjinnBattleStub
-	stub fdScriptSetAfterBattleDestination, fdScriptSetAfterBattleDestinationStub
-	stub fdScriptSetDefeatDestination, fdScriptSetDefeatDestinationStub
-	stub fdScriptLeaveFor, fdScriptLeaveForStub
-	stub fdTryJumpForward, fdTryJumpForwardStub
-	stub fdClimbDown, fdClimbDownStub
-	stub fdClimbUp, fdClimbUpStub
-	stub fdLeaderStopMoving, fdLeaderStopMovingStub
-	stub fdWeatherStartRain, fdWeatherStartRainStub
-	stub fdWeatherStartLightning, fdWeatherStartLightningStub
-	stub fdWeatherStopLightning, fdWeatherStopLightningStub
-	stub fdWeatherLastLightning, fdWeatherLastLightningStub
-	stub fdWeatherResumeLightning, fdWeatherResumeLightningStub
-	stub fdWeatherStartLightningFlash, fdWeatherStartLightningFlashStub
-	stub fdEffectInitSparkles, fdEffectInitSparklesStub
-	stub fdScreenTransitionStartHeldWindow, fdScreenTransitionStartHeldWindowStub
-	stub fdPaletteFadeSetTarget, fdPaletteFadeSetTargetStub
-	stub fdPaletteFadeSetSource, fdPaletteFadeSetSourceStub
-	stub fdPaletteFadeStartInterpolation, fdPaletteFadeStartInterpolationStub
-	stub fdScriptStartScreenTransition, fdScriptStartScreenTransitionStub
-	stub fdScriptFinishScreenTransition, fdScriptFinishScreenTransitionStub
-	stub fdScriptWaitTransitionTicks, fdScriptWaitTransitionTicksStub
-	stub scLineScrollInitWave, scLineScrollInitWaveStub
-	stub fdLineScrollStop, fdLineScrollStopStub
-	stub fdChestOpenAndShowItem, fdChestOpenAndShowItemStub
-	stub fdItemDisplayShowPicture, fdItemDisplayShowPictureStub
-	stub fdItemDisplayShowItem, fdItemDisplayShowItemStub
-	stub fdTreasureSpotSetActorPos, fdTreasureSpotSetActorPosStub
-	stub fdTreasureSpotMoveLeaderAway, fdTreasureSpotMoveLeaderAwayStub
-	stub fdWorldMapFreeze, fdWorldMapFreezeStub
-	stub fdWorldMapUnfreeze, fdWorldMapUnfreezeStub
-	stub fdActorLookup, fdActorLookupStub
-	stub fdEffectStartGroundMask, fdEffectStartGroundMaskStub
-	stub fdPsynergyRunHandler, fdPsynergyRunHandlerStub
-	stub fdPsynergyLoadResources, fdPsynergyLoadResourcesStub
-	stub fdPsynergySetupActorPair, fdPsynergySetupActorPairStub
-	stub fdPsynergyStopCasterUpdate, fdPsynergyStopCasterUpdateStub
-	stub fdPsynergyEnd, fdPsynergyEndStub
-	stub fdPsynergyStartCast, fdPsynergyStartCastStub
-	stub fdEndBusyAndReveal, fdEndBusyAndRevealStub
-	stub fdPsynergyStartMindReadWave, fdPsynergyStartMindReadWaveStub
-	stub fdPsynergyStopMindReadWave, fdPsynergyStopMindReadWaveStub
-	stub fdPsynergyRestoreMindReadPalette, fdPsynergyRestoreMindReadPaletteStub
-	stub fdSpriteShareVRAMCacheEntry, fdSpriteShareVRAMCacheEntryStub
-	stub fdPartyAddPp, fdPartyAddPpStub
-	stub fdYesNoAsk, fdYesNoAskStub
-	stub gmPlayMusic, gmPlayMusicStub
-	stub fdDjinnJoinParty, fdDjinnJoinPartyStub
-	stub fdParticleHasPendingTarget, fdParticleHasPendingTargetStub
-	stub fdParticleSetAnimation, fdParticleSetAnimationStub
-	stub fdParticleSetCallback, fdParticleSetCallbackStub
-	stub fdParticleInit, fdParticleInitStub
-	stub fdEffectClearOwnedSlot, fdEffectClearOwnedSlotStub
-	stub fdCameraWorldToScreen, fdCameraWorldToScreenStub
-	stub fdPartyClearUnusableShortcuts, fdPartyClearUnusableShortcutsStub
-	stub fdEffectInitSlots, fdEffectInitSlotsStub
-	stub fdEffectReleaseSlots, fdEffectReleaseSlotsStub
-	stub fdActorLaunchFromLeader, fdActorLaunchFromLeaderStub
-	stub fdActorWalkByById, fdActorWalkByByIdStub
-	stub fdActorWalkByAndWaitById, fdActorWalkByAndWaitByIdStub
-	stub fdActorWatchAndSetScript, fdActorWatchAndSetScriptStub
-	stub fdPsynergyHaltActor, fdPsynergyHaltActorStub
-	stub fdActorSnapshot, fdActorSnapshotStub
-	stub fdActorRestore, fdActorRestoreStub
-	stub fdWorldMapStartZoom, fdWorldMapStartZoomStub
-	stub fdScriptWaitForZoomTransition, fdScriptWaitForZoomTransitionStub
-	stub fdActorSetMovementType, fdActorSetMovementTypeStub
-	stub fdQueueMusic, fdQueueMusicStub
-	stub fdPlayQueuedMusic, fdPlayQueuedMusicStub
+	stub fdRequestBattleFromEncounterTable
+	stub fdRequestDjinnBattle
+	stub fdScriptSetAfterBattleDestination
+	stub fdScriptSetDefeatDestination
+	stub fdScriptLeaveFor
+	stub fdTryJumpForward
+	stub fdClimbDown
+	stub fdClimbUp
+	stub fdLeaderStopMoving
+	stub fdWeatherStartRain
+	stub fdWeatherStartLightning
+	stub fdWeatherStopLightning
+	stub fdWeatherLastLightning
+	stub fdWeatherResumeLightning
+	stub fdWeatherStartLightningFlash
+	stub fdEffectInitSparkles
+	stub fdScreenTransitionStartHeldWindow
+	stub fdPaletteFadeSetTarget
+	stub fdPaletteFadeSetSource
+	stub fdPaletteFadeStartInterpolation
+	stub fdScriptStartScreenTransition
+	stub fdScriptFinishScreenTransition
+	stub fdScriptWaitTransitionTicks
+	stub scLineScrollInitWave
+	stub fdLineScrollStop
+	stub fdChestOpenAndShowItem
+	stub fdItemDisplayShowPicture
+	stub fdItemDisplayShowItem
+	stub fdTreasureSpotSetActorPos
+	stub fdTreasureSpotMoveLeaderAway
+	stub fdWorldMapFreeze
+	stub fdWorldMapUnfreeze
+	stub fdActorLookup
+	stub fdEffectStartGroundMask
+	stub fdPsynergyRunHandler
+	stub fdPsynergyLoadResources
+	stub fdPsynergySetupActorPair
+	stub fdPsynergyStopCasterUpdate
+	stub fdPsynergyEnd
+	stub fdPsynergyStartCast
+	stub fdEndBusyAndReveal
+	stub fdPsynergyStartMindReadWave
+	stub fdPsynergyStopMindReadWave
+	stub fdPsynergyRestoreMindReadPalette
+	stub fdSpriteShareVRAMCacheEntry
+	stub fdPartyAddPp
+	stub fdYesNoAsk
+	stub gmPlayMusic
+	stub fdDjinnJoinParty
+	stub fdParticleHasPendingTarget
+	stub fdParticleSetAnimation
+	stub fdParticleSetCallback
+	stub fdParticleInit
+	stub fdEffectClearOwnedSlot
+	stub fdCameraWorldToScreen
+	stub fdPartyClearUnusableShortcuts
+	stub fdEffectInitSlots
+	stub fdEffectReleaseSlots
+	stub fdActorLaunchFromLeader
+	stub fdActorWalkByById
+	stub fdActorWalkByAndWaitById
+	stub fdActorWatchAndSetScript
+	stub fdPsynergyHaltActor
+	stub fdActorSnapshot
+	stub fdActorRestore
+	stub fdWorldMapStartZoom
+	stub fdScriptWaitForZoomTransition
+	stub fdActorSetMovementType
+	stub fdQueueMusic
+	stub fdPlayQueuedMusic
 @ Menu module (menu/stubs.s)
-	stub mnPartyMemberChooserOpen, mnPartyMemberChooserOpenStub
-	stub mnDjinnMenuRun, mnDjinnMenuRunStub
-	stub mnItemMenuDrawItemDetails, mnItemMenuDrawItemDetailsStub
+	stub mnPartyMemberChooserOpen
+	stub mnDjinnMenuRun
+	stub mnItemMenuDrawItemDetails
 @ Shop module (shop/stubs.s)
-	stub mnShopOpenDebugShop, mnShopOpenDebugShopStub
-	stub mnShopRun, mnShopRunStub
-	stub mnSanctumRun, mnSanctumRunStub
-	stub mnInnCheckIn, mnInnCheckInStub
-	stub mnShopSaveAndTintFieldPalette, mnShopSaveAndTintFieldPaletteStub
-	stub mnShopRestoreFieldPalette, mnShopRestoreFieldPaletteStub
-	stub mnItemPickerRun, mnItemPickerRunStub
-	stub mnSoundWaitForJingle, mnSoundWaitForJingleStub
-	stub mnInnPlaySleep, mnInnPlaySleepStub
+	stub mnShopOpenDebugShop
+	stub mnShopRun
+	stub mnSanctumRun
+	stub mnInnCheckIn
+	stub mnShopSaveAndTintFieldPalette
+	stub mnShopRestoreFieldPalette
+	stub mnItemPickerRun
+	stub mnSoundWaitForJingle
+	stub mnInnPlaySleep
 @ Battle module (battle/stubs.s)
-	stub btDjinnRecoveryCountDownTwenty, btDjinnRecoveryCountDownTwentyStub
-	stub btDebugParamSetLoad, btDebugParamSetLoadStub
+	stub btDjinnRecoveryCountDownTwenty
+	stub btDebugParamSetLoad
 @ Credits module (credits/stubs.s)
 	stub syImportCreditsRun, mnCreditsRunStub
 @ Title module (title/stubs.s)
-	stub mnTitleShowTitleScreen, mnTitleShowTitleScreenStub
-	stub mnTitleShowPublisherLogo, mnTitleShowPublisherLogoStub
+	stub mnTitleShowTitleScreen
+	stub mnTitleShowPublisherLogo
 	stub syImportTitleShowCamelotLogo, mnTitleShowCamelotLogoStub
 @ Sound module (sound/stubs.s)
-	stub sySoundPlay, sySoundPlayStub
-	stub sySoundSetBGMTempo, sySoundSetBGMTempoStub
-	stub sySoundGetBGMRestoreDelay, sySoundGetBGMRestoreDelayStub
-	stub sySoundWaitForBGMRestore, sySoundWaitForBGMRestoreStub
+	stub sySoundPlay
+	stub sySoundSetBGMTempo
+	stub sySoundGetBGMRestoreDelay
+	stub sySoundWaitForBGMRestore

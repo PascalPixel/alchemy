@@ -6,7 +6,7 @@
 @ the overlay the scene loads, by the name its row of the resource directory
 @ gives it (OverlayIdNAME), its area (AREA_ID), its type (SCENE_TYPE),
 @ its map, by the name its row of MapsWork gives it (MapIndexNAME,
-@ field/map_resources.s), and its attributes, two nibbles
+@ map/resources.s), and its attributes, two nibbles
 @ gmFieldGetSceneAttributes reads on arrival.
 	.macro scene name, overlay:req, area:req, kind:req, map:req, attributes:req
 	.ifnb \name
@@ -29,8 +29,8 @@ ScenesWork:
 	scene VenusLighthouseEntrance, VenusLighthouseEntrance, AREA_VENUS_LIGHTHOUSE, SCENE_TYPE_TOWN, VenusLighthouseEntrance, 1
 	scene VenusLighthouse, VenusLighthouse, AREA_VENUS_LIGHTHOUSE, SCENE_TYPE_TOWN, VenusLighthouse, 1
 	scene SuhallaGateRoad, SuhallaGate, AREA_SUHALLA_GATE, SCENE_TYPE_OTHER, SuhallaGateRoad, 1
-	scene SuhallaGateAmbush, SuhallaGate, AREA_SUHALLA_GATE, SCENE_TYPE_OTHER, SuhallaGateAmbush, 1
-	scene SuhallaGatePsynergyStone, SuhallaGate, AREA_SUHALLA_GATE, SCENE_TYPE_OTHER, SuhallaGatePsynergyStone, 1
+	scene SuhallaGateCliffs, SuhallaGate, AREA_SUHALLA_GATE, SCENE_TYPE_OTHER, SuhallaGateCliffs, 1
+	scene GatewayCave, SuhallaGate, AREA_SUHALLA_GATE, SCENE_TYPE_OTHER, GatewayCave, 1
 	scene Idejima, Idejima, AREA_IDEJIMA, SCENE_TYPE_TOWN, Idejima, 1
 	scene DailaFlooded, Daila, AREA_DAILA, SCENE_TYPE_TOWN, DailaFlooded, 1
 	scene DailaRoomsHouses, DailaRooms, AREA_DAILA, SCENE_TYPE_TOWN, DailaRoomsHouses, 0
@@ -39,27 +39,27 @@ ScenesWork:
 	scene KandoreanTempleLifts, KandoreanTemple, AREA_KANDOREAN_TEMPLE, SCENE_TYPE_OTHER, KandoreanTempleLifts, 0
 	scene KandoreanTempleMimic, KandoreanTemple, AREA_KANDOREAN_TEMPLE, SCENE_TYPE_OTHER, KandoreanTempleMimic, 0
 	scene KandoreanTempleChestbeaters, KandoreanTemple, AREA_KANDOREAN_TEMPLE, SCENE_TYPE_OTHER, KandoreanTempleChestbeaters, 0
-	scene KandoreanTemplePillar, KandoreanTemple, AREA_KANDOREAN_TEMPLE, SCENE_TYPE_OTHER, KandoreanTemplePillar, 0
+	scene KandoreanTempleVents, KandoreanTemple, AREA_KANDOREAN_TEMPLE, SCENE_TYPE_OTHER, KandoreanTempleVents, 0
 	scene KandoreanTempleStream, KandoreanTemple, AREA_KANDOREAN_TEMPLE, SCENE_TYPE_OTHER, KandoreanTempleStream, 0
 	scene KandoreanTempleCurrent, KandoreanTemple, AREA_KANDOREAN_TEMPLE, SCENE_TYPE_OTHER, KandoreanTempleCurrent, 0
 	scene KandoreanTempleFog, KandoreanTemple, AREA_KANDOREAN_TEMPLE, SCENE_TYPE_OTHER, KandoreanTempleFog, 0
 	scene KandoreanTempleGate, KandoreanTemple, AREA_KANDOREAN_TEMPLE_GATE, SCENE_TYPE_TOWN, KandoreanTempleGate, 1
 	scene KandoreanTemplePoi, KandoreanTemple, AREA_KANDOREAN_TEMPLE_GATE, SCENE_TYPE_TOWN, KandoreanTemplePoi, 0
-	scene ShrineOfTheSeaGodRope, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodRope, 0
-	scene ShrineOfTheSeaGodPlankBridge, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodPlankBridge, 0
+	scene ShrineOfTheSeaGodEntrance, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodEntrance, 0
+	scene ShrineOfTheSeaGodSideRoom, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodSideRoom, 0
 	scene ShrineOfTheSeaGodCrossroads, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodCrossroads, 0
 	scene ShrineOfTheSeaGodFootprints, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodFootprints, 0
 	scene ShrineOfTheSeaGodBreath, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodBreath, 0
-	scene ShrineOfTheSeaGodPillarHole, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodPillarHole, 0
-	scene ShrineOfTheSeaGodPillars, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodPillars, 0
-	scene ShrineOfTheSeaGodSeaGodsTear, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodSeaGodsTear, 0
+	scene ShrineOfTheSeaGodExterior, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodExterior, 0
+	scene ShrineOfTheSeaGodBrokenBridges, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodBrokenBridges, 0
+	scene ShrineOfTheSeaGodIsland, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodIsland, 0
 	scene ShrineOfTheSeaGodStatue, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodStatue, 0
 	scene ShrineOfTheSeaGodLadders, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodLadders, 0
 	scene ShrineOfTheSeaGodRightProng, ShrineOfTheSeaGod, AREA_SHRINE_OF_THE_SEA_GOD, SCENE_TYPE_OTHER, ShrineOfTheSeaGodRightProng, 0
-	scene DehkanPlateauFullMetalVestChest, DehkanPlateau, AREA_DEHKAN_PLATEAU, SCENE_TYPE_OTHER, DehkanPlateauFullMetalVestChest, 1
-	scene DehkanPlateauThemisAxeChest, DehkanPlateau, AREA_DEHKAN_PLATEAU, SCENE_TYPE_OTHER, DehkanPlateauThemisAxeChest, 1
+	scene DehkanPlateauEntrance, DehkanPlateau, AREA_DEHKAN_PLATEAU, SCENE_TYPE_OTHER, DehkanPlateauEntrance, 1
+	scene DehkanPlateauPillars, DehkanPlateau, AREA_DEHKAN_PLATEAU, SCENE_TYPE_OTHER, DehkanPlateauPillars, 1
 	scene DehkanPlateauTightropes, DehkanPlateau, AREA_DEHKAN_PLATEAU, SCENE_TYPE_OTHER, DehkanPlateauTightropes, 1
-	scene DehkanPlateauMintChest, DehkanPlateau, AREA_DEHKAN_PLATEAU, SCENE_TYPE_OTHER, DehkanPlateauMintChest, 1
+	scene DehkanPlateauCaves, DehkanPlateau, AREA_DEHKAN_PLATEAU, SCENE_TYPE_OTHER, DehkanPlateauCaves, 1
 	scene DehkanPlateauPoundCube, DehkanPlateau, AREA_DEHKAN_PLATEAU, SCENE_TYPE_OTHER, DehkanPlateauPoundCube, 1
 	scene DehkanPlateauCannon, DehkanPlateau, AREA_DEHKAN_PLATEAU, SCENE_TYPE_OTHER, DehkanPlateauCannon, 1
 	scene LemurianShipCabins, LemurianShip, AREA_LEMURIAN_SHIP, SCENE_TYPE_OTHER, LemurianShipCabins, 0
@@ -69,10 +69,10 @@ ScenesWork:
 	scene Madra, Madra, AREA_MADRA, SCENE_TYPE_TOWN, Madra, 1
 	scene MadraRoomsHouses, MadraRooms, AREA_MADRA, SCENE_TYPE_TOWN, MadraRooms, 0
 	scene MadraRoomsCavernHomes, MadraRooms, AREA_MADRA, SCENE_TYPE_TOWN, MadraRoomsCavernHomes, 0
-	scene MadraCatacombsEntrance, MadraCatacombs, AREA_MADRA_CATACOMBS, SCENE_TYPE_OTHER, MadraCatacombsEntrance, 0
+	scene MadraCatacombsVillage, MadraCatacombs, AREA_MADRA_CATACOMBS, SCENE_TYPE_OTHER, MadraCatacombsVillage, 0
 	scene MadraCatacombsLadders, MadraCatacombs, AREA_MADRA_CATACOMBS, SCENE_TYPE_OTHER, MadraCatacombsLadders, 1
 	scene MadraCatacombsChampaTunnel, MadraCatacombs, AREA_MADRA_CATACOMBS, SCENE_TYPE_OTHER, MadraCatacombsChampaTunnel, 1
-	scene MadraCatacombsStoneDoor, MadraCatacombs, AREA_MADRA_CATACOMBS, SCENE_TYPE_OTHER, MadraCatacombsStoneDoor, 0
+	scene MadraCatacombsMainHall, MadraCatacombs, AREA_MADRA_CATACOMBS, SCENE_TYPE_OTHER, MadraCatacombsMainHall, 0
 	scene MadraCatacombsBookshelf, MadraCatacombs, AREA_MADRA_CATACOMBS, SCENE_TYPE_OTHER, MadraCatacombsBookshelf, 0
 	scene MadraCatacombsTablet, MadraCatacombs, AREA_MADRA_CATACOMBS, SCENE_TYPE_OTHER, MadraCatacombsTablet, 0
 	scene MadraDrawbridge, MadraDrawbridge, AREA_MADRA_DRAWBRIDGE, SCENE_TYPE_TOWN, MadraDrawbridge, 1
@@ -83,39 +83,39 @@ ScenesWork:
 	scene MikasallaRoomsSanctum, MikasallaRooms, AREA_MIKASALLA, SCENE_TYPE_TOWN, MikasallaRoomsSanctum, 0
 	scene Garoh, Garoh, AREA_GAROH, SCENE_TYPE_TOWN, Garoh, 1
 	scene GarohPath, Garoh, AREA_GAROH, SCENE_TYPE_TOWN, GarohPath, 1
-	scene GarohWayUp, Garoh, AREA_GAROH, SCENE_TYPE_TOWN, GarohWayUp, 1
+	scene GarohEntrance, Garoh, AREA_GAROH, SCENE_TYPE_TOWN, GarohEntrance, 1
 	scene GarohTunnels, Garoh, AREA_GAROH, SCENE_TYPE_TOWN, GarohTunnels, 1
 	scene GarohWerewolfCave, Garoh, AREA_GAROH, SCENE_TYPE_TOWN, GarohWerewolfCave, 1
 	scene GarohRoomsHouses, GarohRooms, AREA_GAROH, SCENE_TYPE_TOWN, GarohRooms, 0
 	scene GarohRoomsShop, GarohRooms, AREA_GAROH, SCENE_TYPE_TOWN, GarohRoomsShop, 0
 	scene GarohRoomsSanctum, GarohRooms, AREA_GAROH, SCENE_TYPE_TOWN, GarohRoomsSanctum, 0
-	scene YampiDesertGuardianRingChest, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertGuardianRingChest, 1
+	scene YampiDesertEntrance, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertEntrance, 1
 	scene YampiDesertSpring, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertSpring, 1
 	scene YampiDesertBlitz, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertBlitz, 1
 	scene YampiDesertPsynergyStone, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertPsynergyStone, 1
 	scene YampiDesertKingScorpion, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertKingScorpion, 1
-	scene YampiDesertCoinsPuddle, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertCoinsPuddle, 1
+	scene YampiDesertPuddles, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertPuddles, 1
 	scene YampiDesertSandPass, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertSandPass, 1
-	scene YampiDesertTrainersWhipChest, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertTrainersWhipChest, 1
-	scene YampiDesertHiddenPsynergyStone, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertHiddenPsynergyStone, 1
+	scene YampiDesertSandSlides, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertSandSlides, 1
+	scene YampiDesertSouthExit, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertSouthExit, 1
 	scene YampiDesertScorpionPit, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertScorpionPit, 1
 	scene YampiDesertSpringCave, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertSpringCave, 1
-	scene YampiDesertBlowMaceChest, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertBlowMaceChest, 1
-	scene YampiDesertCaveWaterOfLifeChest, YampiDesertCave, AREA_YAMPI_DESERT_CAVE, SCENE_TYPE_OTHER, YampiDesertCaveWaterOfLifeChest, 1
+	scene YampiDesertCavern, YampiDesert, AREA_YAMPI_DESERT, SCENE_TYPE_OTHER, YampiDesertCavern, 1
+	scene YampiDesertCaveEntrance, YampiDesertCave, AREA_YAMPI_DESERT_CAVE, SCENE_TYPE_OTHER, YampiDesertCaveEntrance, 1
 	scene YampiDesertCaveGuardian, YampiDesertCave, AREA_YAMPI_DESERT_CAVE, SCENE_TYPE_OTHER, YampiDesertCaveGuardian, 1
 	scene YampiDesertCaveCrystal, YampiDesertCave, AREA_YAMPI_DESERT_CAVE, SCENE_TYPE_OTHER, YampiDesertCaveCrystal, 1
-	scene AirsRockStormBrandChest, AirsRock, AREA_AIRS_ROCK, SCENE_TYPE_OTHER, AirsRockStormBrandChest, 0
 	scene AirsRockEntrance, AirsRock, AREA_AIRS_ROCK, SCENE_TYPE_OTHER, AirsRockEntrance, 0
-	scene AirsRockFujinShieldChest, AirsRock, AREA_AIRS_ROCK, SCENE_TYPE_OTHER, AirsRockFujinShieldChest, 0
+	scene AirsRockCliff, AirsRock, AREA_AIRS_ROCK, SCENE_TYPE_OTHER, AirsRockCliff, 0
+	scene AirsRockSummit, AirsRock, AREA_AIRS_ROCK, SCENE_TYPE_OTHER, AirsRockSummit, 0
 	scene AirsRockInsideHall, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideHall, 0
-	scene AirsRockInsideVialChest, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideVialChest, 0
-	scene AirsRockInsideClarityCircletChest, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideClarityCircletChest, 0
+	scene AirsRockInsideEntrance, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideEntrance, 0
+	scene AirsRockInsideStatues, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideStatues, 0
 	scene AirsRockInsideTightropes, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideTightropes, 0
 	scene AirsRockInsideRevealTablet, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideRevealTablet, 0
-	scene AirsRockInsideElixirChest, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideElixirChest, 0
+	scene AirsRockInsideTurningBridge, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideTurningBridge, 0
 	scene AirsRockInsidePairedStakes, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsidePairedStakes, 0
 	scene AirsRockInsideFaceVents, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideFaceVents, 0
-	scene AirsRockInsideCoinsChest, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideCoinsChest, 0
+	scene AirsRockInsideWindStone, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsideWindStone, 0
 	scene AirsRockInsidePsynergyStone, AirsRockInside, AREA_AIRS_ROCK_INSIDE, SCENE_TYPE_OTHER, AirsRockInsidePsynergyStone, 0
 	scene Alhafra, Alhafra, AREA_ALHAFRA, SCENE_TYPE_TOWN, Alhafra, 1
 	scene AlhafraRooms, AlhafraRooms, AREA_ALHAFRA, SCENE_TYPE_TOWN, AlhafraRooms, 0
@@ -129,23 +129,23 @@ ScenesWork:
 	scene GondowanCliffsHideout, GondowanCliffsHideout, AREA_GONDOWAN_CLIFFS, SCENE_TYPE_OTHER, GondowanCliffsHideout, 1
 	scene Naribwe, Naribwe, AREA_NARIBWE, SCENE_TYPE_TOWN, Naribwe, 1
 	scene NaribweRooms, NaribweRooms, AREA_NARIBWE, SCENE_TYPE_TOWN, NaribweRooms, 0
-	scene KibomboMountainsWaft, KibomboMountains, AREA_KIBOMBO_MOUNTAINS, SCENE_TYPE_OTHER, KibomboMountainsWaft, 1
-	scene KibomboMountainsDiskAxeChest, KibomboMountains, AREA_KIBOMBO_MOUNTAINS, SCENE_TYPE_OTHER, KibomboMountainsDiskAxeChest, 1
+	scene KibomboMountainsNorth, KibomboMountains, AREA_KIBOMBO_MOUNTAINS, SCENE_TYPE_OTHER, KibomboMountainsNorth, 1
+	scene KibomboMountainsSouth, KibomboMountains, AREA_KIBOMBO_MOUNTAINS, SCENE_TYPE_OTHER, KibomboMountainsSouth, 1
 	scene KibomboMountainsCavern, KibomboMountains, AREA_KIBOMBO_MOUNTAINS, SCENE_TYPE_OTHER, KibomboMountainsCavern, 1
 	scene Kibombo, Kibombo, AREA_KIBOMBO, SCENE_TYPE_TOWN, Kibombo, 1
 	scene KibomboStatueGrounds, Kibombo, AREA_KIBOMBO, SCENE_TYPE_TOWN, KibomboStatueGrounds, 1
 	scene KibomboHouses, Kibombo, AREA_KIBOMBO, SCENE_TYPE_TOWN, KibomboHouses, 0
 	scene KibomboCeremony, Kibombo, AREA_KIBOMBO_CEREMONY, SCENE_TYPE_TOWN, KibomboCeremony, 1
 	scene KibomboStatueGroundsCeremony, Kibombo, AREA_KIBOMBO_CEREMONY, SCENE_TYPE_TOWN, KibomboStatueGroundsCeremony, 1
-	scene GabombaStatueBoneArmletChest, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueBoneArmletChest, 0
-	scene GabombaStatueElixirChest, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueElixirChest, 0
+	scene GabombaStatueCorridors, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueCorridors, 0
+	scene GabombaStatueLowerCogs, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueLowerCogs, 0
 	scene GabombaStatueSteel, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueSteel, 0
 	scene GabombaStatueMouse, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueMouse, 0
-	scene GabombaStatueCogs, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueCogs, 0
+	scene GabombaStatueUpperCogs, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueUpperCogs, 0
 	scene GabombaStatueChamberIdol, GabombaStatueChamber, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueChamberIdol, 0
-	scene GabombaStatueArrows, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueArrows, 0
+	scene GabombaStatueEyes, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueEyes, 0
 	scene GabombaStatueChamberLift, GabombaStatueChamber, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueChamberLift, 0
-	scene GabombaStatuePinion, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatuePinion, 0
+	scene GabombaStatueEntrance, GabombaStatue, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueEntrance, 0
 	scene GabombaStatueChamberWitchDoctor, GabombaStatueChamber, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, GabombaStatueChamberWitchDoctor, 0
 	scene GabombaStatueFace, Kibombo, AREA_GABOMBA_STATUE, SCENE_TYPE_OTHER, KibomboStatueFace, 0
 	scene GabombaCatacombsTeleporters, GabombaCatacombs, AREA_GABOMBA_CATACOMBS, SCENE_TYPE_OTHER, GabombaCatacombsTeleporters, 0
@@ -171,56 +171,56 @@ ScenesWork:
 	scene TaopoSwampFlower, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampFlower, 1
 	scene TaopoSwampVents, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampVents, 1
 	scene TaopoSwampPool, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampPool, 1
-	scene TaopoSwampPillarGap, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampPillarGap, 1
-	scene TaopoSwampDrips, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampDrips, 1
+	scene TaopoSwampIcePillar, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampIcePillar, 1
+	scene TaopoSwampRope, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampRope, 1
 	scene TaopoSwampLavaRocks, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampLavaRocks, 1
-	scene TaopoSwampTremor, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampTremor, 1
+	scene TaopoSwampLavaStream, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampLavaStream, 1
 	scene TaopoSwampStarDust, TaopoSwamp, AREA_TAOPO_SWAMP, SCENE_TYPE_OTHER, TaopoSwampStarDust, 1
 	scene ApojiiIslands, ApojiiIslands, AREA_APOJII_ISLANDS, SCENE_TYPE_TOWN, ApojiiIslands, 1
 	scene ApojiiIslandsHaze, ApojiiIslands, AREA_APOJII_ISLANDS, SCENE_TYPE_TOWN, ApojiiIslandsHaze, 1
 	scene ApojiiIslandsShops, ApojiiIslands, AREA_APOJII_ISLANDS, SCENE_TYPE_TOWN, ApojiiIslandsShops, 0
 	scene ApojiiIslandsCave, ApojiiIslandsCave, AREA_APOJII_ISLANDS_CAVE, SCENE_TYPE_OTHER, ApojiiIslandsCave, 1
-	scene AquaRockMoai, AquaRock, AREA_AQUA_ROCK, SCENE_TYPE_OTHER, AquaRockMoai, 0
-	scene AquaRockMistSabreChest, AquaRock, AREA_AQUA_ROCK, SCENE_TYPE_OTHER, AquaRockMistSabreChest, 0
-	scene AquaRockInsideWaterOfLifeChest, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideWaterOfLifeChest, 0
+	scene AquaRockEntrance, AquaRock, AREA_AQUA_ROCK, SCENE_TYPE_OTHER, AquaRockEntrance, 0
+	scene AquaRockSummit, AquaRock, AREA_AQUA_ROCK, SCENE_TYPE_OTHER, AquaRockSummit, 0
+	scene AquaRockInsideFloodedHall, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideFloodedHall, 0
 	scene AquaRockInsideSteam, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideSteam, 0
 	scene AquaRockInsideAquariusStone, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideAquariusStone, 0
-	scene AquaRockInsideRustySwordChest, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideRustySwordChest, 0
-	scene AquaRockInsideCrystalPowderChest, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideCrystalPowderChest, 0
-	scene AquaRockInsideVialChest, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideVialChest, 0
+	scene AquaRockInsideLowerExit, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideLowerExit, 0
+	scene AquaRockInsideVents, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideVents, 0
+	scene AquaRockInsideEntrance, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideEntrance, 0
 	scene AquaRockInsidePsynergyStone, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsidePsynergyStone, 0
 	scene AquaRockInsideTightrope, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideTightrope, 0
-	scene AquaRockInsideTearStone, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideTearStone, 0
+	scene AquaRockInsideWaterfall, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideWaterfall, 0
 	scene AquaRockInsideParchTablet, AquaRockInside, AREA_AQUA_ROCK_INSIDE, SCENE_TYPE_OTHER, AquaRockInsideParchTablet, 0
 	scene IzumoRooms, IzumoRooms, AREA_IZUMO, SCENE_TYPE_TOWN, IzumoRooms, 0
 	scene Izumo, Izumo, AREA_IZUMO, SCENE_TYPE_TOWN, Izumo, 1
-	scene IzumoRuinsFirstRoom, IzumoRuins, AREA_IZUMO_RUINS, SCENE_TYPE_OTHER, IzumoRuinsFirstRoom, 1
-	scene IzumoRuinsSecondRoom, IzumoRuins, AREA_IZUMO_RUINS, SCENE_TYPE_OTHER, IzumoRuinsSecondRoom, 1
-	scene GaiaRockSusa, GaiaRock, AREA_GAIA_ROCK, SCENE_TYPE_OTHER, GaiaRockSusa, 0
-	scene GaiaRockStatueSpots, GaiaRock, AREA_GAIA_ROCK, SCENE_TYPE_OTHER, GaiaRockStatueSpots, 0
+	scene IzumoRuinsUpper, IzumoRuins, AREA_IZUMO_RUINS, SCENE_TYPE_OTHER, IzumoRuinsUpper, 1
+	scene IzumoRuinsLower, IzumoRuins, AREA_IZUMO_RUINS, SCENE_TYPE_OTHER, IzumoRuinsLower, 1
+	scene GaiaRockEntrance, GaiaRock, AREA_GAIA_ROCK, SCENE_TYPE_OTHER, GaiaRockEntrance, 0
+	scene GaiaRockCliffs, GaiaRock, AREA_GAIA_ROCK, SCENE_TYPE_OTHER, GaiaRockCliffs, 0
 	scene GaiaRockDancingIdol, GaiaRock, AREA_GAIA_ROCK, SCENE_TYPE_OTHER, GaiaRockDancingIdol, 0
 	scene GaiaRockInsideMaze, GaiaRockInside, AREA_GAIA_ROCK_INSIDE, SCENE_TYPE_OTHER, GaiaRockInsideMaze, 0
-	scene GaiaRockInsideFirstAltar, GaiaRockInside, AREA_GAIA_ROCK_INSIDE, SCENE_TYPE_OTHER, GaiaRockInsideFirstAltar, 0
+	scene GaiaRockInsideEntrance, GaiaRockInside, AREA_GAIA_ROCK_INSIDE, SCENE_TYPE_OTHER, GaiaRockInsideEntrance, 0
 	scene GaiaRockInsideTwinAltars, GaiaRockInside, AREA_GAIA_ROCK_INSIDE, SCENE_TYPE_OTHER, GaiaRockInsideTwinAltars, 0
 	scene GaiaRockInsidePlatforms, GaiaRockInside, AREA_GAIA_ROCK_INSIDE, SCENE_TYPE_OTHER, GaiaRockInsidePlatforms, 0
-	scene GaiaRockInsideAltar, GaiaRockInside, AREA_GAIA_ROCK_INSIDE, SCENE_TYPE_OTHER, GaiaRockInsideAltar, 0
+	scene GaiaRockInsideCobweb, GaiaRockInside, AREA_GAIA_ROCK_INSIDE, SCENE_TYPE_OTHER, GaiaRockInsideCobweb, 0
 	scene Champa, Champa, AREA_CHAMPA, SCENE_TYPE_TOWN, Champa, 1
 	scene ChampaRooms, ChampaRooms, AREA_CHAMPA, SCENE_TYPE_TOWN, ChampaRooms, 0
 	scene ChampaSanctum, ChampaSanctum, AREA_CHAMPA, SCENE_TYPE_TOWN, ChampaSanctum, 0
-	scene ChampaCliffCavesBriggs, ChampaCliffCaves, AREA_CHAMPA, SCENE_TYPE_TOWN, ChampaCliffCavesBriggs, 0
-	scene ChampaCliffCavesHouses, ChampaCliffCaves, AREA_CHAMPA, SCENE_TYPE_TOWN, ChampaCliffCavesHouses, 0
-	scene ChampaCliffCavesObaba, ChampaCliffCaves, AREA_CHAMPA, SCENE_TYPE_TOWN, ChampaCliffCavesObaba, 0
-	scene ChampaCliffCavesAvimander, ChampaCliffCaves, AREA_CHAMPA, SCENE_TYPE_TOWN, ChampaCliffCavesAvimander, 0
-	scene AnkohlRuinsStoneFaces, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsStoneFaces, 0
-	scene AnkohlRuinsThanatosMaceChest, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsThanatosMaceChest, 0
-	scene AnkohlRuinsGreatFace, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsGreatFace, 0
-	scene AnkohlRuinsFaceHalves, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsFaceHalves, 0
-	scene AnkohlRuinsCrystalPowderChest, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsCrystalPowderChest, 0
-	scene AnkohlRuinsSandDoors, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsSandDoors, 0
+	scene ChampaCliffCavesLower, ChampaCliffCaves, AREA_CHAMPA, SCENE_TYPE_TOWN, ChampaCliffCavesLower, 0
+	scene ChampaCliffCavesMiddle, ChampaCliffCaves, AREA_CHAMPA, SCENE_TYPE_TOWN, ChampaCliffCavesMiddle, 0
+	scene ChampaCliffCavesUpper, ChampaCliffCaves, AREA_CHAMPA, SCENE_TYPE_TOWN, ChampaCliffCavesUpper, 0
+	scene ChampaCliffCavesForge, ChampaCliffCaves, AREA_CHAMPA, SCENE_TYPE_TOWN, ChampaCliffCavesForge, 0
+	scene AnkohlRuinsFirstFloor, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsFirstFloor, 0
+	scene AnkohlRuinsSecondFloor, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsSecondFloor, 0
+	scene AnkohlRuinsThirdFloor, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsThirdFloor, 0
+	scene AnkohlRuinsFourthFloor, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsFourthFloor, 0
+	scene AnkohlRuinsFifthFloor, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsFifthFloor, 0
+	scene AnkohlRuinsSandRooms, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsSandRooms, 0
 	scene AnkohlRuinsEntrance, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsEntrance, 1
 	scene AnkohlRuinsLeftProng, AnkohlRuins, AREA_ANKOHL_RUINS, SCENE_TYPE_OTHER, AnkohlRuinsLeftProng, 0
 	scene SeaOfTimeSwirls, SeaOfTime, AREA_SEA_OF_TIME, SCENE_TYPE_OTHER, SeaOfTimeSwirls, 0
-	scene SeaOfTimeToLemuria, SeaOfTime, AREA_SEA_OF_TIME, SCENE_TYPE_OTHER, SeaOfTimeToLemuria, 0
+	scene SeaOfTimePoseidon, SeaOfTime, AREA_SEA_OF_TIME, SCENE_TYPE_OTHER, SeaOfTimePoseidon, 0
 	scene LemuriaEntrance, LemuriaEntrance, AREA_LEMURIA_ENTRANCE, SCENE_TYPE_TOWN, LemuriaEntrance, 0
 	scene LemuriaDock, LemuriaDock, AREA_LEMURIA_ENTRANCE, SCENE_TYPE_TOWN, LemuriaDock, 0
 	scene AncientLemuria, AncientLemuria, AREA_LEMURIA_ENTRANCE, SCENE_TYPE_TOWN, AncientLemuria, 1
@@ -230,10 +230,10 @@ ScenesWork:
 	scene LemuriaSpring, LemuriaSpring, AREA_LEMURIA, SCENE_TYPE_TOWN, LemuriaSpring, 0
 	scene TundariaTowerEntrance, TundariaTower, AREA_TUNDARIA_TOWER, SCENE_TYPE_OTHER, TundariaTowerEntrance, 1
 	scene TundariaTowerCenterProng, TundariaTower, AREA_TUNDARIA_TOWER, SCENE_TYPE_OTHER, TundariaTowerCenterProng, 0
-	scene TundariaTowerIceSlide, TundariaTower, AREA_TUNDARIA_TOWER, SCENE_TYPE_OTHER, TundariaTowerIceSlide, 0
+	scene TundariaTowerBlackIce, TundariaTower, AREA_TUNDARIA_TOWER, SCENE_TYPE_OTHER, TundariaTowerBlackIce, 0
 	scene TundariaTowerReflux, TundariaTower, AREA_TUNDARIA_TOWER, SCENE_TYPE_OTHER, TundariaTowerReflux, 0
 	scene TundariaTowerIceColumns, TundariaTower, AREA_TUNDARIA_TOWER, SCENE_TYPE_OTHER, TundariaTowerIceColumns, 0
-	scene TundariaTowerPillarPuzzle, TundariaTower, AREA_TUNDARIA_TOWER, SCENE_TYPE_OTHER, TundariaTowerPillarPuzzle, 0
+	scene TundariaTowerPillars, TundariaTower, AREA_TUNDARIA_TOWER, SCENE_TYPE_OTHER, TundariaTowerPillars, 0
 	scene TundariaTowerBurstBrooch, TundariaTower, AREA_TUNDARIA_TOWER, SCENE_TYPE_OTHER, TundariaTowerBurstBrooch, 0
 	scene GondowanSettlement, Settlements, AREA_GONDOWAN_SETTLEMENT, SCENE_TYPE_TOWN, GondowanSettlement, 1
 	scene GondowanSettlementHouses, Settlements, AREA_GONDOWAN_SETTLEMENT, SCENE_TYPE_TOWN, NaribweRooms, 0
@@ -245,15 +245,15 @@ ScenesWork:
 	scene KaltIslandHouses, Settlements, AREA_KALT_ISLAND, SCENE_TYPE_TOWN, KaltIslandHouses, 0
 	scene SouthwestAttekaIslet, Settlements, AREA_SOUTHWEST_ATTEKA_ISLET, SCENE_TYPE_TOWN, SouthwestAttekaIslet, 1
 	scene SouthwestAttekaIsletHouses, Settlements, AREA_SOUTHWEST_ATTEKA_ISLET, SCENE_TYPE_TOWN, ChampaRooms, 0
-	scene MagmaRockSlide, MagmaRock, AREA_MAGMA_ROCK, SCENE_TYPE_OTHER, MagmaRockSlide, 0
-	scene MagmaRockSalamanderTailChest, MagmaRock, AREA_MAGMA_ROCK, SCENE_TYPE_OTHER, MagmaRockSalamanderTailChest, 0
-	scene MagmaRockStatue, MagmaRock, AREA_MAGMA_ROCK, SCENE_TYPE_OTHER, MagmaRockStatue, 0
-	scene MagmaRockInsideLuckyMedalChest, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideLuckyMedalChest, 0
+	scene MagmaRockEntrance, MagmaRock, AREA_MAGMA_ROCK, SCENE_TYPE_OTHER, MagmaRockEntrance, 0
+	scene MagmaRockCliff, MagmaRock, AREA_MAGMA_ROCK, SCENE_TYPE_OTHER, MagmaRockCliff, 0
+	scene MagmaRockSummit, MagmaRock, AREA_MAGMA_ROCK, SCENE_TYPE_OTHER, MagmaRockSummit, 0
+	scene MagmaRockInsideUpperPassages, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideUpperPassages, 0
 	scene MagmaRockInsideEntrance, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideEntrance, 0
 	scene MagmaRockInsideFury, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideFury, 0
 	scene MagmaRockInsideCrackedPillars, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideCrackedPillars, 0
-	scene MagmaRockInsideGolemCoreChest, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideGolemCoreChest, 0
-	scene MagmaRockInsideSalamanderTailChest, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideSalamanderTailChest, 0
+	scene MagmaRockInsideChains, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideChains, 0
+	scene MagmaRockInsideLowerRooms, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideLowerRooms, 0
 	scene MagmaRockInsideEmberStone, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideEmberStone, 0
 	scene MagmaRockInsideBlazeTablet, MagmaRockInside, AREA_MAGMA_ROCK_INSIDE, SCENE_TYPE_OTHER, MagmaRockInsideBlazeTablet, 0
 	scene AttekaInlet, AttekaInlet, AREA_ATTEKA_INLET, SCENE_TYPE_TOWN, AttekaInlet, 1
@@ -271,20 +271,20 @@ ScenesWork:
 	scene ShamanVillageSanctum, ShamanVillage, AREA_SHAMAN_VILLAGE, SCENE_TYPE_OTHER, ShamanVillageSanctum, 0
 	scene TrialRoadStages, TrialRoad, AREA_TRIAL_ROAD, SCENE_TYPE_OTHER, TrialRoadStages, 1
 	scene TrialRoadSummit, TrialRoad, AREA_TRIAL_ROAD, SCENE_TYPE_OTHER, TrialRoadSummit, 1
-	scene TrialRoadCaveRock, TrialRoad, AREA_TRIAL_ROAD_CAVE, SCENE_TYPE_OTHER, TrialRoadCaveRock, 1
+	scene TrialRoadCave, TrialRoad, AREA_TRIAL_ROAD_CAVE, SCENE_TYPE_OTHER, TrialRoadCave, 1
 	scene TrialRoadGasp, TrialRoad, AREA_TRIAL_ROAD_CAVE, SCENE_TYPE_OTHER, TrialRoadGasp, 1
 	scene JupiterLighthouseEntrance, JupiterLighthouseEntrance, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseEntrance, 0
-	scene JupiterLighthouseBasementTeleporters, JupiterLighthouseBasement, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseBasementTeleporters, 1
+	scene JupiterLighthouseBasement, JupiterLighthouseBasement, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseBasement, 1
 	scene JupiterLighthouseBasementPsynergyStone, JupiterLighthouseBasement, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseBasementPsynergyStone, 0
-	scene JupiterLighthouseRoomGateButton, JupiterLighthouseRoomGateButton, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseRoomGateButton, 0
-	scene JupiterLighthouseRoomBeam, JupiterLighthouseRoomBeam, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseRoomBeam, 0
-	scene JupiterLighthouseRoomErinyesTunicChest, JupiterLighthouseRoomErinyesTunicChest, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseRoomErinyesTunicChest, 0
-	scene JupiterLighthouseRoomLockedDoors, JupiterLighthouseRoomLockedDoors, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseRoomLockedDoors, 0
-	scene JupiterLighthouseRoomRedKey, JupiterLighthouseRoomRedKey, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseRoomRedKey, 0
-	scene JupiterLighthouseRoomCrackedFloor, JupiterLighthouseRoomCrackedFloor, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseRoomCrackedFloor, 0
-	scene JupiterLighthouseWhorl, JupiterLighthouseWhorl, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseWhorl, 0
-	scene JupiterLighthouseRoomBlueKey, JupiterLighthouseRoomBlueKey, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseRoomBlueKey, 0
-	scene JupiterLighthouseRoomPhaetonsBladeChest, JupiterLighthouseRoomPhaetonsBladeChest, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseRoomPhaetonsBladeChest, 0
+	scene JupiterLighthouseGroundFloor, JupiterLighthouseGroundFloor, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseGroundFloor, 0
+	scene JupiterLighthouseCentralRoom, JupiterLighthouseCentralRoom, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseCentralRoom, 0
+	scene JupiterLighthouseSideHalls, JupiterLighthouseSideHalls, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseSideHalls, 0
+	scene JupiterLighthouseLockedDoors, JupiterLighthouseLockedDoors, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseLockedDoors, 0
+	scene JupiterLighthouseUpperHall, JupiterLighthouseUpperHall, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseUpperHall, 0
+	scene JupiterLighthouseCrackedFloor, JupiterLighthouseCrackedFloor, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseCrackedFloor, 0
+	scene JupiterLighthouseRightTowerLower, JupiterLighthouseRightTowerLower, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseRightTowerLower, 0
+	scene JupiterLighthouseLeftTowerLower, JupiterLighthouseLeftTowerLower, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseLeftTowerLower, 0
+	scene JupiterLighthouseRightTowerUpper, JupiterLighthouseRightTowerUpper, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseRightTowerUpper, 0
 	scene JupiterLighthouseTerraces, JupiterLighthouseTerraces, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseTerraces, 0
 	scene JupiterLighthouseAerie, JupiterLighthouseAerie, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseAerie, 0
 	scene JupiterLighthouseAerieBeacon, JupiterLighthouseAerieBeacon, AREA_JUPITER_LIGHTHOUSE, SCENE_TYPE_OTHER, JupiterLighthouseAerie, 0
@@ -293,44 +293,44 @@ ScenesWork:
 	scene NorthernReaches, NorthernReaches, AREA_NORTHERN_REACHES, SCENE_TYPE_OTHER, NorthernReaches, 0
 	scene ProxSouthGate, Prox, AREA_PROX, SCENE_TYPE_TOWN, ProxSouthGate, 1
 	scene Prox, Prox, AREA_PROX, SCENE_TYPE_TOWN, Prox, 1
-	scene ProxMold, Prox, AREA_PROX, SCENE_TYPE_TOWN, ProxMold, 1
+	scene ProxNorth, Prox, AREA_PROX, SCENE_TYPE_TOWN, ProxNorth, 1
 	scene ProxHouses, Prox, AREA_PROX, SCENE_TYPE_TOWN, ProxHouses, 0
 	scene ProxCaveHomes, Prox, AREA_PROX, SCENE_TYPE_TOWN, ProxCaveHomes, 0
-	scene ProxCaves, Prox, AREA_PROX, SCENE_TYPE_TOWN, ProxCaves, 0
-	scene CavernsIndra, Caverns, AREA_INDRA_CAVERN, SCENE_TYPE_OTHER, CavernsIndra, 1
-	scene CavernsOsenia, Caverns, AREA_OSENIA_CAVERN, SCENE_TYPE_OTHER, CavernsOsenia, 1
-	scene CavernsAtteka, Caverns, AREA_ATTEKA_CAVERN, SCENE_TYPE_OTHER, IzumoRuinsSecondRoom, 1
-	scene CavernsAngara, Caverns, AREA_ANGARA_CAVERN, SCENE_TYPE_OTHER, CavernsAngara, 1
+	scene ProxSanctum, Prox, AREA_PROX, SCENE_TYPE_TOWN, ProxSanctum, 0
+	scene IndraCavern, Caverns, AREA_INDRA_CAVERN, SCENE_TYPE_OTHER, IndraCavern, 1
+	scene OseniaCavern, Caverns, AREA_OSENIA_CAVERN, SCENE_TYPE_OTHER, OseniaCavern, 1
+	scene AttekaCavern, Caverns, AREA_ATTEKA_CAVERN, SCENE_TYPE_OTHER, IzumoRuinsLower, 1
+	scene AngaraCavern, Caverns, AREA_ANGARA_CAVERN, SCENE_TYPE_OTHER, AngaraCavern, 1
 	scene MarsLighthouseOutside, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseOutside, 0
-	scene MarsLighthouseEntranceFugue, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseEntranceFugue, 0
-	scene MarsLighthouseEntranceTeleportLapis, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseEntranceTeleportLapis, 0
-	scene MarsLighthouseEntranceBalm, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseEntranceBalm, 0
-	scene MarsLighthouseEntranceHiddenCircle, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseEntranceHiddenCircle, 0
-	scene MarsLighthouseEntranceValkyrieMailChest, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseEntranceValkyrieMailChest, 0
-	scene MarsLighthouseEntranceSolBladeChest, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseEntranceSolBladeChest, 0
+	scene MarsLighthouseIceShaft, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseIceShaft, 0
+	scene MarsLighthouseEntrance, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseEntrance, 0
+	scene MarsLighthouseBalm, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseBalm, 0
+	scene MarsLighthouseHiddenCircle, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseHiddenCircle, 0
+	scene MarsLighthouseDragonFace, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseDragonFace, 0
+	scene MarsLighthouseCrackedIce, MarsLighthouseEntrance, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseCrackedIce, 0
 	scene MarsLighthouseStarRoom, MarsLighthouseStarRoom, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseStarRoom, 0
 	scene MarsLighthouseHall, MarsLighthouseHall, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseHall, 0
 	scene MarsLighthouseMercuryLedge, MarsLighthouseHall, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseMercuryLedge, 0
 	scene MarsLighthouseJupiterLedge, MarsLighthouseHall, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseJupiterLedge, 0
 	scene MarsLighthouseMarsLedge, MarsLighthouseHall, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseMarsLedge, 0
 	scene MarsLighthouseVenusLedge, MarsLighthouseHall, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseVenusLedge, 0
-	scene MarsLighthouseMarsTower, MarsLighthouseRoomF, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseMarsTower, 0
-	scene MarsLighthouseMercuryTower, MarsLighthouseRoomF, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseMercuryTower, 0
-	scene MarsLighthouseJupiterTower, MarsLighthouseRoomF, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseJupiterTower, 0
-	scene MarsLighthouseVenusTower, MarsLighthouseRoomF, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseVenusTower, 0
+	scene MarsLighthouseMarsTower, MarsLighthouseTowers, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseMarsTower, 0
+	scene MarsLighthouseMercuryTower, MarsLighthouseTowers, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseMercuryTower, 0
+	scene MarsLighthouseJupiterTower, MarsLighthouseTowers, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseJupiterTower, 0
+	scene MarsLighthouseVenusTower, MarsLighthouseTowers, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseVenusTower, 0
 	scene MarsLighthouseBeaconLedge, MarsLighthouseHall, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseBeaconLedge, 0
 	scene MarsLighthouseAerie, MarsLighthouseAerie, AREA_MARS_LIGHTHOUSE, SCENE_TYPE_OTHER, MarsLighthouseAerie, 0
 	scene TreasureIsleEntrance, TreasureIsle, AREA_TREASURE_ISLE, SCENE_TYPE_OTHER, TreasureIsleEntrance, 1
 	scene TreasureIsleChests, TreasureIsle, AREA_TREASURE_ISLE, SCENE_TYPE_OTHER, TreasureIsleChests, 1
-	scene TreasureIsleJestersArmletChest, TreasureIsle, AREA_TREASURE_ISLE, SCENE_TYPE_OTHER, TreasureIsleJestersArmletChest, 1
+	scene TreasureIsleSpikyRocks, TreasureIsle, AREA_TREASURE_ISLE, SCENE_TYPE_OTHER, TreasureIsleSpikyRocks, 1
 	scene TreasureIsleGale, TreasureIsle, AREA_TREASURE_ISLE, SCENE_TYPE_OTHER, TreasureIsleGale, 1
 	scene TreasureIsleGuardian, TreasureIsle, AREA_TREASURE_ISLE, SCENE_TYPE_OTHER, TreasureIsleGuardian, 1
-	scene AnemosInnerSanctumDragonSkinChest, AnemosInnerSanctum, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumDragonSkinChest, 0
+	scene AnemosInnerSanctumGate, AnemosInnerSanctum, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumGate, 0
 	scene AnemosInnerSanctumElevator, AnemosInnerSanctum, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumElevator, 0
-	scene AnemosInnerSanctumSwitches, AnemosInnerSanctum, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumSwitches, 0
-	scene AnemosInnerSanctumOrihalconChest, AnemosInnerSanctum, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumOrihalconChest, 0
-	scene AnemosInnerSanctumGuardian, AnemosInnerSanctum, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumGuardian, 0
-	scene AnemosInnerSanctumEntrance, AnemosInnerSanctumEntrance, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumEntrance, 0
+	scene AnemosInnerSanctumBoulder, AnemosInnerSanctum, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumBoulder, 0
+	scene AnemosInnerSanctumCrackedFloor, AnemosInnerSanctum, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumCrackedFloor, 0
+	scene AnemosInnerSanctumMimicStones, AnemosInnerSanctum, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumMimicStones, 0
+	scene AnemosInnerSanctumDullahan, AnemosInnerSanctumDullahan, AREA_ANEMOS_INNER_SANCTUM, SCENE_TYPE_OTHER, AnemosInnerSanctumDullahan, 0
 	scene MercuryLighthouse, MercuryLighthouse, AREA_MERCURY_LIGHTHOUSE, SCENE_TYPE_TOWN, MercuryLighthouse, 0
 	scene Epilogue, Epilogue, AREA_EPILOGUE, SCENE_TYPE_OTHER, EmptyMap, 0
 	scene MtAlephSummit, MtAlephSummit, AREA_MOUNT_ALEPH_SUMMIT, SCENE_TYPE_OTHER, MtAlephSummit, 0

@@ -6,14 +6,13 @@
 //
 // A script writes `fdActorFaceEachOther(ACTOR_GARET, ACTOR_PARTY_LEADER, 30);` and the inline makes
 // the call. Where an inline would have its function's name, the function keeps it and the inline
-// takes the syFieldActor prefix, as syFieldActorJumpDownLedge does.
+// takes the scFieldActor prefix, as scFieldActorJumpDownLedge does.
 
 #include "fixed_math.h"
 #include "field/script.h"
 #include "field/script_commands.h"
 #include "field/field.h"
 #include "field/field_mode.h"
-#include "stubs.h"
 #include "system.h"
 #include "game/system_call.h"
 
@@ -66,7 +65,7 @@ static inline Sint32 gmPartyGiveItem(Sint32 item, Sint32 flags)
 }
 
 // Ends a script's wave effect and restores the colours it changed.
-static inline void syPsynergyCancel(void)
+static inline void fdPsynergyCancel(void)
 {
     fdPsynergyStopMindReadWave();
 }
@@ -78,7 +77,7 @@ static inline Sint32 mnVRAMLoad(Sint32 block, Sint32 size, const void *data)
 }
 
 // fdActorSetDestinationOffset, by a second inline over the same function.
-static inline void syFieldActorSetDestinationOffset(Sint32 actorId, Sint32 xOffset, Sint32 zOffset)
+static inline void scFieldActorSetDestinationOffset(Sint32 actorId, Sint32 xOffset, Sint32 zOffset)
 {
     fdActorSetDestinationOffsetById(actorId, xOffset, zOffset);
 }
@@ -106,28 +105,28 @@ static inline void fdSetWorldMapGridTile(Sint32 x, Sint32 y, Sint32 metatileX, S
 
 // Puts an actor on the leader and sends it walking off by (dx, dz), then turns it to face facing
 // (fdActorLaunchFromLeader).
-static inline void syFieldActorLaunchFromLeader(Sint32 actorId, Sint32 dx, Sint32 dz, Sint32 facing)
+static inline void scFieldActorLaunchFromLeader(Sint32 actorId, Sint32 dx, Sint32 dz, Sint32 facing)
 {
     fdActorLaunchFromLeader(actorId, dx, dz, facing);
 }
 
 // Makes an actor follow another and starts a script on it (fdActorWatchAndStartScript).
 static inline void
-syFieldActorWatchAndStartScript(Sint32 object, Sint32 target, const Sint32 *actions)
+scFieldActorWatchAndStartScript(Sint32 object, Sint32 target, const Sint32 *actions)
 {
     fdActorWatchAndStartScript(object, target, actions);
 }
 
 // Moves a point radius, in 16.16 fixed point, along a heading on the ground plane
 // (syVectorAddPolarOffset).
-static inline void syFieldVectorAddPolarOffsetFX(FIXED radius, Sint32 heading, FIELD_POS *probe)
+static inline void scFieldVectorAddPolarOffsetFX(FIXED radius, Sint32 heading, FIELD_POS *probe)
 {
     syVectorAddPolarOffset(radius, heading, (FIXED *)probe);
 }
 
-// Moves a point a radius in whole pixels along a heading: `syFieldVectorAddPolarOffset(16, heading,
+// Moves a point a radius in whole pixels along a heading: `scFieldVectorAddPolarOffset(16, heading,
 // &probe)`.
-#define syFieldVectorAddPolarOffset(radius, heading, probe)                                        \
-    syFieldVectorAddPolarOffsetFX(toFIXED(radius), heading, probe)
+#define scFieldVectorAddPolarOffset(radius, heading, probe)                                        \
+    scFieldVectorAddPolarOffsetFX(toFIXED(radius), heading, probe)
 
 #endif

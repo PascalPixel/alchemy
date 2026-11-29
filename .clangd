@@ -11,14 +11,5 @@ CompileFlags:
   Add:
     - -DTLA_EDITION_EN=1
     - -Igames/tla/include
-    - -Igames/tla/include/battle
-    - -Igames/tla/include/field
-    - -Igames/tla/include/game
     - -Igames/common
-    - -Igames/tla/include/graphics
-    - -Igames/tla/include/menu
-    - -Igames/tla/include/shop
-    - -Igames/tla/include/sound
-    - -Igames/tla/include/system
-    - -Igames/tla/include/window
     - -Iout/tla-en

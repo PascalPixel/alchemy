@@ -89,18 +89,22 @@ typedef struct BATTLE_BASE_STATS
 {
     Sint16 baseHp;
     Sint16 basePp;
-    Sint16 hpGauge; // copied, not read
-    Sint16 ppGauge; // copied, not read
+    // Copied, not read.
+    Sint16 hpGauge;
+    Sint16 ppGauge;
     Uint16 baseAttack;
     Uint16 baseDefense;
     Uint16 baseAgility;
-    Uint8  baseLuck;        // copied, not read
-    Uint8  actionCount;     // copied, not read
-    Uint8  hpRegen;         // copied, not read
-    Uint8  ppRegen;         // copied, not read
-    Uint8  unused[2];       // Unit's baseUnused
+    // Copied, not read.
+    Uint8  baseLuck;
+    Uint8  actionCount;
+    Uint8  hpRegen;
+    Uint8  ppRegen;
+    // Unit's baseUnused.
+    Uint8  unused[2];
+    // The base power is read.
     BATTLE_ELEMENT_STATS
-    element[ELEMENT_COUNT]; // the base power is read
+    element[ELEMENT_COUNT];
 } BATTLE_BASE_STATS;
 
 // Chooses a monster battle's formation for the party's level plus its winning streak, at random

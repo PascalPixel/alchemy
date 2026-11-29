@@ -7,13 +7,20 @@
 #define TITAN_BLADE_TICKS              102
 // The sword strikes: the crash, the damage and the canvas filled bright.
 #define TITAN_BLADE_STRIKE_TICK        60
-#define TITAN_BLADE_SWORD_PICTURE      20000 // the sword picture in the sheet
-#define TITAN_BLADE_FLASHES            32    // flashes set out
-#define TITAN_BLADE_DRAWN_FLASHES      16    // of which drawn, nearest first
-#define TITAN_BLADE_DUST               684   // dust slots in PARTICLES, before the sparks
-#define TITAN_BLADE_FIRST_DUST         256   // dust lit at once on tick 28
-#define TITAN_BLADE_DRAWN_DUST         342   // dust moved and drawn
-#define TITAN_BLADE_SPARKS             340   // sparks after the dust
+// The sword picture in the sheet.
+#define TITAN_BLADE_SWORD_PICTURE      20000
+// Flashes set out.
+#define TITAN_BLADE_FLASHES            32
+// Flashes drawn, nearest first.
+#define TITAN_BLADE_DRAWN_FLASHES      16
+// Dust slots in PARTICLES, before the sparks.
+#define TITAN_BLADE_DUST               684
+// Dust lit at once on tick 28.
+#define TITAN_BLADE_FIRST_DUST         256
+// Dust moved and drawn.
+#define TITAN_BLADE_DRAWN_DUST         342
+// Sparks after the dust.
+#define TITAN_BLADE_SPARKS             340
 // The flash pictures in the sprite sheet, after the 34x104 fire pillar.
 #define TITAN_BLADE_FLASH_PICTURES     PICTURE_BYTES(FIRE_PILLAR)
 // A flash counts down from TITAN_BLADE_FLASH_START, half a tick later for each flash, and shows its
@@ -42,7 +49,6 @@
     {                                                                                              \
         Sint32 radius;                                                                             \
         Sint32 angle;                                                                              \
-                                                                                                   \
         radius            = syRandom() & 63;                                                       \
         angle             = syRandom() & TRIG_ANGLE_MASK;                                          \
         (dust)->x         = ((sySin(angle) * radius) >> 3) + (originX);                            \

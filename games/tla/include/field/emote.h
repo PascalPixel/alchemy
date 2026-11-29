@@ -27,11 +27,10 @@ typedef enum EMOTE
 // fdEffectSetAttached's flags: a mode in the low two bits, and ATTACHED_EFFECT_IN_FRONT.
 typedef enum ATTACHED_EFFECT_FLAG
 {
-    ATTACHED_EFFECT_REMOVE   = 0, // removes the attached actor
-    ATTACHED_EFFECT_ATTACH   = 1, // attaches one that stays until removed
-    ATTACHED_EFFECT_ONCE     = 2, // shows a one-off one that ends by itself
-    // The attached actor takes sprite priority 1, not the actor's.
-    ATTACHED_EFFECT_IN_FRONT = 0x100
+    ATTACHED_EFFECT_REMOVE   = 0,    // removes the attached actor
+    ATTACHED_EFFECT_ATTACH   = 1,    // attaches one that stays until removed
+    ATTACHED_EFFECT_ONCE     = 2,    // shows a one-off one that ends by itself
+    ATTACHED_EFFECT_IN_FRONT = 0x100 // The attached actor takes sprite priority 1, not the actor's
 } ATTACHED_EFFECT_FLAG;
 
 #endif

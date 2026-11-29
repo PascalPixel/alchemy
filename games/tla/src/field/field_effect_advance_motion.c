@@ -1,6 +1,6 @@
 // A field effect's motion each tick.
 
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "field/sprite.h"
 
 // An effect's update function: move by its velocity, which loses an eighteenth of its x and a

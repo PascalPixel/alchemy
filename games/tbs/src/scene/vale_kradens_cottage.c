@@ -764,7 +764,7 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
         fdScriptSetMessageId(MsgValeTheyKnowLittleOfThe + EAVESDROP_MENARDI_TAKES_WORD);
     }
 
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MENARDI, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MENARDI, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
 
     // Garet accuses them of sneaking around; Menardi guesses Kraden's engagement was with the
@@ -879,10 +879,10 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     scValeKradensCottageWalkTowardLeader(ACTOR_JENNA);
     fdActorWaitForMoveById(ACTOR_JENNA);
     fdActorSetPos(ACTOR_JENNA, 0, 0);
-    syFieldActorWatchAndStartScript(ACTOR_SATUROS,
+    scFieldActorWatchAndStartScript(ACTOR_SATUROS,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                     ValeKradensCottageFaceTargetActions);
-    syFieldActorWatchAndStartScript(ACTOR_MENARDI,
+    scFieldActorWatchAndStartScript(ACTOR_MENARDI,
                                     ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                     ValeKradensCottageFaceTargetActions);
     gmPlayMusic();
@@ -1039,10 +1039,10 @@ Sint32 scInit(void)
             {
                 fdActorSetPos(ACTOR_SATUROS, 392, 376);
                 fdActorSetPos(ACTOR_MENARDI, 376, 376);
-                syFieldActorWatchAndStartScript(ACTOR_SATUROS,
+                scFieldActorWatchAndStartScript(ACTOR_SATUROS,
                                                 ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                                 ValeKradensCottageFaceTargetActions);
-                syFieldActorWatchAndStartScript(ACTOR_MENARDI,
+                scFieldActorWatchAndStartScript(ACTOR_MENARDI,
                                                 ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                                 ValeKradensCottageFaceTargetActions);
             }
@@ -1131,10 +1131,10 @@ static void scValeKradensCottageTalkToRockslideSurvivor(void)
                 // "But I'm serious about the monsters, so be careful on your..."
                 fdScriptShowMessageThenWait(ACTOR_ROCKSLIDE_SURVIVOR, 0, 10);
                 fdActorSetAnimationAndWait(ACTOR_ROCKSLIDE_SURVIVOR, ANIM_NOD);
-                syFieldActorWatchAndStartScript(ACTOR_PARTY_LEADER,
+                scFieldActorWatchAndStartScript(ACTOR_PARTY_LEADER,
                                                 ACTOR_WATCH_KEEP_MOTION | ACTOR_ROCKSLIDE_SURVIVOR,
                                                 ValeKradensCottageFaceTargetActions);
-                syFieldActorWatchAndStartScript(ACTOR_GARET,
+                scFieldActorWatchAndStartScript(ACTOR_GARET,
                                                 ACTOR_WATCH_KEEP_MOTION | ACTOR_ROCKSLIDE_SURVIVOR,
                                                 ValeKradensCottageFaceTargetActions);
                 fdActorRunScriptAndWait(ACTOR_ROCKSLIDE_SURVIVOR,

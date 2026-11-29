@@ -1,7 +1,5 @@
 @ The Lucky Wheels entry point.
-	.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
+	.include "games/tla/src/system/stub.inc"
 	.global StubsLuckyWheels
 StubsLuckyWheels:
-	stub fdLuckyWheelsStartStub, fdLuckyWheelsStart
+	export_stub fdLuckyWheelsStart

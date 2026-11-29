@@ -40,4 +40,16 @@ void          fdEffectClearOwnedSlotStub(struct FIELD_PARTICLE *effect);
 // Returns the battle background chosen for the current scene.
 Sint32        fdBattleBackgroundGetSelectedStub(void);
 
+// Returns whether the metatile at (x, z) is climbable for the given kind.
+Sint32        fdMapGridIsClimbableMetatileStub(Sint32 x, Sint32 z, Sint32 kind);
+
+// Returns the actor's metatile index.
+Sint32        fdActorGetMetatileIndexStub(struct ACTOR *actor);
+
+// Places all marking edges for a flag block actor.
+Sint32        fdFlagBlockPlaceAllMarkingEdgesStub(struct ACTOR *actor);
+
+// Checks whether the actor is blocked.
+Sint32        fdActorCheckBlockedStub(struct ACTOR *actor);
+
 #endif

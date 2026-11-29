@@ -11,7 +11,7 @@
 // (scAttekaInletHammaShowsTheWings); and in a game linked with The Broken Seal, a messenger runs up
 // the gangplank with Master Hammet's gift for Isaac (scAttekaInletHammetsMessengerArrives).
 
-#include "scene/script_layer.h"
+#include "field/field_mode.h"
 #include "field/field.h"
 #include "game/game.h"
 #include "field/script_inline.h"
@@ -22,12 +22,11 @@
 #include "text/msg_ids.h"
 
 // The inlet's own story, which no other scene reads.
-#define FLAG_SHIPWRIGHTS_STOPPED_PARTY 0x9b0             // "We worked really hard on that ship"
-#define FLAG_HAMMA_SHOWED_THE_WINGS    0x9b1             // Hamma showed the ship's wings
-#define FLAG_HAMMETS_GIFT_DELIVERED    0x9ad             // Master Hammet's messenger came
-#define FLAG_GEODE_UNCOVERED           FLAG_AREA_TEMP_00 // Cyclone uncovered Geode
-// The party told Kraden not to set out yet: "Please don't rush on my account."
-#define FLAG_TOLD_KRADEN_NOT_YET       FLAG_SCENE_TEMP_01
+#define FLAG_SHIPWRIGHTS_STOPPED_PARTY 0x9b0              // "We worked really hard on that ship"
+#define FLAG_HAMMA_SHOWED_THE_WINGS    0x9b1              // Hamma showed the ship's wings
+#define FLAG_HAMMETS_GIFT_DELIVERED    0x9ad              // Master Hammet's messenger came
+#define FLAG_GEODE_UNCOVERED           FLAG_AREA_TEMP_00  // Cyclone uncovered Geode
+#define FLAG_TOLD_KRADEN_NOT_YET       FLAG_SCENE_TEMP_01 // "Please don't rush on my account."
 
 // The map metatiles the inlet's step and Cyclone cues answer.
 typedef enum ATTEKA_INLET_METATILE_BEHAVIOR
@@ -438,7 +437,7 @@ void scAttekaInletCycloneUncoversGeode(void)
     ACTOR *actor;
     Sint32 moved;
 
-    syFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 7, 23, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 7, 23, 0);
     if (!syGameFlagGet(FLAG_DJINNI(DJINNI_GEODE)))
     {
         actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -467,63 +466,63 @@ void scAttekaInletCycloneUncoversGeode(void)
 // clump is drawn four rows north of the metatile it answers on.
 void scAttekaInletCycloneFirstWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 4, 10, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 4, 10, 0);
 }
 
 // Cyclone on the clump of weeds just north-east of the westmost one, west of the two pillars on the
 // path north (metatile (6, 13)), scatters it.
 void scAttekaInletCycloneSecondWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 6, 9, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 6, 9, 0);
 }
 
 // Cyclone on the clump of weeds just north-west of the west pillar on the path north (metatile (6,
 // 10)), scatters it.
 void scAttekaInletCycloneThirdWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 6, 6, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 6, 6, 0);
 }
 
 // Cyclone on the clump of weeds just north-east of the east pillar on the path north (metatile (12,
 // 10)), scatters it.
 void scAttekaInletCycloneFourthWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(12, 5, 1, 1, 12, 6, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(12, 5, 1, 1, 12, 6, 0);
 }
 
 // Cyclone on the clump of weeds east of the east pillar on the path north (metatile (13, 11)),
 // scatters it.
 void scAttekaInletCycloneFifthWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 13, 7, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 13, 7, 0);
 }
 
 // Cyclone on the clump of weeds north-east of the east pillar, by the cliff's edge (metatile (14,
 // 10)), scatters it.
 void scAttekaInletCycloneSixthWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 14, 6, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 14, 6, 0);
 }
 
 // Cyclone on the west clump of the three on the clifftop above the house (metatile (21, 10))
 // scatters it.
 void scAttekaInletCycloneSeventhWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 21, 6, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 21, 6, 0);
 }
 
 // Cyclone on the middle clump of the three on the clifftop above the house (metatile (22, 10))
 // scatters it.
 void scAttekaInletCycloneEighthWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 22, 6, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 22, 6, 0);
 }
 
 // Cyclone on the east clump of the three on the clifftop above the house (metatile (23, 11))
 // scatters it.
 void scAttekaInletCycloneNinthWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 23, 7, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 23, 7, 0);
 }
 
 // Master Hammet's messenger runs up the gangplank calling "Hey, wait!", sets down a chest with the
@@ -706,8 +705,8 @@ void scAttekaInletSetUpTheHarbor(void)
     map->wading                                          = MAP_WADING_UPPER_LEVEL;
     party                                                = &MainRoutineStateWork;
     fdActorGetById(party->leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    syFieldSetTickEvent(scAttekaInletRotateHullBandAndSurfColors, EVENT_PASS_TICK);
-    syFieldSetTickEvent(scAttekaInletShareLeadersPriority, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scAttekaInletRotateHullBandAndSurfColors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scAttekaInletShareLeadersPriority, EVENT_PASS_TICK);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANNON), 0);
     fdActorGetById(ACTOR_CANNON)->motionFlags = 0;
     if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))

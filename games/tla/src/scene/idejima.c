@@ -195,11 +195,11 @@ void scIdejimaGetUp(Sint32 id)
     fdActorSetSpriteFlags(fdActorGet(id), 1);
     actor->x.fixed                         -= toFIXED(12);
     ((FIELD_SPR *)actor->sprite)->rotation  = 0;
-    syWait(1);
+    sySynch(1);
     fdActorSetSpriteFlags(fdActorGet(id), 1);
     actor->velocityY   = toFIXED(4);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syWait(40);
+    sySynch(40);
 }
 
 // Talking to Kraden, asleep on the grass north-east of where Felix woke, or reading his mind: he
@@ -211,10 +211,10 @@ void scIdejimaWakeKraden(void)
     ACTOR *leader;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 1);
     msg = (Sint32)MsgIdejimaGroan;
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     // "Oooog..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
@@ -224,18 +224,18 @@ void scIdejimaWakeKraden(void)
     actor = fdActorGet(ACTOR_KRADEN);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_STAND);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_KRADEN), 1);
-    syWait(1);
+    sySynch(1);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_KRADEN), 1);
     actor->velocityY   = toFIXED(4);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syWait(40);
+    sySynch(40);
     // "Ouch..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorFaceActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId, 0);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "That was quite a blow..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 20);
     // "What happened when that wave hit?"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -250,11 +250,11 @@ void scIdejimaWakeKraden(void)
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_WEST, 20);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "That wave carried us to the continent!"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorFaceActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_KRADEN, 0);
     // "We've hit solid land! Let's go, Felix!"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
@@ -277,14 +277,14 @@ void scIdejimaWakeJenna(void)
     ACTOR *leader;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 1);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(20);
-    syFieldScriptSetMessageId(MsgIdejimaAwakeningExclamation);
+    scFieldScriptWait(20);
+    scFieldScriptSetMessageId(MsgIdejimaAwakeningExclamation);
     // "What..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 40);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 40);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 20);
     // "What am I doing down here?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
@@ -292,11 +292,11 @@ void scIdejimaWakeJenna(void)
     actor = fdActorGet(ACTOR_JENNA);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_STAND);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_JENNA), 1);
-    syWait(1);
+    sySynch(1);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_JENNA), 1);
     actor->velocityY   = toFIXED(4);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syWait(40);
+    sySynch(40);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     // "Oh... I must have blacked out when the wave hit..."
     fdScriptShowMessage(ACTOR_JENNA, 0);
@@ -307,17 +307,17 @@ void scIdejimaWakeJenna(void)
     // "Hey! We've hit land!"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorFaceActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_JENNA, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SMILE, 0);
     // "That wave must have carried us here! What luck!"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     // "Have you checked everyone else? Are they all right?"
     fdScriptOpenMessage(ACTOR_JENNA, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
         // "Great! Then let's go!"
@@ -336,7 +336,7 @@ void scIdejimaWakeJenna(void)
         fdActorSetDestination(ACTOR_JENNA, leader->x.part[0].integer, leader->z.part[0].integer);
     scFieldActorWaitForMoveById(ACTOR_JENNA);
     fdActorSetPos(ACTOR_JENNA, 0, 0);
-    syFieldScriptAddPartyMember(ACTOR_JENNA, 1);
+    scFieldScriptAddPartyMember(ACTOR_JENNA, 1);
     fdScriptSetFlag(FLAG_IDEJIMA_JENNA_JOINED);
     fdScriptEnd();
 }
@@ -438,9 +438,9 @@ void scIdejimaCatchUpWithFelix(void)
     if (fdScriptGetFlag(FLAG_IDEJIMA_KRADEN_JOINED) == 0)
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scIdejimaWalkLeaderBack();
-        syFieldScriptSetMessageId((Sint32)MsgIdejimaHeyFelix);
+        scFieldScriptSetMessageId((Sint32)MsgIdejimaHeyFelix);
         // "Hey, Felix!"
         fdScriptShowMessage(ACTOR_KRADEN, 0);
         fdActorSetPos(ACTOR_JENNA, 0, 0);
@@ -451,7 +451,7 @@ void scIdejimaCatchUpWithFelix(void)
         fdMapGridCopyMetatileAttributes(38, 31, 2, 1, 25, 42);
         scIdejimaGetUp(ACTOR_KRADEN);
         fdActorSetPos(ACTOR_KRADEN, 312, 666);
-        syWait(1);
+        sySynch(1);
         fdActorSetSpeed(ACTOR_KRADEN, 1.6);
         fdActorWalkToAndWait(ACTOR_KRADEN, 212, 680);
         fdActorWalkToAndWait(ACTOR_KRADEN, 192, 712);
@@ -497,11 +497,11 @@ void scIdejimaCatchUpWithFelix(void)
     if (fdScriptGetFlag(FLAG_IDEJIMA_JENNA_JOINED) == 0)
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scIdejimaWalkLeaderBack();
         fdActorSetPos(ACTOR_JENNA, 312, 666);
-        syWait(1);
-        syFieldScriptSetMessageId((Sint32)MsgIdejimaCantBelieveYouTwo);
+        sySynch(1);
+        scFieldScriptSetMessageId((Sint32)MsgIdejimaCantBelieveYouTwo);
         // "I can't believe you two!"
         fdScriptShowMessage(ACTOR_JENNA, 0);
         fdActorSetPos(ACTOR_SHEBA, 0, 0);
@@ -533,7 +533,7 @@ void scIdejimaCatchUpWithFelix(void)
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
         // "I'm sorry, my dear... Can you ever forgive us?"
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
         fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
         // "Oh... All right. Just don't leave me alone like that again..."
         fdScriptShowMessage(ACTOR_JENNA, 0);
@@ -553,7 +553,7 @@ void scIdejimaCatchUpWithFelix(void)
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
         fdActorSetScript(ACTOR_KRADEN, IdejimaJoinTheLeaderScript);
         fdActorRunScriptAndWait(ACTOR_JENNA, IdejimaJoinTheLeaderScript);
-        syFieldScriptAddPartyMember(ACTOR_JENNA, 1);
+        scFieldScriptAddPartyMember(ACTOR_JENNA, 1);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 20);
         fdScriptSetFlag(FLAG_IDEJIMA_JENNA_JOINED);
         fdScriptEnd();
@@ -564,7 +564,7 @@ void scIdejimaCatchUpWithFelix(void)
         fdScriptEndLastingPsynergy(0);
         scIdejimaWalkLeaderBack();
         fdActorSetPos(ACTOR_SHEBA, 312, 666);
-        syWait(1);
+        sySynch(1);
         fdScriptSetMessageId((Sint32)MsgIdejimaWaitForMe);
         // "Wa-Wait!"
         fdScriptShowMessageAndWait(ACTOR_SHEBA, 0);
@@ -641,18 +641,18 @@ void scIdejimaWonderWhereAlexHasGone(void)
     const Uint8 *script;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraSetSpeed(0.6);
     fdCameraMoveTo(108, CAMERA_KEEP, 720, 1);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 86, 712);
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
-    syWait(1);
+    sySynch(1);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorWalkToAndWait(ACTOR_KRADEN, 104, 712);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 20);
-    syFieldScriptSetMessageId((Sint32)MsgIdejimaWhereHasAlexGone);
+    scFieldScriptSetMessageId((Sint32)MsgIdejimaWhereHasAlexGone);
     // "By the way... Where has Alex gone?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 40);
@@ -675,7 +675,7 @@ void scIdejimaWonderWhereAlexHasGone(void)
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorPlaceOnActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
-    syWait(1);
+    sySynch(1);
     fdActorSetSpeed(ACTOR_SHEBA, 0.8);
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
     fdActorWalkTo(ACTOR_JENNA, 86, 712);
@@ -695,7 +695,7 @@ void scIdejimaWonderWhereAlexHasGone(void)
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         // "He wants to return Alchemy to its former place in the world."
@@ -737,7 +737,7 @@ void scIdejimaWonderWhereAlexHasGone(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
     // "Is that where we're going, Felix?"
     fdScriptOpenMessage(ACTOR_JENNA, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_KRADEN, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_KRADEN, 0) == 0)
     {
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 20);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
@@ -772,7 +772,7 @@ void scIdejimaWonderWhereAlexHasGone(void)
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 20);
     // "And there is no reason you should have to face that danger... Right..."
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
         fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 20);
@@ -803,7 +803,7 @@ void scIdejimaWonderWhereAlexHasGone(void)
     scFieldActorWatchAndSetScript(ACTOR_JENNA, ACTOR_SHEBA);
     fdActorSetSpeed(ACTOR_SHEBA, 0.4);
     fdActorWalkToAndWait(ACTOR_SHEBA, 86, 748);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 80);
     // "And you couldn't tell us about this earlier?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
@@ -811,7 +811,7 @@ void scIdejimaWonderWhereAlexHasGone(void)
     scFieldActorStop(ACTOR_KRADEN);
     scFieldActorStop(ACTOR_JENNA);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     // "But how can we trust you when we don't know why you're with us?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
@@ -869,7 +869,7 @@ void scIdejimaWonderWhereAlexHasGone(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
     // "But you want to know what she meant by destiny, too, don't you?"
     fdScriptOpenMessage(ACTOR_JENNA, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
         // "I wish we could read minds like Sheba. Then we'd know..."
@@ -885,7 +885,7 @@ void scIdejimaWonderWhereAlexHasGone(void)
     }
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 40);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I'm sure she will tell us in her own time. Won't you, Sheba?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
@@ -917,7 +917,7 @@ void scIdejimaApplyWaveLines(void)
 {
     Sint16 *line = IdejimaWaveLines[(Sint16)(IdejimaWaveBuffer ^ 1)];
 
-    syIOWrite16(line[0], &REG_BG3VOFS);
+    IO_WRITE16(line[0], &REG_BG3VOFS);
     syDMAXCopy(line + 1, (void *)&REG_BG3VOFS, DMA_HBLANK_HALFWORD_PER_LINE, REG_DMA0);
 }
 
@@ -932,7 +932,7 @@ void scIdejimaUpdateWaveLines(void)
     for (i = 0; i != DISPLAY_HEIGHT; i++)
     {
         Sint32 wave =
-            syMathSin(((Uint8)IdejimaWavePhase - i - FIXEDtoINT(layer->y) + DISPLAY_HEIGHT) << 9)
+            sySin(((Uint8)IdejimaWavePhase - i - FIXEDtoINT(layer->y) + DISPLAY_HEIGHT) << 9)
             + toFIXED(1);
 
         line[i] = FIXEDtoINT(layer->y) + FIXEDtoINT_TWICE(wave);
@@ -975,11 +975,11 @@ void scDriftScenePrepare(void)
 void scIdejimaBreakAwayFromGondowan(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syWait(1);
+    sySynch(1);
     fdCameraMoveTo(252, CAMERA_KEEP, 216, 0);
-    syWait(1);
+    sySynch(1);
     fdMapGridCenterOnFollowedPoint();
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
     fdActorSetPosAndFacing(ACTOR_JENNA, toFIXED(184), toFIXED(168), FACING_SOUTH);
@@ -991,7 +991,7 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdActorSetPos(ACTOR_ALEX, 186, 164);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_ALEX), SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ALEX), 0);
-    syWait(1);
+    sySynch(1);
     fdScriptStartScreenTransition();
     fdCameraSetSpeed(0.6);
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
@@ -999,7 +999,7 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdActorWalkToAndWait(ACTOR_JENNA, 208, 218);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHWEST, 0);
     fdActorPlaceOnActor(ACTOR_KRADEN, ACTOR_JENNA);
-    syWait(1);
+    sySynch(1);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorWalkToAndWait(ACTOR_KRADEN, 186, 216);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 60);
@@ -1007,11 +1007,11 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 40);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
-    syFieldScriptSetMessageId(MsgIdejimaIsThisThePlace);
+    scFieldScriptSetMessageId(MsgIdejimaIsThisThePlace);
     // "This is the place, isn't it?"
     fdScriptOpenMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
-    syFieldScriptAskYesNoWithActorAnimation(ACTOR_JENNA, 0);
+    scFieldScriptAskYesNoWithActorAnimation(ACTOR_JENNA, 0);
     fdActorWaitForAnimationChange(ACTOR_JENNA);
     // "The peninsula at the end of the road to the west... That's what he..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0);
@@ -1019,7 +1019,7 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHEAST, 80);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
     // "This must be Idejima!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 40);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "Hm... Menardi said a ship would be here..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0);
@@ -1032,7 +1032,7 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorSetScript(ACTOR_KRADEN, IdejimaKradenToTheShipScript);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorRunScriptAndWait(ACTOR_JENNA, IdejimaJennaToTheShipScript);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
@@ -1065,7 +1065,7 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 20);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
     // "Kraden, wait! Oh, I swear! You're like a kid with a new toy!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_JENNA, 0, 20);
     fdActorWalkToAndWait(ACTOR_JENNA, 224, 182);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 40);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 80);
@@ -1076,16 +1076,16 @@ void scIdejimaBreakAwayFromGondowan(void)
     scFieldActorJump(ACTOR_JENNA, 2, 10);
     scFieldActorJump(ACTOR_JENNA, 4, 20);
     // "Hurry up in there!"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_JENNA, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_JENNA, 0, 40);
     fdCameraSetSpeed(0.6);
     fdCameraMoveTo(262, CAMERA_KEEP, 180, 1);
     fdActorSetPos(ACTOR_KRADEN, 256, 198);
-    syWait(1);
+    sySynch(1);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
     scFieldActorJump(ACTOR_KRADEN, 6, 0);
     fdActorWalkToAndWait(ACTOR_KRADEN, 258, 172);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 80);
     // "What's wrong?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_JENNA, 0);
@@ -1094,18 +1094,18 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     // "Hm? What are you talking about?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_JENNA, 0, 20);
     // "The thingie... that makes it go."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
-    syEmotePopTilted(toFIXED(238), toFIXED(48), toFIXED(172), DEGtoANG(315));
-    syFieldScriptWait(10);
-    syEmotePopTilted(toFIXED(246), toFIXED(48), toFIXED(172), DEGtoANG(45));
-    syFieldScriptWait(30);
+    scEmotePopTilted(toFIXED(238), toFIXED(48), toFIXED(172), DEGtoANG(315));
+    scFieldScriptWait(10);
+    scEmotePopTilted(toFIXED(246), toFIXED(48), toFIXED(172), DEGtoANG(45));
+    scFieldScriptWait(30);
     // "What do you mean? What's so important about this...thingie?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 40);
     // "The boat can't move without it..."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 20);
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
     fdActorWalkToAndWait(ACTOR_JENNA, 248, 148);
@@ -1117,7 +1117,7 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     // "Yeah, by passing this dud boat off on us!"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "There's no trick. If this boat is a dud, how did it get here in the..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
@@ -1126,21 +1126,21 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorWalkToAndWait(ACTOR_KRADEN, 244, 170);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_KRADEN, 258, 170);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_KRADEN, 274, 170);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_KRADEN, 258, 170);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_KRADEN, 244, 170);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_KRADEN, 258, 170);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_KRADEN, 274, 170);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_KRADEN, 258, 170);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "It must have been the orb..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0);
@@ -1162,7 +1162,7 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ALEX), 1);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_ALEX), 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_EAST, 40);
     fdActorSetAnimation(ACTOR_ALEX, ANIM_NOD);
     // "There you are."
@@ -1170,7 +1170,7 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdActorSetSpeed(ACTOR_ALEX, 0.8);
     fdActorWalkToAndWait(ACTOR_ALEX, 216, 164);
     fdActorWalkToAndWait(ACTOR_ALEX, 234, 160);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST, 20);
     // "I see you've found the boat."
     fdScriptShowMessage(ACTOR_ALEX, 0);
@@ -1198,7 +1198,7 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 80);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(IDEJIMA_TO_WORLD_MAP_NORTH_A);
+    scFieldScriptSetExitRequest(IDEJIMA_TO_WORLD_MAP_NORTH_A);
 }
 
 // Adrift, Alex leads Jenna and Kraden to Felix and Sheba, washed up on the island.
@@ -1207,7 +1207,7 @@ void scIdejimaFindFelixAndSheba(void)
     ACTOR *actor = fdActorGet(ACTOR_JENNA);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scIdejimaUseDriftPalette();
     scDriftScenePrepare();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
@@ -1219,23 +1219,23 @@ void scIdejimaFindFelixAndSheba(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_LIE_ON_BACK);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
     fdActorSetPos(ACTOR_ALEX, 392, 172);
-    syWait(1);
+    sySynch(1);
     fdCameraMoveTo(192, CAMERA_KEEP, 214, 0);
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     fdActorSetPos(ACTOR_JENNA, 208, 218);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_COLLAPSE);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_JENNA), 0);
     fdActorSetPos(ACTOR_KRADEN, 176, 204);
     fdActorSetAnimation(ACTOR_KRADEN, KRADEN_ANIMATION_ASLEEP);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_KRADEN), 0);
-    syWait(1);
+    sySynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(120);
-    syFieldScriptSetMessageId((Sint32)MsgIdejimaHowLongWillWeDrift);
+    scFieldScriptWait(120);
+    scFieldScriptSetMessageId((Sint32)MsgIdejimaHowLongWillWeDrift);
     // "Oh, Kraden... How long will this island continue to drift?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 40);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 40);
     // "I don't know... I wish you could tell me."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
@@ -1256,17 +1256,17 @@ void scIdejimaFindFelixAndSheba(void)
     // "Yeah, I know. You don't have to tell me that. That's how we wound up..."
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "My, aren't you cranky today, Jenna!"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
     // "Well, I suppose you're just worried about Felix."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
     // "Isaac and the others must have been at the lighthouse, too."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
     // "I suspect you're right..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
     // "I miss them... Isaac... Felix..."
     fdScriptShowMessage(ACTOR_JENNA, 0);
@@ -1281,7 +1281,7 @@ void scIdejimaFindFelixAndSheba(void)
     // "There is something I wish to show you."
     fdScriptShowMessage(ACTOR_ALEX, 0);
     fdActorSetScript(ACTOR_ALEX, IdejimaAlexLeadsTheWayScript);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_STAND);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_KRADEN), 1);
     scFieldActorJump(ACTOR_KRADEN, 4, 20);
@@ -1293,26 +1293,26 @@ void scIdejimaFindFelixAndSheba(void)
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
     fdActorSetScript(ACTOR_KRADEN, IdejimaKradenFollowsAlexScript);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(368, CAMERA_KEEP, 210, 1);
     actor->timer = 0;
     fdActorSetScript(ACTOR_JENNA, IdejimaJennaFollowsAlexScript);
     do
     {
-        syWait(1);
+        sySynch(1);
     } while (actor->timer == 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "Felix... Sheba..." "Sheba! Felix!"
-    syFieldScriptShowTwoMessagesAndWait(ACTOR_JENNA, 7, 13, 2, 12, ACTOR_KRADEN, 9, 2, 4, 1, 0);
+    scFieldScriptShowTwoMessagesAndWait(ACTOR_JENNA, 7, 13, 2, 12, ACTOR_KRADEN, 9, 2, 4, 1, 0);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorSetSpeed(ACTOR_KRADEN, 1.6);
     fdActorSetSpeed(ACTOR_JENNA, 1.6);
     fdActorSetScript(ACTOR_KRADEN, IdejimaKradenRunsToFelixScript);
     fdActorRunScriptAndWait(ACTOR_JENNA, IdejimaJennaRunsToFelixScript);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "They... They're alive..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0);
     scFieldActorJump(ACTOR_JENNA, 4, 10);
@@ -1320,11 +1320,11 @@ void scIdejimaFindFelixAndSheba(void)
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
     // "What is this? Alex, what happened?"
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0, 40);
     FieldStateWork->transitionFrame = 120;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(IDEJIMA_TO_TITLE);
+    scFieldScriptSetExitRequest(IDEJIMA_TO_TITLE);
 }
 
 // Sheba wakes and tells what happened at the lighthouse, a new continent comes in sight, and a
@@ -1334,7 +1334,7 @@ void scIdejimaRideTheTidalWave(void)
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scDriftScenePrepare();
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(314), toFIXED(200), FACING_SOUTH_SOUTHEAST);
@@ -1347,11 +1347,11 @@ void scIdejimaRideTheTidalWave(void)
         MainRoutineStateWork.leaderActorId, toFIXED(312), toFIXED(230), FACING_WEST);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_LIE_ON_BACK);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
-    syWait(1);
+    sySynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(20);
-    syFieldScriptSetMessageId(MsgIdejimaThoughtTheyWereInsideLighthouse);
+    scFieldScriptWait(20);
+    scFieldScriptSetMessageId(MsgIdejimaThoughtTheyWereInsideLighthouse);
     // "I thought Felix and Sheba were still inside the lighthouse."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
@@ -1366,14 +1366,14 @@ void scIdejimaRideTheTidalWave(void)
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 80);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
     // "What happened back there?" "..."
-    syFieldScriptShowTwoMessagesAndWait(ACTOR_KRADEN, 9, 1, 7, 6, ACTOR_ALEX, 12, 16, 18, 11, 0);
+    scFieldScriptShowTwoMessagesAndWait(ACTOR_KRADEN, 9, 1, 7, 6, ACTOR_ALEX, 12, 16, 18, 11, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "Sheba..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 1);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "Oh..."
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     // "Thank the elements, she's awake!"
@@ -1384,40 +1384,40 @@ void scIdejimaRideTheTidalWave(void)
     // "Jenna?"
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_SHEBA_SIT_UP);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "What...happened?"
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
     // "It seems you drifted here with Felix."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
     // "With Felix...?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 40);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 40);
     fdActorGet(ACTOR_SHEBA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkTo(ACTOR_SHEBA, 340, 226);
     scFieldActorJump(ACTOR_SHEBA, 4, 0);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_STAND);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SHEBA), 1);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Take your time... Do you feel all right, Sheba?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorGet(ACTOR_SHEBA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
     scFieldActorWaitForScriptEndById(ACTOR_SHEBA);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, ACTOR_SHEBA);
     scFieldActorWatchAndSetScript(ACTOR_JENNA, ACTOR_SHEBA);
     scFieldActorWatchAndSetScript(ACTOR_ALEX, ACTOR_SHEBA);
     fdActorSetSpeed(ACTOR_SHEBA, 0.4);
     fdActorWalkToAndWait(ACTOR_SHEBA, 358, 222);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHEAST, 80);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 40);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     // "Where are we?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 20);
     // "Idejima. We were all to meet here... But now, the island is floating..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 40);
@@ -1447,7 +1447,7 @@ void scIdejimaRideTheTidalWave(void)
     fdActorSetSpeed(ACTOR_KRADEN, 0.4);
     fdActorWalkToAndWait(ACTOR_KRADEN, 320, 200);
     // "But what happened to you, Sheba? You were in the sea, and Saturos°"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 40);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 40);
     // "Saturos and Menardi are gone..."
     fdScriptShowMessage(ACTOR_SHEBA, 0);
@@ -1470,7 +1470,7 @@ void scIdejimaRideTheTidalWave(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHWEST, 0);
     scFieldActorWaitForScriptEndById(ACTOR_SHEBA);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "Have they really grown so powerful in so short a time?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0);
@@ -1481,12 +1481,12 @@ void scIdejimaRideTheTidalWave(void)
     scFieldActorWaitForScriptEndById(ACTOR_SHEBA);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_SHAKE_HEAD);
     // "When the beacon was lit, the earthquake knocked me off the lighthouse..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 20);
     fdActorRunRepeatedMotion(MainRoutineStateWork.leaderActorId, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     // "Then what's my brother doing here?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_JENNA, 0, 20);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     scFieldActorWaitForScriptEndById(ACTOR_SHEBA);
@@ -1497,14 +1497,14 @@ void scIdejimaRideTheTidalWave(void)
     fdActorRunRepeatedMotion(MainRoutineStateWork.leaderActorId, 2);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "Felix jumped from the top of the lighthouse!? Dear me!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 20);
     scFieldActorStartRepeatedMotion(MainRoutineStateWork.leaderActorId, 3);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 20);
     // "Felix... are you awake?"
     fdScriptShowMessage(ACTOR_ALEX, 0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SIT_UP);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 20);
@@ -1519,7 +1519,7 @@ void scIdejimaRideTheTidalWave(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 1);
     leader->scaleX = toFIXED(1);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "Are you sure you should be standing?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
@@ -1591,7 +1591,7 @@ void scIdejimaRideTheTidalWave(void)
     fdActorSetScript(MainRoutineStateWork.leaderActorId, IdejimaFelixToTheShoreScript);
     fdActorSetScript(ACTOR_SHEBA, IdejimaShebaToTheShoreScript);
     do
-        syWait(1);
+        sySynch(1);
     while (leader->timer == 0);
     fdCameraWaitForArrival();
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
@@ -1601,7 +1601,7 @@ void scIdejimaRideTheTidalWave(void)
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_SHEBA, 0);
     // "That's no island... It's a new continent!"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
-    syFieldScriptSetExitRequest(IDEJIMA_TO_WORLD_MAP_NORTHEAST);
+    scFieldScriptSetExitRequest(IDEJIMA_TO_WORLD_MAP_NORTHEAST);
 }
 
 // Begins a step of Felix's waking: empty.
@@ -1622,7 +1622,7 @@ void scFelixWakeWaitForButton(void)
     scFelixWakeStartStep();
     while (--ticks != -1)
     {
-        syWait(1);
+        sySynch(1);
         if (PerWork.push != 0)
             break;
     }
@@ -1639,79 +1639,79 @@ void scIdejimaFelixWakes(void)
 
     scFelixWakeStartStep();
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syWait(1);
+    sySynch(1);
     fdCameraMoveTo(384, CAMERA_KEEP, 728, 0);
-    syWait(1);
+    sySynch(1);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_LIE_ON_BACK);
-    syWait(1);
+    sySynch(1);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
-    syWait(1);
+    sySynch(1);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 384, 728);
     fdActorSetPos(ACTOR_NARRATOR, 384, 702);
-    syWait(1);
+    sySynch(1);
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     scFelixWakeEndStep();
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syWait(10);
+    sySynch(10);
     scFelixWakeWaitForButton();
     scFelixWakeStartStep();
     fdActorRunRepeatedMotion(MainRoutineStateWork.leaderActorId, 2);
-    syWait(1);
+    sySynch(1);
     scFelixWakeEndStep();
     scFelixWakeWaitForButton();
     scFelixWakeStartStep();
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SIT_UP);
-    syWait(1);
+    sySynch(1);
     scFelixWakeEndStep();
     scFelixWakeWaitForButton();
     scFelixWakeStartStep();
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 1);
-    syWait(1);
+    sySynch(1);
     scFieldActorJump(MainRoutineStateWork.leaderActorId, 4, 20);
-    syFieldScriptSetMessageId((Sint32)MsgIdejimaCheckForInjuries);
+    scFieldScriptSetMessageId((Sint32)MsgIdejimaCheckForInjuries);
     // "Do you want to check yourself for injuries?"
     fdScriptOpenMessage(ACTOR_NARRATOR, 0);
-    syWait(1);
-    answer = syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    sySynch(1);
+    answer = scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
     leader = MainRoutineStateWork.leaderActorId;
     if (answer == 0)
     {
         fdActorWaitForAnimationChange(leader);
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SWING_RIGHT_ARM);
-        syWait(1);
+        sySynch(1);
         scFelixWakeEndStep();
-        syFieldScriptWait(50);
+        scFieldScriptWait(50);
         scFelixWakeStartStep();
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SWING_LEFT_ARM);
-        syWait(1);
+        sySynch(1);
         scFelixWakeEndStep();
-        syFieldScriptWait(50);
+        scFieldScriptWait(50);
         scFelixWakeStartStep();
         // "Looks like the arms are still attached. That's a good start."
         fdScriptShowMessage(ACTOR_NARRATOR, 0);
-        syWait(1);
+        sySynch(1);
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
         scFelixWakeEndStep();
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         scFelixWakeStartStep();
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_KICK_RIGHT_LEG);
-        syWait(1);
+        sySynch(1);
         scFelixWakeEndStep();
-        syFieldScriptWait(50);
+        scFieldScriptWait(50);
         scFelixWakeStartStep();
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_KICK_LEFT_LEG);
-        syWait(1);
+        sySynch(1);
         scFelixWakeEndStep();
-        syFieldScriptWait(50);
+        scFieldScriptWait(50);
         scFelixWakeStartStep();
         // "The legs are working fine, too. Yup. You're fine!"
         fdScriptShowMessage(ACTOR_NARRATOR, 0);
-        syWait(1);
+        sySynch(1);
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     }
     else
@@ -1721,7 +1721,7 @@ void scIdejimaFelixWakes(void)
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.4);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 384, 746);
         scFelixWakeEndStep();
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         scFelixWakeStartStep();
         // "You walk around a bit, and everything seems fine."
         fdScriptShowMessage(ACTOR_NARRATOR, 0);
@@ -1837,7 +1837,7 @@ void scIdejimaLayDownTheOthers(void)
         actor->y.fixed     = toFIXED(12);
     }
     fdMapGridCopyMetatilesTo(72, 42, 75, 40, 1, 1);
-    syWait(1);
+    sySynch(1);
     if (!fdScriptGetFlag(FLAG_IDEJIMA_FELIX_WOKE))
         scIdejimaFelixWakes();
 }

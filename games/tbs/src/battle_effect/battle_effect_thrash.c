@@ -13,8 +13,7 @@
 // The flashing strike's modes (btEffectRunFlashingStrike): which two pictures it shows.
 typedef enum FLASHING_STRIKE_MODE
 {
-    // UnusedFlashingStrikeImageA and B; nothing passes it
-    FLASHING_STRIKE_UNUSED,
+    FLASHING_STRIKE_UNUSED,       // UnusedFlashingStrikeImageA and B; nothing passes it
     FLASHING_STRIKE_QUICK_STRIKE, // QuickStrikeImageA and B, with a hop
     FLASHING_STRIKE_VORPAL_SLASH  // VorpalSlashImageA and B
 } FLASHING_STRIKE_MODE;

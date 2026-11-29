@@ -66,11 +66,9 @@ extern Sint32 IzumoRoomsHeavingScript[];
     Sint32 name(void)                                                                              \
     {                                                                                              \
         ACTOR *actor = fdActorGetById(n1);                                                         \
-                                                                                                   \
         if ((Uint32)(actor->x.fixed - n2) <= toFIXED(8))                                           \
         {                                                                                          \
             Sint32 z = actor->z.fixed;                                                             \
-                                                                                                   \
             if (z >= toFIXED(620))                                                                 \
             {                                                                                      \
                 if (z <= toFIXED(628))                                                             \
@@ -496,7 +494,7 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     Sint32 answer, msg;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(143, CAMERA_KEEP, 560, 1);
     if (side == HEROES_FROM_THE_EAST)
     {
@@ -506,8 +504,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     {
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 104, 568);
     }
-    syFieldScriptWait(15);
-    syFieldScriptSetMessageId((Sint32)MsgWarriorsAppearedFrom);
+    scFieldScriptWait(15);
+    scFieldScriptSetMessageId((Sint32)MsgWarriorsAppearedFrom);
     // "Warriors appeared from within Mt. Mikage?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     fdActorSetAnimation(ACTOR_WITNESS, ANIM_NOD);
@@ -516,40 +514,40 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "So, it wasn't Susa who defeated the serpent, but those heroes..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_WITNESS, ANIM_NOD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "It might have been..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_WITNESS, 0);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     scFieldActorStartRepeatedMotion(ACTOR_WITNESS, 3);
     fdActorSetAttachedEffect(ACTOR_WITNESS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Lady Kushinada, please forgive me..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_WITNESS, 0);
     fdActorFaceDirection(ACTOR_SAVED_KUSHINADA, FACING_EAST, 30);
     fdActorSetAnimation(ACTOR_SAVED_KUSHINADA, ANIM_SHAKE_HEAD);
     // "I don't care who defeated the serpent... I'm more worried about what..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_UZUME, FACING_WEST, 30);
     fdActorSetAnimation(ACTOR_UZUME, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "So, Susa never came down from Mt. Mikage?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     fdActorSetAnimation(ACTOR_WITNESS, ANIM_NOD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "He returned to the village after the heroes appeared, and he knew..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_WITNESS, 0);
     scFieldActorStartRepeatedMotion(ACTOR_SAVED_KUSHINADA, 2);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "Oh, Susa..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
     fdActorFaceActor(ACTOR_UZUME, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetDestinationOffset(ACTOR_UZUME, 0, 16);
     scFieldActorWaitForMoveById(ACTOR_UZUME);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     if (side == HEROES_FROM_THE_EAST)
     {
@@ -564,12 +562,12 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     // "Who are you?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "This is my home, and I am having a private conversation. Leave at once!"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     scFieldActorJump(ACTOR_WITNESS, 4, 0);
     fdActorSetAttachedEffect(ACTOR_WITNESS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_SAVED_KUSHINADA, FACING_SOUTH, 30);
     fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What is it?"
@@ -578,12 +576,12 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorSetAttachedEffect(ACTOR_WITNESS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     // "There can be no doubt... These are the heroes who appeared on Mt...."
     fdScriptShowMessage(ACTOR_WITNESS, 0);
-    syFieldScriptWait(30);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Are you the ones who defeated the serpent?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     scFieldActorStartRepeatedMotion(ACTOR_SAVED_KUSHINADA, 2);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceActor(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
     // "So it was you..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
@@ -595,7 +593,7 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorFaceDirection(ACTOR_UZUME, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_SAVED_KUSHINADA, FACING_SOUTH, 0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     if (side == HEROES_FROM_THE_EAST)
     {
         fdActorWalkTo(ACTOR_WITNESS, 104, 568);
@@ -620,100 +618,100 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     scFieldActorLaunchFromLeader(ACTOR_SHEBA, 24, 24, FACING_NORTH);
     scFieldActorLaunchFromLeader(ACTOR_PIERS, -8, 24, FACING_NORTH);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, -24, 24, FACING_NORTH);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     // "Who are you?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "I'm Kraden, and this is Felix."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_UZUME, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SAVED_KUSHINADA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceActor(ACTOR_KRADEN, ACTOR_PIERS, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Behind him is Piers."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Pleased to meet you."
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorSetAnimation(ACTOR_UZUME, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SAVED_KUSHINADA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "I'm Jenna, and this is Sheba."
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_UZUME, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SAVED_KUSHINADA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceActor(ACTOR_JENNA, ACTOR_KRADEN, 0);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "We're on a quest. Our travels across the Great Eastern Sea brought..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetAnimation(ACTOR_SAVED_KUSHINADA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "You were seen coming down from Mt. Mikage. What brought you to such..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "To complete our quest, we need many types of Psynergy."
     fdScriptShowMessage(ACTOR_SHEBA, 0);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Psynergy?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     fdActorFaceEachOther(ACTOR_UZUME, ACTOR_SAVED_KUSHINADA, 0);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorFaceActor(ACTOR_UZUME, MainRoutineStateWork.leaderActorId, 0);
     fdActorFaceActor(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_SAVED_KUSHINADA, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "What is Psynergy?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
     fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_KRADEN, 0);
     fdActorFaceActor(ACTOR_JENNA, ACTOR_KRADEN, 0);
     fdActorFaceActor(ACTOR_SHEBA, ACTOR_KRADEN, 0);
     fdActorFaceActor(ACTOR_PIERS, ACTOR_KRADEN, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceActor(ACTOR_KRADEN, ACTOR_UZUME, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Psynergy is many things... The power to move things with one's mind..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "All with one's mind?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_UZUME, 0);
     fdActorFaceActor(ACTOR_JENNA, ACTOR_UZUME, 0);
     fdActorFaceActor(ACTOR_SHEBA, ACTOR_UZUME, 0);
     fdActorFaceActor(ACTOR_PIERS, ACTOR_UZUME, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Tell me, is it something like...this?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorFaceDirection(ACTOR_UZUME, FACING_EAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scIzumoRoomsShowMove();
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_UZUME, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Is that the power you're talking about?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -721,41 +719,41 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scFieldActorStartRepeatedMotion(ACTOR_JENNA, 1);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "That power? Lady Uzume?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorFaceActor(ACTOR_UZUME, ACTOR_SAVED_KUSHINADA, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceActor(ACTOR_UZUME, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "It's not mine alone. Kushinada and Susa possess it as well."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
     fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "This is the power we possess. I assume you have something like it..."
     fdScriptOpenMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
     answer = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
     if (answer == 1)
     {
-        syFieldScriptSetMessageId((Sint32)MsgIThoughtSo);
+        scFieldScriptSetMessageId((Sint32)MsgIThoughtSo);
         fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
         // "I thought so. Only those who can wield the power can see it. And you..."
         fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
         fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
         fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorFaceActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId, 0);
-        syFieldScriptWait(15);
+        scFieldScriptWait(15);
         fdActorSetAnimation(ACTOR_PIERS, ANIM_SHAKE_HEAD);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         // "Felix, there's no need to hide our abilities from them, is there?"
         fdScriptShowMessage(ACTOR_PIERS, 0);
     }
-    syFieldScriptSetMessageId((Sint32)MsgSoYouCall);
+    scFieldScriptSetMessageId((Sint32)MsgSoYouCall);
     fdActorSetAnimation(ACTOR_SAVED_KUSHINADA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "So, you call what we do "Psynergy," and you can do it, too?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
@@ -763,16 +761,16 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_UZUME, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SAVED_KUSHINADA, ANIM_NOD);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorShowEmote(ACTOR_SAVED_KUSHINADA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorFaceActor(ACTOR_SAVED_KUSHINADA, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "If you already have Psynergy, why do you need more of this power?"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_SAVED_KUSHINADA, 0);
-    syFieldScriptWait(90);
+    scFieldScriptWait(90);
     // "Their powers are different from our own. There seem to be many forms..."
     fdScriptShowMessage(ACTOR_SUSA, 0);
     fdActorSetPos(ACTOR_SUSA, 144, 680);
@@ -782,12 +780,12 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
     fdActorFaceActor(ACTOR_PIERS, ACTOR_SUSA, 0);
     fdActorFaceActor(ACTOR_KRADEN, ACTOR_SUSA, 0);
     fdActorFaceActor(ACTOR_WITNESS, ACTOR_SUSA, 0);
-    syFieldScriptWait(120);
+    scFieldScriptWait(120);
     // "Susa!"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_UZUME, 0);
-    syFieldScriptWait(30);
-    syScriptCameraFollowActor(ACTOR_SUSA, 1);
-    syFieldScriptWait(120);
+    scFieldScriptWait(30);
+    scScriptCameraFollowActor(ACTOR_SUSA, 1);
+    scFieldScriptWait(120);
     fdActorSetSpeed(ACTOR_SUSA, 0.6);
     fdActorSetSpeed(ACTOR_SUSA, 0.6);
     fdActorGetById(ACTOR_SUSA)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;

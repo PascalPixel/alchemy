@@ -162,8 +162,9 @@ typedef enum LUNPA_ACTOR_ID
     // The two soldiers in spiked helmets (SPRITE_SOLDIER_IN_SPIKED_HELMET); this one keeps the road
     // in from the World Map.
     ACTOR_WEST_GUARD,
-    ACTOR_EAST_GUARD, // wants Dodonpa's authorization
-                      // The hidden switch's sparkle, shown by Reveal.
+    // Wants Dodonpa's authorization.
+    ACTOR_EAST_GUARD,
+    // The hidden switch's sparkle, shown by Reveal.
     ACTOR_SWITCH_SPARKLE,
     // The Nut that floats over the town, for Catch.
     ACTOR_FLOATING_NUT

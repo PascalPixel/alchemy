@@ -16,10 +16,12 @@ typedef struct SPARK
 #define STAR_FIELD_SPARKS      16
 #define STAR_FIELD_RINGS       3
 #define STAR_FIELD_SPAWN_TICKS 25
-#define STAR_FIELD_SIZE        128 // the canvas's width and height in pixels
+// The canvas's width and height in pixels.
+#define STAR_FIELD_SIZE        128
 #define STAR_FIELD_CENTER      (STAR_FIELD_SIZE / 2)
 #define STAR_FIELD_RING_SIZE   32
-#define STAR_FIELD_TICKS       45  // the ticks a cast's glow lasts
+// The ticks a cast's glow lasts.
+#define STAR_FIELD_TICKS       45
 // The blue ring sprite sheet's colours, before its pictures; an element's palette replaces them.
 #define STAR_FIELD_COLORS      64
 // The sparks and rings move in 1/1024 canvas pixels: STAR_FIELD_PIXEL to a pixel.
@@ -191,7 +193,7 @@ Uint32 btElementGlowUploadStarField(void)
         if (state->ready != 0)
         {
             state->ready = 0;
-            syCanvasCopyAndScaleThreeQuarters(src, BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
+            syColorBufferScaleThreeQuarters(src, BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
         }
     }
 }
@@ -392,7 +394,7 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
                                              *brightness =
                                                  toFIXED(1) - frame * BACKGROUND_LEVEL_STEP,
                                              BATTLE_BACKGROUND_COLORS);
-            btMotionProjectScaledPos(unitId, syScreenPointCoordinates(&starFieldPos));
+            btMotionProjectScaledPos(unitId, fdScreenPointCoordinates(&starFieldPos));
             state->canvasOrigin.x = (STAR_FIELD_CENTER - (Uint32)starFieldPos.x) << 8;
             state->canvasOrigin.y = (STAR_FIELD_CENTER - (Uint32)starFieldPos.y) << 8;
             IO_WRITE_QUEUE_PUSH_IME(
@@ -412,7 +414,7 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
         for (frame = 0; frame < 40; frame++)
         {
             effectState = HeapSlots[HEAP_SLOT_BATTLE_EFFECT];
-            btMotionProjectScaledPos(unitId, syScreenPointCoordinates(&streakPos));
+            btMotionProjectScaledPos(unitId, fdScreenPointCoordinates(&streakPos));
             effectState->trackedCanvas.origin.x = (STAR_FIELD_CENTER - (Uint32)streakPos.x) << 8;
             effectState->trackedCanvas.origin.y = (STAR_FIELD_CENTER - (Uint32)streakPos.y) << 8;
             IO_WRITE_QUEUE_PUSH(

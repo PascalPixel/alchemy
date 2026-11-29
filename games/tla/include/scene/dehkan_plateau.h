@@ -29,18 +29,18 @@ void scDehkanPlateauCreatePoundCube(void);
 void scDehkanPlateauTakePoundCube(void);
 
 // The gray pillars that crack under Felix and crumble at the next step.
-void scDehkanPlateauStepOnFullMetalVestChestPillars(void);
-void scDehkanPlateauStepOnThemisAxeChestPillars(void);
+void scDehkanPlateauStepOnEntrancePillars(void);
+void scDehkanPlateauStepOnPillarsCrumblingPillars(void);
 void scDehkanPlateauStepOnTightropesPillars(void);
 void scDehkanPlateauStepOnCannonPillar(void);
 void scDehkanPlateauCrackPillar(Sint32 id, Sint32 standingId, Sint32 flag);
-void scDehkanPlateauSetThemisAxeChestStandingPillarMetatiles(void);
+void scDehkanPlateauSetPillarsStandingPillarMetatiles(void);
 void scDehkanPlateauSetTightropesStandingPillarMetatiles(void);
 
 // The stone and vine pillars Move lifts and Felix pushes into the gaps.
-void scDehkanPlateauDropFullMetalVestChestPillarIntoGap(void);
-void scDehkanPlateauLiftThemisAxeChestPillar(void);
-void scDehkanPlateauPlaceThemisAxeChestPillar(void);
+void scDehkanPlateauDropEntrancePillarIntoGap(void);
+void scDehkanPlateauLiftPillarsStonePillar(void);
+void scDehkanPlateauPlacePillarsStonePillar(void);
 void scDehkanPlateauLiftTightropesPillar(void);
 void scDehkanPlateauPushTightropesSecondPillar(void);
 void scDehkanPlateauSetTightropesSecondPillarInPlace(void);
@@ -61,17 +61,17 @@ void scDehkanPlateauLeaveRoom(void);
 void scDehkanPlateauSetBlocksShown(Sint32 show);
 void scDehkanPlateauShowBlocks(void);
 void scDehkanPlateauHideBlocks(void);
-void scDehkanPlateauHideFullMetalVestChestBlocks(void);
-void scDehkanPlateauHideThemisAxeChestBlocks(void);
+void scDehkanPlateauHideEntranceBlocks(void);
+void scDehkanPlateauHidePillarsBlocks(void);
 void scDehkanPlateauHideTightropesBlocks(void);
-void scDehkanPlateauHideMintChestBlocks(void);
+void scDehkanPlateauHideCavesBlocks(void);
 void scDehkanPlateauHideCannonBlocks(void);
 
 // Each room's setup as it opens.
-void scDehkanPlateauInitFullMetalVestChest(void);
-void scDehkanPlateauInitThemisAxeChest(void);
+void scDehkanPlateauInitEntrance(void);
+void scDehkanPlateauInitPillars(void);
 void scDehkanPlateauInitTightropes(void);
-void scDehkanPlateauInitMintChest(void);
+void scDehkanPlateauInitCaves(void);
 void scDehkanPlateauInitPoundCube(void);
 void scDehkanPlateauInitCannon(void);
 // Sets up the field engine's ropes for the scene (fdRopeInit).
@@ -93,16 +93,16 @@ typedef enum DEHKAN_PLATEAU_CRACK_FIELD
 // The cracks' pictures and records (each room's crack table).
 extern Uint16 DehkanPlateauPoundCubeCrackPictures[];
 extern Uint16 DehkanPlateauPoundCubeCracks[][CRACK_FIELDS];
-extern Uint16 DehkanPlateauFullMetalVestChestHolePictures[];
-extern Uint16 DehkanPlateauThemisAxeChestHolePictures[];
+extern Uint16 DehkanPlateauEntranceHolePictures[];
+extern Uint16 DehkanPlateauPillarsHolePictures[];
 extern Uint16 DehkanPlateauTightropesHolePictures[];
 extern Uint16 DehkanPlateauPoundCubeHolePictures[];
 
 // Functions and scripts other scenes keep a copy of.
 void          fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 void          fdActorDropAndWait(struct ACTOR *actor);
-void          syCrumblingPillarPrepare(Sint32 id);
-void          syCrumblingPillarPlace(Uint16 *list);
+void          scCrumblingPillarPrepare(Sint32 id);
+void          scCrumblingPillarPlace(Uint16 *list);
 void          scDustScatter(Sint32 spread);
 void          scDustBurst(void);
 void          fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);

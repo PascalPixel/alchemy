@@ -25,8 +25,10 @@ typedef enum BATTLE_TYPE
     BATTLE_TYPE_NORMAL    = 0,
     // A battle the party cannot run from: a Mimic's, a hidden Mad Plant's and the bosses'.
     BATTLE_TYPE_NO_ESCAPE = 2,
-    BATTLE_TYPE_LINK      = 4, // a link battle, from the lobby
-    BATTLE_TYPE_DEBUG     = 5, // the debug battle menu's mark
+    // A link battle, from the lobby.
+    BATTLE_TYPE_LINK      = 4,
+    // The debug battle menu's mark.
+    BATTLE_TYPE_DEBUG     = 5,
     // A battle the party is meant to lose: it is caught off guard and every hit downs its target,
     // as when Karst and Agatio fight Isaac and Ivan.
     BATTLE_TYPE_LOST      = 6
@@ -64,9 +66,8 @@ typedef enum HAZARD_MODE
 typedef enum DIFFICULTY
 {
     DIFFICULTY_NORMAL = 0, // "Play on Normal level? (Default difficulty)"
-    // "Play on EASY level? (Characters start at Lost Age Clear Data levels)"
-    DIFFICULTY_EASY   = 1,
-    DIFFICULTY_HARD   = 2 // "Play on HARD level? (Monsters are stronger)"
+    DIFFICULTY_EASY   = 1, // "Play on EASY level? (Characters start at Lost Age Clear Data levels)"
+    DIFFICULTY_HARD   = 2  // "Play on HARD level? (Monsters are stronger)"
 } DIFFICULTY;
 
 // What MAIN_ROUTINE_STATE.wheelsPrizes holds in place of a first prize, as Lucky Wheels and its
@@ -96,9 +97,8 @@ typedef enum LINK_TALLY
     LINK_TALLY_MONSTER_STREAK      = 3, // those won in the current series
     LINK_TALLY_LINKED_WINS         = 4,
     LINK_TALLY_LINKED_LOSSES       = 5,
-    // The most linked battles won in a row, on the wall board.
-    LINK_TALLY_LINKED_BEST_STREAK  = 6,
-    LINK_TALLY_LINKED_STREAK       = 7 // those won in a row now
+    LINK_TALLY_LINKED_BEST_STREAK  = 6, // The most linked battles won in a row, on the wall board
+    LINK_TALLY_LINKED_STREAK       = 7  // those won in a row now
 } LINK_TALLY;
 
 // Sets how the next battle starts (an BATTLE_TYPE).

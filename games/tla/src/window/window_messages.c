@@ -750,11 +750,8 @@ UNUSED Sint32            mnTextDecodeSymbolInC(TEXT_READER *reader)
     return code;
 }
 
-extern const Sint16 PortraitCharacterMap[];
-extern const Sint16 PortraitSpriteMap[];
-
 // Marks both portrait slots free (PORTRAIT_SLOT_EMPTY), as the window system's field setup does.
-void                mnPortraitClearSlots(void)
+void mnPortraitClearSlots(void)
 {
     WIN_STATE *state = WINDOW_STATE;
     Sint32     index;

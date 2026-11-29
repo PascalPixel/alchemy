@@ -805,42 +805,6 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-// Abilities: Bone Charge.
-void btEffectRunBoneCharge(BATTLE_EFFECT_PARM *args)
-{
-    btEffectRunRushingStrike(args, RUSHING_STRIKE_STUN_MUSCLE);
-}
-
-// Abilities: Brute Force, Troll.
-void btEffectRunBruteForce(BATTLE_EFFECT_PARM *args)
-{
-    btEffectRunRushingStrike(args, RUSHING_STRIKE_BRUTE_FORCE);
-}
-
-// Abilities: Onslaught.
-void btEffectRunOnslaught(BATTLE_EFFECT_PARM *args)
-{
-    btEffectRunRushingStrike(args, RUSHING_STRIKE_ONSLAUGHT);
-}
-
-// Abilities: Headbutt.
-void btEffectRunHeadbutt(BATTLE_EFFECT_PARM *args)
-{
-    btEffectRunRushingStrike(args, RUSHING_STRIKE_HEADBUTT);
-}
-
-// Abilities: Stun Muscle.
-void btEffectRunStunMuscle(BATTLE_EFFECT_PARM *args)
-{
-    btEffectRunRushingStrike(args, RUSHING_STRIKE_STUN_MUSCLE);
-}
-
-// Abilities: Living Armor, Minotaur, Power Crush.
-void btEffectRunLivingArmor(BATTLE_EFFECT_PARM *args)
-{
-    btEffectRunRushingStrike(args, RUSHING_STRIKE_LIVING_ARMOR);
-}
-
 #undef STAR_MINE_TICKS
 #undef STAR_MINE_STARS
 #undef STAR_MINE_FLASH_BURSTS

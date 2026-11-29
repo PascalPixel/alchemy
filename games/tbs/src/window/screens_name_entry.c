@@ -367,7 +367,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         mnCursorAdvanceStub(&keyCursor.cursor);
         mnCursorMoveTowardTargetStub(&nameCaret.cursor);
         {
-            Uint32 frame         = (FrameCount >> 1) & 7;
+            Uint32 frame         = (IntCount >> 1) & 7;
 
             sprite               = nameCaret.sprite;
             sprite->sprite.oam.x = sprite->x + NameEntryCaretWave[frame];
@@ -656,7 +656,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         mnCursorAdvanceStub(&keyCursor.cursor);
         mnCursorMoveTowardTargetStub(&nameCaret.cursor);
         {
-            Uint32 frame         = (FrameCount >> 1) & 7;
+            Uint32 frame         = (IntCount >> 1) & 7;
 
             sprite               = nameCaret.sprite;
             sprite->sprite.oam.x = sprite->x + NameEntryCaretWave[frame];

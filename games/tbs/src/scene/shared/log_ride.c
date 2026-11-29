@@ -18,14 +18,14 @@ static void scActorFloatLogWithLeader(Sint32 id, Sint32 dx, Sint32 dz)
 
     leader->speedLimit   = toFIXED(1);
     leader->acceleration = toFIXED(1) / 2;
-    syFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z);
+    scFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z);
     fdActorSelectAnimation(leader, ANIM_LEADER_WALK_BACKWARDS);
     x                  = ((raft->x.fixed + toFIXED(dx)) & FIELD_METATILE_MASK) + toFIXED(8);
     z                  = ((raft->z.fixed + toFIXED(dz)) & FIELD_METATILE_MASK) + toFIXED(8);
 
     raft->speedLimit   = toFIXED(1);
     raft->acceleration = toFIXED(1) / 2;
-    syFieldActorSetMoveTargetFX(raft, x, raft->y.fixed, z);
+    scFieldActorSetMoveTargetFX(raft, x, raft->y.fixed, z);
     if (dx < 0 || dz < 0)
     {
         fdActorSelectAnimation(raft, 4);

@@ -20,7 +20,8 @@ enum SoundControl
 {
     SOUND_NUM_MASK     = 0xfff,
     SOUND_FLAGS_MASK   = 0xf000,
-    SOUND_FLAG_FADE_IN = 0x1000, // music fades in over 64 frames
+    // Music fades in over 64 frames.
+    SOUND_FLAG_FADE_IN = 0x1000,
     // Sounds from here to SOUND_SE_FIRST are jingles; those below are music, but for
     // SOUND_FADE_OUT_BGM and SOUND_KEEP_BGM.
     SOUND_JINGLE_FIRST = MUS_PUZZLE_SOLVED,
@@ -29,20 +30,17 @@ enum SoundControl
     SOUND_SE_FIRST     = SE_BELL
 };
 
-// The music players by their row in MPlayTable (sound/music_player_table.s), as a song table row
-// names them (Song.ms).
+// The music players by their row in MPlayTable (sound/music_player_table.c), as a song table row
+// names them (Song.ms). sySoundPlay maps a sound on MUSIC_PLAYER_SE_LAST to the first idle player
+// from MUSIC_PLAYER_SE_LAST down to MUSIC_PLAYER_SE_FIRST, or to MUSIC_PLAYER_SE_LAST itself.
 enum MusicPlayerId
 {
     MUSIC_PLAYER_JINGLE    = 0, // MPlayInfoJingle
     MUSIC_PLAYER_BGM       = 1, // MPlayInfoBGM
     MUSIC_PLAYER_MENU_SE   = 2, // MPlayInfoMenuSE: the interface's sounds
-    // MPlayInfoActionSE: field and battle actions
-    MUSIC_PLAYER_ACTION_SE = 3,
-    // The first music player a sound on MUSIC_PLAYER_SE_LAST may borrow.
-    MUSIC_PLAYER_SE_FIRST  = 4,
-    // A sound on it takes the first idle music player from here down to MUSIC_PLAYER_SE_FIRST, else
-    // this one (sySoundPlay).
-    MUSIC_PLAYER_SE_LAST   = 7
+    MUSIC_PLAYER_ACTION_SE = 3, // MPlayInfoActionSE: field and battle actions
+    MUSIC_PLAYER_SE_FIRST  = 4, // first player MUSIC_PLAYER_SE_LAST may borrow
+    MUSIC_PLAYER_SE_LAST   = 7  // borrows first idle down to MUSIC_PLAYER_SE_FIRST
 };
 
 // The five versions of the IWRAM mixer's last step sySoundLoadReverbCode copies into place, each

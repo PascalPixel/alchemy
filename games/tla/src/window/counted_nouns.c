@@ -1,20 +1,8 @@
 // The German counted nouns, singular and plural, by kind.
 
-#include "types.h"
-#include "edition.h"
+#include "window/articles.h"
 
 #if (LANGUAGE == LANGUAGE_GERMAN)
-extern const Sint8 ArticleEmpty[];
-extern const Uint8 LocalizedWordBattles[];
-extern const Uint8 LocalizedWordBattle[];
-extern const Uint8 LocalizedWordTickets[];
-extern const Uint8 LocalizedWordTicket[];
-extern const Uint8 LocalizedWordRounds[];
-extern const Uint8 LocalizedWordRound[];
-extern const Uint8 LocalizedWordCoins[];
-extern const Uint8 LocalizedWordCoin[];
-extern const Uint8 LocalizedWordPoints[];
-extern const Uint8 LocalizedWordPoint[];
 
 // clang-format off
 // {singular, plural}: window.c reads [(kind & 7) * 2 + plural].

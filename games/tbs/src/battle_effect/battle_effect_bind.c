@@ -200,7 +200,7 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
             if (memberFrame >= 0 && memberFrame < 96)
             {
                 EFFECT_VIEW_FROM_CAMERA(camera);
-                SET_VECTOR(syScreenPointCoordinates(&corner),
+                SET_VECTOR(fdScreenPointCoordinates(&corner),
                            actor->x.fixed,
                            actor->y.fixed,
                            actor->z.fixed);
@@ -345,7 +345,7 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
             if (memberFrame >= 0 && memberFrame < 96)
             {
                 EFFECT_VIEW_FROM_CAMERA(camera);
-                SET_VECTOR(syScreenPointCoordinates(&corner),
+                SET_VECTOR(fdScreenPointCoordinates(&corner),
                            actor->x.fixed,
                            actor->y.fixed,
                            actor->z.fixed);

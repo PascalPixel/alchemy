@@ -854,7 +854,7 @@ static void scKalayTolbiDocksGaretSeesTheKaragol(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
-    syFieldActorLaunchFromLeader(ACTOR_GARET, -16, 0, FACING_WEST);
+    scFieldActorLaunchFromLeader(ACTOR_GARET, -16, 0, FACING_WEST);
     fdActorWaitForMoveById(ACTOR_GARET);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHWEST, 0);
     fdScriptWait(20);

@@ -389,7 +389,7 @@ static void scSanctumAskAboutNewAdepts(void)
     {
         FieldStateWork->msg++;
         // "......" from both at once.
-        syFieldScriptShowTwoMessagesAndWait(
+        scFieldScriptShowTwoMessagesAndWait(
             SANCTUM_NEW_FRIENDS_SPEAKER, 16, 1, 24, 1, ACTOR_MIA, 7, 16, 1, 14, 0);
         // "Your friend seems angered by your words, Isaac... That..."
         fdScriptShowMessage(ACTOR_WEST_HEALER, 0);
@@ -1659,7 +1659,7 @@ static void scSanctumSpawnOrbitingEffect(Sint32 actorId, Sint32 angleStep)
     center = fdActorGet(actorId);
     if (center != NULL)
     {
-        effect = syFieldActorCreate(
+        effect = scFieldActorCreate(
             SPRITE_SPARKLE, center->x.fixed, center->y.fixed + toFIXED(45), center->z.fixed);
         if (effect != NULL)
         {
@@ -1714,8 +1714,8 @@ static Sint32 scSanctumChooseRestartOption(void)
     {
         mnTextDrawMessage(text + 1, window, 16, 16);
     }
-    syFieldMenuArrowCreate(&cursor, &slot);
-    syFieldMenuArrowSetPos(&cursor, 72, 60);
+    scFieldMenuArrowCreate(&cursor, &slot);
+    scFieldMenuArrowSetPos(&cursor, 72, 60);
     choice = 0;
     while ((PerPush & KEY_A) == 0)
     {
@@ -1725,8 +1725,8 @@ static Sint32 scSanctumChooseRestartOption(void)
         {
             choice ^= 1;
         }
-        x = SanctumCursorOffsets[(FrameCount >> 1) & 15] + CURSOR_X;
-        syFieldMenuArrowSetPos(&cursor, x, (choice << 4) + 60);
+        x = SanctumCursorOffsets[(IntCount >> 1) & 15] + CURSOR_X;
+        scFieldMenuArrowSetPos(&cursor, x, (choice << 4) + 60);
         fdScriptWait(1);
     }
     mnArrowRelease(slot);
@@ -1971,7 +1971,7 @@ static void scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fixedY, FIXE
     ICON_TRANSFER *glyph;
     Uint32         frame;
 
-    icon = syFieldActorCreate(SPRITE_BLANK, fixedX, fixedY, fixedZ);
+    icon = scFieldActorCreate(SPRITE_BLANK, fixedX, fixedY, fixedZ);
     {
         Uint8 cleared = 0;
 
@@ -2038,7 +2038,7 @@ static void scSanctumSpawnActorSpark(Sint32 id)
     randomOffset  = syMathRemainderUnsigned(syRandomNext(), 20);
     x             = actor->x.fixed + toFIXED(randomOffset);
     x            -= toFIXED(10);
-    spark         = syFieldActorCreate(SPRITE_GLINT,
+    spark         = scFieldActorCreate(SPRITE_GLINT,
                                x,
                                actor->y.fixed + INTtoFIXED(syRandomNext() & 15) - toFIXED(8),
                                actor->z.fixed);

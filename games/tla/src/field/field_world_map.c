@@ -109,10 +109,10 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     perspective->limitY  = toFIXED(16352);
     perspective->script  = NULL;
     perspective->tiles   = syResourceGetTableEntry(RESOURCE_PERSPECTIVE_DATA_A);
-    syIOWrite16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ
-                    | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
-                &REG_BLDCNT);
-    syIOWrite16(BLEND_ALPHA(16, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ
+                   | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
+               &REG_BLDCNT);
+    IO_WRITE16(BLEND_ALPHA(16, 16), &REG_BLDALPHA);
     REG_BLDY = 0;
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES),
                          MapGridMetatileBuffer);
@@ -120,25 +120,25 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
         DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON;
     perspective->wideTiles = WORLD_MAP_WIDE_TILES;
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_ENTRANCES), MapScene);
-    syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8) | BGCNT_WRAP
-                    | BGCNT_SIZE(2),
-                &REG_BG3CNT);
-    syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(10) | BGCNT_WRAP
-                    | BGCNT_SIZE(2),
-                &REG_BG2CNT);
-    syIOWrite16(BGCNT_PRIORITY(1) | BGCNT_SCREEN_BASE(5) | BGCNT_SIZE(2), &REG_BG1CNT);
-    syIOWrite16(Q_8_8(1), &REG_BG2PA);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8) | BGCNT_WRAP
+                   | BGCNT_SIZE(2),
+               &REG_BG3CNT);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(10) | BGCNT_WRAP
+                   | BGCNT_SIZE(2),
+               &REG_BG2CNT);
+    IO_WRITE16(BGCNT_PRIORITY(1) | BGCNT_SCREEN_BASE(5) | BGCNT_SIZE(2), &REG_BG1CNT);
+    IO_WRITE16(Q_8_8(1), &REG_BG2PA);
     REG_BG2PB = 0;
     REG_BG2PC = 0;
-    syIOWrite16(Q_8_8(1), &REG_BG2PD);
+    IO_WRITE16(Q_8_8(1), &REG_BG2PD);
     REG_BG2X = 0;
     REG_BG2Y = 0;
-    syIOWrite16(Q_8_8(1), &REG_BG3PA);
+    IO_WRITE16(Q_8_8(1), &REG_BG3PA);
     REG_BG3PB = 0;
     REG_BG3PC = 0;
-    syIOWrite16(Q_8_8(1), &REG_BG3PD);
+    IO_WRITE16(Q_8_8(1), &REG_BG3PD);
     REG_BG3X = 0;
-    syIOWrite16(0, &REG_BG3Y);
+    IO_WRITE16(0, &REG_BG3Y);
 
     camera      = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
     affineState = syHeapSlotAllocate(HEAP_SLOT_WORLD_MAP_AFFINE, sizeof(WORLD_MAP_AFFINE_STATE));
@@ -196,7 +196,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
         }
     }
     REG_MOSAIC = 0;
-    syIOWrite16(DISPCNT_MODE_2 | DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
+    IO_WRITE16(DISPCNT_MODE_2 | DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
     BgScrollWork[1].x         = 0;
     BgScrollWork[1].y         = 0;
     BgScrollWork[2].x         = 0;
@@ -309,7 +309,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
 
     buf         = syHeapAllocate(BG_PLTT_SIZE);
     perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
-    block       = &((WORLD_MAP_METATILE *)syRamMapBlocks)
+    block       = &((WORLD_MAP_METATILE *)RamMapBlocks)
                 [((x / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
                  + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
                     * WORLD_MAP_VIEW_METATILES)];
@@ -474,7 +474,7 @@ void fdWorldMapDrawMetatileRow(Uint32 tileRow)
     Uint8 *screenTile;
     Uint32 metatilesCopied;
 
-    srcMetatile = syRamMapBlocks
+    srcMetatile = RamMapBlocks
                 + (((Sint32)tileRow / 2) & (WORLD_MAP_VIEW_METATILES - 1))
                       * WORLD_MAP_VIEW_METATILES * sizeof(WORLD_MAP_METATILE);
     screenTile      = (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP
@@ -512,7 +512,7 @@ void fdWorldMapDrawMetatileColumn(Uint32 tileColumn)
     Uint32 metatilesCopied;
 
     srcMetatile =
-        syRamMapBlocks
+        RamMapBlocks
         + (((Sint32)tileColumn / 2) & (WORLD_MAP_VIEW_METATILES - 1)) * sizeof(WORLD_MAP_METATILE);
     screenTile =
         (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP + (tileColumn & (WORLD_MAP_TILE_MAP_WIDTH - 2)));

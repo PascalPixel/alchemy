@@ -1,8 +1,6 @@
 // Streak volleys (Sonic Wave, Shriek, War Cry ...) and mote fountains (Sleep Star, Soothing Star,
 // Slaver). Part of battle_effect.c.
 
-#include "battle/stubs.h"
-
 // Column `n` of style `mode`'s row of StreakStyles, four flags a style.
 #define STREAK_VALUE(mode, n) StreakStyles[(mode) * 4 + (n)]
 // Nonzero: the streak cycles through three images.
@@ -19,9 +17,8 @@
 // The streak volley's styles (btEffectRunStreakVolley): its colour and its row of StreakStyles.
 typedef enum STREAK_STYLE
 {
-    STREAK_STYLE_EMBER, // Sonic Wave
-    // Shriek and Harpy, and the unused btEffectRunLimeStreaks
-    STREAK_STYLE_LIME,
+    STREAK_STYLE_EMBER,  // Sonic Wave
+    STREAK_STYLE_LIME,   // Shriek and Harpy, and the unused btEffectRunLimeStreaks
     STREAK_STYLE_VIOLET, // Banshee Howl
     STREAK_STYLE_RED,    // Wicked Howl
     STREAK_STYLE_CYAN    // War Cry

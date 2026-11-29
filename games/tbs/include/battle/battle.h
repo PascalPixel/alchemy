@@ -8,7 +8,6 @@
 #include "edition.h"
 #include "system.h"
 #include "field/speaker.h"
-#include "stubs.h"
 
 struct BATTLE_ACTION;
 struct BATTLE_EFFECT_PARM;
@@ -165,10 +164,8 @@ typedef enum BATTLE_KNOCKBACK
     KNOCKBACK_HOP,    // 140 percent, a hop of 6
     KNOCKBACK_LEAP,   // 150 percent, a hop of 7
     KNOCKBACK_LAUNCH, // 200 percent, a hop of 10
-    // The hardest: 200 percent at 8 pixels a tick more each tick, to at most 20, with a hop of 5.
-    KNOCKBACK_HURL,
-    // 150 percent, a hop of 2. From here on a unit already in the air takes the new hop too.
-    KNOCKBACK_SKID,
+    KNOCKBACK_HURL,   // 200 percent, a hop of 5; hardest (+8 pixels/tick, max 20)
+    KNOCKBACK_SKID,   // 150 percent, a hop of 2 (airborne units from here on take the new hop)
     KNOCKBACK_BOUNCE, // the spot itself, a hop of 3
     KNOCKBACK_JOLT    // the spot itself, a hop of 5.5
 } BATTLE_KNOCKBACK;
@@ -177,14 +174,11 @@ typedef enum BATTLE_KNOCKBACK
 // name.
 typedef enum BATTLE_POSE
 {
-    // The first standing picture held still, without POSE_STANDING's breathing: how an enemy
-    // asleep, stunned or held stands.
-    POSE_STILL      = 0,
+    POSE_STILL      = 0, // first standing picture held, no breathing: asleep/stunned/held enemy
     POSE_STANDING   = 1,
     POSE_LEAP       = 2, // running up to a target and leaping
     POSE_CAST       = 3, // a hand raised to cast or use an item
-                         // asleep, stunned or held; also a downed party member
-    POSE_PARTY_HELD = 4,
+    POSE_PARTY_HELD = 4, // asleep, stunned or held; also a downed party member
     POSE_DAMAGE     = 5, // taking damage
     POSE_ENEMY_DOWN = 5  // a downed enemy stays in its damage pose
 } BATTLE_POSE;
@@ -208,11 +202,10 @@ typedef enum BATTLE_HIGHLIGHT
 // The glows btElementGlowPlay plays about a unit in its element.
 typedef enum BATTLE_ELEMENT_GLOW
 {
-    // The star field gathering on the unit while the background darkens: a cast.
-    GLOW_STAR_FIELD,
-    GLOW_STREAKS, // the element's streaks: an enemy's cast
-    GLOW_PILLAR,  // the element's pillar, at a strength: a summon's boost
-    GLOW_BURST    // the element's burst: a Djinni set
+    GLOW_STAR_FIELD, // The star field gathering on the unit while the background darkens: a cast
+    GLOW_STREAKS,    // the element's streaks: an enemy's cast
+    GLOW_PILLAR,     // the element's pillar, at a strength: a summon's boost
+    GLOW_BURST       // the element's burst: a Djinni set
 } BATTLE_ELEMENT_GLOW;
 
 struct BATTLE_ACTION;
@@ -267,7 +260,6 @@ Sint32 btUnitCountDownSleep(Sint32 unitId);
     {                                                                                              \
         struct BATTLE_CAMERA           *camera = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);                \
         struct BATTLE_BACKGROUND_STATE *view   = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_BACKGROUND);     \
-                                                                                                   \
         if ((PerData & KEY_L) != 0)                                                                \
         {                                                                                          \
             camera->yaw += 512;                                                                    \

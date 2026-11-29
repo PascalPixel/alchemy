@@ -1,183 +1,71 @@
 	.section .sym_ewram,"aw",%nobits
-	.global BupBuffer
-BupBuffer:
-	.space 64
-	.global GameFlagBytes
-GameFlagBytes:
-	.space 512
-	.global MainRoutineStateWork
-MainRoutineStateWork:
-	.space 320
-	.global RareItemStock
-RareItemStock:
-	.space 252
-	.global OverflowItem
-OverflowItem:
-	.space 14
-	.global PlayerActorId
-PlayerActorId:
-	.space 90
-	.global BattleArenaSaveStamp
-BattleArenaSaveStamp:
-	.space 28
-	.global CharacterUnits
-CharacterUnits:
-	.space 2816
-	.global SceneLocalState
-SceneLocalState:
-	.space 120
-	.global InventorySnapshotWork
-InventorySnapshotWork:
-	.space 140
+.macro ram name, size=0
+    .global \name
+\name:
+.if \size
+    .space \size
+.endif
+.endm
+	ram BupBuffer, 64
+	ram GameFlagBytes, 512
+	ram MainRoutineStateWork, 320
+	ram RareItemStock, 252
+	ram OverflowItem, 14
+	ram PlayerActorId, 90
+	ram BattleArenaSaveStamp, 28
+	ram CharacterUnits, 2816
+	ram SceneLocalState, 120
+	ram InventorySnapshotWork, 140
 	@ Slot ids, actor copies and their sprite state: ACTOR_SNAPSHOT.
-	.global ActorSnapshotWork
-ActorSnapshotWork:
-	.space 3836
-	.global SleepActive
-SleepActive:
-	.space 4
-	.global BupSlot
-BupSlot:
-	.space 4
-	.global SerialSendSize
-SerialSendSize:
-	.space 4
-	.global TitleBattleOptionEnabled
-TitleBattleOptionEnabled:
-	.space 4
-	.global TitleSendOptionEnabled
-TitleSendOptionEnabled:
-	.space 16
-	.global SerialPeerPayloads
-SerialPeerPayloads:
-	.space 96
-	.global SerialSendSource
-SerialSendSource:
-	.space 16
-	.global IoWriteQueueWork
-IoWriteQueueWork:
-	.space 400
-	.global SerialTransfer
-SerialTransfer:
-	.space 24
-	.global SerialReceivedSize
-SerialReceivedSize:
-	.space 8
-	.global SerialStateWork
-SerialStateWork:
-	.space 352
-	.global LinkExchangeState
-LinkExchangeState:
-	.space 4
-	.global SerialBlockNumber
-SerialBlockNumber:
-	.space 4
-	.global BattleRandomSeed
-BattleRandomSeed:
-	.space 4
-	.global SerialReceiveDestination
-SerialReceiveDestination:
-	.space 4
-	.global SavedStack
-SavedStack:
-	.space 3152
-	.global BgmRestoreDelay
-BgmRestoreDelay:
-	.space 4
-	.global SoundUnreadByte
-SoundUnreadByte:
-	.space 4
-	.global BgmVolume
-BgmVolume:
-	.space 4
-	.global BgmTempoPitchStep
-BgmTempoPitchStep:
-	.space 4
-	.global BgmVolumeStep
-BgmVolumeStep:
-	.space 4
-	.global BgmFadeRequested
-BgmFadeRequested:
-	.space 12
-	.global MusicPlayerLastSound
-MusicPlayerLastSound:
-	.space 16
-	.global BgmTempoPitchTarget
-BgmTempoPitchTarget:
-	.space 4
-	.global BgmVolumeTarget
-BgmVolumeTarget:
-	.space 4
-	.global BgmTempoPitch
-BgmTempoPitch:
-	.space 4
-	.global CurrentBgm
-CurrentBgm:
-	.space 4
-	.global SoundCommandMaskWork
-SoundCommandMaskWork:
-	.space 16
-	.global SoundInfoWork
-SoundInfoWork:
-	.space 4016
-	.global MPlayJumpTable
-MPlayJumpTable:
-	.space 144
-	.global CgbChans
-CgbChans:
-	.space 256
-	.global MPlayInfoSE5
-MPlayInfoSE5:
-	.space 64
-	.global MPlayInfoSE6
-MPlayInfoSE6:
-	.space 64
-	.global MPlayInfoJingle
-MPlayInfoJingle:
-	.space 64
-	.global MPlayInfoSE7
-MPlayInfoSE7:
-	.space 64
-	.global MPlayInfoBGM
-MPlayInfoBGM:
-	.space 64
-	.global MPlayInfoMenuSE
-MPlayInfoMenuSE:
-	.space 64
-	.global MPlayInfoSE4
-MPlayInfoSE4:
-	.space 64
-	.global MPlayMemAccArea
-MPlayMemAccArea:
-	.space 16
-	.global MPlayInfoActionSE
-MPlayInfoActionSE:
-	.space 64
-	.global MPlayTrackJingle
-MPlayTrackJingle:
-	.space 320
-	.global MPlayTrackBGM
-MPlayTrackBGM:
-	.space 800
-	.global MPlayTrackMenuSE
-MPlayTrackMenuSE:
-	.space 160
-	.global MPlayTrackActionSE
-MPlayTrackActionSE:
-	.space 160
-	.global MPlayTrackSE4
-MPlayTrackSE4:
-	.space 160
-	.global MPlayTrackSE5
-MPlayTrackSE5:
-	.space 160
-	.global MPlayTrackSE6
-MPlayTrackSE6:
-	.space 160
-	.global MPlayTrackSE7
-MPlayTrackSE7:
-	.space 160
-	.space 64
+	ram ActorSnapshotWork, 3836
+	ram SleepActive, 4
+	ram BupSlot, 4
+	ram SerialSendSize, 4
+	ram TitleBattleOptionEnabled, 4
+	ram TitleSendOptionEnabled, 16
+	ram SerialPeerPayloads, 96
+	ram SerialSendSource, 16
+	ram IoWriteQueueWork, 400
+	ram SerialTransfer, 24
+	ram SerialReceivedSize, 8
+	ram SerialStateWork, 352
+	ram LinkExchangeState, 4
+	ram SerialBlockNumber, 4
+	ram BattleRandomSeed, 4
+	ram SerialReceiveDestination, 4
+	ram SavedStack, 3152
+	ram BgmRestoreDelay, 4
+	ram SoundUnreadByte, 4
+	ram BgmVolume, 4
+	ram BgmTempoPitchStep, 4
+	ram BgmVolumeStep, 4
+	ram BgmFadeRequested, 12
+	ram MusicPlayerLastSound, 16
+	ram BgmTempoPitchTarget, 4
+	ram BgmVolumeTarget, 4
+	ram BgmTempoPitch, 4
+	ram CurrentBgm, 4
+	ram SoundCommandMaskWork, 16
+	ram SoundInfoWork, 4016
+	ram MPlayJumpTable, 144
+	ram CgbChans, 256
+	ram MPlayInfoSE5, 64
+	ram MPlayInfoSE6, 64
+	ram MPlayInfoJingle, 64
+	ram MPlayInfoSE7, 64
+	ram MPlayInfoBGM, 64
+	ram MPlayInfoMenuSE, 64
+	ram MPlayInfoSE4, 64
+	ram MPlayMemAccArea, 16
+	ram MPlayInfoActionSE, 64
+	ram MPlayTrackJingle, 320
+	ram MPlayTrackBGM, 800
+	ram MPlayTrackMenuSE, 160
+	ram MPlayTrackActionSE, 160
+	ram MPlayTrackSE4, 160
+	ram MPlayTrackSE5, 160
+	ram MPlayTrackSE6, 160
+	ram MPlayTrackSE7, 224
 	.global WaitForFlashWriteWork
 	.global CreditsScrollPosition
 @ The credits borrow the four flash metatiles while flash is idle, each under a
@@ -200,36 +88,16 @@ CreditsLastLinePosition:
 FlashNumRemainingBytes:
 CreditsScrollObjects:
 	.space 4
-	.global EraseFlashChipWork
-EraseFlashChipWork:
-	.space 4
-	.global EraseFlashSectorWork
-EraseFlashSectorWork:
-	.space 4
-	.global FlashMaxTime
-FlashMaxTime:
-	.space 4
-	.global FlashReadRoutine
-FlashReadRoutine:
-	.space 4
-	.global FlashTimerNum
-FlashTimerNum:
-	.space 2
-	.global FlashTimerCount
-FlashTimerCount:
-	.space 2
-	.global FlashTimeoutFlag
-FlashTimeoutFlag:
-	.space 4
-	.global FlashTimerReg
-FlashTimerReg:
-	.space 4
-	.global FlashSavedIme
-FlashSavedIme:
-	.space 13268
-	.global OverlayArea
-OverlayArea:
-	.space 32768
+	ram EraseFlashChipWork, 4
+	ram EraseFlashSectorWork, 4
+	ram FlashMaxTime, 4
+	ram FlashReadRoutine, 4
+	ram FlashTimerNum, 2
+	ram FlashTimerCount, 2
+	ram FlashTimeoutFlag, 4
+	ram FlashTimerReg, 4
+	ram FlashSavedIme, 13268
+	ram OverlayArea, 32768
 @ A layout's 64 KB of metatiles (fdTileConvertMapGrid) start here and run on
 @ through ActorSpriteSlots and DecodeBuffer, so neither holds anything else
 @ while a layout is loaded. Only code that loads the metatiles again afterwards
@@ -242,9 +110,7 @@ OverlayArea:
 	.size MapGridMetatileBuffer, 49152
 MapGridMetatileBuffer:
 	.space 32768
-	.global ActorSpriteSlots
-ActorSpriteSlots:
-	.space 16384
+	ram ActorSpriteSlots, 16384
 	.global DecodeBuffer
 	.type DecodeBuffer, %object
 	.size DecodeBuffer, 16384
@@ -265,8 +131,5 @@ MapGridAnimationTiles:
 	.size MapGridShapes, 16384
 MapGridShapes:
 	.space 16384
-	.global EwramHeap
-EwramHeap:
-	.space 32768
-	.global BgTileBuffer
-BgTileBuffer:
+	ram EwramHeap, 32768
+	ram BgTileBuffer

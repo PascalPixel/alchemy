@@ -2,13 +2,38 @@
 // into the title picture and its "Press Start" prompt; the publisher's and Camelot's logos; and the
 // palette fade the intro uses.
 
-#include "menu/title_intro.h"
+#include "menu/menu.h"
 #include "macros.h"
 #include "resource_ids.h"
 #include "battle/battle.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "game/game.h"
 #include "graphics/graphics.h"
+#include "sound/stubs.h"
+
+extern const Uint8 TitleFlareColumns[];
+extern const Uint8 TitlePromptBlendLevels[60];
+void               mnTitleUpdateIntroSprites(void);
+void               mnTitleLoadIntroBackgrounds(void);
+void               mnTitlePaletteFadeCalculateSteps(Sint16 *srcComponents,
+                                                    Sint16 *targetComponents,
+                                                    Sint16 *componentSteps,
+                                                    Sint32  ticks);
+void               mnTitlePaletteFadeUpdate(void);
+void mnTitlePaletteFadeBuildColors(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 selectedPalettes);
+void mnTitlePaletteFadeInit(void);
+void mnTitlePaletteFadeRelease(void);
+void mnTitlePaletteFadeSetTarget(Sint32 mode, Sint32 selectedPalettes);
+
+// UB: the early call implicitly returns int, but the definition returns void. A plain prototype
+// reverses the two argument moves in mnTitleShowTitleScreen (EN).
+#if FIX_FUNCTION_SIGNATURES
+void mnTitlePaletteFadeSetCurrent(Sint32 mode, Sint32 selectedPalettes);
+#endif
+void   mnTitlePaletteFadeSetBackdrop(Sint32 color);
+void   mnTitlePaletteFadeStart(Sint32 ticks);
+Sint32 mnTitlePaletteFadeClampChannel(Sint32 value);
+Sint32 mnTitlePaletteFadeClampShiftedChannel(Sint32 value);
 
 // A sprite of the "Press Start" prompt, linked into a render slot each tick: OAM attributes 0 to 2
 // with the position split out.
@@ -48,14 +73,12 @@ typedef enum INTRO_PHASE
 // The title intro's state, in HEAP_SLOT_TITLE_INTRO.
 typedef struct INTRO_STATE
 {
-    Sint32 backRows;  // rows of the clouds copied in as they scroll
-    Sint32 frontRows; // rows of the peak copied in
-    // The intro's tick, which a skip moves on to INTRO_APPROACH_TICK
-    Sint32 frame;
-    // Frames counted by mnTitleUpdateIntroSprites, which pace the scroll and the flare's rise
-    Sint32 frameCount;
-    Sint32 state; // an INTRO_PHASE
-    Sint32 rise;  // how far the lens flare's lower end has risen
+    Sint32 backRows;   // rows of the clouds copied in as they scroll
+    Sint32 frontRows;  // rows of the peak copied in
+    Sint32 frame;      // the intro's tick, which a skip moves on to INTRO_APPROACH_TICK
+    Sint32 frameCount; // counted by mnTitleUpdateIntroSprites, pacing the scroll and flare's rise
+    Sint32 state;      // an INTRO_PHASE
+    Sint32 rise;       // how far the lens flare's lower end has risen
 
     union
     {

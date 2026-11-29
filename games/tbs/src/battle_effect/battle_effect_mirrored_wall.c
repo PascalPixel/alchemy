@@ -7,8 +7,7 @@ typedef enum MIRRORED_WALL_MODE
 {
     MIRRORED_WALL_SPASM,   // actual size, a gentle shake for 32 ticks
     MIRRORED_WALL_BERSERK, // 1.25 times as wide, a hard shake for 8 ticks
-    // 1.25 times as wide, no shake, in the Fireball colours
-    MIRRORED_WALL_RECOVERY
+    MIRRORED_WALL_RECOVERY // 1.25 times as wide, no shake, in the Fireball colours
 } MIRRORED_WALL_MODE;
 
 // Builds the two usual canvas blitters, the lightening one and the additive one, both drawing

@@ -3,16 +3,8 @@
 // "deine" in German, "Il tuo" or "la tua" in Italian. The names in the comments are the English
 // release's.
 
-#include "types.h"
-#include "edition.h"
-
-// The grammatical gender of an item's name.
-typedef enum ITEM_GENDER
-{
-    ITEM_MASCULINE = 0, // "dein", "Il tuo"
-    ITEM_FEMININE  = 1, // "deine", "la tua"
-    ITEM_NEUTER    = 2  // "dein"; "Il tuo" in Italian
-} ITEM_GENDER;
+#include "item_ids.h"
+#include "window/articles.h"
 
 // clang-format off
 #if LANGUAGE == LANGUAGE_GERMAN

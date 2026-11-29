@@ -34,7 +34,7 @@ void sySoundTestRun(void)
     // Clears the build stamp's first word, as The Broken Seal's test does. Nothing in either game
     // reads the stamp once syCopyBuildStamp has written it at power-on, so nothing on screen
     // changes.
-    syIOWrite32(0, &BuildStampWork[0]);
+    IO_WRITE32(0, &BuildStampWork[0]);
     SoundVBlankStateWork.soundTestActive = 1;
     timer                                = 20;
 
@@ -179,16 +179,16 @@ void sySoundSetFixedSampleFrequency(Uint32 mode)
     // Half the rate's reciprocal in 24-bit fixed point, as SampleFreqSet's.
     work->rateStep            = SOUND_RATE_STEP_ONE / 2 / SOUND_FIXED_RATE;
     control                   = 0;
-    syIOWrite16(control, &REG_TM0CNT_H);
+    IO_WRITE16(control, &REG_TM0CNT_H);
     // Timer 0 overflows twice a sample: half a frame's cycles over its samples.
-    syIOWrite16(__divsi3(-(SOUND_CYCLES_PER_VBLANK / 2), samples), &REG_TM0CNT_L);
+    IO_WRITE16(__divsi3(-(SOUND_CYCLES_PER_VBLANK / 2), samples), &REG_TM0CNT_L);
     buf = MixerPcmBuffer;
     // Each channel's buffer here is twice the driver's own.
     syWordsClear(buf, 4 * SOUND_PCM_BUFFER_SIZE);
     m4aSoundVSyncOn();
     REG_DMA1SAD  = (Uint32)buf;
     buf         += 2 * SOUND_PCM_BUFFER_SIZE;
-    syIOWrite32((Uint32)buf, &REG_DMA2SAD);
+    IO_WRITE32((Uint32)buf, &REG_DMA2SAD);
     vcount = (volatile Uint8 *)&REG_VCOUNT;
     while (*vcount == DISPLAY_HEIGHT - 1)
         ;

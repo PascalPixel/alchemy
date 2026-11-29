@@ -12,11 +12,12 @@ void   fdSpriteViewerPlaceRing(void);
 
 enum
 {
-    // The copies of the sprite and their places on the ring; a facing kind uses 4, 6, 8 or 10 of
-    // them (fdSpriteViewerLayOutRing).
+    // The sprite copies and their ring positions; a facing kind places 4, 6, 8 or 10 of them
+    // (fdSpriteViewerLayOutRing).
     SPRITE_VIEWER_COPY_COUNT      = 10,
-    // Sprite ids 0 to 715 and animations 0 to 99 are offered.
+    // Sprite ids 0 to 715 are offered.
     SPRITE_VIEWER_SPRITE_LIMIT    = 716,
+    // Animations 0 to 99.
     SPRITE_VIEWER_ANIMATION_LIMIT = 100,
     // A sprite animation priority above 3, which fdSpriteComposePicture skips.
     SPRITE_VIEWER_HIDDEN_PRIORITY = 8,
@@ -408,7 +409,7 @@ void fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *pos
     angle = 0;
     kind  = ((SPR *)RamHeapSlots->sprites)->entries[0]->kind;
     if ((PerWork.data & KEY_B) != 0)
-        angle = (Sint16)(FrameCount << 8);
+        angle = (Sint16)(IntCount << 8);
     switch ((Uint32)kind)
     {
         case ANIM_FACING_THREE_PICTURES:

@@ -11,12 +11,12 @@
 // weeds hiding the Bramble Seed and a Mad Plant. Moving the vents room's east pillar over its vent
 // sends the next gust onto Flower, the Venus Djinni, which falls to that same room below. A passage
 // north from the vents room ends at the second Tear Stone. Behind the third clump of weeds lie the
-// pool, a round spot in a gust that Douse wets and Frost freezes into an ice pillar, and the drips
-// room, where drops from the ceiling fill a second spot. Below them, glowing red rocks cooled with
-// Douse and pushed into the lava make stepping stones (in the Tremor room, and in the lava rocks'
-// room with the Vial's chest); Tremor on the pillar under a rock pile dries a lava stream into a
-// passage; and in the dark rooms beyond, cooling the last glowing rock shows where the Star Dust is
-// buried.
+// pool, the ice pillar room with a round spot in a gust that Douse wets and Frost freezes into an
+// ice pillar, and the rope room, where drops from the ceiling fill a second spot. Below them,
+// glowing red rocks cooled with Douse and pushed into the lava make stepping stones (in the lava
+// stream room, and in the lava rocks' room with the Vial's chest); Tremor on the pillar under a
+// rock pile dries a lava stream into a passage; and in the dark rooms beyond, cooling the last
+// glowing rock shows where the Star Dust is buried.
 #include "edition.h"
 #include "field/actor_script.h"
 #include "field/call.h"
@@ -62,15 +62,16 @@ enum
     // Stone, and back up.
     TEAR_STONES_PASSAGE_TO_CAVE      = 8,
     TEAR_STONES_CAVE_TO_PASSAGE      = 9,
-    // Past the pool, the way from the pillar's south room to the round spot's north room, and back.
-    PILLAR_GAP_SOUTH_TO_NORTH_ROOM   = 4,
-    PILLAR_GAP_NORTH_TO_SOUTH_ROOM   = 5,
-    // The drips room's passage: the doorway in the north wall of the round spot's part, and the
+    // In the ice pillar room, past the pool, the way from the pillar's south room to the round
+    // spot's north room, and back.
+    ICE_PILLAR_SOUTH_TO_NORTH_ROOM   = 4,
+    ICE_PILLAR_NORTH_TO_SOUTH_ROOM   = 5,
+    // The rope room's passage: the doorway in the north wall of the round spot's part, and the
     // south end of the rope posts' part.
-    DRIPS_ROUND_SPOT_TO_ROPE_POSTS   = 4,
-    DRIPS_ROPE_POSTS_TO_ROUND_SPOT   = 5,
-    // The Star Dust's three dark rooms: the first, below the Tremor room, the middle one, and the
-    // last chamber.
+    ROPE_ROUND_SPOT_TO_ROPE_POSTS    = 4,
+    ROPE_ROPE_POSTS_TO_ROUND_SPOT    = 5,
+    // The Star Dust's three dark rooms: the first, below the lava stream room, the middle one, and
+    // the last chamber.
     STAR_DUST_FIRST_TO_MIDDLE_ROOM   = 3,
     STAR_DUST_MIDDLE_TO_FIRST_ROOM   = 4,
     STAR_DUST_MIDDLE_TO_LAST_CHAMBER = 5,
@@ -111,25 +112,25 @@ typedef enum TAOPO_SWAMP_VENTS_ACTOR_ID
     ACTOR_EAST_VENT_PILLAR
 } TAOPO_SWAMP_VENTS_ACTOR_ID;
 
-// The actors of the rooms past the pool (SceneIdTaopoSwampPillarGap): the round spot in the north
+// The actors of the rooms past the pool (SceneIdTaopoSwampIcePillar): the round spot in the north
 // room, and the pillar by the gap in the south one.
-typedef enum TAOPO_SWAMP_PILLAR_GAP_ACTOR_ID
+typedef enum TAOPO_SWAMP_ICE_PILLAR_ACTOR_ID
 {
     // The round spot in a vent's gust that Douse wets and Frost freezes (SPRITE_PUDDLE).
-    ACTOR_GAP_PUDDLE = ACTOR_FIRST_PLACED,
+    ACTOR_ICE_PILLAR_PUDDLE = ACTOR_FIRST_PLACED,
     // The pillar Move drops into the gap.
     ACTOR_GAP_PILLAR
-} TAOPO_SWAMP_PILLAR_GAP_ACTOR_ID;
+} TAOPO_SWAMP_ICE_PILLAR_ACTOR_ID;
 
-// The drips room's actors (SceneIdTaopoSwampDrips).
-typedef enum TAOPO_SWAMP_DRIPS_ACTOR_ID
+// The rope room's actors (SceneIdTaopoSwampRope).
+typedef enum TAOPO_SWAMP_ROPE_ACTOR_ID
 {
     // The two posts Lash ties a rope between (SPRITE_TIGHTROPE_POST).
     ACTOR_WEST_ROPE_POST = ACTOR_FIRST_PLACED,
     ACTOR_EAST_ROPE_POST,
     // The round spot the ceiling drips onto, in a vent's gust (SPRITE_PUDDLE).
     ACTOR_DRIP_PUDDLE
-} TAOPO_SWAMP_DRIPS_ACTOR_ID;
+} TAOPO_SWAMP_ROPE_ACTOR_ID;
 
 // The lava rocks' room's two glowing rocks (SceneIdTaopoSwampLavaRocks, SPRITE_EMBER_STONE): on the
 // way to the chest and by the way out.
@@ -139,8 +140,8 @@ typedef enum TAOPO_SWAMP_LAVA_ROCKS_ACTOR_ID
     ACTOR_EXIT_ROCK
 } TAOPO_SWAMP_LAVA_ROCKS_ACTOR_ID;
 
-// The Tremor room's actors (SceneIdTaopoSwampTremor).
-typedef enum TAOPO_SWAMP_TREMOR_ACTOR_ID
+// The lava stream room's actors (SceneIdTaopoSwampLavaStream).
+typedef enum TAOPO_SWAMP_LAVA_STREAM_ACTOR_ID
 {
     // The glowing rock by the lava, and the one Tremor knocks out of the pillar
     // (SPRITE_EMBER_STONE).
@@ -149,13 +150,13 @@ typedef enum TAOPO_SWAMP_TREMOR_ACTOR_ID
     // The pillar Tremor shakes, and the rock pile on it that rolls off.
     ACTOR_TREMOR_PILLAR,
     ACTOR_TREMOR_ROCK_PILE = ACTOR_FIRST_PLACED + 11
-} TAOPO_SWAMP_TREMOR_ACTOR_ID;
+} TAOPO_SWAMP_LAVA_STREAM_ACTOR_ID;
 
 // The clods Tremor bursts out of the pillar.
 #define TREMOR_CLODS          16
 
-// The pictures of the Tremor room's pool cooling, 13 by 5 metatiles each, stacked up the map from
-// row 114 to row 64 at x 50.
+// The pictures of the lava stream room's pool cooling, 13 by 5 metatiles each, stacked up the map
+// from row 114 to row 64 at x 50.
 #define POOL_COOLING_PICTURES 11
 
 // The glowing rocks that light the Star Dust's rooms, the first room's and the last chamber's
@@ -186,14 +187,14 @@ typedef enum TAOPO_SWAMP_STAR_DUST_ACTOR_ID
 #define FLAG_TAOPO_SWAMP_MAD_PLANT_BEATEN           0x9b6
 // Set once Growth has grown the swamp's sprout into a vine.
 #define FLAG_TAOPO_SWAMP_VINE_GROWN                 FLAG_SCENE_TEMP_20
-// The round spot in a vent's gust (ACTOR_GAP_PUDDLE, ACTOR_DRIP_PUDDLE): set while it holds water,
-// a puddle or an ice pillar.
+// The round spot in a vent's gust (ACTOR_ICE_PILLAR_PUDDLE, ACTOR_DRIP_PUDDLE): set while it holds
+// water, a puddle or an ice pillar.
 #define FLAG_TAOPO_SWAMP_SPOT_WET                   FLAG_SCENE_TEMP_20
 // Set while Frost has turned the spot's water into an ice pillar.
 #define FLAG_TAOPO_SWAMP_SPOT_FROZEN                FLAG_SCENE_TEMP_21
 // Set while the spot holds a puddle Frost can freeze.
 #define FLAG_TAOPO_SWAMP_SPOT_PUDDLE                FLAG_SCENE_TEMP_22
-// The drops the drips room's spot has caught, up to four: a byte of flags.
+// The drops the rope room's spot has caught, up to four: a byte of flags.
 #define FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT          FLAG_SCENE_TEMP_30
 // Set once Scoop has dug up the tear stones' room's buried Tear Stone n (0 or 1), under treasure
 // actor n.
@@ -203,7 +204,7 @@ typedef enum TAOPO_SWAMP_STAR_DUST_ACTOR_ID
 // Set once Tremor has dried the lava stream north of the pillar into a passage, and cooled the pool
 // below.
 #define FLAG_TAOPO_SWAMP_PASSAGE_OPEN               FLAG_AREA_TEMP_30
-// Set once Lash has tied the rope between the drips room's two posts.
+// Set once Lash has tied the rope between the rope room's two posts.
 #define FLAG_TAOPO_SWAMP_ROPE_TIED                  FLAG_AREA_TEMP_08
 // Each glowing rock's flags: _COOLED once Douse has cooled it, _UNMOVABLE while Move cannot push it
 // (until it is cooled, and once it has sunk), _SUNK once it has sunk into the lava as a stepping
@@ -280,7 +281,7 @@ typedef struct SCENE_STATE
 
 // The vents' gusts: each vent blows south along a column of metatiles whose step cue is
 // CUE_FIRST_GUST plus its place in its room's list (TaopoSwampVentsGustVents,
-// TaopoSwampPillarGapGustVents), and walking south off the end of one of the vents room's first
+// TaopoSwampIcePillarGustVents), and walking south off the end of one of the vents room's first
 // seven, or the round spot's, drops the leader to the room below by the exit of the same number.
 enum
 {
@@ -405,9 +406,9 @@ extern ACTOR_PLACE TaopoSwampPlacements[];
 extern ACTOR_PLACE TaopoSwampMudActorPlacements[];
 extern ACTOR_PLACE TaopoSwampFlowerActorPlacements[];
 extern ACTOR_PLACE TaopoSwampVentsActorPlacements[];
-extern ACTOR_PLACE TaopoSwampPillarGapActorPlacements[];
-extern ACTOR_PLACE TaopoSwampDripsActorPlacements[];
-extern ACTOR_PLACE TaopoSwampTremorActorPlacements[];
+extern ACTOR_PLACE TaopoSwampIcePillarActorPlacements[];
+extern ACTOR_PLACE TaopoSwampRopeActorPlacements[];
+extern ACTOR_PLACE TaopoSwampLavaStreamActorPlacements[];
 extern ACTOR_PLACE TaopoSwampLavaRocksActorPlacements[];
 extern ACTOR_PLACE TaopoSwampStarDustActorPlacements[];
 
@@ -421,14 +422,14 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         return TaopoSwampFlowerActorPlacements;
     if (scene == SCENE_TAOPO_SWAMP_VENTS)
         return TaopoSwampVentsActorPlacements;
-    if (scene == SCENE_TAOPO_SWAMP_PILLAR_GAP)
-        return TaopoSwampPillarGapActorPlacements;
-    if (scene == SCENE_TAOPO_SWAMP_DRIPS)
-        return TaopoSwampDripsActorPlacements;
+    if (scene == SCENE_TAOPO_SWAMP_ICE_PILLAR)
+        return TaopoSwampIcePillarActorPlacements;
+    if (scene == SCENE_TAOPO_SWAMP_ROPE)
+        return TaopoSwampRopeActorPlacements;
     if (scene == SCENE_TAOPO_SWAMP_LAVA_ROCKS)
         return TaopoSwampLavaRocksActorPlacements;
-    if (scene == SCENE_TAOPO_SWAMP_TREMOR)
-        return TaopoSwampTremorActorPlacements;
+    if (scene == SCENE_TAOPO_SWAMP_LAVA_STREAM)
+        return TaopoSwampLavaStreamActorPlacements;
     if (scene == SCENE_TAOPO_SWAMP_STAR_DUST)
         return TaopoSwampStarDustActorPlacements;
     return TaopoSwampPlacements;
@@ -474,9 +475,9 @@ void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
     if (FIELD_METATILE(actor->x.fixed) != 12)
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syWait(5);
+    sySynch(5);
     actor->motionFlags = 0;
     actor->velocityY   = 0;
     actor->y.fixed     = toFIXED(4);
@@ -510,7 +511,7 @@ void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
                 }
             }
         }
-        syWait(3);
+        sySynch(3);
     }
 
     actor->spriteStorageKind = 0;
@@ -532,9 +533,9 @@ void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
                 sparkSprite->priority = 2;
             }
         }
-        syWait(15);
+        sySynch(15);
     }
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     actor->spriteStorageKind = 1;
     fdActorSetPos(id, 0, 0);
     fdScriptEnd();
@@ -577,7 +578,7 @@ void scTaopoSwampUncoverBrambleSeed(void)
             && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(toFIXED(BRAMBLE_SEED_Z)))
         {
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                                      ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
             fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, -16);
@@ -605,7 +606,7 @@ void scTaopoSwampStartMadPlantBattle(void)
 // Walking south off the ledge at the foot of a vent's gust, or blown off it, Felix springs down and
 // lands in the room below: from the vents room's seven gusts (their ends from metatile (12, 16) in
 // the west to (39, 16) in the east) into the room of the weeds below the vents, and from the round
-// spot's gust, metatile (26, 10), into the drips room. Each gust's metatiles and the exit it leaves
+// spot's gust, metatile (26, 10), into the rope room. Each gust's metatiles and the exit it leaves
 // by share their number.
 void scTaopoSwampDropToLowerFloor(Sint32 exit)
 {
@@ -614,7 +615,7 @@ void scTaopoSwampDropToLowerFloor(Sint32 exit)
         MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, LEDGE_JUMP_NO_LANDING_WAIT);
     fdScriptPlaySound(SE_FALL);
     fdScriptSetFlag(FLAG_ARRIVE_FALLING);
-    syFieldScriptSetExitRequest(exit);
+    scFieldScriptSetExitRequest(exit);
 }
 
 // Move pushing one of the vents room's two stone pillars in front of the vent beside it, the west
@@ -646,10 +647,10 @@ void scTaopoSwampPushPillarOverVent(Sint32 unused, Sint32 id)
 }
 
 extern Uint8 TaopoSwampVentsGustVents[];
-extern Uint8 TaopoSwampPillarGapGustVents[];
+extern Uint8 TaopoSwampIcePillarGustVents[];
 
-// Stepping into the gust in front of a vent while it puffs (in the vents room, the round spot's
-// room, the drips room or the lava rocks' room), Felix is blown south, spinning, until a wall stops
+// Stepping into the gust in front of a vent while it puffs (in the vents room, the ice pillar
+// room, the rope room or the lava rocks' room), Felix is blown south, spinning, until a wall stops
 // him or off the ledge into the room below. An ice pillar on a round spot, or a pillar Moved before
 // a vent, stops the gust.
 void         scTaopoSwampStepIntoGust(Sint32 gust)
@@ -666,15 +667,15 @@ void         scTaopoSwampStepIntoGust(Sint32 gust)
         if (gust == CUE_WEST_PILLAR_GUST && fdScriptGetFlag(FLAG_TAOPO_SWAMP_WEST_PILLAR_OVER_VENT))
             return;
     }
-    if (MainRoutineStateWork.next == SCENE_TAOPO_SWAMP_PILLAR_GAP)
+    if (MainRoutineStateWork.next == SCENE_TAOPO_SWAMP_ICE_PILLAR)
     {
-        found = scVentIsBlowing(TaopoSwampPillarGapGustVents[gust - CUE_FIRST_GUST]);
+        found = scVentIsBlowing(TaopoSwampIcePillarGustVents[gust - CUE_FIRST_GUST]);
         if (gust == CUE_PAST_SPOT_GUST && fdScriptGetFlag(FLAG_TAOPO_SWAMP_SPOT_FROZEN))
             return;
         if (gust == CUE_SPOT_GUST && fdScriptGetFlag(FLAG_TAOPO_SWAMP_SPOT_FROZEN))
             return;
     }
-    if (MainRoutineStateWork.next == SCENE_TAOPO_SWAMP_DRIPS)
+    if (MainRoutineStateWork.next == SCENE_TAOPO_SWAMP_ROPE)
     {
         found = scVentIsBlowing(gust - CUE_FIRST_GUST);
         if (gust == CUE_FIRST_GUST && fdScriptGetFlag(FLAG_TAOPO_SWAMP_SPOT_FROZEN))
@@ -686,7 +687,7 @@ void         scTaopoSwampStepIntoGust(Sint32 gust)
         return;
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     // The gust carries the leader south 2 pixels a tick, spinning, and draws them to the middle of
     // their column of metatiles.
     for (;;)
@@ -711,7 +712,7 @@ void         scTaopoSwampStepIntoGust(Sint32 gust)
             slip = -toFIXED(1);
         leader->x.fixed -= slip;
         leader->facing  += TRIG_TURN / 16;
-        syWait(1);
+        sySynch(1);
     }
 }
 
@@ -726,7 +727,7 @@ void scTaopoSwampBlowFlowerOffLedge(void)
     Sint32 i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_FLOWER, 0);
     scFieldActorShowEmote(
         MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
@@ -746,12 +747,12 @@ void scTaopoSwampBlowFlowerOffLedge(void)
     fdScriptPlaySound(SE_FALL);
     actor->velocityY = toFIXED(4);
     fdActorWalkByAndWait(ACTOR_FLOWER, 0, 8);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptSetFlag(FLAG_TAOPO_SWAMP_FLOWER_OFF_LEDGE);
     fdScriptEnd();
 }
 
-#include "shared/actor_wait_to_land.h"
+#include "shared/actor_wait_to_land.c"
 
 // Move pushing the stone pillar on the ledge in the south room past the pool, metatile (15, 26),
 // east off it drops the pillar into the gap at metatile (16, 26), and its top becomes a stepping
@@ -784,7 +785,7 @@ void scTaopoSwampDouseVentSpot(Sint32 unused, Sint32 id)
 // Frost on a round spot's puddle freezes it into a pillar of ice, which stops the gust, and Felix
 // can hop onto it from the stepping stones beside it to cross the gust. The spot's metatile (spotX,
 // z) takes the hop of the stepping stone at (pillarX, z): (26, 8) past the pool, (25, 27) in the
-// drips room.
+// rope room.
 #define DEFINE_TAOPO_SWAMP_FREEZE_SPOT(name, pillarX, z, spotX)                                    \
     void name(Sint32 unused, Sint32 id)                                                            \
     {                                                                                              \
@@ -822,9 +823,9 @@ void scTaopoSwampShatterIcePillar(Sint32 id)
         fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                                  ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorWalkByAndWait(MainRoutineStateWork.leaderActorId, 0, 16);
-        syFieldScriptWait(2);
+        scFieldScriptWait(2);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
     }
     fdMapGridCopyMetatileAttributes(22, 8, 1, 1, 26, 8);
 }
@@ -841,7 +842,7 @@ void scTaopoSwampBlowAwayPuddle(Sint32 id)
     fdScriptClearFlag(FLAG_TAOPO_SWAMP_SPOT_PUDDLE);
 }
 
-// A drop from the ceiling, or Douse, on the round spot in the drips room, metatile (25, 27), shows
+// A drop from the ceiling, or Douse, on the round spot in the rope room, metatile (25, 27), shows
 // a puddle there, which Frost can freeze once it has caught four drops. Douse alone does not do it
 // with Felix leading: cast from beside the spot it rains on it and leaves the puddle, and Frost
 // cast on that puddle then only scatters its snowflakes, the puddle staying as it was. Douse runs
@@ -859,10 +860,10 @@ void scTaopoSwampFillDripSpot(Sint32 caster, Sint32 id)
     }
 }
 
-// Frost on the puddle on the drips room's round spot, metatile (25, 27).
+// Frost on the puddle on the rope room's round spot, metatile (25, 27).
 DEFINE_TAOPO_SWAMP_FREEZE_SPOT(TaopoSwampFreezeDripSpot, 23, 27, 25)
 
-// The next gust from the vent shatters the ice pillar on the drips room's round spot: the tall
+// The next gust from the vent shatters the ice pillar on the rope room's round spot: the tall
 // pillar Frost froze from the puddle there breaks into a lump of ice that is gone a moment later,
 // leaving the spot bare for the drops to fill again, and the drops it has caught start again from
 // none (FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT). The puddle freezes only once it has caught four drops
@@ -890,14 +891,14 @@ void scTaopoSwampShatterDripIcePillar(Sint32 id)
         fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                                  ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorWalkByAndWait(MainRoutineStateWork.leaderActorId, 0, 16);
-        syFieldScriptWait(2);
+        scFieldScriptWait(2);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
     }
     fdMapGridCopyMetatileAttributes(1, 1, 1, 1, 25, 27);
 }
 
-// The next gust blows the puddle off the drips room's round spot, and the drops it has caught start
+// The next gust blows the puddle off the rope room's round spot, and the drops it has caught start
 // again from none.
 void scTaopoSwampBlowAwayDripPuddle(Sint32 id)
 {
@@ -910,8 +911,8 @@ void scTaopoSwampBlowAwayDripPuddle(Sint32 id)
     syGameFlagSetByte(FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT, 0);
 }
 
-// Douse on the glowing red rock at the edge of the lava in the Tremor room's west, metatile (8,
-// 15), cools it, and Move can push it.
+// Douse on the glowing red rock at the edge of the lava in the lava stream room's west, metatile
+// (8, 15), cools it, and Move can push it.
 void scTaopoSwampCoolLavaRock(Sint32 unused, Sint32 id)
 {
     fdActorSetAnimation(id, 2);
@@ -919,8 +920,8 @@ void scTaopoSwampCoolLavaRock(Sint32 unused, Sint32 id)
     fdScriptClearFlag(FLAG_TAOPO_SWAMP_TREMOR_LAVA_ROCK_UNMOVABLE);
 }
 
-// Move pushing the cooled rock in the Tremor room's west into the lava at metatile (7, 15) sinks it
-// there as a stepping stone, which Felix hops across on to reach the bottom of the room.
+// Move pushing the cooled rock in the lava stream room's west into the lava at metatile (7, 15)
+// sinks it there as a stepping stone, which Felix hops across on to reach the bottom of the room.
 void scTaopoSwampPushLavaRockIn(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -991,7 +992,7 @@ void scTaopoSwampPuffSteam(void)
     fdActorSetSpriteFlags(actor, 0);
     fdActorSetBlendMode(actor, 1);
     if (TaopoSwampSteamPuffs == 0)
-        syFieldCloseEvent(scTaopoSwampPuffSteam);
+        scFieldCloseEvent(scTaopoSwampPuffSteam);
 }
 
 // An event: the lava stream north of the pillar dries into a passage, from its south end up, a row
@@ -1003,7 +1004,7 @@ void scTaopoSwampOpenPassage(void)
 
     fdMapGridCopyMetatiles(47 - (timer & 1) * 2, 64 - step, 2, step, 29, 15 - step);
     if (TaopoSwampPassageTicks == 0)
-        syFieldCloseEvent(scTaopoSwampOpenPassage);
+        scFieldCloseEvent(scTaopoSwampOpenPassage);
 }
 
 // An event: the cooled pool's two pictures in turn, until the count runs out.
@@ -1013,15 +1014,15 @@ void scTaopoSwampFlickerPool(void)
 
     fdMapGridCopyMetatiles(50, (n & 1) * 5 + 59, 13, 5, 18, 15);
     if (TaopoSwampPoolTicks == 0)
-        syFieldCloseEvent(scTaopoSwampFlickerPool);
+        scFieldCloseEvent(scTaopoSwampFlickerPool);
 }
 
 extern Uint32 DebrisScript[];
 
-// Tremor on the pillar with the huge rock pile on top, in the middle of the Tremor room: the pile
-// rolls off and lands with a thump, a glowing red rock pops out of the pillar, clods burst out, the
-// lava stream north of it dries into a passage from its south end up, and the camera turns to the
-// lava pool to the south-west, which cools, steaming (FLAG_TAOPO_SWAMP_PASSAGE_OPEN).
+// Tremor on the pillar with the huge rock pile on top, in the middle of the lava stream room: the
+// pile rolls off and lands with a thump, a glowing red rock pops out of the pillar, clods burst
+// out, the lava stream north of it dries into a passage from its south end up, and the camera turns
+// to the lava pool to the south-west, which cools, steaming (FLAG_TAOPO_SWAMP_PASSAGE_OPEN).
 void          scTaopoSwampTremorPillar(void)
 {
     ACTOR *rock = fdActorGet(ACTOR_TREMOR_ROCK_PILE);
@@ -1031,10 +1032,10 @@ void          scTaopoSwampTremorPillar(void)
     Uint32 angle, speed, scale;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     for (i = 0; i < 10; i++)
     {
-        syWait(1);
+        sySynch(1);
         ((FIELD_SPR *)rock->sprite)->rotation -= TRIG_TURN / 256;
         rock->x.fixed                         -= syCos(((FIELD_SPR *)rock->sprite)->rotation) / 2;
         rock->targetX                          = ACTOR_NO_TARGET;
@@ -1074,7 +1075,7 @@ void          scTaopoSwampTremorPillar(void)
             cosine               = syCos(angle);
             speed              <<= 3;
             clod->velocityZ      = syMulFX(speed, cosine);
-            clod->velocityX      = syMulFX(speed, syMathSin(angle));
+            clod->velocityX      = syMulFX(speed, sySin(angle));
             clod->acceleration   = 0;
             clod->gravity        = toFIXED(0.33);
             clod->scaleX         = scale;
@@ -1082,9 +1083,9 @@ void          scTaopoSwampTremorPillar(void)
             clod->bounce         = toFIXED(1) / 2;
         }
     }
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     sySetTickEvent(scTaopoSwampOpenPassage, EVENT_PASS_TICK);
-    syWait(40);
+    sySynch(40);
     fdCameraSetSpeed(0.9);
     fdCameraMoveTo(336, CAMERA_KEEP, 280, 1);
     i   = POOL_COOLING_PICTURES;
@@ -1092,14 +1093,14 @@ void          scTaopoSwampTremorPillar(void)
     do
     {
         fdMapGridCopyMetatiles(50, row, 13, 5, 18, 15);
-        syWait(8);
+        sySynch(8);
         row -= 5;
     } while (--i > 0);
     sySetTickEvent(scTaopoSwampPuffSteam, EVENT_PASS_TICK);
-    syWait(60);
+    sySynch(60);
     sySetTickEvent(scTaopoSwampFlickerPool, EVENT_PASS_TICK);
-    syWait(24);
-    syFieldScriptWait(120);
+    sySynch(24);
+    scFieldScriptWait(120);
     fdScriptEnd();
     fdScriptSetFlag(FLAG_TAOPO_SWAMP_PASSAGE_OPEN);
 }
@@ -1131,7 +1132,7 @@ void scTaopoSwampPushChestRockIn(Sint32 unused, Sint32 id)
 }
 
 // Douse on the glowing red rock in the lava rocks' room's upper right corner, metatile (32, 13), by
-// the way back to the Tremor room, cools it, and Move can push it.
+// the way back to the lava stream room, cools it, and Move can push it.
 void scTaopoSwampCoolExitRock(Sint32 unused, Sint32 id)
 {
     fdActorSetAnimation(id, 2);
@@ -1141,7 +1142,7 @@ void scTaopoSwampCoolExitRock(Sint32 unused, Sint32 id)
 
 // Move pushing the cooled rock in the lava rocks' room's upper right corner west into the lava
 // stream at metatile (31, 13) sends it sliding two metatiles north to metatile (31, 11), where it
-// sinks as a stepping stone across the stream, the way back to the Tremor room.
+// sinks as a stepping stone across the stream, the way back to the lava stream room.
 void scTaopoSwampPushExitRockIn(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
@@ -1171,8 +1172,8 @@ void scTaopoSwampJumpForward(void)
 }
 #endif
 
-// Douse on the glowing rock lighting the first dark room below the Tremor room, metatile (7, 39),
-// puts its light out, the room going dark, and Move can push it aside.
+// Douse on the glowing rock lighting the first dark room below the lava stream room, metatile (7,
+// 39), puts its light out, the room going dark, and Move can push it aside.
 void scTaopoSwampCoolDarkRock(Sint32 unused, Sint32 id)
 {
     fdActorSetAnimation(id, 2);
@@ -1213,9 +1214,9 @@ extern CUE TaopoSwampTearStonesCues[];
 extern CUE TaopoSwampFlowerCues[];
 extern CUE TaopoSwampVentsCues[];
 extern CUE TaopoSwampPoolCues[];
-extern CUE TaopoSwampPillarGapCues[];
-extern CUE TaopoSwampDripsCues[];
-extern CUE TaopoSwampTremorCues[];
+extern CUE TaopoSwampIcePillarCues[];
+extern CUE TaopoSwampRopeCues[];
+extern CUE TaopoSwampLavaStreamCues[];
 extern CUE TaopoSwampLavaRocksCues[];
 extern CUE TaopoSwampStarDustCues[];
 
@@ -1235,14 +1236,14 @@ const CUE *scGetCues(void)
         return (const CUE *)TaopoSwampVentsCues;
     if (scene == SCENE_TAOPO_SWAMP_POOL)
         return (const CUE *)TaopoSwampPoolCues;
-    if (scene == SCENE_TAOPO_SWAMP_PILLAR_GAP)
-        return (const CUE *)TaopoSwampPillarGapCues;
-    if (scene == SCENE_TAOPO_SWAMP_DRIPS)
-        return (const CUE *)TaopoSwampDripsCues;
+    if (scene == SCENE_TAOPO_SWAMP_ICE_PILLAR)
+        return (const CUE *)TaopoSwampIcePillarCues;
+    if (scene == SCENE_TAOPO_SWAMP_ROPE)
+        return (const CUE *)TaopoSwampRopeCues;
     if (scene == SCENE_TAOPO_SWAMP_LAVA_ROCKS)
         return TaopoSwampLavaRocksCues;
-    if (scene == SCENE_TAOPO_SWAMP_TREMOR)
-        return (const CUE *)TaopoSwampTremorCues;
+    if (scene == SCENE_TAOPO_SWAMP_LAVA_STREAM)
+        return (const CUE *)TaopoSwampLavaStreamCues;
     if (scene == SCENE_TAOPO_SWAMP_STAR_DUST)
         return (const CUE *)TaopoSwampStarDustCues;
     return (const CUE *)TaopoSwampCues;
@@ -1299,7 +1300,7 @@ void scTaopoSwampDripAtRandom(void)
     }
 }
 
-// The vents' cycle in the vents room, the round spot's room and the drips room.
+// The vents' cycle in the vents room, the ice pillar room and the rope room.
 #define VENT_CYCLE_TICKS           480
 // The lava rocks' room's vents blow for ROCK_ROOM_VENTS_BLOW_TICKS of every
 // ROCK_ROOM_VENT_CYCLE_TICKS.
@@ -1377,9 +1378,9 @@ void scTaopoSwampCycleSpotVent(void)
     if ((Uint32)(timer - 11) <= 118)
     {
         if (fdScriptGetFlag(FLAG_TAOPO_SWAMP_SPOT_FROZEN))
-            scTaopoSwampShatterIcePillar(ACTOR_GAP_PUDDLE);
+            scTaopoSwampShatterIcePillar(ACTOR_ICE_PILLAR_PUDDLE);
         else if (fdScriptGetFlag(FLAG_TAOPO_SWAMP_SPOT_WET))
-            scTaopoSwampBlowAwayPuddle(ACTOR_GAP_PUDDLE);
+            scTaopoSwampBlowAwayPuddle(ACTOR_ICE_PILLAR_PUDDLE);
     }
     scVentAdvanceCounter(VENT_CYCLE_TICKS);
 }
@@ -1480,7 +1481,7 @@ Bool scTaopoSwampLandDrip(ACTOR *actor)
     return TRUE;
 }
 
-// An event: every 64 ticks a drop falls from the ceiling onto the drips room's spot.
+// An event: every 64 ticks a drop falls from the ceiling onto the rope room's spot.
 void scTaopoSwampDripFromCeiling(void)
 {
     if ((TickCount & 63) == 0)
@@ -1523,7 +1524,6 @@ Bool scTaopoSwampIsDropFalling(ACTOR *actor)
             Sint32 y      = toFIXED(160);                                                          \
             ACTOR *actor  = scFieldActorCreate(SPRITE_DROPLET, x, y, z);                           \
             Sint32 scale  = toFIXED(33) / 100;                                                     \
-                                                                                                   \
             if (actor != NULL)                                                                     \
             {                                                                                      \
                 actor->scaleX       = scale;                                                       \
@@ -1537,16 +1537,16 @@ Bool scTaopoSwampIsDropFalling(ACTOR *actor)
         }                                                                                          \
     }
 
-// The drops falling in the room of the pillar gap, from (384, 400).
-DEFINE_DRIP_AT_RANDOM(TaopoSwampDripInPillarGap, toFIXED(384), toFIXED(400))
+// The drops falling in the ice pillar room, from (384, 400).
+DEFINE_DRIP_AT_RANDOM(TaopoSwampDripInIcePillarRoom, toFIXED(384), toFIXED(400))
 
-// The drops falling in the drips room, from (416, 352).
-DEFINE_DRIP_AT_RANDOM(TaopoSwampDripInDripRoom, toFIXED(416), toFIXED(352))
+// The drops falling in the rope room, from (416, 352).
+DEFINE_DRIP_AT_RANDOM(TaopoSwampDripInRopeRoom, toFIXED(416), toFIXED(352))
 
 extern Uint16 TaopoSwampVentsVents[];
 extern Uint16 TaopoSwampVentsPillars[];
-extern Uint16 TaopoSwampPillarGapVents[];
-extern Uint16 TaopoSwampDripsVents[];
+extern Uint16 TaopoSwampIcePillarVents[];
+extern Uint16 TaopoSwampRopeVents[];
 extern Uint16 TaopoSwampRockRoomVents[];
 void          scTaopoSwampResetMud(void);
 void          scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void));
@@ -1613,15 +1613,15 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_EAST_VENT_PILLAR, 472, 248);
         scVentsStart(TaopoSwampVentsVents, TaopoSwampVentsPillars, scTaopoSwampCycleDjinniVents);
     }
-    else if (scene == SCENE_TAOPO_SWAMP_PILLAR_GAP)
+    else if (scene == SCENE_TAOPO_SWAMP_ICE_PILLAR)
     {
         fdEffectStartBlankOverlay(0);
-        sySetEvent(TaopoSwampDripInPillarGap, EVENT_PASS_TICK);
+        sySetEvent(TaopoSwampDripInIcePillarRoom, EVENT_PASS_TICK);
         // Only the north room has the round spot and its vents.
-        if (MainRoutineStateWork.entrance == TAOPO_SWAMP_PILLAR_GAP_FROM_TAOPO_SWAMP_DRIPS_NORTHWEST
-            || MainRoutineStateWork.entrance == PILLAR_GAP_NORTH_TO_SOUTH_ROOM)
-            scVentsStart(TaopoSwampPillarGapVents, 0, scTaopoSwampCycleSpotVent);
-        piece              = fdActorGetById(ACTOR_GAP_PUDDLE);
+        if (MainRoutineStateWork.entrance == TAOPO_SWAMP_ICE_PILLAR_FROM_TAOPO_SWAMP_ROPE_NORTHWEST
+            || MainRoutineStateWork.entrance == ICE_PILLAR_NORTH_TO_SOUTH_ROOM)
+            scVentsStart(TaopoSwampIcePillarVents, 0, scTaopoSwampCycleSpotVent);
+        piece              = fdActorGetById(ACTOR_ICE_PILLAR_PUDDLE);
         piece->motionFlags = 0;
         fdActorSetSpriteFlags(piece, 0);
         if (fdScriptGetFlag(FLAG_TAOPO_SWAMP_SPOT_FROZEN))
@@ -1632,7 +1632,7 @@ Sint32 scInit(void)
         else
         {
             fdMapGridCopyMetatileAttributes(22, 8, 1, 1, 26, 8);
-            fdActorSetSpritePriority(ACTOR_GAP_PUDDLE, 3);
+            fdActorSetSpritePriority(ACTOR_ICE_PILLAR_PUDDLE, 3);
             piece->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
             if (!fdScriptGetFlag(FLAG_TAOPO_SWAMP_SPOT_WET))
                 fdActorSelectAnimation(piece, 7);
@@ -1647,13 +1647,14 @@ Sint32 scInit(void)
             fdMapGridCopyMetatileAttributes(15, 26, 1, 1, 16, 26);
         }
     }
-    else if (scene == SCENE_TAOPO_SWAMP_DRIPS)
+    else if (scene == SCENE_TAOPO_SWAMP_ROPE)
     {
-        // Arriving from the Tremor room, the pillar gap's northwest door or the round spot, the
-        // party is by the rope posts; otherwise, by the round spot with its vents and drips.
-        if (MainRoutineStateWork.entrance != TAOPO_SWAMP_DRIPS_FROM_TAOPO_SWAMP_PILLAR_GAP_SOUTH
-            && MainRoutineStateWork.entrance != DRIPS_ROUND_SPOT_TO_ROPE_POSTS
-            && MainRoutineStateWork.entrance != TAOPO_SWAMP_DRIPS_FROM_TAOPO_SWAMP_PILLAR_GAP_EAST)
+        // Arriving from the lava stream room, the ice pillar room's northwest door or the round
+        // spot, the party is by the rope posts; otherwise, by the round spot with its vents and
+        // drips.
+        if (MainRoutineStateWork.entrance != TAOPO_SWAMP_ROPE_FROM_TAOPO_SWAMP_ICE_PILLAR_SOUTH
+            && MainRoutineStateWork.entrance != ROPE_ROUND_SPOT_TO_ROPE_POSTS
+            && MainRoutineStateWork.entrance != TAOPO_SWAMP_ROPE_FROM_TAOPO_SWAMP_ICE_PILLAR_EAST)
         {
             fdRopeInit();
             Call4(fdRopePlace,
@@ -1665,13 +1666,13 @@ Sint32 scInit(void)
         else
         {
             Value3((Sint32 (*)())scVentsStart,
-                   (Sint32)TaopoSwampDripsVents,
+                   (Sint32)TaopoSwampRopeVents,
                    0,
                    (Sint32)scTaopoSwampCycleDripVent);
             fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                 ACTOR_PRIORITY_IGNORES_RISES;
-            syFieldSetTickEvent(TaopoSwampDripInDripRoom, EVENT_PASS_TICK);
-            syFieldSetTickEvent(scTaopoSwampDripFromCeiling, EVENT_PASS_TICK);
+            scFieldSetTickEvent(TaopoSwampDripInRopeRoom, EVENT_PASS_TICK);
+            scFieldSetTickEvent(scTaopoSwampDripFromCeiling, EVENT_PASS_TICK);
             actor              = fdActorGetById(ACTOR_DRIP_PUDDLE);
             actor->motionFlags = 0;
             fdActorSetSpriteFlags(actor, 0);
@@ -1718,7 +1719,7 @@ Sint32 scInit(void)
             fdMapGridCopyMetatileAttributes(30, 13, 1, 1, 31, 11);
         }
     }
-    else if (scene == SCENE_TAOPO_SWAMP_TREMOR)
+    else if (scene == SCENE_TAOPO_SWAMP_LAVA_STREAM)
     {
         piece = fdActorGetById(ACTOR_TREMOR_ROCK_PILE);
         if (fdScriptGetFlag(FLAG_TAOPO_SWAMP_PASSAGE_OPEN))
@@ -1789,7 +1790,7 @@ Sint32 scInit(void)
         if (!fdScriptGetFlag(FLAG_TAOPO_SWAMP_STAR_DUST_DUG_UP))
             fdActorSetWideSprite(FIELD_TREASURE_ACTOR, TREASURE_SPOT_PUT_AWAY);
         entrance = MainRoutineStateWork.entrance;
-        if (entrance == TAOPO_SWAMP_STAR_DUST_FROM_TAOPO_SWAMP_TREMOR
+        if (entrance == TAOPO_SWAMP_STAR_DUST_FROM_TAOPO_SWAMP_LAVA_STREAM
             || entrance == STAR_DUST_FIRST_TO_MIDDLE_ROOM)
         {
             if (fdScriptGetFlag(FLAG_TAOPO_SWAMP_DARK_ROCK_COOLED))
@@ -1881,16 +1882,16 @@ Sint32 scInit(void)
     {
         *effect = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     }
-    else if (scene == SCENE_TAOPO_SWAMP_PILLAR_GAP)
+    else if (scene == SCENE_TAOPO_SWAMP_ICE_PILLAR)
     {
         *effect = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
         fdEffectStartBlankOverlay(0);
-        sySetEvent(TaopoSwampDripInPillarGap, EVENT_PASS_TICK);
+        sySetEvent(TaopoSwampDripInIcePillarRoom, EVENT_PASS_TICK);
         // Only the north room has the round spot and its vents.
-        if (MainRoutineStateWork.entrance == TAOPO_SWAMP_PILLAR_GAP_FROM_TAOPO_SWAMP_DRIPS_NORTHWEST
-            || MainRoutineStateWork.entrance == PILLAR_GAP_NORTH_TO_SOUTH_ROOM)
-            scVentsStart(TaopoSwampPillarGapVents, 0, scTaopoSwampCycleSpotVent);
-        piece              = fdActorGetById(ACTOR_GAP_PUDDLE);
+        if (MainRoutineStateWork.entrance == TAOPO_SWAMP_ICE_PILLAR_FROM_TAOPO_SWAMP_ROPE_NORTHWEST
+            || MainRoutineStateWork.entrance == ICE_PILLAR_NORTH_TO_SOUTH_ROOM)
+            scVentsStart(TaopoSwampIcePillarVents, 0, scTaopoSwampCycleSpotVent);
+        piece              = fdActorGetById(ACTOR_ICE_PILLAR_PUDDLE);
         piece->motionFlags = 0;
         fdActorSetSpriteFlags(piece, 0);
         if (fdScriptGetFlag(FLAG_TAOPO_SWAMP_SPOT_FROZEN))
@@ -1901,7 +1902,7 @@ Sint32 scInit(void)
         else
         {
             fdMapGridCopyMetatileAttributes(22, 8, 1, 1, 26, 8);
-            fdActorSetSpritePriority(ACTOR_GAP_PUDDLE, 3);
+            fdActorSetSpritePriority(ACTOR_ICE_PILLAR_PUDDLE, 3);
             piece->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
             if (!fdScriptGetFlag(FLAG_TAOPO_SWAMP_SPOT_WET))
                 fdActorSelectAnimation(piece, 7);
@@ -1916,14 +1917,15 @@ Sint32 scInit(void)
             fdMapGridCopyMetatileAttributes(15, 26, 1, 1, 16, 26);
         }
     }
-    else if (scene == SCENE_TAOPO_SWAMP_DRIPS)
+    else if (scene == SCENE_TAOPO_SWAMP_ROPE)
     {
         *effect = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-        // Arriving from the Tremor room, the pillar gap's northwest door or the round spot, the
-        // party is by the rope posts; otherwise, by the round spot with its vents and drips.
-        if (MainRoutineStateWork.entrance != TAOPO_SWAMP_DRIPS_FROM_TAOPO_SWAMP_PILLAR_GAP_SOUTH
-            && MainRoutineStateWork.entrance != DRIPS_ROUND_SPOT_TO_ROPE_POSTS
-            && MainRoutineStateWork.entrance != TAOPO_SWAMP_DRIPS_FROM_TAOPO_SWAMP_PILLAR_GAP_EAST)
+        // Arriving from the lava stream room, the ice pillar room's northwest door or the round
+        // spot, the party is by the rope posts; otherwise, by the round spot with its vents and
+        // drips.
+        if (MainRoutineStateWork.entrance != TAOPO_SWAMP_ROPE_FROM_TAOPO_SWAMP_ICE_PILLAR_SOUTH
+            && MainRoutineStateWork.entrance != ROPE_ROUND_SPOT_TO_ROPE_POSTS
+            && MainRoutineStateWork.entrance != TAOPO_SWAMP_ROPE_FROM_TAOPO_SWAMP_ICE_PILLAR_EAST)
         {
             fdRopeInit();
             Call4(fdRopePlace,
@@ -1935,13 +1937,13 @@ Sint32 scInit(void)
         else
         {
             Value3((Sint32 (*)())scVentsStart,
-                   (Sint32)TaopoSwampDripsVents,
+                   (Sint32)TaopoSwampRopeVents,
                    0,
                    (Sint32)scTaopoSwampCycleDripVent);
             fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                 ACTOR_PRIORITY_IGNORES_RISES;
-            syFieldSetTickEvent(TaopoSwampDripInDripRoom, EVENT_PASS_TICK);
-            syFieldSetTickEvent(scTaopoSwampDripFromCeiling, EVENT_PASS_TICK);
+            scFieldSetTickEvent(TaopoSwampDripInRopeRoom, EVENT_PASS_TICK);
+            scFieldSetTickEvent(scTaopoSwampDripFromCeiling, EVENT_PASS_TICK);
             actor              = fdActorGetById(ACTOR_DRIP_PUDDLE);
             actor->motionFlags = 0;
             fdActorSetSpriteFlags(actor, 0);
@@ -1989,7 +1991,7 @@ Sint32 scInit(void)
             fdMapGridCopyMetatileAttributes(30, 13, 1, 1, 31, 11);
         }
     }
-    else if (scene == SCENE_TAOPO_SWAMP_TREMOR)
+    else if (scene == SCENE_TAOPO_SWAMP_LAVA_STREAM)
     {
         *effect = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
         piece   = fdActorGetById(ACTOR_TREMOR_ROCK_PILE);
@@ -2062,7 +2064,7 @@ Sint32 scInit(void)
         if (!fdScriptGetFlag(FLAG_TAOPO_SWAMP_STAR_DUST_DUG_UP))
             fdActorSetWideSprite(FIELD_TREASURE_ACTOR, TREASURE_SPOT_PUT_AWAY);
         entrance = MainRoutineStateWork.entrance;
-        if (entrance == TAOPO_SWAMP_STAR_DUST_FROM_TAOPO_SWAMP_TREMOR
+        if (entrance == TAOPO_SWAMP_STAR_DUST_FROM_TAOPO_SWAMP_LAVA_STREAM
             || entrance == STAR_DUST_FIRST_TO_MIDDLE_ROOM)
         {
             if (fdScriptGetFlag(FLAG_TAOPO_SWAMP_DARK_ROCK_COOLED))
@@ -2147,7 +2149,7 @@ void         scTaopoSwampFocusMapOn(Sint32 x, Sint32 z)
     layer->x                      = syMulFX(map->view[0], toFIXED(1)) + layer->offsetX;
     layer->y                      = syMulFX(map->view[1], layer->scaleY) + layer->offsetY;
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
 }
 
 // The light goes out, over 50 ticks when fade is set, from tile (100, 50) on, and in the last
@@ -2157,21 +2159,21 @@ void scTaopoSwampDarkenRoom(Sint32 fade)
     fdBlendScriptSuspend();
     if (fade)
     {
-        syIOWrite16(BLEND_ALPHA(6, 14), (Uint16 *)&REG_BLDALPHA);
-        syWait(10);
-        syIOWrite16(BLEND_ALPHA(4, 13), (Uint16 *)&REG_BLDALPHA);
-        syWait(10);
-        syIOWrite16(BLEND_ALPHA(2, 13), (Uint16 *)&REG_BLDALPHA);
-        syWait(10);
-        syIOWrite16(BLEND_ALPHA(1, 12), (Uint16 *)&REG_BLDALPHA);
-        syWait(10);
-        syIOWrite16(BLEND_ALPHA(0, 12), (Uint16 *)&REG_BLDALPHA);
-        syWait(10);
+        IO_WRITE16(BLEND_ALPHA(6, 14), (Uint16 *)&REG_BLDALPHA);
+        sySynch(10);
+        IO_WRITE16(BLEND_ALPHA(4, 13), (Uint16 *)&REG_BLDALPHA);
+        sySynch(10);
+        IO_WRITE16(BLEND_ALPHA(2, 13), (Uint16 *)&REG_BLDALPHA);
+        sySynch(10);
+        IO_WRITE16(BLEND_ALPHA(1, 12), (Uint16 *)&REG_BLDALPHA);
+        sySynch(10);
+        IO_WRITE16(BLEND_ALPHA(0, 12), (Uint16 *)&REG_BLDALPHA);
+        sySynch(10);
     }
     scTaopoSwampFocusMapOn(100, 50);
-    syIOWrite16(BLEND_ALPHA(7, 12), (Uint16 *)&REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(7, 12), (Uint16 *)&REG_BLDALPHA);
     if (MainRoutineStateWork.entrance == STAR_DUST_LAST_CHAMBER_TO_MIDDLE)
-        syFieldSetTickEvent(scTaopoSwampSparkleStarDust, EVENT_PASS_TICK);
+        scFieldSetTickEvent(scTaopoSwampSparkleStarDust, EVENT_PASS_TICK);
 }
 
 // Shows the Star Dust rooms' light lit, from tile (100, 100).
@@ -2195,7 +2197,7 @@ void scTaopoSwampResetMud(void)
 void scTaopoSwampSinkInMud(void)
 {
     SCENE_STATE *state  = &SceneStateWork;
-    ACTOR       *actor  = fdActorGet(syFieldPartyGetLeaderActor());
+    ACTOR       *actor  = fdActorGet(scFieldPartyGetLeaderActor());
     SPR         *sprite = actor->sprite;
     ACTOR       *spark;
     FIELD_SPR   *sparkSprite;
@@ -2205,7 +2207,7 @@ void scTaopoSwampSinkInMud(void)
         sprite->entries[1]->priority = 1;
     sprite->flags |= SPRITE_FLAG_SUNK;
     sprite->flags &= ~SPRITE_FLAG_SHADOW;
-    syIOWrite8(1, &sprite->dirty);
+    IO_WRITE8(1, &sprite->dirty);
     // Walking, the leader sinks all the way in about 95 ticks; running, in 64.
     if (PerWork.data & KEYS_DPAD)
     {
@@ -2219,7 +2221,7 @@ void scTaopoSwampSinkInMud(void)
     if (state->depth < LEADER_SINK_ROWS * MUD_DEPTH_ROW)
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     actor->spriteStorageKind = 0;
     for (i = 0; i < 2; i++)
     {
@@ -2238,9 +2240,9 @@ void scTaopoSwampSinkInMud(void)
                 sparkSprite->priority = 2;
             }
         }
-        syWait(15);
+        sySynch(15);
     }
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     actor->spriteStorageKind = 1;
     sprite->sunkRows         = 0;
     sprite->flags            = 0;
@@ -2261,10 +2263,10 @@ void scTaopoSwampRiseOnBubble(void)
 
     if (state->footing != FOOTING_BUBBLE)
     {
-        actor  = fdActorGet(syFieldPartyGetLeaderActor());
+        actor  = fdActorGet(scFieldPartyGetLeaderActor());
         sprite = actor->sprite;
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scFieldActorSetMoveTargetFX(actor,
                                     (actor->x.fixed & -toFIXED(16)) + toFIXED(8),
                                     actor->y.fixed,
@@ -2274,7 +2276,7 @@ void scTaopoSwampRiseOnBubble(void)
         {
             sprite->sunkRows--;
             sprite->dirty = 1;
-            syWait(1);
+            sySynch(1);
         }
         fdScriptEnd();
         sprite->flags  |= SPRITE_FLAG_SUNK;
@@ -2295,7 +2297,7 @@ void scTaopoSwampStepOnFirmGround(void)
     scTaopoSwampSaveFirmGround();
     if (state->footing != FOOTING_FIRM_GROUND)
     {
-        sprite = fdActorGet(syFieldPartyGetLeaderActor())->sprite;
+        sprite = fdActorGet(scFieldPartyGetLeaderActor())->sprite;
         if (sprite->entries[1])
             sprite->entries[1]->priority = SPRITE_LAYER_NOT_DRAWN;
         sprite->flags    = (sprite->flags & ~SPRITE_FLAG_SUNK) | SPRITE_FLAG_SHADOW;
@@ -2310,15 +2312,14 @@ void scTaopoSwampStepOnFirmGround(void)
 void scTaopoSwampSaveFirmGround(void)
 {
     SCENE_STATE *state = &SceneStateWork;
-    ACTOR       *actor = fdActorGet(syFieldPartyGetLeaderActor());
+    ACTOR       *actor = fdActorGet(scFieldPartyGetLeaderActor());
 
     state->x           = (actor->x.fixed & -toFIXED(16)) + toFIXED(8);
     state->z           = (actor->z.fixed & -toFIXED(16)) + toFIXED(8);
 }
 
-#include "../field/actor_vent_bounce.c"
-
-#include "shared/actor_start_scripted.h"
+#include "shared/actor_vent_bounce.c"
+#include "shared/actor_start_scripted.c"
 
 // A puff of dust from a vent at position, as its gust blows.
 void scVentPuff(Sint32 *pos, Sint32 base)
@@ -2338,11 +2339,9 @@ void scVentPuff(Sint32 *pos, Sint32 base)
     }
 }
 
-#include "shared/vent_update.h"
-
-#include "shared/vents_start.h"
-
-#include "shared/vent_is_blowing.h"
+#include "shared/vent_update.c"
+#include "shared/vents_start.c"
+#include "shared/vent_is_blowing.c"
 
 // Starts or stops vent index's gust.
 void scVentSetBlowing(Sint32 index, Sint32 blowing)
@@ -2359,11 +2358,10 @@ Sint32 scVentGetCounter(void)
     return VENT_STATE->count;
 }
 
-#include "shared/vent_advance_counter.h"
+#include "shared/vent_advance_counter.c"
+#include "shared/vent_set_gust.c"
+#include "shared/vent_set_id.c"
 
-#include "shared/vent_set_gust.h"
-
-#include "shared/vent_set_id.h"
 #undef DEFINE_TAOPO_SWAMP_FREEZE_SPOT
 #undef DEFINE_DRIP_AT_RANDOM
 
@@ -2386,8 +2384,8 @@ Uint8 TaopoSwampVentsGustVents[] = {
     3,
 };
 
-// The same for the round spot's room, as places in TaopoSwampPillarGapVents.
-Uint8 TaopoSwampPillarGapGustVents[] = {
+// The same for the ice pillar room, as places in TaopoSwampIcePillarVents.
+Uint8 TaopoSwampIcePillarGustVents[] = {
     0,
     1,
     0,
@@ -2448,15 +2446,15 @@ Uint16 TaopoSwampVentsVents[] = {
 // The actors the vents room's puffs land on, its two pillars, ended by 0.
 Uint16 TaopoSwampVentsPillars[] = {ACTOR_WEST_VENT_PILLAR, ACTOR_EAST_VENT_PILLAR, 0};
 
-// The pillar gap room's vents, as TaopoSwampVentsVents.
-Uint16 TaopoSwampPillarGapVents[] = {
+// The ice pillar room's vents, as TaopoSwampVentsVents.
+Uint16 TaopoSwampIcePillarVents[] = {
     424, 104, 4,
     536, 136, 4,
     0,
 };
 
-// The drips room's vents, as TaopoSwampVentsVents.
-Uint16 TaopoSwampDripsVents[] = {
+// The rope room's vents, as TaopoSwampVentsVents.
+Uint16 TaopoSwampRopeVents[] = {
     408, 408, 4,
     472, 360, 4,
     0,
@@ -2512,32 +2510,32 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(TAOPO_SWAMP_VENTS_TO_TAOPO_SWAMP_FLOWER_EAST_D, TaopoSwampFlower, TAOPO_SWAMP_FLOWER_FROM_TAOPO_SWAMP_VENTS_EAST_D),
     SCENE_EXIT(TAOPO_SWAMP_VENTS_TO_TAOPO_SWAMP_FLOWER_EAST_E, TaopoSwampFlower, TAOPO_SWAMP_FLOWER_FROM_TAOPO_SWAMP_VENTS_EAST_E),
     SCENE_EXITS(TaopoSwampPool),
-    SCENE_EXIT(TAOPO_SWAMP_POOL_TO_TAOPO_SWAMP_PILLAR_GAP, TaopoSwampPillarGap, TAOPO_SWAMP_PILLAR_GAP_FROM_TAOPO_SWAMP_POOL),
+    SCENE_EXIT(TAOPO_SWAMP_POOL_TO_TAOPO_SWAMP_ICE_PILLAR, TaopoSwampIcePillar, TAOPO_SWAMP_ICE_PILLAR_FROM_TAOPO_SWAMP_POOL),
     SCENE_EXIT(TAOPO_SWAMP_POOL_TO_TAOPO_SWAMP_MUD, TaopoSwampMud, TAOPO_SWAMP_MUD_FROM_TAOPO_SWAMP_POOL),
-    SCENE_EXITS(TaopoSwampPillarGap),
-    SCENE_EXIT(TAOPO_SWAMP_PILLAR_GAP_TO_TAOPO_SWAMP_POOL, TaopoSwampPool, TAOPO_SWAMP_POOL_FROM_TAOPO_SWAMP_PILLAR_GAP),
-    SCENE_EXIT(TAOPO_SWAMP_PILLAR_GAP_TO_TAOPO_SWAMP_DRIPS_SOUTH, TaopoSwampDrips, TAOPO_SWAMP_DRIPS_FROM_TAOPO_SWAMP_PILLAR_GAP_SOUTH),
-    SCENE_EXIT(TAOPO_SWAMP_PILLAR_GAP_TO_TAOPO_SWAMP_DRIPS_NORTHWEST, TaopoSwampDrips, TAOPO_SWAMP_DRIPS_FROM_TAOPO_SWAMP_PILLAR_GAP_NORTHWEST),
-    SCENE_EXIT(PILLAR_GAP_SOUTH_TO_NORTH_ROOM, TaopoSwampPillarGap, PILLAR_GAP_NORTH_TO_SOUTH_ROOM),
-    SCENE_EXIT(PILLAR_GAP_NORTH_TO_SOUTH_ROOM, TaopoSwampPillarGap, PILLAR_GAP_SOUTH_TO_NORTH_ROOM),
-    SCENE_EXIT(TAOPO_SWAMP_PILLAR_GAP_TO_TAOPO_SWAMP_DRIPS_EAST_A, TaopoSwampDrips, TAOPO_SWAMP_DRIPS_FROM_TAOPO_SWAMP_PILLAR_GAP_EAST),
-    SCENE_EXIT(TAOPO_SWAMP_PILLAR_GAP_TO_TAOPO_SWAMP_DRIPS_EAST_B, TaopoSwampDrips, TAOPO_SWAMP_DRIPS_FROM_TAOPO_SWAMP_PILLAR_GAP_EAST),
-    SCENE_EXITS(TaopoSwampDrips),
-    SCENE_EXIT(TAOPO_SWAMP_DRIPS_TO_TAOPO_SWAMP_TREMOR, TaopoSwampTremor, TAOPO_SWAMP_TREMOR_FROM_TAOPO_SWAMP_DRIPS),
-    SCENE_EXIT(TAOPO_SWAMP_DRIPS_TO_TAOPO_SWAMP_PILLAR_GAP_SOUTH, TaopoSwampPillarGap, TAOPO_SWAMP_PILLAR_GAP_FROM_TAOPO_SWAMP_DRIPS_SOUTH),
-    SCENE_EXIT(TAOPO_SWAMP_DRIPS_TO_TAOPO_SWAMP_PILLAR_GAP_NORTHWEST, TaopoSwampPillarGap, TAOPO_SWAMP_PILLAR_GAP_FROM_TAOPO_SWAMP_DRIPS_NORTHWEST),
-    SCENE_EXIT(DRIPS_ROUND_SPOT_TO_ROPE_POSTS, TaopoSwampDrips, DRIPS_ROPE_POSTS_TO_ROUND_SPOT),
-    SCENE_EXIT(DRIPS_ROPE_POSTS_TO_ROUND_SPOT, TaopoSwampDrips, DRIPS_ROUND_SPOT_TO_ROPE_POSTS),
-    SCENE_EXITS(TaopoSwampTremor),
-    SCENE_EXIT(TAOPO_SWAMP_TREMOR_TO_TAOPO_SWAMP_DRIPS, TaopoSwampDrips, TAOPO_SWAMP_DRIPS_FROM_TAOPO_SWAMP_TREMOR),
-    SCENE_EXIT(TAOPO_SWAMP_TREMOR_TO_TAOPO_SWAMP_STAR_DUST, TaopoSwampStarDust, TAOPO_SWAMP_STAR_DUST_FROM_TAOPO_SWAMP_TREMOR),
-    SCENE_EXIT(TAOPO_SWAMP_TREMOR_TO_TAOPO_SWAMP_LAVA_ROCKS_EAST, TaopoSwampLavaRocks, TAOPO_SWAMP_LAVA_ROCKS_FROM_TAOPO_SWAMP_TREMOR_EAST),
-    SCENE_EXIT(TAOPO_SWAMP_TREMOR_TO_TAOPO_SWAMP_LAVA_ROCKS_WEST, TaopoSwampLavaRocks, TAOPO_SWAMP_LAVA_ROCKS_FROM_TAOPO_SWAMP_TREMOR_WEST),
+    SCENE_EXITS(TaopoSwampIcePillar),
+    SCENE_EXIT(TAOPO_SWAMP_ICE_PILLAR_TO_TAOPO_SWAMP_POOL, TaopoSwampPool, TAOPO_SWAMP_POOL_FROM_TAOPO_SWAMP_ICE_PILLAR),
+    SCENE_EXIT(TAOPO_SWAMP_ICE_PILLAR_TO_TAOPO_SWAMP_ROPE_SOUTH, TaopoSwampRope, TAOPO_SWAMP_ROPE_FROM_TAOPO_SWAMP_ICE_PILLAR_SOUTH),
+    SCENE_EXIT(TAOPO_SWAMP_ICE_PILLAR_TO_TAOPO_SWAMP_ROPE_NORTHWEST, TaopoSwampRope, TAOPO_SWAMP_ROPE_FROM_TAOPO_SWAMP_ICE_PILLAR_NORTHWEST),
+    SCENE_EXIT(ICE_PILLAR_SOUTH_TO_NORTH_ROOM, TaopoSwampIcePillar, ICE_PILLAR_NORTH_TO_SOUTH_ROOM),
+    SCENE_EXIT(ICE_PILLAR_NORTH_TO_SOUTH_ROOM, TaopoSwampIcePillar, ICE_PILLAR_SOUTH_TO_NORTH_ROOM),
+    SCENE_EXIT(TAOPO_SWAMP_ICE_PILLAR_TO_TAOPO_SWAMP_ROPE_EAST_A, TaopoSwampRope, TAOPO_SWAMP_ROPE_FROM_TAOPO_SWAMP_ICE_PILLAR_EAST),
+    SCENE_EXIT(TAOPO_SWAMP_ICE_PILLAR_TO_TAOPO_SWAMP_ROPE_EAST_B, TaopoSwampRope, TAOPO_SWAMP_ROPE_FROM_TAOPO_SWAMP_ICE_PILLAR_EAST),
+    SCENE_EXITS(TaopoSwampRope),
+    SCENE_EXIT(TAOPO_SWAMP_ROPE_TO_TAOPO_SWAMP_LAVA_STREAM, TaopoSwampLavaStream, TAOPO_SWAMP_LAVA_STREAM_FROM_TAOPO_SWAMP_ROPE),
+    SCENE_EXIT(TAOPO_SWAMP_ROPE_TO_TAOPO_SWAMP_ICE_PILLAR_SOUTH, TaopoSwampIcePillar, TAOPO_SWAMP_ICE_PILLAR_FROM_TAOPO_SWAMP_ROPE_SOUTH),
+    SCENE_EXIT(TAOPO_SWAMP_ROPE_TO_TAOPO_SWAMP_ICE_PILLAR_NORTHWEST, TaopoSwampIcePillar, TAOPO_SWAMP_ICE_PILLAR_FROM_TAOPO_SWAMP_ROPE_NORTHWEST),
+    SCENE_EXIT(ROPE_ROUND_SPOT_TO_ROPE_POSTS, TaopoSwampRope, ROPE_ROPE_POSTS_TO_ROUND_SPOT),
+    SCENE_EXIT(ROPE_ROPE_POSTS_TO_ROUND_SPOT, TaopoSwampRope, ROPE_ROUND_SPOT_TO_ROPE_POSTS),
+    SCENE_EXITS(TaopoSwampLavaStream),
+    SCENE_EXIT(TAOPO_SWAMP_LAVA_STREAM_TO_TAOPO_SWAMP_ROPE, TaopoSwampRope, TAOPO_SWAMP_ROPE_FROM_TAOPO_SWAMP_LAVA_STREAM),
+    SCENE_EXIT(TAOPO_SWAMP_LAVA_STREAM_TO_TAOPO_SWAMP_STAR_DUST, TaopoSwampStarDust, TAOPO_SWAMP_STAR_DUST_FROM_TAOPO_SWAMP_LAVA_STREAM),
+    SCENE_EXIT(TAOPO_SWAMP_LAVA_STREAM_TO_TAOPO_SWAMP_LAVA_ROCKS_EAST, TaopoSwampLavaRocks, TAOPO_SWAMP_LAVA_ROCKS_FROM_TAOPO_SWAMP_LAVA_STREAM_EAST),
+    SCENE_EXIT(TAOPO_SWAMP_LAVA_STREAM_TO_TAOPO_SWAMP_LAVA_ROCKS_WEST, TaopoSwampLavaRocks, TAOPO_SWAMP_LAVA_ROCKS_FROM_TAOPO_SWAMP_LAVA_STREAM_WEST),
     SCENE_EXITS(TaopoSwampLavaRocks),
-    SCENE_EXIT(TAOPO_SWAMP_LAVA_ROCKS_TO_TAOPO_SWAMP_TREMOR_EAST, TaopoSwampTremor, TAOPO_SWAMP_TREMOR_FROM_TAOPO_SWAMP_LAVA_ROCKS_EAST),
-    SCENE_EXIT(TAOPO_SWAMP_LAVA_ROCKS_TO_TAOPO_SWAMP_TREMOR_WEST, TaopoSwampTremor, TAOPO_SWAMP_TREMOR_FROM_TAOPO_SWAMP_LAVA_ROCKS_WEST),
+    SCENE_EXIT(TAOPO_SWAMP_LAVA_ROCKS_TO_TAOPO_SWAMP_LAVA_STREAM_EAST, TaopoSwampLavaStream, TAOPO_SWAMP_LAVA_STREAM_FROM_TAOPO_SWAMP_LAVA_ROCKS_EAST),
+    SCENE_EXIT(TAOPO_SWAMP_LAVA_ROCKS_TO_TAOPO_SWAMP_LAVA_STREAM_WEST, TaopoSwampLavaStream, TAOPO_SWAMP_LAVA_STREAM_FROM_TAOPO_SWAMP_LAVA_ROCKS_WEST),
     SCENE_EXITS(TaopoSwampStarDust),
-    SCENE_EXIT(TAOPO_SWAMP_STAR_DUST_TO_TAOPO_SWAMP_TREMOR, TaopoSwampTremor, TAOPO_SWAMP_TREMOR_FROM_TAOPO_SWAMP_STAR_DUST),
+    SCENE_EXIT(TAOPO_SWAMP_STAR_DUST_TO_TAOPO_SWAMP_LAVA_STREAM, TaopoSwampLavaStream, TAOPO_SWAMP_LAVA_STREAM_FROM_TAOPO_SWAMP_STAR_DUST),
     SCENE_EXIT(STAR_DUST_FIRST_TO_MIDDLE_ROOM, TaopoSwampStarDust, STAR_DUST_MIDDLE_TO_FIRST_ROOM),
     SCENE_EXIT(STAR_DUST_MIDDLE_TO_FIRST_ROOM, TaopoSwampStarDust, STAR_DUST_FIRST_TO_MIDDLE_ROOM),
     SCENE_EXIT(STAR_DUST_MIDDLE_TO_LAST_CHAMBER, TaopoSwampStarDust, STAR_DUST_LAST_CHAMBER_TO_MIDDLE),
@@ -2572,20 +2570,20 @@ ACTOR_PLACE TaopoSwampVentsActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TaopoSwampPillarGapActorPlacements[] = {
+ACTOR_PLACE TaopoSwampIcePillarActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 424, 0, 136, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 424, FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TaopoSwampDripsActorPlacements[] = {
+ACTOR_PLACE TaopoSwampRopeActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 200, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 152, 0, 200, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 440, FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TaopoSwampTremorActorPlacements[] = {
+ACTOR_PLACE TaopoSwampLavaStreamActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_EMBER_STONE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 248, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_EMBER_STONE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
@@ -2694,24 +2692,24 @@ CUE TaopoSwampVentsCues[] = {
 };
 
 CUE TaopoSwampPoolCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, TAOPO_SWAMP_POOL_TO_TAOPO_SWAMP_PILLAR_GAP},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, TAOPO_SWAMP_POOL_TO_TAOPO_SWAMP_ICE_PILLAR},
     {CUE_EXIT, 4, CONDITION_ALWAYS, TAOPO_SWAMP_POOL_TO_TAOPO_SWAMP_MUD},
     {CUE_TABLE_END},
 };
 // clang-format on
 
-CUE TaopoSwampPillarGapCues[] = {
+CUE TaopoSwampIcePillarCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      1, CONDITION_ALWAYS,
-     TAOPO_SWAMP_PILLAR_GAP_TO_TAOPO_SWAMP_POOL},
+     TAOPO_SWAMP_ICE_PILLAR_TO_TAOPO_SWAMP_POOL},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      2, CONDITION_ALWAYS,
-     TAOPO_SWAMP_PILLAR_GAP_TO_TAOPO_SWAMP_DRIPS_SOUTH},
+     TAOPO_SWAMP_ICE_PILLAR_TO_TAOPO_SWAMP_ROPE_SOUTH},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      3, CONDITION_ALWAYS,
-     TAOPO_SWAMP_PILLAR_GAP_TO_TAOPO_SWAMP_DRIPS_NORTHWEST},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, PILLAR_GAP_SOUTH_TO_NORTH_ROOM},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, PILLAR_GAP_NORTH_TO_SOUTH_ROOM},
+     TAOPO_SWAMP_ICE_PILLAR_TO_TAOPO_SWAMP_ROPE_NORTHWEST},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, ICE_PILLAR_SOUTH_TO_NORTH_ROOM},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, ICE_PILLAR_NORTH_TO_SOUTH_ROOM},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
      CUE_PAST_SPOT_GUST, CONDITION_ALWAYS,
      SCRIPT_REF(scTaopoSwampDropToLowerFloor)},
@@ -2723,24 +2721,24 @@ CUE TaopoSwampPillarGapCues[] = {
      SCRIPT_REF(scTaopoSwampDropPillarIntoGap)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scTaopoSwampDropPillarIntoGap)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_DOUSE, PSYNERGY_PHASE_ACTS),
-     ACTOR_GAP_PUDDLE, FLAG_TAOPO_SWAMP_SPOT_WET,
+     ACTOR_ICE_PILLAR_PUDDLE, FLAG_TAOPO_SWAMP_SPOT_WET,
      SCRIPT_REF(scTaopoSwampDouseVentSpot)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST),
-     ACTOR_GAP_PUDDLE, IF_FLAG_SET(FLAG_TAOPO_SWAMP_SPOT_PUDDLE),
+     ACTOR_ICE_PILLAR_PUDDLE, IF_FLAG_SET(FLAG_TAOPO_SWAMP_SPOT_PUDDLE),
      SCRIPT_REF(TaopoSwampFreezeVentSpot)},
     {CUE_TABLE_END},
 };
 
-CUE TaopoSwampDripsCues[] = {
+CUE TaopoSwampRopeCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      1, CONDITION_ALWAYS,
-     TAOPO_SWAMP_DRIPS_TO_TAOPO_SWAMP_TREMOR},
+     TAOPO_SWAMP_ROPE_TO_TAOPO_SWAMP_LAVA_STREAM},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      2, CONDITION_ALWAYS,
-     TAOPO_SWAMP_DRIPS_TO_TAOPO_SWAMP_PILLAR_GAP_SOUTH},
+     TAOPO_SWAMP_ROPE_TO_TAOPO_SWAMP_ICE_PILLAR_SOUTH},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      3, CONDITION_ALWAYS,
-     TAOPO_SWAMP_DRIPS_TO_TAOPO_SWAMP_PILLAR_GAP_NORTHWEST},
+     TAOPO_SWAMP_ROPE_TO_TAOPO_SWAMP_ICE_PILLAR_NORTHWEST},
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
     {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
     {CUE_STEP, CUE_FIRST_GUST, CONDITION_ALWAYS, SCRIPT_REF(scTaopoSwampStepIntoGust)},
@@ -2757,17 +2755,19 @@ CUE TaopoSwampDripsCues[] = {
 // The cooled pool's countdowns: the steam puffs still to rise, one a tick (scTaopoSwampPuffSteam);
 // the ticks the passage takes to dry, eight to a row (scTaopoSwampOpenPassage); and the pool's
 // flickers (scTaopoSwampFlickerPool).
-Sint32 TaopoSwampSteamPuffs   = 112;
-Sint32 TaopoSwampPassageTicks = 120;
-Sint32 TaopoSwampPoolTicks    = 24;
+Sint32 TaopoSwampSteamPuffs       = 112;
+Sint32 TaopoSwampPassageTicks     = 120;
+Sint32 TaopoSwampPoolTicks        = 24;
 
-CUE    TaopoSwampTremorCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, TAOPO_SWAMP_TREMOR_TO_TAOPO_SWAMP_DRIPS},
+CUE    TaopoSwampLavaStreamCues[] = {
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     1, CONDITION_ALWAYS,
+     TAOPO_SWAMP_LAVA_STREAM_TO_TAOPO_SWAMP_ROPE},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      2, CONDITION_ALWAYS,
-     TAOPO_SWAMP_TREMOR_TO_TAOPO_SWAMP_STAR_DUST},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, TAOPO_SWAMP_TREMOR_TO_TAOPO_SWAMP_LAVA_ROCKS_EAST},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, TAOPO_SWAMP_TREMOR_TO_TAOPO_SWAMP_LAVA_ROCKS_WEST},
+     TAOPO_SWAMP_LAVA_STREAM_TO_TAOPO_SWAMP_STAR_DUST},
+    {CUE_EXIT, 3, CONDITION_ALWAYS, TAOPO_SWAMP_LAVA_STREAM_TO_TAOPO_SWAMP_LAVA_ROCKS_EAST},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, TAOPO_SWAMP_LAVA_STREAM_TO_TAOPO_SWAMP_LAVA_ROCKS_WEST},
     {PSYNERGY_ON_ACTOR(ABILITY_DOUSE),
      ACTOR_TREMOR_LAVA_ROCK, FLAG_TAOPO_SWAMP_TREMOR_LAVA_ROCK_COOLED,
      SCRIPT_REF(scTaopoSwampCoolLavaRock)},
@@ -2790,8 +2790,8 @@ CUE    TaopoSwampTremorCues[] = {
 };
 
 CUE TaopoSwampLavaRocksCues[] = {
-    {CUE_EXIT, 3, CONDITION_ALWAYS, TAOPO_SWAMP_LAVA_ROCKS_TO_TAOPO_SWAMP_TREMOR_EAST},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, TAOPO_SWAMP_LAVA_ROCKS_TO_TAOPO_SWAMP_TREMOR_WEST},
+    {CUE_EXIT, 3, CONDITION_ALWAYS, TAOPO_SWAMP_LAVA_ROCKS_TO_TAOPO_SWAMP_LAVA_STREAM_EAST},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, TAOPO_SWAMP_LAVA_ROCKS_TO_TAOPO_SWAMP_LAVA_STREAM_WEST},
     {CUE_STEP, CUE_FIRST_GUST, CONDITION_ALWAYS, SCRIPT_REF(scTaopoSwampStepIntoGust)},
     {CUE_STEP, CUE_FIRST_GUST + 1, CONDITION_ALWAYS, SCRIPT_REF(scTaopoSwampStepIntoGust)},
 #if TAOPO_CHEST_ROCK_JUMP
@@ -2817,7 +2817,7 @@ CUE TaopoSwampLavaRocksCues[] = {
 CUE TaopoSwampStarDustCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      2, CONDITION_ALWAYS,
-     TAOPO_SWAMP_STAR_DUST_TO_TAOPO_SWAMP_TREMOR},
+     TAOPO_SWAMP_STAR_DUST_TO_TAOPO_SWAMP_LAVA_STREAM},
     {CUE_EXIT, 3, CONDITION_ALWAYS, STAR_DUST_FIRST_TO_MIDDLE_ROOM},
     {CUE_EXIT, 4, CONDITION_ALWAYS, STAR_DUST_MIDDLE_TO_FIRST_ROOM},
     {CUE_EXIT, 5, CONDITION_ALWAYS, STAR_DUST_MIDDLE_TO_LAST_CHAMBER},

@@ -1,12 +1,10 @@
 @ The credits' entry point.
-	.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
+	.include "games/tla/src/system/stub.inc"
 	.global StubsCredits
 StubsCredits:
-	stub mnCreditsRunStub, mnCreditsRun
-	stub mnEndingImageStartStub, mnEndingImageStart
-	stub mnEndingImageShowStub, mnEndingImageShow
-	stub mnEndingImageSetTargetRowStub, mnEndingImageSetTargetRow
-	stub mnEndingImageWaitForScrollStub, mnEndingImageWaitForScroll
-	stub mnEndingImageLowerTopStripStub, mnEndingImageLowerTopStrip
+	export_stub mnCreditsRun
+	export_stub mnEndingImageStart
+	export_stub mnEndingImageShow
+	export_stub mnEndingImageSetTargetRow
+	export_stub mnEndingImageWaitForScroll
+	export_stub mnEndingImageLowerTopStrip

@@ -5,16 +5,14 @@
 // The target motes' styles (btEffectRunTargetMotes), each named for the effect that plays it.
 typedef enum TARGET_MOTES_MODE
 {
-    TARGET_MOTES_TAINT, // lime smoke closing in
-    // pink smoke closing in; Taint's stronger variant
-    TARGET_MOTES_PINK_SMOKE,
+    TARGET_MOTES_TAINT,        // lime smoke closing in
+    TARGET_MOTES_PINK_SMOKE,   // pink smoke closing in; Taint's stronger variant
     TARGET_MOTES_DELUDE,       // cyan smoke rising
     TARGET_MOTES_PARALYZE,     // smoke rising, with glints
     TARGET_MOTES_HEARTRENDER,  // hearts closing in
     TARGET_MOTES_MYSTIC_FLAME, // glowing orbs closing in
     TARGET_MOTES_DROWN,        // water drops closing in
-    // orbs in Mars Djinn colours rising, then a strike
-    TARGET_MOTES_DEMON_FIRE
+    TARGET_MOTES_DEMON_FIRE    // orbs in Mars Djinn colours rising, then a strike
 } TARGET_MOTES_MODE;
 
 // Swirling motes around each target, in eight styles of one runner: each mote plays its six
@@ -107,9 +105,12 @@ void btEffectRunDrown(BATTLE_EFFECT_PARM *args)
 // Where Paralyze keeps its glint pictures in state->sheet.
 #define TARGET_MOTES_GLINT_PICTURES   9600
 
-#define TARGET_MOTES                  512 // motes scattered at the start
-#define TARGET_MOTES_SLOTS            64  // particles reserved for each target
-#define TARGET_MOTES_CYCLE            24  // ticks of a mote's image cycle
+// Motes scattered at the start.
+#define TARGET_MOTES                  512
+// Particles reserved for each target.
+#define TARGET_MOTES_SLOTS            64
+// Ticks of a mote's image cycle.
+#define TARGET_MOTES_CYCLE            24
 // The motes about each target: TARGET_MOTES_PER_TARGET, or Demonfire's orbs or Drown's drops.
 #define TARGET_MOTES_PER_TARGET       16
 #define DEMON_FIRE_ORBS               24
@@ -407,8 +408,10 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
 }
 
 #define SLEEP_TICKS       98
-#define SLEEP_SEEDED      32 // particles cleared at the start
-#define SLEEP_SHEEP       12 // sheep dropped
+// Particles cleared at the start.
+#define SLEEP_SEEDED      32
+// Sheep dropped.
+#define SLEEP_SHEEP       12
 // SheepCardSheet: the Sleep Card's picture, which Sleep does not draw, then four pictures of a
 // tumbling sheep, drawn flipped for the next four.
 #define SHEEP_PICTURES    4
@@ -554,8 +557,7 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
 }
 
 #define CURSE_CANDLE_TICKS   72 // how long each target's candle burns
-// The ticks between one target's candle and the next's.
-#define CURSE_STAGGER        16
+#define CURSE_STAGGER        16 // The ticks between one target's candle and the next's
 
 // FlameColumnSheet: the flame's nine pictures, then the candle.
 #define CURSE_FLAME_WIDTH    16
@@ -655,11 +657,13 @@ void btEffectRunCurse(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
 
-#define DJINN_HEAL_SPARKS             512 // sparks in PARTICLES, 64 for each target
+// Sparks in PARTICLES, 64 for each target.
+#define DJINN_HEAL_SPARKS             512
 #define DJINN_HEAL_SPARKS_PER_TARGET  64
 
 #define DJINN_HEAL_SWIRL_TICKS        98
-#define DJINN_HEAL_SWIRL_MOTES        32 // motes swirled in
+// Motes swirled in.
+#define DJINN_HEAL_SWIRL_MOTES        32
 // The motes set out to swirl, of which DJINN_HEAL_SWIRL_MOTES are drawn.
 #define DJINN_HEAL_SWIRL_SLOTS        64
 // The ticks the swirl takes to travel from the user to above the first target, from tick 30.

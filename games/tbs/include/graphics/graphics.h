@@ -16,7 +16,6 @@
 
 #include "types.h"
 #include "edition.h"
-#include "stubs.h"
 #include "system.h"
 
 // The map entry a screen-wide picture gives each row's two columns past the screen's edge, which
@@ -75,12 +74,6 @@ static __inline__ Uint32 mnXorWord(Uint32 word, Uint32 mask)
 
 // The credits' 8x8 one-bit font, ASCII 32 to 127.
 extern const Uint8 CreditsFont[];
-// The order in which the dissolve sets the 64 pixels of its tile.
-extern const Uint8 ScreenTransitionDitherTable[];
-// Pixels: how far each line's edge of Reveal's rippling ellipse moves out.
-extern const Sint8 ScreenTransitionEdgeOffsets[];
-// Pixels: the width of WINDOW_TRANSITION_BARS' bar on each line, by progress.
-extern const Uint8 ScreenTransitionNoiseWidths[];
 // HEAP_SLOT_PALETTE_CYCLES: the queue of palette cycles, which no code in the game ever starts.
 #define PaletteCycleStateWork (*(struct PALETTE_CYCLE_STATE **)&HeapSlots[HEAP_SLOT_PALETTE_CYCLES])
 // Two 16-entry colour maps for 4bpp pixels: the first draws colour 1 as colour 10, the second

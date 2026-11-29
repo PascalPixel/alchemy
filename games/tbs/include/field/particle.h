@@ -17,22 +17,32 @@ typedef struct PARTICLE
     {
         struct
         {
-            FIXED x; // 16.16 fixed-point pixels
-            FIXED y; // 16.16 fixed-point pixels
-            FIXED z; // 16.16 fixed-point pixels
+            // 16.16 fixed-point pixels.
+            FIXED x;
+            // 16.16 fixed-point pixels.
+            FIXED y;
+            // 16.16 fixed-point pixels.
+            FIXED z;
         };
 
         Sint32 coordinates[3];
     };
 #else
-    FIXED x; // 16.16 fixed-point pixels
-    FIXED y; // 16.16 fixed-point pixels
-    FIXED z; // 16.16 fixed-point pixels
+    // 16.16 fixed-point pixels.
+    FIXED x;
+    // 16.16 fixed-point pixels.
+    FIXED y;
+    // 16.16 fixed-point pixels.
+    FIXED z;
 #endif
-    FIXED  velocityX; // 16.16 fixed-point pixels per tick
-    FIXED  velocityY; // 16.16 fixed-point pixels per tick
-    FIXED  velocityZ; // 16.16 fixed-point pixels per tick
-    Sint32 variant;   // each animation's own: a size, a countdown, -1 for idle
+    // 16.16 fixed-point pixels per tick.
+    FIXED  velocityX;
+    // 16.16 fixed-point pixels per tick.
+    FIXED  velocityY;
+    // 16.16 fixed-point pixels per tick.
+    FIXED  velocityZ;
+    // Each animation's own: a size, a countdown, -1 for idle.
+    Sint32 variant;
 } PARTICLE;
 
 // Returns the particle's three coordinates as an array. UB: indexing from &x crosses the particle's
@@ -55,24 +65,30 @@ typedef struct SCREEN_POINT
     {
         struct
         {
-            Sint32 x;     // screen pixels
-            Sint32 y;     // screen pixels
-            Sint32 depth; // projected depth, larger further away
+            // Screen pixels.
+            Sint32 x;
+            // Screen pixels.
+            Sint32 y;
+            // Projected depth, larger further away.
+            Sint32 depth;
         };
 
         Sint32 coordinates[3];
     };
 #else
-    Sint32 x;     // screen pixels
-    Sint32 y;     // screen pixels
-    Sint32 depth; // projected depth, larger further away
+    // Screen pixels.
+    Sint32 x;
+    // Screen pixels.
+    Sint32 y;
+    // Projected depth, larger further away.
+    Sint32 depth;
 #endif
 } SCREEN_POINT;
 
 // Returns the position's three coordinates as an array. UB: indexing from &x crosses separate
 // scalar members of the point. UBFIX provides a real array while keeping the animations' named
 // coordinates.
-static inline Sint32 *syScreenPointCoordinates(SCREEN_POINT *pos)
+static inline Sint32 *fdScreenPointCoordinates(SCREEN_POINT *pos)
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
     return pos->coordinates;

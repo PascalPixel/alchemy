@@ -1,11 +1,10 @@
-@ Why sySinOnAxis to sySin are assembly:
-@ sySinOnAxis and sySin branch on lsrs carry; syCos falls
-@ through directly into sySin's entry.
+@ Why syCos and sySin are assembly:
+@ .L_sin_on_axis and sySin branch on lsrs carry; syCos falls through directly
+@ into sySin's entry.
 .syntax unified
+.text
 	.thumb
-	.global sySinOnAxis
-	.thumb_func
-sySinOnAxis:
+.L_sin_on_axis:
 	lsrs	r2, r0, #14
 	movs	r0, #1
 	ands	r0, r2
@@ -15,6 +14,7 @@ sySinOnAxis:
 	negs	r0, r0
 .L_helper_return:
 	bx	lr
+
 	.global syCos
 	.thumb_func
 syCos:
@@ -27,7 +27,7 @@ sySin:
 	adds	r0, #32
 	lsls	r1, r0, #18
 	lsrs	r1, r1, #24
-	beq.n	sySinOnAxis
+	beq.n	.L_sin_on_axis
 	lsrs	r2, r0, #15
 	bcc.n	.L_index
 	movs	r3, #128
@@ -35,7 +35,7 @@ sySin:
 	subs	r1, r3, r1
 .L_index:
 	lsls	r1, r1, #1
-	add	r3, pc, #12
+	adr	r3, TrigSineTable
 	ldrh	r0, [r3, r1]
 	lsrs	r2, r2, #1
 	bcc.n	.L_return
@@ -43,11 +43,8 @@ sySin:
 	bx	lr
 .L_return:
 	bx	lr
-.syntax unified
-	.section .rodata,"a",%progbits
-	.thumb
-	.align	2
-	.global TrigSineTable
+
+	.balign 4
 TrigSineTable:
 	.hword	0, 402, 804, 1206, 1608, 2010, 2412, 2814
 	.hword	3216, 3617, 4019, 4420, 4821, 5222, 5623, 6023

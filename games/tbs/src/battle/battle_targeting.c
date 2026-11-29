@@ -128,9 +128,7 @@ Sint32 btAIChooseRandomTarget(Sint32 requireLivingUnit)
     {                                                                                              \
         if ((unit)->delusion != 0)                                                                 \
             (count)++;                                                                             \
-        COUNT_STUN_SLOT((unit), (count))                                                           \
-        if ((unit)->sleep != 0)                                                                    \
-            (count)++;                                                                             \
+        COUNT_STUN_SLOT((unit), (count)) if ((unit)->sleep != 0)(count)++;                         \
         if ((unit)->psySeal != 0)                                                                  \
             (count)++;                                                                             \
         if ((unit)->grimReaper != 0)                                                               \

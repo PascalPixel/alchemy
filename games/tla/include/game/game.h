@@ -5,13 +5,12 @@
 
 #include "types.h"
 #include "edition.h"
-#include "battle/battle_summon.h"
+#include "battle/battle_sprites.h"
 #include "battle/battle_unit.h"
-#include "item.h"
-#include "character_ids.h"
-#include "character.h"
-#include "battle/battle_type.h"
-#include "game/class_djinn.h"
+#include "game/item.h"
+#include "game/character_ids.h"
+#include "game/character.h"
+#include "battle/battle_action_run.h"
 #include "flags.h"
 #include "system.h"
 #include "game/game_functions.h"
@@ -61,10 +60,8 @@ typedef enum FIELD_PSY
 // A step of the current field Psynergy (fdPsynergyRunHandler).
 typedef enum FIELD_PSYNERGY_HANDLER
 {
-    // Casts it with no target (fdPsynergyRun).
-    FIELD_PSYNERGY_HANDLER_UNTARGETED = 0,
-    // Casts it on its target, secondActorId (fdPsynergyDispatch).
-    FIELD_PSYNERGY_HANDLER_ON_TARGET  = 1,
+    FIELD_PSYNERGY_HANDLER_UNTARGETED = 0, // casts it with no target (fdPsynergyRun)
+    FIELD_PSYNERGY_HANDLER_ON_TARGET  = 1, // casts on target, secondActorId (fdPsynergyDispatch)
     FIELD_PSYNERGY_HANDLER_FINISH     = 2, // finishes it
     FIELD_PSYNERGY_HANDLER_EXTRA      = 3  // runs its kind's extra handler
 } FIELD_PSYNERGY_HANDLER;

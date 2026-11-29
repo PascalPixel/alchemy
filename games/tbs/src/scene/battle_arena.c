@@ -161,8 +161,10 @@ typedef enum BATTLE_ARENA_ACTOR_ID
 typedef enum BATTLE_ARENA_SLOT
 {
     BATTLE_ARENA_SLOT_SIGNATURE = 0,
-    BATTLE_ARENA_SLOT_ASKED     = 1, // has asked for a battle
-    BATTLE_ARENA_SLOT_IN_CIRCLE = 2, // stands in the circle
+    // Has asked for a battle.
+    BATTLE_ARENA_SLOT_ASKED     = 1,
+    // Stands in the circle.
+    BATTLE_ARENA_SLOT_IN_CIRCLE = 2,
     BATTLE_ARENA_SLOT_UNUSED    = 3,
     BATTLE_ARENA_SLOT_IDLE      = 4,
     // Replaces the signature when no opponent answers the attendant and during a monster series.
@@ -186,9 +188,8 @@ typedef enum LINK_TALLY
     LINK_TALLY_MONSTER_STREAK      = 3, // those won in the current series
     LINK_TALLY_LINKED_WINS         = 4,
     LINK_TALLY_LINKED_LOSSES       = 5,
-    // The most linked battles won in a row, on the wall board.
-    LINK_TALLY_LINKED_BEST_STREAK  = 6,
-    LINK_TALLY_LINKED_STREAK       = 7 // those won in a row now
+    LINK_TALLY_LINKED_BEST_STREAK  = 6, // The most linked battles won in a row, on the wall board
+    LINK_TALLY_LINKED_STREAK       = 7  // those won in a row now
 } LINK_TALLY;
 
 // Four letters as one word, the first in its low byte.
@@ -868,7 +869,7 @@ static Sint32 scBattleArenaExchangePartyRecords(void)
         if (result < 0)
             goto fail;
     }
-    syFieldGameFlagSetByte(FLAG_LINK_PARTY_COUNT, receivedMemberCount);
+    scFieldGameFlagSetByte(FLAG_LINK_PARTY_COUNT, receivedMemberCount);
     result = receivedMemberCount;
 check:
     // Any failure resets the link; the count received is never negative here.
@@ -1086,7 +1087,7 @@ static Sint32 scBattleArenaChooseBattleMode(void)
             // start at 0.
             if (answer == YES)
             {
-                syFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
+                scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
                 gmFlagSet(FLAG_MONSTER_BATTLE);
                 gmFlagClear(FLAG_LINK_BATTLE_ARRANGED);
                 gmFlagClear(FLAG_LINK_BATTLE);
@@ -1664,22 +1665,22 @@ Sint32 scInit(void)
         // next monster's line going no further than MONSTER_OFFER_LAST_NEXT. FLAG_AREA_TEMP_E8's
         // byte counts the victories 0 to 2; the third raises the level and takes the line after,
         // which promises a stronger monster.
-        windows   = (Sint8)syFieldGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
+        windows   = (Sint8)scFieldGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
         msgOffset = windows * 2 + 2;
         if (msgOffset > MONSTER_OFFER_LAST_NEXT)
         {
             msgOffset = MONSTER_OFFER_LAST_NEXT;
         }
-        v = syFieldGameFlagGetByte(FLAG_AREA_TEMP_E8);
+        v = scFieldGameFlagGetByte(FLAG_AREA_TEMP_E8);
         if (v == 2)
         {
-            syFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
+            scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
             windows++;
             msgOffset++;
         }
         else
         {
-            syFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, v + 1);
+            scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, v + 1);
         }
         fdActorFaceActor(ACTOR_ATTENDANT, MainRoutineStateWork.leaderActorId, 0);
         fdScriptSetMessageId(MsgLobbyNotBadNextMonster + msgOffset);
@@ -1690,13 +1691,13 @@ Sint32 scInit(void)
             {
                 windows = LEVEL_BONUS_MAX;
             }
-            syFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, windows);
+            scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, windows);
         }
         else
         {
             // No: the series ends, and a new best run is saved.
             gmFlagClear(FLAG_MONSTER_BATTLE);
-            syFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, -1);
+            scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, -1);
             mnMessageArgumentPush(MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_STREAK],
                                   MESSAGE_ARGUMENT_NUMBER);
             if (MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_BEST_STREAK]
@@ -1748,7 +1749,7 @@ Sint32 scInit(void)
         }
         MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_STREAK] = 0;
         gmFlagClear(FLAG_MONSTER_BATTLE);
-        syFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, -1);
+        scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, -1);
         scBattleArenaWriteSlotValue(BATTLE_ARENA_SLOT_SIGNATURE);
         fdScriptEnd();
         // A linked battle won: count the win and the run; a longer run is the board's new record.
@@ -1817,7 +1818,7 @@ Sint32 scInit(void)
     {
         sySerialInit();
         gmFlagClear(FLAG_LINK_BATTLE_ARRANGED);
-        syFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, -1);
+        scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, -1);
         if (MainRoutineStateWork.idleSleepEnabled != 0)
         {
             fdScriptStart();

@@ -233,7 +233,7 @@ static void scMcCoyPalaceGroundsTalkToEastGuard(void)
             fdScriptSetMessageId(MsgBilibinLordMccoyDifficult);
             // "Lord McCoy is a very difficult man. Be careful how you act..."
             fdScriptShowMessage(ACTOR_EAST_GUARD, 0);
-            syFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
+            scFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
                                             ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                             McCoyPalaceGroundsGuardWatchesParty);
         }
@@ -287,7 +287,7 @@ static void scMcCoyPalaceGroundsTalkToEastGuard(void)
             fdActorWalkToAndWait(ACTOR_WEST_GUARD, 328, 246);
             fdActorSetPos(ACTOR_WEST_GUARD, 0, 0);
             gmFlagSet(FLAG_MCCOY_PALACE_ADMITTED);
-            syFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
+            scFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
                                             ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                             McCoyPalaceGroundsGuardWatchesParty);
         }
@@ -364,7 +364,7 @@ static void scMcCoyPalaceGroundsRestoreStory(void)
             if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) == 0)
             {
                 fdActorSetPos(ACTOR_WEST_GUARD, 0, 0);
-                syFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
+                scFieldActorWatchAndStartScript(ACTOR_EAST_GUARD,
                                                 ACTOR_WATCH_KEEP_MOTION | ACTOR_PARTY_LEADER,
                                                 McCoyPalaceGroundsGuardWatchesParty);
             }

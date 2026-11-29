@@ -1,34 +1,26 @@
 // The link cable: payload exchange, block transfers and the link test. Part of system.c.
-
-#include "field/actor.h"
-
 enum
 {
     // A packet: its number, missing mask, checksum and the 24-byte payload.
     SERIAL_PACKET_HALFWORDS       = 14,
-    SERIAL_PAYLOAD_BYTES          = 24,     // one console's payload each tick
-    SERIAL_BLOCK_BYTES            = 20,     // bulk data carried in each payload
-                                            // About 10,000 seconds, nearly three hours.
+    // One console's payload each tick.
+    SERIAL_PAYLOAD_BYTES          = 24,
+    // Bulk data carried in each payload.
+    SERIAL_BLOCK_BYTES            = 20,
+    // About 10,000 seconds, nearly three hours.
     SERIAL_TRANSFER_TIMEOUT_TICKS = 600000,
-    SERIAL_IDLE_HALFWORD          = 0xfefe, // sent and seen between packets
-                                   // Timer 3's reload: it overflows 13981 cycles on, from one
-                                   // halfword transfer to the next, about 20 a tick.
+    // Sent and seen between packets.
+    SERIAL_IDLE_HALFWORD          = 0xfefe,
+    // Timer 3's reload: it overflows 13981 cycles on, from one halfword transfer to the next,
+    // about 20 a tick.
     SERIAL_TIMER_RELOAD           = 65536 - 13981
 };
 
-// Sets the function the save calls between sector writes (0 for none) and starts its count again at
-// 0 of BUP_SECTORS_PER_PART; does nothing while no save workspace (heap slot HEAP_SLOT_BUP) is
-// allocated.
-void syBupSetProgressCallback(void (*progress)(Sint32 step))
+// A halfword in a record of its own, which sySerialStepBlockTransfer keeps its constant 1 in.
+typedef struct SERIAL_HALFWORD
 {
-    BUP_WORKSPACE *state = RamHeapSlots->bupState;
-
-    if (state == 0)
-        return;
-    state->progress    = progress;
-    state->sectorCount = 0;
-    state->sectorTotal = BUP_SECTORS_PER_PART;
-}
+    Uint16 value;
+} SERIAL_HALFWORD;
 
 // Resets the serial port into multiplayer mode, installs the serial and timer 3 interrupt handlers,
 // clears SerialStateWork and points its packet buffers into its storage, clears the bulk transfer
@@ -115,12 +107,12 @@ void sySerialDisableTransfer(void)
 // (SERIAL_MODE_CLOCKING).
 static __inline__ void sySerialStartClocking(volatile Uint32 *siocnt, Uint8 mode)
 {
-    syIOWrite16(0, &REG_IME);
+    IO_WRITE16(0, &REG_IME);
     {
         Uint32 ie = REG_IE;
 
-        syIOWrite16((ie & ~INTR_FLAG_SERIAL) | INTR_FLAG_TIMER3, &REG_IE);
-        syIOWrite16(1, &REG_IME);
+        IO_WRITE16((ie & ~INTR_FLAG_SERIAL) | INTR_FLAG_TIMER3, &REG_IE);
+        IO_WRITE16(1, &REG_IME);
         // SIOCNT's high byte: clear SIO_INTR_ENABLE.
         *((volatile Sint8 *)siocnt + 1) &= ~(SIO_INTR_ENABLE >> 8);
         REG_IF                           = INTR_FLAG_SERIAL | INTR_FLAG_TIMER3;
@@ -245,7 +237,7 @@ void sySerialPrepareSendPacket(void *payload)
     Uint32                 i;
     Uint32                 sum;
 
-    state = SERIAL_RUNTIME;
+    state = &SerialStateWork;
     {
         // volatile: the serial interrupt sends from this buffer. The bytes of SERIAL_PACKET,
         // written through a byte pointer: as the struct's volatile members, each store would read
@@ -309,7 +301,7 @@ Uint8 sySerialCollectReceivedPayloads(void *payload)
 
     *(Uint32 *)&flags[4] = 0;
     // Swap completed buffers with interrupts masked, then validate outside it.
-    syIOWrite16(0, &REG_IME);
+    IO_WRITE16(0, &REG_IME);
     for (i = 0; i <= 3; i++)
     {
         swap                          = SerialStateWork.pendingBuf[i];
@@ -318,7 +310,7 @@ Uint8 sySerialCollectReceivedPayloads(void *payload)
     }
     *(Uint32 *)flags                        = *(Uint32 *)SerialStateWork.channelFlags;
     *(Uint32 *)SerialStateWork.channelFlags = 0;
-    syIOWrite16(1, &REG_IME);
+    IO_WRITE16(1, &REG_IME);
     SerialStateWork.currentMask = 0;
     for (i = 0; i <= 1; i++)
     {

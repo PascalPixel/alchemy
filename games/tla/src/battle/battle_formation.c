@@ -1,11 +1,60 @@
-// Enemy formations: the enemies chosen, levelled and told apart by name suffixes, and each enemy's
-// battle sprite, palette, size and attack effect. Part of battle.c.
+// Enemy formations: choosing, levelling and building a formation's enemies and assigning their name
+// suffixes. Part of battle.c.
 
 // The formation a battle falls back on when its own is out of range or has no sure member: the
 // unused Echo alone, the first of the Djinni battles.
-#define FORMATION_FALLBACK        1
+#define FORMATION_FALLBACK       1
 // The random swaps that shuffle a FORMATION_LAYOUT_SHUFFLED formation.
-#define FORMATION_SHUFFLE_SWAPS   10
+#define FORMATION_SHUFFLE_SWAPS  10
+
+// btFormationAverageLevel's reasons a formation may not be chosen: no member always appears, an
+// enemy in it is one the party has not defeated, or no member has a definition.
+#define FORMATION_NO_SURE_MEMBER -1
+#define FORMATION_UNMET_ENEMY    -2
+#define FORMATION_NO_ENEMY       -3
+
+// Returns a formation's average enemy level for the monster battles, or a negative reason it may
+// not be chosen. Every enemy in it must have been defeated (ENEMY_DEFEATED_FLAG), unless
+// FLAG_MONSTER_BATTLE_ANY_ENEMY opens them all.
+Sint32 btFormationAverageLevel(Sint32 formationId)
+{
+    FORMATION              *formation;
+    const ENEMY_DEFINITION *enemy;
+    Uint32                  memberIndex;
+    Sint32                  enemyId;
+    Sint32                  levelTotal;
+    Sint32                  enemyCount;
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
+    UNUSED Sint32           levels[7];
+    enemyCount = 0;
+    levelTotal = 0;
+    formation  = &Formations[formationId];
+    for (memberIndex = 0; memberIndex < FORMATION_MEMBERS; memberIndex++)
+    {
+        if (formation->minCounts[memberIndex] != 0)
+            break;
+    }
+    if (memberIndex == FORMATION_MEMBERS)
+        return FORMATION_NO_SURE_MEMBER;
+    for (memberIndex = 0; memberIndex < FORMATION_MEMBERS; memberIndex++)
+    {
+        if (formation->maxCounts[memberIndex] == 0)
+            continue;
+        enemyId = formation->memberIds[memberIndex];
+        enemy   = gmEnemyGetDefinitionStub(enemyId + ENEMY_ID_FIRST);
+        if (enemy == 0)
+            continue;
+        if (!syGameFlagGet(FLAG_MONSTER_BATTLE_ANY_ENEMY)
+            && !syGameFlagGet(ENEMY_DEFEATED_FLAG(enemyId + ENEMY_ID_FIRST)))
+            return FORMATION_UNMET_ENEMY;
+        levelTotal += enemy->level;
+        enemyCount++;
+    }
+    if (enemyCount == 0)
+        return FORMATION_NO_ENEMY;
+    return levelTotal / enemyCount;
+}
+
 // The most formations a monster battle chooses among.
 #define FORMATION_POOL_SIZE       32
 // How far above the party's level a monster battle's formation may be.
@@ -34,7 +83,7 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
         i                  = unitCount;
         do
         {
-            Uint8 level = syUnitGet(*unitCursor)->level;
+            Uint8 level = gmUnitGet(*unitCursor)->level;
 
             i--;
             unitCursor++;
@@ -155,7 +204,7 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 UNREAD_RESULT btEnemyAdjustLevel(Sint32 unitId, Sint32 levels)
 {
     BATTLE_BASE_STATS *base = syHeapAllocateEWRAM(sizeof *base);
-    UNIT              *unit = syUnitGet(unitId);
+    UNIT              *unit = gmUnitGet(unitId);
     Sint32             value;
     Sint32             element;
 
@@ -199,7 +248,7 @@ UNREAD_RESULT btEnemyAdjustLevel(Sint32 unitId, Sint32 levels)
 void btUnitStrengthen(Sint32 unitId)
 {
     BATTLE_BASE_STATS *saved = syHeapAllocateEWRAM(sizeof *saved);
-    UNIT              *unit  = syUnitGet(unitId);
+    UNIT              *unit  = gmUnitGet(unitId);
     Sint32             value;
 
     syWordsCopyEntry(saved, &unit->baseHp, sizeof *saved);
@@ -280,7 +329,7 @@ UNREAD_RESULT btEnemyReleaseNameLetter(Sint32 unitId)
     Sint32        suffix;
     Sint32        enemyId;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if (unit->classId != CLASS_NONE)
         return;
 
@@ -323,7 +372,7 @@ Sint32 btEnemyLetterFirstOfKind(Sint32 enemyId)
 
     for (enemyIndex = 0; enemyIndex < ENEMY_BATTLE_SIZE; enemyIndex++)
     {
-        unit     = syUnitGet(enemyIndex + FIRST_ENEMY_UNIT);
+        unit     = gmUnitGet(enemyIndex + FIRST_ENEMY_UNIT);
         nameByte = unit->side;
         if (nameByte != BATTLE_SIDE_ENEMY)
             continue;
@@ -546,7 +595,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
     battle->firstDefeated = ENEMY_BATTLE_SIZE;
     battle->defeatState   = DEFEAT_ONE;
     for (i = FIRST_ENEMY_UNIT; i < (FIRST_ENEMY_UNIT + ENEMY_BATTLE_SIZE); i++)
-        syWordsClearEntry(syUnitGet(i), BATTLE_UNIT_SIZE);
+        syWordsClearEntry(gmUnitGet(i), BATTLE_UNIT_SIZE);
 
     i = 0;
     if (enemyIds[0] != 0)
@@ -561,7 +610,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
             if (suffix & ENEMY_LETTER_FIRST_TOO)
                 btEnemyLetterFirstOfKind(enemyIds[i]);
             gmBattleUnitSetStub(i + FIRST_ENEMY_UNIT, enemyIds[i], suffix & ENEMY_LETTER_MASK);
-            unit = syUnitGet(i + FIRST_ENEMY_UNIT);
+            unit = gmUnitGet(i + FIRST_ENEMY_UNIT);
             if (levelAdjustment != 0)
                 btEnemyAdjustLevel(i + FIRST_ENEMY_UNIT, levelAdjustment);
             else if (!syGameFlagGet(FLAG_MONSTER_BATTLE) && syGameFlagGet(FLAG_HARD_LEVEL))
@@ -583,90 +632,4 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
         }
     }
     return i;
-}
-
-// Returns the enemy's defeat-sound kind, 0 to 4, or -1 for none; a fallen enemy's sound is
-// SE_ENEMY_CRY plus it. Reads any index unchecked.
-Uint32 btSpriteGetDefeatSound(Sint32 index)
-{
-    Uint32 kind = BattleSprites[index].defeatSound;
-
-    if ((Sint32)kind > 4)
-        kind = -1U;
-    return kind;
-}
-
-// The last enemy with a row in BattleSprites (battle_sprites.c).
-#define ENEMY_CLASS_LAST 386
-
-// Returns the enemy's battle sprite, row 0's for an id out of range.
-Sint32 btSpriteGetSprite(Sint32 index)
-{
-    if ((Uint32)index > ENEMY_CLASS_LAST)
-        return BattleSprites[0].animation;
-    return BattleSprites[index].animation;
-}
-
-// Returns the enemy's sprite palette. For an id out of range it returns row 0's sprite, not a
-// palette.
-Sint32 btSpriteGetPalette(Sint32 index)
-{
-    if ((Uint32)index > ENEMY_CLASS_LAST)
-        return BattleSprites[0].animation;
-    return BattleSprites[index].palette;
-}
-
-// Returns 1 for a small enemy, which takes one enemy sprite slot instead of two and stands closer
-// to its neighbours; 0 out of range.
-Sint32 btSpriteIsSmall(Sint32 index)
-{
-    Bool   result;
-    Uint32 flags;
-
-    if ((Uint32)index > ENEMY_CLASS_LAST)
-        return 0;
-    result = FALSE;
-    flags  = BattleSprites[index].isSmall;
-    if (flags)
-        result = TRUE;
-    return result;
-}
-
-// Returns the battle effect an enemy's plain attack shows, 1 for none or out of range.
-Uint32 btSpriteGetAttackEffect(Uint32 index)
-{
-    Uint16 value;
-
-    if (index > ENEMY_CLASS_LAST)
-        return 1;
-    value = BattleSprites[index].attackEffect;
-    return value ? value : 1;
-}
-
-// Returns how high an enemy hops as it runs up to attack, in pixels; 0 out of range.
-Uint32 btSpriteGetAttackHop(Uint32 index)
-{
-    Uint16 value;
-
-    if (index > ENEMY_CLASS_LAST)
-        return 0;
-    value = BattleSprites[index].attackHop;
-    return value ? value : 0;
-}
-
-// Returns 1 for an enemy whose blow lands with a heavier impact; 0 out of range.
-Sint32 btSpriteHasHeavyImpact(Sint32 index)
-{
-    if ((Uint32)index > ENEMY_CLASS_LAST)
-        return 0;
-    return BattleSprites[index].heavyImpact;
-}
-
-// Returns the height a battle effect is drawn at over an enemy, in pixels, or 0 for its size's
-// default; 0 out of range.
-Uint32 btSpriteGetEffectHeight(Uint32 index)
-{
-    if (index > ENEMY_CLASS_LAST)
-        return 0;
-    return BattleSprites[index].effectHeight;
 }

@@ -78,11 +78,10 @@ typedef enum FLURRY_COLUMN
     FLURRY_ARC_SHEET, // the arcs (FLURRY_ARC)
     FLURRY_PALETTE,   // whose palette (FLURRY_PAL)
     FLURRY_STRIKES,
-    // motes thrown by each strike, at most FLURRY_MOTES_PER_STRIKE
-    FLURRY_MOTES,
-    FLURRY_INTERVAL, // ticks between strikes
-    FLURRY_TICKS,    // ticks in the whole effect
-    FLURRY_FLASH     // 1 fills the canvas with level 47 on each hit
+    FLURRY_MOTES,     // motes thrown by each strike, at most FLURRY_MOTES_PER_STRIKE
+    FLURRY_INTERVAL,  // ticks between strikes
+    FLURRY_TICKS,     // ticks in the whole effect
+    FLURRY_FLASH      // 1 fills the canvas with level 47 on each hit
 } FLURRY_COLUMN;
 
 // The flash pictures, packed to half width after the arcs.

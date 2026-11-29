@@ -13,6 +13,8 @@
 #include "field/field.h"
 #include "game/stubs.h"
 #include "field/lucky_dice_stubs.h"
+#include "field/lucky_wheels_stubs.h"
+#include "field/super_lucky_dice_stubs.h"
 #include "window/stubs.h"
 
 // The ROM's caller here is compiled against this form, which takes the entrance where the
@@ -119,7 +121,7 @@ void gmReturnFromMode(Sint32 result)
     if (result == BATTLE_OUTCOME_LOST)
     {
         // Revive the leader before choosing the restart point.
-        unit = syUnitGet(MainRoutineStateWork.leaderActorId);
+        unit = gmUnitGet(MainRoutineStateWork.leaderActorId);
         if (unit->hp == 0)
         {
             unit->hp = 1;
@@ -189,8 +191,7 @@ Sint16 gmFieldGetSceneAttributes(Sint32 sceneId)
 enum
 {
     MINIGAME_PALETTE_FIRST = 14, // BG palette 14
-    // palettes 14 and 15: 2 x 16 colours x 2 bytes
-    MINIGAME_PALETTE_BYTES = 64
+    MINIGAME_PALETTE_BYTES = 64  // palettes 14 and 15: 2 x 16 colours x 2 bytes
 };
 
 // Runs a minigame's mode, preserving BG palettes 14 and 15 in a 64-byte syHeapAllocate copy freed
@@ -200,7 +201,6 @@ enum
     {                                                                                              \
         void *palette = (void *)&BG_PLTT_COLOR(MINIGAME_PALETTE_FIRST, 0);                         \
         void *saved   = syHeapAllocate(MINIGAME_PALETTE_BYTES);                                    \
-                                                                                                   \
         syDMAXCopy(palette, saved, DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4), REG_DMA3);          \
         entrance = start(entrance);                                                                \
         syDMAXCopy(saved, palette, DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4), REG_DMA3);          \

@@ -96,18 +96,18 @@ Parch, Sand (sand ground only), Burst, Grind, Hover, Teleport, and Blaze.
 ![Super Lucky Dice in Contigo: four dice thrown for a Pair, followed by the Hi-Lo Double Up game](https://alchemy.pascalpixel.com/tla/guides/overworld/super-lucky-dice.gif)
 
 Lucky Dice (`fdLuckyDiceRun`), Lucky Wheels (`fdLuckyWheelsRun`), and the new
-Super Lucky Dice (`MODE_SUPER_DICE` via `fdSuperLuckyDiceRun` in `dice_game.c`)
-run as standalone modes through `gmMainRoutineRun`. Each minigame saves and
-restores BG palettes 14–15 around its session.
+Super Lucky Dice (`MODE_SUPER_DICE` via `fdSuperLuckyDiceRun` in
+`super_lucky_dice.c`) run as standalone modes through `gmMainRoutineRun`. Each
+minigame saves and restores BG palettes 14–15 around its session.
 
 ## File map
 
-| File(s)                                                                                                           | Role                                                                                                          |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `field.c`, `field_internal.h`, `field_*.c`                                                                        | Core field object (decompression, sprites, actors, player control, map grid, World Map, terrain, and view)    |
-| `field_mode.c`, `field_mode_*.c`                                                                                  | `fdModeRun`, setup, walking, requests, cues, encounters, item displays and Reveal, transitions, and fades     |
-| `script_commands.c`, `script_commands_*.c`                                                                        | Stock behaviors, ropes, tightropes, and vines (`script_commands_ropes.c`), and elemental Psynergy dispatch    |
-| `field_psynergy.c`, `field_psynergy_*.c`                                                                          | TLA's 12 new field Psynergies over `FIELD_EFFECT_STATE`                                                       |
-| `actor_*.c`, `field_effect_*.c`, `map_*.c`, `facing.c`                                                            | Actor and particle helpers (small helpers like `map_metatile_get.c` are also `#include`d into overlays)       |
-| `scenes.s`, `map_resources.s`, `map_grid_data.c`, `scene_items.s`, `encounter_*.{s,c}`, `*_rules.{s,c}`           | `ScenesWork` (325 scenes), `MapsWork` (332 rows), per-scene treasure items, and area, music, and return rules |
-| `world_map_lines.c`, `grid_outline.c`, `map_grid_convert.s`, `draw_map.s`, `lucky_*.c`, `dice_game.c`, `*stubs.s` | ARM and IWRAM routines, Contigo's three minigames, and module stub tables                                     |
+| File(s)                                                                                                                  | Role                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `field.c`, `field_internal.h`, `field_*.c`                                                                               | Core field object (decompression, sprites, actors, player control, map grid, World Map, terrain, and view)    |
+| `field_mode.c`, `field_mode_*.c`                                                                                         | `fdModeRun`, setup, walking, requests, cues, encounters, item displays and Reveal, transitions, and fades     |
+| `script_commands.c`, `script_commands_*.c`                                                                               | Stock behaviors, ropes, tightropes, and vines (`script_commands_ropes.c`), and elemental Psynergy dispatch    |
+| `field_psynergy.c`, `field_psynergy_*.c`                                                                                 | TLA's 12 new field Psynergies over `FIELD_EFFECT_STATE`                                                       |
+| `actor_*.c`, `field_effect_*.c`, `map_*.c`, `facing.c`                                                                   | Actor and particle helpers (small helpers like `map_metatile_get.c` are also `#include`d into overlays)       |
+| `scenes.s`, `../map/resources.s`, `map_grid_data.c`, `scene_items.s`, `encounter_*.{s,c}`, `*_rules.{s,c}`               | `ScenesWork` (325 scenes), `MapsWork` (332 rows), per-scene treasure items, and area, music, and return rules |
+| `world_map_lines.c`, `grid_outline.c`, `map_grid_convert.s`, `draw_map.s`, `lucky_*.c`, `super_lucky_dice.c`, `*stubs.s` | ARM and IWRAM routines, Contigo's three minigames, and module stub tables                                     |

@@ -57,19 +57,6 @@
                      : "r"(factor), "r"(routine)                                                   \
                      : "r1", "r2", "ip", "cc")
 
-// ASM_CALL_RETURN_IP for the modern build, which pins no register.
-#define ASM_CALL_RETURN_IP_MODERN(result, left, right, routine)                                    \
-    /* FAKEMATCH(asm): the same call written without pinned registers. */                          \
-    __asm__ volatile("mov r0, %1\n\t"                                                              \
-                     "mov r1, %2\n\t"                                                              \
-                     ".align 2\n\t"                                                                \
-                     "mov ip, pc\n\t"                                                              \
-                     "bx %3\n\t"                                                                   \
-                     "mov %0, r0"                                                                  \
-                     : "=r"(result)                                                                \
-                     : "r"(left), "r"(right), "r"(routine)                                         \
-                     : "r0", "r1", "r2", "ip", "cc")
-
 // The 64-bit product of two words, its halves in any two registers.
 #define ASM_SMULL(high, low, left, right)                                                          \
     /* FAKEMATCH(asm): smull with RdLo and RdHi in any two                                         \
@@ -148,13 +135,5 @@
      * counted that no instruction emits, which nothing else in this compiler                      \
      * does; as no asm. */                                                                         \
     __asm__ volatile("")
-
-// The modern build
-
-// Declares `symbol` as the bytes at the linked name `name`, whatever type the name has elsewhere:
-// how the modern build reaches a fixed address.
-#define ASM_LINKED_NAME(symbol, name)                                                              \
-    /* FAKEMATCH(asm): another name for a linked symbol, by an asm label. */                       \
-    extern char symbol[] __asm__(name)
 
 #endif

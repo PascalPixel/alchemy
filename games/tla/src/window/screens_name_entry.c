@@ -228,9 +228,6 @@ extern const Uint8 NameEntryEndKeyLabel[];
 
 #endif
 
-// Places a menu cursor and its sprite at (x, y) at once.
-void mnCursorSetPosImmediateStub(void *cursor, Sint32 x, Sint32 y);
-
 // The Japanese form enters kana: a dakuten or handakuten joins the kana before it
 // (mnNameEntryAcceptsMark refuses a mark that cannot), takes a byte but is no letter, and goes with
 // it when that kana is removed; Select or the top command key turns to the other kana page. It also
@@ -240,26 +237,26 @@ void mnCursorSetPosImmediateStub(void *cursor, Sint32 x, Sint32 y);
 // NAME_MAX_LETTERS letters on the keyboard and ends with End (or Start, which jumps there).
 Sint32 mnNameEntryEditMemberName(Sint32 member)
 {
-    WINDOW      *nameWindow;
-    Sint32       result      = 0;
-    Sint32       page        = 0;
-    Sint32       byteCount   = 0;
-    Sint32       letterCount = 0;
-    Uint8        text[NAME_MAX_BYTES + 2];
-    Uint8       *editedName   = text + 1;
-    Uint8       *originalName = syUnitGet(member);
-    WIN_STATE   *render       = (WIN_STATE *)RamHeapSlots->windowState;
-    Bool         textDirty    = TRUE;
-    Bool         cursorDirty  = TRUE;
-    WINDOW      *keyboardWindow;
-    NAME_CURSOR  keyCursor;
-    NAME_CURSOR  nameCaret;
-    Sint32       keyColumn, keyRow, vramSlot, x;
-    WINDOW_SPR  *output;
-    MENU_CURSOR *keyMotion;
-    Uint32       letter;
-    Uint8       *end;
-    Uint16      *palette;
+    WINDOW         *nameWindow;
+    Sint32          result      = 0;
+    Sint32          page        = 0;
+    Sint32          byteCount   = 0;
+    Sint32          letterCount = 0;
+    Uint8           text[NAME_MAX_BYTES + 2];
+    Uint8          *editedName   = text + 1;
+    Uint8          *originalName = gmUnitGet(member);
+    WIN_STATE      *render       = (WIN_STATE *)RamHeapSlots->windowState;
+    Bool            textDirty    = TRUE;
+    Bool            cursorDirty  = TRUE;
+    WINDOW         *keyboardWindow;
+    MENU_CURSOR_REF keyCursor;
+    MENU_CURSOR_REF nameCaret;
+    Sint32          keyColumn, keyRow, vramSlot, x;
+    WINDOW_SPR     *output;
+    MENU_CURSOR    *keyMotion;
+    Uint32          letter;
+    Uint8          *end;
+    Uint16         *palette;
 
     syWindowLoadGraphics();
     mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
@@ -356,7 +353,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         mnCursorAdvanceStub(keyMotion);
         mnCursorMoveTowardTargetStub(&nameCaret.cursor);
         {
-            Uint32 frame         = (FrameCount >> 1) & 7;
+            Uint32 frame         = (IntCount >> 1) & 7;
 
             output               = nameCaret.sprite;
             output->sprite.oam.x = output->x + NameEntryCaretWave[frame];
@@ -572,24 +569,24 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 // no letters left cancels and returns -1.
 Sint32 mnNameEntryEditMemberName(Sint32 member)
 {
-    WINDOW      *nameWindow;
-    Sint32       result         = 0;
-    Sint32       originalLength = 0;
-    Sint32       letterCount    = 0;
-    Uint8        text[NAME_MAX_BYTES + 2];
-    Uint8       *editedName   = text + 1;
-    Uint8       *originalName = syUnitGet(member);
-    WIN_STATE   *render       = (WIN_STATE *)RamHeapSlots->windowState;
-    Bool         textDirty    = TRUE;
-    Bool         cursorDirty  = TRUE;
-    WINDOW      *keyboardWindow;
-    NAME_CURSOR  keyCursor;
-    NAME_CURSOR  nameCaret;
-    Sint32       keyColumn, keyRow, vramSlot;
-    WINDOW_SPR  *output;
-    MENU_CURSOR *keyMotion;
-    Uint8       *end;
-    Uint16      *palette;
+    WINDOW         *nameWindow;
+    Sint32          result         = 0;
+    Sint32          originalLength = 0;
+    Sint32          letterCount    = 0;
+    Uint8           text[NAME_MAX_BYTES + 2];
+    Uint8          *editedName   = text + 1;
+    Uint8          *originalName = gmUnitGet(member);
+    WIN_STATE      *render       = (WIN_STATE *)RamHeapSlots->windowState;
+    Bool            textDirty    = TRUE;
+    Bool            cursorDirty  = TRUE;
+    WINDOW         *keyboardWindow;
+    MENU_CURSOR_REF keyCursor;
+    MENU_CURSOR_REF nameCaret;
+    Sint32          keyColumn, keyRow, vramSlot;
+    WINDOW_SPR     *output;
+    MENU_CURSOR    *keyMotion;
+    Uint8          *end;
+    Uint16         *palette;
 
     syWindowLoadGraphics();
     mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
@@ -684,7 +681,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         mnCursorAdvanceStub(keyMotion);
         mnCursorMoveTowardTargetStub(&nameCaret.cursor);
         {
-            Uint32 frame         = (FrameCount >> 1) & 7;
+            Uint32 frame         = (IntCount >> 1) & 7;
 
             output               = nameCaret.sprite;
             output->sprite.oam.x = output->x + NameEntryCaretWave[frame];

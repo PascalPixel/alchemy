@@ -163,7 +163,7 @@ void scVenusLighthouseEntranceBlastActorWithPsynergy(void *soldierId)
     fdStartColorTransition(8, RGB(4, 4, 16));
     fdBattleEffectStartArcEffect();
     fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_JENNA), CASTER_LOOK_CYCLING_COLORS);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scVenusLighthouseEntranceBlastActorSkyward(soldierId);
     fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_JENNA), CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
@@ -193,7 +193,7 @@ void scVenusLighthouseEntranceRunAndKickUpDust(Sint32 actorId)
     fdActorWalkByAndWait(actorId, -96, 96);
     actor->update        = 0;
     actor->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scVenusLighthouseEntranceStopDust();
 }
 
@@ -242,7 +242,7 @@ Sint32 scInit(void)
         if (!fdScriptGetFlag(FLAG_VENUS_LIGHTHOUSE_BIRDS_LANDED))
         {
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             scVenusLighthouseEntranceBirdsLand();
             fdScriptEnd();
         }
@@ -316,13 +316,13 @@ void scVenusLighthouseEntranceBirdsLand(void)
     fdScriptPlaySound(SE_BIRD_WINGS);
     scFieldActorSetMoveTarget(westBird, 352, 8, 176);
     fdActorStartScript(westBird, (Sint32)VenusLighthouseEntranceBirdLands);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdCameraMoveTo(376, CAMERA_KEEP, 104, 1);
     eastBird = fdActorGet(ACTOR_EAST_BIRD);
     fdActorSetAnimation(ACTOR_EAST_BIRD, 4);
     scFieldActorSetMoveTarget(eastBird, 416, 8, 152);
     fdActorStartScript(eastBird, (Sint32)VenusLighthouseEntranceBirdLands);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptPlaySound(SE_BIRD_WINGS);
     scFieldActorWaitForMoveById(ACTOR_WEST_BIRD);
     scFieldActorWaitForMoveById(ACTOR_EAST_BIRD);
@@ -339,11 +339,11 @@ void          scVenusLighthouseEntranceBirdsFlyOff(void)
 
     fdScriptSetFlag(FLAG_VENUS_LIGHTHOUSE_BIRDS_FLEW_OFF);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_BIRD_WINGS);
     fdActorSetAnimation(ACTOR_WEST_BIRD, 3);
     scFieldActorSetAnimation(ACTOR_EAST_BIRD, 3);
-    syFieldScriptWait(21);
+    scFieldScriptWait(21);
     westBird               = fdActorGet(ACTOR_WEST_BIRD);
     westBird->motionFlags  = 0;
     westBird->speedLimit   = toFIXED(2);
@@ -372,264 +372,264 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
 
     fdScriptSetFlag(FLAG_VENUS_LIGHTHOUSE_AMBUSH_SEEN);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgThereTheyAre);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgThereTheyAre);
     fdActorSetSpeed(ACTOR_SHOUTING_SOLDIER, 1);
     fdActorSetSpeed(ACTOR_SURPRISED_SOLDIER, 1);
     // "There they are! Get 'em!"
-    syFieldScriptShowMessageThenWait(ACTOR_SHOUTING_SOLDIER, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHOUTING_SOLDIER, 0, 0);
     fdActorWalkToAndWait(ACTOR_JENNA, 376, 280);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkTo(ACTOR_JENNA, 376, 360);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraMoveTo(376, CAMERA_KEEP, 424, 1);
     fdCameraWaitForArrival();
     scFieldActorWaitForMoveById(ACTOR_JENNA);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_SHOUTING_SOLDIER, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "Iodem sent us to stand guard here, but..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHOUTING_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SHOUTING_SOLDIER, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_SURPRISED_SOLDIER, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I never thought we'd actually run into them!"
-    syFieldScriptShowMessageThenWait(ACTOR_SURPRISED_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SURPRISED_SOLDIER, 0, 10);
     fdActorShowEmote(ACTOR_SCOLDING_WORKMAN, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Scoundrels! What have you done with Sheba?"
-    syFieldScriptShowMessageThenWait(ACTOR_SCOLDING_WORKMAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SCOLDING_WORKMAN, 0, 10);
     scFieldActorJump(ACTOR_INDIGNANT_WORKMAN, 6, 15);
     scFieldActorJump(ACTOR_INDIGNANT_WORKMAN, 6, 25);
     // "Return her now, or you're really going to regret it!"
-    syFieldScriptShowMessageThenWait(ACTOR_INDIGNANT_WORKMAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_INDIGNANT_WORKMAN, 0, 10);
     fdActorFaceDirection(ACTOR_DOUBTING_SOLDIER, FACING_WEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_DOUBTING_SOLDIER, FACING_NORTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_DOUBTING_SOLDIER, FACING_WEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_DOUBTING_SOLDIER, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Um... Aren't there supposed to be more of them?"
-    syFieldScriptShowMessageThenWait(ACTOR_DOUBTING_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_DOUBTING_SOLDIER, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_SOLDIER_CAPTAIN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Huh... Maybe they're just the first ones to come out..."
-    syFieldScriptShowMessageThenWait(ACTOR_SOLDIER_CAPTAIN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SOLDIER_CAPTAIN, 0, 10);
     fdActorFaceDirection(ACTOR_EAGER_WORKMAN, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Great! That means we've got 'em outnumbered!"
-    syFieldScriptShowMessageThenWait(ACTOR_EAGER_WORKMAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EAGER_WORKMAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_WORKMAN_BOSS, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "We can probably take 'em, you think?"
-    syFieldScriptShowMessageThenWait(ACTOR_WORKMAN_BOSS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WORKMAN_BOSS, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_EAGER_WORKMAN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_SOLDIER_CAPTAIN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_SOLDIER_SENT_FOR_BACKUP, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Go fetch the other Tolbi soldiers still stationed in Lalivero..."
-    syFieldScriptShowMessageThenWait(ACTOR_SOLDIER_CAPTAIN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SOLDIER_CAPTAIN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_SOLDIER_SENT_FOR_BACKUP, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Yes, sir!"
-    syFieldScriptShowMessageThenWait(ACTOR_SOLDIER_SENT_FOR_BACKUP, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SOLDIER_SENT_FOR_BACKUP, 0, 10);
     fdActorWalkByAndWait(ACTOR_SOLDIER_SENT_FOR_BACKUP, 64, 0);
     fdActorSetPos(ACTOR_SOLDIER_SENT_FOR_BACKUP, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_WORKMAN_BOSS, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_WORKMAN_SENT_TO_CAVES, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "And we'll go tell the guys in the caves!"
-    syFieldScriptShowMessageThenWait(ACTOR_WORKMAN_BOSS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WORKMAN_BOSS, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_WORKMAN_SENT_TO_CAVES, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Got it, Boss!"
-    syFieldScriptShowMessageThenWait(ACTOR_WORKMAN_SENT_TO_CAVES, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WORKMAN_SENT_TO_CAVES, 0, 10);
     fdActorWalkByAndWait(ACTOR_WORKMAN_SENT_TO_CAVES, -64, 64);
     fdActorSetPos(ACTOR_WORKMAN_SENT_TO_CAVES, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_DOUBTING_SOLDIER, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_SOLDIER_CAPTAIN, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_EAGER_WORKMAN, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_WORKMAN_BOSS, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraMoveTo(376, CAMERA_KEEP, 360, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, -16, -16, FACING_SOUTH);
     scFieldActorLaunchFromLeader(ACTOR_ALEX, 16, -16, FACING_SOUTH);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_ALEX, 1);
     fdActorSetSpeed(ACTOR_KRADEN, 1);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, 16);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "How unfortunate... It looks like an ambush. What should we do, Jenna?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "What do you mean? Look around... We'll have to fight them!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 10);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Are you serious?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 0);
     fdActorWalkByAndWait(ACTOR_ALEX, 0, 16);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Jenna, are you really prepared to fight these men?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "We don't have any other choice. We have to..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Well, then. Allow me to shoulder some of your burden."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorSetSpeed(ACTOR_ALEX, 0.5);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_ALEX, 0, 16);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "...Burden?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "We regroup along the road leading away from Lalivero. Do you understand?" Yes: "You don't
     // need to remind us, Alex." No: "It's quite simple, Jenna."
     ((void (*)())fdMessageShowAtActor)(ACTOR_ALEX, 0);
-    syFieldScriptWait(10);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_JENNA, 0) == 0)
+    scFieldScriptWait(10);
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_JENNA, 0) == 0)
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // "You don't need to remind us, Alex. We know the place."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         FieldStateWork->msg += 1;
     }
     else
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         FieldStateWork->msg += 1;
         // "It's quite simple, Jenna. The meeting place is in the direction..."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
     }
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Follow this road west, and take the path down through the canyon..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "On the other side of that cave, you will find a small peninsula..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(312, CAMERA_KEEP, 424, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Thankfully, only those workmen block your route."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     // "And fortunately..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     // "They don't look too tough..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_SCOLDING_WORKMAN, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_INDIGNANT_WORKMAN, FACING_EAST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_SCOLDING_WORKMAN, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_INDIGNANT_WORKMAN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Hello! We can hear you!!!"
-    syFieldScriptShowMessageThenWait(ACTOR_SCOLDING_WORKMAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SCOLDING_WORKMAN, 0, 10);
     fdActorShowEmote(ACTOR_INDIGNANT_WORKMAN, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "That's just plain rude!"
-    syFieldScriptShowMessageThenWait(ACTOR_INDIGNANT_WORKMAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_INDIGNANT_WORKMAN, 0, 10);
     fdCameraMoveTo(376, CAMERA_KEEP, 424, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     // "Why don't the two of you escape and leave the Tolbi soldiers to me?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "The two of us? Alone?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     fdCameraMoveTo(376, CAMERA_KEEP, 360, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You can use Psynergy, can't you, Jenna?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "Um... Yes."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Then you'll be fine."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "We shall reconvene at the peninsula."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdCameraMoveTo(376, CAMERA_KEEP, 408, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_ALEX, 0.5);
     fdActorWalkByAndWait(ACTOR_ALEX, 0, 16);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHEAST, 0);
@@ -637,54 +637,54 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     fdActorFaceDirection(ACTOR_INDIGNANT_WORKMAN, FACING_EAST_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_EAGER_WORKMAN, FACING_EAST_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_WORKMAN_BOSS, FACING_EAST_NORTHEAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_SHOUTING_SOLDIER, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You think you can take on Tolbi's finest on your own, little man?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHOUTING_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SHOUTING_SOLDIER, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "I do not wish to inflict unnecessary bloodshed."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_SURPRISED_SOLDIER, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Don't wish to... What's that supposed to mean?"
-    syFieldScriptShowMessageThenWait(ACTOR_SURPRISED_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SURPRISED_SOLDIER, 0, 10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_WEST_NORTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     // "If you lay a hand on these two, I assure you that you will be made..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_SHOUTING_SOLDIER, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_SURPRISED_SOLDIER, FACING_WEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_SHOUTING_SOLDIER, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_SURPRISED_SOLDIER, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_SHOUTING_SOLDIER, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_SURPRISED_SOLDIER, FACING_NORTHWEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_SHOUTING_SOLDIER, 1.2);
     fdActorSetSpeed(ACTOR_SURPRISED_SOLDIER, 1.2);
     fdActorWalkByAndWait(ACTOR_SHOUTING_SOLDIER, -26, 8);
     fdActorFaceDirection(ACTOR_SHOUTING_SOLDIER, FACING_NORTH_NORTHWEST, 0);
     fdActorWalkByAndWait(ACTOR_SURPRISED_SOLDIER, -16, -12);
     fdActorFaceDirection(ACTOR_SURPRISED_SOLDIER, FACING_WEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "By advancing, I assume you mean to fight. Permit me to strike the..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
-    syFieldScriptWait(10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_ALEX, 8);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdBattleEffectStartArcEffect();
     actor = fdActorGetById(ACTOR_ALEX);
     fdBattleEffectSetObjectUpdateMode(actor, CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_GATHERING_POWER);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdStartColorTransition(8, RGB(4, 4, 16));
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     scFieldActorSetSpritePriority(ACTOR_SHOUTING_SOLDIER, 0);
     scVenusLighthouseEntranceBlastActorSkyward(ACTOR_SHOUTING_SOLDIER);
@@ -697,42 +697,42 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     fdActorShowEmote(ACTOR_SOLDIER_CAPTAIN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     scFieldActorSetSpritePriority(ACTOR_SURPRISED_SOLDIER, 1);
     scVenusLighthouseEntranceBlastActorSkyward(ACTOR_SURPRISED_SOLDIER);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     actor = fdActorGetById(ACTOR_ALEX);
     fdBattleEffectSetObjectUpdateMode(actor, CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
     fdStartPaletteTransition(16);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_ALEX, 9);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorShowEmote(ACTOR_DOUBTING_SOLDIER, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "What was that!?"
-    syFieldScriptShowMessageThenWait(ACTOR_DOUBTING_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_DOUBTING_SOLDIER, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_SOLDIER_CAPTAIN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I don't know, but whatever he did, it's out of our league!"
-    syFieldScriptShowMessageThenWait(ACTOR_SOLDIER_CAPTAIN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SOLDIER_CAPTAIN, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_DOUBTING_SOLDIER, 3);
     fdActorSetAttachedEffect(ACTOR_DOUBTING_SOLDIER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_SOLDIER_CAPTAIN, 3);
     fdActorSetAttachedEffect(ACTOR_SOLDIER_CAPTAIN,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorFaceDirection(ACTOR_DOUBTING_SOLDIER, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_SOLDIER_CAPTAIN, FACING_WEST, 0);
     scFieldActorJump(ACTOR_DOUBTING_SOLDIER, 6, 15);
     scFieldActorJump(ACTOR_DOUBTING_SOLDIER, 6, 25);
     // "You guys deal with him until backup arrives!"
-    syFieldScriptShowMessageThenWait(ACTOR_DOUBTING_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_DOUBTING_SOLDIER, 0, 10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Oh, so you're next?"
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorSetSpeed(ACTOR_ALEX, 0.8);
     fdActorWalkByAndWait(ACTOR_ALEX, -16, 16);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHWEST, 0);
@@ -751,28 +751,28 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     scFieldActorStartRepeatedMotion(ACTOR_WORKMAN_SENT_TO_CAVES, 3);
     fdActorSetAttachedEffect(ACTOR_WORKMAN_SENT_TO_CAVES,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorSetAnimationAndWait(ACTOR_SCOLDING_WORKMAN, ANIM_SHAKE_HEAD);
     // "Hey, no need to worry about us!"
-    syFieldScriptShowMessageThenWait(ACTOR_SCOLDING_WORKMAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_SCOLDING_WORKMAN, 0, 10);
     fdActorShowEmote(ACTOR_INDIGNANT_WORKMAN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "We're not soldiers... We're not anybody!"
-    syFieldScriptShowMessageThenWait(ACTOR_INDIGNANT_WORKMAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_INDIGNANT_WORKMAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_EAGER_WORKMAN, ANIM_SHAKE_HEAD);
     // "Seriously, there's no way we're gonna face off against you."
-    syFieldScriptShowMessageThenWait(ACTOR_EAGER_WORKMAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EAGER_WORKMAN, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_WORKMAN_BOSS, 3);
     fdActorSetAttachedEffect(ACTOR_WORKMAN_BOSS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(55);
+    scFieldScriptWait(55);
     fdActorFaceDirection(ACTOR_SCOLDING_WORKMAN, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_INDIGNANT_WORKMAN, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_EAGER_WORKMAN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_WORKMAN_BOSS, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_WORKMAN_BOSS, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Let's get outta here!"
-    syFieldScriptShowMessageThenWait(ACTOR_WORKMAN_BOSS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WORKMAN_BOSS, 0, 10);
     scFieldActorJump(ACTOR_INDIGNANT_WORKMAN, 6, 0);
     scFieldActorJump(ACTOR_EAGER_WORKMAN, 6, 0);
     scFieldActorJump(ACTOR_WORKMAN_BOSS, 6, 25);
@@ -806,7 +806,7 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     workman->update = NULL;
     workman         = fdActorGetById(ACTOR_INDIGNANT_WORKMAN);
     workman->update = NULL;
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     scFieldActorJump(ACTOR_SCOLDING_WORKMAN, 6, 15);
     scFieldActorJump(ACTOR_SCOLDING_WORKMAN, 6, 25);
     workman         = fdActorGetById(ACTOR_SCOLDING_WORKMAN);
@@ -825,7 +825,7 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     workman->z.fixed                         += -toFIXED(8);
     workman->facing                           = FACING_NORTH;
     ((FIELD_SPR *)workman->sprite)->rotation  = TRIG_TURN * 5 / 8;
-    syFieldScriptWait(55);
+    scFieldScriptWait(55);
     workman->x.fixed                         += -toFIXED(4);
     workman->z.fixed                         += toFIXED(4);
     workman->facing                           = FACING_SOUTH;
@@ -833,70 +833,70 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     scFieldActorJump(ACTOR_SCOLDING_WORKMAN, 6, 40);
     fdActorSetAnimation(ACTOR_SCOLDING_WORKMAN, 11);
     fdScriptPlaySound(SE_CLICK);
-    syFieldScriptWait(14);
+    scFieldScriptWait(14);
     fdScriptPlaySound(SE_CLICK);
-    syFieldScriptWait(14);
+    scFieldScriptWait(14);
     fdScriptPlaySound(SE_CLICK);
-    syFieldScriptWait(14);
+    scFieldScriptWait(14);
     fdScriptPlaySound(SE_CLICK);
-    syFieldScriptWait(14);
-    syFieldScriptWait(20);
+    scFieldScriptWait(14);
+    scFieldScriptWait(20);
     workman->timer  = 0;
     workman->update = scVenusLighthouseEntranceKickUpDust;
     fdActorSetAnimation(ACTOR_SCOLDING_WORKMAN, 10);
     fdActorMoveToAndWait(ACTOR_SCOLDING_WORKMAN, 224, 472);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     workman->update = NULL;
     fdActorSetPos(ACTOR_WORKMAN_BOSS, 0, 0);
     fdActorSetPos(ACTOR_EAGER_WORKMAN, 0, 0);
     fdActorSetPos(ACTOR_INDIGNANT_WORKMAN, 0, 0);
     fdActorSetPos(ACTOR_SCOLDING_WORKMAN, 0, 0);
     scVenusLighthouseEntranceStopDust();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "How undignified... and how shameful."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdCameraMoveTo(376, CAMERA_KEEP, 408, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "Jenna, now is your chance. Go to Idejima and wait for me."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorFaceDirection(ACTOR_DOUBTING_SOLDIER, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SOLDIER_CAPTAIN, FACING_NORTHWEST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_DOUBTING_SOLDIER, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_SOLDIER_CAPTAIN, FACING_WEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_DOUBTING_SOLDIER, 1.5);
     fdActorWalkByAndWait(ACTOR_DOUBTING_SOLDIER, -32, 0);
     actor         = fdActorGetById(ACTOR_ALEX);
     actor->facing = FACING_SOUTHEAST;
     // "I'm not finished with you yet."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
     fdActorSetSpeed(ACTOR_ALEX, 1.5);
     fdActorWalkByAndWait(ACTOR_ALEX, 0, 16);
     fdActorFaceDirection(ACTOR_ALEX, FACING_EAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_DOUBTING_SOLDIER, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorSetSpritePriority(ACTOR_DOUBTING_SOLDIER, 3);
     fdActorSetSpeed(ACTOR_DOUBTING_SOLDIER, 2);
     fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_DOUBTING_SOLDIER, 456, 424);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorFaceDirection(ACTOR_DOUBTING_SOLDIER, FACING_SOUTHWEST, 0);
     fdActorSetSpeed(ACTOR_DOUBTING_SOLDIER, 1);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You mentioned backup from Lalivero?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
     fdActorSetSpeed(ACTOR_ALEX, 0.7);
     fdActorWalkByAndWait(ACTOR_ALEX, 48, 0);
     fdActorFaceDirection(ACTOR_ALEX, FACING_EAST_SOUTHEAST, 0);
@@ -905,123 +905,123 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     fdActorSetSpeed(ACTOR_SOLDIER_CAPTAIN, 1);
     fdActorGetById(ACTOR_SOLDIER_CAPTAIN)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_SOLDIER_CAPTAIN, 456, 440);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_SOLDIER_CAPTAIN)->steeringFlags |= ACTOR_FACES_MOTION;
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Let's go meet them together, shall we?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_DOUBTING_SOLDIER, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Hey, pal! When they get here, you'll really be in for it!"
-    syFieldScriptShowMessageThenWait(ACTOR_DOUBTING_SOLDIER, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_DOUBTING_SOLDIER, 0, 10);
     fdActorWalkByAndWait(ACTOR_ALEX, 16, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Do you honestly believe that even a hundred of you could stop me?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_DOUBTING_SOLDIER, 2);
     fdActorRunRepeatedMotion(ACTOR_SOLDIER_CAPTAIN, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_DOUBTING_SOLDIER, 0.5);
     fdActorSetSpeed(ACTOR_SOLDIER_CAPTAIN, 0.5);
     fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_DOUBTING_SOLDIER, 488, 424);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_SOLDIER_CAPTAIN)->steeringFlags  &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_SOLDIER_CAPTAIN, 488, 440);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_SOLDIER_CAPTAIN)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_ALEX, 456, 432);
     fdActorFaceDirection(ACTOR_ALEX, FACING_EAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "How amusing... This I must see."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALEX, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_DOUBTING_SOLDIER, 3);
     fdActorSetAttachedEffect(ACTOR_DOUBTING_SOLDIER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_SOLDIER_CAPTAIN, 3);
     fdActorSetAttachedEffect(ACTOR_SOLDIER_CAPTAIN,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_DOUBTING_SOLDIER, 504, 424);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_DOUBTING_SOLDIER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorSetPos(ACTOR_DOUBTING_SOLDIER, 0, 0);
     fdActorGetById(ACTOR_SOLDIER_CAPTAIN)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_SOLDIER_CAPTAIN, 504, 440);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_SOLDIER_CAPTAIN)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorSetPos(ACTOR_SOLDIER_CAPTAIN, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_ALEX, 0.8);
     fdActorWalkByAndWait(ACTOR_ALEX, 64, 0);
     fdActorSetPos(ACTOR_ALEX, 0, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraMoveToActorById(ACTOR_JENNA, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
     // "They're gone..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Come on, Jenna... Let's be going."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
-    syFieldScriptWait(10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptWait(10);
     scFieldActorJump(ACTOR_KRADEN, 4, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "There's nothing standing in our way now!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "But..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What is it now?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 80);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     // "Ah... You're worried about hurting any innocents?" Yes: "Well, just try to hold back when
     // you're fighting." No: "Oh. You must be concerned about Felix."
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_JENNA, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_JENNA, 0) == 0)
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // "Well, just try to hold back when you're fighting."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
         FieldStateWork->msg += 1;
     }
     else
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         FieldStateWork->msg += 1;
         // "Oh. You must be concerned about Felix. We can't do anything to..."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     }
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Let's get going! To the peninsula!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_KRADEN, 1.2);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = fdActorGet(ACTOR_JENNA);
@@ -1031,7 +1031,7 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     }
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
-    syScriptCameraFollowActor(ACTOR_JENNA, 1);
+    scScriptCameraFollowActor(ACTOR_JENNA, 1);
     fdScriptEnd();
 }
 
@@ -1040,47 +1040,47 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
 void scVenusLighthouseEntranceRuffianWaitsForBackup(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgWhyDoI);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgWhyDoI);
     fdActorWalkToAndWait(ACTOR_JENNA, 72, 266);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Why do I gotta be the one to wait for backup!?"
-    syFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 10);
     scFieldActorSetAnimation(ACTOR_WAITING_RUFFIAN, ANIM_STAND);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_WAITING_RUFFIAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_WAITING_RUFFIAN, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorJump(ACTOR_WAITING_RUFFIAN, 6, 15);
     scFieldActorJump(ACTOR_WAITING_RUFFIAN, 6, 35);
     fdActorFaceDirection(ACTOR_WAITING_RUFFIAN, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_WAITING_RUFFIAN, 12);
     // "Yaaah! P-P-Please! Just let me go, and... Hey!"
-    syFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 0);
     fdActorSetAnimation(ACTOR_WAITING_RUFFIAN, ANIM_STAND);
     fdActorShowEmote(ACTOR_WAITING_RUFFIAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     fdActorFaceDirection(ACTOR_WAITING_RUFFIAN, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "That scary guy with the blue hair's not with you..."
-    syFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 10);
     scFieldActorSetAnimationAndWait(ACTOR_WAITING_RUFFIAN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_WAITING_RUFFIAN, 1);
     fdActorWalkByAndWait(ACTOR_WAITING_RUFFIAN, 16, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Great! Now, you'll see what I'm really made of!"
-    syFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 10);
     fdActorSetSpeed(ACTOR_WAITING_RUFFIAN, 2);
     scFieldActorJump(ACTOR_WAITING_RUFFIAN, 6, 15);
     scFieldActorJump(ACTOR_WAITING_RUFFIAN, 6, 25);
     scFieldActorJump(ACTOR_WAITING_RUFFIAN, 6, 0);
     fdActorWalkBy(ACTOR_WAITING_RUFFIAN, 26, 0);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdActorSetAnimation(ACTOR_WAITING_RUFFIAN, ANIM_STAND);
-    syFieldScriptSetAfterBattleDestination(SCENE_VENUS_LIGHTHOUSE_ENTRANCE,
+    scFieldScriptSetAfterBattleDestination(SCENE_VENUS_LIGHTHOUSE_ENTRANCE,
                                            ENTRANCE_AFTER_RUFFIAN_BATTLE);
     fdScriptSetDefeatDestination(SCENE_VENUS_LIGHTHOUSE_ENTRANCE,
                                  VENUS_LIGHTHOUSE_ENTRANCE_AFTER_DEFEAT);
@@ -1096,12 +1096,12 @@ void scVenusLighthouseEntrancePointToMeetingSpot(void)
     ACTOR *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgNotThatWayThe);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgNotThatWayThe);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 16, 0, FACING_WEST);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     // "Not that way, Jenna! The meeting spot is west of here. We must go..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = fdActorGet(ACTOR_JENNA);
     if (actor != 0)
@@ -1110,7 +1110,7 @@ void scVenusLighthouseEntrancePointToMeetingSpot(void)
     }
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_JENNA, -16, 0);
     fdScriptEnd();
 }
@@ -1122,7 +1122,7 @@ void scVenusLighthouseEntranceWakeUp(void)
     ACTOR *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetPos(ACTOR_JENNA, 364, 156);
     fdActorSetPos(ACTOR_KRADEN, 362, 142);
     fdActorSetPos(ACTOR_ALEX, 390, 144);
@@ -1136,94 +1136,94 @@ void scVenusLighthouseEntranceWakeUp(void)
     FieldStateWork->transitionFrame = 60;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(20);
-    syFieldScriptSetMessageId((Sint32)MsgAreAreYou);
+    scFieldScriptWait(20);
+    scFieldScriptSetMessageId((Sint32)MsgAreAreYou);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "Jenna... Are... Are you all right?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Ah, Jenna... You're awake."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Can you stand?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetPos(ACTOR_JENNA, 376, 164);
     fdActorSetSpriteRotationById(ACTOR_JENNA, 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_JENNA), 1);
     scFieldActorJump(ACTOR_JENNA, 6, 50);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_JENNA, -14, -2);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(20);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "It's a good thing I came back for you two..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
-    syFieldScriptWait(10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Perhaps you ought to come with us this time..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "No. Someone has to keep Tolbi's soldiers at bay."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorSetSpeed(ACTOR_ALEX, 0.8);
     fdActorWalkByAndWait(ACTOR_ALEX, 0, 16);
     fdActorFaceDirection(ACTOR_ALEX, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I'll have to go to Lalivero and confront them there."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "We'll meet at Idejima."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorWatchAndSetScript(ACTOR_JENNA, ACTOR_ALEX);
     fdActorSetSpeed(ACTOR_ALEX, 0.8);
     fdActorWalkBy(ACTOR_ALEX, 0, 120);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorWalkByAndWait(ACTOR_KRADEN, 24, 0);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, 20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
     scFieldActorWaitForMoveById(ACTOR_ALEX);
     fdActorSetPos(ACTOR_ALEX, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
     // "He's gone again."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorJump(ACTOR_KRADEN, 4, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "And we'd best be going as well..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_KRADEN, 1.2);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     actor = fdActorGet(ACTOR_JENNA);
@@ -1250,20 +1250,26 @@ void scVenusLighthouseEntranceWakeUp(void)
 // pieces of water, the soldier it lifts and the puddle left under him.
 typedef struct BLAST_COLUMN_STATE
 {
-    Uint8       pictures[1024]; // decompressed, then loaded into the VRAM cache
+    // Decompressed, then loaded into the VRAM cache.
+    Uint8       pictures[1024];
     EFFECT_SPR  sprites[BLAST_COLUMN_PIECES];
     SPARK_STATE states[BLAST_COLUMN_PIECES];
     ACTOR      *soldier;
     ACTOR      *puddle;
-    FIXED       x;        // where the column stands: the soldier's feet
+    // Where the column stands: the soldier's feet.
+    FIXED       x;
     FIXED       y;
     FIXED       z;
-    Sint16      stage;    // BLAST_FINISHED once the column has burnt out
-    Sint16      timer;    // ticks into the stage
+    // BLAST_FINISHED once the column has burnt out.
+    Sint16      stage;
+    // Ticks into the stage.
+    Sint16      timer;
     Uint16      columnTile;
     Uint16      topTile;
-    Sint16      height;   // the column's height in pixels
-    Sint8       carrying; // nonzero while the soldier rides the column's top
+    // The column's height in pixels.
+    Sint16      height;
+    // Nonzero while the soldier rides the column's top.
+    Sint8       carrying;
 } BLAST_COLUMN_STATE;
 
 void scVenusLighthouseEntranceUpdateBlastColumn(void)
@@ -1414,7 +1420,7 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
             state->z = blastColumnState->z;
             state->frame++;
             state->y +=
-                syMathMulFX(-toFIXED(2), syMathSin(state->frame * (TRIG_TURN / 16))) - toFIXED(2);
+                syMathMulFX(-toFIXED(2), sySin(state->frame * (TRIG_TURN / 16))) - toFIXED(2);
             sprite = &blastColumnState->sprites[i];
             sprite->oam.index =
                 blastColumnState->topTile + ((state->frame >> 2) & 3) * BLAST_PICTURE_TILES;
@@ -1479,8 +1485,8 @@ void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
     fdScriptPlaySound(SE_RISE_WITH_SPARKS);
     sySetTickEvent(scVenusLighthouseEntranceUpdateBlastColumn, EVENT_PASS_TICK);
     while (blastColumnState->stage != BLAST_FINISHED)
-        syWait(1);
-    syFieldCloseEvent(scVenusLighthouseEntranceUpdateBlastColumn);
+        sySynch(1);
+    scFieldCloseEvent(scVenusLighthouseEntranceUpdateBlastColumn);
     fdActorRelease(puddle);
     syVRAMCacheFreeEntry(resource);
     syHeapSlotRelease(HEAP_SLOT_MENU);
@@ -1522,11 +1528,11 @@ void scVenusLighthouseEntranceEmitDust(ACTOR *src, Sint32 x, Sint32 y, Sint32 z)
     state->x                       = x;
     state->y                       = y;
     state->z                       = z;
-    syFieldVectorAddPolarOffsetFX(syRandom() * 2 + toFIXED(2), angle, &state->x);
+    scFieldVectorAddPolarOffsetFX(syRandom() * 2 + toFIXED(2), angle, &state->x);
     state->velocityX = 0;
     state->velocityY = (syRandom() >> 1) + toFIXED(3) / 4;
     state->velocityZ = 0;
-    syFieldVectorAddPolarOffsetFX(syRandom() >> 2, angle, &state->velocityX);
+    scFieldVectorAddPolarOffsetFX(syRandom() >> 2, angle, &state->velocityX);
     *next = *next + 1;
     *next = *next % DUST_PUFFS;
 }
@@ -1565,7 +1571,7 @@ void scVenusLighthouseEntranceStopDust(void)
 {
     DUST_PUFF_STATE *state = RamHeapSlots->menuState;
 
-    syFieldCloseEvent(scVenusLighthouseEntranceUpdateDust);
+    scFieldCloseEvent(scVenusLighthouseEntranceUpdateDust);
     syVRAMCacheFreeEntry(state->resource);
     syHeapSlotRelease(HEAP_SLOT_MENU);
 }

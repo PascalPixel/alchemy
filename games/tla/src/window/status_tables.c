@@ -1,7 +1,7 @@
 // The Status screen's tables: its cursor stops and its labels.
 
 #include "edition.h"
-#include "window/screens.h"
+#include "window/battle_status.h"
 
 // clang-format off
 // The Status screen's stops among its stats, each {help entry, column, row, highlight column, highlight row, highlight width}: nine for a member with Djinn, then seven for one without.

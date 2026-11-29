@@ -432,6 +432,9 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 {
                     place[0] = toFIXED(40 - AzulObjectX[i]) + base.x;
                     place[2] = toFIXED(128 - AzulObjectZ[i] * 31 / 32) + base.y;
+                    // XXX: sprites 9 to 11 are pushed off the screen while the serpent is upright,
+                    // and the swim places only the first eight: what do they show; a render of
+                    // Azul with each sprite hidden in turn would settle it.
                     if (i > 8)
                     {
                         place[2] += -toFIXED(240);

@@ -916,11 +916,12 @@ static void scAltinApplyWaterLevel(void)
         gmFlagClear(FLAG_SHOW_AREA_NAME);
     }
     // Map rows 32 to 63 are layer 2, the flood's stage, whose attributes the ground took above.
-    // This lays layer 2's plain raised block at (0..3, 1..3) over its (20..23, 9..11), around the
-    // passage behind the statue; the ground's metatiles there keep the passage and its walls
-    // (render probe Altin --metatiles 20,9,23,11), so the party walks as before. XXX: what reads
-    // layer 2's attributes there afterwards; a probe of the statue shoved by Move, or of any actor
-    // put on layer 2, would settle it.
+    // Move puts what it pushes on layer 2 (script_commands_move.c), and higher ground stops a push.
+    // This lays layer 2's (0..3, 1..3) over its (20..23, 9..11) round the stone statue: cells 160
+    // pixels high, but for two at the statue's height of 96, (21, 10) where it stands and (22, 10)
+    // east of it (render probe Altin --cells 18,8,25,12,2). So Move shifts it one metatile east and
+    // no further. The ground's own cells there keep the passage and its walls, so the party walks
+    // as before.
     fdMapGridCopyMetatileAttributes(0, 33, 4, 3, 20, 41);
     if (gmFlagGet(FLAG_ALTIN_STATUE_MOVED) != 0)
     {

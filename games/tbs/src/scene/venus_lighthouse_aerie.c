@@ -7,45 +7,37 @@
 //
 // The parts, in the order the entrances chain them:
 // - The arrival (VENUS_LIGHTHOUSE_AERIE_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR,
-//   scVenusLighthouseAerieOverhearSaturosAndMenardi). A floating platform
-//   carries Isaac up beside the tower in the north-east onto its top, and
-//   the party overhears Saturos, Menardi, Felix and Sheba arguing at the
-//   beacon, with one yes-or-no question that changes only the reply.
-// - Two rows of three floating platforms bob in the air, one between the
-//   tower and the middle of the aerie and one west of the middle
-//   (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_PLATFORM,
-// METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_FLOOR_BY_PLATFORMS). Isaac jumps from one to the next,
-// and each stops bobbing and dips under him as he lands. FLAG_VENUS_AERIE_ON_PLATFORM is set while
-// he stands on one.
+//   scVenusLighthouseAerieOverhearSaturosAndMenardi). A floating platform carries Isaac up beside
+//   the tower in the north-east onto its top, and the party overhears Saturos, Menardi, Felix and
+//   Sheba arguing at the beacon, with one yes-or-no question that changes only the reply.
+// - Two rows of three floating platforms bob in the air, one between the tower and the middle of
+//   the aerie and one west of the middle (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_PLATFORM,
+//   METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_FLOOR_BY_PLATFORMS). Isaac jumps from one to the next,
+//   and each stops bobbing and dips under him as he lands. FLAG_VENUS_AERIE_ON_PLATFORM is set
+//   while he stands on one.
 // - The confrontation, when Isaac walks up to the beacon
 //   (METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_BEFORE_BEACON,
-//   scVenusLighthouseAerieConfrontSaturosAndMenardi). The Shaman's Rod is
-//   handed over for Sheba's sake, remembered in FLAG_SHAMANS_ROD_CARRIED_BY
-//   plus the party member who carried it. The first battle follows
-//   (ENCOUNTER_ZONE_SCRIPTED, slot 1, FLAG_AERIE_FIRST_BATTLE_BEGUN).
+//   scVenusLighthouseAerieConfrontSaturosAndMenardi). The Shaman's Rod is handed over for Sheba's
+//   sake, remembered in FLAG_SHAMANS_ROD_CARRIED_BY plus the party member who carried it. The first
+//   battle follows (ENCOUNTER_ZONE_SCRIPTED, slot 1, FLAG_AERIE_FIRST_BATTLE_BEGUN).
 // - After it (VENUS_LIGHTHOUSE_AERIE_AFTER_FIRST_BATTLE,
-//   scVenusLighthouseAerieCombineSaturosAndMenardi). Saturos throws the
-// Venus Star into the beacon (ACTOR_VENUS_STAR_SHADOW), Felix and Sheba leave,
-//       and Saturos and Menardi fuse. gmPartyRestorePpInLighthouse refills the
-// PP of Isaac and Garet, inside the lighthouse of their element group, and the
-//       second battle follows (slot 0, FLAG_AERIE_SECOND_BATTLE_BEGUN).
+//   scVenusLighthouseAerieCombineSaturosAndMenardi). Saturos throws the Venus Star into the beacon
+//   (ACTOR_VENUS_STAR_SHADOW), Felix and Sheba leave, and Saturos and Menardi fuse.
+//   gmPartyRestorePpInLighthouse refills the PP of Isaac and Garet, inside the lighthouse of their
+//   element group, and the second battle follows (slot 0, FLAG_AERIE_SECOND_BATTLE_BEGUN).
 // - After that (VENUS_LIGHTHOUSE_AERIE_AFTER_SECOND_BATTLE,
-//   scVenusLighthouseAerieFinishSaturosAndMenardiBattle). Saturos and
-// Menardi fall into the lighthouse, and the beacon erupts. Its beam
-//       (ACTOR_BEAM_BOTTOM to ACTOR_BEAM_TOP) rises, the aerie splits and its
-//       statues move apart. The light lifts the party away to the World Map's
-//       lighthouse transition (WORLD_MAP_AFTER_VENUS_LIGHTHOUSE_LIT). The
-// beam's five segments are sprites stacked over the beacon, with particles rising round them. The
-// split is drawn by copying the map's metatiles
-//       (fdMapGridCopyMetatilesTo in scVenusLighthouseAerieEruptBeacon).
-// - A look back (VENUS_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT,
-//   scVenusLighthouseAerieShowShebaInDanger). Sheba hangs from the broken
-//   aerie, and VENUS_LIGHTHOUSE_AERIE_TO_WORLD_MAP returns to the World Map
-//   (WORLD_MAP_BEFORE_SHEBAS_FALL) with its music kept.
-// - Sheba's fall (VENUS_LIGHTHOUSE_AERIE_FROM_WORLD_MAP,
-//   scVenusLighthouseAerieStageShebasFall). Sheba and Felix fall, and the
-//   party is taken to Lalivero (VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_C)
-//   with FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED set.
+//   scVenusLighthouseAerieFinishSaturosAndMenardiBattle). Saturos and Menardi fall into the
+//   lighthouse, and the beacon erupts. Its beam (ACTOR_BEAM_BOTTOM to ACTOR_BEAM_TOP), five
+//   segments stacked over the beacon with sparkles rising round them, shoots up; the aerie splits
+//   and its statues move apart, the map's metatiles copied over to draw the split
+//   (scVenusLighthouseAerieEruptBeacon). The light lifts the party away to the World Map's
+//   lighthouse transition (WORLD_MAP_AFTER_VENUS_LIGHTHOUSE_LIT).
+// - A look back (VENUS_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT, scVenusLighthouseAerieShowShebaInDanger).
+//   Sheba hangs from the broken aerie, and VENUS_LIGHTHOUSE_AERIE_TO_WORLD_MAP returns to the World
+//   Map (WORLD_MAP_BEFORE_SHEBAS_FALL) with its music kept.
+// - Sheba's fall (VENUS_LIGHTHOUSE_AERIE_FROM_WORLD_MAP, scVenusLighthouseAerieStageShebasFall).
+//   Sheba and Felix fall, and the party is taken to Lalivero
+//   (VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_C) with FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED set.
 //
 // A lost battle returns to VENUS_LIGHTHOUSE_AERIE_AFTER_DEFEAT, which gives the Shaman's Rod back
 // to whoever carried it and leaves for Lalivero Sanctum (VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_B).
@@ -93,31 +85,31 @@ enum
     // The four statues around the beacon (SPRITE_STATUE_WITH_WREATH), the east two drawn mirrored.
     // When the beacon erupts and splits the aerie, the west two move west with their half and the
     // east two east.
-    ACTOR_BEACON_STATUE_SOUTHWEST = 8,
-    ACTOR_BEACON_STATUE_NORTHWEST = 9,
-    ACTOR_BEACON_STATUE_NORTHEAST = 10,
-    ACTOR_BEACON_STATUE_SOUTHEAST = 11,
+    ACTOR_BEACON_STATUE_SOUTHWEST = ACTOR_FIRST_PLACED,
+    ACTOR_BEACON_STATUE_NORTHWEST,
+    ACTOR_BEACON_STATUE_NORTHEAST,
+    ACTOR_BEACON_STATUE_SOUTHEAST,
     // Six round platforms (SPRITE_FLOATING_PLATFORM) the leader jumps across, each dipping under
     // him as he lands, and the one that carries him up to the aerie.
-    ACTOR_FIRST_PLATFORM          = 12,
-    ACTOR_LAST_PLATFORM           = 17,
-    ACTOR_RISING_PLATFORM         = 18,
-    ACTOR_MENARDI                 = 19,
-    ACTOR_SATUROS                 = 20,
-    ACTOR_FELIX                   = 21,
+    ACTOR_FIRST_PLATFORM,
+    ACTOR_LAST_PLATFORM = ACTOR_FIRST_PLATFORM + 5,
+    ACTOR_RISING_PLATFORM,
+    ACTOR_MENARDI,
+    ACTOR_SATUROS,
+    ACTOR_FELIX,
     // A blank actor (SPRITE_BLANK) that runs across the floor under the Venus Star as Saturos
     // throws it into the beacon, so that only its shadow shows, the star's shadow.
-    ACTOR_VENUS_STAR_SHADOW       = 22,
+    ACTOR_VENUS_STAR_SHADOW,
     // The orb the rising particles circle as the party is lifted away: SPRITE_BLUE_ORB drawn in
     // SPRITE_COLOR_GBR, which turns its blue to green, and later solid white (SPRITE_COLOR_WHITE).
-    ACTOR_BEACON_ORB              = 23,
+    ACTOR_BEACON_ORB,
     // The beacon's beam, in five segments (SPRITE_PIPE_NORTH_SOUTH) from the bottom up; particles
     // circle the lowest.
-    ACTOR_BEAM_BOTTOM             = 24,
-    ACTOR_BEAM_LOWER              = 25,
-    ACTOR_BEAM_MIDDLE             = 26,
-    ACTOR_BEAM_UPPER              = 27,
-    ACTOR_BEAM_TOP                = 28
+    ACTOR_BEAM_BOTTOM,
+    ACTOR_BEAM_LOWER,
+    ACTOR_BEAM_MIDDLE,
+    ACTOR_BEAM_UPPER,
+    ACTOR_BEAM_TOP
 };
 
 // An area flag, plus the party member (0 to 3) who carried the Shaman's Rod when it was handed over
@@ -182,16 +174,17 @@ enum
 {
     // Menardi standing, her hair blown back (menardi.tsv).
     MENARDI_ANIMATION_STAND_WINDSWEPT = 5,
-    MENARDI_ANIMATION_LIE             = 7, // lying on her side
-                               // Menardi falling into the lighthouse, as SATUROS_ANIMATION_TIP to
-                               // _SINK.
+    // Menardi lying on her side.
+    MENARDI_ANIMATION_LIE             = 7,
+    // Menardi falling into the lighthouse, as SATUROS_ANIMATION_TIP to _SINK.
     MENARDI_ANIMATION_TIP             = 8,
     MENARDI_ANIMATION_SLUMP           = 9,
     MENARDI_ANIMATION_SINK            = 10,
     // Garet on his knees, Ivan and Mia lying down, as the party lies on the broken aerie (garet.tsv
     // to mia.tsv).
     ANIM_PARTY_KNOCKED_DOWN           = 18,
-    ANIM_LEADER_KNOCKED_DOWN          = 19 // Isaac lying on his back (isaac.tsv)
+    // Isaac lying on his back (isaac.tsv).
+    ANIM_LEADER_KNOCKED_DOWN          = 19
 };
 
 #include "shared/field_effect_create.c"
@@ -396,10 +389,10 @@ static void scVenusLighthouseAerieLandOnPlatform(void)
     fdScriptEnd();
 }
 
-// Stepping onto the floor at either end of a row of platforms (metatiles (12,
-// 12) and (25, 12) beside the middle of the aerie, and (31, 10) on the tower in
-// the north-east), and just before each jump, sets all six platforms bobbing in the air again, so
-// the one Isaac stood on no longer holds still.
+// Stepping onto the floor at either end of a row of platforms (metatiles (12, 12) and (25, 12)
+// beside the middle of the aerie, and (31, 10) on the tower in the north-east), and just before
+// each jump, sets all six platforms bobbing in the air again, so the one Isaac stood on no longer
+// holds still.
 static void scVenusLighthouseAerieFloatPlatforms(void)
 {
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags       = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -1407,7 +1400,8 @@ enum
     BURST_DIRECTIONS = 16
 };
 
-// Builds the horizontal velocity for an elliptical radial particle burst.
+// Aims one particle of a burst along angle, its speed across three times and its speed in depth
+// twice the unit circle's, so that the burst spreads in a flat ellipse over the floor.
 static inline void scVenusLighthouseAerieAimBurst(Sint32 velocity[3], Sint32 angle)
 {
     Sint32 sine;
@@ -1655,7 +1649,7 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
         star->speedLimit         = toFIXED(8) / 5;
         star->acceleration       = toFIXED(4) / 5;
         transfer = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
-        // Display the Venus Star icon before sending it toward the beacon.
+        // The star is drawn with the Venus Star's item icon.
         gmItemLoadIcon(ITEM_VENUS_STAR);
         mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, transfer->tiles);
         syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
@@ -1971,6 +1965,8 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     scVenusLighthouseAerieShowMessage(ACTOR_MENARDI);
     scVenusLighthouseAerieFlashScreen();
 
+    // Each of them gives off a burst of particles. answeredYes, its answer used, counts the burst's
+    // directions.
     menardi                  = fdActorGet(ACTOR_MENARDI);
     menardiBurst.palette     = 7;
     menardiBurst.update      = scVenusLighthouseAerieUpdateDriftingParticle;
@@ -2443,7 +2439,8 @@ static void scVenusLighthouseAerieShowSaturosAndMenardiFall(void)
     fdScriptWait(160);
 }
 
-// Lets the party discuss the battle while Felix and Sheba remain on the aerie.
+// The party wonders whether they have really won, and Felix, still on the aerie with Sheba, tells
+// them it is not over and that he will light the other beacons.
 static void scVenusLighthouseAerieDiscussSaturosAndMenardiDefeat(void)
 {
     Sint32 answeredYes;
@@ -2587,12 +2584,18 @@ static void scVenusLighthouseAerieDiscussSaturosAndMenardiDefeat(void)
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
 }
 
-static Sint32 BeaconRiseTimer; // set as the light starts lifting the party
+// clang-format off
+// Set to 240 as the light starts lifting the party, and never read.
+static Sint32 BeaconRiseTimer;
 // The ticks scVenusLighthouseAerieUpdateBeaconRise has run, held while the orb rises.
 static Sint32 BeaconRiseStep;
+// clang-format on
 
-// Raises the beacon effects and splits the aerie beneath the group.
-static void   scVenusLighthouseAerieEruptBeacon(void)
+// The beacon erupts. Its beam shoots up in a flash of white as the aerie shakes and splits, its
+// halves and statues moving apart with the party on the east half; Sheba is left hanging from the
+// west edge with Felix kneeling over her. Then an orb of light rises out of the beacon, its light
+// lifts everyone off the aerie, and the screen goes white for the World Map.
+static void scVenusLighthouseAerieEruptBeacon(void)
 {
     ACTOR *middle;
     ACTOR *upper;
@@ -2800,7 +2803,8 @@ static void   scVenusLighthouseAerieEruptBeacon(void)
     fdScriptWaitTransitionTicks();
 }
 
-// Places the party on the broken platform and resumes its falling effects.
+// After the World Map's lighthouse transition: the screen clears from white on the broken aerie,
+// the party knocked down on its east half and the orb of light glowing over the beacon again.
 static void scVenusLighthouseAerieRestorePartyOnBrokenAerie(void)
 {
     ACTOR *actor;
@@ -2950,11 +2954,11 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdScriptWait(10);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FELIX), 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_STILL);
+    // Felix leaps off after Sheba, turning over as he dives.
     fdActorJump(ACTOR_FELIX, 6, 0);
     fdActorSetSpeed(ACTOR_FELIX, 3);
     fdActorGet(ACTOR_FELIX)->steeringFlags &= ~ACTOR_FACES_MOTION;
     actor                                   = fdActorGet(ACTOR_FELIX);
-    // Felix jumps after Sheba; the remaining party watches from the far side.
     actor->update                           = scVenusLighthouseAerieStepSpriteRotation;
     actor->facing                           = FACING_WEST;
     fdActorMoveToAndWait(ACTOR_FELIX, 184, 237);
@@ -3036,6 +3040,9 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 80);
     fdActorStop(ACTOR_PARTY_LEADER);
     sySynch(1);
+    // actor is still Felix, from his dive, so this sets Felix's scale and not Isaac's. Isaac's
+    // heavy breathing leaves his scale whole between breaths, so it shows only if the stop falls
+    // within a breath's six ticks.
     actor->scaleX = toFIXED(1);
     actor->scaleY = toFIXED(1);
     fdScriptWait(40);
@@ -3373,6 +3380,7 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
             effect->userValue      = 0;
             effect->sceneCount     = syRandomBelow(8);
             effect->update         = scVenusLighthouseAerieUpdateRisingOrbit;
+            // The random width is overwritten at once: every sparkle takes the orb's own.
             effect->speedLimit     = sySin(syRandomBelow(TRIG_TURN - 1) >> 4) * 24;
             effect->speedLimit     = FIXEDtoINT(center->speedLimit);
             sprite->flags          = 0;
@@ -3416,7 +3424,9 @@ static void scVenusLighthouseAerieAdvanceActorRise(ACTOR *actor)
     }
 }
 
-// Sparkles circle the foot of the beam of light, each on its own flat ellipse.
+// Each tick on the broken aerie, the orb of light glows over the beacon, pulsing between its own
+// size and 13/10 of it, and is taken off the stage whenever the view's y is past 129 pixels. Every
+// 16 ticks a sparkle sets out to circle it on a flat ellipse of its own.
 static void scVenusLighthouseAerieSpawnSideOrbitParticles(void)
 {
     ACTOR                 *center;
@@ -3476,7 +3486,7 @@ static void scVenusLighthouseAerieSpawnSideOrbitParticles(void)
     sprite->image.priority = center->sprite->image.priority;
 }
 
-// Moves a sparkle round the foot of the beam on its ellipse.
+// Moves a sparkle round the orb of light on its ellipse.
 static void scVenusLighthouseAerieUpdateOrbitingEffect(ACTOR *actor)
 {
     FIELD_EFFECT *effect = (FIELD_EFFECT *)actor;
@@ -3680,38 +3690,16 @@ Sint32 VenusLighthouseAerieLookAboutScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
+// clang-format off
 SCENE_ENTRANCE VenusLighthouseAerieEntrances[] = {
-    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 304, 0, 216, FACING_SOUTH_SOUTHEAST, 0, 0, 0, 600, 420, 0},
-    {VENUS_LIGHTHOUSE_AERIE_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR,
-     CONDITION_ALWAYS, 504,
-     0, 168,
-     FACING_SOUTH_SOUTHEAST, 0,
-     0, 0,
-     600, 420,
-     0},
-    {VENUS_LIGHTHOUSE_AERIE_AFTER_FIRST_BATTLE,
-     CONDITION_ALWAYS, 340,
-     0, 184,
-     FACING_WEST, 0,
-     0, 0,
-     600, 420,
-     0},
-    {VENUS_LIGHTHOUSE_AERIE_AFTER_SECOND_BATTLE,
-     CONDITION_ALWAYS, 340,
-     0, 184,
-     FACING_WEST, 0,
-     0, 0,
-     600, 420,
-     0},
-    {VENUS_LIGHTHOUSE_AERIE_AFTER_DEFEAT,
-     CONDITION_ALWAYS, 0,
-     0, 0,
-     FACING_WEST, 0,
-     0, 0,
-     600, 420,
-     0},
-    {SCENE_TABLE_END},
+    { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 304, 0, 216, FACING_SOUTH_SOUTHEAST, 0, 0, 0, 600, 420, 0 },
+    { VENUS_LIGHTHOUSE_AERIE_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR, CONDITION_ALWAYS, 504, 0, 168, FACING_SOUTH_SOUTHEAST, 0, 0, 0, 600, 420, 0 },
+    { VENUS_LIGHTHOUSE_AERIE_AFTER_FIRST_BATTLE, CONDITION_ALWAYS, 340, 0, 184, FACING_WEST, 0, 0, 0, 600, 420, 0 },
+    { VENUS_LIGHTHOUSE_AERIE_AFTER_SECOND_BATTLE, CONDITION_ALWAYS, 340, 0, 184, FACING_WEST, 0, 0, 0, 600, 420, 0 },
+    { VENUS_LIGHTHOUSE_AERIE_AFTER_DEFEAT, CONDITION_ALWAYS, 0, 0, 0, FACING_WEST, 0, 0, 0, 600, 420, 0 },
+    { SCENE_TABLE_END },
 };
+// clang-format on
 
 Uint32 VenusLighthouseAerieExits[] = {
     SCENE_EXITS(VenusLighthouseAerie),
@@ -3782,23 +3770,15 @@ ACTOR_PLACE VenusLighthouseAerieActorPlacements[] = {
 // The floating platform the leader has landed on, 0 when none.
 Sint32 VenusLighthouseAerieLandedPlatform = 0;
 
-CUE    VenusLighthouseAerieCues[]         = {
-    {CUE_STEP | STEP_CUE_FLAG_WALKING,
-     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_FLOOR_BY_PLATFORMS, CONDITION_ALWAYS,
-     SCRIPT_REF(scVenusLighthouseAerieJumpToNextPlatform)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_FLOOR_BY_PLATFORMS, CONDITION_ALWAYS,
-     SCRIPT_REF(scVenusLighthouseAerieFloatPlatforms)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING,
-     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_PLATFORM, CONDITION_ALWAYS,
-     SCRIPT_REF(scVenusLighthouseAerieJumpToNextPlatform)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_PLATFORM, FLAG_VENUS_AERIE_ON_PLATFORM,
-     SCRIPT_REF(scVenusLighthouseAerieLandOnPlatform)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_BEFORE_BEACON, CONDITION_ALWAYS,
-     SCRIPT_REF(scVenusLighthouseAerieConfrontSaturosAndMenardi)},
-    {CUE_TABLE_END},
+// clang-format off
+CUE VenusLighthouseAerieCues[] = {
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_FLOOR_BY_PLATFORMS, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseAerieJumpToNextPlatform) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_FLOOR_BY_PLATFORMS, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseAerieFloatPlatforms) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_PLATFORM, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseAerieJumpToNextPlatform) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_PLATFORM, FLAG_VENUS_AERIE_ON_PLATFORM, SCRIPT_REF(scVenusLighthouseAerieLandOnPlatform) },
+    { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_BEFORE_BEACON, CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseAerieConfrontSaturosAndMenardi) },
+    { CUE_TABLE_END },
 };
+// clang-format on
 
 #include "shared/beacon_spark_script.c"

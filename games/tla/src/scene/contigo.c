@@ -1353,7 +1353,7 @@ void scContigoForceFreesDjinni(void)
                            &options);
     }
     fdActorSetSpriteColor(fdActorGetById(ACTOR_SHINE), SPRITE_COLOR_NORMAL);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_SHINE), 1);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_SHINE), SPRITE_FLAG_SHADOW);
     fdActorSetSpeed(ACTOR_SHINE, 3);
     actor->velocityY = toFIXED(12);
     fdActorMoveToAndWait(ACTOR_SHINE, 40, 680);

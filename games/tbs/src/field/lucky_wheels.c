@@ -296,8 +296,8 @@ void fdLuckyWheelsDrawCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sin
 }
 
 // The machine's five wheels; the cursor's next place, past the last wheel, is the lever.
-#define LUCKY_WHEELS_REEL_COUNT          5
-#define LUCKY_WHEELS_LEVER               LUCKY_WHEELS_REEL_COUNT
+#define LUCKY_WHEELS_WHEEL_COUNT         5
+#define LUCKY_WHEELS_LEVER               LUCKY_WHEELS_WHEEL_COUNT
 // Pulling the lever: 48 frames down and back up, then 8 settling; only then can the wheels be
 // stopped.
 #define LUCKY_WHEELS_LEVER_PULL_FRAMES   48
@@ -345,9 +345,9 @@ void fdLuckyWheelsDrawCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sin
 #define LUCKY_WHEELS_ARROW_TILES        688
 // The symbols round a wheel, each 16 pixels tall: a wheel turns once in 336 pixels, 8 a frame, and
 // stops only with a symbol centred on a line.
-#define LUCKY_WHEELS_REEL_SYMBOLS       21
+#define LUCKY_WHEELS_WHEEL_SYMBOLS      21
 #define LUCKY_WHEELS_SYMBOL_HEIGHT      16
-#define LUCKY_WHEELS_REEL_TURN          (LUCKY_WHEELS_REEL_SYMBOLS * LUCKY_WHEELS_SYMBOL_HEIGHT)
+#define LUCKY_WHEELS_WHEEL_TURN         (LUCKY_WHEELS_WHEEL_SYMBOLS * LUCKY_WHEELS_SYMBOL_HEIGHT)
 #define LUCKY_WHEELS_SPIN_SPEED         8
 // The seven paylines: the two diagonals (0 and 6) and the five rows between.
 #define LUCKY_WHEELS_PAYLINES           7
@@ -388,13 +388,13 @@ typedef enum LUCKY_WHEELS_SYMBOL
 
 // One of Lucky Wheels' five wheels: how far it has turned, its 21 symbols, whether it is held, and
 // the countdown to its stop (-1 until one starts).
-typedef struct REEL
+typedef struct LUCKY_WHEEL
 {
     Sint32 pos;  // pixels, LUCKY_WHEELS_SYMBOL_HEIGHT a symbol
-    Uint8  symbols[LUCKY_WHEELS_REEL_SYMBOLS];
+    Uint8  symbols[LUCKY_WHEELS_WHEEL_SYMBOLS];
     Uint8  held;
     Sint8  stop; // frames
-} REEL;
+} LUCKY_WHEEL;
 
 struct WINDOW;
 
@@ -428,25 +428,25 @@ typedef enum LUCKY_WHEELS_PROMPT
 // winning lines, sprites, windows and the scanline offsets that shade the wheels.
 typedef struct LUCKY_WHEELS_STATE
 {
-    REEL      reels[LUCKY_WHEELS_REEL_COUNT];
-    Sint32    state;
-    Sint32    cursor;
-    Sint32    spins;
-    Sint32    bet;
-    Uint16    keys;
-    Uint16    direction;
-    Uint16    pressed;
-    Uint16    repeat;
+    LUCKY_WHEEL wheels[LUCKY_WHEELS_WHEEL_COUNT];
+    Sint32      state;
+    Sint32      cursor;
+    Sint32      spins;
+    Sint32      bet;
+    Uint16      keys;
+    Uint16      direction;
+    Uint16      pressed;
+    Uint16      repeat;
     // No code names it.
-    Uint8     unused[4];
-    Sint32    timer;
-    Sint32    winningLines[LUCKY_WHEELS_PAYLINES];
-    OAM_WORDS oam[128];
-    WINDOW   *window;
-    WINDOW   *subWindow;
+    Uint8       unused[4];
+    Sint32      timer;
+    Sint32      winningLines[LUCKY_WHEELS_PAYLINES];
+    OAM_WORDS   oam[128];
+    WINDOW     *window;
+    WINDOW     *subWindow;
     // No code names it.
-    Uint8     unusedAfterWindows[8];
-    Uint16    scanlineOffsets[DISPLAY_HEIGHT];
+    Uint8       unusedAfterWindows[8];
+    Uint16      scanlineOffsets[DISPLAY_HEIGHT];
 #if LUCKY_WHEELS_PROMPT_DRAWN_ONCE
     // The prompt shown (LUCKY_WHEELS_PROMPT). The Japanese release has none: it closes and reopens
     // its prompt window every tick.
@@ -508,7 +508,7 @@ const Uint8 LuckyWheelsTitleLetterWidths[LUCKY_WHEELS_TITLE_LETTERS] = {
 // paylines, the wheel symbols, the lever and the bottom bar.
 void fdLuckyWheelsUpdate(void)
 {
-    LUCKY_WHEELS_STATE  *wheels;
+    LUCKY_WHEELS_STATE  *machine;
     BATTLE_EFFECT_STATE *effect;
     volatile Uint16     *dma;
     Sint32               sprite;
@@ -517,7 +517,7 @@ void fdLuckyWheelsUpdate(void)
     Uint32               dpad;
     Sint32               tickets;
     Sint32               allHeld;
-    Sint32               stoppedReels;
+    Sint32               stoppedWheels;
     Sint32               line;
     Sint32               arrowFrame;
     Sint32               x;
@@ -526,8 +526,8 @@ void fdLuckyWheelsUpdate(void)
     Sint32               k;
     Sint32               i;
 
-    wheels     = ((LUCKY_WHEELS_STATE **)
-                  BattleEffectStateWork)[LUCKY_WHEELS_HEAP_SLOT - HEAP_SLOT_BATTLE_EFFECT];
+    machine    = ((LUCKY_WHEELS_STATE **)
+                   BattleEffectStateWork)[LUCKY_WHEELS_HEAP_SLOT - HEAP_SLOT_BATTLE_EFFECT];
     effect     = BattleEffectStateWork[0];
     sprite     = 0;
     objectMode = OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
@@ -541,61 +541,61 @@ void fdLuckyWheelsUpdate(void)
     dma[DMA_CNT_H_INDEX] &= ~DMA_ENABLE;
     (void)dma[DMA_CNT_H_INDEX];
     // One halfword at each HBlank (repeating, destination reloaded).
-    syDMAXCopy(wheels->scanlineOffsets,
+    syDMAXCopy(machine->scanlineOffsets,
                (void *)&REG_BLDY,
                DMA_HBLANK_HALFWORD_PER_LINE,
                (volatile Uint32 *)dma);
 
-    keys              = PerData;
-    dpad              = PerData & KEYS_DPAD;
-    wheels->pressed   = keys & ~wheels->keys;
-    wheels->direction = dpad;
-    if ((wheels->keys & KEYS_DPAD) == wheels->direction)
+    keys               = PerData;
+    dpad               = PerData & KEYS_DPAD;
+    machine->pressed   = keys & ~machine->keys;
+    machine->direction = dpad;
+    if ((machine->keys & KEYS_DPAD) == machine->direction)
     {
-        if (wheels->repeat > LUCKY_WHEELS_REPEAT_DELAY)
-            wheels->repeat = LUCKY_WHEELS_REPEAT_DELAY;
-        if (wheels->repeat == 0)
+        if (machine->repeat > LUCKY_WHEELS_REPEAT_DELAY)
+            machine->repeat = LUCKY_WHEELS_REPEAT_DELAY;
+        if (machine->repeat == 0)
         {
-            wheels->repeat = LUCKY_WHEELS_REPEAT_INTERVAL;
+            machine->repeat = LUCKY_WHEELS_REPEAT_INTERVAL;
         }
         else
         {
-            wheels->repeat--;
-            wheels->direction = 0;
+            machine->repeat--;
+            machine->direction = 0;
         }
     }
     else
     {
-        wheels->repeat = LUCKY_WHEELS_REPEAT_DELAY;
+        machine->repeat = LUCKY_WHEELS_REPEAT_DELAY;
     }
-    wheels->keys = keys;
+    machine->keys = keys;
 
     if (DebugPaused == 0)
     {
-        if (wheels->state == LUCKY_WHEELS_BETTING)
+        if (machine->state == LUCKY_WHEELS_BETTING)
         {
             tickets = gmPartyInventoryCountItemStub(ITEM_GAME_TICKET);
-            mnTextDrawNumberInWindowStub(tickets - wheels->bet,
+            mnTextDrawNumberInWindowStub(tickets - machine->bet,
                                          LUCKY_WHEELS_TICKET_DIGITS,
-                                         wheels->subWindow,
+                                         machine->subWindow,
                                          LUCKY_WHEELS_TICKET_X,
                                          0);
-            mnTextDrawNumberInWindowStub(wheels->bet, 2, wheels->subWindow, 64, 8);
-            if (wheels->pressed & KEY_B)
+            mnTextDrawNumberInWindowStub(machine->bet, 2, machine->subWindow, 64, 8);
+            if (machine->pressed & KEY_B)
             {
                 PARTY_HOLDINGS *holdings = &MainRoutineStateWork.holdings;
 
-                wheels->state            = LUCKY_WHEELS_DONE;
+                machine->state           = LUCKY_WHEELS_DONE;
                 holdings->wonPrizes[0]   = LUCKY_WHEELS_PRIZE_LIST_DONE;
-                mnWindowCloseStub(wheels->window, 1);
+                mnWindowCloseStub(machine->window, 1);
             }
             else
             {
-                if (wheels->pressed & KEY_UP)
+                if (machine->pressed & KEY_UP)
                 {
-                    if (wheels->bet < LUCKY_WHEELS_BET_MAX && tickets > wheels->bet)
+                    if (machine->bet < LUCKY_WHEELS_BET_MAX && tickets > machine->bet)
                     {
-                        wheels->bet++;
+                        machine->bet++;
                         sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                     }
                     else
@@ -603,11 +603,11 @@ void fdLuckyWheelsUpdate(void)
                         sySoundPlayStub(SE_MENU_CANCEL);
                     }
                 }
-                if (wheels->pressed & KEY_DOWN)
+                if (machine->pressed & KEY_DOWN)
                 {
-                    if (wheels->bet > 1)
+                    if (machine->bet > 1)
                     {
-                        wheels->bet--;
+                        machine->bet--;
                         sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                     }
                     else
@@ -617,54 +617,54 @@ void fdLuckyWheelsUpdate(void)
                 }
                 REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_DARKEN | BLDCNT_TGT2_ALL;
                 REG_BLDALPHA = BLEND_ALPHA(16, 0);
-                if (wheels->pressed & KEY_A)
+                if (machine->pressed & KEY_A)
                 {
-                    wheels->state = LUCKY_WHEELS_SPINNING;
-                    effect->frame = 0;
-                    mnWindowCloseStub(wheels->window, 1);
-                    for (k = 0; k != wheels->bet; k++)
+                    machine->state = LUCKY_WHEELS_SPINNING;
+                    effect->frame  = 0;
+                    mnWindowCloseStub(machine->window, 1);
+                    for (k = 0; k != machine->bet; k++)
                         gmPartyInventoryRemoveStub(ITEM_GAME_TICKET);
-                    mnWindowCloseStub(wheels->subWindow, 1);
+                    mnWindowCloseStub(machine->subWindow, 1);
                     sySoundPlayStub(SE_LUCKY_WHEELS_SPIN);
                 }
             }
         }
-        else if (wheels->state == LUCKY_WHEELS_CHOOSING_HOLDS)
+        else if (machine->state == LUCKY_WHEELS_CHOOSING_HOLDS)
         {
             allHeld = 0;
-            wheels->timer++;
-            for (k = 0; k != LUCKY_WHEELS_REEL_COUNT && wheels->reels[k].held != 0; k++)
+            machine->timer++;
+            for (k = 0; k != LUCKY_WHEELS_WHEEL_COUNT && machine->wheels[k].held != 0; k++)
                 ;
-            if (k == LUCKY_WHEELS_REEL_COUNT)
+            if (k == LUCKY_WHEELS_WHEEL_COUNT)
                 allHeld = 1;
-            if (wheels->pressed & KEY_A)
+            if (machine->pressed & KEY_A)
             {
-                wheels->timer = 0;
-                effect->frame = 0;
-                if (wheels->spins == LUCKY_WHEELS_PULLS - 1)
+                machine->timer = 0;
+                effect->frame  = 0;
+                if (machine->spins == LUCKY_WHEELS_PULLS - 1)
                 {
-                    wheels->spins  = 0;
-                    wheels->cursor = 0;
-                    wheels->state  = LUCKY_WHEELS_BETTING;
-                    for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+                    machine->spins  = 0;
+                    machine->cursor = 0;
+                    machine->state  = LUCKY_WHEELS_BETTING;
+                    for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
                     {
-                        wheels->reels[i].held = 0;
-                        wheels->reels[i].stop = -1;
+                        machine->wheels[i].held = 0;
+                        machine->wheels[i].stop = -1;
                     }
                 }
-                else if (wheels->cursor < LUCKY_WHEELS_LEVER)
+                else if (machine->cursor < LUCKY_WHEELS_LEVER)
                 {
                     sySoundPlayStub(SE_LUCKY_WHEELS_HOLD);
-                    wheels->reels[wheels->cursor].held ^= 1;
+                    machine->wheels[machine->cursor].held ^= 1;
                 }
                 else if (allHeld == 0)
                 {
                     sySoundPlayStub(SE_LUCKY_WHEELS_SPIN);
-                    wheels->state  = LUCKY_WHEELS_SPINNING;
-                    wheels->cursor = 0;
-                    for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
-                        wheels->reels[i].stop = -1;
-                    wheels->spins++;
+                    machine->state  = LUCKY_WHEELS_SPINNING;
+                    machine->cursor = 0;
+                    for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
+                        machine->wheels[i].stop = -1;
+                    machine->spins++;
                 }
                 else
                 {
@@ -673,197 +673,197 @@ void fdLuckyWheelsUpdate(void)
             }
             else
             {
-                if (wheels->direction & KEY_RIGHT)
+                if (machine->direction & KEY_RIGHT)
                 {
-                    wheels->cursor = (wheels->cursor + 1) % (LUCKY_WHEELS_LEVER + 1);
+                    machine->cursor = (machine->cursor + 1) % (LUCKY_WHEELS_LEVER + 1);
                     sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 }
-                if (wheels->direction & KEY_LEFT)
+                if (machine->direction & KEY_LEFT)
                 {
-                    wheels->cursor =
-                        (wheels->cursor + LUCKY_WHEELS_LEVER) % (LUCKY_WHEELS_LEVER + 1);
+                    machine->cursor =
+                        (machine->cursor + LUCKY_WHEELS_LEVER) % (LUCKY_WHEELS_LEVER + 1);
                     sySoundPlayStub(SE_MENU_CURSOR_MOVE);
                 }
             }
 
-            if (wheels->state == LUCKY_WHEELS_CHOOSING_HOLDS)
+            if (machine->state == LUCKY_WHEELS_CHOOSING_HOLDS)
             {
 #if LUCKY_WHEELS_PROMPT_DRAWN_ONCE
-                if (wheels->cursor == LUCKY_WHEELS_LEVER)
+                if (machine->cursor == LUCKY_WHEELS_LEVER)
                 {
                     if (allHeld != 0)
                     {
-                        if (wheels->prompt != LUCKY_WHEELS_PROMPT_ALL_HELD
-                            && wheels->prompt != LUCKY_WHEELS_PROMPT_ALL_HELD_BOTH_LINES)
+                        if (machine->prompt != LUCKY_WHEELS_PROMPT_ALL_HELD
+                            && machine->prompt != LUCKY_WHEELS_PROMPT_ALL_HELD_BOTH_LINES)
                         {
-                            mnWindowCloseStub(wheels->window, 1);
-                            wheels->window =
+                            mnWindowCloseStub(machine->window, 1);
+                            machine->window =
                                 mnWindowCreateStub(LUCKY_WHEELS_ALL_HELD_X,
                                                    0,
                                                    LUCKY_WHEELS_ALL_HELD_WIDTH,
                                                    4,
                                                    WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                            mnTextDrawMessageAsTilesStub(MsgSlotsAllHeld, wheels->window, 0, 0);
-                            wheels->prompt = LUCKY_WHEELS_PROMPT_ALL_HELD;
+                            mnTextDrawMessageAsTilesStub(MsgSlotsAllHeld, machine->window, 0, 0);
+                            machine->prompt = LUCKY_WHEELS_PROMPT_ALL_HELD;
                         }
-                        else if (wheels->prompt == LUCKY_WHEELS_PROMPT_ALL_HELD)
+                        else if (machine->prompt == LUCKY_WHEELS_PROMPT_ALL_HELD)
                         {
-                            mnTextDrawMessageAsTilesStub(MsgSlotsCannotPull, wheels->window, 0, 8);
-                            wheels->prompt = LUCKY_WHEELS_PROMPT_ALL_HELD_BOTH_LINES;
+                            mnTextDrawMessageAsTilesStub(MsgSlotsCannotPull, machine->window, 0, 8);
+                            machine->prompt = LUCKY_WHEELS_PROMPT_ALL_HELD_BOTH_LINES;
                         }
                     }
                     else
                     {
-                        if (wheels->prompt != LUCKY_WHEELS_PROMPT_START)
+                        if (machine->prompt != LUCKY_WHEELS_PROMPT_START)
                         {
-                            mnWindowCloseStub(wheels->window, 1);
-                            wheels->window =
+                            mnWindowCloseStub(machine->window, 1);
+                            machine->window =
                                 mnWindowCreateStub(LUCKY_WHEELS_START_X,
                                                    0,
                                                    LUCKY_WHEELS_START_WIDTH,
                                                    3,
                                                    WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                            mnTextDrawMessageAsTilesStub(MsgSlotsStart, wheels->window, 0, 0);
+                            mnTextDrawMessageAsTilesStub(MsgSlotsStart, machine->window, 0, 0);
                         }
-                        wheels->prompt = LUCKY_WHEELS_PROMPT_START;
+                        machine->prompt = LUCKY_WHEELS_PROMPT_START;
                     }
                 }
-                else if (wheels->reels[wheels->cursor].held == 0)
+                else if (machine->wheels[machine->cursor].held == 0)
                 {
-                    if (wheels->prompt != LUCKY_WHEELS_PROMPT_HOLD)
+                    if (machine->prompt != LUCKY_WHEELS_PROMPT_HOLD)
                     {
-                        mnWindowCloseStub(wheels->window, 1);
-                        wheels->window =
+                        mnWindowCloseStub(machine->window, 1);
+                        machine->window =
                             mnWindowCreateStub(LUCKY_WHEELS_HOLD_X,
                                                0,
                                                LUCKY_WHEELS_HOLD_WIDTH,
                                                3,
                                                WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                        mnTextDrawMessageAsTilesStub(MsgSlotsHold, wheels->window, 0, 0);
+                        mnTextDrawMessageAsTilesStub(MsgSlotsHold, machine->window, 0, 0);
                     }
-                    wheels->prompt = LUCKY_WHEELS_PROMPT_HOLD;
+                    machine->prompt = LUCKY_WHEELS_PROMPT_HOLD;
                 }
                 else
                 {
-                    if (wheels->prompt != LUCKY_WHEELS_PROMPT_RELEASE)
+                    if (machine->prompt != LUCKY_WHEELS_PROMPT_RELEASE)
                     {
-                        mnWindowCloseStub(wheels->window, 1);
-                        wheels->window =
+                        mnWindowCloseStub(machine->window, 1);
+                        machine->window =
                             mnWindowCreateStub(LUCKY_WHEELS_RELEASE_X,
                                                0,
                                                LUCKY_WHEELS_RELEASE_WIDTH,
                                                3,
                                                WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                        mnTextDrawMessageAsTilesStub(MsgSlotsRelease, wheels->window, 0, 0);
+                        mnTextDrawMessageAsTilesStub(MsgSlotsRelease, machine->window, 0, 0);
                     }
-                    wheels->prompt = LUCKY_WHEELS_PROMPT_RELEASE;
+                    machine->prompt = LUCKY_WHEELS_PROMPT_RELEASE;
                 }
 #else
-                mnWindowCloseStub(wheels->window, 1);
-                if (wheels->cursor == LUCKY_WHEELS_LEVER)
+                mnWindowCloseStub(machine->window, 1);
+                if (machine->cursor == LUCKY_WHEELS_LEVER)
                 {
                     if (allHeld != 0)
                     {
-                        wheels->window = mnWindowCreateStub(
+                        machine->window = mnWindowCreateStub(
                             12, 0, 18, 3, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                        mnTextDrawMessageAsTilesStub(MsgSlotsAllHeld, wheels->window, 0, 0);
+                        mnTextDrawMessageAsTilesStub(MsgSlotsAllHeld, machine->window, 0, 0);
                     }
                     else
                     {
-                        wheels->window = mnWindowCreateStub(
+                        machine->window = mnWindowCreateStub(
                             18, 0, 12, 3, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                        mnTextDrawMessageAsTilesStub(MsgSlotsStart, wheels->window, 0, 0);
+                        mnTextDrawMessageAsTilesStub(MsgSlotsStart, machine->window, 0, 0);
                     }
                 }
                 else
                 {
-                    wheels->window =
+                    machine->window =
                         mnWindowCreateStub(18, 0, 12, 3, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                    if (wheels->reels[wheels->cursor].held == 0)
-                        mnTextDrawMessageAsTilesStub(MsgSlotsHold, wheels->window, 0, 0);
+                    if (machine->wheels[machine->cursor].held == 0)
+                        mnTextDrawMessageAsTilesStub(MsgSlotsHold, machine->window, 0, 0);
                     else
-                        mnTextDrawMessageAsTilesStub(MsgSlotsRelease, wheels->window, 0, 0);
+                        mnTextDrawMessageAsTilesStub(MsgSlotsRelease, machine->window, 0, 0);
                 }
 #endif
             }
             else
             {
-                mnWindowCloseStub(wheels->window, 1);
+                mnWindowCloseStub(machine->window, 1);
             }
         }
-        else if (wheels->state == LUCKY_WHEELS_WON)
+        else if (machine->state == LUCKY_WHEELS_WON)
         {
-            wheels->timer++;
+            machine->timer++;
             objectMode = 0;
-            if (wheels->timer == LUCKY_WHEELS_WIN_PAUSE)
+            if (machine->timer == LUCKY_WHEELS_WIN_PAUSE)
             {
-                wheels->state = LUCKY_WHEELS_SHOWING_WIN;
+                machine->state = LUCKY_WHEELS_SHOWING_WIN;
                 sySoundPlayStub(MUS_SUPER_LUCKY);
-                wheels->timer         = 0;
+                machine->timer        = 0;
                 REG_BLDCNT            = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
                 REG_BLDALPHA          = BLEND_ALPHA(16, 16);
                 effect->transferMode  = CANVAS_COPY_AND_FADE;
                 effect->transferValue = CANVAS_FADE_THREE_QUARTERS;
             }
         }
-        else if (wheels->state == LUCKY_WHEELS_SHOWING_WIN)
+        else if (machine->state == LUCKY_WHEELS_SHOWING_WIN)
         {
-            wheels->timer++;
+            machine->timer++;
             objectMode = 0;
-            if (wheels->pressed & KEY_A)
+            if (machine->pressed & KEY_A)
             {
-                wheels->state = LUCKY_WHEELS_DONE;
+                machine->state = LUCKY_WHEELS_DONE;
                 sySoundPlayStub(SE_MENU_CONFIRM);
             }
         }
-        else if (wheels->state == LUCKY_WHEELS_NO_WIN)
+        else if (machine->state == LUCKY_WHEELS_NO_WIN)
         {
 #if LUCKY_WHEELS_PROMPT_DRAWN_ONCE
-            if (wheels->prompt == LUCKY_WHEELS_PROMPT_NONE)
+            if (machine->prompt == LUCKY_WHEELS_PROMPT_NONE)
             {
-                wheels->prompt = LUCKY_WHEELS_PROMPT_PULL_LEVER;
-                mnTextDrawMessageAsTilesStub(MsgSlotsPullLever, wheels->window, 0, 8);
+                machine->prompt = LUCKY_WHEELS_PROMPT_PULL_LEVER;
+                mnTextDrawMessageAsTilesStub(MsgSlotsPullLever, machine->window, 0, 8);
             }
 #endif
-            if (wheels->pressed & KEY_A)
+            if (machine->pressed & KEY_A)
             {
-                wheels->state = LUCKY_WHEELS_CHOOSING_HOLDS;
+                machine->state = LUCKY_WHEELS_CHOOSING_HOLDS;
 #if LUCKY_WHEELS_PROMPT_DRAWN_ONCE
-                wheels->prompt = LUCKY_WHEELS_PROMPT_NONE;
+                machine->prompt = LUCKY_WHEELS_PROMPT_NONE;
 #endif
                 sySoundPlayStub(SE_MENU_CONFIRM);
-                mnWindowCloseStub(wheels->window, 1);
+                mnWindowCloseStub(machine->window, 1);
             }
         }
-        else if (wheels->state == LUCKY_WHEELS_OUT_OF_SPINS)
+        else if (machine->state == LUCKY_WHEELS_OUT_OF_SPINS)
         {
-            wheels->timer++;
-            if (wheels->timer == LUCKY_WHEELS_LOSS_PAUSE)
-                wheels->state = LUCKY_WHEELS_DONE;
+            machine->timer++;
+            if (machine->timer == LUCKY_WHEELS_LOSS_PAUSE)
+                machine->state = LUCKY_WHEELS_DONE;
         }
-        else if (wheels->state != LUCKY_WHEELS_DONE)
+        else if (machine->state != LUCKY_WHEELS_DONE)
         {
-            if (wheels->timer == 4)
+            if (machine->timer == 4)
             {
-                wheels->window = mnWindowCreateStub(LUCKY_WHEELS_STOP_X,
-                                                    17,
-                                                    LUCKY_WHEELS_STOP_WIDTH,
-                                                    3,
-                                                    WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                mnTextDrawMessageAsTilesStub(MsgSlotsStopReels, wheels->window, 0, 0);
+                machine->window = mnWindowCreateStub(LUCKY_WHEELS_STOP_X,
+                                                     17,
+                                                     LUCKY_WHEELS_STOP_WIDTH,
+                                                     3,
+                                                     WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
+                mnTextDrawMessageAsTilesStub(MsgSlotsStopReels, machine->window, 0, 0);
             }
-            if (wheels->timer == LUCKY_WHEELS_STOP_PROMPT_FRAME)
+            if (machine->timer == LUCKY_WHEELS_STOP_PROMPT_FRAME)
                 sySoundPlayStub(SE_LUCKY_WHEELS_STOP_PROMPT);
-            if (wheels->timer > LUCKY_WHEELS_LEVER_FRAMES)
+            if (machine->timer > LUCKY_WHEELS_LEVER_FRAMES)
             {
-                if (effect->frame >= LUCKY_WHEELS_AUTO_STOP_FRAMES || (wheels->pressed & KEY_R))
+                if (effect->frame >= LUCKY_WHEELS_AUTO_STOP_FRAMES || (machine->pressed & KEY_R))
                 {
                     effect->frame = 0;
-                    for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+                    for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
                     {
-                        if (wheels->reels[i].held == 0 && wheels->reels[i].stop == -1)
+                        if (machine->wheels[i].held == 0 && machine->wheels[i].stop == -1)
                         {
-                            wheels->reels[i].stop = (syRandom() & 3) + 4;
+                            machine->wheels[i].stop = (syRandom() & 3) + 4;
                             sySoundPlayStub(SE_LUCKY_WHEELS_STOP);
                             break;
                         }
@@ -871,24 +871,24 @@ void fdLuckyWheelsUpdate(void)
                 }
             }
 
-            for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+            for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
             {
-                if (wheels->reels[i].stop > 0)
-                    wheels->reels[i].stop--;
+                if (machine->wheels[i].stop > 0)
+                    machine->wheels[i].stop--;
             }
 
-            stoppedReels = 0;
-            for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+            stoppedWheels = 0;
+            for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
             {
-                if (wheels->reels[i].held == 1)
-                    stoppedReels++;
-                else if (wheels->reels[i].stop == 0
-                         && (wheels->reels[i].pos & (LUCKY_WHEELS_SYMBOL_HEIGHT - 1))
+                if (machine->wheels[i].held == 1)
+                    stoppedWheels++;
+                else if (machine->wheels[i].stop == 0
+                         && (machine->wheels[i].pos & (LUCKY_WHEELS_SYMBOL_HEIGHT - 1))
                                 == LUCKY_WHEELS_SYMBOL_HEIGHT / 2)
-                    stoppedReels++;
+                    stoppedWheels++;
             }
 
-            if (stoppedReels == LUCKY_WHEELS_REEL_COUNT)
+            if (stoppedWheels == LUCKY_WHEELS_WHEEL_COUNT)
             {
                 PARTY_HOLDINGS *holdings = &MainRoutineStateWork.holdings;
                 Sint32          hits     = 0;
@@ -898,35 +898,37 @@ void fdLuckyWheelsUpdate(void)
                     Sint32 mixed;
                     Sint32 found;
 
-                    found                      = -1;
-                    mixed                      = 0;
-                    wheels->winningLines[line] = 0;
-                    if (line > LUCKY_WHEELS_MIDDLE_LINE - wheels->bet
-                        && line < wheels->bet + LUCKY_WHEELS_MIDDLE_LINE)
+                    found                       = -1;
+                    mixed                       = 0;
+                    machine->winningLines[line] = 0;
+                    if (line > LUCKY_WHEELS_MIDDLE_LINE - machine->bet
+                        && line < machine->bet + LUCKY_WHEELS_MIDDLE_LINE)
                     {
-                        for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+                        for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
                         {
                             Sint32 symbol;
 
                             if (line == 0)
-                                symbol = wheels->reels[i].symbols
-                                             [(i - wheels->reels[i].pos / LUCKY_WHEELS_SYMBOL_HEIGHT
-                                               + LUCKY_WHEELS_REEL_SYMBOLS + 1)
-                                              % LUCKY_WHEELS_REEL_SYMBOLS];
+                                symbol =
+                                    machine->wheels[i].symbols[(i
+                                                                - machine->wheels[i].pos
+                                                                      / LUCKY_WHEELS_SYMBOL_HEIGHT
+                                                                + LUCKY_WHEELS_WHEEL_SYMBOLS + 1)
+                                                               % LUCKY_WHEELS_WHEEL_SYMBOLS];
                             else if (line == LUCKY_WHEELS_PAYLINES - 1)
                                 symbol =
-                                    wheels->reels[i].symbols[(-i
-                                                              - wheels->reels[i].pos
-                                                                    / LUCKY_WHEELS_SYMBOL_HEIGHT
-                                                              + LUCKY_WHEELS_REEL_SYMBOLS + 5)
-                                                             % LUCKY_WHEELS_REEL_SYMBOLS];
+                                    machine->wheels[i].symbols[(-i
+                                                                - machine->wheels[i].pos
+                                                                      / LUCKY_WHEELS_SYMBOL_HEIGHT
+                                                                + LUCKY_WHEELS_WHEEL_SYMBOLS + 5)
+                                                               % LUCKY_WHEELS_WHEEL_SYMBOLS];
                             else
                                 symbol =
-                                    wheels->reels[i].symbols[(line
-                                                              - wheels->reels[i].pos
-                                                                    / LUCKY_WHEELS_SYMBOL_HEIGHT
-                                                              + LUCKY_WHEELS_REEL_SYMBOLS)
-                                                             % LUCKY_WHEELS_REEL_SYMBOLS];
+                                    machine->wheels[i].symbols[(line
+                                                                - machine->wheels[i].pos
+                                                                      / LUCKY_WHEELS_SYMBOL_HEIGHT
+                                                                + LUCKY_WHEELS_WHEEL_SYMBOLS)
+                                                               % LUCKY_WHEELS_WHEEL_SYMBOLS];
                             if (symbol != LUCKY_WHEELS_WILD_SYMBOL)
                             {
                                 if (found == -1)
@@ -937,51 +939,51 @@ void fdLuckyWheelsUpdate(void)
                         }
                         if (mixed == 0)
                         {
-                            wheels->winningLines[line] = 1;
-                            holdings->wonPrizes[hits]  = LuckyWheelsSymbolPrizes[found];
+                            machine->winningLines[line] = 1;
+                            holdings->wonPrizes[hits]   = LuckyWheelsSymbolPrizes[found];
                             hits++;
                         }
                     }
                 }
-                wheels->timer = 0;
+                machine->timer = 0;
                 if (hits != 0)
                 {
                     holdings->wonPrizes[hits] = LUCKY_WHEELS_PRIZE_LIST_END;
-                    wheels->state             = LUCKY_WHEELS_WON;
+                    machine->state            = LUCKY_WHEELS_WON;
                     sySoundPlayStub(SE_THUNDER);
                     effect->transferMode  = CANVAS_COPY_AND_CLEAR;
                     effect->transferValue = 0;
                     REG_BLDCNT            = 0;
-                    mnWindowCloseStub(wheels->window, 1);
+                    mnWindowCloseStub(machine->window, 1);
                 }
                 else
                 {
-                    wheels->state = LUCKY_WHEELS_NO_WIN;
+                    machine->state = LUCKY_WHEELS_NO_WIN;
 #if LUCKY_WHEELS_PROMPT_DRAWN_ONCE
-                    wheels->prompt = LUCKY_WHEELS_PROMPT_NONE;
-                    mnWindowCloseStub(wheels->window, 1);
+                    machine->prompt = LUCKY_WHEELS_PROMPT_NONE;
+                    mnWindowCloseStub(machine->window, 1);
 #    if LUCKY_WHEELS_HINT_BEFORE_LAST_SPIN
-                    if (wheels->spins < LUCKY_WHEELS_PULLS - 1)
+                    if (machine->spins < LUCKY_WHEELS_PULLS - 1)
 #    endif
                     {
-                        wheels->window = mnWindowCreateStub(
+                        machine->window = mnWindowCreateStub(
                             3, 16, 24, 4, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                        mnTextDrawMessageAsTilesStub(MsgSlotsChooseHeld, wheels->window, 0, 0);
+                        mnTextDrawMessageAsTilesStub(MsgSlotsChooseHeld, machine->window, 0, 0);
                     }
 #else
-                    mnWindowCloseStub(wheels->window, 1);
+                    mnWindowCloseStub(machine->window, 1);
                     {
                         Sint32 msg;
 
-                        wheels->window = mnWindowCreateStub(
+                        machine->window = mnWindowCreateStub(
                             7, 16, 16, 4, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
                         // "When you've chosen which slots" above "to lock, pull the lever!".
                         msg = MsgSlotsChooseHeld;
-                        mnTextDrawMessageAsTilesStub(msg, wheels->window, 0, 0);
-                        mnTextDrawMessageAsTilesStub(msg + 1, wheels->window, 0, 8);
+                        mnTextDrawMessageAsTilesStub(msg, machine->window, 0, 0);
+                        mnTextDrawMessageAsTilesStub(msg + 1, machine->window, 0, 8);
                     }
 #endif
-                    if (wheels->spins == LUCKY_WHEELS_PULLS - 1)
+                    if (machine->spins == LUCKY_WHEELS_PULLS - 1)
                     {
                         Sint32  left = gmPartyInventoryCountItemStub(ITEM_GAME_TICKET);
                         WINDOW *window;
@@ -990,104 +992,104 @@ void fdLuckyWheelsUpdate(void)
                         // DEAD: both arms set the out-of-spins state, so the ticket count cannot
                         // change it; the ROM keeps the compare and both stores.
                         if (left > 0)
-                            wheels->state = LUCKY_WHEELS_OUT_OF_SPINS;
+                            machine->state = LUCKY_WHEELS_OUT_OF_SPINS;
                         else
-                            wheels->state = LUCKY_WHEELS_OUT_OF_SPINS;
-                        if (wheels->bet > left)
-                            wheels->bet = left;
-                        wheels->spins  = 0;
-                        wheels->cursor = 0;
-                        for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+                            machine->state = LUCKY_WHEELS_OUT_OF_SPINS;
+                        if (machine->bet > left)
+                            machine->bet = left;
+                        machine->spins  = 0;
+                        machine->cursor = 0;
+                        for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
                         {
-                            wheels->reels[i].held = 0;
-                            wheels->reels[i].stop = -1;
+                            machine->wheels[i].held = 0;
+                            machine->wheels[i].stop = -1;
                         }
                         effect->transferMode  = CANVAS_COPY_AND_CLEAR;
                         effect->transferValue = 0;
                         REG_BLDCNT            = 0;
                         window                = mnWindowCreateStub(
                             18, 0, 12, 4, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                        wheels->subWindow = window;
+                        machine->subWindow = window;
                         // "Game ticket" above "Bet".
-                        msg               = MsgSlotsBet;
+                        msg                = MsgSlotsBet;
                         mnTextDrawMessageAsTilesStub(msg, window, 0, 8);
-                        mnTextDrawMessageAsTilesStub(msg - 1, wheels->subWindow, 0, 0);
+                        mnTextDrawMessageAsTilesStub(msg - 1, machine->subWindow, 0, 0);
                     }
                 }
             }
 
-            if (wheels->state == LUCKY_WHEELS_SPINNING)
+            if (machine->state == LUCKY_WHEELS_SPINNING)
             {
-                for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+                for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
                 {
-                    REEL *reel = &wheels->reels[i];
+                    LUCKY_WHEEL *wheel = &machine->wheels[i];
 
-                    if (reel->held == 0)
+                    if (wheel->held == 0)
                     {
-                        if (reel->stop != 0)
-                            reel->pos += LUCKY_WHEELS_SPIN_SPEED;
-                        else if ((reel->pos & (LUCKY_WHEELS_SYMBOL_HEIGHT - 1))
+                        if (wheel->stop != 0)
+                            wheel->pos += LUCKY_WHEELS_SPIN_SPEED;
+                        else if ((wheel->pos & (LUCKY_WHEELS_SYMBOL_HEIGHT - 1))
                                  != LUCKY_WHEELS_SYMBOL_HEIGHT / 2)
-                            reel->pos += LUCKY_WHEELS_SPIN_SPEED;
-                        if (reel->pos == LUCKY_WHEELS_REEL_TURN)
-                            reel->pos = 0;
+                            wheel->pos += LUCKY_WHEELS_SPIN_SPEED;
+                        if (wheel->pos == LUCKY_WHEELS_WHEEL_TURN)
+                            wheel->pos = 0;
                     }
                 }
             }
             (effect->frame)++;
-            wheels->timer++;
+            machine->timer++;
         }
     }
 
-    if (wheels->state == LUCKY_WHEELS_CHOOSING_HOLDS)
+    if (machine->state == LUCKY_WHEELS_CHOOSING_HOLDS)
     {
-        x          = wheels->cursor * 36 + 36;
+        x          = machine->cursor * 36 + 36;
         y          = 128;
         arrowFrame = 0;
-        if ((wheels->timer & 15) <= 7)
+        if ((machine->timer & 15) <= 7)
             arrowFrame = 1;
-        if (wheels->cursor == LUCKY_WHEELS_LEVER)
+        if (machine->cursor == LUCKY_WHEELS_LEVER)
         {
             x = LUCKY_WHEELS_LEVER_X;
             y = 32;
         }
-        wheels->oam[sprite].attr01 =
+        machine->oam[sprite].attr01 =
             OBJ_X(x - 12) | objectMode | (y + 8) | OBJ_SIZE_32X16 | OBJ_256_COLORS;
-        wheels->oam[sprite].attr2 =
+        machine->oam[sprite].attr2 =
             arrowFrame * SPRITE_TILES_8BPP(32, 16) + LUCKY_WHEELS_ARROW_TILES;
         sprite++;
-        wheels->oam[sprite].attr01 =
+        machine->oam[sprite].attr01 =
             OBJ_X(x + 12) | objectMode | (y + 8) | OBJ_SIZE_32X16 | OBJ_256_COLORS | OBJ_HFLIP;
-        wheels->oam[sprite].attr2 =
+        machine->oam[sprite].attr2 =
             arrowFrame * SPRITE_TILES_8BPP(32, 16) + LUCKY_WHEELS_ARROW_TILES;
         sprite++;
-        wheels->oam[sprite].attr01 = OBJ_X(x) | objectMode | y | OBJ_SIZE_32X32 | OBJ_256_COLORS;
-        wheels->oam[sprite].attr2  = LUCKY_WHEELS_HAND_TILES;
+        machine->oam[sprite].attr01 = OBJ_X(x) | objectMode | y | OBJ_SIZE_32X32 | OBJ_256_COLORS;
+        machine->oam[sprite].attr2  = LUCKY_WHEELS_HAND_TILES;
         sprite++;
     }
 
-    if (wheels->state == LUCKY_WHEELS_SHOWING_WIN)
+    if (machine->state == LUCKY_WHEELS_SHOWING_WIN)
     {
         for (i = 0; i != LUCKY_WHEELS_TITLE_LETTERS; i++)
         {
             PARTICLE *p = &effect->particles[i];
 
             if (LUCKY_WHEELS_TITLE_FIRST_TURNED && i == 0)
-                wheels->oam[sprite].attr01 =
+                machine->oam[sprite].attr01 =
                     OBJ_X(((Sint16)FIXEDtoINT(p->x) + 512 - 16) & OBJ_X_MASK) | objectMode
                     | (((Sint16)FIXEDtoINT(p->y) + OBJ_Y_RANGE + 8) & (OBJ_Y_RANGE - 1))
                     | OBJ_SIZE_32X32 | OBJ_HFLIP | OBJ_VFLIP;
             else
-                wheels->oam[sprite].attr01 =
+                machine->oam[sprite].attr01 =
                     OBJ_X((Sint16)FIXEDtoINT(p->x)) | objectMode
                     | (((Sint16)FIXEDtoINT(p->y) + OBJ_Y_RANGE) & (OBJ_Y_RANGE - 1))
                     | OBJ_SIZE_32X32;
-            wheels->oam[sprite].attr2 =
+            machine->oam[sprite].attr2 =
                 (LuckyWheelsTitleLetterTiles[i] * SPRITE_TILES(32, 32) + LUCKY_WHEELS_TITLE_TILES)
                 | OBJ_PALETTE(LUCKY_WHEELS_JACKPOT_PALETTE);
             p->y         += p->velocityY;
             p->velocityY += toFIXED(1) / 4;
-            if (wheels->timer % 256 == i * 4 + 200)
+            if (machine->timer % 256 == i * 4 + 200)
             {
                 p->velocityY = toFIXED(6);
                 p->variant   = 0;
@@ -1105,28 +1107,29 @@ void fdLuckyWheelsUpdate(void)
 
     for (k = 0; k != LUCKY_WHEELS_MACHINE_LIGHTS; k++)
     {
-        wheels->oam[sprite].attr01 = OBJ_X(LuckyWheelsMachineSpriteX[k]) | objectMode
-                                   | LuckyWheelsMachineSpriteY[k] | OBJ_SIZE_32X16 | OBJ_256_COLORS;
+        machine->oam[sprite].attr01 = OBJ_X(LuckyWheelsMachineSpriteX[k]) | objectMode
+                                    | LuckyWheelsMachineSpriteY[k] | OBJ_SIZE_32X16
+                                    | OBJ_256_COLORS;
         if (k < LUCKY_WHEELS_CORNER_LIGHTS)
-            wheels->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_CORNER_LIGHT_TILES;
+            machine->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_CORNER_LIGHT_TILES;
         else
-            wheels->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_FRAME_LIGHT_TILES;
+            machine->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_FRAME_LIGHT_TILES;
         sprite++;
     }
 
-    for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+    for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
     {
-        if (wheels->reels[i].held == 0)
+        if (machine->wheels[i].held == 0)
         {
-            wheels->oam[sprite].attr01 =
+            machine->oam[sprite].attr01 =
                 objectMode | OBJ_X(i * 36 + 32) | 124 | OBJ_SIZE_32X32 | OBJ_256_COLORS;
-            wheels->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LAMP_TILES;
+            machine->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LAMP_TILES;
         }
         else
         {
-            wheels->oam[sprite].attr01 =
+            machine->oam[sprite].attr01 =
                 objectMode | OBJ_X(i * 36 + 32) | 124 | OBJ_SIZE_32X32 | OBJ_256_COLORS;
-            wheels->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_HELD_LAMP_TILES;
+            machine->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_HELD_LAMP_TILES;
         }
         sprite++;
     }
@@ -1135,98 +1138,99 @@ void fdLuckyWheelsUpdate(void)
     // other tiles.
     for (i = 0; i != LUCKY_WHEELS_PULLS; i++)
     {
-        wheels->oam[sprite].attr01 =
+        machine->oam[sprite].attr01 =
             objectMode | OBJ_X(i * 16 + 32) | 3 | OBJ_SIZE_32X16 | OBJ_256_COLORS;
-        if (i == wheels->spins)
-            wheels->oam[sprite].attr2 =
+        if (i == machine->spins)
+            machine->oam[sprite].attr2 =
                 (i * 2 * SPRITE_TILES_8BPP(32, 16) + LUCKY_WHEELS_PULL_TILES) | OBJ_PRIORITY(1);
         else
-            wheels->oam[sprite].attr2 = (i * 2 * SPRITE_TILES_8BPP(32, 16) + LUCKY_WHEELS_PULL_TILES
-                                         + SPRITE_TILES_8BPP(32, 16))
-                                      | OBJ_PRIORITY(1);
+            machine->oam[sprite].attr2 = (i * 2 * SPRITE_TILES_8BPP(32, 16)
+                                          + LUCKY_WHEELS_PULL_TILES + SPRITE_TILES_8BPP(32, 16))
+                                       | OBJ_PRIORITY(1);
         sprite++;
     }
 
     for (line = 0; line != LUCKY_WHEELS_PAYLINES; line++)
     {
-        wheels->oam[sprite].attr01 = OBJ_X((516 - ((line & 1) << 3)) & OBJ_X_MASK) | objectMode
-                                   | (line * LUCKY_WHEELS_SYMBOL_HEIGHT + 5) | OBJ_SIZE_32X32
-                                   | OBJ_256_COLORS;
-        if (line > LUCKY_WHEELS_MIDDLE_LINE - wheels->bet
-            && line < wheels->bet + LUCKY_WHEELS_MIDDLE_LINE)
-            wheels->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LIT_LINE_TILES;
+        machine->oam[sprite].attr01 = OBJ_X((516 - ((line & 1) << 3)) & OBJ_X_MASK) | objectMode
+                                    | (line * LUCKY_WHEELS_SYMBOL_HEIGHT + 5) | OBJ_SIZE_32X32
+                                    | OBJ_256_COLORS;
+        if (line > LUCKY_WHEELS_MIDDLE_LINE - machine->bet
+            && line < machine->bet + LUCKY_WHEELS_MIDDLE_LINE)
+            machine->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LIT_LINE_TILES;
         else
-            wheels->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LINE_TILES;
+            machine->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LINE_TILES;
         sprite++;
     }
 
-    for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+    for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
     {
-        REEL *reel = &wheels->reels[i];
+        LUCKY_WHEEL *wheel = &machine->wheels[i];
 
         for (line = 0; line != LUCKY_WHEELS_PAYLINES; line++)
         {
-            wheels->oam[sprite].attr01 =
-                (line * LUCKY_WHEELS_SYMBOL_HEIGHT + reel->pos % LUCKY_WHEELS_SYMBOL_HEIGHT + 4)
+            machine->oam[sprite].attr01 =
+                (line * LUCKY_WHEELS_SYMBOL_HEIGHT + wheel->pos % LUCKY_WHEELS_SYMBOL_HEIGHT + 4)
                 | OBJ_X(i * 32 + 40) | OBJ_SIZE_32X16 | OBJ_256_COLORS;
-            wheels->oam[sprite].attr2 = reel->symbols[(line - reel->pos / LUCKY_WHEELS_SYMBOL_HEIGHT
-                                                       + LUCKY_WHEELS_REEL_SYMBOLS)
-                                                      % LUCKY_WHEELS_REEL_SYMBOLS]
-                                          * SPRITE_TILES_8BPP(32, 16)
-                                      | OBJ_PRIORITY(2);
+            machine->oam[sprite].attr2 =
+                wheel->symbols[(line - wheel->pos / LUCKY_WHEELS_SYMBOL_HEIGHT
+                                + LUCKY_WHEELS_WHEEL_SYMBOLS)
+                               % LUCKY_WHEELS_WHEEL_SYMBOLS]
+                    * SPRITE_TILES_8BPP(32, 16)
+                | OBJ_PRIORITY(2);
             sprite++;
         }
     }
 
     // The lever, pulled down and let back up, then bouncing as it settles.
     lever = LUCKY_WHEELS_LEVER_Y;
-    if (wheels->state == LUCKY_WHEELS_SPINNING)
+    if (machine->state == LUCKY_WHEELS_SPINNING)
     {
-        if (wheels->timer < LUCKY_WHEELS_LEVER_PULL_FRAMES)
+        if (machine->timer < LUCKY_WHEELS_LEVER_PULL_FRAMES)
             lever =
-                FIXEDtoINT(sySin(wheels->timer * (DEGtoANG(180) / LUCKY_WHEELS_LEVER_PULL_FRAMES))
+                FIXEDtoINT(sySin(machine->timer * (DEGtoANG(180) / LUCKY_WHEELS_LEVER_PULL_FRAMES))
                            * LUCKY_WHEELS_LEVER_PULL)
                 + LUCKY_WHEELS_LEVER_Y;
-        else if (wheels->timer < LUCKY_WHEELS_LEVER_FRAMES)
-            lever = FIXEDtoINT(sySin(wheels->timer * (TRIG_TURN / 16) - TRIG_TURN * 3) * 4)
+        else if (machine->timer < LUCKY_WHEELS_LEVER_FRAMES)
+            lever = FIXEDtoINT(sySin(machine->timer * (TRIG_TURN / 16) - TRIG_TURN * 3) * 4)
                   + LUCKY_WHEELS_LEVER_Y;
     }
-    wheels->oam[sprite].attr01 =
+    machine->oam[sprite].attr01 =
         lever | objectMode | OBJ_X(LUCKY_WHEELS_LEVER_X) | OBJ_SIZE_32X16 | OBJ_256_COLORS;
-    wheels->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LEVER_TILES;
+    machine->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LEVER_TILES;
     sprite++;
 
     // The lever's slot, in eight pieces from its top: two of its own, four alike and two for its
     // bottom.
     for (k = 0; k != LUCKY_WHEELS_LEVER_SLOT_PIECES; k++)
     {
-        wheels->oam[sprite].attr01 = objectMode | (k * 16 + LUCKY_WHEELS_LEVER_SLOT_Y)
-                                   | OBJ_X(LUCKY_WHEELS_LEVER_SLOT_X) | OBJ_SIZE_32X16
-                                   | OBJ_256_COLORS;
+        machine->oam[sprite].attr01 = objectMode | (k * 16 + LUCKY_WHEELS_LEVER_SLOT_Y)
+                                    | OBJ_X(LUCKY_WHEELS_LEVER_SLOT_X) | OBJ_SIZE_32X16
+                                    | OBJ_256_COLORS;
         if (k == 0)
-            wheels->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LEVER_SLOT_TILES;
+            machine->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LEVER_SLOT_TILES;
         else if (k == 1)
-            wheels->oam[sprite].attr2 =
+            machine->oam[sprite].attr2 =
                 OBJ_PRIORITY(1) | (LUCKY_WHEELS_LEVER_SLOT_TILES + SPRITE_TILES_8BPP(32, 16));
         else if (k == 6)
-            wheels->oam[sprite].attr2 =
+            machine->oam[sprite].attr2 =
                 OBJ_PRIORITY(1) | (LUCKY_WHEELS_LEVER_SLOT_TILES + 3 * SPRITE_TILES_8BPP(32, 16));
         else if (k == 7)
-            wheels->oam[sprite].attr2 =
+            machine->oam[sprite].attr2 =
                 OBJ_PRIORITY(1) | (LUCKY_WHEELS_LEVER_SLOT_TILES + 4 * SPRITE_TILES_8BPP(32, 16));
         else
-            wheels->oam[sprite].attr2 =
+            machine->oam[sprite].attr2 =
                 OBJ_PRIORITY(1) | (LUCKY_WHEELS_LEVER_SLOT_TILES + 2 * SPRITE_TILES_8BPP(32, 16));
         sprite++;
     }
 
     for (; sprite != OAM_SIZE / sizeof(OAM_WORDS); sprite++)
     {
-        wheels->oam[sprite].attr01 = OBJ_X(DISPLAY_WIDTH) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
-        wheels->oam[sprite].attr2  = 0;
+        machine->oam[sprite].attr01 = OBJ_X(DISPLAY_WIDTH) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
+        machine->oam[sprite].attr2  = 0;
     }
 
-    syDMAXCopy(wheels->oam, OAM, DMA_COPY_WORDS(sprite * 2), REG_DMA3);
+    syDMAXCopy(machine->oam, OAM, DMA_COPY_WORDS(sprite * 2), REG_DMA3);
 }
 
 // The screen lines of the wheels' top and bottom edges, and the lines from each that
@@ -1241,7 +1245,7 @@ void fdLuckyWheelsUpdate(void)
 // betting window, and starts at betting.
 void fdLuckyWheelsSetUpBetting(void)
 {
-    LUCKY_WHEELS_STATE  *wheels;
+    LUCKY_WHEELS_STATE  *machine;
     BATTLE_EFFECT_STATE *effect;
     PARTICLE            *letter;
     const Uint8         *width;
@@ -1253,10 +1257,10 @@ void fdLuckyWheelsSetUpBetting(void)
     WINDOW              *window;
     Sint32               msg;
 
-    wheels = ((LUCKY_WHEELS_STATE **)
-                  BattleEffectStateWork)[LUCKY_WHEELS_HEAP_SLOT - HEAP_SLOT_BATTLE_EFFECT];
-    effect = BattleEffectStateWork[0];
-    left   = 0;
+    machine = ((LUCKY_WHEELS_STATE **)
+                   BattleEffectStateWork)[LUCKY_WHEELS_HEAP_SLOT - HEAP_SLOT_BATTLE_EFFECT];
+    effect  = BattleEffectStateWork[0];
+    left    = 0;
     // Twice the sparks the win uses are cleared.
     for (i = 0; i != 2 * LUCKY_WHEELS_SPARK_COUNT; i++)
         LUCKY_WHEELS_SPARKS[i].variant = 0;
@@ -1277,31 +1281,31 @@ void fdLuckyWheelsSetUpBetting(void)
     }
 
     for (i = 0; i != DISPLAY_HEIGHT; i++)
-        wheels->scanlineOffsets[i] = 0;
+        machine->scanlineOffsets[i] = 0;
 
     // The wheels darken toward their top and bottom edges, as a drum turns away: BLDY falls from
     // LUCKY_WHEELS_SHADE_LEVEL at each edge to 0 over a quarter turn of the cosine.
     for (i = 0; i != LUCKY_WHEELS_SHADE_LINES; i++)
     {
         angle = i * (DEGtoANG(90) / LUCKY_WHEELS_SHADE_LINES);
-        wheels->scanlineOffsets[LUCKY_WHEELS_WHEELS_TOP + i] =
+        machine->scanlineOffsets[LUCKY_WHEELS_WHEELS_TOP + i] =
             FIXEDtoINT((Uint32)(syCos(angle) * LUCKY_WHEELS_SHADE_LEVEL));
-        wheels->scanlineOffsets[LUCKY_WHEELS_WHEELS_BOTTOM - i] =
+        machine->scanlineOffsets[LUCKY_WHEELS_WHEELS_BOTTOM - i] =
             FIXEDtoINT((Uint32)(syCos(angle) * LUCKY_WHEELS_SHADE_LEVEL));
     }
 
-    wheels->spins         = 0;
-    wheels->state         = LUCKY_WHEELS_BETTING;
-    wheels->cursor        = 0;
+    machine->spins        = 0;
+    machine->state        = LUCKY_WHEELS_BETTING;
+    machine->cursor       = 0;
     effect->transferMode  = CANVAS_COPY_AND_CLEAR;
     effect->transferValue = 0;
     REG_BLDCNT            = 0;
-    window            = mnWindowCreateStub(18, 0, 12, 4, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-    wheels->subWindow = window;
+    window             = mnWindowCreateStub(18, 0, 12, 4, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
+    machine->subWindow = window;
     // "Game ticket" above "Bet".
-    msg               = MsgSlotsBet;
+    msg                = MsgSlotsBet;
     mnTextDrawMessageAsTilesStub(msg, window, 0, 8);
-    mnTextDrawMessageAsTilesStub(msg - 1, wheels->subWindow, 0, 0);
+    mnTextDrawMessageAsTilesStub(msg - 1, machine->subWindow, 0, 0);
 }
 
 // The places on each wheel given a set symbol after the random fill: one of each plain symbol, then
@@ -1320,7 +1324,7 @@ void fdLuckyWheelsRun(void)
     Uint8               *sheet;
     void                *canvas;
     BATTLE_EFFECT_STATE *effect;
-    LUCKY_WHEELS_STATE  *wheels;
+    LUCKY_WHEELS_STATE  *machine;
     PARTY_HOLDINGS      *holdings;
     Uint8               *entry;
     Uint8               *tiles;
@@ -1333,13 +1337,13 @@ void fdLuckyWheelsRun(void)
     sheet    = syHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, GLOW_SHEET_ROOM);
     canvas   = syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, LUCKY_WHEELS_CANVAS_SIZE);
     effect   = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof(BATTLE_EFFECT_STATE));
-    wheels   = syHeapSlotAllocateEWRAM(LUCKY_WHEELS_HEAP_SLOT, sizeof(LUCKY_WHEELS_STATE));
+    machine  = syHeapSlotAllocateEWRAM(LUCKY_WHEELS_HEAP_SLOT, sizeof(LUCKY_WHEELS_STATE));
     tiles    = RamMapGridMetatileBuffer;
     holdings = &MainRoutineStateWork.holdings;
     syResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
     holdings->wonPrizes[0] = LUCKY_WHEELS_PRIZE_LIST_END;
-    wheels->repeat         = 0;
-    wheels->bet            = 1;
+    machine->repeat        = 0;
+    machine->bet           = 1;
     syInitEvent();
     OamCopyEnabled = 0;
 
@@ -1442,11 +1446,11 @@ void fdLuckyWheelsRun(void)
         Uint16 *shade   = (Uint16 *)(effect->sheet + BG_PLTT_SIZE);
         Sint32  size    = LUCKY_WHEELS_CANVAS_SIZE;
 
-        wheels->state   = LUCKY_WHEELS_BETTING;
-        wheels->cursor  = 0;
-        wheels->spins   = 0;
+        machine->state  = LUCKY_WHEELS_BETTING;
+        machine->cursor = 0;
+        machine->spins  = 0;
         effect->frame   = 0;
-        wheels->timer   = 0;
+        machine->timer  = 0;
         syDMAXCopy(syResourceGetTableEntry(RESOURCE_JUPITER_DJINN_SHEET),
                    (void *)BG_PLTT,
                    DMA_COPY_WORDS(LUCKY_WHEELS_SPARK_COLORS / 2),
@@ -1472,26 +1476,26 @@ void fdLuckyWheelsRun(void)
         mnWindowSystemInitFieldStub();
         fdLuckyWheelsSetUpBetting();
 
-        for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+        for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
         {
-            REEL *reel = &wheels->reels[i];
+            LUCKY_WHEEL *wheel = &machine->wheels[i];
 
-            reel->pos  = LUCKY_WHEELS_SYMBOL_HEIGHT / 2;
-            reel->held = 0;
-            reel->stop = -1;
-            for (k = 0; k != LUCKY_WHEELS_REEL_SYMBOLS; k++)
+            wheel->pos         = LUCKY_WHEELS_SYMBOL_HEIGHT / 2;
+            wheel->held        = 0;
+            wheel->stop        = -1;
+            for (k = 0; k != LUCKY_WHEELS_WHEEL_SYMBOLS; k++)
                 // One of the plain symbols, all numbered below the wild one.
-                reel->symbols[k] = syRandom() % LUCKY_WHEELS_WILD_SYMBOL;
+                wheel->symbols[k] = syRandom() % LUCKY_WHEELS_WILD_SYMBOL;
         }
         // Then eight different places on each wheel take one of each plain symbol and three moons,
         // so every symbol is on every wheel.
-        for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
+        for (i = 0; i != LUCKY_WHEELS_WHEEL_COUNT; i++)
         {
-            REEL *reel = &wheels->reels[i];
+            LUCKY_WHEEL *wheel = &machine->wheels[i];
 
             for (j = 0; j != LUCKY_WHEELS_PLACED_SYMBOLS; j++)
             {
-                picks[j] = syRandom() % LUCKY_WHEELS_REEL_SYMBOLS;
+                picks[j] = syRandom() % LUCKY_WHEELS_WHEEL_SYMBOLS;
                 for (k = 0; k != j; k++)
                 {
                     if (picks[j] == picks[k])
@@ -1507,7 +1511,7 @@ void fdLuckyWheelsRun(void)
 
                 if (symbol > LUCKY_WHEELS_WILD_SYMBOL)
                     symbol = LUCKY_WHEELS_WILD_SYMBOL;
-                reel->symbols[picks[k]] = symbol;
+                wheel->symbols[picks[k]] = symbol;
             }
         }
 
@@ -1531,7 +1535,7 @@ void fdLuckyWheelsRun(void)
             WINDOW *window =
                 mnWindowCreateStub(6, 16, 18, 3, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
 
-            wheels->window = window;
+            machine->window = window;
             mnTextDrawMessageAsTilesStub(MsgSlotsControls, window, 0, 0);
         }
         else
@@ -1543,17 +1547,17 @@ void fdLuckyWheelsRun(void)
                                                 WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
             Sint32  msg;
 
-            wheels->window = window;
+            machine->window = window;
             // "Press up or down to change value" above the controls.
-            msg            = MsgSlotsChangeBet;
+            msg             = MsgSlotsChangeBet;
             mnTextDrawMessageAsTilesStub(msg, window, 0, 0);
-            mnTextDrawMessageAsTilesStub(msg + 1, wheels->window, 0, 8);
+            mnTextDrawMessageAsTilesStub(msg + 1, machine->window, 0, 8);
         }
         effect->transferPending = 0;
         sySetEvent(fdLuckyWheelsUpdate, EVENT_PASS_VBLANK);
         sySetEvent(fdLuckyWheelsTransferCanvas, EVENT_PASS_VBLANK);
 
-        for (frame = 0; wheels->state != LUCKY_WHEELS_DONE; frame++)
+        for (frame = 0; machine->state != LUCKY_WHEELS_DONE; frame++)
         {
             if (frame <= LUCKY_WHEELS_FADE_TICKS)
             {
@@ -1566,7 +1570,7 @@ void fdLuckyWheelsRun(void)
                                      frame * (toFIXED(1) / LUCKY_WHEELS_FADE_TICKS),
                                      BG_PLTT_COLORS);
             }
-            if (wheels->state == LUCKY_WHEELS_SHOWING_WIN)
+            if (machine->state == LUCKY_WHEELS_SHOWING_WIN)
             {
                 Sint32 phase = frame % (LUCKY_WHEELS_CYCLE_PALETTES * LUCKY_WHEELS_CYCLE_TICKS);
 
@@ -1580,9 +1584,9 @@ void fdLuckyWheelsRun(void)
                     fdLuckyWheelsStepSparkColors(RESOURCE_LIME_PALETTE);
                 else
                     fdLuckyWheelsStepSparkColors(RESOURCE_JUPITER_DJINN_SHEET);
-                if (wheels->timer < LUCKY_WHEELS_FADE_TICKS)
+                if (machine->timer < LUCKY_WHEELS_FADE_TICKS)
                     fdLuckyWheelsDarkenStep();
-                if (wheels->timer > LUCKY_WHEELS_FADE_TICKS && (frame & 7) == 0)
+                if (machine->timer > LUCKY_WHEELS_FADE_TICKS && (frame & 7) == 0)
                 {
                     Sint32    x = (syRandom() & 127) + 56;
                     Sint32    y = (syRandom() & 31) + 48;
@@ -1644,24 +1648,24 @@ void fdLuckyWheelsRun(void)
                 }
             }
             // The paylines bet on while betting, or those won, blinking.
-            if (wheels->state == LUCKY_WHEELS_BETTING || wheels->state == LUCKY_WHEELS_WON)
+            if (machine->state == LUCKY_WHEELS_BETTING || machine->state == LUCKY_WHEELS_WON)
             {
                 for (j = 0; j != LUCKY_WHEELS_PAYLINES; j++)
                     litLines[j] = 0;
-                if (wheels->state == LUCKY_WHEELS_BETTING)
+                if (machine->state == LUCKY_WHEELS_BETTING)
                 {
                     litLines[LUCKY_WHEELS_MIDDLE_LINE] = 1;
-                    if (wheels->bet > 1)
+                    if (machine->bet > 1)
                     {
                         litLines[LUCKY_WHEELS_MIDDLE_LINE + 1] = 1;
                         litLines[LUCKY_WHEELS_MIDDLE_LINE - 1] = 1;
                     }
-                    if (wheels->bet > 2)
+                    if (machine->bet > 2)
                     {
                         litLines[LUCKY_WHEELS_MIDDLE_LINE + 2] = 1;
                         litLines[LUCKY_WHEELS_MIDDLE_LINE - 2] = 1;
                     }
-                    if (wheels->bet > 3)
+                    if (machine->bet > 3)
                     {
                         litLines[LUCKY_WHEELS_MIDDLE_LINE + 3] = 1;
                         litLines[LUCKY_WHEELS_MIDDLE_LINE - 3] = 1;
@@ -1670,7 +1674,7 @@ void fdLuckyWheelsRun(void)
                 else if ((frame & 7) <= 3)
                 {
                     for (j = 0; j != LUCKY_WHEELS_PAYLINES; j++)
-                        litLines[j] = wheels->winningLines[j];
+                        litLines[j] = machine->winningLines[j];
                 }
                 // Each three pixels thick, its middle the lighter green. The five rows run 16
                 // pixels apart from their gems, staggered at x 20 and 28, to x 200; the two

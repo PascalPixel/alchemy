@@ -1,5 +1,5 @@
-// Nirvana, Stone Justice, Soul Shatter and Serac, and the entries of Heavy Divide and Strong Hit.
-// Part of battle_effect.c.
+// Nirvana, Stone Justice, Soul Shatter and Serac, and Heavy Divide's and Strong Hit's ways into
+// the heavy blow. Part of battle_effect.c.
 
 #define NIRVANA_TICKS          80
 // The orb is drawn as two rings of NIRVANA_SPARKS / 2 sparks, a quarter turn apart, turning about
@@ -23,7 +23,7 @@ void btEffectRunNirvana(BATTLE_EFFECT_PARM *args)
     MOTION_OBJECT       *object;
     PARTICLE            *orb;
     Sint32               half;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
 
     state  = RamHeapSlots->battleEffect;
@@ -46,20 +46,20 @@ void btEffectRunNirvana(BATTLE_EFFECT_PARM *args)
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     sySoundPlayStub(SE_SWIRL);
 
-    for (frame = 0; frame != NIRVANA_TICKS; frame++)
+    for (tick = 0; tick != NIRVANA_TICKS; tick++)
     {
         MOTION_OBJECT *user     = btObjectGetStub(args->user)->object;
         Sint32         userHalf = btUnitGetEffectHeightStub(args->user) / 2;
 
-        if (frame == 64)
+        if (tick == 64)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         syInitMatrix();
         syLookAtLoad(view->eye, view->focus);
-        if (frame == 72)
+        if (tick == 72)
             btEffectTintBattler(args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
-        if (frame == 79)
+        if (tick == 79)
             btEffectTintBattler(args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
-        if (frame == 0)
+        if (tick == 0)
             btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 42);
         if (orb->variant == 0)
         {
@@ -73,11 +73,11 @@ void btEffectRunNirvana(BATTLE_EFFECT_PARM *args)
                 syPushMatrix();
                 syTranslate(orb->x, orb->y, orb->z);
                 if (i < NIRVANA_SPARKS / 2)
-                    syRotX(frame * (TRIG_TURN / 128));
+                    syRotX(tick * (TRIG_TURN / 128));
                 else
-                    syRotX(frame * (TRIG_TURN / 128) + DEGtoANG(90));
-                syRotZ(i * (TRIG_TURN / 12) + frame * (TRIG_TURN / 64));
-                syTranslate(0, sySin(frame * (TRIG_TURN / 160)) * NIRVANA_RING_RADIUS, 0);
+                    syRotX(tick * (TRIG_TURN / 128) + DEGtoANG(90));
+                syRotZ(i * (TRIG_TURN / 12) + tick * (TRIG_TURN / 64));
+                syTranslate(0, sySin(tick * (TRIG_TURN / 160)) * NIRVANA_RING_RADIUS, 0);
                 point[0] = 0;
                 point[1] = 0;
                 point[2] = 0;
@@ -92,7 +92,7 @@ void btEffectRunNirvana(BATTLE_EFFECT_PARM *args)
                      size * 2);
             }
             btParticleAdvanceWithGravity3D(orb, 62, 0);
-            if (frame > 0)
+            if (tick > 0)
             {
                 Sint32 dx = NIRVANA_PULL(user->x - orb->x);
                 Sint32 dy = NIRVANA_PULL(user->y + userHalf - orb->y);
@@ -144,7 +144,7 @@ void btEffectRunStoneJustice(BATTLE_EFFECT_PARM *args)
     SCREEN_POINT         userPos;
     SCREEN_POINT         targetPos;
     PARTICLE            *rock;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               hit;
     Sint32               i;
 
@@ -162,18 +162,18 @@ void btEffectRunStoneJustice(BATTLE_EFFECT_PARM *args)
     user        = btObjectGetStub(args->user)->object;
     fdActorSetAnimationSpeedStub(user, ANIM_STEP_NORMAL * 3);
 
-    for (frame = 0; frame != STONE_JUSTICE_TICKS; frame++)
+    for (tick = 0; tick != STONE_JUSTICE_TICKS; tick++)
     {
         btEffectPosProjectScaledBattler(args->user, &userPos);
         btEffectPosProjectScaledBattler(args->targets[0], &targetPos);
-        if (frame == 0)
+        if (tick == 0)
             sySoundPlayStub(SE_GATE_MOVE);
-        if (frame == STONE_JUSTICE_HURL_TICK)
+        if (tick == STONE_JUSTICE_HURL_TICK)
             sySoundPlayStub(SE_LAUNCH);
 
         // Tick 0: the rocks stand in a column 2 pixels apart from canvas row 96 down, on the user's
         // side of the canvas, and are thrown upward at random speeds.
-        if (frame == 0)
+        if (tick == 0)
         {
             for (i = 0; i != STONE_JUSTICE_ROCKS; i++)
             {
@@ -191,11 +191,11 @@ void btEffectRunStoneJustice(BATTLE_EFFECT_PARM *args)
                 rock->variant   = 0;
             }
         }
-        if (frame == 52)
+        if (tick == 52)
             fdActorSelectAnimationStub(user, POSE_LEAP);
 
         // The background follows the rocks, ever faster.
-        if (frame > STONE_JUSTICE_HURL_TICK)
+        if (tick > STONE_JUSTICE_HURL_TICK)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
                 scroll += scrollSpeed;
@@ -249,7 +249,7 @@ void btEffectRunStoneJustice(BATTLE_EFFECT_PARM *args)
             }
             btParticleAdvanceWithGravity2D(rock, 60, 0);
             rock->velocityZ += rock->z;
-            if (frame > i / 2 + STONE_JUSTICE_HURL_TICK)
+            if (tick > i / 2 + STONE_JUSTICE_HURL_TICK)
             {
                 if (args->side == EFFECT_SIDE_ENEMIES)
                     rock->velocityX -= toFIXED(1) / 2;
@@ -310,7 +310,7 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
     DRAW_RECTANGLE       draw[2];
     SCREEN_POINT         pos;
     SCREEN_POINT         screen;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
 
     state  = RamHeapSlots->battleEffect;
@@ -329,11 +329,11 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
     pos.x             /= 2;
     state->shakeFrame  = 8;
 
-    for (frame = 0; frame != SOUL_SHATTER_TICKS; frame++)
+    for (tick = 0; tick != SOUL_SHATTER_TICKS; tick++)
     {
         // Tick 0: sparks leave the column's foot upward, and the motes start at the target, 52
         // pixels up, in every direction.
-        if (frame == 0)
+        if (tick == 0)
         {
             target->y = 0;
             {
@@ -372,9 +372,9 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
 
         // The sounds: the burst, the target thrown up 32 pixels, the user raising a hand, the drain
         // and the target's fall.
-        if (frame == 4)
+        if (tick == 4)
             sySoundPlayStub(SE_POWER_UP);
-        if (frame == 10)
+        if (tick == 10)
         {
             state->shakeFrame = 8;
             sySoundPlayStub(SE_CLATTER);
@@ -382,29 +382,29 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
             target->verticalMotionStrength = 0;
             target->y                      = toFIXED(32);
         }
-        if (frame == 80)
+        if (tick == 80)
             target->verticalMotionStrength = BATTLE_UNIT_GRAVITY;
-        if (frame == 24)
+        if (tick == 24)
             btEffectTintBattler(args->user, TINT_KEEP, POSE_CAST, TINT_KEEP, 0);
-        if (frame == 40)
+        if (tick == 40)
             sySoundPlayStub(SE_SWIRL);
-        if (frame == 32)
+        if (tick == 32)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-        if (frame == 64)
+        if (tick == 64)
             btEffectTintBattler(args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
-        if (frame == 88)
+        if (tick == 88)
             btEffectTintBattler(args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
 
         // The column: its two halves, the right one mirrored.
-        if (frame > 7)
+        if (tick > 7)
         {
             Sint32 centre = pos.x;
             Sint32 height;
 
-            if (frame <= 79)
-                height = frame * 12 - 96;
+            if (tick <= 79)
+                height = tick * 12 - 96;
             else
-                height = 560 - frame * 6;
+                height = 560 - tick * 6;
             if (height > 0)
             {
                 Uint32 mode;
@@ -443,7 +443,7 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
 
             for (i = 0, spark = state->particles; i != SOUL_SHATTER_SPARKS; i++, spark++)
             {
-                if (frame >= i / 2 + 8 && spark->variant < SOUL_SHATTER_SPARK_TICKS)
+                if (tick >= i / 2 + 8 && spark->variant < SOUL_SHATTER_SPARK_TICKS)
                 {
                     Sint32 cell = spark->variant / 3;
                     Sint32 x    = FIXED_INTEGER_PART(spark->x);
@@ -466,7 +466,7 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
 
         // From tick 32 the motes fly; mote i turns toward the user's middle from tick 32 + i and
         // vanishes once it passes the user.
-        if (frame > 31)
+        if (tick > 31)
         {
             MOTION_OBJECT *user;
             Sint32         userHalfHeight;
@@ -495,7 +495,7 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
                             size,
                             size * 2);
                     btParticleAdvanceWithGravity3D(mote, 62, 0);
-                    if (frame > i + 32)
+                    if (tick > i + 32)
                     {
                         Sint32 dx        = (user->x - mote->x) >> 7;
                         Sint32 dy        = (user->y + userHalfHeight - mote->y) >> 7;
@@ -527,7 +527,7 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
         }
 
         EFFECT_RELEASE_BLITTERS();
-        if (frame <= 7)
+        if (tick <= 7)
             btCameraShake(4, 4);
         else
             btCameraShake(16, 16);
@@ -598,7 +598,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
 {
     void                *canvas;
     BATTLE_EFFECT_STATE *state;
-    Sint32               frame;
+    Sint32               tick;
     DRAW_RECTANGLE       blitters[2];
     Sint32               screenB[3];
     Sint32               screenA[3];
@@ -658,9 +658,9 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
         REG_BG2PA = Q_8_8(1);
         REG_BG2X  = 0;
 
-        for (frame = 0; frame != SERAC_TICKS; frame++)
+        for (tick = 0; tick != SERAC_TICKS; tick++)
         {
-            if (frame == 0)
+            if (tick == 0)
             {
                 camera->yaw = savedYaw;
                 for (row = 0; row != SERAC_SPIRE_RINGS; row++)
@@ -730,17 +730,17 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
             }
 
             // The camera circles the spire.
-            if ((Uint32)(frame - 4) <= 79)
+            if ((Uint32)(tick - 4) <= 79)
             {
                 Sint32 turn;
 
-                if (frame <= 63)
+                if (tick <= 63)
                 {
                     turn = SERAC_CAMERA_TURN;
                 }
                 else
                 {
-                    turn = 1600 - frame * 20;
+                    turn = 1600 - tick * 20;
                 }
                 if (args->side == EFFECT_SIDE_ENEMIES)
                 {
@@ -774,6 +774,8 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
             world[1] = 0;
             world[2] = target->z;
             syConvert3Dto2D(world, &screen);
+            // The canvas and the projection follow the target across the screen, keeping it
+            // between x = 64 and 176.
             if (screen.x <= 63)
             {
                 screen.x = 64;
@@ -786,9 +788,9 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2X, (64 - screen.x) << 8, IO_WRITE_WORD);
 
             // Dust where the Djinni lands.
-            if ((Uint32)frame <= 63)
+            if ((Uint32)tick <= 63)
             {
-                if (frame == 0)
+                if (tick == 0)
                 {
                     for (i = 0; i != SERAC_DUST_PUFFS; i++)
                     {
@@ -829,11 +831,11 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                 }
             }
             // The Djinni falls.
-            if (frame <= 29)
+            if (tick <= 29)
             {
                 point.x     = target->x;
-                point.y     = toFIXED(60) - frame * toFIXED(2);
-                point.depth = target->z + (sySin(frame * (TRIG_TURN / 128)) << 5);
+                point.y     = toFIXED(60) - tick * toFIXED(2);
+                point.depth = target->z + (sySin(tick * (TRIG_TURN / 128)) << 5);
                 syConvert3Dto2D((const FIXED *)&point, &dropScreen);
                 blitters[1](canvas,
                             state->sheet + SERAC_MERCURY_DJINN_PICTURES,
@@ -842,42 +844,42 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                             DJINNI_WIDTH,
                             DJINNI_HEIGHT);
             }
-            if (frame == 4)
+            if (tick == 4)
             {
                 sySoundPlayStub(SE_SWITCH_MECHANISM);
             }
-            if (frame == 30)
+            if (tick == 30)
             {
                 sySoundPlayStub(SE_DJINNI_SET);
             }
-            if (frame == 60)
+            if (tick == 60)
             {
                 sySoundPlayStub(SE_POWER_UP);
             }
-            if (frame == 64)
+            if (tick == 64)
             {
                 sySoundPlayStub(SE_HEAVY_IMPACT);
                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
             }
-            if (frame == 30)
+            if (tick == 30)
             {
                 btEffectTintBattler(
                     args->targets[0], SPRITE_COLOR_BLUE_TINT, POSE_DAMAGE, TINT_KEEP, 0);
             }
-            if (frame == 26)
+            if (tick == 26)
             {
                 state->shakeFrame = 8;
             }
-            if (frame == 64)
+            if (tick == 64)
             {
                 state->shakeFrame = 4;
                 btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
             }
-            if (frame == 70)
+            if (tick == 70)
             {
                 btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
             }
-            if (frame == 56)
+            if (tick == 56)
             {
                 // The caster closes four fifths of the way.
                 ACTOR *caster = (ACTOR *)btObjectGetStub(args->user)->object;
@@ -901,15 +903,15 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                 caster->velocityY       = toFIXED(6);
                 caster->gravity         = toFIXED(6) / 5;
                 caster->bounce          = 0;
-                caster->steeringFlags   = 1;
+                caster->steeringFlags   = ACTOR_FACES_MOTION;
                 fdActorStartIdleStub(caster);
                 fdActorSetMoveTargetStub(caster, x, 0, z);
                 fdActorSelectAnimationStub(caster, POSE_LEAP);
             }
 
-            if (frame > 63)
+            if (tick > 63)
             {
-                if (frame == 64)
+                if (tick == 64)
                 {
                     syWordsFillEntry(
                         canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
@@ -944,7 +946,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                     for (i = 0; i != ARRAY_COUNT(state->particles); i++)
                     {
                         PARTICLE *p     = &state->particles[i];
-                        Sint32    angle = (frame + i) * (TRIG_TURN / 64);
+                        Sint32    angle = (tick + i) * (TRIG_TURN / 64);
 
                         if (p->variant < 0)
                         {
@@ -965,9 +967,9 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                     }
                 }
             }
-            if (frame < 64)
+            if (tick < 64)
             {
-                if (frame > 25)
+                if (tick > 25)
                 {
                     Sint32      scale;
                     Sint32      start;
@@ -985,12 +987,12 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                     model->scrollU    = 0;
                     model->texture    = &texture;
                     model->mesh       = mesh;
-                    model->scrollV    = -((frame / 2) & 31);
+                    model->scrollV    = -((tick / 2) & 31);
                     syPushMatrix();
                     spireShade = 0;
-                    if (frame <= 31)
+                    if (tick <= 31)
                     {
-                        scale = frame * SERAC_SPIRE_GROWTH - 26 * SERAC_SPIRE_GROWTH;
+                        scale = tick * SERAC_SPIRE_GROWTH - 26 * SERAC_SPIRE_GROWTH;
                     }
                     else
                     {
@@ -999,7 +1001,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                     model->shade = (const void *)spireShade;
                     syTranslate(target->x, -toFIXED(4), target->z);
                     syScale(scale, scale, scale);
-                    btRenderProjectVertices((const Uint8 *)MapGridMetatileBuffer,
+                    btRenderProjectVertices((const Uint8 *)SERAC_SPIRE_CORNERS,
                                             vertices,
                                             SERAC_SPIRE_RINGS * SERAC_SPIRE_SIDES);
                     btRenderDrawModelList(model);
@@ -1007,7 +1009,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                     model->shade   = (const void *)spireShade;
                     model->kind    = MODEL_SHADED_ADDITIVE;
                     model->scrollU = 0;
-                    model->scrollV = (frame / 2) & 31;
+                    model->scrollV = (tick / 2) & 31;
                     model->flags   = MODEL_ONE_SIDED;
                     btRenderDrawModelList(model);
                     syPopMatrix();
@@ -1029,13 +1031,13 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                         Sint32 shade;
 
                         start = SeracRingStarts[i] + SERAC_RINGS_TICK;
-                        if (frame <= start)
+                        if (tick <= start)
                         {
                             continue;
                         }
-                        size = (frame - start) * SeracRingGrowth[i] * SERAC_RING_GROWTH
+                        size = (tick - start) * SeracRingGrowth[i] * SERAC_RING_GROWTH
                              + SERAC_RING_START_SCALE;
-                        shade = (start - frame) * 8 + 56;
+                        shade = (start - tick) * 8 + 56;
                         if (shade > 0)
                         {
                             shade = 0;
@@ -1048,7 +1050,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                         model->shade = (const void *)shade;
                         syTranslate(target->x, toFIXED(SeracRingHeights[i]), target->z);
                         syScale(size, size, size);
-                        model->scrollU = ((frame + i * 5) & 7) << 4;
+                        model->scrollU = ((tick + i * 5) & 7) << 4;
                         btRenderProjectVertices(BattleEffectCylinderCorners, vertices, 32);
                         btRenderDrawModelList(model);
                         syPopMatrix();

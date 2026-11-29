@@ -234,7 +234,7 @@ extern const Sint8                    HaltFlickerColorModes[];
 extern const Sint8                    BattlePlacementSpots[];
 extern Uint8                          EncounterDjinnBattles[];
 extern Uint16                         BattleUnitWeaponKinds[];
-// The 32x16 spark the swelling arcs over a caster are drawn with (field_effects.s).
+// The 32x16 spark the swelling arcs over a caster are drawn with (field_effects.list.tsv).
 extern const Uint8                    FieldEffectSparkTiles[];
 extern const Uint16                   InputDpadAnglesEightWay[];
 extern const Sint32                   ItemDisplaySparkleScript[];

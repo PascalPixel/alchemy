@@ -62,7 +62,7 @@ typedef struct TILE_MASK
 // The six row patterns that mark the battle menus' range icons, colour 5 over a colour-4 fill, read
 // by mnRangeIconBuildTiles.
 extern const TILE_MASK   MenuBarPatternRows[];
-// The row masks mnBuildPatternTiles XORs into the range icons' tile pairs (menu_tiles.s).
+// The row masks mnBuildPatternTiles XORs into the range icons' tile pairs (menu_pattern_masks.c).
 extern const TILE_MASK   MenuPatternRowMasks[];
 
 // One row of a tile XORed with a row's mask: how mnBuildPatternTiles and mnRangeIconBuildTiles mark

@@ -7,9 +7,8 @@
 #include "field/speaker.h"
 #include "field/sprite.h"
 
-// Their readers declare them in battle.h, field.h, graphics.h, line_scroll.h,
-// field_effect_scripts.h and field_mode_internal.h, and field_mode_palette_fade.c declares the
-// colour curves.
+// Their readers declare them in field.h, field_mode.h, screen_transition.h, script_commands.h,
+// field_effect.h, field_effect_scripts.h and field_mode_internal.h.
 
 // The message of each searchable metatile behavior from 242 to 247, as an offset from
 // MsgTileChecked and MsgTileResult.

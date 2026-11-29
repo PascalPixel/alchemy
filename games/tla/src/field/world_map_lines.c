@@ -1,8 +1,8 @@
 // The World Map's tilt: each line of the screen draws the flat map at its own scale and turn, so
 // the ground seems to stretch away to a horizon. An ARM function, as The Broken Seal's
 // fdWorldMapUpdateAffineLines: its caller copies the function from fdWorldMapUpdateAffineLinesCode
-// (world_map_lines_entry.s) into a heap slot and enters it in Thumb from there, so its stub
-// fdMatrixCallInThumb (world_map_lines_call_thumb.s) travels with it.
+// (field_arm_entries.s) into a heap slot and enters it in Thumb from there, so its stub
+// fdMatrixCallInThumb (field_arm_entries.s) travels with it.
 
 #include "types.h"
 #include "fixed_math.h"

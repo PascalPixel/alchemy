@@ -39,8 +39,9 @@ void   scTrialRoadCopyTouchedMetatiles(
 // through the overlay's own import row).
 void               syImportMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z);
 
-// Cyclone scatters the bushes or weeds it touches (fdCycloneCopyTouchedMetatiles): script_layer.h's
-// scFieldCycloneCopyTouchedMetatiles, through the import this scene calls the function by.
+// Cyclone scatters the bushes or weeds it touches (fdCycloneCopyTouchedMetatiles):
+// script_inline.h's scFieldCycloneCopyTouchedMetatiles, through the import this scene calls the
+// function by.
 static inline void scTrialRoadFieldCycloneCopyTouchedMetatiles(
     Sint32 x, Sint32 z, Sint32 layerIndex, Sint32 width, Sint32 height, Sint32 toX, Sint32 toZ)
 {

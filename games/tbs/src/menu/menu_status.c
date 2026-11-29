@@ -86,7 +86,7 @@ enum
 #define STATUS_ELEMENT_X(element)      (STATUS_ELEMENT_COLUMN(element) * 8)
 
 // Lets the player choose one party member, over the field (the Colosso scenes use it, through
-// menu.s, and so does the debug test).
+// stubs.s, and so does the debug test).
 Sint32 mnPartyMemberChooserOpen(void)
 {
     STAT_SCREEN_STATE *menu = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);

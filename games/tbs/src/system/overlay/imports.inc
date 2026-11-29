@@ -344,9 +344,9 @@
 @ Battle module (battle/stubs.s)
 	stub btDjinnRecoveryCountDownTwenty
 	stub btDebugParamSetLoad
-@ Credits module (credits/stubs.s)
+@ Credits module (menu/credits_stubs.s)
 	stub syImportCreditsRun, mnCreditsRunStub
-@ Title module (title/stubs.s)
+@ Title module (menu/title_stubs.s)
 	stub mnTitleShowTitleScreen
 	stub mnTitleShowPublisherLogo
 	stub syImportTitleShowCamelotLogo, mnTitleShowCamelotLogoStub

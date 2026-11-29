@@ -1,4 +1,4 @@
-
+// Cruel Ruin. Part of battle_effect.c.
 
 // Where Cruel Ruin's pictures are built or decoded in the effect's pictures: SwirlTexture;
 // GlowBandTextureA (GlowBandTextureB in the second act) and GlowBandTextureB; PinkBarSheet; the ten

@@ -104,7 +104,7 @@ void          scAquaRockInsideDrawSplashes(void);
 void          scAquaRockInsideStartSplashes(void);
 Sint32        scAquaRockInsideAddSplash(Sint32 x, Sint32 y, Sint32 z, Sint32 kind);
 Sint32        scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target);
-// The motion of a thing a vent throws out (field/actor_vent_bounce.c).
+// The motion of a thing a vent throws out (shared/actor_vent_bounce.c).
 void          scVentBounce(ACTOR *actor);
 void          scActorStartScripted(ACTOR *actor, Sint32 priority);
 void          scVentPuff(Sint32 *pos, Sint32 base);
@@ -119,7 +119,7 @@ extern Uint32                      OrbitSparkScript[];
 extern Uint32                      AquaRockInsideSplashScript[];
 extern Uint32                      WadingSplashScript[];
 extern Uint32                      RippleScript[];
-// The water pillars' tiles, compressed (graphics/aqua_rock_inside/tiles.s).
+// The water pillars' tiles, compressed (graphics/aqua_rock_inside/tiles.list.tsv).
 extern const Uint8                 AquaRockInsidePillarTiles[];
 // The splashes' tiles, compressed.
 extern const Uint8                 AquaRockInsideSplashTiles[];

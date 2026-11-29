@@ -22,7 +22,7 @@ extern MPlayFunc                MPlayJumpTable[36];
 
 // The driver's tables: its music players, every sound by number, the functions of the extended
 // commands, and its pitch and rate tables. Each music player's work area, its tracks and how many
-// it has, by enum MusicPlayerId (sound/music_player_table.s).
+// it has, by enum MusicPlayerId (sound/music_player_table.c).
 extern const struct MusicPlayer MPlayTable[];
 // Each sound's header and music player, by sound id (sound/song_table.s).
 extern const struct Song        SongTable[];

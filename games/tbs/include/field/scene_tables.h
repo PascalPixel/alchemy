@@ -420,9 +420,9 @@ extern const Sint16   SceneRestartRules[];
 extern Sint32         SceneBattleBackgroundRules[];
 
 // Entrance tables more than one scene file holds, each from a part of src/scene/shared/: the
-// fallback of a cave or island scene (fallback_entrances.c) and of Kalay's
-// (kalay_fallback_entrances.c), the title's and the File Screen's (screen_entrances.c), and Sol
-// Sanctum's Elemental Star room's (sol_sanctum_star_room_entrances.c).
+// fallback of a cave or island scene (scene_entrances_default.c) and of Kalay's
+// (kalay_fallback_entrances.c), the title's and the File Screen's (scene_entrances_mapless.c), and
+// Sol Sanctum's Elemental Star room's (sol_sanctum_star_room_entrances.c).
 extern SCENE_ENTRANCE SceneFallbackEntrances[];
 extern SCENE_ENTRANCE KalayFallbackEntrances[];
 extern SCENE_ENTRANCE ScreenEntrances[];

@@ -32,7 +32,7 @@ Sint8 EpiloguePortraitShown                BSS_DATA;
 // the portrait's left, in pixels
 Sint16 EpiloguePortraitX BSS_DATA          ALIGNED(4);
 
-// The colours of the epilogue's name panel (green_panel.s).
+// The colours of the epilogue's name panel (graphics/epilogue/pal.list.tsv).
 extern const Uint16                        EpilogueNamePanelPalette[];
 
 // mnEndingImageShow as the epilogue shows each of its pictures, through an inline as its waits go

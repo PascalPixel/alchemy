@@ -1,4 +1,4 @@
-
+// Demon Night, Rumble, Haunting and Thorny Grave. Part of battle_effect.c.
 
 // The evil spirits' modes (btEffectRunGatheringLights), each named for the effect that plays it,
 // and its row of GatheringLightsCounts.

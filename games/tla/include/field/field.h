@@ -134,7 +134,7 @@ typedef enum ACTOR_CREATE
 // An fdActorCreate id of ACTOR_CREATE `kind`, above its sprite.
 #define ACTOR_CREATE_KIND(kind)  ((kind) << 12)
 
-// The world map's still image (story.s): its tiles, packed (tagged LZ).
+// The world map's still image (story.list.tsv): its tiles, packed (tagged LZ).
 extern Uint8 WorldMapPackedTiles[];
 // The still image's tile map, packed (tagged LZ), decoded after its tiles.
 extern Uint8 WorldMapPackedPictures[];
@@ -443,14 +443,14 @@ extern ANIMATION_METADATA SpriteAnimationMetadata[];
 extern Uint8              fdRenderDecodePictureCode[];
 
 // The end of the colour tables kept after fdRenderDecodePicture's code, where its copy stops
-// (picture_decode_data.s).
+// (picture_decode.s).
 extern Uint8              fdRenderDecodePictureCopyEnd[];
 
 // The size of the tick scratch block for fdRenderDecodePicture and its tables, an address equal to
 // the size (ld_script.ld).
 extern Uint8              RenderDecodePictureBlockSize[];
 
-// The grid outliner's Thumb entry and ARM code (grid_outline_entry.s), which RAM_CODE_LOAD copies
+// The grid outliner's Thumb entry and ARM code (field_arm_entries.s), which RAM_CODE_LOAD copies
 // to RAM.
 extern const Uint8        fdGridDrawOutlineCode[];
 
@@ -516,16 +516,16 @@ void   fdSpriteAnimationClearStub(void *record);
 
 void   mnDjinnShowJoinedMessageStub(Sint32 owner, Sint32 element, Sint32 djinni);
 
-// The rope's tiles, tagged LZ (rope_vine_pictures.s).
+// The rope's tiles, tagged LZ (rope_vine_pictures.list.tsv).
 extern const Uint8           RopeTiles[];
-// The bottom link of a hanging vine's chain, tagged LZ (rope_vine_pictures.s).
+// The bottom link of a hanging vine's chain, tagged LZ (rope_vine_pictures.list.tsv).
 extern const Uint8           HangingVineChainBottomPicture[];
 
 Sint32                       fdMapGridGetTerrainKindAtStub(Sint32 layer, Sint32 x, Sint32 z);
 
-// The ground particles' tiles, byte LZ (field_effect_particles.s).
+// The ground particles' tiles, byte LZ (field_effect_particles.list.tsv).
 extern const Uint8           WeatherParticleTiles[];
-// The motes' tiles, byte LZ (field_effect_particles.s).
+// The motes' tiles, byte LZ (field_effect_particles.list.tsv).
 extern const Uint8           FieldEffectMoteTiles[];
 
 extern const Uint32          FieldEffectPulseScales[];
@@ -534,12 +534,12 @@ extern const Sint16          LineScrollWaveSine[];
 
 extern const Sint16          WeatherRainSplashFrames[];
 
-// The streaks' tiles, byte LZ (field_effect_particles.s).
+// The streaks' tiles, byte LZ (field_effect_particles.list.tsv).
 extern const Uint8           FieldEffectStreakTiles[];
 
 extern const SPARKLE_PICTURE FieldEffectSparklePictures[];
 
-// The sparkles' tiles, byte LZ (field_effect_particles.s).
+// The sparkles' tiles, byte LZ (field_effect_particles.list.tsv).
 extern const Uint8           FieldEffectSparkleTiles[];
 
 void                         fdActorSpawnWaterSplashStub(ACTOR *actor, Sint32 kind);

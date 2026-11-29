@@ -30,7 +30,7 @@ extern INTERRUPT_HANDLER       IrqHandlers[IRQ_COUNT];
 extern const Uint32            DefaultIrqHandlers[IRQ_COUNT];
 
 // The interrupt dispatcher at the start of the IWRAM-resident code, whose other functions are
-// reached at fixed offsets from it (iwram_call.h).
+// reached at fixed offsets from it (the iwram_call group in system/definitions.h).
 extern Uint8                   syIWRAMIRQMain[];
 // An instruction inside the dispatcher (`orr r3, r3, #0x92`), whose value btDMAStopDMA3 runs as a
 // function.

@@ -426,14 +426,14 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
     fieldState->msg++;
 }
 
-// Unused: reached only through a bare stub in field_mode.s; forwards its arguments to
+// Unused: reached only through a bare stub in mode_stubs.s; forwards its arguments to
 // fdScriptShowMessageAtPos.
 void fdScriptForwardShowMessageAtPos(Sint32 unusedA, Sint32 unusedB, Sint32 x, Sint32 y)
 {
     fdScriptShowMessageAtPos(unusedA, unusedB, x, y);
 }
 
-// Unused: reached only through a bare stub in field_mode.s. It would open the script's message at
+// Unused: reached only through a bare stub in mode_stubs.s. It would open the script's message at
 // (x, y), moved and held as MESSAGE_POSITION_WIDTH says, wait for it and advance the message index;
 // its units are as unknown as fdScriptShowSpeakerMessage's.
 void fdScriptShowMessageAtPos(Sint32 unusedA, Sint32 unusedB, Sint32 x, Sint32 y)

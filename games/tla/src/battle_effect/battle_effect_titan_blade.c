@@ -1,5 +1,5 @@
-// Ragnarok, and the great sword that falls onto the target in Titan Blade and Acheron's Grief. Part
-// of battle_effect.c.
+// The great sword that falls onto the target in Titan Blade and Acheron's Grief. Part of
+// battle_effect.c.
 
 // The falling sword's modes (btEffectRunFallingSword).
 typedef enum FALLING_SWORD_MODE

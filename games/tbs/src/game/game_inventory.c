@@ -421,7 +421,7 @@ Sint32 gmInventoryRepair(Sint32 unitId, Sint32 slot)
     return 0;
 }
 
-// Returns how the ability an item uses picks its targets. Only game.s's bare stub reaches it;
+// Returns how the ability an item uses picks its targets. Only stubs.s's bare stub reaches it;
 // nothing calls it by name.
 Uint8 gmItemGetTargetMode(Sint32 itemId)
 {

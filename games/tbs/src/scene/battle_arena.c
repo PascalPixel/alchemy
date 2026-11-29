@@ -257,7 +257,7 @@ static Sint32 BattleArenaWaitTicks;
 #    define BATTLE_ARENA_NO_RESULT
 #endif
 
-// The Battle Arena's entrances, which fdModeRun reads through entry/battle_arena.s.
+// The Battle Arena's entrances, which fdModeRun reads through entry.s.
 Uint8 *scGetEntrances(void)
 {
     return (Uint8 *)BattleArenaEntrances;

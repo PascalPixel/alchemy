@@ -103,9 +103,9 @@ typedef enum ABILITY_TARGET
 } ABILITY_TARGET;
 
 // ABILITY_DEFINITION.effect: what an ability does besides its damage or healing, applied by
-// btAbilityApplyToTarget unless noted. Each is named for the abilities that have it (actions.tsv,
-// with their English names and descriptions). Sidestep (48), Crazy Voice (52) and Vengeance (89)
-// have effects no code here reads.
+// btAbilityApplyToTarget unless noted. Each is named for the abilities that have it
+// (ability_table.c). Sidestep (48), Crazy Voice (52) and Vengeance (89) have effects no code here
+// reads.
 typedef enum ABILITY_EFFECT
 {
     ABILITY_EFFECT_NONE                    = 0,

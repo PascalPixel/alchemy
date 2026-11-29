@@ -1,6 +1,6 @@
+// Meteor Blow, and the function that fills a mesh's grid with triangles. Part of battle_effect.c.
 
-
-// Meteor Blow's horizontal-blank callback, the same function as battle_effect_particle_streams.c's
+// Meteor Blow's horizontal-blank callback, the same function as battle_effect_starfield_fall.c's
 // btEffectArmPaletteHBlankDMA: stops DMA 0, then arms it to copy one BG palette word per scanline
 // from the line table in the effect state, so the backdrop's colour changes down the screen.
 void btEffectArmMeteorBlowPaletteDMA(void)
@@ -65,7 +65,7 @@ void btMeshBuildGrid(
     triangles[(rows - 1) * columns * 2].vertex[0] = 0;
     triangles[(rows - 1) * columns * 2].vertex[1] = 0;
     triangles[(rows - 1) * columns * 2].vertex[2] = 0;
-} // Meteor Blow. Part of battle_effect.c.
+}
 
 // One star of the sky the meteor flies through: a point on a sphere and the picture it is drawn
 // with, or METEOR_BLOW_PIXEL_STAR.

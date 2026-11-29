@@ -174,7 +174,7 @@ void                fdActorWaitForTrackEndStub(struct ACTOR *actor);
 extern const Sint32 ArrowWobbleAngles[8];
 extern const Sint32 ArrowWobbleFades[4];
 
-// Three 8 by 8 glints the Arrow draws into its canvas, a byte a pixel (arrow_glint.s).
+// Three 8 by 8 glints the Arrow draws into its canvas, a byte a pixel (arrow_glint.list.tsv).
 extern const Uint8  ArrowGlintPixels[];
 
 // The metatiles around the caster Cyclone looks at.

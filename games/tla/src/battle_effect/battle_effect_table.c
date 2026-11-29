@@ -18,7 +18,7 @@
 // A face of no corners ends a textured mesh.
 #define MESH_END                                             0, 0, 0, 0, 0, 0
 
-// A row of LobbedShellsStyles, the four bytes battle_effect_djinn_beams.c reads through its
+// A row of LobbedShellsStyles, the four bytes battle_effect_lobbed_shells.c reads through its
 // LOBBED_SHELLS_ macros: whether the shells burst into shards rather than smoke; the blitter they
 // are drawn with, 0 keeping the brighter level and 1 adding; the shells lobbed at each target; and
 // the ticks the effect runs past the targets' share.

@@ -41,7 +41,7 @@
 //
 //   That table's two jars, an Apple and an Herb (examine cues 100 and
 //   101), are in the village. Only Kolima's layout (kolima's
-//   map.inc) places them, at metatiles (23, 8) and (13, 23).
+//   spots.tsv) places them, at metatiles (23, 8) and (13, 23).
 //
 // - Kolima Bridge (SceneIdKolimaBridge), "the grand bridge across the
 //   river" and "the pride of Kolima" to the village's armor seller, with

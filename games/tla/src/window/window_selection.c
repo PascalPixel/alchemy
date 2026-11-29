@@ -472,7 +472,7 @@ void mnSelectionMenuDraw(void)
     state->status += 1;
 }
 
-// The pictures of the selection row's right and left arrows (sprite_cursors.s).
+// The pictures of the selection row's right and left arrows (sprite_cursors.list.tsv).
 extern Uint8 MenuCursorActorTiles[], MenuCursorLeftActorTiles[];
 
 // Draws the selection screen's left or right arrow (SELECTION_ARROW), nudged outwards while it

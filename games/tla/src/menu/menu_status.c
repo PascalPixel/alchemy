@@ -1193,7 +1193,7 @@ Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 index)
 #undef STATUS_LIST_PAGE_ROWS
 
 // Pairs of 4-bit rows of dots in colour 5, each reaching further right than the last, that
-// mnBuildPatternTiles XORs into its tile pairs (menu_tiles.s).
+// mnBuildPatternTiles XORs into its tile pairs (menu_pattern_masks.c).
 extern const Uint32 MenuPatternRowMasks[][2];
 
 // The words of one range icon's two tiles.

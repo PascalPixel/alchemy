@@ -70,7 +70,7 @@ STATIC_ASSERT(sizeof(WORLD_MAP_PLACE) == 20);
 #define MAP_SCREEN_MARKER_DEPTH 246
 Uint32             fdWorldMapPlaceGetMarker(const WORLD_MAP_PLACE *place);
 
-// fdWorldMapUpdateAffineLines' Thumb entry and ARM code (world_map_lines_entry.s), copied to RAM to
+// fdWorldMapUpdateAffineLines' Thumb entry and ARM code (field_arm_entries.s), copied to RAM to
 // run.
 extern const Uint8 fdWorldMapUpdateAffineLinesCode[];
 

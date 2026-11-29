@@ -14,7 +14,7 @@ typedef enum GAME_START
     GAME_START_DEBUG_FILE_SCREEN = 2  // in debug mode, the File Screen
 } GAME_START;
 
-// system/main_routine.c documents each.
+// game/main_routine.c documents each.
 void   gmTakeExit(Sint32 exitId);
 void   gmReturnFromMode(Sint32 result);
 Sint32 gmGetArea(Sint32 sceneId);

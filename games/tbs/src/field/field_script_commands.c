@@ -1,6 +1,6 @@
 // Actor script commands: waits, jumps, flags, moves and state values.
 //
-// Each `SC_` handler here is reached through ActorScriptCommandTable (actor_script.c), which
+// Each `SC_` handler here is reached through ActorScriptCommandTable (map_grid_data.c), which
 // fdActorUpdateAll and fdActorUpdateAllOnField call for each live actor; each returns 1 to run on
 // and 0 to end the actor's tick (the protocol is in this folder's README).
 
@@ -806,8 +806,8 @@ typedef enum SCRIPT_OPERAND_OPERATION
     }
 
 // The state value handlers, one for each entry of ACTOR_SCRIPT_VALUE (see
-// ActorScriptOperandHandlerTable in actor_script_operands.c); each names the actor field it sets,
-// adds to or compares.
+// ActorScriptOperandHandlerTable in map_grid_data.c); each names the actor field it sets, adds to
+// or compares.
 SCRIPT_DEFINE_OPERAND_ADDRESS(fdActorScriptSetOrCompareScriptAddress, scriptAddr)
 
 // State value SW_CURSOR: sets, adds to or compares the script cursor.
@@ -827,8 +827,8 @@ void fdActorScriptSetOrCompareCursor(SCRIPT_OPERANDS *operands, Sint32 operation
     }
 }
 
-// State value SW_FACING, and the values 2 and 4 either side of it, which actor_script_operands.c
-// points here too: sets, adds to or compares the actor's facing.
+// State value SW_FACING, and the values 2 and 4 either side of it, which map_grid_data.c points
+// here too: sets, adds to or compares the actor's facing.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareFacing, facing, Uint16)
 // State value SW_X: sets, adds to or compares the actor's x.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareX, x)
@@ -855,8 +855,8 @@ void fdActorScriptSetOrCompareRadius(SCRIPT_OPERANDS *state, Sint32 operation, S
 
 // State value SW_SCALE_X: sets, adds to or compares the actor's horizontal scale.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareScaleX, scaleX)
-// State value SW_SCALE_Y, and the value 11 after it, which actor_script_operands.c points here too:
-// sets, adds to or compares the actor's vertical scale.
+// State value SW_SCALE_Y, and the value 11 after it, which map_grid_data.c points here too: sets,
+// adds to or compares the actor's vertical scale.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareScaleY, scaleY)
 // State value SW_VELOCITY_X: sets, adds to or compares the actor's x velocity.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareVelocityX, velocityX)

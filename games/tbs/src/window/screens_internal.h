@@ -302,10 +302,10 @@ typedef struct BATTLE_COMMAND_ROW_STATE
     Sint32                  commandKinds[6];
 } BATTLE_COMMAND_ROW_STATE;
 
-// The Djinn menu's blinking arrow (djinn_blink.s), and where each element's standby count sits in
-// the party status window (window_labels.s). The arrow tile mnBattleDjinnMenuRun copies to the two
-// BG tiles from DJINN_MENU_ARROW_TILE each tick: the first blinks (four ticks shown, four blank),
-// the second stays.
+// The Djinn menu's blinking arrow (djinn_blink.list.tsv), and where each element's standby count
+// sits in the party status window (icon_menu_tables.c). The arrow tile mnBattleDjinnMenuRun copies
+// to the two BG tiles from DJINN_MENU_ARROW_TILE each tick: the first blinks (four ticks shown,
+// four blank), the second stays.
 extern const Uint8 DjinnMenuBlinkTile[32];
 // The two BG tiles of the Djinn menu's arrow: DJINN_MENU_ARROW_TILE blinks, the one after it stays.
 #define DJINN_MENU_ARROW_TILE 808

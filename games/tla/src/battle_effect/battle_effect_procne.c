@@ -1,4 +1,4 @@
-
+// The Procne summon. Part of battle_effect.c.
 
 // v % 3, through the multiply-high function and the reciprocal of 3, sparing a division.
 #define MODULO_THREE(v)              syMathUnsignedMultiplyHighAdd((v), RECIPROCAL_OF(3), -3)

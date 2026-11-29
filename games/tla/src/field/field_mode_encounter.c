@@ -388,8 +388,8 @@ Sint16 fdBattleBackgroundGetSelected(void)
     return MainRoutineStateWork.battleBg;
 }
 
-// A battle background rule's word (scene_rules.c's BATTLE_BACKGROUND): bit 31 marks a battle
-// background, its resource id below; any other word is a scene.
+// A battle background rule's word (battle_background_rules.c's BATTLE_BACKGROUND): bit 31 marks a
+// battle background, its resource id below; any other word is a scene.
 #define BATTLE_BACKGROUND_RULE          0x80000000
 #define BATTLE_BACKGROUND_RULE_RESOURCE 0xffff
 
@@ -402,7 +402,7 @@ void fdBattleBackgroundSelectForMap(void)
     Sint32        target = MainRoutineStateWork.next;
     const Sint32 *table  = SceneBattleBackgroundRules;
     Sint32        entry  = *table++;
-    // The first scene_rules.c word names a battle background.
+    // The first battle_background_rules.c word names a battle background.
     Sint32        backdrop;
 
     if (entry != 0 && entry != target)

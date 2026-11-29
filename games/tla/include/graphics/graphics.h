@@ -16,7 +16,7 @@
 #include "system.h"
 
 // The text decoder's symbol lookup, which mnMessageFind copies to the heap to run
-// (window/lookup_symbol.s).
+// (window/message_decode.s).
 extern const Uint8 TextLookupSymbolCode[];
 // The size of TextLookupSymbolCode.
 extern Uint8       TextLookupSymbolCodeSize[];

@@ -195,7 +195,7 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
     }
 }
 
-// Looks point id up in the map's scene points (its scene_points.tsv, ended by id 0xff) and writes
+// Looks point id up in the map's scene points (its points.tsv, ended by id 0xff) and writes
 // its x and z, in 16.16 pixels, to position; returns 0, or -1 when the map has no such point.
 Sint32 fdScenePointGetPos(Sint32 id, FIXED *pos)
 {

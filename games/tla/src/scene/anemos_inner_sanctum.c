@@ -374,7 +374,7 @@ extern Sint32 AnemosInnerSanctumDurationScripts[];
 // Spawns a field effect at x, y, z moving at the velocity given, its type, scale, palette,
 // priority, script, rotation, spin and update chosen by the EFFECT_USE_ flags from the options.
 //
-// This overlay's own copy of ../field/field_effect_spawn.c, which it does not include: this one
+// This overlay's own copy of shared/field_effect_spawn.c, which it does not include: this one
 // takes actor 0's sprite priority rather than the leader's, picks from the overlay's own duration
 // scripts, and sets a requested priority on the sprite while creating the actor through the import.
 void          scFieldEffectSpawn(Sint32                x,

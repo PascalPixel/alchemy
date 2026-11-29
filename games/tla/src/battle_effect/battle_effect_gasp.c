@@ -121,11 +121,12 @@
 // Psy Boost: each of its two rings shrinks onto the user over GASP_PSY_BOOST_RING_TICKS.
 #define GASP_PSY_BOOST_RING_TICKS        16
 
-// The shared body of sixteen abilities' effects, named for the first; the wrappers in rime.c pick a
-// GASP_MODE: Gasp, Reflux, Djinn Counter, Mold and Meld, Shine, Lull, Counter-rush, Demon Eye, Emu
-// and its kind's four other abilities, Call Dullahan and Formina Sage, Beat Dance, Element Swap,
-// Cage, Clarion Cry and Psy Boost. GASP_MODE_UNUSED has no caller. Each mode loads its own sprite
-// sheets, then draws a canvas layer and a model layer every tick for the mode's length.
+// The shared body of sixteen abilities' effects, named for the first; the wrappers in
+// battle_effect_rime.c pick a GASP_MODE: Gasp, Reflux, Djinn Counter, Mold and Meld, Shine, Lull,
+// Counter-rush, Demon Eye, Emu and its kind's four other abilities, Call Dullahan and Formina Sage,
+// Beat Dance, Element Swap, Cage, Clarion Cry and Psy Boost. GASP_MODE_UNUSED has no caller. Each
+// mode loads its own sprite sheets, then draws a canvas layer and a model layer every tick for the
+// mode's length.
 void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;

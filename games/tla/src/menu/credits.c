@@ -2,9 +2,8 @@
 // scrolling images with their border strips.
 //
 // One object, as The Broken Seal's credits.c is, with its slides and lines at its end; the
-// background decoders linked before it are assembly (credits_background_decode.s and
-// credits_background_expand.s, then the ending images' ending_image_decode.s and
-// ending_image_expand.s).
+// background decoders linked before it are assembly (credits_background_decode.s, the backdrops'
+// decoder and then the ending images').
 
 #include "field/field.h"
 #include "game/game.h"
@@ -44,7 +43,7 @@ extern const Uint8  DisplayScrollFont[];
 
 void                mnEndingImageInitStrips(void);
 // EndingImageDecode, the ARM decoder RAM_CODE_LOAD copies into a heap block to run
-// (ending_image_decode.s).
+// (credits_background_decode.s).
 extern const Uint8  EndingImageDecodeCode[];
 // EndingImageDecodeCode's bytes, as its address.
 extern Uint8        EndingImageDecodeCodeSize[];

@@ -48,7 +48,7 @@ void                scAquaRockDrawBubbles(void);
 
 extern Uint32       WadingSplashScript[];
 extern Uint32       RippleScript[];
-// The bubbles' four ticks, compressed (graphics/aqua_rock/tiles.s).
+// The bubbles' four ticks, compressed (graphics/aqua_rock/tiles.list.tsv).
 extern const Uint8  AquaRockBubbleTiles[];
 extern SCENE_REGION AquaRockSlopesRegions[];
 extern SCENE_REGION AquaRockSummitRegions[];

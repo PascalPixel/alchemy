@@ -1,7 +1,7 @@
 // Map ground: the height function of each metatile kind, the world map's battle environments and
 // the sprite viewer's small tables after them; then the actor scripts the field starts by itself,
 // the actor script command table and the work value handlers. Each map's resources follow in
-// map_resources.s.
+// map/resources.s.
 
 #include "field/field.h"
 #include "field/curve.h"

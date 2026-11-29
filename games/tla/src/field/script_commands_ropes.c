@@ -313,7 +313,7 @@ void fdRopeSwingBetween(Sint32 index, Sint32 from, Sint32 to, FIXED height)
                        height);
 }
 
-// VIEW(ropes): routine syAtan as returning Sint16; system/system.h has it return Sint32.
+// VIEW(ropes): routine syAtan as returning Sint16; system.h has it return Sint32.
 extern Sint16 syTrigAtanHalfword(Sint32 x, Sint32 y);
 
 // Lays a rope's nodes along the line between two points again, bowed by half a sine height pixels

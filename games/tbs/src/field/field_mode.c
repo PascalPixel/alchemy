@@ -4,7 +4,7 @@
 // share. field_mode_internal.h holds the includes and the few macros and types more than one part
 // uses; the code is in the field_mode_*.c parts beside it, included here in link order, one group
 // to a part, each opening with what it holds. The main routine, the first code of the same module,
-// is its own object linked just before this one (../system/main_routine.c).
+// is its own object linked just before this one (../game/main_routine.c).
 //
 // README.md in this folder gives the words, prefixes and spellings the parts share.
 

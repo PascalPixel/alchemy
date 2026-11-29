@@ -966,7 +966,7 @@ enum
 };
 
 // The spinning hand of the selection screen and the battle target cursor, 16 by 16 pixels in 256
-// colours, 256 bytes a tick (sprite_cursors.s).
+// colours, 256 bytes a tick (sprite_cursors.list.tsv).
 extern const Uint8 MenuAnimatedCursorTiles[];
 
 // The width in pixels of a string of 16-bit character codes.

@@ -1,4 +1,5 @@
-
+// Drawing models: transforming and projecting their corners, the model list, textures copied to
+// IWRAM, and an unused run of the ARM fill kernel. Part of battle_effect.c.
 
 // Unused: nothing calls it. Copies btRenderFillMeshKernel (render_fill_mesh_kernels.s), an ARM
 // build of btRenderFillMesh: the same transform of vertexCount points centred at (64, 64), back

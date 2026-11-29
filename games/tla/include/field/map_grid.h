@@ -157,7 +157,7 @@ typedef struct MAP_RESOURCES
     Uint16 animationTiles; // into MapGridAnimationTiles
 } MAP_RESOURCES;
 
-// Every layout's resources, by map number (field/map_resources.s).
+// Every layout's resources, by map number (map/resources.s).
 extern const MAP_RESOURCES MapsWork[];
 
 // One background layer of the field map: its scroll position, origin, parallax against the view,

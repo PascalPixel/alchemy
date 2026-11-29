@@ -235,7 +235,7 @@ typedef enum COLOSSEUM_SATRAGE_MATCH_ACTOR_ID
     // The sprout at the foot of The Wall, which Growth grows into a vine.
     ACTOR_GROWTH_PLANT,
     // The Log-Rolling Stage's two puddles, which Frost freezes. They are drawn as the puddle Frost
-    // freezes in Lunpa (lunpa.h's SPRITE_PUDDLE).
+    // freezes in Lunpa (sprite_ids.h's SPRITE_PUDDLE).
     ACTOR_PUDDLE_WEST,
     ACTOR_PUDDLE_EAST,
     // The shifting floor stage's four lifts, from west to east, which the lifts' operator runs.

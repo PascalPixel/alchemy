@@ -1,5 +1,5 @@
 // Filling a rectangle of a map layer's metatiles with one collision code, as a pushed actor marks
-// the metatiles it covers (push_target_push.h). Several scenes' overlays include a copy.
+// the metatiles it covers (push_target_push.c). Several scenes' overlays include a copy.
 
 #include "field/map_grid.h"
 

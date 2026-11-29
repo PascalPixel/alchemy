@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_FIELD_MODE_SCRIPT_H
 #define ALCHEMY_FIELD_MODE_SCRIPT_H
 
-// The field mode's script functions (field_mode/script.c and items.c).
+// The field mode's script functions (field_mode_script.c, field_mode_items.c and
+// field_mode_psynergy.c).
 
 #include "field/field_state.h"
 

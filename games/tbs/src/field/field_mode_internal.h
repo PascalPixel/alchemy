@@ -96,7 +96,7 @@ extern const AREA_NAME_RULE AreaNameRules[];
 // ENCOUNTER_BATTLE_MUSIC(song), followed by ENCOUNTER_KEY(zone, slot) rows.
 extern const Uint16         EncounterBattleMusic[35];
 
-// The party leader's actor placement table (leader_placement.c), which fdActorResetForLeader copies
+// The party leader's actor placement table (actor_placement.c), which fdActorResetForLeader copies
 // into the field state.
 extern const ACTOR_PLACE    FieldDefaultActorPlacements[2];
 

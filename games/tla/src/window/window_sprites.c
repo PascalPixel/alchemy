@@ -329,7 +329,7 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
 
             line = (window->y + y) * BG_SCREEN_WIDTH;
             // XXX (no evidence): whether a mark ever lands on a top edge or a divider, where this
-            // puts tiles 30 and 31 (in window_tiles_tla_ja.png the HP label's second tile and the
+            // puts tiles 30 and 31 (in window_tiles_ja.png the HP label's second tile and the
             // PP label) or 14 and 15 (the dividers themselves); the render probe stages scenes
             // only, and cannot open a tla-ja window drawn by tiles with a voiced kana on its top
             // line.

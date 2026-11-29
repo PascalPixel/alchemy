@@ -1,4 +1,5 @@
-
+// The Cybele summon, and an unused function that writes the canvas's tile map for BG2. Part of
+// battle_effect.c.
 
 // Writes the canvas's tile map for BG2, then closes the canvas layer.
 UNUSED void btEffectInitTilemapAndFlushQueue(void)

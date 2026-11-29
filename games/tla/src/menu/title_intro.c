@@ -3,8 +3,8 @@
 // `Book Two` between them, drops through the clouds into white, and scrolls down the lighthouse in
 // its valley while a gull flies off towards it and `The Lost Age` comes into focus.
 //
-// The gull's ticks and path are logo.c; the prompt's levels and the fade's channel curves are
-// title_intro_tables.c.
+// The gull's ticks and path, the prompt's levels and the fade's channel curves are tables in this
+// file.
 
 #include "sounds.h"
 #include "edition.h"

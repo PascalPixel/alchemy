@@ -750,7 +750,7 @@ typedef struct PASSWORD_STATE
 } PASSWORD_STATE;
 
 // The password's symbols in the font: in the Japanese edition kana in their
-// order (charmap_tla_ja.tsv's codes), あ to そ, た to ん and を, then with
+// order (charmap_ja.tsv's codes), あ to そ, た to ん and を, then with
 // the voiced mark が to ぞ, だ, で, ど and ば to ぼ; in the others
 // capitals without I and O, the digits 2 to 9, small letters without l and o, then ! ? # & $ % +
 // and =.

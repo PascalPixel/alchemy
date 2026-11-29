@@ -42,7 +42,7 @@ enum SoundControl
     SOUND_SE_END       = MUS_VILLAGE_THEME
 };
 
-// The music players by their row in MPlayTable (sound/music_player_table.s), as a song table row
+// The music players by their row in MPlayTable (sound/music_player_table.c), as a song table row
 // names them (Song.slot). A sound on MUSIC_PLAYER_SE_LAST takes the first idle player from there
 // down to MUSIC_PLAYER_SE_FIRST, else MUSIC_PLAYER_SE_LAST itself (sySoundPlay).
 enum MusicPlayerId

@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_FROST_GLINT_H
 #define ALCHEMY_FROST_GLINT_H
 
-// Altin Peak's frozen puddle and the main image's Frost (frost.c), each with its own colour-mode
-// function.
+// Altin Peak's frozen puddle and the main image's Frost (script_commands_frost.c), each with its
+// own colour-mode function.
 
 // An update function that makes a frozen thing glint: its colour mode is SPRITE_COLOR_RBG for two
 // ticks in every eight.

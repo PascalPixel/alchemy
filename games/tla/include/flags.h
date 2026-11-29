@@ -81,7 +81,8 @@
 // The system flags: what the field, battles and menus keep about their own working, shared with the
 // scenes that set or test them, rather than the story's progress.
 #define FLAG_SYSTEM_FIRST                                  0x100
-#define FLAG_SYSTEM_LAST                                   0x1ff // the last of the 256 system flags
+// The last of the 256 system flags.
+#define FLAG_SYSTEM_LAST                                   0x1ff
 // The next scene change is silent: the scene loader clears it in place of playing its sound, once.
 #define FLAG_SKIP_SCENE_CHANGE_SOUND                       0x101
 // Set as a battle starts, cleared as a field scene starts.
@@ -115,7 +116,8 @@
 #define FLAG_KEEP_MUSIC_ONCE                               0x11a
 // As FLAG_KEEP_MUSIC_ONCE, for as long as it is set.
 #define FLAG_KEEP_MUSIC_HELD                               0x11b
-#define FLAG_WORLD_MAP_LEFT                                0x11c // the current scene is not the World Map
+// The current scene is not the World Map.
+#define FLAG_WORLD_MAP_LEFT                                0x11c
 // The leader stands in the corner of the World Map that the map screen leaves out
 // (fdMapScreenGetLeaderPoint): "This place doesn't seem to appear on the map..."
 #define FLAG_LEADER_OFF_MAP_SCREEN                         0x11e
@@ -138,8 +140,10 @@
 // With it set, holding B on the World Map moves the party at 4 pixels a tick. Nothing in the game
 // sets it.
 #define FLAG_FAST_WALK                                     0x17f
-#define FLAG_ITEM_USED_UP                                  0x143 // the item just used is removed afterwards
-#define FLAG_PSYNERGY_FROM_ITEM                            0x145 // the Psynergy comes from an item
+// The item just used is removed afterwards.
+#define FLAG_ITEM_USED_UP                                  0x143
+// The Psynergy comes from an item.
+#define FLAG_PSYNERGY_FROM_ITEM                            0x145
 // Set while the flying ship hovers on the World Map: Hover cast aboard it sets it, the ship takes
 // off and the World Map announces "Hover" (scWorldMapSetUpFlyingShip); taking off with the dash
 // keys clears it.
@@ -183,7 +187,8 @@
 #define FLAG_NO_ENCOUNTERS                                 0x160
 // No random battles until the party enters another area; gmArrive clears it with a new area.
 #define FLAG_NO_ENCOUNTERS_IN_AREA                         0x161
-#define FLAG_DEBUG_BATTLE                                  0x162 // set before every debug battle
+// Set before every debug battle.
+#define FLAG_DEBUG_BATTLE                                  0x162
 // In debug mode, steps on the field are not processed.
 #define FLAG_DEBUG_STEPS_OFF                               0x163
 // Holds the field's weather still, its particles and its next burst, while a menu is open.
@@ -193,7 +198,8 @@
 // Auto battle: every living unit, party and enemies, makes a plain attack each turn with no command
 // menu; the debug battle menu sets it.
 #define FLAG_AUTO_BATTLE                                   0x16a
-#define FLAG_CHOOSING_COMMANDS                             0x16b // set while the commands are chosen
+// Set while the commands are chosen.
+#define FLAG_CHOOSING_COMMANDS                             0x16b
 // The next battle is a link battle.
 #define FLAG_LINK_BATTLE                                   0x16c
 // In debug mode, with it set, holding R as an action is planned defeats every enemy, and R with
@@ -226,11 +232,13 @@
 // A scene's own flags, cleared on every ordinary entry (gmArrive): puzzles reset when the party
 // walks back in.
 #define FLAG_SCENE_TEMP_FIRST                              0x200
-#define FLAG_SCENE_TEMP_LAST                               0x2ff // the last of the scene's 256 flags
+// The last of the scene's 256 flags.
+#define FLAG_SCENE_TEMP_LAST                               0x2ff
 // An area's flags, kept while the party moves between the scenes of one area and cleared when it
 // enters another. Each area uses the numbers for its own, so the scenes name them.
 #define FLAG_AREA_TEMP_FIRST                               0x300
-#define FLAG_AREA_TEMP_LAST                                0x3ff // the last of the area's 256 flags
+// The last of the area's 256 flags.
+#define FLAG_AREA_TEMP_LAST                                0x3ff
 // Byte flags, read and written eight at a time. The party members the linked opponent sent (the
 // link lobby).
 #define FLAG_LINK_PARTY_COUNT                              0x3f0

@@ -1,4 +1,4 @@
-	.include "games/tla/src/field/facing.inc"
+	.include "enums/field/scene_tables.inc"
 
 @ Where the party restarts after a defeat and where the ship waits
 @ (SceneReturnRules), eight halfwords a row as fdSetRestartPoint and

@@ -1,10 +1,6 @@
 	.include "enums/flags.inc"
 	.include "enums/sprite_ids.inc"
-	.include "games/tla/src/field/facing.inc"
-
-@ scene_tables.h's mark on a flag that must be set, not clear; the header
-@ computes its enums, so the build cannot hand them to assembly.
-	.equiv CONDITION_FLAG_SET, 0x1000
+	.include "enums/field/scene_tables.inc"
 
 @ The World Map's places (WORLD_MAP_PLACE), which fdWorldMapPlacesGetTable
 @ returns. Each row: the place, the marker the World Map draws and the one

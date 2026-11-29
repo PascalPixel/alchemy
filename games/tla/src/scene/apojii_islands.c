@@ -4,7 +4,7 @@
 // the inn and the general store, and beside them the Sea of Time Islet's house; and the islet among
 // the falls where the Jupiter Djinni Haze waits (scApojiiIslandsHazeJoinsParty). The village's sea
 // and the islet's falls cycle their colours.
-#include "scene/script_layer.h"
+
 #include "flags.h"
 #include "field/field_mode.h"
 #include "field/actor_script.h"
@@ -207,10 +207,8 @@ enum
     SHORE_PALETTE        = 13, // the village's shore
     FALLS_PALETTE        = 3,  // the islet's falls
     SPRAY_PALETTE        = 4,  // the islet's spray
-    // The village's palette the woken Aqua Stone's colours are loaded from.
-    STONE_PALETTE        = 4,
-    // The sprite palette they turn in, which the spring's markers take.
-    STONE_SPRITE_PALETTE = 14
+    STONE_PALETTE        = 4,  // the village's palette the woken Aqua Stone's colours load from
+    STONE_SPRITE_PALETTE = 14  // the sprite palette they turn in, which the spring's markers take
 };
 
 // The sea's, shore's, falls' and spray's cycles turn their last four colours, a step every eighth
@@ -238,18 +236,15 @@ enum
     ACTOR_BRAMBLE_SEED = FIELD_TREASURE_ACTOR
 };
 
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_actor.h"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 extern ACTOR_PLACE ApojiiIslandsPlacements[];
 extern ACTOR_PLACE ApojiiIslandsVillagePlacements[];
@@ -413,14 +408,14 @@ void          scApojiiIslandsCycleSeaColors(void)
 void scApojiiIslandsPauseSeaColors(void)
 {
     sySuspendEvent(scApojiiIslandsCycleSeaColors);
-    syWait(3);
+    sySynch(3);
 }
 
 // The sea's colour cycle runs again as Reveal fades.
 void scApojiiIslandsResumeSeaColors(void)
 {
     syResumeEvent(scApojiiIslandsCycleSeaColors);
-    syWait(3);
+    sySynch(3);
 }
 
 // The woken Aqua Stone's colours turn a step every other tick, in the sprite palette the spring's
@@ -454,7 +449,7 @@ void scApojiiIslandsStopFlashing(ACTOR *actor)
     actor->update = 0;
 }
 
-#include "shared/actor_flash_white.h"
+#include "shared/actor_flash_white.c"
 
 // Douse on the Aqua Stone: it flickers white as Aqua Rock's music starts, sparkles rise round it
 // and the screen flashes four times in random colours; then the sea stops cycling, markers in the
@@ -517,9 +512,9 @@ void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
 void scApojiiIslandsFatherSeesTheStone(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorGet(ACTOR_AQUA_STONE)->update = (OBJECT_UPDATE)scApojiiIslandsStopFlashing;
-    syFieldScriptSetMessageId((Sint32)&MsgWhatWhatJust);
+    scFieldScriptSetMessageId((Sint32)&MsgWhatWhatJust);
     fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_FATHER, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -548,7 +543,7 @@ void scApojiiIslandsFatherSeesTheStone(void)
 // Cyclone scatters the weeds it touches: their metatiles take those of the scattered weeds, kept
 // below the room in the map from row 38.
 #define SCATTER_WEEDS(column, row, width, height)                                                  \
-    syFieldTileCopiesCopyTouchedMetatiles(column, 38, width, height, column, row, 1)
+    scFieldTileCopiesCopyTouchedMetatiles(column, 38, width, height, column, row, 1)
 
 // Cyclone on the village's weeds scatters them.
 void scApojiiIslandsScatterWeeds(void)
@@ -563,7 +558,6 @@ void scApojiiIslandsScatterWeeds(void)
     void name(void)                                                                                \
     {                                                                                              \
         ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);                            \
-                                                                                                   \
         SCATTER_WEEDS(column, row, width, height);                                                 \
         if (fdScriptGetFlag(flag) == 0)                                                            \
         {                                                                                          \
@@ -572,7 +566,7 @@ void scApojiiIslandsScatterWeeds(void)
                 && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(toFIXED(spotZ)))              \
             {                                                                                      \
                 fdScriptStart();                                                                   \
-                syFieldScriptEndLastingPsynergy(0);                                                \
+                scFieldScriptEndLastingPsynergy(0);                                                \
                 fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,                       \
                                          ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);         \
                 fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 16, 0);            \
@@ -635,15 +629,15 @@ void scApojiiIslandsEnterDoor(void)
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdScriptPlaySound(SE_MAP_EXIT);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -6);
-    syFieldScriptWait(10);
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptWait(10);
+    scFieldScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -657,11 +651,11 @@ Sint32 scApojiiIslandsTalkToSon(void)
 
     facing = FACING_NEAREST_CARDINAL(fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (facing != FACING_EAST)
     {
         fdActorFaceActor(ACTOR_SON, MainRoutineStateWork.leaderActorId, 0);
-        syFieldScriptSetMessageId((Sint32)&MsgWhyDoesMy);
+        scFieldScriptSetMessageId((Sint32)&MsgWhyDoesMy);
         // "Why does my father keep staring at that rock every day?"
         fdScriptShowMessage(ACTOR_SON, 0);
         fdActorFaceDirection(ACTOR_SON, FACING_SOUTHEAST, 0);
@@ -678,10 +672,10 @@ Sint32 scApojiiIslandsMindReadSon(void)
 
     facing = FACING_NEAREST_CARDINAL(fdActorGet(MainRoutineStateWork.leaderActorId)->facing);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (facing != FACING_EAST)
     {
-        syFieldScriptSetMessageId((Sint32)&MsgICanTEver);
+        scFieldScriptSetMessageId((Sint32)&MsgICanTEver);
         // "I can't ever tell what kind of mood Mom and Dad are in. At least..."
         fdScriptShowMessage(ACTOR_SON, 0);
     }
@@ -730,8 +724,8 @@ void scApojiiIslandsTalkToInnkeeper(Sint32 actor)
         return;
     }
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)&MsgWowYouLook);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)&MsgWowYouLook);
     // "Wow! You look just like the guy who showed up in the fancy boat. He..."
     fdScriptShowMessage(actor, 0);
     fdScriptEnd();
@@ -744,23 +738,23 @@ void scApojiiIslandsAskAboutWarriors(Sint32 actor)
     Sint32 msg;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     msg = (Sint32)&MsgYouGuysAren;
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     // "You guys aren't the warriors who came in that boat, are you?"
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // Yes: "Hmm... A while ago, some others came in a boat much like yours..."
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // No: "It's not nice to tease an old lady! If that's not your boat, then how did you get
         // here?"
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
     fdScriptEnd();
@@ -777,8 +771,8 @@ void scApojiiIslandsTalkToGeneralStorekeeper(Sint32 actor)
         return;
     }
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)&MsgItDBe);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)&MsgItDBe);
     // "It'd be nice if we could import some items that our visitors would like."
     fdScriptShowMessage(actor, 0);
     fdScriptEnd();
@@ -799,7 +793,7 @@ void scScrollHBlank(void)
     else
     {
         value = ApojiiIslandsLowerScrollX;
-        syIOWrite16(value, &REG_BG1HOFS);
+        IO_WRITE16(value, &REG_BG1HOFS);
         REG_BLDALPHA = BLEND_ALPHA(12, BLEND_WEIGHT_MAX);
         REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     }
@@ -817,7 +811,7 @@ void scLayerTrackScroll(void)
     ApojiiIslandsLowerScrollX = (Sint16)FIXEDtoINT(layer->x) - (TickCount >> 2);
 }
 
-#include "shared/scroll_start_hblank.h"
+#include "shared/scroll_start_hblank.c"
 
 // Sets the rooms' wading and their window transition, the houses fading from the backdrop instead,
 // then each room's own setup: the islet's, and in the village the sea's cycle and the father's
@@ -837,7 +831,7 @@ Sint32 scInit(void)
     }
     else if (scene == SCENE_APOJII_ISLANDS)
     {
-        syFieldSetTickEvent(scApojiiIslandsCycleSeaColors, EVENT_PASS_TICK);
+        scFieldSetTickEvent(scApojiiIslandsCycleSeaColors, EVENT_PASS_TICK);
         if (fdScriptGetFlag(FLAG_FATHER_SEES_THE_STONE))
             scApojiiIslandsFatherSeesTheStone();
     }
@@ -891,9 +885,8 @@ void scApojiiIslandsJumpForward(void)
     fdTryJumpForward();
 }
 
-#include "shared/actor_spawn_wading_splash.h"
-
-#include "shared/actor_emit_ripples.h"
+#include "shared/actor_spawn_wading_splash.c"
+#include "shared/actor_emit_ripples.c"
 
 // Unused here: Aqua Rock's stream carries the leader south, splashing, and off a ledge he drops
 // with the water (AquaRockFlowWithStream).
@@ -923,11 +916,11 @@ UNUSED void scApojiiIslandsFlowWithStream(void)
             scFieldActorWaitForMove(leader);
             do
             {
-                syWait(1);
+                sySynch(1);
             } while (leader->y.fixed != leader->groundHeight);
             scActorSpawnWadingSplash(leader);
             fdActorSelectAnimation(leader, ANIM_LEADER_SIT);
-            syWait(3);
+            sySynch(3);
         }
         else
         {
@@ -959,7 +952,7 @@ UNUSED void scApojiiIslandsFlowWithStream(void)
     }
 }
 
-#include "shared/moai_add_water.h"
+#include "shared/moai_add_water.c"
 
 // The Aqua Rock room's actor the copy below splashes at, as aqua_rock_inside.c names it.
 enum
@@ -967,13 +960,10 @@ enum
     ACTOR_VIAL_CHEST_PUDDLE_C = ACTOR_FIRST_PLACED + 7
 };
 
-#include "shared/leader_spin_away.h"
-
-#include "shared/actor_emit_mist.h"
-
-#include "shared/leader_sink_away.h"
-
-#include "shared/leader_rise_from_water.h"
+#include "shared/leader_spin_away.c"
+#include "shared/actor_emit_mist.c"
+#include "shared/leader_sink_away.c"
+#include "shared/leader_rise_from_water.c"
 
 // The markers' pictures, three of the map's animated ones: from tile 1408, counted from background
 // character block 1 as the map's tile animation counts, each two tiles wide over two rows of 32
@@ -1000,8 +990,8 @@ enum
 void scApojiiIslandsDrawMetatileMarkers(void)
 {
     MAP_STATE       *map    = RamHeapSlots->mapGrid;
-    Sint32           viewX  = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    Sint32           viewZ  = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    Sint32           viewX  = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    Sint32           viewZ  = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     // DEAD: viewY, subtracted from both height and z, cancels in dy; the ROM keeps its load and its
     // store to the stack.
     Sint32           viewY  = map->origin[1];
@@ -1068,7 +1058,7 @@ void scApojiiIslandsStartMetatileMarkers(void)
     mnVRAMLoad(ApojiiIslandsMetatileMarkers.block,
                METATILE_MARKER_KINDS * MARKER_PICTURE_TILES * TILE_SIZE_4BPP,
                0);
-    syFieldSetTickEvent(scApojiiIslandsDrawMetatileMarkers, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scApojiiIslandsDrawMetatileMarkers, EVENT_PASS_TICK);
 }
 
 // Adds a marker over each metatile of layer 1 whose collision code is one of the
@@ -1126,12 +1116,9 @@ void scApojiiIslandsAddMetatileMarkers(Uint32 base, Sint32 level, Sint32 restLev
 
 extern Sint16 GroundParticleFrames[];
 
-#include "shared/ground_particles_draw.h"
-
-#include "shared/ground_particles_start.h"
-
-#include "shared/ground_particles_set_anchor.h"
-
+#include "shared/ground_particles_draw.c"
+#include "shared/ground_particles_start.c"
+#include "shared/ground_particles_set_anchor.c"
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 

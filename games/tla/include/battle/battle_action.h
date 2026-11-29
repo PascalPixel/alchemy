@@ -11,7 +11,8 @@ struct MOTION_OBJECT;
 struct SPR_ANIMATION;
 
 // A unit's place on the battlefield: its sprite object, resources and animations, its anchor spot
-// and scale, and the conditions it shows.
+// and scale, and the conditions it shows. The Broken Seal's last halfword (fading) is two bytes
+// here (fading and visible): the battle code reads and writes each on its own.
 typedef struct BATTLE_OBJECT
 {
     struct MOTION_OBJECT *object;            // NULL once released
@@ -28,12 +29,9 @@ typedef struct BATTLE_OBJECT
     Sint8                 cycleTimer;        // ticks until the next status icon
     struct SPR_ANIMATION *animationEntry;    // the status icon's sprite, or NULL
     struct SPR_ANIMATION *shadowEntry;       // the shadow sprite, or NULL
-    // Set by btObjectMarkForRelease: the object is released with the others.
-    Sint16                active;
-    // The Broken Seal's last halfword, fading, is two bytes here: the battle code reads and writes
-    // each on its own.
-    Uint8                 fading;  // set while a fallen enemy's picture is being removed
-    Uint8                 visible; // 1 from btObjectReset, 0 from btObjectMake
+    Sint16                active;            // btObjectMarkForRelease: released with the others
+    Uint8                 fading;            // set while a fallen enemy's picture is being removed
+    Uint8                 visible;           // 1 from btObjectReset, 0 from btObjectMake
 } BATTLE_OBJECT;
 
 // BATTLE_ACTION_RECORD.command and BATTLE_PLAN's copy of it: what a unit does on its turn.
@@ -43,11 +41,14 @@ typedef enum BATTLE_COMMAND
     COMMAND_PSYNERGY      = 1,
     COMMAND_ITEM          = 2,
     COMMAND_DEFEND        = 3,
-    COMMAND_ABILITY       = 4, // an enemy's ability
+    // An enemy's ability.
+    COMMAND_ABILITY       = 4,
     COMMAND_DJINN         = 5,
     COMMAND_SUMMON        = 6,
-    COMMAND_TOTAL_DEFENSE = 7, // an enemy's ABILITY_EFFECT_TOTAL_DEFENSE
-    COMMAND_NONE          = 8, // nothing this turn
+    // An enemy's ABILITY_EFFECT_TOTAL_DEFENSE.
+    COMMAND_TOTAL_DEFENSE = 7,
+    // Nothing this turn.
+    COMMAND_NONE          = 8,
     // The ABILITY_DJINN_COUNTER a unit strikes back with, outside the turn order (btRun queues it
     // for BATTLE_STATE.pendingUnit).
     COMMAND_DJINN_COUNTER = 9,
@@ -70,19 +71,18 @@ typedef enum BATTLE_COMMAND
 #define PLACE_ENEMY                      0x180
 
 // A unit's chosen action for the turn: its command, the command's parameter, its target and range,
-// and its priority in the turn order.
+// and its priority in the turn order. Poseidon's and the Doom Dragon's forms choose each turn
+// action by turnAction (btAIChooseAction).
 typedef struct BATTLE_ACTION_RECORD
 {
     Sint16 unitId;
-    Uint16 slot;     // in a link battle, unitId as the opponent knows it
-    Uint16 priority; // its place in the turn order
-    Sint16 command;  // BATTLE_COMMAND
-    Sint16 param;    // the command's ability, item or Djinni
-    Sint16 target;   // the aimed unit's id
-    Sint16 range;    // the action's range
-    // Which of the unit's actions this turn it is, from 0: Poseidon's and the Doom Dragon's forms
-    // choose each by it (btAIChooseAction).
-    Sint16 turnAction;
+    Uint16 slot;       // in a link battle, unitId as the opponent knows it
+    Uint16 priority;   // its place in the turn order
+    Sint16 command;    // BATTLE_COMMAND
+    Sint16 param;      // the command's ability, item or Djinni
+    Sint16 target;     // the aimed unit's id
+    Sint16 range;      // the action's range
+    Sint16 turnAction; // which of the unit's actions this turn, from 0
 } BATTLE_ACTION_RECORD;
 
 // A battle's spoils so far: coins, experience, enemies defeated and up to four items.

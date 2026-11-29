@@ -1,5 +1,5 @@
-#ifndef ALCHEMY_DEFINITIONS_H
-#define ALCHEMY_DEFINITIONS_H
+#ifndef ALCHEMY_SYSTEM_DEFINITIONS_H
+#define ALCHEMY_SYSTEM_DEFINITIONS_H
 
 // The system library's types and constants, as SGL's sl_def.h holds its own: the hardware's
 // registers, and each group's structures, enums and fixed values. system.h includes it; a file
@@ -10,26 +10,35 @@
 #include "edition.h"
 #include "static_assert.h"
 
-// The io_reg group. The hardware's I/O registers and their bits. mode, layers, windows
+// The io_reg group. The hardware's I/O registers and their bits.
+
+// Mode, layers, windows.
 #define REG_DISPCNT              (*(volatile Uint16 *)0x04000000)
-// blank flags and IRQs
+// Blank flags and IRQs.
 #define REG_DISPSTAT             (*(volatile Uint16 *)0x04000004)
-// line being drawn, 0..227
+// Line being drawn, 0..227.
 #define REG_VCOUNT               (*(volatile Uint16 *)0x04000006)
 // The lines REG_VCOUNT counts through in a tick: the DISPLAY_HEIGHT drawn and those of VBlank. A
 // line's HBlank comes before the next line is drawn, the last line's before line 0.
 #define DISPLAY_TOTAL_LINES      228
 // Each background's control: its priority, tile and map blocks, colours and size, composed from the
 // BGCNT_ values below.
-#define REG_BG1CNT               (*(volatile Uint16 *)0x0400000a) // BG1
-#define REG_BG2CNT               (*(volatile Uint16 *)0x0400000c) // BG2
-#define REG_BG3CNT               (*(volatile Uint16 *)0x0400000e) // BG3
 
-#define BGCNT_PRIORITY(n)        (n) // draw order, 0 in front to 3 behind
+// BG1.
+#define REG_BG1CNT               (*(volatile Uint16 *)0x0400000a)
+// BG2.
+#define REG_BG2CNT               (*(volatile Uint16 *)0x0400000c)
+// BG3.
+#define REG_BG3CNT               (*(volatile Uint16 *)0x0400000e)
+
+// Draw order, 0 in front to 3 behind.
+#define BGCNT_PRIORITY(n)        (n)
 // The 16 KB character block, 0 to 3, the layer's tiles are read from.
 #define BGCNT_CHAR_BASE(block)   ((block) << 2)
-#define BGCNT_MOSAIC             0x0040 // applies REG_MOSAIC's block size
-#define BGCNT_256_COLORS         0x0080 // 8bpp tiles, not 16-colour 4bpp ones
+// Applies REG_MOSAIC's block size.
+#define BGCNT_MOSAIC             0x0040
+// 8bpp tiles, not 16-colour 4bpp ones.
+#define BGCNT_256_COLORS         0x0080
 // The 2 KB screen block, 0 to 31, the layer's map is read from.
 #define BGCNT_SCREEN_BASE(block) ((block) << 8)
 // Affine backgrounds only: wrap around off the layer's area, which is otherwise transparent.
@@ -40,10 +49,14 @@
 // REG_DISPCNT's video modes and bits: each _ON bit shows its layer or turns its window on.
 typedef enum DISPLAY_CONTROL
 {
-    DISPCNT_MODE_0     = 0x0000, // four text backgrounds
-    DISPCNT_MODE_1     = 0x0001, // BG0 and BG1 text, BG2 affine
-    DISPCNT_MODE_2     = 0x0002, // BG2 and BG3 affine
-    DISPCNT_OBJ_1D_MAP = 0x0040, // sprite tiles in one run, not a 2D sheet
+    // Four text backgrounds.
+    DISPCNT_MODE_0     = 0x0000,
+    // BG0 and BG1 text, BG2 affine.
+    DISPCNT_MODE_1     = 0x0001,
+    // BG2 and BG3 affine.
+    DISPCNT_MODE_2     = 0x0002,
+    // Sprite tiles in one run, not a 2D sheet.
+    DISPCNT_OBJ_1D_MAP = 0x0040,
     DISPCNT_BG0_ON     = 0x0100,
     DISPCNT_BG1_ON     = 0x0200,
     DISPCNT_BG2_ON     = 0x0400,
@@ -51,7 +64,8 @@ typedef enum DISPLAY_CONTROL
     DISPCNT_OBJ_ON     = 0x1000,
     DISPCNT_WIN0_ON    = 0x2000,
     DISPCNT_WIN1_ON    = 0x4000,
-    DISPCNT_OBJWIN_ON  = 0x8000 // the sprite window
+    // The sprite window.
+    DISPCNT_OBJWIN_ON  = 0x8000
 } DISPLAY_CONTROL;
 
 // REG_DISPCNT's three video mode bits, which hold a DISPCNT_MODE_ value.
@@ -88,13 +102,15 @@ typedef enum DISPLAY_CONTROL
 #define REG_WIN1H                        (*(volatile Uint16 *)0x04000042) // window 1, left and right
 #define REG_WIN0V                        (*(volatile Uint16 *)0x04000044) // window 0, top and bottom
 #define REG_WIN1V                        (*(volatile Uint16 *)0x04000046) // window 1, top and bottom
+
 // A REG_WINxH or REG_WINxV value: the window covers start up to, but not including, end.
 #define WIN_RANGE(start, end)            (((start) << 8) | (end))
 // A WIN_RANGE value's end, its low byte: the window's right or bottom edge.
 #define WIN_RANGE_END_MASK               0xff
-// what windows 0 and 1 show
+// What windows 0 and 1 show.
 #define REG_WININ                        (*(volatile Uint16 *)0x04000048)
-#define REG_WINOUT                       (*(volatile Uint16 *)0x0400004a) // what the rest shows
+// What the rest shows.
+#define REG_WINOUT                       (*(volatile Uint16 *)0x0400004a)
 
 // REG_WININ: the layers shown inside window 0 (low byte) and window 1 (high byte). CLR lets the
 // colour effect of REG_BLDCNT apply there.
@@ -130,9 +146,9 @@ typedef enum DISPLAY_CONTROL
 #define WINOUT_WINOBJ_CLR                0x2000 // sprite window: the colour effect
 #define WINOUT_WINOBJ_ALL                0x3f00 // sprite window: everything
 
+// Mosaic and colour special effects.
 #define REG_MOSAIC                       (*(volatile Uint16 *)0x0400004c) // mosaic block sizes
-// colour effect, targets
-#define REG_BLDCNT                       (*(volatile Uint16 *)0x04000050)
+#define REG_BLDCNT                       (*(volatile Uint16 *)0x04000050) // colour effect, targets
 
 // REG_BLDCNT: the first target layers, the colour effect, then the second target layers that a
 // blend mixes the first ones with.
@@ -156,7 +172,7 @@ typedef enum DISPLAY_CONTROL
 #define BLDCNT_TGT2_BD                   0x2000 // second target: the backdrop
 #define BLDCNT_TGT2_ALL                  0x3f00 // second target: every layer
 
-// the blend's weights
+// The blend's weights.
 #define REG_BLDALPHA                     (*(volatile Uint16 *)0x04000052)
 // A blend weight's full strength: BLEND_ALPHA(BLEND_WEIGHT_MAX, 0) shows only the top layer.
 #define BLEND_WEIGHT_MAX                 16
@@ -164,7 +180,8 @@ typedef enum DISPLAY_CONTROL
 #define BLEND_ALPHA(top, bottom)         ((top) | ((bottom) << 8))
 // REG_BLDALPHA's low byte, the top target's weight.
 #define BLEND_ALPHA_TOP_MASK             0xff
-#define REG_BLDY                         (*(volatile Uint16 *)0x04000054) // fade level, 0 to 16
+// Fade level, 0 to 16.
+#define REG_BLDY                         (*(volatile Uint16 *)0x04000054)
 // REG_BLDY's whole fade: the targets drawn all white, or all black.
 #define BLEND_FADE_MAX                   16
 
@@ -183,12 +200,12 @@ typedef enum DISPLAY_CONTROL
 // Background colour 0, the backdrop shown where no layer draws.
 #define PLTT_BACKDROP                    (*(volatile Uint16 *)0x05000000)
 
-#define BG_PLTT_SIZE                     512 // bytes of background colours, 256 of them
-#define BG_PLTT_COLORS                   (BG_PLTT_SIZE / 2)  // the background's 256 colours
-#define OBJ_PLTT_SIZE                    512                 // bytes of sprite colours, 256 of them
-#define OBJ_PLTT_COLORS                  (OBJ_PLTT_SIZE / 2) // the sprites' 256 colours
-// Colours in palette RAM: the background's, then the sprites'.
-#define PLTT_COLORS                      (2 * BG_PLTT_COLORS)
+// Palette RAM sizes and colour counts.
+#define BG_PLTT_SIZE                     512                  // bytes for 256 background colours
+#define BG_PLTT_COLORS                   (BG_PLTT_SIZE / 2)   // the background's 256 colours
+#define OBJ_PLTT_SIZE                    512                  // bytes for 256 sprite colours
+#define OBJ_PLTT_COLORS                  (OBJ_PLTT_SIZE / 2)  // the sprites' 256 colours
+#define PLTT_COLORS                      (2 * BG_PLTT_COLORS) // palette RAM colours (BG then OBJ)
 
 // 16 palettes of 16 colours
 #define BG_PLTT                          ((volatile Uint16 *)0x05000000)
@@ -221,8 +238,10 @@ typedef enum DISPLAY_CONTROL
 #define BG_CHAR_BLOCK(n)                 ((Uint8 *)VRAM + (n) * BG_CHAR_SIZE)
 // The 2 KB screen block `n` of VRAM, 0 to 31, that holds a map.
 #define BG_SCREEN_BLOCK(n)               ((Uint8 *)VRAM + (n) * BG_SCREEN_SIZE)
-#define TILE_SIZE_4BPP                   32 // bytes in an 8x8 tile of 16 colours
-#define TILE_SIZE_8BPP                   64 // bytes in an 8x8 tile of 256 colours
+// Bytes in an 8x8 tile of 16 colours.
+#define TILE_SIZE_4BPP                   32
+// Bytes in an 8x8 tile of 256 colours.
+#define TILE_SIZE_8BPP                   64
 // The bytes of one pixel row of a 16-colour tile.
 #define TILE_ROW_SIZE_4BPP               (TILE_SIZE_4BPP / 8)
 // The tiles a sprite of `width` by `height` pixels takes in sprite tile memory, counted in its
@@ -237,25 +256,30 @@ typedef enum DISPLAY_CONTROL
 
 // Timer 3's reload value and control as one word; it paces the serial transfers.
 #define REG_TM3CNT                       (*(volatile Uint32 *)0x0400010c)
-#define REG_TM3CNT_H                     (*(volatile Uint16 *)0x0400010e) // timer 3's control
+// Timer 3's control.
+#define REG_TM3CNT_H                     (*(volatile Uint16 *)0x0400010e)
 
 // TMxCNT_H flags.
 #define TIMER_INTR_ENABLE                0x0040
-#define TIMER_ENABLE                     0x0080 // starts the timer counting
-// counts every 256 cycles, 65536 times a second
+// Starts the timer counting.
+#define TIMER_ENABLE                     0x0080
+// Counts every 256 cycles, 65536 times a second.
 #define TIMER_256CLK                     0x0002
 
 // The serial data: the 32-bit mode's word, or multiplayer's four received halfwords.
 #define REG_SIODATA32                    ((volatile Uint32 *)0x04000120)
 // Serial control read as a word, with SIODATA8 above it.
 #define REG_SIOCNT                       (*(volatile Uint32 *)0x04000128)
-// serial control alone
+// Serial control alone.
 #define REG_SIOCNT16                     (*(volatile Uint16 *)0x04000128)
 // The 8-bit mode's data, which multiplayer mode sends from.
 #define REG_SIODATA8                     (*(volatile Uint16 *)0x0400012a)
-#define REG_KEYINPUT                     (*(volatile Uint16 *)0x04000130) // a 0 bit is a held key
-#define REG_KEYCNT                       (*(volatile Uint16 *)0x04000132) // keys for the keypad IRQ
-#define REG_RCNT                         (*(volatile Uint16 *)0x04000134) // the serial port's mode
+// A 0 bit is a held key.
+#define REG_KEYINPUT                     (*(volatile Uint16 *)0x04000130)
+// Keys for the keypad IRQ.
+#define REG_KEYCNT                       (*(volatile Uint16 *)0x04000132)
+// The serial port's mode.
+#define REG_RCNT                         (*(volatile Uint16 *)0x04000134)
 
 // SIOCNT flags.
 #define SIO_115200_BPS                   0x0003 // multiplayer's fastest baud rate
@@ -285,10 +309,10 @@ typedef enum DISPLAY_CONTROL
 #define DMA_START_NOW                    0x0000 // as soon as it's enabled
 #define DMA_START_VBLANK                 0x1000
 #define DMA_START_HBLANK                 0x2000
-// channels 1 and 2: a sound FIFO's request
-#define DMA_START_SPECIAL                0x3000
+#define DMA_START_SPECIAL                0x3000 // channels 1 and 2: a sound FIFO's request
 #define DMA_INTR_ENABLE                  0x4000 // an interrupt when it ends
 #define DMA_ENABLE                       0x8000 // arms the channel
+
 // Where a DMA channel's control halfword (the DMA_ flags) sits in its 32-bit count word.
 #define DMA_CONTROL_SHIFT                16
 // DMA_ENABLE in a channel's 32-bit count and control word, which the hardware clears once the
@@ -320,9 +344,11 @@ typedef enum DISPLAY_CONTROL
 
 // BIOS CpuSet control flags, above its count.
 #define CPU_SET_SRC_FIXED        0x01000000
-#define CPU_SET_32BIT            0x04000000           // words rather than halfwords
+// Words rather than halfwords.
+#define CPU_SET_32BIT            0x04000000
 
-#define OAM                      ((void *)0x07000000) // the sprites' attributes
+// The sprites' attributes.
+#define OAM                      ((void *)0x07000000)
 
 // The keys' bits as REG_KEYINPUT and REG_KEYCNT lay them out; the game's key state (PerWork) holds
 // them set for a pressed key.
@@ -349,54 +375,56 @@ typedef enum KEY_MASK
 // The direction pad's four keys (Up, Down, Left, Right) as an index 0 to 15.
 #define DPAD_INDEX(keys)           (((keys) >> 4) & 15)
 
-// BG0's control (BGCNT_)
+// BG0's control (BGCNT_).
 #define REG_BG0CNT                 (*(volatile Uint16 *)0x04000008)
-// BG0's vertical scroll
+// BG0's vertical scroll.
 #define REG_BG0VOFS                (*(volatile Uint16 *)0x04000012)
+
 // Direct sound's mixing: volumes, speakers, timers and FIFO resets.
 #define REG_SOUNDCNT_H             (*(volatile Uint16 *)0x04000082)
-// SOUNDCNT_H flags: the mixing volumes, then each direct sound channel's speakers, timer and FIFO
-// reset.
+
+// SOUNDCNT_H flags: the mixing volumes.
 #define SOUND_CGB_MIX_FULL         0x0002 // sounds 1 to 4 at full volume
 #define SOUND_A_MIX_FULL           0x0004 // direct sound A at full, not half
 #define SOUND_B_MIX_FULL           0x0008 // direct sound B at full, not half
+
 // Sounds 1 to 4 and both direct sound channels all at full volume.
 #define SOUND_ALL_MIX_FULL         (SOUND_CGB_MIX_FULL | SOUND_A_MIX_FULL | SOUND_B_MIX_FULL)
-#define SOUND_A_RIGHT_OUTPUT       0x0100                           // A to the right speaker
-#define SOUND_A_LEFT_OUTPUT        0x0200                           // A to the left speaker
-#define SOUND_A_TIMER_0            0x0000                           // A plays at timer 0's rate
-#define SOUND_A_FIFO_RESET         0x0800                           // empties A's FIFO
-#define SOUND_B_RIGHT_OUTPUT       0x1000                           // B to the right speaker
-#define SOUND_B_LEFT_OUTPUT        0x2000                           // B to the left speaker
-#define SOUND_B_TIMER_0            0x0000                           // B plays at timer 0's rate
-#define SOUND_B_FIFO_RESET         0x8000                           // empties B's FIFO
+
+// Direct sound A and B speakers, timer and FIFO reset.
+#define SOUND_A_RIGHT_OUTPUT       0x0100 // A to the right speaker
+#define SOUND_A_LEFT_OUTPUT        0x0200 // A to the left speaker
+#define SOUND_A_TIMER_0            0x0000 // A plays at timer 0's rate
+#define SOUND_A_FIFO_RESET         0x0800 // empties A's FIFO
+#define SOUND_B_RIGHT_OUTPUT       0x1000 // B to the right speaker
+#define SOUND_B_LEFT_OUTPUT        0x2000 // B to the left speaker
+#define SOUND_B_TIMER_0            0x0000 // B plays at timer 0's rate
+#define SOUND_B_FIFO_RESET         0x8000 // empties B's FIFO
+
+// Sound output bias and direct sound FIFOs.
 #define REG_SOUNDBIAS              (*(volatile Uint16 *)0x04000088) // output bias, rate
-// A's samples, 4 a write
-#define REG_FIFO_A                 (*(volatile Uint32 *)0x040000a0)
-// B's samples, 4 a write
-#define REG_FIFO_B                 (*(volatile Uint32 *)0x040000a4)
+#define REG_FIFO_A                 (*(volatile Uint32 *)0x040000a0) // A's samples, 4 a write
+#define REG_FIFO_B                 (*(volatile Uint32 *)0x040000a4) // B's samples, 4 a write
+
 // The four DMA channels: source, destination, then the count with the control halfword (CNT_H, the
 // DMA_ flags) above it.
 #define REG_DMA0SAD                (*(volatile Uint32 *)0x040000b0) // channel 0: source
 #define REG_DMA0DAD                (*(volatile Uint32 *)0x040000b4) // channel 0: destination
 #define REG_DMA0CNT                (*(volatile Uint32 *)0x040000b8) // channel 0: count, control
-// channel 0: control
-#define REG_DMA0CNT_H              (*(volatile Uint16 *)0x040000ba)
+#define REG_DMA0CNT_H              (*(volatile Uint16 *)0x040000ba) // channel 0: control
 #define REG_DMA1SAD                (*(volatile Uint32 *)0x040000bc) // channel 1: source
 #define REG_DMA1DAD                (*(volatile Uint32 *)0x040000c0) // channel 1: destination
 #define REG_DMA1CNT                (*(volatile Uint32 *)0x040000c4) // channel 1: count, control
-// channel 1: control
-#define REG_DMA1CNT_H              (*(volatile Uint16 *)0x040000c6)
+#define REG_DMA1CNT_H              (*(volatile Uint16 *)0x040000c6) // channel 1: control
 #define REG_DMA2SAD                (*(volatile Uint32 *)0x040000c8) // channel 2: source
 #define REG_DMA2DAD                (*(volatile Uint32 *)0x040000cc) // channel 2: destination
 #define REG_DMA2CNT                (*(volatile Uint32 *)0x040000d0) // channel 2: count, control
-// channel 2: control
-#define REG_DMA2CNT_H              (*(volatile Uint16 *)0x040000d2)
+#define REG_DMA2CNT_H              (*(volatile Uint16 *)0x040000d2) // channel 2: control
 #define REG_DMA3SAD                (*(volatile Uint32 *)0x040000d4) // channel 3: source
 #define REG_DMA3DAD                (*(volatile Uint32 *)0x040000d8) // channel 3: destination
 #define REG_DMA3CNT                (*(volatile Uint32 *)0x040000dc) // channel 3: count, control
-// channel 3: control
-#define REG_DMA3CNT_H              (*(volatile Uint16 *)0x040000de)
+#define REG_DMA3CNT_H              (*(volatile Uint16 *)0x040000de) // channel 3: control
+
 // Timers 0 to 2: CNT_L is the reload value, and reads back the count; CNT_H takes the TIMER_ flags.
 #define REG_TM0CNT_L               (*(volatile Uint16 *)0x04000100) // timer 0: reload
 #define REG_TM0CNT_H               (*(volatile Uint16 *)0x04000102) // timer 0: control
@@ -405,29 +433,34 @@ typedef enum KEY_MASK
 #define REG_TM2CNT_L               (*(volatile Uint16 *)0x04000108) // timer 2: reload
 #define REG_TM2CNT_H               (*(volatile Uint16 *)0x0400010a) // timer 2: control
 
+// Interrupts and cartridge wait states.
 #define REG_IE                     (*(volatile Uint16 *)0x04000200) // the interrupts enabled
 #define REG_IF                     (*(volatile Uint16 *)0x04000202) // pending; a 1 written clears
-// cartridge wait states
-#define REG_WAITCNT                (*(volatile Uint16 *)0x04000204)
+#define REG_WAITCNT                (*(volatile Uint16 *)0x04000204) // cartridge wait states
+
 // WAITCNT's slowest SRAM wait (bits 1 and 0), 8 cycles: the wait the SDK's flash functions read the
 // chip with; programming and erasing use the chip's wait[0], then restore it.
 #define WAITCNT_SRAM_SLOWEST       0x0003
 // WAITCNT's SRAM wait bits.
 #define WAITCNT_SRAM_MASK          0x0003
-#define REG_IME                    (*(volatile Uint16 *)0x04000208) // all interrupts' master switch
+// All interrupts' master switch.
+#define REG_IME                    (*(volatile Uint16 *)0x04000208)
 
 // KEYCNT values: the interrupt fires when all the listed keys are held at once.
 #define KEYCNT_SOFT_RESET          0xc00f // A, B, Select and Start.
-#define KEYCNT_SHOULDERS_WAKE      0xc300 // L and R; no code uses it.
 #define KEYCNT_SLEEP_WAKE          0xc304 // L, R and Select, which wake the sleep.
 
 // ROM wait states 3 and 1 with the prefetch buffer on, SRAM at 4; written by the power-on set-up.
 #define WAITCNT_GAME               0x4014
 
 // Display status bits and the screen's size.
-#define DISPSTAT_VBLANK_INTR       0x0008 // at the start of each VBlank
-#define DISPSTAT_HBLANK_INTR       0x0010 // at the end of each line
-#define DISPSTAT_VCOUNT_INTR       0x0020 // on the DISPSTAT_VCOUNT_LINE line
+
+// At the start of each VBlank.
+#define DISPSTAT_VBLANK_INTR       0x0008
+// At the end of each line.
+#define DISPSTAT_HBLANK_INTR       0x0010
+// On the DISPSTAT_VCOUNT_LINE line.
+#define DISPSTAT_VCOUNT_INTR       0x0020
 // DISPSTAT's high byte: the line the VCount interrupt fires on (the LYC compare).
 #define DISPSTAT_VCOUNT_LINE(line) ((line) << 8)
 // The screen's size in pixels.
@@ -450,8 +483,10 @@ typedef enum KEY_MASK
 #define BLUE_BITS                  RGB(0, 0, RGB_LEVEL_MAX)
 // Video RAM: background tiles and maps, then sprite tiles.
 #define VRAM                       0x06000000
-#define BG_CHAR_SIZE               16384 // bytes in a character block, 16 KB
-#define BG_SCREEN_SIZE             2048  // bytes in a screen block, 2 KB
+// Bytes in a character block, 16 KB.
+#define BG_CHAR_SIZE               16384
+// Bytes in a screen block, 2 KB.
+#define BG_SCREEN_SIZE             2048
 // Tiles in a row of a screen block, whose map is 32 tiles square.
 #define BG_SCREEN_WIDTH            32
 // The bytes of one row of a text background map, 32 entries.
@@ -470,13 +505,18 @@ typedef enum KEY_MASK
 #define PIXELS_4BPP(color)         ((color) * 0x11111111u)
 // A word of four 8-bit pixels, all colour `color`.
 #define PIXELS_8BPP(color)         ((color) * 0x01010101)
-#define SIO_MULTI_SI               0x0004 // multiplayer: this console's SI pin, clear on the parent
-#define SIO_MULTI_SD               0x0008 // multiplayer: every console is ready
-#define SIO_ID                     0x0030 // multiplayer: this console's id, 0 the parent
-#define SIO_ID_SHIFT               4      // SIO_ID's lowest bit
+// Multiplayer: this console's SI pin, clear on the parent.
+#define SIO_MULTI_SI               0x0004
+// Multiplayer: every console is ready.
+#define SIO_MULTI_SD               0x0008
+// Multiplayer: this console's id, 0 the parent.
+#define SIO_ID                     0x0030
+// SIO_ID's lowest bit.
+#define SIO_ID_SHIFT               4
 // The multiplayer id (SIO_ID) in a SIOCNT value, taken out by shifts.
 #define SIO_ID_OF(control)         (((control) << 26) >> 30)
-#define SIO_ERROR                  0x0040 // multiplayer: the last transfer failed
+// Multiplayer: the last transfer failed.
+#define SIO_ERROR                  0x0040
 // The SIO_ERROR bit of a SIOCNT value, taken out by shifts as SIO_ID_OF takes the id.
 #define SIO_ERROR_OF(control)      (((control) << 25) >> 31)
 // OAM's size in bytes: 128 sprites of 8 bytes.
@@ -529,23 +569,24 @@ typedef enum OBJ_SHAPE
 #define OBJ_SIZE_8X16               0x00008000
 #define OBJ_SIZE_16X32              0x80008000
 #define OBJ_SIZE_32X64              0xc0008000
-#define OBJ_AFFINE                  0x00000100 // drawn through its affine matrix
+// Drawn through its affine matrix.
+#define OBJ_AFFINE                  0x00000100
 // An affine sprite drawn in a box twice its size, so turning never clips it.
 #define OBJ_DOUBLE_SIZE             0x00000200
 // A sprite's x in the attr01 word of an OAM_WORDS entry, whose attribute 1 is its high half.
 #define OBJ_X(x)                    ((x) << 16)
-#define OBJ_MODE(mode)              ((mode) << 10) // an SPR_MODE
-#define OBJ_256_COLORS              0x00002000     // 8bpp tiles, as BGCNT_256_COLORS
-#define OBJ_HFLIP                   0x10000000     // a plain sprite mirrored left to right
-#define OBJ_VFLIP                   0x20000000     // a plain sprite mirrored top to bottom
+// An SPR_MODE.
+#define OBJ_MODE(mode)              ((mode) << 10)
+// 8bpp tiles, as BGCNT_256_COLORS.
+#define OBJ_256_COLORS              0x00002000
+// A plain sprite mirrored left to right.
+#define OBJ_HFLIP                   0x10000000
+// A plain sprite mirrored top to bottom.
+#define OBJ_VFLIP                   0x20000000
 // Attribute 2 above its tile number: the sprite's priority, 0 in front to 3 behind, and its
 // 16-colour palette.
 #define OBJ_PRIORITY(n)             ((n) << 10)
 #define OBJ_PALETTE(n)              ((n) << 12)
-// The sprite priority bits of attribute 2's high byte, which holds its priority and palette.
-#define ATTR2_HIGH_PRIORITY_MASK    (OBJ_PRIORITY(3) >> 8)
-// An affine sprite's matrix number, attribute 1's bits 9 to 13, in the attr01 word.
-#define OBJ_MATRIX(n)               ((n) << 25)
 // An affine parameter in the high half of an OAM_WORDS entry's attr2 word: the entries 4n to 4n + 3
 // hold affine matrix n's four.
 #define OBJ_AFFINE_PARAMETER(value) ((value) << 16)
@@ -655,7 +696,6 @@ typedef void (*INTERRUPT_HANDLER)(void);
 struct BATTLE_BACKGROUND_STATE;
 struct BATTLE_STATE;
 struct BATTLE_MESSAGE_STATE;
-struct MAP_STATE;
 struct ACTOR;
 struct ACTOR_SYSTEM_STATE;
 struct SCREEN_TRANSITION_STATE;
@@ -666,96 +706,143 @@ struct TIGHTROPE_WORK;
 // then each slot's block once allocated, else null.
 typedef struct HEAP_SLOTS
 {
-    void                      *nextEwram;        // the EWRAM pool's next free byte
-    void                      *nextIwram;        // the IWRAM pool's next free byte
-    Uint8                     *matrixStack;      // syPushMatrix's save area, one matrix deep
-    void                      *spriteAnimations; // the actor system's sprite animations
-    void                      *sprites;          // the actor system's sprite pool
-    struct ACTOR              *actors;           // the 64 actors
-    struct ACTOR_SYSTEM_STATE *actorSystem;      // the actor system's state
-    void                      *worldMapAffine;   // the world map's affine state
+    // The EWRAM pool's next free byte.
+    void                      *nextEwram;
+    // The IWRAM pool's next free byte.
+    void                      *nextIwram;
+    // syPushMatrix's save area, one matrix deep.
+    Uint8                     *matrixStack;
+    // The actor system's sprite animations.
+    void                      *spriteAnimations;
+    // The actor system's sprite pool.
+    void                      *sprites;
+    // The 64 actors.
+    struct ACTOR              *actors;
+    // The actor system's state.
+    struct ACTOR_SYSTEM_STATE *actorSystem;
+    // The world map's affine state.
+    void                      *worldMapAffine;
     // The field map's scrolling state, or on the world map its perspective view (WORLD_MAP_VIEW).
     void                      *mapGrid;
-    struct BATTLE_STATE       *battleState;     // a battle's state, from btRun on
-    void                      *battleScanlines; // the battle background's scanline state
+    // A battle's state, from btRun on.
+    struct BATTLE_STATE       *battleState;
+    // The battle background's scanline state.
+    void                      *battleScanlines;
     // Unused: 640 bytes btRun allocates with the battle's other blocks, which nothing reads or
     // writes.
     void                      *battleUnused;
     // The 3D camera (BATTLE_CAMERA) of a battle, the world map or the dice games.
     void                      *cameraState;
-    void                      *unusedAfterCamera; // no code allocates or reads this slot
+    // No code allocates or reads this slot.
+    void                      *unusedAfterCamera;
     // A scratch buffer, usually 1 KB, that a picture is decoded into and released as soon as its
     // tiles are in VRAM.
     void                      *tileScratch;
-    Uint8                     *windowState; // the window renderer's state (WIN_STATE)
-    void                      *partyStatus; // the party status window's layout
-    // the buffers an icon or portrait is decoded through
+    // The window renderer's state (WIN_STATE).
+    Uint8                     *windowState;
+    // The party status window's layout.
+    void                      *partyStatus;
+    // The buffers an icon or portrait is decoded through.
     void                      *glyphTransfer;
-    void                      *selectionMenu;            // the selection screen's state
-    void                      *unusedAfterSelectionMenu; // no code allocates or reads this slot
+    // The selection screen's state.
+    void                      *selectionMenu;
+    // No code allocates or reads this slot.
+    void                      *unusedAfterSelectionMenu;
     // Lives for one tick: sySynch() builds the OAM list in it, and the field sprite decoder keeps
     // its code there between its own uses.
     void                      *frameScratch;
     // A RAM copy of fdRenderCopyStrided, which uploads field sprite pictures to VRAM.
     void                      *pictureUploader;
-    void                      *mindRead; // Mind Read's wave state
+    // Mind Read's wave state.
+    void                      *mindRead;
     // The running battle effect's own state. The dice games keep their own state in this slot and
     // the next two.
     void                      *battleEffect;
-    void                      *battleCanvas; // the running battle effect's pixel canvas
-    void                      *battleSheet;  // the running battle effect's tile sheet
+    // The running battle effect's pixel canvas.
+    void                      *battleCanvas;
+    // The running battle effect's tile sheet.
+    void                      *battleSheet;
     // A function run from RAM: the canvas drawing function btEffectBuildBlitter writes (a
     // DRAW_RECTANGLE), or the world map's copy of fdWorldMapUpdateAffineLines, which the world map
     // calls as its own.
     Sint32                     (*ramCode)(
         void *destination, const void *source, Sint32 x, Sint32 y, Sint32 width, Sint32 height);
-    void                           *fieldState;    // a field scene's FIELD_STATE
-    void                           *paletteCycles; // the palette cycles
-    void                           *weather;    // the running ground particles, motes or sparkles
-    void                           *fieldBlend; // the field's colour blend state
+    // A field scene's FIELD_STATE.
+    void                           *fieldState;
+    // The palette cycles.
+    void                           *paletteCycles;
+    // The running ground particles, motes or sparkles.
+    void                           *weather;
+    // The field's colour blend state.
+    void                           *fieldBlend;
     // The screen transition: the window edges and dissolve of a scene change.
     struct SCREEN_TRANSITION_STATE *screenTransition;
     // The palette fade that moves the BG and sprite palettes toward target colours (PALETTE_FADE).
     void                           *paletteFade;
-    void                           *unusedAfterPaletteFade; // no code allocates or reads this slot
-    void                           *lineScroll;             // the line scroll's state
-    void                           *unusedAfterLineScroll;  // no code allocates or reads this slot
-    void                           *fadeOverlay;            // the fade overlay's state
-    struct BATTLE_MESSAGE_STATE    *battleMsg;              // the battle message window
-    void                           *unusedAfterBattleMsg;   // no code allocates or reads this slot
-    struct ROPE_WORK               *rope;                   // a rope's state
-    struct TIGHTROPE_WORK          *tightrope;              // a tightrope's state
-    void                           *hangingVine; // a hanging vine's state (HANGING_VINE_WORK)
-    void *battleEntryTimer;                      // the battle's entry transition timer, in ticks
-    void *titleIntro;                            // the title intro's state
+    // No code allocates or reads this slot.
+    void                           *unusedAfterPaletteFade;
+    // The line scroll's state.
+    void                           *lineScroll;
+    // No code allocates or reads this slot.
+    void                           *unusedAfterLineScroll;
+    // The fade overlay's state.
+    void                           *fadeOverlay;
+    // The battle message window.
+    struct BATTLE_MESSAGE_STATE    *battleMsg;
+    // No code allocates or reads this slot.
+    void                           *unusedAfterBattleMsg;
+    // A rope's state.
+    struct ROPE_WORK               *rope;
+    // A tightrope's state.
+    struct TIGHTROPE_WORK          *tightrope;
+    // A hanging vine's state (HANGING_VINE_WORK).
+    void                           *hangingVine;
+    // The battle's entry transition timer, in ticks.
+    void                           *battleEntryTimer;
+    // The title intro's state.
+    void                           *titleIntro;
     // The battle background's view and entry transition (32 bytes), from btRun.
     struct BATTLE_BACKGROUND_STATE *battleBg;
     // The dice games' sprites, or a field Psynergy's canvas map.
     Uint16                         *canvasMap;
-    void                           *unusedAfterCanvasMap; // no code allocates this slot
+    // No code allocates this slot.
+    void                           *unusedAfterCanvasMap;
     // A second function as ramCode, released before it: always a btEffectBuildBlitter function, the
     // second of a pair.
     Sint32                          (*ramCodePaired)(
         void *destination, const void *source, Sint32 x, Sint32 y, Sint32 width, Sint32 height);
-    void   *unusedAfterRamCodePaired; // no code allocates or reads this slot
-    void   *unusedBeforeMsgDecoder;   // no code allocates or reads this slot
+    // No code allocates or reads this slot.
+    void   *unusedAfterRamCodePaired;
+    // No code allocates or reads this slot.
+    void   *unusedBeforeMsgDecoder;
     // The message decoder function (TextDecodeSymbol), copied here to run for the length of one
     // message's decoding.
     void   *msgDecoder;
-    void   *bupState;                // the save workspace, around each save or load
-    void   *settingsMenu;            // the settings menu's state
-    void   *unusedAfterSettingsMenu; // no code allocates or reads this slot
-    void   *enemyUnits;              // each linked console's party, from btRun
+    // The save workspace, around each save or load.
+    void   *bupState;
+    // The settings menu's state.
+    void   *settingsMenu;
+    // No code allocates or reads this slot.
+    void   *unusedAfterSettingsMenu;
+    // Each linked console's party, from btRun.
+    void   *enemyUnits;
     // The menu state shared by the field menu's screens and the shop; each takes it on opening and
     // releases it on closing.
     void   *menuState;
-    void   *fieldEffectState;        // the Psynergy effect's state
-    void   *battleMenuState;         // the battle menus' BATTLE_MENU_STATE
-    void   *iconMenu;                // a command icon menu's state
-    void   *trialRoadLink;           // the Trial Road's link state
-    void   *canvasSprite;            // a field Psynergy's canvas sprite
-    void   *unusedAfterCanvasSprite; // no code allocates or reads this slot
-    void   *arcEffect;               // a field Psynergy's arc state
+    // The Psynergy effect's state.
+    void   *fieldEffectState;
+    // The battle menus' BATTLE_MENU_STATE.
+    void   *battleMenuState;
+    // A command icon menu's state.
+    void   *iconMenu;
+    // The Trial Road's link state.
+    void   *trialRoadLink;
+    // A field Psynergy's canvas sprite.
+    void   *canvasSprite;
+    // No code allocates or reads this slot.
+    void   *unusedAfterCanvasSprite;
+    // A field Psynergy's arc state.
+    void   *arcEffect;
     // The Djinn the Naribwe fortune teller may hint at, 320 bytes, while she picks one
     // (naribwe_rooms.c).
     Sint32 *djinniHints;
@@ -844,17 +931,17 @@ typedef struct AFFINE_TRANSFORM
 
 // One OAM rotation-scaling matrix: pa, pb, pc and pd in 8.8 fixed point, the inverse of the
 // transform the sprite is drawn with.
-typedef union AFFINE_MATRIX
+typedef union OAM_MATRIX
 {
     Sint16 coefficients[4]; // pa, pb, pc and pd
     // pa and pb, then pc and pd, written whole when only the diagonal is set.
     Uint32 rows[2];
-} AFFINE_MATRIX;
+} OAM_MATRIX;
 
 STATIC_ASSERT(sizeof(AFFINE_TRANSFORM) == 8);
 STATIC_ASSERT(offsetof(AFFINE_TRANSFORM, scaleY) == 2);
 STATIC_ASSERT(offsetof(AFFINE_TRANSFORM, angle) == 4);
-STATIC_ASSERT(sizeof(AFFINE_MATRIX) == 8);
+STATIC_ASSERT(sizeof(OAM_MATRIX) == 8);
 
 // The bg_scroll group. The four backgrounds' scroll offsets, written to the hardware each VBlank. A
 // background's hardware scroll offsets.
@@ -924,16 +1011,12 @@ typedef struct INPUT_STATE
     volatile Uint32 data;           // keys down now
     volatile Uint32 push;           // keys that went down this tick
     Uint32          prevVblankData; // held at the previous VBlank
-    // Pressed keys, repeating while held: after 19 ticks, then every 6.
-    volatile Uint32 repeat;
-    // repeat with at most one D-pad direction.
-    volatile Uint32 direction;
-    // The D-pad direction kept: of several held, the one added last.
-    volatile Uint32 prevDirection;
-    Uint32          prevData;    // held when the tick loop last read it
-    Uint32          pendingPush; // presses since a reader last cleared it
-    // Ticks until the held keys repeat; -1 makes them repeat at once.
-    volatile Sint32 repeatTimer;
+    volatile Uint32 repeat;         // held keys repeating: after 19 ticks, then every 6
+    volatile Uint32 direction;      // repeat with at most one D-pad direction
+    volatile Uint32 prevDirection;  // D-pad direction kept: of several held, the one added last
+    Uint32          prevData;       // held when the tick loop last read it
+    Uint32          pendingPush;    // presses since a reader last cleared it
+    volatile Sint32 repeatTimer;    // ticks until held keys repeat; -1 repeats at once
 } INPUT_STATE;
 
 STATIC_ASSERT(sizeof(INPUT_STATE) == 36);
@@ -1013,17 +1096,13 @@ typedef struct IO_WRITE_QUEUE
 // code rather than at its fixed address.
 #define syWordsCopyOffset FIXED_OFFSET(1584, syIWRAMWordsCopy, syIWRAMIRQMain)
 
-// syMulFX's offset from syIWRAMIRQMain, for the callers that reach it from the linked IWRAM code
-// rather than at its fixed address.
-#define syMulFXOffset     FIXED_OFFSET(284, syIWRAMMulFX, syIWRAMIRQMain)
-
 // The matrix group. The current 3D matrix, its one-deep stack, and the unit matrix. A transform's
 // twelve 16.16 words: a 3x3 rotation, then the translation's x, y and z.
 enum
 {
-    MATRIX_TRANSLATION_X = 9,
-    MATRIX_TRANSLATION_Y = 10,
-    MATRIX_TRANSLATION_Z = 11,
+    MATRIX_TRANSLATION_X = M30,
+    MATRIX_TRANSLATION_Y = M31,
+    MATRIX_TRANSLATION_Z = M32,
     MATRIX_WORDS         = 12
 };
 
@@ -1041,6 +1120,14 @@ typedef struct OAM_USAGE
 
 STATIC_ASSERT(sizeof(OAM_USAGE) == 4);
 STATIC_ASSERT(offsetof(OAM_USAGE, limit) == 2);
+
+// The oam_words group. OAM_WORDS, a sprite entry a function builds by hand and DMA copies to OAM.
+// One sprite's two OAM words. volatile: the words are built in place for the DMA to copy to OAM.
+typedef struct OAM_WORDS
+{
+    volatile Uint32 attr01; // attr0 | attr1 << 16
+    volatile Uint32 attr2;  // attr2 | affine value << 16
+} OAM_WORDS;
 
 // The point group. A point in 3D space. A position in three coordinates, each in 16.16 fixed point.
 typedef struct POS
@@ -1082,7 +1169,7 @@ typedef struct PROJECTION
 #define RamMapScenePoints          FIXED_ADDRESS((Uint8 *), 0x0202e008, MapScenePoints)
 #define RamBgTileBuffer            FIXED_ADDRESS((Uint8 *), 0x02038000, BgTileBuffer)
 // The metatile tiles table (MetatileTiles), as fdMapGridRenderMetatileTilesRow reads it.
-#define syRamMapBlocks             FIXED_ADDRESS((Uint8 *), 0x02020000, MetatileTiles)
+#define RamMapBlocks               FIXED_ADDRESS((Uint8 *), 0x02020000, MetatileTiles)
 #define RamMapShapeGrid            FIXED_ADDRESS((Uint8 *), 0x02024000, MapShapeGrid)
 
 // The end of the IWRAM heap, which the allocators test against, and the bottom of the stacks.
@@ -1113,19 +1200,21 @@ typedef struct MAIN_ROUTINE_STATE
 {
     // gmBuildStampGetTime's value when the game was last saved; 0 on a new game.
     Uint32 buildStamp;
-    Uint32 playTime; // ticks
+    // Ticks.
+    Uint32 playTime;
     Uint8  unused[4];
     // The summons the party can call, bit n for summon n: the first word of the party's
     // DJINN_RECOVERY_TABLE, which gmDjinnGetRecoveryTable returns from here, its next word running
     // over coins.
     Uint32 summonMask;
-    Uint32 coins; // at most COIN_MAX (gmPartyAdjustCoins)
+    // At most COIN_MAX (gmPartyAdjustCoins).
+    Uint32 coins;
     // The party's Djinn recovery list (DJINN_RECOVERY_TABLE from its offers on), read through
     // gmDjinnGetRecoveryTable.
     Uint8  djinnRecovery[292];
-    // shop credit, at most COIN_MAX (gmPartyAdjustShopCredit)
+    // Shop credit, at most COIN_MAX (gmPartyAdjustShopCredit).
     Sint32 shopCredit;
-    // shop gifts, 0 to SHOP_GIFTS_MAX (gmPartyAdjustShopGifts)
+    // Shop gifts, 0 to SHOP_GIFTS_MAX (gmPartyAdjustShopGifts).
     Sint8  shopGifts;
     // The weights of the spring game's 15 prizes: three each of 4, 8, 16, 32 and 64 on a new game;
     // Lemuria's spring halves a prize's weight each time it is won.
@@ -1135,47 +1224,65 @@ typedef struct MAIN_ROUTINE_STATE
     Sint8  wheelsPrizes[8];
     // For each icon, which of its three prizes it gave last (scContigoSelectLuckyWheelsPrize).
     Sint8  wheelsPrizeCursors[6];
-    Uint8  unusedAfterWheelsPrizes[134]; // no code names it
+    // No code names it.
+    Uint8  unusedAfterWheelsPrizes[134];
     // The scene the party is in, or bound for once gmTakeExit has chosen an exit.
     Sint16 next;
-    Sint16 entrance;     // its entrance, a number of that scene's entrance list
-    Uint16 restartScene; // where a defeat returns to without a defeat point
-    // where a defeat returns to without a defeat point
+    // Its entrance, a number of that scene's entrance list.
+    Sint16 entrance;
+    // Where a defeat returns to without a defeat point.
+    Uint16 restartScene;
+    // Where a defeat returns to without a defeat point.
     Uint16 restartEntrance;
-    // the default scene: the fallback of both destinations
+    // The default scene: the fallback of both destinations.
     Sint16 returnScene;
-    // the default entrance: the fallback of both destinations
+    // The default entrance: the fallback of both destinations.
     Sint16 returnEntrance;
-    Sint16 area; // the current scene's group; a new group resets its state
+    // The current scene's group; a new group resets its state.
+    Sint16 area;
     // The after-battle destination, -1 for none: read by gmReturnFromMode when the party was not
     // defeated, before the default scene and entrance.
     Uint16 afterBattleScene;
-    Uint16 afterBattleEntrance; // its entrance; -1 for none
+    // Its entrance; -1 for none.
+    Uint16 afterBattleEntrance;
     // The defeat destination, -1 for none: read by gmReturnFromMode after a defeat.
     Uint16 defeatScene;
-    Uint16 defeatEntrance; // its entrance; -1 for none
-    // the battle background chosen for the scene or terrain
+    // Its entrance; -1 for none.
+    Uint16 defeatEntrance;
+    // The battle background chosen for the scene or terrain.
     Sint16 battleBg;
     Uint8  unusedAfterBg[2];
-    Sint16 mapId; // the current scene's map, a row of MapsWork
+    // The current scene's map, a row of MapsWork.
+    Sint16 mapId;
     // The leader's position in 16.16 pixels and facing (an angle), set from the entrance taken and
     // noted again each time the field handles a request.
     FIXED  x;
     FIXED  y;
     FIXED  z;
     Sint32 heading;
-    Uint16 layer;               // the leader's layer; 0 on taking an entrance
-    Sint16 battleMusic;         // the battle music chosen for the encounter
-    Sint16 sceneMusic;          // the current scene's field music
-    Uint8  movementMode;        // how the leader moves, an LEADER_MOVEMENT_MODE
-    Sint32 leaderActorId;       // the leader
-    Uint8  party[8];            // the party in order
-    Uint8  unusedAfterParty[5]; // no code names it
-    Uint8  windowHue;           // the "Window color" setting (option 0)
-    Uint8  windowBrightness;    // the "Window brightness" setting (option 1)
+    // The leader's layer; 0 on taking an entrance.
+    Uint16 layer;
+    // The battle music chosen for the encounter.
+    Sint16 battleMusic;
+    // The current scene's field music.
+    Sint16 sceneMusic;
+    // How the leader moves, an LEADER_MOVEMENT_MODE.
+    Uint8  movementMode;
+    // The leader.
+    Sint32 leaderActorId;
+    // The party in order.
+    Uint8  party[8];
+    // No code names it.
+    Uint8  unusedAfterParty[5];
+    // The "Window color" setting (option 0).
+    Uint8  windowHue;
+    // The "Window brightness" setting (option 1).
+    Uint8  windowBrightness;
     Uint8  unusedAfterBrightness[3];
-    Uint8  speech;              // option 3, on or off; 1 on a new game
-    Uint8  unusedAfterSpeech;   // 1 on a new game; nothing reads it
+    // Option 3, on or off; 1 on a new game.
+    Uint8  speech;
+    // 1 on a new game; nothing reads it.
+    Uint8  unusedAfterSpeech;
     // Option 2, the message speed, 0 to 2: 1 on a new game; some scenes set 2 and restore it after.
     Uint8  msgSpeed;
     Uint8  unusedAfterMsgSpeed[2];
@@ -1184,53 +1291,73 @@ typedef struct MAIN_ROUTINE_STATE
     Uint8  sendFlag;
     // The buttons for each field command, as KEY_ masks, set on a new game; read with PerWork.push
     // except dashKeys, held.
-    Uint16 aKeys;              // examine; KEY_A
-    Uint16 bKeys;              // KEY_B; held with aKeys, it makes flight climb
-    Uint16 selectKeys;         // the menu; KEY_SELECT
-    Uint16 startKeys;          // KEY_START
-    Uint16 firstShortcutKeys;  // KEY_L
-    Uint16 secondShortcutKeys; // KEY_R
-    Uint16 dashKeys;           // KEY_B
-    // the music to play on returning, -1 for the scene's own
+
+    // Examine; KEY_A.
+    Uint16 aKeys;
+    // KEY_B; held with aKeys, it makes flight climb.
+    Uint16 bKeys;
+    // The menu; KEY_SELECT.
+    Uint16 selectKeys;
+    // KEY_START.
+    Uint16 startKeys;
+    // KEY_L.
+    Uint16 firstShortcutKeys;
+    // KEY_R.
+    Uint16 secondShortcutKeys;
+    // KEY_B.
+    Uint16 dashKeys;
+    // The music to play on returning, -1 for the scene's own.
     Sint16 returnMusic;
     // The shortcuts' assignments, run by firstShortcutKeys and secondShortcutKeys
     // (mnPsynergyMenuSetShortcut: kind << 10 | id).
     Uint16 firstShortcut;
     Uint16 secondShortcut;
 
-    Uint8  perspectiveMap; // set to 1 on the world map
+    // Set to 1 on the world map.
+    Uint8  perspectiveMap;
     Uint8  unusedAfterPerspective[5];
     // Option 4, Auto-Sleep, saved from IdleSleepEnabled.
     Uint8  idleSleepEnabled;
-    // an BATTLE_TYPE, set back to BATTLE_TYPE_NORMAL at the end
+    // An BATTLE_TYPE, set back to BATTLE_TYPE_NORMAL at the end.
     Uint8  battleType;
     // Hazardous ground: when hazardSteps reaches hazardLimit the party takes hazardDamage and the
     // count starts again.
     Sint16 hazardLimit;
     Sint16 hazardMode;
     Sint16 hazardDamage;
-    Uint16 hazardSteps; // reset on entering a new scene group
+    // Reset on entering a new scene group.
+    Uint16 hazardSteps;
     // The Djinni battle pending (DJINNI_BATTLE_SCRIPT_FIRST plus its number, flags in bits 15 to
     // 11), or a Mimic's flag with CONDITION_FLAG_SET, resolved on returning to the field.
     Sint16 pendingDjinni;
     // The last battle's result: the enemies defeated, BATTLE_OUTCOME_FLED or BATTLE_OUTCOME_LOST.
     Sint16 modeResult;
-    Sint32 encounterSteps; // reset on entering a new scene group
+    // Reset on entering a new scene group.
+    Sint32 encounterSteps;
     // Cleared with the battle's spoils; no code reads it by name.
     Uint16 pendingItem;
-    Sint16 sceneType;       // the current scene's SCENE_TYPE
-    Sint16 retreatScene;    // where Retreat goes; the group's first entrance
-    Sint16 retreatEntrance; // where Retreat goes; the group's first entrance
-    FIXED  avoidDistance;   // distance left of Avoid, 16.16 pixels; 0 when off
-    Sint8  avoidByItem;     // Avoid came from an item (FLAG_PSYNERGY_FROM_ITEM)
-    Uint8  pausedColorMode; // the paused object's first animation param
-    Sint16 haltedActor;     // the object field Psynergy has stopped, -1 for none
+    // The current scene's SCENE_TYPE.
+    Sint16 sceneType;
+    // Where Retreat goes; the group's first entrance.
+    Sint16 retreatScene;
+    // Where Retreat goes; the group's first entrance.
+    Sint16 retreatEntrance;
+    // Distance left of Avoid, 16.16 pixels; 0 when off.
+    FIXED  avoidDistance;
+    // Avoid came from an item (FLAG_PSYNERGY_FROM_ITEM).
+    Sint8  avoidByItem;
+    // The paused object's first animation param.
+    Uint8  pausedColorMode;
+    // The object field Psynergy has stopped, -1 for none.
+    Sint16 haltedActor;
     // Nonzero while the leader is sand (fdPsynergySand): ending the pending actions ends Sand too,
     // and the field's push and button handler idles.
     Sint8  sandActive;
-    Sint8  cloaked;      // Cloak: the leader is hidden
+    // Cloak: the leader is hidden.
+    Sint8  cloaked;
     Uint8  unusedAfterCloaked[2];
-    void  *pausedUpdate; // the paused object's update, restored on resuming
+    // The paused object's update, restored on resuming.
+    void  *pausedUpdate;
     // The weird answers Felix gives, counted up by fdScriptCountAnswer from 0 on a new game:
     // telling Kraden on Idejima that the Western Sea is not where they go, agreeing with Alhafra's
     // mayor that the party owes him, and others. Past four, as Felix answers Ancient Lemuria's
@@ -1239,20 +1366,28 @@ typedef struct MAIN_ROUTINE_STATE
     Uint8  weirdAnswers;
     // Nonzero makes actor 8, not leaderActorId, the one scripts control.
     Sint16 ownerOverride;
-    Sint32 shipX;                    // the ship's x on the world map, where it is moored
-    Sint32 shipZ;                    // the ship's z on the world map
-    Sint32 shipFacing;               // the ship's facing on the world map
-    Uint8  unusedAfterShipFacing[2]; // no code names it
+    // The ship's x on the world map, where it is moored.
+    Sint32 shipX;
+    // The ship's z on the world map.
+    Sint32 shipZ;
+    // The ship's facing on the world map.
+    Sint32 shipFacing;
+    // No code names it.
+    Uint8  unusedAfterShipFacing[2];
     // AnyFileCleared as the new game began (gmMainRoutineStateInitDefaults): 1 when a file on the
     // cartridge had been cleared. Nothing reads it back.
     Uint8  clearedFileAtStart;
-    Uint8  difficulty;               // the level chosen from a cleared game (Difficulty)
-    Uint8  unusedAfterDifficulty[4]; // no code names it
+    // The level chosen from a cleared game (Difficulty).
+    Uint8  difficulty;
+    // No code names it.
+    Uint8  unusedAfterDifficulty[4];
     // The Broken Seal's coins, kept from the data transfer (gmDataTransferApply) until Isaac's
     // party joins and gmPartyAddIsaacsParty adds them.
     Sint32 transferredCoins;
-    Uint8  unusedAfterTransferredCoins[44]; // no code names it
-    Uint16 forgeItem;                       // the item left at the forge (mnForgeSetItem)
+    // No code names it.
+    Uint8  unusedAfterTransferredCoins[44];
+    // The item left at the forge (mnForgeSetItem).
+    Uint16 forgeItem;
     // Teleport's destination: SCENE_WORLD_MAP once a place is chosen on the map screen
     // (fdMapScreenShow), -1 after cancelling.
     Sint16 teleportScene;
@@ -1267,7 +1402,8 @@ typedef struct MAIN_ROUTINE_STATE
     // its monster battles, then the same four of its battles against another player.
     Uint16 linkTallies[8];
     Uint8  unusedAfterTallies[4];
-    Uint32 startStamp; // gmBuildStampGetTime's value at a new game
+    // gmBuildStampGetTime's value at a new game.
+    Uint32 startStamp;
     Uint8  unusedAfterStartStamp[4];
 } MAIN_ROUTINE_STATE;
 
@@ -1282,7 +1418,8 @@ STATIC_ASSERT(sizeof(MAIN_ROUTINE_STATE) == 736);
 // A marker sprite's OAM entry, after a word of its own.
 typedef struct WORLD_MAP_MARKER
 {
-    Uint8  unused[4]; // no code names it
+    // No code names it.
+    Uint8  unused[4];
     Uint16 y           : 8;
     Uint16 affine      : 2;
     Uint16 objectMode  : 2;
@@ -1295,25 +1432,38 @@ typedef struct WORLD_MAP_MARKER
     Uint16 tile        : 10;
     Uint16 priority    : 2;
     Uint16 palette     : 4;
-    Uint8  unusedAfterPalette[2]; // no code names it
+    // No code names it.
+    Uint8  unusedAfterPalette[2];
 } WORLD_MAP_MARKER;
 
 // WorldMapStateWork, the map screen's state while it is open: its resources, the cursor and the
 // marker sprites.
 typedef struct WORLD_MAP_STATE
 {
-    Uint16           vramBlock;           // owns the marker tiles
-    Uint16           windowSlot;          // the resource slot of the name window's tiles
-    FIXED            x;                   // the cursor's screen column, 16.16 pixels
-    FIXED            z;                   // the cursor's screen row, 16.16 pixels
-    Uint8            unusedAfterZ[6];     // no code names them
-    Sint16           shown;               // the WORLD_MAP_PLACE whose name is drawn; -1 for none
-    Uint8            unusedAfterShown[4]; // no code names them
-    FIXED            speed;               // the cursor's speed, 16.16 pixels per tick
-    void            *window;              // the name window
-    WORLD_MAP_MARKER markers[129];        // the marker sprites
-    Sint32          *cursor;              // the cursor the picture scrolls to
-    FIXED            scrollX;             // the picture's scroll, 16.16 pixels
+    // Owns the marker tiles.
+    Uint16           vramBlock;
+    // The resource slot of the name window's tiles.
+    Uint16           windowSlot;
+    // The cursor's screen column, 16.16 pixels.
+    FIXED            x;
+    // The cursor's screen row, 16.16 pixels.
+    FIXED            z;
+    // No code names them.
+    Uint8            unusedAfterZ[6];
+    // The WORLD_MAP_PLACE whose name is drawn; -1 for none.
+    Sint16           shown;
+    // No code names them.
+    Uint8            unusedAfterShown[4];
+    // The cursor's speed, 16.16 pixels per tick.
+    FIXED            speed;
+    // The name window.
+    void            *window;
+    // The marker sprites.
+    WORLD_MAP_MARKER markers[129];
+    // The cursor the picture scrolls to.
+    Sint32          *cursor;
+    // The picture's scroll, 16.16 pixels.
+    FIXED            scrollX;
     Sint32           scrollZ;
 
     // The box of the place name the map screen shows, in pixels.
@@ -1328,7 +1478,8 @@ typedef struct WORLD_MAP_STATE
     // Nonzero draws the whole world (RESOURCE_WORLD_MAP_PICTURE) at the origin rather than about
     // the cursor (fdMapScreenDraw).
     Sint16 centered;
-    Uint16 mode; // 0 to look, nonzero to choose a destination
+    // 0 to look, nonzero to choose a destination.
+    Uint16 mode;
     // Where the nearest-place search looks from in place of the cursor, 16.16 pixels, when nonzero;
     // the field engine only ever clears it.
     FIXED  searchX;
@@ -1351,14 +1502,19 @@ typedef struct WORLD_MAP_CHOICE
 // save's place in flash and its limits.
 enum
 {
-    BUP_FLASH_TIMER             = 2, // the timer handed to the SDK's flash library
-    BUP_FLASH_IDENTIFY_ATTEMPTS = 8, // tries, a tick apart
+    // The timer handed to the SDK's flash library.
+    BUP_FLASH_TIMER             = 2,
+    // Tries, a tick apart.
+    BUP_FLASH_IDENTIFY_ATTEMPTS = 8,
     // Flash sectors used; as a sector number, "none" in the save functions.
     BUP_SECTOR_COUNT            = 15,
-    BUP_SECTORS_PER_PART        = 3,  // a part fills three sectors in a row
+    // A part fills three sectors in a row.
+    BUP_SECTORS_PER_PART        = 3,
     BUP_SECTOR_SIZE             = 4096,
-    BUP_PART_NONE               = 16, // the part id of a free or invalidated sector
-    BUP_FILE_COUNT              = 3,  // the save files, parts 0 to 2
+    // The part id of a free or invalidated sector.
+    BUP_PART_NONE               = 16,
+    // The save files, parts 0 to 2.
+    BUP_FILE_COUNT              = 3,
     // The part after the files, whose summary is the extra one in the save's state.
     BUP_PART_EXTRA              = 3,
     // The highest counter a write keeps; a copy written past it is rewritten as 1.
@@ -1368,46 +1524,50 @@ enum
 };
 
 // A save file's summary for the file screen: the leader's name, level and class, the area, play
-// time, coins, Djinn and party.
+// time, coins, Djinn and party. secondPartPlayTime is filled on reading from the start of the
+// file's next sector (offset 0x10, or 0x110 for the extra summary); if it differs from playTime,
+// the file was not written whole.
 typedef struct BUP_SUMMARY
 {
-    Uint8  slotHeader[16];   // room for the part's BUP_SECTOR_HEADER
-    Uint8  name[12];         // the leader's
-    Uint8  level;            // the leader's
-    Uint8  classId;          // the leader's
-    Uint16 area;             // area name number (fdAreaGetNameIndex)
-    Uint32 playTime;         // ticks
+    Uint8  slotHeader[16];     // room for the part's BUP_SECTOR_HEADER
+    Uint8  name[12];           // the leader's
+    Uint8  level;              // the leader's
+    Uint8  classId;            // the leader's
+    Uint16 area;               // area name number (fdAreaGetNameIndex)
+    Uint32 playTime;           // ticks
     Uint32 coins;
-    Sint8  djinn[4];         // the party's Djinn of each element
-    Sint8  party[5];         // up to four party members, ended by -1
-    Sint8  sendFlag;         // MainRoutineStateWork.sendFlag: the file is cleared
-    Sint8  djinnCount;       // the Djinn found: their flags from FLAG_DJINN_FIRST
-    Sint8  reunited;         // FLAG_REUNION is set
-    Uint8  windowHue;        // MainRoutineStateWork.windowHue
-    Uint8  windowBrightness; // MainRoutineStateWork.windowBrightness
-    Uint16 buildStamp;       // low half of the build stamp saved with the game
-    // The play time saved at the start of the file's next sector (offset 0x10, or 0x110 for the
-    // extra summary), filled on reading; a file whose playTime differs from it was not written
-    // whole.
-    Uint32 secondPartPlayTime;
-    Uint32 checksum; // the sum of the 968 words from GameFlagBytes
+    Sint8  djinn[4];           // the party's Djinn of each element
+    Sint8  party[5];           // up to four party members, ended by -1
+    Sint8  sendFlag;           // MainRoutineStateWork.sendFlag: the file is cleared
+    Sint8  djinnCount;         // the Djinn found: their flags from FLAG_DJINN_FIRST
+    Sint8  reunited;           // FLAG_REUNION is set
+    Uint8  windowHue;          // MainRoutineStateWork.windowHue
+    Uint8  windowBrightness;   // MainRoutineStateWork.windowBrightness
+    Uint16 buildStamp;         // low half of the build stamp saved with the game
+    Uint32 secondPartPlayTime; // next sector's playTime; mismatch flags torn write
+    Uint32 checksum;           // the sum of the 968 words from GameFlagBytes
 } BUP_SUMMARY;
 
 // The save's state: which of the BUP_SECTOR_COUNT flash sectors hold a part, their part ids and
 // counters, one part's three sectors and the summaries.
 typedef struct BUP_WORKSPACE
 {
-    // 1 for a sector holding the current copy of a part
-    Uint8  occupied[BUP_SECTOR_COUNT];
-    Uint8  partId[BUP_SECTOR_COUNT]; // each sector's part
-    Uint16 count[BUP_SECTOR_COUNT];  // each sector's counter
-    // one part's sectors, read from or written to flash
-    Uint8  slot[BUP_SECTORS_PER_PART * BUP_SECTOR_SIZE];
-    BUP_SUMMARY
-    summary[BUP_FILE_COUNT];              // each file's, from parts 0 to 2
-    BUP_SUMMARY extra;                    // part 3's summary
-    void        (*progress)(Sint32 step); // called between sector writes, if set
-    Uint16      sectorCount;              // 0 when a write starts
+    // 1 for a sector holding the current copy of a part.
+    Uint8       occupied[BUP_SECTOR_COUNT];
+    // Each sector's part.
+    Uint8       partId[BUP_SECTOR_COUNT];
+    // Each sector's counter.
+    Uint16      count[BUP_SECTOR_COUNT];
+    // One part's sectors, read from or written to flash.
+    Uint8       slot[BUP_SECTORS_PER_PART * BUP_SECTOR_SIZE];
+    // Each file's, from parts 0 to 2.
+    BUP_SUMMARY summary[BUP_FILE_COUNT];
+    // Part 3's summary.
+    BUP_SUMMARY extra;
+    // Called between sector writes, if set.
+    void        (*progress)(Sint32 step);
+    // 0 when a write starts.
+    Uint16      sectorCount;
     // Sectors to write: a part's, and as many again when an old copy is invalidated.
     Uint16      sectorTotal;
 } BUP_WORKSPACE;
@@ -1416,11 +1576,13 @@ typedef struct BUP_WORKSPACE
 // counter.
 typedef struct BUP_SECTOR_HEADER
 {
-    Uint8  signature[7]; // `CAMELOT`, unterminated
+    // `CAMELOT`, unterminated.
+    Uint8  signature[7];
     Uint8  partId;
     Uint16 checksum;
     Uint16 count;
-    Uint8  reserved[4]; // no code names it
+    // No code names it.
+    Uint8  reserved[4];
 } BUP_SECTOR_HEADER;
 
 // Where a save image, EWRAM from BupBuffer as a part holds it, keeps the game flags,
@@ -1446,7 +1608,7 @@ STATIC_ASSERT(sizeof(BUP_SECTOR_HEADER) == 16);
 // payload.
 typedef struct SERIAL_PACKET
 {
-    // SERIAL_STATE's packet number when the packet was built
+    // SERIAL_STATE's packet number when the packet was built.
     Uint8  packetNumber;
     // The consoles heard from before but not this tick (receivedMask ^ currentMask); a receiver
     // complements it once the checksum is good.
@@ -1454,7 +1616,8 @@ typedef struct SERIAL_PACKET
     // The complement of the sum of the packet's first 14 halfwords, taken with this field 0.
     Uint16 checksum;
     Uint8  payload[24];
-    Uint8  reservedTail[4]; // past the 14 halfwords sent; never written
+    // Past the 14 halfwords sent; never written.
+    Uint8  reservedTail[4];
 } SERIAL_PACKET;
 
 STATIC_ASSERT(sizeof(SERIAL_PACKET) == 32);
@@ -1463,13 +1626,6 @@ STATIC_ASSERT(offsetof(SERIAL_PACKET, missingMask) == 1);
 STATIC_ASSERT(offsetof(SERIAL_PACKET, checksum) == 2);
 STATIC_ASSERT(offsetof(SERIAL_PACKET, payload) == 4);
 STATIC_ASSERT(offsetof(SERIAL_PACKET, reservedTail) == 28);
-
-// The serial data registers read as two words or four halfwords; no code names this union.
-typedef union SERIAL_DATA_REGISTERS
-{
-    Uint32 words[2];
-    Uint16 halfwords[4];
-} SERIAL_DATA_REGISTERS;
 
 // SERIAL_STATE.phase.
 typedef enum SERIAL_PHASE
@@ -1490,12 +1646,10 @@ typedef enum SERIAL_MODE
 // The link status bits sySerialExchangePayloads returns.
 typedef enum LINK_STAT
 {
-    LINK_STATUS_HEARD_BOTH    = 3,    // both consoles heard from this tick
-    LINK_STATUS_CLOCKING      = 0x80, // this console clocks the transfers
-    // The last transfer interrupt found SIOCNT's error bit (SIO_ERROR) set.
-    LINK_STATUS_ERROR         = 0x1000,
-    // SIOCNT's multiplayer id is 2 or more.
-    LINK_STATUS_EXTRA_CONSOLE = 0x2000
+    LINK_STATUS_HEARD_BOTH    = 3,      // both consoles heard from this tick
+    LINK_STATUS_CLOCKING      = 0x80,   // this console clocks the transfers
+    LINK_STATUS_ERROR         = 0x1000, // last transfer interrupt found SIOCNT's SIO_ERROR bit set
+    LINK_STATUS_EXTRA_CONSOLE = 0x2000  // SIOCNT's multiplayer id is 2 or more
 } LINK_STAT;
 
 // The bytes of one packet buffer in SERIAL_STATE.storage.
@@ -1507,9 +1661,12 @@ typedef struct SERIAL_STATE
 {
     // An SERIAL_MODE; SERIAL_MODE_CLOCKING adds LINK_STATUS_CLOCKING to the link status.
     Uint8   mode;
-    Uint8   phase;        // an SERIAL_PHASE
-    Uint8   receivedMask; // the consoles heard from since the link began
-    Uint8   currentMask;  // the consoles heard from this tick
+    // An SERIAL_PHASE.
+    Uint8   phase;
+    // The consoles heard from since the link began.
+    Uint8   receivedMask;
+    // The consoles heard from this tick.
+    Uint8   currentMask;
     // Each console's SERIAL_CHANNEL_FLAG bits, set by the transfer interrupt and cleared each tick.
     Uint8   channelFlags[4];
     // Nonzero lets a new packet restart timer 3.
@@ -1552,8 +1709,9 @@ STATIC_ASSERT(offsetof(SERIAL_STATE, storage) == 96);
 // tick.
 typedef enum SERIAL_CHANNEL_FLAG
 {
-    SERIAL_CHANNEL_PACKET_COMPLETE = 1, // its fourteenth halfword arrived
-    // a transfer interrupt found SIOCNT's error bit (SIO_ERROR) set
+    // Its fourteenth halfword arrived.
+    SERIAL_CHANNEL_PACKET_COMPLETE = 1,
+    // A transfer interrupt found SIOCNT's error bit (SIO_ERROR) set.
     SERIAL_CHANNEL_ERROR           = 2
 } SERIAL_CHANNEL_FLAG;
 
@@ -1592,9 +1750,12 @@ typedef struct SERIAL_TRANSFER_STATE
     // SERIAL_STATUS_RUNNING when started, plus 1 for a receive; the receiver counts blocks (status
     // + 1, with bit 7) and sets 0 after the last.
     Uint8 status;
-    Uint8 flags;       // the receive state, an SERIAL_RECEIVE_STATE
-    Uint8 peerFlags;   // the send state, an SERIAL_SEND_STATE
-    Uint8 payload[20]; // one block of the data sent
+    // The receive state, an SERIAL_RECEIVE_STATE.
+    Uint8 flags;
+    // The send state, an SERIAL_SEND_STATE.
+    Uint8 peerFlags;
+    // One block of the data sent.
+    Uint8 payload[20];
 } SERIAL_TRANSFER_STATE;
 
 STATIC_ASSERT(sizeof(SERIAL_TRANSFER_STATE) == 24);
@@ -1604,30 +1765,25 @@ STATIC_ASSERT(offsetof(SERIAL_TRANSFER_STATE, flags) == 2);
 STATIC_ASSERT(offsetof(SERIAL_TRANSFER_STATE, peerFlags) == 3);
 STATIC_ASSERT(offsetof(SERIAL_TRANSFER_STATE, payload) == 4);
 
-#define SERIAL_RUNTIME (&SerialStateWork)
-
 // The sprite_metadata group. A sprite's animation metadata, its row of SpriteAnimationMetadata. An
 // animation's metadata: the sprite's size, scale and offsets, how its pictures are drawn and
-// decoded, its pictures and its animation scripts.
+// decoded, its pictures and its animation scripts. spriteTop (signed pixels from the actor's feet
+// up to the top of its sprite) gives where Mind Read's line starts and what an actor carried on top
+// of another is raised by.
 typedef struct ANIMATION_METADATA
 {
-    Uint8   width;  // pixels; 0 marks a row with no sprite
-    Uint8   height; // pixels
-    // 8.8 fixed point, 256 full size (a Sprite's scale over 256)
-    Uint16  scale;
-    // The ANIMATION_FACING_KIND: which facing table turns its pictures.
-    Uint8   drawKind;
+    Uint8   width;          // pixels; 0 marks a row with no sprite
+    Uint8   height;         // pixels
+    Uint16  scale;          // 8.8 fixed point, 256 full size (a Sprite's scale over 256)
+    Uint8   drawKind;       // ANIMATION_FACING_KIND: which facing table turns its pictures
     Uint8   animationCount; // scripts in animation
     Sint8   adjustX;        // pixels the sprite is drawn off its position
     Sint8   adjustY;        // pixels the sprite is drawn off its position
-    // Pixels from the actor's feet up to the top of its sprite, read signed: where Mind Read's line
-    // starts, and what an actor carried on top of another is raised by.
-    Uint8   spriteTop;
-    Uint8   footprint; // pixels across the actor stands on, twice its radius
-    // How its pictures are packed: 1 type-01, 3 LZ, anything else raw.
-    Uint8   pictureCodec;
-    void  **pictures;  // null for a sprite whose pictures a cache loads
-    Uint8 **animation; // its command scripts, one per animation number
+    Uint8   spriteTop;      // signed pixels from feet to sprite top (Mind Read, carried actors)
+    Uint8   footprint;      // pixels across the actor stands on, twice its radius
+    Uint8   pictureCodec;   // how its pictures are packed: 1 type-01, 3 LZ, anything else raw
+    void  **pictures;       // null for a sprite whose pictures a cache loads
+    Uint8 **animation;      // its command scripts, one per animation number
 } ANIMATION_METADATA;
 
 STATIC_ASSERT(sizeof(ANIMATION_METADATA) == 20);
@@ -1638,11 +1794,6 @@ STATIC_ASSERT(offsetof(ANIMATION_METADATA, footprint) == 9);
 STATIC_ASSERT(offsetof(ANIMATION_METADATA, pictureCodec) == 10);
 STATIC_ASSERT(offsetof(ANIMATION_METADATA, pictures) == 12);
 STATIC_ASSERT(offsetof(ANIMATION_METADATA, animation) == 16);
-
-// Looks up animation metadata using the descriptor ID in the low twelve bits: that row of
-// SpriteAnimationMetadata (graphics/sprite/sprites.s), with no bounds check.
-ANIMATION_METADATA *syResourceGetMetadataRecord(Uint32 number);
-ANIMATION_METADATA *fdResourceGetMetadataRecordStubStub(Uint32 number);
 
 // The vram_cache group. The VRAM cache: numbered entries, each holding a run of 64-byte blocks of
 // sprite VRAM for a sprite or a loaded picture. The VRAM cache's sizes: its entries, the 64-byte
@@ -1661,6 +1812,9 @@ typedef enum VRAM_BLOCK_LIMITS
     VRAM_CACHE_LOAD_MAX       = 8192
 } VRAM_BLOCK_LIMITS;
 
+// The window sprites' glyph tiles (WIN_STATE.glyphTiles), a cache entry kept for this one use.
+#define VRAM_CACHE_ENTRY_GLYPH_TILES 95
+
 // A sprite slot of the VRAM cache: the size of its block and where the block starts in sprite VRAM.
 typedef struct VRAM_CACHE_ENTRY
 {
@@ -1673,6 +1827,15 @@ STATIC_ASSERT(offsetof(VRAM_CACHE_ENTRY, offset) == 2);
 
 // The vector3 group. Three coordinates as one value, and their array view. Three coordinates, x, y
 // and z: a position, a velocity or a direction.
+
+// A point in view space, and where syConvert3Dto2D puts it on the screen.
+typedef struct PROJECTED_POINT
+{
+    Sint32 x;
+    Sint32 y;
+    Sint32 z;
+} PROJECTED_POINT;
+
 typedef struct VECTOR3
 {
 #if FIX_POINTER_OUTSIDE_OBJECT

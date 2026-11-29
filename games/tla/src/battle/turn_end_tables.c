@@ -1,7 +1,8 @@
 // The order the two sides take their turn-end effects in, and two tables after it that no code
 // names.
 
-#include "battle/presentation.h"
+#include "battle/battle_side.h"
+#include "system.h"
 
 // The party takes its turn-end effects first, then the enemies; the second console of a link battle
 // swaps them (btProcessTurnEnd).

@@ -10,7 +10,7 @@ ITEM_DEFINITION *gmItemGetDirect(Sint32 item)
 // and 0 for anyone past PIERS.
 Sint32 gmItemCanUnitEquipDirect(Sint32 unitId, Sint32 itemId)
 {
-    UNIT            *unit      = syUnitGet(unitId);
+    UNIT            *unit      = gmUnitGet(unitId);
     ITEM_DEFINITION *item      = gmItemGetDirect(itemId);
     Sint32           equipMask = item->equipMask;
 
@@ -59,7 +59,7 @@ Sint32 gmItemGetEquipmentGroup(Sint32 itemId)
 // one less than the count.
 Sint32 gmInventoryGetQuantity(Sint32 unitId, Sint32 slot)
 {
-    Uint32 entry = syUnitGet(unitId)->inventory[slot];
+    Uint32 entry = gmUnitGet(unitId)->inventory[slot];
 
     if ((entry & INVENTORY_ITEM_ID_MASK) == 0)
         return 0;
@@ -70,7 +70,7 @@ Sint32 gmInventoryGetQuantity(Sint32 unitId, Sint32 slot)
 // this is how many items the unit carries.
 Sint32 gmInventoryCount(Sint32 unitId)
 {
-    UNIT  *unit = syUnitGet(unitId);
+    UNIT  *unit = gmUnitGet(unitId);
     Sint32 count;
 
     for (count = 0; count < INVENTORY_SLOTS; count++)
@@ -119,7 +119,7 @@ Sint32 gmPartyInventoryCountFreeSlots(void)
 // first free slot. A full matching stack fails immediately, even if another slot is free.
 Sint32 gmInventoryAddItem(Sint32 unitId, Sint32 itemId)
 {
-    UNIT                  *unit = syUnitGet(unitId);
+    UNIT                  *unit = gmUnitGet(unitId);
     const ITEM_DEFINITION *item = gmItemGetDirect(itemId);
     Sint32                 slot;
 
@@ -203,7 +203,7 @@ Sint32 gmPartyInventoryFindRoom(Sint32 itemId)
 // Returns the first slot holding `itemId` (any quantity, equipped or not), or -1.
 Sint32 gmInventoryFind(Sint32 unitId, Sint32 itemId)
 {
-    UNIT  *unit = syUnitGet(unitId);
+    UNIT  *unit = gmUnitGet(unitId);
     Sint32 slot;
 
     for (slot = 0; slot < INVENTORY_SLOTS; slot++)
@@ -241,7 +241,7 @@ Sint32 gmPartyInventoryFindMember(Sint32 itemId)
 // cannot equip it, or -2 when the item it would replace is cursed on.
 Sint32 gmInventoryEquip(Sint32 unitId, Sint32 slot)
 {
-    UNIT            *unit           = syUnitGet(unitId);
+    UNIT            *unit           = gmUnitGet(unitId);
     Uint32           inventoryEntry = unit->inventory[slot];
     ITEM_DEFINITION *item;
     Uint8            type;
@@ -282,7 +282,7 @@ Sint32 gmInventoryEquip(Sint32 unitId, Sint32 slot)
 // Returns the slot of the equipped item of `type`, or -1.
 Sint32 gmInventoryFindEquipped(Sint32 unitId, Sint32 type)
 {
-    UNIT                  *base = syUnitGet(unitId);
+    UNIT                  *base = gmUnitGet(unitId);
     Sint32                 index;
     const ITEM_DEFINITION *item;
 
@@ -344,7 +344,7 @@ Sint32 gmInventoryGetEquippedItem(UNIT *unit, Sint32 type)
 // INVENTORY_REMOVE_LAST, as gmInventoryRemove does for a last item.
 Sint32 gmInventoryClearSlot(Sint32 unitId, Sint32 slot)
 {
-    UNIT *unit            = syUnitGet(unitId);
+    UNIT *unit            = gmUnitGet(unitId);
 
     unit->inventory[slot] = 0;
     gmInventoryCompactSlots((Sint16 *)unit->inventory);
@@ -356,7 +356,7 @@ Sint32 gmInventoryClearSlot(Sint32 unitId, Sint32 slot)
 // not rebuilt, so a removed item's Psynergy stays listed until something rebuilds it.
 Sint32 gmInventoryRemove(Sint32 unitId, Sint32 slot)
 {
-    UNIT  *unit   = syUnitGet(unitId);
+    UNIT  *unit   = gmUnitGet(unitId);
     Uint16 item   = unit->inventory[slot];
     Sint32 result = INVENTORY_REMOVE_EMPTY_SLOT;
 
@@ -382,7 +382,7 @@ Sint32 gmInventoryRemove(Sint32 unitId, Sint32 slot)
 // counter goes up by one) for the shops to sell.
 Sint32 gmInventoryDiscard(Sint32 unitId, Sint32 slot)
 {
-    Sint32 item          = syUnitGet(unitId)->inventory[slot];
+    Sint32 item          = gmUnitGet(unitId)->inventory[slot];
     Sint32 removalResult = gmInventoryRemove(unitId, slot);
 
     if (removalResult != INVENTORY_REMOVE_EMPTY_SLOT)
@@ -397,7 +397,7 @@ Sint32 gmInventoryDiscard(Sint32 unitId, Sint32 slot)
 // (INVENTORY_REFUSE_CANNOT_UNEQUIP), or the slot is empty.
 Sint32 gmInventoryCheckUnequip(Sint32 unitId, Sint32 slot)
 {
-    UNIT            *unit   = syUnitGet(unitId);
+    UNIT            *unit   = gmUnitGet(unitId);
     Sint32           itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
     ITEM_DEFINITION *item   = gmItemGetDirect(itemId);
     Sint32           result = 0;
@@ -414,7 +414,7 @@ Sint32 gmInventoryCheckUnequip(Sint32 unitId, Sint32 slot)
 // item is indispensable, it is equipped and cannot be taken off, or the slot is empty.
 Sint32 gmInventoryCheckDiscard(Sint32 unitId, Sint32 slot)
 {
-    UNIT            *unit   = syUnitGet(unitId);
+    UNIT            *unit   = gmUnitGet(unitId);
     Sint32           itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
     ITEM_DEFINITION *item   = gmItemGetDirect(itemId);
     Sint32           result = 0;
@@ -455,7 +455,7 @@ Sint32 gmPartyInventoryDiscard(Sint32 itemId)
 // Marks the item in `slot` broken; returns -1 for an empty slot.
 Sint32 gmInventoryBreak(Sint32 unitId, Sint32 slot)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->inventory[slot] == 0)
         return -1;
@@ -466,7 +466,7 @@ Sint32 gmInventoryBreak(Sint32 unitId, Sint32 slot)
 // Clears the broken mark of the item in `slot`; returns -1 for an empty slot.
 Sint32 gmInventoryRepair(Sint32 unitId, Sint32 slot)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->inventory[slot] == 0)
         return -1;
@@ -533,7 +533,7 @@ Sint32 gmItemAdjustRareItemStock(Sint32 itemId, Sint32 delta)
 // Counts matching nonstackable items, or the quantity in the first matching stack.
 Sint32 gmInventoryCountItem(Sint32 unitId, Sint32 itemId)
 {
-    UNIT  *unit  = syUnitGet(unitId);
+    UNIT  *unit  = gmUnitGet(unitId);
     Sint32 count = 0;
     Sint32 slot;
 

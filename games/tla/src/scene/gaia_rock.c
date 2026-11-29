@@ -15,8 +15,7 @@
 // inside, they come out to find Susa lying worn out by the cave mouth, and he asks whether they
 // will tell Kushinada they slew it (scGaiaRockSusaAsksAboutTheSerpent).
 
-#include "scene/script_layer.h"
-#include "shared/gaia_rock.h"
+#include "scene/gaia_rock.h"
 #include "field/field_mode.h"
 #include "game/game.h"
 // Set once Susa has said he only needs rest ("I'm not dying... I'm just so tired...").
@@ -204,9 +203,10 @@ void scGaiaRockClimbOntoHighestStoneFace(void)
 // the Kibombo Mountains, which tests for landing before it counts the tick down; the later editions
 // take the Ankohl Ruins' function and play SE_BOOM as it lands.
 #if !GAIA_ROCK_PILLAR_LANDS_WITH_BOOM
-#    include "shared/actor_wait_to_land.h"
+#    include "shared/actor_wait_to_land.c"
+
 #else
-#    include "shared/actor_wait_to_land_with_snd.h"
+#    include "shared/actor_wait_to_land_with_snd.c"
 #endif
 
 // Nothing visible happens as Felix's Move takes hold of the stone pillar on the west ledge of the
@@ -286,7 +286,7 @@ void scGaiaRockFinishPushingPillar(void)
 // overhead layer shows here.
 void scGaiaRockCycloneBlowsAwayWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(110, 64, 14, 12, 110, 47, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(110, 64, 14, 12, 110, 47, 1);
 }
 
 // Casting Reveal at the top of the cliffs shows the Dancing Idol standing on the altar, on the mesa
@@ -348,10 +348,10 @@ void scGaiaRockSusaAsksAboutTheSerpent(void)
     if (fdScriptGetFlag(FLAG_SERPENT_SLAIN))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId(MsgYouReGoing);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId(MsgYouReGoing);
         scFieldActorStartRepeatedMotion(ACTOR_SUSA, 1);
-        syFieldScriptWait(15);
+        scFieldScriptWait(15);
         fdScriptAskYesNo(ACTOR_SUSA, 0);
         fdScriptSetFlag(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE);
         fdScriptEnd();
@@ -364,12 +364,12 @@ void scGaiaRockTalkToSusa(void)
 {
     if (fdScriptGetFlag(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE))
     {
-        syFieldScriptSetMessageId(MsgYouReGoing);
+        scFieldScriptSetMessageId(MsgYouReGoing);
         fdScriptAskYesNo(ACTOR_SUSA, 0);
     }
     else
     {
-        syFieldScriptSetMessageId(MsgIfYouRe);
+        scFieldScriptSetMessageId(MsgIfYouRe);
         // "If you're going to Izumo, tell my sister that I'm still alive."
         fdScriptShowMessage(ACTOR_SUSA, 0);
     }
@@ -382,13 +382,13 @@ void scGaiaRockMindReadSusa(void)
 {
     if (fdScriptGetFlag(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE))
     {
-        syFieldScriptSetMessageId(MsgKushinadaSSafe);
+        scFieldScriptSetMessageId(MsgKushinadaSSafe);
         // "Kushinada's safe... She's safe! Nothing else matters."
         fdScriptShowMessage(ACTOR_SUSA, 0);
     }
     else
     {
-        syFieldScriptSetMessageId(MsgIReallyGot);
+        scFieldScriptSetMessageId(MsgIReallyGot);
         // "I really got worked over, but as long as Kushinada's safe, it was..."
         fdScriptShowMessage(ACTOR_SUSA, 0);
     }
@@ -407,7 +407,8 @@ const CUE *scGetCues(void)
 // unsigned and the update taking the leaf.
 typedef struct ORBIT_EFFECT
 {
-    Uint8                unused[6]; // the script and its cursor, not read here
+    // The script and its cursor, not read here.
+    Uint8                unused[6];
     Uint16               facing;
     Sint32               x;
     Sint32               y;
@@ -420,7 +421,8 @@ typedef struct ORBIT_EFFECT
     Sint32               gravity;
     Uint8                unusedAfterGravity[24];
     Uint16               timer;
-    Sint16               pause; // ACTOR.userValue
+    // ACTOR.userValue.
+    Sint16               pause;
     struct ORBIT_EFFECT *watchedActor;
     void                 (*update)(struct ORBIT_EFFECT *);
 } ORBIT_EFFECT;
@@ -437,7 +439,7 @@ void scGaiaRockCircleLeaf(ORBIT_EFFECT *effect)
     radius          = syRandom() + toFIXED(2);
     angle           = effect->facing;
     dx              = syMulFX(radius, syCos(angle));
-    dz              = syMulFX(radius, syMathSin(angle));
+    dz              = syMulFX(radius, sySin(angle));
     effect->x      += dx;
     effect->z      += dz;
     effect->facing -= TRIG_TURN / 4096;
@@ -473,7 +475,7 @@ Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
             pos[1] = src->y + i * (toFIXED(4) / 5) + toFIXED(4);
             pos[2] = src->z;
             radius = syRandom();
-            syFieldVectorAddPolarOffsetFX(radius * 5 + toFIXED(3), syRandom(), pos);
+            scFieldVectorAddPolarOffsetFX(radius * 5 + toFIXED(3), syRandom(), pos);
             effect = (ORBIT_EFFECT *)Value4(
                 (Sint32 (*)())fdActorSpawn, SPRITE_LEAF, pos[0], pos[1], pos[2]);
             if (effect != NULL)
@@ -632,12 +634,12 @@ Sint32 scInit(void)
                 fdScriptWaitTransitionTicks();
                 scFieldActorStartRepeatedMotion(ACTOR_SUSA, 3);
                 fdCameraMoveToActorById(ACTOR_SUSA, 1);
-                syFieldScriptWait(30);
-                syFieldScriptSetMessageId((Sint32)MsgIMNot);
+                scFieldScriptWait(30);
+                scFieldScriptSetMessageId((Sint32)MsgIMNot);
                 // "I'm not dying... I'm just so tired... I'm going to lie down for a..."
                 fdScriptShowMessage(ACTOR_SUSA, 0);
                 scFieldActorStartRepeatedMotion(ACTOR_SUSA, 2);
-                syFieldScriptWait(30);
+                scFieldScriptWait(30);
                 fdScriptSetFlag(FLAG_SUSA_RESTED);
                 fdScriptEnd();
             }
@@ -700,9 +702,8 @@ Sint32 scPrepareMap(void)
 
 #include "shared/gaia_rock_cue_wall_metatile.c"
 
-#include "shared/stone_head_place.h"
-
-#include "shared/stone_head_burst_out.h"
+#include "shared/stone_head_place.c"
+#include "shared/stone_head_burst_out.c"
 
 // Starts scGaiaRockCueWallMetatile each tick.
 void scGaiaRockStartWallCues(void)

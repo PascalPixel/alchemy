@@ -6,6 +6,9 @@
 // so a header may include this alone.
 
 // UBFIX gives undefined behaviour its defined form.
+#include "config.h"
+
+// UBFIX gives undefined behaviour its defined form.
 #ifdef UBFIX
 #    define FIX_ACTOR_LOOKUP_PAST_TABLE            1
 #    define FIX_BOREAS_POINTS_OVERRUN              1
@@ -409,7 +412,7 @@
 
 // Arithmetic that can overflow a signed int is done unsigned. One case is negating a negative
 // number in the message decoder's signed-number argument: the magnitude becomes u32, 0U -
-// (u32)value. The other is the file list glow's sine phase, FrameCount times 768, which overflows
+// (u32)value. The other is the file list glow's sine phase, IntCount times 768, which overflows
 // after about 13 hours: it is done in u32 and masked to an angle.
 #ifndef FIX_SIGNED_OVERFLOW
 #    define FIX_SIGNED_OVERFLOW 0

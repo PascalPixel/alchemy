@@ -10,7 +10,7 @@
 // (scChampaCliffCavesObabaMournsSalamander), and afterwards forges the three prongs the party
 // brings her into the Trident of Ankohl (scChampaCliffCavesObabaForgesTrident), which Reveal's path
 // across the pit reaches (scChampaCliffCavesRevealPath).
-#include "scene/script_layer.h"
+
 #include "field/field_mode.h"
 #include "field/script_inline.h"
 #include "item_ids.h"
@@ -865,7 +865,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     sySoundPlay(SOUND_FADE_OUT_BGM);
     fdActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "That's funny... Nothing happened."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdScriptWait(20);
     sySoundPlay(SE_SHIMMER);
     scChampaCliffCavesFadeColors(dark, pale, 48);
@@ -889,7 +889,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     fdEffectSetAttached(ACTOR_OBABA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(30);
     // "What's going on?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdMapGridSetShake(4, 4, 1);
     scChampaCliffCavesRaiseColumn(glow);
     sySoundPlay(SE_TABLET_RISE);
@@ -923,7 +923,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     fdActorRunRepeatedMotion(ACTOR_OBABA, 2);
     fdScriptWait(5);
     // "After all these years, the trident is complete again. But what's..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdActorFaceDirectionAndRefreshById(ACTOR_OBABA, FACING_WEST);
     fdScriptWait(10);
     // "Regardless, the trident has been fixed. It belongs to you now..."
@@ -981,15 +981,15 @@ chosen:
         else if (!fdScriptGetFlag(FLAG_TRIDENT_FORGED))
         {
             syGameFlagSet(FLAG_TRIDENT_FORGED);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, -4);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, -4);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, -4);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, -4);
             scChampaCliffCavesObabaForgesTrident(item);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, 0);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, 0);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, 0);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, 0);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, 0);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, 0);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, 0);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, 0);
         }
     }
     else
@@ -1039,24 +1039,24 @@ void scChampaCliffCavesFightAvimander(void)
         fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_EAST);
         fdScriptSetMessageId((Sint32)MsgBackForMore);
         // "Back for more?"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         sySoundPlay(MUS_CONFRONTATION);
         fdCameraMoveTo(664, CAMERA_KEEP, 256, 1);
         fdCameraWaitForArrival();
         fdScriptWait(5);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
         // "I wouldn't be doing this if it weren't for Eoleo, you know."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         // "I'm sorry. You look like quite a nice boy, but I just can't allow..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     }
     else
     {
         fdScriptSetFlag(FLAG_CHAMPA_BRIGGS_STOPPED_PARTY);
         fdScriptSetMessageId((Sint32)MsgHoldItRight);
         // "Hold it right there!"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         sySoundPlay(MUS_CONFRONTATION);
         fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdCameraMoveTo(664, CAMERA_KEEP, 256, 1);
@@ -1065,59 +1065,59 @@ void scChampaCliffCavesFightAvimander(void)
         fdActorJump(ACTOR_BRIGGS, 6, 15);
         fdActorJump(ACTOR_BRIGGS, 6, 23);
         // "So, Felix, you've come."
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
         // "Don't assume I'll go so easy on you this time!"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_SOUTH_SOUTHEAST);
         fdScriptWait(10);
         // "Is that boy him? The "mighty warrior" you told me about?"
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST);
         fdScriptWait(10);
         // "I told you he didn't look like much, Grandma..."
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
         // "Weren't you even listening to me?"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_NOD);
         // "All you told me is that his name is Felix and that he is a "mighty..."
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_WEST);
         fdScriptWait(5);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
         // "He doesn't look like the sort of person who's interested in stealing..."
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_WEST);
         fdScriptWait(30);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST);
         fdScriptWait(10);
         scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         // "But that's not the point, Grandma!"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_WEST);
         fdScriptWait(20);
         fdActorRunRepeatedMotion(ACTOR_BRIGGS, 2);
         fdScriptWait(5);
         // "If you don't destroy him now, he's going to take me far away, and..."
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         // "Oh, now he doesn't look like the kind of boy who would do that..."
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST);
         fdScriptWait(10);
         scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 45);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_SOUTH_SOUTHEAST + FACING_NUDGE);
         fdScriptWait(10);
         // "If he takes me away, poor Eoleo will be so sad! What do you say..."
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_SOUTH_SOUTHEAST);
         fdScriptWait(10);
         // "Oh, that's just not fair. You know I can't deny my darling..."
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST);
         fdScriptWait(10);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
@@ -1125,13 +1125,13 @@ void scChampaCliffCavesFightAvimander(void)
         fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_WEST);
         fdScriptWait(5);
         // "I don't see why I should be the one to get you out of this mess, but..."
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
         fdScriptWait(10);
         fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
         fdScriptWait(5);
         // "Grandma, please!"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_WEST);
         fdScriptWait(5);
     }
@@ -1157,7 +1157,7 @@ void scChampaCliffCavesFightAvimander(void)
         fdActorSetAnimationById(ACTOR_OBABA, ANIM_STAND);
         fdActorGetById(ACTOR_OBABA)->facing = FACING_WEST;
         // "Ah, you've made a good decision. You seem like a reasonable boy."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         FieldStateWork->msg++;
         fdActorWalkByAndWaitById(ACTOR_FELIX, -16, 0);
         fdScriptWait(5);
@@ -1168,15 +1168,15 @@ void scChampaCliffCavesFightAvimander(void)
         FieldStateWork->msg++;
         // "Stubborn, are you? Ah, well. If that's the way it's going to be, get ready for your
         // medicine!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
         // "Heart of the earth, fury of the forge's flames, grant me power!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         sySoundPlay(SOUND_FADE_OUT_BGM);
-        syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
-        syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
-        syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, -4);
-        syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, -4);
+        scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
+        scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
+        scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, -4);
+        scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, -4);
         actor->gravity      = toFIXED(1) / 4;
         actor->motionFlags  = ACTOR_FALLS;
         actor->groundHeight = -toFIXED(999);
@@ -1316,7 +1316,7 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdScriptWait(5);
     fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
     // "How did you do that? What... What are you?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorSetSpeed(ACTOR_BRIGGS, 1.7);
     fdActorWalkByAndWait(ACTOR_BRIGGS, -16, 0);
@@ -1376,7 +1376,7 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_SHAKE_HEAD);
     // "Yeah! I don't like standing here listening to a pirate call us the..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_SHEBA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_SHEBA, 0, 5);
     fdActorStartRepeatedMotion(ACTOR_OBABA, 3);
     fdActorSetAttachedEffect(ACTOR_OBABA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
@@ -1603,7 +1603,7 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdActorRunRepeatedMotion(ACTOR_CHAUCHA, 2);
     fdScriptWait(5);
     // "But if not for our efforts, Champa would have starved away long ago."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 5);
     scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "But that doesn't excuse resorting to piracy!"
     fdScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
@@ -1885,7 +1885,7 @@ void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
     slot   = syVRAMCacheFindFreeEntry();
     tile   = mnVRAMLoad(slot, sizeof(state->tiles), state);
     sprite = &state->sprite;
-    syFieldEffectSpriteInit(sprite, 8, 16, OBJ_SIZE_16X16, tile);
+    scFieldEffectSpriteInit(sprite, 8, 16, OBJ_SIZE_16X16, tile);
     sprite->depth         = OAM_DEPTH_WINDOW;
     sprite->oam.priority  = 1;
     sprite->oam.fullColor = 0;
@@ -1946,7 +1946,7 @@ void scChampaCliffCavesLoadGlow(void)
     state->glowEntry = entry;
     state->glowVram  = vram;
     sprite           = &state->glow;
-    syFieldEffectSpriteInit(sprite, 31, 31, OBJ_SIZE_64X64, vram);
+    scFieldEffectSpriteInit(sprite, 31, 31, OBJ_SIZE_64X64, vram);
     sprite->oam.fullColor    = 1;
     sprite->oam.palette      = 0;
     sprite->oam.priority     = 2;
@@ -1977,7 +1977,7 @@ void scChampaCliffCavesLoadColumn(void)
     state->columnEntry = entry;
     state->columnVram  = vram;
     sprite             = &state->column;
-    syFieldEffectSpriteInit(sprite, 15, 47, OBJ_SIZE_32X64, vram);
+    scFieldEffectSpriteInit(sprite, 15, 47, OBJ_SIZE_32X64, vram);
     sprite->oam.fullColor      = 1;
     sprite->oam.palette        = 1;
     sprite->oam.priority       = 1;
@@ -2101,7 +2101,7 @@ void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
                 }
                 break;
         }
-        syWait(1);
+        sySynch(1);
         ticks++;
     } while (state != GLOW_DONE);
 }

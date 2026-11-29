@@ -1,59 +1,42 @@
-@ Why assembly: msr CPSR_fc selects IRQ and system modes before their stack setup.
-@ Why assembly: it zeroes r2 and r4 and branches into SoundResamplerRecord1
-@ with no return; the records it enters take their samples in ip and fp and
-@ their volumes in r1 and r6, a linkage no procedure-call standard produces.
-@ Why assembly: fp is a packed sample operand in arithmetic and rotates, not a
-@ frame pointer.
-@ Why assembly: fp is a packed sample operand in arithmetic and rotates, not a
-@ frame pointer.
-@ Why assembly: fp is a packed sample operand in arithmetic and rotates, not a
-@ frame pointer; it ends with no return.
+@ Why assembly: syEntry uses msr CPSR_fc to select IRQ and system modes before
+@ their stack setup; the unused resampler records below use fp (r11) as a
+@ packed sample operand in arithmetic and rotates and chain via bare branches
+@ with no return.
+	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4
-.syntax unified
 	.arm
-	.global Entry
-Entry:
+	.global syEntry
+syEntry:
 	mov	r0, #18
 	msr	CPSR_fc, r0
-	ldr	sp, [pc, #40]
+	ldr	sp, .L_irq_stack
 	mov	r0, #31
 	msr	CPSR_fc, r0
-	ldr	sp, [pc, #24]
-	ldr	r1, [pc, #28]
-	add	r0, pc, #0x26c
+	ldr	sp, .L_sys_stack
+	ldr	r1, .L_irq_handler_ptr
+	add	r0, pc, #0x26c		@ IwramResidentRom (ROM copy of IrqHandler)
 	str	r0, [r1]
-	ldr	r1, [pc, #20]
+	ldr	r1, .L_sy_init
 	mov	lr, pc
 	bx	r1
-	b	Entry
+	b	syEntry
+.L_sys_stack:
 	.4byte	0x03007f00
+.L_irq_stack:
 	.4byte	0x03007fa0
+.L_irq_handler_ptr:
 	.4byte	0x03007ffc
+.L_sy_init:
 	.4byte	syInit
 
-	.section .text,"ax",%progbits
-	.balign 4
-.syntax unified
-	.arm
-	.global SoundResamplerRecords
-SoundResamplerRecords:
+.L_resampler_records:
 	mov	r2, #0
 	mov	r4, #0
-	b	SoundResamplerRecord1
+	b	.L_resampler_record_1
+	.space	64, 0
 
-.syntax unified
-	.section .padding,"a",%progbits
-	.arm
-	.4byte	0, 0, 0, 0, 0, 0, 0, 0
-	.4byte	0, 0, 0, 0, 0, 0, 0, 0
-
-	.section .text.resampler_records_2,"ax",%progbits
-	.balign 4
-.syntax unified
-	.arm
-	.global SoundResamplerRecord1
-SoundResamplerRecord1:
+.L_resampler_record_1:
 	asrs	r4, ip, #24
 	mulne	r4, r6, r4
 	rors	ip, ip, #16
@@ -64,19 +47,10 @@ SoundResamplerRecord1:
 	rors	fp, fp, #16
 	asrs	ip, fp, #24
 	mlane	r2, r1, ip, r2
-	b	SoundResamplerRecord2
+	b	.L_resampler_record_2
+	.space	32, 0
 
-.syntax unified
-	.section .padding.resampler_records_pad_1,"a",%progbits
-	.arm
-	.4byte	0, 0, 0, 0, 0, 0, 0, 0
-
-	.section .text.resampler_records_3,"ax",%progbits
-	.balign 4
-.syntax unified
-	.arm
-	.global SoundResamplerRecord2
-SoundResamplerRecord2:
+.L_resampler_record_2:
 	and	r7, r7, r8
 	add	r7, r7, r7, lsr #7
 	asrs	r4, ip, #24
@@ -92,21 +66,11 @@ SoundResamplerRecord2:
 	rors	fp, fp, #16
 	asrs	ip, fp, #24
 	mlane	r2, r1, ip, r2
-	b	SoundResamplerRecord3
+	b	.L_resampler_record_3
+	.space	12, 0
 
-.syntax unified
-	.section .padding.resampler_records_pad_2,"a",%progbits
-	.arm
-	.4byte	0
-	.4byte	0
-	.4byte	0
-
-	.section .text.resampler_records_4,"ax",%progbits
-	.balign 4
-.syntax unified
-	.arm
-	.global SoundResamplerRecord3
-SoundResamplerRecord3:
+.L_resampler_record_3:
+	.rept	2
 	and	r7, r7, r8
 	add	r7, r7, r7, lsr #7
 	asrs	r4, ip, #24
@@ -126,22 +90,4 @@ SoundResamplerRecord3:
 	add	r2, r2, ip, lsl #21
 	ldrsb	ip, [sl], #2
 	add	r4, r4, ip, lsl #21
-	and	r7, r7, r8
-	add	r7, r7, r7, lsr #7
-	asrs	r4, ip, #24
-	mulne	r4, r6, r4
-	add	r4, r4, r7, asr #19
-	rors	ip, ip, #16
-	asrs	r2, ip, #24
-	mulne	r2, r6, r2
-	rors	r7, r7, #16
-	add	r2, r2, r7, asr #19
-	asrs	ip, fp, #24
-	mlane	r4, r1, ip, r4
-	rors	fp, fp, #16
-	asrs	ip, fp, #24
-	mlane	r2, r1, ip, r2
-	ldrsb	ip, [sl], #2
-	add	r2, r2, ip, lsl #21
-	ldrsb	ip, [sl], #2
-	add	r4, r4, ip, lsl #21
+	.endr

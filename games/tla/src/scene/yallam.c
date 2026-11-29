@@ -7,7 +7,7 @@
 // corner a Nut. Once the party has Force, the log standing beside the cave mouth near Sunshine's
 // house can be tipped into the gap below it, and Cyclone on the weed patch in the north-west corner
 // opens a hole down into the cave that leads to the Masamune's chest.
-#include "scene/script_layer.h"
+#include "field/field_mode.h"
 #include "macros.h"
 #include "edition.h"
 #include "field/actor_script.h"
@@ -159,7 +159,7 @@ Sint32 scYallamHideShadow(ACTOR *actor)
     return 0;
 }
 
-#include "shared/position_distance.h"
+#include "shared/position_distance.c"
 
 void scYallamRunSongPath(Sint32 id);
 void scYallamShowSongGame(void);
@@ -349,7 +349,7 @@ void scYallamEnterDoor(void)
     Sint32       index;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     for (i = ACTOR_FIRST_PLACED; i < FIELD_TREASURE_ACTOR; i++)
     {
         ACTOR *actor = fdActorGet(i);
@@ -372,8 +372,8 @@ void scYallamEnterDoor(void)
         else
             fdActorCenterAndWalk(owner, 2, -4);
     }
-    syFieldScriptWait(10);
-    syFieldScriptSetExitRequest(event->stepCue);
+    scFieldScriptWait(10);
+    scFieldScriptSetExitRequest(event->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -399,7 +399,7 @@ void scYallamUncoverCaveHole(void)
 // the weeds below the shops stay until Cyclone is cast beside them.
 void scYallamScatterWeedsBelowShops(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(67, 25, 2, 1, 79, 22, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(67, 25, 2, 1, 79, 22, 1);
 }
 
 // Cyclone cast at the pair of weeds on the raised ground south of the Sanctum's door (metatile (26,
@@ -410,7 +410,7 @@ void scYallamUncoverAntidote(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
-    syFieldTileCopiesCopyTouchedMetatiles(26, 95, 2, 1, 26, 76, 2);
+    scFieldTileCopiesCopyTouchedMetatiles(26, 95, 2, 1, 26, 76, 2);
     if (fdScriptGetFlag(FLAG_YALLAM_ANTIDOTE) == 0)
     {
         fdActorSetPos(ACTOR_HIDDEN_ANTIDOTE, ANTIDOTE_SPOT_X, ANTIDOTE_SPOT_Z);
@@ -418,7 +418,7 @@ void scYallamUncoverAntidote(void)
             && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(toFIXED(ANTIDOTE_SPOT_Z)))
         {
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                                      ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
             fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 16, 0);
@@ -434,7 +434,7 @@ void scYallamUncoverAntidote(void)
 // (scYallamUncoverNut).
 void scYallamScatterWeedsInCorner(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(67, 25, 3, 3, 106, 20, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(67, 25, 3, 3, 106, 20, 1);
 }
 
 // Cyclone cast at the westernmost of the three weeds in the village's south-east corner (metatile
@@ -445,7 +445,7 @@ void scYallamUncoverNut(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
-    syFieldTileCopiesCopyTouchedMetatiles(67, 25, 3, 3, 106, 20, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(67, 25, 3, 3, 106, 20, 1);
     if (fdScriptGetFlag(FLAG_YALLAM_NUT) == 0)
     {
         fdActorSetPos(ACTOR_HIDDEN_NUT, NUT_SPOT_X, NUT_SPOT_Z);
@@ -453,7 +453,7 @@ void scYallamUncoverNut(void)
             && FIELD_METATILE(leader->z.fixed) == FIELD_METATILE(toFIXED(NUT_SPOT_Z)))
         {
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                                      ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
             fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, -16);
@@ -468,7 +468,7 @@ void scYallamUncoverNut(void)
 // 8) and (23, 9)) scatters them; nothing lies under them.
 void scYallamScatterWeedsBySanctum(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(67, 25, 2, 2, 87, 8, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(67, 25, 2, 2, 87, 8, 1);
 }
 
 extern CUE YallamCues[];
@@ -492,13 +492,13 @@ const CUE *scGetCues(void)
 void scYallamOfferYeppSong(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId(MsgDoYouWant);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId(MsgDoYouWant);
     // "Do you want to hear one of the songs Yepp wrote?"
     fdScriptOpenMessage(ACTOR_SONG_LEADER, 0);
     // The answer animates Isaac, who is not here, where the other questions pass the leader: nobody
     // nods or shakes his head.
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_ISAAC, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_ISAAC, 0) == 0)
         scYallamShowSongGame();
     else
         fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
@@ -516,19 +516,19 @@ void scYallamTalkAboutSongCircles(void)
     Sint16       angle = actor->facing;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     actor->sceneByte = 1;
     if (state->psynergy == 0)
     {
         fdActorFaceActor(ACTOR_CIRCLES_CHILD, MainRoutineStateWork.leaderActorId, 0);
         // "Running around in circles here while singing one of Yepp's songs is pretty tough."
-        syFieldScriptSetMessageId(MsgRunningAroundIn);
+        scFieldScriptSetMessageId(MsgRunningAroundIn);
     }
     else
     {
         // "There's a lot of stuff to remember for each song. It's tough to play without making any
         // mistakes."
-        syFieldScriptSetMessageId(MsgThereSALot);
+        scFieldScriptSetMessageId(MsgThereSALot);
     }
     fdScriptShowMessage(ACTOR_CIRCLES_CHILD, 0);
     if (state->psynergy == 0)
@@ -547,19 +547,19 @@ void scYallamTalkAboutSongGame(void)
     Sint16       angle = actor->facing;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     actor->sceneByte = 1;
     if (state->psynergy == 0)
     {
         fdActorFaceActor(ACTOR_GAME_CHILD, MainRoutineStateWork.leaderActorId, 0);
         // "There's a game that goes along with the song, but it's tough. I want to play something
         // else."
-        syFieldScriptSetMessageId(MsgThereSAGame);
+        scFieldScriptSetMessageId(MsgThereSAGame);
     }
     else
     {
         // "I once heard that children's songs and stories have hidden meanings."
-        syFieldScriptSetMessageId(MsgIOnceHeard);
+        scFieldScriptSetMessageId(MsgIOnceHeard);
     }
     fdScriptShowMessage(ACTOR_GAME_CHILD, 0);
     if (state->psynergy == 0)
@@ -2149,7 +2149,7 @@ void scYallamPauseSongGame(void)
     YallamSavedSongGame[4].userValue  = actor->userValue;
     YallamSavedSongGame[4].sceneCount = actor->sceneCount;
     YallamSavedSongGame[4].sceneByte  = actor->sceneByte;
-    syFieldCloseEvent(scYallamUpdateSongGame);
+    scFieldCloseEvent(scYallamUpdateSongGame);
 }
 
 // Restores every runner's state and starts the game's event again.
@@ -2214,14 +2214,14 @@ void          scYallamShowSongGame(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SONG_LEADER);
     ACTOR *leader;
-    syFieldScriptSetMessageId(MsgHereLetMe);
+    scFieldScriptSetMessageId(MsgHereLetMe);
     // "Here, let me show you!"
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scFieldActorStop(ACTOR_CIRCLES_CHILD);
     scFieldActorStop(ACTOR_GAME_CHILD);
     (fdActorGet(ACTOR_CIRCLES_CHILD))->update = 0;
     (fdActorGet(ACTOR_GAME_CHILD))->update    = 0;
-    syWait(1);
+    sySynch(1);
     fdActorSetSpeed(ACTOR_CIRCLES_CHILD, 1.6);
     fdActorSetSpeed(ACTOR_GAME_CHILD, 1.6);
     fdActorSetScript(ACTOR_CIRCLES_CHILD, YallamCirclesChildGathers);
@@ -2245,7 +2245,7 @@ void          scYallamShowSongGame(void)
     fdActorSetScript(ACTOR_GAME_CHILD, YallamGameChildForms);
     fdActorRunScriptAndWait(ACTOR_STORY_CHILD, YallamStoryChildForms);
     fdActorSetPos(ACTOR_JENNA, 296, 872);
-    syWait(1);
+    sySynch(1);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
     fdActorSetSpeed(ACTOR_JENNA, 1.2);
     fdActorWalkToAndWait(ACTOR_JENNA, 312, 854);
@@ -2268,7 +2268,7 @@ void          scYallamShowSongGame(void)
     fdActorFaceDirectionAndWait(ACTOR_SONG_LEADER, FACING_NORTH);
     // "If you want to go to the stars, if you want to go to the stars."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
-    syScriptCameraFollowActor(ACTOR_SONG_LEADER, 1);
+    scScriptCameraFollowActor(ACTOR_SONG_LEADER, 1);
     fdActorSetScript(ACTOR_SONG_LEADER, YallamSongLeaderStarts);
     fdActorSetScript(ACTOR_GAME_CHILD, YallamGameChildStarts);
     fdActorRunScriptAndWait(ACTOR_CIRCLES_CHILD, YallamCirclesChildStarts);
@@ -2284,27 +2284,27 @@ void          scYallamShowSongGame(void)
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 34);
     actor->userValue = SONG_GAME_HALT;
-    syWait(1);
+    sySynch(1);
     // "Haste without waste, and head to the east, past three to the north."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 42);
     actor->userValue = SONG_GAME_HALT;
-    syWait(1);
+    sySynch(1);
     // "There, run 'round thrice and wait for the waves. When they stop, run north and go to the
     // stars."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 108);
     actor->userValue = SONG_GAME_HALT_AND_STAND;
-    syWait(1);
+    sySynch(1);
     // "If you race full of folly and take the wrong way, you'll find yourself a watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamPauseSongGame();
@@ -2319,19 +2319,19 @@ void          scYallamShowSongGame(void)
     fdActorFaceDirectionAndWait(ACTOR_STORY_CHILD, FACING_WEST);
     // "Do you wanna hear the second children's song Yepp wrote?"
     fdScriptOpenMessage(ACTOR_SONG_LEADER, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         scYallamSingMoonSong();
     }
     else
     {
         // "Well, that's just fine then. Give me a holler if you ever do."
-        syFieldScriptShowMessageThenWait(ACTOR_SONG_LEADER, 0, 20);
+        scFieldScriptShowMessageThenWait(ACTOR_SONG_LEADER, 0, 20);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
         fdScriptPlaySound(SE_MAP_EXIT);
-        syFieldScriptWait(40);
-        syFieldScriptSetExitRequest(YALLAM_EXIT_SONG_GAME);
+        scFieldScriptWait(40);
+        scFieldScriptSetExitRequest(YALLAM_EXIT_SONG_GAME);
     }
 }
 
@@ -2349,41 +2349,41 @@ void         scYallamSingMoonSong(void)
     fdActorFaceDirection(ACTOR_CIRCLES_CHILD, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_STORY_CHILD, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_EAST);
-    syFieldScriptSetMessageId((Sint32)&MsgIfYouWant);
+    scFieldScriptSetMessageId((Sint32)&MsgIfYouWant);
     // "If you want to go to the moon, if you want to go to the moon."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamResumeSongGame();
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 114);
     actor->userValue = SONG_GAME_HALT;
-    syWait(1);
+    sySynch(1);
     // "Face west from the stars and run straight past three swirls, then circle 'round twice."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 150);
     actor->userValue = SONG_GAME_HALT;
-    syWait(1);
+    sySynch(1);
     // "Haste without waste, and head to the south, then one swirl west."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 154);
     actor->userValue = SONG_GAME_HALT;
-    syWait(1);
+    sySynch(1);
     // "There, run 'round thrice and wait for the waves. When they stop, run south and go for the
     // moon."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 216);
     actor->userValue = SONG_GAME_HALT_AND_STAND;
-    syWait(1);
+    sySynch(1);
     // "If you race full of folly and take the wrong way, you'll find yourself a watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamPauseSongGame();
@@ -2398,19 +2398,19 @@ void         scYallamSingMoonSong(void)
     fdActorFaceDirectionAndWait(ACTOR_STORY_CHILD, FACING_NORTH_NORTHEAST);
     // "OK, so, now do you want to hear the third children's song?"
     fdScriptOpenMessage(ACTOR_SONG_LEADER, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         scYallamSingSunSong();
     }
     else
     {
         // "Well, that's just fine then. Give me a holler if you ever do."
-        syFieldScriptShowMessageThenWait(ACTOR_SONG_LEADER, 0, 20);
+        scFieldScriptShowMessageThenWait(ACTOR_SONG_LEADER, 0, 20);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
         fdScriptPlaySound(SE_MAP_EXIT);
-        syFieldScriptWait(40);
-        syFieldScriptSetExitRequest(YALLAM_EXIT_SONG_GAME);
+        scFieldScriptWait(40);
+        scFieldScriptSetExitRequest(YALLAM_EXIT_SONG_GAME);
     }
 }
 
@@ -2430,41 +2430,41 @@ void         scYallamSingSunSong(void)
     fdActorFaceDirection(ACTOR_CIRCLES_CHILD, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_STORY_CHILD, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST);
-    syFieldScriptSetMessageId((Sint32)&MsgIfYouWantTo);
+    scFieldScriptSetMessageId((Sint32)&MsgIfYouWantTo);
     // "If you want to go to the sun, if you want to go to the sun."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamResumeSongGame();
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 218);
     actor->userValue = SONG_GAME_HALT;
-    syWait(1);
+    sySynch(1);
     // "Face south from the moon and run straight through two swirls, then circle 'round twice."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 254);
     actor->userValue = SONG_GAME_HALT;
-    syWait(1);
+    sySynch(1);
     // "Haste without waste, and head to the west, then six to the north."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 258);
     actor->userValue = SONG_GAME_HALT;
-    syWait(1);
+    sySynch(1);
     // "There, run 'round thrice and wait for the waves. When they stop, run north and go for the
     // sun."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->userValue = SONG_GAME_GO;
     do
-        syWait(1);
+        sySynch(1);
     while (actor->timer != 324);
     actor->userValue = SONG_GAME_HALT_AND_STAND;
-    syWait(1);
+    sySynch(1);
     // "If you race full of folly and take the wrong way, you'll find yourself a watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamPauseSongGame();
@@ -2478,7 +2478,7 @@ void         scYallamSingSunSong(void)
     fdActorMoveToAndWait(ACTOR_SONG_LEADER, 200, 670);
     scFieldActorJump(ACTOR_SONG_LEADER, 4, 0);
     scFieldActorSetMoveTargetFX(actor, x, 0, z);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorFaceDirectionAndWait(ACTOR_GAME_CHILD, FACING_SOUTH_SOUTHWEST);
     fdActorGet(ACTOR_GAME_CHILD)->steeringFlags &= ~ACTOR_FACES_MOTION;
     actor                                        = fdActorGet(ACTOR_GAME_CHILD);
@@ -2489,7 +2489,7 @@ void         scYallamSingSunSong(void)
     fdActorMoveToAndWait(ACTOR_GAME_CHILD, 200, 670);
     scFieldActorJump(ACTOR_GAME_CHILD, 4, 0);
     scFieldActorSetMoveTargetFX(actor, x, 0, z);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorFaceDirectionAndWait(ACTOR_CIRCLES_CHILD, FACING_WEST);
     fdActorGet(ACTOR_CIRCLES_CHILD)->steeringFlags &= ~ACTOR_FACES_MOTION;
     actor                                           = fdActorGet(ACTOR_CIRCLES_CHILD);
@@ -2500,7 +2500,7 @@ void         scYallamSingSunSong(void)
     fdActorMoveToAndWait(ACTOR_CIRCLES_CHILD, 200, 670);
     scFieldActorJump(ACTOR_CIRCLES_CHILD, 4, 0);
     scFieldActorSetMoveTargetFX(actor, x, 0, z);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_STORY_CHILD, FACING_NORTH_NORTHWEST);
     fdActorGet(ACTOR_STORY_CHILD)->steeringFlags &= ~ACTOR_FACES_MOTION;
     actor                                         = fdActorGet(ACTOR_STORY_CHILD);
@@ -2526,12 +2526,12 @@ void         scYallamSingSunSong(void)
     fdActorFaceDirection(ACTOR_STORY_CHILD, FACING_WEST, 20);
     // "That's it. That's all the games we have for the songs... If you want to play some more, just
     // give me a holler."
-    syFieldScriptShowMessageThenWait(ACTOR_SONG_LEADER, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_SONG_LEADER, 0, 20);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptPlaySound(SE_MAP_EXIT);
-    syFieldScriptWait(40);
-    syFieldScriptSetExitRequest(YALLAM_EXIT_SONG_GAME);
+    scFieldScriptWait(40);
+    scFieldScriptSetExitRequest(YALLAM_EXIT_SONG_GAME);
 }
 
 // Once Force has pushed it, the log stands in the gap where it fell.
@@ -2587,7 +2587,7 @@ void scYallamForceLogDown(void)
     for (i = 0; i < 16; i++)
     {
         sprite->rotation -= step;
-        syWait(1);
+        sySynch(1);
         step += TOPPLE_SPIN_GAIN;
     }
     scFieldActorSetMoveTarget(actor, 168, 16, 184);
@@ -2595,11 +2595,11 @@ void scYallamForceLogDown(void)
     for (i = 0; i < 26; i++)
     {
         sprite->rotation -= step;
-        syWait(1);
+        sySynch(1);
         step += TOPPLE_SPIN_GAIN;
     }
     scFieldActorWaitForMove(actor);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     fdScriptPlaySound(SE_LOG_FALL);
     // The log stands upright and still where it fell.
     i                = 0;

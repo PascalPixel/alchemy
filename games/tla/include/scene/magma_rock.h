@@ -51,7 +51,7 @@ extern Sint16 MagmaRockSalamanderTailLowWestStatues[];
 extern Sint16 MagmaRockSalamanderTailLowEastStatues[];
 extern Sint16 MagmaRockStatueStatues[];
 
-void          syStatueFlashUnderBurst(struct ACTOR *actor);
+void          scStatueFlashUnderBurst(struct ACTOR *actor);
 
 void          scMagmaRockDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
 void          scMagmaRockStartFallingRocks(void);

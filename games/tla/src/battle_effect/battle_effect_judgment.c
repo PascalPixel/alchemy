@@ -10,7 +10,8 @@ extern const SCALE JudgmentUnitScale;
 // fall.
 #define JUDGMENT_BEAM_TICK                144
 #define JUDGMENT_CRASH_LEVEL              42
-#define JUDGMENT_FORMATION_OBJECTS        16 // sprites in the formation, 4x4
+// Sprites in the formation, 4x4.
+#define JUDGMENT_FORMATION_OBJECTS        16
 #define JUDGMENT_FORMATION_COLUMNS        4
 #define JUDGMENT_FORMATION_SPRITE_SIZE    32
 // The formation's last pose, its lion shield held before it (WingedKnightCTiles), draws
@@ -18,7 +19,8 @@ extern const SCALE JudgmentUnitScale;
 // says empty.
 #define JUDGMENT_SHIELD_FORWARD_OBJECTS   13
 #define JUDGMENT_SHIELD_FORWARD_EMPTY(i)  ((i) == 8 || (i) == 12 || (i) == 15)
-#define JUDGMENT_DEBRIS_OBJECTS           16 // debris sprites of the sweep
+// Debris sprites of the sweep.
+#define JUDGMENT_DEBRIS_OBJECTS           16
 
 // Where the motes gather on the canvas, at Judgment's shield: the glow, its shards and the falling
 // beams are drawn about it.

@@ -22,21 +22,20 @@
 #include "scene/shrine_of_the_sea_god.h"
 #include "text/msg_ids.h"
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 #define FLAG_CROSSROADS_PILLAR_MOVED     0x84c // Move pushed the crossroads' pillar
 #define FLAG_RIKI_GAVE_UP                0x872 // Riki missed with the rope, went off
-// the Djinni ran east in the crossroads
-#define FLAG_DJINNI_FLED_EAST            0x874
+#define FLAG_DJINNI_FLED_EAST            0x874 // the Djinni ran east in the crossroads
 #define FLAG_DJINNI_FLED_SOUTH           0x875 // and ran on, out of it
 #define FLAG_DJINNI_RAN_PAST             0x876 // its footprints are gone
 #define FLAG_DJINNI_BY_LEDGE             0x877 // it waits by the ledge
 #define FLAG_DJINNI_ON_LEDGE             0x87c // it hopped up onto the ledge
+
 // Frost froze the puddle at (8, 18).
 #define FLAG_SHRINE_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP_00
 // Frost froze the puddle at (10, 18).
@@ -500,13 +499,13 @@ void scShrineOfTheSeaGodUseSeaGodsTear(void)
     fdCameraMoveWithinMapBounds(toFIXED(248), -1, toFIXED(168), 1);
     fdCameraWaitForArrival();
     sySoundPlay(SE_SANDSTORM);
-    syIOWrite16(BLEND_ALPHA(1, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(1, 16), &REG_BLDALPHA);
     sySynch(10);
-    syIOWrite16(BLEND_ALPHA(2, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(2, 16), &REG_BLDALPHA);
     sySynch(10);
-    syIOWrite16(BLEND_ALPHA(3, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(3, 16), &REG_BLDALPHA);
     sySynch(10);
-    syIOWrite16(BLEND_ALPHA(4, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(4, 16), &REG_BLDALPHA);
     sySynch(10);
     fdMapGridSetShakeFX(0, toFIXED(1), toFIXED(1));
     fdMapGridCopyMetatilesTo(59, 124, 9, 12, 12, 3);
@@ -520,28 +519,28 @@ void scShrineOfTheSeaGodUseSeaGodsTear(void)
     fdMapGridSetShakeFX(toFIXED(1), toFIXED(1), toFIXED(1));
     scShrineOfTheSeaGodRaiseWaterBand(65, 51);
     scShrineOfTheSeaGodRaiseWaterBand(65, 58);
-    syIOWrite16(BLEND_ALPHA(5, 15), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(5, 15), &REG_BLDALPHA);
     scShrineOfTheSeaGodRaiseWaterBand(65, 65);
     scShrineOfTheSeaGodRaiseWaterBand(65, 72);
-    syIOWrite16(BLEND_ALPHA(6, 14), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(6, 14), &REG_BLDALPHA);
     scShrineOfTheSeaGodRaiseWaterBand(65, 79);
     scShrineOfTheSeaGodRaiseWaterBand(65, 86);
-    syIOWrite16(BLEND_ALPHA(7, 13), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(7, 13), &REG_BLDALPHA);
     scShrineOfTheSeaGodRaiseWaterBand(65, 93);
     scShrineOfTheSeaGodRaiseWaterBand(65, 100);
-    syIOWrite16(BLEND_ALPHA(8, 12), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(8, 12), &REG_BLDALPHA);
     scShrineOfTheSeaGodRaiseWaterBand(84, 51);
     scShrineOfTheSeaGodRaiseWaterBand(84, 58);
-    syIOWrite16(BLEND_ALPHA(9, 11), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(9, 11), &REG_BLDALPHA);
     scShrineOfTheSeaGodRaiseWaterBand(84, 65);
     scShrineOfTheSeaGodRaiseWaterBand(84, 72);
-    syIOWrite16(BLEND_ALPHA(10, 10), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(10, 10), &REG_BLDALPHA);
     scShrineOfTheSeaGodRaiseWaterBand(84, 79);
     scShrineOfTheSeaGodRaiseWaterBand(84, 86);
-    syIOWrite16(BLEND_ALPHA(11, 9), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(11, 9), &REG_BLDALPHA);
     scShrineOfTheSeaGodRaiseWaterBand(84, 93);
     scShrineOfTheSeaGodRaiseWaterBand(84, 100);
-    syIOWrite16(BLEND_ALPHA(12, 8), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(12, 8), &REG_BLDALPHA);
     for (i = 0; i < WATER_RISE_STEPS; i++)
         scShrineOfTheSeaGodRaiseWaterLayer();
     for (i = 0; i < WATER_RISE_STEPS; i++)
@@ -632,7 +631,7 @@ void scShrineOfTheSeaGodLowerWater(void)
     fdMapGridCopyMetatilesTo(46, 51, 6, 56, 18, 25);
     fdMapGridCopyMetatilesTo(84, 100, 6, 56, 18, 6);
     fdMapGridCopyMetatilesTo(59, 124, 9, 12, 12, 3);
-    syIOWrite16(BLEND_ALPHA(12, 8), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(12, 8), &REG_BLDALPHA);
     sySynch(1);
     water->offsetY     += -toFIXED(68);
     ground->offsetY    += -toFIXED(20);
@@ -665,38 +664,38 @@ void scShrineOfTheSeaGodLowerWater(void)
     } while (i <= WATER_RISE_STEPS);
     scShrineOfTheSeaGodLowerWaterBand(84, 93);
     scShrineOfTheSeaGodLowerWaterBand(84, 86);
-    syIOWrite16(BLEND_ALPHA(11, 9), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(11, 9), &REG_BLDALPHA);
     scShrineOfTheSeaGodLowerWaterBand(84, 79);
     scShrineOfTheSeaGodLowerWaterBand(84, 72);
-    syIOWrite16(BLEND_ALPHA(10, 10), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(10, 10), &REG_BLDALPHA);
     scShrineOfTheSeaGodLowerWaterBand(84, 65);
     scShrineOfTheSeaGodLowerWaterBand(84, 58);
-    syIOWrite16(BLEND_ALPHA(9, 11), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(9, 11), &REG_BLDALPHA);
     scShrineOfTheSeaGodLowerWaterBand(84, 51);
     scShrineOfTheSeaGodLowerWaterBand(65, 100);
-    syIOWrite16(BLEND_ALPHA(8, 12), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(8, 12), &REG_BLDALPHA);
     scShrineOfTheSeaGodLowerWaterBand(65, 93);
     scShrineOfTheSeaGodLowerWaterBand(65, 86);
-    syIOWrite16(BLEND_ALPHA(7, 13), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(7, 13), &REG_BLDALPHA);
     scShrineOfTheSeaGodLowerWaterBand(65, 79);
     scShrineOfTheSeaGodLowerWaterBand(65, 72);
-    syIOWrite16(BLEND_ALPHA(6, 14), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(6, 14), &REG_BLDALPHA);
     scShrineOfTheSeaGodLowerWaterBand(65, 65);
     scShrineOfTheSeaGodLowerWaterBand(65, 58);
-    syIOWrite16(BLEND_ALPHA(5, 15), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(5, 15), &REG_BLDALPHA);
     scShrineOfTheSeaGodLowerWaterBand(65, 51);
     fdMapGridSetShakeFX(0, toFIXED(1), toFIXED(1));
-    syIOWrite16(BLEND_ALPHA(4, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(4, 16), &REG_BLDALPHA);
     sySynch(10);
     sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShakeFX(-1, -1, toFIXED(9) / 10);
-    syIOWrite16(BLEND_ALPHA(3, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(3, 16), &REG_BLDALPHA);
     sySynch(10);
-    syIOWrite16(BLEND_ALPHA(2, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(2, 16), &REG_BLDALPHA);
     sySynch(10);
-    syIOWrite16(BLEND_ALPHA(1, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(1, 16), &REG_BLDALPHA);
     sySynch(10);
-    syIOWrite16(BLEND_ALPHA(0, 16), &REG_BLDALPHA);
+    IO_WRITE16(BLEND_ALPHA(0, 16), &REG_BLDALPHA);
     fdMapGridCopyMetatilesTo(103, 51, 6, 56, 18, 25);
     fdMapGridCopyMetatilesTo(46, 108, 9, 12, 12, 3);
     sySynch(10);
@@ -1144,7 +1143,7 @@ void scShrineOfTheSeaGodBreakCrossroadsBridge(void)
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpritePriority(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE, 3);
     middle->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    syFieldSetTickEvent(scShrineOfTheSeaGodKeepCrossroadsBridgeWithLeader, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodKeepCrossroadsBridgeWithLeader, EVENT_PASS_TICK);
     do
         sySynch(1);
     while (leader->velocityY != 0);
@@ -1238,7 +1237,7 @@ void scShrineOfTheSeaGodBreakFirstBridge(void)
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpritePriority(ACTOR_FIRST_BROKEN_BRIDGE_MIDDLE, 3);
     middle->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    syFieldSetTickEvent(scShrineOfTheSeaGodKeepFirstBridgeWithLeader, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodKeepFirstBridgeWithLeader, EVENT_PASS_TICK);
     scShrineOfTheSeaGodLandBrokenBridge(leader, 0);
     // Down in the stream, the bridges it passes under are drawn over him.
     fdActorSetSpritePriority(ACTOR_PILLAR_ROOM_SECOND_BRIDGE, 1);
@@ -1291,7 +1290,7 @@ void scShrineOfTheSeaGodBreakSecondBridge(void)
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpritePriority(ACTOR_SECOND_BROKEN_BRIDGE_MIDDLE, 3);
     middle->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    syFieldSetTickEvent(scShrineOfTheSeaGodKeepSecondBridgeWithLeader, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodKeepSecondBridgeWithLeader, EVENT_PASS_TICK);
     scShrineOfTheSeaGodLandBrokenBridge(leader,
                                         ACTOR_SECOND_BRIDGE_SPLASH - ACTOR_FIRST_BRIDGE_SPLASH);
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), SPRITE_FLAG_SHADOW);
@@ -1782,7 +1781,6 @@ DEFINE_DJINNI_DASH(scShrineOfTheSeaGodDjinniSouthEastToNorthEast,
         ACTOR *djinni = fdActorGetById(ACTOR_BREATH);                                              \
         Uint8 *place;                                                                              \
         Sint32 flag;                                                                               \
-                                                                                                   \
         scShrineOfTheSeaGodStartDjinniDash();                                                      \
         fdCameraMoveToFX(toFIXED(stopX), toFIXED(16), toFIXED(216), 1);                            \
         fdActorWalkToAndWait(ACTOR_BREATH, stopX, 216);                                            \
@@ -1889,7 +1887,6 @@ DEFINE_DJINNI_DASH(scShrineOfTheSeaGodDjinniNorthEastToSouthEast,
         ACTOR *djinni = fdActorGetById(ACTOR_BREATH);                                              \
         Uint8 *place;                                                                              \
         Sint32 flag;                                                                               \
-                                                                                                   \
         scShrineOfTheSeaGodStartDjinniDash();                                                      \
         flag  = syGameFlagGet(FLAG_TORCH_AT_NORTH_WALL);                                           \
         place = &djinni->sceneCount;                                                               \
@@ -2101,7 +2098,7 @@ ACTOR *scShrineOfTheSeaGodSetUpBridge(Sint32 id)
     return actor;
 }
 
-#include "shared/actor_hide.h"
+#include "shared/actor_hide.c"
 
 // Back in the hole room with the party kept where it was, stops drawing its unseen blocks unless
 // they were drawn; on a fresh arrival, notes them drawn.
@@ -2163,7 +2160,7 @@ void scShrineOfTheSeaGodInitRope(void)
     scShrineOfTheSeaGodSetUpFloatingLog(ACTOR_ROPE_ROOM_FIRST_LOG);
     scShrineOfTheSeaGodSetUpFloatingLog(ACTOR_ROPE_ROOM_SECOND_LOG);
     fdMapSetUpperLevelWading(map);
-    syFieldSetTickEvent(scShrineOfTheSeaGodTrackUpperLevel, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodTrackUpperLevel, EVENT_PASS_TICK);
     fdRopeInit();
     fdRopePlace(0, FLAG_SHRINE_ROPE_TIED, ACTOR_ROPE_ROOM_EAST_POST, ACTOR_ROPE_ROOM_WEST_POST);
     if (syGameFlagGet(FLAG_RIKI_GAVE_UP))
@@ -2196,7 +2193,7 @@ void scShrineOfTheSeaGodInitPlankBridge(void)
     fdActorSetSpritePriority(ACTOR_SIDE_ROOM_BRIDGE, 3);
     fdActorPlaceBlocks(ShrineOfTheSeaGodPushedActors);
     scShrineOfTheSeaGodLightTorch();
-    syFieldSetTickEvent(scShrineOfTheSeaGodKeepFlameOnTorch, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodKeepFlameOnTorch, EVENT_PASS_TICK);
     fdActorDisableById(ACTOR_SIDE_ROOM_RIKI);
     // UB: the room places no ACTOR_SIDE_ROOM_DISABLED, so fdActorGetById returns NULL and these
     // stores go through it.
@@ -2217,7 +2214,7 @@ void scShrineOfTheSeaGodInitPlankBridge(void)
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_SIDE_ROOM_RIKI), SPRITE_FLAG_SHADOW);
         fdActorGetById(ACTOR_SIDE_ROOM_RIKI)->collisionFlags = ACTOR_SOLID;
     }
-    syFieldSetTickEvent(scShrineOfTheSeaGodUpdateRikiTarget, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodUpdateRikiTarget, EVENT_PASS_TICK);
 }
 
 // Sets up the crossroads: its bridges, the broken one's middle down in the water once it has
@@ -2241,7 +2238,7 @@ void scShrineOfTheSeaGodInitCrossroads(void)
     fdActorSetSpritePriority(ACTOR_CROSSROADS_THIRD_BRIDGE, 1);
     fdActorSetSpritePriority(ACTOR_CROSSROADS_BROKEN_BRIDGE_ENDS, 1);
     fdActorSetSpritePriority(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE, 1);
-    syFieldSetTickEvent(scShrineOfTheSeaGodLayerCrossroadsBridges, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodLayerCrossroadsBridges, EVENT_PASS_TICK);
     if (syGameFlagGet(FLAG_CROSSROADS_BRIDGE_BROKEN))
     {
         scFieldActorSetPosAndResetMotion(middle, toFIXED(408), -toFIXED(13), toFIXED(336));
@@ -2272,7 +2269,7 @@ void scShrineOfTheSeaGodInitFootprints(void)
     if (syGameFlagGet(FLAG_DJINNI_RAN_PAST) == 0)
         scShrineOfTheSeaGodPlaceFootprints();
     fdMapSetUpperLevelWading(map);
-    syFieldSetTickEvent(scShrineOfTheSeaGodTrackUpperLevel, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodTrackUpperLevel, EVENT_PASS_TICK);
 }
 
 // Sets up the ledge room: the bridge, under the leader when he comes up the north-east or west
@@ -2304,10 +2301,10 @@ void scShrineOfTheSeaGodInitBreath(void)
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 10, 18);
     if (syGameFlagGet(FLAG_SHRINE_THIRD_PUDDLE_FROZEN))
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 10, 17);
-    syFieldSetTickEvent(scShrineOfTheSeaGodLayerPuddles, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodLayerPuddles, EVENT_PASS_TICK);
     fdActorPlaceBlocks(ShrineOfTheSeaGodPushedActors);
     scShrineOfTheSeaGodLightTorch();
-    syFieldSetTickEvent(scShrineOfTheSeaGodKeepFlameOnTorch, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShrineOfTheSeaGodKeepFlameOnTorch, EVENT_PASS_TICK);
     if (syGameFlagGet(FLAG_DJINNI(DJINNI_BREATH)) || syGameFlagGet(FLAG_FIGHTING_BREATH))
     {
         syGameFlagSet(FLAG_DJINNI_CHASE_OVER);
@@ -2442,7 +2439,7 @@ void scShrineOfTheSeaGodInitStatue(void)
         scShrineOfTheSeaGodRiseOnWater();
 }
 
-#include "shared/prong_sparkle.h"
+#include "shared/prong_sparkle.c"
 
 // Sets up the Right Prong's room: the Prong floats above its place, shedding sparkles.
 void scShrineOfTheSeaGodInitRightProng(void)

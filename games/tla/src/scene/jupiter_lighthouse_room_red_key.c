@@ -11,12 +11,13 @@
 
 #include "field/field_mode.h"
 #include "game/game.h"
+#include "graphics/graphics.h"
 #include "graphics/palette_buffers.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "field/script_inline.h"
 #include "macros.h"
 #include "scene/scene.h"
-#include "shared/jupiter_lighthouse_aerie.h"
+#include "scene/jupiter_lighthouse_aerie.h"
 #include "field/call.h"
 #include "field/actor_script.h"
 #include "scene/cycle_pictures.h"
@@ -164,7 +165,7 @@ void scJupiterLighthousePlacePushedBlock(Sint32 unused, Sint32 id)
         for (frame = 0; frame < 16; frame++)
         {
             actor->y.fixed += toFIXED(2);
-            syWait(1);
+            sySynch(1);
         }
         scActorRaiseFromMetatile(id);
         fdScriptSetFlag(FLAG_RED_KEY_HALL_SOCKET_BLOCK_RAISED);
@@ -175,7 +176,7 @@ void scJupiterLighthousePlacePushedBlock(Sint32 unused, Sint32 id)
     }
 }
 
-#include "shared/actor_cycle_pictures.h"
+#include "shared/actor_cycle_pictures.c"
 
 // An actor's update while the lighthouse wakes: every other tick its sprite steps through six
 // colour modes.
@@ -197,7 +198,7 @@ void scOrbUpdate(ACTOR *self)
     FIXED  z;
 
     self->x.fixed  = centre->x.fixed + syCos(angle) * (self->speedLimit + 3);
-    sine           = syMathSin(angle);
+    sine           = sySin(angle);
     z              = centre->z.fixed;
     x              = self->x.fixed;
     z             += sine * 2;
@@ -251,7 +252,7 @@ void scOrbSpawnRising(void)
         effect->timer       = angle;
         effect->userValue   = 0;
         effect->update      = (OBJECT_UPDATE)scOrbUpdate;
-        effect->speedLimit  = syMathSin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
+        effect->speedLimit  = sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
         sprite->flags       = 0;
         sprite->priority    = 1;
     }
@@ -311,18 +312,18 @@ void scJupiterLighthouseActivateTheLighthouse(void)
         || FIELD_METATILE(leader->z.fixed) != ACTIVATION_METATILE_Z)
         return;
     fdScriptSetFlag(FLAG_JUPITER_LIGHTHOUSE_ACTIVATED);
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     leader->update = scJupiterLighthouseFlashColors;
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptPlaySound(SE_SHIMMER);
     fdActorSetAnimationSpeed(leader, ANIM_STEP_NORMAL * 4);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdScriptPlaySound(SE_GATHERING_POWER);
     leader->timer  = 0;
     leader->update = scActorCyclePictures;
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     from[0] = leader->x.fixed;
     from[1] = leader->y.fixed + toFIXED(20);
     from[2] = leader->z.fixed;
@@ -336,18 +337,18 @@ void scJupiterLighthouseActivateTheLighthouse(void)
     for (i = 0; i < RING_PULSES; i++)
     {
         JupiterLighthouseSparksPerTick = 0;
-        syWait((RING_PULSES - i) / 2);
+        sySynch((RING_PULSES - i) / 2);
         JupiterLighthouseSparksPerTick = 1;
-        syWait(1);
+        sySynch(1);
     }
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(1, 1, 1);
     JupiterLighthouseSparksPerTick = 1;
-    syFieldScriptWait(90);
+    scFieldScriptWait(90);
     fdMapGridSetShake(3, 3, 1);
     JupiterLighthouseSparksPerTick = 3;
     JupiterLighthouseSparkSoundOn  = 0;
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scJupiterLighthouseBringInBeam(ACTOR_LOWER_BEAM);
     scJupiterLighthouseBringInBeam(ACTOR_UPPER_BEAM);
     sySetTickEvent(scOrbSpawnRising, EVENT_PASS_TICK);
@@ -356,29 +357,29 @@ void scJupiterLighthouseActivateTheLighthouse(void)
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24), 0);
     fdPaletteFadeInterpolate(60);
-    syWait(60);
+    sySynch(60);
     fdScriptPlaySound(SE_CLATTER);
-    syWait(30);
+    sySynch(30);
     fdScriptPlaySound(SE_CLATTER);
-    syWait(30);
+    sySynch(30);
     fdScriptPlaySound(SE_CLATTER);
-    syWait(30);
+    sySynch(30);
     fdMapGridCopyMetatilesLayered(58, 99, 3, 3, 41, 99);
     fdMapGridCopyMetatilesLayered(123, 32, 1, 5, 106, 32);
     scJupiterLighthouseLoadPalettes(LIGHTHOUSE_PALETTES_KEEP_COPIES);
     fdScriptPlaySound(SE_CLATTER);
-    syWait(30);
+    sySynch(30);
     leader->timer = 3;
-    syWait(1);
+    sySynch(1);
     leader->update = 0;
     fdActorSetAnimationSpeed(leader, ANIM_STEP_NORMAL);
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), SPRITE_FLAG_SHADOW);
     fdActorSetScript(ACTOR_LOWER_BEAM, JupiterLighthouseNarrowBeamScript);
     fdActorSetScript(ACTOR_UPPER_BEAM, JupiterLighthouseNarrowBeamScript);
     JupiterLighthouseSparksPerTick = 2;
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     JupiterLighthouseSparksPerTick = 1;
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     JupiterLighthouseSparksPerTick = 0;
     scFieldActorWaitForScriptEndById(ACTOR_LOWER_BEAM);
     scFieldActorWaitForScriptEndById(ACTOR_UPPER_BEAM);
@@ -387,11 +388,11 @@ void scJupiterLighthouseActivateTheLighthouse(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeInterpolate(30);
     fdMapGridSetShake(2, 2, 1);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdMapGridSetShake(0, 0, 1);
-    syFieldCloseEvent(scJupiterLighthouseFeedSparkRing);
+    scFieldCloseEvent(scJupiterLighthouseFeedSparkRing);
     scJupiterLighthouseEndSparkRing();
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     a->motionFlags = 0;
     b->motionFlags = 0;
     c->motionFlags = 0;
@@ -402,7 +403,7 @@ void scJupiterLighthouseActivateTheLighthouse(void)
         b->y.fixed += toFIXED(2);
         c->y.fixed += toFIXED(2);
         d->y.fixed += toFIXED(2);
-        syWait(1);
+        sySynch(1);
     }
     scActorRaiseFromMetatile(ACTOR_FIRST_RISING_BLOCK);
     scActorRaiseFromMetatile(ACTOR_FIRST_RISING_BLOCK + 1);
@@ -431,13 +432,13 @@ void          scJupiterLighthouseHearTheVoice(void)
     {
         fdScriptSetFlag(FLAG_VOICE_HEARD);
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
         fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
         fdPaletteFadeInterpolate(30);
         fdScriptWaitTransitionTicks();
         fdActorSetAnimation(ACTOR_ISAAC, ANIM_STAND);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         // "Holder of the star... Show the power of Anemos!"
         mnFieldMessageShowCentered((Sint32)MsgFieldShowAnemosPower, 0, -2);
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
@@ -473,7 +474,7 @@ void scJupiterLighthouseAlexAppears(void)
     params.startScaleY = toFIXED(3);
     for (frame = 0; frame < 32; frame++)
     {
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
         if (!(frame & 1))
         {
             // A whole pixel from 12 west of Alex to 11 east, and up to 31 over the 32 above his
@@ -508,7 +509,7 @@ void scJupiterLighthouseHealTarget(Sint32 actorId, Sint32 target)
     fdBattleEffectStartArcEffect();
     fdBattleEffectSetObjectUpdateMode(fdActorGet(actorId), CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_ASCEND);
-    syWait(50);
+    sySynch(50);
     fdScriptPlaySound(MUS_RECOVERING_AFTER_COMBAT);
     for (frame = 0; frame < 120; frame++)
     {
@@ -520,7 +521,7 @@ void scJupiterLighthouseHealTarget(Sint32 actorId, Sint32 target)
         }
         scFieldActorSetSpriteColor(fdActorGet(target),
                                    (frame & 4) ? SPRITE_COLOR_WHITE : SPRITE_COLOR_NORMAL);
-        syWait(1);
+        sySynch(1);
     }
     fdActorGet(target)->facing = FACING_NORTH;
     scFieldActorSetSpriteColor(fdActorGet(target), SPRITE_COLOR_NORMAL);
@@ -545,71 +546,71 @@ void scJupiterLighthouseAlexHealsTheParty(void)
         return;
     fdScriptSetFlag(FLAG_ALEX_WAITING);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId(MsgFieldWaitingForCompanion);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId(MsgFieldWaitingForCompanion);
     // "Ah, Felix... I've been waiting for you."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
     fdActorWalkToAndWait(ACTOR_FELIX, 68, 280);
     fdActorWalkToAndWait(ACTOR_FELIX, 68, 272);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_WEST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTH);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_EAST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpriteFlags(((void *)fdActorGet(ACTOR_ALEX)), 0);
     scFieldActorSetSpriteColor(((void *)fdActorGet(ACTOR_ALEX)), SPRITE_COLOR_HIDDEN);
     angle = FACING_SOUTH;
     fdActorSetPosAndFacing(ACTOR_ALEX, toFIXED(64), toFIXED(225), angle);
     scJupiterLighthouseAlexAppears();
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdCameraMoveTo(68, CAMERA_KEEP, 240, 1);
     // "Have you come here to light the beacon?" Yes: "And you're sure that's all you're going
     // to..." No: "Hmph. They consider you their enemy, and..."
     fdScriptOpenMessage(ACTOR_ALEX, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
         // "And you're sure that's all you're going to do?"
-        syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
         FieldStateWork->msg++;
     }
     else
     {
         fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         FieldStateWork->msg++;
         // "Hmph. They consider you their enemy, and yet you pity them."
-        syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
     }
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I saw you watching when Isaac's friends fell into Karst's trap."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
     fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "I know you, Felix. I know that if you leave Isaac behind, you'll..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "You're not like me. You can't simply discard someone who is no..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
     // "Well, you'd better hurry if you still hope to save them."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraMoveTo(68, CAMERA_KEEP, 256, 1);
     fdActorWalkByAndWait(ACTOR_ALEX, 0, 16);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     scJupiterLighthouseHealTarget(ACTOR_ALEX, ACTOR_FELIX);
     gmPartyRestoreHpPp(1);
     // "Everyone recovered fully."
     mnMessageShowCentered((Sint16)FieldStateWork->msg++, 5);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "There you go! Consider it a gift. You can still make it. Go on..."
-    syFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_ALEX, 0, 5);
     fdScriptSetFlag(FLAG_JUPITER_LIGHTHOUSE_ALEX_HEALED_THE_PARTY);
     fdScriptSetFlag(FLAG_NO_ENCOUNTERS_IN_AREA);
     fdScriptSetFlag(FLAG_RETREAT_BLOCKED);
@@ -688,7 +689,7 @@ Sint32 scPrepareMap(void)
 
 #include "shared/scene_set_arrival_flags.c"
 
-#include "shared/palette_cycle_set_pauses_in_scripts.h"
+#include "shared/palette_cycle_set_pauses_in_scripts.c"
 
 extern Sint32      PaletteCycleTick;
 
@@ -698,29 +699,23 @@ static inline void scPaletteCycleSetTick(Sint32 value)
     PaletteCycleTick = value;
 }
 
-#include "shared/palette_cycle_step.h"
-
-#include "shared/jupiter_lighthouse_load_palettes.h"
-
-#include "shared/actor_raise_from_metatile.h"
-
-#include "shared/whirlwind_carry_leader.h"
-
-#include "shared/position_flat_distance.h"
+#include "shared/palette_cycle_step.c"
+#include "shared/jupiter_lighthouse_load_palettes.c"
+#include "shared/actor_raise_from_metatile.c"
+#include "shared/whirlwind_carry_leader.c"
+#include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
 
 // The ROM's callers here are compiled against this form, which returns an Sint32 where the
 // definition returns a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#include "shared/whirlwind_update.h"
-
-#include "shared/whirlwind_spawn.h"
+#include "shared/whirlwind_update.c"
+#include "shared/whirlwind_spawn.c"
 
 // Unused: nothing in the hall sets scActorEmitSmoke as an update.
-#include "shared/actor_emit_smoke.h"
-
-#include "shared/jupiter_lighthouse_place_raised_actors.h"
+#include "shared/actor_emit_smoke.c"
+#include "shared/jupiter_lighthouse_place_raised_actors.c"
 
 // One spark of the ring: its sideways and upward swing, in pixels, and its age along the way from
 // one end to the other; it is drawn only while its age runs from 0 to its duration.
@@ -749,6 +744,13 @@ typedef struct SPARK_RING_STATE
 
 // A tick event: moves each live spark along the way between the ring's ends, swinging out and back
 // on a half sine, and draws it.
+// FAKEMATCH(wrapper): inline wrapper around sySin so reload keeps &pos in r6 and sine in r8 inside
+// scJupiterLighthouseUpdateSparkRing; as sySin.
+static inline FIXED scSparkRingSin(ANGLE angle)
+{
+    return sySin(angle);
+}
+
 void scJupiterLighthouseUpdateSparkRing(void)
 {
     SPARK_RING_STATE *state  = RamHeapSlots->menuState;
@@ -764,10 +766,10 @@ void scJupiterLighthouseUpdateSparkRing(void)
         if (spark->age < 0 || spark->age > duration)
             continue;
         {
-            FIXED sine = syMathSin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration));
+            FIXED sine = scSparkRingSin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration));
             pos[0]     = state->from[0] + (state->to[0] - state->from[0]) * spark->age / duration
                    + sine * spark->dx;
-            sine   = syMathSin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration));
+            sine   = scSparkRingSin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration));
             pos[1] = state->from[1] + (state->to[1] - state->from[1]) * spark->age / duration
                    + sine * spark->dy;
             pos[2] = state->from[2] + (state->to[2] - state->from[2]) * spark->age / duration;
@@ -801,7 +803,7 @@ void scJupiterLighthouseAddSparks(Sint32 count)
             radius          = toFIXED(64);
             duration        = syRandomBelow(16) + 16;
             spark->dx       = FIXEDtoINT(syMulFX(syCos(angle), radius));
-            spark->dy       = FIXEDtoINT(-syMulFX(syMathSin(angle), radius));
+            spark->dy       = FIXEDtoINT(-syMulFX(sySin(angle), radius));
             spark->duration = duration;
             spark->age      = 0;
             state->next++;
@@ -856,20 +858,16 @@ void scJupiterLighthouseEndSparkRing(void)
 {
     SPARK_RING_STATE *state = RamHeapSlots->menuState;
 
-    syFieldCloseEvent(scJupiterLighthouseUpdateSparkRing);
+    scFieldCloseEvent(scJupiterLighthouseUpdateSparkRing);
     syVRAMCacheFreeEntry(state->vramEntry);
     syHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
-#include "shared/light_sprites_draw.h"
-
-#include "shared/light_sprites_init_a.h"
-
-#include "shared/light_sprites_init_b.h"
-
-#include "shared/light_sprites_init_c.h"
-
-#include "shared/light_sprites_add.h"
+#include "shared/light_sprites_draw.c"
+#include "shared/light_sprites_init_a.c"
+#include "shared/light_sprites_init_b.c"
+#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_add.c"
 
 // Unused: sets the priority the lit actors' sprites are drawn at.
 UNUSED void scLightSpritesSetPriority(Sint32 value)
@@ -877,29 +875,24 @@ UNUSED void scLightSpritesSetPriority(Sint32 value)
     LightSpritePriority = value;
 }
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
+
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
 #define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
-#include "../field/cracked_tile_mask.c"
-
-#include "shared/cracked_tile_find.h"
-
-#include "shared/leader_center_in_metatile.h"
-
-#include "shared/cracked_tile_crack.h"
-
-#include "shared/cracked_tile_fall.h"
-
+#include "shared/cracked_tile_mask.c"
+#include "shared/cracked_tile_find.c"
+#include "shared/leader_center_in_metatile.c"
+#include "shared/cracked_tile_crack.c"
+#include "shared/cracked_tile_fall.c"
 #include "../field/field_effect_advance_motion.c"
 
 #undef METATILE_PUSH_SLOT_ENTRY
@@ -912,13 +905,12 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/cracked_tile_drop_in.h"
+#include "shared/cracked_tile_drop_in.c"
 
 void syGameFlagSetByte(Sint32 flag, Sint32 value);
 
-#include "shared/cracked_tile_step.h"
-
-#include "shared/cracked_tile_place_landing.h"
+#include "shared/cracked_tile_step.c"
+#include "shared/cracked_tile_place_landing.c"
 
 void          scJupiterLighthouseLiftPushedBlock(void);
 void          scJupiterLighthouseActivateTheLighthouse(void);

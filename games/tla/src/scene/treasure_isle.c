@@ -21,18 +21,15 @@
 #include "scene/scene.h"
 #include "text/msg_ids.h"
 
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_actor.h"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // Set as Move pushes the entrance room's pillar n (0 to 2) aside from its doorway. scInit sets all
 // three on entry, so the doorways always stand open.
@@ -308,11 +305,11 @@ void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 inde
                        EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
                            | EFFECT_USE_PRIORITY,
                        &options);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdMapGridCopyMetatilesLayered(6, 100, 3, 4, metatiles[index].x + 63, metatiles[index].z - 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdMapGridCopyMetatilesLayered(3, 100, 3, 4, metatiles[index].x + 63, metatiles[index].z - 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scTreasureIsleSetSpikyRock(metatiles, index);
 }
 
@@ -327,7 +324,7 @@ void scTreasureIslePressChestsRoomButton(void)
     if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0)))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scTreasureIsleRaiseSpikyRock(TreasureIsleChestsSpikyRocks, 0);
         fdScriptSetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0));
         count = 1;
@@ -336,7 +333,7 @@ void scTreasureIslePressChestsRoomButton(void)
     {
         if (count == 0)
             fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scTreasureIsleRaiseSpikyRock(TreasureIsleChestsSpikyRocks, 1);
         fdScriptSetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(1));
         count++;
@@ -345,7 +342,7 @@ void scTreasureIslePressChestsRoomButton(void)
     {
         if (count == 0)
             fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scTreasureIsleRaiseSpikyRock(TreasureIsleChestsSpikyRocks, 2);
         fdScriptSetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(2));
         count++;
@@ -354,7 +351,7 @@ void scTreasureIslePressChestsRoomButton(void)
     {
         if (count == 0)
             fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scTreasureIsleRaiseSpikyRock(TreasureIsleChestsSpikyRocks, 3);
         fdScriptSetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(3));
         count++;
@@ -373,7 +370,7 @@ void scTreasureIslePressArmletRoomButton(void)
     if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(0)))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scTreasureIsleRaiseSpikyRock(TreasureIsleArmletSpikyRocks, 0);
         fdScriptSetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(0));
         count = 1;
@@ -382,7 +379,7 @@ void scTreasureIslePressArmletRoomButton(void)
     {
         if (count == 0)
             fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scTreasureIsleRaiseSpikyRock(TreasureIsleArmletSpikyRocks, 1);
         fdScriptSetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(1));
         count++;
@@ -391,7 +388,7 @@ void scTreasureIslePressArmletRoomButton(void)
     {
         if (count == 0)
             fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scTreasureIsleRaiseSpikyRock(TreasureIsleArmletSpikyRocks, 2);
         fdScriptSetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(2));
         count++;
@@ -407,7 +404,7 @@ void scTreasureIsleRaiseLastSpikyRock(void)
     if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(4)))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scTreasureIsleRaiseSpikyRock(TreasureIsleChestsSpikyRocks, 4);
         fdScriptSetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(4));
         fdScriptEnd();
@@ -516,7 +513,6 @@ void scTreasureIsleGrindSpikyRock(Sint32 unused, Sint32 frame, Sint32 id)
     void name(void)                                                                                \
     {                                                                                              \
         ACTOR *boulder                            = fdActorGet(ACTOR_FIRST_BOULDER + (n));         \
-                                                                                                   \
         ((FIELD_SPR *)boulder->sprite)->priority  = 1;                                             \
         boulder->priorityFlags                   &= ~ACTOR_PRIORITY_AUTOMATIC;                     \
         fdScriptSetFlag(FLAG_TREASURE_ISLE_BOULDER_LIFTED(n));                                     \
@@ -564,24 +560,24 @@ void scTreasureIsleMeetStarMagician(void)
     ACTOR *leader;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scFieldActorStartRepeatedMotion(ACTOR_STAR_MAGICIAN, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdPaletteFadeApplySource(toFIXED(1), 0);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
     fdPaletteFadeInterpolate(60);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     mnFieldMessageShowCentered((Sint32)MsgIAmTheGuardian, 0, 6);
     fdPaletteFadeApplyTarget(toFIXED(1), 0);
     fdPaletteFadeInterpolate(60);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     if (leader != 0)
     {
         fdActorSetDestination(
             ACTOR_STAR_MAGICIAN, leader->x.part[0].integer, leader->z.part[0].integer);
     }
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     MainRoutineStateWork.pendingDjinni = IF_FLAG_SET(FLAG_STAR_MAGICIAN_BEATEN);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_HIDDEN_BOSSES, HIDDEN_BOSS_TREASURE_ISLE);

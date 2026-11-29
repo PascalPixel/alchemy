@@ -131,7 +131,7 @@ Sint32 fdUsePsynergy(Uint32 code)
     {
         ABILITY_DEFINITION *ability = gmAbilityGetDirectStub(abilityId);
 
-        FIELD_UNIT         *unit    = syUnitGet(userId);
+        FIELD_UNIT         *unit    = gmUnitGet(userId);
         Sint32              ppCost  = ability->ppCost;
 
         if (unit->pp < ppCost)

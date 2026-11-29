@@ -10,7 +10,6 @@
 // pushed, Moved and Carried until one stands on the other as a step up to the tablet
 // (scCavernsFinishMovingAngaraBlock).
 
-#include "scene/script_layer.h"
 #include "field/script_inline.h"
 #include "field/actor_script.h"
 #include "game/game.h"
@@ -66,18 +65,15 @@ void               scCavernsInitAngara(void);
 // Jumps the leader across to the position given when nothing is in the way.
 Bool               scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos);
 
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_imported_actor.h"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_imported_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 struct ACTOR;
 
@@ -116,11 +112,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return CavernsPlacements;
 }
 
-#include "../field/map_metatile_get.c"
-
+#include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
-#include "../field/actor_wait_until_landed.c"
+#include "shared/actor_wait_until_landed.c"
 
 // Nothing visible happens: Angara Cavern's two spiral blocks are made solid where they stand. The
 // ground under each is raised by a block's height, two steps, and its metatile marked as one the
@@ -179,7 +174,7 @@ static __inline__ Sint32 scActorGetPixelZ(ACTOR *actor)
 // height steps, with `height` keeping it.
 #define SET_METATILE_HEIGHT(x, z)                                                                  \
     height = METATILE_HEIGHT_STEPS(scCavernsGetLayer2Height(x, z)) + offset;                       \
-    syFieldMapGridSetMetatileHeight(x, z, 2, height)
+    scFieldMapGridSetMetatileHeight(x, z, 2, height)
 
 // The z of Angara Cavern's two rows of metatiles the blocks start in: the second block's, and the
 // first's south of it.

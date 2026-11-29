@@ -14,10 +14,10 @@
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
 #define OWN_fdMapGridGetMetatileBehavior
 
-#include "shared/tables.h"
+#include "scene/pushed_actor.h"
 #include "field/field_mode.h"
 #include "game/game.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
 #include "field/call.h"
@@ -99,17 +99,6 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// Where a pushed object comes to rest, read by the push that follows.
-typedef struct PUSH_TARGET
-{
-    FIXED  x;         // 16.16 fixed-point pixels
-    Sint32 y;
-    Sint32 z;
-    Sint32 rectangle; // index into the rectangle table
-    Sint32 id;
-    void  *callback;
-} PUSH_TARGET;
-
 Bool scPushTargetFindStop(PUSH_TARGET *target);
 void scPushTargetPush(PUSH_TARGET target);
 
@@ -118,7 +107,7 @@ void scPushTargetPush(PUSH_TARGET target);
 void scJupiterLighthouseStepOnCrackedTile(void)
 {
     if (scCrackedTileStep())
-        syFieldScriptSetExitRequest(THROUGH_CRACKED_TILE);
+        scFieldScriptSetExitRequest(THROUGH_CRACKED_TILE);
 }
 
 // Felix walks into one of the blue fallen columns round the Blue Key and pushes it: it rolls until
@@ -150,14 +139,14 @@ void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
         && FIELD_METATILE(actor->z.fixed) == PILLAR_GAP_Z)
     {
         fdScriptSetFlag(FLAG_PILLAR_IN_GAP);
-        syWait(10);
+        sySynch(10);
         fdScriptPlaySound(SE_HEAVY_IMPACT);
         i = 0;
         if (actor->y.fixed > actor->groundHeight || actor->velocityY != 0)
         {
             do
             {
-                syWait(1);
+                sySynch(1);
                 i++;
                 if (i > PILLAR_LANDING_TICKS - 1)
                     break;
@@ -236,7 +225,7 @@ void          syGameFlagSetByte(Sint32 flag, Sint32 value);
 
 extern Sint32 PaletteCyclePausesInScripts;
 
-#include "shared/palette_cycle_set_pauses_in_scripts.h"
+#include "shared/palette_cycle_set_pauses_in_scripts.c"
 
 extern Sint32      PaletteCycleTick;
 
@@ -246,22 +235,18 @@ static inline void scPaletteCycleSetTick(Sint32 value)
     PaletteCycleTick = value;
 }
 
-#include "shared/palette_cycle_step.h"
-
-#include "shared/jupiter_lighthouse_load_palettes.h"
-
-#include "shared/actor_raise_from_metatile.h"
-
-#include "shared/whirlwind_carry_leader.h"
-
-#include "shared/position_flat_distance.h"
+#include "shared/palette_cycle_step.c"
+#include "shared/jupiter_lighthouse_load_palettes.c"
+#include "shared/actor_raise_from_metatile.c"
+#include "shared/whirlwind_carry_leader.c"
+#include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
 
 // The ROM's callers here are compiled against this form, which returns an Sint32 where the
 // definition returns a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#include "shared/whirlwind_update.h"
+#include "shared/whirlwind_update.c"
 
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
@@ -272,17 +257,14 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/whirlwind_spawn.h"
-
-#include "shared/actor_emit_smoke.h"
-
-#include "shared/jupiter_lighthouse_place_raised_actors.h"
+#include "shared/whirlwind_spawn.c"
+#include "shared/actor_emit_smoke.c"
+#include "shared/jupiter_lighthouse_place_raised_actors.c"
 
 extern Sint8 PushRectangles[][4];
 
-#include "shared/push_target_fill_rectangle.h"
-
-#include "../field/map_metatile_fill.c"
+#include "shared/push_target_fill_rectangle.c"
+#include "shared/map_metatile_fill.c"
 
 extern Sint32        PushLeaderSteps[];
 
@@ -291,25 +273,18 @@ static inline Sint32 scPushTargetCheckCollision(ACTOR *actor, Sint32 *pos)
     return fdMapGridCheckCollision(actor, pos);
 }
 
-#include "shared/push_target_find_stop.h"
-
-#include "shared/push_target_find_ahead.h"
+#include "shared/push_target_find_stop.c"
+#include "shared/push_target_find_ahead.c"
 
 void scActorStopAtPushTarget(ACTOR *actor);
 
-#include "shared/push_target_push.h"
-
-#include "shared/actor_stop_at_push_target.h"
-
-#include "shared/light_sprites_draw.h"
-
-#include "shared/light_sprites_init_a.h"
-
-#include "shared/light_sprites_init_b.h"
-
-#include "shared/light_sprites_init_c.h"
-
-#include "shared/light_sprites_add.h"
+#include "shared/push_target_push.c"
+#include "shared/actor_stop_at_push_target.c"
+#include "shared/light_sprites_draw.c"
+#include "shared/light_sprites_init_a.c"
+#include "shared/light_sprites_init_b.c"
+#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.
 void scLightSpritesSetPriority(Sint32 value)
@@ -317,8 +292,7 @@ void scLightSpritesSetPriority(Sint32 value)
     LightSpritePriority = value;
 }
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 // clang-format off
 #include "shared/push_kinds.c"
 
@@ -334,28 +308,21 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 #define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
-#include "../field/cracked_tile_mask.c"
-
-#include "shared/cracked_tile_find.h"
-
-#include "shared/leader_center_in_metatile.h"
-
-#include "shared/cracked_tile_crack.h"
-
-#include "shared/cracked_tile_fall.h"
-
+#include "shared/cracked_tile_mask.c"
+#include "shared/cracked_tile_find.c"
+#include "shared/leader_center_in_metatile.c"
+#include "shared/cracked_tile_crack.c"
+#include "shared/cracked_tile_fall.c"
 #include "../field/field_effect_advance_motion.c"
 
 #undef METATILE_PUSH_SLOT_ENTRY
 
-#include "shared/cracked_tile_drop_in.h"
-
-#include "shared/cracked_tile_step.h"
-
-#include "shared/cracked_tile_place_landing.h"
+#include "shared/cracked_tile_drop_in.c"
+#include "shared/cracked_tile_step.c"
+#include "shared/cracked_tile_place_landing.c"
 
 extern Uint32           FieldEffectShortScript[];
 extern Uint32           FieldEffectMediumScript[];

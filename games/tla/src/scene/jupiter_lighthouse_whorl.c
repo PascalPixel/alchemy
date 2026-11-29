@@ -12,7 +12,7 @@
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
 #define OWN_fdMapGridGetMetatileBehavior
 
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "field/field_mode.h"
 #include "field/script_inline.h"
 #include "game/game.h"
@@ -170,7 +170,7 @@ void scJupiterLighthouseRaiseBridge(Sint32 mode)
     {
         fdScriptPlaySound(SE_IMPACT);
         fdMapGridCopyMetatilesLayered(76, 42, 4, 3, 76, 35);
-        syWait(6);
+        sySynch(6);
     }
     fdMapGridCopyMetatilesLayered(81, 42, 4, 3, 76, 35);
     fdMapGridCopyMetatileAttributes(12, 41, 4, 1, 12, 35);
@@ -181,7 +181,7 @@ void scJupiterLighthouseLowerBridge(void)
 {
     fdScriptPlaySound(SE_HEAVY_IMPACT);
     fdMapGridCopyMetatilesLayered(76, 42, 4, 3, 76, 35);
-    syWait(6);
+    sySynch(6);
     fdMapGridCopyMetatilesLayered(71, 42, 4, 3, 76, 35);
     fdMapGridCopyMetatileAttributes(12, 36, 4, 1, 12, 35);
 }
@@ -229,7 +229,7 @@ void scJupiterLighthouseStepOffButton(void)
 // Moved anywhere else, it does nothing.
 void scJupiterLighthouseMoveButtonPillar(void)
 {
-    syWait(10);
+    sySynch(10);
     scJupiterLighthouseCheckPillarOnButton();
 }
 
@@ -324,11 +324,11 @@ void scJupiterLighthouseDrawBlocksInGaps(void)
           toFIXED(160),
           MAPGRID_LAYER_GROUND,
           -2);
-    syFieldMapGridSetMetatileBehavior(
+    scFieldMapGridSetMetatileBehavior(
         toFIXED(608), toFIXED(160), MAPGRID_LAYER_OVERHEAD, METATILE_BEHAVIOR_NORMAL);
-    syFieldMapGridSetMetatileBehavior(
+    scFieldMapGridSetMetatileBehavior(
         toFIXED(496), toFIXED(160), MAPGRID_LAYER_OVERHEAD, METATILE_BEHAVIOR_NORMAL);
-    syFieldMapGridSetMetatileBehavior(
+    scFieldMapGridSetMetatileBehavior(
         toFIXED(496), toFIXED(224), MAPGRID_LAYER_OVERHEAD, METATILE_BEHAVIOR_NORMAL);
     if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_EAST_GAP))
         || fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_EAST_GAP)))
@@ -346,7 +346,7 @@ void scJupiterLighthouseDrawBlocksInGaps(void)
         if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_WEST_GAP)))
         {
             fdMapGridCopyMetatilesLayered(105, 51, 1, 3, 95, 14);
-            syFieldMapGridSetMetatileBehavior(
+            scFieldMapGridSetMetatileBehavior(
                 toFIXED(496), toFIXED(224), MAPGRID_LAYER_OVERHEAD, METATILE_BEHAVIOR_HOVER);
         }
         if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_NORTH_GAP)))
@@ -356,14 +356,14 @@ void scJupiterLighthouseDrawBlocksInGaps(void)
     {
         fdMapGridCopyMetatilesLayered(98, 51, 5, 1, 98, 10);
         fdMapGridCopyMetatilesLayered(99, 52, 4, 5, 99, 11);
-        syFieldMapGridSetMetatileBehavior(
+        scFieldMapGridSetMetatileBehavior(
             toFIXED(608), toFIXED(160), MAPGRID_LAYER_OVERHEAD, METATILE_BEHAVIOR_HOVER);
         if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_WEST_GAP)))
             fdMapGridCopyMetatilesLayered(106, 53, 1, 1, 95, 16);
         if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_NORTH_GAP)))
         {
             fdMapGridCopyMetatilesLayered(109, 51, 3, 1, 95, 10);
-            syFieldMapGridSetMetatileBehavior(
+            scFieldMapGridSetMetatileBehavior(
                 toFIXED(496), toFIXED(160), MAPGRID_LAYER_OVERHEAD, METATILE_BEHAVIOR_HOVER);
         }
     }
@@ -420,7 +420,7 @@ void scJupiterLighthouseLightWestPath(Sint32 mode)
                         actor->y.fixed     -= toFIXED(2);
                     }
                 }
-                syWait(1);
+                sySynch(1);
             }
         }
         i = 0;
@@ -453,7 +453,7 @@ void scJupiterLighthouseLightWestPath(Sint32 mode)
                         actor->y.fixed     += toFIXED(2);
                     }
                 }
-                syWait(1);
+                sySynch(1);
             }
         }
         for (i = 0; i <= 5; i++)
@@ -542,17 +542,17 @@ void   scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
         fdScriptClearFlag(FLAG_EAST_STAKE_SUNK);
         fdScriptWait(10);
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdCameraMoveTo(664, CAMERA_KEEP, 136, 1);
         fdCameraWaitForArrival();
         fdScriptWait(20);
         fdScriptPlaySound(SE_LIGHT_APPEAR);
         fdActorSelectAnimation(actor, 3);
         actor->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
-        syFieldMapGridSetMetatileBehavior(
+        scFieldMapGridSetMetatileBehavior(
             actor->x.fixed, actor->z.fixed, actor->layer, METATILE_BEHAVIOR_WALL);
         fdScriptWait(30);
-        syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+        scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
         fdCameraWaitForArrival();
         fdScriptEnd();
         return;
@@ -575,7 +575,7 @@ void   scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
         fdScriptPlaySound(SE_LIGHT_APPEAR);
         fdActorSelectAnimation(actor, 3);
         actor->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
-        syFieldMapGridSetMetatileBehavior(
+        scFieldMapGridSetMetatileBehavior(
             actor->x.fixed, actor->z.fixed, actor->layer, METATILE_BEHAVIOR_WALL);
     }
     else
@@ -632,7 +632,7 @@ void scJupiterLighthouseRaiseBlocksFromGaps(void)
         return;
     fdCameraMoveTo(592, CAMERA_KEEP, 248, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_EAST_GAP)))
         scJupiterLighthouseThrowOutBlock(
             ACTOR_STRAIGHT_PATH_BLOCK, EAST_GAP_METATILE_X, EAST_GAP_METATILE_Z, -16, 0);
@@ -658,14 +658,14 @@ void scJupiterLighthouseRaiseBlocksFromGaps(void)
     fdScriptClearFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_NORTH_GAP));
     fdScriptClearFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_NORTH_GAP));
     scJupiterLighthouseDrawBlocksInGaps();
-    syWait(2);
+    sySynch(2);
     actor = fdActorGet(ACTOR_STRAIGHT_PATH_BLOCK);
     i     = 0;
     if (actor->y.fixed > actor->groundHeight || actor->velocityY != 0)
     {
         do
         {
-            syWait(1);
+            sySynch(1);
             i++;
             if (i >= BLOCK_LANDING_TICKS)
                 break;
@@ -678,15 +678,15 @@ void scJupiterLighthouseRaiseBlocksFromGaps(void)
     {
         do
         {
-            syWait(1);
+            sySynch(1);
             i++;
             if (i >= BLOCK_LANDING_TICKS)
                 break;
         } while (actor->y.fixed > actor->groundHeight || actor->velocityY != 0);
     }
     actor->motionFlags = 0;
-    syFieldScriptWait(30);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scFieldScriptWait(30);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
 }
 
@@ -703,13 +703,13 @@ void scJupiterLighthouseRaiseThirdBlockFromGap(void)
             ACTOR_THIRD_PATH_BLOCK, THIRD_GAP_METATILE_X, THIRD_GAP_METATILE_Z, 16, 0);
     fdScriptClearFlag(FLAG_THIRD_BLOCK_IN_GAP);
     scJupiterLighthouseLightWestPath(1);
-    syWait(2);
+    sySynch(2);
     actor = fdActorGet(ACTOR_THIRD_PATH_BLOCK);
     for (i = 0; i < BLOCK_LANDING_TICKS; i++)
     {
         if (actor->y.fixed <= actor->groundHeight && actor->velocityY == 0)
             break;
-        syWait(1);
+        sySynch(1);
     }
     actor->motionFlags = 0;
 }
@@ -732,7 +732,7 @@ void scJupiterLighthouseJumpOrPushBlock(void)
     pos[0] = leader->x.fixed;
     pos[1] = leader->y.fixed;
     pos[2] = leader->z.fixed;
-    syFieldVectorAddPolarOffset(16, facing, pos);
+    scFieldVectorAddPolarOffset(16, facing, pos);
     x = FIELD_METATILE(pos[0]);
     z = FIELD_METATILE(pos[2]);
     if (straight->y.fixed == 0 && x == FIELD_METATILE(straight->x.fixed)
@@ -887,7 +887,7 @@ Sint32 scPrepareMap(void)
 
 #include "shared/scene_set_arrival_flags.c"
 
-#include "shared/palette_cycle_set_pauses_in_scripts.h"
+#include "shared/palette_cycle_set_pauses_in_scripts.c"
 
 extern Sint32      PaletteCycleTick;
 
@@ -897,22 +897,18 @@ static inline void scPaletteCycleSetTick(Sint32 value)
     PaletteCycleTick = value;
 }
 
-#include "shared/palette_cycle_step.h"
-
-#include "shared/jupiter_lighthouse_load_palettes.h"
-
-#include "shared/actor_raise_from_metatile.h"
-
-#include "shared/whirlwind_carry_leader.h"
-
-#include "shared/position_flat_distance.h"
+#include "shared/palette_cycle_step.c"
+#include "shared/jupiter_lighthouse_load_palettes.c"
+#include "shared/actor_raise_from_metatile.c"
+#include "shared/whirlwind_carry_leader.c"
+#include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
 // The ROM's callers here are compiled against this form, which returns an Sint32 where the
 // definition returns a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
-#include "shared/whirlwind_update.h"
+#include "shared/whirlwind_update.c"
 
 struct METATILE_TARGET;
 struct METATILE_TARGET_ENTRY;
@@ -938,27 +934,17 @@ void          scFieldEffectSpawn(Sint32                x,
                                  Uint32                flags,
                                  const EFFECT_OPTIONS *options);
 
-#include "shared/whirlwind_spawn.h"
-
-#include "shared/actor_emit_smoke.h"
-
-#include "shared/jupiter_lighthouse_place_raised_actors.h"
-
-#include "shared/actors_set_metatiles_open.h"
-
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
-
-#include "shared/light_sprites_draw.h"
-
-#include "shared/light_sprites_init_a.h"
-
-#include "shared/light_sprites_init_b.h"
-
-#include "shared/light_sprites_init_c.h"
-
-#include "shared/light_sprites_add_counted.h"
+#include "shared/whirlwind_spawn.c"
+#include "shared/actor_emit_smoke.c"
+#include "shared/jupiter_lighthouse_place_raised_actors.c"
+#include "shared/actors_set_metatiles_open.c"
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
+#include "shared/light_sprites_draw.c"
+#include "shared/light_sprites_init_a.c"
+#include "shared/light_sprites_init_b.c"
+#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_add_counted.c"
 
 // Sets the priority the lit actors' sprites are drawn at.
 void scLightSpritesSetPriority(Uint16 value)
@@ -966,29 +952,24 @@ void scLightSpritesSetPriority(Uint16 value)
     LightSpritePriority = value;
 }
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 #define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
-#include "../field/cracked_tile_mask.c"
-
-#include "shared/cracked_tile_find.h"
-
-#include "shared/leader_center_in_metatile.h"
-
-#include "shared/cracked_tile_crack.h"
+#include "shared/cracked_tile_mask.c"
+#include "shared/cracked_tile_find.c"
+#include "shared/leader_center_in_metatile.c"
+#include "shared/cracked_tile_crack.c"
 
 struct METATILE_TARGET_ENTRY;
 
-#include "shared/cracked_tile_fall.h"
-
+#include "shared/cracked_tile_fall.c"
 #include "../field/field_effect_advance_motion.c"
 
 #undef METATILE_PUSH_SLOT_ENTRY
@@ -1001,13 +982,12 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/cracked_tile_drop_in.h"
+#include "shared/cracked_tile_drop_in.c"
 
 void syGameFlagSetByte(Sint32 flag, Sint32 value);
 
-#include "shared/cracked_tile_step.h"
-
-#include "shared/cracked_tile_place_landing.h"
+#include "shared/cracked_tile_step.c"
+#include "shared/cracked_tile_place_landing.c"
 
 // The metatiles of the west hall's path, ending at an x of -1.
 // clang-format off

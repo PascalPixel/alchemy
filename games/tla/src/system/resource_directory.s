@@ -6,17 +6,17 @@
 	.macro resource name, place:req
 	.ifnb \name
 	.global ResourceId\name
-	.equiv ResourceId\name, (. - syResourceDirectoryTable) / 4
+	.equiv ResourceId\name, (. - ResourceDirectoryTable) / 4
 	.endif
 	.4byte \place
 	.endm
 
 @ A map's resource: a row that gives its place the number the map table
-@ (field/map_resources.s) names it by, MapResourcePLACE, counted from the empty
+@ (map/resources.s) names it by, MapResourcePLACE, counted from the empty
 @ map's row.
 	.macro map_resource place:req
 	.global MapResource\place
-	.equiv MapResource\place, (. - syResourceDirectoryTable) / 4 - ResourceIdEmptyMap
+	.equiv MapResource\place, (. - ResourceDirectoryTable) / 4 - ResourceIdEmptyMap
 	.4byte \place
 	.endm
 
@@ -26,16 +26,16 @@
 @ block of that name in system/overlay/overlay.ld.
 	.macro overlay name:req
 	.global OverlayId\name
-	.equiv OverlayId\name, (. - syResourceDirectoryTable) / 4
+	.equiv OverlayId\name, (. - ResourceDirectoryTable) / 4
 	.4byte Overlay\name
 	.endm
 
 	.section .rodata
 	.balign 4
-	.global syResourceDirectoryTable
-syResourceDirectoryTable:
+	.global ResourceDirectoryTable
+ResourceDirectoryTable:
 	resource , RomStart
-	resource , syResourceDirectoryTable
+	resource , ResourceDirectoryTable
 	resource BuildStamp, ResourceBuildStamp
 	resource , StubsField
 	resource , StubsWindow

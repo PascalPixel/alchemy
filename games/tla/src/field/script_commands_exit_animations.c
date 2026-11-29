@@ -13,8 +13,8 @@ Sint32 fdActorGetScreenPos(Sint32 actorId, Sint32 *pos)
 
     if (actor == 0)
         return -1;
-    cameraX = syMapStateView(RamHeapSlots->mapGrid)[0] & FIELD_PIXEL_MASK;
-    cameraZ = syMapStateView(RamHeapSlots->mapGrid)[1] & FIELD_PIXEL_MASK;
+    cameraX = fdMapStateView(RamHeapSlots->mapGrid)[0] & FIELD_PIXEL_MASK;
+    cameraZ = fdMapStateView(RamHeapSlots->mapGrid)[1] & FIELD_PIXEL_MASK;
     x       = actor->x.fixed - cameraX;
     z       = actor->z.fixed - cameraZ - actor->y.fixed;
     *pos++  = x / toFIXED(1);
@@ -49,7 +49,7 @@ void fdStartEncounterTransition(Sint32 unused)
         // On the World Map the flash colours the window palette's black instead, and the screen
         // closes to the centre line in flickers; a field scene closes with
         // WINDOW_TRANSITION_LEADER_INVERSE.
-        syIOWrite16(RGB_WHITE, (Uint16 *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_BLACK));
+        IO_WRITE16(RGB_WHITE, (Uint16 *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_BLACK));
         fdScreenTransitionFinish(SCENE_TRANSITION(TRANSITION_CENTRE_LINE, CENTRE_LINE_FLICKERING),
                                  ENCOUNTER_CLOSE_TICKS);
         state->transitionActive = 0;
@@ -57,14 +57,14 @@ void fdStartEncounterTransition(Sint32 unused)
         for (i = 0; i < ENCOUNTER_FADE_TICKS; i++)
         {
             level = RGB_LEVEL_MAX - 1 - i * ENCOUNTER_FADE_STEP;
-            syIOWrite16(RGB(level, level, level),
-                        (Uint16 *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_BLACK));
+            IO_WRITE16(RGB(level, level, level),
+                       (Uint16 *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_BLACK));
             sySynch(1);
         }
     }
     else
     {
-        syIOWrite16(RGB_WHITE, &PLTT_BACKDROP);
+        IO_WRITE16(RGB_WHITE, &PLTT_BACKDROP);
         fdScreenTransitionFinish(
             SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER_INVERSE),
             ENCOUNTER_CLOSE_TICKS);
@@ -73,7 +73,7 @@ void fdStartEncounterTransition(Sint32 unused)
         for (i = 0; i < ENCOUNTER_FADE_TICKS; i++)
         {
             level = RGB_LEVEL_MAX - 1 - i * ENCOUNTER_FADE_STEP;
-            syIOWrite16(RGB(level, level, level), &PLTT_BACKDROP);
+            IO_WRITE16(RGB(level, level, level), &PLTT_BACKDROP);
             sySynch(1);
         }
     }

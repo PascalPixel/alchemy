@@ -21,19 +21,25 @@ typedef struct METATILE_TARGET_ENTRY
 // A map's watched metatiles and the sprite drawn over the current one.
 typedef struct METATILE_TARGET
 {
-    // the first entry's flag; each later entry takes the next
+    // The first entry's flag; each later entry takes the next.
     Sint16                firstFlag;
     // The first of two flag bytes that keep the leader's metatile, x then z (at flagByte + 8).
     Sint16                flagByte;
-    // the metatile script marking a watched metatile, kind or kind + 1
+    // The metatile script marking a watched metatile, kind or kind + 1.
     Sint16                kind;
-    Sint16                x;               // column of the copied metatile, whose row is z + 1
+    // Column of the copied metatile, whose row is z + 1.
+    Sint16                x;
     Sint16                z;
-    Sint16                count;           // entries in use
-    Sint16                current;         // the entry the leader stands on, or -1
-    Sint16                shown;           // nonzero draws the sprite
-    Sint16                tile;            // resource entry of the sprite's tiles
-    Uint16                unusedAfterTile; // no code names it
+    // Entries in use.
+    Sint16                count;
+    // The entry the leader stands on, or -1.
+    Sint16                current;
+    // Nonzero draws the sprite.
+    Sint16                shown;
+    // Resource entry of the sprite's tiles.
+    Sint16                tile;
+    // No code names it.
+    Uint16                unusedAfterTile;
     // The sprite as syOAMAddSpriteAtDepth takes it: the queue's link, then OAM attributes 0 and 1
     // in one word and attribute 2 in the next.
     unsigned long         oam[3];
@@ -48,7 +54,7 @@ typedef struct METATILE_TARGET
 
 // The map metatile of a 16.16 coordinate with a watched metatile's 64 bit ORed in, as each scene's
 // copy of the cracked tile handler builds its row.
-static inline Sint32 syMetatileTargetMetatileOf(FIXED pos, Sint16 bit)
+static inline Sint32 fdMetatileTargetMetatileOf(FIXED pos, Sint16 bit)
 {
     return FIELD_METATILE(pos) | bit;
 }

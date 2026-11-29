@@ -196,7 +196,7 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-#include "shared/actor_bob.h"
+#include "shared/actor_bob.c"
 
 extern ACTOR_PLACE KibomboMountainsPlacements[];
 extern ACTOR_PLACE KibomboMountainsWaftPlacements[];
@@ -234,7 +234,7 @@ void scKibomboMountainsGrowVine(void)
     fdScriptSetFlag(FLAG_SPROUT_GROWN);
 }
 
-#include "shared/actor_wait_to_land.h"
+#include "shared/actor_wait_to_land.c"
 
 // Nothing visible happens as Felix starts pushing the crate on the ledge above the lower guard's
 // path, metatile (55, 34). The crate's sprite is set to be drawn in front of the guard, so that it
@@ -327,12 +327,12 @@ void          scKibomboMountainsDropOffLedge(Sint32 unused, Sint32 id)
                 syWordsCopy(&saved, guard, sizeof(saved));
                 fdActorResetTargetsAndVelocity(ACTOR_LOWER_GUARD);
                 scFieldActorJump(ACTOR_LOWER_GUARD, 4, 0);
-                syFieldScriptWait(30);
+                scFieldScriptWait(30);
                 fdActorShowEmote(ACTOR_LOWER_GUARD, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
                 fdActorFaceActor(ACTOR_LOWER_GUARD, ACTOR_GUARD_CRATE, 0);
-                syFieldScriptWait(60);
+                scFieldScriptWait(60);
                 fdActorSetAnimationAndWait(ACTOR_LOWER_GUARD, ANIM_SHAKE_HEAD);
-                syFieldScriptWait(20);
+                scFieldScriptWait(20);
                 syWordsCopy(guard, &saved, sizeof(saved));
                 fdMapGridCopyMetatileAttributes(53, 35, 1, 1, 53, 36);
                 fdScriptSetFlag(FLAG_GUARD_CRATE_DROPPED);
@@ -347,7 +347,7 @@ void          scKibomboMountainsDropOffLedge(Sint32 unused, Sint32 id)
 void scKibomboMountainsTremorDropsBone(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetDestination(ACTOR_BONE, 764, 384);
     fdActorMoveToAndWait(ACTOR_BONE_CRATE, 746, 380);
     fdActorGet(ACTOR_BONE)->velocityY = toFIXED(4);
@@ -614,8 +614,8 @@ Sint32 scPrepareMap(void)
 void scKibomboMountainsGuardsReport(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId(MsgKibomboMountainsIsWayClear);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId(MsgKibomboMountainsIsWayClear);
     fdActorSetPos(ACTOR_WARRIOR_E, 312, 304);
     // "Is the way clear?"
     fdScriptShowMessage(ACTOR_WARRIOR_E, 0);
@@ -654,11 +654,11 @@ void scKibomboMountainsGuardsReport(void)
     // "Keep a good watch. Do not permit anyone to pass."
     fdScriptShowMessage(ACTOR_SECOND_GUARD, 0);
     scFieldActorWatchAndSetScript(ACTOR_SECOND_GUARD, MainRoutineStateWork.leaderActorId);
-    syWait(30);
+    sySynch(30);
     // "If anyone interrupts Akafubu's ceremony, he will hold you responsible..."
     fdScriptShowMessage(ACTOR_SECOND_GUARD, 0);
     fdActorRunRepeatedMotion(ACTOR_SECOND_GUARD, 2);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorSetPos(ACTOR_WARRIOR_E, 0, 0);
     fdActorSetScript(ACTOR_SECOND_GUARD, KibomboMountainsSecondGuardPaceScript);
     fdScriptEnd();
@@ -684,7 +684,7 @@ void scKibomboMountainsGuardsTurnPartyBack(void)
     Sint32 leader = MainRoutineStateWork.leaderActorId;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetPos(ACTOR_WARRIOR_A, 248, 472);
     fdActorSetPos(ACTOR_WARRIOR_B, 264, 472);
     fdActorSetPos(ACTOR_WARRIOR_C, 235, 483);
@@ -700,15 +700,15 @@ void scKibomboMountainsGuardsTurnPartyBack(void)
     scKibomboMountainsWalkSlowly(ACTOR_WARRIOR_F);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetMessageId(MsgKibomboMountainsHereIntruderIsHere);
+    scFieldScriptSetMessageId(MsgKibomboMountainsHereIntruderIsHere);
     fdActorShowEmote(ACTOR_WARRIOR_E, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "Here! The intruder is here!"
     fdScriptShowMessage(ACTOR_WARRIOR_E, 0);
     fdActorFaceActor(ACTOR_WARRIOR_E, ACTOR_WARRIOR_C, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_WARRIOR_C, ANIM_NOD);
     fdActorFaceActor(ACTOR_WARRIOR_E, leader, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_WARRIOR_E, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Kibombo does not permit visitors!"
     fdScriptShowMessage(ACTOR_WARRIOR_E, 0);
@@ -720,26 +720,26 @@ void scKibomboMountainsGuardsTurnPartyBack(void)
     // "Guard! Get him out of here!"
     fdScriptShowMessage(ACTOR_WARRIOR_C, 0);
     fdActorWalkTo(ACTOR_WARRIOR_A, 248, 536);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorWalkTo(ACTOR_WARRIOR_B, 264, 536);
     scFieldActorWatchAndSetScript(ACTOR_WARRIOR_C, leader);
     scFieldActorWatchAndSetScript(ACTOR_WARRIOR_D, leader);
     scFieldActorWatchAndSetScript(ACTOR_WARRIOR_E, leader);
     scFieldActorWatchAndSetScript(ACTOR_WARRIOR_F, leader);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     fdActorGet(leader)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(leader, 256, 552);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(leader)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorSetAnimation(ACTOR_WARRIOR_A, ANIM_STAND);
     fdActorSetAnimation(ACTOR_WARRIOR_B, ANIM_STAND);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_WARRIOR_A, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(3);
+    scFieldScriptWait(3);
     fdActorSetAnimationAndWait(ACTOR_WARRIOR_B, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkTo(ACTOR_WARRIOR_A, 248, 488);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     fdActorWalkToAndWait(ACTOR_WARRIOR_B, 264, 488);
     fdActorWalkTo(ACTOR_WARRIOR_A, 248, 440);
     fdActorWalkTo(ACTOR_WARRIOR_B, 264, 440);
@@ -778,16 +778,16 @@ void scKibomboMountainsGuardSpotsParty(Sint32 id)
     Sint32 leader = MainRoutineStateWork.leaderActorId;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorResetTargetsAndVelocity(id);
     fdActorShowEmote(id, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceActor(id, leader, 20);
-    syFieldScriptSetMessageId(MsgKibomboMountainsGuardsIntruder);
+    scFieldScriptSetMessageId(MsgKibomboMountainsGuardsIntruder);
     // "Guards! An intruder!"
     fdScriptShowMessage(id, 0);
     fdActorSetAttachedEffect(leader, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimation(id, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Someone is trying to pass! To arms, Kibombo warriors! To arms!"
     fdScriptShowMessage(id, 0);
     fdActorSetAttachedEffect(leader, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
@@ -803,16 +803,16 @@ void scKibomboMountainsDogSpotsParty(Sint32 id)
     Sint32 leader = MainRoutineStateWork.leaderActorId;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scFieldActorStop(id);
     fdActorShowEmote(id, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorFaceActor(id, leader, 20);
-    syFieldScriptSetMessageId(MsgKibomboMountainsGrrrrrRrrruffRrufff);
+    scFieldScriptSetMessageId(MsgKibomboMountainsGrrrrrRrrruffRrufff);
     // "Grrrrr! Rrrruff! Rrufff!"
     fdScriptShowMessage(id, 0);
     fdActorSetAttachedEffect(leader, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimation(id, 4);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "An intruder! Repel the intruder immediately!"
     fdScriptShowMessage(ACTOR_UPPER_GUARD, 0);
     fdActorSetAttachedEffect(leader, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);

@@ -19,8 +19,8 @@ void fdGroundParticlesUpdate(void)
 {
     MAP_STATE        *map      = RamHeapSlots->mapGrid;
     WEATHER_STATE    *state    = RamHeapSlots->weather;
-    Sint32            originX  = syMapStateView(map)[0];
-    Sint32            originZ  = syMapStateView(map)[1];
+    Sint32            originX  = fdMapStateView(map)[0];
+    Sint32            originZ  = fdMapStateView(map)[1];
     WEATHER_PARTICLE *particle = state->particles;
     Uint32            i;
 
@@ -71,9 +71,9 @@ void fdWeatherUpdateRain(void)
 {
     MAP_STATE        *map      = RamHeapSlots->mapGrid;
     WEATHER_STATE    *state    = RamHeapSlots->weather;
-    Sint32            originX  = syMapStateView(map)[0];
+    Sint32            originX  = fdMapStateView(map)[0];
     WEATHER_PARTICLE *particle = state->particles;
-    Sint32            originZ  = syMapStateView(map)[1];
+    Sint32            originZ  = fdMapStateView(map)[1];
     Uint32            i;
 
     for (i = 0; i < WEATHER_PARTICLE_COUNT; i++, particle++)

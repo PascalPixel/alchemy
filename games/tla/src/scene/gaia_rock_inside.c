@@ -1,6 +1,6 @@
 // Gaia Rock's inside, under the great rock near Izumo where the Serpent lives, in five scenes of
 // one overlay.
-//
+
 // The cave mouth on the first cliffs (gaia_rock.c) opens onto the first altar's room
 // (SceneIdGaiaRockInsideFirstAltar), where two great red faces on the north wall stand in two
 // doorways, one either side of an altar. The Dancing Idol, found on the altar on top of the rock,
@@ -8,7 +8,7 @@
 // ways open: through the west and east doorways to the room of leafy platforms
 // (SceneIdGaiaRockInsidePlatforms), and a third, past two stumps Felix Moves out of the way, to the
 // maze.
-//
+
 // Cyclone on the bushes of the platforms' room sets its leafy platforms swaying
 // (scGaiaRockInsideCycloneStartsPlatforms), and they carry the party on to the twin altars' room
 // (SceneIdGaiaRockInsideTwinAltars) and the altar room above it (SceneIdGaiaRockInsideAltar). There
@@ -18,7 +18,7 @@
 // makes the face over each of three altars slide aside, and Cyclone clears the bushes under the
 // fourth beam in the twin altars' room. While the Serpent lives, the game shows each new beam
 // falling into the lair.
-//
+
 // The maze (SceneIdGaiaRockInsideMaze by entrances 1 to 4) is fourteen rooms alike, a crossroads
 // with a little plant in the middle that Growth turns into an arrow pointing the way on. Beyond it
 // is the Serpent's lair (the same scene by entrances 9 to 20), where Susa feeds the Serpent casks
@@ -27,7 +27,6 @@
 // rises from the floor that teaches Felix Sand (scGaiaRockInsideReadSandTablet). With Sand he
 // passes the stone Serpent to the Cloud Brand behind it (scGaiaRockInsideFindCloudBrand).
 
-#include "scene/script_layer.h"
 #include "macros.h"
 #include "item_ids.h"
 #include "field/field_mode.h"
@@ -37,20 +36,17 @@
 #include "edition.h"
 #include "scene/scene.h"
 #include "field/call.h"
-#include "shared/gaia_rock.h"
+#include "scene/gaia_rock.h"
 #include "field/actor_script.h"
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_actor.h"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // The four beams of sunlight that reach the Serpent's lair. Three are set once the face over the
 // altar room's altar, the west altar or the east altar has slid aside, the fourth once Cyclone has
@@ -66,12 +62,16 @@
 #define FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW FLAG_AREA_TEMP_08
 #define FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW FLAG_AREA_TEMP_09
 #define FLAG_BUSHES_SUNBEAM_TO_SHOW     FLAG_AREA_TEMP_0A
-#define FLAG_SUSA_ATTACKED_SERPENT      0x9ac // "At last... The serpent has finally had its fill."
-#define FLAG_MET_SUSA                   0x9de // "Who are you? How did you get here?"
-#define FLAG_LEARNED_SAND               0x9ba // Felix touched the slate and learned Sand
-// the slate rose from the lair's floor
+// "At last... The serpent has finally had its fill."
+#define FLAG_SUSA_ATTACKED_SERPENT      0x9ac
+// "Who are you? How did you get here?"
+#define FLAG_MET_SUSA                   0x9de
+// Felix touched the slate and learned Sand.
+#define FLAG_LEARNED_SAND               0x9ba
+// The slate rose from the lair's floor.
 #define FLAG_SAND_TABLET_RAISED         0x9ee
-#define FLAG_ALTAR_FELL                 0x9c4 // Cyclone tore the cobweb holding it up
+// Cyclone tore the cobweb holding it up.
+#define FLAG_ALTAR_FELL                 0x9c4
 #define FLAG_FIRST_ALTAR_FACES_MOVED    0xa62
 #define FLAG_PLATFORMS_SWAYING          0xa63
 // The three stone heads that burst out of the altar room's wall of handholds under Felix; each
@@ -420,7 +420,7 @@ void scGaiaRockInsideJumpDownCobwebPit(void)
     scGaiaRockInsideJumpDownLedge(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, 0x800);
     fdScriptPlaySound(SE_FALL);
     fdScriptSetFlag(FLAG_ARRIVE_FALLING);
-    syFieldScriptSetExitRequest(
+    scFieldScriptSetExitRequest(
         GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_B);
 }
 
@@ -442,10 +442,10 @@ void scGaiaRockInsideRaiseDust(void)
     EFFECT_OPTIONS options;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     actor->y.fixed             = toFIXED(130);
     actor->gravity             = toFIXED(1) / 2;
     actor->bounce              = 0;
@@ -455,7 +455,7 @@ void scGaiaRockInsideRaiseDust(void)
     fdScriptWaitTransitionTicks();
     fdScriptPlaySound(SE_DUST_PUFF);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syFieldScriptWait(24);
+    scFieldScriptWait(24);
     options.palette     = SPRITE_COLOR_WHITE;
     options.update      = fdEffectAdvanceMotion;
     options.startScaleX = toFIXED(16) / 25;
@@ -470,7 +470,7 @@ void scGaiaRockInsideRaiseDust(void)
         cosine       = syCos(angle);
         velocity[0]  = cosine;
         velocity[1]  = 0;
-        velocity[2]  = syMathSin(angle);
+        velocity[2]  = sySin(angle);
         velocity[0] += velocity[0] >> 1;
         velocity[0] += (syRandomBelow(toFIXED(3) / 4)) - toFIXED(3) / 8;
         velocity[2] += (syRandomBelow(toFIXED(3) / 8)) - toFIXED(3) / 16;
@@ -489,12 +489,12 @@ void scGaiaRockInsideRaiseDust(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SIT);
     fdMapGridSetShake(5, 5, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     actor->gravity = toFIXED(1);
     actor->bounce  = toFIXED(1) / 4;
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
@@ -632,8 +632,7 @@ Sint32 scGaiaRockInsideCaskEmpties(void)
     return 0;
 }
 
-#include "../field/field_effect_advance_motion_priority.c"
-
+#include "shared/field_effect_advance_motion_priority.c"
 #include "text/msg_ids.h"
 
 // The tossed cask bursts in four puffs of dust.
@@ -658,7 +657,7 @@ Sint32 scGaiaRockInsideCaskBursts(void)
                 fdActorStartScript(dust, GaiaRockInsideBurstScript);
                 ((FIELD_SPR *)dust->sprite)->priority = 1;
                 dust->bounce                          = syCos(syRandomBelow(8) << 14) >> 1;
-                dust->sceneWord                       = syMathSin(syRandomBelow(8) << 14) >> 1;
+                dust->sceneWord                       = sySin(syRandomBelow(8) << 14) >> 1;
                 dust->gravity                         = 0;
                 dust->timer                           = syRandomBelow(512) - 256;
                 dust->speedLimit                      = 0;
@@ -821,7 +820,7 @@ void scGaiaRockInsidePlantPointsTheWay(Sint32 unused, Uint32 id)
     actor->collisionFlags = 1;
     fdScriptSetFlag(FLAG_MAZE_PLANT_POINTED(*state));
     fdScriptSetFlag(FLAG_PLANT_POINTING);
-    syWait(20);
+    sySynch(20);
 }
 
 // Felix casts Cyclone on the cross of five bushes south-east of the east face in the twin altars'
@@ -833,12 +832,12 @@ void scGaiaRockInsideCycloneClearsTwinAltarsBushes(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
-    syFieldCycloneCopyTouchedMetatiles(37, 26, 0, 3, 3, 61, 0);
-    if (syFieldMapGridGetMetatileBehaviorAt(2, toFIXED(608), toFIXED(400)) == 0)
+    scFieldCycloneCopyTouchedMetatiles(37, 26, 0, 3, 3, 61, 0);
+    if (scFieldMapGridGetMetatileBehaviorAt(2, toFIXED(608), toFIXED(400)) == 0)
     {
         fdMapGridCopyMetatileAttributes(36, 23, 1, 1, 38, 25);
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         if (FIELD_METATILE(leader->x.fixed) == 38 && FIELD_METATILE(leader->z.fixed) == 25)
         {
             fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
@@ -850,9 +849,9 @@ void scGaiaRockInsideCycloneClearsTwinAltarsBushes(void)
         if (!fdScriptGetFlag(FLAG_SERPENT_SLAIN))
         {
             fdScriptSetFlag(FLAG_BUSHES_SUNBEAM_TO_SHOW);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdActorTableSnapshot();
-            syFieldScriptSetExitRequest(GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_MAZE);
+            scFieldScriptSetExitRequest(GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_MAZE);
         }
         else
         {
@@ -878,7 +877,7 @@ static __inline__ void scGaiaRockInsideMadPlantLeaps(Sint32 sprite, Sint32 x, Si
 // start to sway, which carry the party across.
 void scGaiaRockInsideCycloneStartsPlatforms(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(16, 25, 0, 5, 5, 40, 8);
+    scFieldCycloneCopyTouchedMetatiles(16, 25, 0, 5, 5, 40, 8);
     if (scGameFlagTest(FLAG_PLATFORMS_SWAYING) == 0)
     {
         fdScriptSetFlag(FLAG_PLATFORMS_SWAYING);
@@ -891,7 +890,7 @@ void scGaiaRockInsideCycloneStartsPlatforms(void)
 // there leaps out at him and a battle starts that the party cannot run from.
 void scGaiaRockInsideCycloneMadPlant(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(18, 17, 0, 3, 3, 31, 0);
+    scFieldCycloneCopyTouchedMetatiles(18, 17, 0, 3, 3, 31, 0);
     if (fdScriptGetFlag(FLAG_MAD_PLANT(2)) == 0)
     {
         scGaiaRockInsideMadPlantLeaps(SPRITE_MAD_PLANT, 328, 344);
@@ -905,7 +904,7 @@ void scGaiaRockInsideCycloneMadPlant(void)
 // 24) to (22, 26), and they blow away, leaving the altar clear.
 void scGaiaRockInsideCycloneClearsAltarBushes(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(19, 24, 0, 4, 3, 31, 4);
+    scFieldCycloneCopyTouchedMetatiles(19, 24, 0, 4, 3, 31, 4);
 }
 
 // Felix casts Cyclone on the Mad Plant's bushes, north-west of the altar in the altar room, away
@@ -913,7 +912,7 @@ void scGaiaRockInsideCycloneClearsAltarBushes(void)
 // Mad Plant leaps out (scGaiaRockInsideCycloneMadPlant).
 void scGaiaRockInsideCycloneClearsMadPlantBushes(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(18, 17, 0, 3, 3, 31, 0);
+    scFieldCycloneCopyTouchedMetatiles(18, 17, 0, 3, 3, 31, 0);
 }
 
 extern METATILE_POINT GaiaRockInsideCobwebMetatiles[12];
@@ -931,8 +930,7 @@ void                  scGaiaRockInsideCycloneClearsCobweb(void)
     Sint32 height = 8;
     Sint32 srcX   = 117;
     Sint32 srcY   = 20;
-
-    fdCycloneCopyTouchedMetatiles(104, srcY, 1, height, height, srcX, srcY);
+    scFieldCycloneCopyTouchedMetatiles(104, srcY, 1, height, height, srcX, srcY);
     if (syGameFlagGet(FLAG_ALTAR_FELL))
         return;
     count = 0;
@@ -950,7 +948,7 @@ void                  scGaiaRockInsideCycloneClearsCobweb(void)
     altar  = fdActorGet(ACTOR_FALLING_ALTAR);
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (FIELD_HALF_METATILE(leader->z.fixed) > 53 && FIELD_HALF_METATILE(leader->x.fixed) > 83
         && FIELD_HALF_METATILE(leader->x.fixed) <= 91)
     {
@@ -959,13 +957,13 @@ void                  scGaiaRockInsideCycloneClearsCobweb(void)
         fdActorSetScript(MainRoutineStateWork.leaderActorId, GaiaRockInsideLeaderStepsBackScript);
     }
     fdActorSetScript(ACTOR_FALLING_ALTAR, GaiaRockInsideAltarShakesScript);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdActorSetScript(ACTOR_FALLING_ALTAR, GaiaRockInsideAltarDropsScript);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdMapGridCopyMetatilesLayered(117, 20, 7, 8, 104, 20);
     fdMapGridCopyMetatilesLayered(111, 12, 1, 6, 111, 20);
     fdMapGridCopyMetatileAttributes(49, 84, 8, 8, 40, 84);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorCreateSilhouette(toFIXED(700), 0, toFIXED(468), SPRITE_CRATE);
     fdActorCreateSilhouette(toFIXED(700), 0, toFIXED(490), SPRITE_CRATE);
     fdActorCreateSilhouette(toFIXED(724), 0, toFIXED(468), SPRITE_CRATE);
@@ -973,11 +971,11 @@ void                  scGaiaRockInsideCycloneClearsCobweb(void)
     fdScriptPlaySound(SE_DUST_PUFF);
     altar->motionFlags                     = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     ((FIELD_SPR *)altar->sprite)->priority = 3;
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetPos(ACTOR_FALLING_ALTAR, 0, 0);
     fdActorTableSnapshot();
     fdScriptSetFlag(FLAG_ALTAR_FELL);
-    syFieldScriptSetExitRequest(GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_B);
+    scFieldScriptSetExitRequest(GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_B);
 }
 
 // Felix stands in the way of Susa or the cask he is pushing in the lair for half a second, and Susa
@@ -985,8 +983,8 @@ void                  scGaiaRockInsideCycloneClearsCobweb(void)
 void scGaiaRockInsideSusaSaysMoveAside(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideMoveOutOfTheWay);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideMoveOutOfTheWay);
     // "Move out of the way there."
     fdScriptShowMessage(ACTOR_SUSA, 0);
     fdScriptEnd();
@@ -1064,9 +1062,9 @@ void scGaiaRockInsideMeetSusa(void)
     ACTOR *actor = fdActorGet(ACTOR_CASK);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideWhoAreYouHowDid);
-    syScriptCameraFollowActor(ACTOR_SUSA, 1);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideWhoAreYouHowDid);
+    scScriptCameraFollowActor(ACTOR_SUSA, 1);
     if (actor->script == GaiaRockInsideCaskEmptiesScript
         || actor->script == GaiaRockInsideCaskPushedScript)
         scFieldActorWaitForScriptEndById(ACTOR_CASK);
@@ -1074,29 +1072,29 @@ void scGaiaRockInsideMeetSusa(void)
     fdActorSetAnimation(ACTOR_SUSA, ANIM_STAND);
     fdActorFaceActor(ACTOR_SUSA, MainRoutineStateWork.leaderActorId, 0);
     fdActorShowEmote(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Who are you? How did you get here?"
     fdScriptShowMessage(ACTOR_SUSA, 0);
     fdActorWalkTo(ACTOR_SUSA, 496, 456);
     scFieldActorWaitForMoveById(ACTOR_SUSA);
     fdActorFaceDirection(ACTOR_SUSA, FACING_EAST_SOUTHEAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Only Uzume, Kushinada, and I possess the ability to come here."
     fdScriptShowMessage(ACTOR_SUSA, 0);
     fdActorShowEmote(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
-    syFieldScriptWait(45);
+    scFieldScriptWait(45);
     // "Never mind. I don't have time to talk. I have my hands full getting..."
     fdScriptShowMessage(ACTOR_SUSA, 0);
     fdActorFaceDirection(ACTOR_SUSA, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraMoveTo(488, CAMERA_KEEP, 392, 1);
     fdCameraWaitForArrival();
     // "Once it's groggy, that's when I'll strike..."
     fdScriptShowMessage(ACTOR_SUSA, 0);
-    syScriptCameraFollowActor(ACTOR_SUSA, 1);
+    scScriptCameraFollowActor(ACTOR_SUSA, 1);
     fdCameraWaitForArrival();
     fdActorFaceDirection(ACTOR_SUSA, FACING_EAST_SOUTHEAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If you understand, then get out of my way. Stand over there."
     fdScriptShowMessage(ACTOR_SUSA, 0);
     fdActorSetAnimationAndWait(ACTOR_SUSA, ANIM_NOD);
@@ -1124,16 +1122,16 @@ void scGaiaRockInsideTalkToSusa(void)
     if (fdActorGet(ACTOR_SUSA)->refused > 2)
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (fdScriptGetFlag(FLAG_SUSA_ATTACKED_SERPENT))
     {
         if (fdScriptGetFlag(FLAG_ALTAR_ROOM_SUNBEAM) || fdScriptGetFlag(FLAG_WEST_ALTAR_SUNBEAM)
             || fdScriptGetFlag(FLAG_EAST_ALTAR_SUNBEAM) || fdScriptGetFlag(FLAG_BUSHES_SUNBEAM))
             // "I'm done for... That dragon has finished me off..."
-            syFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideImDoneForThatDragon);
+            scFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideImDoneForThatDragon);
         else
             // "The serpent is still too strong. If only there were a way to weaken it further..."
-            syFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideTheSerpentIsStillToo);
+            scFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideTheSerpentIsStillToo);
         fdScriptShowMessage(ACTOR_SUSA, 0);
     }
     else
@@ -1141,13 +1139,13 @@ void scGaiaRockInsideTalkToSusa(void)
         if (fdActorGet(ACTOR_CASK)->script == GaiaRockInsideCaskEmptiesScript)
             scFieldActorWaitForScriptEndById(ACTOR_CASK);
         scGaiaRockInsideSaveSusa();
-        syFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideIfYouUnderstandThenGet);
+        scFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideIfYouUnderstandThenGet);
         fdActorFaceActor(ACTOR_SUSA, MainRoutineStateWork.leaderActorId, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "If you understand, then get out of my way. Stand over there."
         fdScriptShowMessage(ACTOR_SUSA, 0);
         fdActorSetAnimationAndWait(ACTOR_SUSA, ANIM_NOD);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         scGaiaRockInsideRestoreSusa();
     }
     fdScriptEnd();
@@ -1162,11 +1160,11 @@ void scGaiaRockInsideReadSusasMind(void)
     Sint32 holder;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    holder = syFieldPartyInventoryFindMember(ITEM_DANCING_IDOL);
+    scFieldScriptEndLastingPsynergy(0);
+    holder = scFieldPartyInventoryFindMember(ITEM_DANCING_IDOL);
     if (holder != -1)
     {
-        syFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideWhoDoTheyThinkThey);
+        scFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideWhoDoTheyThinkThey);
         // "Who do they think they are? I'm the only one who can save Kushinada."
         fdScriptShowMessage(ACTOR_SUSA, 0);
     }
@@ -1178,7 +1176,7 @@ void scGaiaRockInsideReadSusasMind(void)
             scFieldActorWaitForScriptEndById(ACTOR_CASK);
         }
         scGaiaRockInsideSaveSusa();
-        syFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideHowManyCasksDoesIt);
+        scFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideHowManyCasksDoesIt);
         // "How many casks does it take to weaken this stupid serpent?"
         fdScriptShowMessage(ACTOR_SUSA, 0);
         scGaiaRockInsideRestoreSusa();
@@ -1188,16 +1186,13 @@ void scGaiaRockInsideReadSusasMind(void)
 
 extern Uint32 OrbitSparkScript[];
 
-#include "shared/orbit_spark_spawn.h"
-
-#include "shared/orbiter_spiral.h"
+#include "shared/orbit_spark_spawn.c"
+#include "shared/orbiter_spiral.c"
 
 // Moves around in a circle.
-#include "shared/orbit_update.h"
-
-#include "shared/actor_aim_at_watched.h"
-
-#include "shared/actor_step_to_watched.h"
+#include "shared/orbit_update.c"
+#include "shared/actor_aim_at_watched.c"
+#include "shared/actor_step_to_watched.c"
 
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
@@ -1208,7 +1203,7 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/actor_emit_sparkles.h"
+#include "shared/actor_emit_sparkles.c"
 
 extern Uint32 LessonTabletRiseScript[];
 extern Uint32 GaiaRockInsideRisingSparkScript[];
@@ -1295,7 +1290,7 @@ void          scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
-        syFieldVectorAddPolarOffsetFX(spark->sceneWord, *angle, &spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(spark->sceneWord, *angle, &spark->x.fixed);
         fdActorStartScript(spark, GaiaRockInsideCirclingSparkScript);
         if (i == 3)
         {
@@ -1363,7 +1358,7 @@ void scGaiaRockInsideReadSandTablet(void)
     Sint32 msg;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     msg = (Sint32)MsgGaiaRockInsideSearchedTheSlateThereIs;
     ((Sint32 (*)())mnFieldMessageShow)(msg, 1);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -1379,25 +1374,25 @@ void scGaiaRockInsideReadSandTablet(void)
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
-    syFieldScriptSetMessageId(msg + 1);
+    scFieldScriptSetMessageId(msg + 1);
     // "Wielder of Earth's might... That'd be you, Felix. Touch it. Go on..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_WEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 466, 342);
     scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
     mnMessageShowCentered(msg + 2, 1);
     fdMapGridSetShake(5, 7, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     fdBlendScriptSuspend();
     syIORead16(&REG_BLDALPHA, &level);
     level &= BLEND_ALPHA_TOP_MASK;
@@ -1405,7 +1400,7 @@ void scGaiaRockInsideReadSandTablet(void)
     {
         REG_BLDALPHA = level | BLEND_ALPHA(0, 16);
         level--;
-        syWait(1);
+        sySynch(1);
     }
     REG_DISPCNT &= ~DISPCNT_BG1_ON;
     scGaiaRockInsideFelixLearnsSand(ACTOR_SAND_TABLET, ACTOR_FELIX);
@@ -1416,7 +1411,7 @@ void scGaiaRockInsideReadSandTablet(void)
     {
         REG_BLDALPHA = level | BLEND_ALPHA(0, 16);
         level++;
-        syWait(1);
+        sySynch(1);
     }
     fdBlendScriptResume();
     fdActorSetPos(ACTOR_SAND_TABLET, 0, 0);
@@ -1432,7 +1427,7 @@ void scGaiaRockInsideReadSandTablet(void)
     }
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdScriptEnd();
 }
 
@@ -1487,7 +1482,7 @@ void scGaiaRockInsideRingOfDust(void)
 
             velocity[0]   = syCos(angle);
             velocity[1]   = 0;
-            velocity[2]   = syMathSin(angle);
+            velocity[2]   = sySin(angle);
             velocity[0]  += velocity[0] / 3;
             scFieldEffectSpawn(toFIXED(464),
                                toFIXED(-32),
@@ -1527,7 +1522,7 @@ void scGaiaRockInsideRaiseSandTablet(void)
     tablet = fdActorGet(ACTOR_SAND_TABLET);
     syIORead16(&REG_BLDALPHA, &level);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdMapGridSetShake(10, 10, 1);
     fdScriptPlaySound(SE_TREMOR);
     fdBlendScriptSuspend();
@@ -1536,10 +1531,10 @@ void scGaiaRockInsideRaiseSandTablet(void)
     {
         REG_BLDALPHA = level | BLEND_ALPHA(0, 16);
         level--;
-        syWait(1);
+        sySynch(1);
     }
     REG_DISPCNT &= ~DISPCNT_BG1_ON;
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     actor = fdActorCreateSilhouette(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
     fdActorSetPos(ACTOR_SAND_TABLET, 464, 348);
     scGaiaRockInsideRingOfDust();
@@ -1548,16 +1543,16 @@ void scGaiaRockInsideRaiseSandTablet(void)
         if (i == TABLET_RISE_PIXELS / 2)
             scGaiaRockInsideRingOfDust();
         tablet->z.fixed -= toFIXED(1);
-        syFieldScriptWait(2);
+        scFieldScriptWait(2);
     }
     fdScriptSetFlag(FLAG_SAND_TABLET_RAISED);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     actor->x.fixed = 0;
     actor->z.fixed = 0;
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorRelease(actor);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     REG_DISPCNT  |= DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON;
     REG_BLDALPHA  = level | BLEND_ALPHA(0, 16);
     REG_BLDCNT    = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
@@ -1565,7 +1560,7 @@ void scGaiaRockInsideRaiseSandTablet(void)
     {
         REG_BLDALPHA = level | BLEND_ALPHA(0, 16);
         level++;
-        syWait(1);
+        sySynch(1);
     }
     fdBlendScriptResume();
     fdScriptEnd();
@@ -1598,8 +1593,8 @@ void scGaiaRockInsideChallengeSerpent(void)
             altarRoomBeam + westAltarBeam + eastAltarBeam + fdScriptGetFlag(FLAG_BUSHES_SUNBEAM);
         SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
         scene = SCENE_GAIA_ROCK_INSIDE_MAZE;
-        syFieldScriptSetAfterBattleDestination(scene, ENTRANCE_SERPENT_BEATEN);
-        if (syFieldPartyInventoryFindMember(ITEM_DANCING_IDOL) != -1)
+        scFieldScriptSetAfterBattleDestination(scene, ENTRANCE_SERPENT_BEATEN);
+        if (scFieldPartyInventoryFindMember(ITEM_DANCING_IDOL) != -1)
         {
             if (count == 0)
                 fdScriptSetDefeatDestination(scene, ENTRANCE_BEATEN_HOLDING_IDOL);
@@ -1651,7 +1646,7 @@ void scGaiaRockInsideCheckAltar(void)
     Sint32       owner;
 
     mnMessageShowCentered(msg, 1);
-    owner = syFieldPartyInventoryFindMember(ITEM_DANCING_IDOL);
+    owner = scFieldPartyInventoryFindMember(ITEM_DANCING_IDOL);
     next  = msg + 2;
     if (owner != -1)
     {
@@ -1692,7 +1687,7 @@ void scGaiaRockInsidePlaceDollOnFirstAltar(void)
     Sint32              i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     // "Felix placed a doll on the altar."
     mnMessageShowCentered((Sint32)&MsgGaiaRockInsidePlacedADollOnThe, 1);
     fdScriptPlaySound(SE_DOLL_PLACED);
@@ -1703,19 +1698,19 @@ void scGaiaRockInsidePlaceDollOnFirstAltar(void)
     fdActorSetDestination(ACTOR_FIRST_ALTAR_DOLL, 496, 712);
     doll->velocityY = toFIXED(6);
     scFieldActorWaitForMoveById(ACTOR_FIRST_ALTAR_DOLL);
-    syFieldScriptWait(45);
+    scFieldScriptWait(45);
     fdActorFaceActor(ACTOR_FIRST_ALTAR_WEST_FACE, *leaderId, 0);
     fdActorFaceActor(ACTOR_FIRST_ALTAR_EAST_FACE, *leaderId, 0);
     fdScriptPlaySound(SE_STATUE_STIRS);
     fdActorSetAnimation(ACTOR_FIRST_ALTAR_WEST_FACE, 5);
     fdActorSetAnimation(ACTOR_FIRST_ALTAR_EAST_FACE, 5);
-    syWait(30);
+    sySynch(30);
     fdActorSetAnimation(ACTOR_FIRST_ALTAR_WEST_FACE, 2);
     fdActorSetAnimation(ACTOR_FIRST_ALTAR_EAST_FACE, 2);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_FIRST_ALTAR_WEST_FACE, 3);
     fdActorSetAnimation(ACTOR_FIRST_ALTAR_EAST_FACE, 3);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdScriptPlaySound(SE_TABLET_RISE_HIGH);
     if (!fdScriptGetFlag(FLAG_FIRST_ALTAR_FACES_MOVED))
     {
@@ -1723,7 +1718,7 @@ void scGaiaRockInsidePlaceDollOnFirstAltar(void)
         {
             westFace->velocityY = syRandom();
             eastFace->velocityY = syRandom();
-            syWait(1);
+            sySynch(1);
         }
         fdActorSetSpeedAndAcceleration(ACTOR_FIRST_ALTAR_WEST_FACE, 0.25, 0.05);
         fdActorSetSpeedAndAcceleration(ACTOR_FIRST_ALTAR_EAST_FACE, 0.25, 0.05);
@@ -1733,13 +1728,13 @@ void scGaiaRockInsidePlaceDollOnFirstAltar(void)
         {
             westFace->velocityY = syRandom();
             eastFace->velocityY = syRandom();
-            syWait(1);
+            sySynch(1);
         }
         for (i = 0; i < FACE_SETTLE_TICKS; i++)
         {
             westFace->velocityY = syRandom();
             eastFace->velocityY = syRandom();
-            syWait(1);
+            sySynch(1);
         }
         fdMapGridCopyMetatiles(119, 31, 1, 2, 89, 40);
         fdMapGridCopyMetatiles(119, 31, 1, 2, 100, 40);
@@ -1751,13 +1746,13 @@ void scGaiaRockInsidePlaceDollOnFirstAltar(void)
         {
             westFace->velocityY = syRandom();
             eastFace->velocityY = syRandom();
-            syWait(1);
+            sySynch(1);
         }
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
     }
     fdActorSetAnimation(ACTOR_FIRST_ALTAR_WEST_FACE, 4);
     fdActorSetAnimation(ACTOR_FIRST_ALTAR_EAST_FACE, 4);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     if (leader != NULL)
         fdActorSetDestination(
@@ -2285,7 +2280,7 @@ void          scGaiaRockInsideStartPlatforms(Uint8 mode)
 
         *frame   = 0;
         *pending = 0;
-        fdActorGet(syFieldPartyGetLeaderActor())->priorityFlags |=
+        fdActorGet(scFieldPartyGetLeaderActor())->priorityFlags |=
             ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
         for (i = 0, id = ACTOR_FIRST_PLATFORM; id <= ACTOR_LAST_PLATFORM; i++, id++)
         {
@@ -2489,7 +2484,7 @@ Sint32        scInit(void)
             if (!Test(FLAG_SERPENT_SLAIN))
             {
                 sySoundPlay(MUS_BATTLE_WITH_FLAME_DRAGON);
-                found = syFieldPartyInventoryFindMember(ITEM_DANCING_IDOL);
+                found = scFieldPartyInventoryFindMember(ITEM_DANCING_IDOL);
                 if (found != -1)
                 {
                     Sint32 flag;
@@ -3151,7 +3146,7 @@ Sint32 scPrepareMap(void)
             Sint32  i;
 
             total = 0;
-            unit  = syUnitGet(MainRoutineStateWork.leaderActorId);
+            unit  = gmUnitGet(MainRoutineStateWork.leaderActorId);
 
             for (i = 0; i < UNIT_NAME_SIZE - 1; i++)
                 total += unit->name[i];
@@ -3162,7 +3157,7 @@ Sint32 scPrepareMap(void)
                 Uint16 control;
 
                 *&control = REG_BG2CNT & ~3;
-                syIOWrite16(control | 1, &REG_BG2CNT);
+                IO_WRITE16(control | 1, &REG_BG2CNT);
             }
             scGaiaRockInsideDrawMazeRoom();
             stage = &PathWork->current;
@@ -3201,7 +3196,7 @@ Sint32 scPrepareMap(void)
             layer->x = syMulFX(((MAP_STATE *)map)->view[0], layer->scaleX) + layer->offsetX;
             layer->y = syMulFX(((MAP_STATE *)map)->view[1], layer->scaleY) + layer->offsetY;
             fdMapGridCenterOnFollowedPoint();
-            syWait(1);
+            sySynch(1);
             syWordsCopy(MAPGRID_BLEND_SCRIPT,
                         GaiaRockInsideLairBlendScript,
                         sizeof(GaiaRockInsideLairBlendScript));
@@ -3281,14 +3276,14 @@ void scGaiaRockInsideLayMaze(Sint32 seed)
     Sint32         x, y, nx, ny, step, tries, direction, v, next;
     Uint32         saved;
 
-    saved = RandomSeed;
+    saved = RandWork;
     path  = PathWork;
     steps = path->steps;
     if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         return;
     if (syGameFlagGet(FLAG_MAZE_LAID))
         return;
-    RandomSeed = seed;
+    RandWork = seed;
 restart:
     grid = syHeapCallAlternatePool(syHeapAllocateEWRAM, sizeof *grid);
     syWordsClearEntry(grid, sizeof *grid);
@@ -3500,7 +3495,7 @@ restart:
     path->current                      = 1;
     syHeapRelease(grid);
     fdScriptSetFlag(FLAG_MAZE_LAID);
-    RandomSeed = saved;
+    RandWork = saved;
 }
 
 // Felix walks out of a maze room by one of its four ways, and a room just like it appears. The way
@@ -3518,11 +3513,11 @@ void scGaiaRockInsideTakeMazeExit(Sint32 direction)
     switch (next)
     {
         case MAZE_BACK:
-        case MAZE_EXIT: syFieldScriptSetExitRequest(next); break;
+        case MAZE_EXIT: scFieldScriptSetExitRequest(next); break;
         case 0        : next = 1;
         default:
             *state = next;
-            syFieldScriptSetExitRequest(direction);
+            scFieldScriptSetExitRequest(direction);
             break;
     }
     fdScriptPlaySound(SE_MAP_EXIT);
@@ -3613,12 +3608,12 @@ void scGaiaRockInsideBlankLayer(Sint32 layer, Sint32 keep)
 
 #include "shared/gaia_rock_cue_wall_metatile.c"
 
-#include "shared/stone_head_place.h"
+#include "shared/stone_head_place.c"
 
 extern Sint32 StoneHeadRiseScript[];
 extern Uint32 DebrisScript[];
 
-#include "shared/stone_head_burst_out.h"
+#include "shared/stone_head_burst_out.c"
 
 // Starts scGaiaRockCueWallMetatile each tick.
 void scGaiaRockInsideStartWallCues(void)
@@ -3697,7 +3692,7 @@ Uint32 GaiaRockInsideRisingSparkScript[] = {
 };
 
 Sint32 GaiaRockInsideCirclingSparkScript[] = {
-    SC_CALL(syOrbiterSpiral),
+    SC_CALL(scOrbiterSpiral),
     SC_RELEASE,
     SC_END,
 };

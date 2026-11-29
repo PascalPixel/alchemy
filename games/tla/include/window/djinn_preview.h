@@ -5,6 +5,39 @@
 
 #include "types.h"
 
+// The OAM entry of a window sprite, as the Djinn preview places its stat arrows
+// (mnDjinnMenuDrawStatArrow): from the output's byte 16 on.
+typedef struct PREVIEW_SPR
+{
+    Uint32 link; // the output's depth-queue link (WINDOW_SPR.link)
+
+    // OAM attributes 0 and 1, written whole as 0x40000400 first.
+    union
+    {
+        Uint32 word;
+
+        struct
+        {
+            unsigned y     : 8; // screen pixels
+            unsigned flags : 8; // attribute 0's high byte: 0x04, semi-transparent
+            unsigned x     : 9; // screen pixels
+            unsigned high  : 7; // attribute 1's flip and size bits: 16 by 16
+        } bits;
+    } attributes;
+
+    // OAM attribute 2: the arrow's VRAM tile.
+    union
+    {
+        Uint32 value;
+
+        struct
+        {
+            unsigned index : 10; // the tile in object VRAM
+            unsigned high  : 6;  // priority and palette, 0 here
+        } bits;
+    } tile;
+} PREVIEW_SPR;
+
 // The up arrow a Djinni preview shows beside a stat that would rise, 16 by 16 pixels
 // (graphics/ui/pointing_hand.s).
 extern const Uint8 DjinnMenuArrowUpTiles[];

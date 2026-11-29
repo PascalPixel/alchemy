@@ -7,11 +7,11 @@
 // symbols light up, and Hover cast standing on them floats the party north across the gap to the
 // shadow who keeps the light. He challenges them, and the battle with the Dullahan begins; once he
 // is beaten, his light rises in his place.
-#include "../field/actor_set_sprite_priority.c"
+#include "shared/actor_set_sprite_priority.c"
 #include "field/actor_script.h"
 #include "field/field_mode.h"
 
-#include "../field/actor_create_silhouette.c"
+#include "shared/actor_create_silhouette.c"
 #include "graphics/palette_buffers.h"
 
 // Set once the Dullahan, the shadow keeping the light, has been beaten; he is gone.
@@ -50,8 +50,7 @@ void scAnemosInnerSanctumEntranceSetLightPicture(Uint16 picture);
 #include "edition.h"
 #include "macros.h"
 
-#include "shared/scene_create_imported_actor.h"
-
+#include "shared/scene_create_imported_actor.c"
 #include "../field/field_effect_move.c"
 
 // The hall's and the last room's actors (AnemosInnerSanctumEntrancePlacements).
@@ -77,7 +76,7 @@ typedef enum ANEMOS_INNER_SANCTUM_ENTRANCE_ACTOR_ID
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 extern Sint32 AnemosInnerSanctumEntranceLightGrowsScript[];
 extern Sint32 AnemosInnerSanctumEntranceLightShrinksScript[];
@@ -423,8 +422,8 @@ void scLightSpritesDraw(void)
     LIGHT_OAM *oam;
     Sint32     i;
 
-    viewX   = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    viewZ   = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    viewX   = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    viewZ   = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     tile    = VramCacheEntries[LightSpriteTile].offset >> 5;
     viewY   = map->origin[1];
     oam     = LightSpriteOams;
@@ -494,7 +493,7 @@ void scLightSpritesDraw(void)
     }
 }
 
-#include "shared/light_sprites_init_a.h"
+#include "shared/light_sprites_init_a.c"
 
 // Sets up the glow sprites from the field engine's cached tiles D, with no picture row chosen yet.
 void scAnemosInnerSanctumEntranceStartLightSprites(void)

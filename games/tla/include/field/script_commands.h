@@ -364,12 +364,10 @@ typedef enum DJINN_ENCOUNTER_ZONE
 // The slots of ENCOUNTER_ZONE_HIDDEN_BOSSES.
 typedef enum HIDDEN_BOSS
 {
-    // the Star Magician, at the end of Treasure Isle
-    HIDDEN_BOSS_TREASURE_ISLE,
-    HIDDEN_BOSS_VALUKAR,  // Valukar, in the Yampi Desert Cave
-    HIDDEN_BOSS_SENTINEL, // the Sentinel, at the end of the Islet Cave
-                          // The shadow at the entrance of the Anemos Inner Sanctum.
-    HIDDEN_BOSS_ANEMOS
+    HIDDEN_BOSS_TREASURE_ISLE, // the Star Magician, at the end of Treasure Isle
+    HIDDEN_BOSS_VALUKAR,       // Valukar, in the Yampi Desert Cave
+    HIDDEN_BOSS_SENTINEL,      // the Sentinel, at the end of the Islet Cave
+    HIDDEN_BOSS_ANEMOS         // the shadow at the entrance of the Anemos Inner Sanctum
 } HIDDEN_BOSS;
 
 // fdActorSetLayersColorMode's value that cycles the actor's colours (MindReadCasterColorCycle); any

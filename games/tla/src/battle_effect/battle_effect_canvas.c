@@ -2,9 +2,6 @@
 // closing it, its maps, the battle background's darkening behind it, the targets' flash timers, and
 // lines. Part of battle_effect.c.
 
-#include "field/stubs.h"
-#include "battle/formations.h"
-
 // The form change's flashes, in the effect scratch, where Eclipse decodes its swirl texture.
 #define FLASHES                    ((PARTICLE *)EffectScratch)
 

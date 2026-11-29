@@ -1,20 +1,11 @@
 	.include "enums/flags.inc"
 	.include "enums/item_ids.inc"
 	.include "enums/game/game.inc"
+	.include "enums/field/scene_tables.inc"
 	.include "enums/src/field/field_mode_internal.inc"
 
-@ What a treasure spot is comes from CONTAINER_KIND
-@ (field_mode_internal.h). The rest the build cannot hand to assembly,
-@ since their headers compute values: four of EXAMINE
-@ (field/scene_tables.h), the mark on a scene's header and on coins
-@ (field_mode_internal.h), and the nine Mimics counted from the Kandorean
-@ Temple's (enemy_ids.h).
-	.equiv EXAMINE_JAR, 2
-	.equiv EXAMINE_BARREL, 3
-	.equiv EXAMINE_GRAVE, 8
-	.equiv EXAMINE_WOODEN_BOX, 13
-	.equiv SCENE_ITEMS_HEADER, 1 << 14
-	.equiv CONTAINER_COINS, 1 << 15
+@ The nine Mimics counted from the Kandorean Temple's (enemy_ids.h), which
+@ enemy_ids.h does not name individually.
 	.equiv MIMIC_KANDOREAN_TEMPLE, 0
 	.equiv MIMIC_AIRS_ROCK, 1
 	.equiv MIMIC_GABOMBA_STATUE, 2

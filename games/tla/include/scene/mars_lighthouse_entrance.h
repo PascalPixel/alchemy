@@ -67,7 +67,7 @@ void   scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
 void   scTeleportArriveWhirling(void);
 
-Sint32 syListCountEntries(Uint16 *list);
+Sint32 scListCountEntries(Uint16 *list);
 void   fdPaletteCycleFade(void);
 void   fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 

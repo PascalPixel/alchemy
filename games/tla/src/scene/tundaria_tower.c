@@ -25,7 +25,7 @@
 void fdLeaderSlideOnIce(void);
 void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 owner);
 
-#include "../field/actor_set_sprite_priority.c"
+#include "shared/actor_set_sprite_priority.c"
 
 // fdActorStartScript, through the stub this overlay's import table names for it.
 void scTundariaTowerStartEffectScript(struct FIELD_EFFECT *effect, const Sint32 *script);
@@ -107,12 +107,12 @@ typedef enum TUNDARIA_TOWER_WAY
 #include "../field/field_effect_move.c"
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT scTundariaTowerStartEffectScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 #undef EFFECT_SET_SCRIPT
 
-#include "shared/tundaria_tower.h"
-#include "shared/script_check_spheres_overlap.h"
+#include "scene/tundaria_tower.h"
+#include "scene/script_check_spheres_overlap.h"
 
 // Parch dried the pool left of the middle way.
 #define FLAG_LEFT_WATER_PARCHED      0x942
@@ -195,10 +195,8 @@ void          scTundariaTowerFightReflux(void)
     fdScriptRequestDjinnBattle(ACTOR_REFLUX, DJINNI_REFLUX);
 }
 
-#include "../field/actor_wait_until_landed.c"
-
-#include "../field/map_metatile_get.c"
-
+#include "shared/actor_wait_until_landed.c"
+#include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
 // Makes the ground under an ice column match it, by its Pound flag (kept in its timer): a standing
@@ -340,15 +338,15 @@ void scTundariaTowerOpenDoor(void)
     Sint32              metatile;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     choice = &fieldState->stepCue;
     if (*choice == METATILE_BEHAVIOR_TUNDARIA_TOWER_LEFT_DOOR)
         x = 25;
     fdScriptPlaySound(SE_DOOR_OPEN);
     fdMapGridCopyMetatilesTo(30, 38, x, 49, 1, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdMapGridCopyMetatilesTo(32, 38, x, 49, 1, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     state = &MainRoutineStateWork;
     fdActorSetSpeed(state->leaderActorId, 0.5);
     fdActorGetById(state->leaderActorId)->motionFlags = 0;
@@ -361,7 +359,7 @@ void scTundariaTowerOpenDoor(void)
     fdActorWalkTo(state->leaderActorId,
                   FIELD_HALF_METATILE(metatile) << 3,
                   (FIXEDtoINT(fdActorGetById(state->leaderActorId)->z.fixed) | 1) - 16);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorWaitForMoveById(state->leaderActorId);
@@ -1207,11 +1205,9 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/actor_steer_by_pad.h"
-
-#include "shared/leader_stop_if_pending.h"
-
-#include "shared/leader_slide_on_ice.h"
+#include "shared/actor_steer_by_pad.c"
+#include "shared/leader_stop_if_pending.c"
+#include "shared/leader_slide_on_ice.c"
 
 extern Sint16 SlideOnIceAnglesByKey[];
 void          fdActorSteerByPad(ACTOR *actor);
@@ -1225,7 +1221,7 @@ void scLeaderSetSlideStopped(Sint32 value)
     SlideOnIceStopped = value;
 }
 
-#include "shared/leader_slide_on_ice_ahead.h"
+#include "shared/leader_slide_on_ice_ahead.c"
 
 // Unused: places each listed stake at its metatile, as Yampi Desert's do.
 UNUSED void scTundariaTowerPlaceStakes(Uint16 *table)
@@ -1250,9 +1246,8 @@ UNUSED void scTundariaTowerPlaceStakes(Uint16 *table)
     }
 }
 
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
 
 // Unused: Magma Rock's crumbling pillars on entering: each listed pillar from its two flags
 // (fallen: moved away; else its metatile raised and its shape redrawn), then the leader lifted onto
@@ -1507,7 +1502,7 @@ UNUSED void scTundariaTowerRestorePillars(Uint16 *list)
     sySynch(10);
 }
 
-#include "shared/actor_take_place_of.h"
+#include "shared/actor_take_place_of.c"
 
 // Unused: Magma Rock's trap floor: a listed pillar stepped on flashes the first time and gives way
 // under the leader the second.
@@ -1600,7 +1595,7 @@ UNUSED void scTundariaTowerStepOnTrap(const Uint16 *table)
     }
 }
 
-#include "../field/field_effect_advance_motion_priority.c"
+#include "shared/field_effect_advance_motion_priority.c"
 
 // Scatters eight clouds of dust round the leader's feet, outwards when spread is set.
 void scTundariaTowerScatterDust(Sint32 spread)
@@ -1693,15 +1688,13 @@ void scTundariaTowerSpawnDustRing(void)
     }
 }
 
-#include "shared/actor_set_metatile_shape.h"
-
-#include "shared/leader_set_metatile_shape.h"
-
-#include "shared/particle_update_falling.h"
+#include "shared/actor_set_metatile_shape.c"
+#include "shared/leader_set_metatile_shape.c"
+#include "shared/particle_update_falling.c"
 
 // Spawns count rocks around (x, y, z), each pushed out at a random angle and thrown up and out
 // along it.
-#include "shared/rock_spawn.h"
+#include "shared/rock_spawn.c"
 
 // The falling rocks' setup: loads their picture, sets up ROCK_COUNT small sprites, marks each rock
 // idle and starts the event that spawns them.

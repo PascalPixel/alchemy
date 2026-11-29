@@ -1,109 +1,107 @@
 @ Party members, items, Djinn and game-state operations.
-	.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
+	.include "games/tla/src/system/stub.inc"
 	.global StubsGame
 StubsGame:
-	stub gmDjinnGetRecoveryTableStub, gmDjinnGetRecoveryTable
-	stub gmUnitCalculateStub, gmUnitCalculate
-	stub gmItemGetDirectStub, gmItemGetDirect
-	stub gmInventoryGetQuantityStub, gmInventoryGetQuantity
-	stub gmInventoryAddItemStub, gmInventoryAddItem
-	stub gmPartyInventoryAddStub, gmPartyInventoryAdd
-	stub gmInventoryFindStub, gmInventoryFind
-	stub gmPartyInventoryFindMemberStub, gmPartyInventoryFindMember
-	stub gmPartyInventoryRemoveStub, gmPartyInventoryRemove
-	stub gmInventoryEquipStub, gmInventoryEquip
-	stub gmInventoryRemoveStub, gmInventoryRemove
-	stub gmInventoryBreakStub, gmInventoryBreak
-	stub gmInventoryRepairStub, gmInventoryRepair
-	stub gmItemGetTargetModeStub, gmItemGetTargetMode
-	stub gmInventoryGetEquippedItemStub, gmInventoryGetEquippedItem
-	stub gmAbilityGetDirectStub, gmAbilityGetDirect
-	stub gmUnitLearnPsynergyStub, gmUnitLearnPsynergy
-	stub gmUnitKnowsPsynergyStub, gmUnitKnowsPsynergy
-	stub gmMainRoutineStateInitDefaultsStub, gmMainRoutineStateInitDefaults
-	stub gmUnitCheckLevelUpStub, gmUnitCheckLevelUp
-	stub gmPartyInitCharactersStub, gmPartyInitCharacters
-	stub gmUnitLevelNoOperationStub, gmUnitLevelNoOperation
-	stub gmUnitTryLevelUpStub, gmUnitTryLevelUp
-	stub gmRestartQuestStub, gmRestartQuest
-	stub gmUnitAddHpStub, gmUnitAddHp
-	stub gmUnitAddPpStub, gmUnitAddPp
-	stub gmUnitRecalculateGaugesStub, gmUnitRecalculateGauges
-	stub gmUnitSetHpStub, gmUnitSetHp
-	stub gmUnitSetPpStub, gmUnitSetPp
-	stub gmBattleUnitSetStub, gmBattleUnitSet
-	stub gmPartyCountMembersStub, gmPartyCountMembers
-	stub gmPartyAddMemberStub, gmPartyAddMember
-	stub gmPartyListMembersStub, gmPartyListMembers
-	stub gmEquipmentRollUnleashStub, gmEquipmentRollUnleash
-	stub gmPartyRemoveMemberStub, gmPartyRemoveMember
-	stub gmUnitGetAttackElementStub, gmUnitGetAttackElement
-	stub gmBattleRollEffectSuccessStub, gmBattleRollEffectSuccess
-	stub gmBattleCalculateAttackDamageStub, gmBattleCalculateAttackDamage
-	stub gmBattleCalculatePsynergyPowerStub, gmBattleCalculatePsynergyPower
-	stub gmBattleCalculateRecoveryStub, gmBattleCalculateRecovery
-	stub gmEnemyGetDefinitionStub, gmEnemyGetDefinition
-	stub gmBattleRandomStub, gmBattleRandom
-	stub gmDjinnGiveStub, gmDjinnGive
-	stub gmDjinnSetStub, gmDjinnSet
-	stub gmDjinnPutOnStandbyStub, gmDjinnPutOnStandby
-	stub gmDjinnRecoveryRemoveStub, gmDjinnRecoveryRemove
-	stub gmDjinnRecoveryAddStandbyStub, gmDjinnRecoveryAddStandby
-	stub gmDjinnTransferStub, gmDjinnTransfer
-	stub gmSummonListLearnedStub, gmSummonListLearned
-	stub gmSummonDefinitionGetNearStub, gmSummonDefinitionGetNear
-	stub gmDjinnGetAbilityIdStub, gmDjinnGetAbilityId
-	stub gmUnitLevelUpToStub, gmUnitLevelUpTo
-	stub gmUnitGetElementLevelStub, gmUnitGetElementLevel
-	stub gmDjinnRecoveryCountStandbyStub, gmDjinnRecoveryCountStandby
-	stub gmDjinnIsSetStub, gmDjinnIsSet
-	stub gmDjinnCanSetStub, gmDjinnCanSet
-	stub gmItemCanUnitEquipDirectStub, gmItemCanUnitEquipDirect
-	stub gmItemIsCompatibleWithUnitStub, gmItemIsCompatibleWithUnit
-	stub gmInventoryFindEquippedStub, gmInventoryFindEquipped
-	stub gmPartyAdjustCoinsStub, gmPartyAdjustCoins
-	stub gmItemGetEquipmentGroupStub, gmItemGetEquipmentGroup
-	stub gmItemAdjustRareItemStockStub, gmItemAdjustRareItemStock
-	stub gmInventoryCountStub, gmInventoryCount
-	stub gmPartyInventoryHasSpaceStub, gmPartyInventoryHasSpace
-	stub gmUnitGetExperienceForLevelStub, gmUnitGetExperienceForLevel
-	stub gmPartyRestoreHpPpStub, gmPartyRestoreHpPp
-	stub gmPartyRestorePpInLighthouseStub, gmPartyRestorePpInLighthouse
-	stub gmPartySetLeaderJennaStub, gmPartySetLeaderJenna
-	stub gmPartySetLeaderFelixStub, gmPartySetLeaderFelix
-	stub gmPartyGivePiersDjinnStub, gmPartyGivePiersDjinn
-	stub gmUnitReservedNoOperationStub, gmUnitReservedNoOperation
-	stub gmDataTransferApplyStub, gmDataTransferApply
-	stub gmPartyAddIsaacsPartyStub, gmPartyAddIsaacsParty
-	stub gmDjinnGiveToPartyStub, gmDjinnGiveToParty
-	stub gmPartySumDjinnCountsStub, gmPartySumDjinnCounts
-	stub gmPartyAdjustShopCreditStub, gmPartyAdjustShopCredit
-	stub gmPartyAdjustShopGiftsStub, gmPartyAdjustShopGifts
-	stub gmInventoryCheckDiscardStub, gmInventoryCheckDiscard
-	stub gmInventoryCheckUnequipStub, gmInventoryCheckUnequip
-	stub gmInventoryDiscardStub, gmInventoryDiscard
-	stub gmBattleIsReviveEffectStub, gmBattleIsReviveEffect
-	stub gmUnitRefreshPsynergyStub, gmUnitRefreshPsynergy
-	stub gmPartyGetAverageLevelStub, gmPartyGetAverageLevel
-	stub gmUnitUpdateClassStub, gmUnitUpdateClass
-	stub gmInventoryCountItemStub, gmInventoryCountItem
-	stub gmPartyInventoryCountItemStub, gmPartyInventoryCountItem
-	stub gmPartyInventoryDiscardStub, gmPartyInventoryDiscard
-	stub gmFlagRefreshLureCapStub, gmFlagRefreshLureCap
-	stub gmEquipmentGetUnleashRateBonusStub, gmEquipmentGetUnleashRateBonus
-	stub gmBuildStampGetTimeStub, gmBuildStampGetTime
-	stub gmPartyInventoryCountFreeSlotsStub, gmPartyInventoryCountFreeSlots
-	stub gmInventorySnapshotSaveStub, gmInventorySnapshotSave
-	stub gmInventorySnapshotRestoreStub, gmInventorySnapshotRestore
-	stub gmPartyFindOwnerWithActionStub, gmPartyFindOwnerWithAction
-	stub gmPartyInventoryFindRoomStub, gmPartyInventoryFindRoom
-	stub gmSummonLearnStub, gmSummonLearn
-	stub gmDjinnSetAllForPartyStub, gmDjinnSetAllForParty
-	stub gmInventoryClearSlotStub, gmInventoryClearSlot
-	stub gmPartyDrainPpStub, gmPartyDrainPp
-	stub gmPartyGetPpRatioStub, gmPartyGetPpRatio
-	stub gmDataTransferGiveDefaultDjinnStub, gmDataTransferGiveDefaultDjinn
-	stub gmOwnerSumDjinnCountsStub, gmOwnerSumDjinnCounts
-	stub gmClearDataApplyStub, gmClearDataApply
+	export_stub gmDjinnGetRecoveryTable
+	export_stub gmUnitCalculate
+	export_stub gmItemGetDirect
+	export_stub gmInventoryGetQuantity
+	export_stub gmInventoryAddItem
+	export_stub gmPartyInventoryAdd
+	export_stub gmInventoryFind
+	export_stub gmPartyInventoryFindMember
+	export_stub gmPartyInventoryRemove
+	export_stub gmInventoryEquip
+	export_stub gmInventoryRemove
+	export_stub gmInventoryBreak
+	export_stub gmInventoryRepair
+	export_stub gmItemGetTargetMode
+	export_stub gmInventoryGetEquippedItem
+	export_stub gmAbilityGetDirect
+	export_stub gmUnitLearnPsynergy
+	export_stub gmUnitKnowsPsynergy
+	export_stub gmMainRoutineStateInitDefaults
+	export_stub gmUnitCheckLevelUp
+	export_stub gmPartyInitCharacters
+	export_stub gmUnitLevelNoOperation
+	export_stub gmUnitTryLevelUp
+	export_stub gmRestartQuest
+	export_stub gmUnitAddHp
+	export_stub gmUnitAddPp
+	export_stub gmUnitRecalculateGauges
+	export_stub gmUnitSetHp
+	export_stub gmUnitSetPp
+	export_stub gmBattleUnitSet
+	export_stub gmPartyCountMembers
+	export_stub gmPartyAddMember
+	export_stub gmPartyListMembers
+	export_stub gmEquipmentRollUnleash
+	export_stub gmPartyRemoveMember
+	export_stub gmUnitGetAttackElement
+	export_stub gmBattleRollEffectSuccess
+	export_stub gmBattleCalculateAttackDamage
+	export_stub gmBattleCalculatePsynergyPower
+	export_stub gmBattleCalculateRecovery
+	export_stub gmEnemyGetDefinition
+	export_stub gmBattleRandom
+	export_stub gmDjinnGive
+	export_stub gmDjinnSet
+	export_stub gmDjinnPutOnStandby
+	export_stub gmDjinnRecoveryRemove
+	export_stub gmDjinnRecoveryAddStandby
+	export_stub gmDjinnTransfer
+	export_stub gmSummonListLearned
+	export_stub gmSummonDefinitionGetNear
+	export_stub gmDjinnGetAbilityId
+	export_stub gmUnitLevelUpTo
+	export_stub gmUnitGetElementLevel
+	export_stub gmDjinnRecoveryCountStandby
+	export_stub gmDjinnIsSet
+	export_stub gmDjinnCanSet
+	export_stub gmItemCanUnitEquipDirect
+	export_stub gmItemIsCompatibleWithUnit
+	export_stub gmInventoryFindEquipped
+	export_stub gmPartyAdjustCoins
+	export_stub gmItemGetEquipmentGroup
+	export_stub gmItemAdjustRareItemStock
+	export_stub gmInventoryCount
+	export_stub gmPartyInventoryHasSpace
+	export_stub gmUnitGetExperienceForLevel
+	export_stub gmPartyRestoreHpPp
+	export_stub gmPartyRestorePpInLighthouse
+	export_stub gmPartySetLeaderJenna
+	export_stub gmPartySetLeaderFelix
+	export_stub gmPartyGivePiersDjinn
+	export_stub gmUnitReservedNoOperation
+	export_stub gmDataTransferApply
+	export_stub gmPartyAddIsaacsParty
+	export_stub gmDjinnGiveToParty
+	export_stub gmPartySumDjinnCounts
+	export_stub gmPartyAdjustShopCredit
+	export_stub gmPartyAdjustShopGifts
+	export_stub gmInventoryCheckDiscard
+	export_stub gmInventoryCheckUnequip
+	export_stub gmInventoryDiscard
+	export_stub gmBattleIsReviveEffect
+	export_stub gmUnitRefreshPsynergy
+	export_stub gmPartyGetAverageLevel
+	export_stub gmUnitUpdateClass
+	export_stub gmInventoryCountItem
+	export_stub gmPartyInventoryCountItem
+	export_stub gmPartyInventoryDiscard
+	export_stub gmFlagRefreshLureCap
+	export_stub gmEquipmentGetUnleashRateBonus
+	export_stub gmBuildStampGetTime
+	export_stub gmPartyInventoryCountFreeSlots
+	export_stub gmInventorySnapshotSave
+	export_stub gmInventorySnapshotRestore
+	export_stub gmPartyFindOwnerWithAction
+	export_stub gmPartyInventoryFindRoom
+	export_stub gmSummonLearn
+	export_stub gmDjinnSetAllForParty
+	export_stub gmInventoryClearSlot
+	export_stub gmPartyDrainPp
+	export_stub gmPartyGetPpRatio
+	export_stub gmDataTransferGiveDefaultDjinn
+	export_stub gmOwnerSumDjinnCounts
+	export_stub gmClearDataApply

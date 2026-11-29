@@ -1,7 +1,5 @@
 @ Super Lucky Dice's entry point, a module The Broken Seal does not have.
-	.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
+	.include "games/tla/src/system/stub.inc"
 	.global StubsSuperLuckyDice
 StubsSuperLuckyDice:
-	stub fdSuperLuckyDiceStartStub, fdSuperLuckyDiceStart
+	export_stub fdSuperLuckyDiceStart

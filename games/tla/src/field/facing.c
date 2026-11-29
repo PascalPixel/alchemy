@@ -4,7 +4,8 @@
 // sets.
 
 #include "field/actor_script.h"
-#include "field/object.h"
+#include "field/facing.h"
+#include "resource_ids.h"
 
 // clang-format off
 // The facing tables: for each animation facing kind, the picture to draw for each sector of the facing angle, MIRRORED where the picture is drawn mirrored, as The Broken Seal's.

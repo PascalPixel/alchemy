@@ -18,12 +18,12 @@ void syOAMResetTick(void)
 // it in. Returns the matrix number, or the last (OBJ_AFFINE_MATRIX_COUNT - 1) when all are taken.
 Sint32 syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
 {
-    AFFINE_MATRIX *matrix;
-    Sint16        *coefficient;
-    Sint32         xScale;
-    Sint32         yScale;
-    Sint32         angle;
-    Uint8          index;
+    OAM_MATRIX *matrix;
+    Sint16     *coefficient;
+    Sint32      xScale;
+    Sint32      yScale;
+    Sint32      angle;
+    Uint8       index;
 
     xScale = (Sint16)src->scaleX;
     angle  = src->angle;

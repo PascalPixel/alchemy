@@ -17,7 +17,7 @@
 #include "game/game.h"
 #include "scene/ground_effects.h"
 #include "scene/scene.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "window/window.h"
 #include "text/msg_ids.h"
 
@@ -144,7 +144,7 @@ typedef enum TRIAL_ROAD_METATILE
 // Set once the stages' order has been dealt from the leader's name.
 #define FLAG_STAGE_ORDER_DEALT                FLAG_AREA_TEMP_80
 
-#include "shared/trial_road.h"
+#include "scene/trial_road.h"
 
 // The actors every stage room places first, numbering the rows of each stage's table: Moapa, the
 // four blue chests (two on the left path, two on the right, inner and outer) and Moapa's two
@@ -485,8 +485,7 @@ typedef enum TRIAL_ROAD_RIVAL_MODE
 {
     RIVAL_REPLAY  = 1, // walks the recorded path
     RIVAL_RECORD  = 2, // records the actor's path
-    // Unused: stands where the linked player's record puts it
-    RIVAL_LINKED  = 3,
+    RIVAL_LINKED  = 3, // Unused: stands where the linked player's record puts it
     RIVAL_MIRROR  = 4, // follows the leader mirrored across the course
     RIVAL_WAITING = 9, // the path is done
 } TRIAL_ROAD_RIVAL_MODE;
@@ -533,17 +532,15 @@ typedef enum TRIAL_ROAD_RACE_MAP_TILE
 // recorded path.
 typedef struct TRIAL_ROAD_LINK_STATE
 {
-    TRIAL_ROAD_SPR sprites[18]; // the display's queued sprites
+    TRIAL_ROAD_SPR sprites[18];             // the display's queued sprites
     Sint16         vramEntry;
-    Sint16         fade;        // 0 hidden to 2 shown, a step a tick
+    Sint16         fade;                    // 0 hidden to 2 shown, a step a tick
     Sint16         scrollX;
     Sint16         scrollY;
-    Sint16         holdFade;    // nonzero holds the fade at 2
-    Sint16         leaderId;    // the actor the first marker follows
-    Sint16         rivalId;     // the second marker's, which the recording replays
-    // The rival's timer in the link race, beside the far and the near side; nothing in the overlay
-    // writes them.
-    Uint16         rivalTimers[2];
+    Sint16         holdFade;                // nonzero holds the fade at 2
+    Sint16         leaderId;                // the actor the first marker follows
+    Sint16         rivalId;                 // the second marker's, which the recording replays
+    Uint16         rivalTimers[2];          // link-race timers (far, near); unwritten in overlay
     Sint16         resource;                // the recorded path's resource, once decoded
     Sint32         originX;                 // the course's corner the markers measure from
     Sint32         originZ;
@@ -659,7 +656,7 @@ extern Uint32       TrialRoadGaspHopScript[];
 Uint16              TrialRoadPaletteCycleColors[16] BSS_DATA;
 
 void                scTrialRoadStepPaletteCycle(void);
-void                scTrialRoadShutSummitDoorway();
+void                scTrialRoadShutSummitDoorway(Sint32 sound);
 void                scTrialRoadPlaceMoapaAtPeak(void);
 void                scTrialRoadBeatMoapa(void);
 void                scTrialRoadLoseToMoapa(void);
@@ -990,9 +987,7 @@ void scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value)
     {                                                                                              \
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;                                         \
         Uint8               mode;                                                                  \
-                                                                                                   \
         mode = party->movementMode;                                                                \
-                                                                                                   \
         if (mode == LEADER_MOVEMENT_WALK)                                                          \
             onFoot(id);                                                                            \
     }
@@ -1647,8 +1642,7 @@ void scTrialRoadBlowAwaySandStageWeeds(void)
     fdScriptSetFlag(FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY);
 }
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #undef DEFINE_TRIAL_ROAD_OPEN_DOOR
@@ -1658,11 +1652,12 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
+
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
-#include "../field/field_effect_advance_motion_priority.c"
+#include "shared/field_effect_advance_motion_priority.c"
 
 // Walking in the sand stage's stream carries Felix south a pixel a tick, throwing up spray, unless
 // he is crossing the tightrope above it.
@@ -1706,14 +1701,14 @@ void scTrialRoadLiftCaveRock(void)
 // Cyclone on the clumps of weeds around Gasp's pool scatters the ones it touches.
 void scTrialRoadScatterWeeds(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
+    scTrialRoadFieldCycloneCopyTouchedMetatiles(68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
 }
 
 // Cyclone on the left-hand weeds by the entrance of Gasp's pool, metatile (4, 9), scatters them,
 // and the Mad Plant hiding there leaps out and attacks.
 void scTrialRoadScatterWeedsHidingMadPlant(void)
 {
-    syFieldCycloneCopyTouchedMetatiles(68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
+    scTrialRoadFieldCycloneCopyTouchedMetatiles(68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
     if (!fdScriptGetFlag(FLAG_MAD_PLANT(MAD_PLANT_TRIAL_ROAD)))
     {
         syImportMadPlantLeapAtLeader(SPRITE_MAD_PLANT, 72, 152);
@@ -1988,23 +1983,19 @@ void scTrialRoadSetUpLogStage(void)
 // rides on top of it.
 typedef struct TRIAL_ROAD_FOUNTAIN
 {
-    Sint16 id;          // its vent; 0 for an empty slot
-    Sint16 phase;       // ticks into its period
-    Sint16 height;      // how far it has risen, in pixels
-    Sint16 periodFrame; // ticks in one rise and fall
-    Sint16 riseFrame;   // the phase it starts to rise at
-    Sint16 fallFrame;   // the phase it starts to fall at
+    Sint16 id;               // its vent; 0 for an empty slot
+    Sint16 phase;            // ticks into its period
+    Sint16 height;           // how far it has risen, in pixels
+    Sint16 periodFrame;      // ticks in one rise and fall
+    Sint16 riseFrame;        // the phase it starts to rise at
+    Sint16 fallFrame;        // the phase it starts to fall at
     Sint16 high;
     Sint16 low;
-    Sint16
-        // set to 1 as the fountain is added; nothing reads it
-           unusedAfterLow;
-    Sint16 speed; // pixels a tick, 4 rising and -8 falling
-    Sint16
-        // cleared as the fountain is added; nothing reads it
-           unusedAfterSpeed;
-    Sint16 bob; // the top's bob, a sine phase
-    ACTOR *top; // an unseen platform on the water the leader rides
+    Sint16 unusedAfterLow;   // set to 1 as the fountain is added; nothing reads it
+    Sint16 speed;            // pixels a tick, 4 rising and -8 falling
+    Sint16 unusedAfterSpeed; // cleared as the fountain is added; nothing reads it
+    Sint16 bob;              // the top's bob, a sine phase
+    ACTOR *top;              // an unseen platform on the water the leader rides
 } TRIAL_ROAD_FOUNTAIN;
 
 // The fountains the fountain stage's state has room for.
@@ -2482,7 +2473,7 @@ Sint32 scPrepareMap(void)
         {
             if (!syGameFlagGet(FLAG_STAGE_ORDER_DEALT))
             {
-                unit = syUnitGet(MainRoutineStateWork.leaderActorId);
+                unit = gmUnitGet(MainRoutineStateWork.leaderActorId);
                 syWordsClearEntry(state, sizeof(*state));
                 value = 0;
                 for (n = 0; n < UNIT_NAME_SIZE - 1; n++)
@@ -2506,7 +2497,7 @@ Sint32 scPrepareMap(void)
         {
             if (!syGameFlagGet(FLAG_STAGE_ORDER_DEALT))
             {
-                unit = syUnitGet(MainRoutineStateWork.leaderActorId);
+                unit = gmUnitGet(MainRoutineStateWork.leaderActorId);
                 syWordsClearEntry(state, sizeof(*state));
                 value = 0;
                 for (n = 0; n < UNIT_NAME_SIZE - 1; n++)
@@ -2537,7 +2528,7 @@ Sint32 scPrepareMap(void)
         }
         else if (entrance == TRIAL_ROAD_STAGES_FOR_TRIAL_RULES)
         {
-            unit = syUnitGet(MainRoutineStateWork.leaderActorId);
+            unit = gmUnitGet(MainRoutineStateWork.leaderActorId);
             syWordsClearEntry(state, sizeof(*state));
             value = 0;
             for (n = 0; n < UNIT_NAME_SIZE - 1; n++)
@@ -2720,14 +2711,14 @@ extern Sint8 TrialRoadKeyStages[];
 void         scTrialRoadDealStageOrder(Uint32 seed)
 {
     Sint16 *order = (Sint16 *)TrialRoadStateWork;
-    Uint32  saved = RandomSeed;
+    Uint32  saved = RandWork;
     Sint32  counts[2];
     Sint32  i;
     Sint32  k;
     Sint32  offset;
     Sint8   value;
 
-    RandomSeed = seed;
+    RandWork = seed;
     do
     {
         for (i = 0; i <= 7; i++)
@@ -2752,7 +2743,7 @@ void         scTrialRoadDealStageOrder(Uint32 seed)
             }
         }
     } while (counts[0] == 0 || counts[1] == 0);
-    RandomSeed = saved;
+    RandWork = saved;
 }
 
 // The stage a side of the race has reached: 0 the leader's, 1 Moapa's.
@@ -3398,8 +3389,8 @@ void scTrialRoadDrawFountains(void)
     count = 0;
     rise  = -toFIXED(2);
     map   = RamHeapSlots->mapGrid;
-    viewX = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    viewZ = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    viewX = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    viewZ = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     viewY = map->origin[1];
 
     for (i = 0; i < FOUNTAIN_COUNT; i++, fountain++)
@@ -3530,9 +3521,8 @@ scTrialRoadAddFountain(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 
     return fountain;
 }
 
-#include "shared/pillar_restore_raised.h"
-
-#include "shared/leader_check_crumbling_step.h"
+#include "shared/pillar_restore_raised.c"
+#include "shared/leader_check_crumbling_step.c"
 
 // A cracked pillar in the crumbling stage shakes, crumbles and falls away, as Magma Rock's do.
 void scTrialRoadCrumblePillar(const void *data, Sint32 id)
@@ -3579,9 +3569,8 @@ void scTrialRoadCrumblePillar(const void *data, Sint32 id)
 
 #include "shared/pillar_take_out_of_play.c"
 
-#include "shared/pillar_restore.h"
-
-#include "shared/actor_take_place_of.h"
+#include "shared/pillar_restore.c"
+#include "shared/actor_take_place_of.c"
 
 // Unused: Magma Rock's trap floor, kept in this overlay: a cracked pillar stepped on flashes the
 // first time and gives way under Felix the second, with Moapa's actor standing in for the trap's
@@ -3806,9 +3795,8 @@ void scMagmaRockInsideSpawnDustRing(void)
     }
 }
 
-#include "shared/actor_set_metatile_shape.h"
-
-#include "shared/leader_set_metatile_shape.h"
+#include "shared/actor_set_metatile_shape.c"
+#include "shared/leader_set_metatile_shape.c"
 
 extern Uint32 TrialRoadHexDigits[];
 

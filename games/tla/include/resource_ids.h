@@ -4,7 +4,7 @@
 // Resource numbers, named where their contents are known, as The Broken Seal's resource_ids.h.
 //
 // Each ResourceId is an absolute symbol whose value is the resource's row in
-// syResourceDirectoryTable (system/resource_directory.s); C names the number by its macro,
+// ResourceDirectoryTable (system/resource_directory.s); C names the number by its macro,
 // RESOURCE_RUNE_SHEET for ResourceIdRuneSheet.
 
 #include "types.h"
@@ -1390,21 +1390,33 @@ extern char ResourceIdSpikeHallBackdrop;
 
 // Moapa's recorded runs through the Trial Road's stages, in TrialRoadRivalRecordings' order, which
 // scTrialRoadPlayRivalRecording plays.
-extern char ResourceIdTrialRoadPillarRecording;    // the pillar stage
+extern char ResourceIdTrialRoadPillarRecording; // the pillar stage
 #define RESOURCE_TRIAL_ROAD_PILLAR_RECORDING ((Sint32)&ResourceIdTrialRoadPillarRecording)
-extern char ResourceIdTrialRoadTorchRecording;     // the torch stage
+extern char ResourceIdTrialRoadTorchRecording;
+
+// the weeds stage
 #define RESOURCE_TRIAL_ROAD_TORCH_RECORDING ((Sint32)&ResourceIdTrialRoadTorchRecording)
-extern char ResourceIdTrialRoadWeedsRecording;     // the weeds stage
+extern char ResourceIdTrialRoadWeedsRecording;
+
+// the Pound stage
 #define RESOURCE_TRIAL_ROAD_WEEDS_RECORDING ((Sint32)&ResourceIdTrialRoadWeedsRecording)
-extern char ResourceIdTrialRoadPoundRecording;     // the Pound stage
+extern char ResourceIdTrialRoadPoundRecording;
+
+// the crumbling stage
 #define RESOURCE_TRIAL_ROAD_POUND_RECORDING ((Sint32)&ResourceIdTrialRoadPoundRecording)
-extern char ResourceIdTrialRoadCrumblingRecording; // the crumbling stage
+extern char ResourceIdTrialRoadCrumblingRecording;
+
+// the log stage
 #define RESOURCE_TRIAL_ROAD_CRUMBLING_RECORDING ((Sint32)&ResourceIdTrialRoadCrumblingRecording)
-extern char ResourceIdTrialRoadLogRecording;       // the log stage
+extern char ResourceIdTrialRoadLogRecording;
+
+// the fountain stage
 #define RESOURCE_TRIAL_ROAD_LOG_RECORDING ((Sint32)&ResourceIdTrialRoadLogRecording)
-extern char ResourceIdTrialRoadFountainRecording;  // the fountain stage
+extern char ResourceIdTrialRoadFountainRecording;
+
+// the sand stage
 #define RESOURCE_TRIAL_ROAD_FOUNTAIN_RECORDING ((Sint32)&ResourceIdTrialRoadFountainRecording)
-extern char ResourceIdTrialRoadSandRecording;      // the sand stage
+extern char ResourceIdTrialRoadSandRecording;
 #define RESOURCE_TRIAL_ROAD_SAND_RECORDING ((Sint32)&ResourceIdTrialRoadSandRecording)
 // the chests, Moapa at the switch first
 extern char ResourceIdTrialRoadChestsMoapaFirstRecording;

@@ -18,8 +18,7 @@
 // This unit declares its own form of fdActorStartIdle, below.
 #define OWN_fdActorStartIdle
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 // The ROM's callers here are compiled with no declaration in scope, as against this form: no
@@ -34,8 +33,10 @@ Sint32 fdActorStartIdle();
 // Kraden has said it is when the charges arrive that matters ("Maybe we need to look at when the
 // two magical charges reach the statue in the middle").
 #define FLAG_GABOMBA_TIMING_NOTICED        0x9ec
-#define FLAG_GABOMBA_FIRST_STAKE_POUNDED   0x8ce // the west stake
-#define FLAG_GABOMBA_SECOND_STAKE_POUNDED  0x8cf // the east stake
+// The west stake.
+#define FLAG_GABOMBA_FIRST_STAKE_POUNDED   0x8ce
+// The east stake.
+#define FLAG_GABOMBA_SECOND_STAKE_POUNDED  0x8cf
 // The mouse that shows the way across the cogs of its room has been seen.
 #define FLAG_GABOMBA_MOUSE_SEEN            0xa6c
 // The two magical charges reached the statue in the middle at different times.
@@ -43,8 +44,10 @@ Sint32 fdActorStartIdle();
 
 // The ladder-top blocks are drawn (scGabombaStatueRestoreLadderTopBlocks).
 #define FLAG_LADDER_TOP_BLOCKS_DRAWN       FLAG_SCENE_TEMP_00
-#define FLAG_GABOMBA_FIRST_ROPE_TIED       FLAG_SCENE_TEMP_01 // by fdRopePlace
-#define FLAG_GABOMBA_SECOND_ROPE_TIED      FLAG_SCENE_TEMP_02 // by fdRopePlace
+// Tied by fdRopePlace.
+#define FLAG_GABOMBA_FIRST_ROPE_TIED       FLAG_SCENE_TEMP_01
+// Tied by fdRopePlace.
+#define FLAG_GABOMBA_SECOND_ROPE_TIED      FLAG_SCENE_TEMP_02
 // A tied rope has stopped the cogs (scGabombaStatueLashRope).
 #define FLAG_COGS_STOPPED                  FLAG_SCENE_TEMP_03
 // The party has fallen in beside Steel, who can then be talked to.
@@ -180,11 +183,13 @@ typedef enum GABOMBA_STATUE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_THIRD_LADDER_DOWN,
     METATILE_BEHAVIOR_PINION_GAP = 10,
     METATILE_BEHAVIOR_PINION_GAP_TURNED_BACK,
-    METATILE_BEHAVIOR_MOUSE     = 77, // where the mouse pops up
+    // Where the mouse pops up.
+    METATILE_BEHAVIOR_MOUSE     = 77,
     METATILE_BEHAVIOR_GREEN_COG = 80,
     METATILE_BEHAVIOR_BLUE_COG,
     METATILE_BEHAVIOR_RED_COG,
-    METATILE_BEHAVIOR_ROLLER, // a roller: a blue pillar or a pink drum
+    // A roller: a blue pillar or a pink drum.
+    METATILE_BEHAVIOR_ROLLER,
     METATILE_BEHAVIOR_COG_END,
     // The metatile past a pink drum's south end, which no cue reads.
     METATILE_BEHAVIOR_PINK_DRUM_SOUTH_END
@@ -216,7 +221,6 @@ enum
 #include "scene/scene.h"
 #include "game/game.h"
 #include "macros.h"
-#include "field/object.h"
 #include "field/call.h"
 #include "field/map.h"
 #include "field/actor_script.h"
@@ -226,7 +230,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // Steel, the Venus Djinni waiting in Steel's room.
 enum
@@ -373,9 +377,8 @@ typedef enum CHANNEL_PIECE
     PIECE_NORTH_EAST,
     PIECE_EAST_SOUTH_AND_WEST_NORTH, // two curves
     PIECE_SOUTH_WEST_AND_NORTH_EAST, // two curves
-    // No channel: the statues and a block with no piece on it stop a charge.
-    PIECE_STOP,
-    PIECE_SOCKET, // the hole a raised block leaves
+    PIECE_STOP,                      // no channel: statues and blocks with no piece stop a charge
+    PIECE_SOCKET,                    // the hole a raised block leaves
     PIECE_KINDS
 } CHANNEL_PIECE;
 
@@ -464,7 +467,7 @@ void          scGabombaStatueGetToothPos(ACTOR *actor, FIXED *x, FIXED *z)
 
     SET_VECTOR(pos, INTtoFIXED(actor->homeX + 16), toFIXED(16), toFIXED(actor->homeZ));
     turn = GabombaStatueCogDirection * (TRIG_TURN * 3 / 16) + angle;
-    syFieldVectorAddPolarOffset(13, turn + DEGtoANG(180), pos);
+    scFieldVectorAddPolarOffset(13, turn + DEGtoANG(180), pos);
     *x = pos[0];
     *z = pos[2];
 }
@@ -480,7 +483,7 @@ Sint32 scGabombaStatueTurnTooth(ACTOR *actor)
     actor->x.fixed       = INTtoFIXED(actor->homeX + 16);
     actor->y.fixed       = toFIXED(16);
     actor->z.fixed       = toFIXED(actor->homeZ);
-    syFieldVectorAddPolarOffset(13, angle + DEGtoANG(180), &actor->x.fixed);
+    scFieldVectorAddPolarOffset(13, angle + DEGtoANG(180), &actor->x.fixed);
     next = *phase + GabombaStatueCogDirection;
     if (next < 0)
         next = COG_TOOTH_STEPS - 1;
@@ -547,7 +550,7 @@ Sint32 scGabombaStatueCircleOwner(ACTOR *actor)
         actor->y.fixed = owner->y.fixed + toFIXED(16);
         actor->z.fixed = owner->z.fixed;
         actor->facing  = *phase << 8;
-        syFieldVectorAddPolarOffset(6, *phase << 8, &actor->x.fixed);
+        scFieldVectorAddPolarOffset(6, *phase << 8, &actor->x.fixed);
         *phase += CIRCLE_STEP;
     }
     return 1;
@@ -614,7 +617,7 @@ void scGabombaStatueLashRope(void)
         for (i = 0; i < ROPE_STOP_TICKS; i++)
         {
             actor->sceneCount += GabombaStatueRopeStopSteps[i] * direction;
-            syWait(1);
+            sySynch(1);
         }
     }
 }
@@ -648,7 +651,7 @@ ACTOR *scGabombaStatueFindCogAhead(ACTOR *origin, Sint32 id)
 
     pos[0] = origin->x.fixed;
     pos[2] = origin->z.fixed;
-    syFieldVectorAddPolarOffset(16, origin->facing, pos);
+    scFieldVectorAddPolarOffset(16, origin->facing, pos);
     for (i = ACTOR_FIRST_PLACED; i < FIELD_TREASURE_ACTOR; i++)
     {
         ACTOR *cog = fdActorGet(i);
@@ -674,7 +677,7 @@ void scGabombaStatueHopOffCog(ACTOR *actor, Sint32 dx, Sint32 dz, Sint32 velocit
     syImportLeaderStopMoving(actor);
     saved = *flags;
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-    syWait(6);
+    sySynch(6);
     fdScriptPlaySound(SE_JUMP);
     fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
     actor->speedLimit    = toFIXED(3);
@@ -687,7 +690,7 @@ void scGabombaStatueHopOffCog(ACTOR *actor, Sint32 dx, Sint32 dz, Sint32 velocit
     *flags = saved;
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
     fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
-    syWait(3);
+    sySynch(3);
 }
 
 // Standing on a green cog turns the leader with it.
@@ -699,7 +702,7 @@ void scGabombaStatueTurnWithCog(void)
     {
         Sint32 turn   = step * DEGtoANG(6);
         Sint32 delta  = -turn;
-        ACTOR *leader = fdActorGet(syFieldPartyGetLeaderActor());
+        ACTOR *leader = fdActorGet(scFieldPartyGetLeaderActor());
         ACTOR *near   = scGabombaStatueFindCogUnder(leader, SPRITE_GREEN_COG);
 
         if (near != NULL)
@@ -739,7 +742,7 @@ void scGabombaStatueRideBlueCog(void)
         dz   = actor->z.fixed - cog->z.fixed;
         back = -turn;
         {
-            Sint32 s = syMathSin(back);
+            Sint32 s = sySin(back);
             Sint32 c = syCos(back);
             x        = cog->x.fixed + syMulFX(c, dx) + syMulFX(s, dz);
             z        = cog->z.fixed - syMulFX(s, dx) + syMulFX(c, dz);
@@ -751,7 +754,7 @@ void scGabombaStatueRideBlueCog(void)
         {
             Sint32 s, c, angle;
             angle  = DEGtoANG(30) - turn;
-            s      = syMathSin(angle);
+            s      = sySin(angle);
             c      = syCos(angle);
             tx     = cog->x.fixed + syMulFX(c, dx) + syMulFX(s, dz);
             tz     = cog->z.fixed - syMulFX(s, dx) + syMulFX(c, dz);
@@ -762,7 +765,7 @@ void scGabombaStatueRideBlueCog(void)
                 FIXED  s, c;
                 Sint32 angle;
                 angle  = back - DEGtoANG(30);
-                s      = syMathSin(angle);
+                s      = sySin(angle);
                 c      = syCos(angle);
                 tx     = cog->x.fixed + syMulFX(c, dx) + syMulFX(s, dz);
                 tz     = cog->z.fixed - syMulFX(s, dx) + syMulFX(c, dz);
@@ -787,7 +790,7 @@ void scGabombaStatueRideSlidingCog(void)
 
     if (*speed != 0)
     {
-        ACTOR *actor = fdActorGet(syFieldPartyGetLeaderActor());
+        ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
         ACTOR *cog   = scGabombaStatueFindCogUnder(actor, SPRITE_RED_COG);
         Sint32 dx    = *speed * toFIXED(0.5);
 
@@ -832,7 +835,7 @@ void scGabombaStatueEndRide(ACTOR *actor)
     MAIN_ROUTINE_STATE *routine;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetSpriteFlags(actor, 0);
     actor->motionFlags = 0;
     actor->y.fixed     = toFIXED(6);
@@ -842,15 +845,15 @@ void scGabombaStatueEndRide(ACTOR *actor)
     fdActorSetAttachedEffect(routine->leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAnimation(routine->leaderActorId, ANIM_LEADER_WALK_BACKWARDS);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(routine->leaderActorId, ANIM_LEADER_ARMS_RAISED);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     for (i = 0; i < 20; i++)
     {
         actor->scaleX  -= toFIXED(3) / 256;
         actor->scaleY  -= toFIXED(3) / 256;
         actor->y.fixed -= toFIXED(3) / 2;
-        syWait(1);
+        sySynch(1);
         if (i == 10)
             fdScriptPlaySound(SE_DUST_PUFF);
         // DEAD: the loop ends before tick 20, so the screen is never taken out here; the ROM keeps
@@ -877,7 +880,7 @@ void scGabombaStatueRideRoller(void)
 
     if (GabombaStatueCogDirection == 0)
         return;
-    actor  = fdActorGet(syFieldPartyGetLeaderActor());
+    actor  = fdActorGet(scFieldPartyGetLeaderActor());
     speed  = GabombaStatueCogDirection * toFIXED(0.5);
     roller = scGabombaStatueFindCogUnder(actor, SPRITE_BLUE_PILLAR);
     if (roller != 0)
@@ -934,12 +937,12 @@ void scGabombaStatueRideRoller(void)
     if (x == 28)
     {
         scGabombaStatueEndRide(actor);
-        syFieldScriptSetExitRequest(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_A);
+        scFieldScriptSetExitRequest(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_A);
     }
     else if (x == 30)
     {
         scGabombaStatueEndRide(actor);
-        syFieldScriptSetExitRequest(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_B);
+        scFieldScriptSetExitRequest(GABOMBA_STATUE_MOUSE_TO_GABOMBA_STATUE_STEEL_SOUTHEAST_B);
     }
 }
 
@@ -950,7 +953,7 @@ void scGabombaStatueHopAcrossEastOrWest(void)
 
     if (*speed != 0)
     {
-        ACTOR *actor = fdActorGet(syFieldPartyGetLeaderActor());
+        ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
         ACTOR *found = scGabombaStatueFindCogAhead(actor, SPRITE_RED_COG);
         Sint32 dx    = *speed * toFIXED(16);
 
@@ -974,7 +977,7 @@ void scGabombaStatueHopAcrossNorthOrSouth(void)
 
     if (*speed != 0)
     {
-        ACTOR *actor = fdActorGet(syFieldPartyGetLeaderActor());
+        ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
         ACTOR *found = scGabombaStatueFindCogAhead(actor, SPRITE_BLUE_PILLAR);
         Sint32 dz    = *speed * toFIXED(16);
         Uint16 facing;
@@ -997,25 +1000,25 @@ void scGabombaStatueHopAcrossNorthOrSouth(void)
 void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraSetSpeed(1);
     fdActorSetPos(ACTOR_MOUSE, 328, 296);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     scFieldActorWatchAndSetScript(MainRoutineStateWork.leaderActorId, ACTOR_MOUSE);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
-    syScriptCameraFollowActor(ACTOR_MOUSE, 1);
-    syFieldScriptWait(30);
+    scScriptCameraFollowActor(ACTOR_MOUSE, 1);
+    scFieldScriptWait(30);
     fdActorGet(ACTOR_MOUSE)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSetAnimation(ACTOR_MOUSE, 1);
     fdActorWalkToAndWait(ACTOR_MOUSE, 320, 240);
     fdActorWalkToAndWait(ACTOR_MOUSE, 304, 216);
     fdActorWalkToAndWait(ACTOR_MOUSE, 280, 216);
     fdActorWalkToAndWait(ACTOR_MOUSE, 280, 184);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceActor(ACTOR_MOUSE, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptPlaySound(SE_VOICE_GIRL_C);
     {
         Sint32 emote = EMOTE_IN_FRONT | EMOTE_EXCLAMATION, ticks = 30;
@@ -1024,9 +1027,9 @@ void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
     }
     fdActorWalkToAndWait(ACTOR_MOUSE, 344, 184);
     fdActorWalkToAndWait(ACTOR_MOUSE, 344, 200);
-    syFieldScriptWait(2);
+    scFieldScriptWait(2);
     fdActorFaceDirection(ACTOR_MOUSE, FACING_WEST, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdScriptPlaySound(SE_JUMP);
     fdActorGet(ACTOR_MOUSE)->velocityY = toFIXED(4);
     fdActorSetSpeed(ACTOR_MOUSE, 4);
@@ -1038,12 +1041,12 @@ void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
     fdActorSetSpeed(ACTOR_MOUSE, 2);
     fdActorWalkToAndWait(ACTOR_MOUSE, 328, 152);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdScriptPlaySound(SE_JUMP);
     fdActorGet(ACTOR_MOUSE)->velocityY = toFIXED(6);
     fdActorSetSpeed(ACTOR_MOUSE, 4);
     fdActorWalkToAndWait(ACTOR_MOUSE, 360, 152);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdScriptPlaySound(SE_JUMP);
     fdActorGet(ACTOR_MOUSE)->velocityY = toFIXED(6);
     fdActorSetSpeed(ACTOR_MOUSE, 2);
@@ -1052,7 +1055,7 @@ void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
     fdActorWalkToAndWait(ACTOR_MOUSE, 376, 184);
     fdActorWalkToAndWait(ACTOR_MOUSE, 392, 200);
     fdActorWalkToAndWait(ACTOR_MOUSE, 408, 184);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdScriptPlaySound(SE_JUMP);
     fdActorGet(ACTOR_MOUSE)->velocityY = toFIXED(6);
     fdActorSetSpeed(ACTOR_MOUSE, 4);
@@ -1068,8 +1071,7 @@ void scGabombaStatueSendCharge(Sint32 id, Sint32 colorMode, Sint32 statueId, Sin
 // the ceremony outside goes on.
 typedef enum CHARGE_ARRIVAL
 {
-    // a blue and a red charge at the same moment
-    CHARGE_ARRIVAL_TOGETHER   = 0,
+    CHARGE_ARRIVAL_TOGETHER   = 0, // a blue and a red charge at the same moment
     CHARGE_ARRIVAL_BLUE_FIRST = 1, // a blue one alone, or before the red
     CHARGE_ARRIVAL_RED_FIRST  = 2, // a red one alone, or before the blue
     CHARGE_ARRIVAL_NONE       = 3
@@ -1109,35 +1111,35 @@ void scGabombaStatueHearTheOffering(void)
 
     fdScriptSetFlag(FLAG_OFFERING_HEARD);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     scGabombaStatueStopClock();
-    syFieldScriptWait(40);
-    syFieldScriptSetMessageId(MsgGabombaAcceptOffering);
+    scFieldScriptWait(40);
+    scFieldScriptSetMessageId(MsgGabombaAcceptOffering);
     // "O Great Gabomba! Please accept this, our humble gift!"
     fdScriptShowMessage(ACTOR_AKAFUBU, 0);
     fdCameraMoveTo(392, CAMERA_KEEP, 256, 1);
     fdCameraWaitForArrival();
     fdScriptPlaySound(SE_SHIMMER);
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeInterpolate(40);
-    syWait(80);
+    sySynch(80);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId), SPRITE_COLOR_HIDDEN);
     scGabombaStatueReleaseCharges();
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeInterpolate(10);
-    syWait(20);
+    sySynch(20);
     fdScriptPlaySound(SE_PSYNERGY_START);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE), SPRITE_COLOR_WHITE);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE), SPRITE_COLOR_WHITE);
-    syWait(8);
+    sySynch(8);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE), SPRITE_COLOR_BGR);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE), SPRITE_COLOR_NORMAL);
-    syWait(8);
+    sySynch(8);
     fdScriptPlaySound(MUS_RITUALS);
     result = scGabombaStatueRunCharges(ACTOR_CHARGE_A, 1);
     fdActorTableSnapshot();
@@ -1147,19 +1149,19 @@ void scGabombaStatueHearTheOffering(void)
     switch (result)
     {
         case CHARGE_ARRIVAL_NONE:
-            syFieldScriptSetExitRequest(
+            scFieldScriptSetExitRequest(
                 GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_C);
             break;
         case CHARGE_ARRIVAL_BLUE_FIRST:
-            syFieldScriptSetExitRequest(
+            scFieldScriptSetExitRequest(
                 GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_D);
             break;
         case CHARGE_ARRIVAL_RED_FIRST:
-            syFieldScriptSetExitRequest(
+            scFieldScriptSetExitRequest(
                 GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_E);
             break;
         case CHARGE_ARRIVAL_TOGETHER:
-            syFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_FACE_EAST_A_B);
+            scFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_FACE_EAST_A_B);
             break;
     }
 }
@@ -1203,7 +1205,7 @@ void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z)
     ACTOR       *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     actor->motionFlags = 0;
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, x, z);
@@ -1217,7 +1219,7 @@ void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z)
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptSetExitRequest(state->stepCue);
 }
 
 // A ladder down that Felix takes only when he walks into it: from the squares beside it on row,
@@ -1229,7 +1231,6 @@ void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z)
         ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);                            \
         Sint32 x      = FIELD_METATILE(leader->x.fixed);                                           \
         Sint32 z      = FIELD_METATILE(leader->z.fixed);                                           \
-                                                                                                   \
         if (z == row)                                                                              \
         {                                                                                          \
             if (x == westColumn && (PerWork.data & KEY_RIGHT) == 0)                                \
@@ -1258,7 +1259,6 @@ DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD(
         ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);                            \
         Sint32 x      = FIELD_METATILE(leader->x.fixed);                                           \
         Sint32 z      = FIELD_METATILE(leader->z.fixed);                                           \
-                                                                                                   \
         if (x == column)                                                                           \
         {                                                                                          \
             if (z == northRow && (PerWork.data & KEY_DOWN) == 0)                                   \
@@ -1407,7 +1407,7 @@ void scGabombaStatueClimbDownArrowsLadder(void)
     state  = RamHeapSlots->fieldState;
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     leader->motionFlags = 0;
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 472, 144);
@@ -1421,7 +1421,7 @@ void scGabombaStatueClimbDownArrowsLadder(void)
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptSetExitRequest(state->stepCue);
 }
 
 // Felix walks into the gap between two turning pinions, which grind and pull him through to (x, z)
@@ -1430,7 +1430,7 @@ void scGabombaStatueClimbDownArrowsLadder(void)
     void name(ACTOR *actor)                                                                        \
     {                                                                                              \
         fdScriptStart();                                                                           \
-        syFieldScriptEndLastingPsynergy(0);                                                        \
+        scFieldScriptEndLastingPsynergy(0);                                                        \
         fdScriptPlaySound(SE_GABOMBA_STATUE_HOLE);                                                 \
         fdActorSetSpeedAndAcceleration(MainRoutineStateWork.leaderActorId, 1.6, 1.6);              \
         fdActorMoveToAndWait(MainRoutineStateWork.leaderActorId, x, z);                            \
@@ -1449,16 +1449,16 @@ void scGabombaStatuePinionsThrowLeaderSouth(void)
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_GABOMBA_STATUE_HOLE);
     actor->motionFlags = 0;
     fdActorSetSpeedAndAcceleration(MainRoutineStateWork.leaderActorId, 1.6, 1.6);
     fdActorMoveToAndWait(MainRoutineStateWork.leaderActorId, 152, 488);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdScriptPlaySound(SE_RATTLE);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_LEAN_BACK);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdScriptEnd();
 }
 
@@ -1524,23 +1524,23 @@ void scGabombaStatueCogsTurnBack(void)
     ACTOR *actor = fdActorGet(ACTOR_FLASHING_COG);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syScriptCameraGetActor()->motionFlags = 0;
+    scFieldScriptEndLastingPsynergy(0);
+    scScriptCameraGetActor()->motionFlags = 0;
     fdCameraSetSpeed(0.6);
     fdCameraMoveTo(360, 0, 496, 1);
     fdCameraWaitForArrival();
     fdScriptPlaySound(SE_GABOMBA_STATUE_COGS);
     scGabombaStatueTurnCogs(0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdScriptPlaySound(SE_LEMURIAN_SHIP_LIFT_FAST);
     actor->motionFlags = 0;
     actor->y.fixed     = toFIXED(8);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     actor->y.fixed = 0;
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scGabombaStatueTurnCogs(-1);
     fdScriptSetFlag(FLAG_GABOMBA_COGS_TURNED_BACK);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdScriptEnd();
 }
 
@@ -1560,8 +1560,8 @@ void scGabombaStatueStakeStandsUp(void)
     ACTOR *actor = fdActorGet(ACTOR_ARROWS_STAKE);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptWait(20);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptWait(20);
     fdScriptPlaySound(SE_RISING_CHIMES);
     fdActorSelectAnimation(actor, 5);
     actor->scaleY = toFIXED(1);
@@ -1604,12 +1604,10 @@ void scGabombaStatueRestoreLadderTopBlocks(void)
     void name(void)                                                                                \
     {                                                                                              \
         Uint32 i;                                                                                  \
-                                                                                                   \
         for (i = 0; i < count; i++)                                                                \
         {                                                                                          \
             Sint32 id    = i + first;                                                              \
             ACTOR *actor = fdActorGet(id);                                                         \
-                                                                                                   \
             scGabombaStatueHideActor(id);                                                          \
             actor->motionFlags = 0;                                                                \
             actor->y.fixed     = toFIXED(36);                                                      \
@@ -1673,18 +1671,24 @@ void scGabombaStatuePauseCogsInMenus(void)
 // GabombaStatueCogShapes over the map's own entries there.
 enum
 {
-    COG_SHAPE_GREEN_COG = 116, // the green cog's own metatile
-    COG_SHAPE_TOP,             // the flat top every other cog stands on
-    COG_SHAPE_NORTHWEST,       // a blue cog's four corners
+    // The green cog's own metatile.
+    COG_SHAPE_GREEN_COG = 116,
+    // The flat top every other cog stands on.
+    COG_SHAPE_TOP,
+    // A blue cog's four corners.
+    COG_SHAPE_NORTHWEST,
     COG_SHAPE_NORTHEAST,
     COG_SHAPE_SOUTHWEST,
     COG_SHAPE_SOUTHEAST,
-    COG_SHAPE_WEST,  // a red cog's sides
+    // A red cog's sides.
+    COG_SHAPE_WEST,
     COG_SHAPE_EAST,
-    COG_SHAPE_NORTH, // a roller's sides
+    // A roller's sides.
+    COG_SHAPE_NORTH,
     COG_SHAPE_SOUTH,
     COG_SHAPE_PINK_DRUM_SOUTH_END,
-    COG_SHAPE_END,   // the metatiles beyond a red cog's or a roller's ends
+    // The metatiles beyond a red cog's or a roller's ends.
+    COG_SHAPE_END,
     COG_SHAPE_FIRST = COG_SHAPE_GREEN_COG,
     COG_SHAPE_COUNT = COG_SHAPE_END + 1 - COG_SHAPE_FIRST
 };
@@ -1975,10 +1979,10 @@ void scGabombaStatueLandFromFall(void)
     EFFECT_OPTIONS options;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     actor->y.fixed             = toFIXED(130);
     actor->gravity             = toFIXED(1) / 2;
     actor->bounce              = 0;
@@ -1988,7 +1992,7 @@ void scGabombaStatueLandFromFall(void)
     fdScriptWaitTransitionTicks();
     fdScriptPlaySound(SE_DUST_PUFF);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syFieldScriptWait(24);
+    scFieldScriptWait(24);
     options.palette     = SPRITE_COLOR_WHITE;
     options.update      = fdEffectAdvanceMotion;
     options.startScaleX = toFIXED(4) / 5;
@@ -2001,7 +2005,7 @@ void scGabombaStatueLandFromFall(void)
         angle        = i * FACING_STEP;
         velocity[0]  = syCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = syMathSin(angle);
+        velocity[2]  = sySin(angle);
         velocity[0] += velocity[0] >> 1;
         velocity[0] += (syRandomBelow(toFIXED(3) / 4)) - toFIXED(3) / 8;
         velocity[2] += (syRandomBelow(toFIXED(3) / 8)) - toFIXED(3) / 16;
@@ -2020,12 +2024,12 @@ void scGabombaStatueLandFromFall(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SIT);
     fdMapGridSetShake(5, 5, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     actor->gravity = toFIXED(1);
     actor->bounce  = toFIXED(1) / 4;
-    syWait(10);
+    sySynch(10);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptEnd();
@@ -2038,44 +2042,44 @@ extern Uint32 GabombaStatueLeaderFocusScript[];
 void          scGabombaStatueFocusEnergies(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syScriptCameraGetActor()->motionFlags = 0;
+    scScriptCameraGetActor()->motionFlags = 0;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(40);
-    syFieldScriptSetMessageId(MsgGabombaFocusEnergies);
+    scFieldScriptWait(40);
+    scFieldScriptSetMessageId(MsgGabombaFocusEnergies);
     // "Focus your energies!"
     fdScriptShowMessage(ACTOR_AKAFUBU, 0);
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
-    syWait(1);
+    sySynch(1);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
     fdActorSetSpeed(ACTOR_SHEBA, 0.8);
     fdActorSetSpeed(ACTOR_PIERS, 0.8);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorSetScript(ACTOR_KRADEN, GabombaStatueKradenFocusScript);
-    syWait(10);
+    sySynch(10);
     fdActorSetScript(MainRoutineStateWork.leaderActorId, GabombaStatueLeaderFocusScript);
     fdActorSetScript(ACTOR_JENNA, GabombaStatueJennaFocusScript);
     fdActorSetScript(ACTOR_PIERS, GabombaStatuePiersFocusScript);
     scFieldActorWaitForScriptEndById(ACTOR_KRADEN);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraSetSpeed(1.2);
     fdCameraMoveTo(434, CAMERA_KEEP, 286, 1);
     fdActorSetSpeed(ACTOR_KRADEN, 1.2);
     fdActorRunScriptAndWait(ACTOR_KRADEN, GabombaStatueKradenPointsScript);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_NORTH_NORTHEAST);
     // "Everyone! Look over here!"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdCameraSetSpeed(4.8);
     fdCameraMoveTo(434, CAMERA_KEEP, 168, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
@@ -2092,12 +2096,12 @@ void          scGabombaStatueFocusEnergies(void)
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 420, 272);
     fdActorWalkTo(ACTOR_SHEBA, 444, 272);
     fdActorWalkTo(ACTOR_JENNA, 468, 272);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(0, 0);
     fdPaletteFadeInterpolate(80);
-    syWait(80);
-    syFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_FACE_EAST_B);
+    sySynch(80);
+    scFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_FACE_EAST_B);
 }
 
 // The party watches the orb statues' charges run along the broken channel, and is sent back down as
@@ -2107,7 +2111,7 @@ void scGabombaStatueWatchTheChargesStick(void)
     Sint32 south = FACING_SOUTH;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     fdActorSetPosAndFacing(MainRoutineStateWork.leaderActorId, toFIXED(348), toFIXED(312), south);
@@ -2115,22 +2119,22 @@ void scGabombaStatueWatchTheChargesStick(void)
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(432), toFIXED(312), FACING_SOUTH_SOUTHEAST);
     fdActorSetPosAndFacing(ACTOR_SHEBA, toFIXED(448), toFIXED(312), south);
     fdActorSetPosAndFacing(ACTOR_JENNA, toFIXED(468), toFIXED(312), south);
-    syWait(1);
+    sySynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdScriptPlaySound(SE_SHIMMER);
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeInterpolate(40);
-    syWait(80);
+    sySynch(80);
     scGabombaStatueReleaseCharges();
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeInterpolate(10);
-    syWait(20);
+    sySynch(20);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scFieldActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -2144,10 +2148,10 @@ void scGabombaStatueWatchTheChargesStick(void)
     fdScriptPlaySound(SE_PSYNERGY_START);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE), SPRITE_COLOR_WHITE);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE), SPRITE_COLOR_WHITE);
-    syWait(8);
+    sySynch(8);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE), SPRITE_COLOR_BGR);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE), SPRITE_COLOR_NORMAL);
-    syWait(8);
+    sySynch(8);
     fdActorGet(MainRoutineStateWork.leaderActorId)->lookTimer = (syRandomBelow(40)) + 10;
     fdActorGet(ACTOR_PIERS)->lookTimer                        = (syRandomBelow(40)) + 10;
     fdActorGet(ACTOR_JENNA)->lookTimer                        = (syRandomBelow(40)) + 10;
@@ -2160,11 +2164,11 @@ void scGabombaStatueWatchTheChargesStick(void)
     fdActorSetScript(ACTOR_KRADEN, GabombaStatueLookNorthAndWestScript);
     fdScriptPlaySound(MUS_RITUALS);
     scGabombaStatueRunCharges(ACTOR_CHARGE_A, 0);
-    syFieldScriptWait(80);
+    scFieldScriptWait(80);
     fdScriptSetFlag(FLAG_GABOMBA_MUSIC_SILENCED);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_B);
+    scFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_B);
 }
 
 extern Uint32 GabombaStatueChannelSeeds[16];
@@ -2176,7 +2180,7 @@ void          scGabombaStatueSeeHowItWorks(void)
     Sint32 piers = SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_PIERS;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorSetPosAndFacing(
         MainRoutineStateWork.leaderActorId, toFIXED(348), toFIXED(312), FACING_NORTH);
@@ -2184,16 +2188,16 @@ void          scGabombaStatueSeeHowItWorks(void)
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(432), toFIXED(312), FACING_NORTH_NORTHWEST);
     fdActorSetPosAndFacing(ACTOR_SHEBA, toFIXED(448), toFIXED(312), FACING_NORTH);
     fdActorSetPosAndFacing(ACTOR_JENNA, toFIXED(468), toFIXED(312), FACING_NORTH);
-    syWait(1);
+    sySynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
-    syFieldScriptSetMessageId(MsgGabombaUnderstandsChannel);
+    scFieldScriptSetMessageId(MsgGabombaUnderstandsChannel);
     // "Ah! So that's how it works!"
     fdScriptShowMessage(ACTOR_KRADEN, 0);
-    syScriptCameraGetActor()->motionFlags = 0;
+    scScriptCameraGetActor()->motionFlags = 0;
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(392, CAMERA_KEEP, 292, 1);
     fdCameraWaitForArrival();
@@ -2206,7 +2210,7 @@ void          scGabombaStatueSeeHowItWorks(void)
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_SHEBA, 0);
     // "Should we reconnect the conduit so he can complete the ceremony?"
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_JENNA, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
         fdActorSetSpeed(ACTOR_PIERS, 2);
@@ -2318,7 +2322,7 @@ void          scGabombaStatueSeeHowItWorks(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorTableSnapshot();
-    syFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_SOUTH);
+    scFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_SOUTH);
 }
 
 // Once the Gabomba has responded, Akafubu comes up into the statue, and the party tells him how it
@@ -2332,7 +2336,7 @@ void scGabombaStatueSawEnergyFlow(void)
     ACTOR *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scGabombaStatueSetUpChannelPuzzle(
         CHANNEL_ORIGIN_COLUMN, CHANNEL_ORIGIN_ROW, GabombaStatueChannelSeeds[index], ACTOR_BLOCK_A);
@@ -2348,14 +2352,14 @@ void scGabombaStatueSawEnergyFlow(void)
     fdActorSetPos(ACTOR_BLOCK_E, 0, 0);
     fdActorSetPos(ACTOR_BLOCK_F, 0, 0);
     fdActorSetPos(ACTOR_BLOCK_G, 0, 0);
-    syWait(1);
+    sySynch(1);
     fdCameraMoveTo(440, CAMERA_KEEP, 182, 0);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
     fdActorSetPosAndFacing(ACTOR_JENNA, toFIXED(472), toFIXED(216), FACING_SOUTH);
     fdActorSetPosAndFacing(ACTOR_AKAFUBU, toFIXED(472), toFIXED(200), FACING_SOUTH_SOUTHEAST);
-    syWait(1);
+    sySynch(1);
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -2365,7 +2369,7 @@ void scGabombaStatueSawEnergyFlow(void)
     fdActorSetSpeed(ACTOR_AKAFUBU, 1);
     fdActorSetScript(ACTOR_JENNA, GabombaStatueJennaWatchesScript);
     fdActorRunScriptAndWait(ACTOR_AKAFUBU, GabombaStatueAkafubuComesUpScript);
-    syFieldScriptSetMessageId(MsgGabombaSawEnergyFlow);
+    scFieldScriptSetMessageId(MsgGabombaSawEnergyFlow);
     // "Yeah, we know... We saw your magic energy flowing past us."
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorFaceDirection(ACTOR_AKAFUBU, FACING_NORTH_NORTHWEST, 0);
@@ -2385,7 +2389,7 @@ void scGabombaStatueSawEnergyFlow(void)
     hand->motionFlags |= ACTOR_FLOATS;
     fdActorSetSpriteFlags(hand, 0);
     fdActorSelectAnimation(hand, 1);
-    syWait(1);
+    sySynch(1);
     actor         = fdActorGet(ACTOR_JENNA);
     actor->facing = syAtan(hand->z.fixed - actor->z.fixed, hand->x.fixed - actor->x.fixed);
     fdCameraMoveToFX(hand->x.fixed, -1, hand->z.fixed, 1);
@@ -2399,7 +2403,7 @@ void scGabombaStatueSawEnergyFlow(void)
     // "So we completed the circuit so that your magic energy could go where..."
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorSetAttachedEffect(ACTOR_AKAFUBU, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "But...if you truly did this, then why? Why did you help me?"
     fdScriptShowMessage(ACTOR_AKAFUBU, 0);
     fdActorSetPosAndFacing(
@@ -2407,7 +2411,7 @@ void scGabombaStatueSawEnergyFlow(void)
     fdActorSetPosAndFacing(ACTOR_PIERS, toFIXED(440), toFIXED(204), FACING_SOUTH);
     fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(456), toFIXED(204), FACING_SOUTH_SOUTHEAST);
     fdActorSetPosAndFacing(ACTOR_SHEBA, toFIXED(488), toFIXED(204), FACING_SOUTH);
-    syWait(1);
+    sySynch(1);
     // "We were sort of hoping that we could take the orb if your ceremony..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_AKAFUBU, FACING_NORTH_NORTHEAST, 0);
@@ -2425,13 +2429,13 @@ void scGabombaStatueSawEnergyFlow(void)
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     // "We saw a light through there, so we suspect there must be another..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(0, 0);
     fdPaletteFadeInterpolate(60);
     fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
-    syWait(60);
-    syFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST);
+    sySynch(60);
+    scFieldScriptSetExitRequest(GABOMBA_STATUE_ARROWS_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST);
 }
 
 // Back from a failed ceremony whose charges reached the statue in the middle apart, Kraden notices
@@ -2441,12 +2445,12 @@ void scGabombaStatueKradenNoticesTiming(void)
     scGabombaStatueStopClock();
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_KRADEN), SPRITE_COLOR_HIDDEN);
-    syWait(10);
-    syFieldScriptSetMessageId(MsgGabombaChannelTiming);
+    sySynch(10);
+    scFieldScriptSetMessageId(MsgGabombaChannelTiming);
     // "It looks like just fixing the channel should do the trick... Maybe..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
-    syWait(1);
+    sySynch(1);
     fdScriptSetFlag(FLAG_GABOMBA_TIMING_NOTICED);
     scGabombaStatueRestartClock();
 }
@@ -2468,7 +2472,7 @@ Sint32 scInit(void)
             scGabombaStatueTurnCogs(1);
         scGabombaStatueDrawCogMetatiles();
     }
-    fdActorGet(syFieldPartyGetLeaderActor())->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGet(scFieldPartyGetLeaderActor())->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     scene                                                    = MainRoutineStateWork.next;
     if (scene == SCENE_GABOMBA_STATUE_BONE_ARMLET_CHEST)
     {
@@ -2584,7 +2588,7 @@ void scGabombaStatueInitCogs(void)
 // Which of the channel's seeds this game lays it from: the letters of the leader's name added up.
 Sint32 scGabombaStatueGetPuzzleSeed(void)
 {
-    UNIT  *leader = syUnitGet(MainRoutineStateWork.leaderActorId);
+    UNIT  *leader = gmUnitGet(MainRoutineStateWork.leaderActorId);
     Sint32 sum    = 0;
     Uint32 i;
 
@@ -2628,10 +2632,10 @@ void scGabombaStatueInitArrows(void)
         fdActorSetPos(ACTOR_CHARGE_D, 0, 0);
         scGabombaStatueResetClock();
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdCameraMoveToFX(leader->x.fixed, -1, leader->z.fixed, 0);
         fdMapGridCenterOnFollowedPoint();
-        syWait(1);
+        sySynch(1);
         fdScriptEnd();
     }
     if (fdScriptGetFlag(FLAG_GABOMBA_SAW_HOW_IT_WORKS)
@@ -2662,7 +2666,7 @@ void scGabombaStatueInitArrows(void)
     if (fdScriptGetFlag(FLAG_GABOMBA_BACK_FROM_CEREMONY))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
@@ -2811,7 +2815,7 @@ Sint32 scGabombaStatueLayChannel(Sint32 seed)
     state->seed = seed - 1;
 retry:
     state->seed += 1;
-    RandomSeed   = state->seed;
+    RandWork     = state->seed;
     syWordsClearEntry(state, sizeof(state->metatiles));
     state->metatiles[CHANNEL_MIDDLE_STATUE_ROW][CHANNEL_MIDDLE_STATUE_COLUMN].kind = PIECE_STOP;
     state->metatiles[CHANNEL_STATUES_ROW][CHANNEL_BLUE_STATUE_COLUMN].kind         = PIECE_STOP;
@@ -3407,14 +3411,14 @@ void scGabombaStatuePressLeftArrowPanel(void)
         {
             fdScriptPlaySound(SE_GABOMBA_STATUE_ARROW);
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             scGabombaStatueSetBlockAnimation(BLOCK_ANIM_TURN_COUNTERCLOCKWISE);
             for (i = 0; i < BLOCK_TURN_TICKS; i++)
             {
                 Sint32 *offset  = &state->blocksAngle;
 
                 *offset        -= DEGtoANG(90) / BLOCK_TURN_TICKS;
-                syWait(1);
+                sySynch(1);
             }
             scGabombaStatueTurnBlocks(0);
             fdScriptEnd();
@@ -3457,14 +3461,14 @@ void scGabombaStatuePressRightArrowPanel(void)
         {
             fdScriptPlaySound(SE_GABOMBA_STATUE_ARROW);
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             scGabombaStatueSetBlockAnimation(BLOCK_ANIM_TURN_CLOCKWISE);
             for (i = 0; i < BLOCK_TURN_TICKS; i++)
             {
                 Sint32 *offset  = &state->blocksAngle;
 
                 *offset        += DEGtoANG(90) / BLOCK_TURN_TICKS;
-                syWait(1);
+                sySynch(1);
             }
             scGabombaStatueTurnBlocks(1);
             fdScriptEnd();
@@ -3502,8 +3506,8 @@ void scGabombaStatueDrawRaisedBlocks(void)
     Sint32           affine  = 0;
     SCENE_STATE     *state   = &SceneStateWork;
     SPR_VIEW        *oam     = state->oam;
-    Sint32           scrollX = syMapStateView(RamHeapSlots->mapGrid)[0] & FIELD_PIXEL_MASK;
-    Sint32           scrollZ = syMapStateView(RamHeapSlots->mapGrid)[1] & FIELD_PIXEL_MASK;
+    Sint32           scrollX = fdMapStateView(RamHeapSlots->mapGrid)[0] & FIELD_PIXEL_MASK;
+    Sint32           scrollZ = fdMapStateView(RamHeapSlots->mapGrid)[1] & FIELD_PIXEL_MASK;
     Uint16           tile    = VramCacheEntries[state->blockTileEntry].offset >> 5;
     AFFINE_TRANSFORM effect;
     Sint32           id;
@@ -3827,12 +3831,12 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
                     done = FALSE;
                 scGabombaStatueMoveCharge(actor, tick, id);
             }
-            syWait(1);
+            sySynch(1);
         }
         if (done)
             break;
     }
-    syWait(20);
+    sySynch(20);
     result = CHARGE_ARRIVAL_NONE;
     if (check)
     {
@@ -4115,9 +4119,9 @@ void scGabombaStatueStopClock(void)
     CLOCK_WORK *clock = CLOCK_STATE;
 
     if (clock->mode)
-        syFieldCloseEvent(scGabombaStatueCountDownShowingClock);
+        scFieldCloseEvent(scGabombaStatueCountDownShowingClock);
     else
-        syFieldCloseEvent(scGabombaStatueCountDown);
+        scFieldCloseEvent(scGabombaStatueCountDown);
 }
 
 // Starts the clock counting down from a minute.
@@ -4164,10 +4168,8 @@ void scGabombaStatuePlaceSwitchActors(const Uint16 *entry)
 }
 
 // Finds the current target's table row and shrinks it.
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
-
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 

@@ -26,13 +26,12 @@
 #include "game/system_call.h"
 #include "text/msg_ids.h"
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // Set as Pound on a stake of the Psynergy Stone's room stirs the King Scorpion out of the sand, and
 // it flees into the King Scorpion's room.
@@ -155,7 +154,7 @@ void               fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 void               scYampiDesertElderRefusesToQuit(void);
 void               scYampiDesertBlockPoundedStakes(Uint16 *list);
 void               scYampiDesertOpenStakeMetatiles(Uint16 *list);
-void               syFieldScriptWait(Sint32 ticks);
+void               scFieldScriptWait(Sint32 ticks);
 ACTOR             *scYampiDesertCreateScoopGem(void);
 extern ACTOR      *YampiDesertSandRipple;
 void               scYampiDesertClearRaisedCue(void);
@@ -772,7 +771,7 @@ void scYampiDesertWatchScorpionStop(void)
     fdScriptEnd();
 }
 
-#include "../field/field_effect_advance_motion_priority.c"
+#include "shared/field_effect_advance_motion_priority.c"
 
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
@@ -836,11 +835,11 @@ void scYampiDesertStirScorpion(void)
     fdActorMoveToAndWaitById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 254, 248);
     fdActorMoveToAndWaitById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 352, 240);
     syCloseEvent(scYampiDesertPlayScorpionRumble);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     syCloseEvent(scYampiDesertRippleFollowsScorpion);
     sySynch(1);
     fdActorSetPos(ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE, 0, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scYampiDesertBurstSand(toFIXED(352), 0, toFIXED(248));
     sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
     fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION)->velocityY = toFIXED(6);
@@ -874,11 +873,11 @@ void scYampiDesertStirScorpionAgain(void)
     fdActorMoveToAndWait(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 248, 648);
     fdActorMoveToAndWait(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 248, 576);
     syCloseEvent(scYampiDesertPlayScorpionRumble);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     syCloseEvent(scYampiDesertRippleFollowsScorpion);
     sySynch(1);
     fdActorSetPos(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE, 0, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scYampiDesertBurstSand(toFIXED(248), 0, toFIXED(576));
     sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
     fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION)->velocityY = toFIXED(6);
@@ -887,7 +886,7 @@ void scYampiDesertStirScorpionAgain(void)
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION),
                           SPRITE_FLAG_SHADOW);
     fdActorMoveToAndWaitById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 256, 560);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorStop(MainRoutineStateWork.leaderActorId);
     sySoundPlay(SE_WATER_MOVE);
     fdActorSetSpeed(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 0.8);
@@ -916,7 +915,7 @@ void scYampiDesertCornerScorpion(void)
     syCloseEvent(scYampiDesertPlayScorpionRumble);
     fdActorFaceDirectionById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, FACING_SOUTH, 0);
     fdActorStop(MainRoutineStateWork.leaderActorId);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     syGameFlagSet(FLAG_YAMPI_DESERT_SCORPION_CORNERED);
     fdScriptEnd();
 }
@@ -986,12 +985,12 @@ void scYampiDesertTrapKingScorpion(void)
         sySynch(1);
     } while (YampiDesertSandRipple->scaleX >= toFIXED(2) / 10);
     fdActorSetPos(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE, 0, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(232, CAMERA_KEEP, 196, 1);
     fdActorShowEmoteById(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 232, 164);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scYampiDesertSetPosAndFacing(
         ACTOR_KING_SCORPION_ROOM_KING_SCORPION, toFIXED(232), toFIXED(184), FACING_SOUTH);
     sySynch(1);
@@ -1008,18 +1007,18 @@ void scYampiDesertTrapKingScorpion(void)
     fdActorMoveToAndWaitById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 216, 184);
     fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     fdActorFaceDirectionAndRefreshById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, FACING_EAST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scYampiDesertScorpionUsesScoop();
     sySoundPlay(SE_WHOOSH);
     scYampiDesertRaiseSandCloud();
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_LEADER_WALK_BACKWARDS);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     sySoundPlay(SE_DUST_PUFF);
     for (i = 0; i < 14; i++)
     {
@@ -1033,7 +1032,7 @@ void scYampiDesertTrapKingScorpion(void)
     scorpion->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION), 0);
     fdActorMoveToAndWaitById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 232, 168);
-    syFieldScriptWait(3);
+    scFieldScriptWait(3);
     sySoundPlay(SE_DUST_PUFF);
     for (i = 0; i < 6; i++)
     {
@@ -1105,23 +1104,35 @@ void scYampiDesertRevealRockHint(void)
     if (column == 15)
     {
         if (row == 41)
-            MOVE_LEADER_TO(14, 41)
+        {
+            MOVE_LEADER_TO(14, 41);
+        }
         else if (row == 43)
-            MOVE_LEADER_TO(16, 43)
+        {
+            MOVE_LEADER_TO(16, 43);
+        }
     }
     else if (column == 16)
     {
         if (row == 40)
-            MOVE_LEADER_TO(16, 39)
+        {
+            MOVE_LEADER_TO(16, 39);
+        }
         else if (row == 41)
-            MOVE_LEADER_TO(16, 42)
+        {
+            MOVE_LEADER_TO(16, 42);
+        }
     }
     else if (column == 18)
     {
         if (row == 40)
-            MOVE_LEADER_TO(18, 41)
+        {
+            MOVE_LEADER_TO(18, 41);
+        }
         else if (row == 43)
-            MOVE_LEADER_TO(17, 43)
+        {
+            MOVE_LEADER_TO(17, 43);
+        }
     }
 }
 
@@ -1151,15 +1162,23 @@ void scYampiDesertHideRockHint(void)
     fdMapGridCopyMetatileTilesIndicesRect(88, 89, 36, 25, 5, 5);
     fdMapGridCopyMetatileAttributes(88, 89, 5, 5, 36, 25);
     if (column == 15 && row == 44)
-        MOVE_LEADER_TO(15, 43)
+    {
+        MOVE_LEADER_TO(15, 43);
+    }
     else if (column == 17 && row == 44)
-        MOVE_LEADER_TO(17, 43)
+    {
+        MOVE_LEADER_TO(17, 43);
+    }
     else if (column == 19)
     {
         if (row == 40)
-            MOVE_LEADER_TO(19, 41)
+        {
+            MOVE_LEADER_TO(19, 41);
+        }
         else if (row == 42)
-            MOVE_LEADER_TO(18, 42)
+        {
+            MOVE_LEADER_TO(18, 42);
+        }
     }
 }
 
@@ -1312,7 +1331,7 @@ void          scYampiDesertTravelersLookUp(Sint32 p0)
     fdCameraSetSpeed(2.4);
     fdCameraMoveTo(212, CAMERA_KEEP, 212, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_TRAVELER_FOLLOWING_THE_PIRATES, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_TRAVELER_SEEKING_EVIDENCE, FACING_SOUTH_SOUTHWEST, 20);
     // "Maybe... Maybe we can get through the desert after all!"
@@ -1353,19 +1372,19 @@ void          scYampiDesertTravelersLookUp(Sint32 p0)
         Sint32 path = (Sint32)YampiDesertTravelersFollow;
 
         fdActorSetMovementTypeById(ACTOR_ELDER, path);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetMovementTypeById(ACTOR_TRAVELER_WHO_WOULD_TURN_BACK, path);
         fdCameraSetSpeed(0.4);
         fdCameraMoveTo(240, CAMERA_KEEP, 280, 1);
         fdActorSetMovementTypeById(ACTOR_TRAVELER_FOLLOWING_THE_PIRATES, path);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetMovementTypeById(ACTOR_TRAVELER_SEEKING_EVIDENCE, path);
     }
     {
         Sint32 path = (Sint32)YampiDesertLastTravelersFollow;
 
         fdActorSetMovementTypeById(ACTOR_DIZZY_TRAVELER, path);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetMovementTypeAndWaitById(ACTOR_PARCHED_TRAVELER, path);
     }
     fdActorStop(state->leaderActorId);
@@ -1445,7 +1464,7 @@ void scYampiDesertDropScoopGem(void)
     fdScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
     actor = scYampiDesertCreateScoopGem();
     fdPartyInventoryGiveItem(ITEM_SCOOP_GEM, 0);
@@ -1763,7 +1782,7 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
     case state_:                                                                                   \
         scFieldActorSetMoveTarget((Sint32)actor, x, 0, z);                                         \
         *state = state_ + 1;                                                                       \
-        break;
+        break
 
 // As WALK, after scYampiDesertClearRaisedCue.
 #define WALK_ON(state_, x, z)                                                                      \
@@ -1771,14 +1790,14 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
         scYampiDesertClearRaisedCue();                                                             \
         scFieldActorSetMoveTarget((Sint32)actor, x, 0, z);                                         \
         *state = state_ + 1;                                                                       \
-        break;
+        break
 
 // Waits for the actor to arrive, then goes on to step next.
 #define ARRIVE(state_, next)                                                                       \
     case state_:                                                                                   \
         if (scYampiDesertHasArrived(actor))                                                        \
             *state = next;                                                                         \
-        break;
+        break
 
 // Waits for the actor to arrive, then goes on to step turn once the flag is set and to step next
 // while it is not.
@@ -1791,7 +1810,7 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
             else                                                                                   \
                 *state = next;                                                                     \
         }                                                                                          \
-        break;
+        break
 
 // The buried King Scorpion's round in the Psynergy Stone's room, a loop of steps, two to each
 // point: an even step sends it toward the point, the odd one after waits for it there. Once Pound
@@ -1802,13 +1821,13 @@ void scYampiDesertScorpionRoamsPsynergyStone(ACTOR *actor)
 
     switch (*state)
     {
-        WALK(0, 280, 200)
-        ARRIVE(1, 2)
-        WALK(2, 280, 264)
-        ARRIVE(3, 4)
-        WALK(4, 184, 264)
-        ARRIVE(5, 6)
-        WALK(6, 184, 248)
+        WALK(0, 280, 200);
+        ARRIVE(1, 2);
+        WALK(2, 280, 264);
+        ARRIVE(3, 4);
+        WALK(4, 184, 264);
+        ARRIVE(5, 6);
+        WALK(6, 184, 248);
         case 7:
             if (scYampiDesertHasArrived(actor))
             {
@@ -1823,8 +1842,8 @@ void scYampiDesertScorpionRoamsPsynergyStone(ACTOR *actor)
                 }
             }
             break;
-            WALK(8, 184, 200)
-            ARRIVE(9, 0)
+            WALK(8, 184, 200);
+            ARRIVE(9, 0);
     }
 }
 
@@ -1836,7 +1855,7 @@ void scYampiDesertSetUpPsynergyStoneScorpion(void)
     ACTOR  *actor;
     ACTOR **followed;
 
-    syFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
     followed              = &YampiDesertSandRipple;
     actor                 = fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE);
     actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -1870,11 +1889,11 @@ void scYampiDesertScorpionRoamsKingScorpion(ACTOR *actor)
 
     switch (*state)
     {
-        WALK(0, 312, 664)
-        ARRIVE(1, 2)
-        WALK(2, 312, 728)
-        ARRIVE(3, 4)
-        WALK(4, 246, 728)
+        WALK(0, 312, 664);
+        ARRIVE(1, 2);
+        WALK(2, 312, 728);
+        ARRIVE(3, 4);
+        WALK(4, 246, 728);
         case 5:
             if (scYampiDesertHasArrived(actor))
             {
@@ -1889,17 +1908,17 @@ void scYampiDesertScorpionRoamsKingScorpion(ACTOR *actor)
                 }
             }
             break;
-            WALK(6, 184, 728)
-            ARRIVE(7, 8)
-            WALK(8, 184, 712)
-            ARRIVE(9, 10)
-            WALK(10, 280, 712)
-            ARRIVE(11, 12)
-            WALK(12, 280, 760)
-            ARRIVE(13, 14)
-            WALK(14, 232, 760)
-            ARRIVE(15, 16)
-            WALK(16, 232, 744)
+            WALK(6, 184, 728);
+            ARRIVE(7, 8);
+            WALK(8, 184, 712);
+            ARRIVE(9, 10);
+            WALK(10, 280, 712);
+            ARRIVE(11, 12);
+            WALK(12, 280, 760);
+            ARRIVE(13, 14);
+            WALK(14, 232, 760);
+            ARRIVE(15, 16);
+            WALK(16, 232, 744);
         case 17:
             if (scYampiDesertHasArrived(actor))
             {
@@ -1909,16 +1928,16 @@ void scYampiDesertScorpionRoamsKingScorpion(ACTOR *actor)
                     *state = 32;
             }
             break;
-            WALK(18, 232, 664)
-            ARRIVE(19, 0)
-            WALK_ON(32, 296, 744)
-            ARRIVE(33, 34)
-            WALK(34, 296, 760)
-            ARRIVE(35, 36)
-            WALK(36, 232, 760)
-            ARRIVE(37, 38)
-            WALK(38, 232, 744)
-            ARRIVE(39, 32)
+            WALK(18, 232, 664);
+            ARRIVE(19, 0);
+            WALK_ON(32, 296, 744);
+            ARRIVE(33, 34);
+            WALK(34, 296, 760);
+            ARRIVE(35, 36);
+            WALK(36, 232, 760);
+            ARRIVE(37, 38);
+            WALK(38, 232, 744);
+            ARRIVE(39, 32);
     }
 }
 
@@ -1930,7 +1949,7 @@ void scYampiDesertSetUpKingScorpionScorpion(void)
     ACTOR  *actor;
     ACTOR **followed;
 
-    syFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
     followed              = &YampiDesertSandRipple;
     actor                 = fdActorGetById(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE);
     actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -1968,21 +1987,21 @@ void scYampiDesertScorpionRoamsToTrap(ACTOR *actor)
 
     switch (*state)
     {
-        WALK(0, 312, 264)
-        ARRIVE(1, 2)
-        WALK(2, 312, 344)
-        ARRIVE(3, 4)
-        WALK(4, 296, 344)
-        ARRIVE_OR(5, FLAG_YAMPI_DESERT_STAKE_POUNDED(2), 32, 6)
-        WALK(6, 168, 344)
-        ARRIVE(7, 8)
-        WALK(8, 168, 296)
-        ARRIVE(9, 10)
-        WALK(10, 184, 296)
-        ARRIVE_OR(11, FLAG_YAMPI_DESERT_STAKE_POUNDED(1), 48, 12)
-        WALK(12, 280, 296)
-        ARRIVE(13, 14)
-        WALK(14, 280, 328)
+        WALK(0, 312, 264);
+        ARRIVE(1, 2);
+        WALK(2, 312, 344);
+        ARRIVE(3, 4);
+        WALK(4, 296, 344);
+        ARRIVE_OR(5, FLAG_YAMPI_DESERT_STAKE_POUNDED(2), 32, 6);
+        WALK(6, 168, 344);
+        ARRIVE(7, 8);
+        WALK(8, 168, 296);
+        ARRIVE(9, 10);
+        WALK(10, 184, 296);
+        ARRIVE_OR(11, FLAG_YAMPI_DESERT_STAKE_POUNDED(1), 48, 12);
+        WALK(12, 280, 296);
+        ARRIVE(13, 14);
+        WALK(14, 280, 328);
         case 15:
             if (scYampiDesertHasArrived(actor))
             {
@@ -1997,30 +2016,30 @@ void scYampiDesertScorpionRoamsToTrap(ACTOR *actor)
                 }
             }
             break;
-            WALK(16, 280, 360)
-            ARRIVE(17, 18)
-            WALK(18, 200, 360)
-            ARRIVE(19, 20)
-            WALK(20, 200, 312)
-            ARRIVE_OR(21, FLAG_YAMPI_DESERT_STAKE_POUNDED(1), 34, 22)
-            WALK(22, 200, 264)
-            ARRIVE(23, 0)
-            WALK_ON(32, 296, 312)
-            ARRIVE(33, 34)
-            WALK_ON(34, 328, 312)
-            ARRIVE(35, 36)
-            WALK(36, 328, 376)
-            ARRIVE(37, 38)
-            WALK(38, 296, 376)
-            ARRIVE(39, 32)
-            WALK_ON(48, 184, 344)
-            ARRIVE(49, 50)
-            WALK(50, 168, 344)
-            ARRIVE(51, 52)
-            WALK(52, 168, 296)
-            ARRIVE(53, 54)
-            WALK(54, 184, 296)
-            ARRIVE(55, 48)
+            WALK(16, 280, 360);
+            ARRIVE(17, 18);
+            WALK(18, 200, 360);
+            ARRIVE(19, 20);
+            WALK(20, 200, 312);
+            ARRIVE_OR(21, FLAG_YAMPI_DESERT_STAKE_POUNDED(1), 34, 22);
+            WALK(22, 200, 264);
+            ARRIVE(23, 0);
+            WALK_ON(32, 296, 312);
+            ARRIVE(33, 34);
+            WALK_ON(34, 328, 312);
+            ARRIVE(35, 36);
+            WALK(36, 328, 376);
+            ARRIVE(37, 38);
+            WALK(38, 296, 376);
+            ARRIVE(39, 32);
+            WALK_ON(48, 184, 344);
+            ARRIVE(49, 50);
+            WALK(50, 168, 344);
+            ARRIVE(51, 52);
+            WALK(52, 168, 296);
+            ARRIVE(53, 54);
+            WALK(54, 184, 296);
+            ARRIVE(55, 48);
     }
 }
 
@@ -2056,7 +2075,7 @@ void scYampiDesertSetUpTrappedScorpion(void)
     }
     else
     {
-        syFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
+        scFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
         if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
             scYampiDesertSetPosAndFacing(
@@ -2080,7 +2099,7 @@ void scYampiDesertOpenScoopHole(void)
 void scYampiDesertScorpionUsesScoop(void)
 {
     fdPsynergyLoadResources(ABILITY_SCOOP, 1);
-    syFieldSetTickEvent(scYampiDesertOpenScoopHole, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertOpenScoopHole, EVENT_PASS_TICK);
     fdPsynergySetupActorPair(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, -1);
     fdPsynergyStartCast();
     fdPsynergyRunHandler(1);
@@ -2089,7 +2108,7 @@ void scYampiDesertScorpionUsesScoop(void)
     fdPsynergyEnd();
 }
 
-#include "shared/actor_hide.h"
+#include "shared/actor_hide.c"
 
 // Back from a battle, hides the unseen blocks again unless they were shown; otherwise marks them
 // shown.
@@ -2225,7 +2244,7 @@ void scYampiDesertLandAndFightKingScorpion(void)
     sySoundPlay(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpriteFlags(fdActorGetById(party->leaderActorId), SPRITE_FLAG_SHADOW);
-    syFieldScriptWait(24);
+    scFieldScriptWait(24);
     scYampiDesertBurstSand(leader->x.fixed, leader->y.fixed, leader->z.fixed);
     sySoundPlay(SE_THUMP);
     fdEffectSetAttached(party->leaderActorId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
@@ -2233,14 +2252,14 @@ void scYampiDesertLandAndFightKingScorpion(void)
     sySoundPlay(SE_DUST_PUFF);
     scorpion->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_KING_SCORPION), SPRITE_FLAG_SHADOW);
-    syFieldScriptWait(24);
+    scFieldScriptWait(24);
     scYampiDesertBurstSand(scorpion->x.fixed, scorpion->y.fixed, scorpion->z.fixed);
     sySoundPlay(SE_THUMP);
     fdActorFaceDirectionById(party->leaderActorId, FACING_NORTH, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     sySoundPlay(SE_BEAST_CRY);
     fdActorSetAnimationById(ACTOR_KING_SCORPION, 3);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scorpion->velocityY = toFIXED(8);
     scorpion->gravity   = toFIXED(9) / 10;
     fdActorSetSpeed(ACTOR_KING_SCORPION, 1.6);
@@ -2360,8 +2379,8 @@ void scYampiDesertSetUpBlitz(void)
         scYampiDesertStepOntoStakeTops();
         sySynch(10);
     }
-    syFieldSetTickEvent(scYampiDesertCheckUpperLevel, EVENT_PASS_TICK);
-    syFieldSetTickEvent(scYampiDesertLayerStakesWithLeader, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertCheckUpperLevel, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertLayerStakesWithLeader, EVENT_PASS_TICK);
 }
 
 // Sets up a stake that stands sunk to its top from the start: drawn underfoot and behind the party
@@ -2604,7 +2623,7 @@ void scYampiDesertSetUpBlowMaceChest(void)
     fdQueueMusic(SE_KIRIN);
     scYampiDesertPlaceStakes(YampiDesertBlowMaceChestStakes);
     scYampiDesertSetUpBlowMaceChestBlocks();
-    syFieldSetTickEvent(scYampiDesertUpdateSandFlow, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertUpdateSandFlow, EVENT_PASS_TICK);
 }
 
 // Places each stake of a room's list, sunk if Pound has sunk it.
@@ -2633,15 +2652,11 @@ void scYampiDesertPlaceStakes(const void *script)
 #undef ARRIVE_OR
 
 // Finds the current target's table row and shrinks it.
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
-
-#include "shared/geyser_update.h"
-
-#include "shared/geyser_draw.h"
-
-#include "shared/geyser_start.h"
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
+#include "shared/geyser_update.c"
+#include "shared/geyser_draw.c"
+#include "shared/geyser_start.c"
 
 // Makes actor id the geyser of entry slot, rising from minHeight to maxHeight pixels every six
 // seconds, starting timer ticks into its round, with an unseen platform at its top for the leader.

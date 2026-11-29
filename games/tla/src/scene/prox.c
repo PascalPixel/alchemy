@@ -16,11 +16,10 @@
 #include "graphics/palette_buffers.h"
 #include "field/actor_script.h"
 #include "macros.h"
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 #include "field/script_inline.h"
-#include "shared/script_check_spheres_overlap.h"
+#include "scene/script_check_spheres_overlap.h"
 #include "field/field_mode.h"
 #include "edition.h"
 #include "game/game.h"
@@ -207,7 +206,8 @@ typedef enum PROX_METATILE_BEHAVIOR
 extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
+
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
@@ -228,7 +228,7 @@ void scProxMercuryDjinniJoins(void)
         ACTOR_MERCURY_DJINNI, DJINNI_WATER19 / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_WATER19));
 }
 
-#include "shared/position_distance.h"
+#include "shared/position_distance.c"
 
 extern ACTOR_PLACE ProxSouthGateFarewellPlacements[];
 extern ACTOR_PLACE ProxTownPlacements[];
@@ -514,13 +514,13 @@ Sint32 scProxEndScript();
 void   scProxAskAboutIgloos(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgProxFelixYouLikeIgloosRight);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgProxFelixYouLikeIgloosRight);
     fdScriptAskYesNo(ACTOR_VILLAGER_ON_IGLOOS, 0);
     scProxEndScript();
 }
 
-#include "shared/leader_is_facing_north.h"
+#include "shared/leader_is_facing_north.c"
 
 // Prox's shops, as mnShopRun numbers them.
 enum
@@ -547,14 +547,14 @@ void scProxTalkToInnkeeper(void)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT))
         {
-            syFieldScriptSetMessageId((Sint32)MsgProxWeHadNoIdeaThere);
+            scFieldScriptSetMessageId((Sint32)MsgProxWeHadNoIdeaThere);
         }
         else
         {
-            syFieldScriptSetMessageId((Sint32)MsgProxFelixYourParentsHaveGone);
+            scFieldScriptSetMessageId((Sint32)MsgProxFelixYourParentsHaveGone);
         }
         fdScriptShowMessage(ACTOR_INNKEEPER, 0);
         scProxEndScript();
@@ -575,14 +575,14 @@ void scProxTalkToShopkeeper(void)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT))
         {
-            syFieldScriptSetMessageId((Sint32)MsgProxYourFosterGrandmotherKnew);
+            scFieldScriptSetMessageId((Sint32)MsgProxYourFosterGrandmotherKnew);
         }
         else
         {
-            syFieldScriptSetMessageId((Sint32)MsgProxYouGoAwayForLittle);
+            scFieldScriptSetMessageId((Sint32)MsgProxYouGoAwayForLittle);
         }
         fdScriptShowMessage(ACTOR_SHOPKEEPER, 0);
         scProxEndScript();
@@ -603,14 +603,14 @@ void scProxTalkToHealer(void)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT))
         {
-            syFieldScriptSetMessageId((Sint32)MsgProxNowThatLighthouseHasBeen);
+            scFieldScriptSetMessageId((Sint32)MsgProxNowThatLighthouseHasBeen);
         }
         else
         {
-            syFieldScriptSetMessageId((Sint32)MsgProxIHearAgatioAndKarst);
+            scFieldScriptSetMessageId((Sint32)MsgProxIHearAgatioAndKarst);
         }
         fdScriptShowMessage(ACTOR_HEALER, 0);
         scProxEndScript();
@@ -627,16 +627,16 @@ void scProxTalkToPlayingChild(void)
     Sint16       angle = actor->facing;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     actor->sceneByte = 1;
     if (state->psynergy == 0)
     {
         fdActorFaceActor(ACTOR_PLAYING_CHILD, MainRoutineStateWork.leaderActorId, 0);
-        syFieldScriptSetMessageId((Sint32)MsgProxWeeeeWhatFunNow);
+        scFieldScriptSetMessageId((Sint32)MsgProxWeeeeWhatFunNow);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgProxNowThatLighthouseIsLit);
+        scFieldScriptSetMessageId((Sint32)MsgProxNowThatLighthouseIsLit);
     }
     // "Now that the lighthouse is lit, we don't have to play in that stupid..."
     fdScriptShowMessage(ACTOR_PLAYING_CHILD, 0);
@@ -656,16 +656,16 @@ void scProxTalkToChildWhoMissesRunning(void)
     Sint16       angle = actor->facing;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     actor->sceneByte = 1;
     if (state->psynergy == 0)
     {
         fdActorFaceActor(ACTOR_CHILD_WHO_MISSES_RUNNING, MainRoutineStateWork.leaderActorId, 0);
-        syFieldScriptSetMessageId((Sint32)MsgProxIMissRunningAroundOutside);
+        scFieldScriptSetMessageId((Sint32)MsgProxIMissRunningAroundOutside);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgProxThatBlizzardWasUnreal);
+        scFieldScriptSetMessageId((Sint32)MsgProxThatBlizzardWasUnreal);
     }
     // "That blizzard was unreal, but it's gone now, and the weather's..."
     fdScriptShowMessage(ACTOR_CHILD_WHO_MISSES_RUNNING, 0);
@@ -685,16 +685,16 @@ void scProxTalkToTrainingChild(void)
     Sint16       angle = actor->facing;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     actor->sceneByte = 1;
     if (state->psynergy == 0)
     {
         fdActorFaceActor(ACTOR_TRAINING_CHILD, MainRoutineStateWork.leaderActorId, 0);
-        syFieldScriptSetMessageId((Sint32)MsgProxIfImGoing);
+        scFieldScriptSetMessageId((Sint32)MsgProxIfImGoing);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgProxYouGetMoreExerciseRunning);
+        scFieldScriptSetMessageId((Sint32)MsgProxYouGetMoreExerciseRunning);
     }
     // "You get more exercise running in the snow, because it's a lot harder..."
     fdScriptShowMessage(ACTOR_TRAINING_CHILD, 0);
@@ -715,24 +715,24 @@ void scProxSearchForParents(void)
     if (lit == 0)
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdScriptPlaySound(SE_DOOR_OPEN);
         fdMapGridCopyMetatilesTo(89, 0, 77, 16, 1, 2);
         fdScriptSetFlag(FLAG_DOOR_LEFT_OPEN);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetPosAndFacing(
             ACTOR_WARRIOR_SENT_FOR_PARENTS, toFIXED(520), toFIXED(360), FACING_SOUTH_SOUTHEAST);
         fdCameraGetActor()->motionFlags = lit;
         fdCameraSetSpeed(1.6);
         fdCameraMoveTo(552, CAMERA_KEEP, 388, 1);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetSpeed(ACTOR_WARRIOR_SENT_FOR_PARENTS, 1.2);
         fdActorWalkToAndWait(ACTOR_WARRIOR_SENT_FOR_PARENTS, 526, 384);
         fdActorFaceDirection(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, FACING_WEST, 0);
         fdActorWalkToAndWait(ACTOR_WARRIOR_SENT_FOR_PARENTS, 540, 388);
         fdActorFaceDirectionAndWait(ACTOR_WARRIOR_SENT_FOR_PARENTS, FACING_EAST);
         fdActorSetAnimation(ACTOR_WARRIOR_SENT_FOR_PARENTS, 4);
-        syFieldScriptSetMessageId((Sint32)MsgProxTheyreNotHere);
+        scFieldScriptSetMessageId((Sint32)MsgProxTheyreNotHere);
         // "They're not here..."
         fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_WARRIOR_SENT_FOR_PARENTS, 0);
         fdActorShowEmote(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -775,14 +775,14 @@ void scProxSearchForParents(void)
 void scProxDecideToGoToLighthouse(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraSetSpeed(4.8);
     fdCameraMoveTo(160, CAMERA_KEEP, 160, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_PUELLE, 1);
     fdActorFaceDirectionAndWait(ACTOR_PUELLE, FACING_NORTH_NORTHWEST);
-    syFieldScriptSetMessageId((Sint32)MsgProxWeCantWaitForAgatio);
+    scFieldScriptSetMessageId((Sint32)MsgProxWeCantWaitForAgatio);
     // "We can't wait for Agatio and his men any longer..."
     fdScriptShowMessage(ACTOR_PUELLE, 0);
     fdActorSetAttachedEffect(ACTOR_VILLAGER_GUARDING_THE_ROAD,
@@ -797,7 +797,7 @@ void scProxDecideToGoToLighthouse(void)
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_VILLAGER_ON_THE_HOSTAGES,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirectionAndWait(ACTOR_PUELLE, FACING_SOUTH_SOUTHWEST);
     // "If we wait much longer, this wind and snow will make it impossible..."
     fdScriptShowMessage(ACTOR_PUELLE, 0);
@@ -815,7 +815,7 @@ void scProxDecideToGoToLighthouse(void)
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_VILLAGER_ON_THE_HOSTAGES,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_VILLAGER_GUARDING_THE_ROAD, 4);
     // "Puelle, I can't let you go on your own..."
     fdScriptShowMessage(ACTOR_VILLAGER_GUARDING_THE_ROAD, 0);
@@ -893,7 +893,7 @@ void          scProxMeetPuelle(void)
     Sint32 owner;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(160, CAMERA_KEEP, 160, 1);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
@@ -901,7 +901,7 @@ void          scProxMeetPuelle(void)
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
     scFieldActorShowEmote(ACTOR_ELDER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirectionAndWait(ACTOR_ELDER, FACING_SOUTH_SOUTHWEST);
-    syFieldScriptSetMessageId((Sint32)MsgProxYouFelix);
+    scFieldScriptSetMessageId((Sint32)MsgProxYouFelix);
     // "You... Felix, it's you..."
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorShowEmote(ACTOR_PUELLE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -912,7 +912,7 @@ void          scProxMeetPuelle(void)
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     fdActorPlaceOnActor(ACTOR_MOLD_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_ISAAC, MainRoutineStateWork.leaderActorId);
-    syWait(1);
+    sySynch(1);
     fdActorFaceDirection(ACTOR_VILLAGER_FEELING_HELPLESS, FACING_NORTH_NORTHWEST, 0);
     fdActorSetSpeed(ACTOR_MOLD_KRADEN, 0.8);
     fdActorSetSpeed(ACTOR_ISAAC, 0.8);
@@ -946,7 +946,7 @@ void          scProxMeetPuelle(void)
     fdActorSetSpeed(ACTOR_ISAAC, 2.4);
     fdActorGet(ACTOR_ISAAC)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_ISAAC, 160, 140);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_ISAAC)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorSetAnimationAndWait(ACTOR_ISAAC, 21);
     fdActorFaceDirection(ACTOR_VILLAGER_GUARDING_THE_ROAD, FACING_NORTH_NORTHWEST, 0);
@@ -960,9 +960,9 @@ void          scProxMeetPuelle(void)
     // "Isaac, stop that..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_MOLD_KRADEN, 0);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_STILL);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_STAND);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTHEAST);
     fdActorSetAnimation(ACTOR_MOLD_KRADEN, 3);
     // "You are correct, but Isaac had reasons for fighting them."
@@ -990,7 +990,7 @@ void          scProxMeetPuelle(void)
     // A pause the player can cut short by holding a key.
     for (i = 0; i < 80; i++)
     {
-        syWait(1);
+        sySynch(1);
         if (PerWork.data != 0)
             break;
     }
@@ -1059,7 +1059,7 @@ void          scProxMeetPuelle(void)
     // "You think we can do it?" Yes: "I agree, Felix..."; No: "Felix, what are you thinking?"
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
-    result = syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    result = scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
     owner  = MainRoutineStateWork.leaderActorId;
     if (result == 0)
     {
@@ -1151,7 +1151,7 @@ void scProxMoldHidesInSnow(void)
     ACTOR *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 2);
     fdActorSetSpeed(ACTOR_MOLD, 2);
     actor        = fdActorGet(ACTOR_MOLD);
@@ -1160,7 +1160,7 @@ void scProxMoldHidesInSnow(void)
     actor                 = fdActorGet(MainRoutineStateWork.leaderActorId);
     actor->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 408, 326);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     actor                 = fdActorGet(MainRoutineStateWork.leaderActorId);
     actor->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
@@ -1170,18 +1170,18 @@ void scProxMoldHidesInSnow(void)
     actor                 = fdActorGet(ACTOR_MOLD);
     actor->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_MOLD, 408, 200);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     actor                 = fdActorGet(ACTOR_MOLD);
     actor->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorSetPos(ACTOR_MOLD, 0, 0);
     fdScriptPlaySound(SE_KOLIMA_BRIDGE_HOP);
     fdMapGridSetShake(1, 2, 1);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptPlaySound(SE_LANDING_THUD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptPlaySound(SE_ENEMY_CRY);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
     scFieldActorSetSpritePriority(ACTOR_MOLD, 2);
     actor                 = fdActorGet(ACTOR_MOLD);
@@ -1210,9 +1210,9 @@ void scProxScoopUpMold(void)
         FIELD_STATE *state = RamHeapSlots->fieldState;
 
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(1);
+        scFieldScriptEndLastingPsynergy(1);
         fdActorSetPosAndFacing(ACTOR_MOLD, toFIXED(408), toFIXED(145), FACING_SOUTH);
-        syWait(1);
+        sySynch(1);
         scFieldActorJump(ACTOR_MOLD, 4, 20);
         fdActorFaceActor(ACTOR_MOLD, MainRoutineStateWork.leaderActorId, 0);
         state->raisedCue = RAISED_MOLD_JOINS;
@@ -1236,9 +1236,8 @@ void scProxEndScoop(void)
     fdMapGridCopyMetatileAttributes(25, 3, 1, 1, 25, 9);
 }
 
-#include "shared/smoke_drift.h"
-
-#include "shared/smoke_spawn.h"
+#include "shared/smoke_drift.c"
+#include "shared/smoke_spawn.c"
 
 void scProxSmokeFromChimneys(void)
 {
@@ -1279,7 +1278,7 @@ void scProxEnterDoor(Sint32 srcX, Sint32 srcY, Sint32 x, Sint32 y, Sint32 width,
     Sint32       metatile;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (!fdScriptGetFlag(FLAG_DOOR_LEFT_OPEN))
     {
         if (width == 2)
@@ -1287,7 +1286,7 @@ void scProxEnterDoor(Sint32 srcX, Sint32 srcY, Sint32 x, Sint32 y, Sint32 width,
         else
             fdScriptPlaySound(SE_DOOR_OPEN);
         fdMapGridCopyMetatilesTo(srcX, srcY, x, y, width, height);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
     }
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     if (width == 1)
@@ -1304,11 +1303,11 @@ void scProxEnterDoor(Sint32 srcX, Sint32 srcY, Sint32 x, Sint32 y, Sint32 width,
         actor->facing = FACING_NORTH;
     }
     fdActorSetScript(MainRoutineStateWork.leaderActorId, LeaderWalkThroughDoorScript);
-    syWait(12);
+    sySynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptSetExitRequest(state->stepCue);
 }
 
 // Felix walks north into the door of the inn, the house on the left just inside the south entrance
@@ -1390,10 +1389,10 @@ void scProxClimbStairs(void)
         fdActorSetAnimation(id, ANIM_LEADER_LEAVE_ALTERNATE);
     else
         fdActorSetAnimation(id, ANIM_LEADER_LEAVE);
-    syWait(4);
+    sySynch(4);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(stairsExit);
+    scFieldScriptSetExitRequest(stairsExit);
 }
 
 // Felix comes down the stairs from a house into its basement: he appears on the stairs, steps down
@@ -1405,14 +1404,14 @@ void scProxComeDownStairs(Sint32 westOrSouth)
 
     actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (westOrSouth != 0)
     {
         // Without his shadow on the stairs, until he is down.
         fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
         scFieldActorSetPosAndResetMotion(
             actor, actor->x.fixed - toFIXED(1), actor->y.fixed, actor->z.fixed - toFIXED(6));
-        syWait(1);
+        sySynch(1);
         fdScriptStartScreenTransition();
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId,
                                    ANIM_LEADER_ARRIVE_ALTERNATE);
@@ -1421,7 +1420,7 @@ void scProxComeDownStairs(Sint32 westOrSouth)
     {
         scFieldActorSetPosAndResetMotion(
             actor, actor->x.fixed + toFIXED(1), actor->y.fixed, actor->z.fixed - toFIXED(6));
-        syWait(1);
+        sySynch(1);
         fdScriptStartScreenTransition();
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARRIVE);
     }
@@ -1447,10 +1446,10 @@ void   scProxGiveThanksForBeacon(void)
     ACTOR *leader;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scFieldActorStop(ACTOR_VILLAGER_ON_THE_RESCUED);
-    syWait(1);
+    sySynch(1);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 184, 484);
     fdActorSetPosAndFacing(ACTOR_ISAAC, toFIXED(168), toFIXED(484), FACING_NORTH);
     fdActorSetPosAndFacing(ACTOR_HOUSES_KRADEN, toFIXED(200), toFIXED(484), FACING_NORTH_NORTHWEST);
@@ -1459,15 +1458,15 @@ void   scProxGiveThanksForBeacon(void)
     fdActorSetPosAndFacing(
         ACTOR_VILLAGER_ON_THE_RESCUED, toFIXED(220), toFIXED(600), FACING_NORTH_NORTHWEST);
     fdActorSetPos(ACTOR_JENNA, 184, 684);
-    syWait(1);
+    sySynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(184, CAMERA_KEEP, 448, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
-    syFieldScriptSetMessageId((Sint32)MsgProxThankYouFelix);
+    scFieldScriptWait(20);
+    scFieldScriptSetMessageId((Sint32)MsgProxThankYouFelix);
     // "Thank you, Felix. And you, too, Isaac and Kraden."
     fdScriptShowMessage(ACTOR_HOUSES_ELDER, 0);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
@@ -1486,7 +1485,7 @@ void   scProxGiveThanksForBeacon(void)
     // "We're just glad to have helped save Weyard..."
     fdScriptShowMessage(ACTOR_ISAAC, 0);
     fdActorSetAttachedEffect(ACTOR_HOUSES_PUELLE, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "You've been through many trials, more than any of us can ever know..."
     fdScriptShowMessage(ACTOR_HOUSES_PUELLE, 0);
     fdActorSetAnimation(ACTOR_HOUSES_KRADEN, 4);
@@ -1516,7 +1515,7 @@ void   scProxGiveThanksForBeacon(void)
     fdScriptShowMessage(ACTOR_ISAAC, 0);
     fdActorSetAttachedEffect(ACTOR_VILLAGER_ON_PUELLES_WORRY,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "That's the direction in which Vale lies, is it not? Was the light..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_VILLAGER_ON_PUELLES_WORRY, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHEAST);
@@ -1525,7 +1524,7 @@ void   scProxGiveThanksForBeacon(void)
     fdScriptShowMessage(ACTOR_ISAAC, 0);
     fdActorFaceDirection(ACTOR_HOUSES_ELDER, FACING_SOUTH_SOUTHWEST, 0);
     fdActorSetAttachedEffect(ACTOR_HOUSES_ELDER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "The orb of golden light we saw... That was shining directly over Vale?"
     fdScriptShowMessage(ACTOR_HOUSES_ELDER, 0);
     fdActorShowEmote(ACTOR_HOUSES_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
@@ -1550,14 +1549,14 @@ void   scProxGiveThanksForBeacon(void)
     fdScriptShowMessage(ACTOR_HOUSES_PUELLE, 0);
     fdActorSetAnimation(ACTOR_HOUSES_ELDER, 4);
     // "We had hoped you might stay in Prox a while, but that sounds unlikely..."
-    syFieldScriptShowMessageThenWait(ACTOR_HOUSES_ELDER, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_HOUSES_ELDER, 0, 20);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_EAST);
     fdActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_SMILE, 0);
     // "Don't worry... We plan on returning as soon as things quiet down..." Yes: "Our village will
     // not soon forget..."; No: "You have just completed a long and difficult journey..."
     fdScriptOpenMessage(SPEAKER_WINDOW_ABOVE | ACTOR_ISAAC, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_WEST, 0);
-    if (!syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0))
+    if (!scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0))
     {
         fdActorSetAnimationAndWait(ACTOR_HOUSES_ELDER, 3);
         // "Our village will not soon forget that you saved us from the edge of..."
@@ -1591,7 +1590,7 @@ void   scProxGiveThanksForBeacon(void)
     // "You're right, Kraden... If we don't, you-know-who might start..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_ISAAC, 0);
     fdActorSetAttachedEffect(ACTOR_HOUSES_ELDER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "At least some of your cares have been remedied... You must be glad..."
     fdScriptShowMessage(ACTOR_HOUSES_ELDER, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
@@ -1628,7 +1627,7 @@ void   scProxGiveThanksForBeacon(void)
     fdScriptShowMessage(ACTOR_HOUSES_KRADEN, 0);
     fdActorShowEmote(ACTOR_HOUSES_ELDER, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
     // "And had your parents not been Adepts, the wave of Psynergy would..."
-    syFieldScriptShowMessageThenWait(ACTOR_HOUSES_ELDER, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_HOUSES_ELDER, 0, 20);
     // "Isaac! What's taking you two so long? Don't keep me waiting!"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     fdActorSetAttachedEffect(ACTOR_HOUSES_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1642,7 +1641,7 @@ void   scProxGiveThanksForBeacon(void)
     // sorry, Jenna! It sounds like things are going to take just a little bit longer..."
     fdScriptOpenMessage(SPEAKER_WINDOW_ABOVE | ACTOR_ISAAC, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_WEST, 0);
-    answer = syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    answer = scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
     if (answer == 0)
     {
         fdCameraSetSpeed(2.4);
@@ -1688,9 +1687,9 @@ void   scProxGiveThanksForBeacon(void)
     scFieldActorStop(ACTOR_ISAAC);
     scFieldActorStop(MainRoutineStateWork.leaderActorId);
     scFieldActorStop(ACTOR_HOUSES_KRADEN);
-    syWait(1);
+    sySynch(1);
     fdActorSetPos(ACTOR_CHILD_SENT_OUTSIDE, 0, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdCameraSetSpeed(2.4);
     fdCameraMoveTo(184, CAMERA_KEEP, 448, 1);
     fdActorWalkToAndWait(ACTOR_ISAAC, 168, 484);
@@ -1838,11 +1837,11 @@ void scProxInitTown(void)
             scProxStartPlayingChase(ACTOR_PLAYING_CHILD, 536, 360, 0);
             scProxStartPlayingChase(ACTOR_CHILD_WHO_MISSES_RUNNING, 536, 424, 1);
             scProxStartPlayingChase(ACTOR_TRAINING_CHILD, 580, 420, 2);
-            syWait(1);
+            sySynch(1);
             fdActorSetScript(ACTOR_PLAYING_CHILD, ProxFirstChildRuns);
             fdActorSetScript(ACTOR_CHILD_WHO_MISSES_RUNNING, ProxSecondChildRuns);
             fdActorSetScript(ACTOR_TRAINING_CHILD, ProxThirdChildRuns);
-            syWait(1);
+            sySynch(1);
         }
     }
     scFieldActorSetSpritePriority(ACTOR_TOWN_CRATE, 1);
@@ -1872,7 +1871,7 @@ void scProxInitMold(void)
         {
             actor         = fdActorGet(ACTOR_PUELLE);
             actor->facing = FACING_NORTH_NORTHWEST;
-            syWait(1);
+            sySynch(1);
         }
     }
     if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT))
@@ -1964,11 +1963,11 @@ void          scProxSayFarewell(void)
     if (fdScriptGetFlag(FLAG_THANKED_FOR_BEACON) != 0)
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdScriptPlaySound(SOUND_FADE_OUT_BGM);
         scFieldActorJump(ACTOR_JENNA, 2, 10);
         scFieldActorJump(ACTOR_JENNA, 4, 10);
-        syFieldScriptSetMessageId((Sint32)MsgProxWhatTookYouSoLong);
+        scFieldScriptSetMessageId((Sint32)MsgProxWhatTookYouSoLong);
         // "What took you so long? Mom and Dad are tired of waiting for you..."
         fdScriptShowMessage(ACTOR_JENNA, 0);
         fdCameraSetSpeed(3.2);
@@ -1983,7 +1982,7 @@ void          scProxSayFarewell(void)
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
         fdActorPlaceOnActor(ACTOR_ISAAC, MainRoutineStateWork.leaderActorId);
         fdActorPlaceOnActor(ACTOR_SOUTH_GATE_KRADEN, MainRoutineStateWork.leaderActorId);
-        syWait(1);
+        sySynch(1);
         fdActorSetSpeed(ACTOR_ISAAC, 0.8);
         fdActorSetSpeed(ACTOR_SOUTH_GATE_KRADEN, 0.8);
         fdActorSetScript(ACTOR_ISAAC, ProxIsaacStepsForward);
@@ -2029,10 +2028,10 @@ void          scProxSayFarewell(void)
         fdActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 40);
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_EAST);
         // "I just want to be home again... I want to see how my mother is doing..."
-        syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0, 10);
+        scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0, 10);
         fdActorFaceDirection(ACTOR_KYLE, FACING_SOUTH_SOUTHEAST, 20);
         // "Don't worry, Son. I'm sure Dora's doing fine. She's a strong woman."
-        syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_KYLE, 0, 20);
+        scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_KYLE, 0, 20);
         if (fdScriptGetFlag(FLAG_TRANSFERRED_VISITED_SICK_DORA) != 0)
         {
             fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
@@ -2081,7 +2080,7 @@ void          scProxSayFarewell(void)
         // mother, but I'll try to put it..."
         fdScriptOpenMessage(SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_WEST, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
         {
             fdActorSetAnimationAndWait(ACTOR_ISAAC, ANIM_NOD);
             // "Wow... Setting out like this takes me back to our own quest's..."
@@ -2140,21 +2139,21 @@ void          scProxSayFarewell(void)
         fdCameraMoveTo(144, CAMERA_KEEP, 246, 1);
         fdActorSetScript(ACTOR_JENNAS_FATHER, ProxJennasFatherWalksSouth);
         fdActorSetScript(ACTOR_JENNAS_MOTHER, ProxJennasMotherWalksSouth);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetScript(ACTOR_KYLE, ProxLeftFileWalksSouth);
         fdActorSetScript(ACTOR_MIA, ProxRightFileWalksSouth);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetScript(ACTOR_SHEBA, ProxLeftFileWalksSouth);
         fdActorSetScript(ACTOR_PIERS, ProxLeftFileWalksSouth);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetScript(ACTOR_IVAN, ProxRightFileWalksSouth);
         fdActorSetScript(ACTOR_GARET, ProxGaretWalksSouth);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorSetScript(ACTOR_JENNA, ProxJennaWalksSouth);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetScript(ACTOR_ISAAC, ProxIsaacWalksSouth);
         fdActorSetScript(MainRoutineStateWork.leaderActorId, ProxLeaderWalksSouth);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorRunScriptAndWait(ACTOR_SOUTH_GATE_KRADEN, ProxKradenWalksSouth);
         fdActorShowEmote(ACTOR_SOUTH_GATE_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 20);
         fdActorFaceDirection(ACTOR_SOUTH_GATE_KRADEN, FACING_NORTH_NORTHWEST, 0);
@@ -2170,7 +2169,7 @@ void          scProxSayFarewell(void)
         fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
                             0);
         fdActorFaceDirection(ACTOR_ISAAC, FACING_EAST, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
         {
             fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
             // "It's hard to believe that our quest is almost at its end. I know..."
@@ -2210,7 +2209,7 @@ void          scProxSayFarewell(void)
         fdScriptShowMessage(ACTOR_SOUTH_GATE_KRADEN, 0);
         scFieldActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
         // "I can see it in your eyes, Kraden! You think something's happened..."
-        syFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
+        scFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
         fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 3);
         // "It's a possibility... One that cannot be ignored..."
         fdScriptShowMessage(ACTOR_SOUTH_GATE_KRADEN, 0);
@@ -2227,7 +2226,7 @@ void          scProxSayFarewell(void)
         // about it for a moment..."
         fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
                             0);
-        if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
         {
             fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 4);
             // "Have you already forgotten all that we discussed? You ought to..."
@@ -2264,7 +2263,7 @@ void          scProxSayFarewell(void)
         fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
         fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // "Yeah, so what about it?"
         fdScriptShowMessage(ACTOR_GARET, 0);
         fdActorShowEmote(ACTOR_SOUTH_GATE_KRADEN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
@@ -2293,12 +2292,12 @@ void          scProxSayFarewell(void)
         fdActorFaceDirectionAndWait(ACTOR_GARET, FACING_EAST);
         fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetSpeed(ACTOR_JENNA, 1.6);
         fdActorSetSpeed(ACTOR_GARET, 1.6);
         fdActorSetScript(ACTOR_JENNA, ProxJennaRunsAhead);
         fdActorRunScriptAndWait(ACTOR_GARET, ProxGaretRunsAhead);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorFaceDirectionAndWait(ACTOR_SOUTH_GATE_KRADEN, FACING_NORTH_NORTHWEST);
         fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 3);
         // "OK, let's go. The both of you! We have to catch up to everyone."
@@ -2321,7 +2320,7 @@ void          scProxSayFarewell(void)
         fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
                             0);
         fdActorFaceDirection(ACTOR_ISAAC, FACING_EAST, 0);
-        if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
         {
             fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
             // "I cannot speak for him, but I think he knew that they would be..."
@@ -2340,13 +2339,13 @@ void          scProxSayFarewell(void)
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTHEAST);
         fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 4);
         // "We cannot hope to fathom the motives of a being as all-powerful as..."
-        syFieldScriptShowMessageThenWait(
+        scFieldScriptShowMessageThenWait(
             SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN, 0, 20);
         // "You don't know either, Kraden?"
         fdScriptShowMessage(ACTOR_ISAAC, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // "I can only hazard a guess... The Wise One... wanted to test you."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
                             0);
@@ -2373,7 +2372,7 @@ void          scProxSayFarewell(void)
                             0);
         fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorShowEmote(ACTOR_SOUTH_GATE_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorFaceDirection(ACTOR_SOUTH_GATE_KRADEN, FACING_SOUTH_SOUTHEAST, 20);
         scFieldActorJump(ACTOR_SOUTH_GATE_KRADEN, 4, 10);
@@ -2414,30 +2413,29 @@ void          scProxSayFarewell(void)
         fdTilesetAnimationPause(5);
         fdTilesetAnimationPause(6);
         fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         fdPaletteFadeApplyTarget(PALETTE_TINT_DIM_GRAY, PALETTES_ALL);
         fdPaletteFadeInterpolate(120);
-        syWait(120);
+        sySynch(120);
         // A pause the player can cut short by holding a key.
         for (i = 0; i < 120; i++)
         {
-            syWait(1);
+            sySynch(1);
             if (PerWork.data != 0)
                 break;
         }
         fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
         fdPaletteFadeInterpolate(16);
-        syWait(16);
+        sySynch(16);
         fdScriptSetFlag(FLAG_SAID_FAREWELL);
-        syFieldScriptSetExitRequest(PROX_SOUTH_GATE_TO_STAFF_CREDIT);
+        scFieldScriptSetExitRequest(PROX_SOUTH_GATE_TO_STAFF_CREDIT);
     }
 }
 
 extern Sint16 SlideOnIceSteerAngles[];
 
-#include "shared/actor_steer_by_pad.h"
-
-#include "shared/leader_stop_if_pending.h"
+#include "shared/actor_steer_by_pad.c"
+#include "shared/leader_stop_if_pending.c"
 
 // A point on the map: 16.16 fixed-point pixels.
 typedef struct POSITION
@@ -2449,7 +2447,7 @@ typedef struct POSITION
 
 extern Sint16 SlideOnIceAnglesByKey[];
 
-#include "shared/leader_slide_on_ice.h"
+#include "shared/leader_slide_on_ice.c"
 
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 
@@ -2461,13 +2459,12 @@ void scLeaderSetSlideStopped(Sint32 stopped)
     SlideOnIceStopped = stopped;
 }
 
-#include "shared/leader_slide_on_ice_ahead.h"
-
-#include "shared/particle_update_falling.h"
+#include "shared/leader_slide_on_ice_ahead.c"
+#include "shared/particle_update_falling.c"
 
 // Spawns count rocks around (x, y, z), each pushed out at a random angle and thrown up and out
 // along it.
-#include "shared/rock_spawn.h"
+#include "shared/rock_spawn.c"
 // The overlay's call to fdEffectSpriteInit: one rock's sprite, its size, pivot and attributes.
 void scProxInitRockSprite(
     EFFECT_SPR *sprite, Sint32 pivotX, Sint32 pivotY, Uint32 attributes, Sint32 tile);
@@ -2500,10 +2497,10 @@ UNUSED void scProxStartFallingRocks(void)
         rock++;
     }
     state->next = 0;
-    syFieldSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
 }
 
-#include "shared/rock_end_falling.h"
+#include "shared/rock_end_falling.c"
 
 void          scProxMoldJoins(void);
 void          scProxAskAboutIgloos(void);

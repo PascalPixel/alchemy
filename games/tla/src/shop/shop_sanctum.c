@@ -13,7 +13,7 @@ typedef enum SANCTUM_DONATION
 // Returns the sanctum's donation, in coins, for `serviceKind` on party member `unitId`.
 Sint32 mnSanctumServicePrice(Sint32 unitId, Sint32 serviceKind)
 {
-    Uint8  level    = syUnitGet(unitId)->level;
+    Uint8  level    = gmUnitGet(unitId)->level;
     Sint32 donation = 0;
 
     if (serviceKind == SANCTUM_SERVICE_REVIVE)
@@ -39,7 +39,7 @@ Sint32 mnSanctumServicePrice(Sint32 unitId, Sint32 serviceKind)
 // for an exorcism, cursed for removing a curse.
 Sint32 mnSanctumNeedsService(Sint32 unitId, Sint32 serviceKind)
 {
-    UNIT *unit     = syUnitGet(unitId);
+    UNIT *unit     = gmUnitGet(unitId);
     Bool  eligible = FALSE;
 
     if ((serviceKind == SANCTUM_SERVICE_REVIVE && unit->hp <= 0)
@@ -131,8 +131,6 @@ void mnSanctumShowKeeperMessageHidingCursor(Sint32 msgId)
     sySynch(1);
     shop->cursor.anchor->motion = savedCursorMode;
 }
-
-void mnPortraitCreateStub(Sint32 portrait, Sint32 a, Sint32 b, WINDOW *window, Sint32 x, Sint32 y);
 
 // Runs a sanctum: the keeper's welcome, the service menu until B, and the farewell; `actorId` is
 // the keeper, whose portrait the lines show.
@@ -362,7 +360,7 @@ void mnSanctumApplyService(Sint32 unitId, Sint32 serviceKind)
 {
     UNIT *unit;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if (serviceKind == SANCTUM_SERVICE_REVIVE)
     {
         unit->hp = unit->hpMax;
@@ -506,8 +504,6 @@ void mnSanctumUpdateBurstSparkle(FIELD_PARTICLE *sparkle)
             fdEffectClearOwnedSlotStub(sparkle);
     }
 }
-
-void fdSpriteSetAnimationColorModesStub(void *object, Sint32 value);
 
 // Moves the burst's sparkles each tick and gives the party member's icon a random colour mode while
 // the burst plays on it. Runs as an event.

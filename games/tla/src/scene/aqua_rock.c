@@ -5,13 +5,12 @@
 // puddles into steps, Move drops two rocks into the stream, and Douse on its Water Stone opens the
 // way inside (aqua_rock_inside.c).
 
-#include "../field/actor_set_sprite_priority.c"
+#include "shared/actor_set_sprite_priority.c"
 #include "field/field_mode.h"
 #include "field/actor_script.h"
 #include "scene/dust.h"
 
-#include "../field/actor_create_silhouette.c"
-
+#include "shared/actor_create_silhouette.c"
 #include "graphics/palette_buffers.h"
 
 // The bubbles a stream carries along at once.
@@ -204,7 +203,7 @@ UNUSED ACTOR *scAquaRockCreateActor(Sint32 x, Sint32 y, Sint32 z, Sint32 kind)
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 struct ACTOR;
 
@@ -238,17 +237,15 @@ void          scAquaRockDropDownFalls(void);
 // every four ticks.
 typedef struct AQUA_ROCK_STREAM
 {
-    Sint16 pictureSrcX, pictureSrcY; // its pictures, flowing then stopped
-    // its metatiles, flowing then stopped
-    Sint16 metatileSrcX, metatileSrcY;
-    Sint16 pictureX, pictureY;   // where its pictures are copied
-    Sint16 metatileX, metatileY; // where its metatiles are copied
-    Sint16 height;               // its rows
-    // The flag that stops it, or IF_FLAG_SET of one that sets it flowing.
-    Sint16 flags;
-    Sint16 shown;        // the flag's value it was last told
-    Sint16 waveRow[2];   // each wave's row times four, or STREAM_NO_WAVE
-    Sint16 waveStops[2]; // whether each wave stops the stream or starts it
+    Sint16 pictureSrcX, pictureSrcY;   // its pictures, flowing then stopped
+    Sint16 metatileSrcX, metatileSrcY; // its metatiles, flowing then stopped
+    Sint16 pictureX, pictureY;         // where its pictures are copied
+    Sint16 metatileX, metatileY;       // where its metatiles are copied
+    Sint16 height;                     // its rows
+    Sint16 flags;                      // stopping flag, or IF_FLAG_SET of one that sets it flowing
+    Sint16 shown;                      // the flag's value it was last told
+    Sint16 waveRow[2];                 // each wave's row times four, or STREAM_NO_WAVE
+    Sint16 waveStops[2];               // whether each wave stops the stream or starts it
     Sint16 nextWave;
 } AQUA_ROCK_STREAM;
 
@@ -624,7 +621,7 @@ void scAquaRockSetUpStreams(void)
     sySetEvent(scAquaRockUpdateStreams, EVENT_PASS_TICK);
 }
 
-#include "shared/actor_flash_white.h"
+#include "shared/actor_flash_white.c"
 
 // Unused: a moai's update while it flashes, grey every other two ticks.
 UNUSED void scAquaRockFlashMoai(ACTOR *actor)
@@ -927,7 +924,6 @@ void scAquaRockDropDownFalls(void)
     void name(Sint32 unused, Sint32 id)                                                            \
     {                                                                                              \
         ACTOR *actor         = fdActorGetById(id);                                                 \
-                                                                                                   \
         actor->priorityFlags = 0;                                                                  \
         actor->motionFlags   = 0;                                                                  \
         fdMapGridCopyMetatileAttributes(sourceX, row, 1, 1, column, row);                          \
@@ -950,7 +946,6 @@ DEFINE_AQUA_ROCK_FREEZE_PUDDLE(AquaRockFreezeThirdPuddle, 44, 44, 46, FLAG_PUDDL
     {                                                                                              \
         ACTOR *actor  = fdActorGetById(id);                                                        \
         Sint32 column = FIELD_METATILE(actor->x.fixed);                                            \
-                                                                                                   \
         if (column == ROCK_STREAM_COLUMN)                                                          \
         {                                                                                          \
             sySynch(30);                                                                           \
@@ -1402,11 +1397,9 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/actor_spawn_wading_splash.h"
-
-#include "shared/actor_emit_ripples.h"
-
-#include "shared/leader_flow_with_stream.h"
+#include "shared/actor_spawn_wading_splash.c"
+#include "shared/actor_emit_ripples.c"
+#include "shared/leader_flow_with_stream.c"
 
 // Gives a moai its water: the pool in the top of its head, pouring from its mouth.
 void scAquaRockAddMoaiWater(Sint32 id)
@@ -1457,7 +1450,7 @@ void scAquaRockSinkInside(Sint32 exit)
     syImportScriptSetExitRequest(exit);
 }
 
-#include "shared/actor_emit_mist.h"
+#include "shared/actor_emit_mist.c"
 
 // The leader walks into the sparkling passage in a mist and leaves by `entrance`.
 void scAquaRockEnterSparklingPassage(Sint32 entrance)
@@ -1524,8 +1517,8 @@ void scAquaRockArriveFromPassage(void)
 void scAquaRockDrawRisingBubbles(void)
 {
     MAP_STATE         *map   = RamHeapSlots->mapGrid;
-    Sint32             viewX = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    Sint32             viewZ = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    Sint32             viewX = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    Sint32             viewZ = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     Sint32             lift  = map->origin[1];
     AQUA_ROCK_BUBBLES *state = &AquaRockBubbles;
     Uint32             tile  = VramCacheEntries[state->vramEntry].offset >> 5;
@@ -1593,8 +1586,8 @@ void scAquaRockDrawRisingBubbles(void)
 void scAquaRockDrawFallingBubbles(void)
 {
     MAP_STATE         *map   = RamHeapSlots->mapGrid;
-    Sint32             viewX = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    Sint32             viewZ = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    Sint32             viewX = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    Sint32             viewZ = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     Sint32             lift  = map->origin[1];
     AQUA_ROCK_BUBBLES *state = &AquaRockBubbles;
     Uint32             tile  = VramCacheEntries[state->vramEntry].offset >> 5;
@@ -1696,12 +1689,9 @@ void scAquaRockSetBubbleAnchor(Sint32 id)
     }
 }
 
-#include "shared/ground_particles_draw.h"
-
-#include "shared/ground_particles_start.h"
-
-#include "shared/ground_particles_set_anchor.h"
-
+#include "shared/ground_particles_draw.c"
+#include "shared/ground_particles_start.c"
+#include "shared/ground_particles_set_anchor.c"
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 

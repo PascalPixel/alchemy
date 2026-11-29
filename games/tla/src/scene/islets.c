@@ -13,7 +13,7 @@
 // of Time Islet, Lonesome George, the lonely turtle in the shallows below the cliffs, takes the
 // Li'l Turtle as a friend and swims the party to his secret spot, the little islet that holds Islet
 // Cave, and back whenever they ask (scIsletsGiveTurtle).
-#include "scene/script_layer.h"
+
 #include "item_ids.h"
 
 // The trades along the islets, each set once done: the log pushed into the water, the dog's,
@@ -50,7 +50,7 @@
 #include "edition.h"
 #include "graphics/palette_cycles.h"
 #include "scene/scene.h"
-#include "shared/tables.h"
+#include "scene/pushed_actor.h"
 #include "field/actor_script.h"
 #include "scene/mars_lighthouse_entrance.h"
 #include "scene/ground_effects.h"
@@ -303,17 +303,6 @@ typedef struct ISLETS_DOOR
     Uint16        z;
 } ISLETS_DOOR;
 
-// Where a pushed object comes to rest, read by the push that follows.
-typedef struct PUSH_TARGET
-{
-    FIXED  x;         // 16.16 fixed-point pixels
-    Sint32 y;
-    Sint32 z;
-    Sint32 rectangle; // index into the rectangle table
-    Sint32 id;
-    void  *callback;
-} PUSH_TARGET;
-
 extern ACTOR_PLACE IsletsPlacements[];
 extern ACTOR_PLACE IsletsWestIndraActorPlacements[];
 extern ACTOR_PLACE IsletsEastTundariaActorPlacements[];
@@ -377,11 +366,11 @@ void scIsletsPushLogIntoWater(void)
     if (scPushTargetFindStop(&target))
     {
         scPushTargetPush(target);
-        syWait(5);
+        sySynch(5);
         actor->gravity = toFIXED(1) / 2;
         fdActorSetAnimation(ACTOR_LOG, LOG_ANIM_ROLL);
         fdActorSetDestinationOffset(ACTOR_LOG, 0, 8);
-        syFieldScriptWait(22);
+        scFieldScriptWait(22);
         fdScriptPlaySound(SE_LOG_FALL);
         fdActorSetAnimation(ACTOR_LOG, LOG_ANIM_SPLASH_DOWN);
         actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -419,26 +408,26 @@ const CUE *scGetCues(void)
 void scIsletsTalkToPengus(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (fdScriptGetFlag(FLAG_PENGUS_GAVE_PRETTY_STONE))
     {
         if (fdScriptGetFlag(FLAG_PENGUS_CHASING_PENGULINA))
         {
             fdActorFaceActor(ACTOR_PENGUS, MainRoutineStateWork.leaderActorId, 0);
-            syFieldScriptSetMessageId((Sint32)MsgPenPenPen);
+            scFieldScriptSetMessageId((Sint32)MsgPenPenPen);
         }
         else
         {
-            syFieldScriptSetMessageId((Sint32)MsgPenPen);
+            scFieldScriptSetMessageId((Sint32)MsgPenPen);
         }
         fdScriptShowMessage(ACTOR_PENGUS, 0);
     }
     else
     {
         scFieldActorStop(ACTOR_PENGUS);
-        syWait(1);
+        sySynch(1);
         fdActorFaceActor(ACTOR_PENGUS, MainRoutineStateWork.leaderActorId, 0);
-        syFieldScriptSetMessageId((Sint32)MsgPenPenExclaimed);
+        scFieldScriptSetMessageId((Sint32)MsgPenPenExclaimed);
         // "Pen pen!"
         fdScriptShowMessage(ACTOR_PENGUS, 0);
         scFieldActorWatchAndSetScript(ACTOR_PENGUS, ACTOR_PENGULINA);
@@ -452,22 +441,22 @@ void scIsletsTalkToPengus(void)
 void scIsletsMindReadPengus(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (fdScriptGetFlag(FLAG_PENGUS_GAVE_PRETTY_STONE))
     {
         if (fdScriptGetFlag(FLAG_PENGUS_CHASING_PENGULINA))
         {
-            syFieldScriptSetMessageId((Sint32)MsgThereIsNothing);
+            scFieldScriptSetMessageId((Sint32)MsgThereIsNothing);
         }
         else
         {
-            syFieldScriptSetMessageId((Sint32)MsgIMSoHappy);
+            scFieldScriptSetMessageId((Sint32)MsgIMSoHappy);
         }
         fdScriptShowMessage(ACTOR_PENGUS, 0);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgMyDarlingPengulina);
+        scFieldScriptSetMessageId((Sint32)MsgMyDarlingPengulina);
         // "My darling Pengulina hurt her leg on the far shore and can't swim..."
         fdScriptShowMessage(ACTOR_PENGUS, 0);
     }
@@ -479,23 +468,23 @@ void scIsletsMindReadPengus(void)
 void scIsletsTalkToPengulina(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (fdScriptGetFlag(FLAG_PENGUS_GAVE_PRETTY_STONE))
     {
         if (fdScriptGetFlag(FLAG_PENGUS_CHASING_PENGULINA))
         {
             fdActorFaceActor(ACTOR_PENGULINA, MainRoutineStateWork.leaderActorId, 0);
-            syFieldScriptSetMessageId((Sint32)MsgPenPenPehnnnn);
+            scFieldScriptSetMessageId((Sint32)MsgPenPenPehnnnn);
         }
         else
         {
-            syFieldScriptSetMessageId((Sint32)MsgPenPen);
+            scFieldScriptSetMessageId((Sint32)MsgPenPen);
         }
         fdScriptShowMessage(ACTOR_PENGULINA, 0);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgPenPenPehnnn);
+        scFieldScriptSetMessageId((Sint32)MsgPenPenPehnnn);
         // "Pen pen pehnnn!"
         fdScriptShowMessage(ACTOR_PENGULINA, 0);
     }
@@ -507,28 +496,28 @@ void scIsletsTalkToPengulina(void)
 void scIsletsMindReadPengulina(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (fdScriptGetFlag(FLAG_PENGUS_GAVE_PRETTY_STONE))
     {
         if (fdScriptGetFlag(FLAG_PENGUS_CHASING_PENGULINA))
         {
-            syFieldScriptSetMessageId((Sint32)MsgPengusIsPretty);
+            scFieldScriptSetMessageId((Sint32)MsgPengusIsPretty);
         }
         else
         {
-            syFieldScriptSetMessageId((Sint32)MsgIMSoGlad);
+            scFieldScriptSetMessageId((Sint32)MsgIMSoGlad);
         }
         fdScriptShowMessage(ACTOR_PENGULINA, 0);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgOhhMyLeg);
+        scFieldScriptSetMessageId((Sint32)MsgOhhMyLeg);
         // "Ohh... My leg... I can't get back to my dearest Pengus..."
         fdScriptShowMessage(ACTOR_PENGULINA, 0);
     }
 }
 
-#include "shared/leader_is_facing_north.h"
+#include "shared/leader_is_facing_north.c"
 
 // The healer on E Tundaria Islet: spoken to from in front, with Felix facing north, she offers a
 // sanctum's healing; from any other side she says she is there to tend to travelers.
@@ -541,8 +530,8 @@ void scIsletsTalkToHealer(void)
     else
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptSetMessageId((Sint32)MsgIAmHere);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptSetMessageId((Sint32)MsgIAmHere);
         // "I am here to tend to any travelers who come to this place."
         fdScriptShowMessage(ACTOR_HEALER, 0);
         fdScriptEnd();
@@ -555,10 +544,10 @@ void scIsletsTalkToHealer(void)
 void scIsletsTalkToTreasureHunters(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (!fdScriptGetFlag(FLAG_TREASURE_HUNTERS_LET_SLIP))
     {
-        syFieldScriptSetMessageId((Sint32)MsgWeLikeThis);
+        scFieldScriptSetMessageId((Sint32)MsgWeLikeThis);
         // "We like this island. A lot... That's why we're here... Because we like it." "We sure
         // aren't looking for Treasure Isle! Nope!"
         fdScriptShowMessage(ACTOR_TREASURE_HUNTER, 0);
@@ -573,11 +562,11 @@ void scIsletsTalkToTreasureHunters(void)
         fdScriptShowMessage(ACTOR_TREASURE_HUNTERS_PARTNER, 0);
         fdActorSetAttachedEffect(ACTOR_TREASURE_HUNTERS_PARTNER,
                                  ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdScriptSetFlag(FLAG_TREASURE_HUNTERS_LET_SLIP);
     }
     fdActorFaceActor(ACTOR_TREASURE_HUNTER, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptSetMessageId((Sint32)MsgLookWeRe);
+    scFieldScriptSetMessageId((Sint32)MsgLookWeRe);
     // "Look, we're busy... We can't talk now... Catch us some other time..."
     fdScriptShowMessage(ACTOR_TREASURE_HUNTER, 0);
     fdActorFaceDirection(ACTOR_TREASURE_HUNTERS_PARTNER, FACING_SOUTH_SOUTHWEST, 0);
@@ -589,8 +578,8 @@ void scIsletsTalkToTreasureHunters(void)
 void scIsletsTalkToTreasureHuntersPartner(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgTheEasternSea);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgTheEasternSea);
     // "The Eastern Sea is huge, even if you don't add the Sea of Time..."
     fdScriptShowMessage(ACTOR_TREASURE_HUNTERS_PARTNER, 0);
     // "You don't look like much of a sailor. You're not a treasure hunter..."
@@ -603,12 +592,12 @@ void scIsletsTalkToTreasureHuntersPartner(void)
 void scIsletsTalkToBird(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (fdScriptGetFlag(FLAG_BIRD_TRADED))
     {
         scFieldActorWatchAndSetScript(ACTOR_BIRD, MainRoutineStateWork.leaderActorId);
     }
-    syFieldScriptSetMessageId((Sint32)MsgChirpChirp);
+    scFieldScriptSetMessageId((Sint32)MsgChirpChirp);
     // "Chirp chirp!"
     fdScriptShowMessage(ACTOR_BIRD, 0);
     fdScriptEnd();
@@ -625,17 +614,17 @@ void scIsletsTradeWithBird(void)
     ACTOR *spawned;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    if (syFieldPartyInventoryFindMember(ITEM_PRETTY_STONE) == -1)
+    scFieldScriptEndLastingPsynergy(0);
+    if (scFieldPartyInventoryFindMember(ITEM_PRETTY_STONE) == -1)
     {
         if (fdScriptGetFlag(FLAG_BIRD_TRADED))
         {
             scFieldActorWatchAndSetScript(ACTOR_BIRD, MainRoutineStateWork.leaderActorId);
-            syFieldScriptSetMessageId((Sint32)MsgWhatDoYou);
+            scFieldScriptSetMessageId((Sint32)MsgWhatDoYou);
         }
         else
         {
-            syFieldScriptSetMessageId((Sint32)MsgILoveFeeling);
+            scFieldScriptSetMessageId((Sint32)MsgILoveFeeling);
         }
         fdScriptShowMessage(ACTOR_BIRD, 0);
     }
@@ -645,7 +634,7 @@ void scIsletsTradeWithBird(void)
         actor  = fdActorGet(ACTOR_BIRD);
         fdActorFaceActor(ACTOR_BIRD, MainRoutineStateWork.leaderActorId, 0);
         scFieldActorJump(ACTOR_BIRD, 4, 10);
-        syFieldScriptSetMessageId((Sint32)MsgOhMyThat);
+        scFieldScriptSetMessageId((Sint32)MsgOhMyThat);
         // "Oh my! That stone you have! It's divine! Simply divine! I must have..."
         fdScriptShowMessage(ACTOR_BIRD, 0);
         fdActorSetAnimation(ACTOR_BIRD, BIRD_ANIM_FLY);
@@ -653,10 +642,10 @@ void scIsletsTradeWithBird(void)
                                          (leader->x.fixed + actor->x.fixed) / 2,
                                          leader->y.fixed,
                                          (leader->z.fixed + actor->z.fixed) / 2);
-        syWait(20);
+        sySynch(20);
         scFieldActorSetPosAndResetMotion(actor, toFIXED(120), toFIXED(128), toFIXED(312));
         fdActorSetAnimation(ACTOR_BIRD, BIRD_ANIM_PERCH);
-        syWait(10);
+        sySynch(10);
         fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTH);
         spawned = scFieldActorCreate(
             SPRITE_UNSEEN_MARKER, leader->x.fixed, toFIXED(152), leader->z.fixed);
@@ -667,7 +656,7 @@ void scIsletsTradeWithBird(void)
             fdActorSetSpriteFlags(spawned, 0);
             spawned->motionFlags = 0;
         }
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdPsynergyRestoreMindReadPalette();
         // "Felix traded his stone for the very fancy neckerchief."
         mnMessageShowCentered((Sint32)MsgOhMyThat + 1, 1);
@@ -738,7 +727,7 @@ void scIsletsTradeWithCow(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syFieldPartyInventoryFindMember(ITEM_RED_CLOTH) != -1)
+    if (scFieldPartyInventoryFindMember(ITEM_RED_CLOTH) != -1)
     {
         if (fdScriptGetFlag(FLAG_RED_CLOTH_REFUSED))
         {
@@ -778,7 +767,7 @@ void scIsletsTradeWithCow(void)
                 fdActorShowEmoteById(ACTOR_COW, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
                 fdScriptSetMessageId(asked + 1);
                 fdScriptShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_COW, 0);
-                HAND_BACK(leader, given, 0)
+                HAND_BACK(leader, given, 0);
             }
             else
             {
@@ -833,14 +822,14 @@ void scIsletsTradeWithCow(void)
             fdActorStop(ACTOR_COW);
             fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId, FACING_EAST);
             fdPsynergyRestoreMindReadPalette();
-            if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+            if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
             {
                 item = fdActorGetById(MainRoutineStateWork.leaderActorId);
                 fdPsynergyGreyMindReadPalette();
                 fdActorShowEmoteById(ACTOR_COW, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
                 fdScriptSetMessageId(noticed + 4);
                 fdScriptShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_COW, 0);
-                HAND_BACK(item, item, 0)
+                HAND_BACK(item, item, 0);
             }
             else
             {
@@ -916,7 +905,7 @@ extern Sint32 IsletsDogHopsFacingWestScript[];
 #define STEP(actor, x, z)                                                                          \
     (fdActorGetById(actor)->steeringFlags &= ~ACTOR_FACES_MOTION,                                  \
      fdActorWalkToAndWait(actor, x, z),                                                            \
-     syFieldScriptWait(1),                                                                         \
+     scFieldScriptWait(1),                                                                         \
      fdActorGetById(actor)->steeringFlags |= ACTOR_FACES_MOTION)
 
 // Mind Read on the dog paddling among West Indra Islet's piers, with Milk in the party: "Sniff!
@@ -930,8 +919,8 @@ void scIsletsTradeWithDog(void)
     Sint32 giftItem;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    if (syFieldPartyInventoryFindMember(ITEM_MILK) != -1)
+    scFieldScriptEndLastingPsynergy(0);
+    if (scFieldPartyInventoryFindMember(ITEM_MILK) != -1)
     {
         leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
         trader = fdActorGetById(ACTOR_DOG);
@@ -990,7 +979,7 @@ void scIsletsTradeWithDog(void)
                 STEP(MainRoutineStateWork.leaderActorId, 296, 840);
                 leader->update = 0;
                 scFieldActorStop(MainRoutineStateWork.leaderActorId);
-                syWait(1);
+                sySynch(1);
                 trader->update = splash;
                 STEP(ACTOR_DOG, 292, 844);
             }
@@ -1006,7 +995,7 @@ void scIsletsTradeWithDog(void)
                 STEP(MainRoutineStateWork.leaderActorId, 264, 840);
                 leader->update = 0;
                 scFieldActorStop(MainRoutineStateWork.leaderActorId);
-                syWait(1);
+                sySynch(1);
                 trader->update = splash;
                 STEP(ACTOR_DOG, 268, 844);
             }
@@ -1084,7 +1073,7 @@ void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
     guide->update = scActorEmitWadingSplashes;
     fdActorRunScriptAndWait(ACTOR_LONESOME_GEORGE, &script);
     guide->update = 0;
-    syFieldScriptSetMessageId(MsgAtLongLast);
+    scFieldScriptSetMessageId(MsgAtLongLast);
     // "At long last, I have a friend! Lonesome George I am no more! I'm so..."
     fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
     // "I don't have much to offer in return, but I can show you... my..."
@@ -1118,7 +1107,7 @@ void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
     leader->update = scIsletsRideOnLonesomeGeorge;
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId), SPRITE_COLOR_HIDDEN);
     fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "And we're off!"
     fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
     fdActorSetSpeed(ACTOR_LONESOME_GEORGE, 0.8);
@@ -1126,17 +1115,17 @@ void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
     gift->acceleration = toFIXED(2) / 5;
     guide->update      = scActorEmitWadingSplashes;
     fdActorSetDestination(ACTOR_LONESOME_GEORGE, 288, 538);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdPsynergyRestoreMindReadPalette();
     scPaletteCycleStop();
     gift->update = scActorEmitWadingSplashes;
     fdActorSelectAnimation(gift, 2);
     scFieldActorSetMoveTarget(gift, 288, 0, 538);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     FieldStateWork->transition = ISLETS_RIDE_TRANSITION;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(EXIT_TO_SECRET_SPOT);
+    scFieldScriptSetExitRequest(EXIT_TO_SECRET_SPOT);
     fdScriptSetFlag(FLAG_GEORGE_HAS_THE_TURTLE);
 }
 
@@ -1173,7 +1162,7 @@ void scIsletsGiveTurtle(void)
     Sint32       answer;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (gmPartyInventoryFindMember(ITEM_LIL_TURTLE) != -1)
     {
         leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1198,7 +1187,7 @@ void scIsletsGiveTurtle(void)
                 fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
                 leader->update = scActorEmitWadingSplashes;
                 STEP(MainRoutineStateWork.leaderActorId, 302, 424);
-                SPAWN(a, b, 0)
+                SPAWN(a, b, 0);
                 STEP(MainRoutineStateWork.leaderActorId, 318, 424);
                 leader->update = 0;
                 fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST, 0);
@@ -1232,7 +1221,7 @@ void scIsletsGiveTurtle(void)
             fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
             leader->update = scActorEmitWadingSplashes;
             STEP(MainRoutineStateWork.leaderActorId, 302, 424);
-            SPAWN(a, b, 0)
+            SPAWN(a, b, 0);
             STEP(MainRoutineStateWork.leaderActorId, 318, 424);
             leader->update = 0;
             fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
@@ -1295,7 +1284,7 @@ void scIsletsGiveTurtle(void)
             scFieldActorSetSpriteColor(fdActorGetById(MainRoutineStateWork.leaderActorId),
                                        SPRITE_COLOR_HIDDEN);
             fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_NOD);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             // "And we're off!"
             fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
             fdPsynergyRestoreMindReadPalette();
@@ -1303,17 +1292,17 @@ void scIsletsGiveTurtle(void)
             fdActorSetSpeed(ACTOR_LIL_TURTLE, 0.8);
             fdActorGetById(ACTOR_LONESOME_GEORGE)->update = scActorEmitWadingSplashes;
             fdActorSetDestination(ACTOR_LONESOME_GEORGE, 288, 538);
-            syFieldScriptWait(40);
+            scFieldScriptWait(40);
             fdPsynergyRestoreMindReadPalette();
             scPaletteCycleStop();
             fdActorGetById(ACTOR_LIL_TURTLE)->update = scActorEmitWadingSplashes;
             fdActorWalkTo(ACTOR_LIL_TURTLE, 288, 538);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             FieldStateWork->transition = ISLETS_RIDE_TRANSITION;
             fdScriptFinishScreenTransition();
             fdScriptWaitTransitionTicks();
             fdPsynergyGreyMindReadPalette();
-            syFieldScriptSetExitRequest(EXIT_TO_SECRET_SPOT);
+            scFieldScriptSetExitRequest(EXIT_TO_SECRET_SPOT);
         }
         else
         {
@@ -1346,14 +1335,14 @@ void          scIsletsRideBackToIsland(void)
     Uint8 *done;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorFaceActor(ACTOR_LONESOME_GEORGE, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(10);
-    syFieldScriptSetMessageId((Sint32)MsgYouAllSet);
+    scFieldScriptWait(10);
+    scFieldScriptSetMessageId((Sint32)MsgYouAllSet);
     // "You all set to go back to the island?"
     fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
     fdPsynergyRestoreMindReadPalette();
-    result = syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    result = scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
     if (result == 0)
     {
         fdPsynergyGreyMindReadPalette();
@@ -1367,7 +1356,7 @@ void          scIsletsRideBackToIsland(void)
         scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId),
                                    SPRITE_COLOR_HIDDEN);
         fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_NOD);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdPsynergyRestoreMindReadPalette();
         fdActorSetSpeed(ACTOR_LONESOME_GEORGE, 1.6);
         fdActorSetSpeed(ACTOR_LIL_TURTLE, 1.6);
@@ -1376,25 +1365,25 @@ void          scIsletsRideBackToIsland(void)
         *done         = 0;
         actor->update = update;
         fdActorSetScript(ACTOR_LONESOME_GEORGE, IsletsGeorgeSwimsBackScript);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorGet(ACTOR_LIL_TURTLE)->update = update;
         fdActorSetScript(ACTOR_LIL_TURTLE, IsletsLilTurtleSwimsBackScript);
         do
         {
-            syWait(1);
+            sySynch(1);
         } while (*done == 0);
         scPaletteCycleStop();
-        syWait(1);
+        sySynch(1);
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
         fdPsynergyGreyMindReadPalette();
-        syFieldScriptSetExitRequest(EXIT_BACK_FROM_SECRET_SPOT);
+        scFieldScriptSetExitRequest(EXIT_BACK_FROM_SECRET_SPOT);
     }
     else
     {
         fdPsynergyGreyMindReadPalette();
-        syFieldScriptSetMessageId((Sint32)MsgYouAllSet + 4);
+        scFieldScriptSetMessageId((Sint32)MsgYouAllSet + 4);
         // "Take your time! I don't like to rush..."
         fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
         fdActorFaceDirectionAndWait(ACTOR_LONESOME_GEORGE, FACING_SOUTH);
@@ -1407,9 +1396,9 @@ void          scIsletsRideBackToIsland(void)
 void scIsletsTalkToSailorsSon(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorFaceActor(ACTOR_SAILORS_SON, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptSetMessageId((Sint32)MsgMyPopS);
+    scFieldScriptSetMessageId((Sint32)MsgMyPopS);
     // "My pop's the best sailor in all the Eastern Sea! That's why he can..."
     fdScriptShowMessage(ACTOR_SAILORS_SON, 0);
     fdActorFaceDirectionAndWait(ACTOR_SAILORS_SON, FACING_NORTH_NORTHWEST);
@@ -1464,7 +1453,7 @@ void                       scIsletsStartWaveDMA(void)
     Sint16          *lines = IsletsWaveLines[IsletsWaveTableIndex];
     volatile Uint16 *dma;
 
-    syIOWrite16(lines[0], &REG_BG1HOFS);
+    IO_WRITE16(lines[0], &REG_BG1HOFS);
     dma     = REG_DMA0;
     dma[5] &= ~(DMA_START_SPECIAL | DMA_DREQ_ON | DMA_REPEAT);
     dma[5] &= ~DMA_ENABLE;
@@ -1485,7 +1474,7 @@ void scIsletsFillWaveLines(void)
 
     for (*count = 0; *count != DISPLAY_HEIGHT; (*count)++)
     {
-        sine     = syMathSin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
+        sine     = sySin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
         v[0]     = sine;
         *lines++ = FIXEDtoINT(layer->x) + FIXEDtoINT_TWICE(sine) + *count % 3 - 1;
     }
@@ -1517,11 +1506,11 @@ void scIsletsPengusGivesPrettyStone(void)
     if (z > toFIXED(172))
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetAnimation(ACTOR_PENGULINA, ANIM_STAND);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 216, 184);
     fdPsynergyStartMindReadWave(MainRoutineStateWork.leaderActorId, 9);
-    syFieldScriptSetMessageId((Sint32)MsgThankYouSo);
+    scFieldScriptSetMessageId((Sint32)MsgThankYouSo);
     scFieldActorJump(ACTOR_PENGUS, 2, 10);
     scFieldActorJump(ACTOR_PENGUS, 4, 10);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
@@ -1530,11 +1519,11 @@ void scIsletsPengusGivesPrettyStone(void)
     fdScriptShowMessage(ACTOR_PENGUS, 0);
     fdActorGetById(ACTOR_PENGUS)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_PENGUS, 222, 186);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_PENGUS)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGetById(ACTOR_PENGUS)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_PENGUS, 232, 186);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGetById(ACTOR_PENGUS)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTH);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
@@ -1544,7 +1533,7 @@ void scIsletsPengusGivesPrettyStone(void)
     scFieldActorSetItemIcon(item, ITEM_PRETTY_STONE);
     scFieldActorSetPosAndResetMotion(
         item, leader->x.fixed, leader->y.fixed + toFIXED(24), leader->z.fixed);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdPsynergyRestoreMindReadPalette();
     gmPartyGiveItem(ITEM_PRETTY_STONE, 0);
     fdPsynergyGreyMindReadPalette();
@@ -1571,33 +1560,33 @@ void scIsletsBirdReturnsToNest(void)
     ACTOR *actor = fdActorGet(ACTOR_BIRD);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scFieldActorStop(ACTOR_BIRD);
-    syWait(1);
+    sySynch(1);
     actor->motionFlags = 0;
     fdActorSetSpeed(ACTOR_BIRD, 1.6);
     scFieldActorSetPosAndResetMotion(actor, toFIXED(268), toFIXED(64), toFIXED(390));
-    syWait(1);
+    sySynch(1);
     actor->groundHeight = toFIXED(128);
-    syWait(1);
+    sySynch(1);
     actor->y.fixed = toFIXED(160);
-    syWait(1);
-    syFieldSetTickEvent(scIsletsPlayFootsteps, EVENT_PASS_TICK);
+    sySynch(1);
+    scFieldSetTickEvent(scIsletsPlayFootsteps, EVENT_PASS_TICK);
     scFieldActorSetMoveTarget(actor, 132, 128, 320);
     scFieldActorWaitForMove(actor);
-    syFieldCloseEvent(scIsletsPlayFootsteps);
+    scFieldCloseEvent(scIsletsPlayFootsteps);
     fdActorSetAnimation(ACTOR_BIRD, BIRD_ANIM_PERCH);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     scFieldActorSetSpritePriority(ACTOR_BIRD, 2);
     fdActorFaceActor(ACTOR_BIRD, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorJump(ACTOR_BIRD, 4, 0);
     fdActorMoveToAndWait(ACTOR_BIRD, 120, 312);
     fdActorSetAnimation(ACTOR_BIRD, BIRD_ANIM_PERCH);
     actor->motionFlags = 0;
     fdActorFaceDirectionAndWait(ACTOR_BIRD, FACING_EAST);
     fdScriptSetFlag(FLAG_BIRD_ON_NEST);
-    syWait(1);
+    sySynch(1);
     fdScriptEnd();
 }
 
@@ -1606,7 +1595,7 @@ void scIsletsBirdReturnsToNest(void)
 void scIsletsJumpDownLedge(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorJumpDownLedge(MainRoutineStateWork.leaderActorId, 6, 1);
     fdScriptEnd();
 }
@@ -1729,16 +1718,16 @@ void scIsletsFinishPushingCrate(void)
     {
         both = 0;
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         if (secondX == 12 && secondZ == 26)
         {
             fdMapGridCopyMetatileAttributes(7, 2, 1, 1, firstX, firstZ);
             both = 1;
         }
         first->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        syWait(10);
+        sySynch(10);
         fdScriptPlaySound(SE_RATTLE);
-        syWait(10);
+        sySynch(10);
         first->motionFlags = 0;
         fdScriptSetFlag(FLAG_CRATE_A_DROPPED);
         if (both)
@@ -1756,16 +1745,16 @@ void scIsletsFinishPushingCrate(void)
     {
         both = 0;
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         if (firstX == 7 && firstZ == 29)
         {
             fdMapGridCopyMetatileAttributes(7, 2, 1, 1, firstX, firstZ);
             both = 1;
         }
         second->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        syWait(10);
+        sySynch(10);
         fdScriptPlaySound(SE_RATTLE);
-        syWait(10);
+        sySynch(10);
         second->motionFlags = 0;
         fdScriptSetFlag(FLAG_CRATE_B_DROPPED);
         if (both)
@@ -1795,7 +1784,7 @@ void scIsletsPushCrateOffLedge(void)
     IsletsSecondCrateX = second->x.fixed;
     IsletsSecondCrateZ = second->z.fixed;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (FIELD_METATILE(IsletsFirstCrateX) == 7 && FIELD_METATILE(IsletsFirstCrateZ) == 29
         && FIELD_METATILE(IsletsSecondCrateX) == 7 && FIELD_METATILE(IsletsSecondCrateZ) == 28)
     {
@@ -1829,7 +1818,7 @@ void scIsletsStepUpOntoShore(void)
     {
         actor = fdActorGet(MainRoutineStateWork.leaderActorId);
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         actor->motionFlags = 0;
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 72, 280);
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -1852,7 +1841,7 @@ void scIsletsStepDownOntoIceberg(void)
         if ((Uint16)(*frame - 10) > 200)
         {
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             actor->motionFlags = 0;
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 72, 296);
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -1880,45 +1869,45 @@ void scIsletsEndReveal(void)
 // blows them away, and they stay gone while the party is on the islet. Added after the Japanese
 // release: each clump of weeds is one of six scripts, which draws the cleared grass from the map's
 // spare columns over the metatiles Cyclone touched and records them
-// (syFieldTileCopiesCopyTouchedMetatiles) so that they stay cleared after a battle or the menu.
+// (scFieldTileCopiesCopyTouchedMetatiles) so that they stay cleared after a battle or the menu.
 void scIsletsClearFirstPatch(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(65, 0, 4, 4, 65, 10, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(65, 0, 4, 4, 65, 10, 1);
 }
 
 // Cyclone on the two weeds just east of the cow's fence, in front of N Osenia Islet's house
 // (metatiles (12, 10) and (11, 11)), blows them away for good, as scIsletsClearFirstPatch does.
 void scIsletsClearSecondPatch(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(65, 0, 2, 2, 71, 10, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(65, 0, 2, 2, 71, 10, 1);
 }
 
 // Cyclone on the weed south of the cow's yard, by its fence (metatile (8, 15)), blows it away for
 // good, as scIsletsClearFirstPatch does.
 void scIsletsClearThirdPatch(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(65, 0, 1, 1, 68, 15, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(65, 0, 1, 1, 68, 15, 1);
 }
 
 // Cyclone on the weeds on N Osenia Islet's tilled field, south of the house (metatiles (15, 20) to
 // (16, 22)), blows them away for good, as scIsletsClearFirstPatch does.
 void scIsletsClearFourthPatch(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(65, 0, 2, 3, 75, 20, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(65, 0, 2, 3, 75, 20, 1);
 }
 
 // Cyclone on the weeds just east of N Osenia Islet's tilled field (metatiles (18, 22) to (21, 22))
 // blows them away for good, as scIsletsClearFirstPatch does.
 void scIsletsClearFifthPatch(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(65, 0, 4, 1, 78, 22, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(65, 0, 4, 1, 78, 22, 1);
 }
 
 // Cyclone on the weed by the fence south-east of N Osenia Islet's tilled field (metatile (19, 23))
 // blows it away for good, as scIsletsClearFirstPatch does.
 void scIsletsClearSixthPatch(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(65, 0, 1, 1, 79, 23, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(65, 0, 1, 1, 79, 23, 1);
 }
 #endif
 
@@ -1935,7 +1924,7 @@ void scIsletsOpenDoorAndEnter(void)
 
     actor = fdActorGet(party->leaderActorId);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorSetAnimation(party->leaderActorId, ANIM_WALK);
     fdActorSetSpeed(party->leaderActorId, 0.5);
@@ -1953,11 +1942,11 @@ void scIsletsOpenDoorAndEnter(void)
     index--;
     fdMapGridAnimateMetatiles(IsletsDoors[index].ticks, IsletsDoors[index].x, IsletsDoors[index].z);
     fdActorSetScript(party->leaderActorId, LeaderWalkThroughDoorScript);
-    syWait(12);
+    sySynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(*exit);
+    scFieldScriptSetExitRequest(*exit);
 }
 
 // On the Sea of Time Islet, stepping onto the path out through the palms at the islet's north-west
@@ -1969,12 +1958,12 @@ void scIsletsLeaveByStep(void)
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scPaletteCycleStop();
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptSetExitRequest(state->stepCue);
 }
 
 // Walking north into the door of the thatched hut on stilts by West Indra Islet's piers (metatile
@@ -1987,7 +1976,7 @@ void scIsletsEnterDoor(void)
 
     actor = fdActorGet(party->leaderActorId);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorSetAnimation(party->leaderActorId, ANIM_WALK);
     fdActorSetSpeed(party->leaderActorId, 0.5);
@@ -2000,11 +1989,11 @@ void scIsletsEnterDoor(void)
     scFieldActorWaitForMove(actor);
     actor->facing = FACING_NORTH;
     fdActorSetScript(party->leaderActorId, LeaderWalkThroughDoorScript);
-    syWait(12);
+    sySynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptSetExitRequest(state->stepCue);
 }
 
 // Lonesome George swims the party back from his secret spot into the shallows below the Sea of Time
@@ -2018,12 +2007,12 @@ void scIsletsArriveBackAtIsland(void)
 
     fdActorPlaceOnActor(ACTOR_LONESOME_GEORGE, MainRoutineStateWork.leaderActorId);
     fdActorSetPos(ACTOR_LIL_TURTLE, 273, 520);
-    syWait(1);
+    sySynch(1);
     actor->facing = FACING_NORTH;
     owner->update = (OBJECT_UPDATE)scIsletsRideOnLonesomeGeorge;
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId), SPRITE_COLOR_HIDDEN);
     fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_NOD);
-    syWait(1);
+    sySynch(1);
     state             = RamHeapSlots->fieldState;
     state->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
@@ -2039,7 +2028,7 @@ void scIsletsArriveBackAtIsland(void)
     actor->update                        = 0;
     fdActorGet(ACTOR_LIL_TURTLE)->update = 0;
     fdPsynergyStartMindReadWave(MainRoutineStateWork.leaderActorId, 9);
-    syFieldScriptSetMessageId((Sint32)MsgHereWeAre);
+    scFieldScriptSetMessageId((Sint32)MsgHereWeAre);
     // "Here we are!"
     fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
     fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_STAND);
@@ -2071,12 +2060,12 @@ void          scIsletsArriveAtSecretSpot(void)
 
     fdActorPlaceOnActor(ACTOR_LONESOME_GEORGE, MainRoutineStateWork.leaderActorId);
     fdActorSetPos(ACTOR_LIL_TURTLE, 240, 540);
-    syWait(1);
+    sySynch(1);
     guide->facing  = FACING_SOUTH;
     leader->update = scIsletsRideOnLonesomeGeorge;
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId), SPRITE_COLOR_HIDDEN);
     fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_NOD);
-    syWait(1);
+    sySynch(1);
 // The Japanese release leaves the transition word.
 #if LONESOME_GEORGE_RIDES_SHAPE_TRANSITION
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
@@ -2092,14 +2081,14 @@ void          scIsletsArriveAtSecretSpot(void)
     fdActorStartScript(guide, IsletsGeorgeSwimsToSecretSpotScript);
     fdActorSetScript(ACTOR_LIL_TURTLE, IsletsLilTurtleSwimsToSecretSpotScript);
     do
-        syWait(1);
+        sySynch(1);
     while (*done == 0);
     leader->update                       = 0;
     guide->update                        = 0;
     fdActorGet(ACTOR_LIL_TURTLE)->update = 0;
     fdActorFaceDirectionAndWait(ACTOR_LONESOME_GEORGE, FACING_NORTH);
     fdPsynergyStartMindReadWave(MainRoutineStateWork.leaderActorId, 9);
-    syFieldScriptSetMessageId(MsgWellHereWe);
+    scFieldScriptSetMessageId(MsgWellHereWe);
     // "Well, here we are."
     fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
     fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_STAND);
@@ -2310,7 +2299,7 @@ void          scIsletsInitEastTundaria(void)
         *state = 0;
         *next  = 0;
     }
-    syFieldSetTickEvent(scIsletsDriftIcebergs, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scIsletsDriftIcebergs, EVENT_PASS_TICK);
     if (fdScriptGetFlag(FLAG_LOG_PUSHED_INTO_WATER))
     {
         actor = fdActorGet(ACTOR_LOG);
@@ -2449,7 +2438,7 @@ void scIsletsInitSeaOfTime(void)
     Sint32     done;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdMapSetUpperLevelWading(map);
     if (MainRoutineStateWork.entrance == SEA_OF_TIME_ISLET_FROM_APOJII_ISLANDS_SHOPS)
         fdScriptClearFlag(FLAG_SHOW_AREA_NAME);
@@ -2470,7 +2459,7 @@ void scIsletsInitSeaOfTime(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_LONESOME_GEORGE), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_DECK_BLOCK_A), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_DECK_BLOCK_B), 0);
-    syFieldSetTickEvent(scIsletsSetDeckBlocksByHeight, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scIsletsSetDeckBlocksByHeight, EVENT_PASS_TICK);
     // At the secret spot, by the ride or from the Islet Cave.
     if (MainRoutineStateWork.entrance >= ENTRANCE_AT_SECRET_SPOT
         && MainRoutineStateWork.entrance <= ENTRANCE_AT_SECRET_SPOT + 1)
@@ -2483,7 +2472,7 @@ void scIsletsInitSeaOfTime(void)
                     ACTOR_LONESOME_GEORGE, toFIXED(152), toFIXED(768), FACING_SOUTH);
             }
             fdActorSetPos(ACTOR_LIL_TURTLE, 176, 777);
-            syWait(1);
+            sySynch(1);
         }
     }
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
@@ -2539,7 +2528,7 @@ void fdPaletteCycleStart(void)
 // Stops the palette cycles' event; their queue stays for the next start.
 void scPaletteCycleStop(void)
 {
-    syFieldCloseEvent(fdPaletteCycleStep);
+    scFieldCloseEvent(fdPaletteCycleStep);
 }
 
 // The palette cycles' event: each queued cycle whose timer has run out rotates its run of colours
@@ -2593,16 +2582,16 @@ void scIsletsSinkInSea(void)
     ACTOR *leader;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_DROP_THROUGH_HOLE);
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     fdActorSetSpriteFlags(leader, 0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_TUMBLE_IN_WATER);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(EXIT_AFTER_SINKING);
+    scFieldScriptSetExitRequest(EXIT_AFTER_SINKING);
 }
 
 // Walking east off the sailor's boat at West Indra Islet's piers (metatile (5, 45)), Felix jumps
@@ -2616,9 +2605,8 @@ void scIsletsJumpForward(void)
 
 extern Sint8 PushRectangles[][4];
 
-#include "shared/push_target_fill_rectangle.h"
-
-#include "../field/map_metatile_fill.c"
+#include "shared/push_target_fill_rectangle.c"
+#include "shared/map_metatile_fill.c"
 
 extern Sint32            PushLeaderSteps[];
 
@@ -2628,15 +2616,13 @@ static __inline__ Sint32 scPushTargetCheckCollision(ACTOR *actor, VECTOR3 *metat
     return fdMapGridCheckCollision(actor, metatile);
 }
 
-#include "shared/push_target_find_stop.h"
-
-#include "shared/push_target_find_ahead.h"
+#include "shared/push_target_find_stop.c"
+#include "shared/push_target_find_ahead.c"
 
 void scActorStopAtPushTarget(ACTOR *actor);
 
-#include "shared/push_target_push.h"
-
-#include "shared/actor_stop_at_push_target.h"
+#include "shared/push_target_push.c"
+#include "shared/actor_stop_at_push_target.c"
 
 #undef STEP
 #undef HAND_BACK

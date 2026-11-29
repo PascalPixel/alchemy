@@ -43,10 +43,8 @@ typedef enum SAND_END
     SAND_GOES_ON         = 0,
     SAND_END_UPPER_LEVEL = 1, // the leader is on a scene's upper level
     SAND_END_OFF_SAND    = 2,
-    // climbing as sand, it left the climbable metatiles
-    SAND_END_OFF_CLIMB   = 3,
-    // climbing as sand, the metatile above is not one
-    SAND_END_FACING_WALL = 4
+    SAND_END_OFF_CLIMB   = 3, // climbing as sand, it left the climbable metatiles
+    SAND_END_FACING_WALL = 4  // climbing as sand, the metatile above is not one
 } SAND_END;
 
 // Event of the Sand: ends it (sound ABILITY_SAND | ACT_PACKED) when the leader, not blocked by

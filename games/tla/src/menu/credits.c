@@ -102,8 +102,7 @@ extern Uint8        EndingImageDecodeCodeSize[];
 typedef enum CRAWL_STOP
 {
     CRAWL_SCROLLING      = 0,
-    // "--": the crawl waits for the next slide, which A or B releases.
-    CRAWL_STOP_FOR_SLIDE = 1,
+    CRAWL_STOP_FOR_SLIDE = 1, // "--": the crawl waits for the next slide, which A or B releases
     CRAWL_STOP_END       = 2, // "---", the crawl's last line: the crawl ends
     CRAWL_STOP_LONG      = 3  // "----", which no crawl line has
 } CRAWL_STOP;
@@ -271,7 +270,7 @@ void mnCreditsBuildBackgroundTilemap(Uint32 *dest)
 // aligned throughout the crossfade.
 void mnCreditsScrollBackgrounds(void)
 {
-    if ((FrameCount & 3) == 0)
+    if ((IntCount & 3) == 0)
     {
         BgScrollWork[2].x--;
         BgScrollWork[3].x--;
@@ -295,20 +294,19 @@ Sint32 mnCreditsRun(Sint32 mode)
     IdleSleepEnabled      = 0;
     syInitEvent();
     sySetEvent(mnCreditsScrollBackgrounds, EVENT_PASS_VBLANK);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
     mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG3_SCREEN_BLOCK));
     mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG2_SCREEN_BLOCK));
     mnCreditsClearBuffer(0);
     mnCreditsClearBuffer(1);
-    syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_256_COLORS
-                    | BGCNT_SCREEN_BASE(CREDITS_BG2_SCREEN_BLOCK),
-                &REG_BG2CNT);
-    syIOWrite16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
-                &REG_BG3CNT);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON,
-                &REG_DISPCNT);
-    syIOWrite16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
-                &REG_BLDCNT);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_256_COLORS
+                   | BGCNT_SCREEN_BASE(CREDITS_BG2_SCREEN_BLOCK),
+               &REG_BG2CNT);
+    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
+               &REG_BG3CNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON, &REG_DISPCNT);
+    IO_WRITE16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
+               &REG_BLDCNT);
 
     if (mode == CREDITS_MODE_STORY_CRAWL)
     {
@@ -324,9 +322,9 @@ Sint32 mnCreditsRun(Sint32 mode)
                 // Fade the new half in: an even slide went to BG2, the first target (BLDALPHA
                 // bits 4..0), an odd one to BG3, the second (bits 12..8).
                 if (slide & 1)
-                    syIOWrite16((step << 8) | (BLEND_WEIGHT_MAX - step), &REG_BLDALPHA);
+                    IO_WRITE16((step << 8) | (BLEND_WEIGHT_MAX - step), &REG_BLDALPHA);
                 else
-                    syIOWrite16(((BLEND_WEIGHT_MAX - step) << 8) | step, &REG_BLDALPHA);
+                    IO_WRITE16(((BLEND_WEIGHT_MAX - step) << 8) | step, &REG_BLDALPHA);
                 for (frame = 0; frame <= 3; frame++)
                 {
                     if (PerWork.data & KEY_START)
@@ -359,8 +357,8 @@ Sint32 mnCreditsRun(Sint32 mode)
     }
 
 done:
-    syIOWrite16(0, &REG_BLDCNT);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON, &REG_DISPCNT);
+    IO_WRITE16(0, &REG_BLDCNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON, &REG_DISPCNT);
     syWindowLoadGraphics();
     syPrintClear();
     OamCopyEnabled = 1;
@@ -408,9 +406,9 @@ void mnCreditsUpdateCrawlSprites(void)
 #endif
     if (DisplayScrollBusy == CRAWL_SCROLLING)
     {
-        if ((FrameCount & 3) == 0)
+        if ((IntCount & 3) == 0)
             DisplayScrollPosition++;
-        if ((PerWork.data & KEY_B) && (FrameCount & 3))
+        if ((PerWork.data & KEY_B) && (IntCount & 3))
             DisplayScrollPosition++;
     }
 }
@@ -604,7 +602,7 @@ void mnCreditsUpdateTextSprites(void)
         }
     }
     syDMAXCopy(DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
-    if (FrameCount % 3 == 0)
+    if (IntCount % 3 == 0)
         DisplayScrollPosition++;
 }
 
@@ -1068,21 +1066,20 @@ void mnEndingImageStart(void)
     EndingImageSpeed                                          = 1;
     EndingImageBlock                                          = 0;
     sySetEvent(mnEndingImageScroll, EVENT_PASS_TICK);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
     mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG3_SCREEN_BLOCK));
     mnCreditsBuildBackgroundTilemap((Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG2_SCREEN_BLOCK));
     mnCreditsClearBuffer(0);
     mnCreditsClearBuffer(1);
-    syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_256_COLORS
-                    | BGCNT_SCREEN_BASE(CREDITS_BG2_SCREEN_BLOCK),
-                &REG_BG2CNT);
-    syIOWrite16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
-                &REG_BG3CNT);
-    syIOWrite16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON,
-                &REG_DISPCNT);
-    syIOWrite16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
-                &REG_BLDCNT);
-    syIOWrite16(BLEND_ALPHA(16, 0), &REG_BLDALPHA);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_256_COLORS
+                   | BGCNT_SCREEN_BASE(CREDITS_BG2_SCREEN_BLOCK),
+               &REG_BG2CNT);
+    IO_WRITE16(BGCNT_PRIORITY(3) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(CREDITS_BG3_SCREEN_BLOCK),
+               &REG_BG3CNT);
+    IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON, &REG_DISPCNT);
+    IO_WRITE16(BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD,
+               &REG_BLDCNT);
+    IO_WRITE16(BLEND_ALPHA(16, 0), &REG_BLDALPHA);
     mnEndingImageInitStrips();
 }
 

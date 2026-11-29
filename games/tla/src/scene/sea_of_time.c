@@ -14,11 +14,10 @@
 // beaten, four rocks rise out of the water for Grind, and the way north to Lemuria is open.
 
 #include "graphics/palette_buffers.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "field/actor_script.h"
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
 #include "macros.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
@@ -52,14 +51,13 @@ static inline Sint32 scSeaOfTimeCos(Sint32 angle)
     return syCos(angle);
 }
 
-#include "shared/scene_create_imported_actor.h"
-
+#include "shared/scene_create_imported_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 extern ACTOR_PLACE SeaOfTimeToLemuriaPlacements[];
 extern Uint32      SeaOfTimeLastLapTick;
@@ -83,13 +81,11 @@ extern Sint32      SeaOfTimeShipRests[];
 // The sea's horizontal offset for each screen line as it ripples sideways (scSeaOfTimeAnimateSea).
 Uint16 SeaOfTimeRippleLines[DISPLAY_HEIGHT] BSS_DATA ALIGNED(16);
 
-#include "shared/ship_drop_shadow.h"
-
-#include "../field/map_metatile_get.c"
-
+#include "shared/ship_drop_shadow.c"
+#include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
-#include "shared/position_flat_distance.h"
+#include "shared/position_flat_distance.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -778,7 +774,6 @@ extern Uint32 SeaOfTimeWaveState;
         Uint16 r     = RGB_RED(color);                                                             \
         Uint16 g     = RGB_GREEN(color);                                                           \
         Uint16 b     = RGB_BLUE(color);                                                            \
-                                                                                                   \
         STEP_TOWARD(r, WAVE_RED, changed);                                                         \
         STEP_TOWARD(g, WAVE_GREEN, changed);                                                       \
         STEP_TOWARD(b, WAVE_BLUE, changed);                                                        \
@@ -799,7 +794,6 @@ extern Uint32 SeaOfTimeWaveState;
         Uint16 tr     = RGB_RED(target);                                                           \
         Uint16 tg     = RGB_GREEN(target);                                                         \
         Uint16 tb     = RGB_BLUE(target);                                                          \
-                                                                                                   \
         STEP_TOWARD(r, tr, changed);                                                               \
         STEP_TOWARD(g, tg, changed);                                                               \
         STEP_TOWARD(b, tb, changed);                                                               \
@@ -1159,7 +1153,6 @@ void scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor)
     void name(void)                                                                                \
     {                                                                                              \
         ACTOR *actor;                                                                              \
-                                                                                                   \
         fdScriptStart();                                                                           \
         fdScriptEndLastingPsynergy(0);                                                             \
         actor = fdActorGetById(rock);                                                              \

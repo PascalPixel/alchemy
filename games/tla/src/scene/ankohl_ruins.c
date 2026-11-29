@@ -13,12 +13,12 @@
 // Powder's rooms Reveal shows a gap that Move pushes a half face into; it lands in the face halves'
 // rooms, where Move pushes it against the other half and sand pours into a slope. From the Crystal
 // Powder's rooms a way leads out onto the top of the ruins.
-#include "../field/actor_set_sprite_priority.c"
+#include "shared/actor_set_sprite_priority.c"
 #include "field/actor_script.h"
 #include "field/script.h"
 #include "macros.h"
 
-#include "../field/actor_create_silhouette.c"
+#include "shared/actor_create_silhouette.c"
 #include "game/game.h"
 #include "field/field_mode.h"
 #include "scene/scene.h"
@@ -255,14 +255,13 @@ static inline Sint32 scAnkohlRuinsFlagCheck(Sint32 flag)
     return syGameFlagGet(flag);
 }
 
-#include "shared/scene_create_imported_actor.h"
-
+#include "shared/scene_create_imported_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 ANKOHL_RUINS_SPR_STATE AnkohlRuinsSand BSS_DATA ALIGNED(16);
 
@@ -310,7 +309,7 @@ void scAnkohlRuinsJumpDownLedge(void)
         MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, LEDGE_JUMP_NO_LANDING_WAIT);
     fdScriptPlaySound(SE_FALL);
     fdScriptSetFlag(FLAG_ARRIVE_FALLING);
-    syFieldScriptSetExitRequest(
+    scFieldScriptSetExitRequest(
         ANKOHL_RUINS_CRYSTAL_POWDER_CHEST_TO_ANKOHL_RUINS_FACE_HALVES_SOUTHWEST);
 }
 
@@ -333,10 +332,10 @@ void scAnkohlRuinsLandFromFall(void)
     FIXED          velocity[3];
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     leader->y.fixed            = toFIXED(130);
     leader->gravity            = toFIXED(1) / 2;
     leader->bounce             = 0;
@@ -346,7 +345,7 @@ void scAnkohlRuinsLandFromFall(void)
     fdScriptWaitTransitionTicks();
     fdScriptPlaySound(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syFieldScriptWait(24);
+    scFieldScriptWait(24);
     options.palette     = SPRITE_COLOR_WHITE;
     options.update      = fdEffectAdvanceMotion;
     options.startScaleX = toFIXED(16) / 25;
@@ -357,7 +356,7 @@ void scAnkohlRuinsLandFromFall(void)
         angle        = i * (TRIG_TURN / DUST_RING_PUFFS);
         velocity[0]  = syCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = syMathSin(angle);
+        velocity[2]  = sySin(angle);
         velocity[0] += velocity[0] >> 1;
         velocity[0] += syRandomBelow(toFIXED(3) / 4) - (toFIXED(3) / 8);
         velocity[2] += syRandomBelow(toFIXED(3) / 8) - (toFIXED(3) / 16);
@@ -378,12 +377,12 @@ void scAnkohlRuinsLandFromFall(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SIT);
     fdMapGridSetShake(5, 5, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     leader->gravity = toFIXED(1);
     leader->bounce  = toFIXED(1) / 4;
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
@@ -581,7 +580,7 @@ void scAnkohlRuinsPushStoneFaceOffLedge(Sint32 unused, Sint32 face)
         fdScriptPlaySound(SE_DUST_PUFF);
         while (ticks != 0)
         {
-            syWait(1);
+            sySynch(1);
             if (actor->velocityY == 0)
                 break;
             ticks--;
@@ -604,7 +603,7 @@ void scAnkohlRuinsPushStoneFaceOffLedge(Sint32 unused, Sint32 face)
     }
 }
 
-#include "shared/actor_wait_to_land_with_snd.h"
+#include "shared/actor_wait_to_land_with_snd.c"
 
 // Sand pours down from above: `rows` rows of `count` grains a metatile apart, each row two pixels
 // further south, `ticks` apart.
@@ -644,7 +643,7 @@ void scAnkohlRuinsPourSand(
                                    EFFECT_USE_START_SCALE | EFFECT_SCRIPT_MEDIUM,
                                    &params);
             }
-            syFieldScriptWait(ticks);
+            scFieldScriptWait(ticks);
             z += 2;
             row++;
         } while (row < rows);
@@ -680,15 +679,15 @@ void scAnkohlRuinsPlaceFaceHalves(Sint32 unused, Sint32 id)
     if (!syGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED) || !syGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdMapGridSetShake(2, 2, 1);
     fdCameraMoveTo(216, CAMERA_KEEP, 770, 1);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdScriptPlaySound(SE_FLAME_FLARE);
     toColumn = 12;
     highRow  = 111;
     fdMapGridCopyMetatilesLayered(12, 91, 3, 1, toColumn, highRow);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptPlaySound(SE_ANKOHL_RUINS_PIECE);
     lowRow = 47;
     fdMapGridCopyMetatiles(16, 27, 3, 2, toColumn, lowRow);
@@ -728,13 +727,13 @@ void scAnkohlRuinsPlaceThanatosFaceHalf(Sint32 unused, Sint32 id)
     fdScriptSetFlag(FLAG_THANATOS_FACE_HALF_PLACED);
     scActorWaitToLandWithSound(ACTOR_THANATOS_FACE_HALF, SE_BOOM);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptWait(15);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptWait(15);
     fdScriptPlaySound(SE_FLAME_FLARE);
     fdMapGridCopyMetatiles(29, 70, 3, 1, 12, 71);
     fdCameraMoveTo(216, CAMERA_KEEP, 120, 1);
     fdMapGridSetShake(2, 2, 1);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptPlaySound(SE_ANKOHL_RUINS_PIECE);
     fdMapGridCopyMetatiles(35, 6, 7, 2, 10, 7);
     fdMapGridCopyMetatiles(35, 70, 7, 2, 10, 71);
@@ -751,7 +750,7 @@ void scAnkohlRuinsPlaceThanatosFaceHalf(Sint32 unused, Sint32 id)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridCopyMetatiles(35, 6, 7, 6, 10, 7);
     fdMapGridCopyMetatiles(35, 70, 7, 6, 10, 71);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdMapGridCopyMetatiles(35, 6, 7, 16, 10, 7);
     fdMapGridCopyMetatiles(35, 70, 7, 16, 10, 71);
     fdScriptEnd();
@@ -771,17 +770,17 @@ void scAnkohlRuinsPlaceGreatFaceHalf(Sint32 unused, Sint32 id)
     {
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_GREAT_FACE_HALF), 0);
         actor->y.fixed -= toFIXED(2);
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
         actor->y.fixed -= toFIXED(2);
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
         actor->y.fixed -= toFIXED(4);
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
         actor->y.fixed -= toFIXED(8);
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
         fdActorSetAnimation(ACTOR_GREAT_FACE, 3);
         fdActorSetPos(ACTOR_GREAT_FACE_HALF, 0, 0);
         fdScriptPlaySound(SE_THUMP);
-        syFieldScriptWait(45);
+        scFieldScriptWait(45);
         fdActorSetAnimation(ACTOR_GREAT_FACE, 4);
         fdScriptPlaySound(SE_EYES_GLOW);
         fdScriptSetFlag(FLAG_GREAT_FACE_HALF_PLACED);
@@ -843,7 +842,7 @@ void scAnkohlRuinsCarriedOffLedge(void)
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STILL);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -852,7 +851,7 @@ void scAnkohlRuinsCarriedOffLedge(void)
     fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, 8);
     scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
     fdActorShowEmoteById(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptPlaySound(SE_DUST_PUFF);
     scActorWaitToLandWithSound(MainRoutineStateWork.leaderActorId, SE_THUMP);
@@ -895,8 +894,8 @@ void scAnkohlRuinsScatterWeeds(Sint32 a, Sint32 id)
 void scAnkohlRuinsDrawSand(void)
 {
     MAP_STATE              *map    = RamHeapSlots->mapGrid;
-    Sint32                  viewX  = syMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    Sint32                  viewZ  = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    Sint32                  viewX  = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    Sint32                  viewZ  = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     ANKOHL_RUINS_SPR_STATE *state  = &AnkohlRuinsSand;
     // DEAD: viewY, subtracted from both y and z, cancels in screenY; the ROM keeps its load and its
     // store to the stack.
@@ -993,10 +992,10 @@ void scAnkohlRuinsInitSand(Sint32 unused)
     syHeapRelease(tiles);
     state->baseOffsetX = layer->offsetX;
     state->baseOffsetY = layer->offsetY;
-    syIOWrite16(WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3
-                    | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG3
-                    | WINOUT_WINOBJ_OBJ,
-                &REG_WINOUT);
+    IO_WRITE16(WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3
+                   | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG3
+                   | WINOUT_WINOBJ_OBJ,
+               &REG_WINOUT);
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
     sySetTickEvent(scAnkohlRuinsDrawSand, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance == ANKOHL_RUINS_SAND_DOORS_FROM_ANKOHL_RUINS_GREAT_FACE
@@ -1071,7 +1070,7 @@ void scAnkohlRuinsCountSandTime(void)
     {
         if (++AnkohlRuinsSandTimer >= AnkohlRuinsSandRiseDelay)
         {
-            syFieldCloseEvent(scAnkohlRuinsCountSandTime);
+            scFieldCloseEvent(scAnkohlRuinsCountSandTime);
             if (AnkohlRuinsSandRoom == 1)
                 state->raisedCue = CUE_RAISE_FIRST_SAND;
             else
@@ -1102,7 +1101,7 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
     m                   = METATILE_HEIGHT_STEPS(state->level);
     leader->motionFlags = 0;
     fdMapGridSetShake(4, 4, 1);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
     fdMapGridCopyMetatiles(22, 66, 3, 1, 7, 66);
     fdMapGridCopyMetatiles(22, 1, 3, 5, 7, 1);
@@ -1111,7 +1110,7 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
         MAP_METATILE *metatiles;
 
         for (j = 0; j < AnkohlRuinsSandStepDelay; j++)
-            syFieldScriptWait(1);
+            scFieldScriptWait(1);
         state->level += AnkohlRuinsSandStep;
         metatiles     = map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
         metatiles    += leader->x.fixed / toFIXED(16) + ((leader->z.fixed / toFIXED(16)) << 7);
@@ -1120,7 +1119,7 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
             leader->y.fixed      += AnkohlRuinsSandStep;
             leader->groundHeight  = leader->y.fixed;
         }
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
         if (m == 2 && i == 0)
         {
             fdMapGridCopyMetatiles(11, 70, 1, 1, 11, 69);
@@ -1131,7 +1130,7 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
             fdMapGridCopyMetatilesLayered(18, 73, 1, 1, 11, 68);
     }
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     if (state->level < toFIXED(32))
     {
@@ -1203,7 +1202,7 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
     level               = METATILE_HEIGHT_STEPS(state->level);
     leader->motionFlags = 0;
     fdMapGridSetShake(5, 5, 1);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
     fdMapGridCopyMetatiles(22, 66, 3, 1, 7, 84);
     fdMapGridCopyMetatiles(22, 1, 3, 5, 7, 19);
@@ -1212,7 +1211,7 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
         MAP_METATILE *metatiles;
 
         for (j = 0; j < AnkohlRuinsSandStepDelay; j++)
-            syFieldScriptWait(1);
+            scFieldScriptWait(1);
         state->level += AnkohlRuinsSandStep;
         metatiles     = map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
         metatiles    += leader->x.fixed / toFIXED(16) + ((leader->z.fixed / toFIXED(16)) << 7);
@@ -1221,7 +1220,7 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
             leader->y.fixed      += AnkohlRuinsSandStep;
             leader->groundHeight  = leader->y.fixed;
         }
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
         if (level == 2 && i == 0)
         {
             fdMapGridCopyMetatiles(11, 70, 1, 1, 11, 69);
@@ -1232,7 +1231,7 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
             fdMapGridCopyMetatilesLayered(18, 73, 1, 1, 4, 86);
     }
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     if (state->level < toFIXED(32))
     {
@@ -1293,13 +1292,13 @@ void scAnkohlRuinsPressFirstSandSwitch(void)
 
     if (done == 0)
     {
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdScriptPlaySound(SE_BUTTON_PRESS);
-        syFieldScriptWait(15);
+        scFieldScriptWait(15);
         fdScriptPlaySound(SE_FLAME_FLARE);
         fdMapGridCopyMetatiles(18, 66, 3, 1, 7, 66);
         fdMapGridSetShake(2, 2, 1);
-        syFieldScriptWait(15);
+        scFieldScriptWait(15);
         AnkohlRuinsSandStepDelay = 7;
         AnkohlRuinsSandTimer     = done;
         AnkohlRuinsSandRiseDelay = 200;
@@ -1321,9 +1320,9 @@ void scAnkohlRuinsPressFirstSandSwitch(void)
             fdScriptSetFlag(n1);                                                                   \
             fdScriptPlaySound(SE_BUTTON_PRESS);                                                    \
             fdScriptStart();                                                                       \
-            syFieldScriptEndLastingPsynergy(0);                                                    \
+            scFieldScriptEndLastingPsynergy(0);                                                    \
             fdMapGridCopyMetatiles(26, 70, 1, 3, n2, n3);                                          \
-            syFieldScriptWait(20);                                                                 \
+            scFieldScriptWait(20);                                                                 \
             fdScriptPlaySound(SE_BOOM);                                                            \
             fdMapGridCopyMetatiles(26, 67, 1, 3, n2, n3);                                          \
             fdMapGridCopyMetatileAttributes(n4, n5, 1, 1, n2, n5);                                 \
@@ -1348,13 +1347,13 @@ void scAnkohlRuinsPressSecondSandSwitch(void)
 
     if (done == 0)
     {
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdScriptPlaySound(SE_BUTTON_PRESS);
-        syFieldScriptWait(15);
+        scFieldScriptWait(15);
         fdScriptPlaySound(SE_FLAME_FLARE);
         fdMapGridCopyMetatiles(18, 66, 3, 1, 7, 84);
         fdMapGridSetShake(2, 2, 1);
-        syFieldScriptWait(15);
+        scFieldScriptWait(15);
         AnkohlRuinsSandStepDelay = 3;
         AnkohlRuinsSandTimer     = done;
         AnkohlRuinsSandRiseDelay = 100;
@@ -1422,7 +1421,7 @@ void scAnkohlRuinsSlideGreatFace(void)
     }
     if (row > 41)
     {
-        syFieldCloseEvent(scAnkohlRuinsSlideGreatFace);
+        scFieldCloseEvent(scAnkohlRuinsSlideGreatFace);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdMapGridCopyMetatileAttributes(41, 48, 3, 2, 13, 41);
         fdScriptSetFlag(FLAG_GREAT_FACE_AT_REST);
@@ -1447,15 +1446,15 @@ void scAnkohlRuinsStartGreatFaceSliding(void)
         if (found == -1)
         {
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             fdScriptPlaySound(SE_RUSH);
             fdMapGridSetShake(2, 2, 1);
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdCameraMoveTo(232, CAMERA_KEEP, 392, 1);
             fdCameraWaitForArrival();
             sySetTickEvent(scAnkohlRuinsSlideGreatFace, EVENT_PASS_TICK);
-            syFieldScriptWait(40);
-            syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+            scFieldScriptWait(40);
+            scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
             fdCameraWaitForArrival();
             fdMapGridCopyMetatileAttributes(13, 30, 3, 2, 13, z);
             fdMapGridCopyMetatileAttributes(14, 87, 1, 1, 14, 88);
@@ -1512,7 +1511,7 @@ void       scAnkohlRuinsPushFaceHalfIntoGap(void)
         scActorWaitToLandWithSound(ACTOR_FACE_HALF_FOR_THE_GAP, 0);
         fdActorSetPos(ACTOR_FACE_HALF_FOR_THE_GAP, 0, 0);
         fdActorTableSnapshot();
-        syFieldScriptSetExitRequest(
+        scFieldScriptSetExitRequest(
             ANKOHL_RUINS_CRYSTAL_POWDER_CHEST_TO_ANKOHL_RUINS_FACE_HALVES_SOUTH_C);
     }
 // The Japanese edition copies metatiles here.
@@ -1575,7 +1574,7 @@ const CUE *scGetCues(void)
     return AnkohlRuinsCues;
 }
 
-#include "shared/prong_sparkle.h"
+#include "shared/prong_sparkle.c"
 
 void          scAnkohlRuinsRiseFromSand(void);
 void          scAnkohlRuinsCarriedOffLedge(void);
@@ -1778,12 +1777,12 @@ Sint32 scInit(Sint32 unused)
                 Sint32 ticks;
 
                 fdScriptStart();
-                syFieldScriptEndLastingPsynergy(0);
+                scFieldScriptEndLastingPsynergy(0);
                 fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
                 fdActorSetPos(state->leaderActorId, 0, 0);
                 fdActorSetPos(ACTOR_RIGHT_FACE_HALF, 0, 0);
                 fdScriptStartScreenTransition();
-                syFieldScriptWait(15);
+                scFieldScriptWait(15);
                 actor = fdActorGetById(ACTOR_RIGHT_FACE_HALF);
                 fdActorSetPos(ACTOR_RIGHT_FACE_HALF, 328, 760);
                 actor->y.fixed     += toFIXED(128);
@@ -1791,14 +1790,14 @@ Sint32 scInit(Sint32 unused)
                 actor->motionFlags  = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
                 for (; ticks != 0; ticks--)
                 {
-                    syWait(1);
+                    sySynch(1);
                     if (actor->velocityY > -1)
                         break;
                 }
                 fdScriptPlaySound(SE_THUMP);
-                syFieldScriptWait(60);
+                scFieldScriptWait(60);
                 fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
-                syFieldScriptSetExitRequest(
+                scFieldScriptSetExitRequest(
                     ANKOHL_RUINS_FACE_HALVES_TO_ANKOHL_RUINS_CRYSTAL_POWDER_CHEST_SOUTH_C);
             }
         }
@@ -1889,7 +1888,7 @@ Sint32 scInit(Sint32 unused)
             actor               = fdActorGetById(state->leaderActorId);
             actor->groundHeight = level;
             actor->y.fixed      = level;
-            syFieldScriptWait(1);
+            scFieldScriptWait(1);
             fdMapGridCenterOnFollowedPoint();
         }
     }

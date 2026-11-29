@@ -20,7 +20,7 @@ typedef enum EARLY_END_BIAS
 // turns * 5 + bias` percent, and returns 1 when it does.
 Bool btUnitRollCounterEarlyEnd(Sint32 unitId, Sint32 turns, Sint32 bias)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (turns <= 5)
     {
@@ -35,7 +35,7 @@ Bool btUnitRollCounterEarlyEnd(Sint32 unitId, Sint32 turns, Sint32 bias)
 // Counts down an Attack change and returns 1 when it ends; a lowered Attack may recover early.
 Bool btUnitCountDownAttackStage(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->attackTurns != 0)
     {
@@ -61,7 +61,7 @@ Bool btUnitCountDownAttackStage(Sint32 unitId)
 // Counts down a Defense change and returns 1 when it ends; a lowered Defense may recover early.
 Bool btUnitCountDownDefenseStage(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->defenseTurns != 0)
     {
@@ -86,7 +86,7 @@ Bool btUnitCountDownDefenseStage(Sint32 unitId)
 // early.
 Bool btUnitCountDownResistanceStage(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->resistanceTurns != 0)
     {
@@ -111,7 +111,7 @@ Bool btUnitCountDownResistanceStage(Sint32 unitId)
 // Counts down delusion and returns 1 when it ends, early or not.
 Bool btUnitCountDownDelusion(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
     if (unit->delusion != 0)
     {
         unit->delusion--;
@@ -129,7 +129,7 @@ Bool btUnitCountDownDelusion(Sint32 unitId)
 // Counts down confusion and returns 1 when it ends, early or not.
 Bool btUnitCountDownConfusion(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
     if ((Uint8)unit->confusion != 0)
     {
         (*(Uint8 *)&unit->confusion)--;
@@ -147,7 +147,7 @@ Bool btUnitCountDownConfusion(Sint32 unitId)
 // Counts down charm and returns 1 when it ends, early or not.
 Bool btUnitCountDownCharm(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
     if (unit->charm != 0)
     {
         unit->charm--;
@@ -165,7 +165,7 @@ Bool btUnitCountDownCharm(Sint32 unitId)
 // Counts down a stun and returns 1 when it ends, early or not.
 Bool btUnitCountDownStun(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
     if (unit->stun != 0)
     {
         unit->stun--;
@@ -183,7 +183,7 @@ Bool btUnitCountDownStun(Sint32 unitId)
 // Counts down sleep and returns 1 when it ends, early or not.
 Bool btUnitCountDownSleep(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
     if (unit->sleep != 0)
     {
         unit->sleep--;
@@ -202,7 +202,7 @@ Bool btUnitCountDownSleep(Sint32 unitId)
 // is gone, may end early.
 Bool btUnitCountDownPsynergySeal(Sint32 unitId)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->psySeal != 0)
     {
@@ -226,7 +226,7 @@ Bool btUnitCountDownPsynergySeal(Sint32 unitId)
 // more, shown in playback; then counts it down and returns 1 when it runs out.
 Bool btUnitCountDownRegenerate(Sint32 id)
 {
-    UNIT  *unit  = syUnitGet(id);
+    UNIT  *unit  = gmUnitGet(id);
     Uint8 *count = &unit->regenerate;
 
     if (*count != 0)
@@ -269,7 +269,7 @@ Bool btUnitCountDownRegenerate(Sint32 id)
 // Counts down Reflect and returns 1 when it runs out; it never ends early.
 Bool btUnitCountDownReflect(Sint32 unitId)
 {
-    Uint8 *turns = &syUnitGet(unitId)->reflect;
+    Uint8 *turns = &gmUnitGet(unitId)->reflect;
     if (*turns != 0)
     {
         (*turns)--;
@@ -284,7 +284,7 @@ Bool btUnitCountDownReflect(Sint32 unitId)
 // Counts down an Agility change and returns 1 when it runs out; it never ends early.
 Bool btUnitCountDownAgilityStage(Sint32 unitId)
 {
-    UNIT  *unit  = syUnitGet(unitId);
+    UNIT  *unit  = gmUnitGet(unitId);
     Uint8 *turns = &unit->agilityTurns;
     if (*turns != 0)
     {
@@ -310,7 +310,7 @@ Sint32 btDjinnRecoveryCountDown(void)
     {
         DJINN_RECOVERY_ENTRY *entry = &list->entries[i];
 
-        if (entry->turns > 0 && syUnitGet(entry->unitId)->hp != 0)
+        if (entry->turns > 0 && gmUnitGet(entry->unitId)->hp != 0)
             entry->turns--;
     }
     // Removing an entry moves the next one into its place, so i advances only past entries that
@@ -373,7 +373,7 @@ Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
         do
         {
             if (timedEntry->turns > 0 && btUnitIsListed(timedEntry->unitId)
-                && syUnitGet(timedEntry->unitId)->hp != 0)
+                && gmUnitGet(timedEntry->unitId)->hp != 0)
             {
                 timedEntry->turns--;
                 result = 1;
@@ -519,7 +519,7 @@ void btProcessTurnEnd(void)
             do
             {
                 if (timedEntry->turns > 0 && btObjectGet(timedEntry->unitId) != 0
-                    && syUnitGet(timedEntry->unitId)->hp != 0)
+                    && gmUnitGet(timedEntry->unitId)->hp != 0)
                 {
                     timedEntry->turns--;
                 }
@@ -599,7 +599,7 @@ void btProcessTurnEnd(void)
                 Sint32 hpAmount;
                 Sint32 ppAmount;
                 Sint32 unitId       = unitIds[unitIndex];
-                UNIT  *unit         = syUnitGet(unitId);
+                UNIT  *unit         = gmUnitGet(unitId);
 
                 // A readiness to counterattack lasts the one turn.
                 unit->equipBonus[1] = 0;
@@ -846,7 +846,7 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
 
     unitId          = plan->unitId;
     battleContinues = 0;
-    unit            = syUnitGet(unitId);
+    unit            = gmUnitGet(unitId);
     if (unitId <= ALLY_MAX || ((BATTLE_STATE *)RamHeapSlots->battleState)->isLink != 0)
     {
         list = &gmDjinnGetRecoveryTableStub(unitId > ALLY_MAX)->list;

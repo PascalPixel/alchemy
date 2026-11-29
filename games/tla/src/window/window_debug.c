@@ -680,14 +680,14 @@ UNUSED Sint32 mnDebugShortcutRun(void)
             }
         }
         pp                      = DEBUG_SHORTCUT_PP;
-        syUnitGet(FELIX)->pp    = pp;
-        syUnitGet(JENNA)->pp    = pp;
-        syUnitGet(SHEBA)->pp    = pp;
-        syUnitGet(PIERS)->pp    = pp;
-        syUnitGet(FELIX)->ppMax = pp;
-        syUnitGet(JENNA)->ppMax = pp;
-        syUnitGet(SHEBA)->ppMax = pp;
-        syUnitGet(PIERS)->ppMax = pp;
+        gmUnitGet(FELIX)->pp    = pp;
+        gmUnitGet(JENNA)->pp    = pp;
+        gmUnitGet(SHEBA)->pp    = pp;
+        gmUnitGet(PIERS)->pp    = pp;
+        gmUnitGet(FELIX)->ppMax = pp;
+        gmUnitGet(JENNA)->ppMax = pp;
+        gmUnitGet(SHEBA)->ppMax = pp;
+        gmUnitGet(PIERS)->ppMax = pp;
     }
     return result;
 }

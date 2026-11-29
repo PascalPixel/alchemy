@@ -15,7 +15,8 @@
 // there as heroes, Susa runs out after it to thank it and tells it the legend of the Cloud Brand
 // (scIzumoStopThePartyToThankThem).
 
-#include "scene/script_layer.h"
+#include "field/field_mode.h"
+#include "field/script_inline.h"
 #include "field/emote.h"
 #include "sounds.h"
 #include "field/field_script.h"
@@ -144,20 +145,15 @@ extern Uint8       MsgFelixWait[];
 extern Uint8       MsgThisTokenIsn[];
 extern Uint8       MsgTheMisalignedStone[];
 
-void               syFieldScriptWait(Sint32 ticks);
-// The ROM's callers here are compiled against this form, all signed, though the definition takes
-// the destination and the size unsigned.
-void               fdMapGridCopyMetatileTilesIndicesRect(
-                  Sint32 a, Sint32 b, Sint32 c, Sint32 d, Sint32 e, Sint32 f);
 // Leaves Izumo by one of its exits, as fdScriptSetExitRequest does.
-void scIzumoSetExitRequest(Sint32 value);
-void scIzumoRotateWaterColors(void);
-void scIzumoStopThePartyToThankThem(void);
-void scIzumoTellTheCloudBrandLegend(void);
+void               scIzumoSetExitRequest(Sint32 value);
+void               scIzumoRotateWaterColors(void);
+void               scIzumoStopThePartyToThankThem(void);
+void               scIzumoTellTheCloudBrandLegend(void);
 
 // Move (or a push) takes hold of the stone out of line in the ring of giant stones, on the west
 // side of the ring at metatile (19, 9).
-void scIzumoStartMovingStone(void)
+void               scIzumoStartMovingStone(void)
 {
     fdActorLiftTargetBlock(IzumoStonesToMove);
 }
@@ -178,41 +174,41 @@ void scIzumoFinishMovingStone(void)
     sySoundPlay(SE_WATER);
     if (x == STONE_IN_PLACE_METATILE_X && z == STONE_METATILE_Z)
     {
-        if (syFlagIsSet(FLAG_REVEALING))
+        if (fdFlagIsSet(FLAG_REVEALING))
         {
             fdMapGridCopyMetatileTilesIndicesRect(36, 12, 22, 8, 3, 3);
             Call6((void (*)())fdMapCopyMetatileAttributeRect, 36, 12, 3, 3, 22, 8);
         }
-        if (!syFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
+        if (!fdFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
             fdCameraFollowActor(ACTOR_STONE_CIRCLE_GUARD, 1);
             fdCameraWaitForArrival();
             fdActorShowEmoteById(ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
-            syFieldScriptWait(60);
+            scFieldScriptWait(60);
             fdActorFaceDirectionById(ACTOR_STONE_CIRCLE_GUARD, FACING_WEST, 0);
-            syFieldScriptWait(60);
+            scFieldScriptWait(60);
             fdActorShowEmoteById(ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            syFieldScriptWait(60);
+            scFieldScriptWait(60);
             fdScriptSetMessageId(MsgTheMisalignedStone);
             // "The misaligned stone! It's back in its original position! How did..."
             fdScriptShowMessageAndWait(ACTOR_STONE_CIRCLE_GUARD, 0);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdActorShowEmoteById(ACTOR_STONE_CIRCLE_GUARD, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 0);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             // "Hmmm... Either Susa or Kushinada must have moved it when I wasn't..."
             fdScriptShowMessageAndWait(ACTOR_STONE_CIRCLE_GUARD, 0);
             fdActorFaceDirectionById(ACTOR_STONE_CIRCLE_GUARD, FACING_SOUTH, 0);
             fdScriptEnd();
-            syFlagSet(FLAG_GUARD_SAW_STONE_MOVED);
+            fdFlagSet(FLAG_GUARD_SAW_STONE_MOVED);
         }
-        syFlagSet(FLAG_STONE_IN_PLACE);
+        fdFlagSet(FLAG_STONE_IN_PLACE);
     }
     else if (x == STONE_MISALIGNED_METATILE_X && z == STONE_METATILE_Z)
     {
-        syFlagClear(FLAG_STONE_IN_PLACE);
-        if (syFlagIsSet(FLAG_REVEALING))
+        fdFlagClear(FLAG_STONE_IN_PLACE);
+        if (fdFlagIsSet(FLAG_REVEALING))
         {
             fdMapGridCopyMetatileTilesIndicesRect(36, 8, 22, 8, 3, 3);
             Call6((void (*)())fdMapCopyMetatileAttributeRect, 36, 8, 3, 3, 22, 8);
@@ -247,7 +243,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Felix.
 void scIzumoScatterSoutheastWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
 }
 
 // Cyclone cast standing on metatile (28, 36) in the south-east weeds scatters them and, until it is
@@ -257,7 +253,7 @@ void scIzumoScatterWeedsOverFirstAntidote(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
     if (!syGameFlagGet(FLAG_IZUMO_FIRST_ANTIDOTE))
     {
         Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
@@ -286,7 +282,7 @@ void scIzumoScatterWeedsOverSecondAntidote(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
     if (!syGameFlagGet(FLAG_IZUMO_SECOND_ANTIDOTE))
     {
         Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
@@ -316,14 +312,14 @@ void scIzumoScatterWeedsOverSecondAntidote(void)
 // metatiles of Felix.
 void scIzumoScatterWeedsByTheShop(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(44, 5, 8, 5, 7, 32, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(44, 5, 8, 5, 7, 32, 0);
 }
 
 // Cyclone cast in the weeds on the bank where the river turns west, north-east of the inn
 // (metatiles (16, 24), (17, 24) and (19, 23)), scatters those within two metatiles of Felix.
 void scIzumoScatterRiverbankWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(55, 0, 4, 2, 16, 23, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(55, 0, 4, 2, 16, 23, 0);
 }
 
 // Cyclone cast in the weeds along the edge of the raised ground north of the inn scatters those
@@ -331,7 +327,7 @@ void scIzumoScatterRiverbankWeeds(void)
 // from, (9, 20) to (14, 21), lie two rows south of where the weeds show on screen.
 void scIzumoScatterLedgeWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
 }
 
 // Cyclone cast standing on metatile (10, 20), in the weeds on the raised ground north of the inn,
@@ -341,7 +337,7 @@ void scIzumoScatterWeedsOverLuckyMedal(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    syFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
     if (!syGameFlagGet(FLAG_IZUMO_LUCKY_MEDAL))
     {
         Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
@@ -367,14 +363,14 @@ void scIzumoScatterWeedsOverLuckyMedal(void)
 // (metatiles (24, 18) to (28, 21)), scatters those within two metatiles of Felix.
 void scIzumoScatterWeedsByTheSanctum(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(49, 0, 5, 4, 24, 16, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(49, 0, 5, 4, 24, 16, 0);
 }
 
 // Cyclone cast in the weeds just west of the ring of giant stones (metatiles (16, 11) and (20, 11))
 // scatters those within two metatiles of Felix.
 void scIzumoScatterStoneCircleWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(36, 0, 5, 3, 16, 9, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(36, 0, 5, 3, 16, 9, 0);
 }
 
 // Felix climbs the ladder of one of the village's houses on stilts to its door and goes in: the
@@ -411,7 +407,7 @@ void scIzumoTalkToStoneCircleGuard(Sint32 actor)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
+    if (fdFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
     {
         fdScriptSetMessageId(MsgCanYouImagine);
         // "Can you imagine what it must be like to have the power to move..."
@@ -425,12 +421,12 @@ void scIzumoTalkToStoneCircleGuard(Sint32 actor)
         fdMessageShowAtActor(actor, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdScriptSetMessageId(msg + 1);
         }
         else
         {
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdScriptSetMessageId(msg + 2);
         }
         fdScriptShowMessageAndWait(actor, 0);
@@ -444,7 +440,7 @@ void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
+    if (fdFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
     {
         fdScriptSetMessageId(MsgButItS);
         // "But it's a festival! Why do I have to keep guarding the stone circle?"
@@ -458,12 +454,12 @@ void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
         fdMessageShowAtActor(actor, 0);
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdScriptSetMessageId(msg + 1);
         }
         else
         {
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdScriptSetMessageId(msg + 2);
         }
         fdScriptShowMessageAndWait(actor, 0);
@@ -485,12 +481,12 @@ void scIzumoTellOfUzumesFamily(Sint32 actor)
     fdMessageShowAtActor(actor, 0);
     if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessageAndWait(actor, 0);
@@ -540,19 +536,19 @@ void scIzumoStopThePartyToThankThem(void)
     fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
     // "Felix, wait!"
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorShowEmoteById(
         MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     Call3((void (*)())fdActorSetHorizontalPosWithTerrain, ACTOR_SUSA, toFIXED(200), toFIXED(216));
     fdActorWalkToById(ACTOR_SUSA, 200, 248);
     fdActorWaitForMoveById(ACTOR_SUSA);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "It troubled me to let you leave like this..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorFaceActorById(MainRoutineStateWork.leaderActorId, ACTOR_SUSA, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationById(ACTOR_SUSA, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "I owe you much for your help, but I didn't have any way to thank you..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorShowEmoteById(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
@@ -560,17 +556,17 @@ void scIzumoStopThePartyToThankThem(void)
     // "And then I thought of something."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorSetAnimationById(ACTOR_SUSA, ANIM_NOD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "You're a warrior, and warriors need weapons. Wouldn't you agree?"
     fdMessageShowAtActor(ACTOR_SUSA, 0);
     if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 1)
     {
-        syFieldScriptWait(90);
+        scFieldScriptWait(90);
         Call3((void (*)())fdActorSetSpeedParams, ACTOR_SUSA, toFIXED(2) / 5, toFIXED(1) / 5);
         fdActorWalkToById(ACTOR_SUSA, 200, 216);
         fdActorWaitForMoveById(ACTOR_SUSA);
         fdCameraMoveToActorById(ACTOR_SUSA, 1);
-        syFieldScriptWait(60);
+        scFieldScriptWait(60);
         Call3((void (*)())fdActorFaceDirectionById, ACTOR_SUSA, FACING_SOUTH, 0);
         fdActorShowEmoteById(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         // "Are you sure about that? I was only hoping to show you my appreciation."
@@ -595,35 +591,35 @@ void scIzumoTellTheCloudBrandLegend(void)
     // "This token isn't something I possess. It's a legend, one that might..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorFaceDirectionById(ACTOR_SUSA, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Long ago, the Great Serpent of Mikage would sleep with its body..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorFaceActorById(ACTOR_SUSA, MainRoutineStateWork.leaderActorId, 0);
     fdActorSetAnimationById(ACTOR_SUSA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Where its tail fell, the Cloud Brand lay hidden. That's the legend..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorStartRepeatedMotion(ACTOR_SUSA, 1);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "The serpent was once the sword's protector, but it lost the sword..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorSetAnimationById(ACTOR_SUSA, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Anyway, maybe you want to go check out the dragon again... I left..."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorShowEmoteById(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Well, I've said what I came to say. I'm going back to Kushinada."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorFaceActorById(ACTOR_SUSA, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "I hope you are successful in your quest."
     fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
     fdActorSetAnimationById(ACTOR_SUSA, ANIM_NOD);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetSpeedParams(ACTOR_SUSA, toFIXED(1) / 5, toFIXED(1) / 10);
     fdActorGetById(ACTOR_SUSA)->motionFlags = 0;
     fdActorSetSpritePriority(ACTOR_SUSA, 3);
@@ -757,7 +753,7 @@ void scIzumoDescendIntoTheRuins(void)
     Sint32 value = FieldStateWork->stepCue;
 
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorGetById(ACTOR_FELIX)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorSetDestinationOffsetById(ACTOR_FELIX, 0, 4);
     fdActorWaitForMoveById(ACTOR_FELIX);
@@ -768,7 +764,7 @@ void scIzumoDescendIntoTheRuins(void)
     fdActorSetDestinationOffsetById(ACTOR_FELIX, 0, 16);
     fdActorWaitForMoveById(ACTOR_FELIX);
     fdActorSetAnimationById(ACTOR_FELIX, ANIM_LEADER_CLIMB_DOWN_FROM_TOP);
-    syFieldScriptWait(14);
+    scFieldScriptWait(14);
     scIzumoSetExitRequest(value);
 }
 
@@ -778,7 +774,7 @@ void scIzumoEnterTheRuinsFromTheLeft(void)
 {
     Call3((void (*)())fdActorWalkByAndWaitById, ACTOR_FELIX, 0, -14);
     fdActorWalkByAndWaitById(ACTOR_FELIX, 16, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scIzumoDescendIntoTheRuins();
 }
 
@@ -788,7 +784,7 @@ void scIzumoEnterTheRuinsFromTheRight(void)
 {
     Call3((void (*)())fdActorWalkByAndWaitById, ACTOR_FELIX, 0, -14);
     fdActorWalkByAndWaitById(ACTOR_FELIX, -16, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scIzumoDescendIntoTheRuins();
 }
 
@@ -797,7 +793,7 @@ void scIzumoEnterTheRuinsFromTheRight(void)
 void scIzumoEnterTheRuins(void)
 {
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scIzumoDescendIntoTheRuins();
 }
 

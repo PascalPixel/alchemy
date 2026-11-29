@@ -550,7 +550,7 @@ void scKibomboAskGoingWest(void)
     fdScriptEnd();
 }
 
-#include "shared/leader_is_facing_north.h"
+#include "shared/leader_is_facing_north.c"
 
 // Kibombo's shops, as mnShopRun numbers them.
 enum
@@ -1096,7 +1096,7 @@ void scKibomboAkafubuOffersCrystal(void)
     fdCameraMoveTo(264, CAMERA_KEEP, 340, 1);
     fdActorSetSpeed(ACTOR_AKAFUBU, 0.2);
     fdActorWalkToAndWait(ACTOR_AKAFUBU, 264, 374);
-    syFieldSetTickEvent(scKibomboCarryBlackCrystal, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scKibomboCarryBlackCrystal, EVENT_PASS_TICK);
     fdScriptWait(20);
     syCloseEvent(scKibomboFlickerCeremonyFires);
     scKibomboAkafubuCastsOnCrystal();
@@ -2064,7 +2064,6 @@ void scKibomboFlickerRedColor(Sint32 index, Sint32 entry, Sint32 delta)
     void name(void)                                                                                \
     {                                                                                              \
         FIELD_STATE *state = RamHeapSlots->fieldState;                                             \
-                                                                                                   \
         if (state->psynergy == 0 && state->fieldMenu == 0 && state->pauseMenu == 0                 \
             && (TickCount & 7) == 0)                                                               \
         {                                                                                          \
@@ -2210,7 +2209,7 @@ void          scKibomboRaiseEmbers(void)
     }
 }
 
-#include "shared/smoke_drift.h"
+#include "shared/smoke_drift.c"
 
 // Smoke rises from the cooking fire every 64 ticks.
 void scKibomboRaiseSmoke(void)
@@ -2298,7 +2297,7 @@ void scKibomboLightSignalFire(void)
     scKibomboSpawnFlame(x, toFIXED(64), toFIXED(402));
 }
 
-#include "shared/actor_hide.h"
+#include "shared/actor_hide.c"
 
 // Back from a battle or a menu, stops drawing the room's unseen blocks again unless they were
 // shown; otherwise notes them shown.
@@ -2354,7 +2353,6 @@ void scKibomboHideInnBlocks(void)
     void name(void)                                                                                \
     {                                                                                              \
         Uint32 i;                                                                                  \
-                                                                                                   \
         for (i = 0; i <= ACTOR_WARRIOR_H - ACTOR_WARRIOR_A; i++)                                   \
             fdActorSetAnimationById(i + ACTOR_WARRIOR_A, animation);                               \
     }
@@ -2633,7 +2631,7 @@ void scKibomboUncoverMarkUnderLeader(void)
 void scKibomboCastScoop(void)
 {
     fdPsynergyLoadResources(ABILITY_SCOOP, 1);
-    syFieldSetTickEvent(scKibomboUncoverMarkUnderLeader, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scKibomboUncoverMarkUnderLeader, EVENT_PASS_TICK);
     fdPsynergySetupActorPair(MainRoutineStateWork.leaderActorId, -1);
     fdPsynergyStartCast();
     fdPsynergyRunHandler(1);
@@ -2763,7 +2761,6 @@ void scKibomboStepOntoFirstLadder(void)
         ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);                        \
         Sint32 x      = FIELD_METATILE(leader->x.fixed);                                           \
         Sint32 z      = FIELD_METATILE(leader->z.fixed);                                           \
-                                                                                                   \
         if (z == sideZ)                                                                            \
         {                                                                                          \
             if (x == westX && (PerWork.data & KEY_RIGHT) == 0)                                     \
@@ -2836,7 +2833,7 @@ void scKibomboStatueFlashes(void)
     FieldStateWork->transitionFrame = 1;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldSetTickEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
     sySynch(60);
     syCloseEvent(scKibomboFlickerStatueFires);
     sySynch(1);
@@ -2851,7 +2848,7 @@ void scKibomboStatueFlashes(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(1);
     sySynch(1);
-    syFieldSetTickEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
     sySynch(60);
     syCloseEvent(scKibomboFlickerStatueFires);
     sySynch(1);
@@ -2978,7 +2975,7 @@ void scKibomboPresentOrbToGabomba(void)
     fdCameraGetActor()->motionFlags = 0;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldSetTickEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
     fdScriptWait(40);
     sySoundPlay(SOUND_FADE_OUT_BGM);
     fdCameraSetSpeed(0.8);
@@ -2999,11 +2996,11 @@ void scKibomboPresentOrbToGabomba(void)
     fdActorSetSpeed(ACTOR_AKAFUBU, 0.2);
     fdActorWalkToAndWaitById(ACTOR_AKAFUBU, 264, 374);
     sySynch(1);
-    syFieldSetTickEvent(scKibomboCarryBlackCrystal, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scKibomboCarryBlackCrystal, EVENT_PASS_TICK);
     fdScriptWait(20);
     syCloseEvent(scKibomboFlickerCeremonyFires);
     scKibomboAkafubuCastsOnCrystal();
-    syFieldSetTickEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
     // "O Great Gabomba! Please accept this, our humble gift!"
     fdScriptShowMessageAndWait(ACTOR_AKAFUBU, 0);
     sySoundPlay(MUS_RITUALS);
@@ -3622,7 +3619,7 @@ void scKibomboInitCeremony(void)
         if (MainRoutineStateWork.entrance == ENTRANCE_CEREMONY_AFTER_DEFEAT
             && syGameFlagGet(FLAG_IN_PARTY(ACTOR_PIERS)))
         {
-            unit     = syUnitGet(PIERS);
+            unit     = gmUnitGet(PIERS);
             unit->hp = unit->hpMax;
             unit->pp = unit->ppMax;
             UNIT_UPDATE_GAUGES(unit);

@@ -13,7 +13,7 @@
 #include "scene/scene.h"
 #include "text/msg_ids.h"
 
-#include "shared/tables.h"
+#include "scene/pushed_actor.h"
 
 // Set once Burst has broken the pillar in the Water of Life chest's room.
 #define FLAG_YAMPI_DESERT_CAVE_CHEST_ROOM_PILLAR_BURST   FLAG_AREA_TEMP_00
@@ -184,39 +184,31 @@ Bool                              scYampiDesertCaveSetLogMetatiles(Sint32 id)
     MAP_STATE *map    = RamHeapSlots->mapGrid;
     ACTOR     *actor  = fdActorGetById(id);
     Sint16     sprite = ((SPR *)actor->sprite)->entries[0]->animationId;
-    Sint16     i;
+    Uint16     i;
     Uint32     kind;
     Sint32     w, h, x, z;
+    Sint32     top;
     Sint32     az;
     Sint32     bx, bz;
 
-    i = 0;
-    if ((Uint16)sprite != PushKinds[i])
+    for (i = 0; i < PUSH_KINDS; i++)
     {
-        do
-        {
-            // FAKEMATCH(dead): the counter's halfword step written out by hand;
-            // * as a Uint16 counter in for (i = 0; i < PUSH_KINDS; i++) with the
-            // * rectangle's top and the middle layer's x in an Sint16 of their
-            // * own, 22 lines off.
-            kind = (Uint16)NEXT_HALFWORD(i);
-            i    = kind;
-        } while (kind < PUSH_KINDS && (Uint16)sprite != PushKinds[kind]);
+        if ((Uint16)sprite == PushKinds[i])
+            break;
     }
-    kind = (Uint16)i;
+    kind = i;
     if (kind == PUSH_KINDS)
         return FALSE;
-    w  = (ABS(PushRectangles[kind][0]) + ABS(PushRectangles[kind][2])) >> 4;
-    // i is reused: the rectangle's top here, the middle layer's x offset in metatiles below.
-    i  = PushRectangles[kind][1];
-    h  = (ABS(i) + ABS(PushRectangles[kind][3])) >> 4;
-    x  = FIELD_METATILE(actor->x.fixed + toFIXED(PushRectangles[kind][0]));
-    z  = FIELD_METATILE(actor->z.fixed + toFIXED(i));
-    i  = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetX);
-    az = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetY);
-    bx = map->layers[MAPGRID_LAYER_OVERHEAD].offsetX;
-    bz = map->layers[MAPGRID_LAYER_OVERHEAD].offsetY;
-    fdMapGridCopyMetatileAttributes(x, z, w, h, (Uint16)i + x, (Uint16)az + z);
+    w   = (ABS(PushRectangles[kind][0]) + ABS(PushRectangles[kind][2])) >> 4;
+    top = PushRectangles[kind][1];
+    h   = (ABS(top) + ABS(PushRectangles[kind][3])) >> 4;
+    x   = FIELD_METATILE(actor->x.fixed + toFIXED(PushRectangles[kind][0]));
+    z   = FIELD_METATILE(actor->z.fixed + toFIXED(top));
+    i   = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetX);
+    az  = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetY);
+    bx  = map->layers[MAPGRID_LAYER_OVERHEAD].offsetX;
+    bz  = map->layers[MAPGRID_LAYER_OVERHEAD].offsetY;
+    fdMapGridCopyMetatileAttributes(x, z, w, h, i + x, (Uint16)az + z);
     fdMapGridCopyMetatileAttributes(
         (Uint16)FIELD_METATILE(bx) + x, (Uint16)FIELD_METATILE(bz) + z, w, h, x + 64, z + 64);
     fdMapGridFillCollisionRectangle(MAPGRID_LAYER_GROUND, x, z, w, h, METATILE_BEHAVIOR_WALL);
@@ -224,7 +216,7 @@ Bool                              scYampiDesertCaveSetLogMetatiles(Sint32 id)
     return TRUE;
 }
 
-#include "../field/map_metatile_fill.c"
+#include "shared/map_metatile_fill.c"
 
 extern Sint32 PushLeaderSteps[];
 
@@ -374,7 +366,7 @@ Bool               scYampiDesertCaveFindLogRoll(LOG_ROLL *roll);
 void               scYampiDesertCavePushLog(LOG_ROLL roll);
 void               scTeleportStartShimmer(void);
 void               scTeleportStopShimmer(void);
-Sint32             syListCountEntries(Uint16 *list);
+Sint32             scListCountEntries(Uint16 *list);
 void               fdPaletteCycleFade(void);
 void               fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 void               fdTeleportPlaySparks(void);
@@ -512,12 +504,11 @@ void scYampiDesertCaveStopLeaderAtLog(ACTOR *actor)
 
 void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
-#include "shared/pillar_place.h"
+#include "shared/pillar_place.c"
 
 // Finds the current target's table row and shrinks it.
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
 
 // Talking to Crystal, the Venus Djinni Scoop has dug out of the sand, starts its battle.
 void scYampiDesertCaveFightCrystal(void)
@@ -829,7 +820,7 @@ void scYampiDesertCaveMeetGuardianOfFire(void)
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(60);
     // "I am the guardian of fire. If you want my power, prove yourself in my crucible of flame."
-    syScriptMessageShowCentered((Sint32)MsgIAmThe, 0, 6);
+    scScriptMessageShowCentered((Sint32)MsgIAmThe, 0, 6);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(60);

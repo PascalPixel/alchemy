@@ -234,7 +234,6 @@ typedef enum TABLET_STAGE
     TABLET_LEADER_SQUASHED = 7
 } TABLET_STAGE;
 
-extern const Sint32 FieldPsynergyCastColors[];
 extern const Sint32 SummonTabletSquashScript[];
 extern const Uint8  MovementTypeSquashScript[];
 

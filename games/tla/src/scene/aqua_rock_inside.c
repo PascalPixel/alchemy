@@ -12,7 +12,7 @@
 // (scAquaRockInsideFightSteam).
 
 #include "macros.h"
-#include "window/message_argument.h"
+#include "window/window.h"
 #include "item_ids.h"
 #include "field/field_mode.h"
 #include "field/actor_script.h"
@@ -131,18 +131,15 @@ extern Uint32                      DustBurstScript[];
 #include "edition.h"
 #include "field/script_inline.h"
 #include "field/call.h"
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_actor.h"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 struct ACTOR;
 
@@ -538,7 +535,7 @@ void scAquaRockInsideDouseWaterOfLifeChestEastMoai(Sint32 unused, Sint32 id)
     fdMapGridCenterOnFollowedPoint();
     column = FIELD_METATILE(fdActorGet(ACTOR_WATER_OF_LIFE_CHEST_BLUE_ROCK)->x.fixed) - 42;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
     // scAquaRockInsideSetPillarHeight, defined below, is called with no prototype in scope.
     for (i = 0; i <= WATER_LEVEL_STEP - 1; i++)
@@ -546,7 +543,7 @@ void scAquaRockInsideDouseWaterOfLifeChestEastMoai(Sint32 unused, Sint32 id)
         scAquaRockInsideSetPillarsHeight(toFIXED(i));
         scAquaRockInsideSetPillarHeight(column, 0);
         layer->offsetY += toFIXED(1);
-        syWait(4);
+        sySynch(4);
     }
     if (fdScriptGetFlag(FLAG_WATER_OF_LIFE_CHEST_PUDDLE_FROZEN))
         fdMapGridCopyMetatileAttributes(41, 42, 1, 1, 43, 44);
@@ -568,13 +565,13 @@ void scAquaRockInsideDouseWaterOfLifeChestWestMoai(Sint32 unused, Sint32 id)
     fdMapLoadMetatilesAndShapes();
     fdMapGridCenterOnFollowedPoint();
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
     for (i = 0; i <= WATER_LEVEL_STEP - 1; i++)
     {
         scAquaRockInsideSetPillarsHeight(toFIXED(i));
         layer->offsetY += toFIXED(1);
-        syWait(4);
+        sySynch(4);
     }
     fdScriptEnd();
     fdScriptSetFlag(FLAG_WATER_OF_LIFE_CHEST_WEST_MOAI_FILLED);
@@ -601,10 +598,10 @@ void scAquaRockInsideWaitToLand(ACTOR *actor)
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     do
     {
-        syWait(1);
+        sySynch(1);
     } while (actor->velocityY != 0);
     fdScriptPlaySound(SE_THUMP);
-    syWait(10);
+    sySynch(10);
     actor->motionFlags = 0;
 }
 #endif
@@ -624,13 +621,13 @@ void scAquaRockInsidePushPillarOffLedge(Sint32 unused, Sint32 id)
         {
 #if !AQUA_ROCK_PILLAR_LANDS_WITH_THUMP
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-            syWait(15);
+            sySynch(15);
             actor->motionFlags = 0;
             fdScriptSetFlag(FLAG_AQUA_ROCK_STEAM_ROOM_PILLAR_DROPPED);
             fdMapGridCopyMetatileAttributes(41, 9, 1, 1, x, id);
 #else
             fdScriptStart();
-            syFieldScriptEndLastingPsynergy(0);
+            scFieldScriptEndLastingPsynergy(0);
             scAquaRockInsideWaitToLand(actor);
             fdScriptSetFlag(FLAG_AQUA_ROCK_STEAM_ROOM_PILLAR_DROPPED);
             fdMapGridCopyMetatileAttributes(41, 9, 1, 1, x, id);
@@ -662,7 +659,7 @@ void scAquaRockInsideDrainStream(void)
     row                       = count / 8;
     fdMapGridCopyMetatiles((count & 1) * 5 + 118, 47 - row, 5, 2, 110, 47 - row);
     if (AquaRockInsideSpringLevel == 0)
-        syFieldCloseEvent(scAquaRockInsideDrainStream);
+        scFieldCloseEvent(scAquaRockInsideDrainStream);
 }
 
 // After Parch on its Moai, the stream of Steam's room drains away: Felix faces south and the camera
@@ -673,15 +670,15 @@ void scAquaRockInsideSteamRoomStreamDrains(void)
     Sint32 priority;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
     priority = EVENT_PASS_TICK;
-    syFieldSetTickEvent(scAquaRockInsideDrainStream, priority);
+    scFieldSetTickEvent(scAquaRockInsideDrainStream, priority);
     fdCameraSetSpeedAndAcceleration(2.5, 0.25);
     fdCameraMoveTo(776, CAMERA_KEEP, 648, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptEnd();
     fdScriptSetFlag(FLAG_STEAM_ROOM_STREAM_DRAINED);
     fdMapGridCopyMetatileAttributes(59, 16, 5, 32, 46, 16);
@@ -724,23 +721,23 @@ void         scAquaRockInsideUseAquariusStone(void)
     Sint32 j;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     scAquaRockInsideShowAquariusStone();
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptPlaySound(SE_WAVE);
     fdMapGridSetShake(1, 1, 1);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdMapGridSetShake(1, 2, 1);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdMapGridSetShake(1, 3, 1);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // scAquaRockInsideDrainStream runs here too, as in Steam's room, rewriting metatiles (110, 16)
     // to (114, 47); in this room's map those metatiles lie far east of the room (x 1760 on, the
     // room ending at x 704), so nothing the player sees is them.
     priority = EVENT_PASS_TICK;
-    syFieldSetTickEvent(scAquaRockInsideDrainStream, priority);
+    scFieldSetTickEvent(scAquaRockInsideDrainStream, priority);
     fdCameraSetSpeedAndAcceleration(2.5, 0.25);
     fdCameraMoveTo(312, CAMERA_KEEP, 504, 1);
     fdScriptPlaySound(SE_SCATTER);
@@ -761,14 +758,14 @@ void         scAquaRockInsideUseAquariusStone(void)
                                               13,
                                               80,
                                               27);
-                syWait(1);
+                sySynch(1);
             }
         }
     }
     fdCameraWaitForArrival();
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptPlaySound(MUS_PUZZLE_SOLVED);
     sySoundWaitForBGMRestore();
     fdScriptEnd();
@@ -786,23 +783,23 @@ void scAquaRockInsideOpenDoorToTablet(Sint32 exit)
     Sint32 height = 2;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_THUMP);
     fdMapGridCopyMetatilesTo(107, 96, 19, 29, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(108, 96, 19, 29, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(107, 98, 19, 29, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(108, 98, 19, 29, width, height);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdActorGet(MainRoutineStateWork.leaderActorId)->speedLimit =
         fdActorGet(MainRoutineStateWork.leaderActorId)->acceleration = toFIXED(1) / 2;
     fdScriptPlaySound(SE_MAP_EXIT);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 312, 496);
-    syFieldScriptWait(5);
-    syFieldScriptSetExitRequest(exit);
+    scFieldScriptWait(5);
+    scFieldScriptSetExitRequest(exit);
 }
 
 // Checking the empty column at the south of the great pool's room: "It's a column with a spot where
@@ -814,14 +811,14 @@ void scAquaRockInsideCheckColumn(void)
     const Uint8 *msg;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     seen = fdScriptGetFlag(FLAG_AQUA_ROCK_AQUARIUS_STONE_SET);
     msg  = MsgCheckedTheColumn;
     if (!seen)
     {
         mnMessageShowCentered(msg, 1);
         mnMessageShowCentered(msg + 1, 1);
-        if (syFieldPartyInventoryFindMember(ITEM_AQUARIUS_STONE) != -1)
+        if (scFieldPartyInventoryFindMember(ITEM_AQUARIUS_STONE) != -1)
             FieldStateWork->fieldMenu = 1;
     }
     else
@@ -845,7 +842,7 @@ void scAquaRockInsideDouseAquariusStoneWaterStone(void)
     for (i = 0; i < 6; i++)
     {
         scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
-        syWait(15);
+        sySynch(15);
     }
     fdScriptSetFlag(FLAG_AQUA_ROCK_AQUARIUS_STONE_WATER_STONE_DOUSED);
 }
@@ -946,12 +943,12 @@ void scAquaRockInsideDouseRustySwordChestMoai(Sint32 unused, Sint32 id)
     fdMapLoadMetatilesAndShapes();
     fdMapGridCenterOnFollowedPoint();
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
     for (i = 0; i < WATER_LEVEL_STEP; i++)
     {
         layer->offsetY += toFIXED(1);
-        syWait(4);
+        sySynch(4);
     }
     fdScriptEnd();
     scAquaRockInsideSetPillarMetatileJumpableInWater();
@@ -998,7 +995,7 @@ void scAquaRockInsideStepIntoVentGust(Sint32 cue)
         return;
     actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     for (;;)
     {
         target.x = actor->x.fixed;
@@ -1032,7 +1029,7 @@ void scAquaRockInsideStepIntoVentGust(Sint32 cue)
             actor->x.fixed = x - offset;
         }
         actor->facing += TRIG_TURN / 16;
-        syWait(1);
+        sySynch(1);
     }
 }
 
@@ -1047,7 +1044,7 @@ void scAquaRockInsideDouseCrystalPowderChestWaterStone(void)
     for (i = 0; i < 5; i++)
     {
         scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
-        syWait(15);
+        sySynch(15);
     }
     fdScriptSetFlag(FLAG_AQUA_ROCK_CRYSTAL_POWDER_WATER_STONE_DOUSED);
 }
@@ -1063,7 +1060,7 @@ void scAquaRockInsideRideFalls(Sint32 exit)
     Uint8 *flags;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     flags                 = &actor->motionFlags;
     speed                 = 0;
@@ -1071,7 +1068,7 @@ void scAquaRockInsideRideFalls(Sint32 exit)
     actor->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSelectAnimation(actor, ANIM_LEADER_TUMBLE_IN_WATER);
     fdScriptPlaySound(SE_SPLASH_SMALL);
-    syWait(13);
+    sySynch(13);
     fdActorSetSpriteColorMode(actor, SPRITE_COLOR_BLUE_TINT);
     fdActorSelectAnimation(actor, ANIM_LEADER_ARMS_RAISED);
     fdScriptPlaySound(SE_SPIRAL);
@@ -1086,10 +1083,10 @@ void scAquaRockInsideRideFalls(Sint32 exit)
         // (808, 744), in another camera box of the room, so none shows on screen as he rises.
         if ((i & 7) == 0)
             scActorSpawnWadingSplash(fdActorGet(ACTOR_VIAL_CHEST_PUDDLE_C));
-        syWait(1);
+        sySynch(1);
     }
     fdScriptEnd();
-    syFieldScriptSetExitRequest(exit);
+    scFieldScriptSetExitRequest(exit);
 }
 
 // Moving the stone pillar of the Vial chest's room in front of the green Moai's mouth (column 49)
@@ -1105,7 +1102,7 @@ void scAquaRockInsideBlockMoaiWithPillar(Sint32 unused, Sint32 id)
         Sint32     fade;
 
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
         fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
         fdActorSetAnimation(ACTOR_VIAL_CHEST_MOAI, 2);
@@ -1113,7 +1110,7 @@ void scAquaRockInsideBlockMoaiWithPillar(Sint32 unused, Sint32 id)
         for (i = 0; i < WATER_LEVEL_STEP; i++)
         {
             layer->offsetY -= toFIXED(1);
-            syWait(4);
+            sySynch(4);
         }
         for (i = ACTOR_VIAL_CHEST_PUDDLE_A; i <= ACTOR_VIAL_CHEST_PUDDLE_C; i++)
         {
@@ -1130,7 +1127,7 @@ void scAquaRockInsideBlockMoaiWithPillar(Sint32 unused, Sint32 id)
         {
             IO_WRITE_QUEUE_PUSH(
                 (Uint32)&REG_BLDALPHA, BLEND_ALPHA(fade, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
-            syWait(4);
+            sySynch(4);
         }
         fdMapGridCopyMetatileAttributes(105, 41, 12, 13, 41, 41);
         fdMapGridCopyMetatilesLayered(105, 105, 12, 13, 105, 41);
@@ -1195,7 +1192,7 @@ void scAquaRockInsideWaitToRise(ACTOR *actor)
 
     while (ticks != 0)
     {
-        syWait(1);
+        sySynch(1);
         ticks--;
         if (actor->velocityY == 0)
             break;
@@ -1207,11 +1204,11 @@ void scAquaRockInsideWaitToRise(ACTOR *actor)
 void scAquaRockInsideCheckPsynergyStone(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     mnMessageShowCentered(MsgCheckedThePsynergy, 1);
     fdScriptPlaySound(SE_RECOVERY);
     fdPartyAddPp(PARTY_PP_REPLENISH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptClearFlag(FLAG_NOTHING_HAPPENS);
     mnMessageShowCentered(MsgCheckedThePsynergy + 1, 1);
     fdScriptEnd();
@@ -1270,12 +1267,12 @@ void scAquaRockInsideDouseTearStoneMoai(Sint32 unused, Sint32 id)
     fdMapLoadMetatilesAndShapes();
     fdMapGridCenterOnFollowedPoint();
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
     for (i = 0; i < WATER_LEVEL_STEP; i++)
     {
         layer->offsetY += toFIXED(1);
-        syWait(4);
+        sySynch(4);
     }
     fdScriptEnd();
     fdScriptSetFlag(FLAG_TEAR_STONE_MOAI_FILLED);
@@ -1297,7 +1294,7 @@ void scAquaRockInsideWaterSinks(void)
     Sint32     i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     layer->offsetY -= toFIXED(WATER_LEVEL_STEP);
     fdMapGridCenterOnFollowedPoint();
     fdMapGridSetShake(1, 1, 1);
@@ -1308,16 +1305,16 @@ void scAquaRockInsideWaterSinks(void)
             Sint32 row    = 8;
 
             fdMapGridCopyMetatilesLayered(70, 8, 7, 6, column, row);
-            syWait(1);
+            sySynch(1);
             fdMapGridCopyMetatilesLayered(50, 8, 7, 6, column, row);
-            syWait(1);
+            sySynch(1);
         }
     }
-    syWait(10);
+    sySynch(10);
     for (i = 0; i < WATER_LEVEL_STEP * 4; i++)
     {
         layer->offsetY += toFIXED(1) / 4;
-        syWait(1);
+        sySynch(1);
     }
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptEnd();
@@ -1334,18 +1331,14 @@ void scAquaRockInsideParchLastPool(void)
     fdScriptClearFlag(FLAG_PARCH_TABLET_POOL_LEFT);
 }
 
-#include "shared/orbit_spark_spawn.h"
-
-#include "shared/orbiter_spiral.h"
+#include "shared/orbit_spark_spawn.c"
+#include "shared/orbiter_spiral.c"
 
 // Moves around in a circle.
-#include "shared/orbit_update.h"
-
-#include "shared/actor_aim_at_watched.h"
-
-#include "shared/actor_step_to_watched.h"
-
-#include "shared/actor_emit_sparkles.h"
+#include "shared/orbit_update.c"
+#include "shared/actor_aim_at_watched.c"
+#include "shared/actor_step_to_watched.c"
+#include "shared/actor_emit_sparkles.c"
 
 extern Uint32 LessonTabletRiseScript[];
 extern Uint32 AquaRockInsideTabletGlowScript[];
@@ -1436,7 +1429,7 @@ void          scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
-        syFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, &spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, &spark->x.fixed);
         fdActorStartScript(spark, AquaRockInsideSpiralSparkScript);
         if (i == 3)
         {
@@ -1503,7 +1496,7 @@ void scAquaRockInsideReadParchTablet(void)
     ACTOR *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     // "Felix checked the tablet. It looks like there are strange characters..."
     mnMessageShowCentered((Sint32)&MsgCheckedTheTabletIt, 1);
     if (fdScriptGetFlag(FLAG_PIERS_LEARNED_PARCH))
@@ -1511,62 +1504,62 @@ void scAquaRockInsideReadParchTablet(void)
         fdScriptEnd();
         return;
     }
-    syFieldScriptSetMessageId((Sint32)&MsgCheckedTheTabletIt);
+    scFieldScriptSetMessageId((Sint32)&MsgCheckedTheTabletIt);
     FieldStateWork->msg = (FieldStateWork->msg + 1);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 256, 184);
     fdActorWalkTo(ACTOR_PIERS, 274, 184);
     scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
     scFieldActorWaitForMoveById(ACTOR_PIERS);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Water's strength, huh? That sounds like my sort of thing, doesn't it?"
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 248, 184);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_PIERS, 1);
     fdActorWalkToAndWait(ACTOR_PIERS, 264, 168);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "{actor_name:8} tried to touch the stone slate."
     mnMessageShowCentered(((Sint32)&MsgCheckedTheTabletIt + 2), 1);
     scAquaRockInsidePiersLearnsParch(ACTOR_PARCH_TABLET, ACTOR_PIERS);
     fdPartyLearnAbility(PIERS, ABILITY_PARCH);
     fdScriptSetFlag(FLAG_PIERS_LEARNED_PARCH);
     fdScriptPlaySound(SE_TREMOR);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     scAquaRockInsideWaterSinks();
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
-    syFieldScriptWait(30);
-    syFieldScriptSetMessageId((Sint32)&MsgWhatWentWrong);
+    scFieldScriptWait(30);
+    scFieldScriptSetMessageId((Sint32)&MsgWhatWentWrong);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
     fdActorFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_PIERS, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "What went wrong? What are we going to do, Felix?"
     fdScriptShowMessage(ACTOR_PIERS, 0);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     // "Maybe our power is being tested."
     fdScriptShowMessage(ACTOR_PIERS, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_PIERS, 1.2);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_WALK);
     actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1586,7 +1579,7 @@ void scAquaRockInsideWalkToParchTablet(void)
     if (fdScriptGetFlag(FLAG_PIERS_LEARNED_PARCH))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         mnMessageShowCentered(MsgCheckedTheTabletIt, 1);
         fdScriptEnd();
     }
@@ -1596,7 +1589,7 @@ void scAquaRockInsideWalkToParchTablet(void)
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 248, 184);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 184);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         scAquaRockInsideReadParchTablet();
     }
 }
@@ -1609,7 +1602,7 @@ void scAquaRockInsideWalkToParchTablet(void)
         if (fdScriptGetFlag(FLAG_PIERS_LEARNED_PARCH))                                             \
         {                                                                                          \
             fdScriptStart();                                                                       \
-            syFieldScriptEndLastingPsynergy(0);                                                    \
+            scFieldScriptEndLastingPsynergy(0);                                                    \
             mnMessageShowCentered(MsgCheckedTheTabletIt, 1);                                       \
             fdScriptEnd();                                                                         \
         }                                                                                          \
@@ -1618,7 +1611,7 @@ void scAquaRockInsideWalkToParchTablet(void)
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, sideX, 184);                  \
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 184);                    \
             fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);             \
-            syFieldScriptWait(10);                                                                 \
+            scFieldScriptWait(10);                                                                 \
             scAquaRockInsideReadParchTablet();                                                     \
         }                                                                                          \
     }
@@ -1725,7 +1718,7 @@ void scAquaRockInsideFallThroughWater(void)
     Sint32 i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
     fdActorSetSpriteColorMode(actor, SPRITE_COLOR_BLUE_TINT);
     *flags         = 0;
@@ -1737,7 +1730,7 @@ void scAquaRockInsideFallThroughWater(void)
         actor->facing  += DEGtoANG(45);
         speed          += -(toFIXED(1) / 20);
         fdActorSetSpriteFlags(actor, 0);
-        syWait(1);
+        sySynch(1);
     }
     scActorSpawnWadingSplash(actor);
     fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);
@@ -1942,7 +1935,6 @@ Sint32        scInit(void)
 #define SET_BG1CNT_PRIORITY(priority)                                                              \
     {                                                                                              \
         Uint16 value;                                                                              \
-                                                                                                   \
         value = (control = REG_BG1CNT & ~BGCNT_PRIORITY(3));                                       \
         do                                                                                         \
         {                                                                                          \
@@ -2319,29 +2311,23 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/actor_spawn_wading_splash.h"
-
-#include "shared/actor_emit_ripples.h"
-
-#include "shared/leader_flow_with_stream.h"
-
-#include "shared/moai_add_water.h"
-
-#include "shared/leader_spin_away.h"
+#include "shared/actor_spawn_wading_splash.c"
+#include "shared/actor_emit_ripples.c"
+#include "shared/leader_flow_with_stream.c"
+#include "shared/moai_add_water.c"
+#include "shared/leader_spin_away.c"
 
 // On odd ticks, spawns a drifting effect above the object, swaying with the tick count.
-#include "shared/actor_emit_mist.h"
-
-#include "shared/leader_sink_away.h"
-
-#include "shared/leader_rise_from_water.h"
+#include "shared/actor_emit_mist.c"
+#include "shared/leader_sink_away.c"
+#include "shared/leader_rise_from_water.c"
 
 // Draws the scene's pillars: a top sprite for each active one and, when it stands above its base, a
 // column sprite as tall as its height.
 void scAquaRockInsideDrawPillars(void)
 {
     PILLAR_STATE *state = &AquaRockInsidePillars;
-    Sint32        viewX = syMapStateView(RamHeapSlots->mapGrid)[0];
+    Sint32        viewX = fdMapStateView(RamHeapSlots->mapGrid)[0];
     PILLAR_ENTRY *entry = state->entries;
     Sint32        viewZ;
     Sint32        originY;
@@ -2350,7 +2336,7 @@ void scAquaRockInsideDrawPillars(void)
     Uint32        tile;
 
     viewX   &= FIELD_PIXEL_MASK;
-    viewZ    = syMapStateView(RamHeapSlots->mapGrid)[1] & FIELD_PIXEL_MASK;
+    viewZ    = fdMapStateView(RamHeapSlots->mapGrid)[1] & FIELD_PIXEL_MASK;
     originY  = ((MAP_STATE *)RamHeapSlots->mapGrid)->origin[1];
     tile     = VramCacheEntries[state->vramEntry].offset >> 5;
 
@@ -2443,7 +2429,7 @@ void scAquaRockInsideStartPillars(void)
     mnVRAMLoad(AquaRockInsidePillars.vramEntry, 3200, buf);
     syHeapRelease(buf);
     priority = EVENT_PASS_TICK - 100;
-    syFieldSetTickEvent(scAquaRockInsideDrawPillars, priority);
+    scFieldSetTickEvent(scAquaRockInsideDrawPillars, priority);
 }
 
 // Adds a water spout on every map metatile of the given layer whose spout kind lies in [first,
@@ -2584,7 +2570,7 @@ void scAquaRockInsideDrawSplashes(void)
 {
     MAP_STATE  *map      = RamHeapSlots->mapGrid;
     BEAM_STATE *splashes = &AquaRockInsideSplashes;
-    Sint32      viewX    = syMapStateView(map)[0];
+    Sint32      viewX    = fdMapStateView(map)[0];
     Sint32      viewZ;
     Sint32      originY;
     SPLASH     *splash;
@@ -2593,7 +2579,7 @@ void scAquaRockInsideDrawSplashes(void)
     Sint32      priority  = OBJ_PRIORITY(2);
 
     viewX                &= FIELD_PIXEL_MASK;
-    viewZ                 = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    viewZ                 = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     originY               = map->origin[1];
     tile                  = VramCacheEntries[splashes->vramEntry].offset >> 5;
     splash                = splashes->splashes;
@@ -2647,7 +2633,7 @@ void scAquaRockInsideStartSplashes(void)
     mnVRAMLoad(AquaRockInsideSplashes.vramEntry, 1024, buf);
     syHeapRelease(buf);
     priority = EVENT_PASS_TICK - 100;
-    syFieldSetTickEvent(scAquaRockInsideDrawSplashes, priority);
+    scFieldSetTickEvent(scAquaRockInsideDrawSplashes, priority);
     fdScriptPlaySound(SE_SHIMMER);
 }
 
@@ -2729,7 +2715,7 @@ Sint32       scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
                 {
                     // Each step of `turn` is a quarter turn, one way or the other.
                     stream->direction = (Uint32)(stream->direction + turn) % 4;
-                    syFieldVectorAddPolarOffset(16, stream->direction * DEGtoANG(90), &stream->x);
+                    scFieldVectorAddPolarOffset(16, stream->direction * DEGtoANG(90), &stream->x);
                 }
             } while (again != 0);
             state->count = count;
@@ -2770,9 +2756,8 @@ Sint32       scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
 
 #undef SET_BG1CNT_PRIORITY
 
-#include "../field/actor_vent_bounce.c"
-
-#include "shared/actor_start_scripted.h"
+#include "shared/actor_vent_bounce.c"
+#include "shared/actor_start_scripted.c"
 
 // A puff of mist from a vent at the position, rising from `base`.
 void scVentPuff(Sint32 *pos, Sint32 base)
@@ -2793,11 +2778,9 @@ void scVentPuff(Sint32 *pos, Sint32 base)
     }
 }
 
-#include "shared/vent_update.h"
-
-#include "shared/vents_start.h"
-
-#include "shared/vent_is_blowing.h"
+#include "shared/vent_update.c"
+#include "shared/vents_start.c"
+#include "shared/vent_is_blowing.c"
 
 // Starts or stops vent index's gust.
 Sint32 scVentSetBlowing(Sint32 index, Sint32 blowing)
@@ -2814,12 +2797,9 @@ Sint32 scVentGetCounter(void)
     return VENT_STATE->count;
 }
 
-#include "shared/vent_advance_counter.h"
-
-#include "shared/vent_set_gust.h"
-
-#include "shared/vent_set_id.h"
-
+#include "shared/vent_advance_counter.c"
+#include "shared/vent_set_gust.c"
+#include "shared/vent_set_id.c"
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 
@@ -2843,7 +2823,7 @@ Uint32 AquaRockInsideTabletGlowScript[] = {
 
 // A spark spiralling in to Piers, leaving a trail of small ones.
 Sint32 AquaRockInsideSpiralSparkScript[] = {
-    SC_CALL(syOrbiterSpiral),
+    SC_CALL(scOrbiterSpiral),
     SC_RELEASE,
     SC_END,
 };

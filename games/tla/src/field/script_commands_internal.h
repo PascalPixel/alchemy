@@ -6,9 +6,9 @@
 // a part read on its own resolves. It places no bytes.
 
 #include "battle/battle.h"
-#include "window/message_argument.h"
 #include "field/field.h"
-#include "battle/object_effect_scripts.h"
+#include "field/stubs.h"
+#include "field/field_effect_scripts.h"
 #include "game/game.h"
 #include "graphics/graphics.h"
 #include "system.h"
@@ -17,12 +17,9 @@
 #include "sound/sound.h"
 #include "field/field_mode_script.h"
 #include "field/actor.h"
-#include "field/objdisp.h"
 #include "field/field_sprite.h"
 #include "edition.h"
-#include "field/actor_view.h"
 #include "types.h"
-#include "graphics/resource.h"
 #include "debug/debug.h"
 #include "macros.h"
 #include "window/window.h"
@@ -33,12 +30,13 @@
 #include "graphics/palette_buffers.h"
 #include "field/field_blend.h"
 #include "field/field_coordinate.h"
-#include "battle/motobj.h"
+#include "battle/battle_actor.h"
 #include "field/sprite.h"
 #include "field/field_particle.h"
-#include "graphics/vram_tab.h"
 #include "field/field_psynergy_state.h"
 #include "field/scene_tables.h"
+
+#include "field/weather.h"
 
 // The sparkles Lift's and Carry's hands scatter as they meet, as The Broken Seal names them.
 #define ITEM_BREAK_SHARD_MAX 24
@@ -90,8 +88,7 @@ typedef enum MARS_SPARK_STATE
 {
     MARS_SPARK_AIM        = 0, // aimed 120 pixels up the screen from its origin
     MARS_SPARK_RISING     = 1, // back to MARS_SPARK_AIM once it arrives
-    // Stops where it arrives, hidden, and waits 40 ticks.
-    MARS_SPARK_STOPPING   = 2,
+    MARS_SPARK_STOPPING   = 2, // Stops where it arrives, hidden, and waits 40 ticks
     MARS_SPARK_AIM_LEADER = 3, // aimed at a point by the leader
     MARS_SPARK_SWARMING   = 4, // back to MARS_SPARK_AIM_LEADER on arrival
     MARS_SPARK_LEAVING    = 5  // freed once it arrives
@@ -108,4 +105,4 @@ typedef enum MARS_SPARK_STATE
 // A Djinni battle's script without DJINN_NO_HOP.
 #define DJINN_PENDING_BATTLE_SCRIPT_MASK 0x7ff
 
-#endif // ALCHEMY_SCRIPT_COMMANDS_INTERNAL_H
+#endif

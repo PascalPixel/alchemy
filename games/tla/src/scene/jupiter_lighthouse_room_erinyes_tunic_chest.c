@@ -12,10 +12,9 @@
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
 #define OWN_fdMapGridGetMetatileBehavior
 
-#include "scene/script_layer.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "flags.h"
-#include "shared/tables.h"
+#include "scene/pushed_actor.h"
 #include "field/field_mode.h"
 #include "field/script_inline.h"
 #include "field/call.h"
@@ -23,17 +22,6 @@
 #include "field/metatile_target.h"
 #include "macros.h"
 #include "field/actor_script.h"
-
-// Where a pushed object comes to rest, read by the push that follows.
-typedef struct PUSH_TARGET
-{
-    FIXED  x;         // 16.16 fixed-point pixels
-    Sint32 y;
-    Sint32 z;
-    Sint32 rectangle; // index into the rectangle table
-    Sint32 id;
-    void  *callback;
-} PUSH_TARGET;
 
 // Set once the column has been pushed off the ledge this visit.
 #define FLAG_COLUMN_OFF_LEDGE    FLAG_SCENE_TEMP_00
@@ -181,12 +169,12 @@ void scJupiterLighthousePushColumnOffTheLedge(void)
         fdScriptSetFlag(FLAG_COLUMN_OFF_LEDGE);
         scFieldActorSetSpritePriority(ACTOR_LEDGE_COLUMN, 3);
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        syWait(5);
+        sySynch(5);
         fdScriptPlaySound(SE_HEAVY_IMPACT);
         actor->motionFlags = ACTOR_FALLS;
         for (i = 0, x = toFIXED(176); i <= 3; i++, x += toFIXED(16))
         {
-            syFieldMapGridSetMetatileHeight(toFIXED(256), x, 0, 0);
+            scFieldMapGridSetMetatileHeight(toFIXED(256), x, 0, 0);
             fdMapGridSetMetatileBehavior(toFIXED(256), x, 0, 0);
             if (i <= 1)
                 fdMapGridSetMetatileAttributesAt(toFIXED(256), x, 0, MAP_METATILE_JUMP);
@@ -223,13 +211,13 @@ void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
     }
     if (placed)
     {
-        syWait(10);
+        sySynch(10);
         fdScriptPlaySound(SE_HEAVY_IMPACT);
         for (i = 0; i < 30; i++)
         {
             if (actor->y.fixed <= actor->groundHeight && actor->velocityY == 0)
                 break;
-            syWait(1);
+            sySynch(1);
         }
         actor->motionFlags = 0;
         fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, 0);
@@ -316,7 +304,7 @@ Sint32 scPrepareMap(void)
     {
         for (i = 0, x = toFIXED(176); i <= 3; i++, x += toFIXED(16))
         {
-            syFieldMapGridSetMetatileHeight(toFIXED(256), x, 0, 0);
+            scFieldMapGridSetMetatileHeight(toFIXED(256), x, 0, 0);
             fdMapGridSetMetatileBehavior(toFIXED(256), x, 0, 0);
             if (i <= 1)
                 fdMapGridSetMetatileAttributesAt(toFIXED(256), x, 0, MAP_METATILE_JUMP);
@@ -334,15 +322,11 @@ void scJupiterLighthouseJumpForward(void)
 
 #include "shared/scene_set_arrival_flags.c"
 
-#include "shared/palette_cycle_set_pauses_in_scripts.h"
-
-#include "shared/palette_cycle_step.h"
-
-#include "shared/jupiter_lighthouse_load_palettes.h"
-
-#include "shared/actor_raise_from_metatile.h"
-
-#include "shared/whirlwind_carry_leader_lower.h"
+#include "shared/palette_cycle_set_pauses_in_scripts.c"
+#include "shared/palette_cycle_step.c"
+#include "shared/jupiter_lighthouse_load_palettes.c"
+#include "shared/actor_raise_from_metatile.c"
+#include "shared/whirlwind_carry_leader_lower.c"
 
 // The distance between two positions across the ground (x and z), in whole pixels.
 Sint32 scPosFlatDistance(FIXED *a, FIXED *b)
@@ -360,7 +344,7 @@ extern Sint32 WhirlwindEndScript[];
 // The ROM's callers here are compiled against this form, which returns an Sint32 where the
 // definition returns a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#include "shared/whirlwind_update_lower.h"
+#include "shared/whirlwind_update_lower.c"
 
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
@@ -371,17 +355,14 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/whirlwind_spawn.h"
-
-#include "shared/actor_emit_smoke.h"
-
-#include "shared/jupiter_lighthouse_place_raised_actors.h"
+#include "shared/whirlwind_spawn.c"
+#include "shared/actor_emit_smoke.c"
+#include "shared/jupiter_lighthouse_place_raised_actors.c"
 
 extern Sint8 PushRectangles[][4];
 
-#include "shared/push_target_fill_rectangle.h"
-
-#include "../field/map_metatile_fill.c"
+#include "shared/push_target_fill_rectangle.c"
+#include "shared/map_metatile_fill.c"
 
 extern Sint32        PushLeaderSteps[];
 
@@ -390,25 +371,18 @@ static inline Sint32 scPushTargetCheckCollision(ACTOR *actor, Sint32 *pos)
     return fdMapGridCheckCollision(actor, pos);
 }
 
-#include "shared/push_target_find_stop.h"
-
-#include "shared/push_target_find_ahead.h"
+#include "shared/push_target_find_stop.c"
+#include "shared/push_target_find_ahead.c"
 
 void scActorStopAtPushTarget(ACTOR *actor);
 
-#include "shared/push_target_push.h"
-
-#include "shared/actor_stop_at_push_target.h"
-
-#include "shared/light_sprites_draw.h"
-
-#include "shared/light_sprites_init_a.h"
-
-#include "shared/light_sprites_init_b.h"
-
-#include "shared/light_sprites_init_c.h"
-
-#include "shared/light_sprites_add.h"
+#include "shared/push_target_push.c"
+#include "shared/actor_stop_at_push_target.c"
+#include "shared/light_sprites_draw.c"
+#include "shared/light_sprites_init_a.c"
+#include "shared/light_sprites_init_b.c"
+#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.
 void scLightSpritesSetPriority(Sint32 value)
@@ -416,8 +390,7 @@ void scLightSpritesSetPriority(Sint32 value)
     LightSpritePriority = value;
 }
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 // clang-format off
 #include "shared/push_kinds.c"
 
@@ -436,31 +409,25 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 #define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
-#include "../field/cracked_tile_mask.c"
-
-#include "shared/cracked_tile_find.h"
-
-#include "shared/leader_center_in_metatile.h"
-
-#include "shared/cracked_tile_crack.h"
-
-#include "shared/cracked_tile_fall.h"
-
+#include "shared/cracked_tile_mask.c"
+#include "shared/cracked_tile_find.c"
+#include "shared/leader_center_in_metatile.c"
+#include "shared/cracked_tile_crack.c"
+#include "shared/cracked_tile_fall.c"
 #include "../field/field_effect_advance_motion.c"
 
 #undef METATILE_PUSH_SLOT_ENTRY
 
 void syGameFlagSetByte(Sint32 flag, Sint32 value);
 
-#include "shared/cracked_tile_drop_in.h"
+#include "shared/cracked_tile_drop_in.c"
 
 void scCrackedTileCrack();
-#include "shared/cracked_tile_step.h"
-
-#include "shared/cracked_tile_place_landing.h"
+#include "shared/cracked_tile_step.c"
+#include "shared/cracked_tile_place_landing.c"
 
 extern Uint32           FieldEffectShortScript[];
 extern Uint32           FieldEffectMediumScript[];

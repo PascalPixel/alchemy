@@ -69,7 +69,7 @@ void btUnitResetGuardLevels(void)
     {
         UNIT *unit;
 
-        unit              = syUnitGet(unitIds[unitIndex]);
+        unit              = gmUnitGet(unitIds[unitIndex]);
         unit->defendLevel = 0;
         gmUnitCalculateStub(unitIds[unitIndex]);
     }
@@ -101,14 +101,14 @@ Sint32 btFleeCheckSuccess(void)
         livingCount = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, livingUnits);
         for (unitIndex = 0; unitIndex < livingCount; unitIndex++)
         {
-            levelTotal += syUnitGet((Sint32)livingUnits[unitIndex])->level;
+            levelTotal += gmUnitGet((Sint32)livingUnits[unitIndex])->level;
         }
         chance      += levelTotal * FLEE_CHANCE_PER_LEVEL / livingCount;
         livingCount  = btUnitListLiving(BATTLE_SIDE_MASK_ENEMIES, livingUnits);
         levelTotal   = 0;
         for (unitIndex = 0; unitIndex < livingCount; unitIndex++)
         {
-            levelTotal += syUnitGet((Sint32)livingUnits[unitIndex])->level;
+            levelTotal += gmUnitGet((Sint32)livingUnits[unitIndex])->level;
         }
         chance -= levelTotal * FLEE_CHANCE_PER_LEVEL / livingCount;
         if ((chance > 0)
@@ -183,7 +183,7 @@ Sint32 btBuildEnemyActions(BATTLE_ACTION_RECORD *entries)
     for (i = 0; i < unitCount; i++)
     {
         Sint32 unitId = unitIds[i];
-        UNIT  *unit   = syUnitGet(unitId);
+        UNIT  *unit   = gmUnitGet(unitId);
         Sint32 copyIndex;
 
         for (copyIndex = 0; copyIndex < unit->actionsPerTurn; copyIndex++)
@@ -267,8 +267,8 @@ void btActionOrderSort(BATTLE_ACTION_RECORD *entries, Sint32 count)
         {
             ABILITY_DEFINITION *action;
 
-            // DEAD: syUnitGet's result is not used; the ROM keeps the call.
-            syUnitGet(entry->unitId);
+            // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
+            gmUnitGet(entry->unitId);
             action = gmAbilityGetDirectStub(gmDjinnGetAbilityIdStub(
                 DJINN_COMMAND_ELEMENT(entry->param), DJINN_COMMAND_INDEX(entry->param)));
             // These Djinn act ahead of the turn order.
@@ -452,7 +452,7 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
             state->count = count;
             state->check = gmBattleRandomStub();
             IRQ_LOCK(saved);
-            SET_RANDOM_SEED(state->seed = RandomSeed);
+            SET_RANDOM_SEED(state->seed = RandWork);
             IRQ_UNLOCK(saved);
             if (btLinkBattleSendActions() < 0 || btLinkBattleReceiveActions() < 0)
                 goto fail;
@@ -610,7 +610,7 @@ Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
         {
             if (action->command == COMMAND_DEFEND || action->command == COMMAND_TOTAL_DEFENSE)
             {
-                unit = syUnitGet(action->unitId);
+                unit = gmUnitGet(action->unitId);
                 unit->defendLevel =
                     action->command == COMMAND_DEFEND ? DEFEND_NORMAL : DEFEND_TOTAL;
             }
@@ -663,4 +663,30 @@ Sint32 btFindUnitPlace(Uint32 unitId)
         if (listedUnit != BATTLE_UNIT_REMOVED && listedUnit == unitId)
             return placeIndex | PLACE_ENEMY;
     }
+}
+
+// A party member's attack effect, staged by id range (EFFECT_BY_ID_RANGE): ATTACK_EFFECT_SLASH for
+// Isaac, Garet, Felix, Jenna and Piers, ATTACK_EFFECT_WAVE for Ivan, Mia and Sheba, as their
+// BattleSprites rows give, any other none.
+Sint32 btUnitGetPartyAttackEffect(Sint32 characterId)
+{
+    Sint32 effect = 0;
+
+    switch (characterId)
+    {
+        case ISAAC: effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_SLASH; break;
+        case GARET: effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_SLASH; break;
+        case IVAN : effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_WAVE; break;
+        case MIA  : effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_WAVE; break;
+        case FELIX:
+        case JENNA:
+        case PIERS: effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_SLASH; break;
+        case SHEBA: effect = EFFECT_BY_ID_RANGE | ATTACK_EFFECT_WAVE; break;
+    }
+    return effect;
+}
+
+// Called by btRun at the start of every turn; does nothing.
+void btTurnStartNoOperation(void)
+{
 }

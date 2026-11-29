@@ -13,7 +13,7 @@
 
 #include "field/field_mode.h"
 #include "game/game.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "macros.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
@@ -124,7 +124,7 @@ ACTOR *scWhirlwindSpawn(ACTOR *src);
 void   scJupiterLighthouseStartHovering(void)
 {
     if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_HOVER)
-        syFieldMapGridSetMetatileBehavior(
+        scFieldMapGridSetMetatileBehavior(
             toFIXED(544), toFIXED(272), MAPGRID_LAYER_GROUND, METATILE_BEHAVIOR_WALL);
 }
 
@@ -214,7 +214,7 @@ void scJupiterLighthouseStepOnLowerCrackedTile(Sint32 metatileBehavior)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
         && scCrackedTileStep(metatileBehavior) != 0)
-        syFieldScriptSetExitRequest(THROUGH_CRACKED_TILE);
+        scFieldScriptSetExitRequest(THROUGH_CRACKED_TILE);
 }
 
 // Felix steps on a cracked tile in the cracked hall: it cracks, and at the second step it gives way
@@ -238,7 +238,7 @@ void scJupiterLighthouseStepOnUpperCrackedTile(Sint32 metatileBehavior)
         if (x == 8 && z == 39)
             scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
         if (scCrackedTileStep(metatileBehavior) != 0)
-            syFieldScriptSetExitRequest(THROUGH_UPPER_CRACKED_TILE);
+            scFieldScriptSetExitRequest(THROUGH_UPPER_CRACKED_TILE);
     }
 }
 
@@ -336,7 +336,7 @@ void          syGameFlagSetByte(Sint32 flag, Sint32 value);
 
 extern Sint32 PaletteCyclePausesInScripts;
 
-#include "shared/palette_cycle_set_pauses_in_scripts.h"
+#include "shared/palette_cycle_set_pauses_in_scripts.c"
 
 extern Sint32      PaletteCycleTick;
 
@@ -346,22 +346,18 @@ static inline void scPaletteCycleSetTick(Sint32 value)
     PaletteCycleTick = value;
 }
 
-#include "shared/palette_cycle_step.h"
-
-#include "shared/jupiter_lighthouse_load_palettes.h"
-
-#include "shared/actor_raise_from_metatile.h"
-
-#include "shared/whirlwind_carry_leader.h"
-
-#include "shared/position_flat_distance.h"
+#include "shared/palette_cycle_step.c"
+#include "shared/jupiter_lighthouse_load_palettes.c"
+#include "shared/actor_raise_from_metatile.c"
+#include "shared/whirlwind_carry_leader.c"
+#include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
 
 // The ROM's callers here are compiled against this form, which returns an Sint32 where the
 // definition returns a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#include "shared/whirlwind_update.h"
+#include "shared/whirlwind_update.c"
 
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
@@ -372,21 +368,14 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/whirlwind_spawn.h"
-
-#include "shared/actor_emit_smoke.h"
-
-#include "shared/jupiter_lighthouse_place_raised_actors.h"
-
-#include "shared/light_sprites_draw.h"
-
-#include "shared/light_sprites_init_a.h"
-
-#include "shared/light_sprites_init_b.h"
-
-#include "shared/light_sprites_init_c.h"
-
-#include "shared/light_sprites_add.h"
+#include "shared/whirlwind_spawn.c"
+#include "shared/actor_emit_smoke.c"
+#include "shared/jupiter_lighthouse_place_raised_actors.c"
+#include "shared/light_sprites_draw.c"
+#include "shared/light_sprites_init_a.c"
+#include "shared/light_sprites_init_b.c"
+#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.
 void scLightSpritesSetPriority(Sint32 value)
@@ -394,7 +383,7 @@ void scLightSpritesSetPriority(Sint32 value)
     LightSpritePriority = value;
 }
 
-#include "../field/actor_set_sprite_priority.c"
+#include "shared/actor_set_sprite_priority.c"
 
 extern Uint32 FieldEffectLongScript[];
 
@@ -501,19 +490,14 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 #define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
-#include "../field/cracked_tile_mask.c"
-
-#include "shared/cracked_tile_find.h"
-
-#include "shared/leader_center_in_metatile.h"
-
-#include "shared/cracked_tile_crack.h"
-
-#include "shared/cracked_tile_fall.h"
-
+#include "shared/cracked_tile_mask.c"
+#include "shared/cracked_tile_find.c"
+#include "shared/leader_center_in_metatile.c"
+#include "shared/cracked_tile_crack.c"
+#include "shared/cracked_tile_fall.c"
 #include "../field/field_effect_advance_motion.c"
 
 #undef METATILE_PUSH_SLOT_ENTRY
@@ -522,10 +506,9 @@ void          scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
 
-#include "shared/cracked_tile_drop_in.h"
+#include "shared/cracked_tile_drop_in.c"
 
 void syGameFlagSetByte(Sint32 flag, Sint32 value);
 
-#include "shared/cracked_tile_step.h"
-
-#include "shared/cracked_tile_place_landing.h"
+#include "shared/cracked_tile_step.c"
+#include "shared/cracked_tile_place_landing.c"

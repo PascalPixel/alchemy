@@ -6,7 +6,7 @@
 @ the overlay the scene loads, by the name its row of the resource directory
 @ gives it (OverlayIdNAME), its area (AREA_ID), its type (SCENE_TYPE),
 @ its map, by the name its row of MapsWork gives it (MapIndexNAME,
-@ field/map_resources.s), and its attributes, two nibbles
+@ map/resources.s), and its attributes, two nibbles
 @ gmFieldGetSceneAttributes reads on arrival.
 	.macro scene name, overlay:req, area:req, kind:req, map:req, attributes:req
 	.ifnb \name

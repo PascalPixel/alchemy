@@ -24,7 +24,7 @@
 
 #include "scene/flame_throwers.h"
 #include "field/field_mode.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "scene/scene.h"
 #include "field/script_inline.h"
 #include "edition.h"
@@ -32,6 +32,8 @@
 #include "field/call.h"
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"
+
+#include "scene/pushed_actor.h"
 
 // Move set the white dragon statue under the dragon head.
 #define FLAG_JUPITER_STATUE_BLOCKS_FLAMES  0xa37
@@ -138,8 +140,10 @@ enum
     ACTOR_MARS_TORCH           = 9,
     ACTOR_UNLIT_MARS_TORCH     = 10,
     ACTOR_WALL_TORCH           = 11,
-    ACTOR_WALL_SPARKLE         = 12, // the glint that leaves the torch
-    ACTOR_WALL_FIREBALL        = 13, // the fireball the glint sets rolling
+    // The glint that leaves the torch.
+    ACTOR_WALL_SPARKLE         = 12,
+    // The fireball the glint sets rolling.
+    ACTOR_WALL_FIREBALL        = 13,
     ACTOR_CENTER_WALL          = 14,
     ACTOR_MARS_PIPE_A          = 15,
     ACTOR_MARS_PIPE_B          = 16,
@@ -147,8 +151,10 @@ enum
     // into line, the flame thrower it feeds.
     ACTOR_PIPE_FLAME_A         = 18,
     ACTOR_PIPE_FLAME_B,
-    ACTOR_MARS_PIPE_A_FLAME_THROWER, // a dragon head seen from the side
-    ACTOR_MARS_PIPE_B_FLAME_THROWER, // a white dragon head
+    // A dragon head seen from the side.
+    ACTOR_MARS_PIPE_A_FLAME_THROWER,
+    // A white dragon head.
+    ACTOR_MARS_PIPE_B_FLAME_THROWER,
     ACTOR_PIPE_STATUE
 };
 
@@ -162,15 +168,18 @@ enum
     ACTOR_MERCURY_PIPE_C       = 10,
     ACTOR_UPPER_PUDDLE         = 11,
     ACTOR_CENTER_PUDDLE        = 12,
-    ACTOR_MERCURY_PIPE_FLAME_A = 13, // unseen, at a pipe's end
+    // Unseen, at a pipe's end.
+    ACTOR_MERCURY_PIPE_FLAME_A = 13,
     ACTOR_MERCURY_PIPE_FLAME_B,
     ACTOR_MERCURY_PIPE_FLAME_C,
     ACTOR_MERCURY_FLAME_THROWER = 16,
     ACTOR_MERCURY_TORCH         = 17,
     ACTOR_UNLIT_MERCURY_TORCH   = 18,
     ACTOR_ICEBERG_TORCH         = 19,
-    ACTOR_ICEBERG_SPARKLE       = 21, // the glint that leaves the torch
-    ACTOR_ICEBERG_FIREBALL      = 22  // the fireball the glint sets rolling
+    // The glint that leaves the torch.
+    ACTOR_ICEBERG_SPARKLE       = 21,
+    // The fireball the glint sets rolling.
+    ACTOR_ICEBERG_FIREBALL      = 22
 };
 
 // The Jupiter tower: its flame throwers, the purple block Move drops into the gap, the white dragon
@@ -215,17 +224,6 @@ enum
     ACTOR_HIDDEN_FLAME_THROWER_C
 };
 
-// Where a pushed object comes to rest, read by the push that follows.
-typedef struct PUSH_TARGET
-{
-    FIXED  x;         // 16.16 fixed-point pixels
-    Sint32 y;
-    Sint32 z;
-    Sint32 rectangle; // index into the rectangle table
-    Sint32 id;
-    void  *callback;
-} PUSH_TARGET;
-
 Sint32 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
 
 #ifdef MODERN
@@ -240,8 +238,7 @@ void   scActorSetupScriptedPart(ACTOR *actor, Sint32 part);
 void   scMarsLighthouseRoomFFillGapsWithStones(void);
 void   scMarsLighthouseRoomFShootFireballAtWall(void);
 
-#include "shared/jupiter_lighthouse_aerie.h"
-#include "shared/tables.h"
+#include "scene/jupiter_lighthouse_aerie.h"
 
 struct EFFECT_OPTIONS;
 struct LIGHT_OAM;
@@ -458,14 +455,14 @@ void scMarsLighthouseRoomFPushStoneAlongLedge(void)
     pos[0]       = actor->x.fixed;
     pos[1]       = (actor->y.fixed + toFIXED(4)) & ~(toFIXED(8) - 1);
     pos[2]       = actor->z.fixed;
-    syFieldVectorAddPolarOffset(16, angle, pos);
+    scFieldVectorAddPolarOffset(16, angle, pos);
     actor = fdActorFindAtMetatile(pos, 1);
     if (actor != NULL)
     {
         pos[0] = actor->x.fixed;
         pos[1] = actor->y.fixed;
         pos[2] = actor->z.fixed;
-        syFieldVectorAddPolarOffset(16, angle, pos);
+        scFieldVectorAddPolarOffset(16, angle, pos);
         if (fdActorFindAtMetatile(pos, 1) != NULL)
             return;
     }
@@ -733,7 +730,7 @@ void scMarsLighthouseRoomFScatterRubble(Sint32 id)
             actor->velocityY = (angle << 2) + toFIXED(2);
             actor->velocityZ = syMulFX(speed, syCos(angle));
             {
-                FIXED vx            = syMulFX(speed, syMathSin(angle));
+                FIXED vx            = syMulFX(speed, sySin(angle));
 
                 actor->acceleration = 0;
                 actor->scaleX       = scale;
@@ -755,15 +752,15 @@ void scMarsLighthouseRoomFWatchFireballCrackWall(void)
     fdScriptClearFlag(FLAG_MENU_OPEN);
     fdScriptClearFlag(FLAG_FIELD_HANDLING_REQUESTS);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraSetSpeed(2);
     fdCameraMoveTo(248, CAMERA_KEEP, 712, 1);
     fdCameraWaitForArrival();
-    syWait(20);
+    sySynch(20);
     fdCameraSetSpeed(5);
     fdCameraMoveTo(248, CAMERA_KEEP, 872, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(120);
+    scFieldScriptWait(120);
     fdScriptEnd();
 }
 
@@ -893,9 +890,9 @@ void scMarsLighthouseRoomFDropBlock(Sint32 unused, Sint32 id)
         {
             Sint32 ticks;
 
-            syWait(2);
+            sySynch(2);
             for (ticks = 0; ticks < 30 && actor->y.fixed > actor->groundHeight; ticks++)
-                syWait(1);
+                sySynch(1);
             fdScriptPlaySound(SE_IMPACT);
         }
         fdMapGridCopyMetatilesLayered(71, 24, 7, 1, 71, 5);
@@ -943,7 +940,7 @@ void scMarsLighthouseRoomFFallIntoHole(void)
     fdLeaderStopMoving();
     fdActorSetSpriteFlags(actor, 0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
-    syFieldScriptWait(16);
+    scFieldScriptWait(16);
     for (frame = 0; frame <= 39; frame++)
     {
         if (frame == 5)
@@ -952,13 +949,13 @@ void scMarsLighthouseRoomFFallIntoHole(void)
         actor->scaleX      += -(toFIXED(1) / 64);
         actor->scaleY      += -(toFIXED(3) / 256);
         actor->y.fixed     += -(toFIXED(6) / 10);
-        syWait(1);
+        sySynch(1);
     }
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(JUPITER_TOWER_THROUGH_HOLE);
+    scFieldScriptSetExitRequest(JUPITER_TOWER_THROUGH_HOLE);
 }
 
 // Where the Mercury tower's three pipes stand decides which open pipe end spouts fire; with all
@@ -991,9 +988,9 @@ void scMarsLighthouseRoomFRouteFireThroughPipeline(void)
     {
         fdCameraSetSpeed(2);
         fdCameraMoveTo(616, CAMERA_KEEP, 24, 1);
-        syFieldScriptWait(60);
+        scFieldScriptWait(60);
         fdActorTableSnapshot();
-        syFieldScriptSetExitRequest(MERCURY_TOWER_PIPELINE_MENDED);
+        scFieldScriptSetExitRequest(MERCURY_TOWER_PIPELINE_MENDED);
     }
 }
 
@@ -1014,15 +1011,15 @@ void scMarsLighthouseRoomFWatchFlameThrower(void)
 
     fdScriptSetFlag(FLAG_MENU_OPEN);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     state->psynergy = 0;
     fdScriptClearFlag(FLAG_MENU_OPEN);
     fdScriptClearFlag(FLAG_FIELD_HANDLING_REQUESTS);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdCameraSetSpeed(3);
     fdCameraMoveTo(184, CAMERA_KEEP, 744, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptEnd();
 }
 
@@ -1083,7 +1080,7 @@ void scMarsLighthouseRoomFPushPipeOrJump(void)
                        (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8),
                        leader->y.fixed,
                        (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8));
-            syFieldVectorAddPolarOffset(16, angle, pos);
+            scFieldVectorAddPolarOffset(16, angle, pos);
             x         = FIELD_METATILE(pos[0]);
             z         = FIELD_METATILE(pos[2]);
             metatiles = RamMapMetatileBuffer;
@@ -1130,7 +1127,7 @@ void scMarsLighthouseRoomFMeltPuddle(Sint32 id)
 
     metatile            += offset << 2;
     metatile[2]          = 0;
-    syActorFlagsSet(&fdActorGet(id)->priorityFlags, ACTOR_PRIORITY_UNDERFOOT);
+    fdActorFlagsSet(&fdActorGet(id)->priorityFlags, ACTOR_PRIORITY_UNDERFOOT);
 }
 
 // Defines what Frost does to a puddle: it freezes and its flag is set; unless the flame thrower
@@ -1143,7 +1140,6 @@ void scMarsLighthouseRoomFMeltPuddle(Sint32 id)
         if (scFlameThrowerGetFlags(flameThrower) != FLAME_THROWER_DRY)                             \
         {                                                                                          \
             ACTOR *actor  = fdActorGet(id);                                                        \
-                                                                                                   \
             actor->update = NULL;                                                                  \
             fdActorSetSpriteColorMode(actor, 0);                                                   \
             fdActorSetAnimation(id, 6);                                                            \
@@ -1491,7 +1487,7 @@ void scMarsLighthouseRoomFDropFireball(void)
 
 extern Sint32 PaletteCyclePausesInScripts;
 
-#include "shared/palette_cycle_set_pauses_in_scripts.h"
+#include "shared/palette_cycle_set_pauses_in_scripts.c"
 
 extern Sint32      PaletteCycleTick;
 
@@ -1501,56 +1497,41 @@ static inline void scPaletteCycleSetTick(Sint32 value)
     PaletteCycleTick = value;
 }
 
-#include "shared/palette_cycle_step.h"
-
-#include "shared/jupiter_lighthouse_load_palettes.h"
-
-#include "shared/actor_raise_from_metatile.h"
-
-#include "shared/whirlwind_carry_leader.h"
-
-#include "shared/position_flat_distance.h"
+#include "shared/palette_cycle_step.c"
+#include "shared/jupiter_lighthouse_load_palettes.c"
+#include "shared/actor_raise_from_metatile.c"
+#include "shared/whirlwind_carry_leader.c"
+#include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
 
-#include "shared/whirlwind_update.h"
-
-#include "shared/whirlwind_spawn.h"
-
-#include "shared/actor_emit_smoke_b.h"
-
-#include "shared/jupiter_lighthouse_place_raised_actors.h"
-
-#include "shared/actor_is_touching.h"
-
-#include "shared/actor_is_beside.h"
-
-#include "shared/flame_update_forward.h"
+#include "shared/whirlwind_update.c"
+#include "shared/whirlwind_spawn.c"
+#include "shared/actor_emit_smoke_b.c"
+#include "shared/jupiter_lighthouse_place_raised_actors.c"
+#include "shared/actor_is_touching.c"
+#include "shared/actor_is_beside.c"
+#include "shared/flame_update_forward.c"
 
 extern Sint32 ScriptedPartScript[];
 
-#include "shared/actor_reset_scripted_for.h"
-
+#include "shared/actor_reset_scripted_for.c"
 #include "shared/flame_thrower_send_forward.c"
 
-#include "shared/flame_update_sideways.h"
+#include "shared/flame_update_sideways.c"
 
 void scFlameThrowerUpdateSpark(ACTOR *actor);
 
-#include "shared/actor_setup_scripted_part.h"
-
+#include "shared/actor_setup_scripted_part.c"
 #include "shared/flame_thrower_send_backward.c"
 
 #include "shared/flame_thrower_send_east.c"
 
 #include "shared/flame_thrower_send_west.c"
 
-#include "shared/actor_is_above.h"
-
-#include "shared/flame_thrower_update_spark.h"
-
-#include "shared/actor_setup_scripted_for.h"
-
+#include "shared/actor_is_above.c"
+#include "shared/flame_thrower_update_spark.c"
+#include "shared/actor_setup_scripted_for.c"
 #include "shared/flame_thrower_send_spark.c"
 
 #include "shared/flame_throwers_puff.c"
@@ -1559,15 +1540,14 @@ void scFlameThrowerUpdateSpark(ACTOR *actor);
 
 void scActorSetupScriptedFor(ACTOR *actor, Sint32 unused);
 
-#include "shared/flame_throwers_release_flame.h"
+#include "shared/flame_throwers_release_flame.c"
 
 UNUSED void scFlameThrowersSetMode(Sint16 value)
 {
     FLAME_THROWERS_STATE->runsDuringPsynergy = value;
 }
 
-#include "shared/beam_start.h"
-
+#include "shared/beam_start.c"
 #include "shared/flame_thrower_is_active.c"
 
 #include "shared/flame_thrower_set_active.c"
@@ -1577,22 +1557,16 @@ UNUSED Sint32 scFlameThrowersGetCounter(void)
     return FLAME_THROWERS_STATE->count;
 }
 
-#include "shared/flame_throwers_advance_counter.h"
-
-#include "shared/flame_thrower_set.h"
-
+#include "shared/flame_throwers_advance_counter.c"
+#include "shared/flame_thrower_set.c"
 #include "shared/flame_thrower_set_puffs_off_screen.c"
 
 #include "shared/flame_thrower_get_flags.c"
 
-#include "shared/flame_throwers_set_stop.h"
-
-#include "shared/party_take_fall_damage.h"
-
-#include "../field/field_effect_advance_spin.c"
-
-#include "shared/actor_blink.h"
-
+#include "shared/flame_throwers_set_stop.c"
+#include "shared/party_take_fall_damage.c"
+#include "shared/field_effect_advance_spin.c"
+#include "shared/actor_blink.c"
 #include "shared/leader_knock_back.c"
 
 // Hit by the flames, Felix is knocked back.
@@ -1636,7 +1610,7 @@ Sint32 scFireballCarryLeader(void)
     ride   = FLAME_THROWERS_STATE;
     fdScriptSetFlag(FLAG_MENU_OPEN);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptClearFlag(FLAG_MENU_OPEN);
     leader->update = (OBJECT_UPDATE)fdActorBlink;
     leader->facing = FACING_SOUTH;
@@ -1657,9 +1631,9 @@ Sint32 scFireballCarryLeader(void)
                 leader->z.fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         }
         ride->active = 0;
-        syWait(1);
+        sySynch(1);
     }
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     leader->update = NULL;
     fdActorSetSpriteColorMode(leader, 0);
     ride->active = 0;
@@ -1668,7 +1642,7 @@ Sint32 scFireballCarryLeader(void)
 #endif
 }
 
-#include "shared/fireball_carry_leader_if_hit.h"
+#include "shared/fireball_carry_leader_if_hit.c"
 
 // Whether Felix has been hit by the flames.
 Sint32 scFlameThrowersHasHitLeader(void)
@@ -1682,8 +1656,7 @@ extern Uint32 CrumbsScript[];
 
 extern Uint32 IceChipsScript[];
 
-#include "shared/ice_chips_spawn.h"
-
+#include "shared/ice_chips_spawn.c"
 #include "shared/actor_hold_during_script.c"
 #undef position
 #undef STATE
@@ -1699,18 +1672,14 @@ void scActorHoldDuringScript(ACTOR *actor);
 
 void scActorRollAndCrumble(ACTOR *actor);
 
-#include "shared/actor_launch_ahead.h"
-
-#include "shared/actor_pop_up_slow.h"
-
-#include "shared/actor_pop_up.h"
+#include "shared/actor_launch_ahead.c"
+#include "shared/actor_pop_up_slow.c"
+#include "shared/actor_pop_up.c"
 
 void scActorSetupScriptedFor(ACTOR *actor, Sint32 unused);
 
-#include "shared/actor_park.h"
-
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_park.c"
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #undef DEFINE_BURST_WALL
@@ -1722,46 +1691,39 @@ void scActorSetupScriptedFor(ACTOR *actor, Sint32 unused);
 extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
+
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
 #define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
-#include "../field/cracked_tile_mask.c"
-
-#include "shared/cracked_tile_find.h"
-
-#include "shared/leader_center_in_metatile.h"
-
-#include "shared/cracked_tile_crack.h"
-
-#include "shared/cracked_tile_fall.h"
-
+#include "shared/cracked_tile_mask.c"
+#include "shared/cracked_tile_find.c"
+#include "shared/leader_center_in_metatile.c"
+#include "shared/cracked_tile_crack.c"
+#include "shared/cracked_tile_fall.c"
 #include "../field/field_effect_advance_motion.c"
 
 #undef METATILE_PUSH_SLOT_ENTRY
 
-#include "shared/cracked_tile_drop_in.h"
+#include "shared/cracked_tile_drop_in.c"
 
 void syGameFlagSetByte(Sint32 flag, Sint32 value);
 
-#include "shared/cracked_tile_step.h"
-
-#include "shared/cracked_tile_place_landing.h"
+#include "shared/cracked_tile_step.c"
+#include "shared/cracked_tile_place_landing.c"
 
 extern Sint16 SlideOnIceSteerAngles[];
 
-#include "shared/actor_steer_by_pad.h"
-
-#include "shared/leader_stop_if_pending.h"
+#include "shared/actor_steer_by_pad.c"
+#include "shared/leader_stop_if_pending.c"
 
 extern Sint16 SlideOnIceAnglesByKey[];
 
 // This room's slides reach fdCheckSpheresOverlap through the overlay's first import of it,
 // syImportFieldCheckSpheresOverlap.
 #define fdCheckSpheresOverlap syImportFieldCheckSpheresOverlap
-#include "shared/leader_slide_on_ice.h"
-
+#include "shared/leader_slide_on_ice.c"
 #include "shared/slide_on_ice_from_edge.c"
 
 // Stops the leader's slide on the ice where it is (nonzero), or lets it run.
@@ -1770,13 +1732,14 @@ void scLeaderSetSlideStopped(Sint32 value)
     SlideOnIceStopped = value;
 }
 
-#include "shared/leader_slide_on_ice_ahead.h"
+#include "shared/leader_slide_on_ice_ahead.c"
+
 #undef fdCheckSpheresOverlap
 
 extern Uint16 PushKinds[PUSH_KINDS];
 extern Sint8  PushRectangles[][4];
 
-#include "shared/push_target_fill_rectangle.h"
+#include "shared/push_target_fill_rectangle.c"
 
 // Sets the metatile behavior of a rectangle of one layer's metatiles.
 void fdMapGridFillCollisionRectangle(
@@ -1807,23 +1770,15 @@ static inline Sint32 scPushTargetCheckCollision(ACTOR *actor, Sint32 *pos)
     return fdMapGridCheckCollision(actor, pos);
 }
 
-#include "shared/push_target_find_stop.h"
-
-#include "shared/push_target_find_ahead.h"
-
-#include "shared/push_target_push.h"
-
-#include "shared/actor_stop_at_push_target.h"
-
-#include "shared/light_sprites_draw.h"
-
-#include "shared/light_sprites_init_a.h"
-
-#include "shared/light_sprites_init_b.h"
-
-#include "shared/light_sprites_init_c.h"
-
-#include "shared/light_sprites_add.h"
+#include "shared/push_target_find_stop.c"
+#include "shared/push_target_find_ahead.c"
+#include "shared/push_target_push.c"
+#include "shared/actor_stop_at_push_target.c"
+#include "shared/light_sprites_draw.c"
+#include "shared/light_sprites_init_a.c"
+#include "shared/light_sprites_init_b.c"
+#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_add.c"
 
 // Sets the priority the glow sprites are drawn at.
 void scLightSpritesSetPriority(Sint32 value)

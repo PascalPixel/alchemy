@@ -2,7 +2,6 @@
 
 #include "window/stubs.h"
 #include "field/field_mode.h"
-#include "field/object.h"
 #include "field/script.h"
 
 // fdMessageSetVoiceFromActor's key for no voice: it clears the voice.

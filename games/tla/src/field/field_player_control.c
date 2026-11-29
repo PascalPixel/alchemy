@@ -46,6 +46,7 @@ typedef enum FIELD_SHORTCUT_KIND
 #define WORLD_MAP_RUN_SPEED          toFIXED(1)       // 1, with a dash key held
 #define WORLD_MAP_RUN_ACCELERATION   (toFIXED(1) / 2)
 #define WORLD_MAP_ACCELERATION       (toFIXED(1) / 4)
+
 // The world map camera turns toward the pad's yaw by at most about 2.8 degrees a tick.
 #define WORLD_MAP_YAW_STEP_MAX       (TRIG_TURN / 128)
 
@@ -244,7 +245,7 @@ counted:
         Sint32 action;
 
         action = ANIM_LEADER_LOOK_AROUND;
-        if (syUnitGet(MainRoutineStateWork.leaderActorId)->hp == 0)
+        if (gmUnitGet(MainRoutineStateWork.leaderActorId)->hp == 0)
             action = ANIM_LEADER_LEAN_BACK;
         fdActorSelectAnimation(actor, action);
     }
@@ -506,13 +507,17 @@ Sint32              fdActorUpdatePlayerControl(ACTOR *actor)
             if (SAME_METATILE(actor->x.fixed, other->x.fixed)
                 && SAME_METATILE(actor->z.fixed, other->z.fixed))
                 onPlatform = TRUE;
-            if (SAME_METATILE(pos.x, other->x.fixed) && SAME_METATILE(pos.z, other->z.fixed) &&
 #if PLATFORM_STEP_TESTS_BOTH_SIDES
-                SAME_METATILE(testPos.x, other->x.fixed) && SAME_METATILE(testPos.z, other->z.fixed)
+            if (SAME_METATILE(pos.x, other->x.fixed) && SAME_METATILE(pos.z, other->z.fixed)
+                && SAME_METATILE(testPos.x, other->x.fixed)
+                && SAME_METATILE(testPos.z, other->z.fixed)
                 && SAME_METATILE(contact.x, other->x.fixed)
-                && SAME_METATILE(contact.z, other->z.fixed) &&
+                && SAME_METATILE(contact.z, other->z.fixed) && other->targetX == ACTOR_NO_TARGET
+                && other->targetZ == other->targetX)
+#else
+            if (SAME_METATILE(pos.x, other->x.fixed) && SAME_METATILE(pos.z, other->z.fixed)
+                && other->targetX == ACTOR_NO_TARGET && other->targetZ == other->targetX)
 #endif
-                other->targetX == ACTOR_NO_TARGET && other->targetZ == other->targetX)
                 goto clear;
         }
         if (onPlatform && !fdMapGridCheckCollision(actor, &pos))
@@ -638,7 +643,7 @@ counted:
         Sint32 action;
 
         action = ANIM_LEADER_LOOK_AROUND;
-        if (syUnitGet(MainRoutineStateWork.leaderActorId)->hp == 0)
+        if (gmUnitGet(MainRoutineStateWork.leaderActorId)->hp == 0)
             action = ANIM_LEADER_LEAN_BACK;
         fdActorSelectAnimation(actor, action);
     }

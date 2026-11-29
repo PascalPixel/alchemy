@@ -17,8 +17,7 @@
 // This unit declares its own form of fdRopeLash, below.
 #define OWN_fdRopeLash
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 // The ROM's callers here are compiled with no declaration in scope, as against this form: no
@@ -27,8 +26,7 @@
 Sint32 fdRopeLash();
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
-
+#include "shared/field_effect_spawn.c"
 #include "macros.h"
 
 void scGarohSinkPillar(Sint32 id, ACTOR *actor);
@@ -293,7 +291,6 @@ extern Uint16 GarohPathNightColors[];
     {                                                                                              \
         PALETTE_FADE *buffers = RamHeapSlots->paletteFade;                                         \
         Uint32        i;                                                                           \
-                                                                                                   \
         for (i = 0; i < count; i++)                                                                \
         {                                                                                          \
             BG_PLTT[first + i] =                                                                   \
@@ -376,7 +373,7 @@ void scGarohOpenDoorAndEnter(void)
     Sint32       i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     for (i = ACTOR_FIRST_PLACED; (Uint32)i <= ACTOR_COUNT - 1; i++)
     {
         {
@@ -402,8 +399,8 @@ void scGarohOpenDoorAndEnter(void)
         else
             fdActorCenterAndWalk(owner, 2, -4);
     }
-    syFieldScriptWait(6);
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptWait(6);
+    scFieldScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -416,17 +413,17 @@ void scGarohAskIfSawWerewolf(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgGarohSoUhYouSayYou;
 
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
 }
@@ -438,17 +435,17 @@ void scGarohAskAboutFullMoon(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgGarohDontYouLoveTheSight;
 
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
 }
@@ -460,17 +457,17 @@ void scGarohAskAboutSecret(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgGarohMahaSaidThatYouWere;
 
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
 }
@@ -480,12 +477,12 @@ void scGarohAskAboutSecret(Sint32 actor)
 void scGarohHowlOutLoud(Sint32 actor)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgGarohAwoooooh);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgGarohAwoooooh);
     // "Awoooooh!"
-    syFieldScriptShowMessageThenWait(actor, 0, 10);
+    scFieldScriptShowMessageThenWait(actor, 0, 10);
     // "Heh heh... Sorry about that! I'm so happy I don't have to hide that..."
-    syFieldScriptShowMessageThenWait(actor, 0, 10);
+    scFieldScriptShowMessageThenWait(actor, 0, 10);
     fdScriptEnd();
 }
 
@@ -499,22 +496,22 @@ void scGarohHowlForDog(Sint32 actor)
     Sint32 msg;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     flag = fdScriptGetFlag(FLAG_AREA_TEMP_00);
     msg  = (Sint32)MsgGarohGaaarooooooForDog;
     if (flag)
     {
-        syFieldScriptSetMessageId(msg);
+        scFieldScriptSetMessageId(msg);
     }
     else
     {
-        syFieldScriptSetMessageId(msg);
+        scFieldScriptSetMessageId(msg);
         // "Gaaaroooooo!"
-        syFieldScriptShowMessageThenWait(actor, 0, 10);
+        scFieldScriptShowMessageThenWait(actor, 0, 10);
         // "Gah! Whoops..."
-        syFieldScriptShowMessageThenWait(actor, 0, 10);
+        scFieldScriptShowMessageThenWait(actor, 0, 10);
     }
-    syFieldScriptShowMessageThenWait(actor, 0, 10);
+    scFieldScriptShowMessageThenWait(actor, 0, 10);
     fdScriptEnd();
 }
 
@@ -524,29 +521,29 @@ void scGarohHowlForDog(Sint32 actor)
 void scGarohLittleWerewolfThanks(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scFieldActorStop(ACTOR_LITTLE_WEREWOLF);
     fdActorSetAnimation(ACTOR_LITTLE_WEREWOLF, ANIM_STAND);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceActor(ACTOR_LITTLE_WEREWOLF, ACTOR_FELIX, 0);
     if (fdScriptGetFlag(FLAG_LITTLE_WEREWOLF_THANKED))
     {
-        syFieldScriptSetMessageId((Sint32)MsgGarohImTheReasonYouCan);
+        scFieldScriptSetMessageId((Sint32)MsgGarohImTheReasonYouCan);
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgGarohHeyItsYouGuysThanks);
+        scFieldScriptSetMessageId((Sint32)MsgGarohHeyItsYouGuysThanks);
         // "Hey, it's you guys! Thanks for last night!"
-        syFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 10);
         scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 15);
         scFieldActorShowEmote(ACTOR_LITTLE_WEREWOLF, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 10);
         // "Oh, yeah... That's right... You probably don't recognize me in my..."
-        syFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 5);
         scFieldActorShowEmote(ACTOR_LITTLE_WEREWOLF, EMOTE_IN_FRONT | EMOTE_SMILE, 15);
         // "I was in the cave with Maha! I was that little werewolf!"
-        syFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 5);
     }
-    syFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_LITTLE_WEREWOLF, 0, 10);
     fdScriptSetFlag(FLAG_LITTLE_WEREWOLF_THANKED);
     // Back to running about the village.
     fdActorSetScript(ACTOR_LITTLE_WEREWOLF, MOVEMENT_TYPE_WANDER);
@@ -585,37 +582,37 @@ void scGarohWerewolfPeersFromCave(void)
     {
         fdScriptSetFlag(FLAG_WEREWOLF_PEERED_OUT);
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_CAVE_ENTRANCE), 0);
         facing = FACING_SOUTH;
         fdActorSetPosAndFacing(ACTOR_CAVE_ENTRANCE, toFIXED(360), toFIXED(199), facing);
         fdCameraMoveTo(359, CAMERA_KEEP, 220, 1);
         fdCameraWaitForArrival();
         scGarohOpenCaveEntrance(ACTOR_CAVE_ENTRANCE);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorSetPosAndFacing(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, toFIXED(360), toFIXED(199), facing);
         fdActorWalkByAndWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, 16);
         scGarohCloseCaveEntrance(ACTOR_CAVE_ENTRANCE);
-        syFieldScriptSetMessageId((Sint32)MsgGarohWhatOutsidersHere);
+        scFieldScriptSetMessageId((Sint32)MsgGarohWhatOutsidersHere);
         fdActorFaceDirectionAndWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, FACING_SOUTH_SOUTHWEST);
         fdActorRunRepeatedMotion(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 2);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
         // "What!? Outsiders, here?"
-        syFieldScriptShowMessageThenWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, 10);
+        scFieldScriptShowMessageThenWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, 10);
         scFieldActorShowEmote(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
         fdActorGet(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorFaceDirection(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, facing, 0);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         scGarohOpenCaveEntrance(ACTOR_CAVE_ENTRANCE);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorWalkByAndWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, -16);
         fdActorGet(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE)->motionFlags = flag;
         fdActorWalkByAndWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, -16);
         fdActorSetPos(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         scGarohCloseCaveEntrance(ACTOR_CAVE_ENTRANCE);
-        syFieldScriptWait(60);
+        scFieldScriptWait(60);
         fdActorSetPos(ACTOR_CAVE_ENTRANCE, 0, 0);
         fdScriptEnd();
     }
@@ -641,7 +638,7 @@ void          scGarohEnterOpening(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptSetFlag(FLAG_ARRIVAL_STAIRS_DOWN);
-    syFieldScriptSetExitRequest(event->stepCue);
+    scFieldScriptSetExitRequest(event->stepCue);
 }
 
 // Walking north to metatiles (19..21, 15) of the werewolves' cave, below where Maha stands: the
@@ -769,7 +766,7 @@ Sint32 scPrepareMap(void)
 // big grey rock and the cave's other ways stand open.
 void scGarohInitVillage(void)
 {
-    syFieldSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
     FieldStateWork->transition = 0;
     if (fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED) == 0 || fdScriptGetFlag(FLAG_GAROH_NIGHT) != 0)
     {
@@ -852,7 +849,7 @@ extern Sint16 GarohPillars[];
 // the night's light once the party has climbed into it.
 void          scGarohInitWayUp(void)
 {
-    syFieldSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
     if (fdScriptGetFlag(FLAG_GAROH_NIGHT))
     {
         if (fdScriptGetFlag(FLAG_EVENING))
@@ -890,7 +887,7 @@ void scGarohSinkPillar(Sint32 id, ACTOR *actor)
     for (i = 16; i > 0; i--)
     {
         actor->y.fixed -= toFIXED(2);
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
     fdScriptPlaySound(SE_WHOOSH);
     scGarohScatterDustRing(saved);
@@ -905,7 +902,6 @@ void scGarohSinkPillar(Sint32 id, ACTOR *actor)
         Sint32 x     = FIELD_METATILE(actor->x.fixed);                                             \
         Sint32 raw;                                                                                \
         Sint32 z;                                                                                  \
-                                                                                                   \
         raw = actor->z.fixed;                                                                      \
         z   = FIELD_METATILE(raw);                                                                 \
         if (!fdScriptGetFlag(flag) && x == metatileX && z == metatileZ)                            \
@@ -1157,7 +1153,7 @@ void scGarohScatterDustRing(Sint32 objectId)
         angle     = angleStep * (TRIG_TURN / DUST_RING_PUFFS);
         vector.x  = syCos(angle);
         vector.y  = 0;
-        z         = syMathSin(angle);
+        z         = sySin(angle);
         x         = vector.x;
         vector.z  = z;
         x        += x / 3;
@@ -1224,14 +1220,14 @@ void scGarohPopQuestionMarks(Sint32 id)
                            TRIG_TURN / 16,
                            20);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scGarohPopQuestionMark(actor->x.fixed - toFIXED(8),
                            actor->y.fixed + toFIXED(28),
                            actor->z.fixed,
                            TRIG_TURN * 15 / 16,
                            20);
     fdScriptPlaySound(SE_LIGHT_APPEAR);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
 }
 
 // Defines Reveal's effect played on actor at the cave's passage: the effect's phase, and the
@@ -1308,11 +1304,11 @@ void scGarohWerewolfRunsPast(void)
 
     fdScriptSetFlag(FLAG_GAROH_SAW_WEREWOLF);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetPos(ACTOR_WEREWOLF, 96, 8);
-    syFieldScriptSetMessageId((Sint32)MsgGarohGaaaroooooo);
+    scFieldScriptSetMessageId((Sint32)MsgGarohGaaaroooooo);
     // "Gaaaroooooo!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorSetSpeed(ACTOR_FELIX, 0.8);
     fdActorWalkToAndWait(ACTOR_FELIX, 152, 304);
@@ -1324,35 +1320,35 @@ void scGarohWerewolfRunsPast(void)
     fdActorWalkByAndWait(ACTOR_FELIX, -16, -16);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Aow-aow-oooo!!!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     // "What was that!?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     // "Awoooooo!!!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         scFieldActorStartRepeatedMotion(ACTOR_PIERS, 2);
     scFieldActorStartRepeatedMotion(ACTOR_SHEBA, 2);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 2);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 2);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(144, CAMERA_KEEP, 128, 1);
     fdCameraWaitForArrival();
     werewolf = fdActorGet(ACTOR_WEREWOLF);
@@ -1363,10 +1359,10 @@ void scGarohWerewolfRunsPast(void)
         Sint32 tenths;
         Sint32 wave;
 
-        wave      = syMathSin(i * (DEGtoANG(45)));
+        wave      = sySin(i * (DEGtoANG(45)));
         posPtr    = pos;
         posPtr[0] = scGarohPathStep(toFIXED(104), toFIXED(88), i) - wave * WEAVE_ACROSS;
-        wave      = syMathSin(i * (DEGtoANG(45)));
+        wave      = sySin(i * (DEGtoANG(45)));
         pos[2]    = scGarohPathStep(toFIXED(32), toFIXED(120), i) - wave * WEAVE_DOWN;
         pos[1]    = 0;
         tenths    = syRandomBelow(10) + 4;
@@ -1374,17 +1370,17 @@ void scGarohWerewolfRunsPast(void)
         fdActorWalkToAndWait(ACTOR_WEREWOLF, pos[0] / toFIXED(1), pos[2] / toFIXED(1));
     }
     fdActorSetAnimation(ACTOR_WEREWOLF, ANIM_STAND);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_WEREWOLF, 2);
     fdActorSetScript(ACTOR_WEREWOLF, GarohWerewolfLookAroundScript);
     FieldStateWork->msg--;
     // "Awoooooo!!!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     scFieldActorStop(ACTOR_WEREWOLF);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
-    syScriptCameraFollowActor(ACTOR_WEREWOLF, 1);
+    scFieldScriptWait(20);
+    scScriptCameraFollowActor(ACTOR_WEREWOLF, 1);
     fdActorSetAnimation(ACTOR_WEREWOLF, ANIM_WALK);
     x   = werewolf->x.fixed;
     z   = werewolf->z.fixed;
@@ -1395,7 +1391,7 @@ void scGarohWerewolfRunsPast(void)
         Sint32 tenths;
         FIXED  wave;
 
-        wave   = syMathSin(i * (DEGtoANG(45)));
+        wave   = sySin(i * (DEGtoANG(45)));
         pos[0] = scGarohPathStep(x, toX, i) - wave * 4;
         pos[2] = scGarohPathStep(z, toZ, i);
         pos[1] = 0;
@@ -1405,42 +1401,42 @@ void scGarohWerewolfRunsPast(void)
     }
     fdActorSetAnimation(ACTOR_WEREWOLF, ANIM_STAND);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_EAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Ah-ah-awoooo!!!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     // "Eeek!"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_WEREWOLF, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorShowEmote(ACTOR_WEREWOLF, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     fdActorSetSpeed(ACTOR_WEREWOLF, 0.6);
     fdActorGet(ACTOR_WEREWOLF)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_WEREWOLF, 128, 148);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_WEREWOLF)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorSetSpeed(ACTOR_WEREWOLF, 2.5);
     fdActorWalkByAndWait(ACTOR_WEREWOLF, 0, 4);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_WEREWOLF, 3);
     fdActorSetAttachedEffect(ACTOR_WEREWOLF, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_WEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_WEREWOLF, 2.4);
     fdActorWalkByAndWait(ACTOR_WEREWOLF, -24, -8);
     fdActorWalkByAndWait(ACTOR_WEREWOLF, -8, -100);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetPos(ACTOR_WEREWOLF, 0, 0);
     fdCameraMoveTo(168, CAMERA_KEEP, 280, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
@@ -1449,71 +1445,71 @@ void scGarohWerewolfRunsPast(void)
     scFieldActorJump(ACTOR_KRADEN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN, 6, 23);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I don't believe it! Was that a°"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "A what? Kraden, do you know what that thing was?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     // "Well... Perhaps..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "So, what are you waiting for!? Tell us!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "I suspect it may have been...a lycanthrope."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "A lycanthwhat?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Just think of them as a race of people born with special powers..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Kind of like Adepts, you mean?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Yes, that sounds right. Sheba, you've put it quite well."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Adepts borrow their abilities from the power of the elements..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "While lycanthropes borrow theirs from the power of beasts..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_FELIX, ANIM_NOD, 20);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "This is why they take the forms of animals..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD, 33);
     // "They may look frightening... But we must try to communicate with them."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorWalkByAndWait(ACTOR_KRADEN, -8, -8);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorWalkByAndWait(ACTOR_KRADEN, -10, -6);
@@ -1523,127 +1519,127 @@ void scGarohWerewolfRunsPast(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Lycanthropes... Werewolves... A whole village in hiding..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Is it just me... Or does Kraden seem a little TOO happy to have found werewolves?" Yes:
     // "What? Me? Happy to find werewolves? You must be joking!" No: "I would love to study them,
     // but still...they do frighten me..."
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHEAST, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
             fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
         // "What? Me? Happy to find werewolves? You must be joking!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
         FieldStateWork->msg++;
     }
     else
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
             fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
         FieldStateWork->msg++;
         // "I would love to study them, but still...they do frighten me..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     }
     scFieldActorJump(ACTOR_KRADEN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN, 6, 23);
     // "I guess I'm just curious about all of the secrets of these new lands..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "Any real scholar would be thrilled to explore a new land full of mystery, huh?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "So, are there werewolves only on Osenia?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "Ummm..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     scGarohPopQuestionMarks(ACTOR_SHEBA);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "If so, how could you even have known about them, Kraden?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_KRADEN, 0.4);
     fdActorGet(ACTOR_KRADEN)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, -16);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_KRADEN)->steeringFlags |= ACTOR_FACES_MOTION;
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "Er... I, uh..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Yeah... That is weird."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHEAST, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_FELIX, ANIM_NOD, 20);
-    syFieldScriptWait(35);
+    scFieldScriptWait(35);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_KRADEN, 1);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, 16);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "All right, so I lied!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I'm glad we found werewolves! There! Are you happy!?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorSetSpeed(ACTOR_KRADEN, 2);
     fdActorWalkByAndWait(ACTOR_KRADEN, -16, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
@@ -1652,14 +1648,14 @@ void scGarohWerewolfRunsPast(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD, 33);
     // "And you know what!? I even want to get a closer look if I can!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
     // "So let's go! Let's find us some werewolves!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     scFieldActorJump(ACTOR_KRADEN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN, 6, 23);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
@@ -1667,15 +1663,15 @@ void scGarohWerewolfRunsPast(void)
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTHEAST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
         fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetSpeed(ACTOR_KRADEN, 1.2);
     scWalkIntoLeader(ACTOR_KRADEN);
     fdActorSetSpeed(ACTOR_JENNA, 1.2);
@@ -1687,7 +1683,7 @@ void scGarohWerewolfRunsPast(void)
         fdActorSetSpeed(ACTOR_PIERS, 1.2);
         scWalkIntoLeader(ACTOR_PIERS);
     }
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdScriptEnd();
 }
 
@@ -1698,94 +1694,94 @@ void scGarohFollowWerewolfIntoCave(void)
 {
     fdScriptSetFlag(FLAG_GAROH_FOLLOWED_WEREWOLF);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgGarohHaowooo);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgGarohHaowooo);
     fdActorSetPos(ACTOR_WEREWOLF, 144, 752);
     fdActorWalkToAndWait(ACTOR_FELIX, 280, 776);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Haowooo!!!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, 16, 0, FACING_NORTH_NORTHWEST);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(45);
+    scFieldScriptWait(45);
     // "Aow-aow-oooo!!!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(280, CAMERA_KEEP, 752, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetPos(ACTOR_WEREWOLF, 144, 720);
     fdActorSetSpeed(ACTOR_WEREWOLF, 0.8);
     fdActorWalkToAndWait(ACTOR_WEREWOLF, 168, 720);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_WEREWOLF, 2);
     scFieldActorJump(ACTOR_WEREWOLF, 6, 0);
     fdActorWalkToAndWait(ACTOR_WEREWOLF, 200, 720);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_WEREWOLF, 0.8);
     fdActorWalkToAndWait(ACTOR_WEREWOLF, 216, 712);
     fdActorWalkToAndWait(ACTOR_WEREWOLF, 320, 712);
     // "Look! It's that werewolf!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_WEREWOLF, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_WEREWOLF, 0.6);
     fdActorGet(ACTOR_WEREWOLF)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_WEREWOLF, 296, 712);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_WEREWOLF)->steeringFlags |= ACTOR_FACES_MOTION;
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_WEST_NORTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_EAST_NORTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_WEST_NORTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorShowEmote(ACTOR_WEREWOLF, EMOTE_IN_FRONT | EMOTE_WINCE, 45);
     scFieldActorJump(ACTOR_WEREWOLF, 6, 15);
     scFieldActorJump(ACTOR_WEREWOLF, 6, 23);
     fdActorSetSpeed(ACTOR_WEREWOLF, 2.4);
     fdActorWalkToAndWait(ACTOR_WEREWOLF, 200, 712);
-    syFieldScriptWait(3);
+    scFieldScriptWait(3);
     fdActorSetSpeed(ACTOR_WEREWOLF, 2);
     scFieldActorJump(ACTOR_WEREWOLF, 6, 0);
     fdActorWalkToAndWait(ACTOR_WEREWOLF, 168, 712);
-    syFieldScriptWait(3);
+    scFieldScriptWait(3);
     fdActorSetSpeed(ACTOR_WEREWOLF, 2.4);
     fdActorWalkToAndWait(ACTOR_WEREWOLF, 144, 712);
     fdActorSetPos(ACTOR_WEREWOLF, 0, 0);
-    syFieldScriptWait(30);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scFieldScriptWait(30);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "He was right there!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Let's go find him, Felix!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorJump(ACTOR_KRADEN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN, 6, 23);
     fdActorAnimateThenWait(ACTOR_FELIX, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_KRADEN, 1.2);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     scWalkTowardLeader(ACTOR_KRADEN);
@@ -1801,32 +1797,32 @@ void scGarohWerewolvesRevealThemselves(void)
 {
     fdScriptSetFlag(FLAG_GAROH_MET_WEREWOLVES);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgGarohWait);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgGarohWait);
     fdActorSetPos(ACTOR_MAHA, 328, 40);
     fdActorSetPos(ACTOR_WEREWOLF, 328, 40);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH, 0);
     fdActorWalkToAndWait(ACTOR_FELIX, 320, 224);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Felix, wait..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0, 0);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, -16, -8, FACING_NORTH);
     scFieldActorWaitForMoveById(ACTOR_KRADEN);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraSetSpeed(1);
     fdCameraMoveTo(328, CAMERA_KEEP, 152, 1);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     // "Where could that werewolf have gone?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
     fdCameraMoveToActorById(ACTOR_FELIX, 1);
@@ -1835,29 +1831,29 @@ void scGarohWerewolvesRevealThemselves(void)
     // "Do you think we lost him somewhere?" Yes: "That would be a shame..." No: "I hope we
     // didn't... Or rather, I'd be quite unhappy if we did..."
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
-    if (!syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         // "That would be a shame..."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
     else
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
         // "I hope we didn't... Or rather, I'd be quite unhappy if we did..."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     }
     // "Grrrr..."
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_FELIX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorLaunchFromLeader(ACTOR_JENNA, 16, 0, FACING_NORTH);
     scFieldActorLaunchFromLeader(ACTOR_SHEBA, 32, 0, FACING_NORTH);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
@@ -1865,85 +1861,85 @@ void scGarohWerewolvesRevealThemselves(void)
         scFieldActorLaunchFromLeader(ACTOR_PIERS, 48, -8, FACING_NORTHWEST);
     }
     scFieldActorWaitForMoveById(ACTOR_SHEBA);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "What was that?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "It sounded like a wolf growling, didn't it?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     // "My hearing is not so very good, but... there was something."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Perhaps we should search this area more thoroughly..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     // "There is no need..."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
     fdCameraMoveTo(328, CAMERA_KEEP, 144, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetPos(ACTOR_CAVE_PASSAGE, 328, 136);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_CAVE_PASSAGE), 0);
     scGarohOpenCavePassage(ACTOR_CAVE_PASSAGE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Look... He's using Psynergy."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorSetSpeed(ACTOR_WEREWOLF, 0.7);
     fdActorSetSpeed(ACTOR_MAHA, 0.7);
     fdActorSetPos(ACTOR_MAHA, 328, 128);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, 16);
     fdActorSetPos(ACTOR_WEREWOLF, 328, 128);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkBy(ACTOR_WEREWOLF, 0, 16);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, 16);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scGarohCloseCavePassage(ACTOR_CAVE_PASSAGE);
     fdActorSetPos(ACTOR_CAVE_PASSAGE, 0, 0);
-    syScriptCameraFollowActor(ACTOR_MAHA, 1);
-    syFieldScriptWait(20);
+    scScriptCameraFollowActor(ACTOR_MAHA, 1);
+    scFieldScriptWait(20);
     fdActorWalkBy(ACTOR_WEREWOLF, 0, 24);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, 24);
     fdActorWalkByAndWait(ACTOR_WEREWOLF, 16, 8);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(328, CAMERA_KEEP, 208, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_WEREWOLF, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Garrrrooow..."
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 2);
     scFieldActorStartRepeatedMotion(ACTOR_SHEBA, 2);
     scFieldActorStartRepeatedMotion(ACTOR_JENNA, 2);
@@ -1952,29 +1948,29 @@ void scGarohWerewolvesRevealThemselves(void)
         scFieldActorStartRepeatedMotion(ACTOR_PIERS, 2);
     }
     fdActorRunRepeatedMotion(ACTOR_FELIX, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "Fear not... This child is harmless."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "He does look kind of...small..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_WEREWOLF, 3);
     fdActorSetAttachedEffect(ACTOR_WEREWOLF, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "Grrrrrrr..."
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Tell me, who are you? How did you come to be here?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     scFieldActorJump(ACTOR_WEREWOLF, 6, 15);
     scFieldActorJump(ACTOR_WEREWOLF, 6, 23);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "I should like to ask you the same question."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -1984,58 +1980,58 @@ void scGarohWerewolvesRevealThemselves(void)
     }
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Could it be? Do you outsiders possess the power to reveal the unseen?" Yes: "Of course... I
     // was certain that you must." No: "Impossible... Without Reveal, you could not have entered
     // this cave."
     fdScriptOpenMessage(ACTOR_MAHA, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
         // "Impossible... Without Reveal, you could not have entered this cave."
-        syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
     else
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
         // "Of course... I was certain that you must."
-        syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     }
     fdActorRunRepeatedMotion(ACTOR_WEREWOLF, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Grawooo..."
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_EAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
     // "Yes, you are correct. They must have passed the challenge of Air's Rock."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Er... How come that kid doesn't talk, like you?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "When we become werewolves, speaking the human tongue becomes more difficult."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "But you can... You must be someone special, then..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "Hurh hurr hrrr... 'Special'? Perhaps. Why don't you just call me Maha..."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "So... I assume you also can use Whirlwind..."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -2056,30 +2052,30 @@ void scGarohWerewolvesRevealThemselves(void)
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     }
-    syFieldScriptWait(20);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    scFieldScriptWait(20);
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         // "I don't think we need to hide the fact that we're Adepts from Maha..."
-        syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
     else
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
         // "That's right... I think we can tell Maha that we're Adepts."
-        syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     }
     fdActorFaceDirection(ACTOR_MAHA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Awooo..."
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
@@ -2087,21 +2083,21 @@ void scGarohWerewolvesRevealThemselves(void)
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHWEST, 0);
     }
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "What did he say? I don't understand..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "He wanted to know what an Adept is... A question I would like answered as well."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
     // "Adepts tap the power of elemental energies to generate forces like Whirlwind..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Elementals... You mean the four elements, the powers of earth and fire, water and wind?"
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     scFieldActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
@@ -2110,135 +2106,135 @@ void scGarohWerewolvesRevealThemselves(void)
         scFieldActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     }
     scFieldActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "That is correct. These elements together comprise everything in our world..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
     // "Interesting. Very interesting..."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_WEREWOLF, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Awooo..."
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Um... What did he say that time?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "He asked if there were no longer any need to hide from you..."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "...Why did he have to hide in here in the first place?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_WEREWOLF, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Aaah-Ah-Awoooh! Hawawoooh!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "No doubt, most would find the sight of a werewolf rather unnerving..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
     // "You are, sadly, correct. Many consider ours an accursed race."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "And if they found you in your werewolf form?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "...Once, our people were burned at the stake as abominations... They called this
     // 'purification.'"
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD, 33);
     // "Horrible..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_WEREWOLF, 0, 16);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorJump(ACTOR_WEREWOLF, 6, 15);
     scFieldActorJump(ACTOR_WEREWOLF, 6, 23);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "But...this little one... He won't get excited and try to bite, will he?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorSetSpeed(ACTOR_MAHA, 2.5);
     fdActorSetSpeed(ACTOR_WEREWOLF, 2.5);
     fdActorFaceDirection(ACTOR_MAHA, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_MAHA, 8, 0);
     scFieldActorJump(ACTOR_WEREWOLF, 4, 0);
     fdActorGet(ACTOR_MAHA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkBy(ACTOR_MAHA, -8, 0);
     fdActorGet(ACTOR_WEREWOLF)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_WEREWOLF, 16, 0);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_WEREWOLF)->steeringFlags |= ACTOR_FACES_MOTION;
     scFieldActorSetAnimation(ACTOR_WEREWOLF, ANIM_WEREWOLF_SIT);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_WEREWOLF, 1.3);
     fdActorSetSpeed(ACTOR_MAHA, 0.7);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_WEREWOLF, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     fdActorSetAnimation(ACTOR_WEREWOLF, ANIM_STAND);
     scFieldActorJump(ACTOR_WEREWOLF, 6, 0);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_WEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAttachedEffect(ACTOR_WEREWOLF, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorAnimateThenWait(ACTOR_WEREWOLF, ANIM_NOD, 20);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorSetAttachedEffect(ACTOR_WEREWOLF, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorAnimateThenWait(ACTOR_WEREWOLF, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Child, return to your home."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_WEREWOLF, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Arrooo?"
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "Don't worry. We can trust them... Go back home now."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(45);
+    scFieldScriptWait(45);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Aarrrooo?"
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "They are Adepts, not unlike us werewolves... They guard an ancient secret."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(45);
+    scFieldScriptWait(45);
     fdActorFaceDirection(ACTOR_MAHA, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "We can trust them. They will not betray us to the world."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_WEREWOLF, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_WEREWOLF, FACING_SOUTH, 0);
-    syFieldScriptWait(35);
+    scFieldScriptWait(35);
     fdActorAnimateThenWait(ACTOR_WEREWOLF, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Woof."
-    syFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_WEREWOLF);
     scFieldActorWatchAndSetScript(ACTOR_KRADEN, ACTOR_WEREWOLF);
     scFieldActorWatchAndSetScript(ACTOR_JENNA, ACTOR_WEREWOLF);
@@ -2253,7 +2249,7 @@ void scGarohWerewolvesRevealThemselves(void)
     fdActorWalkByAndWait(ACTOR_WEREWOLF, -16, 24);
     fdActorWalkByAndWait(ACTOR_WEREWOLF, -32, 16);
     fdActorWalkByAndWait(ACTOR_WEREWOLF, 0, 48);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorStop(ACTOR_FELIX);
     scFieldActorStop(ACTOR_KRADEN);
     scFieldActorStop(ACTOR_JENNA);
@@ -2265,9 +2261,9 @@ void scGarohWerewolvesRevealThemselves(void)
     }
     fdActorSetPos(ACTOR_WEREWOLF, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "It has grown quite late."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
@@ -2276,54 +2272,54 @@ void scGarohWerewolvesRevealThemselves(void)
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHWEST, 0);
     }
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
     // "Why don't you go to the inn and rest..."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "But then..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "I will not leave this place."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "You aren't going home?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "When I learned Reveal, I lost my human form. The wild is my home now."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "So, Master Maha, you always look this way?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "And the little one?"
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "The child changed because he looked directly at the full moon."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "So, by tomorrow morning, he will have returned to his human form again?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Correct. Now, let us retire."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
@@ -2331,7 +2327,7 @@ void scGarohWerewolvesRevealThemselves(void)
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     }
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     scFieldActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
@@ -2339,10 +2335,10 @@ void scGarohWerewolvesRevealThemselves(void)
         scFieldActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     }
     scFieldActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_FELIX, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_KRADEN, 1.2);
     scFieldActorSetAnimation(ACTOR_KRADEN, ANIM_WALK);
     scWalkTowardLeader(ACTOR_KRADEN);
@@ -2366,9 +2362,9 @@ void scGarohWerewolvesRevealThemselves(void)
         scFieldActorWaitForMoveById(ACTOR_PIERS);
         fdActorSetPos(ACTOR_PIERS, 0, 0);
     }
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     scGarohMetWerewolves();
-    syFieldScriptSetExitRequest(GAROH_WEREWOLF_CAVE_TO_GAROH_ROOMS_HOUSES);
+    scFieldScriptSetExitRequest(GAROH_WEREWOLF_CAVE_TO_GAROH_ROOMS_HOUSES);
     fdScriptEnd();
 }
 
@@ -2384,12 +2380,12 @@ void scGarohMahaTellsTheLegend(void)
 
     fdScriptSetFlag(FLAG_GAROH_HEARD_MAHA);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgGarohAhYouCame);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgGarohAhYouCame);
     fdActorSetPos(ACTOR_MAHA, 328, 40);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH, 0);
     // "Ah, you came..."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorSetSpeed(ACTOR_FELIX, 0.8);
     fdActorWalkToAndWait(ACTOR_FELIX, 320, 224);
     scFieldActorLaunchFromLeader(ACTOR_KRADEN, -16, 0, FACING_NORTH);
@@ -2401,23 +2397,23 @@ void scGarohMahaTellsTheLegend(void)
     }
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     scFieldActorWaitForMoveById(ACTOR_SHEBA);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(328, CAMERA_KEEP, 144, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetPos(ACTOR_CAVE_PASSAGE, 328, 136);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_CAVE_PASSAGE), 0);
     scGarohOpenCavePassage(ACTOR_CAVE_PASSAGE);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetSpeed(ACTOR_MAHA, 0.7);
     fdActorSetPos(ACTOR_MAHA, 328, 128);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, 16);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scGarohCloseCavePassage(ACTOR_CAVE_PASSAGE);
     fdActorSetPos(ACTOR_CAVE_PASSAGE, 0, 0);
-    syScriptCameraFollowActor(ACTOR_MAHA, 1);
-    syFieldScriptWait(20);
+    scScriptCameraFollowActor(ACTOR_MAHA, 1);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, 48);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
@@ -2429,11 +2425,11 @@ void scGarohMahaTellsTheLegend(void)
     }
     fdCameraMoveTo(328, CAMERA_KEEP, 184, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I've been waiting for you."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
@@ -2443,158 +2439,158 @@ void scGarohMahaTellsTheLegend(void)
         fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     }
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, -16);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Would you mind telling me a little more about werewolves?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorWalkByAndWait(ACTOR_MAHA, -8, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "You want to know the reason we possess the power to transform into beasts?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Ah... Well, I, er... Actually, yes."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Do you find it strange that we can change our shapes?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Well, ummm... Yes."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "But surely changing one's shape is not really all that unusual."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "What are you getting at?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorWalkByAndWait(ACTOR_MAHA, 16, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Think about the caterpillar for a moment. When the time is right, does it not transform into
     // a beautiful butterfly?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     // "Well, yes. It's only natural..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "And the pill bug and hedgehog? Do they not change their shapes to protect themselves?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I have heard of these creatures, yes..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorWalkByAndWait(ACTOR_MAHA, -8, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "And many amphibians possess the power to change color at will, correct?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_FELIX, ANIM_NOD, 20);
-    syFieldScriptWait(35);
+    scFieldScriptWait(35);
     fdActorWalkByAndWait(ACTOR_MAHA, -8, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "In light of all this, do you mean to tell me you find werewolves so abnormal?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Hrmm, well... To be honest, I hadn't thought of it that way before..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "Perhaps you simply did not give it enough thought."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 45);
     scFieldActorJump(ACTOR_KRADEN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN, 6, 23);
     // "How insulting! I, sir... am a SCIENTIST!"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Indeed! A scientist? That is impressive."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_MAHA, FACING_NORTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "I have spent a great deal of time thinking about werewolves."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_MAHA, 0, 0);
     fdActorWalkByAndWait(ACTOR_MAHA, 4, -12);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "For a time, I even felt cursed to have been born a werewolf..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorWalkByAndWait(ACTOR_MAHA, 4, -12);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "But after taking a more objective look at nature..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "I realized that weaker species have survived by evolving...by transforming. Don't you
     // agree?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Think about it for a moment. Without changing their bodies with weapons and armor... Humans
     // would be very weak creatures indeed."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I believe that evolving into werewolves is just one way for humanity to survive..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "But that's..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
     // "Of course, there's no way I can prove this theory."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "But I felt that our ability to use Whirlwind was evidence of this."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Whirlwind? Why?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I had thought only the people of Garoh could use Whirlwind."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "It was a gift known only to werewolves, to Garoh's pack..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "And that only a chosen few could use Reveal..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "But now I find that you, too, can use these... What does it all mean?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
@@ -2603,11 +2599,11 @@ void scGarohMahaTellsTheLegend(void)
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     }
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Why are you able to use Whirlwind, and what is an Adept?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHWEST, 0);
@@ -2616,79 +2612,79 @@ void scGarohMahaTellsTheLegend(void)
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Master Maha, do you know of a continent called Angara? It lies far north of the Eastern
     // Sea."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Angara?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "In the middle of Angara, there is a peak called Mt. Aleph."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Mt. Aleph? ...Then it's true! Our legends say this peak has stood since this world began!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "If Mt. Aleph does exist, then perhaps our legends are true!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "It does exist..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "These two hail from the village at the base of Mt. Aleph, a village called Vale."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorFaceDirection(ACTOR_MAHA, FACING_NORTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "They come from Mt. Aleph!? Incredible!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "And they are both Adepts. And while their powers may vary... Everyone from Vale is an Adept
     // to a certain degree."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_MAHA, 3);
     fdActorSetAttachedEffect(ACTOR_MAHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Then, does that not make them like us in Garoh?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "In Vale, the myths say that Mt. Aleph itself gave birth to the Adepts..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "This is not what the legends of Garoh tell us..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "As a people, they are quite gifted...but it goes far beyond that..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorWalkByAndWait(ACTOR_KRADEN, 16, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_KRADEN, 16, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_KRADEN, 16, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
@@ -2697,23 +2693,23 @@ void scGarohMahaTellsTheLegend(void)
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
     }
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_KRADEN, 16, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(344, CAMERA_KEEP, 208, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "The mystical stones on Mt. Aleph... The Psynergy Stones... They are closely linked to the
     // powers of the townsfolk."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorSetSpeed(ACTOR_MAHA, 1.2);
     fdActorWalkByAndWait(ACTOR_MAHA, 16, 16);
     fdActorSetSpeed(ACTOR_MAHA, 0.7);
     // "'Psynergy Stones,' you say?"
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHWEST, 0);
@@ -2722,36 +2718,36 @@ void scGarohMahaTellsTheLegend(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "If there were similar stones in Garoh, it might explain your powers as well."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "And what manner of stones are these Psynergy Stones?"
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You've seen them, Maha! The shining stone at the heart of Air's Rock."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I know the stone you speak of, but..."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD, 33);
     // "Air's Rock is quite far from Garoh."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I don't see how it could affect the people here."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
-    syFieldScriptWait(20);
+    scFieldScriptWait(10);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I wonder... Could it be the wind?" Yes: "You probably figured it out for yourself already,
     // Felix." No: "I guess I couldn't have expected you to understand, Felix..."
     fdScriptOpenMessage(ACTOR_SHEBA, 0);
@@ -2762,19 +2758,19 @@ void scGarohMahaTellsTheLegend(void)
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     }
-    if (!syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
-        syFieldScriptWait(25);
+        scFieldScriptWait(25);
         // "You probably figured it out for yourself already, Felix."
-        syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
     else
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
         // "I guess I couldn't have expected you to understand, Felix..."
-        syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+        scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     }
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -2785,32 +2781,32 @@ void scGarohMahaTellsTheLegend(void)
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_QUESTION, 50);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "There were strong winds blowing within Air's Rock... Those winds would carry far..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "Carry? Carry what?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Ugh! You're so dense! The power of the Psynergy Stone!"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "How is that possible? How could the stone's power be carried on the wind?"
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "Do not belittle the power of the wind!"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorAnimateThenWait(ACTOR_SHEBA, ANIM_SHAKE_HEAD, 33);
     // "Given time, the wind can grind great mountains down to sand!"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 50);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I mean, the wind at Air's Rock was strong enough to blow us off the ground!"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_MAHA, ANIM_NOD);
@@ -2819,98 +2815,98 @@ void scGarohMahaTellsTheLegend(void)
         fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     }
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "So why couldn't the wind carry particles of the stone all the way to Garoh?"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_MAHA, 3);
     fdActorSetAttachedEffect(ACTOR_MAHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     scFieldActorJump(ACTOR_KRADEN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN, 6, 23);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "She's right!", said by both at once.
-    syFieldScriptShowTwoMessagesAndWait(ACTOR_MAHA, 9, 2, 9, 5, ACTOR_KRADEN, 17, 14, 20, 9, 0);
+    scFieldScriptShowTwoMessagesAndWait(ACTOR_MAHA, 9, 2, 9, 5, ACTOR_KRADEN, 17, 14, 20, 9, 0);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHWEST, 0);
     }
     scFieldActorStartRepeatedMotion(ACTOR_MAHA, 3);
     fdActorSetAttachedEffect(ACTOR_MAHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "Those particles from the Psynergy Stone must be charged with its power!"
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     scFieldActorStartRepeatedMotion(ACTOR_KRADEN, 3);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "This explains why your Psynergy is weaker than that of Vale's people... You've been exposed
     // to smaller particles."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "The wind patterns might also affect who among us in Garoh can use Whirlwind."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Of course, this is all mere conjecture, but it does offer us some clues..."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Thank you, umm..."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_SHEBA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "It's Sheba. I'm pleased to meet you."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Oh! Haven't we given you our names, Master Maha?"
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I am Kraden."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_KRADEN, -18, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "This is Jenna..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
     {
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTHEAST, 0);
         // "Piers..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 0);
         fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-        syFieldScriptWait(20);
-        syFieldScriptWait(10);
+        scFieldScriptWait(20);
+        scFieldScriptWait(10);
     }
     else
     {
@@ -2919,66 +2915,66 @@ void scGarohMahaTellsTheLegend(void)
     fdActorWalkByAndWait(ACTOR_KRADEN, -42, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "And Felix."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_MAHA, -16, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorAnimateThenWait(ACTOR_FELIX, ANIM_NOD, 20);
-    syFieldScriptWait(25);
+    scFieldScriptWait(25);
     // "You must permit me to thank you for all you've done."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD, 33);
     // "No, no, please... We don't need any thanks..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_NORTH, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scGarohPopQuestionMarks(ACTOR_MAHA);
     scGarohPopQuestionMarks(ACTOR_MAHA);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_MAHA, 16, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_MAHA, 3);
     fdActorSetAttachedEffect(ACTOR_MAHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_MAHA, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_MAHA, -16, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_MAHA, -16, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     fdActorFaceDirection(ACTOR_MAHA, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_MAHA, 16, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_MAHA, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_MAHA, 3);
     fdActorSetAttachedEffect(ACTOR_MAHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, -12);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, -12);
-    syFieldScriptWait(20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "That's too bad... I was going to give you this."
-    syFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_MAHA, 0, 0);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     ether         = fdActorGet(ACTOR_ETHER);
     sprite        = ether->sprite;
     sprite->scale = toFIXED(2) / 5;
@@ -2991,34 +2987,34 @@ void scGarohMahaTellsTheLegend(void)
     {
         sprite->scale  = syMathDivide(total, ETHER_GROW_STEPS) + toFIXED(2) / 5;
         ether->facing += FACING_STEP;
-        syWait(1);
+        sySynch(1);
         total += toFIXED(3) / 5;
     }
     ether->facing = FACING_SOUTH;
     fdActorWalkByAndWait(ACTOR_ETHER, 0, 8);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ETHER), 1);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorWalkByAndWait(ACTOR_ETHER, 0, 8);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorWalkByAndWait(ACTOR_ETHER, 0, 8);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorWalkByAndWait(ACTOR_ETHER, 0, 8);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "It's a Djinni!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 0);
     fdActorShowEmote(ACTOR_MAHA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "A 'Djinni'? Is that what you call them?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, 24);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "When he is with you, he adds to your power. He is very helpful."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I suppose you'll be continuing your journey now?" Yes: "So you intend to travel by sea? That
     // is a long journey..." No: "So, you still can't tell just what sort of journeys await you..."
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0);
@@ -3029,20 +3025,20 @@ void scGarohMahaTellsTheLegend(void)
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_WEST, 0);
     }
-    syFieldScriptWait(20);
-    if (!syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    scFieldScriptWait(20);
+    if (!scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         // "So you intend to travel by sea? That is a long journey..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
     }
     else
     {
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         FieldStateWork->msg = (FieldStateWork->msg + 1);
         // "So, you still can't tell just what sort of journeys await you..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     }
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
@@ -3051,19 +3047,19 @@ void scGarohMahaTellsTheLegend(void)
     {
         fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHWEST, 0);
     }
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_MAHA, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "In that case, I think you will get more use out of this 'Djinni' than I will."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorSetSpeed(ACTOR_MAHA, 2.4);
     fdActorGet(ACTOR_MAHA)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, 8);
     fdActorWalkByAndWait(ACTOR_MAHA, 0, -8);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorGet(ACTOR_MAHA)->steeringFlags |= ACTOR_FACES_MOTION;
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     fdActorSetSpeed(ACTOR_MAHA, 0.7);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
@@ -3076,39 +3072,39 @@ void scGarohMahaTellsTheLegend(void)
     fdDjinnJoinParty(ACTOR_ETHER, DJINNI_ETHER / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_ETHER));
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_STAND);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     FieldStateWork->msg = (FieldStateWork->msg + 1);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Another Djinni! Talk about lucky!"
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorAnimateThenWait(ACTOR_JENNA, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "This is a great gift. We are quite thankful."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_SHAKE_HEAD, 33);
     // "You don't need to thank me. Just take care on your travels."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_MAHA, 0, 0);
     fdActorAnimateThenWait(ACTOR_KRADEN, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Good luck with the... werewolf thing, Maha..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorAnimateThenWait(ACTOR_MAHA, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
@@ -3117,20 +3113,20 @@ void scGarohMahaTellsTheLegend(void)
         fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     }
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_NOD);
-    syFieldScriptWait(20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_KRADEN, 12, 0);
     fdActorFaceDirection(ACTOR_MAHA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Well, Felix, we must be going now."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 0);
     fdActorAnimateThenWait(ACTOR_FELIX, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
     {
         fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
@@ -3138,7 +3134,7 @@ void scGarohMahaTellsTheLegend(void)
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorAnimateThenWait(ACTOR_FELIX, ANIM_NOD, 20);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_KRADEN, 1.2);
     scWalkIntoLeader(ACTOR_KRADEN);
     fdActorSetSpeed(ACTOR_JENNA, 1.2);
@@ -3150,7 +3146,7 @@ void scGarohMahaTellsTheLegend(void)
         fdActorSetSpeed(ACTOR_PIERS, 1.2);
         scWalkIntoLeader(ACTOR_PIERS);
     }
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdScriptEnd();
 }
 

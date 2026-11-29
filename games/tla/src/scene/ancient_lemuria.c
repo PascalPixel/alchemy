@@ -9,7 +9,6 @@
 // (scAncientLemuriaCycloneRevealsRime, scAncientLemuriaTremorShakesOutRime). Walking back to the
 // dock before King Hydros is met, Kraden calls Felix back to keep exploring.
 
-#include "scene/script_layer.h"
 #include "field/field_script.h"
 #include "field/script_inline.h"
 #include "game/game.h"
@@ -192,7 +191,7 @@ void scAncientLemuriaCycloneRevealsRime(void)
     ACTOR *actor;
     Sint32 frame;
 
-    syFieldTileCopiesCopyTouchedMetatiles(7, 13, 1, 1, 5, 13, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(7, 13, 1, 1, 5, 13, 0);
     if (fdScriptGetFlag(FLAG_RIME_REVEALED))
         return;
     actor = fdActorGetById(ACTOR_RIME);
@@ -246,31 +245,31 @@ void scAncientLemuriaCycloneRevealsRime(void)
 // Felix casts Cyclone on the second patch of weeds (metatile (8, 9)), and they blow away.
 void scAncientLemuriaCycloneSecondWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(9, 9, 2, 3, 8, 9, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(9, 9, 2, 3, 8, 9, 0);
 }
 
 // Felix casts Cyclone on the third patch of weeds (metatile (12, 7)), and they blow away.
 void scAncientLemuriaCycloneThirdWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(38, 0, 5, 2, 12, 7, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(38, 0, 5, 2, 12, 7, 0);
 }
 
 // Felix casts Cyclone on the fourth patch of weeds (metatile (14, 11)), and they blow away.
 void scAncientLemuriaCycloneFourthWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(39, 2, 4, 3, 14, 11, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(39, 2, 4, 3, 14, 11, 0);
 }
 
 // Felix casts Cyclone on the fifth patch of weeds (metatile (21, 9)), and they blow away.
 void scAncientLemuriaCycloneFifthWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(39, 2, 3, 3, 21, 9, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(39, 2, 3, 3, 21, 9, 0);
 }
 
 // Felix casts Cyclone on the sixth patch of weeds (metatile (25, 8)), and they blow away.
 void scAncientLemuriaCycloneSixthWeeds(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(39, 0, 4, 3, 25, 8, 0);
+    scFieldTileCopiesCopyTouchedMetatiles(39, 0, 4, 3, 25, 8, 0);
 }
 
 // As Felix starts casting Tremor on the rocking statue Rime hides in, it stands still.
@@ -507,7 +506,7 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptWait(10);
     // "Are you the ones who defeated Poseidon?"
     fdScriptOpenMessage(ACTOR_SECOND_LEMURIAN, 0);
-    result = syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
+    result = scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
     if (result == 0)
     {
         fdScriptWait(30);
@@ -542,7 +541,7 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "King? Who is your king?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_LEMURIAN, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_LEMURIAN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
@@ -655,7 +654,7 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "So, you people really take your kings seriously, don't you?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorJump(ACTOR_LEMURIAN, 6, 15);
     fdActorJump(ACTOR_LEMURIAN, 6, 23);
     fdActorShowEmote(ACTOR_LEMURIAN, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
@@ -666,13 +665,13 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdActorJump(ACTOR_KRADEN, 6, 23);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "Pup? I must be twice your age! Who are you calling "pup"?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_SECOND_LEMURIAN, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "You wish to see Lemuria, and yet you know so little of us! I am far..."
     fdScriptShowMessageThenWait(ACTOR_SECOND_LEMURIAN, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Pah! Older than me?! Inconceivable!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_SOUTHEAST, 0);
     fdScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_PIERS, ANIM_SHAKE_HEAD);
@@ -687,7 +686,7 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Ah... Well... I suppose I recall something of that sort or another..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorWalkByAndWait(ACTOR_KRADEN, 0, -16);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_EAST, 0);
@@ -695,7 +694,7 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdScriptWait(10);
     // "But perhaps I was rude, and I hope you accept my apology..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LEMURIAN, ANIM_NOD);
     fdScriptWait(10);
     // "Well, just so long as we're clear on that."
@@ -746,7 +745,7 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(10);
     // "How long do you think we'll be waiting?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_EAST, 0);
     fdScriptWait(20);
     // "Good point. Time means little to most Lemurians. Mere moments to us..."
@@ -820,7 +819,7 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdMessageShowAtActor(ACTOR_LEMURIAN, 0);
     if ((Sint8)MainRoutineStateWork.weirdAnswers <= 4)
     {
-        result = syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
+        result = scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
         if (result == 0)
         {
             fdScriptWait(25);
@@ -849,7 +848,7 @@ void scAncientLemuriaMeetTheLemurians(void)
     else
     {
         FieldStateWork->msg += 2;
-        if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+        if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
         {
             fdScriptWait(25);
             fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
@@ -921,7 +920,7 @@ void scAncientLemuriaMeetTheLemurians(void)
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_WEST, 0);
     fdScriptWait(20);
     // "Is this Hydros really so fearsome?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_EAST, 0);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);

@@ -1,6 +1,6 @@
 // The Anemos Inner Sanctum, the hidden dungeon under Contigo, reached by Teleport from the circle
 // in the middle of the town.
-//
+
 // The party arrives in a room with four element symbols on its floor. Stepping onto each, Felix
 // lights a plate for every Djinni of its element the party has; with all eighteen of an element,
 // its torch over the north door lights, and with all four lit the door opens
@@ -12,7 +12,7 @@
 // stands on it; cracked floors give way under the party, and Sand lets Felix pass along stretches
 // of sand. The last room, with its six symbol blocks and the Dullahan, is
 // anemos_inner_sanctum_entrance.c.
-#include "scene/script_layer.h"
+
 #include "field/field_mode.h"
 #include "field/script_inline.h"
 #include "field/field_mode_script.h"
@@ -364,10 +364,8 @@ typedef enum ANEMOS_INNER_SANCTUM_MIMIC_STONE_CUE
 
 #include "shared/teleport_shimmer.c"
 
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
 #include "../field/field_effect_move.c"
 
 extern Sint32 AnemosInnerSanctumDurationScripts[];
@@ -479,7 +477,7 @@ Bool scAnemosInnerSanctumCircleOrb(ACTOR *actor)
 
     actor->timer += actor->userValue;
     SET_ACTOR_POSITION(actor, actor->bounce, actor->gravity, toFIXED(TORCH_ROW_Z));
-    syFieldVectorAddPolarOffsetFX(actor->sceneWord, actor->timer, &actor->x.fixed);
+    scFieldVectorAddPolarOffsetFX(actor->sceneWord, actor->timer, &actor->x.fixed);
     radius           = actor->sceneWord - toFIXED(1);
     actor->sceneWord = radius;
     if (radius)
@@ -513,14 +511,14 @@ Bool scAnemosInnerSanctumSpiralIn(SPARK *spark)
     spark->x      = spark->originX;
     spark->y      = spark->height;
     spark->z      = spark->originZ;
-    syFieldVectorAddPolarOffsetFX(spark->radius, spark->angle, &spark->x);
+    scFieldVectorAddPolarOffsetFX(spark->radius, spark->angle, &spark->x);
     scAnemosInnerSanctumLeaveSpark(spark);
     spark->radius -= spark->step >> 1;
     spark->angle  += spark->spin >> 1;
     spark->x       = spark->originX;
     spark->y       = spark->height;
     spark->z       = spark->originZ;
-    syFieldVectorAddPolarOffsetFX(spark->radius, spark->angle, &spark->x);
+    scFieldVectorAddPolarOffsetFX(spark->radius, spark->angle, &spark->x);
     scAnemosInnerSanctumLeaveSpark(spark);
     spark->radius -= spark->step >> 1;
     spark->height -= spark->fall;
@@ -550,7 +548,7 @@ Sint32 scAnemosInnerSanctumLightPlate(ACTOR *actor)
     return 0;
 }
 
-#include "../field/actor_wait_until_landed.c"
+#include "shared/actor_wait_until_landed.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -618,7 +616,7 @@ Sint16        palette;
     fdSetActorSpritePriority(spark, 2);
     fdActorSelectAnimation(spark, 7);
     fdActorSetSpriteFlags(spark, 0);
-    syFieldVectorAddPolarOffsetFX(spark->radius, spark->angle, &spark->x);
+    scFieldVectorAddPolarOffsetFX(spark->radius, spark->angle, &spark->x);
     fdActorStartScript(spark, AnemosInnerSanctumSparkScript);
     scAnemosInnerSanctumSpiralIn(spark);
 }
@@ -638,7 +636,7 @@ Sint16 speed;
         ACTOR *orb   = (scFieldActorCreate(SPRITE_PARTICLE, x, y, toFIXED(TORCH_ROW_Z)));
         Sint32 angle = i * (TRIG_TURN / SPARK_RING_STEPS);
 
-        syFieldVectorAddPolarOffset(32, angle, &orb->x.fixed);
+        scFieldVectorAddPolarOffset(32, angle, &orb->x.fixed);
         orb->timer       = angle;
         orb->userValue   = speed;
         orb->sceneCount  = i;
@@ -777,7 +775,7 @@ void          scAnemosInnerSanctumLightSymbol(void)
             return;
 
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
         fdCameraSetSpeed(0.8);
         fdActorWalkTo(MainRoutineStateWork.leaderActorId, x, z);
@@ -812,11 +810,11 @@ void          scAnemosInnerSanctumLightSymbol(void)
         for (i = 0; i != alpha; i++)
         {
             REG_BLDALPHA = BLEND_ALPHA(i, BLEND_WEIGHT_MAX);
-            syWait(8);
+            sySynch(8);
         }
         fdBlendScriptResume();
         fdScriptPlaySound(SE_GLITTER);
-        syFieldScriptWait(48);
+        scFieldScriptWait(48);
 
         last = count - 1;
         for (i = 0; i != count; i++)
@@ -843,12 +841,12 @@ void          scAnemosInnerSanctumLightSymbol(void)
             if (i & 1)
                 fdScriptPlaySound(SE_SPARKS);
             i++;
-            syFieldScriptWait(8);
+            scFieldScriptWait(8);
         }
 
         if (count != DJINNI_SPARE_FIRST)
         {
-            syFieldScriptWait(96);
+            scFieldScriptWait(96);
             fdActorStartScript(djinni, AnemosInnerSanctumDjinniSinksScript);
             fdBlendScriptSuspend();
             alpha = REG_BLDALPHA & BLEND_ALPHA_TOP_MASK;
@@ -858,7 +856,7 @@ void          scAnemosInnerSanctumLightSymbol(void)
             {
                 REG_BLDALPHA = BLEND_ALPHA(i, BLEND_WEIGHT_MAX);
                 i--;
-                syWait(8);
+                sySynch(8);
             }
             for (i = 0; i != count;)
             {
@@ -886,7 +884,7 @@ void          scAnemosInnerSanctumLightSymbol(void)
             fdScriptSetFlag((Sint16)state->stepCue - CUE_VENUS_SYMBOL
                             + FLAG_ANEMOS_VENUS_TORCH_LIT);
             fdActorStartScript(djinni, AnemosInnerSanctumDjinniSinksScript);
-            syFieldScriptWait(60);
+            scFieldScriptWait(60);
             fdCameraSetSpeed(4);
             fdCameraMoveTo(536, CAMERA_KEEP, 120, 1);
             fdCameraWaitForArrival();
@@ -896,21 +894,21 @@ void          scAnemosInnerSanctumLightSymbol(void)
                 FIXED ringY = toFIXED(targetY);
 
                 scAnemosInnerSanctumSparkRing(ringX, ringY, palette, TRIG_TURN * 8 / 256);
-                syFieldScriptWait(10);
+                scFieldScriptWait(10);
                 scAnemosInnerSanctumSparkRing(ringX, ringY, palette, TRIG_TURN * 9 / 256);
-                syFieldScriptWait(10);
+                scFieldScriptWait(10);
                 scAnemosInnerSanctumSparkRing(ringX, ringY, palette, TRIG_TURN * 10 / 256);
             }
-            syFieldScriptWait(12);
-            syWait(16);
+            scFieldScriptWait(12);
+            sySynch(16);
             fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
             fdPaletteFadeInterpolate(1);
-            syWait(1);
+            sySynch(1);
             fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
             fdPaletteFadeInterpolate(32);
             fdScriptPlaySound(SE_FLASH);
             scAnemosInnerSanctumLightTorch(targetX, targetY, palette);
-            syFieldScriptWait(80);
+            scFieldScriptWait(80);
             if (syGameFlagGet(FLAG_ANEMOS_VENUS_TORCH_LIT)
                 && syGameFlagGet(FLAG_ANEMOS_MERCURY_TORCH_LIT)
                 && syGameFlagGet(FLAG_ANEMOS_MARS_TORCH_LIT)
@@ -920,18 +918,18 @@ void          scAnemosInnerSanctumLightSymbol(void)
                 fdScriptSetFlag(FLAG_ANEMOS_NORTH_DOOR_OPEN);
                 fdScriptPlaySound(SE_THUMP);
                 fdMapGridCopyMetatilesTo(52, 7, 33, 7, 1, 2);
-                syWait(5);
+                sySynch(5);
                 fdMapGridCopyMetatilesTo(54, 7, 33, 7, 1, 2);
                 fdMapGridSetMetatileHeight(toFIXED(536), toFIXED(136), 0, 0);
-                syWait(60);
+                sySynch(60);
             }
         }
 
         fdActorRelease(djinni);
         fdScriptSetFlag(FLAG_ON_SYMBOL);
-        syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+        scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
         fdCameraWaitForArrival();
-        syFieldScriptWait(60);
+        scFieldScriptWait(60);
         fdScriptEnd();
     }
 }
@@ -1044,12 +1042,12 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
             fdMapGridCopyMetatilesTo(50, 22, 33, 22, 1, 1);
             fdActorSetPos(ACTOR_SWITCHES_SWITCH_MARKER, 0, 0);
             fdScriptPlaySound(SE_BUTTON_PRESS);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdScriptPlaySound(SE_THUMP);
             fdMapGridCopyMetatilesTo(50, 20, 31, 20, 1, 2);
-            syFieldScriptWait(5);
+            scFieldScriptWait(5);
             fdMapGridCopyMetatilesTo(51, 20, 31, 20, 1, 2);
-            syFieldScriptWait(5);
+            scFieldScriptWait(5);
             fdMapGridSetMetatileHeight(toFIXED(496), toFIXED(336), 0, 0);
             syGameFlagSet(FLAG_ANEMOS_SWITCHES_SECOND_PILLAR_PLACED);
         }
@@ -1124,20 +1122,20 @@ void          scAnemosInnerSanctumPressRoundSwitch(void)
     if (all)
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
-        syFieldScriptWait(10);
+        scFieldScriptEndLastingPsynergy(0);
+        scFieldScriptWait(10);
         fdCameraSetSpeed(0.8);
         id = ACTOR_ELEVATOR_LIFT;
         if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST)
             id = ACTOR_ORIHALCON_CHEST_LIFT;
         fdCameraMoveToActorById(id, 1);
         fdCameraWaitForArrival();
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdScriptPlaySound(SE_LEMURIAN_SHIP_LIFT_FAST);
         fdActorSetAnimation(id, ARROW_PANEL_ANIMATION_UP);
         fdScriptSetFlag(FLAG_LIFT_READY);
         fdActorGet(id)->motionFlags = ACTOR_FLOATS;
-        syFieldScriptWait(80);
+        scFieldScriptWait(80);
         fdScriptEnd();
     }
 }
@@ -1150,17 +1148,17 @@ void scAnemosInnerSanctumRideLiftUp(void)
     ACTOR *lift;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST)
     {
         lift = fdActorGet(ACTOR_ORIHALCON_CHEST_LIFT);
-        syFieldScriptSetExitRequest(
+        scFieldScriptSetExitRequest(
             ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_SOUTHWEST);
     }
     else
     {
         lift = fdActorGet(ACTOR_ELEVATOR_LIFT);
-        syFieldScriptSetExitRequest(EXIT_UP_THE_LIFT);
+        scFieldScriptSetExitRequest(EXIT_UP_THE_LIFT);
     }
     {
         Sint32 x = (FIELD_METATILE(leader->x.fixed) << 4) + 8;
@@ -1169,7 +1167,7 @@ void scAnemosInnerSanctumRideLiftUp(void)
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, x, z);
     }
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 10);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     lift->motionFlags = 0;
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     lift->speedLimit   = toFIXED(2);
@@ -1180,7 +1178,7 @@ void scAnemosInnerSanctumRideLiftUp(void)
     fdSetActorSpritePriority(leader, 1);
     fdSetActorSpritePriority(lift, 1);
     scFieldActorSetMoveTargetFX(lift, lift->x.fixed, lift->y.fixed + toFIXED(128), lift->z.fixed);
-    syFieldScriptWait(80);
+    scFieldScriptWait(80);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -1197,7 +1195,7 @@ void scAnemosInnerSanctumSinkIntoSand(void)
 
     actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     behavior =
-        syFieldMapGridGetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD, actor->x.fixed, actor->z.fixed);
+        scFieldMapGridGetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD, actor->x.fixed, actor->z.fixed);
     if (behavior == METATILE_BEHAVIOR_SAND)
     {
         actor->layer = MAPGRID_LAYER_OVERHEAD;
@@ -1216,18 +1214,18 @@ void scAnemosInnerSanctumEndSand(void)
 void scAnemosInnerSanctumPressSwitch(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 536, 360);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(50, 22, 33, 22, 1, 1);
     fdActorSetPos(ACTOR_SWITCHES_SWITCH_MARKER, 0, 0);
     fdScriptPlaySound(SE_BUTTON_PRESS);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptPlaySound(SE_THUMP);
     fdMapGridCopyMetatilesTo(50, 20, 31, 20, 1, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdMapGridCopyMetatilesTo(51, 20, 31, 20, 1, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdScriptSetFlag(FLAG_SWITCH_PRESSED);
     fdScriptEnd();
 }
@@ -1240,19 +1238,19 @@ void scAnemosInnerSanctumStepOffSwitch(void)
 
     platform = fdActorGet(ACTOR_SWITCHES_SWITCH_MARKER);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     platform->x.fixed      = toFIXED(536);
     platform->z.fixed      = toFIXED(360);
     platform->groundHeight = -toFIXED(14);
     platform->y.fixed      = -toFIXED(14);
     fdMapGridCopyMetatilesTo(51, 22, 33, 22, 1, 1);
     fdScriptPlaySound(SE_BUTTON_PRESS);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptPlaySound(SE_THUMP);
     fdMapGridCopyMetatilesTo(50, 20, 31, 20, 1, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdMapGridCopyMetatilesTo(52, 20, 31, 20, 1, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdScriptClearFlag(FLAG_SWITCH_PRESSED);
     fdScriptEnd();
 }
@@ -1265,11 +1263,10 @@ Bool scCrackedTileStep();
     void name(void)                                                                                \
     {                                                                                              \
         Sint32 fell;                                                                               \
-                                                                                                   \
         fell = scCrackedTileStep();                                                                \
         if (fell != 0)                                                                             \
         {                                                                                          \
-            syFieldScriptSetExitRequest(exit);                                                     \
+            scFieldScriptSetExitRequest(exit);                                                     \
         }                                                                                          \
     }
 
@@ -1325,8 +1322,8 @@ void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
     }
     if (FIXEDtoINT(ahead[2]) > MIMIC_STONE_LINE_Z)
         return;
-    syFieldVectorAddPolarOffset(7, DEGtoANG(180) - leader->facing, ahead);
-    if (syFieldMapGridGetMetatileBehaviorAt(self->layer, ahead[0], ahead[2])
+    scFieldVectorAddPolarOffset(7, DEGtoANG(180) - leader->facing, ahead);
+    if (scFieldMapGridGetMetatileBehaviorAt(self->layer, ahead[0], ahead[2])
         == METATILE_BEHAVIOR_WALL)
         return;
     {
@@ -1334,7 +1331,7 @@ void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
 
         self->x.fixed = x;
         self->z.fixed = next[1];
-        behavior      = syFieldMapGridGetMetatileBehaviorAt(self->layer, x, next[1]);
+        behavior      = scFieldMapGridGetMetatileBehaviorAt(self->layer, x, next[1]);
     }
     if (behavior == CUE_MIMIC_STONE_BUTTON)
     {
@@ -1395,7 +1392,7 @@ void scAnemosInnerSanctumDropMimicStone(void)
     stone->acceleration = toFIXED(1);
     stone->speedLimit   = toFIXED(1);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scFieldActorSetMoveTargetFX(stone, pos[0], 0, pos[2]);
     mask         = fdActorCreateSilhouette(stone->x.fixed, 0, pos[2] + toFIXED(59), SPRITE_CRATE);
     mask->scaleX = toFIXED(3) / 2;
@@ -1444,20 +1441,20 @@ void scAnemosInnerSanctumOpenMimicStoneDoor(void)
         column = 53;
     }
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     target[0]           = (stone->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     target[2]           = (stone->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     stone->acceleration = toFIXED(1);
     stone->speedLimit   = toFIXED(1);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scFieldActorSetMoveTargetFX(stone, target[0], 0, target[2]);
     scFieldActorWaitForMove(stone);
     fdScriptPlaySound(SE_THUMP);
     fdMapGridCopyMetatilesTo(18, 4, column, 4, 1, 2);
-    syWait(5);
+    sySynch(5);
     fdMapGridCopyMetatilesTo(18, 7, column, 4, 1, 2);
-    syWait(5);
+    sySynch(5);
     fdMapGridSetMetatileHeight(FIELD_METATILE_ORIGIN(column), toFIXED(88), 0, 0);
     fdScriptEnd();
 }
@@ -1467,17 +1464,17 @@ void scAnemosInnerSanctumOpenMimicStoneDoor(void)
 void scAnemosInnerSanctumApproachCharonSlate(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
     fdPaletteFadeInterpolate(60);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     // "We inherited the power of the land to create a great darkness. If you crave this power,
     // attack this slate!"
     mnFieldMessageShowCentered((Sint32)MsgSummonInheritedEarthDarkness, 0, 6);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(60);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     fdScriptSetFlag(FLAG_ANEMOS_CHARON_SLATE_SPOKE);
     fdScriptEnd();
 }
@@ -1512,7 +1509,7 @@ void scAnemosInnerSanctumTeleportOut(void)
     fdTeleportPlaySparks();
     MainRoutineStateWork.teleportState = TELEPORT_ARRIVING;
     fdScriptSetDestination(SCENE_CONTIGO, CONTIGO_FROM_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scTeleportStopShimmer();
 }
 
@@ -1533,7 +1530,7 @@ UNUSED void scAnemosInnerSanctumEnterTheRoom(void)
     Sint32       i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     for (i = ACTOR_FIRST_PLACED; (Uint32)i < FIELD_TREASURE_ACTOR; i++)
     {
         ACTOR *actor = fdActorGet(i);
@@ -1557,8 +1554,8 @@ UNUSED void scAnemosInnerSanctumEnterTheRoom(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, -4);
-    syFieldScriptWait(6);
-    syFieldScriptSetExitRequest(state->stepCue);
+    scFieldScriptWait(6);
+    scFieldScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -1571,7 +1568,7 @@ void scAnemosInnerSanctumArriveOnElevatorLift(void)
     ACTOR *lift = fdActorGet(ACTOR_ELEVATOR_LIFT);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetAnimation(ACTOR_ELEVATOR_LIFT, ARROW_PANEL_ANIMATION_UP);
     lift->y.fixed = -toFIXED(64);
     fdActorSetPos(ACTOR_ELEVATOR_LIFT, 728, 120);
@@ -1592,7 +1589,7 @@ void scAnemosInnerSanctumArriveOnGuardianLift(void)
     ACTOR *lift = fdActorGet(ACTOR_GUARDIAN_LIFT);
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     lift->motionFlags                                       = 0;
     lift->y.fixed                                           = -toFIXED(64);
     fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed = -toFIXED(48);
@@ -1881,7 +1878,7 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "../field/field_effect_set_sprite_priority.c"
+#include "shared/field_effect_set_sprite_priority.c"
 
 // An effect's update: moves it by its velocity, grows it by its scale rates and spins its sprite.
 void scEffectMoveLocal(FIELD_OBJECT *object)
@@ -1994,16 +1991,11 @@ void          scFieldEffectSpawnLocal(Sint32                x,
 }
 
 #define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepth
-#include "../field/cracked_tile_mask.c"
-
-#include "shared/cracked_tile_find.h"
-
-#include "shared/leader_center_in_metatile.h"
-
-#include "shared/cracked_tile_crack.h"
-
-#include "shared/cracked_tile_fall.h"
-
+#include "shared/cracked_tile_mask.c"
+#include "shared/cracked_tile_find.c"
+#include "shared/leader_center_in_metatile.c"
+#include "shared/cracked_tile_crack.c"
+#include "shared/cracked_tile_fall.c"
 #include "../field/field_effect_advance_motion.c"
 
 #undef DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF
@@ -2018,10 +2010,10 @@ void scCrackedTileDropIn(void)
     EFFECT_OPTIONS options;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     leader->y.fixed            = toFIXED(130);
     leader->gravity            = toFIXED(1) / 2;
     leader->bounce             = 0;
@@ -2031,7 +2023,7 @@ void scCrackedTileDropIn(void)
     fdScriptWaitTransitionTicks();
     fdScriptPlaySound(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syFieldScriptWait(24);
+    scFieldScriptWait(24);
     options.palette     = SPRITE_COLOR_WHITE;
     options.update      = fdEffectAdvanceMotion;
     options.startScaleX = toFIXED(16) / 25;
@@ -2046,7 +2038,7 @@ void scCrackedTileDropIn(void)
         cosine       = syCos(angle);
         velocity[0]  = cosine;
         velocity[1]  = 0;
-        velocity[2]  = syMathSin(angle);
+        velocity[2]  = sySin(angle);
         velocity[0] += velocity[0] >> 1;
         velocity[0] += (syRandom() * (toFIXED(3) / 4) >> 16) - (toFIXED(3) / 8);
         velocity[2] += (syRandom() * (toFIXED(3) / 8) >> 16) - (toFIXED(3) / 16);
@@ -2066,20 +2058,19 @@ void scCrackedTileDropIn(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SIT);
     fdMapGridSetShake(5, 5, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     leader->gravity = toFIXED(1);
     leader->bounce  = toFIXED(1) / 4;
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     fdScriptEnd();
 }
 
 void syGameFlagSetByte(Sint32 flag, Sint32 value);
-#include "shared/cracked_tile_step.h"
-
-#include "shared/cracked_tile_place_landing.h"
+#include "shared/cracked_tile_step.c"
+#include "shared/cracked_tile_place_landing.c"
 
 extern Uint32               FieldEffectShortScript[];
 extern Uint32               FieldEffectMediumScript[];

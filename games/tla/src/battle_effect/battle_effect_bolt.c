@@ -1,14 +1,10 @@
 // Bolt, Flash Bolt and Blue Bolt: lightning strikes each target in turn. Part of battle_effect.c.
 
-#define BOLT_INTERVAL          8 // ticks between one target's bolt and the next's
-// The run of PARTICLES each target's sparks are thrown from.
-#define BOLT_SPARKS_PER_TARGET 128
-// The canvas line where the bolt ends and the sparks bounce.
-#define BOLT_GROUND_Y          104
-// The level the canvas flashes to as each bolt starts.
-#define BOLT_FLASH_LEVEL       16
-// The ticks a spark keeps each size as it burns out.
-#define BOLT_SPARK_SIZE_TICKS  16
+#define BOLT_INTERVAL          8   // ticks between one target's bolt and the next's
+#define BOLT_SPARKS_PER_TARGET 128 // The run of PARTICLES each target's sparks are thrown from
+#define BOLT_GROUND_Y          104 // The canvas line where the bolt ends and the sparks bounce
+#define BOLT_FLASH_LEVEL       16  // The level the canvas flashes to as each bolt starts
+#define BOLT_SPARK_SIZE_TICKS  16  // The ticks a spark keeps each size as it burns out
 
 // The second blitter, made anew for each glint with its random flip.
 #define BOLT_GLINT_BLITTER     (RamHeapSlots->ramCodePaired)
@@ -16,8 +12,7 @@
 // The columns of a BoltCounts row, one row a variant.
 enum
 {
-    // sparks thrown from each bolt's foot, at most the BOLT_SPARKS_PER_TARGET of its target's run
-    BOLT_SPARKS,
+    BOLT_SPARKS,       // sparks from each bolt's foot, at most BOLT_SPARKS_PER_TARGET per target
     BOLT_GLINTS,       // glints a tick around each target
     BOLT_GLINT_SPREAD, // how high and wide the glints spread, in pixels
     BOLT_STRIKES,      // bolts drawn over each other

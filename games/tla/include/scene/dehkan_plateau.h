@@ -101,8 +101,8 @@ extern Uint16 DehkanPlateauPoundCubeHolePictures[];
 // Functions and scripts other scenes keep a copy of.
 void          fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 void          fdActorDropAndWait(struct ACTOR *actor);
-void          syCrumblingPillarPrepare(Sint32 id);
-void          syCrumblingPillarPlace(Uint16 *list);
+void          scCrumblingPillarPrepare(Sint32 id);
+void          scCrumblingPillarPlace(Uint16 *list);
 void          scDustScatter(Sint32 spread);
 void          scDustBurst(void);
 void          fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);

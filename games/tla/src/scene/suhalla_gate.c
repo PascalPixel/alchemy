@@ -316,17 +316,17 @@ void scSuhallaGateRuffiansAmbushParty(void)
     Sint32             *owner;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgHaThatWas);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgHaThatWas);
     state = &MainRoutineStateWork;
     owner = &state->leaderActorId;
     fdActorWalkByAndWait(*owner, 0, -4);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorGetById(*owner)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(*owner, 0, 12);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(*owner, 0, 16);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetPos(ACTOR_WEST_RUFFIAN, 616, 912);
     fdActorWalkToAndWait(ACTOR_WEST_RUFFIAN, 600, 920);
     fdActorSetPos(ACTOR_EAST_RUFFIAN, 616, 912);
@@ -336,19 +336,19 @@ void scSuhallaGateRuffiansAmbushParty(void)
     fdActorSetPos(ACTOR_MIDDLE_RUFFIAN, 616, 912);
     fdActorWalkToAndWait(ACTOR_MIDDLE_RUFFIAN, 616, 920);
     fdActorRunRepeatedMotion(ACTOR_WEST_RUFFIAN, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Ha! That was a good idea, waiting here for 'em!"
-    syFieldScriptShowMessageThenWait(ACTOR_WEST_RUFFIAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_WEST_RUFFIAN, 0, 10);
     // "You two aren't going anywhere!"
-    syFieldScriptShowMessageThenWait(ACTOR_MIDDLE_RUFFIAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_MIDDLE_RUFFIAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_EAST_RUFFIAN, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Except with us, back to Master Iodem!"
-    syFieldScriptShowMessageThenWait(ACTOR_EAST_RUFFIAN, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EAST_RUFFIAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_WEST_RUFFIAN, ANIM_NOD);
     fdActorSetAnimation(ACTOR_MIDDLE_RUFFIAN, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_EAST_RUFFIAN, ANIM_NOD);
-    syFieldScriptSetAfterBattleDestination(SCENE_SUHALLA_GATE_AMBUSH,
+    scFieldScriptSetAfterBattleDestination(SCENE_SUHALLA_GATE_AMBUSH,
                                            ENTRANCE_AFTER_SUHALLA_GATE_BATTLE);
     fdScriptSetDefeatDestination(SCENE_VENUS_LIGHTHOUSE_ENTRANCE,
                                  VENUS_LIGHTHOUSE_ENTRANCE_AFTER_DEFEAT);

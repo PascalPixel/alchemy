@@ -21,7 +21,7 @@
 #include "field/field_mode.h"
 #include "scene/dehkan_plateau.h"
 #include "scene/scene.h"
-#include "shared/tundaria_tower.h"
+#include "scene/tundaria_tower.h"
 #include "game/game.h"
 #include "graphics/glyph.h"
 #include "field/actor_script.h"
@@ -311,29 +311,20 @@ extern ACTOR *DehkanPlateauPoundCubeWork;
 void          scDehkanPlateauLeaveLowerPath(void);
 void          scDehkanPlateauForgetFall(void);
 
-#include "shared/crumbling_pillar.h"
-
-#include "../field/field_effect_advance_motion_priority.c"
-
-#include "shared/dust.h"
-
-#include "shared/actor_set_metatile_shape.h"
-
-#include "shared/leader_set_metatile_shape.h"
-
-#include "shared/pillar_raise.h"
-
-#include "shared/pillar_lower_held_metatiles.h"
-
-#include "shared/held_actor_raise_metatile.h"
-
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/crumbling_pillar.c"
+#include "shared/field_effect_advance_motion_priority.c"
+#include "shared/dust.c"
+#include "shared/actor_set_metatile_shape.c"
+#include "shared/leader_set_metatile_shape.c"
+#include "shared/pillar_raise.c"
+#include "shared/pillar_lower_held_metatiles.c"
+#include "shared/held_actor_raise_metatile.c"
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 #undef EFFECT_SET_SCRIPT
 
@@ -579,7 +570,7 @@ void scDehkanPlateauPoundCannonStake(Sint32 mode, Sint32 frame)
     fdPoundSinkTarget(DehkanPlateauCannonStakes, mode, frame);
 }
 
-#include "shared/actor_drop_and_wait.h"
+#include "shared/actor_drop_and_wait.c"
 
 // Moved or pushed to the gap's edge in the first stretch, the stone pillar drops into the gap and
 // stays there, bridging it (FLAG_FULL_METAL_VEST_CHEST_PILLAR_IN_GAP).
@@ -726,7 +717,6 @@ void scDehkanPlateauForgetFall(void)
         const Uint16 *metatile = &cracks[0][CRACK_STARTS_CRACKED];                                 \
         Sint32        flag     = FLAG_CRACK_OPENED_FIRST;                                          \
         Uint32        i;                                                                           \
-                                                                                                   \
         for (i = 0; i < count; i++)                                                                \
         {                                                                                          \
             if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)                                      \
@@ -735,7 +725,6 @@ void scDehkanPlateauForgetFall(void)
                 {                                                                                  \
                     Sint32 x;                                                                      \
                     Sint32 y;                                                                      \
-                                                                                                   \
                     metatile = &cracks[i][CRACK_X];                                                \
                     x        = *metatile++;                                                        \
                     y        = *metatile++;                                                        \
@@ -1080,7 +1069,7 @@ void scDehkanPlateauForgetCrackOnLeaving(void)
     }
 }
 
-#include "shared/actor_hide.h"
+#include "shared/actor_hide.c"
 
 // Back from a battle or a menu, stops drawing the room's unseen blocks again unless they were
 // shown; otherwise notes them shown.
@@ -1404,7 +1393,7 @@ void scDehkanPlateauSinkPoundedStake(void)
 void scDehkanPlateauCannonCastsPound(void)
 {
     fdPsynergyLoadResources(ABILITY_POUND, 1);
-    syFieldSetTickEvent(scDehkanPlateauSinkPoundedStake, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scDehkanPlateauSinkPoundedStake, EVENT_PASS_TICK);
     fdPsynergySetupActorPair(ACTOR_TIGHTROPES_CANNON, ACTOR_TIGHTROPES_STAKE);
     fdPsynergyStartCast();
     fdPsynergyRunHandler(1);
@@ -1605,7 +1594,7 @@ void scDehkanPlateauPoundLeaderThrough(void)
 void scDehkanPlateauCannonCastsPoundOnLeader(void)
 {
     fdPsynergyLoadResources(ABILITY_POUND, 1);
-    syFieldSetTickEvent(scDehkanPlateauPoundLeaderThrough, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scDehkanPlateauPoundLeaderThrough, EVENT_PASS_TICK);
     fdPsynergySetupActorPair(ACTOR_POUND_CUBE_CANNON, MainRoutineStateWork.leaderActorId);
     fdPsynergyStartCast();
     fdPsynergyRunHandler(1);
@@ -1815,7 +1804,7 @@ void scDehkanPlateauKeepPriorityWithLeader(void)
 // unseen blocks, and the chest's event.
 void scDehkanPlateauInitFullMetalVestChest(void)
 {
-    syCrumblingPillarPlace(DehkanPlateauFullMetalVestChestCrumblingPillars);
+    scCrumblingPillarPlace(DehkanPlateauFullMetalVestChestCrumblingPillars);
     fdActorSetSpritePriority(ACTOR_FULL_METAL_VEST_CHEST_FIRST_CRUMBLING_PILLAR, 3);
     scPillarPlace(DehkanPlateauFullMetalVestChestStakes);
     fdActorDisableById(ACTOR_FULL_METAL_VEST_CHEST_PILLAR);
@@ -1971,7 +1960,7 @@ void scDehkanPlateauInitTightropes(void)
         syGameFlagSet(FLAG_PILLAR_CRACKED(3));
         fdActorSetPos(ACTOR_TIGHTROPES_CANNON, 0, 0);
     }
-    syCrumblingPillarPlace(DehkanPlateauTightropesCrumblingPillars);
+    scCrumblingPillarPlace(DehkanPlateauTightropesCrumblingPillars);
     scDehkanPlateauSetTightropesStandingPillarMetatiles();
     scDehkanPlateauHideTightropesBlocks();
     // The second unseen block, at (408, 72), stands on a metatile 32 pixels high beside the path;
@@ -1998,7 +1987,6 @@ extern Uint16 DehkanPlateauFallLandingMetatiles[];
     void name(void)                                                                                \
     {                                                                                              \
         Sint32 flag = FLAG_FELL_THROUGH_FIRST;                                                     \
-                                                                                                   \
         while (1)                                                                                  \
         {                                                                                          \
             if (syGameFlagGet(flag))                                                               \
@@ -2007,7 +1995,6 @@ extern Uint16 DehkanPlateauFallLandingMetatiles[];
                 Uint16 *entry = &DehkanPlateauFallLandingMetatiles[fall * 4];                      \
                 Sint32  y;                                                                         \
                 Sint32  x;                                                                         \
-                                                                                                   \
                 x = *entry++;                                                                      \
                 y = *entry++;                                                                      \
                 fdMapGridCopyMetatilesTo(sourceX, sourceZ, x, y, 1, 1);                            \
@@ -2226,7 +2213,7 @@ void scDehkanPlateauInitCannon(void)
     if (syGameFlagGet(FLAG_DJINNI(DJINNI_CANNON)) != 0)
         syGameFlagSet(FLAG_CANNON_MET);
     scPillarPlace(DehkanPlateauCannonStakes);
-    syCrumblingPillarPlace(DehkanPlateauCannonCrumblingPillar);
+    scCrumblingPillarPlace(DehkanPlateauCannonCrumblingPillar);
     if (syGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED) == 0)
     {
         scDehkanPlateauEnterLowerPath();

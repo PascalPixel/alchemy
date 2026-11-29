@@ -16,15 +16,16 @@
 // argument.
 typedef enum CANVAS_TRANSFER_MODE
 {
-    CANVAS_COPY, // copy as drawn
-    // copy, then fill the canvas with transferValue (0 clears it)
+    // Copy as drawn.
+    CANVAS_COPY,
+    // Copy, then fill the canvas with transferValue (0 clears it).
     CANVAS_COPY_AND_CLEAR,
-    // copy, keeping half of each pixel's level for the next tick when transferValue is
-    // CANVAS_FADE_HALF, and three quarters for any other value
+    // Copy, keeping half of each pixel's level for the next tick when transferValue is
+    // CANVAS_FADE_HALF, and three quarters for any other value.
     CANVAS_COPY_AND_FADE,
-    // copy, then lower each level by a byte of transferValue, stopping at 0
+    // Copy, then lower each level by a byte of transferValue, stopping at 0.
     CANVAS_COPY_AND_DARKEN,
-    // copy, then raise each level by a byte of transferValue
+    // Copy, then raise each level by a byte of transferValue.
     CANVAS_COPY_AND_BRIGHTEN
 } CANVAS_TRANSFER_MODE;
 
@@ -41,8 +42,10 @@ typedef enum CANVAS_FADE_SHARE
 typedef struct BATTLE_EFFECT_STATE
 {
     PARTICLE            particles[64];
-    Uint8               sheet[27008];   // the effect's decoded pictures, at fixed offsets
-    Sint32              bg2xLines[160]; // BG2X for each scanline, for an HBlank DMA
+    // The effect's decoded pictures, at fixed offsets.
+    Uint8               sheet[27008];
+    // BG2X for each scanline, for an HBlank DMA.
+    Sint32              bg2xLines[160];
     // The rest of the pictures' storage, which no code names.
     Uint8               imageTail[832];
     // The backdrop's 160 colours, one a line, that btEffectArmPaletteHBlankDMA streams into colour
@@ -53,22 +56,33 @@ typedef struct BATTLE_EFFECT_STATE
     // The transfer mode's argument: the fill value, the share kept (an enum CANVAS_FADE_SHARE) or
     // the darken or brighten amount.
     Sint32              transferValue;
-    Sint32              unused;         // never read or written in either game
-    Sint32              frame;          // tick counter some effects keep, from 0
-    Sint32              scrollTimer;    // ticks since the last interval scroll step
-    Sint32              scrollInterval; // ticks between interval scroll steps
-    Sint32              scrollStepX;    // added to BG1 or BG2 x at each step
-    Sint32              scrollStepY;    // added to BG1 or BG2 y at each step
-    Sint32              savedBg1X;      // BG1 scroll restored when a shake ends
-    Sint32              savedBg1Y;      // BG1 scroll restored when a shake ends
-    Sint32              shakeFrame;     // shake ticks left; CameraApplyShake counts down
-    Sint32              cameraDelta;    // camera yaw turned per effect tick
+    // Never read or written in either game.
+    Sint32              unused;
+    // Tick counter some effects keep, from 0.
+    Sint32              frame;
+    // Ticks since the last interval scroll step.
+    Sint32              scrollTimer;
+    // Ticks between interval scroll steps.
+    Sint32              scrollInterval;
+    // Added to BG1 or BG2 x at each step.
+    Sint32              scrollStepX;
+    // Added to BG1 or BG2 y at each step.
+    Sint32              scrollStepY;
+    // BG1 scroll restored when a shake ends.
+    Sint32              savedBg1X;
+    // BG1 scroll restored when a shake ends.
+    Sint32              savedBg1Y;
+    // Shake ticks left; CameraApplyShake counts down.
+    Sint32              shakeFrame;
+    // Camera yaw turned per effect tick.
+    Sint32              cameraDelta;
     // The effect sets 1 after a tick; btCameraApplyPhasedDelta then turns the whole cameraDelta and
     // sets 0, else turns half and toggles 0 and 2.
     Sint32              cameraPhase;
-    Sint32              fadeFrame; // backdrop fade ticks left
-    // (btEffectDarkenBackgroundStep)
-    Sint32              fadeStep; // steps the backdrop has darkened so far
+    // Backdrop fade ticks left (btEffectDarkenBackgroundStep).
+    Sint32              fadeFrame;
+    // Steps the backdrop has darkened so far.
+    Sint32              fadeStep;
     // Window, display and blend registers, which btEffectApplyWindowBlendRegisters writes all at
     // once.
     Uint16              win0h;
@@ -80,7 +94,8 @@ typedef struct BATTLE_EFFECT_STATE
     Uint16              dispcnt;
     Uint16              bldcnt;
     Uint16              bldalpha;
-    Uint16              padding; // aligns bg2x
+    // Aligns bg2x.
+    Uint16              padding;
     // BG2's reference point, written to BG2X and BG2Y by btEffectApplyBg2Reference and
     // btDisplayApplyBg2Affine. Volatile, as the scale below.
     volatile Sint32     bg2x;
@@ -89,7 +104,8 @@ typedef struct BATTLE_EFFECT_STATE
     // btDisplayApplyBg2Affine copies them out from the VBlank handler (EVENT_PASS_VBLANK).
     volatile Uint16     bg2pa;
     volatile Uint16     bg2pd;
-    void               *sprites[64]; // the effect's sprites
+    // The effect's sprites.
+    void               *sprites[64];
     // Each target's flash timer in ticks, for args->targets[n]: set by btEffectTintBattler, counted
     // down by btEffectCountDownBattlerTints.
     Uint8               actorTimers[8];
@@ -99,9 +115,10 @@ typedef struct BATTLE_EFFECT_STATE
     // 1 once the effect has drawn a tick; the canvas transfer callback copies the canvas and clears
     // it.
     Sint32              transferPending;
-    // one draft sets 1 for a tick range; no reader found
+    // One draft sets 1 for a tick range; no reader found.
     Sint32              stampPending;
-    BATTLE_EFFECT_PARM *args; // the command being run
+    // The command being run.
+    BATTLE_EFFECT_PARM *args;
 } BATTLE_EFFECT_STATE;
 
 STATIC_ASSERT(offsetof(BATTLE_EFFECT_STATE, sheet) == 1792);

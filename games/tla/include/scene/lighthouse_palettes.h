@@ -2,7 +2,7 @@
 #define ALCHEMY_LIGHTHOUSE_PALETTES_H
 
 // How the Jupiter Lighthouse rooms, and one Mars Lighthouse room that keeps a copy, load their
-// cycling palette (shared/jupiter_lighthouse_load_palettes.h).
+// cycling palette (shared/jupiter_lighthouse_load_palettes.c).
 
 #include "types.h"
 

@@ -12,7 +12,7 @@
 // to a byte, so that it can set one pixel at a time.
 typedef struct SCREEN_TRANSITION_DISSOLVE_STATE
 {
-    // as SCREEN_TRANSITION_STATE's; the dissolve leaves them
+    // As SCREEN_TRANSITION_STATE's; the dissolve leaves them.
     Uint16 pages[2][322];
     // SCREEN_TRANSITION_STATE's solidTile and mode: the dissolve sets two more of the tile's pixels
     // each tick and copies the tile to BG character block 0.
@@ -29,10 +29,14 @@ typedef struct SCREEN_TRANSITION_DISSOLVE_STATE
     // SCREEN_TRANSITION_STATE's page: the dissolve flips it each tick, though nothing reads it
     // while the dissolve runs.
     Uint8  page;
-    Sint8  start;    // the value's first step
-    Sint8  end;      // the value's last step
-    Sint8  duration; // ticks; 0 when the value is not moving
-    Sint8  step;     // ticks
+    // The value's first step.
+    Sint8  start;
+    // The value's last step.
+    Sint8  end;
+    // Ticks; 0 when the value is not moving.
+    Sint8  duration;
+    // Ticks.
+    Sint8  step;
 } SCREEN_TRANSITION_DISSOLVE_STATE;
 
 // The screen transition state: two pages of window edges for every line, the dissolve's solid tile,
@@ -44,23 +48,30 @@ typedef struct SCREEN_TRANSITION_STATE
     Uint16 pages[2][322];
     // The dissolve's solid tile, one 8 by 8 tile of 4-bit pixels.
     Uint32 solidTile[8];
-    Uint16 mode; // the window transition's shape
+    // The window transition's shape.
+    Uint16 mode;
     // The progress, moved from start to end over duration ticks.
     Uint16 value;
     // 16.16 fixed-point pixels: the centre of the ellipse around a point, set by the Reveal effect.
     FIXED  centerX;
-    FIXED  centerY; // as centerX: the target's z less its y
+    // As centerX: the target's z less its y.
+    FIXED  centerY;
     // WININ for the inside of the shape: both windows show every layer.
     Sint16 insideLayers;
     // WINOUT for the outside: BG0 alone, with the sprite window's layers kept. A mode that inverts
     // its shape writes the two the other way round.
     Sint16 outsideLayers;
     Uint8  unused;
-    Uint8  page;     // the pages entry the HBlank DMA copies from
-    Sint8  start;    // the value's first step
-    Sint8  end;      // the value's last step
-    Sint8  duration; // ticks; 0 when the value is not moving
-    Sint8  step;     // ticks
+    // The pages entry the HBlank DMA copies from.
+    Uint8  page;
+    // The value's first step.
+    Sint8  start;
+    // The value's last step.
+    Sint8  end;
+    // Ticks; 0 when the value is not moving.
+    Sint8  duration;
+    // Ticks.
+    Sint8  step;
     // The mode taken when the value reaches its end; 0 ends the transition.
     Sint8  nextMode;
     // Set by the fade out to the centre line (fdScreenTransitionFinish); while it is set the icon

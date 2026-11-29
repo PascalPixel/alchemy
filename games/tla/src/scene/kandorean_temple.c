@@ -1,6 +1,6 @@
 // The Kandorean Temple of Master Poi, south-west of Daila, in nine rooms that share this overlay
 // (SceneIdKandoreanTempleLifts to SceneIdKandoreanTemplePoi).
-//
+
 // Its gate is shut for the meditation (scKandoreanTempleStartGate): Kraden spots a suspicious wall,
 // and Whirlwind on the bush in the courtyard's north west corner opens a hidden way in through a
 // cave of shallow water (scKandoreanTempleFindTheHiddenPassage). Inside, Poi tests three students
@@ -16,7 +16,6 @@
 // the temple's door in the courtyard opens as Felix walks up to it
 // (scKandoreanTempleOpenTheTempleDoor).
 
-#include "scene/script_layer.h"
 #include "item_ids.h"
 #include "macros.h"
 #include "field/actor_script.h"
@@ -29,13 +28,12 @@
 #include "field/call.h"
 #include "text/msg_ids.h"
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // The lift room's actors (SceneIdKandoreanTempleLifts), numbering the rows of
 // KandoreanTempleLiftRoomPlacements.
@@ -880,7 +878,6 @@ void scKandoreanTempleCastLash(void)
     void name(void)                                                                                \
     {                                                                                              \
         Sint32 pos[3];                                                                             \
-                                                                                                   \
         if (blowing != 0 && TickCount % period == 0)                                               \
         {                                                                                          \
             SET_VECTOR(pos, x, 0, z);                                                              \
@@ -1097,7 +1094,6 @@ typedef enum VENT_TICK
         Sint32  raised;                                                                            \
         Sint32  last;                                                                              \
         Sint32  t;                                                                                 \
-                                                                                                   \
         t = *timer;                                                                                \
         if (t < VENT_BLOW)                                                                         \
         {                                                                                          \
@@ -1239,7 +1235,6 @@ typedef enum VENT_TICK
             else                                                                                   \
             {                                                                                      \
                 Sint32 none = isBlocked();                                                         \
-                                                                                                   \
                 if (none != 0)                                                                     \
                     return;                                                                        \
                 *timer += syRandomBelow(128);                                                      \
@@ -1322,7 +1317,6 @@ typedef enum LIFT_TICK
         ACTOR  *lift  = fdActorGetById(liftId);                                                    \
         ACTOR  *base  = fdActorGetById(columnId);                                                  \
         Sint32 *timer = &timerVar;                                                                 \
-                                                                                                   \
         if (*timer == LIFT_RISE)                                                                   \
         {                                                                                          \
             fdQueueMusic(SE_WAVE);                                                                 \
@@ -1354,7 +1348,6 @@ typedef enum LIFT_TICK
         else if (*timer < LIFT_SINK)                                                               \
         {                                                                                          \
             Uint16 *phase  = &phaseVar;                                                            \
-                                                                                                   \
             lift->y.fixed += sySin(*phase) >> 1;                                                   \
             *phase        += TRIG_TURN / 16;                                                       \
             if (*timer == LIFT_WALL_OFF)                                                           \
@@ -1892,7 +1885,7 @@ void scKandoreanTempleReceiveLash(void)
     FIELD_SPR *sprite;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraGetActor()->motionFlags = 0;
     ((void (*)())fdActorFaceDirectionById)(ACTOR_POI, FACING_EAST);
     fdScriptSetMessageId((Sint32)&MsgKandoreanTempleSecretOfLash);
@@ -2015,27 +2008,27 @@ void scKandoreanTempleFightChestbeaters(void)
 // others one metatile each, (15, 16), (14, 18), (20, 18) and (27, 15).
 void scKandoreanTempleCycloneFirstClump(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(76, 0, 2, 2, 73, 14, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(76, 0, 2, 2, 73, 14, 1);
 }
 
 void scKandoreanTempleCycloneSecondClump(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 75, 16, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 75, 16, 1);
 }
 
 void scKandoreanTempleCycloneThirdClump(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 74, 18, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 74, 18, 1);
 }
 
 void scKandoreanTempleCycloneFourthClump(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 80, 18, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 80, 18, 1);
 }
 
 void scKandoreanTempleCycloneFifthClump(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 87, 15, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(76, 0, 1, 1, 87, 15, 1);
 }
 
 // Sets up the room being entered.
@@ -2380,7 +2373,6 @@ void scKandoreanTempleLandFromAbove(void)
         Sint16 i;                                                                                  \
         Uint16 next;                                                                               \
         Sint32 limit;                                                                              \
-                                                                                                   \
         fdScriptStart();                                                                           \
         fdScriptEndLastingPsynergy(0);                                                             \
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);                                  \
@@ -2416,8 +2408,7 @@ void scKandoreanTempleLandFromAbove(void)
         fdScriptStartScreenTransition();                                                           \
         fdScriptWaitTransitionTicks();                                                             \
         fdScriptWait(10);                                                                          \
-        SINK_COVER(top, upper, middle, lower, foot)                                                \
-        blowingVar = 0;                                                                            \
+        SINK_COVER(top, upper, middle, lower, foot) blowingVar = 0;                                \
         syGameFlagClear(blowingFlag);                                                              \
         sySoundPlay(SOUND_FADE_OUT_ACTION_SE);                                                     \
         fdActorSetPos(top, 0, 0);                                                                  \
@@ -2557,7 +2548,6 @@ void scKandoreanTempleSinkIntoTheSteam(void)
         ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);                        \
         ACTOR *first  = fdActorGetById(liftId);                                                    \
         ACTOR *second = fdActorGetById(columnId);                                                  \
-                                                                                                   \
         fdScriptStart();                                                                           \
         fdScriptEndLastingPsynergy(0);                                                             \
         fdQueueMusic(SE_WAVE);                                                                     \
@@ -2578,7 +2568,6 @@ void scKandoreanTempleSinkIntoTheSteam(void)
         {                                                                                          \
             Uint8 *flags = &second->priorityFlags;                                                 \
             Sint32 c     = ACTOR_PRIORITY_UNDERFOOT | *flags;                                      \
-                                                                                                   \
             *flags       = c;                                                                      \
         }                                                                                          \
         second->scaleY = toFIXED(1) / 64;                                                          \

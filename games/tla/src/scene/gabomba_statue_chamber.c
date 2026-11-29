@@ -1073,12 +1073,12 @@ void          scGabombaStatueChamberAkafubuOffersToHelp(void)
 {
     HEAP_SLOTS *heap;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syWait(1);
+    sySynch(1);
     scGabombaStatueChamberUnrollTongue();
     fdMapGridCenterOnFollowedPoint();
-    syWait(1);
+    sySynch(1);
     fdActorSetPosAndFacing(
         MainRoutineStateWork.leaderActorId, toFIXED(360), toFIXED(216), FACING_NORTHEAST);
     fdActorSetPosAndFacing(ACTOR_PIERS, toFIXED(376), toFIXED(216), FACING_NORTHEAST);
@@ -1087,11 +1087,11 @@ void          scGabombaStatueChamberAkafubuOffersToHelp(void)
     fdActorSetPosAndFacing(ACTOR_SHEBA, toFIXED(424), toFIXED(200), FACING_WEST);
     fdActorSetPosAndFacing(ACTOR_AKAFUBU, toFIXED(392), toFIXED(200), FACING_NORTH_NORTHWEST);
     heap = RamHeapSlots;
-    syWait(1);
+    sySynch(1);
     ((FIELD_STATE *)heap->fieldState)->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_AKAFUBU, FACING_NORTH_NORTHEAST, 20);
     fdActorFaceDirectionAndWait(ACTOR_AKAFUBU, FACING_SOUTH_SOUTHWEST);
     fdActorShowEmoteById(ACTOR_AKAFUBU, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 40);
@@ -1103,21 +1103,21 @@ void          scGabombaStatueChamberAkafubuOffersToHelp(void)
     fdActorWalkToAndWait(ACTOR_AKAFUBU, 392, 168);
     fdScriptPlaySound(SE_HIDDEN_PASSAGE_OPEN);
     scGabombaStatueChamberShowDragonsEye();
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdScriptPlaySound(SE_PUSH);
     fdActorGetById(ACTOR_SEATED_IDOL)->motionFlags = 0;
     scGabombaStatueChamberUncoverPassage();
     fdActorSetSpeed(ACTOR_SEATED_IDOL, 0.4);
     fdActorMoveToAndWait(ACTOR_SEATED_IDOL, 424, 152);
     fdActorFaceDirectionAndWait(ACTOR_AKAFUBU, FACING_SOUTH_SOUTHWEST);
-    syFieldScriptSetMessageId((Sint32)MsgIMightBe);
+    scFieldScriptSetMessageId((Sint32)MsgIMightBe);
     // "I might be able to retrieve the orb."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_AKAFUBU, 0);
     fdActorSetAnimationAndWait(ACTOR_AKAFUBU, ANIM_NOD);
     fdActorWalkToAndWait(ACTOR_AKAFUBU, 392, 140);
-    syWait(1);
+    sySynch(1);
     fdActorSetPos(ACTOR_AKAFUBU, 0, 0);
-    syWait(1);
+    sySynch(1);
     fdActorShowEmoteById(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     // "Do you think Akafubu will really return the orb to us?" Yes: "Maybe we had him all wrong..."
@@ -1141,7 +1141,7 @@ void          scGabombaStatueChamberAkafubuOffersToHelp(void)
     }
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     fdActorSetAttachedEffect(ACTOR_SHEBA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "I thought Akafubu was an evil man, but I guess we were wrong..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_SHEBA, 0);
     fdActorFaceDirectionAndWait(ACTOR_KRADEN, FACING_EAST);

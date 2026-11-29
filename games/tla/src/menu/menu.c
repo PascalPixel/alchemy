@@ -16,3 +16,4 @@
 #include "menu_djinn.c"
 #include "menu_djinn_preview.c"
 #include "menu_icons.c"
+#include "menu_djinn_figures.c"

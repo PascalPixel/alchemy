@@ -15,7 +15,7 @@
 #include "field/field_mode.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
-#include "shared/trial_road.h"
+#include "scene/trial_road.h"
 #include "game/game.h"
 #include "field/call.h"
 #include "field/actor_script.h"
@@ -44,23 +44,17 @@ void                fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);
 
 void                fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
-#include "shared/crumbling_pillar.h"
-
-#include "../field/field_effect_advance_motion_priority.c"
-
-#include "shared/dust.h"
-
-#include "shared/actor_set_metatile_shape.h"
-
-#include "shared/leader_set_metatile_shape.h"
-
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/crumbling_pillar.c"
+#include "shared/field_effect_advance_motion_priority.c"
+#include "shared/dust.c"
+#include "shared/actor_set_metatile_shape.c"
+#include "shared/leader_set_metatile_shape.c"
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
@@ -124,8 +118,7 @@ enum
 // How far a standing stake's top rises over the ground under it, in height steps of 8 pixels.
 #define STAKE_HEIGHT_STEPS        4
 
-#include "../field/map_metatile_get.c"
-
+#include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
 // The dried bed of the green pool, copied over it from elsewhere on the map: first where Felix can
@@ -254,7 +247,7 @@ void scIzumoRuinsFreezePuddle(void)
     ACTOR       *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdFlagBlockApplyFlags(IzumoRuinsPuddles);
     actor                 = state->movedBlock;
     actor->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
@@ -310,7 +303,7 @@ void scIzumoRuinsStartMovingPillar(void)
 void scIzumoRuinsFinishMovingPillar(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorPlaceMovedBlock();
     if (MainRoutineStateWork.next == SCENE_IZUMO_RUINS_SECOND_ROOM)
         scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD,
@@ -370,7 +363,7 @@ Sint32 scInit(void)
         {
             scIzumoRuinsShowThePoolDried();
             fdMapGridCenterOnFollowedPoint();
-            syWait(1);
+            sySynch(1);
             if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
             {
                 actor  = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -378,7 +371,7 @@ Sint32 scInit(void)
                     actor->layer, actor->x.fixed, actor->z.fixed - actor->y.fixed);
                 actor->groundHeight = height;
                 actor->y.fixed      = height;
-                syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
+                scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
             }
         }
     }

@@ -30,7 +30,7 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
 void mnShopRepairItem(Sint32 unitId, Sint32 slot)
 {
     SHOP_STATE      *shop     = RamHeapSlots->menuState;
-    UNIT            *unit     = syUnitGet(unitId);
+    UNIT            *unit     = gmUnitGet(unitId);
     Sint32           itemId   = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
     ITEM_DEFINITION *item     = gmItemGetDirectStub(itemId);
     Sint32           equipped = gmInventoryFindEquippedStub(unitId, item->type);

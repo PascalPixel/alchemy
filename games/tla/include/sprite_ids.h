@@ -359,7 +359,8 @@ typedef enum SPR_ID
     SPRITE_FLAME_PILLAR,
     SPRITE_LADY_STATUE,
     SPRITE_UNSEEN_BLOCK,
-    SPRITE_SALAMANDER, // Obaba's small red salamander
+    // Obaba's small red salamander.
+    SPRITE_SALAMANDER,
     SPRITE_ANGEL_STATUE = 339,
     SPRITE_ARCHER_STATUE,
     SPRITE_WHITE_WINGS,
@@ -417,7 +418,8 @@ typedef enum SPR_ID
     SPRITE_MOAI_WATER,
     SPRITE_TWISTER_ROCK,
     SPRITE_WATER_DROP_LARGE,
-    SPRITE_GREAT_FIRE, // the great fire before Magma Rock's way in
+    // The great fire before Magma Rock's way in.
+    SPRITE_GREAT_FIRE,
     SPRITE_ALTAR = 385,
     SPRITE_LIT_CANDLESTICK,
     SPRITE_CANDLESTICK,
@@ -438,7 +440,8 @@ typedef enum SPR_ID
     SPRITE_BARREL,
     SPRITE_PENGUIN,
     SPRITE_PENGUIN_WITH_BOW,
-    SPRITE_FISH, // a small fish swimming, and curling
+    // A small fish swimming, and curling.
+    SPRITE_FISH,
     SPRITE_ICY_SEA_ROCK = 402,
     SPRITE_FLAME_PUFF,
     SPRITE_BURST_PILLAR,
@@ -518,7 +521,8 @@ typedef enum SPR_ID
     SPRITE_WORLD_MAP_GAIA_ROCK,
     SPRITE_WORLD_MAP_MAGMA_ROCK,
     SPRITE_FLOWER_VASE,
-    SPRITE_WHITE_ROCK, // a pale round rock
+    // A pale round rock.
+    SPRITE_WHITE_ROCK,
     SPRITE_WORLD_MAP_TAOPO_SWAMP = 468,
     SPRITE_WORLD_MAP_ANKOHL_RUINS,
     SPRITE_WORLD_MAP_SHRINE_OF_THE_SEA_GOD,
@@ -794,7 +798,8 @@ typedef enum STUMP_ANIMATION
 {
     // Sinks until only its cut top shows, level with the ground or the water.
     STUMP_ANIMATION_SINK   = 2,
-    STUMP_ANIMATION_SPLASH = 3 // drops into water with a splash
+    // Drops into water with a splash.
+    STUMP_ANIMATION_SPLASH = 3
 } STUMP_ANIMATION;
 
 // The animations of SPRITE_FLOATING_LOG_WEST_EAST and SPRITE_FLOATING_LOG_NORTH_SOUTH
@@ -802,7 +807,8 @@ typedef enum STUMP_ANIMATION
 // Islet Cave.
 typedef enum FLOATING_LOG_ANIMATION
 {
-    FLOATING_LOG_ANIMATION_FLOAT              = 1, // bobbing on the water
+    // Bobbing on the water.
+    FLOATING_LOG_ANIMATION_FLOAT              = 1,
     // A dip under the leader's step, then FLOATING_LOG_ANIMATION_FLOAT.
     FLOATING_LOG_ANIMATION_SETTLE             = 2,
     // Rolling over as it rides east or south.
@@ -827,12 +833,9 @@ typedef enum MOVE_HAND_ANIMATION
     MOVE_HAND_ANIMATION_OPEN   = 1, // open, its fingers spread, tilted
     MOVE_HAND_ANIMATION_PALM   = 2, // open, its palm flat toward the viewer
     MOVE_HAND_ANIMATION_GRIP   = 3, // its fingers bent as if gripping
-    // MOVE_HAND_ANIMATION_OPEN and MOVE_HAND_ANIMATION_GRIP in turn, as it strains against what it
-    // pushes.
-    MOVE_HAND_ANIMATION_FLEX   = 4,
+    MOVE_HAND_ANIMATION_FLEX   = 4, // OPEN and GRIP in turn, straining against what it pushes
     MOVE_HAND_ANIMATION_FIST   = 5,
-    // Open, gripping, then a fist held, in turn: the hand clenching.
-    MOVE_HAND_ANIMATION_CLENCH = 6
+    MOVE_HAND_ANIMATION_CLENCH = 6  // open, gripping, then a fist held, in turn: the hand clenching
 } MOVE_HAND_ANIMATION;
 
 #endif

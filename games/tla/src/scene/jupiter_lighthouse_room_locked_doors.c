@@ -17,7 +17,7 @@
 #include "item_ids.h"
 #include "field/field_mode.h"
 #include "game/game.h"
-#include "system/field_effect.h"
+#include "field/field_effect.h"
 #include "field/script_inline.h"
 #include "macros.h"
 #include "scene/scene.h"
@@ -47,10 +47,8 @@ typedef enum JUPITER_LIGHTHOUSE_ROOM_LOCKED_DOORS_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_RED_DOOR            = 20, // metatile (10, 20)
     METATILE_BEHAVIOR_BLUE_DOOR           = 21, // metatile (40, 20)
-    // The teleporter pads in front of the red and the blue door, metatiles (9,
-    // 22) and (41, 22).
-    METATILE_BEHAVIOR_RED_DOOR_TELEPORTER = 40,
-    METATILE_BEHAVIOR_BLUE_DOOR_TELEPORTER
+    METATILE_BEHAVIOR_RED_DOOR_TELEPORTER = 40, // pad in front of the red door, metatile (9, 22)
+    METATILE_BEHAVIOR_BLUE_DOOR_TELEPORTER      // pad in front of the blue door, metatile (41, 22)
 } JUPITER_LIGHTHOUSE_ROOM_LOCKED_DOORS_METATILE_BEHAVIOR;
 
 // The room's blocks, numbering the rows of ActorPlacements.
@@ -134,13 +132,13 @@ void scJupiterLighthouseRevealThePassage(void)
 {
     fdMapGridCopyMetatilesLayered(17, 10, 1, 4, 19, 10);
     fdMapGridCopyMetatileAttributes(17, 10, 1, 1, 19, 10);
-    syFieldMapGridSetMetatileBehavior(
+    scFieldMapGridSetMetatileBehavior(
         toFIXED(304), toFIXED(160), 0, METATILE_BEHAVIOR_JUMP_FORWARD);
     fdActorSetPos(ACTOR_HIDDEN_BLOCK, 504, 168);
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_ACTIVATED))
     {
         scActorRaiseFromMetatile(ACTOR_HIDDEN_BLOCK);
-        syFieldMapGridSetMetatileBehavior(
+        scFieldMapGridSetMetatileBehavior(
             toFIXED(496), toFIXED(160), 0, METATILE_BEHAVIOR_JUMP_FORWARD);
     }
 }
@@ -178,7 +176,7 @@ void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
         for (i = 0; i < 16; i++)
         {
             actor->y.fixed += toFIXED(2);
-            syWait(1);
+            sySynch(1);
         }
         scActorRaiseFromMetatile(id);
         fdScriptSetFlag(FLAG_BRIDGE_BLOCK_RAISED);
@@ -269,7 +267,7 @@ void scJupiterLighthouseCircleUpTheBeam(ACTOR *actor)
         fdActorSelectAnimation(actor, ANIM_PARTICLE_FADE);
     if (actor->y.fixed > 0)
         actor->userValue = -1;
-    if (syMathSin(angle) < 0)
+    if (sySin(angle) < 0)
         ((FIELD_SPR *)actor->sprite)->priority = 1;
     else
         ((FIELD_SPR *)actor->sprite)->priority = 3;
@@ -329,19 +327,19 @@ Sint32 scInit(void)
         leader                 = fdActorGet(MainRoutineStateWork.leaderActorId);
         leader->priorityFlags &= ~ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
         fdActorSetAnimationSpeed(leader, ANIM_STEP_NORMAL * 4);
         leader->motionFlags = flag;
         leader->y.fixed = leader->groundHeight = -toFIXED(BEAM_DEPTH);
         fdScriptStartScreenTransition();
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         for (i = 0; i < BEAM_RISE_MAX_STEPS && leader->y.fixed < 0; i++)
         {
             leader->groundHeight = leader->y.fixed  = leader->y.fixed + toFIXED(3);
             leader->facing                         += TRIG_TURN * 3 / 32;
-            syWait(2);
+            sySynch(2);
         }
         leader->groundHeight = leader->y.fixed = 0;
         leader->facing                         = FACING_SOUTH;
@@ -349,7 +347,7 @@ Sint32 scInit(void)
         leader->velocityY                      = toFIXED(3);
         leader->gravity                        = toFIXED(1) / 2;
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
-        syFieldScriptWait(40);
+        scFieldScriptWait(40);
         leader->gravity        = toFIXED(1);
         leader->priorityFlags |= ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
         fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
@@ -400,7 +398,7 @@ void          syGameFlagSetByte(Sint32 flag, Sint32 value);
 
 extern Sint32 PaletteCyclePausesInScripts;
 
-#include "shared/palette_cycle_set_pauses_in_scripts.h"
+#include "shared/palette_cycle_set_pauses_in_scripts.c"
 
 extern Sint32      PaletteCycleTick;
 
@@ -410,22 +408,18 @@ static inline void scPaletteCycleSetTick(Sint32 value)
     PaletteCycleTick = value;
 }
 
-#include "shared/palette_cycle_step.h"
-
-#include "shared/jupiter_lighthouse_load_palettes.h"
-
-#include "shared/actor_raise_from_metatile.h"
-
-#include "shared/whirlwind_carry_leader.h"
-
-#include "shared/position_flat_distance.h"
+#include "shared/palette_cycle_step.c"
+#include "shared/jupiter_lighthouse_load_palettes.c"
+#include "shared/actor_raise_from_metatile.c"
+#include "shared/whirlwind_carry_leader.c"
+#include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
 // The ROM's callers here are compiled against this form, which returns an Sint32 where the
 // definition returns a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
-#include "shared/whirlwind_update.h"
+#include "shared/whirlwind_update.c"
 
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
@@ -436,23 +430,18 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/whirlwind_spawn.h"
+#include "shared/whirlwind_spawn.c"
 
 // Unused here: nothing in the room sets it as an actor's update.
-#include "shared/actor_emit_smoke.h"
+#include "shared/actor_emit_smoke.c"
 
 // Unused here: the aerie's angels and lid are not in this room.
-#include "shared/jupiter_lighthouse_place_raised_actors.h"
-
-#include "shared/light_sprites_draw.h"
-
-#include "shared/light_sprites_init_a.h"
-
-#include "shared/light_sprites_init_b.h"
-
-#include "shared/light_sprites_init_c.h"
-
-#include "shared/light_sprites_add.h"
+#include "shared/jupiter_lighthouse_place_raised_actors.c"
+#include "shared/light_sprites_draw.c"
+#include "shared/light_sprites_init_a.c"
+#include "shared/light_sprites_init_b.c"
+#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.
 void scLightSpritesSetPriority(Sint32 value)
@@ -460,7 +449,7 @@ void scLightSpritesSetPriority(Sint32 value)
     LightSpritePriority = value;
 }
 
-#include "../field/actor_set_sprite_priority.c"
+#include "shared/actor_set_sprite_priority.c"
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
@@ -560,24 +549,19 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 #define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
-#include "../field/cracked_tile_mask.c"
-
-#include "shared/cracked_tile_find.h"
-
-#include "shared/leader_center_in_metatile.h"
-
-#include "shared/cracked_tile_crack.h"
-
-#include "shared/cracked_tile_fall.h"
-
+#include "shared/cracked_tile_mask.c"
+#include "shared/cracked_tile_find.c"
+#include "shared/leader_center_in_metatile.c"
+#include "shared/cracked_tile_crack.c"
+#include "shared/cracked_tile_fall.c"
 #include "../field/field_effect_advance_motion.c"
 
 #undef METATILE_PUSH_SLOT_ENTRY
 
-#include "shared/cracked_tile_drop_in.h"
+#include "shared/cracked_tile_drop_in.c"
 
 void syGameFlagSetByte(Sint32 flag, Sint32 value);
 

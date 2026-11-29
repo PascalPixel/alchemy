@@ -53,10 +53,9 @@ enum
 // their party slots.
 typedef enum NORTHERN_REACHES_ACTOR_ID
 {
-    // The party's ship, placed blank; it sails off north once the wall is gone.
-    ACTOR_SHIP = ACTOR_FIRST_PLACED,
-    ACTOR_MAGMA_BALL_SHOT, // the Magma Ball fired at the ice wall
-    ACTOR_CANNON_SMOKE,    // a puff of smoke at the bow as the cannon fires
+    ACTOR_SHIP = ACTOR_FIRST_PLACED, // the ship, placed blank; sails north once the wall is gone
+    ACTOR_MAGMA_BALL_SHOT,           // the Magma Ball fired at the ice wall
+    ACTOR_CANNON_SMOKE,              // a puff of smoke at the bow as the cannon fires
     ACTOR_KRADEN
 } NORTHERN_REACHES_ACTOR_ID;
 
@@ -102,7 +101,7 @@ typedef struct ICE_WALL_STATE
     ICE_SHARD_OBJ shards[ICE_SHARD_COUNT];
 } ICE_WALL_STATE;
 
-#include "shared/ship_drop_shadow.h"
+#include "shared/ship_drop_shadow.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -141,15 +140,15 @@ void scNorthernReachesSightIceWall(void)
         return;
     fdScriptSetFlag(FLAG_ICE_WALL_SIGHTED);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgShipIceWallFirstApproach);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgShipIceWallFirstApproach);
     scFieldActorWaitForMove(fdActorGet(ACTOR_SHIP));
     fdActorFaceDirectionAndWait(ACTOR_SHIP, FACING_NORTH);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Kraden, come look at this... There's a huge ice wall blocking our..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
     // "Hm... If we can't do something about that wall, we're not going any..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdScriptEnd();
 }
 
@@ -162,24 +161,24 @@ void scNorthernReachesDiscussIceWall(void)
         return;
     fdScriptSetFlag(FLAG_ICE_WALL_DISCUSSED);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgShipIceWallCrewReposition);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgShipIceWallCrewReposition);
     scFieldActorWaitForMove(fdActorGet(ACTOR_SHIP));
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Kraden, come look at this... There's a huge ice wall blocking our..."
-    syFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_JENNA, 0, 5);
     fdCameraMoveTo(464, CAMERA_KEEP, 176, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorSetPos(ACTOR_KRADEN, 408, 288);
     fdActorSetPos(ACTOR_JENNA, 408, 288);
     fdActorSetPos(ACTOR_SHEBA, 408, 288);
     // "Nothing to worry about, Jenna. We'll just have to use that cannon we..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     // "That's right! If the cannon can blast away a stone wall, think what..."
-    syFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SHEBA, 0, 5);
     // "Felix, take us between those two blocks of ice for shelter when you..."
-    syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdActorSetPos(ACTOR_JENNA, 0, 0);
     fdActorSetPos(ACTOR_SHEBA, 0, 0);
@@ -190,7 +189,6 @@ void scNorthernReachesDiscussIceWall(void)
 #define fdActorShrinkBy(actor, step)                                                               \
     {                                                                                              \
         Sint32 scale    = (actor)->scaleY;                                                         \
-                                                                                                   \
         (actor)->scaleY = scale - (step);                                                          \
         (actor)->scaleX = scale - (step);                                                          \
     }
@@ -223,11 +221,11 @@ void scNorthernReachesFireMagmaBall(void)
     if (count != 0)
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgShipSafeFiringDistance);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgShipSafeFiringDistance);
     fdActorMoveToAndWait(ACTOR_SHIP, 464, 216);
     fdActorFaceDirectionAndWait(ACTOR_SHIP, FACING_NORTH);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorGet(ACTOR_KRADEN)->scaleX = 0;
     fdActorGet(ACTOR_PIERS)->scaleX  = 0;
     fdActorGet(ACTOR_JENNA)->scaleX  = 0;
@@ -246,29 +244,29 @@ void scNorthernReachesFireMagmaBall(void)
     {
         fdScriptSetFlag(FLAG_SAFE_DISTANCE_TOLD);
         // "We should be safe if we fire from this distance."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_PIERS, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_PIERS, 0, 5);
     }
-    syFieldScriptSetMessageId((msg + 1));
+    scFieldScriptSetMessageId((msg + 1));
     // "OK, here we go! Felix, aim right at the ice wall and fire when ready!" Yes: fire; No: wait.
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))
     {
         // "What? You're not ready yet? Take your time and get into position..."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
         fdActorSetDestinationOffset(ACTOR_SHIP, 0, 16);
         scFieldActorWaitForMove(ship);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
     }
     else
     {
         FieldStateWork->msg++;
         // "Fire the Magma Ball!"
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
         fdActorSetSpeed(ACTOR_SHIP, 3);
         fdActorGet(ACTOR_SHIP)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorWalkBy(ACTOR_SHIP, 0, 16);
         fdScriptPlaySound(SE_CLATTER);
-        syFieldScriptWait(4);
+        scFieldScriptWait(4);
         smoke->scaleX = toFIXED(3) / 2;
         smoke->scaleY = toFIXED(3) / 2;
         fdActorSetSpriteColorMode(fdActorGet(ACTOR_CANNON_SMOKE), SPRITE_COLOR_GREY);
@@ -283,7 +281,7 @@ void scNorthernReachesFireMagmaBall(void)
         {
             ball->scaleX += toFIXED(1) / 32;
             ball->scaleY += toFIXED(1) / 32;
-            syWait(1);
+            sySynch(1);
         }
         fdCameraMoveTo(472, CAMERA_KEEP, 176, 1);
         fdCameraWaitForArrival();
@@ -296,7 +294,7 @@ void scNorthernReachesFireMagmaBall(void)
         to[1]   = 0;
         to[2]   = toFIXED(80);
         scNorthernReachesShatterIceWall(from, to, scNorthernReachesClearIceWall);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetPos(ACTOR_CANNON_SMOKE, 0, 0);
         fdActorSetPos(ACTOR_MAGMA_BALL_SHOT, 0, 0);
         FieldStateWork->transitionFrame = 100;
@@ -305,14 +303,14 @@ void scNorthernReachesFireMagmaBall(void)
         fdScriptWaitTransitionTicks();
         FieldStateWork->transitionFrame = 8;
         // "Great! We did it! We can keep going now!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 5);
         // "All right, let's head for the Northern Seas."
-        syFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
         // "Let's go!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0, 5);
         fdActorSetSpeed(ACTOR_SHIP, 0.8);
         fdActorMoveToAndWait(ACTOR_SHIP, 464, 176);
-        syScriptCameraFollowActor(ACTOR_SHIP, 1);
+        scScriptCameraFollowActor(ACTOR_SHIP, 1);
         fdActorMoveToAndWait(ACTOR_SHIP, 464, 152);
         fdActorSetSpeed(ACTOR_SHIP, 0.6);
         // Off toward the horizon: five steps of 16 pixels north, written out as the script's other
@@ -337,13 +335,13 @@ void scNorthernReachesFireMagmaBall(void)
         for (count = 0; count < SHIP_SHRINK_STEPS; count++)
         {
             fdActorShrinkBy(ship, toFIXED(9) / 256);
-            syWait(7);
+            sySynch(7);
         }
         ship->scaleY = 0;
         ship->scaleX = 0;
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdScriptSetFlag(FLAG_ICE_WALL_SHATTERED);
-        syFieldScriptSetExitRequest(NORTHERN_REACHES_TO_WORLD_MAP_NORTH);
+        scFieldScriptSetExitRequest(NORTHERN_REACHES_TO_WORLD_MAP_NORTH);
     }
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdActorSetPos(ACTOR_JENNA, 0, 0);
@@ -513,7 +511,7 @@ void scNorthernReachesShatterIceWall(FIXED *blast, FIXED *pos, void (*callback)(
     }
     syVRAMCacheFreeEntry(sparkEntry);
     syHeapRelease(sparks);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdMapGridSetShake(0, 0, 0);
     syVRAMCacheFreeEntry(entry);
     syHeapSlotRelease(HEAP_SLOT_MENU);

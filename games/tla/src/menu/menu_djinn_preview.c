@@ -117,7 +117,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         firstElement    = menu->pairElement[0];
         firstIndex      = menu->pairIndex[0] & DJINN_ENTRY_INDEX;
         firstWasSet     = (Uint16)(menu->pairEntries[0] & DJINN_ENTRY_IS_SET);
-        unit            = syUnitGet(memberId);
+        unit            = gmUnitGet(memberId);
         syWordsCopyEntry(original, unit, size);
         gmDjinnPutOnStandbyStub(memberId, firstElement, firstIndex);
         if (mode == DJINN_COMPARE_TRADE)
@@ -135,7 +135,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         syWordsCopyEntry(unit, original, size);
 
         memberId = menu->shownMember[1];
-        unit     = syUnitGet(memberId);
+        unit     = gmUnitGet(memberId);
         syWordsCopyEntry(original, unit, size);
         if (mode == DJINN_COMPARE_TRADE)
             gmDjinnPutOnStandbyStub(memberId, secondElement, secondIndex);
@@ -167,7 +167,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         firstElement    = menu->pairElement[0];
         firstIndex      = menu->pairIndex[0] & DJINN_ENTRY_INDEX;
         applySecond     = (mode == DJINN_COMPARE_SET);
-        unit            = syUnitGet(memberId);
+        unit            = gmUnitGet(memberId);
         syWordsCopyEntry(original, unit, sizeof(UNIT));
         gmDjinnPutOnStandbyStub(memberId, firstElement, firstIndex);
         if (applySecond != 0)
@@ -603,7 +603,7 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
     pageCounts[1] = 1;
     listedActions = syHeapAllocateEWRAM(96);
     saved         = syHeapAllocateEWRAM(sizeof(UNIT));
-    unit          = syUnitGet(menu->shownMember[0]);
+    unit          = gmUnitGet(menu->shownMember[0]);
     pageCounts[0] =
         mnPsynergyListDifference(unit->psynergy, unit->psynergy, listedActions, &gained, &lost);
     pageCounts[1] = pageCounts[0];
@@ -799,7 +799,7 @@ void mnDjinnCountOwned(Uint8 *ownedCounts)
     menu = RamHeapSlots->menuState;
     for (memberIndex = 0; memberIndex < menu->memberCount; memberIndex++)
     {
-        unit       = syUnitGet(menu->members[memberIndex]);
+        unit       = gmUnitGet(menu->members[memberIndex]);
         ownedCount = 0;
         for (element = 0; element < ELEMENT_COUNT; element++)
         {

@@ -43,14 +43,9 @@ void mnInitState(Sint32 unused)
     menu->rowCount     = 1;
 }
 
-void    mnWindowCloseStub();
-WINDOW *mnWindowCreateStub(Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 style);
-// Redraws a window empty, its border and fill, at its current rectangle.
-void    mnWindowSpriteRedrawSavedRectStub(WINDOW *window);
-
 // Creates *handle's window if absent and returns 1. Otherwise returns 0, redrawing its saved
 // rectangle unless flags has WINDOW_KEEP_EXISTING set.
-Sint32  mnWindowUpdateOrCreate(Sint32 *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags)
+Sint32 mnWindowUpdateOrCreate(Sint32 *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags)
 {
     WINDOW *window;
     Sint32  style;
@@ -126,16 +121,7 @@ typedef enum STAT_PANEL_KIND
 // The status panel's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
 extern const Uint8 StatusPanelLvString[];
 
-// Clears an area of a window's interior to the window fill: left, top, right and bottom are pixels
-// inside it, and the area covers every tile they touch.
-void               mnWindowClearInteriorTilesStub(
-                  WINDOW *window, Sint32 left, Sint32 top, Sint32 right, Sint32 bottom);
-// Releases every window sprite in a window's list and empties it.
-void mnWindowSpriteClearListStub(WINDOW *window);
-// Creates party member owner's portrait in window at pixel (x, y), with side's palette.
-void *
-mnPortraitCreateStub(Sint32 owner, Sint32 pos, Sint32 side, WINDOW *window, Sint32 x, Sint32 y);
-void gmUnitUpdateClassStub(Sint32 owner);
+void               gmUnitUpdateClassStub(Sint32 owner);
 
 // Draws the status panel of the Item and Psynergy screens for party member owner (window at tile
 // 0,5, 13 by 12): the name, up to two statuses or the level, the party member's portrait, and below
@@ -147,7 +133,7 @@ void gmUnitUpdateClassStub(Sint32 owner);
 // STATUS_PANEL_LOWER_ONLY, the portrait it creates replaces the state's cursor. The equipment panel
 // equips the item on the real unit for a moment and puts the unit back from a heap copy it frees
 // before returning.
-void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
+void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
 {
     Sint32           created;
     ITEM_DEFINITION *definition;
@@ -162,7 +148,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
 
     created    = 0;
     state      = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
-    unit       = syUnitGet(owner);
+    unit       = gmUnitGet(owner);
     item       = unit->inventory[slot];
     definition = gmItemGetDirectStub(item & INVENTORY_ITEM_ID_MASK);
     if (!(mode & STATUS_PANEL_LOWER_ONLY))
@@ -787,8 +773,6 @@ void mnItemMenuPlaceIcons(Sint32 layout)
         slot++;
     } while (index < INVENTORY_SLOTS);
 }
-
-void mnTextGetMessageSizeStub(Sint32 msg, Sint32 *left, Sint32 *top, Sint32 *width, Sint32 *height);
 
 // Shows message in the item menu, with the hand cursor hidden meanwhile.
 //

@@ -16,9 +16,6 @@
 // - the link cable: sySerialInit (system_serial.c).
 
 #include "system_internal.h"
-#include "graphics/window_sprite_list.h"
-
-// The parts, in ROM order.
 #include "system_start_up.c"
 #include "system_frame.c"
 #include "system_io_write_queue.c"

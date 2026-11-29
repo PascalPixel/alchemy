@@ -167,11 +167,9 @@ void                  scMadraCatacombsLeaveBlockedVillage(void);
 
 // Raises each listed actor's metatiles: the shape grid and the metatile flags under it, then lifts
 // the leader if the new terrain is above the leader.
-#include "shared/pillar_raise.h"
-
-#include "shared/pillar_lower_held_metatiles.h"
-
-#include "shared/held_actor_raise_metatile.h"
+#include "shared/pillar_raise.c"
+#include "shared/pillar_lower_held_metatiles.c"
+#include "shared/held_actor_raise_metatile.c"
 
 extern CUE            MadraCatacombsCues[];
 
@@ -244,7 +242,7 @@ void scMadraCatacombsTryLockedDoor(void)
     fdScriptEnd();
 }
 
-#include "shared/actor_drop_and_wait.h"
+#include "shared/actor_drop_and_wait.c"
 
 // Felix Moves the pillar on the village's northern ledge one metatile east, off the edge (onto
 // metatile (40, 13)): it drops into the pit there and fills it, its top level with the ledge, so

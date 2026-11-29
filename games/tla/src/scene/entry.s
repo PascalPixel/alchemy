@@ -1,7 +1,4 @@
-.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
-	.balign 4
+	.include "games/tla/src/system/stub.inc"
 	unnamed_stub scInit
 	unnamed_stub scGetEntrances
 	unnamed_stub scGetExits

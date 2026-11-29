@@ -4,6 +4,7 @@
 // SGL's integer types, Bool and logic constants, UNUSED, unread results and the fixed-address
 // macros.
 
+#include "config.h"
 #include "stddef.h"
 #include "system/asm.h"
 #include "fixes.h"
@@ -73,17 +74,6 @@ enum Judgement
 #    define FIXED_ADDRESS(type, address, linked) (type address)
 #    define FIXED_OFFSET(value, linked, from)    value
 #endif
-// Marks one of the few proven handwritten helpers inside C; proof says what no C compiles to. It
-// expands to nothing.
-
-// The old compilers' soft frame pointer as an asm clobber, which a current GCC refuses; there the
-// barrier clobbers memory instead.
-#ifdef MODERN
-#    define SFP_CLOBBER "memory"
-#else
-#    define SFP_CLOBBER "sfp"
-#endif
-
 // The result of a function whose callers never read it: an event, an update function, or a call
 // whose result is dropped. The ROM's function sets r0 before it returns, as one with an int result
 // does, while its callers call it as void. That call is undefined behaviour, so under UBFIX the

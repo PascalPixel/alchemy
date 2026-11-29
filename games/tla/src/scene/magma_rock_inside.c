@@ -14,10 +14,8 @@
 
 #include "graphics/palette_buffers.h"
 #include "scene/falling_rocks.h"
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
 #include "item_ids.h"
 #include "field/script_inline.h"
 #include "field/field_mode.h"
@@ -47,9 +45,9 @@ static __inline__ ACTOR *Create(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
     return syImportActorCreate(kind, x, y, z);
 }
 
-#include "shared/trial_road.h"
-#include "shared/tables.h"
-#include "shared/tundaria_tower.h"
+#include "scene/trial_road.h"
+#include "scene/pushed_actor.h"
+#include "scene/tundaria_tower.h"
 
 // The lava rises in three parts of the volcano, each when a statue's fireball strikes the great
 // stone face there, and drains when a floor switch by that part's gate is pressed; the flags hold
@@ -119,9 +117,11 @@ typedef enum MAGMA_ROCK_INSIDE_METATILE_BEHAVIOR
     METATILE_LAVA_EDGE           = 70,
     METATILE_CRACKED_PILLAR_A    = 71,
     METATILE_CRACKED_PILLAR_B    = 72,
-    METATILE_LAVA_EDGE_NORTH     = 73, // leapt from walking north
-    METATILE_LAVA_EDGE_WEST      = 75, // leapt from walking west
-                                       // the far side of the Lucky Medal room's lava
+    // Leapt from walking north.
+    METATILE_LAVA_EDGE_NORTH     = 73,
+    // Leapt from walking west.
+    METATILE_LAVA_EDGE_WEST      = 75,
+    // The far side of the Lucky Medal room's lava.
     METATILE_LAVA_EDGE_EAST      = 78,
     // The Blaze tablet room's stepping stones, two pictures of them in turn.
     METATILE_STEPPING_STONE_A    = 80,
@@ -286,18 +286,15 @@ typedef enum MAGMA_ROCK_INSIDE_BLAZE_TABLET_ACTOR_ID
     ACTOR_TORCH_FLAME
 } MAGMA_ROCK_INSIDE_BLAZE_TABLET_ACTOR_ID;
 
-#include "shared/scene_create_imported_actor.h"
-
+#include "shared/scene_create_imported_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
-
-#include "shared/position_distance.h"
-
-#include "../field/actor_find_in_metatile.c"
+#include "shared/field_effect_spawn.c"
+#include "shared/position_distance.c"
+#include "shared/actor_find_at_metatile.c"
 
 struct ACTOR;
 struct FIELD_SPR;
@@ -371,9 +368,8 @@ Sint32 MagmaRockInsideStepMetatileZ      BSS_DATA;
 
 extern Sint32                            PushLeaderSteps[];
 
-#include "shared/block_push_onto.h"
-
-#include "../field/map_metatile_fill_byte.c"
+#include "shared/block_push_onto.c"
+#include "shared/map_metatile_fill_byte.c"
 
 // Talking to Fury, the Mars Djinni on the ledge just west of the north doorway into its room's east
 // hall, starts a battle with it.
@@ -392,9 +388,8 @@ void scMagmaRockInsideMeetDjinni(void)
     fdDjinnJoinParty(ACTOR_FIRE19, DJINNI_FIRE19 / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_FIRE19));
 }
 
-#include "shared/position_flat_distance.h"
-
-#include "shared/map_metatile_set_shape.h"
+#include "shared/position_flat_distance.c"
+#include "shared/map_metatile_set_shape.c"
 
 // Waits up to 60 ticks for an actor's vertical speed to come to zero.
 void scMagmaRockInsideWaitForLanding(ACTOR *actor)
@@ -405,7 +400,7 @@ void scMagmaRockInsideWaitForLanding(ACTOR *actor)
     ticks = 60;
     while (ticks != 0)
     {
-        syWait(1);
+        sySynch(1);
         busy = actor->velocityY;
         ticks--;
         if (busy == 0)
@@ -415,14 +410,13 @@ void scMagmaRockInsideWaitForLanding(ACTOR *actor)
     }
 }
 
-#include "../field/map_metatile_get.c"
-
+#include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
 #include "shared/blocks_mark_metatiles.c"
 
 // Clears the object's mark and the metatiles ahead of and behind it that the mark blocked.
-#include "shared/block_clear_metatiles.h"
+#include "shared/block_clear_metatiles.c"
 
 // A lava platform's update: holds it still while a menu, Psynergy, an item or a transition is in
 // progress.
@@ -470,7 +464,7 @@ void scMagmaRockInsideStartLavaPlatform(Sint32 id, Sint32 *path, Sint16 flag)
 
 Sint32 scMagmaRockInsideSetMetatileShape(Sint32 terrain, Sint32 x, Sint32 z, Sint32 height);
 
-#include "shared/actors_raise_metatiles.h"
+#include "shared/actors_raise_metatiles.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -570,7 +564,7 @@ void scMagmaRockInsideFinishPushingPillar(void)
         {
             actor->layer       = 2;
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-            syWait(1);
+            sySynch(1);
             if (fdScriptGetFlag(FLAG_LOWER_ROOMS_FLOODED))
             {
                 ACTOR *copy;
@@ -587,7 +581,7 @@ void scMagmaRockInsideFinishPushingPillar(void)
                 fdScriptPlaySound(SE_HEAVY_STOP);
                 fdActorRelease(copy);
                 fdActorSelectAnimation(actor, 4);
-                syWait(1);
+                sySynch(1);
                 REG_BLDCNT = 0;
             }
             else
@@ -608,7 +602,7 @@ void scMagmaRockInsideFinishPushingPillar(void)
 
             actor->layer       = 2;
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-            syWait(1);
+            sySynch(1);
             actor->gravity        = toFIXED(1) / 16;
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
             REG_BLDALPHA          = BLEND_ALPHA(0, 16);
@@ -621,7 +615,7 @@ void scMagmaRockInsideFinishPushingPillar(void)
             fdScriptPlaySound(SE_HEAVY_STOP);
             fdActorRelease(copy);
             fdActorSelectAnimation(actor, 4);
-            syWait(1);
+            sySynch(1);
             REG_BLDCNT = 0;
             scMagmaRockInsideWaitForLanding(actor);
             actor->motionFlags = 0;
@@ -727,9 +721,8 @@ void          scMagmaRockInsideTrailEmbers(ACTOR *actor)
                        &options);
 }
 
-#include "shared/statue_flash_under_burst.h"
-
-#include "shared/statue_find_under_burst.h"
+#include "shared/statue_flash_under_burst.c"
+#include "shared/statue_find_under_burst.c"
 
 // Nothing visible happens as Felix starts casting Burst at a fire-spitting statue; the game
 // finishes what the field engine still had pending, so that the cast and the statue's fire play
@@ -742,7 +735,7 @@ void scMagmaRockInsideResolveBeforeBurst(void)
 extern Sint16 MagmaRockInsideStatues[];
 extern Sint16 MagmaRockInsideCrackedPillarsStatues[];
 
-void          syStatueFlashUnderBurst(ACTOR *actor);
+void          scStatueFlashUnderBurst(ACTOR *actor);
 
 // As Felix casts Burst at the small statue beside a great stone face, the statue blinks red, slowly
 // through the small explosions and faster at the last blast. In the entrance hall the statue's
@@ -755,7 +748,7 @@ void          scMagmaRockInsideTargetStatue(Sint32 stage)
     Sint32              scene;
 
     table = MagmaRockInsideStatues;
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     scene = MainRoutineStateWork.next;
     // DEAD: the entrance hall's and Fury's room's arms are empty; the ROM keeps both tests.
     if (scene == SCENE_MAGMA_ROCK_INSIDE_ENTRANCE)
@@ -775,7 +768,7 @@ void          scMagmaRockInsideTargetStatue(Sint32 stage)
         scStatueFindUnderBurst(table);
         actor            = watch->target;
         actor->flashMask = 4;
-        actor->update    = (OBJECT_UPDATE)syStatueFlashUnderBurst;
+        actor->update    = (OBJECT_UPDATE)scStatueFlashUnderBurst;
     }
     if (stage == BURST_STAGE_GREAT_BLAST)
     {
@@ -784,7 +777,7 @@ void          scMagmaRockInsideTargetStatue(Sint32 stage)
         scStatueFindUnderBurst(table);
         actor            = watch->target;
         actor->flashMask = 2;
-        actor->update    = (OBJECT_UPDATE)syStatueFlashUnderBurst;
+        actor->update    = (OBJECT_UPDATE)scStatueFlashUnderBurst;
     }
 }
 
@@ -830,7 +823,7 @@ void scMagmaRockInsideFireFromStatue(ACTOR *source)
     fdActorSelectAnimation(flame, 1);
     fdActorSetSpriteFlags(flame, 0);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     position[0] = flame->x.fixed;
     position[1] = flame->y.fixed;
     position[2] = flame->z.fixed;
@@ -892,18 +885,18 @@ end:
                                    | EFFECT_USE_PRIORITY,
                                &options);
         }
-        syWait(1);
+        sySynch(1);
     }
-    syWait(24);
+    sySynch(24);
     if (metatile == METATILE_BEHAVIOR_MAGMA_ROCK_LAVA_FALL)
     {
         scMagmaRockInsideRaiseLava();
         fdScriptEnd();
         return;
     }
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
-    syWait(10);
+    sySynch(10);
     fdScriptEnd();
     return;
 hit:
@@ -919,9 +912,9 @@ hit:
     fdScriptSetFlag(FLAG_FIRE_BURST_PLAYING);
     scMagmaRockInsidePlayBurst(id);
     fdScriptClearFlag(FLAG_FIRE_BURST_PLAYING);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
-    syWait(10);
+    sySynch(10);
     fdScriptEnd();
 }
 
@@ -937,14 +930,14 @@ void scMagmaRockInsideFireStatue(void)
     ACTOR              *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptWait(10);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptWait(10);
     actor         = state->target;
     actor->update = NULL;
     scFieldActorSetSpriteColor(actor, SPRITE_COLOR_WHITE);
-    syFieldScriptWait(3);
+    scFieldScriptWait(3);
     scFieldActorSetSpriteColor(state->target, SPRITE_COLOR_NORMAL);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     scMagmaRockInsideFireFromStatue(state->target);
     fdScriptEnd();
 }
@@ -1006,14 +999,14 @@ void scMagmaRockInsideLeapOverLava(void)
     pos[0]       = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos[1]       = leader->y.fixed - toFIXED(16);
     pos[2]       = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    syFieldVectorAddPolarOffset(32, angle, pos);
+    scFieldVectorAddPolarOffset(32, angle, pos);
     target = fdActorFindInMetatile(pos, leader);
     if (target == NULL)
         return;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-    syWait(6);
+    sySynch(6);
     fdScriptPlaySound(SE_JUMP);
     fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
     leader->speedLimit    = toFIXED(3);
@@ -1029,7 +1022,7 @@ void scMagmaRockInsideLeapOverLava(void)
         leader->z.fixed += target->z.fixed - pos[2] + stepZ;
         pos[0]           = target->x.fixed;
         pos[2]           = target->z.fixed;
-        syWait(1);
+        sySynch(1);
     }
     leader->x.fixed = target->x.fixed;
     leader->y.fixed = leader->groundHeight = target->y.fixed + toFIXED(16);
@@ -1222,7 +1215,7 @@ void scMagmaRockInsideRaiseLava(void)
             frame++;
             sySynch(1);
         } while (frame != 160);
-        syFieldMapGridWaitForShakeToSettle();
+        scFieldMapGridWaitForShakeToSettle();
     }
     fdScriptPlaySound(SE_STOP_ACTION_SE);
     fdScriptPlaySound(SE_WHOOSH);
@@ -1244,7 +1237,7 @@ void scMagmaRockInsideRaiseLava(void)
     fdMapGridSetShake(5, 7, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridCopyMetatilesTo(68, 64, srcX, srcZ, 3, 6);
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     fdScriptWait(30);
     layer->offsetY = 0;
     if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_ENTRANCE)
@@ -1278,19 +1271,19 @@ void scMagmaRockInsideDrainLava(void)
     Sint32         rowAbove;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     pos[0] = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos[2] = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     fdActorWalkToAndWait(
         MainRoutineStateWork.leaderActorId, FIXEDtoINT(pos[0]), FIXEDtoINT(pos[2]));
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdScriptPlaySound(SE_BUTTON_PRESS);
     flags   = &leader->priorityFlags;
     *flags &= ~ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdMapGridSetShake(1, 2, 1);
     fdScriptPlaySound(SE_TREMOR);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_ENTRANCE)
     {
         srcX   = 20;
@@ -1361,8 +1354,8 @@ void scMagmaRockInsideDrainLava(void)
     fdMapGridCopyMetatilesTo(srcX, row, srcX, rowAbove, 3, 4);
     if (open == 0)
     {
-        syFieldMapGridWaitForShakeToSettle();
-        syFieldScriptWait(20);
+        scFieldMapGridWaitForShakeToSettle();
+        scFieldScriptWait(20);
     }
     else
     {
@@ -1388,14 +1381,14 @@ void scMagmaRockInsideDrainLava(void)
                                        | EFFECT_USE_PALETTE,
                                    &options);
             }
-            syWait(3);
+            sySynch(3);
             fdMapGridCopyMetatilesTo(75, 64, destX, destZ, 3, (row >> 1) + 1);
         }
         for (j = 0; j != BLEND_WEIGHT_MAX * 4; j++)
         {
             REG_BLDALPHA = ((j >> 2) << 8) | (BLEND_WEIGHT_MAX - (j >> 2));
             REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-            syWait(3);
+            sySynch(3);
         }
         fdMapGridCopyMetatilesTo(78, 64, destX, destZ, 3, 5);
     }
@@ -1406,15 +1399,15 @@ void scMagmaRockInsideDrainLava(void)
     fdMapGridSetShake(5, 7, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridCopyMetatilesTo(72, 63, srcX, rowAbove, 3, 4);
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     fdScriptPlaySound(SE_BUTTON_PRESS);
-    syActorFlagsSet(flags, ACTOR_PRIORITY_WALKS_ON_PLATFORMS);
-    syFieldScriptWait(20);
+    fdActorFlagsSet(flags, ACTOR_PRIORITY_WALKS_ON_PLATFORMS);
+    scFieldScriptWait(20);
     fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags &= ~ACTOR_FACES_MOTION;
     pos[0] = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos[1] = leader->y.fixed;
     pos[2] = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    syFieldVectorAddPolarOffset(16, (Sint32)facing ^ DEGtoANG(180), pos);
+    scFieldVectorAddPolarOffset(16, (Sint32)facing ^ DEGtoANG(180), pos);
     leader->facing = facing;
     fdActorWalkToAndWait(
         MainRoutineStateWork.leaderActorId, FIXEDtoINT(pos[0]), FIXEDtoINT(pos[2]));
@@ -1428,7 +1421,6 @@ void scMagmaRockInsideDrainLava(void)
     void name(Sint32 stage, Sint32 sound)                                                          \
     {                                                                                              \
         FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;                                \
-                                                                                                   \
         state->target             = fdActorGet(pillar);                                            \
         scMagmaRockInsideBurstCrackedPillar(stage, sound);                                         \
         fdScriptSetFlag(flag);                                                                     \
@@ -1576,11 +1568,11 @@ void scMagmaRockInsideReleaseRocks(void)
         sySynch(3);
     }
     scFieldActorWaitForMoveById(ACTOR_EMBER_STONE);
-    syFieldMapGridWaitForShakeToSettle();
+    scFieldMapGridWaitForShakeToSettle();
     fdScriptPlaySound(SE_STOP_ACTION_SE);
     fdScriptWait(40);
     fdScriptSetFlag(FLAG_ROCKS_RELEASED);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     sySynch(10);
     fdScriptEnd();
@@ -1651,13 +1643,13 @@ void scMagmaRockInsideGrowFlame(void)
     {
         other = fdActorGetById(ACTOR_BLOCKING_PILLAR);
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdMapGridSetShake(2, 1, 1);
         fdScriptPlaySound(SE_RUMBLE);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdCameraMoveTo(616, CAMERA_KEEP, 296, 1);
         fdCameraWaitForArrival();
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
         REG_BLDALPHA = BLEND_ALPHA(0, 16);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
@@ -1674,13 +1666,13 @@ void scMagmaRockInsideGrowFlame(void)
         do
         {
             other->y.fixed -= toFIXED(1);
-            syFieldScriptWait(5);
+            scFieldScriptWait(5);
             i++;
         } while (i != PILLAR_SINK_DEPTH);
         fdScriptPlaySound(SE_FLAME_GROW);
         fdActorSelectAnimation(other, 4);
         fdActorRelease(actor);
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
         REG_BLDCNT = 0;
         scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 38, 18, 0);
         fdScriptEnd();
@@ -1708,15 +1700,15 @@ void scMagmaRockInsideExamineEmberStone(void)
     const Uint8 *msg;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     msg = MsgBlazeStoneEmber;
     mnMessageShowCentered(msg, 1);
-    syFieldScriptSetMessageId(msg + 1);
+    scFieldScriptSetMessageId(msg + 1);
     fdScriptOpenMessage(ACTOR_EMBER_STONE, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
     {
         gmPartyGiveItem(ITEM_MAGMA_BALL, 0);
-        if (syFieldPartyInventoryFindMember(ITEM_MAGMA_BALL) == -1)
+        if (scFieldPartyInventoryFindMember(ITEM_MAGMA_BALL) == -1)
         {
             fdScriptEnd();
             return;
@@ -1737,23 +1729,23 @@ void scMagmaRockInsideOpenStairs(void)
     Sint32 height = 2;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_THUMP);
     fdMapGridCopyMetatilesTo(72, 67, 15, 19, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(73, 67, 15, 19, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(74, 67, 15, 19, width, height);
-    syFieldScriptWait(8);
+    scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(75, 67, 15, 19, width, height);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdActorGet(MainRoutineStateWork.leaderActorId)->speedLimit =
         fdActorGet(MainRoutineStateWork.leaderActorId)->acceleration = toFIXED(1) / 2;
     fdScriptPlaySound(SE_MAP_EXIT);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 248, 328);
-    syFieldScriptWait(5);
-    syFieldScriptSetExitRequest(MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_BLAZE_TABLET);
+    scFieldScriptWait(5);
+    scFieldScriptSetExitRequest(MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_BLAZE_TABLET);
     fdScriptEnd();
 }
 
@@ -1762,7 +1754,7 @@ void scMagmaRockInsideOpenStairs(void)
 // numbers it (STEP_METATILE_CUE_BASE plus its number, scMagmaRockInsideStepOnMarker).
 void scMagmaRockInsideTrackStepMetatile(void)
 {
-    ACTOR       *actor = fdActorGet(syFieldPartyGetLeaderActor());
+    ACTOR       *actor = fdActorGet(scFieldPartyGetLeaderActor());
     Sint32       x     = FIELD_METATILE(actor->x.fixed);
     Sint32       z     = FIELD_METATILE(actor->z.fixed);
     Sint32       key   = METATILE_KEY(x, z);
@@ -1801,7 +1793,7 @@ void scMagmaRockInsideTrackStepMetatile(void)
 void scMagmaRockInsideStartStepMetatiles(void)
 {
     MagmaRockInsideLastStepMetatile = -1;
-    syFieldSetTickEvent(scMagmaRockInsideTrackStepMetatile, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scMagmaRockInsideTrackStepMetatile, EVENT_PASS_TICK);
 }
 
 // Nothing seems to happen as Felix steps onto one of the stepping stones that cross the Blaze
@@ -1812,7 +1804,7 @@ void scMagmaRockInsideStartStepMetatiles(void)
 // (scAirsRockInsideStampWideMetatileUnderLeader).
 void scMagmaRockInsideStampStepMetatile(void)
 {
-    ACTOR *actor = fdActorGet(syFieldPartyGetLeaderActor());
+    ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
     Sint32 y     = FIELD_METATILE(actor->y.fixed);
     Sint32 z     = FIELD_METATILE(actor->z.fixed);
@@ -1841,7 +1833,7 @@ void scMagmaRockInsideStampStepMetatile(void)
 // drawing the picture kept at (71, 72).
 void scMagmaRockInsideStampOtherStepMetatile(void)
 {
-    ACTOR *actor = fdActorGet(syFieldPartyGetLeaderActor());
+    ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
     Sint32 y     = FIELD_METATILE(actor->y.fixed);
     Sint32 z     = FIELD_METATILE(actor->z.fixed);
@@ -1881,7 +1873,7 @@ void scMagmaRockInsideFadeStoneAway(Sint32 x, Sint32 z)
     fdActorSetSpriteFlags(actor, 0);
     ((FIELD_SPR *)actor->sprite)->objectMode = OBJ_MODE_WINDOW;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3
                | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL;
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
@@ -1889,12 +1881,12 @@ void scMagmaRockInsideFadeStoneAway(Sint32 x, Sint32 z)
     for (i = 0; i != BLEND_WEIGHT_MAX / 2; i++)
     {
         REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, i * 2);
-        syWait(1);
+        sySynch(1);
     }
     for (i = 0; i != BLEND_WEIGHT_MAX; i++)
     {
         REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX - i, BLEND_WEIGHT_MAX);
-        syWait(1);
+        sySynch(1);
     }
     x         >>= 4;
     metatileZ   = (z >> 4) - 1;
@@ -1964,19 +1956,19 @@ void scMagmaRockInsideGrowTabletFlame(void)
     do
     {
         object->scaleY = object->scaleX += toFIXED(1) / FLAME_GROW_STEPS;
-        syWait(5);
+        sySynch(5);
         i++;
     } while (i != FLAME_GROW_STEPS);
     fdScriptSetFlag(FLAG_TABLET_TORCH_LIT);
     other = fdActorGet(ACTOR_TORCH_PILLAR);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdMapGridSetShake(2, 1, 1);
     fdScriptPlaySound(SE_RUMBLE);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraMoveTo(120, CAMERA_KEEP, 344, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
     REG_BLDALPHA = BLEND_ALPHA(0, 16);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
@@ -1991,13 +1983,13 @@ void scMagmaRockInsideGrowTabletFlame(void)
     do
     {
         other->y.fixed -= toFIXED(1);
-        syFieldScriptWait(5);
+        scFieldScriptWait(5);
         i++;
     } while (i != PILLAR_SINK_DEPTH);
     fdScriptPlaySound(SE_FLAME_GROW);
     fdActorSelectAnimation(other, 4);
     fdActorRelease(actor);
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     REG_BLDCNT = 0;
     scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 7, 21, MAP_METATILE_JUMP);
     fdScriptEnd();
@@ -2065,7 +2057,7 @@ Bool scMagmaRockInsideOrbitParent(SPARK_ORBITER *object)
     object->y      = parent->y + toFIXED(8);
     object->z      = parent->z;
     heading        = *angle;
-    syFieldVectorAddPolarOffsetFX(object->radius, heading, pos = &object->x);
+    scFieldVectorAddPolarOffsetFX(object->radius, heading, pos = &object->x);
     if (--object->stepsLeft == 0)
         return FALSE;
     if (object->radius == toFIXED(2))
@@ -2076,16 +2068,15 @@ Bool scMagmaRockInsideOrbitParent(SPARK_ORBITER *object)
     *pos            = parent->x;
     object->y       = parent->y + toFIXED(8);
     object->z       = parent->z;
-    syFieldVectorAddPolarOffsetFX(object->radius, (Sint16)*angle, pos);
+    scFieldVectorAddPolarOffsetFX(object->radius, (Sint16)*angle, pos);
     scMagmaRockInsideSpawnSpark(object);
     object->radius -= toFIXED(4);
     return TRUE;
 }
 
 // Moves around in a circle.
-#include "shared/orbit_update.h"
-
-#include "shared/actor_aim_at_watched.h"
+#include "shared/orbit_update.c"
+#include "shared/actor_aim_at_watched.c"
 
 // A rising spark's script call: drifts by its centre and radius, kept as velocities, for its
 // phase's count of steps; 0 ends its script.
@@ -2225,7 +2216,7 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, OBJ_MODE_SEMI_TRANSPARENT);
-        syFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, &spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, &spark->x.fixed);
         fdActorStartScript(spark, MagmaRockInsideCirclingSparkScript);
         if (i == 3)
         {
@@ -2294,7 +2285,7 @@ void scMagmaRockInsideReadBlazeTablet(void)
     ACTOR *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     mnMessageShowCentered(MsgBlazeTabletInscription, 1);
     if (fdScriptGetFlag(FLAG_BLAZE_LEARNED) != 0)
     {
@@ -2302,35 +2293,35 @@ void scMagmaRockInsideReadBlazeTablet(void)
     }
     else
     {
-        syFieldScriptSetMessageId((Sint32)MsgBlazeTabletInscription);
+        scFieldScriptSetMessageId((Sint32)MsgBlazeTabletInscription);
         FieldStateWork->msg++;
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.7);
         fdActorSetSpeed(ACTOR_JENNA, 0.7);
         fdActorPlaceOnActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
         fdActorWalkTo(MainRoutineStateWork.leaderActorId, 256, 136);
         fdActorWalkTo(ACTOR_JENNA, 272, 136);
         scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
         scFieldActorWaitForMoveById(ACTOR_JENNA);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         // "Flame's strength? Hey, that must mean it's finally my turn!"
         fdScriptShowMessage(ACTOR_JENNA, 0);
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 256, 152);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorWalkToAndWait(ACTOR_JENNA, 264, 137);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
 #if !BLAZE_TABLET_TOUCH_LINE_FIXED
         mnMessageShowCentered(MsgBlazeTabletInscription + 3, 1);
 #else
@@ -2338,15 +2329,15 @@ void scMagmaRockInsideReadBlazeTablet(void)
 #endif
         fdMapGridSetShake(5, 7, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-        syFieldMapGridWaitForShakeToSettle();
+        scFieldMapGridWaitForShakeToSettle();
         scMagmaRockInsideLearnBlaze(ACTOR_BLAZE_TABLET, ACTOR_JENNA);
         fdPartyLearnAbility(JENNA, ABILITY_BLAZE);
         fdScriptSetFlag(FLAG_BLAZE_LEARNED);
         fdActorFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_JENNA, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetSpeed(ACTOR_JENNA, 1.2);
         fdActorSetAnimation(ACTOR_JENNA, ANIM_WALK);
         actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -2367,7 +2358,7 @@ void scMagmaRockInsideReadBlazeTabletFromNorth(void)
     if (fdScriptGetFlag(FLAG_BLAZE_LEARNED))
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         mnMessageShowCentered(MsgBlazeTabletInscription, 1);
         fdScriptEnd();
     }
@@ -2377,7 +2368,7 @@ void scMagmaRockInsideReadBlazeTabletFromNorth(void)
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 248, 136);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 136);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         scMagmaRockInsideReadBlazeTablet();
     }
 }
@@ -2390,7 +2381,7 @@ void scMagmaRockInsideReadBlazeTabletFromNorth(void)
         if (fdScriptGetFlag(FLAG_BLAZE_LEARNED))                                                   \
         {                                                                                          \
             fdScriptStart();                                                                       \
-            syFieldScriptEndLastingPsynergy(0);                                                    \
+            scFieldScriptEndLastingPsynergy(0);                                                    \
             mnMessageShowCentered(MsgBlazeTabletInscription, 1);                                   \
             fdScriptEnd();                                                                         \
         }                                                                                          \
@@ -2399,7 +2390,7 @@ void scMagmaRockInsideReadBlazeTabletFromNorth(void)
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, sideX, 136);                  \
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 136);                    \
             fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);             \
-            syFieldScriptWait(10);                                                                 \
+            scFieldScriptWait(10);                                                                 \
             scMagmaRockInsideReadBlazeTablet();                                                    \
         }                                                                                          \
     }
@@ -2903,9 +2894,8 @@ Sint32 scPrepareMap(void)
 
 // On entering, sets each listed pillar from its two flags, then lifts the leader onto the ground
 // under it.
-#include "shared/pillar_restore_raised.h"
-
-#include "shared/leader_check_crumbling_step.h"
+#include "shared/pillar_restore_raised.c"
+#include "shared/leader_check_crumbling_step.c"
 
 // Unused: a crumbling pillar named in the (actor, flag) table gives way with a shake, rubble and a
 // thump, as on Magma Rock's outside.
@@ -2929,18 +2919,18 @@ UNUSED void scMagmaRockInsideCrumblePillar(const void *data, Sint32 id)
             fdScriptPlaySound(SE_PUSH);
             fdMapGridSetShake(1, 4, 1);
             scDustScatter(0);
-            syWait(8);
+            sySynch(8);
             fdActorSelectAnimation(actor, 2);
             fdActorSetMetatileShape(-4, actor->layer, id);
             scDustScatter(1);
-            syWait(16);
+            sySynch(16);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-            syWait(8);
+            sySynch(8);
             scFieldActorSetPosAndResetMotion(actor, 0, 0, 0);
-            syWait(2);
+            sySynch(2);
             fdScriptPlaySound(SE_THUMP);
             scMagmaRockInsideSpawnDustRing();
-            syWait(20);
+            sySynch(20);
             fdScriptSetFlag(flag);
             fdScriptSetFlag(flag + 1);
         }
@@ -2951,9 +2941,8 @@ UNUSED void scMagmaRockInsideCrumblePillar(const void *data, Sint32 id)
 
 #include "shared/pillar_take_out_of_play.c"
 
-#include "shared/pillar_restore.h"
-
-#include "shared/actor_take_place_of.h"
+#include "shared/pillar_restore.c"
+#include "shared/actor_take_place_of.c"
 
 // Unused: stepping onto a crumbling floor, as on Magma Rock's outside: the first time it shakes and
 // cracks, the second time it gives way with the leader.
@@ -3045,7 +3034,7 @@ UNUSED void scMagmaRockInsideStepOnTrap(const Uint16 *table)
     }
 }
 
-#include "../field/field_effect_advance_motion_priority.c"
+#include "shared/field_effect_advance_motion_priority.c"
 
 #undef CLOSED_BLEND
 // The falling rocks and rubble, then the rooms' tables.
@@ -3077,7 +3066,7 @@ void scMagmaRockInsideSpawnDustRing(void)
             fdActorStartScript(effect, DustBurstScript);
             effect->velocity.x        = syCos(i * FACING_STEP);
             effect->velocity.y        = 0;
-            effect->velocity.z        = syMathSin(i * FACING_STEP);
+            effect->velocity.z        = sySin(i * FACING_STEP);
             effect->velocity.x       += effect->velocity.x >> 1;
             effect->velocity.x       += syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
             effect->velocity.z       += syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
@@ -3090,11 +3079,9 @@ void scMagmaRockInsideSpawnDustRing(void)
     }
 }
 
-#include "shared/actor_set_metatile_shape.h"
-
-#include "shared/leader_set_metatile_shape.h"
-
-#include "shared/particle_update_falling.h"
+#include "shared/actor_set_metatile_shape.c"
+#include "shared/leader_set_metatile_shape.c"
+#include "shared/particle_update_falling.c"
 
 // Spawns count rocks around (x, y, z), each pushed out at a random angle and thrown up and out
 // along it.
@@ -3113,11 +3100,11 @@ void scMagmaRockInsideDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
         rock->pos[0] = x;
         rock->pos[1] = y;
         rock->pos[2] = z;
-        syFieldVectorAddPolarOffsetFX((syRandom() << 3) + toFIXED(8), angle, rock->pos);
+        scFieldVectorAddPolarOffsetFX((syRandom() << 3) + toFIXED(8), angle, rock->pos);
         rock->velocity[0] = 0;
         rock->velocity[1] = toFIXED(5);
         rock->velocity[2] = 0;
-        syFieldVectorAddPolarOffsetFX((syRandom() << 1) + toFIXED(2), angle, rock->velocity);
+        scFieldVectorAddPolarOffsetFX((syRandom() << 1) + toFIXED(2), angle, rock->velocity);
         state->next++;
         state->next &= ROCK_COUNT - 1;
     }
@@ -3152,10 +3139,10 @@ void scMagmaRockInsideStartFallingRocks(void)
         rock++;
     }
     state->next = 0;
-    syFieldSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
 }
 
-#include "shared/rock_end_falling.h"
+#include "shared/rock_end_falling.c"
 
 extern Uint32 FieldEffectLongScript[];
 
@@ -3352,7 +3339,7 @@ Sint32 scMagmaRockInsideDriftForSteps(ORBIT *object);
 
 // (scMagmaRockInsideDriftForSteps).
 Sint32 MagmaRockInsideOrbitScript[] = {
-    SC_CALL(syOrbitUpdate),
+    SC_CALL(scOrbitUpdate),
     SC_CALL(scActorAimAtWatched),
     SC_CALL(scMagmaRockInsideDriftForSteps),
     SC_RELEASE,

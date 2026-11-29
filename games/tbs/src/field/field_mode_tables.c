@@ -1,4 +1,5 @@
-// Effect tables: actor scripts, curves and lookup tables of the field mode module.
+// The field mode's tables: the actor scripts its effects run, the colour curves of the palette
+// tints, and the lookup tables of its transitions, speakers, weather and Psynergy.
 
 #include "field/actor_script.h"
 #include "field/script_commands.h"
@@ -40,7 +41,8 @@ const Sint16 FieldEffectTargetRangeByMode[25] = {
     -1,
 };
 
-// The palette cycle of Mind Read's caster (fdActorSetLayersColorMode, (TickCount >> 1) & 7): palettes 1 to 4 and back to 0, two ticks each.
+// The palette cycle of Mind Read's caster (fdActorSetLayersColorMode, (TickCount >> 1) & 7):
+// palettes 1 to 4 and back to 0, two ticks each.
 const Uint8 MindReadCasterPaletteCycle[8] = {1, 2, 3, 4, 3, 2, 1, 0};
 
 // Grows from half size to full size, a step every 2 ticks.
@@ -62,7 +64,8 @@ const Sint32 ItemDisplayGrowInScript[] = {
     SC_END,
 };
 
-// Pulses twice, to 1.5 times full size, then rests, over and over: the found item's picture held over the leader (field_mode_item_display.c).
+// Pulses twice, to 1.5 times full size, then rests, over and over: the found item's picture held
+// over the leader (field_mode_item_display.c).
 const Sint32 ItemDisplayPulseScript[] = {
     SC_WAIT(10),
     SC_SET(SW_SCALE_X, toFIXED(11) / 8),
@@ -102,7 +105,8 @@ const Sint32 FieldEffectParticleScript[] = {
     SC_RELEASE,
 };
 
-// A Reveal marker: stays while fdIsRevealActive returns nonzero (SC_CALL runs it again each tick), and releases itself once Reveal ends.
+// A Reveal marker: stays while fdIsRevealActive returns nonzero (SC_CALL runs it again each tick),
+// and releases itself once Reveal ends.
 const Sint32 RevealMarkerScript[] = {
     SC_CALL(fdIsRevealActive),
     SC_RELEASE,
@@ -128,7 +132,8 @@ const Uint8 ScreenTransitionDitherTable[64] = {
     62, 45, 19, 60, 57, 49, 25, 55, 38, 14, 44, 13, 33, 37, 1, 21,
 };
 
-// Colour channel curves of the palette tints (field_mode_palette_fade.c): each maps a 5-bit channel (0 to 31) to a palette fade channel, shifted up 10 bits, so 31 is 31 << 10 (31744).
+// Colour channel curves of the palette tints (field_mode_palette_fade.c): each maps a 5-bit channel
+// (0 to 31) to a palette fade channel, shifted up 10 bits, so 31 is 31 << 10 (31744).
 const Uint16 ColorBufferChannelCurve[32] = {
     0, 524, 1071, 1643, 2240, 2863, 3513, 4191,
     4898, 5635, 6403, 7202, 8035, 8901, 9803, 10740,
@@ -150,7 +155,8 @@ const Uint16 ColorBufferChannelCurveContrast[32] = {
     29340, 31744, 31744, 31744, 31744, 31744, 31744, 31744,
 };
 
-// Speaker definitions: {sprite, voice, the lines it says while Halted}, each voice one of the eight that start at SE_VOICE_FIRST, four blips apart.
+// Speaker definitions: {sprite, voice, the lines it says while Halted}, each voice one of the eight
+// that start at SE_VOICE_FIRST, four blips apart.
 const SPEAKER_DEFINITION SpeakerDefinitions[131] = {
     {SPRITE_ISAAC, SPEAKER_VOICE(SE_VOICE_YOUNG_MAN_A), 0},
     {SPRITE_GARET, SPEAKER_VOICE(SE_VOICE_YOUNG_MAN_A), 0},
@@ -285,7 +291,9 @@ const SPEAKER_DEFINITION SpeakerDefinitions[131] = {
     {SPRITE_ISAAC, SPEAKER_VOICE(SE_VOICE_YOUNG_MAN_A), 0},
 };
 
-// Squashes as many times as the variant (1 to 3): variant v starts at word (3 - v) * 32 and runs to the end. field.h declares it const Uint8[], and script_commands.c adds (3 - v) << 7 bytes and reads it through an Sint32 *.
+// An actor squashes and springs back as many times as fdActorStartRepeatedMotion asks, 1 to 3: the
+// motion is written three times, 32 words each, and a run of count motions starts (3 - count) * 32
+// words in and runs to the end.
 const Sint32 ActorVariantScripts[97] = {
     // variant 3
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
@@ -329,7 +337,8 @@ const Sint32 ActorVariantScripts[97] = {
     SC_END,
 };
 
-// A blinking actor's colour mode by tick ((TickCount >> 1) & 3, fdActorUpdateBlink): white for two ticks out of eight.
+// A blinking actor's colour mode by tick ((TickCount >> 1) & 3, fdActorUpdateBlink): white for two
+// ticks out of eight.
 const Uint8 ActorBlinkSpriteColors[4] = {
     SPRITE_COLOR_WHITE, SPRITE_COLOR_NORMAL, SPRITE_COLOR_NORMAL, SPRITE_COLOR_NORMAL,
 };
@@ -337,7 +346,8 @@ const Uint8 ActorBlinkSpriteColors[4] = {
 const Sint16 LineScrollWaveSine[256] = {
     LINE_SCROLL_WAVE_SINE};
 
-// {dx, dy, tile, shape, size} for each of the 16 frames of a raindrop's splash (script_commands_weather.c): dx and dy in screen pixels from its spot, tile from its first tile.
+// {dx, dy, tile, shape, size} for each of the 16 frames of a raindrop's splash
+// (script_commands_weather.c): dx and dy in screen pixels from its spot, tile from its first tile.
 const Sint16 WeatherRainSplashFrames[80] = {
     -8, -12, 20, 0, 1,
     -8, -12, 20, 0, 1,
@@ -357,7 +367,8 @@ const Sint16 WeatherRainSplashFrames[80] = {
     64, -160, 0, 2, 2,
 };
 
-// {dy, tile} of a sparkle (script_commands_weather.c): dy in screen pixels from its spot, a row every two ticks.
+// {dy, tile} of a sparkle (script_commands_weather.c): dy in screen pixels from its spot, a row
+// every two ticks.
 const SPARKLE_PICTURE FieldEffectSparklePictures[32] = {
     {-2, 12},
     {-4, 12},
@@ -393,24 +404,28 @@ const SPARKLE_PICTURE FieldEffectSparklePictures[32] = {
     {-120, 0},
 };
 
-// Two scales that alternate ((FrameCount >> 2) & 1): full size and 0.97 of it (fdEffectPulseActorScale, script_commands_jupiter.c); nothing reads the third word.
+// Two scales that alternate ((FrameCount >> 2) & 1): full size and 0.97 of it
+// (fdEffectPulseActorScale, script_commands_jupiter.c); nothing reads the third word.
 const Uint32 FieldEffectPulseScales[3] = {toFIXED(1), toFIXED(97) / 100, 16};
 
-// [0] only releases the actor, +1 waits for it to arrive and releases it; +3 is FieldEffectSourceHoldScript, which follows.
+// The script most field Psynergy particles run: from its start it releases the actor at once; from
+// its second word (+ 1) it waits for the actor to arrive, then releases it.
 const Sint32 FieldEffectSharedParticleScript[] = {
     SC_RELEASE,
     SC_SYNC,
     SC_RELEASE,
 };
 
-// Faces the watched actor every tick, forever: the caster holding its target while Move, Carry or Lift has it (each gives the caster its target first).
+// Faces the watched actor every tick, forever: the caster holding its target while Move, Carry or
+// Lift has it (each gives the caster its target first).
 const Sint32 FieldEffectSourceHoldScript[] = {
     SC_FACE_WATCHED,
     SC_WAIT(1),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// A shard or particle: waits to arrive, slows to 1/16 pixel a tick, and releases itself 10 ticks later.
+// A shard or particle: waits to arrive, slows to 1/16 pixel a tick, and releases itself 10 ticks
+// later.
 const Sint32 FieldEffectFragmentScript[] = {
     SC_SYNC,
     SC_SPEED(0.0625),
@@ -419,7 +434,8 @@ const Sint32 FieldEffectFragmentScript[] = {
     SC_RELEASE,
 };
 
-// An angle for each value of the right, left, up and down bits of the +Control Pad; DPAD_ANGLE_NONE for none (fdInputGetDpadAngle, script_commands_move.c).
+// An angle for each value of the right, left, up and down bits of the +Control Pad; DPAD_ANGLE_NONE
+// for none (fdInputGetDpadAngle, script_commands_move.c).
 const Uint16 InputDpadAngles[16] = {
     DPAD_ANGLE_NONE, FACING_EAST,     FACING_WEST,     DPAD_ANGLE_NONE,
     FACING_NORTH,    DPAD_ANGLE_NONE, DPAD_ANGLE_NONE, FACING_NORTH,
@@ -427,23 +443,21 @@ const Uint16 InputDpadAngles[16] = {
     DPAD_ANGLE_NONE, FACING_EAST,     FACING_WEST,     DPAD_ANGLE_NONE,
 };
 
-// Move's hand animation by the quarter turns from its side of the target to the push (script_commands_move.c): 3 toward its side, 2 away from it, 1 either way across.
+// Move's hand animation by the quarter turns from its side of the target to the push
+// (script_commands_move.c): 3 toward its side, 2 away from it, 1 either way across.
 const Uint8 FieldEffectQuadrantModes[4] = {3, 1, 2, 1};
 
-// Waits 60 ticks and releases the actor. Word +4 is
-
-// ForceFistScript.
+// Growth's falling leaves: each waits 60 ticks and releases itself.
 const Sint32 GrowthLeafScript[] = {
     SC_WAIT(60),
     SC_RELEASE,
 };
 
-// The same four bytes as FieldEffectQuadrantModes; nothing reads them.
-const Uint8 UnusedBattleEffectBytes[4] = {3, 1, 2, 1};
+// Unused: the same four bytes as FieldEffectQuadrantModes; nothing reads them.
+const Uint8 UnusedQuadrantModesCopy[4] = {3, 1, 2, 1};
 
-// Waits to arrive, sets off fdEffectSpawnHeavyImpact
-
-// (script_commands_lift.c) and releases the actor.
+// Waits to arrive, sets off fdEffectSpawnHeavyImpact (script_commands_lift.c) and releases the
+// actor.
 const Sint32 ForceFistScript[] = {
     SC_SYNC,
     SC_CALL(fdEffectSpawnHeavyImpact),
@@ -466,15 +480,17 @@ const Sint32 FieldEffectLongEffectScript[] = {
     SC_RELEASE,
 };
 
-// The colour modes a Halted actor flickers through at random
-
-// (fdPsynergyUpdateHaltedActor, script_commands_halt.c): its own colours twice as often as each of the five channel swaps and grey.
+// The colour modes a Halted actor flickers through at random (fdPsynergyUpdateHaltedActor,
+// script_commands_halt.c): its own colours twice as often as each of the five channel swaps and
+// grey.
 const Sint8 HaltFlickerColorModes[8] = {
     SPRITE_COLOR_NORMAL, SPRITE_COLOR_NORMAL, SPRITE_COLOR_GRB, SPRITE_COLOR_RBG,
     SPRITE_COLOR_BGR, SPRITE_COLOR_GBR, SPRITE_COLOR_BRG, SPRITE_COLOR_GREY,
 };
 
-// The World Map markers' blend weight in sixteenths, against the picture's 16 less it ((TickCount >> 1) & 31, fdMapScreenUpdateMarkers): solid for 32 ticks, then down to half and back over the next 32.
+// The World Map markers' blend weight in sixteenths, against the picture's 16 less it ((TickCount
+// >> 1) & 31, fdMapScreenUpdateMarkers): solid for 32 ticks, then down to half and back over the
+// next 32.
 const Uint8 WorldMapMarkerBlendCycle[32] = {
     16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
     16, 15, 15, 14, 12, 10, 9, 9, 8, 9, 9, 10, 12, 14, 14, 15,

@@ -210,7 +210,7 @@ void *fdActorFindFree(void)
 // fdActorFindFree hand the actor out again.
 void fdActorRelease(ACTOR *actor)
 {
-    Sint32 spritesRemaining;
+    Sint32 part;
     void **sprites;
 
     if (actor)
@@ -220,7 +220,7 @@ void fdActorRelease(ACTOR *actor)
             case ACTOR_SPRITE_ONE: fdSpriteDestroy(actor->sprite); break;
             case ACTOR_SPRITE_GROUP:
                 sprites = (void **)actor->sprite;
-                for (spritesRemaining = 0; spritesRemaining < 4; spritesRemaining++)
+                for (part = 0; part < 4; part++)
                 {
                     SPR *sprite = *sprites++;
                     if (sprite)
@@ -501,7 +501,7 @@ void fdActorWaitForScriptEnd(void *rawActor)
     }
 }
 
-// Sets the flags of a one-sprite actor's sprite (bit 0: draw its shadow).
+// Sets the SPR_FLAG bits of a one-sprite actor's sprite, such as SPRITE_FLAG_SHADOW.
 void fdActorSetSpriteFlags(ACTOR *actor, Uint32 flags)
 {
     if (actor != NULL)
@@ -540,8 +540,8 @@ void fdActorSetSpriteColorMode(ACTOR *actor, Uint32 colorMode)
         fdSpriteSetAnimationColorModes(actor->sprite, colorMode);
 }
 
-// Suspends the actor camera updates, starts the palette back to normal and, a tick later, shows the
-// sprites with BG1-3 hidden, leaving BG0 unchanged.
+// Suspends the actor camera updates, starts fading the palette back to normal and, a tick later,
+// shows the sprites with BG1-3 hidden, leaving BG0 unchanged.
 void fdActorSystemSuspendProjectionAndShowSprites(void)
 {
     sySuspendEvent(fdActorSystemPlaceSprites);

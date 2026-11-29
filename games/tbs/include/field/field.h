@@ -213,16 +213,20 @@ typedef enum ANIMATION_FACING_KIND
 {
     // The animation script's own picture whatever the facing; zero also marks a free sprite
     // animation.
-    ANIM_FACING_NONE           = 0,
-    // 8 sectors: one picture, mirrored to the left
-    ANIM_FACING_ONE_PICTURE    = 1,
-    ANIM_FACING_FRONT_BACK     = 2, // 8 sectors: a front and a back picture
-    ANIM_FACING_THREE_PICTURES = 3, // 16 sectors: front, side and back
-    ANIM_FACING_FOUR_PICTURES  = 4, // 64 sectors
-    ANIM_FACING_FIVE_PICTURES  = 5, // 16 sectors
-    ANIM_FACING_SIX_PICTURES =
-        6,                          // 64 sectors
-           // 8 sectors centred on the compass directions, a picture for each.
+    ANIM_FACING_NONE                    = 0,
+    // 8 sectors: one picture, mirrored to the left.
+    ANIM_FACING_ONE_PICTURE             = 1,
+    // 8 sectors: a front and a back picture.
+    ANIM_FACING_FRONT_BACK              = 2,
+    // 16 sectors: front, side and back.
+    ANIM_FACING_THREE_PICTURES          = 3,
+    // 64 sectors, with four pictures.
+    ANIM_FACING_FOUR_PICTURES           = 4,
+    // 16 sectors, with five pictures.
+    ANIM_FACING_FIVE_PICTURES           = 5,
+    // 64 sectors, with six pictures.
+    ANIM_FACING_SIX_PICTURES            = 6,
+    // 8 sectors centred on the compass points, a picture for each.
     ANIM_FACING_EIGHT_PICTURES          = 8,
     // ANIM_FACING_FRONT_BACK's table for a sprite drawn in two parts, the second the next sprite id
     // (the sprite viewer).
@@ -373,8 +377,7 @@ typedef enum COLLISION
     COLLISION_TOO_LOW    = -1, // the ground there is more than 12 pixels lower
     COLLISION_NONE       = 0,  // the actor can step there
     COLLISION_TOO_HIGH   = 1,  // the ground there is more than 8 pixels higher
-    // the metatile there is a wall (METATILE_BEHAVIOR_WALL)
-    COLLISION_IMPASSABLE = 2
+    COLLISION_IMPASSABLE = 2   // a wall there (METATILE_BEHAVIOR_WALL)
 } COLLISION;
 
 // The field module's functions in the order of its stub table (src/field/stubs.s).
@@ -631,7 +634,7 @@ Sint32 fdCheckConfiguredKeysAndCount(ACTOR *interpreter);
 Sint32 fdActorMoveByKeys(ACTOR *interpreter);
 
 void   fdTileMapDecodeStagedBuffer(Sint32 size);
-void   fdTileMapNumDummyMetatileTiles(void);
+void   fdTileMapNumberPlaceholderMetatileTiles(void);
 void   fdTileMapConvertBuffer(void);
 void   fdMapGridRenderMetatileTilesRow(Uint32 layer, Sint32 tileX, Sint32 tileY);
 void   fdMapGridRenderMetatileTilesColumn(Uint32 layer, Sint32 tileX, Sint32 tileY);

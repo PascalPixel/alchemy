@@ -22,12 +22,12 @@ typedef struct FIELD_PARTICLE
     void           *sprite; // the sprite it draws, released with it
     FIXED           x;      // 16.16 fixed-point pixels
     FIXED           z;      // 16.16 fixed-point pixels
-    // 16.16 fixed-point pixels; FIELD_EFFECT_SPRITE_NO_TARGET at rest
+    // Where it is heading and where it started, in 16.16 fixed-point pixels; the target is
+    // FIELD_EFFECT_SPRITE_NO_TARGET at rest.
     FIXED           targetX;
-    // 16.16 fixed-point pixels; FIELD_EFFECT_SPRITE_NO_TARGET at rest
     FIXED           targetZ;
-    FIXED           originX;       // 16.16 fixed-point pixels; where the sprite started
-    FIXED           originZ;       // 16.16 fixed-point pixels; where the sprite started
+    FIXED           originX;
+    FIXED           originZ;
     FIXED           speed;         // 16.16 fixed-point pixels per tick
     FIXED           speedMax;      // 16.16 fixed-point pixels per tick
     FIXED           acceleration;  // 16.16 fixed-point pixels per tick, each tick
@@ -45,18 +45,18 @@ typedef struct FIELD_PARTICLE
     // Nonzero turns the heading toward the target by at most turnStepMax a tick; zero faces the
     // target at once.
     Sint8           turnStepLimited;
-    // nonzero: fdParticleUpdateMotion moves it each tick
-    Sint8           updateMotion;
-    Sint8           render;      // nonzero: drawn each tick
-    Sint8           active;      // nonzero while the sprite is in use
-    Uint8           randomValue; // random when filled
-    Uint8           flags;       // FIELD_PARTICLE_FLAG bits
+    Sint8           updateMotion; // nonzero: fdParticleUpdateMotion moves it each tick
+    Sint8           render;       // nonzero: drawn each tick
+    Sint8           active;       // nonzero while the sprite is in use
+    Uint8           randomValue;  // a random byte when filled, which nothing reads
+    Uint8           flags;        // FIELD_PARTICLE_FLAG bits
 } FIELD_PARTICLE;
 
 // FIELD_PARTICLE.flags bits.
 typedef enum FIELD_PARTICLE_FLAG
 {
-    // Its z also lifts the sprite up the screen, from 508 pixels down; set when it is filled
+    // Placed 508 pixels down the screen for the depth sort and raised back to its own z, so that it
+    // shows where it is but sorts in front of what stands on the field; set when it is filled
     // (fdParticleInit).
     FIELD_PARTICLE_LIFTED_BY_Z = 0x04
 } FIELD_PARTICLE_FLAG;

@@ -112,11 +112,11 @@ typedef struct ACTOR
     Uint8            refused;
     // Nonzero skips steering, terrain, gravity and floating; its velocity still moves it.
     Uint8            frozen;
-    // not read by the field engine; scene code's own counter
+    // Two bytes the field engine does not read: scene code's own counter and state.
     Uint8            sceneCount;
-    Uint8            sceneByte; // not read by the field engine; scene code's own state
+    Uint8            sceneByte;
 
-                                // Two halfwords whose meaning depends on what runs the actor.
+    // Two halfwords whose meaning depends on what runs the actor.
     union
     {
         struct
@@ -142,23 +142,21 @@ typedef struct ACTOR
             Sint16 arcFrame; // ticks since the arcs started
         };
 
-                             // A Venus Djinni's falling motes
-        // (fdEffectUpdateDescendingOrbitActor).
+        // A Venus Djinni's falling motes (fdEffectUpdateDescendingOrbitActor).
         struct
         {
             Uint16 orbitFrame; // ticks left of the spiral, 100 at the start
             Sint16 orbitAngle; // its start on the circle, 1/65536 turns
         };
 
-                               // A Whirlwind particle (fdEffectCircleAnchor,
-        // fdEffectWanderAroundAnchor).
+        // A Whirlwind particle (fdEffectCircleAnchor, fdEffectWanderAroundAnchor).
         struct
         {
             Uint16 swirlFrame; // ticks it has circled or wandered so far
             Sint16 turnFrame;  // ticks left of a sharp turn
         };
 
-                               // A spin that speeds up (fdEffectAdvanceAngleWithRamp).
+        // A spin that speeds up (fdEffectAdvanceAngleWithRamp).
         struct
         {
             Sint16 spinRampFrame; // ticks the spin has been speeding up for
@@ -244,14 +242,11 @@ enum
 // ACTOR_SNAPSHOT_EMPTY unless every entry is filled.
 typedef struct ACTOR_SNAPSHOT
 {
-    // actor ids, or ACTOR_SNAPSHOT_EMPTY
-    Uint8 slots[ACTOR_SNAPSHOT_CAPACITY];
-    ACTOR actors[ACTOR_SNAPSHOT_CAPACITY];     // copied by DMA
-    Uint8 animations[ACTOR_SNAPSHOT_CAPACITY]; // each sprite's lastNo
-    // restored through the dispatcher
-    Uint8 spriteFlags[ACTOR_SNAPSHOT_CAPACITY];
-    // both image and shadow priority
-    Uint8 priorities[ACTOR_SNAPSHOT_CAPACITY];
+    Uint8 slots[ACTOR_SNAPSHOT_CAPACITY];       // actor ids, or ACTOR_SNAPSHOT_EMPTY
+    ACTOR actors[ACTOR_SNAPSHOT_CAPACITY];      // copied by DMA
+    Uint8 animations[ACTOR_SNAPSHOT_CAPACITY];  // each sprite's lastNo
+    Uint8 spriteFlags[ACTOR_SNAPSHOT_CAPACITY]; // restored through the dispatcher
+    Uint8 priorities[ACTOR_SNAPSHOT_CAPACITY];  // both image and shadow priority
 } ACTOR_SNAPSHOT;
 
 STATIC_ASSERT(offsetof(ACTOR_SNAPSHOT, actors) == 32);

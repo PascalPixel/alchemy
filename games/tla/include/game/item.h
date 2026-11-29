@@ -8,8 +8,8 @@
 
 struct UNIT;
 
-// An inventory entry's parts, and a unit's slot count. bits: 15..11 quantity | 10 broken | 9
-// equipped | 8..0 item id
+// An inventory entry's parts, and a unit's slot count. An entry is a halfword: the item id in bits
+// 0 to 8, then the equipped bit, the broken bit, and the quantity in bits 11 to 15.
 typedef enum INVENTORY_ENCODING
 {
     INVENTORY_ITEM_ID_MASK   = 0x1ff,
@@ -36,11 +36,11 @@ typedef enum INVENTORY_REMOVE_RESULT
     INVENTORY_REMOVE_LAST       = 2
 } INVENTORY_REMOVE_RESULT;
 
-// The equipMask bit of character `no` (ISAAC to PIERS): gmItemCanUnitEquipDirect reads the bit of
+// The equipMask bit of `character` (ISAAC to PIERS): gmItemCanUnitEquipDirect reads the bit of
 // the unit's character.
-#define EQUIP_CHARACTER(no)  (1 << (no))
+#define EQUIP_CHARACTER(character) (1 << (character))
 // Every one of the eight characters' bits.
-#define EQUIP_ALL_CHARACTERS 0xff
+#define EQUIP_ALL_CHARACTERS       0xff
 
 // The bits of ITEM_DEFINITION.flags.
 typedef enum ITEM_FLAGS
@@ -48,7 +48,7 @@ typedef enum ITEM_FLAGS
     ITEM_CURSED          = 0x01, // equipping it curses the wearer (UNIT.curse)
     // Once equipped it cannot be taken off, or dropped while worn.
     ITEM_CANNOT_UNEQUIP  = 0x02,
-    // A rare item: the rare weapons and armour, keys and the other one-of-a-kind items carry it.
+    // A rare item: the rare weapons and armor, keys and the other one-of-a-kind items carry it.
     ITEM_RARE            = 0x04,
     // An important item: never dropped, and worth nothing to a shop.
     ITEM_INDISPENSABLE   = 0x08,
@@ -62,14 +62,14 @@ typedef enum ITEM_FLAGS
 #define ITEM_USE_FREE      0 // nothing: it is kept, as equipment is
 #define ITEM_USE_CONSUMED  1 // one is used up
 #define ITEM_USE_MAY_BREAK 2 // may break when used
-// Not used up: equipped, it teaches its actionId as Psynergy.
+// Not used up: equipped, it teaches its abilityId as Psynergy.
 #define ITEM_USE_TEACHES   3
 #define ITEM_USE_EMPTIES   4 // Hermes' Water leaves an Empty Bottle
 
 // What gmItemGetEquipmentGroup sorts an item into.
 typedef enum EQUIPMENT_GROUP
 {
-    // anything not a weapon or armor, rings included
+    // Anything not a weapon or armor, rings included.
     EQUIPMENT_GROUP_NONE   = 0,
     EQUIPMENT_GROUP_WEAPON = 1,
     EQUIPMENT_GROUP_ARMOR  = 2
@@ -92,20 +92,25 @@ typedef enum ITEM_TYPE
 {
     // Not equipment: Herb, the keys, unused rows.
     ITEM_TYPE_NONE           = 0,
-    ITEM_TYPE_WEAPON         = 1, // swords, axes, maces, rods and staffs
-    ITEM_TYPE_ARMOR          = 2, // armor, clothes and robes
-    ITEM_TYPE_SHIELD         = 3, // shields, gloves and armlets
-    ITEM_TYPE_HELM           = 4, // helms, caps, crowns and circlets
-    ITEM_TYPE_BOOTS          = 5, // Hyper Boots to Turtle Boots and the greaves
-                         // The items that teach Psynergy while held: Orb of Force to Teleport
-                         // Lapis.
+    // Swords, axes, maces, rods and staffs.
+    ITEM_TYPE_WEAPON         = 1,
+    // Armor, clothes and robes.
+    ITEM_TYPE_ARMOR          = 2,
+    // Shields, gloves and armlets.
+    ITEM_TYPE_SHIELD         = 3,
+    // Helms, caps, crowns and circlets.
+    ITEM_TYPE_HELM           = 4,
+    // Hyper Boots to Turtle Boots and the greaves.
+    ITEM_TYPE_BOOTS          = 5,
+    // The items that teach Psynergy while held: Orb of Force to Teleport Lapis.
     ITEM_TYPE_PSYNERGY       = 6,
     // The Trident alone: "A weapon with a unique purpose".
     ITEM_TYPE_TRIDENT        = 7,
-    ITEM_TYPE_RING           = 8, // Adept Ring to War Ring
-    ITEM_TYPE_SHIRT          = 9, // Mythril Shirt to Divine Camisole
-                         // Mysterious Card, Trainer's Whip and Tomegathericon: "Equip to change
-                         // your class".
+    // Adept Ring to War Ring.
+    ITEM_TYPE_RING           = 8,
+    // Mythril Shirt to Divine Camisole.
+    ITEM_TYPE_SHIRT          = 9,
+    // Mysterious Card, Trainer's Whip and Tomegathericon: "Equip to change your class".
     ITEM_TYPE_CLASS_CHANGE   = 10,
     // The four Elemental Stars and the Mythril Bags that hold them; the item menu treats them as it
     // does items that are not equipment.
@@ -118,7 +123,7 @@ typedef enum ITEM_TYPE
 // the EQUIP_EFFECT_SCALE_ effects are in tenths.
 #define STAT_SCALE_ONE     10
 
-// What an equipped item does for its wearer (ItemEquipEffect.kind): adds to a stat or to an
+// What an equipped item does for its wearer (EQUIP_EFFECT.kind): adds to a stat or to an
 // element's power or resistance, scales a stat in tenths, or one of a few effects of its own.
 typedef enum EQUIP_EFFECT_KIND
 {
@@ -152,7 +157,7 @@ typedef enum EQUIP_EFFECT_KIND
     // "The curse can be removed": sets CURSE_REMOVABLE, which lifts CURSE_BOUND.
     EQUIP_EFFECT_CURSE_REMOVABLE,
     EQUIP_EFFECT_ADD_ACTIONS, // more actions each turn
-    // sets FLAG_LURE_CAP while worn: encounters come faster
+    // Sets FLAG_LURE_CAP while worn: encounters come faster.
     EQUIP_EFFECT_LURE
 } EQUIP_EFFECT_KIND;
 
@@ -172,21 +177,20 @@ STATIC_ASSERT(offsetof(EQUIP_EFFECT, amount) == 1);
 // the action it is used for.
 typedef struct ITEM_DEFINITION
 {
-    Uint16 price;                // coins
-    Uint8  type;                 // ITEM_TYPE; 0 for an item that is not equipment
-    Uint8  flags;                // ITEM_FLAGS
-    Uint16 equipMask;            // one bit per character that can equip it, bit 0 Isaac
-    Uint16 icon;                 // indexes ItemIcons
-    Sint16 attack;               // Attack added while equipped
-    Sint8  defense;              // Defense added while equipped
-    Uint8  unleashChance;        // in steps of 5 percent
-    Uint8  useType;              // what using it costs (an ITEM_USE_ value)
-    Uint16 unleashAbility;       // the action a weapon unleashes, or 0
-    Uint8  padding[4];           // 0 in every row
-    long   element;              // a weapon's attack element; ELEMENT_NONE for none
-    EQUIP_EFFECT
-    effects[EQUIP_EFFECT_SLOTS]; // what it does while equipped
-    Uint16 abilityId;            // the ability used, or taught as Psynergy
+    Uint16       price;                       // coins
+    Uint8        type;                        // ITEM_TYPE; 0 for an item that is not equipment
+    Uint8        flags;                       // ITEM_FLAGS
+    Uint16       equipMask;                   // who can equip it, an EQUIP_CHARACTER bit each
+    Uint16       icon;                        // indexes ItemIcons
+    Sint16       attack;                      // Attack added while equipped
+    Sint8        defense;                     // Defense added while equipped
+    Uint8        unleashChance;               // in steps of 5 percent
+    Uint8        useType;                     // what using it costs (an ITEM_USE_ value)
+    Uint16       unleashAbility;              // the action a weapon unleashes, or 0
+    Uint8        padding[4];                  // 0 in every row
+    long         element;                     // a weapon's attack element; ELEMENT_NONE for none
+    EQUIP_EFFECT effects[EQUIP_EFFECT_SLOTS]; // what it does while equipped
+    Uint16       abilityId;                   // the ability used, or taught as Psynergy
 } ITEM_DEFINITION;
 
 STATIC_ASSERT(sizeof(ITEM_DEFINITION) == 44);
@@ -208,10 +212,11 @@ STATIC_ASSERT(offsetof(ITEM_DEFINITION, abilityId) == 40);
 ITEM_DEFINITION *gmItemGetDirectStub(Sint32 item);
 
 // Rolls whether a character's weapon unleashes, 5 percent a point of its chance.
-Sint32           gmEquipmentRollUnleashStub(struct UNIT *owner);
+Sint32           gmEquipmentRollUnleashStub(struct UNIT *unit);
 // Returns whether the character's class may equip the item, 0 for any unit past the eight
 // characters (gmItemCanUnitEquipDirect).
-Sint32           gmItemCanUnitEquipDirectStub(Sint32 unit, Sint32 item);
+Sint32           gmItemCanUnitEquipDirectStub(Sint32 unitId, Sint32 item);
+// Adds `delta` to a rare item counter and returns its new count.
 Sint32           gmRareItemStockAdjust(Sint32 counter, Sint32 delta);
 
 #endif

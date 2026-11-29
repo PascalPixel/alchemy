@@ -79,12 +79,20 @@ extern Sint32         MiaBoardsShip[];
 static void scRippleStop(void);
 static void scCurtainStart(void);
 
+// The gangway, in two pieces (SPRITE_GANGWAY), north and south.
 enum
 {
-    // The gangway, in two pieces (SPRITE_GANGWAY): its northern half.
     ACTOR_GANGWAY_NORTH = ACTOR_FIRST_PLACED,
     ACTOR_GANGWAY_SOUTH
 };
+
+// The metatile behaviors the scene's cues answer: the gangway's south end, whose behavior is the
+// exit back into the shack, and its north end, where the Black Orb is used.
+typedef enum LEMURIAN_SHIP_METATILE_BEHAVIOR
+{
+    METATILE_BEHAVIOR_LEMURIAN_SHIP_TO_SHACK    = LEMURIAN_SHIP_TO_TIMBER_ROOMS_C,
+    METATILE_BEHAVIOR_LEMURIAN_SHIP_GANGWAY_END = 10
+} LEMURIAN_SHIP_METATILE_BEHAVIOR;
 
 // The deck height of a party member who has not yet boarded. The swell (scShipUpdateSwell) moves
 // only those who have.
@@ -115,10 +123,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return LemurianShipActorPlacements;
 }
 
-// Walking off the south end of the gangway to the Lemurian ship (metatiles (18,
-// 20) to (20, 20)) goes back into the shack in Lalivero. The backdrop colour is
-// cleared to black for the way out.
-static void scLemurianShipLeaveTheShip(void)
+// Walking off the south end of the gangway (metatiles (18, 20) to (20, 20)) goes back into the
+// shack in Lalivero, the backdrop cleared to black for the way out.
+static void scLemurianShipWalkBackToShack(void)
 {
     syImportScriptSetExitRequest(FieldStateWork->stepCue);
     IO_WRITE16(0, &PLTT_BACKDROP);
@@ -216,7 +223,8 @@ static void scShipUpdateSwell(void)
     grid = MapGridState[0];
     if (OrbGlowActive != 0)
     {
-        // The blend is a halfword in the tick, written through its address.
+        // The orb's glow pulses: BLDALPHA's first weight is its strength, the second swells
+        // between 5 and 11.
         Uint16 blend;
 
         swell   = syMulFX(sySin(OrbGlowPhase << 9), 3);
@@ -226,6 +234,8 @@ static void scShipUpdateSwell(void)
     }
     if (SwellActive != 0)
     {
+        // The hull and deck rock 2 pixels up and down, and those aboard with them; the
+        // companions' ground follows the leader's deck height.
         swell                                        = toFIXED(syMulFX(sySin(SwellPhase << 9), 2));
         grid->layers[MAPGRID_LAYER_MIDDLE].offsetY   = ShipHullY + swell;
         grid->layers[MAPGRID_LAYER_OVERHEAD].offsetY = ShipDeckY + swell;
@@ -287,28 +297,26 @@ static void scShipUpdateSwell(void)
     }
 }
 
-// Remembers the leader's height on deck, so that from then on he bobs with the ship.
+// Each member's boarding script calls one of these as he or she lands on the deck: the height
+// there is kept, so that from then on the swell rocks him or her with the ship.
 static Sint32 scLemurianShipLeaderStepOnDeck(ACTOR *interpreter)
 {
     LeaderDeckY = fdActorGet(ACTOR_PARTY_LEADER)->y.fixed;
     return 0;
 }
 
-// Remembers Garet's height on deck, so that from then on he bobs with the ship.
 static Sint32 scLemurianShipGaretStepOnDeck(ACTOR *interpreter)
 {
     GaretDeckY = fdActorGet(ACTOR_GARET)->y.fixed;
     return 0;
 }
 
-// Remembers Mia's height on deck, so that from then on she bobs with the ship.
 static Sint32 scLemurianShipMiaStepOnDeck(ACTOR *interpreter)
 {
     MiaDeckY = fdActorGet(ACTOR_MIA)->y.fixed;
     return 0;
 }
 
-// Remembers Ivan's height on deck, so that from then on he bobs with the ship.
 static Sint32 scLemurianShipIvanStepOnDeck(ACTOR *interpreter)
 {
     IvanDeckY = fdActorGet(ACTOR_IVAN)->y.fixed;
@@ -324,14 +332,13 @@ static Sint32 scLemurianShipIvanStepOnDeck(ACTOR *interpreter)
 static void scLemurianShipSetSail(void)
 {
     MAP_GRID_SCROLL_STATE *grid;
-    ACTOR                 *ship;
+    ACTOR                 *gangway;
     FIELD_STATE           *state;
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCopyMetatileAttributes(18, 0, 3, 1, 18, 12);
-    // Garet, Mia and Ivan step out around the leader. Garet: "It looks like it's finally time to
-    // leave Gondowan." Ivan and Mia say how much has happened.
+    // Garet, Mia and Ivan step out around the leader, and they say how much has happened.
     fdScriptSetMessageId(MsgFieldLooksLikeFinally);
     syFieldActorLaunchFromLeader(ACTOR_GARET, -10, 16, FACING_NORTH);
     syFieldActorLaunchFromLeader(ACTOR_MIA, 0, 24, FACING_NORTH);
@@ -561,9 +568,9 @@ static void scLemurianShipSetSail(void)
     scCurtainStart();
     fdScriptWait(LEMURIAN_SHIP_DEPARTURE_DELAY_TICKS);
     grid                                      = MapGridState[0];
-    ship                                      = fdActorGet(ACTOR_GANGWAY_NORTH);
-    ship->acceleration                        = toFIXED(0.002);
-    ship->speedLimit                          = toFIXED(2);
+    gangway                                   = fdActorGet(ACTOR_GANGWAY_NORTH);
+    gangway->acceleration                     = toFIXED(0.002);
+    gangway->speedLimit                       = toFIXED(2);
     grid->layers[MAPGRID_LAYER_GROUND].speedX = -toFIXED(3) / 16;
     fdActorWalkByAndWait(ACTOR_GANGWAY_NORTH, 60, 0);
     grid->layers[MAPGRID_LAYER_GROUND].speedX = -toFIXED(3) / 8;
@@ -622,7 +629,7 @@ static void scLemurianShipRaiseTheShip(void)
     Sint32                 white;
     Sint32                 dark;
     FIXED                  risen;
-    Uint16                 count; // each control, read into the tick by syIORead16
+    Uint16                 bgControl;
 
     grid = MapGridState[0];
 
@@ -677,15 +684,16 @@ static void scLemurianShipRaiseTheShip(void)
     } while (risen < toFIXED(90));
     syCloseEvent(scOrbGlowFade);
     SprayActive = 0;
-    syIORead16(&REG_BG3CNT, &count);
-    count      = (count & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
-    REG_BG3CNT = count;
-    syIORead16(&REG_BG2CNT, &count);
-    count      = (count & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
-    REG_BG2CNT = count;
-    syIORead16(&REG_BG1CNT, &count);
-    count         = (count & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(2);
-    REG_BG1CNT    = count;
+    // The risen ship is drawn in front of the sea now.
+    syIORead16(&REG_BG3CNT, &bgControl);
+    bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
+    REG_BG3CNT = bgControl;
+    syIORead16(&REG_BG2CNT, &bgControl);
+    bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
+    REG_BG2CNT = bgControl;
+    syIORead16(&REG_BG1CNT, &bgControl);
+    bgControl     = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(2);
+    REG_BG1CNT    = bgControl;
     OrbGlowActive = 0;
     sySoundPlay(SE_STOP_ACTION_SE);
     sySynch(1);
@@ -721,7 +729,7 @@ static void scLemurianShipRaiseTheShip(void)
 Sint32 scInit(void)
 {
     MAP_GRID_SCROLL_STATE *grid;
-    Uint16                 count; // each control, read into the tick by syIORead16
+    Uint16                 bgControl;
 
     grid = MapGridState[0];
     if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_WITH_BLACK_ORB)
@@ -767,24 +775,24 @@ Sint32 scInit(void)
         SET_IMAGE_PRIORITY(actor, 1);
         SET_SHADOW_PRIORITY(actor, 1);
     }
-    syIORead16(&REG_BG3CNT, &count);
-    count      = (count & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(2);
-    REG_BG3CNT = count;
-    syIORead16(&REG_BG2CNT, &count);
-    count      = (count & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
-    REG_BG2CNT = count;
-    syIORead16(&REG_BG1CNT, &count);
-    count      = (count & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
-    REG_BG1CNT = count;
+    syIORead16(&REG_BG3CNT, &bgControl);
+    bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(2);
+    REG_BG3CNT = bgControl;
+    syIORead16(&REG_BG2CNT, &bgControl);
+    bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
+    REG_BG2CNT = bgControl;
+    syIORead16(&REG_BG1CNT, &bgControl);
+    bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
+    REG_BG1CNT = bgControl;
     IO_WRITE16(BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG2
                    | BLDCNT_TGT2_BD,
                &REG_BLDCNT);
     IO_WRITE16(BLEND_ALPHA(16, 8), &REG_BLDALPHA);
     {
-        MAP_GRID_LAYER_SCROLL *layer  = grid->layers + 1;
+        MAP_GRID_LAYER_SCROLL *layer  = grid->layers + MAPGRID_LAYER_MIDDLE;
 
         layer->offsetY               -= toFIXED(90);
-        layer                         = grid->layers + 2;
+        layer                         = grid->layers + MAPGRID_LAYER_OVERHEAD;
         layer->offsetY               -= toFIXED(90);
     }
     fdMapGridCenterOnFollowedPoint();
@@ -1039,14 +1047,18 @@ ACTOR_PLACE LemurianShipActorPlacements[] = {
 };
 
 CUE LemurianShipCues[] = {
-    {CUE_STEP, 1, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipLeaveTheShip)},
+    {CUE_STEP,
+     METATILE_BEHAVIOR_LEMURIAN_SHIP_TO_SHACK, CONDITION_ALWAYS,
+     SCRIPT_REF(scLemurianShipWalkBackToShack)},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS),
      0, CONDITION_ALWAYS,
      SCRIPT_REF(scRippleStopForReveal)},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES),
      0, CONDITION_ALWAYS,
      SCRIPT_REF(scRippleStart)},
-    {USE_ITEM(ITEM_BLACK_ORB), 10, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipRaiseTheShip)},
+    {USE_ITEM(ITEM_BLACK_ORB),
+     METATILE_BEHAVIOR_LEMURIAN_SHIP_GANGWAY_END, CONDITION_ALWAYS,
+     SCRIPT_REF(scLemurianShipRaiseTheShip)},
     {CUE_TABLE_END},
 };
 
@@ -1076,6 +1088,8 @@ Sint32 IvanDeckY          = SHIP_NOT_ON_DECK;
 // SHIP_GLOW_COLORS colours.
 Uint16 ShipGlowStep       = 0;
 
+// How each of the party boards: a few steps north along the gangway, a high jump up onto the deck,
+// a pause, and on to a place on it.
 Sint32 LeaderBoardsShip[] = {
     SC_ANIMATION(2),
     SC_MOVE_BY(-8, 0, 0),

@@ -78,18 +78,18 @@ extern Sint16 *ColossoLetteringScript;
 static void    scColossoLoadLettering(Sint32 id)
 {
     Uint8 *buf;
-    Sint32 off;
+    Sint32 paletteOffset;
 
     // Room for the palettes and seven pictures: Go!, the eighth, unpacks past the block's end into
     // the free EWRAM after it.
     buf = syHeapAllocateEWRAM(COLOSSO_PALETTE_BYTES + 7 * COLOSSO_LETTERING_PICTURE_BYTES);
     if (ColossoLetteringSlot == -1)
         ColossoLetteringSlot = syVRAMCacheFindFreeEntry();
-    off = ColossoLetteringPaletteOffsets[id];
+    paletteOffset = ColossoLetteringPaletteOffsets[id];
     if (id == COLOSSO_PICTURE_WIN_LOSE_FOR_LOSS)
         id = COLOSSO_PICTURE_WIN_LOSE;
     syFieldDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LETTERING), buf);
-    syDMAXCopy(buf + off,
+    syDMAXCopy(buf + paletteOffset,
                (void *)&OBJ_PLTT_COLOR(COLOSSO_LETTERING_PALETTE, 0),
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -113,7 +113,7 @@ static void scColossoUpdateLettering(void)
     Uint32              flags;
     Sint32              scale, blend, speed, centerX;
     Sint32              matrix, i, x, y, left;
-    AFFINE_TRANSFORM    work;
+    AFFINE_TRANSFORM    transform;
 
 commands:
     if (ColossoLetteringTimer == 0)
@@ -201,10 +201,10 @@ commands:
         if (progress >= duration)
             ColossoLetteringMoveDuration = 0;
     }
-    work.angle                = 0;
-    work.scaleX               = scale;
-    work.scaleY               = scale;
-    matrix                    = (Sint16)syOAMMatrixAllocateFromTransform(&work);
+    transform.angle           = 0;
+    transform.scaleX          = scale;
+    transform.scaleY          = scale;
+    matrix                    = (Sint16)syOAMMatrixAllocateFromTransform(&transform);
     ColossoLetteringPosition += speed;
     centerX                   = ColossoLetteringPosition / COLOSSO_LETTERING_SUBPIXELS;
     switch (ColossoLetteringMode)

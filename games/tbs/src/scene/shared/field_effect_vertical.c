@@ -4,55 +4,56 @@
 // the caster and its front half, the same arc upside down, in front.
 
 // How long a ring lives, in ticks, swelling and shrinking over half a sine wave.
-#define VERTICAL_EFFECT_TICKS 32
+#define RING_RISE_TICKS 32
 
-// The ring's back half: it rises a pixel a tick on the watched actor, up to 13 pixels south of it
-// while small.
+// An update function for the ring's back half: it rises a pixel a tick over the watched actor, 8
+// pixels south of it at full size and up to 13 while small, and is released after RING_RISE_TICKS.
 static void scFieldEffectRiseRingBackHalf(ACTOR *actor)
 {
     ACTOR *anchor;
-    Sint32 frame;
-    FIXED  amplitude;
+    Sint32 tick;
+    FIXED  scale;
 
     anchor       = (ACTOR *)actor->watchedActor;
     actor->timer = actor->timer + 1;
-    frame        = actor->timer;
+    tick         = actor->timer;
 
-    if (frame >= VERTICAL_EFFECT_TICKS)
+    if (tick >= RING_RISE_TICKS)
     {
         fdActorRelease(actor);
         return;
     }
 
-    amplitude       = sySin(frame * (DEGtoANG(180) / VERTICAL_EFFECT_TICKS));
-    actor->scaleX   = amplitude;
-    actor->scaleY   = amplitude;
+    scale           = sySin(tick * (DEGtoANG(180) / RING_RISE_TICKS));
+    actor->scaleX   = scale;
+    actor->scaleY   = scale;
     actor->x.fixed  = anchor->x.fixed;
     actor->y.fixed += toFIXED(1);
-    actor->z.fixed  = anchor->z.fixed + (toFIXED(1) - amplitude) * 5 + toFIXED(8);
+    actor->z.fixed  = anchor->z.fixed + (toFIXED(1) - scale) * 5 + toFIXED(8);
 }
 
-// The ring's front half, the back half's arc upside down, rising with it.
+// An update function for the ring's front half, the back half's arc upside down: it rises with the
+// back half, 16 pixels south of the watched actor at full size and as little as 11 while small.
 static void scFieldEffectRiseRingFrontHalf(ACTOR *actor)
 {
     ACTOR *anchor;
-    Sint32 frame;
-    FIXED  amplitude;
+    Sint32 tick;
+    FIXED  scale;
 
     anchor       = (ACTOR *)actor->watchedActor;
     actor->timer = actor->timer + 1;
-    frame        = actor->timer;
+    tick         = actor->timer;
 
-    if (frame >= VERTICAL_EFFECT_TICKS)
+    if (tick >= RING_RISE_TICKS)
     {
         fdActorRelease(actor);
         return;
     }
 
-    amplitude       = sySin(frame * (DEGtoANG(180) / VERTICAL_EFFECT_TICKS));
-    actor->scaleX   = amplitude;
-    actor->scaleY   = -amplitude;
+    scale           = sySin(tick * (DEGtoANG(180) / RING_RISE_TICKS));
+    actor->scaleX   = scale;
+    actor->scaleY   = -scale;
     actor->x.fixed  = anchor->x.fixed;
     actor->y.fixed += toFIXED(1);
-    actor->z.fixed  = anchor->z.fixed - (toFIXED(1) - amplitude) * 5 + toFIXED(16);
+    actor->z.fixed  = anchor->z.fixed - (toFIXED(1) - scale) * 5 + toFIXED(16);
 }

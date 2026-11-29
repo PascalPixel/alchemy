@@ -8,6 +8,7 @@
 #include "types.h"
 
 struct BATTLE_EFFECT_PARM;
+// Meteor's and Outer Space's fall through the starfield, then the burst; mode says which.
 void btEffectRunStarfieldFall(struct BATTLE_EFFECT_PARM *effect, Sint32 mode);
 // The battle dissolves into darkness and a sun climbs over a ring of orbs while burning drops rain,
 // then the scene bursts in embers and flashes.

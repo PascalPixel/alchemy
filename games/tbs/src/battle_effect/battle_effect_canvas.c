@@ -4,9 +4,8 @@
 // How far a row of btEffectWipeCanvas's wipe lags behind its front, at most: each row lags a random
 // 0 to WIPE_LAG_MAX pixels.
 #define WIPE_LAG_MAX    63
-// Where the across wipe's front stops, three ticks past
-
-// CANVAS_SIZE + WIPE_LAG_MAX, where the wipe is finished.
+// Where the across wipe's front stops, three ticks past CANVAS_SIZE + WIPE_LAG_MAX, where the wipe
+// is finished.
 #define WIPE_ACROSS_END 256
 
 // Wipes the whole canvas to one colour with a ragged edge, a tick at a time: 23 ticks across, 15
@@ -383,7 +382,8 @@ void btEffectStartTiledCanvas(Sint32 bgControl)
     for (row = 0; row != CANVAS_TILES; row++)
     {
         EFFECT_WRITE_CANVAS_MAP_ROW(row, column, offset);
-        for (column = 0; column != 8; column++, offset += 2)
+        // Two tiles to a map entry.
+        for (column = 0; column != CANVAS_TILES / 2; column++, offset += 2)
         {
             *(volatile Uint16 *)((Uint8 *)BG_CANVAS_MAP + offset) = 0;
         }
@@ -419,9 +419,10 @@ void btEffectEndCanvasLayer(void)
     REG_BLDCNT = 0;
     sySynch(1);
 
+    // The zoomed background comes back with 7 taken off each colour channel, then brightens from
+    // the darkened level back to its own colours over eight ticks.
     btBackgroundSetModeStub(BATTLE_BACKGROUND_ZOOMED, battle->bg, 7);
     sySynch(1);
-    // The background brightens from the darkened level back to its own colours over eight ticks.
     for (i = 0; i != BACKGROUND_DARKENED_LEVEL / BACKGROUND_RESTORE_STEP; i++)
     {
         btBackgroundSetPaletteLevelStub(battle->bg,
@@ -529,12 +530,12 @@ void btEffectSetupCanvasTileMap(void)
 // line's ends are clipped to the canvas's rows only.
 void btEffectDrawClippedCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sint32 color)
 {
-    Sint32 dx     = x1 - x0;
-    Sint32 dy     = y1 - y0;
+    Sint32 dx       = x1 - x0;
+    Sint32 dy       = y1 - y0;
     // The slower axis is followed in 8.8 fixed point, a pixel each time the fraction carries into
     // the whole part.
-    Sint32 frac   = Q_8_8(0.5);
-    Uint8 *canvas = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_CANVAS);
+    Sint32 fraction = Q_8_8(0.5);
+    Uint8 *canvas   = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_CANVAS);
     Sint32 step;
     Sint32 i;
     Sint32 x;
@@ -556,9 +557,9 @@ void btEffectDrawClippedCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, S
             y0  = y1;
             y1  = tmp;
             dx  = x1 - x0;
-            // LEFTOVER(template): dy recomputed after the swap and never read
-            // * again, as the shallow arm's swap below recomputes both deltas and
-            // * reads dy for its y step; as the line removed.
+            // LEFTOVER(template): dy recomputed after the swap and never read again, as the
+            // shallow arm's swap below recomputes both deltas and reads dy for its y step; as the
+            // line removed.
             dy  = y1 - y0;
         }
         step = ABS(x1 - x0) * Q_8_8(1) / ABS(y1 - y0);
@@ -568,14 +569,14 @@ void btEffectDrawClippedCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, S
             offset = CANVAS_PIXEL_OFFSET((Uint32)x, (Uint32)i);
             if (canvas[offset] < color)
                 canvas[offset] = color;
-            frac += step;
-            if (frac & Q_8_8(1))
+            fraction += step;
+            if (fraction & Q_8_8(1))
             {
                 if (dx > 0)
                     x++;
                 else
                     x--;
-                frac &= ~Q_8_8(1);
+                fraction &= ~Q_8_8(1);
             }
         }
     }
@@ -589,9 +590,9 @@ void btEffectDrawClippedCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, S
             tmp = y0;
             y0  = y1;
             y1  = tmp;
-            // LEFTOVER(template): dx recomputed after the swap and never read
-            // * again, as the steep arm's swap above recomputes both deltas and
-            // * reads dx for its x step; as the line removed.
+            // LEFTOVER(template): dx recomputed after the swap and never read again, as the steep
+            // arm's swap above recomputes both deltas and reads dx for its x step; as the line
+            // removed.
             dx  = x1 - x0;
             dy  = y1 - y0;
         }
@@ -602,14 +603,14 @@ void btEffectDrawClippedCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, S
             offset = CANVAS_PIXEL_OFFSET((Uint32)i, (Uint32)y);
             if (canvas[offset] < color)
                 canvas[offset] = color;
-            frac += step;
-            if (frac & Q_8_8(1))
+            fraction += step;
+            if (fraction & Q_8_8(1))
             {
                 if (dy > 0)
                     y++;
                 else
                     y--;
-                frac &= ~Q_8_8(1);
+                fraction &= ~Q_8_8(1);
             }
         }
     }

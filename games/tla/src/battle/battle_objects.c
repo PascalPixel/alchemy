@@ -1,20 +1,23 @@
 // Each tick's sprite priorities, the status icons, the poses and the sprites of the battle objects,
 // and the camera they are projected through. Part of battle.c.
 
-// A sprite animation's priority above 3, which is not drawn: a shadow's while its unit is in the
-// air.
-#define SHADOW_HIDDEN_PRIORITY 9
+// The drawing order of a unit's sprite layers (SPR_ANIMATION.priority): its shadow, its body and
+// the overlay drawn with it, and its status icon. A shadow takes SPRITE_LAYER_NOT_DRAWN while its
+// unit is in the air.
+#define LAYER_ORDER_SHADOW      0
+#define LAYER_ORDER_BODY        1
+#define LAYER_ORDER_STATUS_ICON 3
 
 // The status icons' bits in BATTLE_OBJECT.activeStatuses.
-#define ICON_POISON            0x01
-#define ICON_VENOM             0x02 // deadly poison
-#define ICON_STUN              0x04
-#define ICON_PSY_SEAL          0x08
-#define ICON_SLEEP             0x10
-#define ICON_DELUSION          0x20
-#define ICON_HAUNT             0x40
+#define ICON_POISON             0x01
+#define ICON_VENOM              0x02 // deadly poison
+#define ICON_STUN               0x04
+#define ICON_PSY_SEAL           0x08
+#define ICON_SLEEP              0x10
+#define ICON_DELUSION           0x20
+#define ICON_HAUNT              0x40
 // The curse's turns left, 1 to 7, shown as bits 7 to 13.
-#define ICON_GRIM_REAPER_SHIFT 6
+#define ICON_GRIM_REAPER_SHIFT  6
 
 // Builds the status icon bits of unit id's statuses into its battle object's activeStatuses, which
 // btStatusIconCycle shows; an object marked visible keeps its bits. A stun shows no icon on the
@@ -144,7 +147,7 @@ void btStatusIconCycle(BATTLE_OBJECT *slot)
                 icon = (SPR_ANIMATION *)slot->animationEntry;
                 if (icon != 0)
                 {
-                    icon->priority = 3;
+                    icon->priority = LAYER_ORDER_STATUS_ICON;
                     fdSpriteAnimationStartStub(icon, 0);
                 }
             }
@@ -307,18 +310,18 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses, Sint32 re
                 record->scale             = syMulFX(record->scale, battleObject->scale);
                 entry                     = record->entries[0];
                 entry->colorMode          = battleObject->palette;
-                entry->priority           = 1;
+                entry->priority           = LAYER_ORDER_BODY;
                 if ((spriteId = battleObject->overlay) != 0)
                 {
                     entry           = (SPR_ANIMATION *)fdSpriteAddAnimationStub(record, spriteId);
-                    entry->priority = 1;
+                    entry->priority = LAYER_ORDER_BODY;
                 }
                 if ((spriteId = battleObject->animation) != 0)
                 {
                     entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(record, spriteId);
                     battleObject->animationEntry = entry;
                     fdSpriteAnimationStartStub(entry, 0);
-                    entry->priority = 3;
+                    entry->priority = LAYER_ORDER_STATUS_ICON;
                 }
                 if ((spriteId = battleObject->shadow) != 0)
                 {
@@ -326,7 +329,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses, Sint32 re
                         spriteId = SPRITE_BATTLE_SHADOW_NARROW;
                     entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(record, spriteId);
                     battleObject->shadowEntry = entry;
-                    entry->priority           = 0;
+                    entry->priority           = LAYER_ORDER_SHADOW;
                     record->flags             = 0;
                 }
             }
@@ -433,11 +436,11 @@ void btObjectUpdateSpritePriorities(void)
                     if (part != 0)
                     {
                         SPR_ANIMATION *effect;
-                        Sint32         effectPriority = 0;
+                        Sint32         effectPriority = LAYER_ORDER_SHADOW;
 
                         // An airborne unit's shadow is hidden.
                         if (object->y != 0)
-                            effectPriority = SHADOW_HIDDEN_PRIORITY;
+                            effectPriority = SPRITE_LAYER_NOT_DRAWN;
                         effect = slot->shadowEntry;
                         if (effect->priority != effectPriority)
                         {
@@ -537,7 +540,7 @@ void btObjectUpdateSpritePriorities(void)
 void btActorDetachSpriteScripts(MOTION_OBJECT *object)
 {
     Sint32 storageKind;
-    Sint32 remaining;
+    Sint32 recordIndex;
     void **recordGroups;
     void  *recordGroup;
 
@@ -549,7 +552,7 @@ void btActorDetachSpriteScripts(MOTION_OBJECT *object)
             case ACTOR_SPRITE_ONE: btSpriteDetachScripts(object->records); return;
             case ACTOR_SPRITE_GROUP:
                 recordGroups = object->records;
-                for (remaining = 0; remaining < 4; remaining++)
+                for (recordIndex = 0; recordIndex < ACTOR_SPRITE_GROUP_SIZE; recordIndex++)
                 {
                     recordGroup = *recordGroups++;
                     if (recordGroup != NULL)
@@ -679,7 +682,7 @@ void btCameraSetDefaultView(void)
     BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
     POINT          eyeOffset;
 
-    // A pitch of -1/128 of a turn, 510 pixels away.
+    // A yaw of 3/16 of a turn and a pitch of -1/128, BATTLE_CAMERA_DISTANCE from the centre.
     camera->yaw      = TRIG_TURN * 3 / 16;
     camera->pitch    = TRIG_TURN - TRIG_TURN / 128;
     camera->distance = BATTLE_CAMERA_DISTANCE;
@@ -696,8 +699,8 @@ void btCameraSetDefaultView(void)
     syCalcPoint(eyeOffset, (Sint32 *)camera);
 }
 
-// Returns a unit's battle object, through its place, or null for a unit with no place.
-// btObjectFindSlot's lookup written out: calling it compiles otherwise.
+// Returns a unit's battle object, through its place in BATTLE_STATE.placement, or null for a unit
+// with no place: the same lookup as btObjectFindSlot, for the other parts of the battle.
 BATTLE_OBJECT *btObjectGet(Sint32 objectId)
 {
     BATTLE_STATE  *battle = RamHeapSlots->battleState;

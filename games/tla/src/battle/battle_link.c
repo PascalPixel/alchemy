@@ -36,7 +36,7 @@ Sint32 btLinkBattleReceiveParty(void)
             break;
         }
         sySerialWaitForReceive();
-        if (opponent->side != 0)
+        if (opponent->side != BATTLE_SIDE_NONE)
         {
             memberCount += 1;
         }
@@ -141,8 +141,8 @@ Sint32 btLinkBattleSendParty(void)
     }
 }
 
-// Copies a name's first four characters, an underscore for each zero, and returns a pointer to the
-// end. UB: the copy is on the stack; UBFIX keeps it.
+// Unused: copies a name's first four characters, an underscore for each zero, and returns a pointer
+// to the copy's end.
 Uint8 *btTextCopyFourCharsUnderscored(Uint32 unusedA, Uint32 unusedB, Uint16 *src)
 {
 #if FIX_RETURNED_STACK_BUFFER
@@ -356,7 +356,8 @@ Sint32 btLinkBattleSyncTurn(void)
     return 0;
 }
 
-// Records the unit id the link opponent knows each party member by.
+// Records the unit id the link opponent knows each party member by: an enemy's, FIRST_ENEMY_UNIT on
+// from the first member, as memberSlot - FIRST_ENEMY_UNIT comes out in the byte it is stored in.
 Sint32 btPartyAssignOpponentSlots(void)
 {
     Uint16        activeMembers[8];

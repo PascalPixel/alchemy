@@ -12,6 +12,7 @@
 // stands on it; cracked floors give way under the party, and Sand lets Felix pass along stretches
 // of sand. The last room, with its six symbol blocks and the Dullahan, is
 // anemos_inner_sanctum_entrance.c.
+
 #include "scene/script_layer.h"
 #include "field/field_mode.h"
 #include "field/script_inline.h"

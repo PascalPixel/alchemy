@@ -1,12 +1,13 @@
-// The Anemos Inner Sanctum's hall under Contigo, which the party reaches by Teleport from the
-// circle in the middle of the town, and in the same map the Sanctum's last room
-// (SceneIdAnemosInnerSanctumEntrance).
+// The small stone rooms with dragon statues behind the doors at the head of the Anemos Sanctum's
+// steps by Contigo's geoglyph, and in the same map the Inner Sanctum's last room, reached from its
+// Dragon Skin and Orihalcon chests' rooms (SceneIdAnemosInnerSanctumEntrance).
 //
 // In the last room six grey stone blocks, each with a glowing symbol on top, stand around a dark
 // square. Felix pushes them or moves them with Move until all six stand on the square; their
 // symbols light up, and Hover cast standing on them floats the party north across the gap to the
 // shadow who keeps the light. He challenges them, and the battle with the Dullahan begins; once he
 // is beaten, his light rises in his place.
+
 #include "../field/actor_set_sprite_priority.c"
 #include "field/actor_script.h"
 #include "field/field_mode.h"
@@ -50,6 +51,18 @@ void scAnemosInnerSanctumEntranceSetLightPicture(Uint16 picture);
 #include "edition.h"
 #include "macros.h"
 
+void                         scAnemosInnerSanctumEntranceStartLightSprites(void);
+void                         scAnemosInnerSanctumEntranceSetLightPriority(Uint16 priority);
+void                         scAnemosInnerSanctumEntranceOpenTheWay(void);
+extern Sint32                AnemosInnerSanctumEntranceLightGrowsScript[];
+extern Sint32                AnemosInnerSanctumEntranceLightShrinksScript[];
+extern Sint32                AnemosInnerSanctumEntranceShadowScript[];
+extern Sint32                AnemosInnerSanctumEntranceDragonStatueScript[];
+extern Sint8                 AnemosInnerSanctumEntranceBlockOrder[];
+extern Sint8                 AnemosInnerSanctumEntranceBlockSpots[];
+extern LATE_DATA ACTOR_PLACE AnemosInnerSanctumEntranceEmptyPlacements[];
+extern ACTOR_PLACE           AnemosInnerSanctumEntrancePlacements[];
+
 #include "shared/scene_create_imported_actor.h"
 
 #include "../field/field_effect_move.c"
@@ -79,23 +92,12 @@ typedef enum ANEMOS_INNER_SANCTUM_ENTRANCE_ACTOR_ID
 #define EFFECT_SPRITE_PRIORITY
 #include "../field/field_effect_spawn.c"
 
-extern Sint32 AnemosInnerSanctumEntranceLightGrowsScript[];
-extern Sint32 AnemosInnerSanctumEntranceLightShrinksScript[];
-extern Sint32 AnemosInnerSanctumEntranceShadowScript[];
-extern Sint8  AnemosInnerSanctumEntranceBlockOrder[];
-void          scAnemosInnerSanctumEntranceStartLightSprites(void);
-void          scAnemosInnerSanctumEntranceSetLightPriority(Uint16 priority);
-void          scAnemosInnerSanctumEntranceOpenTheWay(void);
-
-extern Sint32 AnemosInnerSanctumEntranceDragonStatueScript[];
-
-struct ACTOR;
-
+// The glows drawn over the symbol blocks (scLightSpritesDraw): the VRAM cache entry of their tiles,
+// how many actors carry one and which, their sprites, the large mode, the priority (-1 for each
+// actor's own) and the picture row.
 Sint16 LightSpriteTile                        BSS_DATA;
 Sint16 LightSpriteCount                       BSS_DATA;
-// The actors that carry a glow, LightSpriteCount of them.
 ACTOR                                        *LightSpriteActors[16] BSS_DATA;
-// The glows' sprite attributes, built each tick by scLightSpritesDraw.
 LIGHT_OAM                                     LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge                      BSS_DATA;
 Sint16 LightSpritePriority                    BSS_DATA;
@@ -126,10 +128,7 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern LATE_DATA ACTOR_PLACE AnemosInnerSanctumEntranceEmptyPlacements[];
-extern ACTOR_PLACE           AnemosInnerSanctumEntrancePlacements[];
-
-const ACTOR_PLACE           *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == (Sint32)&SceneIdAnemosInnerSanctumEntrance)
         return AnemosInnerSanctumEntrancePlacements;
@@ -206,18 +205,15 @@ void scAnemosInnerSanctumEntranceShadowByHeight(ACTOR *actor)
         fdActorSetSpriteFlags(actor, 0);
 }
 
-extern Sint8 AnemosInnerSanctumEntranceBlockSpots[];
-
 // Felix moves one of the six symbol blocks in the last room, with Move or by pushing it. Once all
 // six stand together on the dark square in the middle of the room (metatiles (11, 27) to (13, 28)),
 // their symbols light up and flicker with a rising sound, and the blocks stay put for the rest of
 // the visit.
 //
 // Each block has its own spot, in AnemosInnerSanctumEntranceBlockSpots.
-void         scAnemosInnerSanctumEntranceMoveBlock(Sint32 unused, Sint32 block)
+void scAnemosInnerSanctumEntranceMoveBlock(Sint32 unused, Sint32 block)
 {
     Sint32       i;
-
     const Sint8 *x = AnemosInnerSanctumEntranceBlockSpots;
     const Sint8 *z = AnemosInnerSanctumEntranceBlockSpots + 1;
 

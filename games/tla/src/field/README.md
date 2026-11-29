@@ -1,12 +1,18 @@
 # Field Engine (`games/tla/src/field/`)
 
-Code reference for The Lost Age's field mode (`fdModeRun`), event priorities
-(adding `fdActorMoveWithCarriers`), the 12 prioritized field requests,
-movement-mode scripts, 12 new field Psynergies, World Map & Lemurian Ship,
-encounters, and Contigo's three minigames. For the conceptual model, see
+Every town, dungeon, sea voyage, and World Map walk in The Lost Age runs through
+one field mode (`fdModeRun` in `field_mode_run.c`), combining a prioritized
+event pipeline, 12 field requests, movement-mode scripts, 12 new field
+Psynergies, and Contigo's three minigames. For the conceptual model, see
 [World, Scenes & Maps](../../../../docs/tla/world.md).
 
-## Event priorities and field requests
+## Event priorities and the twelve requests
+
+![In Daila Felix walks up to the man by the pond, talks to him, and walks on](https://alchemy.pascalpixel.com/tla/guides/field/talk-walk.gif)
+
+Setting up a scene installs these per-tick events (`fdActorMoveWithCarriers` is
+new in TLA, bumping `fdActorUpdateAllOnField` up to `+11` so riders track their
+carriers on the same tick without lagging behind):
 
 | Priority offset      | Callback                                                         | Per-tick job                                       |
 | -------------------- | ---------------------------------------------------------------- | -------------------------------------------------- |
@@ -21,44 +27,85 @@ encounters, and Contigo's three minigames. For the conceptual model, see
 
 Between ticks, `fdModeRun` services the 12 prioritized requests in `FIELD_STATE`
 (`RamHeapSlots->fieldState`) — reversing TBS so **step cues (#3)** and **pushes
-(#4)** precede **random battles (#5)**: (1) exit, (2) engine/scene override
-(poison, rope entry), (3) step, (4) push, (5) battle, (6) `A`, (7) field menu,
-(8) talk, (9) examine, (10) field Psynergy, (11) field item, (12) Pause menu.
+(#4)** take priority over **random battles (#5)**: (1) exit, (2) engine/scene
+override (poison collapse, rope/tightrope entry), (3) step, (4) push, (5)
+battle, (6) `A`, (7) field menu, (8) talk, (9) examine, (10) field Psynergy,
+(11) field item, (12) Pause menu.
 
-## TLA-specific field mechanics
+## Actors, movement modes, and terrain
+
+![Felix walks into a stream in the Kandorean Temple where each water step spawns its own splash actor](https://alchemy.pascalpixel.com/tla/guides/field/wading.gif)
+
+- **80 actor IDs across 64 `ActorsWork` slots:** Party members, villagers,
+  chests, footprints, Sand grains, water splashes, and the invisible camera
+  target all share one actor table.
+- **Movement modes (`fdActorStartMovementModeScript`):** Dedicated leader
+  control scripts switch cleanly between walking (`SC_PLAYER`), ropes and
+  tightropes, Sand burrowing, Hover, World Map walking, and sailing or flying
+  the Lemurian Ship; NPCs pick from 11 stock behaviors.
+- **Eased motion, probing, and talk geometry:** Actors accelerate toward their
+  target up to top speed and decelerate cleanly when stopping. Each walking tick
+  probes 8 pixels ahead and sideways to slide along walls; Felix steps up ≤ 8 px
+  and down ≤ 12 px, triggering ledge hops and climbs after >12 blocked ticks.
+  Talking matches the nearest actor within 32 px (roughly in front past 11 px).
+  Terrain shapes drop TBS's two axis bends, duplicate sample tables with X/Y
+  swapped, and add two 3-way step shapes.
+
+## World Map, Lemurian Ship, and random battles
 
 ![The World Map outside Daila separated into its tilted affine layers and sprite layer](https://alchemy.pascalpixel.com/tla/guides/field/world-map-layers-3d.gif)
 
-![Lash cast at the rope at the Shrine of the Sea God](https://alchemy.pascalpixel.com/tla/guides/field/lash.gif)
+The World Map is flat terrain tilted into perspective by writing a different
+affine stretch for each of the GBA's 160 scanlines from IWRAM
+(`world_map_lines.c`). Holding `L` pulls the camera back slightly; pressing `R`
+opens the flag-driven world map chart (`L`/`R` steps between visited markers,
+`Select` zooms out). On board the Lemurian Ship, the ship becomes the leader
+actor — sailing reads sea encounter tables while flying disables random battles
+entirely.
+
+### Random battles and actor snapshots
+
+![Felix enters a random battle against an Angle Worm in the Kandorean Temple and returns to the exact spot afterward](https://alchemy.pascalpixel.com/tla/guides/overworld/battle-return.gif)
+
+Random encounters fill a distance-based step counter (the same measure that
+regenerates PP, recovers standby Djinn, and ticks poison). Entering battle
+snapshots all actors, tears down the field cleanly, and rebuilds the scene from
+that snapshot on return — using the same path as loading a save. Wild field
+Djinn restore their capture cutscene via `fdDjinnRestoreActorAfterBattle`.
+
+## Twelve new field Psynergies
+
+Target lookup checks the scene's cues in strict priority: the faced metatile (or
+underfoot metatile for Teleport), then the nearest reachable target, then any
+anywhere-matching row. All 12 new casts live in `field_psynergy_*.c` over
+`FIELD_EFFECT_STATE` (`include/field/field_psynergy_state.h`): Lash, Pound,
+Tremor, Scoop, Cyclone, Parch, Sand (sand ground only), Burst, Grind, Hover,
+Teleport, and Blaze.
+
+- **Lash** links ropes across chasms and can trigger full cutscenes when tied:
+
+![Lash cast at the rope at the Shrine of the Sea God ties it to the far post](https://alchemy.pascalpixel.com/tla/guides/field/lash.gif)
+
+- **Pound** drives protruding pillars flush with the terrain:
 
 ![Pound cast on a pillar on the Dehkan Plateau drives it into the ground](https://alchemy.pascalpixel.com/tla/guides/field/pound.gif)
 
+- **Cyclone** clears overgrowth and reveals hidden switches or stairs:
+
 ![Cyclone cast on a patch of grass at the Kandorean Temple blows it away](https://alchemy.pascalpixel.com/tla/guides/field/cyclone.gif)
+
+- **Scoop** excavates buried treasures and spring tiles:
 
 ![Scoop cast under a puddle in Daila digs up a Psy Crystal](https://alchemy.pascalpixel.com/tla/guides/field/scoop.gif)
 
+## Contigo's three minigames
+
 ![Super Lucky Dice in Contigo: four dice thrown for a Pair, followed by the Hi-Lo Double Up game](https://alchemy.pascalpixel.com/tla/guides/overworld/super-lucky-dice.gif)
 
-- **80 actor IDs & Djinni capture restoration:** 80 IDs cover the 8 characters,
-  scene placements, and treasure spots mapped into 64 `ActorsWork` slots. After
-  fighting a wild field Djinni, setup runs `fdDjinnRestoreActorAfterBattle`.
-- **Movement modes (`fdActorStartMovementModeScript`):** Dedicated leader
-  scripts handle walking (`SC_PLAYER`), ropes/tightropes, Sand burrowing, Hover,
-  World Map travel, and sailing/flying the Lemurian Ship. NPCs choose from 11
-  stock behaviors.
-- **12 new field Psynergies (`field_psynergy_*.c`):** Lash, Pound, Tremor,
-  Scoop, Cyclone, Parch, Sand, Burst, Grind, Hover, Teleport, and Blaze share
-  `FIELD_EFFECT_STATE` (`include/field/field_psynergy_state.h`) and resolve
-  targets through scene cue rows (Sand works only on sand).
-- **Updated terrain shapes:** Drops TBS's two axis bends, duplicates sample
-  tables with X/Y swapped, and adds two 3-way step shapes; Felix steps up ≤ 8 px
-  and down ≤ 12 px, triggering pushes after >12 blocked ticks.
-- **World Map & map screen:** Holding `L` zooms out slightly; sailing uses sea
-  encounter tables while flying disables encounters. `R` opens the flag-driven
-  marker chart (`L`/`R` cycles visited locations, `Select` zooms out).
-- **Contigo minigames:** `MODE_SUPER_DICE` (`fdSuperLuckyDiceRun` in
-  `dice_game.c`), `lucky_dice.c`, and `lucky_wheels.c` — all three save and
-  restore BG palettes 14–15.
+Lucky Dice (`fdLuckyDiceRun`), Lucky Wheels (`fdLuckyWheelsRun`), and the new
+Super Lucky Dice (`MODE_SUPER_DICE` / `fdSuperLuckyDiceRun` in `dice_game.c`)
+each run as standalone modes launched via `gmMainRoutineRun`, saving and
+restoring BG palettes 14–15 around the minigame.
 
 ## File map
 

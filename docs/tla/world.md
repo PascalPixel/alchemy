@@ -11,16 +11,17 @@ the Title and File Screens, and the Battle Arena lobby. One shared engine
 ![In Daila, Felix walks up to the man by the pond, talks to him, and walks on](https://alchemy.pascalpixel.com/tla/guides/field/talk-walk.gif)
 
 Field mode is a single function, `fdModeRun` (`field/field_mode_run.c`). It
-initializes the scene in fixed dependency order — running TLA's new
-**`scPrepareMap`** hook before map upload, loading map and tilesets, spawning up
-to 64 actors, running `scInit`, and fading in — then loops on `sySynch(1)` and
-services prioritized **[field requests](glossary.md#field-request)** recorded in
-`FIELD_STATE` (`RamHeapSlots->fieldState`):
+boots the scene in fixed dependency order — load map and tilesets, run TLA's new
+**`scPrepareMap`** hook right after map load (before camera setup) to mutate
+tiles or palettes from story flags, pick encounter zones, spawn up to 64 actors,
+run `scInit`, and fade in — then loops on `sySynch(1)` and services prioritized
+**[field requests](glossary.md#field-request)** recorded in `FIELD_STATE`
+(`RamHeapSlots->fieldState`):
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart TD
-  setup(["scPrepareMap, load map/actors, scInit, fade in"]) --> tick(["sySynch(1): tick events step actors, carriers, camera, windows"])
+  setup(["Load map, run scPrepareMap, spawn actors, scInit, fade in"]) --> tick(["sySynch(1): tick events step actors, carriers, camera, windows"])
   tick --> probe(["Inspect leader position (steps, pushes, random encounters)"])
   probe --> req{"Any field request set?"}
   req -- "No" --> tick
@@ -52,9 +53,10 @@ even holds islet houses reached via entrances 8–9) isolated strictly by entran
 camera bounds.
 
 - **Top-down cues:** Whenever Felix talks, searches, steps on a trigger tile, or
-  casts field Psynergy, `fdModeRun` scans the overlay's **cue table** top-down
-  and runs the **first matching row**, so setting a story flag advances NPC
-  dialogue without explicit state machines.
+  casts field Psynergy, `fdModeRun` scans the overlay's
+  **[cue](glossary.md#cue-script-and-script-command) table** top-down and runs
+  the **first matching row**, so setting a story flag advances NPC dialogue
+  without explicit state machines.
 - **Conditional exits (`EXIT_FLAG_NONE`):** Exit rows map doorways to
   `(scene, entrance)` destinations (e.g., the Lemurian Ship's cabin exit
   resolving to three destinations as the story progresses), terminated by TLA's
@@ -71,10 +73,13 @@ per scene; 80 scene actor IDs). Each actor runs a non-blocking `SC_*` bytecode
 in TLA by **`fdActorMoveWithCarriers`**, which carries riding actors smoothly
 atop moving platforms and logs.
 
-Player control itself is the leader's actor script. TLA expands `SC_PLAYER` into
-dedicated movement-mode scripts (`fdActorStartMovementModeScript`) for walking,
-crossing ropes and tightropes, burrowing as Sand, Hovering, walking the World
-Map, and sailing or flying the Lemurian Ship.
+Player control itself is the leader's actor script, with eased
+acceleration/braking, an **8-pixel** collision probe with angled wall sliding,
+and talk targeting **within 32 px** (beyond 11 px, roughly in front). TLA
+expands `SC_PLAYER` into dedicated movement-mode scripts
+(`fdActorStartMovementModeScript`) for walking, crossing ropes and tightropes,
+burrowing as Sand, Hovering, walking the World Map, and sailing or flying the
+Lemurian Ship.
 
 ## Four-grid maps and height-based collision
 
@@ -94,15 +99,19 @@ Collision remains primarily height-based (step up ≤ 8 px, down ≤ 12 px).
 
 - **Field Psynergies:** On top of TBS's field spells, TLA adds **12 new field
   Psynergies** — Lash, Pound, Tremor, Scoop, Cyclone, Parch, Sand, Burst, Grind,
-  Hover, Blaze, and Teleport — all invoked through the same menu-to-field
-  request pipeline and matched against the scene's `PSYNERGY_ON_*` cue rows.
-- **The World Map & Lemurian Ship:** Streams compressed 512×512 chunks with
-  per-scanline HBlank affine perspective (`world_map_lines.c` in IWRAM).
+  Hover, Blaze, and Teleport — all matched against the scene's `PSYNERGY_ON_*`
+  cue rows in priority order: faced metatile (or underfoot for Teleport) →
+  nearest in-reach actor target → scene-wide row.
+- **The World Map & Lemurian Ship:** Streams compressed 512×512 chunks while
+  HBlank DMA rewrites affine scaling on all 160 scanlines (`world_map_lines.c`
+  in IWRAM): lines near the bottom show a short strip of ground drawn large,
+  lines near the top show a long strip squeezed small, tilting the flat plane
+  toward the horizon. Because that perspective mode leaves no free background
+  layer for UI boxes, opening dialogue or menus freezes the view onto a static
+  **still image** first; pressing `R` opens the flat flag-driven **map screen**.
   Boarding Piers's **Lemurian Ship** swaps the leader for the ship actor with
   dedicated sea encounter zones; once Hamma attaches wings at Atteka Inlet, the
-  ship flies over land with zero random encounters. Opening menus freezes the
-  view onto a **still image**, and `R` opens the flat flag-driven **map
-  screen**.
+  ship flies over land with zero random encounters.
 - **Contigo's three minigames:** Alongside Lucky Dice and Lucky Wheels,
   Contigo's tent adds **Super Lucky Dice** (`MODE_SUPER_DICE` in its own
   resident module).
@@ -117,5 +126,5 @@ Collision remains primarily height-based (step up ≤ 8 px, down ≤ 12 px).
   — 7-stub `entry.s` (`scPrepareMap`), annotated TLA cue/exit/script examples,
   rooms maps, Clear Data import (`clear.c`), and Battle Arena lobby.
 - **[Maps & tilesets (`games/tla/src/map/`)](../../games/tla/src/map/README.md)**
-  — 4-grid `.tsv` format, height shapes, 3-layer priority, treasure spots,
+  — 4-grid `.tsv` format, height shapes, 3-layer priority, anchor points,
   tileset animations, and blend scripts.

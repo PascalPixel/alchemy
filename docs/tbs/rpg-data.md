@@ -2,49 +2,52 @@
 
 Golden Sun: The Broken Seal models every RPG system — items, Psynergy, enemies,
 classes, Djinn, summons, characters, and game flags — through dense integer
-indices and one core invariant: effective stats are always recomputed from
+indices and one clean invariant: derived stats are always recomputed from
 scratch rather than patched incrementally.
 
 ## Dense index-based tables
 
 Game structs never embed display names or duplicate static metadata. Every
-entity is a small integer index defined in `include/game/*_ids.h` that indexes
-both its stats table and its localized name catalog:
+entity is identified by a dense integer row index defined in
+`include/game/*_ids.h` that indexes both its stats table and its localized name
+catalog:
 
 - `ITEM_HEALING_RING` (265) pulls stats from `ItemDefinitionTable[265]` and its
-  name from offset `265` past the first item name in `text/<lang>.po`.
-- `ABILITY_*`, `ENEMY_*`, `CLASS_*`, `DJINN_*`, and `SUMMON_*` work the same
-  way.
+  display name from offset `265` past the first item name in `text/<lang>.po`.
+- `ABILITY_*`, `ENEMY_*`, `CLASS_*`, `DJINN_*`, and `SUMMON_*` follow the exact
+  same rule.
 
 ```c
 [ITEM_LONG_SWORD] = {
     .price = 200,
     .type = ITEM_TYPE_WEAPON,
-    .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET),
+    .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(FELIX),
     .icon = 1,
     .attack = 14,
     .element = ELEMENT_NONE,
 },
 ```
 
-Adding or editing an item, ability, enemy, class, or Djinni's balance only
-requires editing its row in `games/tbs/src/game/*_table.c` (see
-[Debugging & Modding](modding.md#3-edit-an-item-enemy-ability-or-shop)).
+Editing an item, ability, enemy, class, or Djinni's balance only requires
+editing its row in `games/tbs/src/game/*_table.c`
+([Debugging & Modding](modding.md#3-edit-an-item-enemy-ability-or-shop)).
 
 ## Unified `UNIT` records and from-scratch stat recalculation
 
-![Isaac opens the Status screen in Vale showing his class, stats, Flint set on him, and elemental levels](https://alchemy.pascalpixel.com/guides/menu/summary-screen.gif)
+![Isaac opens the Status screen in Vale showing his class, recalculated stats, Flint set on him, and elemental levels](https://alchemy.pascalpixel.com/guides/menu/summary-screen.gif)
 
 Every fighter — both the 4 playable characters (`MainRoutineStateWork`) and up
 to 5 active battle enemies — uses the exact same **332-byte `UNIT` struct**
 (`syUnitGet`), holding base stats, effective stats, HP/PP, class, Djinn, learned
-Psynergy, status ailments, and **15 packed inventory slots** (item ID, equipped
-bit, broken bit, and stack count packed into one integer).
+Psynergy, status ailments, and **15 packed inventory slots**. Each slot packs
+item ID, equipped bit, broken bit, and stack count into one integer, so handing
+an item to another character or dropping it moves its entire state in a single
+copy.
 
 **The recalculation invariant (`gmUnitCalculate`):** Derived stats are _never_
 incrementally patched when gear, Djinn, buffs, or levels change. Instead,
-`gmUnitCalculate` wipes effective stats and recomputes everything from scratch
-from:
+`gmUnitCalculate` discards effective stats and recomputes everything from
+scratch from:
 
 1. Base stats (level growth curves + stat-boosting items)
 2. Class multipliers (derived from current elemental levels)
@@ -53,10 +56,11 @@ from:
 5. Active battle buffs
 
 Current HP and PP rescale proportionally whenever max HP/PP changes. That single
-invariant eliminates bonus drift everywhere — and lets the Djinn menu show an
-exact live preview of class/stat changes by cloning the `UNIT`, running
-`gmUnitCalculate` on the clone, displaying the arrows, and discarding the clone
-if canceled ([Dialogue, Menus & Shops](ui.md#call-stack-field-menus)).
+invariant makes bonus drift impossible — and lets the Djinn menu show an exact
+live preview of class and stat changes by cloning the `UNIT`, applying the
+change to the clone, running `gmUnitCalculate`, showing the arrows, and
+discarding the clone on cancel
+([Dialogue, Menus & Shops](ui.md#call-stack-field-menus)).
 
 ## Djinn, elemental levels, and class derivation
 
@@ -65,20 +69,24 @@ native element (Venus for Isaac, Mars for Garet, Jupiter for Ivan, Mercury for
 Mia) plus **+1 point per Set Djinni** of each element.
 
 Whenever Djinn change, `gmClassDetermine` inspects the character's four element
-levels and picks the matching class and tier from `ClassDefinitionTable` — which
-in turn supplies stat multipliers and the Psynergy list learned up to the
-character's level. **28 named Djinn** (7 per element) fuel **16 single-element
-summons** (4 tiers × 4 elements).
+levels and picks the matching class series and highest eligible tier from
+`ClassDefinitionTable`, which supplies stat multipliers and learned Psynergy.
+**28 named Djinn** (7 per element) fuel **16 single-element summons** (4 tiers ×
+4 elements). When you fight a wild field Djinni, the engine puts it on the
+_party_ side of `UNIT` slots so defeating it plays the party kneel pose and
+`"goes down!"` instead of an enemy dissolve animation.
 
 ## Leveling, party roster, and global rare counters
 
 - **Levels & New Game:** Leveling uses 99-level XP tables and growth curves
   (defined at 20-level anchor points). Starting a New Game runs the exact same
-  level-up loop from level 1 to each character's starting level.
-- **Party & coins:** Membership is tracked via flags `0–3` plus an ordered
-  active roster (with 200 starting coins). Note that `character_ids.h` and
-  `character_table.c` already allocate slots for all eight GBA characters
-  (including Felix, Jenna, Sheba, and Piers from _The Lost Age_).
+  level-up loop from level 1 to each character's starting level — which is why
+  future party members like Mia already have their starting stats rolled at New
+  Game.
+- **Party & coins:** Membership is tracked in party flags `0–7` plus an ordered
+  active roster sharing one coin purse (200 starting coins). Notably,
+  `character_ids.h` and `character_table.c` already allocate slots for all eight
+  GBA characters (including Felix, Jenna, Sheba, and Piers from _The Lost Age_).
 - **Global rare-item counters:** Artifacts sold to shops increment global
   per-item counters rather than per-shop tables, so selling a rare weapon in
   Vault makes it available under Artifacts in any matching weapon shop across

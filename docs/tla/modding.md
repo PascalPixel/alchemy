@@ -21,17 +21,31 @@ load `out/tla-en/tla-en.gba` directly in an emulator.
 
 ![The TLA debug scene selector opened in Daila, stepping through DELY00, OTMP0008, SHR_M23, V_ENT, WORLD_END, WORLD, UTIL, SHOPTEST, and YAMTEST2](https://alchemy.pascalpixel.com/tla/guides/debug/map-select.gif)
 
-Retail cartridges ship with Camelot's `Start + B` scene selector (all 325
-scenes), 4,096-flag editor, `Start + L` live palette editor, walk-through-walls,
-single-tick freeze/step (`DebugPaused`), one-button battle victory, sound test,
-**four hidden `gmMainRoutineRun` boot starts**, and 12 test rooms intact behind
-`DebugMode` (initialized to `0` at boot in
-`games/tla/src/system/system_start_up.c`).
+Retail cartridges ship with Camelot's scene selector (all 325 scenes),
+4,096-flag editor, live palette editor, walk-through-walls, single-tick
+freeze/step (`DebugPaused`), battle instant win, enemy status inspector, sound
+test, **four hidden `gmMainRoutineRun` boot starts**, and 12 test rooms behind
+one global byte in `games/tla/src/system/system_start_up.c` (line 23):
 
-Set `DebugMode = 1` at startup (or toggle it in a debugger/emulator) to unlock
-every tool — see
-**[Debug mode & test rooms](../../games/tla/src/debug/README.md)** for full
-details and the five debug overlays.
+```c
+DebugMode = 0; /* change to 1 to unlock every developer menu and cheat */
+```
+
+With `DebugMode` set to `1`:
+
+- **`Start + B`** (field) — Scene selector (all 325 scenes by number, internal
+  label, and area name)
+- **`Start + L`** (field) — Live hardware palette editor
+- **`Select + B`** (field) — 4,096-flag editor
+- **Hold `L` while walking** — Walk through walls
+- **`Start + Select`** — Freeze and single-tick step (`A`/`B`/`Select`/D-pad
+  steps 1 tick, `Start` resumes)
+- **`R` / `L` during cutscenes** — Fast-forward script waits (`R` on, `L` off)
+- **`R` in battle** (with `FLAG_DEBUG_BATTLE_KEYS` set) — Defeat all enemies
+  (`R + Select` defeats party); **`Start` + Status** inspects enemy stats
+
+See **[Debug mode & test rooms](../../games/tla/src/debug/README.md)** for the
+full shortcut table and Camelot's five debug overlays.
 
 ## 3. Edit an item, enemy, ability, shop, or Sunshine's Forge recipe
 
@@ -61,15 +75,17 @@ To change a display name or description, edit the matching `msgctxt` entry in
 1. Open any PNG under `games/tla/src/graphics/` (for example,
    `sprite/isaac.png`, `monster/dragon_left.png`, or a tileset under
    `tileset/`).
-2. Keep the image **indexed** and use exact 15-bit GBA RGB colors
-   (`tools/ags-graphics` rejects non-exact RGB values).
-3. Rebuild with `make`. Animation scripts live beside character sheets in
+2. Keep the image **indexed** and use exact 15-bit GBA RGB values (each 8-bit
+   channel must be a multiple of 8, or match an existing palette entry —
+   `tools/ags-graphics` rejects non-exact RGB values).
+3. Rebuild with `make tla-en`. Animation scripts live beside character sheets in
    matching `.tsv` files.
 
 ## 6. Trace or edit a room's NPCs, cues, and cutscenes
 
-1. Find the room on [Places](https://alchemy.pascalpixel.com/tla/places) or grep
-   `games/tla/src/scene/` for a line's `Msg*` symbol from `text/en.po`.
+1. Find the room on [Places](https://alchemy.pascalpixel.com/tla/places) or
+   search `games/tla/text/en.po` for a line's `Msg*` symbol and grep
+   `games/tla/src/scene/`.
 2. Open that overlay `.c` file to inspect its **cue table**, **exit table**
    (`EXIT_FLAG_NONE`), **actor table**, `scPrepareMap` hook, and blocking `sc*`
    scripts.
@@ -78,10 +94,11 @@ To change a display name or description, edit the matching `msgctxt` entry in
 
 ## 7. Edit a map or music rule
 
-- **Maps:** Open a map folder under `games/tla/src/map/` and edit
-  `grid_picture.tsv` (tiles), `grid_behavior.tsv` (behaviors), `grid_shape.tsv`
-  (terrain flags), `shape_grid.tsv` (ground height shapes), `grid_actors.tsv`,
-  or `points.tsv` (treasure/spawn points).
+- **Maps:** Open a map folder under `games/tla/src/map/` (e.g., `daila/`) and
+  edit `grid_picture.tsv` (tiles), `grid_behavior.tsv` (behaviors),
+  `grid_shape.tsv` (terrain flags), `shape_grid.tsv` (ground height shapes),
+  `grid_actors.tsv` (roof priority), or `points.tsv` (numbered anchor points
+  paired with `field/scene_items.s`).
 - **Music & SFX:** Area music rules live in `games/tla/src/field/music_rules.s`;
   special boss tracks live in `EncounterBattleMusic`
   (`games/tla/src/field/scene_rules.c`); editable MIDI sequences and 8-bit PCM
@@ -90,5 +107,6 @@ To change a display name or description, edit the matching `msgctxt` entry in
 ## Code reference
 
 - **[Debug mode & test rooms (`games/tla/src/debug/`)](../../games/tla/src/debug/README.md)**
-  — All `DebugMode` tools and the 5 debug overlays (`test_scenes.c`, `level.c`,
-  `shop_test.c`, `psynergy_test.c`, `psynergy_test_2.c`).
+  — Full `DebugMode` shortcut table, cheats, and the 5 debug overlays
+  (`test_scenes.c`, `level.c`, `shop_test.c`, `psynergy_test.c`,
+  `psynergy_test_2.c`).

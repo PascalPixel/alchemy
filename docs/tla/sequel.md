@@ -18,7 +18,7 @@ what the ROMs actually contain, without speculation.
 | **Scenes / Overlays / Areas** | 201 scenes / 96 overlays / 71 areas         | 325 scenes / 114 overlays / 97 areas                                                                         |
 | **Overlay entry table**       | 6 stubs (`scInit`..`scGetExitRegions`)      | 7 stubs (adds `scPrepareMap`)                                                                                |
 | **Overlay C optimization**    | `-O2` across all game C                     | `-Os` for overlay-only C, `-O2` for main image                                                               |
-| **Event table (`EventBuf`)**  | 20 slots; tick `0xC80`, VBlank `0x480`      | 24 slots; tick `0x480`, VBlank `0xC80`                                                                       |
+| **Event table (`EventBuf`)**  | 20 slots; tick `0xC80`, VBlank `0x480`      | 24 slots; VBlank `0xC80`, tick `0x480` (IRQ early-exit)                                                      |
 | **`sySynch()` stack**         | Relocates stack to fixed IWRAM address      | Runs events directly on caller's stack                                                                       |
 | **Heap slot access**          | Linked `HeapSlots[64]` array + macros       | Fixed-address typed struct `RamHeapSlots->fieldState`                                                        |
 | **Flash save layout**         | 3 files × 2 parts × 4 KB (10 spare sectors) | 3 files × 1 copy × 12 KB (2 spare 3-sector slots)                                                            |
@@ -26,7 +26,7 @@ what the ROMs actually contain, without speculation.
 | **Battle effects**            | 2D sprites/particles on 128×128 canvas      | Adds IWRAM 3D software-rasterized polygon models                                                             |
 | **Field engine**              | 3 metatile grids; battle before step/push   | 4 metatile grids; `fdActorMoveWithCarriers`; step/push before battle; 12 new field Psynergies; Lemurian Ship |
 | **UI & Shops**                | 12 windows (JA) / 8 (intl); 3 shop kinds    | 12 windows (all editions); adds General Stores & Sunshine's Forge                                            |
-| **Audio mixer**               | 352 samples/frame; IDs `0–699`              | 528 samples/frame; adds `700+` BGM & SFX player fallback                                                     |
+| **Audio mixer**               | 352 samples/frame; IDs `0–699`              | 528 samples/frame; adds `700+` BGM & 4-player SFX fallback                                                   |
 | **Minigames**                 | Lucky Dice, Lucky Wheels (Tolbi)            | Lucky Dice, Lucky Wheels, Super Lucky Dice (Contigo)                                                         |
 
 ## It grew from the Japanese Broken Seal
@@ -102,11 +102,14 @@ build of _The Broken Seal_ rather than the later international builds:
   [TLA `system_frame.c`](../../games/tla/src/system/system_frame.c) beside
   [TBS `system_frame.c`](../../games/tbs/src/system/system_frame.c)): TLA
   expands `EventBuf` from 20 to 24 slots, drops `sySynch()`'s IWRAM stack
-  relocation, swaps `EVENT_PASS_TICK` (`0x480`) and `EVENT_PASS_VBLANK`
-  (`0xC80`) so VBlank callbacks sort first, adds `fdActorMoveWithCarriers` at
-  rank `+10` (bumping `fdActorUpdateAllOnField` to `+11`), and services field
-  step/push requests before random battles.
-- **Compiler indirect calls:** TLA compiles with `-mtune=gba` and emits inline
-  4-byte indirect calls (`mov lr, rN` + half-`bl`), eliminating TBS's manual
-  `ip`-return helper macros and allowing Thumb routines like
-  `syMatrixBuildLookAt` to cache function pointers in `r9–r11`.
+  relocation, swaps `EVENT_PASS_VBLANK` (`0xC80`) ahead of `EVENT_PASS_TICK`
+  (`0x480`) so the VBlank IRQ handler scans from slot 0 and stops at the first
+  tick-pass entry, adds `fdActorMoveWithCarriers` at rank `+10` (bumping
+  `fdActorUpdateAllOnField` to `+11`), and services field step/push requests
+  before random battles.
+- **Non-standard compiler indirect calls:** TBS called `syMulFX` through an
+  `ip`-return helper macro to preserve `lr`. TLA's compiler emits inline 4-byte
+  indirect calls (`mov lr, rN` + second half of `bl`, which no released GCC
+  produces), letting Thumb routines like `syMatrixBuildLookAt` park the
+  addresses of multiply, divide, and dot product in high registers `r11`, `r9`,
+  and `r10` by name.

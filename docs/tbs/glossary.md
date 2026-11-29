@@ -1,11 +1,11 @@
 # Glossary
 
 Concise definitions of the technical and game-specific terms used across The
-Broken Seal's documentation and source code. Origins from Golden Sun's English
-text, Sega's Saturn Graphics Library (**SGL**), or **GBATEK** are noted where
-relevant.
+Broken Seal's documentation and source code. Origins from Golden Sun's
+English/Japanese text, Sega's Saturn Graphics Library (**SGL**), or **GBATEK**
+are noted where relevant.
 
-## Project & Codebase
+## Project & 2000-Era Studio Conventions
 
 ### Matching decompilation
 
@@ -20,32 +20,53 @@ One of the six retail releases of The Broken Seal (`tbs-ja`, `tbs-en`, `tbs-de`,
 **international editions**, which also differ slightly in code (such as 8 vs. 12
 simultaneous windows and extra testers in `debug/level.c`).
 
+### 2000-era studio & SGL vocabulary
+
+No original Camelot symbol names are known; Alchemy names routines in the manner
+of Japanese console C around 2000 and Sega's SGL (using the game's own Japanese
+terms `エナジー` / Psynergy, `ジン` / Djinn, `セット` / Set, `スタンバイ` /
+Standby, `リカバリー` / Recovery). Several period terms explain why the codebase
+uses specific words:
+
+| Period word          | Meaning in this codebase                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `mode`               | Top-level gameplay loop run by `gmMainRoutineRun` ([Mode](#mode))                                             |
+| `event`              | Per-tick C callback in `EventBuf` — not a cutscene ([Event](#event))                                          |
+| `trigger`            | A gamepad button press, which is why scene interaction rows are called [cues](#cue-script-and-script-command) |
+| `character` / `cell` | An 8×8 hardware tile, which is why a 16×16 map square is called a [metatile](#map-and-metatile)               |
+| `work` (`wk`)        | Persistent state struct or RAM buffer (`MainRoutineStateWork`, `FieldStateWork`)                              |
+| `pattern` (`pat`)    | One frame/picture inside a sprite sheet                                                                       |
+| `sequence`           | A MIDI song played by MusicPlayer2000 (`m4a`)                                                                 |
+| `transfer`           | Copying prepared RAM buffers to VRAM during VBlank                                                            |
+| `backup` (`bup`)     | Non-volatile flash save memory (`syBup*`)                                                                     |
+| `dummy`              | An unused/placeholder function or table slot                                                                  |
+
 ### BUG, BUGFIX, and UBFIX
 
 Source markers preserving retail behavior beside clean fixes: `/* BUG: */` /
-`BUGFIX` keeps a shipped bug beside an opt-in fix; `/* UB: */` / `UBFIX` marks C
-undefined behavior beside a clean version.
+`BUGFIX` keeps a shipped bug beside an opt-in fix — for example, casting
+**Sleep** drops twelve sheep meant to bounce off the ground, but a slipped check
+sends them straight through. `/* UB: */` / `UBFIX` marks C undefined behavior
+(such as an order-of-evaluation read/write in a battle effect) beside a clean
+version.
 
 ### Unused
 
 Code or data present on the retail cartridge that nothing in normal gameplay
-reaches. Comments opening with `Unused:` explain why, and `UNUSED` marks
+reaches — such as an unreachable second version of Garet joining Isaac on the
+stormy night. Comments opening with `Unused:` explain why, and `UNUSED` marks
 unreferenced functions. Code reachable through [debug menus](#debug-menus) is
 not counted as unused. [Unused](https://alchemy.pascalpixel.com/tbs/unused)
 collects them.
 
-### Module and stub
+### Module, stub, and parts
 
 One of the **14** fixed-address stretches of always-loaded Thumb code in the
-**main image** (`ld_script.ld`). Cross-module and overlay calls jump through
-fixed 8-byte `*Stub` thunks (`stubs.s`, e.g., `btRunStub` → `btRun`) at the
-start of each module.
-
-### Object and parts
-
-A single compiled `.o` file. Large translation units (`system/system.c`,
-`battle/battle.c`, `shop/shop.c`) `#include` sibling `.c` files in ROM order so
-code stays modular while matching one object.
+**main image** (`ld_script.ld`). Cross-module calls jump through fixed 8-byte
+`*Stub` thunks (`stubs.s`, e.g., `btRunStub` → `btRun`), except module 0
+(`system/`), which resident modules call directly. Large translation units
+(`battle/battle.c`, `system/system.c`, `shop/shop.c`) `#include` sibling `.c`
+**parts** in ROM order to match one compiled `.o` **object**.
 
 ## Engine & Hardware
 
@@ -75,7 +96,7 @@ A registered C callback (`EVENT` in `EventBuf`, capacity **20**) invoked once
 per tick by `sySynch()` (`EVENT_PASS_TICK = 0xC80`) or once per frame by
 `syVBlankHandler` (`EVENT_PASS_VBLANK = 0x480`), sorted descending by `priority`
 (modeled on SGL's `slSetEvent` family). _Not_ a cutscene (see
-[Script](#cue-script-and-script-command)).
+[Cue, script, and script command](#cue-script-and-script-command)).
 
 ### Fixed-point and angle
 
@@ -95,9 +116,9 @@ cache subsystem state pointers.
 
 `syResourceDirectoryTable` (`resource_directory.s`) is a flat **1,000-row** ROM
 pointer table for compressed assets and **96 scene overlays**. Entering a scene
-unpacks one overlay into EWRAM (`0x02008000`) with a fixed 6-stub entry table
-(`scene/entry.s`) and a build-generated import table
-([Engine & Runtime](engine.md#3-compressed-scene-overlays)).
+unpacks one overlay into EWRAM (`0x02008000`) and patches its long branches,
+exposing a fixed 6-stub entry table (`scene/entry.s`) and a build-generated
+import table ([Engine & Runtime](engine.md#3-compressed-scene-overlays)).
 
 ### Flash chip
 
@@ -145,9 +166,11 @@ menu, Psynergy, exit, etc.).
 
 ### Debug menus
 
-Hidden developer tools gated by `DebugMode`: scene selector, 4,096-flag editor,
-live palette editor, walk-through-walls, single-tick freeze/step, sound test,
-and 10 test rooms across 3 overlays ([Debugging & Modding](modding.md)).
+Hidden developer tools gated by `DebugMode`: `Start + B` scene selector,
+`Select + B` 4,096-flag editor, `Start + L` live palette editor,
+walk-through-walls (`L`), single-tick freeze/step (`Start + Select`), cutscene
+fast-forward (`R`/`L`), battle instant win, sound test, and 10 test rooms across
+3 overlays ([Debugging & Modding](modding.md)).
 
 ## Battle & RPG Data
 
@@ -170,16 +193,23 @@ concurrently animates hit shakes, HP drops, and log lines
 
 ### Psynergy, Djinn, and Summons
 
-Golden Sun's magic system across four ordered elements: **Venus** (earth),
-**Mercury** (water), **Mars** (fire), and **Jupiter** (wind). **Djinn** (**28**
-in TBS) boost stats and element levels (determining class) while Set, or unleash
-to Standby to fuel **16 single-element Summons**.
+Golden Sun's magic system spans four ordered elements: **Venus** (earth),
+**Mercury** (water), **Mars** (fire), and **Jupiter** (wind).
 
-![Isaac casts Spire at an Orc, Skeleton, and Minotaur](https://alchemy.pascalpixel.com/abilities/spire.gif)
+**Psynergy** spends **PP** to cast elemental spells in battle or interact with
+puzzles on the field:
 
-![Isaac unleashes the Venus Djinni Flint against a Skeleton](https://alchemy.pascalpixel.com/abilities/flint.gif)
+![Isaac casts Growth at Garet, Ivan, and Mia](https://alchemy.pascalpixel.com/abilities/growth.gif)
 
-![Isaac summons Venus against an Orc, Skeleton, and Minotaur](https://alchemy.pascalpixel.com/abilities/venus.gif)
+**Djinn** (**28** in TBS) boost stats and element levels (determining class)
+while Set, or unleash to Standby for combat effects:
+
+![Ivan unleashes the Jupiter Djinni Gust against Mia](https://alchemy.pascalpixel.com/abilities/gust.gif)
+
+**Summons** (**16** single-element summons in TBS) spend Standby Djinn for
+multi-target elemental sequences:
+
+![Isaac summons Ramses against Garet, Ivan, and Mia](https://alchemy.pascalpixel.com/abilities/ramses.gif)
 
 ## UI, Graphics & Sound
 
@@ -193,9 +223,10 @@ decoded with dynamic placeholders into a 512-entry ring buffer before typing
 
 ### Clear Data password
 
-A checksummed transfer string generated after completing The Broken Seal
-(`scene/clear_data_password.c`) to carry your party, items, Djinn, and story
-flags into The Lost Age.
+A checksummed transfer string generated in
+[`scene/file_screen.c`](../../games/tbs/src/scene/file_screen.c) after
+completing The Broken Seal to carry your party, items, Djinn, and story flags
+into The Lost Age.
 
 ### Palette number, OAM sprite, and tileset
 

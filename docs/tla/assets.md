@@ -6,11 +6,13 @@ modern format — 3,422 indexed PNGs, `.tsv` metadata tables, MIDI sequences, an
 
 ## GBA graphics fundamentals
 
+![The Lost Age intro fades from dark red to full color by stepping hardware palette entries](https://alchemy.pascalpixel.com/tla/guides/graphics/title-fade.gif)
+
 The GBA uses **indexed color**: images store palette indices while hardware
 palettes map indices to 15-bit RGB colors (32 levels per channel;
 `tools/ags-graphics` rejects non-exact RGB values). Storing colors in palettes
 rather than tile pixels lets fades, Psynergy tints, and enemy recolors run
-without modifying tile data.
+without rewriting tile data.
 
 - **Palettes & bit depths:** 256 background colors and 256 sprite colors. `8bpp`
   assets index all 256 entries directly; `4bpp` assets select one of sixteen
@@ -19,19 +21,27 @@ without modifying tile data.
 - **Tiles & sprites:** Pixels pack into 8×8 tiles; hardware sprites (OAM) range
   up to **64×64 pixels**.
 
-### Sprites, monsters, tilesets, backgrounds, and 3D summon textures
+### Character sprites and 5-direction animations
 
-![A battle opens on a Wild Wolf; its sprite switches between front and back poses as the camera swings around](https://alchemy.pascalpixel.com/tla/guides/graphics/monster.gif)
+Character sheets (`sprite/`) are vertical PNG strips (e.g., `isaac.png`: 215 ×
+32×32 poses) paired with `.tsv` animation scripts
+(`picture 55 6, picture 30 6, ..., loop`) and enemy `battle_*.tsv` tables.
+Indices step by 5 (S, SE, E, NE, N, mirroring the 3 west facings) and register
+in the **716-row** `sprite/sprites.tsv`.
+
+### Palette-swapped monsters
+
+![A battle opens on a Wild Wolf; watch its sprite swap between front and back poses as the orbiting camera swings around](https://alchemy.pascalpixel.com/tla/guides/graphics/monster.gif)
+
+`monster/` holds **105** `8bpp` PNG strips (using between 39 and 157 colors:
+64×64 front/back pairs drawn at 3/4 scale by default, 32×32 small enemies, and
+dual-sprite `dragon_left.png`/`dragon_right.png` bosses), palette-swapped across
+all 380 enemy entries.
+
+### Tilesets, battle backgrounds, and 3D summon textures
 
 ![The Lost Age intro valley separated into its background layer and flying bird sprite](https://alchemy.pascalpixel.com/tla/guides/graphics/title-intro-layers-3d.gif)
 
-- **5-direction character strips (`sprite/`):** Vertical strips (e.g.,
-  `isaac.png`: 215 × 32×32 poses) paired with `.tsv` animation scripts and enemy
-  `battle_*.tsv` tables. Indices step by 5 (S, SE, E, NE, N, mirroring the 3
-  west facings) and register in the **716-row** `sprite/sprites.tsv`.
-- **Palette-swapped monsters (`monster/`):** **105** `8bpp` strips (64×64
-  front/back pairs, 32×32 small enemies, and dual-sprite
-  `dragon_left.png`/`dragon_right.png` bosses) reused across 380 enemy entries.
 - **Tilesets (`tileset/`):** **126** map tileset folders plus `tileset/palette/`
   holding **72** standalone recolor palettes (14×16 colors each so sub-palettes
   14–15 remain reserved for UI).
@@ -41,7 +51,7 @@ without modifying tile data.
   mapped onto TLA's 3D summon models.
 
 Static assets link directly into their owning module; dynamically loaded assets
-live in the 2,048-row resource directory.
+register in the 2,048-row resource directory.
 
 ## Sound architecture, `700+` tracks, and MusicPlayer2000 (m4a)
 
@@ -55,14 +65,16 @@ ID from `include/sounds.h`:
 | `100–699` | **Sound effect** (`SE_*`) | Plays over music and jingles                                                                  |
 | `700+`    | **TLA Music** (`MUS_*`)   | 31 additional looping BGM tracks added above the SFX band so shared IDs stay aligned with TBS |
 
-Every `sySoundPlay` call records the ID in a **heard-track bitfield**
+Every `sySoundPlay` call marks the ID in a **heard-track bitfield**
 (`sySoundFlagSet`) powering the Battle Arena lobby's track selector
 (`L + R + Select` unlocks all tracks). Under `sound_play.c` sits Nintendo's
 **MusicPlayer2000 (`m4a`)** driver (shared in `games/common/sdk/sound/` plus
-five TLA-specific files in `games/tla/src/sdk/sound/`) across **8 players** —
-adding **fallback allocation** on `MUSIC_PLAYER_SE_LAST` to borrow any idle SFX
-player before cutting off a busy channel — mixed at 31,536 Hz by Camelot's
-upgraded **528-sample/frame** IWRAM mixer.
+five TLA-specific files in `games/tla/src/sdk/sound/`) across **8 players** (1
+BGM, 1 jingle, 6 SFX). For sounds assigned to `MUSIC_PLAYER_SE_LAST`, TLA looks
+back across **3 prior SFX players (4 total)** for an idle slot before cutting
+off the previous sound. Audio mixes at 31,536 Hz in Camelot's upgraded
+**528-sample/frame** IWRAM mixer (kept in `system/mixer_render.s` so it shares
+the system library's `r4`-scratch ABI).
 
 ### Rule-based area music, party-/ship-aware battle music, and VBlank ducking
 
@@ -70,16 +82,18 @@ upgraded **528-sample/frame** IWRAM mixer.
 
 - **Area rules (`fdChooseMusic`):** Scans `field/music_rules.s`
   (scene/area/entrance + optional flag; first match wins) before the scene
-  overlay loads.
+  overlay loads (Daila has 2 rules; the World Map has 6, two gated by story
+  flags).
 - **Battle rules (`fdEncounterSelectBattleMusic`):** Special bosses match
   `EncounterBattleMusic` (`field/scene_rules.c`); link battles keep lobby music;
   normal fights play `MUS_BATTLE_ON_THE_SEA` while sailing before the ship gains
   wings, or pick the standard battle theme from the front row
   (`MUS_BATTLE_THE_LOST_AGE` with Felix, `MUS_BATTLE_THE_BROKEN_SEAL` with
   Isaac, `MUS_BATTLE_JENNA` with Jenna).
-- **VBlank jingle ducking (`sySoundUpdateBGMRamps`):** Jingles drop BGM volume
-  to `0` while keeping BGM running silently and ramp volume back up over VBlank
-  frames once finished, keeping exact tempo during slowdown.
+- **VBlank jingle ducking (`sySoundUpdateBGMRamps`):** A jingle drops BGM volume
+  to `0` while letting music play on unheard, then swells volume back up over
+  VBlank frames once finished — moving on as if the band had played through the
+  night and keeping exact tempo during slowdown.
 
 ## Code references
 

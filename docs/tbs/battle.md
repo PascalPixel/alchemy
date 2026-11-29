@@ -19,17 +19,25 @@ Each formation specifies up to 5 enemy species with min/max spawn counts (up to
 into the same 332-byte `UNIT` struct as party members
 ([RPG Data & Rules](rpg-data.md#unified-unit-records-and-from-scratch-stat-recalculation)).
 
-## Turn loop and the three-step action pipeline
+## Turn loop, two-phase enemy AI, and the three-step action pipeline
 
 ![One turn against a Lizard King, a Harridan, and two Stone Soldiers: Ivan, Isaac, Garet, and Mia execute their chosen commands in Agility order](https://alchemy.pascalpixel.com/guides/battle/turn-order.gif)
 
-Each turn follows a fixed loop:
+Each turn collects commands, sorts active fighters by Agility and priority, and
+checks for victory or defeat after every single action so a fight can end
+mid-turn.
+
+One subtle design choice is easy to miss: **enemies choose twice.** An enemy's
+turn-start pick counts only if it decides to guard or flee (which must take
+effect before the first blow). Otherwise, the AI picks again right at execution
+time — so an enemy never wastes an attack on a party member who just went down
+earlier in the turn.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart TD
-  input(["Collect player commands & enemy AI picks"]) --> sort(["Sort active fighters by Agility & priority"])
-  sort --> build(["1. Build action (target list & modifiers)"])
+  input(["Collect player commands & enemy guard/flee AI picks"]) --> sort(["Sort active fighters by Agility & priority"])
+  sort --> build(["1. Build action (enemy re-picks live target; roll unleashes & spread)"])
   build --> stage(["2. Stage action (movement, glow, launch battle effect)"])
   stage --> resolve(["3. Resolve math & push hit/HP/log events to playback queue"])
   resolve --> next{"More actions & both sides alive?"}
@@ -45,35 +53,42 @@ flowchart TD
   class next request
 ```
 
-1. **Build (`battle_action.c`):** Resolves the final target set (handling
-   dead-target retargeting, area-of-effect spread, and equipment unleashes).
+1. **Build (`battle_action.c`, `battle_targeting.c`):** Decides everything
+   uncertain up front — weapon unleashes, area-of-effect target spread, critical
+   hits, and dodges — because each animates differently.
 2. **Stage (`battle_staging.c`):** Handles visual presentation — camera swing,
    attacker lunge, cast glow, announcement text, and launching the ability's
    **battle effect**.
-3. **Resolve (`battle_resolve.c`):** Computes damage, healing, ailments, and
-   deaths using shared `game/` math, pushing visual hit reactions onto the
+3. **Resolve (`battle_ability.c`):** Applies damage, healing, ailments, and
+   deaths target by target in memory, pushing visual reactions onto the
    **playback queue**.
 
 ## Decoupled battle effects and the playback queue
 
-The cleanest architectural boundary in battle mode separates **visual spell
-animations** from **combat outcomes**:
+![Isaac casts Quake: rock pillars rise under Garet, Ivan, and Mia and sink again. Watch the targets flinch before the screen has stopped shaking.](https://alchemy.pascalpixel.com/abilities/quake.gif)
 
-- A **battle effect** (`battle_effect_*.c`) is a blocking C routine painting
-  flashes, projectiles, motes, and summons onto a **128×128 6-bit brightness
-  canvas** (rendered via palette ramps and VBlank trail decay) while calling
-  `sySynch(1)`. At the exact impact frame, it calls **`btPlaybackStart()`**.
+Watch the end of Quake above: the first target flinches while the ground is
+still shaking. That overlap comes from the cleanest architectural boundary in
+battle mode:
+
+- The **battle effect** (`battle_effect_*.c`) is foreground blocking C painting
+  onto a **128×128 6-bit brightness canvas** (using palette ramps and VBlank
+  trail decay) while looping on `sySynch(1)`. It knows nothing about damage.
 - The **playback queue** (`battle_playback.c`) is a tick-pass event that knows
-  nothing about Quake or Judgment. Once released by `btPlaybackStart()`, it
-  drains queued reactions concurrently — shaking targets, dropping HP bars,
-  printing damage numbers, and dissolving defeated enemies — while the spell
-  animation finishes fading out.
+  nothing about rocks or fire.
+
+They meet at one hand-off: at the exact impact frame (for Quake, **16 ticks
+before its end**), the effect calls **`btPlaybackStart()`**. From that tick
+onward, the playback event drains queued reactions concurrently — shaking
+targets, dropping HP bars, printing damage numbers, and dissolving defeated
+enemies — while the spell animation finishes fading out.
 
 ## Zoomed backgrounds, spoils, and link battles
 
-- **Zoomed 2-half backgrounds:** Battle backdrops render across two halves
-  positioned and scaled smoothly via HBlank DMA as the orbiting camera swings
-  between front and back monster poses.
+- **Zoomed 2-half backgrounds:** The battlefield is one flat backdrop on the
+  GBA's single affine layer that can zoom and slide smoothly via HBlank DMA as
+  the camera swings between front and back monster poses; units are sprites over
+  it and UI windows sit in front on a non-zooming layer.
 - **End of battle:** Victory awards XP, coins, Djinn-kill bonuses, and random
   drops, running level-up windows inline; defeat returns the party to the last
   Sanctum (unless a cutscene set a custom loss destination).
@@ -84,7 +99,7 @@ animations** from **combat outcomes**:
 ## Code references
 
 - **[Battle engine (`games/tbs/src/battle/`)](../../games/tbs/src/battle/README.md)**
-  — File map, turn/AI/action/staging/resolve/playback modules, background
+  — File map, turn/AI/action/staging/ability/playback modules, background
   renderer, spoils, auto-battle, and link battles.
 - **[Battle effects (`games/tbs/src/battle_effect/`)](../../games/tbs/src/battle_effect/README.md)**
   — 128×128 brightness canvas, palette ramps, VBlank trail decay, assembly

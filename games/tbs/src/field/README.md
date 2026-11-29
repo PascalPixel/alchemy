@@ -1,9 +1,9 @@
 # Field Engine (`games/tbs/src/field/`)
 
-Code reference for The Broken Seal's field mode (`fdModeRun`), field event
-priorities, the 12 prioritized field requests, 64 actors and bytecode actor
-scripts, collision, field Psynergy, World Map HBlank math, random encounters,
-and Tolbi's minigames. For the conceptual model, see
+`fdModeRun` drives every non-battle scene in The Broken Seal — scheduling the
+field's per-tick events, dispatching the 12 prioritized requests, stepping up to
+64 actors, tilting the World Map across 160 scanlines, rolling random
+encounters, and hosting Tolbi's minigames. For the conceptual model, see
 [World, Scenes & Maps](../../../../docs/tbs/world.md).
 
 ## Event priorities and field requests
@@ -19,7 +19,7 @@ and Tolbi's minigames. For the conceptual model, see
 | VBlank pass          | `mnWindowSystemUploadTilemap`                                    | Copy window tilemap to VRAM                  |
 
 Running actors (`+10`) before camera scroll (`+5`) and sprite placement (`+0`)
-prevents Isaac from lagging a tick behind the camera.
+keeps Isaac locked tightly to the camera instead of lagging a tick behind.
 
 Between ticks, `fdModeRun` services requests recorded in `FieldStateWork` in
 strict priority order:
@@ -42,16 +42,19 @@ strict priority order:
 ![The World Map south of Vale separated into its two tilted affine layers and sprite layer](https://alchemy.pascalpixel.com/guides/field/world-map-layers-3d.gif)
 
 - **Actors (`ActorsWork`):** 64 active slots mapped from 66 scene actor IDs
-  (`0–7` characters, `8–65` placements). Most NPCs use one of 7 stock scripts in
-  `movement_scripts.c` (`MovementTypeWanderScript`, etc.); targeting opcodes act
-  on the actor's watched actor. See [`../scene/vault.c`](../scene/vault.c) for a
-  short custom script.
-- **Height collision & wall sliding:** Every tick `SC_PLAYER` probes terrain
-  ahead and to each side (max step-up **8 px**, max step-down **12 px**),
-  sliding smoothly along diagonal/straight walls.
+  (`0–7` characters, `8–65` placements). Most NPCs select one of 7 stock scripts
+  in `movement_scripts.c` (`MovementTypeWanderScript`, etc.); targeting opcodes
+  act on the actor's watched actor. See [`../scene/vault.c`](../scene/vault.c)
+  for a short custom script (the boy running around Vault's well).
+- **Movement, collision & targeting:** `SC_PLAYER` eases acceleration and
+  braking smoothly, probes **8 pixels** ahead plus angled side probes (`±22.5°`,
+  `±45°`, up to `±67.5°`) to slide along walls (max step-up **8 px**, max
+  step-down **12 px**), and matches talk targets within **32 px** (beyond 11 px,
+  roughly in front).
 - **World Map & map screen:** `world_map_lines.c` (ARM in IWRAM) writes
   per-scanline affine parameters across all 160 lines while streaming four
-  512×512 chunks at a time. `R` opens the flat chart (`map_screen_markers.c`).
+  512×512 chunks at a time. `R` opens the flat chart (`map_screen_markers.c`),
+  scaling each visited area's own World Map coordinates directly onto the chart.
 - **Random battles & overworld steps:** `encounter_rules.s` selects one zone per
   7 terrain types on scene load. Every 10 metatiles outside towns restores PP
   and ticks poison.

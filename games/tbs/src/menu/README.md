@@ -1,29 +1,46 @@
 # Field Menus, Intro & Credits (`games/tbs/src/menu/`)
 
-Code reference for The Broken Seal's call-stack field menu (Psynergy, Djinn,
-Item, Status) and two standalone resident modules: the pre-Title intro
-(`title_intro.c`) and ending credits (`credits.c`). For the conceptual
+The Broken Seal's field menu — the icon bar opened by A or Select and its
+Psynergy, Djinn, Item, and Status screens — runs as plain nested C calls rather
+than a state machine, alongside two standalone resident modules for the title
+intro (`title_intro.c`) and ending credits (`credits.c`). For the conceptual
 architecture, see
 [Dialogue, Menus & Shops](../../../../docs/tbs/ui.md#call-stack-field-menus).
 
-## Key behaviors
+## Call-stack screens
+
+![Isaac opens the field menu in Vale, steps along the icon bar, flips through Status pages, and backs out with B](https://alchemy.pascalpixel.com/guides/menu/menus.gif)
+
+When the player opens the menu, the field engine pauses scene events, hides
+actors (except scene events marked to keep running), and calls the menu function
+directly — standing on that line until the menu returns. Each screen loops over
+a handful of questions (`Whose Psynergy?`, `Which Psynergy?`,
+`Use it on whom?`), each polling buttons inside `sySynch(1)`. Party-only actions
+(healing, equipping, Djinn swaps) run inside `menu_use.c`, while world-affecting
+Psynergy writes a request into `FieldStateWork` and returns so `fdModeRun` casts
+it on the field. Cursor memory persists in a heap-allocated `MenuState` so
+reopening a character's pack lands where you left off.
+
+## Start-to-close unwind
 
 ![Isaac is two prompts deep in the Psynergy screen when pressing Start unwinds every nested window back to the icon row](https://alchemy.pascalpixel.com/guides/menu/menu-start.gif)
 
-- **Start-to-close unwind:** A small event watching for `Start` sets a flag that
-  every nested prompt treats as `B`, unwinding any prompt depth cleanly back to
-  the icon bar.
-- **Party-only vs. deferred world actions (`menu_use.c`):** Healing, equipping,
-  and Djinn swaps run inside the menu; field Psynergies record a request in
-  `FieldStateWork` and unwind so `fdModeRun` executes on the field.
-- **Live-copy Djinn preview (`menu_djinn_preview.c`):** Clones the character's
-  `UNIT`, applies the Djinni change, calls `gmUnitCalculate`
-  ([Game logic & tables](../game/README.md)), displays exact stat diffs, and
-  restores the clone if canceled.
-- **Self-playing Flint tutorial:** Opens the real Djinn screen and feeds
-  synthetic button presses ~1.5 s apart.
-- **Persistent cursors (`MenuState`):** Kept in a heap slot so reopening a
-  character's menu lands on their previous cursor.
+No prompt tracks how many layers deep the menu is. A small event watches for
+`Start` and raises a single flag; every nested question treats that flag as `B`,
+unwinding any depth cleanly back to the icon bar.
+
+## Live-copy Djinn preview and Flint's tutorial
+
+![Isaac picks Standby on Flint in the Djinn screen and sees an exact stat-change preview before confirming](https://alchemy.pascalpixel.com/guides/menu/djinn-standby.gif)
+
+- **Exact stat previews (`menu_djinn_preview.c`):** Rather than estimating how
+  changing a Djinni shifts class, stats, and Psynergy, the screen clones the
+  character's `UNIT`, applies the real change, calls `gmUnitCalculate`
+  ([Game logic & tables](../game/README.md)), renders the stat arrows, and
+  restores the copy if canceled.
+- **Self-playing Flint tutorial:** When Flint joins, no separate lesson UI
+  exists — the real Djinn screen opens and feeds synthetic button presses
+  roughly 1.5 seconds apart.
 
 ## File map
 

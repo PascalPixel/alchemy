@@ -1,28 +1,30 @@
 # Debug Mode & Test Rooms (`games/tla/src/debug/`)
 
-Reference for The Lost Age's hidden `DebugMode` menus, cheats, four hidden boot
-starts, and five retail debug overlays (12 test rooms). For how to enable
-`DebugMode` and modify the game, see
+Camelot's developers did not sail from Idejima to Mars Lighthouse every time
+they wanted to test a room — their tools are still on the retail cartridge,
+gated behind `DebugMode` (initialized to `0` at boot; only an unreachable sprite
+viewer enables it). For how to enable `DebugMode` and modify the game, see
 [Debugging & Modding](../../../../docs/tla/modding.md).
 
-## `DebugMode` tools
+## `DebugMode` shortcuts and tools
 
-`DebugMode` initializes to `0` at boot (only an unreachable sprite viewer
-enables it). When non-zero, it unlocks:
+![The debug scene selector opened in Daila steps through DELY00 Daila, WORLD, SHOPTEST, and YAMTEST2 Psynergy Test 2](https://alchemy.pascalpixel.com/tla/guides/debug/map-select.gif)
 
-- **`Start + B` — Scene selector (`mnDebugSceneSelectRun` in `window/`):** Lists
-  all 325 scenes by number, internal label (`DELY00`, `WORLD`, `SHOPTEST`, ...),
-  and area name, jumping there through the standard mode-transition destination.
-- **Flag editor (`mnDebugFlagEditorRun` in `window/`):** Toggleable grid of all
-  4,096 game flags.
-- **`Start + L` — Palette editor (`fdPaletteEditorRun` in `field/`):** Live
-  hardware palette editor.
-- **Pause menu, cheats & boot starts:** Adds `Rough menu`, `Debug menu`, and
-  `Restart quest` to the Pause menu, plus walk-through-walls, cutscene skipping,
-  single-tick freeze/step (`DebugPaused`), one-button battle victory, sound
-  test, and four hidden `gmMainRoutineRun` debug boot starts
-  ([System library](../system/README.md)). Grep `games/tla/src/` for `DebugMode`
-  for every hook.
+When `DebugMode` is non-zero, the retail engine unlocks these shortcuts (grep
+`games/tla/src/` for `DebugMode` for every hook):
+
+| Input / flag                                    | Where it lives                                       | Effect                                                                                            |
+| ----------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `Start + B` (field)                             | `window/` (`mnDebugSceneSelectRun`)                  | Open the 325-scene selector (`DELY00`, `WORLD`, `SHOPTEST`, ...) and warp directly there          |
+| `Start + L` (field)                             | `field/` (`fdPaletteEditorRun`)                      | Open the live hardware palette editor                                                             |
+| `Select + B` (field)                            | `window/` (`mnDebugFlagEditorRun`)                   | Open the 4,096-flag grid editor                                                                   |
+| Hold `L` while walking                          | `field/field_player_control.c`                       | Walk through walls                                                                                |
+| `Start + Select`                                | `system/system_frame.c`                              | Freeze and single-tick step (`DebugPaused`: `A`/`B`/`Select`/D-pad steps 1 tick, `Start` resumes) |
+| `R` / `L` during cutscenes                      | `field/field_mode_script.c`                          | Fast-forward `fdScriptWait` (`R` on, `L` off)                                                     |
+| Hold `R` in battle (`FLAG_DEBUG_BATTLE_KEYS`)   | `battle/battle_action.c`                             | Instant battle victory (`R + Select` defeats the party)                                           |
+| Hold `Start` + Status in battle                 | `window/screens_battle_party_commands.c`             | Inspect enemy Status screens                                                                      |
+| `FLAG_DEBUG_STEPS_OFF` / `FLAG_FAST_WALK` + `B` | `field/`                                             | Disable random encounters / move at fast-walk speed                                               |
+| Pause menu + 4 hidden boot starts               | `window/screens_pause_menu.c`, `game/main_routine.c` | Adds `Rough menu`, `Debug menu`, `Restart quest`, and 4 hidden `gmMainRoutineRun` starts          |
 
 ## The five debug overlays (12 test rooms)
 

@@ -1,29 +1,75 @@
 # Windows & Text (`games/tla/src/window/`)
 
-Code reference for The Lost Age's 12-window UI engine (`mnWindowSystemUpdate`
-and `mnWindowSystemUpdateBattle`), context-Huffman message decoder
-(`mnMessageDecode`), text typer/measurer, Pause menu, saving UI, and shared
-battle/menu/debug screens. For the conceptual architecture, see
+Every bordered box in The Lost Age and every line of text typed into it runs
+through this folder: the 12-window UI engine (`mnWindowSystemUpdate` and
+`mnWindowSystemUpdateBattle`), the first-order Markov context-Huffman decoder
+(`mnMessageDecode`), proportional text measurement, the Pause menu, saving UI,
+and shared battle/menu/debug screens. For the conceptual architecture, see
 [Dialogue, Menus & Shops](../../../../docs/tla/ui.md).
 
-## Key implementation details
+## Window animations and the two window events
 
-- **12 windows across all editions:** `WINDOW_COUNT = 12` in all six language
-  releases (`window_borders.c`).
-- **Battle window event (`mnWindowSystemUpdateBattle`):** Runs
-  `mnWindowUpdateZooms()`, `mnMessageUpdateAll()`, and
-  `mnWindowSpriteUpdateAll()` while `RamHeapSlots->battleMenuState != 0`, and
-  runs `mnMessageUpdateAll()` alone otherwise (typing at 8 characters/tick).
-- **Context-Huffman decoding (`mnMessageDecode` in `window_decode.c`):** Unpacks
-  strings from [`../../text/`](../../text) into a 512-entry 16-bit ring buffer
-  (`textBuf`), filling custom names, typed arguments, and European grammar tags
-  (articles, counted nouns, item genders, capitalization).
-- **Typing & glyphs (`window_typing.c`, `window_measure.c`):**
-  `mnTextMeasureDecoded` measures lines for right-edge justification using
-  proportional widths from [`../graphics/`](../graphics/README.md).
-- **Pause & save UI (`screens_pause_menu.c`, `window_settings_menu.c`,
-  `screens_save.c`):** Two game flags allow restricted scenes to block saving
-  with `Cannot save here` or `This is no place for that!`.
+![A guest's window in Daila's inn zooms open from its centre, types two pages of text, and shrinks back away](https://alchemy.pascalpixel.com/tla/guides/window/window-zoom.gif)
+
+A [window](../../../../docs/tla/glossary.md#window-and-message) splits across
+hardware layers: its border and fill live on the reserved window background
+layer, while its portrait, pointing hand, and field letters are OAM sprites
+returned when the window closes. Callers only request a window
+(`mnWindowCreate`); `mnWindowSystemUpdate` runs each tick to step
+opening/closing zooms, advance open messages, and draw — with
+**`WINDOW_COUNT = 12` across all six language editions**. In battle,
+`mnWindowSystemUpdateBattle` runs all three steps while
+`RamHeapSlots->battleMenuState != 0`, and runs `mnMessageUpdateAll()` alone
+otherwise (at 8 characters per tick).
+
+## Context-Huffman decoding and placeholders
+
+![Felix asks Daila's innkeeper for a room: the room price fills in alongside Yes/No and Your Coins](https://alchemy.pascalpixel.com/tla/guides/window/message-blanks.gif)
+
+Text lives in [`../../text/`](../../text) (one `.po` file per language). On the
+cartridge, TLA compresses strings with **first-order Markov context-Huffman**
+coding: there is a separate Huffman tree for each previous character, so the
+character just decoded selects the tree for the next one. `mnMessageDecode`
+(`window_decode.c`) unpacks the full message into a **512-entry 16-bit ring
+buffer** (`textBuf`) and expands blanks before the first letter appears:
+
+```text
+Ah! {actor_name:5}, you're awake!
+{argument_actor_name:1} takes {argument_signed_number} damage!
+```
+
+State blanks read party data directly, while argument blanks consume queued
+typed values in caller order so translations can reorder phrases freely. Control
+codes (`{page_break}`, `{end_wait}`, pauses, color switches) stay in `textBuf`
+for the typer. European editions also track articles, counted nouns, item
+genders, and post-sentence capitalization.
+
+## Typing and three text rendering paths
+
+![Felix talks to the man by the pond in Daila as text types out letter by letter with a bobbing advance arrow](https://alchemy.pascalpixel.com/tla/guides/window/talk.gif)
+
+Each tick, `window_typing.c` advances the pen according to the message speed
+setting (or 8 chars/tick in battle) without ever calling `sySynch()`.
+`mnTextMeasureDecoded` (`window_measure.c`) sums proportional glyph widths from
+[`../graphics/`](../graphics/README.md) to justify lines at the right edge:
+
+- **Field dialogue:** Each letter is an OAM sprite so text can shake, trading
+  sprite slots for flexibility.
+- **Battle log:** Letters paint into a shared tile strip so fighters keep their
+  OAM sprites.
+- **Instant menu labels:** Labels paint directly as tiles into their window.
+
+## Pause menu and saving UI
+
+![The Pause menu in Daila opens Save your quest, selects slot 1, and confirms Your game was saved](https://alchemy.pascalpixel.com/tla/guides/window/save.gif)
+
+Start opens the Pause menu (`screens_pause_menu.c`, `window_settings_menu.c`)
+for Save, Sleep, and global Settings (all windows share one palette, so
+recoloring updates every box at once). Two game flags let restricted scenes
+refuse saving with `Cannot save here` or `This is no place for that!`.
+`screens_save.c` drives Save and the File Screen slot list from compact summary
+headers without reading full save slots (for flash write safety, see
+[System library](../system/README.md#saving-and-flash)).
 
 ## File map
 

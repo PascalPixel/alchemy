@@ -1,9 +1,9 @@
 # Graphics & Sound
 
-Every visual and audio asset in Golden Sun: The Broken Seal is stored in an
-editable modern format — indexed PNGs, `.tsv` metadata tables, MIDI sequences,
-and 8-bit PCM WAV samples — and compiled byte-for-byte into GBA hardware formats
-during `make`.
+Every visual and audio asset in Golden Sun: The Broken Seal lives in an editable
+modern format — indexed PNGs, `.tsv` metadata tables, MIDI sequences, and 8-bit
+PCM WAV samples — and compiles byte-for-byte into GBA hardware formats during
+`make`.
 
 ## GBA graphics fundamentals
 
@@ -22,36 +22,48 @@ never rewrite tile data.
 - **Tiles & sprites:** Pixels pack into 8×8 tiles; hardware sprites (OAM) range
   up to **64×64 pixels**.
 
-### Sprites, monsters, tilesets, and battle backgrounds
+### Character sprites and 5-direction animations
 
-![A battle opens on a Skeleton; its sprite swaps between front and back poses as the camera swings around](https://alchemy.pascalpixel.com/guides/graphics/monster.gif)
+Character sheets (`sprite/`) are vertical PNG strips (for example, `isaac.png`
+holds 210 pictures of 32×32) paired with `.tsv` animation scripts:
+
+```text
+picture 55 6, picture 30 6, picture 55 6, picture 35 6, loop
+```
+
+Indices step by 5 because each pose is drawn in 5 directions (S, SE, E, NE, N)
+and horizontally mirrored for the 3 west facings. All drawable figures register
+in the 512-row `sprite/sprites.tsv`.
+
+### Palette-swapped monsters
+
+![A battle opens on a Skeleton; watch its sprite swap between front and back poses as the orbiting camera swings around](https://alchemy.pascalpixel.com/guides/graphics/monster.gif)
+
+`monster/` holds 54 `8bpp` strips (using between 39 and 151 colors, typically 12
+× 64×64 pictures = 6 poses drawn front and back for the orbiting camera, most
+drawn at 3/4 scale by default). Recoloring the same strip across palettes covers
+all 165 enemies; giant bosses like Fusion Dragon split across two side-by-side
+64×64 sprites.
+
+### Tilesets and 128-color battle backgrounds
 
 ![The title intro separated into its cloud, mountain, and sun background layers](https://alchemy.pascalpixel.com/guides/graphics/title-intro-layers-3d.gif)
 
-- **5-direction character strips (`sprite/`):** Characters are vertical PNG
-  strips (e.g., `isaac.png`: 210 × 32×32 pictures) paired with `.tsv` animation
-  scripts. Indices step by 5 because each pose draws 5 directions (S, SE, E, NE,
-  N) and horizontally mirrors the 3 west facings. All drawable figures register
-  in the 512-row `sprite/sprites.tsv`.
-- **Palette-swapped monsters (`monster/`):** 54 `8bpp` strips (typically 12 ×
-  64×64 pictures = 6 poses drawn front and back for the orbiting camera) are
-  recolored across 165+ enemies; giant bosses like Fusion Dragon split across
-  two side-by-side 64×64 sprites.
 - **Tilesets (`tileset/`):** 69 tileset folders plus `palette/` supply
   14×16-color palettes (leaving sub-palettes 14–15 for UI windows) and 512-tile
   `4bpp` sheets, mixed and recolored independently across maps.
-- **128-color battle backgrounds (`battle_backgrounds/`):** 34 raw 256×120
-  bitmaps restricted to 128 colors so two backdrops can share VRAM during
-  credits crossfades.
+- **Battle backgrounds (`battle_backgrounds/`):** 34 raw 256×120 bitmaps
+  restricted to 128 colors so two backdrops can occupy VRAM simultaneously
+  during credits crossfades.
 
 Static assets link directly into their owning module; dynamically loaded assets
-live in the 1,000-row resource directory.
+register in the 1,000-row resource directory.
 
 ## Sound architecture and MusicPlayer2000 (m4a)
 
 ![Isaac opens a chest in Sol Sanctum, playing the treasure jingle over the background music](https://alchemy.pascalpixel.com/guides/front/chest.gif)
 
-All audio routes through a single entry point, `sySoundPlay` (`sound/sound.c`).
+All audio routes through one entry point, `sySoundPlay` (`sound/sound.c`).
 Callers pass a numeric ID from `include/sounds.h`, whose range determines how it
 plays:
 
@@ -67,7 +79,8 @@ Each row of `SongTable` pins a sound to a player — which is why dialogue voice
 blips cleanly cut off the previous blip rather than overlapping. Sequences
 (`songs/*.mid`) play over pitched 8-bit PCM samples
 (`direct_sound_samples/*.pcm8.wav`) and the four legacy Game Boy tone channels,
-mixed by Camelot's custom **352-sample/frame** IWRAM mixer.
+mixed by Camelot's custom **352-sample/frame** IWRAM mixer (kept in
+`system/mixer_render.s` so it shares the system library's `r4`-scratch ABI).
 
 ### Rule-based music selection and VBlank jingle ducking
 
@@ -75,11 +88,12 @@ mixed by Camelot's custom **352-sample/frame** IWRAM mixer.
 
 - **Area & boss music rules:** Before a scene overlay loads, `gmMainRoutineRun`
   scans `field/music_rules.s` (matching scene/area + optional flag; first match
-  wins) so Vale's five story themes are inherited automatically by every house
+  wins) so Vale's five story tracks are inherited automatically by every house
   in Vale. Special boss tracks live in `field/battle_music.c`.
-- **VBlank jingle ducking:** Playing a jingle sets the BGM volume target to `0`
-  while keeping BGM running silently. Every VBlank (~60 Hz), volume steps toward
-  its target; when the jingle finishes, BGM fades back in over ~1 second.
+- **VBlank jingle ducking:** A jingle does not stop the background music — it
+  drops BGM volume to `0` and lets it play on unheard. Every VBlank (~60 Hz),
+  volume steps toward its target; when the jingle finishes, BGM swells back in
+  over ~1 second, having moved on as if the band had played through the night.
   Because audio runs on VBlank frames rather than game ticks, music holds exact
   tempo during slowdown.
 

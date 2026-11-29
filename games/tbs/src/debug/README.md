@@ -1,25 +1,28 @@
 # Debug Mode & Test Rooms (`games/tbs/src/debug/`)
 
-Reference for The Broken Seal's hidden `DebugMode` menus, cheats, and three
-retail debug overlays (10 test rooms). For how to enable `DebugMode` and modify
-the game, see [Debugging & Modding](../../../../docs/tbs/modding.md).
+Camelot left its internal developer menus, gameplay cheats, and 10 test rooms
+intact on The Broken Seal's retail cartridge behind one global byte, `DebugMode`
+(cleared to `0` at boot in `system/system_start_up.c`; only an unreachable
+sprite viewer turns it on). For step-by-step instructions on enabling it and
+editing the game, see [Debugging & Modding](../../../../docs/tbs/modding.md).
 
-## `DebugMode` tools
+## `DebugMode` shortcuts and flags
 
-`DebugMode` initializes to `0` at boot (only an unreachable sprite viewer
-enables it). When non-zero, it unlocks:
+Set `DebugMode = 1` in `system/system_start_up.c` (or in an emulator's RAM
+watch) to enable every hook below:
 
-- **Scene selector (`window/screens_debug.c`):** Lists all 201 scenes by
-  Camelot's internal code (`SPWV00`, `PLOGV00`, `WORLD`, `TITLE`) and entrance
-  ID, jumping there through the standard mode-transition destination.
-- **Flag editor (`window/screens_debug.c`):** Toggleable grid of all 4,096 game
-  flags.
-- **Palette editor (`field/field_mode_palette_editor.c`):** Live hardware
-  palette editor.
-- **Gameplay cheats & Pause hooks:** Walk-through-walls, cutscene skipping,
-  single-tick freeze/step (`DebugPaused`), one-button battle victory, sound
-  test, and three stub Pause menu labels (`Rough menu`, `Recovery test`,
-  `Restart quest`). Grep `games/tbs/src/` for `DebugMode` for every hook.
+| Input / Flag                               | Where     | Effect                                                                                                                                                                              |
+| ------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Start + B`                                | Field     | Opens the **Scene selector** (`mnDebugSceneSelectRun` in `window/screens_debug.c`), listing all 201 scenes by internal code (`SPWV00`, `PLOGV00`, `WORLD`, `TITLE`) and entrance ID |
+| `Start + L`                                | Field     | Opens the live **Palette editor** (`fdPaletteEditorRun` in `field/field_mode_palette_editor.c`)                                                                                     |
+| `Select + B`                               | Field     | Opens the **4,096-flag editor** (`mnDebugFlagEditorRun` in `window/screens_debug.c`)                                                                                                |
+| Hold `L` while moving                      | Field     | **Walk through walls** (skips collision checks in `field/field_player_control.c`; also stalls tick loops slightly for slowdown testing)                                             |
+| `Start + Select`                           | Anywhere  | **Freeze / single-tick step** (`DebugPaused` in `system/system_frame.c`): while frozen, `A`, `B`, `Select`, or D-pad advances 1 tick; `Start` resumes                               |
+| `R` / `L`                                  | Cutscenes | **Fast-forward script waits** (`fdScriptUpdateDebugSkip`): `R` skips all `fdScriptWait` calls; `L` restores normal waits                                                            |
+| Hold `R` _(with `FLAG_DEBUG_BATTLE_KEYS`)_ | Battle    | **Instant victory** (`battle/battle_action.c`); holding **`R + Select`** defeats your own party                                                                                     |
+| Hold `Start` + select Status               | Battle    | **Inspect enemy Status screens** (`window/screens_battle_party_commands.c`)                                                                                                         |
+| Pause menu                                 | Field     | Adds stub labels (`Rough menu`, `Recovery test`, `Restart quest`) and unlocks the sound test                                                                                        |
+| `FLAG_DEBUG_STEPS_OFF` / `FLAG_FAST_WALK`  | Field     | Disables random encounter steps; `FLAG_FAST_WALK` + hold `B` walks faster                                                                                                           |
 
 ## The three debug overlays (10 test rooms)
 

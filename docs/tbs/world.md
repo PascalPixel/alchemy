@@ -8,7 +8,7 @@ NPCs, cues, exits, and cutscenes.
 
 ## Field mode and the request loop
 
-![In Vault, Isaac walks up to a villager and talks to him; the villager turns, speaks, and resumes walking](https://alchemy.pascalpixel.com/guides/field/talk-walk.gif)
+![In Vault, Isaac walks up to a villager and talks to him; the two turn to face each other, the villager speaks, and both resume walking](https://alchemy.pascalpixel.com/guides/field/talk-walk.gif)
 
 Field mode is a single function, `fdModeRun` (`field/field_mode_run.c`). It
 boots the scene in fixed dependency order — load map and tilesets, pick
@@ -37,9 +37,8 @@ flowchart TD
 Nothing interrupts a tick mid-flight. Pressing `A` during a tick only records a
 prioritized **[field request](glossary.md#field-request)** in `FieldStateWork`;
 stepping onto a doorstep or crossing an encounter threshold sets a request right
-after `sySynch(1)` returns. Every interaction therefore starts cleanly between
-ticks and can block as long as it needs (one villager line or a multi-minute
-cutscene).
+after `sySynch(1)` returns. Every interaction starts cleanly between ticks and
+can block as long as it needs (one villager line or a multi-minute cutscene).
 
 Starting a battle is just another exit from field mode: `fdModeRun` snapshots
 all actors into `ActorSnapshotWork`, requests `MODE_BATTLE`, and returns to
@@ -73,14 +72,13 @@ executes the **first matching row**. Each row binds a trigger (`CUE_TALK`,
 metatile behavior ID, a flag condition, and an action (a blocking C `sc*`
 cutscene script, a single message ID, or an exit).
 
-Story progression therefore needs no NPC state machines: once a script sets its
-completion flag, earlier rows stop matching and later rows take over.
-Conditional **exits** work identically — mapping a doorway to a destination
-`(scene, entrance)` based on story flags (e.g., Sol Sanctum's exit leading to
-pre- or post-eruption Vale). Each **entrance** specifies arrival coordinates,
-facing, and camera bounds.
+Story progression needs no NPC state machines: once a script sets its completion
+flag, earlier rows stop matching and later rows take over. Conditional **exits**
+work identically — mapping a doorway to a destination `(scene, entrance)` based
+on story flags (e.g., Sol Sanctum's exit leading to pre- or post-eruption Vale).
+Each **entrance** specifies arrival coordinates, facing, and camera bounds.
 
-## Actors and bytecode actor scripts
+## Actors, movement, and actor scripts
 
 ![Isaac walks through Imil's snow, leaving footprints that are each short-lived actors fading out on their own timers](https://alchemy.pascalpixel.com/guides/field/snow.gif)
 
@@ -91,16 +89,12 @@ sparks, and the invisible camera target.
 
 Each actor runs a non-blocking `SC_*` bytecode **actor script** stepped once per
 tick by `fdActorUpdateAllOnField` — never confused with a blocking C scene
-script (`sc*`):
-
-- **Scene script (`sc*`):** Foreground C in an overlay; calls `sySynch()`
-  directly and orchestrates the whole scene.
-- **Actor script (`SC_*`):** Per-actor bytecode table; `SC_WAIT(n)` decrements
-  an internal counter so up to 64 actors animate concurrently.
-
-Even player movement is an actor script: while you walk around, Isaac runs
-`SC_PLAYER`. Taking control away for a cutscene simply swaps Isaac's actor
-script and restores `SC_PLAYER` afterward.
+script (`sc*`). Even player control is an actor script: while you walk around,
+Isaac runs `SC_PLAYER`, which eases acceleration and braking smoothly, probes
+**8 pixels** ahead and at angled offsets to slide along walls, and finds talk
+targets **within 32 px** (beyond 11 px, the target must lie roughly in front).
+Taking control away for a cutscene simply swaps Isaac's actor script and
+restores `SC_PLAYER` afterward.
 
 ## Maps and height-based collision
 
@@ -122,16 +116,22 @@ pixels**, so cliffs and most walls need no wall flags.
 ![Isaac walks and runs on the World Map near Vale as the terrain tilts toward the horizon](https://alchemy.pascalpixel.com/guides/field/world-map-walk.gif)
 
 - **Field Psynergy:** Casting Move, Frost, Reveal, etc. closes the menu, plays
-  the cast animation, and checks the active scene's cue table for a matching
-  `PSYNERGY_ON_*` row (playing harmlessly if none matches).
+  the cast animation, and checks the active scene's cue table in priority order:
+  faced metatile first, then nearest in-reach actor target, then any scene-wide
+  row (playing harmlessly if none matches).
 - **Random battles:** Each walking tick adds distance traveled (weighted by
   terrain encounter rate) to a counter, triggering a battle on overflow. Running
   reaches encounters sooner in real time, after the same distance.
 - **The World Map:** An ordinary scene with a 4× larger map streamed in
-  compressed 512×512 chunks (4 resident at a time). HBlank DMA rewrites affine
-  scaling on all 160 scanlines (`world_map_lines.c` in IWRAM) to tilt the plane
-  toward the horizon; opening dialogue or menus freezes the view onto a static
-  **still image** layer, and `R` opens the flat **map screen**.
+  compressed 512×512 chunks (4 resident at a time). The GBA can stretch an
+  affine background layer differently on every scanline via HBlank DMA
+  (`world_map_lines.c` in IWRAM): lines near the bottom show a short strip of
+  ground drawn large, lines near the top show a long strip squeezed small —
+  stack all 160 scanlines and the flat map leans away toward the horizon.
+  Because that perspective mode leaves no free background layer for UI boxes,
+  opening dialogue or menus freezes the view onto a static **still image** layer
+  first; pressing `R` opens the flat **map screen** (scaling each visited area's
+  own World Map coordinates onto the chart with no separate dot table).
 
 ## Code references
 

@@ -1,37 +1,66 @@
 # Battle Effects (`games/tla/src/battle_effect/`)
 
-Code reference for The Lost Age's visual combat animations: weapon slashes,
-Psynergy, Djinni preludes, 29 summons (16 single-element + 13 multi-element),
-assembly blitters, and IWRAM 3D software polygon rasterizers. For the conceptual
-architecture, see
+Every combat spectacle in The Lost Age — sword streaks, tiered Psynergy, Djinni
+preludes, 29 summons, and IWRAM software-rasterized 3D meshes — runs here as a
+self-contained visual handler that decides no damage and simply signals the
+battle engine when the blow lands. For the conceptual architecture, see
 [Battle & Effects](../../../../docs/tla/battle.md#decoupled-battle-effects-the-playback-queue-and-3d-models).
 
-## Dispatch, 128×128 brightness canvas, and VBlank decay
+## Dispatch, variants, and 29 summons
+
+![Felix casts Quake Sphere at Jenna, Sheba, and Piers as rock pillars erupt beneath them](https://alchemy.pascalpixel.com/tla/abilities/quake-sphere.gif)
+
+`AbilityBattleEffects` in
+[`../battle/ability_staging.c`](../battle/ability_staging.c) maps each ability
+to an effect ID plus a variant (`0`, `1`, `2`, ...) so tiered lines like Quake,
+Earthquake, and Quake Sphere share one handler with scaled timings and counts.
+The 4 basic elemental summons run through the table; the remaining **25
+summons** (Ramses through Iris, including all 13 multi-element summons from
+Zagan to Iris) dispatch to dedicated handlers through `btEffectRunSummon`.
+
+## The 128×128 brightness canvas
 
 ![Jenna casts Heat Wave at Piers: an additive brightness canvas makes flames glow across the darkened battlefield](https://alchemy.pascalpixel.com/tla/abilities/heat-wave.gif)
 
-![Sheba casts Bolt at Felix: sparks gather, lightning strikes, and damage text appears while sparks linger](https://alchemy.pascalpixel.com/tla/abilities/bolt.gif)
+Nearly every effect draws 6-bit brightness intensities (`0..63`) — not direct
+RGB colors — onto a 128×128 RAM canvas mapped through a 64-color palette ramp.
+The same drawing comes out as fire under one ramp and ice under another. Most
+effects stretch the canvas 2× horizontally and blend it additively so blasts
+glow like light, while solid effects like Quake draw 1× opaque so pillars
+occlude sprites behind them.
 
-- **Dispatch (`AbilityBattleEffects` in
-  [`../battle/ability_staging.c`](../battle/ability_staging.c)):** Maps each
-  ability to an effect ID and variant (`0`, `1`, `2`, ...) so tiered abilities
-  share one handler. The 4 basic elemental summons run through the table; the
-  other **25 summons** (Ramses through Iris, including all 13 multi-element
-  summons) dispatch to dedicated handlers via `btEffectRunSummon`. TLA's shared
-  **casting impact** handler covers 101 effect IDs.
-- **Brightness canvas & trail decay (`btEffectTransferCanvas`):** Draws 6-bit
-  brightness intensities (`0..63`) onto a 128×128 RAM canvas mapped through a
-  64-color palette ramp (typically stretched 2× horizontally and alpha-blended
-  additively). At VBlank, `btEffectTransferCanvas` copies to VRAM and clears,
-  decays to `3/4` (long trails) or `1/2` (short trails), or preserves pixels.
-- **Blitters & particles:** Assembly blitters support replace, max-brightness,
-  and additive modes; round motes and square flares unpack at 10 sizes from
-  [`../graphics/battle_effects/`](../graphics/README.md) (and summon
-  art/textures from `../graphics/summon/`).
+## VBlank transfer and automatic trails
+
+![Jenna casts Fire at Felix, Piers, and Sheba: fireballs rise, hang, and stream into the targets with fading tails](https://alchemy.pascalpixel.com/tla/abilities/fire.gif)
+
+Handlers never write VRAM directly: they draw into RAM and wait a tick while
+`btEffectTransferCanvas` copies to VRAM during VBlank and applies one post-copy
+rule:
+
+| Post-copy mode  | Visual result                                              |
+| --------------- | ---------------------------------------------------------- |
+| Wipe clean      | Only this tick's drawing                                   |
+| Decay to `3/4`  | Long fading trail (last tick's fireball, a quarter dimmer) |
+| Decay to `1/2`  | Short crisp trail                                          |
+| Leave untouched | Persistent buildup across ticks                            |
+
+## Blitters, particles, and effect families
+
+![Sheba casts Bolt at Felix: sparks gather, lightning strikes, and damage text streams while sparks linger](https://alchemy.pascalpixel.com/tla/abilities/bolt.gif)
+
+Assembly blitters stamp graphics with replace, max-brightness, or additive
+blending (Ray keeps the brighter pixel so bolts stay uniform, while stronger
+variants add every other bolt so crossings flare). Shared round motes and square
+flares unpack at 10 sizes from
+[`../graphics/battle_effects/`](../graphics/README.md) (and summon textures from
+`../graphics/summon/`). Effect families reuse code aggressively: Gaia and
+Rockfall share one rock wall at different widths, Herbs borrow Ply's sparkles,
+Djinn share a **prelude** handler, and one shared **casting impact** handler
+covers 101 effect IDs. Start with `btEffectRunBolt` for a compact handler loop.
 
 ## IWRAM 3D software-rasterized polygon kernels
 
-New in _The Lost Age_, `btRenderDrawModelList` transforms 3D meshes
+New in The Lost Age, `btRenderDrawModelList` projects 3D meshes
 (`btRenderTransformVertices`) through the battle camera and copies ARM
 rasterizer kernels (`MODEL_KIND`) into IWRAM to draw rings, columns, coils
 (Coatlicue), whirlpools, and pillars (Iris) directly onto the 128×128 canvas:
@@ -49,6 +78,6 @@ rasterizer kernels (`MODEL_KIND`) into IWRAM to draw rings, columns, coils
 ## File map
 
 [`battle_effect.c`](battle_effect.c) (`battle_effect_internal.h`) `#include`s
-all `battle_effect_*.c` handlers in ROM order (start with `btEffectRunBolt` for
-a short example), paired with [`effect_table.c`](effect_table.c), assembly
-blitters, `render_*.s` kernels, and `stubs.s`.
+all `battle_effect_*.c` handlers in ROM order, paired with
+[`effect_table.c`](effect_table.c), assembly blitters, `render_*.s` kernels, and
+`stubs.s`.

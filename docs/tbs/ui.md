@@ -26,10 +26,17 @@ recolors dialogue, menus, and shops simultaneously.
 
 ### Huffman messages, placeholders, and three glyph backends
 
-![Isaac asks Bilibin's innkeeper for a room; the night's price is dynamically filled into the sentence](https://alchemy.pascalpixel.com/guides/window/message-blanks.gif)
+![Isaac asks Bilibin's innkeeper for a room; the night's price is dynamically filled into the sentence beside Yes/No and Your Coins](https://alchemy.pascalpixel.com/guides/window/message-blanks.gif)
 
 All localized text lives in `games/tbs/text/<lang>.po`, referenced strictly by
 symbol (`MSGNO(...)`), and stored **Huffman-compressed** on the cartridge.
+Sentences carry named placeholders instead of hardcoded values:
+
+```text
+You guys are so lucky, {actor_name:2}.
+{argument_actor_name:1} takes {argument_signed_number} damage!
+```
+
 Displaying a message takes two steps:
 
 1. **Decode (`window_decode.c`):** Decompresses the full string into a 512-entry
@@ -37,11 +44,11 @@ Displaying a message takes two steps:
    character names), typed caller arguments (reorderable per language), and
    European grammar tags (articles, genders, capitalization).
 2. **Type & render (`window_typing.c`):** Advances glyphs per tick using
-   proportional widths, pausing at `{page_break}` and `{end_wait}` control
-   codes, through three rendering backends:
-   - **Field dialogue:** One OAM sprite per glyph (supports shaking text,
+   proportional widths, pausing at `{page_break}` and `{end_wait}`, through
+   three backends:
+   - **Field dialogue:** One OAM sprite per glyph (supports shaking letters,
      bounded by OAM slots).
-   - **Battle log:** Painted into a shared tile strip (zero sprites consumed).
+   - **Battle log:** Painted into a shared tile strip (consumes zero sprites).
    - **Static menu labels:** Painted instantaneously into window tiles.
 
 ## Call-stack field menus
@@ -77,15 +84,17 @@ One clean boundary separates actions:
 
 ## Shops, sanctums, inns, and saving UI
 
-![Isaac talks to Bilibin's item shopkeeper across the counter and buys an Herb](https://alchemy.pascalpixel.com/guides/shop/shop.gif)
+![Isaac talks to Bilibin's item shopkeeper across the counter and buys an Herb. Watch the coins window drop from 500 to 490.](https://alchemy.pascalpixel.com/guides/shop/shop.gif)
 
 - **Counters are talk scripts:** When Isaac faces a keeper across a counter, the
   NPC's talk script calls the shop, sanctum, or inn function directly and
   resumes dialogue when it returns (talking from the side plays gossip instead).
-- **Data-driven shops (`shop_stock.c`):** Weapon, armor, and item shops run
-  identical code with offset message blocks; rare artifacts share global
+- **One shop, three voices (`shop_stock.c`):** Weapon, armor, and item shops run
+  identical code with offset dialogue blocks; rare artifacts share global
   counters across all towns
   ([RPG Data & Rules](rpg-data.md#leveling-party-roster-and-global-rare-counters)).
+  Buying also feeds a hidden coin-spent tally that hands out a Game Ticket each
+  time it passes the next threshold — it looks like luck and is not.
 - **Pause menu & save headers:** Pressing `Start` opens Save, Sleep, and
   Settings. Each save slot stores a compact summary header (leader, area, play
   time) so the File Screen lists all three slots without reading full saves.

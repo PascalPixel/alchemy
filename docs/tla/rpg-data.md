@@ -29,14 +29,15 @@ entity is identified by a dense integer row index in `include/game/*_ids.h`:
 
 ## Unified `UNIT` records and from-scratch stat recalculation
 
-![Felix opens the Status screen in Daila showing his class, stats, Echo set on him, and elemental levels](https://alchemy.pascalpixel.com/tla/guides/menu/summary-screen.gif)
+![Felix opens the Status screen in Daila showing his class, recalculated stats, Echo set on him, and elemental levels](https://alchemy.pascalpixel.com/tla/guides/menu/summary-screen.gif)
 
 Every fighter — all 8 playable characters in `CharacterUnits` and up to 6 active
 battle enemies — uses the same **332-byte `UNIT` struct** (fetched via
 `syUnitGet`, moved into `system/system_flags.c` in TLA), storing base stats,
 effective stats, HP/PP, class, Djinn, learned Psynergy, ailments, and **15
-packed inventory slots** (item ID, equipped bit, broken bit, and stack count
-packed into one integer).
+packed inventory slots**. Each slot packs item ID, equipped bit, broken bit, and
+stack count into one integer, so moving an item between characters preserves all
+of its state automatically.
 
 **The recalculation invariant (`gmUnitCalculate`):** Derived stats are _never_
 incrementally patched. Whenever equipment, Djinn, levels, or battle buffs
@@ -56,7 +57,9 @@ preview. Current HP and PP rescale proportionally when max HP/PP changes.
   (20 per element, 72 named — covering both TBS and TLA Djinn).
   `SummonDefinitionTable` grows from 16 single-element summons to **29**, adding
   **13 multi-element summons** (Zagan, Megaera, Flora, Moloch, Ulysses, Haures,
-  Coatlicue, Daedalus, Azul, Catastrophe, Charon, Iris, and Eclipse).
+  Coatlicue, Daedalus, Azul, Catastrophe, Charon, Iris, and Eclipse). Fightable
+  field Djinn still spawn on the _party_ side of `UNIT` slots so defeating them
+  plays the kneel pose instead of dissolving like monsters.
 
 ## Eight-member party, leveling, and global rare counters
 
@@ -65,7 +68,7 @@ preview. Current HP and PP rescale proportionally when max HP/PP changes.
   level 1 to each character's starting level (Felix/Jenna/Sheba at Lv 5, Piers
   at Lv 18 with Spring and Shade, Isaac's party at Lv 28 unless imported from a
   TBS Clear Data password or link transfer).
-- **8-member roster:** Membership is stored in flags `0–7` plus an ordered
+- **8-member roster:** Membership is stored in party flags `0–7` plus an ordered
   roster (200 starting coins): the first 4 fight in the front line and the
   remaining 4 wait in reserve (reordered via `L`/`R` on Status or swapped
   mid-battle via Switch).

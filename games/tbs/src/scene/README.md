@@ -1,10 +1,10 @@
 # Scene Overlays (`games/tbs/src/scene/`)
 
-Code reference for The Broken Seal's 96 compressed scene overlays covering all
-201 scenes (93 gameplay overlays here plus 3 debug overlays in
-[`../debug/`](../debug/README.md)). Open any file (such as [`vale.c`](vale.c))
-to inspect its tables and cutscenes; for conceptual background, see
-[World, Scenes & Maps](../../../../docs/tbs/world.md).
+Every `.c` file here builds into a compressed scene overlay covering one or more
+places — 93 gameplay overlays here plus 3 debug overlays in
+[`../debug/`](../debug/README.md), spanning all 201 scenes of The Broken Seal.
+Open any file (such as [`vale.c`](vale.c)) to read its tables and cutscenes; for
+conceptual context, see [World, Scenes & Maps](../../../../docs/tbs/world.md).
 
 ## The 6-stub entry table (`entry.s`)
 
@@ -12,7 +12,7 @@ to inspect its tables and cutscenes; for conceptual background, see
 
 Every overlay links [`entry.s`](entry.s) at its start, exposing 6 fixed-order C
 functions queried by the field engine (returning different tables dynamically by
-story flag when needed, as Vale does across three cue tables):
+story flag when needed, as Vale chooses among three cue tables):
 
 1. `scInit` — Custom setup before fade-in (restoring pushed pillars, hiding
    story NPCs, or redirecting scenes).
@@ -65,9 +65,19 @@ static void scValeEnterJennasGrandparentsHouse(void)
   pair two overlays with one map.
 - **Non-place scenes:** [`title.c`](title.c), [`file_screen.c`](file_screen.c),
   and [`battle_arena.c`](battle_arena.c) are ordinary overlays in `ScenesWork`.
-- **Clear Data passwords (`file_screen.c`):** Generates **Bronze** (levels,
-  Djinn, 1 byte of story flags, Psynergy items), **Silver** (+ base stats), and
-  **Gold** (full inventories & coins) transfer strings for _The Lost Age_.
-  Appends a CRC-16, XORs prior bytes with the final byte, splits into 6-bit
-  symbols with a 9-symbol checksum and position offset, and omits look-alikes
-  (`I`, `l`, `1`, `O`, `o`, `0`; Japanese uses hiragana).
+
+### Clear Data passwords (`file_screen.c`)
+
+To carry a cleared TBS save into _The Lost Age_ without a link cable,
+`file_screen.c` packs three tiers — **Bronze** (levels, Djinn, 1 byte of story
+flags, Psynergy items), **Silver** (+ base stats), and **Gold** (full
+inventories & coins) — through five clean steps:
+
+1. Append a **CRC-16** over the payload bytes.
+2. XOR every preceding byte with the final byte so changing any single character
+   avalanches the whole payload.
+3. Split the bitstream into **6-bit symbols**.
+4. Insert a checksum symbol (sum of the previous 9 symbols) after every 9
+   symbols, and add each symbol's position offset.
+5. Map symbols onto an alphabet that omits look-alikes (`I`, `l`, `1`, `O`, `o`,
+   `0`; Japanese uses hiragana).

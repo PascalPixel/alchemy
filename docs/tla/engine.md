@@ -13,9 +13,9 @@ Four core ideas explain how the whole program hangs together.
 ![Felix walks through a cave in the Kandorean Temple until a random battle with an Angle Worm starts, wins, and returns to the same spot](https://alchemy.pascalpixel.com/tla/guides/overworld/battle-return.gif)
 
 Power-on and soft reset (`A + B + Select + Start`) both run `syInit`
-(`system_start_up.c`), which clears RAM, copies hot ARM routines into IWRAM,
-enables interrupts, and enters `gmMainRoutineRun` (`game/main_routine.c`), which
-never returns.
+(`system_start_up.c`), which clears RAM, copies hot ARM routines into fast
+on-chip memory (**IWRAM**, 32 KB), enables interrupts, and enters
+`gmMainRoutineRun` (`game/main_routine.c`), which never returns.
 
 `gmMainRoutineRun` is a coarse-grained **mode loop**, not a per-frame loop. Each
 iteration runs one complete gameplay [mode](glossary.md#mode) to completion and
@@ -50,11 +50,12 @@ flowchart TD
 - **Menus, shops, and the forge are not modes.** They are blocking C functions
   called inside field mode that return directly to their caller.
 
-Between every two modes, `gmMainRoutineRun` resets everything: it clears the
-event callback table, empties both bump allocators (`IwramHeap`, `EwramHeap`),
-stops looping sounds, and disables HBlank line effects. Returning from a
-Kandorean Temple random battle rebuilds the cave from scratch rather than
-resuming it from memory.
+Between every two modes, `gmMainRoutineRun` wipes the slate clean: it clears the
+event callback table, resets both bump allocators (`IwramHeap` in 32 KB fast RAM
+and `EwramHeap` in 256 KB main RAM — each handing out memory like a stack of
+plates), stops looping sounds, and disables scanline (**HBlank**) effects.
+Returning from a Kandorean Temple random battle rebuilds the cave from scratch
+rather than resuming it from memory.
 
 Only **four persistent global blocks** outside the heaps survive a mode
 transition:
@@ -74,9 +75,9 @@ loss destinations into `MainRoutineStateWork`, requests `MODE_BATTLE`, and lets
 field mode end. Battle mode knows nothing about Champa; `gmReturnFromMode` reads
 the outcome and launches a fresh field mode at the matching destination.
 
-## 2. The blocking tick loop (`sySynch`) and events
+## 2. Waiting (`sySynch`) and events
 
-![Felix talks to the man by the pond in Daila: a dialogue box opens at the top of the screen, types two pages with a bobbing arrow, and closes](https://alchemy.pascalpixel.com/tla/guides/window/talk.gif)
+![Felix talks to the man by the pond in Daila: a dialogue box opens at the top of the screen, types two pages with a bobbing advance arrow, and closes](https://alchemy.pascalpixel.com/tla/guides/window/talk.gif)
 
 Rather than an inverted top-level frame loop, The Lost Age puts its tick loop
 inside one blocking function, `sySynch(Sint32 ticks)` (`system_frame.c`):
@@ -116,54 +117,109 @@ flowchart LR
   class vblank hardware
 ```
 
-This single-coroutine model lets cutscenes, menus, shops, and battle effects
-read top to bottom as straight C, using the call stack itself as the state
-machine.
+If you have used coroutines, foreground C is the one coroutine, and `sySynch()`
+is its yield and scheduler in one. A night at Daila's inn is literally: fade to
+black, play the jingle and wait for it to finish, restore HP/PP, and fade back
+in. No state machine remembers how far the night has got: **the place in the
+code is the memory.**
 
-### Per-tick events vs. actor scripts
+### Events vs. actor scripts (two kinds of waiting)
 
 An **[event](glossary.md#event)** (`EVENT` in `EventBuf`, expanded to **24**
 slots in TLA) is a registered per-tick C callback — _not_ a cutscene (cutscenes
-are blocking C scripts). Events split into two passes by priority high byte
-(swapped relative to TBS so VBlank callbacks sort to the front):
-`EVENT_PASS_VBLANK = 0xC80` runs inside `syVBlankHandler`, while
-`EVENT_PASS_TICK = 0x480` runs inside `sySynch()`.
+are blocking C `sc*` scripts). TLA swaps the two pass priority bands relative to
+TBS — `EVENT_PASS_VBLANK = 0xC80` now sits _ahead_ of `EVENT_PASS_TICK = 0x480`
+in descending-priority `EventBuf` — so the VBlank interrupt handler scans from
+slot 0 and **exits immediately on the first tick-pass event** instead of walking
+the whole table.
 
 Four rules keep this deterministic:
 
 - **Events run only inside `sySynch()`.** If foreground code stops calling
   `sySynch()`, nothing in the world moves.
 - **Events must never call `sySynch()`** (or add/re-sort events mid-pass).
-- **One event drives an entire subsystem.** One event
-  (`fdActorUpdateAllOnField`) steps all 64 actors each tick, followed by
-  `fdActorMoveWithCarriers` for riding actors; individual NPCs pause using
-  non-blocking `SC_WAIT(n)` countdowns inside their bytecode
-  [actor script](glossary.md#actor-and-actor-script).
+- **One event drives an entire subsystem.** `fdActorUpdateAllOnField` steps all
+  64 actors each tick, followed by `fdActorMoveWithCarriers` for riding actors;
+  individual NPCs pause using a non-blocking countdown (`SC_WAIT`) inside their
+  bytecode **[actor script](glossary.md#actor-and-actor-script)**:
+
+```c
+SC_ANIMATION(2),          /* walk */
+SC_WANDER_HOME(4, 8, 16), /* pick a spot near home and head for it */
+SC_SYNC,                  /* stay on this line until arrival */
+SC_ANIMATION(1),          /* stand */
+SC_WAIT(20),              /* count down 20 ticks inside this actor */
+```
+
 - **Event slots carry no user data.** Persistent state lives in a numbered heap
   slot accessed at a fixed address through `RamHeapSlots` (e.g.,
   `RamHeapSlots->fieldState`).
 
-| Context                                                        | Caller                            | May call `sySynch()`? |
-| -------------------------------------------------------------- | --------------------------------- | --------------------- |
-| Foreground code (modes, scripts, menus, shops, battle effects) | `gmMainRoutineRun` and each other | **Yes**               |
-| Tick-pass `EVENT` callback                                     | `sySynch()`                       | **No**                |
-| Actor script opcode (`SC_*`)                                   | `fdActorUpdateAllOnField`         | **No**                |
-| VBlank IRQ handler and VBlank-pass events                      | GBA hardware interrupt            | **No**                |
+|                    | `sySynch(20)` in C                                             | `SC_WAIT(20)` in an actor script                         |
+| ------------------ | -------------------------------------------------------------- | -------------------------------------------------------- |
+| What it is         | Blocking function running 20 game ticks                        | Bytecode order storing a countdown of 20 in the actor    |
+| Who uses it        | Foreground code (modes, scripts, menus, shops, battle effects) | Each of the 64 field actors independently                |
+| Blocks other work? | Pauses the caller; tick events keep running                    | No — the actor event decrements the counter and moves on |
+| How many at once   | One active call stack (may nest arbitrarily deep)              | Up to 64 actors pausing in parallel                      |
 
-To animate multiple actors concurrently from foreground C (such as the two
-guards on Madra Drawbridge), start them with non-blocking calls
-(`fdActorWalkTo`) and wait once (`fdActorWalkToAndWait` /
-`fdActorWaitForMoveById`).
+### Concurrent actions and every way of taking time
 
-### Ticks, frames, VBlank, and slowdown
+To move two characters together from foreground C (such as the two guards
+closing ranks on Madra Drawbridge), start them with non-blocking calls and wait
+once:
+
+```c
+fdActorWalkTo(ACTOR_WEST_GUARD, 148, 252);        /* starts walk, returns at once */
+fdActorWalkToAndWait(ACTOR_EAST_GUARD, 170, 252); /* starts walk, loops sySynch(1) until arrived */
+fdActorWaitForMoveById(ACTOR_WEST_GUARD);         /* waits until west guard also arrives */
+```
+
+(`fdActorWalkToAndWait` caps out after **600 ticks / 10 seconds** so a stuck
+actor never soft-locks a cutscene.)
+
+| Written as                         | Where          | What it does                                                               |
+| ---------------------------------- | -------------- | -------------------------------------------------------------------------- |
+| `sySynch(n)`                       | Foreground C   | Runs `n` ticks inline and returns                                          |
+| `fdScriptWait(n)`                  | Scene script   | Calls `sySynch(n)` (skipped if `DebugMode` fast-forward is on)             |
+| `fdScriptShowMessage` / `*AndWait` | Scene script   | Starts an action and loops `sySynch(1)` until done (600-tick cap on walks) |
+| `SC_WAIT(n)`                       | Actor script   | Sets a per-actor countdown decremented once per tick                       |
+| `SC_SYNC`                          | Actor script   | Holds the actor script until movement arrives                              |
+| Counter in subsystem state         | Event callback | Checked once per tick (mid-line text pauses, battle hit flashes)           |
+
+### A talk, tick by tick
+
+Felix walks up to the man by Daila's pond and presses `A`:
+
+1. `fdModeRun` is in its walking loop calling `sySynch(1)` repeatedly — the only
+   foreground code waiting.
+2. Inside one `sySynch(1)`, `fdActorUpdateAllOnField` reaches Felix
+   (`SC_PLAYER`), sees `A`, and records a request in `RamHeapSlots->fieldState`,
+   then ticks the villager's `SC_WAIT` countdown down by 1.
+3. `sySynch(1)` returns. `fdModeRun` sees the request, switches Felix to the
+   idle script, finds the villager in reach and a matching `CUE_TALK` row, and
+   dispatches the talk — zero ticks have passed.
+4. The talk handler pauses the villager, turns Felix and the villager to face
+   each other, and requests a dialogue window (`mnWindowCreate`), which returns
+   immediately.
+5. Foreground code loops `sySynch(1)` until the window closes:
+   `mnWindowSystemUpdate` grows the box, types glyphs, and waits for `A`, while
+   the paused villager's `SC_WAIT` stays frozen.
+6. Pressing `A` shrinks and closes the box, ending the loop. The villager
+   unpauses, Felix returns to `SC_PLAYER`, `fdModeRun` resumes walking, and the
+   villager's countdown picks up where it left off.
+
+### When nothing waits: VBlank and slowdown
 
 During a tick, game code fills RAM buffers and queues hardware register changes
-(`syIOWriteQueueStore*`). At every ~60 Hz hardware VBlank, `syVBlankHandler`
+(`syIOWriteQueueStore*`). At every ~60 Hz hardware
+[VBlank](glossary.md#wait-tick-frame-vblank-and-slowdown), `syVBlankHandler`
 commits finished ticks atomically when `TickRenderPending` is set, and
-unconditionally increments `FrameCount`, runs VBlank-pass events, polls the
-keypad, and runs the 528-sample/frame audio mixer (`MixerEnter`). If a heavy
-tick exceeds one frame, VBlank redisplays the previous frame — producing
-tear-free **slowdown** while music holds exact tempo.
+unconditionally increments `FrameCount`, runs VBlank-pass events (stopping at
+the first tick-pass entry), polls buttons, and runs the 528-sample/frame audio
+mixer (`MixerEnter`). If a heavy tick exceeds one frame, VBlank redisplays the
+previous frame — producing tear-free **slowdown** while music holds exact tempo.
+Code that never called `sySynch()` would leave a still image on screen with the
+tune playing on.
 
 ## 3. Compressed scene overlays
 
@@ -173,11 +229,12 @@ All 325 scenes' dialogue, tables, and cutscenes are stored compressed in the
 overlay).
 
 On scene entry, `syOverlayLoad` unpacks the overlay into a fixed 32 KB EWRAM
-buffer (`0x02008000`), overwriting the previous one. Overlays never call each
-other; shared helpers in `scene/shared/` compile into each overlay that includes
-them. The resident main image queries the active overlay through a fixed
-**7-stub** entry table (`scene/entry.s` — adding `scPrepareMap` over TBS's 6),
-and the overlay calls back through a build-generated import table at its end.
+buffer (`0x02008000`) and patches its long branches, overwriting the previous
+one. Overlays never call each other; shared helpers in `scene/shared/` compile
+into each overlay that includes them. The resident main image queries the active
+overlay through a fixed **7-stub** entry table (`scene/entry.s` — adding
+`scPrepareMap` over TBS's 6), and the overlay calls back through a
+build-generated import table at its end.
 
 ## 4. Atomic 12 KB copy-on-write flash saving
 
@@ -198,6 +255,6 @@ fails mid-write.
 ## Code reference
 
 - **[System library (`games/tla/src/system/`)](../../games/tla/src/system/README.md)**
-  — File map, `RamHeapSlots`, `system_flags.c`, `-mtune=gba` compiler/ABI
-  changes, TLA system call additions, four hidden boot starts, and the 16 MB
-  Game Pak layout.
+  — File map, `RamHeapSlots`, `system_flags.c`, TLA's non-standard GCC 4-byte
+  indirect calls and `r9`/`r10`/`r11` register caching, TLA system call
+  additions, four hidden boot starts, and the 16 MB Game Pak layout.

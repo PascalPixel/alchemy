@@ -26,8 +26,16 @@ game at once.
 ![Felix asks Daila's innkeeper for a room; the night's price is dynamically filled into the sentence beside Yes/No and Your Coins](https://alchemy.pascalpixel.com/tla/guides/window/message-blanks.gif)
 
 All localized strings live in `games/tla/text/<lang>.po`, referenced by symbol
-(`MSGNO(...)`), and compressed on the cartridge with **context-sensitive Huffman
-coding** (each decoded character selects the Huffman tree for the next).
+(`MSGNO(...)`), and compressed with **1st-order Markov (context-sensitive)
+Huffman coding**: the cartridge stores a separate Huffman tree for each
+character, and the character just decoded picks the tree used for the next one.
+Sentences carry named placeholders instead of hardcoded values:
+
+```text
+You guys are so lucky, {actor_name:2}.
+{argument_actor_name:1} takes {argument_signed_number} damage!
+```
+
 Displaying a message takes two steps:
 
 1. **Decode (`mnMessageDecode`):** Decompresses the full string into a 512-entry
@@ -70,16 +78,20 @@ hold-`R` gear preview, and Djinn adds a 7-topic `Select` reference screen.
 
 ## Shops, General Stores, Sunshine's Forge, and saving UI
 
-![Felix talks to Daila's shopkeeper across the counter and buys an Herb, dropping coins from 500 to 490](https://alchemy.pascalpixel.com/tla/guides/shop/shop.gif)
+![Felix talks to Daila's shopkeeper across the counter and buys an Herb. Watch the coins window drop from 500 to 490.](https://alchemy.pascalpixel.com/tla/guides/shop/shop.gif)
 
 - **Counters are talk scripts:** Facing a keeper across a counter triggers the
   shop, sanctum, inn, or forge C call directly from the NPC's talk script.
-- **General Stores & Sunshine's Forge:** Alongside Weapon, Armor, and Item
-  shops, TLA adds **General Stores** (reselling global rare artifacts of every
-  equipment category) and **Sunshine's Forge** in Yallam (`shop_forge.c`), which
-  rolls weighted recipes from `shop_tables.c` on drop-off, stores the pending
-  item in `MainRoutineStateWork`, and makes it ready for purchase once you talk
-  to Yallam's innkeeper.
+- **General Stores & Game Tickets:** Alongside Weapon, Armor, and Item shops,
+  TLA adds **General Stores** (reselling global rare artifacts of every
+  equipment category). Buying feeds a hidden coin-spent tally that awards a Game
+  Ticket each time it passes the next threshold — it looks like luck and is not.
+- **Sunshine's Forge (`shop_forge.c`):** Handing Sunshine in Yallam a forgeable
+  stone (such as a Tear Stone, rolling Cloud Wand, Spirit Ring, and more) or
+  rusty weapon rolls its weighted recipe from `shop_tables.c` on the spot and
+  saves the result in `MainRoutineStateWork`. Merely talking to Yallam's
+  innkeeper across the counter — staying the night or not — finishes the forge
+  so Sunshine's wife sells the item.
 - **Pause menu & save-lock flags:** Pressing `Start` opens Save, Sleep, and
   Settings; two game flags allow restricted scenes to block saving
   (`Cannot save here` / `This is no place for that!`). Compact save summary

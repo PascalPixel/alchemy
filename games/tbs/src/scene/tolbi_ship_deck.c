@@ -1571,7 +1571,7 @@ static void scTolbiShipDeckSightSeaMonsters(void)
 // the carved door, and Ouranos is heard to cry "Arrgh!" as the fight moves below.
 static void scTolbiShipDeckMonstersBoard(void)
 {
-    const Sint32 *shared;
+    const Sint32 *leapAboardActions;
 
     fdScriptStart();
     fdScriptAppendActorPlacements((ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
@@ -1603,10 +1603,10 @@ static void scTolbiShipDeckMonstersBoard(void)
     fdActorSetSpeed(ACTOR_SEA_FIRST_ATTACK_MONSTER, 2.4);
     fdActorSetSpeed(ACTOR_SEA_FIRST_ATTACK_MONSTER + 1, 2.4);
     fdActorSetSpeed(ACTOR_SEA_FIRST_ATTACK_MONSTER + 2, 2.4);
-    shared = TolbiShipDeckMonsterLeapsAboardActions;
-    fdActorSetScript(ACTOR_SEA_FIRST_ATTACK_MONSTER, shared);
-    fdActorSetScript(ACTOR_SEA_FIRST_ATTACK_MONSTER + 1, shared);
-    fdActorSetScript(ACTOR_SEA_FIRST_ATTACK_MONSTER + 2, shared);
+    leapAboardActions = TolbiShipDeckMonsterLeapsAboardActions;
+    fdActorSetScript(ACTOR_SEA_FIRST_ATTACK_MONSTER, leapAboardActions);
+    fdActorSetScript(ACTOR_SEA_FIRST_ATTACK_MONSTER + 1, leapAboardActions);
+    fdActorSetScript(ACTOR_SEA_FIRST_ATTACK_MONSTER + 2, leapAboardActions);
     fdActorSetSpriteColorById(ACTOR_SEA_FIRST_ATTACK_MONSTER, SPRITE_COLOR_BGR);
     fdActorSetSpriteColorById(ACTOR_SEA_FIRST_ATTACK_MONSTER + 1, SPRITE_COLOR_BGR);
     fdActorSetSpriteColorById(ACTOR_SEA_FIRST_ATTACK_MONSTER + 2, SPRITE_COLOR_BGR);
@@ -1729,9 +1729,9 @@ static void scTolbiShipDeckMonstersAttackCrew(void)
 // A great shape rises from the sea and a monster drops onto the deck.
 static void scTolbiShipDeckMonsterLandsOnDeck(void)
 {
-    ACTOR        *monster;
-    Uint32        frame;
-    const Sint32 *sailorActions;
+    ACTOR        *actor;
+    Uint32        tick;
+    const Sint32 *goBelowActions;
 
     fdScriptStart();
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
@@ -1772,34 +1772,34 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     fdScriptWaitTransitionTicks();
     fdScriptWait(80);
     sySoundPlay(SE_BEAST_CRY);
-    // The shadow grows where the monster will land, then it drops from 80 pixels up.
-    monster          = fdActorGet(ACTOR_SEA_FALLING_MONSTER_SHADOW);
-    monster->scaleX  = toFIXED(1) / 10;
-    monster->scaleY  = toFIXED(1) / 10;
-    monster->x.fixed = toFIXED(194);
-    monster->z.fixed = toFIXED(642);
-    for (frame = 0; frame < 16; frame++)
+    // The shadow grows where the actor will land, then it drops from 80 pixels up.
+    actor          = fdActorGet(ACTOR_SEA_FALLING_MONSTER_SHADOW);
+    actor->scaleX  = toFIXED(1) / 10;
+    actor->scaleY  = toFIXED(1) / 10;
+    actor->x.fixed = toFIXED(194);
+    actor->z.fixed = toFIXED(642);
+    for (tick = 0; tick < 16; tick++)
     {
-        monster->scaleX += toFIXED(3) / 50;
-        monster->scaleY += toFIXED(3) / 50;
+        actor->scaleX += toFIXED(3) / 50;
+        actor->scaleY += toFIXED(3) / 50;
         sySynch(1);
     }
-    monster          = fdActorGet(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2);
-    monster->scaleX  = toFIXED(11) / 10;
-    monster->scaleY  = toFIXED(11) / 10;
-    monster->x.fixed = toFIXED(194);
-    monster->y.fixed = toFIXED(80);
-    monster->z.fixed = toFIXED(642);
-    monster->facing  = FACING_SOUTH_SOUTHWEST;
-    monster->bounce  = toFIXED(2) / 5;
-    monster->gravity = toFIXED(2);
+    actor          = fdActorGet(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2);
+    actor->scaleX  = toFIXED(11) / 10;
+    actor->scaleY  = toFIXED(11) / 10;
+    actor->x.fixed = toFIXED(194);
+    actor->y.fixed = toFIXED(80);
+    actor->z.fixed = toFIXED(642);
+    actor->facing  = FACING_SOUTH_SOUTHWEST;
+    actor->bounce  = toFIXED(2) / 5;
+    actor->gravity = toFIXED(2);
     fdScriptWait(80);
     sySoundPlay(SE_BEAST_CRY);
     fdActorSetPos(ACTOR_SEA_FALLING_MONSTER_SHADOW, 0, 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2), SPRITE_FLAG_SHADOW);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.6);
-    monster              = fdActorGet(ACTOR_PARTY_LEADER);
-    monster->motionFlags = 0;
+    actor              = fdActorGet(ACTOR_PARTY_LEADER);
+    actor->motionFlags = 0;
     fdActorSetDestination(ACTOR_PARTY_LEADER, 216, 612);
     fdActorSetSpeed(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2, 1.6);
     fdActorMoveToAndWait(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2, 196, 600);
@@ -1807,16 +1807,16 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     fdActorStop(ACTOR_SEA_THIRD_ATTACK_MONSTER);
     sySynch(1);
     fdActorSetSpeed(ACTOR_SEA_THIRD_ATTACK_MONSTER, 1.6);
-    sailorActions = TolbiShipDeckMonsterGoesBelowActions;
-    fdActorSetScript(ACTOR_SEA_THIRD_ATTACK_MONSTER, sailorActions);
+    goBelowActions = TolbiShipDeckMonsterGoesBelowActions;
+    fdActorSetScript(ACTOR_SEA_THIRD_ATTACK_MONSTER, goBelowActions);
     scTolbiShipDeckTurn(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2, FACING_NORTH_NORTHEAST);
     scTolbiShipDeckOpenPassengerHoldDoor();
     fdScriptWait(10);
-    fdActorSetScript(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2, sailorActions);
+    fdActorSetScript(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2, goBelowActions);
     fdActorStop(ACTOR_SEA_THIRD_ATTACK_MONSTER + 1);
     sySynch(1);
     fdActorSetSpeed(ACTOR_SEA_THIRD_ATTACK_MONSTER + 1, 1.6);
-    fdActorRunScriptAndWait(ACTOR_SEA_THIRD_ATTACK_MONSTER + 1, sailorActions);
+    fdActorRunScriptAndWait(ACTOR_SEA_THIRD_ATTACK_MONSTER + 1, goBelowActions);
     fdScriptWait(20);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -2062,8 +2062,8 @@ typedef enum TOLBI_SHIP_DECK_ROWER_REPLY
         {                                                                                          \
             if (roster[index] == member)                                                           \
             {                                                                                      \
-                matched[found]  = member;                                                          \
-                category[found] = (reply);                                                         \
+                matched[found] = member;                                                           \
+                replies[found] = (reply);                                                          \
                 found++;                                                                           \
                 break;                                                                             \
             }                                                                                      \
@@ -2075,7 +2075,7 @@ static void scTolbiShipDeckRowersDisembark(void)
 {
     Sint32 roster[4];
     Sint32 matched[4];
-    Sint32 category[4];
+    Sint32 replies[4];
     Uint32 index;
     Sint32 found;
     Sint32 actorId;
@@ -2085,8 +2085,8 @@ static void scTolbiShipDeckRowersDisembark(void)
     found = 0;
     for (index = 0; index <= 3; index++)
     {
-        roster[index]   = scTolbiShipDeckGetRowerAtSeat(index);
-        category[index] = 0;
+        roster[index]  = scTolbiShipDeckGetRowerAtSeat(index);
+        replies[index] = 0;
     }
 
     // The first four in this order take the first four replies; three others have their own, for
@@ -2127,7 +2127,7 @@ static void scTolbiShipDeckRowersDisembark(void)
     {
         actorId = matched[index];
         fdActorSetPos(actorId, 216, 584);
-        if (category[index] == ROWER_REPLY_OLD_MAN)
+        if (replies[index] == ROWER_REPLY_OLD_MAN)
         {
             fdActorSetSpeed(actorId, 0.8);
         }
@@ -2139,7 +2139,7 @@ static void scTolbiShipDeckRowersDisembark(void)
         fdActorWalkToAndWait(actorId, 192, 618);
         fdActorWalkToAndWait(actorId, 192, 656);
 
-        switch (category[index])
+        switch (replies[index])
         {
             case ROWER_REPLY_FINALLY_LUCKY:
                 fdActorShowEmote(actorId, EMOTE_IN_FRONT | EMOTE_WINCE, 60);

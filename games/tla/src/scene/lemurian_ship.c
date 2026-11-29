@@ -170,7 +170,8 @@ typedef enum LEMURIAN_SHIP_RAISED_CUE
     RAISED_LEFT_PILLAR
 } LEMURIAN_SHIP_RAISED_CUE;
 
-#define FLAG_RIGHT_PILLAR_FULL          FLAG_SCENE_TEMP_04 // Douse filled it
+// Douse filled the right pillar.
+#define FLAG_RIGHT_PILLAR_FULL          FLAG_SCENE_TEMP_04
 // Douse filled the left pillar.
 #define FLAG_LEFT_PILLAR_FULL           FLAG_SCENE_TEMP_05
 // The lever took the lift down.
@@ -268,11 +269,20 @@ typedef enum LEMURIAN_SHIP_LOWER_DECK_EXIT
 // The metatile behaviors the cabins' and the hold's cues answer.
 typedef enum LEMURIAN_SHIP_METATILE_BEHAVIOR
 {
-    METATILE_BEHAVIOR_LIFT_LEVER      = 40, // checked beside the lift
-    METATILE_BEHAVIOR_LIFT_EAST       = 41, // stepping onto the lift from the east
-    METATILE_BEHAVIOR_NEAR_LIFT_JELLY = 42, // Near the jelly by the lift, which flees down it again
-    METATILE_BEHAVIOR_LIFT_WEST       = 43, // stepping onto the lift from the west
-    METATILE_BEHAVIOR_FLOODED_HOLD    = 255 // the hold's water, which Parch dries
+    // Checked beside the lift.
+    METATILE_BEHAVIOR_LIFT_LEVER       = 40,
+    // Stepping onto the lift from the east.
+    METATILE_BEHAVIOR_LIFT_EAST        = 41,
+    // Near the jelly by the lift, which flees down it again.
+    METATILE_BEHAVIOR_NEAR_LIFT_JELLY  = 42,
+    // Stepping onto the lift from the west.
+    METATILE_BEHAVIOR_LIFT_WEST        = 43,
+    // In the room of the captain's logbook: "It looks like there's a captain's logbook in here."
+    // and, at the wardrobe, "It's pleasantly cool."
+    METATILE_BEHAVIOR_CAPTAINS_LOGBOOK = 200,
+    METATILE_BEHAVIOR_COOL_WARDROBE    = 201,
+    // The hold's water, which Parch dries.
+    METATILE_BEHAVIOR_FLOODED_HOLD     = 255
 } LEMURIAN_SHIP_METATILE_BEHAVIOR;
 
 extern SCENE_ENTRANCE LemurianShipAquaHydraEntrances[];
@@ -416,7 +426,7 @@ void scLemurianShipOpenDoor(void)
     found = 0;
     for (i = ACTOR_FIRST_PLACED; i < FIELD_TREASURE_ACTOR; i++)
     {
-        actor = ((ACTOR *)fdActorGetById(i));
+        actor = fdActorGetById(i);
         if (actor != NULL)
             actor->motionFlags = 0;
     }
@@ -464,7 +474,7 @@ void scLemurianShipOpenLowerDoor(void)
     found = 0;
     for (i = ACTOR_FIRST_PLACED; i < FIELD_TREASURE_ACTOR; i++)
     {
-        actor = ((ACTOR *)fdActorGetById(i));
+        actor = fdActorGetById(i);
         if (actor != NULL)
             actor->motionFlags = 0;
     }
@@ -503,7 +513,7 @@ void scLemurianShipWalkIntoPassage(void)
         FIXED               x;
         Sint32              pixelX;
 
-        leader = ((ACTOR *)fdActorGetById(party->leaderActorId));
+        leader = fdActorGetById(party->leaderActorId);
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
@@ -590,19 +600,17 @@ void scLemurianShipExamineLiftSwitch(void)
         if (fdScriptGetFlag(FLAG_LIFT_LOWERED))
         {
             fdScriptPlaySound(SE_CRUNCH);
-            scFieldActorSetPosAndResetMotion(
-                ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE)),
-                toFIXED(824),
-                -toFIXED(32),
-                toFIXED(72));
-            ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE))->groundHeight =
-                -toFIXED(32);
+            scFieldActorSetPosAndResetMotion(fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE),
+                                             toFIXED(824),
+                                             -toFIXED(32),
+                                             toFIXED(72));
+            fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE)->groundHeight = -toFIXED(32);
             scLemurianShipDrawLiftRaised();
             fdMapGridCopyMetatileAttributes(106, 16, 3, 2, 110, 4);
             fdMapGridCopyMetatileAttributes(50, 1, 3, 1, 50, 4);
             fdScriptClearFlag(FLAG_LIFT_LOWERED);
         }
-        else if (fdScriptGetFlag((FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A)))
+        else if (fdScriptGetFlag(FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A))
         {
             fdScriptPlaySound(SE_ITEM_REMOVE);
         }
@@ -626,7 +634,7 @@ void scLemurianShipExamineLiftSwitch(void)
 
 // Nothing visible happens as Felix starts to Move or push the tall crate in the room of six jellies
 // or the room of the pipes; the game takes the crate up so that it can slide
-// (`fdActorLiftTargetBlock`).
+// (fdActorLiftTargetBlock).
 void scLemurianShipLiftCrate(void)
 {
     fdActorLiftTargetBlock(LemurianShipCrate);
@@ -656,7 +664,7 @@ void scLemurianShipPushCrateOffLedge(void)
     Sint32 moving;
 
     fdActorPlaceMovedBlock();
-    actor = ((ACTOR *)fdActorGetById(ACTOR_LEDGE_CRATE));
+    actor = fdActorGetById(ACTOR_LEDGE_CRATE);
     x     = FIELD_METATILE(actor->x.fixed);
     if (x == 16)
     {
@@ -698,7 +706,7 @@ void scLemurianShipFreezeSixJellyRoomPuddle(void)
 void scLemurianShipFreezeLiftPuddle(void)
 {
     fdMapGridCopyMetatileAttributes(110, 1, 3, 1, 110, 4);
-    fdScriptSetFlag((FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A));
+    fdScriptSetFlag(FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A);
 }
 
 // Felix casts Frost on a puddle a jelly left in the room of the pipes: it freezes into a pillar of
@@ -720,12 +728,12 @@ void scLemurianShipStepOnLift(void)
 
     if (!fdScriptGetFlag(FLAG_SHIP_ENGINE_RUNNING))
     {
-        leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
+        leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 840, 72);
-        jellyBeaten = fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A));
+        jellyBeaten = fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A);
         if (jellyBeaten)
         {
             fdScriptPlaySound(SE_LEMURIAN_SHIP_LIFT);
@@ -748,15 +756,13 @@ void scLemurianShipStepOnLift(void)
         }
         else
         {
-            jelly = ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_JELLY_A));
+            jelly = fdActorGetById(ACTOR_SIX_JELLY_ROOM_JELLY_A);
             fdActorSetSpritePriority(ACTOR_SIX_JELLY_ROOM_JELLY_A, 2);
             fdActorSetSpeed(ACTOR_SIX_JELLY_ROOM_JELLY_A, 2.4);
-            ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_JELLY_A))->steeringFlags &=
-                ~ACTOR_FACES_MOTION;
+            fdActorGetById(ACTOR_SIX_JELLY_ROOM_JELLY_A)->steeringFlags &= ~ACTOR_FACES_MOTION;
             fdActorWalkToAndWait(ACTOR_SIX_JELLY_ROOM_JELLY_A, 824, 88);
             fdScriptWait(1);
-            ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_JELLY_A))->steeringFlags |=
-                ACTOR_FACES_MOTION;
+            fdActorGetById(ACTOR_SIX_JELLY_ROOM_JELLY_A)->steeringFlags |= ACTOR_FACES_MOTION;
             fdScriptPlaySound(SE_LEMURIAN_SHIP_LIFT);
             fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
                                      ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -804,7 +810,7 @@ void scLemurianShipStepOnLiftWestSide(void)
 
     if (!fdScriptGetFlag(FLAG_SHIP_ENGINE_RUNNING))
     {
-        leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
+        leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
@@ -847,27 +853,24 @@ void scLemurianShipStepOnLiftWestSide(void)
     }
 
 // Felix talks to an Aqua Jelly in the first room below deck: it turns to him and quivers, and a
-// battle starts that cannot be run from. Its `FLAG_FIGHTING_JELLY` flag lets a win melt it into a
+// battle starts that cannot be run from. Its FLAG_FIGHTING_JELLY flag lets a win melt it into a
 // puddle.
-DEFINE_JELLY_BATTLE(LemurianShipFightTwoJellyRoomJelly,
+DEFINE_JELLY_BATTLE(scLemurianShipFightTwoJellyRoomJelly,
                     JELLY_TWO_JELLY_ROOM_A,
                     ACTOR_TWO_JELLY_ROOM_JELLY_A)
 
-// Felix talks to an Aqua Jelly in the room of six jellies: it turns to him and quivers, and a
-// battle starts that cannot be run from. Its `FLAG_FIGHTING_JELLY` flag lets a win melt it into a
-// puddle.
-DEFINE_JELLY_BATTLE(LemurianShipFightSixJellyRoomJelly,
+// The same for an Aqua Jelly in the room of six jellies.
+DEFINE_JELLY_BATTLE(scLemurianShipFightSixJellyRoomJelly,
                     JELLY_SIX_JELLY_ROOM_A,
                     ACTOR_SIX_JELLY_ROOM_JELLY_A)
 
-// Felix talks to an Aqua Jelly in the room of the pipes: it turns to him and quivers, and a battle
-// starts that cannot be run from. Its `FLAG_FIGHTING_JELLY` flag lets a win melt it into a puddle.
-DEFINE_JELLY_BATTLE(LemurianShipFightPipeRoomJelly, JELLY_PIPE_ROOM_A, ACTOR_PIPE_ROOM_JELLY_A)
+// The same for an Aqua Jelly in the room of the pipes.
+DEFINE_JELLY_BATTLE(scLemurianShipFightPipeRoomJelly, JELLY_PIPE_ROOM_A, ACTOR_PIPE_ROOM_JELLY_A)
 
 // A jelly in the hold leaps into the middle of it, where the Aqua Hydra forms.
 void scLemurianShipLeapIntoHydra(Sint32 id)
 {
-    ACTOR *actor = ((ACTOR *)fdActorGetById(id));
+    ACTOR *actor = fdActorGetById(id);
 
     fdActorSetSpeed(id, 3.2);
     actor->gravity   = toFIXED(1) / 2;
@@ -908,7 +911,7 @@ void scLemurianShipFightAquaHydra(void)
     fdScriptSetAfterBattleDestination(SCENE_LEMURIAN_SHIP_AQUA_HYDRA,
                                       ENTRANCE_HOLD_AFTER_AQUA_HYDRA_BATTLE);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_AQUA_JELLIES, ENCOUNTER_AQUA_HYDRA);
-    fdScriptSetFlag((FLAG_FIGHTING_JELLY + JELLY_AQUA_HYDRA));
+    fdScriptSetFlag(FLAG_FIGHTING_JELLY + JELLY_AQUA_HYDRA);
 }
 
 // In the room of two pillars, a pillar full of water that stands on its tile marked with a drop of
@@ -920,20 +923,20 @@ void scLemurianShipCheckPillarsOnDropTiles(void)
     ACTOR *leader;
     Sint32 column;
     Sint32 row;
-    Uint32 frame;
+    Uint32 tick;
     Sint32 done;
 
     done = fdScriptGetFlag(FLAG_RIGHT_PILLAR_SUNK);
     if (!done && fdScriptGetFlag(FLAG_RIGHT_PILLAR_FULL))
     {
-        actor  = ((ACTOR *)fdActorGetById(ACTOR_RIGHT_PILLAR));
+        actor  = fdActorGetById(ACTOR_RIGHT_PILLAR);
         column = FIELD_METATILE(actor->x.fixed);
         if (column == 35)
         {
             row = FIELD_METATILE(actor->z.fixed);
             if (row == 9)
             {
-                leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
+                leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
                 fdScriptStart();
                 fdScriptEndLastingPsynergy(0);
                 fdScriptWait(20);
@@ -944,7 +947,7 @@ void scLemurianShipCheckPillarsOnDropTiles(void)
                 fdActorSetSpritePriority(ACTOR_RIGHT_PILLAR, 3);
                 if (actor->z.fixed > leader->z.fixed)
                     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
-                for (frame = 0; frame < 128; frame++)
+                for (tick = 0; tick < 128; tick++)
                 {
                     actor->y.fixed -= toFIXED(1) / 8;
                     sySynch(1);
@@ -956,7 +959,7 @@ void scLemurianShipCheckPillarsOnDropTiles(void)
                 if (actor->z.fixed > leader->z.fixed)
                 {
                     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
-                    ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId))->priorityFlags |=
+                    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                         ACTOR_PRIORITY_AUTOMATIC;
                 }
                 fdScriptEnd();
@@ -966,14 +969,14 @@ void scLemurianShipCheckPillarsOnDropTiles(void)
     done = fdScriptGetFlag(FLAG_LEFT_PILLAR_SUNK);
     if (!done && fdScriptGetFlag(FLAG_LEFT_PILLAR_FULL))
     {
-        actor  = ((ACTOR *)fdActorGetById(ACTOR_LEFT_PILLAR));
+        actor  = fdActorGetById(ACTOR_LEFT_PILLAR);
         column = FIELD_METATILE(actor->x.fixed);
         if (column == 29)
         {
             row = FIELD_METATILE(actor->z.fixed);
             if (row == 9)
             {
-                leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
+                leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
                 fdScriptStart();
                 fdScriptEndLastingPsynergy(0);
                 fdScriptWait(20);
@@ -984,7 +987,7 @@ void scLemurianShipCheckPillarsOnDropTiles(void)
                 fdActorSetSpritePriority(ACTOR_LEFT_PILLAR, 3);
                 if (actor->z.fixed > leader->z.fixed)
                     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
-                for (frame = 0; frame < 128; frame++)
+                for (tick = 0; tick < 128; tick++)
                 {
                     actor->y.fixed -= toFIXED(1) / 8;
                     sySynch(1);
@@ -996,7 +999,7 @@ void scLemurianShipCheckPillarsOnDropTiles(void)
                 if (actor->z.fixed > leader->z.fixed)
                 {
                     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
-                    ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId))->priorityFlags |=
+                    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                         ACTOR_PRIORITY_AUTOMATIC;
                 }
                 fdScriptEnd();
@@ -1045,24 +1048,24 @@ void scLemurianShipSetDownPillar(void)
 // Felix casts Douse on the hollow white pillar on the right of the room of two pillars: rain falls
 // into it and it fills with water, ready to sink once it stands on the tile marked with a drop of
 // water.
-DEFINE_DOUSE_PILLAR(LemurianShipDouseRightPillar, ACTOR_RIGHT_PILLAR, FLAG_RIGHT_PILLAR_FULL)
+DEFINE_DOUSE_PILLAR(scLemurianShipDouseRightPillar, ACTOR_RIGHT_PILLAR, FLAG_RIGHT_PILLAR_FULL)
 
 // Felix casts Douse on the left pillar of the room of two pillars, once it has risen again: it
 // fills with water, ready to sink on its tile.
-DEFINE_DOUSE_PILLAR(LemurianShipDouseLeftPillar, ACTOR_LEFT_PILLAR, FLAG_LEFT_PILLAR_FULL)
+DEFINE_DOUSE_PILLAR(scLemurianShipDouseLeftPillar, ACTOR_LEFT_PILLAR, FLAG_LEFT_PILLAR_FULL)
 
 // Felix casts Frost on the water in the right pillar after it has sunk: the water, unseen until
 // now, shows as it freezes into a pillar of ice.
 void scLemurianShipShowRightPillarPuddle(void)
 {
-    scFieldActorSetSpriteColor(((ACTOR *)fdActorGetById(ACTOR_RIGHT_PILLAR_PUDDLE)), 0);
+    scFieldActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_PILLAR_PUDDLE), 0);
 }
 
 // Felix casts Frost on the water in the sunk left pillar, metatile (29, 9): the water, unseen until
 // now, shows as it freezes into a pillar of ice above the sunk pillar.
 void scLemurianShipShowLeftPillarPuddle(void)
 {
-    scFieldActorSetSpriteColor(((ACTOR *)fdActorGetById(ACTOR_LEFT_PILLAR_PUDDLE)), 0);
+    scFieldActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_PILLAR_PUDDLE), 0);
 }
 
 // Defines a sunk pillar rising once its water is gone: its loweredFlag and fullFlag are cleared, it
@@ -1072,7 +1075,7 @@ void scLemurianShipShowLeftPillarPuddle(void)
     void name(void)                                                                                \
     {                                                                                              \
         FIELD_STATE *state = RamHeapSlots->fieldState;                                             \
-        ACTOR       *actor = ((ACTOR *)fdActorGetById(pillar));                                    \
+        ACTOR       *actor = fdActorGetById(pillar);                                               \
         Uint32       tick;                                                                         \
         fdScriptStart();                                                                           \
         fdScriptEndLastingPsynergy(0);                                                             \
@@ -1100,17 +1103,14 @@ void scLemurianShipShowLeftPillarPuddle(void)
 // white flash, and the pillar rises out of the floor with a chime and a thump, and the arched
 // doorway closes again. Parch takes any unfrozen puddle it finds off the map (fdPsynergyParch), and
 // the room's watch (scLemurianShipWatchPillarPuddles) raises the pillar once its puddle is gone.
-DEFINE_RAISE_PILLAR(LemurianShipRaiseRightPillar,
+DEFINE_RAISE_PILLAR(scLemurianShipRaiseRightPillar,
                     ACTOR_RIGHT_PILLAR,
                     FLAG_RIGHT_PILLAR_SUNK,
                     FLAG_RIGHT_PILLAR_FULL,
                     35)
 
-// Felix casts Parch on the water standing in the sunk left pillar, not frozen: it dries up in a
-// white flash, and the pillar rises out of the floor with a chime and a thump, and the arched
-// doorway closes again. Parch takes any unfrozen puddle it finds off the map (fdPsynergyParch), and
-// the room's watch (scLemurianShipWatchPillarPuddles) raises the pillar once its puddle is gone.
-DEFINE_RAISE_PILLAR(LemurianShipRaiseLeftPillar,
+// The same for the sunk left pillar.
+DEFINE_RAISE_PILLAR(scLemurianShipRaiseLeftPillar,
                     ACTOR_LEFT_PILLAR,
                     FLAG_LEFT_PILLAR_SUNK,
                     FLAG_LEFT_PILLAR_FULL,
@@ -1123,7 +1123,7 @@ DEFINE_RAISE_PILLAR(LemurianShipRaiseLeftPillar,
 // back to the dry hold, which looks the same without the water, and sets the camera's bounds to it.
 void scLemurianShipParchHold(void)
 {
-    ACTOR *leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
+    ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR *actor;
 
     fdScriptStart();
@@ -1131,9 +1131,9 @@ void scLemurianShipParchHold(void)
     fdSetCameraBounds(toFIXED(8), toFIXED(16), toFIXED(248), toFIXED(256));
     fdActorSetPosFX(
         MainRoutineStateWork.leaderActorId, leader->x.fixed, leader->z.fixed - toFIXED(304));
-    actor = ((ACTOR *)fdActorGetById(FIELD_TREASURE_ACTOR));
+    actor = fdActorGetById(FIELD_TREASURE_ACTOR);
     fdActorSetPosFX(FIELD_TREASURE_ACTOR, actor->x.fixed, actor->z.fixed - toFIXED(304));
-    scFieldActorSetSpriteColor(((ACTOR *)fdActorGetById(FIELD_TREASURE_ACTOR)), 0);
+    scFieldActorSetSpriteColor(fdActorGetById(FIELD_TREASURE_ACTOR), 0);
     sySynch(10);
     fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
     sySynch(1);
@@ -1160,8 +1160,8 @@ void scLemurianShipStartParch(void)
 #define DEFINE_SET_UP_PUDDLE(name, priority)                                                       \
     void name(Sint32 id)                                                                           \
     {                                                                                              \
-        ACTOR *actor                                  = ((ACTOR *)fdActorGetById(id));             \
-        ((ACTOR *)fdActorGetById(id))->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;              \
+        ACTOR *actor                       = fdActorGetById(id);                                   \
+        fdActorGetById(id)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;                         \
         fdActorSetSpritePriority(id, priority);                                                    \
         actor->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;                                         \
         actor->sceneCount     = 1;                                                                 \
@@ -1180,11 +1180,9 @@ DEFINE_SET_UP_PUDDLE(scLemurianShipSetUpLowPuddle, 2)
 // Keeps the room of six jellies' puddles flat on the floor.
 void scLemurianShipKeepSixJellyRoomPuddles(void)
 {
-    ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE))->priorityFlags |=
-        ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSetSpritePriority(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE, 3);
-    ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE))->priorityFlags &=
-        ~ACTOR_PRIORITY_UNDERFOOT;
+    fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE)->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
     scLemurianShipSetUpPuddle(ACTOR_SIX_JELLY_ROOM_PUDDLE_A);
     scLemurianShipSetUpPuddle(ACTOR_SIX_JELLY_ROOM_PUDDLE_B);
     scLemurianShipSetUpPuddle(ACTOR_SIX_JELLY_ROOM_PUDDLE_C);
@@ -1224,7 +1222,7 @@ void scLemurianShipKeepPillarRoomPuddles(void)
 // is drawn on his metatile, and on all but (7, 26) on the metatile south of it too.
 void scLemurianShipRippleAroundLeader(void)
 {
-    ACTOR *leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
+    ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 x      = FIELD_METATILE(leader->x.fixed);
     Sint32 z      = FIELD_METATILE(leader->z.fixed);
 
@@ -1268,7 +1266,7 @@ void scLemurianShipWatchPillarPuddles(void)
 
     if (fdScriptGetFlag(FLAG_RIGHT_PILLAR_SUNK))
     {
-        actor = ((ACTOR *)fdActorGetById(ACTOR_RIGHT_PILLAR_PUDDLE));
+        actor = fdActorGetById(ACTOR_RIGHT_PILLAR_PUDDLE);
         if ((actor->x.fixed | actor->z.fixed) == 0)
         {
             state->raisedCue = RAISED_RIGHT_PILLAR;
@@ -1277,7 +1275,7 @@ void scLemurianShipWatchPillarPuddles(void)
     }
     if (fdScriptGetFlag(FLAG_LEFT_PILLAR_SUNK))
     {
-        actor = ((ACTOR *)fdActorGetById(ACTOR_LEFT_PILLAR_PUDDLE));
+        actor = fdActorGetById(ACTOR_LEFT_PILLAR_PUDDLE);
         if ((actor->x.fixed | actor->z.fixed) == 0)
         {
             state->raisedCue = RAISED_LEFT_PILLAR;
@@ -1373,19 +1371,19 @@ void scLemurianShipSetBlackCrystal(void)
     gmPartyInventoryRemove(ITEM_BLACK_CRYSTAL);
     fdScriptSetFlag(FLAG_SHIP_ENGINE_RUNNING);
     fdScriptSetFlag(FLAG_JELLIES_BEATEN);
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_TWO_JELLY_ROOM_B));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_B));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_C));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_D));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_E));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_F));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_A));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_B));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_C));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_D));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_E));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_G));
-    fdScriptSetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A));
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_TWO_JELLY_ROOM_B);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_B);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_C);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_D);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_E);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_F);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_A);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_B);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_C);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_D);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_E);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_G);
+    fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A);
     fdScriptSetFlag(FLAG_AQUA_HYDRA_BEATEN);
     MainRoutineStateWork.ownerOverride = 1;
     syImportScriptSetExitRequest(LEMURIAN_SHIP_AQUA_HYDRA_TO_WORLD_MAP);
@@ -1395,7 +1393,7 @@ void scLemurianShipSetBlackCrystal(void)
 // in its place.
 void scLemurianShipMeltJellyIntoPuddle(Sint32 jelly, Sint32 puddle)
 {
-    ACTOR *actor = ((ACTOR *)fdActorGetById(puddle));
+    ACTOR *actor = fdActorGetById(puddle);
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1416,7 +1414,7 @@ void scLemurianShipMeltJellyIntoPuddle(Sint32 jelly, Sint32 puddle)
 // fright, jumps and flees down the lift.
 void scLemurianShipScareJellyOnArrival(void)
 {
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A)) == 0)
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A) == 0)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -1432,7 +1430,7 @@ void scLemurianShipScareJellyOnArrival(void)
 // takes fright and flees down the lift again.
 void scLemurianShipScareJelly(void)
 {
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A)) == 0)
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A) == 0)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -1444,7 +1442,7 @@ void scLemurianShipScareJelly(void)
 // The jelly by the lift startles, jumps and flees down the lift.
 void scLemurianShipJellyFlees(void)
 {
-    ACTOR *actor = ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_JELLY_A));
+    ACTOR *actor = fdActorGetById(ACTOR_SIX_JELLY_ROOM_JELLY_A);
 
     scFieldActorShowEmote(ACTOR_SIX_JELLY_ROOM_JELLY_A, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorRunRepeatedMotion(ACTOR_SIX_JELLY_ROOM_JELLY_A, 2);
@@ -1569,36 +1567,31 @@ void scLemurianShipSetUpTwoJellyRoom(void)
         if (flag != 0)
         {
             fdMapGridCopyMetatileAttributes(0, 25, 1, 3, 6, 25);
-            fdActorSetPosAndResetMotion(((ACTOR *)fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_A)),
-                                        toFIXED(104),
-                                        0,
-                                        toFIXED(424));
-            ((ACTOR *)fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_A))->groundHeight = 0;
+            fdActorSetPosAndResetMotion(
+                fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_A), toFIXED(104), 0, toFIXED(424));
+            fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_A)->groundHeight = 0;
         }
         else
         {
             fdActorSetPos(ACTOR_TWO_JELLY_ROOM_JELLY_A, 0, 0);
             fdMapGridCopyMetatileAttributes(0, 25, 1, 3, 6, 25);
             scFieldActorSetPosAndResetMotion(
-                ((ACTOR *)fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_A)),
-                toFIXED(104),
-                0,
-                toFIXED(424));
-            ((ACTOR *)fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_A))->groundHeight = 0;
+                fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_A), toFIXED(104), 0, toFIXED(424));
+            fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_A)->groundHeight = 0;
         }
         sySynch(1);
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_TWO_JELLY_ROOM_B)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_TWO_JELLY_ROOM_B))
     {
-        if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_TWO_JELLY_ROOM_B)))
+        if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_TWO_JELLY_ROOM_B))
             fdActorSetSpritePriority(ACTOR_TWO_JELLY_ROOM_JELLY_B, 1);
         else
             fdActorSetPos(ACTOR_TWO_JELLY_ROOM_JELLY_B, 0, 0);
-        scFieldActorSetPosAndResetMotion(((ACTOR *)fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_B)),
+        scFieldActorSetPosAndResetMotion(fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_B),
                                          toFIXED(104),
                                          -toFIXED(32),
                                          toFIXED(536));
-        ((ACTOR *)fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_B))->groundHeight = -toFIXED(32);
+        fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_B)->groundHeight = -toFIXED(32);
         fdActorSetSpritePriority(ACTOR_TWO_JELLY_ROOM_PUDDLE_B, 1);
         sySynch(1);
     }
@@ -1609,20 +1602,20 @@ void scLemurianShipSetUpTwoJellyRoom(void)
                                           ACTOR_TWO_JELLY_ROOM_PUDDLE_A);
         fdScriptClearFlag(FLAG_JELLY_MELTING);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_TWO_JELLY_ROOM_B)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_TWO_JELLY_ROOM_B))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_TWO_JELLY_ROOM_JELLY_B,
                                           ACTOR_TWO_JELLY_ROOM_PUDDLE_B);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_TWO_JELLY_ROOM_B));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_TWO_JELLY_ROOM_B);
     }
 }
 
 // Sets a jelly up on the room of six jellies' lower floor, 32 pixels down.
 void scLemurianShipSetUpLowerFloorJelly(Sint32 id)
 {
-    ACTOR *actor                                  = ((ACTOR *)fdActorGetById(id));
+    ACTOR *actor                       = fdActorGetById(id);
 
-    ((ACTOR *)fdActorGetById(id))->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGetById(id)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSetSpritePriority(id, 1);
     actor->motionFlags  = 0;
     actor->y.fixed      = -toFIXED(32);
@@ -1632,37 +1625,34 @@ void scLemurianShipSetUpLowerFloorJelly(Sint32 id)
 // Places a puddle on the lower floor, where its jelly sat.
 #define PLACE_ON_LOWER_FLOOR(id, x, z)                                                             \
     {                                                                                              \
-        scFieldActorSetPosAndResetMotion(((ACTOR *)fdActorGetById(id)), x, -toFIXED(32), z);       \
-        ((ACTOR *)fdActorGetById(id))->groundHeight = -toFIXED(32);                                \
+        scFieldActorSetPosAndResetMotion(fdActorGetById(id), x, -toFIXED(32), z);                  \
+        fdActorGetById(id)->groundHeight = -toFIXED(32);                                           \
     }
 
 // The room of six jellies: its crate, its jellies, and the puddles of those beaten.
 void scLemurianShipSetUpSixJellyRoom(void)
 {
-    ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId))->priorityFlags |=
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     fdActorPlaceBlocks(LemurianShipCrate);
-    ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_CRATE))->priorityFlags |=
-        ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGetById(ACTOR_SIX_JELLY_ROOM_CRATE)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSetSpritePriority(ACTOR_SIX_JELLY_ROOM_CRATE, 1);
-    ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_JELLY_A))->priorityFlags |=
-        ACTOR_PRIORITY_IGNORES_RISES;
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A)))
+    fdActorGetById(ACTOR_SIX_JELLY_ROOM_JELLY_A)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A))
     {
-        ACTOR *actor       = ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE));
+        ACTOR *actor       = fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE);
 
         actor->motionFlags = 0;
-        scFieldActorSetPosAndResetMotion(
-            ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE)),
-            toFIXED(824),
-            -toFIXED(32),
-            toFIXED(72));
+        scFieldActorSetPosAndResetMotion(fdActorGetById(ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE),
+                                         toFIXED(824),
+                                         -toFIXED(32),
+                                         toFIXED(72));
         actor->groundHeight = -toFIXED(32);
-        if (fdScriptGetFlag((FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A)))
+        if (fdScriptGetFlag(FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A))
             fdMapGridCopyMetatileAttributes(110, 1, 3, 1, 110, 4);
         else
             fdMapGridCopyMetatileAttributes(110, 0, 3, 1, 110, 4);
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_A)))
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_A))
             fdActorSetPos(ACTOR_SIX_JELLY_ROOM_JELLY_A, 0, 0);
     }
     if (fdScriptGetFlag(FLAG_SHIP_ENGINE_RUNNING))
@@ -1680,28 +1670,28 @@ void scLemurianShipSetUpSixJellyRoom(void)
             scLemurianShipDrawLiftRaised();
             fdMapGridCopyMetatileAttributes(106, 16, 3, 2, 110, 4);
             fdMapGridCopyMetatileAttributes(50, 1, 3, 1, 50, 4);
-            if (fdScriptGetFlag((FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A)))
+            if (fdScriptGetFlag(FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A))
                 fdMapGridCopyMetatileAttributes(110, 1, 3, 1, 110, 4);
             else
                 fdMapGridCopyMetatileAttributes(110, 0, 3, 1, 110, 4);
         }
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_B)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_B))
     {
         fdMapGridCopyMetatileAttributes(42, 0, 1, 1, 46, 5);
         fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 45, 5);
         fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 47, 5);
         PLACE_ON_LOWER_FLOOR(ACTOR_SIX_JELLY_ROOM_PUDDLE_A, toFIXED(744), toFIXED(88));
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_B)))
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_B))
             fdActorSetPos(ACTOR_SIX_JELLY_ROOM_JELLY_B, 0, 0);
     }
     else
     {
         scLemurianShipSetUpLowerFloorJelly(ACTOR_SIX_JELLY_ROOM_JELLY_B);
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_C)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_C))
     {
-        ACTOR *block = ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_CRATE));
+        ACTOR *block = fdActorGetById(ACTOR_SIX_JELLY_ROOM_CRATE);
 
         fdMapGridCopyMetatileAttributes(42, 0, 1, 1, 47, 9);
         fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 46, 9);
@@ -1711,16 +1701,16 @@ void scLemurianShipSetUpSixJellyRoom(void)
         PLACE_ON_LOWER_FLOOR(ACTOR_SIX_JELLY_ROOM_PUDDLE_B, toFIXED(760), toFIXED(152));
         if (FIELD_METATILE(block->x.fixed) == 47 && FIELD_METATILE(block->z.fixed) == 8)
             fdActorPlaceBlocks(LemurianShipCrate);
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_C)))
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_C))
             fdActorSetPos(ACTOR_SIX_JELLY_ROOM_JELLY_C, 0, 0);
     }
     else
     {
         scLemurianShipSetUpLowerFloorJelly(ACTOR_SIX_JELLY_ROOM_JELLY_C);
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_D)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_D))
     {
-        ACTOR *block = ((ACTOR *)fdActorGetById(ACTOR_SIX_JELLY_ROOM_CRATE));
+        ACTOR *block = fdActorGetById(ACTOR_SIX_JELLY_ROOM_CRATE);
         Sint32 x     = FIELD_METATILE(block->x.fixed);
         Sint32 z     = FIELD_METATILE(block->z.fixed);
 
@@ -1732,25 +1722,25 @@ void scLemurianShipSetUpSixJellyRoom(void)
         PLACE_ON_LOWER_FLOOR(ACTOR_SIX_JELLY_ROOM_PUDDLE_C, toFIXED(792), toFIXED(120));
         if ((x == 48 && z == 7) || (x == 49 && z == 8))
             fdActorPlaceBlocks(LemurianShipCrate);
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_D)))
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_D))
             fdActorSetPos(ACTOR_SIX_JELLY_ROOM_JELLY_D, 0, 0);
     }
     else
     {
         scLemurianShipSetUpLowerFloorJelly(ACTOR_SIX_JELLY_ROOM_JELLY_D);
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_E)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_E))
     {
         fdMapGridCopyMetatileAttributes(42, 0, 1, 1, 51, 7);
         PLACE_ON_LOWER_FLOOR(ACTOR_SIX_JELLY_ROOM_PUDDLE_D, toFIXED(824), toFIXED(120));
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_E)))
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_E))
             fdActorSetPos(ACTOR_SIX_JELLY_ROOM_JELLY_E, 0, 0);
     }
     else
     {
         scLemurianShipSetUpLowerFloorJelly(ACTOR_SIX_JELLY_ROOM_JELLY_E);
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_F)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_F))
     {
         fdMapGridCopyMetatileAttributes(42, 0, 1, 1, 51, 9);
         fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 51, 8);
@@ -1758,7 +1748,7 @@ void scLemurianShipSetUpSixJellyRoom(void)
         fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 52, 9);
         fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 51, 10);
         PLACE_ON_LOWER_FLOOR(ACTOR_SIX_JELLY_ROOM_PUDDLE_E, toFIXED(824), toFIXED(152));
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_F)))
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_F))
             fdActorSetPos(ACTOR_SIX_JELLY_ROOM_JELLY_F, 0, 0);
     }
     else
@@ -1767,41 +1757,41 @@ void scLemurianShipSetUpSixJellyRoom(void)
     }
     fdFlagBlockPlaceAll(LemurianShipSixJellyRoomPuddles);
     sySetEvent(scLemurianShipKeepSixJellyRoomPuddles, EVENT_PASS_TICK);
-    if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_A)))
+    if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_A))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_SIX_JELLY_ROOM_JELLY_A,
                                           ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_A));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_A);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_B)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_B))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_SIX_JELLY_ROOM_JELLY_B,
                                           ACTOR_SIX_JELLY_ROOM_PUDDLE_A);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_B));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_B);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_C)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_C))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_SIX_JELLY_ROOM_JELLY_C,
                                           ACTOR_SIX_JELLY_ROOM_PUDDLE_B);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_C));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_C);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_D)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_D))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_SIX_JELLY_ROOM_JELLY_D,
                                           ACTOR_SIX_JELLY_ROOM_PUDDLE_C);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_D));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_D);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_E)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_E))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_SIX_JELLY_ROOM_JELLY_E,
                                           ACTOR_SIX_JELLY_ROOM_PUDDLE_D);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_E));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_E);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_F)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_F))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_SIX_JELLY_ROOM_JELLY_F,
                                           ACTOR_SIX_JELLY_ROOM_PUDDLE_E);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_F));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_F);
     }
     if (MainRoutineStateWork.entrance == ENTRANCE_SIX_JELLY_ROOM_FROM_EAST_HALL
         && !fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
@@ -1811,18 +1801,19 @@ void scLemurianShipSetUpSixJellyRoom(void)
 // An event: draws the ledge crate at the leader's sprite priority.
 void scLemurianShipMatchCratePriority(void)
 {
-    ACTOR *leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
+    ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
     fdActorSetSpritePriority(ACTOR_LEDGE_CRATE, ((FIELD_SPR *)leader->sprite)->priority);
 }
 
-// The room of the crate on the ledge. Flag 0x8, which would give metatile (16,
-// 46) the ledge floor of metatile (14, 46) as the crate's drop does, is set by
-// no code of the game, so on entering the room that metatile is always the map's own, 32 pixels
-// down beside the ledge's edge.
+// Would floor over the ledge's edge, metatile (16, 46), as the crate's fall does; no code of the
+// game sets it, so on entering the room that metatile is always the map's own, 32 pixels down.
+#define FLAG_LEDGE_EDGE_FLOORED 0x8
+
+// The room of the crate on the ledge.
 void scLemurianShipSetUpLedgeRoom(void)
 {
-    if (fdScriptGetFlag(0x8))
+    if (fdScriptGetFlag(FLAG_LEDGE_EDGE_FLOORED))
         fdMapGridCopyMetatileAttributes(14, 46, 1, 1, 16, 46);
     fdActorPlaceBlocks(LemurianShipCrate);
     sySetEvent(scLemurianShipMatchCratePriority, EVENT_PASS_TICK);
@@ -1831,9 +1822,9 @@ void scLemurianShipSetUpLedgeRoom(void)
 // Sets a jelly up on the floor.
 void scLemurianShipSetUpJelly(Sint32 id)
 {
-    ACTOR *actor                                  = ((ACTOR *)fdActorGetById(id));
+    ACTOR *actor                       = fdActorGetById(id);
 
-    ((ACTOR *)fdActorGetById(id))->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGetById(id)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSetSpritePriority(id, 1);
     actor->motionFlags  = 0;
     actor->y.fixed      = 0;
@@ -1843,83 +1834,83 @@ void scLemurianShipSetUpJelly(Sint32 id)
 // The room of the pipes: each beaten one leaves a puddle and opens its metatile.
 void scLemurianShipSetUpPipeRoom(void)
 {
-    ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId))->priorityFlags |=
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     fdActorPlaceBlocks(LemurianShipCrate);
-    ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_CRATE))->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+    fdActorGetById(ACTOR_PIPE_ROOM_CRATE)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSetSpritePriority(ACTOR_PIPE_ROOM_CRATE, 1);
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_A)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_A))
     {
         fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 48, 32);
         fdActorSetPosAndResetMotion(
-            ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_A)), toFIXED(776), 0, toFIXED(520));
-        ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_A))->groundHeight = 0;
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_A)))
+            fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_A), toFIXED(776), 0, toFIXED(520));
+        fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_A)->groundHeight = 0;
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_A))
             fdActorSetPos(ACTOR_PIPE_ROOM_JELLY_A, 0, 0);
     }
     else
     {
         scLemurianShipSetUpJelly(ACTOR_PIPE_ROOM_JELLY_A);
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_B)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_B))
     {
         fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 53, 32);
         fdActorSetPosAndResetMotion(
-            ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_B)), toFIXED(856), 0, toFIXED(520));
-        ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_B))->groundHeight = 0;
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_B)))
+            fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_B), toFIXED(856), 0, toFIXED(520));
+        fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_B)->groundHeight = 0;
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_B))
             fdActorSetPos(ACTOR_PIPE_ROOM_JELLY_B, 0, 0);
     }
     else
     {
         scLemurianShipSetUpJelly(ACTOR_PIPE_ROOM_JELLY_B);
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_C)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_C))
     {
         fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 43, 37);
         fdActorSetPosAndResetMotion(
-            ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_C)), toFIXED(696), 0, toFIXED(600));
-        ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_C))->groundHeight = 0;
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_C)))
+            fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_C), toFIXED(696), 0, toFIXED(600));
+        fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_C)->groundHeight = 0;
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_C))
             fdActorSetPos(ACTOR_PIPE_ROOM_JELLY_C, 0, 0);
     }
     else
     {
         scLemurianShipSetUpJelly(ACTOR_PIPE_ROOM_JELLY_C);
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_D)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_D))
     {
         fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 48, 37);
         fdActorSetPosAndResetMotion(
-            ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_D)), toFIXED(776), 0, toFIXED(600));
-        ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_D))->groundHeight = 0;
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_D)))
+            fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_D), toFIXED(776), 0, toFIXED(600));
+        fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_D)->groundHeight = 0;
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_D))
             fdActorSetPos(ACTOR_PIPE_ROOM_JELLY_D, 0, 0);
     }
     else
     {
         scLemurianShipSetUpJelly(ACTOR_PIPE_ROOM_JELLY_D);
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_E)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_E))
     {
         fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 50, 37);
         fdActorSetPosAndResetMotion(
-            ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_E)), toFIXED(808), 0, toFIXED(600));
-        ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_E))->groundHeight = 0;
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_E)))
+            fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_E), toFIXED(808), 0, toFIXED(600));
+        fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_E)->groundHeight = 0;
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_E))
             fdActorSetPos(ACTOR_PIPE_ROOM_JELLY_E, 0, 0);
     }
     else
     {
         scLemurianShipSetUpJelly(ACTOR_PIPE_ROOM_JELLY_E);
     }
-    if (fdScriptGetFlag((FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_G)))
+    if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_G))
     {
         fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 48, 43);
         fdActorSetPosAndResetMotion(
-            ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_G)), toFIXED(776), 0, toFIXED(696));
-        ((ACTOR *)fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_G))->groundHeight = 0;
-        if (!fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_G)))
+            fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_G), toFIXED(776), 0, toFIXED(696));
+        fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_G)->groundHeight = 0;
+        if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_G))
             fdActorSetPos(ACTOR_PIPE_ROOM_JELLY_G, 0, 0);
     }
     else
@@ -1928,35 +1919,35 @@ void scLemurianShipSetUpPipeRoom(void)
     }
     fdFlagBlockPlaceAll(LemurianShipPipeRoomPuddles);
     scFieldSetTickEvent(scLemurianShipKeepPipeRoomPuddles, EVENT_PASS_TICK);
-    if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_A)))
+    if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_A))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_PIPE_ROOM_JELLY_A, ACTOR_PIPE_ROOM_PUDDLE_A);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_A));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_A);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_B)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_B))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_PIPE_ROOM_JELLY_B, ACTOR_PIPE_ROOM_PUDDLE_B);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_B));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_B);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_C)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_C))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_PIPE_ROOM_JELLY_C, ACTOR_PIPE_ROOM_PUDDLE_C);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_C));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_C);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_D)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_D))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_PIPE_ROOM_JELLY_D, ACTOR_PIPE_ROOM_PUDDLE_D);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_D));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_D);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_E)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_E))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_PIPE_ROOM_JELLY_E, ACTOR_PIPE_ROOM_PUDDLE_E);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_E));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_E);
     }
-    else if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_G)))
+    else if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_G))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_PIPE_ROOM_JELLY_G, ACTOR_PIPE_ROOM_PUDDLE_G);
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_G));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_PIPE_ROOM_G);
     }
 }
 
@@ -1976,20 +1967,18 @@ void scLemurianShipSetUpHold(void)
 {
     ACTOR *actor;
 
-    ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId))->priorityFlags |=
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     sySetEvent(scLemurianShipRippleAroundLeader, EVENT_PASS_TICK);
     if (fdScriptGetFlag(FLAG_AQUA_HYDRA_BEATEN))
     {
-        actor              = ((ACTOR *)fdActorGetById(FIELD_TREASURE_ACTOR));
+        actor              = fdActorGetById(FIELD_TREASURE_ACTOR);
         actor->motionFlags = 0;
-        fdActorSetPosAndResetMotion(((ACTOR *)fdActorGetById(FIELD_TREASURE_ACTOR)),
-                                    toFIXED(136),
-                                    -toFIXED(32),
-                                    toFIXED(392));
+        fdActorSetPosAndResetMotion(
+            fdActorGetById(FIELD_TREASURE_ACTOR), toFIXED(136), -toFIXED(32), toFIXED(392));
         actor->groundHeight = -toFIXED(16);
         fdActorSetSpritePriority(FIELD_TREASURE_ACTOR, 3);
-        scFieldActorSetSpriteColor(((ACTOR *)fdActorGetById(FIELD_TREASURE_ACTOR)), 1);
+        scFieldActorSetSpriteColor(fdActorGetById(FIELD_TREASURE_ACTOR), 1);
         fdActorSetPos(ACTOR_HOLD_JELLY_A, 0, 0);
         fdActorSetPos(ACTOR_HOLD_JELLY_B, 0, 0);
         fdActorSetPos(ACTOR_HOLD_JELLY_C, 0, 0);
@@ -2000,20 +1989,20 @@ void scLemurianShipSetUpHold(void)
     }
     if (fdScriptGetFlag(FLAG_HOLD_PARCHED))
     {
-        ACTOR *chest = ((ACTOR *)fdActorGetById(FIELD_TREASURE_ACTOR));
+        ACTOR *chest = fdActorGetById(FIELD_TREASURE_ACTOR);
 
         fdActorSetPosFX(FIELD_TREASURE_ACTOR, chest->x.fixed, chest->z.fixed - toFIXED(304));
-        scFieldActorSetSpriteColor(((ACTOR *)fdActorGetById(FIELD_TREASURE_ACTOR)), 0);
+        scFieldActorSetSpriteColor(fdActorGetById(FIELD_TREASURE_ACTOR), 0);
         fdMapGridCopyMetatileAttributes(6, 0, 1, 2, 6, 4);
         fdMapGridSetCameraBounds(toFIXED(8), toFIXED(16), toFIXED(248), toFIXED(256));
         fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
         fdMapGridCenterOnFollowedPoint();
         sySynch(1);
     }
-    if (fdScriptGetFlag((FLAG_JELLY_MELTING + JELLY_AQUA_HYDRA)))
+    if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_AQUA_HYDRA))
     {
         scLemurianShipFloodHold();
-        fdScriptClearFlag((FLAG_JELLY_MELTING + JELLY_AQUA_HYDRA));
+        fdScriptClearFlag(FLAG_JELLY_MELTING + JELLY_AQUA_HYDRA);
     }
 }
 
@@ -2022,7 +2011,7 @@ void scLemurianShipSetUpPillarRoom(void)
 {
     ACTOR *actor;
 
-    ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId))->priorityFlags |=
+    fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     fdActorPlaceBlocks(LemurianShipPillars);
     if (fdScriptGetFlag(FLAG_PILLAR_WAY_OPEN))
@@ -2031,10 +2020,10 @@ void scLemurianShipSetUpPillarRoom(void)
         fdScriptSetFlag(FLAG_RIGHT_PILLAR_SUNK);
         fdScriptSetFlag(FLAG_LEFT_PILLAR_SUNK);
     }
-    fdActorSetSpriteFlags(((ACTOR *)fdActorGetById(ACTOR_RIGHT_PILLAR)), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_RIGHT_PILLAR), 0);
     if (fdScriptGetFlag(FLAG_RIGHT_PILLAR_SUNK))
     {
-        actor = ((ACTOR *)fdActorGetById(ACTOR_RIGHT_PILLAR));
+        actor = fdActorGetById(ACTOR_RIGHT_PILLAR);
         fdMapGridCopyMetatilesTo(35, 68, 35, 69, 1, 1);
         fdMapGridCopyMetatileAttributes(35, 0, 1, 1, 35, 9);
         actor->motionFlags = 0;
@@ -2050,12 +2039,12 @@ void scLemurianShipSetUpPillarRoom(void)
         else
             fdActorSetAnimation(ACTOR_RIGHT_PILLAR, SINKING_PILLAR_FULL);
     }
-    fdActorSetSpriteFlags(((ACTOR *)fdActorGetById(ACTOR_LEFT_PILLAR)), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_LEFT_PILLAR), 0);
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
         fdScriptSetFlag(FLAG_LEFT_PILLAR_SUNK);
     if (fdScriptGetFlag(FLAG_LEFT_PILLAR_SUNK))
     {
-        actor = ((ACTOR *)fdActorGetById(ACTOR_LEFT_PILLAR));
+        actor = fdActorGetById(ACTOR_LEFT_PILLAR);
         fdMapGridCopyMetatilesTo(29, 68, 29, 69, 1, 1);
         fdMapGridCopyMetatileAttributes(35, 0, 1, 1, 29, 9);
         actor->motionFlags = 0;
@@ -2075,11 +2064,9 @@ void scLemurianShipSetUpPillarRoom(void)
     fdFlagBlockPlaceAll(LemurianShipTwoJellyRoomPuddles);
     scFieldSetTickEvent(scLemurianShipKeepPillarRoomPuddles, EVENT_PASS_TICK);
     if (!fdScriptGetFlag(FLAG_RIGHT_PILLAR_PUDDLE_FROZEN))
-        scFieldActorSetSpriteColor(((ACTOR *)fdActorGetById(ACTOR_RIGHT_PILLAR_PUDDLE)),
-                                   SPRITE_COLOR_HIDDEN);
+        scFieldActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_PILLAR_PUDDLE), SPRITE_COLOR_HIDDEN);
     if (!fdScriptGetFlag(FLAG_LEFT_PILLAR_PUDDLE_FROZEN))
-        scFieldActorSetSpriteColor(((ACTOR *)fdActorGetById(ACTOR_LEFT_PILLAR_PUDDLE)),
-                                   SPRITE_COLOR_HIDDEN);
+        scFieldActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_PILLAR_PUDDLE), SPRITE_COLOR_HIDDEN);
     sySetEvent(scLemurianShipWatchPillarPuddles, EVENT_PASS_TICK);
 }
 
@@ -2197,24 +2184,22 @@ Sint16 LemurianShipPillars[] = {
 
 // Two halfwords of a scene table row the header declares as words, the first in the low half.
 #define HALFWORDS(low, high) ((Sint32)(((Uint32)(high) << 16) | (Uint16)(low)))
-// A SCENE_ENTRANCE row as six words: the entrance, at (x, y, z) facing facing, its camera box from (left, top) to (right, bottom).
-#define ENTRANCE_WORDS(entrance, x, y, z, facing, left, top, right, bottom)    \
-  HALFWORDS(entrance, CONDITION_ALWAYS), HALFWORDS(x, y),                      \
-      HALFWORDS(z, facing), HALFWORDS(0, left), HALFWORDS(top, right),         \
-      HALFWORDS(bottom, 0)
+// A SCENE_ENTRANCE row as six words: the entrance, at (x, y, z) facing facing, its camera box from
+// (left, top) to (right, bottom).
+#define ENTRANCE_WORDS(entrance, x, y, z, facing, left, top, right, bottom)                        \
+    HALFWORDS(entrance, CONDITION_ALWAYS), HALFWORDS(x, y), HALFWORDS(z, facing),                  \
+        HALFWORDS(0, left), HALFWORDS(top, right), HALFWORDS(bottom, 0)
 // The SCENE_TABLE_END row of an entrance table, as six words.
 #define ENTRANCE_WORDS_END HALFWORDS(SCENE_TABLE_END, 0), 0, 0, 0, 0, 0
-// A SCENE_REGION row as four words: the box from (minX, minY, minZ) to
-
-// (maxX, maxY, maxZ) that leaves by exit.
-#define REGION_WORDS(minX, minY, minZ, maxX, maxY, maxZ, exit)                 \
-  HALFWORDS(minX, minY), HALFWORDS(minZ, maxX),  \
-    HALFWORDS(maxY, maxZ),         \
-      HALFWORDS(CONDITION_ALWAYS, exit)
+// A SCENE_REGION row as four words: the box from (minX, minY, minZ) to (maxX, maxY, maxZ) that
+// leaves by exit.
+#define REGION_WORDS(minX, minY, minZ, maxX, maxY, maxZ, exit)                                     \
+    HALFWORDS(minX, minY), HALFWORDS(minZ, maxX), HALFWORDS(maxY, maxZ),                           \
+        HALFWORDS(CONDITION_ALWAYS, exit)
 // The SCENE_TABLE_END row of a region table, as four words.
 #define REGION_WORDS_END HALFWORDS(SCENE_TABLE_END, 0), 0, 0, 0
 
-// The entrances of neither scene.
+// The tables for any scene but the two: one entrance, no actors and no cues.
 Sint32 LemurianShipEntrances[] = {
     ENTRANCE_WORDS(0, 172, 0, 149, FACING_SOUTH, -1, -1, -1, -1),
     ENTRANCE_WORDS_END,
@@ -2313,15 +2298,15 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-// The actors of neither scene: none.
+// For any scene but the two: no actors.
 ACTOR_PLACE LemurianShipPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // The room of two jellies' actors, by LEMURIAN_SHIP_TWO_JELLY_ROOM_ACTOR_ID.
 ACTOR_PLACE LemurianShipTwoJellyRoomPlacements[] = {
-    {SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, 1, toFIXED(104), 0, toFIXED(424), FACING_SOUTH, 0, 0},
-    {SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, 1, toFIXED(104), 0, toFIXED(536), FACING_SOUTH, 0, 0},
+    ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 104, 0, 424, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 104, 0, 536, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
@@ -2351,9 +2336,7 @@ ACTOR_PLACE LemurianShipLedgeRoomPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The room of the pipes' actors, by enum
-
-// LEMURIAN_SHIP_PIPE_ROOM_ACTOR_ID.
+// The room of the pipes' actors, by LEMURIAN_SHIP_PIPE_ROOM_ACTOR_ID.
 ACTOR_PLACE LemurianShipPipeRoomPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TALL_CRATE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 824, 0, 552, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 776, 0, 520, FACING_SOUTH, TALK_FACING_PARTY, 0),
@@ -2387,10 +2370,10 @@ ACTOR_PLACE LemurianShipHoldPlacements[] = {
 
 // The pillar room's actors, by LEMURIAN_SHIP_PILLAR_ROOM_ACTOR_ID.
 ACTOR_PLACE LemurianShipPillarRoomPlacements[] = {
-    {SPRITE_SINKING_PILLAR, CONDITION_ALWAYS, 1, toFIXED(584), 0, toFIXED(168), FACING_SOUTH, 2, 0},
-    {SPRITE_SINKING_PILLAR, CONDITION_ALWAYS, 1, toFIXED(472), 0, toFIXED(152), FACING_SOUTH, 2, 0},
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, 7, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, 7, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SINKING_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 584, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SINKING_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 472, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -2403,7 +2386,8 @@ ACTOR_PLACE LemurianShipEngineRoomPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// How a ship's door swings open, as three ticks of metatiles copied over the closed door, ended by -1 (MAPGRID_ANIMATION_STEPS_END).
+// How a ship's door swings open, as three ticks of metatiles copied over the closed door, ended by
+// -1.
 Sint16 LemurianShipDoorOpening[] = {
     MAPGRID_ANIMATION_STEP(0, 126, 1, 2, 2),
     MAPGRID_ANIMATION_STEP(1, 126, 1, 2, 4),
@@ -2436,7 +2420,8 @@ LEMURIAN_SHIP_WARP LemurianShipDoors[CABIN_DOOR_COUNT] = {
     {EXIT_PIPE_ROOM_TO_SIX_JELLY_ROOM_EAST_HALL, (Sint32)LemurianShipDoorOpening, 41, 29},
 };
 
-// The lower deck's doors, by the step cue that opens each, then the hold's two doors while it is flooded.
+// The lower deck's doors, by the step cue that opens each, then the hold's two doors while it is
+// flooded, which scLemurianShipOpenLowerDoor finds by the dry hold's.
 LEMURIAN_SHIP_WARP LemurianShipLowerDoors[LOWER_DOOR_COUNT + 2] = {
     {LEMURIAN_SHIP_AQUA_HYDRA_TO_LEMURIAN_SHIP_CABINS_NORTHWEST_A, (Sint32)LemurianShipDoorOpening, 4, 2},
     {LEMURIAN_SHIP_AQUA_HYDRA_TO_LEMURIAN_SHIP_CABINS_NORTH_A, (Sint32)LemurianShipDoorOpening, 10, 2},
@@ -2446,7 +2431,7 @@ LEMURIAN_SHIP_WARP LemurianShipLowerDoors[LOWER_DOOR_COUNT + 2] = {
     {12, (Sint32)LemurianShipDoorOpening, 10, 21},
 };
 
-// The cues of neither scene: none.
+// For any scene but the two: no cues.
 CUE LemurianShipCues[] = {
     {CUE_TABLE_END},
 };
@@ -2465,8 +2450,8 @@ CUE LemurianShipCabinCues[] = {
     {CUE_EXIT, EXIT_TWO_JELLY_ROOM_HALL_TO_TWO_JELLY_ROOM, CONDITION_ALWAYS, EXIT_TWO_JELLY_ROOM_HALL_TO_TWO_JELLY_ROOM},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), LEMURIAN_SHIP_CABINS_TO_LEMURIAN_SHIP_AQUA_HYDRA_WEST_A, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipOpenDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_STAIR_ROOM_HALL_TO_STAIR_ROOM, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipOpenDoor)},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 200, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemurianShipItLooksLikeTheresCaptains))},
-    {EXAMINE_CUE(EXAMINE_WARDROBE), 201, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemurianShipItsPleasantlyCool))},
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_CAPTAINS_LOGBOOK, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemurianShipItLooksLikeTheresCaptains))},
+    {EXAMINE_CUE(EXAMINE_WARDROBE), METATILE_BEHAVIOR_COOL_WARDROBE, CONDITION_ALWAYS, FIND_MESSAGE(MSGNO(MsgLemurianShipItsPleasantlyCool))},
     {CUE_TABLE_END},
 };
 
@@ -2475,8 +2460,8 @@ CUE LemurianShipTwoJellyRoomCues[] = {
     {CUE_EXIT, EXIT_TWO_JELLY_ROOM_TO_LOGBOOK_ROOM, CONDITION_ALWAYS, EXIT_TWO_JELLY_ROOM_TO_LOGBOOK_ROOM},
     {CUE_EXIT, EXIT_TWO_JELLY_ROOM_TO_STAIR_ROOM, CONDITION_ALWAYS, EXIT_TWO_JELLY_ROOM_TO_STAIR_ROOM},
     {CUE_EXIT, EXIT_TWO_JELLY_ROOM_TO_TWO_JELLY_ROOM_HALL, CONDITION_ALWAYS, EXIT_TWO_JELLY_ROOM_TO_TWO_JELLY_ROOM_HALL},
-    {CUE_TALK, ACTOR_TWO_JELLY_ROOM_JELLY_A, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightTwoJellyRoomJelly)},
-    {CUE_TALK, ACTOR_TWO_JELLY_ROOM_JELLY_B, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightTwoJellyRoomJelly)},
+    {CUE_TALK, ACTOR_TWO_JELLY_ROOM_JELLY_A, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightTwoJellyRoomJelly)},
+    {CUE_TALK, ACTOR_TWO_JELLY_ROOM_JELLY_B, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightTwoJellyRoomJelly)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_TWO_JELLY_ROOM_PUDDLE_A, FLAG_PUDDLE_FROZEN + JELLY_TWO_JELLY_ROOM_A, SCRIPT_REF(scLemurianShipFreezeTwoJellyRoomPuddle)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_TWO_JELLY_ROOM_PUDDLE_B, FLAG_PUDDLE_FROZEN + JELLY_TWO_JELLY_ROOM_B, SCRIPT_REF(scLemurianShipFreezeTwoJellyRoomPuddle)},
     {CUE_TABLE_END},
@@ -2488,25 +2473,25 @@ CUE LemurianShipSixJellyRoomCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_SIX_JELLY_ROOM_TO_EAST_HALL, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipOpenDoor)},
     {CUE_EXIT, EXIT_SIX_JELLY_ROOM_TO_LEDGE_ROOM_WEST, CONDITION_ALWAYS, EXIT_SIX_JELLY_ROOM_TO_LEDGE_ROOM_WEST},
     {CUE_EXIT, EXIT_SIX_JELLY_ROOM_TO_LEDGE_ROOM_EAST, CONDITION_ALWAYS, EXIT_SIX_JELLY_ROOM_TO_LEDGE_ROOM_EAST},
-    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_A, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightSixJellyRoomJelly)},
-    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_B, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightSixJellyRoomJelly)},
-    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_C, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightSixJellyRoomJelly)},
-    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_D, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightSixJellyRoomJelly)},
-    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_E, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightSixJellyRoomJelly)},
-    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_F, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightSixJellyRoomJelly)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE, (FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A), SCRIPT_REF(scLemurianShipFreezeLiftPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_PUDDLE_A, (FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_B), SCRIPT_REF(scLemurianShipFreezeSixJellyRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_PUDDLE_B, (FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_C), SCRIPT_REF(scLemurianShipFreezeSixJellyRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_PUDDLE_C, (FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_D), SCRIPT_REF(scLemurianShipFreezeSixJellyRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_PUDDLE_D, (FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_E), SCRIPT_REF(scLemurianShipFreezeSixJellyRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_PUDDLE_E, (FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_F), SCRIPT_REF(scLemurianShipFreezeSixJellyRoomPuddle)},
+    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_A, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightSixJellyRoomJelly)},
+    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_B, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightSixJellyRoomJelly)},
+    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_C, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightSixJellyRoomJelly)},
+    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_D, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightSixJellyRoomJelly)},
+    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_E, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightSixJellyRoomJelly)},
+    {CUE_TALK, ACTOR_SIX_JELLY_ROOM_JELLY_F, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightSixJellyRoomJelly)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_LIFT_PUDDLE, FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A, SCRIPT_REF(scLemurianShipFreezeLiftPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_PUDDLE_A, FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_B, SCRIPT_REF(scLemurianShipFreezeSixJellyRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_PUDDLE_B, FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_C, SCRIPT_REF(scLemurianShipFreezeSixJellyRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_PUDDLE_C, FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_D, SCRIPT_REF(scLemurianShipFreezeSixJellyRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_PUDDLE_D, FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_E, SCRIPT_REF(scLemurianShipFreezeSixJellyRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SIX_JELLY_ROOM_PUDDLE_E, FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_F, SCRIPT_REF(scLemurianShipFreezeSixJellyRoomPuddle)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SIX_JELLY_ROOM_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipLiftCrate)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SIX_JELLY_ROOM_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipSetDownCrate)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipLiftCrate)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipSetDownCrate)},
     {CUE_EXAMINE, METATILE_BEHAVIOR_LIFT_LEVER, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipExamineLiftSwitch)},
-    {CUE_STEP, METATILE_BEHAVIOR_LIFT_EAST, (FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A), SCRIPT_REF(scLemurianShipStepOnLift)},
-    {CUE_STEP, METATILE_BEHAVIOR_LIFT_WEST, (FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A), SCRIPT_REF(scLemurianShipStepOnLiftWestSide)},
+    {CUE_STEP, METATILE_BEHAVIOR_LIFT_EAST, FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A, SCRIPT_REF(scLemurianShipStepOnLift)},
+    {CUE_STEP, METATILE_BEHAVIOR_LIFT_WEST, FLAG_PUDDLE_FROZEN + JELLY_SIX_JELLY_ROOM_A, SCRIPT_REF(scLemurianShipStepOnLiftWestSide)},
     {CUE_STEP, METATILE_BEHAVIOR_NEAR_LIFT_JELLY, FLAG_JELLY_FLED, SCRIPT_REF(scLemurianShipScareJelly)},
     {CUE_TABLE_END},
 };
@@ -2528,23 +2513,23 @@ CUE LemurianShipLedgeRoomCues[] = {
 CUE LemurianShipPipeRoomCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), EXIT_PIPE_ROOM_TO_SIX_JELLY_ROOM_EAST_HALL, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipOpenDoor)},
     {CUE_EXIT, EXIT_PIPE_ROOM_TO_LEDGE_ROOM, CONDITION_ALWAYS, EXIT_PIPE_ROOM_TO_LEDGE_ROOM},
-    {TALK_CUE_FACING(FACING_EAST), ACTOR_PIPE_ROOM_JELLY_A, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {TALK_CUE_FACING(FACING_SOUTH), ACTOR_PIPE_ROOM_JELLY_A, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {TALK_CUE_FACING(FACING_WEST), ACTOR_PIPE_ROOM_JELLY_B, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {TALK_CUE_FACING(FACING_SOUTH), ACTOR_PIPE_ROOM_JELLY_B, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {TALK_CUE_FACING(FACING_NORTH), ACTOR_PIPE_ROOM_JELLY_B, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {CUE_TALK, ACTOR_PIPE_ROOM_JELLY_C, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {CUE_TALK, ACTOR_PIPE_ROOM_JELLY_D, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {TALK_CUE_FACING(FACING_NORTH), ACTOR_PIPE_ROOM_JELLY_E, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {TALK_CUE_FACING(FACING_EAST), ACTOR_PIPE_ROOM_JELLY_G, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {TALK_CUE_FACING(FACING_WEST), ACTOR_PIPE_ROOM_JELLY_G, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {TALK_CUE_FACING(FACING_NORTH), ACTOR_PIPE_ROOM_JELLY_G, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipFightPipeRoomJelly)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_A, (FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_A), SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_B, (FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_B), SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_C, (FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_C), SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_D, (FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_D), SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_E, (FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_E), SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_G, (FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_G), SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
+    {TALK_CUE_FACING(FACING_EAST), ACTOR_PIPE_ROOM_JELLY_A, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {TALK_CUE_FACING(FACING_SOUTH), ACTOR_PIPE_ROOM_JELLY_A, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {TALK_CUE_FACING(FACING_WEST), ACTOR_PIPE_ROOM_JELLY_B, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {TALK_CUE_FACING(FACING_SOUTH), ACTOR_PIPE_ROOM_JELLY_B, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {TALK_CUE_FACING(FACING_NORTH), ACTOR_PIPE_ROOM_JELLY_B, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {CUE_TALK, ACTOR_PIPE_ROOM_JELLY_C, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {CUE_TALK, ACTOR_PIPE_ROOM_JELLY_D, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {TALK_CUE_FACING(FACING_NORTH), ACTOR_PIPE_ROOM_JELLY_E, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {TALK_CUE_FACING(FACING_EAST), ACTOR_PIPE_ROOM_JELLY_G, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {TALK_CUE_FACING(FACING_WEST), ACTOR_PIPE_ROOM_JELLY_G, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {TALK_CUE_FACING(FACING_NORTH), ACTOR_PIPE_ROOM_JELLY_G, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipFightPipeRoomJelly)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_A, FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_A, SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_B, FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_B, SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_C, FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_C, SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_D, FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_D, SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_E, FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_E, SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PIPE_ROOM_PUDDLE_G, FLAG_PUDDLE_FROZEN + JELLY_PIPE_ROOM_G, SCRIPT_REF(scLemurianShipFreezePipeRoomPuddle)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_PIPE_ROOM_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipLiftCrate)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PIPE_ROOM_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipSetDownCrate)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipLiftCrate)},
@@ -2573,14 +2558,14 @@ CUE LemurianShipPillarRoomCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_LEFT_PILLAR, FLAG_LEFT_PILLAR_SUNK, SCRIPT_REF(scLemurianShipSetDownPillar)},
     {CUE_PUSH, 0, FLAG_PILLAR_WAY_OPEN, SCRIPT_REF(scLemurianShipLiftPillar)},
     {CUE_PUSHED, 0, FLAG_PILLAR_WAY_OPEN, SCRIPT_REF(scLemurianShipSetDownPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_RIGHT_PILLAR, FLAG_RIGHT_PILLAR_FULL, SCRIPT_REF(LemurianShipDouseRightPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_LEFT_PILLAR, FLAG_LEFT_PILLAR_FULL, SCRIPT_REF(LemurianShipDouseLeftPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_RIGHT_PILLAR, FLAG_RIGHT_PILLAR_FULL, SCRIPT_REF(scLemurianShipDouseRightPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_LEFT_PILLAR, FLAG_LEFT_PILLAR_FULL, SCRIPT_REF(scLemurianShipDouseLeftPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_FROST, PSYNERGY_PHASE_ACTS), ACTOR_RIGHT_PILLAR_PUDDLE, FLAG_RIGHT_PILLAR_PUDDLE_FROZEN, SCRIPT_REF(scLemurianShipShowRightPillarPuddle)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_FROST, PSYNERGY_PHASE_ACTS), ACTOR_LEFT_PILLAR_PUDDLE, FLAG_LEFT_PILLAR_PUDDLE_FROZEN, SCRIPT_REF(scLemurianShipShowLeftPillarPuddle)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_RIGHT_PILLAR_PUDDLE, FLAG_RIGHT_PILLAR_PUDDLE_FROZEN, SCRIPT_REF(scLemurianShipFreezeTwoJellyRoomPuddle)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_LEFT_PILLAR_PUDDLE, FLAG_LEFT_PILLAR_PUDDLE_FROZEN, SCRIPT_REF(scLemurianShipFreezeTwoJellyRoomPuddle)},
-    {CUE_RAISED, RAISED_RIGHT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipRaiseRightPillar)},
-    {CUE_RAISED, RAISED_LEFT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(LemurianShipRaiseLeftPillar)},
+    {CUE_RAISED, RAISED_RIGHT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipRaiseRightPillar)},
+    {CUE_RAISED, RAISED_LEFT_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipRaiseLeftPillar)},
     {CUE_TABLE_END},
 };
 

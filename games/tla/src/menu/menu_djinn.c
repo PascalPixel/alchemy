@@ -1922,9 +1922,9 @@ Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
                                              Sint32 page,
                                              Sint32 side)
 {
-    // One constant for its whole life: the djinn tile loop starts from it.
+    // The element whose set Djinn are counted first, always Venus.
     Sint32            firstElement = 0;
-    // One constant for its whole life: the closing copy's size.
+    // The unit's size, for the copy that puts it back at the end.
     Sint32            size;
     UNIT             *unit;
     UNIT             *originalUnit;

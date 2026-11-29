@@ -40,12 +40,12 @@
 
 // Unused: eight bytes before the logs' records that nothing reads.
 Uint8 KolimaForestFloodgateUnusedBeforeRecords[8] BSS_DATA;
-// The bend's logs in SceneLocalState from byte 4, so they survive a battle.
+// The pool's logs in SceneLocalState from byte 4, so they survive a battle.
 struct FLOODGATE_LOG *KolimaForestFloodgateLogs BSS_DATA;
 // The bank log's place in SceneLocalState's first halfword: 1 west, 0 east.
 Uint16 *KolimaForestFloodgateBankLogWest        BSS_DATA;
-// The bend's water level in SceneLocalState's second halfword: 1 high (the logs float), 0 low; the
-// floodgate switch flips it.
+// The pool's water level in SceneLocalState's second halfword: 1 full (the logs float), 0
+// drained; the Floodgate Switch flips it.
 Sint16 *KolimaForestFloodgateWaterHigh          BSS_DATA;
 // Unused: four bytes nothing reads or writes.
 Uint8                                           KolimaForestFloodgateUnusedAfterMap[4] BSS_DATA;
@@ -84,7 +84,7 @@ STATIC_ASSERT(offsetof(FLOODGATE_LOG, actor) == 8);
 
 // UB: the scene calls this before its definition with no prototype, so as a function returning int.
 #if FIX_FUNCTION_SIGNATURES
-void scKolimaForestFloodgateMarkLogMetatiles(const FLOODGATE_LOG *records, Sint32 value);
+void scKolimaForestFloodgateMarkLogMetatiles(const FLOODGATE_LOG *records, Sint32 behavior);
 #endif
 extern FLOODGATE_LOG  KolimaForestFloodgateDefaultLogs[];
 extern Uint8          KolimaForestFloodgatePushAnimations[];
@@ -104,6 +104,9 @@ enum
     ACTOR_FLOODGATE_SPRAY,
     ACTOR_SIGN
 };
+
+// SPRITE_SPLASH's first animation, a blank: no spray shows until the gate moves.
+#define SPLASH_ANIMATION_NONE  0
 
 // The most metatiles one shove rolls a log.
 #define LOG_ROLL_MAX_METATILES 11
@@ -130,11 +133,13 @@ typedef enum KOLIMA_FOREST_FLOODGATE_METATILE_BEHAVIOR
     // West and east of the bank log, metatiles (3, 9) to (3, 12) and (7, 9) to (7, 12), where
     // walking into it shoves it.
     METATILE_BEHAVIOR_KOLIMA_FOREST_WEST_OF_BANK_LOG = 12,
-    METATILE_BEHAVIOR_KOLIMA_FOREST_EAST_OF_BANK_LOG = 13
+    METATILE_BEHAVIOR_KOLIMA_FOREST_EAST_OF_BANK_LOG = 13,
+    // The chest on the north-east bank, metatile (25, 7), with the Fur Coat.
+    METATILE_BEHAVIOR_KOLIMA_FOREST_FUR_COAT_CHEST   = 100
 } KOLIMA_FOREST_FLOODGATE_METATILE_BEHAVIOR;
 
 static void           scKolimaForestFloodgateMarkBankLogMetatiles(void);
-static void           scKolimaForestFloodgateCreateLogs(FLOODGATE_LOG *log);
+static void           scKolimaForestFloodgateCreateLogs(FLOODGATE_LOG *record);
 static void           scKolimaForestFloodgateRollLog(FLOODGATE_LOG *logs);
 
 // The party comes in from the cliffs to the west or down the path from Tret to the north.
@@ -267,8 +272,7 @@ static void scKolimaForestFloodgateDrawWaterLevel(void)
     }
 
     // The full pool's own metatile (10, 50), which it copies in as metatile (10, 18), takes
-    // metatile (70, 42): a wall metatile (render probe scene KolimaForestFloodgate --metatiles
-    // 8,48,12,52 reads 255 there), so the water under the west end of the last log of
+    // metatile (70, 42), a wall, so the water under the west end of the last log of
     // KolimaForestFloodgateDefaultLogs stays a wall once the log has been shoved away. Its picture
     // shows from the next time the pool fills. XXX: what that picture is; a map photo of the full
     // pool with that log shoved off (10, 18) would settle it.
@@ -532,7 +536,7 @@ Sint32 scInit(void)
     scKolimaForestFloodgateMarkLogMetatiles(KolimaForestFloodgateDefaultLogs,
                                             METATILE_BEHAVIOR_WALL);
     scKolimaForestFloodgateDrawWaterLevel();
-    fdActorSetAnimation(ACTOR_FLOODGATE_SPRAY, 0);
+    fdActorSetAnimation(ACTOR_FLOODGATE_SPRAY, SPLASH_ANIMATION_NONE);
     fdActorGet(ACTOR_FLOODGATE_SPRAY)->motionFlags = 0;
     actor                                          = fdActorGet(ACTOR_SIGN);
     actor->radius                                  = 8;
@@ -546,29 +550,29 @@ Sint32 scInit(void)
 }
 
 // Makes each log at the middle of its four metatiles, standing on the ground.
-static void scKolimaForestFloodgateCreateLogs(FLOODGATE_LOG *entry)
+static void scKolimaForestFloodgateCreateLogs(FLOODGATE_LOG *record)
 {
     ACTOR *actor;
     FIXED  height;
     Sint32 x;
     Sint32 z;
 
-    for (; entry->sprite != -1; entry++)
+    for (; record->sprite != -1; record++)
     {
-        if (entry->vertical == 0)
+        if (record->vertical == 0)
         {
-            x = FIELD_METATILE_ORIGIN(entry->x) + toFIXED(32);
-            z = FIELD_METATILE_CENTER(entry->z);
+            x = FIELD_METATILE_ORIGIN(record->x) + toFIXED(32);
+            z = FIELD_METATILE_CENTER(record->z);
         }
         else
         {
-            x = FIELD_METATILE_CENTER(entry->x);
-            z = FIELD_METATILE_ORIGIN(entry->z) + toFIXED(32);
+            x = FIELD_METATILE_CENTER(record->x);
+            z = FIELD_METATILE_ORIGIN(record->z) + toFIXED(32);
         }
-        actor = syFieldActorCreate(entry->sprite, x, 0, z);
+        actor = syFieldActorCreate(record->sprite, x, 0, z);
         if (actor == NULL)
             return;
-        entry->actor = actor;
+        record->actor = actor;
         fdActorSelectAnimation(actor, LOG_ANIMATION_AT_REST);
         fdActorSetSpriteFlags(actor, 0);
         actor->collisionFlags = 0;
@@ -581,7 +585,7 @@ static void scKolimaForestFloodgateCreateLogs(FLOODGATE_LOG *entry)
 }
 
 // Writes a metatile behavior into the four metatiles of each log.
-void scKolimaForestFloodgateMarkLogMetatiles(const FLOODGATE_LOG *records, Sint32 value)
+void scKolimaForestFloodgateMarkLogMetatiles(const FLOODGATE_LOG *records, Sint32 behavior)
 {
     const FLOODGATE_LOG *record = records;
     Sint32               column;
@@ -597,7 +601,7 @@ void scKolimaForestFloodgateMarkLogMetatiles(const FLOODGATE_LOG *records, Sint3
         for (i = 0; i < 4; i++)
         {
             ((MAP_GRID_METATILE *)MapGridMetatileBuffer)[column + (row << MAPGRID_ROW_SHIFT)]
-                .behavior = value;
+                .behavior = behavior;
             if (record->vertical == 0)
                 column++;
             else
@@ -606,22 +610,22 @@ void scKolimaForestFloodgateMarkLogMetatiles(const FLOODGATE_LOG *records, Sint3
     }
 }
 
-// The log lying across the metatile, or none.
-static FLOODGATE_LOG *scKolimaForestFloodgateFindLogAt(FLOODGATE_LOG *log, Sint32 x, Sint32 y)
+// The log lying across map metatile (x, z), or none.
+static FLOODGATE_LOG *scKolimaForestFloodgateFindLogAt(FLOODGATE_LOG *log, Sint32 x, Sint32 z)
 {
     for (; log->sprite != -1; log++)
     {
-        Sint32 x0 = log->x;
-        Sint32 x1 = x0;
-        Sint32 y0 = log->z;
-        Sint32 y1 = y0;
+        Sint32 west  = log->x;
+        Sint32 east  = west;
+        Sint32 north = log->z;
+        Sint32 south = north;
 
         if (log->vertical == 0)
-            x1 += 3;
+            east += 3;
         else
-            y1 += 3;
+            south += 3;
 
-        if (x >= x0 && x <= x1 && y >= y0 && y <= y1)
+        if (x >= west && x <= east && z >= north && z <= south)
             return log;
     }
     return 0;
@@ -753,7 +757,8 @@ FLOODGATE_LOG KolimaForestFloodgateDefaultLogs[] = {
     {-1},
 };
 
-// For each quarter turn of the way a log is pushed: its rolling animation, and the leader's step after it in pixels.
+// For each quarter turn of the way a log is pushed: its rolling animation, and the leader's
+// step after it in pixels.
 Uint8 KolimaForestFloodgatePushAnimations[] = {
     LOG_ANIMATION_ROLL_EAST,
     LOG_ANIMATION_ROLL_EAST,
@@ -807,6 +812,8 @@ CUE KolimaForestFloodgateCues[] = {
     {EXAMINE_CUE(EXAMINE_SILENT),
      METATILE_BEHAVIOR_KOLIMA_FOREST_FLOODGATE_SWITCH, CONDITION_ALWAYS,
      SCRIPT_REF(scKolimaForestFloodgateFlipFloodgateSwitch)},
-    {EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_KOLIMA_FOREST_FUR_COAT, FIND_ITEM(ITEM_FUR_COAT)},
+    {EXAMINE_CUE(EXAMINE_CHEST),
+     METATILE_BEHAVIOR_KOLIMA_FOREST_FUR_COAT_CHEST, FLAG_KOLIMA_FOREST_FUR_COAT,
+     FIND_ITEM(ITEM_FUR_COAT)},
     {CUE_TABLE_END},
 };

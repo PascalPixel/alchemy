@@ -18,7 +18,7 @@ extern struct MusicPlayerTrack SoundTracks4[];
 extern struct MusicPlayerTrack SoundTracks5[];
 extern struct MusicPlayerTrack SoundTracks6[];
 extern struct MusicPlayerTrack SoundTracks7[];
-const struct MusicPlayer       MPlayTable[8] = {
+const struct MusicPlayer       MPlayTable[] = {
     {&MPlayInfoJingle,   SoundTracks0, 4,  0, 0},
     {&MPlayInfoBGM,      SoundTracks1, 10, 0, 0},
     {&MPlayInfoMenuSE,   SoundTracks2, 2,  0, 0},

@@ -35,9 +35,9 @@ extern const u16                PcmSamplesPerVBlankTable[];
 extern const u8                 NoiseTable[];
 extern const u32                FreqTable[];
 extern const u8                 ScaleTable[];
-// The music player count, MPlayTable's rows, as this symbol's address (sound/music_player_table.s).
+// The music player count, MPlayTable's rows, as this symbol's address (each game's ld_script.ld).
 extern char                     NumMusicPlayers[];
-// The mixer's line limit, 0 for none, as this symbol's address (sound/music_player_table.s).
+// The mixer's line limit, 0 for none, as this symbol's address (each game's ld_script.ld).
 extern char                     MaxLines[];
 
 // What the driver calls outside it, which each game's system library provides: the BIOS's CpuSet

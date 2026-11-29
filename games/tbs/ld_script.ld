@@ -105,7 +105,6 @@ mnScanlineWindowBuildEdgesCodeSize = mnTileDecompress4bpp - mnScanlineWindowBuil
 fdWorldMapUpdateAffineLinesCodeSize = fdTileConvertMapGrid - fdWorldMapUpdateAffineLines;
 mnGlyphDrawCodeSize = mnScanlineWindowBuildEdges - mnGlyphDrawArm;
 BitDecoderSize = btDebugParamSetLoad - btBitDecoderDecodeImage;
-NumMusicPlayers = 8;
 MaxLines = 0;
 
 MEMORY
@@ -349,6 +348,8 @@ SECTIONS
         "*/games/tbs/sound/voice_groups.o"(.rodata)
         "*/games/tbs/sound/programmable_wave_samples.o"(.rodata)
         "*/games/tbs/sound/music_player_table.o"(.rodata)
+        /* The music player count: MPlayTable's rows, 12 bytes each. */
+        NumMusicPlayers = ABSOLUTE((. - MPlayTable) / 12);
         "*/games/tbs/sound/song_table.o"(.rodata)
         "*/games/tbs/sound/direct_sound_samples.o"(.rodata)
         "*/games/tbs/sound/songs/mus_village_theme.o"(.rodata)

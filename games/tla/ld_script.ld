@@ -71,8 +71,7 @@ OUTPUT_ARCH(arm)
 ENTRY(syEntry)
 /* The ropes call syAtan as returning a halfword, under this name. */
 syTrigAtanHalfword = syAtan;
-/* The music player count (MPlayTable's rows) and the mixer's line limit. */
-NumMusicPlayers = 8;
+/* The mixer's line limit, 0 for none. */
 MaxLines = 0;
 DecompressMoveToFrontLzCommandsCodeSize = syDecompressMoveToFrontLZCommandsEnd - syDecompressMoveToFrontLZCommandsCode;
 mnScanlineWindowBuildSpansCodeSize = mnTileDecompress4bppCode - mnScanlineWindowBuildSpansCode;
@@ -368,6 +367,8 @@ SECTIONS
         "*/games/tla/sound/voice_groups.o"(.rodata)
         "*/games/tla/sound/programmable_wave_samples.o"(.rodata)
         "*/games/tla/sound/music_player_table.o"(.rodata)
+        /* The music player count: MPlayTable's rows, 12 bytes each. */
+        NumMusicPlayers = ABSOLUTE((. - MPlayTable) / 12);
         "*/games/tla/sound/song_table.o"(.rodata)
         "*/games/tla/sound/direct_sound_samples.o"(.rodata)
         "*/games/tla/sound/songs/mus_silence.o"(.rodata)

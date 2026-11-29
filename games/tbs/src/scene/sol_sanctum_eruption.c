@@ -4,17 +4,14 @@
 //
 // The scene is one script, with no cues of its own. scInit plays it on arrival at
 // SOL_SANCTUM_ERUPTION_FROM_SOL_SANCTUM_ELEMENTAL_STAR_ROOM, in two parts:
-// - scSolSanctumEruptionPlayHostageScript: the chamber quakes, and the Wise
-// One  appears and stills it. Saturos's group leaves with Jenna and Kraden,
-// rising out of the chamber one by one. Jenna leaves the party.
-// - scSolSanctumEruptionPlayWiseOneRescue: the Wise One has Isaac keep the Mars
-//   Star, then sends Isaac and Garet away in a white flash. It sets
-//   FLAG_SOL_SANCTUM_ERUPTED, which every room of Sol Sanctum tests from
-// then on, and FLAG_SOL_SANCTUM_STAR_ROOM_COLLAPSED. Then it takes
-// SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS to the Luna and Sol rooms
-// (SceneIdSolSanctumLunaSolRooms).
-//
-// The effects are the script's own.
+// - scSolSanctumEruptionPlayHostageScript: the chamber quakes, and the Wise One appears and stills
+//   it. Saturos's group leaves with Jenna and Kraden, rising out of the chamber one by one. Jenna
+//   leaves the party.
+// - scSolSanctumEruptionPlayWiseOneRescue: the Wise One has Isaac keep the Mars Star, then sends
+//   Isaac and Garet away in a white flash. It sets FLAG_SOL_SANCTUM_ERUPTED, which every room of
+//   Sol Sanctum tests from then on, and FLAG_SOL_SANCTUM_STAR_ROOM_COLLAPSED. Then it takes
+//   SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS to the Luna and Sol rooms
+//   (SceneIdSolSanctumLunaSolRooms).
 //
 // Sixteen blue crystals are thrown out in a ring (scSolSanctumEruptionThrowEruptionRing). They
 // become embers launched from a pool at a varying rate. Two events do that,
@@ -60,12 +57,12 @@ enum
 
 // Unused: eight bytes before the embers' states that nothing reads.
 Uint8                  SolSanctumEruptionUnusedBeforeEmberState[8] BSS_DATA;
-// Each ember's state, and the shake an ember's landing starts: ten times its pixels, three less
-// each tick.
+// Each ember's state (EMBER_FREE and on).
 Sint32                 EmberState[EMBER_COUNT] BSS_DATA;
-Sint32 EmberTimer      BSS_DATA;
-// Unused: twelve bytes after the ember timer that nothing reads.
-Uint8                  SolSanctumEruptionUnusedAfterEmberTimer[12] BSS_DATA;
+// The shake the last ember's launch set going, in tenths of a pixel, three less each tick.
+Sint32 EmberShake      BSS_DATA;
+// Unused: twelve bytes after the ember shake that nothing reads.
+Uint8                  SolSanctumEruptionUnusedAfterEmberShake[12] BSS_DATA;
 // The elemental lights the chamber throws out: each one's actor, and its age in ticks, 0 for none.
 ACTOR                 *RisingLights[RISING_LIGHT_COUNT] BSS_DATA;
 // Unused: eight bytes after the lights' actors that nothing reads.
@@ -227,7 +224,8 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     sparkles = WeatherStateWork;
     fdScriptStart();
     sparkles->stopped = 0;
-    // Reopen the chamber during the first quake and stage the two groups.
+    // The view opens on Isaac and Garet by the Mars statue as the first quake strikes, Saturos's
+    // group still on the middle platform.
     sySoundPlay(SE_RUMBLE);
     fdMapGridSetShake(1, 1, 1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 232, 156);
@@ -664,7 +662,8 @@ static Sint32 scSolSanctumEruptionAlignEmberToHeading(ACTOR *actor)
     return 1;
 }
 
-// Launches sixteen crystals outward, then resets their actors for ember emission.
+// Sixteen blue crystals burst out of the Mars statue in a ring and fly 256 pixels outward; their
+// actors are then put away, to be thrown again as embers.
 static void scSolSanctumEruptionThrowEruptionRing(void)
 {
     ACTOR *actor;
@@ -723,13 +722,13 @@ static void scSolSanctumEruptionThrowEruptionRing(void)
     }
 }
 
-// Resets the sixteen ember slots and their emission timers.
+// Frees all sixteen embers and starts them at one every 64 ticks, for 120 ticks.
 static void scSolSanctumEruptionResetEmberEmission(void)
 {
     Uint32 emberIndex;
 
     EmberMask       = EMBER_EVERY(64);
-    EmberTimer      = 0;
+    EmberShake      = 0;
     EmberLevel      = 0;
     EmberLevelTimer = 120;
     for (emberIndex = 0; emberIndex < EMBER_COUNT; emberIndex++)
@@ -738,7 +737,9 @@ static void scSolSanctumEruptionResetEmberEmission(void)
     }
 }
 
-// Retires landed embers and launches new ones, shaking the map.
+// An event: each ember flies in from far across the room to land near the Wise One, shatters, and
+// is put away; a new one is thrown in whenever the tick count allows (EmberMask), each launch
+// shaking the room for a moment.
 static void scSolSanctumEruptionStepEmbers(void)
 {
     WEATHER_STATE *sparkles;
@@ -751,7 +752,7 @@ static void scSolSanctumEruptionStepEmbers(void)
     FIXED          z;
 
     sparkles    = WeatherStateWork;
-    shakePixels = (Uint32)EmberTimer / 10;
+    shakePixels = (Uint32)EmberShake / 10;
     if (shakePixels != 0)
     {
         sparkles->stopped = 0;
@@ -762,8 +763,8 @@ static void scSolSanctumEruptionStepEmbers(void)
         sparkles->stopped = 1;
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     }
-    if (EmberTimer != 0)
-        EmberTimer -= 3;
+    if (EmberShake != 0)
+        EmberShake -= 3;
 
     for (emberIndex = 0; emberIndex < EMBER_COUNT; emberIndex++)
     {
@@ -825,13 +826,15 @@ static void scSolSanctumEruptionStepEmbers(void)
             z = syMulFX(sySin((Uint16)angle), toFIXED(syRandomNext() & 63) + toFIXED(8));
             syFieldActorSetMoveTargetFX(ember, x + toFIXED(325), 0, z + toFIXED(286));
             fdActorSetSpriteColor(ember, SPRITE_COLOR_NORMAL);
-            EmberTimer = 30;
+            EmberShake = 30;
             return;
         }
     }
 }
 
-// Varies the ember emission interval and its duration.
+// An event: every so often the embers change pace, from one every 4 ticks for a short burst to one
+// every 128 ticks for a long lull, the level falling by one each time until it is drawn again at
+// random.
 static void scSolSanctumEruptionUpdateEmberFrequency(void)
 {
     Uint32 emissionLevel;
@@ -871,7 +874,7 @@ static void scSolSanctumEruptionUpdateEmberFrequency(void)
     }
 }
 
-// Ends the Wise One's palette animation and clears its attached effect.
+// The Wise One lifts its eye again and stops glowing.
 static inline void scSolSanctumEruptionStopWiseOnePalette(void)
 {
     fdActorSetAnimationAndWait(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_RAISE_EYE);
@@ -1014,7 +1017,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     // Garet: "You don't think they'll hurt Jenna and Kraden, do you?" Either way, he trusts Felix
-    // to look after them. "You don't think they'll hurt Jenna and Kraden, do you?"
+    // to look after them.
     fdScriptOpenMessage(ACTOR_GARET, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -1567,49 +1570,41 @@ static void scSolSanctumEruptionPlaceBeforeStar(Sint32 actorId)
 }
 
 // Draws the patch of floor that breaks up first, by the Wise One, broken or whole. The patch is on
-// map layer 2, whose metatiles start at the map's (56, 0): its metatiles (7, 7) to (8, 9), under
-// where the Wise One floats. Broken takes the metatiles layer 1 keeps at the same place (from the
-// map's (0, 40)); whole takes layer 2's own spare metatiles.
+// the overhead layer, whose metatiles start at the map's (56, 0): its metatiles (7, 7) to (8, 9),
+// under where the Wise One floats. Broken takes the metatiles the middle layer keeps at the same
+// place (from the map's (0, 40)); whole takes the overhead layer's own spare metatiles.
 static void scSolSanctumEruptionDrawFirstCollapseTiles(Sint32 broken)
 {
     if (broken != 0)
     {
-        Sint32 metatileSize;
-        metatileSize = 1;
-        fdMapGridCopyMetatilesTo(8, 47, 64, 7, metatileSize, metatileSize);
-        fdMapGridCopyMetatilesTo(7, 48, 63, 8, 2, metatileSize);
-        fdMapGridCopyMetatilesTo(7, 49, 63, 9, 2, metatileSize);
+        fdMapGridCopyMetatilesTo(8, 47, 64, 7, 1, 1);
+        fdMapGridCopyMetatilesTo(7, 48, 63, 8, 2, 1);
+        fdMapGridCopyMetatilesTo(7, 49, 63, 9, 2, 1);
     }
     else
     {
-        Sint32 metatileSize;
-        metatileSize = 1;
-        fdMapGridCopyMetatilesTo(56, 0, 64, 7, metatileSize, metatileSize);
-        fdMapGridCopyMetatilesTo(56, 0, 63, 8, metatileSize, metatileSize);
-        fdMapGridCopyMetatilesTo(56, 0, 63, 9, 2, metatileSize);
-        fdMapGridCopyMetatilesTo(58, 25, 64, 8, metatileSize, metatileSize);
+        fdMapGridCopyMetatilesTo(56, 0, 64, 7, 1, 1);
+        fdMapGridCopyMetatilesTo(56, 0, 63, 8, 1, 1);
+        fdMapGridCopyMetatilesTo(56, 0, 63, 9, 2, 1);
+        fdMapGridCopyMetatilesTo(58, 25, 64, 8, 1, 1);
     }
     fdMapGridCenterOnFollowedPoint();
 }
 
-// Draws the patch of floor that breaks up second, broken or whole: layer 2's metatiles (9, 5) to
-// (11, 7), north east of the first patch, again from layer 1's metatiles at the same place or from
-// layer 2's spare metatiles.
+// Draws the patch of floor that breaks up second, broken or whole: the overhead layer's metatiles
+// (9, 5) to (11, 7), north east of the first patch, again from the middle layer's metatiles at the
+// same place or from the overhead layer's spare metatiles.
 static void scSolSanctumEruptionDrawSecondCollapseTiles(Sint32 broken)
 {
     if (broken != 0)
     {
-        Sint32 patchSize;
-        patchSize = 2;
-        fdMapGridCopyMetatilesTo(9, 45, 65, 5, patchSize, patchSize);
-        fdMapGridCopyMetatilesTo(11, 46, 67, 6, 1, patchSize);
+        fdMapGridCopyMetatilesTo(9, 45, 65, 5, 2, 2);
+        fdMapGridCopyMetatilesTo(11, 46, 67, 6, 1, 2);
     }
     else
     {
-        Sint32 patchSize;
-        patchSize = 2;
-        fdMapGridCopyMetatilesTo(89, 2, 65, 5, patchSize, patchSize);
-        fdMapGridCopyMetatilesTo(102, 32, 67, 6, 1, patchSize);
+        fdMapGridCopyMetatilesTo(89, 2, 65, 5, 2, 2);
+        fdMapGridCopyMetatilesTo(102, 32, 67, 6, 1, 2);
     }
     fdMapGridCenterOnFollowedPoint();
 }
@@ -1970,7 +1965,8 @@ Sint32 SolSanctumEruptionUnusedRiseAndGrowScript[] = {
 };
 
 // clang-format off
-// Where each of the ten elemental lights springs from: its x from its chamber's, and its height, in 16.16 pixels.
+// Where each of the ten elemental lights springs from: its x from its corner's, and its height, in
+// 16.16 fixed-point pixels.
 Sint32 EruptionRisingLightOrigins[] = {
     -toFIXED(6), 0,
     toFIXED(10), toFIXED(10),

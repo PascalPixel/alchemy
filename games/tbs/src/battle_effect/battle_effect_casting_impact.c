@@ -637,8 +637,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
         }
 
-        // Unused: the last test, for impact mode 100, which this game never dispatches; The Lost
-        // Age's twin lists mode 100 in the same test.
+        // Unused: the last test, for impact mode 100, as in the Djinni's switch above.
         if ((mode >= CASTING_IMPACT_FLINT && mode <= CASTING_IMPACT_SQUALL)
             || mode == CASTING_IMPACT_BARRAGE || mode == CASTING_IMPACT_CYCLONE_SLASH
             || mode == CASTING_IMPACT_STUN_VOLTAGE || mode == CASTING_IMPACT_FORCIBLE_ARM
@@ -1532,8 +1531,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             if (tick == 6)
             {
-                // Unused: the last test, for impact mode 100, which this game never dispatches; The
-                // Lost Age's twin lists mode 100 in the same test.
+                // Unused: the last test, for impact mode 100, as in the duration's.
                 if (mode == CASTING_IMPACT_FLINT || mode == CASTING_IMPACT_SCORCH
                     || mode == CASTING_IMPACT_SAP || mode == CASTING_IMPACT_LIFE_NOURISH
                     || mode == CASTING_IMPACT_LIFE_LEECH || mode == CASTING_IMPACT_PSY_LEECH

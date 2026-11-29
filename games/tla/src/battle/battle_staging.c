@@ -177,8 +177,10 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION_RECORD *request, Sint32 delay)
             case STAGING_MESSAGES    : btStagingRunMessages(&battle->plan, 0); break;
             case STAGING_ATTACK      : btStagingRunAttack(&battle->plan, 0); break;
             case STAGING_BEAST_ATTACK: btStagingRunAttack(&battle->plan, 2); break;
-            case STAGING_SUMMON      : btStagingRunFullScreen(&battle->plan, STAGING_HIDE_ACTOR); break;
-            case STAGING_FULL_SCREEN : btStagingRunFullScreen(&battle->plan, 0); break;
+            case STAGING_SUMMON:
+                btStagingRunFullScreen(&battle->plan, STAGING_HIDE_ACTOR);
+                break;
+            case STAGING_FULL_SCREEN: btStagingRunFullScreen(&battle->plan, 0); break;
             case STAGING_DAEDALUS:
                 btStagingRunFullScreen(&battle->plan, STAGING_HIDE_ACTOR | STAGING_NO_CAST);
                 break;

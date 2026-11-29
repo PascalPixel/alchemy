@@ -10,7 +10,8 @@
 
 // clang-format off
 
-// A heading for each value of the right, left, up and down bits of the +Control Pad, in eight ways (fdInputGetDpadAngleEightWay); the same as The Broken Seal's WorldMapCursorDirectionAngles.
+// A heading for each value of the right, left, up and down bits of the +Control Pad, in eight ways
+// (fdInputGetDpadAngleEightWay); the same as The Broken Seal's WorldMapCursorDirectionAngles.
 const Uint16 InputDpadAnglesEightWay[16] = {
     DPAD_ANGLE_NONE, FACING_EAST,      FACING_WEST,      DPAD_ANGLE_NONE,
     FACING_NORTH,    FACING_NORTHEAST, FACING_NORTHWEST, FACING_NORTH,
@@ -18,7 +19,9 @@ const Uint16 InputDpadAnglesEightWay[16] = {
     DPAD_ANGLE_NONE, FACING_EAST,      FACING_WEST,      DPAD_ANGLE_NONE,
 };
 
-// Move's hand animation by the quarter turns from its side of the target to the push (fdPsynergySteerPushedTarget): pulling the target toward its side, it grips; pushing it away, it shows its palm; pushing it across, it is open; The Broken Seal's FieldEffectQuadrantModes.
+// Move's hand animation by the quarter turns from its side of the target to the push
+// (fdPsynergySteerPushedTarget): pulling the target toward its side, it grips; pushing it away, it
+// shows its palm; pushing it across, it is open; The Broken Seal's FieldEffectQuadrantModes.
 const Uint8 MoveHandPushPoses[4] = {
     MOVE_HAND_ANIMATION_GRIP,
     MOVE_HAND_ANIMATION_OPEN,
@@ -85,7 +88,8 @@ const Sint32 ArrowWobbleFades[4] = {
     toFIXED(3) / 16,
 };
 
-// The 21 {x, z} metatile offsets within two metatiles of a whirlwind's owner, the corners left out, that fdPsynergyGatherNearbyMetatiles looks at.
+// The 21 {x, z} metatile offsets within two metatiles of a whirlwind's owner, the corners left out,
+// that fdPsynergyGatherNearbyMetatiles looks at.
 const Sint8 FieldPsynergyNearbyMetatileOffsets[42] = {
             -1, -2,  0, -2,  1, -2,
     -2, -1, -1, -1,  0, -1,  1, -1,  2, -1,

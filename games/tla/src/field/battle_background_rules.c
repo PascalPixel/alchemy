@@ -10,7 +10,8 @@
 
 // clang-format off
 
-// The battle background by scene (fdBattleBackgroundSelectForMap): a scene takes the last backdrop listed before it, and one not listed the last backdrop of all; 0 ends the table.
+// The battle background by scene (fdBattleBackgroundSelectForMap): a scene takes the last backdrop
+// listed before it, and one not listed the last backdrop of all; 0 ends the table.
 const Sint32 SceneBattleBackgroundRules[] = {
     BATTLE_BACKGROUND(RESOURCE_DENSE_FOREST_BACKDROP),
         SCENE_VENUS_LIGHTHOUSE_ENTRANCE,

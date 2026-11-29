@@ -136,7 +136,8 @@ typedef enum CASTING_IMPACT
 // raised sword, a few pixels at the right edge, under the low swordsman's feet.
 #define ASURA_LOW_DRAW_HEIGHT                                                                      \
     WHEN(FIX_ASURA_SWORD_LOW_DRAW_HEIGHT, ASURA_SHEET_LOW_HEIGHT, ASURA_SHEET_SWUNG_HEIGHT)
-#define ASURA_SHEET_CRESCENT                    (ASURA_SHEET_SWUNG + PICTURE_BYTES(ASURA_SHEET_SWUNG))
+#define ASURA_SHEET_CRESCENT                                                                       \
+    (ASURA_SHEET_SWUNG + PICTURE_BYTES(ASURA_SHEET_SWUNG))
 
 // RedCrescentSheetB, Asura's crescent fading in four pictures the width of the canvas.
 #define ASURA_CRESCENT_FADE_A_HEIGHT            91
@@ -144,8 +145,10 @@ typedef enum CASTING_IMPACT
 #define ASURA_CRESCENT_FADE_C_HEIGHT            29
 #define ASURA_CRESCENT_FADE_D_HEIGHT            26
 #define ASURA_CRESCENT_FADE_B                   (CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT)
-#define ASURA_CRESCENT_FADE_C                   (ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT)
-#define ASURA_CRESCENT_FADE_D                   (ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT)
+#define ASURA_CRESCENT_FADE_C                                                                      \
+    (ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT)
+#define ASURA_CRESCENT_FADE_D                                                                      \
+    (ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT)
 
 // Terra Strike's rock spire at its tallest.
 #define ROCK_SPIRE_WIDTH                        32

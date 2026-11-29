@@ -215,7 +215,8 @@ void mnNameEntryDrawName(Sint32 window, Uint8 *name)
 #define NAME_FINISH_WIDTH BY_LANGUAGE(3, 3, 4, 3, 3, 4)
 
 // A dakuten or handakuten, which joins the kana before it and is no letter of its own.
-#define IS_KANA_MARK(c)   ((Uint8)((c) - TEXT_MARK_VOICED) <= TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
+#define IS_KANA_MARK(c)                                                                            \
+    ((Uint8)((c) - TEXT_MARK_VOICED) <= TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
 
 #if LANGUAGE == LANGUAGE_JAPANESE
 // The Japanese keyboard's second page of letters, which Select turns to.

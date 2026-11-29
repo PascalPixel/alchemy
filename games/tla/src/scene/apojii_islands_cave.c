@@ -70,7 +70,8 @@ Sint32 scPrepareMap(void)
 }
 
 // clang-format off
-// The weeds' script: each clump stands still three pixels up, on ground four pixels up, drawn half as tall again.
+// The weeds' script: each clump stands still three pixels up, on ground four pixels up, drawn half
+// as tall again.
 Uint32 ApojiiIslandsCaveWeedsScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_SET(SW_GROUND, toFIXED(4)),

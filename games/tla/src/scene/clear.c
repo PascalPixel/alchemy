@@ -2080,7 +2080,8 @@ Uint16 scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p)
 }
 
 // clang-format off
-// The first secret code, as The Broken Seal's, ended by 0: Select three times. With it a new game names Jenna, Sheba and Piers as well as Felix (scInit).
+// The first secret code, as The Broken Seal's, ended by 0: Select three times. With it a new game
+// names Jenna, Sheba and Piers as well as Felix (scInit).
 Uint16 ClearButtonCode[] = {
     KEY_SELECT, KEY_SELECT, KEY_SELECT, 0,
 };
@@ -2096,13 +2097,15 @@ Uint16 ClearExtraButtonCode[] = {
 #endif
 };
 
-// The grid cursor's bobbing offsets in pixels, which scClearEnterPassword adds to its x at step (FrameCount >> 1) & 7 and to its y five steps on, so that it circles.
+// The grid cursor's bobbing offsets in pixels, which scClearEnterPassword adds to its x at step
+// (FrameCount >> 1) & 7 and to its y five steps on, so that it circles.
 Sint8 ClearCursorBob[] = {
     0, 1, 2, 3, 3, 2, 1, 0,
 };
 
 #if (LANGUAGE != LANGUAGE_JAPANESE)
-// The password grid's four rows of symbols as DRAW_KEYS writes them, five to a group (the Japanese grid is kana, MsgFieldPasswordKana).
+// The password grid's four rows of symbols as DRAW_KEYS writes them, five to a group (the Japanese
+// grid is kana, MsgFieldPasswordKana).
 Uint8 ClearFirstPasswordRow[] = "ABCDE FGHJK LMNPQ R";
 Uint8 ClearSecondPasswordRow[] = "STUVW XYZ23 45678 9";
 Uint8 ClearThirdPasswordRow[] = "abcde fghij kmnpq r";

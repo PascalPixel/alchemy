@@ -297,7 +297,8 @@ void fdActorSetHorizontalPosWithTerrain(Uint32 actorId, FIXED x, FIXED z)
 }
 
 // clang-format off
-// As fdActorSetHorizontalPosWithTerrain, and turns the actor to angle. Written in the old style: the angle arrives as a word and is taken as a halfword.
+// As fdActorSetHorizontalPosWithTerrain, and turns the actor to angle. Written in the old style:
+// the angle arrives as a word and is taken as a halfword.
 void fdActorSetHorizontalPosAndAngleWithTerrain(actorId, x, z, angle)
   Sint32 actorId;
   Sint32 x;

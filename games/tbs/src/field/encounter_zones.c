@@ -105,7 +105,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     },
     // ENCOUNTER_ZONE_SCRIPTED_VALE_VAULT
     {
-        // By slot, 0: Vermin; 1: Bat; 2: Wild Mushroom; 3: Vermin and Bat; 4: Mystery Woman and Mystery Man; 5: Bandit and Thief; 6: Zombie.
+        // By slot, 0: Vermin; 1: Bat; 2: Wild Mushroom; 3: Vermin and Bat; 4: Mystery Woman and
+        // Mystery Man; 5: Bandit and Thief; 6: Zombie.
         .formations = {1, 2, 3, 4, 5, 29, 28},
         .weights = {10, 10, 10, 10, 10, 10, 1},
     },
@@ -253,7 +254,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {86, 87, 88, 89, 90},
         .weights = {2, 2, 4, 4, 4},
     },
-    // Mercury Lighthouse: SceneIdMercuryLighthouseEntrance entrances 7 to 12 and 16 to 20, SceneIdMercuryLighthouseLower entrances 1 to 3
+    // Mercury Lighthouse: SceneIdMercuryLighthouseEntrance entrances 7 to 12 and 16 to 20,
+    // SceneIdMercuryLighthouseLower entrances 1 to 3
     {
         .rate = 40,
         .level = 9,
@@ -261,7 +263,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {92, 93, 94, 95, 96, 97, 98, 99},
         .weights = {4, 4, 4, 2, 2, 2, 2, 2},
     },
-    // Mercury Lighthouse: SceneIdMercuryLighthouseLower entrances 5 to 8 and 11, SceneIdMercuryLighthouseMiddle entrances 3 and 4
+    // Mercury Lighthouse: SceneIdMercuryLighthouseLower entrances 5 to 8 and 11,
+    // SceneIdMercuryLighthouseMiddle entrances 3 and 4
     {
         .rate = 40,
         .level = 9,
@@ -269,7 +272,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {92, 93, 94, 95, 96, 97, 98, 99},
         .weights = {2, 2, 2, 4, 4, 2, 2, 2},
     },
-    // Mercury Lighthouse: SceneIdMercuryLighthouseUpper entrances 1 to 3, SceneIdMercuryLighthouseMiddle entrances 5, 6 and 10
+    // Mercury Lighthouse: SceneIdMercuryLighthouseUpper entrances 1 to 3,
+    // SceneIdMercuryLighthouseMiddle entrances 5, 6 and 10
     {
         .rate = 40,
         .level = 10,
@@ -277,7 +281,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {97, 98, 99, 100, 101, 102, 103, 104},
         .weights = {2, 2, 2, 4, 4, 4, 2, 2},
     },
-    // Mercury Lighthouse: SceneIdMercuryLighthouseExterior entrances 1 and 2, SceneIdMercuryLighthouseUpper entrances 12 and 13
+    // Mercury Lighthouse: SceneIdMercuryLighthouseExterior entrances 1 and 2,
+    // SceneIdMercuryLighthouseUpper entrances 12 and 13
     {
         .rate = 40,
         .level = 11,
@@ -385,7 +390,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {141, 142, 143, 144, 145, 146},
         .weights = {1, 1, 2, 1, 2, 2},
     },
-    // Altin Peak: SceneIdAltinPeakRailTunnel, SceneIdAltinPeakSecondWaterBeast, SceneIdAltinPeakSouthEntrance
+    // Altin Peak: SceneIdAltinPeakRailTunnel, SceneIdAltinPeakSecondWaterBeast,
+    // SceneIdAltinPeakSouthEntrance
     {
         .rate = 45,
         .level = 12,
@@ -405,7 +411,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {148, 149, 150, 151, 152, 153, 154, 155},
         .weights = {1, 1, 2, 4, 3, 4, 2, 2},
     },
-    // Altin Peak: SceneIdAltinPeakSpritz, SceneIdAltinPeakJunction, SceneIdAltinPeakFallingRocks entrances 1 and 2, SceneIdAltinPeakWestExit
+    // Altin Peak: SceneIdAltinPeakSpritz, SceneIdAltinPeakJunction, SceneIdAltinPeakFallingRocks
+    // entrances 1 and 2, SceneIdAltinPeakWestExit
     {
         .rate = 42,
         .level = 13,
@@ -441,7 +448,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     },
     // ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN
     {
-        // By slot, 0: Ape; 1: Killer Ape; 2: Living Statue; 3: Hydros Statue; 4: Ant Lion; 5: Manticore.
+        // By slot, 0: Ape; 1: Killer Ape; 2: Living Statue; 3: Hydros Statue; 4: Ant Lion; 5:
+        // Manticore.
         .formations = {138, 139, 157, 158, 169, 170},
         .weights = {10, 10, 10, 10, 10, 10},
     },
@@ -516,7 +524,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     // ENCOUNTER_ZONE_TOLBI_SHIP
     {
         .level = 17,
-        // By slot, 0: Man o' War; 1: Lizard Fighter and Rabid Bat; 2: Virago and Man o' War; 3: Kraken.
+        // By slot, 0: Man o' War; 1: Lizard Fighter and Rabid Bat; 2: Virago and Man o' War; 3:
+        // Kraken.
         .formations = {210, 211, 212, 213},
         .weights = {10, 10, 10, 10},
     },
@@ -549,7 +558,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 40,
         .level = 17,
-        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and Dread Hound.
+        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and
+        // Dread Hound.
         .formations = {229, 230, 231, 232, 233, 234, 235, 236},
         .weights = {6, 6, 4, 4, 4, 2, 1, 1},
     },
@@ -557,7 +567,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 40,
         .level = 17,
-        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and Dread Hound.
+        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and
+        // Dread Hound.
         .formations = {229, 230, 231, 232, 233, 234, 235, 236},
         .weights = {4, 4, 6, 6, 4, 4, 2, 1},
     },
@@ -565,7 +576,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 40,
         .level = 18,
-        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and Dread Hound.
+        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and
+        // Dread Hound.
         .formations = {229, 230, 231, 232, 233, 234, 235, 236},
         .weights = {3, 3, 4, 6, 6, 4, 2, 1},
     },
@@ -573,7 +585,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 40,
         .level = 18,
-        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and Dread Hound.
+        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and
+        // Dread Hound.
         .formations = {229, 230, 231, 232, 233, 234, 235, 236},
         .weights = {2, 2, 4, 4, 6, 5, 5, 3},
     },
@@ -581,7 +594,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 40,
         .level = 18,
-        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and Dread Hound.
+        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and
+        // Dread Hound.
         .formations = {229, 230, 231, 232, 233, 234, 235, 236},
         .weights = {2, 2, 3, 3, 4, 6, 6, 4},
     },
@@ -589,7 +603,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 40,
         .level = 18,
-        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and Dread Hound.
+        // Armored Rat, Foul Dirge, Mad Mole, Worm, Gnome Mage, Wight, Golem, Clay Gargoyle and
+        // Dread Hound.
         .formations = {229, 230, 231, 232, 233, 234, 235, 236},
         .weights = {1, 1, 1, 2, 2, 4, 6, 6},
     },
@@ -676,7 +691,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 40,
         .level = 22,
-        // Acid Maggot, Kobold, Roach, Vile Dirge, Brutal Troll, Magicore, Harridan, Orc Captain and Stone Soldier.
+        // Acid Maggot, Kobold, Roach, Vile Dirge, Brutal Troll, Magicore, Harridan, Orc Captain and
+        // Stone Soldier.
         .formations = {277, 278, 279, 280, 281, 282, 284, 285},
         .weights = {4, 4, 4, 5, 3, 4, 2, 2},
     },
@@ -684,14 +700,16 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 40,
         .level = 22,
-        // Acid Maggot, Kobold, Roach, Vile Dirge, Brutal Troll, Magicore, Harridan, Orc Captain and Stone Soldier.
+        // Acid Maggot, Kobold, Roach, Vile Dirge, Brutal Troll, Magicore, Harridan, Orc Captain and
+        // Stone Soldier.
         .formations = {277, 278, 279, 280, 281, 282, 284, 285},
         .weights = {2, 2, 2, 4, 3, 4, 4, 4},
     },
     // ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS
     {
         .level = 17,
-        // By slot, 0: Lizard King, Harridan and Stone Soldier; 1: Chimera; 2: Earth Lizard; 3: Poison Toad and Thunder Lizard; 4: Cerebus; 5: Deadbeard.
+        // By slot, 0: Lizard King, Harridan and Stone Soldier; 1: Chimera; 2: Earth Lizard; 3:
+        // Poison Toad and Thunder Lizard; 4: Cerebus; 5: Deadbeard.
         .formations = {296, 297, 298, 300, 301, 302},
         .weights = {10, 10, 10, 10, 10, 10},
     },
@@ -751,7 +769,9 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {319, 320, 321, 322, 323},
         .weights = {4, 4, 4, 4, 4},
     },
-    // Babi Lighthouse Entry and Babi Lighthouse: SceneIdBabiLighthouseEntry, SceneIdBabiLighthouseLuff, SceneIdBabiLighthouseStoneDoor, SceneIdTunnelRuinsLadyStatues entrances 1 to 3
+    // Babi Lighthouse Entry and Babi Lighthouse: SceneIdBabiLighthouseEntry,
+    // SceneIdBabiLighthouseLuff, SceneIdBabiLighthouseStoneDoor, SceneIdTunnelRuinsLadyStatues
+    // entrances 1 to 3
     {
         .rate = 35,
         .level = 25,
@@ -761,7 +781,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {328, 329, 330, 331, 332, 333, 334, 335},
         .weights = {6, 6, 6, 4, 4, 4, 2, 2},
     },
-    // Tunnel Ruins: SceneIdTunnelRuinsGreatStatue entrances 1, 2, 5 to 7 and 14 to 18, SceneIdTunnelRuinsLadyStatues entrances 8 to 11
+    // Tunnel Ruins: SceneIdTunnelRuinsGreatStatue entrances 1, 2, 5 to 7 and 14 to 18,
+    // SceneIdTunnelRuinsLadyStatues entrances 8 to 11
     {
         .rate = 35,
         .level = 25,
@@ -791,7 +812,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {337, 338, 339, 340, 341, 342, 343, 344},
         .weights = {4, 4, 3, 3, 3, 3, 2, 2},
     },
-    // Venus Lighthouse: SceneIdVenusLighthouseFirstFloor entrances 19 and 20, SceneIdVenusLighthouseSecondFloor
+    // Venus Lighthouse: SceneIdVenusLighthouseFirstFloor entrances 19 and 20,
+    // SceneIdVenusLighthouseSecondFloor
     {
         .rate = 32,
         .level = 28,
@@ -823,7 +845,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     },
     // ENCOUNTER_ZONE_SCRIPTED
     {
-        // By slot, 0: Fusion Dragon; 1: Menardi and Saturos; 2: Brigand; 3: Brigand; 4: Toadonpa; 5: Tornado Lizard; 6: Storm Lizard; 7: Tempest Lizard.
+        // By slot, 0: Fusion Dragon; 1: Menardi and Saturos; 2: Brigand; 3: Brigand; 4: Toadonpa;
+        // 5: Tornado Lizard; 6: Storm Lizard; 7: Tempest Lizard.
         .formations = {347, 346, 264, 265, 266, 287, 288, 289},
         .weights = {10, 10, 30, 10, 10, 80, 10, 10},
     },
@@ -843,7 +866,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     },
     // ENCOUNTER_ZONE_MERCURY_DJINN
     {
-        // By slot, 0: Mercury Djinni; 1: Mercury Djinni; 2: Mercury Djinni; 3: Mercury Djinni; 4: Mercury Djinni; 5: Mercury Djinni; 6: Mercury Djinni.
+        // By slot, 0: Mercury Djinni; 1: Mercury Djinni; 2: Mercury Djinni; 3: Mercury Djinni; 4:
+        // Mercury Djinni; 5: Mercury Djinni; 6: Mercury Djinni.
         .formations = {365, 365, 365, 366, 367, 367, 368},
         .weights = {10, 10, 10, 10, 10, 10, 10},
     },
@@ -857,7 +881,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     },
     // ENCOUNTER_ZONE_JUPITER_DJINN
     {
-        // By slot, 0: Jupiter Djinni; 1: Jupiter Djinni; 2: Jupiter Djinni; 3: Jupiter Djinni; 4: Jupiter Djinni; 5: Jupiter Djinni; 6: Jupiter Djinni.
+        // By slot, 0: Jupiter Djinni; 1: Jupiter Djinni; 2: Jupiter Djinni; 3: Jupiter Djinni; 4:
+        // Jupiter Djinni; 5: Jupiter Djinni; 6: Jupiter Djinni.
         .formations = {376, 376, 377, 377, 377, 378, 379},
         .weights = {10, 10, 10, 10, 10, 10, 10},
     },

@@ -198,11 +198,15 @@ typedef enum LINK_TALLY
 // clang-format off
 // The words the Battle Arena publishes in its link payload, by slot.
 //
-// The opponent compares them with its own (scBattleArenaPeerSlotMatches), by BATTLE_ARENA_SLOT. The signature is in the first column (BattleArenaSlotColumns), the states in the second.
+// The opponent compares them with its own (scBattleArenaPeerSlotMatches), by BATTLE_ARENA_SLOT. The
+// signature is in the first column (BattleArenaSlotColumns), the states in the second.
 //
-// In English and French BATTLE_ARENA_SLOT_ALONE equals the signature and changes nothing. Elsewhere it is the signature's letters reversed.
+// In English and French BATTLE_ARENA_SLOT_ALONE equals the signature and changes nothing. Elsewhere
+// it is the signature's letters reversed.
 //
-// So while a console publishes it (no opponent answered, or a monster series runs) an opponent's signature test fails, and the attendant does not offer that console as an opponent. Each return to linking writes the signature back.
+// So while a console publishes it (no opponent answered, or a monster series runs) an opponent's
+// signature test fails, and the attendant does not offer that console as an opponent. Each return
+// to linking writes the signature back.
 const Sint32 BattleArenaSlotValues[] = {
 #if LANGUAGE == LANGUAGE_GERMAN
     PEER_TAG('C', 'S', 'G', 'G'), PEER_TAG('3', '0', '1', '2'),
@@ -1848,18 +1852,25 @@ Sint32 scInit(void)
 }
 
 // clang-format off
-// The payload word each slot of BattleArenaSlotValues goes in. 0 is the signature and 1 the state. The last two entries have no slot.
+// The payload word each slot of BattleArenaSlotValues goes in. 0 is the signature and 1 the state.
+// The last two entries have no slot.
 Uint8 BattleArenaSlotColumns[] = {
     0, 1, 1, 1, 1, 0, 0, 0,
 };
 
-// Where the party appears. BATTLE_ARENA_FROM_FILE_SCREEN is from the File Screen, and the BATTLE_ARENA_AFTER_ ones are after a battle (scBattleArenaEnterBattle).
+// Where the party appears. BATTLE_ARENA_FROM_FILE_SCREEN is from the File Screen, and the
+// BATTLE_ARENA_AFTER_ ones are after a battle (scBattleArenaEnterBattle).
 SCENE_ENTRANCE BattleArenaEntrances[] = {
-    { BATTLE_ARENA_AFTER_LINK_LOSS, CONDITION_ALWAYS, 128, 0, 164, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
-    { BATTLE_ARENA_AFTER_LINK_WIN, CONDITION_ALWAYS, 352, 0, 148, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
-    { BATTLE_ARENA_AFTER_MONSTER_WIN, CONDITION_ALWAYS, 216, 0, 200, FACING_WEST, 0, 16, 0, 416, 310, 0 },
-    { BATTLE_ARENA_AFTER_MONSTER_LOSS, CONDITION_ALWAYS, 216, 0, 200, FACING_WEST, 0, 16, 0, 416, 310, 0 },
-    { BATTLE_ARENA_FROM_FILE_SCREEN, CONDITION_ALWAYS, 216, 0, 288, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
+    { BATTLE_ARENA_AFTER_LINK_LOSS, CONDITION_ALWAYS,
+      128, 0, 164, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
+    { BATTLE_ARENA_AFTER_LINK_WIN, CONDITION_ALWAYS,
+      352, 0, 148, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
+    { BATTLE_ARENA_AFTER_MONSTER_WIN, CONDITION_ALWAYS,
+      216, 0, 200, FACING_WEST, 0, 16, 0, 416, 310, 0 },
+    { BATTLE_ARENA_AFTER_MONSTER_LOSS, CONDITION_ALWAYS,
+      216, 0, 200, FACING_WEST, 0, 16, 0, 416, 310, 0 },
+    { BATTLE_ARENA_FROM_FILE_SCREEN, CONDITION_ALWAYS,
+      216, 0, 288, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 216, 0, 208, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };

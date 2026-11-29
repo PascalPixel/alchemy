@@ -26,7 +26,8 @@ const Uint8 TerrainRoundedSquareMask[256] = {
     0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
 };
 
-// The sample fdTerrainGetSampleTableHeight reads at each position: 0, 1 or 2, split along two diagonals.
+// The sample fdTerrainGetSampleTableHeight reads at each position: 0, 1 or 2, split along two
+// diagonals.
 const Uint8 TerrainSampleIndexTable[256] = {
     1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

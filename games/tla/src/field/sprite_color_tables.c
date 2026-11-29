@@ -6,7 +6,8 @@
 #include "types.h"
 
 // clang-format off
-// The five channel swaps, in the order SPRITE_COLOR_GRB to SPRITE_COLOR_BRG name them; a sprite loaded in a colour variant, 1 to 5, takes its variant's.
+// The five channel swaps, in the order SPRITE_COLOR_GRB to SPRITE_COLOR_BRG name them; a sprite
+// loaded in a colour variant, 1 to 5, takes its variant's.
 const Uint8 SpriteColorTables[5][256] = {
     { // Red and green swapped
         0, 1, 5, 33, 4, 2, 45, 186, 8, 135, 106, 21, 50, 13, 14, 15,
@@ -100,7 +101,8 @@ const Uint8 SpriteColorTables[5][256] = {
     },
 };
 
-// Greyscale: each colour to the grey of its brightness. mnCommandIconLoad draws a command icon's top three rows of tiles through it when asked.
+// Greyscale: each colour to the grey of its brightness. mnCommandIconLoad draws a command icon's
+// top three rows of tiles through it when asked.
 const Uint8 SpriteColorGreyTable[256] = {
     0, 1, 219, 87, 14, 219, 219, 14, 219, 130, 130, 220, 217, 13, 14, 15,
     220, 87, 217, 13, 219, 220, 87, 222, 222, 219, 219, 87, 222, 222, 14, 13,
@@ -120,7 +122,9 @@ const Uint8 SpriteColorGreyTable[256] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
-// The three tints, SPRITE_COLOR_BLUE_TINT to SPRITE_COLOR_GREEN_TINT, each raising one channel to full, then the negative SPRITE_COLOR_DARK draws through, which turns light footprints dark. The bottom rows of a wading sprite (SPRITE_FLAG_SHADED) are drawn through the first, the blue.
+// The three tints, SPRITE_COLOR_BLUE_TINT to SPRITE_COLOR_GREEN_TINT, each raising one channel to
+// full, then the negative SPRITE_COLOR_DARK draws through, which turns light footprints dark. The
+// bottom rows of a wading sprite (SPRITE_FLAG_SHADED) are drawn through the first, the blue.
 const Uint8 SpriteColorTintTables[4][256] = {
     { // Blue raised to full
         0, 8, 186, 198, 15, 7, 194, 7, 8, 197, 204, 196, 183, 188, 166, 15,

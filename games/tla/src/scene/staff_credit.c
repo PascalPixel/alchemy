@@ -1112,7 +1112,8 @@ LATE_DATA Uint8 StaffCreditFlightTicks[] = {
     130, 170, 120, 126,
 };
 
-// How far the camera's pitch turns on each of a flight's last 64 ticks, read from the second entry on by stage.
+// How far the camera's pitch turns on each of a flight's last 64 ticks, read from the second entry
+// on by stage.
 LATE_DATA Uint8 StaffCreditFlightTurns[] = {
     107, 108, 64, 108, 108, 108,
 };

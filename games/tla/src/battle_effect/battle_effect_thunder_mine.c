@@ -406,7 +406,8 @@ extern const SCALE MegaeraUnitScale;
 #define MEGAERA_BILLOWS_SET_UP          32
 #define MEGAERA_BILLOWS                 24
 #define MEGAERA_BILLOW_TICKS            16
-#define MEGAERA_BILLOW_PICTURES         (MEGAERA_FLASH_BURST_PICTURES + 2 * PICTURE_BYTES(FLASH_BURST))
+#define MEGAERA_BILLOW_PICTURES                                                                    \
+    (MEGAERA_FLASH_BURST_PICTURES + 2 * PICTURE_BYTES(FLASH_BURST))
 // Particles given a place and a delay that nothing reads, as Nereid's are.
 #define MEGAERA_UNREAD_FIRST            24
 #define MEGAERA_UNREAD_COUNT            16

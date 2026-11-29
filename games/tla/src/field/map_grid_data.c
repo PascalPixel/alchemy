@@ -84,14 +84,17 @@ const Uint8 WorldMapTerrainBehaviorTable[80] = {
 };
 #undef ENV
 
-// The sprite viewer's backdrops, which B steps through: black, blue, green, red, dark grey, grey, white and dark red.
+// The sprite viewer's backdrops, which B steps through: black, blue, green, red, dark grey, grey,
+// white and dark red.
 const Uint16 SpriteViewerBackdropColors[8] = {
     RGB(0, 0, 0),    RGB(0, 0, 31),   RGB(0, 31, 0),
     RGB(31, 0, 0),   RGB(7, 7, 7),    RGB(15, 15, 15),
     RGB(31, 31, 31), RGB(15, 0, 0),
 };
 
-// The sprite ids the sprite viewer's fast step (Start held with L or R) stops at, the first of each group of sprites: a skip forward goes to the next stop above the sprite shown, back to the last stop below it. (Uint16)-1 ends the list.
+// The sprite ids the sprite viewer's fast step (Start held with L or R) stops at, the first of each
+// group of sprites: a skip forward goes to the next stop above the sprite shown, back to the last
+// stop below it. (Uint16)-1 ends the list.
 const Uint16 SpriteViewerSkipStops[10] = {
     SPRITE_ISAAC,              // the party
     SPRITE_BRIGGS,             // the people

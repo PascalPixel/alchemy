@@ -1483,7 +1483,8 @@ extern Sint32 MarsLighthouseStarRoomTorchScript[];
 #include "shared/debris_script.c"
 
 // clang-format off
-// The west sparkle's way from the west torch round the west side of the hall and up to the ice, where it leaves its fireball to roll in.
+// The west sparkle's way from the west torch round the west side of the hall and up to the ice,
+// where it leaves its fireball to roll in.
 Sint32 MarsLighthouseStarRoomWestSparkleRoute[] = {
     SC_CALL(scActorPopUp),
     SC_MOVE(616, 0, 264),
@@ -1595,7 +1596,8 @@ Sint32 MarsLighthouseStarRoomLightSinkScript[] = {
     SC_END,
 };
 
-// The dragons shrink to nothing over 40 ticks and are put away; Karst's, which faces the other way, mirrored.
+// The dragons shrink to nothing over 40 ticks and are put away; Karst's, which faces the other way,
+// mirrored.
 Sint32 MarsLighthouseStarRoomAgatioDragonShrinkScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 64),
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 64),

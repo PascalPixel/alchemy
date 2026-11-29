@@ -1493,7 +1493,9 @@ ALIGNED(4) Uint16 FileScreenPasswordKeyItems[PASSWORD_KEY_ITEMS] = {
 
 // The items whose quantity a Gold password keeps for each party member.
 //
-// They are Herb, Nut, Vial, Potion, Psy Crystal, Antidote, Elixir, Water of Life, Power Bread, Cookie, Apple, Hard Nut, Mint, Lucky Pepper, Smoke Bomb, Sleep Bomb, Game Ticket, Lucky Medal, Sacred Feather, Oil Drop, Weasel's Claw, Bramble Seed and Crystal Powder.
+// They are Herb, Nut, Vial, Potion, Psy Crystal, Antidote, Elixir, Water of Life, Power Bread,
+// Cookie, Apple, Hard Nut, Mint, Lucky Pepper, Smoke Bomb, Sleep Bomb, Game Ticket, Lucky Medal,
+// Sacred Feather, Oil Drop, Weasel's Claw, Bramble Seed and Crystal Powder.
 Uint16 FileScreenPasswordStackItems[PASSWORD_STACK_ITEMS] = {
     ITEM_HERB, ITEM_NUT, ITEM_VIAL, ITEM_POTION, ITEM_PSY_CRYSTAL,
     ITEM_ANTIDOTE, ITEM_ELIXIR, ITEM_WATER_OF_LIFE, ITEM_POWER_BREAD,

@@ -660,7 +660,8 @@ typedef enum TARGET_STRIKE_STYLE
 
 // Waits until a VBlank has passed since the one that last copied the canvas. DEAD: each test reads
 // the count twice and drops the first read; the ROM keeps both loads.
-#define WAIT_TRANSFER(state)         while ((state)->framesSinceTransfer, (state)->framesSinceTransfer <= 1)
+#define WAIT_TRANSFER(state)                                                                       \
+    while ((state)->framesSinceTransfer, (state)->framesSinceTransfer <= 1)
 
 // The usual end of an effect's tick: counts down the targets' flash timers, then presents the
 // canvas.

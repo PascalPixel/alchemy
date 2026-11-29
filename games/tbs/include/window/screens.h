@@ -18,8 +18,12 @@ mnWindowSpriteCreateOverlaidIcon(Sint32 icon, struct WINDOW *window, Sint32 x, S
 void mnPartyStatusBuildLayoutBounds(Sint32 flags);
 void mnWindowDrawColumnBorders(struct WINDOW *window, Uint32 flags);
 UNREAD_RESULT mnPartyStatusDrawBars(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 length);
-void          mnWindowSetInteriorPaletteBit(
-             const struct WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height, Uint32 set);
+void          mnWindowSetInteriorPaletteBit(const struct WINDOW *window,
+                                            Sint32               x,
+                                            Sint32               y,
+                                            Sint32               width,
+                                            Sint32               height,
+                                            Uint32               set);
 
 struct BUP_FILE_SUMMARY;
 

@@ -753,7 +753,8 @@ FLOODGATE_LOG KolimaForestFloodgateDefaultLogs[] = {
     {-1},
 };
 
-// For each quarter turn of the way a log is pushed: its rolling animation, and the leader's step after it in pixels.
+// For each quarter turn of the way a log is pushed: its rolling animation, and the leader's step
+// after it in pixels.
 Uint8 KolimaForestFloodgatePushAnimations[] = {
     LOG_ANIMATION_ROLL_EAST,
     LOG_ANIMATION_ROLL_EAST,
@@ -765,15 +766,19 @@ Sint8 KolimaForestFloodgatePushStepZ[] = {0, 8, 0, -8};
 
 SCENE_ENTRANCE KolimaForestFloodgateEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 407, 0, 276, FACING_WEST, 0, -1, -1, -1, -1, 0 },
-    { KOLIMA_FOREST_FLOODGATE_FROM_KOLIMA_FOREST_CLIFF, CONDITION_ALWAYS, 50, 32, 369, FACING_EAST, 0, -1, -1, -1, -1, 0 },
-    { KOLIMA_FOREST_FLOODGATE_FROM_KOLIMA_FOREST_TREE, CONDITION_ALWAYS, 162, 32, 84, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { KOLIMA_FOREST_FLOODGATE_FROM_KOLIMA_FOREST_CLIFF, CONDITION_ALWAYS, 50, 32, 369, FACING_EAST,
+      0, -1, -1, -1, -1, 0 },
+    { KOLIMA_FOREST_FLOODGATE_FROM_KOLIMA_FOREST_TREE, CONDITION_ALWAYS, 162, 32, 84, FACING_SOUTH,
+      0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };
 
 Uint32 KolimaForestFloodgateExits[] = {
     SCENE_EXITS(KolimaForestFloodgate),
-    SCENE_EXIT(KOLIMA_FOREST_FLOODGATE_TO_KOLIMA_FOREST_CLIFF, KolimaForestCliff, KOLIMA_FOREST_CLIFF_FROM_KOLIMA_FOREST_FLOODGATE),
-    SCENE_EXIT(KOLIMA_FOREST_FLOODGATE_TO_KOLIMA_FOREST_TREE, KolimaForestTree, KOLIMA_FOREST_TREE_FROM_KOLIMA_FOREST_FLOODGATE),
+    SCENE_EXIT(KOLIMA_FOREST_FLOODGATE_TO_KOLIMA_FOREST_CLIFF,
+        KolimaForestCliff, KOLIMA_FOREST_CLIFF_FROM_KOLIMA_FOREST_FLOODGATE),
+    SCENE_EXIT(KOLIMA_FOREST_FLOODGATE_TO_KOLIMA_FOREST_TREE,
+        KolimaForestTree, KOLIMA_FOREST_TREE_FROM_KOLIMA_FOREST_FLOODGATE),
     SCENE_EXITS_END,
 };
 

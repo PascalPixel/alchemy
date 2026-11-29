@@ -1102,7 +1102,8 @@ extern const Uint8 MenuPpString[];
 
 // Stat label `stat`, 0 to 3, of "Attack", "Defense", "Agility" and "Luck", MsgStatLabel and the
 // three after it, counted back from MsgExpLabel.
-#define STAT_LABEL(stat)   ((Sint32)MsgExpLabel - (MSGNO(MsgExpLabel) - MSGNO(MsgStatLabel) - (stat)))
+#define STAT_LABEL(stat)                                                                           \
+    ((Sint32)MsgExpLabel - (MSGNO(MsgExpLabel) - MSGNO(MsgStatLabel) - (stat)))
 
 // Draws the top rows of party member owner's status page into window: name, class, level,
 // experience, HP and PP on the left, Attack, Defense, Agility and Luck on the right.

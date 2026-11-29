@@ -979,7 +979,7 @@ Sint32             mnPauseMenuChoose(Sint32 init);
 // Loads a 32x32 icon into sprite tile slot *slot (a free one unless reuse is set) and its colours
 // into sprite palette `palette`; its tile goes to *tile.
 void               mnIconLoadWithPalette(
-                  Uint32 icon, Sint32 unused, Sint32 *slot, Sint32 *tile, Sint32 palette, Sint32 reuse);
+    Uint32 icon, Sint32 unused, Sint32 *slot, Sint32 *tile, Sint32 palette, Sint32 reuse);
 
 // Lets the player choose the reserve member who takes party slot `slot` in battle.
 Sint32             mnBattlePartyChooseReserve(Sint32 slot);

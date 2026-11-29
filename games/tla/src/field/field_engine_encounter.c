@@ -430,16 +430,30 @@ void fdBattleBackgroundSelectForEnvironment(Sint32 environment)
 
     switch (environment - 1)
     {
-        case BATTLE_ENVIRONMENT_GRASSLAND - 1      : backdrop = RESOURCE_GRASSLAND_B_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_FOREST - 1         : backdrop = RESOURCE_DENSE_FOREST_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_DESERT - 1         : backdrop = RESOURCE_DESERT_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_BEACH - 1          :
-        case BATTLE_ENVIRONMENT_SHALLOWS - 1       : backdrop = RESOURCE_ROCKY_BEACH_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_SNOWFIELD - 1      :
-        case BATTLE_ENVIRONMENT_SNOW_FOREST - 1    : backdrop = RESOURCE_SNOWFIELD_B_BACKDROP; break;
-        case BATTLE_ENVIRONMENT_BLIZZARD - 1       :
-        case BATTLE_ENVIRONMENT_BLIZZARD_FOREST - 1: backdrop = RESOURCE_BLIZZARD_BACKDROP; break;
-        default                                    : backdrop = RESOURCE_SHIP_DECK_BACKDROP; break;
+        case BATTLE_ENVIRONMENT_GRASSLAND - 1:
+            backdrop = RESOURCE_GRASSLAND_B_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_FOREST - 1:
+            backdrop = RESOURCE_DENSE_FOREST_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_DESERT - 1:
+            backdrop = RESOURCE_DESERT_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_BEACH - 1:
+        case BATTLE_ENVIRONMENT_SHALLOWS - 1:
+            backdrop = RESOURCE_ROCKY_BEACH_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_SNOWFIELD - 1:
+        case BATTLE_ENVIRONMENT_SNOW_FOREST - 1:
+            backdrop = RESOURCE_SNOWFIELD_B_BACKDROP;
+            break;
+        case BATTLE_ENVIRONMENT_BLIZZARD - 1:
+        case BATTLE_ENVIRONMENT_BLIZZARD_FOREST - 1:
+            backdrop = RESOURCE_BLIZZARD_BACKDROP;
+            break;
+        default:
+            backdrop = RESOURCE_SHIP_DECK_BACKDROP;
+            break;
     }
     MainRoutineStateWork.battleBg = backdrop;
 }

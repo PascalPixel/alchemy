@@ -1277,7 +1277,9 @@ Sint32 mnSelectionIconLoadIntoSlot(Sint32 kind, Sint32 entry, Sint32 slot, Sint3
             mnItemIconLoadLayersIntoSlot(
                 entry, ICON_COUNT_ABOVE_ONE | ICON_BROKEN | ICON_CURSED, slot);
             break;
-        case ICON_KIND_ABILITY    : mnAbilityBuildIconTiles(entry, baseIcon, &slot, &output, 1); break;
+        case ICON_KIND_ABILITY:
+            mnAbilityBuildIconTiles(entry, baseIcon, &slot, &output, 1);
+            break;
         case ICON_KIND_PATTERN    : mnIconBuildMiscellaneousIconTiles(entry, 0, slot); break;
         case ICON_KIND_TABLE_ENTRY: mnTitleLoadFirstTile(entry, 0, slot); break;
     }

@@ -96,7 +96,8 @@ const Uint16 BattleUnitWeaponAnimationsPiers[] = {
     [WEAPON_KIND_NONE]        = SPRITE_WEAPON_PIERS_SWORD,
 };
 
-// Where the party's places stand, x and y pixel pairs from the battlefield's centre, a 0, 0 pair after each layout; only the unused btPlacementGetStepPair reads it.
+// Where the party's places stand, x and y pixel pairs from the battlefield's centre, a 0, 0 pair
+// after each layout; only the unused btPlacementGetStepPair reads it.
 const Sint8 BattlePlacementSpots[] = {
     80, 48,
     80, 16,

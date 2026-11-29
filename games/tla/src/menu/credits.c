@@ -1294,7 +1294,8 @@ const Uint32 DisplayScrollUnusedSlideResources[] = {
     0
 };
 
-// The backdrops the slideshow fades between, in turn; 0 ends the list, and the table has room for 25.
+// The backdrops the slideshow fades between, in turn; 0 ends the list, and the table has room for
+// 25.
 const Uint32 DisplayScrollSlideResources[25] = {
     RESOURCE_VALE_STORM_BACKDROP,
     RESOURCE_SOL_SANCTUM_BACKDROP,

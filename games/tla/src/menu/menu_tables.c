@@ -11,9 +11,13 @@
 // (mnCursorPos). The ninth step is never reached.
 Uint8 MenuCursorBobX[9] = {0, 1, 1, 2, 2, 1, 1, 0, 0};
 // clang-format off
-Uint8 MenuCursorBobY[9] = {0, (Uint8)-1, (Uint8)-1, (Uint8)-2, (Uint8)-2, (Uint8)-1, (Uint8)-1, 0, 0};
+Uint8 MenuCursorBobY[9] = {0, (Uint8)-1, (Uint8)-1, (Uint8)-2, (Uint8)-2,
+                           (Uint8)-1, (Uint8)-1, 0, 0};
 
-// The item menu's sort orders (LIST_SORT, mnCopyListOrder): one item type per byte, with LIST_ORDER_EQUIPPED for only the equipped items of that type, ending with LIST_ORDER_END. The class-changing items stand between the boots and the Psynergy items, and the Elemental Stars after the shirts. LIST_SORT_ITEMS_FIRST: the items that are not equipment first.
+// The item menu's sort orders (LIST_SORT, mnCopyListOrder): one item type per byte, with
+// LIST_ORDER_EQUIPPED for only the equipped items of that type, ending with LIST_ORDER_END. The
+// class-changing items stand between the boots and the Psynergy items, and the Elemental Stars
+// after the shirts. LIST_SORT_ITEMS_FIRST: the items that are not equipment first.
 Uint8 MenuListOrderItemsFirst[13] = {
     ITEM_TYPE_NONE, ITEM_TYPE_WEAPON, ITEM_TYPE_HELM, ITEM_TYPE_SHIELD,
     ITEM_TYPE_ARMOR, ITEM_TYPE_BOOTS, ITEM_TYPE_CLASS_CHANGE, ITEM_TYPE_PSYNERGY,
@@ -40,7 +44,8 @@ Uint8 MenuListOrderEquippedThenEquipment[24] = {
     ITEM_TYPE_RING, ITEM_TYPE_SHIRT, ITEM_TYPE_ELEMENTAL_STAR,
     ITEM_TYPE_NONE, LIST_ORDER_END,
 };
-// LIST_SORT_EQUIPPED_THEN_ITEMS: the equipped items, the items that are not equipment, then the other equipment.
+// LIST_SORT_EQUIPPED_THEN_ITEMS: the equipped items, the items that are not equipment, then the
+// other equipment.
 Uint8 MenuListOrderEquippedThenItems[24] = {
     LIST_ORDER_EQUIPPED | ITEM_TYPE_WEAPON, LIST_ORDER_EQUIPPED | ITEM_TYPE_HELM,
     LIST_ORDER_EQUIPPED | ITEM_TYPE_SHIELD, LIST_ORDER_EQUIPPED | ITEM_TYPE_ARMOR,
@@ -57,7 +62,9 @@ Uint8 MenuListOrderEquippedThenItems[24] = {
 
 #if (LANGUAGE == LANGUAGE_GERMAN) || (LANGUAGE == LANGUAGE_SPANISH) \
     || (LANGUAGE == LANGUAGE_FRENCH)
-// The hand's x at each of the six item commands, in their two rows of three (mnItemMenuGetCommandCursorX): the middle column stands 9 pixels left of the even 40-pixel spacing the other editions use.
+// The hand's x at each of the six item commands, in their two rows of three
+// (mnItemMenuGetCommandCursorX): the middle column stands 9 pixels left of the even 40-pixel
+// spacing the other editions use.
 Sint32 ItemMenuCommandColumnXTable[6] = {
     86, 117, 166,
     86, 117, 166,

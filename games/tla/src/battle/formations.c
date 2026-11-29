@@ -7,7 +7,8 @@
 // clang-format off
 FORMATION Formations[] = {
     [0] = {0},
-    // Djinni battles, each Djinni alone, its element's Djinn in a run of eleven after an empty row: Venus, Mercury, Mars, then Jupiter (EncounterDjinnBattles gives each its zone and slot).
+    // Djinni battles, each Djinni alone, its element's Djinn in a run of eleven after an empty row:
+    // Venus, Mercury, Mars, then Jupiter (EncounterDjinnBattles gives each its zone and slot).
     [1] = {
         .memberIds = {ENEMY_ROW(ENEMY_VENUS_DJINNI_UNUSED_ECHO)},
         .minCounts = {1},
@@ -232,7 +233,8 @@ FORMATION Formations[] = {
         .maxCounts = {1},
     },
     [48] = {0},
-    // Story battles: the Ruffian at Venus Lighthouse's entrance, the Ruffian, the three Ruffians and the Punch Ant of Suhalla Gate, and the three Chestbeaters in the Kandorean Temple.
+    // Story battles: the Ruffian at Venus Lighthouse's entrance, the Ruffian, the three Ruffians
+    // and the Punch Ant of Suhalla Gate, and the three Chestbeaters in the Kandorean Temple.
     [49] = {
         .memberIds = {ENEMY_ROW(ENEMY_RUFFIAN)},
         .minCounts = {1},
@@ -286,7 +288,8 @@ FORMATION Formations[] = {
         .maxCounts = {1},
     },
     [60] = {0},
-    // The Serpent in Gaia Rock, one row for each beam of sunlight let into its lair from none to four; then Avimander in Champa and Poseidon at the Sea of Time.
+    // The Serpent in Gaia Rock, one row for each beam of sunlight let into its lair from none to
+    // four; then Avimander in Champa and Poseidon at the Sea of Time.
     [61] = {
         .memberIds = {ENEMY_ROW(ENEMY_SERPENT)},
         .minCounts = {1},
@@ -323,7 +326,8 @@ FORMATION Formations[] = {
         .maxCounts = {1},
     },
     [68] = {0},
-    // Moapa and his two Knights at the Trial Road's peak, one row for each stage door the party reached first.
+    // Moapa and his two Knights at the Trial Road's peak, one row for each stage door the party
+    // reached first.
     [69] = {
         .layout = FORMATION_LAYOUT_CENTERED,
         .memberIds = {ENEMY_ROW(ENEMY_MOAPA), ENEMY_ROW(ENEMY_KNIGHT), ENEMY_ROW(ENEMY_KNIGHT)},
@@ -344,13 +348,15 @@ FORMATION Formations[] = {
     },
     [72] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_MOAPA_B), ENEMY_ROW(ENEMY_KNIGHT_B), ENEMY_ROW(ENEMY_KNIGHT_B)},
+        .memberIds = {ENEMY_ROW(ENEMY_MOAPA_B), ENEMY_ROW(ENEMY_KNIGHT_B),
+                      ENEMY_ROW(ENEMY_KNIGHT_B)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
     },
     [73] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_MOAPA_C), ENEMY_ROW(ENEMY_KNIGHT_B), ENEMY_ROW(ENEMY_KNIGHT_B)},
+        .memberIds = {ENEMY_ROW(ENEMY_MOAPA_C), ENEMY_ROW(ENEMY_KNIGHT_B),
+                      ENEMY_ROW(ENEMY_KNIGHT_B)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
     },
@@ -398,7 +404,9 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    // One enemy class a row, most of them alone (the Star Magician with his four balls). No encounter zone holds these: only a Battle Arena monster battle, which may choose any formation (btFormationSelectLevelMatchedCandidate), and the debug battle menu fight them.
+    // One enemy class a row, most of them alone (the Star Magician with his four balls). No
+    // encounter zone holds these: only a Battle Arena monster battle, which may choose any
+    // formation (btFormationSelectLevelMatchedCandidate), and the debug battle menu fight them.
     [81] = {
         .memberIds = {ENEMY_ROW(ENEMY_RUFFIAN)},
         .minCounts = {1},
@@ -876,7 +884,9 @@ FORMATION Formations[] = {
     },
     [176] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_STAR_MAGICIAN), ENEMY_ROW(ENEMY_REFRESH_BALL), ENEMY_ROW(ENEMY_GUARDIAN_BALL), ENEMY_ROW(ENEMY_THUNDER_BALL), ENEMY_ROW(ENEMY_ANGER_BALL)},
+        .memberIds = {ENEMY_ROW(ENEMY_STAR_MAGICIAN), ENEMY_ROW(ENEMY_REFRESH_BALL),
+                      ENEMY_ROW(ENEMY_GUARDIAN_BALL), ENEMY_ROW(ENEMY_THUNDER_BALL),
+                      ENEMY_ROW(ENEMY_ANGER_BALL)},
         .minCounts = {1, 1, 1, 1, 1},
         .maxCounts = {1, 1, 1, 1, 1},
     },
@@ -1195,7 +1205,8 @@ FORMATION Formations[] = {
     },
     [239] = {0},
     [240] = {0},
-    // From here to 628, a place's random battles in a run of up to eight, the encounter zones its scenes take choosing among them with weights of their own.
+    // From here to 628, a place's random battles in a run of up to eight, the encounter zones its
+    // scenes take choosing among them with weights of their own.
     //
     // The World Map's encounter region 1, on foot; the Psynergy test room's battles take its first.
     [241] = {
@@ -1234,7 +1245,8 @@ FORMATION Formations[] = {
         .maxCounts = {1, 2},
     },
     [248] = {
-        .memberIds = {ENEMY_ROW(ENEMY_WILD_WOLF), ENEMY_ROW(ENEMY_PUNCH_ANT), ENEMY_ROW(ENEMY_GIANT_BAT)},
+        .memberIds = {ENEMY_ROW(ENEMY_WILD_WOLF), ENEMY_ROW(ENEMY_PUNCH_ANT),
+                      ENEMY_ROW(ENEMY_GIANT_BAT)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
     },
@@ -1657,7 +1669,8 @@ FORMATION Formations[] = {
     },
     [349] = {0},
     [350] = {0},
-    // The World Map's encounter regions 3 and 18 (the ground darkened until the Gabomba ceremony ends), on foot.
+    // The World Map's encounter regions 3 and 18 (the ground darkened until the Gabomba ceremony
+    // ends), on foot.
     [351] = {
         .memberIds = {ENEMY_ROW(ENEMY_FLASH_ANT)},
         .minCounts = {1},
@@ -2012,7 +2025,8 @@ FORMATION Formations[] = {
         .maxCounts = {1, 1},
     },
     [436] = {
-        .memberIds = {ENEMY_ROW(ENEMY_WOOD_WALKER), ENEMY_ROW(ENEMY_MAD_VERMIN), ENEMY_ROW(ENEMY_FIRE_WORM)},
+        .memberIds = {ENEMY_ROW(ENEMY_WOOD_WALKER), ENEMY_ROW(ENEMY_MAD_VERMIN),
+                      ENEMY_ROW(ENEMY_FIRE_WORM)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
     },
@@ -2157,7 +2171,8 @@ FORMATION Formations[] = {
     },
     [469] = {0},
     [470] = {0},
-    // The World Map's encounter regions 5, 15 (the sandy shore north of Shaman Village) and 16 (the snow round Prox), on foot.
+    // The World Map's encounter regions 5, 15 (the sandy shore north of Shaman Village) and 16 (the
+    // snow round Prox), on foot.
     [471] = {
         .memberIds = {ENEMY_ROW(ENEMY_PTERANODON)},
         .minCounts = {1},
@@ -2265,7 +2280,8 @@ FORMATION Formations[] = {
         .maxCounts = {1, 2},
     },
     [495] = {
-        .memberIds = {ENEMY_ROW(ENEMY_PHOENIX), ENEMY_ROW(ENEMY_LITTLE_DEATH), ENEMY_ROW(ENEMY_LICH)},
+        .memberIds = {ENEMY_ROW(ENEMY_PHOENIX), ENEMY_ROW(ENEMY_LITTLE_DEATH),
+                      ENEMY_ROW(ENEMY_LICH)},
         .minCounts = {1},
         .maxCounts = {1, 1, 1},
     },
@@ -2286,7 +2302,8 @@ FORMATION Formations[] = {
     },
     [499] = {0},
     [500] = {0},
-    // Mars Lighthouse. Two encounter zones that no rule or scene names take 495 to 498 and 501 to 504 as well.
+    // Mars Lighthouse. Two encounter zones that no rule or scene names take 495 to 498 and 501 to
+    // 504 as well.
     [501] = {
         .memberIds = {ENEMY_ROW(ENEMY_DOODLE_BUG)},
         .minCounts = {1},
@@ -2845,10 +2862,14 @@ FORMATION Formations[] = {
     },
     [629] = {0},
     [630] = {0},
-    // The guardians of four hidden places (HIDDEN_BOSS): the Star Magician at the end of Treasure Isle, Valukar in the Yampi Desert Cave, the Sentinel at the end of the Islet Cave and the Dullahan, the shadow at the end of the Anemos Inner Sanctum.
+    // The guardians of four hidden places (HIDDEN_BOSS): the Star Magician at the end of Treasure
+    // Isle, Valukar in the Yampi Desert Cave, the Sentinel at the end of the Islet Cave and the
+    // Dullahan, the shadow at the end of the Anemos Inner Sanctum.
     [631] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_STAR_MAGICIAN), ENEMY_ROW(ENEMY_REFRESH_BALL), ENEMY_ROW(ENEMY_GUARDIAN_BALL), ENEMY_ROW(ENEMY_THUNDER_BALL), ENEMY_ROW(ENEMY_ANGER_BALL)},
+        .memberIds = {ENEMY_ROW(ENEMY_STAR_MAGICIAN), ENEMY_ROW(ENEMY_REFRESH_BALL),
+                      ENEMY_ROW(ENEMY_GUARDIAN_BALL), ENEMY_ROW(ENEMY_THUNDER_BALL),
+                      ENEMY_ROW(ENEMY_ANGER_BALL)},
         .minCounts = {1, 1, 1, 1, 1},
         .maxCounts = {1, 1, 1, 1, 1},
     },
@@ -2870,16 +2891,21 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    // Event battles: Navampa, Azart and Satrage in the Shaman Village Cave, the World Map's bandits, the Wild Wolf of Echo's Djinn lesson on the World Map, and Karst and Agatio against Isaac's party in Jupiter Lighthouse.
+    // Event battles: Navampa, Azart and Satrage in the Shaman Village Cave, the World Map's
+    // bandits, the Wild Wolf of Echo's Djinn lesson on the World Map, and Karst and Agatio against
+    // Isaac's party in Jupiter Lighthouse.
     [635] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_NAVAMPA_SHAMAN_VILLAGE_CAVE), ENEMY_ROW(ENEMY_AZART_SHAMAN_VILLAGE_CAVE), ENEMY_ROW(ENEMY_SATRAGE_SHAMAN_VILLAGE_CAVE)},
+        .memberIds = {ENEMY_ROW(ENEMY_NAVAMPA_SHAMAN_VILLAGE_CAVE),
+                      ENEMY_ROW(ENEMY_AZART_SHAMAN_VILLAGE_CAVE),
+                      ENEMY_ROW(ENEMY_SATRAGE_SHAMAN_VILLAGE_CAVE)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
     },
     [636] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_BANDIT_WORLD_MAP), ENEMY_ROW(ENEMY_THIEF_WORLD_MAP), ENEMY_ROW(ENEMY_THIEF_WORLD_MAP)},
+        .memberIds = {ENEMY_ROW(ENEMY_BANDIT_WORLD_MAP), ENEMY_ROW(ENEMY_THIEF_WORLD_MAP),
+                      ENEMY_ROW(ENEMY_THIEF_WORLD_MAP)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
     },
@@ -2975,7 +3001,8 @@ FORMATION Formations[] = {
     },
 };
 
-// The 87 enemies whose defeated flags a monster battle clears before it picks a formation (btFormationSelectLevelMatchedCandidate).
+// The 87 enemies whose defeated flags a monster battle clears before it picks a formation
+// (btFormationSelectLevelMatchedCandidate).
 Uint16 BattleFormationExcludedEnemies[] = {
     ENEMY_VENUS_DJINNI_UNUSED_QUARTZ,
     ENEMY_VENUS_DJINNI_UNUSED_VINE,

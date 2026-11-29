@@ -10,7 +10,9 @@
 
 // clang-format off
 
-// The heading the +Control Pad points, by its right, left, up and down bits (DPAD_INDEX), where fdLeaderStepOffRope and fdLeaderStepOffTightrope step; DPAD_ANGLE_NONE for none or opposed keys. The same table as InputDpadAngles.
+// The heading the +Control Pad points, by its right, left, up and down bits (DPAD_INDEX), where
+// fdLeaderStepOffRope and fdLeaderStepOffTightrope step; DPAD_ANGLE_NONE for none or opposed keys.
+// The same table as InputDpadAngles.
 const Uint16 RopeKeyHeadings[16] = {
     DPAD_ANGLE_NONE, FACING_EAST,     FACING_WEST,     DPAD_ANGLE_NONE,
     FACING_NORTH,    DPAD_ANGLE_NONE, DPAD_ANGLE_NONE, FACING_NORTH,
@@ -78,7 +80,8 @@ const Sint16 WeatherRainSplashFrames[80] = {
     64, -160, 0, 2, 2,
 };
 
-// {x, y} screen offsets of a falling raindrop in pixels by the ticks it has left (fdWeatherUpdateRain); The Broken Seal has no such table.
+// {x, y} screen offsets of a falling raindrop in pixels by the ticks it has left
+// (fdWeatherUpdateRain); The Broken Seal has no such table.
 const Sint16 GroundParticlesOffsets[22] = {
     -32, -16,
     -48, -23,
@@ -93,7 +96,8 @@ const Sint16 GroundParticlesOffsets[22] = {
     -192, -98,
 };
 
-// {dy, tile} of a sparkle (script_commands_motes.c): dy in screen pixels from its spot, a row every two ticks.
+// {dy, tile} of a sparkle (script_commands_motes.c): dy in screen pixels from its spot, a row every
+// two ticks.
 const SPARKLE_PICTURE FieldEffectSparklePictures[32] = {
     {-2, 12},
     {-4, 12},
@@ -129,6 +133,7 @@ const SPARKLE_PICTURE FieldEffectSparklePictures[32] = {
     {-120, 0},
 };
 
-// The two scales fdEffectPulseActorScale switches between every 4 ticks, full size and 0.97 of it: the leader pulsing as a Mars Djinni joins; The Broken Seal's table, its third word gone.
+// The two scales fdEffectPulseActorScale switches between every 4 ticks, full size and 0.97 of it:
+// the leader pulsing as a Mars Djinni joins; The Broken Seal's table, its third word gone.
 const Uint32 FieldEffectPulseScales[2] = {toFIXED(1), toFIXED(97) / 100};
 // clang-format on

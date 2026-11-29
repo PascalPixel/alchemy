@@ -114,7 +114,8 @@ typedef enum SOL_SANCTUM_LUNA_SOL_ROOMS_ACTOR_ID
 // A falling light in the Luna room is a column of five metatiles kept in a staging column on row
 // 59, with the ten metatiles it falls through, unlit, ten rows above it on row 49. Draws a light
 // with its top at (column, row).
-#define DRAW_LIGHT(staging, column, row)            fdMapGridCopyMetatilesTo(staging, 59, column, row, 1, 5)
+#define DRAW_LIGHT(staging, column, row)                                                           \
+    fdMapGridCopyMetatilesTo(staging, 59, column, row, 1, 5)
 // Moves a light a row down to (column, row). Its first metatile is copied over the row it leaves,
 // then it is drawn again.
 #define MOVE_LIGHT_DOWN(staging, column, row)                                                      \

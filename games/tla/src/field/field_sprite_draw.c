@@ -38,17 +38,17 @@ void fdSpriteSkipToStop(SPR *sprite)
             argument = animation->script[animation->scriptOffset++];
             switch (command)
             {
-                case ANIMCMD_SET_KIND                            : animation->kind = argument; continue;
-                case ANIMCMD_OFFSET_X                            : sprite->offsetX = argument; continue;
-                case ANIMCMD_OFFSET_Y                            : sprite->offsetY = argument; continue;
-                case ANIMCMD_BLANK                               : animation->pictureBase = SPRITE_PICTURE_NONE; continue;
+                case ANIMCMD_SET_KIND: animation->kind = argument; continue;
+                case ANIMCMD_OFFSET_X: sprite->offsetX = argument; continue;
+                case ANIMCMD_OFFSET_Y: sprite->offsetY = argument; continue;
+                case ANIMCMD_BLANK   : animation->pictureBase = SPRITE_PICTURE_NONE; continue;
                 case ANIMCMD_UNUSED_FIRST ... ANIMCMD_UNUSED_LAST:
                 case ANIMCMD_SOUND                               : continue;
-                default                                          : animation->pictureBase = command; continue;
-                case ANIMCMD_END                                 :
-                case ANIMCMD_HOLD                                :
-                case ANIMCMD_JUMP                                :
-                case ANIMCMD_PLAY                                : break;
+                default          : animation->pictureBase = command; continue;
+                case ANIMCMD_END :
+                case ANIMCMD_HOLD:
+                case ANIMCMD_JUMP:
+                case ANIMCMD_PLAY: break;
             }
             break;
         }

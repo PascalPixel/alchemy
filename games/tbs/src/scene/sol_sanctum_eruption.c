@@ -1970,7 +1970,8 @@ Sint32 SolSanctumEruptionUnusedRiseAndGrowScript[] = {
 };
 
 // clang-format off
-// Where each of the ten elemental lights springs from: its x from its chamber's, and its height, in 16.16 pixels.
+// Where each of the ten elemental lights springs from: its x from its chamber's, and its height, in
+// 16.16 pixels.
 Sint32 EruptionRisingLightOrigins[] = {
     -toFIXED(6), 0,
     toFIXED(10), toFIXED(10),
@@ -1988,7 +1989,8 @@ Sint32 EruptionRisingLightOrigins[] = {
 
 Uint32 SolSanctumEruptionExits[] = {
     SCENE_EXITS(SolSanctumEruption),
-    SCENE_EXIT(SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS, SolSanctumLunaSolRooms, SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_ERUPTION),
+    SCENE_EXIT(SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS, SolSanctumLunaSolRooms,
+               SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_ERUPTION),
     SCENE_EXITS_END,
 };
 

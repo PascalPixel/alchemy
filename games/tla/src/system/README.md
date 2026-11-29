@@ -1,12 +1,10 @@
 # System Library (`games/tla/src/system/`)
 
-Everything else in The Lost Age rests on this folder: startup, the caller-stack
-`sySynch()` tick loop, the 24-slot swapped-pass event scheduler, fixed-address
-`RamHeapSlots`, `system_flags.c`, OAM/VRAM helpers, 3×4 matrix math,
-decompressors, 12 KB copy-on-write flash saving, link-cable I/O, the 16 MB ROM
-header, and the 2,048-row resource directory. For the conceptual architecture,
-see [Engine & Runtime](../../../../docs/tla/engine.md); for the full base SGL
-call reference, see
+This folder is the runtime kernel of The Lost Age, owning startup, the
+caller-stack `sySynch()` tick loop, 24 event slots, `RamHeapSlots`, 12 KB flash
+saving, and the 16 MB Game Pak layout. For the conceptual architecture, see
+[Engine & Runtime](../../../../docs/tla/engine.md); for the full base SGL call
+reference, see
 [The Broken Seal's system library](../../../tbs/src/system/README.md#sgl-lineage-and-call-reference).
 
 ## Boot, `sySynch()`, and swapped event passes
@@ -49,8 +47,6 @@ compiler:
 
 ## Saving and flash
 
-![Felix opens the Pause menu in Daila and saves to slot 1: Saving... appears and the save is confirmed](https://alchemy.pascalpixel.com/tla/guides/runtime/save.gif)
-
 Save files are never overwritten in place. Each of the 3 save slots is a single
 **12 KB** part filling three 4 KB flash sectors across **5** three-sector slots
 on the 64 KB chip, leaving two spare slots at all times. `syBupWritePart` writes
@@ -78,42 +74,43 @@ four flash vendors' chips is on the cartridge and enforces hardware timeouts.
 
 ## File map
 
-| File(s)                                                                                                  | Role                                                                                                                                                    |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `system.c`, `system_internal.h`                                                                          | Parent translation unit `#include`ing the `system_*.c` parts in ROM order                                                                               |
-| `entry.s`, `system_start_up.c`, `irq.s`, `irq_table.s`                                                   | ROM entry vector, `syInit`, IWRAM setup, ARM IRQ dispatcher                                                                                             |
-| `system_frame.c`                                                                                         | Caller-stack `sySynch()`, `syVBlankHandler`, key repeat, sleep (`L + R + Select`, Pause Sleep, or 3 min idle)                                           |
-| `system_event.c`                                                                                         | 24-entry `EventBuf` with swapped passes (`EVENT_PASS_VBLANK = 0xC80`, `EVENT_PASS_TICK = 0x480`)                                                        |
-| `system_heap.c`, `heap_release.s`                                                                        | IWRAM/EWRAM bump allocators and 62 slots accessed via fixed-address `RamHeapSlots`                                                                      |
-| `system_flags.c`                                                                                         | `syUnitGet` and `syGameFlag*` bit/byte/nibble helpers (moved here from `game/` in TLA; flag index wraps modulo 4,096)                                   |
-| `ewram.s`, `iwram.s`, `iwram_entry.s`, `iwram_high.s`, `iwram_routines.s`                                | Fixed RAM layout (`MainRoutineStateWork`, `CharacterUnits`, `SnapshotObjects`) and hot IWRAM ARM routines                                               |
-| `system_oam.c`, `system_vram_cache.c`, `system_io_write_queue.c`, `system_screen_fade.c`                 | Clamped OAM depth buckets (`syOAMAddSpriteAtDepthClamped`), sprite VRAM cache (`syVRAMCacheCountFreeBlocks`), VBlank register write queue, screen fades |
-| `system_math.c`, `system_matrix.c`, `math_table.c`, `trig.s`, `inner_product.s`                          | 16.16 fixed-point math and 3×4 matrix transforms (`syTranslate`, `syScale`, `syMatrixScaleUniform`, `syMatrixSetRotateY`, `syMatrixSetTranslation`)     |
-| `system_decompress.c`, `decompress_byte_lz.s`, `decompress_tagged_lz.s`                                  | Asset and overlay decompressors                                                                                                                         |
-| `system_bup.c`, `bupdata.c`                                                                              | Atomic 12 KB copy-on-write flash saving (vendor drivers in [`games/common/sdk/flash/`](../../../common/sdk/flash))                                      |
-| `system_serial.c`                                                                                        | Per-VBlank link-cable packets and 20-byte chunked transfers (Battle Arena lobby & TBS Clear Data transfer)                                              |
-| `system_debug_text.c`, `number_text.c`                                                                   | BG0 cursor-based debug printer (`syPrint*`)                                                                                                             |
-| `rom_header.s`, `resource_directory.s`                                                                   | 192-byte header (`AGFJ`–`AGFI`), 2,048-row resource directory, and `ResourceBuildStamp`                                                                 |
-| `stubs.s`, `stub.s`, `overlay/overlay.ld`, `overlay/imports.inc`, `overlay/overlays.list`                | `StubsSystem`, stub macro, and linker rules for all 114 `-Os` compressed overlays                                                                       |
-| `channel_update_entry.s`, `resident_mixer.s`, `resident_mixer_interpolate.s`, `mixer_render.s`, `bios.s` | Camelot's 528-sample/frame IWRAM audio mixer and BIOS wrappers                                                                                          |
+| File(s)                                                                                                  | Role                                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `system.c`, `system_internal.h`                                                                          | Parent translation unit `#include`ing the `system_*.c` parts in ROM order                                                                                                                                                            |
+| `entry.s`, `system_start_up.c`, `irq.s`, `irq_table.s`                                                   | ROM entry vector, `syInit`, IWRAM setup, ARM IRQ dispatcher                                                                                                                                                                          |
+| `system_frame.c`                                                                                         | Caller-stack `sySynch()`, `syRenderBuildOAMList`, `syWaitForVBlankInterrupt` (proactive pre-VBlank audio render + busy-wait), `syVBlankHandler`, no-op `sySoundLoadReverbCode`, sleep (`L + R + Select`, Pause Sleep, or 3 min idle) |
+| `system_event.c`                                                                                         | 24-entry `EventBuf` with swapped passes (`EVENT_PASS_VBLANK = 0xC80`, `EVENT_PASS_TICK = 0x480`)                                                                                                                                     |
+| `system_heap.c`, `heap_release.s`                                                                        | IWRAM/EWRAM bump allocators and 62 slots accessed via fixed-address `RamHeapSlots`                                                                                                                                                   |
+| `system_flags.c`                                                                                         | `syUnitGet` and `syGameFlag*` bit/byte/nibble helpers (moved here from `game/` in TLA; flag index wraps modulo 4,096)                                                                                                                |
+| `ewram.s`, `iwram.s`, `iwram_entry.s`, `iwram_high.s`, `iwram_routines.s`                                | Fixed RAM layout (`MainRoutineStateWork`, `CharacterUnits`, `SnapshotObjects`) and hot IWRAM ARM routines                                                                                                                            |
+| `system_oam.c`, `system_vram_cache.c`, `system_io_write_queue.c`, `system_screen_fade.c`                 | Clamped OAM depth buckets (`syOAMAddSpriteAtDepthClamped`), sprite VRAM cache (`syVRAMCacheCountFreeBlocks`), VBlank register write queue, screen fades                                                                              |
+| `system_math.c`, `system_matrix.c`, `math_table.c`, `trig.s`, `inner_product.s`                          | 16.16 fixed-point math and 3×4 matrix transforms (`syTranslate`, `syScale`, `syMatrixScaleUniform`, `syMatrixSetRotateY`, `syMatrixSetTranslation`)                                                                                  |
+| `system_decompress.c`, `decompress_byte_lz.s`, `decompress_tagged_lz.s`                                  | Asset and overlay decompressors                                                                                                                                                                                                      |
+| `system_bup.c`, `bupdata.c`                                                                              | Atomic 12 KB copy-on-write flash saving (vendor drivers in [`games/common/sdk/flash/`](../../../common/sdk/flash))                                                                                                                   |
+| `system_serial.c`                                                                                        | Per-VBlank link-cable packets and 20-byte chunked transfers (Battle Arena lobby & TBS Clear Data transfer)                                                                                                                           |
+| `system_debug_text.c`, `number_text.c`                                                                   | BG0 cursor-based debug printer (`syPrint*`)                                                                                                                                                                                          |
+| `rom_header.s`, `resource_directory.s`                                                                   | 192-byte header (`AGFJ`–`AGFI`), 2,048-row resource directory, and `ResourceBuildStamp`                                                                                                                                              |
+| `stubs.s`, `stub.s`, `overlay/overlay.ld`, `overlay/imports.inc`, `overlay/overlays.list`                | `StubsSystem`, stub macro, and linker rules for all 114 `-Os` compressed overlays                                                                                                                                                    |
+| `channel_update_entry.s`, `resident_mixer.s`, `resident_mixer_interpolate.s`, `mixer_render.s`, `bios.s` | Camelot's 528-sample/frame IWRAM audio mixer and BIOS wrappers                                                                                                                                                                       |
 
 ## System calls added or changed from The Broken Seal
 
 All base calls match
 [The Broken Seal's SGL call reference](../../../tbs/src/system/README.md#sgl-lineage-and-call-reference).
-TLA adds these calls (moving `syUnitGet` and `syGameFlag*` from `game/` into
-module 0) and drops TBS's `syRandom16Below`, `syDMAWait`, and `DMA0_STOP`:
+TLA adds these calls to `StubsSystem` (moving `syUnitGet` and `syGameFlag*` from
+`game/` into module 0) and drops TBS's `syRandom16Below` and `syDMAWait`:
 
-| Call                                               | Behavior                                                                                | SGL / TBS note                                            |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `syUnitGet`                                        | Returns `UNIT *` for a character or active enemy (`NULL` out of range)                  | Moved from TBS `game/` (dead return-address read removed) |
-| `syGameFlag{Get,Set,Clear,Toggle}`                 | Read, set, clear, or flip one of 4,096 game flags (wraps modulo 4,096; `Toggle` unused) | Moved from TBS `game/`                                    |
-| `syGameFlag{Get,Set,Increment,Decrement}Byte`      | Read/write/clamped inc/dec of an 8-bit counter inside `GameFlags` (`Inc`/`Dec` unused)  | New in TLA                                                |
-| `syGameFlag{Get,Set}Nibble`                        | Read/write a 4-bit counter inside `GameFlags` (unused)                                  | New in TLA                                                |
-| `syFindEvent`                                      | Index of a callback in `EventBuf` (unused)                                              | New in TLA                                                |
-| `syVRAMCacheCountFreeBlocks`                       | Count free sprite VRAM cache blocks                                                     | New in TLA                                                |
-| `syOAMAddSpriteAtDepthClamped`                     | Submit sprite clamped below UI window depth (`OAM_DEPTH_WINDOW`)                        | Replaces `syOAMAddSpriteAtDepth` in `StubsSystem`         |
-| `syResourceReservedNoOperation`                    | No-op taking a resource ID                                                              | Replaces `syDummyNoOperationHook` in `StubsSystem`        |
-| `syMatrixSetRotateY`                               | Overwrite current matrix with Y rotation (clearing translation)                         | `slRotY` multiplies instead                               |
-| `syMatrixSetTranslation`                           | Overwrite translation column while keeping rotation (battle setup only)                 | New in TLA                                                |
-| `syTranslate` / `syScale` / `syMatrixScaleUniform` | Translate by 3 scalars / scale by 3 scalars / uniform scale                             | `slTranslate` / `slScale`                                 |
+| Call                                                                                           | Behavior                                                                                                | SGL / TBS note                                            |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `syUnitGet`                                                                                    | Returns `UNIT *` for a character or active enemy (`NULL` out of range)                                  | Moved from TBS `game/` (dead return-address read removed) |
+| `syGameFlagGet`, `syGameFlagSet`, `syGameFlagClear`, `syGameFlagToggle`                        | Read, set, clear, or flip one of 4,096 game flags (wraps modulo 4,096; `Toggle` unused)                 | Moved from TBS `game/`                                    |
+| `syGameFlagGetByte`, `syGameFlagSetByte`, `syGameFlagIncrementByte`, `syGameFlagDecrementByte` | Read, write, or clamped inc/dec of an 8-bit counter inside `GameFlags` (`Increment`/`Decrement` unused) | New in TLA                                                |
+| `syGameFlagGetNibble`, `syGameFlagSetNibble`                                                   | Read or write a 4-bit counter inside `GameFlags` (unused)                                               | New in TLA                                                |
+| `syFindEvent`                                                                                  | Index of a callback in `EventBuf` (used by `field_tile_animation.c` and `scene/ankohl_ruins.c`)         | Exists `UNUSED` in TBS C; newly exported in `StubsSystem` |
+| `sySoundLoadReverbCode`                                                                        | Range-checks reverb code and returns `0` without copying mixer code                                     | Loads IWRAM reverb mixer code in TBS; no-op in TLA        |
+| `syVRAMCacheCountFreeBlocks`                                                                   | Count free sprite VRAM cache blocks                                                                     | New in TLA                                                |
+| `syOAMAddSpriteAtDepthClamped`                                                                 | Submit sprite clamped below UI window depth (`OAM_DEPTH_WINDOW`)                                        | Replaces `syOAMAddSpriteAtDepth` in `StubsSystem`         |
+| `syResourceReservedNoOperation`                                                                | No-op taking a resource ID                                                                              | Replaces `syDummyNoOperationHook` in `StubsSystem`        |
+| `syMatrixSetRotateY`                                                                           | Overwrite current matrix with Y rotation (clearing translation)                                         | `slRotY` multiplies instead                               |
+| `syMatrixSetTranslation`                                                                       | Overwrite translation column while keeping rotation (battle setup only)                                 | New in TLA                                                |
+| `syTranslate`, `syScale`, `syMatrixScaleUniform`                                               | Translate by 3 scalars, scale by 3 scalars, or uniform scale                                            | `slTranslate` / `slScale`                                 |

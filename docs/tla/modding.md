@@ -1,9 +1,9 @@
 # Debugging & Modding
 
-Because Golden Sun: The Lost Age builds cleanly from readable C, PNGs, `.po`
-catalogs, `.tsv` tables, MIDIs, and WAVs, modifying the game or exploring it
-with Camelot's built-in developer tools takes minutes. This cookbook walks
-through the most common tasks.
+Golden Sun: The Lost Age builds from readable C, PNGs, `.po` catalogs, `.tsv`
+tables, MIDIs, and WAVs, so modifying the game or exploring it with Camelot's
+developer tools takes minutes. This cookbook walks through the most common
+tasks.
 
 ## 1. Build and verify your baseline
 
@@ -19,33 +19,22 @@ load `out/tla-en/tla-en.gba` directly in an emulator.
 
 ## 2. Turn on Camelot's built-in `DebugMode`
 
-![The TLA debug scene selector opened in Daila, stepping through DELY00, OTMP0008, SHR_M23, V_ENT, WORLD_END, WORLD, UTIL, SHOPTEST, and YAMTEST2](https://alchemy.pascalpixel.com/tla/guides/debug/map-select.gif)
-
-Retail cartridges ship with Camelot's scene selector (all 325 scenes),
-4,096-flag editor, live palette editor, walk-through-walls, single-tick
-freeze/step (`DebugPaused`), battle instant win, enemy status inspector, sound
-test, **four hidden `gmMainRoutineRun` boot starts**, and 12 test rooms behind
-one global byte in `games/tla/src/system/system_start_up.c` (line 23):
+Retail cartridges ship with Camelot's 325-scene selector, 4,096-flag editor,
+live palette editor, walk-through-walls, single-tick freeze/step
+(`DebugPaused`), battle instant victory, enemy status inspector, sound test,
+**four hidden `gmMainRoutineRun` boot starts**, and 12 test rooms behind one
+global byte initialized inside `syInit()` in
+`games/tla/src/system/system_start_up.c`:
 
 ```c
 DebugMode = 0; /* change to 1 to unlock every developer menu and cheat */
 ```
 
-With `DebugMode` set to `1`:
-
-- **`Start + B`** (field) — Scene selector (all 325 scenes by number, internal
-  label, and area name)
-- **`Start + L`** (field) — Live hardware palette editor
-- **`Select + B`** (field) — 4,096-flag editor
-- **Hold `L` while walking** — Walk through walls
-- **`Start + Select`** — Freeze and single-tick step (`A`/`B`/`Select`/D-pad
-  steps 1 tick, `Start` resumes)
-- **`R` / `L` during cutscenes** — Fast-forward script waits (`R` on, `L` off)
-- **`R` in battle** (with `FLAG_DEBUG_BATTLE_KEYS` set) — Defeat all enemies
-  (`R + Select` defeats party); **`Start` + Status** inspects enemy stats
-
-See **[Debug mode & test rooms](../../games/tla/src/debug/README.md)** for the
-full shortcut table and Camelot's five debug overlays.
+Once enabled, chords like `Start + B` (scene selector), `Select + B` (flag
+editor), `Start + L` (palette editor), and `Start + Select` (single-tick step)
+work immediately in any scene. See
+**[Debug mode & test rooms](../../games/tla/src/debug/README.md)** for the
+complete button-chord table, debug flags, and Camelot's five test overlays.
 
 ## 3. Edit an item, enemy, ability, shop, or Sunshine's Forge recipe
 
@@ -65,7 +54,7 @@ To change a display name or description, edit the matching `msgctxt` entry in
 
 1. Search `games/tla/text/en.po` (or `ja.po`, `de.po`, `es.po`, `fr.po`,
    `it.po`) for the line you want to edit.
-2. Preserve placeholder tags (`{actor_name:2}`, `{argument_signed_number}`,
+2. Preserve placeholder tags (`{actor_name:5}`, `{argument_signed_number}`,
    `{page_break}`, `{end_wait}`).
 3. Rebuild with `make tla-en` — `tools/ags-text` recomputes the context-Huffman
    trees automatically.
@@ -94,11 +83,11 @@ To change a display name or description, edit the matching `msgctxt` entry in
 
 ## 7. Edit a map or music rule
 
-- **Maps:** Open a map folder under `games/tla/src/map/` (e.g., `daila/`) and
-  edit `grid_picture.tsv` (tiles), `grid_behavior.tsv` (behaviors),
-  `grid_shape.tsv` (terrain flags), `shape_grid.tsv` (ground height shapes),
-  `grid_actors.tsv` (roof priority), or `points.tsv` (numbered anchor points
-  paired with `field/scene_items.s`).
+- **Maps:** Open a map folder under `games/tla/src/map/` (e.g.,
+  `daila_flooded/`) and edit `grid_picture.tsv` (tiles), `grid_behavior.tsv`
+  (behaviors), `grid_shape.tsv` (terrain flags), `shape_grid.tsv` (ground height
+  shapes), `grid_actors.tsv` (roof priority), or `points.tsv` (numbered anchor
+  points paired with `field/scene_items.s`).
 - **Music & SFX:** Area music rules live in `games/tla/src/field/music_rules.s`;
   special boss tracks live in `EncounterBattleMusic`
   (`games/tla/src/field/scene_rules.c`); editable MIDI sequences and 8-bit PCM

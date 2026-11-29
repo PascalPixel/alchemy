@@ -31,7 +31,7 @@ alike. For everything else:
 | A sprite, monster, tileset, or UI picture                | A PNG under `src/graphics/`                                                                                                                       |
 | A song, SFX, or music rule                               | [`../sound/`](../sound), [`field/music_rules.s`](field/music_rules.s), and `EncounterBattleMusic` in [`field/scene_rules.c`](field/scene_rules.c) |
 | A map's tiles, terrain flags, heights, or items          | `src/map/<place>/` (`grid_*.tsv`, `shape_grid.tsv`, `points.tsv`)                                                                                 |
-| Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `game/item_ids.h`, `sprite_ids.h`                                              |
+| Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `ability_ids.h`, `sprite_ids.h`                                  |
 
 To read the game in execution order from power-on, start at `syInit` in
 [`system/system_start_up.c`](system/system_start_up.c), which hands off to
@@ -51,7 +51,7 @@ To read the game in execution order from power-on, start at `syInit` in
 | [`window/`](window/README.md)               | [Dialogue, Menus & Shops](../../../docs/tla/ui.md)  | `mnWindowSystemUpdate` & `mnWindowSystemUpdateBattle` (12 windows in all editions), context-Huffman decoding, text typing/backends, Pause menu & save-lock flags, shared battle/debug screens                           |
 | [`menu/`](menu/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tla/ui.md)  | Paginated 8-member field menu + QoL shortcuts, live-copy Djinn preview, Echo tutorial, `title_intro.c`, `credits.c` (prologue crawl & ending scroll)                                                                    |
 | [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tla/ui.md)  | Shops & General Stores (`shop_tables.c`), sanctums, inns, Sunshine's Forge (`shop_forge.c`), item picker (reused by Naribwe's fortune teller)                                                                           |
-| [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tla/assets.md)     | 3,422 indexed PNGs and `.tsv` tables (716 sprite rows, 105 monster strips, 126 tileset folders + 72 palettes, 82 battle backgrounds, summon textures, fonts, UI)                                                        |
+| [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tla/assets.md)     | Indexed PNGs and `.tsv` tables (sprites, monsters, tilesets, standalone palettes, battle backgrounds, summon textures, fonts, UI)                                                                                       |
 | [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tla/assets.md)     | `sySoundPlay` (`700+` BGM, heard-track bitfield, 4-player SFX fallback), BGM ramps, debug sound test, plus TLA driver overrides in [`sdk/sound/`](sdk/sound)                                                            |
 | [`debug/`](debug/README.md)                 | [Debugging & Modding](../../../docs/tla/modding.md) | 5 debug overlays covering 12 test rooms (`TEST0`–`TEST7`, `level.c`, `shop_test.c`, `psynergy_test.c`, `psynergy_test_2.c`)                                                                                             |
 

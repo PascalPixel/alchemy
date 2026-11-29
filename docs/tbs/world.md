@@ -1,9 +1,9 @@
 # World, Scenes & Maps
 
-The field engine runs everything outside battle and menus in Golden Sun: The
-Broken Seal: towns, houses, dungeons, the World Map, and even the Title Screen,
-File Screen, and Battle Arena. One shared engine (`field/`) drives every place
-identically, querying the currently loaded scene overlay (`scene/`) for local
+One shared field engine runs everything outside battle and menus in Golden Sun:
+The Broken Seal: towns, houses, dungeons, the World Map, and even the Title
+Screen, File Screen, and Battle Arena. Every place runs on the same engine
+(`field/`), querying the currently loaded scene overlay (`scene/`) for local
 NPCs, cues, exits, and cutscenes.
 
 ## Field mode and the request loop

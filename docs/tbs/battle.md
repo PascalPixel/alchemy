@@ -1,13 +1,14 @@
 # Battle & Effects
 
-Battle mode (`btRun` in `battle/`) runs every fight in Golden Sun: The Broken
-Seal — random encounters, Mimics, story bosses, Colosso, and link-cable Battle
-Arena matches — through one clean turn-and-action pipeline decoupled from its
-visual spell effects (`battle_effect/`).
+Battle mode (`btRun`) runs every fight in Golden Sun: The Broken Seal through
+one turn-and-action pipeline decoupled from its visual spell effects. Random
+encounters, Mimics, story bosses, Colosso, and link-cable Battle Arena matches
+all share the same engine (`battle/`) and 128×128 effect renderer
+(`battle_effect/`).
 
 ## Entering a battle and spawning formations
 
-![Isaac walks through Goma Cave until a random battle starts, wins the battle, and returns to the same spot in the cave](https://alchemy.pascalpixel.com/guides/overworld/battle-return.gif)
+![A battle opens: watch the camera swing in as a Lizard King, a Harridan, and two Stone Soldiers are announced one after another and the Fight menu appears](https://alchemy.pascalpixel.com/guides/battle/opening.gif)
 
 Random encounters, Mimics, and cutscene scripts all start a battle identically:
 write a **[formation](glossary.md#unit-and-formation)** ID (`Formations`, **380
@@ -19,9 +20,9 @@ Each formation specifies up to 5 enemy species with min/max spawn counts (up to
 into the same 332-byte `UNIT` struct as party members
 ([RPG Data & Rules](rpg-data.md#unified-unit-records-and-from-scratch-stat-recalculation)).
 
-## Turn loop, two-phase enemy AI, and the three-step action pipeline
+## Turn loop, two-phase enemy AI, and the action pipeline
 
-![One turn against a Lizard King, a Harridan, and two Stone Soldiers: Ivan, Isaac, Garet, and Mia execute their chosen commands in Agility order](https://alchemy.pascalpixel.com/guides/battle/turn-order.gif)
+![One turn against a Lizard King, a Harridan, and two Stone Soldiers: watch Ivan, Isaac, Garet, and Mia execute their commands in Agility order](https://alchemy.pascalpixel.com/guides/battle/turn-order.gif)
 
 Each turn collects commands, sorts active fighters by Agility and priority, and
 checks for victory or defeat after every single action so a fight can end
@@ -37,10 +38,11 @@ earlier in the turn.
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart TD
   input(["Collect player commands & enemy guard/flee AI picks"]) --> sort(["Sort active fighters by Agility & priority"])
-  sort --> build(["1. Build action (enemy re-picks live target; roll unleashes & spread)"])
-  build --> stage(["2. Stage action (movement, glow, launch battle effect)"])
-  stage --> resolve(["3. Resolve math & push hit/HP/log events to playback queue"])
-  resolve --> next{"More actions & both sides alive?"}
+  sort --> build(["1. Build plan: btActionRunBuild (re-pick enemy target, roll unleashes & spread)"])
+  build --> stage(["2. Stage action: btStagingDispatchAction (lunge/glow, install btPlaybackRun, launch effect)"])
+  stage --> impact(["3. Impact hand-off: effect fires btPlaybackStart() while still animating"])
+  impact --> playback(["4. Resolve & drain: btPlaybackRun calls btAbilityApplyToTarget per target & plays hit/HP/log queue"])
+  playback --> next{"More actions & both sides alive?"}
   next -- "Yes" --> build
   next -- "Turn over" --> endturn(["Regen, poison/ailments, Djinn recovery"])
   endturn --> input
@@ -49,19 +51,21 @@ flowchart TD
   classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
   class input,finish mainRoutine
-  class sort,build,stage,resolve,endturn mode
+  class sort,build,stage,impact,playback,endturn mode
   class next request
 ```
 
-1. **Build (`battle_action.c`, `battle_targeting.c`):** Decides everything
-   uncertain up front — weapon unleashes, area-of-effect target spread, critical
-   hits, and dodges — because each animates differently.
-2. **Stage (`battle_staging.c`):** Handles visual presentation — camera swing,
-   attacker lunge, cast glow, announcement text, and launching the ability's
-   **battle effect**.
-3. **Resolve (`battle_ability.c`):** Applies damage, healing, ailments, and
-   deaths target by target in memory, pushing visual reactions onto the
-   **playback queue**.
+1. **Build (`battle_action.c`, `battle_targeting.c`):** `btActionRunBuild`
+   decides everything uncertain up front — weapon unleashes, target spread,
+   critical hits, and dodges — because each animates differently.
+2. **Stage (`battle_staging.c`):** `btStagingDispatchAction` runs the camera
+   swing, attacker lunge or cast glow, installs `btPlaybackRun` on the tick
+   pass, and launches the foreground **battle effect**.
+3. **Impact & resolution (`battle_playback.c`, `battle_ability.c`):** At the
+   impact tick, the battle effect signals `btPlaybackStart()`. `btPlaybackRun`
+   then resolves each target via `btAbilityApplyToTarget` (applying HP/status
+   math instantly and queueing reactions via `btPlaybackPush`) and drains
+   flinches, damage numbers, and log lines while the spell finishes animating.
 
 ## Decoupled battle effects and the playback queue
 
@@ -79,11 +83,12 @@ battle mode:
 
 They meet at one hand-off: at the exact impact frame (for Quake, **16 ticks
 before its end**), the effect calls **`btPlaybackStart()`**. From that tick
-onward, the playback event drains queued reactions concurrently — shaking
-targets, dropping HP bars, printing damage numbers, and dissolving defeated
-enemies — while the spell animation finishes fading out.
+onward, the playback event resolves each target and drains hit shakes, HP drops,
+damage lines, and enemy dissolves concurrently while the spell fades out.
 
 ## Zoomed backgrounds, spoils, and link battles
+
+![A battle in Goma Cave ends: watch the last enemy dissolve, experience and coins tally up, and the cave return where the party stood](https://alchemy.pascalpixel.com/guides/battle/won.gif)
 
 - **Zoomed 2-half backgrounds:** The battlefield is one flat backdrop on the
   GBA's single affine layer that can zoom and slide smoothly via HBlank DMA as
@@ -99,8 +104,8 @@ enemies — while the spell animation finishes fading out.
 ## Code references
 
 - **[Battle engine (`games/tbs/src/battle/`)](../../games/tbs/src/battle/README.md)**
-  — File map, turn/AI/action/staging/ability/playback modules, background
-  renderer, spoils, auto-battle, and link battles.
+  — File map, turn/AI/action/staging/ability/playback modules, weapon unleashes,
+  zoomed backgrounds, spoils, auto-battle, and link battles.
 - **[Battle effects (`games/tbs/src/battle_effect/`)](../../games/tbs/src/battle_effect/README.md)**
   — 128×128 brightness canvas, palette ramps, VBlank trail decay, assembly
   blitters, motes, and all 16 single-element summons.

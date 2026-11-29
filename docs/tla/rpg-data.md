@@ -1,20 +1,21 @@
 # RPG Data & Rules
 
-Golden Sun: The Lost Age expands every RPG table from The Broken Seal — 516 item
-rows, 734 abilities, 380 enemies, 244 classes with 16-bit ability IDs, 72 named
-Djinn, 29 summons (13 multi-element), and an 8-member roster — while keeping the
-exact same dense-index table design and from-scratch stat recalculation
-invariant.
+Every item, spell, enemy, class, Djinni, summon, and story flag in Golden Sun:
+The Lost Age lives in dense index-based C tables. One clean invariant ties them
+together: derived stats are always recomputed from scratch rather than patched
+incrementally.
 
 ## Dense index-based tables
 
 Game structs never store their own names or duplicate static metadata. Every
-entity is identified by a dense integer row index in `include/game/*_ids.h`:
+entity is identified by a dense integer row index defined in `include/*_ids.h`
+(`item_ids.h`, `ability_ids.h`, `enemy_ids.h`, `djinn_ids.h`, plus
+`include/game/character_ids.h`):
 
 - `ITEM_HEALING_RING` (265) reads stats from `ItemDefinitionTable[265]` and its
   display name from offset `265` past the first item name in `text/<lang>.po`.
-- Because ability IDs exceed 255 in TLA (734 rows total), `ClassDefinitionTable`
-  widens learned Psynergy IDs from bytes to **16-bit halfwords**.
+- Because ability IDs exceed 255 in TLA, `ClassDefinitionTable` widens learned
+  Psynergy IDs from bytes to **16-bit halfwords**.
 
 ```c
 [ITEM_LONG_SWORD] = {
@@ -29,7 +30,7 @@ entity is identified by a dense integer row index in `include/game/*_ids.h`:
 
 ## Unified `UNIT` records and from-scratch stat recalculation
 
-![Felix opens the Status screen in Daila showing his class, recalculated stats, Echo set on him, and elemental levels](https://alchemy.pascalpixel.com/tla/guides/menu/summary-screen.gif)
+![Felix opens the Status screen in Daila: watch his class, derived stats, Echo set on him, and elemental levels update together from one UNIT record](https://alchemy.pascalpixel.com/tla/guides/menu/summary-screen.gif)
 
 Every fighter — all 8 playable characters in `CharacterUnits` and up to 6 active
 battle enemies — uses the same **332-byte `UNIT` struct** (fetched via
@@ -47,6 +48,8 @@ active buffs — eliminating bonus drift and powering the Djinn menu's live-copy
 preview. Current HP and PP rescale proportionally when max HP/PP changes.
 
 ## Djinn, classes, item-class series, and summons
+
+![Felix opens the Djinn screen and puts Echo on standby: watch the stat arrows preview his exact recalculated HP, PP, and Attack before Is this OK? confirms](https://alchemy.pascalpixel.com/tla/guides/menu/djinn-standby.gif)
 
 - **Elemental levels & classes (`gmClassDetermine`):** Each character starts
   with **5 innate elemental points** in their native element plus **+1 per Set
@@ -82,7 +85,7 @@ preview. Current HP and PP rescale proportionally when max HP/PP changes.
 
 ## Game flags and auto-clearing puzzle state
 
-![In Mikasalla, Felix collects the Mars Djinni Spark; setting its game flag removes it when the room reloads](https://alchemy.pascalpixel.com/tla/guides/game/djinni-flag.gif)
+![In Mikasalla, Felix collects the Mars Djinni Spark; watch the room reload afterward with Spark gone because its game flag is now set](https://alchemy.pascalpixel.com/tla/guides/game/djinni-flag.gif)
 
 World persistence lives in **4,096 boolean flags** (`GameFlags`). In TLA,
 `syGameFlag*` moved from `game/` into `system/system_flags.c` (wrapping flag

@@ -1,12 +1,12 @@
 # Graphics & Sound
 
-Every visual and audio asset in Golden Sun: The Lost Age lives in an editable
-modern format — 3,422 indexed PNGs, `.tsv` metadata tables, MIDI sequences, and
-8-bit PCM WAV samples — compiled byte-for-byte into GBA formats during `make`.
+Every picture and sound in Golden Sun: The Lost Age lives in an editable format
+— indexed PNGs, `.tsv` metadata tables, MIDI sequences, and 8-bit PCM WAV
+samples — and compiles byte-for-byte into GBA hardware formats during `make`.
 
 ## GBA graphics fundamentals
 
-![The Lost Age intro fades from dark red to full color by stepping hardware palette entries](https://alchemy.pascalpixel.com/tla/guides/graphics/title-fade.gif)
+![The Lost Age intro fades in: watch the clouds brighten from dark red toward their true colors as hardware palette entries step forward](https://alchemy.pascalpixel.com/tla/guides/graphics/title-fade.gif)
 
 The GBA uses **indexed color**: images store palette indices while hardware
 palettes map indices to 15-bit RGB colors (32 levels per channel;
@@ -23,29 +23,33 @@ without rewriting tile data.
 
 ### Character sprites and 5-direction animations
 
-Character sheets (`sprite/`) are vertical PNG strips (e.g., `isaac.png`: 215 ×
-32×32 poses) paired with `.tsv` animation scripts
-(`picture 55 6, picture 30 6, ..., loop`) and enemy `battle_*.tsv` tables.
-Indices step by 5 (S, SE, E, NE, N, mirroring the 3 west facings) and register
-in the **716-row** `sprite/sprites.tsv`.
+Character sheets (`sprite/`) are vertical PNG strips (for example, `isaac.png`
+holds 215 pictures of 32×32) paired with tab-separated `.tsv` animation scripts
+— here is `sprite/isaac.tsv` animation 2 (walk):
 
-### Palette-swapped monsters
+```tsv
+2	picture	55	7
+2	picture	30	7
+2	picture	35	7
+2	picture	40	7
+2	picture	45	7
+2	picture	50	7
+2	loop
+```
 
-![A battle opens on a Wild Wolf; watch its sprite swap between front and back poses as the orbiting camera swings around](https://alchemy.pascalpixel.com/tla/guides/graphics/monster.gif)
-
-`monster/` holds **105** `8bpp` PNG strips (using between 39 and 157 colors:
-64×64 front/back pairs drawn at 3/4 scale by default, 32×32 small enemies, and
-dual-sprite `dragon_left.png`/`dragon_right.png` bosses), palette-swapped across
-all 380 enemy entries.
+Picture indices step in fives (S, SE, E, NE, N, horizontally mirrored for the 3
+west facings) so one animation works facing any direction. Monsters reuse the
+same sprite concept with front/back pose pairs for the orbiting battle camera,
+sharing 105 `8bpp` strips across 380 enemies through palette swaps.
 
 ### Tilesets, battle backgrounds, and 3D summon textures
 
-![The Lost Age intro valley separated into its background layer and flying bird sprite](https://alchemy.pascalpixel.com/tla/guides/graphics/title-intro-layers-3d.gif)
+![The Lost Age intro valley pulled apart into its background layer and flying bird sprite before closing back together](https://alchemy.pascalpixel.com/tla/guides/graphics/title-intro-layers-3d.gif)
 
-- **Tilesets (`tileset/`):** **126** map tileset folders plus `tileset/palette/`
-  holding **72** standalone recolor palettes (14×16 colors each so sub-palettes
-  14–15 remain reserved for UI).
-- **Battle backgrounds & summons:** **82** 256×120 128-color bitmaps
+- **Tilesets (`tileset/`):** Maps borrow palettes (14×16 colors so sub-palettes
+  14–15 remain reserved for UI) and 512-tile `4bpp` sheets independently, backed
+  by standalone recolor palettes in `tileset/palette/`.
+- **Battle backgrounds & summons:** 82 raw 256×120 128-color bitmaps
   (`battle_backgrounds/`, half-palette for credits crossfades) plus
   variable-sized `battle_effects/` and `summon/` artwork including textures
   mapped onto TLA's 3D summon models.
@@ -54,6 +58,8 @@ Static assets link directly into their owning module; dynamically loaded assets
 register in the 2,048-row resource directory.
 
 ## Sound architecture, `700+` tracks, and MusicPlayer2000 (m4a)
+
+![Felix scoops under a puddle in Daila: watch the Psy Crystal rise as the treasure jingle ducks Daila's music](https://alchemy.pascalpixel.com/tla/guides/field/scoop.gif)
 
 All audio routes through `sySoundPlay` (`sound/sound_play.c`), taking a numeric
 ID from `include/sounds.h`:
@@ -78,7 +84,7 @@ the system library's `r4`-scratch ABI).
 
 ### Rule-based area music, party-/ship-aware battle music, and VBlank ducking
 
-![Felix stays at Daila's inn while the screen closes to black, waits for the inn jingle to finish, and fades town music back in](https://alchemy.pascalpixel.com/tla/guides/sound/inn-fanfare.gif)
+![Felix stays at Daila's inn: watch how long the screen stays black — it is waiting for the inn fanfare to finish before town music swells back in](https://alchemy.pascalpixel.com/tla/guides/sound/inn-fanfare.gif)
 
 - **Area rules (`fdChooseMusic`):** Scans `field/music_rules.s`
   (scene/area/entrance + optional flag; first match wins) before the scene
@@ -98,7 +104,7 @@ the system library's `r4`-scratch ABI).
 ## Code references
 
 - **[Graphics assets (`games/tla/src/graphics/`)](../../games/tla/src/graphics/README.md)**
-  — Complete folder inventory of all 3,422 PNGs and `.tsv` tables plus
+  — Folder inventory of all ~3,400 PNGs and `.tsv` tables, monster strips, and
   `ags-graphics` build details.
 - **[Audio engine & assets (`games/tla/src/sound/`)](../../games/tla/src/sound/README.md)**
   — `sound_play.c`, `sound_test.c`, `sounds.h`, `music_rules.s`,

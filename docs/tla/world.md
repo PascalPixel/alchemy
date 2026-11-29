@@ -1,10 +1,10 @@
 # World, Scenes & Maps
 
-The field engine runs everything outside battle and menus in Golden Sun: The
-Lost Age: towns, dungeons, the World Map, sailing and flying the Lemurian Ship,
-the Title and File Screens, and the Battle Arena lobby. One shared engine
-(`field/`) drives all 325 scenes identically, querying the active scene overlay
-(`scene/`) for local NPCs, cues, exits, and cutscenes.
+One shared field engine runs everything outside battle and menus in Golden Sun:
+The Lost Age: towns, dungeons, the World Map, sailing and flying the Lemurian
+Ship, the Title and File Screens, and the Battle Arena lobby. Every scene runs
+on the same engine (`field/`), querying the active scene overlay (`scene/`) for
+local NPCs, cues, exits, and cutscenes.
 
 ## Field mode and the request loop
 

@@ -11,7 +11,8 @@ are noted where relevant.
 
 Reconstructed C, assembly, and editable assets (PNG, WAV, MIDI, `.po`, `.tsv`)
 that compile and link into a ROM **byte-for-byte identical** to the original
-retail cartridge — bugs and quirks intact ([Welcome](../../games/README.md)).
+retail cartridge — bugs and quirks intact
+([Documentation home](../../games/README.md)).
 
 ### Edition
 
@@ -148,7 +149,9 @@ and a **metatile behavior** ID (`240+` universal; lower values scene-specific)
 An **actor** (`ActorsWork`, up to **64** per scene) is any independent field
 entity: Isaac, NPCs, chests, snow footprints, Psynergy sparks, or the camera
 target. Each runs a non-blocking `SC_*` bytecode **actor script** stepped every
-tick by `fdActorUpdateAllOnField`.
+tick by `fdActorUpdateAllOnField`. An actor's **watched actor** is the target ID
+stored alongside its script so generic orders like "face target" or "walk toward
+target" work for any pair of actors.
 
 ### Cue, script, and script command
 
@@ -164,13 +167,21 @@ A prioritized request recorded in `FieldStateWork` during a tick and serviced
 cleanly between ticks by `fdModeRun` (12 kinds: battle, talk, examine, step,
 menu, Psynergy, exit, etc.).
 
+### Still image and map screen
+
+Because the tilted World Map consumes the GBA's affine background layer, opening
+a menu or dialogue freezes the view onto a static **still image** first so UI
+windows have a layer to draw on. Pressing `R` on the World Map opens the flat
+**map screen**, placing a marker for every visited area by scaling its real
+World Map coordinates.
+
 ### Debug menus
 
 Hidden developer tools gated by `DebugMode`: `Start + B` scene selector,
 `Select + B` 4,096-flag editor, `Start + L` live palette editor,
 walk-through-walls (`L`), single-tick freeze/step (`Start + Select`), cutscene
 fast-forward (`R`/`L`), battle instant win, sound test, and 10 test rooms across
-3 overlays ([Debugging & Modding](modding.md)).
+3 overlays ([Debug mode & test rooms](../../games/tbs/src/debug/README.md)).
 
 ## Battle & RPG Data
 
@@ -182,32 +193,43 @@ and active battle enemies, recomputed from scratch by `gmUnitCalculate`. A
 **formation** (`Formations`, **380** rows) defines an enemy encounter group (up
 to 5 slots).
 
+### Power and Resist
+
+Every `UNIT` holds an elemental **Power** and **Resist** score for Venus,
+Mercury, Mars, and Jupiter; the gap between the caster's Power and the target's
+Resist scales elemental damage and chooses whether the damage line ends in `!!!`
+(weakest element) or `.` (strongest element).
+
 ### Playback queue and battle effect
 
 A **battle effect** (`battle_effect_*.c`) is a blocking C animation painted onto
 a 128×128 6-bit brightness canvas (using palette ramps, VBlank decay, blitters,
 and particle **motes**). At the impact frame it calls `btPlaybackStart()` to
 release the **playback queue** (`battle_playback.c`), a tick-pass event that
-concurrently animates hit shakes, HP drops, and log lines
+concurrently resolves targets and animates hit shakes, HP drops, and log lines
 ([Battle & Effects](battle.md)).
 
-### Psynergy, Djinn, and Summons
+### Psynergy
 
-Golden Sun's magic system spans four ordered elements: **Venus** (earth),
-**Mercury** (water), **Mars** (fire), and **Jupiter** (wind).
-
-**Psynergy** spends **PP** to cast elemental spells in battle or interact with
-puzzles on the field:
+Elemental abilities across four ordered elements — **Venus** (earth),
+**Mercury** (water), **Mars** (fire), and **Jupiter** (wind) — that spend **PP**
+to cast spells in battle or solve puzzles on the field.
 
 ![Isaac casts Growth at Garet, Ivan, and Mia](https://alchemy.pascalpixel.com/abilities/growth.gif)
 
-**Djinn** (**28** in TBS) boost stats and element levels (determining class)
-while Set, or unleash to Standby for combat effects:
+### Djinn
+
+Elemental creatures (**28** in The Broken Seal) that boost a character's stats
+and elemental levels (deriving their class) while Set, or unleash to Standby for
+special combat effects.
 
 ![Ivan unleashes the Jupiter Djinni Gust against Mia](https://alchemy.pascalpixel.com/abilities/gust.gif)
 
-**Summons** (**16** single-element summons in TBS) spend Standby Djinn for
-multi-target elemental sequences:
+### Summons
+
+Multi-target elemental sequences (**16** single-element summons in The Broken
+Seal) paid for by spending Standby Djinn, after which those Djinn enter Recovery
+and return one per turn.
 
 ![Isaac summons Ramses against Garet, Ivan, and Mia](https://alchemy.pascalpixel.com/abilities/ramses.gif)
 

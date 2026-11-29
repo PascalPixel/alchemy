@@ -1,9 +1,9 @@
 # Dialogue, Menus & Shops
 
-Every bordered UI box in Golden Sun: The Lost Age — villager dialogue, battle
-messages, the paginated 8-member field menu, the Pause menu, shops, General
-Stores, sanctums, inns, and Sunshine's Forge — runs on one shared UI engine
-(`window/`, `menu/`, `shop/`).
+Every bordered UI box in Golden Sun: The Lost Age runs on one shared interface
+engine (`window/`, `menu/`, `shop/`). Villager dialogue, battle messages, the
+paginated 8-member field menu, the Pause menu, shops, General Stores, sanctums,
+inns, and Sunshine's Forge all build on the same window primitives.
 
 It rests on two patterns from [Engine & Runtime](engine.md): one per-tick event
 (`mnWindowSystemUpdate`, or `mnWindowSystemUpdateBattle` in combat) animates and
@@ -32,7 +32,7 @@ character, and the character just decoded picks the tree used for the next one.
 Sentences carry named placeholders instead of hardcoded values:
 
 ```text
-You guys are so lucky, {actor_name:2}.
+Ah! {actor_name:5}, you're awake!
 {argument_actor_name:1} takes {argument_signed_number} damage!
 ```
 

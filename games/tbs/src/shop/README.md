@@ -1,47 +1,34 @@
 # Shops, Sanctums & Inns (`games/tbs/src/shop/`)
 
-Town counters in The Broken Seal — weapon, armor, and item shops, sanctums,
-inns, and the full-pack item-drop picker — are blocking C calls invoked by an
-NPC's talk script when Isaac faces the keeper across the counter (talk from the
-side and you get ordinary gossip instead). For conceptual context, see
+This folder implements The Broken Seal's blocking town counters — weapon, armor,
+and item shops, sanctums, inns, and the full-pack item-drop picker. For
+conceptual context, see
 [Dialogue, Menus & Shops](../../../../docs/tbs/ui.md#shops-sanctums-inns-and-saving-ui).
 
-## Shops: one table, three voices
+## Pricing, services, and `shop_stock.c`
 
-![Isaac buys an Herb for 10 coins at Bilibin's item shop and Your Coins drops from 500 to 490](https://alchemy.pascalpixel.com/guides/shop/shop.gif)
+![In a Sanctum, choosing Revive quotes a price for downed allies, skips healthy ones, and plays the revival sparkle animation](https://alchemy.pascalpixel.com/guides/shop/sanctum.gif)
 
-A visit loops over four icons — Buy, Sell, Artifacts, and Repair — until `B`
-exits back to the scene script. Three design choices carry the whole shop
-system:
-
-- **One shop per row ([`shop_stock.c`](shop_stock.c)):** Every shop in the game
-  is a single row naming its kind, ordinary stock, and rare stock — edit
-  `shop_stock.c` to change any town's inventory.
-- **One shop, three voices:** Weapon, armor, and item shops run identical code
-  with parallel message blocks; the code asks for "line N of this shop's set" so
-  each merchant speaks in character without branching logic.
-- **World-owned rare items & Game Tickets:** Rare artifacts track global
-  counters in [`../game/`](../game/README.md), so an artifact sold in one town
-  appears in the Artifacts menu of any matching shop worldwide. Shops buy at 75%
-  (50% if broken) and repair at 25%. Cumulative coins spent increment a
-  deterministic hidden tally that awards a Game Ticket at each threshold — it
-  looks like luck and is not.
-
-## Sanctums, inns, and the item picker
-
-![In a Sanctum, choosing Revive quotes a price for downed allies and plays the revival sparkle animation](https://alchemy.pascalpixel.com/guides/shop/sanctum.gif)
-
+- **Shop stock table ([`shop_stock.c`](shop_stock.c)):** One row per shop naming
+  its kind, ordinary stock, and rare stock; weapon, armor, and item shops run
+  identical code indexing parallel dialogue sets by fixed offset.
+- **Pricing, global artifacts, and Game Tickets:** Shops buy at 75% (50% if
+  broken) and repair at 25%. Rare artifacts increment global counters in
+  [`../game/`](../game/README.md); cumulative coins spent increment a hidden
+  deterministic tally granting Game Tickets at fixed thresholds.
 - **Sanctums (`shop_sanctum.c`):** Revive, Cure Poison, Repel Evil, and Remove
-  Curse share one grey-out and sparkle light-show sequence, differing only in
-  what status they check, what they clear, and the fee.
-- **Inns (`shop_inn.c`):** Charge per living party member; downed members are
+  Curse share one light-show sequence differing only in status check, clear
+  mask, and fee.
+- **Inns (`shop_inn.c`):** Charge per living party member; downed allies are
   neither billed nor healed.
-- **Item picker (`shop_item_picker.c`):** When every pack is full and the party
-  finds an item, this screen reuses the Sell UI with the shopkeeper removed.
+- **Item picker (`shop_item_picker.c`):** Reuses the Sell UI without a
+  shopkeeper when every pack is full on treasure pickup.
 
 ## File map
 
-`shop.c` (`shop_internal.h`) `#include`s `shop_run.c` (Buy/Sell/Artifacts/Repair
-loop), `shop_buy.c`, `shop_sell.c`, `shop_repair.c`, `shop_cursor.c`,
-`shop_sanctum.c`, `shop_inn.c`, and `shop_item_picker.c` into one object
-alongside [`shop_stock.c`](shop_stock.c) and `stubs.s`.
+| File(s)                                                                     | Role                                                                       |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [`shop.c`](shop.c), `shop_internal.h`                                       | Parent translation unit `#include`ing all `shop_*.c` parts into one object |
+| `shop_run.c`, `shop_buy.c`, `shop_sell.c`, `shop_repair.c`, `shop_cursor.c` | Main Buy/Sell/Artifacts/Repair loop and trade sub-screens                  |
+| [`shop_stock.c`](shop_stock.c)                                              | Master stock table for every town shop                                     |
+| `shop_sanctum.c`, `shop_inn.c`, `shop_item_picker.c`, `stubs.s`             | Sanctum, inn, full-pack item picker, and jump-table stubs                  |

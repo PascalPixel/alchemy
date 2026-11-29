@@ -1,15 +1,19 @@
 # Debug Mode & Test Rooms (`games/tbs/src/debug/`)
 
-Camelot left its internal developer menus, gameplay cheats, and 10 test rooms
-intact on The Broken Seal's retail cartridge behind one global byte, `DebugMode`
-(cleared to `0` at boot in `system/system_start_up.c`; only an unreachable
-sprite viewer turns it on). For step-by-step instructions on enabling it and
-editing the game, see [Debugging & Modding](../../../../docs/tbs/modding.md).
+Camelot's developers did not walk from Vale to Venus Lighthouse every time they
+wanted to test a room. Their scene selector, flag editor, palette editor,
+cheats, and 10 test rooms still ship on the retail cartridge behind one global
+byte, `DebugMode` (cleared to `0` at boot in `system/system_start_up.c`; only an
+unreachable sprite viewer turns it on). For step-by-step instructions on
+enabling it and editing the game, see
+[Debugging & Modding](../../../../docs/tbs/modding.md).
 
 ## `DebugMode` shortcuts and flags
 
-Set `DebugMode = 1` in `system/system_start_up.c` (or in an emulator's RAM
-watch) to enable every hook below:
+![The TBS debug scene selector opened in Vale, stepping through SPWV00, PLOGV00, WORLD, UTIL, TITLE, MENU, and GET_ITEM](https://alchemy.pascalpixel.com/guides/debug/map-select.gif)
+
+Set `DebugMode = 1` inside `syInit()` in `system/system_start_up.c` (or in an
+emulator's RAM watch) to enable every hook below:
 
 | Input / Flag                               | Where     | Effect                                                                                                                                                                              |
 | ------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

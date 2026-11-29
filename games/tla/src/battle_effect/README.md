@@ -1,41 +1,35 @@
 # Battle Effects (`games/tla/src/battle_effect/`)
 
-Every combat spectacle in The Lost Age — sword streaks, tiered Psynergy, Djinni
-preludes, 29 summons, and IWRAM software-rasterized 3D meshes — runs here as a
-self-contained visual handler that decides no damage and simply signals the
-battle engine when the blow lands. For the conceptual architecture, see
-[Battle & Effects](../../../../docs/tla/battle.md#decoupled-battle-effects-the-playback-queue-and-3d-models).
+Every combat spectacle in The Lost Age runs here as a blocking C handler on a
+128×128 brightness canvas, adding IWRAM software-rasterized 3D meshes for sequel
+summons. Each handler decides no combat math and simply signals
+`btPlaybackStart` at the impact tick
+([Battle & Effects](../../../../docs/tla/battle.md#decoupled-battle-effects-the-playback-queue-and-3d-models)).
 
-## Dispatch, variants, and 29 summons
+## Dispatch, variants, and the 128×128 brightness canvas
 
-![Felix casts Quake Sphere at Jenna, Sheba, and Piers as rock pillars erupt beneath them](https://alchemy.pascalpixel.com/tla/abilities/quake-sphere.gif)
+![Jenna casts Heat Wave at Piers: an additive brightness canvas makes flames glow across the darkened battlefield](https://alchemy.pascalpixel.com/tla/abilities/heat-wave.gif)
 
 `AbilityBattleEffects` in
 [`../battle/ability_staging.c`](../battle/ability_staging.c) maps each ability
 to an effect ID plus a variant (`0`, `1`, `2`, ...) so tiered lines like Quake,
-Earthquake, and Quake Sphere share one handler with scaled timings and counts.
-The 4 basic elemental summons run through the table; the remaining **25
-summons** (Ramses through Iris, including all 13 multi-element summons from
-Zagan to Iris) dispatch to dedicated handlers through `btEffectRunSummon`.
+Earthquake, and Quake Sphere share one handler. The 4 basic elemental summons
+run through the table; the remaining **25 summons** (Ramses through Iris,
+including all 13 multi-element summons) dispatch to dedicated handlers via
+`btEffectRunSummon`.
 
-## The 128×128 brightness canvas
-
-![Jenna casts Heat Wave at Piers: an additive brightness canvas makes flames glow across the darkened battlefield](https://alchemy.pascalpixel.com/tla/abilities/heat-wave.gif)
-
-Nearly every effect draws 6-bit brightness intensities (`0..63`) — not direct
-RGB colors — onto a 128×128 RAM canvas mapped through a 64-color palette ramp.
-The same drawing comes out as fire under one ramp and ice under another. Most
-effects stretch the canvas 2× horizontally and blend it additively so blasts
-glow like light, while solid effects like Quake draw 1× opaque so pillars
-occlude sprites behind them.
+Nearly every effect draws 6-bit brightness intensities (`0..63`) onto a 128×128
+RAM canvas mapped through a 64-color palette ramp — so the same drawing comes
+out as fire under one ramp and ice under another. Most effects stretch the
+canvas 2× horizontally and blend additively so blasts glow like light, while
+solid effects like Quake draw 1× opaque so pillars occlude sprites behind them.
 
 ## VBlank transfer and automatic trails
 
-![Jenna casts Fire at Felix, Piers, and Sheba: fireballs rise, hang, and stream into the targets with fading tails](https://alchemy.pascalpixel.com/tla/abilities/fire.gif)
+![Jenna casts Fire at Felix, Piers, and Sheba: watch each fireball leave a fading tail without drawing any trail sprite](https://alchemy.pascalpixel.com/tla/abilities/fire.gif)
 
-Handlers never write VRAM directly: they draw into RAM and wait a tick while
-`btEffectTransferCanvas` copies to VRAM during VBlank and applies one post-copy
-rule:
+Handlers draw into RAM and wait a tick while `btEffectTransferCanvas` copies to
+VRAM during VBlank and applies one post-copy rule:
 
 | Post-copy mode  | Visual result                                              |
 | --------------- | ---------------------------------------------------------- |
@@ -51,9 +45,8 @@ rule:
 Assembly blitters stamp graphics with replace, max-brightness, or additive
 blending (Ray keeps the brighter pixel so bolts stay uniform, while stronger
 variants add every other bolt so crossings flare). Shared round motes and square
-flares unpack at 10 sizes from
-[`../graphics/battle_effects/`](../graphics/README.md) (and summon textures from
-`../graphics/summon/`). Effect families reuse code aggressively: Gaia and
+flares unpack at 10 sizes from `../graphics/battle_effects/` and summon textures
+from `../graphics/summon/` ([Graphics assets](../graphics/README.md)). Gaia and
 Rockfall share one rock wall at different widths, Herbs borrow Ply's sparkles,
 Djinn share a **prelude** handler, and one shared **casting impact** handler
 covers 101 effect IDs. Start with `btEffectRunBolt` for a compact handler loop.
@@ -77,7 +70,10 @@ rasterizer kernels (`MODEL_KIND`) into IWRAM to draw rings, columns, coils
 
 ## File map
 
-[`battle_effect.c`](battle_effect.c) (`battle_effect_internal.h`) `#include`s
-all `battle_effect_*.c` handlers in ROM order, paired with
-[`effect_table.c`](effect_table.c), assembly blitters, `render_*.s` kernels, and
-`stubs.s`.
+| File(s)                                                          | Role                                                                             |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [`battle_effect.c`](battle_effect.c), `battle_effect_internal.h` | Parent translation unit `#include`ing all `battle_effect_*.c` parts in ROM order |
+| `battle_effect_*.c`                                              | Per-ability and 25 dedicated summon handlers (`btEffectRunBolt`, etc.)           |
+| [`effect_table.c`](effect_table.c)                               | Effect asset and handler dispatch tables                                         |
+| `render_*.s`                                                     | ARM IWRAM 3D software polygon rasterizer and vertex transform kernels            |
+| Assembly blitters, `stubs.s`                                     | 2D canvas blitter fragments and jump-table stubs                                 |

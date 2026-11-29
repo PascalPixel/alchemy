@@ -1,8 +1,8 @@
 # Scene Overlays (`games/tbs/src/scene/`)
 
-Every `.c` file here builds into a compressed scene overlay covering one or more
-places — 93 gameplay overlays here plus 3 debug overlays in
-[`../debug/`](../debug/README.md), spanning all 201 scenes of The Broken Seal.
+Each C file in this folder compiles into a compressed scene overlay — 93
+gameplay overlays here plus 3 debug overlays in
+[`../debug/`](../debug/README.md) covering all 201 scenes of The Broken Seal.
 Open any file (such as [`vale.c`](vale.c)) to read its tables and cutscenes; for
 conceptual context, see [World, Scenes & Maps](../../../../docs/tbs/world.md).
 
@@ -70,8 +70,9 @@ static void scValeEnterJennasGrandparentsHouse(void)
 
 To carry a cleared TBS save into _The Lost Age_ without a link cable,
 `file_screen.c` packs three tiers — **Bronze** (levels, Djinn, 1 byte of story
-flags, Psynergy items), **Silver** (+ base stats), and **Gold** (full
-inventories & coins) — through five clean steps:
+flags, and a Psynergy-item bitmask), **Silver** (+ base stats), and **Gold**
+(dropping the separate Psynergy-item bitmask in favor of all 15 inventory slots
+per character, stack quantities, and coins) — through five clean steps:
 
 1. Append a **CRC-16** over the payload bytes.
 2. XOR every preceding byte with the final byte so changing any single character

@@ -11,7 +11,8 @@ are noted where relevant.
 
 Reconstructed C, assembly, and editable assets (PNG, WAV, MIDI, `.po`, `.tsv`)
 that compile and link into a ROM **byte-for-byte identical** to the original
-retail cartridge — bugs and quirks intact ([Welcome](../../games/README.md)).
+retail cartridge — bugs and quirks intact
+([Documentation home](../../games/README.md)).
 
 ### Edition
 
@@ -85,8 +86,9 @@ Sunshine's Forge are blocking functions inside field mode, not modes
   `slSynch`). Only foreground C may call `sySynch()`.
 - **Tick:** One logical engine step (`TickCount`) inside `sySynch()`.
 - **Frame & VBlank:** One ~60 Hz display refresh (`FrameCount`) ending in the
-  vertical blanking interrupt (`syVBlankHandler`), which commits finished ticks,
-  polls input, and runs `MixerEnter`.
+  vertical blanking interrupt (`syVBlankHandler`), which refreshes DMA sound
+  buffers (`SoundDriverVSyncRefresh`), commits finished ticks, polls input, and
+  mixes overrun audio frames (`IwramSoundRenderVBlank`).
 - **Slowdown:** When a tick exceeds one frame, VBlank redisplays the prior frame
   until the tick finishes, stretching tick-timed gameplay smoothly while
   VBlank-timed music keeps exact tempo.
@@ -155,7 +157,9 @@ An **actor** (`ActorsWork`, up to **64** per scene; 80 scene actor IDs) is any
 independent field entity: leader, NPCs, chests, water splashes, Sand grains,
 Psynergy sparks, or the camera target. Each runs a non-blocking `SC_*` bytecode
 **actor script** stepped every tick by `fdActorUpdateAllOnField` (plus
-`fdActorMoveWithCarriers` for riders).
+`fdActorMoveWithCarriers` for riders). An actor's **watched actor** is the
+target ID stored alongside its script so generic facing and walking orders work
+for any pair of actors.
 
 ### Cue, script, and script command
 
@@ -171,6 +175,14 @@ A prioritized request recorded in `FIELD_STATE` (`RamHeapSlots->fieldState`)
 during a tick and serviced cleanly between ticks by `fdModeRun` (12 kinds; step
 cues and pushes precede random battles in TLA).
 
+### Still image and map screen
+
+Because the tilted World Map consumes the GBA's affine background layer, opening
+a menu or dialogue freezes the view onto a static **still image** first so UI
+windows have a layer to draw on. Pressing `R` on the World Map opens the flat
+**map screen**, placing a marker for every visited area (`L`/`R` cycles markers;
+`Select` zooms out).
+
 ### Lemurian Ship
 
 Piers's ship, replacing the leader actor on the World Map to sail across the sea
@@ -183,7 +195,8 @@ Hidden developer tools gated by `DebugMode`: `Start + B` scene selector,
 `Select + B` 4,096-flag editor, `Start + L` live palette editor,
 walk-through-walls (`L`), single-tick freeze/step (`Start + Select`), cutscene
 fast-forward (`R`/`L`), battle instant win, four `gmMainRoutineRun` debug
-starts, and 12 test rooms across 5 overlays ([Debugging & Modding](modding.md)).
+starts, and 12 test rooms across 5 overlays
+([Debug mode & test rooms](../../games/tla/src/debug/README.md)).
 
 ## Battle & RPG Data
 
@@ -195,32 +208,48 @@ characters (`CharacterUnits`) and up to 6 active battle enemies, recomputed from
 scratch by `gmUnitCalculate`. A **formation** (`Formations`, **660** rows)
 defines an encounter group.
 
+### Power and Resist
+
+Every `UNIT` holds an elemental **Power** and **Resist** score for Venus,
+Mercury, Mars, and Jupiter; the gap between the caster's Power and the target's
+Resist scales elemental damage and chooses whether the damage line ends in `!!!`
+(weakest element) or `.` (strongest element).
+
 ### Playback queue and battle effect
 
 A **battle effect** (`battle_effect_*.c`) is a blocking C animation painted onto
 a 128×128 6-bit brightness canvas using palette ramps, VBlank decay, blitters,
 motes, and — new in TLA — **3D software-rasterized polygon models**
 (`btRenderDrawModelList` in IWRAM). Calling `btPlaybackStart()` releases the
-**playback queue** (`battle_playback.c`) to animate hit shakes, HP drops, and
-log lines concurrently ([Battle & Effects](battle.md)).
+**playback queue** (`battle_playback.c`) to resolve targets and animate hit
+shakes, HP drops, and log lines concurrently ([Battle & Effects](battle.md)).
 
-### Psynergy, Djinn, and Summons
+### Battle Arena
 
-Golden Sun's magic system spans four ordered elements: **Venus** (earth),
-**Mercury** (water), **Mars** (fire), and **Jupiter** (wind).
+The link-cable 3-vs.-3 PvP lobby (`scene/lobby.c`) and sound test; holding
+`L + R + Select` while opening the lobby unlocks every music track regardless of
+whether it has been heard yet (`sySoundFlagSet`).
 
-**Psynergy** spends **PP** to cast elemental spells in battle or solve field
-puzzles:
+### Psynergy
 
-![Jenna casts Fire at Felix, Piers, and Sheba](https://alchemy.pascalpixel.com/tla/abilities/fire.gif)
+Elemental abilities across four ordered elements — **Venus** (earth),
+**Mercury** (water), **Mars** (fire), and **Jupiter** (wind) — that spend **PP**
+to cast spells in battle or solve puzzles on the field (adding 12 new field
+Psynergies in The Lost Age).
 
-**Djinn** (**72** named across both games) boost stats and element levels
-(determining class) while Set, or unleash to Standby for combat effects:
+### Djinn
+
+Elemental creatures (**72** named across both games) that boost a character's
+stats and elemental levels (deriving their class) while Set, or unleash to
+Standby for combat effects.
 
 ![Felix unleashes the Venus Djinni Echo against Sheba](https://alchemy.pascalpixel.com/tla/abilities/echo.gif)
 
-**Summons** (**29** in TLA, adding 13 multi-element summons) spend Standby Djinn
-for multi-target 2D/3D sequences:
+### Summons
+
+Multi-target elemental sequences (**29** in The Lost Age, adding 13
+multi-element summons with 3D polygon models) paid for by spending Standby
+Djinn.
 
 ![Felix summons Zagan against Jenna, Sheba, and Piers](https://alchemy.pascalpixel.com/tla/abilities/zagan.gif)
 

@@ -1,10 +1,8 @@
 # System Library (`games/tbs/src/system/`)
 
-This folder is the runtime kernel of The Broken Seal: boot, `sySynch()`, the
-20-slot event scheduler, `HeapSlots[64]` bump allocators, OAM depth sorting,
-register write queues, fixed-point and 3×4 matrix math, decompressors, atomic
-flash saving, link-cable I/O, the ROM header, and the 1,000-row resource
-directory. For the high-level runtime model, see
+This folder is the runtime kernel of The Broken Seal, owning startup, the
+`sySynch()` tick loop, events, heaps, math, flash saving, and the 8 MB Game Pak
+layout. For the high-level runtime model, see
 [Engine & Runtime](../../../../docs/tbs/engine.md).
 
 ## File map
@@ -49,13 +47,17 @@ executes from ROM — hot ARM routines live permanently in IWRAM
 | Affine BG reference origin can change every scanline                     | Drives the tilted World Map ground per scanline via HBlank DMA                                                                                                                                             |
 | Direct Sound is two sample FIFOs; mixing is software                     | Runs Camelot's custom 352-sample/frame IWRAM mixer every VBlank                                                                                                                                            |
 
-- **Register convention (`-fcall-used-r4`):** Standard ARM ABI treats `r0–r3` as
-  caller-saved scratch; Camelot extends scratch to **`r0–r4`** across every
-  Thumb C file (Alchemy GCC `xgcc`, July 2000 GCC 2.96 snapshot), ARM C file
-  (GCC 2.95.2), hand-written assembly routine, and inline macro in
-  `include/system/asm.h` (`syDMAXCopy` always takes its 4 arguments in `r0–r3`
-  and clobbers no callee-saved registers). Only SDK flash and `m4a` sound
-  libraries compile with `old_agbcc`.
+- **A word on registers and `-fcall-used-r4`:** The GBA's CPU keeps working
+  values in sixteen registers (`r0–r15`). Under the standard ARM/Thumb calling
+  convention, a function may freely overwrite `r0–r3` (caller-saved scratch) but
+  must preserve `r4–r11` on the stack before returning (callee-saved). Camelot
+  compiles with **`-fcall-used-r4`**, moving `r4` into the scratch pool across
+  every Thumb C file (Alchemy GCC `xgcc`, July 2000 GCC 2.96 snapshot), ARM C
+  file (GCC 2.95.2), hand-written assembly routine, and inline macro in
+  `include/system/asm.h` — trading one saved register for smaller, faster Thumb
+  prologues (`syDMAXCopy` takes its 4 arguments in `r0–r3` and clobbers no
+  callee-saved registers). Only SDK flash and `m4a` sound libraries compile with
+  `old_agbcc`.
 - **Empirical measurements from matching:** Outside `syAtan`'s 16-bit return,
   angles pass in 32-bit registers (narrowing to 16-bit `ANGLE` breaks matching
   in 349 TBS functions and 663 TLA functions). Outside `system/`, game code
@@ -91,40 +93,42 @@ inlines.
 
 ### Math & Matrix
 
-| Call                                                                  | Behavior                                                                           | SGL counterpart                                      |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `syRandom`                                                            | Next 16-bit PRNG output (`0..65535`; callers mask bits rather than scaling)        | `slRandom`                                           |
-| `syAtan`                                                              | Vector angle from Y axis (16-bit `ANGLE`)                                          | `slAtan`                                             |
-| `sySquart` / `sySquartIWRAM` / `sySquartFX`                           | Integer (ROM/IWRAM) and fixed-point sqrt (`sySquartFX` computes 8 fractional bits) | `slSquart` / `slSquartFX`                            |
-| `sySin` / `syCos` / `syVectorAddPolarOffset`                          | Quarter-turn trig and polar ground offset                                          | `slSin` / `slCos`                                    |
-| `syMulFX` / `syDivFX` / `syIntegerDivide{,Unsigned}`                  | 16.16 multiply/divide (`b / a` divisor first) and integer division                 | `slMulFX` / `slDivFX`                                |
-| `syInitMatrix` / `syUnitMatrix{,Current,CurrentInline}`               | Initialize stack and identity matrices                                             | `slInitMatrix` / `slUnitMatrix`                      |
-| `syPushMatrix` / `syPopMatrix`                                        | 1-level matrix save/restore (second push ignored)                                  | `slPushMatrix` / `slPopMatrix` (20 deep)             |
-| `syGetMatrix` / `syLoadMatrix` / `syMultiMatrix`                      | Copy out, load, or multiply into current matrix                                    | `slGetMatrix` / `slLoadMatrix` / `slMultiMatrix`     |
-| `syRotX` / `syRotY` / `syRotZ` / `syMatrixRotate`                     | Rotate current matrix about axes                                                   | `slRotX` / `slRotY` / `slRotZ`                       |
-| `syMatrixTranslateVector` / `ScaleVector` / `RotateTranslate{,Scale}` | Vector translate/scale and combined transforms                                     | `slTranslate` / `slScale` (scalars in SGL)           |
-| `syLookAt` / `syLookAtLoad`                                           | Multiply or load level-horizon camera matrix                                       | `slLookAt` (adds roll in SGL)                        |
-| `syCalcPoint` / `syConvert3Dto2D`                                     | Transform 3D point; project to screen (returns draw scale, writes depth)           | `slCalcPoint` / `slConvert3Dto2D`                    |
-| `syPerspective` / `sySetScreenDist`                                   | Set vertical FOV or focal length and near/far clip                                 | `slPerspective` (horizontal FOV) / `slSetScreenDist` |
+| Call                                                                                                        | Behavior                                                                           | SGL counterpart                                      |
+| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `syRandom`                                                                                                  | Next 16-bit PRNG output (`0..65535`; callers mask bits rather than scaling)        | `slRandom`                                           |
+| `syAtan`                                                                                                    | Vector angle from Y axis (16-bit `ANGLE`)                                          | `slAtan`                                             |
+| `sySquart`, `sySquartIWRAM`, `sySquartFX`                                                                   | Integer (ROM/IWRAM) and fixed-point sqrt (`sySquartFX` computes 8 fractional bits) | `slSquart` / `slSquartFX`                            |
+| `sySin`, `syCos`, `syVectorAddPolarOffset`                                                                  | Quarter-turn trig and polar ground offset                                          | `slSin` / `slCos`                                    |
+| `syMulFX`, `syDivFX`, `syIntegerDivide`, `syIntegerDivideUnsigned`                                          | 16.16 multiply/divide (`b / a` divisor first) and integer division                 | `slMulFX` / `slDivFX`                                |
+| `syInitMatrix`, `syUnitMatrix`, `syUnitMatrixCurrent`, `syUnitMatrixCurrentInline`                          | Initialize stack and identity matrices                                             | `slInitMatrix` / `slUnitMatrix`                      |
+| `syPushMatrix`, `syPopMatrix`                                                                               | 1-level matrix save/restore (second push ignored)                                  | `slPushMatrix` / `slPopMatrix` (20 deep)             |
+| `syGetMatrix`, `syLoadMatrix`, `syMultiMatrix`                                                              | Copy out, load, or multiply into current matrix                                    | `slGetMatrix` / `slLoadMatrix` / `slMultiMatrix`     |
+| `syRotX`, `syRotY`, `syRotZ`, `syMatrixRotate`                                                              | Rotate current matrix about axes                                                   | `slRotX` / `slRotY` / `slRotZ`                       |
+| `syMatrixTranslateVector`, `syMatrixScaleVector`, `syMatrixRotateTranslate`, `syMatrixRotateTranslateScale` | Vector translate/scale and combined transforms                                     | `slTranslate` / `slScale` (scalars in SGL)           |
+| `syLookAt`, `syLookAtLoad`                                                                                  | Multiply or load level-horizon camera matrix                                       | `slLookAt` (adds roll in SGL)                        |
+| `syCalcPoint`, `syConvert3Dto2D`                                                                            | Transform 3D point; project to screen (returns draw scale, writes depth)           | `slCalcPoint` / `slConvert3Dto2D`                    |
+| `syPerspective`, `sySetScreenDist`                                                                          | Set vertical FOV or focal length and near/far clip                                 | `slPerspective` (horizontal FOV) / `slSetScreenDist` |
 
 ### Memory, DMA, I/O, Graphics, Link, Save & Resources
 
-| Call                                                                                                                                      | Behavior                                                                                       | SGL counterpart                     |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `syHeapInit` / `SlotAllocate{,EWRAM}` / `SlotRelease` / `Allocate{,EWRAM}` / `Release` / `GetRemaining{IWRAM,EWRAM}`                      | LIFO bump allocators and 62 heap slots                                                         | None                                |
-| `syWordsClear` / `Fill` / `Copy`                                                                                                          | Word-aligned RAM operations                                                                    | None                                |
-| `syDMAXCopy` / `syDMAWait` / `DMA_FILL{16,32}` / `DMA0_STOP`                                                                              | DMA transfers, fills, and HBlank DMA0 stop                                                     | `slDMAXCopy` / `slDMAWait`          |
-| `syIOWriteQueue{Store,SetBits,ClearBits}{8,16,32}` / `IO_WRITE{8,16,32}` / `syIORead16`                                                   | Queued VBlank register writes and immediate I/O                                                | `slTransferEntry` (role equivalent) |
-| `syDecompress{ByteLZ,TaggedLZ,MoveToFrontLZ,Halfwords,SpritePicture,BitRuns}`                                                             | Asset and 1bpp font decoders                                                                   | None                                |
-| `syVRAMCache{Reset,FreeEntry,ReleaseVRAM,Load,FindFreeEntry,AllocateEntry,Reload}`                                                        | Sprite VRAM block cache                                                                        | None                                |
-| `syOAMMatrixAllocateFromTransform` / `syOAMAddSpriteAtDepth`                                                                              | Allocate OAM affine matrix (32) / submit sprite to depth bucket (256)                          | `slDispSprite` (role equivalent)    |
-| `syPaletteLoadBasicSpriteColors` / `syWindowLoadGraphics`                                                                                 | Load shared sprite palettes and UI font/borders                                                | None                                |
-| `syScreenFade{To,From}{Black,White}` / `Start` / `Wait`                                                                                   | Hardware brightness fades (leaving BG0 debug text untouched on short fades)                    | `slColOffsetA` (role equivalent)    |
-| `syPrint{,Hex,Decimal,Blanks,Clear}`                                                                                                      | BG0 debug text output (`DebugTextEnabled` gates first three)                                   | `slPrint` / `slPrintHex`            |
-| `sySerial{Init,PollAndTransfer,WaitForStatusMask,RemoveIRQHandlers,StartSend,StartReceive,WaitFor*,GetActiveTransfers,StepBlockTransfer}` | Per-VBlank link-cable exchange and 20-byte chunked transfers                                   | None                                |
-| `syBup{InitState,WritePart,ReadPart,DeletePart,LoadFileSummaries,ReleaseState}`                                                           | Copy-on-write flash save API                                                                   | SGL backup library (`BUP_`)         |
-| `syCopyBuildStamp` / `syResourceGetTableEntry` / `syOverlayLoad` / `sySoundLoadReverbCode` / `syGetLanguage`                              | Build stamp, resource lookup, overlay unpack + long-branch fixup, reverb code, header language | `slGetLanguage`                     |
-| `syDummyNoOperationHook` / `syDummyReturnZero` / `syDummyReservedNoOperationA..E`                                                         | Stub-table placeholders                                                                        | `slNoOperation`                     |
+| Call                                                                                                                                                                                                                                                                                     | Behavior                                                                                       | SGL counterpart                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `syHeapInit`, `syHeapSlotAllocate`, `syHeapSlotAllocateEWRAM`, `syHeapSlotRelease`, `syHeapAllocate`, `syHeapAllocateEWRAM`, `syHeapRelease`, `syHeapGetRemainingIWRAM`, `syHeapGetRemainingEWRAM`                                                                                       | LIFO bump allocators and 62 heap slots                                                         | None                                |
+| `syWordsClear`, `syWordsFill`, `syWordsCopy`                                                                                                                                                                                                                                             | Word-aligned RAM operations                                                                    | None                                |
+| `syDMAXCopy`, `syDMAWait`, `DMA_FILL16`, `DMA_FILL32`, `DMA0_STOP`                                                                                                                                                                                                                       | DMA transfers, fills, and HBlank DMA0 stop                                                     | `slDMAXCopy` / `slDMAWait`          |
+| `syIOWriteQueueStore8`, `syIOWriteQueueStore16`, `syIOWriteQueueStore32`, `syIOWriteQueueSetBits8`, `syIOWriteQueueSetBits16`, `syIOWriteQueueSetBits32`, `syIOWriteQueueClearBits8`, `syIOWriteQueueClearBits16`, `syIOWriteQueueClearBits32`                                           | Queued VBlank hardware register writes                                                         | `slTransferEntry` (role equivalent) |
+| `IO_WRITE8`, `IO_WRITE16`, `IO_WRITE32`, `syIORead16`                                                                                                                                                                                                                                    | Immediate hardware register read/write                                                         | None                                |
+| `syDecompressByteLZ`, `syDecompressTaggedLZ`, `syDecompressMoveToFrontLZ`, `syDecompressHalfwords`, `syDecompressSpritePicture`, `syDecompressBitRuns`                                                                                                                                   | Asset and 1bpp font decoders                                                                   | None                                |
+| `syVRAMCacheReset`, `syVRAMCacheFreeEntry`, `syVRAMCacheReleaseVRAM`, `syVRAMCacheLoad`, `syVRAMCacheFindFreeEntry`, `syVRAMCacheAllocateEntry`, `syVRAMCacheReload`                                                                                                                     | Sprite VRAM block cache                                                                        | None                                |
+| `syOAMMatrixAllocateFromTransform`, `syOAMAddSpriteAtDepth`                                                                                                                                                                                                                              | Allocate OAM affine matrix (32) / submit sprite to depth bucket (256)                          | `slDispSprite` (role equivalent)    |
+| `syPaletteLoadBasicSpriteColors`, `syWindowLoadGraphics`                                                                                                                                                                                                                                 | Load shared sprite palettes and UI font/borders                                                | None                                |
+| `syScreenFadeToBlack`, `syScreenFadeFromBlack`, `syScreenFadeToWhite`, `syScreenFadeFromWhite`, `syScreenFadeStart`, `syScreenFadeWait`                                                                                                                                                  | Hardware brightness fades (leaving BG0 debug text untouched on short fades)                    | `slColOffsetA` (role equivalent)    |
+| `syPrint`, `syPrintHex`, `syPrintDecimal`                                                                                                                                                                                                                                                | BG0 debug text output (gated by `DebugTextEnabled`)                                            | `slPrint` / `slPrintHex`            |
+| `syPrintBlanks`, `syPrintClear`                                                                                                                                                                                                                                                          | Erase spans or clear BG0 debug text (always writes regardless of `DebugTextEnabled`)           | None                                |
+| `sySerialInit`, `sySerialPollAndTransfer`, `sySerialWaitForStatusMask`, `sySerialRemoveIRQHandlers`, `sySerialStartSend`, `sySerialStartReceive`, `sySerialWaitForSend`, `sySerialWaitForReceive`, `sySerialWaitForTransfers`, `sySerialGetActiveTransfers`, `sySerialStepBlockTransfer` | Per-VBlank link-cable exchange and 20-byte chunked transfers                                   | None                                |
+| `syBupInitState`, `syBupWritePart`, `syBupReadPart`, `syBupDeletePart`, `syBupLoadFileSummaries`, `syBupReleaseState`                                                                                                                                                                    | Copy-on-write flash save API                                                                   | SGL backup library (`BUP_`)         |
+| `syCopyBuildStamp`, `syResourceGetTableEntry`, `syOverlayLoad`, `sySoundLoadReverbCode`, `syGetLanguage`                                                                                                                                                                                 | Build stamp, resource lookup, overlay unpack + long-branch fixup, reverb code, header language | `slGetLanguage`                     |
+| `syDummyNoOperationHook`, `syDummyReturnZero`, `syDummyReservedNoOperationA`–`syDummyReservedNoOperationE`                                                                                                                                                                               | Stub-table placeholders                                                                        | `slNoOperation`                     |
 
 ## The 8 MB Game Pak, modules, and flash hardware
 
@@ -150,8 +154,6 @@ effects, monsters, maps/tilesets, and the 96 overlays. An early row points to
 `ResourceBuildStamp`, which saves record to detect mismatched builds.
 
 ### Flash chip hardware
-
-![Isaac opens the Pause menu by Vale's river and chooses Save your quest; the File Screen lists all three slots and confirms the atomic flash write](https://alchemy.pascalpixel.com/guides/runtime/save.gif)
 
 The 64 KB flash chip cannot overwrite bytes in place: each 4 KB sector must be
 erased whole and programmed byte-by-byte with read-back verification and

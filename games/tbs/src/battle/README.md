@@ -1,14 +1,11 @@
 # Battle Engine (`games/tbs/src/battle/`)
 
-`btRun` runs every fight in The Broken Seal — 380 enemy formations, Agility turn
-sorting, two-phase enemy AI, the build → stage → resolve pipeline, the
-concurrent playback queue, zoomed 2-half backgrounds, spoils, auto-battle, and
-link-cable battles. For the conceptual architecture, see
+This folder implements `btRun` — The Broken Seal's combat loop, 380 formations,
+two-phase enemy AI, action staging and 7-step resolution, playback queue, and
+link battles. For the conceptual architecture, see
 [Battle & Effects](../../../../docs/tbs/battle.md).
 
 ## Spawning, turns, and enemy AI quirks
-
-![A battle opens in The Broken Seal as a Lizard King, a Harridan, and two Stone Soldiers are announced before the command menu appears](https://alchemy.pascalpixel.com/guides/battle/opening.gif)
 
 - **Formation spawning (`formations.c`, `battle_formation.c`,
   `battle_setup.c`):** 380 rows specify up to 5 enemy species with min/max spawn
@@ -29,42 +26,45 @@ link-cable battles. For the conceptual architecture, see
 
 ![Isaac attacks and his Swift Sword unleashes Sonic Smash](https://alchemy.pascalpixel.com/guides/battle/unleash.gif)
 
-`battle_action.c` and `battle_targeting.c` decide unleashes, area-of-effect
-spread (`range` 1 = single target, fanning outward per step), dodges, and crits
-up front before `battle_staging.c` launches the
+`btActionRunBuild` (`battle_action.c`, `battle_targeting.c`) pre-rolls
+unleashes, area-of-effect spread (`range` 1 = single target, fanning outward per
+step), dodges, and crits before `btStagingDispatchAction` (`battle_staging.c`)
+installs `btPlaybackRun` and launches the
 [battle effect](../battle_effect/README.md).
 
-`battle_ability.c` then resolves each target immediately in memory across 7
-steps: (1) snapshot + distance falloff + elemental Power/Resist (Attack-kind
-abilities fold in Attack vs. Defense, while Damage-kind abilities scale purely
-from base power and elemental Power/Resist), (2) Djinni weakness-kill bonus &
-hit check, (3) ally summoning, (4) special modifiers (Ground, Torch, Severe
-Blow, Psy Drain), (5) primary damage or healing, (6) status/buffs/Break/revival,
-and (7) 25% wake-on-damage, stat recalc, and Haunt recoil — queuing visual
-reactions in `battle_playback_queue.c`.
+Once the effect calls `btPlaybackStart()`, `btPlaybackRun` invokes
+`btAbilityApplyToTarget` (`battle_ability.c`) per target across seven steps,
+queuing reactions in `battle_playback_queue.c`:
+
+1. Snapshot state, distance falloff, and elemental Power/Resist (Attack-kind
+   abilities fold in Attack vs. Defense; Damage-kind abilities scale purely from
+   base power and elemental Power/Resist).
+2. Djinni weakness-kill bonus and hit check.
+3. Ally summoning.
+4. Special modifiers (Ground, Torch, Severe Blow, Psy Drain).
+5. Primary damage or healing.
+6. Status ailments, buffs, Break, and revival.
+7. 25% wake-on-damage, stat recalculation, and Haunt recoil.
 
 ## Concurrent playback queue
 
-![Ivan casts Plasma at Garet, Isaac, and Mia while damage messages stream one target at a time via the playback queue](https://alchemy.pascalpixel.com/abilities/plasma.gif)
+![Ivan casts Plasma at Garet, Isaac, and Mia: watch damage messages stream one target at a time while lightning stays on screen](https://alchemy.pascalpixel.com/abilities/plasma.gif)
 
-Once the battle effect calls `btPlaybackStart` (16 ticks before Quake's end, for
-example), `battle_playback.c` drains queued flinches, HP drops, and damage lines
-concurrently while the effect finishes drawing. Damage lines end in `!!!` for
-the target's weakest element and `.` for its strongest.
+`battle_playback.c` drains queued flinches, HP drops, and damage lines tick by
+tick while the battle effect finishes drawing (for Quake, `btPlaybackStart`
+fires 16 ticks before the end). Damage lines end in `!!!` for the target's
+weakest element and `.` for its strongest.
 
-## Zoomed backdrops and end of battle
+## Zoomed backdrops, spoils, and link battles
 
 ![A random battle in Goma Cave pulled apart into its zoomed background layers and sprite layers](https://alchemy.pascalpixel.com/guides/battle/layers-3d.gif)
 
 `battle_background.c` switches mid-frame between the upper and lower halves of
 the 256×120 affine backdrop so the camera can zoom and orbit smoothly;
-`battle_transition.c` runs the battle curtain and Venus Lighthouse storm intros.
-
-![A random battle in Goma Cave ends and experience and coins are awarded](https://alchemy.pascalpixel.com/guides/battle/won.gif)
-
-`battle_spoils.c` distributes XP, level-ups, coins, and random drops;
-`battle_auto_battle.c` plays scripted/automatic turns; `battle_link.c` trades
-parties and syncs `gmBattleRandom` once per turn over the link cable.
+`battle_transition.c` runs the battle curtain and Venus Lighthouse storm intros;
+`battle_spoils.c` distributes XP, level-ups, coins, and drops;
+`battle_auto_battle.c` plays scripted/automatic turns; and `battle_link.c`
+trades parties and syncs `gmBattleRandom` once per turn over the link cable.
 
 ## File map
 

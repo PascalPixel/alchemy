@@ -1,9 +1,11 @@
 # Debug Mode & Test Rooms (`games/tla/src/debug/`)
 
 Camelot's developers did not sail from Idejima to Mars Lighthouse every time
-they wanted to test a room — their tools are still on the retail cartridge,
-gated behind `DebugMode` (initialized to `0` at boot; only an unreachable sprite
-viewer enables it). For how to enable `DebugMode` and modify the game, see
+they wanted to test a room. Their scene selector, flag editor, palette editor,
+cheats, four hidden boot starts, and 12 test rooms still ship on the retail
+cartridge behind one global byte, `DebugMode` (cleared to `0` inside `syInit()`
+in `system/system_start_up.c`; only an unreachable sprite viewer turns it on).
+For step-by-step instructions on enabling it and editing the game, see
 [Debugging & Modding](../../../../docs/tla/modding.md).
 
 ## `DebugMode` shortcuts and tools

@@ -33,9 +33,11 @@ game's own tree.
 
 Each edition builds its own objects under `out/<edition>/obj/games/common/sdk/`:
 
-- `flash.c`, `sst.c`, `atmel.c`, `program_flash_sector.c`, `sound.c`,
-  `driver.c`, and `tables.c` compile with **`old_agbcc`** (`FLASH_C` and
-  `SOUND_C` in the root `Makefile`).
+- `flash.c`, `sst.c`, `atmel.c`, and `program_flash_sector.c` (`FLASH_C` in the
+  root `Makefile`) compile with **`old_agbcc -O`**.
+- `sound.c`, `driver.c`, `tables.c`, and TLA's
+  `games/tla/src/sdk/sound/player_work_copy.c` (`SOUND_C` in the root
+  `Makefile`) compile with **`old_agbcc -O2`**.
 - The chip parameter tables and `empty_callback.c` compile with the game's
   primary GCC toolchain.
 

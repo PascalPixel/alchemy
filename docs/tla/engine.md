@@ -1,10 +1,9 @@
 # Engine & Runtime
 
 The system library is the runtime foundation of Golden Sun: The Lost Age. It
-owns boot, top-level mode switching across five gameplay modes, the caller-stack
-blocking tick loop (`sySynch`), the 24-slot swapped-pass event scheduler,
-fixed-address `RamHeapSlots`, 4,096 game flags (`system_flags.c`), 114 `-Os`
-scene overlays, 12 KB copy-on-write flash saving, and link-cable I/O.
+owns startup, five cold-start gameplay modes, the caller-stack `sySynch()` tick
+loop, 24 event slots, compressed scene overlays, atomic 12 KB flash saving, and
+link-cable I/O.
 
 Four core ideas explain how the whole program hangs together.
 
@@ -85,12 +84,12 @@ inside one blocking function, `sySynch(Sint32 ticks)` (`system_frame.c`):
 ```c
 void sySynch(Sint32 ticks)
 {
-    for (Sint32 i = 0; i < ticks; i++)
+    for (Uint32 i = 0; i < (Uint32)ticks; i++)
     {
-        syExecuteEvent(EVENT_PASS_TICK); /* run tick-pass callbacks, highest priority first */
-        syOAMBuildBuffer(...);           /* flatten depth-sorted sprites into shadow OAM */
-        TickRenderPending = 1;           /* mark this tick ready for VBlank */
-        /* halt CPU until VBlank commits the frame to hardware */
+        syExecuteEvent(EVENT_PASS_TICK);      /* run tick-pass callbacks, highest priority first */
+        syRenderBuildOAMList(...);            /* flatten depth-sorted sprites into shadow OAM */
+        TickRenderPending = 1;                /* mark this tick ready for VBlank */
+        syWaitForVBlankInterrupt();           /* run music ramps & mix audio ahead of VBlank, then wait */
         /* clear OAM buckets, increment TickCount, update key repeat & idle sleep */
     }
 }
@@ -98,15 +97,18 @@ void sySynch(Sint32 ticks)
 
 Calling `sySynch(10)` executes ten full game ticks inline and returns to the
 next line of C. Unlike _The Broken Seal_, TLA's `sySynch()` runs events directly
-on the caller's stack without relocating it.
+on the caller's stack without relocating it, and `syWaitForVBlankInterrupt()`
+runs music ramps (`sySoundUpdateBGMRampsStub`) and mixes audio
+(`IwramSoundRenderVBlank`) proactively before busy-waiting for VBlank instead of
+calling BIOS `Halt`.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart LR
   caller(["Foreground C calls sySynch(n)"]) --> events(["Tick-pass events run by priority"])
-  events --> oam(["Sprites flattened to shadow OAM"])
-  oam --> ready(["TickRenderPending = 1"])
-  ready --> vblank(["Halt until VBlank commits frame"])
+  events --> oam(["syRenderBuildOAMList flattens OAM"])
+  oam --> ready(["TickRenderPending = 1; mix audio ahead of VBlank"])
+  ready --> vblank(["Wait until VBlank commits frame"])
   vblank -- "ticks left" --> events
   vblank -- "done: returns" --> caller
   classDef code fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
@@ -213,13 +215,14 @@ Felix walks up to the man by Daila's pond and presses `A`:
 During a tick, game code fills RAM buffers and queues hardware register changes
 (`syIOWriteQueueStore*`). At every ~60 Hz hardware
 [VBlank](glossary.md#wait-tick-frame-vblank-and-slowdown), `syVBlankHandler`
-commits finished ticks atomically when `TickRenderPending` is set, and
-unconditionally increments `FrameCount`, runs VBlank-pass events (stopping at
-the first tick-pass entry), polls buttons, and runs the 528-sample/frame audio
-mixer (`MixerEnter`). If a heavy tick exceeds one frame, VBlank redisplays the
-previous frame — producing tear-free **slowdown** while music holds exact tempo.
-Code that never called `sySynch()` would leave a still image on screen with the
-tune playing on.
+refreshes DMA sound buffers (`SoundDriverVSyncRefresh`), commits finished ticks
+atomically when `TickRenderPending` is set, runs VBlank-pass events (stopping at
+the first tick-pass entry), polls buttons, increments `FrameCount`, and runs
+`IwramSoundRenderVBlank` as a fallback whenever a heavy tick overran a frame
+without reaching `syWaitForVBlankInterrupt()`. If a heavy tick exceeds one
+frame, VBlank redisplays the previous frame — producing tear-free **slowdown**
+while music holds exact tempo. Code that never called `sySynch()` would leave a
+still image on screen with the tune playing on.
 
 ## 3. Compressed scene overlays
 

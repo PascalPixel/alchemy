@@ -1,13 +1,12 @@
 # Graphics & Sound
 
-Every visual and audio asset in Golden Sun: The Broken Seal lives in an editable
-modern format — indexed PNGs, `.tsv` metadata tables, MIDI sequences, and 8-bit
-PCM WAV samples — and compiles byte-for-byte into GBA hardware formats during
-`make`.
+Every picture and sound in Golden Sun: The Broken Seal lives in an editable
+format — indexed PNGs, `.tsv` metadata tables, MIDI sequences, and 8-bit PCM WAV
+samples — and compiles byte-for-byte into GBA hardware formats during `make`.
 
 ## GBA graphics fundamentals
 
-![The title intro fades in from dark red to full color by stepping hardware palette entries](https://alchemy.pascalpixel.com/guides/graphics/title-fade.gif)
+![The title intro fades in: watch every color of the sky, mountain, and sun brighten from dark red as hardware palette entries step toward their targets](https://alchemy.pascalpixel.com/guides/graphics/title-fade.gif)
 
 The GBA uses **indexed color**: images store palette indices while separate
 hardware palettes map indices to 15-bit RGB colors (32 levels per channel;
@@ -25,43 +24,42 @@ never rewrite tile data.
 ### Character sprites and 5-direction animations
 
 Character sheets (`sprite/`) are vertical PNG strips (for example, `isaac.png`
-holds 210 pictures of 32×32) paired with `.tsv` animation scripts:
+holds 210 pictures of 32×32) paired with tab-separated `.tsv` animation scripts
+— here is Isaac's walk (animation 2 in `sprite/isaac.tsv`):
 
-```text
-picture 55 6, picture 30 6, picture 55 6, picture 35 6, loop
+```tsv
+2	picture	55	6
+2	picture	30	6
+2	picture	35	6
+2	picture	40	6
+2	picture	45	6
+2	picture	50	6
+2	loop
 ```
 
-Indices step by 5 because each pose is drawn in 5 directions (S, SE, E, NE, N)
-and horizontally mirrored for the 3 west facings. All drawable figures register
-in the 512-row `sprite/sprites.tsv`.
-
-### Palette-swapped monsters
-
-![A battle opens on a Skeleton; watch its sprite swap between front and back poses as the orbiting camera swings around](https://alchemy.pascalpixel.com/guides/graphics/monster.gif)
-
-`monster/` holds 54 `8bpp` strips (using between 39 and 151 colors, typically 12
-× 64×64 pictures = 6 poses drawn front and back for the orbiting camera, most
-drawn at 3/4 scale by default). Recoloring the same strip across palettes covers
-all 165 enemies; giant bosses like Fusion Dragon split across two side-by-side
-64×64 sprites.
+Picture indices step in fives because each pose is drawn in 5 directions (S, SE,
+E, NE, N) and horizontally mirrored for the 3 west facings, so one script works
+facing any way. Monsters reuse the same sprite idea with front/back pose pairs
+for the orbiting battle camera, sharing 54 `8bpp` strips across 165 enemies
+through palette swaps.
 
 ### Tilesets and 128-color battle backgrounds
 
-![The title intro separated into its cloud, mountain, and sun background layers](https://alchemy.pascalpixel.com/guides/graphics/title-intro-layers-3d.gif)
+![The title intro pulled apart into its cloud, mountain, and sun background layers before closing back into the frame players see](https://alchemy.pascalpixel.com/guides/graphics/title-intro-layers-3d.gif)
 
-- **Tilesets (`tileset/`):** 69 tileset folders plus `palette/` supply
-  14×16-color palettes (leaving sub-palettes 14–15 for UI windows) and 512-tile
-  `4bpp` sheets, mixed and recolored independently across maps.
-- **Battle backgrounds (`battle_backgrounds/`):** 34 raw 256×120 bitmaps
-  restricted to 128 colors so two backdrops can occupy VRAM simultaneously
-  during credits crossfades.
+- **Tilesets (`tileset/`):** Maps borrow palettes (14×16-color sets, leaving
+  sub-palettes 14–15 for UI windows) and 512-tile `4bpp` sheets independently,
+  so Mercury Lighthouse's walls appear across four areas under nine palettes.
+- **Battle backgrounds (`battle_backgrounds/`):** Raw 256×120 bitmaps capped at
+  128 colors so two backdrops can occupy VRAM simultaneously during ending
+  credits crossfades.
 
 Static assets link directly into their owning module; dynamically loaded assets
 register in the 1,000-row resource directory.
 
 ## Sound architecture and MusicPlayer2000 (m4a)
 
-![Isaac opens a chest in Sol Sanctum, playing the treasure jingle over the background music](https://alchemy.pascalpixel.com/guides/front/chest.gif)
+![Isaac opens a chest in Sol Sanctum: watch the Small Jewel rise as the treasure jingle ducks the background music](https://alchemy.pascalpixel.com/guides/front/chest.gif)
 
 All audio routes through one entry point, `sySoundPlay` (`sound/sound.c`).
 Callers pass a numeric ID from `include/sounds.h`, whose range determines how it
@@ -84,7 +82,7 @@ mixed by Camelot's custom **352-sample/frame** IWRAM mixer (kept in
 
 ### Rule-based music selection and VBlank jingle ducking
 
-![Isaac stays at an inn: the screen closes to black, waits for the inn jingle to finish, and opens as town music fades back in](https://alchemy.pascalpixel.com/guides/sound/inn-fanfare.gif)
+![Isaac stays at an inn: watch how long the screen stays black — it is waiting for the inn fanfare to finish before town music swells back in](https://alchemy.pascalpixel.com/guides/sound/inn-fanfare.gif)
 
 - **Area & boss music rules:** Before a scene overlay loads, `gmMainRoutineRun`
   scans `field/music_rules.s` (matching scene/area + optional flag; first match
@@ -100,7 +98,7 @@ mixed by Camelot's custom **352-sample/frame** IWRAM mixer (kept in
 ## Code references
 
 - **[Graphics assets (`games/tbs/src/graphics/`)](../../games/tbs/src/graphics/README.md)**
-  — Complete folder inventory of all 2,103 PNGs and `.tsv` tables plus
+  — Folder inventory of all ~2,100 PNGs and `.tsv` tables, monster strips, and
   `ags-graphics` build details.
 - **[Audio engine & assets (`games/tbs/src/sound/`)](../../games/tbs/src/sound/README.md)**
   — `sound.c`, `sounds.h`, `music_rules.s`, `battle_music.c`, the

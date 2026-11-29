@@ -1,16 +1,17 @@
 # RPG Data & Rules
 
-Golden Sun: The Broken Seal models every RPG system — items, Psynergy, enemies,
-classes, Djinn, summons, characters, and game flags — through dense integer
-indices and one clean invariant: derived stats are always recomputed from
-scratch rather than patched incrementally.
+Every item, spell, enemy, class, Djinni, and story flag in Golden Sun: The
+Broken Seal lives in dense index-based C tables. One clean invariant ties them
+together: derived stats are always recomputed from scratch rather than patched
+incrementally.
 
 ## Dense index-based tables
 
 Game structs never embed display names or duplicate static metadata. Every
-entity is identified by a dense integer row index defined in
-`include/game/*_ids.h` that indexes both its stats table and its localized name
-catalog:
+entity is identified by a dense integer row index defined in `include/*_ids.h`
+(`item_ids.h`, `ability_ids.h`, `enemy_ids.h`, `djinn_ids.h`, plus
+`include/game/character_ids.h`) that indexes both its stats table and its
+localized name catalog:
 
 - `ITEM_HEALING_RING` (265) pulls stats from `ItemDefinitionTable[265]` and its
   display name from offset `265` past the first item name in `text/<lang>.po`.
@@ -34,7 +35,7 @@ editing its row in `games/tbs/src/game/*_table.c`
 
 ## Unified `UNIT` records and from-scratch stat recalculation
 
-![Isaac opens the Status screen in Vale showing his class, recalculated stats, Flint set on him, and elemental levels](https://alchemy.pascalpixel.com/guides/menu/summary-screen.gif)
+![Isaac opens the Status screen in Vale: watch his class, derived stats, Flint set on him, and elemental levels update together from one UNIT record](https://alchemy.pascalpixel.com/guides/menu/summary-screen.gif)
 
 Every fighter — both the 4 playable characters (`MainRoutineStateWork`) and up
 to 5 active battle enemies — uses the exact same **332-byte `UNIT` struct**
@@ -57,12 +58,13 @@ scratch from:
 
 Current HP and PP rescale proportionally whenever max HP/PP changes. That single
 invariant makes bonus drift impossible — and lets the Djinn menu show an exact
-live preview of class and stat changes by cloning the `UNIT`, applying the
-change to the clone, running `gmUnitCalculate`, showing the arrows, and
-discarding the clone on cancel
-([Dialogue, Menus & Shops](ui.md#call-stack-field-menus)).
+live preview by cloning the `UNIT`, applying the real change to the clone,
+running `gmUnitCalculate`, drawing the stat arrows, and discarding the clone if
+canceled ([Dialogue, Menus & Shops](ui.md#call-stack-field-menus)).
 
 ## Djinn, elemental levels, and class derivation
+
+![Isaac opens the Djinn screen and puts Flint on standby: watch the stat arrows preview his exact recalculated HP, PP, and Attack before Is this OK? confirms](https://alchemy.pascalpixel.com/guides/menu/djinn-standby.gif)
 
 Every playable character starts with **5 innate elemental points** in their
 native element (Venus for Isaac, Mars for Garet, Jupiter for Ivan, Mercury for
@@ -98,7 +100,7 @@ _party_ side of `UNIT` slots so defeating it plays the party kneel pose and
 
 ## Game flags and auto-clearing puzzle state
 
-![In Kolima, Isaac collects the Venus Djinni Granite; setting its game flag removes it when the room reloads](https://alchemy.pascalpixel.com/guides/game/djinni-flag.gif)
+![In Kolima, Isaac collects the Venus Djinni Granite; watch the room reload afterward with Granite gone because its game flag is now set](https://alchemy.pascalpixel.com/guides/game/djinni-flag.gif)
 
 World persistence lives in **4,096 boolean flags** (`GameFlags`, accessed via
 `syGameFlag*` in `game/game_flags.c`). Two special 256-bit slices clean

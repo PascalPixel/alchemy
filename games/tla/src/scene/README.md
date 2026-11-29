@@ -1,10 +1,9 @@
 # Scene Overlays (`games/tla/src/scene/`)
 
-Every town, dungeon, and special UI screen in The Lost Age is built from tables
-and C scripts packed into 114 `-Os` compressed overlays covering all 325 scenes
-(109 gameplay overlays here plus 5 debug overlays in
-[`../debug/`](../debug/README.md)). Open any file (such as [`daila.c`](daila.c))
-to inspect its tables and cutscenes; for conceptual background, see
+Each C file here compiles into a `-Os` compressed scene overlay — 109 gameplay
+overlays plus 5 debug overlays in [`../debug/`](../debug/README.md) covering all
+325 scenes of The Lost Age. Open any file (such as [`daila.c`](daila.c)) to read
+its tables and cutscenes; for conceptual context, see
 [World, Scenes & Maps](../../../../docs/tla/world.md).
 
 ## The 7-stub entry table (`entry.s`)
@@ -36,12 +35,7 @@ Globals use `BSS_DATA` in C in ROM order (only [`title_bss.s`](title_bss.s) uses
 assembly for halfword alignment). Import tables generate from
 [`../system/overlay/imports.inc`](../system/overlay/imports.inc).
 
-## Cue priority, temp flags, and real TLA examples
-
-![Daila's healer talked to twice: the first talk triggers a flagged cutscene sending the party to Master Poi, while the second falls through to the standard sanctum greeting](https://alchemy.pascalpixel.com/tla/guides/map/talk-twice.gif)
-
-Because tables evaluate top-down on the first matching flag condition, order is
-meaning.
+## Real TLA cue, exit, and script examples
 
 **Conditional exit chain with `EXIT_FLAG_NONE`** (`lemurian_ship.c`):
 
@@ -83,18 +77,15 @@ void scDailaEnterDoor(void)
 }
 ```
 
-### State that cleans itself up
+## Auto-clearing temp flags, `shared/` helpers, and UI overlays
 
 ![Frost cast on a puddle in Daila creates an ice pillar backed by a scene temp flag; entering a house and returning resets the puddle](https://alchemy.pascalpixel.com/tla/guides/scene/log-state.gif)
 
-Two 256-flag ranges reset automatically without touching permanent story flags:
-**scene temp flags** wipe on every scene entry (an ice pillar in Daila melts
-when you step indoors and return), while **area temp flags** survive room swaps
-inside the same town and wipe only when leaving the area (a Scooped Psy Crystal
-spot stays dug until you step out to the World Map). Battles wipe neither.
-
-## UI overlays, `shared/` puzzle helpers, and rooms maps
-
+- **Temp flags:** Two 256-flag ranges reset automatically — **scene temp flags**
+  wipe on every scene entry (Daila's Frost pillar melts when you step indoors
+  and return), while **area temp flags** wipe only on leaving the area (a
+  Scooped spot stays dug until you step out to the World Map). Battles wipe
+  neither.
 - **UI overlays:** [`title.c`](title.c) (Title Screen), [`clear.c`](clear.c)
   (`SceneIdClear` — File Screen plus TBS Clear Data link/password import),
   [`lobby.c`](lobby.c) (Battle Arena lobby & track selector), plus credits and

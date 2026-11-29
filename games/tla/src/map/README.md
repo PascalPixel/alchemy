@@ -1,18 +1,21 @@
 # Maps & Tilesets (`games/tla/src/map/`)
 
-A map in The Lost Age is a folder of four open `.tsv` grids — 301 map folders
-listed in ROM order in [`maps.tsv`](maps.tsv) and referenced by the 332-row
+The Lost Age's 301 map folders store every place as four open `.tsv` grids,
+listed in ROM order in [`maps.tsv`](maps.tsv) and wired through the 332-row
 `MapsWork` table in [`../field/map_resources.s`](../field/map_resources.s). For
 how maps drive movement and height collision, see
 [World, Scenes & Maps](../../../../docs/tla/world.md#four-grid-maps-and-height-based-collision).
 
-## Metatiles and four-grid `.tsv` layout
+## Three layers in a four-grid `.tsv` layout
 
-![Felix walks behind a house roof on Daila's rise as grid_actors.tsv updates his priority automatically](https://alchemy.pascalpixel.com/tla/guides/world/behind-roof.gif)
+![Daila's screen split into ground, walls and roofs, actors, and window layers](https://alchemy.pascalpixel.com/tla/guides/field/layers-3d.gif)
 
 Unlike The Broken Seal's three-grid maps, TLA splits universal terrain flags
 into their own byte grid (**4 grids per 128×128 map**), alongside
-`grid_actors.tsv` for walking behind roofs with zero script code:
+`grid_actors.tsv` for walking behind roofs with zero script code. Three hardware
+background layers stack vertically on screen while sitting side-by-side inside
+`grid_picture.tsv`, with column offsets, scroll ratios, and drift rates in
+`layers.tsv`:
 
 | File                                                       | Contents                                                                                                                                   |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -28,17 +31,9 @@ into their own byte grid (**4 grids per 128×128 map**), alongside
 
 Japanese-only map variants sit beside base files (e.g., `grid_picture_ja.tsv`).
 
-## One grid, three layers
-
-![Daila's screen split into ground, walls and roofs, actors, and window layers](https://alchemy.pascalpixel.com/tla/guides/field/layers-3d.gif)
-
-Three hardware background layers stack vertically on screen while sitting
-side-by-side inside `grid_picture.tsv`. Each row of `layers.tsv` sets a layer's
-starting column block, scroll ratio, and independent drift rate.
-
 ## Tile animations, World Map blocks, and special folders
 
-![A spot in Daila beside its tileset, outlining animated pond tiles in red at the moment they repaint](https://alchemy.pascalpixel.com/tla/guides/map/tile-animation.gif)
+![A spot in Daila beside its tileset: watch the red outline mark animated pond tiles at the moment they repaint](https://alchemy.pascalpixel.com/tla/guides/map/tile-animation.gif)
 
 - **`animation.tsv` & `blend.tsv`:** Water ponds and torches repaint VRAM tiles
   on timers without modifying metatiles; maps without their own table can borrow
@@ -49,8 +44,8 @@ starting column block, scroll ratio, and independent drift rate.
 - **`default/`:** Fallback World Map metatiles and shared map tables.
 - **`empty_map/`:** Empty row 0 of `MapsWork` used by the Title, World Map,
   credits, and debug level room.
-- **`unused_test_room/`:** Unreferenced test map retained in the ROM (`maps.tsv`
-  row 292).
+- **`unused_test_room/`:** Unreferenced test map retained in the ROM (0-based
+  index `290`, line 292 of `maps.tsv`).
 - Every other folder is named for the first scene in `ScenesWork` that uses it
   (e.g., `daila_flooded/` for `MapsWork` row 9). Map-reading code lives in
   [Field engine](../field/README.md) and tileset PNGs live in

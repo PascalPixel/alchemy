@@ -1,9 +1,9 @@
 # Debugging & Modding
 
-Because Golden Sun: The Broken Seal builds cleanly from readable C, PNGs, `.po`
-catalogs, `.tsv` tables, MIDIs, and WAVs, modifying the game or exploring it
-with Camelot's built-in developer tools takes minutes. This cookbook walks
-through the most common tasks.
+Golden Sun: The Broken Seal builds from readable C, PNGs, `.po` catalogs, `.tsv`
+tables, MIDIs, and WAVs, so modifying the game or exploring it with Camelot's
+developer tools takes minutes. This cookbook walks through the most common
+tasks.
 
 ## 1. Build and verify your baseline
 
@@ -19,31 +19,21 @@ load `out/tbs-en/tbs-en.gba` directly in an emulator.
 
 ## 2. Turn on Camelot's built-in `DebugMode`
 
-![The TBS debug scene selector opened in Vale, stepping through SPWV00, PLOGV00, WORLD, UTIL, TITLE, MENU, and GET_ITEM](https://alchemy.pascalpixel.com/guides/debug/map-select.gif)
-
 Retail cartridges ship with Camelot's scene selector, 4,096-flag editor, live
 palette editor, walk-through-walls, single-tick freeze/step (`DebugPaused`),
-instant battle win, enemy status inspector, sound test, and 10 debug rooms
-behind one global byte in `games/tbs/src/system/system_start_up.c` (line 29):
+instant battle victory, enemy status inspector, sound test, and 10 debug rooms
+behind one global byte initialized inside `syInit()` in
+`games/tbs/src/system/system_start_up.c`:
 
 ```c
 DebugMode = 0; /* change to 1 to unlock every developer menu and cheat */
 ```
 
-With `DebugMode` set to `1`:
-
-- **`Start + B`** (field) — Scene selector (all 201 scenes by internal code)
-- **`Start + L`** (field) — Live hardware palette editor
-- **`Select + B`** (field) — 4,096-flag editor
-- **Hold `L` while walking** — Walk through walls
-- **`Start + Select`** — Freeze and single-tick step (`A`/`B`/`Select`/D-pad
-  steps 1 tick, `Start` resumes)
-- **`R` / `L` during cutscenes** — Fast-forward script waits (`R` on, `L` off)
-- **`R` in battle** (with `FLAG_DEBUG_BATTLE_KEYS` set) — Defeat all enemies
-  (`R + Select` defeats party); **`Start` + Status** inspects enemy stats
-
-See **[Debug mode & test rooms](../../games/tbs/src/debug/README.md)** for the
-full shortcut table and Camelot's three debug overlays.
+Once enabled, chords like `Start + B` (scene selector), `Select + B` (flag
+editor), `Start + L` (palette editor), and `Start + Select` (single-tick step)
+work immediately in any scene. See
+**[Debug mode & test rooms](../../games/tbs/src/debug/README.md)** for the
+complete button-chord table, debug flags, and Camelot's three test overlays.
 
 ## 3. Edit an item, enemy, ability, or shop
 
@@ -97,8 +87,13 @@ entry in `games/tbs/text/en.po` (or another language catalog).
 - **Maps:** Open a map folder under `games/tbs/src/map/` (e.g., `vale/`) and
   edit `grid_picture.tsv` (tiles), `grid_behavior.tsv` (wall/ladder/cue
   triggers), `grid_shape.tsv` (ground height shapes), `grid_actors.tsv` (roof
-  priority overrides), or `spots.tsv` (chests and Psynergy Stones, e.g.:
-  `column	row	subject	edition` / `24	55	100`).
+  priority overrides), or `spots.tsv` (chests and Psynergy Stones):
+
+  ```tsv
+  column	row	subject	edition
+  24	55	100
+  ```
+
 - **Music & SFX:** Area music rules live in `games/tbs/src/field/music_rules.s`
   (first matching rule wins); special boss themes live in
   `games/tbs/src/field/battle_music.c`; editable MIDI sequences and 8-bit PCM

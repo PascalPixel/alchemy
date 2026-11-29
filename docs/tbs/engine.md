@@ -246,6 +246,8 @@ Battles and Tolbi's minigames load no overlay.
 
 ## 4. Atomic copy-on-write flash saving
 
+![Isaac opens the Pause menu in Vale and saves to slot 1: Saving... holds briefly while the new copy is written and verified before the old sector is retired](https://alchemy.pascalpixel.com/guides/runtime/save.gif)
+
 A save file writes the exact three persistent blocks that survive a mode
 transition: `GameFlags`, `MainRoutineStateWork`, and `ActorSnapshotWork`
 (re-captured as saving starts).

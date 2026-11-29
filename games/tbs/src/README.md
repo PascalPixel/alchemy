@@ -21,17 +21,17 @@ leads straight to the code showing it:
 That trick works for dialogue, menus, item descriptions, and battle messages
 alike. For everything else:
 
-| To find                                                  | Open                                                                                                 |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| A town's NPCs, lines, and cutscenes                      | Its overlay in `src/scene/`, e.g. [`scene/vale.c`](scene/vale.c)                                     |
-| The inside of a house                                    | Follow the town's exit row to its rooms map, e.g. `CottageRoomsC`                                    |
-| Item, ability, enemy, class, Djinni, or summon stats     | Its row in `src/game/*_table.c`                                                                      |
-| What a town shop sells                                   | [`shop/shop_stock.c`](shop/shop_stock.c)                                                             |
-| How a spell or unleash animates                          | Its `src/battle_effect/battle_effect_*.c` file (opening comment lists its abilities)                 |
-| A sprite, monster, tileset, or UI picture                | A PNG under `src/graphics/`                                                                          |
-| A song or sound effect                                   | A MIDI/WAV under [`../sound/`](../sound) and rules in [`field/music_rules.s`](field/music_rules.s)   |
-| A map's tiles, heights, or chests                        | `src/map/<place>/` (`grid_*.tsv`, `spots.tsv`)                                                       |
-| Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `game/item_ids.h`, `sprite_ids.h` |
+| To find                                                  | Open                                                                                                             |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| A town's NPCs, lines, and cutscenes                      | Its overlay in `src/scene/`, e.g. [`scene/vale.c`](scene/vale.c)                                                 |
+| The inside of a house                                    | Follow the town's exit row to its rooms map, e.g. `CottageRoomsC`                                                |
+| Item, ability, enemy, class, Djinni, or summon stats     | Its row in `src/game/*_table.c`                                                                                  |
+| What a town shop sells                                   | [`shop/shop_stock.c`](shop/shop_stock.c)                                                                         |
+| How a spell or unleash animates                          | Its `src/battle_effect/battle_effect_*.c` file (opening comment lists its abilities)                             |
+| A sprite, monster, tileset, or UI picture                | A PNG under `src/graphics/`                                                                                      |
+| A song or sound effect                                   | A MIDI/WAV under [`../sound/`](../sound) and rules in [`field/music_rules.s`](field/music_rules.s)               |
+| A map's tiles, heights, or chests                        | `src/map/<place>/` (`grid_*.tsv`, `spots.tsv`)                                                                   |
+| Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `ability_ids.h`, `sprite_ids.h` |
 
 To read the game in execution order from power-on, start at `syInit` in
 [`system/system_start_up.c`](system/system_start_up.c), which hands off to
@@ -51,7 +51,7 @@ To read the game in execution order from power-on, start at `syInit` in
 | [`window/`](window/README.md)               | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md)  | `mnWindowSystemUpdate` (12 JA / 8 intl windows), Huffman decoding, text typing/backends, Pause menu, save UI, shared battle/debug screens                    |
 | [`menu/`](menu/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md)  | Call-stack field menu (Psynergy, Djinn, Item, Status), live-copy Djinn preview, Flint tutorial, `title_intro.c`, `credits.c`                                 |
 | [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md)  | Weapon/armor/item shops (`shop_stock.c`), sanctums, inns, full-pack item picker                                                                              |
-| [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tbs/assets.md)     | 2,103 indexed PNGs and `.tsv` tables (sprites, monsters, tilesets, battle backgrounds, effects, fonts, UI)                                                   |
+| [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tbs/assets.md)     | Indexed PNGs and `.tsv` tables (sprites, monsters, tilesets, battle backgrounds, effects, fonts, UI)                                                         |
 | [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tbs/assets.md)     | `sySoundPlay`, BGM volume ramps, post-jingle fade-back, stubs (over `games/common/sdk/sound/` and `games/tbs/sound/`)                                        |
 | [`debug/`](debug/README.md)                 | [Debugging & Modding](../../../docs/tbs/modding.md) | 3 debug overlays covering 10 test rooms (`TEST0`–`TEST7`, `GET_ITEM`, `MENU`)                                                                                |
 

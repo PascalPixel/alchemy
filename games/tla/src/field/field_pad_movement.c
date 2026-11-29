@@ -636,6 +636,7 @@ update_object:
         yawStep = targetCameraYaw - camera->yaw;
     camera->yaw += yawStep;
 
+    // A ripple behind the ship as it sails; kind, ACTOR_SPRITE_ONE inside, is also its layer.
     kind         = actor->spriteStorageKind;
     if (kind == ACTOR_SPRITE_ONE)
     {
@@ -830,6 +831,8 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
         yawStep = targetCameraYaw - camera->yaw;
     camera->yaw += yawStep;
 
+    // Low over the water the ship leaves ripples; higher up its shadow shows every other tick.
+    // kind, ACTOR_SPRITE_ONE inside, is also the ripples' layer and the flicker's mask.
     kind         = actor->spriteStorageKind;
     if (kind == ACTOR_SPRITE_ONE)
     {

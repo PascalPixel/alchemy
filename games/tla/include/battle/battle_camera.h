@@ -42,14 +42,14 @@ typedef struct BATTLE_BACKGROUND_STATE
     Sint32 targetYaw; // 1/65536 turns
     Sint32 ticks;     // ticks left to ease the yaw, a sixteenth a tick
     Sint32 mode;      // BATTLE_BACKGROUND_MODE
-    // BATTLE_BACKGROUND_FIXED also sets BG1's scroll whatever the mode; the battle effects' canvas
-    // layers set it.
+    // BATTLE_BACKGROUND_FIXED has the camera scroll BG1 whatever the mode, as the battle effects'
+    // canvas layers on BG1 set it.
     Sint32 bg1ScrollMode;
-    // while set, an effect owns BG1's scroll and the camera leaves it
+    // While set, a battle effect owns BG1's scroll and the camera leaves it.
     Sint32 busy;
-    // 0 lets the camera update set the background's range each tick.
+    // While set, the camera update leaves the background's range as it is; 0 sets it each tick.
     Sint32 keepRange;
-    // cleared when a battle starts; nothing reads them
+    // Cleared when a battle starts; nothing reads them.
     Sint32 unusedAfterKeepRange[2];
 } BATTLE_BACKGROUND_STATE;
 

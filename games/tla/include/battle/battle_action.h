@@ -32,8 +32,10 @@ typedef struct BATTLE_OBJECT
     Sint16                active;
     // The Broken Seal's last halfword, fading, is two bytes here: the battle code reads and writes
     // each on its own.
-    Uint8                 fading;  // set while a fallen enemy's picture is being removed
-    Uint8                 visible; // 1 from btObjectReset, 0 from btObjectMake
+    Uint8                 fading; // set while a fallen enemy's picture is being removed
+    // 1 while a called beast borrows the object (btObjectReset), which keeps its status icons off;
+    // 0 from btObjectMake.
+    Uint8                 visible;
 } BATTLE_OBJECT;
 
 // BATTLE_ACTION_RECORD.command and BATTLE_PLAN's copy of it: what a unit does on its turn.

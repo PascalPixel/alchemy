@@ -22,8 +22,6 @@ enum
     BASIC_SPRITE_COLORS          = 14 * 16
 };
 
-#undef fdSpriteAnimationAllocate
-
 // Loads the pictures of animation id number into picture cache slot's buffer: the resource listed
 // for it in SpritePictureCacheSources, decoded, its picture offsets turned into pointers, and for
 // variant 1-5 its pixel colours (those up to 223, the basic sprite palettes 0 to 13) remapped
@@ -237,7 +235,7 @@ Sint32 fdSpriteAddAnimation(SPR *sprite, Sint32 id)
     return spriteAnimation;
 }
 
-// Removes the sprite animation handle from a sprite and clears it, trimming the sprite's animation
+// Removes a sprite animation from its sprite and clears it, trimming the sprite's animation
 // count when no later sprite animation remains.
 void fdSpriteRemoveAnimation(SPR *sprite, Sint32 spriteAnimation)
 {
@@ -248,7 +246,6 @@ void fdSpriteRemoveAnimation(SPR *sprite, Sint32 spriteAnimation)
     if (sprite != NULL && spriteAnimation != 0)
     {
         fdSpriteAnimationClear((SPR_ANIMATION *)spriteAnimation);
-        // Locate the handle, then trim only empty slots at the end of the list.
         for (index = 0; index < SPRITE_ANIMATION_COUNT; index++)
         {
             if (spriteAnimation == (Sint32)sprite->entries[index])
@@ -285,7 +282,7 @@ void fdSpriteRemoveAnimationAt(SPR *sprite, Uint32 index)
             fdSpriteAnimationClear(spriteAnimation);
             sprite->entries[index] = NULL;
             laterAnimations        = 0;
-            // Interior holes stay available; only trailing holes reduce the count.
+            // A free slot between used ones stays free; only free slots at the end lower the count.
             for (i = index + 1; i < SPRITE_ANIMATION_COUNT; i++)
             {
                 if (sprite->entries[i] != NULL)

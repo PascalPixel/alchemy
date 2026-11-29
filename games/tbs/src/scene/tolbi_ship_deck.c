@@ -113,7 +113,7 @@ extern const Sint32      TolbiShipDeckRowerStrokes[];
 
 static void              scTolbiShipDeckConfrontCrewman(void);
 static void              scTolbiShipDeckApplyEntryState(void);
-static void              scTolbiShipDeckPlaceWaitingPassengers(void);
+static void              scTolbiShipDeckPlaceCrewWhileWaiting(void);
 static void              scTolbiShipDeckPlacePassengersAgreedToRow(void);
 static void              scTolbiShipDeckSetUpUnderSail(void);
 static void              scTolbiShipDeckSetUpAfterKraken(void);
@@ -1319,15 +1319,14 @@ static void scTolbiShipDeckApplyEntryState(void)
     }
     else if (gmFlagGet(FLAG_KALAY_COLOSSO_TOUR_LEFT) != 0)
     {
-        scTolbiShipDeckPlaceWaitingPassengers();
+        scTolbiShipDeckPlaceCrewWhileWaiting();
     }
 }
 
-// At Kalay while the ship waits, places the passengers by what has happened so far.
-static void scTolbiShipDeckPlaceWaitingPassengers(void)
+// At Kalay while the ship waits, places the captain, Kaja, the crewman, the sailor and the tour
+// guide by what has happened so far.
+static void scTolbiShipDeckPlaceCrewWhileWaiting(void)
 {
-    Sint32 flag;
-
     fdActorSetSpritePriority(ACTOR_KALAY_PASSENGER_KARAGOL, 1);
     fdActorSetSpritePriority(ACTOR_KALAY_KAJA, 1);
     fdActorSetSpritePriority(ACTOR_KALAY_CAPTAIN, 1);
@@ -1340,8 +1339,7 @@ static void scTolbiShipDeckPlaceWaitingPassengers(void)
         fdActorSetPos(ACTOR_KALAY_KAJA, 0, 0);
         fdActorSetPos(ACTOR_KALAY_CREWMAN, 0, 0);
     }
-    flag = gmFlagGet(FLAG_TOLBI_SHIP_WARRIORS_SEEK_CAPTAIN);
-    if (flag != 0)
+    if (gmFlagGet(FLAG_TOLBI_SHIP_WARRIORS_SEEK_CAPTAIN) != 0)
     {
         fdActorSetPos(ACTOR_KALAY_CREW_MEMBER, 264, 702);
         fdActorGet(ACTOR_KALAY_CREW_MEMBER)->facing = FACING_SOUTH_SOUTHWEST;
@@ -1357,7 +1355,7 @@ static void scTolbiShipDeckPlaceWaitingPassengers(void)
         if (gmFlagGet(FLAG_TOLBI_SHIP_CREWMAN_CAUGHT) != 0)
         {
             fdActorSetPos(ACTOR_KALAY_CREWMAN, 246, 512);
-            fdActorGet(ACTOR_KALAY_CREWMAN)->facing = flag;
+            fdActorGet(ACTOR_KALAY_CREWMAN)->facing = FACING_EAST;
         }
     }
 }

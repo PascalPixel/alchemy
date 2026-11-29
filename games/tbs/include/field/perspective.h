@@ -16,7 +16,7 @@ typedef struct WORLD_MAP_VIEW
     Sint32 *origin;
     // The screen shake, as in MAP_GRID_SCROLL_STATE.
     Sint32  shakeX, shakeY, shakeDecay;
-    // NULL at load.
+    // MAP_GRID_SCROLL_STATE's markers; NULL at load.
     Uint8  *script;
     // MAP_GRID_SCROLL_STATE's flags: REG_DISPCNT bits, BG0 to BG3 and the sprites at load.
     Uint16  shownLayers;
@@ -36,17 +36,17 @@ typedef struct WORLD_MAP_VIEW
     FIXED   limitY;
     // Set by fdWorldMapStartStillImage while BG1 shows the drawn map; the tileset animations are
     // then neither suspended nor resumed.
-    Sint8   animationActive;
+    Sint8   stillImageShown;
     Uint8   unused[3];
-    // Screen rows, 0 and 159 at load and 200 and 255 from fdWorldMapStartStillImage; each tick
+    // Screen rows, 0 and 159 at load and 200 and 255 from fdWorldMapStartStillImage; each VBlank
     // copies them to shownTop and shownBottom and picks BG mode 2 or 0 from them.
     Uint16  windowTop;
     Uint16  windowBottom;
-    // windowTop as the tick update last applied it.
+    // windowTop as the VBlank last applied it.
     Uint16  shownTop;
-    // windowBottom as the tick update last applied it.
+    // windowBottom as the VBlank last applied it.
     Uint16  shownBottom;
-    // Cleared by the tick update; not set by name.
+    // Cleared each VBlank; not set by name.
     Uint16  windowPending;
     Uint8   unusedAfterWindow[6];
     // The world map's tile offsets (ResourceIdWorldMapPerspectiveTiles), each tile LZ-compressed.
@@ -59,7 +59,7 @@ typedef struct WORLD_MAP_VIEW
     // A row of WorldMapGraphicsResources, by terrain.
     Uint32 *resources;
     Uint8   unusedAfterResources[24];
-    // The world map tile in each of 16 by 16 metatiles.
+    // The world map tile in each of 16 by 16 grid cells.
     Uint16  tileIds[256];
     // The tile each quarter of each layer's block buffer shows, so an unchanged quarter is not
     // decoded again.
@@ -81,7 +81,7 @@ typedef struct WORLD_MAP_VIEW
 STATIC_ASSERT(sizeof(WORLD_MAP_VIEW) == 860);
 STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, view) == 228);
 STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, pitch) == 280);
-STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, animationActive) == 252);
+STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, stillImageShown) == 252);
 STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, resources) == 284);
 STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, tileIds) == 312);
 STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, quarterTiles) == 824);

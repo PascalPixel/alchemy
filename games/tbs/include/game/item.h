@@ -9,8 +9,8 @@
 
 struct UNIT;
 
-// An inventory entry's parts, and a unit's slot count. bits: 15..11 quantity | 10 broken | 9
-// equipped | 8..0 item id
+// An inventory entry's parts, and a unit's slot count: bits 15 to 11 hold the quantity, 10 the
+// broken mark, 9 the equipped mark and 8 to 0 the item id.
 typedef enum INVENTORY_ENCODING
 {
     INVENTORY_ITEM_ID_MASK   = 0x1ff,
@@ -84,8 +84,7 @@ typedef enum ITEM_FLAGS
 // What kind of thing an item is (gmItemGetEquipmentGroup), which picks the comparison a shop shows.
 typedef enum EQUIPMENT_GROUP
 {
-    // anything not a weapon or armor, rings included
-    EQUIPMENT_GROUP_NONE   = 0,
+    EQUIPMENT_GROUP_NONE   = 0, // anything not a weapon or armor, rings included
     EQUIPMENT_GROUP_WEAPON = 1,
     // Armor, shields, helms, boots and shirts.
     EQUIPMENT_GROUP_ARMOR  = 2
@@ -150,8 +149,7 @@ typedef enum EQUIP_EFFECT_KIND
     // "The curse can be removed": sets CURSE_REMOVABLE, which lifts CURSE_BOUND.
     EQUIP_EFFECT_CURSE_REMOVABLE,
     EQUIP_EFFECT_ADD_ACTIONS, // more actions each turn
-    // sets FLAG_LURE_CAP while worn: encounters come faster
-    EQUIP_EFFECT_LURE
+    EQUIP_EFFECT_LURE         // sets FLAG_LURE_CAP while worn: encounters come faster
 } EQUIP_EFFECT_KIND;
 
 // One effect of an item while equipped: its kind (EQUIP_EFFECT_KIND) and amount.

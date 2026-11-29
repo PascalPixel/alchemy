@@ -78,8 +78,8 @@ Bool btAbilityEffectAppliesToDowned(Sint32 effect)
         }                                                                                          \
     }
 
-// Applies the action's ability to one of its targets, slot, in the seven steps of README.md's "How
-// an ability resolves", queueing what playback will show.
+// Applies the action's ability to one of its targets, slot, in the seven steps README.md lists
+// under "Weapon unleashes and 7-step ability resolution", queueing what playback will show.
 UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
 {
     Sint32              distance; // steps from the aimed position, 0 to 5
@@ -325,8 +325,7 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
         }
     }
 
-    // 5. Damage and healing; a downed target is skipped unless the ability
-    // revives.
+    // 5. Damage and healing; a downed target is skipped unless the ability revives.
     if (skipDamage == 0 && (target->hp != 0 || gmBattleIsReviveEffectStub(ability->effect) != 0))
     {
         Sint32 pp;
@@ -698,8 +697,7 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
         }
     }
 
-    // 6. The added effect; each message after the first pushes the name
-    // again.
+    // 6. The added effect; each message after the first pushes the name again.
     btPlaybackPush(PLAYBACK_UNIT_NAME, targetId);
     if ((gmBattleIsReviveEffectStub(ability->effect) != 0 || target->hp != 0
          || btAbilityEffectAppliesToDowned(ability->effect) != 0)

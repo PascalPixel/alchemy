@@ -18,6 +18,15 @@
 #define COLOSSO_STAGE_CHEERED         FLAG_SCENE_TEMP_00
 #define COLOSSO_STAGE_DESCRIBED       FLAG_SCENE_TEMP_08
 
+// The rows of the guide's choice (mnColossoMenuChoose), and what it returns when B cancels it.
+enum
+{
+    COLOSSO_MENU_DESCRIPTIONS,
+    COLOSSO_MENU_CHEER,
+    COLOSSO_MENU_NOTHING,
+    COLOSSO_MENU_CANCELLED = -1
+};
+
 // Puts Garet, Ivan and Mia back at the metatiles where they chose to cheer, at the centre of each
 // metatile.
 void scColossoPlaceFriendsAtCheeringSpots(void)
@@ -177,6 +186,7 @@ void scColossoAskDoneCheering(Sint32 id)
     Sint32       answer;
 
     state = FieldStateWork;
+    // DEAD: two lookups of the guide whose results nothing uses; the ROM keeps the calls.
     fdActorGetById(id);
     fdActorGetById(id);
     friendId = MainRoutineStateWork.leaderActorId;
@@ -310,16 +320,16 @@ Sint32 scColossoGreetAtStage(Sint32 speaker, Sint32 stage)
     }
     if (gmFlagGet(stage + COLOSSO_STAGE_DESCRIBED) != 0)
     {
-        // Descriptions, Cheer or Nothing.
         choice = mnColossoMenuChoose(0);
-        if (choice == 1)
+        if (choice == COLOSSO_MENU_CHEER)
         {
             return COLOSSO_GUIDE_CHEER;
         }
-        if (choice == 2 || choice == -1)
+        if (choice == COLOSSO_MENU_NOTHING || choice == COLOSSO_MENU_CANCELLED)
         {
             return COLOSSO_GUIDE_NOTHING;
         }
+        // COLOSSO_MENU_DESCRIPTIONS, which is COLOSSO_GUIDE_DESCRIBE.
         return choice;
     }
     gmFlagSet(stage + COLOSSO_STAGE_DESCRIBED);
@@ -354,8 +364,9 @@ void scColossoRepeatStageNumber(Sint32 speaker, Sint32 stage)
     fdScriptShowMessageAndWait(speaker, 0);
 }
 
-// The guide at a stage, with the reply scColossoGreetAtStage returned: offer a friend's cheering at
-// the stage.
+// The guide at a stage, with the reply scColossoGreetAtStage returned, offers a friend's cheering
+// there. The friend chosen and the leader nod to each other, the guide steps aside and the friend
+// walks past him to the stage, theirs to cheer from.
 void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
 {
     ACTOR *actor;
@@ -378,6 +389,7 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     guideZ = actor->z.part[0].integer;
     if (mode == COLOSSO_GUIDE_NOTHING)
     {
+        // "If you know who you want to cheer you on, please let me know!"
         fdScriptSetMessageId(MsgColossoIfKnowWhoWantCheer);
         fdScriptShowMessage(guide, 0);
         return;
@@ -389,12 +401,14 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     }
     if (memberCount <= 1)
     {
+        // "All right, do your best!"
         fdScriptSetMessageId(MsgColossoDoYourBest);
         fdScriptShowMessage(guide, 0);
         return;
     }
     if (gmFlagGet(stage + COLOSSO_STAGE_CHEERED) != 0)
     {
+        // "Unfortunately, we have a full house. Please cheer somewhere else."
         fdScriptSetMessageId(MsgColossoUnfortunatelyWeHaveFullHouse);
         fdScriptShowMessage(guide, 0);
         return;
@@ -406,12 +420,14 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     }
     else
     {
+        // "Would you like a friend to cheer for you here?"
         fdScriptSetMessageId(MsgColossoWouldLikeFriendCheerFor);
         fdScriptOpenMessage(guide, 0);
         answer = fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0);
     }
     if (answer != 0)
     {
+        // "If you know who you want to cheer you on, please let me know!"
         fdScriptSetMessageId(MsgColossoIfKnowWhoWantCheer);
         fdScriptShowMessage(guide, 0);
         return;
@@ -441,10 +457,12 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     }
     if (friendId == -1)
     {
+        // "If you know who you want to cheer you on, please let me know!"
         fdScriptSetMessageId(MsgColossoIfKnowWhoWantCheer);
         fdScriptShowMessage(guide, 0);
         return;
     }
+    // "Garet will cheer for you? This way, please."
     mnMessageArgumentPush(friendId, MESSAGE_ARGUMENT_ACTOR);
     fdScriptSetMessageId(MsgColossoIsaacWillCheerForWay);
     fdScriptShowMessage(guide, 0);

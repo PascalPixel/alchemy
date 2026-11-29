@@ -21,9 +21,8 @@
 // The sparks of the jackpot, kept in the map metatile buffer.
 #define LUCKY_WHEELS_SPARKS            ((PARTICLE *)RamMapGridMetatileBuffer)
 
-// Lucky Wheels' own state (LUCKY_WHEELS_STATE), in the heap slot Lucky
-
-// Dice keeps its sprites in, beside the battle effect slots it borrows.
+// Lucky Wheels' own state (LUCKY_WHEELS_STATE), in the heap slot Lucky Dice keeps its screen in,
+// beside the battle effect slots it borrows.
 #define LUCKY_WHEELS_HEAP_SLOT         HEAP_SLOT_LUCKY_GAME
 
 // The paylines' canvas: 256 x 128 pixels of 8-bit colour, shown on BG2 from its tile 212 in the
@@ -52,8 +51,10 @@
 // The machine's opening, in map metatiles: columns 5 to 24 and rows 3 to 13.
 #define LUCKY_WHEELS_IN_OPENING(column, row)                                                       \
     ((column) >= 5 && (column) <= 24 && (row) > 2 && (row) <= 13)
-// The icons' picture begins with its 240 colours, the sprites' first 240.
+// The icons' picture begins with its 240 colours, the sprites' first 240, then its 435 tiles of 256
+// colours.
 #define LUCKY_WHEELS_ICON_COLORS        240
+#define LUCKY_WHEELS_ICON_TILES         435
 // The jackpot banner's and the title letters' sprite palette.
 #define LUCKY_WHEELS_JACKPOT_PALETTE    15
 // A palette's 16 colours in bytes, as each 16-colour picture's resource begins.
@@ -234,9 +235,9 @@ void fdLuckyWheelsDrawCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sin
             y0  = y1;
             y1  = tmp;
             dx  = x1 - x0;
-            // LEFTOVER(template): dy recomputed after the swap and never read
-            // * again, as the shallow arm's swap below recomputes both deltas and
-            // * reads dy for its y step; as the line removed.
+            // LEFTOVER(template): dy recomputed after the swap and never read again, as the shallow
+            // arm's swap below recomputes both deltas and reads dy for its y step; as the line
+            // removed.
             dy  = y1 - y0;
         }
         step = ABS(x1 - x0) * LINE_STEP_ONE / ABS(y1 - y0);
@@ -268,9 +269,9 @@ void fdLuckyWheelsDrawCanvasLine(Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sin
             tmp = y0;
             y0  = y1;
             y1  = tmp;
-            // LEFTOVER(template): dx recomputed after the swap and never read
-            // * again, as the steep arm's swap above recomputes both deltas and
-            // * reads dx for its x step; as the line removed.
+            // LEFTOVER(template): dx recomputed after the swap and never read again, as the steep
+            // arm's swap above recomputes both deltas and reads dx for its x step; as the line
+            // removed.
             dx  = x1 - x0;
             dy  = y1 - y0;
         }
@@ -381,8 +382,7 @@ typedef enum LUCKY_WHEELS_SYMBOL
 #define LUCKY_WHEELS_SPARK_COUNT        (4 * LUCKY_WHEELS_BURST_SPARKS)
 // A spark's size steps down every 12 ticks of its life, from 2 or 3 to 1.
 #define LUCKY_WHEELS_SPARK_SHRINK_TICKS 12
-// A held direction moves the cursor once, waits 12 ticks, then moves it again with 4 ticks between
-// each move.
+// A held direction moves the cursor once, waits 12 frames, then moves it again every 4 frames.
 #define LUCKY_WHEELS_REPEAT_DELAY       12
 #define LUCKY_WHEELS_REPEAT_INTERVAL    4
 
@@ -405,9 +405,9 @@ typedef enum LUCKY_WHEELS_PHASE
     LUCKY_WHEELS_SPINNING       = 1,  // the wheels spin until R or time stops each
     LUCKY_WHEELS_WON            = 2,  // a payline won: a pause
     LUCKY_WHEELS_SHOWING_WIN    = 3,  // the win is shown until A
-    LUCKY_WHEELS_CHOOSING_HOLDS = 5,  // choose wheels to hold, or pull the lever
+    LUCKY_WHEELS_CHOOSING_HOLDS = 5,  // choose wheels to lock, or pull the lever
     LUCKY_WHEELS_DONE           = 10, // the game ends
-    LUCKY_WHEELS_NO_WIN         = 11, // no payline won: A to choose holds
+    LUCKY_WHEELS_NO_WIN         = 11, // no payline won: A to choose wheels to lock
     LUCKY_WHEELS_OUT_OF_SPINS   = 20  // the fifth and last pull lost: a pause, then the end
 } LUCKY_WHEELS_PHASE;
 
@@ -453,8 +453,6 @@ typedef struct LUCKY_WHEELS_STATE
     Sint32 prompt;
 #endif
 } LUCKY_WHEELS_STATE;
-
-// Lucky Wheels' tables, the same in both games.
 
 // Where each spark picture (a square 2 to 20 pixels on a side) starts: size s (1 to 10) is a square
 // 2s pixels a side, after the smaller squares' pixels.
@@ -534,6 +532,8 @@ void fdLuckyWheelsUpdate(void)
     sprite     = 0;
     objectMode = OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
 
+    // A random number drawn every frame, so where the wheels stop hangs on the moment of each
+    // press.
     syRandom();
 
     dma                   = REG_DMA0;
@@ -1457,7 +1457,10 @@ void fdLuckyWheelsRun(void)
         syDMAXCopy(entry, (void *)OBJ_PLTT, DMA_COPY_WORDS(LUCKY_WHEELS_ICON_COLORS / 2), REG_DMA3);
         entry += LUCKY_WHEELS_ICON_COLORS * 2;
         syDecompressTaggedLZ(entry, tiles);
-        syDMAXCopy(tiles, (void *)OBJ_VRAM0, DMA_COPY_WORDS(6960), REG_DMA3);
+        syDMAXCopy(tiles,
+                   (void *)OBJ_VRAM0,
+                   DMA_COPY_WORDS(LUCKY_WHEELS_ICON_TILES * TILE_SIZE_8BPP / 4),
+                   REG_DMA3);
         entry = syResourceGetTableEntry(RESOURCE_LUCKY_WHEELS_JACKPOT);
         syDMAXCopy(entry,
                    (void *)&OBJ_PLTT_COLOR(LUCKY_WHEELS_JACKPOT_PALETTE, 0),
@@ -1669,7 +1672,9 @@ void fdLuckyWheelsRun(void)
                     for (j = 0; j != LUCKY_WHEELS_PAYLINES; j++)
                         litLines[j] = wheels->winningLines[j];
                 }
-                // Each three pixels thick, its middle the lighter green.
+                // Each three pixels thick, its middle the lighter green. The five rows run 16
+                // pixels apart from their gems, staggered at x 20 and 28, to x 200; the two
+                // diagonals cross them, from top left down to the right and from bottom left up.
                 for (j = 0; j != 3; j++)
                 {
                     Sint32 color = j != 1;

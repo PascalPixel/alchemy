@@ -6,10 +6,10 @@
 static UNREAD_RESULT scActorUpdateBlockDrawOrder(ACTOR *actor)
 {
     ACTOR *leader;
-    Uint8  flag;
+    Uint8  priorityFlags;
     leader               = fdActorGetById(ACTOR_PARTY_LEADER);
-    flag                 = actor->priorityFlags | ACTOR_PRIORITY_UNDERFOOT;
-    actor->priorityFlags = flag;
+    priorityFlags        = actor->priorityFlags | ACTOR_PRIORITY_UNDERFOOT;
+    actor->priorityFlags = priorityFlags;
     if (leader->z.fixed < actor->z.fixed)
     {
         FIXED reach = actor->z.fixed - leader->z.fixed;
@@ -18,8 +18,8 @@ static UNREAD_RESULT scActorUpdateBlockDrawOrder(ACTOR *actor)
         top    = actor->y.fixed + reach;
         if (leader->y.fixed <= top)
         {
-            flag                 &= ~ACTOR_PRIORITY_UNDERFOOT;
-            actor->priorityFlags  = flag;
+            priorityFlags        &= ~ACTOR_PRIORITY_UNDERFOOT;
+            actor->priorityFlags  = priorityFlags;
         }
     }
     RETURN_UNREAD(0);

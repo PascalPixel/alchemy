@@ -11,6 +11,7 @@
 // The Status screen highlight's width in tiles on each status row: Down, Poison, Venom, Curse and
 // Haunt.
 extern Uint8       StatusScreenCursorWidths[];
+// The item menu's four sort orders (LIST_SORT), each a list of LIST_ORDER_ bytes.
 extern Uint8       MenuListOrderItemsFirst[];
 extern Uint8       MenuListOrderEquippedThenItems[];
 extern Uint8       MenuListOrderEquippedThenEquipment[];
@@ -57,15 +58,16 @@ extern const Uint8 MenuQuantityTiles[];
 extern const char  DjinnMenuTextLevel[];
 // `/`, between the Djinn menu's numbers.
 extern const char  DjinnMenuTextSlash[];
-// Heap slot 6: the actor system's state (ACTOR_SYSTEM_STATE).
+// HEAP_SLOT_ACTOR_SYSTEM: the actor system's state (ACTOR_SYSTEM_STATE).
 #define ActorSystemStateWork (*(struct ACTOR_SYSTEM_STATE **)&HeapSlots[HEAP_SLOT_ACTOR_SYSTEM])
-// Heap slot 18: the selection screen while it runs.
+// HEAP_SLOT_SELECTION_MENU: the selection screen while it runs.
 #define SelectionMenuStateWork                                                                     \
     (*(struct SELECTION_MENU_STATE **)&HeapSlots[HEAP_SLOT_SELECTION_MENU])
 // Nonzero offers Battle on the File Screen, when a file has any of game flags 48 to 127 set.
 extern Sint16       TitleBattleOptionEnabled;
 // The Japanese item menu's help: `L+A:`, before the arrange help.
 extern Uint8        ItemMenuArrangeKeysString[];
+// The item command cursor's x in pixels, three columns on each of two rows (not in Japanese).
 extern Sint32       ItemMenuCommandColumnXTable[];
 // The Japanese item menu's help: `R:`.
 extern Uint8        ItemMenuEquipmentKeyString[];
@@ -108,11 +110,14 @@ extern const Uint8  MenuShortcutRString[];
 extern const Uint8  MenuSlashString[];
 // `x`, before an item's stat multiplier (not in Japanese).
 extern Uint8        MenuTimesString[];
+// The command icons of the settings menu's choices: sleep's two, the voice's two and the message
+// speed's three.
 extern Sint8        SettingsMenuSleepIcons[];
 extern Sint8        SettingsMenuSpeechIcons[];
 extern Sint8        SettingsMenuSpeedIcons[];
 // The status panel's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
 extern Uint8        StatusPanelLevelString[];
+// Pixels: the menu cursor's bob to the right and up, one step at a time.
 extern Uint8        MenuCursorBobX[];
 extern Uint8        MenuCursorBobY[];
 // A debug window's title: `ENERGY`.
@@ -168,7 +173,7 @@ typedef enum LIST_SORT
     LIST_SORT_EQUIPPED_THEN_ITEMS     = 0,
     // The equipped items, the other equipment, then the rest (MenuListOrderEquippedThenEquipment).
     LIST_SORT_EQUIPPED_THEN_EQUIPMENT = 1,
-    // MenuListOrderEquipmentFirst.
+    // The equipment first (MenuListOrderEquipmentFirst).
     LIST_SORT_EQUIPMENT_FIRST         = 2,
     // The items that are not equipment first (MenuListOrderItemsFirst).
     LIST_SORT_ITEMS_FIRST             = 3,
@@ -460,11 +465,10 @@ Sint32 mnIconCreatePsynergyIcon(struct WINDOW *window, Sint32 x, Sint32 y, Sint3
 Sint32 mnIconCreateStatChangeArrow(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 Sint32 mnIconCreateDjinnArrow(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 
-// The Japanese status panel's PP row, "EP    /": label and slash in one
-// string, drawn by the unit summary in menu/menu_shared.c.
+// The Japanese status panel's PP row, "EP    /": label and slash in one string, drawn by the unit
+// summary in menu/menu_shared.c.
 extern const Uint8 StatusPanelPpRowString[];
-// The Japanese status panel's HP row, "HP    /", the slash already in its
-// cell at 48.
+// The Japanese status panel's HP row, "HP    /", the slash already in its cell at 48.
 extern const Uint8 StatusPanelHpRowString[];
 // The HP label outside Japan, in each language's form ("KP" in German, "PV" in Spanish and French,
 // "PS" in Italian).

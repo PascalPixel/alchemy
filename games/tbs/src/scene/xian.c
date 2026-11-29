@@ -1,7 +1,7 @@
 // SceneIdXian, the village of Xian.
 //
-// Its houses, shops and inn are lacquer_rooms_b.c. Master Feh's school is a room of the Fuchin
-// Temple overlay, fuchin_temple.c. That overlay is LacquerRoomsA, which
+// Its houses, shops and inn are the rooms of lacquer_rooms_b.c. Master Feh's school is a room of
+// the Fuchin Temple overlay (fuchin_temple.c), the scene LacquerRoomsA, which
 // XIAN_TO_LACQUER_ROOMS_A_FEHS_SCHOOL leads into.
 //
 // Xian is the village of silk and kung fu beyond Mogall Forest. The party comes in from the World
@@ -27,7 +27,9 @@
 // Isaac back to the pool.
 //
 // The kung fu student, a little girl by the bridge north of the mulberry orchard, shows her strike
-// on the post before her once, and Force on the post makes it jump on its own, to her surprise.
+// on the training tree before her once, and Force on the tree makes it jump on its own, to her
+// surprise. The tree is drawn with the log sprite (SPRITE_LOG_NORTH_SOUTH), shrunk and turned half
+// a turn (scInit); Mind Read on her reads "Breaking trees with my hand hurts me very much."
 //
 // The spilled water and the student's strike last until the party next enters a scene other than by
 // returning from a battle.
@@ -35,15 +37,12 @@
 // A jar by the mulberry orchard, at metatile (10, 22), holds a Lucky Medal.
 //
 // The village's doors and where they lead:
-// - Five doors lead into the houses, shops and inn (SceneIdLacquerRoomsB):
-//   the house at metatile (21, 20), the north and east houses on the water
-// carrier's street at metatiles (23, 13) and (26, 13), the inn at (25, 26)
-// and  the weapon and armor shop at (13, 11).
-// - The Sanctum's sliding door at metatiles (10, 13) and (11, 13) leads into
-// Xian  Sanctum.
+// - Five doors lead into the houses, shops and inn (SceneIdLacquerRoomsB): the house at metatile
+//   (21, 20), the north and east houses on the water carrier's street at metatiles (23, 13) and
+//   (26, 13), the inn at (25, 26) and the weapon and armor shop at (13, 11).
+// - The Sanctum's sliding door at metatiles (10, 13) and (11, 13) leads into Xian Sanctum.
 // - The door at metatile (24, 11) leads into Master Feh's school.
-// - The road south at metatiles (23, 32) and (24, 32) leads out to the World
-//   Map.
+// - The road south at metatiles (23, 32) and (24, 32) leads out to the World Map.
 //
 // Coming back from the school (XIAN_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL) or the Sanctum
 // (XIAN_FROM_SANCTUM_WEST) clears FLAG_SHOW_AREA_NAME, so the name is not shown again.
@@ -167,7 +166,7 @@ static void scXianMistJoins(void)
     fdDjinnJoinParty(ACTOR_MIST, ELEMENT_MERCURY, DJINNI_INDEX(DJINNI_MIST));
 }
 
-// Keeps the ice pillar drawn under Isaac while he stands on top of it.
+// Keeps the ice pillar drawn under Isaac while he stands on top of it, 32 pixels up or higher.
 static void scXianUpdateFrozenWaterLayer(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -181,7 +180,7 @@ static void scXianUpdateFrozenWaterLayer(void)
     }
 }
 
-// Spins the post as it jumps, under the student's strike or Force.
+// Spins the training tree as it jumps, under the student's strike or Force.
 static void scXianRotateTrainingTree(void)
 {
     ACTOR *tree       = fdActorGet(ACTOR_TRAINING_TREE);
@@ -527,7 +526,7 @@ static void scXianFreezeSpilledWater(void)
 }
 
 // Talking to the kung fu student by the bridge the first time, she cries "Hoo-whaaa... Hachaaa!",
-// Isaac steps back, and she leaps west in a blur of after-images and strikes the post, which jumps
+// Isaac steps back, and she leaps west in a blur of after-images and strikes the tree, which jumps
 // spinning into the air and drops back. "Heh heh heh..." After that she only boasts of her kung fu.
 static void scXianTalkToKungFuStudent(void)
 {
@@ -616,8 +615,8 @@ static void scXianTalkToKungFuStudent(void)
                       0,
                       EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
                       0);
-        // Half a pixel a tick back east, and below as a rotation: half a turn, which stands the
-        // post upright again.
+        // Half a pixel a tick back east for this puff. Below, the same value is the tree's
+        // rotation: half a turn, standing it as scInit does.
         reboundVelocity = -toFIXED(1) / 2;
         fdEffectSpawn(toFIXED(144),
                       0,
@@ -783,7 +782,7 @@ static void scXianOpenDoorAndLeave(void)
     fdScriptEnd();
 }
 
-// Force on the post the kung fu student strikes makes it jump into the air spinning and drop back,
+// Force on the tree the kung fu student strikes makes it jump into the air spinning and drop back,
 // and she cries "Wha-Wha-What happened? The tree jumped on its own!" Each time after that: "...It
 // jumped again... I am too tired..."
 static void scXianStrikeTrainingTreeWithForce(void)
@@ -992,7 +991,7 @@ Sint32 XianWaterCarrierRoute[] = {
     SC_END,
 };
 
-// The struck post jumps 32 pixels into the air and drops back.
+// The struck tree jumps 32 pixels into the air and drops back.
 Sint32 XianTrainingTreeJump[] = {
     SC_SET(SW_SNAP, 0),
     SC_SPEED(3),
@@ -1026,7 +1025,8 @@ Sint32 XianTrainingParticleScript[] = {
     SC_RELEASE,
 };
 
-// The doors' opening ticks, copied from map metatiles.
+// Each door opening: two steps, each a rectangle of the map's stored metatiles copied over the door
+// and held for 4 ticks (fdMapGridPlayMapEdit).
 Uint16 XianHouseDoorOpens[] = {
     MAPGRID_ANIMATION_STEP(64, 48, 1, 2, 4),
     MAPGRID_ANIMATION_STEP(63, 48, 1, 2, 4),

@@ -63,6 +63,8 @@ const Uint16 BattleUnitWeaponAnimationsJenna[] = {
     [WEAPON_KIND_NONE]        = SPRITE_WEAPON_JENNA_STAFF,
 };
 
+// The party's four places, (x, z) in pixels from the battlefield's centre, then a column of six at
+// x -80 that nothing reads; the enemies are laid out by btPlacementLayoutEnemies instead.
 const Sint8 BattlePlacementSpots[] = {
     80, 48,
     80, 16,

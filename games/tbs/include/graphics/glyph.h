@@ -24,7 +24,7 @@ enum
 
 // ICON_PALETTE.slot of an icon colour given no slot yet.
 #define ICON_PALETTE_SLOT_UNSET 255
-// The colours an icon's 256-colour pixels hold, each with a ICON_PALETTE.slot entry.
+// The colours an icon's 256-colour pixels hold, each with an ICON_PALETTE.slot entry.
 #define ICON_PALETTE_COLORS     256
 
 // A compact palette shared by a selection's command icons: the slot each icon colour was given, or

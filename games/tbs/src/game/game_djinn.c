@@ -243,7 +243,6 @@ Sint32 gmDjinnRecoveryCountStandby(Uint8 *counts)
     {
         Sint32 element;
 
-        // Each element's count starts at 0.
         for (element = 0; element < ELEMENT_COUNT; element++)
             counts[element] = 0;
     }
@@ -266,7 +265,8 @@ Sint32 gmDjinnGetAbilityId(Uint32 element, Uint32 djinni)
     return gmDjinnGetDefinition(element, djinni)->abilityId;
 }
 
-// Returns how many Djinn of `element` the party holds, or of all elements for -1.
+// Returns how many Djinn of `element` the party holds, or of every element for DJINN_ALL_ELEMENTS:
+// the save files' Djinn counts, and whether the menus show the Djinn at all.
 Sint32 gmPartySumDjinnCounts(Sint32 element)
 {
     Uint16 unitIds[16];
@@ -278,7 +278,7 @@ Sint32 gmPartySumDjinnCounts(Sint32 element)
     {
         UNIT *unit = gmUnitGet(unitIds[i]);
 
-        if (element == -1)
+        if (element == DJINN_ALL_ELEMENTS)
         {
             djinnCount += unit->djinnHeldCounts[ELEMENT_VENUS];
             djinnCount += unit->djinnHeldCounts[ELEMENT_MERCURY];

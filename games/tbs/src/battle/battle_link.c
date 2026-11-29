@@ -236,8 +236,7 @@ Sint32 btLinkBattleSyncTurn(void)
     Uint16       *peer;
     Uint16       *signature;
     Sint32        missed = 0;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED Uint16 spare[10];
 
     if (battle->isLink != 0)

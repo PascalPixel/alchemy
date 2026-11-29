@@ -1,7 +1,7 @@
 #ifndef ALCHEMY_SCREENS_H
 #define ALCHEMY_SCREENS_H
 
-// The menu object's functions (window/screens.c): window sprites and portraits, the party status
+// The functions of window/screens.c and its parts: window sprites and portraits, the party status
 // window, the file list and saving, name entry, the joined-party messages, the battle menus, the
 // icon menus and the debug menus.
 
@@ -89,7 +89,7 @@ Sint32 mnPortraitLoad(Uint32 member, Sint32 cacheSlot);
 void   mnIconDecompress(ICON_TRANSFER *state);
 struct WINDOW *mnLinkCreateCountdownLabelWindow(void);
 Sint32         mnCommandIconReloadSlot(Sint32 slotIndex, Sint32 icon);
-void           mnBattleCommandRowLoadIconTiles(ICON_PALETTE *palette, Sint32 glyph, Sint32 tile);
+void           mnBattleCommandRowLoadIconTiles(ICON_PALETTE *palette, Sint32 icon, Sint32 tile);
 void mnBattleCommandRowLoadIcon(struct BATTLE_COMMAND_ROW_STATE *state, Sint32 index, Uint32 icon);
 void mnCommandRowPutBg1Behind(void);
 void mnCommandRowPutBg1InFront(void);

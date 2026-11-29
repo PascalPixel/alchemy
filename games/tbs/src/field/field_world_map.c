@@ -17,7 +17,7 @@ typedef Sint32 (*WORLD_MAP_PLANE_FN)(void *camera, Sint32 *position, void *lines
 // flag.
 typedef struct WORLD_MAP_METATILE
 {
-    // low halfword: the metatile tiles fdWorldMapCopyMetatileTiles draws
+    // Its low halfword picks the four tiles fdWorldMapCopyMetatileTiles draws.
     Uint32 tile  : 24;
     Uint32 kind  : 7; // the encounter region; encounters read it too
     // Selects the second row of WorldMapBattleEnvironments (fdWorldMapGetBattleEnvironment); a
@@ -35,7 +35,7 @@ typedef struct WORLD_MAP_METATILE
 // 320 before it.
 #define WORLD_MAP_TILES_ACROSS         16
 #define WORLD_MAP_LAYER_TILES          320
-// The tiles after the world's 256 in a layer: other versions of a few grid metatiles.
+// The tiles after the world's 256 in a layer: other versions of a few grid cells.
 #define WORLD_MAP_ALTERNATE_TILES      (WORLD_MAP_TILES_ACROSS * WORLD_MAP_TILES_ACROSS)
 // 16.16 pixels to whole 512-pixel tiles.
 #define WORLD_MAP_FIXED_TO_TILE(v)     ((v) >> 25)
@@ -59,7 +59,7 @@ typedef struct WORLD_MAP_METATILE
 #define WORLD_MAP_STILL_WINDOW_BOTTOM  255
 #define WORLD_MAP_STILL_TILES          (DISPLAY_TILE_WIDTH * DISPLAY_TILE_HEIGHT)
 
-// Grid metatile (column, row) shows its alternate tile.
+// Grid cell (column, row) shows its alternate tile.
 #define WORLD_MAP_USE_ALTERNATE_TILE(perspective, column, row)                                     \
     ((perspective)->tileIds[(row) * WORLD_MAP_TILES_ACROSS + (column)] =                           \
          WORLD_MAP_ALTERNATE_TILES + (row) * WORLD_MAP_TILES_ACROSS + (column))
@@ -175,7 +175,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     // blocks 8 and 10); BG1 is a plain layer on screen block 5.
     perspective->shownLayers =
         DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON;
-    // fadeStep is where a map keeps wideTiles, read by the tileset animations.
+    // The world map's tileset animations copy 64-byte tiles.
     perspective->wideTiles = WORLD_MAP_WIDE_TILES;
     fdIOWrite16Inline(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8) | BGCNT_WRAP
                           | BGCNT_SIZE(2),
@@ -267,16 +267,15 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     perspective->windowBottom = DISPLAY_HEIGHT - 1;
     sySetEvent(fdWorldMapUpdateView, EVENT_PASS_TICK + 5);
     sySetEvent(fdWorldMapApplyAffinePage, EVENT_PASS_VBLANK);
-    // Each of the 16 by 16 grid metatiles starts on the tile of its own number.
+    // Each of the 16 by 16 grid cells starts on the tile of its own number.
     for (tileIndex = 0; tileIndex < WORLD_MAP_TILES_ACROSS * WORLD_MAP_TILES_ACROSS; tileIndex++)
         perspective->tileIds[tileIndex] = tileIndex;
 }
 
-// Puts world map tile (x / 16, y / 16) at metatile (metatileX / 16, metatileY /
-// 16) of the tile id grid, and draws it at once when it is next to the view.
-// metatileX and metatileY count 32-pixel world map metatiles, so a grid metatile is a 512-pixel
-// tile; it is next to the view when metatileX / 8 and metatileY / 8, in 256-pixel steps, are within
-// one step of the followed point's.
+// Changes one 512-pixel tile of the world map: the grid cell holding 32-pixel metatile (metatileX,
+// metatileY) shows tile (y / 16) * 16 + x / 16 from now on (the broken bridge south of Vault is
+// tile 264 in cell 11 by 3). The tile is drawn at once when the cell is within 256 pixels of the
+// followed point; otherwise it is loaded as the view reaches it.
 void fdWorldMapSetGridTile(Sint32 x, Sint32 y, Sint32 metatileX, Sint32 metatileY)
 {
     WORLD_MAP_VIEW *perspective;
@@ -380,7 +379,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
         }
         screenTiles++;
     }
-    // On the snowfield set, six grid metatiles of the snowy north show their own tiles.
+    // On the snowfield set, six grid cells of the snowy north show their own tiles.
     if (graphicsSet == 1)
     {
         WORLD_MAP_USE_ALTERNATE_TILE(perspective, 10, 0);
@@ -719,7 +718,7 @@ void fdWorldMapStartStillImage(void)
     WORLD_MAP_AFFINE_STATE *affineState = HEAP_SLOT_BLOCK(HEAP_SLOT_WORLD_MAP_AFFINE);
     WORLD_MAP_VIEW         *perspective = MapGridState[0];
 
-    perspective->animationActive        = 1;
+    perspective->stillImageShown        = 1;
     sySuspendEvent(fdTilesetAnimationUpdate);
     syDMAXCopy(
         BG_CHAR_BLOCK(1), DecodeBuffer, DMA_COPY_WORDS(WORLD_MAP_TILE_SET_BYTES / 4), REG_DMA3);
@@ -771,7 +770,7 @@ void fdWorldMapLoadAreaGraphics(void)
     syDecompressTaggedLZ(syResourceGetTableEntry((Uint32)RESOURCE_DEFAULT_GRID_METATILES),
                          decodeBuf);
     fdWorldMapUpdateCurrentTileBlock();
-    perspective->animationActive = 0;
+    perspective->stillImageShown = 0;
     syResumeEvent(fdTilesetAnimationUpdate);
     sySynch(1);
 }

@@ -3013,7 +3013,7 @@ const Sint32 TolbiShipDeckHoverAndDiveAtOuranosActions[] = {
     SC_SET(SW_TIMER, 0),
     SC_SET(SW_USER_VALUE, 0),
     SC_SET(SW_SCENE_COUNTER, 0),
-    SC_SET(23, 0),
+    SC_SET(SW_SCENE_WORD, 0),
     SC_CALL(TolbiShipDeckHoverAndDiveAtOuranos),
 };
 
@@ -3022,7 +3022,7 @@ const Sint32 TolbiShipDeckHoverAndDiveAtSeanActions[] = {
     SC_SET(SW_TIMER, 0),
     SC_SET(SW_USER_VALUE, 0),
     SC_SET(SW_SCENE_COUNTER, 0),
-    SC_SET(23, 0),
+    SC_SET(SW_SCENE_WORD, 0),
     SC_CALL(TolbiShipDeckHoverAndDiveAtSean),
 };
 
@@ -3046,7 +3046,7 @@ const Sint32 TolbiShipDeckSwellActions[] = {
     SC_SET(SW_SCALE_Y, toFIXED(7) / 10),
     SC_WAIT(1),
     SC_LABEL(1),
-    SC_ADD(SW_SCALE_X, 3932),
+    SC_ADD(SW_SCALE_X, toFIXED(3) / 50),
     SC_ADD(SW_SCALE_Y, toFIXED(2) / 25),
     SC_WAIT(1),
     SC_LOOP(24, SC_TO(1)),

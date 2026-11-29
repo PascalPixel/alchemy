@@ -2,21 +2,21 @@
 // statues that answer Burst, to the great fire on its top that hides the way down into it. Felix
 // comes here for a Magma Ball to load Loho's cannon.
 //
-// At the entrance (`SceneIdMagmaRockEntrance`) Lift moves a boulder off the path, and the
-// cave mouth above it, between two statues throwing a fireball back and forth, leads a little way
+// At the entrance (`SceneIdMagmaRockEntrance`) Lift moves a boulder off the path, and the cave
+// mouth above it, between two statues throwing a fireball back and forth, leads a little way
 // inside. Felix then climbs the wall by the cave mouth. Burst on the statue on the ledge above
 // makes it spit a fireball that breaks a cracked pillar; pushing two stone pillars opens the climb,
 // and Burst on the statue further west makes its cap rise on a column of flame, carrying Felix up
 // to the next ledge.
 //
-// The cliff above (`SceneIdMagmaRockCliff`, with the Salamander Tail's chest) is four
-// screens on one map, which the code calls levels and tells apart by the entrance Felix came in by:
-// the low east and low west halves of the cliff, then the high west and high east halves above
-// them. Growth grows vines up its walls, Lash ties a rope, two cracked pillars crumble under
-// Felix's feet, more statues spit fire or lift him, and on the high east wall three pairs of
-// statues throw fireballs that knock him off it. At the top (`SceneIdMagmaRockSummit`) Burst on the
-// statue east of the great fire makes it spit a fireball into the fire, and the blast opens the way
-// into Magma Rock.
+// The cliff above (`SceneIdMagmaRockCliff`, with the Salamander Tail's chest) is four screens on
+// one map, which the code calls levels and tells apart by the entrance Felix came in by: the low
+// east and low west halves of the cliff, then the high west and high east halves above them.
+// Growth grows vines up its walls, Lash ties a rope, two dark pillars crumble under Felix's feet,
+// more statues spit fire or lift him, and on the high east wall three pairs of statues throw
+// fireballs that knock him off it. At the top (`SceneIdMagmaRockSummit`) Burst on the statue east
+// of the great fire makes it spit a fireball into the fire, and the blast opens the way into Magma
+// Rock.
 #include "shared/actor_set_sprite_priority.c"
 #include "shared/actor_create_silhouette.c"
 #include "field/field_mode.h"
@@ -130,8 +130,7 @@ typedef enum MAGMA_ROCK_METATILE_BEHAVIOR
 {
     // The cave mouth above the entrance's four cracked pillars, metatile (16, 28).
     METATILE_BEHAVIOR_MAGMA_ROCK_CAVE_DOOR        = 2,
-    // The tops of the high west level's two crumbling pillars, metatiles (15,
-    // 29) and (17, 29).
+    // The tops of the high west level's two crumbling pillars, metatiles (15, 29) and (17, 29).
     METATILE_BEHAVIOR_MAGMA_ROCK_CRUMBLING_PILLAR = 20,
     // A statue that spits a fireball once Burst wakes it (scMagmaRockFireStatue): the entrance's,
     // at metatile (25, 25), the high west level's while Felix stands behind it, and the low east
@@ -201,10 +200,10 @@ typedef enum MAGMA_ROCK_ENTRANCE_ACTOR_ID
     ACTOR_CRACKED_PILLAR_B,
     ACTOR_CRACKED_PILLAR_C,
     ACTOR_CRACKED_PILLAR_D,
-    // Lift raises it
+    // The boulder Lift raises off the path.
     ACTOR_ENTRANCE_BOULDER,
     ACTOR_ENTRANCE_STATUE_CAP,
-    // drawn as SPRITE_FLAME_PUFF, flying between the pair
+    // The fireball flying between the pair, drawn as SPRITE_FLAME_PUFF.
     ACTOR_ENTRANCE_FIREBALL
 } MAGMA_ROCK_ENTRANCE_ACTOR_ID;
 
@@ -437,15 +436,14 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // them; scMagmaRockFinishPushingPillar puts them back.
 void scMagmaRockStartPushingPillar(void)
 {
-    // At the entrance the overhead layer's closed metatiles there, as probed, are columns 15 and 17
-    // of rows 20 to 23, the upper pillar's metatile (15, 22) among them, and columns 14, 16 and 18
-    // of rows 23 to 26, the lower pillar's (16, 25) among them; the copies rewrite map.txt's (78,
-    // 21) to (81, 26). While no pillar moves, those of columns 15 and 17 stop a climb down those
-    // columns from the ledge on row 27, as fdClimbDown tests the wall's face below him: standing on
-    // metatile (15, 27) Felix holds Down and stays at the ledge's edge, while from metatile (16,
-    // 27) he climbs down the pegs to the cave mouth above the four cracked pillars.
-    FIELD_STATE        *event = RamHeapSlots->fieldState;
-    FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
+    // At the entrance the upper layer closes columns 15 and 17 of rows 20 to 23, round the upper
+    // pillar's metatile (15, 22), and columns 14, 16 and 18 of rows 23 to 26, round the lower
+    // pillar's (16, 25). The copies open its cells (78, 21) to (81, 26), which stand over the map's
+    // (14, 21) to (17, 26). While no pillar moves, columns 15 and 17 also keep Felix from climbing
+    // down from the ledge on row 27 anywhere but from metatile (16, 27), down the pegs to the cave
+    // mouth above the four cracked pillars.
+    FIELD_STATE        *fieldState = RamHeapSlots->fieldState;
+    FIELD_EFFECT_STATE *state      = RamHeapSlots->fieldEffectState;
 
     if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_ENTRANCE)
     {
@@ -458,9 +456,9 @@ void scMagmaRockStartPushingPillar(void)
         if (MainRoutineStateWork.entrance <= CLIFF_HIGH_WEST_LAST_ENTRANCE)
         {
             fdActorLiftTargetBlock(MagmaRockCliffHighWestPillars);
-            // Unlike the rest of the scene, these tests give the high east level's last entrance to
-            // the low west level's pillars, and the low west level's last to the low east level's.
         }
+        // Unlike the rest of the scene, these tests give the high east level's last entrance to the
+        // low west level's pillars, and the low west level's last to the low east level's.
         else if (MainRoutineStateWork.entrance < CLIFF_HIGH_EAST_LAST_ENTRANCE)
         {
             fdActorLiftTargetBlock(MagmaRockCliffHighEastPillars);
@@ -479,7 +477,7 @@ void scMagmaRockStartPushingPillar(void)
             fdActorLiftTargetBlock(MagmaRockCliffLowEastPillars);
         }
     }
-    scMagmaRockInsideClearBlockMetatiles(event->movedBlock);
+    scMagmaRockInsideClearBlockMetatiles(fieldState->movedBlock);
 }
 
 // The overlay's stub to fdScriptEnd.
@@ -599,15 +597,15 @@ void          scMagmaRockThrowEmbers(ACTOR *actor)
 
         if (phase == 0)
         {
-            EFFECT_OPTIONS params;
+            EFFECT_OPTIONS options;
             Sint32         dx;
             Sint32         dy;
 
-            params.type     = SPRITE_FLAME_PUFF;
-            params.priority = 1;
-            params.script   = MagmaRockFlameEmberScript;
-            dx              = (syRandom() & 15) - 8;
-            dy              = syRandom() & 31;
+            options.type     = SPRITE_FLAME_PUFF;
+            options.priority = 1;
+            options.script   = MagmaRockFlameEmberScript;
+            dx               = (syRandom() & 15) - 8;
+            dy               = syRandom() & 31;
             scFieldEffectSpawn(actor->x.fixed + toFIXED(dx),
                                actor->y.fixed + toFIXED(dy) - toFIXED(8),
                                actor->z.fixed,
@@ -615,7 +613,7 @@ void          scMagmaRockThrowEmbers(ACTOR *actor)
                                phase,
                                phase,
                                EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_PRIORITY | 1,
-                               &params);
+                               &options);
         }
         if (TickCount & 4)
             scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
@@ -659,19 +657,19 @@ void fdActorPlaySoundInView(ACTOR *actor, Sint32 value);
 // Felix down.
 void scMagmaRockLeaveEmbers(ACTOR *actor)
 {
-    Uint32 frame = TickCount;
+    Uint32 tick = TickCount;
 
-    if ((frame & 3) == 0)
+    if ((tick & 3) == 0)
     {
-        EFFECT_OPTIONS config;
+        EFFECT_OPTIONS options;
         Sint32         dz;
         Sint32         velocityZ;
         FIXED          z;
 
-        config.type     = SPRITE_FLAME_PUFF;
-        config.priority = 2;
-        config.script   = MagmaRockEmberScript;
-        if ((frame & 15) == 0 && !fdScriptGetFlag(FLAG_LEADER_KNOCKED_DOWN))
+        options.type     = SPRITE_FLAME_PUFF;
+        options.priority = 2;
+        options.script   = MagmaRockEmberScript;
+        if ((tick & 15) == 0 && !fdScriptGetFlag(FLAG_LEADER_KNOCKED_DOWN))
             fdActorPlaySoundInView(actor, SE_WHOOSH);
         dz        = ((syRandom() & 15) - 8) * (toFIXED(1) / 2);
         velocityZ = ((syRandom() & 31) - 16) * (toFIXED(1) / 16);
@@ -683,7 +681,7 @@ void scMagmaRockLeaveEmbers(ACTOR *actor)
                            0,
                            velocityZ,
                            EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_PRIORITY | 1,
-                           &config);
+                           &options);
     }
 }
 
@@ -1067,17 +1065,11 @@ void scMagmaRockIgniteStatue(void)
     scMagmaRockEndScript();
 }
 
-// Burst goes off at a cracked pillar: rocks fly up round it while the explosions shake the ground,
-// the pillar crumbles to a stump, and the last blast takes it away. Felix's own Burst at a cracked
-// pillar runs it through the pillar's rows; a statue that spits fire runs it as its fireball
-// explodes on the cracked pillar in its way. On the cliff's high west level, Felix's Burst at the
-// statue on metatile (16, 34) has it flash white and spit a fireball east, and the fireball's blast
-// breaks the cracked pillar on metatile (22, 34) this way. The statue's rows that run it come after
-// the scMagmaRockTargetStatue rows, which take Felix's own Burst and are passed over while the
-// fireball's blast plays (FLAG_FIRE_BURST_PLAYING); they set no flag for the pillar. Rocks are
-// thrown one a tick during the shaking (BURST_STAGE_SMALL_BLAST) and eight at the last blast
-// (BURST_STAGE_GREAT_BLAST), which moves the target out of the scene; the stump is the pillar's
-// animation from PILLAR_CRUMBLE_TICK.
+// Burst goes off at a cracked pillar: rocks fly up round it, one a tick while the explosions shake
+// the ground and eight at the last blast, the pillar crumbles to a stump at PILLAR_CRUMBLE_TICK,
+// and the last blast takes it away. It runs for Felix's own Burst at the pillar, and for the blast
+// of a statue's fireball that lands on it, as on the cliff's high west level, where the statue on
+// metatile (16, 34) breaks the cracked pillar on (22, 34) this way and sets no flag for it.
 void scMagmaRockBurstCrackedPillar(Sint32 stage, Sint32 tick)
 {
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
@@ -1139,7 +1131,7 @@ void scMagmaRockRaiseFlamePart(ACTOR *part)
 void scMagmaRockRaiseFlameTop(FIELD_OBJECT *object)
 {
     ACTOR         *watched = (ACTOR *)object->effect.countdown;
-    EFFECT_OPTIONS config;
+    EFFECT_OPTIONS options;
     Sint32         step;
     Sint32         mask;
 
@@ -1174,11 +1166,11 @@ void scMagmaRockRaiseFlameTop(FIELD_OBJECT *object)
     step = TickCount & mask;
     if (step == 0)
     {
-        config.type     = SPRITE_FLAME_PUFF;
-        config.palette  = SPRITE_COLOR_RED_TINT;
-        config.priority = 2;
-        config.update   = (void (*)(FIELD_OBJECT *))scMagmaRockDriftAndSlow;
-        config.script   = MagmaRockEmberScript;
+        options.type     = SPRITE_FLAME_PUFF;
+        options.palette  = SPRITE_COLOR_RED_TINT;
+        options.priority = 2;
+        options.update   = (void (*)(FIELD_OBJECT *))scMagmaRockDriftAndSlow;
+        options.script   = MagmaRockEmberScript;
         scFieldEffectSpawn(object->effect.x + toFIXED(1),
                            object->effect.y - toFIXED(4),
                            object->effect.z,
@@ -1187,7 +1179,7 @@ void scMagmaRockRaiseFlameTop(FIELD_OBJECT *object)
                            step,
                            EFFECT_USE_UPDATE | EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
                                | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                           &config);
+                           &options);
     }
     scMagmaRockInsideSetMetatileShape(watched->layer,
                                       FIELD_METATILE(watched->x.fixed),
@@ -1213,18 +1205,18 @@ void scMagmaRockBurnStatue(ACTOR *actor)
 
         if (phase == 0)
         {
-            EFFECT_OPTIONS config;
+            EFFECT_OPTIONS options;
             Sint32         randomX;
             Sint32         randomZ;
 
-            config.type     = SPRITE_FLAME_PUFF;
-            config.palette  = SPRITE_COLOR_RED_TINT;
-            config.priority = 2;
-            config.update   = (void (*)(FIELD_OBJECT *))scMagmaRockDriftAndSlow;
-            config.script   = MagmaRockEmberScript;
+            options.type     = SPRITE_FLAME_PUFF;
+            options.palette  = SPRITE_COLOR_RED_TINT;
+            options.priority = 2;
+            options.update   = (void (*)(FIELD_OBJECT *))scMagmaRockDriftAndSlow;
+            options.script   = MagmaRockEmberScript;
             // Each ember flies off at up to 2 pixels a tick across the ground.
-            randomX         = syRandom() & 15;
-            randomZ         = syRandom() & 15;
+            randomX          = syRandom() & 15;
+            randomZ          = syRandom() & 15;
             scFieldEffectSpawn(actor->x.fixed + toFIXED(1),
                                actor->y.fixed + toFIXED(24),
                                actor->z.fixed,
@@ -1233,13 +1225,13 @@ void scMagmaRockBurnStatue(ACTOR *actor)
                                (randomZ - 8) << 14,
                                EFFECT_USE_UPDATE | EFFECT_USE_SCRIPT | EFFECT_USE_TYPE
                                    | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                               &config);
+                               &options);
         }
     }
     else if (actor->timer == 33)
     {
         ACTOR *parts[4];
-        ACTOR *fifthPart;
+        ACTOR *cap;
         Sint32 id;
         Sint32 i;
 
@@ -1308,10 +1300,10 @@ void scMagmaRockBurnStatue(ACTOR *actor)
             else
                 id = scMagmaRockLookUpMetatileStatue(x, z, MagmaRockCliffLowEastStatues);
         }
-        fifthPart               = fdActorGet(id);
-        fifthPart->flameLevel   = 4;
-        fifthPart->watchedActor = (FIELD_OBJECT *)actor;
-        fifthPart->update       = scMagmaRockRaiseFlameTop;
+        cap               = fdActorGet(id);
+        cap->flameLevel   = 4;
+        cap->watchedActor = (FIELD_OBJECT *)actor;
+        cap->update       = scMagmaRockRaiseFlameTop;
         actor->timer++;
     }
     else if (actor->timer > 364)
@@ -1344,7 +1336,7 @@ void scMagmaRockBurnStatue(ACTOR *actor)
 
 // Burst breaks the north-west one of the four cracked pillars in front of the entrance's cave mouth
 // (metatile (15, 31)), or the cracked pillar on the cliff's high west level (metatile (22, 34)).
-// Either sets `FLAG_CRACKED_PILLAR_A_BURST`. The high west statue's fireball breaks that pillar
+// Either sets FLAG_CRACKED_PILLAR_A_BURST. The high west statue's fireball breaks that pillar
 // through the statue's own rows instead (scMagmaRockBurstCrackedPillar), not this.
 DEFINE_BURST_ENTRANCE_OR_CLIFF_PILLAR(MagmaRockBurstCrackedPillarA,
                                       ACTOR_CRACKED_PILLAR_A,
@@ -1353,7 +1345,7 @@ DEFINE_BURST_ENTRANCE_OR_CLIFF_PILLAR(MagmaRockBurstCrackedPillarA,
 
 // Burst breaks the north-east one of the four cracked pillars in front of the entrance's cave mouth
 // (metatile (17, 31)), or the cracked pillar on the cliff's low east level (metatile (42, 39)) as
-// its statue's fireball lands on it. Either sets `FLAG_CRACKED_PILLAR_B_BURST`.
+// its statue's fireball lands on it. Either sets FLAG_CRACKED_PILLAR_B_BURST.
 DEFINE_BURST_ENTRANCE_OR_CLIFF_PILLAR(MagmaRockBurstCrackedPillarB,
                                       ACTOR_CRACKED_PILLAR_B,
                                       ACTOR_LOW_EAST_CRACKED_PILLAR,
@@ -1371,20 +1363,20 @@ DEFINE_BURST_ENTRANCE_OR_CLIFF_PILLAR(MagmaRockBurstCrackedPillarB,
     }
 
 // Burst breaks the south-west one of the four cracked pillars in front of the entrance's cave mouth
-// (metatile (14, 34)). It sets `FLAG_CRACKED_PILLAR_C_BURST`.
+// (metatile (14, 34)). It sets FLAG_CRACKED_PILLAR_C_BURST.
 DEFINE_BURST_CRACKED_PILLAR(MagmaRockBurstCrackedPillarC,
                             ACTOR_CRACKED_PILLAR_C,
                             FLAG_CRACKED_PILLAR_C_BURST)
 
 // Burst breaks the south-east one of the four cracked pillars in front of the entrance's cave mouth
-// (metatile (18, 34)). It sets `FLAG_CRACKED_PILLAR_D_BURST`.
+// (metatile (18, 34)). It sets FLAG_CRACKED_PILLAR_D_BURST.
 DEFINE_BURST_CRACKED_PILLAR(MagmaRockBurstCrackedPillarD,
                             ACTOR_CRACKED_PILLAR_D,
                             FLAG_CRACKED_PILLAR_D_BURST)
 
 // The fireball of the statue at the east end of the entrance's upper ledge lands on the cracked
 // pillar west of it (metatile (20, 25)), and the blast breaks the pillar, opening the climb up to
-// the ledge where it stood. It sets `FLAG_CRACKED_PILLAR_E_BURST`.
+// the ledge where it stood. It sets FLAG_CRACKED_PILLAR_E_BURST.
 DEFINE_BURST_CRACKED_PILLAR(MagmaRockBurstCrackedPillarE,
                             ACTOR_CRACKED_PILLAR_E,
                             FLAG_CRACKED_PILLAR_E_BURST)
@@ -1392,7 +1384,7 @@ DEFINE_BURST_CRACKED_PILLAR(MagmaRockBurstCrackedPillarE,
 // Nothing visible happens when Felix, come out of the Ember Stone's room
 // (MAGMA_ROCK_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE), takes his first step of his own in the
 // cave mouth above the entrance's cracked pillars (metatile (16, 28)). He arrives standing in the
-// mouth facing out, and the game's placing him there only sets `FLAG_CAVE_DOOR_USED`
+// mouth facing out, and the game's placing him there only sets FLAG_CAVE_DOOR_USED
 // (scMagmaRockEnterCave), so he is not sent straight back in; this step clears it, so that walking
 // north into the cave takes him back inside from then on.
 void scMagmaRockResetCaveDoor(void)
@@ -1406,7 +1398,7 @@ void scMagmaRockResetCaveDoor(void)
 // Felix walks north into the dark cave mouth above the entrance's cracked pillars (metatile (16,
 // 28)) and goes inside Magma Rock, to the room of the Ember Stone. The game walks him a step
 // further in, plays the exit sound and leaves; when the game rather than the player moved him onto
-// the metatile, it only sets `FLAG_CAVE_DOOR_USED`.
+// the metatile, it only sets FLAG_CAVE_DOOR_USED.
 void scMagmaRockEnterCave(void)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
@@ -1445,7 +1437,7 @@ void scMagmaRockCheckCrumblingPillars(void)
 // Nothing visible happens when Felix steps onto the metatile just behind the yellow statue on the
 // cliff's high west level (metatile (15, 34)); from then on Burst cast at the statue wakes it, so
 // that it spits a fireball east at the cracked pillar. The game makes the statue's metatile answer
-// Burst as a statue that spits fire, and sets `FLAG_HIGH_WEST_STATUE_READY`.
+// Burst as a statue that spits fire, and sets FLAG_HIGH_WEST_STATUE_READY.
 void scMagmaRockReadyHighWestStatue(void)
 {
     fdSetMetatileBehaviorAt(MAPGRID_LAYER_GROUND,
@@ -1458,7 +1450,7 @@ void scMagmaRockReadyHighWestStatue(void)
 // Nothing visible happens when Felix steps a metatile further west from behind the high west
 // level's yellow statue (metatile (14, 34)); Burst no longer wakes the statue until he steps back
 // behind it. The game makes the statue's metatile plain ground again and clears
-// `FLAG_HIGH_WEST_STATUE_READY`.
+// FLAG_HIGH_WEST_STATUE_READY.
 void scMagmaRockResetHighWestStatue(void)
 {
     fdSetMetatileBehaviorAt(
@@ -1635,7 +1627,7 @@ void scMagmaRockPushPillarWest(void)
 
 // Growth on the west one of the two sprouts on the north-east ledge of the cliff's low east level
 // (metatile (59, 39)) grows a vine up the wall above it. The game opens the three metatiles of wall
-// above the sprout for climbing and sets `FLAG_VINE_A_GROWN`.
+// above the sprout for climbing and sets FLAG_VINE_A_GROWN.
 void scMagmaRockGrowVineA(void)
 {
     fdMapGridCopyMetatileAttributes(121, 48, 1, 3, 123, 48);
@@ -1644,7 +1636,7 @@ void scMagmaRockGrowVineA(void)
 
 // Growth on the east one of the two sprouts on the north-east ledge of the cliff's low east level
 // (metatile (61, 39)) grows a vine up the wall above it. The game opens the three metatiles of wall
-// above the sprout for climbing and sets `FLAG_VINE_B_GROWN`.
+// above the sprout for climbing and sets FLAG_VINE_B_GROWN.
 void scMagmaRockGrowVineB(void)
 {
     fdMapGridCopyMetatileAttributes(121, 48, 1, 3, 125, 48);
@@ -1653,7 +1645,7 @@ void scMagmaRockGrowVineB(void)
 
 // Growth on the sprout on the path where Felix comes up from the entrance, on the cliff's low east
 // level (metatile (45, 41)), grows a vine up the wall above it. The game opens the three metatiles
-// of wall above the sprout for climbing and sets `FLAG_VINE_C_GROWN`.
+// of wall above the sprout for climbing and sets FLAG_VINE_C_GROWN.
 void scMagmaRockGrowVineC(void)
 {
     fdMapGridCopyMetatileAttributes(108, 56, 1, 3, 109, 56);
@@ -1664,17 +1656,17 @@ void scMagmaRockGrowVineC(void)
 // open for good.
 void scMagmaRockScatterEmbers(Sint32 x, Sint32 z)
 {
-    EFFECT_OPTIONS config;
+    EFFECT_OPTIONS options;
     Sint32         pos[3];
     Sint32         i;
-    Sint32         kind;
+    Sint32         priority;
 
-    config.startScaleX = toFIXED(2);
-    config.startScaleY = toFIXED(2);
-    config.type        = SPRITE_FLAME_PUFF;
-    kind               = 1;
-    config.script      = MagmaRockEmberScript;
-    config.priority    = kind;
+    options.startScaleX = toFIXED(2);
+    options.startScaleY = toFIXED(2);
+    options.type        = SPRITE_FLAME_PUFF;
+    priority            = 1;
+    options.script      = MagmaRockEmberScript;
+    options.priority    = priority;
     for (i = 0; i != 4; i++)
     {
         pos[0] = x + toFIXED(syRandom() & 63) - toFIXED(32);
@@ -1688,7 +1680,7 @@ void scMagmaRockScatterEmbers(Sint32 x, Sint32 z)
                            0,
                            EFFECT_USE_SCRIPT | EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
                                | EFFECT_USE_PRIORITY | 1,
-                           &config);
+                           &options);
     }
     fdScriptSetFlag(FLAG_WAY_IN_BLASTED);
 }
@@ -1731,7 +1723,7 @@ void scMagmaRockBlastWayIn(Sint32 stage, Sint32 tick)
     if (stage == BURST_STAGE_GREAT_BLAST)
     {
         ACTOR *target;
-        Sint32 last = 8;
+        Sint32 rows = 8;
 
         scMagmaRockScatterEmbers(state->target->x.fixed, state->target->z.fixed);
         scMagmaRockScatterEmbers(state->target->x.fixed, state->target->z.fixed);
@@ -1744,8 +1736,8 @@ void scMagmaRockBlastWayIn(Sint32 stage, Sint32 tick)
         SET_ACTOR_POSITION(target, 0, 0, 0);
         fdMapGridCopyMetatileAttributes(0, 32, 5, 8, 42, 17);
         fdMapGridCopyMetatileAttributes(0, 96, 5, 8, 42, 81);
-        fdMapGridCopyMetatilesTo(0, 32, 42, 17, 5, last);
-        fdMapGridCopyMetatilesTo(0, 96, 42, 81, 5, last);
+        fdMapGridCopyMetatilesTo(0, 32, 42, 17, 5, rows);
+        fdMapGridCopyMetatilesTo(0, 96, 42, 81, 5, rows);
     }
     if (tick == PSYNERGY_SCRIPT_LAST_TICK)
         scRockEndFalling();
@@ -1786,9 +1778,9 @@ const CUE *scGetCues(void)
 void fdEffectAdvanceMotion();
 
 // Felix arrives on the cliff's high east level by dropping from the top
-// (MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_SUMMIT_EAST_A): he falls in from 130 pixels up,
-// lands with a thump in a ring of dust and leans back.
-void scMagmaRockLaunchLeader(void)
+// (MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_SUMMIT_EAST_A): he falls in from 130 pixels up, lands with a
+// thump in a ring of dust and leans back.
+void scMagmaRockDropLeaderFromSummit(void)
 {
     ACTOR         *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     EFFECT_OPTIONS options;
@@ -1873,7 +1865,7 @@ void   scMagmaRockLandLeader(void)
 }
 
 // Hangs a part of a flame column on its statue at the given level (scMagmaRockRaiseFlamePart).
-static inline void AttachPart(ACTOR *part, ACTOR *anchor, Uint8 order)
+static inline void scMagmaRockAttachFlamePart(ACTOR *part, ACTOR *anchor, Uint8 order)
 {
     part->flameLevel   = order;
     part->watchedActor = (FIELD_OBJECT *)anchor;
@@ -1882,7 +1874,7 @@ static inline void AttachPart(ACTOR *part, ACTOR *anchor, Uint8 order)
 }
 
 // Builds the four parts of a statue's flame column on re-entry, as scMagmaRockBurnStatue does.
-static inline void BuildParts(ACTOR *anchor)
+static inline void scMagmaRockBuildFlameColumn(ACTOR *anchor)
 {
     ACTOR *parts[4];
     ACTOR *part;
@@ -1908,14 +1900,14 @@ static inline void BuildParts(ACTOR *anchor)
         part->motionFlags        = 0;
         fdActorSetSpriteFlags(part, 0);
         fdActorSelectAnimation(parts[i], 3);
-        AttachPart(parts[i], anchor, i - 1);
+        scMagmaRockAttachFlamePart(parts[i], anchor, i - 1);
     }
     part              = parts[0];
     part->motionFlags = 0;
     fdActorSetSpriteFlags(part, 0);
     fdActorSelectAnimation(parts[0], 3);
     fdSetActorSpritePriority(parts[0], 3);
-    AttachPart(parts[0], anchor, 3);
+    scMagmaRockAttachFlamePart(parts[0], anchor, 3);
 }
 
 // On entry: rebuilds the flame column under a statue's cap that was riding one when Felix left.
@@ -1923,18 +1915,21 @@ void scMagmaRockRebuildFlameParts(Uint16 id)
 {
     if (fdActorGet(id)->update != scMagmaRockRaiseFlameTop)
         return;
-    BuildParts(&fdActorGet(id)->watchedActor->actor);
+    scMagmaRockBuildFlameColumn(&fdActorGet(id)->watchedActor->actor);
 }
 
 void   scMagmaRockSettleBlocks();
 // The overlay's import stub to fdRopePlaceStub.
 void   scMagmaRockPlaceRope();
 
+// Sets up the map entered: the pushed pillars where they were left, the statues and their caps, the
+// fireballs flying between the statue pairs, the tightrope and the rope, the grown vines and the
+// blasted way in; then lifts Felix onto the wall or ledge he came in by.
 Sint32 scInit(void)
 {
     MAIN_ROUTINE_STATE *state;
     Sint32              scene;
-    Sint32             *owner, *leader;
+    Sint32             *cliffLeaderId, *summitLeaderId;
     Sint16             *entrance;
     ACTOR              *actor;
     FIXED               nudge, rise;
@@ -1984,9 +1979,9 @@ Sint32 scInit(void)
     }
     else if (scene == SCENE_MAGMA_ROCK_CLIFF)
     {
-        owner                                  = &state->leaderActorId;
-        fdActorGetById(*owner)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-        entrance                               = &state->entrance;
+        cliffLeaderId                                  = &state->leaderActorId;
+        fdActorGetById(*cliffLeaderId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+        entrance                                       = &state->entrance;
         if (state->entrance <= CLIFF_HIGH_WEST_LAST_ENTRANCE)
         {
             Sint32 id;
@@ -2004,7 +1999,7 @@ Sint32 scInit(void)
             {
                 if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
                 {
-                    actor           = fdActorGetById(*owner);
+                    actor           = fdActorGetById(*cliffLeaderId);
                     actor->z.fixed += toFIXED(16);
                 }
                 scLeaderLift(toFIXED(-16));
@@ -2013,7 +2008,7 @@ Sint32 scInit(void)
             {
                 if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
                 {
-                    actor           = fdActorGetById(*owner);
+                    actor           = fdActorGetById(*cliffLeaderId);
                     actor->z.fixed += toFIXED(16);
                 }
                 scLeaderLift(toFIXED(-96));
@@ -2076,13 +2071,13 @@ Sint32 scInit(void)
                 else if (id == MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_SUMMIT_EAST_A)
                 {
                     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
-                        scMagmaRockLaunchLeader();
+                        scMagmaRockDropLeaderFromSummit();
                 }
                 else if (id == ENTRANCE_HIGH_EAST_FROM_BELOW)
                 {
                     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
                     {
-                        actor           = fdActorGetById(*owner);
+                        actor           = fdActorGetById(*cliffLeaderId);
                         actor->z.fixed += toFIXED(16);
                     }
                     scLeaderLift(toFIXED(-48));
@@ -2187,14 +2182,14 @@ Sint32 scInit(void)
             fdMapGridCopyMetatilesTo(0, 32, 42, 17, 5, 8);
             fdMapGridCopyMetatilesTo(0, 96, 42, 81, 5, 8);
         }
-        leader                                  = &state->leaderActorId;
-        fdActorGetById(*leader)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
+        summitLeaderId                                  = &state->leaderActorId;
+        fdActorGetById(*summitLeaderId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
         scMagmaRockInsideRaiseActorMetatiles(MagmaRockSummitStatues);
         if (state->entrance <= MAGMA_ROCK_SUMMIT_FROM_MAGMA_ROCK_CLIFF_EAST_B)
         {
             if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
             {
-                actor           = fdActorGetById(*leader);
+                actor           = fdActorGetById(*summitLeaderId);
                 actor->z.fixed += toFIXED(16);
             }
             scLeaderLift(toFIXED(-32));
@@ -2609,7 +2604,8 @@ Sint16 MagmaRockEntrancePillars[] = {
     ACTOR_ENTRANCE_PILLAR_A, ACTOR_ENTRANCE_PILLAR_B, -1,
 };
 
-// The entrance's statues (scStatueFindUnderBurst): each row a statue, the metatile Burst finds it by and the cap its flame column raises (-1 for none), ended by -1.
+// The entrance's statues (scStatueFindUnderBurst): each row a statue, the metatile Burst finds it
+// by and the cap its flame column raises (-1 for none), ended by -1.
 Sint16 MagmaRockEntranceStatues[] = {
     ACTOR_ENTRANCE_COLUMN_STATUE, METATILE_BEHAVIOR_MAGMA_ROCK_COLUMN_STATUE_A, ACTOR_ENTRANCE_STATUE_CAP,
     ACTOR_ENTRANCE_FIRING_STATUE, METATILE_BEHAVIOR_MAGMA_ROCK_FIRING_STATUE, -1,
@@ -2627,7 +2623,8 @@ Sint16 MagmaRockCliffHighWestStatues[] = {
     -1,
 };
 
-// The high west level's crumbling pillars: (actor, flag) rows ended by -1, the flag set once the pillar has cracked and the next once it has fallen.
+// The high west level's crumbling pillars: (actor, flag) rows ended by -1, the flag set once the
+// pillar has cracked and the next once it has fallen.
 Sint16 MagmaRockCrumblingPillars[] = {
     ACTOR_CRUMBLING_PILLAR_A, FLAG_CRUMBLING_PILLAR_A_CRACKED,
     ACTOR_CRUMBLING_PILLAR_B, FLAG_CRUMBLING_PILLAR_B_CRACKED,

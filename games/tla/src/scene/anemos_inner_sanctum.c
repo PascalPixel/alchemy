@@ -24,10 +24,6 @@
 #include "scene/mars_lighthouse_entrance.h"
 #include "graphics/palette_buffers.h"
 
-struct ACTOR;
-struct METATILE_TARGET;
-struct METATILE_TARGET_ENTRY;
-
 // A spark sent spiralling in to a Djinni's plate, as an actor's motion fields hold it: the plate it
 // closes on (originX, originZ), the radius, angle and spin of its spiral, and its height, which
 // drops by `fall` each step.
@@ -64,6 +60,74 @@ typedef struct SPARK
     Sint16        spin;
 } SPARK;
 
+void          scTeleportArriveWhirling(void);
+void          scTeleportStopShimmer(void);
+void          fdTeleportPlaySparks(void);
+void          scLeaderCenterInMetatile(void);
+void          scAnemosInnerSanctumLightSymbol(void);
+void          scAnemosInnerSanctumStepOffSymbol(void);
+void          scAnemosInnerSanctumStartMovingBlock(void);
+void          scAnemosInnerSanctumFinishMovingBlock(void);
+void          scAnemosInnerSanctumPressRoundSwitch(void);
+void          scAnemosInnerSanctumRideLiftUp(void);
+void          scAnemosInnerSanctumSinkIntoSand(void);
+void          scAnemosInnerSanctumEndSand(void);
+void          scAnemosInnerSanctumPressSwitch(void);
+void          scAnemosInnerSanctumStepOffSwitch(void);
+void          scAnemosInnerSanctumFallThroughFirstCracks(void);
+void          scAnemosInnerSanctumFallThroughSecondCracks(void);
+void          scAnemosInnerSanctumStartMimicStone(void);
+void          scAnemosInnerSanctumDropMimicStone(void);
+void          scAnemosInnerSanctumOpenMimicStoneDoor(void);
+void          scAnemosInnerSanctumApproachCharonSlate(void);
+void          scAnemosInnerSanctumTeleportOut(void);
+extern Uint32 AnemosInnerSanctumShortScript[];
+extern Uint32 AnemosInnerSanctumMediumScript[];
+extern Uint32 AnemosInnerSanctumLongScript[];
+extern Uint32 FieldEffectShortScript[];
+extern Uint32 FieldEffectMediumScript[];
+extern Uint32 FieldEffectLongScript[];
+extern Sint32 AnemosInnerSanctumNoShadowScript[];
+extern Sint16 AnemosInnerSanctumMimicStoneDoorFrames[];
+extern Sint32 AnemosInnerSanctumOrbScript[];
+extern Sint32 AnemosInnerSanctumDurationScripts[];
+extern Uint32 AnemosInnerSanctumFadingSparkScript[];
+extern Sint32 AnemosInnerSanctumSparkScript[];
+extern Uint32 AnemosInnerSanctumDjinniRisesScript[];
+extern Sint32 AnemosInnerSanctumDjinniSinksScript[];
+extern Sint32 AnemosInnerSanctumPlateOffsets[][2];
+extern Sint16 AnemosInnerSanctumElevatorBlocks[];
+extern Sint16 AnemosInnerSanctumSwitchesBlocks[];
+extern Sint16 AnemosInnerSanctumOrihalconChestBlocks[];
+extern Sint32 AnemosInnerSanctumSwitchGlowScript[];
+extern Sint32 AnemosInnerSanctumDustScript[];
+Sint32        scCrackedTileFind();
+void          scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
+extern Uint16 TeleportCirclePaletteSlots[];
+extern Uint16 TeleportCircleColors[];
+extern Uint16 TeleportCircleShimmerColors[];
+extern Uint16 TeleportCircleShimmerSlots[];
+extern Sint32 FieldEffectDurationScripts[];
+void          fdEffectSetSpritePriority(ACTOR *actor, Sint32 priority);
+
+// The sanctum's lasting flags: each pillar Moved onto its place, each element's torch lit, the
+// Dragon Skin room's north door opened by all four, and Charon's slate's words heard.
+#define FLAG_ANEMOS_ELEVATOR_FIRST_PILLAR_PLACED        0xa80
+#define FLAG_ANEMOS_ELEVATOR_SECOND_PILLAR_PLACED       0xa81
+#define FLAG_ANEMOS_SWITCHES_FIRST_PILLAR_PLACED        0xa82
+#define FLAG_ANEMOS_SWITCHES_SECOND_PILLAR_PLACED       0xa83
+#define FLAG_ANEMOS_SWITCHES_THIRD_PILLAR_PLACED        0xa84
+#define FLAG_ANEMOS_SWITCHES_PILLAR_B_PLACED            0xa85
+#define FLAG_ANEMOS_ORIHALCON_CHEST_FIRST_PILLAR_PLACED 0xa86
+#define FLAG_ANEMOS_VENUS_TORCH_LIT                     0xa87
+#define FLAG_ANEMOS_MERCURY_TORCH_LIT                   0xa88
+#define FLAG_ANEMOS_MARS_TORCH_LIT                      0xa89
+#define FLAG_ANEMOS_JUPITER_TORCH_LIT                   0xa8a
+#define FLAG_ANEMOS_NORTH_DOOR_OPEN                     0xa8b
+#define FLAG_ANEMOS_CHARON_SLATE_SPOKE                  0xa8c
+
+// The Teleport circle's shimmer, cycled by shared/teleport_shimmer.c: the palette slots and colours
+// it cycles and where the cycle stands.
 Uint16 PaletteCycleBright         BSS_DATA;
 Uint16 *PaletteCycleSlots         BSS_DATA;
 Uint16 PaletteCycleTimer          BSS_DATA;
@@ -73,43 +137,8 @@ Uint16 *PaletteColors             BSS_DATA;
 Uint16 *PaletteCycleColors        BSS_DATA;
 Uint16 PaletteCycleLength         BSS_DATA;
 Uint16 PaletteCycleIndex BSS_DATA ALIGNED(4);
-
-void                              scTeleportArriveWhirling(void);
-
-void                              scTeleportStopShimmer(void);
-
-void                              fdTeleportPlaySparks(void);
-
-void                              scLeaderCenterInMetatile(void);
-
+// The cracked floors' metatiles, found by shared/cracked_tile_find.h.
 METATILE_TARGET CrackedTiles      BSS_DATA;
-
-void                              scAnemosInnerSanctumLightSymbol(void);
-void                              scAnemosInnerSanctumStepOffSymbol(void);
-void                              scAnemosInnerSanctumStartMovingBlock(void);
-void                              scAnemosInnerSanctumFinishMovingBlock(void);
-void                              scAnemosInnerSanctumPressRoundSwitch(void);
-void                              scAnemosInnerSanctumRideLiftUp(void);
-void                              scAnemosInnerSanctumSinkIntoSand(void);
-void                              scAnemosInnerSanctumEndSand(void);
-void                              scAnemosInnerSanctumPressSwitch(void);
-void                              scAnemosInnerSanctumStepOffSwitch(void);
-void                              scAnemosInnerSanctumFallThroughFirstCracks(void);
-void                              scAnemosInnerSanctumFallThroughSecondCracks(void);
-
-void                              scAnemosInnerSanctumStartMimicStone(void);
-void                              scAnemosInnerSanctumDropMimicStone(void);
-void                              scAnemosInnerSanctumOpenMimicStoneDoor(void);
-void                              scAnemosInnerSanctumApproachCharonSlate(void);
-void                              scAnemosInnerSanctumTeleportOut(void);
-
-extern Uint32                     AnemosInnerSanctumShortScript[];
-extern Uint32                     AnemosInnerSanctumMediumScript[];
-extern Uint32                     AnemosInnerSanctumLongScript[];
-extern Uint32                     FieldEffectLongScript[];
-extern Sint32                     AnemosInnerSanctumNoShadowScript[];
-extern Sint16                     AnemosInnerSanctumMimicStoneDoorFrames[];
-extern Sint32                     AnemosInnerSanctumOrbScript[];
 
 // The actors of the rooms Move and the lifts work in, numbering each room's placement table: stone
 // pillars (SPRITE_STONE_PILLAR) Moved onto their places, and the lifts (SPRITE_ARROW_PANEL) the
@@ -220,48 +249,32 @@ enum
     CUE_BEFORE_CHARON_SLATE = 30
 };
 
-// The sanctum's lasting flags: each pillar Moved onto its place, each element's torch lit, the
-// Dragon Skin room's north door opened by all four, and Charon's slate's words heard.
-#define FLAG_ANEMOS_ELEVATOR_FIRST_PILLAR_PLACED        0xa80
-#define FLAG_ANEMOS_ELEVATOR_SECOND_PILLAR_PLACED       0xa81
-#define FLAG_ANEMOS_SWITCHES_FIRST_PILLAR_PLACED        0xa82
-#define FLAG_ANEMOS_SWITCHES_SECOND_PILLAR_PLACED       0xa83
-#define FLAG_ANEMOS_SWITCHES_THIRD_PILLAR_PLACED        0xa84
-#define FLAG_ANEMOS_SWITCHES_PILLAR_B_PLACED            0xa85
-#define FLAG_ANEMOS_ORIHALCON_CHEST_FIRST_PILLAR_PLACED 0xa86
-#define FLAG_ANEMOS_VENUS_TORCH_LIT                     0xa87
-#define FLAG_ANEMOS_MERCURY_TORCH_LIT                   0xa88
-#define FLAG_ANEMOS_MARS_TORCH_LIT                      0xa89
-#define FLAG_ANEMOS_JUPITER_TORCH_LIT                   0xa8a
-#define FLAG_ANEMOS_NORTH_DOOR_OPEN                     0xa8b
-#define FLAG_ANEMOS_CHARON_SLATE_SPOKE                  0xa8c
-
 // The guardian room's lift (SPRITE_ARROW_PANEL), which brings the party up from the Orihalcon chest
 // room (scAnemosInnerSanctumArriveOnGuardianLift).
-#define ACTOR_GUARDIAN_LIFT                             (ACTOR_FIRST_PLACED + 3)
+#define ACTOR_GUARDIAN_LIFT (ACTOR_FIRST_PLACED + 3)
 
 // The first column of the middle layer's metatiles in these rooms' maps (their map_layer 128, 0):
 // the Dragon Skin room draws its plates, torches' light and pillar of light there.
-#define MIDDLE_LAYER_COLUMN                             (MAPGRID_SIZE / 2)
+#define MIDDLE_LAYER_COLUMN (MAPGRID_SIZE / 2)
 // The first row of the overhead layer's metatiles in these rooms' maps (their map_layer 0, 128).
-#define OVERHEAD_LAYER_ROW                              (MAPGRID_SIZE / 2)
+#define OVERHEAD_LAYER_ROW  (MAPGRID_SIZE / 2)
 // How far below a plate or the pillar of light its lit picture is kept, in metatiles.
-#define LIT_PICTURE_ROWS                                26
+#define LIT_PICTURE_ROWS    26
 
 // The four torches over the Dragon Skin room's north door, on the wall's row z 152: each element's
 // x and the height its flame burns at.
-#define VENUS_TORCH_X                                   520
-#define VENUS_TORCH_Y                                   48
-#define MERCURY_TORCH_X                                 552
-#define MERCURY_TORCH_Y                                 48
-#define MARS_TORCH_X                                    504
-#define MARS_TORCH_Y                                    40
-#define JUPITER_TORCH_X                                 568
-#define JUPITER_TORCH_Y                                 40
-#define TORCH_ROW_Z                                     152
+#define VENUS_TORCH_X       520
+#define VENUS_TORCH_Y       48
+#define MERCURY_TORCH_X     552
+#define MERCURY_TORCH_Y     48
+#define MARS_TORCH_X        504
+#define MARS_TORCH_Y        40
+#define JUPITER_TORCH_X     568
+#define JUPITER_TORCH_Y     40
+#define TORCH_ROW_Z         152
 
 // A spark ring's sixteenths of a turn; an orb starts at every second one.
-#define SPARK_RING_STEPS                                16
+#define SPARK_RING_STEPS    16
 
 // The ways between the rooms each of these maps holds, named by the room a way leaves and the room
 // it leads to, each room by where it lies on its map; a way's exit and the entrance at its foot
@@ -370,22 +383,20 @@ typedef enum ANEMOS_INNER_SANCTUM_MIMIC_STONE_CUE
 
 #include "../field/field_effect_move.c"
 
-extern Sint32 AnemosInnerSanctumDurationScripts[];
-
 // Spawns a field effect at x, y, z moving at the velocity given, its type, scale, palette,
 // priority, script, rotation, spin and update chosen by the EFFECT_USE_ flags from the options.
 //
 // This overlay's own copy of ../field/field_effect_spawn.c, which it does not include: this one
 // takes actor 0's sprite priority rather than the leader's, picks from the overlay's own duration
-// scripts, and sets a requested priority on the sprite while creating the actor through the import.
-void          scFieldEffectSpawn(Sint32                x,
-                                 Sint32                y,
-                                 Sint32                z,
-                                 Sint32                velocityX,
-                                 Sint32                velocityY,
-                                 Sint32                velocityZ,
-                                 Uint32                flags,
-                                 const EFFECT_OPTIONS *options)
+// scripts, and sets a requested priority on the sprite itself as well as on the actor.
+void scFieldEffectSpawn(Sint32                x,
+                        Sint32                y,
+                        Sint32                z,
+                        Sint32                velocityX,
+                        Sint32                velocityY,
+                        Sint32                velocityZ,
+                        Uint32                flags,
+                        const EFFECT_OPTIONS *options)
 {
     FIELD_EFFECT *party = ((FIELD_EFFECT *)fdActorGetById(0));
     FIELD_EFFECT *effect;
@@ -487,10 +498,8 @@ Bool scAnemosInnerSanctumCircleOrb(ACTOR *actor)
     return FALSE;
 }
 
-extern Uint32 AnemosInnerSanctumFadingSparkScript[];
-
 // Leaves a fading spark of the source's palette where the source is.
-void          scAnemosInnerSanctumLeaveSpark(ACTOR *src)
+void scAnemosInnerSanctumLeaveSpark(ACTOR *src)
 {
     ACTOR *actor = (scFieldActorCreate(SPRITE_PARTICLE, src->x.fixed, src->y.fixed, src->z.fixed));
 
@@ -589,12 +598,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return AnemosInnerSanctumPlacements;
 }
 
-extern Sint32 AnemosInnerSanctumSparkScript[];
-
 // Sends a spark of the given palette spiralling from one point to another.
-void          scAnemosInnerSanctumSendSpark(from, to, palette) VECTOR3 *from;
-VECTOR3      *to;
-Sint16        palette;
+// clang-format off
+void scAnemosInnerSanctumSendSpark(from, to, palette)
+    VECTOR3 *from;
+    VECTOR3 *to;
+    Sint16   palette;
+// clang-format on
 {
     SPARK *spark;
     Sint32 x, z, distance;
@@ -626,10 +636,13 @@ Sint16        palette;
 // Rings a torch at x, y (16.16) with eight orbs of the given palette that circle in on it at the
 // given speed. Each orb keeps its circle in its actor's fields: its centre in bounce (x) and
 // gravity (y), its radius in sceneWord, its angle in timer and its speed in userValue.
-void   scAnemosInnerSanctumSparkRing(x, y, palette, speed) Sint32 x;
-Sint32 y;
-Sint16 palette;
-Sint16 speed;
+// clang-format off
+void scAnemosInnerSanctumSparkRing(x, y, palette, speed)
+    Sint32 x;
+    Sint32 y;
+    Sint16 palette;
+    Sint16 speed;
+// clang-format on
 {
     Sint32 i;
 
@@ -658,9 +671,12 @@ Sint16 speed;
 }
 
 // Leaves a flame of the given palette burning on the torch at x and height y on the torches' row.
-void   scAnemosInnerSanctumLightTorch(x, y, palette) Sint32 x;
-Sint32 y;
-Sint16 palette;
+// clang-format off
+void scAnemosInnerSanctumLightTorch(x, y, palette)
+    Sint32 x;
+    Sint32 y;
+    Sint16 palette;
+// clang-format on
 {
     ACTOR *flame;
 
@@ -673,16 +689,12 @@ Sint16 palette;
     fdActorSetSpriteFlags(flame, 0);
 }
 
-extern Uint32 AnemosInnerSanctumDjinniRisesScript[];
-extern Sint32 AnemosInnerSanctumDjinniSinksScript[];
-extern Sint32 AnemosInnerSanctumPlateOffsets[][2];
-
 // Stepping onto an element's symbol in the Dragon Skin room: the leader raises his arms in a pillar
 // of light and a Djinni of the element rises over him, and each of the element's Djinn the party
 // has found sends a spark to its own plate. Short of all eighteen, the plates and the light go out
 // again; with all eighteen, the element's torch over the north door is lit, and with all four lit
 // the door opens. Nothing if the torch is lit already or the party has none of the element's Djinn.
-void          scAnemosInnerSanctumLightSymbol(void)
+void scAnemosInnerSanctumLightSymbol(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -943,15 +955,11 @@ void scAnemosInnerSanctumStepOffSymbol(void)
     syGameFlagClear(FLAG_ON_SYMBOL);
 }
 
-extern Sint16 AnemosInnerSanctumElevatorBlocks[];
-extern Sint16 AnemosInnerSanctumSwitchesBlocks[];
-extern Sint16 AnemosInnerSanctumOrihalconChestBlocks[];
-
 // Nothing visible of its own happens as Felix starts to move a pillar with Move; in the switches'
 // and the Orihalcon chest's rooms, the game closes the stretch of sand by the pillar's place while
 // it is moving, so that a mound of sand cannot pass under it, and opens a metatile or two beside
 // it.
-void          scAnemosInnerSanctumStartMovingBlock(void)
+void scAnemosInnerSanctumStartMovingBlock(void)
 {
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ELEVATOR)
     {
@@ -1075,12 +1083,10 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
     fdScriptEnd();
 }
 
-extern Sint32 AnemosInnerSanctumSwitchGlowScript[];
-
 // A round switch stepped on: it lights under the leader in a burst of blue rings and its scene flag
 // is set; once all seven are pressed, the room's lift floats up with its arrow pointing up
 // (FLAG_LIFT_READY), ready to carry the party.
-void          scAnemosInnerSanctumPressRoundSwitch(void)
+void scAnemosInnerSanctumPressRoundSwitch(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1282,13 +1288,11 @@ DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF(scAnemosInnerSanctumFallThroughFirstCracks,
 DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF(scAnemosInnerSanctumFallThroughSecondCracks,
                                     THROUGH_SECOND_CRACKED_FLOOR)
 
-extern Sint32 AnemosInnerSanctumDustScript[];
-
 // A mimic stone's update: each step the leader takes, it takes too, mirrored east for west,
 // scraping up dust, unless a wall stands in its way; on its button or over a hole it stops and
 // raises that cue. Once the leader goes back south of its row, it settles on its metatile and may
 // be started again. sceneWord and acceleration hold the leader's last x and z.
-void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
+void scAnemosInnerSanctumMimicLeader(ACTOR *self)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIXED  next[2];
@@ -1605,18 +1609,11 @@ void scAnemosInnerSanctumArriveOnGuardianLift(void)
     fdScriptEnd();
 }
 
-Sint32        scCrackedTileFind();
-void          scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
-extern Uint16 TeleportCirclePaletteSlots[];
-extern Uint16 TeleportCircleColors[];
-extern Uint16 TeleportCircleShimmerColors[];
-extern Uint16 TeleportCircleShimmerSlots[];
-
 // Sets up the room the party comes into: the Dragon Skin room's lit torches and opened north door;
 // the pillars left in their places; the lifts, below or above as they last carried the party, and
 // the round switches already pressed; the cracked floors; and the mimic stones resting on their
 // buttons, their doors open.
-Sint32        scInit(void)
+Sint32 scInit(void)
 {
     Sint32 scene;
     Sint32 entrance;
@@ -1902,20 +1899,17 @@ void scEffectMoveLocal(FIELD_OBJECT *object)
     sprite->rotation      += object->effect.spin;
 }
 
-extern Sint32 FieldEffectDurationScripts[];
-void          fdEffectSetSpritePriority(ACTOR *actor, Sint32 priority);
-
 // As scFieldEffectSpawn, the effect taking the leader's sprite priority and moved by
 // scEffectMoveLocal: the shared spawner's update and priority setter are fixed, so this copy is
 // written out too.
-void          scFieldEffectSpawnLocal(Sint32                x,
-                                      Sint32                y,
-                                      Sint32                z,
-                                      Sint32                velocityX,
-                                      Sint32                velocityY,
-                                      Sint32                velocityZ,
-                                      Uint32                flags,
-                                      const EFFECT_OPTIONS *options)
+void scFieldEffectSpawnLocal(Sint32                x,
+                             Sint32                y,
+                             Sint32                z,
+                             Sint32                velocityX,
+                             Sint32                velocityY,
+                             Sint32                velocityZ,
+                             Uint32                flags,
+                             const EFFECT_OPTIONS *options)
 {
     FIELD_EFFECT *party = ((FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId));
     FIELD_EFFECT *effect;
@@ -2081,13 +2075,9 @@ void syGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_place_landing.h"
 
-extern Uint32               FieldEffectShortScript[];
-extern Uint32               FieldEffectMediumScript[];
-
 // clang-format off
-// The same three lifetimes as FieldEffectShortScript, MediumScript and
-
-// LongScript (shared/field_effect_duration_scripts.c), under other names.
+// The same three lifetimes as FieldEffectShortScript, MediumScript and LongScript
+// (shared/field_effect_duration_scripts.c), under other names.
 Uint32 AnemosInnerSanctumShortScript[] = {
     SC_WAIT(1),
     SC_LOOP(22, SC_TOP),
@@ -2184,7 +2174,8 @@ Sint32 AnemosInnerSanctumSparkScript[] = {
     SC_END,
 };
 
-// The blocks Move pushes in each room (fdActorLiftTargetBlock), ended by -1: the elevator room's two pillars.
+// The blocks Move pushes in each room (fdActorLiftTargetBlock), ended by -1: the elevator room's
+// two pillars.
 Sint16 AnemosInnerSanctumElevatorBlocks[] = {
     ACTOR_ELEVATOR_FIRST_PILLAR, ACTOR_ELEVATOR_SECOND_PILLAR, -1,
 };
@@ -2210,7 +2201,8 @@ Sint32 AnemosInnerSanctumPlateOffsets[][2] = {
 
 #include "shared/field_effect_duration_scripts.c"
 
-// The field effects' scripts by how long they last, which scFieldEffectSpawn picks by its flags (EFFECT_SCRIPT_MASK).
+// The field effects' scripts by how long they last, which scFieldEffectSpawn picks by its flags
+// (EFFECT_SCRIPT_MASK).
 Sint32 AnemosInnerSanctumDurationScripts[] = {
     (Sint32)AnemosInnerSanctumShortScript,
     (Sint32)AnemosInnerSanctumMediumScript,

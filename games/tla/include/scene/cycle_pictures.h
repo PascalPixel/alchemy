@@ -2,7 +2,7 @@
 #define ALCHEMY_CYCLE_PICTURES_H
 
 // The field sprite scActorCyclePictures (scene/shared/actor_cycle_pictures.h) flashes white as an
-// actor gathers power: Lunpa before he charges the door in Lemuria, and the leader as he lights
+// actor gathers power: Lunpa before he charges the door in Lemuria, and the leader as Hover wakes
 // Jupiter Lighthouse.
 
 #include "types.h"

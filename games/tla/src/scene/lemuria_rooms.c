@@ -1,20 +1,10 @@
-// Lemuria's rooms (SceneIdLemuriaRooms), a rooms map behind the city's doors:
-//
-// - Piers's uncle's house (LEMURIA_ROOMS_TO_LEMURIA_WEST_A), where Piers comes
-//   home to learn his mother has died (scLemuriaRoomsPiersVisitsUncle) and
-// his uncle sends a bird with a letter to Lunpa
-//       (scLemuriaRoomsLeavePiersToMourn);
-// - a house where a girl who has never left Lemuria lives
-//   (LEMURIA_ROOMS_TO_LEMURIA_WEST_B);
-// - the Senate's hall (LEMURIA_ROOMS_TO_LEMURIA_WEST_C) and the two rooms
-//   behind its arches (WAY_HALL_WEST_ARCH, WAY_HALL_EAST_ARCH), where the
-//   senators hold to the sealing of Alchemy and scoff at the party's Mind
-//   Read;
-// - Lunpa's tower, three rooms one above another, each with its own door to
-//   the city (LEMURIA_ROOMS_TO_LEMURIA_EAST_C, _EAST_A and _EAST_B, from
-// the bottom), joined by stairs and a ladder: in the bottom one, among his
-//       books, Lunpa hears the party out and storms off to the king
-//       (scLemuriaRoomsMeetLunpa).
+// The rooms behind Lemuria's doors (SceneIdLemuriaRooms). In the west of the city are Piers's
+// uncle's house, where Piers comes home to learn that his mother has died and his uncle sends a
+// bird to Lunpa with a letter; the house of a girl who has never left Lemuria; and the House of the
+// Senate, whose hall and two back rooms hold the senators who would keep Alchemy sealed. In the
+// east is Lunpa's tower, three rooms one above another, each with its own door to the city, joined
+// by stairs and a ladder: in the bottom one, among his books, Lunpa hears the party out and bursts
+// his stuck door open to take it to the king.
 
 #include "game/game.h"
 #include "field/script_inline.h"
@@ -28,7 +18,7 @@
 
 // Set once Piers has come home to his uncle (scLemuriaRoomsPiersVisitsUncle).
 #define FLAG_PIERS_VISITED_UNCLE 0x965
-// Set once an old man of the houses has felt Mind Read: "Was that some form of Psynergy?"
+// Set once a senator has felt Mind Read: "Was that some form of Psynergy?"
 #define FLAG_MIND_READ_NOTICED   0x967
 
 // The placed actors, numbering the rows of ActorPlacements from ACTOR_FIRST_PLACED; the rows for
@@ -62,15 +52,25 @@ typedef enum LEMURIA_ROOMS_ACTOR_ID
     ACTOR_OLD_MAN_ON_THE_DRAUGHTS
 } LEMURIA_ROOMS_ACTOR_ID;
 
-// The metatile behaviors the rooms' step cues answer.
+// The metatile behaviors the rooms' step and examine cues answer.
 typedef enum LEMURIA_ROOMS_METATILE_BEHAVIOR
 {
     // Inside the door of Piers's uncle's house, where his uncle stops the party on its way out
     // (scLemuriaRoomsLeavePiersToMourn).
-    METATILE_BEHAVIOR_UNCLES_DOORWAY        = 30,
+    METATILE_BEHAVIOR_UNCLES_DOORWAY            = 30,
     // The foot of the stairs in Lunpa's tower, where Lunpa comes to meet the party
     // (scLemuriaRoomsMeetLunpa).
-    METATILE_BEHAVIOR_FOOT_OF_LUNPAS_STAIRS = 31
+    METATILE_BEHAVIOR_FOOT_OF_LUNPAS_STAIRS     = 31,
+    // The bookcases, by the book each holds, and the wardrobe of bathrobes.
+    METATILE_BEHAVIOR_GREAT_ADVENTURES_OF_LUNPA = 200,
+    METATILE_BEHAVIOR_LETTER_FROM_BABI,
+    METATILE_BEHAVIOR_HISTORY_OF_LEMURIA,
+    METATILE_BEHAVIOR_ELEMENTAL_LIGHTHOUSES,
+    METATILE_BEHAVIOR_GREAT_LEMURIAN_PEOPLE,
+    METATILE_BEHAVIOR_ALCHEMY_PART_I,
+    METATILE_BEHAVIOR_ALCHEMY_PART_II,
+    METATILE_BEHAVIOR_DIARY_OF_HYDROS,
+    METATILE_BEHAVIOR_BATHROBES
 } LEMURIA_ROOMS_METATILE_BEHAVIOR;
 
 // The ways between the rooms, each an exit and the entrance beside it, in pairs: each way leads to
@@ -563,7 +563,7 @@ void scLemuriaRoomsLeavePiersToMourn(void)
     Sint32 *start, *target, *pos;
     FIXED   radius;
     Sint32  angle;
-    Sint32  result, frame, phase, sine, answer;
+    Sint32  result, tick, phase, sine, answer;
 
     actor  = fdActorGetById(ACTOR_BIRD);
     result = fdScriptGetFlag(FLAG_PIERS_VISITED_UNCLE);
@@ -629,12 +629,12 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         scFieldScriptWait(30);
         // Yes: "Of course... He must trust you a great deal."
         scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
-        FieldStateWork->msg = (FieldStateWork->msg) + 1;
+        FieldStateWork->msg = FieldStateWork->msg + 1;
     }
     else
     {
         scFieldScriptWait(40);
-        FieldStateWork->msg = (FieldStateWork->msg) + 1;
+        FieldStateWork->msg = FieldStateWork->msg + 1;
         // No: "Curious... I can't understand why he would do that..."
         scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     }
@@ -664,12 +664,12 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         scFieldScriptWait(30);
         // Yes: "You say he's told you, but you look rather confused."
         scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
-        FieldStateWork->msg = (FieldStateWork->msg) + 1;
+        FieldStateWork->msg = FieldStateWork->msg + 1;
     }
     else
     {
         scFieldScriptWait(40);
-        FieldStateWork->msg = (FieldStateWork->msg) + 1;
+        FieldStateWork->msg = FieldStateWork->msg + 1;
         // No: "Did Piers tell you nothing before bringing you here to Lemuria?"
         scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_PIERS_UNCLE, 0, 10);
     }
@@ -718,22 +718,23 @@ void scLemuriaRoomsLeavePiersToMourn(void)
     target[1]          = 0;
     target[2]          = toFIXED(110);
     angle              = FACING_NORTH_NORTHWEST;
-    for (frame = 0; frame < BIRD_FLIGHT_TICKS; frame++)
+    // The bird flies up off its perch in a loop round the room and comes down by the uncle.
+    for (tick = 0; tick < BIRD_FLIGHT_TICKS; tick++)
     {
-        phase   = frame * (DEGtoANG(180)) / BIRD_FLIGHT_TICKS;
+        phase   = tick * (DEGtoANG(180)) / BIRD_FLIGHT_TICKS;
         radius  = sySin(phase) * 32;
         angle  += TRIG_TURN / 128;
         pos     = posBuf;
-        pos[0]  = start[0] + (target[0] - start[0]) * frame / BIRD_FLIGHT_TICKS;
+        pos[0]  = start[0] + (target[0] - start[0]) * tick / BIRD_FLIGHT_TICKS;
         sine    = sySin(phase);
-        pos[1]  = start[1] + (target[1] - start[1]) * frame / BIRD_FLIGHT_TICKS + sine * 56;
-        pos[2]  = start[2] + (target[2] - start[2]) * frame / BIRD_FLIGHT_TICKS;
+        pos[1]  = start[1] + (target[1] - start[1]) * tick / BIRD_FLIGHT_TICKS + sine * 56;
+        pos[2]  = start[2] + (target[2] - start[2]) * tick / BIRD_FLIGHT_TICKS;
         syVectorAddPolarOffset(radius, angle, pos);
         actor->x.fixed = pos[0];
         actor->y.fixed = pos[1];
         actor->z.fixed = pos[2];
         actor->facing  = angle + DEGtoANG(90);
-        if (frame == 128)
+        if (tick == 128)
         {
             fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_SOUTH_SOUTHEAST, 0);
         }
@@ -782,20 +783,21 @@ void scLemuriaRoomsLeavePiersToMourn(void)
     target[1]          = toFIXED(32);
     target[2]          = toFIXED(100);
     angle              = FACING_SOUTH + TRIG_TURN / 128;
-    for (frame = 0; frame < BIRD_FLIGHT_TICKS; frame++)
+    // With the letter, it climbs in a wider loop over the room...
+    for (tick = 0; tick < BIRD_FLIGHT_TICKS; tick++)
     {
-        radius  = sySin(frame * (DEGtoANG(90)) / BIRD_FLIGHT_TICKS) * 40;
+        radius  = sySin(tick * (DEGtoANG(90)) / BIRD_FLIGHT_TICKS) * 40;
         angle  += TRIG_TURN * 3 / 256;
-        pos[0]  = start[0] + (target[0] - start[0]) * frame / BIRD_FLIGHT_TICKS;
-        sine    = sySin(frame * (DEGtoANG(180)) / BIRD_FLIGHT_TICKS);
-        pos[1]  = start[1] + (target[1] - start[1]) * frame / BIRD_FLIGHT_TICKS + (sine <<= 5);
-        pos[2]  = start[2] + (target[2] - start[2]) * frame / BIRD_FLIGHT_TICKS;
+        pos[0]  = start[0] + (target[0] - start[0]) * tick / BIRD_FLIGHT_TICKS;
+        sine    = sySin(tick * (DEGtoANG(180)) / BIRD_FLIGHT_TICKS);
+        pos[1]  = start[1] + (target[1] - start[1]) * tick / BIRD_FLIGHT_TICKS + (sine <<= 5);
+        pos[2]  = start[2] + (target[2] - start[2]) * tick / BIRD_FLIGHT_TICKS;
         syVectorAddPolarOffset(radius, angle, pos);
         actor->x.fixed = pos[0];
         actor->y.fixed = pos[1];
         actor->z.fixed = pos[2];
         actor->facing  = angle + DEGtoANG(90);
-        if (frame == 153)
+        if (tick == 153)
         {
             fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_WEST_SOUTHWEST, 0);
         }
@@ -809,11 +811,12 @@ void scLemuriaRoomsLeavePiersToMourn(void)
     target[0]     = toFIXED(90);
     target[1]     = toFIXED(4);
     target[2]     = toFIXED(64);
-    for (frame = 0; frame < 16; frame++)
+    // ...and in 16 ticks is away to the north-west and gone.
+    for (tick = 0; tick < 16; tick++)
     {
-        actor->x.fixed = start[0] + (target[0] - start[0]) * frame / 16;
-        actor->y.fixed = start[1] + (target[1] - start[1]) * frame / 16;
-        actor->z.fixed = start[2] + (target[2] - start[2]) * frame / 16;
+        actor->x.fixed = start[0] + (target[0] - start[0]) * tick / 16;
+        actor->y.fixed = start[1] + (target[1] - start[1]) * tick / 16;
+        actor->z.fixed = start[2] + (target[2] - start[2]) * tick / 16;
         sySynch(1);
     }
     fdActorSetPos(ACTOR_BIRD, 0, 0);
@@ -839,7 +842,7 @@ void scLemuriaRoomsMeetLunpa(void)
 {
     ACTOR *leader;
     ACTOR *actor;
-    ACTOR *target;
+    ACTOR *lunpa;
     Sint32 result;
 
     fdScriptSetFlag(FLAG_MET_LUNPA);
@@ -1390,7 +1393,7 @@ void scLemuriaRoomsMeetLunpa(void)
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_LUNPA, 0, 10);
     fdActorSetSpeed(ACTOR_LUNPA, 2.2);
     fdActorWalkByAndWait(ACTOR_LUNPA, 0, 32);
-    target = fdActorGetById(ACTOR_LUNPA);
+    lunpa = fdActorGetById(ACTOR_LUNPA);
     fdScriptPlaySound(SE_HEAVY_IMPACT);
     fdMapGridSetShake(4, 4, 1);
     fdActorGetById(ACTOR_LUNPA)->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -1398,9 +1401,9 @@ void scLemuriaRoomsMeetLunpa(void)
     fdScriptWait(1);
     fdActorGetById(ACTOR_LUNPA)->steeringFlags |= ACTOR_FACES_MOTION;
     // One more flash, back to his own colours, and the flashing stops.
-    target->timer                               = 3;
+    lunpa->timer                                = 3;
     sySynch(1);
-    target->update = NULL;
+    lunpa->update = NULL;
     fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_LUNPA), 1);
     fdScriptWait(40);
     fdMapGridSetShake(0, 0, 0);
@@ -1640,31 +1643,31 @@ CUE SceneCues[] = {
      ACTOR_OLD_MAN_ON_THE_DRAUGHTS, CONDITION_ALWAYS,
      MSGNO(MsgLemuriaRoomsEvenThoughWeNoLonger)},
     {EXAMINE_CUE(EXAMINE_BOOKCASE),
-     200, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_GREAT_ADVENTURES_OF_LUNPA, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsTheresBookCalledGreatAdventures))},
     {EXAMINE_CUE(EXAMINE_BOOKCASE),
-     201, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_LETTER_FROM_BABI, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsIFoundLetterFromBabi))},
     {EXAMINE_CUE(EXAMINE_BOOKCASE),
-     202, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_HISTORY_OF_LEMURIA, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledHistory))},
     {EXAMINE_CUE(EXAMINE_BOOKCASE),
-     203, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_ELEMENTAL_LIGHTHOUSES, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledElementalLighthouses))},
     {EXAMINE_CUE(EXAMINE_BOOKCASE),
-     204, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_GREAT_LEMURIAN_PEOPLE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledGreatLemurian))},
     {EXAMINE_CUE(EXAMINE_BOOKCASE),
-     205, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_ALCHEMY_PART_I, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledAlchemy))},
     {EXAMINE_CUE(EXAMINE_BOOKCASE),
-     206, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_ALCHEMY_PART_II, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledAlchemyAndAncient))},
     {EXAMINE_CUE(EXAMINE_BOOKCASE),
-     207, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_DIARY_OF_HYDROS, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledDiary))},
     {EXAMINE_CUE(EXAMINE_WARDROBE),
-     208, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_BATHROBES, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsWhatInWhatsWithAll))},
     {CUE_TABLE_END},
 };

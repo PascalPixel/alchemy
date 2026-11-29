@@ -1,5 +1,7 @@
-// The end of a turn: each unit's modifiers and conditions counted down, the Djinn recovering, and
-// the extras an action applies. Part of battle.c.
+// The end of a turn and of each action: the Djinn recovering and set again, each unit's
+// regeneration, stat changes and statuses counted down with a message for each that ends, the Djinn
+// an enemy drains, and what follows a unit's own action (its summon's power boost, the haunt,
+// poison and the Grim Reaper). Part of battle.c.
 
 // How much likelier, in percent, each lowered stat and status is to end early
 // (btUnitRollCounterEarlyEnd's bias).
@@ -336,8 +338,8 @@ Sint32 btDjinnRecoveryCountDown(void)
     return removed;
 }
 
-// Runs btDjinnRecoveryCountDown twenty times, which sets every recovering Djinni of a party member
-// with HP; those on standby stay so. Returns 0.
+// Sets every recovering Djinni of a party member with HP at once, as twenty turns of recovery
+// would; those on standby stay so. Returns 0.
 Sint32 btDjinnRecoveryCountDownTwenty(void)
 {
     Sint32 turn;
@@ -352,10 +354,9 @@ void btTurnEndNoOperation(void)
 {
 }
 
-// Counts down one side's Djinn recovery at the turn's end: an owner must be in the battle; each
-// Djinni that comes back is shown before it is Set: its owner raises a hand and glows in its
-// element to a high note, with "... is set to ...!" Returns 1 when a count fell, 2 when one was
-// Set, else 0.
+// Counts down one side's Djinn recovery at the turn's end, for owners in the battle. Each Djinni
+// that comes back is shown as it is set: its owner raises a hand and glows in its element to a high
+// note, with "... is set to ...!" Returns 1 when a count fell, 2 when a Djinni was set, else 0.
 Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
 {
     DJINN_RECOVERY_LIST  *list;
@@ -438,25 +439,19 @@ Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
 // several of them belong to their neighbours, so the Japanese release reaches each of those by its
 // place beside a message whose label fits its text.
 #if LANGUAGE == LANGUAGE_JAPANESE
-// ねむりからさめた! ("wakes from slumber"), three before
-// MsgResNormal.
+// ねむりからさめた! ("wakes from slumber"), three before MsgResNormal.
 #    define WAKES_MESSAGE         ((Sint32)&MsgResNormal - 3)
-// すばやさが もどった! ("Agility returns to normal"), after
-// MsgDefNormal.
+// すばやさが もどった! ("Agility returns to normal"), after MsgDefNormal.
 #    define AGI_NORMAL_MESSAGE    ((Sint32)&MsgDefNormal + 1)
 // われにかえった! ("regains consciousness"), two after MsgDefNormal.
 #    define CONSCIOUS_MESSAGE     ((Sint32)&MsgDefNormal + 2)
-// まぼろしを うちやぶった! ("sees clearly once again"), three before
-// MsgCharmConscious.
+// まぼろしを うちやぶった! ("sees clearly once again"), three before MsgCharmConscious.
 #    define CURE_DELUSION_MESSAGE ((Sint32)&MsgCharmConscious - 3)
-// エナジーふうじがとけた! ("Psynergy seal is gone"), two before
-// MsgCharmConscious.
+// エナジーふうじがとけた! ("Psynergy seal is gone"), two before MsgCharmConscious.
 #    define CURE_SEAL_MESSAGE     ((Sint32)&MsgCharmConscious - 2)
-// しびれがきえた! ("no longer stunned"), the message before
-// MsgCharmConscious.
+// しびれがきえた! ("no longer stunned"), the message before MsgCharmConscious.
 #    define CURE_STUN_MESSAGE     ((Sint32)&MsgCharmConscious - 1)
-// リフレクトのこうかがきえた! ("Reflect no longer affects"), after
-// MsgRefrainEnd.
+// リフレクトのこうかがきえた! ("Reflect no longer affects"), after MsgRefrainEnd.
 #    define REFLECT_END_MESSAGE   ((Sint32)&MsgRefrainEnd + 1)
 #else
 #    define WAKES_MESSAGE         ((Sint32)&MsgWakes)
@@ -673,6 +668,7 @@ void btProcessTurnEnd(void)
                 ANNOUNCE_END_POSE(btUnitCountDownStun, CURE_STUN_MESSAGE);
                 ANNOUNCE_END_POSE(btUnitCountDownSleep, WAKES_MESSAGE);
                 ANNOUNCE_END(btUnitCountDownPsynergySeal, CURE_SEAL_MESSAGE);
+                // "... stopped recovering HP!"
                 ANNOUNCE_END(btUnitCountDownRegenerate, (Sint32)&MsgRefrainEnd);
                 ANNOUNCE_END(btUnitCountDownReflect, REFLECT_END_MESSAGE);
             }
@@ -816,6 +812,7 @@ picked:
 
             btPlaybackPush(PLAYBACK_ABILITY_NAME,
                            element * DJINN_PER_ELEMENT + djinni + ABILITY_DJINNI_FIRST);
+            // "...'s ... is drained!", or for an enemy "...'s ... has been drained!"
             msg = (Uint32)&MsgDjinnDrained;
             if (unitId < 0 || unitId > ALLY_MAX)
                 msg++;
@@ -1047,8 +1044,8 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
             btPlaybackPush(PLAYBACK_HIT, unitId);
             btPlaybackPush(PLAYBACK_DEFEAT, unitId);
             btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
-            // MsgGoesDown, "... goes down...", or MsgStrengthExhausted, "...'s strength is
-            // exhausted...", counted from MsgReaperCalls as the ROM counts them.
+            // MsgGoesDown, "... goes down...", three messages before MsgReaperCalls, or
+            // MsgStrengthExhausted, "...'s strength is exhausted...", three after it.
             if (unitId <= ALLY_MAX)
             {
                 btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgReaperCalls - 3);

@@ -134,9 +134,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // cast clears it again as it starts.
 void scMarsLighthouseStarRoomStartBlazeOnEastTorch(void)
 {
-    FIELD_STATE *event    = RamHeapSlots->fieldState;
+    FIELD_STATE *state    = RamHeapSlots->fieldState;
 
-    event->blazeLongSpray = 1;
+    state->blazeLongSpray = 1;
 }
 
 // Blaze's flame reaches the unlit torch on the west stand before the frozen dragons, which sends
@@ -453,7 +453,7 @@ void scMarsLighthouseStarRoomWakeFlameDragons(void)
     MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
     scFieldScriptSetAfterBattleDestination((Sint32)&SceneIdMarsLighthouseStarRoom,
                                            MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE);
-    MainRoutineStateWork.battleBg = SCENE_GONDOWAN_CLIFFS_HIDEOUT;
+    MainRoutineStateWork.battleBg = RESOURCE_BEAST_WALL_BACKDROP;
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 0);
 }
 
@@ -572,6 +572,7 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
     {
         fdActorWaitForAnimationChange(MainRoutineStateWork.leaderActorId);
         fdActorSetAnimation(ACTOR_AGATIO, 7);
+        // Yes: "Amazing... Then our luck hasn't entirely run out yet..."
         fdScriptShowMessage(ACTOR_AGATIO, 0);
         FieldStateWork->msg++;
     }
@@ -580,16 +581,22 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
         FieldStateWork->msg++;
         fdActorWaitForAnimationChange(MainRoutineStateWork.leaderActorId);
         fdActorSetAnimation(ACTOR_AGATIO, 6);
+        // No: "How can you play games with us like this?"
         fdScriptShowMessage(ACTOR_AGATIO, 0);
     }
     scFieldScriptWait(40);
+    // "Felix, you must complete our quest... Please... You have to light the beacon..."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     scFieldActorStartRepeatedMotion(ACTOR_KARST, 2);
+    // "We can't even stand... We're in no condition to go on. Light the beacon for us... Please."
     fdScriptShowMessage(ACTOR_KARST, 0);
+    // "You'll need the Mars Star. Go on... Take it."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     scMarsLighthouseStarRoomCreateMarsStar(1);
+    // "Please hurry... If I can just see the light of the beacon, I'll know that I haven't died..."
     fdScriptShowMessage(ACTOR_KARST, 0);
     fdActorSetAnimationAndWait(ACTOR_AGATIO, 7);
+    // "We're counting on you..."
     fdScriptShowMessage(ACTOR_AGATIO, 0);
     fdActorSetAnimation(ACTOR_AGATIO, 10);
     fdActorSetAnimation(ACTOR_KARST, 9);
@@ -601,9 +608,9 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
 // The Mars Star's update: drawn at the leader's sprite priority.
 void scMarsLighthouseStarRoomDrawStarWithLeader(ACTOR *actor)
 {
-    ACTOR *owner                           = fdActorGet(MainRoutineStateWork.leaderActorId);
+    ACTOR *leader                          = fdActorGet(MainRoutineStateWork.leaderActorId);
 
-    ((FIELD_SPR *)actor->sprite)->priority = ((FIELD_SPR *)owner->sprite)->priority;
+    ((FIELD_SPR *)actor->sprite)->priority = ((FIELD_SPR *)leader->sprite)->priority;
 }
 
 // The Mars Star as an actor on the floor by Agatio, rising first when asked.
@@ -888,7 +895,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |= ACTOR_FACES_MOTION;
     gmPlayMusic();
     fdScriptSetFlag(FLAG_MARS_LIGHTHOUSE_THAWED);
-    MainRoutineStateWork.battleBg = SCENE_NARIBWE;
+    MainRoutineStateWork.battleBg = RESOURCE_DRAGON_HALL_A_BACKDROP;
     fdScriptEnd();
 }
 
@@ -1074,7 +1081,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     gmPlayMusic();
     fdScriptSetFlag(FLAG_MARS_LIGHTHOUSE_THAWED);
     fdScriptSetFlag(FLAG_MARS_STAR_SET);
-    MainRoutineStateWork.battleBg = SCENE_NARIBWE;
+    MainRoutineStateWork.battleBg = RESOURCE_DRAGON_HALL_A_BACKDROP;
     fdScriptEnd();
 }
 
@@ -1199,80 +1206,26 @@ extern Sint32 ScriptedPartScript[];
 
 #include "shared/actor_reset_scripted_for.c"
 
-// A flame thrower's flame sent forward from `pos` at `speed`; `flags` keeps its sprite when off
-// screen.
-void scFlameThrowerSendForward(Sint32 *pos, Sint32 speed, Sint32 flag)
-{
-    ACTOR *actor = scFieldActorCreate(SPRITE_BLAZE_FLAME, pos[0], pos[1], pos[2]);
-
-    if (actor != NULL)
-    {
-        actor->bounce    = 0;
-        actor->gravity   = 0;
-        actor->sceneWord = speed;
-        scActorResetScriptedFor(actor, 2);
-        actor->update = scFlameUpdateForward;
-        if (flag != 0)
-            actor->retainSpriteCache = ACTOR_COMPOSE_OFF_SCREEN;
-        fdActorSelectAnimation(actor, 2);
-    }
-}
+#include "shared/flame_thrower_send_forward.c"
 
 Bool fdActorIsTouching(ACTOR *a, ACTOR *b);
 Bool fdActorIsBeside(ACTOR *a, ACTOR *b);
 
 #include "shared/flame_update_sideways.c"
 #include "shared/actor_setup_scripted_part.c"
-
-// Defines a flame thrower's flame sent backward from `pos` at `speed` under `updateRoutine`;
-// `flags` keeps its sprite when off screen.
-#define DEFINE_RIDE_SPAWN_BACKWARD(name, updateRoutine)                                            \
-    void name(Sint32 *pos, Sint32 speed, Sint32 flags)                                             \
-    {                                                                                              \
-        ACTOR *actor = scFieldActorCreate(SPRITE_BLAZE_FLAME, pos[0], pos[1], pos[2]);             \
-        if (actor != NULL)                                                                         \
-        {                                                                                          \
-            actor->bounce    = 0;                                                                  \
-            actor->gravity   = 0;                                                                  \
-            actor->sceneWord = -speed;                                                             \
-            scActorSetupScriptedPart(actor, 3);                                                    \
-            actor->update = updateRoutine;                                                         \
-            if (flags != 0)                                                                        \
-                actor->retainSpriteCache = ACTOR_COMPOSE_OFF_SCREEN;                               \
-            fdActorSelectAnimation(actor, 2);                                                      \
-        }                                                                                          \
-    }
-
-DEFINE_RIDE_SPAWN_BACKWARD(scFlameThrowerSendBackward, scFlameUpdateForward)
-
-// A flame thrower's flame that lands as it goes forward from `pos`.
-void scFlameThrowerSendEast(Sint32 *pos, Sint32 speed, Sint32 flag)
-{
-    ACTOR *actor = scFieldActorCreate(SPRITE_BLAZE_FLAME, pos[0], pos[1], pos[2]);
-
-    if (actor != NULL)
-    {
-        actor->bounce    = 0;
-        actor->gravity   = 0;
-        actor->sceneWord = speed;
-        scActorSetupScriptedPart(actor, 3);
-        actor->update = scFlameUpdateSideways;
-        if (flag != 0)
-            actor->retainSpriteCache = ACTOR_COMPOSE_OFF_SCREEN;
-        fdActorSelectAnimation(actor, 2);
-    }
-}
-
-DEFINE_RIDE_SPAWN_BACKWARD(scFlameThrowerSendWest, scFlameUpdateSideways)
-
+#include "shared/flame_thrower_send_backward.c"
+#include "shared/flame_thrower_send_east.c"
+#include "shared/flame_thrower_send_west.c"
 #include "shared/actor_is_above.c"
 #include "shared/flame_thrower_update_spark.c"
 #include "shared/actor_setup_scripted_for.c"
 
 void scFlameThrowerUpdateSpark();
 
-// A spark puffed from a flame thrower, drifting off in a random direction.
-void scFlameThrowerSendSpark(Sint32 *pos, Sint32 base, Sint32 mode)
+// A flame thrower's spark (FLAME_SPARK): a dust cloud thrown from `pos`, a little east or west, up
+// by chance and south at `speed` and more, spinning, blended over the room
+// (scFlameThrowerUpdateSpark). Unlike the flames it never keeps its picture out of sight.
+void scFlameThrowerSendSpark(Sint32 *pos, Sint32 speed, Sint32 offScreen)
 {
     ACTOR *actor =
         scMarsLighthouseStarRoomCreateActor(SPRITE_DUST_CLOUD, pos[0], pos[1], pos[2] - toFIXED(2));
@@ -1282,7 +1235,7 @@ void scFlameThrowerSendSpark(Sint32 *pos, Sint32 base, Sint32 mode)
     {
         actor->bounce    = syCos((syRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
         actor->gravity   = (Uint16)syRandom();
-        actor->sceneWord = (Uint16)(syRandom() << 1) + base;
+        actor->sceneWord = (Uint16)(syRandom() << 1) + speed;
         spin             = (Uint16)syRandom() - DEGtoANG(180);
         actor->timer     = spin;
         scActorSetupScriptedFor(actor, 2);
@@ -1297,9 +1250,9 @@ void scFlameThrowerSendSpark(Sint32 *pos, Sint32 base, Sint32 mode)
 
 #include "shared/flame_throwers_release_flame.c"
 
-void scFlameThrowersSetMode(Sint16 value)
+void scFlameThrowersSetMode(Sint16 runsDuringPsynergy)
 {
-    FLAME_THROWERS_STATE->runsDuringPsynergy = value;
+    FLAME_THROWERS_STATE->runsDuringPsynergy = runsDuringPsynergy;
 }
 
 #include "shared/beam_start.c"
@@ -1338,24 +1291,23 @@ void scMarsLighthouseStarRoomKnockBackIfHit(void)
 // of a metatile where the floor ends.
 Sint32 scFireballCarryLeader(void)
 {
-    FIELD_STATE     *event = RamHeapSlots->fieldState;
+    FIELD_STATE     *state = RamHeapSlots->fieldState;
     FLAME_HIT_STATE *ride;
     ACTOR           *leader;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED Sint32    unused[3];
 
-    if (event->transitionActive == 0)
+    if (state->transitionActive == 0)
     {
-        fdScreenTransitionStart(event->transition, event->transitionFrame);
-        event->transitionActive = 1;
+        fdScreenTransitionStart(state->transition, state->transitionFrame);
+        state->transitionActive = 1;
     }
     fdScriptClearFlag(FLAG_MENU_OPEN);
-    event->psynergy  = 0;
-    event->fieldMenu = 0;
-    event->pauseMenu = 0;
-    event->aButton   = 0;
-    event->encounter = 0;
+    state->psynergy  = 0;
+    state->fieldMenu = 0;
+    state->pauseMenu = 0;
+    state->aButton   = 0;
+    state->encounter = 0;
 #if FIX_FUNCTION_SIGNATURES
     gmPartyTakeFallDamage();
 #else
@@ -1450,7 +1402,6 @@ void scLeaderSetSlideStopped(Sint32 value)
 #include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
-#undef DEFINE_RIDE_SPAWN_BACKWARD
 #undef IWRAM
 #undef STATE
 #undef Position
@@ -1483,7 +1434,8 @@ extern Sint32 MarsLighthouseStarRoomTorchScript[];
 #include "shared/debris_script.c"
 
 // clang-format off
-// The west sparkle's way from the west torch round the west side of the hall and up to the ice, where it leaves its fireball to roll in.
+// The west sparkle's way from the west torch round the west side of the hall and up to the ice,
+// where it leaves its fireball to roll in.
 Sint32 MarsLighthouseStarRoomWestSparkleRoute[] = {
     SC_CALL(scActorPopUp),
     SC_MOVE(616, 0, 264),
@@ -1595,7 +1547,8 @@ Sint32 MarsLighthouseStarRoomLightSinkScript[] = {
     SC_END,
 };
 
-// The dragons shrink to nothing over 40 ticks and are put away; Karst's, which faces the other way, mirrored.
+// The dragons shrink to nothing over 40 ticks and are put away; Karst's, which faces the other way,
+// mirrored.
 Sint32 MarsLighthouseStarRoomAgatioDragonShrinkScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 64),
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 64),
@@ -1771,10 +1724,21 @@ CUE SceneCues[] = {
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 2, CONDITION_ALWAYS, EXIT_TO_HALL_SOUTH_END},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 3, CONDITION_ALWAYS, EXIT_TO_SMALL_ROOM_SOUTH_END},
     {CUE_EXIT, 4, CONDITION_ALWAYS, EXIT_TO_CORRIDOR_EAST_DOORWAY},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 8, CONDITION_ALWAYS, 8},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     5, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_CRACKED_ICE_SOUTHEAST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     6, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_DRAGON_FACE_SOUTHEAST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     7, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_CRACKED_ICE_NORTHWEST_A},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     8, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_DRAGON_FACE_NORTHWEST},
+    // XXX: the stairs at 9 and the doorways at 10 and 11 name exits SceneExits has no row for, so
+    // they would take the party to the first entrance; walking onto each would show where they
+    // lead.
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
@@ -1789,7 +1753,7 @@ CUE SceneCues[] = {
      SCRIPT_REF(scMarsLighthouseStarRoomBlazeWestTorch)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_BLAZE, PSYNERGY_PHASE_AFTER_END),
      ACTOR_WEST_TORCH, CONDITION_ALWAYS,
-     (Uint32)(scMarsLighthouseStarRoomEndBlazeOnWestTorch)},
+     SCRIPT_REF(scMarsLighthouseStarRoomEndBlazeOnWestTorch)},
     {CUE_RAISED,
      DRAGON_WAKE_CUE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseStarRoomWakeFlameDragons)},

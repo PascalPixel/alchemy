@@ -1179,7 +1179,8 @@ void          scGarohLashRope(void)
     fdScriptSetFlag(FLAG_GAROH_ROPE_LASHED);
 }
 
-// Until the secret is shared, whether the party has met the werewolves.
+// Until the secret is shared, whether the party has met the werewolves; after it, nothing is
+// returned. Its one caller, the end of the first night in the cave, ignores the answer.
 Sint32 scGarohMetWerewolves(void)
 {
     if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED))

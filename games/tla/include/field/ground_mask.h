@@ -1,7 +1,9 @@
 #ifndef ALCHEMY_GROUND_MASK_H
 #define ALCHEMY_GROUND_MASK_H
 
-// The ground mask's state, and the views of an actor and of the map state that it reads.
+// The ground mask, sprites kept beside an actor where the ground before it rises
+// (field_mode_ground_mask.c), in its fade overlay form: its state and the view of the actor it
+// follows.
 
 #include "types.h"
 #include "field/sprite.h"
@@ -18,7 +20,7 @@ typedef struct FADE_ACTOR
     Sint32 y;
     Sint32 z;
     Uint16 groundHeightFraction; // ACTOR.groundHeight's fraction
-    Sint16 floor;                // its whole pixels
+    Sint16 floor;                // ACTOR.groundHeight's whole pixels
     Uint8  unusedAfterFloor[10]; // no code names it
     Uint8  terrainId;
 } FADE_ACTOR;

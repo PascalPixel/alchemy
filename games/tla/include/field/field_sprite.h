@@ -9,11 +9,9 @@
 struct SPR;
 struct SPR_ANIMATION;
 
-// SPR (field/sprite.h) as the field's scenes read it: its image's
-
-// OAM attributes as bit fields, its retain, own-scale and sunk-rows bits, its layer count and its
-// shadow's first two attributes as bytes, and its shadow's attribute 2 as bit fields; the first
-// layer is record.
+// SPR (field/sprite.h) as the field's scenes read it: its image's OAM attributes as bit fields,
+// its retain, own-scale and sunk-rows bits, its layer count, its shadow's first two attributes as
+// bytes and its shadow's attribute 2 as bit fields; the first layer is record.
 typedef struct FIELD_SPR
 {
     // The link to the next sprite queued at its depth (struct ANIMATION_SPR_PART's first word).
@@ -53,10 +51,10 @@ typedef struct FIELD_SPR
     // The shadow's link and attributes 0 and 1; no code names them.
     Uint8                 unusedShadow[8];
     // The shadow's OAM attribute 2.
-    Uint16                secondTile    : 10;
+    Uint16                shadowTile    : 10;
     Uint16                partPriority  : 2;
-    Uint16                secondPalette : 4;
-    Uint8                 unusedAfterSecondPalette[2]; // no code names it
+    Uint16                shadowPalette : 4;
+    Uint8                 unusedAfterShadowPalette[2]; // no code names it
     struct SPR_ANIMATION *record;                      // released by fdSpriteAnimationClearStub
 } FIELD_SPR;
 

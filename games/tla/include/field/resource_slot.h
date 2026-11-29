@@ -1,18 +1,16 @@
 #ifndef ALCHEMY_FIELD_RESOURCE_SLOT_H
 #define ALCHEMY_FIELD_RESOURCE_SLOT_H
 
-// What the resource_slot object lends the field and the scenes: a few of its functions through
-// their stub calls, and the sprite animation reset.
+// The field mode routines the field's walking code calls through their stubs (mode_stubs.s):
+// whether a metatile can be climbed, the metatile an actor stands on, and what blocks an actor.
 
 #include "types.h"
 #include "resource_ids.h"
 
 struct ACTOR;
-struct SPR_ANIMATION;
 
 Sint32 fdMapGridIsClimbableMetatileStub(Sint32 x, Sint32 z, Sint32 kind);
 Sint32 fdActorGetMetatileIndexStub(struct ACTOR *actor);
-Sint32 fdFlagBlockPlaceAllMarkingEdgesStub(struct ACTOR *actor);
-Sint32 fdActorCheckBlockedStub(Sint32 arg);
+Sint32 fdActorCheckBlockedStub(struct ACTOR *actor);
 
 #endif

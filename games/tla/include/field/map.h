@@ -49,6 +49,8 @@ typedef struct WORLD_MAP_BLOCKS
 void               fdTilesetAnimationUpdate(void);
 void               fdWorldMapUpdateRegionTint(Sint32 region, Sint32 gradual);
 void               fdWorldMapPreloadCurrentTileBlock(void);
+// Whether a centre-line screen transition is running (its HBlank handler set), which the World Map
+// waits out before it reloads an area's graphics.
 Sint32             fdScreenTransitionIsScanlineActiveStub(void);
 
 // The world map's row drawer, its Thumb entry and ARM code (draw_map.s), copied to RAM to run.
@@ -56,7 +58,8 @@ extern const Uint8 fdRenderDrawMapCode[];
 // The size of fdRenderDrawMapCode (draw_map.s).
 extern Uint8       fdRenderDrawMapCodeSize[];
 
-Sint32             fdMapShapeFindOrAddStub(Sint32 layer, Sint32 unused, Sint32 value);
-Sint32             fdActorLiftTargetBlockStub(Sint32 layer, Sint32 unused, Sint32 value);
+// The index of the map's shape entry of the given shape and first height, added when there is none
+// (fdMapShapeFindOrAdd).
+Sint32             fdMapShapeFindOrAddStub(Sint32 layer, Sint32 shape, Sint32 height);
 
 #endif

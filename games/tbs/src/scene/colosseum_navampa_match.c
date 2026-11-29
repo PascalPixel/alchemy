@@ -13,23 +13,20 @@
 // its entrance stands for.
 //
 // - COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_NORTH, the tour
-//   (scColosseumNavampaMatchIntroduceThirdFinals), from the Colosseum's
-// east passage after the second win. The attendants describe their stages and
-//       take the friends to cheer, and the guide sends Isaac back to the
-// passage (COLOSSEUM_NAVAMPA_MATCH_TO_COLOSSEUM).
-// - COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH, `Lend a Hand`. Garet, Ivan
-//   and Mia in turn may use Psynergy on the stages. Frost freezes the
-// target on the Scales of Justice's eastern ledge so the scales stay tipped. Halt stops the Wall
-// Wedge's operator and with him its pistons. Force knocks the log off the Moving Sidewalk so the
-// belt no longer carries anyone back.
-//       Growth grows a plant into a shortcut. Move shifts the weight onto the
-//       scales and the stones and the rock on the way. After Mia,
-//       COLOSSEUM_NAVAMPA_MATCH_LEND_A_HAND_TO_RACE starts the race.
-// - COLOSSEUM_NAVAMPA_MATCH_RACE_FROM_LEND_A_HAND, the race against Navampa,
-//   who follows a recorded path, after the lettering `The 3rd Match` and a
-//   count of three. At the arena the first to arrive takes the Claymore and
-//   the second the Hunter's Sword. The battle is ENCOUNTER_ZONE_COLOSSO's
-//   fifth or sixth group, the Navampa with or without the Claymore.
+//   (scColosseumNavampaMatchIntroduceThirdFinals), from the Colosseum's east passage after the
+//   second win. The attendants describe their stages and take the friends to cheer, and the guide
+//   sends Isaac back to the passage (COLOSSEUM_NAVAMPA_MATCH_TO_COLOSSEUM).
+// - COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH, `Lend a Hand`. Garet, Ivan and Mia in turn may
+// use
+//   Psynergy on the stages. Frost freezes the puddle on the Scales of Justice's eastern ledge so
+//   the scales stay tipped. Halt stops the Wall Wedge's operator and with him its pistons. Force
+//   knocks the log off the Moving Sidewalk so the belt no longer carries anyone back. Growth grows
+//   a plant into a shortcut. Move shifts the weight onto the scales and the stones and the rock on
+//   the way. After Mia, COLOSSEUM_NAVAMPA_MATCH_LEND_A_HAND_TO_RACE starts the race.
+// - COLOSSEUM_NAVAMPA_MATCH_RACE_FROM_LEND_A_HAND, the race against Navampa, who follows a recorded
+//   path, after the lettering `The 3rd Match` and a count of three. At the arena the first to
+//   arrive takes the Claymore and the second the Hunter's Sword. The battle is
+//   ENCOUNTER_ZONE_COLOSSO's fifth or sixth group, the Navampa with or without the Claymore.
 //
 // Stepping onto the Scales of Justice's western ledge tips the scales
 // (scColosseumNavampaMatchStepOnScales): the ledge sinks almost to the floor with Isaac on it, and
@@ -168,14 +165,14 @@ Sint16 ColossoLetteringTimer BSS_DATA         ALIGNED(4);
 Sint16 *ColossoLetteringScript                BSS_DATA;
 POINTER_COORDINATE ColossoPointerStartX       BSS_DATA;
 Sint16 ColossoLetteringFadeDuration BSS_DATA  ALIGNED(4);
-Uint8                                   ColosseumNavampaMatchUnusedAfterBlendDuration[6] BSS_DATA;
+Uint8                                      ColosseumNavampaMatchUnusedAfterFadeDuration[6] BSS_DATA;
 // The blinking pointer's sprite part: the queue link and attributes 0 to 2.
-Sint32                                  ColossoPointerOam[3] BSS_DATA;
-POINTER_COORDINATE ColossoPointerStartY BSS_DATA;
+Sint32                                     ColossoPointerOam[3] BSS_DATA;
+POINTER_COORDINATE ColossoPointerStartY    BSS_DATA;
 // The lettering's sprite parts, three words each, written every tick.
-Uint32                                  ColossoLetteringSprites[12] BSS_DATA;
-Sint16 ColossoLetteringMoveStart        BSS_DATA;
-Sint16 ColossoPointerX BSS_DATA         ALIGNED(4);
+Uint32                                     ColossoLetteringSprites[12] BSS_DATA;
+Sint16 ColossoLetteringMoveStart           BSS_DATA;
+Sint16 ColossoPointerX BSS_DATA            ALIGNED(4);
 Sint16 ColossoLetteringMoveTarget BSS_DATA ALIGNED(4);
 Sint16 ColossoLetteringScaleStep BSS_DATA  ALIGNED(4);
 Sint16 ColossoPointerEndY BSS_DATA         ALIGNED(4);
@@ -219,8 +216,6 @@ static void        scColossoNoOperation(void);
 static void        scColossoWaitForOpponentToFinish(void);
 static Sint32      scColossoTakePrize(Sint32 firstItem, Sint32 secondItem);
 static void        scColossoPushActorAhead(void);
-
-typedef void       (*MAP_TASK_ENTRY)(void);
 
 // The third finals match's actors, numbered in the order of ColosseumNavampaMatchActorPlacements
 // from ACTOR_FIRST_PLACED.
@@ -298,8 +293,10 @@ enum
     FLAG_ON_SCALES                    = FLAG_AREA_TEMP_67,
     // ACTOR_SCALES_WEIGHT is on the western ledge
     FLAG_WEIGHT_ON_SCALES             = FLAG_AREA_TEMP_68,
-    FLAG_LONG_LOG_IN_PLACE            = FLAG_AREA_TEMP_69, // at the east end
-    // (scColosseumNavampaMatchRollLongLog) The byte of flags that keeps ACTOR_STONE's column.
+    // The long log has rolled to the east end and dropped into the tank
+    // (scColosseumNavampaMatchRollLongLog).
+    FLAG_LONG_LOG_IN_PLACE            = FLAG_AREA_TEMP_69,
+    // The byte of flags that keeps ACTOR_STONE's column.
     FLAG_STONE_COLUMN                 = FLAG_AREA_TEMP_70,
     // ACTOR_LOG_AREA_STONE_A has settled. The next two flags are B's and C's.
     FLAG_FIRST_LOG_AREA_STONE_SETTLED = FLAG_SCENE_TEMP_14
@@ -342,7 +339,7 @@ typedef enum COLOSSEUM_NAVAMPA_MATCH_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_WEIGHT_SQUARE      = 20,
     // The row of the stone pillar by the Wall Wedge's operator, (43..45, 11).
     METATILE_BEHAVIOR_ROCK_ROW           = 22,
-    // Where the long log's ride starts (scColosseumNavampaMatchRollLongLog).
+    // Round the long log, where walking into it rolls it (scColosseumNavampaMatchRollLongLog).
     METATILE_BEHAVIOR_LONG_LOG           = 23,
     // The way into the arena, metatiles (92, 9..14).
     METATILE_BEHAVIOR_ARENA_ENTRY        = 50,
@@ -384,21 +381,21 @@ static void scColosseumNavampaMatchUpdateWallWedge(void)
     ACTOR       *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32       row   = FIELD_METATILE(actor->z.fixed);
     Sint32       i;
-    Sint32       kind;
+    Sint32       animation;
 
     if (ColosseumNavampaMatchWallWedgeTimer == 0)
     {
         ColosseumNavampaMatchWallWedgeStep = (ColosseumNavampaMatchWallWedgeStep + 1) & 3;
         for (i = ACTOR_FIRST_PISTON; i <= ACTOR_LAST_PISTON; i++)
         {
-            kind = ColosseumNavampaMatchWallWedgeCycle[ColosseumNavampaMatchWallWedgeStep]
-                                                      [i - ACTOR_FIRST_PISTON];
-            fdActorSetAnimation(i, kind);
-            fdActorSetAnimation(i + PISTON_COUNT, kind + PISTON_ANIMATION_TIP);
+            animation = ColosseumNavampaMatchWallWedgeCycle[ColosseumNavampaMatchWallWedgeStep]
+                                                           [i - ACTOR_FIRST_PISTON];
+            fdActorSetAnimation(i, animation);
+            fdActorSetAnimation(i + PISTON_COUNT, animation + PISTON_ANIMATION_TIP);
             // Each piston's column, (33 + 2n, 11..12), takes the walkway's (32, 11..12), and is
             // walled by (74, 12) while the piston is out.
             fdMapGridCopyMetatileAttributeRect(32, 11, 1, 2, (i - ACTOR_FIRST_PISTON) * 2 + 33, 11);
-            if (kind != PISTON_ANIMATION_PULL_IN)
+            if (animation != PISTON_ANIMATION_PULL_IN)
             {
                 fdMapGridCopyMetatileAttributeRect(
                     74, 12, 1, 1, (i - ACTOR_FIRST_PISTON) * 2 + 33, 11);
@@ -412,17 +409,17 @@ static void scColosseumNavampaMatchUpdateWallWedge(void)
     {
         for (i = ACTOR_FIRST_PISTON; i <= ACTOR_LAST_PISTON; i++)
         {
-            kind = ColosseumNavampaMatchWallWedgeCycle[ColosseumNavampaMatchWallWedgeStep]
-                                                      [i - ACTOR_FIRST_PISTON];
+            animation = ColosseumNavampaMatchWallWedgeCycle[ColosseumNavampaMatchWallWedgeStep]
+                                                           [i - ACTOR_FIRST_PISTON];
             // The leader stands in the piston's column, which starts 48 pixels west of i *
             // PISTON_SPACING.
             if ((actor->x.fixed - toFIXED(i * PISTON_SPACING) > -toFIXED(50)
                  && actor->x.fixed - toFIXED(i * PISTON_SPACING) <= -toFIXED(30) - 1))
             {
-                if (row == 11 && kind == PISTON_ANIMATION_PUSH_HALF_OUT)
-                    state->raisedCue = kind;
-                if (row == 12 && kind == PISTON_ANIMATION_PUSH_OUT)
-                    state->raisedCue = kind;
+                if (row == 11 && animation == PISTON_ANIMATION_PUSH_HALF_OUT)
+                    state->raisedCue = animation;
+                if (row == 12 && animation == PISTON_ANIMATION_PUSH_OUT)
+                    state->raisedCue = animation;
             }
         }
     }
@@ -435,13 +432,13 @@ static void scColosseumNavampaMatchUpdateWallWedge(void)
 // Resets the Wall Wedge's pistons to the first step of their cycle.
 static void scColosseumNavampaMatchResetWallWedge(void)
 {
-    MAP_TASK_ENTRY entry;
+    EVENT_FUNC event;
 
     ColosseumNavampaMatchWallWedgeTimer = 0;
-    entry                               = scColosseumNavampaMatchUpdateWallWedge;
+    event                               = scColosseumNavampaMatchUpdateWallWedge;
     ColosseumNavampaMatchWallWedgeStep  = 0;
-    syCloseEvent(entry);
-    entry();
+    syCloseEvent(event);
+    event();
 }
 
 // Resumes cycling the Wall Wedge's pistons.
@@ -470,20 +467,21 @@ static void scColosseumNavampaMatchWaitForWallWedgeOpening(void)
     }
 }
 
-// The Moving Sidewalk Stage's belt carries the party west.
+// Standing on the Moving Sidewalk Stage's belt, Isaac and the camera are carried west four fifths
+// of a pixel a tick.
 static void scColosseumNavampaMatchRideMovingSidewalk(void)
 {
     FIELD_STATE        *fieldState = FieldStateWork;
     MAIN_ROUTINE_STATE *state      = &MainRoutineStateWork;
-    Sint32              id         = state->leaderActorId;
-    ACTOR              *subject    = fieldState->camera;
-    ACTOR              *actor      = fdActorGet(id);
+    Sint32              leaderId   = state->leaderActorId;
+    ACTOR              *camera     = fieldState->camera;
+    ACTOR              *actor      = fdActorGet(leaderId);
     Sint32              z          = actor->z.part[0].integer;
 
     if (z >= 183 && z <= 186)
     {
-        subject->x.fixed -= toFIXED(4) / 5;
-        actor->x.fixed   -= toFIXED(4) / 5;
+        camera->x.fixed -= toFIXED(4) / 5;
+        actor->x.fixed  -= toFIXED(4) / 5;
     }
 }
 
@@ -504,7 +502,8 @@ static inline void scColosseumNavampaMatchMoveOnScales(ACTOR *ledge, Sint32 heig
     syFieldActorSetMoveTargetFX(ledge, ledge->x.fixed, toFIXED(height), ledge->z.fixed);
 }
 
-// Frost on the target on the Scales of Justice's eastern ledge freezes it.
+// Frost on the puddle on the Scales of Justice's eastern ledge freezes it into a pillar of ice, and
+// the scales tip and stay tipped: the eastern ledge up, the western down.
 static void scColosseumNavampaMatchFreezeOnScales(void)
 {
     ACTOR *actor;
@@ -528,28 +527,26 @@ static void scColosseumNavampaMatchFreezeOnScales(void)
 static void scColosseumNavampaMatchStepOnScales(void)
 {
     Sint32 actorId;
-    Sint32 lowered;
-    ACTOR *log;
+    ACTOR *ledge;
     ACTOR *rider;
 
     actorId = MainRoutineStateWork.leaderActorId;
-    lowered = gmFlagGet(FLAG_SCALES_FROZEN);
-    if (lowered == 0)
+    if (gmFlagGet(FLAG_SCALES_FROZEN) == 0)
     {
-        log = fdActorGet(ACTOR_SCALES_WEST_LEDGE);
-        if (log != NULL)
+        ledge = fdActorGet(ACTOR_SCALES_WEST_LEDGE);
+        if (ledge != NULL)
         {
-            fdActorSetDestination(actorId, log->x.part[0].integer, log->z.part[0].integer);
+            fdActorSetDestination(actorId, ledge->x.part[0].integer, ledge->z.part[0].integer);
         }
         fdActorWaitForMoveById(actorId);
-        log              = fdActorGet(ACTOR_SCALES_EAST_LEDGE);
-        log->motionFlags = lowered;
-        scColosseumNavampaMatchMoveOnScales(log, 32);
-        log              = fdActorGet(ACTOR_SCALES_WEST_LEDGE);
-        log->motionFlags = lowered;
-        scColosseumNavampaMatchMoveOnScales(log, 4);
+        ledge              = fdActorGet(ACTOR_SCALES_EAST_LEDGE);
+        ledge->motionFlags = 0;
+        scColosseumNavampaMatchMoveOnScales(ledge, 32);
+        ledge              = fdActorGet(ACTOR_SCALES_WEST_LEDGE);
+        ledge->motionFlags = 0;
+        scColosseumNavampaMatchMoveOnScales(ledge, 4);
         rider              = fdActorGet(actorId);
-        rider->motionFlags = lowered;
+        rider->motionFlags = 0;
         scColosseumNavampaMatchMoveOnScales(rider, 4);
         fdActorSetSpriteFlags(rider, SPRITE_FLAG_SHADOW);
         fdActorWaitForMoveById(actorId);
@@ -587,27 +584,28 @@ static void scColosseumNavampaMatchStepOffScales(void)
 // Move on the weight by the Scales of Justice can set it on the scales.
 static void scColosseumNavampaMatchSetWeightOnScales(void)
 {
-    ACTOR *probe;
-    ACTOR *log;
-    ACTOR *upper;
+    ACTOR *weight;
+    ACTOR *weightOnLedge;
+    ACTOR *eastLedge;
     Sint32 x;
     Sint32 z;
 
-    probe = fdActorGet(ACTOR_SCALES_WEIGHT);
-    x     = FIELD_METATILE(probe->x.fixed);
+    // The western ledge is metatile (9, 12).
+    weight = fdActorGet(ACTOR_SCALES_WEIGHT);
+    x      = FIELD_METATILE(weight->x.fixed);
     if (x == 9)
     {
-        z = FIELD_METATILE(probe->z.fixed);
+        z = FIELD_METATILE(weight->z.fixed);
         if (z == 12)
         {
-            log = fdActorGet(ACTOR_SCALES_WEIGHT);
-            fdActorSetSpriteFlags(log, 0);
-            log->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-            log->motionFlags   = 0;
-            scColosseumNavampaMatchMoveOnScales(log, 4);
-            upper                = fdActorGet(ACTOR_SCALES_EAST_LEDGE);
-            upper->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-            scColosseumNavampaMatchMoveOnScales(upper, 32);
+            weightOnLedge = fdActorGet(ACTOR_SCALES_WEIGHT);
+            fdActorSetSpriteFlags(weightOnLedge, 0);
+            weightOnLedge->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+            weightOnLedge->motionFlags   = 0;
+            scColosseumNavampaMatchMoveOnScales(weightOnLedge, 4);
+            eastLedge                = fdActorGet(ACTOR_SCALES_EAST_LEDGE);
+            eastLedge->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+            scColosseumNavampaMatchMoveOnScales(eastLedge, 32);
             scColosseumNavampaMatchMoveOnScales(fdActorGet(ACTOR_SCALES_WEST_LEDGE), 4);
             gmFlagSet(FLAG_WEIGHT_ON_SCALES);
             fdMapGridCopyMetatileAttributes(15, 12, 1, 1, 13, z);
@@ -690,7 +688,8 @@ static void scColosseumNavampaMatchUpdateLogAreaStoneMetatiles(void)
     }
 }
 
-// An event for Colosseum Final 3's eastern end.
+// Each tick, the metatile at the long log's west end, (81, 12), is a climbing metatile while Isaac
+// stands on it facing south, and otherwise one from which walking into the long log rolls it.
 static void scColosseumNavampaMatchUpdateEastEndCollision(void)
 {
     ACTOR *actor;
@@ -713,7 +712,8 @@ static void scColosseumNavampaMatchUpdateEastEndCollision(void)
     }
 }
 
-// Rejects blocked metatiles and metatiles occupied by one of the log-rolling area's three stones.
+// Whether the long log can roll over the metatile at (x, z), in 16.16 pixels: -2 for a wall, -1 for
+// one of the log-rolling area's three stone pillars, 0 if it is free.
 static Sint32 scColosseumNavampaMatchCheckLongLogMetatile(Sint32 x, Sint32 z)
 {
     ACTOR *actor;
@@ -742,7 +742,8 @@ static Sint32 scColosseumNavampaMatchCheckLongLogMetatile(Sint32 x, Sint32 z)
     return 0;
 }
 
-// Checks all four metatiles covered by the long rolling log.
+// Whether the long log, lying north to south across four metatiles, can roll to x: 0 if all four
+// are free.
 static Sint32 scColosseumNavampaMatchCheckLongLogPath(Sint32 x, Sint32 z)
 {
     if (scColosseumNavampaMatchCheckLongLogMetatile(x, z - toFIXED(24)) != 0
@@ -755,7 +756,9 @@ static Sint32 scColosseumNavampaMatchCheckLongLogPath(Sint32 x, Sint32 z)
     return 0;
 }
 
-// The long log carries the leader until something stops it.
+// Walking east or west into the long log in the log-rolling area rolls it as far as it will go,
+// with Isaac walking after it; at the east end it drops into the tank, a step across. Walking into
+// anything else there, a stone pillar, pushes that instead.
 static void scColosseumNavampaMatchRollLongLog(void)
 {
     ACTOR       *rider;
@@ -893,8 +896,9 @@ far:
     scColosseumNavampaMatchUpdateLogAreaStoneMetatiles();
 }
 
-// Displays the activated moving sidewalk and plays its arrival sounds.
-static Sint32 scColosseumNavampaMatchShowActivatedSidewalkLayer(ACTOR *interpreter)
+// The knocked-off log's script calls this as it lands beside the Moving Sidewalk: the belt stops
+// running, with the sound of a floor switch.
+static Sint32 scColosseumNavampaMatchStopSidewalk(ACTOR *log)
 {
     fdTilesetAnimationPause(SIDEWALK_RUNNING_ANIMATION);
     fdTilesetAnimationResume(SIDEWALK_STOPPED_ANIMATION);
@@ -903,19 +907,20 @@ static Sint32 scColosseumNavampaMatchShowActivatedSidewalkLayer(ACTOR *interpret
     return 0;
 }
 
-// Force on the Moving Sidewalk Stage's log makes it slide away.
+// Force on the log standing on the Moving Sidewalk Stage's belt topples it, and it slides off the
+// belt's end.
 static void scColosseumNavampaMatchForceSidewalkLog(void)
 {
-    ACTOR *effect;
-    FIXED  moveRate;
+    ACTOR *log;
+    FIXED  speed;
 
-    effect               = fdActorGet(ACTOR_SIDEWALK_LOG);
-    effect->motionFlags  = 0;
-    moveRate             = toFIXED(8) / 5;
-    effect->acceleration = moveRate;
-    effect->speedLimit   = moveRate;
-    fdActorSelectAnimation(effect, STANDING_LOG_ANIMATION_TOPPLE);
-    fdActorStartScript(effect, ColosseumNavampaMatchSidewalkLogScript);
+    log               = fdActorGet(ACTOR_SIDEWALK_LOG);
+    log->motionFlags  = 0;
+    speed             = toFIXED(8) / 5;
+    log->acceleration = speed;
+    log->speedLimit   = speed;
+    fdActorSelectAnimation(log, STANDING_LOG_ANIMATION_TOPPLE);
+    fdActorStartScript(log, ColosseumNavampaMatchSidewalkLogScript);
     gmFlagSet(FLAG_SIDEWALK_LOG_KNOCKED_OFF);
 }
 
@@ -1035,7 +1040,9 @@ static void scColosseumNavampaMatchReachArena(void)
 {
     Sint32 opponentFirst;
     Sint32 i;
-    Sint32 opponentFirstSlot = 4;
+    // ENCOUNTER_ZONE_COLOSSO's group for this match's opponent with the better prize; the next is
+    // the same opponent without it.
+    Sint32 firstGroup = 4;
     scColossoNoOperation();
     fdScriptStart();
     opponentFirst = scColossoTakePrize(ITEM_CLAYMORE, ITEM_HUNTERS_SWORD);
@@ -1062,8 +1069,7 @@ static void scColosseumNavampaMatchReachArena(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_STRIDE);
     fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_FIGHTING_STANCE);
     fdScriptWait(10);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_COLOSSO,
-                                      opponentFirstSlot - opponentFirst + 1);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_COLOSSO, firstGroup - opponentFirst + 1);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_COLOSSEUM_NAVAMPA_MATCH,
                                       COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_WON);
@@ -1194,7 +1200,7 @@ Sint32 scInit(void)
         if (actor->y.fixed == 0 && height == 0)
         {
             actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-            actor->motionFlags   = height;
+            actor->motionFlags   = 0;
             fdMapGridCopyMetatileAttributes(
                 83, 13, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
             fdMapGridCopyMetatileAttributes(83,
@@ -1206,7 +1212,7 @@ Sint32 scInit(void)
         }
     }
 
-    // Halt preserves a stationary wall; otherwise restart its cycle.
+    // Halted, the pistons stand half out where Halt stopped them; otherwise they run again.
     if (gmFlagGet(FLAG_WALL_WEDGE_HALTED) != 0)
     {
         for (i = ACTOR_FIRST_PISTON; i <= ACTOR_LAST_PISTON; i++)
@@ -1690,22 +1696,22 @@ static void scColosseumNavampaMatchIntroduceThirdFinals(Sint32 guideId)
 }
 
 // The Scales of Justice's attendant explains stage 1 of Colosseum Final 3.
-static void scColosseumNavampaMatchTalkToScalesAttendant(Sint32 guideId)
+static void scColosseumNavampaMatchTalkToScalesAttendant(Sint32 attendant)
 {
     ACTOR *westPan;
     ACTOR *eastPan;
     ACTOR *westPanAgain;
     ACTOR *eastPanAgain;
-    Sint32 promptResult;
+    Sint32 result;
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH)
     {
-        scColossoAskDoneCheering(guideId);
+        scColossoAskDoneCheering(attendant);
         return;
     }
     fdScriptStart();
-    promptResult = scColossoGreetAtStage(guideId, STAGE_SCALES_OF_JUSTICE);
-    if (promptResult == COLOSSO_GUIDE_DESCRIBE)
+    result = scColossoGreetAtStage(attendant, STAGE_SCALES_OF_JUSTICE);
+    if (result == COLOSSO_GUIDE_DESCRIBE)
     {
         fdScriptSetMessageId(MsgColossoStageCalledScales);
         fdCameraSetSpeed(3);
@@ -1713,13 +1719,13 @@ static void scColosseumNavampaMatchTalkToScalesAttendant(Sint32 guideId)
         fdCameraWaitForMove();
         fdScriptWait(30);
         // "This stage is called the Scales of Justice."
-        fdScriptShowMessage(guideId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoShowPointer(104, 68, 0);
         fdScriptWait(60);
         scColossoMovePointer(168, 96, 10);
         fdScriptWait(70);
         // "There are two ledges that actually form a scale."
-        fdScriptShowMessage(guideId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoHidePointer();
         sySynch(2);
         westPan              = fdActorGet(ACTOR_SCALES_WEST_LEDGE);
@@ -1739,7 +1745,7 @@ static void scColosseumNavampaMatchTalkToScalesAttendant(Sint32 guideId)
         fdActorWaitForMove(eastPanAgain);
         fdScriptWait(15);
         // "When one ledge rises, the other falls."
-        fdScriptShowMessage(guideId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoShowPointer(104, 68, 0);
         fdScriptWait(30);
         scColossoMovePointer(168, 96, 10);
@@ -1747,35 +1753,35 @@ static void scColosseumNavampaMatchTalkToScalesAttendant(Sint32 guideId)
         scColossoMovePointer(104, 68, 10);
         fdScriptWait(70);
         // "Use the scales to cross the gaps and race to the next stage."
-        fdScriptShowMessage(guideId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoHidePointer();
         sySynch(2);
         fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
-        scColossoRepeatStageNumber(guideId, STAGE_SCALES_OF_JUSTICE);
+        scColossoRepeatStageNumber(attendant, STAGE_SCALES_OF_JUSTICE);
     }
-    else if (promptResult == COLOSSO_GUIDE_OFFER_CHEERING)
+    else if (result == COLOSSO_GUIDE_OFFER_CHEERING)
     {
         fdScriptSetMessageId(MsgColossoObjectiveGetAcross);
         // "Here your objective is to get across the gaps as quickly as..."
-        fdScriptShowMessage(guideId, 0);
+        fdScriptShowMessage(attendant, 0);
     }
-    scColossoOfferCheeringSpot(promptResult, guideId, STAGE_SCALES_OF_JUSTICE);
+    scColossoOfferCheeringSpot(result, attendant, STAGE_SCALES_OF_JUSTICE);
     fdScriptEnd();
 }
 
 // The Stepping-Stone Stage's attendant explains stage 2 of Colosseum Final 3.
-static void scColosseumNavampaMatchTalkToSteppingStoneAttendant(Sint32 guideId)
+static void scColosseumNavampaMatchTalkToSteppingStoneAttendant(Sint32 attendant)
 {
-    Sint32 promptResult;
+    Sint32 result;
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH)
     {
-        scColossoAskDoneCheering(guideId);
+        scColossoAskDoneCheering(attendant);
         return;
     }
     fdScriptStart();
-    promptResult = scColossoGreetAtStage(guideId, STAGE_STEPPING_STONE);
-    if (promptResult == COLOSSO_GUIDE_DESCRIBE)
+    result = scColossoGreetAtStage(attendant, STAGE_STEPPING_STONE);
+    if (result == COLOSSO_GUIDE_DESCRIBE)
     {
         fdScriptSetMessageId(MsgColossoSteppingStoneStage);
         fdCameraSetSpeed(3);
@@ -1783,7 +1789,7 @@ static void scColosseumNavampaMatchTalkToSteppingStoneAttendant(Sint32 guideId)
         fdCameraWaitForMove();
         fdScriptWait(30);
         // "This is the Stepping- Stone Stage."
-        fdScriptShowMessage(guideId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 280, 200);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
         scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 280, 152);
@@ -1799,7 +1805,7 @@ static void scColosseumNavampaMatchTalkToSteppingStoneAttendant(Sint32 guideId)
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 15);
         // "You can reach the next stage by jumping from stone to stone."
-        fdScriptShowMessage(guideId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoShowPointer(96, 40, 0);
         scColossoMovePointer(128, 40, 10);
         fdScriptWait(30);
@@ -1808,36 +1814,36 @@ static void scColosseumNavampaMatchTalkToSteppingStoneAttendant(Sint32 guideId)
         scColossoMovePointer(160, 72, 10);
         fdScriptWait(30);
         // "Study the placement of the stones, then choose the shortest path."
-        fdScriptShowMessage(guideId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoHidePointer();
         scColossoRestoreWarrior(ACTOR_PARTY_LEADER);
         fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
-        scColossoRepeatStageNumber(guideId, STAGE_STEPPING_STONE);
+        scColossoRepeatStageNumber(attendant, STAGE_STEPPING_STONE);
     }
-    else if (promptResult == COLOSSO_GUIDE_OFFER_CHEERING)
+    else if (result == COLOSSO_GUIDE_OFFER_CHEERING)
     {
         fdScriptSetMessageId(MsgColossoYourGoalInStageSimple);
         // "Your goal in this stage is simple: find the shortest path."
-        fdScriptShowMessage(guideId, 0);
+        fdScriptShowMessage(attendant, 0);
     }
-    scColossoOfferCheeringSpot(promptResult, guideId, STAGE_STEPPING_STONE);
+    scColossoOfferCheeringSpot(result, attendant, STAGE_STEPPING_STONE);
     fdScriptEnd();
 }
 
 // The Wall Wedge's attendant explains stage 3 of Colosseum Final 3.
-static void scColosseumNavampaMatchTalkToWallWedgeAttendant(Sint32 guideId)
+static void scColosseumNavampaMatchTalkToWallWedgeAttendant(Sint32 attendant)
 {
     FIELD_STATE *state;
     Sint32       promptResult;
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH)
     {
-        scColossoAskDoneCheering(guideId);
+        scColossoAskDoneCheering(attendant);
     }
     else
     {
         fdScriptStart();
-        promptResult = scColossoGreetAtStage(guideId, STAGE_WALL_WEDGE);
+        promptResult = scColossoGreetAtStage(attendant, STAGE_WALL_WEDGE);
         if (promptResult == COLOSSO_GUIDE_DESCRIBE)
         {
             state = FieldStateWork;
@@ -1848,11 +1854,11 @@ static void scColosseumNavampaMatchTalkToWallWedgeAttendant(Sint32 guideId)
             fdCameraWaitForMove();
             fdScriptWait(30);
             // "This place is called the Wall Wedge."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColosseumNavampaMatchStartWallWedge();
             fdScriptWait(60);
             // "The pistons move back and forth. Avoid them to reach the next stage."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 504, 200);
             COLOSSEUM_NAVAMPA_MATCH_FACE_DIRECTION(ACTOR_PARTY_LEADER, 0, 0);
             scColosseumNavampaMatchWaitForWallWedgeOpening();
@@ -1866,25 +1872,25 @@ static void scColosseumNavampaMatchTalkToWallWedgeAttendant(Sint32 guideId)
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
             fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 60);
             // "If your timing is off, a piston might knock you off the ledge."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColossoRestoreWarrior(ACTOR_PARTY_LEADER);
             fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
-            scColossoRepeatStageNumber(guideId, STAGE_WALL_WEDGE);
+            scColossoRepeatStageNumber(attendant, STAGE_WALL_WEDGE);
             state->raisedCue = RAISED_CUE_NONE;
         }
         else if (promptResult == COLOSSO_GUIDE_OFFER_CHEERING)
         {
             fdScriptSetMessageId(MsgColossoOperatorWallsCheer);
             // "The operator of the walls will cheer for you on this stage."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
         }
-        scColossoOfferCheeringSpot(promptResult, guideId, STAGE_WALL_WEDGE);
+        scColossoOfferCheeringSpot(promptResult, attendant, STAGE_WALL_WEDGE);
         fdScriptEnd();
     }
 }
 
 // The Free-Climb Area's attendant explains stage 4 of Colosseum Final 3.
-static void scColosseumNavampaMatchTalkToFreeClimbAttendant(Sint32 guideId)
+static void scColosseumNavampaMatchTalkToFreeClimbAttendant(Sint32 attendant)
 {
     Sint32 result;
     ACTOR *actor;
@@ -1895,12 +1901,12 @@ static void scColosseumNavampaMatchTalkToFreeClimbAttendant(Sint32 guideId)
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH)
     {
-        scColossoAskDoneCheering(guideId);
+        scColossoAskDoneCheering(attendant);
     }
     else
     {
         fdScriptStart();
-        result = scColossoGreetAtStage(guideId, STAGE_FREE_CLIMB);
+        result = scColossoGreetAtStage(attendant, STAGE_FREE_CLIMB);
         if (result == COLOSSO_GUIDE_DESCRIBE)
         {
             fdScriptSetMessageId(MsgColossoPlaceNormallyCalledFreeClimb);
@@ -1909,9 +1915,9 @@ static void scColosseumNavampaMatchTalkToFreeClimbAttendant(Sint32 guideId)
             fdCameraWaitForMove();
             fdScriptWait(30);
             // "This place is normally called the Free- Climb Area."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
             // "This sheer wall has a bumpy surface."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 816, 200);
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 840, 200);
@@ -1939,18 +1945,18 @@ static void scColosseumNavampaMatchTalkToFreeClimbAttendant(Sint32 guideId)
             fdActorWaitForMove(actor);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_CLING);
             // "Using those bumps, feel your way up the wall and climb to the..."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColossoRestoreWarrior(ACTOR_PARTY_LEADER);
             fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
-            scColossoRepeatStageNumber(guideId, STAGE_FREE_CLIMB);
+            scColossoRepeatStageNumber(attendant, STAGE_FREE_CLIMB);
         }
         else if (result == COLOSSO_GUIDE_OFFER_CHEERING)
         {
             fdScriptSetMessageId(MsgColossoClearStageMustAbleChange);
             // "To clear this stage, you must be able to change directions..."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
         }
-        scColossoOfferCheeringSpot(result, guideId, STAGE_FREE_CLIMB);
+        scColossoOfferCheeringSpot(result, attendant, STAGE_FREE_CLIMB);
         fdScriptEnd();
     }
 }
@@ -1986,7 +1992,7 @@ static void scColosseumNavampaMatchRunActorToAndStand(Sint32 selector, Sint32 x,
 }
 
 // The Moving Sidewalk Stage's attendant explains stage 5 of Colosseum Final 3.
-static void scColosseumNavampaMatchTalkToMovingSidewalkAttendant(Sint32 guideId)
+static void scColosseumNavampaMatchTalkToMovingSidewalkAttendant(Sint32 attendant)
 {
     Sint32 i;
     Sint32 result;
@@ -1994,12 +2000,12 @@ static void scColosseumNavampaMatchTalkToMovingSidewalkAttendant(Sint32 guideId)
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH)
     {
-        scColossoAskDoneCheering(guideId);
+        scColossoAskDoneCheering(attendant);
     }
     else
     {
         fdScriptStart();
-        result = scColossoGreetAtStage(guideId, STAGE_MOVING_SIDEWALK);
+        result = scColossoGreetAtStage(attendant, STAGE_MOVING_SIDEWALK);
         if (result == COLOSSO_GUIDE_DESCRIBE)
         {
             fdScriptSetMessageId(MsgColossoCalledMovingSidewalkStage);
@@ -2008,9 +2014,9 @@ static void scColosseumNavampaMatchTalkToMovingSidewalkAttendant(Sint32 guideId)
             fdCameraWaitForMove();
             fdScriptWait(30);
             // "This is called the Moving Sidewalk Stage."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
             // "The conveyor belt moves opposite the direction you need to go."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 984, 184);
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
             scColosseumNavampaMatchRunActorToAndStand(ACTOR_PARTY_LEADER, 992, 184);
@@ -2039,39 +2045,39 @@ static void scColosseumNavampaMatchTalkToMovingSidewalkAttendant(Sint32 guideId)
             fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 60);
             scColosseumNavampaMatchRunActorTo(ACTOR_PARTY_LEADER, 1120, 184);
             // "Race against it to reach the next stage."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
             scActorResetMotionFields(ACTOR_PARTY_LEADER);
             MainRoutineStateWork.movementMode = LEADER_MOVEMENT_CLIMB;
             scColossoRestoreWarrior(ACTOR_PARTY_LEADER);
             fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
-            scColossoRepeatStageNumber(guideId, STAGE_MOVING_SIDEWALK);
+            scColossoRepeatStageNumber(attendant, STAGE_MOVING_SIDEWALK);
         }
         else if (result == COLOSSO_GUIDE_OFFER_CHEERING)
         {
             fdScriptSetMessageId(MsgColossoInStageMustTryOutpace);
             // "In this stage, you must try to outpace the conveyor belt."
-            fdScriptShowMessage(guideId, 0);
+            fdScriptShowMessage(attendant, 0);
         }
-        scColossoOfferCheeringSpot(result, guideId, STAGE_MOVING_SIDEWALK);
+        scColossoOfferCheeringSpot(result, attendant, STAGE_MOVING_SIDEWALK);
         fdScriptEnd();
     }
 }
 
 // The log-rolling area's attendant explains stage 6 of Colosseum Final 3.
-static void scColosseumNavampaMatchTalkToLogRollingAttendant(Sint32 actorId)
+static void scColosseumNavampaMatchTalkToLogRollingAttendant(Sint32 attendant)
 {
-    Sint32 state;
+    Sint32 result;
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH)
     {
-        scColossoAskDoneCheering(actorId);
+        scColossoAskDoneCheering(attendant);
         return;
     }
 
     fdScriptStart();
-    state = scColossoGreetAtStage(actorId, STAGE_LOG_ROLLING);
+    result = scColossoGreetAtStage(attendant, STAGE_LOG_ROLLING);
 
-    if (state == COLOSSO_GUIDE_DESCRIBE)
+    if (result == COLOSSO_GUIDE_DESCRIBE)
     {
         fdScriptSetMessageId(MsgColossoAnotherLogRollingArea);
         fdCameraSetSpeed(3);
@@ -2079,32 +2085,32 @@ static void scColosseumNavampaMatchTalkToLogRollingAttendant(Sint32 actorId)
         fdCameraWaitForMove();
         fdScriptWait(30);
         // "This is another log-rolling area."
-        fdScriptShowMessage(actorId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoShowPointer(180, 88, 0);
         fdScriptWait(60);
         // "The obstacle in this stage is the water tank at the exit."
-        fdScriptShowMessage(actorId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoMovePointer(32, 84, 10);
         fdScriptWait(30);
         // "To get across the tank, you'll need to roll the logs."
-        fdScriptShowMessage(actorId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoMovePointer(96, 84, 30);
         fdScriptWait(60);
         // "You can get through quickly by moving the logs and stones."
-        fdScriptShowMessage(actorId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoHidePointer();
         fdScriptWait(2);
         fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
-        scColossoRepeatStageNumber(actorId, STAGE_LOG_ROLLING);
+        scColossoRepeatStageNumber(attendant, STAGE_LOG_ROLLING);
     }
-    else if (state == COLOSSO_GUIDE_OFFER_CHEERING)
+    else if (result == COLOSSO_GUIDE_OFFER_CHEERING)
     {
         fdScriptSetMessageId(MsgColossoHereMustFigureOutHow);
         // "Here you must figure out how the logs and stones need to be..."
-        fdScriptShowMessage(actorId, 0);
+        fdScriptShowMessage(attendant, 0);
     }
 
-    scColossoOfferCheeringSpot(state, actorId, STAGE_LOG_ROLLING);
+    scColossoOfferCheeringSpot(result, attendant, STAGE_LOG_ROLLING);
     fdScriptEnd();
 }
 
@@ -2177,7 +2183,7 @@ const Sint32 ColosseumNavampaMatchSidewalkLogScript[] = {
     SC_SYNC,
     SC_MOVE(1130, 0, 184),
     SC_SYNC,
-    SC_CALL(scColosseumNavampaMatchShowActivatedSidewalkLayer),
+    SC_CALL(scColosseumNavampaMatchStopSidewalk),
     SC_LABEL(1),
     SC_SET(SW_Y, toFIXED(1)),
     SC_WAIT(10),

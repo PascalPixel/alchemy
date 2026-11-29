@@ -47,7 +47,7 @@ UNREAD_RESULT btMessageWaitForAdvance(void)
 {
     MENU_SPR              *prompt;
     MENU_SPR               promptStorage;
-    Sint32                 frame;
+    Sint32                 tick;
     Sint32                 tileSlot;
     Sint32                 pictureTiles;
     WINDOW                *window;
@@ -55,16 +55,16 @@ UNREAD_RESULT btMessageWaitForAdvance(void)
 
     while (!mnMessageAllTypedStub())
         sySynch(1);
-    // FAKEMATCH(temporary): prompt holds &promptStorage; as promptStorage's
-    // * members at its uses.
+    // FAKEMATCH(temporary): prompt holds &promptStorage; as promptStorage's members at its uses.
     prompt   = &promptStorage;
-    tileSlot = syVRAMCacheAllocateEntry(128);
-    for (frame = 0;; frame++)
+    tileSlot = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
+    for (tick = 0;; tick++)
     {
         // Cycle the eight pictures, one every four ticks.
-        pictureTiles = ((TickCount >> 2) & 7) * 128 + (Sint32)BattleMessageAdvanceArrowTiles;
-        window       = BattleMessageStateWork->window;
-        offset       = BattleMessageStateWork->offset;
+        pictureTiles = ((TickCount >> 2) & 7) * ADVANCE_ARROW_PICTURE_BYTES
+                     + (Sint32)BattleMessageAdvanceArrowTiles;
+        window = BattleMessageStateWork->window;
+        offset = BattleMessageStateWork->offset;
         // Outside the windows, sprites show and BG2 does not.
         syIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
         syIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
@@ -80,7 +80,7 @@ UNREAD_RESULT btMessageWaitForAdvance(void)
         syOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
         // A held advance key counts only after 16 ticks, so one still held from the previous
         // message does not skip this one; B held goes on at once.
-        if ((PerData & KEY_B) || (PerPush & KEY_ADVANCE) || (frame > 15 && (PerData & KEY_ADVANCE)))
+        if ((PerData & KEY_B) || (PerPush & KEY_ADVANCE) || (tick > 15 && (PerData & KEY_ADVANCE)))
             break;
         sySynch(1);
     }
@@ -93,20 +93,19 @@ UNREAD_RESULT btMessageWaitForAdvance(void)
 UNREAD_RESULT btMessageWaitForAdvanceAt(Sint32 x, Sint32 y)
 {
     MENU_POINT pos;
-    Sint32     ptrTiles;
+    Sint32     cursorTiles;
     MENU_SPR   promptStorage;
     MENU_SPR  *prompt;
     Sint32     tileSlot;
 
-    ptrTiles = mnWindowSpriteGetPointerTilesStub(0);
-    pos.x    = x;
-    pos.y    = y;
+    cursorTiles = mnWindowSpriteGetPointerTilesStub(0);
+    pos.x       = x;
+    pos.y       = y;
     while (!mnMessageAllTypedStub())
         sySynch(1);
-    // FAKEMATCH(temporary): prompt holds &promptStorage; as promptStorage's
-    // * members at its uses.
+    // FAKEMATCH(temporary): prompt holds &promptStorage; as promptStorage's members at its uses.
     prompt   = &promptStorage;
-    tileSlot = syVRAMCacheAllocateEntry(128);
+    tileSlot = syVRAMCacheAllocateEntry(16 * 16 / 2); // the 16 by 16 cursor, 16 colours
     while (1)
     {
         syIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
@@ -114,7 +113,7 @@ UNREAD_RESULT btMessageWaitForAdvanceAt(Sint32 x, Sint32 y)
         IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
         prompt->oam.word.attr01 = OBJ_SIZE_16X16;
         prompt->oam.word.attr23 = 0;
-        prompt->oam.f.tile      = syVRAMCacheReload(tileSlot, ptrTiles);
+        prompt->oam.f.tile      = syVRAMCacheReload(tileSlot, cursorTiles);
         // Nudge it up and right every four ticks.
         prompt->oam.f.x         = pos.x + ((TickCount & 4) >> 1) - 4;
         prompt->oam.f.y         = pos.y - ((TickCount & 4) >> 2) - 8;

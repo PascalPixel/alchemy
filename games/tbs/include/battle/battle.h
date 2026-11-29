@@ -105,38 +105,40 @@ extern const Sint32                   BattleObjectEmptyScript[];
 // The advance arrow beside a battle message: eight 128-byte pictures of a 256-colour sprite, one
 // every four ticks.
 extern Uint8                          BattleMessageAdvanceArrowTiles[];
+// One picture of the advance arrow: 8 by 16 pixels, a byte a pixel.
+#define ADVANCE_ARROW_PICTURE_BYTES 128
 // The battle transition's curtain tiles, 32 bytes (one 4-bit tile) each.
-extern const Uint8                    BattleTransitionCurtainTiles[];
+extern const Uint8  BattleTransitionCurtainTiles[];
 // Eight curtain tiles, 32 bytes each, of which the transition copies one at a time into the
 // curtain's first tile.
-extern const Uint8                    BattleTransitionCurtainVariants[];
+extern const Uint8  BattleTransitionCurtainVariants[];
 // Garet's weapon sprite by weapon kind (btUnitGetWeaponSprite).
-extern const Uint16                   BattleUnitWeaponAnimationsGaret[];
+extern const Uint16 BattleUnitWeaponAnimationsGaret[];
 // Ivan's weapon sprite by weapon kind.
-extern const Uint16                   BattleUnitWeaponAnimationsIvan[];
+extern const Uint16 BattleUnitWeaponAnimationsIvan[];
 // Mia's weapon sprite by weapon kind.
-extern const Uint16                   BattleUnitWeaponAnimationsMia[];
+extern const Uint16 BattleUnitWeaponAnimationsMia[];
 // Jenna's weapon sprite by weapon kind; Felix draws none.
-extern const Uint16                   BattleUnitWeaponAnimationsJenna[];
+extern const Uint16 BattleUnitWeaponAnimationsJenna[];
 // The size of btBitDecoderDecodeImage, which btBackgroundLoad copies to HEAP_SLOT_RAM_CODE_TEMP;
 // ld_script.ld defines it as an address equal to the size.
-extern Uint8                          BitDecoderSize[];
+extern Uint8        BitDecoderSize[];
 // The extra matrix the battle camera's projection applies first while commands are chosen
 // (FLAG_CHOOSING_COMMANDS), in 16.16 words.
-extern const FIXED                    BattleCameraCommandMatrix[];
+extern const FIXED  BattleCameraCommandMatrix[];
 // Where SPARK_STATE.sheet holds the spark's square picture for each tick of life left, 0 to 6: byte
 // offsets, a byte a pixel.
-extern Sint32                         ElementGlowSparkPictures[];
+extern Sint32       ElementGlowSparkPictures[];
 // The spark's width and height in pixels by ticks of life left: 2 to 4, 4 from three; a spark with
 // no life left is not drawn.
-extern Uint8                          ElementGlowSparkSizes[];
+extern Uint8        ElementGlowSparkSizes[];
 // Where SPARK_STATE.sheet holds the ring's four 32 by 32 ticks: byte offsets, 1,024 apart.
-extern Sint32                         ElementGlowRingPictures[];
+extern Sint32       ElementGlowRingPictures[];
 // The highlighted units' BLDY lightening: 15 down to 0 once, then the second sixteen (a pulse up to
 // 8 and back) over and over.
-extern Sint8                          BattleHighlightBlendRamp[];
+extern Sint8        BattleHighlightBlendRamp[];
 // The 104 encounter zones (encounter_zones.c), read as ENCOUNTER_ZONE rows.
-extern Uint16                         EncounterZones[];
+extern Uint16       EncounterZones[];
 // The HEAP_SLOT_MIND_READ heap slot: Mind Read's wave state while its effect runs.
 #define MindReadStateWork     (*(struct MIND_READ_STATE **)&HeapSlots[HEAP_SLOT_MIND_READ])
 // The heap slots from HEAP_SLOT_BATTLE_EFFECT, then the canvas and sprite sheet: the running battle
@@ -183,7 +185,7 @@ typedef enum BATTLE_POSE
     POSE_STANDING   = 1,
     POSE_LEAP       = 2, // running up to a target and leaping
     POSE_CAST       = 3, // a hand raised to cast or use an item
-                   // A party member asleep, stunned or held; also a downed party member.
+                         // A party member asleep, stunned or held; also a downed party member.
     POSE_PARTY_HELD = 4,
     POSE_DAMAGE     = 5, // taking damage
     POSE_ENEMY_DOWN = 5  // a downed enemy stays in its damage pose

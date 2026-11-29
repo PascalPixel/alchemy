@@ -28,11 +28,11 @@ typedef struct CHARACTER_DEFINITION
     // The character's own level in each element before any Djinn, in tenths of a level (54 is
     // level 5.4); each Djinni set adds a whole level.
     Uint8  elementBonus[4];
-    Uint8  startingLevel;      // the level a new game raises the character to
-    Uint8  paddingBeforeItems; // padding
+    Uint8  startingLevel; // the level a new game raises the character to
+    Uint8  paddingBeforeItems;
     // The starting items, each added and equipped at a new game; the low nine bits are the item.
     Uint16 items[13];
-    Uint8  paddingAfterItems[2]; // padding
+    Uint8  paddingAfterItems[2];
 } CHARACTER_DEFINITION;
 
 STATIC_ASSERT(sizeof(CHARACTER_DEFINITION) == 180);
@@ -87,7 +87,7 @@ typedef enum ENEMY_ACTION_STRATEGY
 // and its rewards.
 typedef struct ENEMY_DEFINITION
 {
-    // blank in every row; the name comes from the messages
+    // Blank in every row; the name comes from the messages.
     Uint8  name[UNIT_NAME_SIZE];
     Uint8  level;
     // The base stats copied into the unit.
@@ -101,7 +101,7 @@ typedef struct ENEMY_DEFINITION
     Uint8  hpRegen;        // HP restored at each turn's end
     Uint8  ppRegen;        // PP restored at each turn's end
     Uint16 items[4];       // items the enemy carries, 0 for none
-    Uint8  counts[4];      // how many of each item it carries
+    Uint8  counts[4];      // how many of each of those it carries
     Uint8  elementPreset;  // row of EnemyElementPresetTable
     Sint8  targetStrategy; // whom a single-target attack favours
     Sint8  actionStrategy; // how the action is chosen from abilities
@@ -110,12 +110,12 @@ typedef struct ENEMY_DEFINITION
     Uint16 abilities[8];   // the abilities the enemy chooses from
     Uint8  weakEffects[4]; // the ability effects the enemy is weak to
     Uint16 coins;          // coins won
-    Sint16 item;           // the item it may leave, 0 for none
-    // The chance of the item, as a power of two: 1 in 2 to the power n - 1 (1 always, 6 one in 32);
-    // 0 for none.
+    Sint16 item;           // the item it may leave behind when defeated, 0 for none
+    // The chance of the item, as a power of two: 1 in 2 to the power n - 1 (1 always, 6 one in 32),
+    // four times as likely with btEnemyRecordDefeat's djinnBonus; 0 for none.
     Sint16 itemChance;
     Uint16 experience; // experience won
-    Uint8  padding[2]; // padding
+    Uint8  padding[2];
 } ENEMY_DEFINITION;
 
 STATIC_ASSERT(sizeof(ENEMY_DEFINITION) == 76);
@@ -130,7 +130,7 @@ STATIC_ASSERT(offsetof(ENEMY_DEFINITION, experience) == 72);
 // each element, and its base power and resistance in each.
 typedef struct ENEMY_ELEMENT_PRESET
 {
-    // the element it attacks with (gmEnemyGetAttackElement)
+    // The element it attacks with (gmEnemyGetAttackElement).
     Sint32               attackElement;
     // Its level in each element; gmUnitGetElementLevels returns ten times each.
     Uint8                elementLevels[4];

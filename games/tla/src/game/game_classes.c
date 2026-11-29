@@ -1,24 +1,26 @@
-// Element levels and classes. Part of game.c.
+// A unit's level in each element, the elemental power and resistance those levels give it, and the
+// class a character's Djinn and items make it. Part of game.c.
 
 // Element levels are counted in tenths: a Djinni set adds a whole level.
 #define ELEMENT_LEVEL_SCALE 10
 // The highest whole element level, the last row of ElementPowerResistByLevel.
 #define ELEMENT_LEVEL_MAX   15
 
-// Writes each element level in tenths (ELEMENT_LEVEL_SCALE) for the character or enemy `enemyId`:
-// an enemy's from its preset, a character's from the Djinn set on it plus its own bonus. `src`
-// points at the unit's Djinn bits (djinnHeld); the counts of set Djinn by element follow them in
-// the unit.
-Sint32 gmUnitGetElementLevels(Sint32 enemyId, const Uint8 *src, Sint32 output[ELEMENT_COUNT])
+// Writes each element level in tenths (ELEMENT_LEVEL_SCALE) for a character or an enemy, by its
+// id: an enemy's from its preset, a character's from the Djinn set on it plus its own bonus.
+// `djinn` points at the unit's Djinn bits (djinnHeld); the counts of set Djinn by element follow
+// them in the unit.
+Sint32
+gmUnitGetElementLevels(Sint32 characterOrEnemy, const Uint8 *djinn, Sint32 output[ELEMENT_COUNT])
 {
-    if (enemyId > PIERS)
+    if (characterOrEnemy > PIERS)
     {
         const ENEMY_ELEMENT_PRESET *table;
         const ENEMY_ELEMENT_PRESET *preset;
         Uint32                      index;
         Sint32                      i;
 
-        index = gmEnemyGetDefinition(enemyId)->elementPreset;
+        index = gmEnemyGetDefinition(characterOrEnemy)->elementPreset;
         if (index >= ENEMY_ELEMENT_PRESET_COUNT)
             index = 0;
         table  = EnemyElementPresetTable;
@@ -31,11 +33,11 @@ Sint32 gmUnitGetElementLevels(Sint32 enemyId, const Uint8 *src, Sint32 output[EL
         Sint32 i;
 
         for (i = 0; i < ELEMENT_COUNT; i++)
-            output[i] = src[offsetof(UNIT, djinnSetCounts) - offsetof(UNIT, djinnHeld) + i]
+            output[i] = djinn[offsetof(UNIT, djinnSetCounts) - offsetof(UNIT, djinnHeld) + i]
                       * ELEMENT_LEVEL_SCALE;
-        if (enemyId <= PIERS)
+        if (characterOrEnemy <= PIERS)
         {
-            const CHARACTER_DEFINITION *definition = gmCharacterGetDefinition(enemyId);
+            const CHARACTER_DEFINITION *definition = gmCharacterGetDefinition(characterOrEnemy);
 
             for (i = 0; i < ELEMENT_COUNT; i++)
                 output[i] += definition->elementBonus[i];

@@ -975,6 +975,8 @@ void mnItemMenuHideAllIcons(void)
 
 #if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
 // Hides the item icons in every fifth slot, 0 to 30, after a trade.
+// XXX: why only every fifth slot; a trade recorded in a European edition, with both members' lists
+// full, would show which icons it leaves on screen.
 void mnItemMenuHideTradedIcons(void)
 {
     ITEM_MENU_STATE *menu = (ITEM_MENU_STATE *)RamHeapSlots->menuState;

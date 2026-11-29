@@ -5,7 +5,7 @@
 // This unit declares its own form of mnEndingImageStart, below.
 #define OWN_mnEndingImageStart
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/field.h"
 #include "game/game.h"
 #include "menu/menu.h"

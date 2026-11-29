@@ -19,7 +19,7 @@
 
 #include "graphics/palette_buffers.h"
 #include "scene/flame_throwers.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "scene/mars_lighthouse_entrance.h"
 #include "scene/scene.h"

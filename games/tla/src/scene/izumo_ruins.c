@@ -12,7 +12,7 @@
 // green pool: Parch dries the pool (scIzumoRuinsParchThePool) and opens the way to the room of the
 // stone tablet that teaches Ulysses, which stands in a ring of six stone pillars.
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
 #include "scene/trial_road.h"

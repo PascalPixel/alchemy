@@ -23,7 +23,7 @@
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "scene/flame_throwers.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/field_effect.h"
 #include "scene/scene.h"
 #include "field/script_inline.h"

@@ -1,7 +1,7 @@
 // The sprite colour tables, 256 bytes each, that recolour a sprite picture by turning each colour
 // of the basic sprite palette into another: five channel swaps, a greyscale, three tints and a
-// negative. The first nine are The Broken Seal's; field_mode_sprite_color_tables.c is a second copy
-// of all ten.
+// negative. The first nine are The Broken Seal's; field_engine_sprite_color_tables.c is a second
+// copy of all ten.
 
 #include "types.h"
 

@@ -6,7 +6,7 @@
 // defines EFFECT_SPRITE_PRIORITY creates the actor as a script does (scFieldActorCreate) and gives
 // the sprite the requested priority itself before scSetActorSpritePriority.
 #include "field/field_functions.h"
-#include "field/field_mode_functions.h"
+#include "field/field_engine_functions.h"
 #include "field/field_effect.h"
 #include "sprite_ids.h"
 

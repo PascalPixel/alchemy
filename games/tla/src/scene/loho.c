@@ -12,9 +12,9 @@
 
 #include "item_ids.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"

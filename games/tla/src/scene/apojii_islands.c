@@ -6,7 +6,7 @@
 // and the islet's falls cycle their colours.
 
 #include "flags.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/actor_script.h"
 #include "scene/dust.h"
 #include "shop/shop.h"

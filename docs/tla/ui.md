@@ -59,23 +59,23 @@ Displaying a message takes two steps:
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart LR
-  field(["🏡 Field mode"]) -- "A facing NPC" --> talk(["Scene talk script"])
+  field(["🏡 Field engine"]) -- "A facing NPC" --> talk(["Scene talk script"])
   talk -- "Across counter" --> counter(["Shop / Sanctum / Inn / Forge"])
   field -- "A facing nothing, or Select" --> menu(["Field menu (Psynergy / Djinn / Item / Status)"])
   field -- "Start" --> pause(["Pause menu (Save / Sleep / Settings)"])
-  classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
+  classDef engine fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
-  class field mode
+  class field engine
   class talk,counter,menu,pause request
 ```
 
-Opening the field menu does not switch gameplay modes. `fdModeRun` hides actors,
-suspends overlay events, and calls the menu directly as a C function. Nested
-blocking prompts descend on `A`, return on `B`, and unwind cleanly to the icon
-row when `Start` sets the shared unwind flag. **Party-only actions** run right
-inside the menu, while **world-affecting Psynergies** (Frost, Lash, Scoop, and
-so on) record a request in `FIELD_STATE` and close every window so `fdModeRun`
-casts on the field.
+Opening the field menu does not switch gameplay engines. `fdEngineRun` hides
+actors, suspends overlay events, and calls the menu directly as a C function.
+Nested blocking prompts descend on `A`, return on `B`, and unwind cleanly to the
+icon row when `Start` sets the shared unwind flag. **Party-only actions** run
+right inside the menu, while **world-affecting Psynergies** (Frost, Lash, Scoop,
+and so on) record a request in `FIELD_STATE` and close every window so
+`fdEngineRun` casts on the field.
 
 To support an **eight-member party**, selectors paginate 4 characters per page.
 Status lets `L` and `R` reorder the active front four, Item adds `L + A` sorting

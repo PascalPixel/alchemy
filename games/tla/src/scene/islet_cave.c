@@ -20,7 +20,7 @@
 #include "graphics/palette_buffers.h"
 #include "macros.h"
 #include "field/script_inline.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "field/field_sprite.h"
 #include "game/game.h"

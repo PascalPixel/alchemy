@@ -16,8 +16,8 @@
 
 #include "game/game.h"
 #include "macros.h"
-#include "field/field_mode.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "scene/ground_effects.h"
 #include "field/script_inline.h"

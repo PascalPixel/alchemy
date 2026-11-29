@@ -1555,7 +1555,7 @@ void mnSelectionMenuFreeLargeIcon(void)
 
 // Runs the field menu until the player picks something that leaves it, and returns the chosen
 // screen's result. Cancelling the menu returns an undefined value, the missing result of
-// mnPartyStatusCloseWithMenu (0 under UBFIX); its one caller, fdModeRun, ignores the result. Its
+// mnPartyStatusCloseWithMenu (0 under UBFIX); its one caller, fdEngineRun, ignores the result. Its
 // case for command 0, which stores the cue tile ahead in the field state's examineMetatile, is
 // unreachable.
 Sint32 mnFieldMenuRun(void)

@@ -10,7 +10,7 @@
 #include "edition.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/field_state.h"
 #include "game/game.h"
 #include "scene/scene.h"

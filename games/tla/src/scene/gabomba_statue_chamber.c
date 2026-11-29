@@ -21,7 +21,7 @@
 // Set once Akafubu, in the final chamber, has said "I do not know..."
 #define FLAG_AKAFUBU_REACHED_CHAMBER 0x8fe
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
 #include "graphics/glyph.h"
@@ -30,7 +30,7 @@
 #include "field/field_sprite.h"
 #include "field/script_inline.h"
 
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 
 void                scGabombaStatueChamberDropIntoHole(Sint32 x, Sint32 z);
 

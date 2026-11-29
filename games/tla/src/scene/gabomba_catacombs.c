@@ -14,8 +14,8 @@
 // Plant, and where the Great Gabomba, speaking through the idol at the top, gives the party the
 // Tomegathericon (scGabombaCatacombsGabombaBestowsPower).
 
-#include "field/field_mode_script.h"
-#include "field/field_mode.h"
+#include "field/field_engine_script.h"
+#include "field/field_engine.h"
 #include "graphics/palette_buffers.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"

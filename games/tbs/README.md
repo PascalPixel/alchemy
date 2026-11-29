@@ -20,9 +20,9 @@ game thinks before you ever have to open a source file.
 Once two of Camelot's design choices click, the rest of the codebase opens right
 up:
 
-1. **Cold-start modes:** Walking around a town, fighting a battle, and playing
+1. **Cold-start engines:** Walking around a town, fighting a battle, and playing
    Lucky Dice never live in RAM at the same time. The main routine wipes the
-   heap clean before every mode and starts the next one fresh.
+   heap clean before every engine and starts the next one fresh.
 2. **One blocking tick function (`sySynch`):** Instead of splitting cutscenes
    and menus into giant state machines, foreground C calls `sySynch(1)` in a
    loop. Behind the scenes, a short list of per-tick callbacks moves actors,
@@ -34,9 +34,9 @@ built-in developer toolkit.
 
 ## Guide by division
 
-1. **[Engine & Runtime](../../docs/tbs/engine.md):** Power-on, cold-start modes,
-   blocking ticks, per-tick events versus actor scripts, scene overlays, and
-   safe flash saving.
+1. **[Engine & Runtime](../../docs/tbs/engine.md):** Power-on, cold-start
+   engines, blocking ticks, per-tick events versus actor scripts, scene
+   overlays, and safe flash saving.
 2. **[RPG Data & Rules](../../docs/tbs/rpg-data.md):** Index-based item,
    ability, enemy, class, and Djinn tables, unified fighter units, from-scratch
    stat recalculation, and 4,096 game flags.

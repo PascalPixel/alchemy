@@ -1,12 +1,12 @@
-// Four effect scripts of the field mode module, the found item's picture growing in and pulsing, a
-// sinking particle and a Reveal marker, then the screen transitions' tables and the palette tints'
-// channel curves, as The Broken Seal's field_mode_tables.c has them.
+// Four effect scripts of the field engine module, the found item's picture growing in and pulsing,
+// a sinking particle and a Reveal marker, then the screen transitions' tables and the palette
+// tints' channel curves, as The Broken Seal's field_engine_tables.c has them.
 
 #include "field/actor_script.h"
 #include "field/screen_transition.h"
 
 // The found item's picture growing in over the leader, from half size to full size, a step every 2
-// ticks (field_mode_item_display.c).
+// ticks (field_engine_item_display.c).
 const Sint32 ItemDisplayGrowInScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1) / 2),
     SC_SET(SW_SCALE_Y, toFIXED(1) / 2),
@@ -26,7 +26,7 @@ const Sint32 ItemDisplayGrowInScript[] = {
 };
 
 // Pulses twice, to 1.5 times full size, then rests, over and over: the found item's picture held
-// over the leader (field_mode_item_display.c).
+// over the leader (field_engine_item_display.c).
 const Sint32 ItemDisplayPulseScript[] = {
     SC_WAIT(10),
     SC_SET(SW_SCALE_X, toFIXED(11) / 8),
@@ -59,7 +59,7 @@ const Sint32 ItemDisplayPulseScript[] = {
 };
 
 // A sparkle round the found item, sinking a quarter pixel a tick for 60 ticks before it goes
-// (field_mode_item_display.c).
+// (field_engine_item_display.c).
 const Sint32 ItemDisplaySparkleScript[] = {
     SC_ADD(SW_Y, -toFIXED(1) / 4),
     SC_WAIT(1),
@@ -97,7 +97,7 @@ const Uint8 ScreenTransitionDitherTable[64] = {
     62, 45, 19, 60, 57, 49, 25, 55, 38, 14, 44, 13, 33, 37, 1, 21,
 };
 
-// Colour channel curves of the palette tints (field_mode_palette_fade.c): each maps a 5-bit channel (0 to 31) to a palette fade channel, shifted up 10 bits, so 31 is 31 << 10.
+// Colour channel curves of the palette tints (field_engine_palette_fade.c): each maps a 5-bit channel (0 to 31) to a palette fade channel, shifted up 10 bits, so 31 is 31 << 10.
 Uint16 FieldEffectChannelCurve[32] = {
     0, 524, 1071, 1643, 2240, 2863, 3513, 4191,
     4898, 5635, 6403, 7202, 8035, 8901, 9803, 10740,

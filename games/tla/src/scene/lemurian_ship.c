@@ -1546,7 +1546,7 @@ Sint32 scPrepareMap(void)
         {
             MAIN_ROUTINE_STATE *state = &MainRoutineStateWork;
 
-            if (state->modeResult == 1)
+            if (state->engineResult == 1)
             {
                 fdScriptSetFlag(FLAG_JELLIES_BEATEN + i);
                 fdScriptSetFlag(FLAG_JELLY_MELTING + i);

@@ -9,7 +9,7 @@
 #include "game/stubs.h"
 #include "window/stubs.h"
 #include "field/lucky_wheels.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "battle/battle_effect_state.h"
 #include "item_ids.h"
 

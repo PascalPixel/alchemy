@@ -14,7 +14,7 @@
 #include "macros.h"
 #include "window/window.h"
 #include "item_ids.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/actor_script.h"
 #include "scene/scene.h"
 #include "graphics/palette_buffers.h"

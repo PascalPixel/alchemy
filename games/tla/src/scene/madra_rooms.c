@@ -12,7 +12,7 @@
 #include "field/script_inline.h"
 #include "edition.h"
 #include "field/field_sprite.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 

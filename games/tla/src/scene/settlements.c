@@ -20,7 +20,7 @@
 #include "game/game.h"
 #include "edition.h"
 #include "scene/scene.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/call.h"
 #include "graphics/glyph.h"
 #include "text/msg_ids.h"

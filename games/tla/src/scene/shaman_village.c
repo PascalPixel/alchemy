@@ -13,7 +13,7 @@
 #include "macros.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "graphics/glyph.h"
 #include "scene/scene.h"

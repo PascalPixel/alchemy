@@ -413,7 +413,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // The PP a Psynergy Stone gives each party member, as the field's own stones give it
-// (field_mode_cues.c).
+// (field_engine_cues.c).
 #define PP_RESTORED_BY_STONE 999
 
 // Searching the Psynergy Stone in the middle of Vale's plaza restores the party's PP.

@@ -23,9 +23,9 @@ sequel changed.
 Just like the first game, two design choices explain how the whole cartridge
 holds together:
 
-1. **Cold-start modes:** Field scenes, battles, and Contigo's three minigames
-   never share a heap. Each mode starts clean from scratch and hands its exit or
-   outcome back to the main routine.
+1. **Cold-start engines:** Field scenes, battles, and Contigo's three minigames
+   never share a heap. Each engine starts clean from scratch and hands its exit
+   or outcome back to the main routine.
 2. **One blocking tick function (`sySynch`):** Foreground C calls `sySynch(1)`
    in a loop while per-tick callbacks move actors and riding platforms, scroll
    maps, and type dialogue behind the scenes.
@@ -40,7 +40,7 @@ developer toolkit and boot shortcuts.
 ## Guide by division
 
 1. **[Engine & Runtime](../../docs/tla/engine.md):** Power-on, five gameplay
-   modes, caller-stack ticks, 24 event slots, compressed scene overlays, and
+   engines, caller-stack ticks, 24 event slots, compressed scene overlays, and
    atomic 12 KB flash saving.
 2. **[RPG Data & Rules](../../docs/tla/rpg-data.md):** Expanded item, ability,
    enemy, class, Djinn, and multi-element summon tables, item-unlocked classes,

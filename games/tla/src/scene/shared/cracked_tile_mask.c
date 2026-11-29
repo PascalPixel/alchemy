@@ -4,7 +4,7 @@
 // into the OBJ window, where no sprite shows, so that he sinks out of sight through the hole. The
 // including file names its overlay's import of syOAMAddSpriteAtDepth (METATILE_PUSH_SLOT_ENTRY).
 
-#include "field/field_mode_functions.h"
+#include "field/field_engine_functions.h"
 #include "field/actor.h"
 #include "field/map_grid.h"
 #include "field/metatile_target.h"

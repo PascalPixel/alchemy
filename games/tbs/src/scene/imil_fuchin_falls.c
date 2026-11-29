@@ -1500,11 +1500,11 @@ static void scFuchinFallsCaveRebuildArcticBladeRoomLogs(void)
 // Nothing visible happens when Isaac walks north out of the middle passage into the dragon statue's
 // dark room (metatiles (14, 17) to (16, 17)); the ground mask the room started takes him up again.
 //
-// The ground mask (field/field_mode_ground_mask.c) covers him with squares the colour of the floor
-// wherever the ground just south of him stands higher than his feet: walking along the south side
-// of the room's sunken middle floor, he shows only from the knees down. It runs only when he came
-// in from the room of Ki or up the middle passage, and coming up the passage starts it with no one
-// to follow; come in any other way, he walks there whole.
+// The ground mask (field/field_engine_ground_mask.c) covers him with squares the colour of the
+// floor wherever the ground just south of him stands higher than his feet: walking along the south
+// side of the room's sunken middle floor, he shows only from the knees down. It runs only when he
+// came in from the room of Ki or up the middle passage, and coming up the passage starts it with no
+// one to follow; come in any other way, he walks there whole.
 static void scFuchinFallsCaveGroundMaskFollowsLeader(void)
 {
     if (ImilFuchinFallsTrackLeader != 0)

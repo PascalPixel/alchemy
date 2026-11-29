@@ -1,7 +1,7 @@
 // Moving actors by the direction pad: the party's keys, crossing a rope or a tightrope, and moving
 // as Sand, on a map and on the world map. Part of field.c.
 
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "field/map.h"
 
 // SPRITE_SAND_RIPPLE's animations, the leader as Sand: the mound of sand shifting as it moves, and

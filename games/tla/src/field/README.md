@@ -3,7 +3,7 @@
 Walking through towns, solving dungeon puzzles, sailing the Lemurian Ship, and
 playing minigames all run from this folder.
 
-Every non-battle scene runs inside `fdModeRun`, coordinating actors, map
+Every non-battle scene runs inside `fdEngineRun`, coordinating actors, map
 scrolling, dialogue cues, and encounters tick by tick. Over The Broken Seal,
 this engine adds carrier-rider physics so moving platforms carry Felix cleanly,
 and puts step and push cues ahead of random battles. It also adds 12 new field
@@ -31,9 +31,10 @@ carriers on the same tick without lagging behind:
 | `+0` _(if animated)_ | `fdTilesetAnimationUpdate`                                       | Repaint animated map tiles on timers               |
 | VBlank pass          | `mnWindowSystemUploadTilemap`                                    | Copy window tilemap to VRAM                        |
 
-Between ticks, `fdModeRun` services the 12 prioritized requests in `FIELD_STATE`
-(`RamHeapSlots->fieldState`). The Lost Age reverses TBS's order so **step cues
-(#3)** and **pushes (#4)** take priority over **random battles (#5)**:
+Between ticks, `fdEngineRun` services the 12 prioritized requests in
+`FIELD_STATE` (`RamHeapSlots->fieldState`). The Lost Age reverses TBS's order so
+**step cues (#3)** and **pushes (#4)** take priority over **random battles
+(#5)**:
 
 1. Exit
 2. Engine or scene override (poison collapse, rope, or tightrope entry)
@@ -96,8 +97,8 @@ Parch, Sand (sand ground only), Burst, Grind, Hover, Teleport, and Blaze.
 ![Super Lucky Dice in Contigo: four dice thrown for a Pair, followed by the Hi-Lo Double Up game](https://alchemy.pascalpixel.com/tla/guides/overworld/super-lucky-dice.gif)
 
 Lucky Dice (`fdLuckyDiceRun`), Lucky Wheels (`fdLuckyWheelsRun`), and the new
-Super Lucky Dice (`MODE_SUPER_DICE` via `fdSuperLuckyDiceRun` in
-`super_lucky_dice.c`) run as standalone modes through `gmMainRoutineRun`. Each
+Super Lucky Dice (`ENGINE_SUPER_DICE` via `fdSuperLuckyDiceRun` in
+`super_lucky_dice.c`) run as standalone engines through `gmMainRoutineRun`. Each
 minigame saves and restores BG palettes 14–15 around its session.
 
 ## File map
@@ -105,7 +106,7 @@ minigame saves and restores BG palettes 14–15 around its session.
 | File(s)                                                                                                                  | Role                                                                                                          |
 | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `field.c`, `field_internal.h`, `field_*.c`                                                                               | Core field object (decompression, sprites, actors, player control, map grid, World Map, terrain, and view)    |
-| `field_mode.c`, `field_mode_*.c`                                                                                         | `fdModeRun`, setup, walking, requests, cues, encounters, item displays and Reveal, transitions, and fades     |
+| `field_engine.c`, `field_engine_*.c`                                                                                     | `fdEngineRun`, setup, walking, requests, cues, encounters, item displays and Reveal, transitions, and fades   |
 | `script_commands.c`, `script_commands_*.c`                                                                               | Stock behaviors, ropes, tightropes, and vines (`script_commands_ropes.c`), and elemental Psynergy dispatch    |
 | `field_psynergy.c`, `field_psynergy_*.c`                                                                                 | TLA's 12 new field Psynergies over `FIELD_EFFECT_STATE`                                                       |
 | `actor_*.c`, `field_effect_*.c`, `map_*.c`, `facing.c`                                                                   | Actor and particle helpers (small helpers like `map_metatile_get.c` are also `#include`d into overlays)       |

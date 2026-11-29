@@ -76,9 +76,9 @@ libraries linked into both cartridges live in
 [`games/common/`](common/README.md) ([SDK notes](common/sdk/README.md)). All of
 Camelot's own code stays inside each game's directory.
 
-Underneath, both cartridges rest on two clean ideas. A cold-start mode switcher
-(`gmMainRoutineRun`) wipes RAM clean between field scenes, battles, and
-minigames so modes never tangle with each other. And a single blocking tick
+Underneath, both cartridges rest on two clean ideas. A cold-start engine
+switcher (`gmMainRoutineRun`) wipes RAM clean between field scenes, battles, and
+minigames so engines never tangle with each other. And a single blocking tick
 function (`sySynch`) lets cutscenes, menus, and spells read top to bottom as
 straightforward C while animations keep running behind the scenes.
 

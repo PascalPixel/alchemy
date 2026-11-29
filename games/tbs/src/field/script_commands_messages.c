@@ -349,7 +349,7 @@ void fdScriptNoOperationCallback(void)
 #define MESSAGE_POSITION_MARGIN_Y 20
 #define MESSAGE_POSITION_SHIFT    32
 
-// Unused: reached only through a bare stub in field/mode_stubs.s, which has no symbol, so no code
+// Unused: reached only through a bare stub in field/engine_stubs.s, which has no symbol, so no code
 // can call it. It would record the speaker, open the message near it and wait unless
 // fast-forwarding, then advance the message index. It places the message as
 // fdScriptShowMessageAtPos does, before passing the position to a window function that takes tiles;
@@ -426,14 +426,14 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
     fieldState->msg++;
 }
 
-// Unused: reached only through a bare stub in mode_stubs.s; forwards its arguments to
+// Unused: reached only through a bare stub in engine_stubs.s; forwards its arguments to
 // fdScriptShowMessageAtPos.
 void fdScriptForwardShowMessageAtPos(Sint32 unusedA, Sint32 unusedB, Sint32 x, Sint32 y)
 {
     fdScriptShowMessageAtPos(unusedA, unusedB, x, y);
 }
 
-// Unused: reached only through a bare stub in mode_stubs.s. It would open the script's message at
+// Unused: reached only through a bare stub in engine_stubs.s. It would open the script's message at
 // (x, y), moved and held as MESSAGE_POSITION_WIDTH says, wait for it and advance the message index;
 // its units are as unknown as fdScriptShowSpeakerMessage's.
 void fdScriptShowMessageAtPos(Sint32 unusedA, Sint32 unusedB, Sint32 x, Sint32 y)

@@ -5,8 +5,8 @@ The Lost Age.
 
 Towns, dungeons, the World Map, sailing and flying the Lemurian Ship, the Title
 and File Screens, and the Battle Arena lobby all run on the same engine in
-`field/`. While you explore Daila or push pillars across the Dehkan Plateau,
-field mode drives movement, collision, camera tracking, and input while asking
+`field/`. While you explore Daila or push pillars across the Dehkan Plateau, the
+field engine drives movement, collision, camera tracking, and input while asking
 the active scene overlay in `scene/` for local people, dialogue cues, exits, and
 cutscenes.
 
@@ -14,17 +14,17 @@ The Lost Age keeps The Broken Seal's field design and adds several new moving
 parts: a map-preparation hook before fade-in, carrier-rider physics for moving
 platforms, four-grid maps, 12 new field Psynergies, and the Lemurian Ship.
 
-## Field mode and the request loop
+## Field engine and the request loop
 
 ![In Daila, Felix walks up to the man by the pond, talks to him, and walks on](https://alchemy.pascalpixel.com/tla/guides/field/talk-walk.gif)
 
-Field mode is a single function, `fdModeRun` in `field/field_mode_run.c`. It
-boots each scene in a fixed dependency order: load the map and tilesets, run
-TLA's new **`scPrepareMap`** hook right after map load (before camera setup) to
-adjust tiles or palettes from story flags, pick encounter zones, spawn up to 64
-actors, run `scInit`, and fade in.
+The field engine is a single function, `fdEngineRun` in
+`field/field_engine_run.c`. It boots each scene in a fixed dependency order:
+load the map and tilesets, run TLA's new **`scPrepareMap`** hook right after map
+load (before camera setup) to adjust tiles or palettes from story flags, pick
+encounter zones, spawn up to 64 actors, run `scInit`, and fade in.
 
-Once the scene is running, `fdModeRun` loops on `sySynch(1)` and services
+Once the scene is running, `fdEngineRun` loops on `sySynch(1)` and services
 prioritized **[field requests](glossary.md#field-request)** recorded in
 `FIELD_STATE` (`RamHeapSlots->fieldState`):
 
@@ -39,10 +39,10 @@ flowchart TD
   dispatch --> req
   req -- "Exit or ⚔️ Battle" --> leave(["Snapshot actors (if battle) and return to gmMainRoutineRun"])
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
-  classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
+  classDef engine fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
   class setup,leave mainRoutine
-  class tick,probe,dispatch mode
+  class tick,probe,dispatch engine
   class req request
 ```
 
@@ -63,7 +63,7 @@ bounds (for example, `champa_rooms.c`, which even holds islet houses reached via
 entrances 8 and 9).
 
 - **Top-down cues:** Whenever Felix talks, examines something, steps on a
-  trigger tile, or casts field Psynergy, `fdModeRun` scans the overlay's
+  trigger tile, or casts field Psynergy, `fdEngineRun` scans the overlay's
   **[cue](glossary.md#cue-script-and-script-command) table** from top to bottom
   and runs the **first matching row**. Setting a story flag naturally advances
   NPC dialogue without explicit state machines.
@@ -129,13 +129,13 @@ most 12 pixels.
   attaches wings at Atteka Inlet, the ship flies over land with zero random
   encounters.
 - **Contigo's three minigames:** Alongside Lucky Dice and Lucky Wheels,
-  Contigo's tent adds **Super Lucky Dice** (`MODE_SUPER_DICE` in its own
+  Contigo's tent adds **Super Lucky Dice** (`ENGINE_SUPER_DICE` in its own
   resident module).
 
 ## Code references
 
 - **[Field engine (`games/tla/src/field/`)](../../games/tla/src/field/README.md):**
-  `fdModeRun` setup and event priority table, the 12 field requests,
+  `fdEngineRun` setup and event priority table, the 12 field requests,
   carrier-rider physics, movement modes, the 12 new field Psynergies, the World
   Map and Lemurian Ship, encounters, and Contigo's minigames.
 - **[Scene overlays (`games/tla/src/scene/`)](../../games/tla/src/scene/README.md):**

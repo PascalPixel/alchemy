@@ -19,7 +19,7 @@
 
 #include "shared/actor_create_silhouette.c"
 #include "game/game.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "scene/scene.h"
 #include "edition.h"
 #include "field/script_inline.h"

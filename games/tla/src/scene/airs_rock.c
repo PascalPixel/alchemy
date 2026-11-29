@@ -11,7 +11,7 @@
 // lifts from the wall above, and the top, where Whirlwind on the last twister rock calls down
 // lightning on a pile of rocks and opens the way in (airs_rock_inside.c).
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "scene/airs_rock.h"
 #include "scene/scene.h"

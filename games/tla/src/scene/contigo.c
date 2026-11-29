@@ -18,7 +18,7 @@
 #include "macros.h"
 #include "window/window.h"
 #include "item_ids.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "scene/sparkle.h"
 #include "graphics/palette_buffers.h"
 #include "edition.h"
@@ -282,7 +282,7 @@ void scContigoOfferLuckyWheels(Sint32 mode);
 void scContigoOpenSanctumDoor(Sint32 srcX, Sint32 srcY, Sint32 doorX, Sint32 doorY);
 
 #include "scene/scene.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "game/game.h"
 
 // The village's treasure actors after the Power Bread's (SceneItems): the Corn, and the Bramble
@@ -1503,7 +1503,7 @@ void scContigoOfferLuckyWheels(Sint32 spoken)
     syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
     syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
     sySynch(1);
-    fdScriptLeaveFor(MODE_SLOTS, 0);
+    fdScriptLeaveFor(ENGINE_SLOTS, 0);
     fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE, ENTRANCE_FROM_LUCKY_WHEELS);
 }
 
@@ -1574,7 +1574,7 @@ void scContigoOfferLuckyDice(void)
         syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
         syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
         sySynch(1);
-        fdScriptLeaveFor(MODE_DICE, 0);
+        fdScriptLeaveFor(ENGINE_DICE, 0);
         fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE, ENTRANCE_FROM_LUCKY_DICE);
     }
     else
@@ -1624,7 +1624,7 @@ void scContigoOfferSuperLuckyDice(void)
         syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
         syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
         sySynch(1);
-        fdScriptLeaveFor(MODE_SUPER_DICE, 0);
+        fdScriptLeaveFor(ENGINE_SUPER_DICE, 0);
         fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE, ENTRANCE_FROM_SUPER_LUCKY_DICE);
     }
     else

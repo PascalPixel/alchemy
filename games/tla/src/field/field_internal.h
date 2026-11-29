@@ -21,7 +21,7 @@
 #include "graphics/graphics.h"
 #include "menu/menu.h"
 #include "sound/sound.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "sprite_ids.h"
 
 // How far off its heading the leader's pad movement probes for a clear way: a sixteenth of a

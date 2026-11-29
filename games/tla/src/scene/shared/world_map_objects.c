@@ -12,10 +12,10 @@
 #include "field/world_map.h"
 #include "field/field_sprite.h"
 #include "macros.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/map_grid.h"
 #include "field/flag_call.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 extern ACTOR *WorldMapPlacedActors[];
 

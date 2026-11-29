@@ -10,7 +10,7 @@
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "item_ids.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
@@ -899,7 +899,7 @@ void scJupiterLighthouseBeaconIsLit(void)
 }
 
 // The HP the next battle's script takes from Felix when the party lost to Karst and Agatio: more
-// than the 1 HP the defeat revived him with (gmReturnFromMode), so he goes into it downed.
+// than the 1 HP the defeat revived him with (gmReturnFromEngine), so he goes into it downed.
 #define DEFEAT_REVIVAL_HP_TAKEN 10
 
 // After the first battle with Karst and Agatio on the aerie, Jenna comes to help, joins Felix, and
@@ -988,7 +988,7 @@ void scJupiterLighthouseJennaJoinsTheFight(void)
     fdActorGet(ACTOR_AGATIO)->velocityY = toFIXED(4);
     fdActorGet(ACTOR_KARST)->velocityY  = toFIXED(4);
     scFieldScriptWait(4);
-    if (MainRoutineStateWork.modeResult == BATTLE_OUTCOME_LOST)
+    if (MainRoutineStateWork.engineResult == BATTLE_OUTCOME_LOST)
     {
         scFieldUnitAddHp(FELIX, -DEFEAT_REVIVAL_HP_TAKEN);
     }
@@ -1099,7 +1099,7 @@ void scJupiterLighthouseShebaJoinsTheFight(void)
     fdActorGet(ACTOR_AGATIO)->velocityY = toFIXED(4);
     fdActorGet(ACTOR_KARST)->velocityY  = toFIXED(4);
     scFieldScriptWait(4);
-    if (MainRoutineStateWork.modeResult == BATTLE_OUTCOME_LOST)
+    if (MainRoutineStateWork.engineResult == BATTLE_OUTCOME_LOST)
         scFieldUnitAddHp(FELIX, -DEFEAT_REVIVAL_HP_TAKEN);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);

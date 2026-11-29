@@ -13,7 +13,7 @@
 #include "macros.h"
 #include "field/actor_script.h"
 #include "field/call.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "scene/ground_effects.h"
 #include "scene/scene.h"

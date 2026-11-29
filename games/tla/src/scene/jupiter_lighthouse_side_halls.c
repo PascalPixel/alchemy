@@ -15,7 +15,7 @@
 #include "field/field_effect.h"
 #include "flags.h"
 #include "scene/pushed_actor.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "field/call.h"
 #include "scene/scene.h"

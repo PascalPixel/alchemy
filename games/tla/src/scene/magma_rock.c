@@ -19,7 +19,7 @@
 // into Magma Rock.
 #include "shared/actor_set_sprite_priority.c"
 #include "shared/actor_create_silhouette.c"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "field/map_grid.h"
 #include "scene/magma_rock.h"

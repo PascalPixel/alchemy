@@ -15,7 +15,7 @@
 #include "field/field_script.h"
 #include "scene/scene.h"
 #include "window/window.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "text/msg_ids.h"
 #include "shop/shop.h"
 

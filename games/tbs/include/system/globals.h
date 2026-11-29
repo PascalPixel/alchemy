@@ -181,7 +181,7 @@ extern volatile Uint8          IdleSleepEnabled;
 // tick.
 extern volatile Uint8          SleepRequested;
 // Debug builds: Start+Select pauses the tick loop. volatile: fdActorUpdatePlayerControl and
-// fdModeRun each read it again after an earlier test.
+// fdEngineRun each read it again after an earlier test.
 extern volatile Uint8          DebugMode;
 extern Uint8                   DebugPaused; // The debug pause is on.
 // Set by the keypad interrupt; sySynch() performs the soft reset.

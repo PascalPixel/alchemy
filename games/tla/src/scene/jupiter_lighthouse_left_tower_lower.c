@@ -15,7 +15,7 @@
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "scene/pushed_actor.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "field/field_effect.h"
 #include "field/script_inline.h"

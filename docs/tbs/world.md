@@ -9,20 +9,20 @@ through Vale or solve a puzzle in Mercury Lighthouse, the field engine handles
 your movement, collision, camera, and input while querying the active scene
 overlay in `scene/` for local people, dialogue cues, doorways, and cutscenes.
 
-This page traces how field mode boots a scene and answers requests cleanly
+This page traces how the field engine boots a scene and answers requests cleanly
 between ticks, how scenes pair overlays with maps and areas, how actors run
 their own non-blocking scripts, and how height-based collision and the tilted
 World Map work.
 
-## Field mode and the request loop
+## Field engine and the request loop
 
 ![In Vault, Isaac walks up to a villager and talks to him; the two turn to face each other, the villager speaks, and both resume walking](https://alchemy.pascalpixel.com/guides/field/talk-walk.gif)
 
-Field mode is a single function, `fdModeRun` in `field/field_mode_run.c`. It
-boots a scene in a fixed dependency order: load the map and tilesets, choose
-encounter zones, clear the 64-actor table, query the scene overlay, spawn the
-party, NPCs, and chests, run `scInit`, and fade in. Once the scene is live, it
-enters a tight poll-and-dispatch loop:
+The field engine is a single function, `fdEngineRun` in
+`field/field_engine_run.c`. It boots a scene in a fixed dependency order: load
+the map and tilesets, choose encounter zones, clear the 64-actor table, query
+the scene overlay, spawn the party, NPCs, and chests, run `scInit`, and fade in.
+Once the scene is live, it enters a tight poll-and-dispatch loop:
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
@@ -35,10 +35,10 @@ flowchart TD
   dispatch --> req
   req -- "Exit or ⚔️ Battle" --> leave(["Snapshot actors (if battle) and return to gmMainRoutineRun"])
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
-  classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
+  classDef engine fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
   class setup,leave mainRoutine
-  class tick,probe,dispatch mode
+  class tick,probe,dispatch engine
   class req request
 ```
 
@@ -49,9 +49,9 @@ after `sySynch(1)` returns. Every interaction starts cleanly between ticks and
 can block for as long as it needs, whether it is one villager line or a
 multi-minute cutscene.
 
-Starting a battle is just another exit from field mode. `fdModeRun` snapshots
-all actors into `ActorSnapshotWork`, requests `MODE_BATTLE`, and returns to
-`gmMainRoutineRun`.
+Starting a battle is just another exit from the field engine. `fdEngineRun`
+snapshots all actors into `ActorSnapshotWork`, requests `ENGINE_BATTLE`, and
+returns to `gmMainRoutineRun`.
 
 ## Scenes, areas, overlays, and maps
 
@@ -74,7 +74,7 @@ temp flags**
 ![In Vault's mayor's house after Kalay, talking to the mayor once plays his welcome; talking again falls through to his warning about the thieves](https://alchemy.pascalpixel.com/guides/map/talk-twice.gif)
 
 Whenever you talk, examine something, step on a trigger tile, or cast field
-Psynergy, `fdModeRun` scans the overlay's
+Psynergy, `fdEngineRun` scans the overlay's
 **[cue](glossary.md#cue-script-and-script-command) table** from top to bottom
 and runs the **first matching row**. Each row binds a trigger (`CUE_TALK`,
 `CUE_STEP`, `CUE_EXAMINE`, `PSYNERGY_ON_ACTOR`, and so on), a target actor or
@@ -151,7 +151,7 @@ explicit wall flags.
 ## Code references
 
 - **[Field engine (`games/tbs/src/field/`)](../../games/tbs/src/field/README.md):**
-  `fdModeRun` setup and event priority table, the 12 field requests, actor
+  `fdEngineRun` setup and event priority table, the 12 field requests, actor
   scripts, World Map HBlank math, encounters, Lucky Dice, and Lucky Wheels.
 - **[Scene overlays (`games/tbs/src/scene/`)](../../games/tbs/src/scene/README.md):**
   The 6-stub `entry.s`, annotated real cue, exit, and script examples, rooms

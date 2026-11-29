@@ -1261,12 +1261,12 @@ typedef struct MAIN_ROUTINE_STATE
     Sint16 returnEntrance;
     // The current scene's group; a new group resets its state.
     Sint16 area;
-    // The after-battle destination, -1 for none: read by gmReturnFromMode when the party was not
+    // The after-battle destination, -1 for none: read by gmReturnFromEngine when the party was not
     // defeated, before the default scene and entrance.
     Uint16 afterBattleScene;
     // Its entrance; -1 for none.
     Uint16 afterBattleEntrance;
-    // The defeat destination, -1 for none: read by gmReturnFromMode after a defeat.
+    // The defeat destination, -1 for none: read by gmReturnFromEngine after a defeat.
     Uint16 defeatScene;
     // Its entrance; -1 for none.
     Uint16 defeatEntrance;
@@ -1352,7 +1352,7 @@ typedef struct MAIN_ROUTINE_STATE
     // 11), or a Mimic's flag with CONDITION_FLAG_SET, resolved on returning to the field.
     Sint16 pendingDjinni;
     // The last battle's result: the enemies defeated, BATTLE_OUTCOME_FLED or BATTLE_OUTCOME_LOST.
-    Sint16 modeResult;
+    Sint16 engineResult;
     // Reset on entering a new scene group.
     Sint32 encounterSteps;
     // Cleared with the battle's spoils; no code reads it by name.

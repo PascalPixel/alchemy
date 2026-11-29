@@ -755,7 +755,7 @@ typedef enum HEAP_SLOT
     HEAP_SLOT_SETTINGS_MENU             = 20,
     // Mind Read's wave state (MIND_READ_STATE, MindReadStateWork).
     HEAP_SLOT_MIND_READ                 = 22,
-    // A field scene's FIELD_STATE, which scenes read as FIELD_STATE (FieldStateWork); fdModeRun
+    // A field scene's FIELD_STATE, which scenes read as FIELD_STATE (FieldStateWork); fdEngineRun
     // takes it and frees it on the way out.
     HEAP_SLOT_FIELD                     = 27,
     // The palette cycles (PALETTE_CYCLE_STATE).

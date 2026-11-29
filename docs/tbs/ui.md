@@ -64,17 +64,17 @@ Displaying a message takes two steps:
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart LR
-  field(["🏡 Field mode"]) -- "A facing NPC" --> talk(["Scene talk script"])
+  field(["🏡 Field engine"]) -- "A facing NPC" --> talk(["Scene talk script"])
   talk -- "Across counter" --> counter(["Shop / Sanctum / Inn"])
   field -- "A facing nothing, or Select" --> menu(["Field menu (Psynergy / Djinn / Item / Status)"])
   field -- "Start" --> pause(["Pause menu (Save / Sleep / Settings)"])
-  classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
+  classDef engine fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
-  class field mode
+  class field engine
   class talk,counter,menu,pause request
 ```
 
-Opening the field menu does not switch gameplay modes. Instead, `fdModeRun`
+Opening the field menu does not switch gameplay engines. Instead, `fdEngineRun`
 hides field actors, suspends overlay events, and calls the menu as a normal
 blocking C function. Each screen (Psynergy, Djinn, Item, and Status) chains
 nested blocking prompts. Pressing `A` calls deeper, `B` returns up one level,
@@ -87,7 +87,7 @@ One clean boundary separates what runs where:
   Djinn run right inside the menu.
 - **World-affecting actions** such as Move, Frost, and Reveal record the caster
   and ability in `FieldStateWork`, set a field Psynergy request, and unwind the
-  menu so `fdModeRun` casts the spell out on the field.
+  menu so `fdEngineRun` casts the spell out on the field.
 
 ## Shops, sanctums, inns, and saving UI
 

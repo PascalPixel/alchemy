@@ -18,7 +18,7 @@
 #include "shared/actor_create_silhouette.c"
 #include "item_ids.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "scene/magma_rock.h"
 #include "scene/scene.h"
 #include "game/game.h"

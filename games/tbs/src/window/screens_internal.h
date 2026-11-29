@@ -15,7 +15,7 @@
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "battle/stubs.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "field/script.h"
 #include "field/map_grid.h"
 #include "field/particle.h"

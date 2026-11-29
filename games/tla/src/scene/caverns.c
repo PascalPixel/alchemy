@@ -14,7 +14,7 @@
 #include "field/actor_script.h"
 #include "game/game.h"
 #include "macros.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/map_grid.h"
 #include "field/field_psynergy_state.h"
 

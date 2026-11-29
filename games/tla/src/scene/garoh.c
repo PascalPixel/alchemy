@@ -37,7 +37,7 @@ void scGarohSinkFourthPillarOnMetatile(void);
 void scGarohScatterDustRing(Sint32 id);
 #include "field/script_inline.h"
 #include "scene/scene.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "graphics/palette_buffers.h"
 #include "game/game.h"
 #include "field/call.h"

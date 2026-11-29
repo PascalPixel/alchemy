@@ -8,8 +8,8 @@
 // telling how Isaac picked Crossbone Isle clean. The people's tables change at those two points
 // (FLAG_BRIGGS_CAUGHT and FLAG_ALHAFRA_MAST_CLEARED).
 
-#include "field/field_mode.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
 #include "game/game.h"
 #include "macros.h"
 #include "scene/scene.h"

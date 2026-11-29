@@ -24,7 +24,7 @@
 #include "text/msg_ids.h"
 #include "scene/cycle_pictures.h"
 #include "field/actor_script.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 // Set once Piers has come home to his uncle (scLemuriaRoomsPiersVisitsUncle).
 #define FLAG_PIERS_VISITED_UNCLE 0x965

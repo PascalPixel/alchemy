@@ -1,9 +1,9 @@
 // The hideout in the Gondowan Cliffs where four warriors from Kibombo camp round a fire, until
 // Briggs is caught (FLAG_BRIGGS_CAUGHT).
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "field/script_inline.h"
 #include "field/actor_script.h"

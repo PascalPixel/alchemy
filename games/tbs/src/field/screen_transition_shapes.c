@@ -3,7 +3,7 @@
 // that sweeps round from twelve o'clock, over the right half in the first 16 steps and the left
 // half in the next 16.
 
-#include "field_mode_internal.h"
+#include "field_engine_internal.h"
 
 // A run of lines all with the window from left to right; (255, 255) is a window that shows nothing.
 #define SPAN_FILL(lines, left, right) {lines, WIN_RANGE(left, right)}

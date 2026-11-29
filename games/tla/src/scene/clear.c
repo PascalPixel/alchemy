@@ -13,7 +13,7 @@
 #include "game/game.h"
 #include "menu/menu.h"
 #include "field/script_inline.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "scene/title.h"
 #include "window/screens.h"
@@ -22,7 +22,7 @@
 #include "field/call.h"
 #include "macros.h"
 #include "item_ids.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "window/text_font.h"
 #include "shop/shop.h"
 

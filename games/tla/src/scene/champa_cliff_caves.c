@@ -11,7 +11,7 @@
 // brings her into the Trident of Ankohl (scChampaCliffCavesObabaForgesTrident), which Reveal's path
 // across the pit reaches (scChampaCliffCavesRevealPath).
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "item_ids.h"
 #include "field/actor_script.h"
@@ -173,7 +173,7 @@ typedef enum CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID
     ACTOR_SAILOR_WHO_KNOWS_FELIX = ACTOR_SAILORS_WIFE
 } CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID;
 
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "game/game.h"
 #include "edition.h"

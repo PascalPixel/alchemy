@@ -12,7 +12,7 @@
 #include "window/window.h"
 #include "field/field_state.h"
 #include "sound/sound_driver_symbols.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "macros.h"
 #include "field/script_inline.h"

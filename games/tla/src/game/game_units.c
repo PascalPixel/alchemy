@@ -2,7 +2,7 @@
 // Seal up to Isaac's party joining at Contigo. Part of game.c.
 
 #include "macros.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "window/stubs.h"
 #include "window/window.h"
 

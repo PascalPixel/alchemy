@@ -192,7 +192,7 @@ Sint32             syFindEvent(EVENT_FUNC callback);
 Sint32             syVRAMCacheCountFreeBlocks(void);
 
 // The system library's own functions and globals, by the part each belongs to: the tick, random
-// numbers, events, sequences and overlays, sprites, matrices, fades, resources, windows, the debug
+// numbers, events, engines and overlays, sprites, matrices, fades, resources, windows, the debug
 // text and the link cable.
 
 // The tick and the console: waiting, interrupts, sleep, the cartridge's language and its build
@@ -234,16 +234,16 @@ extern Uint8  ResourceExecuteTransferCode[];
 // The size of ResourceExecuteTransferCode.
 extern Uint8  ResourceExecuteTransferSize[];
 
-// The sequences the main routine runs, how the game starts, and the overlays it loads. Sequence ids
-// above the scene table's rows, as The Broken Seal's MODE_ values (where 507 is MODE_NONE, running
-// nothing): the sequences other than the field mode, which gmMainRoutineRun runs in place of a
-// scene.
+// The engines the main routine runs, how the game starts, and the overlays it loads. Engine ids
+// above the scene table's rows, as The Broken Seal's ENGINE_ values (where 507 is ENGINE_NONE,
+// running nothing): the engines other than the field engine, which gmMainRoutineRun runs in place
+// of a scene.
 enum
 {
-    MODE_SUPER_DICE = 507, // Super Lucky Dice (fdSuperLuckyDiceRun); Contigo's dealer leaves for it
-    MODE_SLOTS      = 508, // the slots sequence (fdLuckyWheelsRun)
-    MODE_DICE       = 509, // the dice sequence (fdLuckyDiceRun)
-    MODE_BATTLE     = 510  // a battle; the entrance is the formation
+    ENGINE_SUPER_DICE = 507, // Super Lucky Dice (fdSuperLuckyDiceRun), from Contigo's dealer
+    ENGINE_SLOTS      = 508, // Lucky Wheels (fdLuckyWheelsRun)
+    ENGINE_DICE       = 509, // Lucky Dice (fdLuckyDiceRun)
+    ENGINE_BATTLE     = 510  // a battle; the entrance is the formation
 };
 
 Sint32             btRunStub(Sint32 entrance);

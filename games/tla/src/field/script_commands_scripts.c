@@ -1,5 +1,5 @@
 // The particle scripts of the field commands after the rope and vine pictures, Mind Read's colour
-// cycle and the pad's headings, in the order of The Broken Seal's field_mode_tables.c.
+// cycle and the pad's headings, in the order of The Broken Seal's field_engine_tables.c.
 
 #include "fixed_math.h"
 #include "types.h"

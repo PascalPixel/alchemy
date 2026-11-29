@@ -15,7 +15,7 @@
 // there as heroes, Susa runs out after it to thank it and tells it the legend of the Cloud Brand
 // (scIzumoStopThePartyToThankThem).
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "field/emote.h"
 #include "sounds.h"

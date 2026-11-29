@@ -27,8 +27,8 @@ VBlank callbacks at the front of the descending-priority table lets
 of scanning all 24 slots during VBlank.
 
 As in TBS, `gmMainRoutineRun` clears the event list and bump heaps between
-modes. Only fixed `ewram.s` blocks (`MainRoutineStateWork`, `CharacterUnits`,
-`SnapshotObjects`) and `GameFlags` survive across modes. With `DebugMode`
+engines. Only fixed `ewram.s` blocks (`MainRoutineStateWork`, `CharacterUnits`,
+`SnapshotObjects`) and `GameFlags` survive across engines. With `DebugMode`
 enabled, `gmMainRoutineRun` also exposes four hidden boot shortcuts: Venus
 Lighthouse entrance, post-Title screen, Mt. Aleph summit, and an alternate Title
 entry.
@@ -73,11 +73,12 @@ hardware timeouts.
 
 - **15 fixed-address modules ([`ld_script.ld`](../../ld_script.ld)):** The
   linker splits the main image into 15 modules, adding Super Lucky Dice as its
-  own module. Four of them (`game`, `field_mode`, `menu`, and `shop`) shift base
-  addresses per language edition. Cross-module calls jump through 8-byte stubs
-  in each module's `stubs.s`, with **module 0 (`system/`) as the exception**.
-  Other resident modules call `system/` directly, while only the 114 compressed
-  overlays go through `StubsSystem` (two hops via each overlay's import table).
+  own module. Four of them (`game`, `field_engine`, `menu`, and `shop`) shift
+  base addresses per language edition. Cross-module calls jump through 8-byte
+  stubs in each module's `stubs.s`, with **module 0 (`system/`) as the
+  exception**. Other resident modules call `system/` directly, while only the
+  114 compressed overlays go through `StubsSystem` (two hops via each overlay's
+  import table).
 - **2,048-row resource directory (`resource_directory.s`):** Maps IDs `0..2047`
   (leaving 325 spare trailing rows) to UI and fonts, title art, battle
   backgrounds, minigames, summons, and battle effects. It also indexes the World

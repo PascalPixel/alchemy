@@ -1,6 +1,6 @@
-// Effect tables of the field mode module, in the order of The Broken
+// Effect tables of the field engine module, in the order of The Broken
 
-// Seal's field_mode_tables.c: the pad's headings, Move's hand animations, four effect scripts and
+// Seal's field_engine_tables.c: the pad's headings, Move's hand animations, four effect scripts and
 // the three of FieldEffectDurationScripts, a paused actor's flicker, the arrow's wobble, the
 // metatiles round a whirlwind and Blaze's tints.
 

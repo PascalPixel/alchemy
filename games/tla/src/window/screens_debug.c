@@ -1,7 +1,7 @@
 // The debug destination menu, the flag browser, the Pause menu's choices, and the debug browsers of
 // icons and portraits. Part of screens.c.
 
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 
 // Where the debug destination row's colons and its second column (the entrance number and the area
 // name) start, in pixels; further right in Japanese.

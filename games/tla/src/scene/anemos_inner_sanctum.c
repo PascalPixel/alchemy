@@ -13,9 +13,9 @@
 // of sand. The last room, with its six symbol blocks and the Dullahan, is
 // anemos_inner_sanctum_dullahan.c.
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "macros.h"
 #include "game/game.h"
 #include "field/call.h"

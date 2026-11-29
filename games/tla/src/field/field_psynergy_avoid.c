@@ -139,7 +139,8 @@ void fdEffectUpdateAvoidCaster(ACTOR *caster)
 // "Sacred Feather's ...").
 //
 // Clears MainRoutineStateWork.avoidDistance. Reached through fdPsynergyRunExtraHandler when the
-// Psynergy request the leader's walking raises as Avoid runs out (field_mode_walking.c) is handled.
+// Psynergy request the leader's walking raises as Avoid runs out (field_engine_walking.c) is
+// handled.
 void fdPsynergyShowAvoidWoreOff(void)
 {
     MainRoutineStateWork.avoidDistance = 0;

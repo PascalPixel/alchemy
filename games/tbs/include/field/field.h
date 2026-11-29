@@ -143,7 +143,7 @@ extern const Sint32 WorldMapFootprintActions[6];
 // same heading.
 extern const Sint16 WorldMapKeyHeadings[16];
 
-// The field effects' scripts and tables (field_mode_tables.c, actor_scripts.c,
+// The field effects' scripts and tables (field_engine_tables.c, actor_scripts.c,
 // field_effect_tables.c and graphics/field_effects/field_effects.list.tsv).
 extern const Uint16 InputDpadAngles[];
 extern const Sint8  HaltFlickerColorModes[];

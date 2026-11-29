@@ -15,7 +15,7 @@
 #include "field/call.h"
 #include "field/metatile_target.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
 #include "scene/scene.h"

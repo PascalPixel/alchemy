@@ -11,7 +11,7 @@
 // (scAirsRockInsideReadRevealTablet), and a Psynergy Stone in another room restores the party's PP
 // (scAirsRockInsideCheckPsynergyStone).
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "macros.h"
 #include "field/actor_script.h"

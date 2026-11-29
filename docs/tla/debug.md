@@ -15,8 +15,8 @@ DebugMode = 0;
 
 No normal gameplay path ever sets `DebugMode` to a non-zero value; only an
 unreachable sprite viewer writes to it. When `DebugMode` is non-zero in memory,
-the retail engine activates Camelot's developer hooks across field mode, battle
-mode, the main routine, and the sound driver:
+the retail cartridge activates Camelot's developer hooks across the field
+engine, the battle engine, the main routine, and the sound driver:
 
 - **325-scene selector (`Start + B` on the field):** Lists all 325 scenes by
   internal code (`DELY00`, `WORLD`, `SHOPTEST`, `YAMTEST2`) and entrance ID

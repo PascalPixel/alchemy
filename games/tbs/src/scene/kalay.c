@@ -39,8 +39,8 @@
 // waterfall. Five chests hold Spirit Gloves, a Sleep Bomb, a Lucky Medal, 200 coins and a Potion.
 // Once the tunnel is open a man waits here, thinking `The things beyond these doors belong to you
 // all.` In the narrow corridors, raised ground in front of Isaac hides his legs, and in the halls
-// it lets go of him (the ground mask, field/field_mode_ground_mask.c). Stairs lead up into Hammet's
-// palace, and a way up into the town under the statue.
+// it lets go of him (the ground mask, field/field_engine_ground_mask.c). Stairs lead up into
+// Hammet's palace, and a way up into the town under the statue.
 //
 // Every scene sets FLAG_KALAY_REACHED on entry.
 //

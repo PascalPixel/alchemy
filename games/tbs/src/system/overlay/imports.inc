@@ -195,7 +195,7 @@
 	stub gmPartyInventoryCountFreeSlots
 	stub gmInventorySnapshotSave
 	stub gmInventorySnapshotRestore
-@ Field mode module (field/mode_stubs.s)
+@ Field engine module (field/engine_stubs.s)
 	stub fdScriptWait
 	stub fdScriptStart
 	stub fdScriptEnd

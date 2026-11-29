@@ -31,7 +31,7 @@
 #include "game/character.h"
 #include "fixed_math.h"
 #include "field/field_script.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/character_ids.h"
 #include "game/stubs.h"
 #include "menu/stubs.h"

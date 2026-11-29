@@ -53,7 +53,7 @@ To read the game in execution order from power-on, start at `syInit` in
 | ------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`system/`](system/README.md)               | [Engine & Runtime](../../../docs/tla/engine.md)    | Boot, caller-stack `sySynch()`, 24-slot swapped-pass events, `RamHeapSlots`, `system_flags.c`, OAM and VRAM, matrices, overlays, 12 KB flash saving, link cable, 2,048-row resource directory, 528-sample-per-frame IWRAM mixer |
 | [`game/`](game/README.md)                   | [RPG Data & Rules](../../../docs/tla/rpg-data.md)  | `gmMainRoutineRun`, expanded RPG data tables (516 items, 734 abilities, 380 enemies, 244 classes, 72 named Djinn, 29 summons), `UNIT` recalculation, 8-member party, rare counters, shared combat math                          |
-| [`field/`](field/README.md)                 | [World, Scenes & Maps](../../../docs/tla/world.md) | `fdModeRun` (step and push before battle), carrier-rider physics, movement-mode scripts, 12 new field Psynergies, World Map and Lemurian Ship, encounters, Lucky Dice, Lucky Wheels, and Super Lucky Dice                       |
+| [`field/`](field/README.md)                 | [World, Scenes & Maps](../../../docs/tla/world.md) | `fdEngineRun` (step and push before battle), carrier-rider physics, movement-mode scripts, 12 new field Psynergies, World Map and Lemurian Ship, encounters, Lucky Dice, Lucky Wheels, and Super Lucky Dice                     |
 | [`scene/`](scene/README.md)                 | [World, Scenes & Maps](../../../docs/tla/world.md) | 109 gameplay scene overlays (`entry.s` 7-stub table adding `scPrepareMap`), cues, `EXIT_FLAG_NONE` exits, cutscenes, Clear Data transfer, Battle Arena                                                                          |
 | [`map/`](map/README.md)                     | [World, Scenes & Maps](../../../docs/tla/world.md) | 301 `.tsv` metatile map folders (4 grids per map), height shapes, anchor points, tileset animations, blends                                                                                                                     |
 | [`battle/`](battle/README.md)               | [Battle & Effects](../../../docs/tla/battle.md)    | `btRun`, 660 formations, 8-member Switch and reserve swap-in, two-phase and multi-action enemy AI, action building, staging, and resolution, playback queue, zoomed backgrounds, spoils, per-action link battles                |
@@ -69,7 +69,7 @@ To read the game in execution order from power-on, start at `syInit` in
 
 - **15 resident modules (`ld_script.ld`):** Always-mapped Thumb code spans the
   16 MB ROM, adding Super Lucky Dice as its own module. Four modules (`game`,
-  `field_mode`, `menu`, and `shop`) shift base addresses slightly per language
+  `field_engine`, `menu`, and `shop`) shift base addresses slightly per language
   edition. Cross-module calls jump through 8-byte `*Stub` thunks (`stubs.s`),
   except module 0 (`system/`), which other resident modules call directly.
 - **Objects and parts:** Large translation units (`battle/battle.c`,

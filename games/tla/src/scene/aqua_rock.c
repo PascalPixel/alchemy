@@ -6,7 +6,7 @@
 // (aqua_rock_inside.c).
 
 #include "shared/actor_set_sprite_priority.c"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/actor_script.h"
 #include "scene/dust.h"
 

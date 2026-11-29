@@ -3,8 +3,8 @@
 // Psynergy to set as a shortcut. Part of window.c.
 
 #include "item_ids.h"
-#include "field/mode_stubs.h"
-#include "field/field_mode.h"
+#include "field/engine_stubs.h"
+#include "field/field_engine.h"
 
 // The sound test's rows (SND_TEST_VALUES.values), and how many sound presets its last row steps
 // through.

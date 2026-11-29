@@ -16,14 +16,14 @@
 // will tell Kushinada they slew it (scGaiaRockSusaAsksAboutTheSerpent).
 
 #include "scene/gaia_rock.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 // Set once Susa has said he only needs rest ("I'm not dying... I'm just so tired...").
 #define FLAG_SUSA_RESTED 0xa61
 #include "edition.h"
 #include "field/script_inline.h"
 #include "field/call.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/hanging_vine.h"
 #include "field/map_grid.h"
 #include "field/actor_script.h"

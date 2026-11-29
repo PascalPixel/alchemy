@@ -43,7 +43,7 @@ extern Sint16         TitleVramBlock;
 static void           scTitleRevealScreen(Sint32 unused);
 static void           scTitleLoadBackground(void);
 
-// The scene tables fdModeRun reads; the title has no exits, actors or cues.
+// The scene tables fdEngineRun reads; the title has no exits, actors or cues.
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return ScreenEntrances;

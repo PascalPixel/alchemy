@@ -15,7 +15,7 @@
 
 #include "item_ids.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "scene/scene.h"
 #include "game/game.h"
 #include "field/field_script.h"

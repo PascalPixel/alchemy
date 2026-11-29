@@ -13,7 +13,7 @@
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "field/field_effect.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "game/game.h"
 

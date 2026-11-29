@@ -4,7 +4,7 @@
 #include "field/world_map_encounter_rules.h"
 #include "djinn_ids.h"
 #include "field/field.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 // The World Map's encounter zones (WORLD_MAP_ENCOUNTER_RULE): {encounter region, battle environment
 // (-1 for any), flag (-1, or a flag that turns the rule off once set), zone}, ended by region -1.

@@ -13,7 +13,7 @@
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "battle/stubs.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "field/script.h"
 #include "field/particle.h"
 #include "game/stubs.h"

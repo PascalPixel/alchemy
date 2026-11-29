@@ -19,7 +19,7 @@
 #include "edition.h"
 #include "field/actor_script.h"
 #include "field/call.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "graphics/glyph.h"
 #include "scene/scene.h"

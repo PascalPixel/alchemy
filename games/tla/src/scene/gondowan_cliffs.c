@@ -11,7 +11,7 @@
 // turn Felix back. Late in the game, Grind breaks the boulder in the river channel so the ship can
 // sail on south to the western sea.
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
 #include "game/game.h"

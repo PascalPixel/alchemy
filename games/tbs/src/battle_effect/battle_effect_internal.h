@@ -29,7 +29,7 @@
 #include "field/script.h"
 #include "field/script_commands.h"
 #include "field/field.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/map_grid.h"
 #include "field/particle.h"
 #include "field/sprite.h"

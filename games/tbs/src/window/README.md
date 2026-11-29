@@ -6,7 +6,7 @@ shared battle or debug screen in Golden Sun: The Broken Seal.
 At its core is the window engine in `mnWindowSystemUpdate`, paired with a
 Huffman message decoder and a proportional text typer. It also builds the Pause
 and Save screens, character name entry, shared battle command menus, and the
-debug overlays used across game modes.
+debug overlays used across the game's engines.
 
 Whenever a villager's portrait slides up beside a zooming border and text types
 out letter by letter, this code does the work without stalling the game loop.

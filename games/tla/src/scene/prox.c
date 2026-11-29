@@ -20,7 +20,7 @@
 #include "../field/field_effect_move.c"
 #include "field/script_inline.h"
 #include "scene/script_check_spheres_overlap.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "edition.h"
 #include "game/game.h"
 #include "field/call.h"

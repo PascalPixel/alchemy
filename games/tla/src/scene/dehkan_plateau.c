@@ -18,7 +18,7 @@
 #include "macros.h"
 #include "item_ids.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "scene/dehkan_plateau.h"
 #include "scene/scene.h"
 #include "scene/tundaria_tower.h"

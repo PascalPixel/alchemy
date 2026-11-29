@@ -2275,7 +2275,7 @@ static void scMercuryLighthouseInspectHealingFountain(void)
         mnFieldMessageShow(MSGNO(MsgMercuryLighthouseFountainFlowsWithWater), 1);
     if (gmPartyInventoryFindMember(ITEM_EMPTY_BOTTLE) != -1)
     {
-        // The field mode handles this menu request after the inspection ends.
+        // The field engine handles this menu request after the inspection ends.
         FieldStateWork->fieldMenu = 1;
     }
     fdScriptEnd();

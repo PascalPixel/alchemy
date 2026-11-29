@@ -7,14 +7,14 @@
 // corner a Nut. Once the party has Force, the log standing beside the cave mouth near Sunshine's
 // house can be tipped into the gap below it, and Cyclone on the weed patch in the north-west corner
 // opens a hole down into the cave that leads to the Masamune's chest.
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "macros.h"
 #include "edition.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
 #include "field/field.h"
 #include "field/field_sprite.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "game/game.h"
 #include "scene/scene.h"
 #include "window/window.h"

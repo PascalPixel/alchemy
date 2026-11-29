@@ -10,7 +10,7 @@
 #include "text/msg_ids.h"
 #include "battle/battle_unit.h"
 #include "game/character_ids.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "window/screens.h"
 #include "window/window.h"
 #include "field/field_psynergy_state.h"

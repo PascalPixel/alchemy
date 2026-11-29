@@ -41,11 +41,11 @@
 #define FLAG_DOG_JUST_TRADED                      FLAG_SCENE_TEMP_16
 #define FLAG_AT_SECRET_SPOT                       FLAG_SCENE_TEMP_17
 #define FLAG_REVEAL_SHOWN                         FLAG_SCENE_TEMP_18
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "macros.h"
 #include "field/script_inline.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/call.h"
 #include "edition.h"
 #include "graphics/palette_cycles.h"

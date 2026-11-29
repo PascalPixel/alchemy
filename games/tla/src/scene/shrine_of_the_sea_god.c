@@ -15,7 +15,7 @@
 #include "field/actor_script.h"
 #include "field/call.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "scene/ground_effects.h"
 #include "scene/scene.h"
@@ -2480,7 +2480,7 @@ Sint32 scPrepareMap(void)
 {
     if (syGameFlagGet(FLAG_FIGHTING_BREATH))
     {
-        if (MainRoutineStateWork.modeResult == 1)
+        if (MainRoutineStateWork.engineResult == 1)
         {
             if (syGameFlagGet(FLAG_BREATH_TRAPPED_EAST))
                 fdActorSetPosAndFacing(ACTOR_BREATH, toFIXED(360), toFIXED(216), FACING_EAST);

@@ -10,7 +10,7 @@
 // at the inn and is told the stay is on the house (scGarohRoomsWakeAtInn); from then on it is day
 // (FLAG_GAROH_SECRET_SHARED) and everyone talks openly.
 
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/field.h"
 #include "game/game.h"
 #include "field/script_inline.h"

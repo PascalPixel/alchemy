@@ -39,27 +39,27 @@
 
 #if LANGUAGE == LANGUAGE_JAPANESE
 #define GAME_BANK_START             0x080a8000
-#define FIELD_MODE_BANK_START       0x080c8000
+#define FIELD_ENGINE_BANK_START       0x080c8000
 #define MENU_BANK_START             0x080f8000
 #define SHOP_BANK_START             0x08108000
 #elif LANGUAGE == LANGUAGE_GERMAN
 #define GAME_BANK_START             0x080ba000
-#define FIELD_MODE_BANK_START       0x080d5000
+#define FIELD_ENGINE_BANK_START       0x080d5000
 #define MENU_BANK_START             0x08102000
 #define SHOP_BANK_START             0x08110000
 #elif LANGUAGE == LANGUAGE_SPANISH
 #define GAME_BANK_START             0x080b6000
-#define FIELD_MODE_BANK_START       0x080d1000
+#define FIELD_ENGINE_BANK_START       0x080d1000
 #define MENU_BANK_START             0x080fe000
 #define SHOP_BANK_START             0x0810c000
 #elif LANGUAGE == LANGUAGE_FRENCH
 #define GAME_BANK_START             0x080b2000
-#define FIELD_MODE_BANK_START       0x080cd000
+#define FIELD_ENGINE_BANK_START       0x080cd000
 #define MENU_BANK_START             0x080fa000
 #define SHOP_BANK_START             0x08108000
 #else
 #define GAME_BANK_START             0x080ad000
-#define FIELD_MODE_BANK_START       0x080c8000
+#define FIELD_ENGINE_BANK_START       0x080c8000
 #define MENU_BANK_START             0x080f8000
 #define SHOP_BANK_START             0x08108000
 #endif
@@ -215,13 +215,13 @@ SECTIONS
         "*/games/tla/src/game/stubs.o"(.text)
         "*/games/tla/src/game/game.o"(.text)
         "*/games/tla/src/game/game.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + FIELD_MODE_BANK_START);
-        "*/games/tla/src/field/mode_stubs.o"(.text)
+        . = ABSOLUTE(ROM_SHIFT + FIELD_ENGINE_BANK_START);
+        "*/games/tla/src/field/engine_stubs.o"(.text)
         "*/games/tla/src/field/advance_with_gravity.o"(.text)
-        "*/games/tla/src/field/field_mode_sprite_color_tables.o"(.rodata)
-        "*/games/tla/src/field/picture_decode.o"(.text.field_mode .data.field_mode)
+        "*/games/tla/src/field/field_engine_sprite_color_tables.o"(.rodata)
+        "*/games/tla/src/field/picture_decode.o"(.text.field_engine .data.field_engine)
         "*/games/tla/src/game/main_routine.o"(.text)
-        "*/games/tla/src/field/field_mode.o"(.text)
+        "*/games/tla/src/field/field_engine.o"(.text)
         "*/games/tla/src/field/actor_step_angle.o"(.text)
         "*/games/tla/src/field/script_commands.o"(.text)
         "*/games/tla/src/field/field_effect_move.o"(.text)
@@ -239,7 +239,7 @@ SECTIONS
         "*/games/tla/src/field/battle_background_rules.o"(.rodata)
         "*/games/tla/src/field/battle_music.o"(.rodata)
         "*/games/tla/src/graphics/palette_editor/swatch.list.o"(.rodata)
-        "*/games/tla/src/field/field_mode_tables.o"(.rodata)
+        "*/games/tla/src/field/field_engine_tables.o"(.rodata)
         "*/games/tla/src/field/psynergy_reach.o"(.rodata)
         "*/games/tla/src/field/field_effect_scripts.o"(.rodata)
         "*/games/tla/src/field/field_effect_scripts.o"(.data)

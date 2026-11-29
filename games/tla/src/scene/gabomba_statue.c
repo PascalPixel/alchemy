@@ -216,7 +216,7 @@ enum
 
 #include "graphics/palette_buffers.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "scene/gabomba_statue.h"
 #include "scene/scene.h"
 #include "game/game.h"

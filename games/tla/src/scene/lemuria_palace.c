@@ -8,7 +8,7 @@
 // This unit declares its own form of fdScriptEnd, below.
 #define OWN_fdScriptEnd
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/field_state.h"
 #include "field/field.h"
 #include "game/game.h"

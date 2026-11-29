@@ -1,15 +1,17 @@
 // Hail and Ground. Part of battle_effect.c.
 
-#define HAIL_CHIPS          64                        // ice chips in PARTICLES
+// Hail's and Ground's lengths in ticks.
+#define HAIL_TICKS          64
+#define GROUND_TICKS        96
 
-#define GROUND_TICKS        96                        // ticks of Ground
-#define HAIL_TICKS          64                        // ticks of Hail
-
-#define HAIL_CHIP_PICTURES  PICTURE_BYTES(WATER_WAVE) // the ice chips, after the wave
+#define HAIL_CHIPS          64 // ice chips in PARTICLES
+// Where Hail's ice chips and its small Mercury Djinni begin in its sheet, in bytes: the chips after
+// the wave.
+#define HAIL_CHIP_PICTURES  PICTURE_BYTES(WATER_WAVE)
+#define HAIL_DJINNI_PICTURE 26048
 // PortalSheet's portal.
 #define PORTAL_WIDTH        24
 #define PORTAL_HEIGHT       48
-#define HAIL_DJINNI_PICTURE 26048 // the small Mercury Djinni
 
 // After a Mercury Djinni enters, ice chips burst out of the first target and waves of water rise
 // along the bottom of the screen.
@@ -25,7 +27,7 @@ void btEffectRunHail(BATTLE_EFFECT_PARM *args)
     BLITTER_PAIR         draw;
     PARTICLE            *chip;
     Sint32               i;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               rise;
 
     state       = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
@@ -56,13 +58,14 @@ void btEffectRunHail(BATTLE_EFFECT_PARM *args)
         PARTICLES[i].variant   = (syRandom() & 0xf) + 32;
     }
 
-    for (frame = 0; frame != HAIL_TICKS; frame++)
+    for (tick = 0; tick != HAIL_TICKS; tick++)
     {
-        if (frame > 47)
-            REG_BLDALPHA = EFFECT_BLEND_CANVAS(64 - frame);
+        // Fade out over the last 16 ticks.
+        if (tick > 47)
+            REG_BLDALPHA = EFFECT_BLEND_CANVAS(64 - tick);
         // The chips and the Djinni load on tick 1, so on tick 0 the prelude draws whatever the
         // sprite sheet holds.
-        if (frame == 1)
+        if (tick == 1)
         {
             btResourceLoadAndDecompress(
                 RESOURCE_ICE_CHIP_SHEET, state->sheet + HAIL_CHIP_PICTURES, 1, 1);
@@ -77,20 +80,20 @@ void btEffectRunHail(BATTLE_EFFECT_PARM *args)
             Sint32 x;
             Sint32 y;
 
-            orbit = frame * (TRIG_TURN / 32);
+            orbit = tick * (TRIG_TURN / 32);
             x     = FIXEDtoINT(-sySin(orbit) * 4) + screenX / 2 - 10;
             y     = FIXEDtoINT(syCos(orbit) * 2) + screenY - 22;
             // DEAD: tick never passes 69, the loop ending at tick 63; the ROM keeps the compare and
             // the rise.
-            if (frame > 69)
-                y = (y - frame * 2) + 138;
+            if (tick > 69)
+                y = (y - tick * 2) + 138;
             draw[1](canvas,
                     state->sheet + HAIL_DJINNI_PICTURE,
                     x,
                     y,
                     SMALL_DJINNI_WIDTH,
                     SMALL_DJINNI_HEIGHT);
-            if (frame <= 3)
+            if (tick <= 3)
                 draw[1](canvas,
                         state->sheet + HAIL_DJINNI_PICTURE,
                         x,
@@ -103,7 +106,7 @@ void btEffectRunHail(BATTLE_EFFECT_PARM *args)
         for (i = 0; i != HAIL_CHIPS; i++)
         {
             chip = &PARTICLES[i];
-            if (frame >= i / 4 + 4)
+            if (tick >= i / 4 + 4)
             {
                 Sint32 picture;
                 Sint32 width;
@@ -132,16 +135,16 @@ void btEffectRunHail(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        if (frame == 8)
+        if (tick == 8)
         {
-            state->shakeFrame = frame;
+            state->shakeFrame = tick;
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
             btMotionApplyKnockbackStub(state->args->targets[0], KNOCKBACK_LAUNCH);
         }
 
         // Waves rise along the bottom, drifting away from the user.
-        rise = frame * 4;
+        rise = tick * 4;
         if (rise > WATER_WAVE_HEIGHT)
             rise = WATER_WAVE_HEIGHT;
         if (state->args->side == EFFECT_SIDE_ENEMIES)
@@ -149,7 +152,7 @@ void btEffectRunHail(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != 5; i++)
                 draw[0](canvas,
                         state->sheet,
-                        (i << 5) - (frame / 4 & 31),
+                        (i << 5) - (tick / 4 & 31),
                         120 - rise,
                         WATER_WAVE_WIDTH,
                         WATER_WAVE_HEIGHT);
@@ -159,7 +162,7 @@ void btEffectRunHail(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != 5; i++)
                 draw[0](canvas,
                         state->sheet,
-                        ((i << 5) + (frame / 4 & 31)) - WATER_WAVE_WIDTH,
+                        ((i << 5) + (tick / 4 & 31)) - WATER_WAVE_WIDTH,
                         120 - rise,
                         WATER_WAVE_WIDTH,
                         WATER_WAVE_HEIGHT);
@@ -192,7 +195,7 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
     BATTLE_EFFECT_STATE *state;
     void                *canvas;
     Sint32               i;
-    Sint32               frame;
+    Sint32               tick;
     BLITTER_PAIR         draw;
     BATTLE_CAMERA       *camera;
     ACTOR               *target;
@@ -237,19 +240,19 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
             portal->velocityX = -portal->velocityX;
         portal->variant = 1;
     }
-    for (frame = 0; frame != GROUND_TICKS; frame++)
+    for (tick = 0; tick != GROUND_TICKS; tick++)
     {
-        if (frame > 16)
+        if (tick > 16)
             btEffectStepPaletteToResource(RESOURCE_PORTAL_SHEET);
         // The Djinni circles above the user, then rises away.
         if (state->args->prelude == 1)
         {
-            Sint32 angle = frame * (TRIG_TURN / 32);
+            Sint32 angle = tick * (TRIG_TURN / 32);
             Sint32 x     = FIXEDtoINT(-sySin(angle) * 4) + screenX / 2 - 10;
             Sint32 y     = FIXEDtoINT(syCos(angle) * 2) + screenY - 22;
 
-            if (frame > 16)
-                y = y - frame * 2 + 32;
+            if (tick > 16)
+                y = y - tick * 2 + 32;
             if (state->args->side == EFFECT_SIDE_PARTY)
                 EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                     EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
@@ -257,7 +260,7 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
             else
                 EFFECT_LOAD_BLITTER(
                     HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
-            if (frame <= 3)
+            if (tick <= 3)
                 EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED)(canvas,
                                                           state->sheet + GROUND_DJINNI_PICTURE,
                                                           x,
@@ -274,7 +277,7 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
         }
         // Crackles flicker round each portal. DEAD: the crackles of the two portals never drawn are
         // rolled too; the ROM keeps the rolls.
-        if ((frame & 1) == 0)
+        if ((tick & 1) == 0)
         {
             for (i = 0; i != GROUND_CRACKLES; i++)
             {
@@ -291,7 +294,7 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
 
             if (portal->variant == 1)
             {
-                if (frame > i * 2)
+                if (tick > i * 2)
                 {
                     Sint32 x;
                     Sint32 y;
@@ -301,7 +304,7 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
                     x       = pos.x - PORTAL_WIDTH / 2;
                     y       = pos.y - PORTAL_HEIGHT / 2;
                     draw[0](canvas, state->sheet, x, y, PORTAL_WIDTH, PORTAL_HEIGHT);
-                    if ((frame & 3) <= 1)
+                    if ((tick & 3) <= 1)
                         draw[0](canvas,
                                 state->sheet + GroundPortalPictures[1],
                                 x + GroundPortalX[1],
@@ -348,12 +351,12 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
                     portal->z += portal->velocityZ;
                 }
                 // The portal homes in on the target and strikes it.
-                if (frame > i * 2 + 16)
+                if (tick > i * 2 + 16)
                 {
                     portal->velocityX += (target->x.fixed - portal->x) >> 8;
                     portal->velocityY += (toFIXED(20) - portal->y) >> 8;
                     portal->velocityZ += (target->z.fixed - portal->z) >> 8;
-                    if (frame < i * 2 + 85)
+                    if (tick < i * 2 + 85)
                     {
                         SET_VELOCITY(portal,
                                      portal->velocityX * 60 / DAMPING_SCALE,
@@ -376,8 +379,9 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
 
-// Shakes the battle view by up to rangeX and rangeY pixels while the effect's shakeFrame last, then
-// puts it back where it was.
+// Shakes the battle view by up to rangeX and rangeY pixels while the effect's shakeFrame ticks
+// last, then puts it back where it was. Both offsets are centred on half of rangeY, so where rangeX
+// is the smaller the view shakes to one side only.
 void btCameraShake(Sint32 rangeX, Uint32 rangeY)
 {
     BATTLE_EFFECT_STATE *state = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);

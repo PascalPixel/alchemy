@@ -12,7 +12,8 @@
 
 // clang-format off
 
-// The battle background by scene (fdBattleBackgroundSelectForMap): a scene takes the last backdrop listed before it, and one not listed the last backdrop of all; 0 ends the table.
+// The battle background by scene (fdBattleBackgroundSelectForMap): a scene takes the last backdrop
+// listed before it, and one not listed the last backdrop of all; 0 ends the table.
 const Sint32 SceneBattleBackgroundRules[] = {
     BATTLE_BACKGROUND(RESOURCE_DENSE_FOREST_BACKDROP),
         SCENE_VENUS_LIGHTHOUSE_ENTRANCE,
@@ -247,9 +248,9 @@ const Sint32 SceneBattleBackgroundRules[] = {
     0,
 };
 
-// The battle music of the story's and the hidden bosses' battles
-
-// (fdEncounterSelectBattleMusic): a battle takes the music listed last before its key. The search stops at the key or at the end (0), so a battle not listed takes the last music, 0, and the function chooses its own.
+// The battle music of the story's and the hidden bosses' battles (fdEncounterSelectBattleMusic): a
+// battle takes the music listed last before its key. The search stops at the key or at the end
+// (0), so a battle not listed takes the last music, 0, and the function chooses its own.
 const Sint16 EncounterBattleMusic[] = {
     ENCOUNTER_BATTLE_MUSIC(MUS_BATTLE_WITH_DULLAHAN),
     ENCOUNTER_KEY(ENCOUNTER_ZONE_HIDDEN_BOSSES, HIDDEN_BOSS_ANEMOS),
@@ -262,7 +263,7 @@ const Sint16 EncounterBattleMusic[] = {
     ENCOUNTER_BATTLE_MUSIC(MUS_BATTLE_THE_BROKEN_SEAL),
     ENCOUNTER_KEY(ENCOUNTER_ZONE_SCRIPTED, 3), // the World Map's bandits
     ENCOUNTER_BATTLE_MUSIC(MUS_TRIAL_ROAD),
-    // the Shaman Village Cave's gladiators
+    // The Shaman Village Cave's gladiators.
     ENCOUNTER_KEY(ENCOUNTER_ZONE_SCRIPTED, 2),
     ENCOUNTER_BATTLE_MUSIC(MUS_BATTLE_WITH_DOOM_DRAGON),
     ENCOUNTER_KEY(ENCOUNTER_ZONE_SCRIPTED, 1), // the Doom Dragon
@@ -274,12 +275,12 @@ const Sint16 EncounterBattleMusic[] = {
     ENCOUNTER_KEY(ENCOUNTER_ZONE_MOAPA, 6),
     ENCOUNTER_KEY(ENCOUNTER_ZONE_MOAPA, 7),
     ENCOUNTER_BATTLE_MUSIC(MUS_KARST_AND_AGATIO),
-    // Agatio and Karst against Isaac
+    // Agatio and Karst against Isaac.
     ENCOUNTER_KEY(ENCOUNTER_ZONE_SCRIPTED, 4),
     ENCOUNTER_BATTLE_MUSIC(MUS_AQUA_HYDRA),
-    // the Chestbeaters in the Kandorean Temple
+    // The Chestbeaters in the Kandorean Temple.
     ENCOUNTER_KEY(ENCOUNTER_ZONE_SCRIPTED_EARLY_STORY, 4),
-    // the King Scorpion
+    // The King Scorpion.
     ENCOUNTER_KEY(ENCOUNTER_ZONE_SCRIPTED_YAMPI_DESERT_ALHAFRA, 0),
     ENCOUNTER_KEY(ENCOUNTER_ZONE_AQUA_JELLIES, 1), // the Aqua Hydra
     // The Serpent (slots 0 to 4), Avimander and Poseidon.

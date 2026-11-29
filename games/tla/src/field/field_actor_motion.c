@@ -3,7 +3,7 @@
 
 #include "field/resource_slot.h"
 
-// Returns 1 when the actor has no movement target: none of its target coordinates set, or for an
+// TRUE when the actor has no movement target: none of its target coordinates set, or for an
 // actor moved by the ground (any motion flag) neither its target x nor z.
 Bool fdActorIsTargetUnset(ACTOR *actor)
 {
@@ -50,7 +50,7 @@ extern const Sint32            ActorScriptCycleTable[];
 #define FLOAT_HIGH_DIVISOR 16
 
 // A whole-pixel distance squared.
-static __inline__ Sint32 fdObjectSquare(Sint32 value)
+static __inline__ Sint32 fdSquare(Sint32 value)
 {
     return value * value;
 }
@@ -59,8 +59,8 @@ static __inline__ Sint32 fdObjectSquare(Sint32 value)
 // following the ground, floating, and solid actors that refuse to overlap.
 void fdActorUpdateAllOnField(void)
 {
-    ACTOR *object;
-    Sint32 objectsRemaining;
+    ACTOR *actor;
+    Sint32 actorsLeft;
     Sint32 x;
     FIXED  y;
     Sint32 z;
@@ -80,33 +80,33 @@ void fdActorUpdateAllOnField(void)
     Sint32 maximumChange;
     Sint32 standing;
 
-    object = RamHeapSlots->actors;
-    for (objectsRemaining = ACTOR_COUNT - 1; objectsRemaining >= 0; objectsRemaining--, object++)
+    actor = RamHeapSlots->actors;
+    for (actorsLeft = ACTOR_COUNT - 1; actorsLeft >= 0; actorsLeft--, actor++)
     {
         const Sint32 *script;
 
         arrivedAtTarget = 0;
-        script          = object->script;
+        script          = actor->script;
         if (script == NULL)
             continue;
-        if (object->update != NULL)
+        if (actor->update != NULL)
         {
-            ((OBJECT_UPDATE)object->update)((union FIELD_OBJECT *)object);
-            script = object->script;
+            ((OBJECT_UPDATE)actor->update)((union FIELD_OBJECT *)actor);
+            script = actor->script;
         }
         if (script == NULL)
             continue;
-        if (object->paused != 0)
+        if (actor->paused != 0)
         {
-            object->stepX = arrivedAtTarget;
-            object->stepY = arrivedAtTarget;
-            object->stepZ = arrivedAtTarget;
+            actor->stepX = arrivedAtTarget;
+            actor->stepY = arrivedAtTarget;
+            actor->stepZ = arrivedAtTarget;
             continue;
         }
 
-        if (object->wait != 0)
+        if (actor->wait != 0)
         {
-            object->wait--;
+            actor->wait--;
         }
         else
         {
@@ -114,155 +114,155 @@ void fdActorUpdateAllOnField(void)
             {
                 Uint32 command;
 
-                // The local steps to the command's word; the next pass takes the script afresh.
-                script  += object->scriptCursor;
+                // Run commands until one says to wait for the next tick.
+                script  += actor->scriptCursor;
                 command  = *script;
 
                 if (command <= SCRIPT_COMMAND_MAX)
                 {
-                    if (ActorScriptCommandTable[command](object) == 0)
+                    if (ActorScriptCommandTable[command](actor) == 0)
                         break;
                 }
                 else
                 {
-                    object->scriptCursor++;
+                    actor->scriptCursor++;
                 }
-                script = object->script;
+                script = actor->script;
             }
-            if (object->script == NULL)
+            if (actor->script == NULL)
                 continue;
         }
 
-        x = object->x.fixed;
-        y = object->y.fixed;
-        z = object->z.fixed;
-        if (object->frozen == 0)
+        x = actor->x.fixed;
+        y = actor->y.fixed;
+        z = actor->z.fixed;
+        if (actor->frozen == 0)
         {
-            if (object->motionFlags == 0)
+            if (actor->motionFlags == 0)
             {
-                if (object->targetX != ACTOR_NO_TARGET)
+                if (actor->targetX != ACTOR_NO_TARGET)
                 {
-                    dx = (object->targetX - x) / toFIXED(1);
-                    dy = (object->targetY - y) / toFIXED(1);
-                    dz = (object->targetZ - z) / toFIXED(1);
-                    distance =
-                        sySquartIWRAM(fdObjectSquare(dx) + fdObjectSquare(dy) + fdObjectSquare(dz));
+                    dx       = (actor->targetX - x) / toFIXED(1);
+                    dy       = (actor->targetY - y) / toFIXED(1);
+                    dz       = (actor->targetZ - z) / toFIXED(1);
+                    distance = sySquartIWRAM(fdSquare(dx) + fdSquare(dy) + fdSquare(dz));
                     if (distance == 0)
                     {
-                        x = object->targetX;
-                        y = object->targetY;
-                        z = object->targetZ;
+                        x = actor->targetX;
+                        y = actor->targetY;
+                        z = actor->targetZ;
                     }
                     else
                     {
-                        ratio              = syDivFX(toFIXED(distance), object->acceleration);
-                        object->velocityX += dx * ratio;
-                        object->velocityY += dy * ratio;
-                        object->velocityZ += dz * ratio;
-                        velocityX          = object->velocityX;
-                        velocityY          = object->velocityY;
-                        velocityZ          = object->velocityZ;
+                        ratio             = syDivFX(toFIXED(distance), actor->acceleration);
+                        actor->velocityX += dx * ratio;
+                        actor->velocityY += dy * ratio;
+                        actor->velocityZ += dz * ratio;
+                        velocityX         = actor->velocityX;
+                        velocityY         = actor->velocityY;
+                        velocityZ         = actor->velocityZ;
                         speed =
                             sySquartFX(syMulFX(velocityX, velocityX) + syMulFX(velocityY, velocityY)
                                        + syMulFX(velocityZ, velocityZ));
-                        if (speed > object->speedLimit)
+                        if (speed > actor->speedLimit)
                         {
-                            ratio             = syDivFX(speed, object->speedLimit);
-                            object->velocityX = syMulFX(velocityX, ratio);
-                            object->velocityY = syMulFX(velocityY, ratio);
-                            object->velocityZ = syMulFX(velocityZ, ratio);
+                            ratio            = syDivFX(speed, actor->speedLimit);
+                            actor->velocityX = syMulFX(velocityX, ratio);
+                            actor->velocityY = syMulFX(velocityY, ratio);
+                            actor->velocityZ = syMulFX(velocityZ, ratio);
                         }
                     }
                 }
                 else
                 {
-                    dx    = object->velocityX;
-                    dy    = object->velocityY;
-                    dz    = object->velocityZ;
+                    dx    = actor->velocityX;
+                    dy    = actor->velocityY;
+                    dz    = actor->velocityZ;
                     speed = sySquartFX(syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz));
                     if (speed != 0)
                     {
-                        reducedSpeed = speed - object->acceleration;
+                        reducedSpeed = speed - actor->acceleration;
                         if (reducedSpeed < 0)
                             reducedSpeed = 0;
-                        ratio             = syDivFX(speed, reducedSpeed);
-                        object->velocityX = syMulFX(dx, ratio);
-                        object->velocityY = syMulFX(dy, ratio);
-                        object->velocityZ = syMulFX(dz, ratio);
+                        ratio            = syDivFX(speed, reducedSpeed);
+                        actor->velocityX = syMulFX(dx, ratio);
+                        actor->velocityY = syMulFX(dy, ratio);
+                        actor->velocityZ = syMulFX(dz, ratio);
                     }
                     else
                     {
-                        object->velocityX = speed;
-                        object->velocityY = speed;
-                        object->velocityZ = speed;
+                        actor->velocityX = speed;
+                        actor->velocityY = speed;
+                        actor->velocityZ = speed;
                     }
                 }
             }
             else
             {
                 // On the ground: steer in the XZ plane the same way.
-                if (object->targetX != ACTOR_NO_TARGET)
+                if (actor->targetX != ACTOR_NO_TARGET)
                 {
-                    dx       = (object->targetX - x) / toFIXED(1);
-                    dz       = (object->targetZ - z) / toFIXED(1);
-                    distance = toFIXED(sySquartIWRAM(fdObjectSquare(dx) + fdObjectSquare(dz)));
+                    dx       = (actor->targetX - x) / toFIXED(1);
+                    dz       = (actor->targetZ - z) / toFIXED(1);
+                    distance = toFIXED(sySquartIWRAM(fdSquare(dx) + fdSquare(dz)));
                     if (distance <= toFIXED(256) - 1)
                     {
-                        dx       = object->targetX - x;
-                        dz       = object->targetZ - z;
+                        dx       = actor->targetX - x;
+                        dz       = actor->targetZ - z;
                         distance = sySquartFX(syMulFX(dx, dx) + syMulFX(dz, dz));
                     }
                     if (distance == 0)
                     {
-                        x = object->targetX;
-                        z = object->targetZ;
+                        x = actor->targetX;
+                        z = actor->targetZ;
                     }
                     else
                     {
-                        ratio              = syDivFX(distance, object->acceleration);
-                        object->velocityX += syMulFX(dx, ratio);
-                        object->velocityZ += syMulFX(dz, ratio);
-                        velocityX          = object->velocityX;
-                        velocityZ          = object->velocityZ;
-                        speed              = sySquartFX(syMulFX(velocityX, velocityX)
+                        ratio             = syDivFX(distance, actor->acceleration);
+                        actor->velocityX += syMulFX(dx, ratio);
+                        actor->velocityZ += syMulFX(dz, ratio);
+                        velocityX         = actor->velocityX;
+                        velocityZ         = actor->velocityZ;
+                        speed             = sySquartFX(syMulFX(velocityX, velocityX)
                                            + syMulFX(velocityZ, velocityZ));
-                        if (speed > object->speedLimit)
+                        if (speed > actor->speedLimit)
                         {
-                            ratio             = syDivFX(speed, object->speedLimit);
-                            object->velocityX = syMulFX(velocityX, ratio);
-                            object->velocityZ = syMulFX(velocityZ, ratio);
+                            ratio            = syDivFX(speed, actor->speedLimit);
+                            actor->velocityX = syMulFX(velocityX, ratio);
+                            actor->velocityZ = syMulFX(velocityZ, ratio);
                         }
                     }
                 }
                 else
                 {
-                    dx    = object->velocityX;
-                    dz    = object->velocityZ;
+                    dx    = actor->velocityX;
+                    dz    = actor->velocityZ;
                     speed = sySquartFX(syMulFX(dx, dx) + syMulFX(dz, dz));
                     if (speed != 0)
                     {
-                        reducedSpeed = speed - object->acceleration;
+                        reducedSpeed = speed - actor->acceleration;
                         if (reducedSpeed < 0)
                             reducedSpeed = 0;
-                        ratio             = syDivFX(speed, reducedSpeed);
-                        object->velocityX = syMulFX(dx, ratio);
-                        object->velocityZ = syMulFX(dz, ratio);
+                        ratio            = syDivFX(speed, reducedSpeed);
+                        actor->velocityX = syMulFX(dx, ratio);
+                        actor->velocityZ = syMulFX(dz, ratio);
                     }
                     else
                     {
-                        object->velocityX = speed;
-                        object->velocityZ = speed;
+                        actor->velocityX = speed;
+                        actor->velocityZ = speed;
                     }
                 }
 
-                // Follow the ground, or the top of a platform 16 pixels below.
-                if (object->motionFlags & ACTOR_FOLLOWS_TERRAIN)
+                // Follow the ground, or the top of a platform 16 pixels below. velocityX and
+                // velocityZ hold the place the actor steps to, and velocityY its climb.
+                if (actor->motionFlags & ACTOR_FOLLOWS_TERRAIN)
                 {
-                    velocityX       = x + object->velocityX;
-                    velocityZ       = z + object->velocityZ;
-                    standing        = 0;
-                    object->carrier = NULL;
-                    if (object->priorityFlags & ACTOR_PRIORITY_WALKS_ON_PLATFORMS)
+                    velocityX      = x + actor->velocityX;
+                    velocityZ      = z + actor->velocityZ;
+                    standing       = 0;
+                    actor->carrier = NULL;
+                    if (actor->priorityFlags & ACTOR_PRIORITY_WALKS_ON_PLATFORMS)
                     {
                         ACTOR *other = RamHeapSlots->actors;
                         Sint32 i;
@@ -275,7 +275,7 @@ void fdActorUpdateAllOnField(void)
                                 continue;
                             if (!(other->priorityFlags & ACTOR_PRIORITY_PLATFORM))
                                 continue;
-                            if (other == object)
+                            if (other == actor)
                                 continue;
                             if ((FIELD_METATILE(velocityX - other->x.fixed + toFIXED(8))) != 0)
                                 continue;
@@ -285,29 +285,29 @@ void fdActorUpdateAllOnField(void)
                             if ((dy - toFIXED(16) < 0 ? -(dy - toFIXED(16)) : dy - toFIXED(16))
                                 > toFIXED(8) - 1)
                                 continue;
-                            standing        = 1;
-                            ground          = other->y.fixed + toFIXED(16);
-                            object->carrier = (union FIELD_OBJECT *)other;
+                            standing       = 1;
+                            ground         = other->y.fixed + toFIXED(16);
+                            actor->carrier = (union FIELD_OBJECT *)other;
                             break;
                         }
                     }
                     if (!standing)
-                        ground = fdMapGridGetTerrainHeight(object->layer, velocityX, velocityZ);
-                    velocityY = ground - object->groundHeight;
+                        ground = fdMapGridGetTerrainHeight(actor->layer, velocityX, velocityZ);
+                    velocityY = ground - actor->groundHeight;
                     if (ground - y > -toFIXED(4))
                         y += velocityY;
                     if (velocityY < 0)
                         velocityY = -velocityY;
-                    maximumChange = object->acceleration / 2;
+                    maximumChange = actor->acceleration / 2;
                     if (velocityY > maximumChange)
                         velocityY = maximumChange;
                     velocityY *= 3;
-                    if (velocityY != 0 && !(object->motionFlags & ACTOR_KEEPS_SPEED_ON_SLOPES)
+                    if (velocityY != 0 && !(actor->motionFlags & ACTOR_KEEPS_SPEED_ON_SLOPES)
                         && !standing)
                     {
-                        dx    = object->velocityX;
-                        dy    = object->velocityY;
-                        dz    = object->velocityZ;
+                        dx    = actor->velocityX;
+                        dy    = actor->velocityY;
+                        dz    = actor->velocityZ;
                         speed = sySquartFX(syIWRAMMulFX(dx, dx) + syIWRAMMulFX(dy, dy)
                                            + syIWRAMMulFX(dz, dz));
                         if (speed != 0)
@@ -315,33 +315,33 @@ void fdActorUpdateAllOnField(void)
                             reducedSpeed = speed - velocityY;
                             if (reducedSpeed < 0)
                                 reducedSpeed = 0;
-                            ratio             = syDivFX(speed, reducedSpeed);
-                            object->velocityX = syIWRAMMulFX(dx, ratio);
-                            object->velocityY = syIWRAMMulFX(dy, ratio);
-                            object->velocityZ = syIWRAMMulFX(dz, ratio);
+                            ratio            = syDivFX(speed, reducedSpeed);
+                            actor->velocityX = syIWRAMMulFX(dx, ratio);
+                            actor->velocityY = syIWRAMMulFX(dy, ratio);
+                            actor->velocityZ = syIWRAMMulFX(dz, ratio);
                         }
                     }
-                    object->groundHeight = ground;
+                    actor->groundHeight = ground;
                 }
 
                 // Gravity, and a bounce that loses energy on landing.
-                if (object->motionFlags & ACTOR_FALLS)
+                if (actor->motionFlags & ACTOR_FALLS)
                 {
-                    ground = object->groundHeight;
+                    ground = actor->groundHeight;
                     if (y > ground)
-                        object->velocityY -= object->gravity;
-                    if (y + object->velocityY <= ground)
+                        actor->velocityY -= actor->gravity;
+                    if (y + actor->velocityY <= ground)
                     {
-                        if (object->velocityY < 0)
+                        if (actor->velocityY < 0)
                         {
-                            FIXED rebound     = -syIWRAMMulFX(object->velocityY, object->bounce);
+                            FIXED rebound    = -syIWRAMMulFX(actor->velocityY, actor->bounce);
 
-                            object->velocityY = rebound;
-                            y                 = ground - rebound;
-                            if ((rebound < 0 ? -rebound : rebound) <= object->gravity)
+                            actor->velocityY = rebound;
+                            y                = ground - rebound;
+                            if ((rebound < 0 ? -rebound : rebound) <= actor->gravity)
                             {
-                                y                 = ground;
-                                object->velocityY = 0;
+                                y                = ground;
+                                actor->velocityY = 0;
                             }
                         }
                         else
@@ -352,91 +352,91 @@ void fdActorUpdateAllOnField(void)
                 }
 
                 // Float: bob up and down on a triangle wave.
-                if (object->motionFlags & ACTOR_FLOATS)
+                if (actor->motionFlags & ACTOR_FLOATS)
                 {
-                    Uint32 phase = object->bounce & (FLOAT_CYCLE_TICKS - 1);
+                    Uint32 phase = actor->bounce & (FLOAT_CYCLE_TICKS - 1);
 
-                    if (object->motionFlags & ACTOR_FLOATS_HIGH)
-                        object->velocityY = ActorScriptCycleTable[phase >> 1] * object->gravity
-                                          / FLOAT_HIGH_DIVISOR;
+                    if (actor->motionFlags & ACTOR_FLOATS_HIGH)
+                        actor->velocityY =
+                            ActorScriptCycleTable[phase >> 1] * actor->gravity / FLOAT_HIGH_DIVISOR;
                     else
-                        object->velocityY =
-                            ActorScriptCycleTable[phase >> 1] * object->gravity / FLOAT_DIVISOR;
-                    object->bounce++;
+                        actor->velocityY =
+                            ActorScriptCycleTable[phase >> 1] * actor->gravity / FLOAT_DIVISOR;
+                    actor->bounce++;
                 }
             }
         }
 
-        x += object->velocityX;
-        y += object->velocityY;
-        z += object->velocityZ;
-        if (object->collisionFlags & ACTOR_BLOCKED_BY_SOLID)
+        x += actor->velocityX;
+        y += actor->velocityY;
+        z += actor->velocityZ;
+        if (actor->collisionFlags & ACTOR_BLOCKED_BY_SOLID)
         {
             pos[0] = x;
             pos[1] = y;
             pos[2] = z;
-            if (fdActorScriptCheckOverlap(object, pos) != 0)
+            if (fdActorScriptCheckOverlap(actor, pos) != 0)
             {
-                object->refused++;
+                actor->refused++;
                 continue;
             }
-            object->refused = 0;
+            actor->refused = 0;
         }
 
-        switch (object->arrivalAxis)
+        switch (actor->arrivalAxis)
         {
             case ARRIVAL_AXIS_X:
-                if (x == object->targetX
-                    || ((object->x.fixed - object->targetX) ^ (x - object->targetX)) < 0)
+                if (x == actor->targetX
+                    || ((actor->x.fixed - actor->targetX) ^ (x - actor->targetX)) < 0)
                     arrivedAtTarget = 1;
                 break;
             case ARRIVAL_AXIS_Y:
-                if (y == object->targetY
-                    || ((object->y.fixed - object->targetY) ^ (y - object->targetY)) < 0)
+                if (y == actor->targetY
+                    || ((actor->y.fixed - actor->targetY) ^ (y - actor->targetY)) < 0)
                     arrivedAtTarget = 1;
                 break;
             case ARRIVAL_AXIS_Z:
-                if (z == object->targetZ
-                    || ((object->z.fixed - object->targetZ) ^ (z - object->targetZ)) < 0)
+                if (z == actor->targetZ
+                    || ((actor->z.fixed - actor->targetZ) ^ (z - actor->targetZ)) < 0)
                     arrivedAtTarget = 1;
                 break;
         }
         if (arrivedAtTarget != 0)
         {
-            if (object->snapToTarget != 0)
+            if (actor->snapToTarget != 0)
             {
-                x                 = object->targetX;
-                object->velocityX = 0;
-                z                 = object->targetZ;
-                object->velocityZ = 0;
-                if (object->motionFlags == 0)
+                x                = actor->targetX;
+                actor->velocityX = 0;
+                z                = actor->targetZ;
+                actor->velocityZ = 0;
+                if (actor->motionFlags == 0)
                 {
-                    y                 = object->targetY;
-                    object->velocityY = 0;
+                    y                = actor->targetY;
+                    actor->velocityY = 0;
                 }
             }
-            object->targetX     = ACTOR_NO_TARGET;
-            object->targetY     = ACTOR_NO_TARGET;
-            object->targetZ     = ACTOR_NO_TARGET;
-            object->arrivalAxis = ARRIVAL_AXIS_NONE;
+            actor->targetX     = ACTOR_NO_TARGET;
+            actor->targetY     = ACTOR_NO_TARGET;
+            actor->targetZ     = ACTOR_NO_TARGET;
+            actor->arrivalAxis = ARRIVAL_AXIS_NONE;
         }
 
-        object->stepX = x - object->x.fixed;
-        object->stepY = y - object->y.fixed;
-        object->stepZ = z - object->z.fixed;
-        SET_ACTOR_POSITION(object, x, y, z);
+        actor->stepX = x - actor->x.fixed;
+        actor->stepY = y - actor->y.fixed;
+        actor->stepZ = z - actor->z.fixed;
+        SET_ACTOR_POSITION(actor, x, y, z);
 
         // Turn to face the direction of travel, at most a sixteenth of a turn a tick.
-        if (object->steeringFlags & ACTOR_FACES_MOTION)
+        if (actor->steeringFlags & ACTOR_FACES_MOTION)
         {
-            x = object->velocityX;
-            z = object->velocityZ;
+            x = actor->velocityX;
+            z = actor->velocityZ;
             if (x != 0 || z != 0)
             {
                 Sint32 facingStep;
                 Sint32 maximumFacingStep;
 
-                facingStep        = (Sint16)(syAtan(z, x) - object->facing);
+                facingStep        = (Sint16)(syAtan(z, x) - actor->facing);
 
                 maximumFacingStep = FACING_STEP;
                 if (facingStep > maximumFacingStep)
@@ -444,7 +444,7 @@ void fdActorUpdateAllOnField(void)
                 maximumFacingStep = -FACING_STEP;
                 if (facingStep < maximumFacingStep)
                     facingStep = maximumFacingStep;
-                object->facing += facingStep;
+                actor->facing += facingStep;
             }
         }
     }

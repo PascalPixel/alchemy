@@ -39,8 +39,7 @@ Sint32 btRun(Sint32 enemyGroup)
     Uint32                   copyIndex;
     Uint32                   actingUnit;
     Sint16                   sound;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED Uint8             unused[48];
     volatile Uint32          fill;
 
@@ -163,7 +162,7 @@ Sint32 btRun(Sint32 enemyGroup)
     REG_BLDCNT = 0;
     btSpoilsClear();
     // The advance arrow's tiles, taken again each turn.
-    battle->arrowTiles  = syVRAMCacheAllocateEntry(128);
+    battle->arrowTiles  = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
 
     // A random encounter may open with a first strike (1 in 16) or a surprise (1 in 32 of the
     // rest); the Djinn tutorial always strikes first.
@@ -218,7 +217,7 @@ Sint32 btRun(Sint32 enemyGroup)
         {
             actionCount = btAutoBattleBuildActions(battle->actions);
         }
-        battle->arrowTiles = syVRAMCacheAllocateEntry(128);
+        battle->arrowTiles = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
         mnPartyStatusDrawStub(battle->partyStatus);
         if (actionCount < 0)
             goto aborted;

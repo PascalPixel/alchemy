@@ -146,9 +146,9 @@ void fdPsynergyUpdateRing(void)
 }
 
 // The Ring: a ring of light is drawn round the caster among rising sparkles, then motes twinkle on
-// it as it sways; fdPsynergyUpdateRing keeps it for RING_TICKS ticks, then sound ABILITY_MAGNET |
-// ACT_PACKED ends it (fdPsynergyEndRing). Cast again while it lasts, it only starts its ticks
-// again.
+// it as it sways. fdPsynergyUpdateRing keeps it for RING_TICKS ticks, then casts it again without
+// PP (ABILITY_MAGNET | ACT_PACKED), and that cast ends it (fdPsynergyEndRing). Cast again by the
+// player while it lasts, it only starts its ticks again.
 void fdPsynergyRing(void)
 {
     RING_STATE *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof(RING_STATE));
@@ -226,7 +226,7 @@ void fdPsynergyRing(void)
         state->phase            = 0;
         field->ringActive       = 1;
         field->ringTimerRunning = 1;
-        field->ringFrame        = 999;
+        field->ringFrame        = 999; // far longer than the drawing takes
         sySetEvent(fdPsynergyUpdateRing, EVENT_PASS_TICK);
         sySynch(1);
         state->cycling = 0;

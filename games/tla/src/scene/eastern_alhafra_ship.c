@@ -34,18 +34,31 @@
 #define FACING_NORTH_BY_WEST    (FACING_NORTH - 1)
 #define FACING_NORTH_BY_EAST    (FACING_NORTH + 1)
 #define FACING_SOUTH_BY_WEST    (FACING_SOUTH + 1)
+#define FACING_SOUTH_BY_EAST    (FACING_SOUTH - 1)
 
-// Where the party comes back after the battle with Briggs and a Sea Fighter of his crew, numbered
-// 99 as The Broken Seal's Altin Peak numbers its own, and the entrance it then counts as: the foot
-// of the stairs down from the room the party boards into.
+// The ship's own ways between its rooms, each exit leading to an entrance of the ship itself: the
+// stairs down from the cabin to the hold, and the doorway behind the tall crate into the back room.
 enum
 {
-    ENTRANCE_FOOT_OF_STAIRS      = 3,
+    EXIT_DOWN_THE_STAIRS        = 2,
+    EXIT_UP_THE_STAIRS          = 3,
+    EXIT_INTO_THE_BACK_ROOM     = 4,
+    EXIT_OUT_OF_THE_BACK_ROOM   = 5,
+    ENTRANCE_TOP_OF_STAIRS      = 2,
+    ENTRANCE_FOOT_OF_STAIRS     = 3,
+    ENTRANCE_BY_THE_TALL_CRATE  = 4,
+    ENTRANCE_INTO_THE_BACK_ROOM = 5
+};
+
+// Where the party comes back after the battle with Briggs and a Sea Fighter of his crew; it then
+// counts as having come down the stairs.
+enum
+{
     ENTRANCE_AFTER_BRIGGS_BATTLE = 99
 };
 
-// The metatiles just below the foot of those stairs, (28, 24) and (29, 24), where the party first
-// overhears Briggs (scEasternAlhafraShipMayorArrives).
+// The metatiles just below the foot of the stairs down from the cabin, (28, 24) and (29, 24), where
+// the party first overhears Briggs (scEasternAlhafraShipMayorArrives).
 enum
 {
     METATILE_BELOW_THE_STAIRS = 20
@@ -88,6 +101,11 @@ extern ACTOR_PLACE    EasternAlhafraShipActorPlacements[];
 void                  scEasternAlhafraShipBriggsIsCaught(void);
 extern Uint32         EasternAlhafraShipBriggsRunsScript[];
 extern Sint32         EasternAlhafraShipMateRunsScript[];
+extern Uint32         EasternAlhafraShipLeaveUpTheStairsScript[];
+extern Uint32         QuestionMarkScript[];
+
+// Counts one more weird answer Felix gives (fdScriptCountAnswer, through the overlay's stub).
+void                  scEasternAlhafraShipCountAnswer();
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -286,18 +304,14 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-extern Uint32 QuestionMarkScript[];
-
 #include "shared/question_mark_pop.h"
 
 #include "shared/actor_pop_question_marks.h"
 
-extern Uint32 EasternAlhafraShipLeaveUpTheStairsScript[];
-
 // Walking down from the foot of the stairs (metatiles (28, 24) and (29, 24)) on the first visit,
 // the party overhears Briggs and his mate: Madra's mayor has come to Alhafra after them. Jenna's
 // outburst gives the party away, and Briggs and a Sea Fighter of his crew fight it.
-void          scEasternAlhafraShipMayorArrives(void)
+void scEasternAlhafraShipMayorArrives(void)
 {
     MAP_STATE *map;
     Sint32     result;
@@ -540,7 +554,6 @@ void          scEasternAlhafraShipMayorArrives(void)
     fdActorWalkByById(ACTOR_BRIGGS_MATE, 0, -16);
     fdScriptWait(10);
     fdScriptSetAfterBattleDestination(SCENE_EASTERN_ALHAFRA_SHIP, ENTRANCE_AFTER_BRIGGS_BATTLE);
-
     MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_YAMPI_DESERT_ALHAFRA, 1);
     fdScriptEnd();
@@ -955,7 +968,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     // "And I am a close personal friend of Shin, whose lover was injured by..."
     fdScriptShowMessageThenWait(ACTOR_MADRAN_SOLDIER, 0, 10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
-    fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH - 1, 0);
+    fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH_BY_EAST, 0);
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
@@ -964,7 +977,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdScriptWait(10);
     // "I am the scholar Kraden."
     syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
-    fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH - 1, 0);
+    fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH_BY_EAST, 0);
     fdScriptWait(20);
     // "He is Felix, the leader of our group."
     syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
@@ -1686,7 +1699,6 @@ void scEasternAlhafraShipBriggsIsCaught(void)
 
 // clang-format off
 // Briggs and his mate running out to the party once Jenna gives it away
-
 // (scEasternAlhafraShipMayorArrives).
 Uint32 EasternAlhafraShipBriggsRunsScript[] = {
     SC_ANIMATION(ANIM_WALK),
@@ -1724,7 +1736,8 @@ Sint32 EasternAlhafraShipMateRunsScript[] = {
     SC_END,
 };
 
-// The way up the stairs and off the ship that Briggs, his crew and their guard take once he is caught.
+// The way up the stairs and off the ship that Briggs, his crew and their guard take once he is
+// caught.
 Uint32 EasternAlhafraShipLeaveUpTheStairsScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(472, 0, 264),
@@ -1742,10 +1755,10 @@ SCENE_ENTRANCE SceneEntrances[] = {
 Uint32 SceneExits[] = {
     SCENE_EXITS(EasternAlhafraShip),
     SCENE_EXIT_UNLESS(EASTERN_ALHAFRA_SHIP_TO_EASTERN_ALHAFRA, EasternAlhafra, EASTERN_ALHAFRA_FROM_EASTERN_ALHAFRA_SHIP, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, EasternAlhafraShip, 3, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, EasternAlhafraShip, 2, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(4, EasternAlhafraShip, 5, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(5, EasternAlhafraShip, 4, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_DOWN_THE_STAIRS, EasternAlhafraShip, ENTRANCE_FOOT_OF_STAIRS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_UP_THE_STAIRS, EasternAlhafraShip, ENTRANCE_TOP_OF_STAIRS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_INTO_THE_BACK_ROOM, EasternAlhafraShip, ENTRANCE_INTO_THE_BACK_ROOM, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_OUT_OF_THE_BACK_ROOM, EasternAlhafraShip, ENTRANCE_BY_THE_TALL_CRATE, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -1775,11 +1788,13 @@ ACTOR_PLACE EasternAlhafraShipActorPlacements[] = {
 // clang-format on
 
 CUE SceneCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
+    {CUE_EXIT,
+     EASTERN_ALHAFRA_SHIP_TO_EASTERN_ALHAFRA, CONDITION_ALWAYS,
+     EASTERN_ALHAFRA_SHIP_TO_EASTERN_ALHAFRA},
+    {CUE_EXIT, EXIT_DOWN_THE_STAIRS, CONDITION_ALWAYS, EXIT_DOWN_THE_STAIRS},
+    {CUE_EXIT, EXIT_UP_THE_STAIRS, CONDITION_ALWAYS, EXIT_UP_THE_STAIRS},
+    {CUE_EXIT, EXIT_INTO_THE_BACK_ROOM, CONDITION_ALWAYS, EXIT_INTO_THE_BACK_ROOM},
+    {CUE_EXIT, EXIT_OUT_OF_THE_BACK_ROOM, CONDITION_ALWAYS, EXIT_OUT_OF_THE_BACK_ROOM},
     {CUE_STEP,
      METATILE_BELOW_THE_STAIRS, FLAG_MAYOR_ARRIVED_AT_THE_SHIP,
      SCRIPT_REF(scEasternAlhafraShipMayorArrives)},
@@ -1803,6 +1818,7 @@ CUE SceneCues[] = {
     {CUE_TABLE_END},
 };
 
+// The "?" bubbles scActorPopQuestionMarks pops: each frees itself once its wait is over.
 Uint32 QuestionMarkScript[] = {
     SC_RELEASE,
 };

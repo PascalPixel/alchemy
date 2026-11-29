@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_BATTLE_UNIT_H
 #define ALCHEMY_BATTLE_UNIT_H
 
-// Unit, a party member's or enemy's battle state, with the elements, abilities and actions it uses.
+// UNIT, a party member's or an enemy's stats and statuses in battle, with the elements, abilities
+// and actions it uses.
 
 #include "edition.h"
 #include "static_assert.h"
@@ -46,8 +47,8 @@ typedef struct PSYNERGY_ENTRY
 // A unit's elemental power and resistance in one element.
 typedef struct BATTLE_ELEMENT_STATS
 {
-    Sint16 power;      // Elemental power in the element.
-    Sint16 resistance; // Elemental resistance to it.
+    Sint16 power;
+    Sint16 resistance;
 } BATTLE_ELEMENT_STATS;
 
 // The elements, in the order of every table kept per element: a unit's element stats, the Djinn and
@@ -148,13 +149,13 @@ typedef enum ABILITY_EFFECT
     ABILITY_EFFECT_BREAK                   = 33, // Break: raised stats undone
     ABILITY_EFFECT_LEAVE_ONE_HP            = 34, // Severe Blow, Thrash
     ABILITY_EFFECT_HALVE_DEFENSE           = 35, // Torch
-    // A 1 in 64 to 1 in 4 chance of an ability's critical hit, rolled by BattleCommandBuildPlan.
+    // A 1 in 64 to 1 in 4 chance of an ability's critical hit, rolled by btActionRunBuild.
     ABILITY_EFFECT_CRITICAL_A              = 36,
     ABILITY_EFFECT_CRITICAL_B              = 37,
     ABILITY_EFFECT_CRITICAL_C              = 38,
     ABILITY_EFFECT_CRITICAL_D              = 39,
     ABILITY_EFFECT_CRITICAL_E              = 40,
-    // A chance of a double or triple blow, rolled by BattleCommandBuildPlan.
+    // A chance of a double or triple blow, rolled by btActionRunBuild.
     ABILITY_EFFECT_DOUBLE_BLOW_RARE        = 41,
     ABILITY_EFFECT_DOUBLE_BLOW             = 42, // Double Fang, Twin Beaks
     ABILITY_EFFECT_TRIPLE_BLOW_RARE        = 43,
@@ -231,9 +232,8 @@ typedef struct ABILITY_DEFINITION
     Uint16 icon;                       // the ability's icon
     Uint8  fieldPsynergy;              // FIELD_PSY, or 0 for none
     Uint8  reservedAfterFieldPsynergy; // 0 in every row
-    Uint8
-        // the aimed unit and range - 1 either side, or ABILITY_RANGE_ALL
-           range;
+    // the aimed unit and range - 1 either side, or ABILITY_RANGE_ALL
+    Uint8  range;
     Uint8  ppCost; // PP the ability costs
     Uint16 power;  // what the kind applies, 0 for none
 } ABILITY_DEFINITION;
@@ -254,7 +254,7 @@ typedef enum CURSE_FLAG
 // The last party unit id: ids 0 to 7, one for each character, ISAAC to PIERS.
 #define ALLY_MAX          7
 
-// Party unit ids: one for each character, ISAAC to PIERS.
+// How many party units there are, one for each character.
 #define PARTY_UNIT_COUNT  (ALLY_MAX + 1)
 
 // The party fights four at a time, three in a link battle; six enemies at most, three in a link
@@ -380,7 +380,7 @@ typedef struct UNIT
     // The character's class, worked out from its Djinn (gmUnitUpdateClass); CLASS_NONE marks an
     // enemy, and code throughout tests it to tell the two apart.
     Uint8                classId;
-    // An BATTLE_SIDE. gmBattleUnitSet puts the Djinn the party fights (enemies 9 to 66 and 369 to
+    // A BATTLE_SIDE. gmBattleUnitSet puts the Djinn the party fights (enemies 9 to 66 and 369 to
     // 377) on the party's side.
     Uint8                side;
     // 0 to 4: each guard effect raises it to its own level and no lower; Defend's is 1.
@@ -487,20 +487,20 @@ extern UNIT CharacterUnits[PARTY_UNIT_COUNT];
 // change, and the Clear Data writes the imported and password members' stats through it.
 typedef struct BATTLE_BASE_STATS
 {
-    Sint16 baseHp;
-    Sint16 basePp;
-    Sint16 hpGauge; // copied, not read
-    Sint16 ppGauge; // copied, not read
-    Uint16 baseAttack;
-    Uint16 baseDefense;
-    Uint16 baseAgility;
-    Uint8  baseLuck;        // copied, not read
-    Uint8  actionCount;     // copied, not read
-    Uint8  hpRegen;         // copied, not read
-    Uint8  ppRegen;         // copied, not read
-    Uint8  unused[2];       // Unit's baseUnused
-    BATTLE_ELEMENT_STATS
-    element[ELEMENT_COUNT]; // the base power is read
+    Sint16               baseHp;
+    Sint16               basePp;
+    Sint16               hpGauge; // copied, not read
+    Sint16               ppGauge; // copied, not read
+    Uint16               baseAttack;
+    Uint16               baseDefense;
+    Uint16               baseAgility;
+    Uint8                baseLuck;    // copied, not read
+    Uint8                actionCount; // copied, not read
+    Uint8                hpRegen;     // copied, not read
+    Uint8                ppRegen;     // copied, not read
+    Uint8                unused[2];   // UNIT.baseUnused
+    // only the power is read
+    BATTLE_ELEMENT_STATS element[ELEMENT_COUNT];
 } BATTLE_BASE_STATS;
 
 #endif

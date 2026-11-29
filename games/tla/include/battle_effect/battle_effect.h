@@ -15,7 +15,9 @@
 
 struct BATTLE_EFFECT_PARM;
 
-// The battle-effect module's functions in the order of its stub table (src/battle_effect/stubs.s).
+// The battle-effect module's entry points, in the order of its stub table
+// (src/battle_effect/stubs.s), through which the rest of the battle calls them.
+
 // Writes a drawing function for the canvas into heap slot `slot`, built from BlitterTemplate for
 // one clip, mirroring and blend mode.
 Sint32
@@ -257,18 +259,16 @@ void btEffectRunCoatlicue(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunDaedalus(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunAzul(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunCatastrophe(struct BATTLE_EFFECT_PARM *effect);
-void btEffectRunCharon(struct BATTLE_EFFECT_PARM *arg);
+void btEffectRunCharon(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunIris(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunDaedalusStrike(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunTrident(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunCruelRuin(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunMeteorBlow(struct BATTLE_EFFECT_PARM *effect);
 
-// Effects several abilities share, those that take a `mode` told apart by it.
+// Effects several abilities share, told apart by `mode`.
 void btEffectRunDjinnBeams(struct BATTLE_EFFECT_PARM *effect, Sint32 mode);
 void btEffectRunLobbedShells(struct BATTLE_EFFECT_PARM *effect, Sint32 mode);
-void btEffectRunImpair(struct BATTLE_EFFECT_PARM *args);
-void btEffectRunDull(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunGatheringLights(struct BATTLE_EFFECT_PARM *effect, Sint32 mode);
 // Arms the HBlank DMA that scrolls BG1 line by line.
 void btEffectArmBg1HBlankDMA(void);
@@ -361,7 +361,7 @@ enum
 // The four rock pillars' heights, in pixels.
 typedef struct ROCK_WALL_HEIGHTS
 {
-    Sint32 column[4]; // each pillar's height in pixels
+    Sint32 column[4];
 } ROCK_WALL_HEIGHTS;
 
 // The five widths a rising pillar takes.

@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_BATTLE_TYPE_H
 #define ALCHEMY_BATTLE_TYPE_H
 
-// BATTLE_PLAN: one action laid out target by target for its staging.
+// BATTLE_PLAN: one action of a turn laid out target by target, from the moment it is chosen to the
+// damage it deals, and the effect that stages it.
 
 #include "static_assert.h"
 #include "battle/battle_unit.h"
@@ -35,10 +36,11 @@ typedef struct BATTLE_PLAN
     Sint32 abilityId;
     Sint32 element; // ELEMENT
     Sint32 staging; // BATTLE_STAGING
-    // How the effect is staged. bits: 16 on downed | 14 by id range | 11..0 effect kind
+    // The battle effect that shows the action, and how it is staged (EFFECT_ID_MASK and the
+    // EFFECT_* bits).
     Uint32 battleEffect;
 
-    Sint32 failure; // 0 cast; 1 the Psynergy is blocked, 2 too little PP
+    Sint32 failure; // BATTLE_ACTION_FAILURE: Psynergy sealed, or too little PP
     // The damage the evil spirit deals a haunted actor at the end of its turn.
     Uint32 hauntDamage;
 } BATTLE_PLAN;

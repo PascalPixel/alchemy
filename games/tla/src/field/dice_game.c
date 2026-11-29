@@ -1688,8 +1688,9 @@ void fdSuperLuckyDiceRun(void)
             if (y + 92 > -16)
             {
                 sprites->oam[spriteCount].attr01 =
-                    (OBJ_AFFINE_MATRIX(drawOrder[index]) | OBJ_X((x + 632) & OBJ_X_MASK)
-                     | ((y + 348) & 255))
+                    (OBJ_AFFINE_MATRIX(drawOrder[index])
+                     | OBJ_X((x + DISPLAY_WIDTH / 2 + OBJ_X_TURN) & OBJ_X_MASK)
+                     | ((y + 92 + OBJ_Y_TURN) & OBJ_Y_MASK))
                     | OBJ_SIZE_16X16 | OBJ_256_COLORS | OBJ_DOUBLE_SIZE | OBJ_AFFINE;
                 sprites->oam[spriteCount].attr2 =
                     (SuperLuckyDiceFaceTiles[die->variant / DICE_ROLL_PER_TILE] << 3)

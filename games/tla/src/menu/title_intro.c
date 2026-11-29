@@ -3,8 +3,8 @@
 // `Book Two` between them, drops through the clouds into white, and scrolls down the lighthouse in
 // its valley while a gull flies off towards it and `The Lost Age` comes into focus.
 //
-// The gull's ticks and path are logo.c; the prompt's levels and the fade's channel curves are
-// title_intro_tables.c.
+// The gull's pictures and path are in logo.c; the prompt's levels and the fade's channel curves are
+// in title_intro_tables.c.
 
 #include "sounds.h"
 #include "edition.h"
@@ -90,9 +90,10 @@ typedef enum TITLE_LOGO_PHASE
 typedef struct TITLE_LOGO_STATE
 {
     Sint16 phase; // TITLE_LOGO_PHASE
-    // Where the gull's tick starts in TitleIntroGullPictures; in the zoom, the logo's blend weight.
+    // Where the gull's picture starts in TitleIntroGullPictures; in the zoom, the logo's blend
+    // weight.
     Sint16 frame;
-    // Ticks left of the gull's tick; in the zoom, ticks since it began.
+    // Ticks left of the gull's picture; in the zoom, ticks since it began.
     Sint16 timer;
     // Where the gull's step starts in TitleIntroGullPath; in the zoom, the logo's scale.
     Sint16 step;
@@ -129,9 +130,9 @@ Sint32             mnTitlePaletteFadeClampChannel(Sint32 value);
 Sint32             mnTitlePaletteFadeClampShiftedChannel(Sint32 value);
 
 // The intro's tiles, in 16 colours: the far clouds in character block 0, the near clouds in block
-// 1, each 256 by 128 pixels, and the cards' text in block
-// 2. The text is `Camelot presents`, three rows in these editions and two in
-// the others, then `Golden Sun` on three and `Book Two` on two.
+// 1, each 256 by 128 pixels, and the cards' text in block 2. The text is `Camelot presents`, on
+// three rows in German, Spanish and Italian and two in the others, then `Golden Sun` on three and
+// `Book Two` on two.
 #define CLOUD_ROWS 16
 #if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_ITALIAN
 #    define PRESENTS_ROWS 3
@@ -214,6 +215,9 @@ Bool mnTitleRunScrollStep(TITLE_SCROLL_STEP *step)
      step.mask[3]  = (bg2DxMask),                                                                  \
      mnTitleRunScrollStep(&step))
 
+// The dark red the clouds and cards fade from and to between them.
+#define INTRO_DARK_RED     RGB(2, 0, 0)
+
 // The near clouds' and the far clouds' blend weights over each other; the plunge raises both from
 // the near clouds' to full.
 #define CLOUD_FRONT_WEIGHT 11
@@ -228,7 +232,7 @@ typedef enum CLOUDS_PASS
     CLOUD_AFTER_CARDS   = 2
 } CLOUDS_PASS;
 
-// Shows the two layers of clouds and runs one pass's scroll steps over them (an CLOUDS_PASS),
+// Shows the two layers of clouds and runs one pass's scroll steps over them (a CLOUDS_PASS),
 // fading in from dark red, at once on the first pass; returns 0 when a key cuts it short.
 Bool mnTitleIntroScrollClouds(Sint32 pass)
 {
@@ -286,7 +290,7 @@ Bool mnTitleIntroScrollClouds(Sint32 pass)
     {
         mnTitlePaletteFadeInit();
     }
-    mnTitlePaletteFadeSetCurrent(RGB(2, 0, 0), PALETTES_ALL);
+    mnTitlePaletteFadeSetCurrent(INTRO_DARK_RED, PALETTES_ALL);
     mnTitlePaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     REG_DISPCNT = DISPCNT_BG1_ON | DISPCNT_BG2_ON;
     if (pass == CLOUD_BEFORE_CARDS)
@@ -323,7 +327,7 @@ Bool mnTitleIntroScrollClouds(Sint32 pass)
         if (!TITLE_STEP(20, -1, 0, 1, 0, 3, 0, 1, 0))
             return FALSE;
         // ...and darken to red as they go, before "Camelot presents".
-        mnTitlePaletteFadeSetTarget(RGB(2, 0, 0), PALETTES_ALL);
+        mnTitlePaletteFadeSetTarget(INTRO_DARK_RED, PALETTES_ALL);
         mnTitlePaletteFadeStart(60);
         if (!TITLE_STEP(60, -1, 0, 1, 0, 3, 0, 1, 0))
             return FALSE;
@@ -347,7 +351,7 @@ Bool mnTitleIntroScrollClouds(Sint32 pass)
         if (!TITLE_STEP(60, -1, -1, 0, -2, 15, 1, 0, 0))
             return FALSE;
         // ...and darken to red, before "Golden Sun Book Two".
-        mnTitlePaletteFadeSetTarget(RGB(2, 0, 0), PALETTES_ALL);
+        mnTitlePaletteFadeSetTarget(INTRO_DARK_RED, PALETTES_ALL);
         mnTitlePaletteFadeStart(60);
         if (!TITLE_STEP(60, -1, -1, 0, -2, 15, 1, 0, 0))
             return FALSE;
@@ -434,7 +438,7 @@ Bool mnTitleIntroShowPresentsCard(void)
     mnTitlePaletteFadeStart(40);
     if (mnTitleWaitOrPress(150))
         return FALSE;
-    mnTitlePaletteFadeSetTarget(RGB(2, 0, 0), PALETTES_ALL);
+    mnTitlePaletteFadeSetTarget(INTRO_DARK_RED, PALETTES_ALL);
     mnTitlePaletteFadeStart(40);
     if (mnTitleWaitOrPress(60))
         return FALSE;
@@ -512,7 +516,7 @@ Bool mnTitleIntroShowBookTwoCard(void)
     }
     if (mnTitleWaitOrPress(150))
         return FALSE;
-    mnTitlePaletteFadeSetTarget(RGB(2, 0, 0), PALETTES_ALL);
+    mnTitlePaletteFadeSetTarget(INTRO_DARK_RED, PALETTES_ALL);
     mnTitlePaletteFadeStart(40);
     if (mnTitleWaitOrPress(60))
         return FALSE;
@@ -657,8 +661,8 @@ void mnTitlePlaceLogoPiece(Sint32 tile, Sint32 x, Uint32 y)
 #define LOGO_MATRIX_START Q_8_8(0.625)
 #define LOGO_MATRIX_REST  Q_8_8(1)
 
-// The fields of a gull tick in TitleIntroGullPictures: its first tile, its rows of GULL_COLUMNS 8x8
-// sprites, the ticks it shows for and its offset.
+// The fields of a gull picture in TitleIntroGullPictures: its first tile, its rows of GULL_COLUMNS
+// 8x8 sprites, the ticks it shows for and its offset.
 typedef enum GULL_PICTURE_FIELD
 {
     GULL_PICTURE_TILE,
@@ -679,11 +683,11 @@ typedef enum GULL_STEP_FIELD
     GULL_STEP_FIELDS
 } GULL_STEP_FIELD;
 
-// The gull's ticks are 64 pixels wide, eight 8x8 sprites to a row, and the path places the middle
-// of its first tick, 28 pixels in.
+// The gull's pictures are 64 pixels wide, eight 8x8 sprites to a row, and the path places the
+// middle of its first picture, 28 pixels in.
 #define GULL_COLUMNS  8
 #define GULL_CENTER_X 28
-// The tiles the gull's ticks draw from: 108 rows of eight. Its sheet's 109th row is blank and is
+// The tiles the gull's pictures draw from: 108 rows of eight. Its sheet's 109th row is blank and is
 // not copied.
 #define GULL_TILES    (108 * GULL_COLUMNS)
 
@@ -1277,7 +1281,7 @@ Sint32 mnTitleShowPublisherLogo(Sint32 mode)
 #define CAMELOT_FLAG_PICTURE_BYTES (16 * TILE_SIZE_8BPP)
 #define CAMELOT_FLAG_BYTES         (13 * TILE_SIZE_8BPP)
 
-// Shows the Camelot logo for two seconds, cycling its four ticks of tiles. A or Start ends it
+// Shows the Camelot logo for two seconds, cycling the four pictures of its flag. A or Start ends it
 // early.
 Sint32 mnTitleShowCamelotLogo(void)
 {
@@ -1346,13 +1350,13 @@ void mnTitleAfterIntroNoOperation(void)
 // the current components to the target (nothing when `ticks` is not positive).
 void mnTitlePaletteFadeCalculateSteps(Sint16 *current, Sint16 *target, Sint16 *step, Sint32 ticks)
 {
-    Sint32 n;
+    Sint32 i;
     Sint32 from;
     Sint32 to;
 
     if (ticks > 0)
     {
-        for (n = 0; n < TITLE_PALETTE_FADE_CHANNELS; n++)
+        for (i = 0; i < TITLE_PALETTE_FADE_CHANNELS; i++)
         {
             from  = *current;
             to    = *target;
@@ -1411,7 +1415,7 @@ void mnTitlePaletteFadeUpdate(void)
 }
 
 // Tints 512 source colours into destination components (three per colour, each in the high bits of
-// a halfword). An PALETTE_TINT picks the tint: a colour below PALETTE_TINT_FROM_SOURCE fills every
+// a halfword). A PALETTE_TINT picks the tint: a colour below PALETTE_TINT_FROM_SOURCE fills every
 // colour with it; PALETTE_TINT_FROM_SOURCE takes that colour from source[0]; PALETTE_TINT_NONE to
 // PALETTE_TINT_WARM_DARK are the whole-palette filters; the CUSTOM, BLEND and SPLIT flags carry a
 // colour in their low bits; anything else is the address of components to copy. `selectedPalettes`
@@ -1492,7 +1496,7 @@ void mnTitlePaletteFadeBuildColors(Uint32 tint, Uint16 *src, Uint16 *dest, Sint3
                     *dest++ = TitlePaletteFadeChannelCurveLight[red];
                 }
                 break;
-            // The same as PALETTE_TINT_WARM_DARK below, where the field's fade warms more.
+            // Exactly as PALETTE_TINT_WARM_DARK below; the field's own fade makes that one warmer.
             case PALETTE_TINT_WARM:
                 for (colorIndex = 0; colorIndex < colorCount; colorIndex++)
                 {
@@ -1694,7 +1698,7 @@ void mnTitlePaletteFadeBuildColors(Uint32 tint, Uint16 *src, Uint16 *dest, Sint3
     }
     else
     {
-        // past the background colours' components
+        // The sprite colours' components start past the background colours'.
         if (selectedPalettes == PALETTES_OBJECTS)
             tint += 3 * BG_PLTT_SIZE;
         syDMAXCopy((const void *)tint, dest, DMA_COPY_WORDS((colorCount * 6) >> 2), REG_DMA3);

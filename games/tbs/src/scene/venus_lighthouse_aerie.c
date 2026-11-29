@@ -2133,6 +2133,7 @@ static void scVenusLighthouseAerieSpawnUpperOrbitParticles(void)
         fdActorStartScript(effect, VenusLighthouseAerieOrbitParticleScript);
         fdActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
         effect->motionFlags    = 0;
+        // It starts at a random sixteenth of a turn: its update reads the low 16 bits as the angle.
         angle                  = syRandomNext() & 0xffff000;
         effect->timer          = angle;
         effect->userValue      = 0;
@@ -3375,6 +3376,8 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
             fdActorStartScript(effect, VenusLighthouseAerieRiseParticleScript);
             fdActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
             effect->motionFlags    = 0;
+            // It starts at a random sixteenth of a turn: its update reads the low 16 bits as the
+            // angle.
             angle                  = syRandomNext() & 0xffff000;
             effect->timer          = angle;
             effect->userValue      = 0;

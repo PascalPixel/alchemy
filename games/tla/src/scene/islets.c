@@ -425,10 +425,12 @@ void scIsletsTalkToPengus(void)
         if (fdScriptGetFlag(FLAG_PENGUS_CHASING_PENGULINA))
         {
             fdActorFaceActor(ACTOR_PENGUS, MainRoutineStateWork.leaderActorId, 0);
+            // "Pen pen pen..."
             syFieldScriptSetMessageId((Sint32)MsgPenPenPen);
         }
         else
         {
+            // "Pen pen."
             syFieldScriptSetMessageId((Sint32)MsgPenPen);
         }
         fdScriptShowMessage(ACTOR_PENGUS, 0);
@@ -457,10 +459,12 @@ void scIsletsMindReadPengus(void)
     {
         if (fdScriptGetFlag(FLAG_PENGUS_CHASING_PENGULINA))
         {
+            // "There is nothing better than spending a day playing in the snow with my pretty..."
             syFieldScriptSetMessageId((Sint32)MsgThereIsNothing);
         }
         else
         {
+            // "I'm so happy my lovely little Pengulina is all right."
             syFieldScriptSetMessageId((Sint32)MsgIMSoHappy);
         }
         fdScriptShowMessage(ACTOR_PENGUS, 0);
@@ -485,10 +489,12 @@ void scIsletsTalkToPengulina(void)
         if (fdScriptGetFlag(FLAG_PENGUS_CHASING_PENGULINA))
         {
             fdActorFaceActor(ACTOR_PENGULINA, MainRoutineStateWork.leaderActorId, 0);
+            // "Pen pen pehnnnn."
             syFieldScriptSetMessageId((Sint32)MsgPenPenPehnnnn);
         }
         else
         {
+            // "Pen pen."
             syFieldScriptSetMessageId((Sint32)MsgPenPen);
         }
         fdScriptShowMessage(ACTOR_PENGULINA, 0);
@@ -512,10 +518,13 @@ void scIsletsMindReadPengulina(void)
     {
         if (fdScriptGetFlag(FLAG_PENGUS_CHASING_PENGULINA))
         {
+            // "Pengus is pretty pleasant, and I like that he likes me... But he's always
+            // chasing..."
             syFieldScriptSetMessageId((Sint32)MsgPengusIsPretty);
         }
         else
         {
+            // "I'm so glad to be back on this side again, with my precious Pengus."
             syFieldScriptSetMessageId((Sint32)MsgIMSoGlad);
         }
         fdScriptShowMessage(ACTOR_PENGULINA, 0);
@@ -631,10 +640,12 @@ void scIsletsTradeWithBird(void)
         if (fdScriptGetFlag(FLAG_BIRD_TRADED))
         {
             scFieldActorWatchAndSetScript(ACTOR_BIRD, MainRoutineStateWork.leaderActorId);
+            // "What do you think? Don't I look fancy? I sure feel fancy! And that's all that..."
             syFieldScriptSetMessageId((Sint32)MsgWhatDoYou);
         }
         else
         {
+            // "I love feeling fancy! I want a really fancy accessory to make me feel extra fancy!"
             syFieldScriptSetMessageId((Sint32)MsgILoveFeeling);
         }
         fdScriptShowMessage(ACTOR_BIRD, 0);
@@ -1046,6 +1057,8 @@ void scIsletsTradeWithDog(void)
         if (fdScriptGetFlag(FLAG_DOG_TRADED))
         {
             scFieldActorWatchAndSetScript(ACTOR_DOG, MainRoutineStateWork.leaderActorId);
+            // "I don't like to waste. I'll just take little tiny laps.", or on a later visit "I
+            // don't want to waste, so I'm just taking little laps."
             if (fdScriptGetFlag(FLAG_DOG_JUST_TRADED))
                 fdScriptSetMessageId(MsgIDonTLike);
             else
@@ -1053,6 +1066,7 @@ void scIsletsTradeWithDog(void)
         }
         else
         {
+            // "The water here is so salty! I wish someone would bring me something tasty to drink."
             fdScriptSetMessageId(MsgTheWaterHere);
         }
         fdScriptShowMessage(ACTOR_DOG, 0);

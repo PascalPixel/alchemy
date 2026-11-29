@@ -1,7 +1,7 @@
 # Dialogue, Menus & Shops
 
 Every bordered UI box in Golden Sun: The Lost Age runs on one shared interface
-engine.
+system.
 
 Villager dialogue, battle messages, the paginated eight-member field menu, the
 Pause menu, shops, General Stores, sanctums, inns, and Sunshine's Forge all
@@ -9,13 +9,13 @@ build on the same window primitives across `window/`, `menu/`, and `shop/`.
 Because every box shares one renderer and palette, changing Window Color in
 Settings recolors the entire interface at once.
 
-The whole UI rests on two patterns from [Engine & Runtime](engine.md). One
+The whole UI rests on two patterns from [The system library](engine.md). One
 per-tick event (`mnWindowSystemUpdate`, or `mnWindowSystemUpdateBattle` in
 combat) animates and types into every open window behind the scenes, and every
 menu or shop counter is a blocking C function running its own `sySynch(1)` input
 loop and returning directly to its caller.
 
-## Shared 12-window engine and context-Huffman text
+## Shared 12-window system and context-Huffman text
 
 ![Slowed-down view of a guest's dialogue box in Daila's inn growing from its center, typing two pages, and shrinking back to its center](https://alchemy.pascalpixel.com/tla/guides/window/window-zoom.gif)
 
@@ -107,7 +107,7 @@ and hold-`R` gear previews, and Djinn adds a 7-topic `Select` reference screen.
 ## Code references
 
 - **[Windows & text (`games/tla/src/window/`)](../../games/tla/src/window/README.md):**
-  File map, 12-window engine, `mnWindowSystemUpdateBattle`, context-Huffman
+  File map, 12-window system, `mnWindowSystemUpdateBattle`, context-Huffman
   decoding, Pause and save UI, and shared battle and debug screens.
 - **[Field menus, intro & credits (`games/tla/src/menu/`)](../../games/tla/src/menu/README.md):**
   File map, eight-member pagination and shortcuts, live-copy Djinn preview, the

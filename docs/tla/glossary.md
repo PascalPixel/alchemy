@@ -89,7 +89,7 @@ Dice** engine (`ENGINE_SUPER_DICE`). Each engine is built on the system library
 (`sy…`), which is a library rather than an engine because it has no loop of its
 own. Menus, shops, and Sunshine's Forge are blocking functions inside the field
 engine, not engines
-([Engine & Runtime](engine.md#1-the-engine-loop-and-cold-starts)). A `mode` is
+([The system library](engine.md#1-the-engine-loop-and-cold-starts)). A `mode` is
 only ever a setting, such as a colour mode or `DebugMode`.
 
 ### Wait, tick, frame, VBlank, and slowdown
@@ -137,7 +137,7 @@ pointer table for compressed assets and **114 `-Os` scene overlays**. Entering a
 scene unpacks one overlay into EWRAM (`0x02008000`) and patches its long
 branches, exposing a fixed **7-stub** entry table (`scene/entry.s`, adding
 `scPrepareMap`) and a build-generated import table
-([Engine & Runtime](engine.md#3-compressed-scene-overlays)).
+([The system library](engine.md#3-compressed-scene-overlays)).
 
 ### Flash chip
 

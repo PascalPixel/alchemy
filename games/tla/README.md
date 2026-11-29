@@ -30,7 +30,7 @@ holds together:
    in a loop while per-tick callbacks move actors and riding platforms, scroll
    maps, and type dialogue behind the scenes.
 
-Start with **[Engine & Runtime](../../docs/tla/engine.md)** if you are new to
+Start with **[The system library](../../docs/tla/engine.md)** if you are new to
 the engine, jump to
 **[How The Lost Age Evolved from The Broken Seal](../../docs/tla/sequel.md)** if
 you already know the first game, or open
@@ -39,7 +39,7 @@ developer toolkit and boot shortcuts.
 
 ## Guide by division
 
-1. **[Engine & Runtime](../../docs/tla/engine.md):** Power-on, five gameplay
+1. **[The system library](../../docs/tla/engine.md):** Power-on, five gameplay
    engines, caller-stack ticks, 24 event slots, compressed scene overlays, and
    atomic 12 KB flash saving.
 2. **[RPG Data & Rules](../../docs/tla/rpg-data.md):** Expanded item, ability,

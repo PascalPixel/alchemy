@@ -3,7 +3,7 @@
 This folder draws every dialogue box, proportional text line, save menu, and
 shared battle or debug screen in Golden Sun: The Broken Seal.
 
-At its core is the window engine in `mnWindowSystemUpdate`, paired with a
+At its core is the window system in `mnWindowSystemUpdate`, paired with a
 Huffman message decoder and a proportional text typer. It also builds the Pause
 and Save screens, character name entry, shared battle command menus, and the
 debug overlays used across the game's engines.
@@ -14,7 +14,7 @@ Below are the decoding and typing mechanics, the Pause and Save UI, and a full
 file map. For the conceptual architecture, see
 [Dialogue, Menus & Shops](../../../../docs/tbs/ui.md).
 
-## Engine mechanics and decoding
+## How it works, and decoding
 
 ![Isaac talks to Garet's sister in Vale: her portrait appears beside a window typing text letter by letter with a bobbing advance arrow](https://alchemy.pascalpixel.com/guides/window/talk.gif)
 

@@ -39,7 +39,7 @@ The 2001 original (8 MB ROM, six languages). Start here if you are new to the
 engine. Its smaller scale makes Camelot's core design easiest to see, and every
 idea you learn here carries straight into the sequel.
 
-- **Guides:** [Engine & Runtime](../docs/tbs/engine.md) ·
+- **Guides:** [The system library](../docs/tbs/engine.md) ·
   [RPG Data & Rules](../docs/tbs/rpg-data.md) ·
   [World, Scenes & Maps](../docs/tbs/world.md) ·
   [Battle & Effects](../docs/tbs/battle.md) ·
@@ -56,7 +56,7 @@ The 2002 sequel (16 MB ROM, six languages). It scales the exact same engine up
 to an eight-member party, 325 scenes, 29 summons with software-rendered 3D
 models, the Lemurian Ship, Sunshine's Forge, and Super Lucky Dice.
 
-- **Guides:** [Engine & Runtime](../docs/tla/engine.md) ·
+- **Guides:** [The system library](../docs/tla/engine.md) ·
   [RPG Data & Rules](../docs/tla/rpg-data.md) ·
   [World, Scenes & Maps](../docs/tla/world.md) ·
   [Battle & Effects](../docs/tla/battle.md) ·

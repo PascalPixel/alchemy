@@ -9,7 +9,7 @@ sanctums, and inns all share the exact same window primitives spread across
 with one shared palette, changing your Window Color in Settings immediately
 recolors everything from Garet's sister's dialogue box to Bilibin's item shop.
 
-The whole interface rests on two patterns from [Engine & Runtime](engine.md).
+The whole interface rests on two patterns from [The system library](engine.md).
 One per-tick event (`mnWindowSystemUpdate`) animates and types into every open
 window behind the scenes, and every menu or shop counter is simply a blocking C
 function that runs its own `sySynch(1)` input loop and returns directly to its

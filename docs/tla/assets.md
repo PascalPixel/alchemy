@@ -11,7 +11,7 @@ cartridge's packed formats.
 
 This page covers the GBA's indexed graphics model, how TLA expands character
 sheets, monster strips, and 3D summon textures, and how the sequel upgrades its
-sound engine with `700+` music tracks, party-aware battle themes, and a higher
+sound driver with `700+` music tracks, party-aware battle themes, and a higher
 sample-rate mixer.
 
 ## GBA graphics fundamentals
@@ -119,7 +119,7 @@ IWRAM mixer in `system/resident_mixer.s`, where it shares the system library's
 - **[Graphics assets (`games/tla/src/graphics/`)](../../games/tla/src/graphics/README.md):**
   Folder inventory of all ~3,400 PNGs and `.tsv` tables, monster strips, and
   `ags-graphics` build details.
-- **[Audio engine & assets (`games/tla/src/sound/`)](../../games/tla/src/sound/README.md):**
+- **[Sound and music (`games/tla/src/sound/`)](../../games/tla/src/sound/README.md):**
   `sound.c`, `sound_test.c`, `sounds.h`, `music_rules.s`,
   `EncounterBattleMusic`, the 528-sample/frame mixer, TLA's `sound/sdk/`
   overrides, and MIDI and WAV sources.

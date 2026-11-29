@@ -1,4 +1,4 @@
-# Engine & Runtime
+# The system library
 
 The system library is the foundation underneath Golden Sun: The Broken Seal.
 

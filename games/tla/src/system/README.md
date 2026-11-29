@@ -11,7 +11,7 @@ drops stack switching from `sySynch()`, adds four event slots, and moves
 
 Use the sections ahead to trace swapped event passes, compiler codegen changes,
 flash saving, the 15-module ROM layout, a file map, and every system call
-changed from TBS. See [Engine & Runtime](../../../../docs/tla/engine.md) for the
+changed from TBS. See [The system library](../../../../docs/tla/engine.md) for the
 conceptual architecture, or
 [The Broken Seal's system library](../../../tbs/src/system/README.md#sgl-lineage-and-call-reference)
 for the full base SGL call reference.

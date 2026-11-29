@@ -1,4 +1,4 @@
-# Engine & Runtime
+# The system library
 
 The system library is the runtime foundation of Golden Sun: The Lost Age.
 

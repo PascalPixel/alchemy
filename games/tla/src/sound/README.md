@@ -1,6 +1,6 @@
-# Audio Engine & Assets (`games/tla/src/sound/`)
+# Sound and music (`games/tla/src/sound/`)
 
-The high-level music and sound effects engine that scores Golden Sun: The Lost
+The high-level music and sound effects code that scores Golden Sun: The Lost
 Age lives here.
 
 Every town theme, battle track, jingle, and spell sound runs through
@@ -9,12 +9,12 @@ debug sound test, and the heard-track bitfield for the Battle Arena. To hold the
 sequel's larger soundtrack, The Lost Age extends BGM into the `700+` range and
 layers five TLA-specific files into [`sdk/`](sdk).
 
-Use the engine notes to trace sound ID ranges, four-player SFX fallback, area
+Use these notes to trace sound ID ranges, four-player SFX fallback, area
 and battle music rules, the IWRAM mixer, and MIDI and WAV naming, then check the
 file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
 [Graphics & Sound](../../../../docs/tla/assets.md#sound-architecture-700-tracks-and-musicplayer2000-m4a).
 
-## Engine notes and `sdk/` overrides
+## How it works, and `sdk/` overrides
 
 - **ID dispatch and 4-player SFX fallback (`sound.c`,
   `../../include/sounds.h`):** IDs `0–79` loop as BGM, `80–99` play as jingles,

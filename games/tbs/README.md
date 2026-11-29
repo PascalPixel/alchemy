@@ -28,13 +28,13 @@ up:
    loop. Behind the scenes, a short list of per-tick callbacks moves actors,
    scrolls maps, and types dialogue one frame at a time.
 
-Start with **[Engine & Runtime](../../docs/tbs/engine.md)** to see both ideas in
+Start with **[The system library](../../docs/tbs/engine.md)** to see both ideas in
 action, or open **[Debug Mode](../../docs/tbs/debug.md)** to explore Camelot's
 built-in developer toolkit.
 
 ## Guide by division
 
-1. **[Engine & Runtime](../../docs/tbs/engine.md):** Power-on, cold-start
+1. **[The system library](../../docs/tbs/engine.md):** Power-on, cold-start
    engines, blocking ticks, per-tick events versus actor scripts, scene
    overlays, and safe flash saving.
 2. **[RPG Data & Rules](../../docs/tbs/rpg-data.md):** Index-based item,

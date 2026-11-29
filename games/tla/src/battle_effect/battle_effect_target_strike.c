@@ -91,8 +91,8 @@ void btEffectRunAcidBite(BATTLE_EFFECT_PARM *args)
     btEffectRunTargetStrike(args, TARGET_STRIKE_STYLE_PINK_SMOKE_BITES);
 }
 
-// Fangs bite the first target three times, draining motes back into the user, added in Mars Djinn
-// colours.
+// Fangs bite the first target three times, draining motes back into the user, drawn
+// additively in Mars Djinn colours.
 //
 // Abilities: Drain Fang.
 void btEffectRunDrainFang(BATTLE_EFFECT_PARM *args)
@@ -116,8 +116,8 @@ void btEffectRunHeatStun(BATTLE_EFFECT_PARM *args)
     btEffectRunTargetStrike(args, TARGET_STRIKE_STYLE_ORANGE_FLASH_GLINT_SLASH);
 }
 
-// Fangs bite the first target three times, draining motes back into the user, added in Mars Djinn
-// colours.
+// Fangs bite the first target three times, draining motes back into the user, drawn
+// additively in Mars Djinn colours.
 //
 // Abilities: Maneater.
 void btEffectRunManeater(BATTLE_EFFECT_PARM *args)
@@ -125,15 +125,14 @@ void btEffectRunManeater(BATTLE_EFFECT_PARM *args)
     btEffectRunTargetStrike(args, TARGET_STRIKE_STYLE_MANEATER);
 }
 
-// Unused: no ability plays it, so the player never sees it: fangs bite the first target once, hard,
-// throwing sparks, in Mars Djinn colours.
+// Unused: no ability plays it. Fangs bite the first target once, hard, throwing sparks, in Mars
+// Djinn colours.
 void btEffectRunUnusedHeavyBite(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunTargetStrike(args, TARGET_STRIKE_STYLE_MARS_HEAVY_BITE);
 }
 
-// Unused: no ability plays it, so the player never sees it: fangs bite the first target once with a
-// flash and sparks, in orange.
+// Unused: no ability plays it. Fangs bite the first target once with a flash and sparks, in orange.
 void btEffectRunUnusedFlashBite(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunTargetStrike(args, TARGET_STRIKE_STYLE_ORANGE_FLASH_BITE);
@@ -147,8 +146,7 @@ void btEffectRunKillSting(BATTLE_EFFECT_PARM *args)
     btEffectRunTargetStrike(args, TARGET_STRIKE_STYLE_MARS_STAR_SLASH);
 }
 
-// Unused: no ability plays it, so the player never sees it: fangs bite the first target once, in
-// blue, with sparks.
+// Unused: no ability plays it. Fangs bite the first target once, in blue, with sparks.
 void btEffectRunUnusedSparkBite(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunTargetStrike(args, TARGET_STRIKE_STYLE_BLUE_SPARK_BITE);
@@ -179,31 +177,40 @@ void btEffectRunMadZephyr(BATTLE_EFFECT_PARM *args)
     ((tick) / (TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_PICTURE_TICKS) * 6))
 
 // The motes in PARTICLES, 128 for each target, then the strike sparks.
-#define TARGET_STRIKE_MOTES_PER_TARGET  128
-#define TARGET_STRIKE_MOTE_SLOTS        512
-#define TARGET_STRIKE_SPARK_COUNT       256
-#define TARGET_STRIKE_SPARKS            (PARTICLES + TARGET_STRIKE_MOTE_SLOTS)
+#define TARGET_STRIKE_MOTES_PER_TARGET    128
+#define TARGET_STRIKE_MOTE_SLOTS          512
+#define TARGET_STRIKE_SPARK_COUNT         256
+#define TARGET_STRIKE_SPARKS              (PARTICLES + TARGET_STRIKE_MOTE_SLOTS)
 // The sparks a slash's hit or a flash sets flying, and a bite's hit; a heavy hit sets them all
 // flying.
-#define TARGET_STRIKE_HIT_SPARKS        32
-#define TARGET_STRIKE_BITE_SPARKS       64
+#define TARGET_STRIKE_HIT_SPARKS          32
+#define TARGET_STRIKE_BITE_SPARKS         64
 // The motes a bite's hit sends out; the first 64 are drawn.
-#define TARGET_STRIKE_BITE_MOTES        16
-#define TARGET_STRIKE_DRAWN_MOTES       64
+#define TARGET_STRIKE_BITE_MOTES          16
+#define TARGET_STRIKE_DRAWN_MOTES         64
 // A flash lives through FlashBurstSheet's six pictures, four ticks each.
-#define TARGET_STRIKE_FLASH_TICKS       (FLASH_BURST_PICTURE_COUNT * 4)
+#define TARGET_STRIKE_FLASH_TICKS         (FLASH_BURST_PICTURE_COUNT * 4)
 // The ticks a drained mote flies out before the user pulls it in.
-#define TARGET_STRIKE_MOTE_FLIGHT_TICKS 10
+#define TARGET_STRIKE_MOTE_FLIGHT_TICKS   10
 // The star's sine steps a 32nd of a turn a tick, and its scale rises to TARGET_STRIKE_STAR_SCALE
 // 256ths, about 2.4 times.
-#define TARGET_STRIKE_STAR_STEP_SHIFT   11
-#define TARGET_STRIKE_STAR_SCALE        612
+#define TARGET_STRIKE_STAR_STEP_SHIFT     11
+#define TARGET_STRIKE_STAR_SCALE          612
 // The hit's pictures in the sprite sheet, by style: SmokeSheet's six 24x48 puffs, FlashBurstSheet's
 // six 32x64 bursts, or StarCrossSheet's star.
-#define TARGET_STRIKE_HIT_PICTURES      12800
+#define TARGET_STRIKE_HIT_PICTURES        12800
 // The bite's stages after the tornado sprite sheet: BeamImage for a slash, BlueDropletSheet
 // otherwise.
-#define TARGET_STRIKE_BITE_PICTURES     3200
+#define TARGET_STRIKE_BITE_PICTURES       3200
+// Each hit has its own TARGET_STRIKE_HIT_SLOTS of the state's particles for its puffs of smoke or
+// flashes, and sets TARGET_STRIKE_HIT_PUFFS of them going; Angle Spike's slash sets only
+// TARGET_STRIKE_ANGLE_SPIKE_FLASHES.
+#define TARGET_STRIKE_HIT_SLOTS           16
+#define TARGET_STRIKE_HIT_PUFFS           8
+#define TARGET_STRIKE_ANGLE_SPIKE_FLASHES 4
+// The fangs' stage, of TargetStrikeBiteStages' four, where they close on the target: the hit lands
+// on it, and they are held there after the last bite.
+#define TARGET_STRIKE_BITE_CLOSED         3
 
 // Strikes the first target with slashes or a bite of closing fangs, with the extras its style's
 // flags choose (TARGET_STRIKE_STYLE): smoke, motes that stream back into the user, glints, sparks,
@@ -213,7 +220,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     SCREEN_POINT         ground;
     SCREEN_POINT         targetPos;
-    SCREEN_POINT         alternate;
+    SCREEN_POINT         unscaled;
     SCREEN_POINT         center;
     SCREEN_POINT         pos;
     BLITTER_PAIR         draw;
@@ -225,7 +232,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     Uint8               *sheet;
     BATTLE_CAMERA       *camera;
     MOTION_OBJECT       *target;
-    MOTION_OBJECT       *src;
+    MOTION_OBJECT       *user;
     Sint32               resource;
     Sint32               i;
 
@@ -353,8 +360,8 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     // Aim at the middle of the first target.
     btEffectPosProjectScaledBattler(args->targets[0], &targetPos);
-    btEffectPosProjectBattler(args->targets[0], &alternate);
-    targetPos.y += (alternate.y - targetPos.y) / 2;
+    btEffectPosProjectBattler(args->targets[0], &unscaled);
+    targetPos.y += (unscaled.y - targetPos.y) / 2;
 
     for (frame = 0; frame != TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_TICKS); frame++)
     {
@@ -376,8 +383,8 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         || mode == TARGET_STRIKE_STYLE_LIGHTNING_EIGHT_SPARK_SLASHES))
                 {
                     btEffectPosProjectScaledBattler(args->targets[0], &targetPos);
-                    btEffectPosProjectBattler(args->targets[0], &alternate);
-                    targetPos.y += (alternate.y - targetPos.y) / 2;
+                    btEffectPosProjectBattler(args->targets[0], &unscaled);
+                    targetPos.y += (unscaled.y - targetPos.y) / 2;
                     targetPos.y += (syRandom() & 15) - 8;
                 }
                 if (args->side == EFFECT_SIDE_PARTY)
@@ -479,22 +486,24 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                     if (mode == TARGET_STRIKE_STYLE_ORANGE_FLASH_SPARK_SLASH)
                     {
-                        for (i = 0; i != 4; i++)
+                        for (i = 0; i != TARGET_STRIKE_ANGLE_SPIKE_FLASHES; i++)
                         {
-                            PARTICLE *puff =
-                                &state->particles[TARGET_STRIKE_SLASH(mode, frame) * 16 + i];
+                            PARTICLE *puff = &state->particles[TARGET_STRIKE_SLASH(mode, frame)
+                                                                   * TARGET_STRIKE_HIT_SLOTS
+                                                               + i];
 
-                            puff->variant = 0;
+                            puff->variant  = 0;
                         }
                     }
                     else
                     {
-                        for (i = 0; i != 8; i++)
+                        for (i = 0; i != TARGET_STRIKE_HIT_PUFFS; i++)
                         {
-                            PARTICLE *puff =
-                                &state->particles[TARGET_STRIKE_SLASH(mode, frame) * 16 + i];
+                            PARTICLE *puff = &state->particles[TARGET_STRIKE_SLASH(mode, frame)
+                                                                   * TARGET_STRIKE_HIT_SLOTS
+                                                               + i];
 
-                            puff->variant = 0;
+                            puff->variant  = 0;
                         }
                     }
                 }
@@ -518,7 +527,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             else
             {
-                stage = 3;
+                stage = TARGET_STRIKE_BITE_CLOSED;
             }
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
                                 EFFECT_CLIP_BOUNDS,
@@ -579,17 +588,19 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     spark->variant  = (syRandom() & 15) + 7;
                 }
-                for (i = 0; i != 8; i++)
+                for (i = 0; i != TARGET_STRIKE_HIT_PUFFS; i++)
                 {
-                    PARTICLE *puff = &state->particles[TARGET_STRIKE_SLASH(mode, frame) * 16 + i];
+                    PARTICLE *puff =
+                        &state->particles[TARGET_STRIKE_SLASH(mode, frame) * TARGET_STRIKE_HIT_SLOTS
+                                          + i];
 
-                    puff->variant  = 0;
+                    puff->variant = 0;
                 }
                 for (i = 0; i != TARGET_STRIKE_BITE_MOTES; i++)
                     PARTICLES[TARGET_STRIKE_SLASH(mode, frame) * TARGET_STRIKE_BITE_MOTES + i]
                         .variant = 0;
             }
-            if (stage == 3)
+            if (stage == TARGET_STRIKE_BITE_CLOSED)
                 glint = 1;
         }
 
@@ -597,8 +608,8 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if ((TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_FLAGS) & STRIKE_GLINTS) && glint)
         {
             btEffectPosProjectScaledBattler(args->targets[0], &center);
-            btEffectPosProjectBattler(args->targets[0], &alternate);
-            center.y += (alternate.y - center.y) / 2;
+            btEffectPosProjectBattler(args->targets[0], &unscaled);
+            center.y += (unscaled.y - center.y) / 2;
             for (i = 0; i != 3; i++)
             {
                 Sint32 image  = frame & 3;
@@ -636,7 +647,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // and its branch back.
         for (k = 0; k != 1; k++)
         {
-            src = btObjectGetStub(args->user)->object;
+            user = btObjectGetStub(args->user)->object;
 
             // Wisps of smoke rise and spread for SMOKE_PUFF_TICKS.
             if (TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_FLAGS) & STRIKE_SMOKE)
@@ -709,9 +720,9 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         mote->variant++;
                         if (mote->variant > TARGET_STRIKE_MOTE_FLIGHT_TICKS)
                         {
-                            Sint32 dx        = (src->x - mote->x) >> 8;
-                            Sint32 dy        = (src->y - mote->y + toFIXED(20)) >> 8;
-                            Sint32 dz        = (src->z - mote->z) >> 8;
+                            Sint32 dx        = (user->x - mote->x) >> 8;
+                            Sint32 dy        = (user->y - mote->y + toFIXED(20)) >> 8;
+                            Sint32 dz        = (user->z - mote->z) >> 8;
 
                             mote->velocityX += dx;
                             mote->velocityY += dy;
@@ -832,7 +843,7 @@ UNUSED void btEffectRunBladeRain(BATTLE_EFFECT_PARM *args)
     draw[1] = RamHeapSlots->ramCodePaired;
     blit    = draw;
     btResourceLoadAndDecompress(RESOURCE_CROSSED_DAGGERS_SHEET, state->sheet, 1, 1);
-    // each transfer clears the canvas
+    // Each transfer clears the canvas.
     state->transferMode  = CANVAS_COPY_AND_CLEAR;
     state->transferValue = 0;
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
@@ -1029,22 +1040,23 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
         // glow.
         if (frame <= 55)
         {
-            Sint32 n;
+            Sint32 picture;
             Sint32 flags;
 
-            n     = frame / 2 % 4; // a pillar picture every 2 ticks
-            flags = EFFECT_CLIP_BOUNDS;
+            picture = frame / 2 % 4; // a pillar picture every 2 ticks
+            flags   = EFFECT_CLIP_BOUNDS;
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
             draw[1] = RamHeapSlots->ramCodePaired;
             draw[1](canvas,
-                    state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
+                    state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
                     47,
                     ground.y - ELEMENT_PILLAR_HALF_HEIGHT,
                     ELEMENT_PILLAR_HALF_WIDTH,
                     ELEMENT_PILLAR_HALF_HEIGHT);
-            n = frame / 4 % 3; // a glow picture every 4 ticks
+            picture = frame / 4 % 3; // a glow picture every 4 ticks
             draw[1](canvas,
-                    state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_GLOW) + ELEMENT_PILLAR_GLOW,
+                    state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_GLOW)
+                        + ELEMENT_PILLAR_GLOW,
                     40,
                     ground.y - 36,
                     ELEMENT_PILLAR_GLOW_WIDTH,
@@ -1053,16 +1065,17 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
             flags = EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X;
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
             draw[1] = RamHeapSlots->ramCodePaired;
-            n       = frame / 2 % 4;
+            picture = frame / 2 % 4;
             draw[1](canvas,
-                    state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
+                    state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
                     64,
                     ground.y - ELEMENT_PILLAR_HALF_HEIGHT,
                     ELEMENT_PILLAR_HALF_WIDTH,
                     ELEMENT_PILLAR_HALF_HEIGHT);
-            n = frame / 4 % 3;
+            picture = frame / 4 % 3;
             draw[1](canvas,
-                    state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_GLOW) + ELEMENT_PILLAR_GLOW,
+                    state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_GLOW)
+                        + ELEMENT_PILLAR_GLOW,
                     64,
                     ground.y - 36,
                     ELEMENT_PILLAR_GLOW_WIDTH,
@@ -1075,24 +1088,24 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
         // Each mote circles, rising 5 pixels and widening 4 pixels a tick.
         for (i = 0; i != ELEMENT_PILLAR_MOTES; i++)
         {
-            PARTICLE *fleck = &PARTICLES[i];
+            PARTICLE *mote = &PARTICLES[i];
 
-            if (fleck->variant >= 0)
+            if (mote->variant >= 0)
             {
                 Sint32 size;
 
-                point[0]  = fleck->z * sySin(fleck->x) >> 4;
-                point[2]  = -(fleck->z * syCos(fleck->x) >> 4);
-                point[1]  = fleck->y;
-                fleck->x += TRIG_TURN / ELEMENT_PILLAR_TURN_TICKS;
-                fleck->y += toFIXED(5);
-                fleck->z += 64;
+                point[0]  = mote->z * sySin(mote->x) >> 4;
+                point[2]  = -(mote->z * syCos(mote->x) >> 4);
+                point[1]  = mote->y;
+                mote->x  += TRIG_TURN / ELEMENT_PILLAR_TURN_TICKS;
+                mote->y  += toFIXED(5);
+                mote->z  += 64;
                 btEffectPosProjectPoint(point, &screenPos);
                 screenPos.x /= 2;
                 size         = (i & 1) + args->variant;
                 EFFECT_DRAW_FLARE(draw[0], canvas, sheet, screenPos.x, screenPos.y, size);
             }
-            fleck->variant++;
+            mote->variant++;
         }
         EFFECT_END_TICK(state);
     }
@@ -1158,8 +1171,9 @@ void btEffectRunBackgroundFadeIn(BATTLE_EFFECT_PARM *args)
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
 
-    // Keep the battle background's image aside, show the battle background with its colours black,
-    // and flash the first target.
+    // The battle background's image is copied to the map cell buffer, and the copy at once filled
+    // with level 1; the battle background shows with its colours black, and the first target
+    // flashes.
     syWordsCopy(RamMapMetatileBuffer, (void *)BG_CHAR_BLOCK(2), BATTLE_BACKGROUND_BYTES);
     syWordsFill(RamMapMetatileBuffer, BATTLE_BACKGROUND_BYTES, CANVAS_FILL_WORD(1));
     state->savedBg1X = BgScrollWork[1].x;
@@ -1216,6 +1230,10 @@ void btEffectRunBackgroundFadeIn(BATTLE_EFFECT_PARM *args)
 #undef TARGET_STRIKE_MOTE_FLIGHT_TICKS
 #undef TARGET_STRIKE_HIT_PICTURES
 #undef TARGET_STRIKE_BITE_PICTURES
+#undef TARGET_STRIKE_HIT_SLOTS
+#undef TARGET_STRIKE_HIT_PUFFS
+#undef TARGET_STRIKE_ANGLE_SPIKE_FLASHES
+#undef TARGET_STRIKE_BITE_CLOSED
 #undef BLADE_RAIN_TICKS
 #undef BLADE_RAIN_SWORDS
 #undef BLADE_RAIN_STEP_SHIFT

@@ -3234,12 +3234,11 @@ static Sint32 scValeDistanceInPixels(FIXED *first, FIXED *second)
     return sySquartIWRAM(dx * dx + dy * dy + dz * dz);
 }
 
-// Whether the man guarding Mt. Aleph sees the target.
+// Whether the man guarding Mt. Aleph sees the target, and stops on his beat if he does.
 //
-// He sees it within range pixels and in the sixteenth of a turn he faces or the one either side of
-// it, or always when force is set.
-//
-// Returns 1 when he is stopped.
+// He sees it within `range` pixels and in the sixteenth of a turn he faces or the one either side
+// of it, or always when `force` is set; sceneCount remembers that he stopped for it. While a menu
+// holds him (paused, but not by sight) he only stands. Returns 1 when he is stopped.
 static Sint32 scValeTestFacing(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
 {
     Sint32 result;

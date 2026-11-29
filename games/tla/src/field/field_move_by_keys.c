@@ -505,7 +505,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             FIXED topZ = metatileZ - toFIXED(8);
 
             if (fdMapGridCheckCollisionAt(actor->x.fixed, topZ, actor->layer, actor->groundHeight)
-                == 2)
+                == COLLISION_IMPASSABLE)
             {
                 actor->y.fixed -= toFIXED(1);
             }

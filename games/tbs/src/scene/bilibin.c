@@ -170,8 +170,10 @@ BILIBIN_RIPPLE_TIMER BilibinRippleTimer;
 // The party has looked once at the tree at Bilibin's entrance, so a second look says it looks like
 // a living person.
 #define FLAG_BILIBIN_TREE_EXAMINED         FLAG_AREA_TEMP_01
-// McCoy's gate guards have let the party in but it has not yet entered the palace. The garden guard
-// who reads it is in another area, so it is cleared before he can.
+// Set on arriving in Bilibin while McCoy's guards have let the party in and it has not yet entered
+// the palace. Its only reader is the east guard at the palace door, in McCoy's Palace Grounds;
+// those are another area (AREA_MCCOYS_PALACE), so walking there clears every area flag first, and
+// he never scolds the party for keeping McCoy waiting.
 #define FLAG_BILIBIN_KEEPING_MCCOY_WAITING FLAG_AREA_TEMP_04
 
 // Metatile behaviors the three maps' cues answer besides the exits and the doors, whose metatile
@@ -462,8 +464,12 @@ static void scBilibinOpenDoorAndLeave(void)
     }
     else
     {
+        // Isaac steps to the middle of the door's column and walks 16 pixels north, into the
+        // doorway.
         fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 3, -16);
     }
+    // The item shop's door is cut into the cliff: at sprite priority 3 the rock over the doorway
+    // hides Isaac's head as he walks under it. At the other doors he keeps priority 2.
     if (exitIndex == BILIBIN_TO_ITEM_SHOP - BILIBIN_TO_INN)
     {
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 3);

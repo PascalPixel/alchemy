@@ -136,67 +136,28 @@ typedef enum COLOSSEUM_NAVAMPA_MATCH_SPARE_METATILE
 
 Sint32 ColosseumNavampaMatchSleepTick BSS_DATA ALIGNED(16);
 // Unused: twelve bytes after the sleep tick that nothing reads.
-Uint8                     ColosseumNavampaMatchUnusedAfterSleepTick[12] BSS_DATA;
-// The shared Colosso code's state, in the order the scene's memory lays it out; the shared files
-// that use it say what each holds: the guide's pointer (colosso_guide.c), the lettering
-// (colosso_task.c) and where Isaac stood before he was shown on a stage (colosso_guide.c).
-Sint16 ColossoPointerStep BSS_DATA;
-Sint16 ColossoLetteringScaleDuration BSS_DATA ALIGNED(4);
-Sint16 ColossoPointerFlip BSS_DATA            ALIGNED(4);
-// Isaac's z before he is shown on the stage, 16.16 fixed-point pixels.
-FIXED ColossoWarriorStartZ                    BSS_DATA;
-Sint16 ColossoPointerEndX                     BSS_DATA;
-Sint16 ColossoLetteringParameter BSS_DATA     ALIGNED(4);
-Sint16 ColossoLetteringScaleStart BSS_DATA    ALIGNED(4);
-Sint16 ColossoLetteringMoveDuration BSS_DATA  ALIGNED(4);
-Sint32 ColossoLetteringPosition               BSS_DATA;
-Sint16 ColossoPointerBlink                    BSS_DATA;
-Sint16 ColossoLetteringScaleTarget BSS_DATA   ALIGNED(4);
-Sint16 ColossoLetteringMoveStep BSS_DATA      ALIGNED(4);
-Sint16 ColossoPointerY BSS_DATA               ALIGNED(4);
-Sint16 ColossoLetteringFadeStep BSS_DATA      ALIGNED(4);
-// Isaac's facing before scColossoFadeInWarrior, which scColossoRestoreWarrior puts back.
-Sint32 ColossoWarriorStartAngle               BSS_DATA;
-Sint16 ColossoPointerSteps                    BSS_DATA;
-Sint16 ColossoLetteringMode BSS_DATA          ALIGNED(4);
-Sint16 ColossoLetteringFadeTarget BSS_DATA    ALIGNED(4);
-Sint16 ColossoLetteringFadeStart BSS_DATA     ALIGNED(4);
-Sint16 ColossoLetteringTimer BSS_DATA         ALIGNED(4);
-Sint16 *ColossoLetteringScript                BSS_DATA;
-POINTER_COORDINATE ColossoPointerStartX       BSS_DATA;
-Sint16 ColossoLetteringFadeDuration BSS_DATA  ALIGNED(4);
-Uint8                                      ColosseumNavampaMatchUnusedAfterFadeDuration[6] BSS_DATA;
-// The blinking pointer's sprite part: the queue link and attributes 0 to 2.
-Sint32                                     ColossoPointerOam[3] BSS_DATA;
-POINTER_COORDINATE ColossoPointerStartY    BSS_DATA;
-// The lettering's sprite parts, three words each, written every tick.
-Uint32                                     ColossoLetteringSprites[12] BSS_DATA;
-Sint16 ColossoLetteringMoveStart           BSS_DATA;
-Sint16 ColossoPointerX BSS_DATA            ALIGNED(4);
-Sint16 ColossoLetteringMoveTarget BSS_DATA ALIGNED(4);
-Sint16 ColossoLetteringScaleStep BSS_DATA  ALIGNED(4);
-Sint16 ColossoPointerEndY BSS_DATA         ALIGNED(4);
-// Isaac's x before he is shown on the stage, 16.16 fixed-point pixels.
-FIXED ColossoWarriorStartX                 BSS_DATA;
+Uint8 ColosseumNavampaMatchUnusedAfterSleepTick[12] BSS_DATA;
+#include "shared/colosso_state.c"
+#include "shared/colosso_tour.c"
 
-Sint32                                     scInit(void);
-extern const Sint32                        ColosseumNavampaMatchSidewalkLogOffBelt[];
-extern const Sint8                         ColosseumNavampaMatchWallWedgeCycle[][6];
-extern const Uint16                        ColosseumNavampaMatchFacingAngles[];
-extern const Sint32                        ColosseumNavampaMatchSidewalkLogScript[];
-extern SCENE_ENTRANCE                      ColosseumNavampaMatchEntrances[];
-extern Uint32                              ColosseumNavampaMatchExits[];
-extern ACTOR_PLACE                         ColosseumNavampaMatchActorPlacements[];
-extern Sint32                              ColosseumNavampaMatchWallWedgeStep;
-extern Uint32                              ColosseumNavampaMatchWallWedgeTimer;
-extern CUE                                 ColosseumNavampaMatchCues[];
-extern Sint32                              ColosseumNavampaMatchOpponentAfterBattle[];
-extern Sint32                              ColosseumNavampaMatchLeaderActionA[];
-extern Sint32                              ColosseumNavampaMatchLeaderActionB[];
-extern Sint32                              ColosseumNavampaMatchLeaderActionC[];
-extern Sint32                              ColosseumNavampaMatchLeaderScaleScript[];
-extern Sint32                              ColosseumNavampaMatchSleepZScript[];
-extern char                                HexDigits[20];
+Sint32                scInit(void);
+extern const Sint32   ColosseumNavampaMatchSidewalkLogOffBelt[];
+extern const Sint8    ColosseumNavampaMatchWallWedgeCycle[][6];
+extern const Uint16   ColosseumNavampaMatchFacingAngles[];
+extern const Sint32   ColosseumNavampaMatchSidewalkLogScript[];
+extern SCENE_ENTRANCE ColosseumNavampaMatchEntrances[];
+extern Uint32         ColosseumNavampaMatchExits[];
+extern ACTOR_PLACE    ColosseumNavampaMatchActorPlacements[];
+extern Sint32         ColosseumNavampaMatchWallWedgeStep;
+extern Uint32         ColosseumNavampaMatchWallWedgeTimer;
+extern CUE            ColosseumNavampaMatchCues[];
+extern Sint32         ColosseumNavampaMatchOpponentAfterBattle[];
+extern Sint32         ColosseumNavampaMatchLeaderActionA[];
+extern Sint32         ColosseumNavampaMatchLeaderActionB[];
+extern Sint32         ColosseumNavampaMatchLeaderActionC[];
+extern Sint32         ColosseumNavampaMatchLeaderScaleScript[];
+extern Sint32         ColosseumNavampaMatchSleepZScript[];
+extern char           HexDigits[20];
 
 // UB: this calls a void function through an Sint32 function type, the call the bytes show; UBFIX
 // calls it as declared.
@@ -1037,48 +998,17 @@ UNUSED static void scColosseumNavampaMatchUnusedAskToControlCharacter(Sint32 cha
     }
 }
 
-// Reaching Colosseum Final 3's arena, the leader takes a prize and fights Navampa.
-static void scColosseumNavampaMatchReachArena(void)
-{
-    Sint32 opponentFirst;
-    Sint32 i;
-    // ENCOUNTER_ZONE_COLOSSO's group for this match's opponent with the better prize; the next is
-    // the same opponent without it.
-    Sint32 firstGroup = 4;
-    scColossoNoOperation();
-    fdScriptStart();
-    opponentFirst = scColossoTakePrize(ITEM_CLAYMORE, ITEM_HUNTERS_SWORD);
-    scColossoWaitForOpponentToFinish();
-    // Up to ten waits of 300 ticks while the opponent holds up his prize.
-    for (i = 0; i < 10; i++)
-    {
-        fdActorWaitForScriptEndById(ACTOR_OPPONENT);
-    }
-    fdActorSetSpeed(ACTOR_OPPONENT, 1);
-    fdActorWalkTo(ACTOR_OPPONENT, 1528, 192);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-    fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 1496, 192);
-    fdActorSetAnimation(ACTOR_OPPONENT, ANIM_STAND);
-    fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_OPPONENT, 0);
-    fdScriptWait(10);
-    fdActorSetAnimation(ACTOR_OPPONENT, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
-    fdScriptWait(20);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 2);
-    fdActorSetSpeed(ACTOR_OPPONENT, 2);
-    fdActorWalkTo(ACTOR_PARTY_LEADER, 1504, 192);
-    fdActorWalkToAndWait(ACTOR_OPPONENT, 1520, 192);
-    fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_STRIDE);
-    fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_FIGHTING_STANCE);
-    fdScriptWait(10);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_COLOSSO, firstGroup - opponentFirst + 1);
-    SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdScriptSetAfterBattleDestination(SCENE_COLOSSEUM_NAVAMPA_MATCH,
-                                      COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_WON);
-    fdScriptSetDefeatDestination(SCENE_COLOSSEUM_NAVAMPA_MATCH,
-                                 COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_LOST);
-    gmFlagSet(FLAG_KEEP_MUSIC_ONCE);
-}
+// The arena at the east end, where Isaac and Navampa meet: the Claymore and the Hunter's Sword are
+// the prizes, and the two stand in line along z 192, Navampa to the east.
+#define COLOSSO_BETTER_PRIZE     ITEM_CLAYMORE
+#define COLOSSO_OTHER_PRIZE      ITEM_HUNTERS_SWORD
+#define COLOSSO_ARENA_X          1512
+#define COLOSSO_ARENA_Z          192
+#define COLOSSO_OPPONENT_SIDE    1
+#define COLOSSO_SCENE            SCENE_COLOSSEUM_NAVAMPA_MATCH
+#define COLOSSO_AFTER_MATCH_WON  COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_WON
+#define COLOSSO_AFTER_MATCH_LOST COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_LOST
+#include "shared/colosso_arena.c"
 
 // Walking on from the east end of the log-rolling area (metatile (83, 13)) hops Isaac forward
 // across the gap, if no stone pillar stands in the way and there is somewhere to land.
@@ -1306,8 +1236,8 @@ Sint32 scInit(void)
             scColossoStartRaceGauge(ACTOR_PARTY_LEADER,
                                     ACTOR_OPPONENT,
                                     6,
-                                    toFIXED(1512),
-                                    toFIXED(192),
+                                    toFIXED(COLOSSO_ARENA_X),
+                                    toFIXED(COLOSSO_ARENA_Z),
                                     ACTOR_PRIZE_A,
                                     ACTOR_PRIZE_B);
             // The doorway Isaac sets out from, (5, 2..3), takes the two metatiles kept at (127,
@@ -1637,20 +1567,7 @@ static void scColosseumNavampaMatchIntroduceThirdFinals(Sint32 guideId)
     guideX = actor->x.part[0].integer;
     guideZ = actor->z.part[0].integer;
     fdScriptStart();
-    fdActorSetSpeed(guideId, 1);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-    fdActorSetSpeed(ACTOR_GARET, 1);
-    fdActorSetSpeed(ACTOR_IVAN, 1);
-    fdActorSetSpeed(ACTOR_MIA, 1);
-    fdActorSetPosFX(ACTOR_PARTY_LEADER, toFIXED(guideX), (toFIXED(guideZ) - toFIXED(48)));
-    fdActorSetPosFX(ACTOR_GARET, toFIXED(guideX) - toFIXED(16), toFIXED(guideZ) - toFIXED(40));
-    fdActorSetPosFX(ACTOR_IVAN, toFIXED(guideX) + toFIXED(16), toFIXED(guideZ) - toFIXED(40));
-    fdActorSetPosFX(ACTOR_MIA, toFIXED(guideX), (toFIXED(guideZ) - toFIXED(32)));
-    fdActorSetPosFX(guideId, toFIXED(guideX), (toFIXED(guideZ) - toFIXED(80)));
-    fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_NORTH;
-    fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
-    fdScriptStartScreenTransition();
-    fdScriptWaitTransitionTicks();
+    scColossoGatherPartyForTour(guideId, guideX, guideZ);
     fdScriptSetMessageId(MsgColossoSiteThirdFinals);
     fdActorSetAnimationAndWait(guideId, ANIM_NOD);
     // "This is the site of the third finals match."
@@ -1669,31 +1586,7 @@ static void scColosseumNavampaMatchIntroduceThirdFinals(Sint32 guideId)
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdScriptWait(6);
-    fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
-    actor = fdActorGet(ACTOR_PARTY_LEADER);
-    if (actor != NULL)
-    {
-        fdActorSetDestination(ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
-    }
-    fdActorSetAnimation(ACTOR_IVAN, ANIM_WALK);
-    actor = fdActorGet(ACTOR_PARTY_LEADER);
-    if (actor != NULL)
-    {
-        fdActorSetDestination(ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
-    }
-    fdActorSetAnimation(ACTOR_MIA, ANIM_WALK);
-    actor = fdActorGet(ACTOR_PARTY_LEADER);
-    if (actor != NULL)
-    {
-        fdActorSetDestination(ACTOR_MIA, actor->x.part[0].integer, actor->z.part[0].integer);
-    }
-    fdActorWalkToAndWait(guideId, guideX - 16, guideZ - 64);
-    fdActorSetPos(ACTOR_GARET, 0, 0);
-    fdActorSetPos(ACTOR_IVAN, 0, 0);
-    fdActorSetPos(ACTOR_MIA, 0, 0);
-    fdActorWalkToAndWait(guideId, guideX - 16, guideZ - 16);
-    fdActorWalkToAndWait(guideId, guideX, guideZ);
-    fdActorFaceDirection(guideId, FACING_NORTH, 10);
+    scColossoEndTour(guideId, guideX, guideZ);
     fdScriptEnd();
 }
 
@@ -2325,7 +2218,7 @@ CUE ColosseumNavampaMatchCues[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_LOG_AREA_STONE_C, FLAG_FIRST_LOG_AREA_STONE_SETTLED + 2, SCRIPT_REF(scColosseumNavampaMatchUpdateLogAreaStoneMetatiles) },
     { CUE_STEP, METATILE_BEHAVIOR_SCALES_LEDGE, FLAG_ON_SCALES, SCRIPT_REF(scColosseumNavampaMatchStepOnScales) },
     { CUE_STEP, METATILE_BEHAVIOR_OFF_SCALES, IF_FLAG_SET(FLAG_ON_SCALES), SCRIPT_REF(scColosseumNavampaMatchStepOffScales) },
-    { CUE_STEP, METATILE_BEHAVIOR_ARENA_ENTRY, FLAG_COLOSSEUM_ARENA_CLOSED, SCRIPT_REF(scColosseumNavampaMatchReachArena) },
+    { CUE_STEP, METATILE_BEHAVIOR_ARENA_ENTRY, FLAG_COLOSSEUM_ARENA_CLOSED, SCRIPT_REF(scColossoReachArena) },
     { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_SMOKE_BOMB_CHEST, FLAG_COLOSSEUM_NAVAMPA_MATCH_SMOKE_BOMB_CHEST_OPENED, FIND_ITEM(ITEM_SMOKE_BOMB) },
     { EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_NUT_CHEST, FLAG_COLOSSEUM_NAVAMPA_MATCH_NUT_CHEST_OPENED, FIND_ITEM(ITEM_NUT) },
     { EXAMINE_CUE(EXAMINE_CHEST) | CUE_FLAG_FACING | FACING_WEST, METATILE_BEHAVIOR_SLEEP_BOMB_CHEST, FLAG_COLOSSEUM_NAVAMPA_MATCH_SLEEP_BOMB_CHEST_OPENED, FIND_ITEM(ITEM_SLEEP_BOMB) },

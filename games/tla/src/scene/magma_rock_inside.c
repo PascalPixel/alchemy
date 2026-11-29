@@ -177,7 +177,9 @@ typedef enum MAGMA_ROCK_INSIDE_FURY_ACTOR_ID
 } MAGMA_ROCK_INSIDE_FURY_ACTOR_ID;
 
 // The room of the cracked pillars: three statues, the two cracked pillars Burst breaks, ten lava
-// platforms, three pillars to push and a column.
+// platforms, three pillars to push and a column. Its north statue and its upper hall's two
+// platforms stand in the slots ACTOR_STATUE, ACTOR_WEST_PLATFORM and ACTOR_EAST_PLATFORM name, as
+// in the entrance hall and Fury's room.
 typedef enum MAGMA_ROCK_INSIDE_CRACKED_PILLARS_ACTOR_ID
 {
     ACTOR_CRACKED_PILLAR_A  = ACTOR_FIRST_PLACED + 1,
@@ -1621,25 +1623,25 @@ struct ACTOR;
 void scMagmaRockInsideGrowFlame(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
-    ACTOR       *object;
-    ACTOR       *actor;
-    ACTOR       *other;
+    ACTOR       *flame;
+    ACTOR       *silhouette;
+    ACTOR       *pillar;
     Sint32       i;
 
-    object = fdActorGetById(state->psynergyHitObject);
-    scFieldActorSetSpriteColor(object, SPRITE_COLOR_NORMAL);
+    flame = fdActorGetById(state->psynergyHitObject);
+    scFieldActorSetSpriteColor(flame, SPRITE_COLOR_NORMAL);
     fdScriptPlaySound(SE_WHOOSH);
     i = 0;
     do
     {
-        object->scaleY = object->scaleX += toFIXED(1) / FLAME_GROW_STEPS;
+        flame->scaleY = flame->scaleX += toFIXED(1) / FLAME_GROW_STEPS;
         sySynch(5);
         i++;
     } while (i != FLAME_GROW_STEPS);
     fdScriptSetFlag(FLAG_TORCH_LIT(state->psynergyHitObject));
     if (fdScriptGetFlag(FLAG_WEST_TORCH_LIT) && fdScriptGetFlag(FLAG_EAST_TORCH_LIT))
     {
-        other = fdActorGetById(ACTOR_BLOCKING_PILLAR);
+        pillar = fdActorGetById(ACTOR_BLOCKING_PILLAR);
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
         fdMapGridSetShake(2, 1, 1);
@@ -1652,24 +1654,24 @@ void scMagmaRockInsideGrowFlame(void)
         REG_BLDALPHA = BLEND_ALPHA(0, 16);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
         {
-            ACTOR *prepared    = fdActorCreateSilhouette(other->x.fixed,
-                                                      other->groundHeight,
-                                                      other->z.fixed + toFIXED(48),
-                                                      SPRITE_YELLOW_BLOCK);
+            ACTOR *copy         = fdActorCreateSilhouette(pillar->x.fixed,
+                                                  pillar->groundHeight,
+                                                  pillar->z.fixed + toFIXED(48),
+                                                  SPRITE_YELLOW_BLOCK);
 
-            other->motionFlags = 0;
-            actor              = prepared;
+            pillar->motionFlags = 0;
+            silhouette          = copy;
         }
         i = 0;
         do
         {
-            other->y.fixed -= toFIXED(1);
+            pillar->y.fixed -= toFIXED(1);
             scFieldScriptWait(5);
             i++;
         } while (i != PILLAR_SINK_DEPTH);
         fdScriptPlaySound(SE_FLAME_GROW);
-        fdActorSelectAnimation(other, 4);
-        fdActorRelease(actor);
+        fdActorSelectAnimation(pillar, 4);
+        fdActorRelease(silhouette);
         scFieldScriptWait(1);
         REG_BLDCNT = 0;
         scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 38, 18, 0);
@@ -1913,7 +1915,7 @@ void scMagmaRockInsideStepOnMarker(void)
     metatile = fdMapMetatileGetAttributes(
         MAPGRID_LAYER_OVERHEAD, FIELD_METATILE(leader->x.fixed), FIELD_METATILE(leader->z.fixed));
     cue        = &state->raisedCue;
-    // The marker's row: 54 for the first, four rows up for each after it.
+    // The marker's row in 8-pixel steps: 54 for the first, two metatiles up for each after it.
     row       -= (*cue - (STEP_METATILE_CUE_BASE + 1)) << 2;
     metatile >>= 8;
     if (metatile != MARKER_WALKWAY_END && metatile != MARKER_PLATFORM_FOOT)
@@ -1942,23 +1944,23 @@ DEFINE_MAGMA_ROCK_INSIDE_LIGHT_TORCH(
 // (7, 21)), the way out of the room.
 void scMagmaRockInsideGrowTabletFlame(void)
 {
-    ACTOR *object;
-    ACTOR *actor;
-    ACTOR *other;
+    ACTOR *flame;
+    ACTOR *silhouette;
+    ACTOR *pillar;
     Sint32 i;
 
-    object = fdActorGet(FieldStateWork->psynergyHitObject);
-    scFieldActorSetSpriteColor(object, SPRITE_COLOR_NORMAL);
+    flame = fdActorGet(FieldStateWork->psynergyHitObject);
+    scFieldActorSetSpriteColor(flame, SPRITE_COLOR_NORMAL);
     fdScriptPlaySound(SE_WHOOSH);
     i = 0;
     do
     {
-        object->scaleY = object->scaleX += toFIXED(1) / FLAME_GROW_STEPS;
+        flame->scaleY = flame->scaleX += toFIXED(1) / FLAME_GROW_STEPS;
         sySynch(5);
         i++;
     } while (i != FLAME_GROW_STEPS);
     fdScriptSetFlag(FLAG_TABLET_TORCH_LIT);
-    other = fdActorGet(ACTOR_TORCH_PILLAR);
+    pillar = fdActorGet(ACTOR_TORCH_PILLAR);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdMapGridSetShake(2, 1, 1);
@@ -1971,22 +1973,24 @@ void scMagmaRockInsideGrowTabletFlame(void)
     REG_BLDALPHA = BLEND_ALPHA(0, 16);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     {
-        ACTOR *prepared = fdActorCreateSilhouette(
-            other->x.fixed, other->groundHeight, other->z.fixed + toFIXED(48), SPRITE_YELLOW_BLOCK);
+        ACTOR *copy         = fdActorCreateSilhouette(pillar->x.fixed,
+                                              pillar->groundHeight,
+                                              pillar->z.fixed + toFIXED(48),
+                                              SPRITE_YELLOW_BLOCK);
 
-        other->motionFlags = 0;
-        actor              = prepared;
+        pillar->motionFlags = 0;
+        silhouette          = copy;
     }
     i = 0;
     do
     {
-        other->y.fixed -= toFIXED(1);
+        pillar->y.fixed -= toFIXED(1);
         scFieldScriptWait(5);
         i++;
     } while (i != PILLAR_SINK_DEPTH);
     fdScriptPlaySound(SE_FLAME_GROW);
-    fdActorSelectAnimation(other, 4);
-    fdActorRelease(actor);
+    fdActorSelectAnimation(pillar, 4);
+    fdActorRelease(silhouette);
     scFieldScriptWait(1);
     REG_BLDCNT = 0;
     scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 7, 21, MAP_METATILE_JUMP);
@@ -2142,8 +2146,7 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
     Uint16       noMotion;
     Sint32       probe;
     const Uint8 *script;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     Sint32       unused[3];
 
     script = LessonAdeptRiseScript;
@@ -2519,18 +2522,19 @@ void scMagmaRockInsideLayerWithLeader(ACTOR *arg)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
     ACTOR              *actor;
-    ACTOR              *owner;
-    Sint16              ownerY;
+    ACTOR              *leader;
+    Sint16              leaderY;
     Sint16              y;
     Uint8              *flags;
 
-    actor  = arg;
-    owner  = fdActorGet(party->leaderActorId);
-    ownerY = FIXEDtoINT(owner->y.fixed);
-    y      = FIXEDtoINT(actor->y.fixed);
-    flags  = &actor->priorityFlags;
+    actor   = arg;
+    leader  = fdActorGet(party->leaderActorId);
+    leaderY = FIXEDtoINT(leader->y.fixed);
+    y       = FIXEDtoINT(actor->y.fixed);
+    flags   = &actor->priorityFlags;
 
-    if (ownerY != y || (Sint16)(FIXEDtoINT(owner->z.fixed)) < (Sint16)(FIXEDtoINT(actor->z.fixed)))
+    if (leaderY != y
+        || (Sint16)(FIXEDtoINT(leader->z.fixed)) < (Sint16)(FIXEDtoINT(actor->z.fixed)))
     {
         *flags = 1;
     }
@@ -2797,7 +2801,7 @@ Sint32 scInit(void)
     }
     else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_EMBER_STONE)
     {
-        for (i = 0; i != 3; i++)
+        for (i = 0; i != ACTOR_SUNKEN_PILLAR_C - ACTOR_SUNKEN_PILLAR_A + 1; i++)
         {
             ACTOR *actor = fdActorGetById(i + ACTOR_SUNKEN_PILLAR_A);
 
@@ -2827,13 +2831,13 @@ Sint32 scInit(void)
         }
         if (fdScriptGetFlag(FLAG_MAGMA_BALL_TAKEN))
             fdActorSetAnimation(ACTOR_EMBER_STONE, 0);
-        for (i = 0; i != 4; i++)
+        for (i = 0; i != ACTOR_FALLEN_ROCK_D - ACTOR_FALLEN_ROCK_A + 1; i++)
             fdActorSetAnimation(i + ACTOR_FALLEN_ROCK_A, 2);
         for (i = 0; i != ACTOR_LEDGE_PILLAR - ACTOR_EMBER_STONE; i++)
             fdActorSetSpriteFlags(fdActorGetById(i + ACTOR_EMBER_STONE), 0);
         if (!fdScriptGetFlag(FLAG_ROCKS_RELEASED))
         {
-            for (i = 0; i != 9; i++)
+            for (i = 0; i != ACTOR_FALLEN_FLAME_D - ACTOR_EMBER_STONE + 1; i++)
                 fdActorSetPos(i + ACTOR_EMBER_STONE, 0, 0);
         }
     }
@@ -3181,7 +3185,8 @@ Sint32 MagmaRockInsideFuryEastPlatformPath[] = {
     SC_END,
 };
 
-// The west lava platform of the cracked pillars' room's upper hall, which floods with Fury's room: round a rectangle.
+// The west lava platform of the cracked pillars' room's upper hall, which floods with Fury's room:
+// round a rectangle.
 Sint32 MagmaRockInsideCrackedPillarsWestPlatformPath[] = {
     SC_MOVE(184, 16, 232), SC_SYNC,
     SC_MOVE(280, 16, 232), SC_SYNC,
@@ -3191,7 +3196,8 @@ Sint32 MagmaRockInsideCrackedPillarsWestPlatformPath[] = {
     SC_END,
 };
 
-// The east lava platform of the cracked pillars' room's upper hall, which floods with Fury's room: round a rectangle.
+// The east lava platform of the cracked pillars' room's upper hall, which floods with Fury's room:
+// round a rectangle.
 Sint32 MagmaRockInsideCrackedPillarsEastPlatformPath[] = {
     SC_MOVE(472, 16, 296), SC_SYNC,
     SC_MOVE(424, 16, 296), SC_SYNC,
@@ -3201,7 +3207,8 @@ Sint32 MagmaRockInsideCrackedPillarsEastPlatformPath[] = {
     SC_END,
 };
 
-// The cracked pillars' room's lava platforms A and B: one square, B starting at its third corner (scMagmaRockInsideSetLowerRoomsFlooded).
+// The cracked pillars' room's lava platforms A and B: one square, B starting at its third corner
+// (scMagmaRockInsideSetLowerRoomsFlooded).
 Sint32 MagmaRockInsideCrackedPillarsFirstPairPath[] = {
     SC_MOVE(216, 16, 600), SC_SYNC,
     SC_MOVE(280, 16, 600), SC_SYNC,
@@ -3276,7 +3283,8 @@ Sint16 MagmaRockInsideEntrancePillars[] = {
     ACTOR_ENTRANCE_PILLAR, -1,
 };
 
-// The statue Burst wakes in the entrance hall and in Fury's room, as (actor, the metatile Burst is cast at, unused) rows ended by -1.
+// The statue Burst wakes in the entrance hall and in Fury's room, as (actor, the metatile Burst is
+// cast at, unused) rows ended by -1.
 ALIGNED(4) Sint16 MagmaRockInsideStatues[] = {
     ACTOR_STATUE, METATILE_STATUE, -1, -1,
 };
@@ -3286,7 +3294,8 @@ Sint16 MagmaRockInsideFuryPillars[] = {
     ACTOR_FURY_PILLAR, -1,
 };
 
-// The cracked pillars' room's three statues, as (actor, the metatile Burst is cast at, unused) rows ended by -1 (scStatueFindUnderBurst).
+// The cracked pillars' room's three statues, as (actor, the metatile Burst is cast at, unused) rows
+// ended by -1 (scStatueFindUnderBurst).
 Sint16 MagmaRockInsideCrackedPillarsStatues[] = {
     ACTOR_STATUE, METATILE_STATUE, -1,
     ACTOR_LOWER_WEST_STATUE, METATILE_LOWER_WEST_STATUE, -1,

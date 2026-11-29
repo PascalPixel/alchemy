@@ -216,11 +216,11 @@ typedef enum ANIMATION_FACING_KIND
     ANIM_FACING_FRONT_BACK              = 2,
     // 16 sectors: front, side and back.
     ANIM_FACING_THREE_PICTURES          = 3,
-    // 64 sectors.
+    // 64 sectors, with four pictures.
     ANIM_FACING_FOUR_PICTURES           = 4,
-    // 16 sectors.
+    // 16 sectors, with five pictures.
     ANIM_FACING_FIVE_PICTURES           = 5,
-    // 64 sectors.
+    // 64 sectors, with six pictures.
     ANIM_FACING_SIX_PICTURES            = 6,
     // 8 sectors centred on the compass directions, a picture for each.
     ANIM_FACING_EIGHT_PICTURES          = 8,

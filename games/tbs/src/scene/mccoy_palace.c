@@ -56,7 +56,7 @@ extern CUE            McCoyPalaceCues[];
 
 // The palace's people and the treasure room's chests, numbering McCoyPalaceActorPlacements' rows
 // from ACTOR_FIRST_PLACED. Each note gives what they say before the reward, then after it.
-typedef enum MC_COY_PALACE_ACTOR_ID
+typedef enum MCCOY_PALACE_ACTOR_ID
 {
     // A burly grey-haired man who points the way to McCoy. "If you want to see Lord McCoy, follow
     // the red carpet." Later: "The people of Bilibin will never forget your bravery."
@@ -98,11 +98,11 @@ typedef enum MC_COY_PALACE_ACTOR_ID
     ACTOR_POTION_CHEST,
     ACTOR_PSY_CRYSTAL_CHEST,
     ACTOR_WATER_OF_LIFE_CHEST
-} MC_COY_PALACE_ACTOR_ID;
+} MCCOY_PALACE_ACTOR_ID;
 
 // The metatiles the cues answer besides the exits, whose metatile behaviors are their exits'
 // numbers.
-typedef enum MC_COY_PALACE_METATILE_BEHAVIOR
+typedef enum MCCOY_PALACE_METATILE_BEHAVIOR
 {
     // The row just in front of the four reward chests, metatiles (38, 46) to (41, 46), copied there
     // from (42, 55) to (45, 55) when the chests are brought out.
@@ -125,17 +125,17 @@ typedef enum MC_COY_PALACE_METATILE_BEHAVIOR
     // The west bedroom's bookcase, metatiles (9, 3) to (10, 4), with the list of McCoy's gifts to
     // his wife.
     METATILE_BEHAVIOR_MCCOY_PALACE_BOOKCASE                = 201
-} MC_COY_PALACE_METATILE_BEHAVIOR;
+} MCCOY_PALACE_METATILE_BEHAVIOR;
 
 // The palace's doors swing open by the map's tileset animations, which each scene entry pauses so
 // every door is drawn shut; walking through any door runs both a moment.
-typedef enum MC_COY_PALACE_DOOR_ANIMATION
+typedef enum MCCOY_PALACE_DOOR_ANIMATION
 {
     // McCoy's door at the top of the red carpet, four tiles across.
     MCCOY_PALACE_MCCOYS_DOOR_ANIMATION   = 1,
     // The two bedroom doors in Lady McCoy's room, two tiles across.
     MCCOY_PALACE_BEDROOM_DOORS_ANIMATION = 2
-} MC_COY_PALACE_DOOR_ANIMATION;
+} MCCOY_PALACE_DOOR_ANIMATION;
 
 // The palace's temporary flags. The scene temp flags last until the party leaves the palace's
 // scene, the area temp flags until it leaves McCoy's Palace.
@@ -819,17 +819,20 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 20);
         fdActorJump(ACTOR_LORD_MCCOY, 2, 20);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_WEST_SOUTHWEST, 10);
+        // "Hey... Are these the ones yeh were talking about?"
         scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorFaceDirection(ACTOR_CAPTAIN, FACING_EAST_SOUTHEAST, 10);
         fdActorSetAnimationAndWait(ACTOR_CAPTAIN, ANIM_NOD);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 40);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_WEST_SOUTHWEST, 10);
         fdActorSetAnimationAndWait(ACTOR_LORD_MCCOY, ANIM_SHAKE_HEAD);
+        // "They're but children!"
         scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0, 10);
         fdActorSetAttachedEffect(ACTOR_CAPTAIN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         fdActorFaceDirection(ACTOR_LORD_MCCOY, FACING_SOUTH_SOUTHWEST, 20);
         fdActorShowEmote(ACTOR_LORD_MCCOY, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
+        // "And yeh expect me tae believe yeh can save Kolima?"
         fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_LORD_MCCOY, 0);
         fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 0);
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
@@ -2016,12 +2019,15 @@ ACTOR_PLACE McCoyPalaceActorPlacements[] = {
         0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    // Garet, Ivan and Mia, in the party's own slots, brought out for the audiences with McCoy.
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_MIA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
+    // The ten chests of Bilibin's treasury behind the barred gate, a row of four and two rows of
+    // three, shown off and never reached.
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_IN_VIEW, MOVEMENT_TYPE_RESET_ACTION,
         616, 0, 616, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_IN_VIEW, MOVEMENT_TYPE_RESET_ACTION,

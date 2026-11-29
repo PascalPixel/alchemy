@@ -6,23 +6,20 @@
 // north passes under an archway to the Colosseum, stairs in the north-west climb to Babi's Palace,
 // and the inn stands in the north-east. The town's talk follows the Colosso story in three stages.
 //
-// scGetCues gives each stage its own cue table. One actor placement table serves all three, and
-// scInit moves the actors whose places change.
+// Each stage has its own cue table; one actor placement table serves all three, and scInit moves
+// the actors whose places change.
 //
-// - The festival (neither story flag set). The trials have begun at the
-//   colosseum, but Babi is not there, and his soldiers are searching the
-//   town. The first time the party heads up the path toward Babi's Palace,
-//   two of them stop it to show his picture, `Have you seen anyone who
-// looks like this?`, and go their way whatever it answers
-//       (scTolbiMeetSearchingSoldiers, FLAG_TOLBI_SOLDIERS_ASKED_ABOUT_BABI).
-// - Finals day (FLAG_BABI_SAVED), once the party has saved Babi in
-//   Altmiller Cave. He has shown himself at the finals, and the town
-// hurries to the colosseum. The scalper who slept under the archway has moved,
-//       sending people to his buddy for seats.
-// - After Colosso (FLAG_COLOSSO_OVER). The visitors have left, so the family
-//   seen at the festival and four others are moved off the map. Those who
-//   stay talk of the quiet and of the ships that no longer sail the
-//   Karagol. The snack vendor gives away his leftover corn, once
+// - The festival (neither story flag set). The trials have begun at the colosseum, but Babi is not
+//   there, and his soldiers are searching the town. The first time the party heads up the path
+//   toward Babi's Palace, two of them stop it to show his picture, "Have you seen anyone who looks
+//   like this?", and go their way whatever it answers (scTolbiMeetSearchingSoldiers,
+//   FLAG_TOLBI_SOLDIERS_ASKED_ABOUT_BABI).
+// - Finals day (FLAG_BABI_SAVED), once the party has saved Babi in Altmiller Cave. He has shown
+//   himself at the finals, and the town hurries to the colosseum. The scalper who slept under the
+//   archway has moved, sending people to his buddy for seats.
+// - After Colosso (FLAG_COLOSSO_OVER). The visitors have left, so the family seen at the festival
+//   and four others are moved off the map. Those who stay talk of the quiet and of the ships that
+//   no longer sail the Karagol. The snack vendor gives away his leftover corn, once
 //   (FLAG_TOLBI_CORN_GIVEN).
 //
 // In every stage two children run a small loop south-east of the fountain (TolbiOlderBrotherRun,
@@ -41,8 +38,8 @@
 // chest with Power Bread.
 //
 // A barrel near the stairs to Babi's Palace holds 9 coins, and a jar behind the easternmost house a
-// Lucky Medal. During the festival, the editions in every edition but the Japanese find the jar
-// only when the party faces north.
+// Lucky Medal. During the festival, every edition but the Japanese finds the jar only when the
+// party faces north.
 //
 // The doors, whose metatiles carry their exits' numbers, lead into Tolbi's houses, the inn, the
 // weapon and armor shop and Tolbi Sanctum (all SceneIdStuccoRoomsB), and into the Lucky Dice and
@@ -75,9 +72,7 @@ extern MAP_GRID_METATILE_ANIMATION TolbiDoors[];
 // Frost has frozen the puddle north of the sprout into an ice pillar.
 #define FLAG_TOLBI_PUDDLE_FROZEN FLAG_SCENE_TEMP_01
 
-// Actors, numbered in the order of the actor placements from ACTOR_FIRST_PLACED. The townspeople
-// the text gives no name are named by what their sprites show and what they say or, under Mind
-// Read, think during the festival.
+// The placed actors, numbered in the order of TolbiActorPlacements from ACTOR_FIRST_PLACED.
 typedef enum TOLBI_ACTOR_ID
 {
     // The sprout on the town's east side, which Growth grows into a vine (scTolbiGrowSprout).
@@ -131,11 +126,10 @@ typedef enum TOLBI_ACTOR_ID
     // A man carrying a pack (SPRITE_MAN_CARRYING_A_PACK) at the gate in the fountain's railing, who
     // lets the party go first at Tolbi Spring.
     ACTOR_TOLBI_SPRING_VISITOR,
-    // Babi's soldiers (SPRITE_SOLDIER), searching the town for him and showing his picture
-    // (scTolbiMeetSearchingSoldiers).
-    ACTOR_TOLBI_SOLDIER_A,
-    // The second of the two soldiers.
-    ACTOR_TOLBI_SOLDIER_B,
+    // Two of Babi's soldiers (SPRITE_SOLDIER), searching the town for him and showing his picture
+    // (scTolbiMeetSearchingSoldiers). The first does the talking.
+    ACTOR_TOLBI_SEARCHING_SOLDIER,
+    ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER,
     // Ember, a Mars Djinni, on the high ground east of the inn until it joins the party
     // (scTolbiJoinEmber).
     ACTOR_TOLBI_EMBER,
@@ -325,8 +319,8 @@ static void scTolbiRevealHiddenChest(void)
     fdTreasureSpotSetPos(METATILE_BEHAVIOR_TOLBI_HIDDEN_CHEST, toFIXED(56), toFIXED(424));
 }
 
-// When Reveal wears off, the chest among the gravestones in the south-west of Tolbi (metatile (3,
-// 26)) disappears again.
+// When Reveal wears off, the chest among the gravestones in the south-west of Tolbi (metatile
+// (3, 26)) disappears again.
 static void scTolbiHideRevealedChest(void)
 {
     fdMapGridCopyMetatileAttributes(2, 25, 1, 1, 3, 26);
@@ -673,7 +667,7 @@ Sint32 scInit(Sint32 unused)
     }
 
     // After Colosso the crowd has gone home and is moved off the map. On finals day the scalper
-    // waits by the gate.
+    // waits by the archway.
     if (gmFlagGet(FLAG_COLOSSO_OVER) != 0)
     {
         fdActorSetPos(ACTOR_TOLBI_WOULD_BE_FIGHTER, 520, 560);
@@ -737,10 +731,8 @@ static void scTolbiEnterSpring(void)
     fdScriptEnd();
 }
 
-// Walking north up the stairs to Babi's Palace in the north-west, up the road to the Colosseum in
-// the north, or into the Lucky Dice hall leaves Tolbi that way.
-//
-// The exit taken is the one numbered as the metatile's behavior.
+// Walking north up the stairs to Babi's Palace, up the road to the Colosseum or into the Lucky Dice
+// hall, or south off the town onto the World Map, leaves by the exit the metatile carries.
 static void scTolbiRequestTouchedExit(void)
 {
     syImportScriptSetExitRequest(FieldStateWork->stepCue);
@@ -758,40 +750,40 @@ static void scTolbiMeetSearchingSoldiers(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    fdActorSetSpeed(ACTOR_TOLBI_SOLDIER_A, 1);
-    fdActorSetSpeed(ACTOR_TOLBI_SOLDIER_B, 1);
+    fdActorSetSpeed(ACTOR_TOLBI_SEARCHING_SOLDIER, 1);
+    fdActorSetSpeed(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 1);
     firstMsg = MsgTolbiSeenAnyoneWho;
     fdScriptSetMessageId(firstMsg);
 
     // The soldiers come up to the party; the missing person waits off to the side.
-    fdActorSetPos(ACTOR_TOLBI_SOLDIER_A, 72, 208);
-    fdActorSetPos(ACTOR_TOLBI_SOLDIER_B, 56, 208);
+    fdActorSetPos(ACTOR_TOLBI_SEARCHING_SOLDIER, 72, 208);
+    fdActorSetPos(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 56, 208);
     fdActorSetSpriteColorById(ACTOR_TOLBI_MISSING_PERSON, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_TOLBI_MISSING_PERSON), 0);
     fdActorSetPos(ACTOR_TOLBI_MISSING_PERSON, 95, 40);
-    fdActorWalkTo(ACTOR_TOLBI_SOLDIER_A, 72, 248);
-    fdActorWalkTo(ACTOR_TOLBI_SOLDIER_B, 56, 248);
+    fdActorWalkTo(ACTOR_TOLBI_SEARCHING_SOLDIER, 72, 248);
+    fdActorWalkTo(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 56, 248);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 64, 264);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
-    fdActorWaitForMoveById(ACTOR_TOLBI_SOLDIER_A);
-    fdActorSetAnimation(ACTOR_TOLBI_SOLDIER_A, ANIM_STAND);
-    fdActorSetAnimation(ACTOR_TOLBI_SOLDIER_B, ANIM_STAND);
+    fdActorWaitForMoveById(ACTOR_TOLBI_SEARCHING_SOLDIER);
+    fdActorSetAnimation(ACTOR_TOLBI_SEARCHING_SOLDIER, ANIM_STAND);
+    fdActorSetAnimation(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, ANIM_STAND);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    fdActorFaceActor(ACTOR_TOLBI_SOLDIER_A, ACTOR_PARTY_LEADER, 0);
-    fdActorFaceActor(ACTOR_TOLBI_SOLDIER_B, ACTOR_PARTY_LEADER, 0);
+    fdActorFaceActor(ACTOR_TOLBI_SEARCHING_SOLDIER, ACTOR_PARTY_LEADER, 0);
+    fdActorFaceActor(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(20);
-    fdActorSetAttachedEffect(ACTOR_TOLBI_SOLDIER_A,
+    fdActorSetAttachedEffect(ACTOR_TOLBI_SEARCHING_SOLDIER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_TOLBI_SOLDIER_B,
+    fdActorSetAttachedEffect(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorStartRepeatedMotion(ACTOR_TOLBI_SOLDIER_A, 2);
-    fdActorRunRepeatedMotion(ACTOR_TOLBI_SOLDIER_B, 2);
+    fdActorStartRepeatedMotion(ACTOR_TOLBI_SEARCHING_SOLDIER, 2);
+    fdActorRunRepeatedMotion(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 2);
     fdScriptWait(20);
 
     // "Have you seen anyone who looks like this?", under a "Missing Person" window showing Babi's
     // portrait. The missing person, placed with Babi's sprite, becomes the speaker so that
     // answering closes that portrait window. "Hey, have you seen anyone who looks like this?"
-    fdScriptOpenMessage(ACTOR_TOLBI_SOLDIER_A, 0);
+    fdScriptOpenMessage(ACTOR_TOLBI_SEARCHING_SOLDIER, 0);
     fdScriptWait(25);
     mnPortraitOpenWindow(SPRITE_BABI, 0, 12, 7);
     mnMessageOpenWindow((firstMsg + 3), 11, 12, 2);
@@ -800,64 +792,64 @@ static void scTolbiMeetSearchingSoldiers(void)
     {
         // Yes: "Babi must be nearby!!!" They nod and run east.
         fdScriptWait(20);
-        fdActorRunRepeatedMotion(ACTOR_TOLBI_SOLDIER_B, 2);
+        fdActorRunRepeatedMotion(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 2);
         fdScriptWait(30);
-        fdActorFaceDirection(ACTOR_TOLBI_SOLDIER_B, FACING_EAST, 0);
+        fdActorFaceDirection(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, FACING_EAST, 0);
         fdScriptWait(30);
         fdScriptWait(10);
-        fdActorSetAnimationAndWait(ACTOR_TOLBI_SOLDIER_A, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_TOLBI_SEARCHING_SOLDIER, ANIM_NOD);
         fdScriptWait(20);
-        fdActorFaceDirection(ACTOR_TOLBI_SOLDIER_A, FACING_EAST, 0);
+        fdActorFaceDirection(ACTOR_TOLBI_SEARCHING_SOLDIER, FACING_EAST, 0);
         fdScriptWait(30);
         // "Babi must be nearby!!!"
-        fdScriptShowMessage(ACTOR_TOLBI_SOLDIER_A, 0);
+        fdScriptShowMessage(ACTOR_TOLBI_SEARCHING_SOLDIER, 0);
         fdScriptWait(20);
-        fdActorFaceDirection(ACTOR_TOLBI_SOLDIER_A, FACING_SOUTH, 0);
-        fdActorFaceDirection(ACTOR_TOLBI_SOLDIER_B, FACING_SOUTH, 0);
+        fdActorFaceDirection(ACTOR_TOLBI_SEARCHING_SOLDIER, FACING_SOUTH, 0);
+        fdActorFaceDirection(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, FACING_SOUTH, 0);
         fdScriptWait(30);
-        fdActorSetAnimation(ACTOR_TOLBI_SOLDIER_A, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_TOLBI_SOLDIER_B, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_TOLBI_SEARCHING_SOLDIER, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, ANIM_NOD);
         fdScriptWait(20);
-        fdActorSetSpeed(ACTOR_TOLBI_SOLDIER_A, 1.8);
-        fdActorSetSpeed(ACTOR_TOLBI_SOLDIER_B, 1.8);
-        fdActorWalkTo(ACTOR_TOLBI_SOLDIER_A, 232, 248);
+        fdActorSetSpeed(ACTOR_TOLBI_SEARCHING_SOLDIER, 1.8);
+        fdActorSetSpeed(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 1.8);
+        fdActorWalkTo(ACTOR_TOLBI_SEARCHING_SOLDIER, 232, 248);
         fdScriptWait(2);
-        fdActorWalkTo(ACTOR_TOLBI_SOLDIER_B, 232, 248);
-        fdActorWaitForMoveById(ACTOR_TOLBI_SOLDIER_A);
-        fdActorWalkTo(ACTOR_TOLBI_SOLDIER_A, 248, 248);
-        fdActorWalkToAndWait(ACTOR_TOLBI_SOLDIER_B, 248, 248);
+        fdActorWalkTo(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 232, 248);
+        fdActorWaitForMoveById(ACTOR_TOLBI_SEARCHING_SOLDIER);
+        fdActorWalkTo(ACTOR_TOLBI_SEARCHING_SOLDIER, 248, 248);
+        fdActorWalkToAndWait(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 248, 248);
     }
     else
     {
         // No: "He doesn't seem to be here. Let's look over there." They shake their heads and go
         // back north.
         fdScriptWait(20);
-        fdActorRunRepeatedMotion(ACTOR_TOLBI_SOLDIER_B, 2);
+        fdActorRunRepeatedMotion(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 2);
         fdScriptWait(30);
-        fdActorFaceDirection(ACTOR_TOLBI_SOLDIER_B, FACING_EAST, 0);
+        fdActorFaceDirection(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, FACING_EAST, 0);
         fdScriptWait(30);
         fdScriptWait(10);
-        fdActorSetAnimationAndWait(ACTOR_TOLBI_SOLDIER_A, ANIM_SHAKE_HEAD);
+        fdActorSetAnimationAndWait(ACTOR_TOLBI_SEARCHING_SOLDIER, ANIM_SHAKE_HEAD);
         fdScriptWait(20);
-        fdActorFaceDirection(ACTOR_TOLBI_SOLDIER_A, FACING_EAST, 0);
+        fdActorFaceDirection(ACTOR_TOLBI_SEARCHING_SOLDIER, FACING_EAST, 0);
         fdScriptWait(30);
         FieldStateWork->msg += 1;
         // "Where's Babi!? He doesn't seem to be here. Let's look over..."
-        fdScriptShowMessage(ACTOR_TOLBI_SOLDIER_A, 0);
+        fdScriptShowMessage(ACTOR_TOLBI_SEARCHING_SOLDIER, 0);
         fdScriptWait(20);
-        fdActorFaceDirection(ACTOR_TOLBI_SOLDIER_A, FACING_SOUTH, 0);
-        fdActorFaceDirection(ACTOR_TOLBI_SOLDIER_B, FACING_SOUTH, 0);
+        fdActorFaceDirection(ACTOR_TOLBI_SEARCHING_SOLDIER, FACING_SOUTH, 0);
+        fdActorFaceDirection(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, FACING_SOUTH, 0);
         fdScriptWait(30);
-        fdActorSetAnimation(ACTOR_TOLBI_SOLDIER_A, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_TOLBI_SOLDIER_B, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_TOLBI_SEARCHING_SOLDIER, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, ANIM_NOD);
         fdScriptWait(20);
-        fdActorSetSpeed(ACTOR_TOLBI_SOLDIER_A, 1.6);
-        fdActorSetSpeed(ACTOR_TOLBI_SOLDIER_B, 1.6);
-        fdActorWalkTo(ACTOR_TOLBI_SOLDIER_A, 72, 184);
-        fdActorWalkToAndWait(ACTOR_TOLBI_SOLDIER_B, 56, 184);
+        fdActorSetSpeed(ACTOR_TOLBI_SEARCHING_SOLDIER, 1.6);
+        fdActorSetSpeed(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 1.6);
+        fdActorWalkTo(ACTOR_TOLBI_SEARCHING_SOLDIER, 72, 184);
+        fdActorWalkToAndWait(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 56, 184);
     }
-    fdActorSetPos(ACTOR_TOLBI_SOLDIER_A, 0, 0);
-    fdActorSetPos(ACTOR_TOLBI_SOLDIER_B, 0, 0);
+    fdActorSetPos(ACTOR_TOLBI_SEARCHING_SOLDIER, 0, 0);
+    fdActorSetPos(ACTOR_TOLBI_SECOND_SEARCHING_SOLDIER, 0, 0);
     fdActorSetPos(ACTOR_TOLBI_MISSING_PERSON, 0, 0);
     gmFlagSet(FLAG_TOLBI_SOLDIERS_ASKED_ABOUT_BABI);
     fdScriptEnd();
@@ -1020,7 +1012,7 @@ ACTOR_PLACE TolbiActorPlacements[] = {
         -9, 0, 488, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         -9, 0, 488, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
-    // Ember, until its Djinni flag is set: twenty flags to an element.
+    // Ember, until it joins the party.
     ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_EMBER), MOVEMENT_TYPE_STAND,
         584, 0, 136, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_BABI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1127,7 +1119,9 @@ CUE TolbiCuesFinalsDay[] = {
     { CUE_TALK, ACTOR_TOLBI_WOULD_BE_FIGHTER, CONDITION_ALWAYS, MSGNO(MsgTolbiTheTrialsWereSoRivetingThe) },
     { CUE_TALK, ACTOR_TOLBI_XIAN_VISITOR, CONDITION_ALWAYS, MSGNO(MsgTolbiIHaveSeatsToTheFinals) },
     { CUE_TALK, ACTOR_TOLBI_OVERSLEEPER, CONDITION_ALWAYS, MSGNO(MsgTolbiIOversleptAgainSoICant) },
-    // The family repeats its festival lines on finals day. XXX (no evidence): whether the four messages after MsgTolbiSpringOhThereAreAlwaysScalpersAt (`The finals are about to start.` and the rest) were meant for it; no row or code shows them.
+    // The family repeats its festival lines on finals day. XXX (no evidence): whether the four
+    // messages after MsgTolbiSpringOhThereAreAlwaysScalpersAt ("The finals are about to start." and
+    // the rest) were meant for it; no row or code shows them.
     { CUE_TALK, ACTOR_TOLBI_FATHER, CONDITION_ALWAYS, SCRIPT_REF(scTolbiTalkToFather) },
     { CUE_TALK, ACTOR_TOLBI_MOTHER, CONDITION_ALWAYS, SCRIPT_REF(scTolbiTalkToMother) },
     { CUE_TALK, ACTOR_TOLBI_CRYING_BOY, CONDITION_ALWAYS, SCRIPT_REF(scTolbiTalkToCryingBoy) },

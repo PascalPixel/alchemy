@@ -157,12 +157,12 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     }
     for (i = 0; i != NEPTUNE_FLARE_COUNT; i++)
     {
-        Sint32 a             = (syRandom() & 0x3fff) + DEGtoANG(180);
-        Sint32 r             = (syRandom() & 127) + 255;
+        Sint32 angle         = (syRandom() & 0x3fff) + DEGtoANG(180);
+        Sint32 radius        = (syRandom() & 127) + 255;
 
         flareSeed            = &state->particles[i];
-        flareSeed->x         = (sySin(a) * r) >> 2;
-        flareSeed->y         = (syCos(a) * r) >> 2;
+        flareSeed->x         = (sySin(angle) * radius) >> 2;
+        flareSeed->y         = (syCos(angle) * radius) >> 2;
         flareSeed->velocityX = -flareSeed->x / NEPTUNE_FLARE_TICKS;
         flareSeed->velocityY = -flareSeed->y / NEPTUNE_FLARE_TICKS;
         flareSeed->variant   = 0;
@@ -170,10 +170,10 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     // The first spray around Neptune.
     for (i = 0; i != NEPTUNE_FIRST_SPRAY_DROPS; i++)
     {
-        Sint32 r               = syRandom() & 255;
-        Sint32 a               = syRandom() & TRIG_ANGLE_MASK;
-        PARTICLES[i].x         = ((sySin(a) * r) >> 3) + toFIXED(128);
-        PARTICLES[i].y         = ((syCos(a) * r) >> 4) + toFIXED(96);
+        Sint32 radius          = syRandom() & 255;
+        Sint32 angle           = syRandom() & TRIG_ANGLE_MASK;
+        PARTICLES[i].x         = ((sySin(angle) * radius) >> 3) + toFIXED(128);
+        PARTICLES[i].y         = ((syCos(angle) * radius) >> 4) + toFIXED(96);
         PARTICLES[i].velocityX = (-(syRandom() & 0x1fff) - toFIXED(1) / 32) << 5;
         PARTICLES[i].velocityY = (-(syRandom() & 0xfff) - toFIXED(3) / 32) << 5;
         PARTICLES[i].variant   = 0;
@@ -278,15 +278,15 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
 
         if (frame == 76)
         {
+            // A second spray, in every drop the first did not use or has let fall into the sea.
             for (i = 0; i != PARTICLE_POOL_COUNT; i++)
             {
-                // A second spray.
                 if (PARTICLES[i].variant == -1)
                 {
-                    Sint32 r               = syRandom() & 255;
-                    Sint32 a               = syRandom() & TRIG_ANGLE_MASK;
-                    PARTICLES[i].x         = ((sySin(a) * r) >> 3) + toFIXED(64);
-                    PARTICLES[i].y         = ((syCos(a) * r) >> 4) + toFIXED(96);
+                    Sint32 radius          = syRandom() & 255;
+                    Sint32 angle           = syRandom() & TRIG_ANGLE_MASK;
+                    PARTICLES[i].x         = ((sySin(angle) * radius) >> 3) + toFIXED(64);
+                    PARTICLES[i].y         = ((syCos(angle) * radius) >> 4) + toFIXED(96);
                     PARTICLES[i].velocityX = (32 - (syRandom() & 63)) << 12;
                     PARTICLES[i].velocityY = (-(syRandom() & 31) - 16) << 13;
                     PARTICLES[i].variant   = 0;
@@ -310,15 +310,15 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                 if (frame >= i / 4 + NEPTUNE_FLARES_TICK
                     && frame < i / 4 + NEPTUNE_FLARES_TICK + NEPTUNE_FLARE_TICKS)
                 {
-                    Sint32 fx   = FIXEDtoINT(flare->x) + NEPTUNE_FLARES_X;
-                    Sint32 fy   = FIXEDtoINT(flare->y) + NEPTUNE_FLARES_Y;
-                    Sint32 size = (i & 3) + 5;
-                    span        = size * 2;
+                    Sint32 flareX = FIXEDtoINT(flare->x) + NEPTUNE_FLARES_X;
+                    Sint32 flareY = FIXEDtoINT(flare->y) + NEPTUNE_FLARES_Y;
+                    Sint32 size   = (i & 3) + 5;
+                    span          = size * 2;
                     blit[0](canvas,
                             state->sheet + BattleEffectFlarePictures[size - 1]
                                 + NEPTUNE_FLARE_SHEET,
-                            fx - size,
-                            fy - size,
+                            flareX - size,
+                            flareY - size,
                             span,
                             span);
                     flare->x += flare->velocityX;
@@ -330,8 +330,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         // The burst's sparks, one more every two ticks. Each keeps its start in z and velocityY, to
         // start again from there once it rises past the top, but velocityY is also its fall: it
         // drops by its start height a tick, so it shows at its start and once or twice lower and is
-        // off the canvas's foot within three ticks, never to start again. In a recording they are
-        // too brief to pick out under the burst's flash.
+        // off the canvas's foot within three ticks, never to start again, too brief to pick out
+        // under the burst's flash.
         if (frame == NEPTUNE_BURST_TICK)
         {
             for (i = 0; i != NEPTUNE_BURST_SPARKS; i++)
@@ -369,16 +369,16 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
 
             for (i = 0; i != NEPTUNE_BURST_SPARKS; i++)
             {
-                // The smallest flare's size.
-                Sint32 r = 1;
+                // Each spark is the smallest flare.
+                Sint32 size = 1;
                 if (frame >= i / 2 + NEPTUNE_BURST_TICK)
                 {
                     blit[0](canvas,
-                            state->sheet + pictures[r - 1] + NEPTUNE_FLARE_SHEET,
-                            state->particles[i].x - r,
-                            state->particles[i].y - r,
-                            r * 2,
-                            r * 2);
+                            state->sheet + pictures[size - 1] + NEPTUNE_FLARE_SHEET,
+                            state->particles[i].x - size,
+                            state->particles[i].y - size,
+                            size * 2,
+                            size * 2);
                     state->particles[i].x += state->particles[i].velocityX;
                     state->particles[i].y += state->particles[i].velocityY;
                     if (state->particles[i].y < 0)
@@ -516,13 +516,13 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             {
                 if (PARTICLES[i].variant >= 0)
                 {
-                    Sint32 k = i % 3 + 2;
+                    Sint32 size = i % 3 + 2;
                     EFFECT_DRAW_MOTE(draw,
                                      canvas,
                                      motes,
                                      FIXEDtoINT(PARTICLES[i].x),
                                      FIXEDtoINT(PARTICLES[i].y),
-                                     k);
+                                     size);
                     btParticleAdvanceWithGravity2D(&PARTICLES[i], 62, NeptuneGravity[i & 3]);
                     PARTICLES[i].variant++;
                     if (PARTICLES[i].velocityY > 0
@@ -533,9 +533,9 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
+        // The sea scrolls along the bottom, five waves wide.
         for (i = 0; i != 5; i++)
         {
-            // The sea scrolls along the bottom.
             blit[1](canvas,
                     state->sheet,
                     i * WATER_WAVE_WIDTH + ((frame / 4) & 31) - WATER_WAVE_WIDTH,
@@ -630,14 +630,14 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                     {
                         if (PARTICLES[j].variant == 0)
                         {
-                            Sint32 r = (syRandom() & 0x3ff) + 32;
-                            Sint32 a;
+                            Sint32 speed = (syRandom() & 0x3ff) + 32;
+                            Sint32 angle;
 
-                            a                      = (syRandom() & 0x7fff) - DEGtoANG(90);
+                            angle                  = (syRandom() & 0x7fff) - DEGtoANG(90);
                             PARTICLES[j].x         = toFIXED(dropOriginX);
                             PARTICLES[j].y         = toFIXED(ground);
-                            PARTICLES[j].velocityX = (sySin(a) * r) >> 7;
-                            PARTICLES[j].velocityY = -(syCos(a) * r * 2) >> 7;
+                            PARTICLES[j].velocityX = (sySin(angle) * speed) >> 7;
+                            PARTICLES[j].velocityY = -(syCos(angle) * speed * 2) >> 7;
                             PARTICLES[j].variant   = (syRandom() & 7) + 32;
                             if (++emittedDrops == 4)
                             {
@@ -673,8 +673,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                 else if (PARTICLES[i].x >= 0 && (x = FIXEDtoINT(PARTICLES[i].x)) <= 126
                          && PARTICLES[i].y >= 0)
                 {
-                    Sint32 k = PARTICLES[i].variant / 8 + 3;
-                    EFFECT_DRAW_MOTE(blit[i & 1], canvas, motes, x, y, k);
+                    Sint32 size = PARTICLES[i].variant / 8 + 3;
+                    EFFECT_DRAW_MOTE(blit[i & 1], canvas, motes, x, y, size);
                 }
             }
         }

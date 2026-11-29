@@ -8,9 +8,9 @@ typedef void (*SPR_DRAW_FN)(const void *src, void *dest, Sint32 param);
 // Uploads a finished sprite buffer to sprite VRAM (fdTileCopyStrided).
 typedef void (*SPR_UPLOAD_FN)(const void *src, Uint32 w, Uint32 h, void *vram);
 
-// The last of the animation commands from ANIMCMD_WAIT + 1 that this game skips, and the command
-// The Lost Age gives 252 (it plays a sound there), skipped here too. 251 is not a command: it shows
-// as a picture.
+// Animation commands this game steps over: those from ANIMCMD_WAIT + 1 to ANIMCMD_UNUSED_LAST, and
+// ANIMCMD_SOUND, with which The Lost Age plays a sound. 251 is not among them: it shows as a
+// picture.
 #define ANIMCMD_UNUSED_LAST                  250
 #define ANIMCMD_SOUND                        252
 
@@ -65,7 +65,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
     Sint32              k;
     Sint32              drawCount;
     Uint32              key;
-    Sint32              arg;
+    Sint32              operand;
     Sint32              picture;
     Uint32              facing;
     Sint32              tile;
@@ -105,21 +105,21 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
         if ((Sint16)layer->timer <= 0)
         {
             picture = layer->script[layer->scriptOffset++];
-            arg     = layer->script[layer->scriptOffset++];
+            operand = layer->script[layer->scriptOffset++];
             switch (picture)
             {
                 case ANIMCMD_PLAY:
-                    fdSpriteAnimationStart(layer, arg);
-                    sprite->lastNo = arg;
+                    fdSpriteAnimationStart(layer, operand);
+                    sprite->lastNo = operand;
                     break;
-                case ANIMCMD_JUMP    : layer->scriptOffset = arg; break;
-                case ANIMCMD_WAIT    : layer->timer += arg * SPRITE_ANIMATION_NORMAL_STEP; break;
+                case ANIMCMD_JUMP    : layer->scriptOffset = operand; break;
+                case ANIMCMD_WAIT    : layer->timer += operand * SPRITE_ANIMATION_NORMAL_STEP; break;
                 case ANIMCMD_HOLD    : layer->scriptOffset -= 2; goto show_picture;
-                case ANIMCMD_SET_KIND: layer->kind = arg; break;
+                case ANIMCMD_SET_KIND: layer->kind = operand; break;
                 case ANIMCMD_BLANK:
                     layer->pictureBase  = SPRITE_PICTURE_NONE;
                     picture             = SPRITE_PICTURE_NONE;
-                    layer->timer       += arg * SPRITE_ANIMATION_NORMAL_STEP;
+                    layer->timer       += operand * SPRITE_ANIMATION_NORMAL_STEP;
                     goto select_direction;
                 case ANIMCMD_END:
                     layer->pictureBase = SPRITE_PICTURE_NONE;
@@ -134,7 +134,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
                 case ANIMCMD_SOUND                           : break;
                 default:
                     layer->pictureBase  = picture;
-                    layer->timer       += arg * SPRITE_ANIMATION_NORMAL_STEP;
+                    layer->timer       += operand * SPRITE_ANIMATION_NORMAL_STEP;
                     goto select_direction;
             }
             goto read_command;
@@ -283,24 +283,24 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
             Uint8 *inside;
             Uint8  edge;
             Uint8  fill;
-            Uint32 w;
-            Uint32 h;
+            Uint32 width;
+            Uint32 height;
             Uint8 *src;
             Uint8 *dest;
 
             inside = syHeapAllocate(size);
-            w      = sprite->width;
-            h      = sprite->height;
+            width  = sprite->width;
+            height = sprite->height;
             edge   = system->edge;
             fill   = system->fill;
             syWordsClear(inside, size);
-            src  = pixels + w + 1;
-            dest = inside + w + 1;
-            for (i = 1; i < h - 1; i++)
+            src  = pixels + width + 1;
+            dest = inside + width + 1;
+            for (i = 1; i < height - 1; i++)
             {
-                for (k = 1; k < w - 1; k++)
+                for (k = 1; k < width - 1; k++)
                 {
-                    if (src[-1] != 0 && src[1] != 0 && *(src - w) != 0 && src[w] != 0)
+                    if (src[-1] != 0 && src[1] != 0 && *(src - width) != 0 && src[width] != 0)
                     {
                         *dest = 1;
                     }
@@ -423,8 +423,7 @@ void fdRenderApplyProjectedPlacement(SPR                 *sprite,
     Sint32              screenY      = *posValues++;
     Sint32              groundHeight = *posValues;
     Sint32              imageSlot;
-    // LEFTOVER(frame): two unused locals the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): two unused locals the ROM's frame reserves and never touches.
     UNUSED Sint32       ground[3];
     UNUSED Sint32       screen[3];
     AFFINE_TRANSFORM    effect;
@@ -627,7 +626,7 @@ void fdRenderPlaceProjectedSprite(
                 shadow              = &sprite->shadow;
                 shadow->x           = screen[0] - size;
                 // Centred 2 pixels below the ground point, so the feet stand on the shadow's upper
-                // half (the World Map's leader, render probe --scene WorldMap).
+                // half, as the leader's do on the World Map.
                 shadow->y           = screen[1] - (size >> 1) + 2;
                 shadow->affine      = affine;
                 shadow->affineIndex = matrix;

@@ -7,59 +7,48 @@
 // Two scenes hold four areas, by their area names. In each, story flags pick where the people stand
 // and which script plays on entry.
 //
-// - Fuchin Temple (SceneIdFuchinTempleGrounds), outside: a path from the
-//   World Map in the south (FUCHIN_TEMPLE_GROUNDS_FROM_WORLD_MAP) climbs
-//   beside a pool and waterfall to the temple, a blue-roofed hall at the
-// top, with a traveling healer by its door and a Psynergy Stone to its east. A
-//       defeat anywhere here returns the party to
-//       FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT, in front of the healer.
+// - Fuchin Temple (SceneIdFuchinTempleGrounds), outside: a path from the World Map in the south
+//   (FUCHIN_TEMPLE_GROUNDS_FROM_WORLD_MAP) climbs beside a pool and waterfall to the temple, a
+//   blue-roofed hall at the top, with a traveling healer by its door and a Psynergy Stone to its
+//   east. A defeat anywhere here returns the party to FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT, in front
+//   of the healer.
 //
-//       A monk stands on a tall stump in the pool, in front of the falls,
-//       guarding the grotto behind them. Once Nyunpa has set his test
-//       (FLAG_NYUNPA_TEST_ACCEPTED) the monk leaps aside to the next stump
-//       (FLAG_FUCHIN_FALLS_GROTTO_OPENED), and the grotto leads into Fuchin
-// Falls Cave (FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE).
+//   A monk stands on a tall stump in the pool, in front of the falls, guarding the grotto behind
+//   them. Once Nyunpa has set his test (FLAG_NYUNPA_TEST_ACCEPTED) the monk leaps aside to the next
+//   stump (FLAG_FUCHIN_FALLS_GROTTO_OPENED), and the grotto leads into Fuchin Falls Cave
+//   (FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE). Back out with the Orb of Force
+//   (FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND), he sends the party on to Nyunpa
+//   (FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST).
 //
-//       Back out with the Orb of Force (FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND),
-// he sends the party on to Nyunpa (FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST).
+// - Lacquer rooms A (SceneIdLacquerRoomsA), a rooms map drawn in red lacquer. Each is a camera box
+//   of its own, chosen by the entrance the party comes in by. In story order, by the exits that
+//   lead in:
 //
-// - Lacquer rooms A (SceneIdLacquerRoomsA), a rooms map drawn in red
-//   lacquer. Each is a camera box of its own, chosen by the entrance the
-//   party comes in by. In story order, by the exits that lead in:
-//       - Fuchin Temple (by LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS or the
-//         default entrance), inside, where Nyunpa meditates on a dais with the
-//         sign of yin and yang.
-//         - Mind Read on him offers the test (scFuchinTempleNyunpaOffersTest,
-//           again after FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED).
-//         - Back with the Orb, scInit plays his lesson on Ki
-//           (scFuchinTempleNyunpaTeachesKi, FLAG_NYUNPA_TAUGHT_FORCE).
-//         - Once Mogall Forest has set FLAG_NYUNPA_ENLIGHTENED he sits withered
-//           (ANIM_NYUNPA_WITHERED) and Mind Read hears his last wish.
-//       - Xian (by LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN and
-//         LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE), Master Feh's kung fu school.
-//         The area-name rules give the name Xian only at
-//         LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN, and scInit hides the
-//         name at both.
-//         - Force from the white line on the floor fells the tree trunk the
-//           students train on (scFuchinTempleForceTree). The first time,
-// Feizhi and Feh come out and she leaves to find Hsu (FLAG_FEIZHI_WENT_TO_HSU),
-//               which unlocks LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE.
-//         - Feh then waits to see Isaac's Chi (FLAG_FEH_WAITS_TO_SEE_CHI, or
-//           FLAG_FEH_CHI_DEMONSTRATION_DECLINED after two refusals). Seeing
-// the tree fall from the line, he names it Ki (FLAG_FEH_SAW_KI).
-//         - Moving the tree with Move or by hand only sets
-//           FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL.
-//         - Once Hsu is known to be trapped (FLAG_XIAN_HEARD_HSU_TRAPPED),
-//           scGetActorPlacements removes the tree and two students.
-//         - LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN leads out into Xian.
-//       - Lama Temple (by LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE), the
-// room in which Master Hama meditates.
-//         - The first visit plays her lesson
-//           (scFuchinTempleRunHamasRevealLesson). In it she gives Ivan
-// Reveal and leaves with Feizhi to free Hsu, setting FLAG_XIAN_HEARD_HSU_TRAPPED.
-//         - Until FLAG_HSU_RESCUED, Hama and the boy monk in her room are away.
-//         - LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE leads back into Lama
-//           Temple.
+//   - Fuchin Temple (by LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS or the default entrance),
+//     inside, where Nyunpa meditates on a dais with the sign of yin and yang. Mind Read on him
+//     offers the test (scFuchinTempleNyunpaOffersTest, again after
+//     FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED). Back with the Orb, scInit plays his lesson on Ki
+//     (scFuchinTempleNyunpaTeachesKi, FLAG_NYUNPA_TAUGHT_FORCE). Once Mogall Forest has set
+//     FLAG_NYUNPA_ENLIGHTENED he sits withered (ANIM_NYUNPA_WITHERED) and Mind Read hears his last
+//     wish.
+//
+//   - Xian (by LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN and LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE),
+//     Master Feh's kung fu school. The area-name rules give the name Xian only at
+//     LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN, and scInit hides the name at both. Force from the
+//     white line on the floor fells the tree trunk the students train on (scFuchinTempleForceTree).
+//     The first time, Feizhi and Feh come out and she leaves to find Hsu (FLAG_FEIZHI_WENT_TO_HSU),
+//     which unlocks LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE. Feh then waits to see Isaac's Chi
+//     (FLAG_FEH_WAITS_TO_SEE_CHI, or FLAG_FEH_CHI_DEMONSTRATION_DECLINED after two refusals).
+//     Seeing the tree fall from the line, he names it Ki (FLAG_FEH_SAW_KI). Moving the tree with
+//     Move or by hand only sets FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL. Once Hsu is known to
+//     be trapped (FLAG_XIAN_HEARD_HSU_TRAPPED), scGetActorPlacements removes the tree and two
+//     students. LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN leads out into Xian.
+//
+//   - Lama Temple (by LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE), the room in which Master Hama
+//     meditates. The first visit plays her lesson (scFuchinTempleRunHamasRevealLesson). In it she
+//     gives Ivan Reveal and leaves with Feizhi to free Hsu, setting FLAG_XIAN_HEARD_HSU_TRAPPED.
+//     Until FLAG_HSU_RESCUED, Hama and the boy monk in her room are away.
+//     LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE leads back into Lama Temple.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -85,7 +74,7 @@ extern ACTOR_PLACE    FuchinTempleActorPlacementsFromLamaTemple[];
 extern CUE            FuchinTempleGroundsCues[];
 extern CUE            FuchinTempleCues[];
 extern CUE            FuchinTempleCuesFromLamaTemple[];
-extern Sint32         FuchinTempleShotScript[];
+extern Sint32         FuchinTempleCrescentScript[];
 
 // The metatiles outside the temple and in its rooms that run scripts.
 enum
@@ -220,17 +209,17 @@ static void scFuchinTempleAnimateRevealLesson(void);
 #define FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP_50
 
 // A script step that takes the actor's shadow and other sprite flags away.
-static Sint32 scFuchinTempleClearScriptedActorSpriteFlags(ACTOR *interpreter)
+static Sint32 scFuchinTempleClearScriptedActorSpriteFlags(ACTOR *actor)
 {
-    fdActorSetSpriteFlags(interpreter, 0);
+    fdActorSetSpriteFlags(actor, 0);
     return 0;
 }
 
 // Turns an actor toward the party leader, each tick, while Feh's school waits to see Isaac's Chi.
 static UNREAD_RESULT scFuchinTempleFaceLeader(ACTOR *actor)
 {
-    ACTOR *player = fdActorGet(ACTOR_PARTY_LEADER);
-    actor->facing = syAtan(player->z.fixed - actor->z.fixed, player->x.fixed - actor->x.fixed);
+    ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
+    actor->facing = syAtan(leader->z.fixed - actor->z.fixed, leader->x.fixed - actor->x.fixed);
 #if !FIX_FUNCTION_SIGNATURES
     return 0;
 #endif
@@ -409,6 +398,7 @@ static void scFuchinTempleMonkLetsPartyIntoGrotto(void)
                   &options);
     fdScriptWait(30);
     fdPlayQueuedMusic();
+    // The stump he left is a stepping stone now.
     fdMapGridCopyMetatileAttributes(10, 24, 1, 1, 10, 22);
     gmFlagSet(FLAG_FUCHIN_FALLS_GROTTO_OPENED);
     fdScriptEnd();
@@ -453,12 +443,13 @@ static void scFuchinTempleMonkAsksWhetherTestIsDone(void)
 // down: Nyunpa offers him the test of the grotto beneath the falls.
 static void scFuchinTempleNyunpaOffersTest(void)
 {
-    Sint32 alreadyDeclinedTrial;
+    Sint32 declinedBefore;
 
     fdScriptStart();
-    // Revisit an earlier refusal, or introduce the offer through Mind Read.
-    alreadyDeclinedTrial = gmFlagGet(FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED);
-    if (alreadyDeclinedTrial != 0)
+    // After a refusal Nyunpa simply rises and asks again; the first time, he feels Isaac's Mind
+    // Read and questions him before he offers the test.
+    declinedBefore = gmFlagGet(FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED);
+    if (declinedBefore != 0)
     {
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 168, 504);
         fdScriptWait(5);
@@ -483,7 +474,7 @@ static void scFuchinTempleNyunpaOffersTest(void)
         fdScriptWait(5);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
         sySoundPlay(SE_JUMP);
-        fdActorGet(ACTOR_NYUNPA)->paused    = alreadyDeclinedTrial;
+        fdActorGet(ACTOR_NYUNPA)->paused    = declinedBefore;
         fdActorGet(ACTOR_NYUNPA)->velocityY = toFIXED(8);
         fdActorSetAnimation(ACTOR_NYUNPA, ANIM_STAND);
         fdScriptWait(30);
@@ -636,43 +627,34 @@ static void scFuchinTempleStudentWelcomesToSchool(void)
 static void scFuchinTempleTalkToJumpingStudent(void)
 {
     fdScriptStart();
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->paused = 0;
-
     while (fdActorGet(ACTOR_JUMPING_STUDENT)->y.fixed > 0)
     {
         sySynch(1);
     }
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->y.fixed   = 0;
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->targetY   = ACTOR_NO_TARGET;
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->velocityY = 0;
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->paused    = 1;
-
     fdActorFaceActor(ACTOR_JUMPING_STUDENT, ACTOR_PARTY_LEADER, 0);
-
     if (gmFlagGet(FLAG_XIAN_HEARD_HSU_TRAPPED) != 0)
     {
+        // "Hsu did not practice jumping enough. He could have dodged..."
         fdScriptSetMessageId(MsgXianHsuDidNotPracticeJumping);
     }
     else if (gmFlagGet(FLAG_FEH_SAW_KI) != 0)
     {
+        // "Lama Temple is far west. It is in Lamakan Desert. Master Hsu went there..."
         fdScriptSetMessageId(MsgXianLamaTempleFarWestIn);
     }
     else
     {
+        // "Flexibility and jumping are very important in kung fu."
         fdScriptSetMessageId(MsgXianFlexibilityJumpingVeryImportantIn);
     }
-
     fdScriptShowMessage(ACTOR_JUMPING_STUDENT, 0);
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->facing = FACING_SOUTH;
-
     fdActorGet(ACTOR_JUMPING_STUDENT)->paused = 0;
-
     fdActorSetScript(ACTOR_JUMPING_STUDENT, FuchinTempleJumpingStudentScript);
     fdScriptEnd();
 }
@@ -955,8 +937,8 @@ typedef enum FUCHIN_TEMPLE_CHI_RULE
     FUCHIN_TEMPLE_CHI_SEEN_BEFORE    = 2  // praise for a warrior Feh has already seen
 } FUCHIN_TEMPLE_CHI_RULE;
 
-// The student by the tree explains the rules, as `mode`, an enum FUCHIN_TEMPLE_CHI_RULE, says, and
-// sets the trunk up again.
+// The student by the tree explains the rule the party broke, or praises Isaac (mode, a
+// FUCHIN_TEMPLE_CHI_RULE), and sets the trunk up again.
 static void scFuchinTempleStudentExplainsChiRules(Sint32 mode)
 {
     Sint32 rulesMsg;
@@ -1139,6 +1121,7 @@ static void scFuchinTempleForceTree(void)
     fdCameraMoveToActorById(ACTOR_TRAINING_TREE_TARGET, 1);
     fdCameraWaitForArrival();
 
+    // Short of the white line, at z 209 or nearer the tree, the cast does not count.
     if (leader->z.part[0].integer <= 209)
     {
         if (gmFlagGet(FLAG_FEIZHI_WENT_TO_HSU) == 0 || gmFlagGet(FLAG_FEH_SAW_KI) != 0)
@@ -1215,7 +1198,6 @@ static void scFuchinTempleFeizhiLeavesForHsu(void)
     fdActorWalkToAndWait(ACTOR_MESSENGER_STUDENT, 308, 272);
     fdScriptWait(1);
     actor                = fdActorGet(ACTOR_MESSENGER_STUDENT);
-
     actor->steeringFlags = ACTOR_FACES_MOTION | actor->steeringFlags;
     // "Ya! What happened!? The door opened on its own!"
     fdScriptShowMessageThenWait(ACTOR_MESSENGER_STUDENT, 0, 50);
@@ -1794,14 +1776,15 @@ static void scFuchinTempleSpawnGrottoEntryParticle(void)
 {
     EFFECT_OPTIONS options;
     ACTOR         *leader;
-    Sint32         paletteDraw;
+    Sint32         colorRoll;
     Sint32         fallSpeed;
 
     leader          = fdActorGet(ACTOR_PARTY_LEADER);
 
+    // One drop in seven is tinted.
     options.palette = SPRITE_COLOR_WHITE;
-    paletteDraw     = syRandomBelow(7);
-    if ((paletteDraw & 7) == 0)
+    colorRoll       = syRandomBelow(7);
+    if ((colorRoll & 7) == 0)
         options.palette = SPRITE_COLOR_BRG;
 
     options.startScaleX = toFIXED(7) / 10;
@@ -2739,12 +2722,12 @@ Sint32 scInit(void)
                 trainingTree->scaleY            = toFIXED(1) / 2;
                 trainingTree->collisionFlags   |= ACTOR_NOT_TARGETED;
                 trainingTree->sprite->rotation  = DEGtoANG(180);
+                // With the tree gone, its metatile (14, 10) is floor like the one south of it.
                 fdMapGridCopyMetatileAttributes(14, 11, 1, 1, 14, 10);
             }
-            // A crate painted solid black and translucent, over the lattice door to Feh's house
-            // (LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE). The school's render is the same with and
-            // without it; drawn plain, it covers the door. XXX (no evidence): why it is there;
-            // nothing the player sees shows what it was for.
+            // A crate drawn solid black and translucent over the lattice door to Feh's house
+            // (LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE), which changes nothing the player sees.
+            // XXX (no evidence): what it was for; nothing on screen shows it.
             fdActorPrepare(304, 24, 224, SPRITE_CRATE);
             fdActorSetAnimation(ACTOR_KICKING_STUDENT, ANIM_STUDENT_KICKS);
             fdActorSetAnimation(ACTOR_PUNCHING_STUDENT, ANIM_STUDENT_PUNCHES);
@@ -2771,8 +2754,10 @@ Sint32 scInit(void)
             && gmFlagGet(FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND)
             && !gmFlagGet(FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST))
         {
+            // Back out with the Orb, the stump beside the monk asks about the test.
             fdMapGridCopyMetatileAttributes(10, 84, 1, 1, 10, 24);
         }
+        // Once the monk has leapt aside, the stump he stood on is a stepping stone.
         if (gmFlagGet(FLAG_FUCHIN_FALLS_GROTTO_OPENED))
         {
             fdActorSetPos(ACTOR_FALLS_MONK, 152, 392);
@@ -2813,18 +2798,18 @@ static void scFuchinTempleSpawnNyunpasParticles(void)
 {
     EFFECT_OPTIONS options;
     ACTOR         *nyunpa;
-    Uint32         shotIndex;
+    Uint32         crescentIndex;
 
     nyunpa               = fdActorGet(ACTOR_NYUNPA);
     options.priority     = 1;
     options.type         = SPRITE_CRESCENT;
-    options.script       = FuchinTempleShotScript;
+    options.script       = FuchinTempleCrescentScript;
     options.targetScaleX = toFIXED(7) / 2;
     options.targetScaleY = toFIXED(3) / 2;
-    for (shotIndex = 0; shotIndex < 8; shotIndex++)
+    for (crescentIndex = 0; crescentIndex < 8; crescentIndex++)
     {
         fdScriptWait(10);
-        if (shotIndex & 1)
+        if (crescentIndex & 1)
         {
             sySoundPlay(SE_PSYNERGY_START);
         }
@@ -2843,15 +2828,15 @@ static void scFuchinTempleSpawnNyunpasParticles(void)
 
 // Hama's and Ivan's update function during the Reveal lesson: they glow, drawn red and blue in turn
 // every two ticks.
-static void scFuchinTempleGlowRedAndBlue(ACTOR *updated)
+static void scFuchinTempleGlowRedAndBlue(ACTOR *actor)
 {
     if ((TickCount >> 1) & 1)
     {
-        fdActorSetSpriteColor(updated, SPRITE_COLOR_RED_TINT);
+        fdActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
     }
     else
     {
-        fdActorSetSpriteColor(updated, SPRITE_COLOR_BLUE_TINT);
+        fdActorSetSpriteColor(actor, SPRITE_COLOR_BLUE_TINT);
     }
 }
 
@@ -2864,9 +2849,9 @@ static void scFuchinTempleAnimateRevealLesson(void)
 {
     EFFECT_OPTIONS options;
     ACTOR         *hama;
-    Uint32         particleIndex;
-    FIXED          particleX;
-    FIXED          particleY;
+    Uint32         sparkleIndex;
+    FIXED          sparkleX;
+    FIXED          sparkleY;
     Sint32         riseSpeed;
 
     sySoundPlay(SE_PSYNERGY_SPARKLE);
@@ -2883,17 +2868,17 @@ static void scFuchinTempleAnimateRevealLesson(void)
     options.priority = 1;
     options.palette  = SPRITE_COLOR_RBG;
     options.type     = SPRITE_SPARKLE;
-    for (particleIndex = 0; particleIndex < REVEAL_LESSON_SPARKLES; particleIndex++)
+    for (sparkleIndex = 0; sparkleIndex < REVEAL_LESSON_SPARKLES; sparkleIndex++)
     {
-        if ((particleIndex & 3) == 0)
+        if ((sparkleIndex & 3) == 0)
         {
             sySoundPlay(SE_GLITTER);
         }
-        particleX = hama->x.fixed + toFIXED(syRandomBelow(48)) - toFIXED(12);
-        particleY = hama->y.fixed + toFIXED(syRandomBelow(32)) - toFIXED(16);
+        sparkleX  = hama->x.fixed + toFIXED(syRandomBelow(48)) - toFIXED(12);
+        sparkleY  = hama->y.fixed + toFIXED(syRandomBelow(32)) - toFIXED(16);
         riseSpeed = syRandomBelow(4) * (toFIXED(1) / 2) + toFIXED(1) / 2;
-        fdEffectSpawn(particleX,
-                      particleY,
+        fdEffectSpawn(sparkleX,
+                      sparkleY,
                       hama->z.fixed,
                       0,
                       riseSpeed,
@@ -3293,7 +3278,7 @@ CUE FuchinTempleCuesFromLamaTemple[] = {
 
 // One of Nyunpa's crescents (scFuchinTempleSpawnNyunpasParticles): it rises facing north for 45
 // ticks, then is put away.
-Sint32 FuchinTempleShotScript[] = {
+Sint32 FuchinTempleCrescentScript[] = {
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(44),
     SC_WAIT(1),

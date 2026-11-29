@@ -402,8 +402,8 @@ next:
             }
         }
 
-        // syDummyReturnZero ignores its arguments, so the resource set chosen here changes nothing
-        // in this build.
+        // Select restarts the viewer, naming one of two sets of far calls (the alternate one with B
+        // held); syDummyReturnZero ignores its arguments, so the choice changes nothing.
         if ((*repeatedKeys & KEY_SELECT) != 0)
         {
             syInitEvent();

@@ -237,6 +237,13 @@ enum
     ENTRANCE_AFTER_BATTLE = 99
 };
 
+// The mine's battles, by their slots in ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN.
+enum
+{
+    ENCOUNTER_SLOT_LIVING_STATUE = 2, // each water beast
+    ENCOUNTER_SLOT_HYDROS_STATUE = 3
+};
+
 // The rooms' actors, from their actor placements.
 //
 // The lake room, the third water beast's room, the pool cave and Spritz's room place their mine
@@ -290,7 +297,7 @@ enum
     // boulder stands almost where the junction places its own boulder, (536, 636).
     ACTOR_UNUSED_SPRITZ_ROOM_BOULDER,
     // The Mercury Djinni, placed until it has joined.
-    ACTOR_SPRITZ = 14
+    ACTOR_SPRITZ
 };
 
 // The junction's boulder.
@@ -554,7 +561,8 @@ static void scAltinPeakFightFirstWaterBeast(void)
 {
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_FIRST_WATER_BEAST, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_LIVING_STATUE);
 }
 
 // Talking to the second water beast at the lake, or reading its mind, starts its battle, as the
@@ -563,7 +571,8 @@ static void scAltinPeakFightSecondWaterBeast(void)
 {
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_SECOND_WATER_BEAST, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_LIVING_STATUE);
 }
 
 // Talking to the third water beast, or reading its mind, starts its battle, as the first one's
@@ -572,7 +581,8 @@ static void scAltinPeakFightThirdWaterBeast(void)
 {
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_THIRD_WATER_BEAST, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_LIVING_STATUE);
 }
 
 // Move on the stone pillar in Spritz's room, in the channel below the ladder (first at metatile
@@ -884,7 +894,7 @@ static void scAltinPeakToggleSecondWaterBeastRoomSwitchMetatiles(void)
 // the switch." Its red arrow, first pointing west over the fork below it, turns east, and the mine
 // cart takes the other branch.
 //
-// The walkthrough's way to the second beast is to make the arrow point east and then ride the cart.
+// The way to the second beast is to point the arrow east and then ride the cart.
 static void scAltinPeakFlipSecondWaterBeastRoomSwitch(void)
 {
     fdScriptStart();
@@ -1127,13 +1137,13 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     ACTOR *leader;
     ACTOR *boulder;
     ACTOR *shadow;
-    ACTOR *rock;
+    ACTOR *standingLog;
     ACTOR *actor;
 
-    leader  = fdActorGet(ACTOR_PARTY_LEADER);
-    boulder = fdActorGet(ACTOR_FALLING_BOULDER);
-    shadow  = fdActorGet(ACTOR_BOULDER_SHADOW);
-    rock    = fdActorGet(ACTOR_STANDING_LOG);
+    leader      = fdActorGet(ACTOR_PARTY_LEADER);
+    boulder     = fdActorGet(ACTOR_FALLING_BOULDER);
+    shadow      = fdActorGet(ACTOR_BOULDER_SHADOW);
+    standingLog = fdActorGet(ACTOR_STANDING_LOG);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdCameraSetSpeed(1);
@@ -1166,9 +1176,9 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     sySoundPlay(SE_STONE_RUMBLE);
     fdMapGridSetShake(4, 2, 1);
     fdScriptWait(20);
-    rock->x.fixed          += toFIXED(14);
-    rock->y.fixed          -= toFIXED(8);
-    rock->sprite->rotation  = TRIG_TURN * 3 / 4;
+    standingLog->x.fixed          += toFIXED(14);
+    standingLog->y.fixed          -= toFIXED(8);
+    standingLog->sprite->rotation  = TRIG_TURN * 3 / 4;
     sySoundPlay(SE_TREMOR);
     fdMapGridSetShake(1, 1, 1);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 80);
@@ -1339,6 +1349,7 @@ static void scAltinPeakReadFallingRockSign(void)
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
         fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 20);
         fdActorStartRepeatedMotion(ACTOR_GARET, 2);
+        // "...I have a bad feeling about this. Run, Isaac! Now!"
         fdScriptShowMessageThenWait(ACTOR_GARET, 0, 10);
         fdActorSetSpeed(ACTOR_GARET, 2.5);
         fdActorSetAnimation(ACTOR_GARET, ANIM_LEADER_RUN);
@@ -2238,7 +2249,7 @@ static void scAltinPeakSpawnDebris(void)
                     sySoundPlay(SE_CLATTER);
             }
             debris->motionFlags = 0;
-            scale               = (syRandomBelow(32768)) + toFIXED(3) / 10;
+            scale               = syRandomBelow(toFIXED(1) / 2) + toFIXED(3) / 10;
             debris->gravity     = toFIXED(2) / 5;
             debris->scaleY      = scale;
             debris->scaleX      = scale;
@@ -2353,7 +2364,7 @@ static void scAltinPeakDrainAfterThirdBeast(void)
 static void scAltinPeakPlayHydrosRumble(void)
 {
     AltinPeakRumbleTicks++;
-    if (AltinPeakRumbleTicks == 60)
+    if (AltinPeakRumbleTicks == TICKS_PER_SECOND)
     {
         sySoundPlay(SE_STONE_RUMBLE);
         AltinPeakRumbleTicks = 0;
@@ -2384,7 +2395,8 @@ static void scAltinPeakStartHydrosBattle(void)
     fdActorWaitForMoveById(ACTOR_STATUE);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_ALTIN_PEAK_HYDROS_STATUE, ENTRANCE_AFTER_BATTLE);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 3);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_HYDROS_STATUE);
 }
 
 // Event while the statue sinks. It flickers white and grey, every other tick.
@@ -2637,7 +2649,7 @@ static void scAltinPeakTurnCartRight(ACTOR *actor)
     Sint32    angle;
     Sint32    x;
     Sint32    z;
-    Sint32    turnFrame;
+    Sint32    turnTick;
 
     angle = FACING_QUARTER(actor->facing + DEGtoANG(90));
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -2647,7 +2659,7 @@ static void scAltinPeakTurnCartRight(ACTOR *actor)
     angle += DEGtoANG(180);
     fdActorSelectAnimation(actor, MINE_CART_ANIMATION_TURN_RIGHT);
     sySoundPlay(SE_CART_TURN);
-    for (turnFrame = 0; turnFrame < 16; turnFrame++)
+    for (turnTick = 0; turnTick < 16; turnTick++)
     {
         angle += TRIG_TURN / 64;
         pos.x  = x;
@@ -2668,7 +2680,7 @@ static void scAltinPeakTurnCartLeft(ACTOR *actor)
     Sint32    angle;
     Sint32    x;
     Sint32    z;
-    Sint32    turnFrame;
+    Sint32    turnTick;
 
     angle = FACING_QUARTER(actor->facing - DEGtoANG(90));
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -2678,7 +2690,7 @@ static void scAltinPeakTurnCartLeft(ACTOR *actor)
     angle += DEGtoANG(180);
     fdActorSelectAnimation(actor, MINE_CART_ANIMATION_TURN_LEFT);
     sySoundPlay(SE_CART_TURN);
-    for (turnFrame = 0; turnFrame < 16; turnFrame++)
+    for (turnTick = 0; turnTick < 16; turnTick++)
     {
         angle -= TRIG_TURN / 64;
         pos.x  = x;
@@ -2846,7 +2858,7 @@ arrived:
     fdScriptEnd();
 }
 
-// Event that cycles the water's palette colors through AltinPeakPaletteScript.
+// Event that cycles the water's colours through AltinPeakPaletteScript.
 static void scAltinPeakStepPaletteAnimation(void)
 {
     // The palette cycle borrows RGB555 colours from the palette fade's source palette; each step
@@ -2855,17 +2867,17 @@ static void scAltinPeakStepPaletteAnimation(void)
 
     if (AltinPeakPaletteHold <= 0)
     {
-        Sint32 frame;
+        Sint32 colorOffset;
 
     next:
-        frame = AltinPeakPaletteScript[AltinPeakPaletteStep++];
-        if (frame == -1)
+        colorOffset = AltinPeakPaletteScript[AltinPeakPaletteStep++];
+        if (colorOffset == -1)
         {
             AltinPeakPaletteStep = 0;
             goto next;
         }
         AltinPeakPaletteHold  = AltinPeakPaletteScript[AltinPeakPaletteStep++];
-        palette              += frame;
+        palette              += colorOffset;
         syDMAXCopy(palette, (void *)&BG_PLTT_COLOR(0, 3), DMA_COPY_HALFWORDS(9), REG_DMA3);
     }
     AltinPeakPaletteHold--;
@@ -2880,7 +2892,8 @@ static void scAltinPeakStartPaletteAnimation(void)
 }
 
 // clang-format off
-// The water's palette cycle. It is pairs of a color offset and the ticks it holds, repeating from the top at -1.
+// The water's palette cycle: pairs of a colour offset and the ticks it holds, repeating from the
+// top at -1.
 Sint8 AltinPeakPaletteScript[] = {
     3, 16,
     2, 32,
@@ -2895,7 +2908,8 @@ Sint32 AltinPeakFaceLeaderScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The puddle that appears by the west ladder as the first drain lowers the water grows to full size over 108 ticks.
+// The puddle that appears by the west ladder as the first drain lowers the water grows from a tenth
+// of its size to nearly full over 108 ticks.
 Sint32 AltinPeakPuddleGrowScript[] = {
     SC_ADD(SW_SCALE_X, 546),
     SC_ADD(SW_SCALE_Y, 546),
@@ -2904,7 +2918,8 @@ Sint32 AltinPeakPuddleGrowScript[] = {
     SC_END,
 };
 
-// The falling boulder rolls straight down the passage, over the bends Isaac runs round, and marks its arrival.
+// The falling boulder rolls straight down the passage, over the bends Isaac runs round, and marks
+// its arrival.
 Sint32 AltinPeakBoulderPath[] = {
     SC_MOVE(786, 0, 220),
     SC_SYNC,
@@ -2920,7 +2935,8 @@ Sint32 AltinPeakBoulderPath[] = {
     SC_END,
 };
 
-// The party leader flees down the winding path ahead of the boulder, marks the arrival, steps aside and turns round.
+// The party leader flees down the winding path ahead of the boulder, marks the arrival, steps aside
+// and turns round.
 Sint32 AltinPeakLeaderFleePath[] = {
     SC_ANIMATION(ANIM_LEADER_RUN),
     SC_MOVE(804, 0, 140),
@@ -2976,7 +2992,7 @@ Sint32 AltinPeakLeaderFleePath[] = {
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
     SC_LABEL(1),
-    SC_ADD(SW_FACING, 1024),
+    SC_ADD(SW_FACING, TRIG_TURN / 64),
     SC_LOOP(24, SC_TO(1)),
     SC_END,
 };
@@ -3149,19 +3165,19 @@ SCENE_ENTRANCE AltinPeakWestExitEntrances[] = {
 
 SCENE_EXIT_REGION AltinPeakFallingRocksRegions[] = {
 #if !ALTIN_LADDER_AND_TRET_VINE_EXITS_ENLARGED
-    {790, -106, 575, 794, -102, 579, CONDITION_ALWAYS, 6},
-    {788, -108, 579, 796, -100, 587, CONDITION_ALWAYS, 6},
+    {790, -106, 575, 794, -102, 579, CONDITION_ALWAYS, ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_HYDROS_STATUE},
+    {788, -108, 579, 796, -100, 587, CONDITION_ALWAYS, ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_HYDROS_STATUE},
 #else
-    {784, -116, 572, 800, -100, 588, CONDITION_ALWAYS, 6},
+    {784, -116, 572, 800, -100, 588, CONDITION_ALWAYS, ALTIN_PEAK_FALLING_ROCKS_TO_ALTIN_PEAK_HYDROS_STATUE},
 #endif
     {SCENE_TABLE_END},
 };
 
 SCENE_EXIT_REGION AltinPeakHydrosStatueRegions[] = {
 #if !ALTIN_LADDER_AND_TRET_VINE_EXITS_ENLARGED
-    {84, 38, 420, 92, 46, 428, CONDITION_ALWAYS, 1},
+    {84, 38, 420, 92, 46, 428, CONDITION_ALWAYS, ALTIN_PEAK_HYDROS_STATUE_TO_ALTIN_PEAK_FALLING_ROCKS},
 #else
-    {80, 34, 416, 96, 50, 432, CONDITION_ALWAYS, 1},
+    {80, 34, 416, 96, 50, 432, CONDITION_ALWAYS, ALTIN_PEAK_HYDROS_STATUE_TO_ALTIN_PEAK_FALLING_ROCKS},
 #endif
     {SCENE_TABLE_END},
 };
@@ -3355,7 +3371,9 @@ CUE AltinPeakSecondWaterBeastCues[] = {
     {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_ALTIN_PEAK_LAKE_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakFlipSecondWaterBeastRoomSwitch)},
     {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_COOKIE, FIND_ITEM(ITEM_COOKIE)},
     {CUE_TABLE_END},
-    // Unused: two rows past the end marker, which no lookup reaches: a second ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE exit and a chest holding a Herb under FLAG_ALTIN_PEAK_UNUSED_HERB, at the spot where the Cookie's chest above already stands.
+    // Unused: two rows past the end marker, which no lookup reaches: a second
+    // ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE exit and a chest holding a Herb under
+    // FLAG_ALTIN_PEAK_UNUSED_HERB, at the spot where the Cookie's chest above already stands.
     {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE, CONDITION_ALWAYS, ALTIN_PEAK_SECOND_WATER_BEAST_CHEST_ROOM_TO_LAKE},
     {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST, FLAG_ALTIN_PEAK_UNUSED_HERB, FIND_ITEM(ITEM_HERB)},
     {CUE_TABLE_END},

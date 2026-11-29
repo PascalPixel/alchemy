@@ -3,9 +3,9 @@
 
 #include "menu_internal.h"
 
-// Lends HIGHLIGHT_PALETTE to the item icons and makes the highlight in the palette below it
-// instead. Nothing calls it.
-void mnItemPrepareUsePalette(void)
+// Unused: lends HIGHLIGHT_PALETTE to the item icons and makes the highlight in the palette below
+// it instead.
+UNUSED void mnItemPrepareUsePalette(void)
 {
     mnPaletteLoadIconsIntoHighlight();
     mnPaletteLightenHighlight(HIGHLIGHT_PALETTE - 1);
@@ -17,8 +17,9 @@ UNUSED void mnItemUseNoOperation(void)
 }
 
 // Uses the item in memberId's inventory slot on targetId, or on every party member when its
-// action's range is ABILITY_RANGE_ALL: applies its action at its plain power
-// (mnAbilityApplyToTargets with fixedScale 1).
+// ability's range is ABILITY_RANGE_ALL, at the ability's plain power; a consumed item leaves the
+// bag, and Hermes' Water leaves its Empty Bottle. Returns 0, or -1 when it did nothing and the
+// menu is to show why.
 Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId)
 {
     ITEM_MENU_STATE *menu;
@@ -58,11 +59,15 @@ UNUSED Sint32 mnItemUseReturnTrue(void)
     return 1;
 }
 
-// Applies the healing, curing, revival or lasting stat rise of action effectId, used by party
-// member srcId, to targetId, or to every party member when the action's range is ABILITY_RANGE_ALL.
-Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, Sint32 fixedScale)
+// Applies the healing, curing, revival or lasting stat rise of ability abilityId, used by party
+// member casterId, to targetId, or to every party member when its range is ABILITY_RANGE_ALL. An
+// item heals by the ability's power as it stands (fixedPower); Psynergy scales it by the caster's
+// power in its element. Leaves the result's message in the menu's msgOffset and returns 0, or -1
+// when nothing changed.
+Sint32
+mnAbilityApplyToTargets(Sint32 abilityId, Sint32 casterId, Sint32 targetId, Sint32 fixedPower)
 {
-    ABILITY_DEFINITION *effect;
+    ABILITY_DEFINITION *ability;
     ITEM_MENU_STATE    *menu;
     UNIT               *target;
     UNIT               *caster;
@@ -74,7 +79,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, S
     Sint32              amount;
     Sint32              msgOffset;
 
-    effect           = gmAbilityGetDirectStub(effectId);
+    ability          = gmAbilityGetDirectStub(abilityId);
     menu             = MenuState;
     changed          = 0;
     msgOffset        = 0;
@@ -85,31 +90,31 @@ Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, S
     else
         target = gmUnitGetStub(ISAAC);
 
-    // FAKEMATCH(dead): a test that is never true (partyResultShown is still
-    // * 0).
-    if (effect->range == ABILITY_RANGE_ALL && partyResultShown != 0)
+    // FAKEMATCH(dead): a test that is never true (partyResultShown is still 0).
+    if (ability->range == ABILITY_RANGE_ALL && partyResultShown != 0)
         msgOffset = ITEM_USE_RESULT_PARTY_HP_RECOVERED;
 
-    // A party-wide action keeps the first useful message while visiting targets.
+    // An ability for the whole party visits each member in turn; once one of them recovers, the
+    // message is the party's ("Everyone recovered HP!", or PP) whatever the others' results.
     for (targetIndex = 0; targetIndex < menu->partyCount; targetIndex++)
     {
-        if (effect->range == ABILITY_RANGE_ALL)
+        if (ability->range == ABILITY_RANGE_ALL)
         {
             targetId = menu->memberIds[targetIndex];
             target   = gmUnitGetStub(targetId);
         }
 
-        // The ability kind first; the result messages are ITEM_USE_RESULT.
-        amount = effect->power;
-        switch (effect->flags & ABILITY_FORMULA_MASK)
+        // First what the ability's formula does: heal HP or PP, or a stat item's rise.
+        amount = ability->power;
+        switch (ability->flags & ABILITY_FORMULA_MASK)
         {
             case ABILITY_FORMULA_HEAL_HP:
-                if (fixedScale == 0)
+                if (fixedPower == 0)
                 {
-                    if (effect->element != ELEMENT_NONE)
+                    if (ability->element != ELEMENT_NONE)
                     {
-                        caster       = gmUnitGetStub(srcId);
-                        elementPower = caster->element[effect->element].power;
+                        caster       = gmUnitGetStub(casterId);
+                        elementPower = caster->element[ability->element].power;
                     }
                     else
                         elementPower = HEALING_BASE_POWER;
@@ -145,7 +150,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, S
                         }
                         gmUnitRecalculateGaugesStub(targetId);
                         changed = 1;
-                        if (effect->range == ABILITY_RANGE_ALL)
+                        if (ability->range == ABILITY_RANGE_ALL)
                         {
                             partyResultShown = 1;
                             msgOffset        = ITEM_USE_RESULT_PARTY_HP_RECOVERED;
@@ -165,7 +170,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, S
                 else
                     randomAdjust = 0;
 
-                switch (effectId & PSYNERGY_ABILITY_MASK)
+                switch (abilityId & PSYNERGY_ABILITY_MASK)
                 {
                     case ABILITY_POWER_BREAD:
                         target->baseHp += amount + randomAdjust;
@@ -226,7 +231,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, S
                     }
                     gmUnitRecalculateGaugesStub(targetId);
                     changed = 1;
-                    if (effect->range == ABILITY_RANGE_ALL)
+                    if (ability->range == ABILITY_RANGE_ALL)
                     {
                         partyResultShown = 1;
                         msgOffset        = ITEM_USE_RESULT_PARTY_PP_RECOVERED;
@@ -244,8 +249,8 @@ Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, S
             case ABILITY_FORMULA_PP_DAMAGE        : break;
         }
 
-        // Then the ability's effect (ABILITY_EFFECT).
-        switch (effect->effect)
+        // Then its effect: a restore, a revival or a cure of poison.
+        switch (ability->effect)
         {
             case ABILITY_EFFECT_RESTORE_HP:
                 if (target->hp <= 0 || target->hp == target->hpMax)
@@ -311,7 +316,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, S
                 break;
 
             // Quartz's and Dew's revivals set no change, so they would report -1 after reviving; no
-            // item has either action (item_table.c), and no Djinni is used from the menus. Dew
+            // item has either effect (item_table.c), and no Djinni is used from the menus. Dew
             // gives 7/10 of maximum HP here.
             case ABILITY_EFFECT_REVIVE_HALF:
                 if (target->hp == 0)
@@ -356,7 +361,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, S
                 break;
         }
 
-        if (effect->range != ABILITY_RANGE_ALL)
+        if (ability->range != ABILITY_RANGE_ALL)
             break;
     }
 
@@ -372,22 +377,22 @@ Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, S
     return 0;
 }
 
-// Plays the use sound of item's action (mnAbilityPlayUseSound).
+// Plays the sound of using the item's ability from the menu.
 void mnItemPlayUseSound(Uint32 item)
 {
     mnAbilityPlayUseSound(gmItemGetDirectStub(item)->abilityId & PSYNERGY_ABILITY_MASK);
 }
 
-// Plays the sound of action used from the menu, and returns at once: no animation is drawn and
-// nothing waits.
-void mnAbilityPlayUseSound(Sint32 action)
+// Plays the sound of an ability used from the menu, and returns at once: no animation is drawn
+// and nothing waits.
+void mnAbilityPlayUseSound(Sint32 abilityId)
 {
     Sint32              formula;
     Uint32              effect;
-    ABILITY_DEFINITION *actionDefinition;
+    ABILITY_DEFINITION *ability;
 
-    actionDefinition = gmAbilityGetDirectStub(action);
-    formula          = ABILITY_FORMULA_MASK & actionDefinition->flags;
+    ability = gmAbilityGetDirectStub(abilityId);
+    formula = ABILITY_FORMULA_MASK & ability->flags;
     switch (formula)
     {
         case ABILITY_FORMULA_HEAL_HP:
@@ -398,7 +403,7 @@ void mnAbilityPlayUseSound(Sint32 action)
             // Fall through.
         case ABILITY_FORMULA_HEAL_PP: mnSoundPlayReturnOne(SE_RECOVERY); return;
         default:
-            effect = actionDefinition->effect;
+            effect = ability->effect;
             switch (effect)
             {
                 case ABILITY_EFFECT_REVIVE:

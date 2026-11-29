@@ -273,7 +273,7 @@ Sint32 fdActorMoveOnWorldMap(struct ACTOR *interpreter);
 Sint32 fdCheckConfiguredKeysAndCount(struct ACTOR *interpreter);
 Sint32 fdActorMoveByKeys(struct ACTOR *interpreter);
 void   fdTileMapDecodeStagedBuffer(Sint32 size);
-void   fdTileMapNumDummyMetatileTiles(void);
+void   fdTileMapNumberPlaceholderMetatileTiles(void);
 void   fdTileMapConvertBuffer(void);
 void   fdMapGridRenderMetatileTilesRow(Uint32 layer, Sint32 tileX, Sint32 tileY);
 void   fdMapGridRenderMetatileTilesColumn(Uint32 layer, Sint32 tileX, Sint32 tileY);

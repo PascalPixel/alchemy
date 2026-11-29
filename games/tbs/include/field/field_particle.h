@@ -44,14 +44,15 @@ typedef struct FIELD_PARTICLE
     Sint8           updateMotion;    // nonzero: fdParticleUpdateMotion moves it each tick
     Sint8           render;          // nonzero: drawn each tick
     Sint8           active;          // nonzero while the sprite is in use
-    Uint8           randomValue;     // random when filled
+    Uint8           randomValue;     // random when filled; nothing reads it
     Uint8           flags;           // FIELD_PARTICLE_FLAG bits
 } FIELD_PARTICLE;
 
 // FIELD_PARTICLE.flags bits.
 typedef enum FIELD_PARTICLE_FLAG
 {
-    // Its z also lifts the sprite up the screen, from 508 pixels down; set when it is filled
+    // Placed 508 pixels down the screen for the depth sort and raised back to its own z, so that it
+    // shows where it is but sorts in front of what stands on the field; set when it is filled
     // (fdParticleInit).
     FIELD_PARTICLE_LIFTED_BY_Z = 0x04
 } FIELD_PARTICLE_FLAG;

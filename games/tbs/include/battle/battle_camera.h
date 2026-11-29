@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_BATTLE_CAMERA_H
 #define ALCHEMY_BATTLE_CAMERA_H
 
-// The battle camera, its view state and the battle background's affine state.
+// The battle camera, its view state and the battle background's affine state, and the stack state
+// an action's staging keeps for its battle effect.
 
 #include "edition.h"
 #include "fixed_math.h"

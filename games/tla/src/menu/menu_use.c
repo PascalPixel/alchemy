@@ -3,8 +3,8 @@
 
 // Uses the item in memberId's inventory slot on targetId, or on the whole party when its ability's
 // range is ABILITY_RANGE_ALL. An item heals by its ability's plain power, not by its user's
-// elemental power as Psynergy does. A consumed item leaves the bag and Hermes' Water leaves its
-// Empty Bottle; returns -1 when it did nothing, keeping the item.
+// elemental power as Psynergy does. A consumed item leaves the inventory and Hermes' Water leaves
+// its Empty Bottle; returns -1 when it did nothing, keeping the item.
 Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId)
 {
     ITEM_MENU_STATE *menu;
@@ -399,7 +399,8 @@ void mnAbilityPlayUseSound(Sint32 abilityId)
                     mnSoundPlayReturnOne(MUS_LUCKY);
                     // Fall through.
 
-                // The HP and PP restores no ability has (ability_table.c).
+                // Silent: no ability restores HP or PP this way (ability_table.c), and the drains
+                // are battle attacks.
                 case ABILITY_EFFECT_RESTORE_HP:
                 case ABILITY_EFFECT_RESTORE_PP:
                 case ABILITY_EFFECT_DRAIN_HP:

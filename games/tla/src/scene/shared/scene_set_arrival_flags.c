@@ -1,5 +1,5 @@
 // scSetArrivalFlags, compiled inside each Jupiter Lighthouse scene that calls it and inside Mars
-// Lighthouse room F, at its place in each overlay.
+// Lighthouse towers, at its place in each overlay.
 #include "types.h"
 #include "flags.h"
 #include "field/script.h"

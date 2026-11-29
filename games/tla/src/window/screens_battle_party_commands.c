@@ -151,7 +151,7 @@ Sint32 mnBattlePartySplitChoosers(Uint16 *ready, BATTLE_ACTION_RECORD **cursor, 
 
     for (i = 0; i < count; i++)
     {
-        UNIT *unit = syUnitGet(unitIds[i]);
+        UNIT *unit = gmUnitGet(unitIds[i]);
 
         for (action = 0; action < unit->actionsPerTurn; action++)
         {

@@ -77,17 +77,22 @@ const Uint32 *scGetExits(void)
 // where the player can neither walk nor see them.
 typedef enum LINK_LOBBY_ACTOR_ID
 {
-    ACTOR_ATTENDANT = ACTOR_FIRST_PLACED, // arranges every battle
-    ACTOR_LINKED_WINS_TELLER,             // reports the linked battles won
-    ACTOR_HEALER,                         // opens a Sanctum's services
-    ACTOR_GREETER,                        // "Welcome to the Battle Arena, where..."
+    // Arranges every battle.
+    ACTOR_ATTENDANT = ACTOR_FIRST_PLACED,
+    // Reports the linked battles won.
+    ACTOR_LINKED_WINS_TELLER,
+    // Opens a Sanctum's services.
+    ACTOR_HEALER,
+    // "Welcome to the Battle Arena, where..."
+    ACTOR_GREETER,
     // "Hm... It comes in like this... Then you do this, and... Whoa, that's not right..."
     ACTOR_PRACTICING_VISITOR,
     // "You look a little scrawny...", then "I'll be rooting..."
     ACTOR_ROOTING_VISITOR,
     // "I like my men macho"; with L or R held, takes a song request.
     ACTOR_MACHO_LOVING_VISITOR,
-    ACTOR_DEBUG_HELPER, // loads a debug parameter set
+    // Loads a debug parameter set.
+    ACTOR_DEBUG_HELPER,
     // Explains the linked finals' limit of three allies, then the party order.
     ACTOR_PARTY_ORDER_VISITOR,
     // "In the linked finals, you can't delay after your opponent selects a move."
@@ -96,13 +101,15 @@ typedef enum LINK_LOBBY_ACTOR_ID
     ACTOR_WIN_AND_LOSE_VISITOR,
     // "You could use Psynergy, Djinn, even summons and items!"
     ACTOR_STRATEGY_VISITOR,
-    ACTOR_WARY_VISITOR, // "Should I enter or not? I'm so stressed..."
+    // "Should I enter or not? I'm so stressed..."
+    ACTOR_WARY_VISITOR,
     ACTOR_MONSTER_RULES_VISITOR,
-    // reports the most Monster Battles won in a row
+    // Reports the most Monster Battles won in a row.
     ACTOR_MONSTER_WINS_TELLER,
     // "Sometimes, your class changes when you unleash a Djinni."
     ACTOR_CLASS_CHANGE_VISITOR,
-    ACTOR_SONG_REQUEST_VISITOR, // "You have a song request?"
+    // "You have a song request?"
+    ACTOR_SONG_REQUEST_VISITOR,
     // "I don't have the guts to fight in the battle arena."
     ACTOR_GUTLESS_VISITOR
 } LINK_LOBBY_ACTOR_ID;
@@ -128,8 +135,7 @@ typedef enum LOBBY_SLOT
     LOBBY_SLOT_IN_CIRCLE = 2, // stands in the circle
     LOBBY_SLOT_UNUSED    = 3,
     LOBBY_SLOT_IDLE      = 4,
-    // Replaces the signature when no partner answers the attendant and during a monster series.
-    LOBBY_SLOT_ALONE     = 5
+    LOBBY_SLOT_ALONE     = 5  // replaces signature when no partner answers, or in a monster series
 } LOBBY_SLOT;
 
 // The hall's metatiles, as map.txt has them.
@@ -475,7 +481,7 @@ recordTest:
 recordNext:
     if (slot >= LOBBY_UNIT_RECORD_COUNT)
         goto table;
-    unit     = syUnitGet(slot + FIRST_ENEMY_UNIT);
+    unit     = gmUnitGet(slot + FIRST_ENEMY_UNIT);
     transfer = sySerialStartReceive(unit);
     tries    = 0;
     if (transfer == -1)
@@ -576,7 +582,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
         {
             Sint32 tries = 0;
 
-            syWordsCopyEntry(heap, syUnitGet(memberIds[i]), size);
+            syWordsCopyEntry(heap, gmUnitGet(memberIds[i]), size);
             ((UNIT *)heap)->side    = BATTLE_SIDE_PARTY;
             peerSlots[memberIds[i]] = FIRST_ENEMY_UNIT + i;
             if ((transferResult = sySerialStartSend(heap, size)) == -1)
@@ -1494,7 +1500,7 @@ void scLinkLobbyDrawThreeDigitValue(Sint32 value)
 }
 
 // Sets the lobby up as The Broken Seal's BattleArenaInitialize sets the arena up.
-Sint32 scLinkLobbyInit(void)
+Sint32 scInit(void)
 {
     Sint32 i;
     Sint32 windows;

@@ -16,22 +16,32 @@ typedef struct PARTICLE
     {
         struct
         {
-            FIXED x; // 16.16 fixed-point pixels
-            FIXED y; // 16.16 fixed-point pixels
-            FIXED z; // 16.16 fixed-point pixels
+            // 16.16 fixed-point pixels.
+            FIXED x;
+            // 16.16 fixed-point pixels.
+            FIXED y;
+            // 16.16 fixed-point pixels.
+            FIXED z;
         };
 
         Sint32 coordinates[3];
     };
 #else
-    FIXED x; // 16.16 fixed-point pixels
-    FIXED y; // 16.16 fixed-point pixels
-    FIXED z; // 16.16 fixed-point pixels
+    // 16.16 fixed-point pixels.
+    FIXED x;
+    // 16.16 fixed-point pixels.
+    FIXED y;
+    // 16.16 fixed-point pixels.
+    FIXED z;
 #endif
-    FIXED  velocityX; // 16.16 fixed-point pixels per tick
-    FIXED  velocityY; // 16.16 fixed-point pixels per tick
-    FIXED  velocityZ; // 16.16 fixed-point pixels per tick
-    Sint32 variant;   // each effect's own
+    // 16.16 fixed-point pixels per tick.
+    FIXED  velocityX;
+    // 16.16 fixed-point pixels per tick.
+    FIXED  velocityY;
+    // 16.16 fixed-point pixels per tick.
+    FIXED  velocityZ;
+    // Each effect's own.
+    Sint32 variant;
 } PARTICLE;
 
 // Returns the step's three coordinates as an array. UB: indexing from &x crosses the step's
@@ -54,16 +64,20 @@ typedef struct SCREEN_POINT
     {
         struct
         {
-            Sint32 x; // screen pixels
-            Sint32 y; // screen pixels
+            // Screen pixels.
+            Sint32 x;
+            // Screen pixels.
+            Sint32 y;
             Sint32 depth;
         };
 
         Sint32 coordinates[3];
     };
 #else
-    Sint32 x; // screen pixels
-    Sint32 y; // screen pixels
+    // Screen pixels.
+    Sint32 x;
+    // Screen pixels.
+    Sint32 y;
     Sint32 depth;
 #endif
 } SCREEN_POINT;
@@ -71,7 +85,7 @@ typedef struct SCREEN_POINT
 // Returns the position's three coordinates as an array. UB: indexing from &x crosses separate
 // scalar members in the legacy record. UBFIX provides a real array while keeping the effects' named
 // coordinates. An always-on union changes native alias analysis in the effect/window code.
-static inline Sint32 *syScreenPointCoordinates(SCREEN_POINT *pos)
+static inline Sint32 *fdScreenPointCoordinates(SCREEN_POINT *pos)
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
     return pos->coordinates;

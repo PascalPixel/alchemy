@@ -33,12 +33,18 @@ void btEffectRunTiamat(BATTLE_EFFECT_PARM *args)
 #define DRAGON_FIRE_BREATH_TICK    128
 #define DRAGON_FIRE_FLASH_TICK     160
 #define DRAGON_FIRE_FLASH_END_TICK 176
-#define DRAGON_FIRE_FIREBALLS      16  // falling fireballs
-#define DRAGON_FIRE_FIRST_FIREBALL 24  // the first in state->particles
-#define DRAGON_FIRE_FIRST_SPARK    40  // the first spark in state->particles
-#define DRAGON_FIRE_EMBERS         512 // embers in PARTICLES
-#define DRAGON_FIRE_BREATH         24  // puffs of breath, state->particles 0 to 23
-#define DRAGON_FIRE_SPARKS         24  // sparks, state->particles 40 to 63
+// Falling fireballs.
+#define DRAGON_FIRE_FIREBALLS      16
+// The first fireball in state->particles.
+#define DRAGON_FIRE_FIRST_FIREBALL 24
+// The first spark in state->particles.
+#define DRAGON_FIRE_FIRST_SPARK    40
+// Embers in PARTICLES.
+#define DRAGON_FIRE_EMBERS         512
+// Puffs of breath, state->particles 0 to 23.
+#define DRAGON_FIRE_BREATH         24
+// Sparks, state->particles 40 to 63.
+#define DRAGON_FIRE_SPARKS         24
 // The flames a fireball burns with where it lands, in the sprite sheet.
 #define DRAGON_FIRE_FLAME_PICTURES 12288
 // A puff of breath shows the flash burst's six pictures, four ticks each.
@@ -47,8 +53,10 @@ void btEffectRunTiamat(BATTLE_EFFECT_PARM *args)
 // A landed fireball's flame burns through its six pictures, two ticks each, over and over.
 #define DRAGON_FIRE_BURN_PICTURES  6
 #define DRAGON_FIRE_BURN_TICKS     2
-#define DRAGON_FIRE_SPARK_LIFE     48  // ticks a spark flies
-#define DRAGON_FIRE_EMBER_LIFE     256 // ticks an ember rises
+// Ticks a spark flies.
+#define DRAGON_FIRE_SPARK_LIFE     48
+// Ticks an ember rises.
+#define DRAGON_FIRE_EMBER_LIFE     256
 // A falling fireball is the largest mote.
 #define DRAGON_FIRE_FIREBALL_SIZE  10
 // The sprites Tiamat is drawn from.

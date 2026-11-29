@@ -280,7 +280,7 @@ static void scTimberRoomsAIodemQuestionsWoundedSoldiers(void)
         fdCameraMoveTo(368, CAMERA_KEEP, 104, 1);
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 368, 160);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
-        syFieldActorLaunchFromLeader(ACTOR_IODEM, 0, -16, FACING_NORTH);
+        scFieldActorLaunchFromLeader(ACTOR_IODEM, 0, -16, FACING_NORTH);
         fdActorWaitForMoveById(ACTOR_IODEM);
         fdCameraWaitForMove();
         fdScriptSetMessageId(MsgSuhallaIodem);

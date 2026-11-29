@@ -9,7 +9,7 @@
 #include "sprite_ids.h"
 #include "ability_ids.h"
 #include "djinn_ids.h"
-#include "game/class_djinn.h"
+#include "game/character.h"
 #include "system.h"
 #include "game/main_routine_state.h"
 #include "battle/battle_camera.h"
@@ -19,47 +19,44 @@
 #include "battle/battle_effect_params.h"
 #include "battle/battle.h"
 #include "window/window.h"
+#include "window/battle_status.h"
 #include "debug/debug.h"
 #include "field/field.h"
 #include "game/game.h"
 #include "graphics/graphics.h"
 #include "menu/menu.h"
 #include "sound/sound.h"
-#include "battle/battle_system.h"
-#include "battle/battle_type.h"
+#include "sound/sound_driver_symbols.h"
+#include "battle/battle_action_run.h"
 #include "battle/ability_staging.h"
 #include "battle/debug_parameter_set.h"
 #include "battle/weapon_kind.h"
-#include "battle/battle_summon.h"
+#include "battle/battle_sprites.h"
 #include "battle/battle_unit.h"
-#include "tla_edition.h"
+#include "edition_values.h"
 #include "edition.h"
 #include "battle/battle_action.h"
-#include "battle/motobj.h"
+#include "battle/battle_actor.h"
 #include "macros.h"
 #include "fixed_math.h"
 #include "game/character_ids.h"
-#include "field/objdisp.h"
-#include "graphics/resource.h"
 #include "field/sprite.h"
 #include "field/actor.h"
-#include "battle/battle_obj.h"
-#include "battle/battle_motion.h"
-#include "text/msg_ids.h"
-#include "battle/battle_escape.h"
-#include "battle/battle_target.h"
-#include "field/actor_view.h"
+#include "field/stubs.h"
 #include "battle/battle_random.h"
-#include "battle/battle_event.h"
+#include "battle/playback_queue.h"
 #include "battle/first_strike.h"
 #include "game/item.h"
 #include "field/field_script.h"
-#include "game/character.h"
-#include "battle/battle_status_icon.h"
 #include "battle/range_falloff.h"
-#include "battle/battle_effect.h"
-#include "graphics/vram_tab.h"
-#include "game/unit_hp.h"
+#include "battle/blitter.h"
+#include "battle/battle_effect_state.h"
+#include "battle_effect/battle_effect_ids.h"
+#include "battle_effect/stubs.h"
+#include "game/stubs.h"
+#include "window/stubs.h"
+#include "window/screens.h"
+#include "menu/djinn_menu.h"
 #include "field/particle.h"
 #include "battle/formations.h"
 #include "enemy_ids.h"
@@ -121,9 +118,6 @@
 Sint32 fdSpriteAddAnimationStub(void *state, Sint32 id);
 // Removes a sprite animation from a sprite and clears it.
 void   fdSpriteRemoveAnimationStub(void *state, Sint32 handle);
-
-#include "battle/battle_type.h"
-#include "field/sprite.h"
 
 // A unit's HP and PP as btScriptedBattleSaveUnits keeps them.
 typedef struct SNAPSHOT_VITALS
@@ -225,25 +219,44 @@ typedef struct BATTLE_LINK_HEADER
 #define ACTION_REPORTED         -1 // the action failed and its message is shown
 #define ACTION_NOTHING_TO_SHOW  -2 // nothing to stage or show
 
-// BATTLE_PLAN.targetCritical: the critical hit rolled for each target.
-typedef enum BATTLE_CRITICAL
-{
-    CRITICAL_NONE,
-    CRITICAL_HIT,   // an attack's: a quarter more damage
-    CRITICAL_STRONG // an ability's (effects 36 to 40): half as much again
-} BATTLE_CRITICAL;
+// The bit decoder btBackgroundLoad copies to RAM and runs. It returns the source after the last
+// halfword it read.
+typedef const Uint8 *(*MODEL_DECODER)(const Uint8 *source, void *destination);
 
-// BATTLE_PLAN.targetHit while the hit is still to be rolled, as the ability lands; btActionRunBuild
-// rolls it ahead only for Annihilation and Whorl.
-#define HIT_NOT_ROLLED -1
-
-// BATTLE_PLAN.failure: why a cast plays no effect, which the staging shows.
-typedef enum BATTLE_ACTION_FAILURE
+// What btMotionCallBeast saves of the battle object a called beast borrows, for
+// btMotionDismissBeast to put back.
+typedef struct SAVED_BATTLE_OBJECT
 {
-    ACTION_FAILURE_NONE,
-    ACTION_FAILURE_SEALED, // "blocked": the user's Psynergy is sealed
-    ACTION_FAILURE_NO_PP   // the user has too little PP
-} BATTLE_ACTION_FAILURE;
+    // The borrowed object, copied whole.
+    BATTLE_OBJECT object;
+    // The beast's pictures: a heap block of its own, or ActorSpriteSlots when the object borrowed
+    // is another side's.
+    Uint32       *buf;
+    // The unit whose battle object the beast borrows.
+    Uint8         unitId;
+    // 1 when the caster and its first target are on opposite sides: the beast takes the caster's
+    // own object.
+    Uint8         single;
+    // 1 when the borrowed object had to be made first.
+    Uint8         reactivate;
+    // The beast's enemy id (ENEMY_WILD_WOLF and so on).
+    Uint16        classId;
+} SAVED_BATTLE_OBJECT;
+
+// One kept formation: its record and its average level, -1 while empty.
+typedef struct FORMATION_CANDIDATE
+{
+    Sint16 recordId;
+    Sint32 score : 16;
+} FORMATION_CANDIDATE;
+
+// An ENEMY_DEFINITION as btAIChooseAction reads its abilities: through a pointer two bytes past its
+// start.
+typedef struct AI_ENEMY_REST
+{
+    Uint8  unused[44];   // the rest of the definition before its abilities
+    Uint16 abilities[8]; // ENEMY_DEFINITION.abilities
+} AI_ENEMY_REST;
 
 // btStagingRunFullScreen's mode bit that hides the acting unit too, as the summons do.
 #define STAGING_HIDE_ACTOR  1
@@ -264,6 +277,9 @@ typedef enum BATTLE_CAST_KIND
 
 // The scripted battles' snapshot (btScriptedBattleSaveUnits), reached by its fixed address: the 168
 // bytes of EWRAM below the map's cell buffer.
+#ifdef MODERN
+extern Uint8 ScriptedBattleSnapshot[];
+#endif
 #define RamScriptedBattleSnapshot FIXED_ADDRESS((SNAPSHOT *), 0x0200ff58, ScriptedBattleSnapshot)
 
 // The five units Karst and Agatio's battle carries over between its parts: Felix, Piers and Jenna,
@@ -319,4 +335,8 @@ extern const Uint16 BattleUnitWeaponAnimationsPiers[];
 // the enemies' for a party member.
 #define TARGET_NONE_ENEMY PLACE_PARTY
 
+// A stat stage changes the stat by an eighth of it (gmUnitCalculate), from half at the lowest to
+// one and a half at the highest.
+#define STAT_STAGE_MIN    -4
+#define STAT_STAGE_MAX    4
 #endif

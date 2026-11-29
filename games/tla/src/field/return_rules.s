@@ -1,4 +1,4 @@
-	.include "games/tla/src/field/facing.inc"
+	.include "enums/field/scene_tables.inc"
 
 @ Where the party restarts after a defeat and where the ship waits
 @ (SceneReturnRules), eight halfwords a row as fdSetRestartPoint and
@@ -20,7 +20,7 @@ SceneReturnRules:
 	return_rule Daila, -1, DailaRoomsSanctum, 1, 10085, 8126, FACING_SOUTH
 	return_rule Madra, -1, MadraRoomsHouses, 9, 10591, 9119, FACING_SOUTH
 	return_rule Mikasalla, -1, MikasallaRoomsSanctum, 1, 12226, 11002, FACING_SOUTH
-	return_rule GarohWayUp, -1, GarohRoomsSanctum, 2, 12226, 11002, FACING_SOUTH
+	return_rule GarohEntrance, -1, GarohRoomsSanctum, 2, 12226, 11002, FACING_SOUTH
 	return_rule Alhafra, -1, AlhafraRooms, 7, 11051, 9317, FACING_SOUTHWEST
 	return_rule Naribwe, -1, Naribwe, 6, 9282, 9162, FACING_SOUTH
 	return_rule KibomboCeremony, -1, KibomboCeremony, 19, 9386, 7896, FACING_WEST
@@ -33,7 +33,7 @@ SceneReturnRules:
 	return_rule Contigo, -1, ContigoShops, 6, 7271, 8269, FACING_EAST
 	return_rule ShamanVillage, -1, ShamanVillageSanctum, 6, 7262, 5678, FACING_WEST
 	return_rule Loho, -1, LohoRooms, 5, 8830, 5957, FACING_SOUTHWEST
-	return_rule Prox, -1, ProxCaves, 7, 8975, 1543, FACING_NORTH
+	return_rule Prox, -1, ProxSanctum, 7, 8975, 1543, FACING_NORTH
 	return_rule EastTundariaIslet, -1, EastTundariaIslet, 7, 12844, 11740, FACING_WEST
 	return_rule Lobby, -1, Lobby, 1, 0, 0, FACING_NORTH
 	.fill 8, 2, -1 @ the end

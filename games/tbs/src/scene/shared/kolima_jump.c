@@ -11,7 +11,7 @@ static Bool scKolimaForestHopTo(FIELD_POS *request)
 {
     ACTOR *actor = fdActorGetById(ACTOR_PARTY_LEADER);
     Uint8  saved = actor->motionFlags;
-    Sint32 ret   = syFieldActorCheckMovementCollision(actor, request);
+    Sint32 ret   = scFieldActorCheckMovementCollision(actor, request);
 
     if (ret == 0)
     {

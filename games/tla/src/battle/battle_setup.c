@@ -164,7 +164,7 @@ UNUSED Sint32 btShiftVRAMTiles(void)
 // Unused: clears BG0's vertical scroll.
 UNUSED void btClearBg0Vofs(void)
 {
-    syIOWrite16(0, &REG_BG0VOFS);
+    IO_WRITE16(0, &REG_BG0VOFS);
 }
 
 // Does nothing; btRun calls it with 1 as the battle is set up.
@@ -184,7 +184,7 @@ UNREAD_RESULT btPartyClearBattleStatuses(void)
 
     for (i = 0; i < count; i++)
     {
-        UNIT  *unit = syUnitGet(owners[i]);
+        UNIT  *unit = gmUnitGet(owners[i]);
         Sint32 element;
 
         for (element = 0; element < ELEMENT_COUNT; element++)
@@ -232,7 +232,7 @@ void btPartyClearGuards(void)
     {
         do
         {
-            UNIT *unit        = syUnitGet(*id++);
+            UNIT *unit        = gmUnitGet(*id++);
 
             unit->defendLevel = 0;
             unit->immobile    = 0;
@@ -308,7 +308,7 @@ void btSummonUpdateAvailability(void)
 
             for (partySlot = 0; partySlot < partySize; partySlot++)
             {
-                UNIT *member  = syUnitGet(partyMembers[partySlot]);
+                UNIT *member  = gmUnitGet(partyMembers[partySlot]);
 
                 totals[i]    += member->djinnHeldCounts[i];
             }

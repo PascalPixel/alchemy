@@ -26,9 +26,8 @@ typedef enum WORLD_MAP_MARKER_KIND
 // FLAG_PLACE_VISITED(flag)); fdWorldMapPlacesGetTable returns them, ended by a zero flag.
 typedef struct WORLD_MAP_PLACE
 {
-    Uint8  flags; // the place's own number, from 1: FLAG_PLACE_VISITED(flags) marks it visited
-    // Its markers: the low nibble the map screen's (WORLD_MAP_MARKER_KIND, or a marker picture),
-    // the high nibble how Teleport arrives there, on foot or aboard the ship.
+    Uint8  flags;
+    // Its markers: low nibble, high nibble on the map screen.
     Uint8  value;
     // The actor the World Map places there (scWorldMapUpdatePlacedActors): its sprite, place in
     // pixels and facing, and the flag it is shown by (-1 always; bit 12 set: shown while the rest
@@ -42,8 +41,10 @@ typedef struct WORLD_MAP_PLACE
     // area name the map screen shows for it; an entrance of -1 matches any.
     Sint16 visitScene;
     Sint16 visitEntrance;
-    Sint16 scene;    // where choosing it leads
-    Sint16 entrance; // that scene's entrance
+    // Where choosing it leads.
+    Sint16 scene;
+    // That scene's entrance.
+    Sint16 entrance;
 } WORLD_MAP_PLACE;
 
 STATIC_ASSERT(offsetof(WORLD_MAP_PLACE, visitScene) == 12);

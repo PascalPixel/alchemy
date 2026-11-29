@@ -194,9 +194,9 @@ Sint32 mnShopOpenDebugShop(void)
                          gmInventoryAddItemStub(GARET, INVENTORY_BROKEN | ITEM_VIRTUOUS_ARMLET));
     gmInventoryEquipStub(ISAAC, gmInventoryAddItemStub(ISAAC, INVENTORY_BROKEN | ITEM_MURAMASA));
     gmInventoryAddItemStub(IVAN, ITEM_BONE);
-    syUnitGet(MIA)->poison   = POISON_NORMAL;
-    syUnitGet(JENNA)->poison = POISON_NORMAL;
-    syUnitGet(IVAN)->haunt   = 1;
+    gmUnitGet(MIA)->poison   = POISON_NORMAL;
+    gmUnitGet(JENNA)->poison = POISON_NORMAL;
+    gmUnitGet(IVAN)->haunt   = 1;
     mnShopRun(SHOP_STOCK_ROW_EMPTY, DEBUG_SHOP_KEEPER);
     return 0;
 }

@@ -538,12 +538,6 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-// A point projected onto the screen: x, y and depth.
-typedef struct PROJECTED_POINT
-{
-    Sint32 x, y, depth;
-} PROJECTED_POINT;
-
 // The spire's corners and its mesh, in the map cell buffer.
 #define SERAC_SPIRE_CORNERS          ((MODEL_VERTEX *)RamMapMetatileBuffer)
 #define SERAC_SPIRE_MESH             (RamMapMetatileBuffer + 8192)
@@ -831,9 +825,9 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
             // The Djinni falls.
             if (frame <= 29)
             {
-                point.x     = target->x;
-                point.y     = toFIXED(60) - frame * toFIXED(2);
-                point.depth = target->z + (sySin(frame * (TRIG_TURN / 128)) << 5);
+                point.x = target->x;
+                point.y = toFIXED(60) - frame * toFIXED(2);
+                point.z = target->z + (sySin(frame * (TRIG_TURN / 128)) << 5);
                 syConvert3Dto2D((const FIXED *)&point, &dropScreen);
                 blitters[1](canvas,
                             state->sheet + SERAC_MERCURY_DJINN_PICTURES,

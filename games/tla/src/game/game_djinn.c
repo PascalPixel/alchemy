@@ -35,7 +35,7 @@ Sint32 gmDjinnGiveToParty(Sint32 element, Sint32 djinn)
     partySize = gmPartyCountMembers();
     for (partyIndex = 0; partyIndex < partySize; partyIndex++)
     {
-        UNIT *unit = syUnitGet(MainRoutineStateWork.party[partyIndex]);
+        UNIT *unit = gmUnitGet(MainRoutineStateWork.party[partyIndex]);
 
         if (unit->djinnHeldCounts[element] < DJINN_HELD_PER_ELEMENT_MAX)
         {
@@ -64,7 +64,7 @@ Sint32 gmDjinnGiveToParty(Sint32 element, Sint32 djinn)
 // element or has it already.
 Sint32 gmDjinnGive(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 {
-    UNIT *unit = syUnitGet(unitId);
+    UNIT *unit = gmUnitGet(unitId);
 
     if (unit->djinnHeldCounts[element] >= DJINN_HELD_PER_ELEMENT_MAX)
         return -1;
@@ -79,7 +79,7 @@ Sint32 gmDjinnGive(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 // by a summon.
 Bool gmDjinnCanSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 {
-    UNIT                *unit = syUnitGet(unitId);
+    UNIT                *unit = gmUnitGet(unitId);
     DJINN_RECOVERY_LIST *list;
     Sint32               entryIndex;
     Sint32               recoveryTurns;
@@ -114,7 +114,7 @@ Bool gmDjinnCanSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 // Returns 1 when the Djinni is set on the unit.
 Uint32 gmDjinnIsSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 {
-    if (syUnitGet(unitId)->djinnSet[element] & (1 << djinnIndex))
+    if (gmUnitGet(unitId)->djinnSet[element] & (1 << djinnIndex))
         return 1;
     return 0;
 }
@@ -123,7 +123,7 @@ Uint32 gmDjinnIsSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 // it was set.
 Sint32 gmDjinnSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 {
-    UNIT  *unit    = syUnitGet(unitId);
+    UNIT  *unit    = gmUnitGet(unitId);
     Sint32 isReady = gmDjinnCanSet(unitId, element, djinnIndex);
 
     if (isReady != 0)
@@ -141,16 +141,16 @@ Sint32 gmDjinnSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 // Takes a set Djinni off the unit and works out its class again. Returns 1 when it was set.
 Uint32 gmDjinnPutOnStandby(Sint32 unitId, Sint32 element, Sint32 djinnIndex)
 {
-    UNIT  *unit   = syUnitGet(unitId);
-    Uint32 wasSet = gmDjinnIsSet(unitId, element, djinnIndex);
+    UNIT  *unit      = gmUnitGet(unitId);
+    Uint32 wasActive = gmDjinnIsSet(unitId, element, djinnIndex);
 
-    if (wasSet != 0)
+    if (wasActive != 0)
     {
         unit->djinnSetCounts[element]--;
         unit->djinnSet[element] &= ~(1 << djinnIndex);
         gmUnitUpdateClass(unitId);
     }
-    return wasSet;
+    return wasActive;
 }
 
 // Takes the Djinni off its side's standby and recovery list, closing the gap. Returns 1 when it was
@@ -200,19 +200,19 @@ Uint32 *gmDjinnRecoveryAddStandby(Uint32 unitId, Uint32 element, Uint32 djinnInd
 // Moves a Djinni from one unit to another, set or on standby as it was. Returns -1 when it cannot.
 Sint32 gmDjinnTransfer(Sint32 src, Sint32 element, Sint32 djinnIndex, Sint32 target)
 {
-    UNIT  *srcUnit = syUnitGet(src);
-    Uint32 wasSet;
+    UNIT  *srcUnit = gmUnitGet(src);
+    Uint32 wasActive;
 
     if ((srcUnit->djinnHeld[element] & (1 << djinnIndex)) != 0)
     {
-        wasSet = gmDjinnIsSet(src, element, djinnIndex);
+        wasActive = gmDjinnIsSet(src, element, djinnIndex);
         if (gmDjinnGive(target, element, djinnIndex) == 0)
         {
             gmDjinnPutOnStandby(src, element, djinnIndex);
             srcUnit->djinnHeld[element] &= ~(1 << djinnIndex);
             srcUnit->djinnHeldCounts[element]--;
 
-            if (wasSet != 0)
+            if (wasActive != 0)
             {
                 gmDjinnSet(target, element, djinnIndex);
             }
@@ -267,7 +267,7 @@ Sint32 gmOwnerSumDjinnCounts(Sint32 unitId, Sint32 element)
     UNIT  *unit;
     Sint32 result;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if (element == -1)
     {
         result  = unit->djinnHeldCounts[0];
@@ -292,7 +292,7 @@ Sint32 gmPartySumDjinnCounts(Sint32 element)
 
     for (i = 0; i < partySize; i++)
     {
-        UNIT *unit = syUnitGet(unitIds[i]);
+        UNIT *unit = gmUnitGet(unitIds[i]);
 
         if (element == -1)
         {

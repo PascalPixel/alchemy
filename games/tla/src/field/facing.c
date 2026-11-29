@@ -4,7 +4,8 @@
 // sets.
 
 #include "field/actor_script.h"
-#include "field/object.h"
+#include "field/facing.h"
+#include "resource_ids.h"
 
 // clang-format off
 // The facing tables: for each animation facing kind, the picture a sprite draws for each sector of

@@ -1,35 +1,21 @@
-@ Two ARM kernels, each copied into a heap block and run there:
-@ btRenderFillMeshKernel, an ARM build of btRenderFillMesh (its size is
-@ btRenderFillMeshKernelCodeSize, which btRenderRunFillMeshKernel copies), and
-@ Data0813847c after it.
+@ Three unused ARM model-rasterizer kernels, each entered through a Thumb-to-ARM
+@ veneer: btRenderFillMeshKernel (an ARM build of btRenderFillMesh, copied by
+@ unused btRenderRunFillMeshKernel), followed by unused textured-max and
+@ shaded-max ARM prototypes.
 @
-@ Why btRenderFillMeshKernelEntry is assembly:
-@ its Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
-@ Why the function after Data0813847c is assembly:
-@ its Thumb entry, the word written as andeq r4, r0, #120, 14 (bytes 78 47 00
-@ 02: bx pc and the halfword after it), switches to the ARM code that follows,
-@ a mode switch inside a function.
+@ Why assembly:
+@ Each function opens with a Thumb bx pc + 0x0200 veneer switching to the ARM
+@ code that follows, a mode switch inside a function.
 .syntax unified
-	.thumb
-	.global btRenderFillMeshKernel
-btRenderFillMeshKernel:
-	.global btRenderFillMeshKernelEntry
-	.thumb_func
-btRenderFillMeshKernelEntry:
-	bx	pc
-@ The halfword bx pc steps over to reach the ARM code; never run.
-AlchemyUncredited081380ae:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd081380ae:
+	.include "games/tla/src/system/stub.inc"
+	arm_entry btRenderFillMeshKernel
 	push	{r5, r6, r7, r8, r9, sl, lr}
-	mov	r3, #50331648
+	mov	r3, #0x3000000
 	add	r0, r0, r0, lsl #1
 	sub	sp, sp, #44
 	ldr	r3, [r3, #100]
 	mov	r7, r1
-	ldr	r8, [pc, #768]
+	ldr	r8, .Lfill_mesh_transform_vec
 	mov	r5, r3
 	add	r6, r3, r0, lsl #2
 	cmp	r3, r6
@@ -131,7 +117,7 @@ AlchemyUncreditedEnd081380ae:
 	cmp	sl, r6
 	beq	.L_08138268
 	rsb	r0, r5, r9
-	ldr	r2, [pc, #384]
+	ldr	r2, .Lfill_mesh_sdiv
 	rsb	r1, sl, r6
 	str	r4, [sp]
 	mov	lr, pc
@@ -142,7 +128,7 @@ AlchemyUncreditedEnd081380ae:
 	ldr	r3, [sp, #24]
 	str	r4, [sp]
 	rsb	r1, sl, r4
-	ldr	r2, [pc, #344]
+	ldr	r2, .Lfill_mesh_sdiv
 	rsb	r0, r5, r3
 	mov	lr, pc
 	bx	r2
@@ -215,7 +201,7 @@ AlchemyUncreditedEnd081380ae:
 	mov	r5, r9
 	ldr	r2, [sp, #24]
 	mov	r1, sl
-	ldr	r3, [pc, #72]
+	ldr	r3, .Lfill_mesh_sdiv
 	rsb	r0, r5, r2
 	mov	lr, pc
 	bx	r3
@@ -234,7 +220,9 @@ AlchemyUncreditedEnd081380ae:
 	eor	r2, r2, r3
 	str	r2, [sp, #20]
 	b	.L_08138450
+.Lfill_mesh_transform_vec:
 	.4byte	syIWRAMTransformVector
+.Lfill_mesh_sdiv:
 	.4byte	syIWRAMSignedDivide
 .L_081383d8:
 	asr	r0, r5, #16
@@ -284,9 +272,7 @@ AlchemyUncreditedEnd081380ae:
 	bx	lr
 	.global btRenderFillMeshKernelCodeSize
 	.set btRenderFillMeshKernelCodeSize, . - btRenderFillMeshKernel
-	.4byte	ModelTransformState
-	.global Data0813847c
-Data0813847c:
+	arm_entry btRenderFillTexturedMeshKernel
 	push	{r5, r6, r7, r8, r9, sl, lr}
 	sub	sp, sp, #144
 	str	r0, [sp, #140]
@@ -371,7 +357,7 @@ Data0813847c:
 	and	r1, r0, #-16777216
 	str	r1, [sp, #80]
 	ldr	r0, [sp, #120]
-	ldr	r5, [pc, #692]
+	ldr	r5, .Lfill_tex_sdiv_1
 	str	r4, [sp, #4]
 	mov	r1, sl
 	str	ip, [sp]
@@ -429,7 +415,7 @@ Data0813847c:
 	asr	r7, r7, #16
 	mov	r5, r7
 	rsb	r0, r3, r0
-	ldr	r2, [pc, #464]
+	ldr	r2, .Lfill_tex_sdiv_1
 	mov	r1, r5
 	mov	lr, pc
 	bx	r2
@@ -437,7 +423,7 @@ Data0813847c:
 	mov	r9, r0
 	ldr	r3, [sp, #76]
 	mov	r1, r5
-	ldr	r2, [pc, #432]
+	ldr	r2, .Lfill_tex_sdiv_1
 	lsl	r0, ip, #8
 	and	r0, r0, #-16777216
 	rsb	r0, r3, r0
@@ -460,7 +446,7 @@ Data0813847c:
 	ldr	r1, [sp, #116]
 	movgt	r5, #1
 	mvnle	r5, #0
-	ldr	r3, [pc, #340]
+	ldr	r3, .Lfill_tex_sdiv_1
 	rsb	r0, r7, sl
 	str	r7, [sp, #100]
 	mov	lr, pc
@@ -550,6 +536,7 @@ Data0813847c:
 	rsb	r3, r0, #0
 	mov	r0, #0
 	b	.L_08138888
+.Lfill_tex_sdiv_1:
 	.4byte	syIWRAMSignedDivide
 .L_08138880:
 	sub	r3, r0, #127
@@ -638,7 +625,7 @@ Data0813847c:
 	lsl	r7, r1, #16
 	ldr	r1, [sp, #116]
 	str	r4, [sp, #4]
-	ldr	r3, [pc, #40]
+	ldr	r3, .Lfill_tex_sdiv_2
 	rsb	r0, r7, r2
 	mov	lr, pc
 	bx	r3
@@ -650,6 +637,7 @@ Data0813847c:
 	movlt	r7, r3
 	str	r0, [sp, #124]
 	b	.L_0813878c
+.Lfill_tex_sdiv_2:
 	.4byte	syIWRAMSignedDivide
 .L_081389f0:
 	ldr	r1, [sp, #56]
@@ -662,8 +650,7 @@ Data0813847c:
 	add	sp, sp, #144
 	pop	{r5, r6, r7, r8, r9, sl, lr}
 	bx	lr
-@ Thumb bx pc and the halfword after it, as one word: the next function's entry.
-	andeq	r4, r0, #120, 14
+	arm_entry btRenderFillShadedMeshKernel
 	push	{r5, r6, r7, r8, r9, sl, lr}
 	sub	sp, sp, #156
 	str	r0, [sp, #152]
@@ -748,7 +735,7 @@ Data0813847c:
 	and	r1, r0, #-16777216
 	str	r1, [sp, #92]
 	ldr	r0, [sp, #132]
-	ldr	r5, [pc, #712]
+	ldr	r5, .Lfill_shaded_sdiv_1
 	str	r4, [sp, #4]
 	mov	r1, sl
 	str	ip, [sp]
@@ -802,7 +789,7 @@ Data0813847c:
 	ldr	r1, [sp, #136]
 	str	ip, [sp]
 	and	r0, ip, #-16777216
-	ldr	r3, [pc, #500]
+	ldr	r3, .Lfill_shaded_sdiv_1
 	lsl	sl, r1, #16
 	rsb	r2, r9, sl
 	asr	r2, r2, #16
@@ -817,7 +804,7 @@ Data0813847c:
 	mov	r9, r0
 	ldr	r4, [sp, #88]
 	mov	r1, r5
-	ldr	r2, [pc, #440]
+	ldr	r2, .Lfill_shaded_sdiv_1
 	lsl	r0, ip, #8
 	and	r0, r0, #-16777216
 	rsb	r0, r4, r0
@@ -841,7 +828,7 @@ Data0813847c:
 	str	r0, [sp, #104]
 	movgt	r5, #1
 	mvnle	r5, #0
-	ldr	r3, [pc, #344]
+	ldr	r3, .Lfill_shaded_sdiv_1
 	rsb	r0, r7, sl
 	str	r7, [sp, #112]
 	mov	lr, pc
@@ -932,6 +919,7 @@ Data0813847c:
 	rsb	r3, r0, #0
 	mov	r0, #0
 	b	.L_08138e38
+.Lfill_shaded_sdiv_1:
 	.4byte	syIWRAMSignedDivide
 .L_08138e30:
 	sub	r3, r0, #127
@@ -1020,7 +1008,7 @@ Data0813847c:
 	lsl	sl, r1, #16
 	ldr	r1, [sp, #128]
 	str	r4, [sp, #4]
-	ldr	r3, [pc, #44]
+	ldr	r3, .Lfill_shaded_sdiv_2
 	rsb	r0, sl, r2
 	mov	lr, pc
 	bx	r3
@@ -1033,6 +1021,7 @@ Data0813847c:
 	movlt	r7, r3
 	str	r0, [sp, #136]
 	b	.L_08138d38
+.Lfill_shaded_sdiv_2:
 	.4byte	syIWRAMSignedDivide
 .L_08138fa4:
 	ldr	r1, [sp, #56]

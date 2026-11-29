@@ -37,8 +37,7 @@ typedef enum RETREAT_PARTICLE_STATE
 {
     RETREAT_PARTICLE_AIM         = 0, // placed on the main actor and aimed
     RETREAT_PARTICLE_FLYING      = 1, // back to RETREAT_PARTICLE_AIM on arrival
-    // Set by fdPsynergyRetreat: freed on arrival.
-    RETREAT_PARTICLE_LAST_FLIGHT = 2
+    RETREAT_PARTICLE_LAST_FLIGHT = 2  // Set by fdPsynergyRetreat: freed on arrival
 } RETREAT_PARTICLE_STATE;
 
 // Field effect sprite callback: a particle flies 120 pixels from the main actor's screen position

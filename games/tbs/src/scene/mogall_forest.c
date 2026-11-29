@@ -276,7 +276,7 @@ static Bool scMogallForestTryJumpLeaderTo(FIELD_POS *pos)
 {
     ACTOR *leader           = fdActorGet(ACTOR_PARTY_LEADER);
     Sint32 savedMotionFlags = leader->motionFlags;
-    Sint32 collision        = syFieldActorCheckMovementCollision(leader, pos);
+    Sint32 collision        = scFieldActorCheckMovementCollision(leader, pos);
 
     if (collision == 0)
     {

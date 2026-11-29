@@ -10,28 +10,30 @@
 #include "sprite_ids.h"
 #include "resource_ids.h"
 #include "system.h"
-#include "battle/battle_effect.h"
 #include "battle_effect/battle_effect.h"
 #include "battle_effect/battle_effect_table.h"
 #include "battle/battle_effect_state.h"
 #include "field/particle.h"
 #include "battle/battle_camera.h"
-#include "battle/motobj.h"
+#include "battle/battle_actor.h"
 #include "fixed_math.h"
 #include "graphics/graphics.h"
-#include "graphics/resource.h"
+#include "field/stubs.h"
 #include "battle/battle_state.h"
-#include "battle/render_model.h"
+#include "battle_effect/render_model.h"
+#include "battle_effect/blitter_operands.h"
 #include "battle/battle.h"
-#include "graphics/vram_tab.h"
-#include "window/item_icon.h"
+#include "battle/stubs.h"
+#include "battle/formations.h"
 #include "sound/sound.h"
+#include "sounds.h"
 #include "battle/battle_effect_params.h"
 #include "field/actor.h"
 #include "macros.h"
 
 #include "debug/debug.h"
 #include "window/window.h"
+#include "window/screens.h"
 #include "field/field.h"
 #include "game/game.h"
 #include "menu/menu.h"
@@ -40,9 +42,10 @@
 #include "field/sprite.h"
 #include "graphics/render_placement.h"
 #include "battle/battle_unit.h"
-#include "game/class_djinn.h"
+#include "game/character.h"
 #include "edition.h"
 #include "field/field_sprite.h"
+#include "enemy_ids.h"
 
 struct EFFECT_SPR;
 void *btEffectSpriteAcquire(Sint32 width, Sint32 height, Uint32 shape, Sint32 mode);
@@ -74,9 +77,8 @@ typedef struct ELEMENT_STREAKS_STATE
 {
     Sint32 frame;        // the streaks' tick count (btEffectDrawStreaks)
     Sint32 halvePending; // the streaks are drawn: halve the canvas into VRAM
-    // Ticks of the background's fade left (btEffectDimBackgroundStep).
-    Sint32 fadeFrame;
-    Sint32 fadeStep; // the fade's steps so far, BACKGROUND_LEVEL_STEP each
+    Sint32 fadeFrame;    // Ticks of the background's fade left (btEffectDimBackgroundStep)
+    Sint32 fadeStep;     // the fade's steps so far, BACKGROUND_LEVEL_STEP each
 } ELEMENT_STREAKS_STATE;
 
 // An EFFECT_SPR as Cruel Ruin reads its OAM attribute 2: its tile, priority and palette, as fields
@@ -217,7 +219,6 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
     {                                                                                              \
         Sint32 tileIndex;                                                                          \
         Sint16 pair;                                                                               \
-                                                                                                   \
         tileIndex = (row) * 16 + (column) * 2;                                                     \
         pair      = ((tileIndex + 1) << 8) | tileIndex;                                            \
         *(volatile Sint16 *)((Uint8 *)BG_CANVAS_MAP + (offset)) = pair;                            \
@@ -260,7 +261,6 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
 #define LOAD_BG_PALETTE(resource)                                                                  \
     {                                                                                              \
         void *palette = syResourceGetTableEntry(resource);                                         \
-                                                                                                   \
         syWordsCopy((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);                                \
     }
 
@@ -561,10 +561,9 @@ typedef enum TARGET_STRIKE_COLUMN
     TARGET_STRIKE_TICKS          // the effect's length
 } TARGET_STRIKE_COLUMN;
 
-// The two kinds of target strike (TargetStrikeStyles): sideways slashes, or rows of fangs above
-// and below the target that close on it.
-#define STRIKE_KIND_SLASH      0
-#define STRIKE_KIND_BITE       1
+// The two kinds of target strike (TargetStrikeStyles).
+#define STRIKE_KIND_SLASH      0 // sideways slashes
+#define STRIKE_KIND_BITE       1 // Rows of fangs above and below the target that close on it
 
 // A target strike style's extras.
 #define STRIKE_SMOKE           1  // each hit raises smoke puffs from the target's feet
@@ -840,11 +839,9 @@ typedef enum RUSHING_STRIKE_MODE
 // The mirrored wall's modes (btEffectRunMirroredWall), each named for the effect that plays it.
 typedef enum MIRRORED_WALL_MODE
 {
-    MIRRORED_WALL_SPASM, // actual size, a gentle shake for 32 ticks
-    // A ninth wider than Spasm's, a hard shake for 8 ticks.
-    MIRRORED_WALL_BERSERK,
-    // A ninth wider than Spasm's, no shake, in the Fireball colours.
-    MIRRORED_WALL_RECOVERY,
+    MIRRORED_WALL_SPASM,    // actual size, a gentle shake for 32 ticks
+    MIRRORED_WALL_BERSERK,  // A ninth wider than Spasm's, a hard shake for 8 ticks
+    MIRRORED_WALL_RECOVERY, // A ninth wider than Spasm's, no shake, in the Fireball colours
     MIRRORED_WALL_SACK
 } MIRRORED_WALL_MODE;
 
@@ -853,8 +850,7 @@ typedef enum SPARK_GROUPS_MODE
 {
     SPARK_GROUPS_NOVA,     // Nova's
     SPARK_GROUPS_DYNAMITE, // Dynamite's, orange
-    // below the user, in the LightningBolt colours, the sparks rising
-    SPARK_GROUPS_RISING
+    SPARK_GROUPS_RISING    // below the user, in the LightningBolt colours, the sparks rising
 } SPARK_GROUPS_MODE;
 
 // The declarations the parts share.
@@ -925,9 +921,8 @@ void btEffectUpdatePhasePalette(Sint32 frame, Sint32 redPhase, Sint32 greenPhase
 // camera through it (Fire, Froth) pass between them.
 typedef enum CAMERA_PHASE
 {
-    CAMERA_PHASE_IDLE, // nothing marked since the last turn
-    // the effect has finished a tick: turn the whole delta
-    CAMERA_PHASE_TICK_DONE,
+    CAMERA_PHASE_IDLE,       // nothing marked since the last turn
+    CAMERA_PHASE_TICK_DONE,  // the effect has finished a tick: turn the whole delta
     CAMERA_PHASE_HALF_TURNED // half a delta turned on an unmarked tick
 } CAMERA_PHASE;
 
@@ -1867,9 +1862,8 @@ typedef enum FLURRY_MODE
 // A flurry's arcs, its FLURRY_ARC_SHEET.
 typedef enum FLURRY_ARC
 {
-    // blue arc A, with a wave for the third and fourth of every four strikes
-    FLURRY_ARCS_AND_WAVES,
-    FLURRY_ARCS // blue arc B for every strike
+    FLURRY_ARCS_AND_WAVES, // blue arc A, with a wave for the third and fourth of every four strikes
+    FLURRY_ARCS            // blue arc B for every strike
 } FLURRY_ARC;
 
 // Whose palette a flurry takes, its FLURRY_PALETTE.
@@ -1941,8 +1935,7 @@ extern const Uint32    BlitterTemplate[];
 // Loads the mask the word-at-a-time additive fragments use: 0x40 in every byte, which caps an
 // additive word's pixels at the brightest canvas level.
 extern const Uint32    BattleEffectMask[];
-// The ARM immediate operand for 1 << n, n from 0 to 15 (blitter_operands.c).
-extern const Uint16    BlitterImmediatePowers[];
+
 // Copy, one pixel, right to left.
 extern const Uint32    BattleEffectCopyReverse[];
 // Copy, one pixel, left to right.
@@ -1987,16 +1980,28 @@ extern Uint8           btRenderTransformKernelCodeSize[];
 
 // The rasterizer kernels btRenderDrawModelList copies into IWRAM, one for each MODEL_KIND, with
 // their sizes in bytes and, for three of them, in DMA words.
+
+// MODEL_SOLID
 extern const Uint8     btRenderSolidKernel[];
+// MODEL_SOLID_MAX
 extern const Uint8     btRenderSolidMaxKernel[];
+// MODEL_SOLID_ADDITIVE
 extern const Uint8     btRenderSolidAdditiveKernel[];
+// MODEL_TEXTURED
 extern const Uint8     btRenderTexturedKernel[];
+// MODEL_TEXTURED_MAX
 extern const Uint8     btRenderTexturedMaxKernel[];
+// MODEL_TEXTURED_ADDITIVE
 extern const Uint8     btRenderTexturedAdditiveKernel[];
+// MODEL_SHADED_MAX
 extern const Uint8     btRenderShadedMaxKernel[];
+// MODEL_SHADED_ADDITIVE
 extern const Uint8     btRenderShadedAdditiveKernel[];
+// MODEL_SHADED
 extern const Uint8     btRenderShadedKernel[];
+// MODEL_TEXTURED_NARROW
 extern const Uint8     btRenderTexturedNarrowKernel[];
+// MODEL_SOLID_NARROW
 extern const Uint8     btRenderSolidNarrowKernel[];
 extern Uint8           btRenderSolidKernelCodeSize[];
 extern Uint8           btRenderSolidMaxKernelCodeSize[];
@@ -2017,4 +2022,4 @@ extern Uint8           btRenderTexturedNarrowKernelCodeWords[];
 // compares it as unsigned, though the function returns a signed number.
 Uint32                 syHeapGetRemainingIWRAM(void);
 
-#endif // ALCHEMY_BATTLE_EFFECT_INTERNAL_H
+#endif

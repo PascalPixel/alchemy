@@ -722,7 +722,7 @@ static void scMercuryLighthouseEntranceMiaEntersLighthouse(void)
 // Spreads one blue ripple (SPRITE_RIPPLE) from an actor, for 30 ticks.
 static void scMercuryLighthouseSpawnRipple(ACTOR *src)
 {
-    ACTOR *effect = syFieldActorCreate(SPRITE_RIPPLE, src->x.fixed, src->y.fixed, src->z.fixed);
+    ACTOR *effect = scFieldActorCreate(SPRITE_RIPPLE, src->x.fixed, src->y.fixed, src->z.fixed);
 
     if (effect != NULL)
     {

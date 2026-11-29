@@ -8,7 +8,6 @@
 #include "fixed_math.h"
 #include "system/mul_fx.h"
 #include "system/globals.h"
-#include "system/vector3.h"
 #include "field/world_map_affine.h"
 #include "system/asm.h"
 

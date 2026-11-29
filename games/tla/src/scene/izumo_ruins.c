@@ -1,21 +1,21 @@
 // The Izumo Ruins, the grey caves under the ring of giant stones in Izumo, reached by the ladder
 // Reveal shows in the ring's centre. They are two scenes that share this overlay
-// (SceneIdIzumoRuinsFirstRoom, SceneIdIzumoRuinsSecondRoom), each of several rooms.
+// (SceneIdIzumoRuinsUpper, SceneIdIzumoRuinsLower), each of several rooms.
 //
-// In the first room's south part, where the ladder comes down, two wooden stakes stand between two
+// In the upper floor's south part, where the ladder comes down, two wooden stakes stand between two
 // puddles across the floor, with patches of sand beside them: Sand takes Felix through the sand
 // (scIzumoRuinsSinkIntoSand), Frost freezes the puddles into pillars of ice
 // (scIzumoRuinsFreezePuddle) and Pound drives the stakes down (scIzumoRuinsPoundStake). Its north
 // part has a third stake by a strip of sand and a stone pillar Move pulls along
 // (scIzumoRuinsFinishMovingPillar), and grey pillars crumble under a second step
-// (shared/crumbling_pillar.h). The second scene, a floor down, holds the Phantasmal Mail, two more
-// stakes and a green pool: Parch dries the pool (scIzumoRuinsParchThePool) and opens the way to the
-// room of the stone tablet that teaches Ulysses, which stands in a ring of six stone pillars.
+// (shared/crumbling_pillar.c). The lower floor holds the Phantasmal Mail, two more stakes and a
+// green pool: Parch dries the pool (scIzumoRuinsParchThePool) and opens the way to the room of the
+// stone tablet that teaches Ulysses, which stands in a ring of six stone pillars.
 
 #include "field/field_mode.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
-#include "shared/trial_road.h"
+#include "scene/trial_road.h"
 #include "game/game.h"
 #include "field/call.h"
 #include "field/actor_script.h"
@@ -23,18 +23,18 @@
 void                fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 void                scIzumoRuinsShowStakeState(ACTOR *actor);
 
-extern Sint16       IzumoRuinsFirstRoomPillars[];
-extern Sint16       IzumoRuinsSecondRoomPillars[];
-extern Sint16       IzumoRuinsFirstRoomStakes[];
-extern Sint16       IzumoRuinsSecondRoomStakes[];
+extern Sint16       IzumoRuinsUpperPillars[];
+extern Sint16       IzumoRuinsLowerPillars[];
+extern Sint16       IzumoRuinsUpperStakes[];
+extern Sint16       IzumoRuinsLowerStakes[];
 extern Sint16       IzumoRuinsPuddles[];
-extern SCENE_REGION IzumoRuinsFirstRoomRegions[];
-extern SCENE_REGION IzumoRuinsSecondRoomRegions[];
+extern SCENE_REGION IzumoRuinsUpperRegions[];
+extern SCENE_REGION IzumoRuinsLowerRegions[];
 extern ACTOR_PLACE  IzumoRuinsActorPlacements[];
-extern ACTOR_PLACE  IzumoRuinsFirstRoomActorPlacements[];
-extern ACTOR_PLACE  IzumoRuinsSecondRoomActorPlacements[];
-extern CUE          IzumoRuinsFirstRoomCues[];
-extern CUE          IzumoRuinsSecondRoomCues[];
+extern ACTOR_PLACE  IzumoRuinsUpperActorPlacements[];
+extern ACTOR_PLACE  IzumoRuinsLowerActorPlacements[];
+extern CUE          IzumoRuinsUpperCues[];
+extern CUE          IzumoRuinsLowerCues[];
 
 void                scIzumoRuinsPlaceStakes(Uint16 *list);
 void                scDustScatter(Sint32 mode);
@@ -44,23 +44,17 @@ void                fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);
 
 void                fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
-#include "shared/crumbling_pillar.h"
-
-#include "../field/field_effect_advance_motion_priority.c"
-
-#include "shared/dust.h"
-
-#include "shared/actor_set_metatile_shape.h"
-
-#include "shared/leader_set_metatile_shape.h"
-
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/crumbling_pillar.c"
+#include "shared/field_effect_advance_motion_priority.c"
+#include "shared/dust.c"
+#include "shared/actor_set_metatile_shape.c"
+#include "shared/leader_set_metatile_shape.c"
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
@@ -75,16 +69,16 @@ enum
     METATILE_POOL = 50
 };
 
-// Both scenes' first two actors: wooden stakes Pound drives down (IzumoRuinsFirstRoomStakes,
-// IzumoRuinsSecondRoomStakes), at metatiles (10, 51) and (12, 51) in the first and (27, 34) and
-// (25, 34) in the second.
+// Both floors' first two actors: wooden stakes Pound drives down (IzumoRuinsUpperStakes,
+// IzumoRuinsLowerStakes), at metatiles (10, 51) and (12, 51) on the upper floor and (27, 34) and
+// (25, 34) on the lower.
 enum
 {
     ACTOR_FIRST_STAKE = ACTOR_FIRST_PLACED,
     ACTOR_SECOND_STAKE
 };
 
-// The first scene's other actors: the puddles Frost freezes, west and east of its first two stakes
+// The upper floor's other actors: the puddles Frost freezes, west and east of its first two stakes
 // (metatiles (8, 51) and (14, 51)), a third stake in the north part by the strip of sand (metatile
 // (43, 15)), and the stone pillar Move pulls, at the north end (metatile (32, 5)).
 enum
@@ -92,10 +86,10 @@ enum
     ACTOR_WEST_PUDDLE = ACTOR_FIRST_PLACED + 2,
     ACTOR_EAST_PUDDLE,
     ACTOR_THIRD_STAKE,
-    ACTOR_FIRST_ROOM_PILLAR
+    ACTOR_UPPER_PILLAR
 };
 
-// The second scene's six stone pillars Move pushes, in a ring round the stone tablet in its room in
+// The lower floor's six stone pillars Move pushes, in a ring round the stone tablet in its room in
 // the east.
 enum
 {
@@ -107,12 +101,12 @@ enum
     ACTOR_RING_EAST_PILLAR
 };
 
-// Set while Pound has driven a stake into the ground: each scene's first and second, and the first
-// scene's third.
+// Set while Pound has driven a stake into the ground: each floor's first and second, and the upper
+// floor's third.
 #define FLAG_FIRST_STAKE_POUNDED  FLAG_SCENE_TEMP_00
 #define FLAG_SECOND_STAKE_POUNDED FLAG_SCENE_TEMP_01
 #define FLAG_THIRD_STAKE_POUNDED  FLAG_SCENE_TEMP_02
-// Set once Frost has frozen a puddle of the first scene.
+// Set once Frost has frozen a puddle on the upper floor.
 #define FLAG_WEST_PUDDLE_FROZEN   FLAG_SCENE_TEMP_03
 #define FLAG_EAST_PUDDLE_FROZEN   FLAG_SCENE_TEMP_04
 
@@ -124,8 +118,7 @@ enum
 // How far a standing stake's top rises over the ground under it, in height steps of 8 pixels.
 #define STAKE_HEIGHT_STEPS        4
 
-#include "../field/map_metatile_get.c"
-
+#include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
 // The dried bed of the green pool, copied over it from elsewhere on the map: first where Felix can
@@ -201,10 +194,10 @@ const SCENE_REGION *scGetExitRegions(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_IZUMO_RUINS_FIRST_ROOM)
-        return IzumoRuinsFirstRoomRegions;
-    if (scene == SCENE_IZUMO_RUINS_SECOND_ROOM)
-        return IzumoRuinsSecondRoomRegions;
+    if (scene == SCENE_IZUMO_RUINS_UPPER)
+        return IzumoRuinsUpperRegions;
+    if (scene == SCENE_IZUMO_RUINS_LOWER)
+        return IzumoRuinsLowerRegions;
     return 0;
 }
 
@@ -217,17 +210,17 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_IZUMO_RUINS_FIRST_ROOM)
-        return IzumoRuinsFirstRoomActorPlacements;
-    if (scene == SCENE_IZUMO_RUINS_SECOND_ROOM)
-        return IzumoRuinsSecondRoomActorPlacements;
+    if (scene == SCENE_IZUMO_RUINS_UPPER)
+        return IzumoRuinsUpperActorPlacements;
+    if (scene == SCENE_IZUMO_RUINS_LOWER)
+        return IzumoRuinsLowerActorPlacements;
     return IzumoRuinsActorPlacements;
 }
 
 // Pound on one of the ruins' wooden stakes: the giant fist hammers it down flush with the floor, so
 // that it is no longer a step to jump on. The stakes are the pair between the puddles where the
-// ladder comes down, the one by the strip of sand in the first scene's north part, and the pair in
-// the second scene.
+// ladder comes down, the one by the strip of sand in the upper floor's north part, and the pair on
+// the lower floor.
 //
 // fdPoundSinkTarget animates the blow from the scene's list of stakes; as the stake lands (mode 1)
 // scIzumoRuinsShowStakeState makes its metatile floor.
@@ -238,10 +231,10 @@ void scIzumoRuinsPoundStake(Sint32 mode, Sint32 frame)
     Sint16              scene;
 
     scene = party->next;
-    if (scene == SCENE_IZUMO_RUINS_FIRST_ROOM)
-        fdPoundSinkTarget(IzumoRuinsFirstRoomStakes, mode, frame);
+    if (scene == SCENE_IZUMO_RUINS_UPPER)
+        fdPoundSinkTarget(IzumoRuinsUpperStakes, mode, frame);
     else
-        fdPoundSinkTarget(IzumoRuinsSecondRoomStakes, mode, frame);
+        fdPoundSinkTarget(IzumoRuinsLowerStakes, mode, frame);
     if (mode == POUND_STAGE_LANDED)
         scIzumoRuinsShowStakeState(fdActorGet(state->targetId));
 }
@@ -254,7 +247,7 @@ void scIzumoRuinsFreezePuddle(void)
     ACTOR       *actor;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdFlagBlockApplyFlags(IzumoRuinsPuddles);
     actor                 = state->movedBlock;
     actor->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
@@ -284,14 +277,14 @@ void scIzumoRuinsRiseOutOfSand(void)
     leader->layer = MAPGRID_LAYER_GROUND;
 }
 
-// Move (or a push) takes hold of a stone pillar: the one at the north end of the first scene, or
+// Move (or a push) takes hold of a stone pillar: the one at the north end of the upper floor, or
 // one of the six round the stone tablet. Round the tablet, the metatile south of it between the
 // ring's two south pillars is first closed, so that no pillar can be set down in the way to it.
 void scIzumoRuinsStartMovingPillar(void)
 {
-    if (MainRoutineStateWork.next == SCENE_IZUMO_RUINS_FIRST_ROOM)
+    if (MainRoutineStateWork.next == SCENE_IZUMO_RUINS_UPPER)
     {
-        fdActorLiftTargetBlock(IzumoRuinsFirstRoomPillars);
+        fdActorLiftTargetBlock(IzumoRuinsUpperPillars);
     }
     else
     {
@@ -301,7 +294,7 @@ void scIzumoRuinsStartMovingPillar(void)
         metatile = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, metatile & METATILE_ATTRIBUTE_BITS);
         scMapMetatileSetAttributes(
             MAPGRID_LAYER_OVERHEAD, RING_SOUTH_GAP_COLUMN, RING_SOUTH_GAP_ROW, metatile);
-        fdActorLiftTargetBlock(IzumoRuinsSecondRoomPillars);
+        fdActorLiftTargetBlock(IzumoRuinsLowerPillars);
     }
 }
 
@@ -310,9 +303,9 @@ void scIzumoRuinsStartMovingPillar(void)
 void scIzumoRuinsFinishMovingPillar(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorPlaceMovedBlock();
-    if (MainRoutineStateWork.next == SCENE_IZUMO_RUINS_SECOND_ROOM)
+    if (MainRoutineStateWork.next == SCENE_IZUMO_RUINS_LOWER)
         scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD,
                                    RING_SOUTH_GAP_COLUMN,
                                    RING_SOUTH_GAP_ROW,
@@ -323,9 +316,9 @@ void scIzumoRuinsFinishMovingPillar(void)
     fdScriptEnd();
 }
 
-// Parch cast at the green pool in the west of the second scene (metatiles (8,
-// 14) to (14, 21)) dries it for good: the water is gone, and its bed is floor
-// that leads on towards the room of the stone tablet.
+// Parch cast at the green pool in the west of the lower floor (metatiles (8, 14) to (14, 21)) dries
+// it for good: the water is gone, and its bed is floor that leads on towards the room of the stone
+// tablet.
 void scIzumoRuinsParchThePool(void)
 {
     fdScriptStart();
@@ -338,13 +331,13 @@ const CUE *scGetCues(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_IZUMO_RUINS_FIRST_ROOM)
-        return IzumoRuinsFirstRoomCues;
-    return IzumoRuinsSecondRoomCues;
+    if (scene == SCENE_IZUMO_RUINS_UPPER)
+        return IzumoRuinsUpperCues;
+    return IzumoRuinsLowerCues;
 }
 
-// Sets up the scene being entered: the window in, its stone pillars and stakes, the first scene's
-// puddles, and the second scene's pool dried if Parch has dried it. Returns 0.
+// Sets up the scene being entered: the window in, its stone pillars and stakes, the upper floor's
+// puddles, and the lower floor's pool dried if Parch has dried it. Returns 0.
 Sint32 scInit(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -354,23 +347,23 @@ Sint32 scInit(void)
     state->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdEffectStartBlankOverlay(0);
-    if (MainRoutineStateWork.next == SCENE_IZUMO_RUINS_FIRST_ROOM)
+    if (MainRoutineStateWork.next == SCENE_IZUMO_RUINS_UPPER)
     {
-        fdActorPlaceBlocks(IzumoRuinsFirstRoomPillars);
-        scIzumoRuinsPlaceStakes((Uint16 *)IzumoRuinsFirstRoomStakes);
+        fdActorPlaceBlocks(IzumoRuinsUpperPillars);
+        scIzumoRuinsPlaceStakes((Uint16 *)IzumoRuinsUpperStakes);
         fdFlagBlockPlaceAll(IzumoRuinsPuddles);
     }
     else
     {
         fdActorGet(ACTOR_RING_NORTHWEST_PILLAR)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
         fdActorGet(ACTOR_RING_NORTHEAST_PILLAR)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-        fdActorPlaceBlocks(IzumoRuinsSecondRoomPillars);
-        scIzumoRuinsPlaceStakes((Uint16 *)IzumoRuinsSecondRoomStakes);
+        fdActorPlaceBlocks(IzumoRuinsLowerPillars);
+        scIzumoRuinsPlaceStakes((Uint16 *)IzumoRuinsLowerStakes);
         if (fdScriptGetFlag(FLAG_IZUMO_RUINS_POOL_PARCHED))
         {
             scIzumoRuinsShowThePoolDried();
             fdMapGridCenterOnFollowedPoint();
-            syWait(1);
+            sySynch(1);
             if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
             {
                 actor  = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -378,7 +371,7 @@ Sint32 scInit(void)
                     actor->layer, actor->x.fixed, actor->z.fixed - actor->y.fixed);
                 actor->groundHeight = height;
                 actor->y.fixed      = height;
-                syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
+                scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
             }
         }
     }
@@ -399,10 +392,10 @@ Sint32 scPrepareMap(void)
 #include "shared/field_effect_duration_scripts.c"
 
 // The stone pillars Move can push in each scene, ended by -1.
-Sint16 IzumoRuinsFirstRoomPillars[] = {
-    ACTOR_FIRST_ROOM_PILLAR, -1,
+Sint16 IzumoRuinsUpperPillars[] = {
+    ACTOR_UPPER_PILLAR, -1,
 };
-Sint16 IzumoRuinsSecondRoomPillars[] = {
+Sint16 IzumoRuinsLowerPillars[] = {
     ACTOR_RING_NORTHWEST_PILLAR, ACTOR_RING_NORTHEAST_PILLAR,
     ACTOR_RING_WEST_PILLAR, ACTOR_RING_SOUTHWEST_PILLAR,
     ACTOR_RING_SOUTHEAST_PILLAR, ACTOR_RING_EAST_PILLAR,
@@ -416,19 +409,19 @@ const Sint32 *FieldEffectDurationScripts[] = {
 };
 
 // Pound's stakes in each scene (scIzumoRuinsPlaceStakes, fdPoundSinkTarget): actor, the metatile kind Pound opens under it, and the flag set while it is driven down; ended by -1.
-Sint16 IzumoRuinsFirstRoomStakes[] = {
+Sint16 IzumoRuinsUpperStakes[] = {
     ACTOR_FIRST_STAKE, 0, FLAG_FIRST_STAKE_POUNDED,
     ACTOR_SECOND_STAKE, 0, FLAG_SECOND_STAKE_POUNDED,
     ACTOR_THIRD_STAKE, 0, FLAG_THIRD_STAKE_POUNDED,
     -1,
 };
-Sint16 IzumoRuinsSecondRoomStakes[] = {
+Sint16 IzumoRuinsLowerStakes[] = {
     ACTOR_FIRST_STAKE, 0, FLAG_FIRST_STAKE_POUNDED,
     ACTOR_SECOND_STAKE, 0, FLAG_SECOND_STAKE_POUNDED,
     -1,
 };
 
-// The first scene's puddles Frost freezes: actor and the flag set once frozen, ended by -1.
+// The upper floor's puddles Frost freezes: actor and the flag set once frozen, ended by -1.
 Sint16 IzumoRuinsPuddles[] = {
     ACTOR_WEST_PUDDLE, FLAG_WEST_PUDDLE_FROZEN,
     ACTOR_EAST_PUDDLE, FLAG_EAST_PUDDLE_FROZEN,
@@ -437,36 +430,36 @@ Sint16 IzumoRuinsPuddles[] = {
 
 #include "shared/scene_entrances_default.c"
 
-// The top of the ladder up out of each scene, which takes Felix out by its exit: up to Izumo from the first, up to the first from the second.
-SCENE_REGION IzumoRuinsFirstRoomRegions[] = {
+// The top of the ladder up out of each scene, which takes Felix out by its exit: up to Izumo from the upper floor, up to the upper floor from the lower.
+SCENE_REGION IzumoRuinsUpperRegions[] = {
     {208, 44, 752, 224, 60, 768, CONDITION_ALWAYS,
-     IZUMO_RUINS_FIRST_ROOM_TO_IZUMO},
+     IZUMO_RUINS_UPPER_TO_IZUMO},
     {SCENE_TABLE_END},
 };
 
-SCENE_REGION IzumoRuinsSecondRoomRegions[] = {
+SCENE_REGION IzumoRuinsLowerRegions[] = {
     {400, 16, 352, 416, 32, 368, CONDITION_ALWAYS,
-     IZUMO_RUINS_SECOND_ROOM_TO_IZUMO_RUINS_FIRST_ROOM},
+     IZUMO_RUINS_LOWER_TO_IZUMO_RUINS_UPPER},
     {SCENE_TABLE_END},
 };
 
 Uint32 SceneExits[] = {
-    SCENE_EXITS(IzumoRuinsFirstRoom),
-    SCENE_EXIT_UNLESS(IZUMO_RUINS_FIRST_ROOM_TO_IZUMO, Izumo,
-                      IZUMO_FROM_IZUMO_RUINS_FIRST_ROOM, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, IzumoRuinsFirstRoom, 3, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, IzumoRuinsFirstRoom, 2, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(IZUMO_RUINS_FIRST_ROOM_TO_IZUMO_RUINS_SECOND_ROOM,
-                      IzumoRuinsSecondRoom,
-                      IZUMO_RUINS_SECOND_ROOM_FROM_IZUMO_RUINS_FIRST_ROOM,
+    SCENE_EXITS(IzumoRuinsUpper),
+    SCENE_EXIT_UNLESS(IZUMO_RUINS_UPPER_TO_IZUMO, Izumo,
+                      IZUMO_FROM_IZUMO_RUINS_UPPER, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(2, IzumoRuinsUpper, 3, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(3, IzumoRuinsUpper, 2, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(IZUMO_RUINS_UPPER_TO_IZUMO_RUINS_LOWER,
+                      IzumoRuinsLower,
+                      IZUMO_RUINS_LOWER_FROM_IZUMO_RUINS_UPPER,
                       EXIT_FLAG_NONE),
-    SCENE_EXITS(IzumoRuinsSecondRoom),
-    SCENE_EXIT_UNLESS(IZUMO_RUINS_SECOND_ROOM_TO_IZUMO_RUINS_FIRST_ROOM,
-                      IzumoRuinsFirstRoom,
-                      IZUMO_RUINS_FIRST_ROOM_FROM_IZUMO_RUINS_SECOND_ROOM,
+    SCENE_EXITS(IzumoRuinsLower),
+    SCENE_EXIT_UNLESS(IZUMO_RUINS_LOWER_TO_IZUMO_RUINS_UPPER,
+                      IzumoRuinsUpper,
+                      IZUMO_RUINS_UPPER_FROM_IZUMO_RUINS_LOWER,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, IzumoRuinsSecondRoom, 3, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, IzumoRuinsSecondRoom, 2, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(2, IzumoRuinsLower, 3, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(3, IzumoRuinsLower, 2, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -474,7 +467,7 @@ ACTOR_PLACE IzumoRuinsActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE IzumoRuinsFirstRoomActorPlacements[] = {
+ACTOR_PLACE IzumoRuinsUpperActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 168, 0, 824, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 824, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 824, FACING_NORTH, TALK_FACING_KEEP, 0),
@@ -484,7 +477,7 @@ ACTOR_PLACE IzumoRuinsFirstRoomActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE IzumoRuinsSecondRoomActorPlacements[] = {
+ACTOR_PLACE IzumoRuinsLowerActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 440, 0, 552, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 552, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
@@ -497,13 +490,13 @@ ACTOR_PLACE IzumoRuinsSecondRoomActorPlacements[] = {
 };
 // clang-format on
 
-CUE IzumoRuinsFirstRoomCues[] = {
-    {CUE_EXIT, IZUMO_RUINS_FIRST_ROOM_TO_IZUMO, CONDITION_ALWAYS, IZUMO_RUINS_FIRST_ROOM_TO_IZUMO},
+CUE IzumoRuinsUpperCues[] = {
+    {CUE_EXIT, IZUMO_RUINS_UPPER_TO_IZUMO, CONDITION_ALWAYS, IZUMO_RUINS_UPPER_TO_IZUMO},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT,
-     IZUMO_RUINS_FIRST_ROOM_TO_IZUMO_RUINS_SECOND_ROOM, CONDITION_ALWAYS,
-     IZUMO_RUINS_FIRST_ROOM_TO_IZUMO_RUINS_SECOND_ROOM},
+     IZUMO_RUINS_UPPER_TO_IZUMO_RUINS_LOWER, CONDITION_ALWAYS,
+     IZUMO_RUINS_UPPER_TO_IZUMO_RUINS_LOWER},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      ACTOR_FIRST_STAKE, FLAG_FIRST_STAKE_POUNDED,
      SCRIPT_REF(scIzumoRuinsPoundStake)},
@@ -526,20 +519,20 @@ CUE IzumoRuinsFirstRoomCues[] = {
      0, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoRuinsRiseOutOfSand)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
-     ACTOR_FIRST_ROOM_PILLAR, CONDITION_ALWAYS,
+     ACTOR_UPPER_PILLAR, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoRuinsStartMovingPillar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-     ACTOR_FIRST_ROOM_PILLAR, CONDITION_ALWAYS,
+     ACTOR_UPPER_PILLAR, CONDITION_ALWAYS,
      SCRIPT_REF(scIzumoRuinsFinishMovingPillar)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scIzumoRuinsStartMovingPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scIzumoRuinsFinishMovingPillar)},
     {CUE_TABLE_END},
 };
 
-CUE IzumoRuinsSecondRoomCues[] = {
+CUE IzumoRuinsLowerCues[] = {
     {CUE_EXIT,
-     IZUMO_RUINS_SECOND_ROOM_TO_IZUMO_RUINS_FIRST_ROOM, CONDITION_ALWAYS,
-     IZUMO_RUINS_SECOND_ROOM_TO_IZUMO_RUINS_FIRST_ROOM},
+     IZUMO_RUINS_LOWER_TO_IZUMO_RUINS_UPPER, CONDITION_ALWAYS,
+     IZUMO_RUINS_LOWER_TO_IZUMO_RUINS_UPPER},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),

@@ -478,9 +478,6 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
     Sint32 metatileZ;
     Sint32 angleIndex;
     Sint32 count;
-    // FAKEMATCH(temporary): wakeTimer, a pointer to actor->wakeTimer; as the
-    // * field by name.
-    Uint8 *wakeTimer;
     ACTOR *effect;
     SPR   *sprite;
 
@@ -727,8 +724,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                     difference = -FIELD_BLOCKED_TURN_MAX;
                 actor->facing += difference;
             }
-            wakeTimer  = &actor->wakeTimer;
-            *wakeTimer = 0;
+            actor->wakeTimer = 0;
         }
         else
         {
@@ -740,9 +736,13 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             actor->velocityX = 0;
             actor->velocityZ = 0;
             syVectorAddPolarOffset(speed, (Uint16)heading, (POS *)&actor->velocityX);
-            wakeTimer = &actor->wakeTimer;
-            if (*wakeTimer != 0)
-                (*wakeTimer)--;
+            if (actor->wakeTimer != 0)
+                actor->wakeTimer--;
+            // FAKEMATCH(dead): an empty once-only block after the decrement; as the decrement
+            // alone.
+            do
+            {
+            } while (0);
         }
         // While the leader moves, a puff of sand is left behind every fifth tick.
         if (actor->wakeTimer == 0 && collision == 0)
@@ -768,7 +768,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                     sprite->image.priority = 2;
                     sprite->image.priority = state->sandTrailPriority;
                 }
-                *wakeTimer = 5;
+                actor->wakeTimer = 5;
             }
         }
         fdSandCheckEndKeys(actor);

@@ -1,8 +1,8 @@
 block	file	pad	edition
 metatile_tiles	empty_map/metatile_tiles.delta0.lz	4
-shapes	kibombo_mountains_waft/shapes.table.lz	4
+shapes	kibombo_mountains_north/shapes.table.lz	4
 grid	map.grid.lz	4
-shape_grid	kibombo_mountains_waft/shape_grid.plane.lz	4
+shape_grid	kibombo_mountains_north/shape_grid.plane.lz	4
 none
 none
 scene	empty_map/scene.scene.lz	4

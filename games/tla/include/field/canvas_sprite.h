@@ -36,10 +36,12 @@
 typedef struct CANVAS_SPR_STATE
 {
     EFFECT_SPR sprite;
-    Uint8      unusedAfterSprite[120]; // no code names it
+    // No code names it.
+    Uint8      unusedAfterSprite[120];
     Sint32     drawnFrame;
     Sint32     frame;
-    Sint32     x;                      // whole pixels
+    // Whole pixels.
+    Sint32     x;
     Sint32     y;
     Sint32     scaleX;
     Sint32     scaleY;
@@ -49,7 +51,8 @@ typedef struct CANVAS_SPR_STATE
     Uint8      priority;
     Sint8      mode;
     Sint8      command;
-    Uint8      unusedAfterCommand[2]; // no code names it
+    // No code names it.
+    Uint8      unusedAfterCommand[2];
 } CANVAS_SPR_STATE;
 
 STATIC_ASSERT(sizeof(CANVAS_SPR_STATE) == 196);

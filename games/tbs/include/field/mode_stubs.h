@@ -4,6 +4,16 @@
 // The field mode module's stub calls: the commands scripts are written in (actors, messages,
 // camera, destinations), field Psynergy, weather and the field's effects.
 
+#include "edition.h"
+#include "types.h"
+#include "field/field_particle.h"
+#include "system/definitions.h"
+
+struct ACTOR;
+struct ACTOR_PLACE;
+struct CUE;
+struct SPR;
+struct WINDOW;
 Sint32         fdModeRunStub(Sint32 entrance);
 void           gmMainRoutineRunStub(Sint32 start);
 void           fdScriptWaitStub(Sint32 ticks);

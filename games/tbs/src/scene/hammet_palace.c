@@ -421,7 +421,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptShowMessageThenWait(ACTOR_SECOND_SOLDIER, 0, 10);
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHWEST, 10);
     // "What's been happening in Lunpa these days?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_SECOND_SOLDIER, 2);
     // "The leadership in Lunpa passed from its founder, Lunpa, the..."
@@ -431,7 +431,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptShowMessageThenWait(ACTOR_FIRST_SOLDIER, 0, 10);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 10);
     // "When did you send the ransom money?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "Let's see... First, the volcano erupted..."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
@@ -445,7 +445,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHWEST, 10);
     fdActorStartRepeatedMotion(ACTOR_IVAN, 1);
     // "It's been quite a while since the eruption..."
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_FIRST_SOLDIER, ANIM_NOD);
     fdActorFaceDirection(ACTOR_IVAN, FACING_WEST, 10);
@@ -608,7 +608,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorSetSpeed(ACTOR_IVAN, 0.8);
     fdActorWalkToAndWait(ACTOR_IVAN, 868, 472);
     // "Lady Layana, I cannot leave like this..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_SHAKE_HEAD);
     // "It will be fine, Ivan. Hammet would not want to distract you from..."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
@@ -686,7 +686,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 10);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     // "I've heard nothing of any such prophecy."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_NOD);
     // "It happened several years before Hammet founded Kalay... He was off traveling."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
@@ -713,7 +713,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     scHammetPalaceFacePartyNorth(20);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
     // "Just a moment... Am I from that village?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_NOD);
     // Yes. The Adept gave him the Shaman's Rod and you... along with some doubloons.
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
@@ -753,7 +753,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
     // "Did he have to promise them anything in return?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorFaceDirection(ACTOR_LAYANA, FACING_SOUTH_SOUTHEAST, 10);
     // "Ah, yes, Ivan... It is something you will need on your journey."
@@ -793,7 +793,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     // "I had no idea... So that must be why he left the rod in my care. But then..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 10);
     // "No, Ivan... You mustn't blame yourself..."
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 10);
@@ -803,7 +803,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorSetAnimation(ACTOR_IVAN, ANIM_SHAKE_HEAD);
     // "It was my carelessness that caused the rod to be stolen. And ultimately, that's why Lord
     // Hammet is being held in Lunpa..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_SHAKE_HEAD);
     // "You must continue your journey and complete your quest. You can't blame yourself."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
@@ -989,7 +989,7 @@ static void scHammetPalaceHammetsHomecoming(void)
     fdActorFaceDirection(ACTOR_HAMMET, FACING_SOUTH_SOUTHWEST, 20);
     fdScriptSetMessageId(MsgKalayItsIvanHisCompanionsPerfect);
     // "So! It's Ivan and his companions... Perfect timing!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirection(ACTOR_LAYANA, FACING_SOUTH_SOUTHEAST, 20);
     // "So, it's you..."
@@ -1045,7 +1045,7 @@ static void scHammetPalaceHammetsHomecoming(void)
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_SCOWL, 40);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 3);
     // "I... I had to rescue Hammet, no matter the cost..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 20);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorFaceDirection(ACTOR_LAYANA, FACING_SOUTH_SOUTHEAST, 60);
     // "It's already done. There is nothing more to be said."
@@ -1057,7 +1057,7 @@ static void scHammetPalaceHammetsHomecoming(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHWEST, 10);
     fdActorStartRepeatedMotion(ACTOR_IVAN, 2);
     // "It doesn't matter, Garet. I'm the one at fault!"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 10);
     fdActorStartRepeatedMotion(ACTOR_IVAN, 2);
@@ -1097,21 +1097,21 @@ static void scHammetPalaceHammetsHomecoming(void)
     scHammetPalaceFacePartyNorth(20);
     fdActorRunRepeatedMotion(ACTOR_HAMMET, 2);
     // "Take your Shaman's Rod and go to Hesperia."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_MIA, 2);
     // "To Hesperia...?"
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 10);
     fdActorFaceDirection(ACTOR_HAMMET, FACING_SOUTH_SOUTHEAST, 10);
     fdActorSetAnimationAndWait(ACTOR_HAMMET, ANIM_NOD);
     // "That is what the Jupiter Adept said."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "Hesperia... Where is that?"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_HAMMET, 1);
     fdActorFaceDirection(ACTOR_HAMMET, FACING_SOUTH_SOUTHWEST, 10);
     // "It is the continent to the west of Angara."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HAMMET, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     // "What are we going to find in Hesperia if we go?"
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 10);

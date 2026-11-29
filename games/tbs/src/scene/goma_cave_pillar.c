@@ -177,7 +177,7 @@ static void scGomaCavePillarSpawnFragment(
 
     leader   = fdActorGet(ACTOR_PARTY_LEADER);
     table    = GomaCavePillarFragmentScripts;
-    fragment = syFieldActorCreate(SPRITE_DUST_PUFF, x, y, z);
+    fragment = scFieldActorCreate(SPRITE_DUST_PUFF, x, y, z);
     if (fragment == NULL)
         return;
     sprite = fragment->sprite;
@@ -465,7 +465,7 @@ static void scGomaCavePillarJumpGapWest(void)
     target.x         = fdActorGet(ACTOR_PARTY_LEADER)->x.fixed - toFIXED(32);
     target.y         = fdActorGet(ACTOR_PARTY_LEADER)->y.fixed;
     target.z         = fdActorGet(ACTOR_PARTY_LEADER)->z.fixed;
-    if (syFieldActorCheckMovementCollision(leader, &target) == 0)
+    if (scFieldActorCheckMovementCollision(leader, &target) == 0)
     {
         fdScriptStart();
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);

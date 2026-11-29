@@ -173,8 +173,7 @@ typedef enum TOLBI_METATILE_BEHAVIOR
 // talking | 0 chases the younger sister.
 enum
 {
-    // Set on the older brother, who runs after ACTOR_TOLBI_YOUNGER_SISTER.
-    KID_CHASES_YOUNGER = 1,
+    KID_CHASES_YOUNGER = 1, // Set on the older brother, who runs after ACTOR_TOLBI_YOUNGER_SISTER
     KID_TALKING        = 2, // set while the party talks to this child
 };
 
@@ -196,7 +195,7 @@ static void scTolbiJoinEmber(void)
     fdDjinnJoinParty(ACTOR_TOLBI_EMBER, ELEMENT_MARS, DJINNI_INDEX(DJINNI_EMBER));
 }
 
-#include "shared/actor_distance.c"
+#include "shared/position_distance.c"
 
 // Stops a running child when the target is close by and ahead of it, or always when force is set.
 //

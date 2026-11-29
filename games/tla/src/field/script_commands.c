@@ -10,6 +10,7 @@
 #include "script_commands_camera.c"
 #include "script_commands_view.c"
 #include "script_commands_movement_types.c"
+#include "script_commands_climbing.c"
 #include "script_commands_exit_animations.c"
 #include "script_commands_line_scroll.c"
 #include "script_commands_weather.c"
@@ -26,6 +27,14 @@
 #include "script_commands_field_psynergy_state.c"
 #include "script_commands_mind_read.c"
 
+#include "script_commands_move.c"
+#include "script_commands_reveal.c"
+#include "script_commands_growth.c"
+#include "script_commands_lift.c"
+#include "script_commands_force.c"
+#include "script_commands_frost.c"
+#include "script_commands_ply.c"
 #include "script_commands_cloak.c"
 
+#include "script_commands_douse.c"
 #include "script_commands_carry.c"

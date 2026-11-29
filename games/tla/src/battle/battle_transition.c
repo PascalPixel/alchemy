@@ -156,7 +156,7 @@ void btBackgroundShowZoomedPage(void)
     {
         records = RamHeapSlots->battleScanlines;
         record  = records->lines[records->page];
-        syIOWrite16(record[0], &REG_BG2CNT);
+        IO_WRITE16(record[0], &REG_BG2CNT);
         syDMAXCopy(record + 1, (void *)&REG_BG2CNT, DMA_HBLANK_HALFWORD_PER_LINE, &REG_DMA0SAD);
         syDMAXCopy(&records->affine, (void *)&REG_BG2PA, DMA_COPY_WORDS(4), REG_DMA3);
     }
@@ -242,7 +242,7 @@ void btTransitionDrawRows(void)
 // Clears BG0's scroll from the line the VCount interrupt fires on.
 void btTransitionResetBg0Scroll(void)
 {
-    syIOWrite16(0, &REG_BG0VOFS);
+    IO_WRITE16(0, &REG_BG0VOFS);
 }
 
 // Opens the battle against formation kind with enemyCount enemies: the curtain opening, then the
@@ -375,7 +375,7 @@ void btTransitionRun(Sint32 enemyCount, Sint32 kind)
         {
             Sint32         id           = owners[i];
             BATTLE_OBJECT *battleObject = btObjectGet(id);
-            Uint16         enemyId      = syUnitGet(id)->enemyId;
+            Uint16         enemyId      = gmUnitGet(id)->enemyId;
 
             if (enemyId != ENEMY_FUSION_DRAGON && enemyId != ENEMY_DOOM_DRAGON_A
                 && enemyId != ENEMY_DOOM_DRAGON_E && enemyId != ENEMY_DOOM_DRAGON_H)

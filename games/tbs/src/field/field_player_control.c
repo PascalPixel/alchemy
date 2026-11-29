@@ -61,11 +61,9 @@ typedef enum FIELD_SHORTCUT_KIND
 typedef enum PLAYER_STEP_BLOCK
 {
     PLAYER_STEP_BLOCKED_BY_MAP   = 1, // every heading tried runs into the map
-    // A solid actor ahead, or one with no room to be pushed.
-    PLAYER_STEP_BLOCKED_BY_ACTOR = 2,
+    PLAYER_STEP_BLOCKED_BY_ACTOR = 2, // a solid actor ahead, or one with no room to be pushed
     PLAYER_STEP_BLOCKED          = 3, // either of the two
-    // No step, and none counted as blocked: the pad is not held, or a climb meets a wall.
-    PLAYER_STEP_STOPPED          = 4
+    PLAYER_STEP_STOPPED          = 4  // no step, not blocked: pad not held or climb hits a wall
 } PLAYER_STEP_BLOCK;
 
 // The footprints left in snow such as Imil's (FIELD_SPRITE_FOOTPRINT, footprints.png), and the
@@ -73,8 +71,7 @@ typedef enum PLAYER_STEP_BLOCK
 typedef enum FOOTPRINT_ANIMATION
 {
     FOOTPRINT_ONE_FOOT  = 1, // one print, fading
-    // Two prints side by side, fading: laid first after a stop.
-    FOOTPRINT_BOTH_FEET = 2
+    FOOTPRINT_BOTH_FEET = 2  // Two prints side by side, fading: laid first after a stop
 } FOOTPRINT_ANIMATION;
 
 // Unused: stores value as a word in the actor's update function.

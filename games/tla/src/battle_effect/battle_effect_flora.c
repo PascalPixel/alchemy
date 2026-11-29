@@ -1,8 +1,6 @@
 // The Flora summon, Sabre Dance and Backstab, with the function that sets a battler's sprite
 // priority and an unused one that sends a unit outward. Part of battle_effect.c.
 
-#include "enemy_ids.h"
-
 // Flora's summon.
 
 // Flora is twelve 32x32 sprites in 256 colours, three across and four down, the first sprites of
@@ -1125,7 +1123,7 @@ UNUSED void btEffectStartActorMotionOutward(Sint32 id)
 
     slot   = btObjectGetStub(id);
     object = slot->object;
-    enemy  = syUnitGet(id)->enemyId;
+    enemy  = gmUnitGet(id)->enemyId;
     if (enemy != ENEMY_FUSION_DRAGON && enemy != ENEMY_DOOM_DRAGON_A && enemy != ENEMY_DOOM_DRAGON_E
         && enemy != ENEMY_DOOM_DRAGON_H)
     {

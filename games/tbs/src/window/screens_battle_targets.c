@@ -25,7 +25,6 @@
 #define TARGET_HELP_COLUMN(back, windowWidth)                                                      \
     {                                                                                              \
         Sint32 anchor = selectedPos.x / 8;                                                         \
-                                                                                                   \
         helpColumn    = anchor - (back);                                                           \
         if (anchor + (windowWidth) - (back) > DISPLAY_TILE_WIDTH - 1)                              \
             helpColumn = DISPLAY_TILE_WIDTH - (windowWidth);                                       \
@@ -36,7 +35,6 @@
 #    define TARGET_CONDITION_LIST_WINDOW()                                                         \
         {                                                                                          \
             Sint32 anchor = selectedPos.x / 8;                                                     \
-                                                                                                   \
             helpColumn    = anchor - 7;                                                            \
             if (syGetLanguage() == CARTRIDGE_LANGUAGE_SPANISH)                                     \
             {                                                                                      \
@@ -86,8 +84,9 @@
 // marks.
 typedef struct TARGET_TRACK
 {
-    Uint8 x; // screen pixels
-    Uint8 y; // screen pixels
+    // Screen position in pixels.
+    Uint8 x;
+    Uint8 y;
     // bits: 7..2 ticks to stay put (CURSOR_HOLD_TICK each) | 1 CURSOR_IN_SPREAD | 0 CURSOR_EASING
     Uint8 flags;
     // The place it follows from the aimed one; TARGET_MARKERS when unused.

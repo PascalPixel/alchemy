@@ -3,6 +3,8 @@
 
 // Lucky Dice's entry point.
 
+#include "types.h"
+
 Sint32 fdLuckyDiceStartStub();
 
 #endif

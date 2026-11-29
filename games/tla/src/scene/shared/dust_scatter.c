@@ -28,7 +28,7 @@ void scDustScatter(Sint32 spread)
             if (spread != 0)
             {
                 effect->velocity.x = syMulFX(syCos(i * DEGtoANG(45)), toFIXED(6) / 5);
-                effect->velocity.z = syMathSin(i * DEGtoANG(45));
+                effect->velocity.z = sySin(i * DEGtoANG(45));
             }
             else
             {

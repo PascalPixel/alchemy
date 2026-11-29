@@ -102,7 +102,6 @@ void                  scEasternAlhafraShipBriggsIsCaught(void);
 extern Uint32         EasternAlhafraShipBriggsRunsScript[];
 extern Sint32         EasternAlhafraShipMateRunsScript[];
 extern Uint32         EasternAlhafraShipLeaveUpTheStairsScript[];
-extern Uint32         QuestionMarkScript[];
 
 // Counts one more weird answer Felix gives (fdScriptCountAnswer, through the overlay's stub).
 void                  scEasternAlhafraShipCountAnswer();
@@ -304,9 +303,10 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/question_mark_pop.h"
+extern Uint32 QuestionMarkScript[];
 
-#include "shared/actor_pop_question_marks.h"
+#include "shared/question_mark_pop.c"
+#include "shared/actor_pop_question_marks.c"
 
 // Walking down from the foot of the stairs (metatiles (28, 24) and (29, 24)) on the first visit,
 // the party overhears Briggs and his mate: Madra's mayor has come to Alhafra after them. Jenna's
@@ -507,7 +507,7 @@ void scEasternAlhafraShipMayorArrives(void)
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "Oh-ho! I was hoping we could avoid any ugliness, but you leave us no..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirectionById(ACTOR_SHEBA, FACING_SOUTH, 0);
@@ -515,13 +515,13 @@ void scEasternAlhafraShipMayorArrives(void)
     fdActorJump(ACTOR_KRADEN, 6, 15);
     fdActorJump(ACTOR_KRADEN, 6, 23);
     // "We'll bring you in against your will if we must, but either way..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     fdActorShowEmoteById(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 50);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 50);
     // "Isn't that right, Felix?"
     fdScriptOpenMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0);
-    result = syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
+    result = scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
     if (result == 0)
     {
         fdScriptWait(20);
@@ -631,7 +631,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorRunRepeatedMotion(ACTOR_BRIGGS, 2);
     fdScriptWait(10);
     // "We lost..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH_BY_WEST, 0);
     fdActorFaceDirectionById(ACTOR_JENNA, FACING_NORTH_BY_EAST, 0);
     fdScriptWait(50);
@@ -640,7 +640,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_SHAKE_HEAD);
     // "Even pirates have honor... I'll go quietly. I won't make a scene..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_BRIGGS, 2);
     fdScriptWait(10);
     // "Go on... Hand us over to Madra or Alhafra or whoever..."
@@ -653,7 +653,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdScriptWait(10);
     // "Fine. So, what, I just have to say that Piers isn't one of my men?"
     fdScriptOpenMessage(ACTOR_BRIGGS, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         fdScriptWait(30);
         fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
@@ -674,7 +674,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(10);
     // "We've secured Briggs's vow... We should take him to the Madrans..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     // "Wait!"
     fdScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -695,7 +695,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     // "And who are you?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_CHAUCHA, 3);
     fdActorSetAttachedEffect(ACTOR_CHAUCHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
@@ -707,7 +707,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorRunRepeatedMotion(ACTOR_BRIGGS, 2);
     fdScriptWait(10);
     // "No! Chaucha hasn't done a thing! Let her be!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
     fdActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "I know Briggs and his men have caused some great trouble with their..."
     fdScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
@@ -744,7 +744,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorRunRepeatedMotion(ACTOR_BRIGGS, 2);
     fdScriptWait(10);
     // "The oceans have warmed, and the fish have vanished from our waters."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
     fdActorSetAnimationById(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
     fdScriptWait(30);
@@ -754,14 +754,14 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(10);
     // "No crops? So you have no grains? And no meat? It sounds like life in..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     emote         = (ACTOR *)fdActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     emote->update = 0;
     fdActorSetPosAndResetMotion(
         emote, (emote->x.fixed + toFIXED(22)), (emote->y.fixed + toFIXED(8)), emote->z.fixed);
     fdScriptWait(30);
     // "It's not hard! It's unbearable! Our children can't eat! Our village..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_WEST, 0);
     fdScriptWait(20);
     // "These men promised to return with food enough for all our people, but..."
@@ -778,7 +778,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_EAST, 0);
     fdScriptWait(20);
     // "It sits on the southeast corner of Angara..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
@@ -790,14 +790,14 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "You have a good memory! If you were to head south through the..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "That's so far away..."
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_BRIGGS, 2);
     fdScriptWait(10);
     // "Well, yeah! You think we could be successful pirates so close to home?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
@@ -809,7 +809,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_SHAKE_HEAD);
     // "And no one back home could forgive me if they knew. Not even my..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 20);
     fdActorWalkByById(ACTOR_ALHAFRAS_MAYOR, 0, 8);
     // "But where does that leave us? Are we simply to accept your looting..."
     fdScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
@@ -840,7 +840,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorFaceDirection(ACTOR_MADRAS_ELDER, FACING_SOUTHEAST, 0);
     fdScriptWait(20);
     // "What's so shocking?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
     fdActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "It looks like they really are pirates, just like you said..."
     fdScriptShowMessageThenWait(ACTOR_ALHAFRAS_MAYOR, 0, 10);
@@ -871,7 +871,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorRunRepeatedMotion(ACTOR_MADRAS_ELDER, 2);
     fdScriptWait(10);
     // "It sounds to me like you had forgotten about us altogether!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTHWEST, 0);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
@@ -889,7 +889,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorRunRepeatedMotion(ACTOR_MADRAS_ELDER, 2);
     fdScriptWait(10);
     // "Has it really been so long?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTHWEST, 0);
     fdScriptWait(20);
     // "It's been a long time indeed!"
@@ -907,7 +907,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorSetAttachedEffect(ACTOR_MADRAS_ELDER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     // "Ahem! Forgive my interrupting your interruption, but..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     fdActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_MADRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_MADRAS_ELDER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -923,7 +923,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(10);
     // "Would I be correct in assuming that I am speaking to the leaders of..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     fdActorWalkByAndWaitById(ACTOR_MADRAS_MAYOR, 0, 16);
     fdScriptWait(10);
     // "You are correct! I am the mayor of Madra."
@@ -933,7 +933,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorSetAnimationById(ACTOR_ALHAFRAS_MAYOR, ANIM_STAND);
     fdScriptWait(10);
     // "And I..." and "I am..."
-    syFieldScriptShowTwoMessagesAndWait(
+    scFieldScriptShowTwoMessagesAndWait(
         ACTOR_MADRAS_ELDER, 13, 1, 13, 4, ACTOR_ALHAFRAS_MAYOR, 17, 11, 22, 6, 0);
     fdActorStartRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 2);
     fdActorRunRepeatedMotion(ACTOR_MADRAS_ELDER, 2);
@@ -962,7 +962,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorSetAnimationAndWait(ACTOR_MADRAS_ELDER, ANIM_NOD);
     fdScriptWait(10);
     // "I am Madra's town elder."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_MADRAN_SOLDIER, 2);
     fdScriptWait(10);
     // "And I am a close personal friend of Shin, whose lover was injured by..."
@@ -976,11 +976,11 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdScriptWait(10);
     // "I am the scholar Kraden."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
-    fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH_BY_EAST, 0);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH - 1, 0);
     fdScriptWait(20);
     // "He is Felix, the leader of our group."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
     fdScriptWait(20);
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_NORTH, 0);
@@ -1006,7 +1006,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorRunRepeatedMotion(ACTOR_MADRAS_MAYOR, 2);
     fdScriptWait(10);
     // "We came for Briggs..." and "The mayor of Madra claims..."
-    syFieldScriptShowTwoMessagesAndWait(
+    scFieldScriptShowTwoMessagesAndWait(
         ACTOR_MADRAS_MAYOR, 12, 1, 25, 4, ACTOR_ALHAFRAS_MAYOR, 9, 11, 14, 6, 0);
     fdActorStartRepeatedMotion(ACTOR_MADRAS_MAYOR, 3);
     fdActorSetAttachedEffect(ACTOR_MADRAS_MAYOR, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1054,21 +1054,21 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorJump(ACTOR_MADRAS_ELDER, 6, 15);
     fdActorJump(ACTOR_MADRAS_ELDER, 6, 23);
     // "Because the very funds they used to purchase the ship were pillaged..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
     fdCameraMoveTo(464, CAMERA_KEEP, 424, 1);
     fdCameraWaitForArrival();
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_BRIGGS, 2);
     fdScriptWait(10);
     // "If the ship was bought with Madran gold, then it belongs to the Madrans!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH, 0);
     fdScriptWait(30);
     // "What do you say? If you give them the ship, will that fix everything?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
     briggs = fdActorGetById(ACTOR_BRIGGS);
     fdActorSetPos(ACTOR_BRIGGS, briggs->x.part[0].integer + 20, briggs->z.part[0].integer + 8);
     fdActorSetSpriteRotationById(ACTOR_BRIGGS, 0);
@@ -1110,11 +1110,11 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdScriptShowMessageThenWait(ACTOR_MADRAS_MAYOR, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_SHAKE_HEAD);
     // "I won't run, and I won't hide. ...Actually, I don't feel up for much..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_MADRAS_ELDER, 2);
     fdScriptWait(10);
     // "Then you probably won't mind being locked up, will you?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
     fdCameraMoveTo(464, CAMERA_KEEP, 400, 1);
     fdCameraWaitForArrival();
     fdScriptWait(20);
@@ -1130,7 +1130,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
     fdScriptWait(10);
     // "Don't worry, Chaucha! I'll be back!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_BRIGGS, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_CHAUCHA, 2);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_HEART, 40);
@@ -1273,7 +1273,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorSetAnimationAndWait(ACTOR_MADRAS_ELDER, ANIM_NOD);
     fdScriptWait(10);
     // "At least keep him locked up until the boat is repaired..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
     fdActorFaceDirectionById(ACTOR_ALHAFRAS_MAYOR, FACING_NORTHWEST, 0);
     fdScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_ALHAFRAS_MAYOR, ANIM_NOD);
@@ -1306,7 +1306,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorSetAnimationAndWait(ACTOR_MADRAS_ELDER, ANIM_NOD);
     fdScriptWait(10);
     // "See! It's just as I said! Piers is innocent!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_MADRAS_ELDER, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_MADRAN_SOLDIER, 3);
     fdActorSetAttachedEffect(ACTOR_MADRAN_SOLDIER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
@@ -1501,7 +1501,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdScriptWait(10);
     // "Oh, pish posh! We don't need any reward, do we, Felix?"
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         fdScriptWait(30);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
@@ -1614,11 +1614,11 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH, 0);
     fdScriptWait(20);
     // "So, what should we do now?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 30);
     // "I suggest that we try to find Piers. He could prove enlightening!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_WEST, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
@@ -1641,7 +1641,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     // "What do you say, Felix?"
     fdScriptOpenMessage(ACTOR_SHEBA, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTHEAST, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
     {
         fdScriptWait(30);
         fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);

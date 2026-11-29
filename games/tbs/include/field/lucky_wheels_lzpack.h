@@ -12,8 +12,7 @@
 typedef struct LZ_PACK_NODE
 {
     struct LZ_PACK_NODE *next; // Next node with the same value.
-    // Previous node, or the bucket field at the head.
-    struct LZ_PACK_NODE *prev;
+    struct LZ_PACK_NODE *prev; // Previous node, or the bucket field at the head.
     Sint32               slot; // its window position, 0 to 1023
 } LZ_PACK_NODE;
 
@@ -26,15 +25,13 @@ typedef struct LZ_PACK_STATE
     Sint32        flagMask;           // the flag bit of the next item, 0x80 first
     Sint32        bucketBySlot[1024]; // each position's byte; -1 past the input
     Sint32        outCount;           // bytes of outBuf in use
-    // The group being built: its flag byte, then up to eight items.
-    Uint8         outBuf[36];
-    // the best match's distance back (fdLZPackFindWindowMatch)
-    Sint32        matchOffset;
-    Sint32        matchLen;    // its length; 1 for none
-    Sint32        pos;         // the window position being packed
-    Uint32        inputCursor; // input bytes read into the window
-    Sint32        outTotal;    // bytes written to the output
-    Uint32        inputLimit;  // the input's size
+    Uint8         outBuf[36];         // group being built: its flag byte, then up to eight items
+    Sint32        matchOffset;        // the best match's distance back (fdLZPackFindWindowMatch)
+    Sint32        matchLen;           // its length; 1 for none
+    Sint32        pos;                // the window position being packed
+    Uint32        inputCursor;        // input bytes read into the window
+    Sint32        outTotal;           // bytes written to the output
+    Uint32        inputLimit;         // the input's size
 } LZ_PACK_STATE;
 
 STATIC_ASSERT(sizeof(LZ_PACK_NODE) == 12);

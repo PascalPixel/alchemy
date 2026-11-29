@@ -11,10 +11,8 @@
 // This unit declares its own form of fdRopeLash, below.
 #define OWN_fdRopeLash
 
-#include "scene/script_layer.h"
 #include "field/actor_script.h"
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 #include "item_ids.h"
 #include "macros.h"
@@ -34,7 +32,7 @@ Sint32 fdRopeLash();
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // SW Atteka Islet's background palette whose water colours run down the falls.
 #define FALLS_PALETTE             3
@@ -176,8 +174,10 @@ typedef enum KALT_ISLAND_HOUSES_ACTOR_ID
 typedef enum ATTEKA_ISLET_ACTOR_ID
 {
     ACTOR_ISLANDER = ACTOR_FIRST_PLACED,
-    ACTOR_PILLAR,      // on the grass by the river, pushed into it
-    ACTOR_FALLS_CRATE, // by the tent, pushed down the falls
+    // On the grass by the river, pushed into it.
+    ACTOR_PILLAR,
+    // By the tent, pushed down the falls.
+    ACTOR_FALLS_CRATE,
     // The stone posts standing in the river, alike, bobbing in the current; the last is kept out of
     // sight until the pillar sinks in its place.
     ACTOR_RIVER_STONE_A,
@@ -191,7 +191,8 @@ typedef enum ATTEKA_ISLET_ACTOR_ID
     ACTOR_RIVER_STONE_I,
     ACTOR_RIVER_STONE_J,
     ACTOR_RIVER_STONE_K,
-    ACTOR_BOULDER, // on the grass above the river's posts, raised by Lift
+    // On the grass above the river's posts, raised by Lift.
+    ACTOR_BOULDER,
     // The Jupiter Djinni among the posts in the river, standing for whichever of The Broken Seal's
     // Jupiter Djinn the party lacks.
     ACTOR_JUPITER_DJINNI
@@ -224,7 +225,7 @@ void                scLayerTrackScroll(void);
 extern SCENE_REGION SettlementsHesperiaSettlementHousesRegions[];
 extern SCENE_REGION SettlementsGondowanSettlementCaveRegions[];
 
-#include "shared/script_check_spheres_overlap.h"
+#include "scene/script_check_spheres_overlap.h"
 
 extern Sint16 SlideOnIceAnglesByKey[];
 
@@ -320,7 +321,7 @@ Sint32 scSettlementsClearSpriteFlags(ACTOR *actor)
     return 0;
 }
 
-#include "shared/actor_bob.h"
+#include "shared/actor_bob.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -385,7 +386,7 @@ void scSettlementsCatchApple(void)
     Sint32 mode;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetPos(ACTOR_APPLE, 0, 0);
     fdScriptSetFlag(FLAG_KALT_ISLAND_APPLE_TAKEN);
     fdItemDisplayShowItem(ITEM_APPLE, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
@@ -401,17 +402,17 @@ void scSettlementsWarnOfRiddleOfRock(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgSettlementsDontTellMeYoureHere;
 
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
 }
@@ -420,7 +421,7 @@ void scSettlementsWarnOfRiddleOfRock(Sint32 actor)
 // and the rest), and the ones the whirlwind reaches are blown away and stay gone.
 void scSettlementsCutBushes(void)
 {
-    syFieldTileCopiesCopyTouchedMetatiles(5, 70, 9, 7, 5, 43, 1);
+    scFieldTileCopiesCopyTouchedMetatiles(5, 70, 9, 7, 5, 43, 1);
 }
 
 // Felix casts Cyclone on the leftmost bush west of Gondowan Settlement (metatile (5, 17)), and
@@ -450,7 +451,7 @@ void scSettlementsClimbDownLadder(void)
     Sint32 next = FieldStateWork->stepCue;
 
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorGet(ACTOR_FELIX)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdMapGridCopyMetatilesTo(96, 14, 72, 14, 2, 1);
     fdActorSetDestinationOffset(ACTOR_FELIX, 0, 4);
@@ -460,9 +461,9 @@ void scSettlementsClimbDownLadder(void)
     fdActorSetDestinationOffset(ACTOR_FELIX, 0, 16);
     scFieldActorWaitForMoveById(ACTOR_FELIX);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_LEADER_CLIMB);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptPlaySound(SE_MAP_EXIT);
-    syFieldScriptSetExitRequest(next);
+    scFieldScriptSetExitRequest(next);
     fdScriptEnd();
 }
 
@@ -473,7 +474,7 @@ void scSettlementsClimbDownLadder(void)
 void scSettlementsStepOntoLadderFromWest(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorWalkByAndWait(ACTOR_FELIX, 0, -14);
     fdActorWalkByAndWait(ACTOR_FELIX, 16, 0);
     scSettlementsClimbDownLadder();
@@ -484,7 +485,7 @@ void scSettlementsStepOntoLadderFromWest(void)
 void scSettlementsStepOntoLadderFromEast(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorWalkByAndWait(ACTOR_FELIX, -2, -6);
     fdActorWalkByAndWait(ACTOR_FELIX, -14, -8);
     scSettlementsClimbDownLadder();
@@ -496,7 +497,7 @@ void scSettlementsStepOntoLadderFromEast(void)
 void scSettlementsTurnAndClimbDownLadder(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     scSettlementsClimbDownLadder();
 }
@@ -542,9 +543,8 @@ const CUE *scGetCues(void)
     return SettlementsCues;
 }
 
-#include "shared/smoke_drift.h"
-
-#include "shared/smoke_spawn.h"
+#include "shared/smoke_drift.c"
+#include "shared/smoke_spawn.c"
 
 // An event on Kalt Island: a puff from the house's chimney every 64 ticks.
 void scSettlementsPuffChimneySmoke(void)
@@ -559,7 +559,7 @@ void scSettlementsPuffChimneySmoke(void)
 Sint32 scSettlementsFloatApple(ACTOR *apple)
 {
     FIELD_SPR *sprite = (FIELD_SPR *)apple->sprite;
-    FIXED      dip    = syMathSin(apple->speedLimit) * 2;
+    FIXED      dip    = sySin(apple->speedLimit) * 2;
 
     if (dip > 0)
         dip = -dip;
@@ -586,7 +586,7 @@ void scSettlementsSetUpKaltIsland(void)
     {
         Sint32 priority = EVENT_PASS_TICK;
 
-        syFieldSetTickEvent(scSettlementsPuffChimneySmoke, priority);
+        scFieldSetTickEvent(scSettlementsPuffChimneySmoke, priority);
     }
     fdRopeInit();
     fdRopeInit();
@@ -741,7 +741,7 @@ void scSettlementsEnterHouse(void)
     Uint32 i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     for (i = ACTOR_FIRST_PLACED; i < FIELD_TREASURE_ACTOR; i++)
     {
         ACTOR *actor = fdActorGet(i);
@@ -757,9 +757,9 @@ void scSettlementsEnterHouse(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -4);
-    syFieldScriptWait(6);
+    scFieldScriptWait(6);
     // Both houses' doors are their scene's exit 2.
-    syFieldScriptSetExitRequest(HESPERIA_HOUSE_DOOR);
+    scFieldScriptSetExitRequest(HESPERIA_HOUSE_DOOR);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -825,7 +825,7 @@ void          scSettlementsCycleWaterColors(void)
 void scSettlementsStartWaterfall(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
-    syFieldSetTickEvent(scSettlementsCycleWaterColors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scSettlementsCycleWaterColors, EVENT_PASS_TICK);
     fdQueueMusic(SE_AMBIENT_WATER);
     scScrollStartHBlank();
 }
@@ -837,12 +837,12 @@ void scScrollHBlank(void)
 {
     if (REG_VCOUNT < SettlementsWaterfallLine)
     {
-        syIOWrite16(SettlementsWaterfallScrollAbove, &REG_BG1HOFS);
+        IO_WRITE16(SettlementsWaterfallScrollAbove, &REG_BG1HOFS);
         REG_BLDCNT = 0;
     }
     else
     {
-        syIOWrite16(SettlementsWaterfallScrollBelow, &REG_BG1HOFS);
+        IO_WRITE16(SettlementsWaterfallScrollBelow, &REG_BG1HOFS);
         REG_BLDALPHA = BLEND_ALPHA(12, 16);
         REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     }
@@ -863,7 +863,7 @@ void scLayerTrackScroll(void)
     SettlementsWaterfallScrollBelow = (Sint16)FIXEDtoINT(layer->x) - (TickCount >> 2);
 }
 
-#include "shared/scroll_start_hblank.h"
+#include "shared/scroll_start_hblank.c"
 
 // Nothing visible happens as Felix casts Move on SW Atteka Islet's pillar or crate; the game frees
 // the metatile it stands on so it can move.
@@ -915,7 +915,7 @@ void scSettlementsSinkPillar(void)
     i = (ticks);                                                                                   \
     do                                                                                             \
     {                                                                                              \
-        syFieldScriptWait(1);                                                                      \
+        scFieldScriptWait(1);                                                                      \
         actor->y.fixed -= toFIXED(2);                                                              \
         i--;                                                                                       \
     } while (i > 0)
@@ -938,12 +938,12 @@ void scSettlementsSlideCrateDownFalls(void)
         actor->motionFlags = 0;
         SINK(8);
         scSettlementsSplashIntoRiver(ACTOR_FALLS_CRATE);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdCameraMoveTo(192, CAMERA_KEEP, 224, 1);
         fdActorSetSpeed(ACTOR_FALLS_CRATE, 0.8);
         fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 8);
         scFieldActorWaitForMoveById(ACTOR_FALLS_CRATE);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
         fdActorSetSpeed(ACTOR_FALLS_CRATE, 2.4);
         fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 80);
@@ -951,13 +951,13 @@ void scSettlementsSlideCrateDownFalls(void)
         scSettlementsSplashIntoRiver(ACTOR_FALLS_CRATE);
         if (!fdScriptGetFlag(FLAG_PILLAR_SUNK))
         {
-            syFieldScriptWait(10);
+            scFieldScriptWait(10);
             fdActorSetSpeed(ACTOR_FALLS_CRATE, 0.8);
             fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 80);
             scFieldActorWaitForMoveById(ACTOR_FALLS_CRATE);
             fdActorSetSpeed(ACTOR_FALLS_CRATE, 2.5);
             fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 80);
-            syFieldScriptWait(5);
+            scFieldScriptWait(5);
             fdActorSetPos(ACTOR_FALLS_CRATE, 0, 0);
             fdScriptSetFlag(FLAG_FALLS_CRATE_LOST);
         }
@@ -967,10 +967,10 @@ void scSettlementsSlideCrateDownFalls(void)
             fdMapGridCopyMetatilesTo(77, 15, 75, 15, 1, 1);
             fdActorSetDestinationOffset(ACTOR_FALLS_CRATE, 0, 12);
             scFieldActorWaitForMoveById(ACTOR_FALLS_CRATE);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
             fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 11);
             fdActorSetAnimation(ACTOR_FALLS_CRATE, 2);
-            syFieldScriptWait(30);
+            scFieldScriptWait(30);
             fdScriptSetFlag(FLAG_FALLS_CRATE_AT_REST);
         }
         fdScriptEnd();
@@ -980,7 +980,7 @@ void scSettlementsSlideCrateDownFalls(void)
         fdMapGridCopyMetatileAttributes(17, 12, 1, 1, column, row);
         flags  = &actor->motionFlags;
         *flags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
         *flags = 0;
         fdScriptSetFlag(FLAG_FALLS_CRATE_DROPPED);
         fdScriptEnd();
@@ -1107,8 +1107,8 @@ void          scSettlementsDropCrate(void)
     Sint32 i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syScriptCameraFollowActor(ACTOR_WALL_CRATE, 1);
+    scFieldScriptEndLastingPsynergy(0);
+    scScriptCameraFollowActor(ACTOR_WALL_CRATE, 1);
     actor  = fdActorGet(ACTOR_WALL_CRATE);
     column = FIELD_METATILE(actor->x.fixed);
     row    = FIELD_METATILE(actor->z.fixed);
@@ -1118,7 +1118,7 @@ void          scSettlementsDropCrate(void)
         actor->motionFlags = 0;
         SINK(32);
         scSettlementsSpawnDustRing(ACTOR_WALL_CRATE);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
     }
     else if (!fdScriptGetFlag(FLAG_WALL_CRATE_ON_GROUND) && column == 16 && row == 15)
     {
@@ -1127,7 +1127,7 @@ void          scSettlementsDropCrate(void)
         fdScriptSetFlag(FLAG_WALL_CRATE_DROPPED);
         SINK(48);
         scSettlementsSpawnDustRing(ACTOR_WALL_CRATE);
-        syFieldScriptWait(30);
+        scFieldScriptWait(30);
     }
     else if (column == 19 && row == 15)
     {
@@ -1140,9 +1140,9 @@ void          scSettlementsDropCrate(void)
         {
             fdActorSetPos(ACTOR_TINDER, 0, 0);
             fdActorSetScript(ACTOR_WALL_CRATE, SettlementsCrateDropScript);
-            syFieldScriptWait(20);
+            scFieldScriptWait(20);
         }
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
     }
     else if (!fdScriptGetFlag(FLAG_WALL_CRATE_OFF_STEP) && column == 13 && row == 15)
     {
@@ -1151,7 +1151,7 @@ void          scSettlementsDropCrate(void)
         actor->motionFlags = 0;
         SINK(16);
         scSettlementsSpawnDustRing(ACTOR_WALL_CRATE);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdScriptSetFlag(FLAG_WALL_CRATE_OFF_STEP);
     }
     else if (column == 14 && row == 15)
@@ -1231,7 +1231,7 @@ void scSettlementsSpawnDustRing(Sint32 actorId)
         angle       = angleStep * FACING_STEP;
         velocity.x  = syCos(angle);
         velocity.y  = 0;
-        velocityZ   = syMathSin(angle);
+        velocityZ   = sySin(angle);
         velocityX   = velocity.x;
         velocity.z  = velocityZ;
         velocityX  += velocityX / 3;
@@ -1256,13 +1256,12 @@ void scSettlementsLiftBoulder(void)
 
 extern Sint16 SlideOnIceSteerAngles[];
 
-#include "shared/actor_steer_by_pad.h"
-
-#include "shared/leader_stop_if_pending.h"
+#include "shared/actor_steer_by_pad.c"
+#include "shared/leader_stop_if_pending.c"
 
 extern Sint16 SlideOnIceAnglesByKey[];
 
-#include "shared/leader_slide_on_ice.h"
+#include "shared/leader_slide_on_ice.c"
 
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 
@@ -1279,7 +1278,7 @@ void scLeaderSetSlideStopped(Sint32 value)
     SlideOnIceStopped = value;
 }
 
-#include "shared/leader_slide_on_ice_ahead.h"
+#include "shared/leader_slide_on_ice_ahead.c"
 
 void          scSettlementsMeetGel(void);
 void          scSettlementsMeetLostJupiterDjinni(void);

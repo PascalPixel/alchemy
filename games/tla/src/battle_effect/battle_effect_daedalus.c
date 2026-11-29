@@ -1,151 +1,4 @@
-// The mirrored wall of Berserk, Spasm, Recovery and Sack, and the summon Daedalus with its second
-// strike. Part of battle_effect.c.
-
-#define MIRRORED_WALL_TICKS      48 // ticks of the wall
-// ticks the wall's pictures are drawn
-#define MIRRORED_WALL_DRAW_TICKS 28
-
-// The wall's three 64x64 pictures, each a half wall and its mirror image, built at the start of the
-// sprite sheet; EarthWallSheet decodes behind them, at PICTURE_OFFSET.
-#define PICTURE_SLOT_SIZE        4096
-#define PICTURE_OFFSET           16384
-
-// EarthWallSheet's three half walls of flame, each taller than the last (earth_wall_11.png to
-// _13.png): where each begins in the decoded sprite sheet, and its size. The Broken Seal's mirrored
-// wall draws the same three pictures.
-#define EARTH_WALL_LOW           2702
-#define EARTH_WALL_LOW_WIDTH     17
-#define EARTH_WALL_LOW_HEIGHT    49
-#define EARTH_WALL_MIDDLE        3535
-#define EARTH_WALL_MIDDLE_WIDTH  19
-#define EARTH_WALL_MIDDLE_HEIGHT 55
-#define EARTH_WALL_HIGH          4580
-#define EARTH_WALL_HIGH_WIDTH    20
-#define EARTH_WALL_HIGH_HEIGHT   64
-
-// Copies half wall `half` into the bottom middle of a 64x64 picture, once as it is and once
-// mirrored, so the picture is a whole wall.
-#define MIRROR_HALF(picture, half)                                                                 \
-    for (y = 0; y != half##_HEIGHT; y++)                                                           \
-    {                                                                                              \
-        for (x = 0; x != half##_WIDTH; x++)                                                        \
-        {                                                                                          \
-            state->sheet[(picture) * PICTURE_SLOT_SIZE + (y + 64 - half##_HEIGHT) * 64 + 32        \
-                         - half##_WIDTH + x] =                                                     \
-                state->sheet[PICTURE_OFFSET + half + y * half##_WIDTH + x];                        \
-            state->sheet[(picture) * PICTURE_SLOT_SIZE + (y + 64 - half##_HEIGHT) * 64 + 31        \
-                         + half##_WIDTH - x] =                                                     \
-                state->sheet[PICTURE_OFFSET + half + y * half##_WIDTH + x];                        \
-        }                                                                                          \
-    }
-
-// Raises a mirrored wall at the first target's feet while the target glows.
-void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
-{
-    BATTLE_EFFECT_STATE *state = RamHeapSlots->battleEffect;
-    MODEL_TEXTURE        texture;
-    SCREEN_POINT         target;
-    RENDER_MODEL        *quad;
-    void                *vertices;
-    Sint32               frame;
-    Sint32               picture;
-    Sint32               y;
-    Sint32               x;
-
-    // Build the three pictures from their halves.
-    btEffectStartCanvasLayer(0);
-    btResourceLoadAndDecompress(RESOURCE_EARTH_WALL_SHEET, state->sheet + PICTURE_OFFSET, 1, 1);
-    syWordsClear(state->sheet, PICTURE_OFFSET);
-    MIRROR_HALF(0, EARTH_WALL_LOW)
-    MIRROR_HALF(1, EARTH_WALL_MIDDLE)
-    MIRROR_HALF(2, EARTH_WALL_HIGH)
-    if (mode == MIRRORED_WALL_SACK)
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
-                    SHEET_PALETTE_BYTES);
-    else if (mode == MIRRORED_WALL_RECOVERY)
-        syWordsCopy(
-            (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_FIREBALL_SHEET), SHEET_PALETTE_BYTES);
-    else
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
-                    SHEET_PALETTE_BYTES);
-
-    // Centre the canvas on the target.
-    btEffectPosProjectBattler(args->targets[0], &target);
-    REG_BG2PA = Q_8_8(1);
-    REG_BG2X  = (CANVAS_SIZE / 2 - target.x) << 8;
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
-    EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
-    if (mode == MIRRORED_WALL_RECOVERY)
-    {
-        state->shakeFrame = 0;
-        sySoundPlayStub(SE_POWER_UP);
-    }
-    else if (mode == MIRRORED_WALL_BERSERK || mode == MIRRORED_WALL_SACK)
-    {
-        state->shakeFrame = 8;
-        sySoundPlayStub(SE_POWER_UP);
-    }
-    else
-    {
-        state->shakeFrame = 32;
-    }
-
-    for (frame = 0; frame != MIRRORED_WALL_TICKS; frame++)
-    {
-        if (frame == 0)
-        {
-            if (mode == MIRRORED_WALL_RECOVERY)
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 32);
-            else
-                btEffectTintBattler(args->targets[0], SPRITE_COLOR_RED_TINT, TINT_KEEP, 0, 32);
-        }
-        if (frame == 24)
-            EFFECT_SHOW_DAMAGE(0);
-        if (frame == 8 && mode == MIRRORED_WALL_SPASM)
-            sySoundPlayStub(SE_RECOVERY);
-
-        // Pictures 0, 1 and 2 four ticks each, then 1 and 2 by turns.
-        if (frame < 32)
-        {
-            picture = frame / 4;
-            if (picture > 2)
-                picture = (picture & 1) + 1;
-            if (frame < MIRRORED_WALL_DRAW_TICKS)
-            {
-                vertices          = syHeapAllocateEWRAM(32);
-                quad              = btRenderAllocateModelList(1);
-                texture.logWidth  = 6;
-                texture.logHeight = 6;
-                texture.pixels    = state->sheet + picture * PICTURE_SLOT_SIZE;
-                quad->kind        = MODEL_SHADED_MAX;
-                quad->mesh        = BattleEffectSquareMesh;
-                quad->texture     = &texture;
-                quad->shade       = MirroredWallShades[mode];
-                quad->vertices    = vertices;
-                syInitMatrix();
-                syTranslate(0, INTtoFIXED(target.y - 58), 0);
-                syMatrixScaleUniform(MirroredWallScales[mode] << 1);
-                btRenderTransformVertices(BattleEffectStandingSquareCorners, vertices, 4);
-                btRenderDrawModelList(quad);
-                syHeapRelease(quad);
-                syHeapRelease(vertices);
-            }
-        }
-
-        if (mode == MIRRORED_WALL_SPASM)
-            btCameraShake(4, 4);
-        else
-            btCameraShake(16, 16);
-        EFFECT_END_TICK(state);
-    }
-
-    syCloseEvent((Sint32)btEffectTransferCanvas);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    btEffectEndCanvasLayer();
-}
+// Yellow orb packing and the summon Daedalus with its second strike. Part of battle_effect.c.
 
 // Packs YellowOrbSheet's six pictures to half width, keeping every second byte, the odd column's.
 // stride: the source's bytes a row; the packed rows are half as long.
@@ -992,11 +845,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     // machine, is never placed.
                     if (p->variant != 0)
                         fdRenderApplyProjectedPlacementStub(
-#if FIX_DAEDALUS_MISSILE_SPRITES
-                            state->sprites[DAEDALUS_MISSILE + i],
-#else
-                            state->sprites[DAEDALUS_MISSILE - 1 + i],
-#endif
+                            state->sprites[DAEDALUS_MISSILE - !FIX_DAEDALUS_MISSILE_SPRITES + i],
                             &place,
                             &pieceScale,
                             0);
@@ -2004,20 +1853,6 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-#undef MIRRORED_WALL_TICKS
-#undef MIRRORED_WALL_DRAW_TICKS
-#undef PICTURE_SLOT_SIZE
-#undef PICTURE_OFFSET
-#undef EARTH_WALL_LOW
-#undef EARTH_WALL_LOW_WIDTH
-#undef EARTH_WALL_LOW_HEIGHT
-#undef EARTH_WALL_MIDDLE
-#undef EARTH_WALL_MIDDLE_WIDTH
-#undef EARTH_WALL_MIDDLE_HEIGHT
-#undef EARTH_WALL_HIGH
-#undef EARTH_WALL_HIGH_WIDTH
-#undef EARTH_WALL_HIGH_HEIGHT
-#undef MIRROR_HALF
 #undef IWRAM_COPY_WORDS_LINKED
 #undef DECODE_BUFFER
 #undef DAEDALUS_STRIKE_TICKS

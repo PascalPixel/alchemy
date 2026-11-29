@@ -3,6 +3,8 @@
 
 // The Lucky Wheels entry point.
 
+#include "types.h"
+
 Sint32 fdLuckyWheelsStartStub();
 
 #endif

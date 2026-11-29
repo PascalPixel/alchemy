@@ -14,7 +14,6 @@
 // This unit declares its own form of fdActorCycleSpriteColors, below.
 #define OWN_fdActorCycleSpriteColors
 
-#include "scene/script_layer.h"
 #include "game/game.h"
 #include "macros.h"
 #include "field/field_mode.h"
@@ -203,19 +202,19 @@ void scAlhafranCaveFinishMovingCrate(void)
 // answers yes or no.
 void scAlhafranCaveTalkToBriggs(Sint32 id)
 {
-    syFieldScriptSetMessageId((Sint32)MsgOhStoppedBy);
+    scFieldScriptSetMessageId((Sint32)MsgOhStoppedBy);
     // "Oh, stopped by for a visit, did you?" Yes: "I wish that I'd met you under different
     // circumstances..." No: "Ah, so you just came here to check up on us? Hah! Well, as you can..."
     fdScriptOpenMessage(id, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId((Sint32)MsgOhStoppedBy + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId((Sint32)MsgOhStoppedBy + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId((Sint32)MsgOhStoppedBy + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId((Sint32)MsgOhStoppedBy + 2);
     }
     fdScriptShowMessage(id, 0);
 }
@@ -239,11 +238,11 @@ void scAlhafranCaveFreezePuddle(void)
 void scAlhafranCaveRaiseBridgeMetatiles(void)
 {
     fdScriptSetFlag(FLAG_BRIDGE_METATILES_RAISED);
-    syFieldMapGridSetMetatileHeight(toFIXED(400), toFIXED(304), 0, 4);
-    syFieldMapGridSetMetatileHeight(toFIXED(416), toFIXED(304), 0, 4);
+    scFieldMapGridSetMetatileHeight(toFIXED(400), toFIXED(304), 0, 4);
+    scFieldMapGridSetMetatileHeight(toFIXED(416), toFIXED(304), 0, 4);
     fdMapGridSetMetatileHeight(toFIXED(432), toFIXED(304), 0, 4);
-    syFieldMapGridSetMetatileBehavior(toFIXED(384), toFIXED(288), 0, METATILE_BEHAVIOR_WALL);
-    syFieldMapGridSetMetatileHeight(toFIXED(288), toFIXED(384), 0, 4);
+    scFieldMapGridSetMetatileBehavior(toFIXED(384), toFIXED(288), 0, METATILE_BEHAVIOR_WALL);
+    scFieldMapGridSetMetatileHeight(toFIXED(288), toFIXED(384), 0, 4);
     fdMapGridSetMetatileHeight(toFIXED(336), toFIXED(384), 0, 4);
 }
 
@@ -252,11 +251,11 @@ void scAlhafranCaveRaiseBridgeMetatiles(void)
 void scAlhafranCaveLowerBridgeMetatiles(void)
 {
     fdScriptClearFlag(FLAG_BRIDGE_METATILES_RAISED);
-    syFieldMapGridSetMetatileHeight(toFIXED(400), toFIXED(304), 0, 0);
-    syFieldMapGridSetMetatileHeight(toFIXED(416), toFIXED(304), 0, 0);
+    scFieldMapGridSetMetatileHeight(toFIXED(400), toFIXED(304), 0, 0);
+    scFieldMapGridSetMetatileHeight(toFIXED(416), toFIXED(304), 0, 0);
     fdMapGridSetMetatileHeight(toFIXED(432), toFIXED(304), 0, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(384), toFIXED(288), 0, 0);
-    syFieldMapGridSetMetatileHeight(toFIXED(288), toFIXED(384), 0, 0);
+    scFieldMapGridSetMetatileBehavior(toFIXED(384), toFIXED(288), 0, 0);
+    scFieldMapGridSetMetatileHeight(toFIXED(288), toFIXED(384), 0, 0);
     fdMapGridSetMetatileHeight(toFIXED(336), toFIXED(384), 0, 0);
 }
 
@@ -421,7 +420,7 @@ void scAlhafranCaveSetUpJail(void)
     crate = &AlhafranCaveCrateSprite;
     fdFadeOverlayFillTiles(0);
     Call4((void (*)())fdEffectSpriteInitWithFadeOverlay, (Sint32)crate, 8, 15, OBJ_SIZE_16X16);
-    syFieldSetTickEvent(scAlhafranCaveDrawCrateSprite, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scAlhafranCaveDrawCrateSprite, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance == ALHAFRA_JAIL_FROM_ALHAFRA
         || MainRoutineStateWork.entrance == ENTRANCE_UNDER_CRATE)
     {
@@ -539,129 +538,129 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
         return;
     fdScriptSetFlag(FLAG_FAMILY_VISITED_BRIGGS);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetSpeed(ACTOR_CHAUCHA, 1);
     fdActorSetSpeed(ACTOR_EOLEO, 1);
     fdActorSetSpeed(ACTOR_PIRATE_ON_THE_BOAT, 1);
     fdActorSetSpeed(ACTOR_PIRATE_BLAMING_THE_PARTY, 1);
     fdActorSetSpeed(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, 1);
-    syFieldScriptSetMessageId((Sint32)MsgYouHereTo);
+    scFieldScriptSetMessageId((Sint32)MsgYouHereTo);
     // "You here to see Briggs?"
-    syFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
     fdActorWalkToAndWait(ACTOR_FELIX, 800, 288);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdCameraMoveTo(744, CAMERA_KEEP, 264, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Chaucha... It's good to see you."
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "And you, too, Eoleo."
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     scFieldActorJump(ACTOR_EOLEO, 6, 15);
     scFieldActorJump(ACTOR_EOLEO, 6, 23);
     // "Goo. Goo goo ga."
-    syFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     fdActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "How...is your cell? Is there anything I can do to make this easier..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_PIRATE_WHO_HATES_PRISON, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I'm fine, Chaucha. My only complaint is that the food here is terrible."
-    syFieldScriptShowMessageThenWait(ACTOR_PIRATE_WHO_HATES_PRISON, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_PIRATE_WHO_HATES_PRISON, 0, 10);
     fdActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "What!? Are they forcing you to eat this disgusting gruel?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     (void *)fdActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_SCOWL, 50);
     fdCameraMoveTo(744, CAMERA_KEEP, 312, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimation(ACTOR_EOLEO, ANIM_NOD);
     scFieldActorStartRepeatedMotion(ACTOR_GUARD, 3);
     fdActorSetAttachedEffect(ACTOR_GUARD, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
-    syScriptCameraFollowActor(ACTOR_GUARD, 1);
+    scFieldScriptWait(40);
+    scScriptCameraFollowActor(ACTOR_GUARD, 1);
     fdCameraWaitForArrival();
     fdActorSetSpeed(ACTOR_GUARD, 1.5);
     fdActorSetScript(ACTOR_GUARD, AlhafranCaveGuardStepsAsideScript);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_EOLEO, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_EOLEO, FACING_SOUTH_SOUTHEAST, 0);
     scFieldActorWaitForScriptEndById(ACTOR_GUARD);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_EAST, 0);
     fdCameraMoveTo(744, CAMERA_KEEP, 272, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_GUARD, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "Now, wait a second..."
-    syFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_GUARD, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "First of all, it's not disgusting. It's nutritious! And besides..."
-    syFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
     fdActorFaceDirection(ACTOR_GUARD, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_GUARD, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "You're IN JAIL! What did you expect, gourmet cuisine?"
-    syFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
     eoleo = fdActorGet(ACTOR_EOLEO);
     key   = fdActorGet(ACTOR_JAIL_KEY);
     fdScriptStartColorTransition(8, RGB(16, 16, 4));
     fdBattleEffectStartArcEffect();
     fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO), CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_ASCEND);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     effect               = fdEffectSpawnMoveHand(eoleo);
     pos[0]               = key->x.fixed;
     effect->watchedActor = (union FIELD_OBJECT *)key;
     pos[1]               = key->y.fixed + toFIXED(16);
     pos[2]               = key->z.fixed;
-    syFieldVectorAddPolarOffset(16, FACING_NORTH, pos);
+    scFieldVectorAddPolarOffset(16, FACING_NORTH, pos);
     scFieldActorSetMoveTargetFX(effect, pos[0], pos[1], pos[2]);
     fdEffectGrowHandAndWait(effect);
     fdActorSelectAnimation(effect, 4);
     key->update = scAlhafranCaveCycleKeyColors;
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_PIRATE_ON_THE_BOAT, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_WEST, 0);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_PIRATE_ON_THE_BOAT, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_PIRATE_BLAMING_THE_PARTY, ANIM_NOD);
     fdActorFaceDirection(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdCameraMoveTo(808, CAMERA_KEEP, 288, 1);
     fdCameraWaitForArrival();
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorShowEmote(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     fdCameraMoveTo(744, CAMERA_KEEP, 272, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, -16, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     (void *)fdActorShowEmote(
         ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scFieldActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
     fdActorSetAttachedEffect(ACTOR_BRIGGS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "Eoleo!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 20);
     fdActorShowEmote(ACTOR_EOLEO, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     key->update = 0;
     fdActorSetSpriteColorMode(key, 0);
@@ -670,7 +669,7 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
     fdStartPaletteTransition(8);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_WHO_HATES_PRISON, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_ON_THE_BOAT, FACING_SOUTH_SOUTHEAST, 0);
@@ -678,14 +677,14 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorFaceDirection(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_GUARD, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorStartRepeatedMotion(ACTOR_EOLEO, 3);
     fdActorSetAttachedEffect(ACTOR_EOLEO, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_EOLEO, FACING_NORTH, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_PIRATE_WHO_HATES_PRISON, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_ON_THE_BOAT, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHWEST, 0);
@@ -693,19 +692,19 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_GUARD, FACING_WEST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorShowEmote(ACTOR_EOLEO, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorSetAnimationAndWait(ACTOR_EOLEO, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_EOLEO, FACING_SOUTH_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdStartColorTransition(8, RGB(16, 16, 4));
     fdBattleEffectStartArcEffect();
     fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO), CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_ASCEND);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     // "Eoleo!"
-    syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
     fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_EOLEO), CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
@@ -716,19 +715,19 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorFaceDirection(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_GUARD, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     fdActorFaceDirection(ACTOR_EOLEO, FACING_NORTH_NORTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Hooo..."
-    syFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     (void *)fdActorShowEmote(ACTOR_EOLEO, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 50);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     fdActorRunRepeatedMotion(ACTOR_EOLEO, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Ahhh waaah..."
-    syFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     fdActorFaceDirection(ACTOR_PIRATE_WHO_HATES_PRISON, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_ON_THE_BOAT, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHWEST, 0);
@@ -736,95 +735,95 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_GUARD, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAttachedEffect(ACTOR_EOLEO, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     // "WAHHH!"
-    syFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 20);
+    scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 20);
     AlhafranCaveIdleEventTick = 0;
     sySetTickEvent(scAlhafranCaveIdleEvent, EVENT_PASS_TICK);
     fdActorShowEmote(ACTOR_GUARD, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "I don't know why he's crying! You're his mother! Can't you do..."
-    syFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorWalkByAndWait(ACTOR_CHAUCHA, 0, 8);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "There there, Eoleo... What's the matter?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_EOLEO, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAttachedEffect(ACTOR_EOLEO, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     // "Waa waa waa!"
-    syFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Did the mean old guard frighten you?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorFaceDirection(ACTOR_EOLEO, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_EOLEO, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Waa waa..."
-    syFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Don't let him bother you... He's just a big bully! Come on! Let's..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_EOLEO, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Waa waa..."
-    syFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_EAST_NORTHEAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     // "We'll be back again later. Will that be all right?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_GUARD, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Yeah, yeah. That's fine."
-    syFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "We'll come back soon, dear."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_CHAUCHA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_CHAUCHA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_EOLEO, FACING_EAST, 0);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimation(ACTOR_CHAUCHA, ANIM_NOD);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationAndWait(ACTOR_EOLEO, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scFieldActorWatchAndSetScript(ACTOR_GUARD, ACTOR_EOLEO);
     fdActorWalkBy(ACTOR_CHAUCHA, 0, -16);
     fdActorWalkByAndWait(ACTOR_EOLEO, 0, -16);
     fdActorWalkBy(ACTOR_CHAUCHA, 52, 0);
     fdActorWalkByAndWait(ACTOR_EOLEO, 52, 0);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     scFieldActorStartRepeatedMotion(ACTOR_CHAUCHA, 3);
     fdActorSetAttachedEffect(ACTOR_CHAUCHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_EOLEO);
     scFieldActorSetSpritePriority(ACTOR_CHAUCHA, 2);
     scFieldActorSetSpritePriority(ACTOR_EOLEO, 2);
     fdActorSetScript(ACTOR_CHAUCHA, AlhafranCaveVisitorsLeaveScript);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetScript(ACTOR_EOLEO, AlhafranCaveVisitorsLeaveScript);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkByAndWait(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, 16, 0);
     fdActorFaceDirection(ACTOR_PIRATE_GUARDING_EOLEOS_SECRET, FACING_SOUTH_SOUTHEAST, 0);
     fdActorWalkBy(ACTOR_PIRATE_ON_THE_BOAT, 0, 16);
     fdActorWalkByAndWait(ACTOR_PIRATE_BLAMING_THE_PARTY, 0, 16);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdActorFaceDirection(ACTOR_PIRATE_ON_THE_BOAT, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_PIRATE_BLAMING_THE_PARTY, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_SOUTH_SOUTHEAST, 0);
@@ -834,7 +833,7 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     fdActorSetPos(ACTOR_CHAUCHA, 0, 0);
     fdActorSetPos(ACTOR_EOLEO, 0, 0);
     fdActorSetMovementType(fdActorGet(ACTOR_GUARD), MOVEMENT_TYPE_TAKE_LEADER_LAYER);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdScriptEnd();
 }
 
@@ -850,11 +849,9 @@ void scAlhafranCaveCycleKeyColors(void)
     fdActorCycleSpriteColors();
 }
 
-#include "shared/pillar_place.h"
-
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
+#include "shared/pillar_place.c"
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
 
 // clang-format off
 // The puddle Frost freezes into a pillar, and the flag set while it stands.

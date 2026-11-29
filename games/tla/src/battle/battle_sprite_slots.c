@@ -1,8 +1,6 @@
 // Battle sprites: every unit's sprite placed, enemy sprite slots and the party's weapon sprites.
 // Part of battle.c.
 
-#include "field/stubs.h"
-
 // Readies every unit's sprites, destroying those of units no longer in the battle, and sets each
 // unit's pose again.
 void btObjectPut(void)
@@ -64,7 +62,7 @@ Sint32 btEnemySpriteLoadIntoSlots(Sint32 unitId)
 {
     Sint32        spritePart;
     BATTLE_STATE *battle          = RamHeapSlots->battleState;
-    UNIT         *unit            = syUnitGet(unitId);
+    UNIT         *unit            = gmUnitGet(unitId);
     Sint32        needsSingleSlot = btSpriteIsSmall(unit->enemyId);
     Sint32        result;
     Sint32        sprite;
@@ -169,7 +167,7 @@ Sint32 btUnitGetWeaponKind(Sint32 itemId)
 // by the weapon's kind, or 0 with no weapon.
 Sint32 btUnitGetWeaponSprite(Sint32 owner)
 {
-    UNIT  *unit   = syUnitGet(owner);
+    UNIT  *unit   = gmUnitGet(owner);
     Sint32 slot   = gmInventoryFindEquippedStub(owner, EQUIP_WEAPON);
     Sint32 result = 0;
 

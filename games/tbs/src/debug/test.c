@@ -38,10 +38,13 @@ typedef enum MENU_TEST_ACTOR_ID
 {
     // Kraden: the picker a full party drops an item with.
     ACTOR_KRADEN = ACTOR_FIRST_PLACED,
-    ACTOR_DORA,    // gives the party Djinn: "You got a Djinni!"
-    ACTOR_SATUROS, // hurts the party: "The body is being torn apart."
-    ACTOR_MENARDI, // gives the party treasure: "You got treasure!"
-                   // Vale's armor merchant: the debug shop.
+    // Gives the party Djinn: "You got a Djinni!"
+    ACTOR_DORA,
+    // Hurts the party: "The body is being torn apart."
+    ACTOR_SATUROS,
+    // Gives the party treasure: "You got treasure!"
+    ACTOR_MENARDI,
+    // Vale's armor merchant: the debug shop.
     ACTOR_ARMOR_MERCHANT,
     // Dora again: the sanctum in Japanese, English and German, a Nut in French, and in Spanish and
     // Italian "That IS dangerous!"
@@ -575,10 +578,10 @@ static void dbMenuTestDamageAndAfflictParty(void)
 
     // "The body is being torn apart."
     mnFieldMessageShow(MsgDebugBodyTornApart, FIELD_MESSAGE_ZOOM);
-    syFieldUnitAddHp(ISAAC, -100);
-    syFieldUnitAddHp(GARET, -100);
-    syFieldUnitAddHp(IVAN, -33);
-    syFieldUnitAddHp(MIA, -100);
+    scFieldUnitAddHp(ISAAC, -100);
+    scFieldUnitAddHp(GARET, -100);
+    scFieldUnitAddHp(IVAN, -33);
+    scFieldUnitAddHp(MIA, -100);
     gmUnitAddPp(ISAAC, -50);
     gmUnitAddPp(GARET, -40);
     gmUnitAddPp(IVAN, -35);

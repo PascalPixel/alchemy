@@ -1,12 +1,9 @@
 // The 3D transform, its stack, the look-at matrix and the projection. Part of system.c.
 
-// A point in view space, and where syConvert3Dto2D puts it on the screen.
-typedef struct PROJECTED_POINT
-{
-    Sint32 x;
-    Sint32 y;
-    Sint32 z;
-} PROJECTED_POINT;
+// The dot product of (ax, ay, az) and (bx, by, bz), in 16.16 (RelocatedInnerProduct, run from a
+// copy on the stack).
+typedef Sint32 (*DOT_PRODUCT_ROUTINE)(
+    Sint32 ax, Sint32 bx, Sint32 ay, Sint32 by, Sint32 az, Sint32 bz);
 
 #define MATRIX_DMA             (DMA_COPY_WORDS(MATRIX_WORDS)) // one matrix
 
@@ -102,12 +99,12 @@ void syMatrixRotate(Sint32 *angles)
     sinZ = sySin(angles[2]);
     cosZ = COS(angles[2]);
     SET_VECTOR(matrix, syMulFX(cosY, cosZ), syMulFX(cosY, sinZ), -sinY);
-    matrix[3]                    = syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ);
-    matrix[4]                    = syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ);
-    matrix[5]                    = syMulFX(sinX, cosY);
-    matrix[6]                    = syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ);
-    matrix[7]                    = syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ);
-    matrix[8]                    = syMulFX(cosX, cosY);
+    matrix[M10]                  = syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ);
+    matrix[M11]                  = syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ);
+    matrix[M12]                  = syMulFX(sinX, cosY);
+    matrix[M20]                  = syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ);
+    matrix[M21]                  = syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ);
+    matrix[M22]                  = syMulFX(cosX, cosY);
     matrix[MATRIX_TRANSLATION_X] = 0;
     matrix[MATRIX_TRANSLATION_Y] = 0;
     matrix[MATRIX_TRANSLATION_Z] = 0;
@@ -129,12 +126,12 @@ void syRotX(ANGLE angle)
     FIXED  cosine;
 
     syMatrixStoreUnit(matrix);
-    cosine    = COS(angle);
-    matrix[4] = cosine;
-    matrix[8] = cosine;
-    sine      = sySin(angle);
-    matrix[5] = sine;
-    matrix[7] = -sine;
+    cosine      = COS(angle);
+    matrix[M11] = cosine;
+    matrix[M22] = cosine;
+    sine        = sySin(angle);
+    matrix[M12] = sine;
+    matrix[M21] = -sine;
     syMultiMatrix(matrix);
 }
 
@@ -146,12 +143,12 @@ void syRotY(ANGLE angle)
     FIXED  cosine;
 
     syMatrixStoreUnit(matrix);
-    cosine    = COS(angle);
-    matrix[0] = cosine;
-    matrix[8] = cosine;
-    sine      = sySin(angle);
-    matrix[2] = -sine;
-    matrix[6] = sine;
+    cosine      = COS(angle);
+    matrix[M00] = cosine;
+    matrix[M22] = cosine;
+    sine        = sySin(angle);
+    matrix[M02] = -sine;
+    matrix[M20] = sine;
     syMultiMatrix(matrix);
 }
 
@@ -163,12 +160,12 @@ void syMatrixSetRotateY(ANGLE angle)
     FIXED  cosine;
 
     syMatrixStoreUnit(matrix);
-    cosine    = COS(angle);
-    matrix[0] = cosine;
-    matrix[8] = cosine;
-    sine      = sySin(angle);
-    matrix[2] = -sine;
-    matrix[6] = sine;
+    cosine      = COS(angle);
+    matrix[M00] = cosine;
+    matrix[M22] = cosine;
+    sine        = sySin(angle);
+    matrix[M02] = -sine;
+    matrix[M20] = sine;
 }
 
 // Rotates CurrentMatrix about the Z axis by `angle`.
@@ -179,12 +176,12 @@ void syRotZ(ANGLE angle)
     FIXED  cosine;
 
     syMatrixStoreUnit(matrix);
-    cosine    = COS(angle);
-    matrix[0] = cosine;
-    matrix[4] = cosine;
-    sine      = sySin(angle);
-    matrix[1] = sine;
-    matrix[3] = -sine;
+    cosine      = COS(angle);
+    matrix[M00] = cosine;
+    matrix[M11] = cosine;
+    sine        = sySin(angle);
+    matrix[M01] = sine;
+    matrix[M10] = -sine;
     syMultiMatrix(matrix);
 }
 
@@ -226,9 +223,9 @@ void syMatrixScaleVector(const VECTOR scale)
     MATRIX matrix;
 
     syMatrixStoreUnit(matrix);
-    matrix[0] = scale[0];
-    matrix[4] = scale[1];
-    matrix[8] = scale[2];
+    matrix[M00] = scale[0];
+    matrix[M11] = scale[1];
+    matrix[M22] = scale[2];
     syMultiMatrix(matrix);
 }
 
@@ -238,9 +235,9 @@ void syScale(FIXED x, FIXED y, FIXED z)
     MATRIX matrix;
 
     syMatrixStoreUnit(matrix);
-    matrix[0] = x;
-    matrix[4] = y;
-    matrix[8] = z;
+    matrix[M00] = x;
+    matrix[M11] = y;
+    matrix[M22] = z;
     syMultiMatrix(matrix);
 }
 
@@ -250,9 +247,9 @@ void syMatrixScaleUniform(FIXED scale)
     MATRIX matrix;
 
     syMatrixStoreUnit(matrix);
-    matrix[0] = scale;
-    matrix[4] = scale;
-    matrix[8] = scale;
+    matrix[M00] = scale;
+    matrix[M11] = scale;
+    matrix[M22] = scale;
     syMultiMatrix(matrix);
 }
 
@@ -275,12 +272,12 @@ void syMatrixRotateTranslate(Sint32 *angles, POINT pos)
     sinZ = sySin(angles[2]);
     cosZ = COS(angles[2]);
     SET_VECTOR(matrix, syMulFX(cosY, cosZ), syMulFX(cosY, sinZ), -sinY);
-    matrix[3]                    = syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ);
-    matrix[4]                    = syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ);
-    matrix[5]                    = syMulFX(sinX, cosY);
-    matrix[6]                    = syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ);
-    matrix[7]                    = syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ);
-    matrix[8]                    = syMulFX(cosX, cosY);
+    matrix[M10]                  = syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ);
+    matrix[M11]                  = syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ);
+    matrix[M12]                  = syMulFX(sinX, cosY);
+    matrix[M20]                  = syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ);
+    matrix[M21]                  = syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ);
+    matrix[M22]                  = syMulFX(cosX, cosY);
     matrix[MATRIX_TRANSLATION_X] = pos[0];
     matrix[MATRIX_TRANSLATION_Y] = pos[1];
     matrix[MATRIX_TRANSLATION_Z] = pos[2];
@@ -308,14 +305,14 @@ void syMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale)
                syMulFX(axisScale, syMulFX(cosY, cosZ)),
                syMulFX(axisScale, syMulFX(cosY, sinZ)),
                syMulFX(axisScale, -sinY));
-    axisScale = scale[1];
-    matrix[3] = syMulFX(axisScale, syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ));
-    matrix[4] = syMulFX(axisScale, syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ));
-    matrix[5] = syMulFX(axisScale, syMulFX(sinX, cosY));
-    axisScale = scale[2];
-    matrix[6] = syMulFX(axisScale, syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ));
-    matrix[7] = syMulFX(axisScale, syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ));
-    matrix[8] = syMulFX(axisScale, syMulFX(cosX, cosY));
+    axisScale   = scale[1];
+    matrix[M10] = syMulFX(axisScale, syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ));
+    matrix[M11] = syMulFX(axisScale, syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ));
+    matrix[M12] = syMulFX(axisScale, syMulFX(sinX, cosY));
+    axisScale   = scale[2];
+    matrix[M20] = syMulFX(axisScale, syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ));
+    matrix[M21] = syMulFX(axisScale, syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ));
+    matrix[M22] = syMulFX(axisScale, syMulFX(cosX, cosY));
     matrix[MATRIX_TRANSLATION_X] = pos[0];
     matrix[MATRIX_TRANSLATION_Y] = pos[1];
     matrix[MATRIX_TRANSLATION_Z] = pos[2];
@@ -333,7 +330,6 @@ void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
     Uint32 code[8];
     Sint32 dx, dy, dz;
     Sint32 ux;
-    Sint32 uy;
     Sint32 ex;
     Sint32 ey;
     Sint32 uz;
@@ -377,8 +373,6 @@ void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
         scale = divide(dividend, sySquartFX(levelSquared)) << 1;
     } while (0);
     ux                        = mul(dz, scale);
-    // FAKEMATCH(temporary): u's level Y component, 0, set here; as 0.
-    uy                        = 0;
     uz                        = mul(uz, scale);
 
     // Up axis v is the cross product of d and u.
@@ -395,9 +389,9 @@ void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
     ey                        = eye[1];
     ez                        = eye[2];
     out[0]                    = ux;
-    out[3]                    = uy;
+    out[3]                    = 0;
     out[6]                    = uz;
-    out[MATRIX_TRANSLATION_X] = -dot(ex, ux, ez, uz, uy, uy);
+    out[MATRIX_TRANSLATION_X] = -dot(ex, ux, ez, uz, 0, 0);
     out[1]                    = vx;
     out[4]                    = vy;
     out[7]                    = vz;

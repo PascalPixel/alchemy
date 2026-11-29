@@ -1,10 +1,13 @@
 // Spire. Part of battle_effect.c.
 
-#define SPIRE_ROCK_WIDTH            34 // the boulder picture, the first in the sprite sheet
-#define SPIRE_ROCK_HEIGHT           62 // the boulder picture's height
+// The boulder picture's width, the first in the sprite sheet.
+#define SPIRE_ROCK_WIDTH            34
+// The boulder picture's height.
+#define SPIRE_ROCK_HEIGHT           62
 // The shard pictures in the sprite sheet, after the boulder.
 #define SPIRE_SHARD_PICTURES        (SPIRE_ROCK_WIDTH * SPIRE_ROCK_HEIGHT)
-#define SPIRE_SHARDS                21 // shards per rock
+// Shards per rock.
+#define SPIRE_SHARDS                21
 // The shard shapes, each drawn in SPIRE_SHARD_TUMBLE_PICTURES as it tumbles.
 #define SPIRE_SHARD_SHAPES          5
 #define SPIRE_SHARD_TUMBLE_PICTURES 3

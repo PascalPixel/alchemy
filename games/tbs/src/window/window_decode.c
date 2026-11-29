@@ -48,26 +48,35 @@ typedef struct ARTICLE_TABLE
 // into decoded text.
 enum
 {
-    MESSAGE_END                    = 0, // kept as TEXT_END: the window stays open
-    MESSAGE_PAGE_BREAK             = 1, // kept as TEXT_PAGE
-    // kept as TEXT_WAIT_KEY: a button closes the window
+    // Kept as TEXT_END: the window stays open.
+    MESSAGE_END                    = 0,
+    // Kept as TEXT_PAGE.
+    MESSAGE_PAGE_BREAK             = 1,
+    // Kept as TEXT_WAIT_KEY: a button closes the window.
     MESSAGE_END_WAIT               = 2,
-    MESSAGE_LINE_BREAK             = 3, // kept as TEXT_NEWLINE
-    MESSAGE_TEXT_COLOR             = 8, // kept with its operand as TEXT_COLOR
+    // Kept as TEXT_NEWLINE.
+    MESSAGE_LINE_BREAK             = 3,
+    // Kept with its operand as TEXT_COLOR.
+    MESSAGE_TEXT_COLOR             = 8,
     // Kept with its operand as TEXT_STYLE: the style of sprite text, 1 outlined
     // (mnTextDrawGlyphPair), 2 to 5 a motion (mnGlyphDraw).
     MESSAGE_TEXT_EFFECT            = 9,
-    MESSAGE_LINE_SPACING           = 10, // kept with its operand as TEXT_LINE_SPACING
-    MESSAGE_UNUSED_11              = 11, // kept with its operand as TEXT_UNUSED_11
-    MESSAGE_UNUSED_12              = 12, // kept with its operand as TEXT_UNUSED_12
+    // Kept with its operand as TEXT_LINE_SPACING.
+    MESSAGE_LINE_SPACING           = 10,
+    // Kept with its operand as TEXT_UNUSED_11.
+    MESSAGE_UNUSED_11              = 11,
+    // Kept with its operand as TEXT_UNUSED_12.
+    MESSAGE_UNUSED_12              = 12,
     // German: a counted noun; Italian: a gender ending; Spanish and French: the plural suffix
     MESSAGE_LOCALIZED_WORD         = 13,
-    MESSAGE_UNUSED_14              = 14, // kept with its two operands as TEXT_UNUSED_14
+    // Kept with its two operands as TEXT_UNUSED_14.
+    MESSAGE_UNUSED_14              = 14,
     // Kept with its operand as TEXT_WINDOW_ANIMATION: the window animation to run.
     MESSAGE_WINDOW_EFFECT          = 15,
     // The name of the unit MainRoutineStateWork.leaderActorId names.
     MESSAGE_PROTAGONIST_NAME       = 16,
-    MESSAGE_ACTOR_NAME             = 17, // the name of the unit its operand names
+    // The name of the unit its operand names.
+    MESSAGE_ACTOR_NAME             = 17,
     // The argument codes write out the next message argument of their kind (MESSAGE_ARGUMENT_).
     MESSAGE_ARGUMENT_ACTOR_NAME    = 18,
     MESSAGE_ARGUMENT_CLASS_NAME    = 19,
@@ -100,8 +109,10 @@ enum
 // form one above): with or without its article, and singular or plural.
 typedef enum ARTICLE_FORM
 {
-    ARTICLE_FORM_BARE        = 0, // the name alone
-    ARTICLE_FORM_ARTICLE     = 1, // the name after its article ("a Herb")
+    // The name alone.
+    ARTICLE_FORM_BARE        = 0,
+    // The name after its article ("a Herb").
+    ARTICLE_FORM_ARTICLE     = 1,
     // English: the name with its plural ending ("Herbs"); the other European languages: the plural
     // name after its article.
     ARTICLE_FORM_PLURAL      = 2,
@@ -486,11 +497,12 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
             else
             {
                 // Halting speech pauses before each code.
-                if (state->haltingSpeech != 0
 #    if LANGUAGE == LANGUAGE_ENGLISH
-                    && lineStart == 0 && code != TEXT_MARK_VOICED && code != TEXT_MARK_SEMIVOICED
+                if (state->haltingSpeech != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
+                    && code != TEXT_MARK_SEMIVOICED)
+#    else
+                if (state->haltingSpeech != 0)
 #    endif
-                )
                 {
                     TEXT_APPEND(entry, writePos, ENTRY_NARROW_GAP);
                 }
@@ -531,21 +543,21 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
 #    if LANGUAGE == LANGUAGE_ENGLISH
                     lineStart = 0;
 #    else
-                    if (code != ' '
 #        if LANGUAGE == LANGUAGE_SPANISH
-                        && code != TEXT_INVERTED_EXCLAMATION_MARK
-                        && code != TEXT_INVERTED_QUESTION_MARK
+                    if (code != ' ' && code != TEXT_INVERTED_EXCLAMATION_MARK
+                        && code != TEXT_INVERTED_QUESTION_MARK)
+#        else
+                    if (code != ' ')
 #        endif
-                    )
                     {
                         lastLetter = LAST_LETTER_OTHER;
                         if (code == '.' || code == '!' || code == '?')
                             lastLetter = LAST_LETTER_SENTENCE_END;
-                        if (code == 's' || code == 'S'
 #        if LANGUAGE == LANGUAGE_GERMAN
-                            || code == 'z' || code == 'Z'
+                        if (code == 's' || code == 'S' || code == 'z' || code == 'Z')
+#        else
+                        if (code == 's' || code == 'S')
 #        endif
-                        )
                             lastLetter = LAST_LETTER_S;
                     }
 #    endif

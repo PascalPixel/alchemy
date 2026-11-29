@@ -19,19 +19,17 @@
 // The HEAP_SLOT_MIND_READ heap slot (MindReadStateWork), 664 bytes.
 typedef struct MIND_READ_STATE
 {
-    // Each scanline's BG0 horizontal scroll in pixels, two pages written in turn; 160 of each
-    // page's 162 are used.
-    Uint16 lines[2][162];
-    Uint16 phase;    // the wave's phase, 4 more a tick
-    Uint8  page;     // the page shown (the HBlank DMA's); the other is written
-    Sint8  red;      // the hue as a colour (red, green, blue, 4 to 11 each)
+    Uint16 lines[2][162]; // scanline BG0 x-scroll (pixels), 2 pages written in turn; 160/162 used
+    Uint16 phase;         // the wave's phase, 4 more a tick
+    Uint8  page;          // the page shown (the HBlank DMA's); the other is written
+    Sint8  red;           // the hue as a colour (red, green, blue, 4 to 11 each)
     Sint8  green;
     Sint8  blue;
-    Uint16 hue;      // hue, 0 to 359 degrees
-    Uint16 srcId;    // the caster's actor id
-    Uint16 targetId; // the target's actor id
-    Uint8  delay;    // ticks before it starts
-    Uint8  count;    // particle spawn cycle (0 to 60)
+    Uint16 hue;           // hue, 0 to 359 degrees
+    Uint16 srcId;         // the caster's actor id
+    Uint16 targetId;      // the target's actor id
+    Uint8  delay;         // ticks before it starts
+    Uint8  count;         // particle spawn cycle (0 to 60)
 } MIND_READ_STATE;
 
 // Starts the wave effect of casterId on targetId (actor ids): fades the palettes toward a hue that

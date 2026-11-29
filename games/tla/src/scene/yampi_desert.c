@@ -1,5 +1,5 @@
 // The Yampi Desert, between southern Osenia and Alhafra: twelve rooms on one overlay
-// (SceneIdYampiDesertGuardianRingChest to SceneIdYampiDesertBlowMaceChest). In the first room Pound
+// (SceneIdYampiDesertEntrance to SceneIdYampiDesertCavern). In the first room Pound
 // sinks the wooden stake before the Guardian Ring's chest. In the second, travelers from Madra
 // chasing Briggs rest by the spring, beside a sand puddle that hides a ladder. In Blitz's room the
 // stakes are Pounded into the sand or walked across on their tops, to the Antidote's chest and up
@@ -26,13 +26,12 @@
 #include "game/system_call.h"
 #include "text/msg_ids.h"
 
-#include "../field/actor_set_sprite_priority.c"
-
+#include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // Set as Pound on a stake of the Psynergy Stone's room stirs the King Scorpion out of the sand, and
 // it flees into the King Scorpion's room.
@@ -57,16 +56,16 @@
 #define FLAG_YAMPI_DESERT_ON_STAKE_TOPS          FLAG_SCENE_TEMP_0B
 // Set while the unseen blocks by the sand's flow are shown.
 #define FLAG_YAMPI_DESERT_BLOCKS_SHOWN           FLAG_SCENE_TEMP_0D
-// Set once Lash has tied the Trainer's Whip chest's room's rope.
+// Set once Lash has tied the sand slides' rope.
 #define FLAG_YAMPI_DESERT_ROPE_TIED              FLAG_SCENE_TEMP_0C
 // Set once Scoop has dug up the 315 coins in the room north of the spring.
 #define FLAG_YAMPI_DESERT_COINS_PUDDLE_DUG_UP    FLAG_AREA_TEMP_02
 
-extern Uint16 YampiDesertGuardianRingChestStakes[];
+extern Uint16 YampiDesertEntranceStakes[];
 extern Uint16 YampiDesertBlitzStakes[];
 extern Uint16 YampiDesertPsynergyStoneStakes[];
 extern Uint16 YampiDesertKingScorpionStakes[];
-extern Uint16 YampiDesertBlowMaceChestStakes[];
+extern Uint16 YampiDesertCavernStakes[];
 extern Sint32 YampiDesertRaisedCue;
 
 // The cues the scene raises through YampiDesertRaisedCue while the King Scorpion is chased through
@@ -131,8 +130,7 @@ typedef enum YAMPI_DESERT_METATILE
     METATILE_BEFORE_TRAP          = 10,
     // The King Scorpion's pit: the sand between its four rocks.
     METATILE_BETWEEN_FOUR_ROCKS   = 10,
-    // The Trainer's Whip's chest's room: the inner and outer corner of the flowing sand by the
-    // invisible blocks.
+    // The sand slides: the inner and outer corner of the flowing sand by the invisible blocks.
     METATILE_FLOW_CORNER_INSIDE   = 7,
     METATILE_FLOW_CORNER_OUTSIDE  = 8
 } YAMPI_DESERT_METATILE;
@@ -147,7 +145,7 @@ void               scYampiDesertCheckUpperLevel(void);
 void               scYampiDesertOpenScoopHole(void);
 void               scActorHide(Sint32 id);
 void               scYampiDesertRestoreBlocks(void);
-void               scYampiDesertSetUpBlowMaceChestBlocks(void);
+void               scYampiDesertSetUpCavernBlocks(void);
 void               scYampiDesertClimbDownLadder(ACTOR *actor, Sint32 x, Sint32 z, Sint32 exit);
 void               scYampiDesertLayerStakesWithLeader(void);
 void               scYampiDesertPlaceStakes(const void *script);
@@ -155,7 +153,7 @@ void               fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 void               scYampiDesertElderRefusesToQuit(void);
 void               scYampiDesertBlockPoundedStakes(Uint16 *list);
 void               scYampiDesertOpenStakeMetatiles(Uint16 *list);
-void               syFieldScriptWait(Sint32 ticks);
+void               scFieldScriptWait(Sint32 ticks);
 ACTOR             *scYampiDesertCreateScoopGem(void);
 extern ACTOR      *YampiDesertSandRipple;
 void               scYampiDesertClearRaisedCue(void);
@@ -184,9 +182,9 @@ static inline void scYampiDesertDigUpTreasure(Sint32 mode, Sint32 actorId, Sint3
     fdActorReturnHome(mode, actorId, flag);
 }
 
-// The stakes Pound sinks, the first rows of the rooms that have them (the Guardian Ring chest's,
-// Blitz's, the Psynergy Stone's, the King Scorpion's and the Blow Mace chest's): stake n is the
-// placed actor STAKE(n), and FLAG_YAMPI_DESERT_STAKE_POUNDED(n) is set once Pound has sunk it.
+// The stakes Pound sinks, the first rows of the rooms that have them (the entrance, Blitz's, the
+// Psynergy Stone's, the King Scorpion's and the cavern): stake n is the placed actor STAKE(n), and
+// FLAG_YAMPI_DESERT_STAKE_POUNDED(n) is set once Pound has sunk it.
 #define STAKE(n)                           (ACTOR_FIRST_PLACED + (n))
 #define FLAG_YAMPI_DESERT_STAKE_POUNDED(n) (FLAG_SCENE_TEMP_00 + (n))
 // A row of a room's stake list, as fdPoundSinkTarget and fdActorSetMetatileOpen read it: the stake,
@@ -232,8 +230,8 @@ typedef enum YAMPI_DESERT_SCORPION_ACTOR_ID
     ACTOR_KING_SCORPION_ROOM_BOULDER
 } YAMPI_DESERT_SCORPION_ACTOR_ID;
 
-// The Trainer's Whip chest's room's actors (SceneIdYampiDesertTrainersWhipChest).
-typedef enum YAMPI_DESERT_TRAINERS_WHIP_CHEST_ACTOR_ID
+// The sand slides' actors (SceneIdYampiDesertSandSlides).
+typedef enum YAMPI_DESERT_SAND_SLIDES_ACTOR_ID
 {
     // The posts of the rope Lash ties.
     ACTOR_ROPE_POST = ACTOR_FIRST_PLACED,
@@ -241,9 +239,9 @@ typedef enum YAMPI_DESERT_TRAINERS_WHIP_CHEST_ACTOR_ID
     ACTOR_SIGN,
     // Two unseen blocks by the sand's flow, shown and hidden by the step cues beside it
     // (scYampiDesertSetBlocksShown).
-    ACTOR_WHIP_CHEST_ROOM_FIRST_BLOCK,
-    ACTOR_WHIP_CHEST_ROOM_SECOND_BLOCK
-} YAMPI_DESERT_TRAINERS_WHIP_CHEST_ACTOR_ID;
+    ACTOR_SAND_SLIDES_FIRST_BLOCK,
+    ACTOR_SAND_SLIDES_SECOND_BLOCK
+} YAMPI_DESERT_SAND_SLIDES_ACTOR_ID;
 
 // The scorpion pit's actors (SceneIdYampiDesertScorpionPit), where the King Scorpion is fought.
 typedef enum YAMPI_DESERT_SCORPION_PIT_ACTOR_ID
@@ -254,20 +252,20 @@ typedef enum YAMPI_DESERT_SCORPION_PIT_ACTOR_ID
     ACTOR_GEYSER
 } YAMPI_DESERT_SCORPION_PIT_ACTOR_ID;
 
-// The room's hidden item: the Lucky Medal's chest in the Trainer's Whip's chest's room, the
-// Psynergy Stone of the room after it, and the 315 coins under the sand puddle north of the spring.
+// The room's hidden item: the Lucky Medal's chest in the sand slides, the Psynergy Stone of the
+// south exit, and the 315 coins under the sand puddle north of the spring.
 enum
 {
     ACTOR_HIDDEN_TREASURE = FIELD_TREASURE_ACTOR
 };
 
-// The Blow Mace chest's room's actors after its stake (SceneIdYampiDesertBlowMaceChest): seven
-// unseen blocks by the sand's flow, hidden as the room is set up.
-typedef enum YAMPI_DESERT_BLOW_MACE_CHEST_ACTOR_ID
+// The cavern's actors after its stake (SceneIdYampiDesertCavern): seven unseen blocks by the
+// sand's flow, hidden as the room is set up.
+typedef enum YAMPI_DESERT_CAVERN_ACTOR_ID
 {
-    ACTOR_BLOW_MACE_CHEST_ROOM_FIRST_BLOCK = STAKE(1),
-    ACTOR_BLOW_MACE_CHEST_ROOM_LAST_BLOCK  = ACTOR_BLOW_MACE_CHEST_ROOM_FIRST_BLOCK + 6
-} YAMPI_DESERT_BLOW_MACE_CHEST_ACTOR_ID;
+    ACTOR_CAVERN_FIRST_BLOCK = STAKE(1),
+    ACTOR_CAVERN_LAST_BLOCK  = ACTOR_CAVERN_FIRST_BLOCK + 6
+} YAMPI_DESERT_CAVERN_ACTOR_ID;
 
 void scYampiDesertRippleFollowsScorpion(void);
 
@@ -282,19 +280,19 @@ void                  scYampiDesertScorpionUsesScoop(void);
 // The centre of a metatile's column or row, in pixels.
 Sint32                scYampiDesertMetatileCenter(Sint32 metatile) __attribute__((const));
 extern Uint32         YampiDesertFlowDust[];
-void                  scYampiDesertSetUpGuardianRingChest(void);
+void                  scYampiDesertSetUpEntrance(void);
 void                  scYampiDesertSetUpSpring(void);
 void                  scYampiDesertSetUpBlitz(void);
 void                  scYampiDesertSetUpPsynergyStone(void);
 void                  scYampiDesertSetUpKingScorpion(void);
 
-void                  scYampiDesertSetUpCoinsPuddle(void);
+void                  scYampiDesertSetUpPuddles(void);
 
-void                  scYampiDesertSetUpTrainersWhipChest(void);
-void                  scYampiDesertSetUpHiddenPsynergyStone(void);
+void                  scYampiDesertSetUpSandSlides(void);
+void                  scYampiDesertSetUpSouthExit(void);
 void                  scYampiDesertSetUpScorpionPit(void);
 void                  scYampiDesertSetUpSpringCave(void);
-void                  scYampiDesertSetUpBlowMaceChest(void);
+void                  scYampiDesertSetUpCavern(void);
 
 void                  scYampiDesertDropScoopGem(void);
 
@@ -370,15 +368,15 @@ const Uint32 *scGetExits(void)
 }
 
 extern ACTOR_PLACE YampiDesertPlacements[];
-extern ACTOR_PLACE YampiDesertGuardianRingChestActorPlacements[];
+extern ACTOR_PLACE YampiDesertEntranceActorPlacements[];
 extern ACTOR_PLACE YampiDesertSpringActorPlacements[];
 extern ACTOR_PLACE YampiDesertSpringActorPlacementsAfterMeeting[];
 extern ACTOR_PLACE YampiDesertBlitzActorPlacements[];
 extern ACTOR_PLACE YampiDesertPsynergyStoneActorPlacements[];
 extern ACTOR_PLACE YampiDesertKingScorpionActorPlacements[];
-extern ACTOR_PLACE YampiDesertTrainersWhipChestActorPlacements[];
+extern ACTOR_PLACE YampiDesertSandSlidesActorPlacements[];
 extern ACTOR_PLACE YampiDesertScorpionPitActorPlacements[];
-extern ACTOR_PLACE YampiDesertBlowMaceChestActorPlacements[];
+extern ACTOR_PLACE YampiDesertCavernActorPlacements[];
 
 // The current room's actors; in the spring's room, the travelers stand about the spring once the
 // party has seen them.
@@ -386,8 +384,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_YAMPI_DESERT_GUARDIAN_RING_CHEST)
-        return YampiDesertGuardianRingChestActorPlacements;
+    if (scene == SCENE_YAMPI_DESERT_ENTRANCE)
+        return YampiDesertEntranceActorPlacements;
     if (scene == SCENE_YAMPI_DESERT_SPRING)
     {
         if (syGameFlagGet(FLAG_YAMPI_DESERT_TRAVELERS_MET))
@@ -400,12 +398,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         return YampiDesertPsynergyStoneActorPlacements;
     if (scene == SCENE_YAMPI_DESERT_KING_SCORPION)
         return YampiDesertKingScorpionActorPlacements;
-    if (scene == SCENE_YAMPI_DESERT_TRAINERS_WHIP_CHEST)
-        return YampiDesertTrainersWhipChestActorPlacements;
+    if (scene == SCENE_YAMPI_DESERT_SAND_SLIDES)
+        return YampiDesertSandSlidesActorPlacements;
     if (scene == SCENE_YAMPI_DESERT_SCORPION_PIT)
         return YampiDesertScorpionPitActorPlacements;
-    if (scene == SCENE_YAMPI_DESERT_BLOW_MACE_CHEST)
-        return YampiDesertBlowMaceChestActorPlacements;
+    if (scene == SCENE_YAMPI_DESERT_CAVERN)
+        return YampiDesertCavernActorPlacements;
     return YampiDesertPlacements;
 }
 
@@ -417,26 +415,26 @@ void scYampiDesertDigUpCoins(Sint32 mode)
 }
 
 extern CUE YampiDesertCues[];
-extern CUE YampiDesertGuardianRingChestCues[];
+extern CUE YampiDesertEntranceCues[];
 extern CUE YampiDesertSpringCues[];
 extern CUE YampiDesertBlitzCues[];
 extern CUE YampiDesertPsynergyStoneCues[];
 extern CUE YampiDesertKingScorpionCues[];
-extern CUE YampiDesertCoinsPuddleCues[];
+extern CUE YampiDesertPuddlesCues[];
 extern CUE YampiDesertSandPassCues[];
-extern CUE YampiDesertTrainersWhipChestCues[];
-extern CUE YampiDesertHiddenPsynergyStoneCues[];
+extern CUE YampiDesertSandSlidesCues[];
+extern CUE YampiDesertSouthExitCues[];
 extern CUE YampiDesertScorpionPitCues[];
 extern CUE YampiDesertSpringCaveCues[];
-extern CUE YampiDesertBlowMaceChestCues[];
+extern CUE YampiDesertCavernCues[];
 
 // The current room's cues.
 const CUE *scGetCues(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_YAMPI_DESERT_GUARDIAN_RING_CHEST)
-        return YampiDesertGuardianRingChestCues;
+    if (scene == SCENE_YAMPI_DESERT_ENTRANCE)
+        return YampiDesertEntranceCues;
     if (scene == SCENE_YAMPI_DESERT_SPRING)
         return YampiDesertSpringCues;
     if (scene == SCENE_YAMPI_DESERT_BLITZ)
@@ -445,20 +443,20 @@ const CUE *scGetCues(void)
         return YampiDesertPsynergyStoneCues;
     if (scene == SCENE_YAMPI_DESERT_KING_SCORPION)
         return YampiDesertKingScorpionCues;
-    if (scene == SCENE_YAMPI_DESERT_COINS_PUDDLE)
-        return YampiDesertCoinsPuddleCues;
+    if (scene == SCENE_YAMPI_DESERT_PUDDLES)
+        return YampiDesertPuddlesCues;
     if (scene == SCENE_YAMPI_DESERT_SAND_PASS)
         return YampiDesertSandPassCues;
-    if (scene == SCENE_YAMPI_DESERT_TRAINERS_WHIP_CHEST)
-        return YampiDesertTrainersWhipChestCues;
-    if (scene == SCENE_YAMPI_DESERT_HIDDEN_PSYNERGY_STONE)
-        return YampiDesertHiddenPsynergyStoneCues;
+    if (scene == SCENE_YAMPI_DESERT_SAND_SLIDES)
+        return YampiDesertSandSlidesCues;
+    if (scene == SCENE_YAMPI_DESERT_SOUTH_EXIT)
+        return YampiDesertSouthExitCues;
     if (scene == SCENE_YAMPI_DESERT_SCORPION_PIT)
         return YampiDesertScorpionPitCues;
     if (scene == SCENE_YAMPI_DESERT_SPRING_CAVE)
         return YampiDesertSpringCaveCues;
-    if (scene == SCENE_YAMPI_DESERT_BLOW_MACE_CHEST)
-        return YampiDesertBlowMaceChestCues;
+    if (scene == SCENE_YAMPI_DESERT_CAVERN)
+        return YampiDesertCavernCues;
     return YampiDesertCues;
 }
 
@@ -526,8 +524,8 @@ void scYampiDesertTalkToElder(void)
     fdScriptEnd();
 }
 
-// The sign in the Trainer's Whip chest's room reads: north to Alhafra, south to Air's Rock, with a
-// warning about what lies beyond.
+// The sign in the sand slides reads: north to Alhafra, south to Air's Rock, with a warning about
+// what lies beyond.
 void scYampiDesertReadSign(void)
 {
     fdScriptStart();
@@ -537,11 +535,11 @@ void scYampiDesertReadSign(void)
     fdScriptEnd();
 }
 
-// Pound on one of the wooden stakes of the desert's first room hammers it down into the sand; the
+// Pound on one of the wooden stakes of the desert's entrance hammers it down into the sand; the
 // one before the Guardian Ring's chest in the south-east corner opens the way to it.
-void scYampiDesertPoundGuardianRingChestStake(Sint32 mode, Sint32 count)
+void scYampiDesertPoundEntranceStake(Sint32 mode, Sint32 count)
 {
-    fdPoundSinkTarget(YampiDesertGuardianRingChestStakes, mode, count);
+    fdPoundSinkTarget(YampiDesertEntranceStakes, mode, count);
 }
 
 // Pound on one of the wooden stakes in Blitz's room hammers it down into the sand. The last one
@@ -571,11 +569,10 @@ void scYampiDesertPoundBlitzStake(Sint32 mode, Sint32 count)
 DEFINE_POUND_STAKE_STOPPING_SCORPION(YampiDesertPoundPsynergyStoneStake,
                                      YampiDesertPsynergyStoneStakes)
 
-// Pound on the wooden stake that blocks the way to the Blow Mace's chest, in the cave of sand
-// slides, hammers it down into the sand.
-void scYampiDesertPoundBlowMaceChestStake(Sint32 mode, Sint32 count)
+// Pound on the cavern's wooden stake, before the Blow Mace's chest, hammers it down into the sand.
+void scYampiDesertPoundCavernStake(Sint32 mode, Sint32 count)
 {
-    fdPoundSinkTarget(YampiDesertBlowMaceChestStakes, mode, count);
+    fdPoundSinkTarget(YampiDesertCavernStakes, mode, count);
 }
 
 // Pound on one of the wooden stakes in the King Scorpion's room hammers it down into the sand.
@@ -717,8 +714,8 @@ void scYampiDesertCastSand(void)
 
     fdActorGetById(MainRoutineStateWork.leaderActorId)->layer = MAPGRID_LAYER_OVERHEAD;
     scene                                                     = MainRoutineStateWork.next;
-    if (scene == SCENE_YAMPI_DESERT_GUARDIAN_RING_CHEST)
-        scYampiDesertBlockPoundedStakes(YampiDesertGuardianRingChestStakes);
+    if (scene == SCENE_YAMPI_DESERT_ENTRANCE)
+        scYampiDesertBlockPoundedStakes(YampiDesertEntranceStakes);
     else if (scene == SCENE_YAMPI_DESERT_BLITZ)
         scYampiDesertBlockPoundedStakes(YampiDesertBlitzStakes);
     else if (scene == SCENE_YAMPI_DESERT_PSYNERGY_STONE)
@@ -736,8 +733,8 @@ void scYampiDesertEndSand(void)
 
     leader->layer = MAPGRID_LAYER_GROUND;
     scene         = MainRoutineStateWork.next;
-    if (scene == SCENE_YAMPI_DESERT_GUARDIAN_RING_CHEST)
-        scYampiDesertOpenStakeMetatiles(YampiDesertGuardianRingChestStakes);
+    if (scene == SCENE_YAMPI_DESERT_ENTRANCE)
+        scYampiDesertOpenStakeMetatiles(YampiDesertEntranceStakes);
     else if (scene == SCENE_YAMPI_DESERT_BLITZ)
         scYampiDesertOpenStakeMetatiles(YampiDesertBlitzStakes);
     else if (scene == SCENE_YAMPI_DESERT_PSYNERGY_STONE)
@@ -772,7 +769,7 @@ void scYampiDesertWatchScorpionStop(void)
     fdScriptEnd();
 }
 
-#include "../field/field_effect_advance_motion_priority.c"
+#include "shared/field_effect_advance_motion_priority.c"
 
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
@@ -836,11 +833,11 @@ void scYampiDesertStirScorpion(void)
     fdActorMoveToAndWaitById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 254, 248);
     fdActorMoveToAndWaitById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 352, 240);
     syCloseEvent(scYampiDesertPlayScorpionRumble);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     syCloseEvent(scYampiDesertRippleFollowsScorpion);
     sySynch(1);
     fdActorSetPos(ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE, 0, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     scYampiDesertBurstSand(toFIXED(352), 0, toFIXED(248));
     sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
     fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION)->velocityY = toFIXED(6);
@@ -874,11 +871,11 @@ void scYampiDesertStirScorpionAgain(void)
     fdActorMoveToAndWait(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 248, 648);
     fdActorMoveToAndWait(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 248, 576);
     syCloseEvent(scYampiDesertPlayScorpionRumble);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     syCloseEvent(scYampiDesertRippleFollowsScorpion);
     sySynch(1);
     fdActorSetPos(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE, 0, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scYampiDesertBurstSand(toFIXED(248), 0, toFIXED(576));
     sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
     fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION)->velocityY = toFIXED(6);
@@ -887,7 +884,7 @@ void scYampiDesertStirScorpionAgain(void)
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION),
                           SPRITE_FLAG_SHADOW);
     fdActorMoveToAndWaitById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 256, 560);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorStop(MainRoutineStateWork.leaderActorId);
     sySoundPlay(SE_WATER_MOVE);
     fdActorSetSpeed(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 0.8);
@@ -916,7 +913,7 @@ void scYampiDesertCornerScorpion(void)
     syCloseEvent(scYampiDesertPlayScorpionRumble);
     fdActorFaceDirectionById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, FACING_SOUTH, 0);
     fdActorStop(MainRoutineStateWork.leaderActorId);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     syGameFlagSet(FLAG_YAMPI_DESERT_SCORPION_CORNERED);
     fdScriptEnd();
 }
@@ -986,12 +983,12 @@ void scYampiDesertTrapKingScorpion(void)
         sySynch(1);
     } while (YampiDesertSandRipple->scaleX >= toFIXED(2) / 10);
     fdActorSetPos(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE, 0, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdCameraMoveTo(232, CAMERA_KEEP, 196, 1);
     fdActorShowEmoteById(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 232, 164);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scYampiDesertSetPosAndFacing(
         ACTOR_KING_SCORPION_ROOM_KING_SCORPION, toFIXED(232), toFIXED(184), FACING_SOUTH);
     sySynch(1);
@@ -1008,18 +1005,18 @@ void scYampiDesertTrapKingScorpion(void)
     fdActorMoveToAndWaitById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 216, 184);
     fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     fdActorFaceDirectionAndRefreshById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, FACING_EAST);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scYampiDesertScorpionUsesScoop();
     sySoundPlay(SE_WHOOSH);
     scYampiDesertRaiseSandCloud();
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_LEADER_WALK_BACKWARDS);
-    syFieldScriptWait(30);
+    scFieldScriptWait(30);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     sySoundPlay(SE_DUST_PUFF);
     for (i = 0; i < 14; i++)
     {
@@ -1033,7 +1030,7 @@ void scYampiDesertTrapKingScorpion(void)
     scorpion->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION), 0);
     fdActorMoveToAndWaitById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 232, 168);
-    syFieldScriptWait(3);
+    scFieldScriptWait(3);
     sySoundPlay(SE_DUST_PUFF);
     for (i = 0; i < 6; i++)
     {
@@ -1083,12 +1080,12 @@ Sint32 scYampiDesertMetatileCenter(Sint32 metatile)
             MainRoutineStateWork.leaderActorId, toFIXED(x_), toFIXED(z_));                         \
     }
 
-// Reveal cast in the long room of the Trainer's Whip's chest changes two rings of rocks while it
-// lasts: the first (metatiles (15, 40) to (19, 45)), three rows of three rocks, shifts into an
-// arrow of rocks pointing north-west (a row along the top, a short column down its west end and a
-// line running down to the south-east from their corner), and the second (metatiles (36, 25) to
-// (40, 29)) shows the Lucky Medal's chest in its middle. If Felix stands where a rock now appears,
-// he is moved to the nearest open metatile.
+// Reveal cast in the sand slides changes two rings of rocks while it lasts: the first (metatiles
+// (15, 40) to (19, 45)), three rows of three rocks, shifts into an arrow of rocks pointing
+// north-west (a row along the top, a short column down its west end and a line running down to the
+// south-east from their corner), and the second (metatiles (36, 25) to (40, 29)) shows the Lucky
+// Medal's chest in its middle. If Felix stands where a rock now appears, he is moved to the
+// nearest open metatile.
 void scYampiDesertRevealRockHint(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1105,23 +1102,35 @@ void scYampiDesertRevealRockHint(void)
     if (column == 15)
     {
         if (row == 41)
-            MOVE_LEADER_TO(14, 41)
+        {
+            MOVE_LEADER_TO(14, 41);
+        }
         else if (row == 43)
-            MOVE_LEADER_TO(16, 43)
+        {
+            MOVE_LEADER_TO(16, 43);
+        }
     }
     else if (column == 16)
     {
         if (row == 40)
-            MOVE_LEADER_TO(16, 39)
+        {
+            MOVE_LEADER_TO(16, 39);
+        }
         else if (row == 41)
-            MOVE_LEADER_TO(16, 42)
+        {
+            MOVE_LEADER_TO(16, 42);
+        }
     }
     else if (column == 18)
     {
         if (row == 40)
-            MOVE_LEADER_TO(18, 41)
+        {
+            MOVE_LEADER_TO(18, 41);
+        }
         else if (row == 43)
-            MOVE_LEADER_TO(17, 43)
+        {
+            MOVE_LEADER_TO(17, 43);
+        }
     }
 }
 
@@ -1136,8 +1145,8 @@ void scYampiDesertRevealRockHint(void)
         fdActorSetHorizontalPosWithTerrain(state->leaderActorId, toFIXED(x), toFIXED(z));          \
     }
 
-// As Reveal fades in the Trainer's Whip's chest's room, both rings of rocks go back as they were
-// and the Lucky Medal's chest is hidden again; Felix is moved off any metatile a rock returns to.
+// As Reveal fades in the sand slides, both rings of rocks go back as they were and the Lucky
+// Medal's chest is hidden again; Felix is moved off any metatile a rock returns to.
 void scYampiDesertHideRockHint(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1151,22 +1160,30 @@ void scYampiDesertHideRockHint(void)
     fdMapGridCopyMetatileTilesIndicesRect(88, 89, 36, 25, 5, 5);
     fdMapGridCopyMetatileAttributes(88, 89, 5, 5, 36, 25);
     if (column == 15 && row == 44)
-        MOVE_LEADER_TO(15, 43)
+    {
+        MOVE_LEADER_TO(15, 43);
+    }
     else if (column == 17 && row == 44)
-        MOVE_LEADER_TO(17, 43)
+    {
+        MOVE_LEADER_TO(17, 43);
+    }
     else if (column == 19)
     {
         if (row == 40)
-            MOVE_LEADER_TO(19, 41)
+        {
+            MOVE_LEADER_TO(19, 41);
+        }
         else if (row == 42)
-            MOVE_LEADER_TO(18, 42)
+        {
+            MOVE_LEADER_TO(18, 42);
+        }
     }
 }
 
-// Reveal cast in the room that leads on from the Trainer's Whip's chest's room to the World Map
-// brings out a hidden Psynergy Stone at metatile (18, 15), moving Felix a metatile south if he
-// stands on its spot. Once Reveal fades the stone is gone again (scYampiDesertHidePsynergyStone),
-// so it has to be touched while Reveal lasts.
+// Reveal cast in the south exit, leading from the sand slides to the World Map, brings out a
+// hidden Psynergy Stone at metatile (18, 15), moving Felix a metatile south if he stands on its
+// spot. Once Reveal fades the stone is gone again (scYampiDesertHidePsynergyStone), so it has to
+// be touched while Reveal lasts.
 void scYampiDesertRevealPsynergyStone(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_HIDDEN_TREASURE);
@@ -1184,8 +1201,7 @@ void scYampiDesertRevealPsynergyStone(void)
     }
 }
 
-// As Reveal fades, the hidden Psynergy Stone of the room that leads on to the World Map is put away
-// again.
+// As Reveal fades, the south exit's hidden Psynergy Stone is put away again.
 void scYampiDesertHidePsynergyStone(void)
 {
     if (fdActorGetById(ACTOR_HIDDEN_TREASURE))
@@ -1211,34 +1227,32 @@ void scYampiDesertScoopLadderPit(Sint32 mode)
     }
 }
 
-// Shows or hides the unseen blocks of the Trainer's Whip chest's room or the Blow Mace chest's.
+// Shows or hides the unseen blocks of the sand slides or the cavern.
 void scYampiDesertSetBlocksShown(Sint32 show)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_YAMPI_DESERT_TRAINERS_WHIP_CHEST)
-        scActorsSetDrawn(show, ACTOR_WHIP_CHEST_ROOM_FIRST_BLOCK, 2);
-    else if (scene == SCENE_YAMPI_DESERT_BLOW_MACE_CHEST)
-        scActorsSetDrawn(show,
-                         ACTOR_BLOW_MACE_CHEST_ROOM_FIRST_BLOCK,
-                         ACTOR_BLOW_MACE_CHEST_ROOM_LAST_BLOCK
-                             - ACTOR_BLOW_MACE_CHEST_ROOM_FIRST_BLOCK + 1);
+    if (scene == SCENE_YAMPI_DESERT_SAND_SLIDES)
+        scActorsSetDrawn(show, ACTOR_SAND_SLIDES_FIRST_BLOCK, 2);
+    else if (scene == SCENE_YAMPI_DESERT_CAVERN)
+        scActorsSetDrawn(
+            show, ACTOR_CAVERN_FIRST_BLOCK, ACTOR_CAVERN_LAST_BLOCK - ACTOR_CAVERN_FIRST_BLOCK + 1);
 }
 
 // Nothing visible happens when Felix steps onto the sand round the corner of the flowing sand in
-// the Trainer's Whip's chest's room (metatiles (48, 23) to (51, 23) and (48, 24) to (48, 26)) after
-// the inner corner has hidden the two blocks at metatiles (51, 26) and (51, 27): the game marks
-// them placed again. The room's set-up hid both with scActorHide, see-through and without
-// collision, so placed or not they stop nothing and show nothing.
+// the sand slides (metatiles (48, 23) to (51, 23) and (48, 24) to (48, 26)) after the inner corner
+// has hidden the two blocks at metatiles (51, 26) and (51, 27): the game marks them placed again.
+// The room's set-up hid both with scActorHide, see-through and without collision, so placed or not
+// they stop nothing and show nothing.
 void scYampiDesertShowBlocks(void)
 {
     scYampiDesertSetBlocksShown(1);
     syGameFlagSet(FLAG_YAMPI_DESERT_BLOCKS_SHOWN);
 }
 
-// Nothing visible happens when Felix steps onto the inner corner of the flowing sand in the
-// Trainer's Whip's chest's room (metatiles (49, 24) to (51, 24) and (49, 25)); the game takes the
-// two invisible blocks at metatiles (51, 26) and (51, 27) away.
+// Nothing visible happens when Felix steps onto the inner corner of the flowing sand in the sand
+// slides (metatiles (49, 24) to (51, 24) and (49, 25)); the game takes the two invisible blocks at
+// metatiles (51, 26) and (51, 27) away.
 void scYampiDesertHideBlocks(void)
 {
     scYampiDesertSetBlocksShown(0);
@@ -1312,7 +1326,7 @@ void          scYampiDesertTravelersLookUp(Sint32 p0)
     fdCameraSetSpeed(2.4);
     fdCameraMoveTo(212, CAMERA_KEEP, 212, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_TRAVELER_FOLLOWING_THE_PIRATES, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_TRAVELER_SEEKING_EVIDENCE, FACING_SOUTH_SOUTHWEST, 20);
     // "Maybe... Maybe we can get through the desert after all!"
@@ -1353,19 +1367,19 @@ void          scYampiDesertTravelersLookUp(Sint32 p0)
         Sint32 path = (Sint32)YampiDesertTravelersFollow;
 
         fdActorSetMovementTypeById(ACTOR_ELDER, path);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetMovementTypeById(ACTOR_TRAVELER_WHO_WOULD_TURN_BACK, path);
         fdCameraSetSpeed(0.4);
         fdCameraMoveTo(240, CAMERA_KEEP, 280, 1);
         fdActorSetMovementTypeById(ACTOR_TRAVELER_FOLLOWING_THE_PIRATES, path);
-        syFieldScriptWait(10);
+        scFieldScriptWait(10);
         fdActorSetMovementTypeById(ACTOR_TRAVELER_SEEKING_EVIDENCE, path);
     }
     {
         Sint32 path = (Sint32)YampiDesertLastTravelersFollow;
 
         fdActorSetMovementTypeById(ACTOR_DIZZY_TRAVELER, path);
-        syFieldScriptWait(20);
+        scFieldScriptWait(20);
         fdActorSetMovementTypeAndWaitById(ACTOR_PARCHED_TRAVELER, path);
     }
     fdActorStop(state->leaderActorId);
@@ -1445,7 +1459,7 @@ void scYampiDesertDropScoopGem(void)
     fdScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
     actor = scYampiDesertCreateScoopGem();
     fdPartyInventoryGiveItem(ITEM_SCOOP_GEM, 0);
@@ -1763,7 +1777,7 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
     case state_:                                                                                   \
         scFieldActorSetMoveTarget((Sint32)actor, x, 0, z);                                         \
         *state = state_ + 1;                                                                       \
-        break;
+        break
 
 // As WALK, after scYampiDesertClearRaisedCue.
 #define WALK_ON(state_, x, z)                                                                      \
@@ -1771,14 +1785,14 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
         scYampiDesertClearRaisedCue();                                                             \
         scFieldActorSetMoveTarget((Sint32)actor, x, 0, z);                                         \
         *state = state_ + 1;                                                                       \
-        break;
+        break
 
 // Waits for the actor to arrive, then goes on to step next.
 #define ARRIVE(state_, next)                                                                       \
     case state_:                                                                                   \
         if (scYampiDesertHasArrived(actor))                                                        \
             *state = next;                                                                         \
-        break;
+        break
 
 // Waits for the actor to arrive, then goes on to step turn once the flag is set and to step next
 // while it is not.
@@ -1791,7 +1805,7 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
             else                                                                                   \
                 *state = next;                                                                     \
         }                                                                                          \
-        break;
+        break
 
 // The buried King Scorpion's round in the Psynergy Stone's room, a loop of steps, two to each
 // point: an even step sends it toward the point, the odd one after waits for it there. Once Pound
@@ -1802,13 +1816,13 @@ void scYampiDesertScorpionRoamsPsynergyStone(ACTOR *actor)
 
     switch (*state)
     {
-        WALK(0, 280, 200)
-        ARRIVE(1, 2)
-        WALK(2, 280, 264)
-        ARRIVE(3, 4)
-        WALK(4, 184, 264)
-        ARRIVE(5, 6)
-        WALK(6, 184, 248)
+        WALK(0, 280, 200);
+        ARRIVE(1, 2);
+        WALK(2, 280, 264);
+        ARRIVE(3, 4);
+        WALK(4, 184, 264);
+        ARRIVE(5, 6);
+        WALK(6, 184, 248);
         case 7:
             if (scYampiDesertHasArrived(actor))
             {
@@ -1823,8 +1837,8 @@ void scYampiDesertScorpionRoamsPsynergyStone(ACTOR *actor)
                 }
             }
             break;
-            WALK(8, 184, 200)
-            ARRIVE(9, 0)
+            WALK(8, 184, 200);
+            ARRIVE(9, 0);
     }
 }
 
@@ -1836,7 +1850,7 @@ void scYampiDesertSetUpPsynergyStoneScorpion(void)
     ACTOR  *actor;
     ACTOR **followed;
 
-    syFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
     followed              = &YampiDesertSandRipple;
     actor                 = fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE);
     actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -1870,11 +1884,11 @@ void scYampiDesertScorpionRoamsKingScorpion(ACTOR *actor)
 
     switch (*state)
     {
-        WALK(0, 312, 664)
-        ARRIVE(1, 2)
-        WALK(2, 312, 728)
-        ARRIVE(3, 4)
-        WALK(4, 246, 728)
+        WALK(0, 312, 664);
+        ARRIVE(1, 2);
+        WALK(2, 312, 728);
+        ARRIVE(3, 4);
+        WALK(4, 246, 728);
         case 5:
             if (scYampiDesertHasArrived(actor))
             {
@@ -1889,17 +1903,17 @@ void scYampiDesertScorpionRoamsKingScorpion(ACTOR *actor)
                 }
             }
             break;
-            WALK(6, 184, 728)
-            ARRIVE(7, 8)
-            WALK(8, 184, 712)
-            ARRIVE(9, 10)
-            WALK(10, 280, 712)
-            ARRIVE(11, 12)
-            WALK(12, 280, 760)
-            ARRIVE(13, 14)
-            WALK(14, 232, 760)
-            ARRIVE(15, 16)
-            WALK(16, 232, 744)
+            WALK(6, 184, 728);
+            ARRIVE(7, 8);
+            WALK(8, 184, 712);
+            ARRIVE(9, 10);
+            WALK(10, 280, 712);
+            ARRIVE(11, 12);
+            WALK(12, 280, 760);
+            ARRIVE(13, 14);
+            WALK(14, 232, 760);
+            ARRIVE(15, 16);
+            WALK(16, 232, 744);
         case 17:
             if (scYampiDesertHasArrived(actor))
             {
@@ -1909,16 +1923,16 @@ void scYampiDesertScorpionRoamsKingScorpion(ACTOR *actor)
                     *state = 32;
             }
             break;
-            WALK(18, 232, 664)
-            ARRIVE(19, 0)
-            WALK_ON(32, 296, 744)
-            ARRIVE(33, 34)
-            WALK(34, 296, 760)
-            ARRIVE(35, 36)
-            WALK(36, 232, 760)
-            ARRIVE(37, 38)
-            WALK(38, 232, 744)
-            ARRIVE(39, 32)
+            WALK(18, 232, 664);
+            ARRIVE(19, 0);
+            WALK_ON(32, 296, 744);
+            ARRIVE(33, 34);
+            WALK(34, 296, 760);
+            ARRIVE(35, 36);
+            WALK(36, 232, 760);
+            ARRIVE(37, 38);
+            WALK(38, 232, 744);
+            ARRIVE(39, 32);
     }
 }
 
@@ -1930,7 +1944,7 @@ void scYampiDesertSetUpKingScorpionScorpion(void)
     ACTOR  *actor;
     ACTOR **followed;
 
-    syFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
     followed              = &YampiDesertSandRipple;
     actor                 = fdActorGetById(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE);
     actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -1968,21 +1982,21 @@ void scYampiDesertScorpionRoamsToTrap(ACTOR *actor)
 
     switch (*state)
     {
-        WALK(0, 312, 264)
-        ARRIVE(1, 2)
-        WALK(2, 312, 344)
-        ARRIVE(3, 4)
-        WALK(4, 296, 344)
-        ARRIVE_OR(5, FLAG_YAMPI_DESERT_STAKE_POUNDED(2), 32, 6)
-        WALK(6, 168, 344)
-        ARRIVE(7, 8)
-        WALK(8, 168, 296)
-        ARRIVE(9, 10)
-        WALK(10, 184, 296)
-        ARRIVE_OR(11, FLAG_YAMPI_DESERT_STAKE_POUNDED(1), 48, 12)
-        WALK(12, 280, 296)
-        ARRIVE(13, 14)
-        WALK(14, 280, 328)
+        WALK(0, 312, 264);
+        ARRIVE(1, 2);
+        WALK(2, 312, 344);
+        ARRIVE(3, 4);
+        WALK(4, 296, 344);
+        ARRIVE_OR(5, FLAG_YAMPI_DESERT_STAKE_POUNDED(2), 32, 6);
+        WALK(6, 168, 344);
+        ARRIVE(7, 8);
+        WALK(8, 168, 296);
+        ARRIVE(9, 10);
+        WALK(10, 184, 296);
+        ARRIVE_OR(11, FLAG_YAMPI_DESERT_STAKE_POUNDED(1), 48, 12);
+        WALK(12, 280, 296);
+        ARRIVE(13, 14);
+        WALK(14, 280, 328);
         case 15:
             if (scYampiDesertHasArrived(actor))
             {
@@ -1997,30 +2011,30 @@ void scYampiDesertScorpionRoamsToTrap(ACTOR *actor)
                 }
             }
             break;
-            WALK(16, 280, 360)
-            ARRIVE(17, 18)
-            WALK(18, 200, 360)
-            ARRIVE(19, 20)
-            WALK(20, 200, 312)
-            ARRIVE_OR(21, FLAG_YAMPI_DESERT_STAKE_POUNDED(1), 34, 22)
-            WALK(22, 200, 264)
-            ARRIVE(23, 0)
-            WALK_ON(32, 296, 312)
-            ARRIVE(33, 34)
-            WALK_ON(34, 328, 312)
-            ARRIVE(35, 36)
-            WALK(36, 328, 376)
-            ARRIVE(37, 38)
-            WALK(38, 296, 376)
-            ARRIVE(39, 32)
-            WALK_ON(48, 184, 344)
-            ARRIVE(49, 50)
-            WALK(50, 168, 344)
-            ARRIVE(51, 52)
-            WALK(52, 168, 296)
-            ARRIVE(53, 54)
-            WALK(54, 184, 296)
-            ARRIVE(55, 48)
+            WALK(16, 280, 360);
+            ARRIVE(17, 18);
+            WALK(18, 200, 360);
+            ARRIVE(19, 20);
+            WALK(20, 200, 312);
+            ARRIVE_OR(21, FLAG_YAMPI_DESERT_STAKE_POUNDED(1), 34, 22);
+            WALK(22, 200, 264);
+            ARRIVE(23, 0);
+            WALK_ON(32, 296, 312);
+            ARRIVE(33, 34);
+            WALK_ON(34, 328, 312);
+            ARRIVE(35, 36);
+            WALK(36, 328, 376);
+            ARRIVE(37, 38);
+            WALK(38, 296, 376);
+            ARRIVE(39, 32);
+            WALK_ON(48, 184, 344);
+            ARRIVE(49, 50);
+            WALK(50, 168, 344);
+            ARRIVE(51, 52);
+            WALK(52, 168, 296);
+            ARRIVE(53, 54);
+            WALK(54, 184, 296);
+            ARRIVE(55, 48);
     }
 }
 
@@ -2056,7 +2070,7 @@ void scYampiDesertSetUpTrappedScorpion(void)
     }
     else
     {
-        syFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
+        scFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
         if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
             scYampiDesertSetPosAndFacing(
@@ -2080,7 +2094,7 @@ void scYampiDesertOpenScoopHole(void)
 void scYampiDesertScorpionUsesScoop(void)
 {
     fdPsynergyLoadResources(ABILITY_SCOOP, 1);
-    syFieldSetTickEvent(scYampiDesertOpenScoopHole, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertOpenScoopHole, EVENT_PASS_TICK);
     fdPsynergySetupActorPair(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, -1);
     fdPsynergyStartCast();
     fdPsynergyRunHandler(1);
@@ -2089,7 +2103,7 @@ void scYampiDesertScorpionUsesScoop(void)
     fdPsynergyEnd();
 }
 
-#include "shared/actor_hide.h"
+#include "shared/actor_hide.c"
 
 // Back from a battle, hides the unseen blocks again unless they were shown; otherwise marks them
 // shown.
@@ -2106,22 +2120,21 @@ void scYampiDesertRestoreBlocks(void)
     }
 }
 
-// Hides the Trainer's Whip chest's room's unseen blocks.
-void scYampiDesertSetUpTrainersWhipChestBlocks(void)
+// Hides the sand slides' unseen blocks.
+void scYampiDesertSetUpSandSlidesBlocks(void)
 {
-    scActorHide(ACTOR_WHIP_CHEST_ROOM_FIRST_BLOCK);
-    scActorHide(ACTOR_WHIP_CHEST_ROOM_SECOND_BLOCK);
+    scActorHide(ACTOR_SAND_SLIDES_FIRST_BLOCK);
+    scActorHide(ACTOR_SAND_SLIDES_SECOND_BLOCK);
     scYampiDesertRestoreBlocks();
 }
 
-// Hides the Blow Mace chest's room's unseen blocks.
-void scYampiDesertSetUpBlowMaceChestBlocks(void)
+// Hides the cavern's unseen blocks.
+void scYampiDesertSetUpCavernBlocks(void)
 {
     Uint32 i;
 
-    for (i = 0; i <= ACTOR_BLOW_MACE_CHEST_ROOM_LAST_BLOCK - ACTOR_BLOW_MACE_CHEST_ROOM_FIRST_BLOCK;
-         i++)
-        scActorHide(ACTOR_BLOW_MACE_CHEST_ROOM_FIRST_BLOCK + i);
+    for (i = 0; i <= ACTOR_CAVERN_LAST_BLOCK - ACTOR_CAVERN_FIRST_BLOCK; i++)
+        scActorHide(ACTOR_CAVERN_FIRST_BLOCK + i);
     scYampiDesertRestoreBlocks();
 }
 
@@ -2225,7 +2238,7 @@ void scYampiDesertLandAndFightKingScorpion(void)
     sySoundPlay(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpriteFlags(fdActorGetById(party->leaderActorId), SPRITE_FLAG_SHADOW);
-    syFieldScriptWait(24);
+    scFieldScriptWait(24);
     scYampiDesertBurstSand(leader->x.fixed, leader->y.fixed, leader->z.fixed);
     sySoundPlay(SE_THUMP);
     fdEffectSetAttached(party->leaderActorId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
@@ -2233,14 +2246,14 @@ void scYampiDesertLandAndFightKingScorpion(void)
     sySoundPlay(SE_DUST_PUFF);
     scorpion->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_KING_SCORPION), SPRITE_FLAG_SHADOW);
-    syFieldScriptWait(24);
+    scFieldScriptWait(24);
     scYampiDesertBurstSand(scorpion->x.fixed, scorpion->y.fixed, scorpion->z.fixed);
     sySoundPlay(SE_THUMP);
     fdActorFaceDirectionById(party->leaderActorId, FACING_NORTH, 0);
-    syFieldScriptWait(40);
+    scFieldScriptWait(40);
     sySoundPlay(SE_BEAST_CRY);
     fdActorSetAnimationById(ACTOR_KING_SCORPION, 3);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scorpion->velocityY = toFIXED(8);
     scorpion->gravity   = toFIXED(9) / 10;
     fdActorSetSpeed(ACTOR_KING_SCORPION, 1.6);
@@ -2259,8 +2272,8 @@ Sint32 scInit(void)
     scYampiDesertClearRaisedCue();
     YampiDesertSandRipple = 0;
     scene                 = MainRoutineStateWork.next;
-    if (scene == SCENE_YAMPI_DESERT_GUARDIAN_RING_CHEST)
-        scYampiDesertSetUpGuardianRingChest();
+    if (scene == SCENE_YAMPI_DESERT_ENTRANCE)
+        scYampiDesertSetUpEntrance();
     else if (scene == SCENE_YAMPI_DESERT_SPRING)
         scYampiDesertSetUpSpring();
     else if (scene == SCENE_YAMPI_DESERT_BLITZ)
@@ -2269,18 +2282,18 @@ Sint32 scInit(void)
         scYampiDesertSetUpPsynergyStone();
     else if (scene == SCENE_YAMPI_DESERT_KING_SCORPION)
         scYampiDesertSetUpKingScorpion();
-    else if (scene == SCENE_YAMPI_DESERT_COINS_PUDDLE)
-        scYampiDesertSetUpCoinsPuddle();
-    else if (scene == SCENE_YAMPI_DESERT_TRAINERS_WHIP_CHEST)
-        scYampiDesertSetUpTrainersWhipChest();
-    else if (scene == SCENE_YAMPI_DESERT_HIDDEN_PSYNERGY_STONE)
-        scYampiDesertSetUpHiddenPsynergyStone();
+    else if (scene == SCENE_YAMPI_DESERT_PUDDLES)
+        scYampiDesertSetUpPuddles();
+    else if (scene == SCENE_YAMPI_DESERT_SAND_SLIDES)
+        scYampiDesertSetUpSandSlides();
+    else if (scene == SCENE_YAMPI_DESERT_SOUTH_EXIT)
+        scYampiDesertSetUpSouthExit();
     else if (scene == SCENE_YAMPI_DESERT_SCORPION_PIT)
         scYampiDesertSetUpScorpionPit();
     else if (scene == SCENE_YAMPI_DESERT_SPRING_CAVE)
         scYampiDesertSetUpSpringCave();
-    else if (scene == SCENE_YAMPI_DESERT_BLOW_MACE_CHEST)
-        scYampiDesertSetUpBlowMaceChest();
+    else if (scene == SCENE_YAMPI_DESERT_CAVERN)
+        scYampiDesertSetUpCavern();
     return 0;
 }
 
@@ -2289,16 +2302,16 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Sets up the Guardian Ring chest's room: its stakes, and the way in it was entered by.
-void scYampiDesertSetUpGuardianRingChest(void)
+// Sets up the entrance: its stakes, and the way in it was entered by.
+void scYampiDesertSetUpEntrance(void)
 {
-    scYampiDesertPlaceStakes(YampiDesertGuardianRingChestStakes);
+    scYampiDesertPlaceStakes(YampiDesertEntranceStakes);
     fdEffectStartBlankOverlay(0);
-    if (MainRoutineStateWork.entrance == YAMPI_DESERT_GUARDIAN_RING_CHEST_FROM_WORLD_MAP)
+    if (MainRoutineStateWork.entrance == YAMPI_DESERT_ENTRANCE_FROM_WORLD_MAP)
     {
-        syGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_GUARDIAN_RING_CHEST);
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_TRAINERS_WHIP_CHEST);
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_HIDDEN_PSYNERGY_STONE);
+        syGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE);
+        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES);
+        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT);
     }
 }
 
@@ -2360,8 +2373,8 @@ void scYampiDesertSetUpBlitz(void)
         scYampiDesertStepOntoStakeTops();
         sySynch(10);
     }
-    syFieldSetTickEvent(scYampiDesertCheckUpperLevel, EVENT_PASS_TICK);
-    syFieldSetTickEvent(scYampiDesertLayerStakesWithLeader, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertCheckUpperLevel, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scYampiDesertLayerStakesWithLeader, EVENT_PASS_TICK);
 }
 
 // Sets up a stake that stands sunk to its top from the start: drawn underfoot and behind the party
@@ -2460,18 +2473,18 @@ void scYampiDesertSetUpKingScorpion(void)
     }
 }
 
-// Sets up the room north of the spring: its 315 coins stay hidden until dug up.
-void scYampiDesertSetUpCoinsPuddle(void)
+// Sets up the puddles room, north of the spring: its 315 coins stay hidden until dug up.
+void scYampiDesertSetUpPuddles(void)
 {
     fdEffectStartBlankOverlay(0);
     if (syGameFlagGet(FLAG_YAMPI_DESERT_COINS_PUDDLE_DUG_UP) == 0)
         fdActorSetWideSprite(ACTOR_HIDDEN_TREASURE, TREASURE_SPOT_PUT_AWAY);
 }
 
-// Sets up the Trainer's Whip chest's room: its rope, sign and flowing sand, and the way in it was
-// entered by. Entered from the Yampi Desert Cave, it sends Retreat to the World Map door the party
-// last came in by (not in the Japanese edition).
-void scYampiDesertSetUpTrainersWhipChest(void)
+// Sets up the sand slides: its rope, sign and flowing sand, and the way in it was entered by.
+// Entered from the Yampi Desert Cave, it sends Retreat to the World Map door the party last came
+// in by (not in the Japanese edition).
+void scYampiDesertSetUpSandSlides(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_HIDDEN_TREASURE);
 
@@ -2484,48 +2497,47 @@ void scYampiDesertSetUpTrainersWhipChest(void)
     actor->scaleX = toFIXED(7) / 10;
     actor->scaleY = toFIXED(7) / 10;
     actor->radius = 8;
-    scYampiDesertSetUpTrainersWhipChestBlocks();
+    scYampiDesertSetUpSandSlidesBlocks();
     sySetEvent(scYampiDesertUpdateSandFlow, EVENT_PASS_TICK);
-    if (MainRoutineStateWork.entrance == YAMPI_DESERT_TRAINERS_WHIP_CHEST_FROM_WORLD_MAP)
+    if (MainRoutineStateWork.entrance == YAMPI_DESERT_SAND_SLIDES_FROM_WORLD_MAP)
     {
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_GUARDIAN_RING_CHEST);
-        syGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_TRAINERS_WHIP_CHEST);
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_HIDDEN_PSYNERGY_STONE);
+        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE);
+        syGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES);
+        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT);
     }
-#if YAMPI_WHIP_CHEST_RETREAT_TO_LAST_DOOR
+#if YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR
     else if (MainRoutineStateWork.entrance
-             == YAMPI_DESERT_TRAINERS_WHIP_CHEST_FROM_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST)
+             == YAMPI_DESERT_SAND_SLIDES_FROM_YAMPI_DESERT_CAVE_ENTRANCE)
     {
-        if (syGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_GUARDIAN_RING_CHEST))
+        if (syGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE))
         {
-            MainRoutineStateWork.retreatScene    = SCENE_YAMPI_DESERT_GUARDIAN_RING_CHEST;
-            MainRoutineStateWork.retreatEntrance = YAMPI_DESERT_GUARDIAN_RING_CHEST_FROM_WORLD_MAP;
+            MainRoutineStateWork.retreatScene    = SCENE_YAMPI_DESERT_ENTRANCE;
+            MainRoutineStateWork.retreatEntrance = YAMPI_DESERT_ENTRANCE_FROM_WORLD_MAP;
         }
-        else if (syGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_TRAINERS_WHIP_CHEST))
+        else if (syGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES))
         {
-            MainRoutineStateWork.retreatScene    = SCENE_YAMPI_DESERT_TRAINERS_WHIP_CHEST;
-            MainRoutineStateWork.retreatEntrance = YAMPI_DESERT_TRAINERS_WHIP_CHEST_FROM_WORLD_MAP;
+            MainRoutineStateWork.retreatScene    = SCENE_YAMPI_DESERT_SAND_SLIDES;
+            MainRoutineStateWork.retreatEntrance = YAMPI_DESERT_SAND_SLIDES_FROM_WORLD_MAP;
         }
-        else if (syGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_HIDDEN_PSYNERGY_STONE))
+        else if (syGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT))
         {
-            MainRoutineStateWork.retreatScene = SCENE_YAMPI_DESERT_HIDDEN_PSYNERGY_STONE;
-            MainRoutineStateWork.retreatEntrance =
-                YAMPI_DESERT_HIDDEN_PSYNERGY_STONE_FROM_WORLD_MAP;
+            MainRoutineStateWork.retreatScene    = SCENE_YAMPI_DESERT_SOUTH_EXIT;
+            MainRoutineStateWork.retreatEntrance = YAMPI_DESERT_SOUTH_EXIT_FROM_WORLD_MAP;
         }
     }
 #endif
 }
 
-// Sets up the room of the hidden Psynergy Stone, and the way in it was entered by.
-void scYampiDesertSetUpHiddenPsynergyStone(void)
+// Sets up the south exit, with its hidden Psynergy Stone, and the way in it was entered by.
+void scYampiDesertSetUpSouthExit(void)
 {
     if (fdActorGetById(ACTOR_HIDDEN_TREASURE) != 0)
         fdActorSetPos(ACTOR_HIDDEN_TREASURE, 0, 0);
-    if (MainRoutineStateWork.entrance == YAMPI_DESERT_HIDDEN_PSYNERGY_STONE_FROM_WORLD_MAP)
+    if (MainRoutineStateWork.entrance == YAMPI_DESERT_SOUTH_EXIT_FROM_WORLD_MAP)
     {
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_GUARDIAN_RING_CHEST);
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_TRAINERS_WHIP_CHEST);
-        syGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_HIDDEN_PSYNERGY_STONE);
+        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE);
+        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES);
+        syGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT);
     }
 }
 
@@ -2551,8 +2563,9 @@ typedef struct GEYSER
 // The geysers' state, kept in the inventory snapshot's spare room.
 typedef struct GEYSER_WORK
 {
-    Sint16 entry; // the VRAM cache entry holding the column's tiles
-    // the terrain id and collision slot of the first entry
+    // The VRAM cache entry holding the column's tiles.
+    Sint16 entry;
+    // The terrain id and collision slot of the first entry.
     Sint16 firstTerrain;
     GEYSER entries[GEYSER_ENTRIES];
     // The OAM words btGeyserDraw queues: GEYSER_SPRITES sprites of three words.
@@ -2596,15 +2609,15 @@ void scYampiDesertSetUpSpringCave(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
 }
 
-// Sets up the Blow Mace chest's room: its stake and its flowing sand.
-void scYampiDesertSetUpBlowMaceChest(void)
+// Sets up the cavern: its stake and its flowing sand.
+void scYampiDesertSetUpCavern(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     fdQueueMusic(SE_KIRIN);
-    scYampiDesertPlaceStakes(YampiDesertBlowMaceChestStakes);
-    scYampiDesertSetUpBlowMaceChestBlocks();
-    syFieldSetTickEvent(scYampiDesertUpdateSandFlow, EVENT_PASS_TICK);
+    scYampiDesertPlaceStakes(YampiDesertCavernStakes);
+    scYampiDesertSetUpCavernBlocks();
+    scFieldSetTickEvent(scYampiDesertUpdateSandFlow, EVENT_PASS_TICK);
 }
 
 // Places each stake of a room's list, sunk if Pound has sunk it.
@@ -2633,15 +2646,11 @@ void scYampiDesertPlaceStakes(const void *script)
 #undef ARRIVE_OR
 
 // Finds the current target's table row and shrinks it.
-#include "shared/pound_sink_target.h"
-
-#include "shared/actor_set_metatile_open.h"
-
-#include "shared/geyser_update.h"
-
-#include "shared/geyser_draw.h"
-
-#include "shared/geyser_start.h"
+#include "shared/pound_sink_target.c"
+#include "shared/actor_set_metatile_open.c"
+#include "shared/geyser_update.c"
+#include "shared/geyser_draw.c"
+#include "shared/geyser_start.c"
 
 // Makes actor id the geyser of entry slot, rising from minHeight to maxHeight pixels every six
 // seconds, starting timer ticks into its round, with an unseen platform at its top for the leader.
@@ -2793,7 +2802,7 @@ LATE_DATA Uint32 YampiDesertLastTravelersFollow[] = {
 };
 
 // Each room's stakes, as STAKE_ROW lists them.
-LATE_DATA Uint16 YampiDesertGuardianRingChestStakes[] = {
+LATE_DATA Uint16 YampiDesertEntranceStakes[] = {
     STAKE_ROW(0), STAKE_ROW(1), STAKE_ROW(2), STAKE_ROW(3),
     STAKE_ROW(4), STAKE_ROW(5), ACTOR_LIST_END,
 };
@@ -2815,8 +2824,8 @@ LATE_DATA Uint16 YampiDesertKingScorpionStakes[] = {
     STAKE_ROW(0), STAKE_ROW(1), STAKE_ROW(2), ACTOR_LIST_END,
 };
 
-// The Blow Mace chest's room's stake.
-LATE_DATA ALIGNED(4) Uint16 YampiDesertBlowMaceChestStakes[] = {
+// The cavern's stake.
+LATE_DATA ALIGNED(4) Uint16 YampiDesertCavernStakes[] = {
     STAKE_ROW(0), ACTOR_LIST_END,
 };
 
@@ -2852,12 +2861,12 @@ LATE_DATA Sint16 YampiDesertSpringCaveExitRegions[] = {
 };
 
 LATE_DATA Uint32 SceneExits[] = {
-    SCENE_EXITS(YampiDesertGuardianRingChest),
-    SCENE_EXIT(YAMPI_DESERT_GUARDIAN_RING_CHEST_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_YAMPI_DESERT_GUARDIAN_RING_CHEST),
-    SCENE_EXIT(YAMPI_DESERT_GUARDIAN_RING_CHEST_TO_YAMPI_DESERT_SPRING, YampiDesertSpring, YAMPI_DESERT_SPRING_FROM_YAMPI_DESERT_GUARDIAN_RING_CHEST),
+    SCENE_EXITS(YampiDesertEntrance),
+    SCENE_EXIT(YAMPI_DESERT_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_YAMPI_DESERT_ENTRANCE),
+    SCENE_EXIT(YAMPI_DESERT_ENTRANCE_TO_YAMPI_DESERT_SPRING, YampiDesertSpring, YAMPI_DESERT_SPRING_FROM_YAMPI_DESERT_ENTRANCE),
     SCENE_EXITS(YampiDesertSpring),
-    SCENE_EXIT(YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_GUARDIAN_RING_CHEST, YampiDesertGuardianRingChest, YAMPI_DESERT_GUARDIAN_RING_CHEST_FROM_YAMPI_DESERT_SPRING),
-    SCENE_EXIT(YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_COINS_PUDDLE, YampiDesertCoinsPuddle, YAMPI_DESERT_COINS_PUDDLE_FROM_YAMPI_DESERT_SPRING),
+    SCENE_EXIT(YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_ENTRANCE, YampiDesertEntrance, YAMPI_DESERT_ENTRANCE_FROM_YAMPI_DESERT_SPRING),
+    SCENE_EXIT(YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_PUDDLES, YampiDesertPuddles, YAMPI_DESERT_PUDDLES_FROM_YAMPI_DESERT_SPRING),
     SCENE_EXIT(YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_SPRING_CAVE_NORTH, YampiDesertSpringCave, YAMPI_DESERT_SPRING_CAVE_FROM_YAMPI_DESERT_SPRING_NORTH),
     SCENE_EXIT(YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_BLITZ, YampiDesertBlitz, YAMPI_DESERT_BLITZ_FROM_YAMPI_DESERT_SPRING),
     SCENE_EXIT(YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_SPRING_CAVE_SOUTH, YampiDesertSpringCave, YAMPI_DESERT_SPRING_CAVE_FROM_YAMPI_DESERT_SPRING_SOUTH),
@@ -2874,20 +2883,20 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXIT(EXIT_TO_NORTH_PART, YampiDesertKingScorpion, ENTRANCE_FROM_SOUTH_PART),
     SCENE_EXIT(EXIT_TO_SOUTH_PART, YampiDesertKingScorpion, ENTRANCE_FROM_NORTH_PART),
     SCENE_EXIT(YAMPI_DESERT_KING_SCORPION_TO_YAMPI_DESERT_SCORPION_PIT, YampiDesertScorpionPit, YAMPI_DESERT_SCORPION_PIT_FROM_YAMPI_DESERT_KING_SCORPION),
-    SCENE_EXITS(YampiDesertCoinsPuddle),
-    SCENE_EXIT(YAMPI_DESERT_COINS_PUDDLE_TO_YAMPI_DESERT_SPRING, YampiDesertSpring, YAMPI_DESERT_SPRING_FROM_YAMPI_DESERT_COINS_PUDDLE),
-    SCENE_EXIT(YAMPI_DESERT_COINS_PUDDLE_TO_YAMPI_DESERT_BLOW_MACE_CHEST, YampiDesertBlowMaceChest, YAMPI_DESERT_BLOW_MACE_CHEST_FROM_YAMPI_DESERT_COINS_PUDDLE),
+    SCENE_EXITS(YampiDesertPuddles),
+    SCENE_EXIT(YAMPI_DESERT_PUDDLES_TO_YAMPI_DESERT_SPRING, YampiDesertSpring, YAMPI_DESERT_SPRING_FROM_YAMPI_DESERT_PUDDLES),
+    SCENE_EXIT(YAMPI_DESERT_PUDDLES_TO_YAMPI_DESERT_CAVERN, YampiDesertCavern, YAMPI_DESERT_CAVERN_FROM_YAMPI_DESERT_PUDDLES),
     SCENE_EXITS(YampiDesertSandPass),
-    SCENE_EXIT(YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_BLOW_MACE_CHEST, YampiDesertBlowMaceChest, YAMPI_DESERT_BLOW_MACE_CHEST_FROM_YAMPI_DESERT_SAND_PASS),
-    SCENE_EXIT(YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_TRAINERS_WHIP_CHEST, YampiDesertTrainersWhipChest, YAMPI_DESERT_TRAINERS_WHIP_CHEST_FROM_YAMPI_DESERT_SAND_PASS),
-    SCENE_EXITS(YampiDesertTrainersWhipChest),
-    SCENE_EXIT(YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_YAMPI_DESERT_SAND_PASS, YampiDesertSandPass, YAMPI_DESERT_SAND_PASS_FROM_YAMPI_DESERT_TRAINERS_WHIP_CHEST),
-    SCENE_EXIT(YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_YAMPI_DESERT_TRAINERS_WHIP_CHEST),
-    SCENE_EXIT(YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_YAMPI_DESERT_HIDDEN_PSYNERGY_STONE, YampiDesertHiddenPsynergyStone, YAMPI_DESERT_HIDDEN_PSYNERGY_STONE_FROM_YAMPI_DESERT_TRAINERS_WHIP_CHEST),
-    SCENE_EXIT(YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST, YampiDesertCaveWaterOfLifeChest, YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST_FROM_YAMPI_DESERT_TRAINERS_WHIP_CHEST),
-    SCENE_EXITS(YampiDesertHiddenPsynergyStone),
-    SCENE_EXIT(YAMPI_DESERT_HIDDEN_PSYNERGY_STONE_TO_YAMPI_DESERT_TRAINERS_WHIP_CHEST, YampiDesertTrainersWhipChest, YAMPI_DESERT_TRAINERS_WHIP_CHEST_FROM_YAMPI_DESERT_HIDDEN_PSYNERGY_STONE),
-    SCENE_EXIT(YAMPI_DESERT_HIDDEN_PSYNERGY_STONE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_YAMPI_DESERT_HIDDEN_PSYNERGY_STONE),
+    SCENE_EXIT(YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_CAVERN, YampiDesertCavern, YAMPI_DESERT_CAVERN_FROM_YAMPI_DESERT_SAND_PASS),
+    SCENE_EXIT(YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_SAND_SLIDES, YampiDesertSandSlides, YAMPI_DESERT_SAND_SLIDES_FROM_YAMPI_DESERT_SAND_PASS),
+    SCENE_EXITS(YampiDesertSandSlides),
+    SCENE_EXIT(YAMPI_DESERT_SAND_SLIDES_TO_YAMPI_DESERT_SAND_PASS, YampiDesertSandPass, YAMPI_DESERT_SAND_PASS_FROM_YAMPI_DESERT_SAND_SLIDES),
+    SCENE_EXIT(YAMPI_DESERT_SAND_SLIDES_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_YAMPI_DESERT_SAND_SLIDES),
+    SCENE_EXIT(YAMPI_DESERT_SAND_SLIDES_TO_YAMPI_DESERT_SOUTH_EXIT, YampiDesertSouthExit, YAMPI_DESERT_SOUTH_EXIT_FROM_YAMPI_DESERT_SAND_SLIDES),
+    SCENE_EXIT(YAMPI_DESERT_SAND_SLIDES_TO_YAMPI_DESERT_CAVE_ENTRANCE, YampiDesertCaveEntrance, YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_SAND_SLIDES),
+    SCENE_EXITS(YampiDesertSouthExit),
+    SCENE_EXIT(YAMPI_DESERT_SOUTH_EXIT_TO_YAMPI_DESERT_SAND_SLIDES, YampiDesertSandSlides, YAMPI_DESERT_SAND_SLIDES_FROM_YAMPI_DESERT_SOUTH_EXIT),
+    SCENE_EXIT(YAMPI_DESERT_SOUTH_EXIT_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_YAMPI_DESERT_SOUTH_EXIT),
     SCENE_EXITS(YampiDesertScorpionPit),
     SCENE_EXIT(YAMPI_DESERT_SCORPION_PIT_TO_YAMPI_DESERT_KING_SCORPION, YampiDesertKingScorpion, YAMPI_DESERT_KING_SCORPION_FROM_YAMPI_DESERT_SCORPION_PIT),
     SCENE_EXITS(YampiDesertSpringCave),
@@ -2895,9 +2904,9 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXIT(SPRING_CAVE_TO_LOWER_CAVE, YampiDesertSpringCave, SPRING_CAVE_FROM_CHAMBER),
     SCENE_EXIT(YAMPI_DESERT_SPRING_CAVE_TO_YAMPI_DESERT_SPRING_SOUTH, YampiDesertSpring, YAMPI_DESERT_SPRING_FROM_YAMPI_DESERT_SPRING_CAVE_SOUTH),
     SCENE_EXIT(SPRING_CAVE_TO_CHAMBER, YampiDesertSpringCave, SPRING_CAVE_FROM_LOWER_CAVE),
-    SCENE_EXITS(YampiDesertBlowMaceChest),
-    SCENE_EXIT(YAMPI_DESERT_BLOW_MACE_CHEST_TO_YAMPI_DESERT_COINS_PUDDLE, YampiDesertCoinsPuddle, YAMPI_DESERT_COINS_PUDDLE_FROM_YAMPI_DESERT_BLOW_MACE_CHEST),
-    SCENE_EXIT(YAMPI_DESERT_BLOW_MACE_CHEST_TO_YAMPI_DESERT_SAND_PASS, YampiDesertSandPass, YAMPI_DESERT_SAND_PASS_FROM_YAMPI_DESERT_BLOW_MACE_CHEST),
+    SCENE_EXITS(YampiDesertCavern),
+    SCENE_EXIT(YAMPI_DESERT_CAVERN_TO_YAMPI_DESERT_PUDDLES, YampiDesertPuddles, YAMPI_DESERT_PUDDLES_FROM_YAMPI_DESERT_CAVERN),
+    SCENE_EXIT(YAMPI_DESERT_CAVERN_TO_YAMPI_DESERT_SAND_PASS, YampiDesertSandPass, YAMPI_DESERT_SAND_PASS_FROM_YAMPI_DESERT_CAVERN),
     SCENE_EXITS_END,
 };
 
@@ -2906,8 +2915,8 @@ LATE_DATA ACTOR_PLACE YampiDesertPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The Guardian Ring chest's room's actors.
-LATE_DATA ACTOR_PLACE YampiDesertGuardianRingChestActorPlacements[] = {
+// The entrance's actors.
+LATE_DATA ACTOR_PLACE YampiDesertEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 424, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 456, 0, 136, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -2994,8 +3003,8 @@ LATE_DATA ACTOR_PLACE YampiDesertKingScorpionActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The Trainer's Whip chest's room's actors.
-LATE_DATA ACTOR_PLACE YampiDesertTrainersWhipChestActorPlacements[] = {
+// The sand slides' actors.
+LATE_DATA ACTOR_PLACE YampiDesertSandSlidesActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 360, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_SIGN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 768, 0, 616, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -3011,8 +3020,8 @@ LATE_DATA ACTOR_PLACE YampiDesertScorpionPitActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The Blow Mace chest's room's actors.
-LATE_DATA ACTOR_PLACE YampiDesertBlowMaceChestActorPlacements[] = {
+// The cavern's actors.
+LATE_DATA ACTOR_PLACE YampiDesertCavernActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 504, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
@@ -3029,16 +3038,16 @@ LATE_DATA CUE YampiDesertCues[] = {
     {CUE_TABLE_END},
 };
 
-// The Guardian Ring chest's room's cues.
-LATE_DATA CUE YampiDesertGuardianRingChestCues[] = {
-    {CUE_EXIT, YAMPI_DESERT_GUARDIAN_RING_CHEST_TO_WORLD_MAP, CONDITION_ALWAYS, YAMPI_DESERT_GUARDIAN_RING_CHEST_TO_WORLD_MAP},
-    {CUE_EXIT, YAMPI_DESERT_GUARDIAN_RING_CHEST_TO_YAMPI_DESERT_SPRING, CONDITION_ALWAYS, YAMPI_DESERT_GUARDIAN_RING_CHEST_TO_YAMPI_DESERT_SPRING},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(0), FLAG_YAMPI_DESERT_STAKE_POUNDED(0), SCRIPT_REF(scYampiDesertPoundGuardianRingChestStake)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(1), FLAG_YAMPI_DESERT_STAKE_POUNDED(1), SCRIPT_REF(scYampiDesertPoundGuardianRingChestStake)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(2), FLAG_YAMPI_DESERT_STAKE_POUNDED(2), SCRIPT_REF(scYampiDesertPoundGuardianRingChestStake)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(3), FLAG_YAMPI_DESERT_STAKE_POUNDED(3), SCRIPT_REF(scYampiDesertPoundGuardianRingChestStake)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(4), FLAG_YAMPI_DESERT_STAKE_POUNDED(4), SCRIPT_REF(scYampiDesertPoundGuardianRingChestStake)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(5), FLAG_YAMPI_DESERT_STAKE_POUNDED(5), SCRIPT_REF(scYampiDesertPoundGuardianRingChestStake)},
+// The entrance's cues.
+LATE_DATA CUE YampiDesertEntranceCues[] = {
+    {CUE_EXIT, YAMPI_DESERT_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS, YAMPI_DESERT_ENTRANCE_TO_WORLD_MAP},
+    {CUE_EXIT, YAMPI_DESERT_ENTRANCE_TO_YAMPI_DESERT_SPRING, CONDITION_ALWAYS, YAMPI_DESERT_ENTRANCE_TO_YAMPI_DESERT_SPRING},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(0), FLAG_YAMPI_DESERT_STAKE_POUNDED(0), SCRIPT_REF(scYampiDesertPoundEntranceStake)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(1), FLAG_YAMPI_DESERT_STAKE_POUNDED(1), SCRIPT_REF(scYampiDesertPoundEntranceStake)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(2), FLAG_YAMPI_DESERT_STAKE_POUNDED(2), SCRIPT_REF(scYampiDesertPoundEntranceStake)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(3), FLAG_YAMPI_DESERT_STAKE_POUNDED(3), SCRIPT_REF(scYampiDesertPoundEntranceStake)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(4), FLAG_YAMPI_DESERT_STAKE_POUNDED(4), SCRIPT_REF(scYampiDesertPoundEntranceStake)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(5), FLAG_YAMPI_DESERT_STAKE_POUNDED(5), SCRIPT_REF(scYampiDesertPoundEntranceStake)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertCastSand)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertEndSand)},
     {CUE_TABLE_END},
@@ -3046,8 +3055,8 @@ LATE_DATA CUE YampiDesertGuardianRingChestCues[] = {
 
 // The spring's room's cues.
 LATE_DATA CUE YampiDesertSpringCues[] = {
-    {CUE_EXIT, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_GUARDIAN_RING_CHEST, CONDITION_ALWAYS, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_GUARDIAN_RING_CHEST},
-    {CUE_EXIT, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_COINS_PUDDLE, CONDITION_ALWAYS, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_COINS_PUDDLE},
+    {CUE_EXIT, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_ENTRANCE, CONDITION_ALWAYS, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_ENTRANCE},
+    {CUE_EXIT, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_PUDDLES, CONDITION_ALWAYS, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_PUDDLES},
     {CUE_EXIT, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_SPRING_CAVE_NORTH, CONDITION_ALWAYS, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_SPRING_CAVE_NORTH},
     {CUE_EXIT, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_BLITZ, CONDITION_ALWAYS, YAMPI_DESERT_SPRING_TO_YAMPI_DESERT_BLITZ},
     {STEP_CUE_WALKING, METATILE_AROUND_LADDER_PUDDLE, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertClimbRevealedLadder)},
@@ -3147,10 +3156,10 @@ LATE_DATA CUE YampiDesertKingScorpionCues[] = {
     {CUE_TABLE_END},
 };
 
-// The cues of the room north of the spring, with the 315 coins.
-LATE_DATA CUE YampiDesertCoinsPuddleCues[] = {
-    {CUE_EXIT, YAMPI_DESERT_COINS_PUDDLE_TO_YAMPI_DESERT_SPRING, CONDITION_ALWAYS, YAMPI_DESERT_COINS_PUDDLE_TO_YAMPI_DESERT_SPRING},
-    {CUE_EXIT, YAMPI_DESERT_COINS_PUDDLE_TO_YAMPI_DESERT_BLOW_MACE_CHEST, CONDITION_ALWAYS, YAMPI_DESERT_COINS_PUDDLE_TO_YAMPI_DESERT_BLOW_MACE_CHEST},
+// The puddles room's cues.
+LATE_DATA CUE YampiDesertPuddlesCues[] = {
+    {CUE_EXIT, YAMPI_DESERT_PUDDLES_TO_YAMPI_DESERT_SPRING, CONDITION_ALWAYS, YAMPI_DESERT_PUDDLES_TO_YAMPI_DESERT_SPRING},
+    {CUE_EXIT, YAMPI_DESERT_PUDDLES_TO_YAMPI_DESERT_CAVERN, CONDITION_ALWAYS, YAMPI_DESERT_PUDDLES_TO_YAMPI_DESERT_CAVERN},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertCastSand)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertEndSand)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_SCOOP, PSYNERGY_PHASE_ACTS), METATILE_COINS_PUDDLE, FLAG_YAMPI_DESERT_COINS_PUDDLE_DUG_UP, SCRIPT_REF(scYampiDesertDigUpCoins)},
@@ -3159,19 +3168,19 @@ LATE_DATA CUE YampiDesertCoinsPuddleCues[] = {
 
 // The sand pass's cues.
 LATE_DATA CUE YampiDesertSandPassCues[] = {
-    {CUE_EXIT, YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_BLOW_MACE_CHEST, CONDITION_ALWAYS, YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_BLOW_MACE_CHEST},
-    {CUE_EXIT, YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_TRAINERS_WHIP_CHEST, CONDITION_ALWAYS, YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_TRAINERS_WHIP_CHEST},
+    {CUE_EXIT, YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_CAVERN, CONDITION_ALWAYS, YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_CAVERN},
+    {CUE_EXIT, YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_SAND_SLIDES, CONDITION_ALWAYS, YAMPI_DESERT_SAND_PASS_TO_YAMPI_DESERT_SAND_SLIDES},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertCastSand)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertEndSand)},
     {CUE_TABLE_END},
 };
 
-// The Trainer's Whip chest's room's cues.
-LATE_DATA CUE YampiDesertTrainersWhipChestCues[] = {
-    {CUE_EXIT, YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_YAMPI_DESERT_SAND_PASS, CONDITION_ALWAYS, YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_YAMPI_DESERT_SAND_PASS},
-    {CUE_EXIT, YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_WORLD_MAP, CONDITION_ALWAYS, YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_WORLD_MAP},
-    {CUE_EXIT, YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_YAMPI_DESERT_HIDDEN_PSYNERGY_STONE, CONDITION_ALWAYS, YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_YAMPI_DESERT_HIDDEN_PSYNERGY_STONE},
-    {CUE_EXIT, YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST, CONDITION_ALWAYS, YAMPI_DESERT_TRAINERS_WHIP_CHEST_TO_YAMPI_DESERT_CAVE_WATER_OF_LIFE_CHEST},
+// The sand slides' cues.
+LATE_DATA CUE YampiDesertSandSlidesCues[] = {
+    {CUE_EXIT, YAMPI_DESERT_SAND_SLIDES_TO_YAMPI_DESERT_SAND_PASS, CONDITION_ALWAYS, YAMPI_DESERT_SAND_SLIDES_TO_YAMPI_DESERT_SAND_PASS},
+    {CUE_EXIT, YAMPI_DESERT_SAND_SLIDES_TO_WORLD_MAP, CONDITION_ALWAYS, YAMPI_DESERT_SAND_SLIDES_TO_WORLD_MAP},
+    {CUE_EXIT, YAMPI_DESERT_SAND_SLIDES_TO_YAMPI_DESERT_SOUTH_EXIT, CONDITION_ALWAYS, YAMPI_DESERT_SAND_SLIDES_TO_YAMPI_DESERT_SOUTH_EXIT},
+    {CUE_EXIT, YAMPI_DESERT_SAND_SLIDES_TO_YAMPI_DESERT_CAVE_ENTRANCE, CONDITION_ALWAYS, YAMPI_DESERT_SAND_SLIDES_TO_YAMPI_DESERT_CAVE_ENTRANCE},
     {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_ROPE_POST, FLAG_YAMPI_DESERT_ROPE_TIED, 0},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertCastSand)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertEndSand)},
@@ -3183,10 +3192,10 @@ LATE_DATA CUE YampiDesertTrainersWhipChestCues[] = {
     {CUE_TABLE_END},
 };
 
-// The cues of the room of the hidden Psynergy Stone.
-LATE_DATA CUE YampiDesertHiddenPsynergyStoneCues[] = {
-    {CUE_EXIT, YAMPI_DESERT_HIDDEN_PSYNERGY_STONE_TO_YAMPI_DESERT_TRAINERS_WHIP_CHEST, CONDITION_ALWAYS, YAMPI_DESERT_HIDDEN_PSYNERGY_STONE_TO_YAMPI_DESERT_TRAINERS_WHIP_CHEST},
-    {CUE_EXIT, YAMPI_DESERT_HIDDEN_PSYNERGY_STONE_TO_WORLD_MAP, CONDITION_ALWAYS, YAMPI_DESERT_HIDDEN_PSYNERGY_STONE_TO_WORLD_MAP},
+// The south exit's cues.
+LATE_DATA CUE YampiDesertSouthExitCues[] = {
+    {CUE_EXIT, YAMPI_DESERT_SOUTH_EXIT_TO_YAMPI_DESERT_SAND_SLIDES, CONDITION_ALWAYS, YAMPI_DESERT_SOUTH_EXIT_TO_YAMPI_DESERT_SAND_SLIDES},
+    {CUE_EXIT, YAMPI_DESERT_SOUTH_EXIT_TO_WORLD_MAP, CONDITION_ALWAYS, YAMPI_DESERT_SOUTH_EXIT_TO_WORLD_MAP},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertRevealPsynergyStone)},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertHidePsynergyStone)},
     {CUE_TABLE_END},
@@ -3207,10 +3216,10 @@ LATE_DATA CUE YampiDesertSpringCaveCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE YampiDesertBlowMaceChestCues[] = {
-    {CUE_EXIT, YAMPI_DESERT_BLOW_MACE_CHEST_TO_YAMPI_DESERT_COINS_PUDDLE, CONDITION_ALWAYS, YAMPI_DESERT_BLOW_MACE_CHEST_TO_YAMPI_DESERT_COINS_PUDDLE},
-    {CUE_EXIT, YAMPI_DESERT_BLOW_MACE_CHEST_TO_YAMPI_DESERT_SAND_PASS, CONDITION_ALWAYS, YAMPI_DESERT_BLOW_MACE_CHEST_TO_YAMPI_DESERT_SAND_PASS},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(0), FLAG_YAMPI_DESERT_STAKE_POUNDED(0), SCRIPT_REF(scYampiDesertPoundBlowMaceChestStake)},
+LATE_DATA CUE YampiDesertCavernCues[] = {
+    {CUE_EXIT, YAMPI_DESERT_CAVERN_TO_YAMPI_DESERT_PUDDLES, CONDITION_ALWAYS, YAMPI_DESERT_CAVERN_TO_YAMPI_DESERT_PUDDLES},
+    {CUE_EXIT, YAMPI_DESERT_CAVERN_TO_YAMPI_DESERT_SAND_PASS, CONDITION_ALWAYS, YAMPI_DESERT_CAVERN_TO_YAMPI_DESERT_SAND_PASS},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS), STAKE(0), FLAG_YAMPI_DESERT_STAKE_POUNDED(0), SCRIPT_REF(scYampiDesertPoundCavernStake)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertCastSand)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scYampiDesertEndSand)},
     {CUE_TABLE_END},

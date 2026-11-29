@@ -13,8 +13,6 @@
 // Italian and Spanish.
 #    define TARGET_SET_DJINNI_WIDTH_ITALIAN 10
 #    define TARGET_SET_DJINNI_WIDTH_SPANISH 11
-extern const Uint8 OwnerStatusKpString[];
-extern const Uint8 OwnerStatusPvString[];
 #endif
 
 // The HP and PP window's width, and the one-line windows' of a revival or a cure of poison.
@@ -97,7 +95,6 @@ extern const Uint8 OwnerStatusPvString[];
 #define TARGET_BOB(y)                                                                              \
     {                                                                                              \
         Sint32 bob = sySin(TickCount * (TRIG_TURN / 16));                                          \
-                                                                                                   \
         if (bob < 0)                                                                               \
             bob += toFIXED(1) / 2 - 1;                                                             \
         (y) += bob >> 15;                                                                          \
@@ -209,7 +206,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection, Sint32 mode, Uint32 spread, 
 
                 if (candidateIds[j] == BATTLE_UNIT_REMOVED)
                     continue;
-                candidate = syUnitGet(candidateIds[j]);
+                candidate = gmUnitGet(candidateIds[j]);
                 switch (kind)
                 {
                     case TARGET_HINT_REVIVE:
@@ -262,7 +259,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection, Sint32 mode, Uint32 spread, 
         targetIndex = (targetCount - 1) / 2;
     while (candidateIds[targetIndex] == BATTLE_UNIT_REMOVED
            || (syGameFlagGet(FLAG_LINK_BATTLE) && mode == ABILITY_TARGET_FOES
-               && syUnitGet(candidateIds[targetIndex])->hp == 0))
+               && gmUnitGet(candidateIds[targetIndex])->hp == 0))
     {
         targetIndex  = targetIndex + targetCount - 1;
         targetIndex %= targetCount;
@@ -290,7 +287,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection, Sint32 mode, Uint32 spread, 
         drawCursors = 0;
         btMotionProjectCursorPointStub(candidateIds[targetIndex], &selectedPos);
         ((Uint32 *)firstSprite)[1] = OBJ_SIZE_16X16 | OBJ_256_COLORS;
-        syIOWrite32(0, &((Uint32 *)firstSprite)[2]);
+        IO_WRITE32(0, &((Uint32 *)firstSprite)[2]);
         // The cursor: 32 ticks (256 bytes each), a tick every four ticks, bobbing 2 pixels each way
         // every 16 ticks.
         firstSprite->tile =
@@ -392,7 +389,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection, Sint32 mode, Uint32 spread, 
             {
                 if (spread != ABILITY_RANGE_ALL && kind != TARGET_HINT_NONE)
                 {
-                    unit = syUnitGet(candidateIds[targetIndex]);
+                    unit = gmUnitGet(candidateIds[targetIndex]);
                     btMotionProjectCursorPointStub(candidateIds[targetIndex], &selectedPos);
                     if (conditionWindow != NULL)
                         mnWindowClose(conditionWindow, 1);
@@ -680,7 +677,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection, Sint32 mode, Uint32 spread, 
                 // An enemy: its name, centred under it and kept within the window;
                 // ENEMY_MYSTERY_MAN and ENEMY_MYSTERY_WOMAN are named "Mystery Man" and "Mystery
                 // Woman".
-                target = syUnitGet(candidateIds[targetIndex]);
+                target = gmUnitGet(candidateIds[targetIndex]);
                 btMotionProjectCursorPointStub(candidateIds[targetIndex], &namePos);
                 TARGET_BOB(namePos.y);
                 if (target->enemyId == ENEMY_MYSTERY_WOMAN || target->enemyId == ENEMY_MYSTERY_MAN)

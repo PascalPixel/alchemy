@@ -1,46 +1,35 @@
-	.ifndef GUARD_ED_ASM_H
-	.set GUARD_ED_ASM_H, 1
+@ The edition for the assembler: EDITION_INTERNATIONAL is 1 in every edition
+@ but the Japanese, and building more than one edition at once is an error.
+	.ifndef ALCHEMY_EDITION_INC
+	.set ALCHEMY_EDITION_INC, 1
 	.set EDITION_INTERNATIONAL, 0
-	.ifdef TLA_EDITION_JA
+	.macro select_edition international
 	.ifdef EDITION_SELECTED
 	.error "multiple game editions selected"
 	.endif
 	.set EDITION_SELECTED, 1
-	.set EDITION_INTERNATIONAL, 0
+	.set EDITION_INTERNATIONAL, \international
+	.endm
+	.ifdef TLA_EDITION_JA
+	select_edition 0
 	.endif
 	.ifdef TLA_EDITION_EN
-	.ifdef EDITION_SELECTED
-	.error "multiple game editions selected"
-	.endif
-	.set EDITION_SELECTED, 1
-	.set EDITION_INTERNATIONAL, 1
+	select_edition 1
 	.endif
 	.ifdef TLA_EDITION_DE
-	.ifdef EDITION_SELECTED
-	.error "multiple game editions selected"
-	.endif
-	.set EDITION_SELECTED, 1
-	.set EDITION_INTERNATIONAL, 1
+	select_edition 1
 	.endif
 	.ifdef TLA_EDITION_ES
-	.ifdef EDITION_SELECTED
-	.error "multiple game editions selected"
-	.endif
-	.set EDITION_SELECTED, 1
-	.set EDITION_INTERNATIONAL, 1
+	select_edition 1
 	.endif
 	.ifdef TLA_EDITION_FR
-	.ifdef EDITION_SELECTED
-	.error "multiple game editions selected"
-	.endif
-	.set EDITION_SELECTED, 1
-	.set EDITION_INTERNATIONAL, 1
+	select_edition 1
 	.endif
 	.ifdef TLA_EDITION_IT
-	.ifdef EDITION_SELECTED
-	.error "multiple game editions selected"
+	select_edition 1
 	.endif
-	.set EDITION_SELECTED, 1
-	.set EDITION_INTERNATIONAL, 1
+	.ifndef EDITION_SELECTED
+	.error "no TLA edition selected"
 	.endif
+	.purgem select_edition
 	.endif

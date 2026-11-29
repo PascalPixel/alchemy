@@ -38,8 +38,7 @@ typedef enum BURST_SHOWER_SHEET
 {
     BURST_SHOWER_BUBBLE      = 4096, // the bubble, each row written twice
     BURST_SHOWER_PICTURE     = 3158, // the mode's bursts, faces, bolts or rocks
-    // Gravel Blow's rock shards, as SpireShardPictures counts from them.
-    BURST_SHOWER_ROCK_SHARDS = 5266,
+    BURST_SHOWER_ROCK_SHARDS = 5266, // Gravel Blow's rock shards, base of SpireShardPictures
     BURST_SHOWER_DJINNI      = 26048 // the prelude's small Djinni
 } BURST_SHOWER_SHEET;
 
@@ -62,9 +61,12 @@ typedef enum BURST_SHOWER_SHEET
 #define FLASH_BURST_HOLES(picture) ((picture) * 512 + 1024)
 #define SMOKE_PUFF_HOLES(picture)  ((picture) * 256 + 512)
 
-#define BURST_SHOWER_BURSTS        48 // one fired a tick from tick 0
-#define BURST_SHOWER_BURST_LIFE    24 // ticks each shot lives
-#define BURST_SHOWER_NOTE_LIFE     32 // ticks each music note lives
+// One fired a tick from tick 0.
+#define BURST_SHOWER_BURSTS        48
+// Ticks each shot lives.
+#define BURST_SHOWER_BURST_LIFE    24
+// Ticks each music note lives.
+#define BURST_SHOWER_NOTE_LIFE     32
 // Aging Gas fires AGING_GAS_BURSTS shots, and AGING_GAS_MOTES motes burst from the first target, of
 // which the first AGING_GAS_DRAWN_MOTES are drawn into the user.
 #define AGING_GAS_BURSTS           16

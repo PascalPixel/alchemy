@@ -126,8 +126,10 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
 }
 
 #define DRAIN_MOTES_PER_TARGET 128
-#define DRAIN_DRAWN            32 // motes drawn for each target
-#define DRAIN_MOTE_SIZE        6  // a mote's size in pixels
+// Motes drawn for each target.
+#define DRAIN_DRAWN            32
+// A mote's size in pixels.
+#define DRAIN_MOTE_SIZE        6
 // Drain runs DRAIN_TARGET_TICKS a target and then this many; the user glows from DRAIN_GLOW_TICK
 // until DRAIN_GLOW_END_TICKS before the end.
 #define DRAIN_END_TICKS        72

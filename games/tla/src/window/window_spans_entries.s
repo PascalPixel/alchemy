@@ -3,10 +3,6 @@
 @ (window_spans.c) that follows, a mode switch inside a function.
 @ The halfword after it is never run.
 .syntax unified
-	.thumb
-	.global mnScanlineWindowBuildSpansCode
-mnScanlineWindowBuildSpansCode:
-	bx	pc
-AlchemyUncredited080388fe:
-	.2byte	0x0200
-AlchemyUncreditedEnd080388fe:
+	.include "games/tla/src/system/stub.inc"
+
+	arm_entry mnScanlineWindowBuildSpansCode

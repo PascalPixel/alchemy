@@ -2,8 +2,7 @@
 
 #define THOR_OPENING_TICKS              170 // ticks of the ring, triangle and beam
 #define THOR_STORM_TICKS                128 // ticks of the pillar, Thor and his bolts
-// The opening's beam of light, and the storm's bolts.
-#define THOR_BEAM_TICK                  151
+#define THOR_BEAM_TICK                  151 // The opening's beam of light, and the storm's bolts
 #define THOR_BOLTS_TICK                 80
 
 // The sparks, from the first word after the glint pictures that draw the crackles of lightning.
@@ -68,8 +67,10 @@
 #define THOR_PILLAR_INTERVAL            128
 #define THOR_PILLAR_TICK                8
 
-#define THOR_BOLTS                      18 // bolts, one each 2 ticks from THOR_BOLTS_TICK
-#define THOR_FLASHES                    6  // the canvas flashes, one each 8 ticks from then
+// Bolts, one each 2 ticks from THOR_BOLTS_TICK.
+#define THOR_BOLTS                      18
+// The canvas flashes, one each 8 ticks from then.
+#define THOR_FLASHES                    6
 // The level each flash fills the canvas to.
 #define THOR_BOLT_FLASH_LEVEL           16
 

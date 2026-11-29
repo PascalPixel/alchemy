@@ -1169,7 +1169,7 @@ static void scFuchinFallsCaveSettleFourthLog(void)
 // Creates an actor that stands still and is drawn hidden, so that the player never sees it.
 static ACTOR *scFuchinFallsCaveCreateHiddenActor(Sint32 x, Sint32 y, Sint32 z, Sint32 resourceId)
 {
-    ACTOR *actor = syFieldActorCreate(resourceId, x, y, z);
+    ACTOR *actor = scFieldActorCreate(resourceId, x, y, z);
 
     if (actor != NULL)
     {
@@ -1729,7 +1729,7 @@ static void scImilFuchinFallsPlaceDragonsEye(void)
     ICON_TRANSFER *glyph;
     Uint8          clear = 0;
 
-    actor                = syFieldActorCreate(SPRITE_BLANK, toFIXED(248), toFIXED(8), toFIXED(152));
+    actor                = scFieldActorCreate(SPRITE_BLANK, toFIXED(248), toFIXED(8), toFIXED(152));
     if (actor != NULL)
     {
         sprite                   = actor->sprite;

@@ -7,13 +7,12 @@
 
 #include "types.h"
 #include "edition.h"
-#include "battle/battle_summon.h"
+#include "battle/battle_sprites.h"
 #include "battle/battle_unit.h"
-#include "item.h"
-#include "character_ids.h"
-#include "character.h"
-#include "battle/battle_type.h"
-#include "game/class_djinn.h"
+#include "game/item.h"
+#include "game/character_ids.h"
+#include "game/character.h"
+#include "battle/battle_action_run.h"
 #include "flags.h"
 #include "system.h"
 #include "game/game_functions.h"
@@ -171,7 +170,7 @@ extern const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[];
 extern const CHARACTER_DEFINITION CharacterDefinitionTable[];
 const CHARACTER_DEFINITION       *gmCharacterGetDefinition(Sint32 character);
 extern const Sint32               CharacterNewGameIds[];
-// Each item's rare item counter number plus one, 0 for an ordinary item (rare_item_counters.c).
+// Each item's rare item counter number plus one, 0 for an ordinary item (rare_item_stock.c).
 extern const Uint16               ItemRareItemCounters[512];
 // Each character's element group (experience_table.c).
 extern const Uint8                CharacterElementGroupTable[];
@@ -185,7 +184,7 @@ extern const Sint16               CharacterSpriteTable[];
 // The class series by a character's strongest and second element (element_table.c).
 extern const Sint32               ClassSeriesByElements[4][4];
 // Four rows of five numbers a new game copies after RareItemStock, which nothing is known to read
-// (rare_item_counters.c).
+// (rare_item_stock.c).
 extern const Uint8                NewGameSceneStateTable[4][5];
 // What "Transfer data from Golden Sun" takes from The Broken Seal's save: the flags it copies, and
 // the chance of each of its Djinn being handed out when the player transfers none

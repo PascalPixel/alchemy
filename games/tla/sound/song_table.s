@@ -55,10 +55,9 @@ SongTable:
 	song SongMusAJourneyAroundTheWorld, 1
 	song SongMusJourneyToSaveTheWorld, 1
 	song SongMusStaffCredit, 1
+	.rept 4
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongMusBattleJenna, 1
 	song SongMusBattleTheLostAge, 1
 	song SongMusBriggsBattle, 1
@@ -106,10 +105,9 @@ SongTable:
 	song SongMusSuperLucky, 0
 	song SoundEmptySong, 0
 	song SongMusUnusedSilenceJingle, 0
+	.rept 4
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongSeBell, 7
 	song SongSeShopPurchase, 2
 	song SongSeShopSell, 2
@@ -304,10 +302,9 @@ SongTable:
 	song SongSeTakeFlight, 3
 	song SongSeEruptionColumns, 7
 	song SongSeUnusedEruptionColumnsLow, 7
+	.rept 4
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongSeStopExitSe, 5
 	song SoundEmptySong, 0
 	song SongSeTolbiSpringToss, 5
@@ -322,214 +319,13 @@ SongTable:
 	song SongSeStarBounce, 7
 	song SongSeFall, 2
 	song SongSeUnusedSparklingLettering, 3
+	.rept 200
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongSeLash, 5
+	.rept 7
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongSeUnusedCastLow, 7
 	song SongSeUnusedSpinAwaySingle, 3
 	song SongSeJupiterLighthouseBeams, 3
@@ -609,17 +405,9 @@ SongTable:
 	song SongSeSandMove, 5
 	song SongSeCurrent, 5
 	song SongSeRisingRings, 5
+	.rept 11
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongSeUnusedSpinAwayCrash, 7
 	song SongSeUnusedCoinPayoutB, 7
 	song SongSeSpinAway, 7
@@ -634,82 +422,9 @@ SongTable:
 	song SongSeUnusedCoinPayoutHigh, 7
 	song SongSeUnusedWadeShort, 7
 	song SongSeWade, 7
+	.rept 76
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongMusVillageTheme, 1
 	song SongMusGondowanSettlement, 1
 	song SongMusAnUnsettlingFeeling, 1
@@ -721,15 +436,9 @@ SongTable:
 	song SongMusColosseum, 1
 	song SongMusTryYourLuck, 1
 	song SongMusTolbi, 1
+	.rept 9
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongMusAnemosInnerSanctum, 1
 	song SongMusContigo, 1
 	song SongMusElementalStars, 1
@@ -741,74 +450,23 @@ SongTable:
 	song SongMusDehkanPlateau, 1
 	song SongMusGabombaCatacombs, 1
 	song SongMusBabisTheme, 1
+	.rept 10
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongMusSetSailOnTheKaragolSea, 1
 	song SongMusIdejima, 1
 	song SongMusVenusLighthouse, 1
+	.rept 6
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongMusBattleTheBrokenSeal, 1
 	song SongMusBattleWithStarMagician, 1
 	song SongMusBattleWithValukar, 1
 	song SongMusBattleWithSentinel, 1
 	song SongMusBattleWithDullahan, 1
+	.rept 44
 	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
-	song SoundEmptySong, 0
+	.endr
 	song SongMusToBeContinued, 1
 
 SoundEmptySong:

@@ -5,8 +5,10 @@
 // CONDEMN_FADE_TICKS of each.
 #define CONDEMN_PASS_TICKS                 32
 #define CONDEMN_FADE_TICKS                 16
-#define CONDEMN_SWING_TICK                 88  // the reaper swings, in a white flash
-#define CONDEMN_BOUNCE_TICK                120 // the falling target bounces
+// The reaper swings, in a white flash.
+#define CONDEMN_SWING_TICK                 88
+// The falling target bounces.
+#define CONDEMN_BOUNCE_TICK                120
 // How far the reaper sways across and up and down as it circles, in pixels.
 #define CONDEMN_SWAY_X                     16
 #define CONDEMN_SWAY_Y                     4

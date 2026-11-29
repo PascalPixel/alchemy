@@ -1,6 +1,6 @@
 // Move sets the shortcut pillar down: on the button's metatile it holds the door open.
 void scJupiterLighthouseFinishMovingBlock(void)
 {
-    syWait(10);
+    sySynch(10);
     scJupiterLighthouseCheckPillarOnButton();
 }

@@ -10,9 +10,9 @@ Uint32 syRandom(void)
         INCREMENT  = 12345
     };
 
-    Uint32 value = RandomSeed * MULTIPLIER + INCREMENT;
+    Uint32 value = RandWork * MULTIPLIER + INCREMENT;
 
-    RandomSeed   = value;
+    RandWork     = value;
     return (Uint16)(value >> 8);
 }
 
@@ -173,6 +173,11 @@ FIXED sySquartFX(FIXED value)
 {
     return sySquartIWRAM(value) << 8;
 }
+
+#undef ATAN_ENTRIES
+#undef ATAN_ENTRY_ANGLE
+#undef ATAN_RATIO_MAX
+#undef ROOT_BITS
 
 // Returns the basic sprite palettes (BasicSpritePalettes).
 const Uint8 *syPaletteGetBasicSpriteColors(void)

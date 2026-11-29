@@ -731,13 +731,13 @@ void dbShopTestDamageAndAfflictParty(void)
     gmUnitAddPp(FELIX, -50);
     gmUnitAddPp(JENNA, -40);
     gmUnitAddPp(SHEBA, -35);
-    unit         = syUnitGet(FELIX);
+    unit         = gmUnitGet(FELIX);
     unit->poison = POISON_NORMAL;
     unit->haunt  = 1;
-    unit         = syUnitGet(JENNA);
+    unit         = gmUnitGet(JENNA);
     unit->curse  = CURSE_BOUND;
     unit->poison = POISON_VENOM;
-    unit         = syUnitGet(FELIX);
+    unit         = gmUnitGet(FELIX);
     for (i = 0; i < INVENTORY_SLOTS; i++)
     {
         item = gmItemGetDirect(unit->inventory[i]);
@@ -749,7 +749,7 @@ void dbShopTestDamageAndAfflictParty(void)
             break;
         }
     }
-    unit = syUnitGet(JENNA);
+    unit = gmUnitGet(JENNA);
     for (i = 0; i < INVENTORY_SLOTS; i++)
     {
         item = gmItemGetDirect(unit->inventory[i]);
@@ -861,14 +861,14 @@ Sint32 scPrepareMap(void)
 void dbShopTestRaisePartyLevels(Sint32 levels)
 {
     Sint16 owners[16];
-    Sint32 count = syFieldPartyListMembers(owners);
+    Sint32 count = scFieldPartyListMembers(owners);
     Sint32 i;
 
     for (i = 0; i < count;)
     {
         Uint16 owner = owners[i++];
 
-        gmUnitLevelUpTo(owner, syUnitGet(owner)->level + levels);
+        gmUnitLevelUpTo(owner, gmUnitGet(owner)->level + levels);
         gmUnitCalculate(owner);
     }
 }
@@ -878,7 +878,7 @@ void dbShopTestRaisePartyLevels(Sint32 levels)
 // A, and closes on B. Talking to ACTOR_LEVEL_EDITOR.
 void dbShopTestRunLevelEditor(void)
 {
-    UNIT        *unit   = syUnitGet(MainRoutineStateWork.leaderActorId);
+    UNIT        *unit   = gmUnitGet(MainRoutineStateWork.leaderActorId);
     void        *window = mnWindowCreate(0, 0, 30, 9, WINDOW_FLAG_INSTANT);
     const Uint8 *msg    = MsgRaiseEveryoneS;
     Sint32       redraw;

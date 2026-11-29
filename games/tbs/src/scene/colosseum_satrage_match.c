@@ -58,7 +58,7 @@
 #include "field/actor_script.h"
 #include "field/script_inline.h"
 #include "field/field_psynergy_state.h"
-#include "field/pushed_actor.h"
+#include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "scene/colosso_gauge.h"
 #include "scene/colosso_guide.h"
@@ -270,11 +270,16 @@ typedef enum COLOSSEUM_SATRAGE_MATCH_ACTOR_ID
 // scInit restores them.
 enum
 {
-    FLAG_LOG_KNOCKED_DOWN               = FLAG_AREA_TEMP_30, // by Force, on the Board Walk
-    FLAG_WEST_PUDDLE_FROZEN             = FLAG_AREA_TEMP_31, // by Frost
-    FLAG_EAST_PUDDLE_FROZEN             = FLAG_AREA_TEMP_32, // by Frost
-    FLAG_PLANT_GROWN                    = FLAG_AREA_TEMP_33, // by Growth, up The Wall
-    FLAG_LIFTS_HALTED                   = FLAG_AREA_TEMP_34, // by Halt on ACTOR_LIFT_OPERATOR
+    // By Force, on the Board Walk.
+    FLAG_LOG_KNOCKED_DOWN               = FLAG_AREA_TEMP_30,
+    // By Frost.
+    FLAG_WEST_PUDDLE_FROZEN             = FLAG_AREA_TEMP_31,
+    // By Frost.
+    FLAG_EAST_PUDDLE_FROZEN             = FLAG_AREA_TEMP_32,
+    // By Growth, up The Wall.
+    FLAG_PLANT_GROWN                    = FLAG_AREA_TEMP_33,
+    // By Halt on ACTOR_LIFT_OPERATOR.
+    FLAG_LIFTS_HALTED                   = FLAG_AREA_TEMP_34,
     // The stone pillar at the foot of The Wall stands a metatile east of the chest.
     FLAG_WALL_PILLAR_MOVED              = FLAG_AREA_TEMP_35,
     // The bytes of flags that keep the Mini-Maze's three pillars' columns.
@@ -287,8 +292,7 @@ enum
 typedef enum FALLING_LOG_ANIMATION
 {
     FALLING_LOG_ANIMATION_STANDING = 3, // standing on end
-    // Lying across the water, bobbing.
-    FALLING_LOG_ANIMATION_FALLEN   = 4
+    FALLING_LOG_ANIMATION_FALLEN   = 4  // Lying across the water, bobbing
 } FALLING_LOG_ANIMATION;
 
 // SPRITE_YOUNG_MAN_WITH_FAIR_HAIR's two poses at the lever of the shifting floor, which the lifts'
@@ -435,15 +439,15 @@ static void scColosseumSatrageMatchMoveMiniMazePillar(void)
     fdMapGridCopyMetatileAttributes(BOARD_WALK_STORE_COLUMN, 11, 12, 4, 14, 11);
 
     column = FIELD_METATILE(fdActorGet(ACTOR_MINI_MAZE_FIRST_PILLAR)->x.fixed);
-    syFieldGameFlagSetByte(FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN, column);
+    scFieldGameFlagSetByte(FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN, column);
     fdMapGridCopyMetatileAttributes(71, 16, 1, 1, column, 16);
 
     column = FIELD_METATILE(fdActorGet(ACTOR_MINI_MAZE_FIRST_PILLAR + 1)->x.fixed);
-    syFieldGameFlagSetByte(FLAG_MINI_MAZE_SECOND_PILLAR_COLUMN, column);
+    scFieldGameFlagSetByte(FLAG_MINI_MAZE_SECOND_PILLAR_COLUMN, column);
     fdMapGridCopyMetatileAttributes(71, 16, 1, 1, column, 16);
 
     column = FIELD_METATILE(fdActorGet(ACTOR_MINI_MAZE_FIRST_PILLAR + 2)->x.fixed);
-    syFieldGameFlagSetByte(FLAG_MINI_MAZE_THIRD_PILLAR_COLUMN, column);
+    scFieldGameFlagSetByte(FLAG_MINI_MAZE_THIRD_PILLAR_COLUMN, column);
     fdMapGridCopyMetatileAttributes(71, 16, 1, 1, column, 16);
 }
 
@@ -476,14 +480,14 @@ static void scColosseumSatrageMatchKnockDownLog(void)
     obstacle->acceleration = toFIXED(1) / 10;
     obstacle->speedLimit   = toFIXED(6) / 5;
     sySoundPlay(SE_TOPPLE);
-    syFieldActorSetMoveTarget(obstacle, 336, 10, 264);
+    scFieldActorSetMoveTarget(obstacle, 336, 10, 264);
     for (rotationStep = 0, fallTicks = 0; fallTicks < 10; fallTicks++)
     {
         sprite->rotation -= rotationStep;
         sySynch(1);
         rotationStep += FALL_SPIN_ACCELERATION;
     }
-    syFieldActorSetMoveTarget(obstacle, 330, -16, 264);
+    scFieldActorSetMoveTarget(obstacle, 330, -16, 264);
     for (settleRotationStep = SETTLE_SPIN_START, settleTicks = 0; settleTicks < 22; settleTicks++)
     {
         sprite->rotation -= settleRotationStep;
@@ -535,7 +539,7 @@ static void scColosseumSatrageMatchGrowPlant(void)
 // metatile (31, 16), Isaac jumps down to the ground below.
 static void scColosseumSatrageMatchJumpDownFromPost(void)
 {
-    syFieldActorJumpDownLedge(MainRoutineStateWork.leaderActorId, 6, 0);
+    scFieldActorJumpDownLedge(MainRoutineStateWork.leaderActorId, 6, 0);
 }
 
 // Walking west off the top of the stone post just west of the sprout at the foot of The Wall,
@@ -567,7 +571,7 @@ static void scColosseumSatrageMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, S
 
         rider->speedLimit   = toFIXED(1);
         rider->acceleration = toFIXED(1) / 2;
-        syFieldActorSetMoveTargetFX(rider, destX, rider->y.fixed, destZ);
+        scFieldActorSetMoveTargetFX(rider, destX, rider->y.fixed, destZ);
     }
     fdActorSelectAnimation(rider, ANIM_LEADER_WALK_BACKWARDS);
     {
@@ -580,7 +584,7 @@ static void scColosseumSatrageMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, S
 
         log->speedLimit   = toFIXED(1);
         log->acceleration = toFIXED(1) / 2;
-        syFieldActorSetMoveTargetFX(log, destX, log->y.fixed, destZ);
+        scFieldActorSetMoveTargetFX(log, destX, log->y.fixed, destZ);
     }
     if (offsetX < 0 || offsetZ < 0)
     {
@@ -668,7 +672,7 @@ scColosseumSatrageMatchRollLogToMetatile(Sint32 logId, Sint32 halfMetatileX, Sin
     log->speedLimit   = toFIXED(1) / 2;
     log->acceleration = toFIXED(1) / 5;
     fdActorSelectAnimation(log, ColosseumSatrageMatchRollLogScript[heading / (DEGtoANG(90))]);
-    syFieldActorSetMoveTargetFX(log, halfMetatileX, 0, halfMetatileZ);
+    scFieldActorSetMoveTargetFX(log, halfMetatileX, 0, halfMetatileZ);
     fdScriptWait(6);
     fdActorSetAnimation(pusher, ANIM_WALK);
     // Follow halfway behind the rolling log while its finish effect runs.
@@ -677,7 +681,7 @@ scColosseumSatrageMatchRollLogToMetatile(Sint32 logId, Sint32 halfMetatileX, Sin
         (Sint32)log);
     fdActorSetSpeedAndAcceleration(pusher, 0.5, 0.2);
     fdActorSelectAnimation(pusherActor, ANIM_WALK);
-    syFieldActorSetMoveTargetFX(
+    scFieldActorSetMoveTargetFX(
         pusherActor, pusherActor->x.fixed + offsetX, 0, pusherActor->z.fixed + offsetZ);
     sySoundPlay(SE_HEAVY_MOVE);
     fdActorWaitForMove(pusherActor);
@@ -853,25 +857,25 @@ static void scColosseumSatrageMatchUpdateLifts(void)
         ColosseumSatrageMatchLiftsApart ^= 1;
         if (ColosseumSatrageMatchLiftsApart != 0)
         {
-            syFieldActorSetMoveTarget(
+            scFieldActorSetMoveTarget(
                 fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT), 936, 0, 184);
-            syFieldActorSetMoveTarget(
+            scFieldActorSetMoveTarget(
                 fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 1), 968, 0, 248);
-            syFieldActorSetMoveTarget(
+            scFieldActorSetMoveTarget(
                 fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 2), 1000, 0, 184);
-            syFieldActorSetMoveTarget(
+            scFieldActorSetMoveTarget(
                 fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_LAST_LIFT), 1032, 0, 248);
             fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_APART);
         }
         else
         {
-            syFieldActorSetMoveTarget(
+            scFieldActorSetMoveTarget(
                 fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT), 936, 0, 216);
-            syFieldActorSetMoveTarget(
+            scFieldActorSetMoveTarget(
                 fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 1), 968, 0, 216);
-            syFieldActorSetMoveTarget(
+            scFieldActorSetMoveTarget(
                 fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 2), 1000, 0, 216);
-            syFieldActorSetMoveTarget(
+            scFieldActorSetMoveTarget(
                 fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_LAST_LIFT), 1032, 0, 216);
             fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
         }
@@ -1112,7 +1116,7 @@ Sint32 scInit(void)
     fdMapGridCopyMetatileAttributes(52, 28, 1, 3, column, 13);
 
     // Each Mini-Maze pillar returns to the column its area temp flag byte keeps.
-    x = syFieldGameFlagGetByte(FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN);
+    x = scFieldGameFlagGetByte(FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN);
     if (x == 0)
     {
         x = 73;
@@ -1122,7 +1126,7 @@ Sint32 scInit(void)
     actor->motionFlags   = 0;
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
     fdMapGridCopyMetatileAttributes(71, 16, 1, 1, x, 16);
-    x = syFieldGameFlagGetByte(FLAG_MINI_MAZE_SECOND_PILLAR_COLUMN);
+    x = scFieldGameFlagGetByte(FLAG_MINI_MAZE_SECOND_PILLAR_COLUMN);
     if (x == 0)
     {
         x = 76;
@@ -1132,7 +1136,7 @@ Sint32 scInit(void)
     actor->motionFlags   = 0;
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
     fdMapGridCopyMetatileAttributes(71, 16, 1, 1, x, 16);
-    x = syFieldGameFlagGetByte(FLAG_MINI_MAZE_THIRD_PILLAR_COLUMN);
+    x = scFieldGameFlagGetByte(FLAG_MINI_MAZE_THIRD_PILLAR_COLUMN);
     if (x == 0)
     {
         x = 79;
@@ -1509,7 +1513,7 @@ static void scColosseumSatrageMatchTalkToWallAttendant(Sint32 attendant)
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_CLIMB);
         actor = fdActorGet(ACTOR_PARTY_LEADER);
-        syFieldActorSetMoveTargetFX(
+        scFieldActorSetMoveTargetFX(
             actor, actor->x.fixed, actor->y.fixed + toFIXED(64), actor->z.fixed);
         fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
         fdClimbUp();
@@ -1518,7 +1522,7 @@ static void scColosseumSatrageMatchTalkToWallAttendant(Sint32 attendant)
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
         scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 488, 248);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 20);
-        syFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
+        scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
         fdCameraMoveTo(536, CAMERA_KEEP, 160, 1);
         fdScriptShowMessage(attendant, 0);
         scColossoRestoreWarrior(ACTOR_PARTY_LEADER);
@@ -1566,12 +1570,12 @@ static void scColosseumSatrageMatchDemonstrateLogPush(Sint32 obstacleId, Sint32 
     obstacle->acceleration = toFIXED(1) / 5;
     sySoundPlay(SE_HEAVY_MOVE);
     fdActorSelectAnimation(obstacle, LOG_ANIMATION_ROLL_WEST);
-    syFieldActorSetMoveTargetFX(obstacle, x, 0, z);
+    scFieldActorSetMoveTargetFX(obstacle, x, 0, z);
     fdScriptWait(6);
     fdActorSetAnimation(pusher, ANIM_WALK);
     fdActorSetSpeedAndAcceleration(pusher, 0.5, 0.2);
     fdActorSelectAnimation(pusherActor, ANIM_WALK);
-    syFieldActorSetMoveTargetFX(
+    scFieldActorSetMoveTargetFX(
         pusherActor, pusherActor->x.fixed + offsetX, 0, pusherActor->z.fixed + offsetZ);
     fdActorWaitForMove(pusherActor);
     fdActorSelectAnimation(pusherActor, ANIM_STAND);
@@ -1688,7 +1692,7 @@ void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
     state->gauge.level = 0;
     state->gauge.hold  = 0;
 
-    syFieldDecompressTaggedLZ(ColossoGaugeGraphics, graphics);
+    scFieldDecompressTaggedLZ(ColossoGaugeGraphics, graphics);
 
     vramSlot               = syVRAMCacheFindFreeEntry();
     state->gauge.vramBlock = vramSlot;
@@ -1705,7 +1709,7 @@ static void scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource)
     COLOSSO_RACE_STATE *state    = HEAP_SLOT_BLOCK(HEAP_SLOT_COLOSSO_RACE);
     PATH_RECORDER      *recorder = (PATH_RECORDER *)SceneLocalState;
 
-    syFieldDecompressTaggedLZ(syResourceGetTableEntry(pathResource), state->path);
+    scFieldDecompressTaggedLZ(syResourceGetTableEntry(pathResource), state->path);
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         recorder->mode      = PATH_RECORDER_PLAY;

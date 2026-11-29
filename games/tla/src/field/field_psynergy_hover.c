@@ -64,12 +64,14 @@ Sint32             fdHoverGlowGetColor(Sint32 counter, Sint32 level)
 // its scale, tile and stage.
 typedef struct HOVER_STATE
 {
-    Uint8      tiles[4096]; // the ring's picture, decoded to be loaded
+    // The ring's picture, decoded to be loaded.
+    Uint8      tiles[4096];
     EFFECT_SPR sprite;
     Sint32     scale;
     Sint16     resource;
     Uint16     tile;
-    Uint16     unused; // cleared as Hover starts; nothing reads it
+    // Cleared as Hover starts; nothing reads it.
+    Uint16     unused;
     Uint16     phase;
     Sint16     fading;
 } HOVER_STATE;
@@ -121,9 +123,9 @@ void   fdHoverGlowUpdate(void)
     palette = HOVER_GLOW_PALETTE;
     for (i = 0; i < PALETTE_COLORS; i++)
     {
-        syIOWrite16(fdHoverGlowGetColor((((Sint16)state->phase >> 2) + i / 2) % HOVER_GLOW_STEPS,
-                                        i == PALETTE_COLORS - 1 ? PALETTE_COLORS - 2 : i),
-                    palette++);
+        IO_WRITE16(fdHoverGlowGetColor((((Sint16)state->phase >> 2) + i / 2) % HOVER_GLOW_STEPS,
+                                       i == PALETTE_COLORS - 1 ? PALETTE_COLORS - 2 : i),
+                   palette++);
     }
     state->phase++;
 

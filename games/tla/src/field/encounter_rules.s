@@ -19,7 +19,7 @@ SceneEncounterRules:
 	encounter_rule KandoreanTempleMimic, 3, -1, 18, 0
 	encounter_rule KandoreanTempleMimic, -1, -1, 16, 0
 	encounter_rule KandoreanTempleChestbeaters, -1, -1, 18, 0
-	encounter_rule KandoreanTemplePillar, 2, -1, 17, 0
+	encounter_rule KandoreanTempleVents, 2, -1, 17, 0
 	encounter_rule KandoreanTempleCurrent, -1, -1, 17, 0
 	encounter_rule KandoreanTempleFog, 3, -1, 18, 0
 	encounter_rule KandoreanTempleFog, 4, -1, 18, 0
@@ -30,36 +30,36 @@ SceneEncounterRules:
 	encounter_rule ShrineOfTheSeaGodCrossroads, -1, -1, 20, 0
 	encounter_rule ShrineOfTheSeaGodFootprints, -1, -1, 19, 0
 	encounter_rule ShrineOfTheSeaGodBreath, -1, -1, 19, 0
-	encounter_rule ShrineOfTheSeaGodPillars, -1, -1, 20, 0
-	encounter_rule ShrineOfTheSeaGodSeaGodsTear, -1, -1, 0, 20
+	encounter_rule ShrineOfTheSeaGodBrokenBridges, -1, -1, 20, 0
+	encounter_rule ShrineOfTheSeaGodIsland, -1, -1, 0, 20
 	encounter_rule ShrineOfTheSeaGodLadders, -1, -1, 21, 0
-	encounter_rule DehkanPlateauFullMetalVestChest, -1, -1, 22, 0
-	encounter_rule DehkanPlateauThemisAxeChest, -1, -1, 22, 0
+	encounter_rule DehkanPlateauEntrance, -1, -1, 22, 0
+	encounter_rule DehkanPlateauPillars, -1, -1, 22, 0
 	encounter_rule DehkanPlateauTightropes, -1, -1, 23, 0
-	encounter_rule DehkanPlateauMintChest, 3, -1, 24, 0
-	encounter_rule DehkanPlateauMintChest, -1, -1, 23, 0
+	encounter_rule DehkanPlateauCaves, 3, -1, 24, 0
+	encounter_rule DehkanPlateauCaves, -1, -1, 23, 0
 	encounter_rule DehkanPlateauPoundCube, -1, -1, 24, 0
 	encounter_rule DehkanPlateauCannon, -1, -1, 24, 0
-	encounter_rule MadraCatacombsEntrance, -1, -1, 27, 0
+	encounter_rule MadraCatacombsVillage, -1, -1, 27, 0
 	encounter_rule MadraCatacombsLadders, -1, -1, 27, 0
 	encounter_rule MadraCatacombsChampaTunnel, -1, -1, 27, 0
-	encounter_rule MadraCatacombsStoneDoor, -1, -1, 28, 0
+	encounter_rule MadraCatacombsMainHall, -1, -1, 28, 0
 	encounter_rule MadraCatacombsBookshelf, -1, -1, 28, 0
 	encounter_rule MadraCatacombsTablet, -1, -1, 28, 0
-	encounter_rule YampiDesertGuardianRingChest, -1, -1, 31, 0
+	encounter_rule YampiDesertEntrance, -1, -1, 31, 0
 	encounter_rule YampiDesertBlitz, -1, -1, 31, 0
 	encounter_rule YampiDesertPsynergyStone, -1, -1, 32, 0
-	encounter_rule YampiDesertCoinsPuddle, -1, -1, 32, 0
+	encounter_rule YampiDesertPuddles, -1, -1, 32, 0
 	encounter_rule YampiDesertSandPass, -1, -1, 33, 0
-	encounter_rule YampiDesertTrainersWhipChest, -1, -1, 33, 0
-	encounter_rule YampiDesertHiddenPsynergyStone, -1, -1, 33, 0
+	encounter_rule YampiDesertSandSlides, -1, -1, 33, 0
+	encounter_rule YampiDesertSouthExit, -1, -1, 33, 0
 	encounter_rule YampiDesertSpringCave, -1, -1, 32, 0
-	encounter_rule YampiDesertBlowMaceChest, -1, -1, 32, 0
-	encounter_rule AirsRockStormBrandChest, -1, -1, 34, 0
-	encounter_rule AirsRockEntrance, -1, -1, 35, 0
-	encounter_rule AirsRockFujinShieldChest, 8, -1, 0, 35
-	encounter_rule AirsRockFujinShieldChest, 9, -1, 0, 35
-	encounter_rule AirsRockFujinShieldChest, -1, -1, 35, 0
+	encounter_rule YampiDesertCavern, -1, -1, 32, 0
+	encounter_rule AirsRockEntrance, -1, -1, 34, 0
+	encounter_rule AirsRockCliff, -1, -1, 35, 0
+	encounter_rule AirsRockSummit, 8, -1, 0, 35
+	encounter_rule AirsRockSummit, 9, -1, 0, 35
+	encounter_rule AirsRockSummit, -1, -1, 35, 0
 	encounter_rule AirsRockInsideHall, 5, -1, 38, 0
 	encounter_rule AirsRockInsideHall, 4, -1, 37, 0
 	encounter_rule AirsRockInsideHall, 6, -1, 37, 0
@@ -68,35 +68,35 @@ SceneEncounterRules:
 	encounter_rule AirsRockInsideHall, 14, -1, 38, 0
 	encounter_rule AirsRockInsideHall, 15, -1, 38, 0
 	encounter_rule AirsRockInsideHall, -1, -1, 36, 37
-	encounter_rule AirsRockInsideVialChest, -1, -1, 36, 0
-	encounter_rule AirsRockInsideClarityCircletChest, -1, -1, 36, 0
+	encounter_rule AirsRockInsideEntrance, -1, -1, 36, 0
+	encounter_rule AirsRockInsideStatues, -1, -1, 36, 0
 	encounter_rule AirsRockInsideTightropes, -1, -1, 37, 38
-	encounter_rule AirsRockInsideElixirChest, -1, -1, 37, 0
+	encounter_rule AirsRockInsideTurningBridge, -1, -1, 37, 0
 	encounter_rule AirsRockInsidePairedStakes, -1, -1, 36, 0
 	encounter_rule AirsRockInsideFaceVents, -1, -1, 36, 0
-	encounter_rule AirsRockInsideCoinsChest, -1, -1, 38, 0
+	encounter_rule AirsRockInsideWindStone, -1, -1, 38, 0
 	encounter_rule AlhafranCave, -1, -1, 39, 0
 	encounter_rule AlhafraJail, 8, -1, 0, 0
 	encounter_rule AlhafraJail, 9, -1, 0, 0
 	encounter_rule AlhafraJail, -1, -1, 39, 0
 	encounter_rule GondowanCliffs, 2, -1, 40, 0
 	encounter_rule GondowanCliffs, -1, -1, 41, 0
-	encounter_rule KibomboMountainsWaft, -1, FLAG_GABOMBA_MESSAGE_CARRIED, 0, 45
-	encounter_rule KibomboMountainsWaft, -1, -1, 45, 45
-	encounter_rule KibomboMountainsDiskAxeChest, -1, FLAG_GABOMBA_MESSAGE_CARRIED, 0, 44
-	encounter_rule KibomboMountainsDiskAxeChest, -1, -1, 45, 45
+	encounter_rule KibomboMountainsNorth, -1, FLAG_GABOMBA_MESSAGE_CARRIED, 0, 45
+	encounter_rule KibomboMountainsNorth, -1, -1, 45, 45
+	encounter_rule KibomboMountainsSouth, -1, FLAG_GABOMBA_MESSAGE_CARRIED, 0, 44
+	encounter_rule KibomboMountainsSouth, -1, -1, 45, 45
 	encounter_rule KibomboMountainsCavern, -1, -1, 0, 45
-	encounter_rule GabombaStatueBoneArmletChest, -1, -1, 46, 0
-	encounter_rule GabombaStatueElixirChest, 1, -1, 47, 0
-	encounter_rule GabombaStatueElixirChest, 2, -1, 47, 0
-	encounter_rule GabombaStatueElixirChest, -1, -1, 48, 0
+	encounter_rule GabombaStatueCorridors, -1, -1, 46, 0
+	encounter_rule GabombaStatueLowerCogs, 1, -1, 47, 0
+	encounter_rule GabombaStatueLowerCogs, 2, -1, 47, 0
+	encounter_rule GabombaStatueLowerCogs, -1, -1, 48, 0
 	encounter_rule GabombaStatueSteel, 1, -1, 47, 0
 	encounter_rule GabombaStatueSteel, 4, -1, 47, 0
 	encounter_rule GabombaStatueSteel, -1, -1, 48, 0
 	encounter_rule GabombaStatueMouse, -1, -1, 0, 47
-	encounter_rule GabombaStatueCogs, -1, -1, 48, 0
+	encounter_rule GabombaStatueUpperCogs, -1, -1, 48, 0
 	encounter_rule GabombaStatueChamberIdol, -1, -1, 48, 0
-	encounter_rule GabombaStatuePinion, -1, -1, 46, 0
+	encounter_rule GabombaStatueEntrance, -1, -1, 46, 0
 	encounter_rule GabombaCatacombsTeleporters, -1, -1, 49, 0
 	encounter_rule GabombaCatacombsMud, -1, -1, 49, 0
 	encounter_rule GabombaCatacombsHiddenWall, -1, -1, 50, 0
@@ -109,76 +109,76 @@ SceneEncounterRules:
 	encounter_rule TaopoSwampFlower, -1, -1, 55, 0
 	encounter_rule TaopoSwampVents, -1, -1, 55, 0
 	encounter_rule TaopoSwampPool, -1, -1, 56, 0
-	encounter_rule TaopoSwampPillarGap, -1, -1, 56, 0
-	encounter_rule TaopoSwampDrips, -1, -1, 56, 0
+	encounter_rule TaopoSwampIcePillar, -1, -1, 56, 0
+	encounter_rule TaopoSwampRope, -1, -1, 56, 0
 	encounter_rule TaopoSwampLavaRocks, -1, -1, 57, 0
-	encounter_rule TaopoSwampTremor, -1, -1, 57, 0
+	encounter_rule TaopoSwampLavaStream, -1, -1, 57, 0
 	encounter_rule TaopoSwampStarDust, -1, -1, 57, 0
 	encounter_rule ApojiiIslandsCave, -1, -1, 58, 0
-	encounter_rule AquaRockMoai, -1, -1, 58, 0
-	encounter_rule AquaRockMistSabreChest, -1, -1, 59, 0
-	encounter_rule AquaRockInsideWaterOfLifeChest, -1, -1, 62, 0
+	encounter_rule AquaRockEntrance, -1, -1, 58, 0
+	encounter_rule AquaRockSummit, -1, -1, 59, 0
+	encounter_rule AquaRockInsideFloodedHall, -1, -1, 62, 0
 	encounter_rule AquaRockInsideSteam, -1, -1, 62, 0
 	encounter_rule AquaRockInsideAquariusStone, -1, -1, 62, 0
-	encounter_rule AquaRockInsideRustySwordChest, 6, -1, 0, 0
-	encounter_rule AquaRockInsideRustySwordChest, 7, -1, 0, 0
-	encounter_rule AquaRockInsideRustySwordChest, -1, -1, 62, 0
-	encounter_rule AquaRockInsideCrystalPowderChest, -1, -1, 60, 0
-	encounter_rule AquaRockInsideVialChest, -1, -1, 60, 0
+	encounter_rule AquaRockInsideLowerExit, 6, -1, 0, 0
+	encounter_rule AquaRockInsideLowerExit, 7, -1, 0, 0
+	encounter_rule AquaRockInsideLowerExit, -1, -1, 62, 0
+	encounter_rule AquaRockInsideVents, -1, -1, 60, 0
+	encounter_rule AquaRockInsideEntrance, -1, -1, 60, 0
 	encounter_rule AquaRockInsidePsynergyStone, -1, -1, 62, 0
 	encounter_rule AquaRockInsideTightrope, -1, -1, 61, 0
-	encounter_rule AquaRockInsideTearStone, -1, -1, 61, 0
+	encounter_rule AquaRockInsideWaterfall, -1, -1, 61, 0
 	encounter_rule AquaRockInsideParchTablet, -1, -1, 0, 0
-	encounter_rule GaiaRockSusa, -1, -1, 63, 0
-	encounter_rule GaiaRockStatueSpots, 3, -1, 64, 0
-	encounter_rule GaiaRockStatueSpots, 4, -1, 64, 0
-	encounter_rule GaiaRockStatueSpots, -1, -1, 63, 0
+	encounter_rule GaiaRockEntrance, -1, -1, 63, 0
+	encounter_rule GaiaRockCliffs, 3, -1, 64, 0
+	encounter_rule GaiaRockCliffs, 4, -1, 64, 0
+	encounter_rule GaiaRockCliffs, -1, -1, 63, 0
 	encounter_rule GaiaRockDancingIdol, -1, -1, 63, 0
 	encounter_rule GaiaRockInsideMaze, 9, -1, 0, 0
 	encounter_rule GaiaRockInsideMaze, 10, -1, 0, 0
 	encounter_rule GaiaRockInsideMaze, -1, -1, 65, 66
-	encounter_rule GaiaRockInsideFirstAltar, -1, -1, 65, 0
+	encounter_rule GaiaRockInsideEntrance, -1, -1, 65, 0
 	encounter_rule GaiaRockInsideTwinAltars, -1, -1, 66, 0
 	encounter_rule GaiaRockInsidePlatforms, -1, -1, 66, 0
-	encounter_rule GaiaRockInsideAltar, -1, -1, 67, 0
-	encounter_rule IzumoRuinsFirstRoom, -1, -1, 68, 0
-	encounter_rule IzumoRuinsSecondRoom, -1, -1, 69, 0
-	encounter_rule AnkohlRuinsStoneFaces, -1, -1, 71, 0
-	encounter_rule AnkohlRuinsThanatosMaceChest, -1, -1, 71, 0
-	encounter_rule AnkohlRuinsGreatFace, -1, -1, 71, 0
-	encounter_rule AnkohlRuinsFaceHalves, -1, -1, 72, 0
-	encounter_rule AnkohlRuinsCrystalPowderChest, -1, -1, 73, 0
+	encounter_rule GaiaRockInsideCobweb, -1, -1, 67, 0
+	encounter_rule IzumoRuinsUpper, -1, -1, 68, 0
+	encounter_rule IzumoRuinsLower, -1, -1, 69, 0
+	encounter_rule AnkohlRuinsFirstFloor, -1, -1, 71, 0
+	encounter_rule AnkohlRuinsSecondFloor, -1, -1, 71, 0
+	encounter_rule AnkohlRuinsThirdFloor, -1, -1, 71, 0
+	encounter_rule AnkohlRuinsFourthFloor, -1, -1, 72, 0
+	encounter_rule AnkohlRuinsFifthFloor, -1, -1, 73, 0
 	encounter_rule TundariaTowerCenterProng, -1, -1, 74, 0
-	encounter_rule TundariaTowerIceSlide, -1, -1, 74, 0
+	encounter_rule TundariaTowerBlackIce, -1, -1, 74, 0
 	encounter_rule TundariaTowerReflux, -1, -1, 75, 0
 	encounter_rule TundariaTowerIceColumns, -1, -1, 75, 0
-	encounter_rule TundariaTowerPillarPuzzle, -1, -1, 76, 0
-	encounter_rule JupiterLighthouseBasementTeleporters, -1, -1, 82, 0
-	encounter_rule JupiterLighthouseRoomGateButton, -1, -1, 82, 0
-	encounter_rule JupiterLighthouseRoomBeam, -1, -1, 82, 0
-	encounter_rule JupiterLighthouseRoomErinyesTunicChest, 3, -1, 82, 83
-	encounter_rule JupiterLighthouseRoomErinyesTunicChest, 4, -1, 82, 83
-	encounter_rule JupiterLighthouseRoomErinyesTunicChest, 8, -1, 82, 83
-	encounter_rule JupiterLighthouseRoomErinyesTunicChest, 9, -1, 82, 83
-	encounter_rule JupiterLighthouseRoomErinyesTunicChest, -1, -1, 83, 0
-	encounter_rule JupiterLighthouseRoomLockedDoors, 5, -1, 83, 0
-	encounter_rule JupiterLighthouseRoomLockedDoors, 7, -1, 83, 0
-	encounter_rule JupiterLighthouseRoomLockedDoors, -1, -1, 82, 0
-	encounter_rule JupiterLighthouseRoomRedKey, -1, -1, 0, 83
-	encounter_rule JupiterLighthouseRoomCrackedFloor, -1, -1, 83, 0
-	encounter_rule JupiterLighthouseWhorl, -1, -1, 84, 0
-	encounter_rule JupiterLighthouseRoomBlueKey, -1, -1, 83, 0
-	encounter_rule JupiterLighthouseRoomPhaetonsBladeChest, -1, -1, 84, 0
+	encounter_rule TundariaTowerPillars, -1, -1, 76, 0
+	encounter_rule JupiterLighthouseBasement, -1, -1, 82, 0
+	encounter_rule JupiterLighthouseGroundFloor, -1, -1, 82, 0
+	encounter_rule JupiterLighthouseCentralRoom, -1, -1, 82, 0
+	encounter_rule JupiterLighthouseSideHalls, 3, -1, 82, 83
+	encounter_rule JupiterLighthouseSideHalls, 4, -1, 82, 83
+	encounter_rule JupiterLighthouseSideHalls, 8, -1, 82, 83
+	encounter_rule JupiterLighthouseSideHalls, 9, -1, 82, 83
+	encounter_rule JupiterLighthouseSideHalls, -1, -1, 83, 0
+	encounter_rule JupiterLighthouseLockedDoors, 5, -1, 83, 0
+	encounter_rule JupiterLighthouseLockedDoors, 7, -1, 83, 0
+	encounter_rule JupiterLighthouseLockedDoors, -1, -1, 82, 0
+	encounter_rule JupiterLighthouseUpperHall, -1, -1, 0, 83
+	encounter_rule JupiterLighthouseCrackedFloor, -1, -1, 83, 0
+	encounter_rule JupiterLighthouseRightTowerLower, -1, -1, 84, 0
+	encounter_rule JupiterLighthouseLeftTowerLower, -1, -1, 83, 0
+	encounter_rule JupiterLighthouseRightTowerUpper, -1, -1, 84, 0
 	encounter_rule JupiterLighthouseTerraces, -1, -1, 83, 0
-	encounter_rule MagmaRockSlide, -1, -1, 86, 0
-	encounter_rule MagmaRockSalamanderTailChest, 13, -1, 86, 0
-	encounter_rule MagmaRockSalamanderTailChest, 14, -1, 86, 0
-	encounter_rule MagmaRockSalamanderTailChest, 15, -1, 86, 0
-	encounter_rule MagmaRockSalamanderTailChest, 16, -1, 86, 0
-	encounter_rule MagmaRockSalamanderTailChest, 17, -1, 86, 0
-	encounter_rule MagmaRockSalamanderTailChest, -1, -1, 87, 0
-	encounter_rule MagmaRockStatue, -1, -1, 87, 0
-	encounter_rule MagmaRockInsideLuckyMedalChest, -1, -1, 88, 0
+	encounter_rule MagmaRockEntrance, -1, -1, 86, 0
+	encounter_rule MagmaRockCliff, 13, -1, 86, 0
+	encounter_rule MagmaRockCliff, 14, -1, 86, 0
+	encounter_rule MagmaRockCliff, 15, -1, 86, 0
+	encounter_rule MagmaRockCliff, 16, -1, 86, 0
+	encounter_rule MagmaRockCliff, 17, -1, 86, 0
+	encounter_rule MagmaRockCliff, -1, -1, 87, 0
+	encounter_rule MagmaRockSummit, -1, -1, 87, 0
+	encounter_rule MagmaRockInsideUpperPassages, -1, -1, 88, 0
 	encounter_rule MagmaRockInsideEntrance, -1, -1, 88, 0
 	encounter_rule MagmaRockInsideFury, -1, -1, 89, 0
 	encounter_rule MagmaRockInsideCrackedPillars, 1, -1, 89, 0
@@ -189,26 +189,26 @@ SceneEncounterRules:
 	encounter_rule MagmaRockInsideCrackedPillars, 6, -1, 89, 0
 	encounter_rule MagmaRockInsideCrackedPillars, 7, -1, 89, 0
 	encounter_rule MagmaRockInsideCrackedPillars, -1, -1, 90, 0
-	encounter_rule MagmaRockInsideGolemCoreChest, -1, -1, 89, 0
-	encounter_rule MagmaRockInsideSalamanderTailChest, -1, -1, 90, 0
+	encounter_rule MagmaRockInsideChains, -1, -1, 89, 0
+	encounter_rule MagmaRockInsideLowerRooms, -1, -1, 90, 0
 	encounter_rule MagmaRockInsideEmberStone, -1, -1, 90, 0
 	encounter_rule MagmaRockInsideBlazeTablet, -1, -1, 90, 0
 	encounter_rule NorthernReaches, -1, -1, 91, 0
-	encounter_rule MarsLighthouseEntranceFugue, -1, -1, 92, 0
-	encounter_rule MarsLighthouseEntranceTeleportLapis, -1, -1, 92, 0
-	encounter_rule MarsLighthouseEntranceBalm, -1, -1, 92, 0
-	encounter_rule MarsLighthouseEntranceHiddenCircle, -1, -1, 92, 0
+	encounter_rule MarsLighthouseIceShaft, -1, -1, 92, 0
+	encounter_rule MarsLighthouseEntrance, -1, -1, 92, 0
+	encounter_rule MarsLighthouseBalm, -1, -1, 92, 0
+	encounter_rule MarsLighthouseHiddenCircle, -1, -1, 92, 0
 	.ifdef TLA_EDITION_JA
-	encounter_rule MarsLighthouseEntranceValkyrieMailChest, -1, 7, 0, 0
-	encounter_rule MarsLighthouseEntranceValkyrieMailChest, -1, 8, 0, 0
-	encounter_rule MarsLighthouseEntranceValkyrieMailChest, -1, 11, 0, 0
+	encounter_rule MarsLighthouseDragonFace, -1, 7, 0, 0
+	encounter_rule MarsLighthouseDragonFace, -1, 8, 0, 0
+	encounter_rule MarsLighthouseDragonFace, -1, 11, 0, 0
 	.else
-	encounter_rule MarsLighthouseEntranceValkyrieMailChest, -1, 7, 0, 93
-	encounter_rule MarsLighthouseEntranceValkyrieMailChest, -1, 8, 0, 93
-	encounter_rule MarsLighthouseEntranceValkyrieMailChest, -1, 11, 0, 93
+	encounter_rule MarsLighthouseDragonFace, -1, 7, 0, 93
+	encounter_rule MarsLighthouseDragonFace, -1, 8, 0, 93
+	encounter_rule MarsLighthouseDragonFace, -1, 11, 0, 93
 	.endif
-	encounter_rule MarsLighthouseEntranceValkyrieMailChest, -1, -1, 93, 0
-	encounter_rule MarsLighthouseEntranceSolBladeChest, -1, -1, 93, 0
+	encounter_rule MarsLighthouseDragonFace, -1, -1, 93, 0
+	encounter_rule MarsLighthouseCrackedIce, -1, -1, 93, 0
 	encounter_rule MarsLighthouseStarRoom, -1, -1, 93, 0
 	encounter_rule MarsLighthouseHall, -1, -1, 93, 0
 	encounter_rule MarsLighthouseMercuryLedge, -1, -1, 94, 0
@@ -219,7 +219,7 @@ SceneEncounterRules:
 	encounter_rule MarsLighthouseMercuryTower, -1, -1, 94, 0
 	encounter_rule MarsLighthouseJupiterTower, -1, -1, 94, 0
 	encounter_rule MarsLighthouseVenusTower, -1, -1, 94, 0
-	encounter_rule YampiDesertCaveWaterOfLifeChest, -1, -1, 96, 0
+	encounter_rule YampiDesertCaveEntrance, -1, -1, 96, 0
 	encounter_rule YampiDesertCaveGuardian, 15, -1, 97, 0
 	encounter_rule YampiDesertCaveGuardian, 16, -1, 97, 0
 	encounter_rule YampiDesertCaveGuardian, 17, -1, 97, 0
@@ -227,18 +227,18 @@ SceneEncounterRules:
 	encounter_rule YampiDesertCaveCrystal, -1, -1, 97, 0
 	encounter_rule TreasureIsleEntrance, -1, -1, 80, 0
 	encounter_rule TreasureIsleChests, -1, -1, 80, 0
-	encounter_rule TreasureIsleJestersArmletChest, -1, -1, 80, 0
+	encounter_rule TreasureIsleSpikyRocks, -1, -1, 80, 0
 	encounter_rule TreasureIsleGale, -1, -1, 95, 0
 	encounter_rule ShamanVillageCave, -1, -1, 0, 81
-	encounter_rule TrialRoadCaveRock, -1, -1, 85, 0
+	encounter_rule TrialRoadCave, -1, -1, 85, 0
 	encounter_rule TrialRoadGasp, -1, -1, 85, 0
 	encounter_rule IsletCaveHalls, -1, -1, 70, 0
 	encounter_rule IsletCaveCorridors, -1, -1, 98, 99
 	encounter_rule AnemosInnerSanctumElevator, -1, -1, 100, 0
-	encounter_rule AnemosInnerSanctumSwitches, -1, -1, 100, 0
-	encounter_rule AnemosInnerSanctumOrihalconChest, 1, -1, 100, 0
-	encounter_rule AnemosInnerSanctumOrihalconChest, 2, -1, 100, 0
-	encounter_rule AnemosInnerSanctumOrihalconChest, -1, -1, 101, 0
-	encounter_rule AnemosInnerSanctumGuardian, -1, -1, 101, 0
+	encounter_rule AnemosInnerSanctumBoulder, -1, -1, 100, 0
+	encounter_rule AnemosInnerSanctumCrackedFloor, 1, -1, 100, 0
+	encounter_rule AnemosInnerSanctumCrackedFloor, 2, -1, 100, 0
+	encounter_rule AnemosInnerSanctumCrackedFloor, -1, -1, 101, 0
+	encounter_rule AnemosInnerSanctumMimicStones, -1, -1, 101, 0
 	.2byte -1, -1, 0
 	.byte 0, 0 @ the end

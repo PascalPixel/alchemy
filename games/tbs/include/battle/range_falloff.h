@@ -5,7 +5,6 @@
 
 #include "edition.h"
 #include "types.h"
-#include "stubs.h"
 
 // Percentages by a target's distance from the aimed position, 0 for the aimed target to 5 for the
 // farthest: btAbilityApplyToTarget scales an amount by the entry and divides by 100, so an ability

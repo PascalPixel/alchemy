@@ -86,8 +86,8 @@ typedef enum AIRS_ROCK_GUST_BARRIER
      fdMapGridCopyMetatileAttributes(64, 0, 1, 3, (x) + 64, z),                                    \
      fdMapGridCopyMetatileAttributes(64, 0, 1, 3, x, z))
 
-// The Storm Brand chest's room, numbering AirsRockStormBrandChestPlacements.
-typedef enum AIRS_ROCK_STORM_BRAND_CHEST_ACTOR_ID
+// The entrance, numbering AirsRockEntrancePlacements.
+typedef enum AIRS_ROCK_ENTRANCE_ACTOR_ID
 {
     // The huge twister-shaped rock Whirlwind clears the wall's mud with.
     ACTOR_TWISTER_ROCK_BY_THE_WALL = ACTOR_FIRST_PLACED,
@@ -97,10 +97,10 @@ typedef enum AIRS_ROCK_STORM_BRAND_CHEST_ACTOR_ID
     ACTOR_WIND_STONE_C,
     ACTOR_WIND_STONE_D,
     ACTOR_WIND_STONE_E
-} AIRS_ROCK_STORM_BRAND_CHEST_ACTOR_ID;
+} AIRS_ROCK_ENTRANCE_ACTOR_ID;
 
-// The slopes by the way into the rock, numbering AirsRockEntrancePlacements.
-typedef enum AIRS_ROCK_ENTRANCE_ACTOR_ID
+// The slopes by the way into the rock, numbering AirsRockCliffPlacements.
+typedef enum AIRS_ROCK_CLIFF_ACTOR_ID
 {
     // The four statues on the slopes that breathe whirlwinds.
     ACTOR_FIRST_SLOPE_STATUE = ACTOR_FIRST_PLACED,
@@ -123,10 +123,10 @@ typedef enum AIRS_ROCK_ENTRANCE_ACTOR_ID
     // The statue exhaling little whirlwinds to the left.
     ACTOR_BREATHING_STATUE,
     ACTOR_FIFTH_LEDGE_PILLAR
-} AIRS_ROCK_ENTRANCE_ACTOR_ID;
+} AIRS_ROCK_CLIFF_ACTOR_ID;
 
-// The Fujin Shield chest's room, numbering AirsRockFujinShieldChestPlacements.
-typedef enum AIRS_ROCK_FUJIN_SHIELD_CHEST_ACTOR_ID
+// The summit, numbering AirsRockSummitPlacements.
+typedef enum AIRS_ROCK_SUMMIT_ACTOR_ID
 {
     // The statues whose whirlwinds carry the party up the cliff.
     ACTOR_FIRST_BREATHING_STATUE = ACTOR_FIRST_PLACED,
@@ -139,11 +139,11 @@ typedef enum AIRS_ROCK_FUJIN_SHIELD_CHEST_ACTOR_ID
     ACTOR_THIRD_PILLAR,
     // The twister rock whose whirlwind opens the way to the top.
     ACTOR_TWISTER_ROCK_AT_THE_TOP
-} AIRS_ROCK_FUJIN_SHIELD_CHEST_ACTOR_ID;
+} AIRS_ROCK_SUMMIT_ACTOR_ID;
 
 // The slopes' own ways in, where the leader climbs between the lower slopes and the cliff above
 // them.
-typedef enum AIRS_ROCK_ENTRANCE_ENTRANCE
+typedef enum AIRS_ROCK_CLIFF_ENTRANCE
 {
     // At the top of the lower slopes' wall, climbing down from the cliff.
     ENTRANCE_DOWN_FROM_THE_CLIFF_WEST = 5,
@@ -151,11 +151,11 @@ typedef enum AIRS_ROCK_ENTRANCE_ENTRANCE
     // At the foot of the cliff, climbing up from the lower slopes.
     ENTRANCE_UP_THE_CLIFF_WEST = 10,
     ENTRANCE_UP_THE_CLIFF_EAST
-} AIRS_ROCK_ENTRANCE_ENTRANCE;
+} AIRS_ROCK_CLIFF_ENTRANCE;
 
-// The Fujin Shield chest's room's own ways in: off its ledges onto the paths west of them and back,
-// and up and down its wall into and out of the fog.
-typedef enum AIRS_ROCK_FUJIN_SHIELD_CHEST_ENTRANCE
+// The summit's own ways in: off its ledges onto the paths west of them and back, and up and down
+// its wall into and out of the fog.
+typedef enum AIRS_ROCK_SUMMIT_ENTRANCE
 {
     // On the ledges, back from the lower and the upper path.
     ENTRANCE_LEDGES_FROM_LOWER_PATH = 2,
@@ -179,51 +179,17 @@ typedef enum AIRS_ROCK_FUJIN_SHIELD_CHEST_ENTRANCE
     // Unused: no exit leads here. The way to the top opens at once
     // (scAirsRockWhirlwindOpensTheTop).
     ENTRANCE_OPEN_THE_TOP = 99
-} AIRS_ROCK_FUJIN_SHIELD_CHEST_ENTRANCE;
+} AIRS_ROCK_SUMMIT_ENTRANCE;
 
-// The slopes' own exits, up and down the lower slopes' wall: each leads to the entrance of the same
-// name.
-typedef enum AIRS_ROCK_ENTRANCE_EXIT
-{
-    EXIT_UP_THE_CLIFF_WEST = 5,
-    EXIT_UP_THE_CLIFF_EAST,
-    EXIT_DOWN_FROM_THE_CLIFF_WEST,
-    EXIT_DOWN_FROM_THE_CLIFF_EAST
-} AIRS_ROCK_ENTRANCE_EXIT;
-
-// The Fujin Shield chest's room's own exits, the ways back to its entrances above.
-typedef enum AIRS_ROCK_FUJIN_SHIELD_CHEST_EXIT
-{
-    // Off the ledges onto the lower and the upper path, and back.
-    EXIT_LEDGES_TO_LOWER_PATH = 2,
-    EXIT_LEDGES_TO_UPPER_PATH,
-    EXIT_LOWER_PATH_TO_LEDGES,
-    EXIT_UPPER_PATH_TO_LEDGES,
-    // Up the wall into the fog, and down out of it.
-    EXIT_UP_INTO_THE_FOG_WEST,
-    EXIT_UP_INTO_THE_FOG_EAST,
-    EXIT_DOWN_OUT_OF_THE_FOG_WEST,
-    EXIT_DOWN_OUT_OF_THE_FOG_EAST,
-    // Up out of the top of the fog: while it lasts, back into it.
-    EXIT_UP_OUT_OF_THE_FOG_WEST,
-    EXIT_UP_OUT_OF_THE_FOG_EAST,
-    // Down from above the fog into it.
-    EXIT_DOWN_INTO_THE_FOG_WEST,
-    EXIT_DOWN_INTO_THE_FOG_EAST
-} AIRS_ROCK_FUJIN_SHIELD_CHEST_EXIT;
-
-#include "../field/actor_set_sprite_priority.c"
-
-#include "../field/actor_create_silhouette.c"
-
-#include "shared/scene_create_actor.h"
-
+#include "shared/actor_set_sprite_priority.c"
+#include "shared/actor_create_silhouette.c"
+#include "shared/scene_create_actor.c"
 #include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
-#include "../field/field_effect_spawn.c"
+#include "shared/field_effect_spawn.c"
 
 // Clears the actor's sprite flags, as a script's call; always 0.
 Sint32 scAirsRockClearScriptedActorSpriteFlags(Sint32 actorId)
@@ -232,11 +198,10 @@ Sint32 scAirsRockClearScriptedActorSpriteFlags(Sint32 actorId)
     return 0;
 }
 
-#include "../field/map_metatile_get.c"
-
+#include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
-#include "../field/actor_wait_until_landed.c"
+#include "shared/actor_wait_until_landed.c"
 
 #undef EFFECT_SET_SCRIPT
 
@@ -273,17 +238,17 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneEntrances;
 }
 
-extern SCENE_REGION AirsRockFujinShieldChestRegions[];
+extern SCENE_REGION AirsRockSummitRegions[];
 
 const SCENE_REGION *scGetExitRegions(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_AIRS_ROCK_STORM_BRAND_CHEST)
-        return AirsRockStormBrandChestRegions;
     if (scene == SCENE_AIRS_ROCK_ENTRANCE)
         return AirsRockEntranceRegions;
-    return AirsRockFujinShieldChestRegions;
+    if (scene == SCENE_AIRS_ROCK_CLIFF)
+        return AirsRockCliffRegions;
+    return AirsRockSummitRegions;
 }
 
 const Uint32 *scGetExits(void)
@@ -295,11 +260,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_AIRS_ROCK_STORM_BRAND_CHEST)
-        return AirsRockStormBrandChestPlacements;
     if (scene == SCENE_AIRS_ROCK_ENTRANCE)
         return AirsRockEntrancePlacements;
-    return AirsRockFujinShieldChestPlacements;
+    if (scene == SCENE_AIRS_ROCK_CLIFF)
+        return AirsRockCliffPlacements;
+    return AirsRockSummitPlacements;
 }
 
 // Felix reads a Wind Stone on the first screen: "Beware the Wind Stones." and its warning that the
@@ -307,7 +272,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 void scAirsRockExamineWindStone(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     // "Beware the Wind Stones." "The stones magnify the power of the wind. Use caution when
     // approaching Air's Rock."
     mnMessageShowCentered((Sint32)MsgFieldWindStoneWarning, 1);
@@ -320,19 +285,19 @@ void scAirsRockExamineWindStone(void)
 void scAirsRockEnterTheRock(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_DOOR_OPEN);
     fdMapGridCopyMetatilesTo(64, 64, 83, 35, 1, 2);
     fdTilesetAnimationResume(0);
-    syFieldScriptWait(45);
+    scFieldScriptWait(45);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 312, 680);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
     fdScriptPlaySound(SE_MAP_EXIT);
-    syFieldScriptSetExitRequest(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_INSIDE_HALL);
+    scFieldScriptSetExitRequest(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_INSIDE_HALL);
     fdScriptEnd();
 }
 
@@ -345,7 +310,7 @@ void scAirsRockMoveFirstPillar(void)
 
     actor = fdActorGet(ACTOR_FIRST_PILLAR);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (FIELD_METATILE(actor->x.fixed) == 31)
     {
         fdScriptSetFlag(FLAG_FIRST_PILLAR_MOVED_WEST);
@@ -375,7 +340,7 @@ void scAirsRockMoveSecondPillar(void)
     actor = fdActorGet(ACTOR_SECOND_PILLAR);
     value = fdMapMetatileGetAttributes(3, 70, 67);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (FIELD_METATILE(actor->x.fixed) == 32)
     {
         fdScriptSetFlag(FLAG_SECOND_PILLAR_MOVED_WEST);
@@ -404,7 +369,7 @@ void scAirsRockMoveThirdPillar(void)
 
     actor = fdActorGet(ACTOR_THIRD_PILLAR);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     if (FIELD_HALF_METATILE(actor->x.fixed) == 23)
     {
         fdScriptSetFlag(FLAG_AIRS_ROCK_THIRD_PILLAR_MOVED);
@@ -423,13 +388,13 @@ void scAirsRockDropOffLedge(void)
 
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-    syWait(10);
+    sySynch(10);
     fdActorSelectAnimation(leader, ANIM_STAND);
     fdActorSetSpriteFlags(leader, 0);
     leader->motionFlags |= ACTOR_FALLS;
     leader->velocityY    = toFIXED(4);
     scFieldActorSetMoveTargetFX(leader, leader->x.fixed, leader->y.fixed, z + toFIXED(12));
-    syWait(6);
+    sySynch(6);
     fdScriptPlaySound(SE_FLOOR_SWITCH);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH_SOUTHWEST, 0);
     leader->motionFlags = 0;
@@ -437,7 +402,7 @@ void scAirsRockDropOffLedge(void)
     {
         leader->y.fixed -= toFIXED(2);
         leader->targetY  = leader->y.fixed;
-        syWait(1);
+        sySynch(1);
     }
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     leader->velocityY   = toFIXED(3);
@@ -452,11 +417,11 @@ const CUE *scGetCues(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_AIRS_ROCK_STORM_BRAND_CHEST)
-        return AirsRockStormBrandChestCues;
     if (scene == SCENE_AIRS_ROCK_ENTRANCE)
         return AirsRockEntranceCues;
-    return AirsRockFujinShieldChestCues;
+    if (scene == SCENE_AIRS_ROCK_CLIFF)
+        return AirsRockCliffCues;
+    return AirsRockSummitCues;
 }
 
 // Nothing visible happens of its own as Felix starts casting Whirlwind on a Wind Stone or a twister
@@ -490,8 +455,8 @@ void scAirsRockSpiralGust(ACTOR *actor)
     radius         >>= 1;
     radius          += toFIXED(16);
     actor->x.fixed   = actor->bounce + syMulFX(syCos((step & 0xff) * GUST_LAP_STEP), radius);
-    actor->z.fixed   = actor->sceneWord
-                   + syMulFX(syMathSin((actor->speedLimit & 0xff) * GUST_LAP_STEP), radius) / 3;
+    actor->z.fixed =
+        actor->sceneWord + syMulFX(sySin((actor->speedLimit & 0xff) * GUST_LAP_STEP), radius) / 3;
     actor->y.fixed += actor->gravity;
     actor->speedLimit++;
 }
@@ -506,7 +471,7 @@ void scAirsRockSpiralSpark(ACTOR *actor)
     radius          += toFIXED(12);
     actor->x.fixed   = actor->bounce + syMulFX(syCos((step & 0xff) * GUST_LAP_STEP), radius) * 2;
     actor->z.fixed =
-        actor->sceneWord + syMulFX(syMathSin((actor->speedLimit & 0xff) * GUST_LAP_STEP), radius);
+        actor->sceneWord + syMulFX(sySin((actor->speedLimit & 0xff) * GUST_LAP_STEP), radius);
     actor->y.fixed += actor->gravity;
     actor->speedLimit++;
     scFieldActorSetSpriteColor(actor, ((TickCount & 2) >> 1) * SPRITE_COLOR_BLUE_TINT);
@@ -761,7 +726,7 @@ Sint16 AirsRockWaveLines[DISPLAY_HEIGHT * 3] BSS_DATA ALIGNED(16);
 // The great whirlwind's sway: BG0's line scroll, by HBlank DMA.
 #define WAVE_SCROLL       scAirsRockScrollWave
 #define WAVE_SCROLL_LINES AirsRockWaveLines
-#include "../field/field_effect_wave_scroll.c"
+#include "shared/field_effect_wave_scroll.c"
 
 // A cloud of the wall's mud swept round the great whirlwind: west of x 320 it speeds up eastward
 // and grows, past it westward and shrinks, passing in front of the whirlwind going east and behind
@@ -811,7 +776,7 @@ void scAirsRockWhirlwindClearsWall(void)
     FIXED               x;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_TILES), buf);
     syDMAXCopy(buf,
@@ -825,7 +790,7 @@ void scAirsRockWhirlwindClearsWall(void)
     syHeapRelease(buf);
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     scFieldActorSetSpritePriority(ACTOR_TWISTER_ROCK_BY_THE_WALL, 1);
-    syIOWrite16(BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
+    IO_WRITE16(BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
     REG_BG1CNT &= ~BGCNT_PRIORITY(3);
     REG_BG1CNT |= BGCNT_PRIORITY(2);
     DMA_FILL16(WHIRLWIND_FILL_TILE, BG_SCREEN_BLOCK(4), 1280);
@@ -874,9 +839,9 @@ void scAirsRockWhirlwindClearsWall(void)
             scFieldActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
             spark->update = scAirsRockSpiralSpark;
         }
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdCameraSetSpeed(1);
     fdCameraMoveTo(330, CAMERA_KEEP, 73, 1);
@@ -891,9 +856,9 @@ void scAirsRockWhirlwindClearsWall(void)
     {
         REG_BLDALPHA = ((BLEND_WEIGHT_MAX - 1 - (i >> 2)) << 8) | (i >> 2);
         fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sceneCount = syRandom() & 7;
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     REG_BLDALPHA = BLEND_ALPHA(15, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3;
     fdMapGridSetShake(3, 3, 1);
@@ -925,14 +890,14 @@ void scAirsRockWhirlwindClearsWall(void)
             }
             REG_BLDALPHA = (((j >> 4) & 0xf) << 8) | (BLEND_WEIGHT_MAX - ((j >> 4) & 0xf));
             fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sceneCount = syRandom() & 7;
-            syFieldScriptWait(1);
+            scFieldScriptWait(1);
         } while (j != 255);
     }
     fdMapGridCopyMetatilesTo(68, 0, 79, 0, 11, 10);
     fdMapGridCopyMetatileAttributes(38, 9, 1, 1, 16, 9);
     fdMapGridCopyMetatileAttributes(38, 9, 1, 1, 24, 9);
     fdMapGridCenterOnFollowedPoint();
-    syFieldScriptWait(1);
+    scFieldScriptWait(1);
     REG_BLDCNT   = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = BLEND_ALPHA(15, 0);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -941,15 +906,15 @@ void scAirsRockWhirlwindClearsWall(void)
     for (i = 0; i != 65; i++)
     {
         REG_BLDALPHA = ((i >> 2) << 8) | (BLEND_WEIGHT_MAX - (i >> 2));
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
-    syFieldCloseEvent(scAirsRockScrollWave);
+    scFieldCloseEvent(scAirsRockScrollWave);
     fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->sceneByte = 0;
-    syWait(30);
+    sySynch(30);
     fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->update = NULL;
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL), SPRITE_COLOR_GREY);
-    syFieldMapGridWaitForShakeToSettle();
-    syFieldScriptWait(60);
+    scFieldMapGridWaitForShakeToSettle();
+    scFieldScriptWait(60);
     REG_BLDCNT = 0;
     syWindowLoadGraphics();
     syPrintClear();
@@ -958,17 +923,17 @@ void scAirsRockWhirlwindClearsWall(void)
     REG_BG1CNT &= ~BGCNT_PRIORITY(3);
     REG_BG1CNT |= BGCNT_PRIORITY(1);
     {
-        Sint32 *leaderId                      = &state->leaderActorId;
+        Sint32 *ownerId                      = &state->leaderActorId;
 
-        fdActorGet(*leaderId)->priorityFlags &= ~ACTOR_PRIORITY_IGNORES_RISES;
-        fdActorGet(*leaderId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
+        fdActorGet(*ownerId)->priorityFlags &= ~ACTOR_PRIORITY_IGNORES_RISES;
+        fdActorGet(*ownerId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
         {
             Uint8 *flags     = &fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->priorityFlags;
             Uint8  automatic = *flags | ACTOR_PRIORITY_AUTOMATIC;
 
             *flags           = automatic;
         }
-        syScriptCameraFollowActor(*leaderId, 1);
+        scScriptCameraFollowActor(*ownerId, 1);
     }
     fdCameraWaitForArrival();
     fdScriptSetFlag(FLAG_AIRS_ROCK_WALL_CLEARED);
@@ -1125,15 +1090,14 @@ void scAirsRockRideWhirlwind(void)
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     fdScriptClearFlag(FLAG_RIDING_WHIRLWIND);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     sySynch(10);
     fdScriptEnd();
 }
 
-#include "shared/position_flat_distance.h"
-
-#include "shared/position_distance_above.h"
+#include "shared/position_flat_distance.c"
+#include "shared/position_distance_above.c"
 
 extern Uint32 AirsRockWhirlwindRisesScript[];
 extern Uint32 AirsRockWhirlwindFadesScript[];
@@ -1228,12 +1192,12 @@ void scAirsRockMoveWhirlwind(ACTOR *shot)
     if (shot->facing == FACING_NORTH)
     {
         shot->x.fixed += syMulFX(syCos(shot->facing), speed);
-        shot->y.fixed -= syMulFX(syMathSin(shot->facing), speed);
+        shot->y.fixed -= syMulFX(sySin(shot->facing), speed);
     }
     else
     {
         shot->x.fixed += syMulFX(syCos(shot->facing), speed);
-        shot->z.fixed += syMulFX(syMathSin(shot->facing), speed);
+        shot->z.fixed += syMulFX(sySin(shot->facing), speed);
     }
 }
 
@@ -1261,7 +1225,7 @@ void scAirsRockStatueBreathesWhirlwind(ACTOR *actor)
         else
         {
             pos.x = actor->x.fixed + syMathMulFX(toFIXED(8), syCos(actor->facing));
-            pos.z = actor->z.fixed + syMathMulFX(toFIXED(8), syMathSin(actor->facing));
+            pos.z = actor->z.fixed + syMathMulFX(toFIXED(8), sySin(actor->facing));
         }
         shot = scFieldActorCreate(SPRITE_WHIRLWIND, pos.x, actor->y.fixed, pos.z);
         fdActorSelectAnimation(shot, 2);
@@ -1294,7 +1258,7 @@ void scAirsRockLiftPillar(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
-    fdActorLiftTargetBlock(AirsRockEntrancePillars);
+    fdActorLiftTargetBlock(AirsRockCliffPillars);
     scBlocksUnmarkMetatiles(state->movedBlock);
 }
 
@@ -1306,9 +1270,9 @@ void scAirsRockPlacePillar(void)
     Sint32 x, z;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorPlaceMovedBlock();
-    scBlocksMarkMetatiles(((Uint8 *)AirsRockEntrancePillars));
+    scBlocksMarkMetatiles(((Uint8 *)AirsRockCliffPillars));
     if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed) != actor->y.fixed)
     {
         actor->layer       = 2;
@@ -1338,7 +1302,7 @@ void scAirsRockPlacePillar(void)
 void scAirsRockFreezePuddle(void)
 {
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdFlagBlockApplyFlags((Sint32)((Uint8 *)AirsRockFrozenPuddle));
     fdScriptEnd();
 }
@@ -1406,7 +1370,7 @@ void scAirsRockCrumbleRock(Sint32 x, Sint32 z)
         rock->speedLimit                      = toFIXED(4) / 5;
         scatter.y                             = syRandom() & 7;
         scatter.x                             = syMulFX(syCos(scatter.y * FACING_STEP), radius);
-        scatter.z                             = syMulFX(syMathSin(scatter.y * FACING_STEP), radius);
+        scatter.z                             = syMulFX(sySin(scatter.y * FACING_STEP), radius);
         ((FIELD_SPR *)rock->sprite)->priority = 1;
         scFieldActorSetMoveTargetFX(
             rock, rock->x.fixed + scatter.x, rock->y.fixed, rock->z.fixed + scatter.z);
@@ -1427,9 +1391,9 @@ void scAirsRockWhirlwindOpensTheTop(void)
     Uint32  i;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
-    syIOWrite16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
+    IO_WRITE16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES), buf);
     syDMAXCopy(buf,
                (void *)BG_CHAR_BLOCK(0),
@@ -1482,12 +1446,12 @@ void scAirsRockWhirlwindOpensTheTop(void)
             scFieldActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
             spark->update = scAirsRockSpiralSpark;
         }
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeInterpolate(60);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdCameraSetSpeed(1);
     fdCameraMoveTo(536, CAMERA_KEEP, 216, 1);
@@ -1498,13 +1462,13 @@ void scAirsRockWhirlwindOpensTheTop(void)
     REG_BLDCNT        = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     BgScrollWork[0].x = -120;
     BgScrollWork[0].y = 16;
-    syWait(30);
+    sySynch(30);
     fdScriptPlaySound(SE_ITEM_BREAK);
     fdPaletteFadeApplySource(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
     fdActorGet(MainRoutineStateWork.leaderActorId)->facing = FACING_SOUTH;
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplySource(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeInterpolate(8);
@@ -1515,16 +1479,16 @@ void scAirsRockWhirlwindOpensTheTop(void)
     for (i = 0; i != BLEND_WEIGHT_MAX * 2; i++)
     {
         REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
-        syWait(1);
+        sySynch(1);
     }
     BgScrollWork[0].x = -84;
     BgScrollWork[0].y = 0;
-    syWait(1);
+    sySynch(1);
     fdScriptPlaySound(SE_ITEM_BREAK);
     fdPaletteFadeApplySource(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplySource(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeInterpolate(8);
@@ -1535,14 +1499,14 @@ void scAirsRockWhirlwindOpensTheTop(void)
     for (i = 0; i != BLEND_WEIGHT_MAX * 2; i++)
     {
         REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
-        syWait(1);
+        sySynch(1);
     }
     fdScriptPlaySound(SE_CRASH);
     fdPaletteFadeApplySource(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     scAirsRockCrumbleRock(toFIXED(512), toFIXED(198));
     scAirsRockCrumbleRock(toFIXED(562), toFIXED(242));
     scAirsRockCrumbleRock(toFIXED(521), toFIXED(223));
@@ -1552,14 +1516,14 @@ void scAirsRockWhirlwindOpensTheTop(void)
     fdPaletteFadeApplySource(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeInterpolate(60);
-    syWait(60);
+    sySynch(60);
     fdPaletteFadeApplySource(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(60);
-    syWait(70);
+    sySynch(70);
     syWindowLoadGraphics();
     syPrintClear();
-    syFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    scFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     REG_BLDCNT         = 0;
     REG_DISPCNT       |= DISPCNT_BG0_ON;
     BgScrollWork[0].x  = 0;
@@ -1592,8 +1556,7 @@ void scAirsRockDriftFog(void)
     for (i = 0; i != DISPLAY_HEIGHT; i++)
     {
         *line = FIXEDtoINT(layer->x)
-              + (syMathSin((i + (Uint8)*RamTickCount + FIXEDtoINT(layer->y)) << 9)
-                 >> FOG_RIPPLE_SHIFT);
+              + (sySin((i + (Uint8)*RamTickCount + FIXEDtoINT(layer->y)) << 9) >> FOG_RIPPLE_SHIFT);
         line++;
     }
     line         = AirsRockWaveLines;
@@ -1621,7 +1584,7 @@ void scAirsRockLiftFog(void)
     for (i = 0; i != DISPLAY_HEIGHT; i++)
     {
         spread   = (DISPLAY_HEIGHT - i) >> 2;
-        wave     = syMathSin((i + (Uint8)TickCount) << 8);
+        wave     = sySin((i + (Uint8)TickCount) << 8);
         // Swayed by up to half the line's height above the foot, less 4, and jittered by up to a
         // quarter of the lines below; a line swung past WAVE_SCROLL_MAX or WAVE_SCROLL_MIN is
         // pulled back by as much.
@@ -1669,7 +1632,7 @@ void scAirsRockWhirlwindClearsFog(void)
     Sint32     z;
 
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_TILES), buf);
     syDMAXCopy(buf,
@@ -1681,7 +1644,7 @@ void scAirsRockWhirlwindClearsFog(void)
                DMA_COPY_WORDS(WHIRLWIND_TILE_ROW_SIZE / 4),
                REG_DMA3);
     syHeapRelease(buf);
-    syIOWrite16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
+    IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(3) | BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
     DMA_FILL16(WHIRLWIND_FILL_TILE, BG_SCREEN_BLOCK(4), 1280);
     buf = syHeapAllocate(WHIRLWIND_MAP_HEIGHT * WHIRLWIND_MAP_WIDTH * sizeof(Uint16));
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_MAP), buf);
@@ -1730,20 +1693,20 @@ void scAirsRockWhirlwindClearsFog(void)
             scFieldActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
             spark->update = scAirsRockSpiralSpark;
         }
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdCameraSetSpeed(1);
     fdCameraMoveTo(152, CAMERA_KEEP, 144, 1);
     fdCameraWaitForArrival();
-    syFieldCloseEvent(scAirsRockDriftFog);
+    scFieldCloseEvent(scAirsRockDriftFog);
     REG_BG1CNT &= ~BGCNT_PRIORITY(3);
     REG_BG1CNT |= BGCNT_PRIORITY(0);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
-    syWait(1);
+    sySynch(1);
     fdPaletteFadeApplySource(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(8);
@@ -1757,9 +1720,9 @@ void scAirsRockWhirlwindClearsFog(void)
         fog->speedX                                           = i;
         fog->speedY                                           = z;
         fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sceneCount = syRandom() & 7;
-        syWait(1);
+        sySynch(1);
     }
-    syFieldCloseEvent(scAirsRockLiftFog);
+    scFieldCloseEvent(scAirsRockLiftFog);
     sySetTickEvent(scAirsRockScrollWave, EVENT_PASS_VBLANK);
     REG_BLDALPHA = BLEND_ALPHA(FOG_WEIGHT, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
@@ -1768,10 +1731,10 @@ void scAirsRockWhirlwindClearsFog(void)
     {
         REG_BLDALPHA = BLEND_ALPHA(FOG_WEIGHT - (i >> 5), BLEND_WEIGHT_MAX);
         fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sceneCount = syRandom() & 7;
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
     REG_DISPCNT &= ~DISPCNT_BG1_ON;
-    syWait(30);
+    sySynch(30);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
@@ -1780,25 +1743,25 @@ void scAirsRockWhirlwindClearsFog(void)
     for (i = 0; i != 129; i++)
     {
         REG_BLDALPHA = ((i >> 3) << 8) | (BLEND_WEIGHT_MAX - (i >> 3));
-        syFieldScriptWait(1);
+        scFieldScriptWait(1);
     }
-    syFieldCloseEvent(scAirsRockScrollWave);
+    scFieldCloseEvent(scAirsRockScrollWave);
     fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sceneByte = 0;
-    syWait(30);
+    sySynch(30);
     fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->update = NULL;
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG), SPRITE_COLOR_GREY);
-    syFieldMapGridWaitForShakeToSettle();
-    syFieldScriptWait(60);
+    scFieldMapGridWaitForShakeToSettle();
+    scFieldScriptWait(60);
     REG_BLDCNT = 0;
     syWindowLoadGraphics();
     syPrintClear();
-    syFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
+    scFieldWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     REG_BG1CNT                                                    &= ~BGCNT_PRIORITY(3);
     REG_BG1CNT                                                    |= BGCNT_PRIORITY(1);
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags &= ~ACTOR_PRIORITY_IGNORES_RISES;
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->priorityFlags      |= ACTOR_PRIORITY_AUTOMATIC;
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdScriptSetFlag(FLAG_AIRS_ROCK_FOG_CLEARED);
     fdScriptEnd();
@@ -1815,7 +1778,7 @@ extern Sint32 AirsRockLeaderLevel;
 // level they hold the edge he drops off (scAirsRockDropOffLedge).
 void scAirsRockSetLedgeMetatilesByLevel(void)
 {
-    ACTOR *actor = fdActorGet(syFieldPartyGetLeaderActor());
+    ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
     Sint32 level;
 
     actor->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
@@ -1833,7 +1796,7 @@ void scAirsRockSetLedgeMetatilesByLevel(void)
     }
 }
 
-#include "shared/leader_lift.h"
+#include "shared/leader_lift.c"
 
 #define LEADER() fdActorGetById(MainRoutineStateWork.leaderActorId)
 
@@ -1860,17 +1823,16 @@ Sint32 scInit(void)
 
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    MainRoutineStateWork.retreatScene     = SCENE_AIRS_ROCK_STORM_BRAND_CHEST;
-    MainRoutineStateWork.retreatEntrance  = AIRS_ROCK_STORM_BRAND_CHEST_FROM_WORLD_MAP;
+    MainRoutineStateWork.retreatScene     = SCENE_AIRS_ROCK_ENTRANCE;
+    MainRoutineStateWork.retreatEntrance  = AIRS_ROCK_ENTRANCE_FROM_WORLD_MAP;
     LEADER()->priorityFlags              |= ACTOR_PRIORITY_IGNORES_RISES;
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_STORM_BRAND_CHEST)
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_ENTRANCE)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_WEST:
-            case AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_EAST_A:
-            case AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_EAST_B:
-                scLeaderLift(toFIXED(88));
+            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_WEST:
+            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_A:
+            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_B: scLeaderLift(toFIXED(88));
         }
         // The barriers already blown away stay gone.
         if (syGameFlagGet(FLAG_AIRS_ROCK_FIRST_BARRIER_BLOWN))
@@ -1904,17 +1866,17 @@ Sint32 scInit(void)
                                   SPRITE_COLOR_GREY);
         }
     }
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_ENTRANCE)
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_CLIFF)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_EAST_B:
+            case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_EAST_B:
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->z.fixed += toFIXED(16);
                 scLeaderLift(-toFIXED(72));
                 goto breathing;
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_WEST:
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_EAST_A:
+            case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_WEST:
+            case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_EAST_A:
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->z.fixed += toFIXED(16);
                 scLeaderLift(-toFIXED(40));
@@ -1926,7 +1888,7 @@ Sint32 scInit(void)
                     LEADER()->y.fixed += toFIXED(16);
                 }
             case ENTRANCE_DOWN_FROM_THE_CLIFF_EAST: scLeaderLift(toFIXED(56));
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_INSIDE_HALL:
+            case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_INSIDE_HALL:
             breathing:
                 START_BREATHING(ACTOR_FIRST_SLOPE_STATUE, 60);
                 START_BREATHING(ACTOR_SECOND_SLOPE_STATUE, 180);
@@ -1940,8 +1902,8 @@ Sint32 scInit(void)
                     fdActorSetPos(ACTOR_THIRD_LEDGE_PILLAR, 344, 776);
                 if (syGameFlagGet(FLAG_AIRS_ROCK_PILLAR_PLACED_FOURTH))
                     fdActorSetPos(ACTOR_FOURTH_LEDGE_PILLAR, 632, 792);
-                fdActorPlaceBlocks(AirsRockEntrancePillars);
-                scBlocksMarkMetatiles(AirsRockEntrancePillars);
+                fdActorPlaceBlocks(AirsRockCliffPillars);
+                scBlocksMarkMetatiles(AirsRockCliffPillars);
                 fdFlagBlockPlaceAll(AirsRockFrozenPuddle);
                 break;
             case ENTRANCE_UP_THE_CLIFF_EAST:
@@ -1954,11 +1916,11 @@ Sint32 scInit(void)
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->z.fixed += toFIXED(16);
                 scLeaderLift(-toFIXED(56));
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_FUJIN_SHIELD_CHEST_B:
+            case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_SUMMIT_B:
                 if (syGameFlagGet(FLAG_AIRS_ROCK_PILLAR_PLACED_FIFTH))
                     fdActorSetPos(ACTOR_FIFTH_LEDGE_PILLAR, 792, 296);
-                fdActorPlaceBlocks(AirsRockEntrancePillars);
-                scBlocksMarkMetatiles(AirsRockEntrancePillars);
+                fdActorPlaceBlocks(AirsRockCliffPillars);
+                scBlocksMarkMetatiles(AirsRockCliffPillars);
                 HANG_BREATHING(ACTOR_FIRST_CLIFF_STATUE, toFIXED(16), 60);
                 HANG_BREATHING(ACTOR_THIRD_CLIFF_STATUE, toFIXED(80), 90);
                 HANG_BREATHING(ACTOR_SECOND_CLIFF_STATUE, -toFIXED(48), 100);
@@ -1974,11 +1936,11 @@ Sint32 scInit(void)
                 break;
         }
     }
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_FUJIN_SHIELD_CHEST)
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_SUMMIT)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case AIRS_ROCK_FUJIN_SHIELD_CHEST_FROM_AIRS_ROCK_ENTRANCE:
+            case AIRS_ROCK_SUMMIT_FROM_AIRS_ROCK_CLIFF:
             case ENTRANCE_LEDGES_FROM_LOWER_PATH:
             case ENTRANCE_LEDGES_FROM_UPPER_PATH:
                 sySetTickEvent(scAirsRockSetLedgeMetatilesByLevel, EVENT_PASS_TICK);
@@ -2018,7 +1980,7 @@ Sint32 scInit(void)
                 fdMapGridGetLayer(2)->scaleX  = toFIXED(1) / 4;
                 fdMapGridGetLayer(2)->scaleY  = toFIXED(1) / 4;
                 fdMapGridCenterOnFollowedPoint();
-                syWait(1);
+                sySynch(1);
                 break;
             case ENTRANCE_BELOW_THE_FOG_WEST:
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
@@ -2081,7 +2043,7 @@ Sint32 scInit(void)
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->z.fixed += toFIXED(16);
                 scLeaderLift(-toFIXED(48));
-            case AIRS_ROCK_FUJIN_SHIELD_CHEST_FROM_AIRS_ROCK_INSIDE_VIAL_CHEST:
+            case AIRS_ROCK_SUMMIT_FROM_AIRS_ROCK_INSIDE_ENTRANCE:
                 fdMapGridGetLayer(2)->offsetX = toFIXED(1152);
                 fdMapGridGetLayer(2)->offsetY = toFIXED(800);
                 fdMapGridGetLayer(2)->scaleX  = toFIXED(13) / 16;
@@ -2102,14 +2064,14 @@ Sint32 scInit(void)
                 }
                 fdActorSetSpritePriority(ACTOR_TWISTER_ROCK_AT_THE_TOP, 1);
                 fdMapGridCenterOnFollowedPoint();
-                syWait(1);
+                sySynch(1);
                 if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                 {
                     leader          = LEADER();
                     leader->layer   = 0;
                     leader->y.fixed = leader->groundHeight = fdMapGetTerrainHeight(
                         0, leader->x.fixed, leader->z.fixed - leader->y.fixed);
-                    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
+                    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
                 }
                 break;
             case ENTRANCE_OPEN_THE_TOP:
@@ -2130,7 +2092,7 @@ Sint32 scInit(void)
 
 Sint32 scPrepareMap(void)
 {
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_FUJIN_SHIELD_CHEST)
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_SUMMIT)
     {
         scAirsRockSetLedgeMetatilesByLevel();
     }
@@ -2150,8 +2112,8 @@ Sint32 scPrepareMap(void)
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 
-// The five pillars on the entrance's ledges that Move pushes, ended by -1.
-Sint16 AirsRockEntrancePillars[] = {
+// The five pillars on the cliff's ledges that Move pushes, ended by -1.
+Sint16 AirsRockCliffPillars[] = {
     ACTOR_FIRST_LEDGE_PILLAR,  ACTOR_SECOND_LEDGE_PILLAR, ACTOR_THIRD_LEDGE_PILLAR,
     ACTOR_FOURTH_LEDGE_PILLAR, ACTOR_FIFTH_LEDGE_PILLAR,  -1,
 };
@@ -2200,75 +2162,75 @@ Sint16 AirsRockFrozenPuddle[] = {
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_REGION AirsRockStormBrandChestRegions[] = {
-    {256, 96, 144, 272, 112, 160, CONDITION_ALWAYS, AIRS_ROCK_STORM_BRAND_CHEST_TO_AIRS_ROCK_ENTRANCE_WEST},
-    {608, 96, 144, 624, 112, 160, CONDITION_ALWAYS, AIRS_ROCK_STORM_BRAND_CHEST_TO_AIRS_ROCK_ENTRANCE_EAST_A},
-    {864, 96, 144, 880, 112, 160, CONDITION_ALWAYS, AIRS_ROCK_STORM_BRAND_CHEST_TO_AIRS_ROCK_ENTRANCE_EAST_B},
-    {SCENE_TABLE_END},
-};
-
 SCENE_REGION AirsRockEntranceRegions[] = {
-    {256, -192, 816, 272, -176, 832, CONDITION_ALWAYS, AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_STORM_BRAND_CHEST_WEST},
-    {608, -192, 816, 624, -176, 832, CONDITION_ALWAYS, AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_STORM_BRAND_CHEST_EAST_A},
-    {864, -192, 816, 880, -176, 832, CONDITION_ALWAYS, AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_STORM_BRAND_CHEST_EAST_B},
-    {624, 176, 704, 640, 192, 720, CONDITION_ALWAYS, EXIT_UP_THE_CLIFF_WEST},
-    {784, 160, 688, 800, 176, 704, CONDITION_ALWAYS, EXIT_UP_THE_CLIFF_EAST},
-    {624, -200, 320, 640, -184, 336, CONDITION_ALWAYS, EXIT_DOWN_FROM_THE_CLIFF_WEST},
-    {784, -216, 304, 800, -200, 320, CONDITION_ALWAYS, EXIT_DOWN_FROM_THE_CLIFF_EAST},
+    {256, 96, 144, 272, 112, 160, CONDITION_ALWAYS, 2},
+    {608, 96, 144, 624, 112, 160, CONDITION_ALWAYS, 3},
+    {864, 96, 144, 880, 112, 160, CONDITION_ALWAYS, 4},
     {SCENE_TABLE_END},
 };
 
-SCENE_REGION AirsRockFujinShieldChestRegions[] = {
-    {144, -96, 304, 160, -80, 320, CONDITION_ALWAYS, EXIT_UP_INTO_THE_FOG_WEST},
-    {208, -96, 304, 224, -80, 320, CONDITION_ALWAYS, EXIT_UP_INTO_THE_FOG_EAST},
-    {144, -80, 304, 160, -64, 320, CONDITION_ALWAYS, EXIT_DOWN_OUT_OF_THE_FOG_WEST},
-    {208, -80, 304, 224, -64, 320, CONDITION_ALWAYS, EXIT_DOWN_OUT_OF_THE_FOG_EAST},
-    {144, 160, 192, 160, 176, 208, CONDITION_ALWAYS, EXIT_UP_OUT_OF_THE_FOG_WEST},
-    {208, 160, 192, 224, 176, 208, CONDITION_ALWAYS, EXIT_UP_OUT_OF_THE_FOG_EAST},
-    {144, 160, 192, 160, 176, 208, CONDITION_ALWAYS, EXIT_UP_OUT_OF_THE_FOG_WEST},
-    {208, 160, 192, 224, 176, 208, CONDITION_ALWAYS, EXIT_UP_OUT_OF_THE_FOG_EAST},
-    {528, -96, 304, 544, -80, 320, CONDITION_ALWAYS, EXIT_DOWN_INTO_THE_FOG_WEST},
-    {592, -96, 304, 608, -80, 320, CONDITION_ALWAYS, EXIT_DOWN_INTO_THE_FOG_EAST},
+SCENE_REGION AirsRockCliffRegions[] = {
+    {256, -192, 816, 272, -176, 832, CONDITION_ALWAYS, 1},
+    {608, -192, 816, 624, -176, 832, CONDITION_ALWAYS, 2},
+    {864, -192, 816, 880, -176, 832, CONDITION_ALWAYS, 3},
+    {624, 176, 704, 640, 192, 720, CONDITION_ALWAYS, 5},
+    {784, 160, 688, 800, 176, 704, CONDITION_ALWAYS, 6},
+    {624, -200, 320, 640, -184, 336, CONDITION_ALWAYS, 7},
+    {784, -216, 304, 800, -200, 320, CONDITION_ALWAYS, 8},
+    {SCENE_TABLE_END},
+};
+
+SCENE_REGION AirsRockSummitRegions[] = {
+    {144, -96, 304, 160, -80, 320, CONDITION_ALWAYS, 6},
+    {208, -96, 304, 224, -80, 320, CONDITION_ALWAYS, 7},
+    {144, -80, 304, 160, -64, 320, CONDITION_ALWAYS, 8},
+    {208, -80, 304, 224, -64, 320, CONDITION_ALWAYS, 9},
+    {144, 160, 192, 160, 176, 208, CONDITION_ALWAYS, 10},
+    {208, 160, 192, 224, 176, 208, CONDITION_ALWAYS, 11},
+    {144, 160, 192, 160, 176, 208, CONDITION_ALWAYS, 10},
+    {208, 160, 192, 224, 176, 208, CONDITION_ALWAYS, 11},
+    {528, -96, 304, 544, -80, 320, CONDITION_ALWAYS, 12},
+    {592, -96, 304, 608, -80, 320, CONDITION_ALWAYS, 13},
     {SCENE_TABLE_END},
 };
 
 Uint32 SceneExits[] = {
-    SCENE_EXITS(AirsRockStormBrandChest),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_STORM_BRAND_CHEST_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_AIRS_ROCK_STORM_BRAND_CHEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_STORM_BRAND_CHEST_TO_AIRS_ROCK_ENTRANCE_WEST, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_STORM_BRAND_CHEST_TO_AIRS_ROCK_ENTRANCE_EAST_A, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_EAST_A, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_STORM_BRAND_CHEST_TO_AIRS_ROCK_ENTRANCE_EAST_B, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_EAST_B, EXIT_FLAG_NONE),
     SCENE_EXITS(AirsRockEntrance),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_STORM_BRAND_CHEST_WEST, AirsRockStormBrandChest, AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_STORM_BRAND_CHEST_EAST_A, AirsRockStormBrandChest, AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_EAST_A, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_STORM_BRAND_CHEST_EAST_B, AirsRockStormBrandChest, AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_EAST_B, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_INSIDE_HALL, AirsRockInsideHall, AIRS_ROCK_INSIDE_HALL_FROM_AIRS_ROCK_ENTRANCE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_UP_THE_CLIFF_WEST, AirsRockEntrance, ENTRANCE_UP_THE_CLIFF_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_UP_THE_CLIFF_EAST, AirsRockEntrance, ENTRANCE_UP_THE_CLIFF_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_DOWN_FROM_THE_CLIFF_WEST, AirsRockEntrance, ENTRANCE_DOWN_FROM_THE_CLIFF_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_DOWN_FROM_THE_CLIFF_EAST, AirsRockEntrance, ENTRANCE_DOWN_FROM_THE_CLIFF_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_FUJIN_SHIELD_CHEST_A, AirsRockFujinShieldChest, AIRS_ROCK_FUJIN_SHIELD_CHEST_FROM_AIRS_ROCK_ENTRANCE, EXIT_FLAG_NONE),
-    SCENE_EXITS(AirsRockFujinShieldChest),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_FUJIN_SHIELD_CHEST_TO_AIRS_ROCK_ENTRANCE, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_FUJIN_SHIELD_CHEST_B, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_LEDGES_TO_LOWER_PATH, AirsRockFujinShieldChest, ENTRANCE_LOWER_PATH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_LEDGES_TO_UPPER_PATH, AirsRockFujinShieldChest, ENTRANCE_UPPER_PATH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_LOWER_PATH_TO_LEDGES, AirsRockFujinShieldChest, ENTRANCE_LEDGES_FROM_LOWER_PATH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_UPPER_PATH_TO_LEDGES, AirsRockFujinShieldChest, ENTRANCE_LEDGES_FROM_UPPER_PATH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_UP_INTO_THE_FOG_WEST, AirsRockFujinShieldChest, ENTRANCE_INTO_THE_FOG_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_UP_INTO_THE_FOG_EAST, AirsRockFujinShieldChest, ENTRANCE_INTO_THE_FOG_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_DOWN_OUT_OF_THE_FOG_WEST, AirsRockFujinShieldChest, ENTRANCE_BELOW_THE_FOG_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_DOWN_OUT_OF_THE_FOG_EAST, AirsRockFujinShieldChest, ENTRANCE_BELOW_THE_FOG_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_UP_OUT_OF_THE_FOG_WEST, AirsRockFujinShieldChest, ENTRANCE_INTO_THE_FOG_WEST, FLAG_AIRS_ROCK_FOG_CLEARED),
-    SCENE_EXIT_UNLESS(EXIT_UP_OUT_OF_THE_FOG_EAST, AirsRockFujinShieldChest, ENTRANCE_INTO_THE_FOG_EAST, FLAG_AIRS_ROCK_FOG_CLEARED),
-    SCENE_EXIT_UNLESS(EXIT_UP_OUT_OF_THE_FOG_WEST, AirsRockFujinShieldChest, ENTRANCE_ABOVE_THE_FOG_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_UP_OUT_OF_THE_FOG_EAST, AirsRockFujinShieldChest, ENTRANCE_ABOVE_THE_FOG_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_DOWN_INTO_THE_FOG_WEST, AirsRockFujinShieldChest, ENTRANCE_DOWN_INTO_THE_FOG_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EXIT_DOWN_INTO_THE_FOG_EAST, AirsRockFujinShieldChest, ENTRANCE_DOWN_INTO_THE_FOG_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_FUJIN_SHIELD_CHEST_TO_AIRS_ROCK_INSIDE_VIAL_CHEST, AirsRockInsideVialChest, AIRS_ROCK_INSIDE_VIAL_CHEST_FROM_AIRS_ROCK_FUJIN_SHIELD_CHEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_AIRS_ROCK_ENTRANCE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_CLIFF_WEST, AirsRockCliff, AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_CLIFF_EAST_A, AirsRockCliff, AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_EAST_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_CLIFF_EAST_B, AirsRockCliff, AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_EAST_B, EXIT_FLAG_NONE),
+    SCENE_EXITS(AirsRockCliff),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_ENTRANCE_WEST, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_ENTRANCE_EAST_A, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_ENTRANCE_EAST_B, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_B, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_INSIDE_HALL, AirsRockInsideHall, AIRS_ROCK_INSIDE_HALL_FROM_AIRS_ROCK_CLIFF, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(5, AirsRockCliff, ENTRANCE_UP_THE_CLIFF_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(6, AirsRockCliff, ENTRANCE_UP_THE_CLIFF_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(7, AirsRockCliff, ENTRANCE_DOWN_FROM_THE_CLIFF_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(8, AirsRockCliff, ENTRANCE_DOWN_FROM_THE_CLIFF_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_SUMMIT_A, AirsRockSummit, AIRS_ROCK_SUMMIT_FROM_AIRS_ROCK_CLIFF, EXIT_FLAG_NONE),
+    SCENE_EXITS(AirsRockSummit),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_SUMMIT_TO_AIRS_ROCK_CLIFF, AirsRockCliff, AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_SUMMIT_B, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(2, AirsRockSummit, ENTRANCE_LOWER_PATH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(3, AirsRockSummit, ENTRANCE_UPPER_PATH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(4, AirsRockSummit, ENTRANCE_LEDGES_FROM_LOWER_PATH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(5, AirsRockSummit, ENTRANCE_LEDGES_FROM_UPPER_PATH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(6, AirsRockSummit, ENTRANCE_INTO_THE_FOG_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(7, AirsRockSummit, ENTRANCE_INTO_THE_FOG_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(8, AirsRockSummit, ENTRANCE_BELOW_THE_FOG_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(9, AirsRockSummit, ENTRANCE_BELOW_THE_FOG_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(10, AirsRockSummit, ENTRANCE_INTO_THE_FOG_WEST, FLAG_AIRS_ROCK_FOG_CLEARED),
+    SCENE_EXIT_UNLESS(11, AirsRockSummit, ENTRANCE_INTO_THE_FOG_EAST, FLAG_AIRS_ROCK_FOG_CLEARED),
+    SCENE_EXIT_UNLESS(10, AirsRockSummit, ENTRANCE_ABOVE_THE_FOG_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(11, AirsRockSummit, ENTRANCE_ABOVE_THE_FOG_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(12, AirsRockSummit, ENTRANCE_DOWN_INTO_THE_FOG_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(13, AirsRockSummit, ENTRANCE_DOWN_INTO_THE_FOG_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_SUMMIT_TO_AIRS_ROCK_INSIDE_ENTRANCE, AirsRockInsideEntrance, AIRS_ROCK_INSIDE_ENTRANCE_FROM_AIRS_ROCK_SUMMIT, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE AirsRockStormBrandChestPlacements[] = {
+ACTOR_PLACE AirsRockEntrancePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TWISTER_ROCK, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 328, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockWindStoneScript, 920, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockWindStoneScript, 104, 0, 760, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -2278,7 +2240,7 @@ ACTOR_PLACE AirsRockStormBrandChestPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockEntrancePlacements[] = {
+ACTOR_PLACE AirsRockCliffPlacements[] = {
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 2, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 3, 0, 0, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
@@ -2297,7 +2259,7 @@ ACTOR_PLACE AirsRockEntrancePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockFujinShieldChestPlacements[] = {
+ACTOR_PLACE AirsRockSummitPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 536, 0, 904, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 712, 0, 904, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 872, FACING_NORTH, TALK_FACING_KEEP, 0),
@@ -2308,8 +2270,8 @@ ACTOR_PLACE AirsRockFujinShieldChestPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE AirsRockStormBrandChestCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, AIRS_ROCK_STORM_BRAND_CHEST_TO_WORLD_MAP},
+CUE AirsRockEntranceCues[] = {
+    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXAMINE, 20, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockExamineWindStone)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST), ACTOR_TWISTER_ROCK_BY_THE_WALL, FLAG_AIRS_ROCK_WALL_CLEARED, SCRIPT_REF(scAirsRockStartWhirlwind)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_TWISTER_ROCK_BY_THE_WALL, FLAG_AIRS_ROCK_WALL_CLEARED, SCRIPT_REF(scAirsRockTakeOverWhirlwind)},
@@ -2332,9 +2294,9 @@ CUE AirsRockStormBrandChestCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockEntranceCues[] = {
+CUE AirsRockCliffCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 1, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockEnterTheRock)},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_FUJIN_SHIELD_CHEST_A},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, 9},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockLiftPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockPlacePillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_LEDGE_PILLAR, FLAG_AIRS_ROCK_PILLAR_PLACED_FIRST, SCRIPT_REF(scAirsRockLiftPillar)},
@@ -2352,13 +2314,13 @@ CUE AirsRockEntranceCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockFujinShieldChestCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, AIRS_ROCK_FUJIN_SHIELD_CHEST_TO_AIRS_ROCK_ENTRANCE},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, EXIT_LEDGES_TO_LOWER_PATH},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, EXIT_LEDGES_TO_UPPER_PATH},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, EXIT_LOWER_PATH_TO_LEDGES},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, EXIT_UPPER_PATH_TO_LEDGES},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6, CONDITION_ALWAYS, AIRS_ROCK_FUJIN_SHIELD_CHEST_TO_AIRS_ROCK_INSIDE_VIAL_CHEST},
+CUE AirsRockSummitCues[] = {
+    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
+    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6, CONDITION_ALWAYS, 14},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH), 20, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockDropOffLedge)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockMoveFirstPillar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockMoveSecondPillar)},

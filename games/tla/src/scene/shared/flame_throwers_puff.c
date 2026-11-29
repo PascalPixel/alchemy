@@ -17,9 +17,9 @@ void scFlameThrowersPuff(void)
     state    = FLAME_THROWERS_STATE;
     map      = RamHeapSlots->mapGrid;
     entry    = state->entries;
-    cameraX  = syMapStateView(map)[0];
+    cameraX  = fdMapStateView(map)[0];
     cameraX &= FIELD_PIXEL_MASK;
-    cameraZ  = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    cameraZ  = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     height   = map->origin[1];
     field    = RamHeapSlots->fieldState;
     if (state->blocked != 0 && state->wasBlocked == 0 && state->onBlocked != 0)

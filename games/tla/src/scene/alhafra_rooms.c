@@ -167,39 +167,39 @@ void scAlhafraRoomsMeetAlex(void)
 {
     fdScriptSetFlag(FLAG_ALHAFRA_MET_ALEX);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsSoYouveFinallyCome);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsSoYouveFinallyCome);
     fdCameraMoveToActorById(ACTOR_ALEX, 1);
     fdActorWalkToAndWait(ACTOR_FELIX, 452, 335);
     fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
     fdCameraWaitForArrival();
     fdActorFaceDirection(ACTOR_ALEX, FACING_SOUTHEAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "So, you've finally come."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_FELIX, 3);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I had suspected we might run into each other again, since we both..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     // "Unfortunately, the only boat this town possesses has already been sold."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "I will be resting here in Alhafra a bit longer. I have traveled long..."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Perhaps we can get along at least until we both depart."
-    syFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
+    scFieldScriptShowMessageThenWait(SPEAKER_WINDOW_BELOW | ACTOR_ALEX, 0, 10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH, 0);
-    syFieldScriptWait(20);
-    syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
+    scFieldScriptWait(20);
+    scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdScriptEnd();
 }
@@ -274,7 +274,7 @@ void scAlhafraRoomsTalkToPriest(Sint32 actor)
 void scAlhafraRoomsTalkToHostess(Sint32 actor)
 {
     fdActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsAughWithAllTheseDemanding);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsAughWithAllTheseDemanding);
     // "Augh! With all these demanding houseguests, I feel like I've lost..."
     fdScriptShowMessage(actor, 0);
 }
@@ -285,51 +285,51 @@ void scAlhafraRoomsGuestsAskForTea(void)
 {
     fdScriptSetFlag(FLAG_GUESTS_ASKED_FOR_TEA);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 152, 328);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsArentYouThirstyMyDear);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsArentYouThirstyMyDear);
     fdActorFaceDirection(ACTOR_DEMANDING_GUEST, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     // "Aren't you thirsty, my dear?"
-    syFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUEST, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUEST, 0, 10);
     fdActorFaceDirection(ACTOR_DEMANDING_GUESTS_WIFE, FACING_WEST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_DEMANDING_GUESTS_WIFE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Oh, you're right, dear. I am!"
-    syFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUESTS_WIFE, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUESTS_WIFE, 0, 10);
     fdActorSetSpeed(ACTOR_DEMANDING_GUEST, 0.5);
     fdActorWalkByAndWait(ACTOR_DEMANDING_GUEST, -32, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Sorry to bother you, but we'd like some tea."
-    syFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUEST, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_DEMANDING_GUEST, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_HOSTESS, 2);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_HOSTESS, FACING_EAST, 0);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorShowEmote(ACTOR_HOSTESS, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "Are you talking to me?!"
-    syFieldScriptShowMessageThenWait(ACTOR_HOSTESS, 0, 10);
+    scFieldScriptShowMessageThenWait(ACTOR_HOSTESS, 0, 10);
     scFieldActorStartRepeatedMotion(ACTOR_DEMANDING_GUEST, 3);
     fdActorSetAttachedEffect(ACTOR_DEMANDING_GUEST,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldActorStartRepeatedMotion(ACTOR_DEMANDING_GUESTS_WIFE, 3);
     fdActorSetAttachedEffect(ACTOR_DEMANDING_GUESTS_WIFE,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    syFieldScriptWait(50);
+    scFieldScriptWait(50);
     fdActorRunRepeatedMotion(ACTOR_HOSTESS, 2);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorFaceDirection(ACTOR_HOSTESS, FACING_NORTH_NORTHWEST, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If you want tea, you can go right ahead and fix it yourself!"
-    syFieldScriptShowMessageThenWait(ACTOR_HOSTESS, 0, 10);
-    syFieldScriptWait(10);
+    scFieldScriptShowMessageThenWait(ACTOR_HOSTESS, 0, 10);
+    scFieldScriptWait(10);
     fdActorWalkToAndWait(ACTOR_DEMANDING_GUEST, 152, 312);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetAnimation(ACTOR_DEMANDING_GUESTS_WIFE, ANIM_SHAKE_HEAD);
     fdActorSetAnimationAndWait(ACTOR_DEMANDING_GUEST, ANIM_SHAKE_HEAD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorFaceDirection(ACTOR_DEMANDING_GUEST, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_DEMANDING_GUESTS_WIFE, FACING_SOUTH, 0);
     fdScriptEnd();
@@ -339,7 +339,7 @@ void scAlhafraRoomsGuestsAskForTea(void)
 void scAlhafraRoomsTalkToDemandingGuest(Sint32 actor)
 {
     fdActorFaceEachOther(actor, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsWellISayItSeems);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsWellISayItSeems);
     // "Well! I say! It seems the lady of the house is no lady at all!"
     fdScriptShowMessage(actor, 0);
     fdActorFaceDirection(ACTOR_DEMANDING_GUEST, FACING_SOUTH_SOUTHEAST, 0);
@@ -349,7 +349,7 @@ void scAlhafraRoomsTalkToDemandingGuest(Sint32 actor)
 void scAlhafraRoomsReadAlexsMind(Sint32 unused, Sint32 actor)
 {
     fdActorFaceEachOther(actor, MainRoutineStateWork.leaderActorId, 0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsReallyIDoWishYou);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsReallyIDoWishYou);
     // "Really, I do wish you would quit using your Mind Read on me... Trust..."
     fdScriptShowMessage(actor, 0);
     fdActorFaceDirection(actor, FACING_NORTHEAST, 0);
@@ -360,10 +360,10 @@ void scAlhafraRoomsReadAlexsMind(Sint32 unused, Sint32 actor)
 void scAlhafraRoomsHostTellsOfRepairs(Sint32 actor)
 {
     fdScriptSetFlag(FLAG_HOST_TOLD_OF_REPAIRS);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsWeveAllStartedWorkingTogether);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsWeveAllStartedWorkingTogether);
     // "We've all started working together to repair the houses!"
     fdScriptShowMessage(actor, 0);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
     // "Oooh... Not much longer, and then I can kick these folks out of my..."
     fdScriptShowMessage(actor, 0);
@@ -374,19 +374,19 @@ void scAlhafraRoomsAlexHearsOfBriggs(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgAlhafraRoomsSoIHearYouCaught;
 
-    syFieldScriptSetMessageId(msg);
+    scFieldScriptSetMessageId(msg);
     // "So, I hear you caught Briggs..." Yes: "Mia, a young girl from my clan, was very kind, much
     // like you are..." No: "You have no need to hide such fine exploits from me. Working hard..."
     fdScriptOpenMessage(actor, 0);
-    if (syFieldScriptAskYesNoWithActorAnimation(syFieldPartyGetLeaderActor(), 0) == 0)
+    if (scFieldScriptAskYesNoWithActorAnimation(scFieldPartyGetLeaderActor(), 0) == 0)
     {
-        syFieldScriptWait(10);
-        syFieldScriptSetMessageId(msg + 1);
+        scFieldScriptWait(10);
+        scFieldScriptSetMessageId(msg + 1);
     }
     else
     {
-        syFieldScriptWait(20);
-        syFieldScriptSetMessageId(msg + 2);
+        scFieldScriptWait(20);
+        scFieldScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessage(actor, 0);
 }
@@ -516,70 +516,70 @@ void scAlhafraRoomsOverhearCrossboneIsleTale(void)
 #endif
     fdScriptSetFlag(FLAG_ALHAFRA_HEARD_OF_CROSSBONE_ISLE);
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
-    syFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsLegendsSaidThatCrossboneIsle);
+    scFieldScriptEndLastingPsynergy(0);
+    scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsLegendsSaidThatCrossboneIsle);
     fdActorWalkToAndWait(ACTOR_FELIX, 504, 328);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_WEST);
     fdCameraMoveTo(408, CAMERA_KEEP, 328, 1);
     fdCameraWaitForArrival();
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "Legends said that Crossbone Isle could be found in the middle of..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     fdActorShowEmote(ACTOR_SAILOR_EAGER_TO_JOIN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Ah... Crossbone Isle... Wait, did you say "could"? Is it not there..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorShowEmote(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Well, it's still there, but there's no point in going. Someone..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     fdActorShowEmote(ACTOR_SAILOR_EAGER_TO_JOIN, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "What, he took all the treasure?"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Yeah. And apparently, he even defeated the ancient ghost pirate..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     scFieldActorJump(ACTOR_SAILOR_EAGER_TO_JOIN, 6, 15);
     scFieldActorJump(ACTOR_SAILOR_EAGER_TO_JOIN, 6, 23);
     // "What about the stories that if you beat the ghost pirate, you..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "Well, you see, that means that Isaac is our leader now."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     fdActorShowEmote(ACTOR_SAILOR_EAGER_TO_JOIN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
     // "Wow... just like that? I'll bet he's pretty tough."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorRunRepeatedMotion(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 2);
-    syFieldScriptWait(5);
+    scFieldScriptWait(5);
     // "No doubt. But you know, he must be a reliable guy, too..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_EAGER_TO_JOIN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "You think?"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, FACING_NORTH_NORTHEAST);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     // "You'd have to be to beat that ghost. That's why we're looking for..."
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 5);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_EAGER_TO_JOIN, ANIM_NOD);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     // "If he's looking for a pirate crew, he can count me in!"
-    syFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
+    scFieldScriptShowMessageThenWait(ACTOR_SAILOR_EAGER_TO_JOIN, 0, 5);
     fdActorFaceDirectionAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, FACING_SOUTH_SOUTHEAST);
-    syFieldScriptWait(15);
+    scFieldScriptWait(15);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_SAILOR_EAGER_TO_JOIN, ANIM_NOD);
-    syFieldScriptWait(20);
+    scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 1);
     fdActorSetSpeed(ACTOR_SAILOR_EAGER_TO_JOIN, 1);
     scFieldActorSetSpritePriority(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 2);
     scFieldActorSetSpritePriority(ACTOR_SAILOR_EAGER_TO_JOIN, 2);
-    syScriptCameraFollowActor(ACTOR_SAILOR_EAGER_TO_JOIN, 1);
+    scScriptCameraFollowActor(ACTOR_SAILOR_EAGER_TO_JOIN, 1);
     fdActorWalkTo(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 394, 342);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorWalkTo(ACTOR_SAILOR_EAGER_TO_JOIN, 450, 346);
     scFieldActorWaitForMoveById(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE);
     fdActorWalkTo(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 450, 346);
@@ -597,13 +597,13 @@ void scAlhafraRoomsOverhearCrossboneIsleTale(void)
     fdActorFaceDirectionAndWait(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, FACING_EAST);
     fdActorWalkByAndWait(ACTOR_FELIX, 0, -16);
     fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_SOUTH);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetScript(ACTOR_SAILOR_EAGER_TO_JOIN, AlhafraRoomsTravelersWalkOffScript);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdActorSetScript(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, AlhafraRoomsTravelersWalkOffScript);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_SAILOR_EAGER_TO_JOIN);
-    syFieldScriptWait(60);
+    scFieldScriptWait(60);
     scFieldActorSetSpritePriority(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 3);
     scFieldActorSetSpritePriority(ACTOR_SAILOR_EAGER_TO_JOIN, 3);
     scFieldActorWaitForScriptEndById(ACTOR_SAILOR_EAGER_TO_JOIN);
@@ -614,7 +614,7 @@ void scAlhafraRoomsOverhearCrossboneIsleTale(void)
     scFieldActorWaitForScriptEndById(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE);
     fdActorSetPos(ACTOR_SAILOR_TELLING_OF_CROSSBONE_ISLE, 0, 0);
     fdScriptPlaySound(SE_MAP_EXIT);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     fdScriptEnd();
 }
 

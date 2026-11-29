@@ -28,7 +28,7 @@
 
 void                              scTeleportArriveWhirling(void);
 
-Sint32                            syListCountEntries(Uint16 *list);
+Sint32                            scListCountEntries(Uint16 *list);
 void                              fdPaletteCycleFade(void);
 void                              scIsletCavePlaceLogs(void);
 void                              scIsletCaveFightMeld(void);
@@ -254,7 +254,6 @@ void scIsletCaveFinishTeleport(void)
     {                                                                                              \
         scTeleportStartShimmer();                                                                  \
         fdTeleportPlaySparks();                                                                    \
-                                                                                                   \
         MainRoutineStateWork.teleportState = TELEPORT_CHOSEN;                                      \
         fdScriptWait(40);                                                                          \
         fdActorSetHorizontalPosWithTerrain(                                                        \
@@ -678,7 +677,6 @@ void scIsletCaveRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
     {                                                                                              \
         Sint32 fromX = fdActorGetById(logId)->x.fixed;                                             \
         Sint32 fromZ = fdActorGetById(logId)->z.fixed;                                             \
-                                                                                                   \
         scIsletCaveRideLog(logId, dx, 0);                                                          \
         sySynch(2);                                                                                \
         fdMapCopyMetatileAttributeRect(FIELD_METATILE(fromX),                                      \
@@ -885,7 +883,7 @@ void scIsletCaveSentinelAwaits(void)
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 1);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(60);
-    syScriptMessageShowCentered((Sint32)MsgSummonGuardianOfWind, 0, 2);
+    scScriptMessageShowCentered((Sint32)MsgSummonGuardianOfWind, 0, 2);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(60);
@@ -896,7 +894,7 @@ void scIsletCaveSentinelAwaits(void)
             ACTOR_SENTINEL, actor->x.part[0].integer, actor->z.part[0].integer);
     }
     fdScriptWait(20);
-    syFieldScriptSetAfterBattleDestination(SCENE_ISLET_CAVE_SENTINEL,
+    scFieldScriptSetAfterBattleDestination(SCENE_ISLET_CAVE_SENTINEL,
                                            ENTRANCE_AFTER_SENTINEL_BATTLE);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_HIDDEN_BOSSES, HIDDEN_BOSS_SENTINEL);

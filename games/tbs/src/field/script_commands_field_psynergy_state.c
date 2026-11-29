@@ -198,8 +198,8 @@ void fdPsynergyStartCast(void)
     FIELD_EFFECT_STATE *effectState;
     void               *fieldState;
 
-    effectState = *(void **)syRamFieldEffectState;
-    fieldState  = *(void **)syRamFieldState;
+    effectState = *(void **)RamFieldEffectState;
+    fieldState  = *(void **)RamFieldState;
     caster      = effectState->caster;
     ability     = (Sint16)effectState->ability;
     fdActorSelectAnimationStub(caster, ANIM_CAST_PSYNERGY_START);

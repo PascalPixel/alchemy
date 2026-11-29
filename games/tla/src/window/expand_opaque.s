@@ -2,25 +2,17 @@
 @ Its Thumb entry's bx pc switches to the ARM code that follows, a mode
 @ switch inside a function; the halfword after bx pc is never run.
 .syntax unified
-	.thumb
-	.global mnTileExpandOpaqueCode
-mnTileExpandOpaqueCode:
-	.global mnTileExpandOpaque
-	.thumb_func
-mnTileExpandOpaque:
-	bx	pc
-AlchemyUncredited08038e32:
-	.2byte	0x0200
-	.arm
-AlchemyUncreditedEnd08038e32:
+	.include "games/tla/src/system/stub.inc"
+
+	arm_entry mnTileExpandOpaqueCode
 	push	{r5, r6, r7, r8, r9, sl}
-	add	sl, pc, #100
+	adr	sl, .Lmasks
 	ldm	sl, {r4, r6, r7}
-.L_08038e40:
+.Lline:
 	add	sl, r0, r2, lsl #3
-.L_08038e44:
+.Ltile:
 	add	r9, r1, #32
-.L_08038e48:
+.Lrow:
 	ldm	r0, {r5, ip}
 	orr	r5, r5, r5, lsr #4
 	and	r5, r5, r4
@@ -33,20 +25,21 @@ AlchemyUncreditedEnd08038e32:
 	str	ip, [r1], #4
 	add	r0, r0, r2, lsl #3
 	cmp	r1, r9
-	bne	.L_08038e48
+	bne	.Lrow
 	sub	r0, r0, r2, lsl #6
 	add	r0, r0, #8
 	cmp	r0, sl
-	bne	.L_08038e44
+	bne	.Ltile
 	add	r0, r0, r2, lsl #6
 	sub	r0, r0, r2, lsl #3
 	subs	r3, r3, #1
-	bne	.L_08038e40
+	bne	.Lline
 	pop	{r5, r6, r7, r8, r9, sl}
 	bx	lr
-@ The function's constants, which it reads beside its code (add, pc).
+@ The function's constants, which it reads beside its code.
+.Lmasks:
 	.4byte	0x00ff00ff
 	.4byte	0x0000ffff
 	.4byte	0x11111111
-	.global mnTileExpandOpaqueEnd
-mnTileExpandOpaqueEnd:
+	.global TileExpandOpaqueCodeSize
+	.set TileExpandOpaqueCodeSize, . - mnTileExpandOpaqueCode

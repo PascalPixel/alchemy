@@ -63,22 +63,24 @@ typedef enum MAP_GRID_LAYER_INDEX
 {
     MAPGRID_LAYER_GROUND   = 0, // `BG3`: the ground, at the back
     MAPGRID_LAYER_MIDDLE   = 1, // `BG2`: walls and edges, under the actors
-    // `BG1`: roofs and tree tops, over the actors
-    MAPGRID_LAYER_OVERHEAD = 2,
+    MAPGRID_LAYER_OVERHEAD = 2, // `BG1`: roofs and tree tops, over the actors
 } MAP_GRID_LAYER_INDEX;
 
 // A metatile's collision code: the codes the field code reads by name. Cloak, Sand, the Cyclone and
 // Hover read theirs on the overhead layer (script_commands_field_psynergy.c).
 typedef enum METATILE_BEHAVIOR
 {
-    METATILE_BEHAVIOR_NORMAL        = 0, // open ground, where nothing happens
+    // Open ground, where nothing happens.
+    METATILE_BEHAVIOR_NORMAL        = 0,
     // 1 to 230: the scene's own, each the step cue it raises as the leader walks onto it
     // (fdUpdateWalking), or as he climbs a wall drawn over it on the overhead layer
     // (scGaiaRockCueWallMetatile); those above are the field's own.
     METATILE_BEHAVIOR_CUE_FIRST     = 1,
     METATILE_BEHAVIOR_CUE_LAST      = 230,
-    METATILE_BEHAVIOR_CLOAK         = 231, // Cloak hides the leader there
-    METATILE_BEHAVIOR_SAND          = 232, // Sand lets the leader move there as sand
+    // Cloak hides the leader there.
+    METATILE_BEHAVIOR_CLOAK         = 231,
+    // Sand lets the leader move there as sand.
+    METATILE_BEHAVIOR_SAND          = 232,
     // A metatile the Cyclone acts on (fdMapGridGetCycloneMetatileKind's kind 1).
     METATILE_BEHAVIOR_CYCLONE       = 233,
     // A metatile the Cyclone carries the leader to, its centre kept in FIELD_STATE.cycloneCarryX
@@ -87,7 +89,8 @@ typedef enum METATILE_BEHAVIOR
     // A metatile the Cyclone lifts the leader onto, its centre kept in FIELD_STATE.cycloneLiftX and
     // Z (kind 3).
     METATILE_BEHAVIOR_CYCLONE_LIFT  = 235,
-    METATILE_BEHAVIOR_HOVER         = 236, // Hover holds the leader up over it
+    // Hover holds the leader up over it.
+    METATILE_BEHAVIOR_HOVER         = 236,
     // 242 to 247: examine cues with lines of their own, the same on every map (fdExamineMetatile,
     // FieldExamineCueMessageOffsets).
     METATILE_BEHAVIOR_JAR           = 242,
@@ -96,8 +99,10 @@ typedef enum METATILE_BEHAVIOR
     METATILE_BEHAVIOR_GRAVE         = 245,
     METATILE_BEHAVIOR_BOOKS         = 246,
     METATILE_BEHAVIOR_WELL          = 247,
-    METATILE_BEHAVIOR_JUMP_FORWARD  = 254, // jumped across
-    METATILE_BEHAVIOR_WALL          = 255  // blocks whatever the heights
+    // Jumped across.
+    METATILE_BEHAVIOR_JUMP_FORWARD  = 254,
+    // Blocks whatever the heights.
+    METATILE_BEHAVIOR_WALL          = 255
 } METATILE_BEHAVIOR;
 
 // MAP_METATILE.attributeB's bits.
@@ -113,12 +118,13 @@ typedef enum MAP_METATILE_ATTR
     // Hazardous ground; with HAZARD_COUNT_ON_METATILES the hazard count rises by the pixels walked
     // on it.
     MAP_METATILE_HAZARD      = 0x08,
-    MAP_METATILE_WATER       = 0x10, // water (fdMapGridIsWaterMetatile)
-    MAP_METATILE_LEDGE       = 0x20, // a ledge, jumped down by pushing KEY_DOWN
-                                     // A wall the leader can climb (fdMapGridIsClimbableMetatile,
-                                     // fdActorMoveByKeys).
+    // Water (fdMapGridIsWaterMetatile).
+    MAP_METATILE_WATER       = 0x10,
+    // A ledge, jumped down by pushing KEY_DOWN.
+    MAP_METATILE_LEDGE       = 0x20,
+    // A wall the leader can climb (fdMapGridIsClimbableMetatile, fdActorMoveByKeys).
     MAP_METATILE_CLIMBABLE   = 0x40,
-    // a gap the leader jumps across, pushing forward
+    // A gap the leader jumps across, pushing forward.
     MAP_METATILE_JUMP        = 0x80
 } MAP_METATILE_ATTR;
 
@@ -158,18 +164,22 @@ extern const MAP_RESOURCES MapsWork[];
 // drift and wrap, and its window of metatiles.
 typedef struct MAP_LAYER
 {
-    FIXED         x, y;             // 16.16 fixed-point pixels
-    FIXED         offsetX, offsetY; // 16.16 fixed-point pixels
-    // 16.16 fixed point, toFIXED(1) moves with the view
+    // 16.16 fixed-point pixels.
+    FIXED         x, y;
+    // 16.16 fixed-point pixels.
+    FIXED         offsetX, offsetY;
+    // 16.16 fixed point, toFIXED(1) moves with the view.
     FIXED         scaleX, scaleY;
-    FIXED         speedX, speedY; // 16.16 fixed-point pixels per tick
-    FIXED         phaseX, phaseY; // 16.16 fixed-point pixels
+    // 16.16 fixed-point pixels per tick.
+    FIXED         speedX, speedY;
+    // 16.16 fixed-point pixels.
+    FIXED         phaseX, phaseY;
     // The window's wrap masks over its metatile columns and rows, maskY's a row times MAPGRID_SIZE:
     // MAPGRID_SIZE - 1 and MAPGRID_ROW_MASK for the whole grid.
     Uint16        maskX, maskY;
-    // the metatile column and row of the layer's window
+    // The metatile column and row of the layer's window.
     Uint16        originX, originY;
-    // the layer's first metatile in the map metatile buffer
+    // The layer's first metatile in the map metatile buffer.
     MAP_METATILE *metatiles;
     Uint8        *terrainIds;
 } MAP_LAYER;
@@ -193,7 +203,8 @@ typedef struct MAP_STATE
     Uint8              groundEffects;
     MAP_ANIMATION      animation[16];
     BLEND_SCRIPT_STATE blend;
-    FIXED              view[2]; // the view's top left, x then z, 16.16 fixed-point pixels
+    // The view's top left, x then z, 16.16 fixed-point pixels.
+    FIXED              view[2];
     Sint32             minX;
     Sint32             minZ;
     Sint32             maxX;
@@ -213,7 +224,8 @@ typedef struct MAP_STATE
     // else to BLDY.
     Uint8              blendControl;
     MAP_LAYER          layers[4];
-    Uint8              unusedAfterLayers[1908]; // no code names it
+    // No code names it.
+    Uint8              unusedAfterLayers[1908];
     Sint32             farPlane;
     Sint32             zoom;
     Sint32             zoomFrom;
@@ -224,7 +236,7 @@ typedef struct MAP_STATE
 
 // The map's view position (MAP_STATE.view): its left and its top, x then z, in 16.16 fixed-point
 // pixels.
-static inline FIXED *syMapStateView(MAP_STATE *map)
+static inline FIXED *fdMapStateView(MAP_STATE *map)
 {
     return map->view;
 }
@@ -247,19 +259,25 @@ static inline MAP_LAYER *fdMapGridGetLayer(Sint32 layer)
 // edges and interrupt lines of a transition, and the map's resources.
 typedef struct MAP_VIEW_STATE
 {
-    Uint32  unused[5];                     // map state fields no window view names
-    Uint16  dispcnt;                       // display control bits ORed into DISPCNT
-    Uint8   unusedAfterDispcnt[234];       // no code names it
+    // Map state fields no window view names.
+    Uint32  unused[5];
+    // Display control bits ORed into DISPCNT.
+    Uint16  dispcnt;
+    // No code names it.
+    Uint8   unusedAfterDispcnt[234];
     Sint8   animationActive;
-    Uint8   unusedAfterAnimationActive[3]; // no code names it
+    // No code names it.
+    Uint8   unusedAfterAnimationActive[3];
     Uint16  windowTop;
     Uint16  windowBottom;
     Uint16  irqFirstLine;
     Uint16  irqSecondLine;
     Uint16  irqPhase;
-    Uint8   unusedAfterIrqPhase[18];    // no code names it
+    // No code names it.
+    Uint8   unusedAfterIrqPhase[18];
     Uint32 *resources;
-    Uint8   unusedAfterResources[2124]; // no code names it
+    // No code names it.
+    Uint8   unusedAfterResources[2124];
     Sint8   extraTiles;
     Uint8   pictureShown;
     Uint8   picturePending;
@@ -303,12 +321,16 @@ typedef enum WORLD_MAP_COLLISION
 typedef enum BATTLE_ENVIRONMENT
 {
     BATTLE_ENVIRONMENT_NONE            = 0,
-    BATTLE_ENVIRONMENT_GRASSLAND       = 1, // ResourceIdGrasslandBBackdrop
+    // ResourceIdGrasslandBBackdrop.
+    BATTLE_ENVIRONMENT_GRASSLAND       = 1,
     // ResourceIdDenseForestBackdrop; encounters take a region's forest zone.
     BATTLE_ENVIRONMENT_FOREST          = 2,
-    BATTLE_ENVIRONMENT_DESERT          = 3, // ResourceIdDesertBackdrop
-    BATTLE_ENVIRONMENT_BEACH           = 4, // ResourceIdRockyBeachBackdrop
-    BATTLE_ENVIRONMENT_SNOWFIELD       = 5, // ResourceIdSnowfieldBBackdrop
+    // ResourceIdDesertBackdrop.
+    BATTLE_ENVIRONMENT_DESERT          = 3,
+    // ResourceIdRockyBeachBackdrop.
+    BATTLE_ENVIRONMENT_BEACH           = 4,
+    // ResourceIdSnowfieldBBackdrop.
+    BATTLE_ENVIRONMENT_SNOWFIELD       = 5,
     // ResourceIdSnowfieldBBackdrop, for the snowfield's forest.
     BATTLE_ENVIRONMENT_SNOW_FOREST     = 6,
     // ResourceIdRockyBeachBackdrop, for shallow water (WORLD_MAP_COLLISION_SHALLOW_WATER).
@@ -323,7 +345,8 @@ typedef enum BATTLE_ENVIRONMENT
     // covers; the World Map metatiles whose collision is WORLD_MAP_COLLISION_SEA_LAST outside the
     // snowfield regions, read from its collision tiles (fdWorldMapGetCollision), would settle it.
     BATTLE_ENVIRONMENT_SEA_LAST        = 10,
-    BATTLE_ENVIRONMENT_BLIZZARD        = 11, // ResourceIdBlizzardBackdrop
+    // ResourceIdBlizzardBackdrop.
+    BATTLE_ENVIRONMENT_BLIZZARD        = 11,
     // ResourceIdBlizzardBackdrop, for the blizzard's forest.
     BATTLE_ENVIRONMENT_BLIZZARD_FOREST = 12
 } BATTLE_ENVIRONMENT;
@@ -357,5 +380,16 @@ typedef struct SHAPE_METATILE
 // The ground height of a layer at (x, z), 16.16 pixels (fdMapGridGetTerrainHeight, through the
 // overlay's own import row).
 Sint32                    fdMapGetTerrainHeight(Sint32 terrain, Sint32 x, Sint32 z);
+Sint32                    fdMapGridIsWaterMetatile(Sint32 x, Sint32 z, Sint32 layer);
+Sint32                    fdMapGridGetCycloneMetatileKind(Sint32 x, Sint32 z, Sint32 layer);
+
+// What Cyclone does at a metatile (fdMapGridGetCycloneMetatileKind).
+typedef enum CYCLONE_METATILE_KIND
+{
+    CYCLONE_METATILE_NONE  = 0,
+    CYCLONE_METATILE_BURST = 1, // blown away, with the particle burst
+    CYCLONE_METATILE_CARRY = 2, // the whirlwind carries the leader to it
+    CYCLONE_METATILE_LIFT  = 3  // the whirlwind lifts the leader to it
+} CYCLONE_METATILE_KIND;
 
 #endif

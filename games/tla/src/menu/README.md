@@ -37,11 +37,11 @@ source file. For the conceptual architecture, see
 
 ## File map
 
-| File(s)                                                                                       | Role                                                                                                                 |
-| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [`menu.c`](menu.c), `menu_internal.h`                                                         | Parent translation unit `#include`ing the field menu parts in ROM order                                              |
-| `menu_psynergy.c`, `menu_item.c`, `menu_status.c`                                             | Psynergy (`L` and `R` shortcuts), paginated Item (`L + A` sort, hold `R`), and 3-page Status (`L` and `R` reorder)   |
-| `menu_djinn.c`, `menu_djinn_preview.c`                                                        | Djinn screen (`Select` 7-topic help) and live-copy stat preview                                                      |
-| `menu_use.c`, `menu_shared.c`, `menu_icons.c`, `menu_tables.c`, `*_strings.c`, `menu_tiles.s` | Action dispatch, shared prompt helpers, icons, tables, strings, and `stubs.s`                                        |
-| `title_intro.c`, `title_intro_tables.c`, `logo.c`, `title_stubs.s`                            | Standalone resident module for the pre-Title intro (publisher and Camelot logos, vertical valley pan, logo assembly) |
-| `credits.c`, `credits_background_*.s`, `ending_image_*.s`, `credits_stubs.s`                  | Standalone resident module for the ending staff roll, scrolling Book One prologue crawl, and ending image scroll     |
+| File(s)                                                                                              | Role                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [`menu.c`](menu.c), `menu_internal.h`                                                                | Parent translation unit `#include`ing the field menu parts in ROM order                                              |
+| `menu_psynergy.c`, `menu_item.c`, `menu_status.c`                                                    | Psynergy (`L` and `R` shortcuts), paginated Item (`L + A` sort, hold `R`), and 3-page Status (`L` and `R` reorder)   |
+| `menu_djinn.c`, `menu_djinn_preview.c`                                                               | Djinn screen (`Select` 7-topic help) and live-copy stat preview                                                      |
+| `menu_use.c`, `menu_shared.c`, `menu_icons.c`, `menu_tables.c`, `*_strings.c`, `menu_tiles.list.tsv` | Action dispatch, shared prompt helpers, icons, tables, strings, and `stubs.s`                                        |
+| `title_intro.c`, `title_stubs.s`                                                                     | Standalone resident module for the pre-Title intro (publisher and Camelot logos, vertical valley pan, logo assembly) |
+| `credits.c`, `credits_background_decode.s`, `credits_stubs.s`                                        | Standalone resident module for the ending staff roll, scrolling Book One prologue crawl, and ending image scroll     |

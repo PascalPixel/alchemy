@@ -19,10 +19,12 @@ typedef enum GEYSER_MODE
 // Vengeance: the archer's flaming arrows.
 
 #define VENGEANCE_TICKS            124
-// arrows shot, one every VENGEANCE_SHOT_INTERVAL
+// Arrows shot, one every VENGEANCE_SHOT_INTERVAL.
 #define VENGEANCE_ARROWS           7
-#define VENGEANCE_FIRST_SHOT       22 // the first arrow's turn
-#define VENGEANCE_SHOT_INTERVAL    12 // ticks between one arrow's turn and the next
+// The first arrow's turn.
+#define VENGEANCE_FIRST_SHOT       22
+// Ticks between one arrow's turn and the next.
+#define VENGEANCE_SHOT_INTERVAL    12
 // The ticks from an arrow's turn to its flight, while it rests on the drawn bow (the first rests
 // there from the start); then the string is at rest until the next arrow's turn.
 #define VENGEANCE_NOCK_TICKS       4
@@ -876,9 +878,12 @@ void btEffectRunDjinnStorm(BATTLE_EFFECT_PARM *args)
 }
 
 #define GEYSER_TICKS            54
-#define GEYSER_DRAW_TICKS       40  // the column is drawn
-#define GEYSER_PEAK_TICK        20  // the result phase starts
-#define GEYSER_DROP_COUNT       512 // drops in PARTICLES, used in a ring
+// The column is drawn.
+#define GEYSER_DRAW_TICKS       40
+// The result phase starts.
+#define GEYSER_PEAK_TICK        20
+// Drops in PARTICLES, used in a ring.
+#define GEYSER_DROP_COUNT       512
 // The drops that burst on the first tick, and Djinn Storm's that follow each tick to tick 23; Djinn
 // Blast's are fewer.
 #define GEYSER_BURST            200
@@ -1146,8 +1151,10 @@ void btEffectRunMysticCall(BATTLE_EFFECT_PARM *args)
     btEffectRunStarSwarm(args, STAR_SWARM_MYSTIC_CALL);
 }
 
-#define STARS_PER_TARGET  64                     // each target's slice of PARTICLES
-#define STAR_TOTAL        (6 * STARS_PER_TARGET) // six targets' slices
+// Each target's slice of PARTICLES.
+#define STARS_PER_TARGET  64
+// Six targets' slices.
+#define STAR_TOTAL        (6 * STARS_PER_TARGET)
 // The stars of each target's swarm.
 #define DJINN_STUN_STARS  16
 #define MYSTIC_CALL_STARS 48
@@ -1485,7 +1492,6 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
             Sint32 b_ = (lift) - t_ / GRADIENT_BLUE_LINES + GRADIENT_BLUE_LIFT;                    \
             Sint32 g_ = (lift) - t_ / GRADIENT_GREEN_LINES + GRADIENT_GREEN_LIFT;                  \
             Sint32 r_ = (lift) - t_ / GRADIENT_RED_LINES;                                          \
-                                                                                                   \
             if (b_ < 0)                                                                            \
                 b_ = 0;                                                                            \
             if (b_ > RGB_LEVEL_MAX)                                                                \
@@ -1515,7 +1521,6 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
         Uint8  w_   = CoatlicuePictureWidths[n];                                                   \
         Sint32 x_   = (x) - (w_ >> 1);                                                             \
         Uint8  h_   = CoatlicuePictureHeights[n];                                                  \
-                                                                                                   \
         blit[0](canvas, src_, x_, (y) - (h_ >> 1), w_, h_);                                        \
     } while (0)
 
@@ -1524,7 +1529,6 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
     do                                                                                             \
     {                                                                                              \
         Sint32 n_ = (p)->z;                                                                        \
-                                                                                                   \
         {                                                                                          \
             Uint8 *src_ = state->sheet + COATLICUE_BUBBLE_PICTURES + CoatlicuePictures[n_];        \
             Sint32 x0_  = FIXED_INTEGER_PART((p)->x);                                              \
@@ -1532,7 +1536,6 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
             Sint32 x_   = x0_ - (w_ >> 1);                                                         \
             Sint32 y_   = FIXED_INTEGER_PART((p)->y);                                              \
             Uint8  h_   = CoatlicuePictureHeights[n_];                                             \
-                                                                                                   \
             blit[0](canvas, src_, x_, y_ - (h_ >> 1), w_, h_);                                     \
         }                                                                                          \
         btParticleAdvanceWithGravity2D(p, 63, -toFIXED(1) / 4);                                    \
@@ -2198,7 +2201,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     }
                     btEffectPosProjectPoint(bubble, &bubbleScreen);
                     bubbleScreen.depth =
-                        FIXED_INTEGER_PART(syScreenPointCoordinates(&bubbleScreen)[2])
+                        FIXED_INTEGER_PART(fdScreenPointCoordinates(&bubbleScreen)[2])
                         - COATLICUE_CLOUD_NEAR_DEPTH;
                     n = bubbleScreen.depth * 6 / COATLICUE_CLOUD_DEPTH_STEP
                       + CoatlicuePictureBias[bubble->variant];
@@ -2211,10 +2214,10 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                         n = BUBBLE_PICTURE_COUNT - 1;
                     }
                     {
-                        Sint32 x = FIXED_INTEGER_PART(syScreenPointCoordinates(&bubbleScreen)[0]);
+                        Sint32 x = FIXED_INTEGER_PART(fdScreenPointCoordinates(&bubbleScreen)[0]);
 
                         bubbleScreen.y =
-                            FIXED_INTEGER_PART(syScreenPointCoordinates(&bubbleScreen)[1]);
+                            FIXED_INTEGER_PART(fdScreenPointCoordinates(&bubbleScreen)[1]);
                         bubbleScreen.x = x + 60;
                     }
                     if (tick > 539)

@@ -91,7 +91,7 @@ Sint32 fdGetCollisionAheadOfLeader(void)
 
         x        = pos[0];
         z        = pos[2];
-        metatile = syRamMapBlocks
+        metatile = RamMapBlocks
                  + ((((x / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
                      + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
                         * WORLD_MAP_VIEW_METATILES))
@@ -127,7 +127,7 @@ Sint32 fdGetCollisionUnderLeader(void)
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
         metatile =
-            (MAP_METATILE *)syRamMapBlocks
+            (MAP_METATILE *)RamMapBlocks
             + (((pos.x / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
                + ((pos.z / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
                      * WORLD_MAP_VIEW_METATILES);
@@ -223,11 +223,11 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
 
     partyCount = gmPartyCountMembersStub();
     for (i = 0; i < partyCount; i++)
-        prevHp[i] = syUnitGet(MainRoutineStateWork.party[i])->hp;
+        prevHp[i] = gmUnitGet(MainRoutineStateWork.party[i])->hp;
 
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        tile = &((MAP_METATILE *)syRamMapBlocks)
+        tile = &((MAP_METATILE *)RamMapBlocks)
                    [((x / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
                     + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
                        * WORLD_MAP_VIEW_METATILES)];
@@ -341,7 +341,7 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
         fdEffectSetAttached(leaderId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         for (i = 0; i < partyCount; i++)
         {
-            unit = syUnitGet(MainRoutineStateWork.party[i]);
+            unit = gmUnitGet(MainRoutineStateWork.party[i]);
             if (unit->hp > 0)
             {
                 state->survivorCount++;
@@ -390,7 +390,7 @@ void fdPartyAddHp(Sint32 amount, Sint32 scaled)
     count = gmPartyCountMembersStub();
     for (i = 0; i < count; i++)
     {
-        unit = syUnitGet(MainRoutineStateWork.party[i]);
+        unit = gmUnitGet(MainRoutineStateWork.party[i]);
         if (!scaled)
         {
             value = amount;
@@ -428,7 +428,7 @@ Sint32 fdPartyApplyPoisonDamage(void)
 
         do
         {
-            UNIT  *unit = syUnitGet(*entry);
+            UNIT  *unit = gmUnitGet(*entry);
             Sint32 amount;
 
             switch (unit->poison)

@@ -292,7 +292,7 @@ Sint32 fdModeRun(void)
                         sySoundPlayStub(MUS_DEFEATED);
                         mnFieldMessageShowStub((Sint32)MsgFieldPartyAnnihilated,
                                                FIELD_MESSAGE_ZOOM);
-                        unit     = syUnitGet(*leaderId);
+                        unit     = gmUnitGet(*leaderId);
                         unit->hp = 1;
                         UNIT_UPDATE_GAUGES(unit);
                         {
@@ -636,13 +636,13 @@ Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
         {
             Sint32 x, z;
 
-            x = probePosition.vector.x;
-            z = probePosition.vector.z;
-            metatile =
-                &((MAP_METATILE *)syRamMapBlocks)
-                    [((x / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
-                     + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS)) & (WORLD_MAP_VIEW_METATILES - 1))
-                        * WORLD_MAP_VIEW_METATILES)];
+            x        = probePosition.vector.x;
+            z        = probePosition.vector.z;
+            metatile = &((MAP_METATILE *)RamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                                                        & (WORLD_MAP_VIEW_METATILES - 1))
+                                                       + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                                                           & (WORLD_MAP_VIEW_METATILES - 1))
+                                                          * WORLD_MAP_VIEW_METATILES)];
         }
         else
         {

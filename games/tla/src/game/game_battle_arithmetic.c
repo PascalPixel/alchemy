@@ -116,7 +116,7 @@ Sint32 gmUnitGetAttackElement(Sint32 unitId)
     const ITEM_DEFINITION *item;
     UNIT                  *unit;
 
-    unit = syUnitGet(unitId);
+    unit = gmUnitGet(unitId);
     if (unit->classId == CLASS_NONE)
         return gmEnemyGetAttackElement(unit);
     item = gmInventoryGetEquippedDefinition(unit, ITEM_TYPE_WEAPON);
@@ -306,7 +306,7 @@ Bool gmBattleIsReviveEffect(Sint32 effectId)
 Sint32 gmBattleRollEffectSuccess(
     Sint32 caster, Sint32 target, Sint32 element, Sint32 effectId, Sint32 successScale)
 {
-    UNIT  *unit     = syUnitGet(target);
+    UNIT  *unit     = gmUnitGet(target);
     Sint32 attempts = 1;
     Sint32 score;
     Sint32 attempt;

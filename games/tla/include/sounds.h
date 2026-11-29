@@ -747,7 +747,7 @@ typedef enum SND_ID
     // gives ENCOUNTER_ZONE_HIDDEN_BOSSES's slot 2.
     MUS_BATTLE_WITH_SENTINEL,
     // The Broken Seal's MUS_BATTLE_WITH_THE_FUSION_DRAGON, the battle music EncounterBattleMusic
-    // gives the Shadow's battle at the Anemos Inner Sanctum's entrance
+    // gives the Shadow's battle at the end of the Anemos Inner Sanctum
     // (ENCOUNTER_ZONE_HIDDEN_BOSSES, slot 3).
     MUS_BATTLE_WITH_DULLAHAN,
     // The Broken Seal's MUS_TO_BE_CONTINUED, note for note, on the song table's last row; nothing

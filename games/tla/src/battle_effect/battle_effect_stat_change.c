@@ -3,21 +3,19 @@
 // The stat boosts' modes (btEffectRunStatBoost), each named for the effect that plays it.
 typedef enum STAT_BOOST_MODE
 {
-    STAT_BOOST_IMPACT,  // a dagger, in Mars colours
-    STAT_BOOST_GUARD,   // a shield, in Mars colours
-    STAT_BOOST_WARD,    // a shield, in Jupiter colours
-    STAT_BOOST_GRANITE, // a pane of light, in Venus colours
-    STAT_BOOST_ZEPHYR,  // a gust of wind, keeping the palette
-    STAT_BOOST_FLASH,   // a pane of light, in Mars colours
-    STAT_BOOST_IRON,    // a shield, in Venus colours, the backdrop turning grey
-    // a shield, in Mercury colours; no ability's effect plays it
-    STAT_BOOST_UNUSED,
+    STAT_BOOST_IMPACT,        // a dagger, in Mars colours
+    STAT_BOOST_GUARD,         // a shield, in Mars colours
+    STAT_BOOST_WARD,          // a shield, in Jupiter colours
+    STAT_BOOST_GRANITE,       // a pane of light, in Venus colours
+    STAT_BOOST_ZEPHYR,        // a gust of wind, keeping the palette
+    STAT_BOOST_FLASH,         // a pane of light, in Mars colours
+    STAT_BOOST_IRON,          // a shield, in Venus colours, the backdrop turning grey
+    STAT_BOOST_UNUSED,        // a shield, in Mercury colours; no ability's effect plays it
     STAT_BOOST_SHADE,         // a pane of light, in Mercury colours
     STAT_BOOST_COAL,          // a gust of wind, in Mars colours
     STAT_BOOST_CRUCIBLE_FIRE, // Impact's burst without the swirling flares
-    // a shield, in Mercury colours, the backdrop turning to Jupiter's
-    STAT_BOOST_STEAM,
-    STAT_BOOST_GUARD_AURA // a pane of light, in grey
+    STAT_BOOST_STEAM,         // a shield, in Mercury colours, the backdrop turning to Jupiter's
+    STAT_BOOST_GUARD_AURA     // a pane of light, in grey
 } STAT_BOOST_MODE;
 
 // Light swirls into each target and bursts, then a dagger appears in Mars colours.

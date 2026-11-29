@@ -4,16 +4,17 @@
 #define RAMSES_STRIKE_TICK       260 // the fist strikes the targets
 #define RAMSES_ROCKS             6   // rocks that fall and bounce
 #define RAMSES_FIRST_PUFF        6   // the first puff in state->particles
-// the first rock puff in state->particles
-#define RAMSES_FIRST_ROCK_PUFF   30
+#define RAMSES_FIRST_ROCK_PUFF   30  // the first rock puff in state->particles
 #define RAMSES_SPARKS            512 // sparks of the strike
+
 // The statue's own sprites, its fist's two after them, and the rocks' after those.
 #define RAMSES_STATUE_SPRITES    7
 #define RAMSES_FIST_SPRITE       RAMSES_STATUE_SPRITES
 #define RAMSES_FIRST_ROCK_SPRITE (RAMSES_FIST_SPRITE + 2)
 // A puff's life: four pictures, six ticks each; a spent one keeps its variant past it.
 #define RAMSES_PUFF_TICKS        24
-#define RAMSES_PUFFS             56 // puffs drifted and drawn
+// Puffs drifted and drawn.
+#define RAMSES_PUFFS             56
 // The fist's three slams, the first on the tick its circling ends, each RAMSES_SLAM_INTERVAL ticks
 // after the last.
 #define RAMSES_SLAMS             3

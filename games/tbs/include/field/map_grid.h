@@ -13,7 +13,8 @@
 // against or searching the metatile does.
 typedef enum METATILE_BEHAVIOR
 {
-    METATILE_BEHAVIOR_NORMAL                 = 0, // open ground: nothing happens there
+    // Open ground: nothing happens there.
+    METATILE_BEHAVIOR_NORMAL                 = 0,
     // 1 to 239: the scene's own scripts, step cue or exit when stepped on (fdRunStepCueOrExit),
     // examine cue when the player presses A facing the metatile.
     METATILE_BEHAVIOR_CUE_FIRST              = 1,
@@ -37,10 +38,15 @@ typedef enum METATILE_BEHAVIOR
     // Ground Cloak keeps the leader hidden on; stepping off it ends Cloak.
     METATILE_BEHAVIOR_CLOAK                  = 251,
     // 252 to 254: metatiles the leader pushes against (fdRunPushMetatile).
-    METATILE_BEHAVIOR_LEDGE                  = 252, // jumped down with Down held
-    METATILE_BEHAVIOR_CLIMB                  = 253, // climbed up or down with Up or Down held
-    METATILE_BEHAVIOR_JUMP_FORWARD           = 254, // jumped across
-    METATILE_BEHAVIOR_WALL                   = 255  // blocks whatever the heights
+
+    // Jumped down with Down held.
+    METATILE_BEHAVIOR_LEDGE                  = 252,
+    // Climbed up or down with Up or Down held.
+    METATILE_BEHAVIOR_CLIMB                  = 253,
+    // Jumped across.
+    METATILE_BEHAVIOR_JUMP_FORWARD           = 254,
+    // Blocks whatever the heights.
+    METATILE_BEHAVIOR_WALL                   = 255
 } METATILE_BEHAVIOR;
 
 // One metatile of a map layer: its metatile tiles and flags, its metatile behavior and its shape,
@@ -86,8 +92,7 @@ typedef enum MAP_GRID_LAYER_INDEX
 {
     MAPGRID_LAYER_GROUND   = 0, // `BG3`: the ground, at the back
     MAPGRID_LAYER_MIDDLE   = 1, // `BG2`: walls and edges, under the actors
-    // `BG1`: roofs and tree tops, over the actors
-    MAPGRID_LAYER_OVERHEAD = 2,
+    MAPGRID_LAYER_OVERHEAD = 2, // `BG1`: roofs and tree tops, over the actors
     MAPGRID_LAYER_COUNT    = 3
 } MAP_GRID_LAYER_INDEX;
 
@@ -150,5 +155,80 @@ typedef struct MAP_RESOURCES
 
 // Every layout's resources, by map number (src/map/resources.s).
 extern const MAP_RESOURCES MapsWork[];
+
+// A terrain kind's ground height: from a metatile's height samples and a pixel (pixelX, pixelY)
+// within the 16 by 16 metatile, the height in 16.16 pixels.
+typedef Sint32 (*TERRAIN_HEIGHT_FN)(const Uint8 *heightBytes, Sint32 pixelX, Sint32 pixelY);
+extern const TERRAIN_HEIGHT_FN MapGridTerrainHeightFunctions[TERRAIN_KIND_COUNT];
+extern const Sint8             WorldMapDirectionOffsets[8][2];
+extern const Uint32            WorldMapUnitScale[2];
+
+// One background layer of the field map: its scroll position, origin, parallax against the view,
+// drift and wrap, and its first map metatile.
+typedef struct MAP_GRID_LAYER_SCROLL
+{
+    FIXED              x, y;             // 16.16 fixed-point pixels
+    FIXED              offsetX, offsetY; // 16.16 fixed-point pixels
+    FIXED              scaleX, scaleY;   // 16.16 fixed point, toFIXED(1) moves with the view
+    FIXED              speedX, speedY;   // 16.16 fixed-point pixels per tick
+    FIXED              phaseX, phaseY;   // 16.16 fixed-point pixels
+    Uint16             maskX, maskY;     // a drifting layer's wrap mask, in 8-pixel tiles
+    MAP_GRID_METATILE *metatiles;        // the layer's first metatile in the map metatile buffer
+} MAP_GRID_LAYER_SCROLL;
+
+// The field map's state: the followed position, screen shake, tileset animations, blend script,
+// view and its bounds, and three scrolling layers.
+typedef struct MAP_GRID_SCROLL_STATE
+{
+    // The followed point, read as x, height and z in 16.16 fixed-point pixels; fdCameraFollowActor
+    // points it at the camera's position.
+    FIXED                *origin;
+    // Screen shake amplitudes in 16.16 fixed-point pixels, and the 16.16 factor that scales them
+    // each tick.
+    FIXED                 shakeX, shakeY, shakeDecay;
+    // The layout's treasure spots, for fdPlaceTreasureSpots.
+    Uint8                *markers;
+    // REG_DISPCNT bits: sprites and the BG1 to BG3 shown.
+    Uint16                flags;
+    // Nonzero: tileset animations copy 64-byte tiles.
+    Uint8                 wideTiles;
+    // Nonzero: the leader leaves footprints.
+    Uint8                 footprints;
+    TILESET_ANIM          animations[16];
+    BLEND_SCRIPT_STATE    blend;
+    // The view's top left, x then y, 16.16 fixed-point pixels.
+    FIXED                 view[2];
+    // 16.16 fixed-point pixels.
+    FIXED                 minX, minY, maxX, maxY;
+    // Set while a BG1 animation runs; the tileset animations are then neither suspended nor
+    // resumed.
+    Sint8                 animationActive;
+    Uint8                 unused[3];
+    // Each layer's BG priority, written into its BGCNT; zero hides the layer.
+    Uint8                 enabled[3];
+    // The last BLDCNT the blend script set; with mode 1 in bits 7..6 its values go to BLDALPHA,
+    // else to BLDY.
+    Uint8                 blendControl;
+    // BG3, BG2 and BG1, in that order.
+    MAP_GRID_LAYER_SCROLL layers[3];
+} MAP_GRID_SCROLL_STATE;
+
+// The map's view position (MAP_GRID_SCROLL_STATE.view): its left and its top, x then y, in 16.16
+// fixed-point pixels.
+static inline FIXED *fdMapGridScrollStateView(MAP_GRID_SCROLL_STATE *grid)
+{
+    return grid->view;
+}
+
+#include "field/perspective.h"
+
+STATIC_ASSERT(sizeof(MAP_GRID_LAYER_SCROLL) == 48);
+STATIC_ASSERT(offsetof(MAP_GRID_LAYER_SCROLL, metatiles) == 44);
+STATIC_ASSERT(sizeof(MAP_GRID_SCROLL_STATE) == 404);
+STATIC_ASSERT(offsetof(MAP_GRID_SCROLL_STATE, animations) == 24);
+STATIC_ASSERT(offsetof(MAP_GRID_SCROLL_STATE, blend) == 216);
+STATIC_ASSERT(offsetof(MAP_GRID_SCROLL_STATE, view) == 228);
+STATIC_ASSERT(offsetof(MAP_GRID_SCROLL_STATE, animationActive) == 252);
+STATIC_ASSERT(offsetof(MAP_GRID_SCROLL_STATE, layers) == 260);
 
 #endif

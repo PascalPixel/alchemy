@@ -1,5 +1,10 @@
 // Events: per-tick and VBlank functions in priority order. Part of system.c.
 
+// An event's function as the event passes call it: returning a value, where the event itself
+// returns none (syExecuteEvent's UB).
+#if !FIX_FUNCTION_SIGNATURES
+typedef Sint32 (*EVENT_INT_FUNC)(void);
+#endif
 // Empties the event table: every slot gets no function, priority EVENT_PRIORITY_EMPTY and no flags.
 void syInitEvent(void)
 {
@@ -183,7 +188,7 @@ Sint32 sySuspendEvent(EVENT_FUNC callback)
             if (event->callback != (Uint32)callback)
                 continue;
         }
-        syIOWrite8(EVENT_STATE_HIGH(event) | EVENT_SUSPENDED, &EVENT_STATE_HIGH(event));
+        IO_WRITE8(EVENT_STATE_HIGH(event) | EVENT_SUSPENDED, &EVENT_STATE_HIGH(event));
         result = i;
     }
     IRQ_UNLOCK(savedIme);
@@ -206,7 +211,7 @@ Sint32 sySuspendOverlayEvents(void)
     {
         if (EVENT_IN_OVERLAY(event) && (event->flags & EVENT_FLAG_KEEP_RUNNING) == 0)
         {
-            syIOWrite8(EVENT_STATE_HIGH(event) | EVENT_SUSPENDED, &EVENT_STATE_HIGH(event));
+            IO_WRITE8(EVENT_STATE_HIGH(event) | EVENT_SUSPENDED, &EVENT_STATE_HIGH(event));
             result = i;
         }
     }
@@ -374,7 +379,12 @@ void syRunPassBeforeTickEvents(Sint32 pass)
                 return;
             if (EVENT_STATE_HIGH(event) == pass)
             {
+                // UB: events return void, and the stored word is not a pointer object.
+#if FIX_FUNCTION_SIGNATURES
+                EVENT_FUNC callback = (EVENT_FUNC)event->callback;
+#else
                 EVENT_INT_FUNC callback = *(EVENT_INT_FUNC *)&event->callback;
+#endif
 
                 callback();
             }

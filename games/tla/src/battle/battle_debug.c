@@ -1,8 +1,5 @@
 // Debug: the unit snapshot, the parameter sets and the battle test menu. Part of battle.c.
 
-#include "game/stubs.h"
-#include "battle/presentation.h"
-
 // Unused: runs random encounters one after another, forever.
 UNUSED void btDebugBattleRunForever(void)
 {
@@ -23,7 +20,7 @@ void btScriptedBattleSaveUnits(void)
 
     for (; i <= 4; i++, copies++)
     {
-        UNIT *unit          = syUnitGet(ids[i]);
+        UNIT *unit          = gmUnitGet(ids[i]);
 
         snapshot->listed[i] = 0;
         if (btUnitIsListed(ids[i]))
@@ -79,7 +76,7 @@ void btScriptedBattleRestoreUnits(void)
 
     for (i = 0; i <= 4; i++, copies++)
     {
-        UNIT *unit = syUnitGet(ScriptedBattleUnits[i]);
+        UNIT *unit = gmUnitGet(ScriptedBattleUnits[i]);
 
         if (btUnitIsListed(ScriptedBattleUnits[i]) && snapshot->listed[i] != 0)
         {
@@ -194,7 +191,7 @@ Sint32 btDebugParamSetLoad(Sint32 set)
         gmUnitLevelUpToStub(unitId, DebugParameterSets[row].level);
 
         // Start from no Djinn and no abilities.
-        member = syUnitGet(unitId);
+        member = gmUnitGet(unitId);
         for (i = 0; i < ELEMENT_COUNT; i++)
         {
             member->djinnHeldCounts[i] = 0;

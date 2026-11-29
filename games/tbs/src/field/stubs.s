@@ -1,91 +1,91 @@
 @ Actors, movement, map drawing and script commands.
-	.include "games/tbs/src/system/stub_table.inc"
+	.include "games/tbs/src/system/stub.inc"
 	.global StubsField
 StubsField:
-	stub fdActorSystemConfigureStub, fdActorSystemConfigure
-	stub fdRenderApplyProjectedPlacementStub, fdRenderApplyProjectedPlacement
+	export_stub fdActorSystemConfigure
+	export_stub fdRenderApplyProjectedPlacement
 	unnamed_stub fdRenderPlaceProjectedSprite
 	unnamed_stub fdSpriteResetAnimations
-	stub fdSpriteStartAnimationStub, fdSpriteStartAnimation
+	export_stub fdSpriteStartAnimation
 	unnamed_stub fdSpriteSetAnimationTimers
-	stub fdSpriteCreateStub, fdSpriteCreate
-	stub fdSpriteDestroyStub, fdSpriteDestroy
+	export_stub fdSpriteCreate
+	export_stub fdSpriteDestroy
 	unnamed_stub fdRenderPlaceSpritePartPair
-	stub fdSpriteAddAnimationStub, fdSpriteAddAnimation
-	stub fdSpriteRemoveAnimationStub, fdSpriteRemoveAnimation
+	export_stub fdSpriteAddAnimation
+	export_stub fdSpriteRemoveAnimation
 	unnamed_stub fdSpriteRemoveAnimationAt
-	stub fdSpriteAnimationClearStub, fdSpriteAnimationClear
+	export_stub fdSpriteAnimationClear
 	unnamed_stub fdSpriteAnimationReset
-	stub fdSpriteAnimationStartStub, fdSpriteAnimationStart
-	stub fdActorSystemInitStub, fdActorSystemInit
-	stub fdActorSelectAnimationStub, fdActorSelectAnimation
-	stub fdActorSetAnimationSpeedStub, fdActorSetAnimationSpeed
+	export_stub fdSpriteAnimationStart
+	export_stub fdActorSystemInit
+	export_stub fdActorSelectAnimation
+	export_stub fdActorSetAnimationSpeed
 	unnamed_stub fdActorSetAnimationAndSpeed
-	stub fdActorStartScriptStub, fdActorStartScript
-	stub fdActorStartPlayerControlStub, fdActorStartPlayerControl
-	stub fdActorStartWorldMapControlStub, fdActorStartWorldMapControl
-	stub fdActorStartMoveByKeysStub, fdActorStartMoveByKeys
-	stub fdActorStartKeyCheckStub, fdActorStartKeyCheck
+	export_stub fdActorStartScript
+	export_stub fdActorStartPlayerControl
+	export_stub fdActorStartWorldMapControl
+	export_stub fdActorStartMoveByKeys
+	export_stub fdActorStartKeyCheck
 	unnamed_stub fdActorFindFree
-	stub fdActorCreateStub, fdActorCreate
-	stub fdActorReleaseStub, fdActorRelease
+	export_stub fdActorCreate
+	export_stub fdActorRelease
 	unnamed_stub fdActorSetSpriteRotation
-	stub fdActorStartCameraStub, fdActorStartCamera
+	export_stub fdActorStartCamera
 	unnamed_stub fdActorStartApproachWatched
-	stub fdActorSetPosAndResetMotionStub, fdActorSetPosAndResetMotion
-	stub fdSpriteDissolveStepStub, fdSpriteDissolveStep
-	stub fdSpriteDissolveRunStub, fdSpriteDissolveRun
-	stub fdSpriteDissolveRunManyStub, fdSpriteDissolveRunMany
-	stub fdMapGridLoadMapStub, fdMapGridLoadMap
-	stub fdWorldMapInitPerspectiveStub, fdWorldMapInitPerspective
+	export_stub fdActorSetPosAndResetMotion
+	export_stub fdSpriteDissolveStep
+	export_stub fdSpriteDissolveRun
+	export_stub fdSpriteDissolveRunMany
+	export_stub fdMapGridLoadMap
+	export_stub fdWorldMapInitPerspective
 	unnamed_stub fdMapGridSetCameraCenter
-	stub fdMapGridCenterOnFollowedPointStub, fdMapGridCenterOnFollowedPoint
-	stub fdWorldMapUpdateCurrentTileBlockStub, fdWorldMapUpdateCurrentTileBlock
-	stub fdWorldMapLoadGraphicsStub, fdWorldMapLoadGraphics
-	stub fdActorStartIdleStub, fdActorStartIdle
-	stub fdActorWaitForScriptEndStub, fdActorWaitForScriptEnd
-	stub fdActorSetMoveTargetStub, fdActorSetMoveTarget
-	stub fdActorWaitForMoveStub, fdActorWaitForMove
+	export_stub fdMapGridCenterOnFollowedPoint
+	export_stub fdWorldMapUpdateCurrentTileBlock
+	export_stub fdWorldMapLoadGraphics
+	export_stub fdActorStartIdle
+	export_stub fdActorWaitForScriptEnd
+	export_stub fdActorSetMoveTarget
+	export_stub fdActorWaitForMove
 	unnamed_stub fdMapGridGetScreenRelativePos
 	unnamed_stub fdWorldMapUpdateView
-	stub fdWorldMapLoadDefaultMetatilesAndUpdateBlockStub, fdWorldMapLoadDefaultMetatilesAndUpdateBlock
-	stub fdMapGridPlayMapEditStub, fdMapGridPlayMapEdit
-	stub fdMapGridCopyMetatileTilesIndicesRectStub, fdMapGridCopyMetatileTilesIndicesRect
-	stub fdTilesetAnimationResumeStub, fdTilesetAnimationResume
-	stub fdTilesetAnimationPauseStub, fdTilesetAnimationPause
-	stub fdBlendScriptResumeStub, fdBlendScriptResume
-	stub fdBlendScriptSuspendStub, fdBlendScriptSuspend
-	stub fdMapGridGetTerrainHeightStub, fdMapGridGetTerrainHeight
-	stub fdMapGridGetMetatileBehaviorAtStub, fdMapGridGetMetatileBehaviorAt
-	stub fdMapGridCopyMetatileTilesMetatilesRectStub, fdMapGridCopyMetatileTilesMetatilesRect
-	stub fdMapGridCopyMetatileAttributeRectStub, fdMapGridCopyMetatileAttributeRect
-	stub fdMapGridCopyMetatileIndexRectStub, fdMapGridCopyMetatileIndexRect
-	stub fdWorldMapSetGridTileStub, fdWorldMapSetGridTile
-	stub fdMapGridCheckCollisionStub, fdMapGridCheckCollision
-	stub fdActorSetSpriteFlagsStub, fdActorSetSpriteFlags
-	stub fdActorSetBlendModeStub, fdActorSetBlendMode
-	stub fdMapGridSetScreenShakeStub, fdMapGridSetScreenShake
-	stub fdMapGridWaitForShakeToSettleStub, fdMapGridWaitForShakeToSettle
+	export_stub fdWorldMapLoadDefaultMetatilesAndUpdateBlock
+	export_stub fdMapGridPlayMapEdit
+	export_stub fdMapGridCopyMetatileTilesIndicesRect
+	export_stub fdTilesetAnimationResume
+	export_stub fdTilesetAnimationPause
+	export_stub fdBlendScriptResume
+	export_stub fdBlendScriptSuspend
+	export_stub fdMapGridGetTerrainHeight
+	export_stub fdMapGridGetMetatileBehaviorAt
+	export_stub fdMapGridCopyMetatileTilesMetatilesRect
+	export_stub fdMapGridCopyMetatileAttributeRect
+	export_stub fdMapGridCopyMetatileIndexRect
+	export_stub fdWorldMapSetGridTile
+	export_stub fdMapGridCheckCollision
+	export_stub fdActorSetSpriteFlags
+	export_stub fdActorSetBlendMode
+	export_stub fdMapGridSetScreenShake
+	export_stub fdMapGridWaitForShakeToSettle
 	unnamed_stub fdActorSetFirstSpriteAnimation
-	stub fdActorSystemSuspendProjectionAndShowSpritesStub, fdActorSystemSuspendProjectionAndShowSprites
-	stub fdActorSystemResumeProjectionAndHideLayersStub, fdActorSystemResumeProjectionAndHideLayers
+	export_stub fdActorSystemSuspendProjectionAndShowSprites
+	export_stub fdActorSystemResumeProjectionAndHideLayers
 	unnamed_stub fdActorSetSpriteScale
-	stub fdMapGridIsWallAtStub, fdMapGridIsWallAt
-	stub fdActorRegisterSpriteMetadataStub, fdActorRegisterSpriteMetadata
-	stub fdWorldMapStartStillImageStub, fdWorldMapStartStillImage
-	stub fdWorldMapLoadAreaGraphicsStub, fdWorldMapLoadAreaGraphics
-	stub fdActorSetSpriteColorModeStub, fdActorSetSpriteColorMode
-	stub fdSpriteSetAnimationColorModesStub, fdSpriteSetAnimationColorModes
-	stub fdActorScriptCheckOverlapStub, fdActorScriptCheckOverlap
-	stub fdMapGridSetShownLayersStub, fdMapGridSetShownLayers
-	stub fdSpriteAnimationSumCommandLengthsStub, fdSpriteAnimationSumCommandLengths
-	stub fdWorldMapGetBattleEnvironmentStub, fdWorldMapGetBattleEnvironment
-	stub fdSpritePictureCacheLoadStub, fdSpritePictureCacheLoad
-	stub fdMapGridSetMetatileBehaviorAtStub, fdMapGridSetMetatileBehaviorAt
-	stub fdSpriteSetAnimationSpeedStub, fdSpriteSetAnimationSpeed
-	stub fdSpriteColorRemapPixelsStub, fdSpriteColorRemapPixels
-	stub fdTilesetAnimationSuspendAllStub, fdTilesetAnimationSuspendAll
-	stub fdTilesetAnimationResumeAllStub, fdTilesetAnimationResumeAll
-	stub fdActorScriptFindOverlappingActorStub, fdActorScriptFindOverlappingActor
-	stub fdMapGridGetTerrainKindAtStub, fdMapGridGetTerrainKindAt
+	export_stub fdMapGridIsWallAt
+	export_stub fdActorRegisterSpriteMetadata
+	export_stub fdWorldMapStartStillImage
+	export_stub fdWorldMapLoadAreaGraphics
+	export_stub fdActorSetSpriteColorMode
+	export_stub fdSpriteSetAnimationColorModes
+	export_stub fdActorScriptCheckOverlap
+	export_stub fdMapGridSetShownLayers
+	export_stub fdSpriteAnimationSumCommandLengths
+	export_stub fdWorldMapGetBattleEnvironment
+	export_stub fdSpritePictureCacheLoad
+	export_stub fdMapGridSetMetatileBehaviorAt
+	export_stub fdSpriteSetAnimationSpeed
+	export_stub fdSpriteColorRemapPixels
+	export_stub fdTilesetAnimationSuspendAll
+	export_stub fdTilesetAnimationResumeAll
+	export_stub fdActorScriptFindOverlappingActor
+	export_stub fdMapGridGetTerrainKindAt
 	unnamed_stub fdSpriteViewerRun

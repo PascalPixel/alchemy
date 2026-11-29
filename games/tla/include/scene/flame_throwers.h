@@ -32,10 +32,8 @@ typedef enum FLAME_THROWER_FLAGS
 typedef struct FLAME_THROWER
 {
     Sint16        active;
-    Sint16        timer; // ticks to the next puff, 8 after each
-    // FLAME_THROWER_FLAGS in the high nibble (the FlameThrowerSend function each picks), the reach
-    // in the low.
-    Sint16        flags;
+    Sint16        timer;     // ticks to the next puff, 8 after each
+    Sint16        flags;     // high nibble: FLAME_THROWER_FLAGS (FlameThrowerSend fn); low: reach
     Sint16        offScreen; // puffs off screen and keeps the flames' sprites
     struct ACTOR *actor;
     FIXED         reach;     // 16.16, the low nibble of flags << 16
@@ -60,23 +58,30 @@ typedef struct FLAME_STOP
 // they stop at, and the fireball carrying the leader.
 typedef struct FLAME_HIT_STATE
 {
-    Sint32               count;  // scFlameThrowersAdvanceCounter's count
-    Sint16               active; // set once a flame or fireball has hit the leader
+    // scFlameThrowersAdvanceCounter's count.
+    Sint32               count;
+    // Set once a flame or fireball has hit the leader.
+    Sint16               active;
     // Set when a flame met a blocked slot's actor, and called back once for.
     Sint16               blocked;
-    Sint16               wasBlocked; // blocked as it was the tick before
-    Uint16               hitCue;     // the step cue raised when the leader is hit
-    // the kept flame's VRAM cache entry (scFlameThrowersCreate)
+    // blocked as it was the tick before.
+    Sint16               wasBlocked;
+    // The step cue raised when the leader is hit.
+    Uint16               hitCue;
+    // The kept flame's VRAM cache entry (scFlameThrowersCreate).
     Uint16               flameVramBlock;
-    // scFlameThrowersSetMode: the flames are not paused by Psynergy
+    // scFlameThrowersSetMode: the flames are not paused by Psynergy.
     Sint16               runsDuringPsynergy;
-    void                 (*onBlocked)(void);  // called once a flame meets its stop
+    // Called once a flame meets its stop.
+    void                 (*onBlocked)(void);
     FLAME_THROWER        entries[4];
     FLAME_STOP           slots[4];
-    Uint8                unusedAfterSlots[4]; // no code names it
+    // No code names it.
+    Uint8                unusedAfterSlots[4];
     KNOCK_BACK_DIRECTION direction;
-    struct ACTOR        *car;                 // the fireball carrying the hurt leader
-    // the flame whose sprite the crumbs share (scFlameThrowersCreate)
+    // The fireball carrying the hurt leader.
+    struct ACTOR        *car;
+    // The flame whose sprite the crumbs share (scFlameThrowersCreate).
     void                *sharedFlame;
 } FLAME_HIT_STATE;
 

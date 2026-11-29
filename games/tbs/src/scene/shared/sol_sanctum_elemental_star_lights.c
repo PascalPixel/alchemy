@@ -20,17 +20,22 @@ enum
 typedef struct SOL_SANCTUM_LIGHT_ENTRY
 {
     ACTOR *actor;
-    FIXED  x; // 16.16 fixed-point pixels
-    FIXED  y; // 16.16 fixed-point pixels
-    FIXED  z; // 16.16 fixed-point pixels
+    // Position in 16.16 fixed-point pixels.
+    FIXED  x;
+    FIXED  y;
+    FIXED  z;
     // Its drift on each axis, which grows at random each step; the light swings by the sine of it.
     Sint32 speedX;
     Sint32 speedY;
     Sint32 speedZ;
-    FIXED  scale;     // 16.16 fixed point, where toFIXED(1) is full size
-    FIXED  scaleStep; // 16.16 fixed point
-    Uint8  timer;     // ticks to its next step
-    Uint8  hold;      // steps it has left hidden
+    // 16.16 fixed point, where toFIXED(1) is full size.
+    FIXED  scale;
+    // 16.16 fixed point.
+    FIXED  scaleStep;
+    // Ticks to its next step.
+    Uint8  timer;
+    // Steps it has left hidden.
+    Uint8  hold;
 } SOL_SANCTUM_LIGHT_ENTRY;
 
 // The floating lights' state in HEAP_SLOT_SOL_SANCTUM_LIGHTS, one entry per light.

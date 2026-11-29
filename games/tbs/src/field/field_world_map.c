@@ -727,7 +727,7 @@ void fdWorldMapStartStillImage(void)
     fdTileMapDrawRowsFromRam(affineState->pages[TickCount & 1], (Uint8 *)MapGridMetatileBuffer);
     perspective->windowTop    = WORLD_MAP_STILL_WINDOW_TOP;
     perspective->windowBottom = WORLD_MAP_STILL_WINDOW_BOTTOM;
-    VBlankCallback            = fdWorldMapPresentStillImage;
+    UserFunction              = fdWorldMapPresentStillImage;
 }
 
 // VBlank at the end of the still image: puts BG1 back as the plain layer and copies the area's four
@@ -764,7 +764,7 @@ void fdWorldMapLoadAreaGraphics(void)
                          RamBgTileBuffer + WORLD_MAP_TILE_SET_BYTES * 3);
     // The VBlank copies the tiles back and the next tick shows the ground; only then is the still
     // image's buffer refilled with the metatiles.
-    VBlankCallback            = fdWorldMapEndStillImage;
+    UserFunction              = fdWorldMapEndStillImage;
     perspective->windowTop    = 0;
     perspective->windowBottom = DISPLAY_HEIGHT - 1;
     sySynch(1);
@@ -781,7 +781,7 @@ void fdWorldMapLoadAreaGraphics(void)
 void fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void)
 {
     WORLD_MAP_VIEW *perspective = MapGridState[0];
-    VBlankCallback              = fdWorldMapEndStillImage;
+    UserFunction                = fdWorldMapEndStillImage;
     perspective->windowTop      = 0;
     perspective->windowBottom   = DISPLAY_HEIGHT - 1;
     sySynch(1);

@@ -51,7 +51,7 @@ strict priority order:
 
 - **Actors (`ActorsWork`):** 64 active slots map from 66 scene actor IDs (`0–7`
   for characters, `8–65` for placements). Most NPCs select one of 7 stock
-  scripts in `movement_scripts.c` (`MovementTypeWanderScript`, etc.), and
+  scripts in `actor_scripts.c` (`MovementTypeWanderScript`, etc.), and
   targeting opcodes act on the actor's watched actor. See
   [`../scene/vault.c`](../scene/vault.c) for a short custom script (the boy
   running around Vault's well).
@@ -84,7 +84,7 @@ strict priority order:
 | `field_mode_psynergy.c`, `field_mode_items.c`, `field_mode_item_display.c`, `field_mode_treasure_spots.c`             | Field Psynergy and item triggers, found-item displays, Reveal sparkles, and chest spots                        |
 | `field_mode_speakers.c`, `field_mode_palette_fade.c`, `field_mode_screen_transition.c`, `field_mode_palette_editor.c` | Dialogue portraits, fades, screen transitions, ground mask, and debug palette editor                           |
 | `script_commands.c`, `script_commands_*.c`                                                                            | Blocking and non-blocking C script commands and all TBS field Psynergy implementations                         |
-| `actor_script.c`, `actor_script_operands.c`, `movement_scripts.c`, `facing.c`                                         | `SC_*` bytecode interpreter, stock movement scripts, and 5-direction facing tables                             |
+| `actor_scripts.c`, `field_script_commands.c`, `facing.c`                                                              | `SC_*` bytecode interpreter, stock movement scripts, and 5-direction facing tables                             |
 | `actor_update_arm.c`, `world_map_lines.c`, `map_grid_convert.s`, `picture_decode.s`                                   | Hot ARM and IWRAM routines for actor ticks, World Map scanlines, and map and sprite decoding                   |
 | `scenes.s`, `map_grid_data.c`, `encounter_*.{s,c}`, `music_rules.s`, `*_rules.{s,c}`, `map_screen_markers.c`          | `ScenesWork` (201 scenes), `MapsWork`, and rule tables for areas, encounters, music, restarts, and map markers |
 | `lucky_dice.c`, `lucky_wheels.c`, `stubs.s`, `mode_stubs.s`, `lucky_*_stubs.s`                                        | Tolbi minigames and module stub tables                                                                         |

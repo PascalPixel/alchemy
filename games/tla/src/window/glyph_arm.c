@@ -7,9 +7,8 @@
 
 #include "window/glyph_arm.h"
 #include "types.h"
-#include "graphics/uiwindow.h"
 #include "graphics/glyph.h"
-#include "graphics/text_font.h"
+#include "window/text_font.h"
 #include "edition.h"
 #include "system/definitions.h"
 #include "window/window.h"

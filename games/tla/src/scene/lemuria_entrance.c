@@ -109,7 +109,7 @@ void scLemuriaEntranceLandAtHarbor(Sint32 exit)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     party->leaderActorId = ACTOR_FELIX;
-    syFieldScriptSetExitRequest(exit);
+    scFieldScriptSetExitRequest(exit);
 }
 
 // The ship sails up to the quay by the two moored boats, at the south end of the channel past the
@@ -127,7 +127,7 @@ void scLemuriaEntranceLandAtSouthQuay(Sint32 exit)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     party->leaderActorId = ACTOR_FELIX;
-    syFieldScriptSetExitRequest(exit);
+    scFieldScriptSetExitRequest(exit);
 }
 
 // Felix casts Grind on the brown rock in the north-west channel: it breaks up and is gone for good,
@@ -150,7 +150,7 @@ UNUSED void scLemuriaEntranceBoardShip(void)
     if (fdScriptGetFlag(FLAG_TRANSFERRED_DJINN_FIRST) != 0)
     {
         fdScriptStart();
-        syFieldScriptEndLastingPsynergy(0);
+        scFieldScriptEndLastingPsynergy(0);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         {
@@ -264,8 +264,8 @@ void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks)
           MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_UNREAD);
     portrait = mnPortraitOpenWindow(character, 0, portrait, 5);
     while (mnMessageAllTyped() == 0)
-        syWait(1);
-    syFieldScriptWait(ticks);
+        sySynch(1);
+    scFieldScriptWait(ticks);
     mnWindowClose(portrait, 2);
     mnMessageCloseFinishedWindows();
 }
@@ -281,11 +281,11 @@ void scLemuriaEntranceShebaAsksPiersAge(void)
     saved                         = MainRoutineStateWork.msgSpeed;
     MainRoutineStateWork.msgSpeed = 2;
     fdScriptStart();
-    syFieldScriptEndLastingPsynergy(0);
+    scFieldScriptEndLastingPsynergy(0);
     fdActorSetSpeed(ACTOR_SHIP, 0.27);
     fdActorSetScript(ACTOR_SHIP, LemuriaEntranceShipSailsOut);
-    syFieldScriptWait(80);
-    syFieldScriptSetMessageId((Sint32)&MsgFieldAddressCompanion);
+    scFieldScriptWait(80);
+    scFieldScriptSetMessageId((Sint32)&MsgFieldAddressCompanion);
     scLemuriaEntranceShowLineWithPortrait(ACTOR_SHEBA, 90);
     scLemuriaEntranceShowLineWithPortrait(ACTOR_PIERS, 90);
     scLemuriaEntranceShowLineWithPortrait(ACTOR_SHEBA, 180);
@@ -308,13 +308,13 @@ void scLemuriaEntranceShebaAsksPiersAge(void)
     scLemuriaEntranceShowLineWithPortrait(ACTOR_FELIX, 90);
     scLemuriaEntranceShowLineWithPortrait(ACTOR_PIERS, 250);
     scFieldActorWaitForScriptEndById(ACTOR_SHIP);
-    syFieldScriptWait(10);
+    scFieldScriptWait(10);
     state                  = RamHeapSlots->fieldState;
     state->transitionFrame = 30;
     state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, 4);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syFieldScriptSetExitRequest(LEMURIA_ENTRANCE_TO_WORLD_MAP);
+    scFieldScriptSetExitRequest(LEMURIA_ENTRANCE_TO_WORLD_MAP);
     MainRoutineStateWork.msgSpeed = saved;
     fdScriptEnd();
 }

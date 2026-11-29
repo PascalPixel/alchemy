@@ -67,7 +67,7 @@ void syWaitForVBlankInterrupt(void)
     {
         IRQ_LOCK(saved);
         VBlankDone                     &= ~1;
-        SoundVBlankStateWork.lastFrame  = FrameCount;
+        SoundVBlankStateWork.lastFrame  = IntCount;
         SoundVBlankStateWork.updating   = 1;
         sound                           = SoundInfoPointer;
         if (SOUND_INFO_BYTE(sound, transferCountdown) <= 1)
@@ -108,16 +108,9 @@ enum
         CartridgeResetMarker = CARTRIDGE_RESET_MARK;                                               \
         sySoundSuspendDirectSoundStub();                                                           \
         (entry) = CartStart;                                                                       \
-        syIOWrite16(0, &REG_IME);                                                                  \
+        IO_WRITE16(0, &REG_IME);                                                                   \
         ASM_CART_JUMP(entry);                                                                      \
     }
-
-// Stops the CPU and the screen until an enabled interrupt wakes them (the BIOS Stop call): the
-// sleep that L, R and Select end.
-static __inline__ void BiosStop(void)
-{
-    ASM_BIOS_STOP();
-}
 
 // Ticks the debug CPU-load display holds a peak.
 enum
@@ -143,7 +136,7 @@ void sySynch(Sint32 ticks)
         EventsRunning = 0;
         if (OamCopyEnabled)
         {
-            syRenderBuildOAMList(syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH, OAM_SIZE));
+            syOAMBuildBuffer(syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH, OAM_SIZE));
         }
         else
         {
@@ -244,25 +237,25 @@ void sySynch(Sint32 ticks)
             backdrop = PLTT_BACKDROP;
             if (SleepRequested == 1)
             {
-                syIOWrite16(0, &REG_DISPCNT);
-                syIOWrite16(RGB_WHITE, &PLTT_BACKDROP);
+                IO_WRITE16(0, &REG_DISPCNT);
+                IO_WRITE16(RGB_WHITE, &PLTT_BACKDROP);
                 for (j = 0; j < SLEEP_WHITE_FRAMES; j++)
                     syWaitForVBlankInterrupt();
                 while (PerWork.data)
                     syWaitForVBlankInterrupt();
                 SleepActive = 1;
-                syIOWrite16(KEYCNT_SLEEP_WAKE, &REG_KEYCNT);
+                IO_WRITE16(KEYCNT_SLEEP_WAKE, &REG_KEYCNT);
                 BiosSoundBiasOff();
-                BiosStop();
+                ASM_BIOS_STOP();
                 BiosSoundBiasOn();
-                syIOWrite16(KEYCNT_SOFT_RESET, &REG_KEYCNT);
-                syIOWrite16(0, &SleepActive);
+                IO_WRITE16(KEYCNT_SOFT_RESET, &REG_KEYCNT);
+                IO_WRITE16(0, &SleepActive);
                 for (j = 0; j < SLEEP_WAKE_FRAMES; j++)
                     syWaitForVBlankInterrupt();
                 while (PerWork.data)
                     syWaitForVBlankInterrupt();
-                syIOWrite16((Uint16)display, &REG_DISPCNT);
-                syIOWrite16((Uint16)backdrop, &PLTT_BACKDROP);
+                IO_WRITE16((Uint16)display, &REG_DISPCNT);
+                IO_WRITE16((Uint16)backdrop, &PLTT_BACKDROP);
                 SleepRequested = 0;
                 IdleTicks      = 0;
             }
@@ -366,7 +359,7 @@ void syInputUpdateKeyRepeatAndDirection(void)
     }
 
     PerWork.push = held & ~PerWork.prevData;
-    syIOWrite16(held, &PerWork.prevData);
+    IO_WRITE16(held, &PerWork.prevData);
 }
 
 // Copies 16 bytes from `src` to `dest` with one four-register load and store.
@@ -405,10 +398,10 @@ void syVBlankHandler(void)
         syIOWriteQueueFlushPending();
     }
     // The hook runs once: it is cleared before it is called.
-    hook = VBlankCallback;
+    hook = UserFunction;
     if (hook != 0)
     {
-        VBlankCallback = 0;
+        UserFunction = 0;
         hook();
     }
     syRunPassBeforeTickEvents(EVENT_PASS_VBLANK);
@@ -443,7 +436,7 @@ void syVBlankHandler(void)
         volatile Uint32                  *count;
         volatile struct SoundVBlankState *sound;
 
-        count                                              = &FrameCount;
+        count                                              = &IntCount;
         ((volatile INPUT_STATE *)&PerWork)->prevVblankData = keys;
         sound                                              = &SoundVBlankStateWork;
         frameCount                                         = *count;
@@ -461,7 +454,7 @@ void syVBlankHandler(void)
         }
         *count = frameCount + 1;
     }
-    syIOWrite32(TickFrames + 1, &TickFrames);
+    IO_WRITE32(TickFrames + 1, &TickFrames);
     VBlankDone = 1;
 }
 
@@ -493,7 +486,7 @@ void syInputHandleKeyInterrupt(void)
 {
     if (SleepActive == 0)
     {
-        syIOWrite16(KEYCNT_DISARMED, &REG_KEYCNT);
+        IO_WRITE16(KEYCNT_DISARMED, &REG_KEYCNT);
         ResetRequested = 1;
     }
 }
@@ -505,3 +498,4 @@ void syInputHandleKeyInterrupt(void)
 #undef INPUT_KEY_REPEAT_FIRST
 #undef INPUT_KEY_REPEAT_NEXT
 #undef SOUND_REVERB_CODE_COUNT
+#undef syReset

@@ -23,8 +23,10 @@ typedef enum INVENTORY_ENCODING
     // One more in the stack.
     INVENTORY_QUANTITY_STEP  = 1 << INVENTORY_QUANTITY_SHIFT,
     INVENTORY_QUANTITY_MASK  = 0xf800,
-    INVENTORY_SLOTS          = 15, // UNIT.inventory's entries
-    INVENTORY_STACK_MAX      = 30  // the most items a stack holds
+    // UNIT.inventory's entries.
+    INVENTORY_SLOTS          = 15,
+    // The most items a stack holds.
+    INVENTORY_STACK_MAX      = 30
 } INVENTORY_ENCODING;
 
 // What gmInventoryRemove and gmInventoryDiscard return.
@@ -32,8 +34,7 @@ typedef enum INVENTORY_REMOVE_RESULT
 {
     INVENTORY_REMOVE_EMPTY_SLOT = -1, // nothing was there to take
     INVENTORY_REMOVE_ONE        = 1,  // the stack is one smaller
-    // The last one left its slot, and the slots after it moved up.
-    INVENTORY_REMOVE_LAST       = 2
+    INVENTORY_REMOVE_LAST       = 2   // The last one left its slot, and the slots after it moved up
 } INVENTORY_REMOVE_RESULT;
 
 // The equipMask bit of character `no` (ISAAC to PIERS): gmItemCanUnitEquipDirect reads the bit of
@@ -45,14 +46,16 @@ typedef enum INVENTORY_REMOVE_RESULT
 // The bits of ITEM_DEFINITION.flags.
 typedef enum ITEM_FLAGS
 {
-    ITEM_CURSED          = 0x01, // equipping it curses the wearer (UNIT.curse)
+    // Equipping it curses the wearer (UNIT.curse).
+    ITEM_CURSED          = 0x01,
     // Once equipped it cannot be taken off, or dropped while worn.
     ITEM_CANNOT_UNEQUIP  = 0x02,
     // A rare item: the rare weapons and armour, keys and the other one-of-a-kind items carry it.
     ITEM_RARE            = 0x04,
     // An important item: never dropped, and worth nothing to a shop.
     ITEM_INDISPENSABLE   = 0x08,
-    ITEM_STACKABLE       = 0x10, // kept in one inventory entry with a quantity
+    // Kept in one inventory entry with a quantity.
+    ITEM_STACKABLE       = 0x10,
     // Left behind when The Broken Seal's data is transferred (gmDataTransferApply): the Elemental
     // Stars and their bags, and that game's errands, from the Healing Fungus to the Lil' Turtle.
     ITEM_NOT_TRANSFERRED = 0x20
@@ -62,8 +65,7 @@ typedef enum ITEM_FLAGS
 #define ITEM_USE_FREE      0 // nothing: it is kept, as equipment is
 #define ITEM_USE_CONSUMED  1 // one is used up
 #define ITEM_USE_MAY_BREAK 2 // may break when used
-// Not used up: equipped, it teaches its actionId as Psynergy.
-#define ITEM_USE_TEACHES   3
+#define ITEM_USE_TEACHES   3 // Not used up: equipped, it teaches its actionId as Psynergy
 #define ITEM_USE_EMPTIES   4 // Hermes' Water leaves an Empty Bottle
 
 // What gmItemGetEquipmentGroup sorts an item into.
@@ -79,11 +81,9 @@ typedef enum EQUIPMENT_GROUP
 // go.
 typedef enum INVENTORY_REFUSAL
 {
-    // Equipped and ITEM_CANNOT_UNEQUIP: "You can't remove it!"
-    INVENTORY_REFUSE_CANNOT_UNEQUIP = 1,
-    // ITEM_INDISPENSABLE: "You can't drop it!"
-    INVENTORY_REFUSE_INDISPENSABLE  = 2,
-    INVENTORY_REFUSE_EMPTY          = 8 // the slot holds no item
+    INVENTORY_REFUSE_CANNOT_UNEQUIP = 1, // Equipped and ITEM_CANNOT_UNEQUIP: "You can't remove it!"
+    INVENTORY_REFUSE_INDISPENSABLE  = 2, // ITEM_INDISPENSABLE: "You can't drop it!"
+    INVENTORY_REFUSE_EMPTY          = 8  // the slot holds no item
 } INVENTORY_REFUSAL;
 
 // An item's type (ITEM_DEFINITION's type, item_table.c's type field). A unit equips one item of
@@ -92,20 +92,25 @@ typedef enum ITEM_TYPE
 {
     // Not equipment: Herb, the keys, unused rows.
     ITEM_TYPE_NONE           = 0,
-    ITEM_TYPE_WEAPON         = 1, // swords, axes, maces, rods and staffs
-    ITEM_TYPE_ARMOR          = 2, // armor, clothes and robes
-    ITEM_TYPE_SHIELD         = 3, // shields, gloves and armlets
-    ITEM_TYPE_HELM           = 4, // helms, caps, crowns and circlets
-    ITEM_TYPE_BOOTS          = 5, // Hyper Boots to Turtle Boots and the greaves
-                         // The items that teach Psynergy while held: Orb of Force to Teleport
-                         // Lapis.
+    // Swords, axes, maces, rods and staffs.
+    ITEM_TYPE_WEAPON         = 1,
+    // Armor, clothes and robes.
+    ITEM_TYPE_ARMOR          = 2,
+    // Shields, gloves and armlets.
+    ITEM_TYPE_SHIELD         = 3,
+    // Helms, caps, crowns and circlets.
+    ITEM_TYPE_HELM           = 4,
+    // Hyper Boots to Turtle Boots and the greaves.
+    ITEM_TYPE_BOOTS          = 5,
+    // The items that teach Psynergy while held: Orb of Force to Teleport Lapis.
     ITEM_TYPE_PSYNERGY       = 6,
     // The Trident alone: "A weapon with a unique purpose".
     ITEM_TYPE_TRIDENT        = 7,
-    ITEM_TYPE_RING           = 8, // Adept Ring to War Ring
-    ITEM_TYPE_SHIRT          = 9, // Mythril Shirt to Divine Camisole
-                         // Mysterious Card, Trainer's Whip and Tomegathericon: "Equip to change
-                         // your class".
+    // Adept Ring to War Ring.
+    ITEM_TYPE_RING           = 8,
+    // Mythril Shirt to Divine Camisole.
+    ITEM_TYPE_SHIRT          = 9,
+    // Mysterious Card, Trainer's Whip and Tomegathericon: "Equip to change your class".
     ITEM_TYPE_CLASS_CHANGE   = 10,
     // The four Elemental Stars and the Mythril Bags that hold them; the item menu treats them as it
     // does items that are not equipment.
@@ -146,13 +151,15 @@ typedef enum EQUIP_EFFECT_KIND
     EQUIP_EFFECT_ADD_MERCURY_RESIST,
     EQUIP_EFFECT_ADD_MARS_RESIST,
     EQUIP_EFFECT_ADD_JUPITER_RESIST,
-    EQUIP_EFFECT_ADD_UNLEASH_CHANCE, // percent added to the weapon's unleash
+    // Percent added to the weapon's unleash.
+    EQUIP_EFFECT_ADD_UNLEASH_CHANCE,
     // Nothing sums or reads it: gmUnitCalculate has no case for it.
     EQUIP_EFFECT_ADD_COUNTERSTRIKE_RATE,
     // "The curse can be removed": sets CURSE_REMOVABLE, which lifts CURSE_BOUND.
     EQUIP_EFFECT_CURSE_REMOVABLE,
-    EQUIP_EFFECT_ADD_ACTIONS, // more actions each turn
-    // sets FLAG_LURE_CAP while worn: encounters come faster
+    // More actions each turn.
+    EQUIP_EFFECT_ADD_ACTIONS,
+    // Sets FLAG_LURE_CAP while worn: encounters come faster.
     EQUIP_EFFECT_LURE
 } EQUIP_EFFECT_KIND;
 

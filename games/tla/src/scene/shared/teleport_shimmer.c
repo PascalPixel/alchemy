@@ -39,7 +39,7 @@ void scPaletteSetColorsFade(Uint16 *slots, Uint16 *colours, Uint16 *cycleColors,
 void scTeleportStartShimmer(void)
 {
     PaletteCycleIndex  = 0;
-    PaletteCycleLength = syListCountEntries(PaletteSlots);
+    PaletteCycleLength = scListCountEntries(PaletteSlots);
     PaletteCycleDelay  = 15;
     PaletteCycleTimer  = 16;
     PaletteCycleBright = 1;
@@ -50,24 +50,24 @@ void scTeleportStartShimmer(void)
 void scTeleportStopShimmer(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    syFieldCloseEvent(fdPaletteCycleFade);
+    scFieldCloseEvent(fdPaletteCycleFade);
 }
 
 // Starts the shimmer at a step every two ticks, as the party arrives.
 void scTeleportStartFastShimmer(void)
 {
     PaletteCycleIndex  = 0;
-    PaletteCycleLength = syListCountEntries(PaletteSlots);
+    PaletteCycleLength = scListCountEntries(PaletteSlots);
     PaletteCycleDelay  = 2;
     PaletteCycleTimer  = 2;
     PaletteCycleBright = 1;
     sySetTickEvent(fdPaletteCycleFade, EVENT_PASS_TICK);
 }
 
-#include "list_count_entries.h"
+#include "list_count_entries.c"
 #include "field/field_mode.h"
 
-#include "palette_cycle_fade.h"
+#include "palette_cycle_fade.c"
 
 // The party arrives by Teleport on the circle: the room fades in grey while the circle shimmers and
 // the whirl plays, then its colours come back.
@@ -84,11 +84,11 @@ void scTeleportArriveWhirling(void)
     fdScriptWaitTransitionTicks();
     scTeleportStartFastShimmer();
     fdTeleportPlayWhirl();
-    syWait(40);
+    sySynch(40);
     scTeleportStopShimmer();
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeInterpolate(16);
-    syWait(16);
+    sySynch(16);
     {
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 

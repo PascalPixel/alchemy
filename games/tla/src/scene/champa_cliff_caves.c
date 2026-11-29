@@ -1,8 +1,8 @@
 // The caves in Champa's cliff, where the sailors and their families live, in four scenes of this
 // overlay climbing the cliff level by level: the lowest caves, entered from the village by the
-// mouth Briggs's sailors watch (SceneIdChampaCliffCavesBriggs); the homes above them
-// (ChampaCliffCavesHouses); the level with Obaba's door and Briggs's home (ChampaCliffCavesObaba);
-// and at the top Obaba's forge room (ChampaCliffCavesAvimander). Before Briggs is home, knocking at
+// mouth Briggs's sailors watch (SceneIdChampaCliffCavesLower); the homes above them
+// (ChampaCliffCavesMiddle); the level with Obaba's door and Briggs's home (ChampaCliffCavesUpper);
+// and at the top Obaba's forge room (ChampaCliffCavesForge). Before Briggs is home, knocking at
 // Obaba's door only brings her out to ask after her grandson
 // (scChampaCliffCavesObabaAsksForBriggs). Once he has fled up here from Felix, walking into the
 // forge room finds Briggs with her, and she throws her salamander into the forge to come out as
@@ -10,7 +10,7 @@
 // (scChampaCliffCavesObabaMournsSalamander), and afterwards forges the three prongs the party
 // brings her into the Trident of Ankohl (scChampaCliffCavesObabaForgesTrident), which Reveal's path
 // across the pit reaches (scChampaCliffCavesRevealPath).
-#include "scene/script_layer.h"
+
 #include "field/field_mode.h"
 #include "field/script_inline.h"
 #include "item_ids.h"
@@ -77,9 +77,9 @@ enum
     FORGE_PATH_METATILES  = 4
 };
 
-// Obaba's forge room (SceneIdChampaCliffCavesAvimander), numbering
-// ChampaCliffCavesAvimanderPlacementsBriggsHome; Obaba is actor 8 at her door as well
-// (SceneIdChampaCliffCavesObaba).
+// Obaba's forge room (SceneIdChampaCliffCavesForge), numbering
+// ChampaCliffCavesForgePlacementsBriggsHome; Obaba is actor 8 at her door as well
+// (SceneIdChampaCliffCavesUpper).
 typedef enum CHAMPA_CLIFF_CAVES_OBABAS_ROOM_ACTOR_ID
 {
     ACTOR_OBABA = ACTOR_FIRST_PLACED,
@@ -92,12 +92,13 @@ typedef enum CHAMPA_CLIFF_CAVES_OBABAS_ROOM_ACTOR_ID
     ACTOR_BRIGGS,
     // Obaba's salamander, which she throws into her forge.
     ACTOR_SALAMANDER,
-    ACTOR_AVIMANDER, // the salamander grown into Avimander
+    // The salamander grown into Avimander.
+    ACTOR_AVIMANDER,
     ACTOR_CHAUCHA,
     ACTOR_KRADEN
 } CHAMPA_CLIFF_CAVES_OBABAS_ROOM_ACTOR_ID;
 
-// Briggs's home once Avimander is beaten (ChampaCliffCavesObabaPlacementsAfterAvimander).
+// Briggs's home once Avimander is beaten (ChampaCliffCavesUpperPlacementsAfterAvimander).
 typedef enum CHAMPA_CLIFF_CAVES_BRIGGS_HOME_ACTOR_ID
 {
     // Briggs, lying in bed: "Once I'm over my cold, I'm setting out to get more jewels and make
@@ -108,7 +109,7 @@ typedef enum CHAMPA_CLIFF_CAVES_BRIGGS_HOME_ACTOR_ID
     ACTOR_CHAUCHA_BY_THE_BED
 } CHAMPA_CLIFF_CAVES_BRIGGS_HOME_ACTOR_ID;
 
-// The level with Obaba's door until Briggs is home (ChampaCliffCavesObabaPlacements): Obaba behind
+// The level with Obaba's door until Briggs is home (ChampaCliffCavesUpperPlacements): Obaba behind
 // her door, and the man outside it, "Obaba's not seeing anyone right now."
 typedef enum CHAMPA_CLIFF_CAVES_OBABAS_DOOR_ACTOR_ID
 {
@@ -116,7 +117,7 @@ typedef enum CHAMPA_CLIFF_CAVES_OBABAS_DOOR_ACTOR_ID
 } CHAMPA_CLIFF_CAVES_OBABAS_DOOR_ACTOR_ID;
 
 // The two sailors on Obaba's level once Briggs has fled up here
-// (ChampaCliffCavesObabaPlacementsBriggsHome): "Leave the women and children alone." and "Did you
+// (ChampaCliffCavesUpperPlacementsBriggsHome): "Leave the women and children alone." and "Did you
 // really think you could come storming into Champa, Briggs's home, without a fight?"
 typedef enum CHAMPA_CLIFF_CAVES_OBABAS_LEVEL_SAILOR_ACTOR_ID
 {
@@ -124,8 +125,8 @@ typedef enum CHAMPA_CLIFF_CAVES_OBABAS_LEVEL_SAILOR_ACTOR_ID
     ACTOR_SAILOR_SPOILING_FOR_A_FIGHT
 } CHAMPA_CLIFF_CAVES_OBABAS_LEVEL_SAILOR_ACTOR_ID;
 
-// The lowest caves' women (ChampaCliffCavesBriggsPlacements), and once Avimander is beaten Briggs's
-// crew home from the sea (ChampaCliffCavesBriggsPlacementsAfterAvimander).
+// The lowest caves' women (ChampaCliffCavesLowerPlacements), and once Avimander is beaten Briggs's
+// crew home from the sea (ChampaCliffCavesLowerPlacementsAfterAvimander).
 typedef enum CHAMPA_CLIFF_CAVES_LOWEST_ACTOR_ID
 {
     // "All of our men went to sea with Briggs, even my sweetheart!"
@@ -142,7 +143,7 @@ typedef enum CHAMPA_CLIFF_CAVES_LOWEST_ACTOR_ID
     ACTOR_SAILOR_WHO_HIT_THE_SWITCH
 } CHAMPA_CLIFF_CAVES_LOWEST_ACTOR_ID;
 
-// The lowest caves once Briggs has fled up here (ChampaCliffCavesBriggsPlacementsBriggsHome).
+// The lowest caves once Briggs has fled up here (ChampaCliffCavesLowerPlacementsBriggsHome).
 typedef enum CHAMPA_CLIFF_CAVES_LOWEST_BRIGGS_HOME_ACTOR_ID
 {
     // "Why do you have to be so stubborn? Quit following us, you big bully!"
@@ -153,9 +154,9 @@ typedef enum CHAMPA_CLIFF_CAVES_LOWEST_BRIGGS_HOME_ACTOR_ID
     ACTOR_WOMAN_IN_HER_DOORWAY
 } CHAMPA_CLIFF_CAVES_LOWEST_BRIGGS_HOME_ACTOR_ID;
 
-// The homes above the lowest caves (ChampaCliffCavesHousesPlacements): a sailor's family and the
+// The homes above the lowest caves (ChampaCliffCavesMiddlePlacements): a sailor's family and the
 // man Briggs left on watch; once Briggs has fled up here two of his sailors are there instead of
-// the watchman and the wife (ChampaCliffCavesHousesPlacementsBriggsHome).
+// the watchman and the wife (ChampaCliffCavesMiddlePlacementsBriggsHome).
 typedef enum CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID
 {
     // "Before he left, Briggs ordered me to keep watch in his absence."
@@ -194,17 +195,17 @@ extern LATE_DATA DOOR_EDIT ChampaCliffCavesCloseDoor;
 
 void scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit, Sint32 door, Sint32 mode);
 
-extern ACTOR_PLACE ChampaCliffCavesBriggsPlacements[];
-extern ACTOR_PLACE ChampaCliffCavesHousesPlacements[];
-extern ACTOR_PLACE ChampaCliffCavesBriggsPlacementsBriggsHome[];
-extern ACTOR_PLACE ChampaCliffCavesHousesPlacementsBriggsHome[];
-extern ACTOR_PLACE ChampaCliffCavesObabaPlacementsBriggsHome[];
-extern ACTOR_PLACE ChampaCliffCavesBriggsPlacementsAfterAvimander[];
-extern ACTOR_PLACE ChampaCliffCavesHousesPlacementsAfterAvimander[];
-extern ACTOR_PLACE ChampaCliffCavesObabaPlacementsAfterAvimander[];
-extern CUE         ChampaCliffCavesHousesCues[];
-extern CUE         ChampaCliffCavesObabaCues[];
-extern CUE         ChampaCliffCavesAvimanderCues[];
+extern ACTOR_PLACE ChampaCliffCavesLowerPlacements[];
+extern ACTOR_PLACE ChampaCliffCavesMiddlePlacements[];
+extern ACTOR_PLACE ChampaCliffCavesLowerPlacementsBriggsHome[];
+extern ACTOR_PLACE ChampaCliffCavesMiddlePlacementsBriggsHome[];
+extern ACTOR_PLACE ChampaCliffCavesUpperPlacementsBriggsHome[];
+extern ACTOR_PLACE ChampaCliffCavesLowerPlacementsAfterAvimander[];
+extern ACTOR_PLACE ChampaCliffCavesMiddlePlacementsAfterAvimander[];
+extern ACTOR_PLACE ChampaCliffCavesUpperPlacementsAfterAvimander[];
+extern CUE         ChampaCliffCavesMiddleCues[];
+extern CUE         ChampaCliffCavesUpperCues[];
+extern CUE         ChampaCliffCavesForgeCues[];
 
 void               scChampaCliffCavesAskIfBriggsLearned(void);
 void               scChampaCliffCavesObabaMournsSalamander(void);
@@ -298,10 +299,10 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE ChampaCliffCavesObabaPlacements[];
-extern ACTOR_PLACE ChampaCliffCavesAvimanderPlacements[];
-extern ACTOR_PLACE ChampaCliffCavesAvimanderPlacementsBriggsHome[];
-extern ACTOR_PLACE ChampaCliffCavesAvimanderPlacementsAfterAvimander[];
+extern ACTOR_PLACE ChampaCliffCavesUpperPlacements[];
+extern ACTOR_PLACE ChampaCliffCavesForgePlacements[];
+extern ACTOR_PLACE ChampaCliffCavesForgePlacementsBriggsHome[];
+extern ACTOR_PLACE ChampaCliffCavesForgePlacementsAfterAvimander[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -310,43 +311,43 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     if (syGameFlagGet(FLAG_CHAMPA_AVIMANDER_BEATEN))
     {
         scene = MainRoutineStateWork.next;
-        if (scene == SCENE_CHAMPA_CLIFF_CAVES_BRIGGS)
-            return ChampaCliffCavesBriggsPlacementsAfterAvimander;
-        if (scene == SCENE_CHAMPA_CLIFF_CAVES_HOUSES)
-            return ChampaCliffCavesHousesPlacementsAfterAvimander;
-        if (scene == SCENE_CHAMPA_CLIFF_CAVES_OBABA)
-            return ChampaCliffCavesObabaPlacementsAfterAvimander;
-        if (scene == SCENE_CHAMPA_CLIFF_CAVES_AVIMANDER)
-            return ChampaCliffCavesAvimanderPlacementsAfterAvimander;
+        if (scene == SCENE_CHAMPA_CLIFF_CAVES_LOWER)
+            return ChampaCliffCavesLowerPlacementsAfterAvimander;
+        if (scene == SCENE_CHAMPA_CLIFF_CAVES_MIDDLE)
+            return ChampaCliffCavesMiddlePlacementsAfterAvimander;
+        if (scene == SCENE_CHAMPA_CLIFF_CAVES_UPPER)
+            return ChampaCliffCavesUpperPlacementsAfterAvimander;
+        if (scene == SCENE_CHAMPA_CLIFF_CAVES_FORGE)
+            return ChampaCliffCavesForgePlacementsAfterAvimander;
     }
     else
     {
         if (syGameFlagGet(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
         {
             scene = MainRoutineStateWork.next;
-            if (scene == SCENE_CHAMPA_CLIFF_CAVES_BRIGGS)
-                return ChampaCliffCavesBriggsPlacementsBriggsHome;
-            if (scene == SCENE_CHAMPA_CLIFF_CAVES_HOUSES)
-                return ChampaCliffCavesHousesPlacementsBriggsHome;
-            if (scene == SCENE_CHAMPA_CLIFF_CAVES_OBABA)
-                return ChampaCliffCavesObabaPlacementsBriggsHome;
-            if (scene == SCENE_CHAMPA_CLIFF_CAVES_AVIMANDER)
-                return ChampaCliffCavesAvimanderPlacementsBriggsHome;
+            if (scene == SCENE_CHAMPA_CLIFF_CAVES_LOWER)
+                return ChampaCliffCavesLowerPlacementsBriggsHome;
+            if (scene == SCENE_CHAMPA_CLIFF_CAVES_MIDDLE)
+                return ChampaCliffCavesMiddlePlacementsBriggsHome;
+            if (scene == SCENE_CHAMPA_CLIFF_CAVES_UPPER)
+                return ChampaCliffCavesUpperPlacementsBriggsHome;
+            if (scene == SCENE_CHAMPA_CLIFF_CAVES_FORGE)
+                return ChampaCliffCavesForgePlacementsBriggsHome;
         }
         else
         {
             scene = MainRoutineStateWork.next;
-            if (scene == SCENE_CHAMPA_CLIFF_CAVES_BRIGGS)
-                return ChampaCliffCavesBriggsPlacements;
-            if (scene == SCENE_CHAMPA_CLIFF_CAVES_HOUSES)
-                return ChampaCliffCavesHousesPlacements;
-            if (scene == SCENE_CHAMPA_CLIFF_CAVES_OBABA)
-                return ChampaCliffCavesObabaPlacements;
-            if (scene == SCENE_CHAMPA_CLIFF_CAVES_AVIMANDER)
-                return ChampaCliffCavesAvimanderPlacements;
+            if (scene == SCENE_CHAMPA_CLIFF_CAVES_LOWER)
+                return ChampaCliffCavesLowerPlacements;
+            if (scene == SCENE_CHAMPA_CLIFF_CAVES_MIDDLE)
+                return ChampaCliffCavesMiddlePlacements;
+            if (scene == SCENE_CHAMPA_CLIFF_CAVES_UPPER)
+                return ChampaCliffCavesUpperPlacements;
+            if (scene == SCENE_CHAMPA_CLIFF_CAVES_FORGE)
+                return ChampaCliffCavesForgePlacements;
         }
     }
-    return ChampaCliffCavesBriggsPlacements;
+    return ChampaCliffCavesLowerPlacements;
 }
 
 // Walking into a door in the cliff caves: it opens with a sound, Felix walks through (lined up on
@@ -499,13 +500,12 @@ void scChampaCliffCavesHidePath(void)
     x     = FIELD_METATILE(actor->x.fixed);
     z     = FIELD_METATILE(actor->z.fixed);
     // On the path, or one row past it on the south rim (row 17), where he is set down.
-    if (MainRoutineStateWork.next == SCENE_CHAMPA_CLIFF_CAVES_AVIMANDER
-        && x == FORGE_PATH_METATILE_X
+    if (MainRoutineStateWork.next == SCENE_CHAMPA_CLIFF_CAVES_FORGE && x == FORGE_PATH_METATILE_X
         && (Uint32)(z - FORGE_PATH_METATILE_Z) <= FORGE_PATH_METATILES)
         fdActorSetPos(MainRoutineStateWork.leaderActorId, 664, 280);
 }
 
-extern CUE ChampaCliffCavesBriggsCues[];
+extern CUE ChampaCliffCavesLowerCues[];
 
 // Talking to the forged Trident floating over Obaba's forge pit, reached by the path Reveal shows,
 // takes it.
@@ -518,15 +518,15 @@ const CUE *scGetCues(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_CHAMPA_CLIFF_CAVES_BRIGGS)
-        return ChampaCliffCavesBriggsCues;
-    if (scene == SCENE_CHAMPA_CLIFF_CAVES_HOUSES)
-        return ChampaCliffCavesHousesCues;
-    if (scene == SCENE_CHAMPA_CLIFF_CAVES_OBABA)
-        return ChampaCliffCavesObabaCues;
-    if (scene == SCENE_CHAMPA_CLIFF_CAVES_AVIMANDER)
-        return ChampaCliffCavesAvimanderCues;
-    return ChampaCliffCavesBriggsCues;
+    if (scene == SCENE_CHAMPA_CLIFF_CAVES_LOWER)
+        return ChampaCliffCavesLowerCues;
+    if (scene == SCENE_CHAMPA_CLIFF_CAVES_MIDDLE)
+        return ChampaCliffCavesMiddleCues;
+    if (scene == SCENE_CHAMPA_CLIFF_CAVES_UPPER)
+        return ChampaCliffCavesUpperCues;
+    if (scene == SCENE_CHAMPA_CLIFF_CAVES_FORGE)
+        return ChampaCliffCavesForgeCues;
+    return ChampaCliffCavesLowerCues;
 }
 
 Sint32 scInit(void)
@@ -539,10 +539,10 @@ Sint32 scInit(void)
 #else
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
 #endif
-    if (party->next != SCENE_CHAMPA_CLIFF_CAVES_BRIGGS)
+    if (party->next != SCENE_CHAMPA_CLIFF_CAVES_LOWER)
         fdActorGetById(party->leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdEffectStartBlankOverlay(0);
-    if (party->next == SCENE_CHAMPA_CLIFF_CAVES_AVIMANDER)
+    if (party->next == SCENE_CHAMPA_CLIFF_CAVES_FORGE)
     {
         if (party->entrance == ENTRANCE_AFTER_DEFEAT)
             scChampaCliffCavesAskIfBriggsLearned();
@@ -561,7 +561,7 @@ Sint32 scInit(void)
         if (syGameFlagGet(FLAG_TRIDENT_FORGED))
             fdActorSetPos(ACTOR_OBABA, 664, 200);
     }
-    else if (party->next == SCENE_CHAMPA_CLIFF_CAVES_OBABA)
+    else if (party->next == SCENE_CHAMPA_CLIFF_CAVES_UPPER)
     {
         if (syGameFlagGet(FLAG_CHAMPA_AVIMANDER_BEATEN))
         {
@@ -865,7 +865,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     sySoundPlay(SOUND_FADE_OUT_BGM);
     fdActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "That's funny... Nothing happened."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdScriptWait(20);
     sySoundPlay(SE_SHIMMER);
     scChampaCliffCavesFadeColors(dark, pale, 48);
@@ -889,7 +889,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     fdEffectSetAttached(ACTOR_OBABA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(30);
     // "What's going on?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdMapGridSetShake(4, 4, 1);
     scChampaCliffCavesRaiseColumn(glow);
     sySoundPlay(SE_TABLET_RISE);
@@ -923,7 +923,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     fdActorRunRepeatedMotion(ACTOR_OBABA, 2);
     fdScriptWait(5);
     // "After all these years, the trident is complete again. But what's..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdActorFaceDirectionAndRefreshById(ACTOR_OBABA, FACING_WEST);
     fdScriptWait(10);
     // "Regardless, the trident has been fixed. It belongs to you now..."
@@ -981,15 +981,15 @@ chosen:
         else if (!fdScriptGetFlag(FLAG_TRIDENT_FORGED))
         {
             syGameFlagSet(FLAG_TRIDENT_FORGED);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, -4);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, -4);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, -4);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, -4);
             scChampaCliffCavesObabaForgesTrident(item);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, 0);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, 0);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, 0);
-            syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, 0);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, 0);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, 0);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, 0);
+            scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, 0);
         }
     }
     else
@@ -1039,24 +1039,24 @@ void scChampaCliffCavesFightAvimander(void)
         fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_EAST);
         fdScriptSetMessageId((Sint32)MsgBackForMore);
         // "Back for more?"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         sySoundPlay(MUS_CONFRONTATION);
         fdCameraMoveTo(664, CAMERA_KEEP, 256, 1);
         fdCameraWaitForArrival();
         fdScriptWait(5);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
         // "I wouldn't be doing this if it weren't for Eoleo, you know."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         // "I'm sorry. You look like quite a nice boy, but I just can't allow..."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     }
     else
     {
         fdScriptSetFlag(FLAG_CHAMPA_BRIGGS_STOPPED_PARTY);
         fdScriptSetMessageId((Sint32)MsgHoldItRight);
         // "Hold it right there!"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         sySoundPlay(MUS_CONFRONTATION);
         fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdCameraMoveTo(664, CAMERA_KEEP, 256, 1);
@@ -1065,59 +1065,59 @@ void scChampaCliffCavesFightAvimander(void)
         fdActorJump(ACTOR_BRIGGS, 6, 15);
         fdActorJump(ACTOR_BRIGGS, 6, 23);
         // "So, Felix, you've come."
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
         // "Don't assume I'll go so easy on you this time!"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_SOUTH_SOUTHEAST);
         fdScriptWait(10);
         // "Is that boy him? The "mighty warrior" you told me about?"
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST);
         fdScriptWait(10);
         // "I told you he didn't look like much, Grandma..."
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
         // "Weren't you even listening to me?"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_NOD);
         // "All you told me is that his name is Felix and that he is a "mighty..."
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_WEST);
         fdScriptWait(5);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
         // "He doesn't look like the sort of person who's interested in stealing..."
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_WEST);
         fdScriptWait(30);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST);
         fdScriptWait(10);
         scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         // "But that's not the point, Grandma!"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_WEST);
         fdScriptWait(20);
         fdActorRunRepeatedMotion(ACTOR_BRIGGS, 2);
         fdScriptWait(5);
         // "If you don't destroy him now, he's going to take me far away, and..."
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         // "Oh, now he doesn't look like the kind of boy who would do that..."
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST);
         fdScriptWait(10);
         scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 45);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_SOUTH_SOUTHEAST + FACING_NUDGE);
         fdScriptWait(10);
         // "If he takes me away, poor Eoleo will be so sad! What do you say..."
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_SOUTH_SOUTHEAST);
         fdScriptWait(10);
         // "Oh, that's just not fair. You know I can't deny my darling..."
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_NORTH_NORTHWEST);
         fdScriptWait(10);
         fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
@@ -1125,13 +1125,13 @@ void scChampaCliffCavesFightAvimander(void)
         fdActorFaceDirectionAndWait(ACTOR_OBABA, FACING_WEST);
         fdScriptWait(5);
         // "I don't see why I should be the one to get you out of this mess, but..."
-        syFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
         fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
         fdScriptWait(10);
         fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_NOD);
         fdScriptWait(5);
         // "Grandma, please!"
-        syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BRIGGS, FACING_WEST);
         fdScriptWait(5);
     }
@@ -1157,7 +1157,7 @@ void scChampaCliffCavesFightAvimander(void)
         fdActorSetAnimationById(ACTOR_OBABA, ANIM_STAND);
         fdActorGetById(ACTOR_OBABA)->facing = FACING_WEST;
         // "Ah, you've made a good decision. You seem like a reasonable boy."
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         FieldStateWork->msg++;
         fdActorWalkByAndWaitById(ACTOR_FELIX, -16, 0);
         fdScriptWait(5);
@@ -1168,15 +1168,15 @@ void scChampaCliffCavesFightAvimander(void)
         FieldStateWork->msg++;
         // "Stubborn, are you? Ah, well. If that's the way it's going to be, get ready for your
         // medicine!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
         // "Heart of the earth, fury of the forge's flames, grant me power!"
-        syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+        scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
         sySoundPlay(SOUND_FADE_OUT_BGM);
-        syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
-        syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
-        syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, -4);
-        syFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, -4);
+        scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
+        scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
+        scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, -4);
+        scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(256), 0, -4);
         actor->gravity      = toFIXED(1) / 4;
         actor->motionFlags  = ACTOR_FALLS;
         actor->groundHeight = -toFIXED(999);
@@ -1224,8 +1224,8 @@ void scChampaCliffCavesFightAvimander(void)
         sySoundPlay(SE_BEAST_CRY);
         fdActorSetSpeed(ACTOR_AVIMANDER, 3.2);
         fdActorWalkToAndWait(ACTOR_AVIMANDER, 584, 248);
-        fdScriptSetDefeatDestination(SCENE_CHAMPA_CLIFF_CAVES_AVIMANDER, ENTRANCE_AFTER_DEFEAT);
-        fdScriptSetAfterBattleDestination(SCENE_CHAMPA_CLIFF_CAVES_AVIMANDER,
+        fdScriptSetDefeatDestination(SCENE_CHAMPA_CLIFF_CAVES_FORGE, ENTRANCE_AFTER_DEFEAT);
+        fdScriptSetAfterBattleDestination(SCENE_CHAMPA_CLIFF_CAVES_FORGE,
                                           ENTRANCE_AFTER_AVIMANDER_BATTLE);
         SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
         fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SERPENT, ENCOUNTER_SLOT_AVIMANDER);
@@ -1316,7 +1316,7 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdScriptWait(5);
     fdActorSetAnimationAndWait(ACTOR_OBABA, ANIM_SHAKE_HEAD);
     // "How did you do that? What... What are you?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     scFieldActorShowEmote(ACTOR_BRIGGS, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     fdActorSetSpeed(ACTOR_BRIGGS, 1.7);
     fdActorWalkByAndWait(ACTOR_BRIGGS, -16, 0);
@@ -1376,7 +1376,7 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_SHAKE_HEAD);
     // "Yeah! I don't like standing here listening to a pirate call us the..."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_SHEBA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_SHEBA, 0, 5);
     fdActorStartRepeatedMotion(ACTOR_OBABA, 3);
     fdActorSetAttachedEffect(ACTOR_OBABA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_BRIGGS, 3);
@@ -1603,7 +1603,7 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
     fdActorRunRepeatedMotion(ACTOR_CHAUCHA, 2);
     fdScriptWait(5);
     // "But if not for our efforts, Champa would have starved away long ago."
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 5);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 5);
     scFieldActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "But that doesn't excuse resorting to piracy!"
     fdScriptShowMessageThenWait(ACTOR_OBABA, 0, 5);
@@ -1885,7 +1885,7 @@ void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
     slot   = syVRAMCacheFindFreeEntry();
     tile   = mnVRAMLoad(slot, sizeof(state->tiles), state);
     sprite = &state->sprite;
-    syFieldEffectSpriteInit(sprite, 8, 16, OBJ_SIZE_16X16, tile);
+    scFieldEffectSpriteInit(sprite, 8, 16, OBJ_SIZE_16X16, tile);
     sprite->depth         = OAM_DEPTH_WINDOW;
     sprite->oam.priority  = 1;
     sprite->oam.fullColor = 0;
@@ -1946,7 +1946,7 @@ void scChampaCliffCavesLoadGlow(void)
     state->glowEntry = entry;
     state->glowVram  = vram;
     sprite           = &state->glow;
-    syFieldEffectSpriteInit(sprite, 31, 31, OBJ_SIZE_64X64, vram);
+    scFieldEffectSpriteInit(sprite, 31, 31, OBJ_SIZE_64X64, vram);
     sprite->oam.fullColor    = 1;
     sprite->oam.palette      = 0;
     sprite->oam.priority     = 2;
@@ -1977,7 +1977,7 @@ void scChampaCliffCavesLoadColumn(void)
     state->columnEntry = entry;
     state->columnVram  = vram;
     sprite             = &state->column;
-    syFieldEffectSpriteInit(sprite, 15, 47, OBJ_SIZE_32X64, vram);
+    scFieldEffectSpriteInit(sprite, 15, 47, OBJ_SIZE_32X64, vram);
     sprite->oam.fullColor      = 1;
     sprite->oam.palette        = 1;
     sprite->oam.priority       = 1;
@@ -2101,7 +2101,7 @@ void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
                 }
                 break;
         }
-        syWait(1);
+        sySynch(1);
         ticks++;
     } while (state != GLOW_DONE);
 }
@@ -2289,37 +2289,37 @@ LATE_DATA SCENE_ENTRANCE SceneEntrances[] = {
 };
 
 LATE_DATA Uint32 SceneExits[] = {
-    SCENE_EXITS(ChampaCliffCavesBriggs),
-    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_BRIGGS_TO_CHAMPA, Champa, CHAMPA_FROM_CHAMPA_CLIFF_CAVES_BRIGGS, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_BRIGGS_TO_CHAMPA_CLIFF_CAVES_HOUSES, ChampaCliffCavesHouses, CHAMPA_CLIFF_CAVES_HOUSES_FROM_CHAMPA_CLIFF_CAVES_BRIGGS, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, ChampaCliffCavesBriggs, 4, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(4, ChampaCliffCavesBriggs, 3, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(5, ChampaCliffCavesBriggs, 6, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(6, ChampaCliffCavesBriggs, 5, EXIT_FLAG_NONE),
-    SCENE_EXITS(ChampaCliffCavesHouses),
-    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_HOUSES_TO_CHAMPA, Champa, CHAMPA_FROM_CHAMPA_CLIFF_CAVES_HOUSES, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(8, ChampaCliffCavesHouses, 9, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(9, ChampaCliffCavesHouses, 8, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(10, ChampaCliffCavesHouses, 11, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(11, ChampaCliffCavesHouses, 10, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_HOUSES_TO_CHAMPA_CLIFF_CAVES_BRIGGS, ChampaCliffCavesBriggs, CHAMPA_CLIFF_CAVES_BRIGGS_FROM_CHAMPA_CLIFF_CAVES_HOUSES, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_HOUSES_TO_CHAMPA_CLIFF_CAVES_OBABA, ChampaCliffCavesObaba, CHAMPA_CLIFF_CAVES_OBABA_FROM_CHAMPA_CLIFF_CAVES_HOUSES, EXIT_FLAG_NONE),
-    SCENE_EXITS(ChampaCliffCavesObaba),
-    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_OBABA_TO_CHAMPA_CLIFF_CAVES_HOUSES, ChampaCliffCavesHouses, CHAMPA_CLIFF_CAVES_HOUSES_FROM_CHAMPA_CLIFF_CAVES_OBABA, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(15, ChampaCliffCavesObaba, 16, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(16, ChampaCliffCavesObaba, 15, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(17, ChampaCliffCavesObaba, 18, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(18, ChampaCliffCavesObaba, 17, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_OBABA_TO_CHAMPA, Champa, CHAMPA_FROM_CHAMPA_CLIFF_CAVES_OBABA, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_OBABA_TO_CHAMPA_CLIFF_CAVES_AVIMANDER, ChampaCliffCavesAvimander, CHAMPA_CLIFF_CAVES_AVIMANDER_FROM_CHAMPA_CLIFF_CAVES_OBABA, EXIT_FLAG_NONE),
-    SCENE_EXITS(ChampaCliffCavesAvimander),
-    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_AVIMANDER_TO_CHAMPA_CLIFF_CAVES_OBABA, ChampaCliffCavesObaba, CHAMPA_CLIFF_CAVES_OBABA_FROM_CHAMPA_CLIFF_CAVES_AVIMANDER, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(22, ChampaCliffCavesAvimander, ENTRANCE_FORGE_ROOM, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(23, ChampaCliffCavesAvimander, 22, EXIT_FLAG_NONE),
+    SCENE_EXITS(ChampaCliffCavesLower),
+    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_LOWER_TO_CHAMPA, Champa, CHAMPA_FROM_CHAMPA_CLIFF_CAVES_LOWER, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_LOWER_TO_CHAMPA_CLIFF_CAVES_MIDDLE, ChampaCliffCavesMiddle, CHAMPA_CLIFF_CAVES_MIDDLE_FROM_CHAMPA_CLIFF_CAVES_LOWER, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(3, ChampaCliffCavesLower, 4, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(4, ChampaCliffCavesLower, 3, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(5, ChampaCliffCavesLower, 6, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(6, ChampaCliffCavesLower, 5, EXIT_FLAG_NONE),
+    SCENE_EXITS(ChampaCliffCavesMiddle),
+    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_MIDDLE_TO_CHAMPA, Champa, CHAMPA_FROM_CHAMPA_CLIFF_CAVES_MIDDLE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(8, ChampaCliffCavesMiddle, 9, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(9, ChampaCliffCavesMiddle, 8, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(10, ChampaCliffCavesMiddle, 11, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(11, ChampaCliffCavesMiddle, 10, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_MIDDLE_TO_CHAMPA_CLIFF_CAVES_LOWER, ChampaCliffCavesLower, CHAMPA_CLIFF_CAVES_LOWER_FROM_CHAMPA_CLIFF_CAVES_MIDDLE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_MIDDLE_TO_CHAMPA_CLIFF_CAVES_UPPER, ChampaCliffCavesUpper, CHAMPA_CLIFF_CAVES_UPPER_FROM_CHAMPA_CLIFF_CAVES_MIDDLE, EXIT_FLAG_NONE),
+    SCENE_EXITS(ChampaCliffCavesUpper),
+    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_UPPER_TO_CHAMPA_CLIFF_CAVES_MIDDLE, ChampaCliffCavesMiddle, CHAMPA_CLIFF_CAVES_MIDDLE_FROM_CHAMPA_CLIFF_CAVES_UPPER, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(15, ChampaCliffCavesUpper, 16, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(16, ChampaCliffCavesUpper, 15, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(17, ChampaCliffCavesUpper, 18, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(18, ChampaCliffCavesUpper, 17, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_UPPER_TO_CHAMPA, Champa, CHAMPA_FROM_CHAMPA_CLIFF_CAVES_UPPER, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_UPPER_TO_CHAMPA_CLIFF_CAVES_FORGE, ChampaCliffCavesForge, CHAMPA_CLIFF_CAVES_FORGE_FROM_CHAMPA_CLIFF_CAVES_UPPER, EXIT_FLAG_NONE),
+    SCENE_EXITS(ChampaCliffCavesForge),
+    SCENE_EXIT_UNLESS(CHAMPA_CLIFF_CAVES_FORGE_TO_CHAMPA_CLIFF_CAVES_UPPER, ChampaCliffCavesUpper, CHAMPA_CLIFF_CAVES_UPPER_FROM_CHAMPA_CLIFF_CAVES_FORGE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(22, ChampaCliffCavesForge, ENTRANCE_FORGE_ROOM, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(23, ChampaCliffCavesForge, 22, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesBriggsPlacements[] = {
+LATE_DATA ACTOR_PLACE ChampaCliffCavesLowerPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 568,
                     FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER, 216, 0, 224,
@@ -2327,7 +2327,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesBriggsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesHousesPlacements[] = {
+LATE_DATA ACTOR_PLACE ChampaCliffCavesMiddlePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND, 192, 0, 184, FACING_SOUTH_SOUTHEAST,
                     TALK_FACING_PARTY_AND_BACK, 0),
@@ -2342,7 +2342,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesHousesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesObabaPlacements[] = {
+LATE_DATA ACTOR_PLACE ChampaCliffCavesUpperPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OBABA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56,
                     FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS,
@@ -2351,7 +2351,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesObabaPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesAvimanderPlacements[] = {
+LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OBABA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56,
                     FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS,
@@ -2360,7 +2360,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesAvimanderPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesBriggsPlacementsBriggsHome[] =
+LATE_DATA ACTOR_PLACE ChampaCliffCavesLowerPlacementsBriggsHome[] =
     {
         ACTOR_PLACEMENT(SPRITE_CHAMPA_SAILOR, CONDITION_ALWAYS,
                         MOVEMENT_TYPE_STAND, 344, 0, 552, FACING_WEST,
@@ -2373,7 +2373,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesBriggsPlacementsBriggsHome[] =
         {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesHousesPlacementsBriggsHome[] =
+LATE_DATA ACTOR_PLACE ChampaCliffCavesMiddlePlacementsBriggsHome[] =
     {
         ACTOR_PLACEMENT(
             SPRITE_CHAMPA_SAILOR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312,
@@ -2391,7 +2391,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesHousesPlacementsBriggsHome[] =
         {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesObabaPlacementsBriggsHome[] =
+LATE_DATA ACTOR_PLACE ChampaCliffCavesUpperPlacementsBriggsHome[] =
     {
         ACTOR_PLACEMENT(
             SPRITE_CHAMPA_SAILOR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520,
@@ -2402,7 +2402,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesObabaPlacementsBriggsHome[] =
         {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesAvimanderPlacementsBriggsHome[] = {
+LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacementsBriggsHome[] = {
     ACTOR_PLACEMENT(SPRITE_OBABA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 736, 0, 248, FACING_WEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_SQUASH, 216, 0, 464, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -2418,7 +2418,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesAvimanderPlacementsBriggsHome[] = {
 };
 
 LATE_DATA ACTOR_PLACE
-    ChampaCliffCavesBriggsPlacementsAfterAvimander[] = {
+    ChampaCliffCavesLowerPlacementsAfterAvimander[] = {
         ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 568,
                         FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_THEN_WATCH,
                         0),
@@ -2440,7 +2440,7 @@ LATE_DATA ACTOR_PLACE
 };
 
 LATE_DATA ACTOR_PLACE
-    ChampaCliffCavesHousesPlacementsAfterAvimander[] = {
+    ChampaCliffCavesMiddlePlacementsAfterAvimander[] = {
         ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS,
                         MOVEMENT_TYPE_STAND, 192, 0, 184,
                         FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
@@ -2456,7 +2456,7 @@ LATE_DATA ACTOR_PLACE
 };
 
 LATE_DATA ACTOR_PLACE
-    ChampaCliffCavesObabaPlacementsAfterAvimander[] = {
+    ChampaCliffCavesUpperPlacementsAfterAvimander[] = {
         ACTOR_PLACEMENT(SPRITE_BRIGGS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                         560, 0, 704, FACING_SOUTH, TALK_FACING_KEEP, 0),
         ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0,
@@ -2470,7 +2470,7 @@ LATE_DATA ACTOR_PLACE
         {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesAvimanderPlacementsAfterAvimander[] = {
+LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacementsAfterAvimander[] = {
     ACTOR_PLACEMENT(SPRITE_OBABA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 648, 0, 188, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 464, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_THEN_WATCH, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -2491,9 +2491,9 @@ LATE_DATA DOOR_EDIT ChampaCliffCavesOpenDoor = {
 LATE_DATA DOOR_EDIT ChampaCliffCavesCloseDoor = {
     ChampaCliffCavesCloseDoorFrames, 11, 88};
 
-LATE_DATA CUE ChampaCliffCavesBriggsCues[] = {
-    {CUE_EXIT, CHAMPA_CLIFF_CAVES_BRIGGS_TO_CHAMPA, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_BRIGGS_TO_CHAMPA},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, CHAMPA_CLIFF_CAVES_BRIGGS_TO_CHAMPA_CLIFF_CAVES_HOUSES, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_BRIGGS_TO_CHAMPA_CLIFF_CAVES_HOUSES},
+LATE_DATA CUE ChampaCliffCavesLowerCues[] = {
+    {CUE_EXIT, CHAMPA_CLIFF_CAVES_LOWER_TO_CHAMPA, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_LOWER_TO_CHAMPA},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, CHAMPA_CLIFF_CAVES_LOWER_TO_CHAMPA_CLIFF_CAVES_MIDDLE, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_LOWER_TO_CHAMPA_CLIFF_CAVES_MIDDLE},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
     {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
@@ -2543,14 +2543,14 @@ LATE_DATA CUE ChampaCliffCavesBriggsCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE ChampaCliffCavesHousesCues[] = {
-    {CUE_EXIT, CHAMPA_CLIFF_CAVES_HOUSES_TO_CHAMPA, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_HOUSES_TO_CHAMPA},
+LATE_DATA CUE ChampaCliffCavesMiddleCues[] = {
+    {CUE_EXIT, CHAMPA_CLIFF_CAVES_MIDDLE_TO_CHAMPA, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_MIDDLE_TO_CHAMPA},
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, CHAMPA_CLIFF_CAVES_HOUSES_TO_CHAMPA_CLIFF_CAVES_BRIGGS, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_HOUSES_TO_CHAMPA_CLIFF_CAVES_BRIGGS},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, CHAMPA_CLIFF_CAVES_HOUSES_TO_CHAMPA_CLIFF_CAVES_OBABA, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_HOUSES_TO_CHAMPA_CLIFF_CAVES_OBABA},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, CHAMPA_CLIFF_CAVES_MIDDLE_TO_CHAMPA_CLIFF_CAVES_LOWER, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_MIDDLE_TO_CHAMPA_CLIFF_CAVES_LOWER},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, CHAMPA_CLIFF_CAVES_MIDDLE_TO_CHAMPA_CLIFF_CAVES_UPPER, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_MIDDLE_TO_CHAMPA_CLIFF_CAVES_UPPER},
     {CUE_TALK, ACTOR_MAN_KEEPING_WATCH, IF_FLAG_SET(FLAG_CHAMPA_AVIMANDER_BEATEN),
      MSGNO(MsgWhyDidYou)},
     {CUE_TALK, ACTOR_SAILORS_WIFE, IF_FLAG_SET(FLAG_CHAMPA_AVIMANDER_BEATEN),
@@ -2598,18 +2598,18 @@ LATE_DATA CUE ChampaCliffCavesHousesCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE ChampaCliffCavesObabaCues[] = {
+LATE_DATA CUE ChampaCliffCavesUpperCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_OBABAS_DOOR,
      IF_FLAG_SET(FLAG_CHAMPA_AVIMANDER_BEATEN),
      SCRIPT_REF(scChampaCliffCavesEnterDoor)},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, CHAMPA_CLIFF_CAVES_OBABA_TO_CHAMPA_CLIFF_CAVES_HOUSES, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_OBABA_TO_CHAMPA_CLIFF_CAVES_HOUSES},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, CHAMPA_CLIFF_CAVES_UPPER_TO_CHAMPA_CLIFF_CAVES_MIDDLE, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_UPPER_TO_CHAMPA_CLIFF_CAVES_MIDDLE},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_OBABAS_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaCliffCavesObabaAsksForBriggs)},
     {CUE_EXIT, 16, CONDITION_ALWAYS, 16},
     {CUE_EXIT, 17, CONDITION_ALWAYS, 17},
     {CUE_EXIT, 18, CONDITION_ALWAYS, 18},
-    {CUE_EXIT, CHAMPA_CLIFF_CAVES_OBABA_TO_CHAMPA, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_OBABA_TO_CHAMPA},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, CHAMPA_CLIFF_CAVES_OBABA_TO_CHAMPA_CLIFF_CAVES_AVIMANDER, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_OBABA_TO_CHAMPA_CLIFF_CAVES_AVIMANDER},
+    {CUE_EXIT, CHAMPA_CLIFF_CAVES_UPPER_TO_CHAMPA, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_UPPER_TO_CHAMPA},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, CHAMPA_CLIFF_CAVES_UPPER_TO_CHAMPA_CLIFF_CAVES_FORGE, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_UPPER_TO_CHAMPA_CLIFF_CAVES_FORGE},
     {CUE_TALK, ACTOR_BRIGGS_IN_BED, IF_FLAG_SET(FLAG_CHAMPA_AVIMANDER_BEATEN),
      MSGNO(MsgOnceIM)},
     {TALK_CUE_FACING(FACING_NORTH), ACTOR_CHAUCHA_BY_THE_BED,
@@ -2638,8 +2638,8 @@ LATE_DATA CUE ChampaCliffCavesObabaCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE ChampaCliffCavesAvimanderCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, CHAMPA_CLIFF_CAVES_AVIMANDER_TO_CHAMPA_CLIFF_CAVES_OBABA, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_AVIMANDER_TO_CHAMPA_CLIFF_CAVES_OBABA},
+LATE_DATA CUE ChampaCliffCavesForgeCues[] = {
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, CHAMPA_CLIFF_CAVES_FORGE_TO_CHAMPA_CLIFF_CAVES_UPPER, CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_FORGE_TO_CHAMPA_CLIFF_CAVES_UPPER},
     {CUE_EXIT, 22, CONDITION_ALWAYS, 22},
     {CUE_EXIT, 23, CONDITION_ALWAYS, 23},
     {CUE_STEP, METATILE_BEHAVIOR_FORGE_ROOM_WAY_IN, IF_FLAG_SET(FLAG_BRIGGS_SAILED_FROM_ALHAFRA),

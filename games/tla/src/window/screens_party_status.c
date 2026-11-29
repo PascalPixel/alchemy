@@ -299,7 +299,7 @@ void mnPartyStatusDraw(Sint32 flags)
         x = PARTY_STATUS_DJINN_WIDTH;
     for (i = 0; i != count; i++)
     {
-        UNIT  *unit  = syUnitGet(members[i]);
+        UNIT  *unit  = gmUnitGet(members[i]);
         Sint32 hp    = unit->hp;
         Sint32 maxHp = unit->hpMax;
         Sint32 barLength;

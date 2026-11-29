@@ -1,28 +1,50 @@
-@ Why syDecompressByteLZArm is assembly:
-@ bcs/bcc consume lsls lr's carry. The decoder dispatch also enters
-@ eight-byte code slots, unlike the compiler's four-byte switch entries.
-@ Its return pops the r1 saved at entry into r0.
-@ Why syOAMBuildBufferKernel is assembly:
-@ unshifted movs r6, r6/r5/r4/r3 copy and test; ldmdb r2! also loads
-@ a four-register list outside the block-copy patterns.
-@ Why syCanvasScaleThreeQuartersArm to syCanvasHalveArm are assembly:
-@ both functions save callee-saved r5/r6 without lr, and write modified
-@ words back with stmia r0!, {r3-r6}, beyond their initial block copy.
-@ Why syCanvasDarkenArm to syCanvasDarkenArmEnd are assembly:
-@ stmia r0!, {r4-r7} writes arithmetic-modified words, not a block copy.
-@ Why syCanvasBrightenArm to syCanvasHalveNonzeroArm are assembly:
-@ all three functions save callee-saved r5/r6 (and further registers in
-@ syCanvasBrightenArm) without saving lr.
-@ Why syCanvasDarkenPartialArm is assembly:
-@ ldm r0!, {r4-r7} and stmia r2!, {r4-r7} write back through a
-@ four-register list starting at r4. GCC 2.95.2's block-copy expander
-@ fixes that list at r0-r3; its general ldm/stm peepholes never write back.
-@ Why syCanvasBrightenPartialArm to syCanvasBrightenPartialArmEnd are assembly:
-@ push {r5-r9} saves callee-saved registers without lr.
-@ Why syDecompressHalfwordLZ is assembly:
-@ bcc and adc consume lsls r3's carry; the intervening ldrh keeps flags.
+@ Relocatable ARM decompressors, OAM builder, and canvas colour-ramp kernels
+@ copied into IWRAM (`syDecompressByteLZArm`, `syOAMBuildBufferKernel`,
+@ `syColorBuffer*Arm`, `syDecompressHalfwordLZ`).
+@
+@ Why assembly:
+@ - `syDecompressByteLZArm` branches on `lsls lr` carry, dispatches 8-byte
+@   code slots via computed `add pc`, and pops saved r1 into r0 on return.
+@ - `syOAMBuildBufferKernel` uses unshifted `movs` copy-and-test and `ldmdb`.
+@ - `syColorBuffer*Arm` save callee-saved registers without lr and write back
+@   arithmetic-modified words with `stmia` or post-indexed `ldm`/`stmia`.
+@ - `syDecompressHalfwordLZ` consumes `lsls r3` carry across `ldrh`.
 .syntax unified
+.text
 	.arm
+
+@ Saturating channel darken of one packed 4-byte word in place.
+.macro canvas_darken_word reg
+	add	r8, \reg, ip
+	and	r3, r1, r8, lsr #7
+	rsb	r3, r3, r3, lsl #7
+	and	\reg, r8, r3
+.endm
+
+@ Saturating channel brighten of one packed 4-byte word in place.
+.macro canvas_brighten_word reg
+	add	\reg, \reg, r1
+	and	r9, \reg, r8
+	bic	\reg, \reg, r9
+	sub	r9, r9, r9, lsr #6
+	orr	\reg, \reg, r9
+.endm
+
+@ Saturating darken of one nonzero word and conditional store at `[r0, #off]`.
+.macro canvas_darken_partial_word reg, off
+	add	r8, \reg, ip
+	and	r3, r1, r8, lsr #7
+	rsb	r3, r3, r3, lsl #7
+	and	r3, r8, r3
+	strne	r3, [r0, #\off]
+.endm
+
+@ Saturating brighten of one non-max word and store at `[r0, #off]`.
+.macro canvas_brighten_partial_word reg, off
+	canvas_brighten_word \reg
+	str	\reg, [r0, #\off]
+.endm
+
 	.global syDecompressByteLZArm
 syDecompressByteLZArm:
 	push	{r1, r5, r6, r7, lr}
@@ -57,22 +79,12 @@ syDecompressByteLZArm:
 	lsr	r5, r5, #8
 	strb	r5, [r1], #1
 	b	.Lbyte_flags
+	.rept	4
 	ldrb	r3, [r0], #1
 	strb	r3, [r1], #1
 	ldrb	r2, [r0], #1
 	strb	r2, [r1], #1
-	ldrb	r3, [r0], #1
-	strb	r3, [r1], #1
-	ldrb	r2, [r0], #1
-	strb	r2, [r1], #1
-	ldrb	r3, [r0], #1
-	strb	r3, [r1], #1
-	ldrb	r2, [r0], #1
-	strb	r2, [r1], #1
-	ldrb	r3, [r0], #1
-	strb	r3, [r1], #1
-	ldrb	r2, [r0], #1
-	strb	r2, [r1], #1
+	.endr
 	b	.Lbyte_flags
 .Lbyte_mixed:
 	orr	lr, lr, #0x800000
@@ -94,41 +106,11 @@ syDecompressByteLZArm:
 	beq	.Lbyte_match_long
 	rsb	ip, ip, #15
 	add	pc, pc, ip, lsl #3
-AlchemyUncreditedDecodeByteLz1:
 	nop
-AlchemyUncreditedEndDecodeByteLz1:
+	.rept	16
 	ldrb	r3, [r4], #1
 	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
-	ldrb	r3, [r4], #1
-	strb	r3, [r1], #1
+	.endr
 	lsls	lr, lr, #1
 	bcc	.Lbyte_literal
 	beq	.Lbyte_flags
@@ -141,42 +123,12 @@ AlchemyUncreditedEndDecodeByteLz1:
 	and	ip, r3, #15
 	rsb	ip, ip, #15
 	add	pc, pc, ip, lsl #3
-AlchemyUncreditedDecodeByteLz2:
 	nop
 .Lbyte_match_block:
-AlchemyUncreditedEndDecodeByteLz2:
+	.rept	16
 	ldrb	r2, [r4], #1
 	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
-	ldrb	r2, [r4], #1
-	strb	r2, [r1], #1
+	.endr
 	subs	r3, r3, #16
 	bge	.Lbyte_match_block
 	lsls	lr, lr, #1
@@ -189,12 +141,11 @@ AlchemyUncreditedEndDecodeByteLz2:
 	bx	ip
 	.global syDecompressByteLZCodeSize
 	.set syDecompressByteLZCodeSize, . - syDecompressByteLZArm
-.syntax unified
-	.arm
+
 	.global syOAMBuildBufferKernel
 syOAMBuildBufferKernel:
 	push	{r5, r6, r7, r8, r9, lr}
-	ldr	r2, [pc, #196]
+	ldr	r2, .Loam_int_count
 	mov	ip, #64
 	mov	r1, #128
 	mov	r9, r0
@@ -213,8 +164,8 @@ syOAMBuildBufferKernel:
 	mov	r2, #192
 	orr	r2, r2, #0xc00000
 	lsl	r1, r1, #3
-	ldr	r4, [pc, #128]
-	add	lr, pc, #52
+	ldr	r4, .Loam_words_fill
+	adr	lr, .Loam_affine
 	bx	r4
 .Loam_chain:
 	ldm	r6, {r6, r7, r8}
@@ -232,9 +183,9 @@ syOAMBuildBufferKernel:
 	b	.Loam_chain
 .Loam_affine:
 	add	r0, r9, #6
-	ldr	r2, [pc, #64]
+	ldr	r2, .Loam_matrix_count
 	ldrb	r4, [r2]
-	ldr	r1, [pc, #60]
+	ldr	r1, .Loam_matrices
 	cmp	r4, #0
 	beq	.Loam_done
 .Loam_affine_next:
@@ -250,16 +201,19 @@ syOAMBuildBufferKernel:
 .Loam_done:
 	pop	{r5, r6, r7, r8, r9, lr}
 	bx	lr
-	.4byte	FrameCount
+.Loam_int_count:
+	.4byte	IntCount
+.Loam_words_fill:
 	.4byte	syIWRAMWordsFill
+.Loam_matrix_count:
 	.4byte	OamMatrixCount
+.Loam_matrices:
 	.4byte	OamMatrices
 	.global syOAMBuildBufferKernelCodeSize
 	.set syOAMBuildBufferKernelCodeSize, . - syOAMBuildBufferKernel
-.syntax unified
-	.arm
-	.global syCanvasScaleThreeQuartersArm
-syCanvasScaleThreeQuartersArm:
+
+	.global syColorBufferScaleThreeQuartersArm
+syColorBufferScaleThreeQuartersArm:
 	push	{r5, r6}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
@@ -281,8 +235,9 @@ syCanvasScaleThreeQuartersArm:
 	bne	.Lthree_quarters_next
 	pop	{r5, r6}
 	bx	lr
-	.global syCanvasHalveArm
-syCanvasHalveArm:
+
+	.global syColorBufferHalveArm
+syColorBufferHalveArm:
 	push	{r5, r6}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
@@ -301,14 +256,13 @@ syCanvasHalveArm:
 	pop	{r5, r6}
 	bx	lr
 .L_halve_end:
-	.global syCanvasCopyAndScaleThreeQuartersCodeSize
-	.set syCanvasCopyAndScaleThreeQuartersCodeSize, syCanvasHalveArm - syCanvasScaleThreeQuartersArm
-	.global syCanvasCopyAndHalveCodeSize
-	.set syCanvasCopyAndHalveCodeSize, .L_halve_end - syCanvasHalveArm
-.syntax unified
-	.arm
-	.global syCanvasDarkenArm
-syCanvasDarkenArm:
+	.global syColorBufferScaleThreeQuartersCodeSize
+	.set syColorBufferScaleThreeQuartersCodeSize, syColorBufferHalveArm - syColorBufferScaleThreeQuartersArm
+	.global syColorBufferHalveCodeSize
+	.set syColorBufferHalveCodeSize, .L_halve_end - syColorBufferHalveArm
+
+	.global syColorBufferDarkenArm
+syColorBufferDarkenArm:
 	rsb	ip, r1, #0x80000000
 	add	ip, ip, #0x800000
 	add	ip, ip, #0x8000
@@ -321,34 +275,21 @@ syCanvasDarkenArm:
 .Ldarken_next:
 	ldm	r0, {r4, r5, r6, r7}
 	stmia	r2!, {r4, r5, r6, r7}
-	add	r8, r4, ip
-	and	r3, r1, r8, lsr #7
-	rsb	r3, r3, r3, lsl #7
-	and	r4, r8, r3
-	add	r8, r5, ip
-	and	r3, r1, r8, lsr #7
-	rsb	r3, r3, r3, lsl #7
-	and	r5, r8, r3
-	add	r8, r6, ip
-	and	r3, r1, r8, lsr #7
-	rsb	r3, r3, r3, lsl #7
-	and	r6, r8, r3
-	add	r8, r7, ip
-	and	r3, r1, r8, lsr #7
-	rsb	r3, r3, r3, lsl #7
-	and	r7, r8, r3
+	canvas_darken_word r4
+	canvas_darken_word r5
+	canvas_darken_word r6
+	canvas_darken_word r7
 	stmia	r0!, {r4, r5, r6, r7}
 	cmp	r0, lr
 	bne	.Ldarken_next
 	pop	{r5, r6, r7, r8, ip}
 	bx	ip
-syCanvasDarkenArmEnd:
-	.global syCanvasCopyAndDarkenCodeSize
-	.set syCanvasCopyAndDarkenCodeSize, syCanvasDarkenArmEnd - syCanvasDarkenArm
-.syntax unified
-	.arm
-	.global syCanvasBrightenArm
-syCanvasBrightenArm:
+.L_darken_end:
+	.global syColorBufferDarkenCodeSize
+	.set syColorBufferDarkenCodeSize, .L_darken_end - syColorBufferDarkenArm
+
+	.global syColorBufferBrightenArm
+syColorBufferBrightenArm:
 	push	{r5, r6, r7, r8, r9}
 	mov	r8, #64
 	orr	r8, r8, r8, lsl #8
@@ -358,33 +299,18 @@ syCanvasBrightenArm:
 .Lbrighten_next:
 	ldm	r0, {r4, r5, r6, r7}
 	stmia	r2!, {r4, r5, r6, r7}
-	add	r4, r4, r1
-	and	r9, r4, r8
-	bic	r4, r4, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r4, r4, r9
-	add	r5, r5, r1
-	and	r9, r5, r8
-	bic	r5, r5, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r5, r5, r9
-	add	r6, r6, r1
-	and	r9, r6, r8
-	bic	r6, r6, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r6, r6, r9
-	add	r7, r7, r1
-	and	r9, r7, r8
-	bic	r7, r7, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r7, r7, r9
+	canvas_brighten_word r4
+	canvas_brighten_word r5
+	canvas_brighten_word r6
+	canvas_brighten_word r7
 	stmia	r0!, {r4, r5, r6, r7}
 	cmp	r0, r3
 	bne	.Lbrighten_next
 	pop	{r5, r6, r7, r8, r9}
 	bx	lr
-	.global syCanvasScaleNonzeroThreeQuartersArm
-syCanvasScaleNonzeroThreeQuartersArm:
+
+	.global syColorBufferScaleNonzeroThreeQuartersArm
+syColorBufferScaleNonzeroThreeQuartersArm:
 	push	{r5, r6}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
@@ -409,8 +335,9 @@ syCanvasScaleNonzeroThreeQuartersArm:
 	bne	.Lnonzero_three_quarters_next
 	pop	{r5, r6}
 	bx	lr
-	.global syCanvasHalveNonzeroArm
-syCanvasHalveNonzeroArm:
+
+	.global syColorBufferHalveNonzeroArm
+syColorBufferHalveNonzeroArm:
 	push	{r5, r6}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
@@ -436,16 +363,15 @@ syCanvasHalveNonzeroArm:
 	pop	{r5, r6}
 	bx	lr
 .L_halve_nonzero_end:
-	.global syCanvasCopyAndBrightenCodeSize
-	.set syCanvasCopyAndBrightenCodeSize, syCanvasScaleNonzeroThreeQuartersArm - syCanvasBrightenArm
-	.global syCanvasCopyAndScaleNonzeroThreeQuartersCodeSize
-	.set syCanvasCopyAndScaleNonzeroThreeQuartersCodeSize, syCanvasHalveNonzeroArm - syCanvasScaleNonzeroThreeQuartersArm
-	.global syCanvasCopyAndHalveNonzeroCodeSize
-	.set syCanvasCopyAndHalveNonzeroCodeSize, .L_halve_nonzero_end - syCanvasHalveNonzeroArm
-.syntax unified
-	.arm
-	.global syCanvasDarkenPartialArm
-syCanvasDarkenPartialArm:
+	.global syColorBufferBrightenCodeSize
+	.set syColorBufferBrightenCodeSize, syColorBufferScaleNonzeroThreeQuartersArm - syColorBufferBrightenArm
+	.global syColorBufferScaleNonzeroThreeQuartersCodeSize
+	.set syColorBufferScaleNonzeroThreeQuartersCodeSize, syColorBufferHalveNonzeroArm - syColorBufferScaleNonzeroThreeQuartersArm
+	.global syColorBufferHalveNonzeroCodeSize
+	.set syColorBufferHalveNonzeroCodeSize, .L_halve_nonzero_end - syColorBufferHalveNonzeroArm
+
+	.global syColorBufferDarkenPartialArm
+syColorBufferDarkenPartialArm:
 	rsb	ip, r1, #0x80000000
 	add	ip, ip, #0x800000
 	add	ip, ip, #0x8000
@@ -470,37 +396,21 @@ syCanvasDarkenPartialArm:
 	bne	.Ldarken_partial_next
 	b	.Ldarken_partial_done
 .Ldarken_word0:
-	add	r8, r4, ip
-	and	r3, r1, r8, lsr #7
-	rsb	r3, r3, r3, lsl #7
-	and	r3, r8, r3
-	strne	r3, [r0, #-16]
+	canvas_darken_partial_word r4, -16
 	cmp	r5, #0
 	beq	.Ldarken_check2
 .Ldarken_word1:
-	add	r8, r5, ip
-	and	r3, r1, r8, lsr #7
-	rsb	r3, r3, r3, lsl #7
-	and	r3, r8, r3
-	strne	r3, [r0, #-12]
+	canvas_darken_partial_word r5, -12
 .Ldarken_check2:
 	cmp	r6, #0
 	beq	.Ldarken_check3
 .Ldarken_word2:
-	add	r8, r6, ip
-	and	r3, r1, r8, lsr #7
-	rsb	r3, r3, r3, lsl #7
-	and	r3, r8, r3
-	strne	r3, [r0, #-8]
+	canvas_darken_partial_word r6, -8
 .Ldarken_check3:
 	cmp	r7, #0
 	beq	.Ldarken_partial_loop
 .Ldarken_word3:
-	add	r8, r7, ip
-	and	r3, r1, r8, lsr #7
-	rsb	r3, r3, r3, lsl #7
-	and	r3, r8, r3
-	strne	r3, [r0, #-4]
+	canvas_darken_partial_word r7, -4
 .Ldarken_partial_loop:
 	cmp	r0, lr
 	bne	.Ldarken_partial_next
@@ -508,12 +418,11 @@ syCanvasDarkenPartialArm:
 	pop	{r5, r6, r7, r8, ip}
 	bx	ip
 .L_darken_partial_end:
-	.global syCanvasCopyAndDarkenPartialCodeSize
-	.set syCanvasCopyAndDarkenPartialCodeSize, .L_darken_partial_end - syCanvasDarkenPartialArm
-.syntax unified
-	.arm
-	.global syCanvasBrightenPartialArm
-syCanvasBrightenPartialArm:
+	.global syColorBufferDarkenPartialCodeSize
+	.set syColorBufferDarkenPartialCodeSize, .L_darken_partial_end - syColorBufferDarkenPartialArm
+
+	.global syColorBufferBrightenPartialArm
+syColorBufferBrightenPartialArm:
 	push	{r5, r6, r7, r8, r9}
 	mov	r8, #64
 	orr	r8, r8, r8, lsl #8
@@ -535,52 +444,31 @@ syCanvasBrightenPartialArm:
 	bne	.Lbrighten_partial_next
 	b	.Lbrighten_partial_done
 .Lbrighten_word0:
-	add	r4, r4, r1
-	and	r9, r4, r8
-	bic	r4, r4, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r4, r4, r9
-	str	r4, [r0, #-16]
+	canvas_brighten_partial_word r4, -16
 	cmp	r5, ip
 	beq	.Lbrighten_check2
 .Lbrighten_word1:
-	add	r5, r5, r1
-	and	r9, r5, r8
-	bic	r5, r5, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r5, r5, r9
-	str	r5, [r0, #-12]
+	canvas_brighten_partial_word r5, -12
 .Lbrighten_check2:
 	cmp	r6, ip
 	beq	.Lbrighten_check3
 .Lbrighten_word2:
-	add	r6, r6, r1
-	and	r9, r6, r8
-	bic	r6, r6, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r6, r6, r9
-	str	r6, [r0, #-8]
+	canvas_brighten_partial_word r6, -8
 .Lbrighten_check3:
 	cmp	r7, ip
 	beq	.Lbrighten_partial_loop
 .Lbrighten_word3:
-	add	r7, r7, r1
-	and	r9, r7, r8
-	bic	r7, r7, r9
-	sub	r9, r9, r9, lsr #6
-	orr	r7, r7, r9
-	str	r7, [r0, #-4]
+	canvas_brighten_partial_word r7, -4
 .Lbrighten_partial_loop:
 	cmp	r0, r3
 	bne	.Lbrighten_partial_next
 .Lbrighten_partial_done:
 	pop	{r5, r6, r7, r8, r9}
 	bx	lr
-syCanvasBrightenPartialArmEnd:
-	.global syCanvasCopyAndBrightenPartialCodeSize
-	.set syCanvasCopyAndBrightenPartialCodeSize, syCanvasBrightenPartialArmEnd - syCanvasBrightenPartialArm
-.syntax unified
-	.arm
+.L_brighten_partial_end:
+	.global syColorBufferBrightenPartialCodeSize
+	.set syColorBufferBrightenPartialCodeSize, .L_brighten_partial_end - syColorBufferBrightenPartialArm
+
 	.global syDecompressHalfwordLZ
 syDecompressHalfwordLZ:
 	mov	r3, #0x80000000

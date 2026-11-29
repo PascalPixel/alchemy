@@ -11,7 +11,6 @@
         struct ACTOR *actor, Sint32 magnitude, Sint32 angle)                                       \
     {                                                                                              \
         Sint32 pos[3];                                                                             \
-                                                                                                   \
         if (actor != NULL)                                                                         \
         {                                                                                          \
             SET_VECTOR(pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);                       \

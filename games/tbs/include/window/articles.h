@@ -29,7 +29,6 @@ extern const Uint8 LocalizedWordCoin[];
 extern const Uint8 LocalizedWordPoints[];
 extern const Uint8 LocalizedWordPoint[];
 #endif
-extern Uint16      FontMarkGlyphCodes[];
 extern const Uint8 WindowSpriteCursorBobOffsets[80];
 extern const Uint8 WindowSpriteWobbleTail[16];
 

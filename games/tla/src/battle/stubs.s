@@ -1,50 +1,48 @@
 @ Battle state, unit motion and presentation services.
-	.syntax unified
-	.thumb
-	.include "games/tla/src/system/stub.s"
+	.include "games/tla/src/system/stub.inc"
 	.global StubsBattle
 StubsBattle:
-	stub btDebugBattleRunMenuStub, btDebugBattleRunMenu
-	stub btTransitionRunMosaicFadeOutStub, btTransitionRunMosaicFadeOut
-	stub btActorSpawnObjectsForListStub, btActorSpawnObjectsForList
-	stub btBackgroundFadeAlphaOutStub, btBackgroundFadeAlphaOut
-	stub btBackgroundFadeAlphaInStub, btBackgroundFadeAlphaIn
-	stub btCameraSetViewStub, btCameraSetView
-	stub btCameraSetViewAtPairMidpointStub, btCameraSetViewAtPairMidpoint
-	stub btBackgroundSetModeStub, btBackgroundSetMode
-	stub btBackgroundLoadStub, btBackgroundLoad
-	stub btBackgroundSetPaletteLevelStub, btBackgroundSetPaletteLevel
-	stub btSpriteGetEffectHeightStub, btSpriteGetEffectHeight
-	stub btSpriteHasHeavyImpactStub, btSpriteHasHeavyImpact
-	stub btSpriteGetAttackHopStub, btSpriteGetAttackHop
-	stub btSpriteIsSmallStub, btSpriteIsSmall
-	stub btUnitGetEffectHeightStub, btUnitGetEffectHeight
-	stub btMotionApproachTargetStub, btMotionApproachTarget
-	stub btMotionLeapBackStub, btMotionLeapBack
-	stub btMotionApplyKnockbackStub, btMotionApplyKnockback
-	stub btUnitListIdsStub, btUnitListIds
-	stub btObjectGetStub, btObjectGet
-	stub btRunStub, btRun
-	stub btMotionProjectPosStub, btMotionProjectPos
-	stub btMotionProjectScaledPosStub, btMotionProjectScaledPos
-	stub btMotionProjectCursorPointStub, btMotionProjectCursorPoint
-	stub btUnitListLivingStub, btUnitListLiving
-	stub btPartyPrepareMembersStub, btPartyPrepareMembers
-	stub btCameraSetCommandViewStub, btCameraSetCommandView
-	stub btActorGetSpriteStub, btActorGetSprite
-	stub btHighlightSetModesStub, btHighlightSetModes
-	stub btPlaybackStartStub, btPlaybackStart
-	stub btColorBufferScaleStub, btColorBufferScale
-	stub btDjinnRecoveryCountDownStub, btDjinnRecoveryCountDown
-	stub btMotionGetSlotPaletteStub, btMotionGetSlotPalette
-	stub btDjinnRecoveryCountDownTwentyStub, btDjinnRecoveryCountDownTwenty
-	stub btDebugParamSetLoadStub, btDebugParamSetLoad
-	stub btObjectPutStub, btObjectPut
-	stub btObjectDestroySpritesStub, btObjectDestroySprites
-	stub btMessageWaitForAdvanceAtStub, btMessageWaitForAdvanceAt
-	stub btDjinnCountStandbyStub, btDjinnCountStandby
-	stub btPartyPrepareReserveOwnersStub, btPartyPrepareReserveOwners
-	stub btUnitListLivingIdsStub, btUnitListLivingIds
-	stub btObjectSpawnObjectsForListStub, btObjectSpawnObjectsForList
-	stub btChangeEnemyFormStub, btChangeEnemyForm
-	stub btSummonUpdateAvailabilityStub, btSummonUpdateAvailability
+	export_stub btDebugBattleRunMenu
+	export_stub btTransitionRunMosaicFadeOut
+	export_stub btActorSpawnObjectsForList
+	export_stub btBackgroundFadeAlphaOut
+	export_stub btBackgroundFadeAlphaIn
+	export_stub btCameraSetView
+	export_stub btCameraSetViewAtPairMidpoint
+	export_stub btBackgroundSetMode
+	export_stub btBackgroundLoad
+	export_stub btBackgroundSetPaletteLevel
+	export_stub btSpriteGetEffectHeight
+	export_stub btSpriteHasHeavyImpact
+	export_stub btSpriteGetAttackHop
+	export_stub btSpriteIsSmall
+	export_stub btUnitGetEffectHeight
+	export_stub btMotionApproachTarget
+	export_stub btMotionLeapBack
+	export_stub btMotionApplyKnockback
+	export_stub btUnitListIds
+	export_stub btObjectGet
+	export_stub btRun
+	export_stub btMotionProjectPos
+	export_stub btMotionProjectScaledPos
+	export_stub btMotionProjectCursorPoint
+	export_stub btUnitListLiving
+	export_stub btPartyPrepareMembers
+	export_stub btCameraSetCommandView
+	export_stub btActorGetSprite
+	export_stub btHighlightSetModes
+	export_stub btPlaybackStart
+	export_stub btColorBufferScale
+	export_stub btDjinnRecoveryCountDown
+	export_stub btMotionGetSlotPalette
+	export_stub btDjinnRecoveryCountDownTwenty
+	export_stub btDebugParamSetLoad
+	export_stub btObjectPut
+	export_stub btObjectDestroySprites
+	export_stub btMessageWaitForAdvanceAt
+	export_stub btDjinnCountStandby
+	export_stub btPartyPrepareReserveOwners
+	export_stub btUnitListLivingIds
+	export_stub btObjectSpawnObjectsForList
+	export_stub btChangeEnemyForm
+	export_stub btSummonUpdateAvailability

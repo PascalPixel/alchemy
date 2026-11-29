@@ -57,7 +57,7 @@
 #include "debug/debug.h"
 #include "field/script_inline.h"
 #include "field/field_psynergy_state.h"
-#include "field/map_grid_scroll.h"
+#include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/script_psynergy.h"
 #include "text/msg_ids.h"
@@ -182,16 +182,17 @@ enum
 {
     // Menardi standing, her hair blown back (menardi.tsv).
     MENARDI_ANIMATION_STAND_WINDSWEPT = 5,
-    MENARDI_ANIMATION_LIE             = 7, // lying on her side
-                               // Menardi falling into the lighthouse, as SATUROS_ANIMATION_TIP to
-                               // _SINK.
+    // Lying on her side.
+    MENARDI_ANIMATION_LIE             = 7,
+    // Menardi falling into the lighthouse, as SATUROS_ANIMATION_TIP to _SINK.
     MENARDI_ANIMATION_TIP             = 8,
     MENARDI_ANIMATION_SLUMP           = 9,
     MENARDI_ANIMATION_SINK            = 10,
     // Garet on his knees, Ivan and Mia lying down, as the party lies on the broken aerie (garet.tsv
     // to mia.tsv).
     ANIM_PARTY_KNOCKED_DOWN           = 18,
-    ANIM_LEADER_KNOCKED_DOWN          = 19 // Isaac lying on his back (isaac.tsv)
+    // Isaac lying on his back (isaac.tsv).
+    ANIM_LEADER_KNOCKED_DOWN          = 19
 };
 
 #include "shared/field_effect_create.c"
@@ -297,7 +298,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return VenusLighthouseAerieActorPlacements;
 }
 
-#include "shared/actor_distance.c"
+#include "shared/position_distance.c"
 #include "shared/floating_platform.c"
 
 // Saturos and Menardi slide together as they fuse.
@@ -334,7 +335,7 @@ static void scVenusLighthouseAerieJumpToNextPlatform(void)
                actor->y.fixed,
                (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(8));
     syVectorAddPolarOffset(toFIXED(32), angle, dest.coordinates);
-    if (syFieldActorCheckMovementCollision(actor, &dest.pos) == 0)
+    if (scFieldActorCheckMovementCollision(actor, &dest.pos) == 0)
     {
         gmFlagClear(FLAG_VENUS_AERIE_ON_PLATFORM);
         scVenusLighthouseAerieFloatPlatforms();
@@ -747,7 +748,7 @@ static void scVenusLighthouseAerieOverhearSaturosAndMenardi(void)
     scVenusLighthouseAerieShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_FELIX);
     fdActorShowEmote(ACTOR_SATUROS, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 40);
     // "We told you that we'd protect Sheba. Don't you trust us?"
-    syFieldScriptShowMessageThenWait(
+    scFieldScriptShowMessageThenWait(
         SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT | ACTOR_SATUROS, 0, 20);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
     // "That's not what I'm saying... It's just best to be safe."
@@ -1034,7 +1035,7 @@ static void scVenusLighthouseAerieConfrontSaturosAndMenardi(void)
     scVenusLighthouseAerieFaceActor(ACTOR_FELIX, FACING_WEST);
     fdActorShowEmote(ACTOR_SATUROS, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     // "How about it, Sheba?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SATUROS, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_SATUROS, 0, 20);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 80);
     fdActorStartRepeatedMotion(ACTOR_MENARDI, 2);
     // "Well, Sheba?"
@@ -1640,7 +1641,7 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
-    star = (ACTOR *)syFieldActorCreate(
+    star = (ACTOR *)scFieldActorCreate(
         SPRITE_BLANK, actor->x.fixed, actor->y.fixed + toFIXED(8), actor->z.fixed);
     if (star != NULL)
     {
@@ -1676,7 +1677,7 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
         ((FIELD_EFFECT *)star)->velocity.y = toFIXED(3) / 5;
         ((FIELD_EFFECT *)star)->velocity.x = toFIXED(4) / 5;
         star->velocityY                    = toFIXED(8);
-        syFieldActorSetMoveTarget(star, 308, 32, 164);
+        scFieldActorSetMoveTarget(star, 308, 32, 164);
     }
     fdActorMoveToAndWait(ACTOR_VENUS_STAR_SHADOW, 308, 164);
     fdActorSetPos(ACTOR_VENUS_STAR_SHADOW, 0, 0);
@@ -1686,16 +1687,16 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
         fdScriptPlaySound(SE_STAR_BOUNCE);
         fdActorSetSpriteFlags(star, 0);
         star->velocityY = toFIXED(4);
-        syFieldActorSetMoveTarget(star, 314, 32, 137);
+        scFieldActorSetMoveTarget(star, 314, 32, 137);
         fdActorWaitForMove(star);
         fdScriptPlaySound(SE_STAR_BOUNCE);
         star->sprite->image.priority = 1;
         star->velocityY              = toFIXED(6);
-        syFieldActorSetMoveTarget(star, 285, 32, 146);
+        scFieldActorSetMoveTarget(star, 285, 32, 146);
         fdActorWaitForMove(star);
         sySoundPlay(SE_STAR_BOUNCE);
         star->velocityY = toFIXED(5);
-        syFieldActorSetMoveTarget(star, 300, 32, 154);
+        scFieldActorSetMoveTarget(star, 300, 32, 154);
         fdActorWaitForMove(star);
         sySynch(6);
         star->x.fixed = 0;
@@ -2118,7 +2119,7 @@ static void scVenusLighthouseAerieSpawnUpperOrbitParticles(void)
     if (gmFlagGet(FLAG_VENUS_AERIE_BEACON_ERUPTED) != 0)
     {
         effect =
-            syFieldActorCreate(SPRITE_PARTICLE,
+            scFieldActorCreate(SPRITE_PARTICLE,
                                center->x.fixed,
                                (Sint32)toFIXED(syRandomBelow(256)) + center->y.fixed - toFIXED(28),
                                center->z.fixed);
@@ -2126,7 +2127,7 @@ static void scVenusLighthouseAerieSpawnUpperOrbitParticles(void)
     else
     {
         effect =
-            syFieldActorCreate(SPRITE_PARTICLE,
+            scFieldActorCreate(SPRITE_PARTICLE,
                                center->x.fixed,
                                (Sint32)toFIXED(syRandomBelow(64)) + center->y.fixed - toFIXED(28),
                                center->z.fixed);
@@ -2890,7 +2891,7 @@ static void scVenusLighthouseAerieTryToPreventFall(void)
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_FELIX, 1);
     // "Hold on, Sheba! Take my hand!"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_FELIX, 0, 40);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_FELIX, 0, 40);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 3);
     // "I can't..."
     scVenusLighthouseAerieShowMessage(ACTOR_SHEBA);
@@ -2917,7 +2918,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(20);
     // "Why is this happening? Is it to protect Venus Lighthouse?"
-    syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_FELIX, 0, 20);
+    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_FELIX, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     // "I'm slipping... I can't hold on any longer."
     fdScriptShowMessageThenWait(ACTOR_SHEBA, 0, 20);
@@ -3358,7 +3359,7 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
     if (spawnParticles)
     {
         randomHeight = toFIXED(syRandomBelow(80));
-        effect       = syFieldActorCreate(SPRITE_PARTICLE,
+        effect       = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
                                     center->y.fixed - randomHeight - toFIXED(8),
                                     center->z.fixed);
@@ -3454,7 +3455,7 @@ static void scVenusLighthouseAerieSpawnSideOrbitParticles(void)
     phase = TickCount & 15;
     if (phase != 0)
         return;
-    effect  = syFieldActorCreate(SPRITE_PARTICLE,
+    effect  = scFieldActorCreate(SPRITE_PARTICLE,
                                 center->x.fixed + toFIXED(8),
                                 center->y.fixed + drift + toFIXED(8),
                                 center->z.fixed);

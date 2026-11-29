@@ -248,8 +248,7 @@ typedef struct LIGHT_WHEEL
     Sint16 unused; // nothing reads or writes it
     Uint16 angle;
     Uint16 speed;
-    // How far the ring has turned since its last click.
-    Uint16 travel;
+    Uint16 travel; // How far the ring has turned since its last click
 } LIGHT_WHEEL;
 
 // The ring speeds up, coasts half a second, slows down, then stops with the chosen light at the
@@ -284,9 +283,8 @@ enum
 {
     CAVE_ROUNDS_MATCHED = 0, // the rounds of lights matched, up to three
     CAVE_PUZZLE         = 1, // the rock puzzle's state
-    // the light the ring stops with at the top, 0 to 4
-    CAVE_CHOSEN_LIGHT   = 2,
-    CAVE_DARKNESS       = 4 // the passage's darkness level, 0 to 5
+    CAVE_CHOSEN_LIGHT   = 2, // the light the ring stops with at the top, 0 to 4
+    CAVE_DARKNESS       = 4  // the passage's darkness level, 0 to 5
 };
 
 // A byte of the cave's state; the chosen light and the darkness are signed.
@@ -531,7 +529,7 @@ static void scAltmillerCaveStartRetreat(void)
     fdActorFaceDirection(effectState->casterId, FACING_SOUTH, 0);
     fdActorSetSpriteColorMode(original, SPRITE_COLOR_NORMAL);
     fdScriptWait(20);
-    replacement = syFieldActorCreate(0, original->x.fixed, original->y.fixed, original->z.fixed);
+    replacement = scFieldActorCreate(0, original->x.fixed, original->y.fixed, original->z.fixed);
     if (replacement != NULL)
     {
         syDMAXCopy(original, replacement, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
@@ -580,7 +578,7 @@ static void scAltmillerCaveCheckPuddleCovered(void)
     pos.y = target->y.fixed;
     pos.z = target->z.fixed;
 
-    if (syFieldActorCheckMovementCollision(target, &pos) > 0)
+    if (scFieldActorCheckMovementCollision(target, &pos) > 0)
     {
         effectState->leaveTarget = 1;
     }
@@ -636,7 +634,7 @@ static void scAltmillerCaveHopOverPuddle(void)
 
         syVectorAddPolarOffset(toFIXED(32), angle, dest.coordinates);
     }
-    if (syFieldActorCheckMovementCollision(actor, &dest.pos) == 0)
+    if (scFieldActorCheckMovementCollision(actor, &dest.pos) == 0)
     {
         fdScriptStart();
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
@@ -986,9 +984,9 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 264, 208);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
-    syFieldActorLaunchFromLeader(ACTOR_GARET, -16, 16, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_MIA, 0, 16, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_IVAN, 16, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_GARET, -16, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_MIA, 0, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_IVAN, 16, 16, FACING_NORTH);
     fdActorWaitForMoveById(ACTOR_GARET);
     fdScriptWait(20);
     fdScriptWait(10);
@@ -1823,9 +1821,9 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 248, 192);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
-    syFieldActorLaunchFromLeader(ACTOR_GARET, -16, 16, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_MIA, 0, 16, FACING_NORTH);
-    syFieldActorLaunchFromLeader(ACTOR_IVAN, 16, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_GARET, -16, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_MIA, 0, 16, FACING_NORTH);
+    scFieldActorLaunchFromLeader(ACTOR_IVAN, 16, 16, FACING_NORTH);
     fdActorWaitForMoveById(ACTOR_GARET);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
@@ -2412,7 +2410,7 @@ static void scAltmillerCaveUpdateWallFragment(FIELD_PARTICLE *fragment)
         fragment->speedMax        = toFIXED(5);
         fragment->turnStepLimited = 0;
         fragment->state++;
-        if ((FrameCount & 3) == 0)
+        if ((IntCount & 3) == 0)
             sySoundPlay(SE_HEAVY_IMPACT);
     }
     else if (fragment->state == 1)

@@ -9,11 +9,17 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "battle/battle.h"
-#include "field/scene.h"
+#include "field/mode_stubs.h"
+#include "field/scene_tables.h"
+#include "field/stubs.h"
+#include "game/stubs.h"
 #include "graphics/graphics.h"
+#include "menu/stubs.h"
 #include "shop/shop.h"
+#include "sound/stubs.h"
 #include "game/main_routine_state.h"
-#include "window/node_chain.h"
+#include "window/select.h"
+#include "window/stubs.h"
 #include "text/msg_ids.h"
 
 // What the player chose at a shop's counter, in the order of its menu's
@@ -59,11 +65,9 @@ typedef enum SHOP_STOCK_ROW
 // mnSanctumUpdateBurstSparkle).
 typedef enum SANCTUM_SPARKLE_STATE
 {
-    // Placed on a ring around the burst's centre and aimed inside it.
-    SANCTUM_SPARKLE_START       = 0,
+    SANCTUM_SPARKLE_START       = 0, // placed on a ring around the burst's centre, aimed inside it
     SANCTUM_SPARKLE_FLYING      = 1, // flying in; starts again on arrival
-                                     // Set as the burst ends: freed on arrival.
-    SANCTUM_SPARKLE_LAST_FLIGHT = 2
+    SANCTUM_SPARKLE_LAST_FLIGHT = 2  // set as the burst ends: freed on arrival
 } SANCTUM_SPARKLE_STATE;
 
 // What the sanctum does for one party member; each kind picks the party member's status it needs,
@@ -76,13 +80,28 @@ typedef enum SANCTUM_SERVICE
     SANCTUM_SERVICE_REMOVE_CURSE // for any curse bit set
 } SANCTUM_SERVICE;
 
+// Shop stock table layout (mnShopRun; SHOP_STOCK_ROW_EMPTY stands in for a row out of range).
 enum
 {
-    // Icons a row in a party member's 15-slot inventory grid, 16 pixels apart.
-    SHOP_INVENTORY_COLUMNS = 5,
-    // Stock items a page of the buy screen, 32 pixels apart.
-    SHOP_STOCK_PAGE_ITEMS  = 7
+    SHOP_STOCK_ITEMS          = 0,  // the first ordinary item's column
+    SHOP_STOCK_ITEM_COUNT     = 24, // ordinary items a row holds
+    SHOP_STOCK_ARTIFACTS      = 24, // the first artifact's column
+    SHOP_STOCK_ARTIFACT_COUNT = 8,  // artifacts a row holds
+    SHOP_STOCK_TYPE           = 32, // the shop's type (SHOP_TYPE)
+    SHOP_STOCK_COLUMNS        = 33,
+    SHOP_STOCK_ROWS           = 35, // rows, indexed by the stock row a script passes
+    SHOP_INVENTORY_COLUMNS    = 5,
+    SHOP_STOCK_PAGE_ITEMS     = 7   // stock items a page of the buy screen, 32 pixels apart
 };
+
+// The shop's tables (shop_tables.c).
+extern const Uint16 ShopQuantityBarSegmentOffsets[30];
+extern const Uint16 ShopPriceDigitTileOffsets[5];
+extern const Sint16 ShopGameTicketCreditCosts[30];
+extern const Sint16 ShopUnusedItemIds[21];
+extern const Sint16 ShopStockTable[SHOP_STOCK_ROWS][SHOP_STOCK_COLUMNS];
+extern const Sint8  SanctumServiceTunes[4];
+extern const Sint8  InnPricesPerGuest[12];
 
 // BUG: the original item picker tests its selection result rather than the discard error, so it
 // never shows the cannot-remove message for error -3.

@@ -8,11 +8,11 @@ enum
 {
     // The copies of the sprite and their places on the ring; a facing kind uses 4, 6, 8 or 10 of
     // them (fdSpriteViewerLayOutRing).
-    SPRITE_VIEWER_COPY_COUNT   = 10,
-    SPRITE_VIEWER_SPRITE_LIMIT = 512, // sprite ids 0 to 511 are offered
-    SPRITE_VIEWER_ANIMATION_LIMIT =
-        100,                          // animations 0 to 99
-             // A sprite animation priority above 3, which fdSpriteComposePicture skips.
+    SPRITE_VIEWER_COPY_COUNT      = 10,
+    // Sprite ids 0 to 511 are offered, and animations 0 to 99.
+    SPRITE_VIEWER_SPRITE_LIMIT    = 512,
+    SPRITE_VIEWER_ANIMATION_LIMIT = 100,
+    // A sprite animation priority above 3, which fdSpriteComposePicture skips.
     SPRITE_VIEWER_HIDDEN_PRIORITY = 8,
     // The sprites with an image L and R step over while Start is held.
     SPRITE_VIEWER_FAST_STEP       = 10
@@ -398,8 +398,8 @@ next:
             }
         }
 
-        // syDummyReturnZero ignores its arguments, so the resource set chosen here changes nothing
-        // in this build.
+        // Select restarts the viewer, naming one of two sets of far calls (the alternate one with B
+        // held); syDummyReturnZero ignores its arguments, so the choice changes nothing.
         if ((*repeatedKeys & KEY_SELECT) != 0)
         {
             syInitEvent();

@@ -28,9 +28,7 @@ FIXED fdTerrainGetFlatHeight(const Uint8 *heightBytes, Sint32 pixelX, Sint32 pix
         return startHeight + heightDelta / CURVE_FULL_STEPS;                                       \
     }
 
-// A slope along x.
 TERRAIN_DEFINE_SLOPE(fdTerrainGetSlopeXHeight, pixelX)
-// A slope along y.
 TERRAIN_DEFINE_SLOPE(fdTerrainGetSlopeYHeight, pixelY)
 
 // A step across the diagonal x + y = 15: sample 0 before it, sample 1 after it and the higher of
@@ -188,9 +186,7 @@ FIXED fdTerrainGetRoundedSquareHeight(const Uint8 *heightBytes, Sint32 x, Sint32
         return CURVE_HEIGHT_FIXED(heightSample);                                                   \
     }
 
-// A step along x.
 TERRAIN_DEFINE_STEP(fdTerrainGetStepXHeight, pixelX)
-// A step along y.
 TERRAIN_DEFINE_STEP(fdTerrainGetStepYHeight, pixelY)
 
 // A slope along x that bends at the middle: sample 0 at x = 0, sample 1 at x = 8, towards sample 2
@@ -380,7 +376,7 @@ UNUSED Sint32 fdMapGridGetMetatileHighFlags(Sint32 x, Sint32 y)
     return ((Uint8 *)&metatile->metatileTilesAndFlags)[1] >> 6;
 }
 
-// Returns whether an actor can step to position, an COLLISION: whether the metatile there is a
+// Returns whether an actor can step to position, a COLLISION: whether the metatile there is a
 // wall, or the ground too high or too low for a step from the actor's.
 Sint32 fdMapGridCheckCollision(ACTOR *actor, FIELD_POS *pos)
 {

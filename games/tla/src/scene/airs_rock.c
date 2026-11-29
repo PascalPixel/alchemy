@@ -86,8 +86,8 @@ typedef enum AIRS_ROCK_GUST_BARRIER
      fdMapGridCopyMetatileAttributes(64, 0, 1, 3, (x) + 64, z),                                    \
      fdMapGridCopyMetatileAttributes(64, 0, 1, 3, x, z))
 
-// The Storm Brand chest's room, numbering AirsRockStormBrandChestPlacements.
-typedef enum AIRS_ROCK_STORM_BRAND_CHEST_ACTOR_ID
+// The entrance, numbering AirsRockEntrancePlacements.
+typedef enum AIRS_ROCK_ENTRANCE_ACTOR_ID
 {
     // The huge twister-shaped rock Whirlwind clears the wall's mud with.
     ACTOR_TWISTER_ROCK_BY_THE_WALL = ACTOR_FIRST_PLACED,
@@ -97,10 +97,10 @@ typedef enum AIRS_ROCK_STORM_BRAND_CHEST_ACTOR_ID
     ACTOR_WIND_STONE_C,
     ACTOR_WIND_STONE_D,
     ACTOR_WIND_STONE_E
-} AIRS_ROCK_STORM_BRAND_CHEST_ACTOR_ID;
+} AIRS_ROCK_ENTRANCE_ACTOR_ID;
 
-// The slopes by the way into the rock, numbering AirsRockEntrancePlacements.
-typedef enum AIRS_ROCK_ENTRANCE_ACTOR_ID
+// The slopes by the way into the rock, numbering AirsRockCliffPlacements.
+typedef enum AIRS_ROCK_CLIFF_ACTOR_ID
 {
     // The four statues on the slopes that breathe whirlwinds.
     ACTOR_FIRST_SLOPE_STATUE = ACTOR_FIRST_PLACED,
@@ -123,10 +123,10 @@ typedef enum AIRS_ROCK_ENTRANCE_ACTOR_ID
     // The statue exhaling little whirlwinds to the left.
     ACTOR_BREATHING_STATUE,
     ACTOR_FIFTH_LEDGE_PILLAR
-} AIRS_ROCK_ENTRANCE_ACTOR_ID;
+} AIRS_ROCK_CLIFF_ACTOR_ID;
 
-// The Fujin Shield chest's room, numbering AirsRockFujinShieldChestPlacements.
-typedef enum AIRS_ROCK_FUJIN_SHIELD_CHEST_ACTOR_ID
+// The summit, numbering AirsRockSummitPlacements.
+typedef enum AIRS_ROCK_SUMMIT_ACTOR_ID
 {
     // The statues whose whirlwinds carry the party up the cliff.
     ACTOR_FIRST_BREATHING_STATUE = ACTOR_FIRST_PLACED,
@@ -139,11 +139,11 @@ typedef enum AIRS_ROCK_FUJIN_SHIELD_CHEST_ACTOR_ID
     ACTOR_THIRD_PILLAR,
     // The twister rock whose whirlwind opens the way to the top.
     ACTOR_TWISTER_ROCK_AT_THE_TOP
-} AIRS_ROCK_FUJIN_SHIELD_CHEST_ACTOR_ID;
+} AIRS_ROCK_SUMMIT_ACTOR_ID;
 
 // The slopes' own ways in, where the leader climbs between the lower slopes and the cliff above
 // them.
-typedef enum AIRS_ROCK_ENTRANCE_ENTRANCE
+typedef enum AIRS_ROCK_CLIFF_ENTRANCE
 {
     // At the top of the lower slopes' wall, climbing down from the cliff.
     ENTRANCE_DOWN_FROM_THE_CLIFF_WEST = 5,
@@ -151,11 +151,11 @@ typedef enum AIRS_ROCK_ENTRANCE_ENTRANCE
     // At the foot of the cliff, climbing up from the lower slopes.
     ENTRANCE_UP_THE_CLIFF_WEST = 10,
     ENTRANCE_UP_THE_CLIFF_EAST
-} AIRS_ROCK_ENTRANCE_ENTRANCE;
+} AIRS_ROCK_CLIFF_ENTRANCE;
 
-// The Fujin Shield chest's room's own ways in: off its ledges onto the paths west of them and back,
-// and up and down its wall into and out of the fog.
-typedef enum AIRS_ROCK_FUJIN_SHIELD_CHEST_ENTRANCE
+// The summit's own ways in: off its ledges onto the paths west of them and back, and up and down
+// its wall into and out of the fog.
+typedef enum AIRS_ROCK_SUMMIT_ENTRANCE
 {
     // On the ledges, back from the lower and the upper path.
     ENTRANCE_LEDGES_FROM_LOWER_PATH = 2,
@@ -179,7 +179,7 @@ typedef enum AIRS_ROCK_FUJIN_SHIELD_CHEST_ENTRANCE
     // Unused: no exit leads here. The way to the top opens at once
     // (scAirsRockWhirlwindOpensTheTop).
     ENTRANCE_OPEN_THE_TOP = 99
-} AIRS_ROCK_FUJIN_SHIELD_CHEST_ENTRANCE;
+} AIRS_ROCK_SUMMIT_ENTRANCE;
 
 #include "shared/actor_set_sprite_priority.c"
 #include "shared/actor_create_silhouette.c"
@@ -238,17 +238,17 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneEntrances;
 }
 
-extern SCENE_REGION AirsRockFujinShieldChestRegions[];
+extern SCENE_REGION AirsRockSummitRegions[];
 
 const SCENE_REGION *scGetExitRegions(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_AIRS_ROCK_STORM_BRAND_CHEST)
-        return AirsRockStormBrandChestRegions;
     if (scene == SCENE_AIRS_ROCK_ENTRANCE)
         return AirsRockEntranceRegions;
-    return AirsRockFujinShieldChestRegions;
+    if (scene == SCENE_AIRS_ROCK_CLIFF)
+        return AirsRockCliffRegions;
+    return AirsRockSummitRegions;
 }
 
 const Uint32 *scGetExits(void)
@@ -260,11 +260,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_AIRS_ROCK_STORM_BRAND_CHEST)
-        return AirsRockStormBrandChestPlacements;
     if (scene == SCENE_AIRS_ROCK_ENTRANCE)
         return AirsRockEntrancePlacements;
-    return AirsRockFujinShieldChestPlacements;
+    if (scene == SCENE_AIRS_ROCK_CLIFF)
+        return AirsRockCliffPlacements;
+    return AirsRockSummitPlacements;
 }
 
 // Felix reads a Wind Stone on the first screen: "Beware the Wind Stones." and its warning that the
@@ -297,7 +297,7 @@ void scAirsRockEnterTheRock(void)
     fdScriptWaitTransitionTicks();
     scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
     fdScriptPlaySound(SE_MAP_EXIT);
-    scFieldScriptSetExitRequest(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_INSIDE_HALL);
+    scFieldScriptSetExitRequest(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_INSIDE_HALL);
     fdScriptEnd();
 }
 
@@ -417,11 +417,11 @@ const CUE *scGetCues(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_AIRS_ROCK_STORM_BRAND_CHEST)
-        return AirsRockStormBrandChestCues;
     if (scene == SCENE_AIRS_ROCK_ENTRANCE)
         return AirsRockEntranceCues;
-    return AirsRockFujinShieldChestCues;
+    if (scene == SCENE_AIRS_ROCK_CLIFF)
+        return AirsRockCliffCues;
+    return AirsRockSummitCues;
 }
 
 // Nothing visible happens of its own as Felix starts casting Whirlwind on a Wind Stone or a twister
@@ -1262,7 +1262,7 @@ void scAirsRockLiftPillar(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
-    fdActorLiftTargetBlock(AirsRockEntrancePillars);
+    fdActorLiftTargetBlock(AirsRockCliffPillars);
     scBlocksUnmarkMetatiles(state->movedBlock);
 }
 
@@ -1276,7 +1276,7 @@ void scAirsRockPlacePillar(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdActorPlaceMovedBlock();
-    scBlocksMarkMetatiles(((Uint8 *)AirsRockEntrancePillars));
+    scBlocksMarkMetatiles(((Uint8 *)AirsRockCliffPillars));
     if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed) != actor->y.fixed)
     {
         actor->layer       = 2;
@@ -1828,17 +1828,16 @@ Sint32 scInit(void)
 
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    MainRoutineStateWork.retreatScene     = SCENE_AIRS_ROCK_STORM_BRAND_CHEST;
-    MainRoutineStateWork.retreatEntrance  = AIRS_ROCK_STORM_BRAND_CHEST_FROM_WORLD_MAP;
+    MainRoutineStateWork.retreatScene     = SCENE_AIRS_ROCK_ENTRANCE;
+    MainRoutineStateWork.retreatEntrance  = AIRS_ROCK_ENTRANCE_FROM_WORLD_MAP;
     LEADER()->priorityFlags              |= ACTOR_PRIORITY_IGNORES_RISES;
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_STORM_BRAND_CHEST)
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_ENTRANCE)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_WEST:
-            case AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_EAST_A:
-            case AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_EAST_B:
-                scLeaderLift(toFIXED(88));
+            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_WEST:
+            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_A:
+            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_B: scLeaderLift(toFIXED(88));
         }
         // The barriers already blown away stay gone.
         if (syGameFlagGet(FLAG_AIRS_ROCK_FIRST_BARRIER_BLOWN))
@@ -1872,17 +1871,17 @@ Sint32 scInit(void)
                                   SPRITE_COLOR_GREY);
         }
     }
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_ENTRANCE)
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_CLIFF)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_EAST_B:
+            case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_EAST_B:
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->z.fixed += toFIXED(16);
                 scLeaderLift(-toFIXED(72));
                 goto breathing;
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_WEST:
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_EAST_A:
+            case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_WEST:
+            case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_EAST_A:
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->z.fixed += toFIXED(16);
                 scLeaderLift(-toFIXED(40));
@@ -1894,7 +1893,7 @@ Sint32 scInit(void)
                     LEADER()->y.fixed += toFIXED(16);
                 }
             case ENTRANCE_DOWN_FROM_THE_CLIFF_EAST: scLeaderLift(toFIXED(56));
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_INSIDE_HALL:
+            case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_INSIDE_HALL:
             breathing:
                 START_BREATHING(ACTOR_FIRST_SLOPE_STATUE, 60);
                 START_BREATHING(ACTOR_SECOND_SLOPE_STATUE, 180);
@@ -1908,8 +1907,8 @@ Sint32 scInit(void)
                     fdActorSetPos(ACTOR_THIRD_LEDGE_PILLAR, 344, 776);
                 if (syGameFlagGet(FLAG_AIRS_ROCK_PILLAR_PLACED_FOURTH))
                     fdActorSetPos(ACTOR_FOURTH_LEDGE_PILLAR, 632, 792);
-                fdActorPlaceBlocks(AirsRockEntrancePillars);
-                scBlocksMarkMetatiles(AirsRockEntrancePillars);
+                fdActorPlaceBlocks(AirsRockCliffPillars);
+                scBlocksMarkMetatiles(AirsRockCliffPillars);
                 fdFlagBlockPlaceAll(AirsRockFrozenPuddle);
                 break;
             case ENTRANCE_UP_THE_CLIFF_EAST:
@@ -1922,11 +1921,11 @@ Sint32 scInit(void)
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->z.fixed += toFIXED(16);
                 scLeaderLift(-toFIXED(56));
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_FUJIN_SHIELD_CHEST_B:
+            case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_SUMMIT_B:
                 if (syGameFlagGet(FLAG_AIRS_ROCK_PILLAR_PLACED_FIFTH))
                     fdActorSetPos(ACTOR_FIFTH_LEDGE_PILLAR, 792, 296);
-                fdActorPlaceBlocks(AirsRockEntrancePillars);
-                scBlocksMarkMetatiles(AirsRockEntrancePillars);
+                fdActorPlaceBlocks(AirsRockCliffPillars);
+                scBlocksMarkMetatiles(AirsRockCliffPillars);
                 HANG_BREATHING(ACTOR_FIRST_CLIFF_STATUE, toFIXED(16), 60);
                 HANG_BREATHING(ACTOR_THIRD_CLIFF_STATUE, toFIXED(80), 90);
                 HANG_BREATHING(ACTOR_SECOND_CLIFF_STATUE, -toFIXED(48), 100);
@@ -1942,11 +1941,11 @@ Sint32 scInit(void)
                 break;
         }
     }
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_FUJIN_SHIELD_CHEST)
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_SUMMIT)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case AIRS_ROCK_FUJIN_SHIELD_CHEST_FROM_AIRS_ROCK_ENTRANCE:
+            case AIRS_ROCK_SUMMIT_FROM_AIRS_ROCK_CLIFF:
             case ENTRANCE_LEDGES_FROM_LOWER_PATH:
             case ENTRANCE_LEDGES_FROM_UPPER_PATH:
                 sySetTickEvent(scAirsRockSetLedgeMetatilesByLevel, EVENT_PASS_TICK);
@@ -2049,7 +2048,7 @@ Sint32 scInit(void)
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->z.fixed += toFIXED(16);
                 scLeaderLift(-toFIXED(48));
-            case AIRS_ROCK_FUJIN_SHIELD_CHEST_FROM_AIRS_ROCK_INSIDE_VIAL_CHEST:
+            case AIRS_ROCK_SUMMIT_FROM_AIRS_ROCK_INSIDE_ENTRANCE:
                 fdMapGridGetLayer(2)->offsetX = toFIXED(1152);
                 fdMapGridGetLayer(2)->offsetY = toFIXED(800);
                 fdMapGridGetLayer(2)->scaleX  = toFIXED(13) / 16;
@@ -2098,7 +2097,7 @@ Sint32 scInit(void)
 
 Sint32 scPrepareMap(void)
 {
-    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_FUJIN_SHIELD_CHEST)
+    if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_SUMMIT)
     {
         scAirsRockSetLedgeMetatilesByLevel();
     }
@@ -2118,8 +2117,8 @@ Sint32 scPrepareMap(void)
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 
-// The five pillars on the entrance's ledges that Move pushes, ended by -1.
-Sint16 AirsRockEntrancePillars[] = {
+// The five pillars on the cliff's ledges that Move pushes, ended by -1.
+Sint16 AirsRockCliffPillars[] = {
     ACTOR_FIRST_LEDGE_PILLAR,  ACTOR_SECOND_LEDGE_PILLAR, ACTOR_THIRD_LEDGE_PILLAR,
     ACTOR_FOURTH_LEDGE_PILLAR, ACTOR_FIFTH_LEDGE_PILLAR,  -1,
 };
@@ -2168,14 +2167,14 @@ Sint16 AirsRockFrozenPuddle[] = {
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_REGION AirsRockStormBrandChestRegions[] = {
+SCENE_REGION AirsRockEntranceRegions[] = {
     {256, 96, 144, 272, 112, 160, CONDITION_ALWAYS, 2},
     {608, 96, 144, 624, 112, 160, CONDITION_ALWAYS, 3},
     {864, 96, 144, 880, 112, 160, CONDITION_ALWAYS, 4},
     {SCENE_TABLE_END},
 };
 
-SCENE_REGION AirsRockEntranceRegions[] = {
+SCENE_REGION AirsRockCliffRegions[] = {
     {256, -192, 816, 272, -176, 832, CONDITION_ALWAYS, 1},
     {608, -192, 816, 624, -176, 832, CONDITION_ALWAYS, 2},
     {864, -192, 816, 880, -176, 832, CONDITION_ALWAYS, 3},
@@ -2186,7 +2185,7 @@ SCENE_REGION AirsRockEntranceRegions[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_REGION AirsRockFujinShieldChestRegions[] = {
+SCENE_REGION AirsRockSummitRegions[] = {
     {144, -96, 304, 160, -80, 320, CONDITION_ALWAYS, 6},
     {208, -96, 304, 224, -80, 320, CONDITION_ALWAYS, 7},
     {144, -80, 304, 160, -64, 320, CONDITION_ALWAYS, 8},
@@ -2201,42 +2200,42 @@ SCENE_REGION AirsRockFujinShieldChestRegions[] = {
 };
 
 Uint32 SceneExits[] = {
-    SCENE_EXITS(AirsRockStormBrandChest),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_STORM_BRAND_CHEST_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_AIRS_ROCK_STORM_BRAND_CHEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_STORM_BRAND_CHEST_TO_AIRS_ROCK_ENTRANCE_WEST, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_STORM_BRAND_CHEST_TO_AIRS_ROCK_ENTRANCE_EAST_A, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_EAST_A, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_STORM_BRAND_CHEST_TO_AIRS_ROCK_ENTRANCE_EAST_B, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_STORM_BRAND_CHEST_EAST_B, EXIT_FLAG_NONE),
     SCENE_EXITS(AirsRockEntrance),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_STORM_BRAND_CHEST_WEST, AirsRockStormBrandChest, AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_STORM_BRAND_CHEST_EAST_A, AirsRockStormBrandChest, AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_EAST_A, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_STORM_BRAND_CHEST_EAST_B, AirsRockStormBrandChest, AIRS_ROCK_STORM_BRAND_CHEST_FROM_AIRS_ROCK_ENTRANCE_EAST_B, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_INSIDE_HALL, AirsRockInsideHall, AIRS_ROCK_INSIDE_HALL_FROM_AIRS_ROCK_ENTRANCE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(5, AirsRockEntrance, ENTRANCE_UP_THE_CLIFF_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(6, AirsRockEntrance, ENTRANCE_UP_THE_CLIFF_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(7, AirsRockEntrance, ENTRANCE_DOWN_FROM_THE_CLIFF_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(8, AirsRockEntrance, ENTRANCE_DOWN_FROM_THE_CLIFF_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_FUJIN_SHIELD_CHEST_A, AirsRockFujinShieldChest, AIRS_ROCK_FUJIN_SHIELD_CHEST_FROM_AIRS_ROCK_ENTRANCE, EXIT_FLAG_NONE),
-    SCENE_EXITS(AirsRockFujinShieldChest),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_FUJIN_SHIELD_CHEST_TO_AIRS_ROCK_ENTRANCE, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_FUJIN_SHIELD_CHEST_B, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, AirsRockFujinShieldChest, ENTRANCE_LOWER_PATH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, AirsRockFujinShieldChest, ENTRANCE_UPPER_PATH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(4, AirsRockFujinShieldChest, ENTRANCE_LEDGES_FROM_LOWER_PATH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(5, AirsRockFujinShieldChest, ENTRANCE_LEDGES_FROM_UPPER_PATH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(6, AirsRockFujinShieldChest, ENTRANCE_INTO_THE_FOG_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(7, AirsRockFujinShieldChest, ENTRANCE_INTO_THE_FOG_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(8, AirsRockFujinShieldChest, ENTRANCE_BELOW_THE_FOG_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(9, AirsRockFujinShieldChest, ENTRANCE_BELOW_THE_FOG_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(10, AirsRockFujinShieldChest, ENTRANCE_INTO_THE_FOG_WEST, FLAG_AIRS_ROCK_FOG_CLEARED),
-    SCENE_EXIT_UNLESS(11, AirsRockFujinShieldChest, ENTRANCE_INTO_THE_FOG_EAST, FLAG_AIRS_ROCK_FOG_CLEARED),
-    SCENE_EXIT_UNLESS(10, AirsRockFujinShieldChest, ENTRANCE_ABOVE_THE_FOG_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(11, AirsRockFujinShieldChest, ENTRANCE_ABOVE_THE_FOG_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(12, AirsRockFujinShieldChest, ENTRANCE_DOWN_INTO_THE_FOG_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(13, AirsRockFujinShieldChest, ENTRANCE_DOWN_INTO_THE_FOG_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(AIRS_ROCK_FUJIN_SHIELD_CHEST_TO_AIRS_ROCK_INSIDE_VIAL_CHEST, AirsRockInsideVialChest, AIRS_ROCK_INSIDE_VIAL_CHEST_FROM_AIRS_ROCK_FUJIN_SHIELD_CHEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_AIRS_ROCK_ENTRANCE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_CLIFF_WEST, AirsRockCliff, AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_CLIFF_EAST_A, AirsRockCliff, AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_EAST_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_ENTRANCE_TO_AIRS_ROCK_CLIFF_EAST_B, AirsRockCliff, AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_ENTRANCE_EAST_B, EXIT_FLAG_NONE),
+    SCENE_EXITS(AirsRockCliff),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_ENTRANCE_WEST, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_ENTRANCE_EAST_A, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_ENTRANCE_EAST_B, AirsRockEntrance, AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_B, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_INSIDE_HALL, AirsRockInsideHall, AIRS_ROCK_INSIDE_HALL_FROM_AIRS_ROCK_CLIFF, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(5, AirsRockCliff, ENTRANCE_UP_THE_CLIFF_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(6, AirsRockCliff, ENTRANCE_UP_THE_CLIFF_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(7, AirsRockCliff, ENTRANCE_DOWN_FROM_THE_CLIFF_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(8, AirsRockCliff, ENTRANCE_DOWN_FROM_THE_CLIFF_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_CLIFF_TO_AIRS_ROCK_SUMMIT_A, AirsRockSummit, AIRS_ROCK_SUMMIT_FROM_AIRS_ROCK_CLIFF, EXIT_FLAG_NONE),
+    SCENE_EXITS(AirsRockSummit),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_SUMMIT_TO_AIRS_ROCK_CLIFF, AirsRockCliff, AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_SUMMIT_B, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(2, AirsRockSummit, ENTRANCE_LOWER_PATH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(3, AirsRockSummit, ENTRANCE_UPPER_PATH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(4, AirsRockSummit, ENTRANCE_LEDGES_FROM_LOWER_PATH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(5, AirsRockSummit, ENTRANCE_LEDGES_FROM_UPPER_PATH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(6, AirsRockSummit, ENTRANCE_INTO_THE_FOG_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(7, AirsRockSummit, ENTRANCE_INTO_THE_FOG_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(8, AirsRockSummit, ENTRANCE_BELOW_THE_FOG_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(9, AirsRockSummit, ENTRANCE_BELOW_THE_FOG_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(10, AirsRockSummit, ENTRANCE_INTO_THE_FOG_WEST, FLAG_AIRS_ROCK_FOG_CLEARED),
+    SCENE_EXIT_UNLESS(11, AirsRockSummit, ENTRANCE_INTO_THE_FOG_EAST, FLAG_AIRS_ROCK_FOG_CLEARED),
+    SCENE_EXIT_UNLESS(10, AirsRockSummit, ENTRANCE_ABOVE_THE_FOG_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(11, AirsRockSummit, ENTRANCE_ABOVE_THE_FOG_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(12, AirsRockSummit, ENTRANCE_DOWN_INTO_THE_FOG_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(13, AirsRockSummit, ENTRANCE_DOWN_INTO_THE_FOG_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(AIRS_ROCK_SUMMIT_TO_AIRS_ROCK_INSIDE_ENTRANCE, AirsRockInsideEntrance, AIRS_ROCK_INSIDE_ENTRANCE_FROM_AIRS_ROCK_SUMMIT, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE AirsRockStormBrandChestPlacements[] = {
+ACTOR_PLACE AirsRockEntrancePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TWISTER_ROCK, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 328, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockWindStoneScript, 920, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockWindStoneScript, 104, 0, 760, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -2246,7 +2245,7 @@ ACTOR_PLACE AirsRockStormBrandChestPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockEntrancePlacements[] = {
+ACTOR_PLACE AirsRockCliffPlacements[] = {
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 2, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 3, 0, 0, FACING_WEST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
@@ -2265,7 +2264,7 @@ ACTOR_PLACE AirsRockEntrancePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockFujinShieldChestPlacements[] = {
+ACTOR_PLACE AirsRockSummitPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 536, 0, 904, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 712, 0, 904, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 872, FACING_NORTH, TALK_FACING_KEEP, 0),
@@ -2276,7 +2275,7 @@ ACTOR_PLACE AirsRockFujinShieldChestPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE AirsRockStormBrandChestCues[] = {
+CUE AirsRockEntranceCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXAMINE, 20, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockExamineWindStone)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST), ACTOR_TWISTER_ROCK_BY_THE_WALL, FLAG_AIRS_ROCK_WALL_CLEARED, SCRIPT_REF(scAirsRockStartWhirlwind)},
@@ -2300,7 +2299,7 @@ CUE AirsRockStormBrandChestCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockEntranceCues[] = {
+CUE AirsRockCliffCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 1, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockEnterTheRock)},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 9},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockLiftPillar)},
@@ -2320,7 +2319,7 @@ CUE AirsRockEntranceCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockFujinShieldChestCues[] = {
+CUE AirsRockSummitCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},

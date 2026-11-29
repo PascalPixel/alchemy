@@ -1056,7 +1056,7 @@ void          scGabombaStatueChamberWhereIsTheOrb(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-    syImportScriptSetExitRequest(GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_ARROWS_EAST);
+    syImportScriptSetExitRequest(GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_EYES_EAST);
 }
 
 extern Uint32 GabombaStatueChamberRejoinLeaderScript[];
@@ -1067,7 +1067,7 @@ extern Uint32 GabombaStatueChamberRejoinLeaderScript[];
 // following.
 //
 // It plays on arriving from the room of the arrow panels by
-// `GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_ARROWS_WEST`. Answering No to Jenna's question
+// `GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_EYES_WEST`. Answering No to Jenna's question
 // is counted by scGabombaStatueChamberCountAnswer.
 void          scGabombaStatueChamberAkafubuOffersToHelp(void)
 {
@@ -1229,7 +1229,7 @@ void scGabombaStatueChamberInitIdol(void)
             scGabombaStatueChamberWhereIsTheOrb();
             return;
         }
-        if (entrance == GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_ARROWS_WEST)
+        if (entrance == GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_EYES_WEST)
         {
             scGabombaStatueChamberAkafubuOffersToHelp();
             return;
@@ -1240,7 +1240,7 @@ void scGabombaStatueChamberInitIdol(void)
 
         if (routine->entrance == GABOMBA_STATUE_CHAMBER_IDOL_FROM_KIBOMBO_STATUE_GROUNDS)
         {
-            syGameFlagClear(FLAG_GABOMBA_RETREAT_TO_PINION);
+            syGameFlagClear(FLAG_GABOMBA_RETREAT_TO_ENTRANCE);
             syGameFlagSet(FLAG_GABOMBA_RETREAT_TO_IDOL);
         }
     }
@@ -1312,11 +1312,11 @@ void scGabombaStatueChamberInitWitchDoctor(void)
     if (MainRoutineStateWork.entrance
         == GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR_FROM_GABOMBA_CATACOMBS_TELEPORTERS)
     {
-        if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_PINION))
+        if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_ENTRANCE))
         {
-            MainRoutineStateWork.retreatScene = SCENE_GABOMBA_STATUE_PINION;
+            MainRoutineStateWork.retreatScene = SCENE_GABOMBA_STATUE_ENTRANCE;
             MainRoutineStateWork.retreatEntrance =
-                GABOMBA_STATUE_PINION_FROM_KIBOMBO_STATUE_GROUNDS;
+                GABOMBA_STATUE_ENTRANCE_FROM_KIBOMBO_STATUE_GROUNDS;
         }
         else if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_IDOL))
         {
@@ -1401,14 +1401,14 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 SCENE_REGION GabombaStatueChamberIdolExitRegions[] = {
     {464, 16, 144, 480, 32, 160, CONDITION_ALWAYS,
-     GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_ARROWS_EAST},
+     GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_EYES_EAST},
     {SCENE_TABLE_END},
 };
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(GabombaStatueChamberIdol),
-    SCENE_EXIT_UNLESS(GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_COGS, GabombaStatueCogs, GABOMBA_STATUE_COGS_FROM_GABOMBA_STATUE_CHAMBER_IDOL, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_ARROWS_EAST, GabombaStatueArrows, GABOMBA_STATUE_ARROWS_FROM_GABOMBA_STATUE_CHAMBER_IDOL_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_UPPER_COGS, GabombaStatueUpperCogs, GABOMBA_STATUE_UPPER_COGS_FROM_GABOMBA_STATUE_CHAMBER_IDOL, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_EYES_EAST, GabombaStatueEyes, GABOMBA_STATUE_EYES_FROM_GABOMBA_STATUE_CHAMBER_IDOL_EAST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GABOMBA_STATUE_CHAMBER_IDOL_TO_KIBOMBO_STATUE_GROUNDS, KibomboStatueGrounds, KIBOMBO_STATUE_GROUNDS_FROM_GABOMBA_STATUE_CHAMBER_IDOL, FLAG_KIBOMBO_AT_CEREMONY),
     SCENE_EXIT_UNLESS(GABOMBA_STATUE_CHAMBER_IDOL_TO_KIBOMBO_STATUE_GROUNDS, KibomboStatueGroundsCeremony, KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_CHAMBER_IDOL_SOUTH, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_CHAMBER_LIFT, GabombaStatueChamberLift, GABOMBA_STATUE_CHAMBER_LIFT_FROM_GABOMBA_STATUE_CHAMBER_IDOL, EXIT_FLAG_NONE),
@@ -1471,7 +1471,7 @@ ACTOR_PLACE GabombaStatueChamberPlacements[] = {
 
 CUE GabombaStatueChamberIdolCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_COGS, CONDITION_ALWAYS,
+     GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_UPPER_COGS, CONDITION_ALWAYS,
      SCRIPT_REF(scGabombaStatueChamberStepIntoFirstHole)},
     {CUE_EXIT,
      GABOMBA_STATUE_CHAMBER_IDOL_TO_KIBOMBO_STATUE_GROUNDS, CONDITION_ALWAYS,

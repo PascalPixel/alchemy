@@ -1,6 +1,6 @@
 // The Anemos Inner Sanctum, the hidden dungeon under Contigo, reached by Teleport from the circle
 // in the middle of the town.
-
+//
 // The party arrives in a room with four element symbols on its floor. Stepping onto each, Felix
 // lights a plate for every Djinni of its element the party has; with all eighteen of an element,
 // its torch over the north door lights, and with all four lit the door opens
@@ -11,7 +11,7 @@
 // pillars are moved onto their places with Move, and a switch holds a door open while something
 // stands on it; cracked floors give way under the party, and Sand lets Felix pass along stretches
 // of sand. The last room, with its six symbol blocks and the Dullahan, is
-// anemos_inner_sanctum_entrance.c.
+// anemos_inner_sanctum_dullahan.c.
 
 #include "field/field_mode.h"
 #include "field/script_inline.h"
@@ -121,37 +121,38 @@ typedef enum ANEMOS_INNER_SANCTUM_ELEVATOR_ACTOR_ID
     ACTOR_ELEVATOR_SECOND_PILLAR
 } ANEMOS_INNER_SANCTUM_ELEVATOR_ACTOR_ID;
 
-// The round switches' room.
-typedef enum ANEMOS_INNER_SANCTUM_SWITCHES_ACTOR_ID
+// The boulder room.
+typedef enum ANEMOS_INNER_SANCTUM_BOULDER_ACTOR_ID
 {
-    ACTOR_SWITCHES_FIRST_PILLAR = ACTOR_FIRST_PLACED,
-    ACTOR_SWITCHES_BOULDER, // SPRITE_ROUND_BOULDER
-    ACTOR_SWITCHES_SECOND_PILLAR,
-    ACTOR_SWITCHES_PILLAR_A,
-    ACTOR_SWITCHES_PILLAR_B,
-    ACTOR_SWITCHES_THIRD_PILLAR,
+    ACTOR_BOULDER_FIRST_PILLAR = ACTOR_FIRST_PLACED,
+    // SPRITE_ROUND_BOULDER
+    ACTOR_ROUND_BOULDER,
+    ACTOR_BOULDER_SECOND_PILLAR,
+    ACTOR_BOULDER_PILLAR_A,
+    ACTOR_BOULDER_PILLAR_B,
+    ACTOR_BOULDER_THIRD_PILLAR,
     // An unseen marker standing on the switch, 14 pixels down, as a platform: taken away as the
     // switch is pressed (scAnemosInnerSanctumPressSwitch), put back as the leader steps off it
     // (scAnemosInnerSanctumStepOffSwitch).
-    ACTOR_SWITCHES_SWITCH_MARKER
-} ANEMOS_INNER_SANCTUM_SWITCHES_ACTOR_ID;
+    ACTOR_BOULDER_SWITCH_MARKER
+} ANEMOS_INNER_SANCTUM_BOULDER_ACTOR_ID;
 
-// The Orihalcon chest's room.
-typedef enum ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_ACTOR_ID
+// The cracked floor room.
+typedef enum ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_ACTOR_ID
 {
-    ACTOR_ORIHALCON_CHEST_LIFT = ACTOR_FIRST_PLACED,
-    ACTOR_ORIHALCON_CHEST_FIRST_PILLAR,
-    ACTOR_ORIHALCON_CHEST_SECOND_PILLAR
-} ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_ACTOR_ID;
+    ACTOR_CRACKED_FLOOR_LIFT = ACTOR_FIRST_PLACED,
+    ACTOR_CRACKED_FLOOR_FIRST_PILLAR,
+    ACTOR_CRACKED_FLOOR_SECOND_PILLAR
+} ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_ACTOR_ID;
 
-// The guardian room's three mimic stones (SPRITE_MIMIC_STONE), one in each room off its north side:
-// entered from the south by entrance 1, 3 or 5, that room's stone mirrors the leader's steps
+// The mimic stones room's three mimic stones (SPRITE_MIMIC_STONE), one in each room off its north
+// side: entered from the south by entrance 1, 3 or 5, that room's stone mirrors the leader's steps
 // (scAnemosInnerSanctumMimicLeader) until it reaches its button or falls into a hole.
 #define ACTOR_MIMIC_STONE_A ACTOR_FIRST_PLACED
 #define ACTOR_MIMIC_STONE_B (ACTOR_FIRST_PLACED + 1)
 #define ACTOR_MIMIC_STONE_C (ACTOR_FIRST_PLACED + 2)
 
-// The guardian room's ways in from the south, one below each mimic stone.
+// The mimic stones room's ways in from the south, one below each mimic stone.
 enum
 {
     ENTRANCE_BY_MIMIC_STONE_A = 1,
@@ -165,16 +166,16 @@ enum
 #define FLAG_MIMIC_STONE_B_ON_BUTTON FLAG_AREA_TEMP_02
 #define FLAG_MIMIC_STONE_C_ON_BUTTON FLAG_AREA_TEMP_03
 
-// Set while the leader stands on one of the Dragon Skin room's element symbols, so that it lights
+// Set while the leader stands on one of the gate room's element symbols, so that it lights
 // its plates once a visit to it.
 #define FLAG_ON_SYMBOL               FLAG_SCENE_TEMP_00
-// Set while the switches room's switch is held down by the leader.
+// Set while the boulder room's switch is held down by the leader.
 #define FLAG_SWITCH_PRESSED          FLAG_SCENE_TEMP_00
-// Set while the guardian room's mimic stone follows the leader or rests on its button, so that
+// Set while the mimic stones room's mimic stone follows the leader or rests on its button, so that
 // stepping onto its floor starts it no more.
 #define FLAG_MIMIC_STONE_STARTED     FLAG_SCENE_TEMP_00
 
-// The step cues of the Dragon Skin room: its four element symbols, whose plates light for the Djinn
+// The step cues of the gate room: its four element symbols, whose plates light for the Djinn
 // of the element the party has (scAnemosInnerSanctumLightSymbol), the floor between them, and the
 // Teleport circle in its middle.
 typedef enum ANEMOS_INNER_SANCTUM_SYMBOL_CUE
@@ -200,13 +201,13 @@ enum
 // Set once all seven round switches are pressed: the room's lift floats, ready to carry the party.
 #define FLAG_LIFT_READY              FLAG_SCENE_TEMP_07
 
-// The ready lift's step cue, in the elevator and Orihalcon chest rooms.
+// The ready lift's step cue, in the elevator and cracked floor rooms.
 enum
 {
     CUE_LIFT = 11
 };
 
-// The switches room's step cues: the switch, and the metatile east of it that a leader stepping off
+// The boulder room's step cues: the switch, and the metatile east of it that a leader stepping off
 // it crosses.
 enum
 {
@@ -221,47 +222,47 @@ enum
 };
 
 // The sanctum's lasting flags: each pillar Moved onto its place, each element's torch lit, the
-// Dragon Skin room's north door opened by all four, and Charon's slate's words heard.
-#define FLAG_ANEMOS_ELEVATOR_FIRST_PILLAR_PLACED        0xa80
-#define FLAG_ANEMOS_ELEVATOR_SECOND_PILLAR_PLACED       0xa81
-#define FLAG_ANEMOS_SWITCHES_FIRST_PILLAR_PLACED        0xa82
-#define FLAG_ANEMOS_SWITCHES_SECOND_PILLAR_PLACED       0xa83
-#define FLAG_ANEMOS_SWITCHES_THIRD_PILLAR_PLACED        0xa84
-#define FLAG_ANEMOS_SWITCHES_PILLAR_B_PLACED            0xa85
-#define FLAG_ANEMOS_ORIHALCON_CHEST_FIRST_PILLAR_PLACED 0xa86
-#define FLAG_ANEMOS_VENUS_TORCH_LIT                     0xa87
-#define FLAG_ANEMOS_MERCURY_TORCH_LIT                   0xa88
-#define FLAG_ANEMOS_MARS_TORCH_LIT                      0xa89
-#define FLAG_ANEMOS_JUPITER_TORCH_LIT                   0xa8a
-#define FLAG_ANEMOS_NORTH_DOOR_OPEN                     0xa8b
-#define FLAG_ANEMOS_CHARON_SLATE_SPOKE                  0xa8c
+// gate room's north door opened by all four, and Charon's slate's words heard.
+#define FLAG_ANEMOS_ELEVATOR_FIRST_PILLAR_PLACED      0xa80
+#define FLAG_ANEMOS_ELEVATOR_SECOND_PILLAR_PLACED     0xa81
+#define FLAG_ANEMOS_BOULDER_FIRST_PILLAR_PLACED       0xa82
+#define FLAG_ANEMOS_BOULDER_SECOND_PILLAR_PLACED      0xa83
+#define FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED       0xa84
+#define FLAG_ANEMOS_BOULDER_PILLAR_B_PLACED           0xa85
+#define FLAG_ANEMOS_CRACKED_FLOOR_FIRST_PILLAR_PLACED 0xa86
+#define FLAG_ANEMOS_VENUS_TORCH_LIT                   0xa87
+#define FLAG_ANEMOS_MERCURY_TORCH_LIT                 0xa88
+#define FLAG_ANEMOS_MARS_TORCH_LIT                    0xa89
+#define FLAG_ANEMOS_JUPITER_TORCH_LIT                 0xa8a
+#define FLAG_ANEMOS_NORTH_DOOR_OPEN                   0xa8b
+#define FLAG_ANEMOS_CHARON_SLATE_SPOKE                0xa8c
 
-// The guardian room's lift (SPRITE_ARROW_PANEL), which brings the party up from the Orihalcon chest
-// room (scAnemosInnerSanctumArriveOnGuardianLift).
-#define ACTOR_GUARDIAN_LIFT                             (ACTOR_FIRST_PLACED + 3)
+// The mimic stones room's lift (SPRITE_ARROW_PANEL), which brings the party up from the cracked
+// floor room (scAnemosInnerSanctumArriveOnMimicStonesLift).
+#define ACTOR_MIMIC_STONES_LIFT                       (ACTOR_FIRST_PLACED + 3)
 
 // The first column of the middle layer's metatiles in these rooms' maps (their map_layer 128, 0):
-// the Dragon Skin room draws its plates, torches' light and pillar of light there.
-#define MIDDLE_LAYER_COLUMN                             (MAPGRID_SIZE / 2)
+// the gate room draws its plates, torches' light and pillar of light there.
+#define MIDDLE_LAYER_COLUMN                           (MAPGRID_SIZE / 2)
 // The first row of the overhead layer's metatiles in these rooms' maps (their map_layer 0, 128).
-#define OVERHEAD_LAYER_ROW                              (MAPGRID_SIZE / 2)
+#define OVERHEAD_LAYER_ROW                            (MAPGRID_SIZE / 2)
 // How far below a plate or the pillar of light its lit picture is kept, in metatiles.
-#define LIT_PICTURE_ROWS                                26
+#define LIT_PICTURE_ROWS                              26
 
-// The four torches over the Dragon Skin room's north door, on the wall's row z 152: each element's
+// The four torches over the gate room's north door, on the wall's row z 152: each element's
 // x and the height its flame burns at.
-#define VENUS_TORCH_X                                   520
-#define VENUS_TORCH_Y                                   48
-#define MERCURY_TORCH_X                                 552
-#define MERCURY_TORCH_Y                                 48
-#define MARS_TORCH_X                                    504
-#define MARS_TORCH_Y                                    40
-#define JUPITER_TORCH_X                                 568
-#define JUPITER_TORCH_Y                                 40
-#define TORCH_ROW_Z                                     152
+#define VENUS_TORCH_X                                 520
+#define VENUS_TORCH_Y                                 48
+#define MERCURY_TORCH_X                               552
+#define MERCURY_TORCH_Y                               48
+#define MARS_TORCH_X                                  504
+#define MARS_TORCH_Y                                  40
+#define JUPITER_TORCH_X                               568
+#define JUPITER_TORCH_Y                               40
+#define TORCH_ROW_Z                                   152
 
 // A spark ring's sixteenths of a turn; an orb starts at every second one.
-#define SPARK_RING_STEPS                                16
+#define SPARK_RING_STEPS                              16
 
 // The ways between the rooms each of these maps holds, named by the room a way leaves and the room
 // it leads to, each room by where it lies on its map; a way's exit and the entrance at its foot
@@ -289,46 +290,46 @@ typedef enum ANEMOS_INNER_SANCTUM_ELEVATOR_WAY
     ENTRANCE_UP_THE_LIFT
 } ANEMOS_INNER_SANCTUM_ELEVATOR_WAY;
 
-// The round switches' room's: its north, north-east, west, middle and south rooms, the north-east
+// The boulder room's: its north, north-east, west, middle and south rooms, the north-east
 // one with two ways down, west and east.
-typedef enum ANEMOS_INNER_SANCTUM_SWITCHES_WAY
+typedef enum ANEMOS_INNER_SANCTUM_BOULDER_WAY
 {
-    WAY_SWITCHES_NORTH_TO_MIDDLE          = 1,
-    WAY_SWITCHES_NORTHEAST_TO_MIDDLE_WEST = 3,
-    WAY_SWITCHES_NORTHEAST_TO_MIDDLE_EAST,
-    WAY_SWITCHES_WEST_TO_MIDDLE,
-    WAY_SWITCHES_MIDDLE_TO_WEST = 10,
-    WAY_SWITCHES_MIDDLE_TO_SOUTH,
-    WAY_SWITCHES_MIDDLE_TO_NORTH = 13,
-    WAY_SWITCHES_MIDDLE_TO_NORTHEAST_WEST,
-    WAY_SWITCHES_MIDDLE_TO_NORTHEAST_EAST,
-    WAY_SWITCHES_SOUTH_TO_MIDDLE = 17
-} ANEMOS_INNER_SANCTUM_SWITCHES_WAY;
+    WAY_BOULDER_NORTH_TO_MIDDLE          = 1,
+    WAY_BOULDER_NORTHEAST_TO_MIDDLE_WEST = 3,
+    WAY_BOULDER_NORTHEAST_TO_MIDDLE_EAST,
+    WAY_BOULDER_WEST_TO_MIDDLE,
+    WAY_BOULDER_MIDDLE_TO_WEST = 10,
+    WAY_BOULDER_MIDDLE_TO_SOUTH,
+    WAY_BOULDER_MIDDLE_TO_NORTH = 13,
+    WAY_BOULDER_MIDDLE_TO_NORTHEAST_WEST,
+    WAY_BOULDER_MIDDLE_TO_NORTHEAST_EAST,
+    WAY_BOULDER_SOUTH_TO_MIDDLE = 17
+} ANEMOS_INNER_SANCTUM_BOULDER_WAY;
 
-// The Orihalcon chest room's: its north-east and south-east rooms, and the second cracked floor's
+// The cracked floor room's: its north-east and south-east rooms, and the second cracked floor's
 // room west of them.
-typedef enum ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_WAY
+typedef enum ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_WAY
 {
-    WAY_ORIHALCON_CHEST_NORTHEAST_TO_SOUTHEAST = 3,
-    WAY_ORIHALCON_CHEST_CRACKED_FLOOR_TO_SOUTHEAST,
-    WAY_ORIHALCON_CHEST_SOUTHEAST_TO_CRACKED_FLOOR = 8,
-    WAY_ORIHALCON_CHEST_SOUTHEAST_TO_NORTHEAST
-} ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_WAY;
+    WAY_CRACKED_FLOOR_NORTHEAST_TO_SOUTHEAST = 3,
+    WAY_CRACKED_FLOOR_WEST_TO_SOUTHEAST,
+    WAY_CRACKED_FLOOR_SOUTHEAST_TO_WEST = 8,
+    WAY_CRACKED_FLOOR_SOUTHEAST_TO_NORTHEAST
+} ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_WAY;
 
-// The guardian room's: its south and south-east rooms.
-typedef enum ANEMOS_INNER_SANCTUM_GUARDIAN_WAY
+// The mimic stones room's: its south and south-east rooms.
+typedef enum ANEMOS_INNER_SANCTUM_MIMIC_STONES_WAY
 {
-    WAY_GUARDIAN_SOUTH_TO_SOUTHEAST = 8,
-    WAY_GUARDIAN_SOUTHEAST_TO_SOUTH = 11
-} ANEMOS_INNER_SANCTUM_GUARDIAN_WAY;
+    WAY_MIMIC_STONES_SOUTH_TO_SOUTHEAST = 8,
+    WAY_MIMIC_STONES_SOUTHEAST_TO_SOUTH = 11
+} ANEMOS_INNER_SANCTUM_MIMIC_STONES_WAY;
 
 // Set when the elevator room's lift has carried the party up; it stays above.
-#define FLAG_ELEVATOR_LIFT_RISEN FLAG_AREA_TEMP_00
-// Set when the Orihalcon chest room's lift has carried the party up to the guardian room; it stays
-// there, and the round switches below stay pressed.
-#define FLAG_GUARDIAN_LIFT_RISEN FLAG_AREA_TEMP_04
+#define FLAG_ELEVATOR_LIFT_RISEN     FLAG_AREA_TEMP_00
+// Set when the cracked floor room's lift has carried the party up to the mimic stones room; it
+// stays there, and the round switches below stay pressed.
+#define FLAG_MIMIC_STONES_LIFT_RISEN FLAG_AREA_TEMP_04
 
-// The Orihalcon chest room's two cracked floors: a metatile's step cue is its floor's when whole,
+// The cracked floor room's two cracked floors: a metatile's step cue is its floor's when whole,
 // the next when cracked.
 enum
 {
@@ -336,7 +337,7 @@ enum
     CUE_SECOND_CRACKED_FLOOR = CUE_FIRST_CRACKED_FLOOR + 2
 };
 
-// The Orihalcon chest room's ways down through its cracked floors, each an exit and the entrance
+// The cracked floor room's ways down through its cracked floors, each an exit and the entrance
 // below of one number.
 enum
 {
@@ -348,9 +349,9 @@ enum
 // and never goes south of it.
 #define MIMIC_STONE_LINE_Z 248
 
-// The guardian room's step cues by the mimic stones: the floor where the leader's steps start one
-// following, and the metatile behaviors a following stone stops on, a hole it falls into and the
-// button that opens its door.
+// The mimic stones room's step cues by the mimic stones: the floor where the leader's steps start
+// one following, and the metatile behaviors a following stone stops on, a hole it falls into and
+// the button that opens its door.
 typedef enum ANEMOS_INNER_SANCTUM_MIMIC_STONE_CUE
 {
     CUE_MIMIC_STONE_START = 50,
@@ -566,24 +567,24 @@ const Uint32 *scGetExits(void)
 }
 
 extern ACTOR_PLACE AnemosInnerSanctumPlacements[];
-extern ACTOR_PLACE AnemosInnerSanctumDragonSkinChestPlacements[];
+extern ACTOR_PLACE AnemosInnerSanctumGatePlacements[];
 extern ACTOR_PLACE AnemosInnerSanctumElevatorPlacements[];
-extern ACTOR_PLACE AnemosInnerSanctumSwitchesPlacements[];
-extern ACTOR_PLACE AnemosInnerSanctumOrihalconChestPlacements[];
-extern ACTOR_PLACE AnemosInnerSanctumGuardianPlacements[];
+extern ACTOR_PLACE AnemosInnerSanctumBoulderPlacements[];
+extern ACTOR_PLACE AnemosInnerSanctumCrackedFloorPlacements[];
+extern ACTOR_PLACE AnemosInnerSanctumMimicStonesPlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST)
-        return AnemosInnerSanctumDragonSkinChestPlacements;
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_GATE)
+        return AnemosInnerSanctumGatePlacements;
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ELEVATOR)
         return AnemosInnerSanctumElevatorPlacements;
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_SWITCHES)
-        return AnemosInnerSanctumSwitchesPlacements;
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST)
-        return AnemosInnerSanctumOrihalconChestPlacements;
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_GUARDIAN)
-        return AnemosInnerSanctumGuardianPlacements;
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_BOULDER)
+        return AnemosInnerSanctumBoulderPlacements;
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
+        return AnemosInnerSanctumCrackedFloorPlacements;
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_MIMIC_STONES)
+        return AnemosInnerSanctumMimicStonesPlacements;
     return AnemosInnerSanctumPlacements;
 }
 
@@ -675,7 +676,7 @@ extern Uint32 AnemosInnerSanctumDjinniRisesScript[];
 extern Sint32 AnemosInnerSanctumDjinniSinksScript[];
 extern Sint32 AnemosInnerSanctumPlateOffsets[][2];
 
-// Stepping onto an element's symbol in the Dragon Skin room: the leader raises his arms in a pillar
+// Stepping onto an element's symbol in the gate room: the leader raises his arms in a pillar
 // of light and a Djinni of the element rises over him, and each of the element's Djinn the party
 // has found sends a spark to its own plate. Short of all eighteen, the plates and the light go out
 // again; with all eighteen, the element's torch over the north door is lit, and with all four lit
@@ -942,11 +943,11 @@ void scAnemosInnerSanctumStepOffSymbol(void)
 }
 
 extern Sint16 AnemosInnerSanctumElevatorBlocks[];
-extern Sint16 AnemosInnerSanctumSwitchesBlocks[];
-extern Sint16 AnemosInnerSanctumOrihalconChestBlocks[];
+extern Sint16 AnemosInnerSanctumBoulderBlocks[];
+extern Sint16 AnemosInnerSanctumCrackedFloorBlocks[];
 
-// Nothing visible of its own happens as Felix starts to move a pillar with Move; in the switches'
-// and the Orihalcon chest's rooms, the game closes the stretch of sand by the pillar's place while
+// Nothing visible of its own happens as Felix starts to move a pillar with Move; in the boulder
+// and cracked floor rooms, the game closes the stretch of sand by the pillar's place while
 // it is moving, so that a mound of sand cannot pass under it, and opens a metatile or two beside
 // it.
 void          scAnemosInnerSanctumStartMovingBlock(void)
@@ -957,17 +958,17 @@ void          scAnemosInnerSanctumStartMovingBlock(void)
     }
     else
     {
-        if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_SWITCHES)
+        if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_BOULDER)
         {
-            fdActorLiftTargetBlock((Sint32)AnemosInnerSanctumSwitchesBlocks);
+            fdActorLiftTargetBlock((Sint32)AnemosInnerSanctumBoulderBlocks);
             fdSetMetatileBehaviorAt(
                 MAPGRID_LAYER_OVERHEAD, toFIXED(72), toFIXED(440), METATILE_BEHAVIOR_WALL);
         }
         else
         {
-            if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST)
+            if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
             {
-                fdActorLiftTargetBlock((Sint32)AnemosInnerSanctumOrihalconChestBlocks);
+                fdActorLiftTargetBlock((Sint32)AnemosInnerSanctumCrackedFloorBlocks);
                 fdSetMetatileBehaviorAt(
                     MAPGRID_LAYER_OVERHEAD, toFIXED(280), toFIXED(344), METATILE_BEHAVIOR_WALL);
                 fdSetMetatileBehaviorAt(
@@ -986,11 +987,11 @@ void          scAnemosInnerSanctumStartMovingBlock(void)
 }
 
 // Once Felix has moved a pillar with Move: a pillar left in the place it belongs stays there on
-// later visits, as a shortcut. In the switches' room, the pillar moved onto the switch presses it
+// later visits, as a shortcut. In the boulder room, the pillar moved onto the switch presses it
 // with a click, and the door west of it opens with a thump, for good.
 //
 // The stretches of sand scAnemosInnerSanctumStartMovingBlock closed are opened again. Each place is
-// checked in half metatiles. In the switches' room whichever pillar is set down on pillar B's place
+// checked in half metatiles. In the boulder room whichever pillar is set down on pillar B's place
 // counts as pillar B, the game trading the two actors' places while the third pillar is not on its
 // own.
 void scAnemosInnerSanctumFinishMovingBlock(void)
@@ -1004,7 +1005,7 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
     fdActorPlaceMovedBlock();
     x = FIELD_HALF_METATILE(block->x.fixed);
     z = FIELD_HALF_METATILE(block->z.fixed);
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_SWITCHES)
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_BOULDER)
     {
         fdSetMetatileBehaviorAt(
             MAPGRID_LAYER_OVERHEAD, toFIXED(72), toFIXED(440), METATILE_BEHAVIOR_SAND);
@@ -1012,7 +1013,7 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
             fdSetMetatileBehaviorAt(
                 MAPGRID_LAYER_OVERHEAD, toFIXED(72), toFIXED(424), METATILE_BEHAVIOR_SAND);
     }
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST)
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
     {
         fdSetMetatileBehaviorAt(
             MAPGRID_LAYER_OVERHEAD, toFIXED(280), toFIXED(344), METATILE_BEHAVIOR_NORMAL);
@@ -1033,14 +1034,14 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
         if (x == 55 && z == 95)
             syGameFlagSet(FLAG_ANEMOS_ELEVATOR_SECOND_PILLAR_PLACED);
     }
-    else if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_SWITCHES)
+    else if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_BOULDER)
     {
         if (x == 7 && z == 53)
-            syGameFlagSet(FLAG_ANEMOS_SWITCHES_FIRST_PILLAR_PLACED);
+            syGameFlagSet(FLAG_ANEMOS_BOULDER_FIRST_PILLAR_PLACED);
         if (x == 67 && z == 45)
         {
             fdMapGridCopyMetatilesTo(50, 22, 33, 22, 1, 1);
-            fdActorSetPos(ACTOR_SWITCHES_SWITCH_MARKER, 0, 0);
+            fdActorSetPos(ACTOR_BOULDER_SWITCH_MARKER, 0, 0);
             fdScriptPlaySound(SE_BUTTON_PRESS);
             scFieldScriptWait(30);
             fdScriptPlaySound(SE_THUMP);
@@ -1049,27 +1050,26 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
             fdMapGridCopyMetatilesTo(51, 20, 31, 20, 1, 2);
             scFieldScriptWait(5);
             fdMapGridSetMetatileHeight(toFIXED(496), toFIXED(336), 0, 0);
-            syGameFlagSet(FLAG_ANEMOS_SWITCHES_SECOND_PILLAR_PLACED);
+            syGameFlagSet(FLAG_ANEMOS_BOULDER_SECOND_PILLAR_PLACED);
         }
         if (x == 93 && z == 57)
-            syGameFlagSet(FLAG_ANEMOS_SWITCHES_THIRD_PILLAR_PLACED);
+            syGameFlagSet(FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED);
         if (x == 91 && z == 59)
         {
-            if (!fdScriptGetFlag(FLAG_ANEMOS_SWITCHES_THIRD_PILLAR_PLACED))
+            if (!fdScriptGetFlag(FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED))
             {
-                Sint32 fromX = toFIXED(FIXEDtoINT(fdActorGet(ACTOR_SWITCHES_PILLAR_B)->x.fixed));
+                Sint32 fromX = toFIXED(FIXEDtoINT(fdActorGet(ACTOR_BOULDER_PILLAR_B)->x.fixed));
 
-                fdActorSetPosFX(ACTOR_SWITCHES_THIRD_PILLAR,
+                fdActorSetPosFX(ACTOR_BOULDER_THIRD_PILLAR,
                                 fromX,
-                                toFIXED(FIXEDtoINT(fdActorGet(ACTOR_SWITCHES_PILLAR_B)->z.fixed)));
-                fdActorSetPos(ACTOR_SWITCHES_PILLAR_B, 728, 472);
+                                toFIXED(FIXEDtoINT(fdActorGet(ACTOR_BOULDER_PILLAR_B)->z.fixed)));
+                fdActorSetPos(ACTOR_BOULDER_PILLAR_B, 728, 472);
             }
-            syGameFlagSet(FLAG_ANEMOS_SWITCHES_PILLAR_B_PLACED);
+            syGameFlagSet(FLAG_ANEMOS_BOULDER_PILLAR_B_PLACED);
         }
     }
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST && x == 33
-        && z == 45)
-        syGameFlagSet(FLAG_ANEMOS_ORIHALCON_CHEST_FIRST_PILLAR_PLACED);
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR && x == 33 && z == 45)
+        syGameFlagSet(FLAG_ANEMOS_CRACKED_FLOOR_FIRST_PILLAR_PLACED);
     fdScriptEnd();
 }
 
@@ -1087,7 +1087,7 @@ void          scAnemosInnerSanctumPressRoundSwitch(void)
     Sint32       i;
     Sint32       id;
 
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST)
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
         fdMapGridCopyMetatilesTo(17,
                                  71,
                                  FIELD_METATILE(leader->x.fixed),
@@ -1126,8 +1126,8 @@ void          scAnemosInnerSanctumPressRoundSwitch(void)
         scFieldScriptWait(10);
         fdCameraSetSpeed(0.8);
         id = ACTOR_ELEVATOR_LIFT;
-        if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST)
-            id = ACTOR_ORIHALCON_CHEST_LIFT;
+        if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
+            id = ACTOR_CRACKED_FLOOR_LIFT;
         fdCameraMoveToActorById(id, 1);
         fdCameraWaitForArrival();
         scFieldScriptWait(10);
@@ -1149,11 +1149,11 @@ void scAnemosInnerSanctumRideLiftUp(void)
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST)
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
     {
-        lift = fdActorGet(ACTOR_ORIHALCON_CHEST_LIFT);
+        lift = fdActorGet(ACTOR_CRACKED_FLOOR_LIFT);
         scFieldScriptSetExitRequest(
-            ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_SOUTHWEST);
+            ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST);
     }
     else
     {
@@ -1218,7 +1218,7 @@ void scAnemosInnerSanctumPressSwitch(void)
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 536, 360);
     scFieldScriptWait(8);
     fdMapGridCopyMetatilesTo(50, 22, 33, 22, 1, 1);
-    fdActorSetPos(ACTOR_SWITCHES_SWITCH_MARKER, 0, 0);
+    fdActorSetPos(ACTOR_BOULDER_SWITCH_MARKER, 0, 0);
     fdScriptPlaySound(SE_BUTTON_PRESS);
     scFieldScriptWait(30);
     fdScriptPlaySound(SE_THUMP);
@@ -1236,7 +1236,7 @@ void scAnemosInnerSanctumStepOffSwitch(void)
 {
     ACTOR *platform;
 
-    platform = fdActorGet(ACTOR_SWITCHES_SWITCH_MARKER);
+    platform = fdActorGet(ACTOR_BOULDER_SWITCH_MARKER);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     platform->x.fixed      = toFIXED(536);
@@ -1480,24 +1480,24 @@ void scAnemosInnerSanctumApproachCharonSlate(void)
 }
 
 extern CUE AnemosInnerSanctumCues[];
-extern CUE AnemosInnerSanctumDragonSkinChestCues[];
+extern CUE AnemosInnerSanctumGateCues[];
 extern CUE AnemosInnerSanctumElevatorCues[];
-extern CUE AnemosInnerSanctumSwitchesCues[];
-extern CUE AnemosInnerSanctumOrihalconChestCues[];
-extern CUE AnemosInnerSanctumGuardianCues[];
+extern CUE AnemosInnerSanctumBoulderCues[];
+extern CUE AnemosInnerSanctumCrackedFloorCues[];
+extern CUE AnemosInnerSanctumMimicStonesCues[];
 
 const CUE *scGetCues(void)
 {
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST)
-        return AnemosInnerSanctumDragonSkinChestCues;
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_GATE)
+        return AnemosInnerSanctumGateCues;
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ELEVATOR)
         return AnemosInnerSanctumElevatorCues;
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_SWITCHES)
-        return AnemosInnerSanctumSwitchesCues;
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST)
-        return AnemosInnerSanctumOrihalconChestCues;
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_GUARDIAN)
-        return AnemosInnerSanctumGuardianCues;
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_BOULDER)
+        return AnemosInnerSanctumBoulderCues;
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
+        return AnemosInnerSanctumCrackedFloorCues;
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_MIMIC_STONES)
+        return AnemosInnerSanctumMimicStonesCues;
     return AnemosInnerSanctumCues;
 }
 
@@ -1508,7 +1508,7 @@ void scAnemosInnerSanctumTeleportOut(void)
     scTeleportStartShimmer();
     fdTeleportPlaySparks();
     MainRoutineStateWork.teleportState = TELEPORT_ARRIVING;
-    fdScriptSetDestination(SCENE_CONTIGO, CONTIGO_FROM_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST);
+    fdScriptSetDestination(SCENE_CONTIGO, CONTIGO_FROM_ANEMOS_INNER_SANCTUM_GATE);
     scFieldScriptWait(40);
     scTeleportStopShimmer();
 }
@@ -1539,7 +1539,7 @@ UNUSED void scAnemosInnerSanctumEnterTheRoom(void)
             actor->motionFlags = 0;
     }
     fdScriptPlaySound(SE_DOOR_OPEN);
-    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST)
+    if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_GATE)
     {
         fdMapGridAnimateMetatiles(AnemosInnerSanctumNorthDoorFrames, 33, 7);
     }
@@ -1583,10 +1583,10 @@ void scAnemosInnerSanctumArriveOnElevatorLift(void)
     fdScriptEnd();
 }
 
-// As scAnemosInnerSanctumArriveOnElevatorLift, on the guardian room's lift.
-void scAnemosInnerSanctumArriveOnGuardianLift(void)
+// As scAnemosInnerSanctumArriveOnElevatorLift, on the mimic stones room's lift.
+void scAnemosInnerSanctumArriveOnMimicStonesLift(void)
 {
-    ACTOR *lift = fdActorGet(ACTOR_GUARDIAN_LIFT);
+    ACTOR *lift = fdActorGet(ACTOR_MIMIC_STONES_LIFT);
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1598,7 +1598,7 @@ void scAnemosInnerSanctumArriveOnGuardianLift(void)
     lift->speedLimit   = toFIXED(1);
     scFieldActorSetMoveTargetFX(lift, lift->x.fixed, lift->y.fixed + toFIXED(48), lift->z.fixed);
     scFieldActorWaitForMove(lift);
-    fdScriptSetFlag(FLAG_GUARDIAN_LIFT_RISEN);
+    fdScriptSetFlag(FLAG_MIMIC_STONES_LIFT_RISEN);
     fdScriptEnd();
 }
 
@@ -1609,7 +1609,7 @@ extern Uint16 TeleportCircleColors[];
 extern Uint16 TeleportCircleShimmerColors[];
 extern Uint16 TeleportCircleShimmerSlots[];
 
-// Sets up the room the party comes into: the Dragon Skin room's lit torches and opened north door;
+// Sets up the room the party comes into: the gate room's lit torches and opened north door;
 // the pillars left in their places; the lifts, below or above as they last carried the party, and
 // the round switches already pressed; the cracked floors; and the mimic stones resting on their
 // buttons, their doors open.
@@ -1621,7 +1621,7 @@ Sint32        scInit(void)
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     scene = MainRoutineStateWork.next;
-    if (scene == SCENE_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST)
+    if (scene == SCENE_ANEMOS_INNER_SANCTUM_GATE)
     {
         scPaletteSetColorsFade((Sint32)TeleportCirclePaletteSlots,
                                (Sint32)TeleportCircleColors,
@@ -1701,9 +1701,9 @@ Sint32        scInit(void)
                 ACTOR_PRIORITY_IGNORES_RISES;
         }
     }
-    else if (scene == SCENE_ANEMOS_INNER_SANCTUM_SWITCHES)
+    else if (scene == SCENE_ANEMOS_INNER_SANCTUM_BOULDER)
     {
-        ACTOR *marker          = fdActorGet(ACTOR_SWITCHES_SWITCH_MARKER);
+        ACTOR *marker          = fdActorGet(ACTOR_BOULDER_SWITCH_MARKER);
 
         marker->motionFlags    = ACTOR_FALLS;
         marker->groundHeight   = -toFIXED(14);
@@ -1711,49 +1711,49 @@ Sint32        scInit(void)
         marker->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
         fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
             ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-        fdActorGet(ACTOR_SWITCHES_BOULDER)->sceneCount = 1;
-        if (fdScriptGetFlag(FLAG_ANEMOS_SWITCHES_FIRST_PILLAR_PLACED))
-            fdActorSetPos(ACTOR_SWITCHES_FIRST_PILLAR, 56, 424);
-        if (fdScriptGetFlag(FLAG_ANEMOS_SWITCHES_SECOND_PILLAR_PLACED))
+        fdActorGet(ACTOR_ROUND_BOULDER)->sceneCount = 1;
+        if (fdScriptGetFlag(FLAG_ANEMOS_BOULDER_FIRST_PILLAR_PLACED))
+            fdActorSetPos(ACTOR_BOULDER_FIRST_PILLAR, 56, 424);
+        if (fdScriptGetFlag(FLAG_ANEMOS_BOULDER_SECOND_PILLAR_PLACED))
         {
-            fdActorSetPos(ACTOR_SWITCHES_SECOND_PILLAR, 536, 360);
+            fdActorSetPos(ACTOR_BOULDER_SECOND_PILLAR, 536, 360);
             fdMapGridCopyMetatilesTo(51, 20, 31, 20, 1, 2);
             fdMapGridSetMetatileHeight(toFIXED(496), toFIXED(336), 0, 0);
         }
-        if (fdScriptGetFlag(FLAG_ANEMOS_SWITCHES_THIRD_PILLAR_PLACED))
-            fdActorSetPos(ACTOR_SWITCHES_THIRD_PILLAR, 744, 456);
-        if (fdScriptGetFlag(FLAG_ANEMOS_SWITCHES_PILLAR_B_PLACED))
+        if (fdScriptGetFlag(FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED))
+            fdActorSetPos(ACTOR_BOULDER_THIRD_PILLAR, 744, 456);
+        if (fdScriptGetFlag(FLAG_ANEMOS_BOULDER_PILLAR_B_PLACED))
         {
             if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
-                && !fdScriptGetFlag(FLAG_ANEMOS_SWITCHES_THIRD_PILLAR_PLACED))
-                fdActorSetPosFX(ACTOR_SWITCHES_THIRD_PILLAR,
-                                toFIXED(fdActorGet(ACTOR_SWITCHES_PILLAR_B)->x.part[0].integer),
-                                toFIXED(fdActorGet(ACTOR_SWITCHES_PILLAR_B)->z.part[0].integer));
-            fdActorSetPos(ACTOR_SWITCHES_PILLAR_B, 728, 472);
+                && !fdScriptGetFlag(FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED))
+                fdActorSetPosFX(ACTOR_BOULDER_THIRD_PILLAR,
+                                toFIXED(fdActorGet(ACTOR_BOULDER_PILLAR_B)->x.part[0].integer),
+                                toFIXED(fdActorGet(ACTOR_BOULDER_PILLAR_B)->z.part[0].integer));
+            fdActorSetPos(ACTOR_BOULDER_PILLAR_B, 728, 472);
         }
-        Call1((void (*)())fdActorPlaceBlocks, (Sint32)AnemosInnerSanctumSwitchesBlocks);
+        Call1((void (*)())fdActorPlaceBlocks, (Sint32)AnemosInnerSanctumBoulderBlocks);
     }
-    else if (scene == SCENE_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST)
+    else if (scene == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
     {
-        if (fdScriptGetFlag(FLAG_ANEMOS_ORIHALCON_CHEST_FIRST_PILLAR_PLACED))
-            fdActorSetPos(ACTOR_ORIHALCON_CHEST_FIRST_PILLAR, 264, 360);
-        Call1((void (*)())fdActorPlaceBlocks, (Sint32)AnemosInnerSanctumOrihalconChestBlocks);
+        if (fdScriptGetFlag(FLAG_ANEMOS_CRACKED_FLOOR_FIRST_PILLAR_PLACED))
+            fdActorSetPos(ACTOR_CRACKED_FLOOR_FIRST_PILLAR, 264, 360);
+        Call1((void (*)())fdActorPlaceBlocks, (Sint32)AnemosInnerSanctumCrackedFloorBlocks);
         entrance = MainRoutineStateWork.entrance;
         if (entrance
-            == ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_FROM_ANEMOS_INNER_SANCTUM_SWITCHES_NORTHWEST)
+            == ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST)
         {
             scCrackedTileFind(
                 CUE_FIRST_CRACKED_FLOOR, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 18, 68);
-            if (fdScriptGetFlag(FLAG_GUARDIAN_LIFT_RISEN) == 0)
+            if (fdScriptGetFlag(FLAG_MIMIC_STONES_LIFT_RISEN) == 0)
             {
                 fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                     ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-                fdActorGet(ACTOR_ORIHALCON_CHEST_LIFT)->motionFlags    = 0;
-                fdActorGet(ACTOR_ORIHALCON_CHEST_LIFT)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
+                fdActorGet(ACTOR_CRACKED_FLOOR_LIFT)->motionFlags    = 0;
+                fdActorGet(ACTOR_CRACKED_FLOOR_LIFT)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
             }
             else
             {
-                fdActorSetPos(ACTOR_ORIHALCON_CHEST_LIFT, 0, 0);
+                fdActorSetPos(ACTOR_CRACKED_FLOOR_LIFT, 0, 0);
                 fdScriptSetFlag(FLAG_ROUND_SWITCH_PRESSED(0));
                 fdScriptSetFlag(FLAG_ROUND_SWITCH_PRESSED(1));
                 fdScriptSetFlag(FLAG_ROUND_SWITCH_PRESSED(2));
@@ -1763,7 +1763,7 @@ Sint32        scInit(void)
                 fdScriptSetFlag(FLAG_ROUND_SWITCH_PRESSED(6));
             }
             if (fdScriptGetFlag(FLAG_LIFT_READY))
-                fdActorGet(ACTOR_ORIHALCON_CHEST_LIFT)->motionFlags = ACTOR_FLOATS;
+                fdActorGet(ACTOR_CRACKED_FLOOR_LIFT)->motionFlags = ACTOR_FLOATS;
             if (fdScriptGetFlag(FLAG_ROUND_SWITCH_PRESSED(0)))
                 fdMapGridCopyMetatilesTo(17, 71, 8, 69, 1, 1);
             if (fdScriptGetFlag(FLAG_ROUND_SWITCH_PRESSED(5)))
@@ -1796,39 +1796,38 @@ Sint32        scInit(void)
                     -36,
                     SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
         }
-        else if (MainRoutineStateWork.entrance >= WAY_ORIHALCON_CHEST_CRACKED_FLOOR_TO_SOUTHEAST
-                 && MainRoutineStateWork.entrance
-                        <= WAY_ORIHALCON_CHEST_CRACKED_FLOOR_TO_SOUTHEAST + 1)
+        else if (MainRoutineStateWork.entrance >= WAY_CRACKED_FLOOR_WEST_TO_SOUTHEAST
+                 && MainRoutineStateWork.entrance <= WAY_CRACKED_FLOOR_WEST_TO_SOUTHEAST + 1)
         {
             scCrackedTileFind(
                 CUE_SECOND_CRACKED_FLOOR, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 18, 68);
         }
     }
-    else if (scene == SCENE_ANEMOS_INNER_SANCTUM_GUARDIAN)
+    else if (scene == SCENE_ANEMOS_INNER_SANCTUM_MIMIC_STONES)
     {
         MAP_STATE *map = RamHeapSlots->mapGrid;
 
         switch (MainRoutineStateWork.entrance)
         {
-            case ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_SWITCHES_SOUTHWEST:
-                if (fdScriptGetFlag(FLAG_GUARDIAN_LIFT_RISEN) == 0)
-                    fdActorSetPos(ACTOR_GUARDIAN_LIFT, 0, 0);
-            case ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_SOUTHWEST:
+            case ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHWEST:
+                if (fdScriptGetFlag(FLAG_MIMIC_STONES_LIFT_RISEN) == 0)
+                    fdActorSetPos(ACTOR_MIMIC_STONES_LIFT, 0, 0);
+            case ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHWEST:
                 fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                     ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-                fdActorSetAnimation(ACTOR_GUARDIAN_LIFT, ARROW_PANEL_ANIMATION_UP);
-                fdActorGet(ACTOR_GUARDIAN_LIFT)->motionFlags    = 0;
-                fdActorGet(ACTOR_GUARDIAN_LIFT)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-                fdActorSetAnimation(ACTOR_GUARDIAN_LIFT, ARROW_PANEL_ANIMATION_UP);
-                if (fdScriptGetFlag(FLAG_GUARDIAN_LIFT_RISEN) == 0
+                fdActorSetAnimation(ACTOR_MIMIC_STONES_LIFT, ARROW_PANEL_ANIMATION_UP);
+                fdActorGet(ACTOR_MIMIC_STONES_LIFT)->motionFlags    = 0;
+                fdActorGet(ACTOR_MIMIC_STONES_LIFT)->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
+                fdActorSetAnimation(ACTOR_MIMIC_STONES_LIFT, ARROW_PANEL_ANIMATION_UP);
+                if (fdScriptGetFlag(FLAG_MIMIC_STONES_LIFT_RISEN) == 0
                     && MainRoutineStateWork.entrance
-                           == ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_SOUTHWEST)
-                    scAnemosInnerSanctumArriveOnGuardianLift();
+                           == ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHWEST)
+                    scAnemosInnerSanctumArriveOnMimicStonesLift();
                 else
-                    fdActorGet(ACTOR_GUARDIAN_LIFT)->y.fixed = -toFIXED(16);
+                    fdActorGet(ACTOR_MIMIC_STONES_LIFT)->y.fixed = -toFIXED(16);
                 break;
             case ENTRANCE_BY_MIMIC_STONE_A:
-            case ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST:
+            case ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST:
                 if (fdScriptGetFlag(FLAG_MIMIC_STONE_A_ON_BUTTON))
                 {
                     fdActorSetPos(ACTOR_MIMIC_STONE_A, 120, 120);
@@ -1841,7 +1840,7 @@ Sint32        scInit(void)
                 }
                 break;
             case ENTRANCE_BY_MIMIC_STONE_B:
-            case ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_SWITCHES_NORTHEAST:
+            case ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTHEAST:
                 if (fdScriptGetFlag(FLAG_MIMIC_STONE_B_ON_BUTTON))
                 {
                     fdActorSetPos(ACTOR_MIMIC_STONE_B, 552, 120);
@@ -1854,7 +1853,7 @@ Sint32        scInit(void)
                 }
                 break;
             case ENTRANCE_BY_MIMIC_STONE_C:
-            case ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_NORTHEAST:
+            case ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHEAST:
                 if (fdScriptGetFlag(FLAG_MIMIC_STONE_C_ON_BUTTON))
                 {
                     fdActorSetPos(ACTOR_MIMIC_STONE_C, 792, 120);
@@ -2001,8 +2000,8 @@ void          scFieldEffectSpawnLocal(Sint32                x,
 #undef DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF
 #undef METATILE_PUSH_SLOT_ENTRY
 
-// The leader lands from the cracked floor above in a ring of dust, as Mars Lighthouse's lands from
-// its cracks (MarsLighthouseEntranceLandFromCrack).
+// The leader lands from the cracked floor above in a ring of dust, as in
+// shared/cracked_tile_drop_in.c.
 void scCrackedTileDropIn(void)
 {
     ACTOR         *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -2077,7 +2076,6 @@ extern Uint32               FieldEffectMediumScript[];
 
 // clang-format off
 // The same three lifetimes as FieldEffectShortScript, MediumScript and
-
 // LongScript (shared/field_effect_duration_scripts.c), under other names.
 Uint32 AnemosInnerSanctumShortScript[] = {
     SC_WAIT(1),
@@ -2180,16 +2178,16 @@ Sint16 AnemosInnerSanctumElevatorBlocks[] = {
     ACTOR_ELEVATOR_FIRST_PILLAR, ACTOR_ELEVATOR_SECOND_PILLAR, -1,
 };
 
-// The switches room's five pillars.
-Sint16 AnemosInnerSanctumSwitchesBlocks[] = {
-    ACTOR_SWITCHES_FIRST_PILLAR, ACTOR_SWITCHES_SECOND_PILLAR,
-    ACTOR_SWITCHES_PILLAR_A,     ACTOR_SWITCHES_PILLAR_B,
-    ACTOR_SWITCHES_THIRD_PILLAR, -1,
+// The boulder room's five pillars.
+Sint16 AnemosInnerSanctumBoulderBlocks[] = {
+    ACTOR_BOULDER_FIRST_PILLAR, ACTOR_BOULDER_SECOND_PILLAR,
+    ACTOR_BOULDER_PILLAR_A,     ACTOR_BOULDER_PILLAR_B,
+    ACTOR_BOULDER_THIRD_PILLAR, -1,
 };
 
-// The Orihalcon chest room's two pillars.
-Sint16 AnemosInnerSanctumOrihalconChestBlocks[] = {
-    ACTOR_ORIHALCON_CHEST_FIRST_PILLAR, ACTOR_ORIHALCON_CHEST_SECOND_PILLAR, -1,
+// The cracked floor room's two pillars.
+Sint16 AnemosInnerSanctumCrackedFloorBlocks[] = {
+    ACTOR_CRACKED_FLOOR_FIRST_PILLAR, ACTOR_CRACKED_FLOOR_SECOND_PILLAR, -1,
 };
 
 // Where the sparks fly to round the leader as a symbol lights, in pixels from him in x and z.
@@ -2219,19 +2217,19 @@ Sint32 AnemosInnerSanctumNoShadowScript[] = {
 #include "shared/scene_entrances_default.c"
 
 Uint32 SceneExits[] = {
-    SCENE_EXITS(AnemosInnerSanctumDragonSkinChest),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST_TO_ANEMOS_INNER_SANCTUM_ENTRANCE, AnemosInnerSanctumEntrance, ANEMOS_INNER_SANCTUM_ENTRANCE_FROM_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST_TO_ANEMOS_INNER_SANCTUM_GUARDIAN, AnemosInnerSanctumGuardian, ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST_TO_CONTIGO, Contigo, CONTIGO_FROM_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST, EXIT_FLAG_NONE),
+    SCENE_EXITS(AnemosInnerSanctumGate),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GATE_TO_ANEMOS_INNER_SANCTUM_DULLAHAN, AnemosInnerSanctumDullahan, ANEMOS_INNER_SANCTUM_DULLAHAN_FROM_ANEMOS_INNER_SANCTUM_GATE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GATE_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES, AnemosInnerSanctumMimicStones, ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_GATE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GATE_TO_CONTIGO, Contigo, CONTIGO_FROM_ANEMOS_INNER_SANCTUM_GATE, EXIT_FLAG_NONE),
     SCENE_EXITS(AnemosInnerSanctumElevator),
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_NORTHWEST_TO_SOUTHWEST, AnemosInnerSanctumElevator, WAY_ELEVATOR_SOUTHWEST_TO_NORTHWEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_NORTHWEST_TO_EAST, AnemosInnerSanctumElevator, WAY_ELEVATOR_EAST_TO_NORTHWEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_NORTHWEST_TO_ABOVE_THE_LIFT, AnemosInnerSanctumElevator, WAY_ELEVATOR_ABOVE_THE_LIFT_TO_NORTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_SWITCHES, AnemosInnerSanctumSwitches, ANEMOS_INNER_SANCTUM_SWITCHES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_BOULDER, AnemosInnerSanctumBoulder, ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_SOUTHWEST_TO_NORTHWEST, AnemosInnerSanctumElevator, WAY_ELEVATOR_NORTHWEST_TO_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_NORTHWEST, AnemosInnerSanctumGuardian, ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHWEST, AnemosInnerSanctumMimicStones, ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_SOUTHWEST_TO_EAST, AnemosInnerSanctumElevator, WAY_ELEVATOR_EAST_TO_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_WEST, AnemosInnerSanctumGuardian, ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_WEST, AnemosInnerSanctumMimicStones, ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_SOUTHWEST_TO_SOUTHEAST, AnemosInnerSanctumElevator, WAY_ELEVATOR_SOUTHEAST_TO_SOUTHWEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_ROUND_SWITCHES_TO_EAST, AnemosInnerSanctumElevator, WAY_ELEVATOR_EAST_TO_ROUND_SWITCHES, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(EXIT_UP_THE_LIFT, AnemosInnerSanctumElevator, ENTRANCE_UP_THE_LIFT, EXIT_FLAG_NONE),
@@ -2239,52 +2237,52 @@ Uint32 SceneExits[] = {
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_EAST_TO_SOUTHWEST, AnemosInnerSanctumElevator, WAY_ELEVATOR_SOUTHWEST_TO_EAST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_EAST_TO_ROUND_SWITCHES, AnemosInnerSanctumElevator, WAY_ELEVATOR_ROUND_SWITCHES_TO_EAST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_SOUTHEAST_TO_SOUTHWEST, AnemosInnerSanctumElevator, WAY_ELEVATOR_SOUTHWEST_TO_SOUTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_EAST, AnemosInnerSanctumGuardian, ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST, AnemosInnerSanctumMimicStones, ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_ELEVATOR_EAST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(WAY_ELEVATOR_ABOVE_THE_LIFT_TO_NORTHWEST, AnemosInnerSanctumElevator, WAY_ELEVATOR_NORTHWEST_TO_ABOVE_THE_LIFT, EXIT_FLAG_NONE),
-    SCENE_EXITS(AnemosInnerSanctumSwitches),
-    SCENE_EXIT_UNLESS(WAY_SWITCHES_NORTH_TO_MIDDLE, AnemosInnerSanctumSwitches, WAY_SWITCHES_MIDDLE_TO_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_SOUTHEAST, AnemosInnerSanctumOrihalconChest, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_FROM_ANEMOS_INNER_SANCTUM_SWITCHES_SOUTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_SWITCHES_NORTHEAST_TO_MIDDLE_WEST, AnemosInnerSanctumSwitches, WAY_SWITCHES_MIDDLE_TO_NORTHEAST_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_SWITCHES_NORTHEAST_TO_MIDDLE_EAST, AnemosInnerSanctumSwitches, WAY_SWITCHES_MIDDLE_TO_NORTHEAST_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_SWITCHES_WEST_TO_MIDDLE, AnemosInnerSanctumSwitches, WAY_SWITCHES_MIDDLE_TO_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_SOUTHWEST, AnemosInnerSanctumGuardian, ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_SWITCHES_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_NORTH, AnemosInnerSanctumOrihalconChest, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_FROM_ANEMOS_INNER_SANCTUM_SWITCHES_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR, AnemosInnerSanctumElevator, ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_SWITCHES, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_NORTHWEST, AnemosInnerSanctumOrihalconChest, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_FROM_ANEMOS_INNER_SANCTUM_SWITCHES_NORTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_SWITCHES_MIDDLE_TO_WEST, AnemosInnerSanctumSwitches, WAY_SWITCHES_WEST_TO_MIDDLE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_SWITCHES_MIDDLE_TO_SOUTH, AnemosInnerSanctumSwitches, WAY_SWITCHES_SOUTH_TO_MIDDLE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_NORTHEAST, AnemosInnerSanctumGuardian, ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_SWITCHES_NORTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_SWITCHES_MIDDLE_TO_NORTH, AnemosInnerSanctumSwitches, WAY_SWITCHES_NORTH_TO_MIDDLE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_SWITCHES_MIDDLE_TO_NORTHEAST_WEST, AnemosInnerSanctumSwitches, WAY_SWITCHES_NORTHEAST_TO_MIDDLE_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_SWITCHES_MIDDLE_TO_NORTHEAST_EAST, AnemosInnerSanctumSwitches, WAY_SWITCHES_NORTHEAST_TO_MIDDLE_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_EAST, AnemosInnerSanctumGuardian, ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_SWITCHES_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_SWITCHES_SOUTH_TO_MIDDLE, AnemosInnerSanctumSwitches, WAY_SWITCHES_MIDDLE_TO_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXITS(AnemosInnerSanctumOrihalconChest),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_SWITCHES_NORTHWEST, AnemosInnerSanctumSwitches, ANEMOS_INNER_SANCTUM_SWITCHES_FROM_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_NORTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_SWITCHES_NORTH, AnemosInnerSanctumSwitches, ANEMOS_INNER_SANCTUM_SWITCHES_FROM_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_ORIHALCON_CHEST_NORTHEAST_TO_SOUTHEAST, AnemosInnerSanctumOrihalconChest, WAY_ORIHALCON_CHEST_SOUTHEAST_TO_NORTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_ORIHALCON_CHEST_CRACKED_FLOOR_TO_SOUTHEAST, AnemosInnerSanctumOrihalconChest, WAY_ORIHALCON_CHEST_SOUTHEAST_TO_CRACKED_FLOOR, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_ENTRANCE, AnemosInnerSanctumEntrance, ANEMOS_INNER_SANCTUM_ENTRANCE_FROM_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_EAST, AnemosInnerSanctumGuardian, ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_SWITCHES_SOUTHEAST, AnemosInnerSanctumSwitches, ANEMOS_INNER_SANCTUM_SWITCHES_FROM_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_SOUTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_ORIHALCON_CHEST_SOUTHEAST_TO_CRACKED_FLOOR, AnemosInnerSanctumOrihalconChest, WAY_ORIHALCON_CHEST_CRACKED_FLOOR_TO_SOUTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_ORIHALCON_CHEST_SOUTHEAST_TO_NORTHEAST, AnemosInnerSanctumOrihalconChest, WAY_ORIHALCON_CHEST_NORTHEAST_TO_SOUTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_NORTHEAST, AnemosInnerSanctumGuardian, ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_NORTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(THROUGH_FIRST_CRACKED_FLOOR, AnemosInnerSanctumOrihalconChest, THROUGH_FIRST_CRACKED_FLOOR, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(THROUGH_SECOND_CRACKED_FLOOR, AnemosInnerSanctumOrihalconChest, THROUGH_SECOND_CRACKED_FLOOR, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_SOUTHWEST, AnemosInnerSanctumGuardian, ANEMOS_INNER_SANCTUM_GUARDIAN_FROM_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXITS(AnemosInnerSanctumGuardian),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST, AnemosInnerSanctumElevator, ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_GUARDIAN_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST, AnemosInnerSanctumElevator, ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_GUARDIAN_NORTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_SWITCHES_EAST, AnemosInnerSanctumSwitches, ANEMOS_INNER_SANCTUM_SWITCHES_FROM_ANEMOS_INNER_SANCTUM_GUARDIAN_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_SWITCHES_NORTHEAST, AnemosInnerSanctumSwitches, ANEMOS_INNER_SANCTUM_SWITCHES_FROM_ANEMOS_INNER_SANCTUM_GUARDIAN_NORTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_EAST, AnemosInnerSanctumOrihalconChest, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_FROM_ANEMOS_INNER_SANCTUM_GUARDIAN_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_NORTHEAST, AnemosInnerSanctumOrihalconChest, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_FROM_ANEMOS_INNER_SANCTUM_GUARDIAN_NORTHEAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_SWITCHES_SOUTHWEST, AnemosInnerSanctumSwitches, ANEMOS_INNER_SANCTUM_SWITCHES_FROM_ANEMOS_INNER_SANCTUM_GUARDIAN_SOUTHWEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_GUARDIAN_SOUTH_TO_SOUTHEAST, AnemosInnerSanctumGuardian, WAY_GUARDIAN_SOUTHEAST_TO_SOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_EAST, AnemosInnerSanctumElevator, ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_GUARDIAN_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST, AnemosInnerSanctumDragonSkinChest, ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST_FROM_ANEMOS_INNER_SANCTUM_GUARDIAN, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(WAY_GUARDIAN_SOUTHEAST_TO_SOUTH, AnemosInnerSanctumGuardian, WAY_GUARDIAN_SOUTH_TO_SOUTHEAST, EXIT_FLAG_NONE),
+    SCENE_EXITS(AnemosInnerSanctumBoulder),
+    SCENE_EXIT_UNLESS(WAY_BOULDER_NORTH_TO_MIDDLE, AnemosInnerSanctumBoulder, WAY_BOULDER_MIDDLE_TO_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHEAST, AnemosInnerSanctumCrackedFloor, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHEAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_BOULDER_NORTHEAST_TO_MIDDLE_WEST, AnemosInnerSanctumBoulder, WAY_BOULDER_MIDDLE_TO_NORTHEAST_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_BOULDER_NORTHEAST_TO_MIDDLE_EAST, AnemosInnerSanctumBoulder, WAY_BOULDER_MIDDLE_TO_NORTHEAST_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_BOULDER_WEST_TO_MIDDLE, AnemosInnerSanctumBoulder, WAY_BOULDER_MIDDLE_TO_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST, AnemosInnerSanctumMimicStones, ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHWEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTH, AnemosInnerSanctumCrackedFloor, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_ELEVATOR, AnemosInnerSanctumElevator, ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHWEST, AnemosInnerSanctumCrackedFloor, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_BOULDER_MIDDLE_TO_WEST, AnemosInnerSanctumBoulder, WAY_BOULDER_WEST_TO_MIDDLE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_BOULDER_MIDDLE_TO_SOUTH, AnemosInnerSanctumBoulder, WAY_BOULDER_SOUTH_TO_MIDDLE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST, AnemosInnerSanctumMimicStones, ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTHEAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_BOULDER_MIDDLE_TO_NORTH, AnemosInnerSanctumBoulder, WAY_BOULDER_NORTH_TO_MIDDLE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_BOULDER_MIDDLE_TO_NORTHEAST_WEST, AnemosInnerSanctumBoulder, WAY_BOULDER_NORTHEAST_TO_MIDDLE_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_BOULDER_MIDDLE_TO_NORTHEAST_EAST, AnemosInnerSanctumBoulder, WAY_BOULDER_NORTHEAST_TO_MIDDLE_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST, AnemosInnerSanctumMimicStones, ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_BOULDER_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_BOULDER_SOUTH_TO_MIDDLE, AnemosInnerSanctumBoulder, WAY_BOULDER_MIDDLE_TO_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXITS(AnemosInnerSanctumCrackedFloor),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST, AnemosInnerSanctumBoulder, ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHWEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTH, AnemosInnerSanctumBoulder, ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_CRACKED_FLOOR_NORTHEAST_TO_SOUTHEAST, AnemosInnerSanctumCrackedFloor, WAY_CRACKED_FLOOR_SOUTHEAST_TO_NORTHEAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_CRACKED_FLOOR_WEST_TO_SOUTHEAST, AnemosInnerSanctumCrackedFloor, WAY_CRACKED_FLOOR_SOUTHEAST_TO_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_DULLAHAN, AnemosInnerSanctumDullahan, ANEMOS_INNER_SANCTUM_DULLAHAN_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST, AnemosInnerSanctumMimicStones, ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHEAST, AnemosInnerSanctumBoulder, ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHEAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_CRACKED_FLOOR_SOUTHEAST_TO_WEST, AnemosInnerSanctumCrackedFloor, WAY_CRACKED_FLOOR_WEST_TO_SOUTHEAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_CRACKED_FLOOR_SOUTHEAST_TO_NORTHEAST, AnemosInnerSanctumCrackedFloor, WAY_CRACKED_FLOOR_NORTHEAST_TO_SOUTHEAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST, AnemosInnerSanctumMimicStones, ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHEAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(THROUGH_FIRST_CRACKED_FLOOR, AnemosInnerSanctumCrackedFloor, THROUGH_FIRST_CRACKED_FLOOR, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(THROUGH_SECOND_CRACKED_FLOOR, AnemosInnerSanctumCrackedFloor, THROUGH_SECOND_CRACKED_FLOOR, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST, AnemosInnerSanctumMimicStones, ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHWEST, EXIT_FLAG_NONE),
+    SCENE_EXITS(AnemosInnerSanctumMimicStones),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST, AnemosInnerSanctumElevator, ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST, AnemosInnerSanctumElevator, ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHWEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_EAST, AnemosInnerSanctumBoulder, ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTHEAST, AnemosInnerSanctumBoulder, ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_EAST, AnemosInnerSanctumCrackedFloor, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHEAST, AnemosInnerSanctumCrackedFloor, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHWEST, AnemosInnerSanctumBoulder, ANEMOS_INNER_SANCTUM_BOULDER_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_MIMIC_STONES_SOUTH_TO_SOUTHEAST, AnemosInnerSanctumMimicStones, WAY_MIMIC_STONES_SOUTHEAST_TO_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_EAST, AnemosInnerSanctumElevator, ANEMOS_INNER_SANCTUM_ELEVATOR_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_GATE, AnemosInnerSanctumGate, ANEMOS_INNER_SANCTUM_GATE_FROM_ANEMOS_INNER_SANCTUM_MIMIC_STONES, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(WAY_MIMIC_STONES_SOUTHEAST_TO_SOUTH, AnemosInnerSanctumMimicStones, WAY_MIMIC_STONES_SOUTH_TO_SOUTHEAST, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -2292,7 +2290,7 @@ ACTOR_PLACE AnemosInnerSanctumPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AnemosInnerSanctumDragonSkinChestPlacements[] = {
+ACTOR_PLACE AnemosInnerSanctumGatePlacements[] = {
     {SCENE_TABLE_END},
 };
 
@@ -2303,7 +2301,7 @@ ACTOR_PLACE AnemosInnerSanctumElevatorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AnemosInnerSanctumSwitchesPlacements[] = {
+ACTOR_PLACE AnemosInnerSanctumBoulderPlacements[] = {
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 1, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 2, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 3, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
@@ -2314,14 +2312,14 @@ ACTOR_PLACE AnemosInnerSanctumSwitchesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AnemosInnerSanctumOrihalconChestPlacements[] = {
+ACTOR_PLACE AnemosInnerSanctumCrackedFloorPlacements[] = {
     {SPRITE_ARROW_PANEL, CONDITION_ALWAYS, (Sint32)AnemosInnerSanctumNoShadowScript, 3, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 4, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 5, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AnemosInnerSanctumGuardianPlacements[] = {
+ACTOR_PLACE AnemosInnerSanctumMimicStonesPlacements[] = {
     {SPRITE_MIMIC_STONE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 1, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_MIMIC_STONE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 2, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_MIMIC_STONE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 3, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
@@ -2337,9 +2335,9 @@ CUE AnemosInnerSanctumCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AnemosInnerSanctumDragonSkinChestCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST_TO_ANEMOS_INNER_SANCTUM_ENTRANCE},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST_TO_ANEMOS_INNER_SANCTUM_GUARDIAN},
+CUE AnemosInnerSanctumGateCues[] = {
+    {CUE_EXIT, 1, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GATE_TO_ANEMOS_INNER_SANCTUM_DULLAHAN},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GATE_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES},
     {CUE_STEP, CUE_FLOOR_BETWEEN_SYMBOLS, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumStepOffSymbol)},
     {CUE_STEP, CUE_VENUS_SYMBOL, FLAG_ON_SYMBOL, SCRIPT_REF(scAnemosInnerSanctumLightSymbol)},
     {CUE_STEP, CUE_MERCURY_SYMBOL, FLAG_ON_SYMBOL, SCRIPT_REF(scAnemosInnerSanctumLightSymbol)},
@@ -2353,18 +2351,18 @@ CUE AnemosInnerSanctumElevatorCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 4, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_SWITCHES},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 4, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_BOULDER},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_NORTHWEST},
+    {CUE_EXIT, 6, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHWEST},
     {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_WEST},
+    {CUE_EXIT, 8, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_WEST},
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 12, CONDITION_ALWAYS, 12},
     {CUE_EXIT, 13, CONDITION_ALWAYS, 13},
     {CUE_EXIT, 14, CONDITION_ALWAYS, 14},
     {CUE_EXIT, 15, CONDITION_ALWAYS, 15},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 16, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_EAST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 16, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ELEVATOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST},
     {CUE_EXIT, 17, CONDITION_ALWAYS, 17},
     {CUE_STEP, CUE_LIFT, IF_FLAG_SET(FLAG_LIFT_READY), SCRIPT_REF(scAnemosInnerSanctumRideLiftUp)},
     {CUE_STEP, CUE_FIRST_ROUND_SWITCH, FLAG_ROUND_SWITCH_PRESSED(0), SCRIPT_REF(scAnemosInnerSanctumPressRoundSwitch)},
@@ -2383,55 +2381,55 @@ CUE AnemosInnerSanctumElevatorCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AnemosInnerSanctumSwitchesCues[] = {
+CUE AnemosInnerSanctumBoulderCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_SOUTHEAST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHEAST},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
     {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 6, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_SOUTHWEST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_NORTH},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 8, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR},
-    {CUE_EXIT, 9, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_NORTHWEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 6, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_SOUTHWEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTH},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 8, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_ELEVATOR},
+    {CUE_EXIT, 9, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHWEST},
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_NORTHEAST},
+    {CUE_EXIT, 12, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST},
     {CUE_EXIT, 13, CONDITION_ALWAYS, 13},
     {CUE_EXIT, 14, CONDITION_ALWAYS, 14},
     {CUE_EXIT, 15, CONDITION_ALWAYS, 15},
-    {CUE_EXIT, 16, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_SWITCHES_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_EAST},
+    {CUE_EXIT, 16, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_BOULDER_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST},
     {CUE_EXIT, 17, CONDITION_ALWAYS, 17},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumSinkIntoSand)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumEndSand)},
     {CUE_STEP, CUE_SWITCH, FLAG_SWITCH_PRESSED, SCRIPT_REF(scAnemosInnerSanctumPressSwitch)},
     {CUE_STEP, CUE_EAST_OF_SWITCH, IF_FLAG_SET(FLAG_SWITCH_PRESSED), SCRIPT_REF(scAnemosInnerSanctumStepOffSwitch)},
-    {PSYNERGY_ON_ACTOR(ABILITY_LIFT), ACTOR_SWITCHES_BOULDER, CONDITION_ALWAYS, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_LIFT), ACTOR_ROUND_BOULDER, CONDITION_ALWAYS, 0},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SWITCHES_FIRST_PILLAR, FLAG_ANEMOS_SWITCHES_FIRST_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SWITCHES_FIRST_PILLAR, FLAG_ANEMOS_SWITCHES_FIRST_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SWITCHES_SECOND_PILLAR, FLAG_ANEMOS_SWITCHES_SECOND_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SWITCHES_SECOND_PILLAR, FLAG_ANEMOS_SWITCHES_SECOND_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SWITCHES_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SWITCHES_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SWITCHES_PILLAR_B, FLAG_ANEMOS_SWITCHES_PILLAR_B_PLACED, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SWITCHES_PILLAR_B, FLAG_ANEMOS_SWITCHES_PILLAR_B_PLACED, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SWITCHES_THIRD_PILLAR, FLAG_ANEMOS_SWITCHES_THIRD_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SWITCHES_THIRD_PILLAR, FLAG_ANEMOS_SWITCHES_THIRD_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_BOULDER_FIRST_PILLAR, FLAG_ANEMOS_BOULDER_FIRST_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_BOULDER_FIRST_PILLAR, FLAG_ANEMOS_BOULDER_FIRST_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_BOULDER_SECOND_PILLAR, FLAG_ANEMOS_BOULDER_SECOND_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_BOULDER_SECOND_PILLAR, FLAG_ANEMOS_BOULDER_SECOND_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_BOULDER_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_BOULDER_PILLAR_A, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_BOULDER_PILLAR_B, FLAG_ANEMOS_BOULDER_PILLAR_B_PLACED, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_BOULDER_PILLAR_B, FLAG_ANEMOS_BOULDER_PILLAR_B_PLACED, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_BOULDER_THIRD_PILLAR, FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_BOULDER_THIRD_PILLAR, FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
     {CUE_TABLE_END},
 };
 
-CUE AnemosInnerSanctumOrihalconChestCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_SWITCHES_NORTHWEST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_SWITCHES_NORTH},
+CUE AnemosInnerSanctumCrackedFloorCues[] = {
+    {CUE_EXIT, 1, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTH},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_ENTRANCE},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_EAST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_SWITCHES_SOUTHEAST},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_DULLAHAN},
+    {CUE_EXIT, 6, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_EAST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHEAST},
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_TO_ANEMOS_INNER_SANCTUM_GUARDIAN_NORTHEAST},
+    {CUE_EXIT, 10, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_TO_ANEMOS_INNER_SANCTUM_MIMIC_STONES_NORTHEAST},
     {CUE_STEP, CUE_LIFT, IF_FLAG_SET(FLAG_LIFT_READY), SCRIPT_REF(scAnemosInnerSanctumRideLiftUp)},
     {CUE_STEP, CUE_FIRST_ROUND_SWITCH, FLAG_ROUND_SWITCH_PRESSED(0), SCRIPT_REF(scAnemosInnerSanctumPressRoundSwitch)},
     {CUE_STEP, CUE_FIRST_ROUND_SWITCH + 1, FLAG_ROUND_SWITCH_PRESSED(1), SCRIPT_REF(scAnemosInnerSanctumPressRoundSwitch)},
@@ -2448,24 +2446,24 @@ CUE AnemosInnerSanctumOrihalconChestCues[] = {
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_FADES), 0, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumEndSand)},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_ORIHALCON_CHEST_FIRST_PILLAR, FLAG_ANEMOS_ORIHALCON_CHEST_FIRST_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_ORIHALCON_CHEST_FIRST_PILLAR, FLAG_ANEMOS_ORIHALCON_CHEST_FIRST_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_ORIHALCON_CHEST_SECOND_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_ORIHALCON_CHEST_SECOND_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_CRACKED_FLOOR_FIRST_PILLAR, FLAG_ANEMOS_CRACKED_FLOOR_FIRST_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CRACKED_FLOOR_FIRST_PILLAR, FLAG_ANEMOS_CRACKED_FLOOR_FIRST_PILLAR_PLACED, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_CRACKED_FLOOR_SECOND_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumStartMovingBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CRACKED_FLOOR_SECOND_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumFinishMovingBlock)},
     {CUE_TABLE_END},
 };
 
-CUE AnemosInnerSanctumGuardianCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_SWITCHES_EAST},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_SWITCHES_NORTHEAST},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_EAST},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_NORTHEAST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_SWITCHES_SOUTHWEST},
+CUE AnemosInnerSanctumMimicStonesCues[] = {
+    {CUE_EXIT, 1, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST},
+    {CUE_EXIT, 3, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_EAST},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTHEAST},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_EAST},
+    {CUE_EXIT, 6, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_NORTHEAST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHWEST},
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 9, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_EAST},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 9, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_EAST},
+    {CUE_EXIT, 10, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_GATE},
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
     {CUE_STEP, CUE_MIMIC_STONE_START, FLAG_MIMIC_STONE_STARTED, SCRIPT_REF(scAnemosInnerSanctumStartMimicStone)},
     {CUE_STEP, CUE_MIMIC_STONE_HOLE, FLAG_MIMIC_STONE_STARTED, SCRIPT_REF(scAnemosInnerSanctumStartMimicStone)},
@@ -2475,11 +2473,11 @@ CUE AnemosInnerSanctumGuardianCues[] = {
     {CUE_RAISED, CUE_MIMIC_STONE_ON_BUTTON, CONDITION_ALWAYS, SCRIPT_REF(scAnemosInnerSanctumOpenMimicStoneDoor)},
     {CUE_TABLE_END},
     // Unused: rows past the table's end.
-    {CUE_EXIT, 1, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_SWITCHES_EAST},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_SWITCHES_NORTHEAST},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GUARDIAN_TO_ANEMOS_INNER_SANCTUM_ORIHALCON_CHEST_EAST},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_ELEVATOR_NORTHWEST},
+    {CUE_EXIT, 3, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_EAST},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_BOULDER_NORTHEAST},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_MIMIC_STONES_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_EAST},
     {CUE_TABLE_END},
 };
 

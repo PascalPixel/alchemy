@@ -48,7 +48,7 @@ SceneItems:
 	scene_items VenusLighthouse, -1
 	@ "The chest was already open." before it gives the Herb.
 	item CONTAINER_CHEST, 0, 0xf00, ITEM_HERB
-	scene_items SuhallaGatePsynergyStone, -1
+	scene_items GatewayCave, -1
 	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_F0, 0
 	scene_items DailaFlooded, -1
 	item EXAMINE_JAR, 1, 0xf01, ITEM_HERB
@@ -66,12 +66,12 @@ SceneItems:
 	item CONTAINER_CHEST, 10, 0xf06, ITEM_MYSTERIOUS_CARD
 	scene_items KandoreanTempleMimic, -1
 	item CONTAINER_MIMIC, 100, 0xe70, MIMIC_KANDOREAN_TEMPLE
-	scene_items DehkanPlateauFullMetalVestChest, -1
+	scene_items DehkanPlateauEntrance, -1
 	item CONTAINER_CHEST, 1, 0xf07, ITEM_FULL_METAL_VEST
 	item CONTAINER_CHEST, 2, 0xf08, ITEM_ELIXIR
-	scene_items DehkanPlateauMintChest, -1
+	scene_items DehkanPlateauCaves, -1
 	item CONTAINER_CHEST, 1, 0xf09, ITEM_MINT
-	scene_items DehkanPlateauThemisAxeChest, -1
+	scene_items DehkanPlateauPillars, -1
 	item CONTAINER_CHEST, 20, 0xf0a, ITEM_THEMIS_AXE
 	scene_items DehkanPlateauTightropes, -1
 	item CONTAINER_CHEST, 20, 0xf0b, ITEM_NUT
@@ -85,10 +85,10 @@ SceneItems:
 	item EXAMINE_JAR, 3, 0xf10, ITEM_SLEEP_BOMB
 	scene_items MadraRoomsCavernHomes, -1
 	item EXAMINE_JAR, 1, 0xf11, ITEM_ELIXIR
-	scene_items MadraCatacombsEntrance, -1
+	scene_items MadraCatacombsVillage, -1
 	item CONTAINER_CHEST, 2, 0xf13, ITEM_APPLE
 	item CONTAINER_CHEST, 1, 0xf42, ITEM_MIST_POTION
-	scene_items MadraCatacombsStoneDoor, -1
+	scene_items MadraCatacombsMainHall, -1
 	item CONTAINER_CHEST, 1, 0xf14, ITEM_LUCKY_MEDAL
 	item CONTAINER_CHEST, 2, 0xf15, ITEM_RUIN_KEY
 	scene_items MadraCatacombsBookshelf, -1
@@ -98,23 +98,23 @@ SceneItems:
 	item CONTAINER_STONE_TABLET, 2, SUMMON_MOLOCH, SUMMON_MOLOCH
 	scene_items OseniaCliffs, -1
 	item CONTAINER_CHEST, 1, 0xf17, ITEM_PIRATES_SWORD
-	scene_items YampiDesertGuardianRingChest, -1
+	scene_items YampiDesertEntrance, -1
 	item CONTAINER_CHEST, 1, 0xf18, ITEM_GUARDIAN_RING
 	scene_items YampiDesertBlitz, -1
 	item CONTAINER_CHEST, 1, 0xf19, ITEM_ANTIDOTE
 	scene_items YampiDesertPsynergyStone, -1
 	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_F2, 0
-	scene_items YampiDesertCoinsPuddle, -1
+	scene_items YampiDesertPuddles, -1
 	item CONTAINER_GROUND, 1, 0xf89, CONTAINER_COINS + 315
-	scene_items YampiDesertTrainersWhipChest, -1
+	scene_items YampiDesertSandSlides, -1
 	item CONTAINER_CHEST, 1, 0x88e, ITEM_LUCKY_MEDAL
 	item CONTAINER_CHEST, 2, 0xf1a, ITEM_TRAINERS_WHIP
-	scene_items YampiDesertHiddenPsynergyStone, -1
+	scene_items YampiDesertSouthExit, -1
 	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_F4, 0
-	scene_items YampiDesertBlowMaceChest, -1
+	scene_items YampiDesertCavern, -1
 	item CONTAINER_CHEST, 1, 0xf1b, ITEM_HARD_NUT
 	item CONTAINER_CHEST, 2, 0xf1c, ITEM_BLOW_MACE
-	scene_items YampiDesertCaveWaterOfLifeChest, -1
+	scene_items YampiDesertCaveEntrance, -1
 	item CONTAINER_CHEST, 1, 0xf8a, ITEM_WATER_OF_LIFE
 	scene_items YampiDesertCaveGuardian, -1
 	item CONTAINER_GROUND, 1, 0xf8b, ITEM_MYTHRIL_SILVER
@@ -159,30 +159,30 @@ SceneItems:
 	scene_items GarohRoomsHouses, -1
 	item EXAMINE_JAR, 1, 0xf30, ITEM_SLEEP_BOMB
 	item EXAMINE_JAR, 2, 0xf31, ITEM_ELIXIR
-	scene_items AirsRockStormBrandChest, -1
+	scene_items AirsRockEntrance, -1
 	item CONTAINER_CHEST, 1, 0xf32, ITEM_SMOKE_BOMB
 	item CONTAINER_CHEST, 2, 0xf33, ITEM_COOKIE
 	item CONTAINER_CHEST, 3, 0xf34, ITEM_STORM_BRAND
 	item CONTAINER_MIMIC, 100, 0xe71, MIMIC_AIRS_ROCK
-	scene_items AirsRockEntrance, -1
+	scene_items AirsRockCliff, -1
 	item CONTAINER_CHEST, 12, 0xf35, ITEM_VIAL
 	item CONTAINER_CHEST, 13, 0xf36, ITEM_SLEEP_BOMB
-	scene_items AirsRockFujinShieldChest, -1
+	scene_items AirsRockSummit, -1
 	item CONTAINER_CHEST, 1, 0xf37, ITEM_FUJIN_SHIELD
-	scene_items AirsRockInsideVialChest, -1
+	scene_items AirsRockInsideEntrance, -1
 	item CONTAINER_CHEST, 5, 0xf38, ITEM_VIAL
 	item CONTAINER_PSYNERGY_STONE, 6, FLAG_AREA_TEMP_FE, 0
-	scene_items AirsRockInsideClarityCircletChest, -1
+	scene_items AirsRockInsideStatues, -1
 	item CONTAINER_CHEST, 7, 0xf39, ITEM_CLARITY_CIRCLET
 	scene_items AirsRockInsideHall, -1
 	item CONTAINER_CHEST, 6, 0xf3a, ITEM_VIAL
-	scene_items AirsRockInsideElixirChest, -1
+	scene_items AirsRockInsideTurningBridge, -1
 	item CONTAINER_CHEST, 10, 0xf3b, ITEM_ELIXIR
 	scene_items AirsRockInsideRevealTablet, -1
 	item CONTAINER_CHEST, 3, 0xf3c, ITEM_PSY_CRYSTAL
 	scene_items AirsRockInsideFaceVents, -1
 	item CONTAINER_STONE_TABLET, 8, SUMMON_FLORA, SUMMON_FLORA
-	scene_items AirsRockInsideCoinsChest, -1
+	scene_items AirsRockInsideWindStone, -1
 	item CONTAINER_CHEST, 100, 0xf3d, CONTAINER_COINS + 666
 	scene_items GondowanCliffs, -1
 	item CONTAINER_GROUND, 1, 0xf40, ITEM_HEALING_FUNGUS
@@ -195,10 +195,10 @@ SceneItems:
 	scene_items NaribweRooms, -1
 	item EXAMINE_JAR, 1, 0xf47, CONTAINER_COINS + 18
 	item EXAMINE_JAR, 2, 0xf48, ITEM_SLEEP_BOMB
-	scene_items KibomboMountainsWaft, -1
+	scene_items KibomboMountainsNorth, -1
 	item CONTAINER_CHEST, 1, 0xf49, ITEM_POWER_BREAD
 	item CONTAINER_CHEST, 2, 0xf4a, ITEM_TEAR_STONE
-	scene_items KibomboMountainsDiskAxeChest, -1
+	scene_items KibomboMountainsSouth, -1
 	item CONTAINER_CHEST, 1, 0xf4b, ITEM_DISK_AXE
 	scene_items KibomboMountainsCavern, -1
 	item EXAMINE_WOODEN_BOX, 1, 0xf4c, ITEM_SMOKE_BOMB
@@ -213,10 +213,10 @@ SceneItems:
 	scene_items KibomboHouses, -1
 	item EXAMINE_JAR, 1, 0xf4f, ITEM_LUCKY_MEDAL
 	item EXAMINE_BARREL, 2, 0xf50, ITEM_NUT
-	scene_items GabombaStatueBoneArmletChest, -1
+	scene_items GabombaStatueCorridors, -1
 	item CONTAINER_CHEST, 1, 0xf51, ITEM_BONE_ARMLET
 	item CONTAINER_MIMIC, 100, 0xe72, MIMIC_GABOMBA_STATUE
-	scene_items GabombaStatueElixirChest, -1
+	scene_items GabombaStatueLowerCogs, -1
 	item CONTAINER_CHEST, 1, 0xf52, ITEM_ELIXIR
 	scene_items GabombaCatacombsHiddenWall, -1
 	item CONTAINER_GROUND, 1, 0xf53, ITEM_MINT
@@ -234,7 +234,7 @@ SceneItems:
 	item EXAMINE_BARREL, 101, 0xf57, ITEM_OIL_DROP
 	scene_items LemurianShipMainDeck, -1
 	item EXAMINE_WOODEN_BOX, 1, 0xf94, ITEM_COOKIE
-	scene_items ShrineOfTheSeaGodPillars, -1
+	scene_items ShrineOfTheSeaGodBrokenBridges, -1
 	item CONTAINER_CHEST, 1, 0xf59, ITEM_RUSTY_STAFF_GLOWER_STAFF
 	scene_items ShrineOfTheSeaGodRightProng, -1
 	item CONTAINER_GROUND, 40, 0x8c7, ITEM_RIGHT_PRONG
@@ -273,27 +273,27 @@ SceneItems:
 	item EXAMINE_BARREL, 1, 0xf9d, CONTAINER_COINS + 32
 	scene_items ApojiiIslandsHaze, -1
 	item CONTAINER_GROUND, 1, 0xf9e, ITEM_BRAMBLE_SEED
-	scene_items AquaRockMoai, -1
+	scene_items AquaRockEntrance, -1
 	item CONTAINER_CHEST, 100, 0xf68, ITEM_NUT
 	item CONTAINER_CHEST, 101, 0xf69, ITEM_ELIXIR
-	scene_items AquaRockMistSabreChest, -1
+	scene_items AquaRockSummit, -1
 	item CONTAINER_CHEST, 100, 0xf6a, ITEM_MIST_SABRE
 	item CONTAINER_CHEST, 101, 0xf6b, ITEM_OIL_DROP
-	scene_items AquaRockInsideWaterOfLifeChest, -1
+	scene_items AquaRockInsideFloodedHall, -1
 	item CONTAINER_CHEST, 100, 0xf6c, ITEM_WATER_OF_LIFE
 	scene_items AquaRockInsideSteam, -1
 	item CONTAINER_MIMIC, 100, 0xe73, MIMIC_AQUA_ROCK
 	scene_items AquaRockInsideAquariusStone, -1
 	item CONTAINER_CHEST, 100, 0xf6d, ITEM_AQUARIUS_STONE
 	item CONTAINER_CHEST, 101, 0xf6e, ITEM_LUCKY_PEPPER
-	scene_items AquaRockInsideRustySwordChest, -1
+	scene_items AquaRockInsideLowerExit, -1
 	item CONTAINER_CHEST, 100, 0xf6f, ITEM_RUSTY_SWORD_ROBBERS_BLADE
-	scene_items AquaRockInsideCrystalPowderChest, -1
+	scene_items AquaRockInsideVents, -1
 	item CONTAINER_CHEST, 100, 0xf70, ITEM_CRYSTAL_POWDER
 	item CONTAINER_PSYNERGY_STONE, 101, FLAG_AREA_TEMP_FE, 0
-	scene_items AquaRockInsideVialChest, -1
+	scene_items AquaRockInsideEntrance, -1
 	item CONTAINER_CHEST, 100, 0xf71, ITEM_VIAL
-	scene_items AquaRockInsideTearStone, -1
+	scene_items AquaRockInsideWaterfall, -1
 	item CONTAINER_CHEST, 100, 0xf72, ITEM_TEAR_STONE
 	scene_items AquaRockInsideParchTablet, -1
 	scene_items Izumo, -1
@@ -305,10 +305,10 @@ SceneItems:
 	scene_items IzumoRooms, -1
 	item EXAMINE_JAR, 1, 0xfa4, ITEM_SMOKE_BOMB
 	item EXAMINE_WOODEN_BOX, 2, 0xfa5, ITEM_FESTIVAL_COAT
-	scene_items IzumoRuinsSecondRoom, -1
+	scene_items IzumoRuinsLower, -1
 	item CONTAINER_STONE_TABLET, 1, SUMMON_ULYSSES, SUMMON_ULYSSES
 	item CONTAINER_CHEST, 3, 0xfa6, ITEM_PHANTASMAL_MAIL
-	scene_items GaiaRockSusa, -1
+	scene_items GaiaRockEntrance, -1
 	item CONTAINER_CHEST, 1, 0xf73, ITEM_NUT
 	scene_items GaiaRockDancingIdol, -1
 	item CONTAINER_GROUND, 100, 0xf74, ITEM_DANCING_IDOL
@@ -327,9 +327,9 @@ SceneItems:
 	item EXAMINE_JAR, 4, 0xfad, ITEM_LUCKY_MEDAL
 	scene_items ChampaRooms, -1
 	item EXAMINE_WOODEN_BOX, 1, 0xfae, ITEM_ELIXIR
-	scene_items ChampaCliffCavesBriggs, -1
+	scene_items ChampaCliffCavesLower, -1
 	item EXAMINE_BARREL, 1, 0xfaf, ITEM_SLEEP_BOMB
-	scene_items AnkohlRuinsStoneFaces, -1
+	scene_items AnkohlRuinsFirstFloor, -1
 	item CONTAINER_CHEST, 1, 0xfb0, ITEM_NONE
 	item CONTAINER_CHEST, 2, 0xfb1, ITEM_NONE
 	item CONTAINER_CHEST, 3, 0xfb2, ITEM_NONE
@@ -338,17 +338,17 @@ SceneItems:
 	item CONTAINER_CHEST, 6, 0xfb5, ITEM_NONE
 	item CONTAINER_CHEST, 7, 0xf77, CONTAINER_COINS + 210
 	item CONTAINER_CHEST, 8, 0xf78, ITEM_NUT
-	scene_items AnkohlRuinsCrystalPowderChest, -1
+	scene_items AnkohlRuinsFifthFloor, -1
 	item CONTAINER_CHEST, 1, 0xf79, ITEM_CRYSTAL_POWDER
-	scene_items AnkohlRuinsThanatosMaceChest, -1
+	scene_items AnkohlRuinsSecondFloor, -1
 	item CONTAINER_CHEST, 1, 0xf7a, ITEM_THANATOS_MACE
 	item CONTAINER_CHEST, 2, 0xf7b, ITEM_POWER_BREAD
 	item CONTAINER_CHEST, 3, 0xf7c, ITEM_MUNI_ROBE
-	scene_items AnkohlRuinsGreatFace, -1
+	scene_items AnkohlRuinsThirdFloor, -1
 	item CONTAINER_CHEST, 1, 0xf7d, CONTAINER_COINS + 365
 	item CONTAINER_CHEST, 2, 0xf7e, ITEM_SYLPH_FEATHER
 	item CONTAINER_CHEST, 3, 0xf7f, ITEM_VIAL
-	scene_items AnkohlRuinsFaceHalves, -1
+	scene_items AnkohlRuinsFourthFloor, -1
 	item CONTAINER_CHEST, 100, 0xf3f, ITEM_POTION
 	scene_items AnkohlRuinsLeftProng, -1
 	item CONTAINER_GROUND, 1, 0xf80, ITEM_LEFT_PRONG
@@ -358,7 +358,7 @@ SceneItems:
 	item CONTAINER_CHEST, 4, 0xf83, ITEM_VIAL
 	item CONTAINER_CHEST, 5, 0xf84, ITEM_LIGHTNING_SWORD
 	item CONTAINER_GROUND, 6, 0x945, ITEM_CENTER_PRONG
-	scene_items TundariaTowerIceSlide, -1
+	scene_items TundariaTowerBlackIce, -1
 	item CONTAINER_CHEST, 1, 0xf85, CONTAINER_COINS + 365
 	item CONTAINER_CHEST, 2, 0xf86, ITEM_MINT
 	scene_items TundariaTowerIceColumns, -1
@@ -426,7 +426,7 @@ SceneItems:
 	item CONTAINER_CHEST, 10, 0xfdc, ITEM_SYLPH_FEATHER
 	item CONTAINER_CHEST, 11, 0xfdd, ITEM_RUSTY_AXE_VIKING_AXE
 	item CONTAINER_CHEST, 12, 0xfde, ITEM_STAR_DUST
-	scene_items TreasureIsleJestersArmletChest, -1
+	scene_items TreasureIsleSpikyRocks, -1
 	item CONTAINER_CHEST, 1, 0xfdf, ITEM_JESTERS_ARMLET
 	item CONTAINER_MIMIC, 100, 0xe75, MIMIC_TREASURE_ISLE
 	scene_items TreasureIsleGale, -1
@@ -438,36 +438,36 @@ SceneItems:
 	item CONTAINER_GROUND, 1, FLAG_JUPITER_LIGHTHOUSE_MINT, ITEM_MINT
 	scene_items JupiterLighthouseBasementPsynergyStone, -1
 	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_00, 0
-	scene_items JupiterLighthouseRoomErinyesTunicChest, -1
+	scene_items JupiterLighthouseSideHalls, -1
 	item CONTAINER_CHEST, 100, 0xfe3, ITEM_ERINYES_TUNIC
-	scene_items JupiterLighthouseRoomLockedDoors, -1
+	scene_items JupiterLighthouseLockedDoors, -1
 	item CONTAINER_CHEST, 1, 0xfe4, ITEM_POTION
 	item CONTAINER_CHEST, 2, 0xfe5, ITEM_PSY_CRYSTAL
-	scene_items JupiterLighthouseRoomRedKey, -1
+	scene_items JupiterLighthouseUpperHall, -1
 	item CONTAINER_CHEST, 1, 0xfe6, ITEM_MEDITATION_ROD
 	item CONTAINER_GROUND, 2, 0xfe7, ITEM_RED_KEY
-	scene_items JupiterLighthouseRoomBlueKey, -1
+	scene_items JupiterLighthouseLeftTowerLower, -1
 	item CONTAINER_MIMIC, 1, 0xe76, MIMIC_JUPITER_LIGHTHOUSE
 	item CONTAINER_GROUND, 2, 0xfe8, ITEM_BLUE_KEY
 	item CONTAINER_CHEST, 3, 0xfe9, ITEM_MIST_POTION
 	item CONTAINER_CHEST, 4, 0xfea, CONTAINER_COINS + 306
-	scene_items JupiterLighthouseWhorl, -1
+	scene_items JupiterLighthouseRightTowerLower, -1
 	item CONTAINER_CHEST, 1, 0xfeb, ITEM_WATER_OF_LIFE
-	scene_items JupiterLighthouseRoomPhaetonsBladeChest, -1
+	scene_items JupiterLighthouseRightTowerUpper, -1
 	item CONTAINER_CHEST, 1, 0xfec, ITEM_PHAETONS_BLADE
-	scene_items MagmaRockSlide, -1
+	scene_items MagmaRockEntrance, -1
 	item CONTAINER_CHEST, 100, 0xfed, ITEM_OIL_DROP
-	scene_items MagmaRockSalamanderTailChest, -1
+	scene_items MagmaRockCliff, -1
 	item CONTAINER_CHEST, 100, 0xfee, CONTAINER_COINS + 383
 	item CONTAINER_CHEST, 101, 0xfef, ITEM_SALAMANDER_TAIL
-	scene_items MagmaRockInsideLuckyMedalChest, -1
+	scene_items MagmaRockInsideUpperPassages, -1
 	item CONTAINER_CHEST, 100, 0xff0, ITEM_LUCKY_MEDAL
 	scene_items MagmaRockInsideFury, -1
 	item CONTAINER_CHEST, 100, 0xff1, ITEM_MIST_POTION
-	scene_items MagmaRockInsideSalamanderTailChest, -1
+	scene_items MagmaRockInsideLowerRooms, -1
 	item CONTAINER_CHEST, 100, 0xff2, ITEM_SALAMANDER_TAIL
 	item CONTAINER_CHEST, 101, 0xff3, ITEM_OIL_DROP
-	scene_items MagmaRockInsideGolemCoreChest, -1
+	scene_items MagmaRockInsideChains, -1
 	item CONTAINER_CHEST, 100, 0xff4, ITEM_GOLEM_CORE
 	scene_items MagmaRockInsideEmberStone, -1
 	item CONTAINER_MIMIC, 100, 0xe77, MIMIC_MAGMA_ROCK
@@ -484,22 +484,22 @@ SceneItems:
 	item EXAMINE_WOODEN_BOX, 2, 0xffc, ITEM_SACRED_FEATHER
 	scene_items MarsLighthouseOutside, -1
 	item CONTAINER_CHEST, 1, 0xffd, ITEM_APPLE
-	scene_items MarsLighthouseEntranceTeleportLapis, -1
+	scene_items MarsLighthouseEntrance, -1
 	item CONTAINER_CHEST, 100, 0xffe, ITEM_TELEPORT_LAPIS
 	item CONTAINER_MIMIC, 101, 0xe78, MIMIC_MARS_LIGHTHOUSE
 	scene_items MarsLighthouseMarsLedge, -1
 	item CONTAINER_CHEST, 100, 0xfff, ITEM_ALASTORS_HOOD
-	scene_items MarsLighthouseEntranceBalm, -1
+	scene_items MarsLighthouseBalm, -1
 	item CONTAINER_CHEST, 100, 0xe00, ITEM_ORIHALCON
-	scene_items MarsLighthouseEntranceValkyrieMailChest, -1
+	scene_items MarsLighthouseDragonFace, -1
 	item CONTAINER_CHEST, 100, 0xe01, ITEM_VALKYRIE_MAIL
-	scene_items MarsLighthouseEntranceSolBladeChest, -1
+	scene_items MarsLighthouseCrackedIce, -1
 	item CONTAINER_CHEST, 100, 0xe02, ITEM_SOL_BLADE
 	scene_items MarsLighthouseJupiterTower, -1
 	item CONTAINER_CHEST, 101, 0xe03, ITEM_PSY_CRYSTAL
-	scene_items AnemosInnerSanctumDragonSkinChest, -1
+	scene_items AnemosInnerSanctumGate, -1
 	item CONTAINER_CHEST, 100, 0xe04, ITEM_DRAGON_SKIN
-	scene_items AnemosInnerSanctumOrihalconChest, -1
+	scene_items AnemosInnerSanctumCrackedFloor, -1
 	item CONTAINER_CHEST, 1, 0xe05, ITEM_DARK_MATTER
 	item CONTAINER_CHEST, 2, 0xe06, ITEM_ORIHALCON
 	scene_items TrialRoadStages, -1
@@ -515,19 +515,19 @@ SceneItems:
 	item CONTAINER_CHEST, 109, FLAG_TRIAL_ROAD_STAGE_ITEM_LAST, ITEM_POTION
 	scene_items TrialRoadGasp, -1
 	item CONTAINER_CHEST, 100, 0xe5a, ITEM_ELIXIR
-	scene_items CavernsIndra, -1
+	scene_items IndraCavern, -1
 	item CONTAINER_STONE_TABLET, 1, SUMMON_ZAGAN, SUMMON_ZAGAN
-	scene_items CavernsOsenia, -1
+	scene_items OseniaCavern, -1
 	item CONTAINER_STONE_TABLET, 1, SUMMON_MEGAERA, SUMMON_MEGAERA
-	scene_items CavernsAngara, -1
+	scene_items AngaraCavern, -1
 	item CONTAINER_STONE_TABLET, 1, SUMMON_HAURES, SUMMON_HAURES
-	scene_items CavernsAtteka, -1
+	scene_items AttekaCavern, -1
 	item CONTAINER_STONE_TABLET, 2, SUMMON_COATLICUE, SUMMON_COATLICUE
 	scene_items IsletCaveSentinel, -1
 	item CONTAINER_STONE_TABLET, 1, SUMMON_CATASTROPHE, SUMMON_CATASTROPHE
-	scene_items AnemosInnerSanctumGuardian, -1
+	scene_items AnemosInnerSanctumMimicStones, -1
 	item CONTAINER_STONE_TABLET, 100, SUMMON_CHARON, SUMMON_CHARON
-	scene_items AnemosInnerSanctumEntrance, -1
+	scene_items AnemosInnerSanctumDullahan, -1
 	item CONTAINER_STONE_TABLET, 100, SUMMON_IRIS, SUMMON_IRIS
 	scene_items WorldMap, -1
 	item CONTAINER_POND, 100, 0xe5b, ITEM_RUSTY_AXE

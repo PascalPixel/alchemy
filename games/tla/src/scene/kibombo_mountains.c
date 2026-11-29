@@ -1,18 +1,17 @@
 // The Kibombo Mountains, the pass the Kibombo warriors guard on the way to their village, in three
-// rooms: the chest room with the Disk Axe, the ledges above it where Waft hides, and the small
-// cavern behind a bush.
+// rooms: the south pass with the Disk Axe chest, the north ledges above it where Waft hides, and
+// the small cavern behind a bush.
 //
 // As the party nears the pass, warriors report to one another that the way is clear
 // (scKibomboMountainsGuardsReport), and from then on any guard who sees Felix shouts for the others
-// and the party is marched back down the road (scKibomboMountainsGuardSpotsParty). In the chest
+// and the party is marched back down the road (scKibomboMountainsGuardSpotsParty). In the south
 // room the party climbs the vines past the second guard, hops across the two crates below him once
 // they are pushed into place, drops a pillar into the gap in the west as a shortcut, and pushes the
 // crate along the first guard's ledge to hide behind it; the rope over the third guard is tied with
-// Lash. On the ledges above, a crate pushed off a ledge knocks out the guard below, a pillar
-// dropped into the dog's run shuts the dog in, and Tremor shakes a bone off a crate to keep the dog
-// busy; Whirlwind blows the bush from the cavern's way in. Later, with Frost and Growth, an ice
-// pillar and a vine lead up to Waft (scKibomboMountainsFightWaft), and the warriors let the party
-// pass.
+// Lash. In the north room, a crate pushed off a ledge knocks out the guard below, a pillar dropped
+// into the dog's run shuts the dog in, and Tremor shakes a bone off a crate to keep the dog busy;
+// Whirlwind blows the bush from the cavern's way in. Later, with Frost and Growth, an ice pillar
+// and a vine lead up to Waft (scKibomboMountainsFightWaft), and the warriors let the party pass.
 
 #include "item_ids.h"
 #include "field/script_inline.h"
@@ -27,28 +26,28 @@
 
 // Once the message of the Gabomba is carried the Kibombo let the party pass: the guards and the dog
 // are gone.
-#define FLAG_KIBOMBO_LETS_PARTY_PASS            FLAG_GABOMBA_MESSAGE_CARRIED
-#define FLAG_KIBOMBO_GUARDS_REPORTED            0x880
-#define FLAG_KIBOMBO_BUSH_BLOWN_AWAY            0x882
+#define FLAG_KIBOMBO_LETS_PARTY_PASS         FLAG_GABOMBA_MESSAGE_CARRIED
+#define FLAG_KIBOMBO_GUARDS_REPORTED         0x880
+#define FLAG_KIBOMBO_BUSH_BLOWN_AWAY         0x882
 // Set once the party has lashed the rope between the posts.
-#define FLAG_KIBOMBO_ROPE_TIED                  0x9e8
-#define FLAG_KIBOMBO_FIRST_PILLAR_DROPPED       0x8e7
-#define FLAG_KIBOMBO_SECOND_PILLAR_DROPPED      0x8e8
+#define FLAG_KIBOMBO_ROPE_TIED               0x9e8
+#define FLAG_KIBOMBO_FIRST_PILLAR_DROPPED    0x8e7
+#define FLAG_KIBOMBO_SECOND_PILLAR_DROPPED   0x8e8
 // For this visit: the lower guard knocked out by the crate, the dog shut in south or north of the
 // dropped crate or eating the bone, and the party turned back by the guards.
-#define FLAG_GUARD_KNOCKED_OUT                  FLAG_SCENE_TEMP_00
-#define FLAG_DOG_SHUT_SOUTH                     FLAG_SCENE_TEMP_01
-#define FLAG_DOG_EATING_BONE                    FLAG_SCENE_TEMP_02
-#define FLAG_DOG_SHUT_NORTH                     FLAG_SCENE_TEMP_03
-#define FLAG_TURNED_BACK                        FLAG_AREA_TEMP_00
-// For this visit: the first and second puddles of the Disk Axe room frozen, the Waft room's puddle
+#define FLAG_GUARD_KNOCKED_OUT               FLAG_SCENE_TEMP_00
+#define FLAG_DOG_SHUT_SOUTH                  FLAG_SCENE_TEMP_01
+#define FLAG_DOG_EATING_BONE                 FLAG_SCENE_TEMP_02
+#define FLAG_DOG_SHUT_NORTH                  FLAG_SCENE_TEMP_03
+#define FLAG_TURNED_BACK                     FLAG_AREA_TEMP_00
+// For this visit: the first and second puddles of the south room frozen, the north room's puddle
 // frozen and its sprout grown, and the dog's pillar and the guard's crate dropped.
-#define FLAG_DISK_AXE_ROOM_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP_10
-#define FLAG_DISK_AXE_ROOM_SECOND_PUDDLE_FROZEN FLAG_SCENE_TEMP_11
-#define FLAG_WAFT_ROOM_PUDDLE_FROZEN            FLAG_SCENE_TEMP_21
-#define FLAG_SPROUT_GROWN                       FLAG_SCENE_TEMP_22
-#define FLAG_DOG_PILLAR_DROPPED                 FLAG_SCENE_TEMP_23
-#define FLAG_GUARD_CRATE_DROPPED                FLAG_SCENE_TEMP_24
+#define FLAG_SOUTH_ROOM_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP_10
+#define FLAG_SOUTH_ROOM_SECOND_PUDDLE_FROZEN FLAG_SCENE_TEMP_11
+#define FLAG_NORTH_ROOM_PUDDLE_FROZEN        FLAG_SCENE_TEMP_21
+#define FLAG_SPROUT_GROWN                    FLAG_SCENE_TEMP_22
+#define FLAG_DOG_PILLAR_DROPPED              FLAG_SCENE_TEMP_23
+#define FLAG_GUARD_CRATE_DROPPED             FLAG_SCENE_TEMP_24
 
 // The window the rooms open with: a shape in Japanese, an interlaced wipe in every edition but the
 // Japanese.
@@ -58,8 +57,8 @@
 #    define ROOM_TRANSITION SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE)
 #endif
 
-// The room where Waft hides above the guards, by the rows of KibomboMountainsWaftPlacements.
-typedef enum KIBOMBO_MOUNTAINS_WAFT_ACTOR_ID
+// The north room where Waft hides above the guards, by the rows of KibomboMountainsNorthPlacements.
+typedef enum KIBOMBO_MOUNTAINS_NORTH_ACTOR_ID
 {
     // The warrior on watch above the dog, who also shouts when it barks.
     ACTOR_UPPER_GUARD = ACTOR_FIRST_PLACED,
@@ -83,10 +82,10 @@ typedef enum KIBOMBO_MOUNTAINS_WAFT_ACTOR_ID
     // Unused: an unseen marker under the trees south of the dog's pillar. It draws nothing, and no
     // cue or script names it; the room only takes away its shadow and collision as it opens.
     ACTOR_UNSEEN_MARKER
-} KIBOMBO_MOUNTAINS_WAFT_ACTOR_ID;
+} KIBOMBO_MOUNTAINS_NORTH_ACTOR_ID;
 
-// The room of the Disk Axe chest, by the rows of KibomboMountainsDiskAxeChestPlacements.
-typedef enum KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_ACTOR_ID
+// The south room, with the Disk Axe chest, by the rows of KibomboMountainsSouthPlacements.
+typedef enum KIBOMBO_MOUNTAINS_SOUTH_ACTOR_ID
 {
     ACTOR_WEST_ROPE_POST = ACTOR_FIRST_PLACED,
     ACTOR_EAST_ROPE_POST,
@@ -115,15 +114,15 @@ typedef enum KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_ACTOR_ID
     ACTOR_WARRIOR_D,
     ACTOR_WARRIOR_E,
     ACTOR_WARRIOR_F
-} KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_ACTOR_ID;
+} KIBOMBO_MOUNTAINS_SOUTH_ACTOR_ID;
 
-// The chest room's entrances the guards send the party back to: the first time it is caught on a
+// The south room's entrances the guards send the party back to: the first time it is caught on a
 // visit the warriors march it down the road, after that it is only put back.
-typedef enum KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_ENTRANCE
+typedef enum KIBOMBO_MOUNTAINS_SOUTH_ENTRANCE
 {
     ENTRANCE_CAUGHT = 8,
     ENTRANCE_CAUGHT_AGAIN
-} KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_ENTRANCE;
+} KIBOMBO_MOUNTAINS_SOUTH_ENTRANCE;
 
 // The metatile where the dog's pillar lands off its ledge, beside the dog's run.
 #define DOG_PILLAR_METATILE_X  47
@@ -135,7 +134,7 @@ typedef enum KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_ENTRANCE
 // The rooms' own metatile behaviours, named by what stands near them.
 typedef enum KIBOMBO_MOUNTAINS_METATILE_BEHAVIOR
 {
-    // Waft's ledges: south west of the upper guard, metatiles (35, 21) to (35, 23), and south east
+    // The north room: south west of the upper guard, metatiles (35, 21) to (35, 23), and south east
     // of him, (41, 23) to (41, 26); by the north end of the dog's run, (49, 22) to (49, 24), (45,
     // 24) and (45, 25); south of the lower guard's path, (51, 36) to (51, 38) and (47, 38) to (47,
     // 40), and south east of it, (54, 38) to (55, 41); and by the south end of the dog's run, (50,
@@ -146,9 +145,9 @@ typedef enum KIBOMBO_MOUNTAINS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_SOUTH_OF_LOWER_GUARD,
     METATILE_BEHAVIOR_SOUTH_EAST_OF_LOWER_GUARD,
     METATILE_BEHAVIOR_SOUTH_END_OF_DOG_RUN,
-    // Waft's ledges: the edge Felix jumps west from, metatile (43, 30).
+    // The north room: the edge Felix jumps west from, metatile (43, 30).
     METATILE_BEHAVIOR_JUMP_WEST           = 33,
-    // The chest room: the first guard's ledge west of where he paces, metatiles (8, 18) to (10,
+    // The south room: the first guard's ledge west of where he paces, metatiles (8, 18) to (10,
     // 19), and east of it, (16, 18) to (19, 18); east of the second guard, (18, 28) to (18, 30),
     // and south of him, (14, 30) to (17, 32); between the torches below him, (15, 33) to (16, 34);
     // and the rope's line above the third guard, (26, 12) and (27, 12), and the metatiles west of
@@ -199,21 +198,21 @@ const Uint32 *scGetExits(void)
 #include "shared/actor_bob.c"
 
 extern ACTOR_PLACE KibomboMountainsPlacements[];
-extern ACTOR_PLACE KibomboMountainsWaftPlacements[];
-extern ACTOR_PLACE KibomboMountainsDiskAxeChestPlacements[];
+extern ACTOR_PLACE KibomboMountainsNorthPlacements[];
+extern ACTOR_PLACE KibomboMountainsSouthPlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_KIBOMBO_MOUNTAINS_WAFT)
-        return KibomboMountainsWaftPlacements;
-    if (scene == SCENE_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST)
-        return KibomboMountainsDiskAxeChestPlacements;
+    if (scene == SCENE_KIBOMBO_MOUNTAINS_NORTH)
+        return KibomboMountainsNorthPlacements;
+    if (scene == SCENE_KIBOMBO_MOUNTAINS_SOUTH)
+        return KibomboMountainsSouthPlacements;
     return KibomboMountainsPlacements;
 }
 
-// Piers casts Frost on the puddle on the third level of Waft's ledges: it freezes into an ice
+// Piers casts Frost on the puddle on the third level of the north room: it freezes into an ice
 // pillar, and the metatile beside it, (22, 32), becomes one Felix can hop across on its top.
 void scKibomboMountainsFreezePuddle(void)
 {
@@ -222,7 +221,7 @@ void scKibomboMountainsFreezePuddle(void)
     actor->priorityFlags = 0;
     actor->motionFlags   = 0;
     fdMapGridCopyMetatileAttributes(24, 32, 1, 1, 22, 32);
-    fdScriptSetFlag(FLAG_WAFT_ROOM_PUDDLE_FROZEN);
+    fdScriptSetFlag(FLAG_NORTH_ROOM_PUDDLE_FROZEN);
 }
 
 // Growth on the sprout near Waft's ledge: it grows into a vine, and metatiles (28, 33) and (28, 34)
@@ -247,7 +246,7 @@ void scKibomboMountainsStartPushingGuardCrate(Sint32 unused, Sint32 id)
 
 extern Sint32 KibomboMountainsCrateJumpScript[];
 
-// Felix pushes the pillar or the crate off its ledge on Waft's ledges. The pillar lands in the
+// Felix pushes the pillar or the crate off its ledge in the north room. The pillar lands in the
 // middle of the dog's run, metatile (47, 28), shutting the dog in north or south of it (a dog
 // caught under it cries out and is pushed aside), and Felix can hop across its top. The crate lands
 // on the lower guard's path, metatile (53, 36): if the guard is under it, he walks into it and is
@@ -367,20 +366,20 @@ void scKibomboMountainsTremorDropsBone(void)
     fdScriptEnd();
 }
 
-// Felix casts Whirlwind on the bush on Waft's ledges: the bush blows away, and the opening behind
+// Felix casts Whirlwind on the bush in the north room: the bush blows away, and the opening behind
 // it leads into the small cavern.
 void scKibomboMountainsBlowAwayBush(void)
 {
     syGameFlagSet(FLAG_KIBOMBO_BUSH_BLOWN_AWAY);
 }
 
-// Felix walks west off the edge at metatile (43, 30) on Waft's ledges and jumps the gap ahead.
+// Felix walks west off the edge at metatile (43, 30) in the north room and jumps the gap ahead.
 void scKibomboMountainsJumpForward(void)
 {
     fdTryJumpForward();
 }
 
-// Piers casts Frost on the puddle high in the north west of the chest room, metatile (4, 16): it
+// Piers casts Frost on the puddle high in the north west of the south room, metatile (4, 16): it
 // freezes into an ice pillar Felix can hop across.
 void scKibomboMountainsFreezeFirstPuddle(void)
 {
@@ -389,10 +388,10 @@ void scKibomboMountainsFreezeFirstPuddle(void)
     actor->priorityFlags = 0;
     actor->motionFlags   = 0;
     fdMapGridCopyMetatileAttributes(6, 16, 1, 1, 4, 16);
-    fdScriptSetFlag(FLAG_DISK_AXE_ROOM_FIRST_PUDDLE_FROZEN);
+    fdScriptSetFlag(FLAG_SOUTH_ROOM_FIRST_PUDDLE_FROZEN);
 }
 
-// Piers casts Frost on the puddle on the west path of the chest room, metatile (10, 30): it freezes
+// Piers casts Frost on the puddle on the west path of the south room, metatile (10, 30): it freezes
 // into an ice pillar Felix can hop across.
 void scKibomboMountainsFreezeSecondPuddle(void)
 {
@@ -401,14 +400,14 @@ void scKibomboMountainsFreezeSecondPuddle(void)
     actor->priorityFlags = 0;
     actor->motionFlags   = 0;
     fdMapGridCopyMetatileAttributes(8, 30, 1, 1, 10, 30);
-    fdScriptSetFlag(FLAG_DISK_AXE_ROOM_SECOND_PUDDLE_FROZEN);
+    fdScriptSetFlag(FLAG_SOUTH_ROOM_SECOND_PUDDLE_FROZEN);
 }
 
-// Nothing visible happens as Felix starts pushing one of the chest room's two pairs of crates: the
+// Nothing visible happens as Felix starts pushing one of the south room's two pairs of crates: the
 // pair on the first guard's ledge, (8, 18) and (19, 15), or the pair below the second guard, (20,
 // 34) and (27, 33). The ground the pair stood on is laid back from the copy kept beside the map, so
 // that the metatiles they leave are ordinary ground again.
-void scKibomboMountainsStartPushingChestRoomCrate(Sint32 unused, Sint32 id)
+void scKibomboMountainsStartPushingSouthRoomCrate(Sint32 unused, Sint32 id)
 {
     if (id == ACTOR_LOWER_WEST_CRATE || id == ACTOR_LOWER_EAST_CRATE)
         fdMapGridCopyMetatileAttributes(120, 33, 8, 2, 20, 33);
@@ -426,11 +425,11 @@ void scKibomboMountainsSetCrateMetatile(Sint32 id, Sint32 srcX, Sint32 srcY)
     fdMapGridCopyMetatileAttributes(srcX, srcY, 1, 1, x, z);
 }
 
-// Felix finishes pushing a crate or pillar in the chest room. The pillar in the west, pushed off
+// Felix finishes pushing a crate or pillar in the south room. The pillar in the west, pushed off
 // its ledge into the gap at metatile (4, 28), lands for good as a shortcut Felix can hop across;
 // the pillar by the chest, dropped to metatile (28, 30), lands where he can climb it. Where the two
 // crates below the second guard stop, Felix can hop across their tops.
-void scKibomboMountainsFinishPushingChestRoomCrate(Sint32 unused, Sint32 id)
+void scKibomboMountainsFinishPushingSouthRoomCrate(Sint32 unused, Sint32 id)
 {
     if (id == ACTOR_FIRST_DROPPED_PILLAR)
     {
@@ -482,18 +481,18 @@ void scKibomboMountainsFinishPushingChestRoomCrate(Sint32 unused, Sint32 id)
 }
 
 extern CUE KibomboMountainsCues[];
-extern CUE KibomboMountainsWaftCues[];
-extern CUE KibomboMountainsDiskAxeChestCues[];
+extern CUE KibomboMountainsNorthCues[];
+extern CUE KibomboMountainsSouthCues[];
 extern CUE KibomboMountainsCavernCues[];
 
 const CUE *scGetCues(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_KIBOMBO_MOUNTAINS_WAFT)
-        return KibomboMountainsWaftCues;
-    if (scene == SCENE_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST)
-        return KibomboMountainsDiskAxeChestCues;
+    if (scene == SCENE_KIBOMBO_MOUNTAINS_NORTH)
+        return KibomboMountainsNorthCues;
+    if (scene == SCENE_KIBOMBO_MOUNTAINS_SOUTH)
+        return KibomboMountainsSouthCues;
     if (scene == SCENE_KIBOMBO_MOUNTAINS_CAVERN)
         return KibomboMountainsCavernCues;
     return KibomboMountainsCues;
@@ -501,9 +500,9 @@ const CUE *scGetCues(void)
 
 void   scKibomboMountainsGuardsTurnPartyBack(void);
 
-// Sets up the room the party enters: in Waft's room the puddle, vine, pillar and crate as this
+// Sets up the room the party enters: in the north room the puddle, vine, pillar and crate as this
 // visit left them, the bone on its crate or in the dog's mouth, and the bush unless blown away; in
-// the chest room the rope, the puddles, the dropped pillars and the crates' metatiles, and the
+// the south room the rope, the puddles, the dropped pillars and the crates' metatiles, and the
 // warriors marching the party back if it was caught. Returns 0.
 Sint32 scInit(void)
 {
@@ -515,7 +514,7 @@ Sint32 scInit(void)
     FieldStateWork->transition                              = ROOM_TRANSITION;
     fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     scene                                                   = MainRoutineStateWork.next;
-    if (scene == SCENE_KIBOMBO_MOUNTAINS_WAFT)
+    if (scene == SCENE_KIBOMBO_MOUNTAINS_NORTH)
     {
         fdActorSetSpritePriority(ACTOR_WAFT, 1);
         fdActorSetSpritePriority(ACTOR_UNSEEN_MARKER, 1);
@@ -528,7 +527,7 @@ Sint32 scInit(void)
             fdMapCopyMetatileAttributeRect(30, 35, 1, 1, 28, 34);
             fdMapCopyMetatileAttributeRect(30, 34, 1, 1, 28, 33);
         }
-        if (syGameFlagGet(FLAG_WAFT_ROOM_PUDDLE_FROZEN))
+        if (syGameFlagGet(FLAG_NORTH_ROOM_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(24, 32, 1, 1, 22, 32);
         if (syGameFlagGet(FLAG_DOG_PILLAR_DROPPED))
             fdMapGridCopyMetatileAttributes(49, 28, 1, 1, 47, 28);
@@ -559,15 +558,15 @@ Sint32 scInit(void)
         else
             fdActorGetById(ACTOR_CAVERN_BUSH)->scaleY = toFIXED(5) / 4;
     }
-    else if (scene == SCENE_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST)
+    else if (scene == SCENE_KIBOMBO_MOUNTAINS_SOUTH)
     {
         fdActorSetSpritePriority(ACTOR_WEST_ROPE_POST, 1);
         fdActorSetSpritePriority(ACTOR_EAST_ROPE_POST, 1);
         fdRopeInit();
         scFieldRopePlace(0, FLAG_KIBOMBO_ROPE_TIED, ACTOR_WEST_ROPE_POST, ACTOR_EAST_ROPE_POST);
-        if (syGameFlagGet(FLAG_DISK_AXE_ROOM_FIRST_PUDDLE_FROZEN))
+        if (syGameFlagGet(FLAG_SOUTH_ROOM_FIRST_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(6, 16, 1, 1, 4, 16);
-        if (syGameFlagGet(FLAG_DISK_AXE_ROOM_SECOND_PUDDLE_FROZEN))
+        if (syGameFlagGet(FLAG_SOUTH_ROOM_SECOND_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(8, 30, 1, 1, 10, 30);
         if (syGameFlagGet(FLAG_KIBOMBO_FIRST_PILLAR_DROPPED))
         {
@@ -762,7 +761,7 @@ void scKibomboMountainsGuardsTurnPartyBack(void)
 void scKibomboMountainsSendPartyBack(void)
 {
     Sint32 moved = fdScriptGetFlag(FLAG_TURNED_BACK);
-    Sint32 scene = SCENE_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST;
+    Sint32 scene = SCENE_KIBOMBO_MOUNTAINS_SOUTH;
 
     if (moved)
         fdScriptSetDestination(scene, ENTRANCE_CAUGHT_AGAIN);
@@ -882,8 +881,8 @@ void scKibomboMountainsStepWestOfThirdGuard(void)
     scKibomboMountainsGuardSpotsParty(ACTOR_THIRD_GUARD);
 }
 
-// Felix steps south west of the upper guard on Waft's ledges, metatiles (35,
-// 21) to (35, 23): the guard sees him and the party is sent back.
+// Felix steps south west of the upper guard in the north room, metatiles (35, 21) to (35, 23): the
+// guard sees him and the party is sent back.
 void scKibomboMountainsStepWestOfUpperGuard(void)
 {
     scKibomboMountainsGuardSpotsParty(ACTOR_UPPER_GUARD);
@@ -952,23 +951,23 @@ UNUSED Sint32 KibomboMountainsFlameRisesScript[] = {
 #include "shared/scene_entrances_default.c"
 
 Uint32 SceneExits[] = {
-    SCENE_EXITS(KibomboMountainsWaft),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_WAFT_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_KIBOMBO_MOUNTAINS_WAFT, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_EAST_A, KibomboMountainsDiskAxeChest, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_FROM_KIBOMBO_MOUNTAINS_WAFT_EAST_A, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_EAST_B, KibomboMountainsDiskAxeChest, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_FROM_KIBOMBO_MOUNTAINS_WAFT_EAST_B, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_WEST, KibomboMountainsDiskAxeChest, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_FROM_KIBOMBO_MOUNTAINS_WAFT_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_CAVERN_NORTH, KibomboMountainsCavern, KIBOMBO_MOUNTAINS_CAVERN_FROM_KIBOMBO_MOUNTAINS_WAFT_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_A, KibomboMountainsCavern, KIBOMBO_MOUNTAINS_CAVERN_FROM_KIBOMBO_MOUNTAINS_WAFT_SOUTH_A, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_B, KibomboMountainsCavern, KIBOMBO_MOUNTAINS_CAVERN_FROM_KIBOMBO_MOUNTAINS_WAFT_SOUTH_B, EXIT_FLAG_NONE),
-    SCENE_EXITS(KibomboMountainsDiskAxeChest),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_KIBOMBO_MOUNTAINS_WAFT_EAST_A, KibomboMountainsWaft, KIBOMBO_MOUNTAINS_WAFT_FROM_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_EAST_A, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_KIBOMBO_MOUNTAINS_WAFT_EAST_B, KibomboMountainsWaft, KIBOMBO_MOUNTAINS_WAFT_FROM_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_EAST_B, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_KIBOMBO_MOUNTAINS_WAFT_WEST, KibomboMountainsWaft, KIBOMBO_MOUNTAINS_WAFT_FROM_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_WEST, EXIT_FLAG_NONE),
+    SCENE_EXITS(KibomboMountainsNorth),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_NORTH_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_KIBOMBO_MOUNTAINS_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_SOUTH_EAST_A, KibomboMountainsSouth, KIBOMBO_MOUNTAINS_SOUTH_FROM_KIBOMBO_MOUNTAINS_NORTH_EAST_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_SOUTH_EAST_B, KibomboMountainsSouth, KIBOMBO_MOUNTAINS_SOUTH_FROM_KIBOMBO_MOUNTAINS_NORTH_EAST_B, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_SOUTH_WEST, KibomboMountainsSouth, KIBOMBO_MOUNTAINS_SOUTH_FROM_KIBOMBO_MOUNTAINS_NORTH_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_CAVERN_NORTH, KibomboMountainsCavern, KIBOMBO_MOUNTAINS_CAVERN_FROM_KIBOMBO_MOUNTAINS_NORTH_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_A, KibomboMountainsCavern, KIBOMBO_MOUNTAINS_CAVERN_FROM_KIBOMBO_MOUNTAINS_NORTH_SOUTH_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_B, KibomboMountainsCavern, KIBOMBO_MOUNTAINS_CAVERN_FROM_KIBOMBO_MOUNTAINS_NORTH_SOUTH_B, EXIT_FLAG_NONE),
+    SCENE_EXITS(KibomboMountainsSouth),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_SOUTH_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_KIBOMBO_MOUNTAINS_SOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_SOUTH_TO_KIBOMBO_MOUNTAINS_NORTH_EAST_A, KibomboMountainsNorth, KIBOMBO_MOUNTAINS_NORTH_FROM_KIBOMBO_MOUNTAINS_SOUTH_EAST_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_SOUTH_TO_KIBOMBO_MOUNTAINS_NORTH_EAST_B, KibomboMountainsNorth, KIBOMBO_MOUNTAINS_NORTH_FROM_KIBOMBO_MOUNTAINS_SOUTH_EAST_B, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_SOUTH_TO_KIBOMBO_MOUNTAINS_NORTH_WEST, KibomboMountainsNorth, KIBOMBO_MOUNTAINS_NORTH_FROM_KIBOMBO_MOUNTAINS_SOUTH_WEST, EXIT_FLAG_NONE),
     SCENE_EXITS(KibomboMountainsCavern),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_WAFT_NORTH, KibomboMountainsWaft, KIBOMBO_MOUNTAINS_WAFT_FROM_KIBOMBO_MOUNTAINS_CAVERN_NORTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_WAFT_SOUTH_A, KibomboMountainsWaft, KIBOMBO_MOUNTAINS_WAFT_FROM_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_A, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_WAFT_SOUTH_B, KibomboMountainsWaft, KIBOMBO_MOUNTAINS_WAFT_FROM_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_B, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_NORTH_NORTH, KibomboMountainsNorth, KIBOMBO_MOUNTAINS_NORTH_FROM_KIBOMBO_MOUNTAINS_CAVERN_NORTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_NORTH_SOUTH_A, KibomboMountainsNorth, KIBOMBO_MOUNTAINS_NORTH_FROM_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_A, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_NORTH_SOUTH_B, KibomboMountainsNorth, KIBOMBO_MOUNTAINS_NORTH_FROM_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_B, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -1082,8 +1081,8 @@ Sint32 KibomboMountainsDogRunScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// Waft's ledges' actors, by KIBOMBO_MOUNTAINS_WAFT_ACTOR_ID.
-ACTOR_PLACE KibomboMountainsWaftPlacements[] = {
+// The north room's actors, by KIBOMBO_MOUNTAINS_NORTH_ACTOR_ID.
+ACTOR_PLACE KibomboMountainsNorthPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KIBOMBO_WARRIOR, FLAG_KIBOMBO_LETS_PARTY_PASS, KibomboMountainsWatchScript, 616, 0, 328, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_KIBOMBO_WARRIOR, FLAG_KIBOMBO_LETS_PARTY_PASS, KibomboMountainsPaceScript, 824, 0, 584, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_DOG, FLAG_KIBOMBO_LETS_PARTY_PASS, KibomboMountainsDogRunScript, 760, 0, 488, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -1151,8 +1150,8 @@ Sint32 KibomboMountainsSecondGuardPaceScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The chest room's actors, by KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_ACTOR_ID.
-ACTOR_PLACE KibomboMountainsDiskAxeChestPlacements[] = {
+// The south room's actors, by KIBOMBO_MOUNTAINS_SOUTH_ACTOR_ID.
+ACTOR_PLACE KibomboMountainsSouthPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 392, 0, 200, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 456, 0, 200, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_KIBOMBO_WARRIOR, FLAG_KIBOMBO_LETS_PARTY_PASS, KibomboMountainsFirstGuardPaceScript, 200, 0, 296, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -1182,15 +1181,15 @@ CUE KibomboMountainsCues[] = {
     {CUE_TABLE_END},
 };
 
-// The cues of Waft's ledges.
-CUE KibomboMountainsWaftCues[] = {
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_WAFT_TO_WORLD_MAP, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_WAFT_TO_WORLD_MAP},
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_EAST_A, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_EAST_A},
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_EAST_B, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_EAST_B},
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_WEST, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_WEST},
-    {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_CAVERN_NORTH, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_CAVERN_NORTH},
-    {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_A, IF_FLAG_SET(FLAG_KIBOMBO_BUSH_BLOWN_AWAY), KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_A},
-    {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_B, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_WAFT_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_B},
+// The north room's cues.
+CUE KibomboMountainsNorthCues[] = {
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_NORTH_TO_WORLD_MAP, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_NORTH_TO_WORLD_MAP},
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_SOUTH_EAST_A, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_SOUTH_EAST_A},
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_SOUTH_EAST_B, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_SOUTH_EAST_B},
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_SOUTH_WEST, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_SOUTH_WEST},
+    {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_CAVERN_NORTH, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_CAVERN_NORTH},
+    {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_A, IF_FLAG_SET(FLAG_KIBOMBO_BUSH_BLOWN_AWAY), KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_A},
+    {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_B, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_NORTH_TO_KIBOMBO_MOUNTAINS_CAVERN_SOUTH_B},
     {CUE_STEP, METATILE_BEHAVIOR_WEST_OF_UPPER_GUARD, FLAG_KIBOMBO_LETS_PARTY_PASS, SCRIPT_REF(scKibomboMountainsStepWestOfUpperGuard)},
     {CUE_STEP, METATILE_BEHAVIOR_EAST_OF_UPPER_GUARD, FLAG_KIBOMBO_LETS_PARTY_PASS, SCRIPT_REF(scKibomboMountainsStepEastOfUpperGuard)},
     {CUE_STEP, METATILE_BEHAVIOR_NORTH_END_OF_DOG_RUN, FLAG_KIBOMBO_LETS_PARTY_PASS, SCRIPT_REF(scKibomboMountainsStepByNorthEndOfDogRun)},
@@ -1206,7 +1205,7 @@ CUE KibomboMountainsWaftCues[] = {
     {CUE_TALK, ACTOR_GUARD_CRATE, IF_FLAG_SET(FLAG_GUARD_KNOCKED_OUT), MSGNO(MsgKibomboMountainsHeyWhosThereGetMe)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_GUARD_CRATE, IF_FLAG_SET(FLAG_GUARD_KNOCKED_OUT), MSGNO(MsgKibomboMountainsItsDarkItsCrampedSomebody)},
     {CUE_TALK, ACTOR_WAFT, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFightWaft)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE, FLAG_WAFT_ROOM_PUDDLE_FROZEN, SCRIPT_REF(scKibomboMountainsFreezePuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE, FLAG_NORTH_ROOM_PUDDLE_FROZEN, SCRIPT_REF(scKibomboMountainsFreezePuddle)},
     {PSYNERGY_ON_ACTOR(ABILITY_GROWTH), ACTOR_SPROUT, FLAG_SPROUT_GROWN, SCRIPT_REF(scKibomboMountainsGrowVine)},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_CAVERN_BUSH, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsBlowAwayBush)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_DOG_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsDropOffLedge)},
@@ -1217,12 +1216,12 @@ CUE KibomboMountainsWaftCues[] = {
     {CUE_TABLE_END},
 };
 
-// The chest room's cues.
-CUE KibomboMountainsDiskAxeChestCues[] = {
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_WORLD_MAP, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_WORLD_MAP},
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_KIBOMBO_MOUNTAINS_WAFT_EAST_A, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_KIBOMBO_MOUNTAINS_WAFT_EAST_A},
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_KIBOMBO_MOUNTAINS_WAFT_EAST_B, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_KIBOMBO_MOUNTAINS_WAFT_EAST_B},
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_KIBOMBO_MOUNTAINS_WAFT_WEST, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_DISK_AXE_CHEST_TO_KIBOMBO_MOUNTAINS_WAFT_WEST},
+// The south room's cues.
+CUE KibomboMountainsSouthCues[] = {
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_SOUTH_TO_WORLD_MAP, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_SOUTH_TO_WORLD_MAP},
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_SOUTH_TO_KIBOMBO_MOUNTAINS_NORTH_EAST_A, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_SOUTH_TO_KIBOMBO_MOUNTAINS_NORTH_EAST_A},
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_SOUTH_TO_KIBOMBO_MOUNTAINS_NORTH_EAST_B, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_SOUTH_TO_KIBOMBO_MOUNTAINS_NORTH_EAST_B},
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_SOUTH_TO_KIBOMBO_MOUNTAINS_NORTH_WEST, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_SOUTH_TO_KIBOMBO_MOUNTAINS_NORTH_WEST},
     {CUE_STEP, METATILE_BEHAVIOR_WEST_OF_FIRST_GUARD, FLAG_KIBOMBO_LETS_PARTY_PASS, SCRIPT_REF(scKibomboMountainsStepWestOfFirstGuard)},
     {CUE_STEP, METATILE_BEHAVIOR_EAST_OF_FIRST_GUARD, FLAG_KIBOMBO_LETS_PARTY_PASS, SCRIPT_REF(scKibomboMountainsStepEastOfFirstGuard)},
     {CUE_STEP, METATILE_BEHAVIOR_EAST_OF_SECOND_GUARD, FLAG_KIBOMBO_LETS_PARTY_PASS, SCRIPT_REF(scKibomboMountainsStepEastOfSecondGuard)},
@@ -1230,31 +1229,31 @@ CUE KibomboMountainsDiskAxeChestCues[] = {
     {CUE_STEP, METATILE_BEHAVIOR_BETWEEN_TORCHES, FLAG_KIBOMBO_GUARDS_REPORTED, SCRIPT_REF(scKibomboMountainsGuardsReport)},
     {CUE_STEP, METATILE_BEHAVIOR_ROPE_ABOVE_THIRD_GUARD, FLAG_KIBOMBO_LETS_PARTY_PASS, SCRIPT_REF(scKibomboMountainsStepOnRopeAboveThirdGuard)},
     {CUE_STEP, METATILE_BEHAVIOR_WEST_OF_THIRD_GUARD, FLAG_KIBOMBO_LETS_PARTY_PASS, SCRIPT_REF(scKibomboMountainsStepWestOfThirdGuard)},
-    {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsStartPushingChestRoomCrate)},
-    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingChestRoomCrate)},
+    {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsStartPushingSouthRoomCrate)},
+    {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingSouthRoomCrate)},
     {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_WEST_ROPE_POST, FLAG_KIBOMBO_ROPE_TIED, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_PUDDLE, FLAG_DISK_AXE_ROOM_FIRST_PUDDLE_FROZEN, SCRIPT_REF(scKibomboMountainsFreezeFirstPuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SECOND_PUDDLE, FLAG_DISK_AXE_ROOM_SECOND_PUDDLE_FROZEN, SCRIPT_REF(scKibomboMountainsFreezeSecondPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_PUDDLE, FLAG_SOUTH_ROOM_FIRST_PUDDLE_FROZEN, SCRIPT_REF(scKibomboMountainsFreezeFirstPuddle)},
+    {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_SECOND_PUDDLE, FLAG_SOUTH_ROOM_SECOND_PUDDLE_FROZEN, SCRIPT_REF(scKibomboMountainsFreezeSecondPuddle)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_BLAZE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_WEST_TORCH, CONDITION_ALWAYS, 0},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_BLAZE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_EAST_TORCH, CONDITION_ALWAYS, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_DROPPED_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingChestRoomCrate)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_DROPPED_PILLAR, FLAG_KIBOMBO_FIRST_PILLAR_DROPPED, SCRIPT_REF(scKibomboMountainsFinishPushingChestRoomCrate)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_WEST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsStartPushingChestRoomCrate)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_EAST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsStartPushingChestRoomCrate)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_LOWER_WEST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsStartPushingChestRoomCrate)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_LOWER_EAST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsStartPushingChestRoomCrate)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingChestRoomCrate)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingChestRoomCrate)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_LOWER_WEST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingChestRoomCrate)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_LOWER_EAST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingChestRoomCrate)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_DROPPED_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingSouthRoomCrate)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_DROPPED_PILLAR, FLAG_KIBOMBO_FIRST_PILLAR_DROPPED, SCRIPT_REF(scKibomboMountainsFinishPushingSouthRoomCrate)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_WEST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsStartPushingSouthRoomCrate)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_EAST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsStartPushingSouthRoomCrate)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_LOWER_WEST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsStartPushingSouthRoomCrate)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_LOWER_EAST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsStartPushingSouthRoomCrate)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_WEST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingSouthRoomCrate)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingSouthRoomCrate)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_LOWER_WEST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingSouthRoomCrate)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_LOWER_EAST_CRATE, CONDITION_ALWAYS, SCRIPT_REF(scKibomboMountainsFinishPushingSouthRoomCrate)},
     {CUE_TABLE_END},
 };
 
 // The small cavern's cues.
 CUE KibomboMountainsCavernCues[] = {
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_WAFT_NORTH, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_WAFT_NORTH},
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_WAFT_SOUTH_A, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_WAFT_SOUTH_A},
-    {CUE_EXIT, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_WAFT_SOUTH_B, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_WAFT_SOUTH_B},
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_NORTH_NORTH, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_NORTH_NORTH},
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_NORTH_SOUTH_A, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_NORTH_SOUTH_A},
+    {CUE_EXIT, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_NORTH_SOUTH_B, CONDITION_ALWAYS, KIBOMBO_MOUNTAINS_CAVERN_TO_KIBOMBO_MOUNTAINS_NORTH_SOUTH_B},
     {CUE_TABLE_END},
 };
 // clang-format on

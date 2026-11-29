@@ -1,11 +1,11 @@
 // Garoh, the village of werewolves that guards Air's Rock, in five scenes that share this overlay:
-// the way up from the world map (SceneIdGarohWayUp), the path up to the village (SceneIdGarohPath,
-// whose chest holds the Hypnos Sword), the village itself (SceneIdGaroh), the tunnels under its
-// houses (SceneIdGarohTunnels) and the cave behind the rock by the sanctum
+// the entrance from the world map (SceneIdGarohEntrance), the path up to the village
+// (SceneIdGarohPath, whose chest holds the Hypnos Sword), the village itself (SceneIdGaroh), the
+// tunnels under its houses (SceneIdGarohTunnels) and the cave behind the rock by the sanctum
 // (SceneIdGarohWerewolfCave).
 //
-// The party first comes on a night of the full moon. Climbing the way up, the light turns to
-// evening and then to night (scGarohCrossLowerTwilightLine, scGarohCrossUpperTwilightLine); on the
+// The party first comes on a night of the full moon. Climbing through the entrance, the light turns
+// to evening and then to night (scGarohCrossLowerTwilightLine, scGarohCrossUpperTwilightLine); on
 // path a werewolf howls and runs past into the village (scGarohWerewolfRunsPast). The hooded
 // villagers say there are no werewolves, and by the sanctum an old werewolf peers out of the big
 // grey rock and hides again (scGarohWerewolfPeersFromCave). With Reveal from Air's Rock the party
@@ -45,11 +45,11 @@ void scGarohScatterDustRing(Sint32 id);
 #include "text/msg_ids.h"
 
 extern ACTOR_PLACE GarohVillageDayActorPlacements[];
-extern CUE         GarohWayUpCues[];
+extern CUE         GarohEntranceCues[];
 void               scGarohWerewolvesRevealThemselves(void);
 void               scGarohMahaTellsTheLegend(void);
 void               scGarohInitVillage(void);
-void               scGarohInitWayUp(void);
+void               scGarohInitEntrance(void);
 extern Uint32      GarohWerewolfLookAroundScript[];
 Sint32             scGarohMetWerewolves();
 void               scGarohOpenDoorAndEnter(void);
@@ -63,7 +63,7 @@ void               scGarohPlaceFourthPillar(void);
 void               scGarohPlacePushedPillar(void);
 void               scGarohRevealTunnelPassage(void);
 void               scGarohHideCaveEntrance(void);
-void               scGarohRestoreWayUpLight(void);
+void               scGarohRestoreEntranceLight(void);
 void               scGarohHideTunnelPassage(void);
 void               scGarohHideCavePassage(void);
 void               scGarohCrossLowerTwilightLine(void);
@@ -126,15 +126,15 @@ enum
     ACTOR_PATH_TIGHTROPE_POST_B
 };
 
-// The stone pillars on the way up to the village (SceneIdGarohWayUp), numbering the rows of
-// GarohWayUpActorPlacements: Move or a push takes each onto the slot where it sinks.
-typedef enum GAROH_WAY_UP_ACTOR_ID
+// The stone pillars in the entrance (SceneIdGarohEntrance), numbering the rows of
+// GarohEntranceActorPlacements: Move or a push takes each onto the slot where it sinks.
+typedef enum GAROH_ENTRANCE_ACTOR_ID
 {
     ACTOR_FIRST_PILLAR = ACTOR_FIRST_PLACED,
     ACTOR_SECOND_PILLAR,
     ACTOR_THIRD_PILLAR,
     ACTOR_FOURTH_PILLAR
-} GAROH_WAY_UP_ACTOR_ID;
+} GAROH_ENTRANCE_ACTOR_ID;
 
 // The metatiles the step and examine cues answer, by their behaviour in each scene's map. A door's
 // or an opening's behaviour is the exit it leaves by.
@@ -146,8 +146,8 @@ typedef enum GAROH_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_GAROH_WELL          = 200,
     // The path up to the village: across it at metatiles (9..11, 19).
     METATILE_BEHAVIOR_WEREWOLF_RUNS_PAST  = 30,
-    // The way up: where the light turns to evening, metatile (13, 26), and to night, metatile (16,
-    // 22).
+    // The entrance: where the light turns to evening, metatile (13, 26), and to night, metatile
+    // (16, 22).
     METATILE_BEHAVIOR_LOWER_TWILIGHT_LINE = 20,
     METATILE_BEHAVIOR_UPPER_TWILIGHT_LINE = 21,
     // The werewolves' cave: below the cleft, metatiles (17..18, 49), and below where Maha stands,
@@ -163,7 +163,7 @@ typedef enum GAROH_METATILE_BEHAVIOR
 #define FLAG_GAROH_MET_WEREWOLVES    0x91e
 #define FLAG_GAROH_HEARD_MAHA        0x91f
 // For this visit to the area: the old werewolf has peered from the cave, the little werewolf has
-// thanked the party, and the way up is in the evening's light, between its two lines.
+// thanked the party, and the entrance is in the evening's light, between its two lines.
 #define FLAG_WEREWOLF_PEERED_OUT     FLAG_AREA_TEMP_20
 #define FLAG_LITTLE_WEREWOLF_THANKED FLAG_AREA_TEMP_01
 #define FLAG_EVENING                 FLAG_AREA_TEMP_18
@@ -188,12 +188,12 @@ enum
     ANIM_WEREWOLF_SIT = 5
 };
 
-// The way up: the pillars sunk into their slots, and the rope Lashed.
+// The entrance: the pillars sunk into their slots, and the rope Lashed.
 #define FLAG_FIRST_PILLAR_SUNK           FLAG_SCENE_TEMP_01
 #define FLAG_SECOND_PILLAR_SUNK          FLAG_SCENE_TEMP_02
 #define FLAG_GAROH_ROPE_LASHED           FLAG_SCENE_TEMP_03
 #define FLAG_FOURTH_PILLAR_SUNK          FLAG_SCENE_TEMP_04
-// The two lines on the way up where the light changes, crossed since the party came in.
+// The two lines in the entrance where the light changes, crossed since the party came in.
 #define FLAG_CROSSED_LOWER_TWILIGHT_LINE FLAG_SCENE_TEMP_10
 #define FLAG_CROSSED_UPPER_TWILIGHT_LINE FLAG_SCENE_TEMP_11
 
@@ -329,7 +329,7 @@ const Uint32 *scGetExits(void)
 
 extern ACTOR_PLACE                 GarohActorPlacements[];
 extern ACTOR_PLACE                 GarohVillageActorPlacements[];
-extern ACTOR_PLACE                 GarohWayUpActorPlacements[];
+extern ACTOR_PLACE                 GarohEntranceActorPlacements[];
 extern ACTOR_PLACE                 GarohTunnelsActorPlacements[];
 extern ACTOR_PLACE                 GarohPathActorPlacements[];
 extern ACTOR_PLACE                 GarohWerewolfCaveActorPlacements[];
@@ -350,8 +350,8 @@ const void                        *scGetActorPlacements(void)
     }
     if (scene == SCENE_GAROH_PATH)
         return GarohPathActorPlacements;
-    if (scene == SCENE_GAROH_WAY_UP)
-        return GarohWayUpActorPlacements;
+    if (scene == SCENE_GAROH_ENTRANCE)
+        return GarohEntranceActorPlacements;
     if (scene == SCENE_GAROH_TUNNELS)
         return GarohTunnelsActorPlacements;
     if (scene == SCENE_GAROH_WEREWOLF_CAVE)
@@ -672,8 +672,8 @@ const void *scGetCues(void)
     }
     if (scene == SCENE_GAROH_PATH)
         return GarohPathCues;
-    if (scene == SCENE_GAROH_WAY_UP)
-        return GarohWayUpCues;
+    if (scene == SCENE_GAROH_ENTRANCE)
+        return GarohEntranceCues;
     if (scene == SCENE_GAROH_TUNNELS)
         return GarohTunnelsCues;
     if (scene == SCENE_GAROH_WEREWOLF_CAVE)
@@ -698,8 +698,8 @@ void scGarohHowlAtNight(void)
 void   scGarohInitPath(void);
 
 // Sets up the scene being entered: the cave's lamps, and Maha once he has told the legend; the
-// village by night or day; the path up to the village; or the way up, which also makes the sanctum
-// the place a defeat returns the party to once they have reached the village.
+// village by night or day; the path up to the village; or the entrance, which also makes the
+// sanctum the place a defeat returns the party to once they have reached the village.
 Sint32 scInit(void)
 {
     FIELD_STATE *state;
@@ -744,9 +744,9 @@ Sint32 scInit(void)
         {
             scGarohInitPath();
         }
-        else if (MainRoutineStateWork.next == SCENE_GAROH_WAY_UP)
+        else if (MainRoutineStateWork.next == SCENE_GAROH_ENTRANCE)
         {
-            scGarohInitWayUp();
+            scGarohInitEntrance();
             if (fdScriptGetFlag(FLAG_GAROH_REACHED_VILLAGE))
             {
                 MainRoutineStateWork.restartScene    = SCENE_GAROH_ROOMS_SANCTUM;
@@ -845,9 +845,9 @@ void scGarohInitPath(void)
 
 extern Sint16 GarohPillars[];
 
-// The way up from the world map: the four stone pillars where they were left, in the evening's or
+// The entrance from the world map: the four stone pillars where they were left, in the evening's or
 // the night's light once the party has climbed into it.
-void          scGarohInitWayUp(void)
+void          scGarohInitEntrance(void)
 {
     scFieldSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
     if (fdScriptGetFlag(FLAG_GAROH_NIGHT))
@@ -862,14 +862,14 @@ void          scGarohInitWayUp(void)
     fdScriptWaitTransitionTicks();
 }
 
-// Nothing visible happens as Felix starts casting Move on one of the stone pillars on the way up;
+// Nothing visible happens as Felix starts casting Move on one of the stone pillars in the entrance;
 // the game lifts the pillar off the map's metatiles so that Move can slide it.
 void scGarohLiftPillar(void)
 {
     fdActorLiftTargetBlock(GarohPillars);
 }
 
-// Nothing visible happens as Felix starts pushing one of the stone pillars on the way up; as with
+// Nothing visible happens as Felix starts pushing one of the stone pillars in the entrance; as with
 // Move, the game first lifts the pillar off the map's metatiles so that it can slide.
 void scGarohLiftPushedPillar(void)
 {
@@ -941,12 +941,12 @@ void scGarohSinkFourthPillarOnMetatile(void)
     }
 }
 
-// Move on the first stone pillar, on the lowest ledge of the way up at metatile (11, 29): slid one
-// metatile west, onto metatile (10, 29), it drops off the ledge and sinks into the ground with a
-// whoosh and a ring of dust until its top is level with the ledge, so that Felix can walk west off
-// the ledge onto it. From the ledge its top is a dead end: holding west or south there takes him no
-// further, and he can only step back east onto the ledge. The second pillar's top is the same
-// (scGarohPlaceSecondPillar).
+// Move on the first stone pillar, on the lowest ledge of the entrance at metatile (11, 29): slid
+// one metatile west, onto metatile (10, 29), it drops off the ledge and sinks into the ground with
+// a whoosh and a ring of dust until its top is level with the ledge, so that Felix can walk west
+// off the ledge onto it. From the ledge its top is a dead end: holding west or south there takes
+// him no further, and he can only step back east onto the ledge. The second pillar's top is the
+// same (scGarohPlaceSecondPillar).
 void scGarohPlaceFirstPillar(void)
 {
     fdActorPlaceMovedBlock();
@@ -982,7 +982,7 @@ void scGarohPlaceFourthPillar(void)
     scGarohSinkFourthPillarOnMetatile();
 }
 
-// Pushing a stone pillar on the way up sinks it just as Move does when it comes to rest on its
+// Pushing a stone pillar in the entrance sinks it just as Move does when it comes to rest on its
 // slot: the first on metatile (10, 29), the second on (15, 28), the fourth on (15, 25).
 //
 // The push rows answer only while the first pillar has not sunk.
@@ -1034,8 +1034,8 @@ Sint32 scGarohIsNight(void)
     return fdScriptGetFlag(FLAG_GAROH_NIGHT);
 }
 
-// Reveal wearing off on the way up brings back the evening's or the night's light.
-void scGarohRestoreWayUpLight(void)
+// Reveal wearing off in the entrance brings back the evening's or the night's light.
+void scGarohRestoreEntranceLight(void)
 {
     if (fdScriptGetFlag(FLAG_GAROH_NIGHT))
     {
@@ -1062,9 +1062,9 @@ void scGarohHideCavePassage(void)
     fdMapGridCopyMetatileAttributes(39, 5, 3, 3, 19, 5);
 }
 
-// Climbing the way up from the world map before the werewolves' secret is shared, the step onto
-// metatile (13, 26), the lower of its two lines, turns the daylight to a golden evening; coming
-// down from the path, the same step brings the daylight back. Once a visit.
+// Climbing through the entrance from the world map before the werewolves' secret is shared, the
+// step onto metatile (13, 26), the lower of its two lines, turns the daylight to a golden evening;
+// coming down from the path, the same step brings the daylight back. Once a visit.
 void scGarohCrossLowerTwilightLine(void)
 {
     FIELD_STATE *state;
@@ -1072,7 +1072,7 @@ void scGarohCrossLowerTwilightLine(void)
     if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED))
     {
         fdScriptSetFlag(FLAG_CROSSED_LOWER_TWILIGHT_LINE);
-        if (MainRoutineStateWork.entrance == GAROH_WAY_UP_FROM_WORLD_MAP)
+        if (MainRoutineStateWork.entrance == GAROH_ENTRANCE_FROM_WORLD_MAP)
         {
             fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
             fdScriptSetFlag(FLAG_GAROH_NIGHT);
@@ -1090,7 +1090,7 @@ void scGarohCrossLowerTwilightLine(void)
     }
 }
 
-// Climbing on up past metatile (16, 22), the upper of the way up's two lines, the evening darkens
+// Climbing on up past metatile (16, 22), the upper of the entrance's two lines, the evening darkens
 // into night; coming down from the path, the same step turns the night to evening. Once a visit,
 // before the werewolves' secret is shared.
 void scGarohCrossUpperTwilightLine(void)
@@ -1100,7 +1100,7 @@ void scGarohCrossUpperTwilightLine(void)
     if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED))
     {
         fdScriptSetFlag(FLAG_CROSSED_UPPER_TWILIGHT_LINE);
-        if (MainRoutineStateWork.entrance == GAROH_WAY_UP_FROM_GAROH_PATH)
+        if (MainRoutineStateWork.entrance == GAROH_ENTRANCE_FROM_GAROH_PATH)
         {
             fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
             fdScriptSetFlag(FLAG_GAROH_NIGHT);
@@ -1172,7 +1172,7 @@ void scGarohScatterDustRing(Sint32 objectId)
 
 extern Uint32 GarohQuestionMarkScript[];
 
-// Unused: Lash ties a rope between the third and fourth stone pillars on the way up; no cue runs
+// Unused: Lash ties a rope between the third and fourth stone pillars in the entrance; no cue runs
 // it.
 void          scGarohLashRope(void)
 {
@@ -3228,12 +3228,12 @@ Uint32 SceneExits[] = {
     SCENE_EXIT_UNLESS(GAROH_TO_GAROH_PATH_WEST, GarohPath, GAROH_PATH_FROM_GAROH_WEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_TO_GAROH_WEREWOLF_CAVE, GarohWerewolfCave, GAROH_WEREWOLF_CAVE_FROM_GAROH, EXIT_FLAG_NONE),
     SCENE_EXITS(GarohPath),
-    SCENE_EXIT_UNLESS(GAROH_PATH_TO_GAROH_WAY_UP, GarohWayUp, GAROH_WAY_UP_FROM_GAROH_PATH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_PATH_TO_GAROH_ENTRANCE, GarohEntrance, GAROH_ENTRANCE_FROM_GAROH_PATH, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_PATH_TO_GAROH_EAST, Garoh, GAROH_FROM_GAROH_PATH_EAST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_PATH_TO_GAROH_WEST, Garoh, GAROH_FROM_GAROH_PATH_WEST, EXIT_FLAG_NONE),
-    SCENE_EXITS(GarohWayUp),
-    SCENE_EXIT_UNLESS(GAROH_WAY_UP_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_GAROH_WAY_UP, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAROH_WAY_UP_TO_GAROH_PATH, GarohPath, GAROH_PATH_FROM_GAROH_WAY_UP, EXIT_FLAG_NONE),
+    SCENE_EXITS(GarohEntrance),
+    SCENE_EXIT_UNLESS(GAROH_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_GAROH_ENTRANCE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_ENTRANCE_TO_GAROH_PATH, GarohPath, GAROH_PATH_FROM_GAROH_ENTRANCE, EXIT_FLAG_NONE),
     SCENE_EXITS(GarohTunnels),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_WEST, Garoh, GAROH_FROM_GAROH_TUNNELS_WEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, GarohTunnels, 3, EXIT_FLAG_NONE),
@@ -3299,7 +3299,7 @@ ACTOR_PLACE GarohVillageDayActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GarohWayUpActorPlacements[] = {
+ACTOR_PLACE GarohEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 184, 0, 472, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 232, 0, 456, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 168, 0, 392, FACING_NORTH, TALK_FACING_KEEP, 0),
@@ -3532,7 +3532,7 @@ CUE GarohPathCues[] = {
 };
 
 // No end row: the room reads on into the tunnels' table, whose exits and Reveal answer here too.
-CUE GarohWayUpCues[] = {
+CUE GarohEntranceCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_STEP,
@@ -3569,7 +3569,7 @@ CUE GarohWayUpCues[] = {
     {CUE_PUSHED, 0, FLAG_FIRST_PILLAR_SUNK, SCRIPT_REF(scGarohPlacePushedPillar)},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES),
      0, CONDITION_ALWAYS,
-     SCRIPT_REF(scGarohRestoreWayUpLight)},
+     SCRIPT_REF(scGarohRestoreEntranceLight)},
 };
 
 CUE GarohTunnelsCues[] = {

@@ -7,8 +7,6 @@
 
 // UBFIX gives undefined behaviour its defined form.
 #include "config.h"
-
-// UBFIX gives undefined behaviour its defined form.
 #ifdef UBFIX
 #    define FIX_ACTOR_LOOKUP_PAST_TABLE            1
 #    define FIX_BOREAS_POINTS_OVERRUN              1
@@ -97,9 +95,9 @@
 #    define FIX_ACTOR_LOOP_ONE_PAST_END 0
 #endif
 
-// In Anemos Inner Sanctum's entrance, the loop that makes the six symbol blocks hop runs six times
-// instead of seven. It no longer reads a seventh actor id from past the end of the six-entry block
-// order and makes that actor hop, with an extra jump sound and wait.
+// In Anemos Inner Sanctum's Dullahan chamber, the loop that makes the six symbol blocks hop runs
+// six times instead of seven. It no longer reads a seventh actor id from past the end of the
+// six-entry block order and makes that actor hop, with an extra jump sound and wait.
 #ifndef FIX_ANEMOS_BLOCK_HOP_OVERRUN
 #    define FIX_ANEMOS_BLOCK_HOP_OVERRUN 0
 #endif

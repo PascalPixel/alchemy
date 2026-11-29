@@ -75,9 +75,9 @@ typedef enum PROX_TOWN_ACTOR_ID
     ACTOR_TOWN_CRATE
 } PROX_TOWN_ACTOR_ID;
 
-// The people of the upper village, numbering the rows of `ProxMoldPlacements` and
-// `ProxMoldPlacementsOnceLit`; Isaac's row goes to his party slot.
-typedef enum PROX_MOLD_ACTOR_ID
+// The people of the upper village, numbering the rows of `ProxNorthPlacements` and
+// `ProxNorthPlacementsOnceLit`; Isaac's row goes to his party slot.
+typedef enum PROX_NORTH_ACTOR_ID
 {
     // The two warriors Puelle ordered to free Felix's parents, who stand beside the upper house.
     // "Puelle ordered me to set your parents free."
@@ -102,7 +102,7 @@ typedef enum PROX_MOLD_ACTOR_ID
     ACTOR_MOLD_KRADEN,
     ACTOR_MOLD_CRATE,
     ACTOR_MOLD
-} PROX_MOLD_ACTOR_ID;
+} PROX_NORTH_ACTOR_ID;
 
 // The people inside the houses and the igloo, numbering the rows of `ProxHousesPlacements` and
 // `ProxHousesPlacementsOnceLit`; Isaac's and Jenna's rows go to their party slots.
@@ -163,10 +163,10 @@ typedef enum PROX_CAVE_HOMES_ACTOR_ID
 } PROX_CAVE_HOMES_ACTOR_ID;
 
 // The Sanctum: one old man, the healer behind its lectern.
-typedef enum PROX_CAVES_ACTOR_ID
+typedef enum PROX_SANCTUM_ACTOR_ID
 {
     ACTOR_HEALER = ACTOR_FIRST_PLACED
-} PROX_CAVES_ACTOR_ID;
+} PROX_SANCTUM_ACTOR_ID;
 
 // The farewells at the south gate, before the credits.
 #define FLAG_SAID_FAREWELL    0x9cc
@@ -232,17 +232,17 @@ void scProxMercuryDjinniJoins(void)
 
 extern ACTOR_PLACE ProxSouthGateFarewellPlacements[];
 extern ACTOR_PLACE ProxTownPlacements[];
-extern ACTOR_PLACE ProxMoldPlacements[];
-extern ACTOR_PLACE ProxMoldPlacementsOnceLit[];
+extern ACTOR_PLACE ProxNorthPlacements[];
+extern ACTOR_PLACE ProxNorthPlacementsOnceLit[];
 extern ACTOR_PLACE ProxCaveHomesPlacements[];
 extern ACTOR_PLACE ProxCaveHomesPlacementsOnceLit[];
-extern ACTOR_PLACE ProxCavesPlacements[];
+extern ACTOR_PLACE ProxSanctumPlacements[];
 extern CUE         ProxCues[];
 extern CUE         ProxSouthGateCues[];
 extern CUE         ProxTownCues[];
-extern CUE         ProxMoldCues[];
+extern CUE         ProxNorthCues[];
 extern CUE         ProxCaveHomesCues[];
-extern CUE         ProxCavesCues[];
+extern CUE         ProxSanctumCues[];
 
 extern Sint32      ProxKradenStepsUpToPuelle[];
 
@@ -449,11 +449,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     scene = MainRoutineStateWork.next;
     if (scene == SCENE_PROX)
         return ProxTownPlacements;
-    if (scene == SCENE_PROX_MOLD)
+    if (scene == SCENE_PROX_NORTH)
     {
         if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT))
-            return ProxMoldPlacementsOnceLit;
-        return ProxMoldPlacements;
+            return ProxNorthPlacementsOnceLit;
+        return ProxNorthPlacements;
     }
     if (scene == SCENE_PROX_HOUSES)
     {
@@ -473,8 +473,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             return ProxCaveHomesPlacementsOnceLit;
         return ProxCaveHomesPlacements;
     }
-    if (scene == SCENE_PROX_CAVES)
-        return ProxCavesPlacements;
+    if (scene == SCENE_PROX_SANCTUM)
+        return ProxSanctumPlacements;
     return ProxSouthGatePlacements;
 }
 
@@ -495,14 +495,14 @@ const CUE *scGetCues(void)
         return ProxSouthGateCues;
     if (scene == SCENE_PROX)
         return ProxTownCues;
-    if (scene == SCENE_PROX_MOLD)
-        return ProxMoldCues;
+    if (scene == SCENE_PROX_NORTH)
+        return ProxNorthCues;
     if (scene == SCENE_PROX_HOUSES)
         return ProxHousesCues;
     if (scene == SCENE_PROX_CAVE_HOMES)
         return ProxCaveHomesCues;
-    if (scene == SCENE_PROX_CAVES)
-        return ProxCavesCues;
+    if (scene == SCENE_PROX_SANCTUM)
+        return ProxSanctumCues;
     return ProxCues;
 }
 
@@ -1257,7 +1257,7 @@ void scProxSmokeFromChimneys(void)
         if (((TickCount + 40) & 63) == 0)
             scSmokeSpawn(toFIXED(336), toFIXED(42), toFIXED(362));
     }
-    else if (scene == SCENE_PROX_MOLD)
+    else if (scene == SCENE_PROX_NORTH)
     {
         if ((TickCount & 63) == 0)
             scSmokeSpawn(toFIXED(568), toFIXED(104), toFIXED(296));
@@ -1765,7 +1765,7 @@ Sint32 scInit(void)
         scProxInitCaveHomes();
         return 0;
     }
-    if (scene == SCENE_PROX_CAVES)
+    if (scene == SCENE_PROX_SANCTUM)
     {
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
         fdEffectStartBlankOverlay(0);
@@ -1797,7 +1797,7 @@ Sint32 scInit(void)
             fdActorSetWideSprite(FIELD_TREASURE_ACTOR, TREASURE_SPOT_WIDE);
         scProxInitTown();
     }
-    else if (scene == SCENE_PROX_MOLD)
+    else if (scene == SCENE_PROX_NORTH)
     {
         scProxInitMold();
     }
@@ -2627,15 +2627,15 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(PROX_TO_PROX_HOUSES_WEST, ProxHouses, PROX_HOUSES_FROM_PROX_WEST),
     SCENE_EXIT(PROX_TO_PROX_HOUSES_NORTHWEST, ProxHouses, PROX_HOUSES_FROM_PROX_NORTHWEST),
     SCENE_EXIT(PROX_TO_PROX_HOUSES_EAST_B, ProxHouses, PROX_HOUSES_FROM_PROX_EAST_B),
-    SCENE_EXIT(PROX_TO_PROX_CAVES, ProxCaves, PROX_CAVES_FROM_PROX),
-    SCENE_EXIT(PROX_TO_PROX_MOLD_EAST, ProxMold, PROX_MOLD_FROM_PROX_EAST),
+    SCENE_EXIT(PROX_TO_PROX_SANCTUM, ProxSanctum, PROX_SANCTUM_FROM_PROX),
+    SCENE_EXIT(PROX_TO_PROX_NORTH_EAST, ProxNorth, PROX_NORTH_FROM_PROX_EAST),
     SCENE_EXIT(PROX_TO_PROX_CAVE_HOMES, ProxCaveHomes, PROX_CAVE_HOMES_FROM_PROX),
-    SCENE_EXIT(PROX_TO_PROX_MOLD_WEST, ProxMold, PROX_MOLD_FROM_PROX_WEST),
-    SCENE_EXITS(ProxMold),
-    SCENE_EXIT(PROX_MOLD_TO_PROX_WEST, Prox, PROX_FROM_PROX_MOLD_WEST),
-    SCENE_EXIT(PROX_MOLD_TO_PROX_EAST, Prox, PROX_FROM_PROX_MOLD_EAST),
-    SCENE_EXIT(PROX_MOLD_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_PROX_MOLD),
-    SCENE_EXIT(PROX_MOLD_TO_PROX_HOUSES, ProxHouses, PROX_HOUSES_FROM_PROX_MOLD),
+    SCENE_EXIT(PROX_TO_PROX_NORTH_WEST, ProxNorth, PROX_NORTH_FROM_PROX_WEST),
+    SCENE_EXITS(ProxNorth),
+    SCENE_EXIT(PROX_NORTH_TO_PROX_WEST, Prox, PROX_FROM_PROX_NORTH_WEST),
+    SCENE_EXIT(PROX_NORTH_TO_PROX_EAST, Prox, PROX_FROM_PROX_NORTH_EAST),
+    SCENE_EXIT(PROX_NORTH_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_PROX_NORTH),
+    SCENE_EXIT(PROX_NORTH_TO_PROX_HOUSES, ProxHouses, PROX_HOUSES_FROM_PROX_NORTH),
     SCENE_EXITS(ProxHouses),
     SCENE_EXIT(PROX_HOUSES_TO_PROX_SOUTH, Prox, PROX_FROM_PROX_HOUSES_SOUTH),
     SCENE_EXIT(PROX_HOUSES_TO_PROX_EAST_B, Prox, PROX_FROM_PROX_HOUSES_EAST_B),
@@ -2643,7 +2643,7 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(PROX_HOUSES_TO_PROX_WEST, Prox, PROX_FROM_PROX_HOUSES_WEST),
     SCENE_EXIT(PROX_HOUSES_TO_PROX_NORTHWEST, Prox, PROX_FROM_PROX_HOUSES_NORTHWEST),
     SCENE_EXIT(PROX_HOUSES_TO_PROX_CAVE_HOMES_WEST, ProxCaveHomes, PROX_CAVE_HOMES_FROM_PROX_HOUSES_WEST),
-    SCENE_EXIT(PROX_HOUSES_TO_PROX_MOLD, ProxMold, PROX_MOLD_FROM_PROX_HOUSES),
+    SCENE_EXIT(PROX_HOUSES_TO_PROX_NORTH, ProxNorth, PROX_NORTH_FROM_PROX_HOUSES),
     SCENE_EXIT(PROX_HOUSES_TO_PROX_SOUTHWEST, Prox, PROX_FROM_PROX_HOUSES_SOUTHWEST),
     SCENE_EXIT(PROX_HOUSES_TO_PROX_CAVE_HOMES_SOUTH, ProxCaveHomes, PROX_CAVE_HOMES_FROM_PROX_HOUSES_SOUTH),
     SCENE_EXIT(PROX_HOUSES_TO_PROX_EAST_A, Prox, PROX_FROM_PROX_HOUSES_EAST_A),
@@ -2652,8 +2652,8 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(PROX_CAVE_HOMES_TO_PROX_HOUSES_WEST, ProxHouses, PROX_HOUSES_FROM_PROX_CAVE_HOMES_WEST),
     SCENE_EXIT(PROX_CAVE_HOMES_TO_PROX_HOUSES_SOUTH, ProxHouses, PROX_HOUSES_FROM_PROX_CAVE_HOMES_SOUTH),
     SCENE_EXIT(PROX_CAVE_HOMES_TO_PROX, Prox, PROX_FROM_PROX_CAVE_HOMES),
-    SCENE_EXITS(ProxCaves),
-    SCENE_EXIT(PROX_CAVES_TO_PROX, Prox, PROX_FROM_PROX_CAVES),
+    SCENE_EXITS(ProxSanctum),
+    SCENE_EXIT(PROX_SANCTUM_TO_PROX, Prox, PROX_FROM_PROX_SANCTUM),
     SCENE_EXITS_END,
 };
 
@@ -2693,7 +2693,7 @@ ACTOR_PLACE ProxTownPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxMoldPlacements[] = {
+ACTOR_PLACE ProxNorthPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PROX_MAN_IN_GREEN_CAP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 540, 0, 388, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_THEN_WATCH, 0),
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_RED_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 568, 0, 388, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_PUELLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 180, 0, 132, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_THEN_WATCH, 0),
@@ -2711,7 +2711,7 @@ ACTOR_PLACE ProxMoldPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxMoldPlacementsOnceLit[] = {
+ACTOR_PLACE ProxNorthPlacementsOnceLit[] = {
     ACTOR_PLACEMENT(SPRITE_PROX_MAN_IN_GREEN_CAP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_RED_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUELLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
@@ -2791,7 +2791,7 @@ ACTOR_PLACE ProxCaveHomesPlacementsOnceLit[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxCavesPlacements[] = {
+ACTOR_PLACE ProxSanctumPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 176, 0, 777, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
@@ -2815,10 +2815,10 @@ CUE ProxTownCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), PROX_TO_PROX_HOUSES_WEST, CONDITION_ALWAYS, SCRIPT_REF(scProxEnterWestHouse)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), PROX_TO_PROX_HOUSES_NORTHWEST, CONDITION_ALWAYS, SCRIPT_REF(scProxEnterNorthwestHouse)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), PROX_TO_PROX_HOUSES_EAST_B, CONDITION_ALWAYS, SCRIPT_REF(scProxEnterEastHouse)},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), PROX_TO_PROX_CAVES, CONDITION_ALWAYS, SCRIPT_REF(scProxEnterSanctum)},
-    {CUE_EXIT, PROX_TO_PROX_MOLD_EAST, CONDITION_ALWAYS, PROX_TO_PROX_MOLD_EAST},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), PROX_TO_PROX_SANCTUM, CONDITION_ALWAYS, SCRIPT_REF(scProxEnterSanctum)},
+    {CUE_EXIT, PROX_TO_PROX_NORTH_EAST, CONDITION_ALWAYS, PROX_TO_PROX_NORTH_EAST},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), PROX_TO_PROX_CAVE_HOMES, CONDITION_ALWAYS, SCRIPT_REF(scProxEnterShopCave)},
-    {CUE_EXIT, PROX_TO_PROX_MOLD_WEST, CONDITION_ALWAYS, PROX_TO_PROX_MOLD_WEST},
+    {CUE_EXIT, PROX_TO_PROX_NORTH_WEST, CONDITION_ALWAYS, PROX_TO_PROX_NORTH_WEST},
     {CUE_TALK, ACTOR_VILLAGER_WELCOMING_FELIX, FLAG_MARS_BEACON_LIT, MSGNO(MsgProxFelixWelcomeBackToProx)},
     {CUE_TALK, ACTOR_VILLAGER_WELCOMING_FELIX, CONDITION_ALWAYS, MSGNO(MsgProxThankYouForLightingFires)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_WELCOMING_FELIX, FLAG_MARS_BEACON_LIT, MSGNO(MsgProxAgatioAndKarstToldMe)},
@@ -2862,11 +2862,11 @@ CUE ProxTownCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ProxMoldCues[] = {
-    {CUE_EXIT, PROX_MOLD_TO_PROX_WEST, CONDITION_ALWAYS, PROX_MOLD_TO_PROX_WEST},
-    {CUE_EXIT, PROX_MOLD_TO_PROX_EAST, CONDITION_ALWAYS, PROX_MOLD_TO_PROX_EAST},
-    {CUE_EXIT, PROX_MOLD_TO_WORLD_MAP, CONDITION_ALWAYS, PROX_MOLD_TO_WORLD_MAP},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), PROX_MOLD_TO_PROX_HOUSES, CONDITION_ALWAYS, SCRIPT_REF(scProxEnterUpperHouse)},
+CUE ProxNorthCues[] = {
+    {CUE_EXIT, PROX_NORTH_TO_PROX_WEST, CONDITION_ALWAYS, PROX_NORTH_TO_PROX_WEST},
+    {CUE_EXIT, PROX_NORTH_TO_PROX_EAST, CONDITION_ALWAYS, PROX_NORTH_TO_PROX_EAST},
+    {CUE_EXIT, PROX_NORTH_TO_WORLD_MAP, CONDITION_ALWAYS, PROX_NORTH_TO_WORLD_MAP},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), PROX_NORTH_TO_PROX_HOUSES, CONDITION_ALWAYS, SCRIPT_REF(scProxEnterUpperHouse)},
     {CUE_STEP, METATILE_BEHAVIOR_BESIDE_MOLD, FLAG_MOLD_HID_IN_SNOW, SCRIPT_REF(scProxMoldHidesInSnow)},
     {CUE_STEP, METATILE_BEHAVIOR_ICE, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderSlideOnIce)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_SCOOP, PSYNERGY_PHASE_BEFORE_CAST), METATILE_BEHAVIOR_WALL, CONDITION_ALWAYS, SCRIPT_REF(scProxStartScoop)},
@@ -2918,7 +2918,7 @@ CUE ProxHousesCues[] = {
     {CUE_EXIT, PROX_HOUSES_TO_PROX_WEST, CONDITION_ALWAYS, PROX_HOUSES_TO_PROX_WEST},
     {CUE_EXIT, PROX_HOUSES_TO_PROX_NORTHWEST, CONDITION_ALWAYS, PROX_HOUSES_TO_PROX_NORTHWEST},
     {CUE_EXIT, PROX_HOUSES_TO_PROX_CAVE_HOMES_WEST, CONDITION_ALWAYS, PROX_HOUSES_TO_PROX_CAVE_HOMES_WEST},
-    {CUE_EXIT, PROX_HOUSES_TO_PROX_MOLD, CONDITION_ALWAYS, PROX_HOUSES_TO_PROX_MOLD},
+    {CUE_EXIT, PROX_HOUSES_TO_PROX_NORTH, CONDITION_ALWAYS, PROX_HOUSES_TO_PROX_NORTH},
     {CUE_EXIT, PROX_HOUSES_TO_PROX_SOUTHWEST, CONDITION_ALWAYS, PROX_HOUSES_TO_PROX_SOUTHWEST},
     {CUE_EXIT, PROX_HOUSES_TO_PROX_CAVE_HOMES_SOUTH, CONDITION_ALWAYS, PROX_HOUSES_TO_PROX_CAVE_HOMES_SOUTH},
     {CUE_EXIT, PROX_HOUSES_TO_PROX_EAST_A, CONDITION_ALWAYS, PROX_HOUSES_TO_PROX_EAST_A},
@@ -3014,8 +3014,8 @@ CUE ProxCaveHomesCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ProxCavesCues[] = {
-    {CUE_EXIT, PROX_CAVES_TO_PROX, CONDITION_ALWAYS, PROX_CAVES_TO_PROX},
+CUE ProxSanctumCues[] = {
+    {CUE_EXIT, PROX_SANCTUM_TO_PROX, CONDITION_ALWAYS, PROX_SANCTUM_TO_PROX},
     {CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scProxTalkToHealer)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, FLAG_MARS_BEACON_LIT, MSGNO(MsgProxTheseCatastrophesAreResult)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS, MSGNO(MsgProxLighthousesAreGoingToRestore)},

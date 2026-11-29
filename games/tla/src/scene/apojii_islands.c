@@ -899,7 +899,7 @@ UNUSED void scApojiiIslandsFlowWithStream(void)
     FIXED        pos[3];
     Sint32       result;
 
-    if (MainRoutineStateWork.next != SCENE_AQUA_ROCK_MOAI || leader->groundHeight != 0)
+    if (MainRoutineStateWork.next != SCENE_AQUA_ROCK_ENTRANCE || leader->groundHeight != 0)
     {
         pos[0] = leader->x.fixed;
         pos[1] = leader->y.fixed;
@@ -957,7 +957,7 @@ UNUSED void scApojiiIslandsFlowWithStream(void)
 // The Aqua Rock room's actor the copy below splashes at, as aqua_rock_inside.c names it.
 enum
 {
-    ACTOR_VIAL_CHEST_PUDDLE_C = ACTOR_FIRST_PLACED + 7
+    ACTOR_ENTRANCE_PUDDLE_C = ACTOR_FIRST_PLACED + 7
 };
 
 #include "shared/leader_spin_away.c"

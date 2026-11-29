@@ -99,7 +99,7 @@ enum
 // room may use a number in its own sense.
 typedef enum MAGMA_ROCK_INSIDE_METATILE_BEHAVIOR
 {
-    // A floor switch beside a lava gate; the Golem Core's room has a second.
+    // A floor switch beside a lava gate; the room of chains has a second.
     METATILE_FLOOR_SWITCH        = 30,
     METATILE_SECOND_FLOOR_SWITCH = 31,
     // The ember stone's room: the islets in the lava that set the stone off, and the stone where it
@@ -121,7 +121,7 @@ typedef enum MAGMA_ROCK_INSIDE_METATILE_BEHAVIOR
     METATILE_LAVA_EDGE_NORTH     = 73,
     // Leapt from walking west.
     METATILE_LAVA_EDGE_WEST      = 75,
-    // The far side of the Lucky Medal room's lava.
+    // The far side of the upper passages' lava.
     METATILE_LAVA_EDGE_EAST      = 78,
     // The Blaze tablet room's stepping stones, two pictures of them in turn.
     METATILE_STEPPING_STONE_A    = 80,
@@ -135,18 +135,18 @@ enum
     CRACKED_PILLARS_UPPER_HALL_LAST_ENTRANCE = 7
 };
 
-// The Golem Core room's entrances up to this one open onto its north part, by the north floor
+// The room of chains' entrances up to this one open onto its north part, by the north floor
 // switch; the rest onto its south part.
 enum
 {
-    GOLEM_CORE_NORTH_LAST_ENTRANCE = 8
+    CHAINS_NORTH_LAST_ENTRANCE = 8
 };
 
-// The room past the Lucky Medal's chest: one lava platform.
-typedef enum MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_ACTOR_ID
+// The upper passages: one lava platform.
+typedef enum MAGMA_ROCK_INSIDE_UPPER_PASSAGES_ACTOR_ID
 {
-    ACTOR_LUCKY_MEDAL_PLATFORM = ACTOR_FIRST_PLACED
-} MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_ACTOR_ID;
+    ACTOR_UPPER_PASSAGES_PLATFORM = ACTOR_FIRST_PLACED
+} MAGMA_ROCK_INSIDE_UPPER_PASSAGES_ACTOR_ID;
 
 // The entrance hall: the small statue whose fireball sets the great face flooding it, the row of
 // columns standing across its lava, the pillar pushed into that row, an unseen marker on its floor
@@ -200,25 +200,25 @@ typedef enum MAGMA_ROCK_INSIDE_CRACKED_PILLARS_ACTOR_ID
     ACTOR_LOWER_COLUMN
 } MAGMA_ROCK_INSIDE_CRACKED_PILLARS_ACTOR_ID;
 
-// The Golem Core's room: unseen markers on its two floor switches and the two chains hanging down
+// The room of chains: unseen markers on its two floor switches and the two chains hanging down
 // its wall either side of its doorway, which Whirlwind swings.
-typedef enum MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_ACTOR_ID
+typedef enum MAGMA_ROCK_INSIDE_CHAINS_ACTOR_ID
 {
     ACTOR_NORTH_SWITCH_MARKER = ACTOR_FIRST_PLACED,
     ACTOR_SOUTH_SWITCH_MARKER,
     ACTOR_HANGING_CHAIN_A,
     ACTOR_HANGING_CHAIN_B
-} MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_ACTOR_ID;
+} MAGMA_ROCK_INSIDE_CHAINS_ACTOR_ID;
 
-// The Salamander Tail's room: three lava platforms and two pillars to push.
-typedef enum MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_ACTOR_ID
+// The lower rooms: three lava platforms and two pillars to push.
+typedef enum MAGMA_ROCK_INSIDE_LOWER_ROOMS_ACTOR_ID
 {
     ACTOR_NORTH_PLATFORM = ACTOR_FIRST_PLACED,
     ACTOR_NORTH_PILLAR,
     ACTOR_SOUTHWEST_PLATFORM,
     ACTOR_SOUTHEAST_PLATFORM,
     ACTOR_EAST_PILLAR
-} MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_ACTOR_ID;
+} MAGMA_ROCK_INSIDE_LOWER_ROOMS_ACTOR_ID;
 
 // The room of the ember stone: the sunken pillars, the pillar the two torches lower, the stone that
 // holds the Magma Ball, the rocks and flames that fall with it, the torches' flames and a pillar to
@@ -485,19 +485,19 @@ extern ACTOR_PLACE MagmaRockInsidePlacements[];
 extern ACTOR_PLACE MagmaRockInsideEntrancePlacements[];
 extern ACTOR_PLACE MagmaRockInsideFuryPlacements[];
 extern ACTOR_PLACE MagmaRockInsideCrackedPillarsPlacements[];
-extern ACTOR_PLACE MagmaRockInsideGolemCoreChestPlacements[];
-extern ACTOR_PLACE MagmaRockInsideSalamanderTailChestPlacements[];
+extern ACTOR_PLACE MagmaRockInsideChainsPlacements[];
+extern ACTOR_PLACE MagmaRockInsideLowerRoomsPlacements[];
 extern ACTOR_PLACE MagmaRockInsideEmberStonePlacements[];
 extern ACTOR_PLACE MagmaRockInsideBlazeTabletPlacements[];
 
-extern Sint16      MagmaRockInsideSalamanderTailChestPillars[];
+extern Sint16      MagmaRockInsideLowerRoomsPillars[];
 
 // The placed actors of the room the party is in.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene != SCENE_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST)
+    if (scene != SCENE_MAGMA_ROCK_INSIDE_UPPER_PASSAGES)
     {
         if (scene == SCENE_MAGMA_ROCK_INSIDE_ENTRANCE)
             return MagmaRockInsideEntrancePlacements;
@@ -505,10 +505,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             return MagmaRockInsideFuryPlacements;
         if (scene == SCENE_MAGMA_ROCK_INSIDE_CRACKED_PILLARS)
             return MagmaRockInsideCrackedPillarsPlacements;
-        if (scene == SCENE_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST)
-            return MagmaRockInsideGolemCoreChestPlacements;
-        if (scene == SCENE_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST)
-            return MagmaRockInsideSalamanderTailChestPlacements;
+        if (scene == SCENE_MAGMA_ROCK_INSIDE_CHAINS)
+            return MagmaRockInsideChainsPlacements;
+        if (scene == SCENE_MAGMA_ROCK_INSIDE_LOWER_ROOMS)
+            return MagmaRockInsideLowerRoomsPlacements;
         if (scene == SCENE_MAGMA_ROCK_INSIDE_EMBER_STONE)
             return MagmaRockInsideEmberStonePlacements;
         if (scene == SCENE_MAGMA_ROCK_INSIDE_BLAZE_TABLET)
@@ -533,19 +533,19 @@ void scMagmaRockInsideStartPushingPillar(void)
         fdActorLiftTargetBlock(MagmaRockInsideFuryPillars);
     else if (scene == SCENE_MAGMA_ROCK_INSIDE_CRACKED_PILLARS)
         fdActorLiftTargetBlock(MagmaRockInsideCrackedPillarsPillars);
-    else if (scene == SCENE_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST)
-        fdActorLiftTargetBlock(MagmaRockInsideSalamanderTailChestPillars);
+    else if (scene == SCENE_MAGMA_ROCK_INSIDE_LOWER_ROOMS)
+        fdActorLiftTargetBlock(MagmaRockInsideLowerRoomsPillars);
     else if (scene == SCENE_MAGMA_ROCK_INSIDE_EMBER_STONE)
         fdActorLiftTargetBlock(MagmaRockInsideEmberStonePillars);
     scMagmaRockInsideClearBlockMetatiles(state->movedBlock);
 }
 
 // A yellow-topped stone pillar Felix has pushed comes to rest a metatile further on. Pushed off the
-// ledge in the Salamander Tail's room or the ember stone's, it drops with a thud, into the lava
+// ledge in the lower rooms or the ember stone's room, it drops with a thud, into the lava
 // when it is up, sinking until only its top shows. Once a pillar reaches its place its flag keeps
 // it there when the party comes back: the entrance hall's pushed north into the row of columns (row
 // 16 of the map), Fury's room's at row 41, the cracked pillars' room's three at column 21, the
-// Salamander Tail room's at columns 47 and 57 and the ember stone room's at column 43.
+// lower rooms' at columns 47 and 57 and the ember stone room's at column 43.
 void scMagmaRockInsideFinishPushingPillar(void)
 {
     ACTOR *actor = FieldStateWork->movedBlock;
@@ -557,9 +557,9 @@ void scMagmaRockInsideFinishPushingPillar(void)
     fdScriptEndLastingPsynergy(0);
     fdActorPlaceMovedBlock();
     scene = MainRoutineStateWork.next;
-    if (scene == SCENE_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST)
+    if (scene == SCENE_MAGMA_ROCK_INSIDE_LOWER_ROOMS)
     {
-        scBlocksMarkMetatiles(MagmaRockInsideSalamanderTailChestPillars);
+        scBlocksMarkMetatiles(MagmaRockInsideLowerRoomsPillars);
         if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed) != actor->y.fixed)
         {
             actor->layer       = 2;
@@ -647,7 +647,7 @@ void scMagmaRockInsideFinishPushingPillar(void)
                 fdScriptSetFlag(FLAG_PILLAR_C_PUSHED);
         }
     }
-    else if (scene == SCENE_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST)
+    else if (scene == SCENE_MAGMA_ROCK_INSIDE_LOWER_ROOMS)
     {
         if (x == 47)
         {
@@ -983,9 +983,9 @@ void scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 sound)
 
 // Felix walks to the lava's edge where something stands in the lava two metatiles ahead, a white
 // platform, a column or a pillar pushed in, and springs across onto it, keeping pace with a
-// platform as it moves. Such edges are on both sides of the Lucky Medal room's lava, at metatiles
+// platform as it moves. Such edges are on both sides of the upper passages' lava, at metatiles
 // (44, 39) and (50, 39), and along the lava in Fury's room, the cracked pillars' room and, once its
-// lava is up, the Salamander Tail's room. Where nothing stands there, nothing happens.
+// lava is up, the lower rooms. Where nothing stands there, nothing happens.
 void scMagmaRockInsideLeapOverLava(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1252,7 +1252,7 @@ void scMagmaRockInsideRaiseLava(void)
 // shakes and the gate lifts. If the lava is up it pours out through the gate, embers rising as it
 // fades from the floor; then the gate drops shut and he steps back off the switch. The switches are
 // at metatile (19, 27) in the entrance hall, (32, 21) in Fury's room, and (47, 13) and (49, 42) in
-// the Golem Core's room, which drain the lower rooms.
+// the room of chains, which drain the lower rooms.
 void scMagmaRockInsideDrainLava(void)
 {
     ACTOR         *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1318,9 +1318,9 @@ void scMagmaRockInsideDrainLava(void)
         scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 9, 16, MAP_METATILE_CLIMBABLE);
         fdActorSetAnimation(ACTOR_FURY_PILLAR, 4);
     }
-    else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_CHAINS)
     {
-        if (MainRoutineStateWork.entrance <= GOLEM_CORE_NORTH_LAST_ENTRANCE)
+        if (MainRoutineStateWork.entrance <= CHAINS_NORTH_LAST_ENTRANCE)
         {
             srcX   = 49;
             row    = 75;
@@ -2409,8 +2409,8 @@ extern CUE MagmaRockInsideCues[];
 extern CUE MagmaRockInsideEntranceCues[];
 extern CUE MagmaRockInsideFuryCues[];
 extern CUE MagmaRockInsideCrackedPillarsCues[];
-extern CUE MagmaRockInsideGolemCoreChestCues[];
-extern CUE MagmaRockInsideSalamanderTailChestCues[];
+extern CUE MagmaRockInsideChainsCues[];
+extern CUE MagmaRockInsideLowerRoomsCues[];
 extern CUE MagmaRockInsideEmberStoneCues[];
 extern CUE MagmaRockInsideBlazeTabletCues[];
 
@@ -2418,7 +2418,7 @@ const CUE *scGetCues(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene != SCENE_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST)
+    if (scene != SCENE_MAGMA_ROCK_INSIDE_UPPER_PASSAGES)
     {
         if (scene == SCENE_MAGMA_ROCK_INSIDE_ENTRANCE)
             return MagmaRockInsideEntranceCues;
@@ -2426,10 +2426,10 @@ const CUE *scGetCues(void)
             return MagmaRockInsideFuryCues;
         if (scene == SCENE_MAGMA_ROCK_INSIDE_CRACKED_PILLARS)
             return MagmaRockInsideCrackedPillarsCues;
-        if (scene == SCENE_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST)
-            return MagmaRockInsideGolemCoreChestCues;
-        if (scene == SCENE_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST)
-            return MagmaRockInsideSalamanderTailChestCues;
+        if (scene == SCENE_MAGMA_ROCK_INSIDE_CHAINS)
+            return MagmaRockInsideChainsCues;
+        if (scene == SCENE_MAGMA_ROCK_INSIDE_LOWER_ROOMS)
+            return MagmaRockInsideLowerRoomsCues;
         if (scene == SCENE_MAGMA_ROCK_INSIDE_EMBER_STONE)
             return MagmaRockInsideEmberStoneCues;
         if (scene == SCENE_MAGMA_ROCK_INSIDE_BLAZE_TABLET)
@@ -2547,14 +2547,14 @@ void scMagmaRockInsideLayerWithLeader(ACTOR *arg)
 
 // The crumbling pillars and floors of Magma Rock's outside follow, unused here.
 
-extern Sint32 MagmaRockInsideLuckyMedalPlatformPath[];
+extern Sint32 MagmaRockInsideUpperPassagesPlatformPath[];
 extern Sint32 MagmaRockInsideFuryWestPlatformPath[];
 extern Sint32 MagmaRockInsideFuryEastPlatformPath[];
 extern Sint32 MagmaRockInsideCrackedPillarsWestPlatformPath[];
 extern Sint32 MagmaRockInsideCrackedPillarsEastPlatformPath[];
-extern Sint32 MagmaRockInsideSalamanderTailNorthPlatformPath[];
-extern Sint32 MagmaRockInsideSalamanderTailSouthwestPlatformPath[];
-extern Sint32 MagmaRockInsideSalamanderTailSoutheastPlatformPath[];
+extern Sint32 MagmaRockInsideLowerRoomsNorthPlatformPath[];
+extern Sint32 MagmaRockInsideLowerRoomsSouthwestPlatformPath[];
+extern Sint32 MagmaRockInsideLowerRoomsSoutheastPlatformPath[];
 extern Sint16 MagmaRockInsideStatues[];
 
 Sint32        scMapMetatileSetAttributes(Uint32 layer, Sint32 x, Sint32 y, Sint32 value);
@@ -2589,12 +2589,12 @@ Sint32 scInit(void)
 
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST)
+    if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_UPPER_PASSAGES)
     {
         fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
             ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-        scMagmaRockInsideStartLavaPlatform(ACTOR_LUCKY_MEDAL_PLATFORM,
-                                           MagmaRockInsideLuckyMedalPlatformPath,
+        scMagmaRockInsideStartLavaPlatform(ACTOR_UPPER_PASSAGES_PLATFORM,
+                                           MagmaRockInsideUpperPassagesPlatformPath,
                                            FLAG_ENTRANCE_FLOODED);
         if (!fdScriptGetFlag(FLAG_ENTRANCE_FLOODED))
         {
@@ -2738,7 +2738,7 @@ Sint32 scInit(void)
                 CLOSED_BLEND();
         }
     }
-    else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_CHAINS)
     {
         fdEffectStartBlankOverlay(0);
         fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
@@ -2758,7 +2758,7 @@ Sint32 scInit(void)
             CLOSED_BLEND();
         }
     }
-    else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST)
+    else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_LOWER_ROOMS)
     {
         fdEffectStartBlankOverlay(0);
         fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
@@ -2770,15 +2770,15 @@ Sint32 scInit(void)
         }
         if (fdScriptGetFlag(FLAG_EAST_PILLAR_PUSHED))
             fdActorSetPos(ACTOR_EAST_PILLAR, 920, 616);
-        fdActorPlaceBlocks(MagmaRockInsideSalamanderTailChestPillars);
+        fdActorPlaceBlocks(MagmaRockInsideLowerRoomsPillars);
         scMagmaRockInsideStartLavaPlatform(ACTOR_NORTH_PLATFORM,
-                                           MagmaRockInsideSalamanderTailNorthPlatformPath,
+                                           MagmaRockInsideLowerRoomsNorthPlatformPath,
                                            FLAG_LOWER_ROOMS_FLOODED);
         scMagmaRockInsideStartLavaPlatform(ACTOR_SOUTHWEST_PLATFORM,
-                                           MagmaRockInsideSalamanderTailSouthwestPlatformPath,
+                                           MagmaRockInsideLowerRoomsSouthwestPlatformPath,
                                            FLAG_LOWER_ROOMS_FLOODED);
         scMagmaRockInsideStartLavaPlatform(ACTOR_SOUTHEAST_PLATFORM,
-                                           MagmaRockInsideSalamanderTailSoutheastPlatformPath,
+                                           MagmaRockInsideLowerRoomsSoutheastPlatformPath,
                                            FLAG_LOWER_ROOMS_FLOODED);
         if (fdScriptGetFlag(FLAG_LOWER_ROOMS_FLOODED))
         {
@@ -2880,9 +2880,9 @@ Sint32 scPrepareMap(void)
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
     {
         if ((scene == SCENE_MAGMA_ROCK_INSIDE_ENTRANCE
-             && entrance == MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_STATUE)
+             && entrance == MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_SUMMIT)
             || (scene == SCENE_MAGMA_ROCK_INSIDE_EMBER_STONE
-                && entrance == MAGMA_ROCK_INSIDE_EMBER_STONE_FROM_MAGMA_ROCK_SLIDE))
+                && entrance == MAGMA_ROCK_INSIDE_EMBER_STONE_FROM_MAGMA_ROCK_ENTRANCE))
         {
             fdScriptClearFlag(FLAG_ENTRANCE_FLOODED);
             fdScriptClearFlag(FLAG_FURY_FLOODED);
@@ -3153,8 +3153,8 @@ extern Uint32 FieldEffectLongScript[];
 
 #include "shared/magma_rock_ember_scripts.c"
 
-// The Lucky Medal chest room's lava platform: round a rectangle, for as long as the lava flows.
-Sint32 MagmaRockInsideLuckyMedalPlatformPath[] = {
+// The upper passages' lava platform: round a rectangle, for as long as the lava flows.
+Sint32 MagmaRockInsideUpperPassagesPlatformPath[] = {
     SC_MOVE(776, 16, 680), SC_SYNC,
     SC_MOVE(744, 16, 680), SC_SYNC,
     SC_MOVE(744, 16, 632), SC_SYNC,
@@ -3243,8 +3243,8 @@ Sint32 MagmaRockInsideCrackedPillarsFourthPairPath[] = {
     SC_END,
 };
 
-// The Salamander Tail's room's north lava platform: round a rectangle.
-Sint32 MagmaRockInsideSalamanderTailNorthPlatformPath[] = {
+// The lower rooms' north lava platform: round a rectangle.
+Sint32 MagmaRockInsideLowerRoomsNorthPlatformPath[] = {
     SC_MOVE(376, 16, 264), SC_SYNC,
     SC_MOVE(376, 16, 232), SC_SYNC,
     SC_MOVE(408, 16, 232), SC_SYNC,
@@ -3253,8 +3253,8 @@ Sint32 MagmaRockInsideSalamanderTailNorthPlatformPath[] = {
     SC_END,
 };
 
-// The Salamander Tail's room's southwest lava platform: round a rectangle.
-Sint32 MagmaRockInsideSalamanderTailSouthwestPlatformPath[] = {
+// The lower rooms' southwest lava platform: round a rectangle.
+Sint32 MagmaRockInsideLowerRoomsSouthwestPlatformPath[] = {
     SC_MOVE(216, 16, 680), SC_SYNC,
     SC_MOVE(280, 16, 680), SC_SYNC,
     SC_MOVE(280, 16, 712), SC_SYNC,
@@ -3263,8 +3263,8 @@ Sint32 MagmaRockInsideSalamanderTailSouthwestPlatformPath[] = {
     SC_END,
 };
 
-// The Salamander Tail's room's southeast lava platform: round a rectangle.
-Sint32 MagmaRockInsideSalamanderTailSoutheastPlatformPath[] = {
+// The lower rooms' southeast lava platform: round a rectangle.
+Sint32 MagmaRockInsideLowerRoomsSoutheastPlatformPath[] = {
     SC_MOVE(376, 16, 680), SC_SYNC,
     SC_MOVE(312, 16, 680), SC_SYNC,
     SC_MOVE(312, 16, 712), SC_SYNC,
@@ -3301,8 +3301,8 @@ Sint16 MagmaRockInsideCrackedPillarsPillars[] = {
     ACTOR_PILLAR_A, ACTOR_PILLAR_B, ACTOR_PILLAR_C, -1,
 };
 
-// The pillars Move pushes in the Salamander Tail's chest room, ended by -1.
-Sint16 MagmaRockInsideSalamanderTailChestPillars[] = {
+// The pillars Move pushes in the lower rooms, ended by -1.
+Sint16 MagmaRockInsideLowerRoomsPillars[] = {
     ACTOR_NORTH_PILLAR, ACTOR_EAST_PILLAR, -1,
 };
 
@@ -3336,7 +3336,6 @@ Sint32 MagmaRockInsideCirclingSparkScript[] = {
 Sint32 scMagmaRockInsideDriftForSteps(ORBIT *object);
 
 // A rising spark's actor script: it circles and drifts for its steps
-
 // (scMagmaRockInsideDriftForSteps).
 Sint32 MagmaRockInsideOrbitScript[] = {
     SC_CALL(scOrbitUpdate),
@@ -3361,26 +3360,26 @@ const Sint32 *FieldEffectDurationScripts[] = {
 #include "shared/scene_entrances_default.c"
 
 Uint32 SceneExits[] = {
-    SCENE_EXITS(MagmaRockInsideLuckyMedalChest),
-    SCENE_EXIT(1, MagmaRockInsideLuckyMedalChest, 4),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_WEST_A),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_WEST_B),
-    SCENE_EXIT(4, MagmaRockInsideLuckyMedalChest, 1),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_A),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_B, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_B),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_C, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_C),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_FURY, MagmaRockInsideFury, MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST),
+    SCENE_EXITS(MagmaRockInsideUpperPassages),
+    SCENE_EXIT(1, MagmaRockInsideUpperPassages, 4),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_A),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_B),
+    SCENE_EXIT(4, MagmaRockInsideUpperPassages, 1),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_A),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_B, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_B),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_C, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_C),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_FURY, MagmaRockInsideFury, MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES),
     SCENE_EXITS(MagmaRockInsideEntrance),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_WEST_A, MagmaRockInsideLuckyMedalChest, MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_A, MagmaRockInsideLuckyMedalChest, MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_B, MagmaRockInsideLuckyMedalChest, MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_B),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_C, MagmaRockInsideLuckyMedalChest, MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_C),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_WEST_B, MagmaRockInsideLuckyMedalChest, MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_A, MagmaRockInsideUpperPassages, MAGMA_ROCK_INSIDE_UPPER_PASSAGES_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_A, MagmaRockInsideUpperPassages, MAGMA_ROCK_INSIDE_UPPER_PASSAGES_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_B, MagmaRockInsideUpperPassages, MAGMA_ROCK_INSIDE_UPPER_PASSAGES_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_B),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_C, MagmaRockInsideUpperPassages, MAGMA_ROCK_INSIDE_UPPER_PASSAGES_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_C),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_B, MagmaRockInsideUpperPassages, MAGMA_ROCK_INSIDE_UPPER_PASSAGES_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B),
     SCENE_EXIT(6, MagmaRockInsideEntrance, 7),
     SCENE_EXIT(7, MagmaRockInsideEntrance, 6),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_STATUE, MagmaRockStatue, MAGMA_ROCK_STATUE_FROM_MAGMA_ROCK_INSIDE_ENTRANCE),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_SUMMIT, MagmaRockSummit, MAGMA_ROCK_SUMMIT_FROM_MAGMA_ROCK_INSIDE_ENTRANCE),
     SCENE_EXITS(MagmaRockInsideFury),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST, MagmaRockInsideLuckyMedalChest, MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_FROM_MAGMA_ROCK_INSIDE_FURY),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES, MagmaRockInsideUpperPassages, MAGMA_ROCK_INSIDE_UPPER_PASSAGES_FROM_MAGMA_ROCK_INSIDE_FURY),
     SCENE_EXIT(2, MagmaRockInsideFury, 6),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHWEST, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_NORTHWEST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHEAST_A, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_NORTHEAST_A),
@@ -3398,45 +3397,45 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_WEST, MagmaRockInsideFury, MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_SOUTHWEST, MagmaRockInsideFury, MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_SOUTH, MagmaRockInsideFury, MAGMA_ROCK_INSIDE_FURY_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTH),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_NORTH, MagmaRockInsideSalamanderTailChest, MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST_A, MagmaRockInsideGolemCoreChest, MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST_B, MagmaRockInsideGolemCoreChest, MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_WEST, MagmaRockInsideGolemCoreChest, MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_WEST, MagmaRockInsideSalamanderTailChest, MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_SOUTHWEST, MagmaRockInsideSalamanderTailChest, MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST_A, MagmaRockInsideSalamanderTailChest, MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST_B, MagmaRockInsideSalamanderTailChest, MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B),
-    SCENE_EXITS(MagmaRockInsideGolemCoreChest),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_WEST),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_NORTHWEST, MagmaRockInsideSalamanderTailChest, MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_FROM_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_NORTHWEST),
-    SCENE_EXIT(3, MagmaRockInsideGolemCoreChest, 9),
-    SCENE_EXIT(4, MagmaRockInsideGolemCoreChest, 10),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_SOUTH, MagmaRockInsideSalamanderTailChest, MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_FROM_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_SOUTH),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST, MagmaRockInsideSalamanderTailChest, MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_FROM_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST_A),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST_B),
-    SCENE_EXIT(9, MagmaRockInsideGolemCoreChest, 3),
-    SCENE_EXIT(10, MagmaRockInsideGolemCoreChest, 4),
-    SCENE_EXITS(MagmaRockInsideSalamanderTailChest),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_WEST),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_SOUTHWEST),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_NORTHWEST, MagmaRockInsideGolemCoreChest, MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_FROM_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_NORTHWEST),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST, MagmaRockInsideGolemCoreChest, MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_FROM_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST_A),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST_B),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_NORTH),
-    SCENE_EXIT(8, MagmaRockInsideSalamanderTailChest, 14),
-    SCENE_EXIT(9, MagmaRockInsideSalamanderTailChest, 16),
-    SCENE_EXIT(10, MagmaRockInsideSalamanderTailChest, 17),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_SOUTH, MagmaRockInsideGolemCoreChest, MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_FROM_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_SOUTH),
-    SCENE_EXIT(12, MagmaRockInsideSalamanderTailChest, 18),
-    SCENE_EXIT(13, MagmaRockInsideSalamanderTailChest, 19),
-    SCENE_EXIT(14, MagmaRockInsideSalamanderTailChest, 8),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_EMBER_STONE, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_FROM_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST),
-    SCENE_EXIT(16, MagmaRockInsideSalamanderTailChest, 9),
-    SCENE_EXIT(17, MagmaRockInsideSalamanderTailChest, 10),
-    SCENE_EXIT(18, MagmaRockInsideSalamanderTailChest, 12),
-    SCENE_EXIT(19, MagmaRockInsideSalamanderTailChest, 13),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTH, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST_A, MagmaRockInsideChains, MAGMA_ROCK_INSIDE_CHAINS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST_B, MagmaRockInsideChains, MAGMA_ROCK_INSIDE_CHAINS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_WEST, MagmaRockInsideChains, MAGMA_ROCK_INSIDE_CHAINS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_WEST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_A, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_B, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B),
+    SCENE_EXITS(MagmaRockInsideChains),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_CHAINS_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHWEST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST),
+    SCENE_EXIT(3, MagmaRockInsideChains, 9),
+    SCENE_EXIT(4, MagmaRockInsideChains, 10),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTH, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_SOUTH),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_EAST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_CHAINS_EAST_A),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_CHAINS_EAST_B),
+    SCENE_EXIT(9, MagmaRockInsideChains, 3),
+    SCENE_EXIT(10, MagmaRockInsideChains, 4),
+    SCENE_EXITS(MagmaRockInsideLowerRooms),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST, MagmaRockInsideChains, MAGMA_ROCK_INSIDE_CHAINS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHWEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST, MagmaRockInsideChains, MAGMA_ROCK_INSIDE_CHAINS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_A),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_B),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH, MagmaRockInsideCrackedPillars, MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTH),
+    SCENE_EXIT(8, MagmaRockInsideLowerRooms, 14),
+    SCENE_EXIT(9, MagmaRockInsideLowerRooms, 16),
+    SCENE_EXIT(10, MagmaRockInsideLowerRooms, 17),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_SOUTH, MagmaRockInsideChains, MAGMA_ROCK_INSIDE_CHAINS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTH),
+    SCENE_EXIT(12, MagmaRockInsideLowerRooms, 18),
+    SCENE_EXIT(13, MagmaRockInsideLowerRooms, 19),
+    SCENE_EXIT(14, MagmaRockInsideLowerRooms, 8),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_EMBER_STONE, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS),
+    SCENE_EXIT(16, MagmaRockInsideLowerRooms, 9),
+    SCENE_EXIT(17, MagmaRockInsideLowerRooms, 10),
+    SCENE_EXIT(18, MagmaRockInsideLowerRooms, 12),
+    SCENE_EXIT(19, MagmaRockInsideLowerRooms, 13),
     SCENE_EXITS(MagmaRockInsideEmberStone),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_BLAZE_TABLET, MagmaRockInsideBlazeTablet, MAGMA_ROCK_INSIDE_BLAZE_TABLET_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE),
     SCENE_EXIT(2, MagmaRockInsideEmberStone, 5),
@@ -3447,14 +3446,14 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(7, MagmaRockInsideEmberStone, 4),
     SCENE_EXIT(8, MagmaRockInsideEmberStone, 9),
     SCENE_EXIT(9, MagmaRockInsideEmberStone, 8),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST, MagmaRockInsideSalamanderTailChest, MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE),
-    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_SLIDE, MagmaRockSlide, MAGMA_ROCK_SLIDE_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_ENTRANCE, MagmaRockEntrance, MAGMA_ROCK_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE),
     SCENE_EXITS(MagmaRockInsideBlazeTablet),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_BLAZE_TABLET_TO_MAGMA_ROCK_INSIDE_EMBER_STONE, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_FROM_MAGMA_ROCK_INSIDE_BLAZE_TABLET),
     SCENE_EXITS_END,
 };
 
-// The actors placed in the Lucky Medal's room: its one white platform.
+// The actors placed in the upper passages: its one white platform.
 ACTOR_PLACE MagmaRockInsidePlacements[] = {
     {SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 1, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SCENE_TABLE_END},
@@ -3512,8 +3511,8 @@ ACTOR_PLACE MagmaRockInsideCrackedPillarsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The actors placed in the Golem Core's chest room.
-ACTOR_PLACE MagmaRockInsideGolemCoreChestPlacements[] = {
+// The actors placed in the room of chains.
+ACTOR_PLACE MagmaRockInsideChainsPlacements[] = {
     {SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 1, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 2, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     ACTOR_PLACEMENT(SPRITE_SEEDLING, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 232, 0, 392, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -3521,8 +3520,8 @@ ACTOR_PLACE MagmaRockInsideGolemCoreChestPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The actors placed in the Salamander Tail's chest room.
-ACTOR_PLACE MagmaRockInsideSalamanderTailChestPlacements[] = {
+// The actors placed in the lower rooms.
+ACTOR_PLACE MagmaRockInsideLowerRoomsPlacements[] = {
     {SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 1, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 2, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 3, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
@@ -3563,28 +3562,28 @@ ACTOR_PLACE MagmaRockInsideBlazeTabletPlacements[] = {
 };
 // clang-format on
 
-// The cues of the Lucky Medal's room.
+// The cues of the upper passages.
 CUE           MagmaRockInsideCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A},
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B},
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B},
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A},
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_B, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_B},
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_B, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_B},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_C, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_C},
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_C, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_C},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_FURY, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_TO_MAGMA_ROCK_INSIDE_FURY},
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_FURY, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_FURY},
     {STEP_CUE_WALKING,
      METATILE_LAVA_EDGE, CONDITION_ALWAYS,
      SCRIPT_REF(scMagmaRockInsideLeapOverLava)},
@@ -3597,25 +3596,25 @@ CUE           MagmaRockInsideCues[] = {
 // The cues of the entrance.
 CUE MagmaRockInsideEntranceCues[] = {
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_WEST_A, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_WEST_A},
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_A, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_A},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_A, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_A},
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_A, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_A},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_B, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_B},
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_B, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_B},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_C, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_EAST_C},
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_C, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_C},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_WEST_B, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST_WEST_B},
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_B, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_B},
     {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
     {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_STATUE, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_STATUE},
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_SUMMIT, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_SUMMIT},
     {CUE_STEP, METATILE_FLOOR_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideDrainLava)},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_FIRE19, CONDITION_ALWAYS,
@@ -3643,8 +3642,8 @@ CUE MagmaRockInsideEntranceCues[] = {
 // The cues of Fury's room.
 CUE MagmaRockInsideFuryCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
-     MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_LUCKY_MEDAL_CHEST},
+     MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHWEST, CONDITION_ALWAYS,
@@ -3713,29 +3712,29 @@ CUE MagmaRockInsideCrackedPillarsCues[] = {
      MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_SOUTH, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_FURY_SOUTH},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_NORTH, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_NORTH},
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTH, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTH},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST_A, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST_A},
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST_A, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST_A},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST_B, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST_B},
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST_B, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST_B},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_WEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_WEST},
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_CHAINS_WEST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_WEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_WEST},
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_WEST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_SOUTHWEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_SOUTHWEST},
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST_A, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST_A},
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_A, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_A},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST_B, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST_B},
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_B, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CRACKED_PILLARS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST_B},
     {STEP_CUE_WALKING,
      METATILE_LAVA_EDGE, CONDITION_ALWAYS,
      SCRIPT_REF(scMagmaRockInsideLeapOverLava)},
@@ -3810,28 +3809,28 @@ CUE MagmaRockInsideCrackedPillarsCues[] = {
     {CUE_TABLE_END},
 };
 
-// The cues of the Golem Core's chest room.
-CUE MagmaRockInsideGolemCoreChestCues[] = {
+// The cues of the room of chains.
+CUE MagmaRockInsideChainsCues[] = {
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST},
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_NORTHWEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_NORTHWEST},
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHWEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHWEST},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_SOUTH, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_SOUTH},
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTH, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTH},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_EAST},
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_EAST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A},
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B},
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B},
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
     {CUE_STEP, METATILE_FLOOR_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideDrainLava)},
@@ -3843,41 +3842,41 @@ CUE MagmaRockInsideGolemCoreChestCues[] = {
     {CUE_TABLE_END},
 };
 
-// The cues of the Salamander Tail's chest room.
-CUE MagmaRockInsideSalamanderTailChestCues[] = {
+// The cues of the lower rooms.
+CUE MagmaRockInsideLowerRoomsCues[] = {
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST},
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST},
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_NORTHWEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_NORTHWEST},
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_EAST},
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_EAST},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A},
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_A},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B},
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH},
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH},
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_SOUTH, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_GOLEM_CORE_CHEST_SOUTH},
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_SOUTH, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_SOUTH},
     {CUE_EXIT, 12, CONDITION_ALWAYS, 12},
     {CUE_EXIT, 13, CONDITION_ALWAYS, 13},
     {CUE_EXIT, 14, CONDITION_ALWAYS, 14},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_EMBER_STONE, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST_TO_MAGMA_ROCK_INSIDE_EMBER_STONE},
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_EMBER_STONE, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_EMBER_STONE},
     {CUE_EXIT, 16, CONDITION_ALWAYS, 16},
     {CUE_EXIT, 17, CONDITION_ALWAYS, 17},
     {CUE_EXIT, 18, CONDITION_ALWAYS, 18},
@@ -3916,11 +3915,11 @@ CUE MagmaRockInsideEmberStoneCues[] = {
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
-     MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_SALAMANDER_TAIL_CHEST},
+     MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS},
     {CUE_EXIT,
-     MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_SLIDE, CONDITION_ALWAYS,
-     MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_SLIDE},
+     MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_ENTRANCE, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_ENTRANCE},
     {CUE_STEP,
      METATILE_ERUPTION_ISLET, FLAG_ROCKS_RELEASED,
      SCRIPT_REF(scMagmaRockInsideReleaseRocks)},

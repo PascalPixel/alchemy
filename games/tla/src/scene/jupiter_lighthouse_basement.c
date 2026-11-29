@@ -1,5 +1,5 @@
 // The grey caves beneath Jupiter Lighthouse, reached by the teleporter in the sandy dead end of its
-// grounds (SceneIdJupiterLighthouseBasementTeleporters). The party arrives on the near teleporter
+// grounds (SceneIdJupiterLighthouseBasement). The party arrives on the near teleporter
 // in the west. Cyclone scatters the weeds round each teleporter and a patch in the lower right
 // corner of the cave, where a Mad Plant hides (scJupiterLighthouseUncoverMadPlant). Hover on the
 // purple tile crosses to the far teleporter in the east, whose Cyclone takes the party up to the
@@ -99,7 +99,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-extern CUE JupiterLighthouseBasementTeleportersCues[];
+extern CUE JupiterLighthouseBasementCues[];
 extern CUE JupiterLighthouseBasementPsynergyStoneCues[];
 
 // Cyclone cast in the weeds round the near teleporter in the west of the cave, the one up to the
@@ -143,23 +143,21 @@ void scJupiterLighthouseScatterFarWeeds(void)
 // the lighthouse.
 void scJupiterLighthouseTeleportToEntrance(void)
 {
-    syImportScriptSetExitRequest(
-        JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
+    syImportScriptSetExitRequest(JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE);
 }
 
 // Cyclone on the far teleporter, metatile (46, 32), lifts the party up into the lighthouse's ground
 // floor, inside its gates.
 void scJupiterLighthouseTeleportToGroundFloor(void)
 {
-    syImportScriptSetExitRequest(
-        JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_TO_JUPITER_LIGHTHOUSE_ROOM_GATE_BUTTON);
+    syImportScriptSetExitRequest(JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR);
 }
 
 const CUE *scGetCues(void)
 {
     if (MainRoutineStateWork.next == (Sint32)&SceneIdJupiterLighthouseBasementPsynergyStone)
         return JupiterLighthouseBasementPsynergyStoneCues;
-    return JupiterLighthouseBasementTeleportersCues;
+    return JupiterLighthouseBasementCues;
 }
 
 // Starts a spark's life again, 32 pixels below the floor at a random point 8 to 40 pixels from the
@@ -257,16 +255,16 @@ Sint32 scInit(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    if (MainRoutineStateWork.next == (Sint32)&SceneIdJupiterLighthouseBasementTeleporters)
+    if (MainRoutineStateWork.next == (Sint32)&SceneIdJupiterLighthouseBasement)
     {
         scJupiterLighthouseLoadPalettes(LIGHTHOUSE_PALETTES_LIT);
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
-                   == JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_FROM_JUPITER_LIGHTHOUSE_ENTRANCE)
+                   == JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_ENTRANCE)
             fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
-                   == JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_FROM_JUPITER_LIGHTHOUSE_ROOM_GATE_BUTTON)
+                   == JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_GROUND_FLOOR)
             fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
     }
     if (MainRoutineStateWork.next == (Sint32)&SceneIdJupiterLighthouseBasementPsynergyStone)
@@ -376,14 +374,14 @@ void scCrackedTileFall();
 #include "shared/scene_entrances_default.c"
 
 Uint32 SceneExits[] = {
-    SCENE_EXITS(JupiterLighthouseBasementTeleporters),
-    SCENE_EXIT(JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE, JupiterLighthouseBasementPsynergyStone, JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_FROM_JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS),
-    SCENE_EXIT(2, JupiterLighthouseBasementTeleporters, 3),
-    SCENE_EXIT(3, JupiterLighthouseBasementTeleporters, 2),
-    SCENE_EXIT(JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_TO_JUPITER_LIGHTHOUSE_ENTRANCE, JupiterLighthouseEntrance, JUPITER_LIGHTHOUSE_ENTRANCE_FROM_JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS),
-    SCENE_EXIT(JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_TO_JUPITER_LIGHTHOUSE_ROOM_GATE_BUTTON, JupiterLighthouseRoomGateButton, JUPITER_LIGHTHOUSE_ROOM_GATE_BUTTON_FROM_JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS),
+    SCENE_EXITS(JupiterLighthouseBasement),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE, JupiterLighthouseBasementPsynergyStone, JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_FROM_JUPITER_LIGHTHOUSE_BASEMENT),
+    SCENE_EXIT(2, JupiterLighthouseBasement, 3),
+    SCENE_EXIT(3, JupiterLighthouseBasement, 2),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE, JupiterLighthouseEntrance, JUPITER_LIGHTHOUSE_ENTRANCE_FROM_JUPITER_LIGHTHOUSE_BASEMENT),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR, JupiterLighthouseGroundFloor, JUPITER_LIGHTHOUSE_GROUND_FLOOR_FROM_JUPITER_LIGHTHOUSE_BASEMENT),
     SCENE_EXITS(JupiterLighthouseBasementPsynergyStone),
-    SCENE_EXIT(JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_TO_JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS, JupiterLighthouseBasementTeleporters, JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_FROM_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_TO_JUPITER_LIGHTHOUSE_BASEMENT, JupiterLighthouseBasement, JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE),
     SCENE_EXITS_END,
 };
 
@@ -391,11 +389,11 @@ ACTOR_PLACE ActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE JupiterLighthouseBasementTeleportersCues[] = {
-    {CUE_EXIT, JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE},
+CUE JupiterLighthouseBasementCues[] = {
+    {CUE_EXIT, JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_TO_JUPITER_LIGHTHOUSE_ENTRANCE, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS_TO_JUPITER_LIGHTHOUSE_ENTRANCE},
+    {CUE_EXIT, JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_NEAR_WEEDS, CONDITION_ALWAYS, SCRIPT_REF(scJupiterLighthouseScatterNearWeeds)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_MAD_PLANT_WEEDS, CONDITION_ALWAYS, SCRIPT_REF(scJupiterLighthouseScatterMadPlantWeeds)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_FAR_WEEDS, CONDITION_ALWAYS, SCRIPT_REF(scJupiterLighthouseScatterFarWeeds)},
@@ -406,7 +404,7 @@ CUE JupiterLighthouseBasementTeleportersCues[] = {
 };
 
 CUE JupiterLighthouseBasementPsynergyStoneCues[] = {
-    {CUE_EXIT, JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_TO_JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_TO_JUPITER_LIGHTHOUSE_BASEMENT_TELEPORTERS},
+    {CUE_EXIT, JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_TO_JUPITER_LIGHTHOUSE_BASEMENT, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_TO_JUPITER_LIGHTHOUSE_BASEMENT},
     {CUE_TABLE_END},
 };
 

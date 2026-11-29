@@ -1,6 +1,6 @@
 // The Gabomba Catacombs, the caves below the Gabomba Statue, which Felix reaches by the ladder down
 // from inside the statue once Piers can cast Frost. Each cave is a room of this overlay.
-
+//
 // The ladder comes down at the north-east of the first cave, where three stones lie hidden under
 // the weeds. Cyclone on one uncovers it, and a whirlwind carries Felix down into the cave below,
 // each stone to its own spot. There the Venus Djinni Mud waits in plain sight and fights
@@ -785,7 +785,7 @@ const CUE *scGetCues(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE)
 #endif
 
-extern char SceneIdGabombaStatuePinion, SceneIdGabombaStatueChamberIdol;
+extern char SceneIdGabombaStatueEntrance, SceneIdGabombaStatueChamberIdol;
 
 // Sets up the room the party comes into: coming down the ladder into the first cave, where a
 // retreat leads back to in the statue above; landing from a teleport stone beside Mud, in a ring of
@@ -802,9 +802,9 @@ Sint32      scInit(void)
         && (entrance = MainRoutineStateWork.entrance)
                == GABOMBA_CATACOMBS_TELEPORTERS_FROM_GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR)
     {
-        if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_PINION))
+        if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_ENTRANCE))
         {
-            MainRoutineStateWork.retreatScene    = SCENE_GABOMBA_STATUE_PINION;
+            MainRoutineStateWork.retreatScene    = SCENE_GABOMBA_STATUE_ENTRANCE;
             MainRoutineStateWork.retreatEntrance = entrance;
         }
         else if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_IDOL))

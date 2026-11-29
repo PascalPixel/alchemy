@@ -43,7 +43,7 @@ typedef struct METATILE_TARGET
     // The sprite as syOAMAddSpriteAtDepth takes it: the queue's link, then OAM attributes 0 and 1
     // in one word and attribute 2 in the next.
     unsigned long         oam[3];
-    // Room for 128, as the ROM spaces Mars Lighthouse room F's table.
+    // Room for 128, as the ROM spaces Mars Lighthouse towers' table.
     METATILE_TARGET_ENTRY entries[128];
 } METATILE_TARGET;
 

@@ -4,7 +4,7 @@
 // Past the entrance room's three pillars, the chests' room is a lake of small islands joined by
 // jumps and a tightrope: a red button on one island raises spiky rocks out of the water, which
 // Grind breaks again, and a pillar Moved onto a switch in its east part raises one more. The
-// Jester's Armlet room beyond has another button and three spiky rocks in a row. In Gale's room,
+// spiky rocks' room beyond has another button and three spiky rocks in a row. In Gale's room,
 // boulders stand in the way; Lift raises them into the air for good, and Gale, the Jupiter Djinni,
 // waits on the west side. In the last rooms, a Venus Djinni from The Broken Seal that the party
 // lacks waits in the west room, and in the east chamber the Star Magician, the guardian of water,
@@ -33,24 +33,24 @@
 
 // Set as Move pushes the entrance room's pillar n (0 to 2) aside from its doorway. scInit sets all
 // three on entry, so the doorways always stand open.
-#define FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(n) (FLAG_AREA_TEMP_00 + (n))
+#define FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(n)  (FLAG_AREA_TEMP_00 + (n))
 // Set as spiky rock n (0 to 4) of the chests' room rises, cleared as Grind breaks it
 // (TreasureIsleChestsSpikyRocks).
-#define FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(n)     (FLAG_AREA_TEMP_03 + (n))
+#define FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(n)      (FLAG_AREA_TEMP_03 + (n))
 // Set as Move pushes the chests' room's stone pillar to its place.
-#define FLAG_TREASURE_ISLE_CHESTS_PILLAR_MOVED      FLAG_AREA_TEMP_08
-// Set as Move pushes the Jester's Armlet room's stone pillar to its place.
-#define FLAG_TREASURE_ISLE_ARMLET_PILLAR_MOVED      FLAG_AREA_TEMP_09
-// Set as spiky rock n (0 to 2) of the Jester's Armlet room rises, cleared as Grind breaks it
-// (TreasureIsleArmletSpikyRocks).
-#define FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(n)     (FLAG_AREA_TEMP_0A + (n))
+#define FLAG_TREASURE_ISLE_CHESTS_PILLAR_MOVED       FLAG_AREA_TEMP_08
+// Set as Move pushes the spiky rocks' room's stone pillar to its place.
+#define FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED  FLAG_AREA_TEMP_09
+// Set as spiky rock n (0 to 2) of the spiky rocks' room rises, cleared as Grind breaks it
+// (TreasureIsleSpikyRocksRoomRocks).
+#define FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(n) (FLAG_AREA_TEMP_0A + (n))
 // Set as Move pushes the stone pillar of Gale's room to its place.
-#define FLAG_TREASURE_ISLE_GALE_ROOM_PILLAR_MOVED   FLAG_AREA_TEMP_0D
+#define FLAG_TREASURE_ISLE_GALE_ROOM_PILLAR_MOVED    FLAG_AREA_TEMP_0D
 // Set as Lift raises boulder n (0 to 7) of Gale's room; while it is clear the boulder stands and
 // the party can jump onto it.
-#define FLAG_TREASURE_ISLE_BOULDER_LIFTED(n)        (FLAG_SCENE_TEMP_00 + (n))
+#define FLAG_TREASURE_ISLE_BOULDER_LIFTED(n)         (FLAG_SCENE_TEMP_00 + (n))
 // Set once the Star Magician, the guardian of water, has been beaten; it is gone.
-#define FLAG_STAR_MAGICIAN_BEATEN                   0x9bb
+#define FLAG_STAR_MAGICIAN_BEATEN                    0x9bb
 
 // Gale answers from any side in the Japanese edition; from the international editions on, only
 // while the leader faces east.
@@ -66,7 +66,7 @@ enum
     ACTOR_ENTRANCE_PILLAR_C
 };
 
-// The chests' and the Jester's Armlet rooms' tightrope posts and the stone pillar Move pushes; the
+// The chests' and the spiky rocks' rooms' tightrope posts and the stone pillar Move pushes; the
 // chests' room has a second pillar.
 enum
 {
@@ -111,8 +111,8 @@ enum
 #define ENTRANCE_PILLAR_C_MOVED_Z    344
 #define CHESTS_PILLAR_MOVED_X        264
 #define CHESTS_PILLAR_MOVED_Z        184
-#define ARMLET_PILLAR_MOVED_X        664
-#define ARMLET_PILLAR_MOVED_Z        248
+#define SPIKY_ROCKS_PILLAR_MOVED_X   664
+#define SPIKY_ROCKS_PILLAR_MOVED_Z   248
 #define GALE_ROOM_PILLAR_MOVED_X     696
 #define GALE_ROOM_PILLAR_MOVED_Z     600
 // The place of the chests' room's second pillar that raises the last spiky rock.
@@ -133,10 +133,10 @@ typedef enum TREASURE_ISLE_WAY
     // east part's water.
     CHESTS_ROOM_WEST_PATH = 2,
     CHESTS_ROOM_EAST_CAVE_MOUTH,
-    // The Jester's Armlet room: the cave mouth over its east part's water, to the end of the sand
+    // The spiky rocks' room: the cave mouth over its east part's water, to the end of the sand
     // path in its west part.
-    ARMLET_ROOM_EAST_CAVE_MOUTH = 3,
-    ARMLET_ROOM_WEST_PATH,
+    SPIKY_ROCKS_ROOM_EAST_CAVE_MOUTH = 3,
+    SPIKY_ROCKS_ROOM_WEST_PATH,
     // Gale's room: the south part's doorways, above the stone pillar and by the chest, to the ends
     // of the north part's paths east and west.
     GALE_ROOM_PILLAR_DOORWAY = 2,
@@ -152,7 +152,7 @@ typedef enum TREASURE_ISLE_WAY
 // What the rooms' map metatiles do when Felix steps on them or casts at them, beside their exits.
 enum
 {
-    // The red button in the chests' and the Jester's Armlet rooms.
+    // The red button in the chests' and the spiky rocks' rooms.
     CUE_BUTTON               = 30,
     // The switch in the chests' room's east part, metatile (42, 41).
     CUE_SWITCH               = 31,
@@ -166,14 +166,14 @@ enum
 };
 
 // The metatiles Grind breaks each spiky rock from, the chests' room's from
-// CHESTS_FIRST_ROCK_METATILE and the Jester's Armlet room's from ARMLET_FIRST_ROCK_METATILE, in the
-// order of their rooms' lists.
-#define CHESTS_FIRST_ROCK_METATILE 40
-#define ARMLET_FIRST_ROCK_METATILE 50
+// CHESTS_FIRST_ROCK_METATILE and the spiky rocks' room's from SPIKY_ROCKS_FIRST_ROCK_METATILE, in
+// the order of their rooms' lists.
+#define CHESTS_FIRST_ROCK_METATILE      40
+#define SPIKY_ROCKS_FIRST_ROCK_METATILE 50
 
 // The two background palettes of water whose colours cycle.
-#define WATER_PALETTE_A            3
-#define WATER_PALETTE_B            10
+#define WATER_PALETTE_A                 3
+#define WATER_PALETTE_B                 10
 
 struct TREASURE_ISLE_METATILE;
 
@@ -181,15 +181,15 @@ extern ACTOR_PLACE            TreasureIsleEntrancePlacements[];
 
 extern ACTOR_PLACE            TreasureIsleChestsPlacements[];
 
-extern ACTOR_PLACE            TreasureIsleArmletPlacements[];
+extern ACTOR_PLACE            TreasureIsleSpikyRocksPlacements[];
 extern ACTOR_PLACE            TreasureIsleGalePlacements[];
 extern ACTOR_PLACE            TreasureIsleGuardianPlacements[];
 extern Uint32                 TreasureIsleRockDust[];
 
 extern TREASURE_ISLE_METATILE TreasureIsleChestsSpikyRocks[];
-extern TREASURE_ISLE_METATILE TreasureIsleArmletSpikyRocks[];
+extern TREASURE_ISLE_METATILE TreasureIsleSpikyRocksRoomRocks[];
 extern CUE                    TreasureIsleChestsCues[];
-extern CUE                    TreasureIsleArmletCues[];
+extern CUE                    TreasureIsleSpikyRocksCues[];
 extern CUE                    TreasureIsleGaleCues[];
 extern CUE                    TreasureIsleGuardianCues[];
 
@@ -236,8 +236,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
     if (scene == SCENE_TREASURE_ISLE_CHESTS)
         return TreasureIsleChestsPlacements;
-    if (scene == SCENE_TREASURE_ISLE_JESTERS_ARMLET_CHEST)
-        return TreasureIsleArmletPlacements;
+    if (scene == SCENE_TREASURE_ISLE_SPIKY_ROCKS)
+        return TreasureIsleSpikyRocksPlacements;
     if (scene == SCENE_TREASURE_ISLE_GALE)
         return TreasureIsleGalePlacements;
     if (scene == SCENE_TREASURE_ISLE_GUARDIAN)
@@ -360,37 +360,37 @@ void scTreasureIslePressChestsRoomButton(void)
         fdScriptEnd();
 }
 
-// Stepping on the red button in the Jester's Armlet room, metatile (47, 27), raises the room's
+// Stepping on the red button in the spiky rocks' room, metatile (47, 27), raises the room's
 // three spiky rocks out of the water in a row, one after another, at metatiles (41, 23), (47, 23)
 // and (53, 23). A rock Grind has broken rises again.
-void scTreasureIslePressArmletRoomButton(void)
+void scTreasureIslePressSpikyRocksRoomButton(void)
 {
     Sint16 count = 0;
 
-    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(0)))
+    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0)))
     {
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
-        scTreasureIsleRaiseSpikyRock(TreasureIsleArmletSpikyRocks, 0);
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(0));
+        scTreasureIsleRaiseSpikyRock(TreasureIsleSpikyRocksRoomRocks, 0);
+        fdScriptSetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0));
         count = 1;
     }
-    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(1)))
+    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1)))
     {
         if (count == 0)
             fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
-        scTreasureIsleRaiseSpikyRock(TreasureIsleArmletSpikyRocks, 1);
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(1));
+        scTreasureIsleRaiseSpikyRock(TreasureIsleSpikyRocksRoomRocks, 1);
+        fdScriptSetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1));
         count++;
     }
-    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(2)))
+    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2)))
     {
         if (count == 0)
             fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
-        scTreasureIsleRaiseSpikyRock(TreasureIsleArmletSpikyRocks, 2);
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(2));
+        scTreasureIsleRaiseSpikyRock(TreasureIsleSpikyRocksRoomRocks, 2);
+        fdScriptSetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2));
         count++;
     }
     if (count != 0)
@@ -443,12 +443,12 @@ void scTreasureIsleSettleMovedPillar(Sint32 unused, Sint32 id)
                    == FIELD_HALF_METATILE(toFIXED(CHESTS_SECOND_PILLAR_MOVED_Z)))
             scTreasureIsleRaiseLastSpikyRock();
     }
-    if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_JESTERS_ARMLET_CHEST)
+    if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_SPIKY_ROCKS)
     {
         if (id == ACTOR_STONE_PILLAR
             && FIELD_HALF_METATILE(actor->x.fixed)
-                   == FIELD_HALF_METATILE(toFIXED(ARMLET_PILLAR_MOVED_X)))
-            fdScriptSetFlag(FLAG_TREASURE_ISLE_ARMLET_PILLAR_MOVED);
+                   == FIELD_HALF_METATILE(toFIXED(SPIKY_ROCKS_PILLAR_MOVED_X)))
+            fdScriptSetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED);
     }
     if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_GALE)
     {
@@ -474,22 +474,22 @@ void scTreasureIsleVenusDjinniJoins(void)
         ACTOR_VENUS_DJINNI, DJINNI_EARTH19 / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_EARTH19));
 }
 
-// Grind on a spiky rock in the chests' or the Jester's Armlet room crushes it back into the water
+// Grind on a spiky rock in the chests' or the spiky rocks' room crushes it back into the water
 // in three steps, clearing the way. Grind calls this as it plays, with how far it has got in
 // `frame`, and `id` says which rock.
 void scTreasureIsleGrindSpikyRock(Sint32 unused, Sint32 frame, Sint32 id)
 {
     TREASURE_ISLE_METATILE *metatiles;
 
-    if (id < ARMLET_FIRST_ROCK_METATILE)
+    if (id < SPIKY_ROCKS_FIRST_ROCK_METATILE)
     {
         metatiles  = TreasureIsleChestsSpikyRocks;
         id        -= CHESTS_FIRST_ROCK_METATILE;
     }
     else
     {
-        metatiles  = TreasureIsleArmletSpikyRocks;
-        id        -= ARMLET_FIRST_ROCK_METATILE;
+        metatiles  = TreasureIsleSpikyRocksRoomRocks;
+        id        -= SPIKY_ROCKS_FIRST_ROCK_METATILE;
     }
     if (frame == 15)
     {
@@ -592,8 +592,8 @@ const CUE *scGetCues(void)
 
     if (scene == SCENE_TREASURE_ISLE_CHESTS)
         return TreasureIsleChestsCues;
-    if (scene == SCENE_TREASURE_ISLE_JESTERS_ARMLET_CHEST)
-        return TreasureIsleArmletCues;
+    if (scene == SCENE_TREASURE_ISLE_SPIKY_ROCKS)
+        return TreasureIsleSpikyRocksCues;
     if (scene == SCENE_TREASURE_ISLE_GALE)
         return TreasureIsleGaleCues;
     if (scene == SCENE_TREASURE_ISLE_GUARDIAN)
@@ -650,7 +650,7 @@ void          scTreasureIsleCycleWaterColors(void)
 }
 
 // Treasure Isle's setup for each of its rooms: places the pillars already pushed to their places,
-// cycles the water colours in the chests' and the Jester's Armlet rooms and stands their risen
+// cycles the water colours in the chests' and the spiky rocks' rooms and stands their risen
 // spiky rocks again, and in Gale's room strings the tightropes and draws the boulders' shadows at
 // the lowest priority.
 Sint32 scInit(void)
@@ -692,18 +692,19 @@ Sint32 scInit(void)
         if (fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(4)))
             scTreasureIsleSetSpikyRock(TreasureIsleChestsSpikyRocks, 4);
     }
-    if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_JESTERS_ARMLET_CHEST)
+    if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_SPIKY_ROCKS)
     {
         sySetTickEvent(scTreasureIsleCycleWaterColors, EVENT_PASS_TICK);
         fdTightropePlace(0, ACTOR_TIGHTROPE_POST_A, ACTOR_TIGHTROPE_POST_B);
-        if (fdScriptGetFlag(FLAG_TREASURE_ISLE_ARMLET_PILLAR_MOVED))
-            fdActorSetPos(ACTOR_STONE_PILLAR, ARMLET_PILLAR_MOVED_X, ARMLET_PILLAR_MOVED_Z);
-        if (fdScriptGetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(0)))
-            scTreasureIsleSetSpikyRock(TreasureIsleArmletSpikyRocks, 0);
-        if (fdScriptGetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(1)))
-            scTreasureIsleSetSpikyRock(TreasureIsleArmletSpikyRocks, 1);
-        if (fdScriptGetFlag(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(2)))
-            scTreasureIsleSetSpikyRock(TreasureIsleArmletSpikyRocks, 2);
+        if (fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED))
+            fdActorSetPos(
+                ACTOR_STONE_PILLAR, SPIKY_ROCKS_PILLAR_MOVED_X, SPIKY_ROCKS_PILLAR_MOVED_Z);
+        if (fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0)))
+            scTreasureIsleSetSpikyRock(TreasureIsleSpikyRocksRoomRocks, 0);
+        if (fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1)))
+            scTreasureIsleSetSpikyRock(TreasureIsleSpikyRocksRoomRocks, 1);
+        if (fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2)))
+            scTreasureIsleSetSpikyRock(TreasureIsleSpikyRocksRoomRocks, 2);
     }
     if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_GALE)
     {
@@ -725,8 +726,8 @@ Sint32 scPrepareMap(void)
 }
 
 // Walking towards a gap from one of its jump metatiles, Felix jumps two metatiles across it if
-// there is ground to land on: in the chests' room from metatile (18, 11) east, in the Jester's
-// Armlet room from metatile (43, 15) north or east, and in Gale's room across a standing boulder.
+// there is ground to land on: in the chests' room from metatile (18, 11) east, in the spiky
+// rocks' room from metatile (43, 15) north or east, and in Gale's room across a standing boulder.
 void scTreasureIsleJumpForward(void)
 {
     fdTryJumpForward();
@@ -753,7 +754,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The spiky rocks that rise in the chests' room and the Armlet's room: each rock's metatile, a number no code reads (in the chests' room, one of its five sea rocks' actor ids), and the flag set while it stands.
+// The spiky rocks that rise in the chests' room and the spiky rocks' room: each rock's metatile, a number no code reads (in the chests' room, one of its five sea rocks' actor ids), and the flag set while it stands.
 TREASURE_ISLE_METATILE TreasureIsleChestsSpikyRocks[] = {
     {7, 21, 12, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0)},
     {7, 17, 13, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(1)},
@@ -761,10 +762,10 @@ TREASURE_ISLE_METATILE TreasureIsleChestsSpikyRocks[] = {
     {9, 11, 15, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(3)},
     {46, 38, 16, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(4)},
 };
-TREASURE_ISLE_METATILE TreasureIsleArmletSpikyRocks[] = {
-    {41, 23, 11, FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(0)},
-    {47, 23, 12, FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(1)},
-    {53, 23, 13, FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(2)},
+TREASURE_ISLE_METATILE TreasureIsleSpikyRocksRoomRocks[] = {
+    {41, 23, 11, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0)},
+    {47, 23, 12, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1)},
+    {53, 23, 13, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2)},
 };
 
 #include "shared/scene_entrances_default.c"
@@ -783,16 +784,16 @@ Uint32 SceneExits[] = {
     SCENE_EXIT_UNLESS(TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_ENTRANCE, TreasureIsleEntrance, TREASURE_ISLE_ENTRANCE_FROM_TREASURE_ISLE_CHESTS, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(CHESTS_ROOM_WEST_PATH, TreasureIsleChests, CHESTS_ROOM_EAST_CAVE_MOUTH, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(CHESTS_ROOM_EAST_CAVE_MOUTH, TreasureIsleChests, CHESTS_ROOM_WEST_PATH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_JESTERS_ARMLET_CHEST_EAST, TreasureIsleJestersArmletChest, TREASURE_ISLE_JESTERS_ARMLET_CHEST_FROM_TREASURE_ISLE_CHESTS_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_JESTERS_ARMLET_CHEST_WEST, TreasureIsleJestersArmletChest, TREASURE_ISLE_JESTERS_ARMLET_CHEST_FROM_TREASURE_ISLE_CHESTS_WEST, EXIT_FLAG_NONE),
-    SCENE_EXITS(TreasureIsleJestersArmletChest),
-    SCENE_EXIT_UNLESS(TREASURE_ISLE_JESTERS_ARMLET_CHEST_TO_TREASURE_ISLE_CHESTS_EAST, TreasureIsleChests, TREASURE_ISLE_CHESTS_FROM_TREASURE_ISLE_JESTERS_ARMLET_CHEST_EAST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TREASURE_ISLE_JESTERS_ARMLET_CHEST_TO_TREASURE_ISLE_CHESTS_WEST, TreasureIsleChests, TREASURE_ISLE_CHESTS_FROM_TREASURE_ISLE_JESTERS_ARMLET_CHEST_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ARMLET_ROOM_EAST_CAVE_MOUTH, TreasureIsleJestersArmletChest, ARMLET_ROOM_WEST_PATH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ARMLET_ROOM_WEST_PATH, TreasureIsleJestersArmletChest, ARMLET_ROOM_EAST_CAVE_MOUTH, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(TREASURE_ISLE_JESTERS_ARMLET_CHEST_TO_TREASURE_ISLE_GALE, TreasureIsleGale, TREASURE_ISLE_GALE_FROM_TREASURE_ISLE_JESTERS_ARMLET_CHEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_SPIKY_ROCKS_EAST, TreasureIsleSpikyRocks, TREASURE_ISLE_SPIKY_ROCKS_FROM_TREASURE_ISLE_CHESTS_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_SPIKY_ROCKS_WEST, TreasureIsleSpikyRocks, TREASURE_ISLE_SPIKY_ROCKS_FROM_TREASURE_ISLE_CHESTS_WEST, EXIT_FLAG_NONE),
+    SCENE_EXITS(TreasureIsleSpikyRocks),
+    SCENE_EXIT_UNLESS(TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_CHESTS_EAST, TreasureIsleChests, TREASURE_ISLE_CHESTS_FROM_TREASURE_ISLE_SPIKY_ROCKS_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_CHESTS_WEST, TreasureIsleChests, TREASURE_ISLE_CHESTS_FROM_TREASURE_ISLE_SPIKY_ROCKS_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(SPIKY_ROCKS_ROOM_EAST_CAVE_MOUTH, TreasureIsleSpikyRocks, SPIKY_ROCKS_ROOM_WEST_PATH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(SPIKY_ROCKS_ROOM_WEST_PATH, TreasureIsleSpikyRocks, SPIKY_ROCKS_ROOM_EAST_CAVE_MOUTH, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_GALE, TreasureIsleGale, TREASURE_ISLE_GALE_FROM_TREASURE_ISLE_SPIKY_ROCKS, EXIT_FLAG_NONE),
     SCENE_EXITS(TreasureIsleGale),
-    SCENE_EXIT_UNLESS(TREASURE_ISLE_GALE_TO_TREASURE_ISLE_JESTERS_ARMLET_CHEST, TreasureIsleJestersArmletChest, TREASURE_ISLE_JESTERS_ARMLET_CHEST_FROM_TREASURE_ISLE_GALE, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(TREASURE_ISLE_GALE_TO_TREASURE_ISLE_SPIKY_ROCKS, TreasureIsleSpikyRocks, TREASURE_ISLE_SPIKY_ROCKS_FROM_TREASURE_ISLE_GALE, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GALE_ROOM_PILLAR_DOORWAY, TreasureIsleGale, GALE_ROOM_EAST_PATH, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GALE_ROOM_EAST_PATH, TreasureIsleGale, GALE_ROOM_PILLAR_DOORWAY, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GALE_ROOM_CHEST_DOORWAY, TreasureIsleGale, GALE_ROOM_WEST_PATH, EXIT_FLAG_NONE),
@@ -831,7 +832,7 @@ ACTOR_PLACE TreasureIsleChestsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TreasureIsleArmletPlacements[] = {
+ACTOR_PLACE TreasureIsleSpikyRocksPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)TreasureIslePostStill, 824, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)TreasureIslePostStill, 824, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 696, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -898,12 +899,8 @@ CUE TreasureIsleChestsCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_ENTRANCE},
     {CUE_EXIT, CHESTS_ROOM_WEST_PATH, CONDITION_ALWAYS, CHESTS_ROOM_WEST_PATH},
     {CUE_EXIT, CHESTS_ROOM_EAST_CAVE_MOUTH, CONDITION_ALWAYS, CHESTS_ROOM_EAST_CAVE_MOUTH},
-    {CUE_EXIT,
-     4, CONDITION_ALWAYS,
-     TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_JESTERS_ARMLET_CHEST_EAST},
-    {CUE_EXIT,
-     5, CONDITION_ALWAYS,
-     TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_JESTERS_ARMLET_CHEST_WEST},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_SPIKY_ROCKS_EAST},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, TREASURE_ISLE_CHESTS_TO_TREASURE_ISLE_SPIKY_ROCKS_WEST},
     {CUE_STEP, CUE_BUTTON, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIslePressChestsRoomButton)},
     {CUE_STEP, CUE_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIsleRaiseLastSpikyRock)},
     {STEP_CUE_WALKING_INTO(FACING_EAST),
@@ -938,38 +935,36 @@ CUE TreasureIsleChestsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE TreasureIsleArmletCues[] = {
+CUE TreasureIsleSpikyRocksCues[] = {
+    {CUE_EXIT, 1, CONDITION_ALWAYS, TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_CHESTS_EAST},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_CHESTS_WEST},
     {CUE_EXIT,
-     1, CONDITION_ALWAYS,
-     TREASURE_ISLE_JESTERS_ARMLET_CHEST_TO_TREASURE_ISLE_CHESTS_EAST},
-    {CUE_EXIT,
-     2, CONDITION_ALWAYS,
-     TREASURE_ISLE_JESTERS_ARMLET_CHEST_TO_TREASURE_ISLE_CHESTS_WEST},
-    {CUE_EXIT, ARMLET_ROOM_EAST_CAVE_MOUTH, CONDITION_ALWAYS, ARMLET_ROOM_EAST_CAVE_MOUTH},
-    {CUE_EXIT, ARMLET_ROOM_WEST_PATH, CONDITION_ALWAYS, ARMLET_ROOM_WEST_PATH},
+     SPIKY_ROCKS_ROOM_EAST_CAVE_MOUTH, CONDITION_ALWAYS,
+     SPIKY_ROCKS_ROOM_EAST_CAVE_MOUTH},
+    {CUE_EXIT, SPIKY_ROCKS_ROOM_WEST_PATH, CONDITION_ALWAYS, SPIKY_ROCKS_ROOM_WEST_PATH},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      5, CONDITION_ALWAYS,
-     TREASURE_ISLE_JESTERS_ARMLET_CHEST_TO_TREASURE_ISLE_GALE},
+     TREASURE_ISLE_SPIKY_ROCKS_TO_TREASURE_ISLE_GALE},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      CUE_JUMP, CONDITION_ALWAYS,
      SCRIPT_REF(scTreasureIsleJumpForward)},
     {STEP_CUE_WALKING_INTO(FACING_EAST),
      CUE_JUMP, CONDITION_ALWAYS,
      SCRIPT_REF(scTreasureIsleJumpForward)},
-    {CUE_STEP, CUE_BUTTON, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIslePressArmletRoomButton)},
+    {CUE_STEP, CUE_BUTTON, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIslePressSpikyRocksRoomButton)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_GRIND, PSYNERGY_PHASE_ACTS),
-     ARMLET_FIRST_ROCK_METATILE, IF_FLAG_SET(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(0)),
+     SPIKY_ROCKS_FIRST_ROCK_METATILE, IF_FLAG_SET(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0)),
      SCRIPT_REF(scTreasureIsleGrindSpikyRock)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_GRIND, PSYNERGY_PHASE_ACTS),
-     ARMLET_FIRST_ROCK_METATILE + 1,
-     IF_FLAG_SET(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(1)),
+     SPIKY_ROCKS_FIRST_ROCK_METATILE + 1,
+     IF_FLAG_SET(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1)),
      SCRIPT_REF(scTreasureIsleGrindSpikyRock)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_GRIND, PSYNERGY_PHASE_ACTS),
-     ARMLET_FIRST_ROCK_METATILE + 2,
-     IF_FLAG_SET(FLAG_TREASURE_ISLE_ARMLET_ROCK_RISEN(2)),
+     SPIKY_ROCKS_FIRST_ROCK_METATILE + 2,
+     IF_FLAG_SET(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2)),
      SCRIPT_REF(scTreasureIsleGrindSpikyRock)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-     ACTOR_STONE_PILLAR, FLAG_TREASURE_ISLE_ARMLET_PILLAR_MOVED,
+     ACTOR_STONE_PILLAR, FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED,
      SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
     {CUE_TABLE_END},
@@ -980,7 +975,7 @@ CUE TreasureIsleArmletCues[] = {
 CUE TreasureIsleGaleCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      1, CONDITION_ALWAYS,
-     TREASURE_ISLE_GALE_TO_TREASURE_ISLE_JESTERS_ARMLET_CHEST},
+     TREASURE_ISLE_GALE_TO_TREASURE_ISLE_SPIKY_ROCKS},
     {CUE_EXIT, GALE_ROOM_PILLAR_DOORWAY, CONDITION_ALWAYS, GALE_ROOM_PILLAR_DOORWAY},
     {CUE_EXIT, GALE_ROOM_EAST_PATH, CONDITION_ALWAYS, GALE_ROOM_EAST_PATH},
     {CUE_EXIT, GALE_ROOM_CHEST_DOORWAY, CONDITION_ALWAYS, GALE_ROOM_CHEST_DOORWAY},

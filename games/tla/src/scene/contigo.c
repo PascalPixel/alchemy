@@ -2,7 +2,7 @@
 // Lighthouse, and the rooms of its overlay: the houses, shops, inn and Sanctum, the three game
 // tents, and the Anemos geoglyph east of the village, where the villagers build the Wings of Anemos
 // in front of the Anemos Sanctum.
-
+//
 // On Felix's first visit the village is busy with the wings. Scoop in the open gap of the big weed
 // patch east of the village gate finds the Djinni Salt, and Cyclone on the clump of weeds beside
 // the house at the top of the hill uncovers a Bramble Seed. The tent left of the inn holds Lucky
@@ -1103,8 +1103,7 @@ void scContigoTeleportOut(void)
     fdTeleportPlaySparks();
 
     MainRoutineStateWork.teleportState = TELEPORT_ARRIVING;
-    fdScriptSetDestination(SCENE_ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST,
-                           ANEMOS_INNER_SANCTUM_DRAGON_SKIN_CHEST_FROM_CONTIGO);
+    fdScriptSetDestination(SCENE_ANEMOS_INNER_SANCTUM_GATE, ANEMOS_INNER_SANCTUM_GATE_FROM_CONTIGO);
     fdScriptWait(40);
     scTeleportStopShimmer();
 }
@@ -1677,7 +1676,7 @@ void scContigoOpenSanctumDoor(Sint32 srcX, Sint32 srcY, Sint32 doorX, Sint32 doo
 void scContigoEnterSanctumWestDoor(void)
 {
     scContigoOpenSanctumDoor(27, 0, 42, 13);
-    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_NORTH);
+    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTH);
 }
 
 // Unused: the same for the Sanctum's middle door, which Reveal opens as a plain exit instead
@@ -1685,7 +1684,7 @@ void scContigoEnterSanctumWestDoor(void)
 UNUSED void scContigoEnterSanctumMiddleDoor(void)
 {
     scContigoOpenSanctumDoor(27, 4, 48, 12);
-    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_NORTHEAST);
+    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTHEAST);
 }
 
 // Felix walks up the Sanctum's east steps into its door (metatiles (54, 20) and (55, 20)): it opens
@@ -1694,7 +1693,7 @@ UNUSED void scContigoEnterSanctumMiddleDoor(void)
 void scContigoEnterSanctumEastDoor(void)
 {
     scContigoOpenSanctumDoor(27, 0, 54, 13);
-    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_SOUTH);
+    syImportScriptSetExitRequest(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_SOUTH);
 }
 
 extern Uint32                              ContigoJennaReunionScript[];
@@ -3138,9 +3137,9 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(CONTIGO_TO_CONTIGO_GEOGLYPH, ContigoGeoglyph, CONTIGO_GEOGLYPH_FROM_CONTIGO),
     SCENE_EXITS(ContigoGeoglyph),
     SCENE_EXIT(CONTIGO_GEOGLYPH_TO_CONTIGO, Contigo, CONTIGO_FROM_CONTIGO_GEOGLYPH),
-    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_NORTH, AnemosInnerSanctumEntrance, ANEMOS_INNER_SANCTUM_ENTRANCE_FROM_CONTIGO_GEOGLYPH_NORTH),
-    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_NORTHEAST, AnemosInnerSanctumEntrance, ANEMOS_INNER_SANCTUM_ENTRANCE_FROM_CONTIGO_GEOGLYPH_NORTHEAST),
-    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_SOUTH, AnemosInnerSanctumEntrance, ANEMOS_INNER_SANCTUM_ENTRANCE_FROM_CONTIGO_GEOGLYPH_SOUTH),
+    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTH, AnemosInnerSanctumDullahan, ANEMOS_INNER_SANCTUM_DULLAHAN_FROM_CONTIGO_GEOGLYPH_NORTH),
+    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTHEAST, AnemosInnerSanctumDullahan, ANEMOS_INNER_SANCTUM_DULLAHAN_FROM_CONTIGO_GEOGLYPH_NORTHEAST),
+    SCENE_EXIT(CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_SOUTH, AnemosInnerSanctumDullahan, ANEMOS_INNER_SANCTUM_DULLAHAN_FROM_CONTIGO_GEOGLYPH_SOUTH),
     SCENE_EXITS(ContigoShops),
     SCENE_EXIT(CONTIGO_SHOPS_TO_CONTIGO_SOUTH, Contigo, CONTIGO_FROM_CONTIGO_SHOPS_SOUTH),
     SCENE_EXIT(CONTIGO_SHOPS_TO_CONTIGO_SOUTHWEST, Contigo, CONTIGO_FROM_CONTIGO_SHOPS_SOUTHWEST),
@@ -3353,7 +3352,7 @@ CUE ContigoVillageCues[] = {
 CUE ContigoGeoglyphCues[] = {
     {CUE_EXIT, METATILE_BEHAVIOR_GEOGLYPH_WEST_EDGE, CONDITION_ALWAYS, CONTIGO_GEOGLYPH_TO_CONTIGO},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_SANCTUM_WEST_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scContigoEnterSanctumWestDoor)},
-    {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_SANCTUM_MIDDLE_DOOR, CONDITION_ALWAYS, CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_ENTRANCE_NORTHEAST},
+    {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, METATILE_BEHAVIOR_SANCTUM_MIDDLE_DOOR, CONDITION_ALWAYS, CONTIGO_GEOGLYPH_TO_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTHEAST},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_SANCTUM_EAST_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scContigoEnterSanctumEastDoor)},
     {CUE_TALK, ACTOR_VISITOR_FROM_AFAR, CONDITION_ALWAYS, MSGNO(MsgContigoIveComeALongWay)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VISITOR_FROM_AFAR, CONDITION_ALWAYS, MSGNO(MsgContigoTheGuysCarryingTheOther)},

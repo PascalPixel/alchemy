@@ -157,8 +157,8 @@ extern char MapIndexMarsLighthouseOutsideThawed;
     ((Sint32)&MapIndexMarsLighthouseOutsideThawed - (Sint32)&MapIndexMarsLighthouseOutside)
 
 // The metatile behavior of a cracked tile in the Jupiter Lighthouse rooms with cracked floors (the
-// blue key's, the cracked floor's and the Phaeton's Blade chest's), the kind scCrackedTileFind
-// looks for; a tile takes the next one up as it cracks.
+// left tower's lower room, the cracked floor room and the right tower's upper room), the kind
+// scCrackedTileFind looks for; a tile takes the next one up as it cracks.
 enum
 {
     METATILE_BEHAVIOR_CRACKED_TILE = 33

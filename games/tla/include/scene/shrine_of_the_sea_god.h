@@ -77,18 +77,18 @@ void          scShrineOfTheSeaGodKeepFlameOnTorch(void);
 
 void          scShrineOfTheSeaGodSetUpPuddle(Sint32 actorId);
 
-void          scShrineOfTheSeaGodInitRope(void);
-void          scShrineOfTheSeaGodInitPlankBridge(void);
+void          scShrineOfTheSeaGodInitEntrance(void);
+void          scShrineOfTheSeaGodInitSideRoom(void);
 
 void          scShrineOfTheSeaGodInitCrossroads(void);
 
 void          scShrineOfTheSeaGodInitFootprints(void);
 void          scShrineOfTheSeaGodInitBreath(void);
 
-void          scShrineOfTheSeaGodInitPillarHole(void);
+void          scShrineOfTheSeaGodInitExterior(void);
 
-void          scShrineOfTheSeaGodInitPillars(void);
-void          scShrineOfTheSeaGodInitSeaGodsTear(void);
+void          scShrineOfTheSeaGodInitBrokenBridges(void);
+void          scShrineOfTheSeaGodInitIsland(void);
 
 void          scShrineOfTheSeaGodInitStatue(void);
 

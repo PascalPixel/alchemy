@@ -3,7 +3,7 @@
 
 // The game module's functions, declared once each in the order of its stub table, without the
 // inline game.h brings in with battle/battle_unit.h. It is for the units that must not see that
-// inline: the scenes Apojii Islands, Naribwe and Jupiter Lighthouse's Erinyes Tunic chest room,
+// inline: the scenes Apojii Islands, Naribwe and Jupiter Lighthouse's side halls,
 // which have it through system_call.h. game.h includes it for everyone else.
 
 #include "types.h"

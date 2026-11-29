@@ -2845,7 +2845,7 @@ FORMATION Formations[] = {
     },
     [629] = {0},
     [630] = {0},
-    // The guardians of four hidden places (HIDDEN_BOSS): the Star Magician at the end of Treasure Isle, Valukar in the Yampi Desert Cave, the Sentinel at the end of the Islet Cave and the Dullahan, the shadow at the Anemos Inner Sanctum's entrance.
+    // The guardians of four hidden places (HIDDEN_BOSS): the Star Magician at the end of Treasure Isle, Valukar in the Yampi Desert Cave, the Sentinel at the end of the Islet Cave and the Dullahan, the shadow at the end of the Anemos Inner Sanctum.
     [631] = {
         .layout = FORMATION_LAYOUT_CENTERED,
         .memberIds = {ENEMY_ROW(ENEMY_STAR_MAGICIAN), ENEMY_ROW(ENEMY_REFRESH_BALL), ENEMY_ROW(ENEMY_GUARDIAN_BALL), ENEMY_ROW(ENEMY_THUNDER_BALL), ENEMY_ROW(ENEMY_ANGER_BALL)},

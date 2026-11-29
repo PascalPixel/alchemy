@@ -17,7 +17,7 @@ void scLeaderFlowWithStream(void)
         camera             = state->camera;
     }
     leader = fdActorGet(id);
-    if (MainRoutineStateWork.next == SCENE_AQUA_ROCK_MOAI && leader->groundHeight == 0)
+    if (MainRoutineStateWork.next == SCENE_AQUA_ROCK_ENTRANCE && leader->groundHeight == 0)
         return;
     pos[0] = leader->x.fixed;
     pos[1] = leader->y.fixed;

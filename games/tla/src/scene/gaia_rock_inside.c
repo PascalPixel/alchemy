@@ -1,24 +1,24 @@
 // Gaia Rock's inside, under the great rock near Izumo where the Serpent lives, in five scenes of
 // one overlay.
-
-// The cave mouth on the first cliffs (gaia_rock.c) opens onto the first altar's room
-// (SceneIdGaiaRockInsideFirstAltar), where two great red faces on the north wall stand in two
+//
+// The cave mouth on the first cliffs (gaia_rock.c) opens onto the entrance room
+// (SceneIdGaiaRockInsideEntrance), where two great red faces on the north wall stand in two
 // doorways, one either side of an altar. The Dancing Idol, found on the altar on top of the rock,
-// dances on this altar and the faces slide aside (scGaiaRockInsidePlaceDollOnFirstAltar). Three
+// dances on this altar and the faces slide aside (scGaiaRockInsidePlaceDollOnEntranceAltar). Three
 // ways open: through the west and east doorways to the room of leafy platforms
 // (SceneIdGaiaRockInsidePlatforms), and a third, past two stumps Felix Moves out of the way, to the
 // maze.
-
+//
 // Cyclone on the bushes of the platforms' room sets its leafy platforms swaying
 // (scGaiaRockInsideCycloneStartsPlatforms), and they carry the party on to the twin altars' room
-// (SceneIdGaiaRockInsideTwinAltars) and the altar room above it (SceneIdGaiaRockInsideAltar). There
-// Cyclone flushes a Mad Plant out of the bushes, three stone heads burst out of a wall of handholds
-// under Felix, and Cyclone tears a great cobweb so that the altar it holds falls into the twin
-// altars' room. Four beams of sunlight can be let down into the Serpent's lair: the Dancing Idol
-// makes the face over each of three altars slide aside, and Cyclone clears the bushes under the
-// fourth beam in the twin altars' room. While the Serpent lives, the game shows each new beam
+// (SceneIdGaiaRockInsideTwinAltars) and the cobweb room above it (SceneIdGaiaRockInsideCobweb).
+// There Cyclone flushes a Mad Plant out of the bushes, three stone heads burst out of a wall of
+// handholds under Felix, and Cyclone tears a great cobweb so that the altar it holds falls into the
+// twin altars' room. Four beams of sunlight can be let down into the Serpent's lair: the Dancing
+// Idol makes the face over each of three altars slide aside, and Cyclone clears the bushes under
+// the fourth beam in the twin altars' room. While the Serpent lives, the game shows each new beam
 // falling into the lair.
-
+//
 // The maze (SceneIdGaiaRockInsideMaze by entrances 1 to 4) is fourteen rooms alike, a crossroads
 // with a little plant in the middle that Growth turns into an arrow pointing the way on. Beyond it
 // is the Serpent's lair (the same scene by entrances 9 to 20), where Susa feeds the Serpent casks
@@ -49,43 +49,43 @@
 #include "shared/field_effect_spawn.c"
 
 // The four beams of sunlight that reach the Serpent's lair. Three are set once the face over the
-// altar room's altar, the west altar or the east altar has slid aside, the fourth once Cyclone has
+// cobweb room's altar, the west altar or the east altar has slid aside, the fourth once Cyclone has
 // cleared the bushes under the twin altars' room's beam. scGaiaRockInsideDrawSunbeams draws them in
 // the lair.
-#define FLAG_ALTAR_ROOM_SUNBEAM         0x9bc
-#define FLAG_WEST_ALTAR_SUNBEAM         0x9bd
-#define FLAG_EAST_ALTAR_SUNBEAM         0x9be
-#define FLAG_BUSHES_SUNBEAM             0x9bf
+#define FLAG_COBWEB_ROOM_SUNBEAM         0x9bc
+#define FLAG_WEST_ALTAR_SUNBEAM          0x9bd
+#define FLAG_EAST_ALTAR_SUNBEAM          0x9be
+#define FLAG_BUSHES_SUNBEAM              0x9bf
 // A beam let in before the Serpent is slain, waiting to be shown falling into the lair (scInit,
 // entrance 20), which then sets its flag above.
-#define FLAG_ALTAR_ROOM_SUNBEAM_TO_SHOW FLAG_AREA_TEMP_07
-#define FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW FLAG_AREA_TEMP_08
-#define FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW FLAG_AREA_TEMP_09
-#define FLAG_BUSHES_SUNBEAM_TO_SHOW     FLAG_AREA_TEMP_0A
+#define FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW FLAG_AREA_TEMP_07
+#define FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW  FLAG_AREA_TEMP_08
+#define FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW  FLAG_AREA_TEMP_09
+#define FLAG_BUSHES_SUNBEAM_TO_SHOW      FLAG_AREA_TEMP_0A
 // "At last... The serpent has finally had its fill."
-#define FLAG_SUSA_ATTACKED_SERPENT      0x9ac
+#define FLAG_SUSA_ATTACKED_SERPENT       0x9ac
 // "Who are you? How did you get here?"
-#define FLAG_MET_SUSA                   0x9de
+#define FLAG_MET_SUSA                    0x9de
 // Felix touched the slate and learned Sand.
-#define FLAG_LEARNED_SAND               0x9ba
+#define FLAG_LEARNED_SAND                0x9ba
 // The slate rose from the lair's floor.
-#define FLAG_SAND_TABLET_RAISED         0x9ee
+#define FLAG_SAND_TABLET_RAISED          0x9ee
 // Cyclone tore the cobweb holding it up.
-#define FLAG_ALTAR_FELL                 0x9c4
-#define FLAG_FIRST_ALTAR_FACES_MOVED    0xa62
-#define FLAG_PLATFORMS_SWAYING          0xa63
-// The three stone heads that burst out of the altar room's wall of handholds under Felix; each
+#define FLAG_ALTAR_FELL                  0x9c4
+#define FLAG_ENTRANCE_FACES_MOVED        0xa62
+#define FLAG_PLATFORMS_SWAYING           0xa63
+// The three stone heads that burst out of the cobweb room's wall of handholds under Felix; each
 // stays out until the party enters another area.
-#define FLAG_WEST_STONE_HEAD_RISEN      FLAG_AREA_TEMP_03
-#define FLAG_MIDDLE_STONE_HEAD_RISEN    FLAG_AREA_TEMP_04
-#define FLAG_EAST_STONE_HEAD_RISEN      FLAG_AREA_TEMP_05
-// Where the first altar's room's two stumps were Moved to, kept so that they stay there
+#define FLAG_WEST_STONE_HEAD_RISEN       FLAG_AREA_TEMP_03
+#define FLAG_MIDDLE_STONE_HEAD_RISEN     FLAG_AREA_TEMP_04
+#define FLAG_EAST_STONE_HEAD_RISEN       FLAG_AREA_TEMP_05
+// Where the entrance room's two stumps were Moved to, kept so that they stay there
 // (scGaiaRockInsideRecordStumpSpots).
-#define FLAG_STUMP_SPOTS                FLAG_SCENE_TEMP_10
+#define FLAG_STUMP_SPOTS                 FLAG_SCENE_TEMP_10
 // While the party stands in Susa's way the cask waits for him, and while it stands in the cask's
 // way Susa waits for it (scGaiaRockInsideCheckBlocked).
-#define FLAG_SUSA_WAITS_FOR_CASK        FLAG_SCENE_TEMP_05
-#define FLAG_CASK_WAITS_FOR_SUSA        FLAG_SCENE_TEMP_06
+#define FLAG_SUSA_WAITS_FOR_CASK         FLAG_SCENE_TEMP_05
+#define FLAG_CASK_WAITS_FOR_SUSA         FLAG_SCENE_TEMP_06
 
 // The metatile behaviors of the cue tables, by room.
 typedef enum GAIA_ROCK_INSIDE_METATILE_BEHAVIOR
@@ -99,12 +99,12 @@ typedef enum GAIA_ROCK_INSIDE_METATILE_BEHAVIOR
     // beam of sunlight in the twin altars' room.
     METATILE_BEHAVIOR_PLATFORMS_BUSHES = 20,
     METATILE_BEHAVIOR_SUNBEAM_BUSHES   = 20,
-    // The altar room's wall of handholds: its three trap holds, west to east, in its overhead layer
-    // (scGaiaRockCueWallMetatile reads them as Felix climbs).
+    // The cobweb room's wall of handholds: its three trap holds, west to east, in its overhead
+    // layer (scGaiaRockCueWallMetatile reads them as Felix climbs).
     METATILE_BEHAVIOR_WEST_STONE_HEAD  = 30,
     METATILE_BEHAVIOR_MIDDLE_STONE_HEAD,
     METATILE_BEHAVIOR_EAST_STONE_HEAD,
-    // The altar room's bushes: those ringing the altar, those over the Mad Plant and the one it
+    // The cobweb room's bushes: those ringing the altar, those over the Mad Plant and the one it
     // hides under, the cobweb, and the ledge at the cobweb's north edge (a metatile of the web for
     // Cyclone).
     METATILE_BEHAVIOR_ALTAR_BUSHES = 40,
@@ -143,38 +143,38 @@ enum
 // beam in.
 #define EXIT_NO_SUNBEAM           20
 
-// The passages within the first altar's room and the altar room, from one side of a doorway to the
+// The passages within the entrance room and the cobweb room, from one side of a doorway to the
 // other (scene_exits.h names only those between scenes). An exit and the entrance on its side of
-// the doorway share a number. In the first altar's room, the doorway east of the altar leads to the
+// the doorway share a number. In the entrance room, the doorway east of the altar leads to the
 // stumps and the maze, and the passages north of the two faces' doorways to the leafy platforms. In
-// the altar room, the three doorways along the wall of handholds lead to the west and east sides of
-// the altar ringed by bushes and to the great cobweb; the middle one comes in by
-// GAIA_ROCK_INSIDE_ALTAR_FROM_GAIA_ROCK_INSIDE_MAZE_A and the east one by
-// GAIA_ROCK_INSIDE_ALTAR_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_A.
+// the cobweb room, the three doorways along the wall of handholds lead to the west and east sides
+// of the altar ringed by bushes and to the great cobweb; the middle one comes in by
+// GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_MAZE_A and the east one by
+// GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_A.
 typedef enum GAIA_ROCK_INSIDE_PASSAGE
 {
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_TO_STUMPS = 2,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_STUMPS_TO_ALTAR,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_TO_WEST_PASSAGE = 5,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_WEST_PASSAGE_TO_ALTAR,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_TO_EAST_PASSAGE = 8,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_EAST_PASSAGE_TO_ALTAR,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_STUMPS = 2,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_STUMPS_FROM_ALTAR,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_WEST_PASSAGE = 5,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_WEST_PASSAGE_FROM_ALTAR,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_EAST_PASSAGE = 8,
-    GAIA_ROCK_INSIDE_FIRST_ALTAR_EAST_PASSAGE_FROM_ALTAR,
-    GAIA_ROCK_INSIDE_ALTAR_WALL_TO_ALTAR_WEST = 1,
-    GAIA_ROCK_INSIDE_ALTAR_ALTAR_WEST_TO_WALL,
-    GAIA_ROCK_INSIDE_ALTAR_WALL_TO_ALTAR_EAST,
-    GAIA_ROCK_INSIDE_ALTAR_ALTAR_EAST_TO_WALL,
-    GAIA_ROCK_INSIDE_ALTAR_WALL_TO_COBWEB,
-    GAIA_ROCK_INSIDE_ALTAR_COBWEB_TO_WALL,
-    GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_ALTAR_WEST = 1,
-    GAIA_ROCK_INSIDE_ALTAR_ALTAR_WEST_FROM_WALL,
-    GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_ALTAR_EAST,
-    GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_COBWEB = 5
+    GAIA_ROCK_INSIDE_ENTRANCE_TO_STUMPS = 2,
+    GAIA_ROCK_INSIDE_ENTRANCE_STUMPS_TO_ALTAR,
+    GAIA_ROCK_INSIDE_ENTRANCE_TO_WEST_PASSAGE = 5,
+    GAIA_ROCK_INSIDE_ENTRANCE_WEST_PASSAGE_TO_ALTAR,
+    GAIA_ROCK_INSIDE_ENTRANCE_TO_EAST_PASSAGE = 8,
+    GAIA_ROCK_INSIDE_ENTRANCE_EAST_PASSAGE_TO_ALTAR,
+    GAIA_ROCK_INSIDE_ENTRANCE_FROM_STUMPS = 2,
+    GAIA_ROCK_INSIDE_ENTRANCE_STUMPS_FROM_ALTAR,
+    GAIA_ROCK_INSIDE_ENTRANCE_FROM_WEST_PASSAGE = 5,
+    GAIA_ROCK_INSIDE_ENTRANCE_WEST_PASSAGE_FROM_ALTAR,
+    GAIA_ROCK_INSIDE_ENTRANCE_FROM_EAST_PASSAGE = 8,
+    GAIA_ROCK_INSIDE_ENTRANCE_EAST_PASSAGE_FROM_ALTAR,
+    GAIA_ROCK_INSIDE_COBWEB_WALL_TO_ALTAR_WEST = 1,
+    GAIA_ROCK_INSIDE_COBWEB_ALTAR_WEST_TO_WALL,
+    GAIA_ROCK_INSIDE_COBWEB_WALL_TO_ALTAR_EAST,
+    GAIA_ROCK_INSIDE_COBWEB_ALTAR_EAST_TO_WALL,
+    GAIA_ROCK_INSIDE_COBWEB_WALL_TO_COBWEB,
+    GAIA_ROCK_INSIDE_COBWEB_COBWEB_TO_WALL,
+    GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_WEST = 1,
+    GAIA_ROCK_INSIDE_COBWEB_ALTAR_WEST_FROM_WALL,
+    GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_EAST,
+    GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_COBWEB = 5
 } GAIA_ROCK_INSIDE_PASSAGE;
 
 // The cue Susa's hook raises when the party has stood in his or his cask's way for half a second
@@ -207,22 +207,22 @@ enum
     ACTOR_SAND_TABLET = 12
 };
 
-// The room of the first altar (SceneIdGaiaRockInsideFirstAltar): the two great red faces that stand
-// in the doorways either side of the altar until the Dancing Idol dances on it, and the two stumps
-// Felix Moves out of the way on the path to the maze.
+// The entrance room (SceneIdGaiaRockInsideEntrance): the two great red faces that stand in the
+// doorways either side of the altar until the Dancing Idol dances on it, and the two stumps Felix
+// Moves out of the way on the path to the maze.
 enum
 {
-    ACTOR_FIRST_ALTAR_WEST_FACE = 8,
-    ACTOR_FIRST_ALTAR_EAST_FACE = 9,
-    ACTOR_STUMP_A               = 10,
-    ACTOR_STUMP_B               = 11,
-    ACTOR_FIRST_ALTAR           = 12,
+    ACTOR_ENTRANCE_WEST_FACE = 8,
+    ACTOR_ENTRANCE_EAST_FACE = 9,
+    ACTOR_STUMP_A            = 10,
+    ACTOR_STUMP_B            = 11,
+    ACTOR_ENTRANCE_ALTAR     = 12,
     // The Dancing Idol, set on the altar while it dances.
-    ACTOR_FIRST_ALTAR_DOLL      = 13
+    ACTOR_ENTRANCE_DOLL      = 13
 };
 
 // The room of the twin altars (SceneIdGaiaRockInsideTwinAltars): a face on the north wall over each
-// altar. The east altar is the one that falls through from the altar room when Cyclone tears its
+// altar. The east altar is the one that falls through from the cobweb room when Cyclone tears its
 // cobweb.
 enum
 {
@@ -241,20 +241,20 @@ enum
     ACTOR_LAST_PLATFORM  = 16
 };
 
-// The altar room (SceneIdGaiaRockInsideAltar): the altar ringed by bushes in its west part, with a
-// face on the wall beside it, the wall of handholds along its south part, and the altar on the
+// The cobweb room (SceneIdGaiaRockInsideCobweb): the altar ringed by bushes in its west part, with
+// a face on the wall beside it, the wall of handholds along its south part, and the altar on the
 // great cobweb in its east part.
 enum
 {
-    ACTOR_ALTAR_FACE        = 8,
-    ACTOR_ALTAR             = 9,
+    ACTOR_COBWEB_FACE       = 8,
+    ACTOR_COBWEB_ALTAR      = 9,
     ACTOR_HANGING_VINE      = 10,
     // The three stone heads that burst out of the wall of handholds under Felix
     // (scStoneHeadBurstOut).
     ACTOR_WEST_STONE_HEAD   = 11,
     ACTOR_MIDDLE_STONE_HEAD = 12,
     ACTOR_EAST_STONE_HEAD   = 13,
-    ACTOR_ALTAR_DOLL        = 14,
+    ACTOR_COBWEB_DOLL       = 14,
     // The altar the cobweb holds up; Cyclone tears the web and it falls a floor
     // (scGaiaRockInsideCycloneClearsCobweb).
     ACTOR_FALLING_ALTAR     = 15,
@@ -342,7 +342,7 @@ extern ACTOR_PLACE                          GaiaRockInsidePlacements[];
 extern ACTOR_PLACE                          GaiaRockInsideLairPlacements[];
 extern ACTOR_PLACE                          GaiaRockInsideTwinAltarsActorPlacements[];
 extern ACTOR_PLACE                          GaiaRockInsidePlatformsActorPlacements[];
-extern ACTOR_PLACE                          GaiaRockInsideAltarActorPlacements[];
+extern ACTOR_PLACE                          GaiaRockInsideCobwebActorPlacements[];
 extern Sint32                               GaiaRockInsideSquashYScript[];
 
 extern Uint32                               GaiaRockInsideLeaderStepsBackScript[];
@@ -390,12 +390,12 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneEntrances;
 }
 
-extern SCENE_REGION GaiaRockInsideAltarExitRegions[];
+extern SCENE_REGION GaiaRockInsideCobwebExitRegions[];
 
 const SCENE_REGION *scGetExitRegions(void)
 {
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_ALTAR)
-        return GaiaRockInsideAltarExitRegions;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_COBWEB)
+        return GaiaRockInsideCobwebExitRegions;
     return 0;
 }
 
@@ -405,10 +405,10 @@ static __inline__ void scGaiaRockInsideJumpDownLedge(Sint32 id, Sint32 pose, Sin
     fdActorJumpDownLedge(id, pose, param);
 }
 
-// Felix walks south off the ledge at the north edge of the altar room's cobweb pit, metatile (44,
-// 20), springs down past the altar through the web and drops out of sight; he lands in the twin
-// altars' room below in a ring of dust (scGaiaRockInsideRaiseDust). Once the altar has fallen he
-// jumps into the empty pit the same way.
+// Felix walks south off the ledge at the north edge of the cobweb room's pit, metatile (44, 20),
+// springs down past the altar through the web and drops out of sight; he lands in the twin altars'
+// room below in a ring of dust (scGaiaRockInsideRaiseDust). Once the altar has fallen he jumps into
+// the empty pit the same way.
 void scGaiaRockInsideJumpDownCobwebPit(void)
 {
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
@@ -421,7 +421,7 @@ void scGaiaRockInsideJumpDownCobwebPit(void)
     fdScriptPlaySound(SE_FALL);
     fdScriptSetFlag(FLAG_ARRIVE_FALLING);
     scFieldScriptSetExitRequest(
-        GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_B);
+        GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_B);
 }
 
 // Includes the shared fdEffectAdvanceMotion in this scene. Neither it nor its caller
@@ -431,7 +431,7 @@ void scGaiaRockInsideJumpDownCobwebPit(void)
 #endif
 
 #if PIT_FALL_DUST_LANDING
-// Felix lands in the twin altars' room after jumping down the altar room's cobweb pit
+// Felix lands in the twin altars' room after jumping down the cobweb room's pit
 // (scGaiaRockInsideJumpDownCobwebPit): he drops in from 130 pixels up, east of the east altar's
 // face, into a ring of dust with a thump that shakes the room, and sits a moment before he stands.
 // The Japanese edition has no form of this function here.
@@ -737,7 +737,7 @@ void scGaiaRockInsideCheckBlocked(ACTOR *actor)
     }
 }
 
-extern ACTOR_PLACE GaiaRockInsideFirstAltarActorPlacements[];
+extern ACTOR_PLACE GaiaRockInsideEntranceActorPlacements[];
 
 extern Sint32      GaiaRockInsideArrowTick;
 extern Sint32      GaiaRockInsideSquashXScript[];
@@ -746,14 +746,14 @@ extern Sint32      GaiaRockInsideSquashXScript[];
 // entrance.
 const void        *scGetActorPlacements(void)
 {
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_FIRST_ALTAR)
-        return GaiaRockInsideFirstAltarActorPlacements;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_ENTRANCE)
+        return GaiaRockInsideEntranceActorPlacements;
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_TWIN_ALTARS)
         return GaiaRockInsideTwinAltarsActorPlacements;
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_PLATFORMS)
         return GaiaRockInsidePlatformsActorPlacements;
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_ALTAR)
-        return GaiaRockInsideAltarActorPlacements;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_COBWEB)
+        return GaiaRockInsideCobwebActorPlacements;
     if (MainRoutineStateWork.entrance >= ENTRANCE_LAIR)
         return GaiaRockInsideLairPlacements;
     return GaiaRockInsidePlacements;
@@ -885,7 +885,7 @@ void scGaiaRockInsideCycloneStartsPlatforms(void)
     }
 }
 
-// Felix casts Cyclone on the bushes north-west of the altar in the altar room, at the south-east
+// Felix casts Cyclone on the bushes north-west of the altar in the cobweb room, at the south-east
 // bush of the patch, metatile (20, 21): they blow away, and until it is beaten a Mad Plant hiding
 // there leaps out at him and a battle starts that the party cannot run from.
 void scGaiaRockInsideCycloneMadPlant(void)
@@ -900,14 +900,14 @@ void scGaiaRockInsideCycloneMadPlant(void)
     }
 }
 
-// Felix casts Cyclone on the bushes ringing the altar in the altar room's west part, metatiles (19,
-// 24) to (22, 26), and they blow away, leaving the altar clear.
+// Felix casts Cyclone on the bushes ringing the altar in the cobweb room's west part, metatiles
+// (19, 24) to (22, 26), and they blow away, leaving the altar clear.
 void scGaiaRockInsideCycloneClearsAltarBushes(void)
 {
     scFieldCycloneCopyTouchedMetatiles(19, 24, 0, 4, 3, 31, 4);
 }
 
-// Felix casts Cyclone on the Mad Plant's bushes, north-west of the altar in the altar room, away
+// Felix casts Cyclone on the Mad Plant's bushes, north-west of the altar in the cobweb room, away
 // from the south-east bush it hides under, metatiles (18, 19) to (20, 21): they blow away, and no
 // Mad Plant leaps out (scGaiaRockInsideCycloneMadPlant).
 void scGaiaRockInsideCycloneClearsMadPlantBushes(void)
@@ -917,7 +917,7 @@ void scGaiaRockInsideCycloneClearsMadPlantBushes(void)
 
 extern METATILE_POINT GaiaRockInsideCobwebMetatiles[12];
 
-// Felix casts Cyclone on the great cobweb in the altar room's east part, at any of its edge
+// Felix casts Cyclone on the great cobweb in the cobweb room's east part, at any of its edge
 // metatiles around (40, 20) to (47, 27). The web tears; the altar on it shakes, Felix steps aside
 // if he stands just south of it, and the altar drops into the pit. The game then shows it landing
 // in the twin altars' room below as the east altar, and brings the party back to the pit's edge.
@@ -975,7 +975,8 @@ void                  scGaiaRockInsideCycloneClearsCobweb(void)
     fdActorSetPos(ACTOR_FALLING_ALTAR, 0, 0);
     fdActorTableSnapshot();
     fdScriptSetFlag(FLAG_ALTAR_FELL);
-    scFieldScriptSetExitRequest(GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_B);
+    scFieldScriptSetExitRequest(
+        GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_B);
 }
 
 // Felix stands in the way of Susa or the cask he is pushing in the lair for half a second, and Susa
@@ -1125,7 +1126,7 @@ void scGaiaRockInsideTalkToSusa(void)
     scFieldScriptEndLastingPsynergy(0);
     if (fdScriptGetFlag(FLAG_SUSA_ATTACKED_SERPENT))
     {
-        if (fdScriptGetFlag(FLAG_ALTAR_ROOM_SUNBEAM) || fdScriptGetFlag(FLAG_WEST_ALTAR_SUNBEAM)
+        if (fdScriptGetFlag(FLAG_COBWEB_ROOM_SUNBEAM) || fdScriptGetFlag(FLAG_WEST_ALTAR_SUNBEAM)
             || fdScriptGetFlag(FLAG_EAST_ALTAR_SUNBEAM) || fdScriptGetFlag(FLAG_BUSHES_SUNBEAM))
             // "I'm done for... That dragon has finished me off..."
             scFieldScriptSetMessageId((Sint32)MsgGaiaRockInsideImDoneForThatDragon);
@@ -1584,13 +1585,13 @@ void scGaiaRockInsideChallengeSerpent(void)
     }
     else
     {
-        Sint32 altarRoomBeam = fdScriptGetFlag(FLAG_ALTAR_ROOM_SUNBEAM);
-        Sint32 westAltarBeam = fdScriptGetFlag(FLAG_WEST_ALTAR_SUNBEAM);
-        Sint32 eastAltarBeam = fdScriptGetFlag(FLAG_EAST_ALTAR_SUNBEAM);
+        Sint32 cobwebRoomBeam = fdScriptGetFlag(FLAG_COBWEB_ROOM_SUNBEAM);
+        Sint32 westAltarBeam  = fdScriptGetFlag(FLAG_WEST_ALTAR_SUNBEAM);
+        Sint32 eastAltarBeam  = fdScriptGetFlag(FLAG_EAST_ALTAR_SUNBEAM);
         Sint32 scene;
 
         count =
-            altarRoomBeam + westAltarBeam + eastAltarBeam + fdScriptGetFlag(FLAG_BUSHES_SUNBEAM);
+            cobwebRoomBeam + westAltarBeam + eastAltarBeam + fdScriptGetFlag(FLAG_BUSHES_SUNBEAM);
         SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
         scene = SCENE_GAIA_ROCK_INSIDE_MAZE;
         scFieldScriptSetAfterBattleDestination(scene, ENTRANCE_SERPENT_BEATEN);
@@ -1672,15 +1673,15 @@ enum
     FACE_TREMBLE_LONG_TICKS = 120
 };
 
-// Felix uses the Dancing Idol on the altar in the first altar's room. The doll hops onto the altar
-// and dances, the two great red faces either side of it glare and glow, and the first time they
-// tremble and slide in toward the altar, uncovering the doorways behind them, west at metatile (25,
-// 42) and east at metatile (36, 42). The doll hops back to Felix.
-void scGaiaRockInsidePlaceDollOnFirstAltar(void)
+// Felix uses the Dancing Idol on the altar in the entrance room. The doll hops onto the altar and
+// dances, the two great red faces either side of it glare and glow, and the first time they tremble
+// and slide in toward the altar, uncovering the doorways behind them, west at metatile (25, 42) and
+// east at metatile (36, 42). The doll hops back to Felix.
+void scGaiaRockInsidePlaceDollOnEntranceAltar(void)
 {
-    ACTOR              *westFace = fdActorGet(ACTOR_FIRST_ALTAR_WEST_FACE);
-    ACTOR              *eastFace = fdActorGet(ACTOR_FIRST_ALTAR_EAST_FACE);
-    ACTOR              *doll     = fdActorGet(ACTOR_FIRST_ALTAR_DOLL);
+    ACTOR              *westFace = fdActorGet(ACTOR_ENTRANCE_WEST_FACE);
+    ACTOR              *eastFace = fdActorGet(ACTOR_ENTRANCE_EAST_FACE);
+    ACTOR              *doll     = fdActorGet(ACTOR_ENTRANCE_DOLL);
     ACTOR              *leader;
     MAIN_ROUTINE_STATE *state;
     Sint32             *leaderId;
@@ -1694,25 +1695,25 @@ void scGaiaRockInsidePlaceDollOnFirstAltar(void)
     fdActorSetSpritePriorityDirect(doll, 1);
     state    = &MainRoutineStateWork;
     leaderId = &state->leaderActorId;
-    fdActorPlaceOnActor(ACTOR_FIRST_ALTAR_DOLL, *leaderId);
-    fdActorSetDestination(ACTOR_FIRST_ALTAR_DOLL, 496, 712);
+    fdActorPlaceOnActor(ACTOR_ENTRANCE_DOLL, *leaderId);
+    fdActorSetDestination(ACTOR_ENTRANCE_DOLL, 496, 712);
     doll->velocityY = toFIXED(6);
-    scFieldActorWaitForMoveById(ACTOR_FIRST_ALTAR_DOLL);
+    scFieldActorWaitForMoveById(ACTOR_ENTRANCE_DOLL);
     scFieldScriptWait(45);
-    fdActorFaceActor(ACTOR_FIRST_ALTAR_WEST_FACE, *leaderId, 0);
-    fdActorFaceActor(ACTOR_FIRST_ALTAR_EAST_FACE, *leaderId, 0);
+    fdActorFaceActor(ACTOR_ENTRANCE_WEST_FACE, *leaderId, 0);
+    fdActorFaceActor(ACTOR_ENTRANCE_EAST_FACE, *leaderId, 0);
     fdScriptPlaySound(SE_STATUE_STIRS);
-    fdActorSetAnimation(ACTOR_FIRST_ALTAR_WEST_FACE, 5);
-    fdActorSetAnimation(ACTOR_FIRST_ALTAR_EAST_FACE, 5);
+    fdActorSetAnimation(ACTOR_ENTRANCE_WEST_FACE, 5);
+    fdActorSetAnimation(ACTOR_ENTRANCE_EAST_FACE, 5);
     sySynch(30);
-    fdActorSetAnimation(ACTOR_FIRST_ALTAR_WEST_FACE, 2);
-    fdActorSetAnimation(ACTOR_FIRST_ALTAR_EAST_FACE, 2);
+    fdActorSetAnimation(ACTOR_ENTRANCE_WEST_FACE, 2);
+    fdActorSetAnimation(ACTOR_ENTRANCE_EAST_FACE, 2);
     scFieldScriptWait(30);
-    fdActorSetAnimation(ACTOR_FIRST_ALTAR_WEST_FACE, 3);
-    fdActorSetAnimation(ACTOR_FIRST_ALTAR_EAST_FACE, 3);
+    fdActorSetAnimation(ACTOR_ENTRANCE_WEST_FACE, 3);
+    fdActorSetAnimation(ACTOR_ENTRANCE_EAST_FACE, 3);
     scFieldScriptWait(40);
     fdScriptPlaySound(SE_TABLET_RISE_HIGH);
-    if (!fdScriptGetFlag(FLAG_FIRST_ALTAR_FACES_MOVED))
+    if (!fdScriptGetFlag(FLAG_ENTRANCE_FACES_MOVED))
     {
         for (i = 0; i < FACE_TREMBLE_TICKS; i++)
         {
@@ -1720,10 +1721,10 @@ void scGaiaRockInsidePlaceDollOnFirstAltar(void)
             eastFace->velocityY = syRandom();
             sySynch(1);
         }
-        fdActorSetSpeedAndAcceleration(ACTOR_FIRST_ALTAR_WEST_FACE, 0.25, 0.05);
-        fdActorSetSpeedAndAcceleration(ACTOR_FIRST_ALTAR_EAST_FACE, 0.25, 0.05);
-        fdActorSetDestinationOffset(ACTOR_FIRST_ALTAR_WEST_FACE, 24, 0);
-        fdActorSetDestinationOffset(ACTOR_FIRST_ALTAR_EAST_FACE, -24, 0);
+        fdActorSetSpeedAndAcceleration(ACTOR_ENTRANCE_WEST_FACE, 0.25, 0.05);
+        fdActorSetSpeedAndAcceleration(ACTOR_ENTRANCE_EAST_FACE, 0.25, 0.05);
+        fdActorSetDestinationOffset(ACTOR_ENTRANCE_WEST_FACE, 24, 0);
+        fdActorSetDestinationOffset(ACTOR_ENTRANCE_EAST_FACE, -24, 0);
         for (i = 0; i < FACE_SLIDE_TICKS_MAX && westFace->arrivalAxis != 0; i++)
         {
             westFace->velocityY = syRandom();
@@ -1738,7 +1739,7 @@ void scGaiaRockInsidePlaceDollOnFirstAltar(void)
         }
         fdMapGridCopyMetatiles(119, 31, 1, 2, 89, 40);
         fdMapGridCopyMetatiles(119, 31, 1, 2, 100, 40);
-        fdScriptSetFlag(FLAG_FIRST_ALTAR_FACES_MOVED);
+        fdScriptSetFlag(FLAG_ENTRANCE_FACES_MOVED);
     }
     else
     {
@@ -1750,16 +1751,16 @@ void scGaiaRockInsidePlaceDollOnFirstAltar(void)
         }
         scFieldScriptWait(30);
     }
-    fdActorSetAnimation(ACTOR_FIRST_ALTAR_WEST_FACE, 4);
-    fdActorSetAnimation(ACTOR_FIRST_ALTAR_EAST_FACE, 4);
+    fdActorSetAnimation(ACTOR_ENTRANCE_WEST_FACE, 4);
+    fdActorSetAnimation(ACTOR_ENTRANCE_EAST_FACE, 4);
     scFieldScriptWait(30);
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     if (leader != NULL)
         fdActorSetDestination(
-            ACTOR_FIRST_ALTAR_DOLL, leader->x.part[0].integer, leader->z.part[0].integer);
+            ACTOR_ENTRANCE_DOLL, leader->x.part[0].integer, leader->z.part[0].integer);
     doll->velocityY = toFIXED(6);
-    scFieldActorWaitForMoveById(ACTOR_FIRST_ALTAR_DOLL);
-    fdActorSetPos(ACTOR_FIRST_ALTAR_DOLL, 0, 0);
+    scFieldActorWaitForMoveById(ACTOR_ENTRANCE_DOLL);
+    fdActorSetPos(ACTOR_ENTRANCE_DOLL, 0, 0);
     fdScriptEnd();
 }
 
@@ -1767,7 +1768,8 @@ void scGaiaRockInsidePlaceDollOnFirstAltar(void)
 // altar and dances, and the face on the wall above glares and trembles. The first time, the face
 // slides east and uncovers a shaft of sunlight, whose beam falls into the hole in the floor before
 // it and down into the Serpent's lair; the doll hops back to Felix, and while the Serpent lives the
-// game first shows the beam falling into the lair. The east altar's and the altar room's are alike.
+// game first shows the beam falling into the lair. The east altar's and the cobweb room's are
+// alike.
 void scGaiaRockInsidePlaceDollOnWestAltar(void)
 {
     ACTOR *face;
@@ -1870,7 +1872,7 @@ void scGaiaRockInsidePlaceDollOnWestAltar(void)
 }
 
 // Felix uses the Dancing Idol on the east altar of the twin altars' room, the one that fell from
-// the altar room's cobweb; the face above it slides east and lets in its beam, as on the west altar
+// the cobweb room; the face above it slides east and lets in its beam, as on the west altar
 // (scGaiaRockInsidePlaceDollOnWestAltar).
 void scGaiaRockInsidePlaceDollOnEastAltar(void)
 {
@@ -1973,47 +1975,47 @@ void scGaiaRockInsidePlaceDollOnEastAltar(void)
     }
 }
 
-// Felix uses the Dancing Idol on the altar ringed by bushes in the altar room's west part; the face
-// on the wall beside it slides west and lets in its beam, as on the twin altars' west altar
+// Felix uses the Dancing Idol on the altar ringed by bushes in the cobweb room's west part; the
+// face on the wall beside it slides west and lets in its beam, as on the twin altars' west altar
 // (scGaiaRockInsidePlaceDollOnWestAltar). It is the first beam the walkthrough lets in.
-void scGaiaRockInsidePlaceDollOnAltarAltar(void)
+void scGaiaRockInsidePlaceDollOnCobwebAltar(void)
 {
     ACTOR *face;
     ACTOR *doll;
     ACTOR *leader;
     Sint32 i;
 
-    face = fdActorGetById(ACTOR_ALTAR_FACE);
-    doll = fdActorGetById(ACTOR_ALTAR_DOLL);
+    face = fdActorGetById(ACTOR_COBWEB_FACE);
+    doll = fdActorGetById(ACTOR_COBWEB_DOLL);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "Felix placed a doll on the altar."
     mnFieldMessageShow((Sint32)MsgGaiaRockInsidePlacedADollOnThe, 1);
     sySoundPlay(SE_DOLL_PLACED);
     fdActorSetSpritePriorityDirect(doll, 1);
-    fdActorPlaceOnActor(ACTOR_ALTAR_DOLL, MainRoutineStateWork.leaderActorId);
-    fdActorSetDestination(ACTOR_ALTAR_DOLL, 336, 396);
+    fdActorPlaceOnActor(ACTOR_COBWEB_DOLL, MainRoutineStateWork.leaderActorId);
+    fdActorSetDestination(ACTOR_COBWEB_DOLL, 336, 396);
     doll->velocityY = toFIXED(6);
-    fdActorWaitForMoveById(ACTOR_ALTAR_DOLL);
+    fdActorWaitForMoveById(ACTOR_COBWEB_DOLL);
     fdScriptWait(45);
-    fdActorFaceActorById(ACTOR_ALTAR_FACE, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActorById(ACTOR_COBWEB_FACE, MainRoutineStateWork.leaderActorId, 0);
     sySoundPlay(SE_STATUE_STIRS);
-    fdActorSetAnimationById(ACTOR_ALTAR_FACE, 5);
+    fdActorSetAnimationById(ACTOR_COBWEB_FACE, 5);
     sySynch(30);
-    fdActorSetAnimationById(ACTOR_ALTAR_FACE, 2);
+    fdActorSetAnimationById(ACTOR_COBWEB_FACE, 2);
     fdScriptWait(30);
-    fdActorSetAnimationById(ACTOR_ALTAR_FACE, 3);
+    fdActorSetAnimationById(ACTOR_COBWEB_FACE, 3);
     fdScriptWait(40);
     sySoundPlay(SE_TABLET_RISE_HIGH);
-    if (!syGameFlagGet(FLAG_ALTAR_ROOM_SUNBEAM))
+    if (!syGameFlagGet(FLAG_COBWEB_ROOM_SUNBEAM))
     {
         for (i = 0; i < FACE_TREMBLE_TICKS; i++)
         {
             face->velocityY = syRandom();
             sySynch(1);
         }
-        fdActorSetSpeedAndAcceleration(ACTOR_ALTAR_FACE, 0.25, 0.05);
-        fdActorSetDestinationOffset(ACTOR_ALTAR_FACE, -16, 0);
+        fdActorSetSpeedAndAcceleration(ACTOR_COBWEB_FACE, 0.25, 0.05);
+        fdActorSetDestinationOffset(ACTOR_COBWEB_FACE, -16, 0);
         fdMapCopyMetatileAttributeRect(27, 15, 2, 1, 23, 23);
         fdMapCopyMetatileAttributeRect(25, 25, 1, 1, 25, 23);
         i = 0;
@@ -2034,25 +2036,25 @@ void scGaiaRockInsidePlaceDollOnAltarAltar(void)
             sySynch(1);
         }
         sySoundPlay(SE_EYES_GLOW);
-        fdActorSetAnimationById(ACTOR_ALTAR_FACE, 4);
+        fdActorSetAnimationById(ACTOR_COBWEB_FACE, 4);
         fdScriptWait(30);
         leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
         if (leader != NULL)
             fdActorSetDestinationById(
-                ACTOR_ALTAR_DOLL, leader->x.part[0].integer, leader->z.part[0].integer);
+                ACTOR_COBWEB_DOLL, leader->x.part[0].integer, leader->z.part[0].integer);
         doll->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(ACTOR_ALTAR_DOLL);
-        fdActorSetPos(ACTOR_ALTAR_DOLL, 0, 0);
+        fdActorWaitForMoveById(ACTOR_COBWEB_DOLL);
+        fdActorSetPos(ACTOR_COBWEB_DOLL, 0, 0);
         if (!syGameFlagGet(FLAG_SERPENT_SLAIN))
         {
-            syGameFlagSet(FLAG_ALTAR_ROOM_SUNBEAM_TO_SHOW);
+            syGameFlagSet(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW);
             fdScriptWait(30);
             fdActorTableSnapshot();
-            syImportScriptSetExitRequest(GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_MAZE_B);
+            syImportScriptSetExitRequest(GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_MAZE_B);
         }
         else
         {
-            syGameFlagSet(FLAG_ALTAR_ROOM_SUNBEAM);
+            syGameFlagSet(FLAG_COBWEB_ROOM_SUNBEAM);
             fdScriptEnd();
         }
     }
@@ -2064,15 +2066,15 @@ void scGaiaRockInsidePlaceDollOnAltarAltar(void)
             sySynch(1);
         }
         fdScriptWait(30);
-        fdActorSetAnimationById(ACTOR_ALTAR_FACE, 4);
+        fdActorSetAnimationById(ACTOR_COBWEB_FACE, 4);
         fdScriptWait(30);
         leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
         if (leader != NULL)
             fdActorSetDestinationById(
-                ACTOR_ALTAR_DOLL, leader->x.part[0].integer, leader->z.part[0].integer);
+                ACTOR_COBWEB_DOLL, leader->x.part[0].integer, leader->z.part[0].integer);
         doll->velocityY = toFIXED(6);
-        fdActorWaitForMoveById(ACTOR_ALTAR_DOLL);
-        fdActorSetPos(ACTOR_ALTAR_DOLL, 0, 0);
+        fdActorWaitForMoveById(ACTOR_COBWEB_DOLL);
+        fdActorSetPos(ACTOR_COBWEB_DOLL, 0, 0);
         fdScriptEnd();
     }
 }
@@ -2085,10 +2087,10 @@ enum
 
 extern Sint16 GaiaRockInsideStumpSpots[][2];
 
-// Felix Moves or pushes one of the two stumps on the way to the maze in the first altar's room,
-// east of the altar. Nothing more shows than the stump sliding; the game remembers where both
-// stumps now stand, so that they are still there when the party comes back. Each is kept as one of
-// the STUMP_SPOTS places it can stand, the two in halves of FLAG_STUMP_SPOTS.
+// Felix Moves or pushes one of the two stumps on the way to the maze in the entrance room, east of
+// the altar. Nothing more shows than the stump sliding; the game remembers where both stumps now
+// stand, so that they are still there when the party comes back. Each is kept as one of the
+// STUMP_SPOTS places it can stand, the two in halves of FLAG_STUMP_SPOTS.
 Sint32        scGaiaRockInsideRecordStumpSpots(void)
 {
     ACTOR *first       = fdActorGet(ACTOR_STUMP_A);
@@ -2115,7 +2117,7 @@ Sint32        scGaiaRockInsideRecordStumpSpots(void)
     }
 }
 
-// Climbing the wall of handholds along the altar room's south part, Felix reaches its west trap
+// Climbing the wall of handholds along the cobweb room's south part, Felix reaches its west trap
 // hold, drawn at metatile (24, 37) (metatile (24, 101) of the wall's overhead layer): a yellow
 // stone head with red eyes bursts out of the wall under him in a shower of rocks, he flails, and he
 // is left standing on it, no longer climbing (scStoneHeadBurstOut). Unlike at the stone faces
@@ -2142,23 +2144,23 @@ void scGaiaRockInsideClimbOntoEastStoneHead(void)
 extern CUE GaiaRockInsideCues[];
 extern CUE GaiaRockInsideLairCues[];
 extern CUE GaiaRockInsideSlainLairCues[];
-extern CUE GaiaRockInsideFirstAltarCues[];
+extern CUE GaiaRockInsideEntranceCues[];
 extern CUE GaiaRockInsideTwinAltarsCues[];
 extern CUE GaiaRockInsidePlatformsCues[];
-extern CUE GaiaRockInsideAltarCues[];
+extern CUE GaiaRockInsideCobwebCues[];
 
 // Returns the current room's cues: the lair has one table while the Serpent lives and the party
 // comes in by its way in, another after the battle.
 const CUE *scGetCues(void)
 {
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_FIRST_ALTAR)
-        return GaiaRockInsideFirstAltarCues;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_ENTRANCE)
+        return GaiaRockInsideEntranceCues;
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_TWIN_ALTARS)
         return GaiaRockInsideTwinAltarsCues;
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_PLATFORMS)
         return GaiaRockInsidePlatformsCues;
-    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_ALTAR)
-        return GaiaRockInsideAltarCues;
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_COBWEB)
+        return GaiaRockInsideCobwebCues;
     if (MainRoutineStateWork.entrance == ENTRANCE_LAIR)
         return GaiaRockInsideLairCues;
     if (MainRoutineStateWork.entrance > ENTRANCE_LAIR)
@@ -2294,21 +2296,21 @@ void          scGaiaRockInsideStartPlatforms(Uint8 mode)
 }
 
 // Draws the beams of sunlight let into the lair, pale shafts slanting down from its top left and
-// top right: the altar room's and the west altar's on the west side, the east altar's and the
+// top right: the cobweb room's and the west altar's on the west side, the east altar's and the
 // bushes' on the east. Each side has a picture for each one of its pair alone and one for both, and
 // a strip between the sides that changes with what each shows.
 void scGaiaRockInsideDrawSunbeams(void)
 {
-    Uint8  altarRoomBeam  = syGameFlagGet(FLAG_ALTAR_ROOM_SUNBEAM);
-    Uint8  eastAltarBeam  = syGameFlagGet(FLAG_EAST_ALTAR_SUNBEAM);
-    Sint32 westAltarBeam  = syGameFlagGet(FLAG_WEST_ALTAR_SUNBEAM);
-    Sint8  altarRoomShown = altarRoomBeam;
-    Sint8  eastAltarShown = eastAltarBeam;
-    Uint8  westSum        = westAltarBeam + altarRoomShown;
-    Sint32 bushesBeam     = syGameFlagGet(FLAG_BUSHES_SUNBEAM);
-    Uint8  eastSum        = eastAltarShown + bushesBeam;
-    Sint8  westBeams      = westSum;
-    Sint8  eastBeams      = eastSum;
+    Uint8  cobwebRoomBeam  = syGameFlagGet(FLAG_COBWEB_ROOM_SUNBEAM);
+    Uint8  eastAltarBeam   = syGameFlagGet(FLAG_EAST_ALTAR_SUNBEAM);
+    Sint32 westAltarBeam   = syGameFlagGet(FLAG_WEST_ALTAR_SUNBEAM);
+    Sint8  cobwebRoomShown = cobwebRoomBeam;
+    Sint8  eastAltarShown  = eastAltarBeam;
+    Uint8  westSum         = westAltarBeam + cobwebRoomShown;
+    Sint32 bushesBeam      = syGameFlagGet(FLAG_BUSHES_SUNBEAM);
+    Uint8  eastSum         = eastAltarShown + bushesBeam;
+    Sint8  westBeams       = westSum;
+    Sint8  eastBeams       = eastSum;
 
     if (westBeams != 0)
     {
@@ -2324,7 +2326,7 @@ void scGaiaRockInsideDrawSunbeams(void)
             else
                 fdMapGridCopyMetatilesLayered(79, 110, 1, 3, 30, 85);
         }
-        else if (altarRoomShown != 0)
+        else if (cobwebRoomShown != 0)
         {
             fdMapGridCopyMetatilesLayered(66, 95, 7, 12, 24, 76);
             if (eastBeams == 0)
@@ -2378,17 +2380,17 @@ extern Uint32 GaiaRockInsideAltarShadowScript[];
 extern Sint32 GaiaRockInsideSusaFeedsSerpentScript[];
 
 // The stone heads and the wall of handholds, which scInit sets up, come later, with the code the
-// altar room shares with Gaia Rock's cliffs.
+// cobweb room shares with Gaia Rock's cliffs.
 void          scStoneHeadPlace(Sint32 id, Sint32 x, Sint32 y, Sint32 z);
 void          scGaiaRockInsideStartWallCues(void);
 
 // Sets up the room the party arrives in. In the lair: the beams of sunlight let in, the stone
 // Serpent and the slate once it is slain, the scene of a new beam falling into the lair (entrance
 // 20), Susa's attack on the Serpent the first time the party comes holding the Dancing Idol, and
-// the scenes after the battle with it (entrances 10 to 12). In the first altar's room, the faces
-// and stumps where the party left them; in the platforms' room, the platforms once they sway; in
-// the twin altars' room, the faces, beams and fallen altar, and the altar landing as it falls from
-// the cobweb (entrance 6); in the altar room, the vine, the stone heads, the face and the fallen
+// the scenes after the battle with it (entrances 10 to 12). In the entrance room, the faces and
+// stumps where the party left them; in the platforms' room, the platforms once they sway; in the
+// twin altars' room, the faces, beams and fallen altar, and the altar landing as it falls from the
+// cobweb (entrance 6); in the cobweb room, the vine, the stone heads, the face and the fallen
 // cobweb.
 Sint32        scInit(void)
 {
@@ -2423,11 +2425,11 @@ Sint32        scInit(void)
             fdScriptWait(60);
             {
                 Sint32 ending = EXIT_NO_SUNBEAM;
-                if (Test(FLAG_ALTAR_ROOM_SUNBEAM_TO_SHOW))
+                if (Test(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW))
                 {
-                    syGameFlagClear(FLAG_ALTAR_ROOM_SUNBEAM_TO_SHOW);
-                    syGameFlagSet(FLAG_ALTAR_ROOM_SUNBEAM);
-                    ending = GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_ALTAR;
+                    syGameFlagClear(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW);
+                    syGameFlagSet(FLAG_COBWEB_ROOM_SUNBEAM);
+                    ending = GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_COBWEB;
                 }
                 if (Test(FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW))
                 {
@@ -2935,24 +2937,24 @@ Sint32        scInit(void)
             fdScriptEnd();
         }
     }
-    else if (state->next == SCENE_GAIA_ROCK_INSIDE_FIRST_ALTAR)
+    else if (state->next == SCENE_GAIA_ROCK_INSIDE_ENTRANCE)
     {
         Sint32 mask = ACTOR_PRIORITY_IGNORES_RISES;
         Sint32 low;
         Sint32 high;
-        ACTOR *actor          = fdActorGet(ACTOR_FIRST_ALTAR_WEST_FACE);
+        ACTOR *actor          = fdActorGet(ACTOR_ENTRANCE_WEST_FACE);
 
         actor->priorityFlags |= mask;
         fdActorSetSpritePriorityDirect(actor, 3);
-        actor                 = fdActorGet(ACTOR_FIRST_ALTAR_EAST_FACE);
+        actor                 = fdActorGet(ACTOR_ENTRANCE_EAST_FACE);
         actor->priorityFlags |= mask;
         fdActorSetSpritePriorityDirect(actor, 3);
-        scGaiaRockInsideTurnFaceToAltar(ACTOR_FIRST_ALTAR_WEST_FACE, ACTOR_FIRST_ALTAR);
-        scGaiaRockInsideTurnFaceToAltar(ACTOR_FIRST_ALTAR_EAST_FACE, ACTOR_FIRST_ALTAR);
-        if (Test(FLAG_FIRST_ALTAR_FACES_MOVED))
+        scGaiaRockInsideTurnFaceToAltar(ACTOR_ENTRANCE_WEST_FACE, ACTOR_ENTRANCE_ALTAR);
+        scGaiaRockInsideTurnFaceToAltar(ACTOR_ENTRANCE_EAST_FACE, ACTOR_ENTRANCE_ALTAR);
+        if (Test(FLAG_ENTRANCE_FACES_MOVED))
         {
-            fdActorSetPos(ACTOR_FIRST_ALTAR_WEST_FACE, 440, 688);
-            fdActorSetPos(ACTOR_FIRST_ALTAR_EAST_FACE, 552, 688);
+            fdActorSetPos(ACTOR_ENTRANCE_WEST_FACE, 440, 688);
+            fdActorSetPos(ACTOR_ENTRANCE_EAST_FACE, 552, 688);
         }
         else
         {
@@ -2988,7 +2990,7 @@ Sint32        scInit(void)
         fdActorSetSpritePriorityDirect(actor, 3);
         scGaiaRockInsideTurnFaceToAltar(ACTOR_WEST_FACE, ACTOR_WEST_ALTAR);
         scGaiaRockInsideTurnFaceToAltar(ACTOR_EAST_FACE, ACTOR_EAST_ALTAR);
-        if (!Test(FLAG_ALTAR_ROOM_SUNBEAM))
+        if (!Test(FLAG_COBWEB_ROOM_SUNBEAM))
             fdMapGridCopyMetatiles(25, 77, 1, 15, 26, 77);
         if (Test(FLAG_WEST_ALTAR_SUNBEAM))
         {
@@ -3019,7 +3021,8 @@ Sint32        scInit(void)
             fdMapGridCopyMetatilesLayered(61, 0, 3, 3, 37, 26);
             fdMapGridCopyMetatileAttributes(36, 23, 1, 1, 38, 25);
         }
-        if (state->entrance == GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_ALTAR_SOUTHEAST_B)
+        if (state->entrance
+            == GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_B)
         {
             Sint32 ticks = 60;
 
@@ -3057,24 +3060,24 @@ Sint32        scInit(void)
             fdScriptWait(30);
             syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
             syImportScriptSetExitRequest(
-                GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_ALTAR_SOUTHEAST_A);
+                GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A);
         }
         if (!Test(FLAG_ALTAR_FELL))
             fdActorSetPos(ACTOR_EAST_ALTAR, 0, 0);
 #if PIT_FALL_DUST_LANDING
         if (!Test(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
-                   == GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_ALTAR_SOUTHEAST_A)
+                   == GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A)
             scGaiaRockInsideRaiseDust();
 #endif
     }
-    else if (state->next == SCENE_GAIA_ROCK_INSIDE_ALTAR)
+    else if (state->next == SCENE_GAIA_ROCK_INSIDE_COBWEB)
     {
         fdHangingVinePlace(ACTOR_HANGING_VINE, 1);
-        scGaiaRockInsideTurnFaceToAltar(ACTOR_ALTAR_FACE, ACTOR_ALTAR);
-        if (state->entrance == GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_ALTAR_WEST
-            || state->entrance == GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_ALTAR_EAST
-            || state->entrance == GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_COBWEB)
+        scGaiaRockInsideTurnFaceToAltar(ACTOR_COBWEB_FACE, ACTOR_COBWEB_ALTAR);
+        if (state->entrance == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_WEST
+            || state->entrance == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_EAST
+            || state->entrance == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_COBWEB)
             scGaiaRockInsideStartWallCues();
         if (Test(FLAG_WEST_STONE_HEAD_RISEN))
             scStoneHeadPlace(ACTOR_WEST_STONE_HEAD, toFIXED(384), toFIXED(75), toFIXED(680));
@@ -3082,12 +3085,12 @@ Sint32        scInit(void)
             scStoneHeadPlace(ACTOR_MIDDLE_STONE_HEAD, toFIXED(463), toFIXED(51), toFIXED(680));
         if (Test(FLAG_EAST_STONE_HEAD_RISEN))
             scStoneHeadPlace(ACTOR_EAST_STONE_HEAD, toFIXED(565), toFIXED(55), toFIXED(680));
-        if (Test(FLAG_ALTAR_ROOM_SUNBEAM))
+        if (Test(FLAG_COBWEB_ROOM_SUNBEAM))
         {
             Sint32 width;
             Sint32 height;
 
-            fdActorSetPos(ACTOR_ALTAR_FACE, 384, 368);
+            fdActorSetPos(ACTOR_COBWEB_FACE, 384, 368);
             width = 25;
             fdMapCopyMetatilesRect(1, 85, 1, 4, width, 85);
             height = 23;
@@ -3109,8 +3112,8 @@ Sint32        scInit(void)
     return 0;
 }
 
-// The parts of the altar rooms' overhead layer, each marked by its metatiles' collision code:
-// arriving keeps only the part around the entrance.
+// The parts of the entrance and cobweb rooms' overhead layer, each marked by its metatiles'
+// collision code: arriving keeps only the part around the entrance.
 enum
 {
     OVERHEAD_PART_A = 100,
@@ -3119,8 +3122,8 @@ enum
     OVERHEAD_PART_D
 };
 
-// Blanks the overhead layer of an altar room but for the part keep, the one around the entrance the
-// party arrives by.
+// Blanks the overhead layer of the entrance or cobweb room but for the part keep, the one around
+// the entrance the party arrives by.
 void scGaiaRockInsideKeepOverheadPart(Sint32 keep)
 {
     scGaiaRockInsideBlankLayer(1, keep);
@@ -3129,9 +3132,8 @@ void scGaiaRockInsideKeepOverheadPart(Sint32 keep)
 // Prepares the map. In the maze it lays the path, from the letters of the leader's name, once a
 // visit, and draws the room the party stands in, with the Mimic's chest in the third room and the
 // Rusty Mace's in the ninth, and the plant's arrow if Growth has shown it; in the lair it starts
-// the slow shimmer of its overhead layer, where the beams of sunlight are drawn. In the first
-// altar's room and the altar room it blanks the overhead layer but for the part around the
-// entrance.
+// the slow shimmer of its overhead layer, where the beams of sunlight are drawn. In the entrance
+// room and the cobweb room it blanks the overhead layer but for the part around the entrance.
 Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_MAZE)
@@ -3203,45 +3205,45 @@ Sint32 scPrepareMap(void)
             fdBlendScriptStart((Uint16 *)MAPGRID_BLEND_SCRIPT);
         }
     }
-    else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_FIRST_ALTAR)
+    else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_ENTRANCE)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_GAIA_ROCK_SUSA:
-            case GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_STUMPS:
-            case GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_WEST_PASSAGE:
-            case GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_EAST_PASSAGE:
+            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_ENTRANCE:
+            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_STUMPS:
+            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_WEST_PASSAGE:
+            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_EAST_PASSAGE:
                 scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_A);
                 break;
-            case GAIA_ROCK_INSIDE_FIRST_ALTAR_EAST_PASSAGE_FROM_ALTAR:
-            case GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_GAIA_ROCK_INSIDE_PLATFORMS_EAST:
+            case GAIA_ROCK_INSIDE_ENTRANCE_EAST_PASSAGE_FROM_ALTAR:
+            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_PLATFORMS_EAST:
                 scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_C);
                 break;
-            case GAIA_ROCK_INSIDE_FIRST_ALTAR_STUMPS_FROM_ALTAR:
-            case GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_GAIA_ROCK_INSIDE_MAZE:
+            case GAIA_ROCK_INSIDE_ENTRANCE_STUMPS_FROM_ALTAR:
+            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_MAZE:
                 scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_D);
                 break;
-            case GAIA_ROCK_INSIDE_FIRST_ALTAR_WEST_PASSAGE_FROM_ALTAR:
-            case GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_GAIA_ROCK_INSIDE_PLATFORMS_WEST:
+            case GAIA_ROCK_INSIDE_ENTRANCE_WEST_PASSAGE_FROM_ALTAR:
+            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_PLATFORMS_WEST:
                 scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_B);
                 break;
         }
     }
-    else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_ALTAR)
+    else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_COBWEB)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_ALTAR_WEST:
-            case GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_ALTAR_EAST:
-            case GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_COBWEB:
+            case GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_WEST:
+            case GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_EAST:
+            case GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_COBWEB:
                 scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_A);
                 break;
-            case GAIA_ROCK_INSIDE_ALTAR_ALTAR_WEST_FROM_WALL:
-            case GAIA_ROCK_INSIDE_ALTAR_FROM_GAIA_ROCK_INSIDE_MAZE_A:
-            case GAIA_ROCK_INSIDE_ALTAR_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_NORTHWEST:
+            case GAIA_ROCK_INSIDE_COBWEB_ALTAR_WEST_FROM_WALL:
+            case GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_MAZE_A:
+            case GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_NORTHWEST:
                 scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_B);
                 break;
-            case GAIA_ROCK_INSIDE_ALTAR_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_A:
+            case GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_A:
                 scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_C);
                 break;
         }
@@ -3502,7 +3504,7 @@ restart:
 // the plant's arrow points leads on to the next room, and the way the party came in leads back to
 // the last. Going straight on where the path turns leads back along it, to the room where it last
 // turned, and the fourth way leads back into the same room. South out of the first room leads back
-// to the first altar's room, and the way on from the fourteenth into the Serpent's lair.
+// to the entrance room, and the way on from the fourteenth into the Serpent's lair.
 void scGaiaRockInsideTakeMazeExit(Sint32 direction)
 {
     Sint32 *state = &PathWork->current;
@@ -3764,10 +3766,10 @@ SCENE_ENTRANCE SceneEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-// A region below the floor of the altar room's cobweb pit, which leads down to the twin altars' room.
-SCENE_REGION GaiaRockInsideAltarExitRegions[] = {
+// A region below the floor of the cobweb room's pit, which leads down to the twin altars' room.
+SCENE_REGION GaiaRockInsideCobwebExitRegions[] = {
     {700, -30, 330, 720, -10, 350, CONDITION_ALWAYS,
-     GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_B},
+     GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_B},
     {SCENE_TABLE_END},
 };
 
@@ -3776,45 +3778,45 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(1, GaiaRockInsideMaze, 4),
     SCENE_EXIT(2, GaiaRockInsideMaze, 3),
     SCENE_EXIT(3, GaiaRockInsideMaze, 2),
-    SCENE_EXIT(4, GaiaRockInsideMaze, GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_FIRST_ALTAR_A),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_FIRST_ALTAR_B, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_GAIA_ROCK_INSIDE_MAZE),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_ALTAR, GaiaRockInsideAltar, GAIA_ROCK_INSIDE_ALTAR_FROM_GAIA_ROCK_INSIDE_MAZE_A),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_B, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_ALTAR_SOUTHEAST_A),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_C, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_ALTAR_SOUTHEAST_A),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_D, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_ALTAR_SOUTHEAST_A),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_FIRST_ALTAR_C, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_GAIA_ROCK_INSIDE_MAZE),
-    SCENE_EXIT(251, GaiaRockInsideMaze, GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_FIRST_ALTAR_B),
-    SCENE_EXITS(GaiaRockInsideFirstAltar),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_FIRST_ALTAR_TO_GAIA_ROCK_SUSA, GaiaRockSusa, GAIA_ROCK_SUSA_FROM_GAIA_ROCK_INSIDE_FIRST_ALTAR),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_FIRST_ALTAR_TO_STUMPS, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_STUMPS_FROM_ALTAR),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_FIRST_ALTAR_STUMPS_TO_ALTAR, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_STUMPS),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_FIRST_ALTAR_TO_GAIA_ROCK_INSIDE_MAZE, GaiaRockInsideMaze, GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_FIRST_ALTAR_A),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_FIRST_ALTAR_TO_WEST_PASSAGE, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_WEST_PASSAGE_FROM_ALTAR),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_FIRST_ALTAR_WEST_PASSAGE_TO_ALTAR, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_WEST_PASSAGE),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_FIRST_ALTAR_TO_GAIA_ROCK_INSIDE_PLATFORMS_WEST, GaiaRockInsidePlatforms, GAIA_ROCK_INSIDE_PLATFORMS_FROM_GAIA_ROCK_INSIDE_FIRST_ALTAR_EAST_A),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_FIRST_ALTAR_TO_EAST_PASSAGE, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_EAST_PASSAGE_FROM_ALTAR),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_FIRST_ALTAR_EAST_PASSAGE_TO_ALTAR, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_EAST_PASSAGE),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_FIRST_ALTAR_TO_GAIA_ROCK_INSIDE_PLATFORMS_EAST, GaiaRockInsidePlatforms, GAIA_ROCK_INSIDE_PLATFORMS_FROM_GAIA_ROCK_INSIDE_FIRST_ALTAR_EAST_B),
+    SCENE_EXIT(4, GaiaRockInsideMaze, GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_ENTRANCE_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_ENTRANCE_B, GaiaRockInsideEntrance, GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_MAZE),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_COBWEB, GaiaRockInsideCobweb, GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_MAZE_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_B, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_C, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_D, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_ENTRANCE_C, GaiaRockInsideEntrance, GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_MAZE),
+    SCENE_EXIT(251, GaiaRockInsideMaze, GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_ENTRANCE_B),
+    SCENE_EXITS(GaiaRockInsideEntrance),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_ENTRANCE, GaiaRockEntrance, GAIA_ROCK_ENTRANCE_FROM_GAIA_ROCK_INSIDE_ENTRANCE),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_TO_STUMPS, GaiaRockInsideEntrance, GAIA_ROCK_INSIDE_ENTRANCE_STUMPS_FROM_ALTAR),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_STUMPS_TO_ALTAR, GaiaRockInsideEntrance, GAIA_ROCK_INSIDE_ENTRANCE_FROM_STUMPS),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_INSIDE_MAZE, GaiaRockInsideMaze, GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_ENTRANCE_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_TO_WEST_PASSAGE, GaiaRockInsideEntrance, GAIA_ROCK_INSIDE_ENTRANCE_WEST_PASSAGE_FROM_ALTAR),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_WEST_PASSAGE_TO_ALTAR, GaiaRockInsideEntrance, GAIA_ROCK_INSIDE_ENTRANCE_FROM_WEST_PASSAGE),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_INSIDE_PLATFORMS_WEST, GaiaRockInsidePlatforms, GAIA_ROCK_INSIDE_PLATFORMS_FROM_GAIA_ROCK_INSIDE_ENTRANCE_EAST_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_TO_EAST_PASSAGE, GaiaRockInsideEntrance, GAIA_ROCK_INSIDE_ENTRANCE_EAST_PASSAGE_FROM_ALTAR),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_EAST_PASSAGE_TO_ALTAR, GaiaRockInsideEntrance, GAIA_ROCK_INSIDE_ENTRANCE_FROM_EAST_PASSAGE),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_INSIDE_PLATFORMS_EAST, GaiaRockInsidePlatforms, GAIA_ROCK_INSIDE_PLATFORMS_FROM_GAIA_ROCK_INSIDE_ENTRANCE_EAST_B),
     SCENE_EXITS(GaiaRockInsideTwinAltars),
     SCENE_EXIT(GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_PLATFORMS, GaiaRockInsidePlatforms, GAIA_ROCK_INSIDE_PLATFORMS_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_ALTAR_NORTHWEST, GaiaRockInsideAltar, GAIA_ROCK_INSIDE_ALTAR_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_NORTHWEST),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_ALTAR_SOUTHEAST_A, GaiaRockInsideAltar, GAIA_ROCK_INSIDE_ALTAR_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_COBWEB_NORTHWEST, GaiaRockInsideCobweb, GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_NORTHWEST),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A, GaiaRockInsideCobweb, GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_A),
     SCENE_EXIT(GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_MAZE, GaiaRockInsideMaze, GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_A),
     SCENE_EXITS(GaiaRockInsidePlatforms),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_FIRST_ALTAR_EAST_A, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_GAIA_ROCK_INSIDE_PLATFORMS_EAST),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_FIRST_ALTAR_EAST_B, GaiaRockInsideFirstAltar, GAIA_ROCK_INSIDE_FIRST_ALTAR_FROM_GAIA_ROCK_INSIDE_PLATFORMS_WEST),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_ENTRANCE_EAST_A, GaiaRockInsideEntrance, GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_PLATFORMS_EAST),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_ENTRANCE_EAST_B, GaiaRockInsideEntrance, GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_PLATFORMS_WEST),
     SCENE_EXIT(GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_PLATFORMS),
-    SCENE_EXITS(GaiaRockInsideAltar),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_ALTAR_WALL_TO_ALTAR_WEST, GaiaRockInsideAltar, GAIA_ROCK_INSIDE_ALTAR_ALTAR_WEST_FROM_WALL),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_ALTAR_ALTAR_WEST_TO_WALL, GaiaRockInsideAltar, GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_ALTAR_WEST),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_ALTAR_WALL_TO_ALTAR_EAST, GaiaRockInsideAltar, GAIA_ROCK_INSIDE_ALTAR_FROM_GAIA_ROCK_INSIDE_MAZE_A),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_ALTAR_ALTAR_EAST_TO_WALL, GaiaRockInsideAltar, GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_ALTAR_EAST),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_ALTAR_WALL_TO_COBWEB, GaiaRockInsideAltar, GAIA_ROCK_INSIDE_ALTAR_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_A),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_ALTAR_COBWEB_TO_WALL, GaiaRockInsideAltar, GAIA_ROCK_INSIDE_ALTAR_WALL_FROM_COBWEB),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_NORTHWEST, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_ALTAR_NORTHWEST),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_B, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_ALTAR_SOUTHEAST_A),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_B, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_ALTAR_SOUTHEAST_B),
-    SCENE_EXIT(GAIA_ROCK_INSIDE_ALTAR_TO_GAIA_ROCK_INSIDE_MAZE_B, GaiaRockInsideMaze, GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_A),
+    SCENE_EXITS(GaiaRockInsideCobweb),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_COBWEB_WALL_TO_ALTAR_WEST, GaiaRockInsideCobweb, GAIA_ROCK_INSIDE_COBWEB_ALTAR_WEST_FROM_WALL),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_COBWEB_ALTAR_WEST_TO_WALL, GaiaRockInsideCobweb, GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_WEST),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_COBWEB_WALL_TO_ALTAR_EAST, GaiaRockInsideCobweb, GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_MAZE_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_COBWEB_ALTAR_EAST_TO_WALL, GaiaRockInsideCobweb, GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_EAST),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_COBWEB_WALL_TO_COBWEB, GaiaRockInsideCobweb, GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_COBWEB_COBWEB_TO_WALL, GaiaRockInsideCobweb, GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_COBWEB),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_NORTHWEST, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_COBWEB_NORTHWEST),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_B, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_B, GaiaRockInsideTwinAltars, GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_B),
+    SCENE_EXIT(GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_MAZE_B, GaiaRockInsideMaze, GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_A),
     SCENE_EXITS_END,
 };
 
@@ -3976,7 +3978,7 @@ Uint32 GaiaRockInsideStumpScript[] = {
     SC_END,
 };
 
-ACTOR_PLACE GaiaRockInsideFirstAltarActorPlacements[] = {
+ACTOR_PLACE GaiaRockInsideEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_DEMON_MASK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 688, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_DEMON_MASK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 584, 0, 688, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STUMP, CONDITION_ALWAYS, (Sint32)GaiaRockInsideStumpScript, 920, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -4008,7 +4010,7 @@ ACTOR_PLACE GaiaRockInsidePlatformsActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GaiaRockInsideAltarActorPlacements[] = {
+ACTOR_PLACE GaiaRockInsideCobwebActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_DEMON_MASK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 400, 0, 368, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_ALTAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 336, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 680, 0, 648, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -4109,7 +4111,7 @@ CUE GaiaRockInsideSlainLairCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GaiaRockInsideFirstAltarCues[] = {
+CUE GaiaRockInsideEntranceCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
@@ -4120,8 +4122,8 @@ CUE GaiaRockInsideFirstAltarCues[] = {
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 10, CONDITION_ALWAYS, 10},
-    {CUE_TALK, ACTOR_FIRST_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideCheckAltar)},
-    {USE_ITEM_ON_ACTOR(ITEM_DANCING_IDOL), CUE_SUBJECT_OWN_EFFECT | ACTOR_FIRST_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsidePlaceDollOnFirstAltar)},
+    {CUE_TALK, ACTOR_ENTRANCE_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideCheckAltar)},
+    {USE_ITEM_ON_ACTOR(ITEM_DANCING_IDOL), CUE_SUBJECT_OWN_EFFECT | ACTOR_ENTRANCE_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsidePlaceDollOnEntranceAltar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP_A, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideRecordStumpSpots)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP_B, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideRecordStumpSpots)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideRecordStumpSpots)},
@@ -4148,7 +4150,7 @@ CUE GaiaRockInsidePlatformsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GaiaRockInsideAltarCues[] = {
+CUE GaiaRockInsideCobwebCues[] = {
     {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH, 3, CONDITION_ALWAYS, 3},
@@ -4160,8 +4162,8 @@ CUE GaiaRockInsideAltarCues[] = {
     {CUE_STEP, METATILE_BEHAVIOR_WEST_STONE_HEAD, FLAG_WEST_STONE_HEAD_RISEN, SCRIPT_REF(scGaiaRockInsideClimbOntoWestStoneHead)},
     {CUE_STEP, METATILE_BEHAVIOR_MIDDLE_STONE_HEAD, FLAG_MIDDLE_STONE_HEAD_RISEN, SCRIPT_REF(scGaiaRockInsideClimbOntoMiddleStoneHead)},
     {CUE_STEP, METATILE_BEHAVIOR_EAST_STONE_HEAD, FLAG_EAST_STONE_HEAD_RISEN, SCRIPT_REF(scGaiaRockInsideClimbOntoEastStoneHead)},
-    {CUE_TALK, ACTOR_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideCheckAltar)},
-    {USE_ITEM_ON_ACTOR(ITEM_DANCING_IDOL), CUE_SUBJECT_OWN_EFFECT | ACTOR_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsidePlaceDollOnAltarAltar)},
+    {CUE_TALK, ACTOR_COBWEB_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideCheckAltar)},
+    {USE_ITEM_ON_ACTOR(ITEM_DANCING_IDOL), CUE_SUBJECT_OWN_EFFECT | ACTOR_COBWEB_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsidePlaceDollOnCobwebAltar)},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_HANGING_VINE, CONDITION_ALWAYS, 0},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_ALTAR_BUSHES, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideCycloneClearsAltarBushes)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_MAD_PLANT_BUSHES, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideCycloneClearsMadPlantBushes)},

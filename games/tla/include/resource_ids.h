@@ -1138,7 +1138,7 @@ extern char ResourceIdWhirlwindTiles;
 #define WAVE_SCROLL_CALM_LINE    (WHIRLWIND_MAP_HEIGHT * 8)
 #define WAVE_SCROLL_MAX          56
 #define WAVE_SCROLL_MIN          (-64)
-// Loaded by scAirsRockInsideWakeHallStatue, scAirsRockInsideWakeVialChestStatue,
+// Loaded by scAirsRockInsideWakeHallStatue, scAirsRockInsideWakeEntranceStatue,
 // scAirsRockWhirlwindOpensTheTop and scJupiterLighthouseFlashSky.
 extern char ResourceIdLightningMap;
 #define RESOURCE_LIGHTNING_MAP ((Sint32)&ResourceIdLightningMap)

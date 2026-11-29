@@ -11,7 +11,7 @@
 // Mind Read hears Laurel think that the healing waters of Mercury Lighthouse might save Tret,
 // though its fountain has dried up. It hears Tret ask Kolima's forgiveness.
 //
-// Using Hermes' Water on Tret now, the wrathful side throws the leader back.
+// Hermes' Water used on Tret now is thrown back by his wrathful side, and the leader with it.
 //
 // The way on is into Tret himself. The region at his foot is KOLIMA_FOREST_TREE_TO_TREE_ROOMS, into
 // the Tret Tree (SceneIdTreeRooms). There the party defeats the evil within him
@@ -95,6 +95,9 @@ static void scKolimaForestTreeRejectHermesWater(void);
 static void scKolimaForestTreeRestoreTret(void);
 static void scKolimaForestTreeSpawnRepelSpark(void);
 static void scKolimaForestTreeUpdateHealingPalette(void);
+
+// SPRITE_SPARKLE's endless twinkle, its first four pictures in turn.
+#define SPARKLE_ANIMATION_TWINKLE 1
 
 // The face changes scKolimaForestTreeChangeFace plays, each from the face with its eyes open.
 // Laurel has only the first six, and the wrathful ones, on Tret's wrathful face, are never asked
@@ -367,11 +370,8 @@ static void scKolimaForestTreeRejectHermesWater(void)
     fdScriptWait(120);
     syCloseEvent(scKolimaForestTreeSpawnRepelSpark);
     sySynch(40);
-    leader->bounce = toFIXED(1) / 4;
-    {
-        ACTOR *leader         = fdActorGet(ACTOR_PARTY_LEADER);
-        leader->steeringFlags = ACTOR_FACES_MOTION | leader->steeringFlags;
-    }
+    leader->bounce                                 = toFIXED(1) / 4;
+    fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(80);
     // Hear the wrathful side's refusal, then restore the leader's motion.
     fdScriptSetMessageId(MsgKolimaControlTretsHeartShallNot);
@@ -555,6 +555,7 @@ static void scKolimaForestTreeRestoreTret(void)
     }
     else
     {
+        // No: past Laurel's and Tret's answers to Yes.
         FieldStateWork->msg += 2;
         fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
@@ -890,7 +891,7 @@ static void scKolimaForestTreeSpawnRepelSpark(void)
     effect->speedLimit      = toFIXED(4);
     effect->acceleration    = toFIXED(4);
     effect->motionFlags     = phase;
-    fdActorSelectAnimation(effect, 2);
+    fdActorSelectAnimation(effect, GOLDEN_RINGS_ANIMATION_FRONT_ARC);
     syFieldActorSetMoveTargetFX(effect, toFIXED(326), 0, toFIXED(240));
     fdActorStartScript(effect, KolimaForestTreeRepelRingScript);
 }
@@ -1087,7 +1088,7 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
                     spark->motionFlags = 0;
                     spark->sprite->image.priority = 1;
                     fdActorSetSpriteFlags(spark, 0);
-                    fdActorSelectAnimation(spark, 1);
+                    fdActorSelectAnimation(spark, SPARKLE_ANIMATION_TWINKLE);
                     spark->timer      = 0;
                     spark->userValue  = DEGtoANG(sparkIndex * 60);
                     spark->targetX    = KolimaForestTreeSparkOrigin[0];
@@ -1109,38 +1110,40 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
 
 #include "shared/kolima_palette.c"
 
+// Garet, Ivan and Mia step out from the leader to stand round him before Tret
+// (scKolimaForestTreeRestoreTret), and at the end walk back into him.
 Sint32 KolimaForestTreeGaretApproachActions[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(312, 0, 230),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 KolimaForestTreeIvanApproachActions[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(346, 0, 224),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 KolimaForestTreeMiaApproachActions[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(333, 0, 240),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 KolimaForestTreeReturnToPartyActions[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(328, 0, 212),
     SC_SYNC,
     SC_POSITION(0, 0, 0),
@@ -1148,26 +1151,14 @@ Sint32 KolimaForestTreeReturnToPartyActions[] = {
     SC_END,
 };
 
+// clang-format off
 SCENE_ENTRANCE KolimaForestTreeEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 209, 0, 279, FACING_SOUTH, 0, 0, 0, 512, 448, 0},
-    {KOLIMA_FOREST_TREE_FROM_KOLIMA_FOREST_FLOODGATE,
-     CONDITION_ALWAYS, 136,
-     0, 424,
-     FACING_NORTH, 0,
-     0, 0,
-     512, 448,
-     0},
-    {KOLIMA_FOREST_TREE_FROM_TREE_ROOMS,
-     CONDITION_ALWAYS, 328,
-     16, 200,
-     FACING_SOUTH, 0,
-     0, 0,
-     512, 448,
-     0},
+    {KOLIMA_FOREST_TREE_FROM_KOLIMA_FOREST_FLOODGATE, CONDITION_ALWAYS, 136, 0, 424, FACING_NORTH, 0, 0, 0, 512, 448, 0},
+    {KOLIMA_FOREST_TREE_FROM_TREE_ROOMS, CONDITION_ALWAYS, 328, 16, 200, FACING_SOUTH, 0, 0, 0, 512, 448, 0},
     {SCENE_TABLE_END},
 };
 
-// clang-format off
 SCENE_EXIT_REGION KolimaForestTreeRegions[] = {
     {320, 88, 176, 336, 104, 192, -1, KOLIMA_FOREST_TREE_TO_TREE_ROOMS},
     {-1, 0, 0, 0, 0, 0, 0, 0},

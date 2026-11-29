@@ -1631,7 +1631,8 @@ extern Uint16             HeartbreakHeartBurnPictures[];
 extern const Uint8        RagingHeatStyles[][4];
 // Juggle's styles, one row a mode.
 extern Uint8              JuggleStyles[][7];
-// Flora: the petals' pictures, and when and where each bloom opens and how it is turned.
+// Flora: the glows' sizes and pictures, and when and where each ring of light opens and how it is
+// turned.
 extern const Uint8        FloraPetalSizes[];
 extern const Uint16       FloraPetalPictures[];
 extern const Uint16       FloraBloomTicks[];

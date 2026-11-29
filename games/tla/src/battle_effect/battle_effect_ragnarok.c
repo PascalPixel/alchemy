@@ -35,11 +35,13 @@ typedef enum FALLING_SWORD_MODE
 #define BLADE_SWING_TICKS       10  // the blade comes down
 #define BLADE_HOLD_TICK         20  // then holds, then creeps on
 #define BLADE_LAST_TICK         39  // the last tick the blade shows
-// each column strikes 8 ticks after the last
+// The first column strikes; each after it strikes 8 ticks later.
 #define FIRST_STRIKE_TICK       16
 #define RESULT_TICK             40 // the damage shows
 
-// A huge flaming blade swings down over the targets and light bursts over them twice.
+// A huge flaming blade swings down over the targets, holds and creeps on, while two columns of
+// light burst over them eight ticks apart, each in a ring of flashes and a spray of sparks that
+// bounce on the ground; the targets flash as each column strikes and are struck six ticks later.
 //
 // Abilities: Ragnarok.
 void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
@@ -319,7 +321,7 @@ void btEffectRunAcheronsGrief(BATTLE_EFFECT_PARM *args)
     ((PARTICLE *)(RamMapMetatileBuffer + TITAN_BLADE_DUST * sizeof(PARTICLE)))
 
 #define TITAN_BLADE_TICKS          102
-#define TITAN_BLADE_SWORD_PICTURE  20000 // the sword picture in the sprite sheet
+#define TITAN_BLADE_SWORD_PICTURE  20000 // the sword's picture, this many bytes into the sheet
 #define TITAN_BLADE_FLASHES        32    // flashes scattered
 #define TITAN_BLADE_RING           16    // of which drawn as the ring
 #define TITAN_BLADE_DUST           684   // dust slots in PARTICLES, before the sparks
@@ -408,13 +410,13 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // 32 flashes on rings, two pixels apart.
     for (i = 0; i != TITAN_BLADE_FLASHES; i++)
     {
-        PARTICLE *flash = &state->particles[i];
-        Sint32    scale = i * 2;
-        Sint32    angle = syRandom() & TRIG_ANGLE_MASK;
+        PARTICLE *flash  = &state->particles[i];
+        Sint32    radius = i * 2;
+        Sint32    angle  = syRandom() & TRIG_ANGLE_MASK;
 
-        flash->x        = sySin(angle) * scale;
-        flash->y        = -(syCos(angle) * scale);
-        flash->variant  = i / 2 + FLASH_LIFE;
+        flash->x         = sySin(angle) * radius;
+        flash->y         = -(syCos(angle) * radius);
+        flash->variant   = i / 2 + FLASH_LIFE;
     }
 
     for (i = 0; i != TITAN_BLADE_DUST; i++)

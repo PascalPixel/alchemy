@@ -1,4 +1,5 @@
-// Raging Heat and Juggle. Part of battle_effect.c.
+// Raging Heat and Juggle, then the white band the summons sweep in to white out the battle. Part
+// of battle_effect.c.
 
 // The ring of fire's texture, 128x128, after the quarter of the circle of runes (64x64) that the
 // pillar's picture then replaces.
@@ -211,6 +212,8 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
             model->shade      = shade;
             texture.logWidth  = 7;
             texture.logHeight = 7;
+            // First the circle of runes, swelling from tick 16 and shrinking away from tick 60;
+            // then the ring of fire, eight lines lower, spreading from the fall as it fades.
             for (i = 0; i != 2; i++)
             {
                 Sint32 size    = RagingHeatStyles[args->variant][RAGING_HEAT_RING_SIZE];
@@ -346,6 +349,7 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
     lift = 0;
+    // Every spark starts burnt out.
     {
         Sint32 *life = &((PARTICLE *)RamMapMetatileBuffer)->variant;
 

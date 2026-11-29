@@ -9,65 +9,52 @@
 //
 // In the order the party meets them:
 //
-// - Outside. The party comes from the World Map up a causeway between two
-//   blue statues standing in the water, past the dry Fountain of Healing
-// and its sign, to the lighthouse door. Until the party has met Mia in Imil
-//       (FLAG_IMIL_MET_MIA) the door glows and searching it shows "Strange
-// forces are at work...". Then Mia kneels before it, and a stone statue stands in her way. Spoken
-// to, she senses someone inside; Move pushes the statue
-//       aside, she asks whether Isaac did that, learns the word Psynergy from
-//       Garet and Ivan, and opens the door with Ply before going in alone
-//       (FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA).
-// - SceneIdMercuryLighthouseLower: the floor above the goddess's pool. Its
-//   great pool room is set with stepping squares, some marked with a cross.
-//   Stairs from the platform in its middle lead to a ledge where Mia is
-// stuck again, before a blue statue that was not there before; Move drops it into the gap at her
-// feet and she joins the party with Fizz, a Mercury Djinni
-//       (FLAG_MIA_JOINED_PARTY). In the pipe room three pipe sections pushed
-//       across their grated pools join the channels (FLAG_PIPE_1_JOINED to
-//       FLAG_PIPE_3_JOINED), and the water runs on into the rooms below
-//       (FLAG_MERCURY_LIGHTHOUSE_CHANNELS_OPEN): before and after are
-//       places/mercury-lighthouse-lower/map-4.png and
-//       places/mercury-lighthouse-lower_mercury-lighthouse-channels-open/map-4.png.
-//       In a small room a hole behind a blue crystal drops to the goddess's
-// pool. Once Ply has woken that pool (FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), the cross-marked
-// squares here give Isaac golden rings of light, each of which
-//       holds him up on the water for one hop
-//       (shared/mercury_lighthouse_pillar.c). That is the way across the great
-//       pool room, whose chest holds a Sleep Bomb.
-// - SceneIdMercuryLighthouseMiddle. In the big pipe room one pipe section,
-//   joined, sets water spouting from four pipe ends (FLAG_SPOUTS_RUNNING);
-// a chest there holds a Psy Crystal. In the gate room a blue statue moved onto the floor switch
-// holds the sealed arch on the dais open for good
-//       (FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN), where Isaac standing on the
-//       switch holds it only while he stays; past it is the crystal room.
-//       In the room with the Nut chest a pipe joined across its pool sends a
-// jet along the north wall and opens a doorway up to the room of six waterfalls
-// (FLAG_NORTH_JET_RUNNING). Sleet, a Mercury Djinni, waits in a room of its own and fights when
-// spoken to.
-// - SceneIdMercuryLighthouseUpper. Walking into the third waterfall from the
-//   west of the first room of six waterfalls leads down to Sleet. In the
-// room of jets a pipe pushed along its pool turns the water from one pipe end to another, and each
-// jet pushes a blue statue a step, until it slides into a
-//       square hole and falls to the gate room below
-//       (FLAG_MERCURY_LIGHTHOUSE_STATUE_FELL). There Move sets it on the floor
-//       switch, which holds the middle arch open
-//       (FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN). Past it, five stone
-//       statues stand along the wall; the third and the fifth hide doorways
-// down to the room with the Nut chest. In the second room of six waterfalls the
-//       easternmost leads to a room of vines, where Move pushes a stone statue
-//       off the doorway to the paths outside.
-// - Outside again, high up. The paths end at a waterfall under a rainbow,
-//   whose riddle appears on arrival: "He who honors the goddess of rainbows
-//   shall be guided to the heavens upon wings of fluid grace." Ply on the
-//   blue statue beside it reverses the waterfall, and Mia, Isaac, Garet and
-//   Ivan rise up the water one by one to the Lighthouse Aerie, where
-// Saturos waits (mercury_lighthouse_aerie.c). Once he is beaten
-//       (FLAG_SATUROS_BEATEN_AT_MERCURY) the lift brings the party down from
-// the aerie to the fountain, which flows again. People come to drink from it,
-//       and an Empty Bottle used there becomes Hermes' Water, once a visit
-//       (FLAG_HERMES_WATER_TAKEN). The waterfall still carries the leader up,
-//       alone.
+// - Outside. The party comes from the World Map up a causeway between two blue statues standing in
+//   the water, past the dry Fountain of Healing and its sign, to the lighthouse door. Until the
+//   party has met Mia in Imil (FLAG_IMIL_MET_MIA) the door glows and searching it shows "Strange
+//   forces are at work...". Then Mia kneels before it, and a stone statue stands in her way. Spoken
+//   to, she senses someone inside; Move pushes the statue aside, she asks whether Isaac did that,
+//   learns the word Psynergy from Garet and Ivan, and opens the door with Ply before going in alone
+//   (FLAG_MERCURY_LIGHTHOUSE_OPENED_BY_MIA).
+// - SceneIdMercuryLighthouseLower: the floor above the goddess's pool. Its great pool room is set
+//   with stepping squares, some marked with a cross. Stairs from the platform in its middle lead to
+//   a ledge where Mia is stuck again, before a blue statue that was not there before; Move drops it
+//   into the gap at her feet and she joins the party with Fizz, a Mercury Djinni
+//   (FLAG_MIA_JOINED_PARTY). In the pipe room three pipe sections pushed across their grated pools
+//   join the channels (FLAG_PIPE_1_JOINED to FLAG_PIPE_3_JOINED), and the water runs on into the
+//   rooms below (FLAG_MERCURY_LIGHTHOUSE_CHANNELS_OPEN): before and after are
+//   places/mercury-lighthouse-lower/map-4.png and
+//   places/mercury-lighthouse-lower_mercury-lighthouse-channels-open/map-4.png. In a small room a
+//   hole behind a blue crystal drops to the goddess's pool. Once Ply has woken that pool
+//   (FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), the cross-marked squares here give Isaac golden rings
+//   of light, each of which holds him up on the water for one hop
+//   (shared/mercury_lighthouse_pillar.c). That is the way across the great pool room, whose chest
+//   holds a Sleep Bomb.
+// - SceneIdMercuryLighthouseMiddle. In the big pipe room one pipe section, joined, sets water
+//   spouting from four pipe ends (FLAG_SPOUTS_RUNNING); a chest there holds a Psy Crystal. In the
+//   gate room a blue statue moved onto the floor switch holds the sealed arch on the dais open for
+//   good (FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN), where Isaac standing on the switch holds it only
+//   while he stays; past it is the crystal room. In the room with the Nut chest a pipe joined
+//   across its pool sends a jet along the north wall and opens a doorway up to the room of six
+//   waterfalls (FLAG_NORTH_JET_RUNNING). Sleet, a Mercury Djinni, waits in a room of its own and
+//   fights when spoken to.
+// - SceneIdMercuryLighthouseUpper. Walking into the third waterfall from the west of the first room
+//   of six waterfalls leads down to Sleet. In the room of jets a pipe pushed along its pool turns
+//   the water from one pipe end to another, and each jet pushes a blue statue a step, until it
+//   slides into a square hole and falls to the gate room below
+//   (FLAG_MERCURY_LIGHTHOUSE_STATUE_FELL). There Move sets it on the floor switch, which holds the
+//   middle arch open (FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN). Past it, five stone statues
+//   stand along the wall; the third and the fifth hide doorways down to the room with the Nut
+//   chest. In the second room of six waterfalls the easternmost leads to a room of vines, where
+//   Move pushes a stone statue off the doorway to the paths outside.
+// - Outside again, high up. The paths end at a waterfall under a rainbow, whose riddle appears on
+//   arrival: "He who honors the goddess of rainbows shall be guided to the heavens upon wings of
+//   fluid grace." Ply on the blue statue beside it reverses the waterfall, and Mia, Isaac, Garet
+//   and Ivan rise up the water one by one to the Lighthouse Aerie, where Saturos waits
+//   (mercury_lighthouse_aerie.c). Once he is beaten (FLAG_SATUROS_BEATEN_AT_MERCURY) the lift
+//   brings the party down from the aerie to the fountain, which flows again. People come to drink
+//   from it, and an Empty Bottle used there becomes Hermes' Water, once a visit
+//   (FLAG_HERMES_WATER_TAKEN). The waterfall still carries the leader up, alone.
 
 #include "scene/mercury_lighthouse.h"
 #include "ability_ids.h"
@@ -151,8 +138,9 @@ enum
 // exits' numbers past EXIT_METATILE_BEHAVIOR_OFFSET.
 enum
 {
-    // The great pool room: two metatiles of the floor beside the Sleep Bomb chest, (7, 15) and (9,
-    // 15), which put out Isaac's lights like the pool's plain squares but are no place to hop from.
+    // The great pool room: two metatiles of the floor beside the Sleep Bomb chest, (7, 15) and
+    // (9, 15), which put out Isaac's lights like the pool's plain squares but are no place to hop
+    // from.
     METATILE_BEHAVIOR_SLEEP_BOMB_LEDGE         = 32,
     // The crystal room's hole behind its blue crystal, (29, 37), and the edge of the gate room's
     // terrace above another blue crystal, (13, 19).
@@ -177,8 +165,7 @@ enum
     // The floor switch of the gate room in the middle scene, (5, 13), and of the one in the upper
     // scene, (10, 23).
     METATILE_BEHAVIOR_GATE_FLOOR_SWITCH        = 12,
-    // The three metatiles round the middle scene's floor switch, (5, 12), (4,
-    // 13) and (6, 13).
+    // The three metatiles round the middle scene's floor switch, (5, 12), (4, 13) and (6, 13).
     METATILE_BEHAVIOR_BESIDE_GATE_FLOOR_SWITCH = 13,
     // The sealed arch of either gate room, searched from in front.
     METATILE_BEHAVIOR_SEALED_GATE              = 20,
@@ -275,7 +262,7 @@ enum
     // The pipe across the pool in the room with the Nut chest is joined, and the jet along the
     // room's north wall runs.
     FLAG_NORTH_JET_RUNNING               = FLAG_AREA_TEMP_06,
-    // the camera has shown it start once
+    // The camera has turned to show the jet start, which it does only the first time.
     FLAG_NORTH_JET_SHOWN                 = FLAG_AREA_TEMP_07,
     // The pipe room's first pipe section has been pushed into place, joining the water pipes. With
     // all three joined the water runs on below.
@@ -573,7 +560,6 @@ static void scMercuryLighthousePushChannelPipes(void)
     fdScriptStart();
     if (scPushedActorFindClearPos(&probe) != 0)
     {
-        // Each pipe controls one channel; restore the connected water tiles too.
         switch ((Uint32)probe.actorSlot)
         {
             case ACTOR_FIRST_PIPE:
@@ -725,7 +711,7 @@ static void scMercuryLighthouseOpenGateWithMovedStatue(void)
 // sinks it under Isaac and opens the sealed arch at the top of the ladder on the dais, for as long
 // as he stays on it.
 //
-// The switch answers only once Isaac stands near its middle, the x and z range checked here.
+// The switch answers only once Isaac stands near its middle, x 84 to 91 and z 212 to 219.
 static void scMercuryLighthousePressGateFloorSwitch(void)
 {
     Sint32 x;
@@ -1383,8 +1369,8 @@ static Sint32 scMercuryLighthouseStartStatueSparkles(ACTOR *actor)
     return 0;
 }
 
-// The sparkles stop when the statue halts; slide scripts and code call it. An actor script passes
-// its actor, which this one does not read.
+// The sparkles stop, at the end of a slide script and in scMercuryLighthousePushJetRoomPipes as the
+// eastward jet starts. An actor script passes its actor, which this one does not read.
 #if FIX_FUNCTION_SIGNATURES
 static Sint32 scMercuryLighthouseStopStatueSparkles(ACTOR *actor)
 {
@@ -1455,6 +1441,10 @@ static void scMercuryLighthousePushJetRoomPipes(void)
 #endif
                         scMercuryLighthouseStartJet(JET_EASTWARD);
                         fdActorWaitForScriptEndById(ACTOR_SLIDING_STATUE);
+                        // Two still, translucent black crates are set in front of the hole, at z
+                        // 786 and 818, before the statue slides into it.
+                        // XXX: what they hide on screen; a recording of the statue's fall would
+                        // settle it.
                         scActorPrepareFX(x, 0, toFIXED(786), SPRITE_CRATE);
                         scActorPrepareFX(x, 0, toFIXED(818), SPRITE_CRATE);
                         fdActorSetDestination(ACTOR_SLIDING_STATUE, 840, 744);
@@ -2237,8 +2227,8 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
     }
 }
 
-// Searching the sign in front of the Fountain of Healing, at the top of the causeway (metatile (52,
-// 50)), shows "Fountain of Healing" and "Water of Hermes: It brings rejuvenation to all that
+// Searching the sign in front of the Fountain of Healing, at the top of the causeway (metatile
+// (52, 50)), shows "Fountain of Healing" and "Water of Hermes: It brings rejuvenation to all that
 // lives."
 static void scMercuryLighthouseReadHermesFountainSign(void)
 {
@@ -2606,13 +2596,11 @@ Sint32 scInit(void)
                 scPushedActorBlockFootprint(ACTOR_SECOND_PIPE);
                 scPushedActorBlockFootprint(ACTOR_THIRD_PIPE);
                 scSetActorSpritePriority(fdActorGet(ACTOR_PIPE_END), 1);
-                // The metatiles scMercuryLighthousePushChannelPipes copies as it sets the flag,
-                // redrawn on arrival.
+                // The water in the joined pipes, redrawn on arrival as
+                // scMercuryLighthousePushChannelPipes drew it when each pipe was joined.
                 if (gmFlagGet(FLAG_PIPE_1_JOINED))
                 {
                     fdMapGridCopyMetatilesTo(119, 9, 109, 11, 1, 1);
-                    // The metatiles scMercuryLighthousePushChannelPipes copies as it sets the flag,
-                    // redrawn on arrival.
                     if (gmFlagGet(FLAG_PIPE_2_JOINED))
                         fdMapGridCopyMetatilesTo(118, 9, 104, 13, 1, 1);
                     fdMapGridCenterOnFollowedPoint();
@@ -3285,7 +3273,9 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 #include "shared/glint_twinkle_script.c"
 
-// The blue statue's slides in the room of jets, each three quarters of a second or a second after the jet starts: JET_WESTWARD pushes it west under the falling jet's pipe end, JET_SOUTHWARD south to the row of the hole, and JET_EASTWARD east into the hole.
+// The blue statue's slides in the room of jets, each three quarters of a second or a second after
+// the jet starts: JET_WESTWARD pushes it west under the falling jet's pipe end, JET_SOUTHWARD south
+// to the row of the hole, and JET_EASTWARD east into the hole.
 Sint32 MercuryLighthouseStatueSlideWest[] = {
     SC_WAIT(45),
     SC_SPEED(0.8),
@@ -3318,7 +3308,8 @@ Sint32 MercuryLighthouseStatueSlideIntoHole[] = {
     SC_END,
 };
 
-// JET_WESTWARD again once the statue is under the falling jet's pipe end: the sparkles start, but the statue stays where it is.
+// JET_WESTWARD again once the statue is under the falling jet's pipe end: the sparkles start, but
+// the statue stays where it is.
 Sint32 MercuryLighthouseStatueStaysPut[] = {
     SC_WAIT(45),
     SC_CALL(scMercuryLighthouseStartStatueSparkles),
@@ -3330,7 +3321,8 @@ Sint32 PaletteCycleRed = 0;
 Sint32 PaletteCycleGreen = 0;
 Sint32 PaletteCycleBlue = 0;
 
-// The gate room's sealed arch on the dais opening a column at a time, and closing; then the upper gate room's middle arch, the same.
+// The gate room's sealed arch on the dais opening a column at a time, and closing; then the upper
+// gate room's middle arch, the same.
 Uint16 MercuryLighthouseGateMetatiles[] = {
     MAPGRID_ANIMATION_STEP(15, 1, 1, 2, 10), MAPGRID_ANIMATION_STEP(13, 1, 1, 2, 6), MAPGRID_ANIMATION_STEP(11, 1, 1, 2, 6), MAPGRID_ANIMATION_STEP(9, 1, 1, 2, 6), MAPGRID_ANIMATION_STEPS_END,
 };

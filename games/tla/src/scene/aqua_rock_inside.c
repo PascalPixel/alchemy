@@ -20,8 +20,8 @@
 #include "graphics/palette_buffers.h"
 
 // A water pillar or spout drawn over its metatile: its place, height and resting height, kind,
-// state (1 a spout, 2 a pillar on an actor), the actor's position it follows, and its top's and
-// column's sprite attributes.
+// state (PILLAR_ENTRY_STATE), the actor's position it follows, and its top's and column's sprite
+// attributes.
 typedef struct PILLAR_ENTRY
 {
     Sint32  x;
@@ -34,6 +34,15 @@ typedef struct PILLAR_ENTRY
     Uint32  top[3];
     Uint32  column[3];
 } PILLAR_ENTRY;
+
+// A PILLAR_ENTRY's states: none, a spout standing on its metatile, or a pillar on an actor, which
+// follows the actor and is never drawn at the lowest priority.
+typedef enum PILLAR_ENTRY_STATE
+{
+    PILLAR_NONE,
+    PILLAR_SPOUT,
+    PILLAR_ON_ACTOR
+} PILLAR_ENTRY_STATE;
 
 // The most water pillars and spouts a room has.
 #define PILLAR_ENTRIES       32
@@ -58,15 +67,16 @@ typedef struct PILLAR_STATE
     PILLAR_ENTRY entries[PILLAR_ENTRIES];
 } PILLAR_STATE;
 
-// The head of one of the two streams a Water Stone sends: its place and the way it runs.
-typedef struct BEAM_ENTRY
+// The head of one of the two streams a Water Stone sends: its place and the way it runs, in
+// quarter turns from east.
+typedef struct STREAM_HEAD
 {
     Sint32 x;
     Sint32 y;
     Sint32 z;
     Uint16 unusedAfterZ; // no code names it
     Uint16 direction;
-} BEAM_ENTRY;
+} STREAM_HEAD;
 
 // A splash the streams leave on an open metatile, and its sprite's attributes.
 typedef struct SPLASH
@@ -83,13 +93,13 @@ typedef struct SPLASH
 #define SPLASH_ENTRIES 32
 
 // The streams and their splashes, which scAquaRockInsideDrawSplashes draws.
-typedef struct BEAM_STATE
+typedef struct STREAM_STATE
 {
-    Uint16     vramEntry;
-    Uint16     count;
-    BEAM_ENTRY entries[2];
-    SPLASH     splashes[SPLASH_ENTRIES];
-} BEAM_STATE;
+    Uint16      vramEntry;
+    Uint16      count;
+    STREAM_HEAD entries[2];
+    SPLASH      splashes[SPLASH_ENTRIES];
+} STREAM_STATE;
 
 void          scActorSpawnWadingSplash(ACTOR *actor);
 Sint32        scActorEmitMist(ACTOR *actor);
@@ -102,7 +112,7 @@ void          scAquaRockInsideDrawPillars(void);
 void          scAquaRockInsideSetPillarsHeight(Sint32 value);
 void          scAquaRockInsideDrawSplashes(void);
 void          scAquaRockInsideStartSplashes(void);
-Sint32        scAquaRockInsideAddSplash(Sint32 x, Sint32 y, Sint32 z, Sint32 kind);
+Sint32        scAquaRockInsideStartStream(Sint32 x, Sint32 y, Sint32 z, Sint32 direction);
 Sint32        scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target);
 // The motion of a thing a vent throws out (field/actor_vent_bounce.c).
 void          scVentBounce(ACTOR *actor);
@@ -114,7 +124,7 @@ Sint32        scVentAdvanceCounter(Sint32 limit);
 
 extern Sint32 AquaRockInsideSpringLevel;
 PILLAR_STATE AquaRockInsidePillars BSS_DATA;
-BEAM_STATE AquaRockInsideSplashes  BSS_DATA;
+STREAM_STATE AquaRockInsideStreams BSS_DATA;
 extern Uint32                      OrbitSparkScript[];
 extern Uint32                      AquaRockInsideSplashScript[];
 extern Uint32                      WadingSplashScript[];
@@ -540,7 +550,6 @@ void scAquaRockInsideDouseWaterOfLifeChestEastMoai(Sint32 unused, Sint32 id)
     fdScriptStart();
     syFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_HIGH);
-    // scAquaRockInsideSetPillarHeight, defined below, is called with no prototype in scope.
     for (i = 0; i <= WATER_LEVEL_STEP - 1; i++)
     {
         scAquaRockInsideSetPillarsHeight(toFIXED(i));
@@ -840,8 +849,8 @@ void scAquaRockInsideDouseAquariusStoneWaterStone(void)
     Sint32 i;
 
     scAquaRockInsideStartSplashes();
-    scAquaRockInsideAddSplash(16, 4, 16, 2);
-    scAquaRockInsideAddSplash(22, 4, 16, 0);
+    scAquaRockInsideStartStream(16, 4, 16, 2);
+    scAquaRockInsideStartStream(22, 4, 16, 0);
     for (i = 0; i < 6; i++)
     {
         scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
@@ -922,7 +931,7 @@ void scAquaRockInsideDouseRustySwordChestWaterStone(void)
         scAquaRockInsideBlockMetatileUnder(ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A,
                                            COLLISION_STREAM_BEND + 5);
         scAquaRockInsideStartSplashes();
-        scAquaRockInsideAddSplash(12, 2, 45, 1);
+        scAquaRockInsideStartStream(12, 2, 45, 1);
         for (i = 0; i < 4; i++)
             result = scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
         fdScriptSetFlag(FLAG_RUSTY_SWORD_CHEST_WATER_STONE_DOUSED);
@@ -1043,7 +1052,7 @@ void scAquaRockInsideDouseCrystalPowderChestWaterStone(void)
     Sint32 i;
 
     scAquaRockInsideStartSplashes();
-    scAquaRockInsideAddSplash(44, 0, 34, 2);
+    scAquaRockInsideStartStream(44, 0, 34, 2);
     for (i = 0; i < 5; i++)
     {
         scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
@@ -1247,7 +1256,7 @@ void scAquaRockInsideDouseTearStoneWaterStone(void)
         scAquaRockInsideBlockMetatileUnder(ACTOR_TEAR_STONE_WATER_PILLAR_F,
                                            COLLISION_STREAM_BEND + 4);
         scAquaRockInsideStartSplashes();
-        scAquaRockInsideAddSplash(38, 2, 19, 1);
+        scAquaRockInsideStartStream(38, 2, 19, 1);
         for (i = 0; i < 9; i++)
             result = scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
         fdScriptSetFlag(FLAG_TEAR_STONE_WATER_STONE_DOUSED);
@@ -1367,8 +1376,7 @@ void          scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
     Sint32       i;
     Uint16       noMotion;
     const Uint8 *script;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     Sint32       unused[3];
 
     script = LessonAdeptRiseScript;
@@ -1624,10 +1632,10 @@ void scAquaRockInsideWalkToParchTablet(void)
     }
 
 // Checking the Parch tablet from its east side: Felix steps round to the front and reads it.
-DEFINE_AQUA_ROCK_INSIDE_READ_TABLET(AquaRockInsideReadTabletFacingWest, 280)
+DEFINE_AQUA_ROCK_INSIDE_READ_TABLET(scAquaRockInsideReadTabletFacingWest, 280)
 
 // Checking the Parch tablet from its west side: Felix steps round to the front and reads it.
-DEFINE_AQUA_ROCK_INSIDE_READ_TABLET(AquaRockInsideReadTabletFacingEast, 248)
+DEFINE_AQUA_ROCK_INSIDE_READ_TABLET(scAquaRockInsideReadTabletFacingEast, 248)
 
 extern CUE AquaRockInsideCues[];
 extern CUE AquaRockInsideWaterOfLifeChestCues[];
@@ -1883,7 +1891,6 @@ Sint32        scInit(void)
             <= AQUA_ROCK_INSIDE_CRYSTAL_POWDER_CHEST_FROM_AQUA_ROCK_INSIDE_RUSTY_SWORD_CHEST
                    - WAY_CRYSTAL_POWDER_CHEST_WEST_TO_EAST)
         {
-            // scVentsStart, defined below, is called with no prototype in scope.
             scVentsStart(AquaRockInsideCrystalPowderChestVents,
                          AquaRockInsideCrystalPowderChestVentPillars,
                          scAquaRockInsideUpdateVents);
@@ -2058,8 +2065,8 @@ Sint32 scPrepareMap(void)
         if (syGameFlagGet(FLAG_AQUA_ROCK_AQUARIUS_STONE_WATER_STONE_DOUSED))
         {
             scAquaRockInsideStartSplashes();
-            scAquaRockInsideAddSplash(16, 4, 16, 2);
-            scAquaRockInsideAddSplash(22, 4, 16, 0);
+            scAquaRockInsideStartStream(16, 4, 16, 2);
+            scAquaRockInsideStartStream(22, 4, 16, 0);
             for (streamStep = 0; streamStep < 6; streamStep++)
                 scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
         }
@@ -2120,7 +2127,7 @@ Sint32 scPrepareMap(void)
                 scAquaRockInsideBlockMetatileUnder(ACTOR_RUSTY_SWORD_CHEST_WATER_PILLAR_A,
                                                    COLLISION_STREAM_BEND + 5);
                 scAquaRockInsideStartSplashes();
-                scAquaRockInsideAddSplash(12, 2, 45, 1);
+                scAquaRockInsideStartStream(12, 2, 45, 1);
                 for (rustySwordStep = 0; rustySwordStep < 8; rustySwordStep++)
                     scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
                 fdScriptSetFlag(FLAG_RUSTY_SWORD_CHEST_MOAI_FILLED);
@@ -2159,7 +2166,7 @@ Sint32 scPrepareMap(void)
             && syGameFlagGet(FLAG_AQUA_ROCK_CRYSTAL_POWDER_WATER_STONE_DOUSED))
         {
             scAquaRockInsideStartSplashes();
-            scAquaRockInsideAddSplash(44, 0, 34, 2);
+            scAquaRockInsideStartStream(44, 0, 34, 2);
             for (crystalPowderStep = 0; crystalPowderStep <= 4; crystalPowderStep++)
                 scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
         }
@@ -2275,7 +2282,7 @@ Sint32 scPrepareMap(void)
                 scAquaRockInsideBlockMetatileUnder(ACTOR_TEAR_STONE_WATER_PILLAR_F,
                                                    COLLISION_STREAM_BEND + 4);
                 scAquaRockInsideStartSplashes();
-                scAquaRockInsideAddSplash(38, 2, 19, 1);
+                scAquaRockInsideStartStream(38, 2, 19, 1);
                 for (tearStoneStep = 0; tearStoneStep < 8; tearStoneStep++)
                     scAquaRockInsideAdvanceStreams(COLLISION_STREAM_BEND, COLLISION_STREAM_GOAL);
                 fdScriptSetFlag(FLAG_TEAR_STONE_MOAI_FILLED);
@@ -2356,7 +2363,7 @@ void scAquaRockInsideDrawPillars(void)
 
     for (i = 0; i < PILLAR_ENTRIES; i++)
     {
-        if (entry->state != 0)
+        if (entry->state != PILLAR_NONE)
         {
             Sint32 *pos = entry->pos;
             Sint32  x;
@@ -2379,7 +2386,7 @@ void scAquaRockInsideDrawPillars(void)
                 z       = entry->z - viewZ - originY;
                 screenY = z - y;
             }
-            if (entry->height != entry->base || entry->state == 2)
+            if (entry->height != entry->base || entry->state == PILLAR_ON_ACTOR)
                 attributes = OBJ_PRIORITY(2);
             else
                 attributes = OBJ_PRIORITY(3);
@@ -2493,7 +2500,7 @@ void scAquaRockInsideAddSpouts(Uint32 first, Sint32 level, Sint32 baseLevel)
                             spout->height = level * toFIXED(8);
                             spout->kind   = kind - first;
                             spout->pos    = 0;
-                            spout->state  = 1;
+                            spout->state  = PILLAR_SPOUT;
                             spout++;
                             state->count++;
                             {
@@ -2528,14 +2535,15 @@ void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height)
         entry->z      = 0;
         entry->base   = height * toFIXED(8);
         entry->height = height * toFIXED(8);
-        entry->state  = 2;
+        entry->state  = PILLAR_ON_ACTOR;
         entry->kind   = kind;
         entry->pos    = &actor->x.fixed;
         state->count++;
     }
 }
 
-// Raises every water pillar to `height`, MAP_SHAPE_MARKED taking it too.
+// Raises every spout to `height`, and the ground of their metatiles (MAP_SHAPE_MARKED) with them;
+// the pillars on actors stay as they are.
 void scAquaRockInsideSetPillarsHeight(Sint32 height)
 {
     PILLAR_STATE *state = &AquaRockInsidePillars;
@@ -2553,7 +2561,7 @@ void scAquaRockInsideSetPillarsHeight(Sint32 height)
     }
 }
 
-// Raises water pillar `index` alone to `height`, its metatile taking MAP_SHAPE_RAISED_ALONE at that
+// Raises spout `index` alone to `height`, its metatile taking MAP_SHAPE_RAISED_ALONE at that
 // height.
 void scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height)
 {
@@ -2579,25 +2587,26 @@ void scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height)
     }
 }
 
-// Draws thirty-two sprites that each shake by a random few pixels a tick.
+// Each tick, draws the splashes the streams have left, each shaken a few random pixels and showing
+// one of its three pictures at random.
 void scAquaRockInsideDrawSplashes(void)
 {
-    MAP_STATE  *map      = RamHeapSlots->mapGrid;
-    BEAM_STATE *splashes = &AquaRockInsideSplashes;
-    Sint32      viewX    = syMapStateView(map)[0];
-    Sint32      viewZ;
-    Sint32      originY;
-    SPLASH     *splash;
-    Sint32      i;
-    Uint32      tile;
-    Sint32      priority  = OBJ_PRIORITY(2);
+    MAP_STATE    *map      = RamHeapSlots->mapGrid;
+    STREAM_STATE *splashes = &AquaRockInsideStreams;
+    Sint32        viewX    = syMapStateView(map)[0];
+    Sint32        viewZ;
+    Sint32        originY;
+    SPLASH       *splash;
+    Sint32        i;
+    Uint32        tile;
+    Sint32        priority  = OBJ_PRIORITY(2);
 
-    viewX                &= FIELD_PIXEL_MASK;
-    viewZ                 = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
-    originY               = map->origin[1];
-    tile                  = VramCacheEntries[splashes->vramEntry].offset >> 5;
-    splash                = splashes->splashes;
-    i                     = SPLASH_ENTRIES - 1;
+    viewX                  &= FIELD_PIXEL_MASK;
+    viewZ                   = syMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    originY                 = map->origin[1];
+    tile                    = VramCacheEntries[splashes->vramEntry].offset >> 5;
+    splash                  = splashes->splashes;
+    i                       = SPLASH_ENTRIES - 1;
 
     do
     {
@@ -2640,29 +2649,29 @@ void scAquaRockInsideStartSplashes(void)
     void  *buf;
     Sint32 priority;
 
-    syWordsClearEntry(&AquaRockInsideSplashes, sizeof(BEAM_STATE));
+    syWordsClearEntry(&AquaRockInsideStreams, sizeof(STREAM_STATE));
     buf = syHeapCallAlternatePool(syHeapAllocate, 1024);
     syDecompressTaggedLZ(AquaRockInsideSplashTiles, buf);
-    AquaRockInsideSplashes.vramEntry = syVRAMCacheFindFreeEntry();
-    mnVRAMLoad(AquaRockInsideSplashes.vramEntry, 1024, buf);
+    AquaRockInsideStreams.vramEntry = syVRAMCacheFindFreeEntry();
+    mnVRAMLoad(AquaRockInsideStreams.vramEntry, 1024, buf);
     syHeapRelease(buf);
     priority = EVENT_PASS_TICK - 100;
     syFieldSetTickEvent(scAquaRockInsideDrawSplashes, priority);
     fdScriptPlaySound(SE_SHIMMER);
 }
 
-// Starts a stream from metatile (x, z), at height y, running in direction `kind`; the second call
-// starts the second stream.
-Sint32 scAquaRockInsideAddSplash(Sint32 x, Sint32 y, Sint32 z, Sint32 kind)
+// Starts a stream from metatile (x, z), at height y, running in `direction`, quarter turns from
+// east; a second call starts the second stream.
+Sint32 scAquaRockInsideStartStream(Sint32 x, Sint32 y, Sint32 z, Sint32 direction)
 {
-    BEAM_STATE *state = &AquaRockInsideSplashes;
-    BEAM_ENTRY *entry = state->entries;
+    STREAM_STATE *state = &AquaRockInsideStreams;
+    STREAM_HEAD  *entry = state->entries;
 
     if (entry->x != 0)
         entry++;
     SET_POSITION(
         entry, FIELD_METATILE_CENTER(x), FIELD_METATILE_ORIGIN(y), FIELD_METATILE_CENTER(z));
-    entry->direction = kind;
+    entry->direction = direction;
 }
 
 extern Sint8 AquaRockInsideStreamTurns[];
@@ -2673,15 +2682,15 @@ extern Sint8 AquaRockInsideStreamTurns[];
 // new count and opens the metatiles under those left.
 Sint32       scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
 {
-    Sint32      reached = 0;
-    MAP_STATE  *map     = RamHeapSlots->mapGrid;
-    BEAM_STATE *state   = &AquaRockInsideSplashes;
-    Sint32      count   = state->count;
-    Sint32      turn;
-    Bool        again = FALSE;
-    Sint32      i;
-    BEAM_ENTRY *stream = state->entries;
-    SPLASH     *splash;
+    Sint32        reached = 0;
+    MAP_STATE    *map     = RamHeapSlots->mapGrid;
+    STREAM_STATE *state   = &AquaRockInsideStreams;
+    Sint32        count   = state->count;
+    Sint32        turn;
+    Bool          again = FALSE;
+    Sint32        i;
+    STREAM_HEAD  *stream = state->entries;
+    SPLASH       *splash;
 
     for (i = 0; i < 2; i++)
     {
@@ -2799,7 +2808,7 @@ void scVentPuff(Sint32 *pos, Sint32 base)
 
 #include "shared/vent_is_blowing.h"
 
-// Starts or stops vent index's gust.
+// Starts or stops the gust of vent `index`.
 Sint32 scVentSetBlowing(Sint32 index, Sint32 blowing)
 {
     VENT_WORK *state;
@@ -2826,7 +2835,7 @@ Sint32 scVentGetCounter(void)
 // Where each of the great pool's pictures lies in the map, x then z.
 Uint8 AquaRockInsideSpringLevelMetatiles[SPRING_LEVELS * 2] = {67, 66, 75, 66, 83, 66, 91, 66, 99, 66, 107, 66, 115, 66, 67, 81, 75, 81, 83, 81, 91, 81, 99, 81, 107, 81, 115, 81, 67, 96, 75, 96};
 
-// A spark's script.
+// An orbiting spark's script: it shows for 6 ticks, then is released.
 Uint32 OrbitSparkScript[] = {
     SC_WAIT(6),
     SC_RELEASE,
@@ -2859,7 +2868,8 @@ Uint32 AquaRockInsideSplashScript[] = {
     SC_RELEASE,
 };
 
-// The Crystal Powder chest's room's vents: x, z and the speed of each gust, ended by 0; and the pillar their puffs land on.
+// The Crystal Powder chest's room's vents: x, z and the speed of each gust, ended by 0; and the
+// pillar their puffs land on.
 Uint16 AquaRockInsideCrystalPowderChestVents[] = {
     280, 344, 2, 312, 344, 2, 0,
 };
@@ -3100,8 +3110,9 @@ LATE_DATA ACTOR_PLACE AquaRockInsideParchTabletPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 232, 0, 328, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 296, 0, 328, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    {SPRITE_SLATE, CONDITION_ALWAYS, 1, 100, 0, 0, FACING_SOUTH, 2, 2},
-    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, 7, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    // The tablet, at the map's scene point 100.
+    {SPRITE_SLATE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 100, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -3293,17 +3304,18 @@ LATE_DATA CUE AquaRockInsideParchTabletCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, AQUA_ROCK_INSIDE_PARCH_TABLET_TO_AQUA_ROCK_INSIDE_AQUARIUS_STONE},
     {EXAMINE_CUE_FACING(FACING_NORTH), CUE_PARCH_TABLET, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideReadParchTablet)},
     {EXAMINE_CUE_FACING(FACING_SOUTH), CUE_PARCH_TABLET, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideWalkToParchTablet)},
-    {EXAMINE_CUE_FACING(FACING_WEST), CUE_PARCH_TABLET, CONDITION_ALWAYS, SCRIPT_REF(AquaRockInsideReadTabletFacingWest)},
-    {EXAMINE_CUE_FACING(FACING_EAST), CUE_PARCH_TABLET, CONDITION_ALWAYS, SCRIPT_REF(AquaRockInsideReadTabletFacingEast)},
+    {EXAMINE_CUE_FACING(FACING_WEST), CUE_PARCH_TABLET, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideReadTabletFacingWest)},
+    {EXAMINE_CUE_FACING(FACING_EAST), CUE_PARCH_TABLET, CONDITION_ALWAYS, SCRIPT_REF(scAquaRockInsideReadTabletFacingEast)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_PARCH, PSYNERGY_PHASE_ACTS), CUE_PARCH_TABLET_POOL, IF_FLAG_SET(FLAG_PARCH_TABLET_POOL_LEFT), SCRIPT_REF(scAquaRockInsideParchLastPool)},
     {CUE_TABLE_END},
 };
 
-// How a stream turns on each bend's metatile, by its direction and the metatile's kind; 8 stops it.
+// How a stream turns on each bend's metatile, in quarter turns, by its direction and the
+// metatile's kind; STREAM_STOP stops it.
 LATE_DATA Sint8 AquaRockInsideStreamTurns[] = {
-    8, 8, 0, 8, -1, 8, 1, 8,
-    8, 0, 8, -1, 1, 8, 8, 8,
-    8, 8, 0, 1, 8, -1, 8, 8,
-    8, 0, 8, 8, 8, 1, -1, 8,
+    STREAM_STOP, STREAM_STOP, 0, STREAM_STOP, -1, STREAM_STOP, 1, STREAM_STOP,
+    STREAM_STOP, 0, STREAM_STOP, -1, 1, STREAM_STOP, STREAM_STOP, STREAM_STOP,
+    STREAM_STOP, STREAM_STOP, 0, 1, STREAM_STOP, -1, STREAM_STOP, STREAM_STOP,
+    STREAM_STOP, 0, STREAM_STOP, STREAM_STOP, STREAM_STOP, 1, -1, STREAM_STOP,
 };
 // clang-format on

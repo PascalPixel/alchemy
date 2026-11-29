@@ -648,6 +648,9 @@ void mnCursorSlide(Sint32 x, Sint32 y)
         return;
     }
     cursor = menu->sideIcon[0];
+    // Work 64 pixels right of and below the true positions; the slide takes it off again at each
+    // step (56, with the window border). oam.x and oam.y are unsigned, so the border tests below
+    // always pass.
     {
         Sint32 biasedX = cursor->sprite.oam.x + 64;
         Sint32 biasedY = cursor->sprite.oam.y + 64;
@@ -658,7 +661,7 @@ void mnCursorSlide(Sint32 x, Sint32 y)
     x += 64;
     y += 64;
     // Take the 8-pixel window border off the start, which is in screen pixels, so that it compares
-    // with the target inside the window.
+    // with the target inside the window: mnCursorCreate opens the window at the screen's corner.
     if (cursor->x - 8 > 0)
         cursor->x -= 8;
     fineY = cursor->y;
@@ -675,7 +678,6 @@ void mnCursorSlide(Sint32 x, Sint32 y)
     fineY  = startY;
     do
     {
-        // 64 - 8 = 56: the bias less the window border.
         fineX                += stepX;
         cursor->sprite.oam.x = cursor->x  = (fineX >> 4) + ((menu->auxiliaryWindow)->x << 3) - 56;
         fineY                            += stepY;

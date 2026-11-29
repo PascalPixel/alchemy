@@ -1,50 +1,44 @@
 // Five of the side rooms of Crossbone Isle Cave, the cave beneath Crossbone Isle.
 //
 // Each opens off one of the nine floors the cave descends through (crossbone_isle.c) through two
-// doors, east and west. The floor's east door leads in at the room's `_EAST` entrance
+// doors, east and west. The floor's east door leads in at the room's _EAST entrance
 // (CROSSBONE_ISLE_STEPPING_STONES_FROM_CROSSBONE_ISLE_FIRST_FLOOR_EAST in the first) and its west
-// door at the `_WEST` one. The exits of the same names lead back out.
+// door at the _WEST one. The exits of the same names lead back out.
 //
 // Each is a puzzle with four chests, and all five take the area name Crossbone Isle Cave. In the
 // order the party meets them:
 //
-// - SceneIdCrossboneIsleSteppingStones, off the first floor: raised squares
-//   over a pit, with four stone pillars on them. Walking into a pillar
-// jumps Isaac across it where there is a square to land on, and otherwise pushes it
-// (scCrossboneIsleSteppingStonesJumpOrPushPillar), so the pillars are
-//       moved until a line of squares leads to each chest and to the far door.
+// - SceneIdCrossboneIsleSteppingStones, off the first floor: raised squares over a pit, with four
+//   stone pillars on them. Walking into a pillar jumps Isaac across it where there is a square to
+//   land on, and otherwise pushes it (scCrossboneIsleSteppingStonesJumpOrPushPillar), so the
+//   pillars are moved until a line of squares leads to each chest and to the far door.
 //
-// - SceneIdCrossboneIsleIcePillars, off the second floor: columns lying
-//   north to south and east to west, pushed by walking into them until the
-//   way to the Mystery Blade's chest is clear.
+// - SceneIdCrossboneIsleIcePillars, off the second floor: columns lying north to south and east to
+//   west, pushed by walking into them until the way to the Mystery Blade's chest is clear.
 //
-// - SceneIdCrossboneIsleFloodgate, off the fifth floor: a cave with a stream
-//   and a floodgate across it, and logs to roll.
+// - SceneIdCrossboneIsleFloodgate, off the fifth floor: a cave with a stream and a floodgate across
+//   it, and logs to roll.
 //
-//   Searching the switch beside the floodgate
-//   (scCrossboneIsleSteppingStonesFlipWaterSwitch) closes it, so the water
-//   backs up and the logs float higher, or opens it to drain them back
-// down. The water level lasts only while the party stays
-//       (FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED, kept through a battle).
+//   Searching the switch beside the floodgate (scCrossboneIsleSteppingStonesFlipWaterSwitch) closes
+//   it, so the water backs up and the logs float higher, or opens it to drain them back down. The
+//   water level lasts only while the party stays (FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED, kept
+//   through a battle).
 //
-// - SceneIdCrossboneIsleStackedPillars, off the seventh floor, a cave of
-//   cliffs, ladders and brown pits. Its square pillars are shifted with
-// Move and lifted onto ledges with Carry, and one can stand on another; each
-//       settles after every push (scCrossboneIsleSteppingStonesMovePillar).
-// Pushed off a cliff, a pillar drops out of play.
+// - SceneIdCrossboneIsleStackedPillars, off the seventh floor, a cave of cliffs, ladders and brown
+//   pits. Its square pillars are shifted with Move and lifted onto ledges with Carry, and one can
+//   stand on another; each settles after every push (scCrossboneIsleSteppingStonesMovePillar).
+//   Pushed off a cliff, a pillar drops out of play.
 //
-// - SceneIdCrossboneIsleDragonStatue, off the eighth floor, below a stone
-//   dragon: two logs, a small boulder and three puddles that Frost freezes
-//   into pillars of ice.
+// - SceneIdCrossboneIsleDragonStatue, off the eighth floor, below a stone dragon: two logs, a small
+//   boulder and three puddles that Frost freezes into pillars of ice.
 //
-//   The puddles are by the west ladder, by the east ladder, and in front of
-//   the dragon under a white platform. Frost on that one lifts the platform
-//   on a pillar of ice, and the dragon breathes fire on the puddle by the
-//   east ladder, melting its ice. It freezes only if Isaac was not standing
-//   in it.
+//   The puddles are by the west ladder, by the east ladder, and in front of the dragon under a
+//   white platform. Frost on that one lifts the platform on a pillar of ice, and the dragon
+//   breathes fire on the puddle by the east ladder, melting its ice. It freezes only if Isaac was
+//   not standing in it.
 //
-//   Move pushes the small boulder below the logs east until it settles into
-//   the floor two steps along, for good.
+//   Move pushes the small boulder below the logs east until it settles into the floor two steps
+//   along, for good.
 //
 // The other three side rooms are in crossbone_isle_keys.c, and the ninth floor's in
 // crossbone_isle.c.
@@ -201,6 +195,8 @@ enum
 {
     FLOODGATE_LAYER_1_COLUMN = 32,
     FLOODGATE_LAYER_2_COLUMN = 64,
+    // Where each kept water level's copy of layer 2 starts, beside its copy of layer 1 at column 0.
+    KEPT_LAYER_2_COLUMN      = 32,
     RAISED_WATER_ROW         = 32,
     DRAINED_WATER_ROW        = 64,
     STREAM_COLUMN            = 10,
@@ -396,11 +392,13 @@ static Bool scCrossboneIsleSteppingStonesFloatLog(Sint32 actorId)
 
     if (width > depth)
     {
-        fdMapGridCopyMetatilesTo(70, 40, probe.pos.x + 32, probe.pos.z + 2, width, depth);
+        fdMapGridCopyMetatilesTo(
+            70, 40, probe.pos.x + FLOODGATE_LAYER_1_COLUMN, probe.pos.z + 2, width, depth);
     }
     else
     {
-        fdMapGridCopyMetatilesTo(68, 40, probe.pos.x + 32, probe.pos.z + 2, width, depth);
+        fdMapGridCopyMetatilesTo(
+            68, 40, probe.pos.x + FLOODGATE_LAYER_1_COLUMN, probe.pos.z + 2, width, depth);
     }
 
     return TRUE;
@@ -879,7 +877,7 @@ static void scCrossboneIsleSteppingStonesAnimateWaterLevel(void)
             STREAM_COLUMN, STREAM_ROW, 16, 5, waterRaised, STREAM_COLUMN, WATER_PANEL_ROW);
         scMapGridDrawMetatilePanel(
             STREAM_COLUMN, RAISED_WATER_ROW + STREAM_ROW, 16, 5, 1, STREAM_COLUMN, WATER_PANEL_ROW);
-        scMapGridDrawMetatilePanel(32 + STREAM_COLUMN,
+        scMapGridDrawMetatilePanel(KEPT_LAYER_2_COLUMN + STREAM_COLUMN,
                                    RAISED_WATER_ROW + STREAM_ROW,
                                    16,
                                    5,
@@ -898,7 +896,7 @@ static void scCrossboneIsleSteppingStonesAnimateWaterLevel(void)
                                    1,
                                    STREAM_COLUMN,
                                    WATER_PANEL_ROW);
-        scMapGridDrawMetatilePanel(32 + STREAM_COLUMN,
+        scMapGridDrawMetatilePanel(KEPT_LAYER_2_COLUMN + STREAM_COLUMN,
                                    DRAINED_WATER_ROW + STREAM_ROW,
                                    16,
                                    5,
@@ -920,12 +918,14 @@ static void scCrossboneIsleSteppingStonesAnimateWaterLevel(void)
     if (gmFlagGet(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED) == 0)
     {
         fdMapGridCopyMetatilesTo(0, RAISED_WATER_ROW, FLOODGATE_LAYER_1_COLUMN, 0, 32, 32);
-        fdMapGridCopyMetatilesTo(32, RAISED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
+        fdMapGridCopyMetatilesTo(
+            KEPT_LAYER_2_COLUMN, RAISED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
     }
     else
     {
         fdMapGridCopyMetatilesTo(0, DRAINED_WATER_ROW, FLOODGATE_LAYER_1_COLUMN, 0, 32, 32);
-        fdMapGridCopyMetatilesTo(32, DRAINED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
+        fdMapGridCopyMetatilesTo(
+            KEPT_LAYER_2_COLUMN, DRAINED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
     }
     sySynch(1);
     syIntFunction(IRQ_HBLANK, 0, 0);
@@ -1327,22 +1327,20 @@ static void scCrossboneIsleSteppingStonesPushOrClimbDown(void)
     }
 }
 
-// Nothing visible happens when Isaac walks onto the lowest floor of the seventh floor's side room,
-// among the brown pits, for example metatile (54, 15) in its north east. The game starts the ground
-// mask on him and sets his `sceneCount`. From then on, walking on the brown floor along the raised
-// pink ground south of it, he shows only from the waist up: the ground mask covers the rest in the
-// colour of the raised ground, as if he stood behind it.
-static void scCrossboneIsleSteppingStonesStartRising(void)
+// Isaac steps onto the lowest floor of the seventh floor's side room, among the brown pits, as at
+// metatile (54, 15) in its north-east. Nothing shows at once, but from then on, walking on the
+// brown floor along the raised pink ground south of it, he shows only from the waist up: the ground
+// mask covers the rest in the colour of the raised ground, as if he stood behind it.
+static void scCrossboneIsleSteppingStonesEnterLowestFloor(void)
 {
     ACTOR *leader              = fdActorGet(ACTOR_PARTY_LEADER);
     GroundMaskStateWork->actor = leader;
     leader->sceneCount         = 1;
 }
 
-// Nothing visible happens when Isaac leaves the lowest floor of the seventh floor's side room at
-// metatile (33, 27), below the west ladders, or metatile (54, 14) in the north east. The ground
-// mask lets him go and his `sceneCount` is cleared.
-static void scCrossboneIsleSteppingStonesStopRising(void)
+// Isaac leaves the lowest floor of the seventh floor's side room, at metatile (33, 27) below the
+// west ladders or (54, 14) in the north-east, and the ground mask lets him go.
+static void scCrossboneIsleSteppingStonesLeaveLowestFloor(void)
 {
     ACTOR *leader              = fdActorGet(ACTOR_PARTY_LEADER);
 
@@ -1696,7 +1694,8 @@ static void scCrossboneIsleSteppingStonesRestoreFrozenPuddle(Sint32 actorId)
     }
 }
 
-// Uses layer 2 and installs the moving pillar's priority update function.
+// Puts one of the seventh floor's side room's pillars on layer 2, drawn in front of or behind Isaac
+// by scCrossboneIsleSteppingStonesUpdateActorPriority.
 static void scCrossboneIsleSteppingStonesInitPillarPriority(Sint32 id)
 {
     ACTOR *actor       = fdActorGet(id);
@@ -1706,22 +1705,23 @@ static void scCrossboneIsleSteppingStonesInitPillarPriority(Sint32 id)
     actor->update      = (void (*)(ACTOR *))scCrossboneIsleSteppingStonesUpdateActorPriority;
 }
 
-// Matches the leader's draw priority to a nearby pillar in front.
+// Each tick in the seventh floor's side room, Isaac standing just behind a pillar, at its height,
+// is drawn on its layers.
 static void scCrossboneIsleSteppingStonesUpdateLeaderPriority(void)
 {
-    ACTOR *hero = fdActorGet(ACTOR_PARTY_LEADER);
-    Uint32 selector;
+    ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
+    Uint32 id;
     ACTOR *actor;
 
-    for (selector = ACTOR_FIRST_PILLAR; selector <= ACTOR_FIRST_PILLAR + 3; selector++)
+    for (id = ACTOR_FIRST_PILLAR; id <= ACTOR_FIRST_PILLAR + 3; id++)
     {
-        actor = fdActorGet(selector);
-        if (hero->y.fixed / toFIXED(1) == actor->y.fixed / toFIXED(1)
-            && hero->z.fixed <= actor->z.fixed - toFIXED(8)
-            && hero->z.fixed > actor->z.fixed - toFIXED(24))
+        actor = fdActorGet(id);
+        if (leader->y.fixed / toFIXED(1) == actor->y.fixed / toFIXED(1)
+            && leader->z.fixed <= actor->z.fixed - toFIXED(8)
+            && leader->z.fixed > actor->z.fixed - toFIXED(24))
         {
-            if (hero->x.fixed - toFIXED(16) <= actor->x.fixed
-                && actor->x.fixed < hero->x.fixed + toFIXED(16))
+            if (leader->x.fixed - toFIXED(16) <= actor->x.fixed
+                && actor->x.fixed < leader->x.fixed + toFIXED(16))
             {
                 fdActorSetSpritePriority(ACTOR_PARTY_LEADER, actor->sprite->image.priority);
                 return;
@@ -1756,7 +1756,8 @@ Sint32 scInit(void)
     }
     else if (MainRoutineStateWork.next == SCENE_CROSSBONE_ISLE_FLOODGATE)
     {
-        fdMapGridCopyMetatiles(32, 0, 64, 32, 0, 64);
+        // The drained water is the room as the map lays it: keep a copy of its two layers below it.
+        fdMapGridCopyMetatiles(FLOODGATE_LAYER_1_COLUMN, 0, 64, 32, 0, DRAINED_WATER_ROW);
         scPushedActorBlockFootprint(ACTOR_FIRST_LOG);
         scPushedActorBlockFootprint(ACTOR_FIRST_LOG + 1);
         scPushedActorBlockFootprint(ACTOR_FIRST_LOG + 2);
@@ -1768,9 +1769,11 @@ Sint32 scInit(void)
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0
             && gmFlagGet(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED) != 0)
         {
+            // Back from a battle with the water raised: the switch stays thrown and the logs float.
             fdMapGridCopyMetatilesTo(79, 34, 84, 24, 1, 2);
             fdMapGridCopyMetatilesTo(0, RAISED_WATER_ROW, FLOODGATE_LAYER_1_COLUMN, 0, 32, 32);
-            fdMapGridCopyMetatilesTo(32, RAISED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
+            fdMapGridCopyMetatilesTo(
+                KEPT_LAYER_2_COLUMN, RAISED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
             scCrossboneIsleSteppingStonesFloatLogs();
             fdMapGridCopyMetatileAttributes(24, 3, 1, 1, 24, 8);
         }
@@ -1785,7 +1788,7 @@ Sint32 scInit(void)
         fdEffectStartGroundMask(0);
         if (fdActorGet(ACTOR_PARTY_LEADER)->sceneCount == 0)
         {
-            scCrossboneIsleSteppingStonesStopRising();
+            scCrossboneIsleSteppingStonesLeaveLowestFloor();
         }
         scCrossboneIsleSteppingStonesInitPillarPriority(ACTOR_FIRST_PILLAR);
         scCrossboneIsleSteppingStonesInitPillarPriority(ACTOR_FIRST_PILLAR + 1);
@@ -2084,8 +2087,8 @@ CUE CrossboneIsleStackedPillarsCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_STACKED_PILLARS_LADDER, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesClimbUp) },
     { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_STACKED_PILLARS_LADDER, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesPushOrClimbDown) },
     { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_STACKED_PILLARS_LADDER, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesJumpOrPushStackedPillar) },
-    { CUE_STEP, METATILE_BEHAVIOR_STACKED_PILLARS_LOWEST_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesStartRising) },
-    { CUE_STEP, METATILE_BEHAVIOR_STACKED_PILLARS_LEAVE_LOWEST_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesStopRising) },
+    { CUE_STEP, METATILE_BEHAVIOR_STACKED_PILLARS_LOWEST_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesEnterLowestFloor) },
+    { CUE_STEP, METATILE_BEHAVIOR_STACKED_PILLARS_LEAVE_LOWEST_FLOOR, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleSteppingStonesLeaveLowestFloor) },
     { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STACKED_PILLARS_777_COINS, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_777_COINS, FIND_COINS(777) },
     { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_STACKED_PILLARS_LUCKY_MEDAL, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
     { EXAMINE_CHEST_FACING(FACING_EAST), TREASURE_SPOT_STACKED_PILLARS_PSY_CRYSTAL, FLAG_CROSSBONE_ISLE_STACKED_PILLARS_PSY_CRYSTAL, FIND_ITEM(ITEM_PSY_CRYSTAL) },

@@ -30,8 +30,7 @@
 #define TEXT_APPEND(entries, position, code)                                                       \
     ((entries)[position] = (code), (position) = ((position) + 1) & TEXT_BUFFER_MASK)
 
-// Edition-specific text and window layout values. The possessives an item's name can take: two in
-// Spanish, four in the other languages.
+// The possessives an item's name can take: two in Spanish, four in the other languages.
 #define ITEM_POSSESSIVE_TEXT_COUNT SPANISH_OR(2, 4)
 
 // What a message's em dash (MESSAGE_EM_DASH) draws before its hyphen. In English it is the font's

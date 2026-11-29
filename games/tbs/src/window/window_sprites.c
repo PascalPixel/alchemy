@@ -218,8 +218,8 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
 
 #else
 
-// The tiles a voiced mark takes in place of its own over the tick's top edge and over a divider; a
-// semi-voiced mark takes the next.
+// The tiles a voiced mark takes in place of its own over a window's top border and over a divider;
+// a semi-voiced mark takes the next.
 #    define VOICED_MARK_OVER_BORDER_TILE  30
 #    define VOICED_MARK_OVER_DIVIDER_TILE 14
 
@@ -279,8 +279,8 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
     {
         if (tile - TEXT_MARK_VOICED <= 1)
         {
-            // A kana mark goes in the tile above the character before it. Over the tick's top edge
-            // or a divider it takes another tile. XXX (no evidence): whether a voiced kana ever
+            // A kana mark goes in the tile above the character before it. Over the top border or a
+            // divider it takes another tile. XXX (no evidence): whether a voiced kana ever
             // lands on a window's top edge or a divider, where it takes
             // VOICED_MARK_OVER_BORDER_TILE (parts of the Japanese HP and PP labels) or
             // VOICED_MARK_OVER_DIVIDER_TILE (the dividers); no scene staged so far opens such a
@@ -317,7 +317,7 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
 // Writes value into a window's tilemap at tile (x, y) of its interior, with the palette mode names
 // (TILEMAP_ENTRY_), or as it is for TILEMAP_ENTRY_PLAIN; TILEMAP_ENTRY_NONE writes nothing. y -1 is
 // the border's top row, where the menus put their page numbers and arrows (menu/menu_shared.c); a
-// place beyond the bottom or right tick, or outside the tilemap, is ignored.
+// place beyond the bottom or right border, or outside the tilemap, is ignored.
 void mnWindowSetTilemapEntry(WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode)
 {
     WIN_STATE *state = WINDOW_STATE;

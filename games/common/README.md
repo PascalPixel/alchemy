@@ -1,13 +1,13 @@
 # Shared Code (`games/common/`)
 
-Only Nintendo's GBA development kit libraries live in this folder, shared
-cleanly between both Golden Sun cartridges.
+This folder holds reconstructed flash and MusicPlayer2000 (`m4a`) routines
+matching the libraries linked into both Golden Sun cartridges.
 
-Inside [`sdk/`](sdk/README.md) sit the two libraries Nintendo supplied to GBA
-studios: the flash save library and the MusicPlayer2000 (`m4a`) sound driver.
-All of Camelot's own code stays inside each game's directory (`games/tbs/` or
-`games/tla/`), even when a file happens to be byte-for-byte identical between
-the two games.
+Inside [`sdk/`](sdk/README.md) sit the two reconstructed support modules shared
+across both builds: the flash save routines (`flash/`) and the MusicPlayer2000
+(`m4a`) sound driver (`sound/`). All of Camelot's own code stays inside each
+game's directory (`games/tbs/` or `games/tla/`), even when a file happens to be
+byte-for-byte identical between the two games.
 
 Each edition compiles `games/common/` into its own object files under
 `out/<edition>/obj/games/common/`, and each game's linker script places them at

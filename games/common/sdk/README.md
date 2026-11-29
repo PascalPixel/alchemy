@@ -1,12 +1,12 @@
-# GBA SDK Libraries (`games/common/sdk/`)
+# Reconstructed Flash & Audio Libraries (`games/common/sdk/`)
 
-Both Golden Sun cartridges link the same two Nintendo GBA SDK libraries for
-saving to flash memory and driving audio hardware.
+This directory contains reconstructed flash and MusicPlayer2000 (`m4a`) routines
+matching the libraries linked into both Golden Sun cartridges.
 
-This directory holds the single shared source copy compiled by both games: the
-flash library (`flash/`) for chip identification, sector erases, timing waits,
-and byte programming on the 64 KB save chip, and the MusicPlayer2000 (`sound/`,
-known as `m4a` in GBA decompilations) audio driver.
+Both games compile these shared C and assembly reconstructions for chip
+identification, sector erases, timing waits, and byte programming on the 64 KB
+flash save chip (`flash/`), and for the MusicPlayer2000 (`sound/`, known as
+`m4a` in GBA decompilations) audio driver.
 
 Camelot's own higher-level wrappers stay inside each game's tree. Save sector
 management lives in `system_bup.c`, audio volume ramps live in `sound/`, and

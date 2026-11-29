@@ -66,8 +66,7 @@ Code or data present on the retail cartridge that nothing in normal gameplay
 ever reaches, such as an unreachable second version of Garet joining Isaac on
 the stormy night. Comments opening with `Unused:` explain why, and `UNUSED`
 marks unreferenced functions. Code reachable through [debug menus](#debug-menus)
-is not counted as unused. [Unused](https://alchemy.pascalpixel.com/tbs/unused)
-collects every example.
+is not counted as unused.
 
 ### Module, stub, and parts
 

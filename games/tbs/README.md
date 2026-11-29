@@ -29,8 +29,8 @@ up:
    scrolls maps, and types dialogue one frame at a time.
 
 Start with **[Engine & Runtime](../../docs/tbs/engine.md)** to see both ideas in
-action, or jump straight to **[Debugging & Modding](../../docs/tbs/modding.md)**
-if you want to edit the game right away.
+action, or open **[Debug Mode](../../docs/tbs/debug.md)** to explore Camelot's
+built-in developer toolkit and source layout.
 
 ## Guide by division
 
@@ -52,9 +52,9 @@ if you want to edit the game right away.
 6. **[Graphics & Sound](../../docs/tbs/assets.md):** GBA indexed palettes,
    5-direction sprites, palette-swapped monsters, shared tilesets, area music
    rules, jingle ducking, and the custom audio mixer.
-7. **[Debugging & Modding](../../docs/tbs/modding.md):** Step-by-step recipes
-   for editing items, dialogue, sprites, maps, scenes, and music, plus Camelot's
-   hidden debug menus and test rooms.
+7. **[Debug Mode](../../docs/tbs/debug.md):** Camelot's built-in retail debug
+   menus, shortcuts, and test rooms, plus a reference map of where each data
+   type lives in the source tree.
 
 ## Looking something up
 
@@ -63,8 +63,6 @@ if you want to edit the game right away.
   conventions.
 - **[Places](https://alchemy.pascalpixel.com/tbs/places):** Every town, room,
   and dungeon in story order with rendered maps and recorded events.
-- **[Unused](https://alchemy.pascalpixel.com/tbs/unused):** Every unused
-  function, table row, and room left on the retail cartridge.
 - **[Glossary](../../docs/tbs/glossary.md):** Plain definitions of Golden Sun,
   SGL, studio, and GBA terms.
 

@@ -39,9 +39,9 @@ and its localized name catalog:
 },
 ```
 
-Rebalancing an item, ability, enemy, class, or Djinni only takes editing its row
-in `games/tbs/src/game/*_table.c`
-([Debugging & Modding](modding.md#3-edit-an-item-enemy-ability-or-shop)).
+Every item, ability, enemy, class, and Djinni definition lives in its
+corresponding `games/tbs/src/game/*_table.c` file
+([Debug Mode](debug.md#2-where-each-data-type-lives)).
 
 ## Unified `UNIT` records and from-scratch stat recalculation
 

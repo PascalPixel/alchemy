@@ -12,15 +12,15 @@ viewer ever turns it on.
 Once enabled, button combos open live debugging tools right on top of the field
 or let you jump straight into test rooms packed with Djinn, items, and UI
 triggers. Below are all the `DebugMode` shortcuts and the three debug overlays.
-For step-by-step instructions on enabling it and editing the game, see
-[Debugging & Modding](../../../../docs/tbs/modding.md).
+For an overview of how `DebugMode` is gated and where each data type lives in
+the source tree, see [Debug Mode](../../../../docs/tbs/debug.md).
 
 ## `DebugMode` shortcuts and flags
 
 ![The TBS debug scene selector opened in Vale, stepping through SPWV00, PLOGV00, WORLD, UTIL, TITLE, MENU, and GET_ITEM](https://alchemy.pascalpixel.com/guides/debug/map-select.gif)
 
-Set `DebugMode = 1` inside `syInit()` in `system/system_start_up.c` (or in an
-emulator's RAM watch) to enable every hook below:
+When `DebugMode` is non-zero in memory (initialized to `0` inside `syInit()` in
+`system/system_start_up.c`), the retail engine enables every hook below:
 
 | Input or Flag                              | Where     | Effect                                                                                                                                                                              |
 | ------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

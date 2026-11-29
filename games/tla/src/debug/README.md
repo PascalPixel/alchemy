@@ -11,9 +11,9 @@ behind one global byte, `DebugMode`. Inside `system/system_start_up.c`,
 on.
 
 The two tables below map every `DebugMode` button shortcut across the engine and
-walk through the five debug overlays stored here. For step-by-step instructions
-on enabling debug mode and editing the game, see
-[Debugging & Modding](../../../../docs/tla/modding.md).
+walk through the five debug overlays stored here. For an overview of how
+`DebugMode` is gated and where each data type lives in the source tree, see
+[Debug Mode](../../../../docs/tla/debug.md).
 
 ## `DebugMode` shortcuts and tools
 

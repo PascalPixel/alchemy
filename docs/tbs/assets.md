@@ -82,9 +82,9 @@ how it plays:
 | `80–99` | **Jingle** (`MUS_*`)      | Plays once while ducking BGM to silence, then fades BGM back in                                          |
 | `100+`  | **Sound effect** (`SE_*`) | Plays over music and jingles                                                                             |
 
-Under `sySoundPlay` sits Nintendo's GBA SDK driver, **MusicPlayer2000 (`m4a`)**,
-which exposes **8 music players**: 1 for BGM, 1 for jingles, and 6 for sound
-effects. Each row of `SongTable` pins a sound to a specific player, which is why
+Under `sySoundPlay` sit reconstructed **MusicPlayer2000 (`m4a`)** routines
+matching the driver linked into the cartridge, exposing **8 music players**: 1
+for BGM, 1 for jingles, and 6 for sound effects. Each row of `SongTable` pins a sound to a specific player, which is why
 dialogue voice blips cleanly cut off the previous blip rather than overlapping.
 Sequences (`songs/*.mid`) play over pitched 8-bit PCM samples
 (`direct_sound_samples/*.pcm8.wav`) and the four legacy Game Boy tone channels.
@@ -114,4 +114,4 @@ Camelot's custom **352-sample/frame** IWRAM mixer renders the stream from
   `ags-graphics` build details.
 - **[Audio engine & assets (`games/tbs/src/sound/`)](../../games/tbs/src/sound/README.md):**
   `sound.c`, `sounds.h`, `music_rules.s`, `battle_music.c`, the 352-sample/frame
-  IWRAM mixer, shared m4a SDK, and MIDI and WAV sources.
+  IWRAM mixer, shared reconstructed m4a routines, and MIDI and WAV sources.

@@ -67,8 +67,8 @@ runs in 16-bit Thumb mode.
   hand-written assembly routine, and inline macro in `include/system/asm.h`.
   Doing so trades one saved register for smaller, faster Thumb prologues
   (`syDMAXCopy` takes its 4 arguments in `r0–r3` and clobbers no callee-saved
-  registers). Only the SDK flash and `m4a` sound libraries compile with
-  `old_agbcc`.
+  registers). Only the reconstructed flash and `m4a` sound routines in
+  `games/common/sdk/` compile with `old_agbcc`.
 - **Empirical measurements from matching:** Outside `syAtan`'s 16-bit return,
   angles pass in 32-bit registers (narrowing to 16-bit `ANGLE` breaks matching
   in 349 TBS functions and 663 TLA functions). Outside `system/`, game code

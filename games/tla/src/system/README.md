@@ -63,7 +63,7 @@ on the 64 KB chip, leaving two spare slots at all times.
 `syBupWritePart` writes the new copy with an incremented sequence number,
 verifies it by reading it back, and only then retires the older copy. Each copy
 is tagged with a checksum and `ResourceBuildStamp`. Before every read or write,
-the SDK flash library ([`games/common/sdk/flash/`](../../../common/sdk/flash))
+the reconstructed flash routines ([`games/common/sdk/flash/`](../../../common/sdk/flash))
 probes which of the four flash vendors' chips is on the cartridge and enforces
 hardware timeouts.
 

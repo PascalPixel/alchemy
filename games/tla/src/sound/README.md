@@ -29,7 +29,7 @@ file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
   Normal battle themes pick sea music while sailing before the ship gains wings,
   or choose a theme by front-row party lead (Felix, Isaac, or Jenna). Bosses
   override the theme through `EncounterBattleMusic` (`../field/battle_music.c`).
-- **IWRAM mixer and `sdk/`:** Shared `m4a` code lives in
+- **IWRAM mixer and `sdk/`:** Reconstructed `m4a` routines live in
   [`../../../common/sdk/sound/`](../../../common/sdk/sound)
   ([SDK notes](../../../common/sdk/README.md)). Camelot's 528-sample-per-frame
   IWRAM mixer (`31,536 Hz`) places
@@ -56,5 +56,5 @@ file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
 | [`../../include/sounds.h`](../../include/sounds.h), [`../../include/sound/sound_driver_symbols.h`](../../include/sound/sound_driver_symbols.h)                                 | All `MUS_*` and `SE_*` enums, player indices, `700+` range, and reverb definitions                                                                           |
 | [`../field/music_rules.s`](../field/music_rules.s), [`../field/battle_music.c`](../field/battle_music.c), [`../field/field_mode_encounter.c`](../field/field_mode_encounter.c) | Area music rules (`fdChooseMusic`), boss battle tracks (`EncounterBattleMusic`), and ship- and front-row-aware battle music (`fdEncounterSelectBattleMusic`) |
 | [`../system/resident_mixer.s`](../system/resident_mixer.s), `../system/channel_update_entry.s`                                                                                 | Camelot's 528-sample-per-frame IWRAM mixer (`-fcall-used-r4`, `31,536 Hz`)                                                                                   |
-| [`../../../common/sdk/sound/`](../../../common/sdk/sound) and [`sdk/`](sdk)                                                                                                    | Shared `m4a` driver plus TLA overrides and leftover ROM fragments                                                                                            |
+| [`../../../common/sdk/sound/`](../../../common/sdk/sound) and [`sdk/`](sdk)                                                                                                    | Reconstructed `m4a` routines plus TLA overrides and leftover ROM fragments                                                                                   |
 | [`../../sound/`](../../sound)                                                                                                                                                  | Editable MIDI songs (`songs/*.mid`), 8-bit PCM WAV samples (`direct_sound_samples/*.pcm8.wav`), voice groups, and `song_table.s`                             |

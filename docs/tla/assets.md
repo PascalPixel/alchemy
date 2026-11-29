@@ -84,10 +84,10 @@ ID from `include/sounds.h`:
 
 Every `sySoundPlay` call marks the ID in a **heard-track bitfield**
 (`sySoundFlagSet`) that drives the Battle Arena lobby's sound test
-(`L + R + Select` unlocks all tracks). Under `sound.c` sits Nintendo's
-**MusicPlayer2000 (`m4a`)** driver (shared in `games/common/sdk/sound/` plus
-five TLA-specific files in `games/tla/src/sound/sdk/`) across **8 players** (1
-BGM, 1 jingle, and 6 SFX).
+(`L + R + Select` unlocks all tracks). Under `sound.c` sit reconstructed
+**MusicPlayer2000 (`m4a`)** routines matching the driver linked into the
+cartridge (shared in `games/common/sdk/sound/` plus five TLA-specific files in
+`games/tla/src/sound/sdk/`) across **8 players** (1 BGM, 1 jingle, and 6 SFX).
 
 For sounds assigned to `MUSIC_PLAYER_SE_LAST`, TLA searches back across **3
 prior SFX players (4 total)** for an idle slot before cutting off an earlier

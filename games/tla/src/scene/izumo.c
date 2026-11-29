@@ -71,9 +71,9 @@ enum
     ACTOR_DANCER_B,
     ACTOR_DANCER_C,
     ACTOR_DRUMMER,
+    ACTOR_DANCER_D,
     ACTOR_DANCER_E,
     ACTOR_DANCER_F,
-    ACTOR_DANCER_G,
     ACTOR_SUSA
 };
 
@@ -148,12 +148,22 @@ void               syFieldScriptWait(Sint32 ticks);
 // The ROM's callers here are compiled against this form, all signed, though the definition takes
 // the destination and the size unsigned.
 void               fdMapGridCopyMetatileTilesIndicesRect(
-                  Sint32 a, Sint32 b, Sint32 c, Sint32 d, Sint32 e, Sint32 f);
+                  Sint32 srcX, Sint32 srcY, Sint32 destX, Sint32 destY, Sint32 width, Sint32 height);
 // Leaves Izumo by one of its exits, as fdScriptSetExitRequest does.
-void scIzumoSetExitRequest(Sint32 value);
+void scIzumoSetExitRequest(Sint32 exit);
 void scIzumoRotateWaterColors(void);
 void scIzumoStopThePartyToThankThem(void);
 void scIzumoTellTheCloudBrandLegend(void);
+
+// The ring's centre, the 3 by 3 metatiles from (22, 8) round the centre metatile, redrawn from one
+// of the map's spare copies: as Reveal shows it with the stone in place, the way down open; as
+// Reveal shows it with the stone out of line, the way closed; and as it lies once Reveal fades.
+#define scIzumoDrawCircleCenter(srcX, srcY)                                                        \
+    (fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, 22, 8, 3, 3),                               \
+     Call6((void (*)())fdMapCopyMetatileAttributeRect, srcX, srcY, 3, 3, 22, 8))
+#define scIzumoOpenTheWayDown()  scIzumoDrawCircleCenter(36, 12)
+#define scIzumoCloseTheWayDown() scIzumoDrawCircleCenter(36, 8)
+#define scIzumoHideTheWayDown()  scIzumoDrawCircleCenter(40, 8)
 
 // Move (or a push) takes hold of the stone out of line in the ring of giant stones, on the west
 // side of the ring at metatile (19, 9).
@@ -180,8 +190,7 @@ void scIzumoFinishMovingStone(void)
     {
         if (syFlagIsSet(FLAG_REVEALING))
         {
-            fdMapGridCopyMetatileTilesIndicesRect(36, 12, 22, 8, 3, 3);
-            Call6((void (*)())fdMapCopyMetatileAttributeRect, 36, 12, 3, 3, 22, 8);
+            scIzumoOpenTheWayDown();
         }
         if (!syFlagIsSet(FLAG_GUARD_SAW_STONE_MOVED))
         {
@@ -214,8 +223,7 @@ void scIzumoFinishMovingStone(void)
         syFlagClear(FLAG_STONE_IN_PLACE);
         if (syFlagIsSet(FLAG_REVEALING))
         {
-            fdMapGridCopyMetatileTilesIndicesRect(36, 8, 22, 8, 3, 3);
-            Call6((void (*)())fdMapCopyMetatileAttributeRect, 36, 8, 3, 3, 22, 8);
+            scIzumoCloseTheWayDown();
         }
     }
 }
@@ -684,9 +692,9 @@ Sint32 scInit(void)
         fdActorSetAnimationById(ACTOR_DANCER_B, ANIM_DANCE);
         fdActorSetAnimationById(ACTOR_DANCER_C, ANIM_DANCE);
         fdActorSetAnimationById(ACTOR_DRUMMER, ANIM_OLD_MAN_DRUM);
+        fdActorSetAnimationById(ACTOR_DANCER_D, ANIM_OLD_MAN_DANCE);
         fdActorSetAnimationById(ACTOR_DANCER_E, ANIM_OLD_MAN_DANCE);
-        fdActorSetAnimationById(ACTOR_DANCER_F, ANIM_OLD_MAN_DANCE);
-        fdActorSetAnimationById(ACTOR_DANCER_G, ANIM_DANCE);
+        fdActorSetAnimationById(ACTOR_DANCER_F, ANIM_DANCE);
         if (MainRoutineStateWork.entrance == IZUMO_FROM_IZUMO_ROOMS_NORTH
             && syGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
             && !syGameFlagGet(FLAG_STOPPED_TO_THANK_THE_PARTY)
@@ -729,16 +737,14 @@ void scIzumoRevealTheStoneCircle(void)
     syGameFlagSet(FLAG_REVEALING);
     if (syGameFlagGet(FLAG_STONE_IN_PLACE))
     {
-        fdMapGridCopyMetatileTilesIndicesRect(36, 12, 22, 8, 3, 3);
-        Call6((void (*)())fdMapCopyMetatileAttributeRect, 36, 12, 3, 3, 22, 8);
+        scIzumoOpenTheWayDown();
         if (x == CIRCLE_CENTER_METATILE_X && z == CIRCLE_CENTER_METATILE_Z)
             fdActorSetHorizontalPosWithTerrain(
                 MainRoutineStateWork.leaderActorId, toFIXED(376), toFIXED(136));
     }
     else
     {
-        fdMapGridCopyMetatileTilesIndicesRect(36, 8, 22, 8, 3, 3);
-        Call6((void (*)())fdMapCopyMetatileAttributeRect, 36, 8, 3, 3, 22, 8);
+        scIzumoCloseTheWayDown();
     }
 }
 
@@ -746,15 +752,14 @@ void scIzumoRevealTheStoneCircle(void)
 void scIzumoHideTheStoneCircle(void)
 {
     syGameFlagClear(FLAG_REVEALING);
-    fdMapGridCopyMetatileTilesIndicesRect(40, 8, 22, 8, 3, 3);
-    Call6((void (*)())fdMapCopyMetatileAttributeRect, 40, 8, 3, 3, 22, 8);
+    scIzumoHideTheWayDown();
 }
 
 // Felix, facing north, backs into the opening in the ring's centre and climbs down it as down a
 // ladder, and the scene leaves for the Izumo Ruins.
 void scIzumoDescendIntoTheRuins(void)
 {
-    Sint32 value = FieldStateWork->stepCue;
+    Sint32 exit = FieldStateWork->stepCue;
 
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
     syFieldScriptWait(10);
@@ -769,7 +774,7 @@ void scIzumoDescendIntoTheRuins(void)
     fdActorWaitForMoveById(ACTOR_FELIX);
     fdActorSetAnimationById(ACTOR_FELIX, ANIM_LEADER_CLIMB_DOWN_FROM_TOP);
     syFieldScriptWait(14);
-    scIzumoSetExitRequest(value);
+    scIzumoSetExitRequest(exit);
 }
 
 // Felix walks into the opening in the ring from its west side, metatile (22, 9): he steps round to
@@ -1232,9 +1237,9 @@ CUE IzumoCuesOnceTheSerpentIsSlain[] = {
     {CUE_TALK, ACTOR_DANCER_B, CONDITION_ALWAYS, MSGNO(MsgDancingLikeThis)},
     {CUE_TALK, ACTOR_DANCER_C, CONDITION_ALWAYS, MSGNO(MsgEveryoneSaysThat)},
     {CUE_TALK, ACTOR_DRUMMER, CONDITION_ALWAYS, MSGNO(MsgWeMayNever)},
-    {CUE_TALK, ACTOR_DANCER_E, CONDITION_ALWAYS, MSGNO(MsgOurIslandIs)},
-    {CUE_TALK, ACTOR_DANCER_F, CONDITION_ALWAYS, MSGNO(MsgTheSerpentTaught)},
-    {CUE_TALK, ACTOR_DANCER_G, CONDITION_ALWAYS, SCRIPT_REF(scIzumoTellOfUzumesFamily)},
+    {CUE_TALK, ACTOR_DANCER_D, CONDITION_ALWAYS, MSGNO(MsgOurIslandIs)},
+    {CUE_TALK, ACTOR_DANCER_E, CONDITION_ALWAYS, MSGNO(MsgTheSerpentTaught)},
+    {CUE_TALK, ACTOR_DANCER_F, CONDITION_ALWAYS, SCRIPT_REF(scIzumoTellOfUzumesFamily)},
     {CUE_TALK, ACTOR_SUSA, CONDITION_ALWAYS, SCRIPT_REF(scIzumoOfferATokenOfGratitude)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_WOMAN_WITH_PONYTAIL, CONDITION_ALWAYS,
@@ -1272,12 +1277,12 @@ CUE IzumoCuesOnceTheSerpentIsSlain[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DANCER_C, CONDITION_ALWAYS, MSGNO(MsgSusaSaidThe)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DRUMMER, CONDITION_ALWAYS, MSGNO(MsgWeNeedTo)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_DANCER_E, CONDITION_ALWAYS,
+     ACTOR_DANCER_D, CONDITION_ALWAYS,
      MSGNO(MsgDancingIsGood)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_DANCER_F, CONDITION_ALWAYS,
+     ACTOR_DANCER_E, CONDITION_ALWAYS,
      MSGNO(MsgThatSusaUsed)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DANCER_G, CONDITION_ALWAYS, MSGNO(MsgAsLongAsWe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DANCER_F, CONDITION_ALWAYS, MSGNO(MsgAsLongAsWe)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_SUSA | CUE_SUBJECT_OWN_EFFECT,
      CONDITION_ALWAYS, SCRIPT_REF(scIzumoOfferATokenOfGratitude)},

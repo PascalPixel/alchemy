@@ -4,8 +4,6 @@
 #include "edition.h"
 #include "scene/ground_effects.h"
 
-extern MAP_METATILE MapGridMetatileBuffer[];
-
 // What a shortcut key's assignment requests, bits 15..14 (fdRequestShortcut), as The Broken Seal's.
 typedef enum FIELD_SHORTCUT_KIND
 {

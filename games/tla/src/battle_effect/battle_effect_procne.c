@@ -87,7 +87,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
     BATTLE_CAMERA       *camera;
     BATTLE_EFFECT_STATE *state;
     BLITTER_PAIR         draw;
-    Sint32               frame;
+    Sint32               tick;
     Uint8               *graphics;
     MOTION_OBJECT       *target;
     BATTLE_OBJECT       *battleObject;
@@ -157,45 +157,45 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
             point->variant   = syRandom() & 63;
         }
 
-        for (frame = 0; frame != PROCNE_TICKS; frame++)
+        for (tick = 0; tick != PROCNE_TICKS; tick++)
         {
             if ((PerWork.repeat & (KEY_A | KEY_B)) != 0)
             {
-                if (frame < PROCNE_ARRIVAL_TICK)
-                    frame = PROCNE_ARRIVAL_TICK;
-                else if (frame < PROCNE_DROP_TICK)
-                    frame = PROCNE_DROP_TICK;
+                if (tick < PROCNE_ARRIVAL_TICK)
+                    tick = PROCNE_ARRIVAL_TICK;
+                else if (tick < PROCNE_DROP_TICK)
+                    tick = PROCNE_DROP_TICK;
             }
 
             EFFECT_VIEW_FROM_CAMERA(camera);
 
-            if (frame == 16)
+            if (tick == 16)
                 sySoundPlayStub(SE_RUMBLE);
-            if (frame == 256)
+            if (tick == 256)
                 sySoundPlayStub(SE_SPIN);
-            if (frame == 334)
+            if (tick == 334)
                 sySoundPlayStub(SE_POWER_UP);
-            if (frame == 347)
+            if (tick == 347)
                 sySoundPlayStub(SE_POWER_UP);
-            if (frame == 359)
+            if (tick == 359)
                 sySoundPlayStub(SE_POWER_UP);
-            if (frame == 372)
+            if (tick == 372)
                 sySoundPlayStub(SE_POWER_UP);
 
             // The targets, one every 16 ticks, spiral in toward the centre and rise, spinning
             // faster; each strike flashes them.
             EFFECT_FOR_EACH_TARGET(index, args)
             {
-                if (frame > index * 16)
+                if (tick > index * 16)
                 {
                     battleObject = btObjectGetStub(args->targets[index]);
                     target       = battleObject->object;
                     target->x    = (radius[index] * sySin(heading[index])) >> 1;
                     target->z    = (radius[index] * syCos(heading[index])) >> 1;
 
-                    if (frame < PROCNE_ARRIVAL_TICK)
+                    if (tick < PROCNE_ARRIVAL_TICK)
                     {
-                        if (frame > index * 16 + 16)
+                        if (tick > index * 16 + 16)
                             spin[index] += PROCNE_SPIN_GAIN;
                         if (radius[index] <= 31)
                             target->y += toFIXED(6);
@@ -206,7 +206,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                     }
 
                     // DEAD: always true, as the effect ends at tick 399; the ROM keeps the test.
-                    if (frame <= 490)
+                    if (tick <= 490)
                     {
                         heading[index] += spin[index];
                         if (heading[index] > TRIG_TURN)
@@ -214,12 +214,12 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                         target->angle += spin[index] / 4;
                     }
 
-                    if (frame == PROCNE_DROP_TICK)
+                    if (tick == PROCNE_DROP_TICK)
                         target->verticalMotionStrength = BATTLE_UNIT_GRAVITY;
 
                     for (slot = 0; slot != PROCNE_STRIKES; slot++)
                     {
-                        if (frame == ProcneTicks[slot])
+                        if (tick == ProcneTicks[slot])
                         {
                             target->velocityY = 0;
                             btEffectTintBattler(
@@ -234,43 +234,43 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
 
             // The whirlwind's foot grows from tick 16, its top from 48; once Procne arrives it
             // stands two pictures high.
-            if (frame >= 16 && frame < PROCNE_ARRIVAL_TICK)
+            if (tick >= 16 && tick < PROCNE_ARRIVAL_TICK)
             {
-                size = frame * 2 - 32;
+                size = tick * 2 - 32;
                 if (size > PROCNE_WHIRLWIND_FOOT_HEIGHT)
                     size = PROCNE_WHIRLWIND_FOOT_HEIGHT;
                 draw[0](
                     canvas,
-                    &state->sheet[MODULO_THREE(frame / 4) * PROCNE_WHIRLWIND_PICTURE
+                    &state->sheet[MODULO_THREE(tick / 4) * PROCNE_WHIRLWIND_PICTURE
                                   + (PROCNE_WHIRLWIND_FOOT_HEIGHT - size) * PROCNE_WHIRLWIND_WIDTH],
                     32,
                     112 - size,
                     PROCNE_WHIRLWIND_WIDTH,
                     size);
             }
-            if (frame >= 48 && frame < PROCNE_ARRIVAL_TICK)
+            if (tick >= 48 && tick < PROCNE_ARRIVAL_TICK)
             {
-                size = frame * 2 - 96;
+                size = tick * 2 - 96;
                 if (size > PROCNE_WHIRLWIND_HEIGHT)
                     size = PROCNE_WHIRLWIND_HEIGHT;
                 draw[0](canvas,
-                        &state->sheet[MODULO_THREE(frame / 4) * PROCNE_WHIRLWIND_PICTURE
+                        &state->sheet[MODULO_THREE(tick / 4) * PROCNE_WHIRLWIND_PICTURE
                                       + (PROCNE_WHIRLWIND_HEIGHT - size) * PROCNE_WHIRLWIND_WIDTH],
                         32,
                         64 - size,
                         PROCNE_WHIRLWIND_WIDTH,
                         size);
             }
-            if (frame >= PROCNE_ARRIVAL_TICK && frame < PROCNE_TICKS)
+            if (tick >= PROCNE_ARRIVAL_TICK && tick < PROCNE_TICKS)
             {
                 draw[0](canvas,
-                        &state->sheet[MODULO_THREE(frame / 4) * PROCNE_WHIRLWIND_PICTURE],
+                        &state->sheet[MODULO_THREE(tick / 4) * PROCNE_WHIRLWIND_PICTURE],
                         8,
                         0,
                         PROCNE_WHIRLWIND_WIDTH,
                         PROCNE_WHIRLWIND_HEIGHT);
                 draw[0](canvas,
-                        &state->sheet[MODULO_THREE(frame / 4) * PROCNE_WHIRLWIND_PICTURE],
+                        &state->sheet[MODULO_THREE(tick / 4) * PROCNE_WHIRLWIND_PICTURE],
                         8,
                         64,
                         PROCNE_WHIRLWIND_WIDTH,
@@ -278,7 +278,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
             }
 
             // The dust spirals in and up.
-            if (frame < PROCNE_ARRIVAL_TICK)
+            if (tick < PROCNE_ARRIVAL_TICK)
             {
                 point = state->particles;
                 for (index = 0; index != PROCNE_DUST_MOTES; index++)
@@ -324,7 +324,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                 }
             }
 
-            if (frame == PROCNE_ARRIVAL_TICK)
+            if (tick == PROCNE_ARRIVAL_TICK)
             {
                 Sint32 speed;
                 Sint32 angle;
@@ -368,22 +368,22 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
             }
 
             // Procne sways, pushed by each comet.
-            if (frame >= PROCNE_ARRIVAL_TICK)
+            if (tick >= PROCNE_ARRIVAL_TICK)
             {
                 scale = ProcneUnitScale;
                 size  = PROCNE_BOB;
-                if (frame - PROCNE_ARRIVAL_TICK <= 64)
+                if (tick - PROCNE_ARRIVAL_TICK <= 64)
                     size = PROCNE_BOB * 2;
-                wave.x  -= (sySin((frame - PROCNE_ARRIVAL_TICK) << 7) * PROCNE_SWAY) >> 6;
-                wave.y  += (sySin((frame - PROCNE_ARRIVAL_TICK) << 9) * size) >> 6;
-                wave.x  += drift.x;
-                wave.y  += drift.y;
-                drift.x /= 2;
-                drift.y /= 2;
+                wave.x             -= (sySin((tick - PROCNE_ARRIVAL_TICK) << 7) * PROCNE_SWAY) >> 6;
+                wave.y             += (sySin((tick - PROCNE_ARRIVAL_TICK) << 9) * size) >> 6;
+                wave.x             += drift.x;
+                wave.y             += drift.y;
+                drift.x            /= 2;
+                drift.y            /= 2;
 
-                scale.x  = toFIXED(1);
-                scale.y  = toFIXED(1);
-                place.groundHeight = 0;
+                scale.x             = toFIXED(1);
+                scale.y             = toFIXED(1);
+                place.groundHeight  = 0;
                 // Sprite i stands lower and higher by the same amount, which cancel on the screen
                 // but give it a later draw slot.
                 for (index = 0; index != PROCNE_SPRITES; index++)
@@ -395,7 +395,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                         (SPR *)state->sprites[index], &place.x, &scale.x, 0);
                 }
 
-                if (frame > 255)
+                if (tick > 255)
                 {
                     Sint32 launch;
 
@@ -409,7 +409,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                     // Until the first comet, the sparks gather on Procne, each a part of its
                     // distance a tick; those that have arrived make one spark that grows with their
                     // number.
-                    if (frame < PROCNE_COMET_TICK)
+                    if (tick < PROCNE_COMET_TICK)
                     {
                         for (index = 0; index != PROCNE_GATHERING_SPARKS; index++)
                         {
@@ -459,7 +459,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                     // Each strike throws out sparks.
                     for (slot = 0; slot != PROCNE_STRIKES; slot++)
                     {
-                        if (frame == ProcneTicks[slot])
+                        if (tick == ProcneTicks[slot])
                         {
                             Sint32 speed;
                             Sint32 angle;
@@ -486,7 +486,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                         }
 
                         // Inside the strikes' loop, so the sparks move and fade four steps a tick.
-                        if (frame >= ProcneTicks[0])
+                        if (tick >= ProcneTicks[0])
                         {
                             spark = PARTICLES;
                             for (index = 0; index != PROCNE_STRIKES * PROCNE_STRIKE_SPARK_ROWS;
@@ -521,7 +521,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                     {
                         comet  = &state->particles[index + PROCNE_COMET_PARTICLES];
                         launch = index * PROCNE_COMET_INTERVAL + PROCNE_COMET_TICK;
-                        if (frame == launch)
+                        if (tick == launch)
                         {
                             comet->x         = (FIXEDtoINT(wave.x) >> 1) + 32;
                             comet->y         = FIXEDtoINT(wave.y) - 4;
@@ -539,12 +539,12 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                             state->shakeFrame = 8;
                         }
 
-                        if (frame >= launch)
+                        if (tick >= launch)
                         {
                             Sint32 picture;
 
                             // The comet grows over its first ticks as it flies.
-                            picture = (frame - launch) / 2;
+                            picture = (tick - launch) / 2;
                             if (picture > 2)
                                 picture = 2;
                             draw[1](canvas,
@@ -556,7 +556,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                             comet->x -= 8;
                             comet->y += 2;
 
-                            if (frame < launch + 8)
+                            if (tick < launch + 8)
                             {
                                 // A ring of light grows where the comet left Procne.
                                 syRotZ(-DEGtoANG(11.25));
@@ -565,15 +565,15 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                                 spark = &state->particles[PROCNE_RING];
                                 for (slot = 0; slot != PROCNE_RING_MOTES; slot++)
                                 {
-                                    PARTICLE *step;
+                                    PARTICLE *mote;
 
-                                    step     = &spark[slot];
+                                    mote     = &spark[slot];
                                     world[0] = 0;
-                                    world[1] = step->variant
+                                    world[1] = mote->variant
                                              * syCos(slot * (TRIG_TURN / PROCNE_RING_MOTES));
-                                    world[2] = step->variant
+                                    world[2] = mote->variant
                                              * sySin(slot * (TRIG_TURN / PROCNE_RING_MOTES));
-                                    step->variant += 2;
+                                    mote->variant += 2;
                                     btEffectPosProjectPoint(world, &screen);
                                     screen.x = (FIXEDtoINT(screen.x) >> 1)
                                              + state->particles[index + PROCNE_COMET_PARTICLES]
@@ -720,8 +720,9 @@ typedef enum TIAMAT_ANIMATION
 } TIAMAT_ANIMATION;
 
 // Fireballs rain on the targets and burn where they land while embers rise from the ground; then a
-// blast of fire sweeps across them and the screen flares white. Against a two-part enemy Tiamat
-// comes at its own size and stands 8 pixels further right and lower, with its sparks and breath.
+// blast of fire sweeps across them and the screen flares white. Against a two-part enemy Tiamat is
+// drawn at the formations' usual scale rather than its large one, and stands 8 pixels further right
+// and lower, with its sparks and breath.
 void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     SCREEN_POINT         origin;
@@ -729,7 +730,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
     void                *canvas;
     BATTLE_CAMERA       *camera;
     BATTLE_EFFECT_STATE *state;
-    Sint32               frame;
+    Sint32               tick;
     Uint8               *sheet;
     Sint32               i;
 
@@ -808,10 +809,10 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btEffectCreateSprites(DRAGON_FIRE_TIAMAT_SPRITES, SPRITE_TIAMAT, 2);
         }
 
-        for (frame = 0; frame != DRAGON_FIRE_TICKS; frame++)
+        for (tick = 0; tick != DRAGON_FIRE_TICKS; tick++)
         {
             // A or B skips to the flash.
-            if ((PerWork.repeat & (KEY_A | KEY_B)) && frame > 48 && frame < DRAGON_FIRE_FLASH_TICK)
+            if ((PerWork.repeat & (KEY_A | KEY_B)) && tick > 48 && tick < DRAGON_FIRE_FLASH_TICK)
             {
                 // What the breath would have done: Tiamat opens its jaws and the targets reel.
                 if (mode == DRAGON_FIRE_TIAMAT)
@@ -829,37 +830,37 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         args->targets[i], SPRITE_COLOR_RED_TINT, POSE_DAMAGE, TINT_KEEP, 0);
                     btMotionApplyKnockbackStub(args->targets[i], KNOCKBACK_HURL);
                 }
-                frame = DRAGON_FIRE_FLASH_TICK;
+                tick = DRAGON_FIRE_FLASH_TICK;
             }
             EFFECT_VIEW_FROM_CAMERA(camera);
-            if (frame == 178)
+            if (tick == 178)
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
 
-            if (frame == DRAGON_FIRE_BREATH_TICK)
+            if (tick == DRAGON_FIRE_BREATH_TICK)
                 state->transferValue = CANVAS_FADE_HALF;
-            if (frame == DRAGON_FIRE_FLASH_END_TICK)
+            if (tick == DRAGON_FIRE_FLASH_END_TICK)
             {
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(2));
                 syWordsCopyEntry((void *)BG_PLTT,
                                  syResourceGetTableEntry(RESOURCE_EMBER_STREAK_SHEET),
                                  SHEET_PALETTE_BYTES);
             }
-            else if (frame >= DRAGON_FIRE_FLASH_TICK && frame < DRAGON_FIRE_FLASH_END_TICK)
+            else if (tick >= DRAGON_FIRE_FLASH_TICK && tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 EFFECT_SET_TRANSFER(
                     state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(DRAGON_FIRE_FLASH_LEVEL));
-                if (frame > 173)
+                if (tick > 173)
                     state->transferValue = CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST);
                 btPaletteBrightenBgEntries(2, 2, 2);
             }
 
             // Embers rise from the ground.
-            if (frame >= 33 && frame < DRAGON_FIRE_FLASH_END_TICK)
+            if (tick >= 33 && tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 Sint32 spawned = 0;
                 Sint32 limit   = 1;
 
-                if (frame > 103)
+                if (tick > 103)
                     limit = 8;
                 for (i = 0; i != DRAGON_FIRE_EMBERS; i++)
                 {
@@ -879,12 +880,12 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
 
-            // Sparks fly up from Tiamat's head.
-            if (frame >= 41 && frame < DRAGON_FIRE_BREATH_TICK)
+            // Sparks fly up from Tiamat's head, or in Dragon Driver from where the breath starts.
+            if (tick >= 41 && tick < DRAGON_FIRE_BREATH_TICK)
             {
                 Sint32 spawned = 0;
 
-                if (frame & 1)
+                if (tick & 1)
                 {
                     for (i = 0; i != DRAGON_FIRE_SPARKS; i++)
                     {
@@ -923,13 +924,13 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                 }
             }
-            if (frame == 48)
+            if (tick == 48)
                 sySoundPlayStub(SE_RUMBLE);
-            if (frame == DRAGON_FIRE_BREATH_TICK)
+            if (tick == DRAGON_FIRE_BREATH_TICK)
                 sySoundPlayStub(SE_CRASH);
 
             // Breath: puffs of fire thrown across the targets.
-            if (frame > DRAGON_FIRE_BREATH_TICK && frame < DRAGON_FIRE_FLASH_END_TICK)
+            if (tick > DRAGON_FIRE_BREATH_TICK && tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 Sint32 spawned = 0;
 
@@ -970,7 +971,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
 
-            if (frame < DRAGON_FIRE_FLASH_END_TICK)
+            if (tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 for (i = 0; i != DRAGON_FIRE_BREATH; i++)
                 {
@@ -1016,7 +1017,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
 
             // Embers rise, then curve away.
-            if (frame < DRAGON_FIRE_FLASH_END_TICK)
+            if (tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 for (i = 0; i != DRAGON_FIRE_EMBERS; i++)
                 {
@@ -1034,7 +1035,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 size * 2);
                         ember->x += ember->velocityX * direction;
                         ember->y += ember->velocityY;
-                        if (frame > DRAGON_FIRE_BREATH_TICK)
+                        if (tick > DRAGON_FIRE_BREATH_TICK)
                         {
                             if (i & 1)
                                 ember->velocityX += -toFIXED(1) / 2;
@@ -1052,20 +1053,20 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
 
-            if (frame == DRAGON_FIRE_BREATH_TICK)
+            if (tick == DRAGON_FIRE_BREATH_TICK)
                 state->shakeFrame = 48;
-            if (mode == DRAGON_FIRE_TIAMAT && frame == 48)
+            if (mode == DRAGON_FIRE_TIAMAT && tick == 48)
                 state->shakeFrame = 8;
 
             // Tiamat swoops down.
-            if (frame >= 40 && frame <= 47)
+            if (tick >= 40 && tick <= 47)
             {
                 focus.x += -toFIXED(8);
                 focus.y += toFIXED(16);
             }
             if (mode == DRAGON_FIRE_TIAMAT)
             {
-                if (frame == DRAGON_FIRE_BREATH_TICK)
+                if (tick == DRAGON_FIRE_BREATH_TICK)
                 {
                     fdSpriteStartAnimationStub(state->sprites[TIAMAT_HEAD], TIAMAT_HEAD_BREATHING);
                     fdSpriteStartAnimationStub(state->sprites[TIAMAT_HORNS],
@@ -1074,7 +1075,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     fdSpriteStartAnimationStub(state->sprites[TIAMAT_THROAT],
                                                TIAMAT_THROAT_BREATHING);
                 }
-                if (frame == DRAGON_FIRE_FLASH_END_TICK)
+                if (tick == DRAGON_FIRE_FLASH_END_TICK)
                 {
                     fdSpriteStartAnimationStub(state->sprites[TIAMAT_HEAD], TIAMAT_HEAD);
                     fdSpriteStartAnimationStub(state->sprites[TIAMAT_HORNS], TIAMAT_HORNS);
@@ -1087,7 +1088,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 else
                     btEffectPlaceFormationSprites(SUMMON_FORMATION_TIAMAT, focus.x, focus.y);
             }
-            if (frame == 138)
+            if (tick == 138)
             {
                 EFFECT_FOR_EACH_TARGET(i, args)
                 {
@@ -1097,7 +1098,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
 
-            if (frame < DRAGON_FIRE_FLASH_END_TICK)
+            if (tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 for (i = 0; i != DRAGON_FIRE_FIREBALLS; i++)
                 {
@@ -1129,7 +1130,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                         fireball->x -= direction * 6;
                         fireball->y += 6;
-                        if (frame <= 47 && fireball->y > 55)
+                        if (tick <= 47 && fireball->y > 55)
                             sySoundPlayStub(SE_WHOOSH);
                         draw[0](canvas,
                                 sheet + BattleEffectMotePictures[size - 1],

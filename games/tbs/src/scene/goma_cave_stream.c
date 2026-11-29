@@ -4,34 +4,27 @@
 // The getters give SceneIdGomaCaveBridge its own tables and any other scene
 // SceneIdGomaCaveStream's. The two share one exit table.
 //
-// - SceneIdGomaCaveStream, the room a stream runs the length of. The party
-//   walks in from the Goma Cave Entrance
-//   (GOMA_CAVE_STREAM_FROM_GOMA_CAVE_ENTRANCE) at its bottom.
+// - SceneIdGomaCaveStream, the room a stream runs the length of. The party walks in from the Goma
+//   Cave Entrance (GOMA_CAVE_STREAM_FROM_GOMA_CAVE_ENTRANCE) at its bottom.
 //
-//   A stump answers Move. Once it stands on column 24 it spins in place,
-//   leaps, lands with a shake and a ring of dust, then hops on into the
-// water with a splash and sinks until its top shows. The metatiles where it
-// lies change (FLAG_GOMA_CAVE_STREAM_STUMP_MOVED, a story flag, so it  stays
-// there for good).
+//   A stump answers Move. Once it stands on column 24 it spins in place, leaps, lands with a shake
+//   and a ring of dust, then hops on into the water with a splash and sinks until its top shows.
+//   The metatiles where it lies change (FLAG_GOMA_CAVE_STREAM_STUMP_MOVED, a story flag, so it
+//   stays there for good).
 //
-//       Exits lead back to the Goma Cave Entrance, into the room of two pillars
-//       (goma_cave_pillar.c; GOMA_CAVE_STREAM_TO_GOMA_CAVE_PILLAR_WEST and
-//       _EAST) and north into SceneIdGomaCaveBridge.
+//   Exits lead back to the Goma Cave Entrance, into the room of two pillars (goma_cave_pillar.c;
+//   GOMA_CAVE_STREAM_TO_GOMA_CAVE_PILLAR_WEST and _EAST) and north into SceneIdGomaCaveBridge.
 //
-//       The same map holds a small cave off Vale's plaza, walled off from the
-//       rest of the room in a camera box of its own. It has a chest of Power
-//       Bread at its north end (its render, places/goma-cave-stream/map-5.png).
+//   The same map holds a small cave off Vale's plaza, walled off from the rest of the room in a
+//   camera box of its own, with a chest of Power Bread at its north end. Vale's
+//   VALE_PLAZA_TO_CHEST_CAVE leads in at GOMA_CAVE_STREAM_CHEST_CAVE_FROM_VALE_PLAZA, which shows
+//   no area name. Its only way out is the exit metatile at its south tip, metatile (38, 55), two
+//   metatiles south of the arrival, which leads back to the plaza
+//   (GOMA_CAVE_STREAM_CHEST_CAVE_TO_VALE_PLAZA).
 //
-//       Vale's VALE_PLAZA_TO_CHEST_CAVE leads in at
-//       GOMA_CAVE_STREAM_CHEST_CAVE_FROM_VALE_PLAZA, which shows no area name.
-// Its only way out is the exit metatile at its south tip, metatile (38, 55)
-// in  goma_cave_stream's map.txt, two metatiles south of the arrival, which
-// leads  back to the plaza (GOMA_CAVE_STREAM_CHEST_CAVE_TO_VALE_PLAZA).
-//
-// - SceneIdGomaCaveBridge, the way out, where a wooden bridge crosses the
-//   river. It has no actors and only its two exits. They lead back south
-//   into SceneIdGomaCaveStream and out onto the World Map toward Bilibin
-//   (GOMA_CAVE_BRIDGE_TO_WORLD_MAP).
+// - SceneIdGomaCaveBridge, the way out, where a wooden bridge crosses the river. It has no actors
+//   and only its two exits. They lead back south into SceneIdGomaCaveStream and out onto the World
+//   Map toward Bilibin (GOMA_CAVE_BRIDGE_TO_WORLD_MAP).
 
 #include "ability_ids.h"
 #include "item_ids.h"
@@ -99,7 +92,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // Isaac casts Move on the stump by the stream: once it has been pushed onto column 24 it leaps into
-// the water, and the metatiles where it comes to lie change.
+// the water. The walkable metatiles of the sunken stump are copied over the ground where it lies,
+// from a spare block at (19, 74), off every room of the map.
 static void scGomaCaveStreamMoveStump(void)
 {
     if (fdActorGet(ACTOR_STUMP)->x.fixed / toFIXED(16) == 24)

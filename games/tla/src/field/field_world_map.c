@@ -14,10 +14,13 @@
 #define WORLD_MAP_TILE(coordinate) ((coordinate) >> 25)
 #define WORLD_MAP_TILES_ACROSS     32
 #define WORLD_MAP_LAYER_TILES      1024
+// The tile id grid's entry (WORLD_MAP_VIEW.tileIds) for the tile at column x and row y, wrapping.
+#define WORLD_MAP_TILE_INDEX(x, y)                                                                 \
+    ((((y) & (WORLD_MAP_TILES_ACROSS - 1)) << 5) + ((x) & (WORLD_MAP_TILES_ACROSS - 1)))
 
 // MAP_STATE.wideTiles for the world map (WORLD_MAP_VIEW.fadeStep): its tileset animations copy
 // 64-byte tiles of 256 colours, into char block 2.
-#define WORLD_MAP_WIDE_TILES       128
+#define WORLD_MAP_WIDE_TILES 128
 
 // The world map's four graphics sets, the rows of WorldMapGraphicsResources.
 typedef enum WORLD_MAP_GRAPHICS
@@ -209,11 +212,11 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
         perspective->tileIds[tileIndex] = tileIndex;
 }
 
-// Puts world map tile (x / 16, y / 16) at metatile (metatileX / 16, metatileY /
-// 16) of the tile id grid, and draws it at once when it is next to the view.
-// metatileX and metatileY count 32-pixel world map blocks, so a grid metatile is a 512-pixel tile;
-// it is next to the view when metatileX / 8 and metatileY / 8, in 256-pixel steps, are within one
-// step of the followed point's.
+// Puts world map tile (x / 16, y / 16) at metatile (metatileX / 16, metatileY / 16) of the tile id
+// grid, and draws it at once when it is next to the view. metatileX and metatileY count 32-pixel
+// world map blocks, so a grid metatile is a 512-pixel tile; it is next to the view when
+// metatileX / 8 and metatileY / 8, in 256-pixel steps, are within one step of the followed
+// point's.
 void fdWorldMapSetWindowMetatileTile(Sint32 x, Sint32 y, Sint32 metatileX, Sint32 metatileY)
 {
     WORLD_MAP_VIEW *perspective;
@@ -240,8 +243,7 @@ void fdWorldMapSetWindowMetatileTile(Sint32 x, Sint32 y, Sint32 metatileX, Sint3
     metatileX                                                                >>= 3;
     metatileY                                                                >>= 3;
     tile                                                                       = (y << 5) + x;
-    perspective->tileIds[(((metatileY / 2) & (WORLD_MAP_TILES_ACROSS - 1)) << 5)
-                         + ((metatileX / 2) & (WORLD_MAP_TILES_ACROSS - 1))]   = tile;
+    perspective->tileIds[WORLD_MAP_TILE_INDEX(metatileX / 2, metatileY / 2)]   = tile;
 
     if (ABS(originX - metatileX) <= 1 && ABS(originY - metatileY) <= 1)
     {
@@ -284,8 +286,7 @@ void fdWorldMapSetWindowMetatileTileAndDraw(Sint32 x, Sint32 y, Sint32 metatileX
     metatileX                                                                >>= 3;
     metatileY                                                                >>= 3;
     tile                                                                       = (y << 5) + x;
-    perspective->tileIds[(((metatileY / 2) & (WORLD_MAP_TILES_ACROSS - 1)) << 5)
-                         + ((metatileX / 2) & (WORLD_MAP_TILES_ACROSS - 1))]   = tile;
+    perspective->tileIds[WORLD_MAP_TILE_INDEX(metatileX / 2, metatileY / 2)]   = tile;
     fdWorldMapWriteLayerMetatileTile(0, metatileX / 2, metatileY / 2, tile, 1);
     fdWorldMapWriteLayerMetatileTile(
         1, metatileX / 2, metatileY / 2, tile + WORLD_MAP_LAYER_TILES, 1);
@@ -354,8 +355,8 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
     syDecompressTaggedLZ(syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_6]),
                          &WorldMapStateWork);
     // BG1's map (screen block 5) is filled with the window tiles' black tile, and screen block 6
-    // numbers the map screen image's tiles in rows, two a word: the still image's, then on round
-    // the image.
+    // numbers the map screen image's tiles in rows, two a word: the still image's rows, then the
+    // map screen's, then its first four rows again.
     DMA_FILL32(WINDOW_TILE_PAIR(WINDOW_TILE_COMMAND_PANEL),
                BG_SCREEN_BLOCK(5),
                24 * BG_SCREEN_WIDTH * sizeof(Uint16));
@@ -662,8 +663,7 @@ void fdWorldMapUpdateCurrentTileBlock(void)
         {
             for (column = 0; column < 2; column++)
             {
-                tile = (((firstQuarterY + row) & (WORLD_MAP_TILES_ACROSS - 1)) << 5)
-                     + ((firstQuarterX + column) & (WORLD_MAP_TILES_ACROSS - 1));
+                tile  = WORLD_MAP_TILE_INDEX(firstQuarterX + column, firstQuarterY + row);
                 tile  = perspective->tileIds[tile];
                 tile += layer * WORLD_MAP_LAYER_TILES;
                 fdWorldMapWriteLayerMetatileTile(

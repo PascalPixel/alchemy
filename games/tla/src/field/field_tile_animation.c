@@ -90,8 +90,7 @@ void fdWorldMapPreloadCurrentTileBlock(void)
         {
             for (column = 0; column <= 1; column++)
             {
-                tile = (((firstQuarterY + row) & (WORLD_MAP_TILES_ACROSS - 1)) << 5)
-                     + ((firstQuarterX + column) & (WORLD_MAP_TILES_ACROSS - 1));
+                tile  = WORLD_MAP_TILE_INDEX(firstQuarterX + column, firstQuarterY + row);
                 tile  = perspective->tileIds[tile];
                 tile += layer * WORLD_MAP_LAYER_TILES;
                 if (fdWorldMapWriteLayerMetatileTile(

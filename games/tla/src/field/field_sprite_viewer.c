@@ -1,85 +1,91 @@
-// A debug sprite viewer. Part of field.c.
+// The debug sprite viewer: one sprite shown once for each way it can face, in a ring, with up to
+// four sprite animations laid over it and the keys to change each one's sprite, animation, priority
+// and colour mode. Part of field.c.
 
-extern const Uint16 SpriteViewerBackdropColors[8];
+// The backdrop colours B steps through, the sprite ids a fast step stops at (ended by (Uint16)-1),
+// and the copies' scale (map_grid_data.c).
+extern const Uint16    SpriteViewerBackdropColors[8];
+extern const Uint16    SpriteViewerSkipStops[];
+extern const SPR_SCALE SpriteViewerScale;
 
-void                fdSpriteViewerSetLayerPriority(Sint32 slot, Sint32 value);
-void                fdSpriteViewerSetLayerColorMode(Sint32 slot, Sint32 value);
-Sint32              fdSpriteViewerStartStaggeredAnimations(Sint32 slot, Sint32 value);
-void                fdSpriteViewerSetLayerSprite(Sint32 slot, Sint32 value);
-void                fdSpriteViewerLayOutRing(Sint32 x, Sint32 z, SPR_PLACEMENT *out);
-
-Sint32              fdSpriteViewerStepSpriteId(Sint32 value, Sint32 delta);
-void                fdSpriteViewerPlaceRing(void);
+void                   fdSpriteViewerSetLayerPriority(Sint32 layerIndex, Sint32 priority);
+void                   fdSpriteViewerSetLayerColorMode(Sint32 layerIndex, Sint32 colorMode);
+Sint32 fdSpriteViewerStartStaggeredAnimations(Sint32 layerIndex, Sint32 animationIndex);
+void   fdSpriteViewerSetLayerSprite(Sint32 layerIndex, Sint32 spriteId);
+void   fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *positions);
+Sint32 fdSpriteViewerStepSpriteId(Sint32 spriteId, Sint32 delta);
+void   fdSpriteViewerPlaceRing(void);
 
 enum
 {
-    // The sprite copies and their ring positions; a facing kind places 4, 6, 8 or 10 of them.
-    UI_SPRITE_VIEWER_COPY_COUNT   = 10,
-    UI_SPRITE_VIEWER_SPRITE_LIMIT = 716, // sprite ids 0 to 715 are offered
-    UI_SPRITE_VIEWER_ANIMATION_LIMIT =
-        100,                             // animations 0 to 99
+    // The copies of the sprite and their places on the ring; a facing kind uses 4, 6, 8 or 10 of
+    // them (fdSpriteViewerLayOutRing).
+    SPRITE_VIEWER_COPY_COUNT   = 10,
+    SPRITE_VIEWER_SPRITE_LIMIT = 716, // sprite ids 0 to 715 are offered
+    SPRITE_VIEWER_ANIMATION_LIMIT =
+        100,                          // animations 0 to 99
              // A sprite animation priority above 3, which fdSpriteComposePicture skips.
-    UI_SPRITE_VIEWER_HIDDEN_PRIORITY = 8,
+    SPRITE_VIEWER_HIDDEN_PRIORITY = 8,
     // The sprite ids L and R step by while Start is held: any step past one goes to the next stop
     // of SpriteViewerSkipStops.
-    UI_SPRITE_VIEWER_FAST_STEP       = 10,
+    SPRITE_VIEWER_FAST_STEP       = 10,
     // SpriteViewerSkipStops' entries, its end marker the last.
-    UI_SPRITE_VIEWER_SKIP_STOPS      = 10,
+    SPRITE_VIEWER_SKIP_STOPS      = 10,
     // The colour SPRITE_COLOR_FILL paints in the viewer (DecodeFillByte): colour 3 of the basic
     // sprite palette, orange.
-    UI_SPRITE_VIEWER_FILL_COLOR      = 3,
+    SPRITE_VIEWER_FILL_COLOR      = 3,
     // DebugMode while the viewer runs. Every reader tests it only for nonzero, so 2 turns on the
     // same debug keys any other value would.
-    UI_SPRITE_VIEWER_DEBUG_MODE      = 2
+    SPRITE_VIEWER_DEBUG_MODE      = 2
 };
 
 // An angle's bits: shifted up and back down, a value keeps only them.
 #define ANGLE_BITS 16
 
 // What left and right choose for L and R to change on the selected sprite animation.
-typedef enum UI_SPR_VIEWER_EDIT_MODE
+typedef enum SPR_VIEWER_EDIT_MODE
 {
-    UI_SPRITE_VIEWER_EDIT_ANIMATION,
-    UI_SPRITE_VIEWER_EDIT_SPRITE,
-    UI_SPRITE_VIEWER_EDIT_PRIORITY,
-    UI_SPRITE_VIEWER_EDIT_COLOR,
-    UI_SPRITE_VIEWER_EDIT_COUNT
-} UI_SPR_VIEWER_EDIT_MODE;
+    SPRITE_VIEWER_EDIT_ANIMATION,
+    SPRITE_VIEWER_EDIT_SPRITE,
+    SPRITE_VIEWER_EDIT_PRIORITY,
+    SPRITE_VIEWER_EDIT_COLOR,
+    SPRITE_VIEWER_EDIT_COUNT
+} SPR_VIEWER_EDIT_MODE;
 
 // One sprite animation the sprite viewer edits.
-typedef struct UI_SPR_VIEWER_LAYER
+typedef struct SPR_VIEWER_LAYER
 {
     Sint16 spriteId;       // metadata record selected for this layer
     Sint16 animationIndex; // animation script selected from that metadata
     Uint8  enabled;        // zero hides it by a priority above the drawing range
     Sint8  priority;       // drawing order, 0 to 3
     Sint8  colorMode;      // SPR_COL_MODE; the viewer cycles through 0 to 15
-} UI_SPR_VIEWER_LAYER;
+} SPR_VIEWER_LAYER;
 
 // The debug sprite viewer, in The Broken Seal's form with this game's changes; it never returns.
 void fdSpriteViewerRun(void)
 {
-    UI_SPR_VIEWER_LAYER layers[SPRITE_ANIMATION_COUNT];
-    volatile Uint32     zero;
-    Sint32              x;
-    Sint32              y;
-    Uint32              editMode;
-    Sint32              shadowsEnabled;
-    Uint32              backdrop;
-    void               *ring;
-    Uint32              selectedLayer;
-    Uint32              i;
-    Sint32              spriteId;
-    Sint32              changed;
+    SPR_VIEWER_LAYER layers[SPRITE_ANIMATION_COUNT];
+    volatile Uint32  zero;
+    Sint32           x;
+    Sint32           y;
+    Uint32           editMode;
+    Sint32           shadowsEnabled;
+    Uint32           backdrop;
+    void            *ring;
+    Uint32           selectedLayer;
+    Uint32           i;
+    Sint32           spriteId;
+    Sint32           changed;
 
     x              = 144;
     y              = 96;
-    editMode       = UI_SPRITE_VIEWER_EDIT_SPRITE;
+    editMode       = SPRITE_VIEWER_EDIT_SPRITE;
     selectedLayer  = 0;
     shadowsEnabled = 1;
     backdrop       = 0;
     ring           = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, 160);
-    DecodeFillByte = UI_SPRITE_VIEWER_FILL_COLOR;
+    DecodeFillByte = SPRITE_VIEWER_FILL_COLOR;
     DMA_FILL32_CELL(zero, 0, ring, 4);
     DMA_FILL32_CELL(zero, 0, layers, sizeof(layers));
     spriteId = fdSpriteViewerStepSpriteId(-1, 1);
@@ -90,7 +96,7 @@ void fdSpriteViewerRun(void)
         layers[i].spriteId       = spriteId;
     }
     layers[0].enabled           = 1;
-    DebugMode                   = UI_SPRITE_VIEWER_DEBUG_MODE;
+    DebugMode                   = SPRITE_VIEWER_DEBUG_MODE;
     REG_BLDCNT                  = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     *(volatile Uint16 *)BG_PLTT = RGB(0, 0, 31);
     REG_DISPCNT                 = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_OBJ_ON;
@@ -105,7 +111,7 @@ restart:
     fdSpritePictureCacheLoad(0, MapGridMetatileBuffer, layers[0].spriteId, 0);
     if (fdResourceGetMetadataRecordStub(layers[0].spriteId)->drawKind == ANIM_FACING_TWO_PART)
         fdSpritePictureCacheLoad(1, ActorSpriteSlots, layers[0].spriteId + 1, 0);
-    for (i = 0; i < UI_SPRITE_VIEWER_COPY_COUNT; i++)
+    for (i = 0; i < SPRITE_VIEWER_COPY_COUNT; i++)
     {
         SPR   *sprite;
         Sint32 part = 0;
@@ -124,7 +130,7 @@ restart:
         if (layers[i].enabled != 0)
             fdSpriteViewerSetLayerPriority(i, layers[i].priority);
         else
-            fdSpriteViewerSetLayerPriority(i, UI_SPRITE_VIEWER_HIDDEN_PRIORITY);
+            fdSpriteViewerSetLayerPriority(i, SPRITE_VIEWER_HIDDEN_PRIORITY);
         fdSpriteViewerSetLayerColorMode(i, layers[i].colorMode);
         fdSpriteViewerStartStaggeredAnimations(i, layers[i].animationIndex);
     }
@@ -156,9 +162,9 @@ next:
             if (PerWork.repeat & KEY_DOWN)
                 selectedLayer = (selectedLayer + 1) & (SPRITE_ANIMATION_COUNT - 1);
             if (PerWork.repeat & KEY_LEFT)
-                editMode = (editMode - 1) & (UI_SPRITE_VIEWER_EDIT_COUNT - 1);
+                editMode = (editMode - 1) & (SPRITE_VIEWER_EDIT_COUNT - 1);
             if (PerWork.repeat & KEY_RIGHT)
-                editMode = (editMode + 1) & (UI_SPRITE_VIEWER_EDIT_COUNT - 1);
+                editMode = (editMode + 1) & (SPRITE_VIEWER_EDIT_COUNT - 1);
         }
 
         if (PerWork.push & KEY_START)
@@ -166,7 +172,7 @@ next:
             SPR *sprites    = RamHeapSlots->sprites;
 
             shadowsEnabled ^= 1;
-            for (i = 0; i < UI_SPRITE_VIEWER_COPY_COUNT; i++)
+            for (i = 0; i < SPRITE_VIEWER_COPY_COUNT; i++)
             {
                 sprites->flags = shadowsEnabled;
                 sprites++;
@@ -175,7 +181,7 @@ next:
 
         switch (editMode)
         {
-            case UI_SPRITE_VIEWER_EDIT_ANIMATION:
+            case SPRITE_VIEWER_EDIT_ANIMATION:
                 // The second sprite animation follows the first's animation.
                 if (selectedLayer == 1)
                     break;
@@ -191,20 +197,20 @@ next:
                 if (!(PerWork.repeat & KEY_R))
                     break;
                 layers[selectedLayer].animationIndex++;
-                if (layers[selectedLayer].animationIndex > UI_SPRITE_VIEWER_ANIMATION_LIMIT - 1)
-                    layers[selectedLayer].animationIndex = UI_SPRITE_VIEWER_ANIMATION_LIMIT - 1;
+                if (layers[selectedLayer].animationIndex > SPRITE_VIEWER_ANIMATION_LIMIT - 1)
+                    layers[selectedLayer].animationIndex = SPRITE_VIEWER_ANIMATION_LIMIT - 1;
                 if (selectedLayer == 0)
                     layers[1].animationIndex = layers[0].animationIndex;
                 goto next;
 
-            case UI_SPRITE_VIEWER_EDIT_SPRITE:
+            case SPRITE_VIEWER_EDIT_SPRITE:
             {
                 Sint32 steps;
 
                 changed = 0;
                 steps   = 1;
                 if (PerWork.data & KEY_START)
-                    steps = UI_SPRITE_VIEWER_FAST_STEP;
+                    steps = SPRITE_VIEWER_FAST_STEP;
                 if (PerWork.repeat & KEY_L)
                 {
                     layers[selectedLayer].spriteId =
@@ -232,7 +238,7 @@ next:
                 goto next;
             }
 
-            case UI_SPRITE_VIEWER_EDIT_PRIORITY:
+            case SPRITE_VIEWER_EDIT_PRIORITY:
                 changed = 0;
                 if (PerWork.repeat & KEY_L)
                 {
@@ -254,7 +260,7 @@ next:
                     fdSpriteViewerSetLayerPriority(selectedLayer, layers[selectedLayer].priority);
                 goto next;
 
-            case UI_SPRITE_VIEWER_EDIT_COLOR:
+            case SPRITE_VIEWER_EDIT_COLOR:
                 changed = 0;
                 if (PerWork.repeat & KEY_L)
                 {
@@ -279,7 +285,7 @@ next:
 
         if (PerWork.repeat & KEY_A)
         {
-            if (editMode == UI_SPRITE_VIEWER_EDIT_ANIMATION)
+            if (editMode == SPRITE_VIEWER_EDIT_ANIMATION)
             {
                 if (selectedLayer != 1)
                 {
@@ -299,10 +305,12 @@ next:
                 fdSpriteViewerSetLayerPriority(selectedLayer,
                                                layers[selectedLayer].enabled != 0
                                                    ? layers[selectedLayer].priority
-                                                   : UI_SPRITE_VIEWER_HIDDEN_PRIORITY);
+                                                   : SPRITE_VIEWER_HIDDEN_PRIORITY);
                 goto next;
             }
         }
+        // Select reloads the sprite metadata (a call that does nothing in the retail game) and
+        // starts again.
         if (PerWork.repeat & KEY_SELECT)
         {
             syInitEvent();
@@ -313,22 +321,21 @@ next:
         {
             volatile Uint16 *palette = (volatile Uint16 *)BG_PLTT;
             const Uint16    *colors  = SpriteViewerBackdropColors;
+
+            // B steps the backdrop through its eight colours.
             backdrop++;
             backdrop &= 7;
-            // B steps the backdrop through its eight colours.
             *palette  = *(const Uint16 *)((Uint32)colors + (backdrop << 1));
         }
         sySynch(1);
     }
 }
 
-extern const Uint16 SpriteViewerSkipStops[];
-
 // Steps a sprite id (0 to 715) by delta: a step of one wraps around the range, a larger step
-// forward goes to the next stop above value and one back to the last stop below it
-// (SpriteViewerSkipStops, ended by (Uint16)-1, from which a step forward wraps to 0). A delta of 0
-// returns value unchanged.
-Sint32              fdSpriteViewerStepSpriteId(Sint32 value, Sint32 delta)
+// forward goes to the next stop above spriteId and one back to the last stop below it
+// (SpriteViewerSkipStops, from which a step forward wraps to 0). A delta of 0 returns spriteId
+// unchanged.
+Sint32 fdSpriteViewerStepSpriteId(Sint32 spriteId, Sint32 delta)
 {
     Sint32 step;
 
@@ -339,57 +346,57 @@ Sint32              fdSpriteViewerStepSpriteId(Sint32 value, Sint32 delta)
             step = -delta;
         if (step == 1)
         {
-            value += delta;
-            if (value < 0)
-                value = UI_SPRITE_VIEWER_SPRITE_LIMIT - 1;
-            if (value >= UI_SPRITE_VIEWER_SPRITE_LIMIT)
-                value = 0;
+            spriteId += delta;
+            if (spriteId < 0)
+                spriteId = SPRITE_VIEWER_SPRITE_LIMIT - 1;
+            if (spriteId >= SPRITE_VIEWER_SPRITE_LIMIT)
+                spriteId = 0;
         }
         else if (delta > 0)
         {
             Uint32 i;
 
-            for (i = 0; i < UI_SPRITE_VIEWER_SKIP_STOPS; i++)
+            for (i = 0; i < SPRITE_VIEWER_SKIP_STOPS; i++)
             {
-                if (value < SpriteViewerSkipStops[i])
+                if (spriteId < SpriteViewerSkipStops[i])
                 {
-                    value = SpriteViewerSkipStops[i];
-                    if (value == (Uint16)-1)
-                        value = 0;
+                    spriteId = SpriteViewerSkipStops[i];
+                    if (spriteId == (Uint16)-1)
+                        spriteId = 0;
                     break;
                 }
             }
         }
-        else if (value == 0)
+        else if (spriteId == 0)
         {
-            value = SpriteViewerSkipStops[UI_SPRITE_VIEWER_SKIP_STOPS - 2];
+            spriteId = SpriteViewerSkipStops[SPRITE_VIEWER_SKIP_STOPS - 2];
         }
         else
         {
             Sint32 i;
 
-            for (i = UI_SPRITE_VIEWER_SKIP_STOPS - 2; i >= 0; i--)
+            for (i = SPRITE_VIEWER_SKIP_STOPS - 2; i >= 0; i--)
             {
-                if (value > SpriteViewerSkipStops[i])
+                if (spriteId > SpriteViewerSkipStops[i])
                 {
-                    value = SpriteViewerSkipStops[i];
+                    spriteId = SpriteViewerSkipStops[i];
                     break;
                 }
             }
         }
-        return value;
+        return spriteId;
     }
 #if FIX_FUNCTION_SIGNATURES
-    return value;
+    return spriteId;
 #else
-    // UB: no return statement for a delta of 0; UBFIX returns value unchanged.
+    // UB: no return statement for a delta of 0; UBFIX returns spriteId unchanged.
 #endif
 }
 
-// Lays out the sprite viewer's ring around pixel (x, z): one position per facing of the first
-// sprite's facing kind (6, 8, 10 or 4, or two opposite pairs for ANIM_FACING_TWO_PART), 56 pixels
-// out (40 for a two-part sprite). B held turns the ring. Called by fdSpriteViewerRun when it starts
-// and while Start moves the ring.
+// Lays out the sprite viewer's ring around (centerX, centerY), in pixels: one position per facing
+// of the first sprite's facing kind (6, 8, 10 or 4, or two opposite pairs for
+// ANIM_FACING_TWO_PART), 56 pixels out (40 for a two-part sprite). B held turns the ring. Called by
+// fdSpriteViewerRun when it starts and while Start moves the ring.
 void fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *positions)
 {
     SPR_PLACEMENT *pair;
@@ -416,7 +423,7 @@ void fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *pos
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(60));
             }
-            for (; i < UI_SPRITE_VIEWER_COPY_COUNT; i++)
+            for (; i < SPRITE_VIEWER_COPY_COUNT; i++)
                 positions++;
             break;
         case ANIM_FACING_FIVE_PICTURES:
@@ -434,12 +441,12 @@ void fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *pos
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(45));
             }
-            for (; i < UI_SPRITE_VIEWER_COPY_COUNT; i++)
+            for (; i < SPRITE_VIEWER_COPY_COUNT; i++)
                 positions++;
             break;
         case ANIM_FACING_FOUR_PICTURES:
         case ANIM_FACING_SIX_PICTURES:
-            for (i = 0; i < UI_SPRITE_VIEWER_COPY_COUNT; i++)
+            for (i = 0; i < SPRITE_VIEWER_COPY_COUNT; i++)
             {
                 angle             <<= ANGLE_BITS;
                 positions->x        = toFIXED(centerX);
@@ -491,41 +498,42 @@ void fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *pos
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(90));
             }
-            for (i = 4; i < UI_SPRITE_VIEWER_COPY_COUNT; i++)
+            for (i = 4; i < SPRITE_VIEWER_COPY_COUNT; i++)
                 positions++;
             break;
     }
 }
 
-// Gives sprite animation slot of each of the viewer's ten sprites the colour mode value.
-void fdSpriteViewerSetLayerColorMode(Sint32 slot, Sint32 value)
+// Gives sprite animation layerIndex (0 to 3) of each of the viewer's ten sprites the colour mode.
+void fdSpriteViewerSetLayerColorMode(Sint32 layerIndex, Sint32 colorMode)
 {
     SPR   *sprites = RamHeapSlots->sprites;
     Sint32 count;
 
-    for (count = 0; count < 10; count++)
+    for (count = 0; count < SPRITE_VIEWER_COPY_COUNT; count++)
     {
-        sprites->entries[slot & 3]->colorMode = value;
+        sprites->entries[layerIndex & 3]->colorMode = colorMode;
         sprites++;
     }
 }
 
-// Gives sprite animation slot of each of the viewer's ten sprites the drawing order value.
-void fdSpriteViewerSetLayerPriority(Sint32 slot, Sint32 value)
+// Gives sprite animation layerIndex of each of the viewer's ten sprites the drawing order priority.
+void fdSpriteViewerSetLayerPriority(Sint32 layerIndex, Sint32 priority)
 {
     SPR   *sprites = RamHeapSlots->sprites;
     Sint32 count;
 
-    for (count = 0; count < 10; count++)
+    for (count = 0; count < SPRITE_VIEWER_COPY_COUNT; count++)
     {
-        sprites->entries[slot & 3]->priority = value;
+        sprites->entries[layerIndex & 3]->priority = priority;
         sprites++;
     }
 }
 
-// Starts animation value on sprite animation slot of each of the viewer's ten sprites, each one a
-// tick (16 timer units) behind the last, so the copies are staggered.
-Sint32 fdSpriteViewerStartStaggeredAnimations(Sint32 slot, Sint32 value)
+// Starts animationIndex on sprite animation layerIndex of each of the viewer's ten sprites, each
+// one a tick (16 timer units) behind the last, so the copies are staggered. Also sets each copy's
+// offsetY and clears its rotation.
+Sint32 fdSpriteViewerStartStaggeredAnimations(Sint32 layerIndex, Sint32 animationIndex)
 {
     Sint32              zero;
     Sint32              count;
@@ -536,7 +544,7 @@ Sint32 fdSpriteViewerStartStaggeredAnimations(Sint32 slot, Sint32 value)
 
     state  = RamHeapSlots->sprites;
     count  = 0;
-    offset = (3 & slot) * sizeof(SPR_ANIMATION *) + offsetof(SPR, entries);
+    offset = (3 & layerIndex) * sizeof(SPR_ANIMATION *) + offsetof(SPR, entries);
     zero   = 0;
     do
     {
@@ -544,10 +552,10 @@ Sint32 fdSpriteViewerStartStaggeredAnimations(Sint32 slot, Sint32 value)
         if (entry->scripts != 0)
         {
             metadata = fdResourceGetMetadataRecordStub(entry->animationId);
-            if (value < metadata->animationCount)
+            if (animationIndex < metadata->animationCount)
             {
                 entry->kind         = metadata->drawKind;
-                entry->script       = entry->scripts[value];
+                entry->script       = entry->scripts[animationIndex];
                 entry->timer        = count * SPRITE_ANIMATION_NORMAL_STEP;
                 entry->step         = SPRITE_ANIMATION_NORMAL_STEP;
                 entry->scriptOffset = zero;
@@ -559,38 +567,35 @@ Sint32 fdSpriteViewerStartStaggeredAnimations(Sint32 slot, Sint32 value)
         }
         count += 1;
         state += sizeof(SPR);
-    } while (count <= 9);
+    } while (count <= SPRITE_VIEWER_COPY_COUNT - 1);
 #if FIX_FUNCTION_SIGNATURES
     return 0;
 #else
-    // UB: an int function with no return statement. fdSpriteViewerRun's calls treat r0 as set by
-    // it, which is how the ROM schedules their arguments.
+    // UB: an int function with no return statement; UBFIX returns 0.
 #endif
 }
 
-// Sets sprite no on sprite animation slot of each of the viewer's ten sprites, and resets each
+// Sets spriteId on sprite animation layerIndex of each of the viewer's ten sprites, and resets each
 // sprite animation from its new metadata.
-void fdSpriteViewerSetLayerSprite(Sint32 slot, Sint32 no)
+void fdSpriteViewerSetLayerSprite(Sint32 layerIndex, Sint32 spriteId)
 {
     SPR   *sprites = RamHeapSlots->sprites;
     Sint32 count;
 
-    fdResourceGetMetadataRecordStub(no);
-    for (count = 0; count < 10; count++)
+    fdResourceGetMetadataRecordStub(spriteId);
+    for (count = 0; count < SPRITE_VIEWER_COPY_COUNT; count++)
     {
-        SPR_ANIMATION *entry = sprites->entries[slot & 3];
+        SPR_ANIMATION *entry = sprites->entries[layerIndex & 3];
 
-        entry->animationId   = no;
+        entry->animationId   = spriteId;
         fdSpriteAnimationReset(entry);
         sprites++;
     }
 }
 
-extern const SPR_SCALE SpriteViewerScale;
-
 // Each tick in the sprite viewer: places each copy of the sprite at its ring position, facing the
 // way that position stands for.
-void                   fdSpriteViewerPlaceRing(void)
+void fdSpriteViewerPlaceRing(void)
 {
     SPR      *sprites = RamHeapSlots->sprites;
     Uint32    kind    = sprites->entries[0]->kind;
@@ -624,7 +629,7 @@ void                   fdSpriteViewerPlaceRing(void)
         case ANIM_FACING_SIX_PICTURES:
             angle = 0;
             step  = DEGtoANG(36);
-            count = UI_SPRITE_VIEWER_COPY_COUNT;
+            count = SPRITE_VIEWER_COPY_COUNT;
             break;
         case ANIM_FACING_TWO_PART:
             angle = 0;

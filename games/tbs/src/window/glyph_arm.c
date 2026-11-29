@@ -1,12 +1,12 @@
-// The text canvas renderer, and the window edges of the screen transition, compiled as ARM code and
-// copied to RAM to run.
+// The window system's two routines that run as ARM code from a copy in RAM: drawing a character
+// into a text window's canvas, and reading the windows' borders into the screen transition's window
+// edges. Their callers, mnGlyphDraw and mnScanlineWindowFillSpans, copy them into RAM for each call
+// (RAM_CODE_LOAD), into IWRAM when the copy fits: its 32-bit bus fetches an ARM instruction in one
+// read, where the cartridge's 16-bit bus takes two.
 //
 // A text window draws its text into a canvas of 4bpp tiles in VRAM (TEXT_CANVAS_VRAM, mapped by
 // mnWindowMapTextCanvasTiles). The canvas tiles run down columns: each column of tiles is as tall
-// as the window's interior, which is the window height less its two border rows. mnGlyphDraw and
-// mnScanlineWindowFillSpans copy these functions into RAM for each call, as the tree walker is
-// copied: RAM_CODE_LOAD takes IWRAM when the copy fits, whose 32-bit bus fetches an ARM instruction
-// in one read, where the cartridge's 16-bit bus takes two.
+// as the window's interior, which is the window height less its two border rows.
 
 #include "window/glyph_arm.h"
 #include "edition.h"
@@ -26,8 +26,9 @@
 #define ENGLISH_FONT_LAST_CODE      143
 // A main-font glyph's bytes, as GLYPH lays one out: its width, then its rows, a halfword each.
 #define FONT_GLYPH_BYTES            ((1 + FONT_GLYPH_ROWS) * 2)
-// The rows of a main-font glyph mnGlyphDrawArm draws. It reads the codes up to TEXT_LAST_FONT_CODE
-// MAIN_FONT_GLYPH_BYTES apart in every edition, the Japanese layout of a width and 12 rows.
+// The rows of a main-font glyph mnGlyphDrawArm draws, and the Japanese font's glyph size: a width
+// and 12 rows. Only the Japanese edition draws main-font characters here; the others always pass a
+// font (mnGlyphDraw), and the main-font path they keep still reads the Japanese layout.
 #define MAIN_FONT_GLYPH_ROWS        12
 #define MAIN_FONT_GLYPH_BYTES       ((1 + MAIN_FONT_GLYPH_ROWS) * 2)
 // The Japanese small font's rows: a byte each.
@@ -61,12 +62,12 @@ static __inline__ void mnTextSetCanvasPixel(Uint32 windowHeight,
 // window's interior, and returns how far the text advances.
 //
 // With font set, the character comes from that small font: in Japanese SMALL_FONT_ROWS rows of a
-// bit a pixel, elsewhere the 8x8 characters of the window tiles. With no font, it comes from the
-// main font (FontGlyphs, and in Japanese FontKanjiGlyphs from KANJI_FIRST_CODE), drawn in four
-// passes: the first three draw an outline in colour 5, offset left, right and down when the window
-// has WINDOW_FLAG_OUTLINED_TEXT, and the last draws the glyph itself in colour 1. In Japanese a
-// kana mark sits over the character before it and advances 0; in English a code past
-// ENGLISH_FONT_LAST_CODE draws nothing and advances 1.
+// bit a pixel, elsewhere the 8x8 characters of the window tiles. With no font, which only the
+// Japanese edition passes, it comes from the main font (FontGlyphs, and in Japanese FontKanjiGlyphs
+// from KANJI_FIRST_CODE), drawn in four passes: the first three draw an outline in colour 5, offset
+// left, right and down when the window has WINDOW_FLAG_OUTLINED_TEXT, and the last draws the glyph
+// itself in colour 1. In Japanese a kana mark sits over the character before it and advances 0; in
+// English a code past ENGLISH_FONT_LAST_CODE draws nothing and advances 1.
 Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, const Uint8 *font)
 {
     const Uint16 *glyphRows;
@@ -383,13 +384,13 @@ void mnScanlineWindowBuildEdges(Uint16 *scanlineBounds, Uint16 *tilemap)
                         bottomRight = left + 7;
                         foundLeftEdge++;
                         break;
-                    // Outside Japanese the left edge meeting a divider counts as a side too. XXX
-                    // (no evidence): why tile 7 counts as a side; it is blank in every edition's
-                    // window tiles and no code writes it into the UI tilemap, so no screen shows
-                    // it.
+                    // XXX (no evidence): why tile 7 counts as a side; it is blank in every
+                    // edition's window tiles and no code writes it into the UI tilemap, so no
+                    // screen shows it.
                     case WINDOW_TILE(7):
                     case WINDOW_TILE_BORDER_LEFT:
 #if TRANSITION_MASK_COUNTS_SIDE_TEES
+                    // Outside Japanese a side meeting a divider counts too.
                     case WINDOW_TILE_BORDER_LEFT_TEE:
 #endif
                         left        = tileColumn * 8;

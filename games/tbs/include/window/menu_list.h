@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_MENU_LIST_H
 #define ALCHEMY_MENU_LIST_H
 
-// Menu lists: sprites, cursors, the party status window and paged selections.
+// The menus' sprites and cursors, the party status window's layout, and the battle command menus'
+// state, with its remembered page and row.
 
 #include "edition.h"
 #include "static_assert.h"
@@ -52,8 +53,8 @@ typedef struct MENU_SPR
     } oam;
 } MENU_SPR;
 
-// A cursor or prompt sprite: MENU_SPR's layout with its OAM fields named directly, for code that
-// never writes the attributes as words.
+// Unused: MENU_SPR's layout with its OAM fields named directly, for a sprite whose attributes are
+// never written as words; nothing in the game declares one.
 typedef struct CURSOR_SPR
 {
     struct CURSOR_SPR *next;
@@ -188,7 +189,8 @@ STATIC_ASSERT(offsetof(BATTLE_MENU_STATE, chosenDjinn) == 228);
     } while (0)
 
 #define BattleMenuStateWork (*(BATTLE_MENU_STATE **)&HeapSlots[HEAP_SLOT_BATTLE_MENU])
-// The animated cursor's ticks, 16 by 16 at a byte a pixel (graphics/ui/sprite_cursors/spin).
+// The animated cursor's pictures, a spinning pink gem, each 16 by 16 at a byte a pixel
+// (graphics/ui/sprite_cursors/spin).
 extern const Uint8 MenuAnimatedCursorTiles[];
 
 #endif

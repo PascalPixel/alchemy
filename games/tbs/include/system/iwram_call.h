@@ -7,9 +7,9 @@
 // Code writes `sySquartIWRAM(value)` or `syIntegerDivide(dividend, divisor)`, and the inline calls
 // the function at its fixed address.
 //
-// A file of its own, which system.h includes in place, because the units built as ARM code include
-// it without the rest of system.h: another inline seen before their functions would renumber their
-// labels. Its types and work areas are in system/definitions.h and system/globals.h.
+// A file of its own, which system.h includes in place, so that the files built as ARM code can
+// include it without the rest of system.h. Its types and work areas are in system/definitions.h and
+// system/globals.h.
 
 #include "system/definitions.h"
 #include "system/globals.h"

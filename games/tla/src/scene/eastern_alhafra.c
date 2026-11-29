@@ -25,6 +25,19 @@
 #include "graphics/palette_buffers.h"
 #include "macros.h"
 
+extern ACTOR_PLACE                 EasternAlhafraPlacements[];
+extern ACTOR_PLACE                 EasternAlhafraPlacementsAfterBriggsCaught[];
+extern Uint16                      EasternAlhafraPoundStakes[];
+extern MAP_GRID_METATILE_ANIMATION EasternAlhafraShipDoor;
+extern Uint8                       EasternAlhafraWaveTableIndex[];
+extern Sint32                      EasternAlhafraFirstWorkerCheerScript[];
+extern Sint32                      EasternAlhafraSecondWorkerCheerScript[];
+extern Uint32                      EasternAlhafraFirstWorkerRunScript[];
+extern Uint32                      EasternAlhafraSecondWorkerRunScript[];
+extern Sint32                      EasternAlhafraRunOffScript[];
+extern Uint32                      QuestionMarkScript[];
+extern Uint16                      PushKinds[];
+
 // Story flags of the mast puzzle and its scripts.
 #define FLAG_DOCK_CRATE_SUNK               0x8a0 // ACTOR_DOCK_CRATE
 #define FLAG_SAIL_CRATE_SUNK               0x8a1 // ACTOR_SAIL_CRATE
@@ -180,10 +193,6 @@ enum
     ANIM_MAYOR_KEEP_SHAKING_HEAD = 5
 };
 
-struct ACTOR;
-struct EFFECT_SPR;
-struct VECTOR3;
-
 // A push, as scPushTargetFindStop works it out: where the pushed actor comes to rest, how big it is
 // and which actor it is.
 typedef struct PUSH_TARGET
@@ -197,7 +206,11 @@ typedef struct PUSH_TARGET
     void  *callback;
 } PUSH_TARGET;
 
-void               scEasternAlhafraPlaceClearedDebris(void);
+// The harbour water's two tables of BG1 offsets, a halfword a screen line: one an HBlank DMA reads
+// while the other is filled for the next tick.
+// clang-format off
+Uint16 EasternAlhafraWaveLines[2][DISPLAY_HEIGHT] BSS_DATA ALIGNED(16);
+// clang-format on
 
 // A party member walks to the leader and is gone, back in the party.
 static inline void scActorRejoinLeader(Sint32 id)
@@ -215,45 +228,26 @@ static inline void scActorRejoinLeader(Sint32 id)
     fdActorSetPos(id, 0, 0);
 }
 
-void          scRockSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
-
-void          scEasternAlhafraStartFallingRocks(void);
-void          scRockEndFalling(void);
-
-void          scEasternAlhafraAskIfFinished(void);
-void          scEasternAlhafraWorkersSeeBlockGone(void);
-void          scEasternAlhafraMayorFindsShipGone(void);
-
-extern Sint32 EasternAlhafraFirstWorkerCheerScript[];
-extern Sint32 EasternAlhafraSecondWorkerCheerScript[];
-extern Uint32 EasternAlhafraFirstWorkerRunScript[];
-extern Uint32 EasternAlhafraSecondWorkerRunScript[];
-extern Sint32 EasternAlhafraRunOffScript[];
-
-// Sets up a falling rock's width by height sprite of the given shape at its first tile.
-void          scEasternAlhafraInitRockSprite(
-             EFFECT_SPR *sprite, Sint32 width, Sint32 height, Uint32 attributes, Sint32 tile);
-
-void          scParticleUpdateFalling(void);
-
-extern Uint16 PushKinds[];
-
-ACTOR        *scPushTargetFindAhead(Sint32 *direction, Sint32 *number, Sint32 *kind);
-
-void          scActorStopAtPushTarget(ACTOR *actor);
-
-void          fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
-
+void   scEasternAlhafraPlaceClearedDebris(void);
+void   scEasternAlhafraOverhearWorkers(void);
+void   scEasternAlhafraAskIfFinished(void);
+void   scEasternAlhafraWorkersSeeBlockGone(void);
+void   scEasternAlhafraMayorFindsShipGone(void);
+void   scEasternAlhafraStartFallingRocks(void);
+void   scRockSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
+void   scRockEndFalling(void);
+void   scParticleUpdateFalling(void);
+void   scPillarPlace(const Uint16 *list);
+ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *number, Sint32 *kind);
+void   scPushTargetPush(PUSH_TARGET target);
+void   scActorStopAtPushTarget(ACTOR *actor);
+void   fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 // fdLeaderPushObjectAhead through this overlay's own stub: pushes the object ahead of the leader on
 // by a metatile.
-Sint32        scEasternAlhafraPushObjectAhead();
-// The harbour water's two tables of BG1 offsets, a halfword a screen line: one an HBlank DMA reads
-// while the other is filled for the next tick.
-Uint16 EasternAlhafraWaveLines[2][DISPLAY_HEIGHT] BSS_DATA ALIGNED(16);
-
-extern Uint16                                              EasternAlhafraPoundStakes[];
-extern ACTOR_PLACE                                         EasternAlhafraPlacements[];
-extern ACTOR_PLACE    EasternAlhafraPlacementsAfterBriggsCaught[];
+Sint32 scEasternAlhafraPushObjectAhead();
+// Sets up a falling rock's width by height sprite of the given shape at its first tile.
+void   scEasternAlhafraInitRockSprite(
+      EFFECT_SPR *sprite, Sint32 width, Sint32 height, Uint32 attributes, Sint32 tile);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -369,14 +363,12 @@ void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
 
 #include "text/msg_ids.h"
 
-extern MAP_GRID_METATILE_ANIMATION EasternAlhafraShipDoor;
-
 // A crate or rock that Felix has pushed or Moved off the junk into the water falls in and sinks
 // with three splashes. Each has its own spot: the dock crate at metatile (31, 32), the crate at the
 // foot of the sail at (25, 33), the rock under the log at (21, 33) and the east pole's rock at (27,
 // 33). A crate stays there just under the water as a stepping stone Felix can hop across; a rock is
 // gone. Stopping anywhere else, nothing happens.
-void                               scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
+void scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
 {
     ACTOR *actor;
     ACTOR *splashes[4];
@@ -392,8 +384,8 @@ void                               scEasternAlhafraFinishPushing(Sint32 mode, Si
     z     = FIELD_METATILE(actor->z.fixed);
     if (id == ACTOR_DOCK_CRATE)
     {
-        syFieldMapGridSetMetatileBehavior(toFIXED(528), toFIXED(512), 2, 0);
-        syFieldMapGridSetMetatileBehavior(toFIXED(512), toFIXED(512), 2, 0);
+        syFieldMapGridSetMetatileBehavior(toFIXED(528), toFIXED(512), 2, METATILE_BEHAVIOR_NORMAL);
+        syFieldMapGridSetMetatileBehavior(toFIXED(512), toFIXED(512), 2, METATILE_BEHAVIOR_NORMAL);
     }
     if (x == 31 && z == 32)
     {
@@ -464,7 +456,7 @@ void scEasternAlhafraStartPushingRockUnderLog(Sint32 unused, Sint32 id)
     syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(480), 2, METATILE_BEHAVIOR_WALL);
     syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(496), 2, METATILE_BEHAVIOR_WALL);
     syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(512), 2, METATILE_BEHAVIOR_WALL);
-    syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, 0);
+    syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, METATILE_BEHAVIOR_NORMAL);
 }
 
 // The rock under the log stops after a push along the sail's west pole. If it has come off the
@@ -483,14 +475,14 @@ void scEasternAlhafraFinishPushingRockUnderLog(Sint32 mode, Sint32 id)
     open  = 0;
     if (x == 21 && z == 33)
         open = 1;
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(464), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(480), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(496), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(512), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(464), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(480), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(496), 2, 0);
-    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(512), 2, 0);
+    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(464), 2, METATILE_BEHAVIOR_NORMAL);
+    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(480), 2, METATILE_BEHAVIOR_NORMAL);
+    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(496), 2, METATILE_BEHAVIOR_NORMAL);
+    syFieldMapGridSetMetatileBehavior(toFIXED(320), toFIXED(512), 2, METATILE_BEHAVIOR_NORMAL);
+    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(464), 2, METATILE_BEHAVIOR_NORMAL);
+    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(480), 2, METATILE_BEHAVIOR_NORMAL);
+    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(496), 2, METATILE_BEHAVIOR_NORMAL);
+    syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(512), 2, METATILE_BEHAVIOR_NORMAL);
     syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, METATILE_BEHAVIOR_WALL);
     if (open)
         fdCameraMoveTo(336, CAMERA_KEEP, 560, 1);
@@ -498,9 +490,6 @@ void scEasternAlhafraFinishPushingRockUnderLog(Sint32 mode, Sint32 id)
     if (open)
         syScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
 }
-
-void scEasternAlhafraOverhearWorkers(void);
-void scPushTargetPush(PUSH_TARGET target);
 
 // Felix walks into the log lying across the sail's west pole from its west end (metatiles (19, 27)
 // to (19, 31)). Once the rock under the log has sunk, pushing it south: the camera pans down the
@@ -536,12 +525,18 @@ void scEasternAlhafraRollLog(void)
             syFieldScriptEndLastingPsynergy(0);
             fdCameraMoveTo(336, CAMERA_KEEP, 560, 1);
             scPushTargetPush(target);
-            fdMapGridSetMetatileBehavior(log->x.fixed - toFIXED(24), log->z.fixed, 0, 0);
-            fdMapGridSetMetatileBehavior(log->x.fixed + toFIXED(8), log->z.fixed, 0, 0);
-            fdMapGridSetMetatileBehavior(log->x.fixed - toFIXED(24), log->z.fixed, 2, 0);
-            fdMapGridSetMetatileBehavior(log->x.fixed - toFIXED(8), log->z.fixed, 2, 0);
-            fdMapGridSetMetatileBehavior(log->x.fixed + toFIXED(8), log->z.fixed, 2, 0);
-            fdMapGridSetMetatileBehavior(log->x.fixed + toFIXED(24), log->z.fixed, 2, 0);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed - toFIXED(24), log->z.fixed, 0, METATILE_BEHAVIOR_NORMAL);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed + toFIXED(8), log->z.fixed, 0, METATILE_BEHAVIOR_NORMAL);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed - toFIXED(24), log->z.fixed, 2, METATILE_BEHAVIOR_NORMAL);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed - toFIXED(8), log->z.fixed, 2, METATILE_BEHAVIOR_NORMAL);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed + toFIXED(8), log->z.fixed, 2, METATILE_BEHAVIOR_NORMAL);
+            fdMapGridSetMetatileBehavior(
+                log->x.fixed + toFIXED(24), log->z.fixed, 2, METATILE_BEHAVIOR_NORMAL);
             fdActorSetAnimation(ACTOR_LOG, ANIM_LOG_ROLL_SOUTH);
             fdActorSetDestinationOffset(ACTOR_LOG, 0, 16);
             syFieldScriptWait(20);
@@ -564,7 +559,7 @@ void scEasternAlhafraRollLog(void)
         }
     }
     if (rock != NULL && fdScriptGetFlag(FLAG_ROCK_UNDER_LOG_SUNK) == 0)
-        fdMapGridSetMetatileBehavior(rock->x.fixed, rock->z.fixed, 2, 0);
+        fdMapGridSetMetatileBehavior(rock->x.fixed, rock->z.fixed, 2, METATILE_BEHAVIOR_NORMAL);
 }
 
 // Felix walks north or south into the rock under the log, along the sail's west pole (metatiles
@@ -748,13 +743,9 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-extern Uint8 EasternAlhafraWaveTableIndex[];
-
-// BG1's wave: each tick the finished table of scanline offsets is handed to an HBlank DMA, while
-// the other table is filled for the next tick.
-
-// Starts DMA 0 copying the finished table into BG1's vertical offset at each HBlank.
-void         scEasternAlhafraStartWaveDMA(void)
+// Each VBlank, starts DMA 0 copying the finished table of the water's line offsets into BG1's
+// vertical offset at each HBlank, while the other table is filled for the next tick.
+void scEasternAlhafraStartWaveDMA(void)
 {
     Uint16          *line = EasternAlhafraWaveLines[EasternAlhafraWaveTableIndex[0] ^ 1];
     volatile Uint16 *channel;
@@ -795,8 +786,6 @@ void scEasternAlhafraStartWave(void)
     sySetTickEvent(scEasternAlhafraFillWaveLines, EVENT_PASS_TICK);
     sySetTickEvent(scEasternAlhafraStartWaveDMA, EVENT_PASS_VBLANK);
 }
-
-void   scPillarPlace(const Uint16 *list);
 
 // Sets up the harbour: the rippling water; once the workers have fetched the mayor, the ship gone
 // from the pier with all the junk, and until Briggs has sailed off, the people his pirates knocked
@@ -840,6 +829,8 @@ Sint32 scInit(void)
             fdActorSetAnimation(ACTOR_JIYA, ANIM_LYING_DOWN);
             fdActorSetAnimation(ACTOR_SECOND_WORKER, ANIM_LYING_DOWN);
         }
+        // Once the workers have fetched the mayor the ship is gone from the pier: open water, kept
+        // on the map outside the room, is copied over it, and the posts, crates and log go too.
         if (fdScriptGetFlag(FLAG_WORKERS_TOLD_MAYOR) != 0)
         {
             fdMapGridCopyMetatilesLayered(40, 0, 24, 31, 11, 6);
@@ -854,8 +845,8 @@ Sint32 scInit(void)
     }
     if (MainRoutineStateWork.entrance == ENTRANCE_AFTER_SHIP_STOLEN)
     {
-        MainRoutineStateWork.returnEntrance = 1;
-        MainRoutineStateWork.entrance       = 1;
+        MainRoutineStateWork.returnEntrance = EASTERN_ALHAFRA_FROM_ALHAFRA;
+        MainRoutineStateWork.entrance       = EASTERN_ALHAFRA_FROM_ALHAFRA;
         fdActorSetPos(ACTOR_FELIX, 136, 552);
         fdActorSetPos(ACTOR_KRADEN, 120, 552);
         fdActorSetPos(ACTOR_YOUNG_MAN_KNOCKED_DOWN, 184, 616);
@@ -921,6 +912,8 @@ Sint32 scInit(void)
     actor = fdActorGet(ACTOR_EAST_POLE_ROCK);
     fdActorSetSpriteFlags(actor, 0);
     scFieldActorSetSpritePriority(ACTOR_DOCK_CRATE, 2);
+    // The sailor who paid for the ship can never be pushed (fdLeaderCanPushObjectAhead refuses an
+    // actor whose sceneCount is set).
     fdActorGet(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP)->sceneCount = 1;
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) != 0 && fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) == 0)
     {
@@ -954,9 +947,9 @@ void scEasternAlhafraPlaceClearedDebris(void)
         actor->velocityY      = 0;
         actor->y.fixed        = -toFIXED(4);
         actor->groundHeight   = -toFIXED(4);
-        syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, 0);
-        syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 0, 0);
-        syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(528), 0, 0);
+        syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 2, METATILE_BEHAVIOR_NORMAL);
+        syFieldMapGridSetMetatileBehavior(toFIXED(336), toFIXED(528), 0, METATILE_BEHAVIOR_NORMAL);
+        syFieldMapGridSetMetatileBehavior(toFIXED(352), toFIXED(528), 0, METATILE_BEHAVIOR_NORMAL);
     }
     if (fdScriptGetFlag(FLAG_ROCK_UNDER_LOG_SUNK))
     {
@@ -973,7 +966,8 @@ void scEasternAlhafraPlaceClearedDebris(void)
         fdActorSetAnimation(ACTOR_DOCK_CRATE, ANIM_CRATE_SUNK);
         actor->collisionFlags  = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-        syFieldMapGridSetMetatileBehavior(actor->x.fixed, actor->z.fixed, 0, 0);
+        syFieldMapGridSetMetatileBehavior(
+            actor->x.fixed, actor->z.fixed, 0, METATILE_BEHAVIOR_NORMAL);
         fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
     }
     if (fdScriptGetFlag(FLAG_SAIL_CRATE_SUNK))
@@ -983,7 +977,8 @@ void scEasternAlhafraPlaceClearedDebris(void)
         fdActorSetAnimation(ACTOR_SAIL_CRATE, ANIM_CRATE_SUNK);
         actor->collisionFlags  = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-        syFieldMapGridSetMetatileBehavior(actor->x.fixed, actor->z.fixed, 0, 0);
+        syFieldMapGridSetMetatileBehavior(
+            actor->x.fixed, actor->z.fixed, 0, METATILE_BEHAVIOR_NORMAL);
         fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
     }
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
@@ -998,7 +993,6 @@ void scEasternAlhafraPlaceClearedDebris(void)
 // they can do nothing until Zack finishes the canoe.
 void scEasternAlhafraOverhearWorkers(void)
 {
-
     fdScriptStart();
     syFieldScriptEndLastingPsynergy(0);
     syFieldScriptSetMessageId((Sint32)MsgItSIt);
@@ -1127,7 +1121,6 @@ void scEasternAlhafraOverhearWorkers(void)
 // and the party agrees to get to work. It happens once, and not after the mast is clear.
 void scEasternAlhafraAskToHelpWithMast(void)
 {
-
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) == 0)
         return;
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) != 0)
@@ -1186,7 +1179,6 @@ void scEasternAlhafraAskToHelpWithMast(void)
 // without Piers, Kraden muses on asking the Madrans for their ship, and the party moves on.
 void scEasternAlhafraAskIfFinished(void)
 {
-
     fdScriptStart();
     syFieldScriptEndLastingPsynergy(0);
     syFieldScriptSetMessageId((Sint32)MsgAreYouFinished);
@@ -1286,11 +1278,9 @@ void scEasternAlhafraAskIfFinished(void)
     return;
 }
 
-extern Uint32 QuestionMarkScript[];
-
 // Pops a "?" bubble up at (x, y, z), tilted by `rotation`, for `ticks`, on sprite priority 1:
 // shared/question_mark_pop.h's bubble as the dock draws it.
-void          scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
+void scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
 {
     ACTOR *mark;
     SPR   *sprite;
@@ -1767,6 +1757,7 @@ void scEasternAlhafraBriggsStealsShip(void)
     fdActorSetPos(ACTOR_BRIGGS, 224, 8);
     // "Did you call me a thief?"
     syFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    // The camera may now leave the room for the whole map, out to the ship at sea off its edge.
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minX = 0;
     ((MAP_STATE *)RamHeapSlots->mapGrid)->maxX = toFIXED(1024);
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minZ = 0;
@@ -1983,6 +1974,9 @@ void scEasternAlhafraBriggsStealsShip(void)
     map                                        = RamHeapSlots->mapGrid;
     fdActorGetById(ACTOR_BRIGGS)->motionFlags  = 0;
     fdActorGetById(ACTOR_CHAUCHA)->motionFlags = 0;
+    // The ship sails off north: the two map layers it is drawn on scroll it up the screen a pixel a
+    // tick for 240 ticks, Briggs and Chaucha carried along, and the four rows under its stern are
+    // copied twice below themselves so that water fills in behind it.
     fdMapGridCopyMetatilesLayered(42, 60, 17, 4, 42, 64);
     fdMapGridCopyMetatilesLayered(42, 60, 17, 4, 42, 68);
     fdMapGridCopyMetatilesLayered(106, 60, 17, 4, 106, 64);
@@ -2418,18 +2412,19 @@ extern Sint32 PushLeaderSteps[];
 
 #include "shared/push_leader_steps.c"
 
-// Unused: a list of one actor, the first crate, ended by ACTOR_LIST_END.
+// Unused: a list of one actor, the dock crate, ended by ACTOR_LIST_END.
 Uint16 EasternAlhafraUnusedActorList[] = {
     ACTOR_DOCK_CRATE, ACTOR_LIST_END,
 };
 
-// The stake Pound sinks: actor, how its metatile opens
-
-// (fdActorSetMetatileOpen) and its flag.
+// The stake Pound sinks: its actor, its look and its flag (fdActorSetMetatileOpen).
 Uint16 EasternAlhafraPoundStakes[] = {
-    ACTOR_STAKE, 1, FLAG_EASTERN_ALHAFRA_STAKE_POUNDED, ACTOR_LIST_END,
+    ACTOR_STAKE, STAKE_STONE, FLAG_EASTERN_ALHAFRA_STAKE_POUNDED, ACTOR_LIST_END,
 };
 
+// Besides the party's return to the pier after the ship is stolen, four spots about the mast that
+// none of the game's exits leads to: below the huge block, on the dock by its crate, on the deck,
+// and at the top of the sail's east pole.
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 488, 0, 424, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {10, CONDITION_ALWAYS, 520, 0, 520, FACING_NORTH, 0, -1, -1, -1, -1, 0},
@@ -2572,7 +2567,8 @@ Uint8 EasternAlhafraWaveTableIndex[] = {
     0,
 };
 
-// The two workers' steps about the mayor as they insist the block is gone (scEasternAlhafraWorkersTellMayor), each ending facing west.
+// The two workers' steps about the mayor as they insist the block is gone
+// (scEasternAlhafraWorkersTellMayor), each ending facing west.
 Sint32 EasternAlhafraFirstWorkerCheerScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(0, 0, 8),
@@ -2628,7 +2624,8 @@ Uint32 EasternAlhafraSecondWorkerRunScript[] = {
     SC_END,
 };
 
-// The mayor, Jiya and the workers leaving the pier for town, one after another (scEasternAlhafraMayorFindsShipGone).
+// The mayor, Jiya and the workers leaving the pier for town, one after another
+// (scEasternAlhafraMayorFindsShipGone).
 Sint32 EasternAlhafraRunOffScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 640),
@@ -2644,6 +2641,7 @@ Sint32 EasternAlhafraRunOffScript[] = {
 };
 // clang-format on
 
+// The "?" bubbles scActorPopQuestionMarks pops: each frees itself once its wait is over.
 Uint32 QuestionMarkScript[] = {
     SC_RELEASE,
 };

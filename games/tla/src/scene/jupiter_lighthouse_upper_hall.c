@@ -6,7 +6,7 @@
 // beam of light stands in the hall. Later, on the way to the fight by the aerie, Alex stops the
 // party here and heals it (scJupiterLighthouseAlexHealsTheParty).
 
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
+// This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "field/field_mode.h"
@@ -51,6 +51,15 @@ typedef enum JUPITER_LIGHTHOUSE_UPPER_HALL_ACTOR_ID
     ACTOR_UPPER_BEAM
 } JUPITER_LIGHTHOUSE_UPPER_HALL_ACTOR_ID;
 
+// The step cues of the hall's center under the platform, of the metatiles round it, and of the
+// way to the fight by the aerie where Alex stops the party.
+enum
+{
+    CUE_HALL_CENTER          = 21,
+    CUE_OFF_HALL_CENTER      = 22,
+    CUE_ALEX_STOPS_THE_PARTY = 100
+};
+
 // The empty socket between the west grey blocks.
 #define EMPTY_SOCKET_METATILE_X 13
 #define EMPTY_SOCKET_METATILE_Z 34
@@ -86,7 +95,7 @@ void          scJupiterLighthouseInitSparkSprite(
 // all the same.
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -179,7 +188,7 @@ void scJupiterLighthousePlacePushedBlock(Sint32 unused, Sint32 id)
 #include "shared/actor_cycle_pictures.c"
 
 // An actor's update while the lighthouse wakes: every other tick its sprite steps through six
-// colour modes.
+// color modes.
 void scJupiterLighthouseFlashColors(ACTOR *actor)
 {
     Uint32 frameCount = TickCount;
@@ -188,18 +197,18 @@ void scJupiterLighthouseFlashColors(ACTOR *actor)
         fdActorSetSpriteColorMode(actor, (frameCount >> 1) % 6);
 }
 
-// A rising particle's update: it circles the beam of light.
+// A rising orb's update: it circles the beam of light.
 void scOrbUpdate(ACTOR *self)
 {
-    ACTOR *centre = fdActorGet(ACTOR_LOWER_BEAM);
+    ACTOR *center = fdActorGet(ACTOR_LOWER_BEAM);
     Uint16 angle  = self->timer;
     FIXED  sine;
     FIXED  x;
     FIXED  z;
 
-    self->x.fixed  = centre->x.fixed + syCos(angle) * (self->speedLimit + 3);
+    self->x.fixed  = center->x.fixed + syCos(angle) * (self->speedLimit + 3);
     sine           = sySin(angle);
-    z              = centre->z.fixed;
+    z              = center->z.fixed;
     x              = self->x.fixed;
     z             += sine * 2;
     self->z.fixed  = z;
@@ -208,8 +217,9 @@ void scOrbUpdate(ACTOR *self)
     self->timer   += -TRIG_TURN / 32;
 }
 
-// Starts a particle circling the beam of light at a random height, every third tick; every tick
-// while FLAG_SCENE_TEMP_01 is set, which nothing in the hall sets.
+// Every third tick, starts a particle circling the beam of light, up to 63 pixels over a point 28
+// below the beam's foot; with FLAG_SCENE_TEMP_01, which nothing in the hall sets, every tick and up
+// to 255 pixels.
 void scOrbSpawnRising(void)
 {
     ACTOR     *center;
@@ -277,8 +287,8 @@ extern Sint32          JupiterLighthouseNarrowBeamScript[];
 
 void                   scJupiterLighthouseEndSparkRing(void);
 
-// Shows one half of the beam of light, drawn underfoot at priority 2 in colour 7, flat and upside
-// down at first, and starts the script that brings it in.
+// Shows one half of the beam of light, white and drawn under the actors standing in it, a tenth of
+// its width and upside down at first, and starts the script that widens it.
 static __inline__ void scJupiterLighthouseBringInBeam(Sint32 id)
 {
     ACTOR *actor;
@@ -294,16 +304,16 @@ static __inline__ void scJupiterLighthouseBringInBeam(Sint32 id)
 }
 
 // Hover cast at the ladder's foot wakes the lighthouse: the leader faces north and flashes in
-// shifting colours, a ring of sparks pulses faster and faster toward the hall's far end as the
+// shifting colors, a ring of sparks pulses faster and faster toward the hall's far end as the
 // tower shakes, the beam of light rises there with particles circling it, the hall's floor changes
 // and its lights cycle, and the four grey blocks over the spikes beside the ladder rise to hover.
 void scJupiterLighthouseActivateTheLighthouse(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    ACTOR *a      = fdActorGetById(ACTOR_FIRST_RISING_BLOCK);
-    ACTOR *b      = fdActorGetById(ACTOR_FIRST_RISING_BLOCK + 1);
-    ACTOR *c      = fdActorGetById(ACTOR_FIRST_RISING_BLOCK + 2);
-    ACTOR *d      = fdActorGetById(ACTOR_LAST_RISING_BLOCK);
+    ACTOR *first  = fdActorGetById(ACTOR_FIRST_RISING_BLOCK);
+    ACTOR *second = fdActorGetById(ACTOR_FIRST_RISING_BLOCK + 1);
+    ACTOR *third  = fdActorGetById(ACTOR_FIRST_RISING_BLOCK + 2);
+    ACTOR *fourth = fdActorGetById(ACTOR_LAST_RISING_BLOCK);
     FIXED  from[3];
     FIXED  to[3];
     Sint32 i;
@@ -393,16 +403,16 @@ void scJupiterLighthouseActivateTheLighthouse(void)
     scFieldCloseEvent(scJupiterLighthouseFeedSparkRing);
     scJupiterLighthouseEndSparkRing();
     scFieldScriptWait(30);
-    a->motionFlags = 0;
-    b->motionFlags = 0;
-    c->motionFlags = 0;
-    d->motionFlags = 0;
+    first->motionFlags  = 0;
+    second->motionFlags = 0;
+    third->motionFlags  = 0;
+    fourth->motionFlags = 0;
     for (i = 0; i < 16; i++)
     {
-        a->y.fixed += toFIXED(2);
-        b->y.fixed += toFIXED(2);
-        c->y.fixed += toFIXED(2);
-        d->y.fixed += toFIXED(2);
+        first->y.fixed  += toFIXED(2);
+        second->y.fixed += toFIXED(2);
+        third->y.fixed  += toFIXED(2);
+        fourth->y.fixed += toFIXED(2);
         sySynch(1);
     }
     scActorRaiseFromMetatile(ACTOR_FIRST_RISING_BLOCK);
@@ -424,8 +434,8 @@ void          scFieldEffectSpawn(Sint32                x,
                                  Uint32                flags,
                                  const EFFECT_OPTIONS *options);
 
-// Stepping into the hall's centre: the screen warms and a voice asks for the power of Anemos, once
-// until the party leaves the centre.
+// Stepping into the hall's center: the screen warms and a voice asks for the power of Anemos, once
+// until the party leaves the center.
 void          scJupiterLighthouseHearTheVoice(void)
 {
     if (!fdScriptGetFlag(FLAG_VOICE_HEARD))
@@ -447,7 +457,7 @@ void          scJupiterLighthouseHearTheVoice(void)
     }
 }
 
-// Stepping out of the centre: the voice speaks again next time.
+// Stepping out of the center: the voice speaks again next time.
 void scJupiterLighthouseLeaveTheCenter(void)
 {
     syGameFlagClear(FLAG_VOICE_HEARD);
@@ -707,8 +717,8 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 
 extern Sint32 WhirlwindEndScript[];
 
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// These rooms read the metatile behavior back as a whole Sint32; the field defines it returning a
+// Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 #include "shared/whirlwind_update.c"
 #include "shared/whirlwind_spawn.c"
@@ -801,7 +811,7 @@ void scJupiterLighthouseAddSparks(Sint32 count)
     }
 }
 
-// Starts the spark ring between two points: loads the coloured orbs' pictures, readies the sparks'
+// Starts the spark ring between two points: loads the colored orbs' pictures, readies the sparks'
 // sprites at the leader's priority and just in front of him, and starts the update event.
 void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
 {
@@ -916,12 +926,12 @@ Uint32 JupiterLighthouseBringInScript[] = {
 };
 
 // The beam of light narrows away over 140 ticks.
-Sint32 JupiterLighthouseNarrowBeamScript[] = {                                                               
-      SC_ADD(SW_SCALE_X, -960),                                                 
-      SC_WAIT(1),                                                              
-      SC_LOOP(140, SC_TOP),                                                     
-      SC_END,                                                                  
-  };
+Sint32 JupiterLighthouseNarrowBeamScript[] = {
+    SC_ADD(SW_SCALE_X, -960),
+    SC_WAIT(1),
+    SC_LOOP(140, SC_TOP),
+    SC_END,
+};
 
 // The three blocks Move pushes, ended by -1.
 Sint16 JupiterLighthousePushedBlocks[] = {
@@ -930,12 +940,19 @@ Sint16 JupiterLighthousePushedBlocks[] = {
 
 #include "shared/scene_entrances_default.c"
 
-Uint32 SceneExits[] = {                                                        
-      SCENE_EXITS(JupiterLighthouseUpperHall),         SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS, JupiterLighthouseLockedDoors, JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL),    SCENE_EXIT(2, JupiterLighthouseUpperHall, 3), 
-      SCENE_EXIT(3, JupiterLighthouseUpperHall, 2),  SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST, JupiterLighthouseTerraces, JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST),    SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST, JupiterLighthouseTerraces, JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST),  
-      SCENE_EXIT(7, JupiterLighthouseUpperHall, 8),   SCENE_EXIT(8, JupiterLighthouseUpperHall, 7), SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST, JupiterLighthouseCrackedFloor, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST), 
-      SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_EAST, JupiterLighthouseCrackedFloor, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST), SCENE_EXITS_END,                                
-  };
+Uint32 SceneExits[] = {
+    SCENE_EXITS(JupiterLighthouseUpperHall),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS, JupiterLighthouseLockedDoors, JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL),
+    SCENE_EXIT(2, JupiterLighthouseUpperHall, 3),
+    SCENE_EXIT(3, JupiterLighthouseUpperHall, 2),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST, JupiterLighthouseTerraces, JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST, JupiterLighthouseTerraces, JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST),
+    SCENE_EXIT(7, JupiterLighthouseUpperHall, 8),
+    SCENE_EXIT(8, JupiterLighthouseUpperHall, 7),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST, JupiterLighthouseCrackedFloor, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST),
+    SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_EAST, JupiterLighthouseCrackedFloor, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST),
+    SCENE_EXITS_END,
+};
 
 ACTOR_PLACE ActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WHITE_WINGS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 536, 0, 608, FACING_SOUTHWEST, TALK_FACING_KEEP, 0),
@@ -968,21 +985,21 @@ Sint32 JupiterLighthouseSparksPerTick = 0;
 Sint32 JupiterLighthouseSparkSoundOn = 1;
 
 CUE SceneCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, 1},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
+    {CUE_EXIT, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST},
+    {CUE_EXIT, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST},
     {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 10, CONDITION_ALWAYS, 10},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_EAST, CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_EAST},
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
     {CUE_EXIT, 12, CONDITION_ALWAYS, 12},
-    {CUE_STEP, 21, FLAG_JUPITER_LIGHTHOUSE_ACTIVATED, SCRIPT_REF(scJupiterLighthouseHearTheVoice)},
-    {CUE_STEP, 22, FLAG_JUPITER_LIGHTHOUSE_ACTIVATED, SCRIPT_REF(scJupiterLighthouseLeaveTheCenter)},
-    {CUE_STEP, 100, CONDITION_ALWAYS, SCRIPT_REF(scJupiterLighthouseAlexHealsTheParty)},
+    {CUE_STEP, CUE_HALL_CENTER, FLAG_JUPITER_LIGHTHOUSE_ACTIVATED, SCRIPT_REF(scJupiterLighthouseHearTheVoice)},
+    {CUE_STEP, CUE_OFF_HALL_CENTER, FLAG_JUPITER_LIGHTHOUSE_ACTIVATED, SCRIPT_REF(scJupiterLighthouseLeaveTheCenter)},
+    {CUE_STEP, CUE_ALEX_STOPS_THE_PARTY, CONDITION_ALWAYS, SCRIPT_REF(scJupiterLighthouseAlexHealsTheParty)},
     {CUE_TALK, ACTOR_ALEX, CONDITION_ALWAYS, MSGNO(MsgFieldFollowTrueFeelings)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ALEX, CONDITION_ALWAYS, MSGNO(MsgFieldPartWithAgatio)},
     {CUE_PUSH, -1, CONDITION_ALWAYS, SCRIPT_REF(scJupiterLighthouseLiftPushedBlock)},

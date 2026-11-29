@@ -7,7 +7,7 @@
 // statues below, where a single cracked tile in a ring of studs
 // (scJupiterLighthouseStepOnSingleCrackedTile) drops it into the left tower's lower rooms.
 
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
+// This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "field/field_mode.h"
@@ -21,9 +21,8 @@
 #include "field/metatile_target.h"
 #include "scene/lighthouse_palettes.h"
 
-// The ROM's callers here are compiled with no declaration in scope, as against this form: no
-// parameter list and an Sint32 result, where the definition takes three Sint32 values and returns a
-// Uint8.
+// Declared without its parameters, and read back as a whole Sint32, as these rooms call it; the
+// field defines it taking three Sint32 values and returning a Uint8.
 Sint32 fdMapGridGetMetatileBehavior();
 
 // Set while the leader stands on the button by the door, which holds it open.
@@ -79,7 +78,7 @@ void                         scJupiterLighthouseCheckPillarOnButton(void);
 void                         scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;

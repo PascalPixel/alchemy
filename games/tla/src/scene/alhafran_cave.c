@@ -4,7 +4,7 @@
 // (SceneIdAlhafraJail).
 //
 // After Briggs and his crew are jailed, his wife Chaucha and their son Eoleo visit him as Felix
-// walks into the jail, and the boy lifts the metatile's key with Psynergy of his own until his
+// walks into the jail, and the boy lifts the cell's key with Psynergy of his own until his
 // father stops him (scAlhafranCaveChauchaAndEoleoVisit). In the caves, Pound and Lash reach three
 // chests; once Briggs has escaped, a pillar no longer blocks the way, and Frost on a puddle makes a
 // pillar of ice up to three more (scAlhafranCaveFreezePuddle).
@@ -37,6 +37,17 @@ void          scAlhafranCaveLowerBridgeMetatiles(void);
 void          scAlhafranCaveCastSand(void);
 void          scAlhafranCaveStartMovingCrate(void);
 void          scAlhafranCaveFinishMovingCrate(void);
+void          scAlhafranCaveCycleKeyColors(void);
+void          scAlhafranCaveSetUpCave(void);
+void          scAlhafranCaveSetUpJail(void);
+extern Sint16 AlhafranCavePuddles[];
+extern Uint16 AlhafranCavePoundStakes[];
+extern Uint8  MsgYouHereTo[];
+
+// Declared as this file calls them, with no arguments and no result, though their definitions take
+// the actor (and fdActorTakeLeaderLayer returns an Sint32).
+void          fdActorCycleSpriteColors(void);
+void          fdActorTakeLeaderLayer(void);
 
 // Set while the ground under the cave's bridges stands at their height, so that the leader walks
 // over them rather than under.
@@ -47,6 +58,13 @@ void          scAlhafranCaveFinishMovingCrate(void);
 #define FLAG_JAIL_STAKE_POUNDED          FLAG_SCENE_TEMP_01
 // Set once Frost has frozen the cave's puddle.
 #define FLAG_ALHAFRAN_CAVE_PUDDLE_FROZEN FLAG_SCENE_TEMP_03
+
+// The top of the jail's crate, drawn each tick where the crate stands
+// (scAlhafranCaveDrawCrateSprite).
+EFFECT_SPR AlhafranCaveCrateSprite BSS_DATA ALIGNED(16);
+// The tick count of scAlhafranCaveIdleEvent, cleared as the event is added, as other scenes clear
+// the count their script's event keeps; the event is empty, so nothing counts it or reads it.
+Sint32 AlhafranCaveIdleEventTick            BSS_DATA;
 
 // The cave's actors (SceneIdAlhafranCave), numbering the rows of AlhafranCaveCaveActorPlacements.
 typedef enum ALHAFRAN_CAVE_ACTOR_ID
@@ -82,10 +100,10 @@ typedef enum ALHAFRA_JAIL_ACTOR_ID
     ACTOR_JAIL_BROKEN_BRIDGE_WEST_END,
     ACTOR_JAIL_BROKEN_BRIDGE_EAST_END,
     ACTOR_JAIL_BROKEN_BRIDGE_MIDDLE,
-    // The key on the guard's table outside the metatile, which Eoleo lifts with a Move hand of his
+    // The key on the guard's table outside the cell, which Eoleo lifts with a Move hand of his
     // own.
     ACTOR_JAIL_KEY,
-    // Briggs and his crew in their metatile, once Briggs is caught. "I hate prison. The food is
+    // Briggs and his crew in their cell, once Briggs is caught. "I hate prison. The food is
     // terrible..."
     ACTOR_PIRATE_WHO_HATES_PRISON,
     // "It sounds like the mayor of Alhafra lost interest in fixing that boat."
@@ -102,11 +120,36 @@ typedef enum ALHAFRA_JAIL_ACTOR_ID
     ACTOR_GUARD
 } ALHAFRA_JAIL_ACTOR_ID;
 
-// The jail's way up through the hole the crate hides, from the tunnel behind the metatile.
-typedef enum ALHAFRA_JAIL_ENTRANCE
+// The cave's stairs between its two levels: down at metatile (30, 40) and up at metatile (9, 5). A
+// way's exit and the entrance at its other end share its number.
+typedef enum ALHAFRAN_CAVE_WAY
 {
-    ENTRANCE_UNDER_CRATE = 9
-} ALHAFRA_JAIL_ENTRANCE;
+    EXIT_DOWN_THE_STAIRS     = 2,
+    EXIT_UP_THE_STAIRS       = 3,
+    ENTRANCE_UP_THE_STAIRS   = 2,
+    ENTRANCE_DOWN_THE_STAIRS = 3
+} ALHAFRAN_CAVE_WAY;
+
+// The jail's tunnel behind the cell: down through the hole the crate hides (metatile (45, 10)) to
+// the tunnel's far end (metatile (22, 15)), and back up through the hole.
+typedef enum ALHAFRA_JAIL_WAY
+{
+    EXIT_DOWN_UNDER_CRATE = 9,
+    EXIT_BACK_TO_CRATE    = 10,
+    // Climbing up through the hole, the crate pushed aside.
+    ENTRANCE_UNDER_CRATE  = 9,
+    ENTRANCE_TUNNEL_END   = 10
+} ALHAFRA_JAIL_WAY;
+
+// The metatile behaviours the step cues answer: in the cave, the ledge's metatiles that raise the
+// ground under the bridges (metatile (18, 8)) and lower it again (metatiles (17, 7) and (15, 25));
+// in the jail, the way in from the town past the guard (metatiles (49, 16) to (49, 19)).
+enum
+{
+    METATILE_BEHAVIOR_LOWER_BRIDGES = 20,
+    METATILE_BEHAVIOR_RAISE_BRIDGES = 21,
+    METATILE_BEHAVIOR_INTO_THE_JAIL = 20
+};
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -123,28 +166,13 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-// The ROM's caller here is compiled against this form, which takes nothing where the definition
-// takes the actor.
-void                                        fdActorCycleSpriteColors(void);
-// The ROM's caller here is compiled against this form, which takes nothing and returns nothing
-// where the definition takes the actor and returns an Sint32.
-void                                        fdActorTakeLeaderLayer(void);
-void                                        scAlhafranCaveSetUpCave(void);
-void                                        scAlhafranCaveSetUpJail(void);
-
-extern Sint16                               AlhafranCavePuddles[];
-extern Uint16                               AlhafranCavePoundStakes[];
-extern ACTOR_PLACE                          AlhafranCaveCaveActorPlacements[];
-extern ACTOR_PLACE                          AlhafranCaveJailActorPlacements[];
-extern CUE                                  AlhafranCaveCaveCues[];
-extern CUE                                  AlhafranCaveJailCues[];
-EFFECT_SPR AlhafranCaveCrateSprite BSS_DATA ALIGNED(16);
-// The tick count of scAlhafranCaveIdleEvent, cleared as the event is added, as other scenes clear
-// the count their script's event keeps; the event is empty, so nothing counts it or reads it.
-Sint32 AlhafranCaveIdleEventTick            BSS_DATA;
+extern ACTOR_PLACE AlhafranCaveCaveActorPlacements[];
+extern ACTOR_PLACE AlhafranCaveJailActorPlacements[];
+extern CUE         AlhafranCaveCaveCues[];
+extern CUE         AlhafranCaveJailCues[];
 
 // The current scene's actors: the cave's or the jail's.
-const ACTOR_PLACE                          *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 
@@ -171,7 +199,7 @@ void scAlhafranCaveFinishMovingCrate(void)
 {
 }
 
-// Felix talks to Briggs in his metatile, who asks whether he has stopped by for a visit, and
+// Felix talks to Briggs in his cell, who asks whether he has stopped by for a visit, and
 // answers yes or no.
 void scAlhafranCaveTalkToBriggs(Sint32 id)
 {
@@ -475,7 +503,7 @@ void scAlhafranCaveSetUpJail(void)
 }
 
 // Once the mast is cleared and the jail stands empty, the passage where the tunnel from under the
-// crate comes out (entrance 10) is drawn into the rope's cave.
+// crate comes out (ENTRANCE_TUNNEL_END) is drawn into the rope's cave.
 Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_ALHAFRA_JAIL
@@ -493,16 +521,12 @@ void scAlhafranCaveIdleEvent(void)
 {
 }
 
-extern Uint8 MsgYouHereTo[];
-
-void         scAlhafranCaveCycleKeyColors(void);
-
 // Felix walks west into the jail after Briggs is caught (metatiles (49, 16) to (49, 19)): the guard
 // asks if he is here to see Briggs, and Briggs's wife Chaucha and their son Eoleo visit him. Eoleo
-// lifts the metatile's key off the guard's table with Psynergy of his own until Briggs cries out
+// lifts the cell's key off the guard's table with Psynergy of his own until Briggs cries out
 // his name, then bursts into tears, and Chaucha takes him home. It happens once, and not after the
 // mast is cleared.
-void         scAlhafranCaveChauchaAndEoleoVisit(void)
+void scAlhafranCaveChauchaAndEoleoVisit(void)
 {
     ACTOR *eoleo;
     ACTOR *key;
@@ -544,7 +568,7 @@ void         scAlhafranCaveChauchaAndEoleoVisit(void)
     // "Goo. Goo goo ga."
     syFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 10);
     fdActorShowEmote(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
-    // "How...is your metatile? Is there anything I can do to make this easier..."
+    // "How...is your cell? Is there anything I can do to make this easier..."
     syFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_CHAUCHA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_PIRATE_WHO_HATES_PRISON, 2);
     syFieldScriptWait(10);
@@ -877,16 +901,16 @@ Uint16 AlhafranCavePoundStakes[] = {
 Uint32 SceneExits[] = {
     SCENE_EXITS(AlhafranCave),
     SCENE_EXIT_UNLESS(ALHAFRAN_CAVE_TO_ALHAFRA, Alhafra, ALHAFRA_FROM_ALHAFRAN_CAVE, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, AlhafranCave, 3, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, AlhafranCave, 2, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_DOWN_THE_STAIRS, AlhafranCave, ENTRANCE_DOWN_THE_STAIRS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_UP_THE_STAIRS, AlhafranCave, ENTRANCE_UP_THE_STAIRS, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(ALHAFRAN_CAVE_TO_ALHAFRA_JAIL_WEST, AlhafraJail, ALHAFRA_JAIL_FROM_ALHAFRAN_CAVE_WEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(ALHAFRAN_CAVE_TO_ALHAFRA_JAIL_EAST, AlhafraJail, ALHAFRA_JAIL_FROM_ALHAFRAN_CAVE_EAST, EXIT_FLAG_NONE),
     SCENE_EXITS(AlhafraJail),
     SCENE_EXIT_UNLESS(ALHAFRA_JAIL_TO_ALHAFRAN_CAVE_WEST, AlhafranCave, ALHAFRAN_CAVE_FROM_ALHAFRA_JAIL_WEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(ALHAFRA_JAIL_TO_ALHAFRAN_CAVE_EAST, AlhafranCave, ALHAFRAN_CAVE_FROM_ALHAFRA_JAIL_EAST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(ALHAFRA_JAIL_TO_ALHAFRA, Alhafra, ALHAFRA_FROM_ALHAFRA_JAIL, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(9, AlhafraJail, 10, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(10, AlhafraJail, 9, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_DOWN_UNDER_CRATE, AlhafraJail, ENTRANCE_TUNNEL_END, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EXIT_BACK_TO_CRATE, AlhafraJail, ENTRANCE_UNDER_CRATE, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -925,25 +949,25 @@ ACTOR_PLACE AlhafranCaveJailActorPlacements[] = {
 };
 
 CUE AlhafranCaveCaveCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
-    {CUE_STEP, 20, CONDITION_ALWAYS, SCRIPT_REF(scAlhafranCaveLowerBridgeMetatiles)},
-    {CUE_STEP, 21, CONDITION_ALWAYS, SCRIPT_REF(scAlhafranCaveRaiseBridgeMetatiles)},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, ALHAFRAN_CAVE_TO_ALHAFRA},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, EXIT_DOWN_THE_STAIRS},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, EXIT_UP_THE_STAIRS},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, ALHAFRAN_CAVE_TO_ALHAFRA_JAIL_WEST},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, ALHAFRAN_CAVE_TO_ALHAFRA_JAIL_EAST},
+    {CUE_STEP, METATILE_BEHAVIOR_LOWER_BRIDGES, CONDITION_ALWAYS, SCRIPT_REF(scAlhafranCaveLowerBridgeMetatiles)},
+    {CUE_STEP, METATILE_BEHAVIOR_RAISE_BRIDGES, CONDITION_ALWAYS, SCRIPT_REF(scAlhafranCaveRaiseBridgeMetatiles)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_CAVE_PUDDLE, FLAG_ALHAFRAN_CAVE_PUDDLE_FROZEN, SCRIPT_REF(scAlhafranCaveFreezePuddle)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST), 0, CONDITION_ALWAYS, SCRIPT_REF(scAlhafranCaveCastSand)},
     {CUE_TABLE_END},
 };
 
 CUE AlhafranCaveJailCues[] = {
-    {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
-    {CUE_STEP, 20, FLAG_FAMILY_VISITED_BRIGGS, SCRIPT_REF(scAlhafranCaveChauchaAndEoleoVisit)},
+    {CUE_EXIT, 6, CONDITION_ALWAYS, ALHAFRA_JAIL_TO_ALHAFRAN_CAVE_WEST},
+    {CUE_EXIT, 7, CONDITION_ALWAYS, ALHAFRA_JAIL_TO_ALHAFRAN_CAVE_EAST},
+    {CUE_EXIT, 8, CONDITION_ALWAYS, ALHAFRA_JAIL_TO_ALHAFRA},
+    {CUE_EXIT, 9, CONDITION_ALWAYS, EXIT_DOWN_UNDER_CRATE},
+    {CUE_EXIT, 10, CONDITION_ALWAYS, EXIT_BACK_TO_CRATE},
+    {CUE_STEP, METATILE_BEHAVIOR_INTO_THE_JAIL, FLAG_FAMILY_VISITED_BRIGGS, SCRIPT_REF(scAlhafranCaveChauchaAndEoleoVisit)},
     {CUE_TALK, ACTOR_BORED_GUARD, FLAG_ALHAFRA_MAST_CLEARED, MSGNO(MsgEverythingSSo)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BORED_GUARD, FLAG_ALHAFRA_MAST_CLEARED, MSGNO(MsgIDonTKnow)},
     {CUE_TALK, ACTOR_BORED_GUARD, CONDITION_ALWAYS, MSGNO(MsgBeforeIKnew)},

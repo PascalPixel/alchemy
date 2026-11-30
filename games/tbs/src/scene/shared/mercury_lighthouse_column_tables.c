@@ -1,4 +1,4 @@
-// The tables of mercury_lighthouse_pillar.c, which Mercury Lighthouse and its entrance both hold.
+// The tables of mercury_lighthouse_column.c, which Mercury Lighthouse and its entrance both hold.
 
 // The column of light over the leader follows the leader and flickers.
 Sint32 MercuryLighthouseColumnScript[] = {

@@ -26,7 +26,7 @@
 //   crystal drops to the goddess's pool. Once Ply has woken that pool
 //   (FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), the cross-marked squares here give Isaac golden rings
 //   of light, each of which holds him up on the water for one hop
-//   (shared/mercury_lighthouse_pillar.c). That is the way across the great pool room, whose chest
+//   (shared/mercury_lighthouse_column.c). That is the way across the great pool room, whose chest
 //   holds a Sleep Bomb.
 // - SceneIdMercuryLighthouseMiddle. In the big pipe room one pipe section, joined, sets water
 //   spouting from four pipe ends (FLAG_SPOUTS_RUNNING): a tall spout rising in the room's west, and
@@ -66,7 +66,7 @@
 #include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/mercury_lighthouse_lights.h"
-#include "scene/mercury_lighthouse_pillar.h"
+#include "scene/mercury_lighthouse_column.h"
 #include "scene/walk_into_leader.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
@@ -429,7 +429,7 @@ static void scMercuryLighthouseLoseLightsOnLower(void)
 //
 // A hop onto open water spends one of the golden rings over his head, which flies ahead to hold him
 // up where he lands; with none left he does not hop out onto it
-// (shared/mercury_lighthouse_pillar.c).
+// (shared/mercury_lighthouse_column.c).
 static void scMercuryLighthouseHopAcrossPoolOnLower(void)
 {
     scMercuryLighthouseHopAcrossPool();
@@ -3245,7 +3245,7 @@ static void scMercuryLighthouseSpawnRipple(ACTOR *src)
     }
 }
 
-#include "shared/mercury_lighthouse_pillar.c"
+#include "shared/mercury_lighthouse_column.c"
 
 #include "shared/field_effect_duration_scripts.c"
 
@@ -3272,7 +3272,7 @@ Sint32 MercuryLighthouseLightOutScript[] = {
     SC_RELEASE,
 };
 
-#include "shared/mercury_lighthouse_pillar_tables.c"
+#include "shared/mercury_lighthouse_column_tables.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

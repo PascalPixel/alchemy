@@ -3,7 +3,7 @@
 
 // The lights the pool of Mercury Lighthouse and its entrance give the leader, which hold him up as
 // he hops across the water (shared/mercury_lighthouse_lights.c and
-// shared/mercury_lighthouse_pillar.c).
+// shared/mercury_lighthouse_column.c).
 
 #include "fixed_math.h"
 #include "static_assert.h"

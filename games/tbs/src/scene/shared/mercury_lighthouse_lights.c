@@ -1,5 +1,5 @@
 // Mercury Lighthouse and its entrance: the lights that carry the leader over the pools
-// (mercury_lighthouse_pillar.c), made again when the party comes back from a battle.
+// (mercury_lighthouse_column.c), made again when the party comes back from a battle.
 
 #include "system.h"
 

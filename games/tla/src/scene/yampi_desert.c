@@ -480,8 +480,9 @@ void scYampiDesertElderRefusesToQuit(void)
     fdScriptShowMessageAndWait(ACTOR_ELDER, 0);
 }
 
-// A traveler tells how insistent the elder is on finding a way through, and the elder refuses to
-// quit.
+// The traveler who would turn back, before the party is seen from the ledge: the first time, the
+// elder refuses to quit (scYampiDesertElderRefusesToQuit); then the traveler says how insistent
+// the elder is on finding a way through.
 void scYampiDesertTalkToElderAboutWay(void)
 {
     fdScriptStart();
@@ -496,7 +497,9 @@ void scYampiDesertTalkToElderAboutWay(void)
     fdScriptEnd();
 }
 
-// The elder says this is where his son must prove himself as mayor.
+// The elder, before the party is seen from the ledge: the first time, he refuses to quit
+// (scYampiDesertElderRefusesToQuit); then he says this is where his son must prove himself as
+// mayor.
 void scYampiDesertTalkToElder(void)
 {
     fdScriptStart();

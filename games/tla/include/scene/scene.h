@@ -1,8 +1,9 @@
 #ifndef ALCHEMY_SCENE_SCENE_H
 #define ALCHEMY_SCENE_SCENE_H
 
-// What the scenes share: umbrella over the topic headers (orbit, actor/sprite views,
-// effects/geysers/vents, and dungeon/room puzzles), plus common overlay import declarations.
+// What every scene includes: the headers of the field's coordinates, sprites and map grid, the
+// scenes' shared actors, effects and puzzles, and a few calls the overlays make through their
+// import rows.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -36,7 +37,7 @@ void               scEasternAlhafraShipCountAnswer();
 
 // The scene's cue of a kind for a target whose condition holds, or NULL (fdFindCue, through the
 // overlay's own import row).
-Sint32             scSceneCueFindActiveRecord(Sint32 mode, Sint32 value);
+Sint32             scSceneCueFindActiveRecord(Sint32 kind, Sint32 target);
 
 // The map screen's third set of compressed tiles (graphics/world_map/storyc.png).
 extern const Uint8 WorldMapPackedTilesC[];

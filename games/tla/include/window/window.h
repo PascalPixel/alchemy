@@ -98,16 +98,17 @@ enum
 struct BATTLE_ACTION;
 struct MENU_SPR;
 
-// The window module's functions in the order of its stub table. Sets up the window system for the
-// field (and the other screens outside battle): allocates and clears its state, blanks the tilemap,
-// frees every window sprite and starts the two per-tick events, the tilemap upload and the window
-// update.
+// The window module's functions, in the order of its stub table.
+
+// Sets up the window system for the field and the other screens outside battle: allocates and
+// clears its state, blanks the tilemap, frees every window sprite and starts the two per-tick
+// events, the tilemap upload and the window update.
 void    mnWindowSystemInitField(void);
 // Sets up the window system for battle, as mnWindowSystemInitField does for the field, starting the
 // field's window update when loadGlyphTiles is set (mnWindowSystemStartBattleUpdate).
 void    mnWindowSystemInitBattle(Sint32 loadGlyphTiles);
 // Opens a window at tile (x, y), width by height tiles, in the first free slot, with the
-// WINDOW_FLAG_ flags in style; NULL when every slot is taken.
+// WINDOW_FLAG_ flags in attributes; NULL when every slot is taken.
 WINDOW *mnWindowCreate(Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 attributes);
 // Closes a window: with instant 0 it zooms shut over WINDOW_CLOSE_TICKS; otherwise it is erased at
 // once and freed.
@@ -118,7 +119,7 @@ void    mnMessageDecodeRawUnbounded(Sint32 msg, Uint16 *text);
 // Decodes message into text, at most capacity codes and a terminator, keeping style codes with
 // their operands.
 void    mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity);
-// Decodes key into destination, at most capacity halfwords with the terminator, and returns its
+// Decodes message into dest, at most capacity halfwords with the terminator, and returns its
 // length.
 Sint32  mnMessageCopyExpanded(Sint32 msg, Uint16 *dest, Uint32 capacity);
 // Opens a window sized to a message near tile (x, y) and starts typing the message into it. packed
@@ -147,7 +148,7 @@ void    mnWindowSpritePrepareForRedraw(WINDOW *window);
 // inside the window, and the area covers every tile they touch.
 void    mnWindowClearInteriorTiles(
        const WINDOW *window, Uint32 left, Uint32 top, Uint32 right, Uint32 bottom);
-// Draws a divider line from tile (x1, y1) to (x2, y2), joining the tick and the dividers already
+// Draws a divider line from tile (x1, y1) to (x2, y2), joining the border and the dividers already
 // drawn.
 void mnWindowDrawDividerLine(WINDOW *window, Uint32 x1, Uint32 y1, Uint32 x2, Uint32 y2);
 // Decodes a message and draws it into a text canvas window at pixel (x, y), all at once.
@@ -188,22 +189,22 @@ WINDOW_SPR *
 mnWindowSpriteCreateFromResource(Sint32 mode, Sint32 resource, WINDOW *window, Sint32 x, Sint32 y);
 // Shows the 32x32 portrait of `character` at (x, y) in `window`, in portrait slot `side` (0 or 1,
 // or any other value for the first free one; the second is tried first), in PORTRAIT_PALETTE +
-// side.
+// side. `option` goes on to mnIconLoadWithPalette, which ignores it.
 WINDOW_SPR *
-mnPortraitCreate(Sint32 character, Sint32 pos, Sint32 side, WINDOW *window, Sint32 x, Sint32 y);
-// Reloads the portrait picture for the key into a portrait slot with that slot's palette
-// (PORTRAIT_PALETTE + slot), reusing the slot's VRAM cache entry. A slot of 2 or more means
-// whichever slot already shows the picture, the second first; when neither does, nothing is loaded.
-void    mnPortraitReload(Uint32 slot, Sint32 key, Sint32 unused);
+mnPortraitCreate(Sint32 character, Sint32 option, Sint32 side, WINDOW *window, Sint32 x, Sint32 y);
+// Reloads `speaker`'s portrait into a portrait slot with that slot's palette (PORTRAIT_PALETTE +
+// slot), reusing the slot's VRAM cache entry. A slot of 2 or more means whichever slot already
+// shows the picture, the second first; when neither does, nothing is loaded.
+void    mnPortraitReload(Uint32 slot, Sint32 speaker, Sint32 unused);
 // Sets a window sprite's motion and starts it from its first step; does nothing for NULL.
-void    mnWindowSpriteSetMotion(WINDOW_SPR *out, Sint32 mode);
+void    mnWindowSpriteSetMotion(WINDOW_SPR *sprite, Sint32 motion);
 // Sets the depth of the window sprite `sprite` to ~priority, which is OAM_DEPTH_FRONT - `priority`:
 // a higher priority draws further back. Does nothing when `sprite` is NULL.
 void    mnWindowSpriteSetPriority(void *sprite, Sint32 priority);
 // Opens a portrait window at tile (x, y) showing the speaker's portrait. portraitOption is passed
 // on through mnPortraitCreate to mnIconLoadWithPalette, which ignores it.
 WINDOW *mnPortraitOpenWindow(Sint32 speaker, Sint32 portraitOption, Sint32 x, Sint32 y);
-// Closes at once the portrait window showing speaker `id`'s portrait.
+// Closes at once the portrait window showing `speaker`'s portrait, if one is open.
 void    mnPortraitCloseWindow(Sint32 speaker);
 // Sizes a message's window by its first page.
 Sint32  mnTextGetMessageSize(Sint32 msg, Sint32 *x, Sint32 *y, Uint32 *width, Uint32 *height);
@@ -244,7 +245,7 @@ void mnSelectionMenuStopDrawing(void);
 // Opens or refits the name window above the selection row and writes the name of the icon under the
 // cursor, or that nothing is known (ICON_KIND_ABILITY) or held (ICON_KIND_ITEM). ICON_KIND_YES_NO
 // is a yes or no question, placed at the bottom or top of the screen. count is the name's width in
-// tiles inside the tick; 0 keeps the open window as it is. The window stays open until
+// tiles inside the border; 0 keeps the open window as it is. The window stays open until
 // mnSelectionMenuClose closes it.
 void mnSelectionMenuOpenNameWindow(Sint32 mode, Uint32 count);
 // Closes the selection screen and frees its icons, tiles and state. The chosen icons go too, so the
@@ -286,7 +287,7 @@ void   mnBattleMessageOpen(Sint32 msg);
 void   mnArrowNoOperation6(void);
 // Returns the portrait of a character (ids below PORTRAIT_FIRST_SPRITE_SPEAKER) or another
 // speaker's sprite (from PORTRAIT_FIRST_SPRITE_PORTRAIT for those), or -1 when it has none.
-Sint32 mnPortraitGetForSpeaker(Uint32 value);
+Sint32 mnPortraitGetForSpeaker(Uint32 speaker);
 // Runs the field menu until the player picks something that leaves it, and returns the chosen
 // screen's result. Cancelling the menu returns an undefined value, the missing result of
 // mnPartyStatusCloseWithMenu (0 under UBFIX); its one caller, fdEngineRun, ignores the result. Its
@@ -302,7 +303,7 @@ Sint32 mnFieldMenuRun(void);
 Sint32 mnFileListSelectAction(void);
 // Selects the transfer method or the password level (`mode`, enum SEND_OPTION_MENU), with a heading
 // window above and an explanation of the selected icon below, redrawn by an event while the menu
-// runs. Returns the place chosen, or -1 when cancelled.
+// runs. Returns the choice, or -1 when cancelled.
 Sint32 mnIconMenuChooseSendOption(Sint32 mode);
 // Shows the area's name in a window near the top of the screen for AREA_NAME_WINDOW_TICKS, kept in
 // the field state until mnAreaNameWindowUpdate closes it.
@@ -354,9 +355,10 @@ Sint16 mnDebugSceneSelectRun(void);
 // The flag browser: shows a page of flags and takes input until closed, starting on page 8. Returns
 // 0.
 Sint32 mnDebugFlagEditorRun(void);
-// Loads the icon of an entry of kind mode into sprite tile slot result (a free slot when -1) and
-// returns the slot, or -1 when none was free.
-Sint32 mnSelectionIconLoadIntoSlot(Sint32 mode, Sint32 value, Sint32 result, Sint32 option);
+// Loads the icon of a selection entry, of `kind` (ICON_KIND) and number `value`, into VRAM cache
+// entry `slot` (a free one when -1) and returns the slot, or -1 when none was free. `option` is a
+// command's base icon or a Psynergy icon's withBase.
+Sint32 mnSelectionIconLoadIntoSlot(Sint32 kind, Sint32 value, Sint32 slot, Sint32 option);
 // Marks the text tiles the tilemap shows, and frees those it no longer shows.
 void   mnWindowMarkVisibleTextTiles(void);
 // Draws an item's icon into the glyph buffer from its inventory code with the layers asked for
@@ -368,8 +370,8 @@ Sint32 mnPartyStatusHighlightMembers(Uint16 *ids);
 // free slot unless reuse is set). Returns the tile in *tileOut.
 void   mnIconBuildItemIconTiles(
       Uint32 glyph, Sint32 withBase, Sint32 *cacheSlot, Sint32 *tileOut, Sint32 reuse);
-// Builds a Psynergy icon, over the icon base when withBase is set, and loads it into *slot, or a
-// free slot unless reuse is set.
+// Builds a Psynergy icon, over the icon base when withBase is set, and loads it into *cacheSlot (a
+// free slot unless reuse is set). Returns the tile in *tileOut.
 void mnIconBuildAbilityIconTiles(
     Uint32 glyph, Sint32 withBase, Sint32 *cacheSlot, Sint32 *tileOut, Sint32 reuse);
 // Copies icon `icon` (with `layers` passed on to the copier) into a free VRAM slot and shows it as
@@ -396,16 +398,16 @@ Sint32 mnSaveWriteFile(Sint32 file);
 // Loads the save files' summaries for the File Screen, sets the title's Battle and Update options
 // from them, and returns how many files there are.
 Sint32 mnSaveScanFileSummaries(void);
-// The functions of other modules the tests open that no header declares yet, as their modules
-// define them.
+// The name entry screen for party member `member`: the player types a name on its keyboard and ends
+// with End.
 Sint32 mnNameEntryEditMemberName(Sint32 member);
-// Loads the pointing hand's tiles into VRAM cache entry slot. A unit whose ROM code is compiled
-// against another form defines OWN_mnPointingHandLoadIntoSlot and declares that form itself.
+// Loads the pointing hand's tiles into VRAM cache entry slot. A file that declares it another way
+// defines OWN_mnPointingHandLoadIntoSlot first.
 #ifndef OWN_mnPointingHandLoadIntoSlot
 void mnPointingHandLoadIntoSlot(Sint32 slot);
 #endif
-// Loads the name entry caret's tiles into VRAM cache entry slot. A unit whose ROM code is compiled
-// against another form defines OWN_mnNameCaretLoadIntoSlot and declares that form itself.
+// Loads the name entry caret's tiles into VRAM cache entry slot. A file that declares it another
+// way defines OWN_mnNameCaretLoadIntoSlot first.
 #ifndef OWN_mnNameCaretLoadIntoSlot
 void mnNameCaretLoadIntoSlot(Sint32 slot);
 #endif
@@ -470,7 +472,7 @@ Sint32 mnYesNoMenuRunAt(Sint32 x, Sint32 y, Sint32 selection);
 // caller frees with syVRAMCacheFreeEntry.
 Sint32 mnPointingHandLoadIntoFreeSlot(void);
 // Decodes message and returns its text's width and height in pixels.
-void   mnTextMeasureMessage(Sint32 msg, Sint32 *x, Sint32 *y);
+void   mnTextMeasureMessage(Sint32 msg, Sint32 *width, Sint32 *height);
 // Switches the UI tilemap entries of the `width` x `height` tile rectangle at screen tile (x, y) to
 // WINDOW_PALETTE or HIGHLIGHT_PALETTE by bit 12, keeping the rest of each entry: the menus' row
 // highlight. `paletteBit` is the palette, of which only the low bit counts.
@@ -483,8 +485,8 @@ void   mnAbilityBuildIconTiles(
 void   mnGraphicsExpandVRAMTilesByColorTable(Uint16 *dest);
 // Frees the second range of text tiles, and with allowAlternateTiles set lets text take them too.
 void   mnTextUseExtraTiles(Sint32 allowAlternateTiles);
-// Opens the field command menu and animates from start to the command's icon. Returns the final
-// icon position after closing the menu.
+// The Djinn lesson's show of the field menu: opens it and moves the cursor by itself from position
+// `start` to `command` (FIELD_MENU_COMMAND), then closes it. Returns the position reached.
 Sint32 mnAnimateSelectionToEntry(Sint32 start, Sint32 command);
 // Returns WindowFixedTileBlocks[0], whatever no is.
 Sint32 mnWindowSpriteGetPointerTiles(Sint32 no);
@@ -521,8 +523,9 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas);
 // Draws character as a glyph sprite on the window at x, y and returns its width, or 0 when no
 // window sprite is free.
 Sint32 mnGlyphDrawAsSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y);
-// Draws the character source names into a 16x16 tile pair and copies it to destination.
-void   mnGlyphDrawToTiles(const void *src, void *dest);
+// Draws the glyph of the character code passed in `character` into a 16x16 tile pair and copies it
+// to dest.
+void   mnGlyphDrawToTiles(const void *character, void *dest);
 // Places a glyph sprite on the window at x, y as mnGlyphDrawAsSprite does, but draws nothing, and
 // returns the VRAM address of its tiles for the caller to fill, or NULL when no window sprite is
 // free.
@@ -540,7 +543,7 @@ enum
 #define TEXT_TILES            128
 #define TEXT_EXTRA_TILE_FIRST 512
 
-// The window renderer's windows.
+// How many windows can be open at once.
 #define WINDOW_COUNT          12
 
 // The window system's state: its text tile and upload state, the windows' tilemap, the windows, the
@@ -553,7 +556,7 @@ typedef struct WIN_STATE
     Uint8           extraTextTiles;
     // The tilemap's 4-row bands to upload: bit 0 for all, bit n + 1 for band n.
     Uint8           dirty;
-    // Nonzero widens a message window by 2.
+    // Nonzero while minds are read, which widens a message window by 2 tiles.
     Uint8           mindRead;
     // Where the windows are drawn (WINDOW_BATTLE_MODE).
     Uint8           battleMode;
@@ -571,17 +574,15 @@ typedef struct WIN_STATE
     // Per text tile (tiles 128 to 255, then 512 to 639): bit 0 once allocated, bit 1 while the
     // tilemap shows it, 0 when free.
     Uint8           textTileState[2 * TEXT_TILES];
-    // The current message's, copied in to draw.
+    // The line spacing, outline and colour of the message being drawn, copied from it.
     Uint16          lineSpacing;
     // Set to 1 with the text style; not read.
     Uint16          unusedAfterLineSpacing;
-    // The current message's, copied in to draw.
     Uint16          outline;
-    // The current message's, copied in to draw.
     Uint16          colour;
     // Decoded text, a ring of codes.
     Uint16          textBuf[TEXT_BUFFER_MASK + 1];
-    // 9 with the text style.
+    // The spacing of glyph sprites, TEXT_DEFAULT_GLYPH_SPACING from the text style on.
     Uint16          letterSpacing;
     // Where the next code goes in textBuf.
     Uint16          textBufEnd;
@@ -825,7 +826,7 @@ typedef enum COMMAND_ICON
 enum
 {
     WINDOW_TILE_BLANK                      = WINDOW_TILE(0),
-    // The tick a window flashes with as it swells (mnWindowDrawFlashBorder), which
+    // The border a window flashes with as it swells (mnWindowDrawFlashBorder), which
     // mnWindowShowFlashFrame loads over tiles 8 to 15.
     WINDOW_TILE_FLASH_TOP_LEFT             = WINDOW_TILE(8),
     WINDOW_TILE_FLASH_TOP                  = WINDOW_TILE(9),
@@ -845,24 +846,19 @@ enum
     WINDOW_TILE_BORDER_RIGHT               = WINDOW_TILE(23),
     WINDOW_TILE_BORDER_ROUND_CORNER        = WINDOW_TILE(28),
     WINDOW_TILE_WINDOW_FILL                = WINDOW_TILE(32),
-    // Divider lines (mnWindowDrawDividerLine) and their joins. a vertical line leaving below
+    // Divider lines (mnWindowDrawDividerLine) and their joins, in the tiles the flash borrows: a
+    // tee with its stem leaving below, above, right or left, a cross, and the two straight lines.
     WINDOW_TILE_DIVIDER_TEE_DOWN           = WINDOW_TILE(9),
-    // a vertical line leaving above
     WINDOW_TILE_DIVIDER_TEE_UP             = WINDOW_TILE(10),
-    // a horizontal line leaving right
     WINDOW_TILE_DIVIDER_TEE_RIGHT          = WINDOW_TILE(11),
-    // a horizontal line leaving left
     WINDOW_TILE_DIVIDER_TEE_LEFT           = WINDOW_TILE(12),
     WINDOW_TILE_DIVIDER_CROSS              = WINDOW_TILE(13),
     WINDOW_TILE_DIVIDER_HORIZONTAL         = WINDOW_TILE(14),
     WINDOW_TILE_DIVIDER_VERTICAL           = WINDOW_TILE(15),
-    // the top edge meeting a line
+    // The border's top, bottom, left and right edges where a divider line meets them.
     WINDOW_TILE_BORDER_TOP_TEE             = WINDOW_TILE(24),
-    // the bottom edge meeting a line
     WINDOW_TILE_BORDER_BOTTOM_TEE          = WINDOW_TILE(25),
-    // the left edge meeting a line
     WINDOW_TILE_BORDER_LEFT_TEE            = WINDOW_TILE(26),
-    // the right edge meeting a line
     WINDOW_TILE_BORDER_RIGHT_TEE           = WINDOW_TILE(27),
     // In battle, the bottom border tiles' lower rows, which mnWindowSystemInitBattle copies to
     // tiles 128 to 130.
@@ -966,13 +962,13 @@ enum
 };
 
 // The spinning hand of the selection screen and the battle target cursor, 16 by 16 pixels in 256
-// colours, 256 bytes a tick (sprite_cursors.list.tsv).
+// colours, 256 bytes a picture (sprite_cursors.list.tsv).
 extern const Uint8 MenuAnimatedCursorTiles[];
 
 // The width in pixels of a string of 16-bit character codes.
 Sint32             mnTextGetWideStringWidth(Uint16 *text);
 
-// Runs the Pause menu from entry initial and returns the chosen entry (enum PAUSE_MENU_ENTRY), or
+// Runs the Pause menu from entry init and returns the chosen entry (enum PAUSE_MENU_ENTRY), or
 // -1 when B or START cancels.
 Sint32             mnPauseMenuChoose(Sint32 init);
 
@@ -996,7 +992,7 @@ Sint32             mnMessageDecodeAndClearArguments(Sint32 msg);
 // Decodes message after the text decoded last.
 void               mnMessageDecodeAppend(Sint32 msg);
 
-// Writes input as decimal text into buffer and returns where it starts: with width 0 unpadded and
+// Writes input as decimal text into buf and returns where it starts: with width 0 unpadded and
 // signed, else right-aligned in width characters.
 Uint8             *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width);
 
@@ -1045,7 +1041,7 @@ typedef enum WINDOW_BATTLE_MODE
 // The window mnFieldMessageShowCentered shows its message in.
 typedef enum CENTERED_MESSAGE_MODE
 {
-    // No tick or size: it opens and closes at once.
+    // A window of no border and no size, opened and closed at once: the text stands alone.
     CENTERED_MESSAGE_BARE   = 0,
     // A zooming window sized to the message, waited for as it closes.
     CENTERED_MESSAGE_WINDOW = 1
@@ -1059,7 +1055,7 @@ typedef enum CENTERED_MESSAGE_MODE
 typedef enum FIELD_MESSAGE_FLAG
 {
     FIELD_MESSAGE_ZOOM              = 0x01, // the window zooms open and shut
-    FIELD_MESSAGE_WAITING_FOR_SOUND = 0x02, // The window state is busy while it shows
+    FIELD_MESSAGE_WAITING_FOR_SOUND = 0x02, // the window state is busy while it shows
     FIELD_MESSAGE_KEEP_OPEN         = 0x04, // the window is left open
     FIELD_MESSAGE_LOWER             = 0x08, // 4 tiles below the top rows' centre
     FIELD_MESSAGE_HOLD_UPLOAD       = 0x20, // the tilemap upload is held off
@@ -1224,7 +1220,8 @@ void mnIconDrawMiscellaneous(Uint32 index);
 void mnIconBuildCommandIconTiles(
     Sint32 overlayIcon, Sint32 baseIcon, Sint32 *slot, Sint32 *tile, Sint32 reuse);
 
-// Drawing text into tiles of its own in a window, rather than as sprites.
+// Draws a string of 16-bit character codes into tiles of its own, starting x pixels into the first
+// tile, and points tiles (and the same entries in mirror) at them.
 Sint32             mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x);
 
 // Each main font glyph's width in pixels, from the space (32) on.

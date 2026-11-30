@@ -1,7 +1,7 @@
 #ifndef ALCHEMY_EDITION_VALUES_H
 #define ALCHEMY_EDITION_VALUES_H
 
-// Values that differ by language, chosen once for their code.
+// Numbers that differ between the languages, chosen here once for the code that uses them.
 
 #include "edition.h"
 
@@ -14,8 +14,8 @@
 #define FIELD_MENU_ICON_ROW_WIDTH        JAPANESE_OR(5, 7)
 #define FILE_SCREEN_ICON_ROW_WIDTH       JAPANESE_OR(4, 7)
 
-// The debug scene selector's colons, where its arrow points, and the y of its first row; further
-// right in Japanese.
+// Where the debug scene selector's arrow points, at the colons of its rows (further right in
+// Japanese), and the y of its first row.
 #define DEBUG_SCENE_SELECTOR_COLON_X     JAPANESE_OR(100, 74)
 #define DEBUG_SCENE_SELECTOR_FIRST_ROW_Y 60
 
@@ -28,7 +28,7 @@
 // "Chestbeater3").
 #define ENEMY_NAME_LETTER_FIRST          JAPANESE_OR('A', '1')
 
-// The letters of Lucky Wheels' title.
+// How many letter sprites spell the title over the Lucky Wheels machine, one more in Spanish.
 #define LUCKY_WHEELS_TITLE_LETTERS       SPANISH_OR(9, 8)
 
 #endif

@@ -462,10 +462,6 @@ void scTrialRoadTakeStairs(Sint32 direction)
     state->pattern = state->order[state->stage[0] * 2 + state->mirrored];
 }
 
-struct ACTOR;
-struct FIELD_SPR;
-union FIELD_OBJECT;
-
 // The sprite's priority bits, read as the byte that holds them.
 typedef struct EFFECT_SPR_BITS
 {
@@ -547,112 +543,79 @@ typedef struct TRIAL_ROAD_LINK_STATE
     Sint16         path[RIVAL_PATH_LENGTH]; // x, z pairs in pixels, 0, 0 ending them
 } TRIAL_ROAD_LINK_STATE;
 
-Sint32              scTrialRoadIsMirrored(void);
+Sint32             scTrialRoadIsMirrored(void);
+void               scTrialRoadSetJumpMetatileUnder(Sint32 id);
+void               scTrialRoadClearJumpMetatileUnder(Sint32 id);
+void               scTrialRoadAddPillarTop(Sint32 id);
+void               scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value);
+void               scTrialRoadOpenVentMetatile(Sint32 id);
+void               scTrialRoadCheckLeaderOnPillars(void);
+void               scTrialRoadCheckStakesCovered(Sint32 unused, Sint32 id);
+void               scTrialRoadPoundStake(Sint32 id, Sint32 phase, Sint32 frame);
+void               scTrialRoadStepOntoStake(Sint32 id, Sint32 other, Sint32 flag, Sint32 side);
+void               scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 axis);
+void               scTrialRoadUncoverVent(Sint32 id, Sint32 phase, Sint32 frame);
+void               scLeaderCheckCrumblingStep(const Uint16 *table);
+void               scTrialRoadCrumblePillar(const void *data, Sint32 id);
+void               scTrialRoadClearGiveUpAsked(void);
+void               scTrialRoadBlowAwayPillarStageWeeds(void);
+void               scTrialRoadJumpAcrossGap(void);
+void               scTrialRoadJumpMeltedPuddle(void);
+void               scTrialRoadStepOntoWestStake(void);
+void               scTrialRoadStepOntoInnerWestStake(void);
+void               scTrialRoadStepOntoInnerEastStake(void);
+void               scTrialRoadStepOntoEastStake(void);
+void               scTrialRoadLandOnPillar(void);
+void               scTrialRoadCheckCrumblingPillars(void);
+void               scTrialRoadPushUpperLogWest(void);
+void               scTrialRoadPushUpperLogEast(void);
+void               scTrialRoadPushLowerLogWest(void);
+void               scTrialRoadPushLowerLogEast(void);
+void               scTrialRoadPushEastLogNorth(void);
+void               scTrialRoadPushEastLogSouth(void);
+void               scTrialRoadPushEastLogSouthOrClimbDown(void);
+void               scTrialRoadStartSand(void);
+void               scTrialRoadEndSand(void);
+void               scTrialRoadBlowAwaySandStageWeeds(void);
+void               scTrialRoadDriftWithStream(void);
+void               scTrialRoadLiftCaveRock(void);
+void               scTrialRoadScatterWeeds(void);
+void               scTrialRoadScatterWeedsHidingMadPlant(void);
+void               scTrialRoadRevealPoolTiles(void);
+void               scTrialRoadHidePoolTiles(void);
+void               scTrialRoadChallengeMoapa(void);
+extern ACTOR_PLACE TrialRoadPillarStagePlacements[];
+extern ACTOR_PLACE TrialRoadTorchStagePlacements[];
+extern ACTOR_PLACE TrialRoadWeedsPillarStagePlacements[];
+extern ACTOR_PLACE TrialRoadPoundStagePlacements[];
+extern ACTOR_PLACE TrialRoadCrumblingStagePlacements[];
+extern ACTOR_PLACE TrialRoadLogStagePlacements[];
+extern ACTOR_PLACE TrialRoadFountainStagePlacements[];
+extern ACTOR_PLACE TrialRoadSandStagePlacements[];
+extern CUE         TrialRoadPillarStageCues[];
+extern CUE         TrialRoadTorchStageCues[];
+extern CUE         TrialRoadWeedsPillarStageCues[];
+extern CUE         TrialRoadPoundStageCues[];
+extern CUE         TrialRoadCrumblingStageCues[];
+extern CUE         TrialRoadLogStageCues[];
+extern CUE         TrialRoadFountainStageCues[];
+extern CUE         TrialRoadSandStageCues[];
 
-void                scTrialRoadSetJumpMetatileUnder(Sint32 id);
-void                scTrialRoadClearJumpMetatileUnder(Sint32 id);
-void                scTrialRoadAddPillarTop(Sint32 id);
-void                scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value);
-void                scTrialRoadOpenVentMetatile(Sint32 id);
-void                scTrialRoadCheckLeaderOnPillars(void);
-void                scTrialRoadCheckStakesCovered(Sint32 unused, Sint32 id);
-void                scTrialRoadPoundStake(Sint32 id, Sint32 phase, Sint32 frame);
-void                scTrialRoadStepOntoStake(Sint32 id, Sint32 other, Sint32 flag, Sint32 side);
-void                scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 axis);
-void                scTrialRoadUncoverVent(Sint32 id, Sint32 phase, Sint32 frame);
-void                scLeaderCheckCrumblingStep(const Uint16 *table);
-void                scTrialRoadCrumblePillar(const void *data, Sint32 id);
+void               scTrialRoadIdle(void);
+Sint32             scTrialRoadRivalIsAhead(Sint32 fallback);
+extern Sint16      TrialRoadCrumblingPillars[];
 
-void                scTrialRoadClearGiveUpAsked(void);
+void               scTrialRoadReachPeakFirst(void);
+void               scTrialRoadReachPeakSecond(void);
+void               scTrialRoadLowerStake(Sint32 id);
+void               scTrialRoadRaiseStake(Sint32 id);
+void               scTrialRoadBlockLogs(void);
+void               scTrialRoadStartFountains(Sint32 unused, Sint32 shape);
+extern Uint32      TrialRoadGaspHopScript[];
 
-void                scTrialRoadBlowAwayPillarStageWeeds(void);
-
-void                scTrialRoadJumpAcrossGap(void);
-
-void                scTrialRoadJumpMeltedPuddle(void);
-
-void                scTrialRoadStepOntoWestStake(void);
-
-void                scTrialRoadStepOntoInnerWestStake(void);
-
-void                scTrialRoadStepOntoInnerEastStake(void);
-
-void                scTrialRoadStepOntoEastStake(void);
-
-void                scTrialRoadLandOnPillar(void);
-
-void                scTrialRoadCheckCrumblingPillars(void);
-
-void                scTrialRoadPushUpperLogWest(void);
-
-void                scTrialRoadPushUpperLogEast(void);
-
-void                scTrialRoadPushLowerLogWest(void);
-
-void                scTrialRoadPushLowerLogEast(void);
-
-void                scTrialRoadPushEastLogNorth(void);
-
-void                scTrialRoadPushEastLogSouth(void);
-
-void                scTrialRoadPushEastLogSouthOrClimbDown(void);
-
-void                scTrialRoadStartSand(void);
-
-void                scTrialRoadEndSand(void);
-
-void                scTrialRoadBlowAwaySandStageWeeds(void);
-
-void                scTrialRoadDriftWithStream(void);
-
-void                scTrialRoadLiftCaveRock(void);
-
-void                scTrialRoadScatterWeeds(void);
-
-void                scTrialRoadScatterWeedsHidingMadPlant(void);
-
-void                scTrialRoadRevealPoolTiles(void);
-void                scTrialRoadHidePoolTiles(void);
-
-void                scTrialRoadChallengeMoapa(void);
-
-extern ACTOR_PLACE  TrialRoadPillarStagePlacements[];
-extern ACTOR_PLACE  TrialRoadTorchStagePlacements[];
-extern ACTOR_PLACE  TrialRoadWeedsPillarStagePlacements[];
-extern ACTOR_PLACE  TrialRoadPoundStagePlacements[];
-extern ACTOR_PLACE  TrialRoadCrumblingStagePlacements[];
-extern ACTOR_PLACE  TrialRoadLogStagePlacements[];
-extern ACTOR_PLACE  TrialRoadFountainStagePlacements[];
-extern ACTOR_PLACE  TrialRoadSandStagePlacements[];
-extern CUE          TrialRoadPillarStageCues[];
-extern CUE          TrialRoadTorchStageCues[];
-extern CUE          TrialRoadWeedsPillarStageCues[];
-extern CUE          TrialRoadPoundStageCues[];
-extern CUE          TrialRoadCrumblingStageCues[];
-extern CUE          TrialRoadLogStageCues[];
-extern CUE          TrialRoadFountainStageCues[];
-extern CUE          TrialRoadSandStageCues[];
-
-void                scTrialRoadIdle(void);
-
-Sint32              scTrialRoadRivalIsAhead(Sint32 fallback);
-
-extern Sint16       TrialRoadCrumblingPillars[];
-
-void                scTrialRoadReachPeakFirst(void);
-void                scTrialRoadReachPeakSecond(void);
-
-void                scTrialRoadLowerStake(Sint32 id);
-
-void                scTrialRoadRaiseStake(Sint32 id);
-
-void                scTrialRoadBlockLogs(void);
-
-void                scTrialRoadStartFountains(Sint32 unused, Sint32 shape);
-
-extern Uint32       TrialRoadGaspHopScript[];
-
-// The summit's colours as the cycle loads them (scTrialRoadStartPaletteCycle).
+// The background palette of the summit's purples, and its colours as the cycle loads them
+// (scTrialRoadStartPaletteCycle).
+#define SUMMIT_PURPLE_PALETTE 5
 Uint16              TrialRoadPaletteCycleColors[16] BSS_DATA;
 
 void                scTrialRoadStepPaletteCycle(void);
@@ -661,21 +624,16 @@ void                scTrialRoadPlaceMoapaAtPeak(void);
 void                scTrialRoadBeatMoapa(void);
 void                scTrialRoadLoseToMoapa(void);
 void                scTrialRoadShowTraps(void);
-
 void                scTrialRoadSetUpCave(void);
-
 void                scTrialRoadSetUpPoolRoom(void);
-
 extern Uint32       TrialRoadRivalRecordings[];
 Sint32              scTrialRoadRivalIsWaiting(void);
 void                scTrialRoadPlayRivalRecording(Sint32 resource);
 void                scTrialRoadDealStageOrder(Uint32 seed);
-
 void                scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId);
 
 // Opens the door at the top of Felix's stage.
-void                scTrialRoadOpenLeaderDoor(Sint32 side, Sint32 phase);
-
+void                scTrialRoadOpenLeaderDoor(Sint32 side, Sint32 stage);
 extern Uint32       TrialRoadLeftKnightEntersScript[];
 
 extern Uint32       TrialRoadRightKnightEntersScript[];
@@ -689,7 +647,6 @@ void                scDustScatter(Sint32 value);
 void                fdLeaderSetMetatileShapeAt(Sint32 offset, Sint32 layer);
 void                scMagmaRockInsideSpawnDustRing(void);
 void                fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
-
 void                scTrialRoadDriftDust(FIELD_OBJECT *object);
 
 // The race map's colours.
@@ -703,30 +660,28 @@ void                scTrialRoadSetUpPoundStage(void);
 void                scTrialRoadSetUpCrumblingStage(void);
 void                scTrialRoadSetUpLogStage(void);
 void                scTrialRoadSetUpFountainStage(void);
-
 void                scTrialRoadSetUpSandStage(void);
-
 void                scTrialRoadUpdateFountains(void);
 
 // Defines a function that opens a stage's door at the top: on the left path (side 0) the door at
 // column leftX, on the right the one at rightX, redrawn open from the spare metatiles, with the
 // upper layer's at upperLeftX or upperRightX and the ground of the metatile at column groundLeftX
-// or groundRightX of row 127.
+// or groundRightX of row 127. On the last stage, 3, the door's own picture in row 3 is redrawn too.
 #define DEFINE_TRIAL_ROAD_OPEN_DOOR(                                                               \
     name, leftX, upperLeftX, groundLeftX, rightX, upperRightX, groundRightX)                       \
-    void name(Sint32 side, Sint32 phase)                                                           \
+    void name(Sint32 side, Sint32 stage)                                                           \
     {                                                                                              \
         if (side == 0)                                                                             \
         {                                                                                          \
-            if (phase == 3)                                                                        \
-                fdMapGridCopyMetatileTilesMetatilesRect(0, 120, 1, 2, leftX, phase);               \
+            if (stage == 3)                                                                        \
+                fdMapGridCopyMetatileTilesMetatilesRect(0, 120, 1, 2, leftX, stage);               \
             fdMapGridCopyMetatilesLayered(127, 3, 1, 2, upperLeftX, 3);                            \
             fdMapGridCopyMetatileAttributes(groundLeftX, 127, 1, 1, leftX, 8);                     \
         }                                                                                          \
         else                                                                                       \
         {                                                                                          \
-            if (phase == 3)                                                                        \
-                fdMapGridCopyMetatileTilesMetatilesRect(0, 120, 1, 2, rightX, phase);              \
+            if (stage == 3)                                                                        \
+                fdMapGridCopyMetatileTilesMetatilesRect(0, 120, 1, 2, rightX, stage);              \
             fdMapGridCopyMetatilesLayered(127, 3, 1, 2, upperRightX, 3);                           \
             fdMapGridCopyMetatileAttributes(groundRightX, 127, 1, 1, rightX, 8);                   \
         }                                                                                          \
@@ -1054,9 +1009,9 @@ void scTrialRoadClearJumpUnderTorchStagePillar(Sint32 unused, Sint32 id)
         scTrialRoadClearJumpMetatileUnder(id);
 }
 
-// Pushing a torch against one of the torch stage's two pillars of ice, at metatiles (13, 27) and
-// (19, 27), melts it to a puddle Felix can jump across. A stone pillar pushed in the torch stage
-// can be jumped onto where it stops.
+// Pushing a torch up to one of the torch stage's four pillars of ice, pillars C to F in columns 13,
+// 15, 17 and 19 of the map, melts it to a puddle Felix can jump across. A stone pillar pushed in
+// the torch stage can be jumped onto where it stops.
 void scTrialRoadMeltIceBesideTorch(Sint32 unused, Sint32 id)
 {
     Sint32 x;
@@ -1341,16 +1296,16 @@ void scTrialRoadCheckCrumblingPillars(void)
 }
 
 // Burst on the crumbling stage's west cracked pillar crumbles it away.
-void scTrialRoadCrumbleWestPillar(Sint32 phase)
+void scTrialRoadCrumbleWestPillar(Sint32 stage)
 {
-    if (phase == 3)
+    if (stage == BURST_STAGE_GREAT_BLAST)
         scTrialRoadCrumblePillar(TrialRoadCrumblingPillars, ACTOR_WEST_CRUMBLING_PILLAR);
 }
 
 // Burst on the crumbling stage's east cracked pillar crumbles it away.
-void scTrialRoadCrumbleEastPillar(Sint32 phase)
+void scTrialRoadCrumbleEastPillar(Sint32 stage)
 {
-    if (phase == 3)
+    if (stage == BURST_STAGE_GREAT_BLAST)
         scTrialRoadCrumblePillar(TrialRoadCrumblingPillars, ACTOR_EAST_CRUMBLING_PILLAR);
 }
 
@@ -1475,7 +1430,7 @@ void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 axis)
         return;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, 8);
+    fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_PUSH);
     fdScriptWait(6);
     actor->speedLimit   = toFIXED(1) / 2;
     actor->acceleration = toFIXED(1) / 5;
@@ -1688,7 +1643,7 @@ void scTrialRoadDriftWithStream(void)
                        velocity[0],
                        velocity[1],
                        velocity[2],
-                       EFFECT_USE_UPDATE | 1,
+                       EFFECT_USE_UPDATE | EFFECT_SCRIPT_MEDIUM,
                        &options);
 }
 
@@ -1747,9 +1702,9 @@ DEFINE_TRIAL_ROAD_SET_POOL_TILES(scTrialRoadHidePoolTiles, 34, 36)
 
 // Felix comes out of the last stage's doorway at the summit during the race and steps on the
 // metatile in front of it, metatile (13, 19) on the left path or (18, 19) on the right: with the
-// sound of a door, the dark doorway behind him shuts, a closed green door like the other path's.
-// The game also gives metatile (77, 18) (or (82, 18) on the right) the walking rules of the
-// metatile beside it. Coming back to the summit while the race is on, the door is shut again,
+// sound of a door, the dark doorway behind him shuts, a closed green door like the other path's,
+// and on the upper layer its metatile, (77, 18) or (82, 18), takes the walking rules of the one
+// beside it. Coming back to the summit while the race is on, the door is shut again,
 // without the sound.
 void scTrialRoadShutSummitDoorway(Sint32 sound)
 {
@@ -2008,17 +1963,17 @@ typedef struct TRIAL_ROAD_FOUNTAIN
 #define FOUNTAIN_DEPTH_OFFSET 58
 
 // The fountain stage's state, kept in the inventory snapshot's spare room.
-typedef struct TRIAL_FOUNTAINS_WORK
+typedef struct TRIAL_ROAD_FOUNTAINS_STATE
 {
     Sint16              vramEntry;
     Sint16              shape; // the first of the shape grid's values for the fountains
     TRIAL_ROAD_FOUNTAIN fountains[FOUNTAIN_COUNT];
     Uint32             *sprites;
-} TRIAL_FOUNTAINS_WORK;
+} TRIAL_ROAD_FOUNTAINS_STATE;
 
 // The fountain stage's fountains, kept in the inventory snapshot's spare bytes.
 #define TRIAL_ROAD_FOUNTAINS                                                                       \
-    ((TRIAL_FOUNTAINS_WORK *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
+    ((TRIAL_ROAD_FOUNTAINS_STATE *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
 
 TRIAL_ROAD_FOUNTAIN *
 scTrialRoadAddFountain(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high);
@@ -2128,7 +2083,7 @@ void scTrialRoadGaspFlees(void)
     fdScriptSetFlag(FLAG_GASP_FLED);
 }
 
-// Whether the palette cycle runs; the tick it has reached.
+// Whether the summit's colour cycle runs.
 extern Sint32 TrialRoadPaletteCycleRunning;
 
 // Readies Gasp's pool room, unless Gasp has joined the party: he floats over the water until he
@@ -2164,16 +2119,16 @@ void scTrialRoadSetPaletteCycleRunning(Sint32 value)
 
 extern Sint32      TrialRoadPaletteCycleTick;
 
-// Sets the palette cycle's tick counter: the scPaletteCycleSetTick of the Jupiter and Mars
-// Lighthouse rooms, whose palette cycles this one copies (the name is ours).
+// Sets the colour cycle's tick counter, as the Jupiter and Mars Lighthouse rooms' palette cycles,
+// which this one copies, do.
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     TrialRoadPaletteCycleTick = value;
 }
 
 // Each tick: turns the summit's five purples over by one every four ticks and writes the first four
-// of them to BG palette 5's colours 2 to 5; it pauses while a Psynergy other than Hover, Reveal or
-// the menu is up.
+// of them to SUMMIT_PURPLE_PALETTE's colours 2 to 5; it pauses while a Psynergy other than Hover,
+// Reveal or the menu is up.
 void scTrialRoadStepPaletteCycle(void)
 {
     Uint16  colors[16];
@@ -2208,7 +2163,7 @@ void scTrialRoadStepPaletteCycle(void)
         i++;
         offset += 2;
     } while (i <= 4);
-    syDMAXCopy(p, (void *)&BG_PLTT_COLOR(5, 2), DMA_COPY_WORDS(2), REG_DMA3);
+    syDMAXCopy(p, (void *)&BG_PLTT_COLOR(SUMMIT_PURPLE_PALETTE, 2), DMA_COPY_WORDS(2), REG_DMA3);
     TrialRoadPaletteCycleTick++;
 }
 
@@ -2221,7 +2176,8 @@ void scTrialRoadStartPaletteCycle(Sint32 mode)
 {
     TrialRoadPaletteCycleRunning = 1;
     if (mode != 2)
-        syWordsCopy(TrialRoadPaletteCycleColors, (void *)&BG_PLTT_COLOR(5, 0), 32);
+        syWordsCopy(
+            TrialRoadPaletteCycleColors, (void *)&BG_PLTT_COLOR(SUMMIT_PURPLE_PALETTE, 0), 32);
     if (mode == 1)
     {
         scPaletteCycleSetTick(0);
@@ -2269,6 +2225,8 @@ void scTrialRoadSetUpPeak(void)
 // Each stage pattern's set-up, by the pattern's low three bits.
 extern void (*TrialRoadStageSetUps[])(void);
 
+// Sets up the room being entered: in the race a stage's puzzle by its pattern, while Moapa explains
+// the rules the course he tours, Gasp's pool room, and the summit.
 Sint32      scInit(void)
 {
     Sint32 scene    = MainRoutineStateWork.next;
@@ -2380,9 +2338,9 @@ void scTrialRoadUpdateRival(void)
         Uint8 *kind = &fdActorGetById(ACTOR_MOAPA)->spriteStorageKind;
 
         if (state->stage[0] == state->stage[1])
-            *kind = 1;
+            *kind = ACTOR_SPRITE_ONE;
         else
-            *kind = 0;
+            *kind = ACTOR_SPRITE_NONE;
     }
     if (state->rivalTimer == 0)
         return;
@@ -2441,17 +2399,17 @@ extern Sint8  TrialRoadTreasureStages[];
 
 void          scTrialRoadStartRival(Sint32 mirrored);
 
-// Places `layer` `column` metatiles into the map: its offset (column << 20), its metatiles and
-// terrain from that column on, and its position from the view.
-#define SET_LAYER(column, x)                                                                       \
-    words             = (Sint32 *)layer;                                                           \
-    words[2]          = FIELD_METATILE_ORIGIN(column);                                             \
-    words[3]          = row;                                                                       \
-    x                 = (column);                                                                  \
-    layer->metatiles  = (MAP_METATILE *)RamMapMetatileBuffer + x;                                  \
-    layer->terrainIds = MapShapeGrid + x;                                                          \
-    words[0]          = syMulFX(*viewX, words[4]) + words[2];                                      \
-    words[1]          = syMulFX(*viewZ, words[5]) + words[3]
+// Points `layer` at the copy of the room that starts `column` metatiles east in the map, and sets
+// start to that column: its offset, its metatiles and shapes from that column on, and its place for
+// the view.
+#define SET_LAYER(column, start)                                                                   \
+    layer->offsetX    = FIELD_METATILE_ORIGIN(column);                                             \
+    layer->offsetY    = row;                                                                       \
+    start             = (column);                                                                  \
+    layer->metatiles  = (MAP_METATILE *)RamMapMetatileBuffer + start;                              \
+    layer->terrainIds = MapShapeGrid + start;                                                      \
+    layer->x          = syMulFX(*viewX, layer->scaleX) + layer->offsetX;                           \
+    layer->y          = syMulFX(*viewZ, layer->scaleY) + layer->offsetY
 
 Sint32 scPrepareMap(void)
 {
@@ -2547,7 +2505,6 @@ Sint32 scPrepareMap(void)
             Sint32    *viewX = map->view;
             Sint32    *viewZ = &map->view[1];
             MAP_LAYER *layer;
-            Sint32    *words;
             Sint32     row;
 
             // The map holds the room three times, for layers 0 to 2, 34 metatiles apart, with the
@@ -2702,6 +2659,8 @@ Sint32 scPrepareMap(void)
     }
     return 0;
 }
+
+#undef SET_LAYER
 
 extern Sint8 TrialRoadKeyStages[];
 
@@ -2950,8 +2909,7 @@ void scTrialRoadReachPeakSecond(void)
     fdActorRunRepeatedMotion(ACTOR_MOAPA, 2);
     // "Let the battle begin!"
     fdScriptShowMessage(ACTOR_MOAPA, 0);
-    // The same charge as scTrialRoadReachPeakFirst's: written once and shared, it does not compile
-    // to the ROM's code.
+    // The same charge as scTrialRoadReachPeakFirst's.
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
@@ -3263,18 +3221,18 @@ void          scTrialRoadShowTraps(void)
 // on the water.
 void scTrialRoadUpdateFountains(void)
 {
-    TRIAL_FOUNTAINS_WORK *state     = TRIAL_ROAD_FOUNTAINS;
-    TRIAL_ROAD_FOUNTAIN  *fountain  = state->fountains;
-    MAP_STATE            *map       = RamHeapSlots->mapGrid;
-    Sint32                shape     = state->shape;
-    Uint8                *shapes    = map->layers[0].terrainIds;
-    Uint8                *metatiles = (Uint8 *)map->layers[0].metatiles;
-    Sint32               *collision;
-    ACTOR                *actor;
-    ACTOR                *marker;
-    Sint32                metatile;
-    Uint8                *attributes;
-    Sint32                i;
+    TRIAL_ROAD_FOUNTAINS_STATE *state     = TRIAL_ROAD_FOUNTAINS;
+    TRIAL_ROAD_FOUNTAIN        *fountain  = state->fountains;
+    MAP_STATE                  *map       = RamHeapSlots->mapGrid;
+    Sint32                      shape     = state->shape;
+    Uint8                      *shapes    = map->layers[0].terrainIds;
+    Uint8                      *metatiles = (Uint8 *)map->layers[0].metatiles;
+    Sint32                     *collision;
+    ACTOR                      *actor;
+    ACTOR                      *marker;
+    Sint32                      metatile;
+    Uint8                      *attributes;
+    Sint32                      i;
 
     i = 0;
     for (collision = (Sint32 *)RamMapCollision + shape; i < FOUNTAIN_COUNT;
@@ -3356,33 +3314,31 @@ void scTrialRoadUpdateFountains(void)
     }
 }
 
-#undef SET_LAYER
-
 // Queues the fountains' sprites each tick: each risen fountain's column of water, in 16-pixel
 // segments up from its vent, and its spout bobbing on top.
 void scTrialRoadDrawFountains(void)
 {
-    TRIAL_FOUNTAINS_WORK *base     = TRIAL_ROAD_FOUNTAINS;
-    TRIAL_ROAD_FOUNTAIN  *fountain = base->fountains;
-    Sint32                i;
-    Sint32                tile;
-    Sint32                frame;
-    Sint32                count;
-    Sint32                viewX;
-    Sint32                viewZ;
-    Sint32                viewY;
-    FIXED                 rise;
-    MAP_STATE            *map;
-    ACTOR                *actor;
-    Uint32               *entry;
-    Uint32               *cursor;
-    Sint32                segmentHeight;
-    Sint32                x;
-    Sint32                height;
-    FIXED                 z;
-    Sint32                screenY;
-    Sint32                depth;
-    FIXED                 bob;
+    TRIAL_ROAD_FOUNTAINS_STATE *base     = TRIAL_ROAD_FOUNTAINS;
+    TRIAL_ROAD_FOUNTAIN        *fountain = base->fountains;
+    Sint32                      i;
+    Sint32                      tile;
+    Sint32                      frame;
+    Sint32                      count;
+    Sint32                      viewX;
+    Sint32                      viewZ;
+    Sint32                      viewY;
+    FIXED                       rise;
+    MAP_STATE                  *map;
+    ACTOR                      *actor;
+    Uint32                     *entry;
+    Uint32                     *cursor;
+    Sint32                      segmentHeight;
+    Sint32                      x;
+    Sint32                      height;
+    FIXED                       z;
+    Sint32                      screenY;
+    Sint32                      depth;
+    FIXED                       bob;
 
     tile  = VramCacheEntries[base->vramEntry].offset >> 5;
     entry = base->sprites;
@@ -3459,8 +3415,8 @@ static __inline__ void *scPoolAllocate(Sint32 size)
 // Starts the fountains' state and their event.
 void scTrialRoadStartFountains(Sint32 unused, Sint32 shape)
 {
-    TRIAL_FOUNTAINS_WORK *state = TRIAL_ROAD_FOUNTAINS;
-    void                 *buf;
+    TRIAL_ROAD_FOUNTAINS_STATE *state = TRIAL_ROAD_FOUNTAINS;
+    void                       *buf;
 
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
         syWordsClear(state, sizeof(*state));
@@ -3480,10 +3436,10 @@ void scTrialRoadStartFountains(Sint32 unused, Sint32 shape)
 TRIAL_ROAD_FOUNTAIN *
 scTrialRoadAddFountain(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high)
 {
-    TRIAL_FOUNTAINS_WORK *state    = TRIAL_ROAD_FOUNTAINS;
-    TRIAL_ROAD_FOUNTAIN  *fountain = &state->fountains[slot];
-    ACTOR                *actor    = fdActorGetById(id);
-    ACTOR                *top;
+    TRIAL_ROAD_FOUNTAINS_STATE *state    = TRIAL_ROAD_FOUNTAINS;
+    TRIAL_ROAD_FOUNTAIN        *fountain = &state->fountains[slot];
+    ACTOR                      *actor    = fdActorGetById(id);
+    ACTOR                      *top;
 
     fdActorGetById(id);
     fdActorSetSpriteFlags(actor, 0);
@@ -3757,7 +3713,8 @@ extern Uint32 DustBurstScript[];
 // The clouds of dust scMagmaRockInsideSpawnDustRing throws out in a ring.
 #define DUST_RING_PIECES 17
 
-// Clouds of dust burst out in a ring round the leader as something lands with a thump.
+// Clouds of dust burst out in a ring round the leader as something lands with a thump: Magma Rock's
+// routine, kept here under its name for the crumbling pillars' shared code.
 void scMagmaRockInsideSpawnDustRing(void)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -4051,8 +4008,8 @@ static inline void *scTrialRoadLinkAllocatePicture(void)
             y    = (actor->z.fixed - state->originZ) / toFIXED(16) + state->scrollY                \
               - lift * RACE_MAP_STAGE_SPACING + 4;                                                 \
         }                                                                                          \
-        x         &= 511;                                                                          \
-        y         &= 255;                                                                          \
+        x         &= OBJ_X_MASK;                                                                   \
+        y         &= OBJ_Y_MASK;                                                                   \
         *cursor++  = 0;                                                                            \
         y         |= OBJ_X(x);                                                                     \
         y         |= markerSize;                                                                   \
@@ -4153,15 +4110,15 @@ void scTrialRoadDrawRaceMap(void)
     actor = fdActorLookup(state->rivalId);
     if (actor == NULL || actor->x.fixed == 0)
         return;
-    // This side's offset adds scrollX where the first marker's subtracts it. Nothing writes
-    // scrollX, and in a render of the race (the stage room by entrance 31 with
-    // FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT set) both columns stand at the screen's edges with "1P" and
-    // "2P" at their feet: it is 0, so the two agree.
+    // This side's offset adds scrollX where the first marker's subtracts it; nothing writes
+    // scrollX, which stays 0, so the two agree.
     MARKER(+state->fade * 6 + state->scrollX + 189,
            -state->fade * 6 + state->scrollX + 23,
            1,
            RACE_MAP_TILE_2P);
 }
+
+#undef MARKER
 
 // Shows the race map for both sides.
 void scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId)
@@ -4426,11 +4383,8 @@ Uint32 TrialRoadRightKnightLeavesScript[] = {
     SC_END,
 };
 // clang-format on
-#undef MARKER
 
 #undef DEFINE_TRIAL_ROAD_SET_POOL_TILES
-#undef SET_LAYER
-#undef MARKER
 
 // clang-format off
 #define DUST_SCRIPT_SECTION LATE_DATA

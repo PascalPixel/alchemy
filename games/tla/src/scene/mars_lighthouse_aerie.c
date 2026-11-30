@@ -70,7 +70,7 @@ typedef enum MARS_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR
 enum
 {
     ENTRANCE_DRAGON_BEATEN = 2, // after the Doom Dragon's battle
-    ENTRANCE_LIGHT_BEACON  = 4  // Straight to the beacon's lighting; no exit leads here
+    ENTRANCE_LIGHT_BEACON  = 4  // straight to the beacon's lighting; no exit leads here
 };
 
 // The exit that takes the party, faded to black, from the fallen dragon to the beacon
@@ -218,9 +218,9 @@ void scMarsLighthouseAerieThrob(ACTOR *actor)
 // A spark of the beacon's fire circles it as it rises.
 void scMarsLighthouseAerieOrbitBeaconFire(ACTOR *actor)
 {
-    ACTOR  *anchor = fdActorGetById(ACTOR_BEACON_FIRE);
-    Uint16 *pangle = (Uint16 *)&actor->timer;
-    Sint32  angle  = *pangle;
+    ACTOR  *anchor     = fdActorGetById(ACTOR_BEACON_FIRE);
+    Uint16 *orbitAngle = (Uint16 *)&actor->timer;
+    Sint32  angle      = *orbitAngle;
     FIXED   cosine;
     FIXED   sine;
     FIXED   along;
@@ -236,7 +236,7 @@ void scMarsLighthouseAerieOrbitBeaconFire(ACTOR *actor)
     actor->z.fixed  = across;
     actor->targetX  = actor->x.fixed;
     actor->targetZ  = across;
-    *pangle        -= TRIG_TURN / 32;
+    *orbitAngle    -= TRIG_TURN / 32;
 }
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -260,7 +260,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         return MarsLighthouseAerieAfterBattlePlacements;
     // From the fallen dragon, for the beacon's lighting, or back from Mercury Lighthouse: the three
     // entrances that arrive at the beacon.
-    if (MainRoutineStateWork.entrance >= 3 && MainRoutineStateWork.entrance <= 5)
+    if (MainRoutineStateWork.entrance >= MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE
+        && MainRoutineStateWork.entrance <= MARS_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EAST_B)
         return MarsLighthouseAerieBeaconPlacements;
     return MarsLighthouseAeriePlacements;
 }
@@ -444,9 +445,9 @@ void scMarsLighthouseAerieSpawnBeaconFlames(void)
 // A flame swings round the beacon's fire, behind it and then in front.
 void scMarsLighthouseAerieSwingBeaconFlame(ACTOR *actor)
 {
-    Uint16 *pangle = (Uint16 *)&actor->timer;
-    Uint16  angle  = *pangle;
-    ACTOR  *parent = (ACTOR *)actor->watchedActor;
+    Uint16 *orbitAngle = (Uint16 *)&actor->timer;
+    Uint16  angle      = *orbitAngle;
+    ACTOR  *parent     = (ACTOR *)actor->watchedActor;
 
     actor->x.fixed =
         parent->x.fixed + syCos(angle) * (actor->speedLimit + BEACON_FLAME_SWING_RADIUS);
@@ -457,7 +458,7 @@ void scMarsLighthouseAerieSwingBeaconFlame(ACTOR *actor)
         ((FIELD_SPR *)actor->sprite)->priority = 2;
     else
         ((FIELD_SPR *)actor->sprite)->priority = 1;
-    *pangle -= TRIG_TURN / 128;
+    *orbitAngle -= TRIG_TURN / 128;
 }
 
 // The actor stands looking about.
@@ -1007,7 +1008,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     }
     state = &MainRoutineStateWork;
     fdActorFaceDirectionAndWait(state->leaderActorId, FACING_EAST);
-    scFieldActorSetAnimationAndWait(state->leaderActorId, 3);
+    scFieldActorSetAnimationAndWait(state->leaderActorId, ANIM_NOD);
     fdActorFaceDirectionAndWait(state->leaderActorId, FACING_NORTH);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 0);
@@ -1071,7 +1072,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     // "The Wise One is up to something! Be wary, everyone! We don't know what..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-    scFieldActorSetAnimation(state->leaderActorId, 3);
+    scFieldActorSetAnimation(state->leaderActorId, ANIM_NOD);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
@@ -1241,7 +1242,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     return;
 }
 
-// The Doom Dragon's parts flicker white, ever faster.
+// The Doom Dragon's body and heads flicker in and out of sight, ever faster.
 void scMarsLighthouseAerieFlickerDragon(ACTOR *actor)
 {
     if ((MarsLighthouseAerieFlickerTick >> MarsLighthouseAerieFlickerRate) & 1)
@@ -1251,7 +1252,7 @@ void scMarsLighthouseAerieFlickerDragon(ACTOR *actor)
     MarsLighthouseAerieFlickerTick++;
 }
 
-// The three it was flicker white out of step with the dragon.
+// The three it was flicker out of step with the dragon, showing while it is hidden.
 void scMarsLighthouseAerieFlickerParent(ACTOR *actor)
 {
     if ((MarsLighthouseAerieFlickerTick >> MarsLighthouseAerieFlickerRate) & 1)
@@ -1806,13 +1807,13 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     fdScriptSetFlag(FLAG_ASKED_FOR_MARS_STAR);
     fdMapGridCopyMetatileAttributes(39, 40, 18, 16, 23, 10);
     gmPartyRestoreHpPp(1);
-    fdPartyRemoveMemberRestored(7);
-    fdPartyRemoveMemberRestored(5);
-    fdPartyRemoveMemberRestored(6);
-    fdPartyRemoveMemberRestored(0);
-    fdPartyRemoveMemberRestored(3);
-    fdPartyRemoveMemberRestored(2);
-    fdPartyRemoveMemberRestored(1);
+    fdPartyRemoveMemberRestored(PIERS);
+    fdPartyRemoveMemberRestored(JENNA);
+    fdPartyRemoveMemberRestored(SHEBA);
+    fdPartyRemoveMemberRestored(ISAAC);
+    fdPartyRemoveMemberRestored(MIA);
+    fdPartyRemoveMemberRestored(IVAN);
+    fdPartyRemoveMemberRestored(GARET);
     fdActorGet(ACTOR_JENNAS_MOTHER)->collisionFlags |= ACTOR_NOT_TARGETED;
     fdActorGet(ACTOR_JENNAS_FATHER)->collisionFlags |= ACTOR_NOT_TARGETED;
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_HAMMA), SPRITE_COLOR_HIDDEN);
@@ -1908,8 +1909,8 @@ void          fdTeleportPlayWhirl(void);
 
 extern Sint32 MarsLighthouseAerieBeaconFireScript[];
 
-// The beacon's fire: a flash and a quake, then it falls from above into the beacon with glittering
-// sparks.
+// The beacon's fire: a flash and a quake, then it rises up through the beacon's well from far
+// below, trailing glittering sparks, and the screen dims as it clears the rim.
 void          scMarsLighthouseAerieRaiseBeaconFire(void)
 {
     ACTOR                     *anchor = fdActorGetById(ACTOR_BEACON_FIRE);
@@ -2031,8 +2032,8 @@ void          scMarsLighthouseAerieStartLookingAround(Sint32 id);
 void          scMarsLighthouseAerieStopLookingAround(Sint32 id);
 extern Sint32 MarsLighthouseAerieBeamNarrowScript[];
 
-// The Mars Star is cast into the beacon: the beam rises, the fire falls into it and the beacon is
-// lit.
+// The Mars Star is cast into the beacon: the beam rises, the fire climbs up into it and the beacon
+// is lit.
 void          scMarsLighthouseAerieLightBeacon(void)
 {
     MARS_LIGHTHOUSE_AERIE_SPR *sprite;
@@ -2064,7 +2065,7 @@ void          scMarsLighthouseAerieLightBeacon(void)
     scMarsLighthouseAerieHoldStill(ACTOR_MIA);
     scMarsLighthouseAerieHoldStill(ACTOR_IVAN);
     scMarsLighthouseAerieHoldStill(ACTOR_GARET);
-    scFieldScriptAddPartyMember(0, 0);
+    scFieldScriptAddPartyMember(ISAAC, 0);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 512, 280);
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
@@ -2297,7 +2298,8 @@ void          scMarsLighthouseAerieLightBeacon(void)
     fdActorFaceDirection(ACTOR_ISAAC, FACING_SOUTH, 40);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
     // "Who said that? Where are you?!"
-    scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | 0, 0, 10);
+    scFieldScriptShowMessageThenWait(
+        SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_ISAAC, 0, 10);
     fdPsynergyStartMindReadWave(ACTOR_BEAM_BOTTOM, ACTOR_BEAM_LOWER);
     // "We're in Imil! We're at the base of Mercury Lighthouse!"
     mnMessageShowCentered(((Sint32)MsgMarsLighthouseAerieBeaconIsLit + 9), 1);
@@ -2387,7 +2389,7 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
-    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, 3);
+    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
@@ -2432,7 +2434,7 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdPsynergyStopMindReadWave();
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_WEST, 20);
-    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, 3);
+    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_ISAAC, ANIM_NOD);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
@@ -2610,7 +2612,7 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
-    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, 3);
+    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);

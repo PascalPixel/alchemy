@@ -1,4 +1,5 @@
-// The joined-party and found-Djinni messages. Part of screens.c.
+// The messages that a Djinni or a party member has joined, and that a summon can now be used,
+// each shown with the join jingle. Part of screens.c.
 
 // Returns 0; only the stub table refers to it.
 Sint32 mnScreensReturnZero(void)
@@ -154,7 +155,7 @@ void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
     Sint32     firstSprite[3];
     Sint32    *firstEntry;
     Sint32    *secondEntry;
-    Sint32     firstSlot, palette, secondSlot;
+    Sint32     firstSlot, tile, secondSlot;
     Sint32    *p;
 
     window     = NULL;
@@ -163,6 +164,8 @@ void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
 
     if (window != NULL)
     {
+        // A line from (8, 0) to (4, 4) is neither upright nor level, so this draws nothing: the
+        // pair's window has no divider beside the portraits.
         mnWindowDrawDividerLine(window, 8, 0, 4, 4);
 
         state->dirty = 1;
@@ -170,7 +173,7 @@ void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
         mnIconLoadWithPalette(mnPortraitGetForSpeaker(mnPartyGetMemberPortraitSprite(first)),
                               0,
                               &firstSlot,
-                              &palette,
+                              &tile,
                               PORTRAIT_PALETTE,
                               0);
         // The portraits as bare OAM entries, pushed each tick: a link word, attributes 0 and 1
@@ -179,19 +182,19 @@ void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
         p           = firstEntry;
         *p++        = 0;
         *p++        = OBJ_SIZE_32X32 | OBJ_X(12) | 12;
-        *p          = palette | OBJ_PALETTE(PORTRAIT_PALETTE);
+        *p          = tile | OBJ_PALETTE(PORTRAIT_PALETTE);
 
         secondEntry = secondSprite;
         mnIconLoadWithPalette(mnPortraitGetForSpeaker(mnPartyGetMemberPortraitSprite(second)),
                               0,
                               &secondSlot,
-                              &palette,
+                              &tile,
                               PORTRAIT_PALETTE + 1,
                               0);
         p                            = secondEntry;
         *p++                         = 0;
         *p++                         = OBJ_SIZE_32X32 | OBJ_X(44) | 12;
-        *p                           = palette | OBJ_PALETTE(PORTRAIT_PALETTE + 1);
+        *p                           = tile | OBJ_PALETTE(PORTRAIT_PALETTE + 1);
 
         state->speakerVoiceSound     = 0;
         state->speakerVoiceCountdown = 0;
@@ -240,9 +243,9 @@ void mnSummonShowLearnedMessage(Sint32 summon)
     Sint32        entries;
     Uint32        resource;
     // LEFTOVER(frame): an unused local the tick reserves and no instruction
-    // * touches.
+    // touches.
     UNUSED Sint32 unused[7];
-    Sint32        counts[4];
+    Sint32        counts[ELEMENT_COUNT];
     const Uint8  *djinn;
     Sint32        i;
     Sint32        n;
@@ -278,14 +281,14 @@ void mnSummonShowLearnedMessage(Sint32 summon)
     mnMessageArgumentPush(SummonAbilities[summon & (SUMMON_END - 1)], MESSAGE_ARGUMENT_ABILITY);
     entries = mnMessageDecodeAndClearArguments((Sint32)MsgToSummon);
     djinn   = gmSummonDefinitionGetNearStub(summon)->djinnRequired;
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < ELEMENT_COUNT; i++)
         counts[i] = djinn[i];
     for (n = 0; n < 2; n++)
     {
         Sint32 best = 0;
         Sint32 most = 0;
 
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < ELEMENT_COUNT; i++)
         {
             if (most < counts[i])
             {
@@ -299,7 +302,7 @@ void mnSummonShowLearnedMessage(Sint32 summon)
         mnMessageDecodeAppend((Sint32)MsgSummonVenus + best);
         counts[best] = 0;
     }
-    mnMessageDecodeAppend((Sint32)MsgSummonVenus + 4);
+    mnMessageDecodeAppend((Sint32)MsgSummonVenus + ELEMENT_COUNT);
 #if FIX_FUNCTION_SIGNATURES
     mnMessageStart(window, entries, 4, 2, NULL, 0);
 #else

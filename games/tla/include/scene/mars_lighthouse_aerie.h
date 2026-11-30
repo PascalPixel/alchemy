@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_SCENE_MARS_LIGHTHOUSE_AERIE_H
 #define ALCHEMY_SCENE_MARS_LIGHTHOUSE_AERIE_H
 
-// Mars Lighthouse's aerie: its scripts and scripts, and the views of a sprite and the heap through
-// which the beacon is lit.
+// Mars Lighthouse's aerie, where the Doom Dragon is fought and the beacon lit: its event functions,
+// its actor scripts, and a byte view of a field sprite that the beacon's lighting reads.
 
 #include "fixed_math.h"
 #include "types.h"

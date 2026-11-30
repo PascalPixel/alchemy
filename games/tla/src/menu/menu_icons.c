@@ -1,5 +1,6 @@
-// The stat arrows and the other icons the menus load into VRAM blocks, the party and Djinn figures,
-// the five status icons, and the statuses the Status screens list. Part of menu.c.
+// The menus' small pictures and the party row: the Djinn preview's stat arrows and Psynergy icons,
+// the arrows that hop beside a page of four party members, the cursor that moves among them, and
+// the party members' figures standing over the menus. Part of menu.c.
 
 // Loads the Djinn preview's up and down stat arrows, the pictures djinn_arrow_up and
 // djinn_arrow_down, into free VRAM cache slots, the state's resourceSlots 0 and 1, for
@@ -10,6 +11,7 @@ void mnLoadDjinnArrows(void)
     Sint32           secondSlot;
     ITEM_MENU_STATE *activeState;
 
+    // The tests below never fail: a full cache answers VRAM_CACHE_ENTRY_COUNT, not -1.
     activeState                   = RamHeapSlots->menuState;
     firstSlot                     = syVRAMCacheFindFreeEntry();
     activeState->resourceSlots[0] = (Sint16)firstSlot;
@@ -363,7 +365,7 @@ void mnShowPartyFigures(WINDOW *window, Sint32 originX, Sint32 originY)
             menu->memberScale[i] = toFIXED(1);
         }
     }
-    menu->memberSpritesShown = ICON_SHOWN;
+    menu->memberSpritesShown = TRUE;
     sySetEvent(mnUpdatePartyFigures, EVENT_PASS_TICK);
 }
 

@@ -66,9 +66,9 @@ typedef struct FIELD_SPR
     // The shadow's link and attributes 0 and 1; no code names them.
     Uint8                 unusedShadow[8];
     // The shadow's OAM attribute 2.
-    Uint16                shadowTile    : 10;
-    Uint16                partPriority  : 2;
-    Uint16                shadowPalette : 4;
+    Uint16                shadowTile     : 10;
+    Uint16                shadowPriority : 2;
+    Uint16                shadowPalette  : 4;
     // No code names it.
     Uint8                 unusedAfterShadowPalette[2];
     // Released by fdSpriteAnimationClearStub.

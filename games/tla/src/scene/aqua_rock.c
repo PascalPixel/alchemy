@@ -1035,11 +1035,11 @@ void scAquaRockKeepLeaderPriority(void)
         FIELD_SPR *sprite;
         Sint32     priority;
 
-        sprite                = actor->sprite;
-        priority              = MainRoutineStateWork.movementMode == LEADER_MOVEMENT_KEYS ? 2 : 1;
-        sprite->priority      = priority;
-        sprite->partPriority  = priority;
-        actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+        sprite                  = actor->sprite;
+        priority                = MainRoutineStateWork.movementMode == LEADER_MOVEMENT_KEYS ? 2 : 1;
+        sprite->priority        = priority;
+        sprite->shadowPriority  = priority;
+        actor->priorityFlags   &= ~ACTOR_PRIORITY_AUTOMATIC;
     }
 }
 

@@ -3535,25 +3535,25 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
 // (FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED), and returns it for the captain to raise as he casts off.
 static ACTOR *scShipRoomsPlaceAnchorCharm(void)
 {
-    Sint32         set = fdScriptGetFlag(FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED);
+    Sint32         placed = fdScriptGetFlag(FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED);
     ACTOR         *actor;
     SPR           *sprite;
-    ICON_TRANSFER *glyph;
+    ICON_TRANSFER *icon;
 
-    if (set != 0)
+    if (placed != 0)
     {
         return ShipRoomsAnchorCharm;
     }
     actor              = scFieldActorCreate(SPRITE_BLANK, toFIXED(455), toFIXED(4), toFIXED(544));
-    actor->motionFlags = set;
+    actor->motionFlags = 0;
     actor->retainSpriteCache = 1;
     sprite                   = actor->sprite;
-    sprite->count            = set;
+    sprite->count            = 0;
     sprite->image.fullColor  = 0;
     sprite->image.palette    = 0;
-    glyph                    = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    icon                     = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnIconDrawItem(ITEM_ANCHOR_CHARM);
-    syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+    syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     gmFlagSet(FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED);
     ShipRoomsAnchorCharm = actor;

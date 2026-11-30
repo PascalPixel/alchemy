@@ -1211,9 +1211,9 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             }
             // The Djinni's figure, one for each chooser (mode), in its element: standing for one
             // on standby or recovering, walking for one that is set.
-            // XXX: a recovering Djinni's figure is placed with the last argument set, which marks
-            // its y to face west and also makes it negative; is it shown turned west, or off
-            // screen? A render of the Djinn menu with a Djinni in recovery would settle it.
+            // A recovering Djinni's figure is placed with the last argument set, which turns it
+            // west. Its Sint16 y ends 32768 pixels up, but the sprite's 8-bit OAM y drops the
+            // difference, so it stands where a ready one would, facing west.
             if (selectedRow == -1)
             {
                 mnDjinnFiguresSetSlotPos(mode, 0, MENU_FIGURE_HIDDEN_Y, 0);

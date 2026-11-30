@@ -267,7 +267,7 @@ typedef enum LETTERING_PICTURE
 // ShamanVillageLetteringTileOffset picks the second half of a picture.
 typedef enum LETTERING_SHAPE
 {
-    LETTERING_SHAPE_TITLE  = 1, // Four 32x16 pieces in a row: The 1st to 3rd Match, Lend a Hand!
+    LETTERING_SHAPE_TITLE  = 1, // four 32x16 pieces in a row: The 1st to 3rd Match, Lend a Hand!
     LETTERING_SHAPE_DIGIT  = 2, // one 32x32 piece: 3, 2, 1
     LETTERING_SHAPE_RESULT = 3, // two 32x16 pieces: WIN or LOSE
     LETTERING_SHAPE_GO     = 4  // Go!: one 64x32 piece, or two 32x16 in French
@@ -490,16 +490,6 @@ void scShamanVillageSwirlSandGrain(ACTOR *actor)
 }
 
 extern Uint32 FieldEffectMediumScript[];
-
-void          scFieldEffectSpawn(Sint32                x,
-                                 Sint32                y,
-                                 Sint32                z,
-                                 Sint32                velocityX,
-                                 Sint32                velocityY,
-                                 Sint32                velocityZ,
-                                 Uint32                flags,
-                                 const EFFECT_OPTIONS *options);
-void          scShamanVillageDriftSandLayer(void);
 
 // Sheba's Whirlwind at the foot of Trial Road: the purple twister rock flickers blue and sheds
 // sparks, a whirlwind swirls up over it in a rush of wind that shakes the ground, sand flies about
@@ -2829,7 +2819,7 @@ void scShamanVillageSuggestQuitting(void)
     fdScriptEnd();
 }
 
-// Sets up the place being entered. Returns 0.
+// Sets up the place being entered.
 Sint32 scInit(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
@@ -2982,7 +2972,7 @@ void scShamanVillageBlowChimneySmoke(void)
 
 // Defines an event in which two actors take the leader's sprite priority each tick, so they pass
 // behind what he passes behind.
-#define DEFINE_LEADER_LAYER_TASK(name, first, second)                                              \
+#define DEFINE_LEADER_PRIORITY_EVENT(name, first, second)                                          \
     void name(void)                                                                                \
     {                                                                                              \
         FIELD_SPR *sprite   = fdActorGetById(MainRoutineStateWork.leaderActorId)->sprite;          \
@@ -2993,7 +2983,9 @@ void scShamanVillageBlowChimneySmoke(void)
 
 // An event: the sprout and the girl below the cave take the leader's sprite priority each tick, so
 // they pass behind what he passes behind.
-DEFINE_LEADER_LAYER_TASK(scShamanVillageLayerVillageActors, ACTOR_SPROUT, ACTOR_GIRL_BELOW_THE_CAVE)
+DEFINE_LEADER_PRIORITY_EVENT(scShamanVillageLayerVillageActors,
+                             ACTOR_SPROUT,
+                             ACTOR_GIRL_BELOW_THE_CAVE)
 
 // The village: Moapa and his Knights at his door once met, until the Shaman's Rod is shown, and the
 // Knights alone there once he is beaten; his door left open; the tents' entrances open once he is
@@ -3100,9 +3092,9 @@ void scShamanVillageSetUpHouses(void)
 }
 
 // An event: the sanctum's two shamans take the leader's sprite priority each tick.
-DEFINE_LEADER_LAYER_TASK(scShamanVillageLayerSanctumActors,
-                         ACTOR_SANCTUM_SHAMAN_A,
-                         ACTOR_SANCTUM_SHAMAN_B)
+DEFINE_LEADER_PRIORITY_EVENT(scShamanVillageLayerSanctumActors,
+                             ACTOR_SANCTUM_SHAMAN_A,
+                             ACTOR_SANCTUM_SHAMAN_B)
 
 // The sanctum: its two villagers there only once Moapa is beaten.
 void scShamanVillageSetUpSanctum(void)
@@ -3440,12 +3432,6 @@ Sint16 ShamanVillageLetteringGoScript[] = {
 };
 // clang-format on
 
-void scShamanVillageMeetAroma(void);
-void scShowEntranceLocked(void);
-void scShamanVillageStopAtClosedEntrance(void);
-void scShamanVillageReadTrialRoadSign(void);
-void scShamanVillageTalkToWestKnight(void);
-
 // clang-format off
 // Unused: WIN grows in as it fades in, holds a second, then bounces between sizes.
 Sint16 ShamanVillageLetteringWinScript[] ALIGNED(4) = {
@@ -3737,7 +3723,7 @@ ACTOR_PLACE ShamanVillageSanctumPlacements[] = {
 };
 // clang-format on
 
-CUE  ShamanVillageCues[] = {
+CUE ShamanVillageCues[] = {
     {CUE_TABLE_END},
 };
 
@@ -3903,7 +3889,9 @@ CUE ShamanVillageVillageCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_WOMAN_ON_QUIET_VILLAGERS, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanChiefForbidsTalkingToOutsiders)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 9, CONDITION_ALWAYS, MSGNO(MsgShamanDoubtMoapaDefeat)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_WOMAN_ON_QUIET_VILLAGERS, CONDITION_ALWAYS,
+     MSGNO(MsgShamanDoubtMoapaDefeat)},
     {CUE_TALK, ACTOR_MAN_ON_PROOF_OF_SKILL, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
     {CUE_TALK, ACTOR_MAN_ON_PROOF_OF_SKILL, CONDITION_ALWAYS, MSGNO(MsgShamanVictoryProvesSkill)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),

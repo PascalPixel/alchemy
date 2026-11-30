@@ -315,7 +315,7 @@ void mnPartyStatusDraw(Sint32 flags)
         if (state->battleMode != WINDOW_FIELD)
             state->textPalette = BASIC_COLORS_PALETTE;
         mnTextDrawPrefixedNumberAtOffset(
-            hp, window, (x + i * PARTY_STATUS_COLUMN_WIDTH) * 8, y * 8 + 8, 0);
+            hp, window, (x + i * PARTY_STATUS_COLUMN_WIDTH) * 8, y * 8 + 8, NUMBER_LABEL_HP);
         state->textPalette = WINDOW_PALETTE;
         mnTextDrawStringAtOffset(
             unit->name, (WINDOW *)window, (x + i * PARTY_STATUS_COLUMN_WIDTH) * 8, y * 8);
@@ -334,8 +334,11 @@ void mnPartyStatusDraw(Sint32 flags)
             state->textPalette = HIGHLIGHT_PALETTE;
             if (state->battleMode != WINDOW_FIELD)
                 state->textPalette = BASIC_COLORS_PALETTE;
-            mnTextDrawPrefixedNumberAtOffset(
-                unit->pp, window, (x + i * PARTY_STATUS_COLUMN_WIDTH) * 8, y * 8 + 16, 1);
+            mnTextDrawPrefixedNumberAtOffset(unit->pp,
+                                             window,
+                                             (x + i * PARTY_STATUS_COLUMN_WIDTH) * 8,
+                                             y * 8 + 16,
+                                             NUMBER_LABEL_PP);
             if (unit->ppMax != 0)
             {
                 current   = unit->pp;

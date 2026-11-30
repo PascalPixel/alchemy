@@ -884,6 +884,13 @@ enum
 #    define WINDOW_TILE_PP_LABEL_END WINDOW_TILE_HP_LABEL_END
 #endif
 
+// Which label mnTextDrawPrefixedNumberAtOffset draws before its number.
+enum
+{
+    NUMBER_LABEL_HP = 0,
+    NUMBER_LABEL_PP = 1,
+};
+
 // How a window sprite moves (WINDOW_SPR.motion), run each tick by mnWindowSpriteUpdateAll; 0 is a
 // free window sprite.
 enum

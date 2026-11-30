@@ -89,13 +89,13 @@ extern CUE            SuhallaDesertCavesCues[];
 enum
 {
     // The north half's storms, five from this one.
-    FLAG_SUHALLA_DESERT_FIRST_MAP_SANDSTORM_DOUSED  = FLAG_AREA_TEMP_01,
+    FLAG_SUHALLA_DESERT_FIRST_MAP_SANDSTORM_DOUSED  = FLAG_AREA_TEMP(0x01),
     // The south half's storms, five from this one.
-    FLAG_SUHALLA_DESERT_SECOND_MAP_SANDSTORM_DOUSED = FLAG_AREA_TEMP_11,
+    FLAG_SUHALLA_DESERT_SECOND_MAP_SANDSTORM_DOUSED = FLAG_AREA_TEMP(0x11),
     // A storm has risen, so the sand haze stays faded in.
-    FLAG_SUHALLA_DESERT_SANDSTORMS_RISEN            = FLAG_AREA_TEMP_40,
+    FLAG_SUHALLA_DESERT_SANDSTORMS_RISEN            = FLAG_AREA_TEMP(0x40),
     // The Psynergy Stone has been found, an area flag.
-    FLAG_SUHALLA_DESERT_PSYNERGY_STONE              = FLAG_AREA_TEMP_51
+    FLAG_SUHALLA_DESERT_PSYNERGY_STONE              = FLAG_AREA_TEMP(0x51)
 };
 
 // The actors, numbering the actor placement rows of both halves of the desert from
@@ -197,24 +197,24 @@ static Uint16 SuhallaDesertSavedColor;
 // The first sandstorm (ACTOR_FIRST_SANDSTORM) has risen on this visit.
 //
 // The four flags after it are the next four sandstorms'.
-#define FLAG_SUHALLA_DESERT_FIRST_SANDSTORM_RISEN     FLAG_SCENE_TEMP_06
+#define FLAG_SUHALLA_DESERT_FIRST_SANDSTORM_RISEN     FLAG_SCENE_TEMP(0x06)
 // The second sandstorm has risen on this visit.
-#define FLAG_SUHALLA_DESERT_SECOND_SANDSTORM_RISEN    FLAG_SCENE_TEMP_07
+#define FLAG_SUHALLA_DESERT_SECOND_SANDSTORM_RISEN    FLAG_SCENE_TEMP(0x07)
 // The third sandstorm has risen on this visit.
-#define FLAG_SUHALLA_DESERT_THIRD_SANDSTORM_RISEN     FLAG_SCENE_TEMP_08
+#define FLAG_SUHALLA_DESERT_THIRD_SANDSTORM_RISEN     FLAG_SCENE_TEMP(0x08)
 // The fourth sandstorm (ACTOR_FOURTH_SANDSTORM) has risen on this visit.
-#define FLAG_SUHALLA_DESERT_FOURTH_SANDSTORM_RISEN    FLAG_SCENE_TEMP_09
+#define FLAG_SUHALLA_DESERT_FOURTH_SANDSTORM_RISEN    FLAG_SCENE_TEMP(0x09)
 // The fifth sandstorm (ACTOR_LAST_SANDSTORM) has risen on this visit.
-#define FLAG_SUHALLA_DESERT_FIFTH_SANDSTORM_RISEN     FLAG_SCENE_TEMP_0A
+#define FLAG_SUHALLA_DESERT_FIFTH_SANDSTORM_RISEN     FLAG_SCENE_TEMP(0x0a)
 // In the south half, the sandstorm that gives chase has set off after the leader.
-#define FLAG_SUHALLA_DESERT_CHASING_SANDSTORM_SET_OFF FLAG_SCENE_TEMP_0E
+#define FLAG_SUHALLA_DESERT_CHASING_SANDSTORM_SET_OFF FLAG_SCENE_TEMP(0x0e)
 // A sandstorm has caught the leader and lifts the party, and Douse can put it out.
-#define FLAG_SUHALLA_DESERT_CAUGHT_IN_SANDSTORM       FLAG_SCENE_TEMP_0F
+#define FLAG_SUHALLA_DESERT_CAUGHT_IN_SANDSTORM       FLAG_SCENE_TEMP(0x0f)
 // A byte flag that holds the ticks left before the sandstorm that caught the leader carries the
 // party away.
-#define FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT        FLAG_SCENE_TEMP_10
+#define FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT        FLAG_SCENE_TEMP(0x10)
 // A byte flag that holds the actor id of the sandstorm that caught the leader.
-#define FLAG_SUHALLA_DESERT_CATCHING_SANDSTORM        FLAG_SCENE_TEMP_18
+#define FLAG_SUHALLA_DESERT_CATCHING_SANDSTORM        FLAG_SCENE_TEMP(0x18)
 
 // Talking to Flash, the Mars Djinni by the west cave mouth in the south half of Suhalla Desert
 // (metatile (4, 43)), starts its battle.

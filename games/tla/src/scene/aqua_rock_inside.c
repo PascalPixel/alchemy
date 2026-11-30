@@ -186,26 +186,26 @@ void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height);
 #define FLAG_PIERS_LEARNED_PARCH                         0x9ae
 // This visit's flags, room by room. Douse on the flooded hall's east and west Moai: each has
 // filled, and the water has risen.
-#define FLAG_FLOODED_HALL_EAST_MOAI_FILLED               FLAG_SCENE_TEMP_30
-#define FLAG_FLOODED_HALL_WEST_MOAI_FILLED               FLAG_SCENE_TEMP_31
+#define FLAG_FLOODED_HALL_EAST_MOAI_FILLED               FLAG_SCENE_TEMP(0x30)
+#define FLAG_FLOODED_HALL_WEST_MOAI_FILLED               FLAG_SCENE_TEMP(0x31)
 // Frost on the flooded hall's puddle.
-#define FLAG_FLOODED_HALL_PUDDLE_FROZEN                  FLAG_SCENE_TEMP_50
+#define FLAG_FLOODED_HALL_PUDDLE_FROZEN                  FLAG_SCENE_TEMP(0x50)
 // Parch on the Moai of Steam's room: its stream has drained away.
-#define FLAG_STEAM_ROOM_STREAM_DRAINED                   FLAG_SCENE_TEMP_40
+#define FLAG_STEAM_ROOM_STREAM_DRAINED                   FLAG_SCENE_TEMP(0x40)
 // Douse on the lower exit's Moai, and then on its Water Stone.
-#define FLAG_LOWER_EXIT_MOAI_FILLED                      FLAG_SCENE_TEMP_49
-#define FLAG_LOWER_EXIT_WATER_STONE_DOUSED               FLAG_SCENE_TEMP_48
+#define FLAG_LOWER_EXIT_MOAI_FILLED                      FLAG_SCENE_TEMP(0x49)
+#define FLAG_LOWER_EXIT_WATER_STONE_DOUSED               FLAG_SCENE_TEMP(0x48)
 // Move on the pillar before the entrance's Moai, which stops its water.
-#define FLAG_ENTRANCE_MOAI_BLOCKED                       FLAG_SCENE_TEMP_38
+#define FLAG_ENTRANCE_MOAI_BLOCKED                       FLAG_SCENE_TEMP(0x38)
 // Frost on each of the entrance's three puddles.
-#define FLAG_ENTRANCE_PUDDLE_A_FROZEN                    FLAG_SCENE_TEMP_51
-#define FLAG_ENTRANCE_PUDDLE_B_FROZEN                    FLAG_SCENE_TEMP_52
-#define FLAG_ENTRANCE_PUDDLE_C_FROZEN                    FLAG_SCENE_TEMP_53
+#define FLAG_ENTRANCE_PUDDLE_A_FROZEN                    FLAG_SCENE_TEMP(0x51)
+#define FLAG_ENTRANCE_PUDDLE_B_FROZEN                    FLAG_SCENE_TEMP(0x52)
+#define FLAG_ENTRANCE_PUDDLE_C_FROZEN                    FLAG_SCENE_TEMP(0x53)
 // Douse on the waterfall room's Moai, and then on its Water Stone.
-#define FLAG_WATERFALL_MOAI_FILLED                       FLAG_SCENE_TEMP_4B
-#define FLAG_WATERFALL_WATER_STONE_DOUSED                FLAG_SCENE_TEMP_4A
+#define FLAG_WATERFALL_MOAI_FILLED                       FLAG_SCENE_TEMP(0x4b)
+#define FLAG_WATERFALL_WATER_STONE_DOUSED                FLAG_SCENE_TEMP(0x4a)
 // The Parch tablet's room's water has sunk and left its last pool, until Parch dries it.
-#define FLAG_PARCH_TABLET_POOL_LEFT                      FLAG_AREA_TEMP_49
+#define FLAG_PARCH_TABLET_POOL_LEFT                      FLAG_AREA_TEMP(0x49)
 // The metatile of the mouth of the Moai of Steam's room, metatile (48, 15): Parch on it, then
 // raised to drain the stream.
 #define CUE_STEAM_ROOM_MOAI                              88

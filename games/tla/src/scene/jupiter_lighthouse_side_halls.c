@@ -24,7 +24,7 @@
 #include "field/actor_script.h"
 
 // Set once the column has been pushed off the ledge this visit.
-#define FLAG_COLUMN_OFF_LEDGE    FLAG_SCENE_TEMP_00
+#define FLAG_COLUMN_OFF_LEDGE    FLAG_SCENE_TEMP(0x00)
 // Set as Move drops the west or east pillar into its gap.
 #define FLAG_LEFT_PILLAR_IN_GAP  0xa04
 #define FLAG_RIGHT_PILLAR_IN_GAP 0xa05

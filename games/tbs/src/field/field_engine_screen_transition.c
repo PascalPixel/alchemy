@@ -160,7 +160,7 @@ void fdScreenTransitionUpdateScanlineTable(void)
                 value &= TRANSITION_OPEN - 1;
             }
             // Each line shows one bar of the table's width at a random place on the 240-pixel line.
-            value = ScreenTransitionNoiseWidths[value];
+            value = ScreenTransitionBarWidths[value];
             for (i = 0; i < DISPLAY_HEIGHT; i++)
             {
                 leftEdge         = (syRandom() * (DISPLAY_WIDTH + 1 - value)) >> 16;

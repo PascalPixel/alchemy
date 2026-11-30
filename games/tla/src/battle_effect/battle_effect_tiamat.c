@@ -120,9 +120,9 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     {
-        POINT2_D focus;
-        Sint32   direction;
-        Sint32   twoPartTarget;
+        VECTOR2 focus;
+        Sint32  direction;
+        Sint32  twoPartTarget;
 
         twoPartTarget = 0;
         if (btObjectGetStub(args->targets[0])->object->recordStorageKind == ACTOR_SPRITE_GROUP)

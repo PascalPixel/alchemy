@@ -39,10 +39,10 @@
 // Set while the left and the right of the two pillars on the ledges below the fog stand moved one
 // metatile west (scAirsRockMoveFirstPillar, scAirsRockMoveSecondPillar), so that they stand there
 // when the party comes back.
-#define FLAG_FIRST_PILLAR_MOVED_WEST        FLAG_AREA_TEMP_10
-#define FLAG_SECOND_PILLAR_MOVED_WEST       FLAG_AREA_TEMP_11
+#define FLAG_FIRST_PILLAR_MOVED_WEST        FLAG_AREA_TEMP(0x10)
+#define FLAG_SECOND_PILLAR_MOVED_WEST       FLAG_AREA_TEMP(0x11)
 // Set while Frost holds the cliff's puddle frozen into a pillar.
-#define FLAG_PUDDLE_FROZEN                  FLAG_SCENE_TEMP_00
+#define FLAG_PUDDLE_FROZEN                  FLAG_SCENE_TEMP(0x00)
 
 // Story flags: the eight barriers the Wind Stones' gusts blow away, in the order of
 // AirsRockGustTargets, then the mud blown from the wall, the fog cleared and the way to the top

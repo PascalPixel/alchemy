@@ -10,8 +10,8 @@
 #endif
 
 // Returns the definition of ability `abilityId` (its low 14 bits); an id past the table gives the
-// first. Every module reads an ability through its stub call, gmAbilityGetDirectStub.
-ABILITY_DEFINITION *gmAbilityGetDirect(Sint32 abilityId)
+// first. Every module reads an ability through its stub call, gmAbilityGetDefinitionStub.
+ABILITY_DEFINITION *gmAbilityGetDefinition(Sint32 abilityId)
 {
     Uint32 entryIndex = abilityId & PSYNERGY_ABILITY_MASK;
 
@@ -135,7 +135,7 @@ Sint32 gmUnitRebuildPsynergyList(Sint32 unitId)
             continue;
         if (!(unit->inventory[j] & INVENTORY_EQUIPPED))
             continue;
-        item = gmItemGetDirect(unit->inventory[j]);
+        item = gmItemGetDefinition(unit->inventory[j]);
         if (item->useType != ITEM_USE_TEACHES)
             continue;
         for (i = 0; i < PSYNERGY_SLOTS; i++)

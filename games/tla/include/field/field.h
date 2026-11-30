@@ -347,7 +347,7 @@ extern const FIELD_PSYNERGY_REACH FieldPsynergyReach[];
 Sint32  fdUsePsynergy(Uint32 code);
 void    fdPsynergyDispatch(void);
 void    fdPsynergyRun(void);
-void    fdPsynergyRunExtraHandler(void);
+void    fdPsynergyRunEnd(void);
 void    fdPsynergyFinishMindRead(void);
 Sint32  fdMeasurePsynergyHeight(Sint32 id, ACTOR *actor, Sint32 *pos);
 

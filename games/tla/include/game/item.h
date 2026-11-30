@@ -37,7 +37,7 @@ typedef enum INVENTORY_REMOVE_RESULT
     INVENTORY_REMOVE_LAST       = 2   // The last one left its slot, and the slots after it moved up
 } INVENTORY_REMOVE_RESULT;
 
-// The equipMask bit of `character` (ISAAC to PIERS): gmItemCanUnitEquipDirect reads the bit of
+// The equipMask bit of `character` (ISAAC to PIERS): gmItemCanUnitEquip reads the bit of
 // the unit's character.
 #define EQUIP_CHARACTER(character) (1 << (character))
 // Every one of the eight characters' bits.
@@ -211,13 +211,13 @@ STATIC_ASSERT(offsetof(ITEM_DEFINITION, effects) == 24);
 STATIC_ASSERT(offsetof(ITEM_DEFINITION, abilityId) == 40);
 
 // Returns an item's definition.
-ITEM_DEFINITION *gmItemGetDirectStub(Sint32 item);
+ITEM_DEFINITION *gmItemGetDefinitionStub(Sint32 item);
 
 // Rolls whether a character's weapon unleashes, 5 percent a point of its chance.
 Sint32           gmEquipmentRollUnleashStub(struct UNIT *unit);
 // Returns whether the character's class may equip the item, 0 for any unit past the eight
-// characters (gmItemCanUnitEquipDirect).
-Sint32           gmItemCanUnitEquipDirectStub(Sint32 unitId, Sint32 item);
+// characters (gmItemCanUnitEquip).
+Sint32           gmItemCanUnitEquipStub(Sint32 unitId, Sint32 item);
 // Adds `delta` to a rare item counter and returns its new count.
 Sint32           gmRareItemStockAdjust(Sint32 counter, Sint32 delta);
 

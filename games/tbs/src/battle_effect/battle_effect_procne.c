@@ -74,8 +74,8 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
     BLITTER_PAIR         draw;
     Sint32               frame;
     Uint8               *motes;
-    POINT2_D             procne;
-    POINT2_D             drift;
+    VECTOR2              procne;
+    VECTOR2              drift;
     ACTOR               *actor;
     BATTLE_OBJECT       *battleObject;
     PARTICLE            *point;
@@ -94,7 +94,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
     Sint32               heading[8];
     Sint32               radius[8];
     Sint32               spin[8];
-    POINT2_D             home[8];
+    VECTOR2              home[8];
     Sint32               homeFacing[8];
     VECTOR3              world;
     SCREEN_POINT         screen;

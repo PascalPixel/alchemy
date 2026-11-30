@@ -362,14 +362,14 @@ void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
 
 #include "text/msg_ids.h"
 
-extern MAP_GRID_METATILE_ANIMATION EasternAlhafraShipDoor;
+extern MAP_EDIT EasternAlhafraShipDoor;
 
 // A crate or rock that Felix has pushed or Moved off the junk into the water falls in and sinks
 // with three splashes. Each has its own spot: the dock crate at metatile (31, 32), the crate at the
 // foot of the sail at (25, 33), the rock under the log at (21, 33) and the east pole's rock at (27,
 // 33). A crate stays there just under the water as a stepping stone Felix can hop across; a rock is
 // gone. Stopping anywhere else, nothing happens.
-void                               scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
+void            scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
 {
     ACTOR *actor;
     ACTOR *splashes[4];
@@ -2522,12 +2522,12 @@ ACTOR_PLACE EasternAlhafraPlacementsAfterBriggsCaught[] = {
 
 // How the ship's door opens: one tick of metatiles copied over it.
 Uint16 EasternAlhafraShipDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(0, 0, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 0, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The ship's door opening as Felix walks into it.
-MAP_GRID_METATILE_ANIMATION EasternAlhafraShipDoor = {
+MAP_EDIT EasternAlhafraShipDoor = {
     .steps = EasternAlhafraShipDoorOpening, .x = 16, .y = 17,
 };
 

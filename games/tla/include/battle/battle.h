@@ -118,7 +118,7 @@ Sint32                btDjinnRecoveryCountDown(void);
 Sint32                btMotionGetSlotPalette(Sint32 id);
 // Runs btDjinnRecoveryCountDown twenty times, which sets every recovering Djinni of a party member
 // with HP; those on standby stay so. Returns 0.
-Sint32                btDjinnRecoveryCountDownTwenty(void);
+Sint32                btDjinnRecoverAll(void);
 // Debug: replaces the party with parameter set number set, each member at its level with its Djinn,
 // abilities and equipped items. Returns 1 when the table ends before that set.
 Sint32                btDebugParamSetLoad(Sint32 set);
@@ -401,7 +401,7 @@ void          fdPsynergyFrost(void);
 void          fdPsynergyDouse(void);
 void          fdPsynergyCyclone(void);
 void          fdPsynergyWhirlwindOnTarget(Sint32 unused);
-void          fdEffectDrawScaledActor(struct FIELD_PARTICLE *object);
+void          fdParticleDraw(struct FIELD_PARTICLE *object);
 void          fdParticleUpdateMotion(struct FIELD_PARTICLE *effect);
 // fdAdvanceWithGravity3D for x and y alone: the third word is left as it is, and the velocities
 // follow it.

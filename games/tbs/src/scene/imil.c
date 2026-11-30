@@ -179,10 +179,10 @@ typedef enum IMIL_TOWN_FLAG
 {
     // Whether the leader leaves footprints in the snow, from where he stands
     // (scImilUpdateFootprints). The one set says which he last did.
-    FLAG_IMIL_NO_FOOTPRINTS = FLAG_SCENE_TEMP_00,
-    FLAG_IMIL_FOOTPRINTS    = FLAG_SCENE_TEMP_01,
+    FLAG_IMIL_NO_FOOTPRINTS = FLAG_SCENE_TEMP(0x00),
+    FLAG_IMIL_FOOTPRINTS    = FLAG_SCENE_TEMP(0x01),
     // Move has pushed the snowman to its place, for the rest of the visit.
-    FLAG_IMIL_SNOWMAN_MOVED = FLAG_SCENE_TEMP_03
+    FLAG_IMIL_SNOWMAN_MOVED = FLAG_SCENE_TEMP(0x03)
 } IMIL_TOWN_FLAG;
 
 // The map metatile Move leaves the snowman on, the river's ice one west of where it stands at
@@ -2149,30 +2149,30 @@ CUE ImilRoomCues[] = {
 
 // Each door's opening, as map grid animations.
 Uint16 ImilSanctumDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(40, 37, 4, 2, 5), MAPGRID_ANIMATION_STEP(40, 39, 4, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
-    MAPGRID_ANIMATION_STEP(35, 35, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 35, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(40, 37, 4, 2, 5), MAP_EDIT_STEP_ROW(40, 39, 4, 2, 5),
+    MAP_EDIT_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 35, 2, 2, 5), MAP_EDIT_STEP_ROW(33, 35, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilRoomsEastDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 37, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 37, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 37, 2, 2, 5), MAP_EDIT_STEP_ROW(33, 37, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilInnDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 43, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 43, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 43, 2, 2, 5), MAP_EDIT_STEP_ROW(33, 43, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilHouseSouthwestDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 39, 2, 2, 5), MAPGRID_ANIMATION_STEP(33, 39, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 39, 2, 2, 5), MAP_EDIT_STEP_ROW(33, 39, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilHouseWestDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(42, 48, 2, 2, 5), MAPGRID_ANIMATION_STEP(40, 48, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(42, 48, 2, 2, 5), MAP_EDIT_STEP_ROW(40, 48, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilHouseNortheastDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(42, 46, 2, 2, 5), MAPGRID_ANIMATION_STEP(40, 46, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(42, 46, 2, 2, 5), MAP_EDIT_STEP_ROW(40, 46, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 
 // Each door's opening, in the order of its exit (IMIL_TO_HOUSE_SOUTHWEST first), as
@@ -2194,14 +2194,14 @@ Sint16 ImilDoorMetatilePoints[][2] = {
 
 // The old man's bed as he sits up in it, and as he lies back.
 Uint16 ImilOldManSitUpSteps[] = {
-    MAPGRID_ANIMATION_STEP(1, 125, 1, 2, 10),
-    MAPGRID_ANIMATION_STEP(0, 125, 1, 2, 10),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(1, 125, 1, 2, 10),
+    MAP_EDIT_STEP_ROW(0, 125, 1, 2, 10),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ImilOldManLieBackSteps[] = {
-    MAPGRID_ANIMATION_STEP(1, 125, 1, 2, 10),
-    MAPGRID_ANIMATION_STEP(2, 125, 1, 2, 10),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(1, 125, 1, 2, 10),
+    MAP_EDIT_STEP_ROW(2, 125, 1, 2, 10),
+    MAP_EDIT_STEPS_END,
 };
 
 Sint32 ImilEffectCenter[3];

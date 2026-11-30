@@ -75,7 +75,7 @@ void   mnBattleMessageOpenStub(Sint32 msg);
 Sint32 mnPortraitGetForSpeakerStub(Uint32 speaker);
 Sint32 mnFieldMenuRunStub(void);
 Sint32 mnFileListSelectActionStub(void);
-Sint32 mnIconMenuChooseSendOptionStub(Sint32 mode);
+Sint32 mnIconMenuChooseSendOptionStub(Sint32 menu);
 void   mnAreaNameWindowShowStub();
 void   mnAreaNameWindowHideStub(void);
 void   mnFieldMessageShowCenteredStub(Sint32 msg, Sint32 mode, Sint32 yOffset);

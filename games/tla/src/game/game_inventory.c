@@ -1,17 +1,17 @@
 // Items and inventories: equipping, adding, removing, breaking and counting. Part of game.c.
 
 // Returns an item's definition; an inventory entry's other bits are ignored.
-ITEM_DEFINITION *gmItemGetDirect(Sint32 item)
+ITEM_DEFINITION *gmItemGetDefinition(Sint32 item)
 {
     return &ItemDefinitionTable[item & INVENTORY_ITEM_ID_MASK];
 }
 
 // Returns whether the character can equip the item: the bit of its equipMask for who the unit is,
 // and 0 for anyone past PIERS.
-Sint32 gmItemCanUnitEquipDirect(Sint32 unitId, Sint32 itemId)
+Sint32 gmItemCanUnitEquip(Sint32 unitId, Sint32 itemId)
 {
     UNIT            *unit      = gmUnitGet(unitId);
-    ITEM_DEFINITION *item      = gmItemGetDirect(itemId);
+    ITEM_DEFINITION *item      = gmItemGetDefinition(itemId);
     Sint32           equipMask = item->equipMask;
 
     if (unit->enemyId > PIERS)
@@ -25,14 +25,14 @@ Sint32 gmItemIsCompatibleWithUnit(Sint32 unit, Sint32 item)
 {
     if (gmItemGetEquipmentGroup(item) == EQUIPMENT_GROUP_NONE)
         return 1;
-    return gmItemCanUnitEquipDirect(unit, item);
+    return gmItemCanUnitEquip(unit, item);
 }
 
 // Returns an item's equipment group from its type: weapons, tridents and the class-changing items
 // count as weapons, armor, shields, helms, boots and shirts as armor, and anything else as neither.
 Sint32 gmItemGetEquipmentGroup(Sint32 itemId)
 {
-    Sint32 type = gmItemGetDirect(itemId)->type;
+    Sint32 type = gmItemGetDefinition(itemId)->type;
     Sint32 group;
 
     if (type == ITEM_TYPE_WEAPON)
@@ -120,7 +120,7 @@ Sint32 gmPartyInventoryCountFreeSlots(void)
 Sint32 gmInventoryAddItem(Sint32 unitId, Sint32 itemId)
 {
     UNIT                  *unit = gmUnitGet(unitId);
-    const ITEM_DEFINITION *item = gmItemGetDirect(itemId);
+    const ITEM_DEFINITION *item = gmItemGetDefinition(itemId);
     Sint32                 slot;
 
     if (item->flags & ITEM_STACKABLE)
@@ -247,12 +247,12 @@ Sint32 gmInventoryEquip(Sint32 unitId, Sint32 slot)
     Uint8            type;
     Sint32           equippedSlot;
 
-    if (gmItemCanUnitEquipDirect(unitId, inventoryEntry) == 0)
+    if (gmItemCanUnitEquip(unitId, inventoryEntry) == 0)
         return -1;
     if (inventoryEntry & INVENTORY_EQUIPPED)
         return 0;
 
-    item = gmItemGetDirect(inventoryEntry);
+    item = gmItemGetDefinition(inventoryEntry);
     type = item->type;
     if (type != ITEM_TYPE_PSYNERGY && type != ITEM_TYPE_ELEMENTAL_STAR)
     {
@@ -260,13 +260,13 @@ Sint32 gmInventoryEquip(Sint32 unitId, Sint32 slot)
         {
             if ((unit->inventory[equippedSlot] & INVENTORY_EQUIPPED) == 0)
                 continue;
-            if (gmItemGetDirect(unit->inventory[equippedSlot])->type == type)
+            if (gmItemGetDefinition(unit->inventory[equippedSlot])->type == type)
                 break;
         }
 
         if (equippedSlot != INVENTORY_SLOTS)
         {
-            item = gmItemGetDirect(unit->inventory[equippedSlot]);
+            item = gmItemGetDefinition(unit->inventory[equippedSlot]);
             if (item->flags & ITEM_CANNOT_UNEQUIP)
                 return -2;
             unit->inventory[equippedSlot] &= (Uint16)~INVENTORY_EQUIPPED;
@@ -290,7 +290,7 @@ Sint32 gmInventoryFindEquipped(Sint32 unitId, Sint32 type)
     {
         if (base->inventory[index] & INVENTORY_EQUIPPED)
         {
-            item = gmItemGetDirect(base->inventory[index]);
+            item = gmItemGetDefinition(base->inventory[index]);
             if (item->type == type)
                 break;
         }
@@ -310,7 +310,7 @@ ITEM_DEFINITION *gmInventoryGetEquippedDefinition(UNIT *unit, Sint32 type)
     {
         if (unit->inventory[slot] & INVENTORY_EQUIPPED)
         {
-            item = gmItemGetDirect(unit->inventory[slot]);
+            item = gmItemGetDefinition(unit->inventory[slot]);
             if (item->type == type)
             {
                 return item;
@@ -329,7 +329,7 @@ Sint32 gmInventoryGetEquippedItem(UNIT *unit, Sint32 type)
     {
         if (unit->inventory[slot] & INVENTORY_EQUIPPED)
         {
-            const ITEM_DEFINITION *item = gmItemGetDirect(unit->inventory[slot]);
+            const ITEM_DEFINITION *item = gmItemGetDefinition(unit->inventory[slot]);
 
             if (item->type == type)
             {
@@ -399,7 +399,7 @@ Sint32 gmInventoryCheckUnequip(Sint32 unitId, Sint32 slot)
 {
     UNIT            *unit   = gmUnitGet(unitId);
     Sint32           itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-    ITEM_DEFINITION *item   = gmItemGetDirect(itemId);
+    ITEM_DEFINITION *item   = gmItemGetDefinition(itemId);
     Sint32           result = 0;
 
     if (itemId == 0)
@@ -416,7 +416,7 @@ Sint32 gmInventoryCheckDiscard(Sint32 unitId, Sint32 slot)
 {
     UNIT            *unit   = gmUnitGet(unitId);
     Sint32           itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-    ITEM_DEFINITION *item   = gmItemGetDirect(itemId);
+    ITEM_DEFINITION *item   = gmItemGetDefinition(itemId);
     Sint32           result = 0;
 
     if (itemId == 0)
@@ -478,7 +478,7 @@ Sint32 gmInventoryRepair(Sint32 unitId, Sint32 slot)
 // stub.
 Uint8 gmItemGetTargetMode(Sint32 itemId)
 {
-    return gmAbilityGetDirect(gmItemGetDirect(itemId)->abilityId)->targetMode;
+    return gmAbilityGetDefinition(gmItemGetDefinition(itemId)->abilityId)->targetMode;
 }
 
 // Adds `delta` to rare item counter `index`, kept between 0 and ITEM_COUNTER_MAX, and returns the
@@ -542,7 +542,7 @@ Sint32 gmInventoryCountItem(Sint32 unitId, Sint32 itemId)
     {
         if ((unit->inventory[slot] & INVENTORY_ITEM_ID_MASK) == itemId)
         {
-            if (gmItemGetDirect(itemId)->flags & ITEM_STACKABLE)
+            if (gmItemGetDefinition(itemId)->flags & ITEM_STACKABLE)
             {
                 count = (unit->inventory[slot] >> INVENTORY_QUANTITY_SHIFT) + 1;
                 break;

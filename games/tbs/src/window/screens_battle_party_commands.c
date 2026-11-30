@@ -375,7 +375,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                          && (entryValue = unit->psynergy[k].encodedAction & ACTION_ID_MASK) != 0;
                          k++)
                     {
-                        if ((gmAbilityGetDirectStub(entryValue)->flags & BATTLE_OK) != 0)
+                        if ((gmAbilityGetDefinitionStub(entryValue)->flags & BATTLE_OK) != 0)
                         {
                             pick[count] = k;
                             list[count] = entryValue;
@@ -390,7 +390,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                         goto mark_visible;
                     }
                     parameter     = unit->psynergy[pick[mode]].encodedAction & ACTION_ID_MASK;
-                    ability       = gmAbilityGetDirectStub(parameter);
+                    ability       = gmAbilityGetDefinitionStub(parameter);
                     range         = ability->range;
                     iconSprite    = &state->icons[BATTLE_MENU_ICON_ABILITY];
                     handle        = syVRAMCacheAllocateEntry(128);
@@ -471,7 +471,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     sySynch(1);
                     iconSprite = &state->icons[BATTLE_MENU_ICON_ABILITY];
                     summon     = gmSummonDefinitionGetNearStub(mode);
-                    ability    = gmAbilityGetDirectStub(summon->abilityId);
+                    ability    = gmAbilityGetDefinitionStub(summon->abilityId);
                     handle     = syVRAMCacheAllocateEntry(128);
                     commandWindow =
                         mnWindowCreate(10, 17, BATTLE_SUMMON_WINDOW_WIDTH, 3, MENU_WINDOW_FLAGS);
@@ -583,8 +583,9 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     index   = DJINN_COMMAND_INDEX(parameter);
                     if (gmDjinnIsSetStub(unitId, element, index) != 0)
                     {
-                        ability = gmAbilityGetDirectStub(gmDjinnGetAbilityIdStub(element, index));
-                        range   = ability->range;
+                        ability =
+                            gmAbilityGetDefinitionStub(gmDjinnGetAbilityIdStub(element, index));
+                        range         = ability->range;
                         commandWindow = mnWindowCreate(11, 17, 10, 3, MENU_WINDOW_FLAGS);
                         state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x = 64;
                         mnWindowSetTilemapEntry(
@@ -666,7 +667,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     count                                          = 0;
                     for (k = 0; k != INVENTORY_SLOTS && (entryValue = unit->inventory[k]) != 0; k++)
                     {
-                        gmItemGetDirectStub(entryValue);
+                        gmItemGetDefinitionStub(entryValue);
                         if (mnItemCheckBattleUse(unitId, entryValue) == BATTLE_ITEM_USABLE)
                         {
                             list[count]   = entryValue;
@@ -675,7 +676,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     }
                     for (k = 0; k != INVENTORY_SLOTS && (entryValue = unit->inventory[k]) != 0; k++)
                     {
-                        gmItemGetDirectStub(entryValue);
+                        gmItemGetDefinitionStub(entryValue);
                         if (mnItemCheckBattleUse(unitId, entryValue) != BATTLE_ITEM_USABLE)
                         {
                             list[count]   = entryValue;
@@ -690,8 +691,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     }
                     selection = pick[mode];
                     parameter = selection;
-                    ability   = gmAbilityGetDirectStub(
-                        gmItemGetDirectStub(unit->inventory[selection])->abilityId);
+                    ability   = gmAbilityGetDefinitionStub(
+                        gmItemGetDefinitionStub(unit->inventory[selection])->abilityId);
                     range      = ability->range;
                     iconSprite = &state->icons[BATTLE_MENU_ICON_ABILITY];
                     handle     = syVRAMCacheAllocateEntry(128);

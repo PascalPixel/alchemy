@@ -184,9 +184,9 @@ void fdActorScriptSetOrCompareMotionFlags(struct SCRIPT_OPERANDS *state,
 void fdActorScriptSetOrCompareArrivalAxis(struct SCRIPT_OPERANDS *state,
                                           Sint32                  operation,
                                           Sint32                  value);
-void fdActorScriptSetOrCompareComparisonResult(struct SCRIPT_OPERANDS *state,
-                                               Sint32                  operation,
-                                               Sint32                  value);
+void fdActorScriptSetOrCompareConditionResult(struct SCRIPT_OPERANDS *state,
+                                              Sint32                  operation,
+                                              Sint32                  value);
 void fdActorScriptSetOrCompareSnapToTarget(struct SCRIPT_OPERANDS *state,
                                            Sint32                  operation,
                                            Sint32                  value);
@@ -210,9 +210,9 @@ void fdActorScriptSetOrCompareWatchedActor(struct SCRIPT_OPERANDS *state,
 void fdActorScriptSetOrCompareUpdateAddress(struct SCRIPT_OPERANDS *state,
                                             Sint32                  operation,
                                             Sint32                  value);
-void fdActorScriptSetOrCompareSceneCounter(struct SCRIPT_OPERANDS *state,
-                                           Sint32                  operation,
-                                           Sint32                  value);
+void fdActorScriptSetOrCompareSceneCount(struct SCRIPT_OPERANDS *state,
+                                         Sint32                  operation,
+                                         Sint32                  value);
 void fdActorScriptSetOrCompareSceneByte(struct SCRIPT_OPERANDS *state,
                                         Sint32                  operation,
                                         Sint32                  value);
@@ -247,11 +247,11 @@ Sint32 fdActorScriptRelease(struct ACTOR *interpreter);
 Sint32 fdActorScriptNoOperation(struct ACTOR *interpreter);
 Sint32 fdActorScriptPlaySound(struct ACTOR *interpreter);
 Sint32 fdActorScriptSetPosAndResetMotion(struct ACTOR *interpreter);
-Sint32 fdActorScriptApplyAbsolutePos(struct ACTOR *interpreter);
-Sint32 fdActorScriptApplyRelativePos(struct ACTOR *interpreter);
-Sint32 fdActorScriptStoreAngleToWatchedActor(struct ACTOR *interpreter);
-Sint32 fdActorScriptApplyWatchedActorPos(struct ACTOR *interpreter);
-Sint32 fdActorScriptApplyLocalOffsetPos(struct ACTOR *interpreter);
+Sint32 fdActorScriptMove(struct ACTOR *interpreter);
+Sint32 fdActorScriptMoveBy(struct ACTOR *interpreter);
+Sint32 fdActorScriptFaceWatched(struct ACTOR *interpreter);
+Sint32 fdActorScriptMoveToWatched(struct ACTOR *interpreter);
+Sint32 fdActorScriptMoveLocal(struct ACTOR *interpreter);
 Sint32 fdCameraFollowLeaderInBounds(struct ACTOR *interpreter);
 Bool   fdActorApproachWatchedActor(struct ACTOR *interpreter);
 Bool   fdActorWander(struct ACTOR *interpreter);
@@ -270,7 +270,7 @@ Sint32 fdCheckConfiguredKeys(void);
 Sint32 fdCheckSpheresOverlap(FIXED *firstPos, Sint32 radiusA, FIXED *secondPos, Sint32 radiusB);
 Sint32 fdActorUpdatePlayerControl(struct ACTOR *interpreter);
 Sint32 fdActorMoveOnWorldMap(struct ACTOR *interpreter);
-Sint32 fdCheckConfiguredKeysAndCount(struct ACTOR *interpreter);
+Sint32 fdActorScriptCheckKeys(struct ACTOR *interpreter);
 Sint32 fdActorMoveByKeys(struct ACTOR *interpreter);
 void   fdTileMapDecodeStagedBuffer(Sint32 size);
 void   fdTileMapNumberPlaceholderMetatileTiles(void);

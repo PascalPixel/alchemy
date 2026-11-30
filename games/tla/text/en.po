@@ -13877,7 +13877,7 @@ msgctxt "MsgSlotsControls"
 msgid "03436"
 msgstr "{button_icon:1}:Start machine      {button_icon:2}:Quit"
 
-msgctxt "MsgSlotsStopReels"
+msgctxt "MsgSlotsStop"
 msgid "03437"
 msgstr "{button_icon:4}:Stop slots"
 

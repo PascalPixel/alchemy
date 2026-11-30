@@ -277,14 +277,14 @@ enum
 enum
 {
     // Set while the two suspects run from the party, until the party steps aside to talk it over.
-    FLAG_SUSPECTS_FLEEING = FLAG_AREA_TEMP_00
+    FLAG_SUSPECTS_FLEEING = FLAG_AREA_TEMP(0x00)
 };
 
 // The scene flag the inn keeps as FLAG_VAULT_LEADER_BESIDE_BONE
 // (shared/vault_leader_beside_bone_flag.c) once the thieves are jailed means something else in the
 // guests' room: the party is cornering the two suspects in the guests' room, so talking to Ivan or
 // the suspects does nothing.
-#define FLAG_VAULT_CORNERING_SUSPECTS FLAG_SCENE_TEMP_50
+#define FLAG_VAULT_CORNERING_SUSPECTS FLAG_SCENE_TEMP(0x50)
 
 // The inn's loft (LOG_ROOMS_A_LOFT_FROM_CRATE_ROOM and the two after the battle), where the thieves
 // hid the stolen goods, numbering LogRoomsALoftActorPlacements' rows from ACTOR_FIRST_PLACED.

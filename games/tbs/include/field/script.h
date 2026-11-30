@@ -49,21 +49,21 @@ extern Uint8 SceneLocalState[];
 #define SPEAKER_FLAGS          0xf000 // the four bits above
 #define SPEAKER_ACTOR_MASK     0xfff  // the actor id below them
 
-// One step of a metatile animation: copy the width by height metatiles at sourceX, sourceY over the
+// One step of a map edit: copy the width by height metatiles at sourceX, sourceY over the
 // destination, then wait ticks.
-#define MAPGRID_ANIMATION_STEP(sourceX, sourceY, width, height, ticks)                             \
+#define MAP_EDIT_STEP_ROW(sourceX, sourceY, width, height, ticks)                                  \
     (sourceX), (sourceY), (width), (height), (ticks)
 // A source column that ends the steps.
-#define MAPGRID_ANIMATION_STEPS_END 65535
+#define MAP_EDIT_STEPS_END 65535
 
-// A metatile animation, such as a door opening: its steps and the metatile they are copied to
+// A map edit, such as a door opening: its steps and the metatile they are copied to
 // (fdMapGridPlayMapEdit, which blocks until the last).
-typedef struct MAP_GRID_METATILE_ANIMATION
+typedef struct MAP_EDIT
 {
-    const Uint16 *steps; // MAPGRID_ANIMATION_STEP entries, ended by MAPGRID_ANIMATION_STEPS_END
+    const Uint16 *steps; // MAP_EDIT_STEP_ROW entries, ended by MAP_EDIT_STEPS_END
     Uint16        x;     // destination metatile column
     Uint16        y;     // destination metatile row
-} MAP_GRID_METATILE_ANIMATION;
+} MAP_EDIT;
 
 // syImportScriptSetExitRequest, syImportActorSetPos, syImportActorSetAnimation and
 // syImportRandomNext are called with differing argument counts, so they keep old-style
@@ -379,7 +379,7 @@ typedef enum ACTOR_BLEND_MODE
     ACTOR_BLEND_TRANSLUCENT = 1
 } ACTOR_BLEND_MODE;
 
-// Plays a metatile animation, such as a door opening, and holds the script until its last step.
+// Plays a map edit, such as a door opening, and holds the script until its last step.
 static inline void fdMapGridAnimateMetatiles(const Uint16 *steps, Sint32 destX, Sint32 destY)
 {
     fdMapGridPlayMapEdit((Uint16 *)steps, destX, destY);

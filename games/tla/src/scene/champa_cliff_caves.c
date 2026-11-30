@@ -2498,7 +2498,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacementsAfterAvimander[] = {
     {SCENE_TABLE_END},
 };
 
-// Obaba's door opening and closing, as MAPGRID_ANIMATION_STEP rows: two steps of six ticks each.
+// Obaba's door opening and closing, as MAP_EDIT_STEP_ROW rows: two steps of six ticks each.
 LATE_DATA Sint16 ChampaCliffCavesOpenDoorFrames[] = {
     1, 64, 1, 2, 6, 2, 64, 1, 2, 6, -1,
 };

@@ -158,7 +158,7 @@ void           fdParticleSetPosStub(FIELD_PARTICLE *effect, Sint32 x, Sint32 z);
 void           fdParticleSetAnimationStub(FIELD_PARTICLE *effect, Sint32 mode);
 void           fdParticleSetCallbackStub(FIELD_PARTICLE *effect, EFFECT_CALLBACK callback);
 void           fdParticleInitStub(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z);
-void           fdEffectClearOwnedSlotStub(FIELD_PARTICLE *effect);
+void           fdParticleFreeStub(FIELD_PARTICLE *effect);
 void           fdCameraWorldToScreenStub(VECTOR3 *pos);
 Sint32         fdSpeakerGetVoiceStub(Uint32 spriteId);
 void           fdPartyClearUnusableShortcutsStub(void);

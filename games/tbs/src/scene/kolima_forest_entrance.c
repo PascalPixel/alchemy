@@ -74,7 +74,7 @@ static void scKolimaForestEntranceFlickerPsynergyFields(void);
 #include "shared/pushed_actor.c"
 
 // The river log has tipped into the river and floats there as ground the party can cross.
-#define FLAG_KOLIMA_FOREST_ENTRANCE_LOG_IN_RIVER FLAG_SCENE_TEMP_00
+#define FLAG_KOLIMA_FOREST_ENTRANCE_LOG_IN_RIVER FLAG_SCENE_TEMP(0x00)
 
 // The column at the water's edge, where the river log pushed west tips in.
 #define RIVER_EDGE_COLUMN                        20

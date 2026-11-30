@@ -37,37 +37,37 @@ Sint32 fdRopeLash();
 #define FALLS_PALETTE             3
 
 // Kalt Island's rope across the frozen river, tied by Lash, for this visit.
-#define FLAG_KALT_ROPE_TIED       FLAG_SCENE_TEMP_03
+#define FLAG_KALT_ROPE_TIED       FLAG_SCENE_TEMP(0x03)
 // Kalt Island: set by a step onto metatile (5, 12), the top of the climb on the frozen river's west
 // bank, and cleared by one onto metatile (5, 13) below it; while it is set the river's ice slides
 // no one (fdLeaderSlideOnIce).
-#define FLAG_ICE_SLIDES_STOPPED   FLAG_SCENE_TEMP_01
+#define FLAG_ICE_SLIDES_STOPPED   FLAG_SCENE_TEMP(0x01)
 // SW Atteka Islet: the pillar has been pushed into the river at metatile (11, 12), and its top
 // stands in the water like the river's other posts.
-#define FLAG_PILLAR_SUNK          FLAG_SCENE_TEMP_04
+#define FLAG_PILLAR_SUNK          FLAG_SCENE_TEMP(0x04)
 // SW Atteka Islet: the crate has gone down the falls and stuck against the sunk pillar, making the
 // path to the Dragon Skin's chest.
-#define FLAG_FALLS_CRATE_AT_REST  FLAG_SCENE_TEMP_05
+#define FLAG_FALLS_CRATE_AT_REST  FLAG_SCENE_TEMP(0x05)
 // SW Atteka Islet: the crate has gone down the falls with no pillar to stop it, and is lost.
-#define FLAG_FALLS_CRATE_LOST     FLAG_SCENE_TEMP_06
+#define FLAG_FALLS_CRATE_LOST     FLAG_SCENE_TEMP(0x06)
 // SW Atteka Islet: the crate, moved onto metatile (16, 12) at the grass's south edge, has dropped
 // down the cliff there.
-#define FLAG_FALLS_CRATE_DROPPED  FLAG_SCENE_TEMP_07
+#define FLAG_FALLS_CRATE_DROPPED  FLAG_SCENE_TEMP(0x07)
 // SW Atteka Islet: Lift has raised the boulder.
-#define FLAG_BOULDER_LIFTED       FLAG_SCENE_TEMP_08
+#define FLAG_BOULDER_LIFTED       FLAG_SCENE_TEMP(0x08)
 // Hesperia Settlement: Felix has stepped on metatile (13, 11) and walks by the wall top's metatiles
 // (scSettlementsStepOntoWall).
-#define FLAG_ON_WALL              FLAG_SCENE_TEMP_20
+#define FLAG_ON_WALL              FLAG_SCENE_TEMP(0x20)
 // Hesperia Settlement: the crate has been pushed down off the wall.
-#define FLAG_WALL_CRATE_DROPPED   FLAG_SCENE_TEMP_21
+#define FLAG_WALL_CRATE_DROPPED   FLAG_SCENE_TEMP(0x21)
 // Hesperia Settlement: the crate has been pushed off the wall at metatile (16, 15), the wall's
 // whole height, to the ground below.
-#define FLAG_WALL_CRATE_ON_GROUND FLAG_SCENE_TEMP_05
+#define FLAG_WALL_CRATE_ON_GROUND FLAG_SCENE_TEMP(0x05)
 // Hesperia Settlement: the crate, pushed down onto the step at metatile (12, 15), has been pushed
 // east off it to the ground at metatile (13, 15).
-#define FLAG_WALL_CRATE_OFF_STEP  FLAG_SCENE_TEMP_04
+#define FLAG_WALL_CRATE_OFF_STEP  FLAG_SCENE_TEMP(0x04)
 // Hesperia Settlement: Growth has made the sprout below the west cliff a vine.
-#define FLAG_VINE_GROWN           FLAG_SCENE_TEMP_30
+#define FLAG_VINE_GROWN           FLAG_SCENE_TEMP(0x30)
 
 // The bush over the ladder hole in the west of Gondowan Settlement is blown away.
 #define FLAG_LADDER_BUSH_CUT      0xa60

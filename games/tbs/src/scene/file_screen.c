@@ -522,16 +522,16 @@ menu_top:;
             blendStarted = TRUE;
         }
     }
-    // The start menu's choice (SAVE_ACTION); any other shows the menu again.
+    // The start menu's choice (FILE_ACTION); any other shows the menu again.
     if (result > 0)
     {
         result = mnFileListSelectAction();
     }
     else
     {
-        result = SAVE_ACTION_NEW_GAME;
+        result = FILE_ACTION_NEW_GAME;
     }
-    if (result == SAVE_ACTION_NEW_GAME)
+    if (result == FILE_ACTION_NEW_GAME)
     {
         // Hidden button codes expand the list of names offered for a new game: Isaac alone, with
         // the first code to Mia, with the second to Sheba. B on the first name goes back to the
@@ -571,7 +571,7 @@ menu_top:;
         MainRoutineStateWork.entrance = COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST;
         goto leave;
     }
-    if (result == SAVE_ACTION_CONTINUE)
+    if (result == FILE_ACTION_CONTINUE)
     {
         MAIN_ROUTINE_STATE *state;
 
@@ -630,19 +630,19 @@ menu_top:;
         gmFlagClear(FLAG_MENU_OPEN);
         goto leave;
     }
-    if (result == SAVE_ACTION_COPY)
+    if (result == FILE_ACTION_COPY)
     {
         mnSaveCopyFile();
         goto menu_top;
     }
-    if (result == SAVE_ACTION_ERASE)
+    if (result == FILE_ACTION_ERASE)
     {
         mnSaveEraseSelectedFile();
         goto menu_top;
     }
     // Battle: go to the Battle Arena with a file. One saved while the Colosso held the party's
     // equipment gets it back, and its party is reset to Isaac, Garet, Ivan and Mia, in order.
-    if (result == SAVE_ACTION_BATTLE)
+    if (result == FILE_ACTION_BATTLE)
     {
         result = mnSaveChooseAndLoadFile(FILE_LIST_BATTLE);
         if (result == -1)
@@ -672,7 +672,7 @@ menu_top:;
     }
     else
     {
-        if (result != SAVE_ACTION_SEND)
+        if (result != FILE_ACTION_SEND)
         {
             goto menu_top;
         }
@@ -1249,8 +1249,8 @@ static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *ou
             {
                 Uint16 item;
 
-                // gmItemGetDirect only looks the definition up; its result is not used.
-                gmItemGetDirect(member->inventory[n]);
+                // gmItemGetDefinition only looks the definition up; its result is not used.
+                gmItemGetDefinition(member->inventory[n]);
                 item                  = member->inventory[n] & INVENTORY_ITEM_ID_MASK;
                 out[outputIndex]     += item >> (bitOffset + 1);
                 out[outputIndex + 1] += item << (7 - bitOffset);

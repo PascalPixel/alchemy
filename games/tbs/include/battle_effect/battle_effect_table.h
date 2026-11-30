@@ -412,9 +412,9 @@ extern Uint8  BoltGlintModes[];
 // picks.
 typedef enum PROJECTILE_VOLLEY_COMET
 {
-    PROJECTILE_VOLLEY_COMET_A, // SlashCometSheet, Slash's
-    PROJECTILE_VOLLEY_COMET_B, // WindSlashCometSheet, Wind Slash's
-    PROJECTILE_VOLLEY_COMET_C  // SonicSlashCometSheet, Sonic Slash's and Cutting Edge's
+    PROJECTILE_VOLLEY_COMET_SLASH,      // SlashCometSheet, Slash's
+    PROJECTILE_VOLLEY_COMET_WIND_SLASH, // WindSlashCometSheet, Wind Slash's
+    PROJECTILE_VOLLEY_COMET_SONIC_SLASH // SonicSlashCometSheet, Sonic Slash's and Cutting Edge's
 } PROJECTILE_VOLLEY_COMET;
 
 // Each comet's picture height.

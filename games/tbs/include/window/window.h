@@ -648,7 +648,7 @@ void   mnArrowNoOperation6(void);
 Sint32 mnPortraitGetForSpeaker(Uint32 speaker);
 Sint32 mnFieldMenuRun(void);
 Sint32 mnFileListSelectAction(void);
-Sint32 mnIconMenuChooseSendOption(Sint32 mode);
+Sint32 mnIconMenuChooseSendOption(Sint32 menu);
 void   mnAreaNameWindowShow(void);
 void   mnAreaNameWindowHide(void);
 void   mnFieldMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset);

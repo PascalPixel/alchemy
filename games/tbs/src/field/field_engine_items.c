@@ -152,7 +152,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
 
         gmFlagClearStub(FLAG_ITEM_USED_UP);
         gmFlagSetStub(FLAG_NOTHING_HAPPENS);
-        abilityId = gmItemGetDirectStub(itemId)->abilityId;
+        abilityId = gmItemGetDefinitionStub(itemId)->abilityId;
         state     = FieldStateWork;
 
         if (abilityId != 0)
@@ -194,7 +194,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
             state->psynergyActing = 0;
             fdPsynergyEnd();
 
-            if (gmItemGetDirectStub(itemId)->useType & ITEM_USE_CONSUMED)
+            if (gmItemGetDefinitionStub(itemId)->useType & ITEM_USE_CONSUMED)
                 gmFlagSetStub(FLAG_ITEM_USED_UP);
         }
     }
@@ -236,7 +236,7 @@ void *fdFindPsynergyCue(Sint32 eventFlags, Sint32 group, Sint32 *target)
             && (requiresFacing == 0
                 || (Uint16)(eventFacing - facing + (TRIG_TURN * 3 / 32 - 1))
                        <= TRIG_TURN * 3 / 16 - 2)
-            && gmAbilityGetDirectStub(((const Uint8 *)&cue->kind)[1])->fieldPsynergy == group
+            && gmAbilityGetDefinitionStub(((const Uint8 *)&cue->kind)[1])->fieldPsynergy == group
             && (anyPhase || (cue->kind & (PSYNERGY_PHASE_MASK | CUE_KIND_MASK)) == eventFlags))
         {
             // Any Psynergy of the same field kind (fieldPsynergy) as the script's matches.
@@ -271,7 +271,7 @@ Sint32 fdRunPsynergyEndScripts(Sint32 packed)
 
     abilityId = ABILITY_ID(packed);
     userId    = ACT_UNIT((Uint32)packed);
-    group     = gmAbilityGetDirectStub(abilityId)->fieldPsynergy;
+    group     = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
     // The leader is looked up and the result is not used.
     fdActorLookup(MainRoutineStateWork.leaderActorId);
     beforeEvent = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_BEFORE_END), group, &target);
@@ -279,7 +279,7 @@ Sint32 fdRunPsynergyEndScripts(Sint32 packed)
     fdPsynergyLoadResources(abilityId, 0);
     fdPsynergySetupActorPair(MainRoutineStateWork.leaderActorId, target);
     fdRunPsynergyScript(beforeEvent, userId, target);
-    fdPsynergyRunExtraHandler();
+    fdPsynergyRunEnd();
     fdPsynergyStopCasterUpdate();
     fdRunPsynergyScript(afterEvent, userId, target);
     fdPsynergyEnd();

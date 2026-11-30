@@ -91,58 +91,58 @@ typedef enum TRIAL_ROAD_METATILE
 
 // Set while Felix stands up on the pillar stage's upper ledge or a pillar's top
 // (scTrialRoadCheckLeaderOnPillars).
-#define FLAG_LEADER_ON_PILLARS                FLAG_SCENE_TEMP_08
+#define FLAG_LEADER_ON_PILLARS                FLAG_SCENE_TEMP(0x08)
 // Set once the give-up button has asked; stepping off it clears it.
-#define FLAG_GIVE_UP_ASKED                    FLAG_SCENE_TEMP_81
+#define FLAG_GIVE_UP_ASKED                    FLAG_SCENE_TEMP(0x81)
 // Set once both blue chests hold their items and the leader's door opens.
-#define FLAG_STAGE_DOOR_OPEN                  FLAG_SCENE_TEMP_82
+#define FLAG_STAGE_DOOR_OPEN                  FLAG_SCENE_TEMP(0x82)
 // Set once Felix has stood on the switch at the top of the stage and the blue chests have opened
 // (scTrialRoadOpenChests).
-#define FLAG_STAGE_CHESTS_OPENED              FLAG_SCENE_TEMP_84
+#define FLAG_STAGE_CHESTS_OPENED              FLAG_SCENE_TEMP(0x84)
 // Set while the inner blue chest stands open for an item.
-#define FLAG_INNER_CHEST_OPEN                 FLAG_SCENE_TEMP_85
+#define FLAG_INNER_CHEST_OPEN                 FLAG_SCENE_TEMP(0x85)
 // Set while the outer blue chest stands open for an item: it opens only when Moapa reached the door
 // first.
-#define FLAG_OUTER_CHEST_OPEN                 FLAG_SCENE_TEMP_86
+#define FLAG_OUTER_CHEST_OPEN                 FLAG_SCENE_TEMP(0x86)
 // Set once the doorway Felix came out of at the summit has shut behind him
 // (scTrialRoadShutSummitDoorway).
-#define FLAG_SUMMIT_DOORWAY_SHUT              FLAG_SCENE_TEMP_83
+#define FLAG_SUMMIT_DOORWAY_SHUT              FLAG_SCENE_TEMP(0x83)
 // Set once Lift has raised the rock at the summit cave's mouth.
-#define FLAG_CAVE_ROCK_LIFTED                 FLAG_SCENE_TEMP_89
+#define FLAG_CAVE_ROCK_LIFTED                 FLAG_SCENE_TEMP(0x89)
 // Set once Gasp has stopped mirroring Felix and hopped away to where he can be talked to.
-#define FLAG_GASP_FLED                        FLAG_SCENE_TEMP_88
+#define FLAG_GASP_FLED                        FLAG_SCENE_TEMP(0x88)
 // The link race's flags, which no code in the game sets, as nothing chooses RIVAL_LINKED: the byte
 // of flags from FLAG_LINK_PLAYER holds this player's number in the link, so the rival follows the
 // other player's record; while FLAG_LINKED_RIVAL_HALTS is set, a rival whose record has its top
 // byte set stops 12 pixels beside the course's corner, 16 pixels north of it with the far side's
 // timer if FLAG_LINKED_RIVAL_ON_FAR_SIDE is set and 16 south with the near side's if not.
-#define FLAG_LINK_PLAYER                      FLAG_SCENE_TEMP_F8
-#define FLAG_LINKED_RIVAL_HALTS               FLAG_SCENE_TEMP_11
-#define FLAG_LINKED_RIVAL_ON_FAR_SIDE         FLAG_SCENE_TEMP_12
+#define FLAG_LINK_PLAYER                      FLAG_SCENE_TEMP(0xf8)
+#define FLAG_LINKED_RIVAL_HALTS               FLAG_SCENE_TEMP(0x11)
+#define FLAG_LINKED_RIVAL_ON_FAR_SIDE         FLAG_SCENE_TEMP(0x12)
 // Set once Whirlwind has blown away the weeds on the pillar stage's pillar C, on the Pound stage's
 // pillar B, and on the sand stage's cliff.
-#define FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY    FLAG_AREA_TEMP_07
-#define FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY     FLAG_AREA_TEMP_39
-#define FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY      FLAG_AREA_TEMP_74
+#define FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY    FLAG_AREA_TEMP(0x07)
+#define FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY     FLAG_AREA_TEMP(0x39)
+#define FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY      FLAG_AREA_TEMP(0x74)
 // Set while the Pound stage's inner west stake stands raised and the west one sunk; clear the other
 // way round.
-#define FLAG_INNER_WEST_STAKE_RAISED          FLAG_AREA_TEMP_35
+#define FLAG_INNER_WEST_STAKE_RAISED          FLAG_AREA_TEMP(0x35)
 // Set while the Pound stage's east stake stands raised and the inner east one sunk; clear the other
 // way round.
-#define FLAG_EAST_STAKE_RAISED                FLAG_AREA_TEMP_37
-// The four stages' flags, from FLAG_AREA_TEMP_81: each set once Moapa reached that stage's door
+#define FLAG_EAST_STAKE_RAISED                FLAG_AREA_TEMP(0x37)
+// The four stages' flags, from FLAG_AREA_TEMP(0x81): each set once Moapa reached that stage's door
 // before Felix.
-#define FLAG_RIVAL_FIRST_AT_DOOR_BASE         FLAG_AREA_TEMP_81
+#define FLAG_RIVAL_FIRST_AT_DOOR_BASE         FLAG_AREA_TEMP(0x81)
 // Each cracked pillar of the crumbling stage: set once Felix has first stepped on it and it has
 // flashed, and once it has crumbled away.
-#define FLAG_WEST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP_42
-#define FLAG_WEST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP_43
-#define FLAG_EAST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP_44
-#define FLAG_EAST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP_45
+#define FLAG_WEST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP(0x42)
+#define FLAG_WEST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP(0x43)
+#define FLAG_EAST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP(0x44)
+#define FLAG_EAST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP(0x45)
 // Set once Felix climbs to the summit ahead of Moapa.
-#define FLAG_PARTY_FIRST_AT_PEAK              FLAG_AREA_TEMP_85
+#define FLAG_PARTY_FIRST_AT_PEAK              FLAG_AREA_TEMP(0x85)
 // Set once the stages' order has been dealt from the leader's name.
-#define FLAG_STAGE_ORDER_DEALT                FLAG_AREA_TEMP_80
+#define FLAG_STAGE_ORDER_DEALT                FLAG_AREA_TEMP(0x80)
 
 #include "scene/trial_road.h"
 
@@ -305,18 +305,18 @@ enum
 };
 
 // The torch stage's pillars C to F are frozen puddles, pillars of ice; each one's flag,
-// FLAG_SCENE_TEMP_14 to FLAG_SCENE_TEMP_17, is set once a torch has melted it to a puddle.
-#define FLAG_PUDDLE_MELTED_BASE    (FLAG_SCENE_TEMP_14 - ACTOR_PILLAR_C)
-// The weeds pillar stage's two clumps of weeds; each one's flag, FLAG_AREA_TEMP_27 and
-// FLAG_AREA_TEMP_28, is set once Whirlwind has blown it away.
-#define FLAG_WEEDS_BLOWN_AWAY_BASE (FLAG_AREA_TEMP_27 - ACTOR_WEEDS_A)
+// FLAG_SCENE_TEMP(0x14) to FLAG_SCENE_TEMP(0x17), is set once a torch has melted it to a puddle.
+#define FLAG_PUDDLE_MELTED_BASE    (FLAG_SCENE_TEMP(0x14) - ACTOR_PILLAR_C)
+// The weeds pillar stage's two clumps of weeds; each one's flag, FLAG_AREA_TEMP(0x27) and
+// FLAG_AREA_TEMP(0x28), is set once Whirlwind has blown it away.
+#define FLAG_WEEDS_BLOWN_AWAY_BASE (FLAG_AREA_TEMP(0x27) - ACTOR_WEEDS_A)
 
-// The log stage's logs' flags, FLAG_SCENE_TEMP_53 to FLAG_SCENE_TEMP_55, set once each has rolled
-// off the edge into the water.
-#define FLAG_LOG_IN_WATER_BASE     (FLAG_SCENE_TEMP_53 - ACTOR_UPPER_LOG)
-// The fountain stage's vents' flags, FLAG_AREA_TEMP_63 to FLAG_AREA_TEMP_65, set once each has been
-// uncovered.
-#define FLAG_VENT_UNCOVERED_BASE   (FLAG_AREA_TEMP_63 - ACTOR_WEST_VENT)
+// The log stage's logs' flags, FLAG_SCENE_TEMP(0x53) to FLAG_SCENE_TEMP(0x55), set once each has
+// rolled off the edge into the water.
+#define FLAG_LOG_IN_WATER_BASE     (FLAG_SCENE_TEMP(0x53) - ACTOR_UPPER_LOG)
+// The fountain stage's vents' flags, FLAG_AREA_TEMP(0x63) to FLAG_AREA_TEMP(0x65), set once each
+// has been uncovered.
+#define FLAG_VENT_UNCOVERED_BASE   (FLAG_AREA_TEMP(0x63) - ACTOR_WEST_VENT)
 
 // A piece Felix cannot push: a pillar weeds hold down, a frozen puddle, a stake, or a log (logs
 // roll by their own scripts). fdLeaderCanPushObjectAhead refuses a target with this byte set.

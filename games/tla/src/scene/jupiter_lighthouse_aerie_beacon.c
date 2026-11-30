@@ -70,12 +70,12 @@ enum
 
 // Set once Karst and Agatio have met Felix on his way up to the well, so that they do not stop him
 // again.
-#define FLAG_KARST_AND_AGATIO_MET_FELIX  FLAG_SCENE_TEMP_00
+#define FLAG_KARST_AND_AGATIO_MET_FELIX  FLAG_SCENE_TEMP(0x00)
 // Sends up the column of light's particles every tick rather than every third
 // (scJupiterLighthouseSpawnBeaconParticle); nothing here sets it.
-#define FLAG_BEACON_PARTICLES_EVERY_TICK FLAG_SCENE_TEMP_01
+#define FLAG_BEACON_PARTICLES_EVERY_TICK FLAG_SCENE_TEMP(0x01)
 // Set once the unused scJupiterLighthouseRaiseBeaconLight has finished.
-#define FLAG_BEACON_LIGHT_RISEN          FLAG_SCENE_TEMP_02
+#define FLAG_BEACON_LIGHT_RISEN          FLAG_SCENE_TEMP(0x02)
 
 // The doorways down to the cracked floor in the west and east walls under the well, metatiles
 // (28, 23) and (35, 23), beside entrances 1 and 2; the metatiles on the way up to the well where

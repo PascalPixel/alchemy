@@ -62,7 +62,7 @@
 // arrival (LunpaFortressRandomPick).
 //
 // With the Cell Key in the party, walking up to a cell door opens it, in all four scenes. Each
-// opened door is remembered in an area flag from FLAG_AREA_TEMP_50 (TOADONPA_DOOR_FLAG and the
+// opened door is remembered in an area flag from FLAG_AREA_TEMP(0x50) (TOADONPA_DOOR_FLAG and the
 // others).
 //
 // Unused: four item pickups that would give an Arctic Blade, a Masamune, a Silver Blade and a
@@ -314,10 +314,10 @@ enum
 // for each door cue from METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR.
 enum
 {
-    TOADONPA_DOOR_FLAG     = FLAG_AREA_TEMP_50,
-    CAVE_DOOR_FLAG         = FLAG_AREA_TEMP_55,
-    UPPER_FLOOR_DOOR_FLAG  = FLAG_AREA_TEMP_58,
-    GROUND_FLOOR_DOOR_FLAG = FLAG_AREA_TEMP_5A
+    TOADONPA_DOOR_FLAG     = FLAG_AREA_TEMP(0x50),
+    CAVE_DOOR_FLAG         = FLAG_AREA_TEMP(0x55),
+    UPPER_FLOOR_DOOR_FLAG  = FLAG_AREA_TEMP(0x58),
+    GROUND_FLOOR_DOOR_FLAG = FLAG_AREA_TEMP(0x5a)
 };
 
 // Hammet's reunion with Ivan in his cell and Dodonpa's interruption
@@ -480,30 +480,30 @@ static void   scLunpaFortressRestoreToadonpaDoors(void);
 #include "shared/pushed_actor.c"
 
 // Donpa has judged Dodonpa, so Hammet's cell no longer starts the trap.
-#define FLAG_LUNPA_FORTRESS_DODONPA_JUDGED              FLAG_AREA_TEMP_01
+#define FLAG_LUNPA_FORTRESS_DODONPA_JUDGED              FLAG_AREA_TEMP(0x01)
 // Donpa's attendant has told the party of Donpa and his spoiled son.
-#define FLAG_LUNPA_FORTRESS_ATTENDANT_TOLD_OF_DONPA     FLAG_AREA_TEMP_13
+#define FLAG_LUNPA_FORTRESS_ATTENDANT_TOLD_OF_DONPA     FLAG_AREA_TEMP(0x13)
 // Donpa's attendant has shown the party his reward, Tonic, and stands at the door to its room.
-#define FLAG_LUNPA_FORTRESS_REWARD_SHOWN                FLAG_AREA_TEMP_14
+#define FLAG_LUNPA_FORTRESS_REWARD_SHOWN                FLAG_AREA_TEMP(0x14)
 // A guard has spotted the party.
-#define FLAG_LUNPA_FORTRESS_PARTY_SPOTTED               FLAG_SCENE_TEMP_14
+#define FLAG_LUNPA_FORTRESS_PARTY_SPOTTED               FLAG_SCENE_TEMP(0x14)
 // Unused: set beside FLAG_LUNPA_FORTRESS_PARTY_SPOTTED whenever a guard sees the leader, and never
 // read.
-#define FLAG_LUNPA_FORTRESS_UNUSED_SPOTTED              FLAG_SCENE_TEMP_15
+#define FLAG_LUNPA_FORTRESS_UNUSED_SPOTTED              FLAG_SCENE_TEMP(0x15)
 // The cave's first switch is still hidden by its ivy.
-#define FLAG_LUNPA_FORTRESS_FIRST_SWITCH_UNDER_IVY      FLAG_SCENE_TEMP_17
+#define FLAG_LUNPA_FORTRESS_FIRST_SWITCH_UNDER_IVY      FLAG_SCENE_TEMP(0x17)
 // The cave's second switch is still hidden by its ivy.
-#define FLAG_LUNPA_FORTRESS_SECOND_SWITCH_UNDER_IVY     FLAG_SCENE_TEMP_18
+#define FLAG_LUNPA_FORTRESS_SECOND_SWITCH_UNDER_IVY     FLAG_SCENE_TEMP(0x18)
 // The entrance guard has thrown the party out.
-#define FLAG_LUNPA_FORTRESS_ENTRANCE_GUARD_CAUGHT_PARTY FLAG_SCENE_TEMP_24
+#define FLAG_LUNPA_FORTRESS_ENTRANCE_GUARD_CAUGHT_PARTY FLAG_SCENE_TEMP(0x24)
 // The sentries have spotted the party and thrown it out.
-#define FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY       FLAG_SCENE_TEMP_25
+#define FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY       FLAG_SCENE_TEMP(0x25)
 // The startled old man has promised to keep quiet.
-#define FLAG_LUNPA_FORTRESS_OLD_MAN_PROMISED_SILENCE    FLAG_SCENE_TEMP_26
+#define FLAG_LUNPA_FORTRESS_OLD_MAN_PROMISED_SILENCE    FLAG_SCENE_TEMP(0x26)
 // The startled old man has been startled once.
-#define FLAG_LUNPA_FORTRESS_OLD_MAN_STARTLED            FLAG_SCENE_TEMP_27
+#define FLAG_LUNPA_FORTRESS_OLD_MAN_STARTLED            FLAG_SCENE_TEMP(0x27)
 // scLunpaFortressFindHammet is under way.
-#define FLAG_LUNPA_FORTRESS_FINDING_HAMMET              FLAG_SCENE_TEMP_70
+#define FLAG_LUNPA_FORTRESS_FINDING_HAMMET              FLAG_SCENE_TEMP(0x70)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

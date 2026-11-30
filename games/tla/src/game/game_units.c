@@ -6,9 +6,6 @@
 #include "window/stubs.h"
 #include "window/window.h"
 
-// The size of GameFlagBytes: 4096 flags, eight to a byte.
-#define GAME_FLAG_BYTE_COUNT 512
-
 // Starts a new game: clears the main routine's state and restarts at the opening.
 void gmRestartQuest(void)
 {
@@ -144,7 +141,7 @@ void gmUnitCalculate(Sint32 unitId)
         {
             if (!(unit->inventory[index] & INVENTORY_EQUIPPED))
                 continue;
-            stats->item = gmItemGetDirect(unit->inventory[index]);
+            stats->item = gmItemGetDefinition(unit->inventory[index]);
             if (stats->item->flags & ITEM_CURSED)
                 unit->curse |= CURSE_BOUND | CURSE_ITEM;
             stats->attack  += stats->item->attack;
@@ -238,7 +235,7 @@ void gmUnitCalculate(Sint32 unitId)
         {
             if (!(unit->inventory[index] & INVENTORY_EQUIPPED))
                 continue;
-            stats->item = gmItemGetDirect(unit->inventory[index]);
+            stats->item = gmItemGetDefinition(unit->inventory[index]);
             for (effectIndex = 0; effectIndex < EQUIP_EFFECT_SLOTS; effectIndex++)
             {
                 effectKind    = stats->item->effects[effectIndex].kind;
@@ -399,7 +396,7 @@ void gmFlagRefreshLureCap(void)
 
             if (!(unit->inventory[slot] & INVENTORY_EQUIPPED))
                 continue;
-            item = gmItemGetDirect(unit->inventory[slot]);
+            item = gmItemGetDefinition(unit->inventory[slot]);
             for (effect = 0; effect < EQUIP_EFFECT_SLOTS; effect++)
             {
                 if (item->effects[effect].kind == EQUIP_EFFECT_LURE)
@@ -562,7 +559,7 @@ void gmMainRoutineStateInitDefaults(void)
     DMA_FILL32_CELL(zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
     gmWaitDMA(DMA3);
-    DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_BYTE_COUNT);
+    DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_COUNT / 8);
     // A new game holds no saved actors.
     SceneLocalState[SCENE_STATE_SNAPSHOT_SLOTS] = ACTOR_SNAPSHOT_EMPTY;
     DMA_FILL32_CELL(zero, 0, CharacterUnits, (PIERS + 1) * sizeof(UNIT));
@@ -915,7 +912,7 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
         {
             Sint32 item = unit->inventory[index];
 
-            if (item != 0 && (gmItemGetDirect(item)->flags & ITEM_NOT_TRANSFERRED))
+            if (item != 0 && (gmItemGetDefinition(item)->flags & ITEM_NOT_TRANSFERRED))
             {
                 while (gmInventoryRemove(i, index) == 1)
                     ;

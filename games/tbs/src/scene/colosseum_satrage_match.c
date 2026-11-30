@@ -228,21 +228,21 @@ typedef enum COLOSSEUM_SATRAGE_MATCH_ACTOR_ID
 enum
 {
     // By Force, on the Board Walk.
-    FLAG_LOG_KNOCKED_DOWN               = FLAG_AREA_TEMP_30,
+    FLAG_LOG_KNOCKED_DOWN               = FLAG_AREA_TEMP(0x30),
     // By Frost.
-    FLAG_WEST_PUDDLE_FROZEN             = FLAG_AREA_TEMP_31,
+    FLAG_WEST_PUDDLE_FROZEN             = FLAG_AREA_TEMP(0x31),
     // By Frost.
-    FLAG_EAST_PUDDLE_FROZEN             = FLAG_AREA_TEMP_32,
+    FLAG_EAST_PUDDLE_FROZEN             = FLAG_AREA_TEMP(0x32),
     // By Growth, up The Wall.
-    FLAG_PLANT_GROWN                    = FLAG_AREA_TEMP_33,
+    FLAG_PLANT_GROWN                    = FLAG_AREA_TEMP(0x33),
     // By Halt on ACTOR_LIFT_OPERATOR.
-    FLAG_LIFTS_HALTED                   = FLAG_AREA_TEMP_34,
+    FLAG_LIFTS_HALTED                   = FLAG_AREA_TEMP(0x34),
     // The stone pillar at the foot of The Wall stands a metatile east of the chest.
-    FLAG_WALL_PILLAR_MOVED              = FLAG_AREA_TEMP_35,
+    FLAG_WALL_PILLAR_MOVED              = FLAG_AREA_TEMP(0x35),
     // The bytes of flags that keep the Mini-Maze's three pillars' columns.
-    FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN  = FLAG_AREA_TEMP_40,
-    FLAG_MINI_MAZE_SECOND_PILLAR_COLUMN = FLAG_AREA_TEMP_48,
-    FLAG_MINI_MAZE_THIRD_PILLAR_COLUMN  = FLAG_AREA_TEMP_50
+    FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN  = FLAG_AREA_TEMP(0x40),
+    FLAG_MINI_MAZE_SECOND_PILLAR_COLUMN = FLAG_AREA_TEMP(0x48),
+    FLAG_MINI_MAZE_THIRD_PILLAR_COLUMN  = FLAG_AREA_TEMP(0x50)
 };
 
 // SPRITE_FALLING_LOG's animations (falling_log.tsv).
@@ -1570,9 +1570,9 @@ static void scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource)
 // The chests have been opened: a Nut on the Board Walk, in the narrow channel north of its pool,
 // metatile (23, 7); a Smoke Bomb at the foot of The Wall, metatile (34, 16); and a Nut on the
 // shifting floor stage, metatile (56, 7).
-#define FLAG_COLOSSEUM_SATRAGE_MATCH_BOARD_WALK_NUT_CHEST_OPENED     FLAG_AREA_TEMP_38
-#define FLAG_COLOSSEUM_SATRAGE_MATCH_SMOKE_BOMB_CHEST_OPENED         FLAG_AREA_TEMP_39
-#define FLAG_COLOSSEUM_SATRAGE_MATCH_SHIFTING_FLOOR_NUT_CHEST_OPENED FLAG_AREA_TEMP_3B
+#define FLAG_COLOSSEUM_SATRAGE_MATCH_BOARD_WALK_NUT_CHEST_OPENED     FLAG_AREA_TEMP(0x38)
+#define FLAG_COLOSSEUM_SATRAGE_MATCH_SMOKE_BOMB_CHEST_OPENED         FLAG_AREA_TEMP(0x39)
+#define FLAG_COLOSSEUM_SATRAGE_MATCH_SHIFTING_FLOOR_NUT_CHEST_OPENED FLAG_AREA_TEMP(0x3b)
 
 // The chests' metatiles, as the flags above.
 enum

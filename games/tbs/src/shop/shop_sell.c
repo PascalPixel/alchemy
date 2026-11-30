@@ -263,7 +263,7 @@ Sint32 mnShopSelectSellCount(Sint32 unitId, Sint32 slot)
 
     shop          = MenuState;
     unit          = gmUnitGetStub(unitId);
-    item          = gmItemGetDirectStub(unit->inventory[slot]);
+    item          = gmItemGetDefinitionStub(unit->inventory[slot]);
     result        = 1;
     unitSalePrice = mnShopSalePrice(unit->inventory[slot]);
     // gmInventoryGetQuantityStub is game/stubs.s's name for gmInventoryGetQuantity
@@ -293,7 +293,7 @@ void mnShopSellItem(Sint32 unitId, Sint32 slot, Sint32 count)
     SHOP_STATE      *shop                = MenuState;
     UNIT            *unit                = gmUnitGetStub(unitId);
     Sint32           itemId              = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-    ITEM_DEFINITION *item                = gmItemGetDirectStub(itemId);
+    ITEM_DEFINITION *item                = gmItemGetDefinitionStub(itemId);
     Uint8            rare                = item->flags & ITEM_RARE;
     Sint32           sellingReplacedItem = 0;
     Sint32           total;

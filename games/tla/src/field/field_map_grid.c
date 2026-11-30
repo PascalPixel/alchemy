@@ -790,14 +790,14 @@ void fdMapGridCopyMetatileTilesIndicesRect(
     }
 }
 
-// Plays a map edit (MAP_GRID_METATILE_ANIMATION_STEP entries, ended by a source of
-// MAPGRID_ANIMATION_STEPS_END): copies each entry's rectangle of metatile picture numbers to
+// Plays a map edit (MAP_EDIT_STEP entries, ended by a source of
+// MAP_EDIT_STEPS_END): copies each entry's rectangle of metatile picture numbers to
 // (destX, destY) and waits its delay in ticks.
 void fdMapGridPlayMapEdit(const Uint16 *steps, Sint32 destX, Uint32 destY)
 {
     // Each entry is read in turn: its source, then its signed y, width, height and delay
-    // (MAP_GRID_METATILE_ANIMATION_STEP).
-    while (*steps != MAPGRID_ANIMATION_STEPS_END)
+    // (MAP_EDIT_STEP).
+    while (*steps != MAP_EDIT_STEPS_END)
     {
         Uint16 src    = *steps++;
         Sint32 srcY   = (Sint16)*steps++;

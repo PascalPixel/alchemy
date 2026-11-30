@@ -6,7 +6,7 @@
 
 // Creates an actor of sprite type at a 16.16 position to stand as a silhouette: at drawing priority
 // 0, still, skipped by target searches, with no outline or shadow, all black and translucent.
-ACTOR *scActorCreateSilhouette(FIXED x, FIXED y, FIXED z, Sint32 type)
+ACTOR *scPlaceTranslucentBlackActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
 {
     ACTOR *actor = syImportActorCreate(type, x, y, z);
 

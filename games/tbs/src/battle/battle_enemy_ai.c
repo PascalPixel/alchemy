@@ -136,11 +136,11 @@ select_again:
         }
         if (useItem != 0)
         {
-            item = gmItemGetDirectStub(unit->inventory[0]);
+            item = gmItemGetDefinitionStub(unit->inventory[0]);
             // Only an item that is used up and heals or has an effect.
             if (item->useType == ITEM_USE_CONSUMED)
             {
-                itemAction       = gmAbilityGetDirectStub(item->abilityId);
+                itemAction       = gmAbilityGetDefinitionStub(item->abilityId);
                 abilityId        = item->abilityId;
                 request->command = COMMAND_ITEM;
                 flags            = itemAction->flags;
@@ -164,7 +164,7 @@ select_again:
     if (needsChoice != 0)
     {
         // A guard or a flight becomes its own command, aimed at the user itself.
-        ability = gmAbilityGetDirectStub(abilityId);
+        ability = gmAbilityGetDefinitionStub(abilityId);
         effect  = ability->effect;
         switch (effect)
         {

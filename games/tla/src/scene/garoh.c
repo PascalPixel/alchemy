@@ -163,12 +163,12 @@ typedef enum GAROH_METATILE_BEHAVIOR
 #define FLAG_GAROH_HEARD_MAHA        0x91f
 // For this visit to the area: the old werewolf has peered from the cave, the little werewolf has
 // thanked the party, and the entrance is in the evening's light, between its two lines.
-#define FLAG_WEREWOLF_PEERED_OUT     FLAG_AREA_TEMP_20
-#define FLAG_LITTLE_WEREWOLF_THANKED FLAG_AREA_TEMP_01
-#define FLAG_EVENING                 FLAG_AREA_TEMP_18
+#define FLAG_WEREWOLF_PEERED_OUT     FLAG_AREA_TEMP(0x20)
+#define FLAG_LITTLE_WEREWOLF_THANKED FLAG_AREA_TEMP(0x01)
+#define FLAG_EVENING                 FLAG_AREA_TEMP(0x18)
 // By night the village's actors take the warm tint as well as its map. Nothing in the code sets it,
 // so they keep their own colours.
-#define FLAG_NIGHT_TINTS_ACTORS      FLAG_AREA_TEMP_11
+#define FLAG_NIGHT_TINTS_ACTORS      FLAG_AREA_TEMP(0x11)
 
 // The passages within the werewolves' cave (scene_exits.h names only the exits between scenes). An
 // exit and the entrance on its side share a number. Two doorways in the north wall of its south
@@ -212,13 +212,13 @@ enum
 };
 
 // The entrance: the pillars sunk into their slots, and the rope Lashed.
-#define FLAG_FIRST_PILLAR_SUNK           FLAG_SCENE_TEMP_01
-#define FLAG_SECOND_PILLAR_SUNK          FLAG_SCENE_TEMP_02
-#define FLAG_GAROH_ROPE_LASHED           FLAG_SCENE_TEMP_03
-#define FLAG_FOURTH_PILLAR_SUNK          FLAG_SCENE_TEMP_04
+#define FLAG_FIRST_PILLAR_SUNK           FLAG_SCENE_TEMP(0x01)
+#define FLAG_SECOND_PILLAR_SUNK          FLAG_SCENE_TEMP(0x02)
+#define FLAG_GAROH_ROPE_LASHED           FLAG_SCENE_TEMP(0x03)
+#define FLAG_FOURTH_PILLAR_SUNK          FLAG_SCENE_TEMP(0x04)
 // The two lines in the entrance where the light changes, crossed since the party came in.
-#define FLAG_CROSSED_LOWER_TWILIGHT_LINE FLAG_SCENE_TEMP_10
-#define FLAG_CROSSED_UPPER_TWILIGHT_LINE FLAG_SCENE_TEMP_11
+#define FLAG_CROSSED_LOWER_TWILIGHT_LINE FLAG_SCENE_TEMP(0x10)
+#define FLAG_CROSSED_UPPER_TWILIGHT_LINE FLAG_SCENE_TEMP(0x11)
 
 // The houses' lit windows, colour 14 of BG palette 1, kept white when the village darkens for the
 // night.
@@ -350,18 +350,18 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE                 GarohActorPlacements[];
-extern ACTOR_PLACE                 GarohVillageActorPlacements[];
-extern ACTOR_PLACE                 GarohEntranceActorPlacements[];
-extern ACTOR_PLACE                 GarohTunnelsActorPlacements[];
-extern ACTOR_PLACE                 GarohPathActorPlacements[];
-extern ACTOR_PLACE                 GarohWerewolfCaveActorPlacements[];
+extern ACTOR_PLACE GarohActorPlacements[];
+extern ACTOR_PLACE GarohVillageActorPlacements[];
+extern ACTOR_PLACE GarohEntranceActorPlacements[];
+extern ACTOR_PLACE GarohTunnelsActorPlacements[];
+extern ACTOR_PLACE GarohPathActorPlacements[];
+extern ACTOR_PLACE GarohWerewolfCaveActorPlacements[];
 
-extern MAP_GRID_METATILE_ANIMATION GarohDoors[];
+extern MAP_EDIT    GarohDoors[];
 
 // The people of the scene being entered: in the village, the hooded villagers by night or their
 // faces once Maha has shared the secret.
-const void                        *scGetActorPlacements(void)
+const void        *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
@@ -511,8 +511,8 @@ void scGarohHowlOutLoud(Sint32 actor)
 
 // Talking at night to the hooded villager west of the well: he howls "Gaaaroooooo!", catches
 // himself ("Gah! Whoops...") and says he was just calling his dog. His code would cut him to the
-// howl alone once FLAG_AREA_TEMP_00 is set, but nothing in Garoh, its paths, tunnels, cave or rooms
-// sets that flag, so the player always hears all three lines.
+// howl alone once FLAG_AREA_TEMP(0x00) is set, but nothing in Garoh, its paths, tunnels, cave or
+// rooms sets that flag, so the player always hears all three lines.
 void scGarohHowlForDog(Sint32 actor)
 {
     Sint32 flag;
@@ -520,7 +520,7 @@ void scGarohHowlForDog(Sint32 actor)
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    flag = fdScriptGetFlag(FLAG_AREA_TEMP_00);
+    flag = fdScriptGetFlag(FLAG_AREA_TEMP(0x00));
     msg  = (Sint32)MsgGarohGaaarooooooForDog;
     if (flag)
     {
@@ -595,7 +595,7 @@ void scGarohWerewolfPeersFromCave(void)
     {
         fdPsynergyLoadResources(ABILITY_REVEAL, 1);
         fdPsynergySetupActorPair(id, 0);
-        fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_EXTRA);
+        fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_END);
         fdBattleEffectStopMainActor();
         fdPsynergyEnd();
     }
@@ -1271,7 +1271,7 @@ void scGarohPopQuestionMarks(Sint32 id)
 DEFINE_GAROH_PLAY_EFFECT(scGarohOpenCavePassage, FIELD_PSYNERGY_HANDLER_ON_TARGET, 44)
 
 // Reveal's effect played on the cave's passage as it closes.
-DEFINE_GAROH_PLAY_EFFECT(scGarohCloseCavePassage, FIELD_PSYNERGY_HANDLER_EXTRA, 39)
+DEFINE_GAROH_PLAY_EFFECT(scGarohCloseCavePassage, FIELD_PSYNERGY_HANDLER_END, 39)
 
 // Sends an actor walking to where the leader stands, if there is a leader.
 static inline void scWalkTowardLeader(Sint32 actorId)
@@ -3483,7 +3483,7 @@ ACTOR_PLACE GarohWerewolfCaveActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The village's doors opening, as MAPGRID_ANIMATION_STEP rows: two steps of six ticks each: a door,
+// The village's doors opening, as MAP_EDIT_STEP_ROW rows: two steps of six ticks each: a door,
 // the shop's wide door, the sanctum's tall door.
 Sint16 GarohDoorFrames[] = {
     82, 32, 1, 2, 6, 80, 32, 1,
@@ -3500,7 +3500,7 @@ Sint16 GarohTallDoorFrames[] = {
 
 // The doors Felix walks into, a row for each exit from the first: the opening and the metatile it
 // plays at.
-MAP_GRID_METATILE_ANIMATION GarohDoors[] = {
+MAP_EDIT GarohDoors[] = {
     {GarohDoorFrames, 78, 21},
     {GarohDoorFrames, 0, 0},
     {GarohDoorFrames, 72, 10},

@@ -169,9 +169,9 @@ typedef enum BABI_LIGHTHOUSE_METATILE_BEHAVIOR
 enum
 {
     // Growth has grown the Entry's sprout into a vine.
-    FLAG_GROWTH_PASSAGE_OPEN = FLAG_AREA_TEMP_00,
+    FLAG_GROWTH_PASSAGE_OPEN = FLAG_AREA_TEMP(0x00),
     // The party is on the far side of the stone door, towards the Tunnel Ruins.
-    FLAG_BEYOND_DOOR         = FLAG_AREA_TEMP_01
+    FLAG_BEYOND_DOOR         = FLAG_AREA_TEMP(0x01)
 };
 
 // What scPlaceTranslucentBlackActor places at the far edge of a slide's pit, so that Isaac vanishes

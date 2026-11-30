@@ -176,12 +176,12 @@ void mnDebugSelectShortcuts(void)
                 mnTextDrawMessageAsTiles(MsgPsynergyNeedMorePp, info, 0, 16);
                 if (row != 0)
                 {
-                    cost    = gmAbilityGetDirectStub(list[second].ability)->ppCost;
+                    cost    = gmAbilityGetDefinitionStub(list[second].ability)->ppCost;
                     ability = list[second].ability;
                 }
                 else
                 {
-                    cost    = gmAbilityGetDirectStub(list[first].ability)->ppCost;
+                    cost    = gmAbilityGetDefinitionStub(list[first].ability)->ppCost;
                     ability = list[first].ability;
                 }
                 mnTextDrawNumberAtOffset(cost, 2, info, 64, 16);
@@ -268,7 +268,7 @@ Sint32 mnPartyListPsynergy(ABILITY_LIST_ENTRY *output)
             ability = unit->psynergy[slotIndex].encodedAction & ACTION_ID_MASK;
             if (ability == 0)
                 break;
-            gmAbilityGetDirectStub(ability);
+            gmAbilityGetDefinitionStub(ability);
             output[outputCount].member  = member;
             output[outputCount].ability = ability;
             outputCount++;

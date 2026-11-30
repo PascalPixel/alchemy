@@ -128,10 +128,10 @@ extern FIXED                         AltinPeakCartSpeeds[];
 
 // The rail switches by the forks, each set once flipped from its first position; they are area temp
 // flags, kept until the party leaves the mine.
-#define FLAG_ALTIN_PEAK_SECOND_WATER_BEAST_ROOM_SWITCH FLAG_AREA_TEMP_23
-#define FLAG_ALTIN_PEAK_THIRD_WATER_BEAST_ROOM_SWITCH  FLAG_AREA_TEMP_25
-#define FLAG_ALTIN_PEAK_POOL_ROOM_SWITCH               FLAG_AREA_TEMP_26
-#define FLAG_ALTIN_PEAK_SPRITZ_ROOM_SWITCH             FLAG_AREA_TEMP_27
+#define FLAG_ALTIN_PEAK_SECOND_WATER_BEAST_ROOM_SWITCH FLAG_AREA_TEMP(0x23)
+#define FLAG_ALTIN_PEAK_THIRD_WATER_BEAST_ROOM_SWITCH  FLAG_AREA_TEMP(0x25)
+#define FLAG_ALTIN_PEAK_POOL_ROOM_SWITCH               FLAG_AREA_TEMP(0x26)
+#define FLAG_ALTIN_PEAK_SPRITZ_ROOM_SWITCH             FLAG_AREA_TEMP(0x27)
 
 // The metatile behaviours the rooms' cue tables answer, besides their exits and chests. Each is a
 // metatile of the map named here.
@@ -341,14 +341,14 @@ enum
 enum
 {
     // Frost has frozen the room's first puddle.
-    FLAG_ALTIN_PEAK_PUDDLE_FROZEN        = FLAG_SCENE_TEMP_00,
+    FLAG_ALTIN_PEAK_PUDDLE_FROZEN        = FLAG_SCENE_TEMP(0x00),
     // Frost has frozen the puddle in the gap of the first water beast's cave, or the second puddle
     // of Spritz's room.
-    FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN = FLAG_SCENE_TEMP_01,
+    FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN = FLAG_SCENE_TEMP(0x01),
     // Frost has frozen the third puddle of Spritz's room.
-    FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN  = FLAG_SCENE_TEMP_04,
+    FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN  = FLAG_SCENE_TEMP(0x04),
     // Garet has come out at the falling-rock sign and struck the wall.
-    FLAG_ALTIN_PEAK_GARET_WATCHING_ROCKS = FLAG_SCENE_TEMP_05
+    FLAG_ALTIN_PEAK_GARET_WATCHING_ROCKS = FLAG_SCENE_TEMP(0x05)
 };
 
 // Talking to Spritz, the Mercury Djinni waiting in its big room of the mine, starts its battle;

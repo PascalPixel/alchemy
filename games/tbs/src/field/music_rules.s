@@ -134,8 +134,8 @@ SceneMusicRules:
 	area_music AREA_LALIVERO, -1, FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED, MUS_TOWN_THEME
 	area_music AREA_LALIVERO, -1, -1, MUS_AN_UNSETTLING_FEELING
 	area_music AREA_VENUS_LIGHTHOUSE_ENTRY, -1, -1, MUS_MERCURY_LIGHTHOUSE
-	scene_music VenusLighthouseAerie, -1, FLAG_AREA_TEMP_51, MUS_ELEMENTAL_STARS
-	scene_music VenusLighthouseAerie, -1, FLAG_AREA_TEMP_50, MUS_BABIS_THEME
+	scene_music VenusLighthouseAerie, -1, FLAG_AREA_TEMP_FIRST + 0x51, MUS_ELEMENTAL_STARS
+	scene_music VenusLighthouseAerie, -1, FLAG_AREA_TEMP_FIRST + 0x50, MUS_BABIS_THEME
 	scene_music VenusLighthouseAerie, -1, -1, MUS_SILENCE
 	area_music AREA_VENUS_LIGHTHOUSE, -1, -1, MUS_VENUS_LIGHTHOUSE
 	area_music AREA_LEMURIAN_SHIP, -1, -1, MUS_ELEMENTAL_STARS

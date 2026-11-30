@@ -70,7 +70,7 @@ extern Sint32            KolimaForestTreeRepelRingScript[];
 // The actors, numbering KolimaForestTreeActorPlacements' rows from ACTOR_FIRST_PLACED.
 enum
 {
-    // Tret's face, drawn in SPRITE_TRET_RAISED. Its animations are the changes of his face
+    // Tret's face, drawn in SPRITE_TRET_GENTLE. Its animations are the changes of his face
     // (scKolimaForestTreeChangeFace).
     ACTOR_TRET = ACTOR_FIRST_PLACED,
     ACTOR_LAUREL,
@@ -1175,7 +1175,7 @@ Uint32 KolimaForestTreeExits[] = {
 };
 
 ACTOR_PLACE KolimaForestTreeActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TRET_RAISED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_TRET_GENTLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         327, 0, 192, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LAUREL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         136, 0, 270, FACING_SOUTH, TALK_FACING_KEEP, 0),

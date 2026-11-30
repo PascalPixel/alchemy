@@ -278,7 +278,7 @@ void dbIncreaseItemAndLevelSelectItem(void)
             {
                 mnTextDrawStringInWindow(IncreaseItemAndLevelItemHelp, window, 0, 32);
                 itemId = selectedItemId & INVENTORY_ITEM_ID_MASK;
-                gmItemGetDirect(itemId);
+                gmItemGetDefinition(itemId);
                 mnTextDrawMessageAsTiles(itemId + (Sint32)MsgItemName, window, 120, 0);
                 mnTextDrawMessage(itemId + (Sint32)MsgItemDescription, window, 0, 16);
                 mnWindowSpriteRedrawSavedRect(details);
@@ -349,13 +349,13 @@ void dbIncreaseItemAndLevelSelectItem(void)
         if (seekDirection == -1)
         {
             selectedItemId = (selectedItemId + ITEM_BROWSER_ITEM_COUNT) % entryCount;
-            while (gmItemGetDirect(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
+            while (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
                 selectedItemId = (selectedItemId + ITEM_BROWSER_ITEM_COUNT - 1) % entryCount;
         }
         if (seekDirection == 1)
         {
             selectedItemId = (selectedItemId + ITEM_BROWSER_ITEM_COUNT) % entryCount;
-            while (gmItemGetDirect(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
+            while (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
                 selectedItemId = (selectedItemId + ITEM_BROWSER_ITEM_COUNT + 1) % entryCount;
         }
         seekDirection = 0;

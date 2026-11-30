@@ -38,7 +38,7 @@
 // The apes that attack, one in the first area and one in the third, start a battle with an Ape
 // (ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, slot 0). An ape stays gone once out, and logs
 // pushed into the river stay there, for as long as the party is in the forest (area flags from
-// FLAG_AREA_TEMP_00).
+// FLAG_AREA_TEMP(0x00)).
 //
 // One overlay serves all four scenes. scGetEntrances, scGetActorPlacements and scGetCues choose
 // each scene's tables. scInit puts back the apes already out, the rolled logs and the settled
@@ -181,7 +181,7 @@ typedef enum MOGALL_FOREST_LOG_ANIMATION
 // and one for each rolled log.
 enum
 {
-    FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT = FLAG_AREA_TEMP_00,
+    FLAG_MOGALL_FOREST_FIRST_AREA_NORTH_APE_OUT = FLAG_AREA_TEMP(0x00),
     // The ape that leaps at the leader instead of pointing the way.
     FLAG_MOGALL_FOREST_FIRST_AREA_ATTACKING_APE_OUT,
     FLAG_MOGALL_FOREST_FIRST_AREA_EAST_APE_OUT,
@@ -195,11 +195,11 @@ enum
     FLAG_MOGALL_FOREST_THIRD_AREA_WEST_APE_OUT,
     FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_MOVED,
     FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT,
-    FLAG_MOGALL_FOREST_FIRST_AREA_LOG_ROLLED = FLAG_AREA_TEMP_10,
+    FLAG_MOGALL_FOREST_FIRST_AREA_LOG_ROLLED = FLAG_AREA_TEMP(0x10),
     FLAG_MOGALL_FOREST_SECOND_AREA_LOG_ROLLED,
     FLAG_MOGALL_FOREST_THIRD_AREA_NORTH_LOG_ROLLED,
     FLAG_MOGALL_FOREST_THIRD_AREA_SOUTH_LOG_ROLLED,
-    FLAG_MOGALL_FOREST_PSYNERGY_STONE = FLAG_AREA_TEMP_50
+    FLAG_MOGALL_FOREST_PSYNERGY_STONE = FLAG_AREA_TEMP(0x50)
 };
 
 // The metatile behaviors the cue tables answer.
@@ -230,7 +230,7 @@ typedef enum MOGALL_FOREST_METATILE_BEHAVIOR
 // Scene flag, kept while the party stays in the area.
 enum
 {
-    FLAG_MOGALL_FOREST_SOUTH_ROCK_SETTLED = FLAG_SCENE_TEMP_14
+    FLAG_MOGALL_FOREST_SOUTH_ROCK_SETTLED = FLAG_SCENE_TEMP(0x14)
 };
 
 // The third area's east ape, at (744, 400). The English edition places it as the other apes, only

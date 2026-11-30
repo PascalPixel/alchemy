@@ -340,7 +340,7 @@ Sint32 btDjinnRecoveryCountDown(void)
 
 // Sets every recovering Djinni of a party member with HP at once, as twenty turns of recovery
 // would; those on standby stay so. Returns 0.
-Sint32 btDjinnRecoveryCountDownTwenty(void)
+Sint32 btDjinnRecoverAll(void)
 {
     Sint32 turn;
 

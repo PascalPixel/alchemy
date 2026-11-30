@@ -31,7 +31,7 @@ EFFECT_SPR AlhafraRoomsFirstGuestSprite BSS_DATA  ALIGNED(16);
 
 // Set, once the mast is cleared, when Felix comes into the rooms east of x 512 on the map; only
 // then are the sailors of the Crossbone Isle tale placed.
-#define FLAG_ENTERED_IN_THE_EAST  FLAG_SCENE_TEMP_00
+#define FLAG_ENTERED_IN_THE_EAST  FLAG_SCENE_TEMP(0x00)
 
 // The metatile behaviours the step and examine cues answer, by their behaviour in the map.
 enum

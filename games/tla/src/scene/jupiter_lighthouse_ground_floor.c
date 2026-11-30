@@ -21,7 +21,7 @@
 #include "field/metatile_target.h"
 
 // Set while Felix stands on the button by the gates, which holds them open.
-#define FLAG_GATES_BUTTON_HELD FLAG_SCENE_TEMP_00
+#define FLAG_GATES_BUTTON_HELD FLAG_SCENE_TEMP(0x00)
 
 // The stone pillar Felix pushes onto the button by the gates, after the two winged statues in
 // ActorPlacements.

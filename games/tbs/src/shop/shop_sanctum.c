@@ -382,7 +382,7 @@ void mnSanctumApplyService(Sint32 unitId, Sint32 serviceKind)
         {
             if (unit->inventory[inventorySlot] & INVENTORY_EQUIPPED)
             {
-                if (gmItemGetDirectStub(unit->inventory[inventorySlot])->flags & ITEM_CURSED)
+                if (gmItemGetDefinitionStub(unit->inventory[inventorySlot])->flags & ITEM_CURSED)
                 {
                     unit->inventory[inventorySlot] ^= INVENTORY_EQUIPPED;
                     gmUnitCalculateStub(unitId);
@@ -479,7 +479,7 @@ void mnSanctumUpdateBurstSparkle(FIELD_PARTICLE *effect)
     else if (state == SANCTUM_SPARKLE_LAST_FLIGHT)
     {
         if (fdParticleHasPendingTargetStub(effect) == 0)
-            fdEffectClearOwnedSlotStub(effect);
+            fdParticleFreeStub(effect);
     }
 }
 
@@ -562,7 +562,7 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
     {
         effect = &shop->effects[effectIndex];
         if (effect->active != 0)
-            fdEffectClearOwnedSlotStub(effect);
+            fdParticleFreeStub(effect);
     }
 
     syCloseEvent(mnSanctumUpdateBurst);

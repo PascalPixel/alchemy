@@ -47,7 +47,7 @@ typedef enum ACTOR_SCRIPT_COMMAND
     SCRIPT_COMMAND_HIDE_SPRITES     = 32,
     SCRIPT_COMMAND_SHOW_SPRITE      = 33,
     SCRIPT_COMMAND_CALL             = 34,
-    SCRIPT_COMMAND_KEY_COUNT        = 35,
+    SCRIPT_COMMAND_CHECK_KEYS       = 35,
     SCRIPT_COMMAND_COUNT            = 36
 } ACTOR_SCRIPT_COMMAND;
 
@@ -139,7 +139,7 @@ typedef enum ACTOR_SCRIPT_COMMAND
 // Call fn with the actor each tick until it returns zero.
 #define SC_CALL(fn)                   SCRIPT_COMMAND_CALL, (Sint32)(fn)
 // Check the configured keys.
-#define SC_KEY_COUNT                  SCRIPT_COMMAND_KEY_COUNT
+#define SC_CHECK_KEYS                 SCRIPT_COMMAND_CHECK_KEYS
 
 // Script state values for SC_SET, SC_ADD and SC_CMP: the actor's fields, by their place in
 // ActorScriptOperandHandlerTable.

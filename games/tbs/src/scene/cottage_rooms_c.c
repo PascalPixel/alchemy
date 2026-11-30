@@ -53,7 +53,7 @@ extern CUE            CottageRoomsCTriggers[];
 
 // The head chef has shouted his string of orders once, so from then on he sends the party to the
 // waitress.
-#define FLAG_BILIBIN_CHEF_CALLED_ORDERS FLAG_AREA_TEMP_00
+#define FLAG_BILIBIN_CHEF_CALLED_ORDERS FLAG_AREA_TEMP(0x00)
 
 // Bilibin's shops, as mnShopRun numbers the shops.
 enum

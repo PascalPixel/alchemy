@@ -292,7 +292,7 @@ extern Uint16         GraphicsExpandNibbleTable[];
 Sint32                syVRAMCacheAllocateBlocks(Uint32 id, Uint32 size);
 Sint32                syVRAMCacheFreeBlocks(Sint32 id);
 Sint32                syVRAMCacheAllocateEntry(Sint32 size);
-Sint32                syVRAMCacheReload(Sint32 id, Sint32 src);
+Sint32                syVRAMCacheReload(Sint32 id, const void *src);
 
 // Matrices and the projection.
 void                  syMatrixSetRotateY(ANGLE angle);

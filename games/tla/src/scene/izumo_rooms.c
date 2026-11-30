@@ -29,7 +29,7 @@
 // Set as Susa's house welcomes the heroes (and again as Lady Uzume takes the Dancing Idol), and
 // cleared on entering any other room: while it is set, the two women in red and the old men by the
 // drums stay off stage.
-#define FLAG_HEROES_JUST_RECOGNIZED           FLAG_AREA_TEMP_50
+#define FLAG_HEROES_JUST_RECOGNIZED           FLAG_AREA_TEMP(0x50)
 
 // The metatiles across the hall of Susa's house, on its east and west sides, where the heroes'
 // welcome starts.

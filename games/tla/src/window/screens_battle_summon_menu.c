@@ -77,7 +77,7 @@ Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standb
         Sint32 slot               = syVRAMCacheAllocateEntry(128);
 
         iconSlots[index]          = slot;
-        sprites[index].oam.f.tile = syVRAMCacheReload(slot, (const void *)-1);
+        sprites[index].oam.f.tile = syVRAMCacheReload(slot, VRAM_CACHE_CLEAR);
     }
 
     count = gmSummonListLearnedStub(learnedSummons);

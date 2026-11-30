@@ -103,8 +103,9 @@ typedef enum SPR_ID
     SPRITE_WOMAN_WITH_PURPLE_HAIR,
     SPRITE_FARAN,
     // Tret's face again: SPRITE_TRET's pictures, placement and animations, but counting only the
-    // first four of those animations (its row in sprites.tsv).
-    SPRITE_TRET_RAISED,
+    // first four of those animations, his gentle face (its row in sprites.tsv). PortraitSpriteMap
+    // gives it PORTRAIT_TRET, and SPRITE_TRET PORTRAIT_TRET_WRATHFUL.
+    SPRITE_TRET_GENTLE,
     // A Venus Djinni; DjinnElementSprites gives each element's Djinni sprite.
     SPRITE_VENUS_DJINNI = 90,
     SPRITE_MERCURY_DJINNI,
@@ -670,7 +671,7 @@ typedef enum SPLASH_ANIMATION
     SPLASH_ANIMATION_CHURN = 2  // Spray churning for about 120 ticks, then dying away to nothing
 } SPLASH_ANIMATION;
 
-// The face animations of SPRITE_TRET and SPRITE_TRET_RAISED (tret.tsv): his gentle face, then his
+// The face animations of SPRITE_TRET and SPRITE_TRET_GENTLE (tret.tsv): his gentle face, then his
 // wrathful one, with knotted brows and red eyes. Left and right are as the face is drawn on screen.
 typedef enum TRET_FACE_ANIMATION
 {

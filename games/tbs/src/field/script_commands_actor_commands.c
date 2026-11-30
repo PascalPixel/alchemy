@@ -396,13 +396,13 @@ void fdActorJump(Uint32 actorId, Sint32 speed, Sint32 ticks)
     }
 }
 
-// The most times a repeated motion repeats: ActorVariantScripts holds the motion that many times
+// The most times a repeated motion repeats: RepeatedSquashScript holds the motion that many times
 // over, REPEATED_MOTION_SCRIPT_BYTES (32 words) each.
 #define REPEATED_MOTION_MAX          3
 #define REPEATED_MOTION_SCRIPT_BYTES (32 * sizeof(Sint32))
 
 // Makes an actor squash and spring back count times (1 to REPEATED_MOTION_MAX), through
-// ActorVariantScripts.
+// RepeatedSquashScript.
 void fdActorStartRepeatedMotion(Uint32 actorId, Sint32 count)
 {
     ACTOR *actor;
@@ -416,7 +416,7 @@ void fdActorStartRepeatedMotion(Uint32 actorId, Sint32 count)
         }
         // Start count motions from the script's end.
         fdActorStartScriptStub(actor,
-                               ActorVariantScripts
+                               RepeatedSquashScript
                                    + (REPEATED_MOTION_MAX - count)
                                          * (REPEATED_MOTION_SCRIPT_BYTES / 4));
     }

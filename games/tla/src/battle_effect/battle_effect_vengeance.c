@@ -1694,7 +1694,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     // LEFTOVER(frame): blit[1], the pair's idle second blitter, which the ROM's
     // * tick reserves and never touches; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE       blit[2];
-    POINT2_D             grid;
+    VECTOR2              grid;
     Sint32               skip;
     Uint16              *table;
     Sint32               tick;

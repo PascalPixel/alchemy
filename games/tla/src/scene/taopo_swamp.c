@@ -180,49 +180,49 @@ typedef enum TAOPO_SWAMP_STAR_DUST_ACTOR_ID
 #define BRAMBLE_SEED_X                              264
 #define BRAMBLE_SEED_Z                              664
 // Set once Scoop has dug up the Star Dust.
-#define FLAG_TAOPO_SWAMP_STAR_DUST_DUG_UP           FLAG_AREA_TEMP_48
+#define FLAG_TAOPO_SWAMP_STAR_DUST_DUG_UP           FLAG_AREA_TEMP(0x48)
 // Set once the Mad Plant hiding in the Flower room's weeds has been beaten.
 #define FLAG_TAOPO_SWAMP_MAD_PLANT_BEATEN           0x9b6
 // Set once Growth has grown the swamp's sprout into a vine.
-#define FLAG_TAOPO_SWAMP_VINE_GROWN                 FLAG_SCENE_TEMP_20
+#define FLAG_TAOPO_SWAMP_VINE_GROWN                 FLAG_SCENE_TEMP(0x20)
 // The round spot in a vent's gust (ACTOR_ICE_PILLAR_PUDDLE, ACTOR_DRIP_PUDDLE): set while it holds
 // water, a puddle or an ice pillar.
-#define FLAG_TAOPO_SWAMP_SPOT_WET                   FLAG_SCENE_TEMP_20
+#define FLAG_TAOPO_SWAMP_SPOT_WET                   FLAG_SCENE_TEMP(0x20)
 // Set while Frost has turned the spot's water into an ice pillar.
-#define FLAG_TAOPO_SWAMP_SPOT_FROZEN                FLAG_SCENE_TEMP_21
+#define FLAG_TAOPO_SWAMP_SPOT_FROZEN                FLAG_SCENE_TEMP(0x21)
 // Set while the spot holds a puddle Frost can freeze.
-#define FLAG_TAOPO_SWAMP_SPOT_PUDDLE                FLAG_SCENE_TEMP_22
+#define FLAG_TAOPO_SWAMP_SPOT_PUDDLE                FLAG_SCENE_TEMP(0x22)
 // The drops the rope room's spot has caught, up to four: a byte of flags.
-#define FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT          FLAG_SCENE_TEMP_30
+#define FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT          FLAG_SCENE_TEMP(0x30)
 // Set once Scoop has dug up the tear stones' room's buried Tear Stone n (0 or 1), under treasure
 // actor n.
-#define FLAG_TAOPO_SWAMP_TREASURE_DUG_UP(n)         (FLAG_AREA_TEMP_00 + (n))
+#define FLAG_TAOPO_SWAMP_TREASURE_DUG_UP(n)         (FLAG_AREA_TEMP(0x00) + (n))
 // Set once Flower has been blown off its ledge into its own room.
-#define FLAG_TAOPO_SWAMP_FLOWER_OFF_LEDGE           FLAG_AREA_TEMP_10
+#define FLAG_TAOPO_SWAMP_FLOWER_OFF_LEDGE           FLAG_AREA_TEMP(0x10)
 // Set once Tremor has dried the lava stream north of the pillar into a passage, and cooled the pool
 // below.
-#define FLAG_TAOPO_SWAMP_PASSAGE_OPEN               FLAG_AREA_TEMP_30
+#define FLAG_TAOPO_SWAMP_PASSAGE_OPEN               FLAG_AREA_TEMP(0x30)
 // Set once Lash has tied the rope between the rope room's two posts.
-#define FLAG_TAOPO_SWAMP_ROPE_TIED                  FLAG_AREA_TEMP_08
+#define FLAG_TAOPO_SWAMP_ROPE_TIED                  FLAG_AREA_TEMP(0x08)
 // Each glowing rock's flags: _COOLED once Douse has cooled it, _UNMOVABLE while Move cannot push it
 // (until it is cooled, and once it has sunk), _SUNK once it has sunk into the lava as a stepping
 // stone.
-#define FLAG_TAOPO_SWAMP_TREMOR_LAVA_ROCK_COOLED    FLAG_AREA_TEMP_31
-#define FLAG_TAOPO_SWAMP_TREMOR_LAVA_ROCK_UNMOVABLE FLAG_AREA_TEMP_32
-#define FLAG_TAOPO_SWAMP_TREMOR_LAVA_ROCK_SUNK      FLAG_AREA_TEMP_33
-#define FLAG_TAOPO_SWAMP_PILLAR_ROCK_COOLED         FLAG_AREA_TEMP_34
-#define FLAG_TAOPO_SWAMP_PILLAR_ROCK_UNMOVABLE      FLAG_AREA_TEMP_35
-#define FLAG_TAOPO_SWAMP_PILLAR_ROCK_SUNK           FLAG_AREA_TEMP_36
-#define FLAG_TAOPO_SWAMP_CHEST_ROCK_COOLED          FLAG_AREA_TEMP_38
-#define FLAG_TAOPO_SWAMP_CHEST_ROCK_UNMOVABLE       FLAG_AREA_TEMP_39
-#define FLAG_TAOPO_SWAMP_CHEST_ROCK_SUNK            FLAG_AREA_TEMP_3A
-#define FLAG_TAOPO_SWAMP_EXIT_ROCK_COOLED           FLAG_AREA_TEMP_3B
-#define FLAG_TAOPO_SWAMP_EXIT_ROCK_UNMOVABLE        FLAG_AREA_TEMP_3C
-#define FLAG_TAOPO_SWAMP_EXIT_ROCK_SUNK             FLAG_AREA_TEMP_3D
-#define FLAG_TAOPO_SWAMP_DARK_ROCK_COOLED           FLAG_AREA_TEMP_40
-#define FLAG_TAOPO_SWAMP_DARK_ROCK_UNMOVABLE        FLAG_AREA_TEMP_41
-#define FLAG_TAOPO_SWAMP_LAST_ROCK_COOLED           FLAG_AREA_TEMP_42
-#define FLAG_TAOPO_SWAMP_LAST_ROCK_UNMOVABLE        FLAG_AREA_TEMP_43
+#define FLAG_TAOPO_SWAMP_TREMOR_LAVA_ROCK_COOLED    FLAG_AREA_TEMP(0x31)
+#define FLAG_TAOPO_SWAMP_TREMOR_LAVA_ROCK_UNMOVABLE FLAG_AREA_TEMP(0x32)
+#define FLAG_TAOPO_SWAMP_TREMOR_LAVA_ROCK_SUNK      FLAG_AREA_TEMP(0x33)
+#define FLAG_TAOPO_SWAMP_PILLAR_ROCK_COOLED         FLAG_AREA_TEMP(0x34)
+#define FLAG_TAOPO_SWAMP_PILLAR_ROCK_UNMOVABLE      FLAG_AREA_TEMP(0x35)
+#define FLAG_TAOPO_SWAMP_PILLAR_ROCK_SUNK           FLAG_AREA_TEMP(0x36)
+#define FLAG_TAOPO_SWAMP_CHEST_ROCK_COOLED          FLAG_AREA_TEMP(0x38)
+#define FLAG_TAOPO_SWAMP_CHEST_ROCK_UNMOVABLE       FLAG_AREA_TEMP(0x39)
+#define FLAG_TAOPO_SWAMP_CHEST_ROCK_SUNK            FLAG_AREA_TEMP(0x3a)
+#define FLAG_TAOPO_SWAMP_EXIT_ROCK_COOLED           FLAG_AREA_TEMP(0x3b)
+#define FLAG_TAOPO_SWAMP_EXIT_ROCK_UNMOVABLE        FLAG_AREA_TEMP(0x3c)
+#define FLAG_TAOPO_SWAMP_EXIT_ROCK_SUNK             FLAG_AREA_TEMP(0x3d)
+#define FLAG_TAOPO_SWAMP_DARK_ROCK_COOLED           FLAG_AREA_TEMP(0x40)
+#define FLAG_TAOPO_SWAMP_DARK_ROCK_UNMOVABLE        FLAG_AREA_TEMP(0x41)
+#define FLAG_TAOPO_SWAMP_LAST_ROCK_COOLED           FLAG_AREA_TEMP(0x42)
+#define FLAG_TAOPO_SWAMP_LAST_ROCK_UNMOVABLE        FLAG_AREA_TEMP(0x43)
 
 // Where Felix stands in the swamp outside (SCENE_STATE.footing).
 typedef enum MUD_FOOTING

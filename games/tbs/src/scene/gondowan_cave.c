@@ -373,9 +373,9 @@ static void scGondowanCaveLeaveToWorldMapEast(void)
     fdScriptStart();
     // XXX (no evidence): what story flags 0x9a3, 0x9a4 and 0x9a6 hold, among
     // FLAG_GONDOWAN_CAVE_STUMP_MOVED and FLAG_GONDOWAN_CAVE_PILLAR_DROPPED; only this block touches
-    // them, nothing in either game reads them, and nothing sets FLAG_SCENE_TEMP_04, so no play or
-    // render shows them.
-    if (gmFlagGet(FLAG_SCENE_TEMP_04) != 0)
+    // them, nothing in either game reads them, and nothing sets FLAG_SCENE_TEMP(0x04), so no play
+    // or render shows them.
+    if (gmFlagGet(FLAG_SCENE_TEMP(0x04)) != 0)
     {
         gmFlagClear(0x9a3);
         fdScriptClearFlag(FLAG_GONDOWAN_CAVE_PILLAR_DROPPED);
@@ -780,7 +780,7 @@ CUE GondowanCaveRiverCues[] = {
     { CUE_TABLE_END },
 };
 
-// Move on the tall pillar runs while FLAG_SCENE_TEMP_05 is clear, which is always, since nothing
+// Move on the tall pillar runs while FLAG_SCENE_TEMP(0x05) is clear, which is always, since nothing
 // sets it; once the pillar has dropped it stands at (0, 0), out of reach.
 CUE GondowanCaveCues[] = {
     { CUE_STEP, GONDOWAN_CAVE_TO_WORLD_MAP_EAST, CONDITION_ALWAYS,
@@ -795,7 +795,7 @@ CUE GondowanCaveCues[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_STUMP,
       FLAG_GONDOWAN_CAVE_STUMP_MOVED, SCRIPT_REF(scGondowanCaveMoveStump) },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR,
-      FLAG_SCENE_TEMP_05, SCRIPT_REF(scGondowanCaveMovePillar) },
+      FLAG_SCENE_TEMP(0x05), SCRIPT_REF(scGondowanCaveMovePillar) },
     { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_GONDOWAN_CAVE_CREVICE_EAST_EDGE,
       CONDITION_ALWAYS, SCRIPT_REF(scGondowanCaveJumpCrevice) },
     { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_GONDOWAN_CAVE_CREVICE_WEST_EDGE,

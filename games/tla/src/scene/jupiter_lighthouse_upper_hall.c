@@ -231,8 +231,8 @@ void scOrbUpdate(ACTOR *self)
 }
 
 // Every third tick, starts a particle circling the beam of light, up to 63 pixels over a point 28
-// below the beam's foot; with FLAG_SCENE_TEMP_01, which nothing in the hall sets, every tick and up
-// to 255 pixels.
+// below the beam's foot; with FLAG_SCENE_TEMP(0x01), which nothing in the hall sets, every tick and
+// up to 255 pixels.
 void scOrbSpawnRising(void)
 {
     ACTOR     *center;
@@ -240,10 +240,10 @@ void scOrbSpawnRising(void)
     FIELD_SPR *sprite;
     Sint32     angle;
 
-    if (fdScriptGetFlag(FLAG_SCENE_TEMP_01) == 0 && TickCount % 3 != 0)
+    if (fdScriptGetFlag(FLAG_SCENE_TEMP(0x01)) == 0 && TickCount % 3 != 0)
         return;
     center = fdActorGet(ACTOR_LOWER_BEAM);
-    if (fdScriptGetFlag(FLAG_SCENE_TEMP_01) != 0)
+    if (fdScriptGetFlag(FLAG_SCENE_TEMP(0x01)) != 0)
     {
         Uint32 random;
 

@@ -68,8 +68,8 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET), graphics);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     {
-        POINT2_D  focus;
-        POINT2_D  velocity;
+        VECTOR2   focus;
+        VECTOR2   velocity;
         Sint32    rise;
         Sint32    tick;
         Sint32    k;
@@ -909,7 +909,7 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // Half a pixel a step with the drift and a pixel down, in 20.8.
     state->scrollStepX    = direction << 7;
     state->scrollStepY    = 1 << 8;
-    sySetEvent(btEffectAdvanceBg2OnInterval, EVENT_PASS_VBLANK + 127);
+    sySetEvent(btEffectAdvanceBg2OnInterval, EVENT_PASS_VBLANK_FIRST);
     sySetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
 
     // Each column starts at its own random row, and the rows go faster and faster.

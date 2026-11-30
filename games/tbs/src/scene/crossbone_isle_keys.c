@@ -65,7 +65,7 @@ extern Sint32         CrossboneIsleKeysIconTimer;
 // Bane's room: the pillar on the raised platform in the south-west has been pushed off it and
 // stands lower down, until the party leaves the cave's area (an area flag, which other areas use
 // for their own).
-#define FLAG_CROSSBONE_ISLE_THIRD_PILLAR_LOWERED FLAG_AREA_TEMP_00
+#define FLAG_CROSSBONE_ISLE_THIRD_PILLAR_LOWERED FLAG_AREA_TEMP(0x00)
 
 // How far, in pixels, the first statue shoves Isaac back, the same in every edition.
 #define FIRST_STATUE_SHOVE_PIXELS                24
@@ -278,16 +278,16 @@ enum
 };
 
 // Bane's room: Frost has frozen the puddle into a pillar of ice.
-#define FLAG_CROSSBONE_ISLE_BANE_PUDDLE_FROZEN           FLAG_SCENE_TEMP_00
+#define FLAG_CROSSBONE_ISLE_BANE_PUDDLE_FROZEN           FLAG_SCENE_TEMP(0x00)
 // Bane's room: the chest on the second pillar has reached the top of the spiked channel, by the
 // ladders.
-#define FLAG_CROSSBONE_ISLE_BANE_CHEST_AT_LADDER         FLAG_SCENE_TEMP_06
+#define FLAG_CROSSBONE_ISLE_BANE_CHEST_AT_LADDER         FLAG_SCENE_TEMP(0x06)
 // Bane's room: Isaac last left a ladder by hopping east off it, rather than climbing up it. While
 // it is set, the chest's metatile at the top of the spiked channel, (45, 43), answers the Demon
 // Axe's examine cue.
-#define FLAG_CROSSBONE_ISLE_BANE_JUMPED_EAST_FROM_LADDER FLAG_SCENE_TEMP_07
+#define FLAG_CROSSBONE_ISLE_BANE_JUMPED_EAST_FROM_LADDER FLAG_SCENE_TEMP(0x07)
 // The statue room: a statue is after Isaac.
-#define FLAG_CROSSBONE_ISLE_STATUE_AFTER_LEADER          FLAG_SCENE_TEMP_20
+#define FLAG_CROSSBONE_ISLE_STATUE_AFTER_LEADER          FLAG_SCENE_TEMP(0x20)
 
 // Raises a script for the cue table to run on the next tick.
 static inline void scCrossboneIsleKeysRaiseScript(Sint16 *raisedCue, Sint32 event)
@@ -2051,15 +2051,15 @@ CUE CrossboneIsleBaneCues[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE, FLAG_CROSSBONE_ISLE_BANE_PUDDLE_FROZEN,
       SCRIPT_REF(scCrossboneIsleKeysFreezePuddle) },
     // The Move rows of the first, third, fourth and fifth pillars test scene flags nothing sets.
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR, FLAG_SCENE_TEMP_01,
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR, FLAG_SCENE_TEMP(0x01),
       SCRIPT_REF(scCrossboneIsleKeysMoveFirstPillar) },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_PILLAR,
       FLAG_CROSSBONE_ISLE_BANE_CHEST_AT_LADDER, SCRIPT_REF(scCrossboneIsleKeysMoveSecondPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_THIRD_PILLAR, FLAG_SCENE_TEMP_03,
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_THIRD_PILLAR, FLAG_SCENE_TEMP(0x03),
       SCRIPT_REF(scCrossboneIsleKeysMoveThirdPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FOURTH_PILLAR, FLAG_SCENE_TEMP_04,
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FOURTH_PILLAR, FLAG_SCENE_TEMP(0x04),
       SCRIPT_REF(scCrossboneIsleKeysMoveFourthPillar) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIFTH_PILLAR, FLAG_SCENE_TEMP_05,
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIFTH_PILLAR, FLAG_SCENE_TEMP(0x05),
       SCRIPT_REF(scCrossboneIsleKeysMoveFifthPillar) },
     { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_BANE_666_COINS, FLAG_CROSSBONE_ISLE_BANE_666_COINS,
       FIND_COINS(666) },

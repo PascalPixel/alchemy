@@ -138,9 +138,8 @@ void fdEffectUpdateAvoidCaster(ACTOR *caster)
 // Avoid (or the Sacred Feather) has worn off, and the game says so. "Avoid's effects wore off." (or
 // "Sacred Feather's ...").
 //
-// Clears MainRoutineStateWork.avoidDistance. Reached through fdPsynergyRunExtraHandler when the
-// Psynergy request the leader's walking raises as Avoid runs out (field_engine_walking.c) is
-// handled.
+// Clears MainRoutineStateWork.avoidDistance. Reached through fdPsynergyRunEnd when the Psynergy
+// request the leader's walking raises as Avoid runs out (field_engine_walking.c) is handled.
 void fdPsynergyShowAvoidWoreOff(void)
 {
     MainRoutineStateWork.avoidDistance = 0;

@@ -149,21 +149,21 @@ enum
 // Set once Moapa has asked the party's names after the battle; he remembers them from then on.
 #define FLAG_SHAMAN_VILLAGE_MOAPA_KNOWS_NAMES         0x9ed
 // Set once the fortune-teller has read the party's fortune, for this visit.
-#define FLAG_SHAMAN_VILLAGE_FORTUNE_TOLD              FLAG_AREA_TEMP_01
+#define FLAG_SHAMAN_VILLAGE_FORTUNE_TOLD              FLAG_AREA_TEMP(0x01)
 // Set once Lash has tied the rope across the river by Moapa's house.
-#define FLAG_SHAMAN_VILLAGE_ROPE_TIED                 FLAG_SCENE_TEMP_04
+#define FLAG_SHAMAN_VILLAGE_ROPE_TIED                 FLAG_SCENE_TEMP(0x04)
 // Set once Growth has grown the vine north-west of the inn.
-#define FLAG_SHAMAN_VILLAGE_VINE_GROWN                FLAG_SCENE_TEMP_05
+#define FLAG_SHAMAN_VILLAGE_VINE_GROWN                FLAG_SCENE_TEMP(0x05)
 // Set once the party has shown the Shaman's Rod (scShamanVillageShowShamansRod): Moapa's door stays
 // open.
-#define FLAG_SHAMAN_VILLAGE_MOAPAS_DOOR_OPEN          FLAG_SCENE_TEMP_02
+#define FLAG_SHAMAN_VILLAGE_MOAPAS_DOOR_OPEN          FLAG_SCENE_TEMP(0x02)
 // Set once the party has asked to hear Moapa's explanation again: he gives only its rules.
-#define FLAG_SHAMAN_VILLAGE_EXPLANATION_AGAIN         FLAG_SCENE_TEMP_00
+#define FLAG_SHAMAN_VILLAGE_EXPLANATION_AGAIN         FLAG_SCENE_TEMP(0x00)
 // Set once Moapa has accepted the party's challenge, until Felix steps back from the trial: walking
 // back to Moapa then has him offer to let the party give up.
-#define FLAG_SHAMAN_VILLAGE_CHALLENGE_ACCEPTED        FLAG_SCENE_TEMP_01
+#define FLAG_SHAMAN_VILLAGE_CHALLENGE_ACCEPTED        FLAG_SCENE_TEMP(0x01)
 // Set once the fortune-teller has called out to Felix, for this visit.
-#define FLAG_SHAMAN_VILLAGE_FORTUNE_TELLER_CALLED_OUT FLAG_SCENE_TEMP_03
+#define FLAG_SHAMAN_VILLAGE_FORTUNE_TELLER_CALLED_OUT FLAG_SCENE_TEMP(0x03)
 
 // The metatiles that run a script; the village's door metatiles hold instead the numbers of the
 // exits they lead by.
@@ -1925,7 +1925,7 @@ void scShamanVillageCheckTrialEntry(void)
             Sint32 item = items[slot];
             if (item == 0)
                 break;
-            if ((Uint8)(gmItemGetDirect(item)->type - ITEM_TYPE_WEAPON)
+            if ((Uint8)(gmItemGetDefinition(item)->type - ITEM_TYPE_WEAPON)
                 <= ITEM_TYPE_HELM - ITEM_TYPE_WEAPON)
                 remaining--;
             if (remaining == 0)

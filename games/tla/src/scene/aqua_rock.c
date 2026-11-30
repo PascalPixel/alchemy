@@ -70,19 +70,19 @@ extern ACTOR_PLACE  AquaRockSummitPlacements[];
 // While the party is on the island: the metatile of the pillar Move sets before the top's red moai,
 // kept as two bytes, and whether it stands before the west or the east one, which stops that moai's
 // stream.
-#define FLAG_PILLAR_COLUMN                       FLAG_AREA_TEMP_10
-#define FLAG_PILLAR_ROW                          FLAG_AREA_TEMP_18
-#define FLAG_PILLAR_BEFORE_WEST_MOAI             FLAG_AREA_TEMP_20
-#define FLAG_PILLAR_BEFORE_EAST_MOAI             FLAG_AREA_TEMP_21
+#define FLAG_PILLAR_COLUMN                       FLAG_AREA_TEMP(0x10)
+#define FLAG_PILLAR_ROW                          FLAG_AREA_TEMP(0x18)
+#define FLAG_PILLAR_BEFORE_WEST_MOAI             FLAG_AREA_TEMP(0x20)
+#define FLAG_PILLAR_BEFORE_EAST_MOAI             FLAG_AREA_TEMP(0x21)
 // This visit's flags. Each of the four red moai's streams, stopped (scAquaRockTimeStreams).
-#define FLAG_WEST_MOAI_STREAM_STOPPED            FLAG_SCENE_TEMP_00
-#define FLAG_EAST_MOAI_STREAM_STOPPED            FLAG_SCENE_TEMP_01
-#define FLAG_LOWER_WEST_MOAI_STREAM_STOPPED      FLAG_SCENE_TEMP_02
-#define FLAG_LOWER_EAST_MOAI_STREAM_STOPPED      FLAG_SCENE_TEMP_03
+#define FLAG_WEST_MOAI_STREAM_STOPPED            FLAG_SCENE_TEMP(0x00)
+#define FLAG_EAST_MOAI_STREAM_STOPPED            FLAG_SCENE_TEMP(0x01)
+#define FLAG_LOWER_WEST_MOAI_STREAM_STOPPED      FLAG_SCENE_TEMP(0x02)
+#define FLAG_LOWER_EAST_MOAI_STREAM_STOPPED      FLAG_SCENE_TEMP(0x03)
 // Frost on each of the summit's three puddles.
-#define FLAG_PUDDLE_A_FROZEN                     FLAG_SCENE_TEMP_21
-#define FLAG_PUDDLE_B_FROZEN                     FLAG_SCENE_TEMP_22
-#define FLAG_PUDDLE_C_FROZEN                     FLAG_SCENE_TEMP_23
+#define FLAG_PUDDLE_A_FROZEN                     FLAG_SCENE_TEMP(0x21)
+#define FLAG_PUDDLE_B_FROZEN                     FLAG_SCENE_TEMP(0x22)
+#define FLAG_PUDDLE_C_FROZEN                     FLAG_SCENE_TEMP(0x23)
 
 // The metatiles before the top's west and east red moai, where the pillar stops a stream; the
 // column of the hole in the ledge; and the column of the summit's stream, where a rock Moved drops

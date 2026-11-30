@@ -76,7 +76,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
         iconSlots[i]          = syVRAMCacheAllocateEntry(128);
-        sprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], (const void *)-1);
+        sprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
     }
     // The border's tees go into tiles 0, 1, 16 and 17 of the second text range, which nothing shows
     // here. In battle BG1 takes 8bpp tiles from character block 0 (BATTLE_BG1CNT), so these are its
@@ -118,7 +118,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
                     encodedAction = actions[firstEntry + i];
                     if (encodedAction == 0)
                         break;
-                    action = gmAbilityGetDirectStub(encodedAction);
+                    action = gmAbilityGetDefinitionStub(encodedAction);
                     mnWindowSetTilemapEntry(window, WINDOW_TILE_PP_LABEL, COST_COLUMN, i * 2, 0);
                     mnWindowSetTilemapEntry(
                         window, WINDOW_TILE_PP_LABEL_END, COST_COLUMN + 1, i * 2, 0);
@@ -221,7 +221,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
             if (count != 0)
             {
                 result = firstEntry + selectedRow;
-                if ((gmAbilityGetDirectStub(actions[result])->flags & ABILITY_USABLE_IN_BATTLE)
+                if ((gmAbilityGetDefinitionStub(actions[result])->flags & ABILITY_USABLE_IN_BATTLE)
                     == 0)
                 {
                     // Not usable in battle: the menu stays open.

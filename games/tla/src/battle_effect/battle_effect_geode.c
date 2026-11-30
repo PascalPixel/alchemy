@@ -98,7 +98,7 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
     REG_BLDCNT   = 0;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK + 15);
-    sySetEvent(btDisplayApplyBg2Affine, EVENT_PASS_VBLANK + 127);
+    sySetEvent(btDisplayApplyBg2Affine, EVENT_PASS_VBLANK_FIRST);
     projected         = state->sheet;
     vertices          = (MODEL_VERTEX *)(state->sheet + GEODE_CLOD_CORNERS);
     mesh              = state->sheet + GEODE_CLOD_MESH;

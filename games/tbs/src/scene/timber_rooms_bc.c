@@ -180,10 +180,10 @@ enum
 
 // The inn worker has apologized.
 //
-// It is the area temp flag FLAG_AREA_TEMP_00, which lasts until the party enters another area.
+// It is the area temp flag FLAG_AREA_TEMP(0x00), which lasts until the party enters another area.
 enum
 {
-    FLAG_LALIVERO_INN_WORKER_APOLOGIZED = FLAG_AREA_TEMP_00
+    FLAG_LALIVERO_INN_WORKER_APOLOGIZED = FLAG_AREA_TEMP(0x00)
 };
 
 // In the inn (TimberRoomsC), the inn worker sighs between chores.

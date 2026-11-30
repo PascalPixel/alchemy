@@ -90,12 +90,12 @@ void               mnWindowSpritePulse(struct WINDOW_SPR *object);
 // The file menu's choices, as mnFileListSelectAction returns them (MenuSaveSlotActionByPosition).
 typedef enum FILE_ACTION
 {
-    SAVE_ACTION_NEW_GAME = 0,
-    SAVE_ACTION_CONTINUE = 1,
-    SAVE_ACTION_COPY     = 2,
-    SAVE_ACTION_ERASE    = 3,
-    SAVE_ACTION_BATTLE   = 4,
-    SAVE_ACTION_UPDATE   = 5
+    FILE_ACTION_NEW_GAME = 0,
+    FILE_ACTION_CONTINUE = 1,
+    FILE_ACTION_COPY     = 2,
+    FILE_ACTION_ERASE    = 3,
+    FILE_ACTION_BATTLE   = 4,
+    FILE_ACTION_UPDATE   = 5
 } FILE_ACTION;
 
 // The bytes of the menu state, heap block HEAP_SLOT_MENU: SHOP_STATE's size, the largest of the

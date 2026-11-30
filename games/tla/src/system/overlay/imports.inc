@@ -181,7 +181,7 @@
 	stub mnGlyphAddBlankSprite
 	stub gmDjinnGetRecoveryTable
 	stub gmUnitCalculate
-	stub gmItemGetDirect
+	stub gmItemGetDefinition
 	stub gmInventoryGetQuantity
 	stub gmPartyInventoryFindMember
 	stub gmInventoryAddItem
@@ -481,7 +481,7 @@
 	stub mnCursorAdvance
 	stub mnInnCheckIn
 	stub mnForgeRun
-	stub btDjinnRecoveryCountDownTwenty
+	stub btDjinnRecoverAll
 	stub btDebugParamSetLoad
 	stub mnCursorSet
 	stub mnSoundWaitForJingle

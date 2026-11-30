@@ -275,17 +275,17 @@ typedef enum STORM_NIGHT_ANIMATION
 typedef enum STORM_NIGHT_AREA_FLAG
 {
     // The strongman at the river tried to go for help and could not.
-    FLAG_VALE_STORM_STRONGMAN_TRIED_TO_GO  = FLAG_AREA_TEMP_05,
+    FLAG_VALE_STORM_STRONGMAN_TRIED_TO_GO  = FLAG_AREA_TEMP(0x05),
     // Garet has said once that they cannot get around a fallen rock.
-    FLAG_VALE_STORM_GARET_SAW_BLOCKED_PATH = FLAG_AREA_TEMP_0C,
+    FLAG_VALE_STORM_GARET_SAW_BLOCKED_PATH = FLAG_AREA_TEMP(0x0c),
     // Kyle has greeted Isaac at the river.
-    FLAG_VALE_STORM_KYLE_GREETED_ISAAC     = FLAG_AREA_TEMP_0D,
+    FLAG_VALE_STORM_KYLE_GREETED_ISAAC     = FLAG_AREA_TEMP(0x0d),
     // The party has passed each rock's spot since coming to Vale, so its script does not play
     // again.
-    FLAG_VALE_STORM_FIRST_ROCK_PASSED      = FLAG_AREA_TEMP_10,
-    FLAG_VALE_STORM_SECOND_ROCK_PASSED     = FLAG_AREA_TEMP_11,
-    FLAG_VALE_STORM_THIRD_ROCK_PASSED      = FLAG_AREA_TEMP_12,
-    FLAG_VALE_STORM_FOURTH_ROCK_PASSED     = FLAG_AREA_TEMP_13
+    FLAG_VALE_STORM_FIRST_ROCK_PASSED      = FLAG_AREA_TEMP(0x10),
+    FLAG_VALE_STORM_SECOND_ROCK_PASSED     = FLAG_AREA_TEMP(0x11),
+    FLAG_VALE_STORM_THIRD_ROCK_PASSED      = FLAG_AREA_TEMP(0x12),
+    FLAG_VALE_STORM_FOURTH_ROCK_PASSED     = FLAG_AREA_TEMP(0x13)
 } STORM_NIGHT_AREA_FLAG;
 
 // Scene flags, cleared on every ordinary arrival:
@@ -334,9 +334,9 @@ static Sint32 scValePrologueLookAround(ACTOR *actor)
 #include "shared/squash_and_stretch.c"
 
 // The door of Isaac's house, from which Dora and Isaac came out into the storm, stands open.
-#define FLAG_VALE_ISAACS_DOOR_OPEN       FLAG_SCENE_TEMP_05
+#define FLAG_VALE_ISAACS_DOOR_OPEN       FLAG_SCENE_TEMP(0x05)
 // The stout man has run out of his door and shoved Isaac, leaving the door open.
-#define FLAG_VALE_SHOVING_MANS_DOOR_OPEN FLAG_SCENE_TEMP_06
+#define FLAG_VALE_SHOVING_MANS_DOOR_OPEN FLAG_SCENE_TEMP(0x06)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -3549,44 +3549,44 @@ CUE ValePrologueCues[] = {
 
 // The Sanctum's door (scValePrologueUnusedOpenSanctumDoor).
 Uint16 ValePrologueSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door of Isaac's house, and of Garet's and the house by the river.
 Uint16 ValePrologueIsaacsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door of the house of Jenna's grandparents, and two more of the kind.
 Uint16 ValePrologueGrandparentsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(6, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(6, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST goes through.
 Uint16 ValePrologueWestHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(6, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(6, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // Shuts a door of ValePrologueIsaacsDoorOpens's kind, with the shut picture of Isaac's door, after
 // Dora and Jenna come out of the house by the river.
 Uint16 ValePrologueIsaacsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(50, 44, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(50, 44, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // Shuts a door of ValePrologueGrandparentsDoorOpens's kind behind Dora and Jenna as they go into
 // the house by the river.
 Uint16 ValePrologueGrandparentsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(44, 108, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(44, 108, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };

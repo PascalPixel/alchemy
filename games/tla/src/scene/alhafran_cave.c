@@ -50,13 +50,13 @@ void          fdActorTakeLeaderLayer(void);
 
 // Set while the ground under the cave's bridges stands at their height, so that the leader walks
 // over them rather than under.
-#define FLAG_BRIDGE_METATILES_RAISED     FLAG_SCENE_TEMP_04
+#define FLAG_BRIDGE_METATILES_RAISED     FLAG_SCENE_TEMP(0x04)
 // Set once Lash has tied the jail's rope.
-#define FLAG_JAIL_ROPE_TIED              FLAG_SCENE_TEMP_00
+#define FLAG_JAIL_ROPE_TIED              FLAG_SCENE_TEMP(0x00)
 // Set once Pound has sunk the jail's stake.
-#define FLAG_JAIL_STAKE_POUNDED          FLAG_SCENE_TEMP_01
+#define FLAG_JAIL_STAKE_POUNDED          FLAG_SCENE_TEMP(0x01)
 // Set once Frost has frozen the cave's puddle.
-#define FLAG_ALHAFRAN_CAVE_PUDDLE_FROZEN FLAG_SCENE_TEMP_03
+#define FLAG_ALHAFRAN_CAVE_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x03)
 
 // The top of the jail's crate, drawn each tick where the crate stands
 // (scAlhafranCaveDrawCrateSprite).

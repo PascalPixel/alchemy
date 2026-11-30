@@ -98,7 +98,7 @@ enum
 // Set once the mayor has told Isaac the thieves escaped from jail.
 enum
 {
-    FLAG_VAULT_REVISIT_ISAAC_WELCOMED_BACK = FLAG_AREA_TEMP_00
+    FLAG_VAULT_REVISIT_ISAAC_WELCOMED_BACK = FLAG_AREA_TEMP(0x00)
 };
 
 #include "shared/vault_leader_beside_bone_flag.c"

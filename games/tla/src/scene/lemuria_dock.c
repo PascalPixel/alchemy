@@ -23,14 +23,14 @@ enum
     METATILE_BEHAVIOR_GANGPLANK = 21
 };
 
-extern Uint8                       MsgAreWeSetting[];
-extern Sint32                      LemuriaDockExits[];
-extern Sint32                      LemuriaDockExitsToOtherWayIn[];
-extern MAP_GRID_METATILE_ANIMATION LemuriaDockCabinDoor;
-extern Uint16                      LemuriaDockCabinDoorOpening[];
+extern Uint8          MsgAreWeSetting[];
+extern Sint32         LemuriaDockExits[];
+extern Sint32         LemuriaDockExitsToOtherWayIn[];
+extern MAP_EDIT       LemuriaDockCabinDoor;
+extern Uint16         LemuriaDockCabinDoorOpening[];
 
-void scLemuriaDockEnterDoor(const MAP_GRID_METATILE_ANIMATION *door, Sint32 exit, Sint32 mode);
-void scLemuriaDockCyclePalette(void);
+void                  scLemuriaDockEnterDoor(const MAP_EDIT *door, Sint32 exit, Sint32 mode);
+void                  scLemuriaDockCyclePalette(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -150,7 +150,7 @@ void scLemuriaDockAskSettingOff(void)
 
 // The door opens and the leader walks in through it, lined up with it first (`mode` 0) or straight
 // ahead (`mode` 1), leaving by `exit`.
-void scLemuriaDockEnterDoor(const MAP_GRID_METATILE_ANIMATION *door, Sint32 exit, Sint32 mode)
+void scLemuriaDockEnterDoor(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
 {
     Sint32 id;
 
@@ -282,15 +282,15 @@ ACTOR_PLACE ActorPlacements[] = {
 
 // The cabin door's opening, one tick of metatiles copied over the shut door.
 Uint16 LemuriaDockCabinDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(51, 38, 1, 1, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(51, 38, 1, 1, 6),
+    MAP_EDIT_STEPS_END,
 };
 // clang-format on
 
 // The cabin door's opening, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaDockCabinDoor = {LemuriaDockCabinDoorOpening, 70, 22};
+MAP_EDIT LemuriaDockCabinDoor = {LemuriaDockCabinDoorOpening, 70, 22};
 
-CUE                         SceneCues[]          = {
+CUE      SceneCues[]          = {
     {CUE_EXIT,
      LEMURIA_DOCK_TO_ANCIENT_LEMURIA_EAST_A, CONDITION_ALWAYS,
      LEMURIA_DOCK_TO_ANCIENT_LEMURIA_EAST_A},

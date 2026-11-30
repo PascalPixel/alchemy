@@ -116,9 +116,10 @@ extern char ResourceIdTretTreeRoomsBackdrop;
 // since it comes last.
 extern char ResourceIdGomaCaveBackdrop;
 #define RESOURCE_GOMA_CAVE_BACKDROP ((Sint32)&ResourceIdGomaCaveBackdrop)
-// The vault rooms and Lalivero's scenes, Faran's house included.
-extern char ResourceIdRoomsBackdrop;
-#define RESOURCE_ROOMS_BACKDROP ((Sint32)&ResourceIdRoomsBackdrop)
+// A wooden storeroom of crates, a barrel and a red chest: the vault rooms and Lalivero's scenes,
+// Faran's house included.
+extern char ResourceIdStoreroomBackdrop;
+#define RESOURCE_STOREROOM_BACKDROP ((Sint32)&ResourceIdStoreroomBackdrop)
 // Altin Peak's scenes but the Hydros statue.
 extern char ResourceIdAltinPeakBackdrop;
 #define RESOURCE_ALTIN_PEAK_BACKDROP ((Sint32)&ResourceIdAltinPeakBackdrop)

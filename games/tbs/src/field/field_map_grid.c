@@ -703,7 +703,7 @@ void fdMapGridCopyMetatileTilesRect(
 }
 
 // One step of a map edit: the rectangle of metatiles to copy from, in metatiles, and the ticks to
-// wait after the copy. A source x of MAPGRID_ANIMATION_STEPS_END ends the edit.
+// wait after the copy. A source x of MAP_EDIT_STEPS_END ends the edit.
 typedef struct MAP_EDIT_STEP
 {
     Uint16 src;
@@ -712,14 +712,14 @@ typedef struct MAP_EDIT_STEP
 
 STATIC_ASSERT(sizeof(MAP_EDIT_STEP) == 10);
 
-// Plays a map edit (MAP_EDIT_STEP entries, ended by a source of MAPGRID_ANIMATION_STEPS_END):
+// Plays a map edit (MAP_EDIT_STEP entries, ended by a source of MAP_EDIT_STEPS_END):
 // copies what each entry's rectangle of metatiles shows to (destX, destY) and waits its delay in
 // ticks.
 void fdMapGridPlayMapEdit(Uint16 *steps, Sint32 destX, Uint32 destY)
 {
     // Each entry is read in turn: its source, then its signed y, width, height and delay
     // (MAP_EDIT_STEP).
-    while (*steps != MAPGRID_ANIMATION_STEPS_END)
+    while (*steps != MAP_EDIT_STEPS_END)
     {
         Uint16 src    = *steps++;
         Sint32 srcY   = (Sint16)*steps++;

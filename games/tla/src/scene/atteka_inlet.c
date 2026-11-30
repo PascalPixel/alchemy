@@ -22,11 +22,11 @@
 #include "text/msg_ids.h"
 
 // The inlet's own story, which no other scene reads.
-#define FLAG_SHIPWRIGHTS_STOPPED_PARTY 0x9b0              // "We worked really hard on that ship"
-#define FLAG_HAMMA_SHOWED_THE_WINGS    0x9b1              // Hamma showed the ship's wings
-#define FLAG_HAMMETS_GIFT_DELIVERED    0x9ad              // Master Hammet's messenger came
-#define FLAG_GEODE_UNCOVERED           FLAG_AREA_TEMP_00  // Cyclone uncovered Geode
-#define FLAG_TOLD_KRADEN_NOT_YET       FLAG_SCENE_TEMP_01 // "Please don't rush on my account."
+#define FLAG_SHIPWRIGHTS_STOPPED_PARTY 0x9b0                 // "We worked really hard on that ship"
+#define FLAG_HAMMA_SHOWED_THE_WINGS    0x9b1                 // Hamma showed the ship's wings
+#define FLAG_HAMMETS_GIFT_DELIVERED    0x9ad                 // Master Hammet's messenger came
+#define FLAG_GEODE_UNCOVERED           FLAG_AREA_TEMP(0x00)  // Cyclone uncovered Geode
+#define FLAG_TOLD_KRADEN_NOT_YET       FLAG_SCENE_TEMP(0x01) // "Please don't rush on my account."
 
 // The map metatiles the inlet's step and Cyclone cues answer.
 typedef enum ATTEKA_INLET_METATILE_BEHAVIOR

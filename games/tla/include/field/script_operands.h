@@ -127,9 +127,9 @@ void fdActorScriptSetOrCompareMotionFlags(SCRIPT_OPERANDS *operands,
 void fdActorScriptSetOrCompareArrivalAxis(SCRIPT_OPERANDS *operands,
                                           Sint32           operation,
                                           Sint32           value);
-void fdActorScriptSetOrCompareComparisonResult(SCRIPT_OPERANDS *operands,
-                                               Sint32           operation,
-                                               Sint32           value);
+void fdActorScriptSetOrCompareConditionResult(SCRIPT_OPERANDS *operands,
+                                              Sint32           operation,
+                                              Sint32           value);
 void fdActorScriptSetOrCompareSnapToTarget(SCRIPT_OPERANDS *operands,
                                            Sint32           operation,
                                            Sint32           value);
@@ -152,9 +152,7 @@ void fdActorScriptSetOrCompareWatchedActor(SCRIPT_OPERANDS *operands,
 void fdActorScriptSetOrCompareUpdateAddress(SCRIPT_OPERANDS *operands,
                                             Sint32           operation,
                                             Sint32           value);
-void fdActorScriptSetOrCompareSceneCounter(SCRIPT_OPERANDS *operands,
-                                           Sint32           operation,
-                                           Sint32           value);
+void fdActorScriptSetOrCompareSceneCount(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value);
 void fdActorScriptSetOrCompareSceneByte(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value);
 
 Sint32 fdActorScriptGoto(struct ACTOR *interpreter);

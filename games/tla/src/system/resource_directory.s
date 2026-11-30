@@ -92,7 +92,7 @@ ResourceDirectoryTable:
 	resource ImilFuchinFallsBackdrop, BattleImilFuchinFallsBackdrop
 	resource KolimaForestBackdrop, BattleKolimaForestBackdrop
 	resource TretTreeRoomsBackdrop, BattleTretTreeRoomsBackdrop
-	resource RoomsBackdrop, BattleRoomsBackdrop
+	resource StoreroomBackdrop, BattleStoreroomBackdrop
 	resource AltinPeakBackdrop, BattleAltinPeakBackdrop
 	resource TolbiShipDeckBackdrop, BattleTolbiShipDeckBackdrop
 	resource MercuryLighthouseBackdrop, BattleMercuryLighthouseBackdrop

@@ -30,8 +30,9 @@ struct SPR_SCALE;
 // Battlefield (x, y) pixel pairs by place: 0 to 3 the party's column at x 80, 32 pixels apart, and
 // 5 to 10 a column at x -80, 20 apart (battle_tables.c).
 extern const Sint8                    BattlePlacementSpots[];
-// Each weapon's kind: bits 15..9 the kind, which indexes the BattleUnitWeaponAnimations tables,
-// and 8..0 the item id; ended by 0xffff (btUnitGetWeaponKind).
+// Each weapon's kind: bits 15..9 the kind, which indexes each member's weapon animation table
+// (BattleUnitWeaponAnimationsIsaac and the rest), and 8..0 the item id; ended by 0xffff
+// (btUnitGetWeaponKind).
 extern const Uint16                   BattleUnitWeaponKinds[];
 // The weights an enemy picks among its eight actions by, one table for each weighted action
 // strategy (ENEMY_ACTION_STRATEGY, battle_internal.h): even, falling by 6, or falling steeply from

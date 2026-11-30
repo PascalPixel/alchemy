@@ -866,9 +866,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             // The curse seal falls turning onto the ground and fades; the swirl turns under it.
             if (frame >= CHARON_CURSE_TICK && frame < CHARON_RINGS_TICK)
             {
-                void         *texture = syHeapAllocateEWRAM(32);
-                RENDER_MODEL *model   = btRenderAllocateModelList(1);
-                Sint32        tick    = frame - CHARON_CURSE_TICK;
+                void         *vertices = syHeapAllocateEWRAM(32);
+                RENDER_MODEL *model    = btRenderAllocateModelList(1);
+                Sint32        tick     = frame - CHARON_CURSE_TICK;
                 Sint32        shade;
                 Sint32        scale;
 
@@ -894,7 +894,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 model->kind           = MODEL_SHADED_ADDITIVE;
                 model->texture        = &sealTexture;
                 model->mesh           = BattleEffectLargeSquareMesh;
-                model->vertices       = texture;
+                model->vertices       = vertices;
                 if (frame <= 282)
                 {
                     syInitMatrix();
@@ -903,7 +903,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     syRotX(TRIG_TURN * 7 / 8);
                     syRotZ(DEGtoANG(90) - tick * (TRIG_TURN / 256));
                     syRotY(-tick * (TRIG_TURN / 64));
-                    btRenderTransformVertices(BattleEffectGroundSquareCorners, texture, 4);
+                    btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
                 if (frame > CHARON_CURSE_SWIRL_TICK - 1)
@@ -926,17 +926,17 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     model->texture        = &sealTexture;
                     model->mesh           = BattleEffectSquareMesh;
                     model->kind           = MODEL_SHADED_ADDITIVE;
-                    model->vertices       = texture;
+                    model->vertices       = vertices;
                     syInitMatrix();
                     syTranslate(-toFIXED(8), -toFIXED(8), 0);
                     syScale(scale, scale, scale);
                     syRotX(TRIG_TURN * 3 / 4);
                     syRotY(-tick * (TRIG_TURN / 64));
-                    btRenderTransformVertices(BattleEffectGroundSquareCorners, texture, 4);
+                    btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
                 syHeapRelease(model);
-                syHeapRelease(texture);
+                syHeapRelease(vertices);
             }
             // The red orb is revealed in its sprite, two pixel pairs of every tile a tick, as its
             // colours rise from black, and it shrinks away to nothing.
@@ -1068,10 +1068,10 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 if (frame > CHARON_RINGS_TICK - 1)
                 {
                     Sint32        k;
-                    Sint32        x;
-                    Sint32        stripShade;
+                    Sint32        ringTick;
+                    Sint32        ringShade;
                     Sint32        size;
-                    void         *texture     = syHeapAllocateEWRAM(32);
+                    void         *vertices    = syHeapAllocateEWRAM(32);
                     RENDER_MODEL *model       = btRenderAllocateModelList(1);
 
                     fireRingTexture.logWidth  = 7;
@@ -1080,23 +1080,23 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     model->kind               = MODEL_SHADED_ADDITIVE;
                     model->texture            = &fireRingTexture;
                     model->mesh               = BattleEffectLargeSquareMesh;
-                    model->vertices           = texture;
+                    model->vertices           = vertices;
                     for (k = 0; k != 3; k++)
                     {
-                        x = frame - CHARON_RINGS_TICK - k * 8;
-                        if (x >= 0)
+                        ringTick = frame - CHARON_RINGS_TICK - k * 8;
+                        if (ringTick >= 0)
                         {
-                            stripShade = x * 4 - 16;
-                            size       = 140000 - x * 6192;
+                            ringShade = ringTick * 4 - 16;
+                            size      = 140000 - ringTick * 6192;
                             if (size < 0)
                             {
                                 size = 0;
                             }
-                            if (stripShade > 0)
+                            if (ringShade > 0)
                             {
-                                stripShade = 0;
+                                ringShade = 0;
                             }
-                            model->shade = stripShade;
+                            model->shade = ringShade;
                             syInitMatrix();
                             syTranslate(-toFIXED(8), -toFIXED(8), 0);
                             syScale(size / 2, size, size / 2);
@@ -1113,12 +1113,12 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                                 syRotZ(TRIG_TURN * 7 / 8);
                             }
                             syRotX(TRIG_TURN / 32);
-                            btRenderTransformVertices(BattleEffectGroundSquareCorners, texture, 4);
+                            btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                             btRenderDrawModelList(model);
                         }
                     }
                     syHeapRelease(model);
-                    syHeapRelease(texture);
+                    syHeapRelease(vertices);
                 }
             }
             // The orb turns magenta and swells from nothing, shaking from the disc's tick on.
@@ -1409,8 +1409,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             Sint32        base;
             Sint32        quarter;
             Sint32        twice;
-            void         *texture = syHeapAllocateEWRAM(32);
-            RENDER_MODEL *model   = btRenderAllocateModelList(1);
+            void         *vertices = syHeapAllocateEWRAM(32);
+            RENDER_MODEL *model    = btRenderAllocateModelList(1);
 
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
             twice       = frame * 2;
@@ -1437,7 +1437,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             model->kind            = MODEL_SHADED_ADDITIVE;
             model->texture         = &swirlTexture;
             model->mesh            = BattleEffectSquareMesh;
-            model->vertices        = texture;
+            model->vertices        = vertices;
             if (shade > CHARON_SWIRL_SHADE_MIN)
             {
                 model->shade = shade;
@@ -1453,7 +1453,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 {
                     syRotY(-frame * (TRIG_TURN / 64));
                 }
-                btRenderTransformVertices(BattleEffectGroundSquareCorners, texture, 4);
+                btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
             if (frame > CHARON_SWIRL_FADE_TICK - 1)
@@ -1468,7 +1468,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 syMatrixScaleUniform(-CHARON_INNER_SWIRL_SCALE);
                 syRotX(DEGtoANG(45));
                 syRotY(-frame * (TRIG_TURN / 128));
-                btRenderTransformVertices(BattleEffectGroundSquareCorners, texture, 4);
+                btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
             if (frame >= CHARON_SEAL_TICK)
@@ -1486,7 +1486,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 syMatrixScaleUniform(CHARON_CHARM_RING_SCALE);
                 syRotX(DEGtoANG(45));
                 syRotY(frame * (TRIG_TURN / 64));
-                btRenderTransformVertices(BattleEffectGroundSquareCorners, texture, 4);
+                btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
                 // FAKEMATCH(dead): twice raised to tick though nothing reads
                 // * it again.
@@ -1503,12 +1503,12 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     syMatrixScaleUniform(-CHARON_INNER_RING_SCALE);
                     syRotX(DEGtoANG(45));
                     syRotY(-frame * (TRIG_TURN / 64));
-                    btRenderTransformVertices(BattleEffectGroundSquareCorners, texture, 4);
+                    btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
             }
             syHeapRelease(model);
-            syHeapRelease(texture);
+            syHeapRelease(vertices);
             // DEAD: each test reads the count twice and drops the first read; the ROM keeps both
             // loads.
             while (state->framesSinceTransfer, state->framesSinceTransfer <= 1)
@@ -2040,7 +2040,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
             }
             {
-                void         *texture     = syHeapAllocateEWRAM(32);
+                void         *vertices    = syHeapAllocateEWRAM(32);
                 RENDER_MODEL *model       = btRenderAllocateModelList(1);
 
                 glowRingTexture.logWidth  = 6;
@@ -2049,7 +2049,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 model->kind               = MODEL_SHADED;
                 model->mesh               = BattleEffectSquareMesh;
                 model->texture            = &glowRingTexture;
-                model->vertices           = texture;
+                model->vertices           = vertices;
                 for (i = 0; i != args->targetCount; i++)
                 {
                     PARTICLE *curse = &CURSES[i];
@@ -2067,13 +2067,13 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                         syTranslate(INTtoFIXED(curse->x / 2 - 56), INTtoFIXED(curse->y - 56), 0);
                         syScale(size / 3, size, size);
                         syRotX(TRIG_TURN * 3 / 4);
-                        btRenderTransformVertices(BattleEffectGroundSquareCorners, texture, 4);
+                        btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                     // A release only sets its pool back to the block, so the next target still
                     // draws from the same model.
                     syHeapRelease(model);
-                    syHeapRelease(texture);
+                    syHeapRelease(vertices);
                 }
             }
         }

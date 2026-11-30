@@ -1843,28 +1843,29 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             }
             if (frame >= 0)
             {
-                Sint32 x = 0;
+                Sint32 edgeX = 0;
 
-                // Flash bursts fly off the band's edge, drawn back 8 pixels a tick as it whitens.
+                // Two flash bursts a tick are thrown from the canvas's right, from 8 pixels further
+                // left each tick as the screen whitens.
                 if (frame >= CATASTROPHE_SWEEP_WHITEN_TICK)
                 {
-                    x -= (frame - CATASTROPHE_SWEEP_WHITEN_TICK) * 8;
+                    edgeX -= (frame - CATASTROPHE_SWEEP_WHITEN_TICK) * 8;
                 }
                 for (i = 0; i != 2; i++)
                 {
-                    Sint32    sum  = x + 116;
-                    PARTICLE *base = &bursts[(frame & 31) * 2];
-                    PARTICLE *q    = &base[i];
+                    Sint32    startX = edgeX + 116;
+                    PARTICLE *base   = &bursts[(frame & 31) * 2];
+                    PARTICLE *thrown = &base[i];
                     Sint32    angle;
                     Sint32    speed;
 
-                    q->x         = toFIXED(sum);
-                    q->y         = INTtoFIXED(syRandom() % 112 + 4);
-                    angle        = (syRandom() & 0x7fff) + DEGtoANG(180);
-                    speed        = (syRandom() & 127) + 128;
-                    q->velocityX = sySin(angle) * speed >> 6;
-                    q->velocityY = syCos(angle) * speed >> 6;
-                    q->variant   = 0;
+                    thrown->x         = toFIXED(startX);
+                    thrown->y         = INTtoFIXED(syRandom() % 112 + 4);
+                    angle             = (syRandom() & 0x7fff) + DEGtoANG(180);
+                    speed             = (syRandom() & 127) + 128;
+                    thrown->velocityX = sySin(angle) * speed >> 6;
+                    thrown->velocityY = syCos(angle) * speed >> 6;
+                    thrown->variant   = 0;
                 }
                 burst = CATASTROPHE_PARTICLES;
                 for (i = 0; i != CATASTROPHE_BURSTS; i++, burst++)
@@ -1963,17 +1964,19 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 sweepTexture.pixels    = state->sheet + CATASTROPHE_SWEEP_PICTURES;
                 syTranslate(-toFIXED(2), (sySin(frame * (TRIG_TURN / 64)) << 2) - toFIXED(6), 0);
                 syRotZ(-TRIG_TURN / 32);
+                // The claw slash leans with the band's wave, by the change in its height to the
+                // next tick.
                 {
-                    FIXED  s0 = sySin(wavePhase);
-                    Sint32 y0 = (s0 << 5) + syCos(swayPhase) * 24;
-                    FIXED  s1;
-                    FIXED  y1;
+                    FIXED  waveNow = sySin(wavePhase);
+                    Sint32 bandY   = (waveNow << 5) + syCos(swayPhase) * 24;
+                    FIXED  waveNext;
+                    FIXED  nextBandY;
 
                     wavePhase += CATASTROPHE_SWEEP_WAVE;
-                    s1         = sySin(wavePhase);
+                    waveNext   = sySin(wavePhase);
                     swayPhase += DEGtoANG(45);
-                    y1         = (s1 << 5) + syCos(swayPhase) * 24;
-                    syRotZ((y0 - y1) / 512 - TRIG_TURN / 64);
+                    nextBandY  = (waveNext << 5) + syCos(swayPhase) * 24;
+                    syRotZ((bandY - nextBandY) / 512 - TRIG_TURN / 64);
                 }
                 syScale(CATASTROPHE_SLASH_SCALE_X, CATASTROPHE_SLASH_SCALE_Y, toFIXED(1));
                 btRenderTransformVertices(BattleEffectSquareCorners, quads, 4);

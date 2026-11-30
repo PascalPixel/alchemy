@@ -509,8 +509,8 @@ void   mnWindowEraseBorderRect(Sint32 x, Sint32 y, Uint32 width, Uint32 height);
 // LIST_PAGE_ARROW_VRAM; the field menus (by stub call) and the password pages of the title's Send
 // call it for PAGE_ARROW_VRAM.
 void   mnPageArrowsDraw(Sint32 offset);
-// Unused: writes ticks as "HHH:MM:SS:CC", hours to hundredths, into out and returns out. Its stub
-// mnStringFormatStopwatchStub is exported, but no overlay imports it and nothing calls it.
+// Unused: writes ticks as "HHH:MM:SS:CC", hours to hundredths, into out and returns out. The window
+// stub table (StubsWindow) exports it, but no overlay imports it and nothing calls it.
 Uint8 *mnStringFormatStopwatch(Uint32 ticks, Uint8 *out);
 // Saves the game to slot (at most 2).
 Sint32 mnSaveToFile(Uint32 slot);

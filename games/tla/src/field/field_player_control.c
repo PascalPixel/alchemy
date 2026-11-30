@@ -1,5 +1,6 @@
 // Player control: the configured keys, and SC_PLAYER, the leader moved by the pad
-// (fdActorUpdatePlayerControl). Part of field.c.
+// (fdActorUpdatePlayerControl). Part of field.c. PerWork.data is the keys held and PerWork.push the
+// keys pressed this tick, SGL's PerDigital names.
 
 #include "edition.h"
 #include "scene/ground_effects.h"
@@ -17,8 +18,22 @@ typedef enum FIELD_SHORTCUT_KIND
 // MAP_STATE.groundEffects' footprints, its bits 1..0: whether the leader leaves them.
 #define GROUND_EFFECTS_FOOTPRINTS_MASK 0x03
 
-// How far ahead of the leader the world map tests the ground, 16.16 pixels.
+// How far ahead of the leader the field map and the world map test the ground, 16.16 pixels.
+#define FIELD_PROBE_RADIUS             toFIXED(8)
 #define WORLD_MAP_PROBE_RADIUS         toFIXED(8)
+// The leader pushes what lies this far ahead of him, in pixels, and a pushed actor first tests the
+// way this far beyond it.
+#define FIELD_PUSH_REACH               4
+#define FIELD_PUSHED_PROBE             10
+
+// SPRITE_WADING_SPLASH's splash, a burst of water over 18 ticks (wading_splash.tsv; animation 0 is
+// the same).
+#define WADING_SPLASH_ANIMATION        1
+// Ticks between two splashes as the leader wades, and between two footprints, running and walking.
+#define WADING_SPLASH_INTERVAL_RUN     8
+#define WADING_SPLASH_INTERVAL_WALK    12
+#define FOOTPRINT_INTERVAL_RUN         12
+#define FOOTPRINT_INTERVAL_WALK        18
 
 // Sets position radius out from actor along heading and tests it with check
 // (fdMapGridCheckCollision, fdWorldMapIsSailable and the like, 0 where the way is open); true when
@@ -96,7 +111,7 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
     // DEAD: collision is already 0 here; the ROM keeps its clearing.
     collision = 0;
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(toFIXED(8), angle, &pos);
+    syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
     if (actor->priorityFlags & ACTOR_PRIORITY_WALKS_ON_PLATFORMS)
     {
         onPlatform = FALSE;
@@ -111,6 +126,7 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
                 continue;
             if (other == actor)
                 continue;
+            // Only a platform 16 pixels below the leader, give or take 7, can carry him.
             dy = actor->y.fixed - other->y.fixed;
             if (ABS(dy - toFIXED(16)) > toFIXED(8) - 1)
                 continue;
@@ -135,7 +151,7 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
         goto counted;
     }
     if (!fdMapGridCheckCollision(actor, &pos)
-        && SIDE_PROBES_CLEAR(fdMapGridCheckCollision, actor, toFIXED(8), angle, &testPos))
+        && SIDE_PROBES_CLEAR(fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, angle, &testPos))
     {
         heading = angle;
         goto push_objects;
@@ -149,9 +165,9 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
     for (angleIndex = 0; angleIndex < headingCount; angleIndex++)
     {
         heading = headingsToTry[angleIndex];
-        if (PROBE_CLEAR(fdMapGridCheckCollision, actor, toFIXED(8), (Uint16)heading, &pos)
+        if (PROBE_CLEAR(fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, (Uint16)heading, &pos)
             && SIDE_PROBES_CLEAR(
-                fdMapGridCheckCollision, actor, toFIXED(8), (Uint16)heading, &testPos))
+                fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, (Uint16)heading, &testPos))
             goto push_objects;
     }
 
@@ -168,7 +184,7 @@ blocked:
 
 push_objects:
     SET_POSITION(&contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(toFIXED(4), (Uint16)heading, &contact);
+    syVectorAddPolarOffset(toFIXED(FIELD_PUSH_REACH), (Uint16)heading, &contact);
     other = (ACTOR *)RamHeapSlots->actors;
     for (angleIndex = ACTOR_COUNT - 1; angleIndex >= 0; angleIndex--, other++)
     {
@@ -193,18 +209,19 @@ push_objects:
             if (!fdActorScriptCheckOverlap(other, &testPos.x))
             {
                 SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                syVectorAddPolarOffset(toFIXED(10), direction, &testPos);
+                syVectorAddPolarOffset(toFIXED(FIELD_PUSHED_PROBE), direction, &testPos);
                 if (!fdMapGridCheckCollision(other, &testPos))
                 {
                     SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(10), direction + FIELD_PROBE_ANGLE, &testPos);
+                    syVectorAddPolarOffset(
+                        toFIXED(FIELD_PUSHED_PROBE), direction + FIELD_PROBE_ANGLE, &testPos);
                     // The same probe is tested twice.
                     if (!fdMapGridCheckCollision(other, &testPos)
                         && !fdMapGridCheckCollision(other, &testPos))
                     {
                         SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
                         syVectorAddPolarOffset(
-                            toFIXED(10), direction - FIELD_PROBE_ANGLE, &testPos);
+                            toFIXED(FIELD_PUSHED_PROBE), direction - FIELD_PROBE_ANGLE, &testPos);
                         if (!fdMapGridCheckCollision(other, &testPos))
                         {
                             syVectorAddPolarOffset(
@@ -412,7 +429,7 @@ void fdActorSpawnWaterSplash(ACTOR *actor, Sint32 mode)
         created->motionFlags = 0;
         if (child != NULL)
         {
-            fdSpriteStartAnimation((SPR *)child, 1);
+            fdSpriteStartAnimation((SPR *)child, WADING_SPLASH_ANIMATION);
             child->flags = 0;
             child->layer = sprite->layer;
             if (mode == MAP_WADING_MUD)
@@ -476,7 +493,7 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
     }
     collision = 0;
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(toFIXED(8), (Uint16)angle, &pos);
+    syVectorAddPolarOffset(FIELD_PROBE_RADIUS, (Uint16)angle, &pos);
     if (actor->priorityFlags & ACTOR_PRIORITY_WALKS_ON_PLATFORMS)
     {
         // Standing on another actor a metatile below: the step is clear when the actor under the
@@ -499,6 +516,7 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                 continue;
             if (other == actor)
                 continue;
+            // Only a platform 16 pixels below the leader, give or take 7, can carry him.
             dy = actor->y.fixed - other->y.fixed;
             if ((dy - toFIXED(16) < 0 ? -(dy - toFIXED(16)) : dy - toFIXED(16)) > toFIXED(8) - 1)
                 continue;
@@ -532,7 +550,8 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         goto counted;
     }
     if (!fdMapGridCheckCollision(actor, &pos)
-        && SIDE_PROBES_CLEAR(fdMapGridCheckCollision, actor, toFIXED(8), (Uint16)angle, &testPos))
+        && SIDE_PROBES_CLEAR(
+            fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, (Uint16)angle, &testPos))
     {
         heading = angle;
         goto push_objects;
@@ -548,9 +567,9 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
     for (angleIndex = 0; angleIndex < headingCount; angleIndex++)
     {
         heading = headingsToTry[angleIndex];
-        if (PROBE_CLEAR(fdMapGridCheckCollision, actor, toFIXED(8), (Uint16)heading, &pos)
+        if (PROBE_CLEAR(fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, (Uint16)heading, &pos)
             && SIDE_PROBES_CLEAR(
-                fdMapGridCheckCollision, actor, toFIXED(8), (Uint16)heading, &testPos))
+                fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, (Uint16)heading, &testPos))
             goto push_objects;
     }
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -565,7 +584,7 @@ push_objects:
     // Push the movable actors just ahead a quarter pixel further, when they have room; any other
     // solid actor there blocks the step.
     SET_POSITION(&contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(toFIXED(4), (Uint16)heading, &contact);
+    syVectorAddPolarOffset(toFIXED(FIELD_PUSH_REACH), (Uint16)heading, &contact);
     other = (ACTOR *)RamHeapSlots->actors;
     for (angleIndex = 0; angleIndex < ACTOR_COUNT; angleIndex++, other++)
     {
@@ -589,18 +608,19 @@ push_objects:
             if (!fdActorScriptCheckOverlap(other, &testPos.x))
             {
                 SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                syVectorAddPolarOffset(toFIXED(10), direction, &testPos);
+                syVectorAddPolarOffset(toFIXED(FIELD_PUSHED_PROBE), direction, &testPos);
                 if (!fdMapGridCheckCollision(other, &testPos))
                 {
                     SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(10), direction + FIELD_PROBE_ANGLE, &testPos);
+                    syVectorAddPolarOffset(
+                        toFIXED(FIELD_PUSHED_PROBE), direction + FIELD_PROBE_ANGLE, &testPos);
                     // The same probe is tested twice.
                     if (!fdMapGridCheckCollision(other, &testPos)
                         && !fdMapGridCheckCollision(other, &testPos))
                     {
                         SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
                         syVectorAddPolarOffset(
-                            toFIXED(10), direction - FIELD_PROBE_ANGLE, &testPos);
+                            toFIXED(FIELD_PUSHED_PROBE), direction - FIELD_PROBE_ANGLE, &testPos);
                         if (!fdMapGridCheckCollision(other, &testPos))
                         {
                             syVectorAddPolarOffset(
@@ -691,7 +711,7 @@ counted:
     {
         MAP_METATILE *metatiles;
 
-        if (actor->layer <= 2)
+        if (actor->layer <= MAPGRID_LAYER_OVERHEAD)
             metatiles = ((MAP_STATE *)map)->layers[actor->layer].metatiles;
         else
             metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
@@ -709,9 +729,9 @@ counted:
             {
                 fdActorSpawnWaterSplash(actor, GROUND_EFFECTS_WADING(map->groundEffects));
                 if (movementAnimation == ANIM_LEADER_RUN)
-                    actor->timer = 8;
+                    actor->timer = WADING_SPLASH_INTERVAL_RUN;
                 else
-                    actor->timer = 12;
+                    actor->timer = WADING_SPLASH_INTERVAL_WALK;
                 actor->userValue ^= 1;
             }
         }
@@ -755,9 +775,9 @@ counted:
             if (actor->userValue != 0)
                 effect->facing = DEGtoANG(180);
             if (movementAnimation == ANIM_LEADER_RUN)
-                actor->timer = 12;
+                actor->timer = FOOTPRINT_INTERVAL_RUN;
             else
-                actor->timer = 18;
+                actor->timer = FOOTPRINT_INTERVAL_WALK;
             actor->userValue ^= 1;
         }
     }

@@ -75,6 +75,10 @@ typedef enum BATTLE_SUMMARY_PAGE
 #define STATUS_REDRAW_PAGE              1
 #define STATUS_REDRAW_LIST              2
 
+// The party members who fight: the first four of the battle's party list. The Status screen marks
+// the others "In the back".
+#define PARTY_FRONT_ROW_SIZE            4
+
 // The conditions the Status screen looks for stop once it shows eight.
 #define STATUS_CONDITIONS_LISTED        8
 
@@ -419,7 +423,9 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             }
             else if (cursor.group == STATUS_CURSOR_DJINN)
             {
-                // Three Djinn a column.
+                // Three Djinn a column, stepped as the list pages' rows are, except that Right into
+                // a short last column goes back to the first column, where the lists' Right into a
+                // short last page stops on its last entry; so the two stay apart.
                 Sint32 djinnPos = cursor.groupPositions[cursor.group];
 
                 if (keys & KEY_DOWN)
@@ -601,14 +607,14 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                      index++)
                 {
                     gmItemGetDirectStub(item);
-                    if (mnItemCheckBattleUse(member, item) == 0)
+                    if (mnItemCheckBattleUse(member, item) == ITEM_BATTLE_USE_OK)
                         entries[count++] = item;
                 }
                 for (index = 0; index != INVENTORY_SLOTS && (item = unit->inventory[index]) != 0;
                      index++)
                 {
                     gmItemGetDirectStub(item);
-                    if (mnItemCheckBattleUse(member, item) != 0)
+                    if (mnItemCheckBattleUse(member, item) != ITEM_BATTLE_USE_OK)
                         entries[count++] = item;
                 }
                 entries[count] = 0;
@@ -621,8 +627,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 {
                     Uint16 *entry = entries + rowBase + row;
 
-                    // 2: its Psynergy works only outside battle.
-                    if (mnItemCheckBattleUse(member, *entry) == 2)
+                    // An item whose Psynergy works only outside battle says so.
+                    if (mnItemCheckBattleUse(member, *entry) == ITEM_BATTLE_USE_NOT_IN_BATTLE)
                         BATTLE_MENU_MESSAGE_COPY(
                             (Sint32)MsgBattleItemUnavailable, itemText, SUMMARY_HELP_CAPACITY);
                     else
@@ -648,7 +654,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     {
                         gmItemGetDirectStub(item);
                         mnTextSetColor(TEXT_COLOR_WHITE);
-                        if (mnItemCheckBattleUse(member, item) != 0)
+                        if (mnItemCheckBattleUse(member, item) != ITEM_BATTLE_USE_OK)
                             mnTextSetColor(TEXT_COLOR_YELLOW);
                         else if (item & INVENTORY_BROKEN)
                             mnTextSetColor(TEXT_COLOR_RED);
@@ -919,7 +925,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     mnWindowDrawDividerLine(statusWindow, 0, 14, 29, 14);
                 }
                 mnTextDrawStringAtOffset(unit->name, statusWindow, 0, 0);
-                if (memberIndex > 3)
+                if (memberIndex >= PARTY_FRONT_ROW_SIZE)
                     mnTextDrawMessageAsTiles((Sint32)MsgInTheBack, statusWindow, 40, 16);
 #if BATTLE_LABELS_BY_HEADER_LANGUAGE
                 // The European editions share one image and choose the level's label, drawing the

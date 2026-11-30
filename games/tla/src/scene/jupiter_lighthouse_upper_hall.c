@@ -60,6 +60,19 @@ enum
     CUE_ALEX_STOPS_THE_PARTY = 100
 };
 
+// The ways between the rooms: stairs up from the north room's doorway, where the stairs from the
+// room of locked doors come up, to the room of the grey blocks over the spikes at the hall's west
+// end, and back down; and from the spike room's south-east corner into the hall's north-east
+// doorway, and back. A way's exit, the metatile that takes it and the entrance at its mouth share
+// its number, so the way back is the entrance the exit leads to.
+typedef enum JUPITER_LIGHTHOUSE_UPPER_HALL_WAY
+{
+    WAY_NORTH_ROOM_UP_TO_SPIKE_ROOM = 2,
+    WAY_SPIKE_ROOM_DOWN_TO_NORTH_ROOM,
+    WAY_SPIKE_ROOM_TO_HALL = 7,
+    WAY_HALL_TO_SPIKE_ROOM
+} JUPITER_LIGHTHOUSE_UPPER_HALL_WAY;
+
 // The empty socket between the west grey blocks.
 #define EMPTY_SOCKET_METATILE_X 13
 #define EMPTY_SOCKET_METATILE_Z 34
@@ -845,6 +858,8 @@ void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
         spark->age            = -1;
     }
     {
+        // FAKEMATCH(temporary): firstSlot, a local holding the first spark's 0 in a block of its
+        // own; as state->next = 0.
         Sint32 firstSlot = 0;
 
         state->next      = firstSlot;
@@ -945,16 +960,20 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS,
                JupiterLighthouseLockedDoors,
                JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL),
-    SCENE_EXIT(2, JupiterLighthouseUpperHall, 3),
-    SCENE_EXIT(3, JupiterLighthouseUpperHall, 2),
+    SCENE_EXIT(WAY_NORTH_ROOM_UP_TO_SPIKE_ROOM, JupiterLighthouseUpperHall,
+               WAY_SPIKE_ROOM_DOWN_TO_NORTH_ROOM),
+    SCENE_EXIT(WAY_SPIKE_ROOM_DOWN_TO_NORTH_ROOM, JupiterLighthouseUpperHall,
+               WAY_NORTH_ROOM_UP_TO_SPIKE_ROOM),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST,
                JupiterLighthouseTerraces,
                JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST,
                JupiterLighthouseTerraces,
                JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST),
-    SCENE_EXIT(7, JupiterLighthouseUpperHall, 8),
-    SCENE_EXIT(8, JupiterLighthouseUpperHall, 7),
+    SCENE_EXIT(WAY_SPIKE_ROOM_TO_HALL, JupiterLighthouseUpperHall,
+               WAY_HALL_TO_SPIKE_ROOM),
+    SCENE_EXIT(WAY_HALL_TO_SPIKE_ROOM, JupiterLighthouseUpperHall,
+               WAY_SPIKE_ROOM_TO_HALL),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST,
                JupiterLighthouseCrackedFloor,
                JUPITER_LIGHTHOUSE_CRACKED_FLOOR_FROM_JUPITER_LIGHTHOUSE_UPPER_HALL_WEST),
@@ -1018,15 +1037,21 @@ CUE SceneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
         JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS, CONDITION_ALWAYS,
         JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, 3},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, WAY_NORTH_ROOM_UP_TO_SPIKE_ROOM,
+     CONDITION_ALWAYS, WAY_NORTH_ROOM_UP_TO_SPIKE_ROOM},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, WAY_SPIKE_ROOM_DOWN_TO_NORTH_ROOM,
+     CONDITION_ALWAYS, WAY_SPIKE_ROOM_DOWN_TO_NORTH_ROOM},
+    // A row for exit 4, and below rows for exits 11 and 12, which the exit table does not hold and
+    // no metatile of the map takes: they never run.
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
     {CUE_EXIT, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST, CONDITION_ALWAYS,
         JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST},
     {CUE_EXIT, JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST, CONDITION_ALWAYS,
         JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
+    {CUE_EXIT, WAY_SPIKE_ROOM_TO_HALL,
+     CONDITION_ALWAYS, WAY_SPIKE_ROOM_TO_HALL},
+    {CUE_EXIT, WAY_HALL_TO_SPIKE_ROOM,
+     CONDITION_ALWAYS, WAY_HALL_TO_SPIKE_ROOM},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
         JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST, CONDITION_ALWAYS,
         JUPITER_LIGHTHOUSE_UPPER_HALL_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST},

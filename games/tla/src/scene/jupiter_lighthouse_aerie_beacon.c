@@ -77,10 +77,13 @@ enum
 // Set once the unused scJupiterLighthouseRaiseBeaconLight has finished.
 #define FLAG_BEACON_LIGHT_RISEN          FLAG_SCENE_TEMP_02
 
-// The metatiles on the way up to the well where Karst and Agatio meet Felix, and the row before the
-// well where he can cast the Jupiter Star.
+// The doorways down to the cracked floor in the west and east walls under the well, metatiles
+// (28, 23) and (35, 23), beside entrances 1 and 2; the metatiles on the way up to the well where
+// Karst and Agatio meet Felix; and the row before the well where he can cast the Jupiter Star.
 enum
 {
+    METATILE_WEST_DOORWAY_DOWN = 1,
+    METATILE_EAST_DOORWAY_DOWN,
     METATILE_BEFORE_KARST_AND_AGATIO = 100,
     METATILE_BEFORE_THE_WELL
 };
@@ -2108,7 +2111,7 @@ const CUE *scGetCues(void)
 
 // Unused: writes to out the ids of the actors standing on the elevator, in columns 4 to 8 and the
 // three rows from 72 less the row of its scroll z, as The Broken Seal's
-// MercuryLighthouseAerieFindLiftRiders finds its lift's.
+// scMercuryLighthouseAerieFindActorsOnLift finds its lift's.
 UNUSED void scJupiterLighthouseFindElevatorRiders(Sint32 *out, Sint32 scrollZ)
 {
     Sint32       z     = scrollZ;
@@ -2330,7 +2333,9 @@ Sint32 scInit(void)
     {
         fdActorSetPos(ACTOR_UNSEEN_LID, 0, 0);
     }
+    // The orb is drawn without a shadow.
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BEACON_ORB), 0);
+    // DEAD: the same flags cleared a second time; the ROM keeps both calls.
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BEACON_ORB), 0);
     sySetTickEvent(scJupiterLighthousePulseBeacon, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance == ENTRANCE_BEACON_LIT)
@@ -2793,10 +2798,10 @@ void          scJupiterLighthouseCastTheJupiterStar(void);
 
 LATE_DATA CUE SceneCues[] = {
     {CUE_EXIT,
-     1, CONDITION_ALWAYS,
+     METATILE_WEST_DOORWAY_DOWN, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_A},
     {CUE_EXIT,
-     2, CONDITION_ALWAYS,
+     METATILE_EAST_DOORWAY_DOWN, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_B},
     {CUE_STEP,
      METATILE_BEFORE_KARST_AND_AGATIO, FLAG_KARST_AND_AGATIO_MET_FELIX,

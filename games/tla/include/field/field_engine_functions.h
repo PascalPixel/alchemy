@@ -339,9 +339,9 @@ Sint32        fdClimbUp(void);
 // acceleration (0.5), no destination, and the standing pose, or ANIM_LEADER_CLING while the leader
 // is on a climbable wall.
 void          fdLeaderStopMoving(void);
-// Unused: nothing calls fdGroundParticlesStartStub. The Broken Seal's rain, kept whole where this
-// game has its own fdWeatherStartRain: 64 sprites placed at the leader's position on the terrain,
-// their tiles decoded into VRAM, the blend set, and fdGroundParticlesUpdate scheduled to move them.
+// Unused: nothing calls it or its stub. The Broken Seal's rain, kept whole where this game has its
+// own fdWeatherStartRain: 64 sprites placed at the leader's position on the terrain, their tiles
+// decoded into VRAM, the blend set, and fdGroundParticlesUpdate scheduled to move them.
 void          fdGroundParticlesStart(void);
 // Starts the storm's lightning (fdWeatherUpdateLightning): builds the dark (PALETTE_TINT_WARM) and
 // lit (PALETTE_TINT_PALE) BG colours and their 12-step fade, and arms the first burst to end in 600
@@ -482,8 +482,7 @@ struct ACTOR *fdActorLookup(Uint32 actorId);
 // its x and z, in 16.16 pixels, to position; returns 0, or -1 when the map has no such point.
 Sint32        fdScenePointGetPos(Sint32 id, FIXED *pos);
 // Starts the fade overlay on an actor (the party leader when NULL): loads its solid tiles, sets the
-// blending and draws it each tick. Unused: nothing calls it or its stub call,
-// fdEffectStartFadeOverlayStub.
+// blending and draws it each tick. Unused: nothing calls it or its stub.
 void          fdEffectStartFadeOverlay(void *actor);
 // Stops drawing the fade overlay, keeping its state.
 void          fdFadeOverlaySuspend(void);
@@ -651,13 +650,12 @@ void   fdScriptWaitForZoomTransition(void);
 // The area name number for `scene` entered at `entrance`, as the save files and the world map show
 // it.
 Sint32 fdAreaGetNameIndex(Sint32 sceneId, Sint32 entrance);
-// Unused: nothing calls fdPairTableFindStub. Looks key up in PairTable's {key, value} rows and
-// returns its value, or -1; the table holds only its end, so every key gets -1.
+// Unused: nothing calls it or its stub. Looks key up in PairTable's {key, value} rows and returns
+// its value, or -1; the table holds only its end, so every key gets -1.
 Sint32 fdPairTableFind(Sint32 key);
-// Unused: nothing calls fdPairTableFindAndIgnoreStub. Looks key up as fdPairTableFind does and
-// returns 0.
+// Unused: nothing calls it or its stub. Looks key up as fdPairTableFind does and returns 0.
 Sint32 fdPairTableFindAndIgnore(Sint32 key);
-// Unused: nothing calls fdPairTableFindCopyStub. fdPairTableFind again.
+// Unused: nothing calls it or its stub. fdPairTableFind again.
 Sint32 fdPairTableFindCopy(Sint32 key);
 // Unused: only the stub table refers to it. Draws heading picture `heading` of the headings
 // resource into a 26 by 5 metatile window and opens the window from the centre.
@@ -681,7 +679,7 @@ void   fdQueueMusic(Sint32 soundId);
 void   fdScriptNoOperation(void);
 // Plays the sound fdQueueMusic remembered, if any.
 void   fdPlayQueuedMusic(void);
-// Does nothing; nothing calls fdActorReservedNoOperationStub.
+// Does nothing; nothing calls it or its stub.
 void   fdActorReservedNoOperation(void);
 // The ropes Lash ties between two posts, given by their actor ids: placing, tying, coiling and
 // swinging them, laying their nodes and drawing them.
@@ -894,7 +892,7 @@ void   fdTightropeSettle(Sint32 index);
 Sint32 fdActorTakeLeaderLayer(struct ACTOR *actor);
 #endif
 // The actor leaves in a whirlwind (SPRITE_WHIRLWIND): as the screen transition starts it circles
-// inside it for DEPART_TICKS, from 96 pixels up and 32 out down to where it stood, then the
+// inside it for 128 ticks, from 96 pixels up and 32 out down to where it stood, then the
 // whirlwind vanishes with a whoosh and the camera follows the actor again.
 void fdActorDepartInRing(Sint32 actorId);
 // The actor arrives in a whirlwind, fdActorDepartInRing's counterpart: once the screen transition
@@ -949,7 +947,7 @@ void             fdExitStartStairsUp(void);
 // Leaves through a stairs-down exit (ANIM_LEADER_LEAVE_ALTERNATE), recorded in
 // FLAG_ARRIVAL_STAIRS_DOWN.
 void             fdExitStartStairsDown(void);
-// Unused: nothing calls fdMotesStartStub. Starts the 64 floating motes (fdMotesUpdate): loads their
+// Unused: nothing calls it or its stub. Starts the 64 floating motes (fdMotesUpdate): loads their
 // tiles and puts each under the leader with staggered timers, drawn semi-transparent.
 void             fdMotesStart(void);
 // Starts fdWeatherUpdateRain's raindrops: allocates and clears HEAP_SLOT_WEATHER, decodes the
@@ -957,7 +955,7 @@ void             fdMotesStart(void);
 // the map's focus with its first fall staggered, turns on alpha blending of all layers at 16/16,
 // schedules the update and, when asked, plays SE_KIRIN (fdQueueMusic).
 void             fdWeatherStartRain(Sint32 withSound);
-// Stops fdWeatherStartRain's particles. Unused: nothing calls fdWeatherStopRainStub.
+// Stops fdWeatherStartRain's particles. Unused: nothing calls it or its stub.
 void             fdWeatherStopRain(void);
 // Plays a summon tablet's reading (a CONTAINER_STONE_TABLET treasure, "examined the stone tablet"):
 // pebbles fly off the tablet as it is struck, and its runes light up and fly round the leader, with

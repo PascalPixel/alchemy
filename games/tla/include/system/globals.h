@@ -149,9 +149,9 @@ extern Uint8                            IwramHeap[];
 // The input group. The keypad state the VBlank interrupt keeps.
 extern INPUT_STATE                      PerWork;
 
-// The io_write_queue group. The I/O write queue: register writes held until VBlank. The queue
-// IO_WRITE_QUEUE_PUSH and the syIOWriteQueue* writers fill, and syIOWriteQueueFlushPending
-// empties at VBlank.
+// The io_write_queue group. The I/O write queue: register writes held until VBlank.
+// IO_WRITE_QUEUE_PUSH and the store, set-bits and clear-bits writers (syIOWriteQueueStore16 and the
+// rest in system.h) fill it, and syIOWriteQueueFlushPending empties it at VBlank.
 extern IO_WRITE_QUEUE                   IoWriteQueueWork;
 
 // The math_table group. The arctangent table. Tangents in 8.8 fixed point over a quarter turn in
@@ -248,9 +248,9 @@ extern Uint8                            TitleIntroLogoTileBuffer[];
 extern Uint8                            EffectScratch[];
 // Nirvana's mesh's end, after 112 faces.
 extern Uint8                            SeracMeshEnd[];
-// Inside EffectScratch: FLORA_WORK from its second tile number on, read at its fixed place.
+// Inside EffectScratch: FLORA_PETAL_WORK from its second tile number on, read at its fixed place.
 extern Uint16                           FloraPetalTiles[];
-// Inside EffectScratch: FLORA_WORK.palette, the object palette as it fades.
+// Inside EffectScratch: FLORA_PETAL_WORK.palette, the object palette as it fades.
 extern Uint16                           FloraSpritePalettes[];
 // In the map metatile buffer: Haures's mound's faces, eight bytes a quad.
 extern Uint8                            HauresMoundStrip[];
@@ -368,7 +368,7 @@ extern void                            *OverlayArea[];
 // console's block transfer state, exchanged with the partner's each VBlank
 // (sySerialExchangePayloads).
 extern SERIAL_TRANSFER_STATE            SerialTransfer;
-// The link cable's runtime (SERIAL_RUNTIME), which sySerialInit clears.
+// The link cable's runtime state, which sySerialInit clears.
 extern SERIAL_STATE                     SerialStateWork;
 // Nonzero while the VBlank handler exchanges packets with the partner each tick; sySerialInit sets
 // it.
@@ -436,8 +436,8 @@ extern Uint8                            MixerPcmBuffer[];
 // The sound mixer's workspace at the top of IWRAM; the IWRAM heap ends where it starts
 // (syHeapGetRemainingIWRAM).
 extern Uint8                            IwramSoundMixWorkspace[];
-// Set by the resident mixer whenever it clips a sample: when a sum overflows,
-// IwramSoundNormalizeChannels saturates the samples and stores the clip mask (0x80008000) here.
+// Set by the resident mixer whenever it clips a sample: when a sum overflows, its render loop
+// saturates the pair of samples and stores the clip mask (0x80008000) here.
 // Only the sound test reads it.
 extern Sint32                           SoundMixerClipped;
 // volatile: the VBlank handler and the tick wait share it. Who runs the sound update this tick: the

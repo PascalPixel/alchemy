@@ -220,7 +220,7 @@ void                            gmPartySetLeaderFelix(void);
 // party's Djinn and recalculates its members. Kibombo calls it when Piers joins, and the world map
 // (WORLD_MAP_PIERS_DJINN).
 void                            gmPartyGivePiersDjinn(void);
-// Does nothing; nothing calls gmUnitReservedNoOperationStub.
+// Does nothing; nothing calls it or its stub.
 void                            gmUnitReservedNoOperation(void);
 // The data transfer from Golden Sun ("Transfer data from Golden Sun",
 // MsgTransferDataFromGoldenSun): copies a The Broken Seal save's Djinn, six of its flags, its

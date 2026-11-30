@@ -33,11 +33,12 @@ enum
     ENTRANCE_SKIP_TO_CREDITS      = 10
 };
 
-// Alex's lines that open a run of the summit's talk, as messages after
-// MsgGoldenSunEternalLifeAndPower.
+// Alex's lines that open a run of the summit's talk, counted from
+// MsgGoldenSunEternalLifeAndPower: scInit keeps that message's number in a register, and a line's
+// own message symbol would be loaded afresh.
 typedef enum MT_ALEPH_SUMMIT_ALEX_LINE
 {
-    ALEX_WHO_ARE_YOU        = 4, // "Wh-Who are you?" (MsgGoldenSunWhoAreYou)
+    ALEX_WHO_ARE_YOU        = 4, // "Wh-Who are you?"
     // "If you are trying to anger me, have a little taste of exactly how much power I have
     // attained!"
     ALEX_TRYING_TO_ANGER_ME = 12
@@ -690,9 +691,9 @@ Sint32 scInit(void)
         scMtAlephSummitScatterDustRing(128, 8);
         scFieldScriptWait(56);
         fdScriptPlaySound(SE_GATHERING_POWER);
-        i                                   = 0;
-        fdActorGet(ACTOR_ALEX)->motionFlags = i;
-        for (; i != 64; i++)
+        // Alex leaves the ground and rises, 3/20 of a pixel a tick for 64 ticks.
+        fdActorGet(ACTOR_ALEX)->motionFlags = 0;
+        for (i = 0; i != 64; i++)
         {
             if (i == 16)
                 fdActorSetAnimation(ACTOR_ALEX, 18);

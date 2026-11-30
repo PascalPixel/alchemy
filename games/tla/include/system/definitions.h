@@ -772,7 +772,7 @@ typedef struct HEAP_SLOTS
     // Lives for one tick: sySynch() builds the OAM list in it, and the field sprite decoder keeps
     // its code there between its own uses.
     void                      *frameScratch;
-    // A RAM copy of fdRenderCopyStrided, which uploads field sprite pictures to VRAM.
+    // A RAM copy of fdRenderCopyStridedCode, which uploads field sprite pictures to VRAM.
     void                      *pictureUploader;
     // Mind Read's wave state.
     void                      *mindRead;

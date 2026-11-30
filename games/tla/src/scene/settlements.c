@@ -105,6 +105,17 @@ typedef enum HESPERIA_SETTLEMENT_METATILE
     HESPERIA_OFF_WALL          = 35
 } HESPERIA_SETTLEMENT_METATILE;
 
+// The stairs inside Hesperia Settlement's house, between the room the north door opens into and
+// the room with beds the south door opens into: up from the first, arriving by the second's
+// entrance 13, and down from the second, arriving at the first's north wall by its entrance 12.
+enum
+{
+    HESPERIA_HOUSES_UP_TO_BED_ROOM         = 12,
+    HESPERIA_HOUSES_DOWN_FROM_BED_ROOM     = 13,
+    HESPERIA_HOUSES_NORTH_ROOM_FROM_STAIRS = 12,
+    HESPERIA_HOUSES_BED_ROOM_FROM_STAIRS   = 13
+};
+
 // Kalt Island's metatiles that run a script.
 typedef enum KALT_ISLAND_METATILE
 {
@@ -272,7 +283,7 @@ void          scSettlementsLiftBoulder(void);
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
-extern Sint32 SettlementsBobScript[];
+extern Sint32 SettlementsRiverPostScript[];
 extern Sint32 SettlementsCrateBobScript[];
 
 // Three 16.16 fixed-point components.
@@ -320,8 +331,10 @@ void scSettlementsMeetLostJupiterDjinni(void)
         ACTOR_JUPITER_DJINNI, DJINNI_WIND19 / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_WIND19));
 }
 
-// A script call: clears the actor's sprite flags.
-Sint32 scSettlementsClearSpriteFlags(ACTOR *actor)
+// A script call for SW Atteka Islet's river posts, which stand sunk 16 pixels in the water: their
+// shadow, drawn at the water's surface, would show as a black blot on each post's top, so it is
+// taken away with the rest of the sprite's flags.
+Sint32 scSettlementsHidePostShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -1035,9 +1048,9 @@ void scSettlementsRestoreWallMetatiles(void)
 // Hesperia Settlement's wall: until the crate is pushed off the wall, the wall's metatiles are kept
 // and the overhead layer's are swapped in, so that its closed block over the wall, metatiles
 // (11, 11) to (20, 14), becomes open ground 96 pixels up, ringed by closed metatiles. Coming back
-// after a battle there does it again; stepping on metatile (10, 9) undoes it.
-// XXX: what the open ground lets Felix do; moving the crate from (17, 13) and walking past it go
-// alike with the swap and without, so a walk along the wall top's north edge would settle it.
+// after a battle there does it again; stepping on metatile (10, 9) undoes it. Nothing the player
+// does on the wall top shows the swap: walks along its north and south edges, and moving the crate
+// from (17, 13), go alike with it and without.
 void scSettlementsStepOntoWall(void)
 {
     if (!fdScriptGetFlag(FLAG_WALL_CRATE_DROPPED) && !fdScriptGetFlag(FLAG_ON_WALL))
@@ -1308,11 +1321,11 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-Sint32 SettlementsBobScript[] = {
+Sint32 SettlementsRiverPostScript[] = {
     SC_ANIMATION(3),
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, -toFIXED(16)),
-    SC_CALL((Sint32)scSettlementsClearSpriteFlags),
+    SC_CALL((Sint32)scSettlementsHidePostShadow),
     SC_END,
 };
 
@@ -1390,9 +1403,10 @@ Uint32 SceneExits[] = {
     SCENE_EXITS(HesperiaSettlementHouses),
     SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_HOUSES_TO_HESPERIA_SETTLEMENT_NORTH, HesperiaSettlement,
                       HESPERIA_SETTLEMENT_FROM_HESPERIA_SETTLEMENT_HOUSES_NORTH, EXIT_FLAG_NONE),
-    // The stairs between the room with beds and the floor above it.
-    SCENE_EXIT_UNLESS(12, HesperiaSettlementHouses, 13, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(13, HesperiaSettlementHouses, 12, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_HOUSES_UP_TO_BED_ROOM, HesperiaSettlementHouses,
+                      HESPERIA_HOUSES_BED_ROOM_FROM_STAIRS, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(HESPERIA_HOUSES_DOWN_FROM_BED_ROOM, HesperiaSettlementHouses,
+                      HESPERIA_HOUSES_NORTH_ROOM_FROM_STAIRS, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(HESPERIA_SETTLEMENT_HOUSES_TO_HESPERIA_SETTLEMENT_SOUTH, HesperiaSettlement,
                       HESPERIA_SETTLEMENT_FROM_HESPERIA_SETTLEMENT_HOUSES_SOUTH_A, EXIT_FLAG_NONE),
     SCENE_EXITS(KaltIsland),
@@ -1465,34 +1479,34 @@ ACTOR_PLACE SettlementsAttekaIsletPlacements[] = {
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_STACKED_CRATES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 168,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 120, 0, 72,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 120, 0, 72,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 72, 0, 104,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 72, 0, 104,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 88, 0, 104,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 88, 0, 104,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 120, 0, 104,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 120, 0, 104,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 72, 0, 136,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 72, 0, 136,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 104, 0, 136,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 104, 0, 136,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 104, 0, 152,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 104, 0, 152,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 120, 0, 184,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 120, 0, 184,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 152, 0, 184,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 152, 0, 184,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 152, 0, 152,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 152, 0, 152,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsBobScript, 0, 0, 0,
+    ACTOR_PLACEMENT(SPRITE_RIVER_STONE, CONDITION_ALWAYS, (Sint32)SettlementsRiverPostScript, 0, 0, 0,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 92,
                     FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
@@ -1614,9 +1628,15 @@ CUE SettlementsHesperiaSettlementCues[] = {
 };
 
 CUE SettlementsHesperiaSettlementHousesCues[] = {
-    {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 12, CONDITION_ALWAYS, 12},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 13, CONDITION_ALWAYS, 13},
+    {CUE_EXIT,
+     HESPERIA_SETTLEMENT_HOUSES_TO_HESPERIA_SETTLEMENT_NORTH, CONDITION_ALWAYS,
+     HESPERIA_SETTLEMENT_HOUSES_TO_HESPERIA_SETTLEMENT_NORTH},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     HESPERIA_HOUSES_UP_TO_BED_ROOM, CONDITION_ALWAYS,
+     HESPERIA_HOUSES_UP_TO_BED_ROOM},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     HESPERIA_HOUSES_DOWN_FROM_BED_ROOM, CONDITION_ALWAYS,
+     HESPERIA_HOUSES_DOWN_FROM_BED_ROOM},
     {CUE_TALK,
      ACTOR_WOMAN_ON_SHAMAN_VILLAGE, CONDITION_ALWAYS,
      MSGNO(MsgSettlementsTheresPlaceCalledShamanVillage)},

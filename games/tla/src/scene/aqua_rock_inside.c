@@ -114,7 +114,7 @@ void          scAquaRockInsideDrawSplashes(void);
 void          scAquaRockInsideStartSplashes(void);
 Sint32        scAquaRockInsideStartStream(Sint32 x, Sint32 y, Sint32 z, Sint32 direction);
 Sint32        scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target);
-// The motion of a thing a vent throws out (field/actor_vent_bounce.c).
+// The motion of a thing a vent throws out (shared/actor_vent_bounce.c).
 void          scVentBounce(ACTOR *actor);
 void          scActorStartScripted(ACTOR *actor, Sint32 priority);
 void          scVentPuff(Sint32 *pos, Sint32 base);
@@ -584,9 +584,9 @@ void scAquaRockInsideDouseFloodedHallWestMoai(Sint32 unused, Sint32 id)
     fdScriptSetFlag(FLAG_FLOODED_HALL_WEST_MOAI_FILLED);
 }
 
-// Nothing more happens when Felix uses Move on the small blue rock of the flooded hall: Move slides
-// it as it slides a pillar, and the cue's function adds nothing.
-void scAquaRockInsideNoOperation(void)
+// Felix uses Move on the small blue rock of the flooded hall: Move's hand lifts it and sets it down
+// further on, as it moves a pillar, and nothing more happens.
+void scAquaRockInsideMoveBlueRock(void)
 {
 }
 
@@ -1978,7 +1978,7 @@ Sint32 scPrepareMap(void)
             actor->motionFlags  = 0;
             actor->groundHeight = 0;
             actor->y.fixed      = 0;
-            fdActorSelectAnimation((Sint32)actor, 0);
+            fdActorSelectAnimation(actor, 0);
             actor               = fdActorGetById(ACTOR_FLOODED_HALL_PUDDLE);
             actor->motionFlags  = 0;
             actor->groundHeight = 0;
@@ -2045,8 +2045,8 @@ Sint32 scPrepareMap(void)
     else if (scene == SCENE_AQUA_ROCK_INSIDE_AQUARIUS_STONE)
     {
         fdEffectStartBlankOverlay(0);
-        fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_AQUARIUS_STONE_BASE), 0);
-        fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_AQUARIUS_STONE), 0);
+        fdActorSetSpriteFlags(fdActorGetById(ACTOR_AQUARIUS_STONE_BASE), 0);
+        fdActorSetSpriteFlags(fdActorGetById(ACTOR_AQUARIUS_STONE), 0);
         scAquaRockInsideAddSpouts(COLLISION_STREAM_BEND, 8, -2);
         scAquaRockInsideAddSpouts(COLLISION_SECOND_SPOUTS, 8, 8);
         if (syGameFlagGet(FLAG_AQUA_ROCK_AQUARIUS_STONE_WATER_STONE_DOUSED))
@@ -3284,7 +3284,7 @@ LATE_DATA CUE AquaRockInsideFloodedHallCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_FLOODED_HALL_WEST_MOAI,
      FLAG_FLOODED_HALL_WEST_MOAI_FILLED, SCRIPT_REF(scAquaRockInsideDouseFloodedHallWestMoai)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FLOODED_HALL_BLUE_ROCK, CONDITION_ALWAYS,
-     (Sint32)((Uint8 *)scAquaRockInsideNoOperation + 1)},
+     SCRIPT_REF(scAquaRockInsideMoveBlueRock)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FLOODED_HALL_PUDDLE, FLAG_FLOODED_HALL_PUDDLE_FROZEN,
      SCRIPT_REF(scAquaRockInsideFreezePuddle)},
     {CUE_TABLE_END},

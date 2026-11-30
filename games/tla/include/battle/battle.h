@@ -199,8 +199,8 @@ typedef enum BATTLE_HIGHLIGHT
     HIGHLIGHT_FADE_IN  = 6  // the units listed fade in over 32 ticks
 } BATTLE_HIGHLIGHT;
 
-// The battle sprites' animations (AnimationObjectSelectAnimation numbers) that the battle code
-// picks by name.
+// The battle sprites' animations (fdActorSelectAnimation numbers) that the battle code picks by
+// name.
 typedef enum BATTLE_POSE
 {
     POSE_STILL      = 0, // held still: asleep/stunned/held enemy, or party standing between turns

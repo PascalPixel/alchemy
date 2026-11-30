@@ -186,6 +186,31 @@ typedef void (*COPY_FUNC)(void *, const void *, Sint32);
 // The sky scene's ticks, unless A or B ends it sooner.
 #define DAEDALUS_SKY_TICKS          800
 
+// The sky scene's other moments. A tick before the cover flies off, the canvas, where the missiles'
+// smoke trails are drawn, comes in front of every sprite. The cover flies off at DAEDALUS_COVER_OFF
+// and the blade at DAEDALUS_BLADE_OFF, both drawn until DAEDALUS_THROWN_GONE. The forest scrolls by
+// until DAEDALUS_CANOPY_STOP. After DAEDALUS_MISSILES_GONE the missiles are no longer drawn and the
+// sky stops scrolling. The hull falls away at DAEDALUS_HULL_OFF and is drawn until
+// DAEDALUS_HULL_GONE; the light-up sound plays as the core is bared, and the canvas drops behind
+// the sprites of priority 1 (the canopy and the hull) at DAEDALUS_CANVAS_BEHIND. From
+// DAEDALUS_RUSH_START the sky scrolls a pixel a tick, two from halfway to DAEDALUS_RUSH_END, as the
+// rocket goes; after DAEDALUS_FLAME_COLORS the canvas's colours step from the smoke's towards
+// OrangePaletteB's flames.
+#define DAEDALUS_TRAILS_FRONT       279
+#define DAEDALUS_COVER_OFF          280
+#define DAEDALUS_BLADE_OFF          288
+#define DAEDALUS_THROWN_GONE        316
+#define DAEDALUS_CANOPY_STOP        473
+#define DAEDALUS_MISSILES_GONE      489
+#define DAEDALUS_HULL_OFF           506
+#define DAEDALUS_LIGHT_UP_SOUND     510
+#define DAEDALUS_CANVAS_BEHIND      528
+#define DAEDALUS_HULL_GONE          540
+#define DAEDALUS_RUSH_START         578
+#define DAEDALUS_RUSH_END           594
+#define DAEDALUS_RUSH_STEP_TICKS    8
+#define DAEDALUS_FLAME_COLORS       602
+
 // The fall's ticks, and its runs of EXTRA_PARTICLES: each missile's FALL_BURST_SLOTS, of which its
 // two bursts use the first, and from FALL_TRAILS each missile's trail of FALL_TRAIL_LENGTH flames.
 #define DAEDALUS_FALL_TICKS         109
@@ -219,6 +244,10 @@ typedef void (*COPY_FUNC)(void *, const void *, Sint32);
 #define DAEDALUS_MISSILE_COPIES     15
 #define DAEDALUS_MISSILE_COUNT      (DAEDALUS_MISSILE_COPIES + 1)
 #define DAEDALUS_MISSILE_PALETTE    14
+// The rocket's 32x64 picture in 256 colours, and MissileTiles as decoded: the 16x8 missile's 64
+// bytes and 192 more after it (missile_leftover.tsv), all copied to the missile's VRAM.
+#define DAEDALUS_ROCKET_BYTES       (32 * 64)
+#define MISSILE_TILES_BYTES         256
 
 // Runs of EXTRA_PARTICLES in the sky scene: each missile's trail of DAEDALUS_TRAIL_LENGTH, the
 // flames of the rocket's launch, its exhaust, the bursts that rise from the foot of the view as it
@@ -428,7 +457,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             i                ^= frame;
             syWordsCopy((void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
                         DECODE_BUFFER + i * OBJ_32X32_8BPP_BYTES,
-                        32 * 64);
+                        DAEDALUS_ROCKET_BYTES);
             src = (const Uint8 *)syResourceGetTableEntry(RESOURCE_MISSILE_TILES);
             syWordsCopy(
                 (void *)&OBJ_PLTT_COLOR(DAEDALUS_MISSILE_PALETTE, 0), src, PALETTE_BANK_BYTES);
@@ -438,9 +467,13 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 16, 8, OBJ_SIZE_16X8, OBJ_PALETTE(DAEDALUS_MISSILE_PALETTE));
             object->priority                 = 1;
             state->sprites[DAEDALUS_MISSILE] = object;
-            syWordsCopy(
-                (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0), DECODE_BUFFER, 256);
+            syWordsCopy((void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
+                        DECODE_BUFFER,
+                        MISSILE_TILES_BYTES);
             ASM_NOTHING();
+            // The copies show the missile's tiles in its palette: btEffectSpriteAcquire leaves the
+            // shape and the palette passed to it (the canopy's) unused, and the copy of the
+            // missile's first bytes sets them.
             for (i = 0; i != DAEDALUS_MISSILE_COPIES; i++)
             {
                 state->sprites[DAEDALUS_MISSILE + 1 + i] =
@@ -662,7 +695,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 *palette = RGB(r, g, b);
             }
             // The cover flies off, and the missiles follow it two at a time.
-            if (frame == 280)
+            if (frame == DAEDALUS_COVER_OFF)
             {
                 syWordsCopy((void *)BG_PLTT,
                             (const void *)syResourceGetTableEntry(RESOURCE_SMOKE_SHEET),
@@ -670,24 +703,24 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 state->particles[DAEDALUS_COVER_MOTION].variant = 1;
             }
             // The blade flies off, spinning.
-            if (frame == 288)
+            if (frame == DAEDALUS_BLADE_OFF)
                 state->particles[DAEDALUS_BLADE_MOTION].variant = 1;
-            if (frame == 279)
+            if (frame == DAEDALUS_TRAILS_FRONT)
             {
                 REG_BG2PA  = Q_8_8(0.5);
                 REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
                 REG_BG2PA  = Q_8_8(0.5);
             }
             // The hull falls away.
-            if (frame == 506)
+            if (frame == DAEDALUS_HULL_OFF)
                 state->particles[DAEDALUS_HULL_MOTION].variant = 1;
-            if (frame == 489)
+            if (frame == DAEDALUS_MISSILES_GONE)
             {
                 REG_BG2PA          = Q_8_8(0.5);
                 REG_BG2CNT         = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
                 state->scrollStepX = 0;
             }
-            if (frame == 528)
+            if (frame == DAEDALUS_CANVAS_BEHIND)
             {
                 REG_BG2PA  = Q_8_8(0.5);
                 REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
@@ -730,7 +763,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     p->variant++;
                 }
             }
-            if (frame <= 473)
+            if (frame <= DAEDALUS_CANOPY_STOP)
                 canopyScroll += toFIXED(1) / 2;
             canopyX = canopyScroll + camera;
             if (canopyX >= toFIXED(CANOPY_PICTURE_SIZE))
@@ -783,14 +816,14 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     sySoundPlayStub(SE_CLATTER);
                 }
             }
-            if (frame == 510)
+            if (frame == DAEDALUS_LIGHT_UP_SOUND)
                 sySoundPlayStub(SE_SOL_SANCTUM_LIGHT_UP);
             if (frame == DAEDALUS_FIRE_TICK)
             {
                 state->shakeFrame = 10;
                 sySoundPlayStub(SE_CRASH);
             }
-            if (frame == 578)
+            if (frame == DAEDALUS_RUSH_START)
                 sySoundPlayStub(SE_WAVE_HIGH);
             for (i = 0; i != DAEDALUS_MISSILE_COUNT; i++)
             {
@@ -831,7 +864,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     p->velocityZ  = (syRandom() & 0x3fff) - toFIXED(0.125);
                 }
             }
-            if (frame <= 489)
+            if (frame <= DAEDALUS_MISSILES_GONE)
             {
                 for (i = DAEDALUS_MISSILE_COUNT / 2; i != DAEDALUS_MISSILE_COUNT; i++)
                 {
@@ -851,13 +884,13 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                             0);
                 }
             }
-            if (frame == 578)
+            if (frame == DAEDALUS_RUSH_START)
             {
                 state->scrollInterval = 1;
                 state->scrollTimer    = 0;
             }
-            if (frame >= 578 && frame < 594)
-                state->scrollStepX = ~((frame - 578) / 8);
+            if (frame >= DAEDALUS_RUSH_START && frame < DAEDALUS_RUSH_END)
+                state->scrollStepX = ~((frame - DAEDALUS_RUSH_START) / DAEDALUS_RUSH_STEP_TICKS);
             for (i = 0; i != 2; i++)
             {
                 place.x = camera - swayX + bobX + toFIXED(120);
@@ -866,7 +899,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 fdRenderApplyProjectedPlacementStub(
                     state->sprites[DAEDALUS_LEFT_LEG + i], &place, &pieceScale, 0);
             }
-            if (frame <= 316)
+            if (frame <= DAEDALUS_THROWN_GONE)
             {
                 PARTICLE *p;
 
@@ -905,7 +938,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 fdRenderApplyProjectedPlacementStub(
                     state->sprites[DAEDALUS_CORE], &place, &pieceScale, 0);
                 p = &state->particles[DAEDALUS_ROCKET_MOTION];
-                if (frame > 602)
+                if (frame > DAEDALUS_FLAME_COLORS)
                     btEffectStepPaletteToResource(RESOURCE_ORANGE_PALETTE_B);
                 if (frame == DAEDALUS_FIRE_TICK + 2)
                 {
@@ -1190,7 +1223,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 fdRenderApplyProjectedPlacementStub(
                     state->sprites[DAEDALUS_RIGHT_LEG + i], &place, &pieceScale, 0);
             }
-            if (frame <= 489)
+            if (frame <= DAEDALUS_MISSILES_GONE)
             {
                 for (i = 0; i != DAEDALUS_MISSILE_COUNT / 2; i++)
                 {
@@ -1204,7 +1237,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                             state->sprites[DAEDALUS_MISSILE + i], &place, &pieceScale, 0);
                 }
             }
-            if (frame < 540)
+            if (frame < DAEDALUS_HULL_GONE)
             {
                 PARTICLE *p;
 
@@ -1228,7 +1261,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         state->sprites[DAEDALUS_HULL + i], &place, &pieceScale, 0);
                 }
             }
-            if (frame <= 316)
+            if (frame <= DAEDALUS_THROWN_GONE)
             {
                 PARTICLE *p;
 

@@ -230,7 +230,7 @@ Sint32 fdCheckConfiguredKeysAndCount(ACTOR *actor)
 // lies this far ahead of it, and a pushed actor first tests the way this far beyond it.
 #define SHIP_PROBE_RADIUS 19
 #define SHIP_PUSH_REACH   15
-#define PUSHED_PROBE      21
+#define SHIP_PUSHED_PROBE 21
 
 // SC_SAIL (LEADER_MOVEMENT_SHIP_ON_MAP): the ship moved by the direction pad on a field map, as the
 // party's actor (MainRoutineStateWork.ownerOverride), as at Lemuria's entrance; A leaves the ship.
@@ -395,19 +395,19 @@ push_objects:
             if (!fdActorScriptCheckOverlap(other, &testPos.x))
             {
                 SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                syVectorAddPolarOffset(toFIXED(PUSHED_PROBE), direction, &testPos);
+                syVectorAddPolarOffset(toFIXED(SHIP_PUSHED_PROBE), direction, &testPos);
                 if (!fdMapGridCheckCollision(other, &testPos))
                 {
                     SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
                     syVectorAddPolarOffset(
-                        toFIXED(PUSHED_PROBE), direction + FIELD_PROBE_ANGLE, &testPos);
+                        toFIXED(SHIP_PUSHED_PROBE), direction + FIELD_PROBE_ANGLE, &testPos);
                     // The same probe is tested twice.
                     if (!fdMapGridCheckCollision(other, &testPos)
                         && !fdMapGridCheckCollision(other, &testPos))
                     {
                         SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
                         syVectorAddPolarOffset(
-                            toFIXED(PUSHED_PROBE), direction - FIELD_PROBE_ANGLE, &testPos);
+                            toFIXED(SHIP_PUSHED_PROBE), direction - FIELD_PROBE_ANGLE, &testPos);
                         if (!fdMapGridCheckCollision(other, &testPos))
                         {
                             syVectorAddPolarOffset(

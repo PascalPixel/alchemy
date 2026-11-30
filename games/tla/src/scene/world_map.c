@@ -578,7 +578,7 @@ void scWorldMapLeaveShip(void)
         // WORLD_MAP_COLLISION_SEA_LAST.
         if ((Uint32)(metatile - WORLD_MAP_COLLISION_SEA_FIRST) <= 2)
             shore = 1;
-        if ((block->unusedAfterPlace & WORLD_MAP_BLOCK_LANDING) == 0 && shore != 0)
+        if ((block->terrain & WORLD_MAP_BLOCK_LANDING) == 0 && shore != 0)
         {
             blocked = 1;
         }

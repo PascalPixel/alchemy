@@ -677,14 +677,14 @@ void                scTrialRoadUpdateFountains(void);
         if (side == 0)                                                                             \
         {                                                                                          \
             if (stage == 3)                                                                        \
-                fdMapGridCopyMetatileTilesMetatilesRect(0, 120, 1, 2, leftX, stage);               \
+                fdMapGridCopyDrawnPicturesRect(0, 120, 1, 2, leftX, stage);                        \
             fdMapGridCopyMetatilesLayered(127, 3, 1, 2, upperLeftX, 3);                            \
             fdMapGridCopyMetatileAttributes(groundLeftX, 127, 1, 1, leftX, 8);                     \
         }                                                                                          \
         else                                                                                       \
         {                                                                                          \
             if (stage == 3)                                                                        \
-                fdMapGridCopyMetatileTilesMetatilesRect(0, 120, 1, 2, rightX, stage);              \
+                fdMapGridCopyDrawnPicturesRect(0, 120, 1, 2, rightX, stage);                       \
             fdMapGridCopyMetatilesLayered(127, 3, 1, 2, upperRightX, 3);                           \
             fdMapGridCopyMetatileAttributes(groundRightX, 127, 1, 1, rightX, 8);                   \
         }                                                                                          \

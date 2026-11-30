@@ -374,14 +374,14 @@ void scGabombaCatacombsUncoverMadPlant(void)
 // of weeds, metatiles (7, 11) to (7, 14), on to the stairs down to the stream cave.
 void scGabombaCatacombsRevealWall(void)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(0, 0, 1, 2, 7, 11);
+    fdMapGridCopyDrawnPicturesRect(0, 0, 1, 2, 7, 11);
     fdMapCopyMetatileAttributeRect(2, 4, 1, 1, 7, 14);
 }
 
 // As Reveal wears off, the wall north of the ring of weeds closes again.
 void scGabombaCatacombsHideWall(void)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(1, 0, 1, 2, 7, 11);
+    fdMapGridCopyDrawnPicturesRect(1, 0, 1, 2, 7, 11);
     fdMapCopyMetatileAttributeRect(2, 5, 1, 1, 7, 14);
 }
 

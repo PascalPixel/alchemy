@@ -162,8 +162,7 @@ void          fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
         {
             Sint32 n;
 
-            fdMapGridCopyMetatileTilesMetatilesRectStub(
-                srcX + x, srcZ + z, 1, 1, windowX + x, windowZ + z);
+            fdMapGridCopyDrawnPicturesRectStub(srcX + x, srcZ + z, 1, 1, windowX + x, windowZ + z);
             fdMapGridGetMetatileAt(FIELD_METATILE_ORIGIN(metatile[i * 2]),
                                    FIELD_METATILE_ORIGIN(metatile[i * 2 + 1]),
                                    2)
@@ -194,7 +193,7 @@ void fdTileCopiesRestore(void)
     {
         TOUCH_COPY *entry = &base->copies[i];
 
-        fdMapGridCopyMetatileTilesMetatilesRectStub(
+        fdMapGridCopyDrawnPicturesRectStub(
             entry->toX, entry->toZ, 1, 1, entry->fromX, entry->fromZ);
         fdMapGridGetMetatileAt(
             FIELD_METATILE_ORIGIN(entry->metatileX), FIELD_METATILE_ORIGIN(entry->metatileZ), 2)
@@ -249,7 +248,7 @@ void fdCycloneCopyTouchedMetatiles(
             Sint32 dz = metatileZ - top;
             Sint32 n;
 
-            fdMapGridCopyMetatileTilesMetatilesRectStub(toX + dx, toZ + dz, 1, 1, x + dx, z + dz);
+            fdMapGridCopyDrawnPicturesRectStub(toX + dx, toZ + dz, 1, 1, x + dx, z + dz);
             fdMapGridGetMetatileAt(FIELD_METATILE_ORIGIN(cx), FIELD_METATILE_ORIGIN(cz), 2)
                 ->collisionCode = 0;
             n                   = TouchCopiesWork.count;

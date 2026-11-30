@@ -97,7 +97,7 @@
 	stub fdMapGridGetTerrainKindOrBumpAt
 	stub fdMapCopyMetatilesRect
 	stub fdMapCopyMetatileAttributeRect
-	stub fdMapGridCopyMetatileTilesMetatilesRect
+	stub fdMapGridCopyDrawnPicturesRect
 	stub fdMapGridCheckCollision
 	stub fdMapCopyRawMetatilesRect
 	stub fdActorSetSpriteFlags

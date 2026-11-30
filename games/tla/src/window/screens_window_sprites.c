@@ -1,10 +1,6 @@
 // The sprites a window carries (icons, cursors and the speakers' portraits), and the window spans
 // the screen transition reads. Part of screens.c.
 
-// The bits of a sprite's OAM x (nine) and y (eight), which wrap round the screen.
-#define OAM_X_MASK 0x1ff
-#define OAM_Y_MASK 0xff
-
 // Creates a window sprite for the VRAM cache slot `slot` and attaches it to `window`, placed at
 // (offsetX, offsetY) pixels from the window's inner corner (one tile in from its top-left border).
 // `oamFlags` holds the OAM shape and size bits. Releases the slot and returns NULL when no sprite
@@ -25,8 +21,8 @@ mnWindowSpriteCreate(Sint32 slot, Sint32 oamFlags, WINDOW *window, Sint32 offset
     // Window tiles to screen pixels, wrapped to OAM's 9-bit X and 8-bit Y.
     x                                   = offsetX + window->x * 8 + 8;
     y                                   = offsetY + window->y * 8 + 8;
-    x                                  &= OAM_X_MASK;
-    y                                  &= OAM_Y_MASK;
+    x                                  &= OBJ_X_MASK;
+    y                                  &= OBJ_Y_MASK;
     *(Uint32 *)&sprite->sprite.oam      = OBJ_X(x) | y | oamFlags;
     // Attribute 2: the first tile of the slot's VRAM block (32 bytes a tile).
     ((Uint32 *)&sprite->sprite.oam)[1]  = VramCacheEntries[slot].offset >> 5;
@@ -185,19 +181,19 @@ void mnWindowSpriteSetPriority(void *sprite, Sint32 priority)
         ((WINDOW_SPR *)sprite)->depth = ~priority;
 }
 
-// A line's window span with no window: left and right both at 224.
-#define WINDOW_SPAN_EMPTY WIN_RANGE(224, 224)
-
 // The ARM routine that mnScanlineWindowFillSpans copies to RAM and runs,
 // mnScanlineWindowBuildSpans; it returns the end of the spans it wrote.
 typedef Uint16 *(*WINDOW_SPAN_ROUTINE)(Uint16 *spans, Uint16 *tilemap);
+
+// A line's window span with no window: left and right both at 224.
+#define WINDOW_SPAN_EMPTY WIN_RANGE(224, 224)
 
 // Fills `spans`, a page of the screen transition's window edges past its WININ and WINOUT, with the
 // windows' horizontal extent on each of the 160 scan lines: (left << 8) | right in the second
 // halfword (WIN1H) of each line's pair, read from the UI tilemap by the ARM function
 // mnScanlineWindowBuildSpans (window_spans.c), copied into RAM for the call. With no window state,
 // every line gets an empty span.
-void            mnScanlineWindowFillSpans(void *spans)
+void mnScanlineWindowFillSpans(void *spans)
 {
     WIN_STATE *state = RamHeapSlots->windowState;
 

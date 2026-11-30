@@ -6,6 +6,12 @@
 #include "field/mode_stubs.h"
 #include "field/field_mode.h"
 
+extern const SND_TEST_VALUES DebugSoundTestStartValues;
+extern const Uint8           SoundTestMusicString[], SoundTestJingleString[], SoundTestSeString[],
+    SoundTestPresetString[];
+extern Uint8       MsgFullPpAndMoney[];
+extern const Uint8 DebugShortcutNoAbilityName[];
+
 // The sound test's rows (SND_TEST_VALUES.values), and how many sound presets its last row steps
 // through.
 typedef enum SND_TEST_ROW
@@ -55,10 +61,6 @@ WINDOW *mnDebugSoundTestOpen(void)
     mnCursorSetPosImmediateStub(&state->cursor, (window->x << 3) - 4, (window->y << 3) + 12);
     return window;
 }
-
-extern const SND_TEST_VALUES DebugSoundTestStartValues;
-extern const Uint8           SoundTestMusicString[], SoundTestJingleString[], SoundTestSeString[],
-    SoundTestPresetString[];
 
 // Unused: the debug sound test. Four values (music, jingle, sound effect, sound preset) start from
 // DebugSoundTestStartValues; up and down pick one, left and right step it by 1, L and R by
@@ -177,11 +179,9 @@ void mnDebugMenuRelease(void)
     syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
-extern Uint8 MsgFullPpAndMoney[];
-
 // Opens the debug menu's window: its five rows, from "Full PP and Money" (MsgFullPpAndMoney) to
 // "Change of hero", with a divider under each.
-WINDOW      *mnDebugMenuOpen(void)
+WINDOW *mnDebugMenuOpen(void)
 {
     SETTINGS_MENU_STATE *state  = RamHeapSlots->settingsMenu;
     WINDOW              *window = mnWindowCreate(6, 2, 18, 16, WINDOW_FLAG_INSTANT);
@@ -509,11 +509,9 @@ void mnDebugShortcutRelease(void)
     syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
-extern const Uint8 DebugShortcutNoAbilityName[];
-
 // Draws an ability's name in the shortcut grid; ability 0, an empty place, draws
 // DebugShortcutNoAbilityName.
-void               mnDebugShortcutDrawAbility(Sint32 ability, Sint32 window, Sint32 x, Sint32 y)
+void mnDebugShortcutDrawAbility(Sint32 ability, Sint32 window, Sint32 x, Sint32 y)
 {
     if (ability != 0)
         mnTextDrawMessageAsTiles(ability + (Sint32)MsgAbilityName, (WINDOW *)window, x, y);

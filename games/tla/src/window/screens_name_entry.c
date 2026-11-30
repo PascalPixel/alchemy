@@ -12,17 +12,17 @@
 // characters of their own that join the kana before them. The other editions have no marks: in the
 // first function's place they keep one that accepts every letter, and they drop the second.
 #if LANGUAGE == LANGUAGE_JAPANESE
+extern const Uint8 NameEntryVoicedMarkRanges[];
+extern const Uint8 NameEntrySemivoicedMarkRanges[];
+
 // The keyboard's keys for the kana voicing marks (TEXT_MARK_VOICED and TEXT_MARK_SEMIVOICED), as
 // its tilemap's low bytes hold them.
 #    define NAME_VOICED_KEY     254
 #    define NAME_SEMIVOICED_KEY 255
 
-extern const Uint8 NameEntryVoicedMarkRanges[];
-extern const Uint8 NameEntrySemivoicedMarkRanges[];
-
 // Returns whether `letter` may follow `prev` in a name: any character but a voicing mark may, and a
 // voicing mark only after a kana in its table of ranges (pairs of first and last kana, ended by 0).
-Bool               mnNameEntryAcceptsMark(Sint32 letter, Sint32 prev)
+Bool mnNameEntryAcceptsMark(Sint32 letter, Sint32 prev)
 {
     const Uint8 *range;
 

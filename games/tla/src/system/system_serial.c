@@ -711,12 +711,12 @@ void sySerialStepBlockTransfer(void)
     }
 }
 
-extern Uint8 MapGridMetatileBuffer[];
-
 // An empty function the link test calls to waste time.
-void         sySerialTestDelay(void)
+void sySerialTestDelay(void)
 {
 }
+
+extern Uint8 MapGridMetatileBuffer[];
 
 // The link test's block: LINK_TEST_TILES tiles' worth of bytes, shown from tile LINK_TEST_TILE of
 // character block 0.

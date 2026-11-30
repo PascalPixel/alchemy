@@ -272,10 +272,10 @@ static void scKolimaForestFloodgateDrawWaterLevel(void)
     }
 
     // The full pool's own metatile (10, 50), which it copies in as metatile (10, 18), takes
-    // metatile (70, 42), a wall, so the water under the west end of the last log of
-    // KolimaForestFloodgateDefaultLogs stays a wall once the log has been shoved away. Its picture
-    // shows from the next time the pool fills. XXX: what that picture is; a map photo of the full
-    // pool with that log shoved off (10, 18) would settle it.
+    // metatile (70, 42), a wall, for the water under the west end of the last log of
+    // KolimaForestFloodgateDefaultLogs. Nothing of it ever shows: that log cannot be shoved, as no
+    // metatile beside it is METATILE_BEHAVIOR_KOLIMA_FOREST_RIVERBED (which lies on rows 7 to 16
+    // alone), so the log's own metatiles are always drawn and marked over it.
     fdMapGridCopyMetatiles(70, 42, 1, 1, 10, 50);
 
     if (*KolimaForestFloodgateWaterHigh == 1)

@@ -475,11 +475,11 @@ void fdEffectSpawnDustPuff(ACTOR *src, Sint32 color)
         {
             case 1:
                 fdActorSelectAnimationStub(actor, 2);
-                fdActorStartScriptStub(actor, (const Sint32 *)FieldEffectBurstParticleScriptA);
+                fdActorStartScriptStub(actor, (const Sint32 *)DustPuffLongScript);
                 break;
             default:
                 fdActorSelectAnimationStub(actor, 1);
-                fdActorStartScriptStub(actor, (const Sint32 *)FieldEffectBurstParticleScriptB);
+                fdActorStartScriptStub(actor, (const Sint32 *)DustPuffShortScript);
                 break;
         }
 

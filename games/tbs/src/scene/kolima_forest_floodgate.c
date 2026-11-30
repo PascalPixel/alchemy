@@ -463,9 +463,9 @@ static void scKolimaForestFloodgatePushBankLogWest(void)
     fdScriptWait(6);
     sySoundPlay(SE_HEAVY_MOVE);
     fdActorSetSpeedAndAcceleration(ACTOR_BANK_LOG, 0.5, 0.2);
-    // XXX: shoved west, the bank log still turns through LOG_ANIMATION_ROLL_EAST's pictures;
-    // whether it is seen rolling backward would be settled by recording this push from its east
-    // side.
+    // Shoved west, the bank log still turns through LOG_ANIMATION_ROLL_EAST's pictures, but it is
+    // not seen rolling backward: those pictures draw the bark afresh each time, so the roll shows
+    // no way of turning.
     fdActorSetAnimation(ACTOR_BANK_LOG, LOG_ANIMATION_ROLL_EAST);
     fdActorSetDestination(ACTOR_BANK_LOG, 72, 176);
     fdScriptWait(6);

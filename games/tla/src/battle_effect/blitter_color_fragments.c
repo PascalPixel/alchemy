@@ -45,3 +45,21 @@ FRAGMENT BattleEffectColorForward(void)
     below            |= pixel;
     CANVAS_WORD_NEXT  = below;
 }
+
+FRAGMENT BattleEffectColorReverse(void)
+{
+    below             = *(Uint32 *)canvas;
+    pixel             = *picture--;
+    below            += pixel;
+    pixel             = *picture--;
+    below            += pixel << 8;
+    pixel             = *picture--;
+    below            += pixel << 16;
+    pixel             = *picture--;
+    below            += pixel << 24;
+    pixel             = below & cap;
+    below            &= ~cap;
+    pixel            -= pixel >> 6;
+    below            |= pixel;
+    CANVAS_WORD_NEXT  = below;
+}

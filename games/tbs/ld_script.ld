@@ -305,7 +305,6 @@ SECTIONS
         "*/games/tbs/src/battle_effect/blitter_template.o"(.text)
         "*/games/tbs/src/battle_effect/battle_effect_table.o"(.data)
         "*/games/tbs/src/battle_effect/blitter_color_fragments.o"(.text)
-        "*/games/tbs/src/battle_effect/blitter_color_fragments_rest.o"(.text)
         "*/games/tbs/src/battle_effect/blitter_operands.o"(.data)
         . = ABSOLUTE(ROM_SHIFT + CREDITS_BANK_START);
         "*/games/tbs/src/menu/credits_stubs.o"(.text)

@@ -1814,8 +1814,8 @@ void scIsletsPushCrateOffLedge(void)
     {
         // The lower crate can be pushed again (fdLeaderCanPushObjectAhead).
         first->sceneCount = 0;
-        // XXX: no behaviour is passed, so the upper metatile takes whatever the fourth argument's
-        // register holds; the call's disassembly would settle which.
+        // No behaviour is passed, but the fourth argument's register still holds the 0 just stored
+        // in sceneCount, so the lower crate's metatile is opened on the upper layer.
         ((void (*)())scIsletsSetMetatileCollision)(
             IsletsFirstCrateX, IsletsFirstCrateZ, ISLETS_UPPER_LAYER);
     }

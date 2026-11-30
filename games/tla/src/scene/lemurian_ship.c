@@ -374,12 +374,14 @@ ACTOR_PLACE       *scGetActorPlacements(void)
             case ENTRANCE_SIX_JELLY_ROOM_FROM_LEDGE_ROOM_WEST:
             case ENTRANCE_SIX_JELLY_ROOM_FROM_LEDGE_ROOM_EAST:
                 return LemurianShipSixJellyRoomPlacements;
-            case LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_AQUA_HYDRA_NORTHEAST_A:
             case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_WEST:
             case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_EAST:
-            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM                            : return LemurianShipLedgeRoomPlacements;
-            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL              :
-            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM                            : return LemurianShipPipeRoomPlacements;
+            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM:
+            case LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_AQUA_HYDRA_NORTHEAST_A:
+                return LemurianShipLedgeRoomPlacements;
+            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM:
+            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL:
+                return LemurianShipPipeRoomPlacements;
         }
     }
     else if (MainRoutineStateWork.next == SCENE_LEMURIAN_SHIP_AQUA_HYDRA)
@@ -551,14 +553,15 @@ const CUE *scGetCues(void)
             case ENTRANCE_SIX_JELLY_ROOM_FROM_WEST_HALL:
             case ENTRANCE_SIX_JELLY_ROOM_FROM_EAST_HALL:
             case ENTRANCE_SIX_JELLY_ROOM_FROM_LEDGE_ROOM_WEST:
-            case ENTRANCE_SIX_JELLY_ROOM_FROM_LEDGE_ROOM_EAST                  : return LemurianShipSixJellyRoomCues;
+            case ENTRANCE_SIX_JELLY_ROOM_FROM_LEDGE_ROOM_EAST: return LemurianShipSixJellyRoomCues;
+            case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_WEST:
+            case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_EAST:
+            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM:
             case LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_AQUA_HYDRA_NORTHEAST_A:
-            case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_WEST                  :
-            case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_EAST                  :
-            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM                            : return LemurianShipLedgeRoomCues;
-            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL              :
-            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM                            : return LemurianShipPipeRoomCues;
-            default                                                            : return LemurianShipCabinCues;
+                return LemurianShipLedgeRoomCues;
+            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM:
+            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL: return LemurianShipPipeRoomCues;
+            default                                              : return LemurianShipCabinCues;
         }
     }
     else if (MainRoutineStateWork.next == SCENE_LEMURIAN_SHIP_AQUA_HYDRA)
@@ -1497,12 +1500,16 @@ Sint32 scInit(void)
             case ENTRANCE_SIX_JELLY_ROOM_FROM_LEDGE_ROOM_EAST:
                 scLemurianShipSetUpSixJellyRoom();
                 break;
-            case LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_AQUA_HYDRA_NORTHEAST_A:
             case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_WEST:
             case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_EAST:
-            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM                            : scLemurianShipSetUpLedgeRoom(); break;
-            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL              :
-            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM                            : scLemurianShipSetUpPipeRoom(); break;
+            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM:
+            case LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_AQUA_HYDRA_NORTHEAST_A:
+                scLemurianShipSetUpLedgeRoom();
+                break;
+            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM:
+            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL:
+                scLemurianShipSetUpPipeRoom();
+                break;
         }
     }
     else if (MainRoutineStateWork.next == SCENE_LEMURIAN_SHIP_AQUA_HYDRA)
@@ -1622,6 +1629,21 @@ void scLemurianShipSetUpLowerFloorJelly(Sint32 id)
     actor->groundHeight = -toFIXED(32);
 }
 
+// Spare metatiles in the map's top row whose behaviour, flags and height a beaten jelly's cells
+// take: the floor 32 pixels down with MAP_METATILE_PUSH for the cell the jelly sat on; the same
+// with MAP_METATILE_JUMP, a gap the leader jumps across, for the cells around it; and level floor
+// with no flags for the cell of a jelly in the room of the pipes.
+enum
+{
+    SPARE_SUNK_PUSH_FLOOR = 42,
+    SPARE_SUNK_JUMP_FLOOR,
+    SPARE_LEVEL_FLOOR
+};
+
+// Gives the metatile at (x, z) the behaviour, flags and height of a spare metatile.
+#define scLemurianShipTakeSpareMetatile(spare, x, z)                                               \
+    fdMapGridCopyMetatileAttributes(spare, 0, 1, 1, x, z)
+
 // Places a puddle on the lower floor, where its jelly sat.
 #define PLACE_ON_LOWER_FLOOR(id, x, z)                                                             \
     {                                                                                              \
@@ -1678,9 +1700,9 @@ void scLemurianShipSetUpSixJellyRoom(void)
     }
     if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_B))
     {
-        fdMapGridCopyMetatileAttributes(42, 0, 1, 1, 46, 5);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 45, 5);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 47, 5);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_PUSH_FLOOR, 46, 5);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 45, 5);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 47, 5);
         PLACE_ON_LOWER_FLOOR(ACTOR_SIX_JELLY_ROOM_PUDDLE_A, toFIXED(744), toFIXED(88));
         if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_B))
             fdActorSetPos(ACTOR_SIX_JELLY_ROOM_JELLY_B, 0, 0);
@@ -1693,11 +1715,11 @@ void scLemurianShipSetUpSixJellyRoom(void)
     {
         ACTOR *block = fdActorGetById(ACTOR_SIX_JELLY_ROOM_CRATE);
 
-        fdMapGridCopyMetatileAttributes(42, 0, 1, 1, 47, 9);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 46, 9);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 48, 9);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 47, 10);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 47, 8);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_PUSH_FLOOR, 47, 9);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 46, 9);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 48, 9);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 47, 10);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 47, 8);
         PLACE_ON_LOWER_FLOOR(ACTOR_SIX_JELLY_ROOM_PUDDLE_B, toFIXED(760), toFIXED(152));
         if (FIELD_METATILE(block->x.fixed) == 47 && FIELD_METATILE(block->z.fixed) == 8)
             fdActorPlaceBlocks(LemurianShipCrate);
@@ -1714,11 +1736,11 @@ void scLemurianShipSetUpSixJellyRoom(void)
         Sint32 x     = FIELD_METATILE(block->x.fixed);
         Sint32 z     = FIELD_METATILE(block->z.fixed);
 
-        fdMapGridCopyMetatileAttributes(42, 0, 1, 1, 49, 7);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 49, 6);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 50, 7);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 48, 7);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 49, 8);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_PUSH_FLOOR, 49, 7);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 49, 6);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 50, 7);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 48, 7);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 49, 8);
         PLACE_ON_LOWER_FLOOR(ACTOR_SIX_JELLY_ROOM_PUDDLE_C, toFIXED(792), toFIXED(120));
         if ((x == 48 && z == 7) || (x == 49 && z == 8))
             fdActorPlaceBlocks(LemurianShipCrate);
@@ -1731,7 +1753,7 @@ void scLemurianShipSetUpSixJellyRoom(void)
     }
     if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_E))
     {
-        fdMapGridCopyMetatileAttributes(42, 0, 1, 1, 51, 7);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_PUSH_FLOOR, 51, 7);
         PLACE_ON_LOWER_FLOOR(ACTOR_SIX_JELLY_ROOM_PUDDLE_D, toFIXED(824), toFIXED(120));
         if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_E))
             fdActorSetPos(ACTOR_SIX_JELLY_ROOM_JELLY_E, 0, 0);
@@ -1742,11 +1764,11 @@ void scLemurianShipSetUpSixJellyRoom(void)
     }
     if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_F))
     {
-        fdMapGridCopyMetatileAttributes(42, 0, 1, 1, 51, 9);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 51, 8);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 50, 9);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 52, 9);
-        fdMapGridCopyMetatileAttributes(43, 0, 1, 1, 51, 10);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_PUSH_FLOOR, 51, 9);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 51, 8);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 50, 9);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 52, 9);
+        scLemurianShipTakeSpareMetatile(SPARE_SUNK_JUMP_FLOOR, 51, 10);
         PLACE_ON_LOWER_FLOOR(ACTOR_SIX_JELLY_ROOM_PUDDLE_E, toFIXED(824), toFIXED(152));
         if (!fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_F))
             fdActorSetPos(ACTOR_SIX_JELLY_ROOM_JELLY_F, 0, 0);
@@ -1841,7 +1863,7 @@ void scLemurianShipSetUpPipeRoom(void)
     fdActorSetSpritePriority(ACTOR_PIPE_ROOM_CRATE, 1);
     if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_A))
     {
-        fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 48, 32);
+        scLemurianShipTakeSpareMetatile(SPARE_LEVEL_FLOOR, 48, 32);
         fdActorSetPosAndResetMotion(
             fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_A), toFIXED(776), 0, toFIXED(520));
         fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_A)->groundHeight = 0;
@@ -1854,7 +1876,7 @@ void scLemurianShipSetUpPipeRoom(void)
     }
     if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_B))
     {
-        fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 53, 32);
+        scLemurianShipTakeSpareMetatile(SPARE_LEVEL_FLOOR, 53, 32);
         fdActorSetPosAndResetMotion(
             fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_B), toFIXED(856), 0, toFIXED(520));
         fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_B)->groundHeight = 0;
@@ -1867,7 +1889,7 @@ void scLemurianShipSetUpPipeRoom(void)
     }
     if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_C))
     {
-        fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 43, 37);
+        scLemurianShipTakeSpareMetatile(SPARE_LEVEL_FLOOR, 43, 37);
         fdActorSetPosAndResetMotion(
             fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_C), toFIXED(696), 0, toFIXED(600));
         fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_C)->groundHeight = 0;
@@ -1880,7 +1902,7 @@ void scLemurianShipSetUpPipeRoom(void)
     }
     if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_D))
     {
-        fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 48, 37);
+        scLemurianShipTakeSpareMetatile(SPARE_LEVEL_FLOOR, 48, 37);
         fdActorSetPosAndResetMotion(
             fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_D), toFIXED(776), 0, toFIXED(600));
         fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_D)->groundHeight = 0;
@@ -1893,7 +1915,7 @@ void scLemurianShipSetUpPipeRoom(void)
     }
     if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_E))
     {
-        fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 50, 37);
+        scLemurianShipTakeSpareMetatile(SPARE_LEVEL_FLOOR, 50, 37);
         fdActorSetPosAndResetMotion(
             fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_E), toFIXED(808), 0, toFIXED(600));
         fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_E)->groundHeight = 0;
@@ -1906,7 +1928,7 @@ void scLemurianShipSetUpPipeRoom(void)
     }
     if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_PIPE_ROOM_G))
     {
-        fdMapGridCopyMetatileAttributes(44, 0, 1, 1, 48, 43);
+        scLemurianShipTakeSpareMetatile(SPARE_LEVEL_FLOOR, 48, 43);
         fdActorSetPosAndResetMotion(
             fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_G), toFIXED(776), 0, toFIXED(696));
         fdActorGetById(ACTOR_PIPE_ROOM_PUDDLE_G)->groundHeight = 0;
@@ -2568,6 +2590,9 @@ LEMURIAN_SHIP_WARP LemurianShipLowerDoors[LOWER_DOOR_COUNT + 2] = {
      2},
     {EXIT_PILLAR_ROOM_TO_CORRIDOR, (Sint32)LemurianShipDoorOpening, 31, 3},
     {EXIT_CORRIDOR_TO_ENGINE_ROOM, (Sint32)LemurianShipDoorOpening, 41, 51},
+    // Unused: the exits 11 and 12. The flooded hold's doors carry the dry hold's step cues, 1 and 2
+    // at cells (4, 23) and (10, 23), and scLemurianShipOpenLowerDoor reaches these rows by adding
+    // LOWER_DOOR_COUNT to the dry door's row, so it never compares these numbers.
     {11, (Sint32)LemurianShipDoorOpening, 4, 21},
     {12, (Sint32)LemurianShipDoorOpening, 10, 21},
 };

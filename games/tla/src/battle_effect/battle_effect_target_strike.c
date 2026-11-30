@@ -1,7 +1,8 @@
 // Target strikes (Numbing Sting, Cannibal Fang, Poisonous Bite, ...), Mad Zephyr and Blade Rain.
 // Part of battle_effect.c.
 
-// One slash strikes the first target among glints, in lightning colours.
+// One slash, a beam thrust out across the first target, strikes it among glints, in lightning
+// colours.
 //
 // Abilities: Numbing Sting, Paralytail.
 void btEffectRunNumbingSting(BATTLE_EFFECT_PARM *args)
@@ -198,9 +199,17 @@ void btEffectRunMadZephyr(BATTLE_EFFECT_PARM *args)
 // The hit's pictures in the sprite sheet, by style: SmokeSheet's six 24x48 puffs, FlashBurstSheet's
 // six 32x64 bursts, or StarCrossSheet's star.
 #define TARGET_STRIKE_HIT_PICTURES        12800
-// The bite's stages after the tornado sprite sheet: BeamImage for a slash, BlueDropletSheet
-// otherwise.
+// Where the strike's own pictures follow TornadoSheet's glints in the sprite sheet: BeamImage's six
+// pictures of a beam thrusting out for a slash (TargetStrikePictures), BlueDropletSheet's stages of
+// the closing fangs for a bite.
 #define TARGET_STRIKE_BITE_PICTURES       3200
+// A slash's glints show from its TARGET_STRIKE_GLINT_TICK to its TARGET_STRIKE_GLINT_END_TICK.
+#define TARGET_STRIKE_GLINT_TICK          12
+#define TARGET_STRIKE_GLINT_END_TICK      31
+// The user, as the drained motes reach it, shows white from TARGET_STRIKE_USER_FLASH_TICK to
+// TARGET_STRIKE_USER_FLASH_END_TICK.
+#define TARGET_STRIKE_USER_FLASH_TICK     55
+#define TARGET_STRIKE_USER_FLASH_END_TICK 90
 // Each hit has its own TARGET_STRIKE_HIT_SLOTS of the state's particles for its puffs of smoke or
 // flashes, and sets TARGET_STRIKE_HIT_PUFFS of them going; Angle Spike's slash sets only
 // TARGET_STRIKE_ANGLE_SPIKE_FLASHES.
@@ -250,8 +259,8 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         state->fadeStep  = 0;
     }
 
-    // The sprite sheets: motes, the tornado, the slashes or fangs, the style's colours and the
-    // hit's pictures (smoke, flashes or the star).
+    // The sprite sheets: motes, the glints, the slash's beam or the fangs, the style's colours and
+    // the hit's pictures (smoke, flashes or the star).
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_TORNADO_SHEET, state->sheet, 1, 0);
     if (TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_KIND) == STRIKE_KIND_SLASH)
@@ -507,7 +516,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                 }
             }
-            if (frame >= 12 && frame <= 31)
+            if (frame >= TARGET_STRIKE_GLINT_TICK && frame <= TARGET_STRIKE_GLINT_END_TICK)
                 glint = 1;
         }
         else if (frame < length + 4)
@@ -702,9 +711,9 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                 if (mode == TARGET_STRIKE_STYLE_MARS_ADDITIVE_DRAIN_BITES)
                     size = 8;
-                if (frame == 55)
+                if (frame == TARGET_STRIKE_USER_FLASH_TICK)
                     btEffectTintBattler(args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
-                if (frame == 90)
+                if (frame == TARGET_STRIKE_USER_FLASH_END_TICK)
                     btEffectTintBattler(args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
                 for (i = 0; i != TARGET_STRIKE_DRAWN_MOTES; i++)
                 {
@@ -971,6 +980,10 @@ UNUSED void btEffectRunBladeRain(BATTLE_EFFECT_PARM *args)
 #undef TARGET_STRIKE_MOTE_FLIGHT_TICKS
 #undef TARGET_STRIKE_HIT_PICTURES
 #undef TARGET_STRIKE_BITE_PICTURES
+#undef TARGET_STRIKE_GLINT_TICK
+#undef TARGET_STRIKE_GLINT_END_TICK
+#undef TARGET_STRIKE_USER_FLASH_TICK
+#undef TARGET_STRIKE_USER_FLASH_END_TICK
 #undef TARGET_STRIKE_HIT_SLOTS
 #undef TARGET_STRIKE_HIT_PUFFS
 #undef TARGET_STRIKE_ANGLE_SPIKE_FLASHES

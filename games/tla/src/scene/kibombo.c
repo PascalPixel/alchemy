@@ -170,32 +170,33 @@ enum
 typedef enum KIBOMBO_STATUE_GROUNDS_ACTOR_ID
 {
     // The stone pillar Move pushes for Piers (scKibomboMovePillarForPiers).
-    ACTOR_GROUNDS_PILLAR       = 11,
+    ACTOR_GROUNDS_PILLAR            = 11,
     // The Great Gabomba's two eyes, which light up as its mouth opens (scKibomboSetStatueMouth),
     // and its tongue (scKibomboSetStatueTongue).
-    ACTOR_STATUE_LEFT_EYE      = 12,
-    ACTOR_STATUE_RIGHT_EYE     = 13,
-    ACTOR_STATUE_TONGUE        = 14,
+    ACTOR_STATUE_LEFT_EYE           = 12,
+    ACTOR_STATUE_RIGHT_EYE          = 13,
+    ACTOR_STATUE_TONGUE             = 14,
     // Two unseen blocks (SPRITE_UNSEEN_BLOCK, black squares drawn transparent), hidden as the room
     // opens (scKibomboHideGroundsBlocks).
-    ACTOR_GROUNDS_FIRST_BLOCK  = 15,
-    ACTOR_GROUNDS_SECOND_BLOCK = 16,
-    // On the ceremony night: Akafubu, "Let us now present our jewel to the Great Gabomba!", and the
-    // eight warriors in a ring before him.
-    ACTOR_AKAFUBU              = 17,
-    ACTOR_WARRIOR_A            = 18,
-    ACTOR_WARRIOR_B            = 19,
-    ACTOR_WARRIOR_C            = 20,
-    ACTOR_WARRIOR_D            = 21,
-    ACTOR_WARRIOR_E            = 22,
-    ACTOR_WARRIOR_F            = 23,
-    ACTOR_WARRIOR_G            = 24,
-    ACTOR_WARRIOR_H            = 25,
-    ACTOR_KRADEN               = 26,
+    ACTOR_GROUNDS_FIRST_BLOCK       = 15,
+    ACTOR_GROUNDS_SECOND_BLOCK      = 16,
+    // On the ceremony night: Akafubu on the platform, "Let us now present our jewel to the Great
+    // Gabomba!", and the eight warriors in an arc at the foot of its steps, counted from the west
+    // end at (218, 420) round to the east end at (312, 406); the fourth stands right below him.
+    ACTOR_AKAFUBU                   = 17,
+    ACTOR_WARRIOR_FIRST_FROM_WEST   = 18,
+    ACTOR_WARRIOR_SECOND_FROM_WEST  = 19,
+    ACTOR_WARRIOR_THIRD_FROM_WEST   = 20,
+    ACTOR_WARRIOR_FOURTH_FROM_WEST  = 21,
+    ACTOR_WARRIOR_FIFTH_FROM_WEST   = 22,
+    ACTOR_WARRIOR_SIXTH_FROM_WEST   = 23,
+    ACTOR_WARRIOR_SEVENTH_FROM_WEST = 24,
+    ACTOR_WARRIOR_EIGHTH_FROM_WEST  = 25,
+    ACTOR_KRADEN                    = 26,
     // An unseen marker the Black Crystal rides on as Akafubu raises it
     // (scKibomboCarryBlackCrystal); Piers's, Jenna's and Sheba's rows take their own numbers, so it
     // follows Kraden.
-    ACTOR_CRYSTAL_MARKER       = 27
+    ACTOR_CRYSTAL_MARKER            = 27
 } KIBOMBO_STATUE_GROUNDS_ACTOR_ID;
 
 // The poses scKibomboSetStatueTongue gives the Great Gabomba's tongue, each in the sprite sheet's
@@ -214,11 +215,13 @@ typedef enum STATUE_TONGUE_POSE
     STATUE_TONGUE_TO_THE_GROUND_BY_FIRELIGHT
 } STATUE_TONGUE_POSE;
 
-// The village by day and on the ceremony night: after the puddle, the two candlesticks by a house's
-// door, the flame (by day the cooking fire's, at night burning on the totem pole in the square) and
-// the rope's two posts, on the ground below the ledge and on top of it. By day a woman remarks on
-// the warriors, two warriors keep the gate and the signal fire burns; at night villagers crowd the
-// square, an unseen block stands at a house's door and six candlesticks burn.
+// The village by day and on the ceremony night: after the puddle, the two candlesticks either side
+// of the north-east house's door, the flame (by day the cooking fire's, at night burning on the
+// totem pole in the square) and the rope's two posts, on the ground below the ledge and on top of
+// it. By day a woman remarks on the warriors, two warriors keep the gate and the signal fire burns;
+// at night villagers crowd the square, an unseen block stands in the north-west house's door and a
+// candlestick burns by each of the six houses' doors (entrances 3 to 8, named by the house's place
+// in the village).
 enum
 {
     ACTOR_WEST_CANDLESTICK = 9,
@@ -248,12 +251,12 @@ enum
     ACTOR_EAST_GATE_GUARD,
     ACTOR_SIGNAL_FIRE = 25,
     ACTOR_DOOR_BLOCK  = 29,
-    ACTOR_LIT_CANDLESTICK_A,
-    ACTOR_LIT_CANDLESTICK_B,
-    ACTOR_LIT_CANDLESTICK_C,
-    ACTOR_LIT_CANDLESTICK_D,
-    ACTOR_LIT_CANDLESTICK_E,
-    ACTOR_LIT_CANDLESTICK_F
+    ACTOR_CANDLESTICK_AT_NORTHWEST_DOOR,
+    ACTOR_CANDLESTICK_AT_NORTHEAST_DOOR,
+    ACTOR_CANDLESTICK_AT_EAST_DOOR,
+    ACTOR_CANDLESTICK_AT_WEST_DOOR,
+    ACTOR_CANDLESTICK_AT_SOUTHWEST_DOOR,
+    ACTOR_CANDLESTICK_AT_SOUTHEAST_DOOR
 };
 
 // The houses, inn and shops (SceneIdKibomboHouses).
@@ -1692,7 +1695,7 @@ void scKibomboDeadEndByTheStatue(void)
     // "It's a dead end..."
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_PIERS, 0);
     fdCameraSetSpeed(2.4);
-    fdCameraGetActor()->motionFlags = done;
+    fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(200, CAMERA_KEEP, 180, 1);
     fdCameraWaitForArrival();
     fdScriptWait(10);
@@ -2136,7 +2139,7 @@ void scKibomboCreateBlackCrystal(void)
     }
 }
 
-// Unused: with the leader up high, takes the door's unseen block away and draws the first lit
+// Unused: with the leader up high, takes the north-west door's unseen block away and draws its
 // candlestick in front; lower down, puts the block back at the house's door and the candlestick
 // behind.
 UNUSED void scKibomboPlaceDoorBlockByHeight(void)
@@ -2146,13 +2149,13 @@ UNUSED void scKibomboPlaceDoorBlockByHeight(void)
     if (leader->y.fixed > toFIXED(16))
     {
         fdActorSetPos(ACTOR_DOOR_BLOCK, 0, 0);
-        fdActorSetSpritePriority(ACTOR_LIT_CANDLESTICK_A, 2);
+        fdActorSetSpritePriority(ACTOR_CANDLESTICK_AT_NORTHWEST_DOOR, 2);
     }
     else
     {
         scFieldActorSetPosAndResetMotion(
             fdActorGetById(ACTOR_DOOR_BLOCK), toFIXED(120), 0, toFIXED(168));
-        fdActorSetSpritePriority(ACTOR_LIT_CANDLESTICK_A, 3);
+        fdActorSetSpritePriority(ACTOR_CANDLESTICK_AT_NORTHWEST_DOOR, 3);
     }
 }
 
@@ -2188,7 +2191,9 @@ void scKibomboRaiseEmbers(void)
             actor->bounce      = syCos(syRandomBelow(TRIG_TURN / 8) + TRIG_TURN * 3 / 16);
             actor->gravity     = toFIXED(1);
             actor->sceneWord   = toFIXED(4) - (Uint16)syRandom();
-            spin               = (Uint16)syRandom() + 0xffff8000;
+            // DEAD: a random spin, which the timer = 0 below takes back (an effect's spin shares
+            // the timer's halfword), so each ember starts unturned; the ROM keeps the store.
+            spin               = (Uint16)syRandom() - 32768;
             actor->timer       = spin;
             actor->motionFlags = 0;
             fdActorSetSpriteFlags(actor, 0);
@@ -2343,16 +2348,16 @@ void scKibomboHideInnBlocks(void)
     scKibomboRestoreBlocks();
 }
 
-// Gives the eight warriors, ACTOR_WARRIOR_A to H, one animation.
+// Gives the eight warriors, west to east, one animation.
 #define DEFINE_KIBOMBO_SET_WARRIORS_ANIMATION(name, animation)                                     \
     void name(void)                                                                                \
     {                                                                                              \
         Uint32 i;                                                                                  \
-        for (i = 0; i <= ACTOR_WARRIOR_H - ACTOR_WARRIOR_A; i++)                                   \
-            fdActorSetAnimationById(i + ACTOR_WARRIOR_A, animation);                               \
+        for (i = 0; i <= ACTOR_WARRIOR_EIGHTH_FROM_WEST - ACTOR_WARRIOR_FIRST_FROM_WEST; i++)      \
+            fdActorSetAnimationById(i + ACTOR_WARRIOR_FIRST_FROM_WEST, animation);                 \
     }
 
-// The eight warriors, ACTOR_WARRIOR_A to H, bow (their sprite sheet's animation 5).
+// The eight warriors bow (their sprite sheet's animation 5).
 DEFINE_KIBOMBO_SET_WARRIORS_ANIMATION(scKibomboWarriorsBow, 5)
 
 // The eight warriors stand again.
@@ -2911,21 +2916,21 @@ void scKibomboCeremonyStarts(void)
     sySoundPlay(MUS_RITUALS);
     syGameFlagSet(FLAG_GABOMBA_CEREMONY_UNDER_WAY);
     sySoundPlay(SE_BOSS_ROAR);
-    fdActorGetById(ACTOR_WARRIOR_A)->velocityY = toFIXED(4);
+    fdActorGetById(ACTOR_WARRIOR_FIRST_FROM_WEST)->velocityY = toFIXED(4);
     sySynch(5);
-    fdActorGetById(ACTOR_WARRIOR_B)->velocityY = toFIXED(4);
+    fdActorGetById(ACTOR_WARRIOR_SECOND_FROM_WEST)->velocityY = toFIXED(4);
     sySynch(5);
-    fdActorGetById(ACTOR_WARRIOR_C)->velocityY = toFIXED(4);
+    fdActorGetById(ACTOR_WARRIOR_THIRD_FROM_WEST)->velocityY = toFIXED(4);
     sySynch(5);
-    fdActorGetById(ACTOR_WARRIOR_D)->velocityY = toFIXED(4);
+    fdActorGetById(ACTOR_WARRIOR_FOURTH_FROM_WEST)->velocityY = toFIXED(4);
     sySynch(5);
-    fdActorGetById(ACTOR_WARRIOR_E)->velocityY = toFIXED(4);
+    fdActorGetById(ACTOR_WARRIOR_FIFTH_FROM_WEST)->velocityY = toFIXED(4);
     sySynch(5);
-    fdActorGetById(ACTOR_WARRIOR_F)->velocityY = toFIXED(4);
+    fdActorGetById(ACTOR_WARRIOR_SIXTH_FROM_WEST)->velocityY = toFIXED(4);
     sySynch(5);
-    fdActorGetById(ACTOR_WARRIOR_G)->velocityY = toFIXED(4);
+    fdActorGetById(ACTOR_WARRIOR_SEVENTH_FROM_WEST)->velocityY = toFIXED(4);
     sySynch(5);
-    fdActorGetById(ACTOR_WARRIOR_H)->velocityY = toFIXED(4);
+    fdActorGetById(ACTOR_WARRIOR_EIGHTH_FROM_WEST)->velocityY = toFIXED(4);
     sySynch(20);
     fdActorFaceDirectionById(ACTOR_AKAFUBU, FACING_NORTH_NORTHEAST, 20);
     scKibomboWarriorsBow();
@@ -3149,55 +3154,55 @@ void scKibomboWarriorsPanic(void)
     fdCameraMoveTo(264, 0, 400, 1);
     fdCameraWaitForArrival();
     fdScriptWait(10);
-    fdActorJump(ACTOR_WARRIOR_A, 6, 0);
-    fdActorJump(ACTOR_WARRIOR_B, 6, 0);
-    fdActorJump(ACTOR_WARRIOR_C, 6, 0);
-    fdActorJump(ACTOR_WARRIOR_D, 6, 0);
-    fdActorJump(ACTOR_WARRIOR_E, 6, 0);
-    fdActorJump(ACTOR_WARRIOR_F, 6, 0);
-    fdActorJump(ACTOR_WARRIOR_G, 6, 0);
-    fdActorJump(ACTOR_WARRIOR_H, 6, 40);
-    fdActorFaceDirectionAndWait(ACTOR_WARRIOR_C, FACING_SOUTH_SOUTHWEST);
-    fdActorJump(ACTOR_WARRIOR_C, 2, 0);
+    fdActorJump(ACTOR_WARRIOR_FIRST_FROM_WEST, 6, 0);
+    fdActorJump(ACTOR_WARRIOR_SECOND_FROM_WEST, 6, 0);
+    fdActorJump(ACTOR_WARRIOR_THIRD_FROM_WEST, 6, 0);
+    fdActorJump(ACTOR_WARRIOR_FOURTH_FROM_WEST, 6, 0);
+    fdActorJump(ACTOR_WARRIOR_FIFTH_FROM_WEST, 6, 0);
+    fdActorJump(ACTOR_WARRIOR_SIXTH_FROM_WEST, 6, 0);
+    fdActorJump(ACTOR_WARRIOR_SEVENTH_FROM_WEST, 6, 0);
+    fdActorJump(ACTOR_WARRIOR_EIGHTH_FROM_WEST, 6, 40);
+    fdActorFaceDirectionAndWait(ACTOR_WARRIOR_THIRD_FROM_WEST, FACING_SOUTH_SOUTHWEST);
+    fdActorJump(ACTOR_WARRIOR_THIRD_FROM_WEST, 2, 0);
     // "Ahh! We have enraged the Great Gabomba!", or after the gift "Wahhh! The Great Gabomba spews
     // jets of flame!"
-    fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_WARRIOR_C, 0);
-    fdActorFaceDirectionAndWait(ACTOR_WARRIOR_F, FACING_SOUTH_SOUTHEAST);
-    fdActorJump(ACTOR_WARRIOR_F, 2, 0);
+    fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_WARRIOR_THIRD_FROM_WEST, 0);
+    fdActorFaceDirectionAndWait(ACTOR_WARRIOR_SIXTH_FROM_WEST, FACING_SOUTH_SOUTHEAST);
+    fdActorJump(ACTOR_WARRIOR_SIXTH_FROM_WEST, 2, 0);
     // "No! Great catastrophe shall befall the Kibombo!", or "It is the end of Kibombo! Our village
     // is doomed!"
-    fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_WARRIOR_F, 0);
-    fdActorSetMovementTypeById(ACTOR_WARRIOR_A, KibomboWarriorsDanceScript);
-    fdActorSetMovementTypeById(ACTOR_WARRIOR_B, KibomboWarriorsDanceScript);
-    fdActorSetMovementTypeById(ACTOR_WARRIOR_C, KibomboWarriorsDanceScript);
-    fdActorSetMovementTypeById(ACTOR_WARRIOR_D, KibomboWarriorsDanceScript);
-    fdActorSetMovementTypeById(ACTOR_WARRIOR_E, KibomboWarriorsDanceScript);
-    fdActorSetMovementTypeById(ACTOR_WARRIOR_F, KibomboWarriorsDanceScript);
-    fdActorSetMovementTypeById(ACTOR_WARRIOR_G, KibomboWarriorsDanceScript);
-    fdActorSetMovementTypeById(ACTOR_WARRIOR_H, KibomboWarriorsDanceScript);
+    fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_WARRIOR_SIXTH_FROM_WEST, 0);
+    fdActorSetMovementTypeById(ACTOR_WARRIOR_FIRST_FROM_WEST, KibomboWarriorsDanceScript);
+    fdActorSetMovementTypeById(ACTOR_WARRIOR_SECOND_FROM_WEST, KibomboWarriorsDanceScript);
+    fdActorSetMovementTypeById(ACTOR_WARRIOR_THIRD_FROM_WEST, KibomboWarriorsDanceScript);
+    fdActorSetMovementTypeById(ACTOR_WARRIOR_FOURTH_FROM_WEST, KibomboWarriorsDanceScript);
+    fdActorSetMovementTypeById(ACTOR_WARRIOR_FIFTH_FROM_WEST, KibomboWarriorsDanceScript);
+    fdActorSetMovementTypeById(ACTOR_WARRIOR_SIXTH_FROM_WEST, KibomboWarriorsDanceScript);
+    fdActorSetMovementTypeById(ACTOR_WARRIOR_SEVENTH_FROM_WEST, KibomboWarriorsDanceScript);
+    fdActorSetMovementTypeById(ACTOR_WARRIOR_EIGHTH_FROM_WEST, KibomboWarriorsDanceScript);
     fdScriptWait(40);
     fdActorFaceDirectionAndWait(ACTOR_AKAFUBU, FACING_SOUTH_SOUTHEAST);
     fdActorJump(ACTOR_AKAFUBU, 2, 10);
     fdActorJump(ACTOR_AKAFUBU, 4, 10);
     // "Silence! SILENCE!"
     fdScriptShowMessageAndWait(ACTOR_AKAFUBU, 0);
-    fdActorStop(ACTOR_WARRIOR_A);
-    fdActorStop(ACTOR_WARRIOR_B);
-    fdActorStop(ACTOR_WARRIOR_C);
-    fdActorStop(ACTOR_WARRIOR_D);
-    fdActorStop(ACTOR_WARRIOR_E);
-    fdActorStop(ACTOR_WARRIOR_F);
-    fdActorStop(ACTOR_WARRIOR_G);
-    fdActorStop(ACTOR_WARRIOR_H);
+    fdActorStop(ACTOR_WARRIOR_FIRST_FROM_WEST);
+    fdActorStop(ACTOR_WARRIOR_SECOND_FROM_WEST);
+    fdActorStop(ACTOR_WARRIOR_THIRD_FROM_WEST);
+    fdActorStop(ACTOR_WARRIOR_FOURTH_FROM_WEST);
+    fdActorStop(ACTOR_WARRIOR_FIFTH_FROM_WEST);
+    fdActorStop(ACTOR_WARRIOR_SIXTH_FROM_WEST);
+    fdActorStop(ACTOR_WARRIOR_SEVENTH_FROM_WEST);
+    fdActorStop(ACTOR_WARRIOR_EIGHTH_FROM_WEST);
     fdScriptWait(40);
-    fdActorFaceDirection(ACTOR_WARRIOR_A, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirection(ACTOR_WARRIOR_B, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirection(ACTOR_WARRIOR_C, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirection(ACTOR_WARRIOR_D, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirection(ACTOR_WARRIOR_E, FACING_NORTH_NORTHWEST, 0);
-    fdActorFaceDirection(ACTOR_WARRIOR_F, FACING_NORTH_NORTHWEST, 0);
-    fdActorFaceDirection(ACTOR_WARRIOR_G, FACING_NORTH_NORTHWEST, 0);
-    fdActorFaceDirection(ACTOR_WARRIOR_H, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirection(ACTOR_WARRIOR_FIRST_FROM_WEST, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(ACTOR_WARRIOR_SECOND_FROM_WEST, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(ACTOR_WARRIOR_THIRD_FROM_WEST, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(ACTOR_WARRIOR_FOURTH_FROM_WEST, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(ACTOR_WARRIOR_FIFTH_FROM_WEST, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirection(ACTOR_WARRIOR_SIXTH_FROM_WEST, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirection(ACTOR_WARRIOR_SEVENTH_FROM_WEST, FACING_NORTH_NORTHWEST, 0);
+    fdActorFaceDirection(ACTOR_WARRIOR_EIGHTH_FROM_WEST, FACING_NORTH_NORTHWEST, 0);
     fdActorShowEmoteById(ACTOR_AKAFUBU, EMOTE_IN_FRONT | EMOTE_SCOWL, 0);
     // "Do not be hasty! The Great Gabomba has not opened his eyes in anger!", or "Do not be hasty,
     // my people! The Great Gabomba is not angered by our ceremony!"
@@ -3626,18 +3631,18 @@ void scKibomboInitCeremony(void)
     KibomboFireColors[2] = *(Uint16 *)&BG_PLTT[VILLAGE_FIRE_COLOR_THIRD];
     KibomboFireColors[3] = *(Uint16 *)&BG_PLTT[VILLAGE_FIRE_COLOR_FOURTH];
     scKibomboInitVillage();
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_LIT_CANDLESTICK_A), 0);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_LIT_CANDLESTICK_B), 0);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_LIT_CANDLESTICK_C), 0);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_LIT_CANDLESTICK_D), 0);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_LIT_CANDLESTICK_E), 0);
-    fdActorSetSpriteFlags(fdActorGetById(ACTOR_LIT_CANDLESTICK_F), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANDLESTICK_AT_NORTHWEST_DOOR), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANDLESTICK_AT_NORTHEAST_DOOR), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANDLESTICK_AT_EAST_DOOR), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANDLESTICK_AT_WEST_DOOR), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANDLESTICK_AT_SOUTHWEST_DOOR), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANDLESTICK_AT_SOUTHEAST_DOOR), 0);
     syGameFlagSet(FLAG_KIBOMBO_DOORS_SHUT);
     actor              = fdActorGetById(ACTOR_DOOR_BLOCK);
     actor->motionFlags = 0;
     actor->y.fixed     = 0;
     scActorHide(ACTOR_DOOR_BLOCK);
-    fdActorSetSpritePriority(ACTOR_LIT_CANDLESTICK_A, 3);
+    fdActorSetSpritePriority(ACTOR_CANDLESTICK_AT_NORTHWEST_DOOR, 3);
     if (syGameFlagGet(FLAG_AKAFUBU_OFFERED_HELP))
     {
         fdActorSetPos(ACTOR_WOMAN_NO_PUSHING, 0, 0);
@@ -3813,9 +3818,9 @@ void scKibomboInitStatueGroundsCeremony(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     sySetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
-    for (i = 0; i <= ACTOR_WARRIOR_H - ACTOR_WARRIOR_A; i++)
+    for (i = 0; i <= ACTOR_WARRIOR_EIGHTH_FROM_WEST - ACTOR_WARRIOR_FIRST_FROM_WEST; i++)
     {
-        Uint8 *retain           = &fdActorGetById(i + ACTOR_WARRIOR_A)->retainSpriteCache;
+        Uint8 *retain = &fdActorGetById(i + ACTOR_WARRIOR_FIRST_FROM_WEST)->retainSpriteCache;
         Sint32 composeOffScreen = ACTOR_COMPOSE_OFF_SCREEN;
 
         *retain                 = composeOffScreen;
@@ -4927,31 +4932,37 @@ CUE KibomboStatueGroundsCeremonyCues[] = {
     {CUE_STEP,
      METATILE_BEHAVIOR_WAY_TO_DEAD_END, FLAG_KIBOMBO_DEAD_END_SEEN,
      SCRIPT_REF(scKibomboDeadEndByTheStatue)},
-    {CUE_TALK, ACTOR_WARRIOR_A, CONDITION_ALWAYS, MSGNO(MsgAhhSomethingIs)},
-    {CUE_TALK, ACTOR_WARRIOR_B, CONDITION_ALWAYS, MSGNO(MsgYouLookHuman)},
-    {CUE_TALK, ACTOR_WARRIOR_C, CONDITION_ALWAYS, MSGNO(MsgAkafubuPossessesThe)},
-    {CUE_TALK, ACTOR_WARRIOR_D, CONDITION_ALWAYS, MSGNO(MsgWeMustStand)},
-    {CUE_TALK, ACTOR_WARRIOR_E, CONDITION_ALWAYS, MSGNO(MsgMenOrGods)},
-    {CUE_TALK, ACTOR_WARRIOR_F, CONDITION_ALWAYS, MSGNO(MsgItSeemsThese)},
-    {CUE_TALK, ACTOR_WARRIOR_G, CONDITION_ALWAYS, MSGNO(MsgThisIsnT)},
-    {CUE_TALK, ACTOR_WARRIOR_H, CONDITION_ALWAYS, MSGNO(MsgItIsProper)},
+    {CUE_TALK, ACTOR_WARRIOR_FIRST_FROM_WEST, CONDITION_ALWAYS, MSGNO(MsgAhhSomethingIs)},
+    {CUE_TALK, ACTOR_WARRIOR_SECOND_FROM_WEST, CONDITION_ALWAYS, MSGNO(MsgYouLookHuman)},
+    {CUE_TALK, ACTOR_WARRIOR_THIRD_FROM_WEST, CONDITION_ALWAYS, MSGNO(MsgAkafubuPossessesThe)},
+    {CUE_TALK, ACTOR_WARRIOR_FOURTH_FROM_WEST, CONDITION_ALWAYS, MSGNO(MsgWeMustStand)},
+    {CUE_TALK, ACTOR_WARRIOR_FIFTH_FROM_WEST, CONDITION_ALWAYS, MSGNO(MsgMenOrGods)},
+    {CUE_TALK, ACTOR_WARRIOR_SIXTH_FROM_WEST, CONDITION_ALWAYS, MSGNO(MsgItSeemsThese)},
+    {CUE_TALK, ACTOR_WARRIOR_SEVENTH_FROM_WEST, CONDITION_ALWAYS, MSGNO(MsgThisIsnT)},
+    {CUE_TALK, ACTOR_WARRIOR_EIGHTH_FROM_WEST, CONDITION_ALWAYS, MSGNO(MsgItIsProper)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_WARRIOR_A, CONDITION_ALWAYS,
+     ACTOR_WARRIOR_FIRST_FROM_WEST, CONDITION_ALWAYS,
      MSGNO(MsgTheyLookLike)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WARRIOR_B, CONDITION_ALWAYS, MSGNO(MsgIfNoPerson)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_WARRIOR_C, CONDITION_ALWAYS,
+     ACTOR_WARRIOR_SECOND_FROM_WEST, CONDITION_ALWAYS,
+     MSGNO(MsgIfNoPerson)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_WARRIOR_THIRD_FROM_WEST, CONDITION_ALWAYS,
      MSGNO(MsgISawAkafubu)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_WARRIOR_D, CONDITION_ALWAYS,
+     ACTOR_WARRIOR_FOURTH_FROM_WEST, CONDITION_ALWAYS,
      MSGNO(MsgIHopeAkafubuCompletes)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WARRIOR_E, CONDITION_ALWAYS, MSGNO(MsgWhatIfThe)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_WARRIOR_F, CONDITION_ALWAYS,
+     ACTOR_WARRIOR_FIFTH_FROM_WEST, CONDITION_ALWAYS,
+     MSGNO(MsgWhatIfThe)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_WARRIOR_SIXTH_FROM_WEST, CONDITION_ALWAYS,
      MSGNO(MsgLookAtThese)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_WARRIOR_G, CONDITION_ALWAYS, MSGNO(MsgSureThisIs)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_WARRIOR_H, CONDITION_ALWAYS,
+     ACTOR_WARRIOR_SEVENTH_FROM_WEST, CONDITION_ALWAYS,
+     MSGNO(MsgSureThisIs)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
+     ACTOR_WARRIOR_EIGHTH_FROM_WEST, CONDITION_ALWAYS,
      MSGNO(MsgKoffKoffAll)},
     {CUE_TABLE_END},
 };

@@ -332,6 +332,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
     fdScriptEndLastingPsynergy(0);
     sySetEvent(scStaffCreditBlendBeacon, EVENT_PASS_TICK);
     fdScriptPlaySound(SE_GLITTER);
+    // The light's 172 ticks over the lighthouse, or over Mt. Aleph.
     for (tick = 0; tick != 172; tick++)
     {
         if (tick == 0)
@@ -359,7 +360,9 @@ void scStaffCreditShowBeacon(Sint32 stage)
         }
         if (stage == BEACON_BEAMS_MEET)
         {
-
+            // The four beams arc in from the lighthouses over the first 28 ticks, seven pictures
+            // four ticks apart. From tick 23 ACTOR_BEACON is grown where they meet, whole by tick
+            // 85.
             {
                 Sint16 *flightEnds = (Sint16 *)StaffCreditFlightEnds;
                 Sint32  endX;
@@ -396,6 +399,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
                                         DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
                 StaffCreditBlendLevel = BLEND_ALPHA(0, 10);
             }
+            // Their blend then steadies and strengthens step by step to full by tick 56.
             if (tick == 32)
             {
                 StaffCreditBlendSteady = 1;
@@ -413,6 +417,8 @@ void scStaffCreditShowBeacon(Sint32 stage)
                 StaffCreditBlendLevel = BLEND_ALPHA(0, 15);
             if (tick == 56)
                 StaffCreditBlendLevel = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
+            // Four more pictures two ticks apart: a light falls from where the beams meet down onto
+            // Mt. Aleph.
             if (tick == 70)
                 IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
                                     (Uint32)(buf + BEACON_MAPS + 7 * PICTURE_MAP_BYTES),
@@ -429,6 +435,8 @@ void scStaffCreditShowBeacon(Sint32 stage)
                 IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
                                     (Uint32)(buf + BEACON_MAPS + 10 * PICTURE_MAP_BYTES),
                                     DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
+            // From tick 80 the whole screen brightens a step every other tick until it is white,
+            // and from tick 154 it darkens to black before the summit.
             if (tick > 153)
             {
                 StaffCreditBlendLevel = 0;
@@ -445,6 +453,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
         {
             grid = buf + BEACON_MAPS;
 
+            // The glow swells, drawn afresh each tick with one more ring, until tick 55.
             if (tick + 8 <= 63)
             {
                 Sint32 offset = 0;
@@ -518,6 +527,9 @@ void scStaffCreditShowBeacon(Sint32 stage)
             // table read and its store.
             *alpha = tick <= 6 ? StaffCreditGlowFadeIn[tick % 6] : BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
             StaffCreditBlendLevel = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
+            // From tick 65 the glow brightens to white a step every other tick; its blend steadies
+            // at tick 138, and from tick 141 it darkens again. From tick 32 it rises a pixel a
+            // tick for 96 ticks.
             if (tick == 138)
                 StaffCreditBlendSteady = 1;
             if (tick > 64 && (tick & 1))
@@ -966,6 +978,12 @@ Uint32 StaffCreditGlowColorModes[] = {
 };
 // clang-format on
 
+// The World Map's entrance table, in a copy of its own: from 7 on each row is the spot by a place
+// where the party comes out onto the World Map, numbered as world_map.c's (scene_exits.h's
+// WORLD_MAP_FROM_* names; 72 is by Jupiter Lighthouse), though a few spots lie some pixels apart
+// from the World Map's, 65 and 68 stand elsewhere, and 98 to 103 the World Map has not. The credits
+// are entered only by 0 to 6 (STAFF_CREDIT_ENTRANCE) and by mt_aleph_summit.c's unused skip to 72;
+// nothing enters the rest.
 LATE_DATA SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 9850, 0, 9748, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {1, CONDITION_ALWAYS, 10150, 0, 8180, FACING_SOUTH, 0, -1, -1, -1, -1, 0},

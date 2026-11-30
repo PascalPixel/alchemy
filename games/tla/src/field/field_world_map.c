@@ -212,6 +212,9 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
         perspective->tileIds[tileIndex] = tileIndex;
 }
 
+// Has view's tile id grid show world map tile number tile at column x and row y from now on.
+#define WORLD_MAP_SET_TILE(view, x, y, tile) ((view)->tileIds[WORLD_MAP_TILE_INDEX(x, y)] = (tile))
+
 // Puts world map tile (x / 16, y / 16) at metatile (metatileX / 16, metatileY / 16) of the tile id
 // grid, and draws it at once when it is next to the view. metatileX and metatileY count 32-pixel
 // world map blocks, so a grid metatile is a 512-pixel tile; it is next to the view when
@@ -236,14 +239,14 @@ void fdWorldMapSetWindowMetatileTile(Sint32 x, Sint32 y, Sint32 metatileX, Sint3
     }
 
     // The followed point and metatileX, metatileY in 256-pixel steps.
-    originX                                                                  >>= 24;
-    originY                                                                  >>= 24;
-    x                                                                        >>= 4;
-    y                                                                        >>= 4;
-    metatileX                                                                >>= 3;
-    metatileY                                                                >>= 3;
-    tile                                                                       = (y << 5) + x;
-    perspective->tileIds[WORLD_MAP_TILE_INDEX(metatileX / 2, metatileY / 2)]   = tile;
+    originX   >>= 24;
+    originY   >>= 24;
+    x         >>= 4;
+    y         >>= 4;
+    metatileX >>= 3;
+    metatileY >>= 3;
+    tile        = (y << 5) + x;
+    WORLD_MAP_SET_TILE(perspective, metatileX / 2, metatileY / 2, tile);
 
     if (ABS(originX - metatileX) <= 1 && ABS(originY - metatileY) <= 1)
     {
@@ -266,7 +269,7 @@ void fdWorldMapSetWindowMetatileTileAndDraw(Sint32 x, Sint32 y, Sint32 metatileX
     perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
     // LEFTOVER(template): the followed point, taken and scaled exactly as
     // * fdWorldMapSetWindowMetatileTile above (and The Broken Seal's
-    // * WorldMapSetGridTile) take it for their test of the view; this routine
+    // * fdWorldMapSetGridTile) take it for their test of the view; this routine
     // * draws without that test, so nothing reads it; as the routine without
     // * these lines.
     originX     = 0;
@@ -279,14 +282,14 @@ void fdWorldMapSetWindowMetatileTileAndDraw(Sint32 x, Sint32 y, Sint32 metatileX
     }
 
     // The followed point and metatileX, metatileY in 256-pixel steps.
-    originX                                                                  >>= 24;
-    originY                                                                  >>= 24;
-    x                                                                        >>= 4;
-    y                                                                        >>= 4;
-    metatileX                                                                >>= 3;
-    metatileY                                                                >>= 3;
-    tile                                                                       = (y << 5) + x;
-    perspective->tileIds[WORLD_MAP_TILE_INDEX(metatileX / 2, metatileY / 2)]   = tile;
+    originX   >>= 24;
+    originY   >>= 24;
+    x         >>= 4;
+    y         >>= 4;
+    metatileX >>= 3;
+    metatileY >>= 3;
+    tile        = (y << 5) + x;
+    WORLD_MAP_SET_TILE(perspective, metatileX / 2, metatileY / 2, tile);
     fdWorldMapWriteLayerMetatileTile(0, metatileX / 2, metatileY / 2, tile, 1);
     fdWorldMapWriteLayerMetatileTile(
         1, metatileX / 2, metatileY / 2, tile + WORLD_MAP_LAYER_TILES, 1);

@@ -32,9 +32,9 @@ void btEffectRunSack(BATTLE_EFFECT_PARM *args)
 #define PICTURE_SLOT_SIZE        4096
 #define PICTURE_OFFSET           16384
 
-// EarthWallSheet's three half walls of flame, each taller than the last (earth_wall_11.png to
-// _13.png): where each begins in the decoded sprite sheet, and its size. The Broken Seal's mirrored
-// wall draws the same three pictures.
+// EarthWallSheet's three half walls of flame, each taller than the last (earth_wall_11.png,
+// earth_wall_12.png and earth_wall_13.png): where each begins in the decoded sprite sheet, and its
+// size. The Broken Seal's mirrored wall draws the same three pictures.
 #define EARTH_WALL_LOW           2702
 #define EARTH_WALL_LOW_WIDTH     17
 #define EARTH_WALL_LOW_HEIGHT    49

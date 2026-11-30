@@ -62,6 +62,7 @@ void scFlameThrowersPuff(void)
             if (y > 239)
                 continue;
         }
+        // FAKEMATCH(temporary): y, the flame's screen row, reused for the timer and the direction.
         y = (Uint16)entry->timer;
         if (entry->timer <= 0)
         {

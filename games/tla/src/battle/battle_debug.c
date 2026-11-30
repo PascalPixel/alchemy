@@ -235,7 +235,7 @@ Sint32 btDebugParamSetLoad(Sint32 set)
 }
 
 // Does nothing; the debug battle menu calls it when Start is pressed, as The Broken Seal's calls
-// BattleDebugSelectNoOperation on Select.
+// btDebugSelectNoOperation on Select.
 void btDebugStartNoOperation(void)
 {
 }

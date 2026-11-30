@@ -194,8 +194,8 @@ Sint32 mnSaveDeletePartMasked(Sint32 partId)
     return result;
 }
 
-// Unused: writes ticks as "HHH:MM:SS:CC", hours to hundredths, into out and returns out. Its stub
-// mnStringFormatStopwatchStub is exported, but no overlay imports it and nothing calls it.
+// Unused: writes ticks as "HHH:MM:SS:CC", hours to hundredths, into out and returns out. Its
+// stub is exported (stubs.s), but no overlay imports it and nothing calls it.
 Uint8 *mnStringFormatStopwatch(Uint32 ticks, Uint8 *out)
 {
     Uint8  digits[16];
@@ -679,7 +679,8 @@ Sint32 mnSaveChooseAndLoadFile(Sint32 mode)
 Sint32 mnSaveCopyFile(void)
 {
     Sint32 result = 0;
-    Sint32 value;
+    Sint32 file;   // the file chosen, then the free file it is copied into
+    Sint32 status; // the read's, then the write's
     Sint32 progress;
 
     if (syBupInitState() != 0)
@@ -690,25 +691,25 @@ Sint32 mnSaveCopyFile(void)
     else
     {
         syBupLoadFileSummaries();
-        value = mnFileListSelectFile(0, FILE_LIST_COPY);
-        if (value == -1)
+        file = mnFileListSelectFile(0, FILE_LIST_COPY);
+        if (file == -1)
         {
-            result = value;
+            result = file;
         }
         else
         {
             void *buf = BupBuffer;
 
-            value     = syBupReadPart(value, buf);
-            if (value != 0)
+            status    = syBupReadPart(file, buf);
+            if (status != 0)
             {
                 mnFieldMessageShow((Sint32)&MsgLoadFailed, FIELD_MESSAGE_ZOOM);
                 result = SAVE_ERROR_READ;
             }
             else
             {
-                value = mnSaveFindFreeFile();
-                if (value == SAVE_NO_FREE_FILE)
+                file = mnSaveFindFreeFile();
+                if (file == SAVE_NO_FREE_FILE)
                 {
                     mnFieldMessageShow((Sint32)&MsgEraseFailed, FIELD_MESSAGE_ZOOM);
                     result = SAVE_ERROR_NO_FILE;
@@ -716,9 +717,9 @@ Sint32 mnSaveCopyFile(void)
                 else
                 {
                     progress = (Sint32)mnSaveProgressOpen(SAVE_PROGRESS_COPYING);
-                    value    = mnSaveWritePartMasked(value, buf);
+                    status   = mnSaveWritePartMasked(file, buf);
                     mnSaveProgressClose((WINDOW *)progress);
-                    if (value != 0)
+                    if (status != 0)
                     {
                         mnFieldMessageShow((Sint32)&MsgEraseFailed, FIELD_MESSAGE_ZOOM);
                         result = SAVE_ERROR_WRITE;
@@ -1064,6 +1065,22 @@ void mnFileListDrawSummary(WINDOW *window, BUP_SUMMARY *summary)
 // mnFileListSelectFile's result when no file can be chosen in its mode.
 #define SAVE_MENU_NO_FILE  -2
 
+// Moves mnFileListSelectFile's cursor round the files, from selectedFile, to the first that is
+// neither empty nor `unusable`; when every file is one or the other, the list never opens and
+// returns SAVE_MENU_NO_FILE.
+#define FILE_LIST_SKIP_FILES(unusable)                                                             \
+    for (i = 0; i < BUP_FILE_COUNT && (save->summary[selectedFile].level == 0 || (unusable)); i++) \
+    {                                                                                              \
+        selectedFile++;                                                                            \
+        if (selectedFile > BUP_FILE_COUNT - 1)                                                     \
+            selectedFile = 0;                                                                      \
+    }                                                                                              \
+    if (i == BUP_FILE_COUNT)                                                                       \
+    {                                                                                              \
+        result = SAVE_MENU_NO_FILE;                                                                \
+        goto done;                                                                                 \
+    }
+
 // The file list: lists the three files with each one's leader and area (or why it cannot be chosen)
 // and, for the file under the cursor, its summary, its party and its Djinn, with the file's own
 // palette glow. Returns the file chosen in mode `menuMode` (FILE_MENU_MODE), -1 when cancelled.
@@ -1092,25 +1109,15 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
     buildStamp    = gmBuildStampGetTimeStub();
     if (selectedFile < 0)
         selectedFile = 0;
+    // Move the cursor on to the first file the mode can take.
     if (menuMode == FILE_LIST_CONTINUE)
     {
-        for (i = 0; i < BUP_FILE_COUNT
-                    && (save->summary[selectedFile].level == 0
-                        || save->summary[selectedFile].sendFlag != 0);
-             i++)
-        {
-            selectedFile++;
-            if (selectedFile > BUP_FILE_COUNT - 1)
-                selectedFile = 0;
-        }
-        if (i == BUP_FILE_COUNT)
-        {
-            result = SAVE_MENU_NO_FILE;
-            goto done;
-        }
+        FILE_LIST_SKIP_FILES(save->summary[selectedFile].sendFlag != 0);
     }
     else if (menuMode == FILE_LIST_BATTLE)
     {
+        // FILE_LIST_SKIP_FILES written out: this loop alone wraps at == BUP_FILE_COUNT, which
+        // compiles to another compare.
         for (i = 0; i < BUP_FILE_COUNT
                     && (save->summary[selectedFile].level == 0
                         || save->summary[selectedFile].djinnCount == 0);
@@ -1128,51 +1135,15 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
     }
     else if (menuMode == FILE_LIST_CLEARED)
     {
-        for (i = 0; i < BUP_FILE_COUNT
-                    && (save->summary[selectedFile].level == 0
-                        || save->summary[selectedFile].sendFlag == 0);
-             i++)
-        {
-            selectedFile++;
-            if (selectedFile > BUP_FILE_COUNT - 1)
-                selectedFile = 0;
-        }
-        if (i == BUP_FILE_COUNT)
-        {
-            result = SAVE_MENU_NO_FILE;
-            goto done;
-        }
+        FILE_LIST_SKIP_FILES(save->summary[selectedFile].sendFlag == 0);
     }
     else if (menuMode == FILE_LIST_UPDATE)
     {
-        for (i = 0; i < BUP_FILE_COUNT
-                    && (save->summary[selectedFile].level == 0
-                        || save->summary[selectedFile].reunited != 0);
-             i++)
-        {
-            selectedFile++;
-            if (selectedFile > BUP_FILE_COUNT - 1)
-                selectedFile = 0;
-        }
-        if (i == BUP_FILE_COUNT)
-        {
-            result = SAVE_MENU_NO_FILE;
-            goto done;
-        }
+        FILE_LIST_SKIP_FILES(save->summary[selectedFile].reunited != 0);
     }
     else if (menuMode != FILE_LIST_SAVE)
     {
-        for (i = 0; i < BUP_FILE_COUNT && save->summary[selectedFile].level == 0; i++)
-        {
-            selectedFile++;
-            if (selectedFile > BUP_FILE_COUNT - 1)
-                selectedFile = 0;
-        }
-        if (i == BUP_FILE_COUNT)
-        {
-            result = SAVE_MENU_NO_FILE;
-            goto done;
-        }
+        FILE_LIST_SKIP_FILES(FALSE);
     }
 
     DMA_FILL32(0, spriteState, MENU_STATE_SIZE);
@@ -1342,6 +1313,7 @@ done:
 #undef FILE_LIST_LEADER_X
 #undef FILE_LIST_AREA_X
 #undef SAVE_MENU_NO_FILE
+#undef FILE_LIST_SKIP_FILES
 #undef FILE_LIST_HIGHLIGHT_TILE
 #undef BUP_CHECKSUM_WORDS
 #undef FILE_LIST_GLOW_RED

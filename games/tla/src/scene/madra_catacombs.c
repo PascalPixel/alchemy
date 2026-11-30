@@ -74,11 +74,31 @@ typedef enum MADRA_CATACOMBS_TUNNEL_ACTOR_ID
     ACTOR_MAN_ON_THE_CHAMPAS_CAVE
 } MADRA_CATACOMBS_TUNNEL_ACTOR_ID;
 
-// The far end of the Champa tunnel's upper path, metatile (51, 13): the number of both the tunnel's
-// entrance there and its exit back the way the party came.
+// The ways on within a room's own scene that are no doors: each number is both the exit there and
+// the entrance a way from elsewhere arrives at.
 enum
 {
-    CHAMPA_TUNNEL_UPPER_PATH_END = 8
+    // The Champa tunnel: the south end of the long passage in its west; the cave mouth at the
+    // north-west of the chamber below it, and the chamber's south end; and the cave mouth at the
+    // far end of the upper path, on the ledge in the tunnel's east.
+    CHAMPA_TUNNEL_PASSAGE_SOUTH_END   = 2,
+    CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH = 3,
+    CHAMPA_TUNNEL_CHAMBER_SOUTH_END   = 5,
+    CHAMPA_TUNNEL_UPPER_PATH_END      = 8,
+    // The main hall: the south ends of the storeroom of barrels and jars, of the room of the great
+    // chair and of the room of pits; and the dark doorways in the west and east walls of the hall
+    // of the purple carpet.
+    MAIN_HALL_STOREROOM_SOUTH_END     = 2,
+    MAIN_HALL_CHAIR_ROOM_SOUTH_END    = 3,
+    MAIN_HALL_PIT_ROOM_SOUTH_END      = 8,
+    MAIN_HALL_WEST_DOORWAY            = 11,
+    MAIN_HALL_EAST_DOORWAY            = 12,
+    // The broken building's upper floor: the south ends of the bedroom with the bookshelf, in the
+    // west, and of the bedroom with the crate, in the east.
+    BOOKSHELF_WEST_BEDROOM_SOUTH_END  = 3,
+    BOOKSHELF_EAST_BEDROOM_SOUTH_END  = 4,
+    // Beyond the tablet room's door: the south end of the small room of the chest.
+    TABLET_CHEST_ROOM_SOUTH_END       = 2
 };
 
 // The doors that open as Felix walks north into them, each the number of its exit and of its cells'
@@ -110,8 +130,9 @@ typedef enum MADRA_CATACOMBS_METATILE_BEHAVIOR
 #define FLARES_PER_SIDE 5
 
 // The tablet hall's actors: the two halves of the red double door, the brazier flames that flare up
-// down each side as it opens, numbered from the tablet down to the door, and an unseen marker that
-// stands on each flame once they burn.
+// down each side as it opens, numbered from the tablet down to the door, and a marker that stands
+// on each flame once they burn. A marker wears SPRITE_EXCLAMATION_BUBBLE's animation 0, its blank
+// picture, so nothing of it is seen: the lit hall looks the same with the ten markers hidden.
 typedef enum MADRA_CATACOMBS_TABLET_ROOM_ACTOR_ID
 {
     ACTOR_LEFT_DOOR = ACTOR_FIRST_PLACED,
@@ -920,25 +941,29 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_WEST,
                MadraCatacombsVillage,
                MADRA_CATACOMBS_VILLAGE_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST),
-    SCENE_EXIT(2, MadraCatacombsChampaTunnel, 3),
-    SCENE_EXIT(3, MadraCatacombsChampaTunnel, 2),
+    SCENE_EXIT(CHAMPA_TUNNEL_PASSAGE_SOUTH_END, MadraCatacombsChampaTunnel,
+               CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH),
+    SCENE_EXIT(CHAMPA_TUNNEL_CHAMBER_NORTH_MOUTH, MadraCatacombsChampaTunnel,
+               CHAMPA_TUNNEL_PASSAGE_SOUTH_END),
     SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_SOUTH,
                MadraCatacombsLadders,
                MADRA_CATACOMBS_LADDERS_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_SOUTH),
-    SCENE_EXIT(5, MadraCatacombsChampaTunnel, 8),
+    SCENE_EXIT(CHAMPA_TUNNEL_CHAMBER_SOUTH_END, MadraCatacombsChampaTunnel,
+               CHAMPA_TUNNEL_UPPER_PATH_END),
     SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_VILLAGE_EAST,
                MadraCatacombsVillage,
                MADRA_CATACOMBS_VILLAGE_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_EAST),
     SCENE_EXIT(MADRA_CATACOMBS_CHAMPA_TUNNEL_TO_MADRA_CATACOMBS_LADDERS_NORTH,
                MadraCatacombsLadders,
                MADRA_CATACOMBS_LADDERS_FROM_MADRA_CATACOMBS_CHAMPA_TUNNEL_NORTH),
-    SCENE_EXIT(8, MadraCatacombsChampaTunnel, 5),
+    SCENE_EXIT(CHAMPA_TUNNEL_UPPER_PATH_END, MadraCatacombsChampaTunnel,
+               CHAMPA_TUNNEL_CHAMBER_SOUTH_END),
     SCENE_EXITS(MadraCatacombsMainHall),
     SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_NORTHWEST,
                MadraCatacombsBookshelf,
                MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_MAIN_HALL_NORTHWEST),
-    SCENE_EXIT(2, MadraCatacombsMainHall, 11),
-    SCENE_EXIT(3, MadraCatacombsMainHall, 9),
+    SCENE_EXIT(MAIN_HALL_STOREROOM_SOUTH_END, MadraCatacombsMainHall, MAIN_HALL_WEST_DOORWAY),
+    SCENE_EXIT(MAIN_HALL_CHAIR_ROOM_SOUTH_END, MadraCatacombsMainHall, MAIN_HALL_STONE_DOOR),
     SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_EAST,
                MadraCatacombsBookshelf,
                MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_MAIN_HALL_EAST),
@@ -951,13 +976,13 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_NORTH,
                MadraCatacombsVillage,
                MADRA_CATACOMBS_VILLAGE_FROM_MADRA_CATACOMBS_MAIN_HALL_NORTH),
-    SCENE_EXIT(8, MadraCatacombsMainHall, 12),
-    SCENE_EXIT(MAIN_HALL_STONE_DOOR, MadraCatacombsMainHall, 3),
+    SCENE_EXIT(MAIN_HALL_PIT_ROOM_SOUTH_END, MadraCatacombsMainHall, MAIN_HALL_EAST_DOORWAY),
+    SCENE_EXIT(MAIN_HALL_STONE_DOOR, MadraCatacombsMainHall, MAIN_HALL_CHAIR_ROOM_SOUTH_END),
     SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_BOOKSHELF_SOUTH,
                MadraCatacombsBookshelf,
                MADRA_CATACOMBS_BOOKSHELF_FROM_MADRA_CATACOMBS_MAIN_HALL_SOUTH),
-    SCENE_EXIT(11, MadraCatacombsMainHall, 2),
-    SCENE_EXIT(12, MadraCatacombsMainHall, 8),
+    SCENE_EXIT(MAIN_HALL_WEST_DOORWAY, MadraCatacombsMainHall, MAIN_HALL_STOREROOM_SOUTH_END),
+    SCENE_EXIT(MAIN_HALL_EAST_DOORWAY, MadraCatacombsMainHall, MAIN_HALL_PIT_ROOM_SOUTH_END),
     SCENE_EXIT(MADRA_CATACOMBS_MAIN_HALL_TO_MADRA_CATACOMBS_VILLAGE_SOUTH,
                MadraCatacombsVillage,
                MADRA_CATACOMBS_VILLAGE_FROM_MADRA_CATACOMBS_MAIN_HALL_SOUTH),
@@ -968,10 +993,14 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_EAST,
                MadraCatacombsMainHall,
                MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_BOOKSHELF_EAST),
-    SCENE_EXIT(3, MadraCatacombsBookshelf, 5),
-    SCENE_EXIT(4, MadraCatacombsBookshelf, 6),
-    SCENE_EXIT(BOOKSHELF_ROOM_WEST_DOOR, MadraCatacombsBookshelf, 3),
-    SCENE_EXIT(BOOKSHELF_ROOM_EAST_DOOR, MadraCatacombsBookshelf, 4),
+    SCENE_EXIT(BOOKSHELF_WEST_BEDROOM_SOUTH_END, MadraCatacombsBookshelf,
+               BOOKSHELF_ROOM_WEST_DOOR),
+    SCENE_EXIT(BOOKSHELF_EAST_BEDROOM_SOUTH_END, MadraCatacombsBookshelf,
+               BOOKSHELF_ROOM_EAST_DOOR),
+    SCENE_EXIT(BOOKSHELF_ROOM_WEST_DOOR, MadraCatacombsBookshelf,
+               BOOKSHELF_WEST_BEDROOM_SOUTH_END),
+    SCENE_EXIT(BOOKSHELF_ROOM_EAST_DOOR, MadraCatacombsBookshelf,
+               BOOKSHELF_EAST_BEDROOM_SOUTH_END),
     SCENE_EXIT(MADRA_CATACOMBS_BOOKSHELF_TO_MADRA_CATACOMBS_MAIN_HALL_SOUTH,
                MadraCatacombsMainHall,
                MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_BOOKSHELF_SOUTH),
@@ -982,8 +1011,8 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_MAIN_HALL_WEST,
                MadraCatacombsMainHall,
                MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_TABLET_WEST),
-    SCENE_EXIT(2, MadraCatacombsTablet, 3),
-    SCENE_EXIT(TABLET_ROOM_DOOR, MadraCatacombsTablet, 2),
+    SCENE_EXIT(TABLET_CHEST_ROOM_SOUTH_END, MadraCatacombsTablet, TABLET_ROOM_DOOR),
+    SCENE_EXIT(TABLET_ROOM_DOOR, MadraCatacombsTablet, TABLET_CHEST_ROOM_SOUTH_END),
     SCENE_EXIT(MADRA_CATACOMBS_TABLET_TO_MADRA_CATACOMBS_MAIN_HALL_EAST,
                MadraCatacombsMainHall,
                MADRA_CATACOMBS_MAIN_HALL_FROM_MADRA_CATACOMBS_TABLET_EAST),

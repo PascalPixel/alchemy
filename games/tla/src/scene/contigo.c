@@ -2809,8 +2809,9 @@ void scContigoInitLuckyDice(void)
                     fdScriptShowMessageAndWait(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
                     fdItemDisplayShowItem(item, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
                     fdPartyInventoryGiveItem(item, 0);
-                    // XXX: turns actor 0, Isaac, north after each prize, as if he led the party;
-                    // is the leader meant? A recording of Lucky Wheels prizes would settle it.
+                    // Turns actor 0, Isaac, north after each prize. Only the leader's own
+                    // character is on stage (a probe of Contigo shows Felix as actor 4 and no
+                    // actor 0), so the call finds no actor and nobody turns.
                     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
                 }
             }

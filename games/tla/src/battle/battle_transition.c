@@ -29,6 +29,13 @@
 #define TRANSITION_START_YAW                                                                       \
     (TRIG_TURN + DEGtoANG(45) - TRANSITION_OPEN_TICKS * TRANSITION_TURN_SPEED)
 
+// Copies BattleTransitionCurtainTiles' tile n - 1, by DMA, into the curtain's tile n.
+#define COPY_CURTAIN_TILE(n)                                                                       \
+    syDMAXCopy(BattleTransitionCurtainTiles + ((n) - 1) * TILE_SIZE_4BPP,                          \
+               CURTAIN_TILE(n),                                                                    \
+               DMA_COPY_WORDS(TILE_SIZE_4BPP / 4),                                                 \
+               REG_DMA3)
+
 // REG_MOSAIC's largest block size, 16 pixels: each of its sizes is a four-bit field holding the
 // size less one.
 #define MOSAIC_SIZE_MAX 15
@@ -269,31 +276,14 @@ void btTransitionRun(Sint32 enemyCount, Sint32 kind)
     {
         Sint32 y;
 
-        syDMAXCopy(BattleTransitionCurtainTiles, CURTAIN_TILE(1), DMA_COPY_WORDS(8), REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 1 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(2),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 2 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(3),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 3 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(4),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 4 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(5),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 5 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(6),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
-        syDMAXCopy(BattleTransitionCurtainTiles + 6 * TILE_SIZE_4BPP,
-                   CURTAIN_TILE(7),
-                   DMA_COPY_WORDS(8),
-                   REG_DMA3);
+        // The curtain's picture, its tiles 1 to 7 (tile 0 is its solid colour, tile 8 clear).
+        COPY_CURTAIN_TILE(1);
+        COPY_CURTAIN_TILE(2);
+        COPY_CURTAIN_TILE(3);
+        COPY_CURTAIN_TILE(4);
+        COPY_CURTAIN_TILE(5);
+        COPY_CURTAIN_TILE(6);
+        COPY_CURTAIN_TILE(7);
         view->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
         view->busy          = 0;
         view->mode          = BATTLE_BACKGROUND_FIXED;
@@ -388,7 +378,8 @@ void btTransitionRun(Sint32 enemyCount, Sint32 kind)
         {
             Sint32  background = RESOURCE_SERPENT_STARS_BACKDROP;
             Uint16 *slot       = &battle->bg;
-            Sint32  start      = 0;
+            // The transition timer is set back to its first tick, 0, once the opening is over.
+            Sint32  firstTick  = 0;
 
             *slot              = background;
             // The enemies alone take part in the shattering opening.
@@ -397,7 +388,7 @@ void btTransitionRun(Sint32 enemyCount, Sint32 kind)
             btActorSpawnObjectsForList(state.actors, 0);
             btEffectRunShatteringOpeningStub(&state);
             btCameraSetView(0, 0, 0, BATTLE_ZOOM_NORMAL);
-            *timer = start;
+            *timer = firstTick;
         }
         syIntFunction(IRQ_VCOUNT, TRANSITION_BG0_BAND, btTransitionResetBg0Scroll);
         sySynch(1);

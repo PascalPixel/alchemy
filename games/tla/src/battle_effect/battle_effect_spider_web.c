@@ -224,6 +224,9 @@ extern const SCALE UlyssesMageScale;
 #define ULYSSES_RUNE_CIRCLE_INTERVAL   16
 #define ULYSSES_SILHOUETTE_TICK        92
 #define ULYSSES_APPEAR_TICK            108
+// The mage has faded in; the silhouette's layer is turned off, leaving the rune circles, and the
+// glow's colours fade out to ULYSSES_RUNE_CIRCLES_FADE_TICK.
+#define ULYSSES_SILHOUETTE_END_TICK    116
 // The rune circles' colours fade, then the strikes begin.
 #define ULYSSES_RUNE_CIRCLES_FADE_TICK 124
 #define ULYSSES_STRIKES_TICK           132
@@ -386,6 +389,7 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
         }
     }
     btEffectCreateSprites(ULYSSES_MAGE_SPRITES + 1, SPRITE_ULYSSES, 3);
+    // DEAD: the half scale is replaced at once by one to one; the ROM keeps both writes.
     REG_BG2PA    = Q_8_8(0.5);
     REG_BG2PA    = Q_8_8(1);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
@@ -506,7 +510,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
         {
             REG_BLDALPHA = BLEND_ALPHA(16, 0);
         }
-        if (frame >= ULYSSES_APPEAR_TICK && frame <= 116)
+        // The mage fades in over the battle.
+        if (frame >= ULYSSES_APPEAR_TICK && frame <= ULYSSES_SILHOUETTE_END_TICK)
         {
             REG_BLDALPHA = BLEND_ALPHA(16, (frame - ULYSSES_APPEAR_TICK) * 2);
         }
@@ -531,7 +536,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             {
                 level = silhouetteTick;
             }
-            else if (frame >= 116 && frame <= ULYSSES_RUNE_CIRCLES_FADE_TICK)
+            else if (frame >= ULYSSES_SILHOUETTE_END_TICK
+                     && frame <= ULYSSES_RUNE_CIRCLES_FADE_TICK)
             {
                 level = ULYSSES_GLOW_END * 2 - silhouetteTick * 2;
             }
@@ -545,7 +551,7 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                     ((Uint16 *)&BG_PLTT_COLOR(ULYSSES_GLOW_PALETTE, 0))[i] = RGB(red, 0, blue);
                 }
             }
-            if (frame == 116)
+            if (frame == ULYSSES_SILHOUETTE_END_TICK)
             {
                 REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
                             | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
@@ -651,7 +657,9 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             model  = btRenderAllocateModelList(1);
             shade  = 0;
             sparks = (PARTICLE *)(state->sheet + ULYSSES_SPARKS);
-            if (frame > 196)
+            // Once the first strike has landed, the strikes' violet steps toward the Mars Djinn's
+            // red.
+            if (frame > ULYSSES_STRIKES_TICK + ULYSSES_STRIKE_HIT_TICK)
             {
                 btEffectStepPaletteToResource(RESOURCE_MARS_DJINN_SHEET);
             }
@@ -1109,6 +1117,7 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
 #undef ULYSSES_RUNE_CIRCLE_INTERVAL
 #undef ULYSSES_SILHOUETTE_TICK
 #undef ULYSSES_APPEAR_TICK
+#undef ULYSSES_SILHOUETTE_END_TICK
 #undef ULYSSES_RUNE_CIRCLES_FADE_TICK
 #undef ULYSSES_STRIKES_TICK
 #undef ULYSSES_FLARE_TICK

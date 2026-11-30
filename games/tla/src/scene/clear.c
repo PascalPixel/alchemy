@@ -44,7 +44,7 @@ Sint32             scClearReceiveByLink(void);
 Sint32             scClearEnterPassword(void);
 void               scClearApplyImportedData(Sint32 mode, Uint8 *data);
 // Decodes length symbols of an entered password (src) into dest, undoing The Broken Seal's
-// FileScreenEncodePassword: each symbol less its place, the checksum symbols skipped, six bits a
+// scFileScreenEncodePassword: each symbol less its place, the checksum symbols skipped, six bits a
 // symbol, then every byte but the last XORed with the last. Returns the bytes written.
 Sint32             scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest);
 
@@ -280,7 +280,7 @@ Sint32 scInit(void)
 
     scClearLoadBackground();
     sySetEvent(scClearCheckButtonCodes, EVENT_PASS_TICK);
-    FieldStateWork->transition = started;
+    FieldStateWork->transition = 0;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     // After the epilogue: the cleared game may be saved, then the title.
@@ -299,7 +299,7 @@ Sint32 scInit(void)
             }
             // "You cannot resume your adventure with this data."
             mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
-            // Marks the file cleared (BupFileSummary's sendFlag).
+            // Marks the file cleared (BUP_SUMMARY's sendFlag).
             MainRoutineStateWork.sendFlag = 1;
             gmPartyAddMember(JENNA);
             gmPartyAddMember(SHEBA);
@@ -316,7 +316,7 @@ Sint32 scInit(void)
         fdScriptSetDestination(SCENE_TITLE, TITLE_START);
         return 0;
     }
-    SleepDisabled = started;
+    SleepDisabled = 0;
 top:
     result = mnSaveScanFileSummaries();
     if (result < 0 && DebugMode)
@@ -669,7 +669,7 @@ Sint32 scPrepareMap(void)
 }
 
 // The symbols of each level's password: The Broken Seal packs 173, 39 or 9 bytes
-// (FileScreenPackPasswordData), then two of its checksum, six bits a symbol and a tenth symbol
+// (scFileScreenPackPasswordData), then two of its checksum, six bits a symbol and a tenth symbol
 // after every nine.
 #define PASSWORD_GOLD_LENGTH      260
 #define PASSWORD_SILVER_LENGTH    61
@@ -743,14 +743,16 @@ Uint8 ClearPasswordSpare[60] BSS_DATA;
 // The password grid's glyph sprites, one for each place of a page.
 typedef struct PASSWORD_STATE
 {
-    void *glyphs[PASSWORD_SYMBOLS_PER_PAGE];
+    // Never written: each is handed to mnGlyphAddBlankSprite as the character of a place's sprite,
+    // which that routine does not read, since the sprite starts blank.
+    void *unusedCharacters[PASSWORD_SYMBOLS_PER_PAGE];
     void *tiles[PASSWORD_SYMBOLS_PER_PAGE]; // the tiles of each place's glyph sprite
     Uint8 shown[PASSWORD_SYMBOLS_PER_PAGE]; // the symbol each place shows
     Uint8 unused[26];                       // cleared on entry, read by nothing
 } PASSWORD_STATE;
 
 // The password's symbols in the font: in the Japanese edition kana in their
-// order (charmap_tla_ja.tsv's codes), あ to そ, た to ん and を, then with
+// order (charmap_ja.tsv's codes), あ to そ, た to ん and を, then with
 // the voiced mark が to ぞ, だ, で, ど and ば to ぼ; in the others
 // capitals without I and O, the digits 2 to 9, small letters without l and o, then ! ? # & $ % +
 // and =.
@@ -1117,7 +1119,10 @@ Sint32 scClearEnterPassword(void)
 {
     MENU_CURSOR     handCursor;
     MENU_CURSOR     caretCursor;
-    Uint16          glyph[12];
+    // A symbol's character as scClearGetPasswordCharacter writes it: its code and two zero
+    // halfwords. Only the code is drawn; the frame keeps room for twelve, and a smaller array
+    // moves the routine's stack offsets.
+    Uint16          symbolText[12];
     Sint32          mode;
     Sint32          place;
     WINDOW         *grid;
@@ -1192,7 +1197,8 @@ Sint32 scClearEnterPassword(void)
         y = i / PASSWORD_SYMBOLS_PER_ROW * 16 + 2;
         if (symbolColumn > 4)
             x = symbolColumn * 12 + 18;
-        passwordState->tiles[i] = mnGlyphAddBlankSprite(grid, passwordState->glyphs[i], x, y);
+        passwordState->tiles[i] =
+            mnGlyphAddBlankSprite(grid, passwordState->unusedCharacters[i], x, y);
         passwordState->shown[i] = PASSWORD_SYMBOL_EMPTY;
         syWordsClearEntry(passwordState->tiles[i], GLYPH_SPRITE_BYTES);
     }
@@ -1503,8 +1509,8 @@ Sint32 scClearEnterPassword(void)
                 }
                 else
                 {
-                    scClearGetPasswordCharacter(entered[index], glyph);
-                    mnGlyphDrawToTiles(glyph[0], passwordState->tiles[i]);
+                    scClearGetPasswordCharacter(entered[index], symbolText);
+                    mnGlyphDrawToTiles(symbolText[0], passwordState->tiles[i]);
                 }
             }
         }
@@ -1595,7 +1601,7 @@ extern Uint16 ClearImportedKeyItems[];
 extern Uint16 ClearImportedStackItems[];
 
 // Applies a decoded password of level mode (PASSWORD_LEVEL) to Isaac's party: the unpacking of The
-// Broken Seal's FileScreenPackPasswordData.
+// Broken Seal's scFileScreenPackPasswordData.
 void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
 {
     Uint32 levelBits;
@@ -1780,7 +1786,7 @@ extern Uint16 ClearPasswordKeyItems[];
 extern Uint16 ClearPasswordStackItems[];
 
 // Unused: packs Isaac's party for a password of level mode (PASSWORD_LEVEL) as The Broken Seal's
-// FileScreenPackPasswordData does, and returns the byte count.
+// scFileScreenPackPasswordData does, and returns the byte count.
 UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
 {
     Sint32 length;
@@ -2045,7 +2051,7 @@ Sint32 scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest)
     return written;
 }
 
-// The password's checksum, as The Broken Seal's FileScreenCalculatePasswordCrc16 makes it: over
+// The password's checksum, as The Broken Seal's scFileScreenCalculatePasswordCrc16 makes it: over
 // length bytes at p, shifted a bit at a time from PASSWORD_CRC_SEED, PASSWORD_CRC_POLYNOMIAL
 // subtracted when the top bit falls out, and the result complemented. The password screen checks it
 // against a decoded password's last PASSWORD_CRC_BYTES.
@@ -2178,7 +2184,8 @@ Sint16 ClearExtraCodeHeld     = 0;
 #undef TILE_GRID_ROWS
 #undef TILE_GRID_FIRST_TILE
 #undef WORD
-// The password screen's grid of cell numbers, placed in .rodata after ClearGridTilemap.
+// The password screen's grid of cell numbers, placed in .rodata after ClearGridTilemap
+// (graphics/clear/tilemap.list.tsv).
 const Uint8 ClearPasswordGrid[] = {
 #if LANGUAGE == LANGUAGE_JAPANESE
     // 20 cells a row; 99 is an empty cell

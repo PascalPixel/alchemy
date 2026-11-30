@@ -1,7 +1,7 @@
 // Meteor Blow: a flight through a sky of stars behind a burning meteor, which then crashes down on
 // the foes. Part of battle_effect.c.
 
-// Meteor Blow's horizontal-blank callback, the same function as battle_effect_particle_streams.c's
+// Meteor Blow's horizontal-blank callback, the same function as battle_effect_starfield_fall.c's
 // btEffectArmPaletteHBlankDMA: stops DMA 0, then arms it to copy one BG palette word per scanline
 // from the line table in the effect state, so the backdrop's colour changes down the screen.
 void btEffectArmMeteorBlowPaletteDMA(void)
@@ -103,9 +103,17 @@ extern const SCALE MeteorBlowDoubleScale;
 #define METEOR_BLOW_START_YAW                9472
 // From tick 48 the turn round slows by 4 a tick, until it stops at METEOR_BLOW_YAW_STILL_TICK. The
 // turn up would slow by 8 a tick from tick 160, as if it were to stop at
-// METEOR_BLOW_PITCH_STILL_TICK, but the sky is drawn only to tick 115.
+// METEOR_BLOW_PITCH_STILL_TICK, but the sky is drawn only until METEOR_BLOW_CONE_TICK.
 #define METEOR_BLOW_YAW_STILL_TICK           112
 #define METEOR_BLOW_PITCH_STILL_TICK         152
+// The flight's last stretch. From METEOR_BLOW_SKY_FADE_TICK the stars fade out over
+// METEOR_BLOW_SKY_FADE_TICKS; at METEOR_BLOW_CONE_TICK the canvas takes the sky's place, shown at
+// twice its width, and the cone of flame appears round the meteor, white; from
+// METEOR_BLOW_PLUNGE_TICK the meteor plunges down the screen as the cone widens and turns orange.
+#define METEOR_BLOW_SKY_FADE_TICK            96
+#define METEOR_BLOW_SKY_FADE_TICKS           16
+#define METEOR_BLOW_CONE_TICK                116
+#define METEOR_BLOW_PLUNGE_TICK              128
 
 // The sky's colour, the backdrop's a line at a time over the battle view: each line's level is a
 // quarter of its line plus a base, half of state->frame (which rises as the meteor comes) over
@@ -185,7 +193,6 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     void                    *verts;
     Sint32                   billowX;
     Sint32                   canvasX;
-    Sint32                   blank;
     Sint32                   offset;
     Sint32                   tick;
     Sint32                   arcAngle;
@@ -211,7 +218,6 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     PLTT_BACKDROP       = 0;
     BG_PLTT_COLOR(0, 1) = 0;
     state->transferMode = CANVAS_COPY;
-    blank               = 0;
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     btEffectWipeCanvas(CANVAS_WIPE_DOWN, CANVAS_WIPE_FILL);
     syCloseEvent(btEffectTransferCanvas);
@@ -229,7 +235,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     syWordsCopyEntry((void *)BG_CHAR_BLOCK(2), map, BATTLE_BACKGROUND_BYTES);
     btEffectShowLivingTargets(state->args);
     btEffectCreateSprites(1, SPRITE_METEOR, 1);
-    REG_BLDCNT = blank;
+    REG_BLDCNT = 0;
     REG_BG2PA  = Q_8_8(1);
     REG_BG1CNT = BGCNT_PRIORITY(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(31);
     REG_BG2CNT = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7)
@@ -332,16 +338,17 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         {
             sySoundPlayStub(SE_WAVE_HIGH);
         }
-        fade = tick - 96;
-        if ((Uint32)fade <= 16)
+        // The stars fade: the sky's blend weight steps down to none; then full again for the cone.
+        fade = tick - METEOR_BLOW_SKY_FADE_TICK;
+        if ((Uint32)fade <= METEOR_BLOW_SKY_FADE_TICKS)
         {
-            REG_BLDALPHA = BLEND_ALPHA(16 - fade, BLEND_WEIGHT_MAX);
+            REG_BLDALPHA = BLEND_ALPHA(METEOR_BLOW_SKY_FADE_TICKS - fade, BLEND_WEIGHT_MAX);
         }
-        if (tick == 115)
+        if (tick == METEOR_BLOW_CONE_TICK - 1)
         {
             REG_BLDALPHA = EFFECT_BLEND_ADD;
         }
-        if (tick == 116)
+        if (tick == METEOR_BLOW_CONE_TICK)
         {
             syCloseEvent(btEffectTransferFullScreenImage);
             sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
@@ -350,11 +357,13 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                                 BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7),
                                 IO_WRITE_HALFWORD);
         }
-        if (tick > 128)
+        // The cone's white steps toward orange.
+        if (tick > METEOR_BLOW_PLUNGE_TICK)
         {
             btEffectStepPaletteToResource(RESOURCE_ORANGE_PALETTE_B);
         }
-        if (tick == 117)
+        // The sky behind the cone drops back to a dim level, and the cone starts at its own size.
+        if (tick == METEOR_BLOW_CONE_TICK + 1)
         {
             state->frame = 45;
             EFFECT_FREE_PARTICLES(i, state->particles, ARRAY_COUNT(state->particles));
@@ -404,15 +413,16 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        if (tick > 115)
+        if (tick >= METEOR_BLOW_CONE_TICK)
         {
             RENDER_MODEL *model;
             Sint32        shade;
             Sint32        scroll;
             Sint32        angle;
 
+            // The cone fades in over its first 16 ticks.
             model = btRenderAllocateModelList(1);
-            shade = tick * 4 - 528;
+            shade = (tick - METEOR_BLOW_CONE_TICK - 16) * 4;
             if (shade > 0)
             {
                 shade = 0;
@@ -426,7 +436,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             model->vertices   = coneProjected;
             model->shade      = shade;
             model->scrollU    = 0;
-            if (tick > 127)
+            if (tick >= METEOR_BLOW_PLUNGE_TICK)
             {
                 Sint32 d = (tick << 6) - toFIXED(1) / 8;
 
@@ -483,7 +493,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             syMatrixTranslateVector(pos);
             syRotX(pitch);
             syRotY(yaw);
-            if (tick <= 112)
+            if (tick <= METEOR_BLOW_SKY_FADE_TICK + METEOR_BLOW_SKY_FADE_TICKS)
             {
                 METEOR_STAR *s = stars;
 
@@ -556,7 +566,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             z    += METEOR_BLOW_FLIGHT_STEP(syCos(a), speed);
             size += toFIXED(1) / 128;
         }
-        if (tick > 127)
+        if (tick >= METEOR_BLOW_PLUNGE_TICK)
         {
             speed = tick * (toFIXED(1) / 8) - toFIXED(16);
             if (speed > toFIXED(2) - 1)
@@ -576,7 +586,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     sySynch(1);
     background->busy = 0;
     syCloseEvent(btEffectArmMeteorBlowPaletteDMA);
-    if (tick <= 115)
+    if (tick < METEOR_BLOW_CONE_TICK)
     {
         syCloseEvent(btEffectTransferFullScreenImage);
     }

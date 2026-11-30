@@ -932,7 +932,8 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorWalkByAndWaitById(ACTOR_MADRAS_ELDER, 0, 16);
     fdActorSetAnimationById(ACTOR_ALHAFRAS_MAYOR, ANIM_STAND);
     fdScriptWait(10);
-    // "And I..." and "I am..."
+    // "And I..." and "I am...": the elder's window at tile (13, 1), its portrait at (13, 4); the
+    // mayor's window at (17, 11), its portrait at (22, 6).
     scFieldScriptShowTwoMessagesAndWait(
         ACTOR_MADRAS_ELDER, 13, 1, 13, 4, ACTOR_ALHAFRAS_MAYOR, 17, 11, 22, 6, 0);
     fdActorStartRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 2);
@@ -1005,7 +1006,9 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorStartRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 2);
     fdActorRunRepeatedMotion(ACTOR_MADRAS_MAYOR, 2);
     fdScriptWait(10);
-    // "We came for Briggs..." and "The mayor of Madra claims..."
+    // "We came for Briggs..." and "The mayor of Madra claims...": Madra's mayor's window at tile
+    // (12, 1), its portrait at (25, 4); Alhafra's mayor's window at (9, 11), its portrait at (14,
+    // 6).
     scFieldScriptShowTwoMessagesAndWait(
         ACTOR_MADRAS_MAYOR, 12, 1, 25, 4, ACTOR_ALHAFRAS_MAYOR, 9, 11, 14, 6, 0);
     fdActorStartRepeatedMotion(ACTOR_MADRAS_MAYOR, 3);
@@ -1844,7 +1847,8 @@ CUE SceneCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
      ACTOR_TALL_CRATE, CONDITION_ALWAYS,
      SCRIPT_REF(scEasternAlhafraShipFinishMovingCrate)},
-    // CUE_PUSH and CUE_PUSHED answer any target (fdFindCue): their 30 is never compared.
+    // A push cue answers a push on any actor (fdFindCue never compares its subject), so the 30 in
+    // these two rows means nothing; other rooms write 0, -1 or 35 there.
     {CUE_PUSH, 30, CONDITION_ALWAYS, SCRIPT_REF(scEasternAlhafraShipStartMovingCrate)},
     {CUE_PUSHED, 30, CONDITION_ALWAYS, SCRIPT_REF(scEasternAlhafraShipFinishMovingCrate)},
     {PSYNERGY_ON_ACTOR(ABILITY_TREMOR),

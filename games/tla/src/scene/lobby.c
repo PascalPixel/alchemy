@@ -22,6 +22,12 @@
 // A MainRoutineStateWork.party byte with no member in it, all ones.
 #define PARTY_SLOT_EMPTY 255
 
+extern Uint8 MsgLobbyYouHaveSongRequest[];
+extern Uint8 MsgLobbyComeBackWhenYoureReady[];
+// The sounds the song request offers, numbered from 0 in its window.
+#define SONG_REQUEST_SOUNDS 97
+extern Uint16 LinkLobbySongRequestSounds[SONG_REQUEST_SOUNDS];
+
 // The map's tileset animation of the iron gate in the north wall, run for eight ticks as the party
 // walks to it from the diamond mark.
 enum
@@ -120,11 +126,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// One linked console's published words, as the link exchange last received them: its signature,
-// then its state (LinkLobbySlotColumns gives each LOBBY_SLOT's word).
+// One linked console's published words, as the link exchange last received them: its row of
+// LinkPeerSignatures read as words. The lobby reads only the first two, the signature and the
+// state (LinkLobbySlotColumns gives each LOBBY_SLOT's word).
 typedef struct LINK_PEER
 {
-    Sint32 values[6];
+    Sint32 values[sizeof(LinkPeerSignatures[0]) / sizeof(Sint32)];
 } LINK_PEER;
 
 // The words of LinkLobbySlotValues, by slot, as The Broken Seal's Battle Arena numbers them. They
@@ -182,7 +189,7 @@ typedef enum LOBBY_RAISED_CUE
 // (scLinkLobbyTalkToVisitor).
 #define FLAG_LINK_LOBBY_VISITOR_SPOKE        FLAG_SCENE_TEMP_06
 // The first of eight flags, one per character from Isaac, each set while that character is in the
-// battle party (scLinkLobbyInit).
+// battle party (scInit).
 #define FLAG_LINK_LOBBY_IN_PARTY_FIRST       FLAG_SCENE_TEMP_F0
 // The attendant has explained the Battle Arena once. Talking to her again offers to apply.
 #define FLAG_LINK_LOBBY_ATTENDANT_EXPLAINED  FLAG_AREA_TEMP_00
@@ -273,14 +280,15 @@ void scLinkLobbyWriteSlotValue(Sint32 slot)
     dest[LinkLobbySlotColumns[slot]] = *src;
 }
 
-Sint32 LinkLobbyWaitTicks BSS_DATA; // ticks without the partner
-Sint32 LinkLobbyPromptTicks
-       BSS_DATA;                    // ticks since the attendant last asked to step into the circle
+// Ticks without the partner.
+Sint32 LinkLobbyWaitTicks   BSS_DATA;
+// Ticks since the attendant last asked the player to step into the circle.
+Sint32 LinkLobbyPromptTicks BSS_DATA;
 
 // The lobby's event each tick: counts ticks without the partner, forgets what the partner published
 // after LOBBY_PEER_WAIT_TICKS of them, and raises the attendant's cue when both players have
 // applied or the link is lost. Returns whether the partner has asked for a battle.
-Sint32 scLinkLobbyPollPeerReady(void)
+Sint32                      scLinkLobbyPollPeerReady(void)
 {
     FIELD_STATE *state;
     Bool         result;
@@ -415,8 +423,8 @@ Sint32 scLinkLobbyReportLinkDisconnected(void)
 // Ticks, about fifteen seconds, for all four records received.
 #define LOBBY_RECEIVE_TIMEOUT_TICKS 900
 
-// The Broken Seal's BattleArenaReceivePartyRecords: takes the other player's party records over the
-// link.
+// Takes the other player's party records over the link, as The Broken Seal's
+// scBattleArenaReceivePartyRecords does.
 Sint32 scLinkLobbyReceivePartyRecords(void)
 {
     Uint16 namePrefix[24];
@@ -554,7 +562,8 @@ Sint32 scLinkLobbyCopyPartyOwnerIds(Uint16 *out)
     return count;
 }
 
-// The Broken Seal's BattleArenaSendPartyRecords: sends the party's records to the other player.
+// Sends the party's records to the other player, as The Broken Seal's
+// scBattleArenaSendPartyRecords does.
 Sint32 scLinkLobbySendPartyRecords(void)
 {
     Sint32               result;
@@ -901,7 +910,9 @@ Sint32 scLinkLobbyEnterBattle(void)
         table[1] = 'X';
         table[2] = 'E';
         table[3] = 'C';
-        // The six units go to the battle's actor sprite slots, where the battle takes them from.
+        // The six units go to the battle's actor sprite slots (ActorSpriteSlots, 32 KB into the
+        // map's metatile buffer), which btRun copies into the enemy units when a link battle
+        // starts.
         for (i = 0; i < 6 * BATTLE_UNIT_SIZE; i++)
             (RamMapMetatileBuffer + 32 * 1024)[i] = savedUnits[i];
         syHeapSlotRelease(HEAP_SLOT_ENEMY_UNITS);
@@ -1202,12 +1213,6 @@ UNUSED void scLinkLobbyNoOperation(void)
 {
 }
 
-extern Uint8 MsgLobbyYouHaveSongRequest[];
-extern Uint8 MsgLobbyComeBackWhenYoureReady[];
-// The sounds the song request offers, numbered from 0 in its window.
-#define SONG_REQUEST_SOUNDS 97
-extern Uint16 LinkLobbySongRequestSounds[SONG_REQUEST_SOUNDS];
-
 // "You have a song request?": the player picks a piece of music or a sound by number with Left and
 // Right and hears it with A, until B ends it with "Come back when you're ready to rock!"
 //
@@ -1215,7 +1220,7 @@ extern Uint16 LinkLobbySongRequestSounds[SONG_REQUEST_SOUNDS];
 // request opens, or this game or a file on the cartridge has been cleared. The woman in red takes
 // requests while L or R is held (scLinkLobbyTalkToVisitor); ACTOR_SONG_REQUEST_VISITOR, a
 // strongman, stands below the hall where the player cannot walk.
-void          scLinkLobbyTakeSongRequest(Sint32 actor)
+void scLinkLobbyTakeSongRequest(Sint32 actor)
 {
     WINDOW *window;
     Sint32  song;
@@ -1511,7 +1516,7 @@ void scLinkLobbyDrawThreeDigitValue(Sint32 value)
     fdMapGridCenterOnFollowedPoint();
 }
 
-// Sets the lobby up as The Broken Seal's BattleArenaInitialize sets the arena up.
+// Sets the lobby up, as battle_arena.c's scInit sets up The Broken Seal's Battle Arena.
 Sint32 scInit(void)
 {
     Sint32 i;

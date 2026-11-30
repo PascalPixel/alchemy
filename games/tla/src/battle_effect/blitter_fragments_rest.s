@@ -14,7 +14,7 @@
 @ becomes 63. BlitterTemplate (blitter_template.s) is the template the builder
 @ walks.
 @
-@ Why BattleEffectCopy8Reverse to BattleEffectAdditiveReverse are assembly:
+@ Why BattleEffectTransparentForward to BattleEffectAdditiveReverse are assembly:
 @ Not shown to be assembly; C still to be written. May prove it: each falls into the next, the
 @ last into BattleEffectMask.
 @ Why BattleEffectMask is assembly:
@@ -22,17 +22,6 @@
 .syntax unified
 .text
 	.arm
-
-.macro copy_pixel step
-	ldrb	r5, [r1], #\step
-	strb	r5, [r9], #1
-.endm
-
-.macro copy8_pixels step
-	.rept	8
-	copy_pixel \step
-	.endr
-.endm
 
 .macro transparent_pixel step
 	ldrb	r5, [r1], #\step
@@ -86,10 +75,6 @@
 	movcs	r5, #63
 	strb	r5, [r9, #-1]
 .endm
-
-	.global BattleEffectCopy8Reverse
-BattleEffectCopy8Reverse:
-	copy8_pixels -1
 
 	.global BattleEffectTransparentForward
 BattleEffectTransparentForward:

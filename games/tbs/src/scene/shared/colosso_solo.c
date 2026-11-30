@@ -88,12 +88,7 @@ void scColossoRaiseTakePlaceOnPsynergy(void)
 
     if (friendId != 0 && (state->psynergy >> ACT_UNIT_SHIFT) == friendId
         && gmFlagGet(FLAG_PSYNERGY_TARGET) != 0)
-    {
-        Uint16 *raised = (Uint16 *)&state->raisedCue;
-        Sint32  cue    = COLOSSO_TAKE_PLACE_CUE;
-
-        *raised        = cue;
-    }
+        state->raisedCue = COLOSSO_TAKE_PLACE_CUE;
 }
 
 // COLOSSO_TAKE_PLACE_CUE: the nearest fair-haired young man level with or south of the friend calls
@@ -110,7 +105,6 @@ static void scColossoTakePlaceForMatch(void)
     Sint32       friendId        = MainRoutineStateWork.leaderActorId;
     ACTOR       *friendActor     = fdActorGetById(friendId);
     Sint32       actorId;
-    Sint32      *transition;
     Sint32       flagBase;
 
     fdScriptStart();
@@ -152,19 +146,14 @@ static void scColossoTakePlaceForMatch(void)
     // "The match is about to begin. Please take your places."
     fdScriptSetMessageId(MsgColossoMatchAboutBeginPleaseTake);
     fdScriptShowMessageAndWait(speakerId, 0);
-    transition             = &state->transition;
-    *transition            = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
+    state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     state->transitionFrame = 15;
     fdScriptWait(20);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     flagBase = COLOSSO_CHEER_SLOT(friendId);
     scFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_COLUMN, FIELD_METATILE(friendActor->x.fixed));
-    {
-        Sint32 metatileRow = FIELD_METATILE(friendActor->z.fixed);
-
-        scFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_ROW, metatileRow);
-    }
+    scFieldGameFlagSetByte(flagBase + COLOSSO_CHEER_ROW, FIELD_METATILE(friendActor->z.fixed));
     friendId++;
     if (friendId > MIA)
     {
@@ -176,7 +165,7 @@ static void scColossoTakePlaceForMatch(void)
         scColossoControlCharacterAlone(friendId);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
-        *transition = 0;
+        state->transition = 0;
     }
     fdScriptEnd();
 }

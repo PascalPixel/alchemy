@@ -1336,7 +1336,7 @@ Sint32 mnAnimateSelectionToEntry(Sint32 start, Sint32 command)
 // one or two files (starting on Continue); no New Game or Copy with three; with every file cleared
 // no Continue, and only Erase with three such files; then Battle and Update when they are enabled.
 // Returns the action chosen (FILE_ACTION) by its position; with Battle off, the action after Erase
-// is Update's. With no files it returns SAVE_ACTION_NEW_GAME at once, and -1 when cancelled or the
+// is Update's. With no files it returns FILE_ACTION_NEW_GAME at once, and -1 when cancelled or the
 // backup memory cannot be read.
 Sint32 mnFileListSelectAction(void)
 {
@@ -1351,7 +1351,7 @@ Sint32 mnFileListSelectAction(void)
     if (fileState < 0)
         return -1;
     if (fileState == 0)
-        return SAVE_ACTION_NEW_GAME;
+        return FILE_ACTION_NEW_GAME;
     if (fileState == BUP_FILE_COUNT)
         group = 1;
     else if (fileState == SAVE_SCAN_ALL_CLEARED + BUP_FILE_COUNT)
@@ -1382,8 +1382,8 @@ Sint32 mnFileListSelectAction(void)
 
         result       = MenuSaveSlotActionByPosition[result + (twice + group) * 2];
     }
-    if (TitleBattleOptionEnabled == 0 && result == SAVE_ACTION_BATTLE)
-        result = SAVE_ACTION_UPDATE;
+    if (TitleBattleOptionEnabled == 0 && result == FILE_ACTION_BATTLE)
+        result = FILE_ACTION_UPDATE;
     return result;
 }
 

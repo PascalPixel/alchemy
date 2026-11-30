@@ -221,12 +221,12 @@ enum
     ICEBERG_ANIM_DRIFT       = 2
 };
 
-// N Osenia Islet: the young man who dreams of crossing the Sea of Time and his father, the cow, and
-// a blue orb drawn hidden.
+// N Osenia Islet: the son and the father of the family sworn to cross the sea of fog, the Sea of
+// Time, the cow, and a blue orb drawn hidden.
 enum
 {
-    ACTOR_SON_ON_THE_SEA_OF_FOG = ACTOR_FIRST_PLACED,
-    ACTOR_FOG_DREAMER,
+    ACTOR_SEA_OF_FOG_SON = ACTOR_FIRST_PLACED,
+    ACTOR_SEA_OF_FOG_FATHER,
     ACTOR_COW,
     ACTOR_BLUE_ORB
 };
@@ -935,49 +935,49 @@ extern Sint32 IsletsDogHopsFacingWestScript[];
 // trade it says it is taking little laps so as not to waste it.
 void scIsletsTradeWithDog(void)
 {
-    ACTOR *leader, *trader, *item, *gift;
-    Sint32 right;
+    ACTOR *leader, *dog, *item, *gift;
+    Sint32 leaderEast;
     Sint32 giftItem;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     if (scFieldPartyInventoryFindMember(ITEM_MILK) != -1)
     {
-        leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-        trader = fdActorGetById(ACTOR_DOG);
+        leader     = fdActorGetById(MainRoutineStateWork.leaderActorId);
+        dog        = fdActorGetById(ACTOR_DOG);
         // No turtle held up yet, and the dog west of Felix until seen otherwise.
-        gift   = 0;
-        right  = 0;
+        gift       = 0;
+        leaderEast = 0;
         fdActorFaceActor(ACTOR_DOG, MainRoutineStateWork.leaderActorId, 0);
-        trader->update = scActorEmitWadingSplashes;
+        dog->update = scActorEmitWadingSplashes;
         scFieldActorJump(ACTOR_DOG, 4, 10);
-        trader->update = 0;
+        dog->update = 0;
         fdScriptSetMessageId(MsgSniffSniffI);
         // "Sniff! Sniff! I smell fresh milk!"
         fdScriptShowMessage(ACTOR_DOG, 0);
-        if (leader->x.fixed > trader->x.fixed)
-            right = 1;
+        if (leader->x.fixed > dog->x.fixed)
+            leaderEast = 1;
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
         fdActorSetSpeed(ACTOR_DOG, 1.6);
-        if (right)
+        if (leaderEast)
         {
             fdActorFaceDirection(ACTOR_DOG, FACING_EAST, 0);
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 296, 856);
             fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_WEST);
-            item           = scIsletsShowItemAbove(leader, ITEM_MILK);
-            trader->update = scActorEmitWadingSplashes;
+            item        = scIsletsShowItemAbove(leader, ITEM_MILK);
+            dog->update = scActorEmitWadingSplashes;
             fdActorRunScriptAndWait(ACTOR_DOG, IsletsDogHopsFacingEastScript);
-            trader->update = 0;
+            dog->update = 0;
         }
         else
         {
             fdActorFaceDirection(ACTOR_DOG, FACING_WEST, 0);
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 856);
             fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_EAST);
-            item           = scIsletsShowItemAbove(leader, ITEM_MILK);
-            trader->update = scActorEmitWadingSplashes;
+            item        = scIsletsShowItemAbove(leader, ITEM_MILK);
+            dog->update = scActorEmitWadingSplashes;
             fdActorRunScriptAndWait(ACTOR_DOG, IsletsDogHopsFacingWestScript);
-            trader->update = 0;
+            dog->update = 0;
         }
         // "Hah hah hah! Are you going to give me that milk? Are you? Huh? Huh!?..."
         fdScriptShowMessage(ACTOR_DOG, 0);
@@ -988,7 +988,7 @@ void scIsletsTradeWithDog(void)
             item->collisionFlags = ACTOR_NOT_TARGETED | ACTOR_SOLID;
             scFieldActorSetPosAndResetMotion(item, toFIXED(104), 0, toFIXED(840));
             splash = scActorEmitWadingSplashes;
-            if (right)
+            if (leaderEast)
             {
                 leader->update = splash;
                 fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 296, 840);
@@ -1001,7 +1001,7 @@ void scIsletsTradeWithDog(void)
                 leader->update = 0;
                 scFieldActorStop(MainRoutineStateWork.leaderActorId);
                 sySynch(1);
-                trader->update = splash;
+                dog->update = splash;
                 STEP(ACTOR_DOG, 292, 844);
             }
             else
@@ -1017,14 +1017,14 @@ void scIsletsTradeWithDog(void)
                 leader->update = 0;
                 scFieldActorStop(MainRoutineStateWork.leaderActorId);
                 sySynch(1);
-                trader->update = splash;
+                dog->update = splash;
                 STEP(ACTOR_DOG, 268, 844);
             }
         }
         giftItem = ITEM_LIL_TURTLE;
         gift     = scIsletsShowItemAbove(leader, giftItem);
         STEP(ACTOR_DOG, 280, 856);
-        trader->update = 0;
+        dog->update = 0;
         fdPsynergyRestoreMindReadPalette();
         // "Felix traded his milk for the dog's turtle!"
         mnMessageShowCentered((Sint32)MsgTradedHisMilk, 1);
@@ -1089,15 +1089,15 @@ extern ACTION_SCRIPT IsletsSpinScript;
 void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
 {
     ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-    ACTOR        *guide  = fdActorGet(ACTOR_LONESOME_GEORGE);
+    ACTOR        *george = fdActorGet(ACTOR_LONESOME_GEORGE);
     ACTION_SCRIPT script = IsletsSpinScript;
 
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdPsynergyGreyMindReadPalette();
     fdActorShowEmote(ACTOR_LONESOME_GEORGE, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
-    guide->update = scActorEmitWadingSplashes;
+    george->update = scActorEmitWadingSplashes;
     fdActorRunScriptAndWait(ACTOR_LONESOME_GEORGE, &script);
-    guide->update = 0;
+    george->update = 0;
     scFieldScriptSetMessageId(MsgAtLongLast);
     // "At long last, I have a friend! Lonesome George I am no more! I'm so..."
     fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
@@ -1105,9 +1105,9 @@ void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
     fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
     fdActorFaceDirectionAndWait(ACTOR_LONESOME_GEORGE, FACING_SOUTH_SOUTHWEST);
     fdActorSetSpeed(ACTOR_LONESOME_GEORGE, 1.6);
-    guide->update = scActorEmitWadingSplashes;
+    george->update = scActorEmitWadingSplashes;
     fdActorWalkToAndWait(ACTOR_LONESOME_GEORGE, 296, 452);
-    guide->update = 0;
+    george->update = 0;
     fdActorFaceDirection(ACTOR_LONESOME_GEORGE, FACING_SOUTH_SOUTHWEST, 0);
     gift->speedLimit   = toFIXED(8) / 5;
     gift->acceleration = toFIXED(4) / 5;
@@ -1138,7 +1138,7 @@ void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
     fdActorSetSpeed(ACTOR_LONESOME_GEORGE, 0.8);
     gift->speedLimit   = toFIXED(4) / 5;
     gift->acceleration = toFIXED(2) / 5;
-    guide->update      = scActorEmitWadingSplashes;
+    george->update     = scActorEmitWadingSplashes;
     fdActorSetDestination(ACTOR_LONESOME_GEORGE, 288, 538);
     scFieldScriptWait(20);
     fdPsynergyRestoreMindReadPalette();
@@ -1193,7 +1193,7 @@ void scIsletsGiveTurtle(void)
         leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
         if (syGameFlagGet(FLAG_TURTLE_REFUSED) != 0)
         {
-            ACTOR *a, *b;
+            ACTOR *turtle, *splash;
 
             fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
             leader->update = scActorEmitWadingSplashes;
@@ -1213,11 +1213,11 @@ void scIsletsGiveTurtle(void)
                 fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
                 leader->update = scActorEmitWadingSplashes;
                 STEP(MainRoutineStateWork.leaderActorId, 302, 424);
-                SPAWN(a, b, 0);
+                SPAWN(turtle, splash, 0);
                 STEP(MainRoutineStateWork.leaderActorId, 318, 424);
                 leader->update = 0;
                 fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST, 0);
-                scIsletsLonesomeGeorgeThanks(a);
+                scIsletsLonesomeGeorgeThanks(turtle);
             }
             else
             {
@@ -1230,7 +1230,7 @@ void scIsletsGiveTurtle(void)
         }
         else
         {
-            ACTOR *a, *b;
+            ACTOR *turtle, *splash;
 
             fdScriptSetMessageId(MsgIMSoVery);
             // "I'm so very sad and lonely. I wish I had a friend to call my own..."
@@ -1239,16 +1239,16 @@ void scIsletsGiveTurtle(void)
                 MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 20);
             fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
             leader->update = scActorEmitWadingSplashes;
-            // FAKEMATCH(dead): a cleared, never read: SPAWN sets it before its
-            // * use; as nothing.
-            a              = 0;
+            // FAKEMATCH(dead): turtle cleared, never read: SPAWN sets it before its use; as
+            // nothing.
+            turtle         = 0;
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 318, 424);
             leader->update = 0;
             fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_WEST);
             fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
             leader->update = scActorEmitWadingSplashes;
             STEP(MainRoutineStateWork.leaderActorId, 302, 424);
-            SPAWN(a, b, 0);
+            SPAWN(turtle, splash, 0);
             STEP(MainRoutineStateWork.leaderActorId, 318, 424);
             leader->update = 0;
             fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
@@ -1266,7 +1266,7 @@ void scIsletsGiveTurtle(void)
             fdPsynergyRestoreMindReadPalette();
             if (fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
             {
-                scIsletsLonesomeGeorgeThanks(a);
+                scIsletsLonesomeGeorgeThanks(turtle);
             }
             else
             {
@@ -1279,8 +1279,8 @@ void scIsletsGiveTurtle(void)
                 leader->update = scActorEmitWadingSplashes;
                 fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 302, 424);
                 leader->update = 0;
-                if (a != 0)
-                    fdActorRelease(a);
+                if (turtle != 0)
+                    fdActorRelease(turtle);
                 fdScriptSetFlag(FLAG_TURTLE_REFUSED);
             }
         }
@@ -1296,6 +1296,7 @@ void scIsletsGiveTurtle(void)
         {
             ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
             fdPsynergyGreyMindReadPalette();
+            // Past the line for a no.
             (FieldStateWork->msg)++;
             // "Then hop on my back!"
             fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
@@ -1497,15 +1498,15 @@ void scIsletsFillWaveLines(void)
 {
     MAP_LAYER *layer = fdMapGridGetLayer(2);
     Sint16    *lines = IsletsWaveLines[IsletsWaveTableIndex ^ 1];
-    FIXED      v[2];
-    Sint32    *count = &v[1];
+    FIXED      sineAndLine[2];
+    Sint32    *count = &sineAndLine[1];
     FIXED      sine;
 
     for (*count = 0; *count != DISPLAY_HEIGHT; (*count)++)
     {
-        sine     = sySin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
-        v[0]     = sine;
-        *lines++ = FIXEDtoINT(layer->x) + FIXEDtoINT_TWICE(sine) + *count % 3 - 1;
+        sine           = sySin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
+        sineAndLine[0] = sine;
+        *lines++       = FIXEDtoINT(layer->x) + FIXEDtoINT_TWICE(sine) + *count % 3 - 1;
     }
     IsletsWaveTableIndex ^= 1;
 }
@@ -1673,28 +1674,28 @@ void scIsletsSetMetatileCollision(Sint32 x, Sint32 z, Sint32 layers, Sint32 valu
 }
 
 // Nothing visible happens as Felix starts to push or Move one of SE Angara Islet's two crates: the
-// game notes where both stand. When one stands at a ledge's edge right above the other below, (7,
-// 28) over (7, 29) or (12, 25) over (12, 26), the lower one's metatile is opened on the upper
+// game notes where both stand. When one stands at a ledge's edge right above the other below,
+// (7, 28) over (7, 29) or (12, 25) over (12, 26), the lower one's metatile is opened on the upper
 // layer, so that the upper crate can come down on top of it.
 void scIsletsStartPushingCrate(void)
 {
     ACTOR  *actor;
-    Sint32 *x0;
-    Sint32 *z0;
-    FIXED   x1;
-    FIXED   z1;
+    Sint32 *firstX;
+    Sint32 *firstZ;
+    FIXED   secondX;
+    FIXED   secondZ;
 
     actor              = fdActorGet(ACTOR_CRATE_A);
-    x0                 = &IsletsFirstCrateX;
-    z0                 = &IsletsFirstCrateZ;
-    *x0                = actor->x.fixed;
-    *z0                = actor->z.fixed;
+    firstX             = &IsletsFirstCrateX;
+    firstZ             = &IsletsFirstCrateZ;
+    *firstX            = actor->x.fixed;
+    *firstZ            = actor->z.fixed;
     actor              = fdActorGet(ACTOR_CRATE_B);
-    IsletsSecondCrateX = x1 = actor->x.fixed;
-    IsletsSecondCrateZ = z1 = actor->z.fixed;
-    if (FIELD_METATILE(*x0) == 7 && FIELD_METATILE(*z0) == 29 && FIELD_METATILE(x1) == 7
-        && FIELD_METATILE(z1) == 28)
-        scIsletsSetMetatileCollision(*x0, *z0, ISLETS_UPPER_LAYER, 0);
+    IsletsSecondCrateX = secondX = actor->x.fixed;
+    IsletsSecondCrateZ = secondZ = actor->z.fixed;
+    if (FIELD_METATILE(*firstX) == 7 && FIELD_METATILE(*firstZ) == 29
+        && FIELD_METATILE(secondX) == 7 && FIELD_METATILE(secondZ) == 28)
+        scIsletsSetMetatileCollision(*firstX, *firstZ, ISLETS_UPPER_LAYER, 0);
     if (FIELD_METATILE(IsletsFirstCrateX) == 12 && FIELD_METATILE(IsletsFirstCrateZ) == 25
         && FIELD_METATILE(IsletsSecondCrateX) == 12 && FIELD_METATILE(IsletsSecondCrateZ) == 26)
         scIsletsSetMetatileCollision(IsletsSecondCrateX, IsletsSecondCrateZ, ISLETS_UPPER_LAYER, 0);
@@ -1800,10 +1801,10 @@ void scIsletsFinishPushingCrate(void)
     }
 }
 
-// Walking south from metatile (12, 24) on SE Angara Islet's upper ledge, or (7,
-// 27) on its middle one, Felix pushes the crate standing at the ledge's edge
-// over it, and it drops below (scIsletsFinishPushingCrate). When the other crate already stands
-// below, at (7, 29), this one lands on top of it.
+// Walking south from metatile (12, 24) on SE Angara Islet's upper ledge, or (7, 27) on its middle
+// one, Felix pushes the crate standing at the ledge's edge over it, and it drops below
+// (scIsletsFinishPushingCrate). When the other crate already stands below, at (7, 29), this one
+// lands on top of it.
 void scIsletsPushCrateOffLedge(void)
 {
     ACTOR *first       = fdActorGet(ACTOR_CRATE_A);
@@ -1857,19 +1858,19 @@ void scIsletsStepUpOntoShore(void)
     }
 }
 
-// Holding Down at the south edge of E Tundaria Islet's west shore, below the ladder (metatile (4,
-// 17)), Felix steps down onto the iceberg there, but only while it lies moored between its drifts
-// (before tick 10 or after tick 210 of the icebergs' round).
+// Holding Down at the south edge of E Tundaria Islet's west shore, below the ladder
+// (metatile (4, 17)), Felix steps down onto the iceberg there, but only while it lies moored
+// between its drifts (before tick 10 or after tick 210 of the icebergs' round).
 void scIsletsStepDownOntoIceberg(void)
 {
     ACTOR  *actor;
-    Uint16 *frame;
+    Uint16 *roundTick;
 
     if (PerWork.data & KEY_DOWN)
     {
-        frame = SceneStateWork;
-        actor = fdActorGet(MainRoutineStateWork.leaderActorId);
-        if ((Uint16)(*frame - 10) > 200)
+        roundTick = SceneStateWork;
+        actor     = fdActorGet(MainRoutineStateWork.leaderActorId);
+        if ((Uint16)(*roundTick - 10) > 200)
         {
             fdScriptStart();
             scFieldScriptEndLastingPsynergy(0);
@@ -2033,14 +2034,14 @@ void scIsletsEnterDoor(void)
 void scIsletsArriveBackAtIsland(void)
 {
     FIELD_STATE *state;
-    ACTOR       *owner = fdActorGet(MainRoutineStateWork.leaderActorId);
-    ACTOR       *actor = fdActorGet(ACTOR_LONESOME_GEORGE);
+    ACTOR       *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+    ACTOR       *george = fdActorGet(ACTOR_LONESOME_GEORGE);
 
     fdActorPlaceOnActor(ACTOR_LONESOME_GEORGE, MainRoutineStateWork.leaderActorId);
     fdActorSetPos(ACTOR_LIL_TURTLE, 273, 520);
     sySynch(1);
-    actor->facing = FACING_NORTH;
-    owner->update = (OBJECT_UPDATE)scIsletsRideOnLonesomeGeorge;
+    george->facing = FACING_NORTH;
+    leader->update = (OBJECT_UPDATE)scIsletsRideOnLonesomeGeorge;
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId), SPRITE_COLOR_HIDDEN);
     fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_NOD);
     sySynch(1);
@@ -2051,12 +2052,12 @@ void scIsletsArriveBackAtIsland(void)
     fdActorSetSpeed(ACTOR_LONESOME_GEORGE, 0.6);
     fdActorSetSpeed(ACTOR_LIL_TURTLE, 0.6);
     fdActorGet(ACTOR_LIL_TURTLE)->update = (OBJECT_UPDATE)scActorEmitWadingSplashes;
-    actor->update                        = (OBJECT_UPDATE)scActorEmitWadingSplashes;
+    george->update                       = (OBJECT_UPDATE)scActorEmitWadingSplashes;
     fdActorWalkTo(ACTOR_LIL_TURTLE, 280, 468);
     fdActorMoveToAndWait(ACTOR_LONESOME_GEORGE, 296, 452);
     fdActorSetAnimation(ACTOR_LIL_TURTLE, ANIM_STAND);
-    owner->update                        = 0;
-    actor->update                        = 0;
+    leader->update                       = 0;
+    george->update                       = 0;
     fdActorGet(ACTOR_LIL_TURTLE)->update = 0;
     fdPsynergyStartMindReadWave(MainRoutineStateWork.leaderActorId, 9);
     scFieldScriptSetMessageId((Sint32)MsgHereWeAre);
@@ -2082,22 +2083,22 @@ extern Uint32 IsletsLilTurtleSwimsToSecretSpotScript[];
 
 // Lonesome George swims the party round to his secret spot, the little islet with the cave mouth,
 // the Li'l Turtle following: "Well, here we are." Felix hops ashore below the cave, and George says
-// to let him know when they want to go back. The Japanese edition starts no screen transition here.
+// to let him know when they want to go back. The screen opens in the shape the ride closed in,
+// but in the Japanese edition with the fade every islet opens with (scInit).
 void          scIsletsArriveAtSecretSpot(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-    ACTOR *guide  = fdActorGet(ACTOR_LONESOME_GEORGE);
+    ACTOR *george = fdActorGet(ACTOR_LONESOME_GEORGE);
     Uint8 *done;
 
     fdActorPlaceOnActor(ACTOR_LONESOME_GEORGE, MainRoutineStateWork.leaderActorId);
     fdActorSetPos(ACTOR_LIL_TURTLE, 240, 540);
     sySynch(1);
-    guide->facing  = FACING_SOUTH;
+    george->facing = FACING_SOUTH;
     leader->update = scIsletsRideOnLonesomeGeorge;
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId), SPRITE_COLOR_HIDDEN);
     fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_NOD);
     sySynch(1);
-// The Japanese release leaves the transition word.
 #if LONESOME_GEORGE_RIDES_SHAPE_TRANSITION
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
 #endif
@@ -2106,16 +2107,16 @@ void          scIsletsArriveAtSecretSpot(void)
     fdActorSetSpeed(ACTOR_LONESOME_GEORGE, 0.8);
     fdActorSetSpeed(ACTOR_LIL_TURTLE, 0.8);
     fdActorGet(ACTOR_LIL_TURTLE)->update = scActorEmitWadingSplashes;
-    guide->update                        = scActorEmitWadingSplashes;
-    done                                 = &guide->sceneByte;
+    george->update                       = scActorEmitWadingSplashes;
+    done                                 = &george->sceneByte;
     *done                                = 0;
-    fdActorStartScript(guide, IsletsGeorgeSwimsToSecretSpotScript);
+    fdActorStartScript(george, IsletsGeorgeSwimsToSecretSpotScript);
     fdActorSetScript(ACTOR_LIL_TURTLE, IsletsLilTurtleSwimsToSecretSpotScript);
     do
         sySynch(1);
     while (*done == 0);
     leader->update                       = 0;
-    guide->update                        = 0;
+    george->update                       = 0;
     fdActorGet(ACTOR_LIL_TURTLE)->update = 0;
     fdActorFaceDirectionAndWait(ACTOR_LONESOME_GEORGE, FACING_NORTH);
     fdPsynergyStartMindReadWave(MainRoutineStateWork.leaderActorId, 9);
@@ -2221,7 +2222,8 @@ void scIsletsStartIceberg(Sint32 id)
     actor->speedLimit         = toFIXED(3) / 10;
 }
 
-// Sends an iceberg two metatiles (32 pixels) a column and row from where it was placed.
+// Sends an iceberg drifting to the spot `column` and `row` steps of two metatiles (32 pixels) from
+// where it was placed, each -1, 0 or 1; 0 and 0 send it home.
 void scIsletsMoveIceberg(Sint32 id, Sint32 column, Sint32 row)
 {
     ACTOR *actor = fdActorGet(id);
@@ -2237,9 +2239,9 @@ void scIsletsMoveIceberg(Sint32 id, Sint32 column, Sint32 row)
 // once Felix has fallen into the sea they hold still and raise CUE_SINK_IN_SEA.
 void scIsletsDriftIcebergs(void)
 {
-    Uint16      *frame = &SceneStateWork[0];
-    FIELD_STATE *state = RamHeapSlots->fieldState;
-    Uint16      *owed  = &SceneStateWork[1];
+    Uint16      *roundTick = &SceneStateWork[0];
+    FIELD_STATE *state     = RamHeapSlots->fieldState;
+    Uint16      *owed      = &SceneStateWork[1];
     Sint32       i;
     Sint32       count;
 
@@ -2270,7 +2272,7 @@ void scIsletsDriftIcebergs(void)
         return;
     do
     {
-        switch (*frame)
+        switch (*roundTick)
         {
             case 0:
                 for (i = ACTOR_FIRST_ICEBERG; i <= ACTOR_LAST_ICEBERG; i++)
@@ -2297,8 +2299,8 @@ void scIsletsDriftIcebergs(void)
                 }
                 break;
         }
-        if (++*frame == 260)
-            *frame = 0;
+        if (++*roundTick == 260)
+            *roundTick = 0;
     } while (--*owed != 0);
 }
 
@@ -2310,7 +2312,7 @@ void          scIsletsInitEastTundaria(void)
 {
     ACTOR  *actor;
     ACTOR  *pengus;
-    Uint16 *frame;
+    Uint16 *roundTick;
     Uint16 *owed;
     Sint32  i;
 
@@ -2323,12 +2325,12 @@ void          scIsletsInitEastTundaria(void)
     {
         scIsletsStartIceberg(i++);
     } while (i <= ACTOR_LAST_ICEBERG);
-    frame = SceneStateWork;
-    owed  = &SceneStateWork[1];
+    roundTick = SceneStateWork;
+    owed      = &SceneStateWork[1];
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
     {
-        *frame = 0;
-        *owed  = 0;
+        *roundTick = 0;
+        *owed      = 0;
     }
     scFieldSetTickEvent(scIsletsDriftIcebergs, EVENT_PASS_TICK);
     if (fdScriptGetFlag(FLAG_LOG_PUSHED_INTO_WATER))
@@ -2495,7 +2497,7 @@ void scIsletsInitSeaOfTime(void)
     scFieldSetTickEvent(scIsletsSetDeckBlocksByHeight, EVENT_PASS_TICK);
     // At the secret spot, by the ride or from the Islet Cave.
     if (MainRoutineStateWork.entrance >= ENTRANCE_AT_SECRET_SPOT
-        && MainRoutineStateWork.entrance <= ENTRANCE_AT_SECRET_SPOT + 1)
+        && MainRoutineStateWork.entrance <= SEA_OF_TIME_ISLET_FROM_ISLET_CAVE_HALLS)
     {
         fdScriptSetFlag(FLAG_AT_SECRET_SPOT);
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
@@ -3136,14 +3138,14 @@ CUE IsletsNorthOseniaCues[] = {
     {CUE_EXIT,
      NORTH_OSENIA_ISLET_TO_WORLD_MAP_C, CONDITION_ALWAYS,
      NORTH_OSENIA_ISLET_TO_WORLD_MAP_C},
-    {CUE_TALK, ACTOR_SON_ON_THE_SEA_OF_FOG, CONDITION_ALWAYS, MSGNO(MsgIJustWant)},
-    {CUE_TALK, ACTOR_FOG_DREAMER, CONDITION_ALWAYS, MSGNO(MsgTheSeaOf)},
+    {CUE_TALK, ACTOR_SEA_OF_FOG_SON, CONDITION_ALWAYS, MSGNO(MsgIJustWant)},
+    {CUE_TALK, ACTOR_SEA_OF_FOG_FATHER, CONDITION_ALWAYS, MSGNO(MsgTheSeaOf)},
     {CUE_TALK, ACTOR_COW, CONDITION_ALWAYS, MSGNO(MsgMooMoo)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_SON_ON_THE_SEA_OF_FOG, CONDITION_ALWAYS,
+     ACTOR_SEA_OF_FOG_SON, CONDITION_ALWAYS,
      MSGNO(MsgDadAndGrandpa)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     ACTOR_FOG_DREAMER, CONDITION_ALWAYS,
+     ACTOR_SEA_OF_FOG_FATHER, CONDITION_ALWAYS,
      MSGNO(MsgIRememberOnce)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_COW, CONDITION_ALWAYS,

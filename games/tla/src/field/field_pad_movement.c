@@ -723,6 +723,8 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
 
     actor->motionFlags  = 0;
     collision           = 0;
+    // The higher the ship flies the faster it goes: 1.25 pixels a tick on the water, 2 at its
+    // ceiling.
     actor->speedLimit   = actor->y.fixed / 16 + toFIXED(1.25);
     actor->acceleration = toFIXED(1) / 2;
     angle               = WorldMapKeyHeadings[DPAD_INDEX(PerWork.data)];
@@ -832,6 +834,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
         actor->facing += difference;
     }
 
+    // The camera swings further with the pad the higher the ship flies.
     camera = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
     targetCameraYaw =
         syMulFX(WorldMapKeyYaws[DPAD_INDEX(PerWork.data)], actor->y.fixed / 4 + toFIXED(1));

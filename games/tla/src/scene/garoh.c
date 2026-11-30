@@ -170,16 +170,40 @@ typedef enum GAROH_METATILE_BEHAVIOR
 // so they keep their own colours.
 #define FLAG_NIGHT_TINTS_ACTORS      FLAG_AREA_TEMP_11
 
-// The passage within the werewolves' cave behind the round grey rock, which Reveal opens
-// (scGarohEnterOpening): from before the rock to the little room beyond it and back (scene_exits.h
-// names only the exits between scenes). An exit and the entrance on its side share a number.
+// The passages within the werewolves' cave (scene_exits.h names only the exits between scenes). An
+// exit and the entrance on its side share a number. Two doorways in the north wall of its south
+// half, the way in from Garoh, lead up to its north half; and behind the round grey rock there,
+// which Reveal opens (scGarohEnterOpening), a passage leads to the little room beyond it.
 typedef enum GAROH_WEREWOLF_CAVE_PASSAGE
 {
-    GAROH_WEREWOLF_CAVE_TO_ROOM_BEHIND_ROCK = 6,
+    GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_EAST = 2,
+    GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_WEST,
+    GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_EAST,
+    GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_WEST,
+    GAROH_WEREWOLF_CAVE_TO_ROOM_BEHIND_ROCK,
     GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_TO_CAVE,
-    GAROH_WEREWOLF_CAVE_FROM_ROOM_BEHIND_ROCK = 6,
+    GAROH_WEREWOLF_CAVE_SOUTH_FROM_NORTH_EAST = 2,
+    GAROH_WEREWOLF_CAVE_SOUTH_FROM_NORTH_WEST,
+    GAROH_WEREWOLF_CAVE_NORTH_FROM_SOUTH_EAST,
+    GAROH_WEREWOLF_CAVE_NORTH_FROM_SOUTH_WEST,
+    GAROH_WEREWOLF_CAVE_FROM_ROOM_BEHIND_ROCK,
     GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_FROM_CAVE
 } GAROH_WEREWOLF_CAVE_PASSAGE;
+
+// The passages within the tunnels under the houses, between its three parts, each with a camera of
+// its own: the north tunnel in from Garoh's west, the long middle one, and the south one in from
+// Garoh's south. Each is a doorway near a part's west end.
+typedef enum GAROH_TUNNELS_PASSAGE
+{
+    GAROH_TUNNELS_NORTH_TO_MIDDLE = 2,
+    GAROH_TUNNELS_MIDDLE_TO_NORTH,
+    GAROH_TUNNELS_MIDDLE_TO_SOUTH = 9,
+    GAROH_TUNNELS_SOUTH_TO_MIDDLE,
+    GAROH_TUNNELS_NORTH_FROM_MIDDLE = 2,
+    GAROH_TUNNELS_MIDDLE_FROM_NORTH,
+    GAROH_TUNNELS_MIDDLE_FROM_SOUTH = 9,
+    GAROH_TUNNELS_SOUTH_FROM_MIDDLE
+} GAROH_TUNNELS_PASSAGE;
 
 // The werewolf sheet's last picture, held: sitting on the ground.
 enum
@@ -3252,8 +3276,10 @@ Uint32 SceneExits[] = {
     SCENE_EXITS(GarohTunnels),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_WEST, Garoh, GAROH_FROM_GAROH_TUNNELS_WEST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, GarohTunnels, 3, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, GarohTunnels, 2, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_TUNNELS_NORTH_TO_MIDDLE, GarohTunnels, GAROH_TUNNELS_MIDDLE_FROM_NORTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_TUNNELS_MIDDLE_TO_NORTH, GarohTunnels, GAROH_TUNNELS_NORTH_FROM_MIDDLE,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_NORTHEAST, Garoh, GAROH_FROM_GAROH_TUNNELS_NORTHEAST,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_ROOMS_SHOP_WEST, GarohRoomsShop,
@@ -3264,17 +3290,23 @@ Uint32 SceneExits[] = {
                       GAROH_ROOMS_HOUSES_FROM_GAROH_TUNNELS_EAST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_ROOMS_HOUSES_WEST, GarohRoomsHouses,
                       GAROH_ROOMS_HOUSES_FROM_GAROH_TUNNELS_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(9, GarohTunnels, 10, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(10, GarohTunnels, 9, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_TUNNELS_MIDDLE_TO_SOUTH, GarohTunnels, GAROH_TUNNELS_SOUTH_FROM_MIDDLE,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_TUNNELS_SOUTH_TO_MIDDLE, GarohTunnels, GAROH_TUNNELS_MIDDLE_FROM_SOUTH,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_SOUTH, Garoh, GAROH_FROM_GAROH_TUNNELS_SOUTH,
                       EXIT_FLAG_NONE),
     SCENE_EXITS(GarohWerewolfCave),
     SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_TO_GAROH, Garoh, GAROH_FROM_GAROH_WEREWOLF_CAVE,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, GarohWerewolfCave, 4, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, GarohWerewolfCave, 5, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(4, GarohWerewolfCave, 2, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(5, GarohWerewolfCave, 3, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_EAST, GarohWerewolfCave,
+                      GAROH_WEREWOLF_CAVE_NORTH_FROM_SOUTH_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_WEST, GarohWerewolfCave,
+                      GAROH_WEREWOLF_CAVE_NORTH_FROM_SOUTH_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_EAST, GarohWerewolfCave,
+                      GAROH_WEREWOLF_CAVE_SOUTH_FROM_NORTH_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_WEST, GarohWerewolfCave,
+                      GAROH_WEREWOLF_CAVE_SOUTH_FROM_NORTH_WEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_TO_ROOM_BEHIND_ROCK, GarohWerewolfCave,
                       GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_FROM_CAVE, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_TO_CAVE, GarohWerewolfCave,

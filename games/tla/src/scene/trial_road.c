@@ -3836,8 +3836,10 @@ void scTrialRoadWaitForRival(void)
 // that, x is turned about the room's middle (528 pixels wide), always when mirroring and on the
 // right path when replaying; then the rival stands 304 pixels (19 metatiles) east of it from the
 // left path, or west from the right.
-// XXX: what the band from z 256 to 560 is on screen, beside the pattern's rows 13 to 33 that
-// scPrepareMap draws; a recording of the race with Moapa in view would settle it.
+// The band is the arena, from below its north wall down the passage to the foot: its pattern is
+// the same way round on either path, so Moapa runs it in a copy of the arena beside the leader's.
+// The top and the foot north and south of it are mirrored between the paths: as the race
+// starts, Moapa stands at the foot's other stairs, beside the leader.
 void scTrialRoadMoveRival(void)
 {
     TRIAL_ROAD_LINK_STATE *trialRoadLinkState =

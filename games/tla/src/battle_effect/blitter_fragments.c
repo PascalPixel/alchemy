@@ -45,3 +45,23 @@ FRAGMENT BattleEffectCopyForward(void)
     pixel     = *picture++;
     *canvas++ = pixel;
 }
+
+FRAGMENT BattleEffectCopy8Forward(void)
+{
+    pixel     = *picture++;
+    *canvas++ = pixel;
+    pixel     = *picture++;
+    *canvas++ = pixel;
+    pixel     = *picture++;
+    *canvas++ = pixel;
+    pixel     = *picture++;
+    *canvas++ = pixel;
+    pixel     = *picture++;
+    *canvas++ = pixel;
+    pixel     = *picture++;
+    *canvas++ = pixel;
+    pixel     = *picture++;
+    *canvas++ = pixel;
+    pixel     = *picture++;
+    *canvas++ = pixel;
+}

@@ -69,10 +69,10 @@ void               scGarohCrossLowerTwilightLine(void);
 void               scGarohCrossUpperTwilightLine(void);
 extern Uint32      FieldEffectShortScript[];
 extern Uint32      FieldEffectLongScript[];
-extern Sint32      GarohShrunkSpriteScript[];
-extern Sint16      GarohDoorFrames[];
-extern Sint16      GarohWideDoorFrames[];
-extern Sint16      GarohTallDoorFrames[];
+extern Sint32      GarohWallLampScript[];
+extern Uint16      GarohHouseDoorOpening[];
+extern Uint16      GarohShopDoorOpening[];
+extern Uint16      GarohSanctumDoorOpening[];
 void               scGarohLashRope(void);
 // BG2's horizontal offset for each screen line while the path's layer ripples by night
 // (scGarohWavePathLayer).
@@ -112,7 +112,8 @@ typedef enum GAROH_WEREWOLF_ACTOR_ID
     ACTOR_MAHA,
     ACTOR_CAVE_PASSAGE,
     ACTOR_ETHER,
-    // The cave's fires, shrunk to wall lamps; the first two burn behind the party.
+    // The cave's fires, shrunk to lamps on its walls (GarohWallLampScript); the first two, which
+    // burn in hollows of the rock, keep sprite priority 1 (scInit).
     ACTOR_FIRE_A = ACTOR_FIRST_PLACED + 5,
     ACTOR_FIRE_B
 } GAROH_WEREWOLF_ACTOR_ID;
@@ -231,7 +232,8 @@ enum
 // The steps in which the Ether grows from two fifths of its size to full.
 #define ETHER_GROW_STEPS                 20
 
-// By day the path up to the village's second layer takes the first's scale and wrap.
+// By day the second map layer of the path up to the village takes the first layer's scale and
+// wrap.
 void scGarohMatchSecondLayer(void)
 {
     MAP_STATE *map  = RamHeapSlots->mapGrid;
@@ -256,13 +258,13 @@ void scGarohWavePathLayer(void)
 
     if (FieldStateWork->revealActive == 0)
     {
-        Uint32           frame;
+        Uint32           tick;
         Sint32           z;
         Sint32           i;
         volatile Uint16 *dma;
 
         layer->speedY = 0;
-        frame         = (Uint8)TickCount;
+        tick          = (Uint8)TickCount;
         i             = 0;
         // FAKEMATCH(barrier): i and line held through an empty asm; as no
         // * asm.
@@ -276,8 +278,8 @@ void scGarohWavePathLayer(void)
             // by.
             Sint32 stepA = TRIG_TURN * 51 / 256;
             Sint32 stepB = TRIG_TURN * 153 / 2048;
-            Sint32 a     = z * stepA + frame * (TRIG_TURN / 64);
-            Sint32 b     = z * stepB - frame * (TRIG_TURN / 64);
+            Sint32 a     = z * stepA + tick * (TRIG_TURN / 64);
+            Sint32 b     = z * stepB - tick * (TRIG_TURN / 64);
 
             for (; i != DISPLAY_HEIGHT;)
             {
@@ -295,6 +297,8 @@ void scGarohWavePathLayer(void)
         }
         line         = GarohWaveLines;
         REG_BG2HOFS  = line[0];
+        // Stops DMA 0's transfer of the last frame (dma[5] is its control, DMA0CNT_H) and starts
+        // this one's, a line's offset at each HBlank.
         dma          = REG_DMA0;
         dma[5]      &= ~DMA_START_TIMING_DRQ_REPEAT;
         dma[5]      &= ~DMA_ENABLE;
@@ -328,8 +332,8 @@ DEFINE_GAROH_LOAD_PALETTE(scGarohLoadPathDayColors, GarohPathDayColors, 24, 8)
 // By night the path's colours: BG palette 6's colours 1 to 9.
 DEFINE_GAROH_LOAD_PALETTE(scGarohLoadPathNightColors, GarohPathNightColors, 97, 9)
 
-// A script's call: clears the actor's sprite flags.
-Sint32 scGarohClearScriptedActorSpriteFlags(ACTOR *actor)
+// A script command that draws the wall lamp it runs on without a shadow.
+Sint32 scGarohHideScriptedShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -384,8 +388,8 @@ const void        *scGetActorPlacements(void)
 
 // Walking north into the door of one of Garoh's round houses, or of the sanctum, opens it and Felix
 // walks inside, while the villagers stand still: the young werewolf's family's home at metatile
-// (14, 23), the old couple's at (8, 14), the weapons and armor shop's wide door at (10, 24), the
-// inn at (21, 25) and the sanctum's tall door at (14, 15).
+// (14, 23), the old couple's at (8, 14), the weapons and armor shop's at (10, 24), the inn at
+// (21, 25) and the sanctum's wide arched door at (14, 15).
 //
 // The door's metatile behavior is the exit it leaves by, which also picks its opening ticks from
 // `GarohDoors`.
@@ -413,14 +417,14 @@ void scGarohOpenDoorAndEnter(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     {
-        Sint32 owner = MainRoutineStateWork.leaderActorId;
+        Sint32 leader = MainRoutineStateWork.leaderActorId;
 
-        // The sanctum's tall door is entered straight on, the others from the centre of their
+        // The sanctum's wide door is entered straight on, the others from the centre of their
         // metatile.
         if (index == GAROH_TO_GAROH_ROOMS_SANCTUM - 1)
-            fdActorSetDestinationOffset(owner, 0, -4);
+            fdActorSetDestinationOffset(leader, 0, -4);
         else
-            fdActorCenterAndWalk(owner, 2, -4);
+            fdActorCenterAndWalk(leader, 2, -4);
     }
     scFieldScriptWait(6);
     scFieldScriptSetExitRequest(state->stepCue);
@@ -785,8 +789,8 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// The village: by night darkened, its windows lit and the wolves howling; by day the cleft in the
-// big grey rock and the cave's other ways stand open.
+// The village: by night darkened, the wolves howling and its houses' windows lit white; by day
+// three of those windows are drawn dark, on both map layers.
 void scGarohInitVillage(void)
 {
     scFieldSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
@@ -807,7 +811,7 @@ void scGarohInitVillage(void)
             fade->palette[PALETTE_COLORS + WINDOW_LIGHT] =
                 *(volatile Uint16 *)&BG_PLTT_COLOR(1, WINDOW_LIGHT);
         }
-        fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 1);
+        fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     }
     else
     {
@@ -831,8 +835,9 @@ void scGarohInitVillage(void)
     }
 }
 
-// The path up to the village: the tightrope strung, and by night its dark colours and rippling
-// water, by day its hidden ways open.
+// The path up to the village: the tightrope strung; by night darkened, with the full moon shining
+// in the pond below the falls and the second map layer rippling; by day the pond's blue water and
+// the falls drawn over the moon.
 void scGarohInitPath(void)
 {
     sySetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
@@ -842,17 +847,17 @@ void scGarohInitPath(void)
     {
         if (MainRoutineStateWork.entrance == ENTRANCE_PATH_PURPLE_NIGHT)
         {
-            fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(9, 6, 18), 1);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(9, 6, 18), PALETTES_BG);
         }
         else
         {
-            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM_DARK, 1);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM_DARK, PALETTES_BG);
         }
         fdPaletteFadeInterpolate(1);
         fdScriptWaitTransitionTicks();
         fdPaletteFadePackTarget();
         scGarohLoadPathNightColors();
-        fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 1);
+        fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
         sySetTickEvent((Sint32)scGarohWavePathLayer, EVENT_PASS_VBLANK);
     }
     else
@@ -861,7 +866,7 @@ void scGarohInitPath(void)
         fdMapGridCopyMetatilesTo(20, 71, 9, 71, 5, 5);
         fdMapGridCopyMetatilesTo(84, 7, 73, 7, 5, 5);
         scGarohLoadPathDayColors();
-        fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 1);
+        fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
         scGarohMatchSecondLayer();
     }
 }
@@ -876,9 +881,9 @@ void          scGarohInitEntrance(void)
     if (fdScriptGetFlag(FLAG_GAROH_NIGHT))
     {
         if (fdScriptGetFlag(FLAG_EVENING))
-            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
         else
-            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM_DARK, 1);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM_DARK, PALETTES_BG);
     }
     fdActorPlaceBlocks(GarohPillars);
     fdPaletteFadeInterpolate(1);
@@ -1063,9 +1068,9 @@ void scGarohRestoreEntranceLight(void)
     if (fdScriptGetFlag(FLAG_GAROH_NIGHT))
     {
         if (fdScriptGetFlag(FLAG_EVENING))
-            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
         else
-            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM_DARK, 1);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM_DARK, PALETTES_BG);
         fdPaletteFadeInterpolate(16);
     }
 }
@@ -1097,13 +1102,13 @@ void scGarohCrossLowerTwilightLine(void)
         fdScriptSetFlag(FLAG_CROSSED_LOWER_TWILIGHT_LINE);
         if (MainRoutineStateWork.entrance == GAROH_ENTRANCE_FROM_WORLD_MAP)
         {
-            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
             fdScriptSetFlag(FLAG_GAROH_NIGHT);
             fdScriptSetFlag(FLAG_EVENING);
         }
         else
         {
-            fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 1);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
             fdScriptClearFlag(FLAG_GAROH_NIGHT);
             fdScriptClearFlag(FLAG_EVENING);
         }
@@ -1125,13 +1130,13 @@ void scGarohCrossUpperTwilightLine(void)
         fdScriptSetFlag(FLAG_CROSSED_UPPER_TWILIGHT_LINE);
         if (MainRoutineStateWork.entrance == GAROH_ENTRANCE_FROM_GAROH_PATH)
         {
-            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
             fdScriptSetFlag(FLAG_GAROH_NIGHT);
             fdScriptSetFlag(FLAG_EVENING);
         }
         else
         {
-            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM_DARK, 1);
+            fdPaletteFadeApplyTarget(PALETTE_TINT_WARM_DARK, PALETTES_BG);
             fdScriptSetFlag(FLAG_GAROH_NIGHT);
             fdScriptClearFlag(FLAG_EVENING);
         }
@@ -1187,7 +1192,7 @@ void scGarohScatterDustRing(Sint32 id)
                            x,
                            vector.y,
                            z,
-                           EFFECT_USE_UPDATE | 1,
+                           EFFECT_USE_UPDATE | EFFECT_SCRIPT_MEDIUM,
                            &options);
         angleStep += 2;
     } while (angleStep <= DUST_RING_PUFFS);
@@ -3016,7 +3021,7 @@ void scGarohMahaTellsTheLegend(void)
     }
     ether->facing = FACING_SOUTH;
     fdActorWalkByAndWait(ACTOR_ETHER, 0, 8);
-    fdActorSetSpriteFlags(fdActorGet(ACTOR_ETHER), 1);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_ETHER), SPRITE_FLAG_SHADOW);
     scFieldScriptWait(5);
     fdActorWalkByAndWait(ACTOR_ETHER, 0, 8);
     scFieldScriptWait(5);
@@ -3188,9 +3193,10 @@ extern Uint32 FieldEffectMediumScript[];
 // The four pillars Move pushes, ended by -1.
 Sint16 GarohPillars[] = {
     ACTOR_FIRST_PILLAR, ACTOR_SECOND_PILLAR, ACTOR_THIRD_PILLAR,
-    ACTOR_FOURTH_PILLAR, -1, 0,
+    ACTOR_FOURTH_PILLAR, -1,
 };
 
+// The werewolf on the path glancing from side to side as it howls (scGarohWerewolfRunsPast).
 Uint32 GarohWerewolfLookAroundScript[] = {
     SC_SET(SW_FACING, FACING_SOUTH_SOUTHWEST),
     SC_WAIT(12),
@@ -3203,20 +3209,29 @@ Uint32 GarohWerewolfLookAroundScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The path's colours by night, BG palette 6's colours 1 to 9.
+// The path's colours by night, BG palette 6's colours 1 to 9: red, green and blue, 0 to 31.
 Uint16 GarohPathNightColors[] = {
-    31, 31, 31, 29, 29, 30, 27, 28,
-    29, 25, 27, 28, 23, 25, 27, 21,
-    24, 26, 15, 18, 19, 10, 12, 13,
+    31, 31, 31,
+    29, 29, 30,
+    27, 28, 29,
+    25, 27, 28,
+    23, 25, 27,
+    21, 24, 26,
+    15, 18, 19,
+    10, 12, 13,
     5, 6, 6,
 };
 
-// The path's colours by day, BG palette 1's colours 8 to 15.
+// The path's colours by day, BG palette 1's colours 8 to 15: red, green and blue, 0 to 31.
 Uint16 GarohPathDayColors[] = {
-    24, 28, 30, 19, 24, 27, 15, 20,
-    25, 11, 16, 23, 7, 12, 21, 3,
-    8, 19, 27, 27, 27, 16, 24, 29,
-    0,
+    24, 28, 30,
+    19, 24, 27,
+    15, 20, 25,
+    11, 16, 23,
+    7, 12, 21,
+    3, 8, 19,
+    27, 27, 27,
+    16, 24, 29,
 };
 
 const Sint32 *FieldEffectDurationScripts[] = {
@@ -3225,13 +3240,15 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-Sint32 GarohShrunkSpriteScript[] = {
+// A wall lamp's actor script: the fire lowered 4 pixels, moved 6 east and shrunk to four fifths,
+// with no shadow.
+Sint32 GarohWallLampScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, toFIXED(-4)),
     SC_ADD(SW_X, toFIXED(6)),
     SC_SET(SW_SCALE_X, toFIXED(0.8)),
     SC_SET(SW_SCALE_Y, toFIXED(0.8)),
-    SC_CALL(scGarohClearScriptedActorSpriteFlags),
+    SC_CALL(scGarohHideScriptedShadow),
     SC_END,
 };
 
@@ -3403,25 +3420,25 @@ ACTOR_PLACE GarohEntranceActorPlacements[] = {
 };
 
 ACTOR_PLACE GarohTunnelsActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     128, 0, 168, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     208, 0, 56, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     152, 0, 328, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     248, 0, 328, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     352, 0, 328, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     216, 0, 424, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     96, 0, 488, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     328, 0, 440, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     456, 0, 352, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     136, 0, 664, FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
@@ -3462,53 +3479,61 @@ ACTOR_PLACE GarohWerewolfCaveActorPlacements[] = {
                     0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     64, 0, 562, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     370, 0, 56, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     256, 0, 80, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     184, 0, 352, FACING_NORTH, TALK_FACING_KEEP,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     392, 0, 368, FACING_NORTH, TALK_FACING_KEEP,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     280, 0, 626, FACING_NORTH, TALK_FACING_KEEP,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohShrunkSpriteScript,
+    ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     336, 0, 784, FACING_NORTH, TALK_FACING_KEEP,
                     ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     {SCENE_TABLE_END},
 };
 
-// The village's doors opening, as MAP_EDIT_STEP_ROW rows: two steps of six ticks each: a door,
-// the shop's wide door, the sanctum's tall door.
-Sint16 GarohDoorFrames[] = {
-    82, 32, 1, 2, 6, 80, 32, 1,
-    2, 6, -1,
-};
-Sint16 GarohWideDoorFrames[] = {
-    82, 35, 1, 2, 6, 80, 35, 1,
-    2, 6, -1,
-};
-Sint16 GarohTallDoorFrames[] = {
-    78, 32, 2, 2, 6, 78, 35, 2,
-    2, 6, -1, 0,
+// A round house's door opening, in two steps of six ticks each.
+Uint16 GarohHouseDoorOpening[] = {
+    MAP_EDIT_STEP_ROW(82, 32, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(80, 32, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
-// The doors Felix walks into, a row for each exit from the first: the opening and the metatile it
-// plays at.
+// The weapons and armor shop's door opening, under its stone lintel.
+Uint16 GarohShopDoorOpening[] = {
+    MAP_EDIT_STEP_ROW(82, 35, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(80, 35, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
+};
+
+// The sanctum's arched door opening, two metatiles wide.
+Uint16 GarohSanctumDoorOpening[] = {
+    MAP_EDIT_STEP_ROW(78, 32, 2, 2, 6),
+    MAP_EDIT_STEP_ROW(78, 35, 2, 2, 6),
+    MAP_EDIT_STEPS_END,
+};
+
+// The doors Felix walks into, a row for each exit from the first: the opening, and the metatile of
+// map layer 1 (64 columns east of layer 0's) where it is drawn, over the doorway's top. Exit 2's
+// cue is a plain exit, so its row is never played.
 MAP_EDIT GarohDoors[] = {
-    {GarohDoorFrames, 78, 21},
-    {GarohDoorFrames, 0, 0},
-    {GarohDoorFrames, 72, 10},
-    {GarohWideDoorFrames, 74, 22},
-    {GarohDoorFrames, 85, 23},
-    {GarohTallDoorFrames, 78, 13},
+    {GarohHouseDoorOpening, 78, 21},
+    {GarohHouseDoorOpening, 0, 0},
+    {GarohHouseDoorOpening, 72, 10},
+    {GarohShopDoorOpening, 74, 22},
+    {GarohHouseDoorOpening, 85, 23},
+    {GarohSanctumDoorOpening, 78, 13},
 };
 
+// The cues of a scene the overlay holds no table for: its first two exits.
 CUE GarohCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
@@ -3520,7 +3545,9 @@ CUE           GarohVillageCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      GAROH_TO_GAROH_ROOMS_HOUSES_SOUTH, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohOpenDoorAndEnter)},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH, 2, CONDITION_ALWAYS, 2},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH,
+     GAROH_TO_GAROH_ROOMS_SHOP, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_ROOMS_SHOP},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      GAROH_TO_GAROH_ROOMS_HOUSES_NORTHWEST, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohOpenDoorAndEnter)},
@@ -3533,11 +3560,17 @@ CUE           GarohVillageCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      GAROH_TO_GAROH_ROOMS_SANCTUM, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohOpenDoorAndEnter)},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
-    {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     GAROH_TO_GAROH_TUNNELS_NORTHEAST, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_TUNNELS_NORTHEAST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH,
+     GAROH_TO_GAROH_TUNNELS_WEST, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_TUNNELS_WEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     GAROH_TO_GAROH_TUNNELS_SOUTH, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_TUNNELS_SOUTH},
+    {CUE_EXIT, GAROH_TO_GAROH_PATH_EAST, CONDITION_ALWAYS, GAROH_TO_GAROH_PATH_EAST},
+    {CUE_EXIT, GAROH_TO_GAROH_PATH_WEST, CONDITION_ALWAYS, GAROH_TO_GAROH_PATH_WEST},
     {STEP_CUE_FACING(FACING_NORTH),
      GAROH_TO_GAROH_WEREWOLF_CAVE, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohEnterOpening)},
@@ -3586,7 +3619,9 @@ CUE GarohVillageDayCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      GAROH_TO_GAROH_ROOMS_HOUSES_SOUTH, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohOpenDoorAndEnter)},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH, 2, CONDITION_ALWAYS, 2},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH,
+     GAROH_TO_GAROH_ROOMS_SHOP, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_ROOMS_SHOP},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      GAROH_TO_GAROH_ROOMS_HOUSES_NORTHWEST, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohOpenDoorAndEnter)},
@@ -3599,11 +3634,17 @@ CUE GarohVillageDayCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      GAROH_TO_GAROH_ROOMS_SANCTUM, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohOpenDoorAndEnter)},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
-    {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     GAROH_TO_GAROH_TUNNELS_NORTHEAST, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_TUNNELS_NORTHEAST},
+    {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH,
+     GAROH_TO_GAROH_TUNNELS_WEST, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_TUNNELS_WEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     GAROH_TO_GAROH_TUNNELS_SOUTH, CONDITION_ALWAYS,
+     GAROH_TO_GAROH_TUNNELS_SOUTH},
+    {CUE_EXIT, GAROH_TO_GAROH_PATH_EAST, CONDITION_ALWAYS, GAROH_TO_GAROH_PATH_EAST},
+    {CUE_EXIT, GAROH_TO_GAROH_PATH_WEST, CONDITION_ALWAYS, GAROH_TO_GAROH_PATH_WEST},
     {STEP_CUE_FACING(FACING_NORTH),
      GAROH_TO_GAROH_WEREWOLF_CAVE, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohEnterOpening)},
@@ -3653,9 +3694,9 @@ CUE GarohVillageDayCues[] = {
 };
 
 CUE GarohPathCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
+    {CUE_EXIT, GAROH_PATH_TO_GAROH_ENTRANCE, CONDITION_ALWAYS, GAROH_PATH_TO_GAROH_ENTRANCE},
+    {CUE_EXIT, GAROH_PATH_TO_GAROH_EAST, CONDITION_ALWAYS, GAROH_PATH_TO_GAROH_EAST},
+    {CUE_EXIT, GAROH_PATH_TO_GAROH_WEST, CONDITION_ALWAYS, GAROH_PATH_TO_GAROH_WEST},
     {CUE_STEP,
      METATILE_BEHAVIOR_WEREWOLF_RUNS_PAST, FLAG_GAROH_SAW_WEREWOLF,
      SCRIPT_REF(scGarohWerewolfRunsPast)},
@@ -3667,8 +3708,8 @@ CUE GarohPathCues[] = {
 
 // No end row: the room reads on into the tunnels' table, whose exits and Reveal answer here too.
 CUE GarohEntranceCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
+    {CUE_EXIT, GAROH_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS, GAROH_ENTRANCE_TO_WORLD_MAP},
+    {CUE_EXIT, GAROH_ENTRANCE_TO_GAROH_PATH, CONDITION_ALWAYS, GAROH_ENTRANCE_TO_GAROH_PATH},
     {CUE_STEP,
      METATILE_BEHAVIOR_LOWER_TWILIGHT_LINE, FLAG_CROSSED_LOWER_TWILIGHT_LINE,
      SCRIPT_REF(scGarohCrossLowerTwilightLine)},
@@ -3707,17 +3748,37 @@ CUE GarohEntranceCues[] = {
 };
 
 CUE GarohTunnelsCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 10, CONDITION_ALWAYS, 10},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 11, CONDITION_ALWAYS, 11},
+    {CUE_EXIT, GAROH_TUNNELS_TO_GAROH_WEST, CONDITION_ALWAYS, GAROH_TUNNELS_TO_GAROH_WEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     GAROH_TUNNELS_NORTH_TO_MIDDLE, CONDITION_ALWAYS,
+     GAROH_TUNNELS_NORTH_TO_MIDDLE},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAROH_TUNNELS_MIDDLE_TO_NORTH, CONDITION_ALWAYS,
+     GAROH_TUNNELS_MIDDLE_TO_NORTH},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAROH_TUNNELS_TO_GAROH_NORTHEAST, CONDITION_ALWAYS,
+     GAROH_TUNNELS_TO_GAROH_NORTHEAST},
+    {CUE_EXIT,
+     GAROH_TUNNELS_TO_GAROH_ROOMS_SHOP_WEST, CONDITION_ALWAYS,
+     GAROH_TUNNELS_TO_GAROH_ROOMS_SHOP_WEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAROH_TUNNELS_TO_GAROH_ROOMS_SHOP_EAST, CONDITION_ALWAYS,
+     GAROH_TUNNELS_TO_GAROH_ROOMS_SHOP_EAST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAROH_TUNNELS_TO_GAROH_ROOMS_HOUSES_EAST, CONDITION_ALWAYS,
+     GAROH_TUNNELS_TO_GAROH_ROOMS_HOUSES_EAST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAROH_TUNNELS_TO_GAROH_ROOMS_HOUSES_WEST, CONDITION_ALWAYS,
+     GAROH_TUNNELS_TO_GAROH_ROOMS_HOUSES_WEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAROH_TUNNELS_MIDDLE_TO_SOUTH, CONDITION_ALWAYS,
+     GAROH_TUNNELS_MIDDLE_TO_SOUTH},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     GAROH_TUNNELS_SOUTH_TO_MIDDLE, CONDITION_ALWAYS,
+     GAROH_TUNNELS_SOUTH_TO_MIDDLE},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAROH_TUNNELS_TO_GAROH_SOUTH, CONDITION_ALWAYS,
+     GAROH_TUNNELS_TO_GAROH_SOUTH},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS),
      0, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohRevealTunnelPassage)},
@@ -3728,15 +3789,29 @@ CUE GarohTunnelsCues[] = {
 };
 
 CUE GarohWerewolfCaveCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAROH_WEREWOLF_CAVE_TO_GAROH, CONDITION_ALWAYS,
+     GAROH_WEREWOLF_CAVE_TO_GAROH},
+    {CUE_EXIT,
+     GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_EAST, CONDITION_ALWAYS,
+     GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_EAST},
+    {CUE_EXIT,
+     GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_WEST, CONDITION_ALWAYS,
+     GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_WEST},
+    {CUE_EXIT,
+     GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_EAST, CONDITION_ALWAYS,
+     GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_EAST},
+    {CUE_EXIT,
+     GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_WEST, CONDITION_ALWAYS,
+     GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_WEST},
     {STEP_CUE_FACING(FACING_NORTH),
      GAROH_WEREWOLF_CAVE_TO_ROOM_BEHIND_ROCK, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohEnterOpening)},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, 7},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_TO_CAVE, CONDITION_ALWAYS,
+     GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_TO_CAVE},
+    // Stairs up to an exit 10 that SceneExits does not hold, on metatile (30, 57), in the rock
+    // east of the way back up to Garoh, where no one can walk.
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 10, CONDITION_ALWAYS, 10},
     {CUE_STEP,
      METATILE_BEHAVIOR_CAVE_MOUTH, FLAG_GAROH_FOLLOWED_WEREWOLF,
@@ -3758,6 +3833,8 @@ CUE GarohWerewolfCaveCues[] = {
 // The ticks counted at night; a wolf howls every 1,024.
 Sint32 GarohHowlTicks            = 0;
 
+// A "?" bubble's script, run once the wait scGarohPopQuestionMark gives it has passed: the bubble
+// is released.
 Uint32 GarohQuestionMarkScript[] = {
     SC_RELEASE,
 };

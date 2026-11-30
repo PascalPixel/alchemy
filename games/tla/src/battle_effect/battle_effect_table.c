@@ -194,11 +194,11 @@ const Uint16 CruelRuinDiscPitches[]  = {10240, 56579, 56579, 58880};
 // Each disc's yaw, in 65,536ths of a turn.
 const Uint16 CruelRuinDiscYaws[]     = {39680, 42496, 32768, 22016};
 
-// How far each pillar sways, in pixels.
-const Uint8  CruelRuinPillarSways[]  = {24, 48};
+// How far each of Cruel Ruin's two ribbons sways, in pixels.
+const Uint8  CruelRuinRibbonSways[]  = {24, 48};
 
-// Each pillar picture's width, in pixels.
-const Uint8  CruelRuinPillarWidths[] = {24, 32};
+// Each ribbon's width at its base, in pixels.
+const Uint8  CruelRuinRibbonWidths[] = {24, 32};
 
 // The tick each blast goes off on.
 const Uint8  CruelRuinBlastTicks[]   = {7, 37, 45, 58, 74, 80};

@@ -672,7 +672,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             // half.
             for (point = 0; point != CRUEL_RUIN_RIBBON_POINTS; point++)
             {
-                Sint32 width = CruelRuinPillarWidths[k];
+                Sint32 width = CruelRuinRibbonWidths[k];
                 Sint8 *corner;
                 Sint32 across;
                 Sint32 height;
@@ -695,7 +695,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 {
                     corner[0] = height;
                     corner[1] = (FIXEDtoINT(sySin(point * CRUEL_RUIN_RIBBON_SWAY_STEP)
-                                            * CruelRuinPillarSways[k]))
+                                            * CruelRuinRibbonSways[k]))
                               + across - half;
                     corner[2] = 0;
                 }

@@ -76,41 +76,6 @@ Uint8 KalayUnusedBeforePacingStep[12] BSS_DATA ALIGNED(8);
 // Which of the two guides' turns scKalayUpdatePacingGuides is at, 0 to 4.
 Sint32 KalayPacingStep                         BSS_DATA;
 
-extern Sint32                                  KalayTourGroupWalkScript[];
-extern Sint32                                  KalayTourGroupLeaveScript[];
-extern Sint32                                  KalayWaitingTouristScript[];
-extern Sint32                                  KalayGuideCountScript[];
-extern Sint32                                  KalayGuidePaceScript[];
-extern Sint32                                  KalayHeadGuideStopScript[];
-extern Sint32                                  KalaySecondGuideStopScript[];
-extern Sint32                                  KalayHeadGuideReturnScript[];
-extern Sint32                                  KalaySecondGuideReturnScript[];
-extern Sint32                                  KalayPartyLookAboutScript[];
-extern Sint32                                  KalayPartyGatherScript[];
-extern Sint32                                  KalayPuddleGrowScript[];
-extern SCENE_ENTRANCE                          KalayTownEntrances[];
-extern SCENE_ENTRANCE                          KalayHammetPalaceEntrances[];
-extern SCENE_ENTRANCE                          KalayTunnelEntranceEntrances[];
-extern SCENE_ENTRANCE                          KalayTunnelCaveEntrances[];
-extern SCENE_ENTRANCE                          KalayTunnelPassageEntrances[];
-extern SCENE_ENTRANCE                          KalayTunnelEntrances[];
-extern Uint32                                  KalayExits[];
-extern ACTOR_PLACE                             KalayNoActorPlacements[];
-extern ACTOR_PLACE                             KalayTownActorPlacements[];
-extern ACTOR_PLACE                             KalayTourGroupActorPlacements[];
-extern ACTOR_PLACE                             KalayHammetPalaceActorPlacements[];
-extern ACTOR_PLACE                             KalayTunnelEntranceActorPlacements[];
-extern ACTOR_PLACE                             KalayTunnelActorPlacements[];
-extern CUE                                     KalayNoCues[];
-extern CUE                                     KalayTownCues[];
-extern CUE                                     KalayHammetPalaceCues[];
-extern CUE                                     KalayTunnelEntranceCues[];
-extern CUE                                     KalayTunnelCaveCues[];
-extern CUE                                     KalayTunnelPassageCues[];
-extern CUE                                     KalayTunnelCues[];
-extern MAP_GRID_METATILE_ANIMATION             KalayDoorMetatiles[];
-extern Sint32                                  KalayTunnelParticleScript[];
-
 // The metatiles of the Kalay Tunnel's treasure rooms the scene gives a meaning of its own.
 typedef enum KALAY_TUNNEL_METATILE_BEHAVIOR
 {
@@ -145,6 +110,41 @@ typedef enum KALAY_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_KALAY_SLEEP_BOMB_JAR = 100,
     METATILE_BEHAVIOR_KALAY_VIAL_JAR       = 101
 } KALAY_METATILE_BEHAVIOR;
+
+extern Sint32                      KalayTourGroupWalkScript[];
+extern Sint32                      KalayTourGroupLeaveScript[];
+extern Sint32                      KalayWaitingTouristScript[];
+extern Sint32                      KalayGuideCountScript[];
+extern Sint32                      KalayGuidePaceScript[];
+extern Sint32                      KalayHeadGuideStopScript[];
+extern Sint32                      KalaySecondGuideStopScript[];
+extern Sint32                      KalayHeadGuideReturnScript[];
+extern Sint32                      KalaySecondGuideReturnScript[];
+extern Sint32                      KalayPartyLookAboutScript[];
+extern Sint32                      KalayPartyGatherScript[];
+extern Sint32                      KalayPuddleGrowScript[];
+extern SCENE_ENTRANCE              KalayTownEntrances[];
+extern SCENE_ENTRANCE              KalayHammetPalaceEntrances[];
+extern SCENE_ENTRANCE              KalayTunnelEntranceEntrances[];
+extern SCENE_ENTRANCE              KalayTunnelCaveEntrances[];
+extern SCENE_ENTRANCE              KalayTunnelPassageEntrances[];
+extern SCENE_ENTRANCE              KalayTunnelEntrances[];
+extern Uint32                      KalayExits[];
+extern ACTOR_PLACE                 KalayNoActorPlacements[];
+extern ACTOR_PLACE                 KalayTownActorPlacements[];
+extern ACTOR_PLACE                 KalayTourGroupActorPlacements[];
+extern ACTOR_PLACE                 KalayHammetPalaceActorPlacements[];
+extern ACTOR_PLACE                 KalayTunnelEntranceActorPlacements[];
+extern ACTOR_PLACE                 KalayTunnelActorPlacements[];
+extern CUE                         KalayNoCues[];
+extern CUE                         KalayTownCues[];
+extern CUE                         KalayHammetPalaceCues[];
+extern CUE                         KalayTunnelEntranceCues[];
+extern CUE                         KalayTunnelCaveCues[];
+extern CUE                         KalayTunnelPassageCues[];
+extern CUE                         KalayTunnelCues[];
+extern MAP_GRID_METATILE_ANIMATION KalayDoorMetatiles[];
+extern Sint32                      KalayTunnelParticleScript[];
 
 // SPRITE_DUST_PUFF's quick billow: its eight pictures once, then blank.
 #define DUST_PUFF_ANIMATION_QUICK   1
@@ -638,6 +638,9 @@ static void scKalayEnterPalace(void)
 // old man with the cane comes out too late and hurries after it. Once.
 static void scKalayWatchTourGroupDeparture(void)
 {
+    // FAKEMATCH(temporary): msg, the fair-haired and brown-haired tourists' messages counted on
+    // from the head guide's (+ 6, then + 5), and Ouranos's from the swordsman's (+ 3); as each
+    // message by its own name.
     Sint32       msg;
     ACTOR       *closing;
     ACTOR       *last;

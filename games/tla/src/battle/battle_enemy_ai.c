@@ -340,9 +340,7 @@ select_again:
                     needsChoice     = FALSE;
                 }
                 break;
-            case 3: // Unused: no ability's target mode is 3.
-                request->target = btFindUnitPlace(request->unitId);
-                break;
+            case ABILITY_TARGET_UNUSED: request->target = btFindUnitPlace(request->unitId); break;
             default:
                 if (ability->effect == ABILITY_EFFECT_CALL_REINFORCEMENT
                     && !btEnemyHasSpriteRoom(unit->enemyId == ENEMY_STAR_MAGICIAN

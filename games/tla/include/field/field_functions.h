@@ -259,7 +259,7 @@ void          fdActorSetOwnScale(struct ACTOR *actor, Uint32 value);
 Sint32        fdMapGridIsWallAt(Sint32 *pos);
 // Adds a sprite animation of animation id animationId to a one-sprite actor's sprite. A negative
 // animationId does nothing.
-void          fdActorRegisterSpriteMetadata(struct ACTOR *actor, Sint32 animationId);
+void          fdActorAddSpriteAnimation(struct ACTOR *actor, Sint32 animationId);
 // Freezes the world map's perspective view as a still image on BG1: decodes the area's tiles again
 // where a field Psynergy used their buffer, saves BG1's tiles, draws the current affine frame into
 // pixels and hands the window and VBlank to it.

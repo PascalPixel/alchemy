@@ -1,40 +1,20 @@
 #ifndef ALCHEMY_ASM_H
 #define ALCHEMY_ASM_H
 
-// Every piece of assembly the C holds, one macro to each instruction sequence, one for a local kept
-// in a register and one to each statement that emits nothing, each a fake match. The helpers that
-// use them are ordinary inlines in their own headers. No other file has an asm statement with
-// anything in it.
+// The matching devices: the asm statements the C holds for the compiler, not for the program, each
+// a fake match. One keeps a local in a register and one calls a Thumb function from ARM code; the
+// rest emit nothing and only steer what the compiler keeps where across them.
 //
-// They are one set, not a scattering: the system library is built to the shape of SGL, Sega's
-// engine for the Saturn, on the hardware GBATEK describes, and these are the few operations of it
-// small enough to write in place. The system library's README, src/system/README.md, says what that
-// rests on.
-
-// The BIOS
+// The asm that is the program is not here. It lives in the function that does the work, in the
+// header that declares it, as SGL's headers have it: the system library is built to the shape of
+// SGL, Sega's engine for the Saturn, on the hardware GBATEK describes, and the functions below are
+// the few of its operations small enough to write in place. The system library's README,
+// src/system/README.md, says what that rests on.
 //
-// The BIOS call the game makes in place, by GBATEK's number: SWI 03h, Stop. The BIOS's arithmetic
-// and decompression it never calls: the system library brings its own.
-
-// DMA
-//
-// A channel's three registers, source, destination and control (GBATEK's DMAxSAD, DMAxDAD and
-// DMAxCNT), written with one instruction. syDMAXCopy takes its arguments as SGL's slDMAXCopy does,
-// in the registers a call would pass them.
-
-// Fixed point
-//
-// SGL's slMulFX. The multiply itself is a function in IWRAM, which the Thumb C calls; this is the
-// same multiply written out for the C compiled as ARM.
-
-// The matrix
-//
-// SGL's slUnitMatrix: twelve words, 1.0 on the diagonal. It destroys r0 to r4, the registers every
-// function of the system library treats as scratch.
-
-// The stack and the restart
-//
-// The soft reset's jump to the cartridge's start.
+// - system.h: BiosStop, syDMAXCopy, syCopyWords and syUnitMatrix
+// - system/mul_fx.h: syMulFXArm
+// - src/system/system_internal.h: syUnitMatrixCurrentInline and syCartJump
+// - src/system/system_matrix.c: syMatrixStoreUnit, the system library's own unit matrix
 
 // Registers and calls C cannot name
 

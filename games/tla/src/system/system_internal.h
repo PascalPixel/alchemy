@@ -16,8 +16,8 @@
 // The screen block of the debug text's map, which the link test also draws on.
 #define DEBUG_TEXT_SCREEN_BLOCK 4
 
-// The system library's own inlines, which only its parts call (system_serial.c and
-// system_matrix.c). A unit that includes only system.h does not define them, which keeps its
+// The system library's own inlines, which only its parts call (system_serial.c, system_matrix.c
+// and system_frame.c). A unit that includes only system.h does not define them, which keeps its
 // constant-pool labels numbered as the ROM's build numbered them (see system.h).
 
 // status, with LINK_STATUS_ERROR set when the link's last transfer failed.
@@ -35,7 +35,6 @@ static __inline__ void syUnitMatrixCurrentInline(void)
 {
     ASM_REGISTER(FIXED *current, "r3") = CurrentMatrix;
 
-    /* FAKEMATCH(asm): three stmia no C store or copy compiles to. */
     __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tlsl r1, r1, #9\n\tmov r2, #0\n\t"
                      "mov r3, #0\n\tmov r4, #0\n\t"
                      "stmia r0!, {r1, r2, r3, r4}\n\t"
@@ -46,12 +45,10 @@ static __inline__ void syUnitMatrixCurrentInline(void)
                      : "r0", "r1", "r2", "r4", "memory");
 }
 
-// Jumps to `entry` and does not return: the cartridge restart.
+// Jumps to `entry` and does not return: the cartridge restart, a bx with no return, which no C
+// call compiles to. It lists what a call changes, r0 to r3, ip and lr, which leaves `entry` in r4.
 static __inline__ void syCartJump(Uint32 entry)
 {
-    /* FAKEMATCH(asm): the cartridge restart transfers control without returning; the target is
-     * in r4 because the jump lists r0 to r2 as changed while r3 holds REG_IME, which no C call
-     * gives. */
     __asm__ volatile("bx %0" : : "r"(entry) : "r0", "r1", "r2", "r3", "ip", "lr");
 }
 

@@ -112,10 +112,10 @@ void syMatrixRotate(Sint32 *angles)
 }
 
 // Stores the unit matrix at `matrix`: three runs of 1.0 and three zeros, the rotation's diagonal
-// and a translation of 0.
+// and a translation of 0. The system library's own copy of syUnitMatrix, which builds 1.0 before
+// the zeros.
 static __inline__ void syMatrixStoreUnit(MATRIX matrix)
 {
-    /* FAKEMATCH(asm): three stmia no C store or copy compiles to. */
     __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tlsl r1, r1, #9\n\tmov r2, #0\n\t"
                      "mov r3, #0\n\tmov r4, #0\n\t"
                      "stmia r0!, {r1, r2, r3, r4}\n\t"

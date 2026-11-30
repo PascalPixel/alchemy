@@ -1326,11 +1326,7 @@ static void scAltinPeakReadFallingRockSign(void)
         fdActorGet(ACTOR_GARET)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorWalkToAndWait(ACTOR_GARET, 792, 120);
         fdScriptWait(1);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_GARET);
-
-            actor->steeringFlags = ACTOR_FACES_MOTION | actor->steeringFlags;
-        }
+        fdActorGet(ACTOR_GARET)->steeringFlags |= ACTOR_FACES_MOTION;
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdScriptWait(80);
         sySoundPlay(SE_RUMBLE);
@@ -1907,6 +1903,14 @@ static void scAltinPeakRestoreSouthEntranceRoom(void)
     }
 }
 
+// Draws an actor under the party, as a frozen puddle's ice pillar is once Isaac can stand on it.
+static inline void scAltinPeakDrawUnderParty(Sint32 actorId)
+{
+    ACTOR *actor         = fdActorGet(actorId);
+
+    actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
+}
+
 // Sets up the third water beast's room: back from its battle, the drain; before it, the beast
 // spitting water; the frozen puddle; and the switch.
 static void scAltinPeakRestoreThirdWaterBeastRoom(void)
@@ -1938,10 +1942,7 @@ static void scAltinPeakRestoreThirdWaterBeastRoom(void)
     {
         fdActorSetAnimation(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(23, 13, 1, 1, 25, 13);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
     }
     if (gmFlagGet(FLAG_ALTIN_PEAK_THIRD_WATER_BEAST_ROOM_SWITCH) != 0)
     {
@@ -2007,30 +2008,21 @@ static void scAltinPeakRestoreSpritzRoom(void)
     {
         fdActorSetAnimation(ACTOR_SPRITZ_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 26, 26);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_SPRITZ_ROOM_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_PUDDLE);
     }
     scAltinPeakWallOffPuddle(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN) != 0)
     {
         fdActorSetAnimation(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 17, 10);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
     }
     scAltinPeakWallOffPuddle(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN) != 0)
     {
         fdActorSetAnimation(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 26, 15);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
     }
     sySetTickEvent(scAltinPeakUpdateFrostPillarPriority, EVENT_PASS_TICK);
     // The metatiles scAltinPeakFlipSpritzRoomSwitch copies as it sets the flag, redrawn on arrival.

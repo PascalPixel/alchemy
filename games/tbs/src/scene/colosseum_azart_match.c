@@ -369,6 +369,15 @@ static void scColosseumAzartMatchWaitForBridgeOpening(void)
         sySynch(1);
 }
 
+// Gives the metatile a stone pillar stands on the square to hop to, so its top is a step.
+static inline void scColosseumAzartMatchStampHopSquare(ACTOR *pillar)
+{
+    Sint32 column = FIELD_METATILE(pillar->x.fixed);
+    Sint32 row    = FIELD_METATILE(pillar->z.fixed);
+
+    fdMapGridCopyMetatileAttributes(HOP_SQUARE_COLUMN, HOP_SQUARE_ROW, 1, 1, column, row);
+}
+
 // Move on one of the stone pillars in the Rock Challenge, the first stage, slides it a metatile,
 // which can clear the way or give the racers a step.
 //
@@ -388,25 +397,11 @@ static void scColosseumAzartMatchUpdateRockMetatiles(void)
     {
         actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
         actor->motionFlags   = 0;
-        {
-            Sint32 x = FIELD_METATILE(actor->x.fixed);
-            Sint32 y = FIELD_METATILE(actor->z.fixed);
-
-            fdMapGridCopyMetatileAttributes(HOP_SQUARE_COLUMN, HOP_SQUARE_ROW, 1, 1, x, y);
-        }
+        scColosseumAzartMatchStampHopSquare(actor);
     }
     actor = fdActorGet(ACTOR_ROCK_B);
-    {
-        Sint32 x = FIELD_METATILE(actor->x.fixed);
-
-        scFieldGameFlagSetByte(FLAG_SECOND_ROCK_COLUMN, x);
-    }
-    {
-        Sint32 x = FIELD_METATILE(actor->x.fixed);
-        Sint32 y = FIELD_METATILE(actor->z.fixed);
-
-        fdMapGridCopyMetatileAttributes(HOP_SQUARE_COLUMN, HOP_SQUARE_ROW, 1, 1, x, y);
-    }
+    scFieldGameFlagSetByte(FLAG_SECOND_ROCK_COLUMN, FIELD_METATILE(actor->x.fixed));
+    scColosseumAzartMatchStampHopSquare(actor);
 }
 
 // Walking into a stone pillar in the Rock Challenge pushes it a metatile, with Isaac leaning on it,
@@ -739,12 +734,7 @@ Sint32 scInit(void)
     {
         actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
         actor->motionFlags   = 0;
-        fdMapGridCopyMetatileAttributes(HOP_SQUARE_COLUMN,
-                                        HOP_SQUARE_ROW,
-                                        1,
-                                        1,
-                                        FIELD_METATILE(actor->x.fixed),
-                                        FIELD_METATILE(actor->z.fixed));
+        scColosseumAzartMatchStampHopSquare(actor);
     }
     // The second rock stands in column 25 until Move has shifted it.
     column = scFieldGameFlagGetByte(FLAG_SECOND_ROCK_COLUMN);

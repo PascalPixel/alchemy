@@ -489,7 +489,8 @@ void btEffectRunStunSting(BATTLE_EFFECT_PARM *args)
     btEffectRunProjectileVolley(args, PROJECTILE_VOLLEY_STUN_STING);
 }
 
-// Sixty ice chips stream at each target, one a tick, without knocking it back.
+// Sixty ice chips stream at each target, one a tick, without knocking it back. The Broken Seal
+// plays it for Ice Blessing, whose three ability slots The Lost Age calls Ice Breath.
 //
 // Abilities: Ice Breath, Blue Dragon.
 void btEffectRunIceBlessing(BATTLE_EFFECT_PARM *args)

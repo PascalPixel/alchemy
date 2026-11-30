@@ -189,10 +189,10 @@ typedef struct ENEMY_DEFINITION
     // PP restored at each turn's end.
     Uint8  ppRegen;
     // The items the enemy carries into battle, copied into its unit's inventory to use
-    // (itemActions), 0 for none; they are not the spoils, which are `item` below.
-    Uint16 items[4];
-    // How many of each of `items` it carries.
-    Uint8  counts[4];
+    // (itemActions), 0 for none; they are not the spoils, which are `spoilsItem` below.
+    Uint16 carriedItems[4];
+    // How many of each of `carriedItems` it carries.
+    Uint8  carriedCounts[4];
     // Row of EnemyElementPresetTable.
     Uint8  elementPreset;
     // Whom a single-target attack favours.
@@ -208,10 +208,10 @@ typedef struct ENEMY_DEFINITION
     // Coins won.
     Uint16 coins;
     // The spoils: the one item it may leave behind when defeated (btEnemyRecordDefeat), 0 for none.
-    Sint16 item;
+    Sint16 spoilsItem;
     // The chance of the item, as a power of two: 1 in 2 to the power n - 1 (1 always, 6 one in 32),
     // four times as likely with btEnemyRecordDefeat's djinnBonus; 0 for none.
-    Sint16 itemChance;
+    Sint16 spoilsChance;
     // Experience won.
     Uint16 experience;
     // Padding.
@@ -219,7 +219,7 @@ typedef struct ENEMY_DEFINITION
 } ENEMY_DEFINITION;
 
 STATIC_ASSERT(sizeof(ENEMY_DEFINITION) == 76);
-STATIC_ASSERT(offsetof(ENEMY_DEFINITION, items) == 30);
+STATIC_ASSERT(offsetof(ENEMY_DEFINITION, carriedItems) == 30);
 STATIC_ASSERT(offsetof(ENEMY_DEFINITION, abilities) == 46);
 STATIC_ASSERT(offsetof(ENEMY_DEFINITION, coins) == 66);
 STATIC_ASSERT(offsetof(ENEMY_DEFINITION, experience) == 72);

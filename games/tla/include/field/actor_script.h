@@ -189,12 +189,14 @@ typedef enum ACTOR_SCRIPT_COMMAND
 #define SC_MOVE_XZ(x, z)    SCRIPT_COMMAND_MOVE_XZ, toFIXED(x), toFIXED(z)
 
 // The values of an actor SC_SET, SC_ADD and SC_CMP reach, each a field of ACTOR, numbered by their
-// place in ActorScriptOperandHandlerTable. Numbers 2 and 4 reach the facing as 3 does, 23 the scene
-// word and 24 the sprite; no script uses them.
+// place in ActorScriptOperandHandlerTable. Number 4 reaches the facing as well, 23 the scene word
+// and 24 the sprite; no script uses those three.
 typedef enum ACTOR_SCRIPT_VALUE
 {
-    SW_SCRIPT            = 0,  // ACTOR.script, the script it runs
-    SW_CURSOR            = 1,  // ACTOR.scriptCursor, in words
+    SW_SCRIPT            = 0, // ACTOR.script, the script it runs
+    SW_CURSOR            = 1, // ACTOR.scriptCursor, in words
+    // Sets or tests the facing as SW_FACING does: the operand table gives both one handler.
+    SW_FACING_DUPLICATE  = 2,
     SW_FACING            = 3,  // ACTOR.facing, in 1/65536 turns
     SW_X                 = 5,  // ACTOR.x, 16.16 fixed-point pixels
     SW_Y                 = 6,  // ACTOR.y

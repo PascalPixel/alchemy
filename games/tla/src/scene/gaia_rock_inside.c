@@ -3916,8 +3916,7 @@ Sint32 GaiaRockInsideCaskSetDownScript[] = {
     SC_SPEED(1),
     SC_SET(SW_COLLISION, ACTOR_SOLID | ACTOR_BLOCKED_BY_SOLID),
     SC_SET(SW_MOTION, 0),
-    // Work value 2 is the facing, as SW_FACING is.
-    SC_SET(2, FACING_SOUTH_SOUTHEAST),
+    SC_SET(SW_FACING_DUPLICATE, FACING_SOUTH_SOUTHEAST),
     SC_POSITION(456, -32, 456),
     SC_SET(SW_GROUND, -toFIXED(32)),
     SC_CALL(scGaiaRockInsideCaskRests),

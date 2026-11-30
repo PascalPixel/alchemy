@@ -351,7 +351,7 @@ const SCRIPT_COMMAND_FN ActorScriptCommandTable[54] = {
 const OPERAND_FUNC ActorScriptOperandHandlerTable[41] = {
     fdActorScriptSetOrCompareScriptAddress,     // 0x00 SW_SCRIPT
     fdActorScriptSetOrCompareCursor,            // 0x01 SW_CURSOR
-    fdActorScriptSetOrCompareFacing,            // 0x02
+    fdActorScriptSetOrCompareFacing,            // 0x02 SW_FACING_DUPLICATE
     fdActorScriptSetOrCompareFacing,            // 0x03 SW_FACING
     fdActorScriptSetOrCompareFacing,            // 0x04
     fdActorScriptSetOrCompareX,                 // 0x05 SW_X

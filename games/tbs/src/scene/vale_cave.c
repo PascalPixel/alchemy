@@ -825,7 +825,7 @@ static void scValeCaveApplyEntryState(void)
                 // A still actor of sprite 223 (crate.png, a wooden crate) that shows nothing. XXX
                 // (no evidence): what it and the chest below were meant to show; the sprites alone
                 // hold neither, and neither actor is solid or a target.
-                fdActorCreateConfigured(120, 0, 232, SPRITE_CRATE);
+                scPlaceHiddenActor(120, 0, 232, SPRITE_CRATE);
                 break;
             case VALE_CAVE_KITE_EAST_FROM_WEST:
             case VALE_CAVE_KITE_EAST_FROM_SOUTH:
@@ -857,7 +857,7 @@ static void scValeCaveApplyEntryState(void)
             case VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_SOUTH:
                 // The riding log's part: a still chest actor that shows nothing, the riding log's
                 // passage, and the metatiles of crates already sunk.
-                fdActorCreateConfigured(642, 0, 552, SPRITE_CHEST);
+                scPlaceHiddenActor(642, 0, 552, SPRITE_CHEST);
                 fdMapGridCopyMetatileAttributes(23, 34, 13, 3, 0, 34);
                 scValeCaveUpdateRidingLogPassage();
                 // The metatiles scValeCaveMoveWestCratesIntoWater copies as it sets the flag,

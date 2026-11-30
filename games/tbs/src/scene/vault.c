@@ -789,7 +789,7 @@ Sint32 scInit(void)
     }
     // A crate on the well, drawn hidden, which vault_revisit.c places too (and asks what it is
     // for).
-    fdActorCreateConfigured(128, 0, 420, SPRITE_CRATE);
+    scPlaceHiddenActor(128, 0, 420, SPRITE_CRATE);
     actor                  = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
     actor->scriptParameter = VILLAGER_IS_BOY;
     actor->update          = (void (*)(ACTOR *))scVaultUpdateWalkingVillager;

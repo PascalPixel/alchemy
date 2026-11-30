@@ -1815,7 +1815,7 @@ Sint32 scInit(void)
     }
     else if (MainRoutineStateWork.next == SCENE_CROSSBONE_ISLE_STACKED_PILLARS)
     {
-        fdActorCreateConfigured(584, 0, 200, SPRITE_CRATE);
+        scPlaceHiddenActor(584, 0, 200, SPRITE_CRATE);
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
         {
             fdActorGet(ACTOR_PARTY_LEADER)->sceneCount = 1;

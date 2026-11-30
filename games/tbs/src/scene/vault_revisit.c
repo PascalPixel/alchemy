@@ -546,7 +546,7 @@ Sint32 scInit(void)
     // A crate on the well, drawn hidden (SPRITE_COLOR_HIDDEN) and never a talk or Psynergy target,
     // as vault.c makes it. XXX (no evidence): what it is for; nothing refers to it again, and every
     // pixel of it is transparent.
-    fdActorCreateConfigured(128, 0, 420, SPRITE_CRATE);
+    scPlaceHiddenActor(128, 0, 420, SPRITE_CRATE);
     fdMapGridCopyMetatilesTo(45, 41, 8, 45, 3, 3);
     sySynch(1);
     fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->update = (void (*)(ACTOR *))scVaultUpdateWalkingVillager;

@@ -33,7 +33,7 @@ UNUSED static void *scPlaceTranslucentBlackActorFX(FIXED x, FIXED y, FIXED z, Si
 
 // A still, invisible actor at sprite priority 1, sorted under the other actors, at a 16.16
 // position.
-UNUSED static void *scActorCreateConfiguredFX(FIXED x, FIXED y, FIXED z, Sint32 type)
+UNUSED static void *scPlaceHiddenActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
 {
     ACTOR *actor = scFieldActorCreate(type, x, y, z);
 
@@ -51,7 +51,6 @@ UNUSED static void *scActorCreateConfiguredFX(FIXED x, FIXED y, FIXED z, Sint32 
     return NULL;
 }
 
-// scActorCreateConfiguredFX at a point in whole pixels: `fdActorCreateConfigured(128, 0, 420,
-// SPRITE_CRATE)`.
-#define fdActorCreateConfigured(x, y, z, type)                                                     \
-    scActorCreateConfiguredFX(toFIXED(x), toFIXED(y), toFIXED(z), type)
+// scPlaceHiddenActorFX at a point in whole pixels: `scPlaceHiddenActor(128, 0, 420, SPRITE_CRATE)`.
+#define scPlaceHiddenActor(x, y, z, type)                                                          \
+    scPlaceHiddenActorFX(toFIXED(x), toFIXED(y), toFIXED(z), type)

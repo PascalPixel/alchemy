@@ -899,7 +899,7 @@ Sint32 scInit(void)
     {
         fdActorSetPos(ACTOR_FEIZHI, 0, 0);
     }
-    // Set the three crates up as fdActorCreateConfigured sets up its actors: still, not solid,
+    // Set the three crates up as scPlaceHiddenActor sets up its actors: still, not solid,
     // never a target and hidden. XXX (no evidence): what the crates are for; nothing reads them
     // again.
     for (crateIndex = 0; crateIndex <= 2; crateIndex++)

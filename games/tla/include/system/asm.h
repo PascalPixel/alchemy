@@ -186,6 +186,23 @@
      * differ in tla-en. */                                                                        \
     __asm__("" : "=r"(output) : "r"(input) : "r1", "r6")
 
+// The statement after Megiddo's corona model takes its kind: it emits nothing, but takes a zero in
+// a register and gives `value` back as if it were new, so the texture's address is set up before
+// the model is moved from r0.
+#define ASM_REWRITE_READING_ZERO(value)                                                            \
+    /* FAKEMATCH(barrier): an empty asm that rewrites value and reads a                            \
+     * zero; as no asm, 1 of 1425 instructions moves in tla-en. */                                 \
+    __asm__("" : "+r"(value) : "r"(0))
+
+// The statement before Garoh's night path ripple loop: it emits nothing, but gives `counter` and
+// `pointer` back as if they were new and reads `pointer`, so the loop's first test of the counter
+// stays in.
+#define ASM_REWRITE_PAIR(counter, pointer)                                                         \
+    /* FAKEMATCH(barrier): an empty asm that rewrites counter and pointer                          \
+     * and reads pointer; as no asm, 35 of 114 instructions differ in                              \
+     * tla-en. */                                                                                  \
+    __asm__("" : "+r"(counter), "+r"(pointer) : "r"(pointer))
+
 // The statement that ends a sprite's set-up, a menu sprite's or a battle effect's: it emits
 // nothing, the compiler counts four bytes for it when it places the next literal pool, and nothing
 // is scheduled across it.

@@ -15,7 +15,8 @@ struct WINDOW_SPR;
 // uses its row and icons too, and the debug menus take it for their own cursor.
 typedef struct SETTINGS_MENU_STATE
 {
-    // Unused: nothing in this game reads these.
+    // Unused: nothing in this game reads these. The Broken Seal keeps seven 52-byte option entries
+    // in entries (OPTION_MENU_ENTRY, games/tbs/src/window/window_settings_menu.c).
     Uint8              unused[1024];
     Uint8              entries[7][52];
     Uint8              unusedAfterEntries[8];

@@ -1,12 +1,8 @@
 // The name entry screen, where the player names a party member on a keyboard of letters, with a
 // DEL key that takes back the last letter and an END key that keeps the name. Part of screens.c.
 
-// The text control code that sets the colour of the text after it, from the byte that follows
-// ({text_color:N} in the message catalogs).
-#define TEXT_COLOR_COMMAND 8
-
 // A dakuten or handakuten, which joins the kana before it and is no letter of its own.
-#define IS_KANA_MARK(c)    ((Uint8)((c) - TEXT_MARK_VOICED) <= TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
+#define IS_KANA_MARK(c) ((Uint8)((c) - TEXT_MARK_VOICED) <= TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
 
 // The Japanese name entry screen enters kana, whose voicing marks (dakuten and handakuten) are
 // characters of their own that join the kana before them. The other editions have no marks: in the
@@ -171,7 +167,7 @@ void mnNameEntryDrawName(Sint32 window, Uint8 *name)
         } while (*name != 0);
     }
 
-    text[length++] = TEXT_COLOR_COMMAND;
+    text[length++] = TEXT_COLOR;
     text[length++] = TEXT_COLOR_RED;
 
     while (length <= 6)
@@ -179,7 +175,7 @@ void mnNameEntryDrawName(Sint32 window, Uint8 *name)
         text[length++] = '_';
     }
 
-    text[length++] = TEXT_COLOR_COMMAND;
+    text[length++] = TEXT_COLOR;
     text[length++] = TEXT_COLOR_WHITE;
     text[length]   = 0;
     mnTextDrawString(text, window, 0, -2);

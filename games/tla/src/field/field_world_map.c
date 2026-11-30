@@ -18,7 +18,7 @@
 #define WORLD_MAP_TILE_INDEX(x, y)                                                                 \
     ((((y) & (WORLD_MAP_TILES_ACROSS - 1)) << 5) + ((x) & (WORLD_MAP_TILES_ACROSS - 1)))
 
-// MAP_STATE.wideTiles for the world map (WORLD_MAP_VIEW.fadeStep): its tileset animations copy
+// WORLD_MAP_VIEW.wideTiles, MAP_STATE's wideTiles on the world map: its tileset animations copy
 // 64-byte tiles of 256 colours, into char block 2.
 #define WORLD_MAP_WIDE_TILES 128
 
@@ -410,8 +410,9 @@ void fdWorldMapApplyAffinePage(void)
     Uint32           windowTop;
     Uint32           nextDisplayControl;
 
-    // Stops the last VBlank's HBlank DMA, then loads line 0's eight words (BG2PA to BG3Y) by hand;
-    // the DMA repeats eight words into the same registers at each HBlank for the lines after it.
+    // Stops the last VBlank's HBlank DMA (dma0[5] is DMA 0's control, DMA0CNT_H), then loads line
+    // 0's eight words (BG2PA to BG3Y) by hand; the DMA repeats eight words into the same registers
+    // at each HBlank for the lines after it.
     dma0[5] &= ~DMA_START_TIMING_DRQ_REPEAT;
     dma0[5] &= ~DMA_ENABLE;
     (void)dma0[5];
@@ -540,8 +541,8 @@ void fdWorldMapUpdateView(void)
     Sint32                 *cameraPos                   = camera->focus;
     Sint32                 *followedPos                 = perspective->origin;
     WORLD_MAP_AFFINE_PAIR(*affinePages)[DISPLAY_HEIGHT] = affineState->pages;
-    Sint32 distance                                     = perspective->farPlane;
-    Sint32 height                                       = perspective->distance;
+    Sint32 farPlane                                     = perspective->farPlane;
+    Sint32 eyeDistance                                  = perspective->distance;
     Sint32 tileRow;
     FIXED  shakeOffsetX;
     FIXED  shakeOffsetY;
@@ -614,14 +615,14 @@ void fdWorldMapUpdateView(void)
     }
     ProjectionWork.centerX = DISPLAY_WIDTH / 2;
     ProjectionWork.centerY = 96;
-    sySetScreenDist(distance, height / 2, height * 2);
+    sySetScreenDist(farPlane, eyeDistance / 2, eyeDistance * 2);
     syInitMatrix();
     syMatrixTranslateVector(cameraPos);
     syRotY(perspective->yaw);
     syRotX(perspective->pitch);
     if (perspective->fixedEye == 0)
     {
-        SET_VECTOR(eyeOffset, 0, 0, height + toFIXED(1));
+        SET_VECTOR(eyeOffset, 0, 0, eyeDistance + toFIXED(1));
         syCalcPoint(eyeOffset, camera->eye);
     }
     syInitMatrix();
@@ -642,9 +643,9 @@ void fdWorldMapUpdateView(void)
 // Loads and draws the 2x2 world map tiles around the player in both layers.
 void fdWorldMapUpdateCurrentTileBlock(void)
 {
-    WORLD_MAP_VIEW *perspective   = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
-    Sint32          firstQuarterX = 0;
-    Sint32          firstQuarterY = 0;
+    WORLD_MAP_VIEW *perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
+    Sint32          firstTileX  = 0;
+    Sint32          firstTileY  = 0;
     Uint32          layer;
     Uint32          row;
     Uint32          column;
@@ -654,23 +655,23 @@ void fdWorldMapUpdateCurrentTileBlock(void)
     {
         Sint32 *followedPos = perspective->origin;
 
-        firstQuarterX       = *followedPos++;
-        firstQuarterY       = followedPos[1];
+        firstTileX          = *followedPos++;
+        firstTileY          = followedPos[1];
     }
     // The top left of the 2x2 tiles around the point, 256 pixels left of it and 320 above.
-    firstQuarterX = WORLD_MAP_TILE(firstQuarterX - toFIXED(256));
-    firstQuarterY = WORLD_MAP_TILE(firstQuarterY - toFIXED(320));
+    firstTileX = WORLD_MAP_TILE(firstTileX - toFIXED(256));
+    firstTileY = WORLD_MAP_TILE(firstTileY - toFIXED(320));
     for (layer = 0; layer < 2; layer++)
     {
         for (row = 0; row < 2; row++)
         {
             for (column = 0; column < 2; column++)
             {
-                tile  = WORLD_MAP_TILE_INDEX(firstQuarterX + column, firstQuarterY + row);
+                tile  = WORLD_MAP_TILE_INDEX(firstTileX + column, firstTileY + row);
                 tile  = perspective->tileIds[tile];
                 tile += layer * WORLD_MAP_LAYER_TILES;
                 fdWorldMapWriteLayerMetatileTile(
-                    layer, firstQuarterX + column, firstQuarterY + row, tile, 1);
+                    layer, firstTileX + column, firstTileY + row, tile, 1);
             }
         }
     }

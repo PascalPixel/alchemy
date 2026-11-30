@@ -415,7 +415,7 @@ typedef enum SPR_ID
     SPRITE_STATUE_CAP,
     SPRITE_MOAI,
     // The water a Moai pours from its mouth once Douse fills it, a pool and a stream added to its
-    // sprite (AquaRockInsideSetMoaiFace).
+    // sprite (scAquaRockInsideAddMoaiWater).
     SPRITE_MOAI_WATER,
     SPRITE_TWISTER_ROCK,
     SPRITE_WATER_DROP_LARGE,
@@ -584,9 +584,10 @@ typedef enum SPR_ID
     SPRITE_WEAPON_PIERS_SWORD,
     SPRITE_WEAPON_PIERS_LIGHT_BLADE,
     // The enemies' battle sprites, from here to SPRITE_BATTLE_BANDIT: animations only, drawn from
-    // each class's battle pictures, named for the first class SummonEntryTable gives each. Three
-    // belong to no class, and are named for the monster pictures that stand at their place in the
-    // resource directory (graphics/monster): the red beast, the pink worm and the blue crab.
+    // each enemy's battle pictures, named for the first enemy whose BattleSprites row gives each.
+    // Three belong to no enemy, and are named for the monster pictures that stand at their place
+    // in the resource directory (src/graphics/monster): the red beast, the pink worm and the blue
+    // crab.
     SPRITE_BATTLE_BLUE_DRAGON,
     SPRITE_BATTLE_RED_DEMON,
     SPRITE_BATTLE_AKA_MANAH,
@@ -671,7 +672,7 @@ typedef enum SPR_ID
     SPRITE_BATTLE_DREAD_HOUND,
     SPRITE_BATTLE_MAULER,
     SPRITE_BATTLE_SIREN,
-    // The Vermin's, which the eight party rows of SummonEntryTable also give.
+    // The Vermin's, which the eight party rows of BattleSprites also give.
     SPRITE_BATTLE_VERMIN,
     SPRITE_BATTLE_WILD_MUSHROOM,
     SPRITE_BATTLE_SLIME,

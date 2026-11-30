@@ -43,6 +43,17 @@ Sint32 mnBattleRefuseFlee(void);
 Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count);
 Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby);
 Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count);
+
+// Whether a party member can use an item in battle, as mnItemCheckBattleUse returns it: the battle
+// item menu answers a refusal with "Using this will have no effect." or "Cannot be used during
+// battle.", and the item lists draw a refused item in yellow.
+typedef enum ITEM_BATTLE_USE
+{
+    ITEM_BATTLE_USE_OK            = 0,
+    ITEM_BATTLE_USE_NO_EFFECT     = 1,
+    ITEM_BATTLE_USE_NOT_IN_BATTLE = 2
+} ITEM_BATTLE_USE;
+
 Sint32 mnItemCheckBattleUse(Sint32 member, Sint32 item);
 Sint32 mnItemIconLoadIntoSlot(Sint32 item, Sint32 slot);
 void   mnIconMenuDrawIcons(void);

@@ -11,8 +11,8 @@
 struct WINDOW_SPR;
 
 // The settings menu's state (HEAP_SLOT_SETTINGS_MENU): the settings being edited and how many
-// values each takes, the page, and the cursor, markers and icons. The Pause menu and the debug
-// menus use its cursor, page and icons too.
+// values each takes, the row the cursor is on, and the cursor, markers and icons. The Pause menu
+// uses its row and icons too, and the debug menus take it for their own cursor.
 typedef struct SETTINGS_MENU_STATE
 {
     // Unused: nothing in this game reads these.

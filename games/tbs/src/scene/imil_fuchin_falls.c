@@ -1725,6 +1725,8 @@ static void scImilFuchinFallsPlaceDragonsEye(void)
     ACTOR         *actor;
     SPR           *sprite;
     ICON_TRANSFER *glyph;
+    // FAKEMATCH(temporary): clear, the 0 held for the three byte fields it empties; as 0 at
+    // each store.
     Uint8          clear = 0;
 
     actor                = scFieldActorCreate(SPRITE_BLANK, toFIXED(248), toFIXED(8), toFIXED(152));

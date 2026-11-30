@@ -42,6 +42,8 @@
 // Which actors stand in each room, and which talk and search rows they have, depend on the room
 // entered and the stage of the voyage. The cutscenes are played from scInit by the entrance the
 // other ship scenes send the party in by, and share the operations of scShipRoomsRunScriptCommand.
+// Each cutscene speaks its lines in their order in the text (FieldStateWork->msg). Where a yes or
+// no parts the talk, a branch steps the message on past the other branch's lines.
 
 #include "ability_ids.h"
 #include "item_ids.h"
@@ -112,7 +114,8 @@ typedef enum SHIP_SCRIPT_COMMAND
     SHIP_PLAY_PARTY_ANIMATION,
     // Each of the party shows its attached effect once; then wait opt ticks (arg is not read).
     SHIP_SHOW_PARTY_EMOTE,
-    // The first arg oarsmen leave their seats.
+    // The oarsmen of the first arg seats, in the order of ROWING_DECK_SEAT, leave them to the
+    // passengers chosen.
     SHIP_HIDE_FIRST_OARSMEN,
     // Actor arg rows, at animation speed opt.
     SHIP_START_ROWING_ANIMATION,
@@ -127,8 +130,8 @@ typedef enum SHIP_SCRIPT_COMMAND
     // The companions are placed, the chosen passengers take their seats and the party stands
     // together on the rowing deck, facing south.
     SHIP_SETUP_ROWING_PARTY,
-    // The oarsmen of the fourth seat on stand at their seats, the fourth only if arg, and the oars
-    // are put back beside the seats.
+    // The oarsmen of the back four seats stand at them, and of SEAT_SECOND_EAST too if arg (while
+    // no passenger has taken it), and the oars are put back beside the seats.
     SHIP_RESTORE_ROWING_DECK_POSES,
     // Actor arg stands, facing south-southeast if opt, else south-southwest.
     SHIP_RESTORE_ROWER_POSE,
@@ -257,8 +260,21 @@ typedef enum TOLBI_SHIP_SEA_HOLD_ACTOR_ID
     ACTOR_SEA_HOLD_KAJA
 } TOLBI_SHIP_SEA_HOLD_ACTOR_ID;
 
-// The seats on the rowing deck, an oarsman and an oar to each.
-#define ROWING_DECK_SEATS 8
+// The seats on the rowing deck, an oarsman and an oar to each: four rows of two from the front, by
+// the stairs, to the back, the drummer's end, the west seat of each row first. A gap parts the two
+// front rows from the two back rows.
+typedef enum ROWING_DECK_SEAT
+{
+    SEAT_FRONT_WEST,
+    SEAT_FRONT_EAST,
+    SEAT_SECOND_WEST,
+    SEAT_SECOND_EAST,
+    SEAT_THIRD_WEST,
+    SEAT_THIRD_EAST,
+    SEAT_BACK_WEST,
+    SEAT_BACK_EAST,
+    ROWING_DECK_SEATS
+} ROWING_DECK_SEAT;
 
 // The rowing deck, numbering the rows of ShipRoomsRowingDeckActorPlacements from
 // ACTOR_FIRST_PLACED.
@@ -272,8 +288,7 @@ typedef enum TOLBI_SHIP_ROWING_DECK_ACTOR_ID
     ACTOR_ROWING_DRUMMER,
     // The eight oarsmen, men in red bandanas (SPRITE_MAN_IN_RED_BANDANA), a seat each.
     //
-    // The seats run two by two from the north, the west seat first. The passengers chosen take the
-    // first four seats.
+    // In the order of ROWING_DECK_SEAT. The passengers chosen take the front four seats.
     ACTOR_ROWING_FIRST_OARSMAN,
     // The nine passengers in the order of TOLBI_SHIP_PASSENGER.
     ACTOR_ROWING_FIRST_PASSENGER     = ACTOR_ROWING_FIRST_OARSMAN + ROWING_DECK_SEATS,
@@ -293,6 +308,10 @@ typedef enum TOLBI_SHIP_ROWING_DECK_ACTOR_ID
     // The monsters of each attack (ShipRoomsFirstAttackMonsters and the two after it).
     ACTOR_ROWING_FIRST_MONSTER = ACTOR_ROWING_FIRST_OAR + ROWING_DECK_SEATS
 } TOLBI_SHIP_ROWING_DECK_ACTOR_ID;
+
+// The oarsman and the oar of a seat.
+#define ACTOR_OARSMAN(seat) (ACTOR_ROWING_FIRST_OARSMAN + (seat))
+#define ACTOR_OAR(seat)     (ACTOR_ROWING_FIRST_OAR + (seat))
 
 // Animations of the rowing deck's sprites beyond ACTOR_ANIMATION, as their animation tables and
 // ticks under graphics/sprite draw them.
@@ -726,19 +745,19 @@ const ACTOR_PLACE *scGetActorPlacements(void)
                 TALK_FACING_KEEP;
             TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_ROWING_DRUMMER) =
                 TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_ROWING_FIRST_OARSMAN + 1) =
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_FRONT_EAST)) =
                 TALK_FACING_PARTY_AND_BACK;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_ROWING_FIRST_OARSMAN + 2) =
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_SECOND_WEST)) =
                 TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_ROWING_FIRST_OARSMAN + 3) =
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_SECOND_EAST)) =
                 TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_ROWING_FIRST_OARSMAN + 4) =
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_THIRD_WEST)) =
                 TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_ROWING_FIRST_OARSMAN + 5) =
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_THIRD_EAST)) =
                 TALK_FACING_KEEP;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_ROWING_FIRST_OARSMAN + 6) =
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_BACK_WEST)) =
                 TALK_FACING_PARTY_AND_BACK;
-            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_ROWING_FIRST_OARSMAN + 7) =
+            TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements, ACTOR_OARSMAN(SEAT_BACK_EAST)) =
                 TALK_FACING_KEEP;
             return ShipRoomsRowingDeckActorPlacements;
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK:
@@ -1408,19 +1427,19 @@ static Bool scShipRoomsIsSpotFree(Sint32 direction)
 // Returns the passenger chosen to row at the open seat, which the attacks fought off number.
 static Sint32 scShipRoomsGetChosenOarsman(void)
 {
-    Sint32 seat = 0;
+    Sint32 seat = SEAT_FRONT_WEST;
 
     if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)
     {
-        seat = 3;
+        seat = SEAT_SECOND_EAST;
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) != 0)
     {
-        seat = 2;
+        seat = SEAT_SECOND_WEST;
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)
     {
-        seat = 1;
+        seat = SEAT_FRONT_EAST;
     }
 
     return scShipRoomsFindSeatRower(seat, 1);
@@ -2915,7 +2934,7 @@ static void scShipRoomsSetUpRowingDeck(void)
             {
                 scShipRoomsRunScriptCommand(SHIP_SETUP_RECRUITMENT_DECK, 0, 0);
                 scShipRoomsRunScriptCommand(SHIP_HIDE_FIRST_OARSMEN, 4, 0);
-                scShipRoomsIntroduceReplacementOarsman(3);
+                scShipRoomsIntroduceReplacementOarsman(SEAT_SECOND_EAST);
             }
             else
             {
@@ -2923,7 +2942,7 @@ static void scShipRoomsSetUpRowingDeck(void)
                 {
                     scShipRoomsRunScriptCommand(SHIP_SETUP_RECRUITMENT_DECK, 0, 0);
                     scShipRoomsRunScriptCommand(SHIP_HIDE_FIRST_OARSMEN, 3, 0);
-                    scShipRoomsIntroduceReplacementOarsman(2);
+                    scShipRoomsIntroduceReplacementOarsman(SEAT_SECOND_WEST);
                 }
                 else
                 {
@@ -2931,15 +2950,15 @@ static void scShipRoomsSetUpRowingDeck(void)
                     {
                         scShipRoomsRunScriptCommand(SHIP_SETUP_RECRUITMENT_DECK, 0, 0);
                         scShipRoomsRunScriptCommand(SHIP_HIDE_FIRST_OARSMEN, 2, 0);
-                        scShipRoomsIntroduceReplacementOarsman(1);
+                        scShipRoomsIntroduceReplacementOarsman(SEAT_FRONT_EAST);
                     }
                     else
                     {
                         if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
                         {
                             scShipRoomsRunScriptCommand(SHIP_SETUP_RECRUITMENT_DECK, 0, 0);
-                            fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN, 0, 0);
-                            scShipRoomsIntroduceReplacementOarsman(0);
+                            fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_WEST), 0, 0);
+                            scShipRoomsIntroduceReplacementOarsman(SEAT_FRONT_WEST);
                         }
                         else
                         {
@@ -2981,37 +3000,37 @@ static void scShipRoomsSeatChosenRowers(Sint32 gated)
     {
         return;
     }
-    if ((actorId = scShipRoomsFindSeatRower(0, 0)) != 0)
+    if ((actorId = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0)) != 0)
     {
         scShipRoomsPlaceActor(actorId, 410, 172, FACING_NORTH_NORTHEAST);
-        fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN, 0, 0);
+        fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_WEST), 0, 0);
     }
     if (gated && !gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF))
     {
         return;
     }
-    if ((actorId = scShipRoomsFindSeatRower(1, 0)) != 0)
+    if ((actorId = scShipRoomsFindSeatRower(SEAT_FRONT_EAST, 0)) != 0)
     {
         scShipRoomsPlaceActor(actorId, 470, 172, FACING_NORTH_NORTHWEST);
-        fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN + 1, 0, 0);
+        fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_EAST), 0, 0);
     }
     if (gated && !gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED))
     {
         return;
     }
-    if ((actorId = scShipRoomsFindSeatRower(2, 0)) != 0)
+    if ((actorId = scShipRoomsFindSeatRower(SEAT_SECOND_WEST, 0)) != 0)
     {
         scShipRoomsPlaceActor(actorId, 410, 204, FACING_NORTH_NORTHEAST);
-        fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN + 2, 0, 0);
+        fdActorSetPos(ACTOR_OARSMAN(SEAT_SECOND_WEST), 0, 0);
     }
     if (gated)
     {
         return;
     }
-    if ((actorId = scShipRoomsFindSeatRower(3, 0)) != 0)
+    if ((actorId = scShipRoomsFindSeatRower(SEAT_SECOND_EAST, 0)) != 0)
     {
         scShipRoomsPlaceActor(actorId, 470, 204, FACING_NORTH_NORTHWEST);
-        fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN + 3, 0, 0);
+        fdActorSetPos(ACTOR_OARSMAN(SEAT_SECOND_EAST), 0, 0);
     }
 }
 
@@ -3092,15 +3111,15 @@ static void scShipRoomsAskForReplacementOarsmen(void)
     fdActorSetAnimationAndWait(ACTOR_ROWING_KAJA, ANIM_NOD);
     // "Isaac and his friends have seen more combat than even I have..."
     scShipRoomsSay(ACTOR_ROWING_KAJA);
-    fdActorRunRepeatedMotion(ACTOR_ROWING_FIRST_OARSMAN, 1);
-    fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN, ANIM_NOD);
+    fdActorRunRepeatedMotion(ACTOR_OARSMAN(SEAT_FRONT_WEST), 1);
+    fdActorSetAnimation(ACTOR_OARSMAN(SEAT_FRONT_WEST), ANIM_NOD);
     // "If you say so, Kaja. We trust your judgment."
-    scShipRoomsSay(ACTOR_ROWING_FIRST_OARSMAN);
+    scShipRoomsSay(ACTOR_OARSMAN(SEAT_FRONT_WEST));
     fdActorSetAnimation(ACTOR_ROWING_CREWMAN, ANIM_NOD);
     fdActorSetAnimation(ACTOR_ROWING_DRUMMER, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN + 1, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN + 2, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_ROWING_FIRST_OARSMAN + 3, ANIM_NOD);
+    fdActorSetAnimation(ACTOR_OARSMAN(SEAT_FRONT_EAST), ANIM_NOD);
+    fdActorSetAnimation(ACTOR_OARSMAN(SEAT_SECOND_WEST), ANIM_NOD);
+    fdActorSetAnimationAndWait(ACTOR_OARSMAN(SEAT_SECOND_EAST), ANIM_NOD);
     scShipRoomsRunScriptCommand(SHIP_FACE_PARTY_EAST_AND_WEST, 0, 40);
     scShipRoomsRunScriptCommand(SHIP_PLAY_PARTY_ANIMATION, 1, 0);
     scShipRoomsRunScriptCommand(SHIP_FACE_PARTY, FACING_SOUTH, 20);
@@ -3365,10 +3384,10 @@ static void scShipRoomsStartFirstAttack(void)
     scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 1, 0);
     scShipRoomsSetOarCollision();
     scShipRoomsRunScriptCommand(SHIP_SETUP_MONSTER_ENCOUNTER,
-                                ACTOR_ROWING_FIRST_OARSMAN + 1,
-                                ACTOR_ROWING_FIRST_OARSMAN + 2);
-    fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN, ANIM_OARSMAN_INJURED);
-    fdActorSetScript(ACTOR_ROWING_FIRST_OARSMAN + 2, ShipRoomsTremble);
+                                ACTOR_OARSMAN(SEAT_FRONT_EAST),
+                                ACTOR_OARSMAN(SEAT_SECOND_WEST));
+    fdActorSetAnimation(ACTOR_OARSMAN(SEAT_FRONT_WEST), ANIM_OARSMAN_INJURED);
+    fdActorSetScript(ACTOR_OARSMAN(SEAT_SECOND_WEST), ShipRoomsTremble);
     entryScript = ShipRoomsMonsterFloat;
     fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER, entryScript);
     fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 1, entryScript);
@@ -3388,8 +3407,8 @@ static void scShipRoomsEndFirstAttack(void)
     scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
     scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 0, 0);
     scShipRoomsRunScriptCommand(SHIP_SETUP_MONSTER_ENCOUNTER,
-                                ACTOR_ROWING_FIRST_OARSMAN + 1,
-                                ACTOR_ROWING_FIRST_OARSMAN + 2);
+                                ACTOR_OARSMAN(SEAT_FRONT_EAST),
+                                ACTOR_OARSMAN(SEAT_SECOND_WEST));
     scShipRoomsFindOarsmanMissing();
     gmFlagSet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF);
     fdScriptEnd();
@@ -3405,7 +3424,7 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
     Sint32 rowerId;
     ACTOR *actor;
     FIXED  halfStep;
-    Sint32 leftSeat;
+    Sint32 westSeat;
 
     fdScriptStart();
     scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 0, 0);
@@ -3431,7 +3450,7 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
         // "Isaac, you're back! And you brought an oarsman with you!"
         scShipRoomsSay(KAJA_ROWING_SPEAKER);
         fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
-        leftSeat = 0;
+        westSeat = 0;
         fdActorSetSpeedFX(ACTOR_PARTY_LEADER, toFIXED(1), halfStep);
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 432, 168);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
@@ -3453,6 +3472,8 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
         // "All right. Take your place."
         scShipRoomsSay(ACTOR_ROWING_KAJA);
         fdActorSetAnimationAndWait(rowerId, ANIM_NOD);
+        // The rower walks to the open seat, the one `seat` names, while Isaac and Kaja turn to
+        // watch. Kaja then leaves by the stairs, stepping round first when it is a west seat.
         if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)
         {
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 0);
@@ -3466,7 +3487,7 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 0);
             fdActorFaceDirection(ACTOR_ROWING_KAJA, FACING_SOUTH_SOUTHWEST, 0);
             fdActorWalkToAndWait(rowerId, 410, 204);
-            leftSeat = 1;
+            westSeat = 1;
             scShipRoomsTurn(rowerId, FACING_NORTH_NORTHEAST);
         }
         else if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)
@@ -3482,7 +3503,7 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 0);
             fdActorFaceDirection(ACTOR_ROWING_KAJA, FACING_SOUTH_SOUTHWEST, 0);
             fdActorWalkToAndWait(rowerId, 410, 172);
-            leftSeat = 1;
+            westSeat = 1;
             scShipRoomsTurn(rowerId, FACING_NORTH_NORTHEAST);
         }
         fdActorFaceEachOther(ACTOR_ROWING_KAJA, ACTOR_PARTY_LEADER, 20);
@@ -3491,7 +3512,7 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
         fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_ROWING_KAJA, ANIM_NOD);
         fdActorSetSpeed(ACTOR_ROWING_KAJA, 1);
-        if (leftSeat != 0)
+        if (westSeat != 0)
         {
             fdActorWalkToAndWait(ACTOR_ROWING_KAJA, 428, 164);
             fdActorWalkToAndWait(ACTOR_ROWING_KAJA, 408, 164);
@@ -3565,66 +3586,66 @@ static void scShipRoomsInstallRowingDeckActors(Uint32 animationStep)
 {
     if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
     {
-        Sint32 rowerId = scShipRoomsFindSeatRower(0, 0);
+        Sint32 rowerId = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
         fdActorSetPos(rowerId, 410, 172);
         scShipRoomsRunScriptCommand(SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
-        fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN, 0, 0);
+        fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_WEST), 0, 0);
     }
     else
     {
         scShipRoomsRunScriptCommand(
-            SHIP_START_ROWING_ANIMATION, ACTOR_ROWING_FIRST_OARSMAN, animationStep);
+            SHIP_START_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_FRONT_WEST), animationStep);
     }
 
     if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)
     {
-        Sint32 rowerId = scShipRoomsFindSeatRower(1, 0);
+        Sint32 rowerId = scShipRoomsFindSeatRower(SEAT_FRONT_EAST, 0);
         fdActorSetPos(rowerId, 470, 172);
         fdActorGet(rowerId)->scaleX = -toFIXED(1);
         scShipRoomsRunScriptCommand(SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
-        fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN + 1, 0, 0);
+        fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_EAST), 0, 0);
     }
     else
     {
         scShipRoomsRunScriptCommand(
-            SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_ROWING_FIRST_OARSMAN + 1, animationStep);
+            SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_FRONT_EAST), animationStep);
     }
 
     if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) != 0)
     {
-        Sint32 rowerId = scShipRoomsFindSeatRower(2, 0);
+        Sint32 rowerId = scShipRoomsFindSeatRower(SEAT_SECOND_WEST, 0);
         fdActorSetPos(rowerId, 410, 204);
         scShipRoomsRunScriptCommand(SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
-        fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN + 2, 0, 0);
+        fdActorSetPos(ACTOR_OARSMAN(SEAT_SECOND_WEST), 0, 0);
     }
     else
     {
         scShipRoomsRunScriptCommand(
-            SHIP_START_ROWING_ANIMATION, ACTOR_ROWING_FIRST_OARSMAN + 2, animationStep);
+            SHIP_START_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_SECOND_WEST), animationStep);
     }
 
     if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)
     {
-        Sint32 rowerId = scShipRoomsFindSeatRower(3, 0);
+        Sint32 rowerId = scShipRoomsFindSeatRower(SEAT_SECOND_EAST, 0);
         fdActorSetPos(rowerId, 470, 204);
         fdActorGet(rowerId)->scaleX = -toFIXED(1);
         scShipRoomsRunScriptCommand(SHIP_SET_SELECTED_ROWER_POSE, rowerId, animationStep);
-        fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN + 3, 0, 0);
+        fdActorSetPos(ACTOR_OARSMAN(SEAT_SECOND_EAST), 0, 0);
     }
     else
     {
         scShipRoomsRunScriptCommand(
-            SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_ROWING_FIRST_OARSMAN + 3, animationStep);
+            SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_SECOND_EAST), animationStep);
     }
 
     scShipRoomsRunScriptCommand(
-        SHIP_START_ROWING_ANIMATION, ACTOR_ROWING_FIRST_OARSMAN + 4, animationStep);
+        SHIP_START_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_THIRD_WEST), animationStep);
     scShipRoomsRunScriptCommand(
-        SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_ROWING_FIRST_OARSMAN + 5, animationStep);
+        SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_THIRD_EAST), animationStep);
     scShipRoomsRunScriptCommand(
-        SHIP_START_ROWING_ANIMATION, ACTOR_ROWING_FIRST_OARSMAN + 6, animationStep);
+        SHIP_START_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_BACK_WEST), animationStep);
     scShipRoomsRunScriptCommand(
-        SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_ROWING_FIRST_OARSMAN + 7, animationStep);
+        SHIP_START_MIRRORED_ROWING_ANIMATION, ACTOR_OARSMAN(SEAT_BACK_EAST), animationStep);
 }
 
 // Sets a passenger at the oars rowing at a pace of their own beside the oarsmen's ANIM_STEP_NORMAL:
@@ -3754,7 +3775,7 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
         case SHIP_HIDE_FIRST_OARSMEN:
             for (slot = 0; slot < arg; slot++)
             {
-                fdActorSetPos(slot + ACTOR_ROWING_FIRST_OARSMAN, 0, 0);
+                fdActorSetPos(ACTOR_OARSMAN(slot), 0, 0);
             }
             break;
         case SHIP_START_ROWING_ANIMATION:
@@ -3825,43 +3846,43 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             {
                 ACTOR *actor;
 
-                fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN + 3, ANIM_STAND);
-                fdActorGet(ACTOR_ROWING_FIRST_OARSMAN + 3)->facing = FACING_SOUTH_SOUTHEAST;
-                actor         = fdActorGet(ACTOR_ROWING_FIRST_OARSMAN + 3);
+                fdActorSetAnimation(ACTOR_OARSMAN(SEAT_SECOND_EAST), ANIM_STAND);
+                fdActorGet(ACTOR_OARSMAN(SEAT_SECOND_EAST))->facing = FACING_SOUTH_SOUTHEAST;
+                actor         = fdActorGet(ACTOR_OARSMAN(SEAT_SECOND_EAST));
                 actor->scaleX = toFIXED(1);
             }
             {
                 ACTOR *actor;
 
-                fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN + 4, ANIM_STAND);
-                fdActorGet(ACTOR_ROWING_FIRST_OARSMAN + 4)->facing = FACING_SOUTH_SOUTHWEST;
-                fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN + 5, ANIM_STAND);
-                fdActorGet(ACTOR_ROWING_FIRST_OARSMAN + 5)->facing = FACING_SOUTH_SOUTHEAST;
-                fdActorGet(ACTOR_ROWING_FIRST_OARSMAN + 5)->scaleX = toFIXED(1);
-                fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN + 6, ANIM_STAND);
-                fdActorGet(ACTOR_ROWING_FIRST_OARSMAN + 6)->facing = FACING_SOUTH_SOUTHWEST;
-                fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN + 7, ANIM_STAND);
-                fdActorGet(ACTOR_ROWING_FIRST_OARSMAN + 7)->facing = FACING_SOUTH_SOUTHEAST;
-                actor         = fdActorGet(ACTOR_ROWING_FIRST_OARSMAN + 7);
+                fdActorSetAnimation(ACTOR_OARSMAN(SEAT_THIRD_WEST), ANIM_STAND);
+                fdActorGet(ACTOR_OARSMAN(SEAT_THIRD_WEST))->facing = FACING_SOUTH_SOUTHWEST;
+                fdActorSetAnimation(ACTOR_OARSMAN(SEAT_THIRD_EAST), ANIM_STAND);
+                fdActorGet(ACTOR_OARSMAN(SEAT_THIRD_EAST))->facing = FACING_SOUTH_SOUTHEAST;
+                fdActorGet(ACTOR_OARSMAN(SEAT_THIRD_EAST))->scaleX = toFIXED(1);
+                fdActorSetAnimation(ACTOR_OARSMAN(SEAT_BACK_WEST), ANIM_STAND);
+                fdActorGet(ACTOR_OARSMAN(SEAT_BACK_WEST))->facing = FACING_SOUTH_SOUTHWEST;
+                fdActorSetAnimation(ACTOR_OARSMAN(SEAT_BACK_EAST), ANIM_STAND);
+                fdActorGet(ACTOR_OARSMAN(SEAT_BACK_EAST))->facing = FACING_SOUTH_SOUTHEAST;
+                actor         = fdActorGet(ACTOR_OARSMAN(SEAT_BACK_EAST));
                 actor->scaleX = toFIXED(1);
             }
-            fdActorSetPos(ACTOR_ROWING_FIRST_OAR, 410, 174);
-            fdActorSetPos(ACTOR_ROWING_FIRST_OAR + 1, 470, 174);
-            fdActorSetPos(ACTOR_ROWING_FIRST_OAR + 2, 410, 206);
-            fdActorSetPos(ACTOR_ROWING_FIRST_OAR + 3, 470, 206);
-            fdActorSetPos(ACTOR_ROWING_FIRST_OAR + 4, 410, 286);
-            fdActorSetPos(ACTOR_ROWING_FIRST_OAR + 5, 470, 286);
-            fdActorSetPos(ACTOR_ROWING_FIRST_OAR + 6, 410, 316);
-            fdActorSetPos(ACTOR_ROWING_FIRST_OAR + 7, 470, 316);
+            fdActorSetPos(ACTOR_OAR(SEAT_FRONT_WEST), 410, 174);
+            fdActorSetPos(ACTOR_OAR(SEAT_FRONT_EAST), 470, 174);
+            fdActorSetPos(ACTOR_OAR(SEAT_SECOND_WEST), 410, 206);
+            fdActorSetPos(ACTOR_OAR(SEAT_SECOND_EAST), 470, 206);
+            fdActorSetPos(ACTOR_OAR(SEAT_THIRD_WEST), 410, 286);
+            fdActorSetPos(ACTOR_OAR(SEAT_THIRD_EAST), 470, 286);
+            fdActorSetPos(ACTOR_OAR(SEAT_BACK_WEST), 410, 316);
+            fdActorSetPos(ACTOR_OAR(SEAT_BACK_EAST), 470, 316);
             sySynch(1);
             if (arg != 0)
             {
-                fdActorFaceDirection(ACTOR_ROWING_FIRST_OARSMAN + 3, FACING_NORTH_NORTHWEST, 0);
+                fdActorFaceDirection(ACTOR_OARSMAN(SEAT_SECOND_EAST), FACING_NORTH_NORTHWEST, 0);
             }
-            fdActorFaceDirection(ACTOR_ROWING_FIRST_OARSMAN + 4, FACING_NORTH_NORTHEAST, 0);
-            fdActorFaceDirection(ACTOR_ROWING_FIRST_OARSMAN + 5, FACING_NORTH_NORTHWEST, 0);
-            fdActorFaceDirection(ACTOR_ROWING_FIRST_OARSMAN + 6, FACING_NORTH_NORTHEAST, 0);
-            scShipRoomsTurn(ACTOR_ROWING_FIRST_OARSMAN + 7, FACING_NORTH_NORTHWEST);
+            fdActorFaceDirection(ACTOR_OARSMAN(SEAT_THIRD_WEST), FACING_NORTH_NORTHEAST, 0);
+            fdActorFaceDirection(ACTOR_OARSMAN(SEAT_THIRD_EAST), FACING_NORTH_NORTHWEST, 0);
+            fdActorFaceDirection(ACTOR_OARSMAN(SEAT_BACK_WEST), FACING_NORTH_NORTHEAST, 0);
+            scShipRoomsTurn(ACTOR_OARSMAN(SEAT_BACK_EAST), FACING_NORTH_NORTHWEST);
             break;
         case SHIP_RESTORE_ROWER_POSE:
         {
@@ -3921,7 +3942,7 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
         case SHIP_HIDE_OARS:
             for (slot = 0; slot < ROWING_DECK_SEATS; slot++)
             {
-                fdActorSetPos(slot + ACTOR_ROWING_FIRST_OAR, 0, 0);
+                fdActorSetPos(ACTOR_OAR(slot), 0, 0);
             }
             break;
         case SHIP_SETUP_PASSENGER_HOLD:
@@ -3935,14 +3956,15 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
         case SHIP_SETUP_MONSTER_ENCOUNTER:
             scShipRoomsPlaceActor(ACTOR_ROWING_CREWMAN, 416, 328, FACING_EAST);
             scShipRoomsPlaceActor(ACTOR_ROWING_DRUMMER, 448, 352, FACING_NORTH_NORTHEAST);
-            scShipRoomsPlaceActor(ACTOR_ROWING_FIRST_OARSMAN, 454, 248, FACING_SOUTH_SOUTHEAST);
+            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_FRONT_WEST), 454, 248, FACING_SOUTH_SOUTHEAST);
             scShipRoomsPlaceActor(arg, 408, 290, FACING_EAST);
             scShipRoomsPlaceActor(opt, 408, 342, FACING_EAST);
-            scShipRoomsPlaceActor(ACTOR_ROWING_FIRST_OARSMAN + 3, 420, 356, FACING_NORTH_NORTHEAST);
-            scShipRoomsPlaceActor(ACTOR_ROWING_FIRST_OARSMAN + 4, 408, 304, FACING_EAST);
-            scShipRoomsPlaceActor(ACTOR_ROWING_FIRST_OARSMAN + 5, 418, 378, FACING_NORTH_NORTHEAST);
-            scShipRoomsPlaceActor(ACTOR_ROWING_FIRST_OARSMAN + 6, 440, 262, FACING_SOUTH_SOUTHEAST);
-            scShipRoomsPlaceActor(ACTOR_ROWING_FIRST_OARSMAN + 7, 448, 378, FACING_NORTH_NORTHEAST);
+            scShipRoomsPlaceActor(
+                ACTOR_OARSMAN(SEAT_SECOND_EAST), 420, 356, FACING_NORTH_NORTHEAST);
+            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_THIRD_WEST), 408, 304, FACING_EAST);
+            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_THIRD_EAST), 418, 378, FACING_NORTH_NORTHEAST);
+            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_BACK_WEST), 440, 262, FACING_SOUTH_SOUTHEAST);
+            scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_BACK_EAST), 448, 378, FACING_NORTH_NORTHEAST);
             break;
         case SHIP_CLEAR_FLAG_RANGE:
             for (slot = arg; slot <= opt; slot++)
@@ -3967,7 +3989,7 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
         case SHIP_RESTORE_TREMBLING_OARSMAN:
             sySynch(1);
             scShipRoomsRunScriptCommand(SHIP_RELEASE_COMPANIONS, 0, 0);
-            fdActorSetScript(ACTOR_ROWING_FIRST_OARSMAN + 2, ShipRoomsTremble);
+            fdActorSetScript(ACTOR_OARSMAN(SEAT_SECOND_WEST), ShipRoomsTremble);
             break;
         case SHIP_RELEASE_COMPANIONS:
             fdActorReleaseById(ACTOR_GARET);
@@ -4004,8 +4026,8 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
     }
 }
 
-// The passenger chosen for a seat (0 to 3): their actor in the hold at sea if inHold, else on the
-// rowing deck; 0 if no one has been chosen.
+// The passenger chosen for one of the front four seats, which are filled in seat order: their actor
+// in the hold at sea if inHold, else on the rowing deck; 0 if no one has been chosen.
 static Sint32 scShipRoomsFindSeatRower(Uint32 seat, Sint32 inHold)
 {
     Sint32 flag = 0;
@@ -4018,10 +4040,10 @@ static Sint32 scShipRoomsFindSeatRower(Uint32 seat, Sint32 inHold)
     }
     switch (seat)
     {
-        case 0: flag = FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS; break;
-        case 1: flag = FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS; break;
-        case 2: flag = FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS; break;
-        case 3: flag = FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS; break;
+        case SEAT_FRONT_WEST : flag = FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS; break;
+        case SEAT_FRONT_EAST : flag = FLAG_TOLBI_SHIP_SECOND_SEAT_ROWERS; break;
+        case SEAT_SECOND_WEST: flag = FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS; break;
+        case SEAT_SECOND_EAST: flag = FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS; break;
     }
     for (i = 0; i < PASSENGER_COUNT; i++, flag++, id++)
     {
@@ -4072,18 +4094,18 @@ static void scShipRoomsStartSecondAttack(void)
     const Sint32 *rowerScript;
     const Sint32 *entryScript;
 
-    firstRower = scShipRoomsFindSeatRower(0, 0);
+    firstRower = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
     fdScriptStart();
     scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
     scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 2, 0);
     scShipRoomsSetOarCollision();
     scShipRoomsRunScriptCommand(
-        SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, ACTOR_ROWING_FIRST_OARSMAN + 2);
-    fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN, ANIM_OARSMAN_INJURED);
+        SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, ACTOR_OARSMAN(SEAT_SECOND_WEST));
+    fdActorSetAnimation(ACTOR_OARSMAN(SEAT_FRONT_WEST), ANIM_OARSMAN_INJURED);
     rowerScript = ShipRoomsTremble;
     fdActorSetScript(firstRower, rowerScript);
-    fdActorReleaseById(ACTOR_ROWING_FIRST_OARSMAN + 1);
-    fdActorSetScript(ACTOR_ROWING_FIRST_OARSMAN + 2, rowerScript);
+    fdActorReleaseById(ACTOR_OARSMAN(SEAT_FRONT_EAST));
+    fdActorSetScript(ACTOR_OARSMAN(SEAT_SECOND_WEST), rowerScript);
     entryScript = ShipRoomsMonsterFloat;
     fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER, entryScript);
     fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 1, entryScript);
@@ -4137,7 +4159,7 @@ static void scShipRoomsReportMonstersBelowdecks(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTH, 40);
-    fdMessageSetVoiceFromActor(ACTOR_ROWING_FIRST_OARSMAN);
+    fdMessageSetVoiceFromActor(ACTOR_OARSMAN(SEAT_FRONT_WEST));
     msg = MsgTolbiShipMonstersBelowdecks;
     // "Monsters belowdecks!"
     mnFieldMessageShowCentered(msg, CENTERED_MESSAGE_WINDOW, 10);
@@ -4173,8 +4195,8 @@ static void scShipRoomsFindOarsmanMissing(void)
     scShipRoomsPlaceActor(ACTOR_IVAN, 444, 330, FACING_EAST);
     scShipRoomsPlaceActor(ACTOR_MIA, 432, 310, FACING_EAST);
     scShipRoomsPlaceActor(ACTOR_ROWING_KAJA, 440, 134, FACING_WEST);
-    scShipRoomsPlaceActor(ACTOR_ROWING_FIRST_OARSMAN, 454, 248, FACING_SOUTH_SOUTHEAST);
-    fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN, ANIM_OARSMAN_INJURED);
+    scShipRoomsPlaceActor(ACTOR_OARSMAN(SEAT_FRONT_WEST), 454, 248, FACING_SOUTH_SOUTHEAST);
+    fdActorSetAnimation(ACTOR_OARSMAN(SEAT_FRONT_WEST), ANIM_OARSMAN_INJURED);
     scShipRoomsMoveCameraAndWait(
         440, CAMERA_KEEP, 308, SHIP_CAMERA_RECENTER_LAYERS | SHIP_CAMERA_JUMP);
     fdScriptStartScreenTransition();
@@ -4272,15 +4294,15 @@ static void scShipRoomsFindOarsmanMissing(void)
 // finds another oarsman hurt.
 static void scShipRoomsEndSecondAttack(void)
 {
-    Sint32 firstRower = scShipRoomsFindSeatRower(0, 0);
+    Sint32 firstRower = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
 
     fdScriptStart();
     scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
     scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 0, 0);
     scShipRoomsSeatChosenRowers(0);
     scShipRoomsRunScriptCommand(
-        SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, ACTOR_ROWING_FIRST_OARSMAN + 2);
-    fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN + 1, 0, 0);
+        SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, ACTOR_OARSMAN(SEAT_SECOND_WEST));
+    fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_EAST), 0, 0);
     scShipRoomsFindOarsmanMissing();
     gmFlagSet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF);
     fdScriptEnd();
@@ -4295,19 +4317,19 @@ static void scShipRoomsStartThirdAttack(void)
     const Sint32 *rowerScript;
     const Sint32 *entryScript;
 
-    firstRower  = scShipRoomsFindSeatRower(0, 0);
-    secondRower = scShipRoomsFindSeatRower(1, 0);
+    firstRower  = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
+    secondRower = scShipRoomsFindSeatRower(SEAT_FRONT_EAST, 0);
     fdScriptStart();
     scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
     scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 3, 0);
     scShipRoomsSetOarCollision();
     scShipRoomsRunScriptCommand(SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, secondRower);
-    fdActorSetAnimation(ACTOR_ROWING_FIRST_OARSMAN, ANIM_OARSMAN_INJURED);
+    fdActorSetAnimation(ACTOR_OARSMAN(SEAT_FRONT_WEST), ANIM_OARSMAN_INJURED);
     rowerScript = ShipRoomsTremble;
     fdActorSetScript(firstRower, rowerScript);
-    fdActorReleaseById(ACTOR_ROWING_FIRST_OARSMAN + 1);
+    fdActorReleaseById(ACTOR_OARSMAN(SEAT_FRONT_EAST));
     fdActorSetScript(secondRower, rowerScript);
-    fdActorReleaseById(ACTOR_ROWING_FIRST_OARSMAN + 2);
+    fdActorReleaseById(ACTOR_OARSMAN(SEAT_SECOND_WEST));
     entryScript = ShipRoomsMonsterFloat;
     fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER, entryScript);
     fdActorSetScript(ACTOR_ROWING_FIRST_MONSTER + 1, entryScript);
@@ -4320,16 +4342,16 @@ static void scShipRoomsStartThirdAttack(void)
 // Back on the rowing deck after the third battle, Kaja finds another oarsman hurt.
 static void scShipRoomsEndThirdAttack(void)
 {
-    Sint32 firstRower  = scShipRoomsFindSeatRower(0, 0);
-    Sint32 secondRower = scShipRoomsFindSeatRower(1, 0);
+    Sint32 firstRower  = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
+    Sint32 secondRower = scShipRoomsFindSeatRower(SEAT_FRONT_EAST, 0);
 
     fdScriptStart();
     scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
     scShipRoomsRunScriptCommand(SHIP_PLACE_COMPANIONS_AND_MONSTERS, 0, 0);
     scShipRoomsSeatChosenRowers(0);
     scShipRoomsRunScriptCommand(SHIP_SETUP_MONSTER_ENCOUNTER, firstRower, secondRower);
-    fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN + 1, 0, 0);
-    fdActorSetPos(ACTOR_ROWING_FIRST_OARSMAN + 2, 0, 0);
+    fdActorSetPos(ACTOR_OARSMAN(SEAT_FRONT_EAST), 0, 0);
+    fdActorSetPos(ACTOR_OARSMAN(SEAT_SECOND_WEST), 0, 0);
     scShipRoomsFindOarsmanMissing();
     gmFlagSet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF);
     fdScriptEnd();
@@ -4348,9 +4370,9 @@ static void scShipRoomsNoticeShipRocking(void)
     Sint32        firstRower;
     const Sint32 *action;
 
-    firstRower  = scShipRoomsFindSeatRower(0, 0);
-    secondRower = scShipRoomsFindSeatRower(1, 0);
-    thirdRower  = scShipRoomsFindSeatRower(2, 0);
+    firstRower  = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
+    secondRower = scShipRoomsFindSeatRower(SEAT_FRONT_EAST, 0);
+    thirdRower  = scShipRoomsFindSeatRower(SEAT_SECOND_WEST, 0);
     fdScriptStart();
     scShipRoomsRunScriptCommand(SHIP_SETUP_ROWING_PARTY, 0, 0);
     scShipRoomsRunScriptCommand(SHIP_HIDE_OARS, 0, 0);
@@ -4378,7 +4400,6 @@ static void scShipRoomsNoticeShipRocking(void)
     fdActorSetAttachedEffect(ACTOR_MIA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     scShipRoomsTurn(ACTOR_MIA, FACING_SOUTHWEST);
-    // The party notices the rocking, then turns to the crew for an explanation.
     fdScriptSetMessageId(MsgTolbiShipWonderWhatsWrongShipShouldnt);
     // "I wonder what's wrong... The ship shouldn't be rocking this..."
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 40);
@@ -4417,11 +4438,11 @@ static void scShipRoomsNoticeShipRocking(void)
     fdActorStartRepeatedMotion(firstRower, 1);
     fdActorStartRepeatedMotion(secondRower, 1);
     fdActorStartRepeatedMotion(thirdRower, 1);
-    fdActorRunRepeatedMotion(ACTOR_ROWING_FIRST_OARSMAN + 3, 1);
+    fdActorRunRepeatedMotion(ACTOR_OARSMAN(SEAT_SECOND_EAST), 1);
     fdActorSetAttachedEffect(firstRower, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(secondRower, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(thirdRower, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdActorSetAttachedEffect(ACTOR_ROWING_FIRST_OARSMAN + 3,
+    fdActorSetAttachedEffect(ACTOR_OARSMAN(SEAT_SECOND_EAST),
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     scShipRoomsRunScriptCommand(SHIP_RESTORE_ROWER_POSE, firstRower, 0);
@@ -4505,8 +4526,8 @@ static void scShipRoomsShowCaptainsQuartersBeforeIsland(void)
     scShipRoomsRunScriptCommand(SHIP_CLOSE_SCREEN, SHIP_ROOMS_TO_WORLD_MAP, 0);
 }
 
-// How the passenger at the first seat answers Kaja at the island (scShipRoomsReachIsland), each
-// with lines of their own.
+// How the passenger in the front west seat answers Kaja at the island (scShipRoomsReachIsland),
+// each with lines of their own.
 typedef enum ISLAND_REACTION
 {
     ISLAND_REACTION_OTHERS,
@@ -4532,10 +4553,10 @@ static void scShipRoomsReachIsland(void)
     const Sint32 *stepOut;
     const Sint32 *joinLeader;
 
-    firstRower  = scShipRoomsFindSeatRower(0, 0);
-    secondRower = scShipRoomsFindSeatRower(1, 0);
-    thirdRower  = scShipRoomsFindSeatRower(2, 0);
-    fourthRower = scShipRoomsFindSeatRower(3, 0);
+    firstRower  = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
+    secondRower = scShipRoomsFindSeatRower(SEAT_FRONT_EAST, 0);
+    thirdRower  = scShipRoomsFindSeatRower(SEAT_SECOND_WEST, 0);
+    fourthRower = scShipRoomsFindSeatRower(SEAT_SECOND_EAST, 0);
     fdScriptStart();
     scShipRoomsSetOarCollision();
     scShipRoomsRunScriptCommand(SHIP_SETUP_ROWING_PARTY, 0, 0);
@@ -4665,7 +4686,8 @@ static void scShipRoomsReachIsland(void)
 // Back from the island, Kaja has the rowers change sides: "Sorry, everyone, but we need to switch
 // the left and right teams! We've strayed off course because the left team's timing is off."
 //
-// The passengers chosen swap seats, and the ship sets off one last time for Tolbi.
+// Each passenger chosen swaps seats with the one across the walk, and the ship sets off one last
+// time for Tolbi.
 static void scShipRoomsSwitchLeftAndRightTeams(void)
 {
     Sint32 firstRower;
@@ -4673,10 +4695,10 @@ static void scShipRoomsSwitchLeftAndRightTeams(void)
     Sint32 thirdRower;
     Sint32 secondRower;
 
-    firstRower  = scShipRoomsFindSeatRower(0, 0);
-    secondRower = scShipRoomsFindSeatRower(1, 0);
-    thirdRower  = scShipRoomsFindSeatRower(2, 0);
-    fourthRower = scShipRoomsFindSeatRower(3, 0);
+    firstRower  = scShipRoomsFindSeatRower(SEAT_FRONT_WEST, 0);
+    secondRower = scShipRoomsFindSeatRower(SEAT_FRONT_EAST, 0);
+    thirdRower  = scShipRoomsFindSeatRower(SEAT_SECOND_WEST, 0);
+    fourthRower = scShipRoomsFindSeatRower(SEAT_SECOND_EAST, 0);
     fdScriptStart();
     scShipRoomsRunScriptCommand(SHIP_SETUP_ROWING_PARTY, 0, 0);
     scShipRoomsPlaceActor(ACTOR_ROWING_CREWMAN, 472, 144, FACING_SOUTH_SOUTHWEST);
@@ -5494,29 +5516,29 @@ CUE ShipRoomsRowingDeckCues[] = {
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsEveryoneRowsInTimeWithThis) },
     { CUE_TALK, ACTOR_ROWING_DRUMMER,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWowIHaveABlisterOn) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_FRONT_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsRowingIsAMansJob) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 1,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_FRONT_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWereTheOnesWhoMakeThe) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 2,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_SECOND_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsOnceWeCastOffYouJust) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 3,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_SECOND_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsYouCanOnlyDoHardWork) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 4,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_THIRD_WEST),
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsHmmmIWonderWhenWereGoing) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 4,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_THIRD_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIWonderIfItsOkayTo) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 5,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_THIRD_EAST),
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsICantWaitUntilWeGet) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 5,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_THIRD_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsStoppingAgainAndAgainLikeThis) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 6,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_BACK_WEST),
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsIHearTheresAnIsleIn) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 6,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_BACK_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsLetsSeeIslandsInTheKaragol) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 7,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_BACK_EAST),
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsFromTheSeaItLooksLike) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 7,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_BACK_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWhenWereRowingWeCanJust) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_CREWMAN,
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsEnoughIsEnoughLetsSetOff) },
@@ -5526,29 +5548,29 @@ CUE ShipRoomsRowingDeckCues[] = {
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsILoveItWhenTheOars) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_DRUMMER,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsItWasHardForMeAll) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_FRONT_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsEveryoneDownHereGetsSoCompetitive) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 1,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_FRONT_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsTheseBigMusclesAreASign) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 2,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_SECOND_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWellSeeToItThatThey) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 3,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_SECOND_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsYouveGotToSaveUpLots) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 4,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_THIRD_WEST),
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsIDontFeelLikeRowingAll) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 4,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_THIRD_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsISureHopeAnotherMonsterDoesnt) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 5,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_THIRD_EAST),
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsSpendYourMoneyWhileYoureYoung) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 5,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_THIRD_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsLooksLikeImGoingToHave) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 6,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_BACK_WEST),
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsItSeemsLikeThereWouldBe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 6,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_BACK_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsCouldThisBeThatIslandThats) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 7,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_BACK_EAST),
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsHaHahIfYouWantTo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 7,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_BACK_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsMaybeItsTimeForMeTo) },
     { CUE_TABLE_END },
 };
@@ -5569,19 +5591,19 @@ CUE ShipRoomsRowingDeckCuesMonstersBelowdecks[] = {
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsMonstersFromTheDeepAreAttacking) },
     { CUE_TALK, ACTOR_ROWING_DRUMMER,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsCurseThoseBeastsTheyGotOne) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 1,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_FRONT_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsFightingOffTheMonstersIsYour) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 2,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_SECOND_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsFoulBeastIMayBeTrembling) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 3,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_SECOND_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIfIWerentSoTiredId) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 4,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_THIRD_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsCursesIWantToSmackThat) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 5,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_THIRD_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWhoIsThatThingGoingTo) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 6,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_BACK_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIfYouDontDoABetter) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 7,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_BACK_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWeOarsmenMayBeStrongBut) },
     { CUE_TALK, ACTOR_ROWING_HEAD_GUIDE,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWereSurroundedByDangerOnAll) },
@@ -5605,19 +5627,19 @@ CUE ShipRoomsRowingDeckCuesMonstersBelowdecks[] = {
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWhyArentYouDoingAnythingTo) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_DRUMMER,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIfWeLoseAnyMoreOarsmen) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 1,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_FRONT_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIfTheSeaMonstersGetUs) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 2,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_SECOND_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsImScaredThoseSeaMonstersAre) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 3,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_SECOND_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsFightingSeaMonstersIsForWarriors) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 4,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_THIRD_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsTheSeaMonstersAreSoTough) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 5,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_THIRD_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIDontCareWhoElseThe) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 6,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_BACK_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsPleaseJustStayHereAndProtect) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 7,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_BACK_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWeDontEvenKnowIfAttacking) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_HEAD_GUIDE,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsSeaMonstersAreTerriblyFerocious) },
@@ -5647,15 +5669,15 @@ CUE ShipRoomsRowingDeckCuesKrakenOnDeck[] = {
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsImagineTheSizeOfThatBeast) },
     { CUE_TALK, ACTOR_ROWING_DRUMMER,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsHowCanTheseSeaMonstersKeep) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 3,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_SECOND_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsJudgingFromKajasReactionItMust) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 4,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_THIRD_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsKajaWouldntAskForHelpUnless) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 5,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_THIRD_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsTheWholeShipIsRockingThat) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 6,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_BACK_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWereOkayWithYouHereWe) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 7,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_BACK_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIfTheShipSinksWereFinished) },
     { CUE_TALK, ACTOR_ROWING_HEAD_GUIDE,
         CONDITION_ALWAYS, SCRIPT_REF(scShipRoomsTalkToHeadGuideAtOars) },
@@ -5678,15 +5700,15 @@ CUE ShipRoomsRowingDeckCuesKrakenOnDeck[] = {
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWhyIsHeDownHereShouldnt) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_DRUMMER,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWhatTheHowManyMonstersDoes) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 3,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_SECOND_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWhatKindOfMonsterIsRocking) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 4,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_THIRD_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWereRunningLowOnOarsmenAnd) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 5,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_THIRD_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsImTakingALittleBreakUntil) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 6,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_BACK_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsGoodThingWeHaveSomeStrong) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 7,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_BACK_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIWonderIfTheMonsterIs) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_HEAD_GUIDE,
         CONDITION_ALWAYS, SCRIPT_REF(scShipRoomsReadHeadGuideMindAtOars) },
@@ -5716,25 +5738,25 @@ CUE ShipRoomsRowingDeckCuesArrived[] = {
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIDontThinkAnyoneWillBe) },
     { CUE_TALK, ACTOR_ROWING_DRUMMER,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsYouFolksReallyFoughtWell) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 4,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_THIRD_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsALotOfOarsmenWereInjured) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 5,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_THIRD_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsAreWeSafeItsAllBecause) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 6,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_BACK_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIveBeenAnOarsmanAllMy) },
-    { CUE_TALK, ACTOR_ROWING_FIRST_OARSMAN + 7,
+    { CUE_TALK, ACTOR_OARSMAN(SEAT_BACK_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsYouGoOnAheadJustWhen) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_CREWMAN,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWeCantFindAnyoneToReplace) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_DRUMMER,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsImJustGladTheKrakenDidnt) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 4,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_THIRD_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsSureThePaysGoodButIt) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 5,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_THIRD_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIsaacAndHisPalsWereSo) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 6,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_BACK_WEST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIFeelBetterNowIWas) },
-    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_ROWING_FIRST_OARSMAN + 7,
+    { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OARSMAN(SEAT_BACK_EAST),
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsImInNoRushAnywayThis) },
     { CUE_TABLE_END },
 };

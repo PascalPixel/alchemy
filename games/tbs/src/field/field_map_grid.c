@@ -660,7 +660,7 @@ typedef struct MAP_GRID_TILE_POS
         i++;                                                                                       \
     } while (i < 3)
 
-// Copies the metatile tiles numbers of a rectangle of metatiles from (srcX, srcY) to (destX,
+// Copies what a rectangle of metatiles shows (each one's tiles id) from (srcX, srcY) to (destX,
 // destY), width by height metatiles, keeping each destination's attributes, and redraws the copied
 // metatiles that are on screen.
 void fdMapGridCopyMetatileTilesIndicesRect(
@@ -712,9 +712,9 @@ typedef struct MAP_EDIT_STEP
 
 STATIC_ASSERT(sizeof(MAP_EDIT_STEP) == 10);
 
-// Plays a map edit (MAP_EDIT_STEP entries, ended by a source of
-// MAPGRID_ANIMATION_STEPS_END): copies each entry's rectangle of metatile tiles numbers to (destX,
-// destY) and waits its delay in ticks.
+// Plays a map edit (MAP_EDIT_STEP entries, ended by a source of MAPGRID_ANIMATION_STEPS_END):
+// copies what each entry's rectangle of metatiles shows to (destX, destY) and waits its delay in
+// ticks.
 void fdMapGridPlayMapEdit(Uint16 *steps, Sint32 destX, Uint32 destY)
 {
     // Each entry is read in turn: its source, then its signed y, width, height and delay

@@ -2209,7 +2209,10 @@ static void scAltinPeakSpawnSpit(void)
         SPRITE_DUST_PUFF, AltinPeakSpitOrigin[0], AltinPeakSpitOrigin[1], AltinPeakSpitOrigin[2]);
     if (spit == NULL)
         return;
+    // The drop's first drift, in sixteenths of a pixel a tick; scAltinPeakDriftSpit slows it by
+    // two each tick.
     spit->timer                       = 30;
+    // DEAD: nothing reads a drop's userValue; the ROM keeps the store.
     spit->userValue                   = 1;
     ((FIELD_EFFECT *)spit)->countdown = 20;
     scAltinPeakInitSpit(spit);
@@ -2600,12 +2603,10 @@ static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
 
     sySoundPlay(SE_STOP_ACTION_SE);
     sySoundPlay(SE_CRUNCH);
-    x                    = actor->x.fixed & FIELD_METATILE_MASK;
-    centerZ              = toFIXED(8);
-    z                    = actor->z.fixed & FIELD_METATILE_MASK;
-    actor->acceleration  = toFIXED(2);
-    x                   += centerZ;
-    centerZ             += z;
+    x                   = (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
+    z                   = actor->z.fixed & FIELD_METATILE_MASK;
+    centerZ             = z + toFIXED(8);
+    actor->acceleration = toFIXED(2);
     scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, centerZ);
     fdActorWaitForMove(actor);
     actor->layer     = 0;
@@ -2638,7 +2639,7 @@ static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
 }
 
 // Unused: does nothing, and nothing calls it.
-UNUSED static void scAltinPeakReservedNoOperation(void)
+UNUSED static void scAltinPeakUnusedNoOperation(void)
 {
 }
 
@@ -2909,10 +2910,10 @@ Sint32 AltinPeakFaceLeaderScript[] = {
 };
 
 // The puddle that appears by the west ladder as the first drain lowers the water grows from a tenth
-// of its size to nearly full over 108 ticks.
+// of its size to nearly full, by a 120th a tick over 108 ticks.
 Sint32 AltinPeakPuddleGrowScript[] = {
-    SC_ADD(SW_SCALE_X, 546),
-    SC_ADD(SW_SCALE_Y, 546),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 120),
+    SC_ADD(SW_SCALE_Y, toFIXED(1) / 120),
     SC_WAIT(1),
     SC_LOOP(108, SC_TOP),
     SC_END,
@@ -3035,10 +3036,11 @@ Sint32 AltinPeakMiaScript[] = {
     SC_END,
 };
 
-// The Hydros statue and its shadow flatten into the floor over 60 ticks.
+// The Hydros statue and its shadow flatten into the floor: over 60 ticks they squash to a sixteenth
+// of their height and spread an eighth wider, then move to (0, 0, 0).
 Sint32 AltinPeakStatueSinkScript[] = {
-    SC_ADD(SW_SCALE_X, 128),
-    SC_ADD(SW_SCALE_Y, -1024),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 512),
+    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 64),
     SC_WAIT(1),
     SC_LOOP(60, SC_TOP),
     SC_POSITION(0, 0, 0),

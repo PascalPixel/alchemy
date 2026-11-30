@@ -4,12 +4,15 @@
 @ slot and calls it there, so the opening loop relocates the command table
 @ indexed by the dispatcher's computed ldr pc.
 @
-@ Why assembly:
-@ The dispatcher (.Ldispatch_bit_command) jumps unconditionally via
-@ `and ip, r3, #0x7 / ldr pc, [pc, ip, lsl #2]` into seven internal handlers
-@ that share live r0/r2/r3 bitstream state, update unsaved r5, and use r11/fp
-@ as the bitmask 0x7 rather than a frame pointer; the opening loop rewrites
-@ the jump table in place for the RAM copy's address.
+@ Why btBitDecoderDecodeImage is assembly:
+@ its dispatcher (.Ldispatch_bit_command) is a two-instruction fragment with
+@ no entry code and no return of its own: and ip, r3, #0x7 /
+@ ldr pc, [pc, ip, lsl #2] jumps unconditionally, with no bounds test, where
+@ the compiler's casesi always emits cmp, ldrls pc and a default branch; the
+@ table it indexes starts right after the nop. It enters seven internal
+@ handlers that share live r0/r2/r3 bitstream state, update unsaved r5, and
+@ use r11/fp as the bitmask 0x7 rather than a frame pointer; the opening loop
+@ rewrites the jump table in place for the RAM copy's address.
 .syntax unified
 .text
 	.arm

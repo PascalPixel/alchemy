@@ -16,21 +16,30 @@
 @ ending's scrolling images, writing 64 rows per band (0x1000 bytes per band).
 @ mnEndingImageShow (credits.c) copies it into a heap block and calls it there.
 @
-@ Why assembly:
-@ Why the inner products are assembly:
+@ Why mnVectorInnerProduct and EndingImageInnerProduct are assembly:
 @ smull ip, r0, r1, r0 and both smlal ip, r0, r2, r3 keep the 64-bit sum with
 @ its low half in ip (r12) and its high half in r0. mulsidi3 and *mulsidi3adddi
 @ write a DI register pair, RdHi = RdLo + 1, earlyclobbered and so apart from
 @ the inputs; a pair whose low half is r12 would put its high half in sp, and
-@ r0 is also an input of the smull. smulsi3_highpart leaves its low half a dead
-@ scratch, and orr r0, r0, ip, lsr #16 reads it.
-@ Why the picture decoders are assembly:
-@ Each Thumb entry's bx pc switches to the ARM code that follows, a mode switch
-@ inside a function. Its dispatcher jumps unconditionally via
-@ `and ip, r3, #0x7 / ldr pc, [pc, ip, lsl #2]` into seven internal handlers
-@ that share live r0/r2/r3 bitstream state, update unsaved r5, and use r11/fp
-@ as the bitmask 0x7 rather than a frame pointer; the opening loop rewrites the
-@ jump table in place for the RAM copy's address.
+@ r0 is also an input of the smull. So these multiplies did not come from the
+@ DI patterns. smulsi3_highpart leaves its low half a dead scratch, and
+@ orr r0, r0, ip, lsr #16 reads it.
+@ This proves a hand-written multiply, not by itself a hand-written file.
+@ Nothing else here is a tell: each is a frameless leaf, and
+@ ldm sp, {r2, r3}, which reloads the two stack arguments into argument
+@ registers already consumed, has no writeback and is within the compiler's
+@ load-multiple patterns.
+@ Why mnCreditsDecodeBackgroundCode and EndingImageDecodeCode are assembly:
+@ each Thumb entry's bx pc switches to the ARM code that follows, a mode switch
+@ inside a function; the halfword after bx pc is never run. Each dispatcher
+@ (.Lread_\@ in picture_decoder) is a two-instruction fragment with no entry
+@ code and no return of its own: and ip, r3, #0x7 / ldr pc, [pc, ip, lsl #2]
+@ jumps unconditionally, with no bounds test, where the compiler's casesi
+@ always emits cmp, ldrls pc and a default branch; the table it indexes starts
+@ right after the nop. It enters seven internal handlers that share live
+@ r0/r2/r3 bitstream state, update unsaved r5, and use r11/fp as the bitmask
+@ 0x7 rather than a frame pointer; the opening loop rewrites the jump table in
+@ place for the RAM copy's address.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

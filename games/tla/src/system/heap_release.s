@@ -1,9 +1,21 @@
-@ Why assembly: syHeapSlotRelease branches on lsrs flags without cmp/cmn
-@ (lsrs r3, r1, #22 / beq); alchemy-gcc's Thumb cbranchsi4 and
-@ negated_cbranchsi4 always emit a compare. syHeapRelease is hand-written to
-@ scratch r4 for the 0x03000000 base. The ARM tail after it holds a BIOS Halt
-@ loop (swi 0x30000) and a cartridge-removal check whose fallthrough exit on no
-@ GamePak interrupt enters Thumb syInit in ARM mode (unreachable as shipped).
+@ Why syHeapSlotRelease is assembly:
+@ it branches on lsrs flags without cmp/cmn (lsrs r3, r1, #22 / beq);
+@ alchemy-gcc's Thumb cbranchsi4 and negated_cbranchsi4 always emit a compare.
+@ Why syHeapRelease is assembly:
+@ like syHeapSlotRelease, it scratches callee-saved r4 for the 0x03000000 base
+@ without saving it.
+@ Why the ARM tail is assembly:
+@ it is The Broken Seal's heap_release.s tail, which every edition here keeps
+@ (The Broken Seal only DE and ES). Unused: nothing in the game reaches it. Its
+@ halt loop runs swi 0x30000, the BIOS Halt. Its cartridge-removal check, The
+@ Broken Seal's syStopOnGamePakRemoved, has an exit with no return or
+@ interworking branch: when (IE & IF & 0x2000) is zero, its final bne falls
+@ straight into Thumb syInit, the next object's first function, while the CPU
+@ is still in ARM mode. Neither a procedure return nor a tail call can have
+@ this linkage: agbcc's gcc_arm/config/arm/arm.c output_func_epilogue emits
+@ bx lr for this frameless interworking exit, and output_return_instruction
+@ does likewise for an early return. The proof is the missing exit, not
+@ ands/bne, which the ARM backend can emit; preserve the fallthrough as shipped.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4

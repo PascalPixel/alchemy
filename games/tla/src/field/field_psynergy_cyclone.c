@@ -669,7 +669,7 @@ void fdBlazeUpdateSpray(void)
         }
         if (state->hit != 0)
             break;
-        fdAdvanceWithGravity3D(&particle->x, 64, state->gravity);
+        fdAdvanceWithGravity3D(&particle->x, DAMPING_SCALE, state->gravity);
     }
 
     particle = state->puffMotion;

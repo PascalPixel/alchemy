@@ -35,6 +35,8 @@
 struct ACTOR;
 struct POS;
 
+// field_terrain.c's test of the ground the hovering leader cannot float over, which the script
+// commands call before it.
 Sint32       fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos);
 
 // The map converter copied to RAM (fdRenderConvertMapCode), which joins a decoded map's planes into
@@ -78,9 +80,9 @@ typedef struct PLAYER_SPR
     Uint8          palette  : 4;
     // No code names it.
     Uint8          unusedAfterPalette[7];
-    // retainCacheEntry and useOwnScale.
+    // SPR's retainCacheEntry and useOwnScale.
     Uint8          cacheFlags : 2;
-    // Rows SPRITE_FLAG_SUNK sinks or SPRITE_FLAG_SHADED * shades.
+    // The rows SPRITE_FLAG_SUNK sinks the sprite by, or SPRITE_FLAG_SHADED shades.
     Uint8          sunkRows   : 6;
     Uint16         rotation;
     // No code names it.
@@ -89,7 +91,8 @@ typedef struct PLAYER_SPR
     Uint8          flags;
     // No code names it.
     Uint8          unusedAfterFlags[17];
-    // entries[1]; above priority 3 hidden.
+    // The sprite's second animation (entries[1]), drawn only at a priority of 0 to 3: the world map
+    // draws the leader's only in forest.
     SPR_ANIMATION *secondLayer;
 } PLAYER_SPR;
 
@@ -140,8 +143,8 @@ typedef struct MAP_GRID_TILE_POS
 // One step of a map edit: the rectangle of metatiles to copy from and the wait after it.
 typedef struct MAP_EDIT_STEP
 {
-    // The source rectangle's x in metatiles, or MAP_EDIT_STEPS_END.
-    Uint16 src;
+    // The source rectangle's x in metatiles, or MAP_EDIT_STEPS_END after the last step.
+    Uint16 srcX;
     // The source rectangle's y, width and height in metatiles, and the ticks to wait after the
     // copy.
     Sint16 y, width, height, delay;
@@ -225,7 +228,7 @@ enum
     SPRITE_PICTURE_CACHE_COUNT   = 8,  // ACTOR_SYSTEM_STATE.pictureCaches
     SPRITE_ANIMATION_COUNT       = 4,  // SPR.entries
     RUNNING_LIST_SLOTS           = 14, // the actor slots fdActorListRunning reads
-    SPRITE_ANIMATION_NORMAL_STEP = 16  // 1/16 ticks taken off animation timer per tick (one tick)
+    SPRITE_ANIMATION_NORMAL_STEP = 16  // one tick a tick, in sixteenths of a tick
 };
 
 // What stopped the leader's step this tick (fdActorUpdatePlayerControl, fdActorMoveOnWorldMap,
@@ -255,7 +258,7 @@ typedef enum METATILE_TILES_PACKING
     METATILE_TILES_PACKING_RAW         = 0, // copied as it is
     // All the high bytes, then all the low bytes; each value is XORed with the one before.
     METATILE_TILES_PACKING_SPLIT_DELTA = 1,
-    // each value is XORed with the one before
+    // Each value is XORed with the one before.
     METATILE_TILES_PACKING_DELTA       = 2
 } METATILE_TILES_PACKING;
 
@@ -313,7 +316,7 @@ void fdWorldMapBuildScanlineTable(FIXED pitchSlope, Sint32 *pos, WORLD_MAP_SCANL
 typedef enum FOOTPRINT_ANIMATION
 {
     FOOTPRINT_ONE_FOOT  = 1, // one print, fading
-    FOOTPRINT_BOTH_FEET = 2  // Two prints side by side, fading: laid first after a stop
+    FOOTPRINT_BOTH_FEET = 2  // two prints side by side, fading: laid first after a stop
 } FOOTPRINT_ANIMATION;
 
 #endif

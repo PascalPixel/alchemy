@@ -310,7 +310,8 @@ Sint32 fdMapGridLoadMap(Sint32 index)
 }
 
 // Centres the camera on the point the map follows (origin: x, height, z), or on (0, 0) when there
-// is none, and scrolls the layers there.
+// is none, and scrolls the layers there. A followed point whose view would overlap one of the map's
+// camera boxes is first moved to the box's nearest edge, so the view starts outside it.
 void fdMapGridCenterOnFollowedPoint(void)
 {
     MAP_STATE *map         = RamHeapSlots->mapGrid;
@@ -332,10 +333,11 @@ void fdMapGridCenterOnFollowedPoint(void)
         {
             for (rect = rectList; rect[0] != -1; rect += 4)
             {
-                FIXED left   = toFIXED(rect[0]) - toFIXED(120);
-                FIXED top    = toFIXED(rect[1]) + height - toFIXED(64);
-                FIXED right  = toFIXED(rect[2]) + toFIXED(120);
-                FIXED bottom = toFIXED(rect[3]) + height + toFIXED(96);
+                // The box widened by the view about the followed point.
+                FIXED left   = toFIXED(rect[0]) - FIELD_VIEW_FOCUS_X;
+                FIXED top    = toFIXED(rect[1]) + height - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
+                FIXED right  = toFIXED(rect[2]) + (FIELD_VIEW_WIDTH - FIELD_VIEW_FOCUS_X);
+                FIXED bottom = toFIXED(rect[3]) + height + FIELD_VIEW_FOCUS_Y;
 
                 if (x >= left && z >= top && x <= right && z <= bottom)
                 {
@@ -548,6 +550,7 @@ void fdMapGridUpdateLayerScroll(void)
         baseY            += syMulFX(map->shakeY, shakeRoll);
         map->shakeY       = syMulFX(map->shakeY, map->shakeDecay);
     }
+    // The view scrolls up or down at most 16 pixels a tick.
     {
         Sint32 step = map->view[1] - baseY;
 
@@ -595,6 +598,7 @@ void fdMapGridUpdateLayerScroll(void)
         }
         layer->x                       = baseX;
         layer->y                       = baseY;
+        // Layer 0 is BG3, layer 2 BG1.
         BgScrollWork[3 - layerIndex].x = FIXEDtoINT(baseX);
         BgScrollWork[3 - layerIndex].y = FIXEDtoINT(baseY);
     }
@@ -790,23 +794,20 @@ void fdMapGridCopyMetatileTilesIndicesRect(
     }
 }
 
-// Plays a map edit (MAP_EDIT_STEP entries, ended by a source of
-// MAP_EDIT_STEPS_END): copies each entry's rectangle of metatile picture numbers to
-// (destX, destY) and waits its delay in ticks.
+// Plays a map edit, a list of MAP_EDIT_STEP ended by MAP_EDIT_STEPS_END: copies each step's
+// rectangle of metatile tiles numbers to (destX, destY) and waits its delay in ticks.
 void fdMapGridPlayMapEdit(const Uint16 *steps, Sint32 destX, Uint32 destY)
 {
-    // Each entry is read in turn: its source, then its signed y, width, height and delay
-    // (MAP_EDIT_STEP).
     while (*steps != MAP_EDIT_STEPS_END)
     {
-        Uint16 src    = *steps++;
+        Uint16 srcX   = *steps++;
         Sint32 srcY   = (Sint16)*steps++;
         Sint32 width  = (Sint16)*steps++;
         Sint32 height = (Sint16)*steps++;
         Sint32 delay  = (Sint16)*steps++;
 
         fdMapGridCopyMetatileTilesIndicesRect(
-            src, (Uint16)srcY, destX, destY, (Uint16)width, (Uint16)height);
+            srcX, (Uint16)srcY, destX, destY, (Uint16)width, (Uint16)height);
         sySynch((Uint16)delay);
     }
 }
@@ -889,9 +890,9 @@ void fdMapGridCopyDrawnPicturesRect(
                 Uint32 metatileTilesId;
                 Uint32 offset;
                 Uint32 row;
-                Uint32 n;
+                Uint32 mapMetatile;
                 Uint32 column;
-                Uint32 scaled;
+                Uint32 bytes;
                 Uint32 merged;
 
                 metatileTilesId  = metatile & MAPGRID_METATILE_TILES_ID_MASK;
@@ -901,42 +902,42 @@ void fdMapGridCopyDrawnPicturesRect(
                 merged          |= *dest & ~MAPGRID_DRAWN_PICTURE_MASK;
                 *dest            = merged;
                 dest++;
-                view    = views;
-                column  = x & (MAPGRID_SCREEN_METATILES - 1);
-                i       = 0;
-                row     = y & (MAPGRID_SCREEN_METATILES - 1);
-                n       = row << 5;
-                n      += column;
-                offset  = n * 4;
+                view         = views;
+                column       = x & (MAPGRID_SCREEN_METATILES - 1);
+                i            = 0;
+                row          = y & (MAPGRID_SCREEN_METATILES - 1);
+                mapMetatile  = row << 5;
+                mapMetatile += column;
+                offset       = mapMetatile * 4;
                 for (; i < 3; i += 1)
                 {
                     if (view->x <= x && view->x + MAPGRID_VISIBLE_WIDTH > x && view->y <= y
                         && view->y + MAPGRID_VISIBLE_HEIGHT > y)
                     {
-                        Uint32 screenAddr, pictureAddr;
-                        Uint8 *screenTile, *pictureRows;
+                        Uint32 screenAddr, metatileTilesAddr;
+                        Uint8 *screenTile, *metatileTilesRows;
 
                         screenAddr             = (Uint32)MAPGRID_SCREEN_MAPS;
                         screenTile             = (Uint8 *)screenAddr;
                         screenTile            += offset;
-                        scaled                 = metatileTilesId * 8;
-                        pictureAddr            = (Uint32)RamMapBlocks;
-                        pictureRows            = (Uint8 *)pictureAddr;
-                        pictureRows           += scaled;
-                        *(Uint32 *)screenTile  = *(Uint32 *)pictureRows;
+                        bytes                  = metatileTilesId * 8;
+                        metatileTilesAddr      = (Uint32)RamMapBlocks;
+                        metatileTilesRows      = (Uint8 *)metatileTilesAddr;
+                        metatileTilesRows     += bytes;
+                        *(Uint32 *)screenTile  = *(Uint32 *)metatileTilesRows;
 
-                        pictureAddr            = (Uint32)RamMapBlocks + 4;
-                        pictureRows            = (Uint8 *)pictureAddr;
-                        pictureRows           += scaled;
+                        metatileTilesAddr      = (Uint32)RamMapBlocks + 4;
+                        metatileTilesRows      = (Uint8 *)metatileTilesAddr;
+                        metatileTilesRows     += bytes;
                         screenAddr  = (Uint32)MAPGRID_SCREEN_MAPS + MAPGRID_SCREEN_ROW_BYTES;
                         screenTile  = (Uint8 *)screenAddr;
                         screenTile += offset;
-                        *(Uint32 *)screenTile = *(Uint32 *)pictureRows;
+                        *(Uint32 *)screenTile = *(Uint32 *)metatileTilesRows;
                         break;
                     }
-                    // scaled, reused for the step to the next layer's BG map.
-                    scaled  = MAPGRID_LAYER_SCREEN_BYTES;
-                    offset += scaled;
+                    // bytes, reused for the step to the next layer's BG map.
+                    bytes   = MAPGRID_LAYER_SCREEN_BYTES;
+                    offset += bytes;
                     view++;
                 }
             }
@@ -1129,9 +1130,10 @@ void fdMapLoadMetatilesAndShapes(void)
     syDecompressTaggedLZ(src, MapShapeGrid);
 }
 
-// Loads world map tile `tile` into quarter (x & 1, y & 1) of a layer's metatile picture buffer,
-// decompressing it from the area's graphics, and with update set also draws it into the layer's BG
-// map.
+// Loads world map tile `tile` into quarter (x & 1, y & 1) of a layer's metatiles in view,
+// decompressing it from the area's graphics, and with update set also draws it into the layer's
+// tile map. Returns 0, doing nothing, when the quarter already holds the tile and update is clear;
+// otherwise 1.
 Sint32
 fdWorldMapWriteLayerMetatileTile(Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, Sint32 update)
 {

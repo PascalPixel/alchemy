@@ -103,7 +103,7 @@ void          fdActorSystemSuspendProjectionAndShowSprites(void);
 void          fdActorSystemResumeProjectionAndHideLayers(void);
 void          fdActorSetSpriteScale(struct ACTOR *actor, Uint32 fixedScale);
 Sint32        fdMapGridIsWallAt(struct WORLD_POS *pos);
-void          fdActorRegisterSpriteMetadata(struct ACTOR *actor, Sint32 animationId);
+void          fdActorAddSpriteAnimation(struct ACTOR *actor, Sint32 animationId);
 void          fdWorldMapStartStillImage(void);
 void          fdWorldMapLoadAreaGraphics(void);
 void          fdActorSetSpriteColorMode(struct ACTOR *actor, Uint32 colorMode);

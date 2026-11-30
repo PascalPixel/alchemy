@@ -92,7 +92,7 @@
 	stub fdMapGridWaitForShakeToSettle
 	stub fdActorSystemSuspendProjectionAndShowSprites
 	stub fdActorSystemResumeProjectionAndHideLayers
-	stub fdActorRegisterSpriteMetadata
+	stub fdActorAddSpriteAnimation
 	stub fdWorldMapStartStillImage
 	stub fdWorldMapLoadAreaGraphics
 	stub fdActorSetSpriteColorMode

@@ -263,7 +263,7 @@ typedef enum SPR_ID
     SPRITE_OAR,
     // Isaac's tunic: placed beside his bed on the stormy night, and drawn as a second layer over
     // the child sprites of Isaac and Garet while FLAG_ISAAC_WEARS_TUNIC is set
-    // (fdActorRegisterSpriteMetadata).
+    // (fdActorAddSpriteAnimation).
     SPRITE_TUNIC,
     // A puddle of water, which Frost freezes into a pillar of ice.
     SPRITE_PUDDLE,

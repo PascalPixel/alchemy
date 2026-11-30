@@ -78,7 +78,7 @@ void   fdMapGridWaitForShakeToSettleStub(void);
 void   fdActorSystemSuspendProjectionAndShowSpritesStub(void);
 void   fdActorSystemResumeProjectionAndHideLayersStub(void);
 Sint32 fdMapGridIsWallAtStub(struct WORLD_POS *pos);
-void   fdActorRegisterSpriteMetadataStub(struct ACTOR *actor, Sint32 animationId);
+void   fdActorAddSpriteAnimationStub(struct ACTOR *actor, Sint32 animationId);
 void   fdWorldMapStartStillImageStub(void);
 void   fdWorldMapLoadAreaGraphicsStub(void);
 void   fdActorSetSpriteColorModeStub(struct ACTOR *actor, Uint32 colorMode);

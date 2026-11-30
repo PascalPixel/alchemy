@@ -705,7 +705,7 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorGet(ACTOR_DORA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
-    fdActorRegisterSpriteMetadata(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_TUNIC);
+    fdActorAddSpriteAnimation(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_TUNIC);
     gmFlagSet(FLAG_ISAAC_WEARS_TUNIC);
     sySoundPlay(SE_RECOVERY);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_WHITE);

@@ -415,7 +415,7 @@ void fdActorSetFirstSpriteAnimation(ACTOR *actor, Sint32 animationId)
 
 // Adds a layer playing animationId to a one-sprite actor's sprite. A negative animationId does
 // nothing.
-void fdActorRegisterSpriteMetadata(ACTOR *actor, Sint32 animationId)
+void fdActorAddSpriteAnimation(ACTOR *actor, Sint32 animationId)
 {
     if (actor != 0 && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
     {

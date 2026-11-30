@@ -71,7 +71,7 @@ StubsField:
 	export_stub fdActorSystemResumeProjectionAndHideLayers
 	unnamed_stub fdActorSetSpriteScale
 	export_stub fdMapGridIsWallAt
-	export_stub fdActorRegisterSpriteMetadata
+	export_stub fdActorAddSpriteAnimation
 	export_stub fdWorldMapStartStillImage
 	export_stub fdWorldMapLoadAreaGraphics
 	export_stub fdActorSetSpriteColorMode

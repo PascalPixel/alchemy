@@ -959,9 +959,10 @@ void mnItemMenuHideAllIcons(void)
 }
 
 #if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
-// Hides the item icons in every fifth slot, 0 to 30, after a trade.
-// XXX: why only every fifth slot; a trade recorded in a European edition, with both members' lists
-// full, would show which icons it leaves on screen.
+// Hides the item icons in every fifth slot, 0 to 30, after a trade. The swap list stays open with
+// five items a page, their icons in a column from y 34 (mnItemMenuDrawListPage), so these are the
+// icons of each page's top row, which the question window these editions grow to six tiles after
+// a trade (mnItemMenuFitMessageWindowToLongItemQuestion) now reaches down over.
 void mnItemMenuHideTradedIcons(void)
 {
     ITEM_MENU_STATE *menu = (ITEM_MENU_STATE *)RamHeapSlots->menuState;

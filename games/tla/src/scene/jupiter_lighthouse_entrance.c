@@ -169,7 +169,7 @@ Sint32 scInit(void)
     {
         if (MainRoutineStateWork.entrance
             == JUPITER_LIGHTHOUSE_ENTRANCE_FROM_JUPITER_LIGHTHOUSE_BASEMENT)
-            fdActorArriveInRing(MainRoutineStateWork.leaderActorId);
+            fdActorAppearInWhirlwind(MainRoutineStateWork.leaderActorId);
     }
     MainRoutineStateWork.restartScene    = SCENE_CONTIGO_SHOPS;
     MainRoutineStateWork.restartEntrance = CONTIGO_SHOPS_FROM_CONTIGO_NORTHEAST_A;

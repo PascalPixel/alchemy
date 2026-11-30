@@ -62,7 +62,7 @@ enum
 };
 
 // The entrances at (152, 840) and (696, 840), where Felix spins down in a whirlwind
-// (fdActorDepartInRing).
+// (fdActorDescendInWhirlwind).
 enum
 {
     ENTRANCE_WEST_RING = 12,
@@ -249,10 +249,10 @@ Sint32 scInit(void)
     fdHangingVinePlace(ACTOR_EAST_CHAIN, 1);
     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0
         && MainRoutineStateWork.entrance == ENTRANCE_WEST_RING)
-        fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+        fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0
         && MainRoutineStateWork.entrance == ENTRANCE_EAST_RING)
-        fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+        fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     return 0;
 }
 

@@ -768,7 +768,7 @@ Sint32      scInit(void)
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_MUD
         && MainRoutineStateWork.entrance > GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_HIDDEN_WALL)
-        fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+        fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_HIDDEN_WALL)
     {
         if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN))

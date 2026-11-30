@@ -276,11 +276,11 @@ Sint32 scInit(void)
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
                    == JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_ENTRANCE)
-            fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+            fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
                    == JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_GROUND_FLOOR)
-            fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+            fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     }
     if (MainRoutineStateWork.next == (Sint32)&SceneIdJupiterLighthouseBasementPsynergyStone)
     {

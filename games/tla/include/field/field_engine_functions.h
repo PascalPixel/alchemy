@@ -895,12 +895,12 @@ Sint32 fdActorTakeLeaderLayer(struct ACTOR *actor);
 // a Jupiter Lighthouse teleporter after Cyclone: as the screen transition starts it circles inside
 // it for DESCEND_TICKS, from DESCEND_HEIGHT up and DESCEND_RADIUS out down to where it stands, then
 // the whirlwind vanishes with a whoosh and the camera follows the actor again.
-void fdActorDepartInRing(Sint32 actorId);
+void fdActorDescendInWhirlwind(Sint32 actorId);
 // The actor appears in a whirlwind, as Felix does on the Jupiter Lighthouse teleporter he arrives
 // at: once the screen transition is done, a whirlwind (SPRITE_WHIRLWIND) widens on the unseen,
 // spinning actor for WHIRLWIND_RESIZE_TICKS, then vanishes with a whoosh as the actor grows back
 // from half its size and shows again.
-void fdActorArriveInRing(Sint32 actorId);
+void fdActorAppearInWhirlwind(Sint32 actorId);
 // Drops an actor from Scoop's hand (if there is one) to fall to the ground, waits 50 ticks, then
 // asks for its talk, which opens it without its "checked the ..." message (FIELD_TALK_SILENT).
 void fdScoopDropFromHand(Sint32 id);

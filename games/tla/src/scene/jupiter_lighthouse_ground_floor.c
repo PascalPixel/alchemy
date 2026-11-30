@@ -189,7 +189,7 @@ Sint32 scInit(void)
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.entrance
                == JUPITER_LIGHTHOUSE_GROUND_FLOOR_FROM_JUPITER_LIGHTHOUSE_BASEMENT)
-        fdActorArriveInRing(MainRoutineStateWork.leaderActorId);
+        fdActorAppearInWhirlwind(MainRoutineStateWork.leaderActorId);
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_GATES_PILLAR_PLACED))
     {
         fdActorSetPos(ACTOR_GATES_PILLAR, 280, 536);

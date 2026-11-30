@@ -376,7 +376,7 @@ Sint32 scInit(void)
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.entrance
                == JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST)
-        fdActorArriveInRing(MainRoutineStateWork.leaderActorId);
+        fdActorAppearInWhirlwind(MainRoutineStateWork.leaderActorId);
     return 0;
 }
 

@@ -630,9 +630,9 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_WICKED_MACE, 200, 200);
     fdActorSetItemIcon(fdActorGet(ACTOR_WICKED_MACE), ITEM_WICKED_MACE);
     if (MainRoutineStateWork.entrance == ENTRANCE_DEPART_IN_RING)
-        fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+        fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     if (MainRoutineStateWork.entrance == ENTRANCE_ARRIVE_IN_RING)
-        fdActorArriveInRing(MainRoutineStateWork.leaderActorId);
+        fdActorAppearInWhirlwind(MainRoutineStateWork.leaderActorId);
     return 0;
 }
 

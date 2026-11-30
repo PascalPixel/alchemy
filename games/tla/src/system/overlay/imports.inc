@@ -457,8 +457,8 @@
 	stub scStaffCreditRunCredits, mnCreditsRunStub
 	stub mnDjinnMenuRun
 	stub fdActorTakeLeaderLayer
-	stub fdActorDepartInRing
-	stub fdActorArriveInRing
+	stub fdActorDescendInWhirlwind
+	stub fdActorAppearInWhirlwind
 	stub fdTightropeRelease
 	stub fdMapGridSetMetatileAttributeBitsAt
 	stub fdMapGridClearAttributeBBitsAt

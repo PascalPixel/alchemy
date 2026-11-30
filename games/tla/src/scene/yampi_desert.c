@@ -1792,7 +1792,7 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
 // The buried King Scorpion's round in the Psynergy Stone's room, a loop of steps, two to each
 // point: an even step sends it toward the point, the odd one after waits for it there. Once Pound
 // has sunk stake 3, it stops at the stake's south side and raises RAISED_STIR_SCORPION.
-void scYampiDesertScorpionRoamsPsynergyStone(ACTOR *actor)
+void scYampiDesertScorpionRoamsPsynergyStoneRoom(ACTOR *actor)
 {
     Uint8 *state = &actor->sceneCount;
 
@@ -1851,7 +1851,7 @@ void scYampiDesertSetUpPsynergyStoneScorpion(void)
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         scorpion->sceneCount = 0;
-        scorpion->update     = scYampiDesertScorpionRoamsPsynergyStone;
+        scorpion->update     = scYampiDesertScorpionRoamsPsynergyStoneRoom;
     }
     scYampiDesertClearRaisedCue();
     sySetEvent(scYampiDesertRippleFollowsScorpion, EVENT_PASS_TICK);
@@ -1860,7 +1860,7 @@ void scYampiDesertSetUpPsynergyStoneScorpion(void)
 // The buried King Scorpion's round in the King Scorpion's room, about stake 0: once Pound has sunk
 // the stake, it stops at its east side and raises RAISED_STIR_SCORPION_AGAIN, or, past that point,
 // keeps from step 32 to a small loop south of it.
-void scYampiDesertScorpionRoamsKingScorpion(ACTOR *actor)
+void scYampiDesertScorpionRoamsKingScorpionRoom(ACTOR *actor)
 {
     Uint8 *state = &actor->sceneCount;
 
@@ -1920,7 +1920,7 @@ void scYampiDesertScorpionRoamsKingScorpion(ACTOR *actor)
 
 // scYampiDesertSetUpPsynergyStoneScorpion's counterpart in the King Scorpion's room, which also
 // places the scorpion at the start of its round.
-void scYampiDesertSetUpKingScorpionScorpion(void)
+void scYampiDesertSetUpKingScorpionRoomScorpion(void)
 {
     ACTOR  *scorpion = fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION);
     ACTOR  *actor;
@@ -1947,7 +1947,7 @@ void scYampiDesertSetUpKingScorpionScorpion(void)
         scYampiDesertSetPosAndFacing(
             ACTOR_KING_SCORPION_ROOM_KING_SCORPION, toFIXED(232), toFIXED(664), 0);
         scorpion->sceneCount = 0;
-        scorpion->update     = scYampiDesertScorpionRoamsKingScorpion;
+        scorpion->update     = scYampiDesertScorpionRoamsKingScorpionRoom;
     }
     scYampiDesertClearRaisedCue();
     sySetEvent(scYampiDesertRippleFollowsScorpion, EVENT_PASS_TICK);
@@ -2420,7 +2420,7 @@ void scYampiDesertSetUpKingScorpion(void)
     {
         if (syGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_STIRRED)
             && !syGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_STIRRED_AGAIN))
-            scYampiDesertSetUpKingScorpionScorpion();
+            scYampiDesertSetUpKingScorpionRoomScorpion();
     }
     else
     {

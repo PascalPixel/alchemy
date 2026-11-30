@@ -6,18 +6,19 @@
 @ the address already in r2), unnamed. ChnVolSetAsm reads the channel in r4 and the track in r5
 @ without an argument move or save. ld_r3_tp_adr_i_unchecked takes the track in r1 and returns
 @ the decoded byte in r3, updating r2 and r3.
-@ RealClearChain is C (real_clear_chain.c): the link places it after SoundMainBTM, and the
-@ functions after it follow from section .text.ply_fine.
+@ RealClearChain and ply_pend are C (real_clear_chain.c, ply_pend.c): the link places them
+@ after SoundMainBTM and after ply_patt, and the functions after each follow from the sections
+@ .text.ply_fine and .text.ply_rept.
 @ Why SoundMainBTM is assembly:
-@ Line 70, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
+@ Line 69, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
 @ Why ply_fine is assembly:
-@ Line 91, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 90, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why MPlayJumpTableCopy is assembly:
-@ Line 122, bx ip: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Line 121, bx ip: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 @ Why ldrb_r3_r2 is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it falls into chk_adr_r2.
 @ Why chk_adr_r2 is assembly:
-@ Line 132, push {r0}: alchemy-gcc and old_agbcc push r0 only with r1-r3, to spill a variadic
+@ Line 131, push {r0}: alchemy-gcc and old_agbcc push r0 only with r1-r3, to spill a variadic
 @ function's arguments.
 @ Why ld_r3_tp_adr_i is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it falls into
@@ -29,32 +30,30 @@
 @ Why ply_patt is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it jumps to ply_goto and
 @ ply_fine.
-@ Why ply_pend is assembly:
-@ Not shown to be assembly; C still to be written.
 @ Why ply_rept is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it enters ply_goto midway.
 @ Why ply_prio to ply_port are assembly:
-@ Each returns with bx ip (lines 251, 265, 277, 302, 315, 329, 342, 354, 363,
-@ 380, 393 and 406): alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Each returns with bx ip (lines 237, 251, 263, 288, 301, 315, 328, 340, 349,
+@ 366, 379 and 392): alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 @ Why m4aSoundVSync is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it shares a pool word with
 @ MPlayMain.
 @ Why MPlayMain is assembly:
-@ Line 506, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 492, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why call_r3 is assembly:
 @ Not shown to be assembly; C still to be written.
 @ Why TrackStop is assembly:
-@ Line 801, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 787, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ChnVolSetAsm is assembly:
 @ Not shown to be assembly; C still to be written.
 @ Why ply_note is assembly:
-@ Line 910, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 896, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ply_endtie is assembly:
-@ Line 1167, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 1153, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why clear_modM and ld_r3_tp_adr_i_unchecked are assembly:
 @ Not shown to be assembly; C still to be written.
 @ Why ply_lfos and ply_mod are assembly:
-@ Each returns with bx ip (lines 1225 and 1238): alchemy-gcc and old_agbcc bx only to lr or
+@ Each returns with bx ip (lines 1211 and 1224): alchemy-gcc and old_agbcc bx only to lr or
 @ r0-r3.
 	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
@@ -198,21 +197,8 @@ ply_patt:
 	b.n	ply_fine
 	.2byte 0
 
-.global ply_pend
-	.thumb_func
-ply_pend:
-	ldrb	r2, [r1, #2]
-	cmp	r2, #0
-	beq.n	.Lpattern_return
-	subs	r2, #1
-	strb	r2, [r1, #2]
-	lsls	r2, r2, #2
-	adds	r3, r1, r2
-	ldr	r2, [r3, #68]
-	str	r2, [r1, #64]
-.Lpattern_return:
-	bx	lr
-
+	.section .text.ply_rept,"ax",%progbits
+	.thumb
 	.global ply_rept
 	.thumb_func
 ply_rept:

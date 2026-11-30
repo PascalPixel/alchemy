@@ -40,6 +40,13 @@
 
 // Statements that emit nothing
 
+// The statement that ends a sound driver command whose registers are pinned, ply_pend's or
+// clear_modM's: it emits nothing, but reads `first` and `second`, so the player and the track stay
+// in their registers to the end.
+#define ASM_READ_PAIR(first, second)                                                               \
+    /* FAKEMATCH(barrier): an empty asm that reads first and second. */                            \
+    __asm__("" : : "r"(first), "r"(second))
+
 // The statement in the one-pixel Additive blitter fragments after the canvas pixel's load: it emits
 // nothing, but gives `value` back as if it were new, so the canvas pointer steps at that load and
 // not at the store after it.

@@ -1906,7 +1906,7 @@ void          scWorldMapShowIdejimaDrifting(void)
     BG_PLTT_COLOR(0, 0)             = RGB_WHITE;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    scFieldScriptSetExitRequest(WORLD_MAP_TO_IDEJIMA_NORTH_B);
+    scFieldScriptSetExitRequest(WORLD_MAP_TO_IDEJIMA_AFTER_DRIFT);
 }
 
 // Idejima drifts north; a tidal wave rises behind it and carries it away.
@@ -2154,7 +2154,7 @@ void scWorldMapSailToShipDeck(void)
     fdActorMoveToAndWait(ACTOR_SHIP, 10720, 9075);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    scFieldScriptSetExitRequest(WORLD_MAP_TO_LEMURIAN_SHIP_TILLER_A);
+    scFieldScriptSetExitRequest(WORLD_MAP_TO_LEMURIAN_SHIP_TILLER_TALK);
 }
 
 // The ship's first flight once it has wings (FLAG_SHIP_TOOK_OFF).
@@ -3317,7 +3317,7 @@ LATE_DATA SCENE_ENTRANCE SceneEntrances[] = {
      0},
     {WORLD_MAP_FIRST_VOYAGE, CONDITION_ALWAYS, 7256, 0, 8325, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {WORLD_MAP_SAIL_TO_DECK, CONDITION_ALWAYS, 10640, 0, 9075, FACING_EAST, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_FROM_LEMURIAN_SHIP_TILLER_B,
+    {WORLD_MAP_AFTER_TILLER_TALK,
      CONDITION_ALWAYS, 10720,
      0, 9075,
      FACING_EAST, 0,
@@ -3446,10 +3446,9 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXITS(WorldMap),
     SCENE_EXIT(WORLD_MAP_TO_IDEJIMA_DRIFTING, WorldMap, WORLD_MAP_IDEJIMA_DRIFTING),
     SCENE_EXIT(WORLD_MAP_TO_IDEJIMA_NORTHEAST, Idejima, IDEJIMA_FROM_WORLD_MAP_SOUTH),
-    SCENE_EXIT(WORLD_MAP_TO_LEMURIAN_SHIP_TILLER_A,
-               LemurianShipTiller,
-               LEMURIAN_SHIP_TILLER_FROM_WORLD_MAP_C),
-    SCENE_EXIT(WORLD_MAP_TO_IDEJIMA_NORTH_B, Idejima, IDEJIMA_AFTER_DRIFT),
+    SCENE_EXIT(
+        WORLD_MAP_TO_LEMURIAN_SHIP_TILLER_TALK, LemurianShipTiller, LEMURIAN_SHIP_TILLER_TALK),
+    SCENE_EXIT(WORLD_MAP_TO_IDEJIMA_AFTER_DRIFT, Idejima, IDEJIMA_AFTER_DRIFT),
     SCENE_EXIT(WORLD_MAP_TO_AQUA_ROCK_ENTRANCE_NORTH,
                AquaRockEntrance,
                AQUA_ROCK_ENTRANCE_FROM_WORLD_MAP_NORTH),

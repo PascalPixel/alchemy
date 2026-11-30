@@ -574,9 +574,11 @@ Sint32 scInit(void)
         if (MainRoutineStateWork.entrance == GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_STREAM_EAST
             || MainRoutineStateWork.entrance == GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_EAST)
         {
-            // On layer 2, and a 65,536th of a pixel below the ground of its socket, too little to
-            // see. XXX: what the drop changes, if anything; this arrival watched without the
-            // decrement would settle it.
+            // On layer 2, and a 65,536th of a pixel below the ground of its socket, where it stays.
+            // Nothing visible comes of the drop: the room photographed whole on this arrival shows
+            // the pillar as the west arrival does, where it keeps its height of 0 on layer 0.
+            // XXX (no evidence): whether the drop changes how Isaac crosses its top; only a build
+            // without it would show that, and the source is not changed to stage a recording.
             fdActorGet(ACTOR_EAST_PILLAR)->layer = 2;
             fdActorGet(ACTOR_EAST_PILLAR)->y.fixed--;
             fdActorGet(ACTOR_EAST_PILLAR)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;

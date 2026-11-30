@@ -335,8 +335,13 @@ typedef enum SINKING_PILLAR_ANIMATION
 
 // The lift in the room of six jellies, its 3 by 3 metatiles at (50, 64) drawn lowered from spare
 // metatiles at (68, 68) or raised from (72, 68).
-#define scLemurianShipDrawLiftLowered() fdMapGridCopyMetatilesTo(68, 68, 50, 64, 3, 3)
-#define scLemurianShipDrawLiftRaised()  fdMapGridCopyMetatilesTo(72, 68, 50, 64, 3, 3)
+#define scLemurianShipDrawLiftLowered()   fdMapGridCopyMetatilesTo(68, 68, 50, 64, 3, 3)
+#define scLemurianShipDrawLiftRaised()    fdMapGridCopyMetatilesTo(72, 68, 50, 64, 3, 3)
+
+// The arched doorway at the top of the room of two pillars, its 3 by 2 metatiles at (31, 64) drawn
+// open from spare metatiles at (4, 124) or closed from (7, 124).
+#define scLemurianShipDrawDoorwayOpen()   fdMapGridCopyMetatilesTo(4, 124, 31, 64, 3, 2)
+#define scLemurianShipDrawDoorwayClosed() fdMapGridCopyMetatilesTo(7, 124, 31, 64, 3, 2)
 
 void               scLemurianShipLeapIntoHydra(Sint32 id);
 void               scLemurianShipCheckPillarsOnDropTiles(void);
@@ -1015,7 +1020,7 @@ void scLemurianShipCheckPillarsOnDropTiles(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdScriptPlaySound(SE_THUMP);
-        fdMapGridCopyMetatilesTo(4, 124, 31, 64, 3, 2);
+        scLemurianShipDrawDoorwayOpen();
         fdScriptWait(20);
         fdScriptSetFlag(FLAG_PILLAR_WAY_OPEN);
         fdScriptEnd();
@@ -1097,7 +1102,7 @@ void scLemurianShipShowLeftPillarPuddle(void)
         fdMapGridCopyMetatileTilesIndicesRect(4, 123, column, 69, 1, 1);                           \
         fdMapGridCopyMetatileAttributes(36, 0, 1, 1, column, 9);                                   \
         sySoundPlay(SE_THUMP);                                                                     \
-        fdMapGridCopyMetatilesTo(7, 124, 31, 64, 3, 2);                                            \
+        scLemurianShipDrawDoorwayClosed();                                                         \
         syGameFlagClear(FLAG_PILLAR_WAY_OPEN);                                                     \
         fdScriptWait(20);                                                                          \
         fdScriptEnd();                                                                             \
@@ -2041,7 +2046,7 @@ void scLemurianShipSetUpPillarRoom(void)
     fdActorPlaceBlocks(LemurianShipPillars);
     if (fdScriptGetFlag(FLAG_PILLAR_WAY_OPEN))
     {
-        fdMapGridCopyMetatilesTo(4, 124, 31, 64, 3, 2);
+        scLemurianShipDrawDoorwayOpen();
         fdScriptSetFlag(FLAG_RIGHT_PILLAR_SUNK);
         fdScriptSetFlag(FLAG_LEFT_PILLAR_SUNK);
     }

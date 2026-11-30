@@ -30,13 +30,11 @@ void scWorldMapLoadTidalWave(Sint32 unused);
 
 #include "scene/ship_flight.h"
 
-struct ACTOR;
-
 // A FIELD_SPR read as its sprite attribute 1, whose top two bits are the sprite size where
 // FIELD_SPR names them its flips.
 typedef struct WORLD_MAP_OAM
 {
-    // FIELD_SPR's unused bytes and attribute 0, not read here
+    // FIELD_SPR's unused bytes and attribute 0, not read here.
     Uint8  filler[6];
     Uint16 x           : 9;
     Uint16 affineIndex : 5;
@@ -129,27 +127,17 @@ enum
 };
 
 void scGaugeUpdate(void);
-
 void scWorldMapSelectExitByZ(Sint32 slot, Sint32 exitBefore, Sint32 exitAfter);
-
 void scActorSetFlightMode(ACTOR *actor, Sint32 mode);
-
 void scGaugeInit(void);
 void scWorldMapEndFlight(void);
 void scGaugeEnd(void);
-
 void scWorldMapFightBanditAndThieves(Sint32 entrance);
-
 void scWorldMapDeliverLohoCannon(void);
-
 void scWorldMapMeetEcho(void);
-
 void scWorldMapShowIdejimaDrifting(void);
-
 void scWorldMapDriftNorthOfContinent(void);
-
 void scWorldMapShowAirsRockFromAlhafra(void);
-
 void scWorldMapTakeTheTiller(void);
 void scWorldMapSailToShipDeck(void);
 void scWorldMapCarryPartyToAquaRock(void);
@@ -163,28 +151,17 @@ typedef enum LIGHTHOUSE_VIEW
 } LIGHTHOUSE_VIEW;
 
 void                       scWorldMapPlayLighthouseTransition(Sint32 mode);
-
 void                       scWorldMapMeetSour(void);
-
 void                       scWorldMapMeetChill(void);
-
 void                       scWorldMapMeetWheeze(void);
-
 void                       scWorldMapMeetPetra(void);
-
 void                       scWorldMapMeetCore(void);
-
 void                       scWorldMapSetUpFlyingShip(void);
-
 void                       scWorldMapSetUpShip(void);
 void                       scWorldMapMoorAtAttekaInlet(void);
-
 void                       scWorldMapRefuseToRunAway(void);
-
 void                       scWorldMapGazeIntoPond(void);
-
 void                       scWorldMapPickUpGoldenBoots(void);
-
 void                       scWorldMapTakeOff(void);
 
 extern Sint32              WorldMapTileSpriteScript[];
@@ -443,6 +420,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         case WORLD_MAP_FIRST_VOYAGE:
             if (!fdScriptGetFlag(FLAG_SHIP_CAN_SAIL))
                 return WorldMapFirstVoyagePlacements;
+            // Once the ship can sail, on to the drifting island's placements, as empty as the
+            // first voyage's.
         case WORLD_MAP_IDEJIMA_DRIFTING: return WorldMapDriftingIdejimaPlacements;
         default                        : return WorldMapActorPlacements;
     }
@@ -699,6 +678,7 @@ void scWorldMapRefuseToRunAway(void)
     if (fdScriptGetFlag(FLAG_JUPITER_BEACON_LIT) && !fdScriptGetFlag(FLAG_REUNION_AT_CONTIGO))
     {
         actor   = fdActorGet(MainRoutineStateWork.leaderActorId);
+        // The 16-pixel metatile the leader stands on.
         x       = actor->x.fixed;
         z       = actor->z.fixed;
         x     >>= 20;
@@ -856,16 +836,16 @@ void scWorldMapShowGoldenBoots(void)
 {
     ACTOR     *actor;
     FIELD_SPR *sprite;
-    Sint32     a, id;
+    Sint32     facing, id;
 
     scFieldActorShowItemIconById(ACTOR_GOLDEN_BOOTS, ITEM_GOLDEN_BOOTS);
     actor                    = fdActorGet(ACTOR_GOLDEN_BOOTS);
     sprite                   = actor->sprite;
     sprite->retainCacheEntry = 1;
     fdActorSetSpriteFlags(fdActorGet(ACTOR_GOLDEN_BOOTS), 0);
-    a  = FACING_SOUTH;
-    id = ACTOR_GOLDEN_BOOTS;
-    fdActorSetPosAndFacing(id, toFIXED(10168), toFIXED(9648), a);
+    facing = FACING_SOUTH;
+    id     = ACTOR_GOLDEN_BOOTS;
+    fdActorSetPosAndFacing(id, toFIXED(10168), toFIXED(9648), facing);
     fdScriptSetFlag(FLAG_GOLDEN_BOOTS_ON_MAP);
 }
 
@@ -980,6 +960,7 @@ Sint32        scInit(void)
             fdScriptShowMessage(ACTOR_PIERS, 0);
             fdScriptFinishScreenTransition();
             fdScriptWaitTransitionTicks();
+            // Back to the aerie, the beacon lit (that scene's ENTRANCE_BEACON_LIT).
             fdScriptSetDestination(SCENE_JUPITER_LIGHTHOUSE_AERIE_BEACON, 9);
             break;
         case WORLD_MAP_DEBUG_FLIGHT:
@@ -1290,11 +1271,13 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
             fdActorShowEmote(ACTOR_BANDIT, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
             // "Because we could be really useful to you if you are. We know all..."
             scFieldScriptShowMessageThenWait(ACTOR_BANDIT, 0, 5);
+            // Past the No answer's line.
             (FieldStateWork->msg)++;
         }
         else
         {
             fdActorShowEmote(ACTOR_BANDIT, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+            // Past the Yes answer's line.
             (FieldStateWork->msg)++;
             // "And even if you're not, we could be really useful to you......"
             scFieldScriptShowMessageThenWait(ACTOR_BANDIT, 0, 5);
@@ -1719,7 +1702,7 @@ void          scWorldMapSpawnCollapseDust(void)
     if (dust != NULL)
     {
         sprite           = dust->sprite;
-        scale            = syRandomBelow(32768) + toFIXED(6) / 5;
+        scale            = syRandomBelow(toFIXED(1) / 2) + toFIXED(6) / 5;
         sprite->flags    = 0;
         sprite->priority = 2;
         motionFlags      = &dust->motionFlags;
@@ -1739,6 +1722,15 @@ void scWorldMapShiftActor(Sint32 id, Sint32 dx, Sint32 dz)
     if (actor != NULL)
         fdActorSetPos(id, actor->x.part[0].integer + dx, actor->z.part[0].integer + dz);
 }
+
+// Kraden's and Alex's own animations as the earthquake strikes (kraden.tsv, alex.tsv).
+enum
+{
+    // Kraden lying flat on the ground.
+    ANIM_KRADEN_THROWN_FLAT = 5,
+    // Alex's head bowed for a second.
+    ANIM_ALEX_BOW           = 7
+};
 
 // Breaks a piece of Idejima's tiles away and moves the party on it with the piece.
 void scWorldMapSplitIdejima(Sint32 x, Sint32 z, Sint32 dx, Sint32 dz)
@@ -1792,8 +1784,8 @@ void scWorldMapWatchVenusLighthouseCollapse(void)
     fdScriptPlaySound(SE_CRASH);
     scWorldMapSplitIdejima(0, 128, 0, 0);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_COLLAPSE);
-    fdActorSetAnimation(ACTOR_IDEJIMA_KRADEN, 5);
-    fdActorSetAnimation(ACTOR_ALEX, 7);
+    fdActorSetAnimation(ACTOR_IDEJIMA_KRADEN, ANIM_KRADEN_THROWN_FLAT);
+    fdActorSetAnimation(ACTOR_ALEX, ANIM_ALEX_BOW);
     sySynch(4);
     fdScriptPlaySound(SE_CRASH);
     scWorldMapSplitIdejima(32, 128, 32, 0);
@@ -2081,11 +2073,13 @@ void scWorldMapTakeTheTiller(void)
             fdActorShowEmote(ACTOR_VOYAGE_SHIP, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
             // "I don't think that's a good idea."
             scFieldScriptShowMessageThenWait(ACTOR_VOYAGE_KRADEN, 0, 10);
+            // Past the No answer's line.
             FieldStateWork->msg++;
         }
         else
         {
             fdActorShowEmote(ACTOR_VOYAGE_SHIP, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
+            // Past the Yes answer's line.
             FieldStateWork->msg++;
             // "I'm with Felix. I don't think that would be a wise course of action."
             scFieldScriptShowMessageThenWait(ACTOR_VOYAGE_KRADEN, 0, 10);
@@ -2444,7 +2438,6 @@ void scWorldMapEndFlight(void)
 // two strengths.
 void scWorldMapUpdateTransitionBlend(void)
 {
-
     scQueueIOWrite16((Uint32)&REG_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
     if (TickCount & 2)
         scQueueIOWrite16((Uint32)&REG_BLDALPHA, WorldMapBlend | (BLEND_WEIGHT_MAX - 4));
@@ -2567,20 +2560,20 @@ void scWorldMapPlayLighthouseTransition(Sint32 mode)
 void scWorldMapLoadTidalWave(Sint32 unused)
 {
     Uint8 *buf = syHeapAllocateEWRAM(16384);
-    Uint8 *ticks;
+    Uint8 *pictures;
     Uint32 x;
     Sint32 y, i, scrollX;
     Uint16 scrollY;
 
     syDecompressTaggedLZ(WorldMapPackedTilesB, buf);
-    ticks = buf + 8192;
-    syDecompressTaggedLZ(WorldMapPackedPicturesB, ticks);
+    pictures = buf + 8192;
+    syDecompressTaggedLZ(WorldMapPackedPicturesB, pictures);
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
                         (Uint32)WorldMapPalettesB,
                         DMA_COPY_HALFWORDS(PALETTE_COLORS));
     IO_WRITE_QUEUE_PUSH(VRAM, (Uint32)buf, DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4));
     IO_WRITE_QUEUE_PUSH(
-        PICTURE_TILES, (Uint32)ticks, DMA_COPY_WORDS(WAVE_TILES * TILE_SIZE_4BPP / 4));
+        PICTURE_TILES, (Uint32)pictures, DMA_COPY_WORDS(WAVE_TILES * TILE_SIZE_4BPP / 4));
     scQueueIOWrite16((Uint32)&REG_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
     scQueueIOWrite16((Uint32)&REG_BLDALPHA, BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX));
     BgScrollWork[0].x = 0;
@@ -2756,7 +2749,7 @@ Sint32 WorldMapIdejimaWakeScript[] = {
     SC_ADD(SW_X, -toFIXED(0.1)),
     SC_ADD(SW_Z, toFIXED(0.1)),
     SC_ADD(SW_SCALE_X, toFIXED(7) / 128),
-    SC_ADD(SW_SCALE_Y, -384),
+    SC_ADD(SW_SCALE_Y, -(toFIXED(3) / 512)),
     SC_WAIT(1),
     SC_LOOP(48, SC_TOP),
     SC_POSITION(0, 0, 0),

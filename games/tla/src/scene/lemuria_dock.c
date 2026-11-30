@@ -27,11 +27,10 @@ extern Uint8                       MsgAreWeSetting[];
 extern Sint32                      LemuriaDockExits[];
 extern Sint32                      LemuriaDockExitsToOtherWayIn[];
 extern MAP_GRID_METATILE_ANIMATION LemuriaDockCabinDoor;
+extern Uint16                      LemuriaDockCabinDoorOpening[];
 
 void scLemuriaDockEnterDoor(const MAP_GRID_METATILE_ANIMATION *door, Sint32 exit, Sint32 mode);
 void scLemuriaDockCyclePalette(void);
-
-extern Uint16         LemuriaDockCabinDoorOpening[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -97,7 +96,8 @@ void scLemuriaDockMoveKraden(void)
     }
 }
 
-// Kraden asks whether the party is ready to sail; yes sets sail.
+// Kraden asks whether the party is ready to sail (to Mind Read he starts and turns to the leader
+// first). At yes the leader walks up beside him and the party sets sail.
 void scLemuriaDockAskSettingOff(void)
 {
     MAIN_ROUTINE_STATE *party;
@@ -135,6 +135,7 @@ void scLemuriaDockAskSettingOff(void)
         fdActorFaceDirectionAndWait(id, FACING_EAST);
         fdScriptWait(10);
 
+        // From here the player steers the ship.
         MainRoutineStateWork.ownerOverride = 1;
         syImportScriptSetExitRequest(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH);
     }
@@ -243,7 +244,8 @@ SCENE_ENTRANCE SceneEntrances[] = {
 };
 
 // clang-format off
-// The dock's exits, when the party came in by the harbour's north quay and the shore's first way.
+// The dock's ways out: back to Lemuria's harbour, up to the shore of Ancient Lemuria, and down into
+// the ship's cabins.
 Sint32 LemuriaDockExits[] = {
     SCENE_EXITS(LemuriaDock),
     SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH, LemuriaEntrance,
@@ -255,7 +257,8 @@ Sint32 LemuriaDockExits[] = {
     SCENE_EXITS_END,
 };
 
-// The dock's exits once the party came by Lemuria's other way in.
+// The same ways out once the party came by Lemuria's other way in, which bring it back to the
+// harbour's and the shore's other sides.
 Sint32 LemuriaDockExitsToOtherWayIn[] = {
     SCENE_EXITS(LemuriaDock),
     SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH, LemuriaEntrance,

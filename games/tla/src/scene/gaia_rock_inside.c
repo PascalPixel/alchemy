@@ -181,11 +181,13 @@ typedef enum GAIA_ROCK_INSIDE_PASSAGE
 // (scGaiaRockInsideCheckBlocked).
 #define RAISED_SUSA_BLOCKED 42
 
-// The lair's entrances: its way in from the south, and where the battle with the Serpent brings the
-// party back: won, lost without the Dancing Idol, and lost holding it before any beam of sunlight
-// reaches the lair (scGaiaRockInsideChallengeSerpent).
+// The maze rooms' ways in, entrances 1 to ENTRANCE_LAST_MAZE_WAY_IN, and the lair's entrances: its
+// way in from the south, and where the battle with the Serpent brings the party back: won, lost
+// without the Dancing Idol, and lost holding it before any beam of sunlight reaches the lair
+// (scGaiaRockInsideChallengeSerpent).
 enum
 {
+    ENTRANCE_LAST_MAZE_WAY_IN    = 4,
     ENTRANCE_LAIR                = 9,
     ENTRANCE_SERPENT_BEATEN      = 10,
     ENTRANCE_BEATEN_BY_SERPENT   = 11,
@@ -330,7 +332,7 @@ typedef struct METATILE_POINT
 // The platforms' sway (scGaiaRockInsideSwayPlatforms).
 typedef struct SWAY_STATE
 {
-    Uint16 frame;   // ticks into the sway's 240
+    Uint16 tick;    // ticks into the sway's 240
     Uint16 pending; // ticks still to run, which a push holds back
 } SWAY_STATE;
 
@@ -400,9 +402,9 @@ const SCENE_REGION *scGetExitRegions(void)
 }
 
 // An actor springs down off the ledge before it (fdActorJumpDownLedge).
-static __inline__ void scGaiaRockInsideJumpDownLedge(Sint32 id, Sint32 pose, Sint32 param)
+static __inline__ void scGaiaRockInsideJumpDownLedge(Sint32 id, Sint32 pose, Sint32 dust)
 {
-    fdActorJumpDownLedge(id, pose, param);
+    fdActorJumpDownLedge(id, pose, dust);
 }
 
 // Felix walks south off the ledge at the north edge of the cobweb room's pit, metatile (44, 20),
@@ -513,7 +515,7 @@ const Uint32 *scGetExits(void)
 // tips and pours; then he tosses the empty cask aside, where it bursts. The functions below are its
 // steps.
 //
-// The cask lands and holds still on its third animation.
+// The cask lands and holds still on its animation 3.
 Sint32 scGaiaRockInsideCaskRests(void)
 {
     ACTOR *cask;
@@ -807,10 +809,10 @@ void scGaiaRockInsidePlantPointsTheWay(Sint32 unused, Uint32 id)
 {
     ACTOR  *actor = fdActorGet(id);
     Uint32  direction;
-    Sint32 *state;
+    Sint32 *current;
 
     direction             = scGaiaRockInsideGetMazeWayOn();
-    state                 = &PathWork->current;
+    current               = &PathWork->current;
     actor->collisionFlags = 0;
     fdActorSelectAnimation(actor, ARROW_ANIMATION(direction));
     if (ARROW_UP_OR_DOWN(direction))
@@ -818,7 +820,7 @@ void scGaiaRockInsidePlantPointsTheWay(Sint32 unused, Uint32 id)
     else
         actor->update = (OBJECT_UPDATE)scGaiaRockInsidePulseSidewaysArrow;
     actor->collisionFlags = 1;
-    fdScriptSetFlag(FLAG_MAZE_PLANT_POINTED(*state));
+    fdScriptSetFlag(FLAG_MAZE_PLANT_POINTED(*current));
     fdScriptSetFlag(FLAG_PLANT_POINTING);
     sySynch(20);
 }
@@ -927,10 +929,10 @@ void                  scGaiaRockInsideCycloneClearsCobweb(void)
     ACTOR *leader;
     Sint16 count;
     Sint16 i;
-    Sint32 height = 8;
-    Sint32 srcX   = 117;
-    Sint32 srcY   = 20;
-    scFieldCycloneCopyTouchedMetatiles(104, srcY, 1, height, height, srcX, srcY);
+    Sint32 size = 8;
+    Sint32 toX  = 117;
+    Sint32 row  = 20;
+    scFieldCycloneCopyTouchedMetatiles(104, row, 1, size, size, toX, row);
     if (syGameFlagGet(FLAG_ALTAR_FELL))
         return;
     count = 0;
@@ -1222,8 +1224,7 @@ void          scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
     ACTOR        *adept  = fdActorGetById(adeptId);
     Sint32        i;
     Sint16       *angle;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED Sint32 unused[3];
 
     sySoundPlay(SOUND_FADE_OUT_BGM);
@@ -2185,7 +2186,8 @@ void scGaiaRockInsideTurnFaceToAltar(Sint32 faceId, Sint32 altarId)
     }
 }
 
-// Readies a platform: one others stand on, 16 pixels up, its home its place now, on animation mode.
+// Readies a leafy platform to carry the party: it floats 16 pixels up, keeps the place it stands
+// on now as the home it sways out from, and plays animation mode.
 void scGaiaRockInsideSetPlatformMode(Uint32 id, Sint8 mode)
 {
     ACTOR *actor          = fdActorGet(id);
@@ -2200,7 +2202,7 @@ void scGaiaRockInsideSetPlatformMode(Uint32 id, Sint8 mode)
     fdActorSetAnimation(id, mode);
 }
 
-// Sends a platform toward its home moved dx and dz metatiles.
+// Sends a platform gliding to dx and dz metatiles from its home.
 void scGaiaRockInsidePlacePlatform(Sint32 id, Sint32 dx, Sint32 dz)
 {
     ACTOR *platform = fdActorGetById(id);
@@ -2220,7 +2222,7 @@ void scGaiaRockInsideSwayPlatforms(void)
 {
     SWAY_STATE  *state      = &SceneStateWork;
     Uint16      *pending    = &state->pending;
-    Uint16      *frame      = &state->frame;
+    Uint16      *tick       = &state->tick;
     FIELD_STATE *fieldState = RamHeapSlots->fieldState;
     Sint32       stopped    = fdScriptGetFlag(FLAG_MENU_OPEN);
     Sint32       id;
@@ -2241,7 +2243,7 @@ void scGaiaRockInsideSwayPlatforms(void)
         return;
     do
     {
-        switch (*frame)
+        switch (*tick)
         {
             case 60:
                 scGaiaRockInsidePlacePlatform(ACTOR_FIRST_PLATFORM, 0, 3);
@@ -2261,8 +2263,8 @@ void scGaiaRockInsideSwayPlatforms(void)
                 }
                 break;
         }
-        if (++*frame == 240)
-            *frame = 0;
+        if (++*tick == 240)
+            *tick = 0;
     } while (--*pending != 0);
 }
 
@@ -2272,7 +2274,7 @@ extern Sint16 GaiaRockInsidePlatformPlaces[][2];
 // each platform, then starts the sway's event.
 void          scGaiaRockInsideStartPlatforms(Uint8 mode)
 {
-    Uint16 *frame   = &SceneStateWork.frame;
+    Uint16 *tick    = &SceneStateWork.tick;
     Uint16 *pending = &SceneStateWork.pending;
 
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
@@ -2280,7 +2282,7 @@ void          scGaiaRockInsideStartPlatforms(Uint8 mode)
         Sint32 i;
         Sint32 id;
 
-        *frame   = 0;
+        *tick    = 0;
         *pending = 0;
         fdActorGet(scFieldPartyGetLeaderActor())->priorityFlags |=
             ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
@@ -2373,7 +2375,6 @@ void scGaiaRockInsideDrawSunbeams(void)
     }
 }
 
-#define Test(flag) fdScriptGetFlag(flag)
 extern Uint32 GaiaRockInsideSerpentGlowScript[];
 extern Uint32 GaiaRockInsideSerpentSmokeScript[];
 extern Uint32 GaiaRockInsideAltarShadowScript[];
@@ -2425,25 +2426,25 @@ Sint32        scInit(void)
             fdScriptWait(60);
             {
                 Sint32 ending = EXIT_NO_SUNBEAM;
-                if (Test(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW))
+                if (fdScriptGetFlag(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW))
                 {
                     syGameFlagClear(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW);
                     syGameFlagSet(FLAG_COBWEB_ROOM_SUNBEAM);
                     ending = GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_COBWEB;
                 }
-                if (Test(FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW))
+                if (fdScriptGetFlag(FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW))
                 {
                     syGameFlagClear(FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW);
                     syGameFlagSet(FLAG_WEST_ALTAR_SUNBEAM);
                     ending = GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_B;
                 }
-                if (Test(FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW))
+                if (fdScriptGetFlag(FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW))
                 {
                     syGameFlagClear(FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW);
                     syGameFlagSet(FLAG_EAST_ALTAR_SUNBEAM);
                     ending = GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_C;
                 }
-                if (Test(FLAG_BUSHES_SUNBEAM_TO_SHOW))
+                if (fdScriptGetFlag(FLAG_BUSHES_SUNBEAM_TO_SHOW))
                 {
                     syGameFlagClear(FLAG_BUSHES_SUNBEAM_TO_SHOW);
                     syGameFlagSet(FLAG_BUSHES_SUNBEAM);
@@ -2467,14 +2468,14 @@ Sint32        scInit(void)
             && MainRoutineStateWork.entrance <= ENTRANCE_SERPENT_BEATEN)
         {
             syGameFlagSet(FLAG_RETREAT_BLOCKED);
-            if (Test(FLAG_SERPENT_SLAIN))
+            if (fdScriptGetFlag(FLAG_SERPENT_SLAIN))
             {
                 fdActorSetAnimationById(ACTOR_SERPENT, 4);
                 fdMapGridCopyMetatilesLayered(85, 72, 5, 2, 30, 19);
                 fdActorSetPos(ACTOR_CASK, 0, 0);
                 fdActorSetPos(ACTOR_SUSA, 0, 0);
             }
-            if (Test(FLAG_SAND_TABLET_RAISED) && !Test(FLAG_LEARNED_SAND))
+            if (fdScriptGetFlag(FLAG_SAND_TABLET_RAISED) && !fdScriptGetFlag(FLAG_LEARNED_SAND))
                 fdActorSetPos(ACTOR_SAND_TABLET, 464, 328);
         }
         room     = &MainRoutineStateWork;
@@ -2483,7 +2484,7 @@ Sint32        scInit(void)
         {
             Sint32 found;
 
-            if (!Test(FLAG_SERPENT_SLAIN))
+            if (!fdScriptGetFlag(FLAG_SERPENT_SLAIN))
             {
                 sySoundPlay(MUS_BATTLE_WITH_FLAME_DRAGON);
                 found = scFieldPartyInventoryFindMember(ITEM_DANCING_IDOL);
@@ -2492,8 +2493,8 @@ Sint32        scInit(void)
                     Sint32 flag;
                     ACTOR *susa;
                     ACTOR *serpent;
-                    Sint32 width;
-                    Sint32 height;
+                    Sint32 column;
+                    Sint32 row;
                     Sint32 mask;
                     FIXED  fast;
                     Sint32 i;
@@ -2503,7 +2504,7 @@ Sint32        scInit(void)
                     ACTOR *actor;
                     ACTOR *shards[4];
 
-                    flag = Test(FLAG_SUSA_ATTACKED_SERPENT);
+                    flag = fdScriptGetFlag(FLAG_SUSA_ATTACKED_SERPENT);
                     if (flag != 0)
                     {
                         fdActorSetAnimationById(ACTOR_SERPENT, 2);
@@ -2557,9 +2558,9 @@ Sint32        scInit(void)
                         fdActorSetAnimationSpeed(serpent, 0);
                         fdActorSetSpriteColorMode(susa, 6);
                         fdActorSetSpriteColorMode(serpent, 6);
-                        width  = 30;
-                        height = 19;
-                        fdMapGridCopyMetatileTilesMetatilesRect(85, 76, 5, 2, width, height);
+                        column = 30;
+                        row    = 19;
+                        fdMapGridCopyMetatileTilesMetatilesRect(85, 76, 5, 2, column, row);
                         sySoundPlay(SE_CRUMBLE);
                         fdPaletteFadeSetTarget(RGB_WHITE, 0);
                         fdPaletteFadeStartInterpolation(10);
@@ -2570,7 +2571,7 @@ Sint32        scInit(void)
                         fdScriptWait(60);
                         fdActorSetSpriteColorMode(susa, 0);
                         fdActorSetSpriteColorMode(serpent, 0);
-                        fdMapGridCopyMetatileTilesMetatilesRect(85, 74, 5, 2, width, height);
+                        fdMapGridCopyMetatileTilesMetatilesRect(85, 74, 5, 2, column, row);
                         susa->paused    = 0;
                         serpent->paused = 0;
                         fdActorSetAnimationSpeed(susa, ANIM_STEP_NORMAL);
@@ -2684,7 +2685,7 @@ Sint32        scInit(void)
                 }
                 else
                 {
-                    if (!Test(FLAG_KEEP_PARTY_POSITION))
+                    if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
                     {
                         fdActorSetPos(ACTOR_SUSA, 472, 456);
                         fdActorSetMovementTypeById(ACTOR_SUSA,
@@ -2705,7 +2706,7 @@ Sint32        scInit(void)
             Sint32          i;
 
             sySoundPlay(MUS_IZUMO);
-            flag = Test(FLAG_SERPENT_SLAIN);
+            flag = fdScriptGetFlag(FLAG_SERPENT_SLAIN);
             if (flag == 0)
             {
                 fdScriptStart();
@@ -2951,17 +2952,17 @@ Sint32        scInit(void)
         fdActorSetSpritePriorityDirect(actor, 3);
         scGaiaRockInsideTurnFaceToAltar(ACTOR_ENTRANCE_WEST_FACE, ACTOR_ENTRANCE_ALTAR);
         scGaiaRockInsideTurnFaceToAltar(ACTOR_ENTRANCE_EAST_FACE, ACTOR_ENTRANCE_ALTAR);
-        if (Test(FLAG_ENTRANCE_FACES_MOVED))
+        if (fdScriptGetFlag(FLAG_ENTRANCE_FACES_MOVED))
         {
             fdActorSetPos(ACTOR_ENTRANCE_WEST_FACE, 440, 688);
             fdActorSetPos(ACTOR_ENTRANCE_EAST_FACE, 552, 688);
         }
         else
         {
-            Sint32 height = 40;
+            Sint32 row = 40;
 
-            fdMapCopyMetatilesRect(88, 40, 1, 2, 89, height);
-            fdMapCopyMetatilesRect(99, 40, 1, 2, 100, height);
+            fdMapCopyMetatilesRect(88, 40, 1, 2, 89, row);
+            fdMapCopyMetatilesRect(99, 40, 1, 2, 100, row);
         }
         low  = scFieldGameFlagGetByte(FLAG_STUMP_SPOTS) & 0xf;
         high = (Uint8)(scFieldGameFlagGetByte(FLAG_STUMP_SPOTS) >> 4);
@@ -2978,7 +2979,7 @@ Sint32        scInit(void)
     }
     else if (state->next == SCENE_GAIA_ROCK_INSIDE_PLATFORMS)
     {
-        if (Test(FLAG_PLATFORMS_SWAYING))
+        if (fdScriptGetFlag(FLAG_PLATFORMS_SWAYING))
             scGaiaRockInsideStartPlatforms(1);
     }
     else if (state->next == SCENE_GAIA_ROCK_INSIDE_TWIN_ALTARS)
@@ -2990,33 +2991,33 @@ Sint32        scInit(void)
         fdActorSetSpritePriorityDirect(actor, 3);
         scGaiaRockInsideTurnFaceToAltar(ACTOR_WEST_FACE, ACTOR_WEST_ALTAR);
         scGaiaRockInsideTurnFaceToAltar(ACTOR_EAST_FACE, ACTOR_EAST_ALTAR);
-        if (!Test(FLAG_COBWEB_ROOM_SUNBEAM))
+        if (!fdScriptGetFlag(FLAG_COBWEB_ROOM_SUNBEAM))
             fdMapGridCopyMetatiles(25, 77, 1, 15, 26, 77);
-        if (Test(FLAG_WEST_ALTAR_SUNBEAM))
+        if (fdScriptGetFlag(FLAG_WEST_ALTAR_SUNBEAM))
         {
-            Sint32 width;
-            Sint32 height;
+            Sint32 column;
+            Sint32 row;
 
             fdActorSetPos(ACTOR_WEST_FACE, 480, 352);
-            width = 28;
-            fdMapCopyMetatilesRect(2, 93, 1, 5, width, 85);
-            height = 22;
-            fdMapCopyMetatileAttributeRect(27, 23, 1, 1, width, height);
-            fdMapCopyMetatileAttributeRect(32, 16, 2, 1, 29, height);
+            column = 28;
+            fdMapCopyMetatilesRect(2, 93, 1, 5, column, 85);
+            row = 22;
+            fdMapCopyMetatileAttributeRect(27, 23, 1, 1, column, row);
+            fdMapCopyMetatileAttributeRect(32, 16, 2, 1, 29, row);
         }
-        if (Test(FLAG_EAST_ALTAR_SUNBEAM))
+        if (fdScriptGetFlag(FLAG_EAST_ALTAR_SUNBEAM))
         {
-            Sint32 width;
-            Sint32 height;
+            Sint32 column;
+            Sint32 row;
 
             fdActorSetPos(ACTOR_EAST_FACE, 608, 352);
-            width = 36;
-            fdMapCopyMetatilesRect(2, 93, 1, 5, width, 85);
-            height = 22;
-            fdMapCopyMetatileAttributeRect(35, 23, 1, 1, width, height);
-            fdMapCopyMetatileAttributeRect(32, 16, 2, 1, 37, height);
+            column = 36;
+            fdMapCopyMetatilesRect(2, 93, 1, 5, column, 85);
+            row = 22;
+            fdMapCopyMetatileAttributeRect(35, 23, 1, 1, column, row);
+            fdMapCopyMetatileAttributeRect(32, 16, 2, 1, 37, row);
         }
-        if (Test(FLAG_BUSHES_SUNBEAM))
+        if (fdScriptGetFlag(FLAG_BUSHES_SUNBEAM))
         {
             fdMapGridCopyMetatilesLayered(61, 0, 3, 3, 37, 26);
             fdMapGridCopyMetatileAttributes(36, 23, 1, 1, 38, 25);
@@ -3062,10 +3063,10 @@ Sint32        scInit(void)
             syImportScriptSetExitRequest(
                 GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A);
         }
-        if (!Test(FLAG_ALTAR_FELL))
+        if (!fdScriptGetFlag(FLAG_ALTAR_FELL))
             fdActorSetPos(ACTOR_EAST_ALTAR, 0, 0);
 #if PIT_FALL_DUST_LANDING
-        if (!Test(FLAG_KEEP_PARTY_POSITION)
+        if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
                    == GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A)
             scGaiaRockInsideRaiseDust();
@@ -3079,31 +3080,31 @@ Sint32        scInit(void)
             || state->entrance == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_EAST
             || state->entrance == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_COBWEB)
             scGaiaRockInsideStartWallCues();
-        if (Test(FLAG_WEST_STONE_HEAD_RISEN))
+        if (fdScriptGetFlag(FLAG_WEST_STONE_HEAD_RISEN))
             scStoneHeadPlace(ACTOR_WEST_STONE_HEAD, toFIXED(384), toFIXED(75), toFIXED(680));
-        if (Test(FLAG_MIDDLE_STONE_HEAD_RISEN))
+        if (fdScriptGetFlag(FLAG_MIDDLE_STONE_HEAD_RISEN))
             scStoneHeadPlace(ACTOR_MIDDLE_STONE_HEAD, toFIXED(463), toFIXED(51), toFIXED(680));
-        if (Test(FLAG_EAST_STONE_HEAD_RISEN))
+        if (fdScriptGetFlag(FLAG_EAST_STONE_HEAD_RISEN))
             scStoneHeadPlace(ACTOR_EAST_STONE_HEAD, toFIXED(565), toFIXED(55), toFIXED(680));
-        if (Test(FLAG_COBWEB_ROOM_SUNBEAM))
+        if (fdScriptGetFlag(FLAG_COBWEB_ROOM_SUNBEAM))
         {
-            Sint32 width;
-            Sint32 height;
+            Sint32 column;
+            Sint32 row;
 
             fdActorSetPos(ACTOR_COBWEB_FACE, 384, 368);
-            width = 25;
-            fdMapCopyMetatilesRect(1, 85, 1, 4, width, 85);
-            height = 23;
-            fdMapCopyMetatileAttributeRect(27, 15, 2, 1, height, height);
-            fdMapCopyMetatileAttributeRect(25, 25, 1, 1, width, height);
+            column = 25;
+            fdMapCopyMetatilesRect(1, 85, 1, 4, column, 85);
+            row = 23;
+            fdMapCopyMetatileAttributeRect(27, 15, 2, 1, row, row);
+            fdMapCopyMetatileAttributeRect(25, 25, 1, 1, column, row);
         }
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_FALLING_ALTAR), 0);
-        if (Test(FLAG_ALTAR_FELL))
+        if (fdScriptGetFlag(FLAG_ALTAR_FELL))
         {
-            Sint32 height = 20;
+            Sint32 row = 20;
 
-            fdMapGridCopyMetatileTilesMetatilesRect(117, 20, 7, 8, 104, height);
-            fdMapGridCopyMetatileTilesMetatilesRect(111, 12, 1, 6, 111, height);
+            fdMapGridCopyMetatileTilesMetatilesRect(117, 20, 7, 8, 104, row);
+            fdMapGridCopyMetatileTilesMetatilesRect(111, 12, 1, 6, 111, row);
             fdMapGridCopyMetatileAttributes(49, 84, 8, 8, 40, 84);
             fdActorSetPos(ACTOR_FALLING_ALTAR, 0, 0);
         }
@@ -3140,11 +3141,11 @@ Sint32 scPrepareMap(void)
     {
         Uint8 *map = (Uint8 *)RamHeapSlots->mapGrid;
 
-        if (MainRoutineStateWork.entrance <= 4)
+        if (MainRoutineStateWork.entrance <= ENTRANCE_LAST_MAZE_WAY_IN)
         {
             UNIT   *unit;
             Sint32  total;
-            Sint32 *stage;
+            Sint32 *step;
             Sint32  i;
 
             total = 0;
@@ -3162,12 +3163,12 @@ Sint32 scPrepareMap(void)
                 IO_WRITE16(control | 1, &REG_BG2CNT);
             }
             scGaiaRockInsideDrawMazeRoom();
-            stage = &PathWork->current;
-            if (*stage == 3 && !syGameFlagGet(FLAG_MIMIC_CHEST_LEFT_OUT))
+            step = &PathWork->current;
+            if (*step == 3 && !syGameFlagGet(FLAG_MIMIC_CHEST_LEFT_OUT))
                 fdActorSetPos(ACTOR_MIMIC_CHEST, 104, 88);
-            if (*stage == 9)
+            if (*step == 9)
                 fdActorSetPos(ACTOR_RUSTY_MACE_CHEST, 104, 72);
-            if (syGameFlagGet(FLAG_MAZE_PLANT_POINTED(*stage)))
+            if (syGameFlagGet(FLAG_MAZE_PLANT_POINTED(*step)))
             {
                 ACTOR *plant          = fdActorGetById(ACTOR_ARROW_PLANT);
                 Uint32 angle          = scGaiaRockInsideGetMazeWayOn();
@@ -3507,10 +3508,10 @@ restart:
 // to the entrance room, and the way on from the fourteenth into the Serpent's lair.
 void scGaiaRockInsideTakeMazeExit(Sint32 direction)
 {
-    Sint32 *state = &PathWork->current;
+    Sint32 *current = &PathWork->current;
     // The step's PATH_STEP.next, read by its offset from the path's start.
-    Uint8  *row   = (Uint8 *)state + *state * sizeof(PATH_STEP);
-    Sint32  next  = row[((direction - 1) & 3) + offsetof(PATH, steps[0].next)];
+    Uint8  *row     = (Uint8 *)current + *current * sizeof(PATH_STEP);
+    Sint32  next    = row[((direction - 1) & 3) + offsetof(PATH, steps[0].next)];
 
     switch (next)
     {
@@ -3518,7 +3519,7 @@ void scGaiaRockInsideTakeMazeExit(Sint32 direction)
         case MAZE_EXIT: scFieldScriptSetExitRequest(next); break;
         case 0        : next = 1;
         default:
-            *state = next;
+            *current = next;
             scFieldScriptSetExitRequest(direction);
             break;
     }
@@ -3532,11 +3533,11 @@ extern Sint8 GaiaRockInsideMazeOrigins[][2];
 // stands.
 void         scGaiaRockInsideDrawMazeRoom(void)
 {
-    Sint32     state  = PathWork->current;
-    Sint8     *origin = GaiaRockInsideMazeOrigins[state];
+    Sint32     step   = PathWork->current;
+    Sint8     *origin = GaiaRockInsideMazeOrigins[step];
     MAP_STATE *map    = RamHeapSlots->mapGrid;
 
-    if (state > 1)
+    if (step > 1)
     {
         Sint32     originX = origin[0];
         Sint32     originZ = origin[1];
@@ -3804,7 +3805,9 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_ENTRANCE_C,
                GaiaRockInsideEntrance,
                GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_MAZE),
-    SCENE_EXIT(251, GaiaRockInsideMaze, GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_ENTRANCE_B),
+    SCENE_EXIT(MAZE_EXIT,
+               GaiaRockInsideMaze,
+               GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_ENTRANCE_B),
     SCENE_EXITS(GaiaRockInsideEntrance),
     SCENE_EXIT(GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_ENTRANCE,
                GaiaRockEntrance,
@@ -3901,7 +3904,7 @@ Uint32 GaiaRockInsideIdleScript[] = {
 
 Sint32 GaiaRockInsideCaskSetDownScript[] = {
     SC_SPEED(1),
-    SC_SET(SW_COLLISION, 129),
+    SC_SET(SW_COLLISION, ACTOR_SOLID | ACTOR_BLOCKED_BY_SOLID),
     SC_SET(SW_MOTION, 0),
     // Work value 2 is the facing, as SW_FACING is.
     SC_SET(2, FACING_SOUTH_SOUTHEAST),
@@ -3920,8 +3923,8 @@ Uint32 GaiaRockInsideCaskPushedScript[] = {
 
 Sint32 GaiaRockInsideCaskThrownScript[] = {
     SC_SPEED(0.5),
-    SC_SET(SW_COLLISION, 129),
-    SC_SET(SW_MOTION, 3),
+    SC_SET(SW_COLLISION, ACTOR_SOLID | ACTOR_BLOCKED_BY_SOLID),
+    SC_SET(SW_MOTION, ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS),
     SC_MOVE(472, -32, 344),
     SC_SYNC,
     SC_SET(SW_COLLISION, 0),
@@ -3939,7 +3942,8 @@ Sint32 GaiaRockInsideCaskEmptiesScript[] = {
     SC_CALL(scGaiaRockInsideCaskTips),
     SC_WAIT(2),
     SC_LOOP(8, SC_TO(1)),
-    SC_SE_IN_VIEW(197),
+    // The pour sounds the note the Great Gabomba speaks with, bent down and down.
+    SC_SE_IN_VIEW(SE_GABOMBA_VOICE),
     SC_CALL(scGaiaRockInsideCaskPours),
     SC_WAIT(240),
     SC_LABEL(2),
@@ -3948,7 +3952,7 @@ Sint32 GaiaRockInsideCaskEmptiesScript[] = {
     SC_LOOP(8, SC_TO(2)),
     SC_MOVE_BY(-4, -8, 0),
     SC_SYNC,
-    SC_SET(SW_MOTION, 3),
+    SC_SET(SW_MOTION, ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS),
     SC_END,
 };
 
@@ -3981,7 +3985,7 @@ Sint32 GaiaRockInsideCaskTossedRightScript[] = {
 Sint32 GaiaRockInsideSusaFeedsSerpentScript[] = {
     SC_SPEED(1),
     SC_SET(SW_HOOK, (Sint32)scGaiaRockInsideCheckBlocked),
-    SC_SET(SW_COLLISION, 129),
+    SC_SET(SW_COLLISION, ACTOR_SOLID | ACTOR_BLOCKED_BY_SOLID),
     SC_LABEL(1),
     SC_SET(SW_FACING, FACING_WEST),
     SC_CALL(scGaiaRockInsideSetDownCask),
@@ -4347,17 +4351,8 @@ CUE GaiaRockInsideCobwebCues[] = {
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 #undef EFFECT_SPRITE_PRIORITY
-#undef Test
-#undef C1
-#undef C2
-#undef C3
-#undef C4
-#undef C6
 #undef GRID_WIDTH
 #undef PathWork
 #undef AT
 #undef AT_ADDRESS
-#undef GAIA_ROCK_INSIDE_PATH
 #undef SceneStateWork
-#undef scGaiaRockInsidePulseUpDownArrow
-#undef scGaiaRockInsidePulseSidewaysArrow

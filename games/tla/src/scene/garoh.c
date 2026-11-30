@@ -6,7 +6,7 @@
 //
 // The party first comes on a night of the full moon. Climbing through the entrance, the light turns
 // to evening and then to night (scGarohCrossLowerTwilightLine, scGarohCrossUpperTwilightLine); on
-// path a werewolf howls and runs past into the village (scGarohWerewolfRunsPast). The hooded
+// the path a werewolf howls and runs past into the village (scGarohWerewolfRunsPast). The hooded
 // villagers say there are no werewolves, and by the sanctum an old werewolf peers out of the big
 // grey rock and hides again (scGarohWerewolfPeersFromCave). With Reveal from Air's Rock the party
 // opens the rock, follows the little werewolf into the cave (scGarohFollowWerewolfIntoCave) and is
@@ -20,9 +20,8 @@
 #include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
-// The ROM's callers here are compiled with no declaration in scope, as against this form: no
-// parameter list and an Sint32 result, where the definition takes the rope and two posts and
-// returns nothing.
+// fdRopeLash as this scene's callers see it, with no parameter list and a Sint32 result; the
+// definition takes the rope and its two posts and returns nothing.
 Sint32 fdRopeLash();
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
@@ -136,8 +135,8 @@ typedef enum GAROH_ENTRANCE_ACTOR_ID
     ACTOR_FOURTH_PILLAR
 } GAROH_ENTRANCE_ACTOR_ID;
 
-// The metatiles the step and examine cues answer, by their behaviour in each scene's map. A door's
-// or an opening's behaviour is the exit it leaves by.
+// The metatiles the step and examine cues answer, by their behavior in each scene's map. A door's
+// or an opening's behavior is the exit it leaves by.
 typedef enum GAROH_METATILE_BEHAVIOR
 {
     // The village: east of the sanctum's door, metatile (20, 16).
@@ -364,7 +363,7 @@ const void                        *scGetActorPlacements(void)
 // (14, 23), the old couple's at (8, 14), the weapons and armor shop's wide door at (10, 24), the
 // inn at (21, 25) and the sanctum's tall door at (14, 15).
 //
-// The door's metatile behaviour is the exit it leaves by, which also picks its opening ticks from
+// The door's metatile behavior is the exit it leaves by, which also picks its opening ticks from
 // `GarohDoors`.
 void scGarohOpenDoorAndEnter(void)
 {
@@ -632,13 +631,13 @@ extern Sint32 GarohHowlTicks;
 // werewolves' cave, and the passage behind the round grey rock in the cave leads on.
 void          scGarohEnterOpening(void)
 {
-    FIELD_STATE *event = RamHeapSlots->fieldState;
+    FIELD_STATE *state = RamHeapSlots->fieldState;
 
     fdScriptPlaySound(SE_MAP_EXIT);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptSetFlag(FLAG_ARRIVAL_STAIRS_DOWN);
-    scFieldScriptSetExitRequest(event->stepCue);
+    scFieldScriptSetExitRequest(state->stepCue);
 }
 
 // Walking north to metatiles (19..21, 15) of the werewolves' cave, below where Maha stands: the
@@ -1026,9 +1025,9 @@ void scGarohHideCaveEntrance(void)
     fdMapGridCopyMetatileAttributes(22, 10, 1, 1, 22, 11);
 }
 
-// Reveal wearing off on the path up to the village: at night the path's dark colours, there before
-// the cast, come back exactly as they were. This row plays no part in it: it only checks whether it
-// is night in Garoh, and does nothing with the answer.
+// Reveal wearing off on the path up to the village. At night the path's dark colours come back as
+// they were without its help: it only asks whether it is night in Garoh, and does nothing with the
+// answer.
 Sint32 scGarohIsNight(void)
 {
     return fdScriptGetFlag(FLAG_GAROH_NIGHT);
@@ -1135,19 +1134,19 @@ void scFieldEffectSpawn(Sint32                x,
 
 // A ring of puffs of dust spreads out from the actor, one every eighth of a turn: nine, the first
 // and last both to the east.
-void scGarohScatterDustRing(Sint32 objectId)
+void scGarohScatterDustRing(Sint32 id)
 {
     ACTOR         *actor;
     VECTOR3        vector;
-    EFFECT_OPTIONS params;
+    EFFECT_OPTIONS options;
     Uint32         angleStep;
     Sint32         angle;
     Sint32         x;
     FIXED          z;
 
-    actor         = fdActorGet(objectId);
-    params.update = fdEffectAdvanceMotion;
-    angleStep     = 0;
+    actor          = fdActorGet(id);
+    options.update = fdEffectAdvanceMotion;
+    angleStep      = 0;
     do
     {
         angle     = angleStep * (TRIG_TURN / DUST_RING_PUFFS);
@@ -1165,7 +1164,7 @@ void scGarohScatterDustRing(Sint32 objectId)
                            vector.y,
                            z,
                            EFFECT_USE_UPDATE | 1,
-                           &params);
+                           &options);
         angleStep += 2;
     } while (angleStep <= DUST_RING_PUFFS);
 }
@@ -1180,7 +1179,8 @@ void          scGarohLashRope(void)
     fdScriptSetFlag(FLAG_GAROH_ROPE_LASHED);
 }
 
-// Until the secret is shared, whether the party has met the werewolves.
+// Until the secret is shared, whether the party has met the werewolves; after it, nothing is
+// returned. Its one caller, the end of the first night in the cave, ignores the answer.
 Sint32 scGarohMetWerewolves(void)
 {
     if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED))
@@ -1192,17 +1192,17 @@ void   scGarohPopQuestionMark(x, y, z, rotation, ticks) Sint32 x, y, z;
 Sint16 rotation;
 Sint32 ticks;
 {
-    ACTOR *object;
+    ACTOR *bubble;
     SPR   *sprite;
 
-    object = scFieldActorCreate(SPRITE_EMOTE, x, y, z);
-    if (object != NULL)
+    bubble = scFieldActorCreate(SPRITE_EMOTE, x, y, z);
+    if (bubble != NULL)
     {
-        sprite = object->sprite;
-        fdActorSelectAnimation(object, EMOTE_QUESTION);
-        fdActorStartScript(object, GarohQuestionMarkScript);
-        object->motionFlags = 0;
-        object->wait        = ticks;
+        sprite = bubble->sprite;
+        fdActorSelectAnimation(bubble, EMOTE_QUESTION);
+        fdActorStartScript(bubble, GarohQuestionMarkScript);
+        bubble->motionFlags = 0;
+        bubble->wait        = ticks;
         sprite->flags       = 0;
         sprite->rotation    = rotation;
     }
@@ -1230,24 +1230,24 @@ void scGarohPopQuestionMarks(Sint32 id)
     scFieldScriptWait(20);
 }
 
-// Defines Reveal's effect played on actor at the cave's passage: the effect's phase, and the
-// passage's 3 by 3 metatiles redrawn from column fromX.
-#define DEFINE_GAROH_PLAY_EFFECT(name, phase, fromX)                                               \
+// Defines Reveal's effect played on actor at the cave's passage: the step of Reveal it runs, and
+// the passage's 3 by 3 metatiles redrawn from column fromX.
+#define DEFINE_GAROH_PLAY_EFFECT(name, handler, fromX)                                             \
     void name(Sint32 actor)                                                                        \
     {                                                                                              \
         fdPsynergyLoadResources(ABILITY_REVEAL, 1);                                                \
         fdPsynergySetupActorPair(actor, 0);                                                        \
-        fdPsynergyRunHandler(phase);                                                               \
+        fdPsynergyRunHandler(handler);                                                             \
         fdMapGridCopyMetatilesLayered(fromX, 5, 3, 3, 19, 5);                                      \
         fdBattleEffectStopMainActor();                                                             \
         fdPsynergyEnd();                                                                           \
     }
 
 // Reveal's effect played on the cave's passage as it opens.
-DEFINE_GAROH_PLAY_EFFECT(scGarohOpenCavePassage, 1, 44)
+DEFINE_GAROH_PLAY_EFFECT(scGarohOpenCavePassage, FIELD_PSYNERGY_HANDLER_ON_TARGET, 44)
 
 // Reveal's effect played on the cave's passage as it closes.
-DEFINE_GAROH_PLAY_EFFECT(scGarohCloseCavePassage, 3, 39)
+DEFINE_GAROH_PLAY_EFFECT(scGarohCloseCavePassage, FIELD_PSYNERGY_HANDLER_EXTRA, 39)
 
 // Sends an actor walking to where the leader stands, if there is a leader.
 static inline void scWalkTowardLeader(Sint32 actorId)
@@ -3701,7 +3701,9 @@ CUE GarohWerewolfCaveCues[] = {
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
     {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
-    {STEP_CUE_FACING(FACING_NORTH), 6, CONDITION_ALWAYS, SCRIPT_REF(scGarohEnterOpening)},
+    {STEP_CUE_FACING(FACING_NORTH),
+     GAROH_WEREWOLF_CAVE_TO_ROOM_BEHIND_ROCK, CONDITION_ALWAYS,
+     SCRIPT_REF(scGarohEnterOpening)},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, 7},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 10, CONDITION_ALWAYS, 10},
     {CUE_STEP,
@@ -3727,4 +3729,3 @@ Sint32 GarohHowlTicks            = 0;
 Uint32 GarohQuestionMarkScript[] = {
     SC_RELEASE,
 };
-#undef fdActorAnimateThenWait

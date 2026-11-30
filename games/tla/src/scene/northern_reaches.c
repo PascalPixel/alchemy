@@ -65,7 +65,7 @@ extern Sint32 NorthernReachesShipAtRest[];
 
 // One of the ice wall's shards: its place and speed in 16.16 pixels, as a PARTICLE has them, and
 // how many ticks it has flown, counted unsigned.
-typedef struct ICE_SHARD_OBJ
+typedef struct ICE_SHARD
 {
     FIXED  x;
     FIXED  y;
@@ -74,7 +74,7 @@ typedef struct ICE_SHARD_OBJ
     FIXED  velocityY;
     FIXED  velocityZ;
     Uint32 age;
-} ICE_SHARD_OBJ;
+} ICE_SHARD;
 
 // One of the sparks the Magma Ball's explosion throws over the wall: the link the sprite list
 // threads it by, its sprite, and its age in ticks, negative while it waits to appear.
@@ -96,9 +96,9 @@ typedef struct EXPLOSION_SPARK
 // The shattering's state: the shards' sprite sheet, and each shard's sprite and motion.
 typedef struct ICE_WALL_STATE
 {
-    Uint8         sheet[SHEET_BUFFER_SIZE];
-    EFFECT_SPR    sprites[ICE_SHARD_COUNT];
-    ICE_SHARD_OBJ shards[ICE_SHARD_COUNT];
+    Uint8      sheet[SHEET_BUFFER_SIZE];
+    EFFECT_SPR sprites[ICE_SHARD_COUNT];
+    ICE_SHARD  shards[ICE_SHARD_COUNT];
 } ICE_WALL_STATE;
 
 #include "shared/ship_drop_shadow.c"
@@ -186,7 +186,7 @@ void scNorthernReachesDiscussIceWall(void)
 }
 
 // Shrinks an actor evenly by step, as the ship sails off into the distance.
-#define fdActorShrinkBy(actor, step)                                                               \
+#define ACTOR_SHRINK_BY(actor, step)                                                               \
     {                                                                                              \
         Sint32 scale    = (actor)->scaleY;                                                         \
         (actor)->scaleY = scale - (step);                                                          \
@@ -315,26 +315,26 @@ void scNorthernReachesFireMagmaBall(void)
         fdActorSetSpeed(ACTOR_SHIP, 0.6);
         // Off toward the horizon: five steps of 16 pixels north, written out as the script's other
         // steps are, the ship a sixteenth smaller at each.
-        fdActorShrinkBy(ship, toFIXED(1) / 16);
+        ACTOR_SHRINK_BY(ship, toFIXED(1) / 16);
         fdActorSetDestinationOffset(ACTOR_SHIP, 0, -16);
         scFieldActorWaitForMoveById(ACTOR_SHIP);
-        fdActorShrinkBy(ship, toFIXED(1) / 16);
+        ACTOR_SHRINK_BY(ship, toFIXED(1) / 16);
         fdActorSetDestinationOffset(ACTOR_SHIP, 0, -16);
         scFieldActorWaitForMoveById(ACTOR_SHIP);
-        fdActorShrinkBy(ship, toFIXED(1) / 16);
+        ACTOR_SHRINK_BY(ship, toFIXED(1) / 16);
         fdActorSetDestinationOffset(ACTOR_SHIP, 0, -16);
         scFieldActorWaitForMoveById(ACTOR_SHIP);
-        fdActorShrinkBy(ship, toFIXED(1) / 16);
+        ACTOR_SHRINK_BY(ship, toFIXED(1) / 16);
         fdActorSetDestinationOffset(ACTOR_SHIP, 0, -16);
         scFieldActorWaitForMoveById(ACTOR_SHIP);
-        fdActorShrinkBy(ship, toFIXED(1) / 16);
+        ACTOR_SHRINK_BY(ship, toFIXED(1) / 16);
         fdActorSetDestinationOffset(ACTOR_SHIP, 0, -16);
         scFieldActorWaitForMoveById(ACTOR_SHIP);
         fdActorSetSpeed(ACTOR_SHIP, 0.2);
         fdActorSetDestinationOffset(ACTOR_SHIP, 0, -12);
         for (count = 0; count < SHIP_SHRINK_STEPS; count++)
         {
-            fdActorShrinkBy(ship, toFIXED(9) / 256);
+            ACTOR_SHRINK_BY(ship, toFIXED(9) / 256);
             sySynch(7);
         }
         ship->scaleY = 0;
@@ -365,7 +365,7 @@ Sint32 scInit(void)
     if (state->entrance == ENTRANCE_ABOARD_SHIP_WITH_CANNON)
     {
         fdScriptSetFlag(FLAG_SHIP_CARRIES_CANNON);
-        // The player steers the ship, actor 8, in place of the leader.
+        // The player steers the ship (ACTOR_SHIP) in place of the leader.
         state->ownerOverride = 1;
         fdScriptSetDestination(SCENE_NORTHERN_REACHES, NORTHERN_REACHES_FROM_WORLD_MAP_NORTH);
     }
@@ -389,13 +389,12 @@ Sint32 scPrepareMap(void)
 void scNorthernReachesShatterIceWall(FIXED *blast, FIXED *pos, void (*callback)(void))
 {
     ICE_WALL_STATE  *state;
-    ICE_SHARD_OBJ   *shard;
+    ICE_SHARD       *shard;
     EFFECT_SPR      *sprite;
     EFFECT_SPR      *flySprite;
     EXPLOSION_SPARK *sparks;
     EXPLOSION_SPARK *spark;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     Uint8            frameSlot[4];
     void            *sheet;
     Sint32           i, frame, column, entry, sparkEntry, tiles, flying, sparkTiles;
@@ -428,9 +427,8 @@ void scNorthernReachesShatterIceWall(FIXED *blast, FIXED *pos, void (*callback)(
         shard->age       = 0;
         shard++;
     }
-    // FAKEMATCH(temporary): size, the sprite sheet's size held in a local
-    // * before the sparks are allocated; as SHEET_BUFFER_SIZE at the
-    // * allocation.
+    // FAKEMATCH(temporary): size, the sprite sheet's size held in a local before the sparks are
+    // allocated; as SHEET_BUFFER_SIZE at the allocation.
     size   = SHEET_BUFFER_SIZE;
     sparks = syHeapAllocateEWRAM(EXPLOSION_SPARK_COUNT * sizeof(EXPLOSION_SPARK));
     sheet  = syHeapAllocate(size);

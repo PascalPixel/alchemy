@@ -595,7 +595,7 @@ void scGarohWerewolfPeersFromCave(void)
     {
         fdPsynergyLoadResources(ABILITY_REVEAL, 1);
         fdPsynergySetupActorPair(id, 0);
-        fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_EXTRA);
+        fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_END);
         fdBattleEffectStopMainActor();
         fdPsynergyEnd();
     }
@@ -1271,7 +1271,7 @@ void scGarohPopQuestionMarks(Sint32 id)
 DEFINE_GAROH_PLAY_EFFECT(scGarohOpenCavePassage, FIELD_PSYNERGY_HANDLER_ON_TARGET, 44)
 
 // Reveal's effect played on the cave's passage as it closes.
-DEFINE_GAROH_PLAY_EFFECT(scGarohCloseCavePassage, FIELD_PSYNERGY_HANDLER_EXTRA, 39)
+DEFINE_GAROH_PLAY_EFFECT(scGarohCloseCavePassage, FIELD_PSYNERGY_HANDLER_END, 39)
 
 // Sends an actor walking to where the leader stands, if there is a leader.
 static inline void scWalkTowardLeader(Sint32 actorId)

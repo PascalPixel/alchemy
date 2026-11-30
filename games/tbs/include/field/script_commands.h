@@ -20,11 +20,13 @@ struct ACTOR;
 typedef enum FIELD_PSYNERGY_HANDLER
 {
     // Casts it with no target (fdPsynergyRun).
-    FIELD_PSYNERGY_HANDLER_UNTARGETED = 0,
+    FIELD_PSYNERGY_HANDLER_UNTARGETED    = 0,
     // Casts it on its target, secondActorId (fdPsynergyDispatch).
-    FIELD_PSYNERGY_HANDLER_ON_TARGET  = 1,
-    FIELD_PSYNERGY_HANDLER_FINISH     = 2,
-    FIELD_PSYNERGY_HANDLER_EXTRA      = 3 // Runs its kind's extra handler.
+    FIELD_PSYNERGY_HANDLER_ON_TARGET     = 1,
+    // Ends it, when it is Mind Read (fdPsynergyFinishMindRead).
+    FIELD_PSYNERGY_HANDLER_END_MIND_READ = 2,
+    // Ends a lasting one, Reveal, Cloak or Avoid, as it wears off (fdPsynergyRunEnd).
+    FIELD_PSYNERGY_HANDLER_END           = 3
 } FIELD_PSYNERGY_HANDLER;
 
 // A field Psynergy, as the field kind: the type column of games/tbs/src/game/ability_table.c, named
@@ -131,7 +133,7 @@ struct VECTOR3;
 void          fdPsynergyRun(void);
 void          fdPsynergyDispatch(void);
 void          fdPsynergyFinishMindRead(void);
-void          fdPsynergyRunExtraHandler(void);
+void          fdPsynergyRunEnd(void);
 void          fdActorCycleSpriteColors(struct ACTOR *actor);
 struct ACTOR *fdActorSpawn(Sint32 kind, Sint32 x, Sint32 y, Sint32 z);
 void          fdActorSetOthersPaused(struct ACTOR *except, Sint32 paused, Sint32 animationSpeed);

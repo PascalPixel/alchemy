@@ -279,7 +279,7 @@ Sint32 fdRunPsynergyEndScripts(Sint32 packed)
     fdPsynergyLoadResources(abilityId, 0);
     fdPsynergySetupActorPair(MainRoutineStateWork.leaderActorId, target);
     fdRunPsynergyScript(beforeEvent, userId, target);
-    fdPsynergyRunExtraHandler();
+    fdPsynergyRunEnd();
     fdPsynergyStopCasterUpdate();
     fdRunPsynergyScript(afterEvent, userId, target);
     fdPsynergyEnd();

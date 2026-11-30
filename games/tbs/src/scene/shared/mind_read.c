@@ -13,7 +13,7 @@ static void scStartMindRead(Sint32 casterId, Sint32 targetId)
 // Finishes Mind Read and releases its effect actors.
 static void scEndMindRead(void)
 {
-    fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_FINISH);
+    fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_END_MIND_READ);
     fdPsynergyStopCasterUpdate();
     fdPsynergyEnd();
 }

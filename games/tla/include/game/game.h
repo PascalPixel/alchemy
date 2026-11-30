@@ -60,14 +60,13 @@ typedef enum FIELD_PSY
 typedef enum FIELD_PSYNERGY_HANDLER
 {
     // Casts it with no target (fdPsynergyRun).
-    FIELD_PSYNERGY_HANDLER_UNTARGETED = 0,
+    FIELD_PSYNERGY_HANDLER_UNTARGETED    = 0,
     // Casts it on its target, secondActorId (fdPsynergyDispatch).
-    FIELD_PSYNERGY_HANDLER_ON_TARGET  = 1,
+    FIELD_PSYNERGY_HANDLER_ON_TARGET     = 1,
     // Ends it, when it is Mind Read (fdPsynergyFinishMindRead).
-    FIELD_PSYNERGY_HANDLER_FINISH     = 2,
-    // Ends a lasting one, Reveal, Cloak, Avoid, Sand, Hover or the Ring, as it wears off
-    // (fdPsynergyRunExtraHandler).
-    FIELD_PSYNERGY_HANDLER_EXTRA      = 3
+    FIELD_PSYNERGY_HANDLER_END_MIND_READ = 2,
+    // Ends a lasting one, Reveal, Cloak, Avoid, Sand, Hover or the Ring (fdPsynergyRunEnd).
+    FIELD_PSYNERGY_HANDLER_END           = 3
 } FIELD_PSYNERGY_HANDLER;
 
 // The elemental power and resistance of one element level, in ElementPowerResistByLevel.

@@ -2788,7 +2788,7 @@ static void scFuchinTempleStartMindReadDemonstration(Sint32 caster, Sint32 targe
 static void scFuchinTempleFinishMindReadDemonstration(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_FINISH);
+    fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_END_MIND_READ);
     fdPsynergyStopCasterUpdate();
 }
 

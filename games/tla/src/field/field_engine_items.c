@@ -423,7 +423,7 @@ Sint32 fdRunPsynergyEndScripts(Uint32 packed)
     fdPsynergyLoadResources(action, 0);
     fdPsynergySetupActorPair(fdPartyGetLeaderActor(), target);
     fdRunPsynergyScript(beforeEnd, user, target);
-    fdPsynergyRunExtraHandler();
+    fdPsynergyRunEnd();
     fdBattleEffectStopMainActor();
     fdRunPsynergyScript(afterEnd, user, target);
     fdPsynergyEnd();

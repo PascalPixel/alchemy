@@ -2896,6 +2896,7 @@ static void scVenusLighthouseAerieTryToPreventFall(void)
     scVenusLighthouseAerieShowMessage(ACTOR_FELIX);
     sySoundPlay(MUS_SHEBA_HANGS_ON);
     fdMapGridSetShake(1, 1, 1);
+    // The second speed replaces the first before the camera moves.
     fdCameraSetSpeed(4.8);
     fdCameraSetSpeed(4);
     fdCameraMoveTo(192, -64, 238, 1);

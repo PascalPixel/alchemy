@@ -4,33 +4,34 @@ This page is a guide to the `games/tla/src/` folder of the Alchemy project. It
 holds the C source, assembly routines, map grids, and graphics of Golden Sun:
 The Lost Age.
 
-Inside `games/tla/`, everything splits cleanly across four top-level folders.
-This `src/` tree contains the game code, town scripts, maps, and artwork, while
-`include/` holds shared headers, `text/` carries every localized line of
+Inside `games/tla/`, the material is divided among four top-level folders. This
+`src/` tree contains the game code, town scripts, maps, and artwork, while
+`include/` holds shared headers, `text/` carries every localised line of
 dialogue, and `sound/` stores the MIDI songs and WAV samples.
 
-Whether you want to trace a cutscene in Daila, check a Psynergy formula, or see
-how The Lost Age grew onto a 16 MB cartridge with an eight-member party, start
-here. Below you'll find a fast way to locate any screen in the game, a map of
-all 13 subfolders, and notes on how the build splits code into modules and
+This page serves a reader tracing a cutscene in Daila, checking a Psynergy
+formula, or studying how The Lost Age grew onto a 16 MB cartridge with an
+eight-member party. It gives a method for locating any screen in the game, a map
+of all 13 subfolders, and notes on how the build splits code into modules and
 overlays.
 
 ## Finding the code for something in the game
 
-**Start from the text.** Every line the game displays has a unique symbol that
-leads straight to the code showing it:
+**The text is the starting point.** Every line the game displays has a unique
+symbol that leads to the code showing it:
 
-1. Search [`../text/en.po`](../text/en.po) for a few words of the line. Its
-   `msgctxt` entry gives its symbol, such as `MsgFieldISawABrightLightIn`.
-2. Grep `games/tla/src/` for that symbol. It lands directly in the scene or UI
-   file that uses it (for example, [`scene/daila.c`](scene/daila.c)):
+1. A search of [`../text/en.po`](../text/en.po) for a few words of the line
+   finds its entry, whose `msgctxt` gives its symbol, such as
+   `MsgFieldISawABrightLightIn`.
+2. A search of `games/tla/src/` for that symbol finds the scene or UI file that
+   uses it (for example, [`scene/daila.c`](scene/daila.c)):
 
    ```c
    {CUE_TALK, ACTOR_MAN_WHO_SAW_A_LIGHT, CONDITION_ALWAYS, MSGNO(MsgFieldISawABrightLightIn)},
    ```
 
-That trick works for dialogue, menus, item descriptions, and battle messages
-alike. For everything else:
+The same method applies to dialogue, menus, item descriptions, and battle
+messages alike. Everything else is found as follows:
 
 | To find                                                  | Open                                                                                                                                                |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,7 +45,7 @@ alike. For everything else:
 | A map's tiles, terrain flags, heights, or items          | `src/map/<place>/` (`grid_*.tsv`, `shape_grid.tsv`, `points.tsv`)                                                                                   |
 | Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `ability_ids.h`, `sprite_ids.h`                                    |
 
-To read the game in execution order from power-on, start at `syInit` in
+Read in execution order from power-on, the game begins at `syInit` in
 [`system/system_start_up.c`](system/system_start_up.c), which hands off to
 `gmMainRoutineRun` in [`game/main_routine.c`](game/main_routine.c).
 
@@ -58,7 +59,7 @@ To read the game in execution order from power-on, start at `syInit` in
 | [`scene/`](scene/README.md)                 | [World, Scenes & Maps](../../../docs/tla/world.md) | 109 gameplay scene overlays (`entry.s` 7-stub table adding `scPrepareMap`), cues, `EXIT_FLAG_NONE` exits, cutscenes, Clear Data transfer, Battle Arena                                                                          |
 | [`map/`](map/README.md)                     | [World, Scenes & Maps](../../../docs/tla/world.md) | 301 `.tsv` metatile map folders (4 grids per map), height shapes, anchor points, tileset animations, blends                                                                                                                     |
 | [`battle/`](battle/README.md)               | [Battle & Effects](../../../docs/tla/battle.md)    | `btRun`, 660 formations, 8-member Switch and reserve swap-in, two-phase and multi-action enemy AI, action building, staging, and resolution, playback queue, zoomed backgrounds, spoils, per-action link battles                |
-| [`battle_effect/`](battle_effect/README.md) | [Battle & Effects](../../../docs/tla/battle.md)    | 128×128 brightness canvas, palette ramps, VBlank trail decay, blitters, motes, 29 summons, and IWRAM 3D software-rasterized polygon models                                                                                      |
+| [`battle_effect/`](battle_effect/README.md) | [Battle & Effects](../../../docs/tla/battle.md)    | 128×128 brightness canvas, palette ramps, VBlank trail decay, blitters, motes, 29 summons, and IWRAM 3D software-rasterised polygon models                                                                                      |
 | [`window/`](window/README.md)               | [Dialogue, Menus & Shops](../../../docs/tla/ui.md) | `mnWindowSystemUpdate` and `mnWindowSystemUpdateBattle` (12 windows in all editions), context-Huffman decoding, text typing and backends, Pause menu and save-lock flags, shared battle and debug screens                       |
 | [`menu/`](menu/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tla/ui.md) | Paginated 8-member field menu with convenience shortcuts, live-copy Djinn preview, Echo tutorial, `title_intro.c`, `credits.c` (prologue crawl and ending scroll)                                                               |
 | [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tla/ui.md) | Shops and General Stores (`shop_tables.c`), sanctums, inns, Sunshine's Forge (`shop_forge.c`), item picker (reused by Naribwe's fortune teller)                                                                                 |
@@ -85,9 +86,9 @@ To read the game in execution order from power-on, start at `syInit` in
   Overlay-only C uses `-Os`, ARM C uses GCC 2.95.2, and the reconstructed flash
   and audio routines in [`games/common/sdk/`](../../common/sdk/README.md) use
   `old_agbcc`.
-- **Headers, heap slots, and naming:** Subsystem heap slots live at a fixed
+- **Headers, heap slots, and naming:** Subsystem heap slots sit at a fixed
   address accessed through `RamHeapSlots` (such as `RamHeapSlots->fieldState`),
-  and all system declarations live in
+  and all system declarations are in
   [`../include/system.h`](../include/system.h). Functions take two-letter
   prefixes (`sy`, `gm`, `fd`, `sc`, `bt`, `mn`, `db`), types use
   `UPPER_SNAKE_CASE`, globals use `PascalCase`, and locals and fields use

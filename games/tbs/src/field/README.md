@@ -4,16 +4,16 @@ This page is a guide to the `games/tbs/src/field/` folder of the Alchemy
 project. The field engine in it runs every non-battle scene in Golden Sun: The
 Broken Seal, from walking through towns and dungeons to crossing the World Map.
 
-At the center of this folder is `fdEngineRun`, which coordinates up to 64 active
-actors, smooth wall-sliding physics, height-based terrain, field Psynergy,
-random encounters, and even Tolbi's Lucky Dice and Lucky Wheels minigames.
-Whenever you explore Vale, push a pillar in a dungeon, or talk to a villager,
-this code is running the show.
+At the centre of this folder is `fdEngineRun`, which coordinates up to 64 active
+actors, wall-sliding physics, height-based terrain, field Psynergy, random
+encounters, and Tolbi's Lucky Dice and Lucky Wheels minigames. Whenever Isaac
+explores Vale, pushes a pillar in a dungeon, or talks to a villager, this code
+is running.
 
-Because so many moving parts share each frame, the field engine leans on strict
-event priorities and a ranked request queue. Below, you'll find the tick order,
-how actors and the World Map behave, and a full file map. For the conceptual
-model, see [World, Scenes & Maps](../../../../docs/tbs/world.md).
+Because so many parts share each frame, the field engine relies on strict event
+priorities and a ranked request queue. The sections below cover the tick order,
+the behaviour of actors and the World Map, and a full file map. The conceptual
+model is described in [World, Scenes & Maps](../../../../docs/tbs/world.md).
 
 ## Event priorities and field requests
 
@@ -28,7 +28,7 @@ model, see [World, Scenes & Maps](../../../../docs/tbs/world.md).
 | VBlank pass          | `mnWindowSystemUploadTilemap`                                    | Copy window tilemap to VRAM                  |
 
 Running actors (`+10`) before camera scroll (`+5`) and sprite placement (`+0`)
-keeps Isaac locked tightly to the camera instead of lagging a tick behind.
+keeps Isaac locked to the camera instead of lagging a tick behind.
 
 Between ticks, `fdEngineRun` services requests recorded in `FieldStateWork` in
 strict priority order:
@@ -53,14 +53,14 @@ strict priority order:
 - **Actors (`ActorsWork`):** 64 active slots map from 66 scene actor IDs (`0–7`
   for characters, `8–65` for placements). Most NPCs select one of 7 stock
   scripts in `actor_scripts.c` (`MovementTypeWanderScript`, etc.), and targeting
-  opcodes act on the actor's watched actor. See
-  [`../scene/vault.c`](../scene/vault.c) for a short custom script (the boy
+  opcodes act on the actor's watched actor.
+  [`../scene/vault.c`](../scene/vault.c) contains a short custom script (the boy
   running around Vault's well).
 - **Movement, collision, and targeting:** `SC_PLAYER` eases acceleration and
-  braking smoothly, probing **8 pixels** ahead plus angled side probes
-  (`±22.5°`, `±45°`, and up to `±67.5°`) so Isaac slides cleanly along walls. It
-  steps up at most **8 px**, drops at most **12 px**, and matches talk targets
-  within **32 px** (beyond 11 px, roughly in front).
+  braking, probing **8 pixels** ahead plus angled side probes (`±22.5°`, `±45°`,
+  and up to `±67.5°`) so that Isaac slides along walls. It steps up at most **8
+  px**, drops at most **12 px**, and matches talk targets within **32 px**
+  (beyond 11 px, roughly in front).
 - **World Map and map screen:** `world_map_lines.c` (ARM in IWRAM) writes
   per-scanline affine parameters across all 160 lines while streaming four
   512×512 chunks at a time. `R` opens the flat chart (`map_screen_markers.c`),

@@ -4,20 +4,19 @@ Every bordered UI box in Golden Sun: The Broken Seal runs on one shared
 interface system.
 
 Villager dialogue, battle messages, the field menu, the Pause menu, shops,
-sanctums, and inns all share the exact same window primitives spread across
-`window/`, `menu/`, and `shop/`. Because every box is drawn by the same code
-with one shared palette, changing your Window Color in Settings immediately
-recolors everything from Garet's sister's dialogue box to Bilibin's item shop.
+sanctums, and inns all share the same window primitives spread across `window/`,
+`menu/`, and `shop/`. Because every box is drawn by the same code with one
+shared palette, changing the Window Color in Settings immediately recolours
+everything from Garet's sister's dialogue box to Bilibin's item shop.
 
 The whole interface rests on two patterns from [The system library](engine.md).
 One per-tick event (`mnWindowSystemUpdate`) animates and types into every open
-window behind the scenes, and every menu or shop counter is simply a blocking C
-function that runs its own `sySynch(1)` input loop and returns directly to its
-caller.
+window, and every menu or shop counter is a blocking C function that runs its
+own `sySynch(1)` input loop and returns directly to its caller.
 
 ## Shared windows and text rendering
 
-![Slowed-down view of a dialogue box in Vale growing from its center to full size, displaying text, and shrinking back to its center on close](https://alchemy.pascalpixel.com/guides/window/window-zoom.gif)
+![Slowed-down view of a dialogue box in Vale growing from its centre to full size, displaying text, and shrinking back to its centre on close](https://alchemy.pascalpixel.com/guides/window/window-zoom.gif)
 
 A **[window](glossary.md#window-and-message)** draws its border and background
 fill as tiles on the UI background layer, while owning sprites or tile strips
@@ -33,7 +32,7 @@ active messages, and prepares the UI tilemap for VBlank upload.
 
 ![Isaac asks Bilibin's innkeeper for a room; the night's price is dynamically filled into the sentence beside Yes/No and Your Coins](https://alchemy.pascalpixel.com/guides/window/message-blanks.gif)
 
-All localized text lives in `games/tbs/text/<lang>.po`, referenced by symbol
+All localised text is held in `games/tbs/text/<lang>.po`, referenced by symbol
 (`MSGNO(...)`) and stored **Huffman-compressed** on the cartridge. Sentences
 carry named placeholders instead of hardcoded names or prices:
 
@@ -47,7 +46,7 @@ Displaying a message takes two steps:
 1. **Decode (`window_decode.c`):** Decompresses the full string into a 512-entry
    16-bit ring buffer (`textBuf`), filling in custom character names, typed
    caller arguments (which each language can reorder freely), and European
-   grammar tags for articles, genders, and capitalization.
+   grammar tags for articles, genders, and capitalisation.
 2. **Type and render (`window_typing.c`):** Advances glyphs per tick using
    proportional widths and pauses at `{page_break}` and `{end_wait}`, choosing
    from three rendering backends:
@@ -55,7 +54,8 @@ Displaying a message takes two steps:
      letters at the cost of OAM slots.
    - **Battle log:** Painted into a shared tile strip so it consumes zero
      sprites.
-   - **Static menu labels:** Painted instantaneously straight into window tiles.
+   - **Static menu labels:** Painted instantaneously, directly into window
+     tiles.
 
 ## Call-stack field menus
 
@@ -78,13 +78,13 @@ Opening the field menu does not switch gameplay engines. Instead, `fdEngineRun`
 hides field actors, suspends overlay events, and calls the menu as a normal
 blocking C function. Each screen (Psynergy, Djinn, Item, and Status) chains
 nested blocking prompts. Pressing `A` calls deeper, `B` returns up one level,
-and `Start` sets an unwind flag that every prompt treats as `B`, backing cleanly
-out of any nesting depth to the icon bar.
+and `Start` sets an unwind flag that every prompt treats as `B`, backing out of
+any nesting depth to the icon bar.
 
-One clean boundary separates what runs where:
+One boundary separates what runs where:
 
 - **Party-only actions** such as healing Psynergy, equipping gear, and swapping
-  Djinn run right inside the menu.
+  Djinn run inside the menu.
 - **World-affecting actions** such as Move, Frost, and Reveal record the caster
   and ability in `FieldStateWork`, set a field Psynergy request, and unwind the
   menu so `fdEngineRun` casts the spell out on the field.
@@ -96,14 +96,14 @@ One clean boundary separates what runs where:
 - **Counters are talk scripts:** When Isaac faces a keeper across a counter, the
   NPC's talk script calls the shop, sanctum, or inn function directly and
   resumes dialogue once it returns. Talking from behind or beside the counter
-  just plays ordinary gossip instead.
-- **One shop, three voices (`shop_stock.c`):** Weapon, armor, and item shops run
-  identical code with offset dialogue blocks. Rare artifacts share global
+  plays ordinary gossip instead.
+- **One shop, three voices (`shop_stock.c`):** Weapon, armour, and item shops
+  run identical code with offset dialogue blocks. Rare artifacts share global
   counters across all towns
-  ([RPG Data & Rules](rpg-data.md#leveling-party-roster-and-global-rare-counters)).
+  ([RPG Data & Rules](rpg-data.md#levelling-party-roster-and-global-rare-counters)).
   Buying also feeds a hidden coin-spent tally that hands out a Game Ticket each
-  time it crosses the next threshold. It looks like random luck, though it is
-  purely deterministic.
+  time it crosses the next threshold. It has the appearance of chance, but it is
+  deterministic.
 - **Pause menu and save headers:** Pressing `Start` opens Save, Sleep, and
   Settings. Each save slot keeps a compact summary header (leader, area, and
   play time) so the File Screen can list all three slots without loading full

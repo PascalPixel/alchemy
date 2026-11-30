@@ -7,13 +7,14 @@ effect.
 
 Each animation is a blocking C handler that paints onto a 128×128 brightness
 canvas. None of these handlers decide combat math, damage numbers, or hit
-checks. They simply run the light show on screen and fire `btPlaybackStart` at
-the exact impact tick so the battle engine can resolve the hit.
+checks. They draw the animation on screen and call `btPlaybackStart` at the
+exact impact tick so that the battle engine can resolve the hit.
 
-When you cast Fire, call down Bolt, or unleash a sword in battle, this folder is
-what lights up the darkened arena. The sections below cover ability dispatch,
-palette ramps, glowing trails, assembly blitters, unused effects, and the file
-map. For how effects stay decoupled from combat rules, see
+When a party member casts Fire, calls down Bolt, or unleashes a sword in battle,
+the code in this folder lights the darkened arena. The sections below cover
+ability dispatch, palette ramps, glowing trails, assembly blitters, unused
+effects, and the file map. How effects stay decoupled from combat rules is
+described in
 [Battle & Effects](../../../../docs/tbs/battle.md#decoupled-battle-effects-and-the-playback-queue).
 
 ## Dispatch, variants, and the 128×128 brightness canvas
@@ -21,17 +22,17 @@ map. For how effects stay decoupled from combat rules, see
 ![Garet casts Heat Wave at Mia: an additive brightness canvas makes fire glow across the darkened battlefield](https://alchemy.pascalpixel.com/abilities/heat-wave.gif)
 
 `battle_effect_table.c` maps every ability to an `(effectId, variant)` pair, so
-tiered spells like Quake, Earthquake, and Quake Sphere share one handler at
-variants `0`, `1`, and `2`. Families reuse art generously: Herbs borrow Ply's
+tiered spells such as Quake, Earthquake, and Quake Sphere share one handler at
+variants `0`, `1`, and `2`. Families reuse art widely: Herbs borrow Ply's
 sparkles, Gaia and Rockfall share one rock-wall handler, and
 `battle_effect_casting_impact.c` drives 8 Djinn plus many weapon unleashes.
 
 Nearly every effect draws 6-bit brightness values (`0..63`) onto a **128×128
-software canvas**, then maps those values through an effect-supplied 64-color
-palette ramp. That way, the exact same drawing routine comes out as fire under
-one ramp and as ice under another. Most spells stretch the canvas 2×
-horizontally and blend additively so blasts glow like light, while solid effects
-like Quake display 1× opaque so pillars hide sprites behind them.
+software canvas**, then maps those values through an effect-supplied 64-colour
+palette ramp. The same drawing routine therefore appears as fire under one ramp
+and as ice under another. Most spells stretch the canvas 2× horizontally and
+blend additively so blasts glow like light, while solid effects such as Quake
+display 1× opaque so pillars hide sprites behind them.
 
 ## VBlank transfer and glowing trails
 
@@ -39,9 +40,9 @@ like Quake display 1× opaque so pillars hide sprites behind them.
 
 Handlers draw onto a RAM copy of the canvas and wait a tick via `sySynch(1)`. At
 VBlank, a transfer event copies the canvas to VRAM and immediately applies one
-of four post-copy decay modes to RAM. That's how Fire's fireballs leave glowing
-tails nobody explicitly draws: **the tail is last tick's fireball, a quarter
-dimmer.**
+of four post-copy decay modes to RAM. This is how Fire's fireballs leave glowing
+tails that no code draws explicitly: **the tail is last tick's fireball, a
+quarter dimmer.**
 
 | Post-transfer mode    | Visual result                                     |
 | --------------------- | ------------------------------------------------- |
@@ -63,11 +64,11 @@ dimmer.**
   sizes so particles shrink smoothly as they die.
 - **Viewport framing and HBlank lines:** Effects use GBA display windows (`WIN0`
   and `WIN1`) to frame the viewport while darkening the backdrop. They also
-  register temporary HBlank DMA events for per-scanline effects like Ice's
+  register temporary HBlank DMA events for per-scanline effects such as Ice's
   slanted shard band, Heartrender's wave, and Meteor's sky gradient. Every
   handler unregisters its events before freeing heap memory.
-- **Starting point and unused handlers:** Read
-  [`battle_effect_bolt.c`](battle_effect_bolt.c) for a short handler loop.
+- **Starting point and unused handlers:**
+  [`battle_effect_bolt.c`](battle_effect_bolt.c) contains a short handler loop.
   `btEffectRunUnusedSevereBlowLeap` (`battle_effect_thrash.c`) goes unused in
   TBS and becomes Severe Blow in _The Lost Age_.
   `btEffectRunUnusedTriangleStrike` (`battle_effect_bind.c`) is unused in both

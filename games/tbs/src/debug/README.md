@@ -4,23 +4,23 @@ This page is a guide to the `games/tbs/src/debug/` folder of the Alchemy
 project. Camelot's developer test rooms, debug menus, and testing shortcuts
 still ship inside Golden Sun: The Broken Seal behind a single global flag.
 
-The team didn't walk from Vale to Venus Lighthouse every time they wanted to
-test a room. Their scene selector, flag editor, palette editor, cheats, and 10
-test rooms all sit behind one global byte, `DebugMode`. Boot code in
-`system/system_start_up.c` clears it to `0`, and only an unreachable sprite
+The developers appear not to have walked from Vale to Venus Lighthouse each time
+a room needed testing. Their scene selector, flag editor, palette editor,
+cheats, and 10 test rooms all sit behind one global byte, `DebugMode`. Boot code
+in `system/system_start_up.c` clears it to `0`, and only an unreachable sprite
 viewer ever turns it on.
 
-Once enabled, button combos open live debugging tools right on top of the field
-or let you jump straight into test rooms packed with Djinn, items, and UI
-triggers. Below are all the `DebugMode` shortcuts and the three debug overlays.
-For an overview of how `DebugMode` is gated, see
+Once it is enabled, button combinations open live debugging tools over the field
+or jump directly into test rooms stocked with Djinn, items, and UI triggers. The
+sections below list all the `DebugMode` shortcuts and the three debug overlays.
+An overview of how `DebugMode` is gated is given in
 [Debug Mode](../../../../docs/tbs/debug.md).
 
 ## `DebugMode` shortcuts and flags
 
 ![The TBS debug scene selector opened in Vale, stepping through SPWV00, PLOGV00, WORLD, UTIL, TITLE, MENU, and GET_ITEM](https://alchemy.pascalpixel.com/guides/debug/map-select.gif)
 
-When `DebugMode` is non-zero in memory (initialized to `0` inside `syInit()` in
+When `DebugMode` is non-zero in memory (initialised to `0` inside `syInit()` in
 `system/system_start_up.c`), the retail game enables every hook below:
 
 | Input or Flag                              | Where     | Effect                                                                                                                                                                              |

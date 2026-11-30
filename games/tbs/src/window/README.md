@@ -11,8 +11,8 @@ debug overlays used across the game's engines.
 
 Whenever a villager's portrait slides up beside a zooming border and text types
 out letter by letter, this code does the work without stalling the game loop.
-Below are the decoding and typing mechanics, the Pause and Save UI, and a full
-file map. For the conceptual architecture, see
+The sections below cover the decoding and typing mechanics, the Pause and Save
+UI, and a full file map. The conceptual architecture is described in
 [Dialogue, Menus & Shops](../../../../docs/tbs/ui.md).
 
 ## How it works, and decoding

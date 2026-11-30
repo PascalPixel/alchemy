@@ -7,7 +7,7 @@ the libraries linked into both Golden Sun cartridges.
 Both games compile these shared C and assembly reconstructions for chip
 identification, sector erases, timing waits, and byte programming on the 64 KB
 flash save chip (`flash/`), and for the MusicPlayer2000 (`sound/`, known as
-`m4a` in GBA decompilations) audio driver.
+`m4a` in other GBA reconstructions) audio driver.
 
 Camelot's own higher-level wrappers stay inside each game's tree. Save sector
 management lives in `system_bup.c`, audio volume ramps live in `sound/`, and
@@ -22,7 +22,7 @@ Camelot's custom IWRAM mixers sit beside each game's system library.
   - `flashsst.c`, `flashmx.c`, `flashat.c`, `flashtab.c`: Chip parameter structs
     and lookup table.
 - **`sound/`:**
-  - `sound.c`: Initialization (`m4aSoundInit`) and music-player control API.
+  - `sound.c`: Initialisation (`m4aSoundInit`) and music-player control API.
   - `driver.c`: Core sequencer, CGB channel control, and track commands.
   - `tables.c`: Jump table and pitch lookup tables.
   - `clear_buffer.s`, `mixer.s`, `umul_high.s`: Handwritten assembly for song
@@ -75,5 +75,5 @@ comes from the active game's headers and linker script.
   (`mplay_main.s`), unreferenced older driver copies (`leftover_driver.s`,
   `player_work_copy.c`, `dummy_func_work_copy.c`), and two unused BIOS wrappers
   (`bios_sound_driver_mode.s`). Because TLA overrides `MPlayMain` and
-  `ply_note`, the shared definitions in `clear_buffer.s` are marked weak so TBS
-  links them while TLA overrides them cleanly.
+  `ply_note`, the shared definitions in `clear_buffer.s` are marked weak so that
+  TBS links them while TLA overrides them.

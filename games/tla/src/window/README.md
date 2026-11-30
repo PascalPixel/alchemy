@@ -4,15 +4,15 @@ This page is a guide to the `games/tla/src/window/` folder of the Alchemy
 project. Every text box, dialogue line, Pause screen, Save menu, and battle
 command window in Golden Sun: The Lost Age is drawn by its code.
 
-Whenever a villager talks in Daila, a damage line scrolls in combat, or you
-press Start to save your quest, this 12-window system handles box zooms,
+Whenever a villager talks in Daila, a damage line scrolls in combat, or Start is
+pressed to save the quest, this 12-window system handles box zooms,
 context-Huffman message decoding (`mnMessageDecode`), and proportional text
 typing. Unlike The Broken Seal, The Lost Age keeps all 12 windows active across
 every language edition.
 
 The sections below cover the window event hooks, context-Huffman decoding, text
 rendering backends, the Pause and Save UI, and a file map of shared battle and
-debug screens. For the conceptual architecture, see
+debug screens. The conceptual architecture is described in
 [Dialogue, Menus & Shops](../../../../docs/tla/ui.md).
 
 ## How it works, and context-Huffman decoding
@@ -45,8 +45,8 @@ debug screens. For the conceptual architecture, see
 with every box sharing one palette. Two game flags let restricted scenes block
 saving (`Cannot save here` or `This is no place for that!`). `screens_save.c`
 lists all three slots from compact summary headers without reading full 12 KB
-save slots (see [System library](../system/README.md#saving-and-flash) for flash
-write safety).
+save slots (flash write safety is covered in
+[System library](../system/README.md#saving-and-flash)).
 
 ## File map
 
@@ -60,4 +60,4 @@ write safety).
 | `screens.c`, `screens_internal.h`, `screens_battle_*.c`                                                | Shared battle menus (command row, Psynergy, Djinn, Item, Summon, preview, reserves, and more)  |
 | `screens_party_status.c`, `screens_name_entry.c`, `screens_icon_menu.c`, `screens_debug.c`             | Party status, name entry, icon menus, joined and link timers, and scene and flag debug editors |
 | `message_decode.s`, `glyph_arm.c`, `window_spans.c`, `decompress_4bpp.s`, `expand_*.s`                 | Fast ARM and assembly Huffman decoding, span drawing, and 1bpp-to-4bpp glyph blitting          |
-| `articles.c`, `counted_nouns.c`, `item_genders.c`, `message_speed.c`, `keyboard*.tsv`, `progress*.png` | European grammar tables, text speeds, localized keyboards, progress bars, and `stubs.s`        |
+| `articles.c`, `counted_nouns.c`, `item_genders.c`, `message_speed.c`, `keyboard*.tsv`, `progress*.png` | European grammar tables, text speeds, localised keyboards, progress bars, and `stubs.s`        |

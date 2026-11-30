@@ -2,7 +2,7 @@
 
 This page is a guide to the `games/tbs/src/game/` folder of the Alchemy project.
 It holds the core RPG rules, data tables, and top-level engine switcher that
-power Golden Sun: The Broken Seal.
+drive Golden Sun: The Broken Seal.
 
 The seven master definition tables for items, abilities, enemies, classes,
 Djinn, summons, and characters all live here. Alongside them sit `UNIT` stat
@@ -10,9 +10,10 @@ recalculation, all 4,096 game flags, and the shared combat math used across
 battles and menus. This folder also houses `gmMainRoutineRun`, which switches
 between the game's engines.
 
-When you level up Isaac, swap a Djinni to see a new class, or check why a weapon
-hits so hard, the numbers come straight from these files. Below are the seven
-definition tables and a complete file map. For the conceptual model, see
+When Isaac gains a level, a Djinni is swapped to reach a new class, or the
+strength of a weapon's hit is examined, the numbers come from these files. The
+sections below give the seven definition tables and a complete file map. The
+conceptual model is described in
 [RPG Data & Rules](../../../../docs/tbs/rpg-data.md).
 
 ## Definition tables

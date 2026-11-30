@@ -4,23 +4,22 @@ This page is a guide to the `games/tla/src/debug/` folder of the Alchemy
 project. Five developer test overlays and twelve debug rooms still ship on the
 retail Golden Sun: The Lost Age cartridge.
 
-Camelot's developers didn't sail from Idejima to Mars Lighthouse every time they
-wanted to test a room. Their scene selector, flag editor, palette editor, battle
-cheats, four hidden boot starts, and 12 test rooms all stay inside the game
-behind one global byte, `DebugMode`. Inside `system/system_start_up.c`,
-`syInit()` clears it to `0`, and only an unreachable sprite viewer ever turns it
-on.
+Camelot's developers did not have to sail from Idejima to Mars Lighthouse each
+time a room needed testing. Their scene selector, flag editor, palette editor,
+battle cheats, four hidden boot starts, and 12 test rooms all remain inside the
+game behind one global byte, `DebugMode`. Inside `system/system_start_up.c`,
+`syInit()` clears it to `0`, and only an unreachable sprite viewer ever sets it.
 
-The two tables below map every `DebugMode` button shortcut across the game and
-walk through the five debug overlays stored here. For an overview of how
-`DebugMode` is gated, see [Debug Mode](../../../../docs/tla/debug.md).
+The two tables below list every `DebugMode` button shortcut across the game and
+describe the five debug overlays stored here. An overview of how `DebugMode` is
+gated is given in [Debug Mode](../../../../docs/tla/debug.md).
 
 ## `DebugMode` shortcuts and tools
 
 ![The debug scene selector opened in Daila steps through DELY00 Daila, WORLD, SHOPTEST, and YAMTEST2 Psynergy Test 2](https://alchemy.pascalpixel.com/tla/guides/debug/map-select.gif)
 
-When `DebugMode` is non-zero, the retail game unlocks these shortcuts (grep
-`games/tla/src/` for `DebugMode` to see every hook):
+When `DebugMode` is non-zero, the retail game unlocks these shortcuts (a search
+of `games/tla/src/` for `DebugMode` finds every hook):
 
 | Input or flag                                     | Where it lives                                         | Effect                                                                                                          |
 | ------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -37,7 +36,7 @@ When `DebugMode` is non-zero, the retail game unlocks these shortcuts (grep
 
 ## The five debug overlays (12 test rooms)
 
-The final 12 of TLA's 325 scenes live across five overlays here, each linking
+The final 12 of TLA's 325 scenes are held in five overlays here, each linking
 [`../scene/entry.s`](../scene/entry.s) with `scInit` through `scPrepareMap`:
 
 | File                                     | Purpose                                                                                                                                                                                                                                                                                                                                        |

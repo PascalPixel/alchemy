@@ -2,15 +2,15 @@
 
 The system library is the foundation underneath Golden Sun: The Broken Seal.
 
-Every time you turn on the Game Boy Advance, walk through Vale, fight a battle
-in Goma Cave, or save your quest, the same small set of system routines keeps
-the console moving. It owns power-on setup, top-level engine switching, the
-blocking tick loop, the 20-slot event table, temporary heaps, compressed scene
-overlays, atomic flash saving, and link-cable I/O.
+Whenever the Game Boy Advance is switched on, Isaac walks through Vale, a battle
+is fought in Goma Cave, or the quest is saved, the same small set of system
+routines keeps the console running. The library owns power-on setup, top-level
+engine switching, the blocking tick loop, the 20-slot event table, temporary
+heaps, compressed scene overlays, atomic flash saving, and link-cable I/O.
 
-Camelot built this runtime around four straightforward ideas. Once those four
-ideas click, almost every file in the codebase becomes easy to read, because
-even long cutscenes and multi-layered menus follow the exact same rhythm.
+Camelot built this runtime around four ideas. With those four understood, almost
+every file in the codebase becomes readable, because even long cutscenes and
+multi-layered menus follow the same rhythm.
 
 ## 1. The engine loop and cold starts
 
@@ -51,15 +51,14 @@ flowchart TD
 - **Lucky Dice (`ENGINE_LUCKY_DICE`) and Lucky Wheels (`ENGINE_LUCKY_WHEELS`):**
   Run Tolbi's two minigames as standalone engines.
 - **Menus and shops are not engines.** They are ordinary blocking C functions
-  called from inside the field engine, and they return straight back to their
-  caller.
+  called from inside the field engine, and they return directly to their caller.
 
-Between every two engines, `gmMainRoutineRun` wipes the slate clean. It clears
-the event table, resets both bump allocators (`IwramHeap` in 32 KB fast RAM and
+Between every two engines, `gmMainRoutineRun` resets the runtime. It clears the
+event table, resets both bump allocators (`IwramHeap` in 32 KB fast RAM and
 `EwramHeap` in 256 KB main RAM, each handing out memory like a stack of plates),
-stops looping sounds, and turns off scanline (**HBlank**) effects. When you
-leave Goma Cave for a random battle and win, the cave is torn down before the
-fight and rebuilt from scratch when you come back.
+stops looping sounds, and turns off scanline (**HBlank**) effects. When the
+party leaves Goma Cave for a random battle and wins, the cave is torn down
+before the fight and rebuilt from scratch on return.
 
 Only **three persistent global blocks** outside the heaps survive an engine
 change:
@@ -84,9 +83,9 @@ right destination.
 
 ![A villager by Vale's river waits for the A Button. Watch the river behind him: it keeps flowing the whole time he waits.](https://alchemy.pascalpixel.com/guides/engine/waiting-talk.gif)
 
-Instead of putting a giant `while (running)` loop at the top of `main()`, The
-Broken Seal puts its tick loop inside one blocking function,
-`sySynch(Sint32 ticks)` in `system_frame.c`:
+Rather than placing a `while (running)` loop at the top of `main()`, The Broken
+Seal places its tick loop inside one blocking function, `sySynch(Sint32 ticks)`
+in `system_frame.c`:
 
 ```c
 void sySynch(Sint32 ticks)
@@ -122,11 +121,11 @@ flowchart LR
   class vblank hardware
 ```
 
-If you have worked with coroutines, foreground C is the one coroutine, and
-`sySynch()` is its yield and scheduler rolled into one. A night at an inn reads
-like plain prose: wait, fade to black, play the jingle and wait for it to
-finish, restore HP and PP, and fade back in. No state machine tracks how far
-through the night you are. **Your place in the code is the memory.**
+In coroutine terms, foreground C is the one coroutine, and `sySynch()` is both
+its yield and its scheduler. A night at an inn reads as a plain sequence: wait,
+fade to black, play the jingle and wait for it to finish, restore HP and PP, and
+fade back in. No state machine tracks how far through the night the party is.
+**The position in the code is the memory.**
 
 ### Events versus actor scripts
 
@@ -137,7 +136,7 @@ registered per-tick C callback. It is _not_ a cutscene (cutscenes are blocking C
 (`EVENT_PASS_VBLANK = 0x480`) run inside `syVBlankHandler` to copy finished
 buffers into VRAM.
 
-Four simple rules govern events:
+Four rules govern events:
 
 - **Events run only inside `sySynch()`.** While dialogue waits for `A`, it loops
   on `sySynch(1)`, which keeps Vale's river and townsfolk moving behind the box.
@@ -157,8 +156,8 @@ SC_ANIMATION(1),          /* stand */
 SC_WAIT(20),              /* count down 20 ticks inside this actor */
 ```
 
-- **Event slots carry no user data.** Persistent state lives in a numbered heap
-  slot in `HeapSlots`, such as `FieldStateWork` or `MenuState`.
+- **Event slots carry no user data.** Persistent state is held in a numbered
+  heap slot in `HeapSlots`, such as `FieldStateWork` or `MenuState`.
 
 |                    | `sySynch(20)` in C                                               | `SC_WAIT(20)` in an actor script                        |
 | ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------- |
@@ -184,7 +183,7 @@ finishes. `fdActorWalkToAndWait` gives up after **600 ticks (10 seconds)** so a
 blocked actor can never soft-lock a cutscene. Because an event cannot block or
 start a conversation directly, events write a
 **[field request](glossary.md#field-request)** into `FieldStateWork`, and
-`fdEngineRun` services it right after `sySynch(1)` returns.
+`fdEngineRun` services it immediately after `sySynch(1)` returns.
 
 | Written as                         | Where          | What it does                                                               |
 | ---------------------------------- | -------------- | -------------------------------------------------------------------------- |
@@ -197,8 +196,8 @@ start a conversation directly, events write a
 
 ### A talk, tick by tick
 
-Suppose Isaac walks up to a villager in Vault and you press `A`. Here is who
-runs what across six clean steps:
+Isaac walks up to a villager in Vault and the player presses `A`. The six steps
+below show which code runs at each point:
 
 1. `fdEngineRun` sits in its walking loop calling `sySynch(1)` over and over. It
    is the only foreground code waiting.
@@ -210,19 +209,19 @@ runs what across six clean steps:
    matching `CUE_TALK` row, and starts the talk. Zero ticks have passed.
 4. The talk handler marks the villager paused, turns both characters to face
    each other, and requests a dialogue window (`mnWindowCreate`), which returns
-   right away.
+   at once.
 5. Foreground code now loops `sySynch(1)` until the window closes. Each tick,
    `mnWindowSystemUpdate` grows the box, types a few glyphs, and watches for
    `A`. Because the villager is paused, `fdActorUpdateAllOnField` skips him so
    his `SC_WAIT` countdown stays frozen.
-6. You press `A`. `mnWindowSystemUpdate` shrinks and closes the box, ending the
-   loop. The villager unpauses, Isaac returns to `SC_PLAYER`, `fdEngineRun`
-   resumes its walking loop, and the villager's countdown picks up right where
-   it stopped.
+6. The player presses `A`. `mnWindowSystemUpdate` shrinks and closes the box,
+   ending the loop. The villager unpauses, Isaac returns to `SC_PLAYER`,
+   `fdEngineRun` resumes its walking loop, and the villager's countdown resumes
+   where it stopped.
 
 ### When nothing waits: VBlank and slowdown
 
-During a tick, game code never writes straight to visible sprite hardware
+During a tick, game code never writes directly to visible sprite hardware
 (**OAM**). Instead, it fills RAM buffers and queues hardware register changes
 through `syIOWriteQueueStore*`. At every ~60 Hz hardware
 [VBlank](glossary.md#wait-tick-frame-vblank-and-slowdown), `syVBlankHandler`
@@ -230,11 +229,11 @@ commits finished ticks atomically whenever `TickRenderPending` is set. It also
 increments `FrameCount`, runs VBlank-pass events, polls buttons, and steps the
 audio mixer (`MixerEnter`) on every refresh.
 
-If a heavy tick runs longer than one frame (~1/60 second), VBlank simply shows
-the previous frame again and commits the new tick on the next VBlank. That gives
+If a heavy tick runs longer than one frame (~1/60 second), VBlank shows the
+previous frame again and commits the new tick on the next VBlank. The result is
 tear-free **slowdown** while the music holds exact tempo. If game code ever
 stopped calling `sySynch()`, the screen would freeze on a still picture while
-the music kept playing on.
+the music continued playing.
 
 ## 3. Compressed scene overlays
 
@@ -245,7 +244,7 @@ stores scene code compressed inside the 1,000-row
 overlays**. Related rooms often share one overlay, such as Crossbone Isle and
 all nine floors of its cave.
 
-When you enter a scene, `syOverlayLoad` unpacks its overlay into a fixed 32 KB
+When a scene is entered, `syOverlayLoad` unpacks its overlay into a fixed 32 KB
 EWRAM buffer (`0x02008000`) and patches its long branches, overwriting the
 previous overlay. Overlays never call each other directly. Shared helpers in
 `scene/shared/` compile into each overlay that includes them. The resident main
@@ -258,7 +257,7 @@ overlay at all.
 
 ![Isaac opens the Pause menu in Vale and saves to slot 1: Saving... holds briefly while the new copy is written and verified before the old sector is retired](https://alchemy.pascalpixel.com/guides/runtime/save.gif)
 
-A save file writes the exact three persistent blocks that survive an engine
+A save file holds exactly the three persistent blocks that survive an engine
 transition: `GameFlags`, `MainRoutineStateWork`, and `ActorSnapshotWork`
 (captured fresh as saving begins).
 

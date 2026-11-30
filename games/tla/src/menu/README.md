@@ -2,16 +2,17 @@
 
 This page is a guide to the `games/tla/src/menu/` folder of the Alchemy project,
 where the field menu system, opening intro, and ending credits of Golden Sun:
-The Lost Age all live.
+The Lost Age are all kept.
 
-Open the menu on the field and you land here for Psynergy, Djinn, Item, and
-Status, all expanded for an eight-member party with four heroes per page plus
-sorting, reorder, and reference shortcuts. This folder also holds two standalone
-resident modules for the pre-Title intro sequence and the ending credits.
+Opening the menu on the field runs the code here for Psynergy, Djinn, Item, and
+Status, all expanded for an eight-member party with four characters per page
+plus sorting, reorder, and reference shortcuts. This folder also holds two
+standalone resident modules for the pre-Title intro sequence and the ending
+credits.
 
-Read on for implementation notes on the Start-to-close unwind, live Djinn stat
-previews, and the self-playing Echo tutorial, followed by a file map of every
-source file. For the conceptual architecture, see
+The sections below give implementation notes on the Start-to-close unwind, live
+Djinn stat previews, and the self-playing Echo tutorial, followed by a file map
+of every source file. The conceptual architecture is described in
 [Dialogue, Menus & Shops](../../../../docs/tla/ui.md#call-stack-8-member-field-menus).
 
 ## Implementation notes and TLA shortcuts
@@ -20,15 +21,15 @@ source file. For the conceptual architecture, see
 
 - **Start-to-close unwind:** A small event watches for `Start` and sets one
   shared unwind flag. Every nested blocking prompt treats that flag as `B`,
-  backing out cleanly to the icon bar from any depth.
+  backing out to the icon bar from any depth.
 - **Party-only vs. deferred field actions (`menu_use.c`):** Healing, equipping,
   and Djinn swaps run directly inside the menu. World-affecting Psynergy writes
   a request into `FIELD_STATE` and unwinds so `fdEngineRun` casts it on the
   field.
 - **Live-copy Djinn preview (`menu_djinn_preview.c`):** Clones the character's
-  `UNIT`, applies the Djinni change for real, calls `gmUnitCalculate`
+  `UNIT`, applies the actual Djinni change, calls `gmUnitCalculate`
   ([Game logic & tables](../game/README.md)), shows exact stat and class diffs,
-  and restores the clone if canceled.
+  and restores the clone if cancelled.
 - **Self-playing Echo tutorial:** When Echo joins near Daila, the real Djinn
   screen opens and feeds synthetic button presses roughly 1.5 seconds apart.
 - **8-member pagination and convenience shortcuts:** Character selectors

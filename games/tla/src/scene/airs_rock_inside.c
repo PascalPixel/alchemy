@@ -109,11 +109,11 @@ enum
 };
 
 // The collision codes this scene reads by name. On the overhead layer a whirlwind ends where it
-// reaches WHIRLWIND_END; on the ground a raised stake's top is STAKE_TOP; in the hall the tower's
-// door is TOWER_DOOR, and the entrance room is left by jumping off ENTRANCE_LEDGE. The Reveal
-// tablet room's stepping stones run north from STONES_SOUTH_END to STONES_NORTH_END on the overhead
-// layer, the five between them vanishing, and its tablet, as the Psynergy Stone room's stone, is
-// examined on its metatile.
+// reaches the whirlwind's end code; on the ground the same code marks a raised stake's top. In the
+// hall the tower's door is one code, and the entrance room is left by jumping off its ledge. The
+// Reveal tablet room's stepping stones run north from the south end's code to the north end's on
+// the overhead layer, the five between them vanishing, and its tablet, as the Psynergy Stone
+// room's stone, is examined on its metatile.
 typedef enum AIRS_ROCK_INSIDE_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STONES_SOUTH_END      = 1,
@@ -150,10 +150,10 @@ typedef enum AIRS_ROCK_INSIDE_FACE_VENTS_VENT
 } AIRS_ROCK_INSIDE_FACE_VENTS_VENT;
 
 // Where a gust stops on the overhead layer (scAirsRockInsideBlowGust), its code less
-// METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_GUST_STOP: up to LAST_BARRIER it blows on, clearing what
-// blocks its path, as the golden barriers of the paired stakes and Wind Stone rooms; a turning
-// bridge reads BRIDGE_NORTH_SOUTH while it runs north and south, and BRIDGE_EAST_WEST while it lies
-// east and west, and the gust turns it the other way.
+// METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_GUST_STOP: up to GUST_STOP_LAST_BARRIER it blows on, clearing
+// what blocks its path, as the golden barriers of the paired stakes and Wind Stone rooms. A
+// turning bridge reads GUST_STOP_BRIDGE_NORTH_SOUTH while it runs north and south and
+// GUST_STOP_BRIDGE_EAST_WEST while it lies east and west, and the gust turns it the other way.
 typedef enum AIRS_ROCK_INSIDE_GUST_STOP
 {
     GUST_STOP_PAIRED_STAKES_NORTH_BARRIER = 0,

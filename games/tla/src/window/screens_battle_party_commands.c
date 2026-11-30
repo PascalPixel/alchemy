@@ -135,7 +135,7 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
 // null, and returns how many.
 Sint32 btUnitListLivingStub(Sint32 sideMask, Uint16 *unitIds);
 
-// The first half of The Broken Seal's BattleBuildPartyActions: each action of a living party member
+// The first half of The Broken Seal's btBuildPartyActions: each action of a living party member
 // who is asleep, confused, charmed or stunned is lost (COMMAND_NONE) and written at *cursor, which
 // moves past them, their count going to *forcedCount; every other member's actions are listed in
 // ready to be chosen. Returns how many are listed.

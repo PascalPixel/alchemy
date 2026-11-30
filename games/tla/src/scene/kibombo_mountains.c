@@ -938,10 +938,9 @@ Sint32 KibomboMountainsTorchScript[] = {
     SC_END,
 };
 
-// Unused: a flame raised 24 pixels and held there, as Naribwe's
-
-// NaribweFlameRises raises the flames over its braziers.
-UNUSED Sint32 KibomboMountainsFlameRisesScript[] = {
+// Unused: an actor stopped and held 24 pixels up, as Naribwe's unseen actors over its braziers
+// are (NaribweHoldOverBrazier).
+UNUSED Sint32 KibomboMountainsHoldRaisedScript[] = {
     SC_ANIMATION(0),
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, toFIXED(24)),

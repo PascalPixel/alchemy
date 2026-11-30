@@ -1,4 +1,5 @@
-// scActorResetScripted as a two-argument callback.
+// Stops an actor, shadowless, and starts ScriptedPartScript, which releases it half a second on;
+// its animation and colour are left as they are. The second argument is not read.
 void scActorResetScriptedFor(ACTOR *actor, Sint32 unused)
 {
     actor->motionFlags    = 0;

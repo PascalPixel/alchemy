@@ -897,7 +897,7 @@ void scApojiiIslandsJumpForward(void)
 #include "shared/actor_emit_ripples.c"
 
 // Unused here: Aqua Rock's stream carries the leader south, splashing, and off a ledge he drops
-// with the water (AquaRockFlowWithStream).
+// with the water (scLeaderFlowWithStream).
 UNUSED void scApojiiIslandsFlowWithStream(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;

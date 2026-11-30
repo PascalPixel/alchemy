@@ -323,6 +323,19 @@ void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 inde
     scTreasureIsleSetSpikyRock(metatiles, index);
 }
 
+// One spiky rock of a red button's list: unless it stands already, it rises, the button's script
+// starting with the first that does; count counts the rocks risen.
+#define RAISE_SPIKY_ROCK_UNLESS_RISEN(rocks, index, risenFlag, count)                              \
+    if (!fdScriptGetFlag(risenFlag))                                                               \
+    {                                                                                              \
+        if ((count) == 0)                                                                          \
+            fdScriptStart();                                                                       \
+        scFieldScriptEndLastingPsynergy(0);                                                        \
+        scTreasureIsleRaiseSpikyRock(rocks, index);                                                \
+        fdScriptSetFlag(risenFlag);                                                                \
+        (count)++;                                                                                 \
+    }
+
 // Stepping on the red button on a small island in the chests' room's water, metatile (9, 15),
 // raises the room's first four spiky rocks out of the water one after another, the camera going to
 // each as it bursts up in a spray: at metatiles (7, 21), (7, 17), (12, 15) and (9, 11). A rock
@@ -331,41 +344,14 @@ void scTreasureIslePressChestsRoomButton(void)
 {
     Sint16 count = 0;
 
-    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0)))
-    {
-        fdScriptStart();
-        scFieldScriptEndLastingPsynergy(0);
-        scTreasureIsleRaiseSpikyRock(TreasureIsleChestsSpikyRocks, 0);
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0));
-        count = 1;
-    }
-    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(1)))
-    {
-        if (count == 0)
-            fdScriptStart();
-        scFieldScriptEndLastingPsynergy(0);
-        scTreasureIsleRaiseSpikyRock(TreasureIsleChestsSpikyRocks, 1);
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(1));
-        count++;
-    }
-    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(2)))
-    {
-        if (count == 0)
-            fdScriptStart();
-        scFieldScriptEndLastingPsynergy(0);
-        scTreasureIsleRaiseSpikyRock(TreasureIsleChestsSpikyRocks, 2);
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(2));
-        count++;
-    }
-    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(3)))
-    {
-        if (count == 0)
-            fdScriptStart();
-        scFieldScriptEndLastingPsynergy(0);
-        scTreasureIsleRaiseSpikyRock(TreasureIsleChestsSpikyRocks, 3);
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(3));
-        count++;
-    }
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(
+        TreasureIsleChestsSpikyRocks, 0, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0), count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(
+        TreasureIsleChestsSpikyRocks, 1, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(1), count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(
+        TreasureIsleChestsSpikyRocks, 2, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(2), count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(
+        TreasureIsleChestsSpikyRocks, 3, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(3), count);
     if (count != 0)
         fdScriptEnd();
 }
@@ -377,32 +363,12 @@ void scTreasureIslePressSpikyRocksRoomButton(void)
 {
     Sint16 count = 0;
 
-    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0)))
-    {
-        fdScriptStart();
-        scFieldScriptEndLastingPsynergy(0);
-        scTreasureIsleRaiseSpikyRock(TreasureIsleSpikyRocksRoomRocks, 0);
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0));
-        count = 1;
-    }
-    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1)))
-    {
-        if (count == 0)
-            fdScriptStart();
-        scFieldScriptEndLastingPsynergy(0);
-        scTreasureIsleRaiseSpikyRock(TreasureIsleSpikyRocksRoomRocks, 1);
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1));
-        count++;
-    }
-    if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2)))
-    {
-        if (count == 0)
-            fdScriptStart();
-        scFieldScriptEndLastingPsynergy(0);
-        scTreasureIsleRaiseSpikyRock(TreasureIsleSpikyRocksRoomRocks, 2);
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2));
-        count++;
-    }
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(
+        TreasureIsleSpikyRocksRoomRocks, 0, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0), count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(
+        TreasureIsleSpikyRocksRoomRocks, 1, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1), count);
+    RAISE_SPIKY_ROCK_UNLESS_RISEN(
+        TreasureIsleSpikyRocksRoomRocks, 2, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2), count);
     if (count != 0)
         fdScriptEnd();
 }
@@ -598,7 +564,7 @@ const CUE *scGetCues(void)
 }
 
 // The water colours' cycle tick, -1 until the first tick saves the palettes.
-extern Sint32 TreasureIsleColorCycleTick[];
+extern Sint32 TreasureIsleColorCycleTick;
 
 // An event: cycles four colours of the two water palettes every eight ticks, saving both palettes
 // the first time.
@@ -614,7 +580,7 @@ void          scTreasureIsleCycleWaterColors(void)
     busy = (Sint8)state->revealActive;
     if (busy != 0)
         return;
-    if (TreasureIsleColorCycleTick[0] == -1)
+    if (TreasureIsleColorCycleTick == -1)
     {
         syWordsCopy(TreasureIsleSavedWaterColorsA.colors,
                     (void *)&BG_PLTT_COLOR(WATER_PALETTE_A, 0),
@@ -626,9 +592,9 @@ void          scTreasureIsleCycleWaterColors(void)
                          sizeof(PALETTE));
         syWordsCopyEntry(
             TreasureIsleWaterColorsB.colors, TreasureIsleSavedWaterColorsB.colors, sizeof(PALETTE));
-        TreasureIsleColorCycleTick[0] = 0;
+        TreasureIsleColorCycleTick = 0;
     }
-    phase = TreasureIsleColorCycleTick[0] / 8 % 4;
+    phase = TreasureIsleColorCycleTick / 8 % 4;
     for (i = 0; i <= 3; i++)
     {
         TreasureIsleWaterColorsA.colors[(phase + i) % 4 + 2] =
@@ -642,7 +608,7 @@ void          scTreasureIsleCycleWaterColors(void)
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(WATER_PALETTE_B, 0),
                         (Uint32)TreasureIsleWaterColorsB.colors,
                         DMA_COPY_WORDS(PALETTE_COLORS / 2));
-    TreasureIsleColorCycleTick[0]++;
+    TreasureIsleColorCycleTick++;
 }
 
 // Treasure Isle's setup for each of its rooms: places the pillars already pushed to their places,
@@ -1171,12 +1137,11 @@ CUE TreasureIsleGuardianCues[] = {
     {CUE_TABLE_END},
 };
 
-Sint32 TreasureIsleColorCycleTick[] = {
-    -1,
-};
+Sint32 TreasureIsleColorCycleTick = -1;
 
 #undef GALE_TALK_CUE
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 #undef EFFECT_SPRITE_PRIORITY
 #undef DRAW_SPIKY_ROCK
+#undef RAISE_SPIKY_ROCK_UNLESS_RISEN

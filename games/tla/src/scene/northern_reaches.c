@@ -294,6 +294,8 @@ void scNorthernReachesFireMagmaBall(void)
         scFieldScriptWait(20);
         fdActorSetPos(ACTOR_CANNON_SMOKE, 0, 0);
         fdActorSetPos(ACTOR_MAGMA_BALL_SHOT, 0, 0);
+        // The screen, white from the blast, clears over 100 ticks; the scene's later transitions
+        // take 8.
         FieldStateWork->transitionFrame = 100;
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
         fdScriptStartScreenTransition();

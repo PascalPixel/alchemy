@@ -14,14 +14,12 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
     SPR               *sprite;
     MAP_GRID_METATILE *metatile;
     FIXED              z;
-    Sint32             flag;
 
     *(MERCURY_LIGHTHOUSE_LIGHTS **)syHeapSlotAllocateEWRAM(HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS,
                                                            sizeof(lights)) = lights;
-    flag = gmFlagGet(FLAG_KEEP_PARTY_POSITION);
-    if (flag == 0)
+    if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
-        DMA_FILL32(flag, lights, sizeof(*lights));
+        DMA_FILL32(0, lights, sizeof(*lights));
         lights->poolBehavior = poolBehavior;
         return;
     }

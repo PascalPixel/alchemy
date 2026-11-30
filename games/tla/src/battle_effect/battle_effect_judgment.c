@@ -394,7 +394,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             }
             else
             {
-                btEffectDrawShadedCircles(state->sheet + JUDGMENT_SHEET_GLOW, size, toFIXED(1));
+                btEffectDrawShadedDiscQuarter(state->sheet + JUDGMENT_SHEET_GLOW, size, toFIXED(1));
             }
             btCanvasBlitMirroredQuarters(
                 state->sheet + JUDGMENT_SHEET_GLOW, JUDGMENT_BURST_X, JUDGMENT_BURST_Y, size);

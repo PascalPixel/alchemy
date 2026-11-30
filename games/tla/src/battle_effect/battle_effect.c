@@ -65,6 +65,7 @@
 #include "battle_effect_spire.c"
 #include "battle_effect_flurry.c"
 #include "battle_effect_gaia.c"
+#include "battle_effect_ulysses.c"
 #include "battle_effect_spider_web.c"
 #include "battle_effect_azul.c"
 #include "battle_effect_positions.c"

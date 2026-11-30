@@ -194,11 +194,11 @@ const Uint16 CruelRuinDiscPitches[]  = {10240, 56579, 56579, 58880};
 // Each disc's yaw, in 65,536ths of a turn.
 const Uint16 CruelRuinDiscYaws[]     = {39680, 42496, 32768, 22016};
 
-// How far each pillar sways, in pixels.
-const Uint8  CruelRuinPillarSways[]  = {24, 48};
+// How far each of Cruel Ruin's two ribbons sways, in pixels.
+const Uint8  CruelRuinRibbonSways[]  = {24, 48};
 
-// Each pillar picture's width, in pixels.
-const Uint8  CruelRuinPillarWidths[] = {24, 32};
+// Each ribbon's width at its base, in pixels.
+const Uint8  CruelRuinRibbonWidths[] = {24, 32};
 
 // The tick each blast goes off on.
 const Uint8  CruelRuinBlastTicks[]   = {7, 37, 45, 58, 74, 80};
@@ -819,7 +819,7 @@ void        (*const BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1])(BATTLE_EFFECT
     [BATTLE_EFFECT_MUCOUS_GEL - 1]              = btEffectRunDelude,
     [BATTLE_EFFECT_RISING_VENOM - 1]            = btEffectRunRisingVenom,
     [BATTLE_EFFECT_SACK - 1]                    = btEffectRunSack,
-    [BATTLE_EFFECT_FIRE_DANCE_UNLEASH - 1]      = btEffectRunFireDanceUnleash,
+    [BATTLE_EFFECT_FIRE_DANCE_PHOENIX - 1]      = btEffectRunFireDancePhoenix,
     [BATTLE_EFFECT_STUN_MUSCLE - 1]             = btEffectRunStunMuscle,
     [BATTLE_EFFECT_ROLLING_FLAME - 1]           = btEffectRunRollingFlame,
     [BATTLE_EFFECT_CAGE - 1]                    = btEffectRunCage,

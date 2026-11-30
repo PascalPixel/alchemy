@@ -187,7 +187,7 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
     camera = RamHeapSlots->cameraState;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     if (mode == DRAIN_MOTES_TRUE_COLLIDE)
-        btEffectDrawShadedCirclesMirrored(sheet, 10, toFIXED(1));
+        btEffectDrawShadedDisc(sheet, 10, toFIXED(1));
     else
         btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
     if (mode == DRAIN_MOTES_DRAIN)

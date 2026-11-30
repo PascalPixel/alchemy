@@ -20,13 +20,13 @@
 #define ICON_GRIM_REAPER_SHIFT  6
 
 // Builds the status icon bits of unit id's statuses into its battle object's activeStatuses, which
-// btStatusIconCycle shows; a called beast's object (BATTLE_OBJECT.visible) keeps its bits. A stun
+// btStatusIconCycle shows; a called beast's object (BATTLE_OBJECT.borrowed) keeps its bits. A stun
 // shows no icon on the Serpent, the Kraken or the Fusion Dragon.
 void btUnitBuildStatusFlags(Sint32 id, BATTLE_OBJECT *object)
 {
     Uint32 flags = 0;
 
-    if (object->visible == 0)
+    if (object->borrowed == 0)
     {
         UNIT *unit   = gmUnitGet(id);
         Sint8 poison = unit->poison;

@@ -95,7 +95,7 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
     {
         switch (kind)
         {
-            case 0: // a class with no attack effect slashes
+            case ATTACK_EFFECT_NONE:
             case ATTACK_EFFECT_SLASH:
             case ATTACK_EFFECT_RISING_SLASH:
             case ATTACK_EFFECT_RISING_SLASH_LOW:

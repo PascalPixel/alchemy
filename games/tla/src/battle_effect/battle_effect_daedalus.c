@@ -1389,7 +1389,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         btEffectSetupBlendedDisplay();
         for (i = 0; i != DAEDALUS_MISSILE + 1 + DAEDALUS_MISSILE_COPIES; i++)
             fdSpriteDestroyStub(state->sprites[i]);
-        battle->arrowTiles = syVRAMCacheAllocateEntry(128);
+        battle->arrowTiles = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
         syPaletteLoadBasicSpriteColors();
         syDMAXCopy((void *)OBJ_PLTT,
                    (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
@@ -1803,7 +1803,7 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
             {
                 size  = grow * 2;
                 cells = MapGridMetatileBuffer;
-                btEffectDrawShadedCircles(cells, size, toFIXED(1));
+                btEffectDrawShadedDiscQuarter(cells, size, toFIXED(1));
             }
             cells = MapGridMetatileBuffer;
             btCanvasBlitMirroredQuarters(cells, FIXEDtoINT(discX), FIXEDtoINT(discY), size);

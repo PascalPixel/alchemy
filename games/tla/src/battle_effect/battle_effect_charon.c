@@ -205,25 +205,6 @@ extern const SCALE CharonFinaleScale;
 // green, and half that in red and blue.
 #define CHARON_FLASH_DIMMING     20
 
-// Steps a colour's levels, red, green and blue, down toward a target's by step in each channel
-// that is more than a step above it.
-#define COLOR_STEP_DOWN(red, green, blue, targetRed, targetGreen, targetBlue, step)                \
-    do                                                                                             \
-    {                                                                                              \
-        if ((blue) > (targetBlue) + (step) - 1)                                                    \
-        {                                                                                          \
-            (blue) -= (step);                                                                      \
-        }                                                                                          \
-        if ((green) > (targetGreen) + (step) - 1)                                                  \
-        {                                                                                          \
-            (green) -= (step);                                                                     \
-        }                                                                                          \
-        if ((red) > (targetRed) + (step) - 1)                                                      \
-        {                                                                                          \
-            (red) -= (step);                                                                       \
-        }                                                                                          \
-    } while (0)
-
 // Charon: over a red wasteland a violet whirlpool turns about a red dome that rises out of it; in a
 // white flash among dark shards Charon appears and slashes across the vortex, and a black shadow
 // sweeps from the left over the foes.
@@ -1192,7 +1173,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 }
                 if (frame <= 371)
                 {
-                    btEffectDrawShadedCircles(
+                    btEffectDrawShadedDiscQuarter(
                         state->sheet + CHARON_ACT_PICTURES, radius, toFIXED(1));
                 }
                 else
@@ -1577,8 +1558,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     }
     args->targets[args->targetCount] = BATTLE_UNIT_LIST_END;
     btActorSpawnObjectsForListStub(args->targets, 0);
-    btEffectDrawShadedCircles(state->sheet, CHARON_COLUMN_END, toFIXED(1));
-    btEffectDrawShadedCircles(state->sheet + CHARON_ACT_PICTURES, CHARON_DROP_RADIUS, toFIXED(1));
+    btEffectDrawShadedDiscQuarter(state->sheet, CHARON_COLUMN_END, toFIXED(1));
+    btEffectDrawShadedDiscQuarter(
+        state->sheet + CHARON_ACT_PICTURES, CHARON_DROP_RADIUS, toFIXED(1));
     syWordsFill(state->sheet + CHARON_BRIGHT_BLOCK,
                 CHARON_TEXTURE_BYTES,
                 CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
@@ -1846,7 +1828,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 WAVE_RADIUS = wave - step;
                 if (wave > 0)
                 {
-                    btEffectDrawShadedCircles(state->sheet, wave, toFIXED(1));
+                    btEffectDrawShadedDiscQuarter(state->sheet, wave, toFIXED(1));
                     btCanvasBlitMirroredQuarters(state->sheet, 60, 60, wave);
                 }
             }

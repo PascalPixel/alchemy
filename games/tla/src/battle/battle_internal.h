@@ -243,13 +243,6 @@ typedef struct SAVED_BATTLE_OBJECT
     Uint16        classId;
 } SAVED_BATTLE_OBJECT;
 
-// One kept formation: its record and its average level, -1 while empty.
-typedef struct FORMATION_CANDIDATE
-{
-    Sint16 recordId;
-    Sint32 score : 16;
-} FORMATION_CANDIDATE;
-
 // An ENEMY_DEFINITION as btAIChooseAction reads its abilities: through a pointer two bytes past its
 // start.
 typedef struct AI_ENEMY_REST

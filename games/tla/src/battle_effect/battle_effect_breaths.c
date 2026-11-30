@@ -188,7 +188,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     size = BreathMaxSizes[args->variant];
                 if (size > 0)
                 {
-                    btEffectDrawShadedCirclesMirrored(state->sheet + BREATH_GLOW, size, toFIXED(1));
+                    btEffectDrawShadedDisc(state->sheet + BREATH_GLOW, size, toFIXED(1));
                     draw[1](canvas,
                             state->sheet + BREATH_GLOW,
                             mouthX - size / 2,
@@ -208,7 +208,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     size = 104 - frame * 2;
                 half = size >> 1;
                 size = half * 2;
-                btEffectDrawShadedCirclesMirrored(state->sheet + BREATH_GLOW, size, toFIXED(1));
+                btEffectDrawShadedDisc(state->sheet + BREATH_GLOW, size, toFIXED(1));
                 draw[1](canvas,
                         state->sheet + BREATH_GLOW,
                         mouthX - (size >> 1),

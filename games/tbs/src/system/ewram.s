@@ -1,11 +1,5 @@
+	.include "games/tbs/src/system/ram.inc"
 	.section .sym_ewram,"aw",%nobits
-.macro ram name, size=0
-    .global \name
-\name:
-.if \size
-    .space \size
-.endif
-.endm
 	ram BupBuffer, 64
 	ram GameFlagBytes, 512
 	ram MainRoutineStateWork, 320

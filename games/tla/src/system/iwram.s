@@ -1,11 +1,5 @@
+	.include "games/tla/src/system/ram.inc"
 	.section .sym_iwram_slots,"aw",%nobits
-.macro ram name, size=0
-    .global \name
-\name:
-.if \size
-    .space \size
-.endif
-.endm
 	ram HeapSlotsWork, 112
 	.section .sym_iwram,"aw",%nobits
 	.space 96

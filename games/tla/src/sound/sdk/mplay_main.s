@@ -34,9 +34,7 @@
 @ steps its fade and, as often as its tempo allows, every track's song
 @ commands and notes, then updates each channel's volume and pitch.
 	.include "games/tla/src/system/stub.inc"
-
-	.equ SOUND_INFO_PTR, 0x03007ff0
-	.equ ID_NUMBER,      0x68736d53
+	.include "games/common/sdk/sound/sound_info.inc"
 
 	.section .text,"ax",%progbits
 	.balign 4
@@ -971,6 +969,6 @@ Func081c0c0c:
 	pop {pc}
 	bx r3
 .L_mplay_sound_info_ptr:
-	.4byte SoundInfoPointer
+	.4byte SOUND_INFO_PTR
 .L_mplay_ident:
 	.4byte ID_NUMBER

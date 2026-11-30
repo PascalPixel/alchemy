@@ -1,11 +1,55 @@
-@ Why assembly: fixed-point multiply/divide consume both smull halves from
-@ non-consecutive registers; WordsClear/WordsFill/WordsCopy save r5-r9 without
-@ lr and dispatch via computed add pc; syIWRAMSquart uses unshifted movs r1, r0
-@ with bxmi; syIWRAMExpandBitRuns and syIWRAMDecompress branch on shift carry;
-@ matrix routines use fp as a product high half and address CurrentMatrix via
-@ pc-relative adr; divide/remainder wrappers use custom (r0, r1) return linkage
-@ and unshifted movs; syHalt loops on svc 0x00030000. All Thumb-callable ARM
-@ entries use arm_entry or arm_entry_fallthrough veneers.
+@ Why every routine here but syHalt is assembly:
+@ each Thumb entry (arm_entry, or arm_entry_fallthrough after ARM code that
+@ falls into it; stub.inc) is a bx pc that switches to the ARM code that
+@ follows, a mode switch inside a function; the halfword after bx pc is never
+@ run from Thumb. Each routine's own tells follow.
+@ Why syIWRAMMulFX is assembly:
+@ smull r2, r0, r1, r0 puts the low half in r2 and the high half in r0.
+@ mulsidi3 writes a DI register pair, RdHi = RdLo + 1, earlyclobbered and so
+@ apart from both inputs; here RdHi is r0, not r3, and is also an input. So
+@ this multiply did not come from mulsidi3. smulsi3_highpart can emit this
+@ same smull, but its low half is a dead scratch, and orr r0, r0, r2, lsr #16
+@ reads it.
+@ Why syIWRAMDivFX is assembly:
+@ smull r3, r0, r1, r0 leaves both halves live in nonconsecutive r3/r0, and
+@ orr r0, r0, r3, lsr #14 reads both. The DI multiply patterns need RdHi =
+@ RdLo + 1; smulsi3_highpart leaves its low half dead.
+@ Why syIWRAMWordsClear and syIWRAMWordsFill are assembly:
+@ push saves r5-r9 without lr, and the computed add pc, pc, ip, lsr #3 enters
+@ the unrolled store body partway; syIWRAMWordsClear falls through into
+@ syIWRAMWordsFill.
+@ Why syIWRAMSquart is assembly:
+@ movs r1, r0 copies and tests without a shift. The compilers' copy-and-test
+@ (*movsi_compare0) is subs r1, r0, #0; a register-to-register movs comes only
+@ with a shift.
+@ Secondary: the sign exit that follows is bxmi lr. *movsi_compare0 sets plain
+@ CC, where a signed < 0 test is lt; mi is the CC_NOOV spelling, which a
+@ copy-and-test never has.
+@ Why syIWRAMExpandBitRuns is assembly:
+@ bcc and bcs consume the carry set by lsls r3 in the bit-run loop.
+@ Why syIWRAMTransformVector and syIWRAMMultiMatrix are assembly:
+@ fp is a product high half rather than a frame pointer; stmia writes
+@ arithmetic-transformed vectors, not compiler block-copy data.
+@ syIWRAMMultiMatrix also copies and tests without a shift (movs r1, r1).
+@ Secondary: both read CurrentMatrix, data placed inside this code, through a
+@ pc-relative adr.
+@ Why syIWRAMSignedRemainder to syIWRAMUnsignedDivide are assembly:
+@ each signed entry falls through into its unsigned one when neither argument
+@ is negative. The signed paths copy and test with unshifted movs
+@ (movs r2, r1); the signed divide path and syIWRAMUnsignedRemainder return
+@ through ip (mov ip, lr ... bx ip). The core returns the quotient in r0 and the
+@ remainder in r1; the remainder wrappers read that second result
+@ (mov r0, r1), a custom internal linkage. lsrs r0, ip, #32 / bcc branches on
+@ the carry of the shift, the sign bit of eor ip, r0, r1.
+@ Why syIWRAMDecompress is assembly:
+@ push saves r5/r6/r7 without lr, and bcc consumes the carry of
+@ lsrs r3, r3, #1.
+@ Why syIWRAMWordsCopy is assembly:
+@ push saves r5-r9 without lr, and the computed add pc, pc, ip, lsr #2 enters
+@ the unrolled copy body partway.
+@ Why syHalt is assembly:
+@ the ARM loop runs svc 0x00030000, a software interrupt, then branches back to
+@ that same svc.
 	.include "games/tla/include/edition.inc"
 	.include "games/tla/src/system/stub.inc"
 
@@ -250,8 +294,9 @@ CurrentMatrixTranslation:
 	mov	r1, r0
 	mov	r0, #0
 .L_divide_core:
-	@ Dual-mode Thumb->ARM entry (bx pc; .2byte 0x0200 / ARM andeq r4, r0, #120, 14)
-	.4byte	0x02004778
+	@ The dual-mode word again, with no Thumb caller: the fall-through above
+	@ and the bcc and bl to .L_divide_core all run it as andeq.
+	arm_entry_fallthrough
 	cmp	r2, #0x4000
 	bcs	.L_divide_16
 	ldr	r3, .L_reciprocal_table

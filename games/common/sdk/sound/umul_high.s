@@ -6,6 +6,7 @@
 @ transfers into SoundMainRAM, which consumes its live stack and saved
 @ register state and returns for it, a linkage no procedure-call standard
 @ produces.
+	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 	.thumb
 	.global umul3232H32
@@ -80,9 +81,9 @@ SoundMain:
 @ Never run: a zero halfword after bx r3 that word-aligns the pool.
 	.2byte	0x0000
 .Lsound_info:
-	.4byte 0x03007ff0
+	.4byte SOUND_INFO_PTR
 .Lident:
-	.4byte 0x68736d53
+	.4byte ID_NUMBER
 .Lmixer_ram:
 	.4byte SoundMainRAM
 .Lvcount:

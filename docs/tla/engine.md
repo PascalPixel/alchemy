@@ -31,9 +31,9 @@ flowchart TD
   loop(["gmMainRoutineRun: wipe heaps & events, read next engine"])
   loop --> field(["🏡 Field engine (one scene)"])
   loop --> battle(["⚔️ Battle engine (ENGINE_BATTLE)"])
-  loop --> dice(["🎲 Lucky Dice (ENGINE_DICE)"])
-  loop --> wheels(["🎰 Lucky Wheels (ENGINE_SLOTS)"])
-  loop --> superdice(["🎲 Super Lucky Dice (ENGINE_SUPER_DICE)"])
+  loop --> dice(["🎲 Lucky Dice (ENGINE_LUCKY_DICE)"])
+  loop --> wheels(["🎰 Lucky Wheels (ENGINE_LUCKY_WHEELS)"])
+  loop --> superdice(["🎲 Super Lucky Dice (ENGINE_SUPER_LUCKY_DICE)"])
   field & battle & dice & wheels & superdice --> ret(["Engine returns exit/result in MainRoutineStateWork"])
   ret --> loop
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
@@ -49,9 +49,9 @@ flowchart TD
   Screen, and the Battle Arena lobby all run as field scenes.
 - **Battle engine (`ENGINE_BATTLE`):** Runs one fight and writes back whether
   the party won, fled, or lost.
-- **Minigames:** Runs Lucky Dice (`ENGINE_DICE`), Lucky Wheels (`ENGINE_SLOTS`),
-  and The Lost Age's new **Super Lucky Dice** (`ENGINE_SUPER_DICE`) inside
-  Contigo's tent.
+- **Minigames:** Runs Lucky Dice (`ENGINE_LUCKY_DICE`), Lucky Wheels
+  (`ENGINE_LUCKY_WHEELS`), and The Lost Age's new **Super Lucky Dice**
+  (`ENGINE_SUPER_LUCKY_DICE`) inside Contigo's tent.
 - **Menus, shops, and the forge are not engines.** They are blocking C functions
   called from inside the field engine, returning straight back to their caller.
 

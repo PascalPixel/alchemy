@@ -31,8 +31,8 @@ flowchart TD
   loop(["gmMainRoutineRun: wipe heaps & events, read next engine"])
   loop --> field(["🏡 Field engine (one scene)"])
   loop --> battle(["⚔️ Battle engine (ENGINE_BATTLE)"])
-  loop --> dice(["🎲 Lucky Dice (ENGINE_DICE)"])
-  loop --> wheels(["🎰 Lucky Wheels (ENGINE_SLOTS)"])
+  loop --> dice(["🎲 Lucky Dice (ENGINE_LUCKY_DICE)"])
+  loop --> wheels(["🎰 Lucky Wheels (ENGINE_LUCKY_WHEELS)"])
   field & battle & dice & wheels --> ret(["Engine returns exit/result in MainRoutineStateWork"])
   ret --> loop
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
@@ -48,8 +48,8 @@ flowchart TD
   File Screen, and the Battle Arena all run as field scenes.
 - **Battle engine (`ENGINE_BATTLE`):** Runs one complete fight and writes back
   whether the party won, fled, or lost.
-- **Lucky Dice (`ENGINE_DICE`) and Lucky Wheels (`ENGINE_SLOTS`):** Run Tolbi's
-  two minigames as standalone engines.
+- **Lucky Dice (`ENGINE_LUCKY_DICE`) and Lucky Wheels
+  (`ENGINE_LUCKY_WHEELS`):** Run Tolbi's two minigames as standalone engines.
 - **Menus and shops are not engines.** They are ordinary blocking C functions
   called from inside the field engine, and they return straight back to their
   caller.

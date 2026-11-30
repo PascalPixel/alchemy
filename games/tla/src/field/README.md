@@ -97,7 +97,7 @@ Parch, Sand (sand ground only), Burst, Grind, Hover, Teleport, and Blaze.
 ![Super Lucky Dice in Contigo: four dice thrown for a Pair, followed by the Hi-Lo Double Up game](https://alchemy.pascalpixel.com/tla/guides/overworld/super-lucky-dice.gif)
 
 Lucky Dice (`fdLuckyDiceRun`), Lucky Wheels (`fdLuckyWheelsRun`), and the new
-Super Lucky Dice (`ENGINE_SUPER_DICE` via `fdSuperLuckyDiceRun` in
+Super Lucky Dice (`ENGINE_SUPER_LUCKY_DICE` via `fdSuperLuckyDiceRun` in
 `super_lucky_dice.c`) run as standalone engines through `gmMainRoutineRun`. Each
 minigame saves and restores BG palettes 14–15 around its session.
 

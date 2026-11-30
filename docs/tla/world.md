@@ -129,7 +129,7 @@ most 12 pixels.
   attaches wings at Atteka Inlet, the ship flies over land with zero random
   encounters.
 - **Contigo's three minigames:** Alongside Lucky Dice and Lucky Wheels,
-  Contigo's tent adds **Super Lucky Dice** (`ENGINE_SUPER_DICE` in its own
+  Contigo's tent adds **Super Lucky Dice** (`ENGINE_SUPER_LUCKY_DICE` in its own
   resident module).
 
 ## Code references

@@ -279,14 +279,16 @@ void gmMainRoutineRun(Sint32 start)
         syVRAMCacheReset();
         // The battle and the three minigames return a result, not an exit: the return scene is
         // chosen from the main routine's state, and no overlay is loaded.
-        if (MainRoutineStateWork.next >= ENGINE_SUPER_DICE)
+        if (MainRoutineStateWork.next >= ENGINE_SUPER_LUCKY_DICE)
         {
             switch (MainRoutineStateWork.next)
             {
-                case ENGINE_BATTLE    : entrance = btRunStub(entrance); break;
-                case ENGINE_DICE      : MAIN_ROUTINE_RUN_MINIGAME(fdLuckyDiceStartStub); break;
-                case ENGINE_SLOTS     : MAIN_ROUTINE_RUN_MINIGAME(fdLuckyWheelsStartStub); break;
-                case ENGINE_SUPER_DICE: MAIN_ROUTINE_RUN_MINIGAME(fdSuperLuckyDiceStartStub); break;
+                case ENGINE_BATTLE      : entrance = btRunStub(entrance); break;
+                case ENGINE_LUCKY_DICE  : MAIN_ROUTINE_RUN_MINIGAME(fdLuckyDiceStartStub); break;
+                case ENGINE_LUCKY_WHEELS: MAIN_ROUTINE_RUN_MINIGAME(fdLuckyWheelsStartStub); break;
+                case ENGINE_SUPER_LUCKY_DICE:
+                    MAIN_ROUTINE_RUN_MINIGAME(fdSuperLuckyDiceStartStub);
+                    break;
             }
             gmReturnFromEngine(entrance);
             continue;

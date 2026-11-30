@@ -67,8 +67,8 @@ strict priority order:
 - **Random battles and overworld steps:** `encounter_rules.s` selects one zone
   for each of the 7 terrain types on scene load. Every 10 metatiles outside
   towns restores PP and ticks poison.
-- **Tolbi minigames:** Standalone engines `ENGINE_DICE`
-  ([`lucky_dice.c`](lucky_dice.c)) and `ENGINE_SLOTS`
+- **Tolbi minigames:** Standalone engines `ENGINE_LUCKY_DICE`
+  ([`lucky_dice.c`](lucky_dice.c)) and `ENGINE_LUCKY_WHEELS`
   ([`lucky_wheels.c`](lucky_wheels.c)).
 
 ## File map

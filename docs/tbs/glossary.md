@@ -83,10 +83,10 @@ One of the **14** fixed-address stretches of always-loaded Thumb code in the
 
 One of the four game states `gmMainRoutineRun` runs, one at a time: the field
 engine (one scene), the battle engine (`ENGINE_BATTLE`), the Lucky Dice engine
-(`ENGINE_DICE`), or the Lucky Wheels engine (`ENGINE_SLOTS`). Each engine is
-built on the system library (`sy…`), which is a library rather than an engine
-because it has no loop of its own. Menus and shops are blocking functions inside
-the field engine, not engines
+(`ENGINE_LUCKY_DICE`), or the Lucky Wheels engine (`ENGINE_LUCKY_WHEELS`). Each
+engine is built on the system library (`sy…`), which is a library rather than an
+engine because it has no loop of its own. Menus and shops are blocking functions
+inside the field engine, not engines
 ([The system library](engine.md#1-the-engine-loop-and-cold-starts)). A `mode` is
 only ever a setting, such as a colour mode or `DebugMode`.
 

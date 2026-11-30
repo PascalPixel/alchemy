@@ -259,10 +259,10 @@ void gmMainRoutineRun(Sint32 start)
         {
             switch (MainRoutineStateWork.next)
             {
-                case ENGINE_BATTLE: entrance = btRunStub(entrance); break;
-                case ENGINE_DICE  : entrance = gmMainRoutineRunDice(entrance); break;
-                case ENGINE_SLOTS : entrance = gmMainRoutineRunSlots(entrance); break;
-                case ENGINE_NONE  : entrance = 0; break;
+                case ENGINE_BATTLE      : entrance = btRunStub(entrance); break;
+                case ENGINE_LUCKY_DICE  : entrance = gmMainRoutineRunDice(entrance); break;
+                case ENGINE_LUCKY_WHEELS: entrance = gmMainRoutineRunSlots(entrance); break;
+                case ENGINE_NONE        : entrance = 0; break;
             }
             gmReturnFromEngine(entrance);
             continue;

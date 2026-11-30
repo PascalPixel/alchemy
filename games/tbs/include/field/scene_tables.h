@@ -138,13 +138,13 @@ STATIC_ASSERT(offsetof(SCENE_ENTRANCE, cameraLeft) == 14);
 enum
 {
     // Runs nothing and returns 0; nothing in the game sends the party there.
-    ENGINE_NONE   = 507,
+    ENGINE_NONE         = 507,
     // Lucky Wheels, from its room in Tolbi, SceneIdStuccoRoomsC (lucky_wheels.c).
-    ENGINE_SLOTS  = 508,
+    ENGINE_LUCKY_WHEELS = 508,
     // Lucky Dice, from its room in Tolbi, SceneIdStuccoRoomsC (lucky_dice.c).
-    ENGINE_DICE   = 509,
+    ENGINE_LUCKY_DICE   = 509,
     // A battle; the entrance is the formation, and the result -1 a defeat.
-    ENGINE_BATTLE = 510
+    ENGINE_BATTLE       = 510
 };
 
 // An exit into a battle: exit kind `exit` fights formation `group`.

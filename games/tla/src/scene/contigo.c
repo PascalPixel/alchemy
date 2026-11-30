@@ -1503,7 +1503,7 @@ void scContigoOfferLuckyWheels(Sint32 spoken)
     syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
     syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
     sySynch(1);
-    fdScriptLeaveFor(ENGINE_SLOTS, 0);
+    fdScriptLeaveFor(ENGINE_LUCKY_WHEELS, 0);
     fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE, ENTRANCE_FROM_LUCKY_WHEELS);
 }
 
@@ -1574,7 +1574,7 @@ void scContigoOfferLuckyDice(void)
         syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
         syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
         sySynch(1);
-        fdScriptLeaveFor(ENGINE_DICE, 0);
+        fdScriptLeaveFor(ENGINE_LUCKY_DICE, 0);
         fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE, ENTRANCE_FROM_LUCKY_DICE);
     }
     else
@@ -1624,7 +1624,7 @@ void scContigoOfferSuperLuckyDice(void)
         syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
         syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
         sySynch(1);
-        fdScriptLeaveFor(ENGINE_SUPER_DICE, 0);
+        fdScriptLeaveFor(ENGINE_SUPER_LUCKY_DICE, 0);
         fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE, ENTRANCE_FROM_SUPER_LUCKY_DICE);
     }
     else

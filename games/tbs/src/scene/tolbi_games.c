@@ -771,7 +771,7 @@ static void scStuccoRoomsCOfferLuckyWheels(Sint32 spoken)
     fdScriptSetMessageId(MsgTolbiStepRightEnjoy);
     // "Step right up and enjoy yourself."
     fdScriptShowMessage(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
-    fdScriptLeaveFor(ENGINE_SLOTS, 0);
+    fdScriptLeaveFor(ENGINE_LUCKY_WHEELS, 0);
     fdScriptSetAfterBattleDestination(SCENE_STUCCO_ROOMS_C,
                                       STUCCO_ROOMS_C_AFTER_OFFER_LUCKY_WHEELS);
 }
@@ -810,7 +810,7 @@ static void scStuccoRoomsCOfferLuckyDice(void)
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 120, 152);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 0);
         fdScriptWait(20);
-        fdScriptLeaveFor(ENGINE_DICE, 0);
+        fdScriptLeaveFor(ENGINE_LUCKY_DICE, 0);
         fdScriptSetAfterBattleDestination(SCENE_STUCCO_ROOMS_C,
                                           STUCCO_ROOMS_C_AFTER_OFFER_LUCKY_DICE);
     }

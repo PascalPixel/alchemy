@@ -240,10 +240,10 @@ extern Uint8  ResourceExecuteTransferSize[];
 // of a scene.
 enum
 {
-    ENGINE_SUPER_DICE = 507, // Super Lucky Dice (fdSuperLuckyDiceRun), from Contigo's dealer
-    ENGINE_SLOTS      = 508, // Lucky Wheels (fdLuckyWheelsRun)
-    ENGINE_DICE       = 509, // Lucky Dice (fdLuckyDiceRun)
-    ENGINE_BATTLE     = 510  // a battle; the entrance is the formation
+    ENGINE_SUPER_LUCKY_DICE = 507, // Super Lucky Dice (fdSuperLuckyDiceRun), from Contigo's dealer
+    ENGINE_LUCKY_WHEELS     = 508, // Lucky Wheels (fdLuckyWheelsRun)
+    ENGINE_LUCKY_DICE       = 509, // Lucky Dice (fdLuckyDiceRun)
+    ENGINE_BATTLE           = 510  // a battle; the entrance is the formation
 };
 
 Sint32             btRunStub(Sint32 entrance);

@@ -1197,7 +1197,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         {
             if (state->particles[i].variant != 0)
             {
-                Sint32 n      = state->particles[i].variant & IRIS_MOTE_SIZE;
+                Sint32 size   = state->particles[i].variant & IRIS_MOTE_SIZE;
                 Sint32 px     = FIXEDtoINT(state->particles[i].x);
                 Sint32 py     = FIXEDtoINT(state->particles[i].y);
                 Sint32 offset = 0;
@@ -1256,11 +1256,11 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 else
                 {
                     draw[0](canvas,
-                            state->sheet + (BattleEffectMotePictures[n - 1] + offset),
-                            px - n / 2,
-                            py - n,
-                            n,
-                            n * 2);
+                            state->sheet + (BattleEffectMotePictures[size - 1] + offset),
+                            px - size / 2,
+                            py - size,
+                            size,
+                            size * 2);
                 }
                 state->particles[i].x += state->particles[i].velocityX;
                 state->particles[i].y += state->particles[i].velocityY;
@@ -1894,13 +1894,13 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     {
                         for (i = 0; i != 6; i++)
                         {
-                            Sint32 s        = FindFreePetal();
+                            Sint32 slot        = FindFreePetal();
 
-                            petals->life[s] = 121 * IRIS_PETAL_TICK;
-                            petals->x[s]    = IRIS_SCREEN_X_FX(IrisSplashX[j]);
-                            petals->y[s]    = INTtoFIXED(IrisSplashY[j]) + toFIXED(32);
-                            petals->vx[s]   = ((syRandom() & 31) - 16) << 12;
-                            petals->vy[s]   = -(syRandom() & 31) << 12;
+                            petals->life[slot] = 121 * IRIS_PETAL_TICK;
+                            petals->x[slot]    = IRIS_SCREEN_X_FX(IrisSplashX[j]);
+                            petals->y[slot]    = INTtoFIXED(IrisSplashY[j]) + toFIXED(32);
+                            petals->vx[slot]   = ((syRandom() & 31) - 16) << 12;
+                            petals->vy[slot]   = -(syRandom() & 31) << 12;
                         }
                     }
                 }
@@ -1951,50 +1951,50 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         {
             if (tick > IRIS_PILLARS_TICK)
             {
-                Sint32 h = (tick - IRIS_PILLARS_TICK) << 3;
+                Sint32 rise = (tick - IRIS_PILLARS_TICK) << 3;
 
-                if (h > CANVAS_SIZE - 1)
-                    h = CANVAS_SIZE - 1;
-                btIrisDrawPillar(3, 34, h);
+                if (rise > CANVAS_SIZE - 1)
+                    rise = CANVAS_SIZE - 1;
+                btIrisDrawPillar(3, 34, rise);
             }
             if (tick > IRIS_PILLARS_TICK + 5)
             {
                 FIVE_WIDTHS widths = IrisRisingPillarWidths;
-                Sint32      h      = (tick - (IRIS_PILLARS_TICK + 5)) << 3;
+                Sint32      rise   = (tick - (IRIS_PILLARS_TICK + 5)) << 3;
 
-                if (h > CANVAS_SIZE - 1)
-                    h = CANVAS_SIZE - 1;
-                btIrisDrawPillar(widths.widths[h >> 5], (h >> 5) * 2 + 94, h);
+                if (rise > CANVAS_SIZE - 1)
+                    rise = CANVAS_SIZE - 1;
+                btIrisDrawPillar(widths.widths[rise >> 5], (rise >> 5) * 2 + 94, rise);
             }
             if (tick > IRIS_PILLARS_TICK + 10)
             {
                 SEVEN_WIDTHS widths = IrisWideningPillarWidths;
-                Sint32       h      = (tick - (IRIS_PILLARS_TICK + 10)) << 2;
-                Sint32       q;
+                Sint32       rise   = (tick - (IRIS_PILLARS_TICK + 10)) << 2;
+                Sint32       stage;
 
-                if (h > CANVAS_SIZE - 1)
-                    h = CANVAS_SIZE - 1;
-                q = h / IRIS_WIDENING_STEP;
-                btIrisDrawPillar(widths.widths[q], q + 12, h);
+                if (rise > CANVAS_SIZE - 1)
+                    rise = CANVAS_SIZE - 1;
+                stage = rise / IRIS_WIDENING_STEP;
+                btIrisDrawPillar(widths.widths[stage], stage + 12, rise);
             }
             if (tick > IRIS_PILLARS_TICK + 12)
             {
                 SEVEN_WIDTHS widths = IrisNarrowingPillarWidths;
-                Sint32       h      = (tick - (IRIS_PILLARS_TICK + 12)) << 3;
-                Sint32       q;
+                Sint32       rise   = (tick - (IRIS_PILLARS_TICK + 12)) << 3;
+                Sint32       stage;
 
-                if (h > CANVAS_SIZE - 1)
-                    h = CANVAS_SIZE - 1;
-                q = h / IRIS_NARROWING_STEP;
-                btIrisDrawPillar(widths.widths[q], q * 2 + 70, h);
+                if (rise > CANVAS_SIZE - 1)
+                    rise = CANVAS_SIZE - 1;
+                stage = rise / IRIS_NARROWING_STEP;
+                btIrisDrawPillar(widths.widths[stage], stage * 2 + 70, rise);
             }
             if (tick > IRIS_PILLARS_TICK + 15)
             {
-                Sint32 h = (tick - (IRIS_PILLARS_TICK + 15)) << 2;
+                Sint32 rise = (tick - (IRIS_PILLARS_TICK + 15)) << 2;
 
-                if (h > CANVAS_SIZE - 1)
-                    h = CANVAS_SIZE - 1;
-                btIrisDrawPillar(14, (h >> 3) + 48, h);
+                if (rise > CANVAS_SIZE - 1)
+                    rise = CANVAS_SIZE - 1;
+                btIrisDrawPillar(14, (rise >> 3) + 48, rise);
             }
             if (tick == IRIS_PILLARS_END_TICK)
             {
@@ -2219,22 +2219,22 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 texture.pixels = state->sheet + IRIS_TEXTURES + scroll;
                 if (!(tick & 7))
                 {
-                    Sint32 s;
+                    Sint32 slot;
 
                     leftSpans = IrisLeftStripSpans;
-                    s         = FindFreePetal();
+                    slot      = FindFreePetal();
 
-                    if (s != -1)
+                    if (slot != -1)
                     {
-                        Sint32 r        = syRandom() & 127;
+                        Sint32 r           = syRandom() & 127;
 
-                        petals->life[s] = -124 * IRIS_PETAL_TICK;
-                        petals->x[s]    = (leftSpans.spans[(r + 1) >> 5].left
-                                        + syRandom() % leftSpans.spans[(r + 1) >> 5].width)
-                                    << 16;
-                        petals->y[s]  = INTtoFIXED(r) + toFIXED(16);
-                        petals->vx[s] = (syRandom() & 15) * 3 << 11;
-                        petals->vy[s] = -toFIXED(0.5) - ((syRandom() & 31) * 3 << 11);
+                        petals->life[slot] = -124 * IRIS_PETAL_TICK;
+                        petals->x[slot]    = (leftSpans.spans[(r + 1) >> 5].left
+                                           + syRandom() % leftSpans.spans[(r + 1) >> 5].width)
+                                       << 16;
+                        petals->y[slot]  = INTtoFIXED(r) + toFIXED(16);
+                        petals->vx[slot] = (syRandom() & 15) * 3 << 11;
+                        petals->vy[slot] = -toFIXED(0.5) - ((syRandom() & 31) * 3 << 11);
                     }
                 }
                 model->texture = &texture;
@@ -2253,40 +2253,40 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 texture.pixels = state->sheet + IRIS_TEXTURES + scroll;
                 if (!(tick & 7) && tick <= IRIS_RIGHT_STRIP_PETALS_END_TICK)
                 {
-                    Sint32 s;
+                    Sint32 slot;
 
                     rightSpans = IrisRightStripSpans;
-                    s          = FindFreePetal();
+                    slot       = FindFreePetal();
 
-                    if (s != -1)
+                    if (slot != -1)
                     {
-                        Sint32 r        = syRandom() & 127;
+                        Sint32 r           = syRandom() & 127;
 
-                        petals->life[s] = -124 * IRIS_PETAL_TICK;
-                        petals->x[s]    = (rightSpans.spans[(r + 1) >> 5].left
-                                        + syRandom() % rightSpans.spans[(r + 1) >> 5].width)
-                                    << 16;
-                        petals->y[s]  = INTtoFIXED(r) + toFIXED(16);
-                        petals->vx[s] = (syRandom() & 15) * 3 << 11;
-                        petals->vy[s] = -toFIXED(0.5) - ((syRandom() & 31) * 3 << 11);
+                        petals->life[slot] = -124 * IRIS_PETAL_TICK;
+                        petals->x[slot]    = (rightSpans.spans[(r + 1) >> 5].left
+                                           + syRandom() % rightSpans.spans[(r + 1) >> 5].width)
+                                       << 16;
+                        petals->y[slot]  = INTtoFIXED(r) + toFIXED(16);
+                        petals->vx[slot] = (syRandom() & 15) * 3 << 11;
+                        petals->vy[slot] = -toFIXED(0.5) - ((syRandom() & 31) * 3 << 11);
                     }
                 }
                 if (!(tick & 3))
                 {
-                    Sint32 n = FindFreeMote();
+                    Sint32 slot = FindFreeMote();
 
-                    if (n != -1)
+                    if (slot != -1)
                     {
-                        state->particles[n].x = toFIXED(32);
+                        state->particles[slot].x = toFIXED(32);
                         if (tick <= IRIS_WIDE_MOTES_END_TICK)
-                            state->particles[n].x += INTtoFIXED(syRandom() & 63);
+                            state->particles[slot].x += INTtoFIXED(syRandom() & 63);
                         else
-                            state->particles[n].x += INTtoFIXED(syRandom() & motesMask);
-                        state->particles[n].y         = toFIXED(127);
-                        state->particles[n].velocityX = (syRandom() & 15) << 12;
-                        state->particles[n].velocityY =
+                            state->particles[slot].x += INTtoFIXED(syRandom() & motesMask);
+                        state->particles[slot].y         = toFIXED(127);
+                        state->particles[slot].velocityX = (syRandom() & 15) << 12;
+                        state->particles[slot].velocityY =
                             -toFIXED(1) / 2 - ((syRandom() & 31) * 7 << 11);
-                        state->particles[n].variant = (syRandom() & 3) + 1;
+                        state->particles[slot].variant = (syRandom() & 3) + 1;
                     }
                 }
                 model->texture = &texture;
@@ -2501,7 +2501,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             RENDER_MODEL *model    = btRenderAllocateModelList(1);
             FIXED         place[3];
             Sint32        grow[3];
-            Sint32        s;
+            Sint32        slot;
 
             coneTexture.logWidth  = 5;
             coneTexture.logHeight = 5;
@@ -2526,44 +2526,44 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             btRenderDrawModelList(model);
             syHeapRelease(model);
             syHeapRelease(vertices);
-            s = FindFreePetal();
-            if (s != -1)
+            slot = FindFreePetal();
+            if (slot != -1)
             {
-                petals->life[s] = (syRandom() & 15) << 15;
-                petals->x[s]    = toFIXED(239);
-                petals->y[s]    = toFIXED(syRandom() & 255);
-                petals->vx[s]   = -(syRandom() & 31) << 12;
-                petals->vy[s]   = ((syRandom() & 31) - 16) << 12;
+                petals->life[slot] = (syRandom() & 15) << 15;
+                petals->x[slot]    = toFIXED(239);
+                petals->y[slot]    = toFIXED(syRandom() & 255);
+                petals->vx[slot]   = -(syRandom() & 31) << 12;
+                petals->vy[slot]   = ((syRandom() & 31) - 16) << 12;
             }
             // Every four ticks a mote flies out along the cone, one to two and a half pixels a
             // tick, and a glow drifts down and to the left.
             if (!(tick & 3))
             {
-                Sint32 n = FindFreeMote();
+                Sint32 slot = FindFreeMote();
 
-                if (n != -1)
+                if (slot != -1)
                 {
-                    Sint32 speed          = syRandom() & 3;
+                    Sint32 speed             = syRandom() & 3;
 
-                    state->particles[n].x = toFIXED(96);
-                    state->particles[n].y = toFIXED(syRandom() & 7) + toFIXED(36);
-                    state->particles[n].z = tick;
-                    state->particles[n].velocityX =
+                    state->particles[slot].x = toFIXED(96);
+                    state->particles[slot].y = toFIXED(syRandom() & 7) + toFIXED(36);
+                    state->particles[slot].z = tick;
+                    state->particles[slot].velocityX =
                         syMulFX(IRIS_HALF_PIXELS_FX(speed + 2), sySin(TRIG_TURN * 19 / 32));
-                    state->particles[n].velocityY =
+                    state->particles[slot].velocityY =
                         -syMulFX(IRIS_HALF_PIXELS_FX(speed + 2), syCos(TRIG_TURN * 19 / 32));
-                    state->particles[n].variant = (syRandom() & 3) | IRIS_MOTE_FADING;
+                    state->particles[slot].variant = (syRandom() & 3) | IRIS_MOTE_FADING;
                 }
-                n = FindFreeMote();
-                if (n != -1)
+                slot = FindFreeMote();
+                if (slot != -1)
                 {
-                    state->particles[n].x         = toFIXED(syRandom() & 31) + toFIXED(96);
-                    state->particles[n].y         = toFIXED(syRandom() & 31);
-                    state->particles[n].z         = tick;
-                    state->particles[n].velocityX = -((syRandom() & 15) << 13);
-                    state->particles[n].velocityY = (syRandom() & 15) << 14;
-                    state->particles[n].velocityZ = toFIXED(1) / 2;
-                    state->particles[n].variant =
+                    state->particles[slot].x         = toFIXED(syRandom() & 31) + toFIXED(96);
+                    state->particles[slot].y         = toFIXED(syRandom() & 31);
+                    state->particles[slot].z         = tick;
+                    state->particles[slot].velocityX = -((syRandom() & 15) << 13);
+                    state->particles[slot].velocityY = (syRandom() & 15) << 14;
+                    state->particles[slot].velocityZ = toFIXED(1) / 2;
+                    state->particles[slot].variant =
                         ((syRandom() & 3) + 1) | IRIS_MOTE_GLOWING | IRIS_MOTE_FADING;
                 }
             }

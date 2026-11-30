@@ -1446,8 +1446,8 @@ static void scMercuryLighthousePushJetRoomPipes(void)
                         // the crate of scMercuryLighthouseJumpDownPastCrystal cuts Isaac off; a
                         // recording of the eastward jet pushing the statue from metatile (49, 46)
                         // would settle it.
-                        scActorPrepareFX(x, 0, toFIXED(786), SPRITE_CRATE);
-                        scActorPrepareFX(x, 0, toFIXED(818), SPRITE_CRATE);
+                        scPlaceTranslucentBlackActorFX(x, 0, toFIXED(786), SPRITE_CRATE);
+                        scPlaceTranslucentBlackActorFX(x, 0, toFIXED(818), SPRITE_CRATE);
                         fdActorSetDestination(ACTOR_SLIDING_STATUE, 840, 744);
                         fdScriptWait(5);
                         sySoundPlay(SE_STONE_GRIND);
@@ -1883,7 +1883,7 @@ static void scMercuryLighthouseMiaOpensEntranceWithPly(void)
         // scMercuryLighthouseJumpDownPastCrystal cuts Isaac off at the hole; a recording of this
         // event would settle it (render event's Move from (52, 39), steered west, has not pushed
         // the statue).
-        fdActorPrepare(840, 56, 608, SPRITE_CRATE);
+        scPlaceTranslucentBlackActor(840, 56, 608, SPRITE_CRATE);
         fdActorSetSpeed(ACTOR_MIA, 0.8);
         fdActorWalkToAndWait(ACTOR_MIA, 840, 560);
         fdActorSetPos(ACTOR_MIA, 0, 0);
@@ -2309,7 +2309,8 @@ static void scMercuryLighthouseJumpDownPastCrystal(void)
         fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
         // A crate drawn translucent black in front of him shows nothing of itself: it cuts him off
         // at the hole's south edge as he drops, so the floor seems to close over him.
-        scActorPrepareFX(fdActorGet(ACTOR_PARTY_LEADER)->x.fixed, 0, toFIXED(702), SPRITE_CRATE);
+        scPlaceTranslucentBlackActorFX(
+            fdActorGet(ACTOR_PARTY_LEADER)->x.fixed, 0, toFIXED(702), SPRITE_CRATE);
         fdMapGridCopyMetatilesTo(92, 46, 92, 40, 3, 2);
         fdActorGet(ACTOR_PARTY_LEADER)->gravity = toFIXED(1) / 2;
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);

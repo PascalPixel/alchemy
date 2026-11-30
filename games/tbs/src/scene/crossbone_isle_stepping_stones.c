@@ -551,7 +551,7 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Bool pil
                 row += 2;
                 z    = FIELD_METATILE_ORIGIN(row + FIELD_METATILE(actor->z.fixed)) + toFIXED(2);
                 y    = FIELD_METATILE_ORIGIN(top);
-                temporaryActor = scActorPrepareFX(x, y, z, SPRITE_CRATE);
+                temporaryActor = scPlaceTranslucentBlackActorFX(x, y, z, SPRITE_CRATE);
                 height         = actor->z.fixed - z + y;
             }
             else
@@ -559,7 +559,7 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Bool pil
                 row += 3;
                 z    = FIELD_METATILE_ORIGIN(row + FIELD_METATILE(actor->z.fixed)) - toFIXED(2);
                 y    = FIELD_METATILE_ORIGIN(top);
-                temporaryActor = scActorPrepareFX(x, y, z, SPRITE_CAPPED_PILLAR);
+                temporaryActor = scPlaceTranslucentBlackActorFX(x, y, z, SPRITE_CAPPED_PILLAR);
                 height         = actor->z.fixed - z + y;
             }
             found = 1;

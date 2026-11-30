@@ -357,14 +357,16 @@ static void scValeCaveMoveWestCratesIntoWater(void)
         fdActorMoveToAndWait(ACTOR_PARTY_LEADER, 360, 664);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 10);
         fdActorGet(ACTOR_WEST_CRATES)->x.fixed += toFIXED(2);
-        leftEffect  = scActorPrepareFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed,
-                                      0,
-                                      fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
-                                      SPRITE_CRATES);
-        rightEffect = scActorPrepareFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed + toFIXED(16),
-                                       0,
-                                       fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
-                                       SPRITE_CRATES);
+        leftEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed,
+                                           0,
+                                           fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
+        rightEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed + toFIXED(16),
+                                           0,
+                                           fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
         fdActorGet(ACTOR_WEST_CRATES)->motionFlags = 0;
         // Surround the sinking crates with one particle per tick.
         options.startScaleX                        = toFIXED(3) / 5;
@@ -396,14 +398,16 @@ static void scValeCaveMoveEastCratesIntoWater(void)
     fdScriptStart();
     if (FIELD_METATILE(fdActorGet(ACTOR_EAST_CRATES)->x.fixed) == EAST_CRATES_SINK_COLUMN)
     {
-        leftEffect  = scActorPrepareFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed - toFIXED(8),
-                                      0,
-                                      fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
-                                      SPRITE_CRATES);
-        rightEffect = scActorPrepareFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed + toFIXED(8),
-                                       0,
-                                       fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
-                                       SPRITE_CRATES);
+        leftEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed - toFIXED(8),
+                                           0,
+                                           fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
+        rightEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed + toFIXED(8),
+                                           0,
+                                           fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
         // This clears the western crates' motion flags, not these crates', where
         // scValeCaveMoveWestCratesIntoWater clears its own. These sink all the same, since the
         // sinking writes their height directly and nothing pulls them back up, as the recording of

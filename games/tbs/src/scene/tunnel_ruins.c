@@ -814,7 +814,7 @@ static void scTunnelRuinsSinkNorthwestPillar(void)
     {
         fdScriptWait(30);
         // A black mask over the floor south of the pillar hides its foot as it sinks.
-        floorMask           = fdActorPrepare(744, 0, 184, SPRITE_CAPPED_PILLAR);
+        floorMask           = scPlaceTranslucentBlackActor(744, 0, 184, SPRITE_CAPPED_PILLAR);
         // The pillar sinks a pixel every three ticks, raising dust around it.
         options.startScaleX = toFIXED(3) / 5;
         options.startScaleY = toFIXED(3) / 5;
@@ -895,7 +895,7 @@ static void scTunnelRuinsSinkSoutheastPillar(void)
         if (gmFlagGet(FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED) != 0)
         {
             fdScriptWait(30);
-            floorMask           = fdActorPrepare(770, 0, 274, SPRITE_CRATE);
+            floorMask           = scPlaceTranslucentBlackActor(770, 0, 274, SPRITE_CRATE);
             options.startScaleX = toFIXED(3) / 5;
             options.startScaleY = toFIXED(3) / 5;
             options.palette     = SPRITE_COLOR_WHITE;

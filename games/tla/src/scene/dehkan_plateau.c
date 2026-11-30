@@ -59,7 +59,8 @@ typedef enum DEHKAN_PLATEAU_ENTRANCE_ACTOR_ID
     ACTOR_FULL_METAL_VEST_CHEST = 64
 } DEHKAN_PLATEAU_ENTRANCE_ACTOR_ID;
 
-// The pillars stretch, where Cannon is first seen and flees over the cracks.
+// The pillars stretch, where Cannon is first seen and flees over the cracks. Its first three
+// placements are the out-of-sight stand-ins its crumbling pillars share (ACTOR_PILLAR_STAND_IN).
 typedef enum DEHKAN_PLATEAU_PILLARS_ACTOR_ID
 {
     ACTOR_PILLARS_FIRST_CRUMBLING_PILLAR = ACTOR_FIRST_PLACED + 3,
@@ -307,7 +308,7 @@ enum
 
 extern Sint16 DehkanPlateauEntranceCrumblingPillars[];
 // The Pound Cube Cannon drops, while it lies on the ground.
-extern ACTOR *DehkanPlateauPoundCubeWork;
+extern ACTOR *DehkanPlateauDroppedPoundCube;
 void          scDehkanPlateauLeaveLowerPath(void);
 void          scDehkanPlateauForgetFall(void);
 
@@ -967,8 +968,8 @@ void                       scDehkanPlateauStepOnCrack(void)
             }
             else if (scene == SCENE_DEHKAN_PLATEAU_POUND_CUBE)
             {
-                if (DehkanPlateauPoundCubeWork != NULL)
-                    ((FIELD_SPR *)DehkanPlateauPoundCubeWork->sprite)->priority = 3;
+                if (DehkanPlateauDroppedPoundCube != NULL)
+                    ((FIELD_SPR *)DehkanPlateauDroppedPoundCube->sprite)->priority = 3;
                 fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
             }
         }
@@ -1616,13 +1617,14 @@ void scDehkanPlateauCannonDropsPoundCube(void)
     fdScriptWait(24);
     sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
     scDehkanPlateauJoltCamera();
-    if (DehkanPlateauPoundCubeWork != NULL)
+    if (DehkanPlateauDroppedPoundCube != NULL)
     {
-        scFieldActorSetPosAndResetMotion(DehkanPlateauPoundCubeWork, toFIXED(248), 0, toFIXED(120));
+        scFieldActorSetPosAndResetMotion(
+            DehkanPlateauDroppedPoundCube, toFIXED(248), 0, toFIXED(120));
         sySynch(1);
-        DehkanPlateauPoundCubeWork->speedLimit   = toFIXED(8) / 5;
-        DehkanPlateauPoundCubeWork->acceleration = toFIXED(8) / 5;
-        DehkanPlateauPoundCubeWork->velocityY    = toFIXED(8);
+        DehkanPlateauDroppedPoundCube->speedLimit   = toFIXED(8) / 5;
+        DehkanPlateauDroppedPoundCube->acceleration = toFIXED(8) / 5;
+        DehkanPlateauDroppedPoundCube->velocityY    = toFIXED(8);
     }
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
     fdActorSetSpeed(ACTOR_POUND_CUBE_CANNON, 1.6);
@@ -1630,8 +1632,8 @@ void scDehkanPlateauCannonDropsPoundCube(void)
     cannon->velocityY = toFIXED(6);
     scFieldActorSetMoveTarget(leader, 216, 0, 120);
     scFieldActorSetMoveTarget(cannon, 280, 0, 120);
-    if (DehkanPlateauPoundCubeWork != NULL)
-        scFieldActorSetMoveTarget(DehkanPlateauPoundCubeWork, 248, 0, 88);
+    if (DehkanPlateauDroppedPoundCube != NULL)
+        scFieldActorSetMoveTarget(DehkanPlateauDroppedPoundCube, 248, 0, 88);
     fdActorWaitForMove(leader);
     fdScriptWait(20);
     fdActorShowEmoteById(ACTOR_POUND_CUBE_CANNON, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
@@ -1641,9 +1643,9 @@ void scDehkanPlateauCannonDropsPoundCube(void)
     fdActorWalkToAndWait(ACTOR_POUND_CUBE_CANNON, 296, 80);
     fdActorSetPos(ACTOR_POUND_CUBE_CANNON, 0, 0);
     fdScriptWait(20);
-    if (DehkanPlateauPoundCubeWork != NULL)
+    if (DehkanPlateauDroppedPoundCube != NULL)
     {
-        DehkanPlateauPoundCubeWork->motionFlags = 0;
+        DehkanPlateauDroppedPoundCube->motionFlags = 0;
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 15, 5);
         sySynch(1);
     }
@@ -1730,12 +1732,12 @@ void scDehkanPlateauTakePoundCube(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (DehkanPlateauPoundCubeWork != 0)
-        fdItemDisplayShowPicture(DehkanPlateauPoundCubeWork,
+    if (DehkanPlateauDroppedPoundCube != 0)
+        fdItemDisplayShowPicture(DehkanPlateauDroppedPoundCube,
                                  ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
     fdPartyInventoryGiveItem(ITEM_POUND_CUBE, 0);
-    if (DehkanPlateauPoundCubeWork != 0)
-        fdActorRelease(DehkanPlateauPoundCubeWork);
+    if (DehkanPlateauDroppedPoundCube != 0)
+        fdActorRelease(DehkanPlateauDroppedPoundCube);
     fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 15, 5);
     syGameFlagSet(FLAG_POUND_CUBE_TAKEN);
     fdScriptEnd();
@@ -1743,8 +1745,8 @@ void scDehkanPlateauTakePoundCube(void)
 
 // Felix walks into a cave mouth in the cliff of the first stretch (map metatile (84, 21)) or of the
 // pillars stretch (metatile (113, 12)): the exit sound plays, the screen fades to black, and he
-// comes out in the caves below the cracks. Both metatiles are on the upper level, which map.txt
-// keeps from column 64.
+// comes out in the caves below the cracks. Both metatiles are on the upper level, whose columns the
+// map numbers from 64.
 void scDehkanPlateauLeaveRoom(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -1856,8 +1858,6 @@ void scDehkanPlateauInitPillars(void)
     scDehkanPlateauHidePillarsBlocks();
 }
 
-void scDehkanPlateauForgetCrackOnLeaving(void);
-
 // Sets up the rope bridge's stretch: its tightropes and the rope to Lash, its stone, vine and
 // stakes and crumbling pillars, its cracks, and Cannon as far as he has gone.
 void scDehkanPlateauInitTightropes(void)
@@ -1968,7 +1968,7 @@ extern Uint16 DehkanPlateauFallLandingMetatiles[];
 // it fell through (DehkanPlateauFallLandingMetatiles): the floor metatile from (sourceX, sourceZ),
 // a column of five metatiles from (columnSourceX, columnSourceZ), and four metatiles from (sourceX,
 // belowSourceZ), belowOffsetZ rows below that column on the lower layer.
-#define DEFINE_DEHKAN_PLATEAU_PLACE_BY_FLAG(                                                       \
+#define DEFINE_DEHKAN_PLATEAU_DRAW_FALL_LANDING(                                                   \
     name, sourceX, sourceZ, columnSourceX, columnSourceZ, belowOffsetZ, belowSourceZ)              \
     void name(void)                                                                                \
     {                                                                                              \
@@ -2005,11 +2005,12 @@ extern Uint16 DehkanPlateauFallLandingMetatiles[];
 
 // Draws, in the caves below the cracks, the metatiles where the party landed under the crack it
 // fell through.
-DEFINE_DEHKAN_PLATEAU_PLACE_BY_FLAG(scDehkanPlateauDrawCavesFallLanding, 3, 8, 67, 3, 66, 69)
+DEFINE_DEHKAN_PLATEAU_DRAW_FALL_LANDING(scDehkanPlateauDrawCavesFallLanding, 3, 8, 67, 3, 66, 69)
 
 // Draws, in the Pound Cube's cave, the metatiles where the party landed under the crack it fell
 // through.
-DEFINE_DEHKAN_PLATEAU_PLACE_BY_FLAG(scDehkanPlateauDrawPoundCubeFallLanding, 13, 5, 77, 0, 65, 65)
+DEFINE_DEHKAN_PLATEAU_DRAW_FALL_LANDING(
+    scDehkanPlateauDrawPoundCubeFallLanding, 13, 5, 77, 0, 65, 65)
 
 // Sets up the caves below the cracks: the floor Cannon opened, and the landing of a fall.
 void scDehkanPlateauInitCaves(void)
@@ -2127,10 +2128,10 @@ void scDehkanPlateauInitPoundCube(void)
         if (syGameFlagGet(FLAG_CANNON_DROPPED_POUND_CUBE) != 0)
         {
             fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 15, 5);
-            if (DehkanPlateauPoundCubeWork != NULL)
+            if (DehkanPlateauDroppedPoundCube != NULL)
             {
                 scFieldActorSetPosAndResetMotion(
-                    DehkanPlateauPoundCubeWork, toFIXED(248), 0, toFIXED(88));
+                    DehkanPlateauDroppedPoundCube, toFIXED(248), 0, toFIXED(88));
                 sySynch(1);
             }
         }
@@ -2166,7 +2167,7 @@ void scDehkanPlateauInitPoundCube(void)
 // Creates the Pound Cube Cannon drops, drawn with the item's own icon.
 void scDehkanPlateauCreatePoundCube(void)
 {
-    ACTOR **slot  = &DehkanPlateauPoundCubeWork;
+    ACTOR **slot  = &DehkanPlateauDroppedPoundCube;
     Uint8   clear = 0;
     ACTOR  *actor = ((ACTOR *)syImportActorCreate(SPRITE_UNSEEN_MARKER, 0, 0, 0));
 
@@ -2222,7 +2223,7 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#undef DEFINE_DEHKAN_PLATEAU_PLACE_BY_FLAG
+#undef DEFINE_DEHKAN_PLATEAU_DRAW_FALL_LANDING
 
 extern Uint32 FieldEffectLongScript[];
 
@@ -2405,7 +2406,8 @@ Uint16 DehkanPlateauPoundCubeCracks[][CRACK_FIELDS] = {
     {0, 18, 11, 0, 18, 75},
 };
 
-// Where each fall lands in the rooms below.
+// Where each fall lands in the caves below, four to a landing entrance from FIRST_LANDING_ENTRANCE:
+// the floor metatile the party lands on, then the top of the shaft of light drawn above it.
 Uint16 DehkanPlateauFallLandingMetatiles[] = {
     4, 7, 68, 2, 5, 8, 69, 3,
     7, 7, 71, 2, 7, 9, 71, 4,
@@ -2436,13 +2438,15 @@ Uint16 DehkanPlateauFallLandingMetatiles[] = {
     0, 0, 0, 0, 0,
 };
 
-ACTOR *DehkanPlateauPoundCubeWork = NULL;
+ACTOR *DehkanPlateauDroppedPoundCube = NULL;
 
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 752, 0, 348, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
+// The exits given by bare numbers lead between two screens of one room, each to the other's
+// entrance.
 Uint32 SceneExits[] = {
     SCENE_EXITS(DehkanPlateauEntrance),
     SCENE_EXIT(DEHKAN_PLATEAU_ENTRANCE_TO_WORLD_MAP, WorldMap,
@@ -2495,7 +2499,7 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(DEHKAN_PLATEAU_PILLARS_TO_DEHKAN_PLATEAU_TIGHTROPES, DehkanPlateauTightropes,
                DEHKAN_PLATEAU_TIGHTROPES_FROM_DEHKAN_PLATEAU_PILLARS),
     SCENE_EXIT(5, DehkanPlateauPillars, 6),
-    SCENE_EXIT(6, DehkanPlateauPillars, 5),
+    SCENE_EXIT(6, DehkanPlateauPillars, ENTRANCE_PILLARS_WEST_SCREEN),
     SCENE_EXIT(DEHKAN_PLATEAU_PILLARS_TO_DEHKAN_PLATEAU_CAVES_NORTHWEST_A, DehkanPlateauCaves,
                DEHKAN_PLATEAU_CAVES_FROM_DEHKAN_PLATEAU_PILLARS_NORTHWEST_A),
     SCENE_EXIT(DEHKAN_PLATEAU_PILLARS_TO_DEHKAN_PLATEAU_CAVES_WEST_A, DehkanPlateauCaves,

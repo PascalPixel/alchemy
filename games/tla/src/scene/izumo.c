@@ -640,7 +640,8 @@ void scIzumoTellTheCloudBrandLegend(void)
 
 // Talking to Susa in his doorway, or reading his mind: he offers his token of gratitude again
 // ("Would you be willing to accept a token of my gratitude?"), and yes brings the legend of the
-// Cloud Brand. Once it is told he says the legend calls it a powerful weapon for fighting dragons.
+// Cloud Brand. Once it is told he is out of reach, so his line that the legend calls it a powerful
+// weapon for fighting dragons is never shown.
 void scIzumoOfferATokenOfGratitude(void)
 {
     if (!syGameFlagGet(FLAG_TOKEN_OFFERED))
@@ -666,8 +667,10 @@ void scIzumoOfferATokenOfGratitude(void)
     }
     else
     {
-        // XXX: the message is passed where the speaker goes; recording a talk with Susa once
-        // FLAG_TOKEN_OFFERED is set would show what the player sees.
+        // The message is passed where the speaker goes, but nothing reaches here in play: once
+        // FLAG_TOKEN_OFFERED is set Susa stands out of reach in the map's corner, (8, 8) and 48
+        // pixels up. Started directly, the window opens at no actor and shows whatever message
+        // is current ("(No saved data)").
         fdScriptShowMessageAndWait((Sint32)MsgTheLegendSays, 0);
     }
 }

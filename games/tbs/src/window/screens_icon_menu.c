@@ -416,7 +416,7 @@ Sint32 mnFieldMenuSelectCommand(Sint32 selection)
     Sint32 result;
     Sint8 *commandPositions;
 
-    if (gmPartySumDjinnCountsStub(-1) == 0)
+    if (gmPartySumDjinnCountsStub(DJINN_ALL_ELEMENTS) == 0)
     {
         group = 1;
     }

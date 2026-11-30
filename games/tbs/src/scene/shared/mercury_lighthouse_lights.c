@@ -37,7 +37,7 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
         {
             light->groundHeight = actor->groundHeight;
             sprite              = light->sprite;
-            fdActorStartScript(light, MercuryLighthousePillarScript);
+            fdActorStartScript(light, MercuryLighthouseColumnScript);
             light->watchedActor  = (ACTOR_OR_EFFECT *)actor;
             light->motionFlags   = ACTOR_FLOATS;
             light->y.fixed      -= toFIXED(1) / 2;

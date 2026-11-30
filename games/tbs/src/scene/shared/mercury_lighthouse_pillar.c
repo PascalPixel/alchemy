@@ -200,7 +200,7 @@ void scMercuryLighthouseChargeLights(void)
             SPR *sprite         = actor->sprite;
 
             actor->groundHeight = leader->groundHeight;
-            fdActorStartScript(actor, MercuryLighthousePillarScript);
+            fdActorStartScript(actor, MercuryLighthouseColumnScript);
             actor->watchedActor  = (ACTOR_OR_EFFECT *)leader;
             actor->motionFlags   = ACTOR_FLOATS;
             actor->y.fixed      -= toFIXED(1) / 2;

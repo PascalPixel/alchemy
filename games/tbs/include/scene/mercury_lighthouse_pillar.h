@@ -21,7 +21,7 @@ void          scMercuryLighthouseRippleAroundLeader(void);
 extern Sint32 MercuryLighthouseSparkScript[];
 extern Sint32 MercuryLighthouseGrowLightScript[];
 extern Sint32 MercuryLighthouseLightOutScript[];
-extern Sint32 MercuryLighthousePillarScript[];
+extern Sint32 MercuryLighthouseColumnScript[];
 extern Uint16 MercuryLighthouseMoveAngles[];
 
 #endif

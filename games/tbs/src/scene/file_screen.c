@@ -1249,8 +1249,8 @@ static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *ou
             {
                 Uint16 item;
 
-                // gmItemGetDirect only looks the definition up; its result is not used.
-                gmItemGetDirect(member->inventory[n]);
+                // gmItemGetDefinition only looks the definition up; its result is not used.
+                gmItemGetDefinition(member->inventory[n]);
                 item                  = member->inventory[n] & INVENTORY_ITEM_ID_MASK;
                 out[outputIndex]     += item >> (bitOffset + 1);
                 out[outputIndex + 1] += item << (7 - bitOffset);

@@ -1157,7 +1157,7 @@ Sint32 btStagingRunItem(BATTLE_PLAN *plan, Sint32 unused, BATTLE_ACTION_RECORD *
 
     unit           = gmUnitGet(selection->unitId);
     inventoryEntry = unit->inventory[selection->param];
-    item           = gmItemGetDirectStub(inventoryEntry);
+    item           = gmItemGetDefinitionStub(inventoryEntry);
     if (item->useType == ITEM_USE_CONSUMED)
     {
         Sint32 result = gmInventoryRemoveStub(selection->unitId, selection->param);

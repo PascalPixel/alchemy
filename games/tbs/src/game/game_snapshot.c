@@ -60,7 +60,7 @@ void gmInventorySnapshotSave(void)
                 *save++ = unit->inventory[slot];
             for (slot = 0; slot < INVENTORY_SLOTS; slot++)
             {
-                if (gmItemGetDirect(unit->inventory[slot])->type != ITEM_TYPE_PSYNERGY)
+                if (gmItemGetDefinition(unit->inventory[slot])->type != ITEM_TYPE_PSYNERGY)
                     unit->inventory[slot] = 0;
             }
             inventory = unit->inventory;

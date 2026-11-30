@@ -68,9 +68,9 @@
 
 // The fixes, each off unless BUGFIX or UBFIX turns it on above.
 
-// gmAbilityGetDirect sends ability id ABILITY_COUNT, one past the end of the ability table, to row
-// 0 like every other id past the table. The original lets that id through and reads the first bytes
-// of the enemy table, which follows it, as an ability.
+// gmAbilityGetDefinition sends ability id ABILITY_COUNT, one past the end of the ability table, to
+// row 0 like every other id past the table. The original lets that id through and reads the first
+// bytes of the enemy table, which follows it, as an ability.
 #ifndef FIX_ABILITY_ID_BOUND
 #    define FIX_ABILITY_ID_BOUND 0
 #endif

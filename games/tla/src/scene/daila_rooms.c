@@ -642,7 +642,7 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
             result = mnItemPickerRunToDrop(&member, &slot);
             if (result == -1)
             {
-                if (gmItemGetDirect(item)->flags & ITEM_INDISPENSABLE)
+                if (gmItemGetDefinition(item)->flags & ITEM_INDISPENSABLE)
                 {
                     mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
                     // "That ...'s valuable! You must get it!"

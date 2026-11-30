@@ -82,7 +82,7 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
         state = RamHeapSlots->fieldEffectState;
     }
     state->ability       = abilityId;
-    state->fieldPsynergy = gmAbilityGetDirectStub(abilityId)->fieldPsynergy;
+    state->fieldPsynergy = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
     running              = event->psynergyActing;
     if (running != 0)
         return;

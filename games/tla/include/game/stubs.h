@@ -110,8 +110,8 @@ Sint32 gmUnitAddHpStub(Sint32 owner, Sint32 delta);
 const struct SUMMON_DEFINITION *gmSummonDefinitionGetNearStub(Sint32 summonId);
 
 // Returns the definition of an ability by its low 14 bits, the first for an id past the table
-// (gmAbilityGetDirect); every module reads abilities so.
-struct ABILITY_DEFINITION      *gmAbilityGetDirectStub(Sint32 abilityId);
+// (gmAbilityGetDefinition); every module reads abilities so.
+struct ABILITY_DEFINITION      *gmAbilityGetDefinitionStub(Sint32 abilityId);
 
 // Recomputes the unit's HP and PP gauges from its current HP and PP.
 void                            gmUnitRecalculateGaugesStub(Sint32 unitId);

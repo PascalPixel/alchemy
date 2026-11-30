@@ -144,7 +144,7 @@ void gmUnitCalculate(Sint32 unitId)
         {
             if (!(unit->inventory[index] & INVENTORY_EQUIPPED))
                 continue;
-            stats->item = gmItemGetDirect(unit->inventory[index]);
+            stats->item = gmItemGetDefinition(unit->inventory[index]);
             if (stats->item->flags & ITEM_CURSED)
                 unit->curse |= CURSE_BOUND | CURSE_ITEM;
             stats->attack  += stats->item->attack;
@@ -238,7 +238,7 @@ void gmUnitCalculate(Sint32 unitId)
         {
             if (!(unit->inventory[index] & INVENTORY_EQUIPPED))
                 continue;
-            stats->item = gmItemGetDirect(unit->inventory[index]);
+            stats->item = gmItemGetDefinition(unit->inventory[index]);
             for (effectIndex = 0; effectIndex < EQUIP_EFFECT_SLOTS; effectIndex++)
             {
                 effectKind    = stats->item->effects[effectIndex].kind;
@@ -399,7 +399,7 @@ void gmFlagRefreshLureCap(void)
 
             if (!(unit->inventory[slot] & INVENTORY_EQUIPPED))
                 continue;
-            item = gmItemGetDirect(unit->inventory[slot]);
+            item = gmItemGetDefinition(unit->inventory[slot]);
             for (effect = 0; effect < EQUIP_EFFECT_SLOTS; effect++)
             {
                 if (item->effects[effect].kind == EQUIP_EFFECT_LURE)
@@ -915,7 +915,7 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
         {
             Sint32 item = unit->inventory[index];
 
-            if (item != 0 && (gmItemGetDirect(item)->flags & ITEM_NOT_TRANSFERRED))
+            if (item != 0 && (gmItemGetDefinition(item)->flags & ITEM_NOT_TRANSFERRED))
             {
                 while (gmInventoryRemove(i, index) == 1)
                     ;

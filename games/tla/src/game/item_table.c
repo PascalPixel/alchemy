@@ -40,7 +40,7 @@
     }
 
 // clang-format off
-// The 516 items, by item id, read through gmItemGetDirect.
+// The 516 items, by item id, read through gmItemGetDefinition.
 const ITEM_DEFINITION ItemDefinitionTable[] = {
     // No item; the text names it "???".
     [ITEM_NONE] = {

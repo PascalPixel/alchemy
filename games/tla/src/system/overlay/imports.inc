@@ -181,7 +181,7 @@
 	stub mnGlyphAddBlankSprite
 	stub gmDjinnGetRecoveryTable
 	stub gmUnitCalculate
-	stub gmItemGetDirect
+	stub gmItemGetDefinition
 	stub gmInventoryGetQuantity
 	stub gmPartyInventoryFindMember
 	stub gmInventoryAddItem

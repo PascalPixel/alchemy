@@ -1398,8 +1398,8 @@ Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *
                               menu->infoWindow,
                               0,
                               0);
-        ability =
-            gmAbilityGetDirectStub(menu->psynergies[state->selectedIndex] & PSYNERGY_ABILITY_MASK);
+        ability = gmAbilityGetDefinitionStub(menu->psynergies[state->selectedIndex]
+                                             & PSYNERGY_ABILITY_MASK);
 #if LANGUAGE != LANGUAGE_JAPANESE
         mnWindowClearInteriorTilesStub(window, 0, 96, 224, 104);
         // row holds where it can be used meanwhile: 2 for the field, 1 for battle.
@@ -1447,7 +1447,8 @@ Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *
     {
         if (row == state->row)
         {
-            ability = gmAbilityGetDirectStub(menu->psynergies[base + row] & PSYNERGY_ABILITY_MASK);
+            ability =
+                gmAbilityGetDefinitionStub(menu->psynergies[base + row] & PSYNERGY_ABILITY_MASK);
             if (ability->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(window,
@@ -1468,7 +1469,8 @@ Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *
         }
         else
         {
-            ability = gmAbilityGetDirectStub(menu->psynergies[base + row] & PSYNERGY_ABILITY_MASK);
+            ability =
+                gmAbilityGetDefinitionStub(menu->psynergies[base + row] & PSYNERGY_ABILITY_MASK);
             if (ability->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(window,
@@ -1536,9 +1538,10 @@ Sint32 mnStatusScreenDrawPsynergyPage(WINDOW *window, Sint32 unused, const PAGED
             Sint32              msgId;
             Sint32              y;
             Sint32              range;
-            action = gmAbilityGetDirectStub(PSYNERGY_ABILITY_MASK & menu->psynergies[entryIndex]);
-            msgId  = (menu->psynergies[entryIndex] & PSYNERGY_ABILITY_MASK) + MsgAbilityName;
-            y      = row * 16 + STATUS_PSYNERGY_LIST_FIRST_ROW * 8;
+            action =
+                gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK & menu->psynergies[entryIndex]);
+            msgId = (menu->psynergies[entryIndex] & PSYNERGY_ABILITY_MASK) + MsgAbilityName;
+            y     = row * 16 + STATUS_PSYNERGY_LIST_FIRST_ROW * 8;
 
             mnTextDrawMessageAsTilesStub(msgId, window, STATUS_PSYNERGY_LIST_NAME_X, y);
             mnTextDrawNumberAtOffsetStub(
@@ -1769,7 +1772,8 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
     {
         if (rowIndex == state->row)
         {
-            item = gmItemGetDirectStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
+            item =
+                gmItemGetDefinitionStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
             if (item->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(
@@ -1783,7 +1787,8 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
         }
         else
         {
-            item = gmItemGetDirectStub(menu->items[firstEntry + rowIndex] & INVENTORY_ITEM_ID_MASK);
+            item = gmItemGetDefinitionStub(menu->items[firstEntry + rowIndex]
+                                           & INVENTORY_ITEM_ID_MASK);
             if (item->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(
@@ -1811,7 +1816,7 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
     // (mnItemMenuDrawEquipment). Other worn items have no row.
     if (menu->items[state->selectedIndex] & INVENTORY_EQUIPPED)
     {
-        item = gmItemGetDirectStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
+        item = gmItemGetDefinitionStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
         switch (item->type)
         {
             case ITEM_TYPE_WEAPON:
@@ -2186,7 +2191,7 @@ void mnItemMenuDrawEquippedItemNames(WINDOW *window, Uint16 *items)
         if (items[slotIndex] & INVENTORY_EQUIPPED)
         {
             itemId = items[slotIndex] & INVENTORY_ITEM_ID_MASK;
-            switch (gmItemGetDirectStub(itemId)->type)
+            switch (gmItemGetDefinitionStub(itemId)->type)
             {
                 case ITEM_TYPE_WEAPON:
                     mnTextDrawMessageAsTilesStub(itemId + MsgItemName,
@@ -2274,7 +2279,7 @@ void mnItemMenuPlaceEquippedIcons(Uint16 *items)
             icon = menu->entryIcons[slotIndex];
             if (icon != 0)
             {
-                switch (gmItemGetDirectStub(items[slotIndex] & INVENTORY_ITEM_ID_MASK)->type)
+                switch (gmItemGetDefinitionStub(items[slotIndex] & INVENTORY_ITEM_ID_MASK)->type)
                 {
                     case ITEM_TYPE_WEAPON:
                         icon->x = EQUIPPED_ICON_X;

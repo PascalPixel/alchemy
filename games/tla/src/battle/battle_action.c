@@ -97,7 +97,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
     // Dazzle; with none, the unit defends.
     Sint32        btActionRunSetTargets(Sint32 abilityId)
     {
-        ABILITY_DEFINITION *ability       = gmAbilityGetDirectStub(abilityId);
+        ABILITY_DEFINITION *ability       = gmAbilityGetDefinitionStub(abilityId);
         Sint32              mode          = ability->targetMode;
         Bool                includeDowned = FALSE;
         Sint32              targetCount;
@@ -337,7 +337,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             Bool                canCast = TRUE;
 
             abilityId                   = request->param;
-            ability                     = gmAbilityGetDirectStub(abilityId);
+            ability                     = gmAbilityGetDefinitionStub(abilityId);
             if (btActionRunSetTargets(abilityId) == ACTION_REPORTED)
                 return ACTION_REPORTED;
             mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
@@ -388,7 +388,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                 return ACTION_REPORTED;
             }
             // An item with no ability, or a broken one, and the user defends.
-            item      = gmItemGetDirectStub(actor->inventory[request->param]);
+            item      = gmItemGetDefinitionStub(actor->inventory[request->param]);
             abilityId = item->abilityId;
             if (abilityId == 0 || (actor->inventory[request->param] & INVENTORY_BROKEN))
             {
@@ -441,7 +441,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                 return ACTION_REPORTED;
             mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
             mnMessageArgumentPushStub(abilityId, MESSAGE_ARGUMENT_ABILITY);
-            if ((gmAbilityGetDirectStub(abilityId)->flags & ABILITY_FORMULA_MASK)
+            if ((gmAbilityGetDefinitionStub(abilityId)->flags & ABILITY_FORMULA_MASK)
                 == ABILITY_FORMULA_ENEMY_DAMAGE)
                 msg = (Sint32)&MsgActorUnleashesAbility;
             else
@@ -490,7 +490,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                                       DJINN_COMMAND_ELEMENT(request->param),
                                       DJINN_COMMAND_INDEX(request->param)))
                 {
-                    gmAbilityGetDirectStub(abilityId);
+                    gmAbilityGetDefinitionStub(abilityId);
                     btHighlightSetModes(0, HIGHLIGHT_OFF);
                     gmDjinnSetStub(request->unitId,
                                    DJINN_COMMAND_ELEMENT(request->param),
@@ -536,7 +536,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                 gmDjinnRecoveryAddStandbyStub(request->unitId,
                                               DJINN_COMMAND_ELEMENT(request->param),
                                               DJINN_COMMAND_INDEX(request->param));
-                ability = gmAbilityGetDirectStub(abilityId);
+                ability = gmAbilityGetDefinitionStub(abilityId);
                 mnMessageArgumentPushStub(request->unitId, MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(abilityId, MESSAGE_ARGUMENT_ABILITY);
                 mnBattleMessageShowAndWaitStub((Sint32)&MsgActorUnleashesDjinn);
@@ -649,7 +649,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
     }
     else
     {
-        ABILITY_DEFINITION *ability = gmAbilityGetDirectStub(abilityId);
+        ABILITY_DEFINITION *ability = gmAbilityGetDefinitionStub(abilityId);
         Sint32              chance;
         Sint32              amount;
 

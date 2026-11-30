@@ -389,7 +389,7 @@ void scNaribweRoomsReadFortune(void)
             return;
         }
         unitData = gmUnitGet(unit);
-        gmItemGetDirect(unitData->inventory[slot]);
+        gmItemGetDefinition(unitData->inventory[slot]);
         fdActorSetItemIcon(fdActorGet(ACTOR_PLACED_ITEM), unitData->inventory[slot]);
         fdActorSetPos(ACTOR_PLACED_ITEM, 672, 104);
         scFieldScriptWait(60);
@@ -464,7 +464,7 @@ void scNaribweRoomsReadFortune(void)
     // "I see..."
     fdScriptShowMessage(ACTOR_FORTUNE_TELLER, 0);
     unitData = gmUnitGet(unit);
-    info     = gmItemGetDirect(unitData->inventory[slot]);
+    info     = gmItemGetDefinition(unitData->inventory[slot]);
 #if !FORTUNE_TELLER_READS_EQUIPPED_TRIDENT
     item = unitData->inventory[slot];
 #else

@@ -11,7 +11,7 @@ Uint32 btSpoilsRankItem(Uint32 inventoryEntry)
     if (itemId == 0)
         return 0;
     {
-        Uint8 flags = gmItemGetDirectStub(itemId)->flags;
+        Uint8 flags = gmItemGetDefinitionStub(itemId)->flags;
 
         if (flags & ITEM_INDISPENSABLE)
             priority = 1;

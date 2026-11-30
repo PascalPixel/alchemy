@@ -118,7 +118,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
                     encodedAction = actions[firstEntry + i];
                     if (encodedAction == 0)
                         break;
-                    action = gmAbilityGetDirectStub(encodedAction);
+                    action = gmAbilityGetDefinitionStub(encodedAction);
                     mnWindowSetTilemapEntry(window, WINDOW_TILE_PP_LABEL, COST_COLUMN, i * 2, 0);
                     mnWindowSetTilemapEntry(
                         window, WINDOW_TILE_PP_LABEL_END, COST_COLUMN + 1, i * 2, 0);
@@ -221,7 +221,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
             if (count != 0)
             {
                 result = firstEntry + selectedRow;
-                if ((gmAbilityGetDirectStub(actions[result])->flags & ABILITY_USABLE_IN_BATTLE)
+                if ((gmAbilityGetDefinitionStub(actions[result])->flags & ABILITY_USABLE_IN_BATTLE)
                     == 0)
                 {
                     // Not usable in battle: the menu stays open.

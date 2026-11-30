@@ -544,7 +544,7 @@ void scYallamRoomsTalkToSunshinesWife(Sint32 actor)
     else if (mnForgeGetItem())
     {
         Sint32 item  = mnForgeGetItem();
-        Uint32 price = gmItemGetDirect(item)->price;
+        Uint32 price = gmItemGetDefinition(item)->price;
         Sint32 msg;
 
         mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);

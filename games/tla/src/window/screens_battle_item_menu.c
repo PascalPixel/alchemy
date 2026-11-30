@@ -12,7 +12,7 @@ Sint32 mnItemCheckBattleUse(Sint32 unit, Sint32 itemId)
     {
         return 1;
     }
-    item = gmItemGetDirectStub(itemId);
+    item = gmItemGetDefinitionStub(itemId);
     if (item->useType == ITEM_USE_TEACHES)
     {
         return 1;
@@ -21,11 +21,11 @@ Sint32 mnItemCheckBattleUse(Sint32 unit, Sint32 itemId)
     {
         return 1;
     }
-    if ((item->type != ITEM_TYPE_NONE) && (gmItemCanUnitEquipDirectStub(unit, itemId) == 0))
+    if ((item->type != ITEM_TYPE_NONE) && (gmItemCanUnitEquipStub(unit, itemId) == 0))
     {
         return 1;
     }
-    if ((ABILITY_USABLE_IN_BATTLE & gmAbilityGetDirectStub(item->abilityId)->flags) == 0)
+    if ((ABILITY_USABLE_IN_BATTLE & gmAbilityGetDefinitionStub(item->abilityId)->flags) == 0)
     {
         return 2;
     }
@@ -153,7 +153,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                     item = entries[firstEntry + i];
                     if (item == 0)
                         break;
-                    gmItemGetDirectStub(item);
+                    gmItemGetDefinitionStub(item);
                     mnTextSetColor(TEXT_COLOR_WHITE);
                     if (mnItemCheckBattleUse(member, item) != 0)
                         mnTextSetColor(TEXT_COLOR_YELLOW);
@@ -238,7 +238,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
             if (count != 0)
             {
                 result = firstEntry + selectedRow;
-                gmItemGetDirectStub(entries[result]);
+                gmItemGetDefinitionStub(entries[result]);
                 unusableReason = 0;
                 if ((entries[result] & INVENTORY_BROKEN) == 0)
                 {

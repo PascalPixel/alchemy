@@ -152,14 +152,14 @@
 	stub gmDjinnGetRecoveryTable
 	stub gmUnitGet
 	stub gmUnitCalculate
-	stub gmItemGetDirect
+	stub gmItemGetDefinition
 	stub gmInventoryAddItem
 	stub gmPartyInventoryAdd
 	stub gmInventoryFind
 	stub gmPartyInventoryFindMember
 	stub gmPartyInventoryRemove
 	stub gmInventoryEquip
-	stub gmAbilityGetDirect
+	stub gmAbilityGetDefinition
 	stub gmMainRoutineStateInitDefaults
 	stub gmFlagGet
 	stub gmFlagSet

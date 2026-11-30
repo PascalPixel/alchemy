@@ -47,7 +47,7 @@ void mnIconBuildCommandIconTiles(
 UNUSED void mnAbilityBuildItemIconTiles(
     Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse)
 {
-    mnIconBuildItemIconTiles(gmAbilityGetDirectStub(action)->icon, withBase, slot, tile, reuse);
+    mnIconBuildItemIconTiles(gmAbilityGetDefinitionStub(action)->icon, withBase, slot, tile, reuse);
 }
 
 // Builds item icon number icon, over the item frame when withBase is set, and loads it into
@@ -98,7 +98,7 @@ Sint32 mnItemIconCompose(Uint32 code, Uint32 layers)
 
     overlay = FALSE;
     count   = 0;
-    item    = gmItemGetDirectStub(code & INVENTORY_ITEM_ID_MASK);
+    item    = gmItemGetDefinitionStub(code & INVENTORY_ITEM_ID_MASK);
     state   = GlyphState;
     if (state == NULL)
         return -1;
@@ -221,7 +221,7 @@ Sint32 mnTitleLoadFirstTile(Uint32 entry, Sint32 unused, Uint32 slot)
 void mnIconDrawItem(Sint32 code)
 {
     ICON_TRANSFER   *glyph = GlyphState;
-    ITEM_DEFINITION *item  = gmItemGetDirectStub(INVENTORY_ITEM_ID_MASK & code);
+    ITEM_DEFINITION *item  = gmItemGetDefinitionStub(INVENTORY_ITEM_ID_MASK & code);
 
     if (code != 0)
     {
@@ -240,7 +240,8 @@ void mnIconDrawItem(Sint32 code)
 void mnAbilityBuildIconTiles(
     Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse)
 {
-    mnIconBuildAbilityIconTiles(gmAbilityGetDirectStub(action)->icon, withBase, slot, tile, reuse);
+    mnIconBuildAbilityIconTiles(
+        gmAbilityGetDefinitionStub(action)->icon, withBase, slot, tile, reuse);
 }
 
 // Builds Psynergy icon number icon, over the item frame when withBase is set, and loads it into

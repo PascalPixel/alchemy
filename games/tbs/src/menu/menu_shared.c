@@ -113,7 +113,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
     menu       = MenuState;
     unit       = gmUnitGetStub(member);
     item       = unit->inventory[slot];
-    definition = gmItemGetDirectStub(item & INVENTORY_ITEM_ID_MASK);
+    definition = gmItemGetDefinitionStub(item & INVENTORY_ITEM_ID_MASK);
     if (!(mode & STATUS_PANEL_LOWER_ONLY))
         created = mnWindowUpdateOrCreate(
             &menu->statusWindow, 0, 5, 13, 12, WINDOW_KEEP_EXISTING | WINDOW_FLAG_INSTANT);
@@ -195,7 +195,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
         {
             UNIT *backup;
 
-            if (!gmItemCanUnitEquipDirectStub(member, item))
+            if (!gmItemCanUnitEquipStub(member, item))
             {
                 mnTextDrawMessageAsTilesStub(
                     MsgCannotEquip, window, STATUS_PANEL_CANNOT_EQUIP_X, 48);
@@ -895,7 +895,7 @@ Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
             {
                 if (items[i] == 0)
                     continue;
-                item = gmItemGetDirectStub(items[i]);
+                item = gmItemGetDefinitionStub(items[i]);
                 if ((order[pass] & LIST_ORDER_TYPE_MASK) != item->type)
                     continue;
                 if ((order[pass] & LIST_ORDER_EQUIPPED) && (items[i] & INVENTORY_EQUIPPED) == 0)

@@ -64,7 +64,7 @@ Bool fdItemMatchesFilter(Sint32 filter, Sint32 itemId)
     if (filter == ITEM_FILTER_ANY)
         return TRUE;
     if (filter == ITEM_FILTER_HEAVY
-        && (Uint32)(gmItemGetDirectStub(itemId)->type - ITEM_TYPE_WEAPON)
+        && (Uint32)(gmItemGetDefinitionStub(itemId)->type - ITEM_TYPE_WEAPON)
                <= ITEM_TYPE_HELM - ITEM_TYPE_WEAPON)
         return TRUE;
     return FALSE;
@@ -216,7 +216,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
 
         syGameFlagClear(FLAG_ITEM_USED_UP);
         syGameFlagSet(FLAG_NOTHING_HAPPENS);
-        abilityId = gmItemGetDirectStub(itemId)->abilityId;
+        abilityId = gmItemGetDefinitionStub(itemId)->abilityId;
         state     = RamHeapSlots->fieldState;
 
         if (abilityId != 0)
@@ -251,7 +251,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
             fdPsynergyEnd();
 
             // ITEM_USE_TEACHES has ITEM_USE_CONSUMED's bit too: both are used up.
-            if (gmItemGetDirectStub(itemId)->useType & ITEM_USE_CONSUMED)
+            if (gmItemGetDefinitionStub(itemId)->useType & ITEM_USE_CONSUMED)
                 syGameFlagSet(FLAG_ITEM_USED_UP);
         }
     }
@@ -288,7 +288,7 @@ Sint32 fdSelectPsynergyTarget(Sint32 kind)
         Sint32 eventFacing    = event->subject & CUE_SUBJECT_FACING;
         Sint16 requiresFacing = (Uint16)event->subject & CUE_SUBJECT_NEEDS_FACING;
         Sint32 eventTarget    = (Uint16)event->subject & CUE_SUBJECT_TARGET;
-        Sint32 eventKind      = gmAbilityGetDirectStub((Uint16)event->control >> 8)->fieldPsynergy;
+        Sint32 eventKind = gmAbilityGetDefinitionStub((Uint16)event->control >> 8)->fieldPsynergy;
 
         if ((event->control & CUE_KIND_MASK) == CUE_PSYNERGY && eventKind == kind
             && fdGameFlagIsConditionActive(event->condition))
@@ -359,7 +359,7 @@ CUE *fdFindPsynergyCue(Sint32 filter, Sint32 kind, Sint32 selector)
         Sint32 eventFacing    = event->subject & CUE_SUBJECT_FACING;
         Sint16 requiresFacing = (Uint16)event->subject & CUE_SUBJECT_NEEDS_FACING;
         Sint32 eventTarget    = (Uint16)event->subject & CUE_SUBJECT_TARGET;
-        Sint32 eventKind      = gmAbilityGetDirectStub((Uint16)event->control >> 8)->fieldPsynergy;
+        Sint32 eventKind = gmAbilityGetDefinitionStub((Uint16)event->control >> 8)->fieldPsynergy;
 
         if ((event->control & CUE_KIND_MASK) == CUE_PSYNERGY && eventKind == kind
             && fdGameFlagIsConditionActive(event->condition))
@@ -408,7 +408,7 @@ Sint32 fdRunPsynergyEndScripts(Uint32 packed)
 
     action   = ABILITY_ID(packed);
     user     = ACT_UNIT(packed);
-    kind     = gmAbilityGetDirectStub(action)->fieldPsynergy;
+    kind     = gmAbilityGetDefinitionStub(action)->fieldPsynergy;
     selector = fdSelectPsynergyTarget(kind);
     beforeEnd =
         (PENDING_CUE *)fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_BEFORE_END), kind, selector);

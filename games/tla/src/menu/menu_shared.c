@@ -150,7 +150,7 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
     state      = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
     unit       = gmUnitGet(owner);
     item       = unit->inventory[slot];
-    definition = gmItemGetDirectStub(item & INVENTORY_ITEM_ID_MASK);
+    definition = gmItemGetDefinitionStub(item & INVENTORY_ITEM_ID_MASK);
     if (!(mode & STATUS_PANEL_LOWER_ONLY))
         created = mnWindowUpdateOrCreate((Sint32 *)&state->statusWindow,
                                          0,
@@ -226,7 +226,7 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
         classChange:
             value = unit->classId + MESSAGE_CLASS_NAME;
             mnTextDrawMessageAsTilesStub(value, window, 0, 32);
-            if (!gmItemCanUnitEquipDirectStub(owner, item))
+            if (!gmItemCanUnitEquipStub(owner, item))
             {
                 mnTextDrawMessageAsTilesStub(MESSAGE_CANNOT_EQUIP, window, 16, 48);
                 break;
@@ -267,7 +267,7 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
             break;
         case STATUS_PANEL_EQUIP:
         case STATUS_PANEL_EQUIP + 1:
-            if (!gmItemCanUnitEquipDirectStub(owner, item))
+            if (!gmItemCanUnitEquipStub(owner, item))
             {
                 mnTextDrawMessageAsTilesStub(
                     MESSAGE_CANNOT_EQUIP, window, STATUS_PANEL_CANNOT_EQUIP_X, 48);
@@ -890,7 +890,7 @@ Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
             {
                 if (items[i] == 0)
                     continue;
-                item = gmItemGetDirectStub(items[i]);
+                item = gmItemGetDefinitionStub(items[i]);
                 if ((order[pass] & LIST_ORDER_TYPE_MASK) != item->type)
                     continue;
                 if ((order[pass] & LIST_ORDER_EQUIPPED) && (items[i] & INVENTORY_EQUIPPED) == 0)

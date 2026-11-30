@@ -296,7 +296,7 @@ Sint32 mnShopSelectSellCount(Sint32 unitId, Sint32 slot)
 
     shop      = RamHeapSlots->menuState;
     unit      = gmUnitGet(unitId);
-    item      = gmItemGetDirectStub(unit->inventory[slot]);
+    item      = gmItemGetDefinitionStub(unit->inventory[slot]);
     result    = 1;
     price     = mnShopSalePrice(unit->inventory[slot]);
     count     = gmInventoryGetQuantityStub(unitId, slot);
@@ -329,7 +329,7 @@ void mnShopSellItem(Sint32 unitId, Sint32 slot, Sint32 count)
     {
         UNIT            *unit   = gmUnitGet(unitId);
         Sint32           itemId = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-        ITEM_DEFINITION *item   = gmItemGetDirectStub(itemId);
+        ITEM_DEFINITION *item   = gmItemGetDefinitionStub(itemId);
         Uint8            rare   = item->flags & ITEM_RARE;
         Sint32           all    = 0;
         Sint32           total;

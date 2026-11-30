@@ -71,7 +71,7 @@ Sint32 mnPsynergyMenuRun(void)
         FIELD_STATE *target = FieldStateWork;
         Uint16       request;
         // The action looked up here is not used.
-        gmAbilityGetDirectStub(PSYNERGY_ABILITY_MASK & menu->sideAction[0]);
+        gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK & menu->sideAction[0]);
         request          = psynergy | (member << PSYNERGY_SHORTCUT_MEMBER_SHIFT);
         target->psynergy = request;
     }
@@ -261,7 +261,8 @@ Sint32 mnPsynergyMenuRunSteps(Sint32 *outMember, Sint32 *unused, Sint32 *outActi
                 }
                 if (useResult != -1)
                 {
-                    action = gmAbilityGetDirectStub(menu->sideAction[0] & PSYNERGY_ABILITY_MASK);
+                    action =
+                        gmAbilityGetDefinitionStub(menu->sideAction[0] & PSYNERGY_ABILITY_MASK);
                     gmUnitAddPpStub(menu->memberIds[0], -action->ppCost);
                 }
                 gmUnitCalculateStub(menu->memberIds[0]);
@@ -321,8 +322,8 @@ Sint32 mnPsynergyMenuClassifySelectedPsynergy(void)
     ABILITY_DEFINITION *action;
     Sint32              classification;
 
-    action = gmAbilityGetDirectStub(PSYNERGY_ABILITY_MASK
-                                    & ((PSYNERGY_MENU_STATE *)MenuState)->sideAction[0]);
+    action = gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK
+                                        & ((PSYNERGY_MENU_STATE *)MenuState)->sideAction[0]);
     if (fdHasPsynergyCueStub(action->fieldPsynergy) != 0)
     {
         return ITEM_USE_MODE_FROM_FIELD;
@@ -930,8 +931,8 @@ Sint32 mnPsynergyMenuCollectActions(UNIT *unit, Uint16 *actions, Sint32 mode)
         {
             if (unit->psynergy[slotIndex].encodedAction != 0)
             {
-                if (gmAbilityGetDirectStub(unit->psynergy[slotIndex].encodedAction
-                                           & PSYNERGY_ABILITY_MASK)
+                if (gmAbilityGetDefinitionStub(unit->psynergy[slotIndex].encodedAction
+                                               & PSYNERGY_ABILITY_MASK)
                         ->fieldPsynergy
                     != 0)
                 {
@@ -949,7 +950,7 @@ Sint32 mnPsynergyMenuCollectActions(UNIT *unit, Uint16 *actions, Sint32 mode)
             {
                 if (unit->psynergy[slotIndex].encodedAction != 0)
                 {
-                    ABILITY_DEFINITION *ability = gmAbilityGetDirectStub(
+                    ABILITY_DEFINITION *ability = gmAbilityGetDefinitionStub(
                         unit->psynergy[slotIndex].encodedAction & PSYNERGY_ABILITY_MASK);
 
                     if (passIndex == 0
@@ -1128,7 +1129,7 @@ Sint32 mnPsynergyMenuDrawPage(WINDOW *window, Sint32 unused, const PAGED_LIST *p
         do
         {
             member  = gmUnitGetStub(menu->memberIds[0]);
-            ability = gmAbilityGetDirectStub(PSYNERGY_ABILITY_MASK & menu->psynergies[cursor]);
+            ability = gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK & menu->psynergies[cursor]);
 
             if (ability->ppCost > member->pp)
             {
@@ -1276,8 +1277,8 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
             {
                 if ((PerPush & KEY_SELECT) != 0 && shortcutHelp == 0)
                 {
-                    ability = gmAbilityGetDirectStub(menu->psynergies[state.selectedIndex]
-                                                     & PSYNERGY_ABILITY_MASK);
+                    ability = gmAbilityGetDefinitionStub(menu->psynergies[state.selectedIndex]
+                                                         & PSYNERGY_ABILITY_MASK);
                     if (ability->fieldPsynergy == 0)
                     {
                         sySoundPlayStub(SE_MENU_ERROR);
@@ -1319,8 +1320,8 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                         sySoundPlayStub(SE_MENU_ERROR);
                         continue;
                     }
-                    ability = gmAbilityGetDirectStub(menu->psynergies[state.selectedIndex]
-                                                     & PSYNERGY_ABILITY_MASK);
+                    ability = gmAbilityGetDefinitionStub(menu->psynergies[state.selectedIndex]
+                                                         & PSYNERGY_ABILITY_MASK);
                     if (ability->ppCost > memberUnit->pp)
                     {
                         sySoundPlayStub(SE_MENU_ERROR);
@@ -1383,8 +1384,8 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
             // Select + L or R: make the field Psynergy that shortcut.
             if ((PerPush & KEY_L) != 0 && (PerData & KEY_SELECT) != 0)
             {
-                ability = gmAbilityGetDirectStub(menu->psynergies[state.selectedIndex]
-                                                 & PSYNERGY_ABILITY_MASK);
+                ability = gmAbilityGetDefinitionStub(menu->psynergies[state.selectedIndex]
+                                                     & PSYNERGY_ABILITY_MASK);
                 if (ability->fieldPsynergy == 0)
                 {
                     sySoundPlayStub(SE_MENU_ERROR);
@@ -1407,8 +1408,8 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
 
             if ((PerPush & KEY_R) != 0 && (PerData & KEY_SELECT) != 0)
             {
-                ability = gmAbilityGetDirectStub(menu->psynergies[state.selectedIndex]
-                                                 & PSYNERGY_ABILITY_MASK);
+                ability = gmAbilityGetDefinitionStub(menu->psynergies[state.selectedIndex]
+                                                     & PSYNERGY_ABILITY_MASK);
                 if (ability->fieldPsynergy == 0)
                 {
                     sySoundPlayStub(SE_MENU_ERROR);
@@ -1452,7 +1453,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
 // both in the field and in battle.
 Bool mnPsynergyMenuIsActionRestricted(Sint32 actionEntry)
 {
-    ABILITY_DEFINITION *action = gmAbilityGetDirectStub(PSYNERGY_ABILITY_OF(actionEntry));
+    ABILITY_DEFINITION *action = gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_OF(actionEntry));
 
     if (action->fieldPsynergy != 0
         || (action->flags & (ABILITY_USABLE_IN_FIELD | ABILITY_USABLE_IN_BATTLE))

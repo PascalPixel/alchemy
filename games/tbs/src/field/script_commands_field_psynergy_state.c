@@ -41,7 +41,7 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
         effectState = FieldEffectStateWork;
     }
     effectState->ability       = abilityId;
-    effectState->fieldPsynergy = gmAbilityGetDirectStub(abilityId)->fieldPsynergy;
+    effectState->fieldPsynergy = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
     running                    = fieldState->psynergyActing;
     if (running != 0)
         return;

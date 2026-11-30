@@ -1925,7 +1925,7 @@ void scShamanVillageCheckTrialEntry(void)
             Sint32 item = items[slot];
             if (item == 0)
                 break;
-            if ((Uint8)(gmItemGetDirect(item)->type - ITEM_TYPE_WEAPON)
+            if ((Uint8)(gmItemGetDefinition(item)->type - ITEM_TYPE_WEAPON)
                 <= ITEM_TYPE_HELM - ITEM_TYPE_WEAPON)
                 remaining--;
             if (remaining == 0)

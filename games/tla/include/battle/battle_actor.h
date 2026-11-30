@@ -38,7 +38,7 @@ typedef struct MOTION_OBJECT
     Uint16        height;
     // The map layer its ground height is read from.
     Uint8         layer;
-    // ACTOR_PRIORITY bits.
+    // ACTOR_PRIORITY_FLAG bits.
     Uint8         priorityFlags;
     // 16.16 fixed-point pixels per tick.
     FIXED         velocityX;

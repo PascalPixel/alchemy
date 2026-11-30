@@ -48,7 +48,7 @@ typedef enum BATTLE_PLAYBACK_COMMAND
     PLAYBACK_ABILITY_NAME    = 3,  // an ability's name for the next message
     PLAYBACK_MESSAGE         = 4,  // a message, waiting for the player
     PLAYBACK_MESSAGE_NO_WAIT = 5,  // a message, going straight on
-    PLAYBACK_MARK            = 6,  // sets BattleDisplayState->marked
+    PLAYBACK_MARK            = 6,  // sets RamHeapSlots->battleMsg->marked
     PLAYBACK_CLEAR_ARGUMENTS = 7,  // forgets the names and numbers pushed
     PLAYBACK_HIT             = 8,  // the unit flinches and flashes
     PLAYBACK_DEFEAT          = 9,  // the unit falls; an enemy fades out

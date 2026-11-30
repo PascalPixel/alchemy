@@ -72,7 +72,7 @@ typedef struct BATTLE_EFFECT_STATE
     Sint32              savedBg1X;
     // BG1 scroll restored when a shake ends.
     Sint32              savedBg1Y;
-    // Shake ticks left; CameraApplyShake counts down.
+    // Shake ticks left; the effect that set it counts it down as it shakes.
     Sint32              shakeFrame;
     // Camera yaw turned per effect tick.
     Sint32              cameraDelta;

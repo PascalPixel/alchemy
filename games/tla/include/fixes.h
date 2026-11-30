@@ -438,8 +438,8 @@
 #    define FIX_STRING_BUFFER_LEAK 0
 #endif
 
-// syTaskSort's bubble sort runs its last pass (down to pass > 0, not > 1), so the tasks in slots 0
-// and 1 also end in priority order, highest first.
+// sySortEvents's bubble sort runs its last pass (down to pass > 0, not > 1), so the events in slots
+// 0 and 1 also end in priority order, highest first.
 #ifndef FIX_TASK_SORT_LAST_PASS
 #    define FIX_TASK_SORT_LAST_PASS 0
 #endif

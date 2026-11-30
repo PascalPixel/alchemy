@@ -108,7 +108,7 @@ typedef enum SHIP_TERRAIN_KIND
 // RamHeapSlots->fieldState.
 typedef struct FIELD_STATE
 {
-    // The actor placement tables placed so far, recorded by ScriptSpawnActorPlacements.
+    // The actor placement tables placed so far, recorded by fdScriptSpawnActorTable.
     const ACTOR_PLACE   *tables[4];
     // The scene's cue table.
     const CUE_VIEW      *cues;

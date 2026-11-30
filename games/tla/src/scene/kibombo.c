@@ -3992,27 +3992,6 @@ void scKibomboJumpForward(void)
     fdTryJumpForward();
 }
 
-void scKibomboAskAboutFewerWarriors(void);
-void scKibomboAskAboutRevenge(void);
-void scKibomboTalkPathToPeace(void);
-void scKibomboAskGoingWest(void);
-void scKibomboOpenWeaponShop(void);
-void scKibomboOpenArmorShop(void);
-void scKibomboOpenItemShop(void);
-void scKibomboOpenInn(void);
-void scKibomboOpenSanctum(void);
-void scKibomboTalkForeignCeremony(void);
-void scKibomboTalkAchingBack(void);
-void scKibomboReadMindNeverAgain(void);
-void scKibomboFreezePuddle(void);
-void scKibomboMovePillarForPiers(void);
-void scKibomboMeetPiers(void);
-void scKibomboPiersThanksParty(void);
-void scKibomboPiersRefusesToLeave(void);
-void scKibomboDeadEndByTheStatue(void);
-void scKibomboOverlayFollowsLeader(void);
-void scKibomboOverlayStopsFollowing(void);
-
 // clang-format off
 Uint32 KibomboEmberScript[] = {
     SC_WAIT(28),
@@ -4625,7 +4604,7 @@ ACTOR_PLACE KibomboHousesActorPlacements[] = {
 };
 // clang-format on
 
-CUE  KibomboCues[] = {
+CUE KibomboCues[] = {
     {CUE_TABLE_END},
 };
 

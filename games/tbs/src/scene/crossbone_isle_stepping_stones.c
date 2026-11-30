@@ -551,7 +551,7 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Bool pil
                 row += 2;
                 z    = FIELD_METATILE_ORIGIN(row + FIELD_METATILE(actor->z.fixed)) + toFIXED(2);
                 y    = FIELD_METATILE_ORIGIN(top);
-                temporaryActor = scActorPrepareFX(x, y, z, SPRITE_CRATE);
+                temporaryActor = scPlaceTranslucentBlackActorFX(x, y, z, SPRITE_CRATE);
                 height         = actor->z.fixed - z + y;
             }
             else
@@ -559,7 +559,7 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Bool pil
                 row += 3;
                 z    = FIELD_METATILE_ORIGIN(row + FIELD_METATILE(actor->z.fixed)) - toFIXED(2);
                 y    = FIELD_METATILE_ORIGIN(top);
-                temporaryActor = scActorPrepareFX(x, y, z, SPRITE_CAPPED_PILLAR);
+                temporaryActor = scPlaceTranslucentBlackActorFX(x, y, z, SPRITE_CAPPED_PILLAR);
                 height         = actor->z.fixed - z + y;
             }
             found = 1;
@@ -725,10 +725,11 @@ static void scCrossboneIsleSteppingStonesUpdateDampedParticle(ACTOR *actor)
     effect->sprite->rotation += effect->spin;
 }
 
-// Sets the actor's sprite to the colour mode (SPR_COL_MODE) in the low four bits of its timer.
+// Sets the actor's sprite to the colour mode (SPR_COL_MODE) in the low four bits of its
+// scriptParameter.
 static Sint32 scCrossboneIsleSteppingStonesSetSpriteColorFromTimer(ACTOR *actor)
 {
-    fdActorSetSpriteColor(actor, actor->timer & 15);
+    fdActorSetSpriteColor(actor, actor->scriptParameter & 15);
     return 0;
 }
 
@@ -1814,7 +1815,7 @@ Sint32 scInit(void)
     }
     else if (MainRoutineStateWork.next == SCENE_CROSSBONE_ISLE_STACKED_PILLARS)
     {
-        fdActorCreateConfigured(584, 0, 200, SPRITE_CRATE);
+        scPlaceHiddenActor(584, 0, 200, SPRITE_CRATE);
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
         {
             fdActorGet(ACTOR_PARTY_LEADER)->sceneCount = 1;
@@ -1902,8 +1903,9 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // The shine on a pillar of ice Frost has made of a puddle in the dragon statue's room.
 //
-// The timer carries a colour mode to scCrossboneIsleSteppingStonesSetSpriteColorFromTimer, with
-// green and blue swapped for two ticks in every eight.
+// The scriptParameter carries a colour mode to
+// scCrossboneIsleSteppingStonesSetSpriteColorFromTimer, with green and blue swapped for two ticks
+// in every eight.
 Sint32 CrossboneIsleSteppingStonesIceShineScript[] = {
     SC_SET(SW_TIMER, SPRITE_COLOR_RBG),
     SC_CALL(scCrossboneIsleSteppingStonesSetSpriteColorFromTimer),

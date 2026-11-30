@@ -6,13 +6,14 @@
 // Per-tick update: sways 4 pixels either side of anchorX, once every 128 ticks.
 void fdEffectSwayParticle(ACTOR *actor)
 {
-    actor->x.fixed = actor->targetX + syMulFX(toFIXED(4), sySin(actor->timer * (TRIG_TURN / 128)));
-    actor->timer++;
-    actor->timer = (actor->timer + 128) % 128;
+    actor->x.fixed =
+        actor->targetX + syMulFX(toFIXED(4), sySin(actor->scriptParameter * (TRIG_TURN / 128)));
+    actor->scriptParameter++;
+    actor->scriptParameter = (actor->scriptParameter + 128) % 128;
 }
 
 // Per-tick update: spirals in on a point 10 pixels above the Psynergy's position, at a radius of as
-// many pixels as ticks are left; released when timer reaches 0.
+// many pixels as ticks are left; released when scriptParameter reaches 0.
 void fdEffectUpdateShrinkingOrbitActor(ACTOR *particle)
 {
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
@@ -22,16 +23,16 @@ void fdEffectUpdateShrinkingOrbitActor(ACTOR *particle)
 
     if (particle != NULL)
     {
-        decrementedTimer = (Uint16)particle->timer - 1;
-        particle->timer  = decrementedTimer;
-        remainingTicks   = decrementedTimer;
+        decrementedTimer          = (Uint16)particle->scriptParameter - 1;
+        particle->scriptParameter = decrementedTimer;
+        remainingTicks            = decrementedTimer;
         if (remainingTicks != 0)
         {
             pos.x = effectState->x;
             pos.y = effectState->y + toFIXED(10);
             pos.z = effectState->z;
             syVectorAddPolarOffset(toFIXED(remainingTicks),
-                                   particle->userValue + remainingTicks * (TRIG_TURN / 32),
+                                   particle->footprintSide + remainingTicks * (TRIG_TURN / 32),
                                    (FIXED *)&pos);
             particle->x.fixed = pos.x;
             particle->y.fixed = pos.y;
@@ -53,15 +54,16 @@ void fdEffectRunSparkEmitter(ACTOR *emitter)
     Sint32              pos[3];
 
     effectState = FieldEffectStateWork;
-    if (emitter->timer != -1)
+    if (emitter->scriptParameter != -1)
     {
-        SET_ACTOR_POSITION(emitter,
-                           effectState->x
-                               + syMulFX(toFIXED(6), sySin(emitter->timer * (TRIG_TURN / 64))),
-                           effectState->y + PSYNERGY_EFFECT_HEIGHT,
-                           effectState->z);
-        emitter->timer++;
-        emitter->timer = (emitter->timer + 64) % 64;
+        SET_ACTOR_POSITION(
+            emitter,
+            effectState->x
+                + syMulFX(toFIXED(6), sySin(emitter->scriptParameter * (TRIG_TURN / 64))),
+            effectState->y + PSYNERGY_EFFECT_HEIGHT,
+            effectState->z);
+        emitter->scriptParameter++;
+        emitter->scriptParameter = (emitter->scriptParameter + 64) % 64;
     }
     if (TickCount % 3 == 0)
     {
@@ -77,7 +79,7 @@ void fdEffectRunSparkEmitter(ACTOR *emitter)
             spark->scaleX = spark->scaleY = toFIXED(3) / 5;
             spark->motionFlags            = ACTOR_FALLS;
             spark->gravity                = toFIXED(0.007);
-            spark->timer                  = syRandom() >> 9;
+            spark->scriptParameter        = syRandom() >> 9;
             spark->targetX                = spark->x.fixed;
             fdActorSetSpriteColorModeStub(spark, SPRITE_COLOR_BLUE_TINT);
             spark->wait = 72;
@@ -116,13 +118,13 @@ void fdPsynergyPly(void)
             SPRITE_WINGED_FIGURE, target->x.fixed, target->y.fixed + toFIXED(32), target->z.fixed);
         if (actor != 0)
         {
-            actor->scaleY      = toFIXED(7) / 10;
-            actor->scaleX      = toFIXED(7) / 10;
-            actor->update      = fdEffectUpdateShrinkingOrbitActor;
-            actor->timer       = 120;
-            actor->userValue   = i * (TRIG_TURN / 8);
-            actor->motionFlags = ACTOR_FLOATS;
-            last               = fdSpriteShareVRAMCacheEntry(actor->sprite, last);
+            actor->scaleY          = toFIXED(7) / 10;
+            actor->scaleX          = toFIXED(7) / 10;
+            actor->update          = fdEffectUpdateShrinkingOrbitActor;
+            actor->scriptParameter = 120;
+            actor->footprintSide   = i * (TRIG_TURN / 8);
+            actor->motionFlags     = ACTOR_FLOATS;
+            last                   = fdSpriteShareVRAMCacheEntry(actor->sprite, last);
         }
         sySynch(1);
     }
@@ -173,8 +175,8 @@ void fdPsynergyPly(void)
     sySoundPlayStub(MUS_POISON_CURED);
     if (actor != 0)
     {
-        target->update = fdEffectRunSparkEmitter;
-        target->timer  = 0;
+        target->update          = fdEffectRunSparkEmitter;
+        target->scriptParameter = 0;
         // Cast on a target (enabled cleared by fdPsynergyDispatch), the sparks fall for 192 ticks
         // instead of 128.
         if (effectState->aimAhead != 0)
@@ -186,10 +188,10 @@ void fdPsynergyPly(void)
     // Fly away: 192 pixels at angle TRIG_TURN * 29 / 32, and release it once it arrives.
     if (target != 0)
     {
-        target->timer         = -1;
-        target->speedLimit    = toFIXED(5);
-        target->acceleration  = toFIXED(2) / 5;
-        target->steeringFlags = 0;
+        target->scriptParameter = -1;
+        target->speedLimit      = toFIXED(5);
+        target->acceleration    = toFIXED(2) / 5;
+        target->steeringFlags   = 0;
         fdActorSetTargetPosFromMagnitudeAngle(target, toFIXED(192), TRIG_TURN * 29 / 32);
         fdActorWaitForMoveStub(target);
         fdActorReleaseStub(target);

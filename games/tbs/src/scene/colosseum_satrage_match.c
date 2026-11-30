@@ -94,49 +94,10 @@ enum
 // and the Board Walk's platforms are drawn.
 #define PLATFORM_ANIMATION_AT_WATERLINE 4
 
-// The shared Colosso code's state, in the order the scene's memory lays it out; the shared files
-// that use it say what each holds: the guide's pointer (colosso_guide.c), the lettering
-// (colosso_task.c) and where Isaac stood before he was shown on a stage (colosso_guide.c).
-Sint16 ColossoPointerStep                     BSS_DATA;
-Sint16 ColossoLetteringScaleDuration BSS_DATA ALIGNED(4);
-Sint16 ColossoPointerFlip BSS_DATA            ALIGNED(4);
-// Isaac's z before he is shown on the stage, 16.16 fixed-point pixels.
-FIXED ColossoWarriorStartZ                    BSS_DATA;
-Sint16 ColossoPointerEndX                     BSS_DATA;
-Sint16 ColossoLetteringParameter BSS_DATA     ALIGNED(4);
-Sint16 ColossoLetteringScaleStart BSS_DATA    ALIGNED(4);
-Sint16 ColossoLetteringMoveDuration BSS_DATA  ALIGNED(4);
-Sint32 ColossoLetteringPosition               BSS_DATA;
-Sint16 ColossoPointerBlink                    BSS_DATA;
-Sint16 ColossoLetteringScaleTarget BSS_DATA   ALIGNED(4);
-Sint16 ColossoLetteringMoveStep BSS_DATA      ALIGNED(4);
-Sint16 ColossoPointerY BSS_DATA               ALIGNED(4);
-Sint16 ColossoLetteringFadeStep BSS_DATA      ALIGNED(4);
-// Isaac's facing before scColossoFadeInWarrior, which scColossoRestoreWarrior puts back.
-Sint32 ColossoWarriorStartAngle               BSS_DATA;
-Sint16 ColossoPointerSteps                    BSS_DATA;
-Sint16 ColossoLetteringMode BSS_DATA          ALIGNED(4);
-Sint16 ColossoLetteringFadeTarget BSS_DATA    ALIGNED(4);
-Sint16 ColossoLetteringFadeStart BSS_DATA     ALIGNED(4);
-Sint16 ColossoLetteringTimer BSS_DATA         ALIGNED(4);
-Sint16 *ColossoLetteringScript                BSS_DATA;
-POINTER_COORDINATE ColossoPointerStartX       BSS_DATA;
-Sint16 ColossoLetteringFadeDuration BSS_DATA  ALIGNED(4);
-Uint8                                      ColosseumSatrageMatchUnusedAfterFadeDuration[6] BSS_DATA;
-// The blinking pointer's sprite part: the queue link and attributes 0 to 2.
-Sint32                                     ColossoPointerOam[3] BSS_DATA;
-POINTER_COORDINATE ColossoPointerStartY    BSS_DATA;
-// The lettering's sprite parts, three words each, written every tick.
-Uint32                                     ColossoLetteringSprites[12] BSS_DATA;
-Sint16 ColossoLetteringMoveStart           BSS_DATA;
-Sint16 ColossoPointerX BSS_DATA            ALIGNED(4);
-Sint16 ColossoLetteringMoveTarget BSS_DATA ALIGNED(4);
-Sint16 ColossoLetteringScaleStep BSS_DATA  ALIGNED(4);
-Sint16 ColossoPointerEndY BSS_DATA         ALIGNED(4);
-// Isaac's x before he is shown on the stage, 16.16 fixed-point pixels.
-FIXED ColossoWarriorStartX                 BSS_DATA;
+#include "shared/colosso_state.c"
+#include "shared/colosso_tour.c"
 
-Sint32                                     scInit(void);
+Sint32 scInit(void);
 // UB: the scene calls this before its definition with no prototype, as a function returning int.
 #if FIX_FUNCTION_SIGNATURES
 void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
@@ -924,49 +885,18 @@ static void scColosseumSatrageMatchHaltLifts(void)
     fdMapGridCopyMetatileAttributes(57, 11, 1, 1, 58, 11);
 }
 
-// Reaching the arena at the west end, metatiles (8, 13) to (8, 18), Isaac takes the Chain Mail if
-// he is first and the Cotton Shirt if not, waits for Satrage, and the two nod and fight.
-static void scColosseumSatrageMatchReachArena(void)
-{
-    Sint32 opponentFirst;
-    Sint32 i;
-    // ENCOUNTER_ZONE_COLOSSO's group for this match's opponent with the better prize; the next is
-    // the same opponent without it.
-    Sint32 firstGroup = 2;
-    scColossoNoOperation();
-    fdScriptStart();
-    opponentFirst = scColossoTakePrize(ITEM_CHAIN_MAIL, ITEM_COTTON_SHIRT);
-    scColossoWaitForOpponentToFinish();
-    // Up to ten waits of 300 ticks while the opponent holds up his prize.
-    for (i = 0; i < 10; i++)
-    {
-        fdActorWaitForScriptEndById(ACTOR_OPPONENT);
-    }
-    fdActorSetSpeed(ACTOR_OPPONENT, 1);
-    fdActorWalkTo(ACTOR_OPPONENT, 88, 256);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-    fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 120, 256);
-    fdActorSetAnimation(ACTOR_OPPONENT, ANIM_STAND);
-    fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_OPPONENT, 0);
-    fdScriptWait(10);
-    fdActorSetAnimation(ACTOR_OPPONENT, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
-    fdScriptWait(20);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 2);
-    fdActorSetSpeed(ACTOR_OPPONENT, 2);
-    fdActorWalkTo(ACTOR_PARTY_LEADER, 112, 256);
-    fdActorWalkToAndWait(ACTOR_OPPONENT, 96, 256);
-    fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_STRIDE);
-    fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_FIGHTING_STANCE);
-    fdScriptWait(10);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_COLOSSO, firstGroup - opponentFirst + 1);
-    SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdScriptSetAfterBattleDestination(SCENE_COLOSSEUM_SATRAGE_MATCH,
-                                      COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_WON);
-    fdScriptSetDefeatDestination(SCENE_COLOSSEUM_SATRAGE_MATCH,
-                                 COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_LOST);
-    gmFlagSet(FLAG_KEEP_MUSIC_ONCE);
-}
+// The arena at the west end, reached at metatiles (8, 13) to (8, 18), where Isaac and Satrage meet:
+// the Chain Mail and the Cotton Shirt are the prizes, and the two stand in line along z 256,
+// Satrage to the west.
+#define COLOSSO_BETTER_PRIZE     ITEM_CHAIN_MAIL
+#define COLOSSO_OTHER_PRIZE      ITEM_COTTON_SHIRT
+#define COLOSSO_ARENA_X          104
+#define COLOSSO_ARENA_Z          256
+#define COLOSSO_OPPONENT_SIDE    -1
+#define COLOSSO_SCENE            SCENE_COLOSSEUM_SATRAGE_MATCH
+#define COLOSSO_AFTER_MATCH_WON  COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_WON
+#define COLOSSO_AFTER_MATCH_LOST COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_LOST
+#include "shared/colosso_arena.c"
 
 // Returns Colosseum Final 2's stages, chests, Psynergy targets and attendants.
 const CUE *scGetCues(void)
@@ -974,39 +904,7 @@ const CUE *scGetCues(void)
     return ColosseumSatrageMatchCues;
 }
 
-// Back from the battle, Isaac and Satrage stand in the arena as the result is shown.
-static void scColosseumSatrageMatchStageBattleResult(Sint32 result)
-{
-    fdActorReleaseById(ACTOR_PRIZE_A);
-    fdActorReleaseById(ACTOR_PRIZE_B);
-    gmPartyRestoreHpPp(1);
-    fdScriptStart();
-    fdActorSetPos(ACTOR_OPPONENT, 88, 256);
-    fdActorSetPos(ACTOR_PARTY_LEADER, 120, 256);
-    // BUG: FACING_SOUTH is passed where fdActorFaceActor takes an actor id; fdActorLookup has no
-    // actor past 191, so neither turns.
-#if FIX_FACING_PASSED_AS_ACTOR_ID
-    fdActorFaceDirection(ACTOR_OPPONENT, FACING_SOUTH, 0);
-    fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
-#else
-    fdActorFaceActor(ACTOR_OPPONENT, FACING_SOUTH, 0);
-    fdActorFaceActor(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
-#endif
-    if (result < 0)
-    {
-        fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_ARMS_RAISED);
-        fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_CROUCH);
-    }
-    else
-    {
-        fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_DEFEATED);
-        fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_ARMS_RAISED);
-    }
-    sySynch(1);
-    fdCameraMoveTo(104, 0, 192, 0);
-    scColossoShowMatchResult(result);
-    fdScriptEnd();
-}
+#include "shared/colosso_match_result.c"
 
 // Sets up Colosseum Final 2 for the visit its entrance stands for.
 Sint32 scInit(void)
@@ -1204,11 +1102,11 @@ Sint32 scInit(void)
             }
             break;
         case COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_WON:
-            scColosseumSatrageMatchStageBattleResult(2);
+            scColossoRestoreMatchResult(2);
             syImportScriptSetExitRequest(COLOSSEUM_SATRAGE_MATCH_TO_COLOSSEUM_NORTH);
             break;
         case COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_LOST:
-            scColosseumSatrageMatchStageBattleResult(-2);
+            scColossoRestoreMatchResult(-2);
             syImportScriptSetExitRequest(COLOSSEUM_SATRAGE_MATCH_TO_BABI_PALACE);
             break;
     }
@@ -1227,20 +1125,7 @@ static void scColosseumSatrageMatchIntroduceSecondFinals(Sint32 guide)
     guideX = actor->x.part[0].integer;
     guideZ = actor->z.part[0].integer;
     fdScriptStart();
-    fdActorSetSpeed(guide, 1);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-    fdActorSetSpeed(ACTOR_GARET, 1);
-    fdActorSetSpeed(ACTOR_IVAN, 1);
-    fdActorSetSpeed(ACTOR_MIA, 1);
-    fdActorSetPosFX(ACTOR_PARTY_LEADER, toFIXED(guideX), (toFIXED(guideZ) - toFIXED(48)));
-    fdActorSetPosFX(ACTOR_GARET, toFIXED(guideX) - toFIXED(16), toFIXED(guideZ) - toFIXED(40));
-    fdActorSetPosFX(ACTOR_IVAN, toFIXED(guideX) + toFIXED(16), toFIXED(guideZ) - toFIXED(40));
-    fdActorSetPosFX(ACTOR_MIA, toFIXED(guideX), (toFIXED(guideZ) - toFIXED(32)));
-    fdActorSetPosFX(guide, toFIXED(guideX), (toFIXED(guideZ) - toFIXED(80)));
-    fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_NORTH;
-    fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
-    fdScriptStartScreenTransition();
-    fdScriptWaitTransitionTicks();
+    scColossoGatherPartyForTour(guide, guideX, guideZ);
     fdScriptSetMessageId(MsgColossoSiteSecondFinals);
     fdActorSetAnimationAndWait(guide, ANIM_NOD);
     // "This is the site of the second finals match."
@@ -1259,31 +1144,7 @@ static void scColosseumSatrageMatchIntroduceSecondFinals(Sint32 guide)
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdScriptWait(6);
-    fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
-    actor = fdActorGet(ACTOR_PARTY_LEADER);
-    if (actor != NULL)
-    {
-        fdActorSetDestination(ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
-    }
-    fdActorSetAnimation(ACTOR_IVAN, ANIM_WALK);
-    actor = fdActorGet(ACTOR_PARTY_LEADER);
-    if (actor != NULL)
-    {
-        fdActorSetDestination(ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
-    }
-    fdActorSetAnimation(ACTOR_MIA, ANIM_WALK);
-    actor = fdActorGet(ACTOR_PARTY_LEADER);
-    if (actor != NULL)
-    {
-        fdActorSetDestination(ACTOR_MIA, actor->x.part[0].integer, actor->z.part[0].integer);
-    }
-    fdActorWalkToAndWait(guide, guideX - 16, guideZ - 64);
-    fdActorSetPos(ACTOR_GARET, 0, 0);
-    fdActorSetPos(ACTOR_IVAN, 0, 0);
-    fdActorSetPos(ACTOR_MIA, 0, 0);
-    fdActorWalkToAndWait(guide, guideX - 16, guideZ - 16);
-    fdActorWalkToAndWait(guide, guideX, guideZ);
-    fdActorFaceDirection(guide, FACING_NORTH, 10);
+    scColossoEndTour(guide, guideX, guideZ);
     fdScriptEnd();
 }
 
@@ -1879,7 +1740,7 @@ CUE ColosseumSatrageMatchCues[] = {
       SCRIPT_REF(scColosseumSatrageMatchPushWallPillar) },
     { CUE_STEP,
       METATILE_BEHAVIOR_ARENA, FLAG_COLOSSEUM_ARENA_CLOSED,
-      SCRIPT_REF(scColosseumSatrageMatchReachArena) },
+      SCRIPT_REF(scColossoReachArena) },
     { EXAMINE_CUE(EXAMINE_CHEST),
       METATILE_BEHAVIOR_BOARD_WALK_NUT_CHEST,
       FLAG_COLOSSEUM_SATRAGE_MATCH_BOARD_WALK_NUT_CHEST_OPENED,

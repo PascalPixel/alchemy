@@ -78,7 +78,7 @@ Sint32        fdMapGridGetScreenRelativePos(struct ACTOR *actor, Sint32 *screenP
 void          fdWorldMapUpdateView(void);
 void          fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void);
 void          fdMapGridPlayMapEdit(Uint16 *steps, Sint32 destX, Uint32 destY);
-void          fdMapGridCopyMetatileTilesIndicesRect(
+void          fdMapGridCopyMetatileTilesRect(
              Sint32 srcX, Sint32 srcY, Uint32 destX, Uint32 destY, Uint32 width, Uint32 height);
 void   fdTilesetAnimationResume(Uint32 channelIndex);
 void   fdTilesetAnimationPause(Uint32 channelIndex);
@@ -86,7 +86,7 @@ void   fdBlendScriptResume(void);
 void   fdBlendScriptSuspend(void);
 FIXED  fdMapGridGetTerrainHeight(Sint32 layer, FIXED x, FIXED y);
 Sint32 fdMapGridGetMetatileBehaviorAt(Sint32 layer, FIXED x, FIXED y);
-void   fdMapGridCopyMetatileTilesMetatilesRect(
+void   fdMapGridCopyMetatileRect(
       Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY);
 void fdMapGridCopyMetatileAttributeRect(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY);
@@ -103,7 +103,7 @@ void          fdActorSystemSuspendProjectionAndShowSprites(void);
 void          fdActorSystemResumeProjectionAndHideLayers(void);
 void          fdActorSetSpriteScale(struct ACTOR *actor, Uint32 fixedScale);
 Sint32        fdMapGridIsWallAt(struct WORLD_POS *pos);
-void          fdActorRegisterSpriteMetadata(struct ACTOR *actor, Sint32 animationId);
+void          fdActorAddSpriteAnimation(struct ACTOR *actor, Sint32 animationId);
 void          fdWorldMapStartStillImage(void);
 void          fdWorldMapLoadAreaGraphics(void);
 void          fdActorSetSpriteColorMode(struct ACTOR *actor, Uint32 colorMode);

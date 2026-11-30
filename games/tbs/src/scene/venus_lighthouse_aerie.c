@@ -195,7 +195,7 @@ enum
 // back over six ticks, then keeps still for 80 to 159 ticks before the next breath.
 static Sint32 scVenusLighthouseAeriePulseActorScale(ACTOR *actor)
 {
-    switch (actor->timer)
+    switch (actor->scriptParameter)
     {
         case 6:
             actor->scaleX -= toFIXED(1) / 8;
@@ -210,15 +210,15 @@ static Sint32 scVenusLighthouseAeriePulseActorScale(ACTOR *actor)
             actor->scaleY -= toFIXED(1) / 64;
             break;
         case 0:
-            actor->scaleX += toFIXED(1) / 32;
-            actor->scaleY -= toFIXED(1) / 64;
-            actor->timer   = syMathRemainderUnsigned(syRandomNext(), 80) + 80;
+            actor->scaleX          += toFIXED(1) / 32;
+            actor->scaleY          -= toFIXED(1) / 64;
+            actor->scriptParameter  = syMathRemainderUnsigned(syRandomNext(), 80) + 80;
             break;
     }
     {
-        Sint32 ticks = (Uint16)actor->timer;
+        Sint32 ticks = (Uint16)actor->scriptParameter;
         ticks--;
-        actor->timer = ticks;
+        actor->scriptParameter = ticks;
     }
     return 1;
 }
@@ -1457,16 +1457,16 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     fdActorSetPos(ACTOR_SHEBA, 268, 154);
     fdActorGet(ACTOR_FELIX)->facing = FACING_SOUTH_SOUTHEAST;
     fdActorSetPos(ACTOR_FELIX, 268, 164);
-    actor         = fdActorGet(ACTOR_SATUROS);
-    actor->timer  = 10;
-    actor->facing = FACING_NORTH_NORTHEAST;
+    actor                  = fdActorGet(ACTOR_SATUROS);
+    actor->scriptParameter = 10;
+    actor->facing          = FACING_NORTH_NORTHEAST;
     fdActorSetPos(ACTOR_SATUROS, 294, 212);
     fdActorSetAnimation(ACTOR_SATUROS, SATUROS_ANIMATION_LIE);
     fdActorSetScript(ACTOR_SATUROS, VenusLighthouseAerieBreatheHeavilyScript);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SATUROS), 0);
-    actor         = fdActorGet(ACTOR_MENARDI);
-    actor->timer  = 10;
-    actor->facing = FACING_EAST;
+    actor                  = fdActorGet(ACTOR_MENARDI);
+    actor->scriptParameter = 10;
+    actor->facing          = FACING_EAST;
     fdActorSetPos(ACTOR_MENARDI, 286, 192);
     fdActorSetAnimation(ACTOR_MENARDI, MENARDI_ANIMATION_LIE);
     fdActorSetScript(ACTOR_MENARDI, VenusLighthouseAerieBreatheHeavilyScript);
@@ -2057,14 +2057,14 @@ static void scVenusLighthouseAerieFlashScreen(void)
 // ellipse.
 static void scVenusLighthouseAerieUpdateUpperOrbit(ACTOR *effect)
 {
-    ACTOR *center    = fdActorGet(ACTOR_BEAM_BOTTOM);
-    Uint16 angle     = effect->timer;
+    ACTOR *center            = fdActorGet(ACTOR_BEAM_BOTTOM);
+    Uint16 angle             = effect->scriptParameter;
 
-    effect->x.fixed  = center->x.fixed + syCos(angle) * (effect->speedLimit + 3);
-    effect->z.fixed  = center->z.fixed + sySin(angle) * 2;
-    effect->targetX  = effect->x.fixed;
-    effect->targetZ  = effect->z.fixed;
-    effect->timer   -= TRIG_TURN / 32;
+    effect->x.fixed          = center->x.fixed + syCos(angle) * (effect->speedLimit + 3);
+    effect->z.fixed          = center->z.fixed + sySin(angle) * 2;
+    effect->targetX          = effect->x.fixed;
+    effect->targetZ          = effect->z.fixed;
+    effect->scriptParameter -= TRIG_TURN / 32;
 }
 
 // A sparkle circling the orb of light as it rises out of the beacon, in an ellipse that widens as
@@ -2072,7 +2072,7 @@ static void scVenusLighthouseAerieUpdateUpperOrbit(ACTOR *effect)
 static void scVenusLighthouseAerieUpdateRisingOrbit(ACTOR *actor)
 {
     ACTOR *anchor = fdActorGet(ACTOR_BEACON_ORB);
-    Sint32 angle  = (Uint16)actor->timer;
+    Sint32 angle  = (Uint16)actor->scriptParameter;
     FIXED  cosine;
     FIXED  sine;
     FIXED  along;
@@ -2090,9 +2090,9 @@ static void scVenusLighthouseAerieUpdateRisingOrbit(ACTOR *actor)
     actor->targetZ = across;
 
     {
-        Sint32 next   = (Uint16)actor->timer;
-        next         -= TRIG_TURN / 32;
-        actor->timer  = next;
+        Sint32 next             = (Uint16)actor->scriptParameter;
+        next                   -= TRIG_TURN / 32;
+        actor->scriptParameter  = next;
     }
 }
 
@@ -2132,15 +2132,15 @@ static void scVenusLighthouseAerieSpawnUpperOrbitParticles(void)
         sprite = effect->sprite;
         fdActorStartScript(effect, VenusLighthouseAerieOrbitParticleScript);
         fdActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
-        effect->motionFlags    = 0;
+        effect->motionFlags     = 0;
         // It starts at a random sixteenth of a turn: its update reads the low 16 bits as the angle.
-        angle                  = syRandomNext() & 0xffff000;
-        effect->timer          = angle;
-        effect->userValue      = 0;
-        effect->update         = scVenusLighthouseAerieUpdateUpperOrbit;
-        effect->speedLimit     = sySin(syRandomBelow(TRIG_TURN - 1) >> 4) * 24 >> 16;
-        sprite->flags          = 0;
-        sprite->image.priority = 1;
+        angle                   = syRandomNext() & 0xffff000;
+        effect->scriptParameter = angle;
+        effect->footprintSide   = 0;
+        effect->update          = scVenusLighthouseAerieUpdateUpperOrbit;
+        effect->speedLimit      = sySin(syRandomBelow(TRIG_TURN - 1) >> 4) * 24 >> 16;
+        sprite->flags           = 0;
+        sprite->image.priority  = 1;
     }
 }
 
@@ -2977,7 +2977,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_FLAG_SHADOW);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorJump(ACTOR_PARTY_LEADER, 6, 60);
-    fdActorGet(ACTOR_PARTY_LEADER)->timer = 10;
+    fdActorGet(ACTOR_PARTY_LEADER)->scriptParameter = 10;
     fdActorSetScript(ACTOR_PARTY_LEADER, VenusLighthouseAerieBreatheHeavilyScript);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 80);
     // "Sheba fell after that last tremor..."
@@ -3119,24 +3119,24 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdMapGridCopyMetatilesTo(75, 28, 75, 4, 8, 23);
     fdMapGridCopyMetatilesTo(92, 86, 11, 72, 16, 20);
     fdMapGridCopyMetatilesTo(19, 92, 19, 68, 8, 21);
-    actor             = fdActorGet(ACTOR_PARTY_LEADER);
-    actor->z.fixed   -= toFIXED(32);
-    actor->userValue  = 0;
+    actor                 = fdActorGet(ACTOR_PARTY_LEADER);
+    actor->z.fixed       -= toFIXED(32);
+    actor->footprintSide  = 0;
     scVenusLighthouseAerieStopActorMotion(actor);
-    actor             = fdActorGet(ACTOR_GARET);
-    actor->x.fixed   -= toFIXED(4);
-    actor->z.fixed   -= toFIXED(32);
-    actor->userValue  = 0;
+    actor                 = fdActorGet(ACTOR_GARET);
+    actor->x.fixed       -= toFIXED(4);
+    actor->z.fixed       -= toFIXED(32);
+    actor->footprintSide  = 0;
     scVenusLighthouseAerieStopActorMotion(actor);
-    actor             = fdActorGet(ACTOR_IVAN);
-    actor->x.fixed   -= toFIXED(4);
-    actor->z.fixed   -= toFIXED(32);
-    actor->userValue  = 0;
+    actor                 = fdActorGet(ACTOR_IVAN);
+    actor->x.fixed       -= toFIXED(4);
+    actor->z.fixed       -= toFIXED(32);
+    actor->footprintSide  = 0;
     scVenusLighthouseAerieStopActorMotion(actor);
-    actor             = fdActorGet(ACTOR_MIA);
-    actor->x.fixed   -= toFIXED(4);
-    actor->z.fixed   -= toFIXED(18);
-    actor->userValue  = 0;
+    actor                 = fdActorGet(ACTOR_MIA);
+    actor->x.fixed       -= toFIXED(4);
+    actor->z.fixed       -= toFIXED(18);
+    actor->footprintSide  = 0;
     scVenusLighthouseAerieStopActorMotion(actor);
     fdActorGet(ACTOR_BEACON_ORB)->y.fixed = toFIXED(56);
     fdCameraMoveTo(338, 32, 180, 0);
@@ -3266,7 +3266,7 @@ static void scVenusLighthouseAerieStopActorMotion(ACTOR *actor)
 
     SET_VELOCITY(actor, 0, 0, 0);
 
-    actor->timer = 0;
+    actor->scriptParameter = 0;
 }
 
 // Each tick as the beacon's light lifts the party away: a flash and a shake, then from tick 24 the
@@ -3375,19 +3375,19 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
             sprite = effect->sprite;
             fdActorStartScript(effect, VenusLighthouseAerieRiseParticleScript);
             fdActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
-            effect->motionFlags    = 0;
+            effect->motionFlags     = 0;
             // It starts at a random sixteenth of a turn: its update reads the low 16 bits as the
             // angle.
-            angle                  = syRandomNext() & 0xffff000;
-            effect->timer          = angle;
-            effect->userValue      = 0;
-            effect->sceneCount     = syRandomBelow(8);
-            effect->update         = scVenusLighthouseAerieUpdateRisingOrbit;
+            angle                   = syRandomNext() & 0xffff000;
+            effect->scriptParameter = angle;
+            effect->footprintSide   = 0;
+            effect->sceneCount      = syRandomBelow(8);
+            effect->update          = scVenusLighthouseAerieUpdateRisingOrbit;
             // The random width is overwritten at once: every sparkle takes the orb's own.
-            effect->speedLimit     = sySin(syRandomBelow(TRIG_TURN - 1) >> 4) * 24;
-            effect->speedLimit     = FIXEDtoINT(center->speedLimit);
-            sprite->flags          = 0;
-            sprite->image.priority = 1;
+            effect->speedLimit      = sySin(syRandomBelow(TRIG_TURN - 1) >> 4) * 24;
+            effect->speedLimit      = FIXEDtoINT(center->speedLimit);
+            sprite->flags           = 0;
+            sprite->image.priority  = 1;
         }
     }
     BeaconRiseStep++;
@@ -3482,17 +3482,17 @@ static void scVenusLighthouseAerieSpawnSideOrbitParticles(void)
     sprite = effect->sprite;
     fdActorStartScript(effect, BeaconSparkScript);
     fdActorSetSpriteColor(effect, SPRITE_COLOR_BRG);
-    effect->motionFlags    = phase;
-    // It starts at a random sixteenth of a turn: the timer is the same halfword as the effect's
-    // spin, which its update reads as the angle, so only the mask's low 0xf000 is kept.
-    angle                  = syRandomNext() & 0xffff000;
-    effect->timer          = angle;
-    effect->userValue      = phase;
-    effect->watchedActor   = (ACTOR_OR_EFFECT *)center;
-    effect->update         = scVenusLighthouseAerieUpdateOrbitingEffect;
-    effect->speedLimit     = FIXEDtoINT(sySin((drift & 0xfffff) >> 4) * 24);
-    sprite->flags          = 0;
-    sprite->image.priority = center->sprite->image.priority;
+    effect->motionFlags     = phase;
+    // It starts at a random sixteenth of a turn: the scriptParameter is the same halfword as the
+    // effect's spin, which its update reads as the angle, so only the mask's low 0xf000 is kept.
+    angle                   = syRandomNext() & 0xffff000;
+    effect->scriptParameter = angle;
+    effect->footprintSide   = phase;
+    effect->watchedActor    = (ACTOR_OR_EFFECT *)center;
+    effect->update          = scVenusLighthouseAerieUpdateOrbitingEffect;
+    effect->speedLimit      = FIXEDtoINT(sySin((drift & 0xfffff) >> 4) * 24);
+    sprite->flags           = 0;
+    sprite->image.priority  = center->sprite->image.priority;
 }
 
 // Moves a sparkle round the orb of light on its ellipse.

@@ -186,7 +186,7 @@ Sint32 mnStatusScreenRun(void)
     menu->selectorWindow = mnWindowCreateStub(13, 0, 17, 5, WINDOW_FLAG_INSTANT);
     for (index = 0; index < STATUS_MEMBER_FIGURE_COUNT; index++)
         menu->memberY[index] = MENU_MEMBER_Y;
-    if (gmPartySumDjinnCountsStub(-1) != 0)
+    if (gmPartySumDjinnCountsStub(DJINN_ALL_ELEMENTS) != 0)
         mnDjinnFiguresInitTopRow(menu->selectorWindow, 0);
     for (index = 0; index < ELEMENT_COUNT; index++)
     {
@@ -754,7 +754,7 @@ Sint32 mnStatusScreenRunStatusPage(void)
     side       = 0;
     result     = 0;
     selected   = 0;
-    djinnTotal = gmPartySumDjinnCountsStub(-1);
+    djinnTotal = gmPartySumDjinnCountsStub(DJINN_ALL_ELEMENTS);
     hasDjinn   = FALSE;
     if (djinnTotal != 0)
         hasDjinn = TRUE;
@@ -1032,7 +1032,7 @@ void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
     Sint32             i;
     Uint8              ailments[8];
 
-    if (gmPartySumDjinnCountsStub(-1) != 0)
+    if (gmPartySumDjinnCountsStub(DJINN_ALL_ELEMENTS) != 0)
         hasDjinn = 1;
     else
         hasDjinn = 0;

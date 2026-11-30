@@ -117,7 +117,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
     memberIndex             = -1;
     portraitSlot            = syVRAMCacheAllocateEntry(512);
     statusCount             = 0;
-    hasDjinn                = gmPartySumDjinnCountsStub(-1);
+    hasDjinn                = gmPartySumDjinnCountsStub(DJINN_ALL_ELEMENTS);
 
     navigation              = BattleMenuStateWork;
     navigation->timerHidden = 1;

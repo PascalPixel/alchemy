@@ -21,13 +21,13 @@ const Sint32 ActorLaunchScript[] = {
 // clang-format on
 
 // A dust puff's life: about 40 ticks with its second animation, about 20 with its first.
-const Sint32 FieldEffectBurstParticleScriptA[] = {
+const Sint32 DustPuffLongScript[] = {
     SC_WAIT(1),
     SC_LOOP(38, SC_TOP),
     SC_RELEASE,
 };
 
-const Sint32 FieldEffectBurstParticleScriptB[] = {
+const Sint32 DustPuffShortScript[] = {
     SC_WAIT(1),
     SC_LOOP(18, SC_TOP),
     SC_RELEASE,

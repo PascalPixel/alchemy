@@ -63,9 +63,9 @@ static void scColossoUpdatePathOpponent(void)
                 finishZ     = state->gauge.finishZ - toFIXED(16);
                 itemActorId = &state->gauge.finishItemActorIdA;
             }
-            actor->timer        = *itemActorId;
-            actor->acceleration = toFIXED(1) / 4;
-            actor->speedLimit   = toFIXED(1);
+            actor->scriptParameter = *itemActorId;
+            actor->acceleration    = toFIXED(1) / 4;
+            actor->speedLimit      = toFIXED(1);
             scFieldActorSetMoveTargetFX(actor, x, 0, finishZ);
             gmFlagSet(FLAG_ARENA_REACHED);
             fdActorStartScript(actor, ColossoOpponentFinishScript);

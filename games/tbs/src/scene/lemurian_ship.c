@@ -173,22 +173,22 @@ enum
     ANIM_DROP_BURST = 1
 };
 
-// A drop of spray rises and wobbles for its timer, then bursts into a ring of spray and is released
-// 20 ticks later by SprayFallScript.
+// A drop of spray rises and wobbles for its scriptParameter, then bursts into a ring of spray and
+// is released 20 ticks later by SprayFallScript.
 static void scLemurianShipSprayUpdate(ACTOR *drop)
 {
-    if (drop->timer != 0)
+    if (drop->scriptParameter != 0)
     {
         Sint32 drift;
 
-        drop->timer--;
+        drop->scriptParameter--;
         drift          = syRandomNext() - syRandomNext();
         drop->x.fixed += drift;
         drop->y.fixed += toFIXED(4) / 5;
     }
-    else if (drop->userValue != 0)
+    else if (drop->footprintSide != 0)
     {
-        drop->userValue = 0;
+        drop->footprintSide = 0;
         fdActorSelectAnimation(drop, ANIM_DROP_BURST);
         drop->wait = 20;
         fdActorStartScript(drop, SprayFallScript);
@@ -285,8 +285,8 @@ static void scShipUpdateSwell(void)
         if (actor != NULL)
         {
             actor->update                 = scLemurianShipSprayUpdate;
-            actor->timer                  = 60;
-            actor->userValue              = 1;
+            actor->scriptParameter        = 60;
+            actor->footprintSide          = 1;
             actor->motionFlags            = 0;
             actor->priorityFlags          = ACTOR_PRIORITY_UNDERFOOT;
             actor->sprite->image.priority = 2;

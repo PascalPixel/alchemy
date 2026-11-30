@@ -3,7 +3,7 @@
 
 // The lights the pool of Mercury Lighthouse and its entrance give the leader, which hold him up as
 // he hops across the water (shared/mercury_lighthouse_lights.c and
-// shared/mercury_lighthouse_pillar.c).
+// shared/mercury_lighthouse_column.c).
 
 #include "fixed_math.h"
 #include "static_assert.h"
@@ -24,7 +24,7 @@ typedef enum MERCURY_LIGHTHOUSE_POOL_BEHAVIOR
     METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP  = 31
 } MERCURY_LIGHTHOUSE_POOL_BEHAVIOR;
 
-// Published in the scene's slot for the leader's lights while the pillar is active.
+// Published in the scene's slot for the leader's lights while the column is active.
 typedef struct MERCURY_LIGHTHOUSE_LIGHTS
 {
     // The leader's lights, 0 to 3: the heart gives three and each hop into the pool spends one.
@@ -39,9 +39,9 @@ typedef struct MERCURY_LIGHTHOUSE_LIGHTS
     FIXED         targetX;
     FIXED         targetZ;
     // The column of light over the leader, or null.
-    struct ACTOR *pillar;
+    struct ACTOR *column;
     // The light holding the leader up where they landed in the pool, or null.
-    struct ACTOR *stepEffect;
+    struct ACTOR *poolLight;
 } MERCURY_LIGHTHOUSE_LIGHTS;
 
 STATIC_ASSERT(sizeof(MERCURY_LIGHTHOUSE_LIGHTS) == 28);

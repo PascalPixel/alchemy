@@ -378,7 +378,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 n = 6;
             }
             high    = JudgmentBurstHeights[n];
-            picture = JudgmentShieldSprites[n] + JUDGMENT_SHEET_BURST;
+            picture = JudgmentBurstPictures[n] + JUDGMENT_SHEET_BURST;
 
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
             EFFECT_BLITTERS[HEAP_SLOT_RAM_CODE_PAIRED](canvas,

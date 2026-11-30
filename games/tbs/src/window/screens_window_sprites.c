@@ -167,7 +167,7 @@ mnPortraitCreate(Sint32 character, Sint32 unused, Sint32 side, WINDOW *window, S
 
     palette = PORTRAIT_PALETTE + side;
     mnIconLoadWithPalette(icon, unused, &slot, &tile, palette, 0);
-    portrait = mnWindowSpriteCreate(slot, OUTPUT_SIZE_32X32, window, x, y);
+    portrait = mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_32X32, window, x, y);
     if (portrait != NULL)
     {
         portrait->sprite.oam.palette = palette;

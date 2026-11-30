@@ -344,7 +344,7 @@ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
 // What the decode flags of mnMessageSetDecodeFlags put between characters. Halting speech pauses
 // before each one.
 #define HALTING_SPEECH_PAUSE TEXT_PAUSE_SHORT
-// With spacingAfter (English and Japanese), a voiced mark after a kana or the first kanji
+// With voicedSpeech (English and Japanese), a voiced mark after a kana or the first kanji
 // (KANA_FIRST_CODE to KANJI_FIRST_CODE), other than the kana marks and the Japanese full stop,
 // comma and middle dot, unless the code after it is a kana mark.
 #define VOICED_SPEECH_MARK   TEXT_MARK_VOICED
@@ -509,7 +509,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                 }
 
 #    if LANGUAGE == LANGUAGE_ENGLISH
-                if (state->spacingAfter != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
+                if (state->voicedSpeech != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
                     && code != TEXT_MARK_SEMIVOICED && prevCode <= KANJI_FIRST_CODE
                     && prevCode >= KANA_FIRST_CODE && prevCode != TEXT_MARK_VOICED
                     && prevCode != TEXT_MARK_SEMIVOICED && prevCode != TEXT_SPACE
@@ -985,7 +985,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                 {
                     TEXT_APPEND(entry, writePos, HALTING_SPEECH_PAUSE);
                 }
-                if (state->spacingAfter != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
+                if (state->voicedSpeech != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
                     && code != TEXT_MARK_SEMIVOICED && prevCode <= KANJI_FIRST_CODE
                     && prevCode >= KANA_FIRST_CODE && prevCode != TEXT_MARK_VOICED
                     && prevCode != TEXT_MARK_SEMIVOICED && prevCode != TEXT_SPACE

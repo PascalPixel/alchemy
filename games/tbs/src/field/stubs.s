@@ -50,14 +50,14 @@ StubsField:
 	unnamed_stub fdWorldMapUpdateView
 	export_stub fdWorldMapLoadDefaultMetatilesAndUpdateBlock
 	export_stub fdMapGridPlayMapEdit
-	export_stub fdMapGridCopyMetatileTilesIndicesRect
+	export_stub fdMapGridCopyMetatileTilesRect
 	export_stub fdTilesetAnimationResume
 	export_stub fdTilesetAnimationPause
 	export_stub fdBlendScriptResume
 	export_stub fdBlendScriptSuspend
 	export_stub fdMapGridGetTerrainHeight
 	export_stub fdMapGridGetMetatileBehaviorAt
-	export_stub fdMapGridCopyMetatileTilesMetatilesRect
+	export_stub fdMapGridCopyMetatileRect
 	export_stub fdMapGridCopyMetatileAttributeRect
 	export_stub fdMapGridCopyMetatileIndexRect
 	export_stub fdWorldMapSetGridTile
@@ -71,7 +71,7 @@ StubsField:
 	export_stub fdActorSystemResumeProjectionAndHideLayers
 	unnamed_stub fdActorSetSpriteScale
 	export_stub fdMapGridIsWallAt
-	export_stub fdActorRegisterSpriteMetadata
+	export_stub fdActorAddSpriteAnimation
 	export_stub fdWorldMapStartStillImage
 	export_stub fdWorldMapLoadAreaGraphics
 	export_stub fdActorSetSpriteColorMode

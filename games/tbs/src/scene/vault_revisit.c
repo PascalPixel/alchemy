@@ -180,10 +180,10 @@ static void scVaultRevisitHopeVolcanoStaysCalm(void)
 // came back to Vault!" He goes back to walking round the well.
 static void scVaultRevisitGreetWarriorGuy(void)
 {
-    ACTOR *actor   = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
-    Uint16 facing  = actor->facing;
+    ACTOR *actor            = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
+    Uint16 facing           = actor->facing;
 
-    actor->timer  |= VILLAGER_TALKED_TO;
+    actor->scriptParameter |= VILLAGER_TALKED_TO;
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultWarriorGuy);
     fdActorSetAnimation(ACTOR_BOY_ROUND_THE_WELL, ANIM_STILL);
@@ -203,7 +203,7 @@ static void scVaultRevisitGreetWarriorGuy(void)
     actor->facing = facing;
     sySynch(1);
     fdScriptEnd();
-    actor->timer = VILLAGER_IS_BOY;
+    actor->scriptParameter = VILLAGER_IS_BOY;
     gmFlagSet(FLAG_VAULT_REVISIT_BOY_ROUND_THE_WELL_SPOKE);
 }
 
@@ -214,9 +214,9 @@ static void scVaultRevisitWishEldersWereBrave(void)
     ACTOR *actor;
     Sint16 originalFacing;
 
-    actor           = fdActorGet(ACTOR_GIRL_ROUND_THE_WELL);
-    originalFacing  = actor->facing;
-    actor->timer   |= VILLAGER_TALKED_TO;
+    actor                   = fdActorGet(ACTOR_GIRL_ROUND_THE_WELL);
+    originalFacing          = actor->facing;
+    actor->scriptParameter |= VILLAGER_TALKED_TO;
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultWishVaultsElders);
     fdActorSetAnimation(ACTOR_GIRL_ROUND_THE_WELL, ANIM_STILL);
@@ -226,7 +226,7 @@ static void scVaultRevisitWishEldersWereBrave(void)
     actor->facing = originalFacing;
     sySynch(1);
     fdScriptEnd();
-    actor->timer = 0;
+    actor->scriptParameter = 0;
 }
 
 // The strongman by the rope bridge asks, "Oh, so did you guys check out the jail?" If Isaac nods,
@@ -304,7 +304,7 @@ static void scVaultRevisitReadMindOnWinter(void)
 // greets them aloud instead.
 static void scVaultRevisitReadMindOnFeelingBrave(void)
 {
-    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->timer |= VILLAGER_TALKED_TO;
+    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->scriptParameter |= VILLAGER_TALKED_TO;
     fdScriptStart();
     if (fdScriptGetFlag(FLAG_VAULT_REVISIT_BOY_ROUND_THE_WELL_SPOKE) != 0)
     {
@@ -317,19 +317,19 @@ static void scVaultRevisitReadMindOnFeelingBrave(void)
         gmFlagSet(FLAG_VAULT_REVISIT_BOY_ROUND_THE_WELL_SPOKE);
     }
     fdScriptEnd();
-    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->timer = VILLAGER_IS_BOY;
+    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->scriptParameter = VILLAGER_IS_BOY;
 }
 
 // Mind Read on the girl walking round the well: "Grown-ups always get so scared whenever anything
 // happens. I get so tired of that..."
 static void scVaultRevisitReadMindOnScaredGrownUps(void)
 {
-    fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->timer |= VILLAGER_TALKED_TO;
+    fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->scriptParameter |= VILLAGER_TALKED_TO;
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultGrownUpsAlways);
     scVaultRevisitShowStandingActorMessage(ACTOR_GIRL_ROUND_THE_WELL);
     fdScriptEnd();
-    fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->timer = 0;
+    fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->scriptParameter = 0;
 }
 
 // Mind Read on the strongman by the rope bridge: it's not easy to grab the key to that jail, so the
@@ -546,13 +546,13 @@ Sint32 scInit(void)
     // A crate on the well, drawn hidden (SPRITE_COLOR_HIDDEN) and never a talk or Psynergy target,
     // as vault.c makes it. XXX (no evidence): what it is for; nothing refers to it again, and every
     // pixel of it is transparent.
-    fdActorCreateConfigured(128, 0, 420, SPRITE_CRATE);
+    scPlaceHiddenActor(128, 0, 420, SPRITE_CRATE);
     fdMapGridCopyMetatilesTo(45, 41, 8, 45, 3, 3);
     sySynch(1);
-    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->update  = (void (*)(ACTOR *))scVaultUpdateWalkingVillager;
-    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->timer   = VILLAGER_IS_BOY;
+    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->update = (void (*)(ACTOR *))scVaultUpdateWalkingVillager;
+    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->scriptParameter = VILLAGER_IS_BOY;
     fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->update = (void (*)(ACTOR *))scVaultUpdateWalkingVillager;
-    fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->timer  = 0;
+    fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->scriptParameter = 0;
     if (gmFlagGet(FLAG_VAULT_DOG_SHOWN_PASSAGE))
         fdActorSetPos(ACTOR_VAULT_DOG, 216, 392);
     if (MainRoutineStateWork.entrance <= VAULT_REVISIT_NORTH_UNUSED

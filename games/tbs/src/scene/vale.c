@@ -768,7 +768,9 @@ static void scValeEnterCottageRoomsAWest(void)
 //
 // No metatile of Vale's map, by day or on the stormy night, carries its metatile behaviour, and
 // that door's own metatile answers scValeSearchTheLockedDoor instead. vale_prologue.c keeps the
-// same unused door (scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor).
+// same unused door on the stormy night (scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor), but
+// there it leads into the house south of Jenna's grandparents' (COTTAGE_ROOMS_A_FROM_VALE_WEST),
+// not into theirs.
 static void scValeUnusedEnterJennasGrandparentsHouseByWestBankDoor(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
@@ -1001,7 +1003,7 @@ static void scValeCatchSneakingOnThePath(void)
     ACTOR *guard = fdActorGet(ACTOR_MAN_GUARDING_MT_ALEPH);
     if (gmFlagGet(FLAG_VALE_WARNED_AGAINST_MT_ALEPH) != 0)
     {
-        if (guard->timer == GUARD_ON_THE_PATH)
+        if (guard->scriptParameter == GUARD_ON_THE_PATH)
         {
             scValeAskAboutSneakingToAleph(ValeLeaderRunsBackFromThePath, ValeGuardComesDownThePath);
         }
@@ -1056,7 +1058,7 @@ static void scValeCatchSneakingBesideTheSanctum(void)
     ACTOR *guard = fdActorGet(ACTOR_MAN_GUARDING_MT_ALEPH);
     if (gmFlagGet(FLAG_VALE_WARNED_AGAINST_MT_ALEPH) != 0)
     {
-        if (guard->timer == GUARD_BEFORE_THE_SANCTUM)
+        if (guard->scriptParameter == GUARD_BEFORE_THE_SANCTUM)
         {
             scValeAskAboutSneakingToAleph(ValeLeaderRunsBackBeforeTheDoor,
                                           ValeGuardStepsBeforeTheDoor);
@@ -1074,7 +1076,7 @@ static void scValeCatchSneakingAtThePathsFoot(void)
     if (gmFlagGet(FLAG_VALE_WARNED_AGAINST_MT_ALEPH) != 0)
     {
         Sint32 stretch;
-        stretch = guard->timer;
+        stretch = guard->scriptParameter;
         if (stretch == GUARD_ON_THE_PATH)
         {
             scValeAskAboutSneakingToAleph(ValeLeaderRunsBackBeforeTheDoor,

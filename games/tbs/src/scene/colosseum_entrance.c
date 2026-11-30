@@ -76,7 +76,7 @@ extern Sint32         ColosseumEntranceApproachFinalsGroupScript[];
 extern Sint32         ColosseumEntranceJoinFinalsFromEastScript[];
 extern Sint32         ColosseumEntranceJoinFinalsFromSouthScript[];
 extern Sint32         ColosseumEntranceEnterFinalsScript[];
-extern Sint32         ColosseumEntrancePulseScaleScript[];
+extern Sint32         ColosseumEntranceQuiverScript[];
 extern SCENE_ENTRANCE ColosseumEntranceEntrancesOther[];
 extern SCENE_ENTRANCE ColosseumEntrances[];
 extern SCENE_ENTRANCE ColosseumEntranceEntrances[];
@@ -1120,7 +1120,7 @@ static void scColosseumEntranceShowFailedTrial(void)
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_FAILING_WARRIOR, 3);
     fdScriptWait(40);
-    fdActorSetScript(ACTOR_FAILING_WARRIOR, ColosseumEntrancePulseScaleScript);
+    fdActorSetScript(ACTOR_FAILING_WARRIOR, ColosseumEntranceQuiverScript);
     fdScriptWait(80);
     fdActorSetAttachedEffect(ACTOR_FAILING_WARRIOR,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1269,7 +1269,7 @@ static void scColosseumEntranceShowClearedTrial(void)
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_CLEARING_WARRIOR, 3);
     fdScriptWait(40);
-    fdActorSetScript(ACTOR_CLEARING_WARRIOR, ColosseumEntrancePulseScaleScript);
+    fdActorSetScript(ACTOR_CLEARING_WARRIOR, ColosseumEntranceQuiverScript);
     fdScriptWait(80);
     fdActorSetAttachedEffect(ACTOR_CLEARING_WARRIOR,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -2042,7 +2042,9 @@ Sint32 ColosseumEntranceEnterFinalsScript[] = {
     SC_END,
 };
 
-Sint32 ColosseumEntrancePulseScaleScript[] = {
+// A trial warrior quivering at the pillar before the flash: his sprite jumps an eighth taller and
+// narrower and settles back, every six ticks.
+Sint32 ColosseumEntranceQuiverScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_WAIT(2),

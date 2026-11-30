@@ -15,12 +15,12 @@
 
 // Where the windows are drawn (WIN_STATE.battleMode). Under WINDOW_BATTLE_MESSAGE, the Japanese
 // decoder sets names off with spaces and style codes.
-typedef enum WINDOW_BATTLE_MODE
+typedef enum WINDOW_SCREEN
 {
     WINDOW_FIELD          = 0, // on the field; the field setup clears the block
     WINDOW_BATTLE         = 1, // in battle, from mnWindowSystemInitBattle
     WINDOW_BATTLE_MESSAGE = 2, // in battle, while mnBattleMessageOpen decodes a message
-} WINDOW_BATTLE_MODE;
+} WINDOW_SCREEN;
 
 // A window: a bordered rectangle of the tilemap with its window sprites, its opening or closing
 // animation and the rectangle it last drew.
@@ -33,9 +33,9 @@ typedef struct WINDOW
     Uint16          y;          // tiles
     Uint16          opened;     // 1 once opened, 0 once freed; nothing reads it
     Uint16          animation;  // animation set by a message's TEXT_WINDOW_ANIMATION code
-    Uint16          state;      // 0 while typing; 1 once text ends/closes window (frees message)
+    Uint16          state;      // 0 while typing; 1 once the text has ended and the window closes
     Uint16          flags;      // WINDOW_FLAG_ flags; 0 once closing or free
-    Sint16          zoomStage;  // zoom stage: 7 down to 0 opening, 0 up to duration closing
+    Sint16          zoomStage;  // 7 down to 0 while opening, 0 up to duration while closing
     Sint16          duration;   // ticks of the zoom under way; 0 when none
     Sint16          prevX;      // tiles
     Sint16          prevY;      // tiles
@@ -52,10 +52,12 @@ STATIC_ASSERT(offsetof(WINDOW, prevHeight) == 34);
 // its control codes.
 typedef struct MESSAGE
 {
-    WINDOW *window;      // the window typed into; NULL when free
-    Uint16  x;           // pen, 8.8 fixed-point pixels
-    Uint16  y;           // pen, 8.8 fixed-point pixels
-    Uint16  spacing[4];  // extra 1/256 px advance/line: after char (Japanese) or space (others)
+    WINDOW *window; // the window typed into; NULL when free
+    Uint16  x;      // pen, 8.8 fixed-point pixels
+    Uint16  y;      // pen, 8.8 fixed-point pixels
+    // Each line's extra advance in 1/256 pixels: after every character in Japanese, after every
+    // space in the others.
+    Uint16  spacing[4];
     Uint16  line;        // line of the page, indexes spacing; at most 3
     Uint16  textIndex;   // next code in WIN_STATE.textBuf
     Uint16  countdown;   // ticks left of a pause, a page wait or a swell
@@ -136,19 +138,17 @@ typedef struct WIN_STATE
     // Set while Mind Read shows thoughts: round border corners, colour 8 text with no shadow, and
     // latched button presses to dismiss text.
     Uint8           mindRead;
-    // WINDOW_BATTLE_MODE.
+    // WINDOW_SCREEN.
     Uint8           battleMode;
     // While set, the tilemap is not uploaded.
     Uint8           holdTilemapUpload;
     // Text tiles' palette; 15 by default, 14 or 5 for low HP.
     Uint8           textPalette;
-    // The current message's, copied in to draw.
+    // The line spacing, outline and colour of the message being drawn (mnMessageApplyStyle).
     Uint16          lineSpacing;
     // Set to 1 with the text style; not read.
     Uint16          unusedAfterLineSpacing;
-    // The current message's, copied in to draw.
     Uint16          outline;
-    // The current message's, copied in to draw.
     Uint16          colour;
     // Decoded text, a ring of codes.
     Uint16          textBuf[TEXT_BUFFER_MASK + 1];
@@ -204,13 +204,9 @@ typedef enum MESSAGE_DECODE_FLAG
 struct ABILITY_LIST_ENTRY;
 struct BATTLE_ACTION;
 struct MENU_SPR;
-struct WINDOW;
-struct WINDOW_SPR;
-struct WINDOW_SPR_LIST;
 struct SELECTION_NODE;
 struct SELECTION_MENU_STATE;
 struct MESSAGE_READER;
-struct MESSAGE;
 struct SETTINGS_MENU_STATE;
 
 // The flags of a UI window (WINDOW.flags), which mnWindowCreate takes as its attributes.
@@ -294,7 +290,7 @@ typedef enum TEXT_COL
 {
     TEXT_COLOR_RED    = 2,
     TEXT_COLOR_YELLOW = 4,
-    TEXT_COLOR_PINK   = 9,  // In BASIC_COLORS_PALETTE; WINDOW_PALETTE shows it white
+    TEXT_COLOR_PINK   = 9,  // in BASIC_COLORS_PALETTE; WINDOW_PALETTE shows it white
     TEXT_COLOR_GREY   = 14,
     TEXT_COLOR_WHITE  = 15, // a message's colour at start
 } TEXT_COL;
@@ -485,11 +481,11 @@ typedef enum COMMAND_ICON
 } COMMAND_ICON;
 
 // What mnGlyphDraw and mnWindowPutGlyph draw.
-typedef enum GLYPH_DRAW_MODE
+typedef enum GLYPH_DRAW_KIND
 {
     GLYPH_DRAW_CHARACTER  = 0, // the character given
     GLYPH_DRAW_PAGE_ARROW = 1  // the next-page arrow, in the window's corner
-} GLYPH_DRAW_MODE;
+} GLYPH_DRAW_KIND;
 
 // The window mnFieldMessageShowCentered shows its message in.
 typedef enum CENTERED_MESSAGE_MODE
@@ -728,12 +724,11 @@ void        mnPageArrowsDraw(Sint32 offset);
 void        mnPartyShowJoinedMessage(Sint32 member);
 void        mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second);
 
-// Some of the window object's functions are declared in screens_internal.h instead, since the menu
-// object (screens.c) calls them with no prototype in view, some with fewer arguments than they
-// take: mnWindowSpriteAppendToList, mnMessageStart (the joined-party messages pass five of its
-// six), mnTextDrawWideStringInWindow, mnWindowPutGlyph (mnPartyStatusDraw passes four of its five)
-// and mnTextDrawPrefixedNumberAtOffset. mnWindowClearTextTilesInRect is called before its
-// definition.
+// Some of the window system's routines are declared in screens_internal.h instead, since screens.c
+// calls them with no prototype in view, some with fewer arguments than they take:
+// mnWindowSpriteAppendToList, mnMessageStart (the joined-party messages pass five of its six),
+// mnTextDrawWideStringInWindow, mnWindowPutGlyph (mnPartyStatusDraw passes four of its five) and
+// mnTextDrawPrefixedNumberAtOffset. mnWindowClearTextTilesInRect is called before its definition.
 WINDOW_SPR *mnWindowSpriteAcquireFree(void);
 void        mnWindowSpriteReleaseFree(WINDOW_SPR *sprite);
 void        mnWindowSpriteInitFreeList(void);
@@ -757,6 +752,7 @@ void mnWindowMapTextCanvasTiles(Sint32 x, Sint32 y, Uint32 width, Uint32 height,
 void mnTextResetStyle(void);
 void mnWindowSystemStartFieldUpdate(void);
 void mnWindowSystemStartBattleUpdate(Sint32 loadGlyphTiles);
+
 // The bob of a prompt or cursor: up and down by up to 2 pixels, a sine every 16 ticks.
 #define CURSOR_BOB_Y()                  (sySin(TickCount * (TRIG_TURN / 16)) / (toFIXED(1) / 2))
 
@@ -809,7 +805,7 @@ Sint32 mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 
 
 // How mnWindowSetTilemapEntry writes its value (its mode argument): as given, or as a tile number
 // in one of the palettes the menus keep for their windows.
-typedef enum TILEMAP_ENTRY_MODE
+typedef enum TILEMAP_ENTRY_PALETTE
 {
     // As given, palette bits included.
     TILEMAP_ENTRY_PLAIN,
@@ -823,7 +819,7 @@ typedef enum TILEMAP_ENTRY_MODE
     // In palette 1, which the Status screen and the party rearranging fill with the element icons'
     // colours for the rows that are not highlighted (mnStatusScreenRun, mnStatusScreenRunPartyRow).
     TILEMAP_ENTRY_ICON
-} TILEMAP_ENTRY_MODE;
+} TILEMAP_ENTRY_PALETTE;
 
 void    mnWindowSpriteUpdateScaleAnimation(WINDOW_SPR *windowSprite);
 void    mnWindowSpriteUpdateAll(void);

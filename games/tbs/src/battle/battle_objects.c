@@ -503,7 +503,7 @@ BATTLE_OBJECT *btObjectGet(Sint32 unitId)
     return &objects[battle->objectIndex[place]];
 }
 
-// Detaches the scripts from the four sprite entries of one sprite.
+// Detaches the scripts from the four layers (SPR.entries) of one sprite.
 void btSpriteDetachScripts(void *untypedSprite)
 {
     SPR   *sprite = untypedSprite;
@@ -581,8 +581,7 @@ void *btObjectDestroyAll(void)
     }
 }
 
-// Unused: writes the battlefield spot of place (its anchor, on the ground) to position, and returns
-// 0.
+// Unused: writes the battlefield spot of place (its anchor, on the ground) to pos, and returns 0.
 Sint32 btObjectGetAnchor(Sint32 place, POS *pos)
 {
     BATTLE_STATE *battle = BattleStateWork;

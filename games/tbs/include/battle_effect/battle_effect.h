@@ -380,7 +380,7 @@ void   btEffectRunHeadbutt(BATTLE_EFFECT_PARM *args);
 void   btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
 // battle_effect_djinn_attacks.c
-void   btEffectTransposeCopy(const Uint8 *src, Uint8 *dest, Sint32 w, Sint32 h);
+void   btEffectTransposeCopy(const Uint8 *src, Uint8 *dest, Sint32 width, Sint32 height);
 void   btEffectRunMercury(BATTLE_EFFECT_PARM *args);
 void   btEffectRunJupiter(BATTLE_EFFECT_PARM *args);
 void   btResourceLoadAndDecompress(Sint32 id, void *dest, Sint32 skipPalette, Sint32 copyPalette);

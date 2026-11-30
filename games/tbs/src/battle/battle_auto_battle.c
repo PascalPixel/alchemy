@@ -153,7 +153,7 @@ Sint32 btObjectIsValidId(Uint32 unitId)
     return -1;
 }
 
-// The party tries to run, and gets away 15 times in 16. Returns 1 when it got away.
+// The party tries to run, and gets away 15 times in 16. Returns TRUE when it got away.
 Bool btFleePlayRun(BATTLE_ACTION *action)
 {
     Sint16 partyMembers[UNIT_MAX];
@@ -199,12 +199,12 @@ Sint32 btAutoBattleShowDefend(const BATTLE_ACTION *action)
     return 0;
 }
 
-// Casts Psynergy, the caster's side fading out while its effect plays on the target
-// side.
+// Casts Psynergy: the caster's side fades out while the effect, run as a summon is
+// (btEffectRunSummon), plays over the target's side.
 Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
 {
     Uint16               visibleUnits[UNIT_MAX];
-    BATTLE_STAGING_STATE context;
+    BATTLE_STAGING_STATE state;
     Sint32               unitId;
     Sint32               targetId;
     Uint32               sideStart;
@@ -298,22 +298,22 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
     visibleUnits[livingCount] = BATTLE_UNIT_LIST_END;
     btObjectSpawnObjectsForList(visibleUnits, 0);
 
-    context.effect.kind = action->param;
-    context.effect.user = unitId;
+    state.effect.kind = action->param;
+    state.effect.user = unitId;
     for (index = 0; index != livingCount; index++)
     {
-        context.effect.targets[index] = visibleUnits[index];
+        state.effect.targets[index] = visibleUnits[index];
     }
-    context.effect.targetCount = livingCount;
+    state.effect.targetCount = livingCount;
     if (targetId >= 0 && targetId <= ALLY_MAX)
     {
-        context.effect.side = EFFECT_SIDE_PARTY;
+        state.effect.side = EFFECT_SIDE_PARTY;
     }
     else
     {
-        context.effect.side = EFFECT_SIDE_ENEMIES;
+        state.effect.side = EFFECT_SIDE_ENEMIES;
     }
-    btEffectRunSummonStub(&context.effect);
+    btEffectRunSummonStub(&state.effect);
 
     // Bring every unit back and fade the caster's side in.
     sySynch(10);
@@ -476,7 +476,8 @@ Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
 }
 
 // Unused auto battle damage: takes damage HP from a unit and shows it, with "A bitter blow!" or "A
-// critical hit!" first when showMsg is set.
+// critical hit!" first when showMsg is set. Nothing reads context; a null one is pointed at four
+// zeroed bytes of the routine's own.
 void btAutoBattleApplyDamage(Uint32 unitId, Sint32 damage, Sint32 showMsg, Uint8 *context)
 {
     Uint8          localContext[4];

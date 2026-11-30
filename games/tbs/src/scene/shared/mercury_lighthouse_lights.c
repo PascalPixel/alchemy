@@ -54,7 +54,7 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
     {
         lights->column = 0;
     }
-    if (metatile->behavior == poolBehavior && lights->stepEffect != 0)
+    if (metatile->behavior == poolBehavior && lights->poolLight != 0)
     {
         light =
             scFieldActorCreate(SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -72,10 +72,10 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
             fdSpriteStartAnimation(sprite, GOLDEN_RINGS_ANIMATION_POOL_LIGHT);
             sprite->flags = 0;
         }
-        lights->stepEffect = light;
+        lights->poolLight = light;
     }
     else
     {
-        lights->stepEffect = 0;
+        lights->poolLight = 0;
     }
 }

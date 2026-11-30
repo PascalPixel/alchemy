@@ -308,13 +308,13 @@ void scMercuryLighthouseHopAcrossPool(void)
     fdScriptStart();
     if (scFieldActorCheckMovementCollision(actor, (FIELD_POS *)pos) != 0)
         return;
-    light = state->stepEffect;
+    light = state->poolLight;
     if (light != NULL)
     {
         light->scriptParameter = 0;
         fdActorStartScript(light, MercuryLighthouseLightOutScript);
         fdActorSelectAnimation(light, GOLDEN_RINGS_ANIMATION_LIGHT_OUT);
-        state->stepEffect = NULL;
+        state->poolLight = NULL;
     }
     if (to->behavior == state->poolBehavior && state->levels != 0)
     {
@@ -337,7 +337,7 @@ void scMercuryLighthouseHopAcrossPool(void)
                 fdSpriteStartAnimation(sprite, GOLDEN_RINGS_ANIMATION_POOL_LIGHT);
                 sprite->flags = 0;
             }
-            state->stepEffect = light;
+            state->poolLight = light;
         }
         lightsLeft    = state->levels - 1;
         state->levels = lightsLeft;
@@ -370,7 +370,7 @@ void scMercuryLighthouseHopAcrossPool(void)
         sySoundPlay(SE_SPLASH_SMALL);
     sySynch(1);
     *motionFlags = savedMotionFlags;
-    if (to->behavior == state->poolBehavior && state->stepEffect == NULL)
+    if (to->behavior == state->poolBehavior && state->poolLight == NULL)
     {
         fdActorSelectAnimation(actor, ANIM_LEADER_BATHE);
         sySoundPlay(SE_WATER_MOVE);

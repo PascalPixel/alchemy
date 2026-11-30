@@ -41,7 +41,7 @@ typedef struct MERCURY_LIGHTHOUSE_LIGHTS
     // The column of light over the leader, or null.
     struct ACTOR *column;
     // The light holding the leader up where they landed in the pool, or null.
-    struct ACTOR *stepEffect;
+    struct ACTOR *poolLight;
 } MERCURY_LIGHTHOUSE_LIGHTS;
 
 STATIC_ASSERT(sizeof(MERCURY_LIGHTHOUSE_LIGHTS) == 28);

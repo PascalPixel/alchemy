@@ -144,15 +144,6 @@ Sint32 mnItemMenuRun(void)
     return result;
 }
 
-// The resident IWRAM word copy, called through its address.
-typedef Sint32 (*ITEM_WORD_COPY_FN)(void *dest, const void *src, Sint32 size);
-
-// syWordsCopy reached through the linked IWRAM code's symbol, syIWRAMIRQMain, at its offset rather
-// than at its fixed address (syWordsCopyEntry): the same function at the same address, so the
-// trade's snapshot copies need nothing it does not do. The Daedalus effect and the Psynergy gauge
-// name it the same way.
-#define ITEM_IWRAM_COPY_WORDS ((ITEM_WORD_COPY_FN)(syIWRAMIRQMain + syWordsCopyOffset))
-
 // The item command grid, by row * 3 + column: Use, Equip and Details on top, Give, Remove and Drop
 // below.
 typedef enum ITEM_MENU_COMMAND
@@ -619,8 +610,8 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                 size       = BATTLE_UNIT_SIZE;
                 srcCopy    = syHeapAllocate(size);
                 targetCopy = syHeapAllocate(size);
-                ITEM_IWRAM_COPY_WORDS(srcCopy, srcUnit, size);
-                ITEM_IWRAM_COPY_WORDS(targetCopy, targetUnit, size);
+                syWordsCopyLinked(srcCopy, srcUnit, size);
+                syWordsCopyLinked(targetCopy, targetUnit, size);
                 // Take both whole stacks out, one item at a time (at most INVENTORY_STACK_MAX):
                 // gmInventoryRemoveStub returns INVENTORY_REMOVE_LAST for the last one and
                 // INVENTORY_REMOVE_EMPTY_SLOT for an empty slot.
@@ -984,8 +975,6 @@ void mnItemMenuHideTradedIcons(void)
     }
 }
 #endif
-
-#undef ITEM_IWRAM_COPY_WORDS
 
 // Closes the item menu: releases the party figures, hides the icons and the status panel's portrait
 // (the state's cursor), and closes every window the menu opened.

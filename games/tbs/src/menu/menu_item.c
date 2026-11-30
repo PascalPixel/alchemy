@@ -117,13 +117,6 @@ Sint32 mnItemMenuRun(void)
     return result;
 }
 
-// The resident IWRAM word copy, called through its address.
-typedef Sint32 (*ITEM_WORD_COPY_FN)(void *dest, const void *src, Sint32 size);
-
-// syWordsCopy's function reached from syIWRAMIRQMain rather than at its fixed address: the trade's
-// snapshot copies call it this way.
-#define ITEM_IWRAM_COPY_WORDS ((ITEM_WORD_COPY_FN)(syIWRAMIRQMain + syWordsCopyOffset))
-
 // The steps of the item menu's command loop (mnItemMenuRunCommands).
 typedef enum ITEM_MENU_STEP
 {
@@ -629,8 +622,8 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 targetUnit = gmUnitGetStub(menu->sideMember[1]);
                 srcCopy    = syHeapAllocate(BATTLE_UNIT_SIZE);
                 targetCopy = syHeapAllocate(BATTLE_UNIT_SIZE);
-                ITEM_IWRAM_COPY_WORDS(srcCopy, srcUnit, BATTLE_UNIT_SIZE);
-                ITEM_IWRAM_COPY_WORDS(targetCopy, targetUnit, BATTLE_UNIT_SIZE);
+                syWordsCopyLinked(srcCopy, srcUnit, BATTLE_UNIT_SIZE);
+                syWordsCopyLinked(targetCopy, targetUnit, BATTLE_UNIT_SIZE);
                 // Take both whole stacks out, one item at a time (at most INVENTORY_STACK_MAX):
                 // gmInventoryRemoveStub returns INVENTORY_REMOVE_LAST for the last one and
                 // INVENTORY_REMOVE_EMPTY_SLOT for an empty slot.
@@ -3198,7 +3191,6 @@ Sint32 mnItemMenuRunList(Sint32 sideIndex)
 #undef ITEM_LIST_PAGE_ICONS_X
 #undef ITEM_LIST_NAME_X
 #undef SAVED_WINDOW_TILE_BYTES
-#undef ITEM_IWRAM_COPY_WORDS
 #undef ITEM_COMMAND_STATE_DISABLED
 #undef ITEM_COMMAND_STATE_AVAILABLE
 #undef TEXT_COLOR_DISABLED

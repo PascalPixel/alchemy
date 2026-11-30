@@ -51,13 +51,6 @@ typedef struct SPR_ATTR
     Uint16 palette  : 4;
 } SPR_ATTR;
 
-typedef void (*COPY_FUNC)(void *, const void *, Sint32);
-
-// syWordsCopy reached through the linked IWRAM code's symbol, syIWRAMIRQMain, at its offset rather
-// than at its fixed address: the same function, called as the trade's snapshot copies and the item
-// menu call it.
-#define IWRAM_COPY_WORDS_LINKED       ((COPY_FUNC)(syIWRAMIRQMain + syWordsCopyOffset))
-
 // Where the effect's pictures are decoded before they are copied to OBJ VRAM.
 #define DECODE_BUFFER                 RamMapMetatileBuffer
 // The particles the sky scene, the fall and the second strike's sparks keep in EXTRA_PARTICLES.
@@ -1418,8 +1411,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         {
             state->sprites[1 + i] =
                 btEffectSpriteAcquire(32, 16, OBJ_SIZE_32X16 | OBJ_256_COLORS, 0);
-            IWRAM_COPY_WORDS_LINKED(
-                state->sprites[1 + i], state->sprites[0], offsetof(SPR, lastNo));
+            syWordsCopyLinked(state->sprites[1 + i], state->sprites[0], offsetof(SPR, lastNo));
             DAEDALUS_SPRITE(1 + i)->offsetX = 32;
             DAEDALUS_SPRITE(1 + i)->offsetY = 8;
         }
@@ -1428,7 +1420,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             RESOURCE_ROCKET_FLAME_SHEET, state->sheet + DAEDALUS_ROCKET_FLAMES, 0, 0);
         {
             const void *colors = (const void *)syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B);
-            COPY_FUNC   copy   = IWRAM_COPY_WORDS_LINKED;
+            Sint32      (*copy)(void *dest, const void *src, Sint32 size) = syWordsCopyLinked;
 
             copy((void *)BG_PLTT, colors, SHEET_PALETTE_BYTES);
         }
@@ -1886,7 +1878,6 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-#undef IWRAM_COPY_WORDS_LINKED
 #undef DECODE_BUFFER
 #undef DAEDALUS_STRIKE_TICKS
 #undef DAEDALUS_STRIKE_DIVE_TICKS

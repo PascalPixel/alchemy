@@ -1118,6 +1118,10 @@ typedef struct IO_WRITE_QUEUE
 // syWordsCopy's offset from syIWRAMIRQMain, for the callers that reach it from the linked IWRAM
 // code rather than at its fixed address.
 #define syWordsCopyOffset FIXED_OFFSET(1584, syIWRAMWordsCopy, syIWRAMIRQMain)
+// syWordsCopy reached through the linked IWRAM code's symbol, syIWRAMIRQMain, at its offset rather
+// than at its fixed address (syWordsCopyEntry): the same function at the same address.
+#define syWordsCopyLinked                                                                          \
+    ((Sint32 (*)(void *dest, const void *src, Sint32 size))(syIWRAMIRQMain + syWordsCopyOffset))
 
 // The matrix group. The current 3D matrix, its one-deep stack, and the unit matrix. A transform's
 // twelve 16.16 words: a 3x3 rotation, then the translation's x, y and z.

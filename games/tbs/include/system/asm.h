@@ -6,10 +6,10 @@
 // compiler keeps where across them.
 //
 // The asm that is the program is not here. It lives in the function that does the work, in the
-// header that declares it, as SGL's headers have it: the system library is built to the shape of
-// SGL, Sega's engine for the Saturn, on the hardware GBATEK describes, and the functions below are
-// the few of its operations small enough to write in place. The system library's README,
-// src/system/README.md, says what that rests on.
+// header that declares it, as SGL's headers have it: we think Camelot kept these as a small library
+// of inline functions mirroring SGL's, Sega's library for the Saturn, on the hardware GBATEK
+// describes. src/system/README.md says what that rests on. That asm is tagged a fake match too, as
+// every asm in the game's C is.
 //
 // - system.h: BiosHalt and BiosStop, syDMAXCopy, syCallReturnIp (syMulFX), syUnitMatrix and
 //   syUnitMatrixCurrentInline

@@ -6,15 +6,15 @@
 // rest emit nothing and only steer what the compiler keeps where across them.
 //
 // The asm that is the program is not here. It lives in the function that does the work, in the
-// header that declares it, as SGL's headers have it: the system library is built to the shape of
-// SGL, Sega's engine for the Saturn, on the hardware GBATEK describes, and the functions below are
-// the few of its operations small enough to write in place. The system library's README,
-// src/system/README.md, says what that rests on.
+// header that declares it, as SGL's headers have it: we think Camelot kept these as a small library
+// of inline functions mirroring SGL's, Sega's library for the Saturn, on the hardware GBATEK
+// describes. src/system/README.md says what that rests on. That asm is tagged a fake match too, as
+// every asm in the game's C is.
 //
 // - system.h: BiosStop, syDMAXCopy, syCopyWords and syUnitMatrix
 // - system/mul_fx.h: syMulFXArm
-// - src/system/system_internal.h: syUnitMatrixCurrentInline and syCartJump
-// - src/system/system_matrix.c: syMatrixStoreUnit, the system library's own unit matrix
+// - src/system/system_internal.h: syMatrixStoreUnit (the system library's own unit matrix),
+//   syUnitMatrixCurrentInline and syCartJump
 
 // Registers and calls C cannot name
 
@@ -60,7 +60,7 @@
 // the model is moved from r0.
 #define ASM_REWRITE_READING_ZERO(value)                                                            \
     /* FAKEMATCH(barrier): an empty asm that rewrites value and reads a                            \
-     * zero; as no asm, 1 of 1425 instructions moves in tla-en. */                                 \
+     * zero. */                                                                                    \
     __asm__("" : "+r"(value) : "r"(0))
 
 // The statement before Garoh's night path ripple loop: it emits nothing, but gives `counter` and
@@ -68,8 +68,7 @@
 // stays in.
 #define ASM_REWRITE_PAIR(counter, pointer)                                                         \
     /* FAKEMATCH(barrier): an empty asm that rewrites counter and pointer                          \
-     * and reads pointer; as no asm, 35 of 114 instructions differ in                              \
-     * tla-en. */                                                                                  \
+     * and reads pointer. */                                                                       \
     __asm__("" : "+r"(counter), "+r"(pointer) : "r"(pointer))
 
 // The statement that ends a sprite's set-up, a menu sprite's or a battle effect's: it emits

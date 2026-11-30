@@ -408,6 +408,7 @@ void                BiosCpuSet(const void *src, void *dest, Uint32 control);
 // and decompression it never calls: the system library brings its own.
 static __inline__ void BiosStop(void)
 {
+    // FAKEMATCH(asm): the BIOS's Stop, a swi.
     __asm__ volatile("swi 3");
 }
 
@@ -424,6 +425,7 @@ syDMAXCopy(const void *src, void *dest, Uint32 control, volatile Uint32 *channel
     ASM_REGISTER(Uint32 srcReg, "r0")        = (Uint32)src;
     ASM_REGISTER(Uint32 destReg, "r1")       = (Uint32)dest;
     ASM_REGISTER(Uint32 count, "r2")         = control;
+    // FAKEMATCH(asm): the channel's three registers in one stmia.
     __asm__ volatile("stmia %2!, {%0, %3, %1}\n\tsub %2, #12"
                      : "+r"(srcReg), "+r"(count)
                      : "r"(dma), "r"(destReg)
@@ -433,7 +435,7 @@ syDMAXCopy(const void *src, void *dest, Uint32 control, volatile Uint32 *channel
 // Copies `count` words, a constant from 2 to 4, from `source` to `destination` with one block load
 // and store: the pointers in r0 and r1, as syDMAXCopy takes them, and the words in r2 up. agscc's
 // own block moves leave the pointers to the allocator and stop at three words: a 16-byte struct
-// copy compiles to 12 and 4.
+// copy compiles to 12 and 4, and a struct copy of two or three words does not match either.
 static __inline__ void
 syCopyWords(volatile void *destination, const volatile void *source, Sint32 count)
 {
@@ -441,16 +443,19 @@ syCopyWords(volatile void *destination, const volatile void *source, Sint32 coun
     ASM_REGISTER(volatile void *to, "r1")         = destination;
 
     if (count == 2)
+        // FAKEMATCH(asm): two words in one ldmia and stmia.
         __asm__ volatile("ldmia %0!, {r2, r3}\n\tstmia %1!, {r2, r3}"
                          : "+r"(from), "+r"(to)
                          :
                          : "r2", "r3", "memory");
     else if (count == 3)
+        // FAKEMATCH(asm): three words in one ldmia and stmia.
         __asm__ volatile("ldmia %0!, {r2, r3, r4}\n\tstmia %1!, {r2, r3, r4}"
                          : "+r"(from), "+r"(to)
                          :
                          : "r2", "r3", "r4", "memory");
     else
+        // FAKEMATCH(asm): four words in one ldmia and stmia.
         __asm__ volatile("ldmia %0!, {r2, r3, r4, r5}\n\tstmia %1!, {r2, r3, r4, r5}"
                          : "+r"(from), "+r"(to)
                          :
@@ -728,6 +733,7 @@ void                   syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out);
 // destroys r0 to r4, the registers every function of the system library treats as scratch.
 static __inline__ void syUnitMatrix(MATRIX matrix)
 {
+    // FAKEMATCH(asm): the unit matrix in three stmia.
     __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"
                      "mov r4, #0\n\tlsl r1, r1, #9\n\t"
                      "stmia r0!, {r1, r2, r3, r4}\n\t"

@@ -28,6 +28,22 @@ static inline Sint32 sySerialAddErrorFlag(Sint32 status)
     return status;
 }
 
+// Stores the unit matrix at `matrix`: three runs of 1.0 and three zeros, the rotation's diagonal
+// and a translation of 0. The system library's own copy of syUnitMatrix, which builds 1.0 before
+// the zeros.
+static __inline__ void syMatrixStoreUnit(MATRIX matrix)
+{
+    // FAKEMATCH(asm): the unit matrix in three stmia.
+    __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tlsl r1, r1, #9\n\tmov r2, #0\n\t"
+                     "mov r3, #0\n\tmov r4, #0\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}"
+                     :
+                     : "r"(matrix)
+                     : "r0", "r1", "r2", "r3", "r4", "memory");
+}
+
 // Resets the current matrix to the unit matrix: syMatrixStoreUnit's stores, with CurrentMatrix's
 // address in r3, which the stores then set to 0. syMatrixStoreUnit itself cannot be used here:
 // with r3 on its list of what it destroys the address goes to r5, which then needs saving.
@@ -35,6 +51,7 @@ static __inline__ void syUnitMatrixCurrentInline(void)
 {
     ASM_REGISTER(FIXED *current, "r3") = CurrentMatrix;
 
+    // FAKEMATCH(asm): the current matrix made the unit matrix in three stmia.
     __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tlsl r1, r1, #9\n\tmov r2, #0\n\t"
                      "mov r3, #0\n\tmov r4, #0\n\t"
                      "stmia r0!, {r1, r2, r3, r4}\n\t"
@@ -49,6 +66,7 @@ static __inline__ void syUnitMatrixCurrentInline(void)
 // call compiles to. It lists what a call changes, r0 to r3, ip and lr, which leaves `entry` in r4.
 static __inline__ void syCartJump(Uint32 entry)
 {
+    // FAKEMATCH(asm): a bx with no return.
     __asm__ volatile("bx %0" : : "r"(entry) : "r0", "r1", "r2", "r3", "ip", "lr");
 }
 

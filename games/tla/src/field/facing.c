@@ -143,7 +143,7 @@ const Sint32 WorldMapKeyYaws[16] = {
 // A puff of sand the leader leaves behind as he moves as Sand (SPRITE_SAND_PUFF): its sceneByte
 // counts down from 15 by one every 5 ticks, thirteen times, then the puff shrinks to nothing and
 // goes.
-const Sint32 ActorWakeScript[] = {
+const Sint32 ActorSandPuffScript[] = {
     SC_SET(SW_SCENE_BYTE, 15),
     SC_LABEL(1),
     SC_WAIT(5),

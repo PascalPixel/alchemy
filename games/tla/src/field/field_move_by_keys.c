@@ -13,7 +13,7 @@
 // (SPRITE_DUST_CLOUD).
 #define SAND_PUFF_ANIMATION_THIN     1
 #define DUST_CLOUD_ANIMATION_SCATTER 2
-// Ticks between the puffs the leader leaves while he moves as Sand (actor->wakeTimer).
+// Ticks between the puffs the leader leaves while he moves as Sand (actor->sandPuffTimer).
 #define SAND_PUFF_INTERVAL           5
 // How near, in pixels, the node the leader steps to on a rope or tightrope lies to his step. The
 // offsets are cut to 8.8 fixed point first, so syMulFX of one with itself gives whole pixels
@@ -733,7 +733,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                     difference = -FIELD_BLOCKED_TURN_MAX;
                 actor->facing += difference;
             }
-            actor->wakeTimer = 0;
+            actor->sandPuffTimer = 0;
         }
         else
         {
@@ -745,8 +745,8 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             actor->velocityX = 0;
             actor->velocityZ = 0;
             syVectorAddPolarOffset(speed, (Uint16)heading, (POS *)&actor->velocityX);
-            if (actor->wakeTimer != 0)
-                actor->wakeTimer--;
+            if (actor->sandPuffTimer != 0)
+                actor->sandPuffTimer--;
             // FAKEMATCH(dead): an empty once-only block after the decrement; as the decrement
             // alone.
             do
@@ -754,7 +754,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             } while (0);
         }
         // While the leader moves, a puff of sand is left behind every fifth tick.
-        if (actor->wakeTimer == 0 && collision == 0)
+        if (actor->sandPuffTimer == 0 && collision == 0)
         {
             effect = fdActorCreate(
                 SPRITE_SAND_PUFF, actor->x.fixed, actor->y.fixed, actor->z.fixed - toFIXED(2));
@@ -762,9 +762,9 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             {
                 effect->groundHeight = actor->groundHeight;
                 sprite               = effect->sprite;
-                fdActorStartScript(effect, ActorWakeScript);
+                fdActorStartScript(effect, ActorSandPuffScript);
                 effect->priorityFlags = ACTOR_PRIORITY_OWN_DEPTH;
-                effect->wakeFrame     = 100;
+                effect->puffDepth     = 100;
                 effect->motionFlags   = 0;
                 sySoundPlayStub(SE_SAND_MOVE);
                 if (sprite != NULL)
@@ -777,7 +777,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                     sprite->image.priority = 2;
                     sprite->image.priority = state->sandTrailPriority;
                 }
-                actor->wakeTimer = SAND_PUFF_INTERVAL;
+                actor->sandPuffTimer = SAND_PUFF_INTERVAL;
             }
         }
         fdSandCheckEndKeys(actor);
@@ -909,8 +909,8 @@ update_object:
                 difference = -FIELD_BLOCKED_TURN_MAX;
             actor->facing += difference;
         }
-        actor->wakeTimer = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->sandPuffTimer = 0;
+        actor->userValue     = FOOTPRINT_BOTH_FEET;
     }
     else
     {
@@ -920,8 +920,8 @@ update_object:
         actor->velocityX = 0;
         actor->velocityZ = 0;
         syVectorAddPolarOffset(speed, (Uint16)angle, (POS *)&actor->velocityX);
-        if (actor->wakeTimer != 0)
-            actor->wakeTimer--;
+        if (actor->sandPuffTimer != 0)
+            actor->sandPuffTimer--;
     }
 
     camera          = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
@@ -944,7 +944,7 @@ update_object:
         else
             playerSprite->secondLayer->priority = SPRITE_LAYER_NOT_DRAWN;
     }
-    if (actor->wakeTimer == 0 && collision == 0)
+    if (actor->sandPuffTimer == 0 && collision == 0)
     {
         puff = fdActorCreate(
             SPRITE_SAND_PUFF, actor->x.fixed, actor->y.fixed, actor->z.fixed - toFIXED(2));
@@ -952,9 +952,9 @@ update_object:
         {
             puff->groundHeight = actor->groundHeight;
             puffSprite         = puff->sprite;
-            fdActorStartScript(puff, ActorWakeScript);
+            fdActorStartScript(puff, ActorSandPuffScript);
             puff->priorityFlags = ACTOR_PRIORITY_OWN_DEPTH;
-            puff->wakeFrame     = 100;
+            puff->puffDepth     = 100;
             puff->motionFlags   = 0;
             if (puffSprite != NULL)
             {
@@ -964,7 +964,7 @@ update_object:
                 puffSprite->priority = 2;
                 puffSprite->priority = 1;
             }
-            actor->wakeTimer = SAND_PUFF_INTERVAL;
+            actor->sandPuffTimer = SAND_PUFF_INTERVAL;
         }
     }
     fdSandCheckEndKeys(actor);

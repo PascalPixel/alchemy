@@ -31,7 +31,7 @@ extern const Sint32 ActorFootprintScript[];
 extern const Sint32 ActorSplashScript[];
 extern const Sint32 ActorRippleScript[];
 extern const Sint32 WorldMapKeyYaws[16];
-extern const Sint32 ActorWakeScript[];
+extern const Sint32 ActorSandPuffScript[];
 extern const Sint32 SandGrainScript[];
 extern const Uint32 WorldMapGraphicsResources[4][9];
 #endif

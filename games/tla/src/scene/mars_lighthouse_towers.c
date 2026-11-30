@@ -232,6 +232,27 @@ enum
     ACTOR_ICEBERG_FIREBALL      = 22
 };
 
+// The Mars tower's pipe room's flame throwers, by their rows in
+// MarsLighthouseTowersMarsPipeFlameThrowers: the two pipes' open ends, then the dragon head each
+// pipe feeds once pushed into line.
+enum
+{
+    MARS_PIPE_A_END = 0,
+    MARS_PIPE_B_END,
+    MARS_PIPE_A_DRAGON_HEAD,
+    MARS_PIPE_B_DRAGON_HEAD
+};
+
+// The Mercury tower's flame throwers, by their rows in MarsLighthouseTowersMercuryFlameThrowers:
+// the three open pipe ends the fire can spout from, then the dragon head Blaze lights.
+enum
+{
+    MERCURY_PIPE_END_A = 0,
+    MERCURY_PIPE_END_B,
+    MERCURY_PIPE_END_C,
+    MERCURY_DRAGON_HEAD
+};
+
 // The Jupiter tower: its flame throwers, the purple block Move drops into the gap, the white dragon
 // statue Move pushes into the flames, and the torch above the great carved dragon, with its glint
 // and fireball.
@@ -284,7 +305,7 @@ Sint32 scFlameThrowerGetFlags(Sint32 index);
 Bool   scPushTargetFindStop(PUSH_TARGET *target);
 void   scPushTargetPush(PUSH_TARGET target);
 
-void   scActorSetupScriptedPart(ACTOR *actor, Sint32 part);
+void   scActorSetupScriptedPart(ACTOR *actor, Sint32 priority);
 void   scMarsLighthouseTowersFillGapsWithStones(void);
 void   scMarsLighthouseTowersShootFireballAtWall(void);
 
@@ -379,9 +400,8 @@ scScriptCheckSpheresOverlap(Sint32 *a, Sint32 radiusA, Sint32 *b, Sint32 radiusB
 
 void fdLeaderStopIfPending(void);
 void fdActorSteerByPad(ACTOR *actor);
-// Sets the collision code of a rectangle of one layer's map metatiles.
 void scMapGridFillCollisionRectangle(
-    Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 value);
+    Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 collisionCode);
 ACTOR                *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
 
 void                  scActorStopAtPushTarget(ACTOR *actor);
@@ -606,6 +626,8 @@ void scMarsLighthouseTowersCoverFlameThrower(Sint32 unused, Sint32 id)
 
     x            = actor->x.fixed;
     flameThrower = MarsLighthouseTowersStatueFlameThrowers[id - ACTOR_TRAP_STATUE_A];
+    // XXX: what the statue's timer holds as Move ends (its home x in pixels?); watching a trap
+    // statue's timer through a Move and back would settle it.
     if (FIELD_METATILE(x) == actor->timer >> 4)
         fdActorSetPos(flameThrower, 0, 0);
 }
@@ -653,23 +675,23 @@ void scMarsLighthouseTowersRouteFireThroughPipes(void)
 {
     if (FIELD_METATILE(fdActorGet(ACTOR_MARS_PIPE_A)->z.fixed) == 14)
     {
-        scFlameThrowerSet(0, FLAME_THROWER_DRY | 1);
-        scFlameThrowerSet(2, FLAME_EAST | 3);
+        scFlameThrowerSet(MARS_PIPE_A_END, FLAME_THROWER_DRY | 1);
+        scFlameThrowerSet(MARS_PIPE_A_DRAGON_HEAD, FLAME_EAST | 3);
     }
     else
     {
-        scFlameThrowerSet(0, FLAME_EAST | 1);
-        scFlameThrowerSet(2, FLAME_THROWER_DRY | 3);
+        scFlameThrowerSet(MARS_PIPE_A_END, FLAME_EAST | 1);
+        scFlameThrowerSet(MARS_PIPE_A_DRAGON_HEAD, FLAME_THROWER_DRY | 3);
     }
     if (FIELD_METATILE(fdActorGet(ACTOR_MARS_PIPE_B)->x.fixed) == 6)
     {
-        scFlameThrowerSet(1, FLAME_THROWER_DRY | 1);
-        scFlameThrowerSet(3, FLAME_FORWARD | 3);
+        scFlameThrowerSet(MARS_PIPE_B_END, FLAME_THROWER_DRY | 1);
+        scFlameThrowerSet(MARS_PIPE_B_DRAGON_HEAD, FLAME_FORWARD | 3);
     }
     else
     {
-        scFlameThrowerSet(1, FLAME_BACKWARD | 1);
-        scFlameThrowerSet(3, FLAME_THROWER_DRY | 3);
+        scFlameThrowerSet(MARS_PIPE_B_END, FLAME_BACKWARD | 1);
+        scFlameThrowerSet(MARS_PIPE_B_DRAGON_HEAD, FLAME_THROWER_DRY | 3);
     }
 }
 
@@ -986,15 +1008,15 @@ void scMarsLighthouseTowersHideSteppingStones(void)
 void scMarsLighthouseTowersFallIntoHole(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
-    Sint32 frame;
+    Sint32 tick;
 
     fdLeaderStopMoving();
     fdActorSetSpriteFlags(actor, 0);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
     scFieldScriptWait(16);
-    for (frame = 0; frame <= 39; frame++)
+    for (tick = 0; tick <= 39; tick++)
     {
-        if (frame == 5)
+        if (tick == 5)
             fdScriptPlaySound(SE_DUST_PUFF);
         actor->motionFlags  = 0;
         actor->scaleX      += -(toFIXED(1) / 64);
@@ -1002,7 +1024,7 @@ void scMarsLighthouseTowersFallIntoHole(void)
         actor->y.fixed     += -(toFIXED(6) / 10);
         sySynch(1);
     }
-    fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
+    fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = ACTOR_SPRITE_NONE;
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1014,24 +1036,24 @@ void scMarsLighthouseTowersFallIntoHole(void)
 // pipeline mended and the tower is loaded afresh.
 void scMarsLighthouseTowersRouteFireThroughPipeline(void)
 {
-    scFlameThrowerSet(2, FLAME_THROWER_DRY | 1);
-    scFlameThrowerSet(1, FLAME_THROWER_DRY | 1);
-    scFlameThrowerSet(0, FLAME_THROWER_DRY | 1);
+    scFlameThrowerSet(MERCURY_PIPE_END_C, FLAME_THROWER_DRY | 1);
+    scFlameThrowerSet(MERCURY_PIPE_END_B, FLAME_THROWER_DRY | 1);
+    scFlameThrowerSet(MERCURY_PIPE_END_A, FLAME_THROWER_DRY | 1);
     fdScriptClearFlag(FLAG_PIPELINE_MENDED);
     if (FIELD_METATILE(fdActorGet(ACTOR_MERCURY_PIPE_C)->z.fixed) != 15
         && FIELD_METATILE(fdActorGet(ACTOR_MERCURY_PIPE_B)->z.fixed) != 15)
     {
-        scFlameThrowerSet(1, FLAME_WEST | 1);
+        scFlameThrowerSet(MERCURY_PIPE_END_B, FLAME_WEST | 1);
         return;
     }
     if (FIELD_METATILE(fdActorGet(ACTOR_MERCURY_PIPE_B)->z.fixed) != 13)
     {
-        scFlameThrowerSet(0, FLAME_EAST | 1);
+        scFlameThrowerSet(MERCURY_PIPE_END_A, FLAME_EAST | 1);
         return;
     }
     if (FIELD_METATILE(fdActorGet(ACTOR_MERCURY_PIPE_A)->x.fixed) != 37)
     {
-        scFlameThrowerSet(2, FLAME_BACKWARD | 1);
+        scFlameThrowerSet(MERCURY_PIPE_END_C, FLAME_BACKWARD | 1);
         return;
     }
     fdScriptSetFlag(FLAG_PIPELINE_MENDED);
@@ -1049,7 +1071,7 @@ void scMarsLighthouseTowersRouteFireThroughPipeline(void)
 // which starts breathing fire, and the camera begins to move south.
 void scMarsLighthouseTowersLightFlameThrower(void)
 {
-    scFlameThrowerSet(3, FLAME_FORWARD | 3);
+    scFlameThrowerSet(MERCURY_DRAGON_HEAD, FLAME_FORWARD | 3);
     fdCameraSetSpeed(1);
     fdCameraMoveTo(184, CAMERA_KEEP, 560, 1);
 }
@@ -1085,7 +1107,7 @@ void scMarsLighthouseTowersPushPipeOrJump(void)
     {
         scPushTargetPush(box);
         scMarsLighthouseTowersRouteFireThroughPipeline();
-        if (scFlameThrowerGetFlags(0) != FLAME_THROWER_DRY
+        if (scFlameThrowerGetFlags(MERCURY_PIPE_END_A) != FLAME_THROWER_DRY
             && fdScriptGetFlag(FLAG_CENTER_PUDDLE_FROZEN))
         {
             ACTOR *actor  = fdActorGet(ACTOR_CENTER_PUDDLE);
@@ -1096,7 +1118,7 @@ void scMarsLighthouseTowersPushPipeOrJump(void)
             fdScriptClearFlag(FLAG_CENTER_PUDDLE_FROZEN);
             scMarsLighthouseTowersMeltPuddle(ACTOR_CENTER_PUDDLE);
         }
-        if (scFlameThrowerGetFlags(2) != FLAME_THROWER_DRY
+        if (scFlameThrowerGetFlags(MERCURY_PIPE_END_C) != FLAME_THROWER_DRY
             && fdScriptGetFlag(FLAG_UPPER_PUDDLE_FROZEN))
         {
             ACTOR *actor  = fdActorGet(ACTOR_UPPER_PUDDLE);
@@ -1181,7 +1203,7 @@ void scMarsLighthouseTowersMeltPuddle(Sint32 id)
     Sint32        offset     = FIELD_METATILE(x) + row;
 
     metatile                += offset;
-    metatile->collisionCode  = 0;
+    metatile->collisionCode  = METATILE_BEHAVIOR_NORMAL;
     fdActorFlagsSet(&fdActorGet(id)->priorityFlags, ACTOR_PRIORITY_UNDERFOOT);
 }
 
@@ -1205,11 +1227,15 @@ void scMarsLighthouseTowersMeltPuddle(Sint32 id)
 
 // Felix casts Frost on the upper right puddle of the Mercury tower's pipe room: it rises into a
 // pillar of ice, unless fire is spouting onto it, which melts it at once.
-DEFINE_FROST_PUDDLE(scMarsLighthouseTowersFrostUpperPuddle, FLAG_UPPER_PUDDLE_FROZEN, 2)
+DEFINE_FROST_PUDDLE(scMarsLighthouseTowersFrostUpperPuddle,
+                    FLAG_UPPER_PUDDLE_FROZEN,
+                    MERCURY_PIPE_END_C)
 
 // Felix casts Frost on the centre puddle of the Mercury tower's pipe room: it rises into a pillar
 // of ice, unless fire is spouting onto it, which melts it at once.
-DEFINE_FROST_PUDDLE(scMarsLighthouseTowersFrostCenterPuddle, FLAG_CENTER_PUDDLE_FROZEN, 0)
+DEFINE_FROST_PUDDLE(scMarsLighthouseTowersFrostCenterPuddle,
+                    FLAG_CENTER_PUDDLE_FROZEN,
+                    MERCURY_PIPE_END_A)
 
 // The fireball from the Mercury tower's lower urn torch melts the icebergs in its way, opening the
 // path over the black ice.
@@ -1268,7 +1294,7 @@ extern Uint16 MarsLighthouseTowersVenusStatueFlameStops[];
 
 // Sets up the tower being entered: the flame throwers of the part of it entered, and what the flags
 // have changed (lit torches, broken walls, pipes in line, puddles frozen, the dropped block,
-// statues in the flames). Returns 0.
+// statues in the flames).
 Sint32        scInit(void)
 {
     MAIN_ROUTINE_STATE *state    = &MainRoutineStateWork;
@@ -1327,7 +1353,7 @@ Sint32        scInit(void)
                              MarsLighthouseTowersMercuryFlameStops,
                              scMarsLighthouseTowersShootFireballAtIcebergs,
                              STEP_CUE_FLAME_HIT);
-        scFlameThrowerSetPuffsOffScreen(3, 1);
+        scFlameThrowerSetPuffsOffScreen(MERCURY_DRAGON_HEAD, 1);
         if (entrance == MERCURY_TOWER_PIPE_HALL_DOORWAY)
             scFlameThrowersReleaseFlame();
         if (entrance == MERCURY_TOWER_PIPELINE_MENDED)
@@ -1528,7 +1554,7 @@ void scMarsLighthouseTowersShootFireballAtIcebergs(void)
                   ACTOR_ICEBERG_FIREBALL,
                   FACING_SOUTH,
                   MarsLighthouseTowersFireballToIcebergs);
-    scFlameThrowerSet(3, FLAME_SPARK | 3);
+    scFlameThrowerSet(MERCURY_DRAGON_HEAD, FLAME_SPARK | 3);
 }
 
 // The flame reaches the Jupiter tower's urn torch above the great carved dragon, whose fireball
@@ -1550,7 +1576,6 @@ extern Sint32 PaletteCyclePausesInScripts;
 
 extern Sint32      PaletteCycleTick;
 
-// Sets the palette cycle's tick.
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     PaletteCycleTick = value;
@@ -1717,8 +1742,6 @@ extern Uint32 IceChipsScript[];
 
 #include "shared/ice_chips_spawn.c"
 #include "shared/actor_hold_during_script.c"
-#undef position
-#undef STATE
 
 void scActorScatterCrumbs(ACTOR *actor);
 void scIceChipsSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 speed);
@@ -1735,18 +1758,12 @@ void scActorRollAndCrumble(ACTOR *actor);
 #include "shared/actor_pop_up_slow.c"
 #include "shared/actor_pop_up.c"
 
-void scActorSetupScriptedFor(ACTOR *actor, Sint32 unused);
-
 #include "shared/actor_park.c"
 #include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 
 #undef DEFINE_BURST_WALL
 #undef DEFINE_FROST_PUDDLE
-#undef IWRAM
-#undef position
-#undef STATE
-#undef MapLayer
 extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
@@ -1800,7 +1817,7 @@ extern Sint8  PushRectangles[][4];
 
 #include "shared/push_target_fill_rectangle.c"
 
-// Sets the metatile behavior of a rectangle of one layer's metatiles.
+// Sets the collision code of a rectangle of one layer's map metatiles.
 void scMapGridFillCollisionRectangle(
     Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 collisionCode)
 {
@@ -2129,8 +2146,6 @@ Sint32 MarsLighthouseTowersFireballDrop[] = {
 
 #include "shared/push_leader_steps.c"
 // clang-format on
-
-#undef MapLayer
 
 // The stones fill the gaps in every edition but the Japanese; in the Japanese edition their rows
 // run nothing.

@@ -1448,9 +1448,9 @@ static Sint32 scShipRoomsGetChosenOarsman(void)
 // What a passenger at the oars says, or thinks under Mind Read, while the Kraken is on deck, by the
 // seat they were chosen for.
 //
-// That is the first seat's line, the second's, or a later one's. The TalkTo...AtOars and
-// Read...MindAtOars functions are this, or TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER, with each
-// passenger's lines.
+// That is the first seat's line, the second's, or a later one's. Each passenger's talk and Mind
+// Read at the oars (scShipRoomsTalkToHeadGuideAtOars, scShipRoomsReadHeadGuideMindAtOars and the
+// rest below) is this, or TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER, with that passenger's lines.
 #define TOLBI_SHIP_ROWER_LINE_BY_SEAT(passenger, actorId, first, second, later)                    \
     fdScriptStart();                                                                               \
     if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + (passenger)))                                \

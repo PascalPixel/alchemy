@@ -255,11 +255,11 @@ typedef struct PSYNERGY_MENU_STATE
     Uint16         flags;
     // 1 skips the cursor's next slide once.
     Uint16         skipSlide;
-    // ItemMenuFiguresView's figures and their x; not named here.
+    // ITEM_MENU_STATE's figures and figureX, the row of four figures; not named here.
     Uint8          figureRow[24];
     // Screen pixels.
     Sint16         slotY[4];
-    // ItemMenuFiguresView's phases and DJINN_MENU_STATE's pair; not named here.
+    // ITEM_MENU_STATE's figureScales and DJINN_MENU_STATE's pair; not named here.
     Uint8          figurePhases[22];
     // The use's result message, after MsgItemUseResult.
     Sint16         useResult;

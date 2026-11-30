@@ -97,7 +97,6 @@ void fdSpriteDissolveRun(Uint8 *sprite)
     Uint32 step;
 
     step = 0;
-    // Finish all four dissolve steps before waiting for the next video frame.
     do
     {
         fdSpriteDissolveStep(sprite, step);
@@ -190,6 +189,8 @@ void fdActorSystemInit(Sint32 mode)
     fdActorSystemConfigure(mode);
     DMA_FILL32_CELL(zero, 0, pool, ACTOR_COUNT * sizeof(*pool));
     DMA_FILL32_CELL(zero, 0, system, sizeof(*system));
+    // The higher rank runs first each tick: the actors move, then ride their carriers, and their
+    // sprites are placed last.
     if (mode == ACTOR_SYSTEM_BATTLE)
     {
         sySetEvent(fdActorUpdateAllMotion, EVENT_PASS_TICK + 10);
@@ -297,9 +298,10 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
                 }
                 break;
             case ACTOR_CREATE_GROUP:
-                // Take a zeroed list of four sprites, and fill it with id and id + 1.
-                spriteSlots              = (void **)((Uint32 *)RamHeapSlots->actorSystem
-                                        + RamHeapSlots->actorSystem->count++ + 2);
+                // Take the actor system's next sprite group table, cleared, and fill it with the
+                // sprites of id and id + 1.
+                spriteSlots = (void **)RamHeapSlots->actorSystem->spriteGroups
+                            + RamHeapSlots->actorSystem->count++;
                 actor->spriteStorageKind = createKind;
                 actor->sprite            = spriteSlots;
                 zero                     = 0;
@@ -629,7 +631,7 @@ void fdActorSetItemIcon(ACTOR *owner, Sint32 id)
     sprite->image.palette   = 0;
 }
 
-// The animation id of an actor's first sprite animation, or 0 for none.
+// The sprite id (SPRITE_*) an actor shows: its first sprite animation's id, or 0 for none.
 Sint32 fdActorGetSpriteId(ACTOR *actor)
 {
     SPR *sprite = actor->sprite;
@@ -646,8 +648,8 @@ void fdActorWaitForTrackEnd(ACTOR *actor)
         fdSpriteWaitForTrackEnd(actor->sprite);
 }
 
-// Suspends the actor camera updates, starts the palette back to normal and, a tick later, shows the
-// sprites with BG1-3 hidden, leaving BG0 unchanged.
+// Stops placing the actors' sprites, starts the palette fading back to normal and, a tick later,
+// shows the sprites alone with BG1-3 hidden, leaving BG0 as it is.
 void fdActorSystemSuspendProjectionAndShowSprites(void)
 {
     Uint16 dispcnt;
@@ -662,7 +664,7 @@ void fdActorSystemSuspendProjectionAndShowSprites(void)
         (dispcnt & (Uint16)~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON)) | DISPCNT_OBJ_ON;
 }
 
-// Resumes the actor camera updates and hides BG1-3 and the sprites.
+// Places the actors' sprites again, and hides BG1-3 and the sprites.
 void fdActorSystemResumeProjectionAndHideLayers(void)
 {
     syResumeEvent(fdActorSystemPlaceSprites);

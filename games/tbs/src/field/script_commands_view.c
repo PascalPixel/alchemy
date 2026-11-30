@@ -40,17 +40,17 @@ UNREAD_RESULT fdWorldMapStepZoom(void)
             ->camera->paused
         != 0)
         return;
-    if (perspective->zoomTransitionFrame == 0)
+    if (perspective->zoomTransitionTicks == 0)
         return;
     from  = &perspective->prevZoom;
     delta = perspective->zoom - *from;
     perspective->zoomTransitionStep++;
-    zoom = *from + delta * perspective->zoomTransitionStep / perspective->zoomTransitionFrame;
+    zoom = *from + delta * perspective->zoomTransitionStep / perspective->zoomTransitionTicks;
     perspective->distance = syMulFX(perspective->farPlane, zoom);
     ScanlinePitch         = perspective->pitch + 1;
-    if (perspective->zoomTransitionStep == perspective->zoomTransitionFrame)
+    if (perspective->zoomTransitionStep == perspective->zoomTransitionTicks)
     {
-        perspective->zoomTransitionFrame = 0;
+        perspective->zoomTransitionTicks = 0;
         syCloseEvent((EVENT_FUNC)fdWorldMapStepZoom);
     }
 }
@@ -69,7 +69,7 @@ void fdWorldMapStartZoom(FIXED zoom, Sint32 ticks)
     }
     perspective->prevZoom            = perspective->zoom;
     perspective->zoom                = inverse;
-    perspective->zoomTransitionFrame = ticks;
+    perspective->zoomTransitionTicks = ticks;
     perspective->zoomTransitionStep  = 0;
     sySetEvent((EVENT_FUNC)fdWorldMapStepZoom, EVENT_PASS_TICK + 20);
 }
@@ -84,9 +84,9 @@ void fdScriptWaitForZoomTransition(void)
         == ACTOR_SYSTEM_WORLD_MAP)
     {
         ticks = 0;
-        if (perspective->zoomTransitionFrame != 0)
+        if (perspective->zoomTransitionTicks != 0)
         {
-            for (; ticks < 300 && perspective->zoomTransitionFrame != 0; ticks++)
+            for (; ticks < 300 && perspective->zoomTransitionTicks != 0; ticks++)
             {
                 sySynch(1);
             }

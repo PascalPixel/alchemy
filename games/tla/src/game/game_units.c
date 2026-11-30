@@ -6,6 +6,9 @@
 #include "window/stubs.h"
 #include "window/window.h"
 
+// The size of GameFlagBytes: 4096 flags, eight to a byte.
+#define GAME_FLAG_BYTE_COUNT 512
+
 // Starts a new game: clears the main routine's state and restarts at the opening.
 void gmRestartQuest(void)
 {
@@ -559,7 +562,7 @@ void gmMainRoutineStateInitDefaults(void)
     DMA_FILL32_CELL(zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
     gmWaitDMA(DMA3);
-    DMA_FILL32_CELL(zero, 0, GameFlagBytes, 128 * 4);
+    DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_BYTE_COUNT);
     // A new game holds no saved actors.
     SceneLocalState[SCENE_STATE_SNAPSHOT_SLOTS] = ACTOR_SNAPSHOT_EMPTY;
     DMA_FILL32_CELL(zero, 0, CharacterUnits, (PIERS + 1) * sizeof(UNIT));
@@ -846,15 +849,14 @@ Sint32 gmFlagBitsTest(Uint8 *bytes, Sint32 flag)
 // into this game's state.
 void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
 {
-    Uint8              *flags = save + BUP_IMAGE_GAME_FLAGS;
-    MAIN_ROUTINE_STATE *party = (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
-    UNIT               *units = (UNIT *)(save + BUP_IMAGE_UNITS);
+    Uint8              *flags      = save + BUP_IMAGE_GAME_FLAGS;
+    MAIN_ROUTINE_STATE *savedState = (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
+    UNIT               *units      = (UNIT *)(save + BUP_IMAGE_UNITS);
     MAIN_ROUTINE_STATE *state;
     Uint8               name[16];
     Sint32              i;
     Sint32              k;
     Sint32              index;
-    Sint32              count;
     Sint32              j;
 
     // Each element's first seven Djinn, The Broken Seal's, become the transferred Djinn flags.
@@ -885,14 +887,14 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
         syGameFlagSet(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH);
 
     state                   = &MainRoutineStateWork;
-    state->transferredCoins = party->coins;
+    state->transferredCoins = savedState->coins;
     if (byPassword == 0)
     {
-        state->windowHue        = party->windowHue;
-        state->windowBrightness = party->windowBrightness;
-        state->msgSpeed         = party->msgSpeed;
-        state->speech           = party->speech;
-        state->idleSleepEnabled = party->idleSleepEnabled;
+        state->windowHue        = savedState->windowHue;
+        state->windowBrightness = savedState->windowBrightness;
+        state->msgSpeed         = savedState->msgSpeed;
+        state->speech           = savedState->speech;
+        state->idleSleepEnabled = savedState->idleSleepEnabled;
         mnWindowColorApplyStub(state->windowHue, state->windowBrightness);
     }
 
@@ -932,17 +934,17 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
 // experience.
 void gmClearDataApply(Uint8 *save)
 {
-    MAIN_ROUTINE_STATE *party = (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
-    UNIT               *units = (UNIT *)(save + BUP_IMAGE_UNITS);
+    MAIN_ROUTINE_STATE *savedState = (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
+    UNIT               *units      = (UNIT *)(save + BUP_IMAGE_UNITS);
     Uint8               unused[16]; // Unused: gives the stack frame its 16 bytes.
     Sint32              i;
     Sint32              count;
 
-    MainRoutineStateWork.windowHue        = party->windowHue;
-    MainRoutineStateWork.windowBrightness = party->windowBrightness;
-    MainRoutineStateWork.msgSpeed         = party->msgSpeed;
-    MainRoutineStateWork.speech           = party->speech;
-    MainRoutineStateWork.idleSleepEnabled = party->idleSleepEnabled;
+    MainRoutineStateWork.windowHue        = savedState->windowHue;
+    MainRoutineStateWork.windowBrightness = savedState->windowBrightness;
+    MainRoutineStateWork.msgSpeed         = savedState->msgSpeed;
+    MainRoutineStateWork.speech           = savedState->speech;
+    MainRoutineStateWork.idleSleepEnabled = savedState->idleSleepEnabled;
     mnWindowColorApplyStub(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     count = PIERS + 1;
     for (i = 0; i < count; i++)
@@ -965,7 +967,7 @@ void gmClearDataApply(Uint8 *save)
         unit->experience  = saved->experience;
         gmUnitCalculate(i);
     }
-    MainRoutineStateWork.coins = party->coins;
+    MainRoutineStateWork.coins = savedState->coins;
 }
 
 // Gives `item` to `unitId` unless a party member already carries one.
@@ -1039,8 +1041,8 @@ void gmPartyAddIsaacsParty(void)
 #endif
 }
 
-// Does nothing; nothing calls gmUnitReservedNoOperationStub.
-void gmUnitReservedNoOperation(void)
+// Unused: does nothing; its entry in the game's stub table (stubs.s) has no caller.
+UNUSED void gmUnitReservedNoOperation(void)
 {
 }
 

@@ -226,9 +226,9 @@ Bool btUnitCountDownPsynergySeal(Sint32 unitId)
 
 // While Regenerate lasts, heals the unit by a tenth of its max HP for each turn it has left and one
 // more, shown in playback; then counts it down and returns 1 when it runs out.
-Bool btUnitCountDownRegenerate(Sint32 id)
+Bool btUnitCountDownRegenerate(Sint32 unitId)
 {
-    UNIT  *unit  = gmUnitGet(id);
+    UNIT  *unit  = gmUnitGet(unitId);
     Uint8 *count = &unit->regenerate;
 
     if (*count != 0)
@@ -248,7 +248,7 @@ Bool btUnitCountDownRegenerate(Sint32 id)
         gain = hp - before;
         if (gain != 0)
         {
-            btPlaybackPush(PLAYBACK_UNIT_NAME, id);
+            btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
             if (hp == unit->hpMax)
             {
                 btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgHpFull);
@@ -259,7 +259,7 @@ Bool btUnitCountDownRegenerate(Sint32 id)
                 btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgHpRecover);
             }
             unit->hp = hp;
-            gmUnitRecalculateGaugesStub(id);
+            gmUnitRecalculateGaugesStub(unitId);
         }
         btPlaybackRunAll();
         if (--unit->regenerate == 0)

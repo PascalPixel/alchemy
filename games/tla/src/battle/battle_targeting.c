@@ -1,5 +1,6 @@
-// Picking a unit on one side: a random living target, or the living unit with the highest Attack.
-// Part of battle.c.
+// How an enemy, or a confused unit, picks whom to aim at: a random living target, the strongest
+// ally, or one its ability would affect, the enemies with a strategy favouring those with the most
+// HP. Part of battle.c.
 
 // Picks a random living target on one side: the party (PLACE_PARTY | slot) when party is set,
 // otherwise the enemies (PLACE_ENEMY | slot); 0 when none lives.
@@ -207,7 +208,7 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
                     (applies) = 1;                                                                 \
                 break;                                                                             \
             case ABILITY_EFFECT_VENOM:                                                             \
-                if ((unit)->poison <= 1)                                                           \
+                if ((unit)->poison <= POISON_NORMAL)                                               \
                     (applies) = 1;                                                                 \
                 break;                                                                             \
             case ABILITY_EFFECT_STUN:                                                              \
@@ -232,7 +233,7 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
                 break;                                                                             \
             case ABILITY_EFFECT_TOTAL_DEFENSE:                                                     \
             case ABILITY_EFFECT_GUARD_AURA:                                                        \
-                if ((unit)->defendLevel <= 1)                                                      \
+                if ((unit)->defendLevel <= DEFEND_NORMAL)                                          \
                     (applies) = 1;                                                                 \
                 break;                                                                             \
             case ABILITY_EFFECT_NONE:                                                              \
@@ -281,13 +282,14 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
     }
 
 // Picks the target of an enemy's ability, or a confused unit's, at random among those it would
-// affect; a single-target attack by an enemy with a strategy favours the strongest.
+// affect. A single-target attack by an enemy with a strategy favours the targets with the most HP
+// (TARGET_STRATEGY_MOST_HP), or with the highest maximum HP.
 Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
 {
     Uint16        orderPositions[6];
     Sint32        unitIds[6];
     Sint32        targetPositions[6];
-    BATTLE_STATE *turnOrder;
+    BATTLE_STATE *battle;
     UNIT         *unit;
     UNIT         *nextUnit;
     UNIT         *thisUnit;
@@ -307,7 +309,7 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
     Sint16       *slot;
 
     candidateCount = 0;
-    turnOrder      = RamHeapSlots->battleState;
+    battle         = RamHeapSlots->battleState;
     targetCount    = 0;
 
     // The candidates: every unit on the side the ability may target.
@@ -321,10 +323,10 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
         if (((userId < 0 || userId > ALLY_MAX) && ownSide == 0)
             || (userId >= 0 && userId <= ALLY_MAX && ownSide != 0))
         {
-            for (targetIndex = 0; turnOrder->partyUnits[targetIndex] != BATTLE_UNIT_LIST_END;
+            for (targetIndex = 0; battle->partyUnits[targetIndex] != BATTLE_UNIT_LIST_END;
                  targetIndex++)
             {
-                slot   = &turnOrder->partyUnits[targetIndex];
+                slot   = &battle->partyUnits[targetIndex];
                 unitId = *slot;
                 if (unitId != BATTLE_UNIT_REMOVED)
                 {
@@ -340,10 +342,10 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
         }
         else
         {
-            for (targetIndex = 0; turnOrder->enemyIds[targetIndex] != BATTLE_UNIT_LIST_END;
+            for (targetIndex = 0; battle->enemyIds[targetIndex] != BATTLE_UNIT_LIST_END;
                  targetIndex++)
             {
-                unitId = turnOrder->enemyIds[targetIndex];
+                unitId = battle->enemyIds[targetIndex];
                 if (unitId != BATTLE_UNIT_REMOVED)
                 {
                     if (action->targetMode != ABILITY_TARGET_SELF || unitId == userId)

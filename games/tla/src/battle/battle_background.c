@@ -10,6 +10,8 @@
 #define BACKGROUND_PLANE_LOWER                                                                     \
     (BGCNT_SIZE(1) | BGCNT_SCREEN_BASE(7) | BGCNT_256_COLORS | BGCNT_CHAR_BASE(3)                  \
      | BGCNT_PRIORITY(2))
+// BG2's setting on the lines the zoomed picture leaves out: its top lines outside the command
+// choice (BACKGROUND_PLANE_HIDDEN_LINES), and those below BACKGROUND_PLANE_LINES.
 #define BACKGROUND_PLANE_OFF                                                                       \
     (BGCNT_WRAP | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK) | BGCNT_256_COLORS                    \
      | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(2))
@@ -494,10 +496,10 @@ void btHighlightSetSpriteMode(Sint32 unitId, Sint32 mode)
     SPR          **records;
     Sint32         recordIndex;
 
-    if (slot == 0)
+    if (slot == NULL)
         return;
     object = slot->object;
-    if (object == 0)
+    if (object == NULL)
         return;
     switch (object->recordStorageKind & ACTOR_SPRITE_KIND_MASK)
     {
@@ -515,7 +517,7 @@ void btHighlightSetSpriteMode(Sint32 unitId, Sint32 mode)
             do
             {
                 record = *records++;
-                if (record == 0)
+                if (record == NULL)
                     break;
                 record->image.objectMode  = mode;
                 record->shadow.objectMode = mode;
@@ -607,11 +609,12 @@ void btBackgroundStepHighlightBlend(void)
     }
 }
 
-// Highlights the units in actors (up to UNIT_MAX, ended by BATTLE_UNIT_LIST_END), the others taking
-// the other blend, or with HIGHLIGHT_OFF stops the highlight.
-void btHighlightSetModes(Uint16 *actors, Sint32 mode)
+// Highlights the units in unitIds (up to UNIT_MAX, ended by BATTLE_UNIT_LIST_END), the others
+// taking the other blend, or with HIGHLIGHT_OFF stops the highlight. Bit 0 of the mode says which
+// are semi-transparent: every other unit for HIGHLIGHT_SELECTED, the units listed for the rest.
+void btHighlightSetModes(Uint16 *unitIds, Sint32 mode)
 {
-    Sint16        activeActors[UNIT_MAX];
+    Sint16        everyUnit[UNIT_MAX];
     BATTLE_STATE *battle = RamHeapSlots->battleState;
     Uint32        count;
     Uint32        i;
@@ -631,26 +634,26 @@ void btHighlightSetModes(Uint16 *actors, Sint32 mode)
         REG_BLDY              = 0;
         IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
 
-        count = btUnitListIds(BATTLE_SIDE_MASK_BOTH, (Uint16 *)activeActors);
+        count = btUnitListIds(BATTLE_SIDE_MASK_BOTH, (Uint16 *)everyUnit);
         for (i = 0; i < count; i++)
-            btHighlightSetSpriteMode(activeActors[i], mode & 1);
+            btHighlightSetSpriteMode(everyUnit[i], mode & 1);
 
-        if (actors != NULL)
+        if (unitIds != NULL)
         {
-            Uint32 actor = *actors;
+            Uint32 unitId = *unitIds;
 
-            i            = 0;
-            actors++;
-            if (actor != BATTLE_UNIT_LIST_END)
+            i             = 0;
+            unitIds++;
+            if (unitId != BATTLE_UNIT_LIST_END)
             {
                 do
                 {
-                    btHighlightSetSpriteMode(actor, (mode & 1) ^ 1);
+                    btHighlightSetSpriteMode(unitId, (mode & 1) ^ 1);
                     i++;
                     if (i >= UNIT_MAX)
                         break;
-                    actor = *actors++;
-                } while (actor != BATTLE_UNIT_LIST_END);
+                    unitId = *unitIds++;
+                } while (unitId != BATTLE_UNIT_LIST_END);
             }
         }
         sySynch(1);

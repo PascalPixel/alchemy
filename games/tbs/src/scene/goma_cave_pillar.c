@@ -101,6 +101,13 @@ enum
     METATILE_BEHAVIOR_GOMA_CAVE_JUMP_TO_PILLAR = 20
 };
 
+// The chest with the Lucky Medal, on the ledge east of the west pillar: the map's second treasure
+// spot.
+enum
+{
+    TREASURE_SPOT_GOMA_CAVE_LUCKY_MEDAL = TREASURE_SPOT_FIRST_ID + 1
+};
+
 // The cue the man's scriptParameter raises once Forge has joined the party
 // (scGomaCavePillarWatchForgeJoin).
 typedef enum GOMA_CAVE_PILLAR_RAISED_CUE
@@ -352,7 +359,8 @@ static void scGomaCavePillarPushStumpOver(void)
         scGomaCavePillarSpawnFragment(
             fixedX, heightSrc->y.fixed, fixedZ, 0, fallingSpeed, style, PLANE_XY);
         fdScriptWait(20);
-        // It lands below; the shake dies down before the map grid metatiles change.
+        // It lands below. Once the shake has died down, the squares either side of the narrow gap
+        // at metatile (22, 12) become ones Isaac jumps across it from.
         sySoundPlay(SE_CAST);
         fdMapGridSetShake(5, 5, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -562,8 +570,8 @@ Sint32 scInit(void)
     {
         scGomaCavePillarCopyWestPillarMetatiles(18);
     }
-    // The metatiles scGomaCavePillarPushStumpOver copies as it sets the flag, copied again on each
-    // arrival.
+    // With the stump gone, the narrow gap at metatile (22, 12) can be jumped across, as
+    // scGomaCavePillarPushStumpOver left it.
     if (gmFlagGet(FLAG_GOMA_CAVE_STUMP_FELL) != 0)
     {
         fdActorSetPos(ACTOR_STUMP, 0, 0);
@@ -575,11 +583,11 @@ Sint32 scInit(void)
         if (MainRoutineStateWork.entrance == GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_STREAM_EAST
             || MainRoutineStateWork.entrance == GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_EAST)
         {
-            // On layer 2, and a 65,536th of a pixel below the ground of its socket, where it stays.
-            // Nothing visible comes of the drop: the room photographed whole on this arrival shows
-            // the pillar as the west arrival does, where it keeps its height of 0 on layer 0.
+            // Its top becomes a stepping stone between the ledges: it goes on layer 2, drawn under
+            // Isaac's feet, a 65,536th of a pixel below the ground of its socket. The drop shows
+            // nothing: the pillar looks as it does when the party comes in on the west side.
             // XXX (no evidence): whether the drop changes how Isaac crosses its top; only a build
-            // without it would show that, and the source is not changed to stage a recording.
+            // without it would show that.
             fdActorGet(ACTOR_EAST_PILLAR)->layer = 2;
             fdActorGet(ACTOR_EAST_PILLAR)->y.fixed--;
             fdActorGet(ACTOR_EAST_PILLAR)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -721,7 +729,8 @@ CUE GomaCavePillarCues[] = {
         FLAG_GOMA_CAVE_STUMP_FELL, SCRIPT_REF(scGomaCavePillarPushStumpOver) },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_EAST_PILLAR,
         FLAG_GOMA_CAVE_EAST_PILLAR_IN_PLACE, SCRIPT_REF(scGomaCavePillarMoveEastPillar) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 101, FLAG_GOMA_CAVE_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_GOMA_CAVE_LUCKY_MEDAL,
+        FLAG_GOMA_CAVE_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
     { CUE_RAISED, RAISED_FORGE_JOINED,
         CONDITION_ALWAYS, SCRIPT_REF(scGomaCavePillarWitnessCheersForgeCaught) },
     { CUE_TABLE_END },

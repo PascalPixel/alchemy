@@ -295,7 +295,7 @@ const SPEAKER_DEFINITION SpeakerDefinitions[131] = {
 // motion is written three times, 32 words each, and a run of count motions starts (3 - count) * 32
 // words in and runs to the end. Each motion draws the actor in to three quarters of its width and
 // an eighth taller at once, eases it back to its size over six ticks, and rests four.
-const Sint32 ActorVariantScripts[97] = {
+const Sint32 RepeatedSquashScript[97] = {
     // The first of three.
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 8),

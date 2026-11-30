@@ -148,7 +148,7 @@ void   fdActorWaitForAnimationChange(Uint32 actorId);
 // sound (a higher one above 5), then waits ticks ticks.
 void   fdActorJump(Sint32 actorId, Sint32 speed, Sint32 ticks);
 // The script command "start repeated motion": the actor squashes and springs back count times (1 to
-// REPEATED_MOTION_MAX), through ActorVariantScripts.
+// REPEATED_MOTION_MAX), through RepeatedSquashScript.
 void   fdActorStartRepeatedMotion(Uint32 actorId, Sint32 count);
 // The script command "run repeated motion": as fdActorStartRepeatedMotion, then waits for it to
 // end.

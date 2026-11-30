@@ -445,7 +445,7 @@ extern const Sint32 ActorLaunchScript[];
 
 extern const Sint32 ActorFaceWatchedScript[];
 extern const Sint32 ActorOffsetScript[];
-extern const Uint8  ActorVariantScripts[];
+extern const Uint8  RepeatedSquashScript[];
 
 // Sets bits in one of an actor's flag bytes.
 static inline void  fdActorFlagsSet(Uint8 *flags, Uint8 bits)

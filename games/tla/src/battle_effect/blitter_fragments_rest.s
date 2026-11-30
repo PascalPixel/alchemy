@@ -14,7 +14,7 @@
 @ becomes 63. BlitterTemplate (blitter_template.s) is the template the builder
 @ walks.
 @
-@ Why BattleEffectMaxReverse to BattleEffectAdditiveReverse are assembly:
+@ Why BattleEffectMax4Forward to BattleEffectAdditiveReverse are assembly:
 @ Not shown to be assembly; C still to be written. May prove it: each falls into the next, the
 @ last into BattleEffectMask.
 @ Why BattleEffectMask is assembly:
@@ -22,13 +22,6 @@
 .syntax unified
 .text
 	.arm
-
-.macro max_pixel step
-	ldrb	r5, [r1], #\step
-	ldrb	r8, [r9], #1
-	cmp	r5, r8
-	strbgt	r5, [r9, #-1]
-.endm
 
 .macro max4_pixels step
 	ldrb	r5, [r1], #\step
@@ -57,10 +50,6 @@
 	movcs	r5, #63
 	strb	r5, [r9, #-1]
 .endm
-
-	.global BattleEffectMaxReverse
-BattleEffectMaxReverse:
-	max_pixel -1
 
 	.global BattleEffectMax4Forward
 BattleEffectMax4Forward:

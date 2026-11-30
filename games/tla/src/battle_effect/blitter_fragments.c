@@ -167,3 +167,11 @@ FRAGMENT BattleEffectMaxForward(void)
     if (pixel > below)
         canvas[-1] = pixel;
 }
+
+FRAGMENT BattleEffectMaxReverse(void)
+{
+    pixel = *picture--;
+    below = *canvas++;
+    if (pixel > below)
+        canvas[-1] = pixel;
+}

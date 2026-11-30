@@ -812,7 +812,7 @@ static void scMercuryLighthouseRestoreNorthJetTiles(Sint32 delayTicks)
                 {
                     Sint32 stripHeight = 4;
 
-                    fdMapGridCopyMetatileTilesIndicesRect(105, 51, column, 32, width, stripHeight);
+                    fdMapGridCopyMetatileTilesRect(105, 51, column, 32, width, stripHeight);
                     if (delayTicks != 0)
                     {
                         fdMapGridSetShake(5, 5, 1);

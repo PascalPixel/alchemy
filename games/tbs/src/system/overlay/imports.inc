@@ -74,14 +74,14 @@
 	stub fdActorWaitForMove
 	stub fdWorldMapLoadDefaultMetatilesAndUpdateBlock
 	stub fdMapGridPlayMapEdit
-	stub fdMapGridCopyMetatileTilesIndicesRect
+	stub fdMapGridCopyMetatileTilesRect
 	stub fdTilesetAnimationResume
 	stub fdTilesetAnimationPause
 	stub fdBlendScriptResume
 	stub fdBlendScriptSuspend
 	stub fdMapGridGetTerrainHeight
 	stub fdMapGridGetMetatileBehaviorAt
-	stub fdMapGridCopyMetatileTilesMetatilesRect
+	stub fdMapGridCopyMetatileRect
 	stub fdMapGridCopyMetatileAttributeRect
 	stub fdMapGridCopyMetatileIndexRect
 	stub fdWorldMapSetGridTile

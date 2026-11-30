@@ -337,7 +337,6 @@ void scTundariaTowerOpenDoor(void)
     Sint16             *door;
     Sint32              doorColumn = 37;
     MAIN_ROUTINE_STATE *state;
-    Sint32              metatile;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -352,14 +351,13 @@ void scTundariaTowerOpenDoor(void)
     state = &MainRoutineStateWork;
     fdActorSetSpeed(state->leaderActorId, 0.5);
     fdActorGetById(state->leaderActorId)->motionFlags = 0;
-    metatile = FIELD_HALF_METATILE(fdActorGetById(state->leaderActorId)->x.fixed) | 1;
     fdActorWalkToAndWait(state->leaderActorId,
-                         metatile << 3,
+                         (FIELD_HALF_METATILE(fdActorGetById(state->leaderActorId)->x.fixed) | 1)
+                             << 3,
                          FIXEDtoINT(fdActorGetById(state->leaderActorId)->z.fixed) | 1);
     fdScriptPlaySound(SE_MAP_EXIT);
-    metatile = fdActorGetById(state->leaderActorId)->x.fixed;
     fdActorWalkTo(state->leaderActorId,
-                  FIELD_HALF_METATILE(metatile) << 3,
+                  FIELD_HALF_METATILE(fdActorGetById(state->leaderActorId)->x.fixed) << 3,
                   (FIXEDtoINT(fdActorGetById(state->leaderActorId)->z.fixed) | 1) - 16);
     scFieldScriptWait(5);
     fdScriptFinishScreenTransition();

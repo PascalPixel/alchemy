@@ -1685,7 +1685,7 @@ static void scLunpaFortressFightCellKeyRoomGuard(void)
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
     fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, 0, 0);
     fdScriptEnd();
-    gmFlagSet(FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN);
+    gmFlagSet(FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN);
 }
 
 // Walking up the narrow way north out of the upper floor's middle hall, metatiles (28, 25) to (28,
@@ -3749,7 +3749,7 @@ static void scLunpaFortressInitUpperFloor(void)
     fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_FIRST_PATROL, SPRITE_COLOR_GRB);
     fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_SECOND_PATROL, SPRITE_COLOR_GRB);
     fdActorSetSpriteColorById(ACTOR_UPPER_FLOOR_HALL_PATROL, SPRITE_COLOR_GRB);
-    if (gmFlagGet(FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN))
+    if (gmFlagGet(FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN))
     {
         fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, 0, 0);
     }
@@ -4717,7 +4717,7 @@ CUE LunpaFortressUpperFloorCues[] = {
       SCRIPT_REF(scLunpaFortressFightDonpasDoorGuard) },
     { CUE_STEP,
       METATILE_BEHAVIOR_LUNPA_FORTRESS_BEFORE_CELL_KEY_ROOM_GUARD,
-      FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN,
+      FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN,
       SCRIPT_REF(scLunpaFortressFightCellKeyRoomGuard) },
     { EXAMINE_CUE(EXAMINE_SILENT),
       METATILE_BEHAVIOR_LUNPA_FORTRESS_LOCKED_DOOR, CONDITION_ALWAYS,

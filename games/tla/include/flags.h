@@ -256,7 +256,7 @@
 // Alex's script.
 #define FLAG_MADRA_GATE_INSPECTED                          0x910
 // Set at the end of the jail scene where Piers wards off his interrogator with Frost
-// (MadraRoomsInterrogatePiers); then the two witnesses of the ice stand outside the jail and the
+// (scMadraRoomsShinAngersPiers); then the two witnesses of the ice stand outside the jail and the
 // lady can grant passage to Osenia.
 #define FLAG_PIERS_INTERROGATED                            0x911
 // Set as the lady grants passage over the drawbridge ("Then I hereby grant my permission to these
@@ -1074,8 +1074,9 @@
 #define FLAG_KRADEN_WENT_TO_FIND_A_SHIP                0x988
 // Set as the parties, reunited at Atteka Inlet (or Contigo), set out on the winged ship.
 #define FLAG_SET_OUT_WITH_WINGS                        0x9b2
-// Set as Susa, at Gaia Rock once the Serpent is slain, hears that Kushinada is safe
-// (GaiaRockSusaRejoices); his talk and Mind Read change.
+// Set once the Serpent is slain, as Susa by Gaia Rock's cave mouth asks whether Felix will tell
+// Kushinada (scGaiaRockSusaAsksAboutTheSerpent), or as the party leaves Gaia Rock for the World
+// Map; his talk then asks again and his Mind Read is "Kushinada's safe... She's safe!".
 #define FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE              0x9ab
 // Set as Jenna says "They're waiting for us. Let's go to Contigo." on the World Map, once the
 // Jupiter beacon is lit.

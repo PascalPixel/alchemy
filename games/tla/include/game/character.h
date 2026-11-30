@@ -188,9 +188,10 @@ typedef struct ENEMY_DEFINITION
     Uint8  hpRegen;
     // PP restored at each turn's end.
     Uint8  ppRegen;
-    // Items the enemy carries, 0 for none.
+    // The items the enemy carries into battle, copied into its unit's inventory to use
+    // (itemActions), 0 for none; they are not the spoils, which are `item` below.
     Uint16 items[4];
-    // How many of each item it carries.
+    // How many of each of `items` it carries.
     Uint8  counts[4];
     // Row of EnemyElementPresetTable.
     Uint8  elementPreset;
@@ -206,7 +207,7 @@ typedef struct ENEMY_DEFINITION
     Uint8  weakEffects[4];
     // Coins won.
     Uint16 coins;
-    // The item it may leave behind when defeated, 0 for none.
+    // The spoils: the one item it may leave behind when defeated (btEnemyRecordDefeat), 0 for none.
     Sint16 item;
     // The chance of the item, as a power of two: 1 in 2 to the power n - 1 (1 always, 6 one in 32),
     // four times as likely with btEnemyRecordDefeat's djinnBonus; 0 for none.

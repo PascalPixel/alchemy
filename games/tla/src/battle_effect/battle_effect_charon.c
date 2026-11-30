@@ -349,17 +349,17 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         moteSize = CHARON_RING_MOTE;
         for (i = 0; i != moteSize * moteSize * 2; i++)
         {
-            Sint32 value = state->sheet[BattleEffectMotePictures[moteSize - 1] + i];
+            Sint32 level = state->sheet[BattleEffectMotePictures[moteSize - 1] + i];
 
-            if (value != 0)
+            if (level != 0)
             {
-                value -= j * 7;
-                if (value <= 0)
+                level -= j * 7;
+                if (level <= 0)
                 {
-                    value = 1;
+                    level = 1;
                 }
             }
-            motePictures[moteSize * moteSize * j * 2 + i] = value;
+            motePictures[moteSize * moteSize * j * 2 + i] = level;
         }
     }
     btResourceLoadAndDecompress(RESOURCE_SWIRL_TEXTURE, state->sheet, 0, 0);

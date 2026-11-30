@@ -824,8 +824,11 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 {
                     beastX += toFIXED(1) / 8;
                 }
+                // DEAD: a scale of 5/4, overwritten at once by the wisp's own; the ROM keeps both
+                // stores.
                 objectScale[1] = toFIXED(5) / 4;
                 objectScale[0] = toFIXED(5) / 4;
+                // The wisp shrinks as Charon rises and grows as it sinks.
                 objectScale[0] = objectScale[1] = beastZ / 48 + toFIXED(1) / 4;
                 objectPlace[0]                  = beastX + toFIXED(64);
                 objectPlace[2]                  = toFIXED(144);

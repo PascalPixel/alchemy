@@ -2,7 +2,9 @@
 @ alchemy-gcc's Thumb cbranchsi4 and negated_cbranchsi4 always emit a compare.
 @ syHeapSlotRelease and syHeapRelease also share the one trailing literal pool
 @ (.L_heap_heads); GCC's per-function arm_reorg emits and clears each
-@ function's pool. The two-byte alignment before syHeapRelease is linker fill.
+@ function's pool. The two zero bytes before syHeapRelease are this file's own
+@ fill: its .balign 4, 0 word-aligns syHeapRelease after the 22-byte
+@ syHeapSlotRelease.
 .syntax unified
 .text
 	.balign 2

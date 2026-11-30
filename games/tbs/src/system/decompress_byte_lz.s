@@ -6,8 +6,18 @@
 @ - `syDecompressByteLZArm` branches on `lsls lr` carry, dispatches 8-byte
 @   code slots via computed `add pc`, and pops saved r1 into r0 on return.
 @ - `syOAMBuildBufferKernel` uses unshifted `movs` copy-and-test and `ldmdb`.
-@ - `syColorBuffer*Arm` save callee-saved registers without lr and write back
-@   arithmetic-modified words with `stmia` or post-indexed `ldm`/`stmia`.
+@ - `syColorBufferScaleThreeQuartersArm` and `syColorBufferHalveArm` push {r5, r6} without lr
+@   and write modified words back with `stmia r0!, {r3-r6}` after their block copy.
+@ - `syColorBufferDarkenArm` pushes {r5-r8, lr}; its `stmia r0!, {r4-r7}` writes
+@   arithmetic-modified words, not a block copy.
+@ - `syColorBufferBrightenArm` pushes {r5-r9} without lr and writes arithmetic-modified words
+@   back with `stmia r0!, {r4-r7}`.
+@ - `syColorBufferScaleNonzeroThreeQuartersArm` and `syColorBufferHalveNonzeroArm` push
+@   {r5, r6} without lr; `syColorBufferBrightenPartialArm` pushes {r5-r9} without lr.
+@ - `syColorBufferDarkenPartialArm` pushes {r5-r8, lr}; its `ldm r0!, {r4-r7}` and
+@   `stmia r2!, {r4-r7}` write back through a four-register list starting at r4. GCC 2.95.2's
+@   block-copy expander fixes that list at r0-r3; its general ldm/stm peepholes never write
+@   back.
 @ - `syDecompressHalfwordLZ` consumes `lsls r3` carry across `ldrh`.
 .syntax unified
 .text
@@ -145,7 +155,7 @@ syDecompressByteLZArm:
 	.global syOAMBuildBufferKernel
 syOAMBuildBufferKernel:
 	push	{r5, r6, r7, r8, r9, lr}
-	ldr	r2, .Loam_int_count
+	ldr	r2, .Loam_depth_lists_end
 	mov	ip, #64
 	mov	r1, #128
 	mov	r9, r0
@@ -201,8 +211,8 @@ syOAMBuildBufferKernel:
 .Loam_done:
 	pop	{r5, r6, r7, r8, r9, lr}
 	bx	lr
-.Loam_int_count:
-	.4byte	FrameCount
+.Loam_depth_lists_end:
+	.4byte	OamDepthLists + 1024
 .Loam_words_fill:
 	.4byte	syIWRAMWordsFill
 .Loam_matrix_count:

@@ -35,8 +35,7 @@
 	ram TickFrames, 4
 	ram LastTickFrames, 4
 	ram ScreenFadeToWhite, 4
-	ram ProjectionWork, 16
-	ram Data030011f0, 4
+	ram ProjectionWork, 20
 	ram ScreenFadeLayers, 4
 	ram UserFunction, 4
 	ram OamMatrixCount, 4

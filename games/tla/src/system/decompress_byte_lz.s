@@ -3,10 +3,14 @@
 @ syOAMBuildBufferKernel loads four addresses via pc-relative ldm (using fp
 @ for OamUsageWork) and branches on lsls carry; its loader and the colour
 @ buffer loaders load three DMA words via pc-relative ldmia and call stack
-@ copies via bl_via sp or _call_via_sp. The colour buffer kernels save
-@ callee-saved registers without lr, use fp for pixel words, or write back
-@ four-register lists starting at r4. syDecompressHalfwordLZ consumes lsls r3's
-@ carry across ldrh. All ARM kernels enter via Thumb-to-ARM veneers (arm_entry).
+@ copies via bl_via sp or _call_via_sp. Per colour buffer kernel: the
+@ ScaleThreeQuarters, Halve, Brighten, ScaleNonzeroThreeQuarters, HalveNonzero
+@ and BrightenPartial kernels push callee-saved registers without lr; the
+@ Darken kernel pushes lr but moves pixel words through fp (ldm/stmia of
+@ r4-fp); the DarkenPartial kernel pushes lr but writes back through
+@ ldm r0!, {r4-r7} and stmia r2!, {r4-r7}, a four-register list starting at
+@ r4. syDecompressHalfwordLZ consumes lsls r3's carry across ldrh. All ARM
+@ kernels enter via Thumb-to-ARM veneers (arm_entry).
 	.include "games/tla/src/system/stub.inc"
 
 	.equ REG_DMA3, 0x040000d4

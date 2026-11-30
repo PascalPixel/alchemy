@@ -29,7 +29,7 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
     z        = actor->z.fixed;
     metatile = (MAP_GRID_METATILE *)RamMapGridMetatileBuffer + (z / toFIXED(16)) * MAPGRID_SIZE
              + actor->x.fixed / toFIXED(16);
-    if (lights->levels != 0 && lights->pillar != 0)
+    if (lights->levels != 0 && lights->column != 0)
     {
         light = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed + toFIXED(24), z);
@@ -47,12 +47,12 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
                 sprite->flags          = 0;
                 sprite->image.priority = 1;
             }
-            lights->pillar = light;
+            lights->column = light;
         }
     }
     else
     {
-        lights->pillar = 0;
+        lights->column = 0;
     }
     if (metatile->behavior == poolBehavior && lights->stepEffect != 0)
     {

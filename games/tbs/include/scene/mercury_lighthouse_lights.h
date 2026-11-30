@@ -24,7 +24,7 @@ typedef enum MERCURY_LIGHTHOUSE_POOL_BEHAVIOR
     METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP  = 31
 } MERCURY_LIGHTHOUSE_POOL_BEHAVIOR;
 
-// Published in the scene's slot for the leader's lights while the pillar is active.
+// Published in the scene's slot for the leader's lights while the column is active.
 typedef struct MERCURY_LIGHTHOUSE_LIGHTS
 {
     // The leader's lights, 0 to 3: the heart gives three and each hop into the pool spends one.
@@ -39,7 +39,7 @@ typedef struct MERCURY_LIGHTHOUSE_LIGHTS
     FIXED         targetX;
     FIXED         targetZ;
     // The column of light over the leader, or null.
-    struct ACTOR *pillar;
+    struct ACTOR *column;
     // The light holding the leader up where they landed in the pool, or null.
     struct ACTOR *stepEffect;
 } MERCURY_LIGHTHOUSE_LIGHTS;

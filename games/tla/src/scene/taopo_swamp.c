@@ -5,12 +5,12 @@
 // Felix can hop the gap, and each step through the mud sinks him deeper until he goes under and
 // comes up on firm ground, unless a bubble lifts him out first. Whirlwind blows away the weeds over
 // three cave mouths at the foot of the cliffs, and Growth grows the sprout beside the eastern cave
-// into a vine. Behind the westernmost clump of weeds, a small cave holds a buried Tear Stone.
-// Behind the eastern clump of weeds, stairs lead down to the vents room, where vents in the north
+// into a vine. Behind the westernmost bush of weeds, a small cave holds a buried Tear Stone.
+// Behind the eastern bush of weeds, stairs lead down to the vents room, where vents in the north
 // wall puff gusts that blow Felix off the ledge into the room below; there Cyclone scatters the
 // weeds hiding the Bramble Seed and a Mad Plant. Moving the vents room's east pillar over its vent
 // sends the next gust onto Flower, the Venus Djinni, which falls to that same room below. A passage
-// north from the vents room ends at the second Tear Stone. Behind the third clump of weeds lie the
+// north from the vents room ends at the second Tear Stone. Behind the third bush of weeds lie the
 // pool, the ice pillar room with a round spot in a gust that Douse wets and Frost freezes into an
 // ice pillar, and the rope room, where drops from the ceiling fill a second spot. Below them,
 // glowing red rocks cooled with Douse and pushed into the lava make stepping stones (in the lava
@@ -300,7 +300,7 @@ void   scVentSetId(Sint32 slot, Sint32 id);
 void scVentSetBlowing(Sint32 index, Sint32 blowing);
 #endif
 
-// Shows message in a script; when someone in the party has Scoop, the field menu then opens
+// Shows a message in a script; when someone in the party has Scoop, the field menu then opens
 // (fdScriptShowMessageAndOfferScoop, through the overlay's own import row).
 void                   scTaopoSwampShowMessage(Sint32 msg);
 // Declared without its parameters: scInit passes it a 0 it does not take.
@@ -332,7 +332,7 @@ extern Uint32          TaopoSwampPuffSteamScript[];
 extern Uint32          DustBurstScript[];
 extern Sint32          TaopoSwampDripFromCeilingScript[];
 extern Sint32          TaopoSwampDripAtRandomScript[];
-extern Sint32          TaopoSwampDropFalls[];
+extern Sint32          TaopoSwampDropFallScript[];
 extern Uint32          TaopoSwampDropRingFades[];
 extern Uint8           MsgIThoughtI;
 
@@ -540,7 +540,7 @@ void scTaopoSwampScoopSecondTearStone(Sint32 mode)
     fdScriptDigUpTreasure(mode, FIELD_TREASURE_ACTOR + 1, FLAG_TAOPO_SWAMP_TREASURE_DUG_UP(1));
 }
 
-// Scoop on the ring of small stones in the middle of the small cave behind the westernmost clump of
+// Scoop on the ring of small stones in the middle of the small cave behind the westernmost bush of
 // weeds, metatile (25, 7), digs up a Tear Stone.
 void scTaopoSwampScoopFirstTearStone(Sint32 mode)
 {
@@ -1268,6 +1268,8 @@ void scTaopoSwampDripAtRandom(void)
 
 // The vents' cycle in the vents room, the ice pillar room and the rope room.
 #define VENT_CYCLE_TICKS            480
+// fdQueueMusic's none: the vents' sound fades out as they stop, and nothing is queued after it.
+#define VENT_SOUND_NONE             (-1)
 // The lava rocks' room's vents blow for LAVA_ROCKS_VENTS_BLOW_TICKS of every
 // LAVA_ROCKS_VENT_CYCLE_TICKS.
 #define LAVA_ROCKS_VENTS_BLOW_TICKS 180
@@ -1275,43 +1277,43 @@ void scTaopoSwampDripAtRandom(void)
 
 // The vents room's cycle of VENT_CYCLE_TICKS: two sets of vents blow in turn, and while the second
 // blows with the east pillar over its vent, Flower is blown off its ledge.
-void scTaopoSwampCycleDjinniVents(void)
+void scTaopoSwampCycleVentsRoomVents(void)
 {
     Sint32 timer = scVentGetCounter();
 
     switch (timer)
     {
         case 0:
-            scVentSetBlowing(0, 1);
-            scVentSetBlowing(1, 1);
-            scVentSetBlowing(4, 1);
-            scVentSetBlowing(5, 1);
+            scVentSetBlowing(0, TRUE);
+            scVentSetBlowing(1, TRUE);
+            scVentSetBlowing(4, TRUE);
+            scVentSetBlowing(5, TRUE);
             fdQueueMusic(SE_AMBIENT_WATER);
             break;
         case 180:
-            scVentSetBlowing(0, 0);
-            scVentSetBlowing(1, 0);
-            scVentSetBlowing(4, 0);
-            scVentSetBlowing(5, 0);
-            fdQueueMusic(-1);
+            scVentSetBlowing(0, FALSE);
+            scVentSetBlowing(1, FALSE);
+            scVentSetBlowing(4, FALSE);
+            scVentSetBlowing(5, FALSE);
+            fdQueueMusic(VENT_SOUND_NONE);
             break;
         case 240:
-            scVentSetBlowing(2, 1);
-            scVentSetBlowing(3, 1);
-            scVentSetBlowing(6, 1);
-            scVentSetBlowing(7, 1);
-            scVentSetBlowing(8, 1);
-            scVentSetBlowing(9, 1);
+            scVentSetBlowing(2, TRUE);
+            scVentSetBlowing(3, TRUE);
+            scVentSetBlowing(6, TRUE);
+            scVentSetBlowing(7, TRUE);
+            scVentSetBlowing(8, TRUE);
+            scVentSetBlowing(9, TRUE);
             fdQueueMusic(SE_AMBIENT_WATER);
             break;
         case 420:
-            scVentSetBlowing(2, 0);
-            scVentSetBlowing(3, 0);
-            scVentSetBlowing(6, 0);
-            scVentSetBlowing(7, 0);
-            scVentSetBlowing(8, 0);
-            scVentSetBlowing(9, 0);
-            fdQueueMusic(-1);
+            scVentSetBlowing(2, FALSE);
+            scVentSetBlowing(3, FALSE);
+            scVentSetBlowing(6, FALSE);
+            scVentSetBlowing(7, FALSE);
+            scVentSetBlowing(8, FALSE);
+            scVentSetBlowing(9, FALSE);
+            fdQueueMusic(VENT_SOUND_NONE);
             break;
     }
     // Ticks 251 to 429: from 11 ticks after the second set starts blowing to 9 after it stops.
@@ -1332,14 +1334,14 @@ void scTaopoSwampCycleDjinniVents(void)
         switch (timer)                                                                             \
         {                                                                                          \
             case 0:                                                                                \
-                scVentSetBlowing(0, 1);                                                            \
-                scVentSetBlowing(1, 1);                                                            \
+                scVentSetBlowing(0, TRUE);                                                         \
+                scVentSetBlowing(1, TRUE);                                                         \
                 fdQueueMusic(SE_AMBIENT_WATER);                                                    \
                 break;                                                                             \
             case 120:                                                                              \
-                scVentSetBlowing(0, 0);                                                            \
-                scVentSetBlowing(1, 0);                                                            \
-                fdQueueMusic(-1);                                                                  \
+                scVentSetBlowing(0, FALSE);                                                        \
+                scVentSetBlowing(1, FALSE);                                                        \
+                fdQueueMusic(VENT_SOUND_NONE);                                                     \
                 break;                                                                             \
         }                                                                                          \
         if ((Uint32)(timer - 11) <= 118)                                                           \
@@ -1370,14 +1372,14 @@ void scTaopoSwampCycleLavaRocksVents(void)
     switch (scVentGetCounter())
     {
         case 0:
-            scVentSetBlowing(0, 1);
-            scVentSetBlowing(1, 1);
+            scVentSetBlowing(0, TRUE);
+            scVentSetBlowing(1, TRUE);
             fdQueueMusic(SE_AMBIENT_WATER);
             break;
         case LAVA_ROCKS_VENTS_BLOW_TICKS:
-            scVentSetBlowing(0, 0);
-            scVentSetBlowing(1, 0);
-            fdQueueMusic(-1);
+            scVentSetBlowing(0, FALSE);
+            scVentSetBlowing(1, FALSE);
+            fdQueueMusic(VENT_SOUND_NONE);
             break;
     }
     scVentAdvanceCounter(LAVA_ROCKS_VENT_CYCLE_TICKS);
@@ -1482,7 +1484,7 @@ Bool scTaopoSwampIsDropFalling(ACTOR *actor)
                 actor->motionFlags  = ACTOR_FALLS;                                                 \
                 actor->groundHeight = -toFIXED(64);                                                \
                 actor->gravity      = toFIXED(0.45);                                               \
-                fdActorStartScript(actor, TaopoSwampDropFalls);                                    \
+                fdActorStartScript(actor, TaopoSwampDropFallScript);                               \
                 fdActorSetSpriteFlags(actor, 0);                                                   \
             }                                                                                      \
         }                                                                                          \
@@ -1581,7 +1583,7 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_WEST_VENT_PILLAR, 280, 232);
         if (fdScriptGetFlag(FLAG_TAOPO_SWAMP_EAST_PILLAR_OVER_VENT))
             fdActorSetPos(ACTOR_EAST_VENT_PILLAR, 472, 248);
-        scVentsStart(TaopoSwampVentsVents, TaopoSwampVentsPillars, scTaopoSwampCycleDjinniVents);
+        scVentsStart(TaopoSwampVentsVents, TaopoSwampVentsPillars, scTaopoSwampCycleVentsRoomVents);
     }
 #if REVISED_ENTRANCE_TRANSITIONS
     else if (scene == SCENE_TAOPO_SWAMP_POOL)
@@ -2075,11 +2077,6 @@ Sint32 scVentGetCounter(void)
 #undef DEFINE_TAOPO_SWAMP_SHATTER_ICE_PILLAR
 #undef DEFINE_TAOPO_SWAMP_CYCLE_SPOT_VENT
 
-void  scTaopoSwampFightFlower(void);
-void  scTaopoSwampScatterWeeds(void);
-void  scTaopoSwampBlowFlowerOffLedge(void);
-void  scTaopoSwampShowSparkleMessage(void);
-
 // The vent whose gust each of the vents room's gust cues is, from CUE_FIRST_GUST on, as places in
 // TaopoSwampVentsVents.
 Uint8 TaopoSwampVentsGustVents[] = {
@@ -2133,7 +2130,7 @@ Sint32 TaopoSwampDripFromCeilingScript[] = {
     SC_RELEASE,
 };
 
-Sint32 TaopoSwampDropFalls[] = {
+Sint32 TaopoSwampDropFallScript[] = {
     SC_CALL(scTaopoSwampIsDropFalling),
     SC_RELEASE,
 };

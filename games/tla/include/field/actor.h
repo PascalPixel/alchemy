@@ -440,7 +440,7 @@ void   fdActorSelectAnimationStub(ACTOR *, Sint32);
 void   fdActorWaitForScriptEndStub(ACTOR *);
 void   scActorWaitUntilLanded(ACTOR *actor);
 void   fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor, Sint32 magnitude, Sint32 angle);
-ACTOR *scActorCreateSilhouette(Sint32 x, Sint32 y, Sint32 z, Sint32 type);
+ACTOR *scPlaceTranslucentBlackActorFX(Sint32 x, Sint32 y, Sint32 z, Sint32 type);
 extern const Sint32 ActorLaunchScript[];
 
 extern const Sint32 ActorFaceWatchedScript[];

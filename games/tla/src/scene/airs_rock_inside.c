@@ -2513,7 +2513,7 @@ void scAirsRockInsideJumpDownLedge(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    scActorCreateSilhouette(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
     fdActorJumpDownLedge(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, 0);
     fdScriptSetExitRequest(AIRS_ROCK_INSIDE_ENTRANCE_TO_AIRS_ROCK_INSIDE_HALL_SOUTH);
     fdScriptEnd();
@@ -3212,7 +3212,8 @@ void scAirsRockInsideRiseOnLift(void)
 #if LIFT_RESTORES_LEADER_PRIORITY
     priorityFlags = leader->priorityFlags;
 #endif
-    prepared = scActorCreateSilhouette(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
+    prepared =
+        scPlaceTranslucentBlackActorFX(toFIXED(216), -toFIXED(32), toFIXED(544), SPRITE_CRATE);
     leader->motionFlags = 0;
     fdActorSetSpriteFlags(leader, 0);
     leader->speedLimit   = toFIXED(3) / 2;

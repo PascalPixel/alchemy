@@ -362,10 +362,10 @@ void scCavernsFinishMovingAngaraBlock(void)
             // FAKEMATCH(temporary): sum holds kind + 2 for the one call; as
             // * kind + 2 at its use.
             sum                   = kind + 2;
-            spawned               = scActorCreateSilhouette(actor->x.fixed,
-                                              0,
-                                              actor->z.fixed + FIELD_METATILE_ORIGIN(sum),
-                                              SPRITE_YELLOW_BLOCK);
+            spawned               = scPlaceTranslucentBlackActorFX(actor->x.fixed,
+                                                     0,
+                                                     actor->z.fixed + FIELD_METATILE_ORIGIN(sum),
+                                                     SPRITE_YELLOW_BLOCK);
             sySoundPlay(SE_DUST_PUFF);
             scActorWaitUntilLanded(actor);
             scActorWaitUntilLanded(actor);

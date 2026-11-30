@@ -414,8 +414,8 @@ static __inline__ void scGaiaRockInsideJumpDownLedge(Sint32 id, Sint32 pose, Sin
 void scGaiaRockInsideJumpDownCobwebPit(void)
 {
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
-    scActorCreateSilhouette(toFIXED(712), 0, toFIXED(468), SPRITE_CRATE);
-    scActorCreateSilhouette(toFIXED(712), 0, toFIXED(490), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(712), 0, toFIXED(468), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(712), 0, toFIXED(490), SPRITE_CRATE);
     // The jump goes as with 0: the dust puffs' colour mode is a byte, which keeps none of 0x800 and
     // so stays SPRITE_COLOR_NORMAL, and 0x800 is not LEDGE_JUMP_NO_LANDING_WAIT, so Felix's landing
     // is waited for. (Taopo Swamp's and Ankohl Ruins' drops like this one pass that bit.)
@@ -967,10 +967,10 @@ void                  scGaiaRockInsideCycloneClearsCobweb(void)
     fdMapGridCopyMetatilesLayered(111, 12, 1, 6, 111, 20);
     fdMapGridCopyMetatileAttributes(49, 84, 8, 8, 40, 84);
     scFieldScriptWait(30);
-    scActorCreateSilhouette(toFIXED(700), 0, toFIXED(468), SPRITE_CRATE);
-    scActorCreateSilhouette(toFIXED(700), 0, toFIXED(490), SPRITE_CRATE);
-    scActorCreateSilhouette(toFIXED(724), 0, toFIXED(468), SPRITE_CRATE);
-    scActorCreateSilhouette(toFIXED(724), 0, toFIXED(490), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(700), 0, toFIXED(468), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(700), 0, toFIXED(490), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(724), 0, toFIXED(468), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(724), 0, toFIXED(490), SPRITE_CRATE);
     fdScriptPlaySound(SE_DUST_PUFF);
     altar->motionFlags                     = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     ((FIELD_SPR *)altar->sprite)->priority = 3;
@@ -1538,7 +1538,7 @@ void scGaiaRockInsideRaiseSandTablet(void)
     }
     REG_DISPCNT &= ~DISPCNT_BG1_ON;
     scFieldScriptWait(30);
-    actor = scActorCreateSilhouette(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
+    actor = scPlaceTranslucentBlackActorFX(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
     fdActorSetPos(ACTOR_SAND_TABLET, 464, 348);
     scGaiaRockInsideRingOfDust();
     for (i = 0; i < TABLET_RISE_PIXELS; i++)
@@ -2856,8 +2856,8 @@ Sint32        scInit(void)
                 }
                 REG_DISPCNT &= (Uint16)~DISPCNT_BG1_ON;
                 fdScriptWait(30);
-                actor =
-                    scActorCreateSilhouette(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
+                actor = scPlaceTranslucentBlackActorFX(
+                    toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
                 fdActorSetPos(ACTOR_SAND_TABLET, 464, 348);
                 for (i = 0; i < TABLET_RISE_PIXELS; i++)
                 {

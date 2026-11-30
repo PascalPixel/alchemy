@@ -686,10 +686,10 @@ void scMagmaRockInsideFinishPushingPillar(void)
                 actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
                 REG_BLDALPHA          = BLEND_ALPHA(0, 16);
                 REG_BLDCNT            = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-                copy                  = scActorCreateSilhouette(actor->x.fixed,
-                                               actor->groundHeight,
-                                               actor->z.fixed + toFIXED(16),
-                                               SPRITE_YELLOW_BLOCK);
+                copy                  = scPlaceTranslucentBlackActorFX(actor->x.fixed,
+                                                      actor->groundHeight,
+                                                      actor->z.fixed + toFIXED(16),
+                                                      SPRITE_YELLOW_BLOCK);
                 scMagmaRockInsideWaitForLanding(actor);
                 fdScriptPlaySound(SE_HEAVY_STOP);
                 fdActorRelease(copy);
@@ -720,10 +720,10 @@ void scMagmaRockInsideFinishPushingPillar(void)
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
             REG_BLDALPHA          = BLEND_ALPHA(0, 16);
             REG_BLDCNT            = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-            copy                  = scActorCreateSilhouette(actor->x.fixed,
-                                           actor->groundHeight,
-                                           actor->z.fixed + toFIXED(16),
-                                           SPRITE_YELLOW_BLOCK);
+            copy                  = scPlaceTranslucentBlackActorFX(actor->x.fixed,
+                                                  actor->groundHeight,
+                                                  actor->z.fixed + toFIXED(16),
+                                                  SPRITE_YELLOW_BLOCK);
             scMagmaRockInsideWaitForLanding(actor);
             fdScriptPlaySound(SE_HEAVY_STOP);
             fdActorRelease(copy);
@@ -1757,7 +1757,7 @@ static __inline__ void RumbleBeforePillarSinks(void)
 }
 
 // The pillar a torch guards sinks PILLAR_SINK_DEPTH pixels into the floor, a pixel every 5 ticks,
-// with a translucent black silhouette of it (scActorCreateSilhouette) until it is down.
+// with a translucent black silhouette of it (scPlaceTranslucentBlackActorFX) until it is down.
 static __inline__ void SinkPillar(ACTOR *pillar)
 {
     ACTOR *silhouette;
@@ -1768,10 +1768,10 @@ static __inline__ void SinkPillar(ACTOR *pillar)
     REG_BLDALPHA = BLEND_ALPHA(0, 16);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     {
-        ACTOR *copy         = scActorCreateSilhouette(pillar->x.fixed,
-                                              pillar->groundHeight,
-                                              pillar->z.fixed + toFIXED(48),
-                                              SPRITE_YELLOW_BLOCK);
+        ACTOR *copy         = scPlaceTranslucentBlackActorFX(pillar->x.fixed,
+                                                     pillar->groundHeight,
+                                                     pillar->z.fixed + toFIXED(48),
+                                                     SPRITE_YELLOW_BLOCK);
 
         pillar->motionFlags = 0;
         silhouette          = copy;

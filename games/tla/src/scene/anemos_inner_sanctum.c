@@ -1397,10 +1397,10 @@ void scAnemosInnerSanctumDropMimicStone(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     scFieldActorSetMoveTargetFX(stone, pos[0], 0, pos[2]);
-    mask         = scActorCreateSilhouette(stone->x.fixed, 0, pos[2] + toFIXED(59), SPRITE_CRATE);
-    mask->scaleX = toFIXED(3) / 2;
-    mask->scaleY = toFIXED(3) / 2;
-    sprite       = mask->sprite;
+    mask = scPlaceTranslucentBlackActorFX(stone->x.fixed, 0, pos[2] + toFIXED(59), SPRITE_CRATE);
+    mask->scaleX       = toFIXED(3) / 2;
+    mask->scaleY       = toFIXED(3) / 2;
+    sprite             = mask->sprite;
     sprite->objectMode = OBJ_MODE_WINDOW;
     REG_WINOUT = WINOUT_WIN01_ALL | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2
                | WINOUT_WINOBJ_BG3 | WINOUT_WINOBJ_CLR;

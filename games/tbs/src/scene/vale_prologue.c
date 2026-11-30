@@ -524,10 +524,11 @@ static void scValePrologueEnterSouthHouse(void)
     scValeRequestBackdropExit(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST);
 }
 
-// Unused: a door of a house on the river's west bank would lead into the house south of Jenna's
-// grandparents', but no metatile of the stormy night's map carries its row's metatile behavior, so
-// it never opens.
-static void scValePrologueUnusedLeaveToCottageRoomsAWestByWestBankDoor(void)
+// Unused: walking into the door of the house the storm wrecked on the river's west bank would have
+// opened it and taken Isaac into the house south of Jenna's grandparents'. No metatile of the
+// stormy night's map carries METATILE_BEHAVIOR_VALE_UNUSED_WRECKED_HOUSE_DOOR, so it never opens.
+// vale.c keeps the same door by day (scValeUnusedEnterJennasGrandparentsHouseByWestBankDoor).
+static void scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePrologueIsaacsDoorOpens, 35, 74);
@@ -735,9 +736,10 @@ Sint32 scInit(void)
         scValePrologueStepOntoBridge();
     }
     gmFlagSet(FLAG_VALE_STORM);
-    // XXX: what the stormy night changes at the three metatiles east of Garet's door, (26..28, 46),
-    // and at (20, 88..89) by the east end of the southern bridge; a probe of their metatile
-    // behaviors by day and on the stormy night settles it.
+    // The two rocks that already lie in the village on the stormy night block the ground under
+    // them, open ground in the map: ACTOR_FIRST_ROCK + 4, east of Garet's door at (437, 762), on
+    // metatiles (26..28, 46) and (26, 47), and ACTOR_FIRST_ROCK + 5, at (322, 1433), on
+    // (20, 88..89). Each takes a wall's behavior, from (29, 24..25) or (19, 90).
     fdMapGridCopyMetatileAttributes(29, 24, 1, 2, 26, 46);
     fdMapGridCopyMetatileAttributes(29, 25, 1, 1, 27, 46);
     fdMapGridCopyMetatileAttributes(29, 25, 1, 1, 28, 46);
@@ -3434,7 +3436,7 @@ CUE ValePrologueCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_ISAACS_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueEnterIsaacsHouse) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_GRANDPARENTS_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueEnterJennasGrandparentsHouse) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_SOUTH_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueEnterSouthHouse) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_UNUSED_WRECKED_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueUnusedLeaveToCottageRoomsAWestByWestBankDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_UNUSED_WRECKED_HOUSE_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_RIVERSIDE_HOUSE_WEST_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueEnterRiversideHouseByWestDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_VALE_RIVERSIDE_HOUSE_EAST_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueEnterRiversideHouseByEastDoor) },
     { CUE_TALK, ACTOR_GARET_CHILD, CONDITION_ALWAYS, SCRIPT_REF(scValePrologueTalkToGaret) },

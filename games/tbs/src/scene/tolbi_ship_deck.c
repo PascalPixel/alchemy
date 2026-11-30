@@ -1653,8 +1653,9 @@ static void scTolbiShipDeckMonstersAttackCrew(void)
     fdActorSetPos(ACTOR_SEA_SEAN, 256, 640);
     fdActorSetScript(ACTOR_SEA_SEAN, TolbiShipDeckLookAroundActions);
     fdActorSetPos(ACTOR_SEA_OURANOS, 268, 692);
-    // XXX: Sean is given this script twice and Ouranos none; whether Ouranos keeps still through
-    // the second attack would settle whether it is a slip.
+    // Sean is given his script again and Ouranos none, a line that reads as one meant for Ouranos.
+    // So through the attack Ouranos keeps his back to the camera, facing north, and turns only as a
+    // monster dives at him.
     fdActorSetScript(ACTOR_SEA_SEAN, TolbiShipDeckLookAroundActions);
     fdActorSetPos(ACTOR_SEA_FIRST_HOVERING_MONSTER, 242, 604);
     fdActorSetPos(ACTOR_SEA_FIRST_HOVERING_MONSTER + 1, 264, 600);

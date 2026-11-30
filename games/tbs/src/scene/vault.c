@@ -812,11 +812,10 @@ Sint32 scInit(void)
     }
     // Back through the gates while Ivan waits in Vault: "Welcome back, you two! Let's go find the
     // rod!" The entrances up to VAULT_NORTH_UNUSED are the gates': the default one inside the north
-    // gate, the south gate's and the unused one inside the north gate. XXX: the World Map's north
-    // exit leads to VAULT_FROM_WORLD_MAP_NORTH (3), which VaultEntrances lacks, so the party stands
-    // at the default row's place but keeps entrance 3 and fails this test, and Ivan's welcome back
-    // would not play there; a recording of that exit into Vault with
-    // FLAG_VAULT_IVAN_JOINED_ROD_SEARCH set, Ivan out of the party, settles it.
+    // gate, the south gate's and the unused one inside the north gate. The World Map's north exit
+    // leads to VAULT_FROM_WORLD_MAP_NORTH, which VaultEntrances lacks: the party stands at the
+    // default row's place inside the north gate but keeps that entrance and fails this test, so
+    // coming in that way no welcome plays and Ivan does not rejoin.
     if (MainRoutineStateWork.entrance <= VAULT_NORTH_UNUSED)
     {
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)

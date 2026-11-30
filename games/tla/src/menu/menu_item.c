@@ -1555,7 +1555,7 @@ void mnItemMenuRefreshMember(Sint32 ownerId, Sint32 mode)
         size = BATTLE_UNIT_SIZE;                                                                   \
         buf  = syHeapAllocate(size);                                                               \
         syWordsCopyEntry(buf, unit, size);                                                         \
-        previewSlot = mnInventoryRemoveFirstUnflagged(target);                                     \
+        previewSlot = mnInventoryMakeRoom(target);                                                 \
         if (previewSlot != 0)                                                                      \
         {                                                                                          \
             previewSlot = gmInventoryAddItemStub(target, givenEntry);                              \
@@ -1641,7 +1641,7 @@ void mnItemMenuDrawEquipPreview(Sint32 owner, Sint32 slot, Sint32 mode, Sint32 t
 
 // Makes room in memberId's inventory: if no slot is free, removes the whole stack in the first slot
 // that is not equipped.
-Sint32 mnInventoryRemoveFirstUnflagged(Sint32 memberId)
+Sint32 mnInventoryMakeRoom(Sint32 memberId)
 {
     UNIT  *unit   = gmUnitGet(memberId);
     Sint32 result = 0;

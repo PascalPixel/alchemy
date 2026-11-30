@@ -1601,7 +1601,7 @@ void mnItemMenuDrawEquipPreview(Sint32 member, Sint32 slot, Sint32 mode, Sint32 
                 syWordsCopy((void *)member, unit, size);
                 // With room made, add the item unequipped and preview it in its new slot; otherwise
                 // the panel shows target's status without a preview.
-                previewSlot = mnInventoryRemoveFirstUnflagged(target);
+                previewSlot = mnInventoryMakeRoom(target);
                 if (previewSlot != 0)
                 {
                     inventoryEntry &= ~INVENTORY_EQUIPPED;
@@ -1639,7 +1639,7 @@ void mnItemMenuDrawEquipPreview(Sint32 member, Sint32 slot, Sint32 mode, Sint32 
                 size = BATTLE_UNIT_SIZE;
                 buf  = syHeapAllocate(size);
                 syWordsCopy(buf, unit, size);
-                previewSlot = mnInventoryRemoveFirstUnflagged(target);
+                previewSlot = mnInventoryMakeRoom(target);
                 if (previewSlot != 0)
                 {
                     previewSlot = gmInventoryAddItemStub(target, inventoryEntry);
@@ -1666,7 +1666,7 @@ void mnItemMenuDrawEquipPreview(Sint32 member, Sint32 slot, Sint32 mode, Sint32 
 
 // Makes room in memberId's inventory for a preview: if no slot is free, removes the whole stack in
 // the first slot that is not equipped. Returns 1 when there is room, else 0.
-Sint32 mnInventoryRemoveFirstUnflagged(Sint32 memberId)
+Sint32 mnInventoryMakeRoom(Sint32 memberId)
 {
     UNIT  *unit   = gmUnitGetStub(memberId);
     Sint32 result = 0;

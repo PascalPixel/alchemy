@@ -108,9 +108,9 @@ static __inline__ void mnStatusScreenLoadIconPalettes(void)
 // stubs.s, and so does the debug test).
 Sint32 mnPartyMemberChooserOpen(void)
 {
-    STAT_SCREEN_STATE *menu = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
-    Sint32             result;
-    Sint32             index;
+    STATUS_SCREEN_STATE *menu = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    Sint32               result;
+    Sint32               index;
 
     ActorSystemStateWork->suspended = 1;
     mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
@@ -137,8 +137,8 @@ Sint32 mnPartyMemberChooserOpen(void)
 // The party member chooser's loop. Returns the chosen party member's id, or -1.
 Sint32 mnPartyMemberChooserRun(void)
 {
-    STAT_SCREEN_STATE *state  = MenuState;
-    Sint32             result = 0;
+    STATUS_SCREEN_STATE *state  = MenuState;
+    Sint32               result = 0;
 
     do
     {
@@ -159,11 +159,11 @@ Sint32 mnPartyMemberChooserRun(void)
 // everything back.
 Sint32 mnStatusScreenRun(void)
 {
-    STAT_SCREEN_STATE *menu    = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
-    void              *palette = syHeapAllocateEWRAM(64);
-    void              *tiles   = syHeapAllocateEWRAM(STATUS_SAVED_TILE_BYTES);
-    Sint32             result;
-    Sint32             index;
+    STATUS_SCREEN_STATE *menu    = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    void                *palette = syHeapAllocateEWRAM(64);
+    void                *tiles   = syHeapAllocateEWRAM(STATUS_SAVED_TILE_BYTES);
+    Sint32               result;
+    Sint32               index;
 
     ActorSystemStateWork->suspended = 1;
     mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
@@ -241,10 +241,10 @@ typedef enum STAT_SCREEN_STEP
 // goes back to the party member row.
 Sint32 mnStatusScreenRunPages(void)
 {
-    STAT_SCREEN_STATE *menu     = MenuState;
-    Sint32             step     = STATUS_STEP_MEMBER;
-    Sint32             finished = step;
-    Sint32             result   = 0;
+    STATUS_SCREEN_STATE *menu     = MenuState;
+    Sint32               step     = STATUS_STEP_MEMBER;
+    Sint32               finished = step;
+    Sint32               result   = 0;
 
     while (!finished && !gmFlagGetStub(FLAG_MENU_START_PRESSED))
     {
@@ -293,10 +293,10 @@ Sint32 mnStatusScreenRunPages(void)
 // on STATUS_SCREEN_PAGE_CHOOSER, else the Status menu's party row.
 Sint32 mnStatusScreenSelectMember(Sint32 slot)
 {
-    STAT_SCREEN_STATE *menu;
-    WINDOW_SPR        *cursor;
-    Sint32             result;
-    Sint32             index;
+    STATUS_SCREEN_STATE *menu;
+    WINDOW_SPR          *cursor;
+    Sint32               result;
+    Sint32               index;
 
     menu                  = MenuState;
     index                 = menu->memberIndex[slot];
@@ -406,8 +406,8 @@ Sint32 mnStatusScreenShowDjinnList(void)
 }
 
 // Lowers the party figures, then raises the currently selected party member.
-static __inline__ void mnStatusScreenSetSelectedMemberRow(STAT_SCREEN_STATE *menu,
-                                                          Sint32             selectedMember)
+static __inline__ void mnStatusScreenSetSelectedMemberRow(STATUS_SCREEN_STATE *menu,
+                                                          Sint32               selectedMember)
 {
     Sint32 rowIndex;
 
@@ -421,13 +421,13 @@ static __inline__ void mnStatusScreenSetSelectedMemberRow(STAT_SCREEN_STATE *men
 // first is caught, FLAG_DJINN_FIRST); A chooses the party member and B backs out.
 Sint32 mnStatusScreenRunPartyRow(void)
 {
-    STAT_SCREEN_STATE *menu;
-    Sint32             memberIndex;
-    Sint32             memberCount;
-    Sint32             page;
-    Bool               redraw;
-    Sint32             result;
-    Sint32             rowIndex;
+    STATUS_SCREEN_STATE *menu;
+    Sint32               memberIndex;
+    Sint32               memberCount;
+    Sint32               page;
+    Bool                 redraw;
+    Sint32               result;
+    Sint32               rowIndex;
 
     menu        = MenuState;
     memberIndex = menu->memberIndex[0];
@@ -545,13 +545,13 @@ Sint32 mnStatusScreenRunPartyRow(void)
 // showing their status and Psynergy icons; A chooses and B backs out.
 Sint32 mnPartyMemberChooserChooseMember(void)
 {
-    STAT_SCREEN_STATE *menu        = MenuState;
-    Sint32             memberIndex = menu->memberIndex[0];
-    Sint32             memberCount = menu->memberCount[0];
-    Bool               redraw      = TRUE;
-    Sint32             page        = menu->page;
-    Sint32             result;
-    Sint32             rowIndex;
+    STATUS_SCREEN_STATE *menu        = MenuState;
+    Sint32               memberIndex = menu->memberIndex[0];
+    Sint32               memberCount = menu->memberCount[0];
+    Bool                 redraw      = TRUE;
+    Sint32               page        = menu->page;
+    Sint32               result;
+    Sint32               rowIndex;
 
     gmUnitGetStub(menu->memberIds[memberIndex]);
     mnWindowSpriteRedrawSavedRectStub(menu->selectorWindow);
@@ -619,9 +619,9 @@ Sint32 mnPartyMemberChooserChooseMember(void)
 // order. Returns 1, or 0 when it cannot move.
 Bool mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction)
 {
-    STAT_SCREEN_STATE *menu = MenuState;
-    Uint32             reordered[14];
-    Sint32             index;
+    STATUS_SCREEN_STATE *menu = MenuState;
+    Uint32               reordered[14];
+    Sint32               index;
 
     if (menu->partyCount <= 1)
     {
@@ -681,7 +681,7 @@ Bool mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction)
 // windows yet, and an 8 by 2 cursor grid. x, y, mode and columns are not used.
 void mnStatusScreenInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns)
 {
-    STAT_SCREEN_STATE *menu;
+    STATUS_SCREEN_STATE *menu;
 
     menu = MenuState;
     mnCreatePartyFigures(mnCursorCreate(menu), 2, 2, 8, 0);
@@ -701,10 +701,10 @@ void mnStatusScreenInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns)
 // page is not used.
 void mnStatusScreenShowMemberStatus(Sint32 member, Sint32 page)
 {
-    Sint32             created;
-    WINDOW            *window;
-    WINDOW_SPR        *cursor;
-    STAT_SCREEN_STATE *menu;
+    Sint32               created;
+    WINDOW              *window;
+    WINDOW_SPR          *cursor;
+    STATUS_SCREEN_STATE *menu;
 
     menu    = MenuState;
     created = 0;
@@ -736,19 +736,19 @@ void mnStatusScreenShowMemberStatus(Sint32 member, Sint32 page)
 // -1 for B.
 Sint32 mnStatusScreenRunStatusPage(void)
 {
-    STAT_SCREEN_STATE *menu;
-    Sint32             side;
-    Sint32             result;
-    Sint32             selected;
-    Sint8              count;
-    Bool               hasAilments;
-    Bool               done;
-    Bool               hasDjinn;
-    Bool               redraw;
-    Sint32             member;
-    Sint32             djinnTotal;
-    Sint32             i;
-    Uint8              entries[8];
+    STATUS_SCREEN_STATE *menu;
+    Sint32               side;
+    Sint32               result;
+    Sint32               selected;
+    Sint8                count;
+    Bool                 hasAilments;
+    Bool                 done;
+    Bool                 hasDjinn;
+    Bool                 redraw;
+    Sint32               member;
+    Sint32               djinnTotal;
+    Sint32               i;
+    Uint8                entries[8];
 
     menu       = MenuState;
     side       = 0;
@@ -903,13 +903,13 @@ Sint32 mnStatusScreenRunStatusPage(void)
 // first four stat rows or of the rows below.
 void mnStatusScreenDrawSelectionCursor(Sint32 side, Sint32 selected, Uint8 *entries, Sint32 invert)
 {
-    STAT_SCREEN_STATE *menu = MenuState;
-    Sint32             count;
-    Sint32             index;
-    Sint32             x;
-    Sint32             y;
-    Sint32             palette;
-    Uint8              width;
+    STATUS_SCREEN_STATE *menu = MenuState;
+    Sint32               count;
+    Sint32               index;
+    Sint32               x;
+    Sint32               y;
+    Sint32               palette;
+    Uint8                width;
 
     if (side == 0)
     {
@@ -988,8 +988,8 @@ typedef Uint32 EXPERIENCE_DIFFERENCE;
 // the next level needs, or, at level 99, gives the plain experience text.
 void mnStatusScreenShowMemberProgressMessage(WINDOW *dest, Sint32 row, Sint32 hasDjinn)
 {
-    STAT_SCREEN_STATE *menu = MenuState;
-    void              *buf;
+    STATUS_SCREEN_STATE *menu = MenuState;
+    void                *buf;
 
     // Entry 4 is the Djinn row's help: without Djinn the rows below it come one entry earlier.
     if (hasDjinn == 0 && row > 3)
@@ -1024,13 +1024,13 @@ void mnStatusScreenShowMemberProgressMessage(WINDOW *dest, Sint32 row, Sint32 ha
 // STATUS_PAGE_FULL, the elemental levels, Power and Resist.
 void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
 {
-    STAT_SCREEN_STATE *menu = MenuState;
-    UNIT              *unit;
-    Sint32             djinnRow;
-    Sint32             hasDjinn;
-    Sint32             keepDrawn;
-    Sint32             i;
-    Uint8              ailments[8];
+    STATUS_SCREEN_STATE *menu = MenuState;
+    UNIT                *unit;
+    Sint32               djinnRow;
+    Sint32               hasDjinn;
+    Sint32               keepDrawn;
+    Sint32               i;
+    Uint8                ailments[8];
 
     if (gmPartySumDjinnCountsStub(DJINN_ALL_ELEMENTS) != 0)
         hasDjinn = 1;
@@ -1584,9 +1584,9 @@ Sint32 mnStatusScreenDrawPsynergyPage(WINDOW *window, Sint32 unused, const PAGED
 // The Status menu's Psynergy page: the party member's Psynergy, STATUS_LIST_PAGE_ROWS to a page,
 // each with its PP cost and range icon; the cursor's Psynergy is described in the info window with
 // where it can be used. The page lists and draws the Psynergy with the Psynergy menu's own routines
-// and keeps each party member's row in selectedIndexByMember, which lies past STAT_SCREEN_STATE's
+// and keeps each party member's row in selectedIndexByMember, which lies past STATUS_SCREEN_STATE's
 // end, so it and its helpers read the state as PSYNERGY_MENU_STATE. There tabIndex,
-// sideMemberCount, memberTable, memberCount and memberIds are STAT_SCREEN_STATE's memberIndex,
+// sideMemberCount, memberTable, memberCount and memberIds are STATUS_SCREEN_STATE's memberIndex,
 // memberCount, memberIds, partyCount and selectedIds, and infoWindow and msgWindow its helpWindow
 // and selectorWindow.
 Sint32 mnStatusScreenRunPsynergyPage(void)
@@ -1608,8 +1608,8 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
     mnBuildPatternTiles();
     mnWindowSpriteRedrawSavedRectStub(menu->msgWindow);
     mnWindowUpdateOrCreate(&menu->infoWindow, 0, 0, 30, 5, WINDOW_FLAG_INSTANT);
-    // The four Djinn figures (slotY, STAT_SCREEN_STATE's rowY) go above the screen while this page
-    // is up, until the party member row or the status page puts them back.
+    // The four Djinn figures (slotY, STATUS_SCREEN_STATE's rowY) go above the screen while this
+    // page is up, until the party member row or the status page puts them back.
     for (iconIndex = 0; iconIndex < ELEMENT_COUNT; iconIndex++)
         menu->slotY[iconIndex] = STATUS_FIGURE_ABOVE_SCREEN_Y;
     {

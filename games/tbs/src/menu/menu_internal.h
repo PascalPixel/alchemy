@@ -295,7 +295,7 @@ STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, memberScale) == 340);
 
 // The state of the party member chooser and the Status menu, in the HEAP_SLOT_MENU heap slot, which
 // each takes as it opens and frees before it returns.
-typedef struct STAT_SCREEN_STATE
+typedef struct STATUS_SCREEN_STATE
 {
     // No view of the menu state names it (see menu/README.md).
     Uint8       unused[8];
@@ -354,24 +354,24 @@ typedef struct STAT_SCREEN_STATE
     Sint16      rowX[4];
     // Screen pixels.
     Sint16      rowY[4];
-} STAT_SCREEN_STATE;
+} STATUS_SCREEN_STATE;
 
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberWindow) == 16);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberCursors) == 20);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, statusWindow) == 36);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, entryIcons) == 72);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectorWindow) == 268);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectedColumn) == 272);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberSprites) == 276);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberY) == 324);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectedSlots) == 372);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, statusCursor) == 380);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberIds) == 520);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectedIds) == 538);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, page) == 544);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, rowSprites) == 548);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, rowX) == 564);
-STATIC_ASSERT(sizeof(STAT_SCREEN_STATE) == 580);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberWindow) == 16);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberCursors) == 20);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, statusWindow) == 36);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, entryIcons) == 72);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectorWindow) == 268);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectedColumn) == 272);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberSprites) == 276);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberY) == 324);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectedSlots) == 372);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, statusCursor) == 380);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberIds) == 520);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectedIds) == 538);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, page) == 544);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, rowSprites) == 548);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, rowX) == 564);
+STATIC_ASSERT(sizeof(STATUS_SCREEN_STATE) == 580);
 
 // The statuses the Status screens show, as mnStatusScreenListStatuses fills them: one byte each,
 // nonzero while the party member has it.
@@ -421,7 +421,7 @@ typedef enum ITEM_USE_RESULT
     ITEM_USE_RESULT_DEFENSE_UP         = 21  // "Your Defense increased!"
 } ITEM_USE_RESULT;
 
-// STAT_SCREEN_STATE.page: which screen the party member row belongs to.
+// STATUS_SCREEN_STATE.page: which screen the party member row belongs to.
 typedef enum STAT_SCREEN_PAGE
 {
     STATUS_SCREEN_PAGE_STATUS  = 0, // the Status menu (mnStatusScreenRun)

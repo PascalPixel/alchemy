@@ -349,9 +349,9 @@ STATIC_ASSERT(offsetof(ITEM_MENU_STATE, menuIcons) == 3020);
 STATIC_ASSERT(offsetof(ITEM_MENU_STATE, menuIconsShown) == 3090);
 
 // The state of the party member chooser and the Status menu (HEAP_SLOT_MENU), which each takes as
-// it opens and frees before it returns. The Broken Seal's STAT_SCREEN_STATE, laid out as
+// it opens and frees before it returns. The Broken Seal's STATUS_SCREEN_STATE, laid out as
 // ITEM_MENU_STATE is here.
-typedef struct STAT_SCREEN_STATE
+typedef struct STATUS_SCREEN_STATE
 {
     // No view of the menu state names it.
     Uint8       unused[8];
@@ -415,23 +415,23 @@ typedef struct STAT_SCREEN_STATE
     // Screen pixels.
     Sint16      rowX[4];
     Sint16      rowY[4];
-} STAT_SCREEN_STATE;
+} STATUS_SCREEN_STATE;
 
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberWindow) == 16);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, actionWindow) == 36);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, entryIcons) == 76);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectorWindow) == 240);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectedColumn) == 244);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberY) == 296);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectedSlots) == 360);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, statusCursor) == 368);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, pageArrows) == 376);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, memberIds) == 516);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, selectedIds) == 534);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, page) == 540);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, rowSprites) == 544);
-STATIC_ASSERT(offsetof(STAT_SCREEN_STATE, rowX) == 560);
-STATIC_ASSERT(sizeof(STAT_SCREEN_STATE) == 576);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberWindow) == 16);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, actionWindow) == 36);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, entryIcons) == 76);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectorWindow) == 240);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectedColumn) == 244);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberY) == 296);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectedSlots) == 360);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, statusCursor) == 368);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, pageArrows) == 376);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberIds) == 516);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectedIds) == 534);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, page) == 540);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, rowSprites) == 544);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, rowX) == 560);
+STATIC_ASSERT(sizeof(STATUS_SCREEN_STATE) == 576);
 
 // The Psynergy menu's state (HEAP_SLOT_MENU): its windows, icons and cursors, the party members'
 // tabs and the Psynergy listed for the chosen party member. The Broken Seal's PSYNERGY_MENU_STATE,
@@ -587,7 +587,7 @@ typedef enum ITEM_USE_RESULT
     ITEM_USE_RESULT_DEFENSE_UP         = 21  // "Your Defense increased!"
 } ITEM_USE_RESULT;
 
-// STAT_SCREEN_STATE.page: which screen the party member row belongs to.
+// STATUS_SCREEN_STATE.page: which screen the party member row belongs to.
 typedef enum STAT_SCREEN_PAGE
 {
     STATUS_SCREEN_PAGE_STATUS  = 0, // the Status menu (mnStatusScreenRun)

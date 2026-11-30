@@ -511,11 +511,11 @@ WINDOW *mnCursorCreate(void *state)
 void mnCreatePartyFigures(
     void *parent, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused)
 {
-    Uint16             memberIds[14];
-    STAT_SCREEN_STATE *menu        = MenuState;
-    WINDOW            *window      = parent;
-    Sint32             memberCount = (Uint16)gmPartyListMembersStub(memberIds);
-    Sint32             i;
+    Uint16               memberIds[14];
+    STATUS_SCREEN_STATE *menu        = MenuState;
+    WINDOW              *window      = parent;
+    Sint32               memberCount = (Uint16)gmPartyListMembersStub(memberIds);
+    Sint32               i;
 
     menu->memberCount[0] = memberCount;
     // Create and position the figures before scheduling their updates.
@@ -552,11 +552,11 @@ void mnCreatePartyFigures(
 // Releases the party figures mnCreatePartyFigures created and stops their placement event.
 void mnReleasePartyFigures(void)
 {
-    Uint16             memberIds[14];
-    STAT_SCREEN_STATE *menu = MenuState;
-    Sint32             count;
-    SPR              **figures;
-    Sint32             i;
+    Uint16               memberIds[14];
+    STATUS_SCREEN_STATE *menu = MenuState;
+    Sint32               count;
+    SPR                **figures;
+    Sint32               i;
 
     count = (Uint16)gmPartyListMembersStub(memberIds);
     if (count != 0)
@@ -585,11 +585,11 @@ void mnReleasePartyFigures(void)
 // position and scale, through the field's projected placement.
 void mnPlacePartyFigures(void)
 {
-    STAT_SCREEN_STATE *menu = MenuState;
-    SPR_SCALE          scale;
-    SPR_PLACEMENT      pos;
-    Sint32             i;
-    Sint32             count;
+    STATUS_SCREEN_STATE *menu = MenuState;
+    SPR_SCALE            scale;
+    SPR_PLACEMENT        pos;
+    Sint32               i;
+    Sint32               count;
 
     count = (Uint16)gmPartyCountMembersStub();
     for (i = 0; i < count; i++)

@@ -167,18 +167,18 @@ void scStaffCreditDrawGlowRings(Uint8 *grid, Sint32 count, Sint32 scale)
             Sint32 lastColumn = GLOW_GRID_SIZE - 1;
             Sint32 column     = cornerColumn - x;
             Sint32 row        = cornerRow - y;
-            Uint8 *metatile;
-            metatile    = &grid[(row << 6) + column];
-            metatile[0] = level;
+            Uint8 *pixel;
+            pixel    = &grid[(row << 6) + column];
+            pixel[0] = level;
             if (column < lastColumn)
-                metatile[1] = level;
+                pixel[1] = level;
             // The same point mirrored across the diagonal.
-            column      = row;
-            row         = cornerRow - x;
-            metatile    = &grid[(row << 6) + column];
-            metatile[0] = level;
+            column   = row;
+            row      = cornerRow - x;
+            pixel    = &grid[(row << 6) + column];
+            pixel[0] = level;
             if (column < lastColumn)
-                metatile[1] = level;
+                pixel[1] = level;
             error = error - y * 2 - 1;
             if (error < 0)
             {
@@ -231,7 +231,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
     Sint32          x;
     Sint32          y;
     Sint32          i;
-    Sint32          frame;
+    Sint32          tick;
 
     fdActorSetPos(ACTOR_BEACON, 0, 0);
     StaffCreditBlendSteady = 0;
@@ -262,16 +262,16 @@ void scStaffCreditShowBeacon(Sint32 stage)
                      CAMERA_KEEP,
                      toFIXED(StaffCreditFlightEnds[stage][1]),
                      1);
-    for (frame = 0; frame != StaffCreditFlightTicks[stage]; frame++)
+    for (tick = 0; tick != StaffCreditFlightTicks[stage]; tick++)
     {
         {
             Sint32 length = StaffCreditFlightTicks[stage];
 
-            map->yaw      = (length - frame) * FLIGHT_TURN_STEP;
-            if (frame == length - 59)
+            map->yaw      = (length - tick) * FLIGHT_TURN_STEP;
+            if (tick == length - 59)
                 scFieldWorldMapStartZoom(StaffCreditEndZooms[stage], 60);
         }
-        if (frame >= StaffCreditFlightTicks[stage] - 64)
+        if (tick >= StaffCreditFlightTicks[stage] - 64)
         {
             Uint16 *turn  = &map->pitch;
             Uint8  *step  = StaffCreditFlightTurns + 1;
@@ -283,13 +283,13 @@ void scStaffCreditShowBeacon(Sint32 stage)
     fdWorldMapFreeze();
     if (stage == BEACON_BEAMS_MEET)
     {
-        Uint8 *ticks = buf + BEACON_MAPS;
+        Uint8 *maps = buf + BEACON_MAPS;
 
         syDecompressTaggedLZ(StaffCreditBeamsTiles, buf);
-        syDecompressTaggedLZ(StaffCreditBeamsMaps, ticks);
+        syDecompressTaggedLZ(StaffCreditBeamsMaps, maps);
         IO_WRITE_QUEUE_PUSH(VRAM, (Uint32)buf, DMA_COPY_WORDS(BEAM_TILES * TILE_SIZE_4BPP / 4));
-        IO_WRITE_QUEUE_PUSH(PICTURE_MAP, (Uint32)ticks, DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
-        grid = ticks;
+        IO_WRITE_QUEUE_PUSH(PICTURE_MAP, (Uint32)maps, DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
+        grid = maps;
         sySynch(1);
     }
     else
@@ -332,14 +332,14 @@ void scStaffCreditShowBeacon(Sint32 stage)
     fdScriptEndLastingPsynergy(0);
     sySetEvent(scStaffCreditBlendBeacon, EVENT_PASS_TICK);
     fdScriptPlaySound(SE_GLITTER);
-    for (frame = 0; frame != 172; frame++)
+    for (tick = 0; tick != 172; tick++)
     {
-        if (frame == 0)
+        if (tick == 0)
         {
             if (stage == BEACON_BEAMS_MEET)
             {
                 BgScrollWork[0].x = 8;
-                BgScrollWork[0].y = frame;
+                BgScrollWork[0].y = tick;
                 IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
                                     (Uint32)StaffCreditBeamsPalette,
                                     DMA_COPY_HALFWORDS(PALETTE_COLORS));
@@ -377,18 +377,18 @@ void scStaffCreditShowBeacon(Sint32 stage)
             fdActorSetAnimation(ACTOR_BEACON, 0);
             fdActorGetById(ACTOR_BEACON)->scaleX = 0;
             fdActorGetById(ACTOR_BEACON)->scaleY = 0;
-            if (frame > 22)
+            if (tick > 22)
             {
-                Sint32 scale = (frame - 21) * (toFIXED(1) / 64);
+                Sint32 scale = (tick - 21) * (toFIXED(1) / 64);
 
                 if (scale > toFIXED(1))
                     scale = toFIXED(1);
                 fdActorGetById(ACTOR_BEACON)->scaleX = scale;
                 fdActorGetById(ACTOR_BEACON)->scaleY = scale;
             }
-            if (frame <= 31)
+            if (tick <= 31)
             {
-                Sint32 step = frame / 4;
+                Sint32 step = tick / 4;
 
                 if (step <= 6)
                     IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
@@ -396,56 +396,56 @@ void scStaffCreditShowBeacon(Sint32 stage)
                                         DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
                 StaffCreditBlendLevel = BLEND_ALPHA(0, 10);
             }
-            if (frame == 32)
+            if (tick == 32)
             {
                 StaffCreditBlendSteady = 1;
                 StaffCreditBlendLevel  = BLEND_ALPHA(0, 10);
             }
-            if (frame == 36)
+            if (tick == 36)
                 StaffCreditBlendLevel = BLEND_ALPHA(0, 11);
-            if (frame == 40)
+            if (tick == 40)
                 StaffCreditBlendLevel = BLEND_ALPHA(0, 12);
-            if (frame == 44)
+            if (tick == 44)
                 StaffCreditBlendLevel = BLEND_ALPHA(0, 13);
-            if (frame == 48)
+            if (tick == 48)
                 StaffCreditBlendLevel = BLEND_ALPHA(0, 14);
-            if (frame == 52)
+            if (tick == 52)
                 StaffCreditBlendLevel = BLEND_ALPHA(0, 15);
-            if (frame == 56)
+            if (tick == 56)
                 StaffCreditBlendLevel = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
-            if (frame == 70)
+            if (tick == 70)
                 IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
                                     (Uint32)(buf + BEACON_MAPS + 7 * PICTURE_MAP_BYTES),
                                     DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
-            if (frame == 72)
+            if (tick == 72)
                 IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
                                     (Uint32)(buf + BEACON_MAPS + 8 * PICTURE_MAP_BYTES),
                                     DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
-            if (frame == 74)
+            if (tick == 74)
                 IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
                                     (Uint32)(buf + BEACON_MAPS + 9 * PICTURE_MAP_BYTES),
                                     DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
-            if (frame == 76)
+            if (tick == 76)
                 IO_WRITE_QUEUE_PUSH(PICTURE_MAP,
                                     (Uint32)(buf + BEACON_MAPS + 10 * PICTURE_MAP_BYTES),
                                     DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
-            if (frame > 153)
+            if (tick > 153)
             {
                 StaffCreditBlendLevel = 0;
                 scStaffCreditStepPaletteColors((Uint16 *)&BG_PLTT_COLOR(0, 0), 256, -2, -2, -2);
                 scStaffCreditStepPaletteColors((Uint16 *)&OBJ_PLTT_COLOR(0, 0), 256, -2, -2, -2);
             }
-            else if (frame > 79 && (frame & 1))
+            else if (tick > 79 && (tick & 1))
             {
                 scStaffCreditStepPaletteColors((Uint16 *)&BG_PLTT_COLOR(0, 0), 256, 1, 1, 1);
                 scStaffCreditStepPaletteColors((Uint16 *)&OBJ_PLTT_COLOR(0, 0), 256, 1, 1, 1);
             }
         }
-        else if (frame >= 0)
+        else if (tick >= 0)
         {
             grid = buf + BEACON_MAPS;
 
-            if (frame + 8 <= 63)
+            if (tick + 8 <= 63)
             {
                 Sint32 offset = 0;
                 Sint32 by, bx, row;
@@ -454,7 +454,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
                 Uint8 *out;
                 Uint8 *fill;
 
-                scStaffCreditDrawGlowRings(grid, frame + 8, toFIXED(1));
+                scStaffCreditDrawGlowRings(grid, tick + 8, toFIXED(1));
                 // The 64-pixel grid into tiles, one row of tiles at a time (by): eight blank tiles,
                 // then the row's eight tiles of the glow (bx), each eight lines of four bytes, two
                 // pixels to a byte.
@@ -512,19 +512,18 @@ void scStaffCreditShowBeacon(Sint32 stage)
         if (stage != BEACON_BEAMS_MEET)
         {
             Uint16 *alpha       = &StaffCreditBlendLevel;
-            Uint32  scrollTicks = frame - 32;
+            Uint32  scrollTicks = tick - 32;
 
             // DEAD: the fade-in's level, at once overwritten with full strength; the ROM keeps the
             // table read and its store.
-            *alpha =
-                frame <= 6 ? StaffCreditGlowFadeIn[frame % 6] : BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
+            *alpha = tick <= 6 ? StaffCreditGlowFadeIn[tick % 6] : BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
             StaffCreditBlendLevel = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
-            if (frame == 138)
+            if (tick == 138)
                 StaffCreditBlendSteady = 1;
-            if (frame > 64 && (frame & 1))
+            if (tick > 64 && (tick & 1))
                 scStaffCreditStepPaletteColors(
                     (Uint16 *)&BG_PLTT_COLOR(PICTURE_PALETTE, 0), 16, 1, 1, 1);
-            if (frame > 140)
+            if (tick > 140)
                 scStaffCreditStepPaletteColors(
                     (Uint16 *)&BG_PLTT_COLOR(PICTURE_PALETTE, 0), 16, -2, -2, -2);
             if (scrollTicks <= 95)
@@ -542,15 +541,15 @@ void scStaffCreditShowBeacon(Sint32 stage)
                          toFIXED(StaffCreditFlightReturns[stage][1]),
                          1);
         scFieldWorldMapStartZoom(toFIXED(7) / 10, 60);
-        for (frame = 0; frame != 124;)
+        for (tick = 0; tick != 124;)
         {
             map->yaw -= FLIGHT_TURN_STEP;
-            if (frame == 60)
+            if (tick == 60)
             {
                 FieldStateWork->transitionFrame = 64;
                 fdScriptFinishScreenTransition();
             }
-            frame++;
+            tick++;
             sySynch(1);
         }
         fdScriptWaitTransitionTicks();
@@ -769,18 +768,18 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 mode)
                         (Uint32)(WorldMapPalettes + mode * PALETTE_COLORS * 2),
                         DMA_COPY_HALFWORDS(PALETTE_COLORS));
     {
-        IO_WRITE_QUEUE *q = &IoWriteQueueWork;
+        IO_WRITE_QUEUE *queue = &IoWriteQueueWork;
         Uint32          saved;
         Sint32          count;
 
         IRQ_LOCK(saved);
-        count = q->count;
-        if (count < (Sint32)ARRAY_COUNT(q->entries))
+        count = queue->count;
+        if (count < (Sint32)ARRAY_COUNT(queue->entries))
         {
-            Uint32 *entry = q->entries[count];
+            Uint32 *entry = queue->entries[count];
 
             *entry++      = (Uint32)buf;
-            q->count      = count + 1;
+            queue->count  = count + 1;
             *entry++      = PICTURE_TILES;
             *entry        = DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4);
         }
@@ -885,10 +884,10 @@ UNUSED void scStaffCreditFlashWithSparks(ACTOR *actor)
 // Cycles an actor's colour mode, sending out a growing pair of sparks every sixteenth tick.
 void scActorAnimateAndEmit(ACTOR *actor)
 {
-    Uint32 frame = TickCount;
+    Uint32 tick = TickCount;
 
-    if (frame & 1)
-        fdActorSetSpriteColorMode(actor, (frame >> 1) % 6);
+    if (tick & 1)
+        fdActorSetSpriteColorMode(actor, (tick >> 1) % 6);
     if ((TickCount & 15) == 0)
         scStaffCreditSpawnGrowingPair(actor);
 }
@@ -935,19 +934,19 @@ void scStaffCreditSpawnGrowingPair(ACTOR *parent)
         }
     }
     {
-        ACTOR     *p  = pair[0];
-        FIELD_SPR *sp = p->sprite;
+        ACTOR     *shrinking       = pair[0];
+        FIELD_SPR *shrinkingSprite = shrinking->sprite;
 
-        p->update     = (void *)scActorGrowDown;
-        sp->priority  = 1;
+        shrinking->update          = (void *)scActorGrowDown;
+        shrinkingSprite->priority  = 1;
     }
     {
-        ACTOR     *p     = pair[1];
-        FIELD_SPR *sp    = p->sprite;
+        ACTOR     *growing       = pair[1];
+        FIELD_SPR *growingSprite = growing->sprite;
 
-        sp->priority     = 1;
-        p->update        = (void *)scActorGrowUp;
-        p->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+        growingSprite->priority  = 1;
+        growing->update          = (void *)scActorGrowUp;
+        growing->priorityFlags   = ACTOR_PRIORITY_UNDERFOOT;
     }
 }
 
@@ -1107,12 +1106,14 @@ LATE_DATA Sint32 StaffCreditEndZooms[] = {
     toFIXED(13) / 10, toFIXED(3) / 5,
 };
 
-// Each flight's length, in ticks.
+// Each flight's length, in ticks. The beams' flight, the fifth, reads past the end into
+// StaffCreditFlightTurns' first entry: 107 ticks.
 LATE_DATA Uint8 StaffCreditFlightTicks[] = {
     130, 170, 120, 126,
 };
 
-// How far the camera's pitch turns on each of a flight's last 64 ticks, read from the second entry on by stage.
+// How far the camera's pitch turns on each of a flight's last 64 ticks, read from the second entry
+// on by stage; the first is the beams' flight length.
 LATE_DATA Uint8 StaffCreditFlightTurns[] = {
     107, 108, 64, 108, 108, 108,
 };

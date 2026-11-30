@@ -3839,6 +3839,9 @@ enum
 {
     SEA_OF_TIME_SWIRLS_TO_WORLD_MAP            = 1,
     SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_POSEIDON = 2,
+    // Unused: no cue or script of the great sea requests it. Back to the sea's own start, where the
+    // ship sails in from the world map.
+    SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_SWIRLS   = 3,
     SEA_OF_TIME_SWIRLS_TO_LEMURIAN_SHIP_TILLER = 4,
 };
 

@@ -171,20 +171,33 @@ enum
 #define CHESTS_FIRST_ROCK_METATILE      40
 #define SPIKY_ROCKS_FIRST_ROCK_METATILE 50
 
-// The two background palettes of water whose colours cycle.
-#define WATER_PALETTE_A                 3
-#define WATER_PALETTE_B                 10
+// A spiky rock's pictures, 3 by 4 metatiles each, side by side from x 0 of row 100 of the map: from
+// standing to broken in the water, as Grind breaks it, and back as it rises.
+enum
+{
+    SPIKY_ROCK_RISEN  = 0,
+    SPIKY_ROCK_HIGH   = 3,
+    SPIKY_ROCK_LOW    = 6,
+    SPIKY_ROCK_BROKEN = 9
+};
 
-struct TREASURE_ISLE_METATILE;
+// Draws one of a listed spiky rock's pictures over its metatile.
+// XXX: why the picture goes to x + 63 and z - 2 of the rock's metatile; where the map keeps its
+// upper layer in MapGridMetatileBuffer would settle it.
+#define DRAW_SPIKY_ROCK(metatiles, index, picture)                                                 \
+    fdMapGridCopyMetatilesLayered(                                                                 \
+        picture, 100, 3, 4, (metatiles)[index].x + 63, (metatiles)[index].z - 2)
+
+// The two background palettes of water whose colours cycle.
+#define WATER_PALETTE_A 3
+#define WATER_PALETTE_B 10
 
 extern ACTOR_PLACE            TreasureIsleEntrancePlacements[];
-
 extern ACTOR_PLACE            TreasureIsleChestsPlacements[];
-
 extern ACTOR_PLACE            TreasureIsleSpikyRocksPlacements[];
 extern ACTOR_PLACE            TreasureIsleGalePlacements[];
 extern ACTOR_PLACE            TreasureIsleGuardianPlacements[];
-extern Uint32                 TreasureIsleRockDust[];
+extern Uint32                 TreasureIsleRockSpray[];
 
 extern TREASURE_ISLE_METATILE TreasureIsleChestsSpikyRocks[];
 extern TREASURE_ISLE_METATILE TreasureIsleSpikyRocksRoomRocks[];
@@ -201,7 +214,7 @@ extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
 extern Uint32 FieldEffectLongScript[];
 extern Uint32 TreasureIslePostStill[];
-extern Uint32 TreasureIsleLiftRockScale[];
+extern Uint32 TreasureIsleBoulderScale[];
 
 // One palette's sixteen colours.
 typedef struct PALETTE
@@ -250,20 +263,20 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Draws a spiky rock risen at its metatile, blocks the metatile and sets its flag.
 void scTreasureIsleSetSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 index)
 {
-    fdMapGridCopyMetatilesLayered(0, 100, 3, 4, metatiles[index].x + 63, metatiles[index].z - 2);
+    DRAW_SPIKY_ROCK(metatiles, index, SPIKY_ROCK_RISEN);
     fdMapGridCopyMetatileAttributes(1, 0, 1, 1, metatiles[index].x, metatiles[index].z);
     fdScriptSetFlag(metatiles[index].flags);
 }
 
-// A spiky rock rises out of the ground at a listed metatile: the camera goes to it, the ground
-// shakes and dust bursts, and scTreasureIsleSetSpikyRock leaves it standing.
+// A spiky rock rises out of the water at a listed metatile: the camera goes to it, the ground
+// shakes, the water sprays up around it, and scTreasureIsleSetSpikyRock leaves it standing.
 void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 index)
 {
     EFFECT_OPTIONS options;
 
     fdCameraSetSpeed(6);
     fdCameraMoveToFX(FIELD_METATILE_CENTER(metatiles[index].x),
-                     -1,
+                     CAMERA_KEEP,
                      FIELD_METATILE_CENTER(metatiles[index].z),
                      1);
     fdCameraWaitForArrival();
@@ -274,7 +287,7 @@ void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 inde
     options.startScaleY = toFIXED(3) / 2;
     options.priority    = 1;
     options.type        = SPRITE_WATER_SPRAY;
-    options.script      = TreasureIsleRockDust;
+    options.script      = TreasureIsleRockSpray;
     scFieldEffectSpawn(FIELD_METATILE_CENTER(metatiles[index].x),
                        0,
                        FIELD_METATILE_ORIGIN(metatiles[index].z) + toFIXED(20),
@@ -304,9 +317,9 @@ void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 inde
                            | EFFECT_USE_PRIORITY,
                        &options);
     scFieldScriptWait(10);
-    fdMapGridCopyMetatilesLayered(6, 100, 3, 4, metatiles[index].x + 63, metatiles[index].z - 2);
+    DRAW_SPIKY_ROCK(metatiles, index, SPIKY_ROCK_LOW);
     scFieldScriptWait(10);
-    fdMapGridCopyMetatilesLayered(3, 100, 3, 4, metatiles[index].x + 63, metatiles[index].z - 2);
+    DRAW_SPIKY_ROCK(metatiles, index, SPIKY_ROCK_HIGH);
     scFieldScriptWait(10);
     scTreasureIsleSetSpikyRock(metatiles, index);
 }
@@ -491,23 +504,25 @@ void scTreasureIsleGrindSpikyRock(Sint32 unused, Sint32 frame, Sint32 id)
     }
     if (frame == 15)
     {
-        fdMapGridCopyMetatilesLayered(3, 100, 3, 4, metatiles[id].x + 63, metatiles[id].z - 2);
+        DRAW_SPIKY_ROCK(metatiles, id, SPIKY_ROCK_HIGH);
     }
     else if (frame == 30)
     {
-        fdMapGridCopyMetatilesLayered(6, 100, 3, 4, metatiles[id].x + 63, metatiles[id].z - 2);
+        DRAW_SPIKY_ROCK(metatiles, id, SPIKY_ROCK_LOW);
     }
     else if (frame == 45)
     {
-        fdMapGridCopyMetatilesLayered(9, 100, 3, 4, metatiles[id].x + 63, metatiles[id].z - 2);
+        DRAW_SPIKY_ROCK(metatiles, id, SPIKY_ROCK_BROKEN);
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, metatiles[id].x, metatiles[id].z);
         fdScriptClearFlag(metatiles[id].flags);
     }
 }
 
-// Lift raises boulder n of Gale's room out of the way for good: its sprite is drawn at priority 1
-// from now on, no longer taken from the map, and its flag is set.
-#define DEFINE_LIFT_ROCK(name, n)                                                                  \
+// Lift on one of Gale's room's boulders raises it into the air out of the way for good: its sprite
+// is drawn at priority 1 from then on, no longer by its place on the map, and its flag is set. The
+// first six stand in two rows of three in the room's west, and while one stands Felix can jump
+// across it from the metatiles either side.
+#define DEFINE_LIFT_BOULDER(name, n)                                                               \
     void name(void)                                                                                \
     {                                                                                              \
         ACTOR *boulder                            = fdActorGet(ACTOR_FIRST_BOULDER + (n));         \
@@ -516,43 +531,26 @@ void scTreasureIsleGrindSpikyRock(Sint32 unused, Sint32 frame, Sint32 id)
         fdScriptSetFlag(FLAG_TREASURE_ISLE_BOULDER_LIFTED(n));                                     \
     }
 
-// Lift on the east boulder of the south row in the west of Gale's room, metatile (20, 20), raises
-// it into the air out of the way for good. While it stands, Felix can jump across it from the
-// metatiles either side.
-DEFINE_LIFT_ROCK(TreasureIsleLiftFirstRock, 0)
+// The south row's east, middle and west boulders, metatiles (20, 20), (13, 19) and (6, 20).
+DEFINE_LIFT_BOULDER(TreasureIsleLiftFirstBoulder, 0)
+DEFINE_LIFT_BOULDER(TreasureIsleLiftSecondBoulder, 1)
+DEFINE_LIFT_BOULDER(TreasureIsleLiftThirdBoulder, 2)
 
-// Lift on the middle boulder of the south row in the west of Gale's room, metatile (13, 19), raises
-// it into the air out of the way for good. While it stands, Felix can jump across it.
-DEFINE_LIFT_ROCK(TreasureIsleLiftSecondRock, 1)
+// The north row's east, middle and west boulders, metatiles (19, 13), (13, 12) and (7, 13).
+DEFINE_LIFT_BOULDER(TreasureIsleLiftFourthBoulder, 3)
+DEFINE_LIFT_BOULDER(TreasureIsleLiftFifthBoulder, 4)
+DEFINE_LIFT_BOULDER(TreasureIsleLiftSixthBoulder, 5)
 
-// Lift on the west boulder of the south row in the west of Gale's room, metatile (6, 20), raises it
-// into the air out of the way for good. While it stands, Felix can jump across it.
-DEFINE_LIFT_ROCK(TreasureIsleLiftThirdRock, 2)
+// The boulder blocking the narrow passage north in the room's south-east, metatile (46, 45), which
+// rises above the passage.
+DEFINE_LIFT_BOULDER(TreasureIsleLiftSeventhBoulder, 6)
 
-// Lift on the east boulder of the north row in the west of Gale's room, metatile (19, 13), raises
-// it into the air out of the way for good. While it stands, Felix can jump across it.
-DEFINE_LIFT_ROCK(TreasureIsleLiftFourthRock, 3)
+// The boulder in the room's south, metatile (26, 42).
+DEFINE_LIFT_BOULDER(TreasureIsleLiftEighthBoulder, 7)
 
-// Lift on the middle boulder of the north row in the west of Gale's room, metatile (13, 12), raises
-// it into the air out of the way for good. While it stands, Felix can jump across it.
-DEFINE_LIFT_ROCK(TreasureIsleLiftFifthRock, 4)
-
-// Lift on the west boulder of the north row in the west of Gale's room, metatile (7, 13), raises it
-// into the air out of the way for good. While it stands, Felix can jump across it.
-DEFINE_LIFT_ROCK(TreasureIsleLiftSixthRock, 5)
-
-// Lift on the boulder blocking the narrow passage north in the south-east of Gale's room, metatile
-// (46, 45), raises it into the air above the passage for good.
-DEFINE_LIFT_ROCK(TreasureIsleLiftSeventhRock, 6)
-
-// Lift on the boulder in the south of Gale's room, metatile (26, 42), raises it into the air out of
-// the way for good.
-DEFINE_LIFT_ROCK(TreasureIsleLiftEighthRock, 7)
-
-// Walking up the steps to the Star Magician in the last chamber, metatiles (48,
-// 10) to (50, 10), until it is beaten: it stirs, the screen glows warm, and it
-// says "I am the guardian of water. If you would claim my power, you must prove your worth." Then
-// it moves at Felix and the battle with it and its balls starts, with no escape.
+// Walking up the steps to the Star Magician in the last chamber, metatiles (48, 10) to (50, 10),
+// until it is beaten: it stirs, the screen glows warm and it speaks, then it moves at Felix and the
+// battle with it and its balls starts, with no escape.
 void scTreasureIsleMeetStarMagician(void)
 {
     ACTOR *leader;
@@ -565,6 +563,7 @@ void scTreasureIsleMeetStarMagician(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
     fdPaletteFadeInterpolate(60);
     scFieldScriptWait(60);
+    // "I am the guardian of water. If you would claim my power, you must prove your worth."
     mnFieldMessageShowCentered((Sint32)MsgIAmTheGuardian, 0, 6);
     fdPaletteFadeApplyTarget(toFIXED(1), 0);
     fdPaletteFadeInterpolate(60);
@@ -734,7 +733,7 @@ void scTreasureIsleJumpForward(void)
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
 
-Uint32 TreasureIsleRockDust[] = {
+Uint32 TreasureIsleRockSpray[] = {
     SC_ANIMATION(2),
     SC_LABEL(1),
     SC_WAIT(1),
@@ -752,7 +751,9 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The spiky rocks that rise in the chests' room and the spiky rocks' room: each rock's metatile, a number no code reads (in the chests' room, one of its five sea rocks' actor ids), and the flag set while it stands.
+// The spiky rocks that rise in the chests' room and the spiky rocks' room: each rock's metatile, a
+// number no code reads (in the chests' room, one of its five sea rocks' actor ids), and the flag
+// set while it stands.
 TREASURE_ISLE_METATILE TreasureIsleChestsSpikyRocks[] = {
     {7, 21, 12, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0)},
     {7, 17, 13, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(1)},
@@ -837,7 +838,7 @@ ACTOR_PLACE TreasureIsleSpikyRocksPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 TreasureIsleLiftRockScale[] = {
+Uint32 TreasureIsleBoulderScale[] = {
     SC_SET(SW_SCALE_X, toFIXED(4) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(4) / 5),
     SC_WAIT(1),
@@ -846,14 +847,14 @@ Uint32 TreasureIsleLiftRockScale[] = {
 
 ACTOR_PLACE TreasureIsleGalePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 728, 0, 600, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleLiftRockScale, 328, 0, 328, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleLiftRockScale, 216, 0, 312, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleLiftRockScale, 104, 0, 328, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleLiftRockScale, 312, 0, 216, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleLiftRockScale, 216, 0, 200, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleLiftRockScale, 120, 0, 216, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleLiftRockScale, 744, 0, 728, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleLiftRockScale, 424, 0, 680, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleBoulderScale, 328, 0, 328, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleBoulderScale, 216, 0, 312, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleBoulderScale, 104, 0, 328, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleBoulderScale, 312, 0, 216, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleBoulderScale, 216, 0, 200, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleBoulderScale, 120, 0, 216, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleBoulderScale, 744, 0, 728, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleBoulderScale, 424, 0, 680, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)TreasureIslePostStill, 360, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)TreasureIslePostStill, 360, 0, 296, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)TreasureIslePostStill, 152, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -1033,34 +1034,34 @@ CUE TreasureIsleGaleCues[] = {
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scTreasureIsleSettleMovedPillar)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_FIRST_BOULDER, FLAG_TREASURE_ISLE_BOULDER_LIFTED(0),
-     SCRIPT_REF(TreasureIsleLiftFirstRock)},
+     SCRIPT_REF(TreasureIsleLiftFirstBoulder)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_FIRST_BOULDER + 1,
      FLAG_TREASURE_ISLE_BOULDER_LIFTED(1),
-     SCRIPT_REF(TreasureIsleLiftSecondRock)},
+     SCRIPT_REF(TreasureIsleLiftSecondBoulder)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_FIRST_BOULDER + 2,
      FLAG_TREASURE_ISLE_BOULDER_LIFTED(2),
-     SCRIPT_REF(TreasureIsleLiftThirdRock)},
+     SCRIPT_REF(TreasureIsleLiftThirdBoulder)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_FIRST_BOULDER + 3,
      FLAG_TREASURE_ISLE_BOULDER_LIFTED(3),
-     SCRIPT_REF(TreasureIsleLiftFourthRock)},
+     SCRIPT_REF(TreasureIsleLiftFourthBoulder)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_FIRST_BOULDER + 4,
      FLAG_TREASURE_ISLE_BOULDER_LIFTED(4),
-     SCRIPT_REF(TreasureIsleLiftFifthRock)},
+     SCRIPT_REF(TreasureIsleLiftFifthBoulder)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_FIRST_BOULDER + 5,
      FLAG_TREASURE_ISLE_BOULDER_LIFTED(5),
-     SCRIPT_REF(TreasureIsleLiftSixthRock)},
+     SCRIPT_REF(TreasureIsleLiftSixthBoulder)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_FIRST_BOULDER + 6,
      FLAG_TREASURE_ISLE_BOULDER_LIFTED(6),
-     SCRIPT_REF(TreasureIsleLiftSeventhRock)},
+     SCRIPT_REF(TreasureIsleLiftSeventhBoulder)},
     {PSYNERGY_ON_ACTOR(ABILITY_LIFT),
      ACTOR_LAST_BOULDER, FLAG_TREASURE_ISLE_BOULDER_LIFTED(7),
-     SCRIPT_REF(TreasureIsleLiftEighthRock)},
+     SCRIPT_REF(TreasureIsleLiftEighthBoulder)},
     {CUE_TABLE_END},
 };
 
@@ -1083,3 +1084,4 @@ Sint32 TreasureIsleColorCycleTick[] = {
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 #undef EFFECT_SPRITE_PRIORITY
+#undef DRAW_SPIKY_ROCK

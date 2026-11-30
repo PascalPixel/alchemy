@@ -248,7 +248,7 @@ void mnCursorSetPosImmediate(MENU_CURSOR *cursor, Sint32 x, Sint32 y)
 }
 
 // Starts the hand cursor's glide to (x, y) pixels inside `window` (the screen when it is NULL),
-// over the ticks shop->cursorFrame holds.
+// over the ticks shop->cursorMoveTicks holds.
 void mnCursorPlace(WINDOW *window, Sint32 x, Sint32 y)
 {
     Sint32      cursorX;
@@ -264,7 +264,7 @@ void mnCursorPlace(WINDOW *window, Sint32 x, Sint32 y)
         cursorX = cursorX + (window->x * 8) + 8;
         cursorY = cursorY + (window->y * 8) + 8;
     }
-    mnCursorSet(&shop->cursor, cursorX, cursorY, (Sint8)shop->cursorFrame);
+    mnCursorSet(&shop->cursor, cursorX, cursorY, (Sint8)shop->cursorMoveTicks);
 }
 
 #undef SHOP_TINT_TICKS

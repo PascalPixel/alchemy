@@ -40,7 +40,7 @@ choose_item:
     selectionIndex              = selected;
     stockWindow                 = mnWindowCreateStub(0, 12, 30, 4, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
-    shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+    shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
     msgWindow                   = mnWindowCreateStub(0, 17, 30, 3, WINDOW_FLAG_INSTANT);
     redraw                      = TRUE;
 
@@ -54,7 +54,7 @@ choose_item:
             stockDefinition = gmItemGetDirectStub(itemId);
             redraw          = FALSE;
             mnCursorPlace(stockWindow, selectionIndex % SHOP_STOCK_PAGE_ITEMS * 32 - 8, 8);
-            shop->cursorFrame = 4;
+            shop->cursorMoveTicks = 4;
             mnShopDrawStock(stockWindow, selectionIndex);
             mnShopDrawMessage(msgWindow, itemId + MsgItemPlainName);
             mnWindowSpriteRedrawSavedRectStub(priceWindow);
@@ -131,7 +131,7 @@ choose_item:
     selectionIndex              = 0;
     partyWindow                 = mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
-    shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+    shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
     mnCreatePartyFiguresStub(partyWindow, 2, 0, 8, 0);
     itemWindow = mnWindowCreateStub(16, 11, 14, 9, WINDOW_FLAG_INSTANT);
     redraw     = TRUE;
@@ -150,7 +150,7 @@ choose_item:
             selectionIndex = (selectionIndex + shop->partyMemberCount) % shop->partyMemberCount;
             unitId         = shop->partyMemberIds[selectionIndex];
             mnCursorPlace(partyWindow, selectionIndex * 24 - 12, 0);
-            shop->cursorFrame = 3;
+            shop->cursorMoveTicks = 3;
             mnShopDrawParty(partyWindow, selectionIndex, shop->selectedItem);
             if (gmItemGetEquipmentGroupStub(shop->selectedItem) == EQUIPMENT_GROUP_NONE)
                 mnShopDrawCarriedItem(itemWindow, unitId, shop->selectedItem);
@@ -599,7 +599,7 @@ Sint32 mnShopSelectBuyCount(Sint32 unitId, Sint32 itemId)
         if (quantityLimit > INVENTORY_STACK_MAX)
             quantityLimit = INVENTORY_STACK_MAX;
 
-        shop->cursorFrame = SHOP_CURSOR_ENTER_TICKS;
+        shop->cursorMoveTicks = SHOP_CURSOR_ENTER_TICKS;
         mnCursorPlace(0, SHOP_QUANTITY_CURSOR_X, 48);
         selectedQuantity = mnShopSelectQuantity(carriedQuantity, quantityLimit, item->price);
     }

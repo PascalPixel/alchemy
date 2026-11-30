@@ -16,7 +16,7 @@ Sint32 mnShopChooseMember(void)
     shop->itemWindow            = mnWindowCreateStub(16, 12, 14, 8, WINDOW_FLAG_INSTANT);
     listWindow                  = mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
-    shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+    shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
     mnCreatePartyFiguresStub(listWindow, 2, 0, 8, 0);
 
     for (;;)
@@ -27,7 +27,7 @@ Sint32 mnShopChooseMember(void)
             memberIndex = (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
             unitId      = shop->partyMemberIds[memberIndex];
             mnCursorPlace(listWindow, memberIndex * 24 - 12, 0);
-            shop->cursorFrame = 3;
+            shop->cursorMoveTicks = 3;
             mnShopDrawParty(listWindow, memberIndex, 0);
             mnShopDrawMemberItems(shop->itemWindow, unitId);
         }
@@ -47,7 +47,7 @@ Sint32 mnShopChooseMember(void)
                 else
                     mnShopSelectRepair(unitId);
                 shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
-                shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+                shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
                 redraw                      = TRUE;
             }
             continue;
@@ -109,7 +109,7 @@ Sint32 mnShopSelectSell(Sint32 unitId)
     {
         descriptionWindow           = mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
         shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
-        shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+        shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
         redraw                      = TRUE;
 
         while (1)
@@ -124,7 +124,7 @@ Sint32 mnShopSelectSell(Sint32 unitId)
                 window = shop->itemWindow;
                 x      = slot % SHOP_INVENTORY_COLUMNS * 16;
                 mnCursorPlace(window, x, slot / SHOP_INVENTORY_COLUMNS * 16 + 8);
-                shop->cursorFrame = 3;
+                shop->cursorMoveTicks = 3;
                 mnShopDrawItemPrice(priceWindow,
                                     itemId,
                                     mnShopSalePrice(unit->inventory[slot]),
@@ -275,7 +275,7 @@ Sint32 mnShopSelectSellCount(Sint32 unitId, Sint32 slot)
         savedX                      = shop->cursor.targetX;
         savedY                      = shop->cursor.targetY;
         shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
-        shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+        shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
         mnCursorPlace(NULL, SHOP_QUANTITY_CURSOR_X, 48);
         result = mnShopSelectQuantity(0, stackQuantity, unitSalePrice);
         sySynch(1);

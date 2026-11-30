@@ -27,3 +27,19 @@ void MusicTrackClearModulationStateLeftover(struct MusicPlayerInfo  *player,
     keptTrack->flags  = flags;
     ASM_READ_PAIR(keptPlayer, keptTrack);
 }
+
+// Unused: ld_r3_tp_adr_i_unchecked's copy. Reads the track's next command byte and moves its
+// cursor past it, without an address check. It gives the byte back in r3, outside C's calling
+// convention, and keeps r0 to r2 (r2 the byte's address) for its caller.
+void MusicTrackReadCommandByteLeftover(struct MusicPlayerInfo  *player,
+                                       struct MusicPlayerTrack *track)
+{
+    ASM_REGISTER(struct MusicPlayerInfo * keptPlayer, "r0") = player;
+    ASM_REGISTER(struct MusicPlayerTrack * keptTrack, "r1") = track;
+    ASM_REGISTER(const u8 *cursor, "r2")                    = keptTrack->cursor;
+    ASM_REGISTER(u32 byte, "r3");
+
+    keptTrack->cursor = cursor + 1;
+    byte              = *cursor;
+    ASM_READ_TRIPLE(keptPlayer, keptTrack, byte);
+}

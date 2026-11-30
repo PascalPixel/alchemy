@@ -7,26 +7,23 @@
 @ low registers, as MPlayMain does. LeftoverSoundDriverStaleCallTarget and Func081c0168 are labels
 @ inside it.
 @ Why the MPlayMain tail is assembly:
-@ Line 76, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 103,
+@ Line 73, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 100,
 @ tst r0, r3, in LeftoverSoundDriverStaleCallTarget, is another.
 @ MusicTrackHandleNoteLeftover's bytes are those of the ply_note in clear_buffer.s, which this
 @ game keeps unreferenced, but for its last pool word, left 0, and its six bl keep that function's
 @ offsets, so from here they land elsewhere, the first on Func081c08a4 inside ply_note.
 @ Why MusicTrackHandleNoteLeftover is assembly:
-@ Line 217, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 214, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ The next five functions' bytes are those of ply_endtie, clear_modM, ld_r3_tp_adr_i_unchecked,
 @ ply_lfos and ply_mod (games/common/sdk/sound/clear_buffer.s).
-@ MusicTrackReadCommandByteLeftover takes the track in r1 and returns the decoded byte in r3,
-@ updating r2 and r3. MusicTrackClearModulationStateLeftover is C
-@ (leftover_modulation_helpers.c): the link places it after MusicTrackReleaseKeyLeftover, and
-@ the functions after it follow from the section .text.read_command_byte.
+@ MusicTrackClearModulationStateLeftover and MusicTrackReadCommandByteLeftover are C
+@ (leftover_modulation_helpers.c): the link places them after MusicTrackReleaseKeyLeftover, and
+@ the functions after them follow from the section .text.set_lfo_speed.
 @ Why MusicTrackReleaseKeyLeftover is assembly:
-@ Line 474, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
-@ Why MusicTrackReadCommandByteLeftover is assembly:
-@ Not shown to be assembly; C still to be written.
+@ Line 471, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why MusicTrackSetLfoSpeedFromCommandLeftover and MusicTrackSetModulationFromCommandLeftover
 @ are assembly:
-@ Each returns with bx ip (lines 514 and 525): alchemy-gcc and old_agbcc bx only to lr or
+@ Each returns with bx ip (lines 502 and 513): alchemy-gcc and old_agbcc bx only to lr or
 @ r0-r3.
 @ MidiKeyToFreqWorkCopy is a copy of MidiKeyToFreq (games/common/sdk/sound/sound.c) that the
 @ cartridge keeps 0x1a70 bytes before it, with the leftover functions under driver/, which alone
@@ -490,18 +487,9 @@ MusicTrackReleaseKeyLeftover:
 	pop	{r4, r5}
 	bx	lr
 
-	.section .text.read_command_byte,"ax",%progbits
+	.section .text.set_lfo_speed,"ax",%progbits
 	.balign 4
 	.thumb
-	.thumb_func
-MusicTrackReadCommandByteLeftover:
-	ldr	r2, [r1, #64]
-	adds	r3, r2, #1
-	str	r3, [r1, #64]
-	ldrb	r3, [r2, #0]
-	bx	lr
-	.2byte	0x0000
-
 	.thumb_func
 MusicTrackSetLfoSpeedFromCommandLeftover:
 	mov	ip, lr

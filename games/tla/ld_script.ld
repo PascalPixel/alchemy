@@ -344,7 +344,7 @@ SECTIONS
         "*/games/tla/src/sound/stubs.o"(.text)
         "*/games/tla/src/sound/sdk/leftover_driver.o"(.text)
         "*/games/tla/src/sound/sdk/leftover_modulation_helpers.o"(.text)
-        "*/games/tla/src/sound/sdk/leftover_driver.o"(.text.read_command_byte)
+        "*/games/tla/src/sound/sdk/leftover_driver.o"(.text.set_lfo_speed)
         "*/games/tla/src/sound/sdk/dummy_func_work_copy.o"(.text)
         "*/games/tla/src/sound/sdk/player_work_copy.o"(.text)
         "*/games/tla/src/sound/sdk/mplay_main.o"(.text)

@@ -2771,7 +2771,9 @@ Sint32 scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
 #include "shared/actor_vent_bounce.c"
 #include "shared/actor_start_scripted.c"
 
-// A puff of mist from a vent at the position, rising from `base`.
+// A puff of mist a vent blows out at `pos`: it drifts east or west and up at under a pixel a tick
+// each and south at the gust's speed `base` and under a pixel more, spinning at random
+// (scVentBounce).
 void scVentPuff(Sint32 *pos, Sint32 base)
 {
     ACTOR *actor = scFieldActorCreate(SPRITE_DUST_CLOUD, pos[0], pos[1], pos[2] - toFIXED(2));

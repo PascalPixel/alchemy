@@ -6,8 +6,8 @@
 @ Not shown to be assembly; C still to be written. May prove it: movs r2, r2, with bcs and bcc on
 @ a shift's carry.
 @ Why syDecompressMoveToFrontLZCommands is assembly:
-@ Line 231, add pc, r9, r8, lsl #5: GCC 2.95.2 jumps via pc only in casesi's ldrls. The 32-byte
-@ .Ltake slots it enters are part of it.
+@ Line 231, add pc, r9, r8, lsl #5: GCC 2.95.2 adds into pc only for -fpic. The 32-byte .Ltake slots
+@ it enters are part of it.
 @ Why syResourceExecuteTransfer is assembly:
 @ Line 454, ldm r0!, {r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0, and
 @ register pairs.

@@ -7,10 +7,10 @@
 @ Line 226, add pc, r9, r8, lsl #5: GCC 2.95.2 adds into pc only for -fpic. The 32-byte .Ltake slots
 @ it enters are part of it.
 @ Why ResourceExecuteTransferCode is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: stmfd sp!, {r5} (line 449) has no
-@ lr.
+@ Line 452, ldm r0!, {r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0, and
+@ register pairs.
 @ Why syResourcePatchThumbBranch is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6} (line 483) has no lr.
+@ Line 483, push {r5, r6}: GCC 2.95.2 always pushes lr with saved registers.
 	.include "games/tla/src/system/stub.inc"
 	.include "games/tla/src/system/move_to_front.inc"
 

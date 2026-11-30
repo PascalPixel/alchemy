@@ -8,7 +8,7 @@
 @ Why the render_solid_kernel kernels are assembly:
 @ Line 107, umulls r5, ip, sl, r9: GCC 2.95.2 prints umull and smull, never with s.
 @ Why the render_textured_kernel kernels are assembly:
-@ Line 226, ldm r0!, {r3, r9, sl}: GCC 2.95.2 writes back only over a register range.
+@ Line 226, ldm r0!, {r3, r9, sl}: GCC 2.95.2 writes back only lists that start at r0, and pairs.
 @ Why btRenderTransformKernel is assembly:
 @ Line 586, ldmdb r4!, {r5, r6, r7, r8, r9, sl}: GCC 2.95.2 writes back ldmdb only for 2
 @ registers.

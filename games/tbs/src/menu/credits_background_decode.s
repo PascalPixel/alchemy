@@ -15,7 +15,7 @@
 @ Line 29, smlal ip, r0, r2, r3: GCC 2.95.2 has no smlal or umlal pattern.
 @ Why mnCreditsDecodeBackground is assembly:
 @ Line 40's bit_decoder jumps with ldr pc, [pc, ip, lsl #2] (battle/background_decode.inc:112):
-@ GCC 2.95.2 jumps via pc only in casesi's ldrls. Its seven command handlers, .Lrepeat_pixel to
+@ GCC 2.95.2 prints this only as ldrls (casesi). Its seven command handlers, .Lrepeat_pixel to
 @ .Lset_pixel, are part of it, entered only through that table; the long-delta pair also reads fp
 @ (and ip, fp, r3, lsr #3, background_decode.inc:53), a fixed register GCC 2.95.2 never allocates.
 .syntax unified

@@ -17,8 +17,8 @@
 @ Why ldrb_r3_r2 is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it falls into chk_adr_r2.
 @ Why chk_adr_r2 is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it shares a pool word with
-@ MPlayJumpTableCopy.
+@ Line 152, push {r0}: alchemy-gcc and old_agbcc push r0 only with r1-r3, to spill a variadic
+@ function's arguments.
 @ Why ld_r3_tp_adr_i is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it falls into
 @ ld_r3_tp_adr_i_r2.

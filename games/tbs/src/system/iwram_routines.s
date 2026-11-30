@@ -16,7 +16,7 @@
 @ Why syIWRAMWordsClear is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it falls into syIWRAMWordsFill.
 @ Why syIWRAMWordsFill is assembly:
-@ Line 106, add pc, pc, ip, lsr #3: GCC 2.95.2 jumps via pc only in casesi's ldrls.
+@ Line 106, add pc, pc, ip, lsr #3: GCC 2.95.2 adds into pc only for -fpic.
 @ Why syIWRAMSquart is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: movs r1, r0 then bxmi lr.
 @ Why syIWRAMExpandBitRuns is assembly:

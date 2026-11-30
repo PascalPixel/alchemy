@@ -9,7 +9,7 @@
 @ Why fdWorldMapUpdateAffineLinesCode and fdGridDrawOutlineCode are assembly:
 @ Each is arm_entry's bx pc (stub.inc), in front of ARM code compiled from C.
 @ Why fdMatrixCallInThumb is assembly:
-@ Line 30, bx pc: no Thumb pattern of alchemy-gcc or old_agbcc names pc. Line 33,
+@ Line 30, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code. Line 33,
 @ ldmfd sp!, {pc}: GCC 2.95.2 returns by bx under -mthumb-interwork.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"

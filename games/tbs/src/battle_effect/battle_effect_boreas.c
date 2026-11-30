@@ -61,6 +61,17 @@ typedef enum ICE_BLOCK_SHEET_PICTURE
 #define BOREAS_CRYSTALS_AFTER_CRUMBLE_B 6
 // The ticks a sparkle twinkles: its nine pictures, two ticks each.
 #define BOREAS_SPARKLE_LIFE             18
+// Until this tick a raining crystal that falls past the battle view's foot starts again at the top;
+// after it the sky clears and the rain heaps up over the targets for the crash.
+#define BOREAS_RAIN_LAST_REFILL_TICK    47
+// A crystal the crash throws is dropped once its foot sinks this far down, 15 pixels below the
+// battle view.
+#define BOREAS_SHATTER_FLOOR_Y          135
+// The glitter after the crash: a sparkle is born again a pixel lower for every two ticks past this
+// one, so the glitter sinks through the targets, and none is born too late to twinkle out before
+// the torrent ends.
+#define BOREAS_SPARKLE_SINK_TICK        54
+#define BOREAS_SPARKLE_LAST_BIRTH       (BOREAS_TORRENT_TICKS - 1 - BOREAS_SPARKLE_LIFE)
 // How far left of the mass's crystals those rising among the targets stand.
 #define BOREAS_TARGETS_X_SHIFT          56
 // A spray picture's width and height.
@@ -553,7 +564,7 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
             {
                 PARTICLE *crystal = &state->particles[i];
                 y                 = FIXEDtoINT(crystal->y);
-                if (y <= 135)
+                if (y <= BOREAS_SHATTER_FLOOR_Y)
                 {
                     Sint32 picture = i % 3;
                     draw(canvas,
@@ -587,7 +598,8 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
                      BOREAS_CRYSTAL_HEIGHT);
                 state->particles[i].x += state->particles[i].velocityX;
                 state->particles[i].y += state->particles[i].velocityY;
-                if (FIXEDtoINT(state->particles[i].y) > BATTLE_VIEW_HEIGHT && tick <= 47)
+                if (FIXEDtoINT(state->particles[i].y) > BATTLE_VIEW_HEIGHT
+                    && tick <= BOREAS_RAIN_LAST_REFILL_TICK)
                 {
                     state->particles[i].x = INTtoFIXED((syRandom() & 127) + 64);
                     state->particles[i].y = -toFIXED(16);
@@ -620,10 +632,11 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
                          size,
                          size);
                 }
-                if (++PARTICLES[i].variant == BOREAS_SPARKLE_LIFE && tick <= 127)
+                if (++PARTICLES[i].variant == BOREAS_SPARKLE_LIFE
+                    && tick <= BOREAS_SPARKLE_LAST_BIRTH)
                 {
-                    PARTICLES[i].x       = syRandom() & 127;
-                    PARTICLES[i].y       = (syRandom() & 63) + (tick - 54) / 2;
+                    PARTICLES[i].x = syRandom() & 127;
+                    PARTICLES[i].y = (syRandom() & 63) + (tick - BOREAS_SPARKLE_SINK_TICK) / 2;
                     PARTICLES[i].variant = 0;
                 }
             }
@@ -652,6 +665,10 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
 #undef BOREAS_CRYSTALS_AFTER_CRUMBLE_A
 #undef BOREAS_CRYSTALS_AFTER_CRUMBLE_B
 #undef BOREAS_SPARKLE_LIFE
+#undef BOREAS_RAIN_LAST_REFILL_TICK
+#undef BOREAS_SHATTER_FLOOR_Y
+#undef BOREAS_SPARKLE_SINK_TICK
+#undef BOREAS_SPARKLE_LAST_BIRTH
 #undef BOREAS_TARGETS_X_SHIFT
 #undef BOREAS_SPRAY_SIZE
 #undef BOREAS_SPRITE_ROWS

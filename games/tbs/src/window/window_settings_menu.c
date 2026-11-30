@@ -866,6 +866,8 @@ Sint32 mnPauseMenuChoose(void)
                     {
                         dimmed = TRUE;
                     }
+                    // FAKEMATCH(temporary): the entry's icon read at an address summed as a
+                    // number; as pauseIcons[j].
                     mnCommandIconLoad(*(Sint8 *)(j + (Sint32)pauseIcons), resourceIndex, dimmed);
                     i++;
                     j++;

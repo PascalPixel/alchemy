@@ -467,6 +467,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
 
     if (refreshPoses)
     {
+        // FAKEMATCH(temporary): the unit ids held in spriteId; as unitId.
         unitIndex = 0;
         if ((spriteId = unitIds[0]) != BATTLE_UNIT_LIST_END)
         {

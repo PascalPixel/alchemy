@@ -124,6 +124,8 @@ Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
         case COMMAND_ATTACK:
         default:
         {
+            // FAKEMATCH(temporary): a second view, read again for this case; as the routine's own
+            // view.
             BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
             view->keepRange               = 0;
             btAutoBattleRunAttackOrItem(action);
@@ -450,7 +452,9 @@ Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
             state.savedAnimationParams[targetIndex][entryIndex] =
                 sprite->entries[entryIndex]->colorMode;
     }
-    // The four elements' pillars in turn, then the blow.
+    // Four pillars of light rise in turn at the attacker's feet, in Venus's yellow, Mercury's blue,
+    // Mars's red and Jupiter's violet, motes spiralling up each while the target flashes white;
+    // then the blow.
     state.effect.kind    = ELEMENT_VENUS;
     state.effect.variant = 0;
     btEffectRunElementPillarStub(&state.effect);

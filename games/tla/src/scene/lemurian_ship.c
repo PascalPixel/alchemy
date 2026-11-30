@@ -502,9 +502,10 @@ void scLemurianShipOpenLowerDoor(void)
     syImportScriptSetExitRequest(state->stepCue);
 }
 
-// Once both pillars have sunk, Felix walks north into the arched doorway at the top of the room of
-// two pillars, metatile (32, 6), and shrinks away into the passage as the screen closes. Before
-// that, walking into it does nothing.
+// Once both pillars have sunk, Felix walks north into an arched doorway of the lower deck and
+// shrinks away into the passage as the screen closes: the one at the top of the room of two
+// pillars, metatile (32, 6), or the corridor's doorway into the engine room. Before the pillars
+// sink, walking into the first does nothing.
 void scLemurianShipWalkIntoPassage(void)
 {
     if (fdScriptGetFlag(FLAG_PILLAR_WAY_OPEN))
@@ -1541,6 +1542,8 @@ Sint32 scInit(void)
     return 0;
 }
 
+// Back from a battle below deck: a jelly whose battle was won (its one enemy defeated) is marked
+// beaten and melts into its puddle as the room appears. Every jelly's battle flag is cleared.
 Sint32 scPrepareMap(void)
 {
     Uint32 i;
@@ -2166,7 +2169,8 @@ Uint32 LemurianShipKradenStepsUp[] = {
     SC_WAIT(10), SC_END,
 };
 
-// The crate Move and a push take up, by actor id.
+// The tall crate Move and a push take up, by actor id: the first placed actor of each room that
+// has one.
 Sint16 LemurianShipCrate[] = {
     ACTOR_FIRST_PLACED, -1,
 };
@@ -2582,7 +2586,9 @@ LEMURIAN_SHIP_WARP LemurianShipDoors[CABIN_DOOR_COUNT] = {
 };
 
 // The lower deck's doors, by the step cue that opens each, then the hold's two doors while it is
-// flooded, which scLemurianShipOpenLowerDoor finds by the dry hold's.
+// flooded, which scLemurianShipOpenLowerDoor finds by the dry hold's. Only the hold's cues open a
+// door of this table: the pillar room's and the corridor's rows are never matched, as their arched
+// doorways are walked through by scLemurianShipWalkIntoPassage.
 LEMURIAN_SHIP_WARP LemurianShipLowerDoors[LOWER_DOOR_COUNT + 2] = {
     {LEMURIAN_SHIP_AQUA_HYDRA_TO_LEMURIAN_SHIP_CABINS_NORTHWEST_A, (Sint32)LemurianShipDoorOpening,
      4, 2},

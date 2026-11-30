@@ -158,7 +158,7 @@ const CUE *scGetCues(void)
     return LemurianShipDeckCues;
 }
 
-// Felix checks the cabin door on the ship's deck, metatile (22, 24), before Piers has come aboard:
+// Felix checks the cabin door on the ship's deck, metatile (22, 25), before Piers has come aboard:
 // "The door is held closed by a powerful force."
 void scLemurianShipDeckTryHeldDoor(void)
 {
@@ -592,7 +592,7 @@ Sint32 scInit(void)
 }
 
 // At sea, by the tiller, the ship lies at no pier: open water is drawn over the pier and the
-// gangplank the map shares with Lemuria's dock, on its ground and overhead layers. Returns 0.
+// gangplank the map shares with Lemuria's dock, on its ground and overhead layers.
 Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_LEMURIAN_SHIP_TILLER)
@@ -604,11 +604,11 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// The first time Felix comes down the sandy path to the East Indra Shore, metatiles (14, 4) to (19,
-// 4), before the ceremony at the Gabomba Statue: the party gathers, Kraden cries "Look... It's
-// Menardi's ship!", and the view pans over the moored ship to its dragon prow and back. Felix
-// answers whether it could have drifted here; either way they agree they cannot sail it without the
-// orb Saturos had.
+// The first time Felix comes down the sandy path to the East Indra Shore, metatiles (14, 5) to
+// (19, 5), before the ceremony at the Gabomba Statue: the party gathers, Kraden cries "Look...
+// It's Menardi's ship!", and the view pans over the moored ship to its dragon prow and back. Felix
+// answers whether it could have drifted here; either way they agree they cannot sail it without
+// the orb Saturos had.
 //
 // Coming later, after the ceremony, only marks the ship seen (FLAG_MENARDIS_SHIP_SEEN).
 void scLemurianShipDeckSightMenardisShip(void)
@@ -922,7 +922,7 @@ void scLemurianShipDeckReturnToShip(void)
     fdScriptEnd();
 }
 
-// Felix comes down the sandy path to the shore, metatiles (12, 5) to (21, 5), with Piers after the
+// Felix comes down the sandy path to the shore, metatiles (12, 6) to (21, 6), with Piers after the
 // ceremony at the Gabomba Statue: "My ship! At long last... I have returned to my ship." Kraden
 // asks him to take the party to Lemuria, and after Felix's two answers Piers agrees: "I will take
 // you to Lemuria." He then asks to stop in Madra first to tell the mayor he has his orb back.
@@ -1221,7 +1221,7 @@ void scLemurianShipDeckEmitSplash(ACTOR *actor)
     }
 }
 
-// Felix wades to the foot of the rope ladder on the ship's side, metatile (27, 27), with Piers in
+// Felix wades to the foot of the rope ladder on the ship's side, metatile (27, 28), with Piers in
 // the party before the farewells in Madra: Piers splashes out beside him, "Then let's waste no
 // time! We should set out for Madra at once!", and rejoins the party.
 void scLemurianShipDeckSetOutForMadra(void)

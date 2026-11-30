@@ -14,9 +14,9 @@
 @ becomes 63. BlitterTemplate (blitter_template.s) is the template the builder
 @ walks.
 @
-@ Why BattleEffectAdditiveForward to BattleEffectAdditiveReverse are assembly:
-@ Not shown to be assembly; C still to be written. May prove it: each falls into the next, the
-@ last into BattleEffectMask.
+@ Why BattleEffectAdditiveReverse is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into
+@ BattleEffectMask.
 @ Why BattleEffectMask is assembly:
 @ Not shown to be assembly; C still to be written.
 .syntax unified
@@ -31,10 +31,6 @@
 	movcs	r5, #63
 	strb	r5, [r9, #-1]
 .endm
-
-	.global BattleEffectAdditiveForward
-BattleEffectAdditiveForward:
-	additive_pixel 1
 
 	.global BattleEffectAdditiveReverse
 BattleEffectAdditiveReverse:

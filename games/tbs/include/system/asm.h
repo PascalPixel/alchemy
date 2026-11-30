@@ -40,6 +40,13 @@
 
 // Statements that emit nothing
 
+// The statement in the one-pixel Additive blitter fragments after the canvas pixel's load: it emits
+// nothing, but gives `value` back as if it were new, so the canvas pointer steps at that load and
+// not at the store after it.
+#define ASM_REWRITE(value)                                                                         \
+    /* FAKEMATCH(barrier): an empty asm that rewrites value. */                                    \
+    __asm__("" : "+r"(value))
+
 // The statement in the starfield fall's backdrop loop: it emits nothing, but takes `input` in a
 // register, leaves `output` in one with no value set, and destroys r1 and r6, so what lives
 // across it is kept out of those two.

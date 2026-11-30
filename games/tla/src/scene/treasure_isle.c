@@ -677,7 +677,7 @@ Sint32 scInit(void)
         fdTightropePlace(1, ACTOR_GALE_ROOM_TIGHTROPE_POST_C, ACTOR_GALE_ROOM_TIGHTROPE_POST_D);
         fdTightropePlace(2, ACTOR_GALE_ROOM_TIGHTROPE_POST_E, ACTOR_GALE_ROOM_TIGHTROPE_POST_F);
         for (i = 0; i <= 7; i++)
-            ((FIELD_SPR *)fdActorGet(i + ACTOR_FIRST_BOULDER)->sprite)->partPriority = 3;
+            ((FIELD_SPR *)fdActorGet(i + ACTOR_FIRST_BOULDER)->sprite)->shadowPriority = 3;
     }
     return 0;
 }

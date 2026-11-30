@@ -312,7 +312,7 @@ void          scCrackedTileDropIn(void);
 
 Bool          scPushTargetFillRectangle(Sint32 id);
 
-void          scLightSpritesInitB(void);
+void          scLightSpritesInitPathGlows(void);
 
 void          scLightSpritesAdd(Sint32 id, Sint32 value);
 
@@ -1386,7 +1386,7 @@ Sint32        scInit(void)
         fdEffectStartBlankOverlay(0);
         ((FIELD_STATE *)heap->fieldState)->transition = transition;
         scJupiterLighthouseLoadPalettes(LIGHTHOUSE_PALETTES_LIT);
-        scLightSpritesInitB();
+        scLightSpritesInitPathGlows();
         scLightSpritesSetPriority(2);
         scLightSpritesAdd(ACTOR_DROPPING_BLOCK, 6);
         if (fdScriptGetFlag(FLAG_BLOCK_DROPPED))
@@ -1414,8 +1414,9 @@ Sint32        scInit(void)
                                  0,
                                  STEP_CUE_FLAME_HIT);
         }
-        // On some of Cyclone's landings the party spins down from above (fdActorDepartInRing), on
-        // the others it shows in a widening whirlwind (fdActorArriveInRing).
+        // On some of Cyclone's landings the party spins down from above
+        // (fdActorDescendInWhirlwind), on the others it shows in a widening whirlwind
+        // (fdActorAppearInWhirlwind).
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
         {
             if (entrance == JUPITER_TOWER_FIRST_HALL_WEST_CIRCLE
@@ -1426,13 +1427,13 @@ Sint32        scInit(void)
                 || entrance == JUPITER_TOWER_BIG_ROOM_NORTHEAST_LEDGE
                 || entrance == JUPITER_TOWER_BIG_ROOM_EAST_CIRCLE
                 || entrance == JUPITER_TOWER_BIG_ROOM_WEST_CIRCLE)
-                fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+                fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
             if (entrance == JUPITER_TOWER_CORRIDOR_FOOT_CIRCLE
                 || entrance == JUPITER_TOWER_NARROW_ROOM_FIRST_CIRCLE
                 || entrance == JUPITER_TOWER_TWO_CIRCLE_ROOM_FIRST_CIRCLE
                 || entrance == JUPITER_TOWER_NARROW_ROOM_SECOND_CIRCLE
                 || entrance == JUPITER_TOWER_CARVED_DRAGON_CIRCLE)
-                fdActorArriveInRing(MainRoutineStateWork.leaderActorId);
+                fdActorAppearInWhirlwind(MainRoutineStateWork.leaderActorId);
             if (entrance == JUPITER_TOWER_THROUGH_HOLE
                 && !fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
                 scCrackedTileDropIn();
@@ -1565,7 +1566,7 @@ extern Sint32 WhirlwindEndScript[];
 
 #include "shared/whirlwind_update.c"
 #include "shared/whirlwind_spawn.c"
-#include "shared/actor_emit_smoke_b.c"
+#include "shared/actor_emit_smoke_unused.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/actor_is_touching.c"
 #include "shared/actor_is_beside.c"
@@ -1833,9 +1834,9 @@ static inline Sint32 scPushTargetCheckCollision(ACTOR *actor, Sint32 *pos)
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the glow sprites are drawn at.

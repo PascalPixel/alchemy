@@ -276,9 +276,11 @@ typedef struct ITEM_MENU_STATE
     // Each side's party member.
     Uint8       sideMember[2];
     WINDOW_SPR *selectedItemIcon;
-    // Bit 1 is set once the item's name and command grid are drawn (Details sets it in Japanese).
+    // 1 while the item's name and command grid stay on screen, so mnItemMenuChooseCommand skips
+    // their redraw (Japanese Details sets it).
     Uint16      flags;
-    // Set to 1 as item commands end.
+    // 1 skips the hand cursor's next slide once (mnCursorSlide); the item commands and
+    // mnItemMenuShowMessage set it.
     Sint16      completionFlag;
     // The row of four figures the Djinn and status screens and the file list show
     // (mnDjinnFiguresInitTopRow): each one's sprite, place in screen pixels and depth, and its

@@ -61,7 +61,8 @@ enum
     PILLAR_GAP_Z      = 36
 };
 
-// The entrances at (152, 840) and (696, 840), where Felix arrives in a ring (fdActorDepartInRing).
+// The entrances at (152, 840) and (696, 840), where Felix spins down in a whirlwind
+// (fdActorDescendInWhirlwind).
 enum
 {
     ENTRANCE_WEST_RING = 12,
@@ -248,10 +249,10 @@ Sint32 scInit(void)
     fdHangingVinePlace(ACTOR_EAST_CHAIN, 1);
     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0
         && MainRoutineStateWork.entrance == ENTRANCE_WEST_RING)
-        fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+        fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0
         && MainRoutineStateWork.entrance == ENTRANCE_EAST_RING)
-        fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+        fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     return 0;
 }
 
@@ -379,9 +380,9 @@ void scActorStopAtPushTarget(ACTOR *actor);
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.

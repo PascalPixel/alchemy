@@ -16,9 +16,9 @@ struct ACTOR;
 // terrain.
 typedef struct WORLD_MAP_BLOCK
 {
-    Uint8 unused[2];        // no code names it
-    Uint8 place;            // METATILE_BEHAVIOR_WALL where the map has no block
-    Uint8 unusedAfterPlace; // the terrain kind and flags (fdWorldMapGetBattleEnvironment)
+    Uint8 unused[2]; // no code names it
+    Uint8 place;     // METATILE_BEHAVIOR_WALL where the map has no block
+    Uint8 terrain;   // the terrain kind and flags (fdWorldMapGetBattleEnvironment)
 } WORLD_MAP_BLOCK;
 
 // The world map's blocks, a row of 32 for each z, in the metatile tiles buffer (MetatileTiles)

@@ -1,7 +1,7 @@
 // Cyclone and the whirlwinds: the 96-particle burst, the leader carried or lifted to a Cyclone
 // metatile, Cyclone itself, an actor arriving in a whirlwind, spinning down from above
-// (fdActorDepartInRing) or appearing in it (fdActorArriveInRing), then Blaze's jet of flame and the
-// smoke it leaves. Part of field_psynergy.c.
+// (fdActorDescendInWhirlwind) or appearing in it (fdActorAppearInWhirlwind), then Blaze's jet of
+// flame and the smoke it leaves. Part of field_psynergy.c.
 
 // SPRITE_WHIRLWIND's animations (whirlwind.tsv): its five pictures spinning, and its last four
 // pictures as it blows away, then nothing.
@@ -421,8 +421,8 @@ void fdPsynergyCyclone(void)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
-// The ticks fdActorDepartInRing's actor spins down in its whirlwind, and how high above where it
-// lands and how far out it starts, in pixels.
+// The ticks fdActorDescendInWhirlwind's actor spins down in its whirlwind, and how high above
+// where it lands and how far out it starts, in pixels.
 #define DESCEND_TICKS  128
 #define DESCEND_HEIGHT 96
 #define DESCEND_RADIUS 32
@@ -431,7 +431,7 @@ void fdPsynergyCyclone(void)
 // a Jupiter Lighthouse teleporter after Cyclone: as the screen transition starts it circles inside
 // it for DESCEND_TICKS, from DESCEND_HEIGHT up and DESCEND_RADIUS out down to where it stands, then
 // the whirlwind vanishes with a whoosh and the camera follows the actor again.
-void fdActorDepartInRing(Sint32 actorId)
+void fdActorDescendInWhirlwind(Sint32 actorId)
 {
     ACTOR *actor       = fdActorGetById(actorId);
     Sint32 angle       = actor->facing;
@@ -484,7 +484,7 @@ void fdActorDepartInRing(Sint32 actorId)
 // at: once the screen transition is done, a whirlwind (SPRITE_WHIRLWIND) widens on the unseen,
 // spinning actor for WHIRLWIND_RESIZE_TICKS, then vanishes with a whoosh as the actor grows back
 // from half its size and shows again.
-void fdActorArriveInRing(Sint32 actorId)
+void fdActorAppearInWhirlwind(Sint32 actorId)
 {
     ACTOR *actor = fdActorGetById(actorId);
     Sint32 angle = actor->facing;

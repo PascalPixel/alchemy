@@ -861,7 +861,7 @@ void fdMapCopyMetatileAttributeRect(
 // above them, and redraws the copied metatiles that are on screen.
 // The loop of fdMapGridCopyMetatileTilesIndicesRect with the narrower mask, and the size before the
 // destination; the game keeps both routines.
-void fdMapGridCopyMetatileTilesMetatilesRect(
+void fdMapGridCopyDrawnPicturesRect(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)
 {
     Sint32             y;

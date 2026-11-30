@@ -20,7 +20,7 @@
 // bands shimmer one after another.
 #define RING_BAND_COLOR(n)  (RING_PALETTE * PALETTE_COLORS + (n) * 4 + 3)
 // The arc the sparkles sweep, and the ring is drawn over, each tick: half a turn in 32 ticks, the
-// picture's lower half being its upper half turned round (ParchPictureTiles).
+// picture's lower half being its upper half turned round (RingPictureTiles).
 #define RING_ARC_STEP       (TRIG_TURN / 64)
 
 // The stages of drawing the Ring, 32, 32 and 16 ticks.

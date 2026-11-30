@@ -662,7 +662,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     for (k = 0; k != INVENTORY_SLOTS && (entryValue = unit->inventory[k]) != 0; k++)
                     {
                         gmItemGetDefinitionStub(entryValue);
-                        if (mnItemCheckBattleUse(actorId, entryValue) == 0)
+                        if (mnItemCheckBattleUse(actorId, entryValue) == ITEM_BATTLE_USE_OK)
                         {
                             list[count]   = entryValue;
                             pick[count++] = k;
@@ -671,7 +671,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     for (k = 0; k != INVENTORY_SLOTS && (entryValue = unit->inventory[k]) != 0; k++)
                     {
                         gmItemGetDefinitionStub(entryValue);
-                        if (mnItemCheckBattleUse(actorId, entryValue) != 0)
+                        if (mnItemCheckBattleUse(actorId, entryValue) != ITEM_BATTLE_USE_OK)
                         {
                             list[count]   = entryValue;
                             pick[count++] = k;

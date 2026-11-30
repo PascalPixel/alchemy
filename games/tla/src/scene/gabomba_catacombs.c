@@ -374,14 +374,14 @@ void scGabombaCatacombsUncoverMadPlant(void)
 // of weeds, metatiles (7, 11) to (7, 14), on to the stairs down to the stream cave.
 void scGabombaCatacombsRevealWall(void)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(0, 0, 1, 2, 7, 11);
+    fdMapGridCopyDrawnPicturesRect(0, 0, 1, 2, 7, 11);
     fdMapCopyMetatileAttributeRect(2, 4, 1, 1, 7, 14);
 }
 
 // As Reveal wears off, the wall north of the ring of weeds closes again.
 void scGabombaCatacombsHideWall(void)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(1, 0, 1, 2, 7, 11);
+    fdMapGridCopyDrawnPicturesRect(1, 0, 1, 2, 7, 11);
     fdMapCopyMetatileAttributeRect(2, 5, 1, 1, 7, 14);
 }
 
@@ -768,7 +768,7 @@ Sint32      scInit(void)
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_MUD
         && MainRoutineStateWork.entrance > GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_HIDDEN_WALL)
-        fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+        fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_HIDDEN_WALL)
     {
         if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN))

@@ -8,7 +8,7 @@ TitlePublisherLogo	publisher_splash.gbapal	a
 TitleCamelotLogo	camelot_logo.parts.lz	a					
 TitleWorldMapPicture	world_map_picture.strips	b		8f			
 TitleWorldMapPictureLarge	world_map_picture_large.strips	b					
-TitleIntroTilesB	to_be_continued.parts.lz	b					
+TitleToBeContinued	to_be_continued.parts.lz	b					
 TitleScreenPicture	title_screen_ja.gbapal	c				ja	
 	title_screen_ja.8bpp.lz	c			4	ja	
 TitleScreenPicture	title_screen.gbapal	c				en	

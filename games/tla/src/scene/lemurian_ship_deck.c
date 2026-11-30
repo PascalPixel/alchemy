@@ -403,7 +403,7 @@ void scLemurianShipDeckTakeTheTiller(void)
     MainRoutineStateWork.movementMode  = LEADER_MOVEMENT_SHIP;
     MainRoutineStateWork.ownerOverride = 1;
     fdScriptSetFlag(FLAG_SHIP_CAN_SAIL);
-    scFieldScriptSetExitRequest(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_C);
+    scFieldScriptSetExitRequest(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK);
 }
 
 // Sends actor id at a run to where Felix stands, and off the deck.
@@ -560,7 +560,7 @@ void scLemurianShipDeckSetUpTillerDeck(void)
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     scFieldSetTickEvent(scLemurianShipDeckRotateSurfColors, EVENT_PASS_TICK);
     scFieldSetTickEvent(scLemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
-    if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_FROM_WORLD_MAP_C)
+    if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_TALK)
         scLemurianShipDeckTakeTheTiller();
     if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_FROM_SEA_OF_TIME_SWIRLS)
         scLemurianShipDeckHoldOnToTiller();
@@ -1343,8 +1343,8 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_A, WorldMap, WORLD_MAP_FROM_SEA_OF_TIME_SWIRLS),
     SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_B, WorldMap,
                WORLD_MAP_FROM_LEMURIAN_SHIP_MAIN_DECK_NORTH),
-    SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_C, WorldMap,
-               WORLD_MAP_FROM_LEMURIAN_SHIP_TILLER_B),
+    SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK, WorldMap,
+               WORLD_MAP_AFTER_TILLER_TALK),
     SCENE_EXITS_END,
 };
 

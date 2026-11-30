@@ -899,8 +899,8 @@ extern char ResourceIdCamelotLogo;
 #define RESOURCE_CAMELOT_LOGO ((Sint32)&ResourceIdCamelotLogo)
 // The "To Be Continued" lettering (title/to_be_continued.png) and its colours, which
 // scTitleLoadSprites loads into sprite palette 15.
-extern char ResourceIdIntroTilesB;
-#define RESOURCE_INTRO_TILES_B ((Sint32)&ResourceIdIntroTilesB)
+extern char ResourceIdToBeContinued;
+#define RESOURCE_TO_BE_CONTINUED ((Sint32)&ResourceIdToBeContinued)
 // The Golden Sun logo and its copyright line on black, on the title scene and the File Screen.
 extern char ResourceIdLogoOnBlack;
 #define RESOURCE_LOGO_ON_BLACK ((Sint32)&ResourceIdLogoOnBlack)
@@ -953,10 +953,10 @@ extern char ResourceIdUiIconTiles;
 extern char ResourceIdShopGemTiles;
 #define RESOURCE_SHOP_GEM_TILES ((Sint32)&ResourceIdShopGemTiles)
 // The Djinn menu's up and down arrows, a red one and a blue one.
-extern char ResourceIdItemMenuTilesA;
-#define RESOURCE_ITEM_MENU_TILES_A ((Sint32)&ResourceIdItemMenuTilesA)
-extern char ResourceIdItemMenuTilesB;
-#define RESOURCE_ITEM_MENU_TILES_B ((Sint32)&ResourceIdItemMenuTilesB)
+extern char ResourceIdDjinnArrowUpTiles;
+#define RESOURCE_DJINN_ARROW_UP_TILES ((Sint32)&ResourceIdDjinnArrowUpTiles)
+extern char ResourceIdDjinnArrowDownTiles;
+#define RESOURCE_DJINN_ARROW_DOWN_TILES ((Sint32)&ResourceIdDjinnArrowDownTiles)
 // The small up arrow beside a stat that equipping raises (mnLoadStatArrows and mnShopInitState).
 extern char ResourceIdMenuArrowTiles;
 #define RESOURCE_MENU_ARROW_TILES ((Sint32)&ResourceIdMenuArrowTiles)

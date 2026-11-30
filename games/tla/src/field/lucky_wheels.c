@@ -185,11 +185,11 @@ typedef enum LUCKY_WHEELS_STAGE
 
 // Where each spark picture (a square 2 to 20 pixels on a side) starts: size s (1 to 10) is a square
 // 2s pixels a side, after the smaller squares' pixels.
-const Uint16 LuckyWheelsSparkMetatileOffsets[] = {0, 4, 20, 56, 120, 220, 364, 560, 816, 1140};
+const Uint16 LuckyWheelsSparkPictureOffsets[] = {0, 4, 20, 56, 120, 220, 364, 560, 816, 1140};
 
 // The prize of each wheel symbol (LUCKY_WHEELS_PRIZE), kept in REEL_SAVE.wonPrizes for each winning
 // line.
-const Uint8  LuckyWheelsSymbolPrizes[]         = {
+const Uint8  LuckyWheelsSymbolPrizes[]        = {
     [LUCKY_WHEELS_SHIRT] = LUCKY_WHEELS_PRIZE_UNDERSHIRT,
     [LUCKY_WHEELS_HEART] = LUCKY_WHEELS_PRIZE_HEART_ITEM,
     [LUCKY_WHEELS_BOOT]  = LUCKY_WHEELS_PRIZE_BOOTS,
@@ -1730,7 +1730,7 @@ void fdLuckyWheelsRun(void)
                                         spark->variant / LUCKY_WHEELS_SPARK_SHRINK_TICKS + 1;
 
                                     draw[j & 1](canvas,
-                                                sheet + LuckyWheelsSparkMetatileOffsets[size - 1],
+                                                sheet + LuckyWheelsSparkPictureOffsets[size - 1],
                                                 drawX - size,
                                                 drawY - size,
                                                 size * 2,

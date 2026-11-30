@@ -82,7 +82,7 @@ const Sint8 PauseMenuIcons[8] = {
 // clang-format on
 
 // The sound test's starting music, jingle, sound effect and sound preset.
-const SND_TEST_VALUES DebugSoundTestStartValues = {
+const SOUND_TEST_VALUES DebugSoundTestStartValues = {
     {0, 80, 100, 2}
 };
 

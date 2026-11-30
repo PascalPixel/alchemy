@@ -879,8 +879,8 @@ void scAquaRockStepIntoCurrent(void)
 void scAquaRockDouseDryMoai(void)
 {
     fdMapGridCopyMetatileAttributes(62, 41, 1, 2, 33, 41);
-    fdMapGridCopyMetatileTilesMetatilesRect(125, 32, 3, 13, 96, 32);
-    fdMapGridCopyMetatileTilesMetatilesRect(61, 96, 3, 13, 32, 96);
+    fdMapGridCopyDrawnPicturesRect(125, 32, 3, 13, 96, 32);
+    fdMapGridCopyDrawnPicturesRect(61, 96, 3, 13, 32, 96);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_DRY_MOAI), SPRITE_COLOR_BRG);
     scAquaRockAddMoaiWater(ACTOR_DRY_MOAI);
     syGameFlagSet(FLAG_AQUA_ROCK_DRY_MOAI_FILLED);
@@ -989,7 +989,7 @@ void scAquaRockDouseSummitWaterStone(Sint32 unused, Sint32 id)
     fdMapCopyMetatileAttributeRect(17, 50, 1, 1, 16, 50);
     actor->update = (OBJECT_UPDATE)scAquaRockStopFlashing;
     scAquaRockSetBubbleAnchor(ACTOR_SUMMIT_WATER_STONE);
-    fdMapGridCopyMetatileTilesMetatilesRect(64, 68, 5, 13, 14, 94);
+    fdMapGridCopyDrawnPicturesRect(64, 68, 5, 13, 14, 94);
     fdMapCopyMetatileAttributeRect(64, 68, 5, 8, 14, 34);
     fdScriptWait(30);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
@@ -1035,11 +1035,11 @@ void scAquaRockKeepLeaderPriority(void)
         FIELD_SPR *sprite;
         Sint32     priority;
 
-        sprite                = actor->sprite;
-        priority              = MainRoutineStateWork.movementMode == LEADER_MOVEMENT_KEYS ? 2 : 1;
-        sprite->priority      = priority;
-        sprite->partPriority  = priority;
-        actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
+        sprite                  = actor->sprite;
+        priority                = MainRoutineStateWork.movementMode == LEADER_MOVEMENT_KEYS ? 2 : 1;
+        sprite->priority        = priority;
+        sprite->shadowPriority  = priority;
+        actor->priorityFlags   &= ~ACTOR_PRIORITY_AUTOMATIC;
     }
 }
 
@@ -1305,7 +1305,7 @@ Sint32 scInit(void)
         if (syGameFlagGet(FLAG_AQUA_ROCK_DRY_MOAI_FILLED))
         {
             fdMapGridCopyMetatileAttributes(62, 41, 1, 2, 33, 41);
-            fdMapGridCopyMetatileTilesMetatilesRect(116, 95, 3, 13, 96, 32);
+            fdMapGridCopyDrawnPicturesRect(116, 95, 3, 13, 96, 32);
             fdMapGridCopyMetatilesLayered(122, 95, 3, 13, 32, 96);
             scAquaRockAddMoaiWater(ACTOR_DRY_MOAI);
         }
@@ -1372,7 +1372,7 @@ Sint32 scInit(void)
                 fdActorGetById(ACTOR_WAY_INSIDE)->update          = scActorEmitRipples;
                 fdMapCopyMetatileAttributeRect(15, 48, 1, 1, 16, 48);
                 fdMapCopyMetatileAttributeRect(17, 50, 1, 1, 16, 50);
-                fdMapGridCopyMetatileTilesMetatilesRect(64, 68, 5, 13, 14, 94);
+                fdMapGridCopyDrawnPicturesRect(64, 68, 5, 13, 14, 94);
                 fdMapCopyMetatileAttributeRect(64, 68, 5, 8, 14, 34);
             }
         }

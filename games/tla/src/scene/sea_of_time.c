@@ -196,13 +196,6 @@ enum
     EXIT_BACK_NORTH          = 5
 };
 
-// The great sea's exit 3, back to its own start where the ship sails in from the world map.
-// Unused: no cue or script of the great sea requests it.
-enum
-{
-    EXIT_SWIRLS_TO_START = 3
-};
-
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_SEA_OF_TIME_POSEIDON)
@@ -1641,8 +1634,10 @@ Uint32 SceneExits[] = {
                       SeaOfTimePoseidon,
                       SEA_OF_TIME_POSEIDON_FROM_SEA_OF_TIME_SWIRLS,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(
-        EXIT_SWIRLS_TO_START, SeaOfTimeSwirls, SEA_OF_TIME_SWIRLS_FROM_WORLD_MAP, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_SWIRLS,
+                      SeaOfTimeSwirls,
+                      SEA_OF_TIME_SWIRLS_FROM_WORLD_MAP,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(SEA_OF_TIME_SWIRLS_TO_LEMURIAN_SHIP_TILLER,
                       LemurianShipTiller,
                       LEMURIAN_SHIP_TILLER_FROM_SEA_OF_TIME_SWIRLS,

@@ -6,22 +6,22 @@
 #include "field/engine_stubs.h"
 #include "field/field_engine.h"
 
-extern const SND_TEST_VALUES DebugSoundTestStartValues;
-extern const Uint8           SoundTestMusicString[], SoundTestJingleString[], SoundTestSeString[],
+extern const SOUND_TEST_VALUES DebugSoundTestStartValues;
+extern const Uint8             SoundTestMusicString[], SoundTestJingleString[], SoundTestSeString[],
     SoundTestPresetString[];
 extern Uint8       MsgFullPpAndMoney[];
 extern const Uint8 DebugShortcutNoAbilityName[];
 
-// The sound test's rows (SND_TEST_VALUES.values), and how many sound presets its last row steps
+// The sound test's rows (SOUND_TEST_VALUES.values), and how many sound presets its last row steps
 // through.
-typedef enum SND_TEST_ROW
+typedef enum SOUND_TEST_ROW
 {
     SOUND_TEST_MUSIC        = 0,
     SOUND_TEST_JINGLE       = 1,
     SOUND_TEST_SOUND_EFFECT = 2,
     SOUND_TEST_PRESET       = 3,
     SOUND_TEST_ROWS         = 4
-} SND_TEST_ROW;
+} SOUND_TEST_ROW;
 
 #define SOUND_TEST_PRESETS 5
 
@@ -68,7 +68,7 @@ WINDOW *mnDebugSoundTestOpen(void)
 // and stops the music, and B leaves.
 UNUSED Sint32 mnDebugSoundTestRun(void)
 {
-    SND_TEST_VALUES      test;
+    SOUND_TEST_VALUES    test;
     Sint32               redraw = 1;
     Sint32               cursor = 0;
     SETTINGS_MENU_STATE *state;

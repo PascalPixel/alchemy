@@ -1,11 +1,11 @@
-// Loads the second set of light pictures (FieldCachedTilesB) into VRAM and starts drawing the lit
-// actors (none yet), small, each at its own priority.
-void scLightSpritesInitB(void)
+// Loads the path pieces' glows (FieldPathGlowTiles) into VRAM and starts drawing the lit actors
+// (none yet), small, each at its own priority.
+void scLightSpritesInitPathGlows(void)
 {
     Uint8 *buf = syHeapAllocate(3072);
 
     syWordsClearEntry(LightSpriteActors, sizeof(LightSpriteActors));
-    syDecompressTaggedLZ(FieldCachedTilesB, buf);
+    syDecompressTaggedLZ(FieldPathGlowTiles, buf);
     LightSpriteTile = syVRAMCacheFindFreeEntry();
     mnVRAMLoad(LightSpriteTile, 2048, buf);
     syHeapRelease(buf);

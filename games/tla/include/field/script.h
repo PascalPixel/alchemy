@@ -341,12 +341,12 @@ static inline void fdMapGridCopyMetatilesTo(
 }
 
 // Changes the pictures of part of the room as fdMapGridCopyMetatilesTo does, the rectangle's size
-// before its destination, through fdMapGridCopyMetatileTilesMetatilesRect, which keeps each
-// metatile's attribute bits.
+// before its destination, through fdMapGridCopyDrawnPicturesRect, which keeps each metatile's
+// attribute bits.
 static inline void fdMapGridCopyMetatilesLayered(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(srcX, srcY, width, height, destX, destY);
+    fdMapGridCopyDrawnPicturesRect(srcX, srcY, width, height, destX, destY);
 }
 
 // Sets the colours the screen shows now, where a script's palette fade starts.

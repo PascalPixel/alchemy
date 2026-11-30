@@ -276,11 +276,11 @@ Sint32 scInit(void)
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
                    == JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_ENTRANCE)
-            fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+            fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
                    == JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_GROUND_FLOOR)
-            fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+            fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     }
     if (MainRoutineStateWork.next == (Sint32)&SceneIdJupiterLighthouseBasementPsynergyStone)
     {
@@ -344,9 +344,9 @@ extern Sint32 WhirlwindEndScript[];
 #include "shared/actor_emit_smoke.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at; -1 takes each one's own.

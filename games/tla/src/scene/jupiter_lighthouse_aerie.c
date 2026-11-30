@@ -55,9 +55,9 @@ typedef enum BEAM_SIDE
     BEAM_RIGHT
 } BEAM_SIDE;
 
-// The path blocks' glows, pictures of scLightSpritesInitB's set: the lit channel of the path piece
-// each block carries, from east round to south on the left block and from west round to south on
-// the right.
+// The path blocks' glows, pictures of FieldPathGlowTiles: the lit channel of the path piece each
+// block carries, from east round to south on the left block and from west round to south on the
+// right.
 enum
 {
     GLOW_PATH_EAST_SOUTH = 3,
@@ -124,7 +124,7 @@ void          scJupiterLighthouseStartBeamFlicker(ACTOR *actor);
 void          scJupiterLighthouseStopBeamFlicker(ACTOR *actor);
 
 void          scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side);
-void          scLightSpritesInitB(void);
+void          scLightSpritesInitPathGlows(void);
 void          scLightSpritesAdd(Sint32 id, Sint32 value);
 
 void          scFieldEffectSpawn(Sint32                x,
@@ -431,7 +431,7 @@ Sint32 scPrepareMap(void)
     ACTOR *actor;
 
     scSetArrivalFlags(0);
-    scLightSpritesInitB();
+    scLightSpritesInitPathGlows();
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_LEFT_ANGEL_SHOT))
     {
         fdActorSetPos(ACTOR_LEFT_PATH_BLOCK, 0, 0);
@@ -836,9 +836,9 @@ void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
 }
 
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.

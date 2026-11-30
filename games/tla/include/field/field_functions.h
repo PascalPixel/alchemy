@@ -216,7 +216,7 @@ void fdMapCopyMetatileAttributeRect(
 // above them, and redraws the copied metatiles that are on screen.
 // fdMapGridCopyMetatileTilesIndicesRect's loop with the narrower mask and the size before the
 // destination: the ROM keeps both.
-void fdMapGridCopyMetatileTilesMetatilesRect(
+void fdMapGridCopyDrawnPicturesRect(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY);
 // Copies a rectangle of map metatiles as they are, with their shape grid bytes, from (srcX, srcY)
 // to (destX, destY), width by height metatiles.

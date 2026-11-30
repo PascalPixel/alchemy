@@ -81,7 +81,7 @@ const Sint16 WeatherRainSplashFrames[80] = {
 
 // {x, y} screen offsets in pixels of a falling rain streak by the ticks it has left
 // (fdWeatherUpdateRain); The Broken Seal has no such table.
-const Sint16 GroundParticlesOffsets[22] = {
+const Sint16 WeatherRainStreakOffsets[22] = {
     -32, -16,
     -48, -23,
     -64, -34,

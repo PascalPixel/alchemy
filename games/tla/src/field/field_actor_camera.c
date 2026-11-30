@@ -48,7 +48,7 @@ void fdActorSystemPlaceSprites(void)
     viewZ   = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
     system  = RamHeapSlots->actorSystem;
     originY = map->origin[1];
-    btRenderLoadDecoder();
+    RENDER_LOAD_DECODER();
     system->used = 0;
     actor        = RamHeapSlots->actors;
     for (i = 0; i < ACTOR_COUNT; i++, actor++)
@@ -296,7 +296,7 @@ void fdActorSystemProjectSprites(void)
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     ACTOR_CAMERA_POINT  unused;
 
-    btRenderLoadDecoder();
+    RENDER_LOAD_DECODER();
     eye    = &camera->eye;
     target = &camera->target;
     if (camera->followEye != NULL)

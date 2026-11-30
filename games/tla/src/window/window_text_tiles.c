@@ -731,9 +731,10 @@ void mnTextDrawNumberInWindow(Sint32 value, Sint32 width, Sint32 window, Sint32 
 #undef TEXT_IS_NARROW_TILE
 
 // Draws a four-digit number after a two-tile label as tiles in window at pixel (offsetX, offsetY):
-// the HP label for variant 0, the party status window's HP; the PP label for variant 1, its PP.
+// the HP label for NUMBER_LABEL_HP, the party status window's HP; the PP label for NUMBER_LABEL_PP,
+// its PP.
 void mnTextDrawPrefixedNumberAtOffset(
-    Sint32 value, WINDOW *window, Sint32 offsetX, Sint32 offsetY, Sint32 variant)
+    Sint32 value, WINDOW *window, Sint32 offsetX, Sint32 offsetY, Sint32 label)
 {
     Uint8      formatted[TEXT_NUMBER_BUFFER_SIZE];
     Uint16     output[8];
@@ -750,7 +751,7 @@ void mnTextDrawPrefixedNumberAtOffset(
     text  = mnStringFormatNumber(formatted, value, 4);
     // Each label is two tiles; the PP label's second is the HP label's in English, German and
     // Japanese (WINDOW_TILE_PP_LABEL_END).
-    if (variant == 0)
+    if (label == NUMBER_LABEL_HP)
     {
         output[0] = WINDOW_TILE_HP_LABEL;
         output[1] = WINDOW_TILE_HP_LABEL_END;

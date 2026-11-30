@@ -243,7 +243,7 @@ SECTIONS
         "*/games/tla/src/field/psynergy_reach.o"(.rodata)
         "*/games/tla/src/field/field_effect_scripts.o"(.rodata)
         "*/games/tla/src/field/field_effect_scripts.o"(.data)
-        "*/games/tla/src/field/actor_variant_motion.o"(.rodata)
+        "*/games/tla/src/field/speaker_voices.o"(.rodata)
         "*/games/tla/src/field/script_commands_tables.o"(.rodata)
         "*/games/tla/src/field/rope_vine_pictures.list.o"(.rodata)
         "*/games/tla/src/field/script_commands_scripts.o"(.rodata)

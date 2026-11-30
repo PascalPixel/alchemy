@@ -64,7 +64,7 @@ StubsField:
 	export_stub fdMapGridGetTerrainKindOrBumpAt
 	export_stub fdMapCopyMetatilesRect
 	export_stub fdMapCopyMetatileAttributeRect
-	export_stub fdMapGridCopyMetatileTilesMetatilesRect
+	export_stub fdMapGridCopyDrawnPicturesRect
 	export_stub fdMapCopyRawMetatilesRect
 	export_stub fdWorldMapSetWindowMetatileTile
 	export_stub fdWorldMapSetWindowMetatileTileAndDraw

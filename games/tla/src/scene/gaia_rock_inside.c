@@ -2559,7 +2559,7 @@ Sint32        scInit(void)
                         fdActorSetSpriteColorMode(serpent, 6);
                         column = 30;
                         row    = 19;
-                        fdMapGridCopyMetatileTilesMetatilesRect(85, 76, 5, 2, column, row);
+                        fdMapGridCopyDrawnPicturesRect(85, 76, 5, 2, column, row);
                         sySoundPlay(SE_CRUMBLE);
                         fdPaletteFadeSetTarget(RGB_WHITE, 0);
                         fdPaletteFadeStartInterpolation(10);
@@ -2570,7 +2570,7 @@ Sint32        scInit(void)
                         fdScriptWait(60);
                         fdActorSetSpriteColorMode(susa, 0);
                         fdActorSetSpriteColorMode(serpent, 0);
-                        fdMapGridCopyMetatileTilesMetatilesRect(85, 74, 5, 2, column, row);
+                        fdMapGridCopyDrawnPicturesRect(85, 74, 5, 2, column, row);
                         susa->paused    = 0;
                         serpent->paused = 0;
                         fdActorSetAnimationSpeed(susa, ANIM_STEP_NORMAL);
@@ -3102,8 +3102,8 @@ Sint32        scInit(void)
         {
             Sint32 row = 20;
 
-            fdMapGridCopyMetatileTilesMetatilesRect(117, 20, 7, 8, 104, row);
-            fdMapGridCopyMetatileTilesMetatilesRect(111, 12, 1, 6, 111, row);
+            fdMapGridCopyDrawnPicturesRect(117, 20, 7, 8, 104, row);
+            fdMapGridCopyDrawnPicturesRect(111, 12, 1, 6, 111, row);
             fdMapGridCopyMetatileAttributes(49, 84, 8, 8, 40, 84);
             fdActorSetPos(ACTOR_FALLING_ALTAR, 0, 0);
         }
@@ -3916,8 +3916,7 @@ Sint32 GaiaRockInsideCaskSetDownScript[] = {
     SC_SPEED(1),
     SC_SET(SW_COLLISION, ACTOR_SOLID | ACTOR_BLOCKED_BY_SOLID),
     SC_SET(SW_MOTION, 0),
-    // Work value 2 is the facing, as SW_FACING is.
-    SC_SET(2, FACING_SOUTH_SOUTHEAST),
+    SC_SET(SW_FACING_DUPLICATE, FACING_SOUTH_SOUTHEAST),
     SC_POSITION(456, -32, 456),
     SC_SET(SW_GROUND, -toFIXED(32)),
     SC_CALL(scGaiaRockInsideCaskRests),

@@ -90,7 +90,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
     decodePicture    = RamHeapSlots->frameScratch;
     if (decodePicture == NULL)
     {
-        btRenderLoadDecoder();
+        RENDER_LOAD_DECODER();
         decodePicture    = RamHeapSlots->frameScratch;
         decoderWasLoaded = FALSE;
     }

@@ -12,27 +12,27 @@ void fdWorldMapMarkPlaceVisited(Sint32 id, Sint32 variant)
 {
     const WORLD_MAP_PLACE *entry = fdWorldMapPlacesGetTable();
 
-    for (; entry->flags != 0; entry++)
+    for (; entry->place != 0; entry++)
     {
         if (entry->visitScene != id)
             continue;
         if (entry->visitEntrance != -1 && variant != entry->visitEntrance)
             continue;
-        syGameFlagSet(FLAG_PLACE_VISITED(entry->flags));
+        syGameFlagSet(FLAG_PLACE_VISITED(entry->place));
         break;
     }
 }
 
-// Returns the value of the flag entry whose flag is flag, or 1 when there is none or its value is
-// 0.
+// Returns the markers of the World Map place numbered flag, or 1 when there is none or its markers
+// are 0.
 Sint32 fdFlagEntriesGetValue(Sint32 flag)
 {
     const WORLD_MAP_PLACE *entry = fdWorldMapPlacesGetTable();
 
-    for (; entry->flags != 0; entry++)
+    for (; entry->place != 0; entry++)
     {
-        if (entry->flags == flag && entry->value != 0)
-            return entry->value;
+        if (entry->place == flag && entry->markers != 0)
+            return entry->markers;
     }
     return 1;
 }

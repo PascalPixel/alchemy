@@ -122,7 +122,7 @@ void                         scJupiterLighthouseHideThePassage(void);
 void                         scJupiterLighthouseLeaveByRedDoorCyclone(void);
 void                         scJupiterLighthouseLeaveByBlueDoorCyclone(void);
 void                         scJupiterLighthouseTryLockedDoor(void);
-void                         scLightSpritesInitA(void);
+void                         scLightSpritesInitChannelPieces(void);
 
 const SCENE_ENTRANCE        *scGetEntrances(void)
 {
@@ -376,7 +376,7 @@ Sint32 scInit(void)
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.entrance
                == JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST)
-        fdActorArriveInRing(MainRoutineStateWork.leaderActorId);
+        fdActorAppearInWhirlwind(MainRoutineStateWork.leaderActorId);
     return 0;
 }
 
@@ -458,9 +458,9 @@ void scFieldEffectSpawn(Sint32                x,
 // Unused here: the aerie's angels and lid are not in this room.
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.

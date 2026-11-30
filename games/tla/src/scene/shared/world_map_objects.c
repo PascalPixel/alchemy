@@ -94,12 +94,12 @@ void          scWorldMapUpdatePlacedActors(void)
         top    = actor->z.fixed - toFIXED(450);
         bottom = actor->z.fixed + toFIXED(300);
     }
-    for (i = 0, slot = WorldMapPlacedActors; i < MAP_SCREEN_PLACE_COUNT && placement->flags != 0;
+    for (i = 0, slot = WorldMapPlacedActors; i < MAP_SCREEN_PLACE_COUNT && placement->place != 0;
          i++, slot++, placement++)
     {
         FIXED px, pz;
 
-        if (placement->value == WORLD_MAP_MARKER_SHIP)
+        if (placement->markers == WORLD_MAP_MARKER_SHIP)
             continue;
         actor = *slot;
         px    = toFIXED(placement->x);

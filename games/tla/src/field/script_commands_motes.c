@@ -243,8 +243,8 @@ void fdEffectUpdateSparkles(void)
 
 #define syDecompressByteLZ ((void (*)(const void *, void *))syDecompressByteLZ)
 
-// Unused: nothing calls fdEffectInitSparklesStub; Aqua Rock and the Apojii Islands keep their own
-// copy (shared/ground_particles_start.c). Starts the sparkles (fdEffectUpdateSparkles): loads their
+// Unused: nothing calls it or its stub; Aqua Rock and the Apojii Islands keep their own copy
+// (shared/ground_particles_start.c). Starts the sparkles (fdEffectUpdateSparkles): loads their
 // tiles and lays every sparkle at the map's top left corner with a staggered timer.
 void fdEffectInitSparkles(void)
 {

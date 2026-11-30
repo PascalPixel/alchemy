@@ -380,8 +380,10 @@ typedef enum CUE_KIND
     CUE_PSYNERGY    = 5,
     CUE_RAISED      = 6, // raised by code
     CUE_TALK_HALTED = 7, // talking to an actor Halt has stopped
-    CUE_PUSH        = 8, // pushing any actor: runs with keys, id before push (fdRunPushMetatile)
-    CUE_PUSHED      = 9  // as CUE_PUSH, once the leader has pushed
+    // Pushing any actor, before the push: fdRunPushMetatile calls it with the metatile's attributes
+    // and the actor's id. fdFindCue never reads its subject, so a scene may write any value there.
+    CUE_PUSH        = 8,
+    CUE_PUSHED      = 9 // as CUE_PUSH, once the leader has pushed
 } CUE_KIND;
 
 // When a Psynergy cue runs around its field Psynergy, control bits 31..28.

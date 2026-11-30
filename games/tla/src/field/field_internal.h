@@ -293,7 +293,7 @@ extern Uint8                    fdRenderCopyStridedCodeSize[];
 // Copies fdRenderDecodePicture into the tick scratch slot, the block sized for the function and the
 // colour tables it keeps after its code; the copy stops at the tables, which the decoder fills
 // itself. As RAM_CODE_LOAD_SLOT, a statement.
-#define btRenderLoadDecoder()                                                                      \
+#define RENDER_LOAD_DECODER()                                                                      \
     do                                                                                             \
     {                                                                                              \
         syDMAXCopy(                                                                                \

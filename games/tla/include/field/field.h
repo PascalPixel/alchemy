@@ -122,7 +122,7 @@ typedef void (*OUTLINE_FN)(Uint32 w, Uint32 h, void *pixels, Uint32 edge, Uint32
 // An affine sprite's matrix, of the 32, in its attr01 word.
 #define OBJ_AFFINE_MATRIX(n) ((n) << 25)
 
-// fdRenderDecodePicture's Thumb entry and ARM code (picture_decode.s), which btRenderLoadDecoder
+// fdRenderDecodePicture's Thumb entry and ARM code (picture_decode.s), which RENDER_LOAD_DECODER
 // copies into the tick scratch slot.
 extern Uint8       fdRenderDecodePictureCode[];
 
@@ -312,7 +312,7 @@ void   fdEncounterSelectBattleMusic(Sint32 row, Sint32 column);
 
 // The Lucky Dice and Super Lucky Dice games, and the Lucky Wheels' sparks.
 extern const Uint8  SuperLuckyDiceFaceTiles[];
-extern const Uint16 LuckyWheelsSparkMetatileOffsets[];
+extern const Uint16 LuckyWheelsSparkPictureOffsets[];
 void                fdSuperLuckyDiceRun(void);
 void                fdCameraResetViewDefaults(void);
 Sint32 fdLuckyDiceScaleRGB555Buffer(Uint16 *src, Uint16 *dest, FIXED scale, Sint32 count);
@@ -426,7 +426,7 @@ extern const Sint32          FieldEffectLongEffectScript[];
 extern const Uint32          FieldEffectPulseScales[];
 extern const Sint16          LineScrollWaveSine[];
 extern const Sint16          WeatherRainSplashFrames[];
-extern const Sint16          GroundParticlesOffsets[];
+extern const Sint16          WeatherRainStreakOffsets[];
 extern const SPARKLE_PICTURE FieldEffectSparklePictures[];
 // The ground particles' tiles, byte LZ (field_effect_particles.list.tsv).
 extern const Uint8           WeatherParticleTiles[];

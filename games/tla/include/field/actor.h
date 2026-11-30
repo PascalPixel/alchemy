@@ -241,15 +241,15 @@ typedef struct ACTOR
         };
 
         // The leader moving as Sand (fdActorMoveAsSand, fdActorMoveAsSandOnWorldMap) and the puffs
-        // of sand he leaves behind (ActorWakeScript).
+        // of sand he leaves behind (ActorSandPuffScript).
         struct
         {
-            Uint8 unusedBeforeWake[2]; // refused and frozen
+            Uint8 unusedBeforeSandPuff[2]; // refused and frozen
             // The leader's ticks to his next puff, 5 after each.
-            Uint8 wakeTimer;
+            Uint8 sandPuffTimer;
             // A puff's draw depth (its sceneByte, read through ACTOR_PRIORITY_OWN_DEPTH): 100 as
-            // it is made, then 15 counting down as ActorWakeScript runs.
-            Uint8 wakeFrame;
+            // it is made, then 15 counting down as ActorSandPuffScript runs.
+            Uint8 puffDepth;
         };
 
         // An actor showing an item (fdActorSetItemIcon).

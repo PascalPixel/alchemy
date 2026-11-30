@@ -10,8 +10,8 @@ of Venus Lighthouse. All six retail editions (`tbs-ja`, `tbs-en`, `tbs-de`,
 `tbs-es`, `tbs-fr`, and `tbs-it`) compile byte-for-byte from this tree, covering
 201 scenes, every battle formation, and every line of localized dialogue.
 
-It is a wonderful program to wander around in. Camelot built the game in a
-style you rarely see today, favoring plain blocking C and clean cold starts over
+It is a wonderful program to wander around in. Camelot built the game in a style
+you rarely see today, favoring plain blocking C and clean cold starts over
 sprawling state machines. The guides below walk you through how each part of the
 game thinks before you ever have to open a source file.
 
@@ -28,9 +28,9 @@ up:
    loop. Behind the scenes, a short list of per-tick callbacks moves actors,
    scrolls maps, and types dialogue one frame at a time.
 
-Start with **[The system library](../../docs/tbs/engine.md)** to see both ideas in
-action, or open **[Debug Mode](../../docs/tbs/debug.md)** to explore Camelot's
-built-in developer toolkit.
+Start with **[The system library](../../docs/tbs/engine.md)** to see both ideas
+in action, or open **[Debug Mode](../../docs/tbs/debug.md)** to explore
+Camelot's built-in developer toolkit.
 
 ## Guide by division
 

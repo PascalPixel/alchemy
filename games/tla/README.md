@@ -14,9 +14,9 @@ every line of dialogue.
 The Lost Age doubles the cartridge to 16 MB and scales up nearly every system.
 It adds an eight-member party, 29 summons with software-rendered 3D models, the
 Lemurian Ship, Sunshine's Forge, and Super Lucky Dice. Underneath all that new
-content, it runs on the exact same architecture as The Broken Seal, so
-the guides below follow the same seven divisions and point out everything the
-sequel changed.
+content, it runs on the exact same architecture as The Broken Seal, so the
+guides below follow the same seven divisions and point out everything the sequel
+changed.
 
 ## Two ideas to meet first
 

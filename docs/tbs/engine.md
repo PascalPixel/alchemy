@@ -48,8 +48,8 @@ flowchart TD
   File Screen, and the Battle Arena all run as field scenes.
 - **Battle engine (`ENGINE_BATTLE`):** Runs one complete fight and writes back
   whether the party won, fled, or lost.
-- **Lucky Dice (`ENGINE_LUCKY_DICE`) and Lucky Wheels
-  (`ENGINE_LUCKY_WHEELS`):** Run Tolbi's two minigames as standalone engines.
+- **Lucky Dice (`ENGINE_LUCKY_DICE`) and Lucky Wheels (`ENGINE_LUCKY_WHEELS`):**
+  Run Tolbi's two minigames as standalone engines.
 - **Menus and shops are not engines.** They are ordinary blocking C functions
   called from inside the field engine, and they return straight back to their
   caller.

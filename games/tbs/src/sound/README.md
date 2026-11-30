@@ -10,8 +10,8 @@ Camelot's custom IWRAM mixer, and the editable MIDI and WAV sources.
 
 That setup is why town music keeps looping seamlessly when you step inside a
 house, and why a victory fanfare fades smoothly back into the field theme. Below
-are the core notes and a complete file map. For sound ID ranges, player
-slots, and VBlank ducking concepts, see
+are the core notes and a complete file map. For sound ID ranges, player slots,
+and VBlank ducking concepts, see
 [Graphics & Sound](../../../../docs/tbs/assets.md#sound-architecture-and-musicplayer2000-m4a).
 
 ## How it works

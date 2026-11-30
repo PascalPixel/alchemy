@@ -11,8 +11,8 @@ drops stack switching from `sySynch()`, adds four event slots, and moves
 
 Use the sections ahead to trace swapped event passes, compiler codegen changes,
 flash saving, the 15-module ROM layout, a file map, and every system call
-changed from TBS. See [The system library](../../../../docs/tla/engine.md) for the
-conceptual architecture, or
+changed from TBS. See [The system library](../../../../docs/tla/engine.md) for
+the conceptual architecture, or
 [The Broken Seal's system library](../../../tbs/src/system/README.md#sgl-lineage-and-call-reference)
 for the full base SGL call reference.
 
@@ -63,9 +63,9 @@ on the 64 KB chip, leaving two spare slots at all times.
 `syBupWritePart` writes the new copy with an incremented sequence number,
 verifies it by reading it back, and only then retires the older copy. Each copy
 is tagged with a checksum and `ResourceBuildStamp`. Before every read or write,
-the reconstructed flash routines ([`games/common/sdk/flash/`](../../../common/sdk/flash))
-probes which of the four flash vendors' chips is on the cartridge and enforces
-hardware timeouts.
+the reconstructed flash routines
+([`games/common/sdk/flash/`](../../../common/sdk/flash)) probes which of the
+four flash vendors' chips is on the cartridge and enforces hardware timeouts.
 
 ## 16 MB Game Pak, modules, and the resource directory
 

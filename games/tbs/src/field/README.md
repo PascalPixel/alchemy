@@ -51,8 +51,8 @@ strict priority order:
 
 - **Actors (`ActorsWork`):** 64 active slots map from 66 scene actor IDs (`0–7`
   for characters, `8–65` for placements). Most NPCs select one of 7 stock
-  scripts in `actor_scripts.c` (`MovementTypeWanderScript`, etc.), and
-  targeting opcodes act on the actor's watched actor. See
+  scripts in `actor_scripts.c` (`MovementTypeWanderScript`, etc.), and targeting
+  opcodes act on the actor's watched actor. See
   [`../scene/vault.c`](../scene/vault.c) for a short custom script (the boy
   running around Vault's well).
 - **Movement, collision, and targeting:** `SC_PLAYER` eases acceleration and

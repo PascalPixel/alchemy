@@ -72,8 +72,8 @@ assets register in the 2,048-row resource directory.
 
 ![Felix scoops under a puddle in Daila: watch the Psy Crystal rise as the treasure jingle ducks Daila's music](https://alchemy.pascalpixel.com/tla/guides/field/scoop.gif)
 
-All audio routes through `sySoundPlay` in `sound/sound.c`, taking a numeric
-ID from `include/sounds.h`:
+All audio routes through `sySoundPlay` in `sound/sound.c`, taking a numeric ID
+from `include/sounds.h`:
 
 | Range     | Kind                      | Behavior                                                                                      |
 | --------- | ------------------------- | --------------------------------------------------------------------------------------------- |

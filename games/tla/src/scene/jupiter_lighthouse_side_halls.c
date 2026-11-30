@@ -61,7 +61,8 @@ enum
     PILLAR_GAP_Z      = 36
 };
 
-// The entrances at (152, 840) and (696, 840), where Felix arrives in a ring (fdActorDepartInRing).
+// The entrances at (152, 840) and (696, 840), where Felix spins down in a whirlwind
+// (fdActorDepartInRing).
 enum
 {
     ENTRANCE_WEST_RING = 12,

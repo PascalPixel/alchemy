@@ -736,7 +736,7 @@
 #define FLAG_LUNPA_FORTRESS_BARREL_VIAL                       0xfa6
 #define FLAG_LUNPA_FORTRESS_CHEST_POWER_BREAD                 0xfa7
 // Caught or taken from its hook.
-#define FLAG_LUNPA_FORTRESS_METATILE_KEY                      0xf2e
+#define FLAG_LUNPA_FORTRESS_CELL_KEY                          0xf2e
 // Unused: the four swords LunpaFortress's unused pickups give; each sets its flag and nothing tests
 // it.
 #define FLAG_LUNPA_FORTRESS_ARCTIC_BLADE                      0xf2a

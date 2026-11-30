@@ -936,7 +936,7 @@ static void UNUSED scLunpaFortressNoOperationD(void)
 //
 // Talked to from inside the room, the same walk takes him north into the shut door, where he stands
 // on top of it while he holds the key up. The key is put out of sight once taken, and
-// FLAG_LUNPA_FORTRESS_METATILE_KEY keeps it gone.
+// FLAG_LUNPA_FORTRESS_CELL_KEY keeps it gone.
 static void scLunpaFortressTakeCellKey(void)
 {
     fdActorWalkTo(ACTOR_PARTY_LEADER, 264, 792);
@@ -947,7 +947,7 @@ static void scLunpaFortressTakeCellKey(void)
     gmItemShowFound(ITEM_CELL_KEY, 3);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     gmPartyGiveItem(ITEM_CELL_KEY, 0);
-    gmFlagSet(FLAG_LUNPA_FORTRESS_METATILE_KEY);
+    gmFlagSet(FLAG_LUNPA_FORTRESS_CELL_KEY);
     fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY, 0, 0);
 }
 
@@ -3761,7 +3761,7 @@ static void scLunpaFortressInitUpperFloor(void)
     {
         fdActorSetPos(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD, 0, 0);
     }
-    if (gmFlagGet(FLAG_LUNPA_FORTRESS_METATILE_KEY))
+    if (gmFlagGet(FLAG_LUNPA_FORTRESS_CELL_KEY))
     {
         fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY, 0, 0);
     }

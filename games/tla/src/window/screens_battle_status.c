@@ -190,7 +190,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
     for (i = 0; i <= 3; i++)
     {
         iconSlots[i]              = syVRAMCacheAllocateEntry(128);
-        iconSprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], (const void *)-1);
+        iconSprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
     }
     if (listCount != 0)
     {
@@ -606,14 +606,14 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 for (index = 0; index != INVENTORY_SLOTS && (item = unit->inventory[index]) != 0;
                      index++)
                 {
-                    gmItemGetDirectStub(item);
+                    gmItemGetDefinitionStub(item);
                     if (mnItemCheckBattleUse(member, item) == ITEM_BATTLE_USE_OK)
                         entries[count++] = item;
                 }
                 for (index = 0; index != INVENTORY_SLOTS && (item = unit->inventory[index]) != 0;
                      index++)
                 {
-                    gmItemGetDirectStub(item);
+                    gmItemGetDefinitionStub(item);
                     if (mnItemCheckBattleUse(member, item) != ITEM_BATTLE_USE_OK)
                         entries[count++] = item;
                 }
@@ -652,7 +652,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     mnWindowDrawDividerLine(statusWindow, 0, 16, 29, 16);
                     for (j = 0; j <= 3 && (item = entries[rowBase + j]) != 0; j++)
                     {
-                        gmItemGetDirectStub(item);
+                        gmItemGetDefinitionStub(item);
                         mnTextSetColor(TEXT_COLOR_WHITE);
                         if (mnItemCheckBattleUse(member, item) != ITEM_BATTLE_USE_OK)
                             mnTextSetColor(TEXT_COLOR_YELLOW);
@@ -671,7 +671,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     item = 0;
                     for (; j <= 3; j++)
                         iconSprites[j].oam.f.tile =
-                            syVRAMCacheReload(iconSlots[j], (const void *)-1);
+                            syVRAMCacheReload(iconSlots[j], VRAM_CACHE_CLEAR);
                 }
                 if (count > 4)
                     SUMMARY_DRAW_PAGE_MARKS(statusWindow, count, rowBase);
@@ -695,7 +695,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                      && (id = unit->psynergy[index].encodedAction & PSYNERGY_ABILITY_MASK) != 0;
                      index++)
                 {
-                    if (gmAbilityGetDirectStub(id)->flags & ABILITY_USABLE_IN_BATTLE)
+                    if (gmAbilityGetDefinitionStub(id)->flags & ABILITY_USABLE_IN_BATTLE)
                         entries[count++] = id;
                 }
                 entries[count] = 0;
@@ -726,7 +726,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                         mnWindowDrawDividerLine(statusWindow, 0, 16, 29, 16);
                         for (j = 0; j <= 3 && (id = entries[rowBase + j]) != 0; j++)
                         {
-                            ABILITY_DEFINITION *ability = gmAbilityGetDirectStub(id);
+                            ABILITY_DEFINITION *ability = gmAbilityGetDefinitionStub(id);
                             Sint32              range;
                             Sint32              tileFlags;
 
@@ -767,7 +767,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                         id = 0;
                         for (; j <= 3; j++)
                             iconSprites[j].oam.f.tile =
-                                syVRAMCacheReload(iconSlots[j], (const void *)-1);
+                                syVRAMCacheReload(iconSlots[j], VRAM_CACHE_CLEAR);
                     }
                     if (count > 4)
                         SUMMARY_DRAW_PAGE_MARKS(statusWindow, count, rowBase);

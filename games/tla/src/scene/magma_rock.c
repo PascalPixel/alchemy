@@ -44,32 +44,32 @@
 // Rock (scMagmaRockScatterEmbers).
 #define FLAG_WAY_IN_BLASTED             0x8dc
 // Set as Burst breaks each cracked pillar, until the scene is left.
-#define FLAG_CRACKED_PILLAR_A_BURST     FLAG_SCENE_TEMP_00
-#define FLAG_CRACKED_PILLAR_B_BURST     FLAG_SCENE_TEMP_01
-#define FLAG_CRACKED_PILLAR_C_BURST     FLAG_SCENE_TEMP_02
-#define FLAG_CRACKED_PILLAR_D_BURST     FLAG_SCENE_TEMP_03
-#define FLAG_CRACKED_PILLAR_E_BURST     FLAG_SCENE_TEMP_04
+#define FLAG_CRACKED_PILLAR_A_BURST     FLAG_SCENE_TEMP(0x00)
+#define FLAG_CRACKED_PILLAR_B_BURST     FLAG_SCENE_TEMP(0x01)
+#define FLAG_CRACKED_PILLAR_C_BURST     FLAG_SCENE_TEMP(0x02)
+#define FLAG_CRACKED_PILLAR_D_BURST     FLAG_SCENE_TEMP(0x03)
+#define FLAG_CRACKED_PILLAR_E_BURST     FLAG_SCENE_TEMP(0x04)
 // The high west level's crumbling pillars: each one's flag is set once it has cracked under the
 // leader, and the flag after it once it has fallen. The first's is FLAG_CRACKED_PILLAR_A_BURST's
 // too.
-#define FLAG_CRUMBLING_PILLAR_A_CRACKED FLAG_SCENE_TEMP_00
-#define FLAG_CRUMBLING_PILLAR_B_CRACKED FLAG_SCENE_TEMP_02
+#define FLAG_CRUMBLING_PILLAR_A_CRACKED FLAG_SCENE_TEMP(0x00)
+#define FLAG_CRUMBLING_PILLAR_B_CRACKED FLAG_SCENE_TEMP(0x02)
 // Set once Felix has been on the cave mouth's metatile (scMagmaRockEnterCave), so that when the
 // game moves him onto it he is not sent straight in; his next step there by himself clears it
 // (scMagmaRockResetCaveDoor).
-#define FLAG_CAVE_DOOR_USED             FLAG_SCENE_TEMP_F8
+#define FLAG_CAVE_DOOR_USED             FLAG_SCENE_TEMP(0xf8)
 // Set while Felix stands just behind the high west level's statue, the one place Burst can wake it
 // from (scMagmaRockReadyHighWestStatue).
-#define FLAG_HIGH_WEST_STATUE_READY     FLAG_SCENE_TEMP_12
+#define FLAG_HIGH_WEST_STATUE_READY     FLAG_SCENE_TEMP(0x12)
 // Set while a fireball knocks Felix off the high east wall (scMagmaRockKnockLeaderOffWall); the
 // fireballs stop whooshing meanwhile.
-#define FLAG_LEADER_KNOCKED_DOWN        FLAG_SCENE_TEMP_60
+#define FLAG_LEADER_KNOCKED_DOWN        FLAG_SCENE_TEMP(0x60)
 // The cliff's low east level: each vine Growth has grown there.
-#define FLAG_VINE_A_GROWN               FLAG_SCENE_TEMP_50
-#define FLAG_VINE_B_GROWN               FLAG_SCENE_TEMP_51
-#define FLAG_VINE_C_GROWN               FLAG_SCENE_TEMP_52
+#define FLAG_VINE_A_GROWN               FLAG_SCENE_TEMP(0x50)
+#define FLAG_VINE_B_GROWN               FLAG_SCENE_TEMP(0x51)
+#define FLAG_VINE_C_GROWN               FLAG_SCENE_TEMP(0x52)
 // Its low west level: the rope Lash ties between the two posts.
-#define FLAG_LOW_WEST_ROPE_LASHED       FLAG_SCENE_TEMP_50
+#define FLAG_LOW_WEST_ROPE_LASHED       FLAG_SCENE_TEMP(0x50)
 
 // The cliff's four levels, by the last entrance of each: its high west and high east halves, then
 // the low west and low east halves below them. They share one map, but to the player each is a

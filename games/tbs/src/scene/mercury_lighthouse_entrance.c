@@ -138,10 +138,10 @@ typedef enum MERCURY_LIGHTHOUSE_ENTRANCE_ACTOR_ID
 // Scene flags, kept while the party stays here.
 enum
 {
-    FLAG_MIA_GOES_IN_SEEN         = FLAG_SCENE_TEMP_50,
-    FLAG_DROP_FROM_ABOVE_SEEN     = FLAG_SCENE_TEMP_51,
+    FLAG_MIA_GOES_IN_SEEN         = FLAG_SCENE_TEMP(0x50),
+    FLAG_DROP_FROM_ABOVE_SEEN     = FLAG_SCENE_TEMP(0x51),
     // The Lizard Man has stepped into the leader's column.
-    FLAG_LIZARD_MAN_STEPPED_ASIDE = FLAG_SCENE_TEMP_05
+    FLAG_LIZARD_MAN_STEPPED_ASIDE = FLAG_SCENE_TEMP(0x05)
 };
 
 static void scMercuryLighthouseEntranceLizardManBlocksMia(void);

@@ -373,50 +373,50 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 #include "shared/log_ride.c"
 
 // The first room's upright log lies at the pool's east bank.
-#define FLAG_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_EAST                FLAG_AREA_TEMP_01
+#define FLAG_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_EAST                FLAG_AREA_TEMP(0x01)
 // The first room's left crosswise log lies below the ledge on the north side.
-#define FLAG_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_NORTH              FLAG_AREA_TEMP_02
+#define FLAG_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_NORTH              FLAG_AREA_TEMP(0x02)
 // The first room's right crosswise log lies below the ledge with the chest.
-#define FLAG_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_NORTH               FLAG_AREA_TEMP_03
+#define FLAG_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_NORTH               FLAG_AREA_TEMP(0x03)
 // Zephyr's room's upright log lies at the east end of the pool, below Zephyr's ledge.
-#define FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_EAST_END         FLAG_AREA_TEMP_04
+#define FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_EAST_END         FLAG_AREA_TEMP(0x04)
 // Zephyr's room's upright log lies against the west wall, a metatile west of where it starts,
 // unless it has since been taken to the east end.
-#define FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_WEST_END         FLAG_AREA_TEMP_05
+#define FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_WEST_END         FLAG_AREA_TEMP(0x05)
 // Zephyr's room's crosswise log lies at the pool's south shore.
-#define FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_SOUTH           FLAG_AREA_TEMP_06
+#define FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_SOUTH           FLAG_AREA_TEMP(0x06)
 // The crosswise log in Zephyr's room's long channel lies at its north end.
-#define FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_NORTH            FLAG_AREA_TEMP_07
+#define FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_NORTH            FLAG_AREA_TEMP(0x07)
 // The Dragon's Eye room's upright log lies at the head of the long channel.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END    FLAG_AREA_TEMP_08
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END    FLAG_AREA_TEMP(0x08)
 // The Dragon's Eye room's upright log lies in the middle of the pool, below the stump, where a
 // crosswise log stopped it.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_MIDDLE      FLAG_AREA_TEMP_09
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_MIDDLE      FLAG_AREA_TEMP(0x09)
 // The upright log in the Dragon's Eye room's small south-west pool lies at the pool's west side.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_SECOND_LOG_WEST       FLAG_AREA_TEMP_0A
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_SECOND_LOG_WEST       FLAG_AREA_TEMP(0x0a)
 // The Dragon's Eye room's upper crosswise log lies at the head of the channel.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_NORTH_END   FLAG_AREA_TEMP_0B
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_NORTH_END   FLAG_AREA_TEMP(0x0b)
 // The upper crosswise log lies a metatile down the channel from its head.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_UPPER_STOP  FLAG_AREA_TEMP_0C
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_UPPER_STOP  FLAG_AREA_TEMP(0x0c)
 // The upper crosswise log lies halfway down the channel.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE      FLAG_AREA_TEMP_0D
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE      FLAG_AREA_TEMP(0x0d)
 // The upper crosswise log lies a metatile below halfway. No move sets it.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP  FLAG_AREA_TEMP_0E
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP  FLAG_AREA_TEMP(0x0e)
 // The Dragon's Eye room's lower crosswise log lies a metatile below the channel's head, as far up
 // as it goes.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_NORTH_END  FLAG_AREA_TEMP_0F
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_NORTH_END  FLAG_AREA_TEMP(0x0f)
 // The lower crosswise log lies two metatiles below the channel's head.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_UPPER_STOP FLAG_AREA_TEMP_10
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_UPPER_STOP FLAG_AREA_TEMP(0x10)
 // The lower crosswise log lies halfway down the channel, beside the stump.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_MIDDLE     FLAG_AREA_TEMP_11
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_MIDDLE     FLAG_AREA_TEMP(0x11)
 // The lower crosswise log lies a metatile below halfway. No move sets it.
-#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_LOWER_STOP FLAG_AREA_TEMP_12
+#define FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_LOWER_STOP FLAG_AREA_TEMP(0x12)
 // The Arctic Blade's room's crosswise log lies at the pool's south shore.
-#define FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_FIRST_LOG_SOUTH      FLAG_AREA_TEMP_13
+#define FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_FIRST_LOG_SOUTH      FLAG_AREA_TEMP(0x13)
 // The Arctic Blade's room's upright log lies at the pool's west shore.
-#define FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_SECOND_LOG_WEST      FLAG_AREA_TEMP_14
+#define FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_SECOND_LOG_WEST      FLAG_AREA_TEMP(0x14)
 // The upright log in the south half of the Arctic Blade's room lies at the pool's east side.
-#define FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_THIRD_LOG_EAST       FLAG_AREA_TEMP_15
+#define FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_THIRD_LOG_EAST       FLAG_AREA_TEMP(0x15)
 
 // Ends a log's move by fading out the sound of the moving water, then puts its room's logs and
 // their metatiles to rights.

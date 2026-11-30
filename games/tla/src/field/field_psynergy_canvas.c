@@ -549,7 +549,7 @@ void fdParticleUpdate(FIELD_PARTICLE *effect)
             if (effect->updateMotion != 0)
                 fdParticleUpdateMotion(effect);
             if (effect->render != 0)
-                fdEffectDrawScaledActor(effect);
+                fdParticleDraw(effect);
         }
     }
 }
@@ -563,7 +563,7 @@ void fdParticleUpdate(FIELD_PARTICLE *effect)
 
 // Draws a field particle at its screen position and scale, when it is near the screen: x from -32
 // to 272 pixels and z from -32 to 224, both exclusive.
-void fdEffectDrawScaledActor(FIELD_PARTICLE *object)
+void fdParticleDraw(FIELD_PARTICLE *object)
 {
     SPR   *sprite;
     Sint32 offset;
@@ -717,7 +717,7 @@ void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z)
 }
 
 // Frees a field particle's sprite and clears the particle, leaving it inactive.
-void fdEffectClearOwnedSlot(FIELD_PARTICLE *effect)
+void fdParticleFree(FIELD_PARTICLE *effect)
 {
     if (effect->sprite)
         fdSpriteDestroyStub(effect->sprite);

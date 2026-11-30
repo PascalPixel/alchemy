@@ -205,7 +205,7 @@ again:
     }
 
     if (state == OUT_AND_BACK_FLYING_BACK && fdParticleHasPendingTarget(effect) == 0)
-        fdEffectClearOwnedSlot(effect);
+        fdParticleFree(effect);
 }
 
 #define IMPACT_SHARDS 12

@@ -15719,7 +15719,7 @@ msgctxt "MsgSlotsControls"
 msgid "03897"
 msgstr "{button_icon:1}:Aziona      {button_icon:2}:Esci"
 
-msgctxt "MsgSlotsStopReels"
+msgctxt "MsgSlotsStop"
 msgid "03898"
 msgstr "{button_icon:4}:Stop ruote"
 

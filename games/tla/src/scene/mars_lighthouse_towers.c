@@ -48,14 +48,14 @@
 #define FLAG_EAST_WALL_BURST               0xa45
 #define FLAG_CENTER_WALL_BURST             0xa46
 // The Mars tower's button, and the Mercury tower's two puddles, each held while in that tower.
-#define FLAG_BUTTON_PRESSED                FLAG_SCENE_TEMP_20
-#define FLAG_UPPER_PUDDLE_FROZEN           FLAG_SCENE_TEMP_20
-#define FLAG_CENTER_PUDDLE_FROZEN          FLAG_SCENE_TEMP_21
+#define FLAG_BUTTON_PRESSED                FLAG_SCENE_TEMP(0x20)
+#define FLAG_UPPER_PUDDLE_FROZEN           FLAG_SCENE_TEMP(0x20)
+#define FLAG_CENTER_PUDDLE_FROZEN          FLAG_SCENE_TEMP(0x21)
 // The Mercury tower's pipes all in line: no fire bursts from the pipes' ends.
-#define FLAG_PIPELINE_MENDED               FLAG_AREA_TEMP_50
+#define FLAG_PIPELINE_MENDED               FLAG_AREA_TEMP(0x50)
 // The camera has been shown the mended pipeline.
-#define FLAG_SAW_PIPELINE_MENDED           FLAG_AREA_TEMP_51
-#define FLAG_BLOCK_DROPPED                 FLAG_AREA_TEMP_58
+#define FLAG_SAW_PIPELINE_MENDED           FLAG_AREA_TEMP(0x51)
+#define FLAG_BLOCK_DROPPED                 FLAG_AREA_TEMP(0x58)
 
 // The Jupiter tower's exit and entrance by its hole, which drops the party back to the tower's
 // first room.

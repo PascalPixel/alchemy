@@ -114,7 +114,7 @@ enum
 
 // An area flag, plus the party member (0 to 3) who carried the Shaman's Rod when it was handed over
 // before the aerie's first battle. A defeat gives it back.
-#define FLAG_SHAMANS_ROD_CARRIED_BY FLAG_AREA_TEMP_45
+#define FLAG_SHAMANS_ROD_CARRIED_BY FLAG_AREA_TEMP(0x45)
 
 // Area flags that choose the aerie's field music after each battle.
 //
@@ -126,8 +126,8 @@ enum
 // Stones in the same two flags, which no one goes back down to see.
 enum
 {
-    FLAG_AERIE_FIRST_BATTLE_BEGUN  = FLAG_AREA_TEMP_50,
-    FLAG_AERIE_SECOND_BATTLE_BEGUN = FLAG_AREA_TEMP_51
+    FLAG_AERIE_FIRST_BATTLE_BEGUN  = FLAG_AREA_TEMP(0x50),
+    FLAG_AERIE_SECOND_BATTLE_BEGUN = FLAG_AREA_TEMP(0x51)
 };
 
 static void scVenusLighthouseAerieFloatPlatforms(void);
@@ -294,15 +294,15 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 #include "shared/floating_platform.c"
 
 // Saturos and Menardi slide together as they fuse.
-#define FLAG_VENUS_AERIE_FUSION_SLIDING FLAG_SCENE_TEMP_34
+#define FLAG_VENUS_AERIE_FUSION_SLIDING FLAG_SCENE_TEMP(0x34)
 // Saturos and Menardi grow as they fuse.
-#define FLAG_VENUS_AERIE_FUSION_GROWING FLAG_SCENE_TEMP_35
+#define FLAG_VENUS_AERIE_FUSION_GROWING FLAG_SCENE_TEMP(0x35)
 // The beacon has erupted, and its particles rise higher.
-#define FLAG_VENUS_AERIE_BEACON_ERUPTED FLAG_SCENE_TEMP_36
+#define FLAG_VENUS_AERIE_BEACON_ERUPTED FLAG_SCENE_TEMP(0x36)
 // The beacon's light has lifted the party and flashed white.
-#define FLAG_VENUS_AERIE_PARTY_LIFTED   FLAG_SCENE_TEMP_37
+#define FLAG_VENUS_AERIE_PARTY_LIFTED   FLAG_SCENE_TEMP(0x37)
 // The leader stands on one of the floating platforms.
-#define FLAG_VENUS_AERIE_ON_PLATFORM    FLAG_SCENE_TEMP_50
+#define FLAG_VENUS_AERIE_ON_PLATFORM    FLAG_SCENE_TEMP(0x50)
 
 // Walking off the edge of the floor or of a platform toward the next one, Isaac springs and leaps
 // two metatiles across onto it, if there is somewhere to land.

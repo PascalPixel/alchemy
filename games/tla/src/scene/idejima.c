@@ -31,7 +31,7 @@
 
 // Set once the leader has been walked back from the edge of the map by scIdejimaCatchUpWithFelix,
 // so the next one to catch up finds him there.
-#define FLAG_IDEJIMA_LEADER_WALKED_BACK FLAG_SCENE_TEMP_00
+#define FLAG_IDEJIMA_LEADER_WALKED_BACK FLAG_SCENE_TEMP(0x00)
 
 // The entrances the cues are chosen by: two at the foot of the mountain, where only the unseen door
 // answers, and the two of the island run aground.

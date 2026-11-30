@@ -132,37 +132,37 @@ enum
 };
 
 // For this visit: the room's unseen blocks drawn (scDehkanPlateauRestoreBlocks).
-#define FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN FLAG_SCENE_TEMP_00
+#define FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN FLAG_SCENE_TEMP(0x00)
 // The leader stands on the crack he has just opened; set until he steps off.
-#define FLAG_STANDING_ON_OPENED_CRACK    FLAG_SCENE_TEMP_01
+#define FLAG_STANDING_ON_OPENED_CRACK    FLAG_SCENE_TEMP(0x01)
 // Cannon's cave's stake's metatile holds the attributes scDehkanPlateauEnterLowerPath gives it
 // while the leader is on the lower path.
-#define FLAG_STAKE_METATILE_CHANGED      FLAG_SCENE_TEMP_02
+#define FLAG_STAKE_METATILE_CHANGED      FLAG_SCENE_TEMP(0x02)
 // Each room's stake Pounded into the ground, by its list's flag.
-#define FLAG_ENTRANCE_STAKE_POUNDED      FLAG_SCENE_TEMP_03
-#define FLAG_PILLARS_STAKE_POUNDED       FLAG_SCENE_TEMP_04
-#define FLAG_TIGHTROPES_STAKE_POUNDED    FLAG_SCENE_TEMP_05
-#define FLAG_POUND_CUBE_STAKE_POUNDED    FLAG_SCENE_TEMP_06
+#define FLAG_ENTRANCE_STAKE_POUNDED      FLAG_SCENE_TEMP(0x03)
+#define FLAG_PILLARS_STAKE_POUNDED       FLAG_SCENE_TEMP(0x04)
+#define FLAG_TIGHTROPES_STAKE_POUNDED    FLAG_SCENE_TEMP(0x05)
+#define FLAG_POUND_CUBE_STAKE_POUNDED    FLAG_SCENE_TEMP(0x06)
 // Cannon's cave's stake, Pounded into the ground so Cannon is cornered.
-#define FLAG_CANNON_ROOM_STAKE_POUNDED   FLAG_SCENE_TEMP_07
+#define FLAG_CANNON_ROOM_STAKE_POUNDED   FLAG_SCENE_TEMP(0x07)
 // The rope bridge's stretch's rope, tied by Lash from its low post to its high one.
-#define FLAG_TIGHTROPES_ROPE_LASHED      FLAG_SCENE_TEMP_08
+#define FLAG_TIGHTROPES_ROPE_LASHED      FLAG_SCENE_TEMP(0x08)
 // Cannon met in Cannon's cave on this visit, or already in the party.
-#define FLAG_CANNON_MET                  FLAG_SCENE_TEMP_09
+#define FLAG_CANNON_MET                  FLAG_SCENE_TEMP(0x09)
 // The first stretch's stone pillar, Moved into the gap, where it stays.
-#define FLAG_ENTRANCE_PILLAR_IN_GAP      FLAG_AREA_TEMP_01
+#define FLAG_ENTRANCE_PILLAR_IN_GAP      FLAG_AREA_TEMP(0x01)
 // A room's crumbling pillars, two flags to a pillar in its list's order: the first set once it
 // cracks, the next once it crumbles (scCrumblingPillarStep).
-#define FLAG_PILLAR_CRACKED(n)           (FLAG_SCENE_TEMP_10 + 2 * (n))
+#define FLAG_PILLAR_CRACKED(n)           (FLAG_SCENE_TEMP(0x10) + 2 * (n))
 #define FLAG_PILLAR_CRUMBLED(n)          (FLAG_PILLAR_CRACKED(n) + 1)
 // The first of a room's crack flags, one a listed crack, set while the crack is open
 // (DEFINE_DEHKAN_PLATEAU_RESTORE_CRACKS).
-#define FLAG_CRACK_OPENED_FIRST          FLAG_SCENE_TEMP_40
+#define FLAG_CRACK_OPENED_FIRST          FLAG_SCENE_TEMP(0x40)
 #define FLAG_CRACK_OPENED(n)             (FLAG_CRACK_OPENED_FIRST + (n))
 // The crack the party fell through, one flag for each landing entrance from FIRST_LANDING_ENTRANCE,
 // for the landing drawn below it.
-#define FLAG_FELL_THROUGH_FIRST          FLAG_AREA_TEMP_20
-#define FLAG_FELL_THROUGH_LAST           FLAG_AREA_TEMP_5F
+#define FLAG_FELL_THROUGH_FIRST          FLAG_AREA_TEMP(0x20)
+#define FLAG_FELL_THROUGH_LAST           FLAG_AREA_TEMP(0x5f)
 #define FIRST_LANDING_ENTRANCE           11
 #define LAST_LANDING_ENTRANCE            39
 #define FLAG_FELL_THROUGH(entrance)      (FLAG_FELL_THROUGH_FIRST + (entrance) - FIRST_LANDING_ENTRANCE)

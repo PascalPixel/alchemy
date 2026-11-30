@@ -10340,7 +10340,7 @@ msgctxt "MsgSlotsControls"
 msgid "02559"
 msgstr "{button_icon:1}:Aziona      {button_icon:2}:Esci"
 
-msgctxt "MsgSlotsStopReels"
+msgctxt "MsgSlotsStop"
 msgid "02560"
 msgstr "{button_icon:4}:Bloc. ruote"
 

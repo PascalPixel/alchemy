@@ -26,7 +26,7 @@
 Sint32 fdMapGridGetMetatileBehavior();
 
 // Set while the leader stands on the button by the door, which holds it open.
-#define FLAG_DOOR_BUTTON_HELD FLAG_SCENE_TEMP_00
+#define FLAG_DOOR_BUTTON_HELD FLAG_SCENE_TEMP(0x00)
 
 // The pillar the party pushes onto the button by the door, after the four winged statues in
 // ActorPlacements.
@@ -232,12 +232,15 @@ Sint32 scInit(void)
         && MainRoutineStateWork.entrance <= WAY_CRACKED_TILES_UP_TO_AERIE_WEST_ROOM)
     {
         scCrackedTileFind(
-            METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 20, 31);
+            METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 20, 31);
     }
     else
     {
-        scCrackedTileFind(
-            METATILE_BEHAVIOR_SINGLE_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 21, 31);
+        scCrackedTileFind(METATILE_BEHAVIOR_SINGLE_CRACKED_TILE,
+                          FLAG_SCENE_TEMP(0x80),
+                          FLAG_AREA_TEMP(0x80),
+                          21,
+                          31);
         scCrackedTilePlaceLanding(
             21, -3, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
     }

@@ -247,13 +247,14 @@ void btPlaybackRun(void)
         {
             // Show the arrow and wait for the player, as btMessageWaitForAdvance does, but with an
             // opaque arrow.
-            MENU_SPR             *prompt       = &events->arrow;
-            Uint8                *arrowTiles   = BattleMessageAdvanceArrowTiles;
-            Sint32                pictureTiles = (Sint32)arrowTiles + ((TickCount >> 2) & 7) * 128;
-            BATTLE_MESSAGE_STATE *display      = RamHeapSlots->battleMsg;
-            WINDOW               *window       = display->window;
-            MESSAGE              *msg          = display->msg;
-            Sint32                x            = 0;
+            MENU_SPR *prompt     = &events->arrow;
+            Uint8    *arrowTiles = BattleMessageAdvanceArrowTiles;
+            Sint32    pictureTiles =
+                (Sint32)arrowTiles + ((TickCount >> 2) & 7) * ADVANCE_ARROW_PICTURE_BYTES;
+            BATTLE_MESSAGE_STATE *display = RamHeapSlots->battleMsg;
+            WINDOW               *window  = display->window;
+            MESSAGE              *msg     = display->msg;
+            Sint32                x       = 0;
 
             if (events->arrowResource == -1)
                 events->arrowResource = battle->arrowTiles;

@@ -82,7 +82,7 @@ ResourceDirectoryTable:
 	resource KolimaForestBackdrop, BattleKolimaForestBackdrop
 	resource TretTreeRoomsBackdrop, BattleTretTreeRoomsBackdrop
 	resource GomaCaveBackdrop, BattleGomaCaveBackdrop
-	resource RoomsBackdrop, BattleRoomsBackdrop
+	resource StoreroomBackdrop, BattleStoreroomBackdrop
 	resource AltinPeakBackdrop, BattleAltinPeakBackdrop
 	resource TolbiShipDeckBackdrop, BattleTolbiShipDeckBackdrop
 	resource MercuryLighthouseBackdrop, BattleMercuryLighthouseBackdrop

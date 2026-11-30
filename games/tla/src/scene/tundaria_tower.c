@@ -129,12 +129,12 @@ typedef enum TUNDARIA_TOWER_WAY
 // Burst broke the icy wall at the end of the left door's way, in the room whose ice floor reflects
 // Felix.
 #define FLAG_MIRROR_WALL_BURST       0x94b
-#define FLAG_REFLUX_APPEARED         FLAG_SCENE_TEMP_00
-#define FLAG_FIGHTING_REFLUX         FLAG_SCENE_TEMP_01
+#define FLAG_REFLUX_APPEARED         FLAG_SCENE_TEMP(0x00)
+#define FLAG_FIGHTING_REFLUX         FLAG_SCENE_TEMP(0x01)
 // The first of four: Pound flattened ice column n.
-#define FLAG_ICE_COLUMN_POUNDED      FLAG_SCENE_TEMP_00
+#define FLAG_ICE_COLUMN_POUNDED      FLAG_SCENE_TEMP(0x00)
 // Reveal shows the hidden way through the icy wall at the dead end beyond the room of pillars.
-#define FLAG_HIDDEN_WAY_REVEALED     FLAG_SCENE_TEMP_12
+#define FLAG_HIDDEN_WAY_REVEALED     FLAG_SCENE_TEMP(0x12)
 
 // How far a standing ice column's top rises over the ground under it, in height steps of 8 pixels.
 #define ICE_COLUMN_HEIGHT_STEPS      4

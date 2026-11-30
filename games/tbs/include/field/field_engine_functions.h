@@ -204,7 +204,7 @@ void           fdParticleSetPos(FIELD_PARTICLE *effect, Sint32 x, Sint32 z);
 void           fdParticleSetAnimation(FIELD_PARTICLE *effect, Sint32 mode);
 void           fdParticleSetCallback(FIELD_PARTICLE *effect, EFFECT_CALLBACK callback);
 void           fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, FIXED z);
-void           fdEffectClearOwnedSlot(FIELD_PARTICLE *effect);
+void           fdParticleFree(FIELD_PARTICLE *effect);
 void           fdCameraWorldToScreen(struct VECTOR3 *pos);
 Sint32         fdSpeakerGetVoice(Uint32 spriteId);
 void           fdPartyClearUnusableShortcuts(void);

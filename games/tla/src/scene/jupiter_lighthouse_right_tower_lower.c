@@ -54,7 +54,7 @@ typedef enum PATH_BLOCK_PLACE
 // The pillar stands on the button by the pit: the bridge stays across it.
 #define FLAG_BUTTON_PILLAR_PLACED     0xa1b
 // Set while Felix stands on the button, which holds the bridge across.
-#define FLAG_BRIDGE_BUTTON_HELD       FLAG_SCENE_TEMP_02
+#define FLAG_BRIDGE_BUTTON_HELD       FLAG_SCENE_TEMP(0x02)
 
 // The east hall's three gaps, by metatile.
 #define EAST_GAP_METATILE_X           35

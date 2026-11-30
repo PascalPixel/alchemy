@@ -153,18 +153,18 @@ typedef enum LAMAKAN_DESERT_METATILE_BEHAVIOR
 enum
 {
     // A bath, a pit or the Manticore is under way.
-    FLAG_DESERT_SCRIPT_RUNNING = FLAG_SCENE_TEMP_00,
+    FLAG_DESERT_SCRIPT_RUNNING = FLAG_SCENE_TEMP(0x00),
     // Reveal shows the desert's secrets.
-    FLAG_SECRETS_REVEALED      = FLAG_SCENE_TEMP_01,
+    FLAG_SECRETS_REVEALED      = FLAG_SCENE_TEMP(0x01),
     // The heat gauge has passed a quarter, where the first complaints come.
-    FLAG_HEAT_QUARTER          = FLAG_AREA_TEMP_00,
-    FLAG_HEAT_HALF             = FLAG_AREA_TEMP_01,
-    FLAG_HEAT_THREE_QUARTERS   = FLAG_AREA_TEMP_02,
+    FLAG_HEAT_QUARTER          = FLAG_AREA_TEMP(0x00),
+    FLAG_HEAT_HALF             = FLAG_AREA_TEMP(0x01),
+    FLAG_HEAT_THREE_QUARTERS   = FLAG_AREA_TEMP(0x02),
     // Who has complained since the gauge last passed a mark: one per party member, in the order of
     // their actors.
-    FLAG_GARET_COMPLAINED      = FLAG_AREA_TEMP_03,
-    FLAG_IVAN_COMPLAINED       = FLAG_AREA_TEMP_04,
-    FLAG_MIA_COMPLAINED        = FLAG_AREA_TEMP_05
+    FLAG_GARET_COMPLAINED      = FLAG_AREA_TEMP(0x03),
+    FLAG_IVAN_COMPLAINED       = FLAG_AREA_TEMP(0x04),
+    FLAG_MIA_COMPLAINED        = FLAG_AREA_TEMP(0x05)
 };
 
 // The actors, numbered in the order of each scene's actor placements from ACTOR_FIRST_PLACED.
@@ -194,8 +194,8 @@ enum
 // Desert.
 enum
 {
-    FLAG_LAMAKAN_DESERT_FIRST_PSYNERGY_STONE  = FLAG_AREA_TEMP_50,
-    FLAG_LAMAKAN_DESERT_SECOND_PSYNERGY_STONE = FLAG_AREA_TEMP_51
+    FLAG_LAMAKAN_DESERT_FIRST_PSYNERGY_STONE  = FLAG_AREA_TEMP(0x50),
+    FLAG_LAMAKAN_DESERT_SECOND_PSYNERGY_STONE = FLAG_AREA_TEMP(0x51)
 };
 
 // A secret of the east and Smog scenes is a 4-by-2 patch of the map grid. On entry each is saved to

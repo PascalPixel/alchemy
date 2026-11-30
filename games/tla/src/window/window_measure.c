@@ -251,7 +251,7 @@ void mnTextMeasureDecoded(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeight
                 mnTextResetStyle();
                 // Fall through.
             case TEXT_END             : goto done;
-            case 14                   :
+            case TEXT_UNUSED_14       :
             case TEXT_ACTOR_NAME_START: entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
             case TEXT_COLOR           :
             case TEXT_LINE_SPACING    :
@@ -428,7 +428,7 @@ void mnTextMeasureAllPages(Sint32 entryIndex, Uint32 *outWidth, Uint32 *outHeigh
                 page++;
                 mnTextResetStyle();
                 break;
-            case 14:
+            case TEXT_UNUSED_14:
             case TEXT_ACTOR_NAME_START: entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
             case TEXT_COLOR           :
             case TEXT_LINE_SPACING    :

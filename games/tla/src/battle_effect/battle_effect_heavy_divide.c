@@ -612,7 +612,7 @@ void btEffectRunWyrdCurse(BATTLE_EFFECT_PARM *args)
         half = size / 2;
         syWordsClear(state->sheet + WYRD_CURSE_GLOW,
                      WYRD_CURSE_GLOW_SIZE * WYRD_CURSE_GLOW_SIZE * 2);
-        btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+        btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
         y      = 0;
         offset = 0;
     nextRow:
@@ -880,7 +880,7 @@ void btEffectRunRadiantFire(BATTLE_EFFECT_PARM *args)
     discs    = (Sint16 *)state->sheet;
     for (i = 0; i != RADIANT_FIRE_DISCS; i++)
     {
-        btEffectDrawShadedCircles((void *)(offset + cells), size, toFIXED(2673) / 2048);
+        btEffectDrawShadedDiscQuarter((void *)(offset + cells), size, toFIXED(2673) / 2048);
         discs[i]  = offset;
         offset   += (i * 2 + 3) * size / 2;
         size     += 2;

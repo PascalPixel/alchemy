@@ -90,12 +90,12 @@ typedef struct TEXTURE
     void  *pixels;
 } TEXTURE;
 
-// A point or a velocity, 16.16 pixels.
-typedef struct POINT2_D
+// A two-coordinate vector, x and y: a position or a velocity, 16.16 pixels.
+typedef struct VECTOR2
 {
     FIXED x;
     FIXED y;
-} POINT2_D;
+} VECTOR2;
 
 // A sprite's scale across and down, 16.16, as an effect keeps it in a local (SPR_SCALE is the same
 // pair as a union with an array).
@@ -697,7 +697,7 @@ void btEffectRunDoublestep(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunPoisonGel(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunRisingVenom(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunSack(struct BATTLE_EFFECT_PARM *args);
-void btEffectRunFireDanceUnleash(struct BATTLE_EFFECT_PARM *args);
+void btEffectRunFireDancePhoenix(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunStunMuscle(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunRollingFlame(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunCage(struct BATTLE_EFFECT_PARM *args);
@@ -749,12 +749,13 @@ void btEffectRunMeteor(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunOuterSpace(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunCybele(struct BATTLE_EFFECT_PARM *effect);
 
-// Fills a size by size/2 byte map with circles of growing radius, each shaded by the cosine of its
-// radius (0 to 63) times scale (16.16).
-void btEffectDrawShadedCircles(Uint8 *map, Sint32 size, FIXED scale);
+// Draws the upper left quarter of a shaded disc into a map size / 2 bytes wide and size rows tall,
+// each ring shaded by the cosine of its radius times scale (16.16).
+void btEffectDrawShadedDiscQuarter(Uint8 *map, Sint32 size, FIXED scale);
 
-// btEffectDrawShadedCircles for a size by size map, each circle drawn in all four quarters.
-void btEffectDrawShadedCirclesMirrored(Uint8 *map, Sint32 size, Sint32 scale);
+// The whole disc btEffectDrawShadedDiscQuarter draws a quarter of, mirrored into the four quarters
+// of a map size bytes wide and twice size rows tall.
+void btEffectDrawShadedDisc(Uint8 *map, Sint32 size, Sint32 scale);
 void btResourceLoadAndDecompress(Sint32 resourceId, void *target, Sint32 unpack, Sint32 wait);
 
 #endif

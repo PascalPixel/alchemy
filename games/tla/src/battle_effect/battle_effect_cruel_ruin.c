@@ -111,40 +111,6 @@
 // The battle sprites' colours, OBJ palettes 0 to 13, which the foes' silhouettes take.
 #define CRUEL_RUIN_SPRITE_COLORS         (14 * PALETTE_COLORS)
 
-// A colour's three levels held at RGB_LEVEL_MAX at most; CLAMP also holds them at 0 at least.
-// Charon and Catastrophe, later in battle_effect.c, use them too.
-#define COLOR_LEVELS_CAP(red, green, blue)                                                         \
-    {                                                                                              \
-        if ((red) > RGB_LEVEL_MAX)                                                                 \
-        {                                                                                          \
-            (red) = RGB_LEVEL_MAX;                                                                 \
-        }                                                                                          \
-        if ((green) > RGB_LEVEL_MAX)                                                               \
-        {                                                                                          \
-            (green) = RGB_LEVEL_MAX;                                                               \
-        }                                                                                          \
-        if ((blue) > RGB_LEVEL_MAX)                                                                \
-        {                                                                                          \
-            (blue) = RGB_LEVEL_MAX;                                                                \
-        }                                                                                          \
-    }
-#define COLOR_LEVELS_CLAMP(red, green, blue)                                                       \
-    {                                                                                              \
-        COLOR_LEVELS_CAP(red, green, blue);                                                        \
-        if ((red) < 0)                                                                             \
-        {                                                                                          \
-            (red) = 0;                                                                             \
-        }                                                                                          \
-        if ((green) < 0)                                                                           \
-        {                                                                                          \
-            (green) = 0;                                                                           \
-        }                                                                                          \
-        if ((blue) < 0)                                                                            \
-        {                                                                                          \
-            (blue) = 0;                                                                            \
-        }                                                                                          \
-    }
-
 // Cruel Ruin: light swells at the caster's feet as the caster rises out of sight; under a sky of
 // sunbeams a glow gathers into an orb amid a turning circle of runes, rings of fire fly out from
 // it, rays burst and a ball of light falls; then in a sky clearing to gold over a forest rushing
@@ -216,7 +182,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
         {
             size = CRUEL_RUIN_GLOW_SIZE;
         }
-        btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+        btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
         btCanvasBlitMirroredQuarters(state->sheet, pos.x / 2, pos.y - 16, size);
         if (frame > 15)
         {
@@ -250,7 +216,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
     {
         Sint32 size = i * 2 + 2;
 
-        btEffectDrawShadedCirclesMirrored(
+        btEffectDrawShadedDisc(
             state->sheet + CRUEL_RUIN_CIRCLES + CruelRuinCirclePictures[i], size, toFIXED(1));
     }
     btGraphicsLoadGreyRamp();
@@ -435,7 +401,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 {
                     size += (frame - 68) / 6;
                 }
-                btEffectDrawShadedCircles(state->sheet, size, scale);
+                btEffectDrawShadedDiscQuarter(state->sheet, size, scale);
                 btCanvasBlitMirroredQuarters(state->sheet, 60, y, size);
             }
             if (frame >= CRUEL_RUIN_MOTE_TICK)
@@ -620,7 +586,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                     {
                         ball->x += -toFIXED(8);
                         ball->y += toFIXED(16);
-                        btEffectDrawShadedCircles(state->sheet, ballSize, toFIXED(1));
+                        btEffectDrawShadedDiscQuarter(state->sheet, ballSize, toFIXED(1));
                         btCanvasBlitMirroredQuarters(state->sheet,
                                                      FIXED_INTEGER_PART(ball->x),
                                                      FIXED_INTEGER_PART(ball->y),
@@ -672,7 +638,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             // half.
             for (point = 0; point != CRUEL_RUIN_RIBBON_POINTS; point++)
             {
-                Sint32 width = CruelRuinPillarWidths[k];
+                Sint32 width = CruelRuinRibbonWidths[k];
                 Sint8 *corner;
                 Sint32 across;
                 Sint32 height;
@@ -695,7 +661,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 {
                     corner[0] = height;
                     corner[1] = (FIXEDtoINT(sySin(point * CRUEL_RUIN_RIBBON_SWAY_STEP)
-                                            * CruelRuinPillarSways[k]))
+                                            * CruelRuinRibbonSways[k]))
                               + across - half;
                     corner[2] = 0;
                 }
@@ -873,7 +839,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                             Sint32 half;
                             Sint32 flags = EFFECT_CLIP_BOUNDS;
 
-                            btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+                            btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
                             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
                             half  = size / 2;
                             y    -= size;
@@ -927,7 +893,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                     scale = size * CRUEL_RUIN_STREAK_SCALE;
                     syScale(scale, toFIXED(2), toFIXED(1) / 2);
                     btRenderTransformVertices(CruelRuinStreakCorners, verts, 4);
-                    btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+                    btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
                     btCanvasBlitMirroredQuarters(
                         state->sheet, FIXED_INTEGER_PART(p->x) - 1, FIXED_INTEGER_PART(p->y), size);
                     btRenderDrawModelList(model);
@@ -1291,7 +1257,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 {
                     ball->x += -toFIXED(8);
                     ball->y += toFIXED(16);
-                    btEffectDrawShadedCircles(
+                    btEffectDrawShadedDiscQuarter(
                         state->sheet + CRUEL_RUIN_BURST_CIRCLE, ballSize, toFIXED(1));
                     btCanvasBlitMirroredQuarters(state->sheet + CRUEL_RUIN_BURST_CIRCLE,
                                                  FIXED_INTEGER_PART(ball->x),

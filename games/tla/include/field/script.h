@@ -21,23 +21,23 @@
 
 struct ACTOR;
 
-// One step of a metatile animation: copy the width by height metatiles at sourceX, sourceY over the
+// One step of a map edit: copy the width by height metatiles at sourceX, sourceY over the
 // destination, then wait ticks.
-#define MAPGRID_ANIMATION_STEP(sourceX, sourceY, width, height, ticks)                             \
+#define MAP_EDIT_STEP_ROW(sourceX, sourceY, width, height, ticks)                                  \
     (sourceX), (sourceY), (width), (height), (ticks)
 
-// A metatile animation, such as a door opening: its steps and the metatile they are copied to
+// A map edit, such as a door opening: its steps and the metatile they are copied to
 // (fdMapGridPlayMapEdit, which blocks until the last).
-typedef struct MAP_GRID_METATILE_ANIMATION
+typedef struct MAP_EDIT
 {
-    // MAPGRID_ANIMATION_STEP entries, ended by MAPGRID_ANIMATION_STEPS_END, for
+    // MAP_EDIT_STEP_ROW entries, ended by MAP_EDIT_STEPS_END, for
     // fdMapGridPlayMapEdit.
     const Uint16 *steps;
     // Destination metatile column.
     Uint16        x;
     // Destination metatile row.
     Uint16        y;
-} MAP_GRID_METATILE_ANIMATION;
+} MAP_EDIT;
 
 // Sets a game flag, called for no result: field/flag_call.h says why.
 void          syGameFlagSet(Sint32 flag);
@@ -294,7 +294,7 @@ static inline struct ACTOR *scFieldActorCreate(Sint32 type, FIXED x, FIXED y, FI
     return (struct ACTOR *)syImportActorCreate(type, x, y, z);
 }
 
-// Plays a metatile animation, such as a door opening, and holds the script until its last step.
+// Plays a map edit, such as a door opening, and holds the script until its last step.
 static inline void fdMapGridAnimateMetatiles(const Uint16 *steps, Sint32 destX, Sint32 destY)
 {
     fdMapGridPlayMapEdit(steps, destX, destY);

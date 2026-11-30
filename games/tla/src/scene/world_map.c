@@ -380,7 +380,7 @@ Bool scWorldMapSendWaveIn(ACTOR *actor)
 {
     FIXED x, z;
 
-    if (!fdScriptGetFlag(FLAG_SCENE_TEMP_00))
+    if (!fdScriptGetFlag(FLAG_SCENE_TEMP(0x00)))
         return TRUE;
     fdActorSetSpriteFlags(actor, 0);
     x                   = actor->x.fixed;
@@ -923,7 +923,7 @@ Sint32        scInit(void)
     {
         case WORLD_MAP_FROM_GAIA_ROCK_ENTRANCE:
             if (syGameFlagGet(FLAG_SERPENT_SLAIN))
-                syGameFlagSet(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE);
+                syGameFlagSet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT);
             break;
         case WORLD_MAP_FROM_MADRA:
         case WORLD_MAP_BANDIT_BEATEN:
@@ -1971,7 +1971,7 @@ void scWorldMapDriftNorthOfContinent(void)
         sySynch(1);
     }
     fdWorldMapFreeze();
-    fdScriptSetFlag(FLAG_SCENE_TEMP_00);
+    fdScriptSetFlag(FLAG_SCENE_TEMP(0x00));
     // "What...is it?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     // "It's...a tidal wave."

@@ -106,8 +106,8 @@ typedef enum LEMURIA_PALACE_MAP_MODE
 // and the second from the middle.
 #define MAP_BLEND_STEPS   28
 
-extern MAP_GRID_METATILE_ANIMATION               LemuriaPalaceDoors[];
-extern MAP_GRID_METATILE_ANIMATION               LemuriaPalaceBedroomDoor;
+extern MAP_EDIT                                  LemuriaPalaceDoors[];
+extern MAP_EDIT                                  LemuriaPalaceBedroomDoor;
 
 void                                             scLemuriaPalaceDrawMaps(void);
 
@@ -156,7 +156,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // north wall of the bedroom, metatile (56, 4), to the passage up to the room with a painting.
 void scLemuriaPalaceEnterDoor(Sint32 exit)
 {
-    const MAP_GRID_METATILE_ANIMATION *door = LemuriaPalaceDoors;
+    const MAP_EDIT *door = LemuriaPalaceDoors;
 
     if (exit == WAY_HALL_EAST_DOOR)
         door++;
@@ -1306,23 +1306,23 @@ ACTOR_PLACE ActorPlacements[] = {
 // clang-format off
 // How a palace door opens, as two ticks of metatiles copied over the closed door.
 Uint16 LemuriaPalaceDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(1, 52, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(2, 52, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(1, 52, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(2, 52, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
     // Unused: the same for a door two metatiles wide.
-    MAPGRID_ANIMATION_STEP(2, 54, 2, 2, 6),
-    MAPGRID_ANIMATION_STEP(4, 54, 2, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(2, 54, 2, 2, 6),
+    MAP_EDIT_STEP_ROW(4, 54, 2, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The openings of the entrance hall's west and east doors, at their places on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaPalaceDoors[] = {
+MAP_EDIT LemuriaPalaceDoors[] = {
     {LemuriaPalaceDoorOpening, 5, 23},
     {LemuriaPalaceDoorOpening, 30, 23},
 };
 
 // The opening of the bedroom's north door, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaPalaceBedroomDoor = {
+MAP_EDIT LemuriaPalaceBedroomDoor = {
     LemuriaPalaceDoorOpening, 56, 4};
 
 CUE SceneCues[] = {

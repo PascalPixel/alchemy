@@ -35,7 +35,7 @@ StubsBattle:
 	export_stub btColorBufferScale
 	export_stub btDjinnRecoveryCountDown
 	export_stub btMotionGetSlotPalette
-	export_stub btDjinnRecoveryCountDownTwenty
+	export_stub btDjinnRecoverAll
 	export_stub btDebugParamSetLoad
 	export_stub btObjectPut
 	export_stub btObjectDestroySprites

@@ -285,7 +285,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
         {
             // Cancelled: drop the new item instead, unless it is indispensable ("That <item>'s
             // valuable! You must get it!").
-            if (gmItemGetDirectStub(item)->flags & ITEM_INDISPENSABLE)
+            if (gmItemGetDefinitionStub(item)->flags & ITEM_INDISPENSABLE)
             {
                 mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
                 mnFieldMessageShowStub(MsgWhatWillYouDrop + 4, FIELD_MESSAGE_ZOOM);

@@ -127,20 +127,20 @@ extern CUE            WorldMapCues[];
 extern Sint32         IslandWakeScript[];
 
 // The falling rock of Hammet's caravan script has landed and shattered.
-#define FLAG_WORLD_MAP_FALLING_ROCK_LANDED   FLAG_SCENE_TEMP_00
+#define FLAG_WORLD_MAP_FALLING_ROCK_LANDED   FLAG_SCENE_TEMP(0x00)
 // Iodem has handed Isaac the Black Orb and waits for it to be used on the wreck off Gateway Cave.
-#define FLAG_WORLD_MAP_BLACK_ORB_HANDED_OVER FLAG_SCENE_TEMP_34
+#define FLAG_WORLD_MAP_BLACK_ORB_HANDED_OVER FLAG_SCENE_TEMP(0x34)
 // The scene's ordinary actor placements (WorldMapActorPlacements) are in use rather than a
 // script's.
-#define FLAG_WORLD_MAP_ORDINARY_ACTORS       FLAG_SCENE_TEMP_35
+#define FLAG_WORLD_MAP_ORDINARY_ACTORS       FLAG_SCENE_TEMP(0x35)
 // The storm holds the party up in the air, where Douse can bring it down.
-#define FLAG_WORLD_MAP_CAUGHT_IN_STORM       FLAG_SCENE_TEMP_F0
+#define FLAG_WORLD_MAP_CAUGHT_IN_STORM       FLAG_SCENE_TEMP(0xf0)
 // The storm is done with, or put away while the Tolbi-bound Ship lies off the island, and catches
 // no one.
-#define FLAG_WORLD_MAP_STORM_GONE            FLAG_SCENE_TEMP_F1
+#define FLAG_WORLD_MAP_STORM_GONE            FLAG_SCENE_TEMP(0xf1)
 // The first flag of a byte counting the ticks the storm keeps the party in the air. The byte is
 // read and written with scFieldGameFlagGetByte and scFieldGameFlagSetByte.
-#define FLAG_WORLD_MAP_STORM_TICKS_LEFT      FLAG_SCENE_TEMP_F8
+#define FLAG_WORLD_MAP_STORM_TICKS_LEFT      FLAG_SCENE_TEMP(0xf8)
 // The ticks the storm holds the party in the air before it drops them outside Suhalla.
 #define STORM_TICKS_IN_AIR                   180
 // Flint's spot just outside Vale, in map pixels, which he circles until the party meets him.

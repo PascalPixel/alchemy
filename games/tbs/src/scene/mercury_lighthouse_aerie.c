@@ -135,18 +135,18 @@ typedef enum MERCURY_LIGHTHOUSE_AERIE_ANIMATION
 enum
 {
     // The leader stands on a platform, which has dipped under the weight.
-    FLAG_ON_PLATFORM   = FLAG_SCENE_TEMP_50,
-    FLAG_LIFT_UP       = FLAG_SCENE_TEMP_51,
+    FLAG_ON_PLATFORM   = FLAG_SCENE_TEMP(0x50),
+    FLAG_LIFT_UP       = FLAG_SCENE_TEMP(0x51),
     // Set on every arrival but the first, because Jenna, Kraden, Felix and Menardi are placed only
     // before it.
-    FLAG_HOSTAGES_GONE = FLAG_SCENE_TEMP_53
+    FLAG_HOSTAGES_GONE = FLAG_SCENE_TEMP(0x53)
 };
 
 // The aerie's Psynergy Stone. It is an area temp flag, so it refills once the party has been to
 // another area.
 enum
 {
-    FLAG_PSYNERGY_STONE = FLAG_AREA_TEMP_50
+    FLAG_PSYNERGY_STONE = FLAG_AREA_TEMP(0x50)
 };
 
 static void scMercuryLighthouseAeriePartyArrives(void);

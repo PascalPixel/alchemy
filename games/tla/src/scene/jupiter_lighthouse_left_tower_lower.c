@@ -187,7 +187,8 @@ Sint32 scInit(void)
     scPushTargetFillRectangle(ACTOR_FIRST_COLUMN + 2);
     scPushTargetFillRectangle(ACTOR_FIRST_COLUMN + 3);
     scPushTargetFillRectangle(ACTOR_FIRST_COLUMN + 4);
-    scCrackedTileFind(METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 0, 1);
+    scCrackedTileFind(
+        METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 0, 1);
     if (MainRoutineStateWork.entrance == THROUGH_CRACKED_TILE)
         scCrackedTilePlaceLanding(
             19, 0, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));

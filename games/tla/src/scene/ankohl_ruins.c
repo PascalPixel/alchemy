@@ -60,16 +60,16 @@
 #define FLAG_FIRST_SAND_DOOR_OPENED           0x9e2
 #define FLAG_SECOND_SAND_DOOR_OPENED          0x9e3
 // The sand rooms' switches pressed, for this visit: the sand is rising or has risen in each.
-#define FLAG_FIRST_SAND_SWITCH_PRESSED        FLAG_SCENE_TEMP_02
-#define FLAG_SECOND_SAND_SWITCH_PRESSED       FLAG_SCENE_TEMP_03
+#define FLAG_FIRST_SAND_SWITCH_PRESSED        FLAG_SCENE_TEMP(0x02)
+#define FLAG_SECOND_SAND_SWITCH_PRESSED       FLAG_SCENE_TEMP(0x03)
 // Set while Reveal is up: the sand rooms stop trimming the sand's edge, and in every edition but
 // the Japanese the fifth floor's gap lies open to a pushed half face.
-#define FLAG_ANKOHL_RUINS_REVEAL_SHOWN        FLAG_SCENE_TEMP_05
+#define FLAG_ANKOHL_RUINS_REVEAL_SHOWN        FLAG_SCENE_TEMP(0x05)
 // Set once the great face has slid to the foot of its corridor, for this visit: the corridor stays
 // closed behind it.
-#define FLAG_GREAT_FACE_AT_REST               FLAG_SCENE_TEMP_01
+#define FLAG_GREAT_FACE_AT_REST               FLAG_SCENE_TEMP(0x01)
 // Set once a sand room's sand has risen to the top, for this visit.
-#define FLAG_SAND_ROOM_FULL                   FLAG_SCENE_TEMP_04
+#define FLAG_SAND_ROOM_FULL                   FLAG_SCENE_TEMP(0x04)
 
 // The metatile behaviours the rooms' cue tables answer: the foot of the great face's corridor and
 // the metatile right in front of the face at its top; the sand rooms' switches and their far

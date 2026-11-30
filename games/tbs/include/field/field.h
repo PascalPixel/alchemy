@@ -117,7 +117,7 @@ extern const Sint32 MovementTypeResetActionScript[];
 extern const Sint32 ActorStepAngleScript[];
 // Movement type 6: turns toward the leader every tick, forever.
 extern const Sint32 MovementTypeFaceLeaderScript[];
-extern const Sint32 ActorVariantScripts[];
+extern const Sint32 RepeatedSquashScript[];
 // Lamakan Desert's heat gauge (scHeatGaugeStart and scHeatGaugeDraw). The gauge's tiles, packed
 // (tagged LZ).
 extern Uint8        HeatGaugeTiles[];

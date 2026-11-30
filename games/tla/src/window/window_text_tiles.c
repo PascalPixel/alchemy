@@ -186,13 +186,13 @@ Sint32 mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint
                     case TEXT_NEWLINE: x += TILE_TEXT_NEWLINE_WIDTH; break;
                     // The codes tile text does not act on are skipped with their operands, as are
                     // codes 11, 12 and 14, whose meaning is open (window_decode.c).
-                    case 14:
+                    case TEXT_UNUSED_14:
                     case TEXT_WINDOW_ANIMATION:
                     case TEXT_ACTOR_NAME_START:
                         text++;
                         // Skip the second operand too. Fall through.
-                    case 11:
-                    case 12:
+                    case TEXT_UNUSED_11:
+                    case TEXT_UNUSED_12:
                     case TEXT_ACTOR_NAME:
 #if LANGUAGE != LANGUAGE_JAPANESE
                     case TEXT_ARTICLE_CLASS:

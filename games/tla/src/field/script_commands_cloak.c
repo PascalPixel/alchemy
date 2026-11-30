@@ -18,7 +18,7 @@ void fdEffectCheckCloakTile(void)
 }
 
 // Show the Cloaked caster again: stop checking the ground under it, then flicker it back into view
-// over twenty ticks and clear the cloak (fdPsynergyRunExtraHandler).
+// over twenty ticks and clear the cloak (fdPsynergyRunEnd).
 void fdPsynergyEndCloak(void)
 {
     ACTOR         *caster = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;

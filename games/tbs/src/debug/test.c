@@ -680,7 +680,7 @@ static void dbMenuTestSelectItem(void)
                 mnTextDrawStringInWindow(MenuTestItemHelp, window, 0, 32);
                 itemId = selectedItemId & INVENTORY_ITEM_ID_MASK;
                 // DEAD: the item's definition is looked up and not used; the ROM keeps the call.
-                gmItemGetDirect(itemId);
+                gmItemGetDefinition(itemId);
                 mnTextDrawMessageAsTiles(itemId + MsgItemName, window, 120, 0);
                 mnTextDrawMessage(itemId + MsgItemPlainName, window, 0, 16);
                 mnWindowSpriteRedrawSavedRect(details);

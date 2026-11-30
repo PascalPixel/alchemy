@@ -169,12 +169,12 @@ BILIBIN_RIPPLE_TIMER BilibinRippleTimer;
 
 // The party has looked once at the tree at Bilibin's entrance, so a second look says it looks like
 // a living person.
-#define FLAG_BILIBIN_TREE_EXAMINED         FLAG_AREA_TEMP_01
+#define FLAG_BILIBIN_TREE_EXAMINED         FLAG_AREA_TEMP(0x01)
 // Set on arriving in Bilibin while McCoy's guards have let the party in and it has not yet entered
 // the palace. Its only reader is the east guard at the palace door, in McCoy's Palace Grounds;
 // those are another area (AREA_MCCOYS_PALACE), so walking there clears every area flag first, and
 // he never scolds the party for keeping McCoy waiting.
-#define FLAG_BILIBIN_KEEPING_MCCOY_WAITING FLAG_AREA_TEMP_04
+#define FLAG_BILIBIN_KEEPING_MCCOY_WAITING FLAG_AREA_TEMP(0x04)
 
 // Metatile behaviors the three maps' cues answer besides the exits and the doors, whose metatile
 // behaviors are their exits' numbers.
@@ -1474,39 +1474,39 @@ CUE BilibinTreasuryCues[] = {
 
 // Each door's opening, as map grid animations, and the doors in turn.
 Uint16 BilibinSanctumDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(37, 33, 4, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 33, 4, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(37, 33, 4, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 33, 4, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinItemShopDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 43, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 43, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 43, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 43, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinWeaponAndArmorShopDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 52, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 52, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 52, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 52, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinHouseEastDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 54, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 54, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 54, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 54, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinInnDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 48, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 48, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 48, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 48, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinHouseWestDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 46, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 46, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 46, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 46, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 BilibinHouseNorthDoorSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 50, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 50, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 50, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 50, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 *BilibinDoorSteps[] = {
     BilibinInnDoorSteps,

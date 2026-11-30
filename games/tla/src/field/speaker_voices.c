@@ -271,7 +271,7 @@ const Sint16 SpeakerDefinitions[][2] ALIGNED(4) = {
 
 // Three bounces, each a squash and a stretch back over 10 ticks: fdActorStartRepeatedMotion starts
 // an actor count bounces from the end.
-const Sint32 ActorVariantScripts[] = {
+const Sint32 RepeatedSquashScript[] = {
     SC_SQUASH_BOUNCE,
     SC_SQUASH_BOUNCE,
     SC_SQUASH_BOUNCE,

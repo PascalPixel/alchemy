@@ -139,15 +139,15 @@ typedef enum FIELD_MENU_COMMAND
 } FIELD_MENU_COMMAND;
 
 // The title menu's choices, as mnFileListSelectAction returns them (FileListActionByPosition).
-typedef enum SAVE_ACTION
+typedef enum FILE_ACTION
 {
-    SAVE_ACTION_NEW_GAME = 0,
-    SAVE_ACTION_CONTINUE = 1,
-    SAVE_ACTION_COPY     = 2,
-    SAVE_ACTION_ERASE    = 3,
-    SAVE_ACTION_BATTLE   = 4,
-    SAVE_ACTION_SEND     = 5
-} SAVE_ACTION;
+    FILE_ACTION_NEW_GAME = 0,
+    FILE_ACTION_CONTINUE = 1,
+    FILE_ACTION_COPY     = 2,
+    FILE_ACTION_ERASE    = 3,
+    FILE_ACTION_BATTLE   = 4,
+    FILE_ACTION_SEND     = 5
+} FILE_ACTION;
 
 // What mnIconMenuChooseSendOption offers.
 typedef enum SEND_OPTION_MENU

@@ -23,10 +23,10 @@
 #define FLAG_ASKED_ABOUT_EXPEDITION 0x85d
 
 // Whirlwind has scattered the weeds off the back yard's ladder, for this visit.
-#define FLAG_WEEDS_SCATTERED        FLAG_SCENE_TEMP_01
+#define FLAG_WEEDS_SCATTERED        FLAG_SCENE_TEMP(0x01)
 
 // The rope between the two posts, tied by Lash, for this visit.
-#define FLAG_NARIBWE_ROPE_TIED      FLAG_SCENE_TEMP_02
+#define FLAG_NARIBWE_ROPE_TIED      FLAG_SCENE_TEMP(0x02)
 
 // Naribwe, by the rows of the village's placements (the same before and after the return from
 // Kibombo).
@@ -80,16 +80,16 @@ typedef enum NARIBWE_ACTOR_ID
 // its long jet of flame.
 #define NARIBWE_FIRE_LIT_ENTRANCE 10
 
-extern Uint32                      SceneExits[];
+extern Uint32         SceneExits[];
 
-extern ACTOR_PLACE                 NaribwePlacements[];
-extern ACTOR_PLACE                 NaribweFireLitPlacements[];
-extern ACTOR_PLACE                 NaribwePlacementsOnReturn[];
-extern CUE                         NaribweCues[];
-extern CUE                         NaribweCuesOnReturn[];
-extern MAP_GRID_METATILE_ANIMATION NaribweDoors[];
+extern ACTOR_PLACE    NaribwePlacements[];
+extern ACTOR_PLACE    NaribweFireLitPlacements[];
+extern ACTOR_PLACE    NaribwePlacementsOnReturn[];
+extern CUE            NaribweCues[];
+extern CUE            NaribweCuesOnReturn[];
+extern MAP_EDIT       NaribweDoors[];
 
-const SCENE_ENTRANCE              *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -610,9 +610,10 @@ extern Uint16 NaribweDoorOpening[];
     };
 
 // clang-format off
-// Unused: a list of the pilgrim and FLAG_SCENE_TEMP_00, in a flag block's pairs; nothing reads it.
+// Unused: a list of the pilgrim and FLAG_SCENE_TEMP(0x00), in a flag block's pairs; nothing reads
+// it.
 Sint16 NaribweUnusedList[] = {
-    ACTOR_PILGRIM, FLAG_SCENE_TEMP_00, -1, 0,
+    ACTOR_PILGRIM, FLAG_SCENE_TEMP(0x00), -1, 0,
 };
 
 // The braziers burn.
@@ -637,13 +638,13 @@ Sint32 NaribweWeedsAnimation[] = {
 // How the inn's and the fortune-teller's doors open: the open door's metatiles are copied over the
 // closed one's, and held six ticks.
 Uint16 NaribweDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(8, 42, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(8, 42, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The inn's door and the fortune-teller's, which open as the party walks through, and the metatiles
 // their opening is drawn at, by exit.
-MAP_GRID_METATILE_ANIMATION NaribweDoors[] = {
+MAP_EDIT NaribweDoors[] = {
     {NaribweDoorOpening, 18, 51},
     {NaribweDoorOpening, 21, 34},
 };

@@ -24,7 +24,7 @@ struct LEVEL_UP_RESULT;
 struct SUMMON_DEFINITION;
 struct UNIT;
 
-// The 324 items by item id (item_table.c), read through gmItemGetDirect.
+// The 324 items by item id (item_table.c), read through gmItemGetDefinition.
 extern const ITEM_DEFINITION    ItemDefinitionTable[];
 // The 16 summons (summon_table.c) by summon id, the numbers SummonOrderList lists; read through
 // gmSummonDefinitionGetNearStub.

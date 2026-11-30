@@ -37,35 +37,35 @@
 #define FLAG_DJINNI_ON_LEDGE             0x87c // it hopped up onto the ledge
 
 // Frost froze the puddle at (8, 18).
-#define FLAG_SHRINE_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP_00
+#define FLAG_SHRINE_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x00)
 // Frost froze the puddle at (10, 18).
-#define FLAG_SHRINE_SECOND_PUDDLE_FROZEN FLAG_SCENE_TEMP_01
+#define FLAG_SHRINE_SECOND_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x01)
 // Frost froze the puddle at (10, 17).
-#define FLAG_SHRINE_THIRD_PUDDLE_FROZEN  FLAG_SCENE_TEMP_02
+#define FLAG_SHRINE_THIRD_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x02)
 // Lash tied the entrance's rope, or the broken bridges room's south rope.
-#define FLAG_SHRINE_ROPE_TIED            FLAG_SCENE_TEMP_03
+#define FLAG_SHRINE_ROPE_TIED            FLAG_SCENE_TEMP(0x03)
 // Lash tied the north rope.
-#define FLAG_SHRINE_SECOND_ROPE_TIED     FLAG_SCENE_TEMP_04
+#define FLAG_SHRINE_SECOND_ROPE_TIED     FLAG_SCENE_TEMP(0x04)
 // Breath is caught, or its battle begun.
-#define FLAG_DJINNI_CHASE_OVER           FLAG_SCENE_TEMP_05
+#define FLAG_DJINNI_CHASE_OVER           FLAG_SCENE_TEMP(0x05)
 // The torch has stopped Breath on the north side.
-#define FLAG_DJINNI_TRAPPED              FLAG_SCENE_TEMP_06
+#define FLAG_DJINNI_TRAPPED              FLAG_SCENE_TEMP(0x06)
 // The torch stands where it traps Breath.
-#define FLAG_TORCH_AT_NORTH_WALL         FLAG_SCENE_TEMP_07
+#define FLAG_TORCH_AT_NORTH_WALL         FLAG_SCENE_TEMP(0x07)
 // The exterior's unseen blocks are drawn.
-#define FLAG_BLOCKS_SHOWN                FLAG_SCENE_TEMP_08
+#define FLAG_BLOCKS_SHOWN                FLAG_SCENE_TEMP(0x08)
 // Felix is drawn in front of the crossroads' bridges.
-#define FLAG_LEADER_IN_FRONT             FLAG_SCENE_TEMP_0A
+#define FLAG_LEADER_IN_FRONT             FLAG_SCENE_TEMP(0x0a)
 // A broken bridge's middle has fallen into the stream below.
-#define FLAG_CROSSROADS_BRIDGE_BROKEN    FLAG_SCENE_TEMP_30
-#define FLAG_FIRST_BRIDGE_BROKEN         FLAG_SCENE_TEMP_31
-#define FLAG_SECOND_BRIDGE_BROKEN        FLAG_SCENE_TEMP_32
-#define FLAG_PILLAR_IN_HOLE              FLAG_AREA_TEMP_01
+#define FLAG_CROSSROADS_BRIDGE_BROKEN    FLAG_SCENE_TEMP(0x30)
+#define FLAG_FIRST_BRIDGE_BROKEN         FLAG_SCENE_TEMP(0x31)
+#define FLAG_SECOND_BRIDGE_BROKEN        FLAG_SCENE_TEMP(0x32)
+#define FLAG_PILLAR_IN_HOLE              FLAG_AREA_TEMP(0x01)
 // Set as the battle with Breath starts, with where it was trapped, so the scene puts it back there
 // once it is beaten.
-#define FLAG_FIGHTING_BREATH             FLAG_AREA_TEMP_40
-#define FLAG_BREATH_TRAPPED_EAST         FLAG_AREA_TEMP_41
-#define FLAG_BREATH_TRAPPED_WEST         FLAG_AREA_TEMP_42
+#define FLAG_FIGHTING_BREATH             FLAG_AREA_TEMP(0x40)
+#define FLAG_BREATH_TRAPPED_EAST         FLAG_AREA_TEMP(0x41)
+#define FLAG_BREATH_TRAPPED_WEST         FLAG_AREA_TEMP(0x42)
 
 void scShrineOfTheSeaGodSetBlocksShown(Sint32 show);
 void scShrineOfTheSeaGodKeepWithLeader(ACTOR *actor);

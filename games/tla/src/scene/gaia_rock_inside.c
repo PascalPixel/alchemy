@@ -58,10 +58,10 @@
 #define FLAG_BUSHES_SUNBEAM              0x9bf
 // A beam let in before the Serpent is slain, waiting to be shown falling into the lair (scInit,
 // entrance 20), which then sets its flag above.
-#define FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW FLAG_AREA_TEMP_07
-#define FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW  FLAG_AREA_TEMP_08
-#define FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW  FLAG_AREA_TEMP_09
-#define FLAG_BUSHES_SUNBEAM_TO_SHOW      FLAG_AREA_TEMP_0A
+#define FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW FLAG_AREA_TEMP(0x07)
+#define FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW  FLAG_AREA_TEMP(0x08)
+#define FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW  FLAG_AREA_TEMP(0x09)
+#define FLAG_BUSHES_SUNBEAM_TO_SHOW      FLAG_AREA_TEMP(0x0a)
 // "At last... The serpent has finally had its fill."
 #define FLAG_SUSA_ATTACKED_SERPENT       0x9ac
 // "Who are you? How did you get here?"
@@ -76,16 +76,16 @@
 #define FLAG_PLATFORMS_SWAYING           0xa63
 // The three stone heads that burst out of the cobweb room's wall of handholds under Felix; each
 // stays out until the party enters another area.
-#define FLAG_WEST_STONE_HEAD_RISEN       FLAG_AREA_TEMP_03
-#define FLAG_MIDDLE_STONE_HEAD_RISEN     FLAG_AREA_TEMP_04
-#define FLAG_EAST_STONE_HEAD_RISEN       FLAG_AREA_TEMP_05
+#define FLAG_WEST_STONE_HEAD_RISEN       FLAG_AREA_TEMP(0x03)
+#define FLAG_MIDDLE_STONE_HEAD_RISEN     FLAG_AREA_TEMP(0x04)
+#define FLAG_EAST_STONE_HEAD_RISEN       FLAG_AREA_TEMP(0x05)
 // Where the entrance room's two stumps were Moved to, kept so that they stay there
 // (scGaiaRockInsideRecordStumpSpots).
-#define FLAG_STUMP_SPOTS                 FLAG_SCENE_TEMP_10
+#define FLAG_STUMP_SPOTS                 FLAG_SCENE_TEMP(0x10)
 // While the party stands in Susa's way the cask waits for him, and while it stands in the cask's
 // way Susa waits for it (scGaiaRockInsideCheckBlocked).
-#define FLAG_SUSA_WAITS_FOR_CASK         FLAG_SCENE_TEMP_05
-#define FLAG_CASK_WAITS_FOR_SUSA         FLAG_SCENE_TEMP_06
+#define FLAG_SUSA_WAITS_FOR_CASK         FLAG_SCENE_TEMP(0x05)
+#define FLAG_CASK_WAITS_FOR_SUSA         FLAG_SCENE_TEMP(0x06)
 
 // The metatile behaviors of the cue tables, by room.
 typedef enum GAIA_ROCK_INSIDE_METATILE_BEHAVIOR
@@ -136,7 +136,7 @@ enum
 };
 
 // Leaves the Mimic's chest out of the maze's third room while set. Nothing in the code sets it.
-#define FLAG_MIMIC_CHEST_LEFT_OUT FLAG_AREA_TEMP_F6
+#define FLAG_MIMIC_CHEST_LEFT_OUT FLAG_AREA_TEMP(0xf6)
 
 // The exit the lair would take after showing a beam if none waited to be shown: the scene has no
 // exit of this number, but the party only comes in by entrance 20 from a script that has just let a
@@ -319,9 +319,9 @@ typedef struct
 // party comes back to that step.
 #define FLAG_MAZE_PLANT_POINTED(step) (0xa50 + (step))
 // The maze's path is laid for this visit (scGaiaRockInsideLayMaze).
-#define FLAG_MAZE_LAID                FLAG_AREA_TEMP_F0
+#define FLAG_MAZE_LAID                FLAG_AREA_TEMP(0xf0)
 // The plant of the step the party stands on points the way: Growth on it does nothing more.
-#define FLAG_PLANT_POINTING           FLAG_SCENE_TEMP_00
+#define FLAG_PLANT_POINTING           FLAG_SCENE_TEMP(0x00)
 
 // A map grid metatile, its column and row.
 typedef struct METATILE_POINT
@@ -414,8 +414,8 @@ static __inline__ void scGaiaRockInsideJumpDownLedge(Sint32 id, Sint32 pose, Sin
 void scGaiaRockInsideJumpDownCobwebPit(void)
 {
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
-    scActorCreateSilhouette(toFIXED(712), 0, toFIXED(468), SPRITE_CRATE);
-    scActorCreateSilhouette(toFIXED(712), 0, toFIXED(490), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(712), 0, toFIXED(468), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(712), 0, toFIXED(490), SPRITE_CRATE);
     // The jump goes as with 0: the dust puffs' colour mode is a byte, which keeps none of 0x800 and
     // so stays SPRITE_COLOR_NORMAL, and 0x800 is not LEDGE_JUMP_NO_LANDING_WAIT, so Felix's landing
     // is waited for. (Taopo Swamp's and Ankohl Ruins' drops like this one pass that bit.)
@@ -967,10 +967,10 @@ void                  scGaiaRockInsideCycloneClearsCobweb(void)
     fdMapGridCopyMetatilesLayered(111, 12, 1, 6, 111, 20);
     fdMapGridCopyMetatileAttributes(49, 84, 8, 8, 40, 84);
     scFieldScriptWait(30);
-    scActorCreateSilhouette(toFIXED(700), 0, toFIXED(468), SPRITE_CRATE);
-    scActorCreateSilhouette(toFIXED(700), 0, toFIXED(490), SPRITE_CRATE);
-    scActorCreateSilhouette(toFIXED(724), 0, toFIXED(468), SPRITE_CRATE);
-    scActorCreateSilhouette(toFIXED(724), 0, toFIXED(490), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(700), 0, toFIXED(468), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(700), 0, toFIXED(490), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(724), 0, toFIXED(468), SPRITE_CRATE);
+    scPlaceTranslucentBlackActorFX(toFIXED(724), 0, toFIXED(490), SPRITE_CRATE);
     fdScriptPlaySound(SE_DUST_PUFF);
     altar->motionFlags                     = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     ((FIELD_SPR *)altar->sprite)->priority = 3;
@@ -1538,7 +1538,7 @@ void scGaiaRockInsideRaiseSandTablet(void)
     }
     REG_DISPCNT &= ~DISPCNT_BG1_ON;
     scFieldScriptWait(30);
-    actor = scActorCreateSilhouette(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
+    actor = scPlaceTranslucentBlackActorFX(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
     fdActorSetPos(ACTOR_SAND_TABLET, 464, 348);
     scGaiaRockInsideRingOfDust();
     for (i = 0; i < TABLET_RISE_PIXELS; i++)
@@ -2856,8 +2856,8 @@ Sint32        scInit(void)
                 }
                 REG_DISPCNT &= (Uint16)~DISPCNT_BG1_ON;
                 fdScriptWait(30);
-                actor =
-                    scActorCreateSilhouette(toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
+                actor = scPlaceTranslucentBlackActorFX(
+                    toFIXED(464), -toFIXED(32), toFIXED(348), SPRITE_SLATE);
                 fdActorSetPos(ACTOR_SAND_TABLET, 464, 348);
                 for (i = 0; i < TABLET_RISE_PIXELS; i++)
                 {

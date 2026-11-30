@@ -633,6 +633,8 @@ STATIC_ASSERT(offsetof(EVENT, flags) == 6);
 // EVENT_PASS_TICK + 10 runs before those added at EVENT_PASS_TICK.
 #define EVENT_PASS_TICK         0x480
 #define EVENT_PASS_VBLANK       0xc80
+// The highest rank in the VBlank pass: an event added here runs first of the VBlank events.
+#define EVENT_PASS_VBLANK_FIRST (EVENT_PASS_VBLANK + 127)
 // An empty slot's priority, sorted last: the sort reads priorities signed.
 #define EVENT_PRIORITY_EMPTY    -1
 // A removed event's priority: its odd high byte matches no pass, and as the highest priority it
@@ -806,8 +808,8 @@ typedef struct HEAP_SLOTS
     void                           *lineScroll;
     // No code allocates or reads this slot.
     void                           *unusedAfterLineScroll;
-    // The fade overlay's state.
-    void                           *fadeOverlay;
+    // The ground mask's state (GROUND_MASK_STATE).
+    void                           *groundMask;
     // The battle message window.
     struct BATTLE_MESSAGE_STATE    *battleMsg;
     // No code allocates or reads this slot.
@@ -906,7 +908,7 @@ typedef enum HEAP_SLOT
     HEAP_SLOT_SCREEN_TRANSITION  = offsetof(HEAP_SLOTS, screenTransition),
     HEAP_SLOT_PALETTE_FADE       = offsetof(HEAP_SLOTS, paletteFade),
     HEAP_SLOT_LINE_SCROLL        = offsetof(HEAP_SLOTS, lineScroll),
-    HEAP_SLOT_FADE_OVERLAY       = offsetof(HEAP_SLOTS, fadeOverlay),
+    HEAP_SLOT_GROUND_MASK        = offsetof(HEAP_SLOTS, groundMask),
     HEAP_SLOT_BATTLE_MESSAGE     = offsetof(HEAP_SLOTS, battleMsg),
     HEAP_SLOT_ROPE               = offsetof(HEAP_SLOTS, rope),
     HEAP_SLOT_TIGHTROPE          = offsetof(HEAP_SLOTS, tightrope),
@@ -1116,6 +1118,10 @@ typedef struct IO_WRITE_QUEUE
 // syWordsCopy's offset from syIWRAMIRQMain, for the callers that reach it from the linked IWRAM
 // code rather than at its fixed address.
 #define syWordsCopyOffset FIXED_OFFSET(1584, syIWRAMWordsCopy, syIWRAMIRQMain)
+// syWordsCopy reached through the linked IWRAM code's symbol, syIWRAMIRQMain, at its offset rather
+// than at its fixed address (syWordsCopyEntry): the same function at the same address.
+#define syWordsCopyLinked                                                                          \
+    ((Sint32 (*)(void *dest, const void *src, Sint32 size))(syIWRAMIRQMain + syWordsCopyOffset))
 
 // The matrix group. The current 3D matrix, its one-deep stack, and the unit matrix. A transform's
 // twelve 16.16 words: a 3x3 rotation, then the translation's x, y and z.
@@ -1845,6 +1851,9 @@ typedef struct VRAM_CACHE_ENTRY
 
 STATIC_ASSERT(sizeof(VRAM_CACHE_ENTRY) == 4);
 STATIC_ASSERT(offsetof(VRAM_CACHE_ENTRY, offset) == 2);
+
+// syVRAMCacheLoad's source that clears the entry's VRAM instead of copying.
+#define VRAM_CACHE_CLEAR ((const void *)-1)
 
 // The vector3 group. Three coordinates as one value, and their array view. Three coordinates, x, y
 // and z: a position, a velocity or a direction.

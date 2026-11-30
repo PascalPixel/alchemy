@@ -111,40 +111,40 @@ typedef enum KALAY_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_KALAY_VIAL_JAR       = 101
 } KALAY_METATILE_BEHAVIOR;
 
-extern Sint32                      KalayTourGroupWalkScript[];
-extern Sint32                      KalayTourGroupLeaveScript[];
-extern Sint32                      KalayWaitingTouristScript[];
-extern Sint32                      KalayGuideCountScript[];
-extern Sint32                      KalayGuidePaceScript[];
-extern Sint32                      KalayHeadGuideStopScript[];
-extern Sint32                      KalaySecondGuideStopScript[];
-extern Sint32                      KalayHeadGuideReturnScript[];
-extern Sint32                      KalaySecondGuideReturnScript[];
-extern Sint32                      KalayPartyLookAboutScript[];
-extern Sint32                      KalayPartyGatherScript[];
-extern Sint32                      KalayPuddleGrowScript[];
-extern SCENE_ENTRANCE              KalayTownEntrances[];
-extern SCENE_ENTRANCE              KalayHammetPalaceEntrances[];
-extern SCENE_ENTRANCE              KalayTunnelEntranceEntrances[];
-extern SCENE_ENTRANCE              KalayTunnelCaveEntrances[];
-extern SCENE_ENTRANCE              KalayTunnelPassageEntrances[];
-extern SCENE_ENTRANCE              KalayTunnelEntrances[];
-extern Uint32                      KalayExits[];
-extern ACTOR_PLACE                 KalayNoActorPlacements[];
-extern ACTOR_PLACE                 KalayTownActorPlacements[];
-extern ACTOR_PLACE                 KalayTourGroupActorPlacements[];
-extern ACTOR_PLACE                 KalayHammetPalaceActorPlacements[];
-extern ACTOR_PLACE                 KalayTunnelEntranceActorPlacements[];
-extern ACTOR_PLACE                 KalayTunnelActorPlacements[];
-extern CUE                         KalayNoCues[];
-extern CUE                         KalayTownCues[];
-extern CUE                         KalayHammetPalaceCues[];
-extern CUE                         KalayTunnelEntranceCues[];
-extern CUE                         KalayTunnelCaveCues[];
-extern CUE                         KalayTunnelPassageCues[];
-extern CUE                         KalayTunnelCues[];
-extern MAP_GRID_METATILE_ANIMATION KalayDoorMetatiles[];
-extern Sint32                      KalayTunnelParticleScript[];
+extern Sint32         KalayTourGroupWalkScript[];
+extern Sint32         KalayTourGroupLeaveScript[];
+extern Sint32         KalayWaitingTouristScript[];
+extern Sint32         KalayGuideCountScript[];
+extern Sint32         KalayGuidePaceScript[];
+extern Sint32         KalayHeadGuideStopScript[];
+extern Sint32         KalaySecondGuideStopScript[];
+extern Sint32         KalayHeadGuideReturnScript[];
+extern Sint32         KalaySecondGuideReturnScript[];
+extern Sint32         KalayPartyLookAboutScript[];
+extern Sint32         KalayPartyGatherScript[];
+extern Sint32         KalayPuddleGrowScript[];
+extern SCENE_ENTRANCE KalayTownEntrances[];
+extern SCENE_ENTRANCE KalayHammetPalaceEntrances[];
+extern SCENE_ENTRANCE KalayTunnelEntranceEntrances[];
+extern SCENE_ENTRANCE KalayTunnelCaveEntrances[];
+extern SCENE_ENTRANCE KalayTunnelPassageEntrances[];
+extern SCENE_ENTRANCE KalayTunnelEntrances[];
+extern Uint32         KalayExits[];
+extern ACTOR_PLACE    KalayNoActorPlacements[];
+extern ACTOR_PLACE    KalayTownActorPlacements[];
+extern ACTOR_PLACE    KalayTourGroupActorPlacements[];
+extern ACTOR_PLACE    KalayHammetPalaceActorPlacements[];
+extern ACTOR_PLACE    KalayTunnelEntranceActorPlacements[];
+extern ACTOR_PLACE    KalayTunnelActorPlacements[];
+extern CUE            KalayNoCues[];
+extern CUE            KalayTownCues[];
+extern CUE            KalayHammetPalaceCues[];
+extern CUE            KalayTunnelEntranceCues[];
+extern CUE            KalayTunnelCaveCues[];
+extern CUE            KalayTunnelPassageCues[];
+extern CUE            KalayTunnelCues[];
+extern MAP_EDIT       KalayDoorMetatiles[];
+extern Sint32         KalayTunnelParticleScript[];
 
 // SPRITE_DUST_PUFF's quick billow: its eight pictures once, then blank.
 #define DUST_PUFF_ANIMATION_QUICK   1
@@ -255,13 +255,13 @@ typedef enum KALAY_TUNNEL_ACTOR_ID
 typedef enum KALAY_TUNNEL_FLAG
 {
     // The ground mask follows the leader.
-    FLAG_TUNNEL_MASK_FOLLOWS_LEADER      = FLAG_SCENE_TEMP_00,
-    FLAG_TUNNEL_PUDDLE_FROZEN            = FLAG_SCENE_TEMP_01,
+    FLAG_TUNNEL_MASK_FOLLOWS_LEADER      = FLAG_SCENE_TEMP(0x00),
+    FLAG_TUNNEL_PUDDLE_FROZEN            = FLAG_SCENE_TEMP(0x01),
     // Each statue's particles have started their sound.
-    FLAG_TUNNEL_FIRST_PARTICLES_SOUNDED  = FLAG_SCENE_TEMP_02,
-    FLAG_TUNNEL_SECOND_PARTICLES_SOUNDED = FLAG_SCENE_TEMP_03,
-    FLAG_TUNNEL_FIRST_PASSAGE_OPEN       = FLAG_AREA_TEMP_02,
-    FLAG_TUNNEL_SECOND_PASSAGE_OPEN      = FLAG_AREA_TEMP_03
+    FLAG_TUNNEL_FIRST_PARTICLES_SOUNDED  = FLAG_SCENE_TEMP(0x02),
+    FLAG_TUNNEL_SECOND_PARTICLES_SOUNDED = FLAG_SCENE_TEMP(0x03),
+    FLAG_TUNNEL_FIRST_PASSAGE_OPEN       = FLAG_AREA_TEMP(0x02),
+    FLAG_TUNNEL_SECOND_PASSAGE_OPEN      = FLAG_AREA_TEMP(0x03)
 } KALAY_TUNNEL_FLAG;
 
 // The stock rows the three counters of Kalay's shops open (mnShopRun).
@@ -3052,11 +3052,11 @@ CUE KalayTunnelCues[] = {
 
 // A door of the town opening, and where each door is.
 Uint16 KalayDoorMetatileSteps[] = {
-    MAPGRID_ANIMATION_STEP(35, 33, 1, 2, 5),
-    MAPGRID_ANIMATION_STEP(37, 33, 1, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 33, 1, 2, 5),
+    MAP_EDIT_STEP_ROW(37, 33, 1, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
-MAP_GRID_METATILE_ANIMATION KalayDoorMetatiles[] = {
+MAP_EDIT KalayDoorMetatiles[] = {
     {KalayDoorMetatileSteps, 36, 10},
     {KalayDoorMetatileSteps, 57, 7 },
     {KalayDoorMetatileSteps, 57, 11},

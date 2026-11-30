@@ -75,8 +75,8 @@ Sint32 mnPartyMemberChooserRun(void);
 // before returning.
 Sint32 mnPartyMemberChooserOpen(void)
 {
-    STAT_SCREEN_STATE *state =
-        (STAT_SCREEN_STATE *)syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    STATUS_SCREEN_STATE *state =
+        (STATUS_SCREEN_STATE *)syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
     Sint32 result;
     Sint32 index;
 
@@ -107,8 +107,8 @@ Sint32 mnStatusScreenSelectMember(Sint32 slot);
 // The party member chooser's loop. Returns the chosen party member's id, or -1.
 Sint32 mnPartyMemberChooserRun(void)
 {
-    STAT_SCREEN_STATE *state  = RamHeapSlots->menuState;
-    Sint32             result = 0;
+    STATUS_SCREEN_STATE *state  = RamHeapSlots->menuState;
+    Sint32               result = 0;
 
     do
     {
@@ -136,8 +136,8 @@ void   mnIconReleaseSlots(void);
 // Djinn, the Djinn figures, runs the status pages, then puts everything back.
 Sint32 mnStatusScreenRun(void)
 {
-    STAT_SCREEN_STATE *state =
-        (STAT_SCREEN_STATE *)syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    STATUS_SCREEN_STATE *state =
+        (STATUS_SCREEN_STATE *)syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
     void                    *palette = syHeapAllocateEWRAM(64);
     void                    *tiles   = syHeapAllocateEWRAM(STATUS_SAVED_TILE_BYTES);
     Sint32                   result  = -1;
@@ -223,10 +223,10 @@ Sint32 mnStatusScreenRunEquipmentPage(void);
 // or presses Start.
 Sint32 mnStatusScreenRunPages(void)
 {
-    STAT_SCREEN_STATE *state    = (STAT_SCREEN_STATE *)RamHeapSlots->menuState;
-    Sint32             step     = STATUS_STEP_MEMBER;
-    Sint32             finished = step;
-    Sint32             result   = 0;
+    STATUS_SCREEN_STATE *state    = (STATUS_SCREEN_STATE *)RamHeapSlots->menuState;
+    Sint32               step     = STATUS_STEP_MEMBER;
+    Sint32               finished = step;
+    Sint32               result   = 0;
 
     while (!finished && !syGameFlagGet(FLAG_MENU_START_PRESSED))
     {
@@ -282,12 +282,12 @@ Sint32 mnStatusScreenRunPartyRow(void);
 // on the chooser page, else the Status menu's party row.
 Sint32 mnStatusScreenSelectMember(Sint32 slot)
 {
-    STAT_SCREEN_STATE *menu;
-    WINDOW_SPR        *cursor;
-    Sint32             result;
-    Sint32             index;
+    STATUS_SCREEN_STATE *menu;
+    WINDOW_SPR          *cursor;
+    Sint32               result;
+    Sint32               index;
 
-    menu                  = (STAT_SCREEN_STATE *)RamHeapSlots->menuState;
+    menu                  = (STATUS_SCREEN_STATE *)RamHeapSlots->menuState;
     index                 = menu->memberIndex[slot];
     result                = 0;
     cursor                = menu->memberCursors[slot];
@@ -416,13 +416,13 @@ Bool   mnStatusScreenMovePartyMember(Sint32 selection, Sint32 direction);
 // the first Djinni, has joined); A chooses the party member and B backs out.
 Sint32 mnStatusScreenRunPartyRow(void)
 {
-    STAT_SCREEN_STATE *menu;
-    Sint32             ownerIndex;
-    Sint32             ownerCount;
-    Sint32             page;
-    Sint32             redraw;
-    Sint32             result;
-    Sint32             rowIndex;
+    STATUS_SCREEN_STATE *menu;
+    Sint32               ownerIndex;
+    Sint32               ownerCount;
+    Sint32               page;
+    Sint32               redraw;
+    Sint32               result;
+    Sint32               rowIndex;
 
     menu       = RamHeapSlots->menuState;
     ownerIndex = menu->memberIndex[0];
@@ -544,12 +544,12 @@ void   mnPlaceEntryIconsInGrid(Sint32 x, Sint32 y, Sint32 columns);
 // showing their status and Psynergy icons; A chooses and B backs out.
 Sint32 mnPartyMemberChooserChooseMember(void)
 {
-    STAT_SCREEN_STATE *menu      = (STAT_SCREEN_STATE *)RamHeapSlots->menuState;
-    Sint32             selection = menu->memberIndex[0];
-    Sint32             count     = menu->memberCount[0];
-    Sint32             redraw    = 2;
-    Sint32             page      = menu->page;
-    Sint32             result;
+    STATUS_SCREEN_STATE *menu      = (STATUS_SCREEN_STATE *)RamHeapSlots->menuState;
+    Sint32               selection = menu->memberIndex[0];
+    Sint32               count     = menu->memberCount[0];
+    Sint32               redraw    = 2;
+    Sint32               page      = menu->page;
+    Sint32               result;
 
     // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
     gmUnitGet(menu->memberIds[selection]);
@@ -604,9 +604,9 @@ Sint32 mnPartyMemberChooserChooseMember(void)
 // order. Returns 1, or 0 when it cannot move.
 Bool mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction)
 {
-    STAT_SCREEN_STATE *menu = RamHeapSlots->menuState;
-    Uint32             reordered[14];
-    Sint32             index;
+    STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
+    Uint32               reordered[14];
+    Sint32               index;
 
     if (menu->partyCount <= 1)
         return FALSE;
@@ -652,7 +652,7 @@ Bool mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction)
 // callers pass four values it does not read.
 void mnStatusScreenInit(Sint32 unusedA, Sint32 unusedB, Sint32 unusedC, Sint32 unusedD)
 {
-    STAT_SCREEN_STATE *state = RamHeapSlots->menuState;
+    STATUS_SCREEN_STATE *state = RamHeapSlots->menuState;
 
     mnShowPartyFigures(mnCursorCreate(state), 2, 2);
     state->unopenedWindow = 0;
@@ -672,10 +672,10 @@ void mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, Sint32 mode);
 // not used.
 void mnStatusScreenShowMemberStatus(Sint32 ownerId, Sint32 page)
 {
-    Sint32             created;
-    Sint32             window;
-    void              *portrait;
-    STAT_SCREEN_STATE *state;
+    Sint32               created;
+    Sint32               window;
+    void                *portrait;
+    STATUS_SCREEN_STATE *state;
 
     state   = RamHeapSlots->menuState;
     created = 0;
@@ -717,20 +717,20 @@ void   mnStatusScreenShowMemberProgressMessage(void *window, Sint32 help, Sint32
 // change party member. Returns 1 for A, -1 for B.
 Sint32 mnStatusScreenRunStatusPage(void)
 {
-    STAT_SCREEN_STATE *menu;
-    Sint32             column;
-    Sint32             result;
-    Sint32             selected;
-    Sint8              count;
-    Bool               hasAilments;
-    Bool               done;
-    Bool               hasDjinn;
-    Bool               redraw;
-    Sint32             member;
-    Sint32             window;
-    Sint32             helpWindow;
-    Sint32             i;
-    Uint8              entries[8];
+    STATUS_SCREEN_STATE *menu;
+    Sint32               column;
+    Sint32               result;
+    Sint32               selected;
+    Sint8                count;
+    Bool                 hasAilments;
+    Bool                 done;
+    Bool                 hasDjinn;
+    Bool                 redraw;
+    Sint32               member;
+    Sint32               window;
+    Sint32               helpWindow;
+    Sint32               i;
+    Uint8                entries[8];
 
     menu     = RamHeapSlots->menuState;
     column   = 0;
@@ -875,13 +875,13 @@ Sint32 mnStatusScreenRunStatusPage(void)
 // first four rows or of the rows below.
 void mnStatusScreenDrawSelectionCursor(Sint32 column, Sint32 selected, Uint8 *entries, Sint32 clear)
 {
-    STAT_SCREEN_STATE *menu = RamHeapSlots->menuState;
-    Sint32             count;
-    Sint32             index;
-    Sint32             x;
-    Sint32             y;
-    Sint32             palette;
-    Uint8              width;
+    STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
+    Sint32               count;
+    Sint32               index;
+    Sint32               x;
+    Sint32               y;
+    Sint32               palette;
+    Uint8                width;
 
     if (column == 0)
     {
@@ -978,8 +978,8 @@ typedef enum STATUS_HELP_LINE
 // needs, or at the highest level only what they are.
 void mnStatusScreenShowMemberProgressMessage(void *window, Sint32 help, Sint32 hasDjinn)
 {
-    STAT_SCREEN_STATE *menu = RamHeapSlots->menuState;
-    Uint8             *buf;
+    STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
+    Uint8               *buf;
 
     if (hasDjinn == 0 && help > STATUS_HELP_PP)
         help++;
@@ -1020,13 +1020,13 @@ Sint32             gmUnitGetElementLevelStub(Sint32 ownerId, Sint32 element);
 // not cleared first.
 void               mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, Sint32 mode)
 {
-    STAT_SCREEN_STATE *menu = RamHeapSlots->menuState;
-    UNIT              *unit;
-    Sint32             element;
-    Sint32             djinnRow;
-    Sint32             keepDrawn;
-    Sint32             hasDjinn;
-    Uint8              ailments[8];
+    STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
+    UNIT                *unit;
+    Sint32               element;
+    Sint32               djinnRow;
+    Sint32               keepDrawn;
+    Sint32               hasDjinn;
+    Uint8                ailments[8];
 
     if (gmPartySumDjinnCountsStub(-1) != 0)
         hasDjinn = 1;
@@ -1319,7 +1319,8 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
                                (Sint32)menu->infoWindow,
                                0,
                                0);
-        ability = gmAbilityGetDirectStub(menu->psynergies[state->selectedIndex] & ACTION_ID_MASK);
+        ability =
+            gmAbilityGetDefinitionStub(menu->psynergies[state->selectedIndex] & ACTION_ID_MASK);
         mnWindowClearInteriorTilesStub(window, 0, USABLE_TOP, USABLE_RIGHT, USABLE_BOTTOM);
         row = 0;
 #if LANGUAGE == LANGUAGE_JAPANESE
@@ -1366,7 +1367,7 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
     {
         if (row == state->row)
         {
-            ability = gmAbilityGetDirectStub(menu->psynergies[base + row] & ACTION_ID_MASK);
+            ability = gmAbilityGetDefinitionStub(menu->psynergies[base + row] & ACTION_ID_MASK);
             if (ability->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(
@@ -1384,7 +1385,7 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
         }
         else
         {
-            ability = gmAbilityGetDirectStub(menu->psynergies[base + row] & ACTION_ID_MASK);
+            ability = gmAbilityGetDefinitionStub(menu->psynergies[base + row] & ACTION_ID_MASK);
             if (ability->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(
@@ -1460,7 +1461,8 @@ Sint32 mnStatusScreenDrawPsynergyPage(Sint32 window, Sint32 unused, const PAGED_
             Sint32              msg;
             Sint32              y;
             Sint32              range;
-            action = gmAbilityGetDirectStub(PSYNERGY_ABILITY_MASK & menu->psynergies[entryIndex]);
+            action =
+                gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK & menu->psynergies[entryIndex]);
             msg = (menu->psynergies[entryIndex] & PSYNERGY_ABILITY_MASK) + (Sint32)MsgAbilityName;
             y   = row * 16 + FIRST_ROW_Y;
 
@@ -1656,7 +1658,7 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
             entry  = menu->items[state->selectedIndex];
             mask   = INVENTORY_ITEM_ID_MASK;
             mask  &= entry;
-            item   = gmItemGetDirectStub(mask);
+            item   = gmItemGetDefinitionStub(mask);
             if (item->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(window, item->element + 1, 27, row * 2 + 1, 0);
@@ -1672,7 +1674,7 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
             entry  = menu->items[base + row];
             mask   = INVENTORY_ITEM_ID_MASK;
             mask  &= entry;
-            item   = gmItemGetDirectStub(mask);
+            item   = gmItemGetDefinitionStub(mask);
             if (item->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(
@@ -1692,7 +1694,7 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
 
     if (menu->items[state->selectedIndex] & INVENTORY_EQUIPPED)
     {
-        item = gmItemGetDirectStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
+        item = gmItemGetDefinitionStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
         switch (item->type)
         {
             case ITEM_TYPE_WEAPON:
@@ -1932,7 +1934,7 @@ void mnItemMenuDrawEquippedItemNames(Sint32 window, Uint16 *items)
         if (items[i] & INVENTORY_EQUIPPED)
         {
             item = items[i] & INVENTORY_ITEM_ID_MASK;
-            switch (gmItemGetDirectStub(item)->type)
+            switch (gmItemGetDefinitionStub(item)->type)
             {
                 case ITEM_TYPE_WEAPON:
                     mnTextDrawMessageAsTilesStub(item + MsgItemName, window, 16, 8);
@@ -2007,7 +2009,7 @@ void mnItemMenuArrangeCategoryItemIcons(Uint16 *items)
             icon = menu->entryIcons[slotIndex];
             if (icon != 0)
             {
-                switch (gmItemGetDirectStub(items[slotIndex] & INVENTORY_ITEM_ID_MASK)->type)
+                switch (gmItemGetDefinitionStub(items[slotIndex] & INVENTORY_ITEM_ID_MASK)->type)
                 {
                     case ITEM_TYPE_WEAPON:
                         icon->x = EQUIPPED_ICON_X;

@@ -12,10 +12,6 @@
 // little past YAW_PARTY_ACTION.
 #define YAW_TURN_START             (TRIG_TURN * 5 / 32)
 
-// The advance arrow's room in sprite VRAM: one of its pictures (BattleMessageAdvanceArrowTiles), an
-// 8 by 16 sprite of 256 colours.
-#define ARROW_PICTURE_BYTES        (2 * TILE_SIZE_8BPP)
-
 // With the front line down and someone living, sends the reserve members in to take the fallen
 // ones' places, as many as there are of both.
 void btPartySwapInReserves(void)
@@ -217,8 +213,8 @@ Sint32 btRun(Sint32 enemyGroup)
         enemyUnitDest    = RamHeapSlots->enemyUnits;
         for (copyIndex = 0; copyIndex < ENEMY_UNITS_SIZE; copyIndex++)
             *enemyUnitDest++ = ActorSpriteSlots[copyIndex];
-        // The enemies are the opponent's party; their count is the flag byte at FLAG_AREA_TEMP_F0.
-        enemyCount = syGameFlagGetByte(FLAG_AREA_TEMP_F0);
+        // The enemies are the opponent's party, as many as the link lobby stored.
+        enemyCount = syGameFlagGetByte(FLAG_LINK_PARTY_COUNT);
         btPartyAssignOpponentSlots();
         battle->layout = FORMATION_LAYOUT_SHUFFLED;
     }
@@ -259,7 +255,7 @@ Sint32 btRun(Sint32 enemyGroup)
     btPartyBattleSetupNoOperation(1);
     REG_BLDCNT = 0;
     btSpoilsClear();
-    battle->arrowTiles  = syVRAMCacheAllocateEntry(ARROW_PICTURE_BYTES);
+    battle->arrowTiles  = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
 
     battle->firstStrike = FIRST_STRIKE_NONE;
     if (syGameFlagGet(FLAG_DJINN_LESSON) != 0)
@@ -304,7 +300,7 @@ Sint32 btRun(Sint32 enemyGroup)
             actionCount = btGatherActions(battle->actions);
         else
             actionCount = btAutoBattleBuildActions(battle->actions);
-        battle->arrowTiles = syVRAMCacheAllocateEntry(ARROW_PICTURE_BYTES);
+        battle->arrowTiles = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
         mnPartyStatusDrawStub(battle->partyStatus);
         if (actionCount < 0)
             goto aborted;
@@ -462,8 +458,8 @@ aborted:
     sySuspendEvent(0);
     REG_DISPCNT = DISPCNT_MODE_1;
     result      = battle->spoils.defeated;
-    // The Battle Arena reads it as FLAG_LINK_LOBBY_LINK_BROKE and reports the link lost.
-    syGameFlagSet(FLAG_AREA_TEMP_E8);
+    // The Battle Arena then reports the link lost.
+    syGameFlagSet(FLAG_LINK_BATTLE_BROKE);
     goto finished;
 
 party_lost:

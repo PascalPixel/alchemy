@@ -10,11 +10,11 @@
 // The voyage's area flags, cleared when the party enters another area.
 
 // A passenger chosen to row follows the party to the rowing deck.
-#define FLAG_TOLBI_SHIP_ROWER_CHOSEN        FLAG_AREA_TEMP_00
+#define FLAG_TOLBI_SHIP_ROWER_CHOSEN        FLAG_AREA_TEMP(0x00)
 // The hold's stairs are barred while monsters are on the rowing deck.
-#define FLAG_TOLBI_SHIP_MONSTERS_BELOWDECKS FLAG_AREA_TEMP_01
+#define FLAG_TOLBI_SHIP_MONSTERS_BELOWDECKS FLAG_AREA_TEMP(0x01)
 // The Kraken is on deck, and the deck shakes until it is defeated.
-#define FLAG_TOLBI_SHIP_KRAKEN_ON_DECK      FLAG_AREA_TEMP_02
+#define FLAG_TOLBI_SHIP_KRAKEN_ON_DECK      FLAG_AREA_TEMP(0x02)
 
 // The rowers' balance that takes the ship off course to the island: the rowing values of the
 // passengers in the first and third seats (the west seats) less those in the second and fourth

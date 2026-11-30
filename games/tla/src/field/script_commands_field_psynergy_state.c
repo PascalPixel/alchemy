@@ -82,7 +82,7 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
         state = RamHeapSlots->fieldEffectState;
     }
     state->ability       = abilityId;
-    state->fieldPsynergy = gmAbilityGetDirectStub(abilityId)->fieldPsynergy;
+    state->fieldPsynergy = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
     running              = event->psynergyActing;
     if (running != 0)
         return;
@@ -241,7 +241,7 @@ void fdPsynergyEnd(void)
     {
         FIELD_PARTICLE *slot = &state->particles[i];
         if (slot->active)
-            fdEffectClearOwnedSlot(slot);
+            fdParticleFree(slot);
     }
     first = FIELD_PSYNERGY_LASH;
     if (state->fieldPsynergy >= first

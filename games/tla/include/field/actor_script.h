@@ -49,7 +49,7 @@ typedef enum ACTOR_SCRIPT_COMMAND
     SCRIPT_COMMAND_WORLD_SAND       = 34,
     SCRIPT_COMMAND_HOVER            = 35,
     SCRIPT_COMMAND_WALK             = 36,
-    SCRIPT_COMMAND_KEY_COUNT        = 37,
+    SCRIPT_COMMAND_CHECK_KEYS       = 37,
     SCRIPT_COMMAND_RELEASE          = 38,
     SCRIPT_COMMAND_ANIMATION        = 39,
     SCRIPT_COMMAND_NOP              = 40,
@@ -163,7 +163,7 @@ typedef enum ACTOR_SCRIPT_COMMAND
 #define SC_WALK             SCRIPT_COMMAND_WALK
 // Answer the menu, examine and shortcut keys the player has set (fdCheckConfiguredKeys), then go
 // on.
-#define SC_KEY_COUNT        SCRIPT_COMMAND_KEY_COUNT
+#define SC_CHECK_KEYS       SCRIPT_COMMAND_CHECK_KEYS
 
 // Release the actor and its sprites.
 #define SC_RELEASE          SCRIPT_COMMAND_RELEASE

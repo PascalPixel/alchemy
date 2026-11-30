@@ -79,7 +79,7 @@ extern Uint8        EndingImageDecodeCodeSize[];
     ((((line) + CREDITS_VISIBLE_ROWS) & (CREDITS_RING_ROWS - 1)) * CREDITS_LINE_TILES)
 // The scene flag that says a credits line was drawn before, so the next one starts from its shadow
 // row.
-#define FLAG_CREDITS_LINE_DRAWN      FLAG_SCENE_TEMP_00
+#define FLAG_CREDITS_LINE_DRAWN      FLAG_SCENE_TEMP(0x00)
 // The text sprites' rows start below the top strip, and their 192 pixels stand in the middle of the
 // screen.
 #define CREDITS_TEXT_TOP             16
@@ -1263,7 +1263,7 @@ const Uint32 DisplayScrollUnusedSlideResources[] = {
     RESOURCE_VALE_STORM_BACKDROP,
     RESOURCE_SOL_SANCTUM_BACKDROP,
     RESOURCE_GRASSLAND_BACKDROP,
-    RESOURCE_ROOMS_BACKDROP,
+    RESOURCE_STOREROOM_BACKDROP,
     RESOURCE_FOREST_BACKDROP,
     RESOURCE_KOLIMA_FOREST_BACKDROP,
     RESOURCE_TRET_TREE_ROOMS_BACKDROP,
@@ -1299,7 +1299,7 @@ const Uint32 DisplayScrollUnusedSlideResources[] = {
 const Uint32 DisplayScrollSlideResources[25] = {
     RESOURCE_VALE_STORM_BACKDROP,
     RESOURCE_SOL_SANCTUM_BACKDROP,
-    RESOURCE_ROOMS_BACKDROP,
+    RESOURCE_STOREROOM_BACKDROP,
     RESOURCE_KOLIMA_FOREST_BACKDROP,
     RESOURCE_TRET_TREE_BRANCH_BACKDROP,
     RESOURCE_SNOWFIELD_BACKDROP,

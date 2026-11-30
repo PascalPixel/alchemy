@@ -130,7 +130,7 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
     size     = 2;
     for (i = 0; i != SURGE_CIRCLES; i++)
     {
-        btEffectDrawShadedCircles((Uint8 *)(offset + (Sint32)cells), size, toFIXED(1));
+        btEffectDrawShadedDiscQuarter((Uint8 *)(offset + (Sint32)cells), size, toFIXED(1));
         circles[i]  = offset;
         offset     += (i * 2 + 3) * size / 2;
         size       += 2;

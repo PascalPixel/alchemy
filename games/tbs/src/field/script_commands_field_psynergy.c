@@ -10,10 +10,10 @@ void fdPsynergyRunHandler(Sint32 kind)
         fdPsynergyRun();
     else if (kind == FIELD_PSYNERGY_HANDLER_ON_TARGET)
         fdPsynergyDispatch();
-    else if (kind == FIELD_PSYNERGY_HANDLER_FINISH)
+    else if (kind == FIELD_PSYNERGY_HANDLER_END_MIND_READ)
         fdPsynergyFinishMindRead();
-    else if (kind == FIELD_PSYNERGY_HANDLER_EXTRA)
-        fdPsynergyRunExtraHandler();
+    else if (kind == FIELD_PSYNERGY_HANDLER_END)
+        fdPsynergyRunEnd();
 }
 
 // Casts the current field Psynergy with no target: runs the body of its kind
@@ -142,8 +142,9 @@ void fdPsynergyFinishMindRead(void)
     }
 }
 
-// The extra handler of Reveal, Cloak and Avoid: what each does when it ends.
-void fdPsynergyRunExtraHandler(void)
+// Ends the current field Psynergy when it is Reveal, Cloak or Avoid: what each does as it wears
+// off.
+void fdPsynergyRunEnd(void)
 {
     Uint32 kind;
 

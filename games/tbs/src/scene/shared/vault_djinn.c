@@ -7,7 +7,7 @@
 // gives it back to Isaac and recalculates both.
 static UNREAD_RESULT scVaultReturnIsaacsDjinni(void)
 {
-    btDjinnRecoveryCountDownTwenty();
+    btDjinnRecoverAll();
     if ((gmUnitGet(IVAN)->djinnHeld[ELEMENT_VENUS] & (1 << DJINNI_INDEX(DJINNI_FLINT))) != 0)
     {
         gmDjinnTransfer(IVAN, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_FLINT), ISAAC);

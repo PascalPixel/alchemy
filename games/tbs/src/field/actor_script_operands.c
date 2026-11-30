@@ -33,7 +33,7 @@ const OPERAND_FUNC ActorScriptOperandHandlerTable[41] = {
     fdActorScriptSetOrCompareSpriteStorageKind, // 25 SW_SPRITE_KIND
     fdActorScriptSetOrCompareMotionFlags,       // 26 SW_MOTION
     fdActorScriptSetOrCompareArrivalAxis,       // 27 SW_ARRIVAL
-    fdActorScriptSetOrCompareComparisonResult,  // 28 SW_RESULT
+    fdActorScriptSetOrCompareConditionResult,   // 28 SW_RESULT
     fdActorScriptSetOrCompareSnapToTarget,      // 29 SW_SNAP
     fdActorScriptSetOrCompareCollisionFlags,    // 30 SW_COLLISION
     fdActorScriptSetOrCompareSteeringFlags,     // 31 SW_STEERING
@@ -44,6 +44,6 @@ const OPERAND_FUNC ActorScriptOperandHandlerTable[41] = {
     fdActorScriptSetOrCompareUserValue,         // 36 SW_USER_VALUE
     fdActorScriptSetOrCompareWatchedActor,      // 37 SW_WATCHED_ACTOR
     fdActorScriptSetOrCompareUpdateAddress,     // 38 SW_HOOK
-    fdActorScriptSetOrCompareSceneCounter,      // 39 SW_SCENE_COUNTER
+    fdActorScriptSetOrCompareSceneCount,        // 39 SW_SCENE_COUNTER
     fdActorScriptSetOrCompareSceneByte,         // 40 SW_SCENE_BYTE
 };

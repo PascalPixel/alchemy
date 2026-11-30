@@ -22,11 +22,11 @@
 #define FLAG_MADRA_HEALING_FUNGUS_GIVEN    0x98a
 // Set as the Healing Fungus is given, for this visit: the couple look forward to dinner until the
 // party leaves the area.
-#define FLAG_MADRA_FUNGUS_FOR_DINNER       FLAG_AREA_TEMP_10
+#define FLAG_MADRA_FUNGUS_FOR_DINNER       FLAG_AREA_TEMP(0x10)
 // Set once the old man has been offered the Laughing Fungus on this visit.
-#define FLAG_MADRA_LAUGHING_FUNGUS_OFFERED FLAG_SCENE_TEMP_10
+#define FLAG_MADRA_LAUGHING_FUNGUS_OFFERED FLAG_SCENE_TEMP(0x10)
 // Set once the man focusing on making ice has groaned on this visit.
-#define FLAG_MADRA_FOCUSING_MAN_GROANED    FLAG_SCENE_TEMP_11
+#define FLAG_MADRA_FOCUSING_MAN_GROANED    FLAG_SCENE_TEMP(0x11)
 
 // The passages between the houses' rooms (scene_exits.h names only the exits between scenes). An
 // exit and the entrance on its side share a number. The mushroom house, the elder's house and the

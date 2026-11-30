@@ -38,9 +38,9 @@ void scLeaderCenterInMetatile(void);
 // The grey block pushed over the trapdoor has dropped through it, a shortcut to the rooms below.
 #define FLAG_GRAY_BLOCK_DROPPED           0xa0d
 // For this visit: Lash has tied the rope between the two tightrope posts.
-#define FLAG_JUPITER_LIGHTHOUSE_ROPE_TIED FLAG_SCENE_TEMP_00
+#define FLAG_JUPITER_LIGHTHOUSE_ROPE_TIED FLAG_SCENE_TEMP(0x00)
 // Set while Felix stands on the button by the upper doorway, which holds the trapdoor open.
-#define FLAG_TRAPDOOR_OPEN                FLAG_SCENE_TEMP_02
+#define FLAG_TRAPDOOR_OPEN                FLAG_SCENE_TEMP(0x02)
 
 struct METATILE_TARGET;
 struct METATILE_TARGET_ENTRY;

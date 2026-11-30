@@ -132,23 +132,23 @@ enum
 //
 // They are the statue hall's west and east statues, then the row of six in the second relief room.
 // Both clear means the start.
-#define FLAG_SOL_SANCTUM_EAST_STATUE_AT_EAST  FLAG_AREA_TEMP_00
-#define FLAG_SOL_SANCTUM_EAST_STATUE_AT_WEST  FLAG_AREA_TEMP_01
-#define FLAG_SOL_SANCTUM_WEST_STATUE_AT_EAST  FLAG_AREA_TEMP_02
-#define FLAG_SOL_SANCTUM_WEST_STATUE_AT_WEST  FLAG_AREA_TEMP_03
+#define FLAG_SOL_SANCTUM_EAST_STATUE_AT_EAST  FLAG_AREA_TEMP(0x00)
+#define FLAG_SOL_SANCTUM_EAST_STATUE_AT_WEST  FLAG_AREA_TEMP(0x01)
+#define FLAG_SOL_SANCTUM_WEST_STATUE_AT_EAST  FLAG_AREA_TEMP(0x02)
+#define FLAG_SOL_SANCTUM_WEST_STATUE_AT_WEST  FLAG_AREA_TEMP(0x03)
 // The second relief room's row of six statues, each two flags as above.
-#define FLAG_SOL_SANCTUM_ROW_STATUE_A_AT_EAST FLAG_AREA_TEMP_10
-#define FLAG_SOL_SANCTUM_ROW_STATUE_A_AT_WEST FLAG_AREA_TEMP_11
-#define FLAG_SOL_SANCTUM_ROW_STATUE_B_AT_EAST FLAG_AREA_TEMP_12
-#define FLAG_SOL_SANCTUM_ROW_STATUE_B_AT_WEST FLAG_AREA_TEMP_13
-#define FLAG_SOL_SANCTUM_ROW_STATUE_C_AT_EAST FLAG_AREA_TEMP_14
-#define FLAG_SOL_SANCTUM_ROW_STATUE_C_AT_WEST FLAG_AREA_TEMP_15
-#define FLAG_SOL_SANCTUM_ROW_STATUE_D_AT_EAST FLAG_AREA_TEMP_16
-#define FLAG_SOL_SANCTUM_ROW_STATUE_D_AT_WEST FLAG_AREA_TEMP_17
-#define FLAG_SOL_SANCTUM_ROW_STATUE_E_AT_EAST FLAG_AREA_TEMP_18
-#define FLAG_SOL_SANCTUM_ROW_STATUE_E_AT_WEST FLAG_AREA_TEMP_19
-#define FLAG_SOL_SANCTUM_ROW_STATUE_F_AT_EAST FLAG_AREA_TEMP_1A
-#define FLAG_SOL_SANCTUM_ROW_STATUE_F_AT_WEST FLAG_AREA_TEMP_1B
+#define FLAG_SOL_SANCTUM_ROW_STATUE_A_AT_EAST FLAG_AREA_TEMP(0x10)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_A_AT_WEST FLAG_AREA_TEMP(0x11)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_B_AT_EAST FLAG_AREA_TEMP(0x12)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_B_AT_WEST FLAG_AREA_TEMP(0x13)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_C_AT_EAST FLAG_AREA_TEMP(0x14)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_C_AT_WEST FLAG_AREA_TEMP(0x15)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_D_AT_EAST FLAG_AREA_TEMP(0x16)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_D_AT_WEST FLAG_AREA_TEMP(0x17)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_E_AT_EAST FLAG_AREA_TEMP(0x18)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_E_AT_WEST FLAG_AREA_TEMP(0x19)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_F_AT_EAST FLAG_AREA_TEMP(0x1a)
+#define FLAG_SOL_SANCTUM_ROW_STATUE_F_AT_WEST FLAG_AREA_TEMP(0x1b)
 
 // The metatile behaviors Sol Entrance's step and examine cues answer.
 //
@@ -637,7 +637,7 @@ static void scSolSanctumEntranceRowStatueFMoved(void)
 // Set on entering the second relief room. The statue hall's Move rows hold only while it is clear,
 // which in the hall it always is: every ordinary arrival clears the scene flags, only the second
 // room's entrances set it, and a return from a battle comes back to the room it left.
-#define FLAG_SOL_SANCTUM_IN_SECOND_RELIEF_ROOM FLAG_SCENE_TEMP_34
+#define FLAG_SOL_SANCTUM_IN_SECOND_RELIEF_ROOM FLAG_SCENE_TEMP(0x34)
 
 // Isaac walks into one of the statues that can be pushed and shoves it one metatile, following
 // behind it, if nothing is in the way: the westmost and eastmost statues of the checkered hall

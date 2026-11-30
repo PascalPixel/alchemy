@@ -221,7 +221,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
     multiplier = plan->targetMultiplier[slot];
     critical   = plan->targetCritical[slot];
 
-    ability    = gmAbilityGetDirectStub(abilityId);
+    ability    = gmAbilityGetDefinitionStub(abilityId);
     actor      = gmUnitGet(unitId);
     target     = gmUnitGet(targetId);
     syWordsCopyEntry(savedTarget, target, unitSize);
@@ -1763,6 +1763,6 @@ Uint32 btAbilityIsPsynergy(Sint32 abilityId)
 
     if (abilityId == ABILITY_PSY_DRAIN)
         return 1;
-    pp = gmAbilityGetDirectStub(abilityId)->ppCost;
+    pp = gmAbilityGetDefinitionStub(abilityId)->ppCost;
     return pp != 0;
 }

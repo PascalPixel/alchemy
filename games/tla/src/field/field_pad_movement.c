@@ -213,9 +213,9 @@ update_object:
     return 1;
 }
 
-// SC_KEY_COUNT: checks the configured keys (fdCheckConfiguredKeys) and steps the script on.
+// SC_CHECK_KEYS: checks the configured keys (fdCheckConfiguredKeys) and steps the script on.
 // Returns 1.
-Sint32 fdCheckConfiguredKeysAndCount(ACTOR *actor)
+Sint32 fdActorScriptCheckKeys(ACTOR *actor)
 {
 
     fdCheckConfiguredKeys();

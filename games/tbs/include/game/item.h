@@ -164,7 +164,7 @@ STATIC_ASSERT(sizeof(EQUIP_EFFECT) == 4);
 STATIC_ASSERT(offsetof(EQUIP_EFFECT, kind) == 0);
 STATIC_ASSERT(offsetof(EQUIP_EFFECT, amount) == 1);
 
-// The equipMask bit of `character` (ISAAC to PIERS): gmItemCanUnitEquipDirect reads bit unit->id of
+// The equipMask bit of `character` (ISAAC to PIERS): gmItemCanUnitEquip reads bit unit->id of
 // the mask.
 #define EQUIP_CHARACTER(character) (1 << (character))
 // Every one of the eight characters' bits.

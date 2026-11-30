@@ -776,8 +776,8 @@ update_actor:
     return 1;
 }
 
-// SC_KEY_COUNT: checks the configured keys (fdCheckConfiguredKeys). Returns 1.
-Sint32 fdCheckConfiguredKeysAndCount(ACTOR *actor)
+// SC_CHECK_KEYS: checks the configured keys (fdCheckConfiguredKeys). Returns 1.
+Sint32 fdActorScriptCheckKeys(ACTOR *actor)
 {
     fdCheckConfiguredKeys();
     actor->scriptCursor++;

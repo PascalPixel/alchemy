@@ -92,7 +92,7 @@ void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
     else if (state == RETREAT_PARTICLE_LAST_FLIGHT)
     {
         if (fdParticleHasPendingTarget(effect) == 0)
-            fdEffectClearOwnedSlot(effect);
+            fdParticleFree(effect);
     }
 }
 

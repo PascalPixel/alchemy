@@ -20,13 +20,13 @@
 #include "text/msg_ids.h"
 
 // The ropes Lash ties, the tunnel's and the village's, which stay tied until the party leaves.
-#define FLAG_TUNNEL_ROPE_TIED                   FLAG_SCENE_TEMP_00
-#define FLAG_VILLAGE_ROPE_TIED                  FLAG_SCENE_TEMP_01
+#define FLAG_TUNNEL_ROPE_TIED                   FLAG_SCENE_TEMP(0x00)
+#define FLAG_VILLAGE_ROPE_TIED                  FLAG_SCENE_TEMP(0x01)
 // Frost on the village's puddle, which stays a pillar of ice until the party leaves.
-#define FLAG_VILLAGE_PUDDLE_FROZEN              FLAG_SCENE_TEMP_02
+#define FLAG_VILLAGE_PUDDLE_FROZEN              FLAG_SCENE_TEMP(0x02)
 // Set while the bookshelf leans as Tremor shakes it, so that the chest on it is nudged once each
 // time it comes upright.
-#define FLAG_BOOKSHELF_LEANING                  FLAG_SCENE_TEMP_04
+#define FLAG_BOOKSHELF_LEANING                  FLAG_SCENE_TEMP(0x04)
 
 // Set once the pillar Move pushed onto metatile (40, 13) has dropped into the pit in the village's
 // northern ledge and filled it.
@@ -43,7 +43,7 @@
 // Set once Move has left the vine-covered pillar on metatile (35, 17).
 #define FLAG_MADRA_CATACOMBS_VINE_PILLAR_PLACED 0x9ef
 // Set while Reveal shows the push button by the closed golden door.
-#define FLAG_MADRA_CATACOMBS_BUTTON_REVEALED    FLAG_SCENE_TEMP_03
+#define FLAG_MADRA_CATACOMBS_BUTTON_REVEALED    FLAG_SCENE_TEMP(0x03)
 
 // The deserted village's actors that its scripts move.
 typedef enum MADRA_CATACOMBS_VILLAGE_ACTOR_ID

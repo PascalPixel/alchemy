@@ -29,10 +29,10 @@ void fdPsynergyRunHandler(Sint32 kind)
         fdPsynergyRun();
     else if (kind == FIELD_PSYNERGY_HANDLER_ON_TARGET)
         fdPsynergyDispatch();
-    else if (kind == FIELD_PSYNERGY_HANDLER_FINISH)
+    else if (kind == FIELD_PSYNERGY_HANDLER_END_MIND_READ)
         fdPsynergyFinishMindRead();
-    else if (kind == FIELD_PSYNERGY_HANDLER_EXTRA)
-        fdPsynergyRunExtraHandler();
+    else if (kind == FIELD_PSYNERGY_HANDLER_END)
+        fdPsynergyRunEnd();
 }
 
 // Runs the field Psynergy animation the scene names, with no target chosen yet: each kind runs its
@@ -246,8 +246,9 @@ void fdPsynergyFinishMindRead(void)
     }
 }
 
-// The extra handler of Reveal, Cloak, Avoid, Sand, Hover and the Ring: what each does when it ends.
-void fdPsynergyRunExtraHandler(void)
+// Ends the current field Psynergy when it is Reveal, Cloak, Avoid, Sand, Hover or the Ring: what
+// each does as it ends.
+void fdPsynergyRunEnd(void)
 {
     FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
 

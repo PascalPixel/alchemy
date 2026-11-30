@@ -68,8 +68,8 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
     btGraphicsLoadGreyRamp();
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     {
-        POINT2_D focus;
-        Sint32   tick;
+        VECTOR2 focus;
+        Sint32  tick;
 
         focus.x = toFIXED(128);
         focus.y = toFIXED(64);
@@ -1342,7 +1342,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
     for (i = 0; i != MOTE_SET_BYTES; i++)
         sprites[i] >>= 1;
-    btEffectDrawShadedCircles(state->sheet, 32, toFIXED(1));
+    btEffectDrawShadedDiscQuarter(state->sheet, 32, toFIXED(1));
     btGraphicsLoadGreyRamp();
     tick = 0;
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
@@ -1535,7 +1535,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 size = circle->radiusPixels * 2;
 
-                btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+                btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
                 btCanvasBlitMirroredQuarters(state->sheet, circle->xPixels, circle->yPixels, size);
             }
             if (tick == IRIS_APPEAR_TICK - 1)
@@ -1814,14 +1814,13 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             }
             for (i = 0; i != IRIS_DROP_PICTURES; i++)
             {
-                btEffectDrawShadedCirclesMirrored(
-                    state->sheet + IRIS_DROPS + i * PICTURE_BYTES(IRIS_DROP),
-                    IRIS_DROP_WIDTH,
-                    toFIXED(1) - i * (toFIXED(1) / IRIS_DROP_PICTURES));
-                btEffectDrawShadedCirclesMirrored(
-                    state->sheet + IRIS_SMALL_DROPS + i * PICTURE_BYTES(IRIS_SMALL_DROP),
-                    IRIS_SMALL_DROP_WIDTH,
-                    toFIXED(1) - i * (toFIXED(1) / IRIS_DROP_PICTURES));
+                btEffectDrawShadedDisc(state->sheet + IRIS_DROPS + i * PICTURE_BYTES(IRIS_DROP),
+                                       IRIS_DROP_WIDTH,
+                                       toFIXED(1) - i * (toFIXED(1) / IRIS_DROP_PICTURES));
+                btEffectDrawShadedDisc(state->sheet + IRIS_SMALL_DROPS
+                                           + i * PICTURE_BYTES(IRIS_SMALL_DROP),
+                                       IRIS_SMALL_DROP_WIDTH,
+                                       toFIXED(1) - i * (toFIXED(1) / IRIS_DROP_PICTURES));
             }
             for (i = 0; i != IRIS_PETALS; i++)
                 petals->life[i] = 0;
@@ -1915,7 +1914,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         // The pillars of light.
         if (tick == IRIS_PILLARS_TICK)
         {
-            btEffectDrawShadedCircles(
+            btEffectDrawShadedDiscQuarter(
                 state->sheet + IRIS_PILLAR_CIRCLE, IRIS_PILLAR_TEXTURE_SIZE, toFIXED(1));
             for (i = 0; i != IRIS_PILLAR_TEXTURE_SIZE; i++)
             {
@@ -2095,7 +2094,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 Sint32 n = i + IRIS_UNSEEN_CIRCLE_SIZE;
                 Sint32 w = n * 2;
 
-                btEffectDrawShadedCircles(state->sheet + offset, n, toFIXED(1));
+                btEffectDrawShadedDiscQuarter(state->sheet + offset, n, toFIXED(1));
                 offset += n * w;
             }
             IWRAM_FILL_WORDS(state->sheet + IRIS_TEXTURES, 2 * IRIS_TEXTURE_BYTES, 0);
@@ -2395,9 +2394,9 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             Sint32 white;
             btEffectBuildSteepShadeRampWave(
                 state->sheet + IRIS_CONE_TEXTURE, 16, IRIS_CONE_TEXTURE_SIZE, toFIXED(1));
-            btEffectDrawShadedCircles(state->sheet + IRIS_TEXTURES + IRIS_TEXTURE_BYTES / 2,
-                                      IRIS_TEXTURE_WIDTH,
-                                      toFIXED(1));
+            btEffectDrawShadedDiscQuarter(state->sheet + IRIS_TEXTURES + IRIS_TEXTURE_BYTES / 2,
+                                          IRIS_TEXTURE_WIDTH,
+                                          toFIXED(1));
             // The glow: the shaded circle's half laid into the top half's left side and mirrored
             // across, then the top half mirrored down; each later texture is the same capped eight
             // levels dimmer.

@@ -100,7 +100,7 @@ extern CUE            ShipRoomsRowingDeckCuesKrakenOnDeck[];
 extern CUE            ShipRoomsRowingDeckCuesArrived[];
 
 // The visible anchor charm has been created this visit.
-#define FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED FLAG_SCENE_TEMP_00
+#define FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED FLAG_SCENE_TEMP(0x00)
 
 // Operations shared by the captain's quarters, passenger hold and rowing-deck scripts
 // (scShipRoomsRunScriptCommand), with what each takes as its arg and opt.

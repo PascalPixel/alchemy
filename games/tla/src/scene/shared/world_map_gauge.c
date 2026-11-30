@@ -4,11 +4,6 @@
 
 #include "system.h"
 
-// syWordsCopy reached through the linked IWRAM code's symbol, syIWRAMIRQMain, at its offset rather
-// than at its fixed address, as the Daedalus effect and the item menu reach it.
-#define GAUGE_COPY_WORDS                                                                           \
-    ((Sint32 (*)(void *, const void *, Sint32))(syIWRAMIRQMain + syWordsCopyOffset))
-
 // The gauge's source tiles (WorldMapPackedTilesC): a bar of four tiles with its PP line lit, the
 // same bar dark, and a chequered one for no PP. The bar is filled a pixel a level, eight levels to
 // a tile.
@@ -44,40 +39,40 @@ void scGaugeDraw(Sint32 progress)
     syWordsClear((Sint32)(GaugeTiles), (Sint32)(GAUGE_SIZE));
     if (kind == GAUGE_EMPTY)
     {
-        GAUGE_COPY_WORDS(GaugeTiles, GaugeSourceTiles[GAUGE_EMPTY_BAR], 4 * TILE_SIZE_4BPP);
+        syWordsCopyLinked(GaugeTiles, GaugeSourceTiles[GAUGE_EMPTY_BAR], 4 * TILE_SIZE_4BPP);
     }
     else
     {
         if (kind == GAUGE_SHOWN)
-            GAUGE_COPY_WORDS(GaugeTiles, GaugeSourceTiles[GAUGE_DARK_BAR], 4 * TILE_SIZE_4BPP);
+            syWordsCopyLinked(GaugeTiles, GaugeSourceTiles[GAUGE_DARK_BAR], 4 * TILE_SIZE_4BPP);
         else
-            GAUGE_COPY_WORDS(GaugeTiles, GaugeSourceTiles[GAUGE_EMPTY_BAR], 4 * TILE_SIZE_4BPP);
+            syWordsCopyLinked(GaugeTiles, GaugeSourceTiles[GAUGE_EMPTY_BAR], 4 * TILE_SIZE_4BPP);
         // Whole tiles of the lit bar first, then the rest a pixel at a time.
         base  = 0;
         count = level;
         if (count >= GAUGE_TILE_PIXELS)
         {
-            GAUGE_COPY_WORDS(GaugeTiles, GaugeSourceTiles[GAUGE_LIT_BAR], TILE_SIZE_4BPP);
+            syWordsCopyLinked(GaugeTiles, GaugeSourceTiles[GAUGE_LIT_BAR], TILE_SIZE_4BPP);
             base   = GAUGE_TILE_PIXELS;
             count -= GAUGE_TILE_PIXELS;
         }
         if (level >= 2 * GAUGE_TILE_PIXELS)
         {
-            GAUGE_COPY_WORDS(GaugeTiles[1], GaugeSourceTiles[GAUGE_LIT_BAR + 1], TILE_SIZE_4BPP);
+            syWordsCopyLinked(GaugeTiles[1], GaugeSourceTiles[GAUGE_LIT_BAR + 1], TILE_SIZE_4BPP);
             count  = level;
             base   = 2 * GAUGE_TILE_PIXELS;
             count -= 2 * GAUGE_TILE_PIXELS;
         }
         if (level >= 3 * GAUGE_TILE_PIXELS)
         {
-            GAUGE_COPY_WORDS(GaugeTiles[2], GaugeSourceTiles[GAUGE_LIT_BAR + 2], TILE_SIZE_4BPP);
+            syWordsCopyLinked(GaugeTiles[2], GaugeSourceTiles[GAUGE_LIT_BAR + 2], TILE_SIZE_4BPP);
             count  = level;
             base   = 3 * GAUGE_TILE_PIXELS;
             count -= 3 * GAUGE_TILE_PIXELS;
         }
         if (level > GAUGE_LEVELS)
         {
-            GAUGE_COPY_WORDS(GaugeTiles[3], GaugeSourceTiles[GAUGE_LIT_BAR + 3], TILE_SIZE_4BPP);
+            syWordsCopyLinked(GaugeTiles[3], GaugeSourceTiles[GAUGE_LIT_BAR + 3], TILE_SIZE_4BPP);
             base  = 0;
             count = 0;
         }

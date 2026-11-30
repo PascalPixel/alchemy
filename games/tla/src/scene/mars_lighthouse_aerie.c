@@ -68,9 +68,9 @@ enum
 };
 
 // The voice has asked for the Mars Star; stepping back from the beacon asks again.
-#define FLAG_ASKED_FOR_MARS_STAR  FLAG_SCENE_TEMP_02
+#define FLAG_ASKED_FOR_MARS_STAR  FLAG_SCENE_TEMP(0x02)
 // The beacon's light has broken through: its orbs rise every tick.
-#define FLAG_BEACON_BROKE_THROUGH FLAG_SCENE_TEMP_00
+#define FLAG_BEACON_BROKE_THROUGH FLAG_SCENE_TEMP(0x00)
 
 // The aerie's actors, by the rows of its three actor placement tables; the party's rows go to their
 // party slots. Ids 8 to 16 and Kraden's are the same in all three.

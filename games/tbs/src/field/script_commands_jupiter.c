@@ -186,6 +186,6 @@ void fdEffectUpdateMarsSpark(FIELD_PARTICLE *effect)
     else if (state == MARS_SPARK_LEAVING)
     {
         if (fdParticleHasPendingTarget(effect) == 0)
-            fdEffectClearOwnedSlot(effect);
+            fdParticleFree(effect);
     }
 }

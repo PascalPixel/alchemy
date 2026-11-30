@@ -435,13 +435,13 @@ void fdActorJump(Sint32 actorId, Sint32 speed, Sint32 ticks)
     }
 }
 
-// The most squash-and-spring motions ActorVariantScripts holds: it plays the motion that many times
-// over, REPEATED_MOTION_SCRIPT_BYTES (32 words) each.
+// The most squash-and-spring motions RepeatedSquashScript holds: it plays the motion that many
+// times over, REPEATED_MOTION_SCRIPT_BYTES (32 words) each.
 #define REPEATED_MOTION_MAX          3
 #define REPEATED_MOTION_SCRIPT_BYTES (32 * sizeof(Sint32))
 
 // The script command "start repeated motion": the actor squashes and springs back count times (1 to
-// REPEATED_MOTION_MAX), through ActorVariantScripts.
+// REPEATED_MOTION_MAX), through RepeatedSquashScript.
 void fdActorStartRepeatedMotion(Uint32 actorId, Sint32 count)
 {
     ACTOR *actor;
@@ -456,7 +456,7 @@ void fdActorStartRepeatedMotion(Uint32 actorId, Sint32 count)
         // Start count motions from the script's end.
         fdActorStartScriptStub(
             actor,
-            (const Sint32 *)(ActorVariantScripts
+            (const Sint32 *)(RepeatedSquashScript
                              + (REPEATED_MOTION_MAX - count) * REPEATED_MOTION_SCRIPT_BYTES));
     }
 }

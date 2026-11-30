@@ -43,18 +43,18 @@
 // dropped from its ledge, and the two stacked in one metatile; the puddle frozen; the treasure
 // hunters' slip; the bird back on its nest; the dog's trade just made; the party at Lonesome
 // George's secret spot; and Reveal shown, holding the icebergs still.
-#define FLAG_PENGUS_CHASING_PENGULINA             FLAG_SCENE_TEMP_00
-#define FLAG_RED_CLOTH_REFUSED                    FLAG_SCENE_TEMP_01
-#define FLAG_TURTLE_REFUSED                       FLAG_SCENE_TEMP_01
-#define FLAG_CRATE_A_DROPPED                      FLAG_SCENE_TEMP_10
-#define FLAG_CRATE_B_DROPPED                      FLAG_SCENE_TEMP_11
-#define FLAG_CRATES_IN_ONE_METATILE               FLAG_SCENE_TEMP_12
-#define FLAG_SOUTHEAST_ANGARA_ISLET_PUDDLE_FROZEN FLAG_SCENE_TEMP_13
-#define FLAG_TREASURE_HUNTERS_LET_SLIP            FLAG_SCENE_TEMP_14
-#define FLAG_BIRD_ON_NEST                         FLAG_SCENE_TEMP_15
-#define FLAG_DOG_JUST_TRADED                      FLAG_SCENE_TEMP_16
-#define FLAG_AT_SECRET_SPOT                       FLAG_SCENE_TEMP_17
-#define FLAG_REVEAL_SHOWN                         FLAG_SCENE_TEMP_18
+#define FLAG_PENGUS_CHASING_PENGULINA             FLAG_SCENE_TEMP(0x00)
+#define FLAG_RED_CLOTH_REFUSED                    FLAG_SCENE_TEMP(0x01)
+#define FLAG_TURTLE_REFUSED                       FLAG_SCENE_TEMP(0x01)
+#define FLAG_CRATE_A_DROPPED                      FLAG_SCENE_TEMP(0x10)
+#define FLAG_CRATE_B_DROPPED                      FLAG_SCENE_TEMP(0x11)
+#define FLAG_CRATES_IN_ONE_METATILE               FLAG_SCENE_TEMP(0x12)
+#define FLAG_SOUTHEAST_ANGARA_ISLET_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x13)
+#define FLAG_TREASURE_HUNTERS_LET_SLIP            FLAG_SCENE_TEMP(0x14)
+#define FLAG_BIRD_ON_NEST                         FLAG_SCENE_TEMP(0x15)
+#define FLAG_DOG_JUST_TRADED                      FLAG_SCENE_TEMP(0x16)
+#define FLAG_AT_SECRET_SPOT                       FLAG_SCENE_TEMP(0x17)
+#define FLAG_REVEAL_SHOWN                         FLAG_SCENE_TEMP(0x18)
 
 // The metatiles Felix steps on or walks into that start this file's scripts, by islet. On West
 // Indra Islet, the east side of the sailor's boat, where he jumps across to the pier.
@@ -2883,7 +2883,7 @@ Uint32 IsletsPacingSonScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The snow hut's door swinging open, as MAPGRID_ANIMATION_STEP rows, and no opening at all.
+// The snow hut's door swinging open, as MAP_EDIT_STEP_ROW rows, and no opening at all.
 Uint16 IsletsDoorFrames[] = {
     92,
     10,

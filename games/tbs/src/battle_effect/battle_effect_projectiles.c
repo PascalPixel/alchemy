@@ -454,13 +454,13 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
         || mode == PROJECTILE_VOLLEY_IMPACT_COMETS)
     {
         if (mode == PROJECTILE_VOLLEY_CUTTING_EDGE)
-            comet = PROJECTILE_VOLLEY_COMET_C;
+            comet = PROJECTILE_VOLLEY_COMET_SONIC_SLASH;
         if (mode == PROJECTILE_VOLLEY_IMPACT_COMETS)
-            comet = PROJECTILE_VOLLEY_COMET_A;
-        if (comet == PROJECTILE_VOLLEY_COMET_A)
+            comet = PROJECTILE_VOLLEY_COMET_SLASH;
+        if (comet == PROJECTILE_VOLLEY_COMET_SLASH)
             btResourceLoadAndDecompress(
                 RESOURCE_SLASH_COMET_SHEET, state->sheet + PROJECTILE_VOLLEY_COMET_PICTURES, 1, 1);
-        else if (comet == PROJECTILE_VOLLEY_COMET_B)
+        else if (comet == PROJECTILE_VOLLEY_COMET_WIND_SLASH)
             btResourceLoadAndDecompress(RESOURCE_WIND_SLASH_COMET_SHEET,
                                         state->sheet + PROJECTILE_VOLLEY_COMET_PICTURES,
                                         1,

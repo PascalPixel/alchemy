@@ -48,7 +48,7 @@ Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot)
     allocation   = syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     selectedSlot = slot;
     mnAbilityBuildIconTilesStub(abilityId, 0, &selectedSlot, &resourceInfo, 1);
-    result = syVRAMCacheReload(slot, (Sint32)allocation->tiles);
+    result = syVRAMCacheReload(slot, allocation->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return result;
 }

@@ -29,8 +29,8 @@ const Uint8 HoverGlowLevels[96] = {
 
 // clang-format on
 
-// Sets full size, then squashes and stretches for ever, as the variant motion scripts
-// (ActorVariantScripts) do (fdSummonTabletPlayRunes).
+// Sets full size, then squashes and stretches for ever, as RepeatedSquashScript does
+// (fdSummonTabletPlayRunes).
 const Sint32 SummonTabletSquashScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),

@@ -124,14 +124,14 @@ extern Uint16 LemuriaWideDoorOpening[];
 
 // For this visit: each Scoop spot dug, by the treasure it holds. Only four spots have a cue; the
 // Water of Life, Nut, Bramble Seed and Vial are never dug.
-#define FLAG_WATER_OF_LIFE_DUG_UP FLAG_AREA_TEMP_00
-#define FLAG_NUT_DUG_UP           FLAG_AREA_TEMP_01
-#define FLAG_BRAMBLE_SEED_DUG_UP  FLAG_AREA_TEMP_02
-#define FLAG_LUCKY_MEDAL_DUG_UP   FLAG_AREA_TEMP_03
-#define FLAG_RUSTY_SWORD_DUG_UP   FLAG_AREA_TEMP_04
-#define FLAG_BONE_DUG_UP          FLAG_AREA_TEMP_06
-#define FLAG_STAR_DUST_DUG_UP     FLAG_AREA_TEMP_07
-#define FLAG_VIAL_DUG_UP          FLAG_AREA_TEMP_08
+#define FLAG_WATER_OF_LIFE_DUG_UP FLAG_AREA_TEMP(0x00)
+#define FLAG_NUT_DUG_UP           FLAG_AREA_TEMP(0x01)
+#define FLAG_BRAMBLE_SEED_DUG_UP  FLAG_AREA_TEMP(0x02)
+#define FLAG_LUCKY_MEDAL_DUG_UP   FLAG_AREA_TEMP(0x03)
+#define FLAG_RUSTY_SWORD_DUG_UP   FLAG_AREA_TEMP(0x04)
+#define FLAG_BONE_DUG_UP          FLAG_AREA_TEMP(0x06)
+#define FLAG_STAR_DUST_DUG_UP     FLAG_AREA_TEMP(0x07)
+#define FLAG_VIAL_DUG_UP          FLAG_AREA_TEMP(0x08)
 
 // The actors of Lemuria's treasure spots, in the order of its rows in SceneItems (the scene items
 // 101 to 109): eight buried for Scoop, and the Hard Nut in the pasture's weeds.
@@ -189,15 +189,15 @@ Sint32 scLemuriaNoticeLeader(ACTOR *self)
     return 0;
 }
 
-extern MAP_GRID_METATILE_ANIMATION LemuriaUnclesDoor;
-extern MAP_GRID_METATILE_ANIMATION LemuriaGirlsHouseDoor;
-extern MAP_GRID_METATILE_ANIMATION LemuriaSenateDoor;
-extern MAP_GRID_METATILE_ANIMATION LemuriaLunpasWindow;
-extern MAP_GRID_METATILE_ANIMATION LemuriaPalaceFrontDoor;
-extern MAP_GRID_METATILE_ANIMATION LemuriaPalaceUpperDoor;
-extern MAP_GRID_METATILE_ANIMATION LemuriaLunpasDoor;
+extern MAP_EDIT       LemuriaUnclesDoor;
+extern MAP_EDIT       LemuriaGirlsHouseDoor;
+extern MAP_EDIT       LemuriaSenateDoor;
+extern MAP_EDIT       LemuriaLunpasWindow;
+extern MAP_EDIT       LemuriaPalaceFrontDoor;
+extern MAP_EDIT       LemuriaPalaceUpperDoor;
+extern MAP_EDIT       LemuriaLunpasDoor;
 
-const SCENE_ENTRANCE              *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -229,7 +229,7 @@ void scLemuriaRestoreGirl(void)
 
 // The door opens and Felix walks in through it, lined up with it first (`mode`
 // 0) or straight ahead (`mode` 1), as the screen closes.
-void scLemuriaOpenDoorAndEnter(const MAP_GRID_METATILE_ANIMATION *door, Sint32 exit, Sint32 mode)
+void scLemuriaOpenDoorAndEnter(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
 {
     Sint32 id;
 
@@ -261,8 +261,8 @@ void scLemuriaOpenDoorAndEnter(const MAP_GRID_METATILE_ANIMATION *door, Sint32 e
 // inside..."
 void scLemuriaEnterDoor(Sint32 exit)
 {
-    const MAP_GRID_METATILE_ANIMATION *door = &LemuriaUnclesDoor;
-    Sint32                             mode = 0;
+    const MAP_EDIT *door = &LemuriaUnclesDoor;
+    Sint32          mode = 0;
 
     if (exit == LEMURIA_TO_LEMURIA_ROOMS_WEST_C && fdScriptGetFlag(FLAG_MET_KING_HYDROS))
     {
@@ -1341,7 +1341,7 @@ void scLemuriaTakeLeaderLayer(void)
     fdActorTakeLeaderLayer();
 }
 
-extern Uint16               LemuriaWindowOpening[];
+extern Uint16 LemuriaWindowOpening[];
 
 // clang-format off
 // The two children walk round the same square of the town's west, (40, 904) to (88, 952), from
@@ -1467,48 +1467,48 @@ ACTOR_PLACE ActorPlacements[] = {
 
 // How a door opens, as two ticks of metatiles copied over the closed door.
 Uint16 LemuriaDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(2, 1, 1, 1, 6),
-    MAPGRID_ANIMATION_STEP(2, 2, 1, 1, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(2, 1, 1, 1, 6),
+    MAP_EDIT_STEP_ROW(2, 2, 1, 1, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The same for the Senate's and the palace's doors, two metatiles wide.
 Uint16 LemuriaWideDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(0, 1, 2, 1, 6),
-    MAPGRID_ANIMATION_STEP(0, 2, 2, 1, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 1, 2, 1, 6),
+    MAP_EDIT_STEP_ROW(0, 2, 2, 1, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The window on Lunpa's balcony opens in one tick.
 Uint16 LemuriaWindowOpening[] = {
-    MAPGRID_ANIMATION_STEP(3, 1, 1, 1, 0),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(3, 1, 1, 1, 0),
+    MAP_EDIT_STEPS_END,
 };
 // clang-format on
 
 // The opening of the door of Piers's uncle's house, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaUnclesDoor      = {LemuriaDoorOpening, 22, 47};
+MAP_EDIT      LemuriaUnclesDoor      = {LemuriaDoorOpening, 22, 47};
 
 // The opening of the door of the girl's house, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaGirlsHouseDoor  = {LemuriaDoorOpening, 35, 47};
+MAP_EDIT      LemuriaGirlsHouseDoor  = {LemuriaDoorOpening, 35, 47};
 
 // The Senate's door's opening, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaSenateDoor      = {LemuriaWideDoorOpening, 9, 40};
+MAP_EDIT      LemuriaSenateDoor      = {LemuriaWideDoorOpening, 9, 40};
 
 // The opening of the window on the middle balcony of Lunpa's tower, which Lunpa opened for the
 // party, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaLunpasWindow    = {LemuriaWindowOpening, 54, 45};
+MAP_EDIT      LemuriaLunpasWindow    = {LemuriaWindowOpening, 54, 45};
 
 // The palace front door's opening, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaPalaceFrontDoor = {LemuriaWideDoorOpening, 28, 20};
+MAP_EDIT      LemuriaPalaceFrontDoor = {LemuriaWideDoorOpening, 28, 20};
 
 // The palace upper door's opening, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaPalaceUpperDoor = {LemuriaWideDoorOpening, 28, 13};
+MAP_EDIT      LemuriaPalaceUpperDoor = {LemuriaWideDoorOpening, 28, 13};
 
 // The opening of the front door of Lunpa's tower, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaLunpasDoor      = {LemuriaDoorOpening, 54, 50};
+MAP_EDIT      LemuriaLunpasDoor      = {LemuriaDoorOpening, 54, 50};
 
-CUE                         SceneCues[]            = {
+CUE           SceneCues[]            = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      LEMURIA_TO_LEMURIA_ROOMS_WEST_A, CONDITION_ALWAYS,
      SCRIPT_REF(scLemuriaEnterDoor)},

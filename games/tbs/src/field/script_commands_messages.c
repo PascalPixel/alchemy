@@ -1,4 +1,6 @@
-// Messages shown at an actor, and the speaker's voice. Part of script_commands.c.
+// The scene scripts' speech: a message window opened beside the actor who speaks, with the
+// speaker's portrait, a yes-or-no question, two speakers at once, and the speaker's voice. Part of
+// script_commands.c.
 
 #include "script_commands_internal.h"
 
@@ -16,7 +18,7 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
     WIN_STATE   *windowState;
     FIELD_STATE *state;
     Sint32       sprite;
-    Sint32       extra;
+    Sint32       extraRows;
     Sint32       portraitTop;
     Sint32       portraitReach;
     Sint32       height;
@@ -42,7 +44,7 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
     window          = 0;
     portrait        = 0;
     sprite          = fdActorGetSpriteById(speaker);
-    extra           = 0;
+    extraRows       = 0;
     portraitTop     = 0;
     portraitReach   = PORTRAIT_WINDOW_TILES - 1;
     flags           = speaker & SPEAKER_FLAGS;
@@ -171,8 +173,8 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
                 Sint32 lines = height;
 
                 mnTextGetMessageSizeStub(msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
-                msg   = -1;
-                extra = lines - height + 1;
+                msg       = -1;
+                extraRows = lines - height + 1;
             }
         }
         else if (top < y)
@@ -180,8 +182,8 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
             Sint32 lines = height;
 
             mnTextGetMessageSizeStub(msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
-            extra = lines - height + 1;
-            msg   = found;
+            extraRows = lines - height + 1;
+            msg       = found;
         }
 #else
         portraitId = mnPortraitGetForSpeakerStub(sprite);
@@ -204,8 +206,8 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
             Sint32 lines = height;
 
             mnTextGetMessageSizeStub(msg, &left, &top, (Uint32 *)&width, (Uint32 *)&height);
-            msg   = -1;
-            extra = lines - height + 1;
+            msg       = -1;
+            extraRows = lines - height + 1;
         }
 #endif
         if (column < 0)
@@ -217,11 +219,11 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
         if (windowState->mindRead != 0)
         {
             sySynch(8);
-            if (extra != 0)
+            if (extraRows != 0)
                 window =
                     mnMessageOpenWindowStub(msg,
                                             left,
-                                            top + extra - 1,
+                                            top + extraRows - 1,
                                             MESSAGE_WINDOW_ANCHOR_BOTTOM | MESSAGE_WINDOW_UNREAD);
             else
                 window = mnMessageOpenWindowStub(msg, left, top, MESSAGE_WINDOW_UNREAD);
@@ -230,10 +232,10 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
         {
             Sint32 voice = fdSpeakerGetVoice(sprite);
 
-            if (extra != 0)
+            if (extraRows != 0)
                 window = mnMessageOpenWindowStub(msg,
                                                  left,
-                                                 top + extra - 1,
+                                                 top + extraRows - 1,
                                                  MESSAGE_WINDOW_VOICE(voice)
                                                      | MESSAGE_WINDOW_ANCHOR_BOTTOM
                                                      | MESSAGE_WINDOW_ZOOM);
@@ -335,6 +337,7 @@ Sint32 fdScriptAskYesNoAndShowResponse(Sint32 actorId, Sint32 flags)
     return answer;
 }
 
+// Unused: an empty callback, reached only through a bare stub in engine_stubs.s.
 void fdScriptNoOperationCallback(void)
 {
 }

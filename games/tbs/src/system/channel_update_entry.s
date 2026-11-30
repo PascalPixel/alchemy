@@ -5,6 +5,7 @@
 @ (games/common/sdk/sound/umul_high.s) for the VBlank handler: it neither
 @ raises the ident nor sets up the mixer's line limit, and it jumps to the
 @ game's own IWRAM mixer, IwramSoundMixEntry, instead of SoundMainRAM.
+	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 .text
 	.thumb
@@ -67,6 +68,6 @@ MixerEnter:
 	.4byte	0x00000350
 	.4byte	0x04000006		@ unused REG_VCOUNT (leftover from SoundMain)
 .Lsound_ident:
-	.4byte	0x68736d53
+	.4byte	ID_NUMBER
 .Lsound_info_ptr:
-	.4byte	0x03007ff0
+	.4byte	SOUND_INFO_PTR

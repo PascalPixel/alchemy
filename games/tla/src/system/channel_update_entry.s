@@ -6,6 +6,7 @@
 @ VBlank callbacks via bl_via r3, and jumps directly into the IWRAM mixer with
 @ a live stack frame.
 	.include "games/tla/src/system/stub.inc"
+	.include "games/common/sdk/sound/sound_info.inc"
 
 	@ r2 holds REG_DMA1SAD, the start of DMA1's block; the count and control
 	@ registers of DMA1 and DMA2 are reached as offsets from it.
@@ -14,8 +15,6 @@
 	.equ REG_DMA1CNT_H,  0x040000c6
 	.equ REG_DMA2CNT,    0x040000d0
 	.equ REG_DMA2CNT_H,  0x040000d2
-	.equ SOUND_INFO_PTR, 0x03007ff0
-	.equ ID_NUMBER,      0x68736d53
 	.equ STACK_FLOOR,    0x03007900
 
 	.section .text,"ax",%progbits

@@ -2,14 +2,13 @@
 @ it branches on lsrs flags without cmp/cmn (lsrs r3, r1, #22 / beq);
 @ alchemy-gcc's Thumb cbranchsi4 and negated_cbranchsi4 always emit a compare.
 @ Why syHeapRelease is assembly:
-@ its six instructions (ldr, movs, lsrs, ands, str, bx lr) are ordinary Thumb;
-@ its proof is the pool. The single word .L_heap_heads after syHeapRelease's
-@ bx lr is loaded by syHeapRelease's ldr r4 and also by syHeapSlotRelease's,
+@ its six instructions (ldr, movs, lsrs, ands, str, bx lr) are ordinary Thumb
+@ with no tell of their own; its proof is the pool alone. The single word
+@ .L_heap_heads after syHeapRelease's bx lr is loaded by syHeapRelease's ldr r4
+@ and also by syHeapSlotRelease's,
 @ which reaches forward over its own bx lr and the whole of syHeapRelease.
 @ GCC's per-function arm_reorg emits and clears each function's pool, so
 @ compiled functions never share one.
-@ Secondary: like syHeapSlotRelease, it scratches callee-saved r4 without
-@ saving it.
 @ The two zero bytes before syHeapRelease are this file's own fill: its
 @ .balign 4, 0 word-aligns syHeapRelease after the 22-byte syHeapSlotRelease.
 .syntax unified

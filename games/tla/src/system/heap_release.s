@@ -2,12 +2,13 @@
 @ it branches on lsrs flags without cmp/cmn (lsrs r3, r1, #22 / beq);
 @ alchemy-gcc's Thumb cbranchsi4 and negated_cbranchsi4 always emit a compare.
 @ Why syHeapRelease is assembly:
-@ like syHeapSlotRelease, it scratches callee-saved r4 for the 0x03000000 base
-@ without saving it.
+@ nothing yet shows it is: its instructions are ordinary Thumb with no tell of
+@ their own, and it has no pool of its own here. It stays beside
+@ syHeapSlotRelease until it is matched as C or shown not to be.
 @ Why the ARM tail is assembly:
 @ it is The Broken Seal's heap_release.s tail, which every edition here keeps
 @ (The Broken Seal only DE and ES). Unused: nothing in the game reaches it. Its
-@ halt loop runs swi 0x30000, the BIOS Halt. Its cartridge-removal check, The
+@ halt loop runs swi 0x30000, the BIOS Stop. Its cartridge-removal check, The
 @ Broken Seal's syStopOnGamePakRemoved, has an exit with no return or
 @ interworking branch: when (IE & IF & 0x2000) is zero, its final bne falls
 @ straight into Thumb syInit, the next object's first function, while the CPU

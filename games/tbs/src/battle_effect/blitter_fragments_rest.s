@@ -1,5 +1,5 @@
 @ The pieces btEffectBuildBlitter (battle_effect_blitter.c) builds canvas blitters
-@ from.
+@ from that are still assembly, after the first ones in blitter_fragments.c.
 @ None of this code runs where it is: the builder copies its words into a
 @ heap block, one function per canvas size, mirroring, clip and mode.
 @
@@ -14,7 +14,7 @@
 @ becomes 63. BlitterTemplate (blitter_template.s) is the template the builder
 @ walks.
 @
-@ Why BattleEffectCopyReverse to BattleEffectAdditiveReverse are assembly:
+@ Why BattleEffectCopyForward to BattleEffectAdditiveReverse are assembly:
 @ Not shown to be assembly; C still to be written. May prove it: each falls into the next, the
 @ last into BattleEffectMask.
 @ Why BattleEffectMask is assembly:
@@ -26,12 +26,6 @@
 .macro copy_pixel step
 	ldrb	r5, [r1], #\step
 	strb	r5, [r9], #1
-.endm
-
-.macro copy8_pixels step
-	.rept	8
-	copy_pixel \step
-	.endr
 .endm
 
 .macro transparent_pixel step
@@ -87,21 +81,9 @@
 	strb	r5, [r9, #-1]
 .endm
 
-	.global BattleEffectCopyReverse
-BattleEffectCopyReverse:
-	copy_pixel -1
-
 	.global BattleEffectCopyForward
 BattleEffectCopyForward:
 	copy_pixel 1
-
-	.global BattleEffectCopy8Forward
-BattleEffectCopy8Forward:
-	copy8_pixels 1
-
-	.global BattleEffectCopy8Reverse
-BattleEffectCopy8Reverse:
-	copy8_pixels -1
 
 	.global BattleEffectTransparentForward
 BattleEffectTransparentForward:

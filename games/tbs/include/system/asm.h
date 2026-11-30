@@ -2,7 +2,7 @@
 #define ALCHEMY_ASM_H
 
 // The matching devices: the asm statements the C holds for the compiler, not for the program, each
-// a fake match. One keeps a local in a register; the rest emit nothing and only steer what the
+// a fake match. Two keep a variable in a register; the rest emit nothing and only steer what the
 // compiler keeps where across them.
 //
 // The asm that is the program is not here. It lives in the function that does the work, in the
@@ -21,6 +21,13 @@
 // Keeps a local in the register named.
 #define ASM_REGISTER(declaration, name)                                                            \
     /* FAKEMATCH(asm): a local pinned to a register by an asm register name.                       \
+     */                                                                                            \
+    register declaration __asm__(name)
+
+// Keeps a global in the register named, in every function of the file that declares it: the
+// registers the battle effect blitter's fragments share.
+#define ASM_GLOBAL_REGISTER(declaration, name)                                                     \
+    /* FAKEMATCH(asm): a global pinned to a register by an asm register name.                      \
      */                                                                                            \
     register declaration __asm__(name)
 

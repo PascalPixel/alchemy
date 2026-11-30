@@ -1,0 +1,41 @@
+// The pieces btEffectBuildBlitter (battle_effect_blitter.c) builds canvas blitters from. None of
+// this code runs where it is: the builder copies its words into a heap block, one function per
+// canvas size, mirroring, clip and mode, after the template's entry code (blitter_template.s) has
+// set up the picture and canvas pointers. So each fragment is a function with no entry or exit of
+// its own, working on the blitter's registers.
+//
+// Each pixel fragment combines picture pixels into the canvas: Copy writes them, Transparent skips
+// zeros, Max keeps the brighter of the two, Additive adds them a pixel at a time, capped at the
+// brightest canvas level. Forward fragments read the picture left to right and Reverse ones right
+// to left; canvas rows stay in tile order. The 8 variants do eight pixels a pass. For whole cells
+// the additive mode uses the colour fragments (blitter_color_fragments.c), which add four pixels a
+// word at a time, capped with the mask BattleEffectMask loads.
+
+#include "types.h"
+#include "system/asm.h"
+
+// The blitter's registers, which the template sets up and every fragment shares: the picture and
+// canvas pointers, the cap mask, and the picture and canvas pixels. A pixel is signed for Max's
+// compare.
+ASM_GLOBAL_REGISTER(Uint8 *picture, "r1");
+ASM_GLOBAL_REGISTER(Uint8 *canvas, "r9");
+ASM_GLOBAL_REGISTER(Sint32 cap, "sl");
+ASM_GLOBAL_REGISTER(Sint32 pixel, "r5");
+ASM_GLOBAL_REGISTER(Sint32 below, "r8");
+
+// A fragment: no entry or exit code, since only its body is copied.
+#define FRAGMENT void __attribute__((naked))
+
+// The canvas word the canvas pointer is at, stepping the pointer past it.
+#ifdef MODERN
+// A current GCC takes no cast as an lvalue.
+#    define CANVAS_WORD_NEXT (((Uint32 *)(canvas += 4))[-1])
+#else
+#    define CANVAS_WORD_NEXT (*((Uint32 *)canvas)++)
+#endif
+
+FRAGMENT BattleEffectCopyReverse(void)
+{
+    pixel     = *picture--;
+    *canvas++ = pixel;
+}

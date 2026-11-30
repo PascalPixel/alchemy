@@ -302,6 +302,7 @@ SECTIONS
         "*/games/tbs/src/battle_effect/stubs.o"(.text)
         "*/games/tbs/src/battle_effect/battle_effect.o"(.text .data)
         "*/games/tbs/src/battle_effect/blitter_fragments.o"(.text)
+        "*/games/tbs/src/battle_effect/blitter_fragments_rest.o"(.text)
         "*/games/tbs/src/battle_effect/blitter_template.o"(.text)
         "*/games/tbs/src/battle_effect/battle_effect_table.o"(.data)
         "*/games/tbs/src/battle_effect/blitter_color_fragments.o"(.text)

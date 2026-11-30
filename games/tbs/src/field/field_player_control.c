@@ -6,7 +6,8 @@
 // every edition but the Japanese, held before), and how far ahead of the leader each step is
 // probed, in pixels.
 #define FIELD_SHORTCUT_KEYS          WHEN(WORLD_MAP_SHORTCUT_FOLLOWS_PRESSED_KEY, PerPush, PerData)
-#define WORLD_MAP_PROBE_RADIUS       WHEN(WORLD_MAP_SHORTCUT_FOLLOWS_PRESSED_KEY, toFIXED(7), toFIXED(8))
+#define WORLD_MAP_PROBE_RADIUS                                                                     \
+    WHEN(WORLD_MAP_SHORTCUT_FOLLOWS_PRESSED_KEY, toFIXED(7), toFIXED(8))
 
 // The leader's speeds and accelerations, in pixels a tick as 16.16 fixed point: the top 16 bits are
 // whole pixels, so toFIXED(1) is one pixel.

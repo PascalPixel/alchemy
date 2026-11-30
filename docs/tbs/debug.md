@@ -15,8 +15,8 @@ DebugMode = 0;
 
 No normal gameplay path ever sets `DebugMode` to a non-zero value; only an
 unreachable sprite viewer writes to it. When `DebugMode` is non-zero in memory,
-the retail engine activates Camelot's developer hooks across field mode, battle
-mode, and the sound driver:
+the retail cartridge activates Camelot's developer hooks across the field
+engine, the battle engine, and the sound driver:
 
 - **Scene selector (`Start + B` on the field):** Lists all 201 scenes by
   internal code (`SPWV00`, `PLOGV00`, `WORLD`, `TITLE`, `GET_ITEM`, `MENU`) and
@@ -25,7 +25,7 @@ mode, and the sound driver:
   bit in `GameFlags` (`mnDebugFlagEditorRun` in `window/screens_debug.c`).
 - **Live palette editor (`Start + L` on the field):** Edits GBA hardware
   palettes directly (`fdPaletteEditorRun` in
-  `field/field_mode_palette_editor.c`).
+  `field/field_engine_palette_editor.c`).
 - **Movement and timing tools:** Walk-through-walls (`L`), single-tick freeze
   and step (`Start + Select` via `DebugPaused`), cutscene fast-forward, battle
   instant victory, an enemy status inspector, a sound test, and 10 test rooms.

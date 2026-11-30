@@ -2,7 +2,7 @@
 // own between the script commands: Carry's ring of dust (fdEffectSpawnRadialParticleRing) spawns
 // through it.
 
-#include "field/field_mode_functions.h"
+#include "field/field_engine_functions.h"
 #include "sprite_ids.h"
 #include "field/field_effect.h"
 #include "field/sprite.h"

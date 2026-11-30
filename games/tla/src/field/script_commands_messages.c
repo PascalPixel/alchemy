@@ -1,7 +1,7 @@
 // Messages shown at an actor, and the speaker's voice. Part of script_commands.c.
 
 #include "window/stubs.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script.h"
 
 // fdMessageSetVoiceFromActor's key for no voice: it clears the voice.

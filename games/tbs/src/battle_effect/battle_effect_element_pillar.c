@@ -1,5 +1,5 @@
-// Death Plunge, the blade rain, the element pillar, the element burst and the shattering opening.
-// Part of battle_effect.c.
+// The blade rain, the element pillar, the shattering opening, the element burst and the element
+// streaks. Part of battle_effect.c.
 
 // A word of two palette entries, both `color`.
 #define COLOR_PAIR(color)         ((color) << 16 | (color))

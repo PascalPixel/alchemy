@@ -2,7 +2,7 @@
 #define ALCHEMY_DISPLAY_TRANSITION_H
 
 // The screen transitions' state: the windows that close over the screen or open it line by line,
-// and the dissolve (field_mode_screen_transition.c).
+// and the dissolve (field_engine_screen_transition.c).
 
 #include "edition.h"
 #include "fixed_math.h"

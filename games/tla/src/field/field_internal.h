@@ -21,7 +21,7 @@
 #include "graphics/graphics.h"
 #include "menu/menu.h"
 #include "sound/sound.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "sprite_ids.h"
 
 // How far off its heading the leader's pad movement probes for a clear way: a sixteenth of a
@@ -284,10 +284,10 @@ extern SPR_PICTURE_CACHE_SOURCE SpritePictureCacheSources[];
 // VRAM_CACHE_ENTRY_ACTOR_SHADOW (actor_shadow.list.tsv).
 extern const Uint8              ActorShadowTiles[];
 
-// The strided copy's Thumb entry and ARM code (copy_strided.s), copied to RAM to run.
+// The strided copy's Thumb entry and ARM code (map_grid_convert.s), copied to RAM to run.
 extern Uint8                    fdRenderCopyStridedCode[];
 
-// The size of fdRenderCopyStridedCode (copy_strided.s).
+// The size of fdRenderCopyStridedCode (map_grid_convert.s).
 extern Uint8                    fdRenderCopyStridedCodeSize[];
 
 // Copies fdRenderDecodePicture into the tick scratch slot, the block sized for the function and the

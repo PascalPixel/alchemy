@@ -191,7 +191,7 @@ extern const Uint32 FieldPsynergyCastColors[PSYNERGY_TINT_COUNT];
 
 void                fdEffectAdvanceMotion(union FIELD_OBJECT *object);
 
-void                fdEffectAdvanceMotionAtLeaderPriority(union FIELD_OBJECT *object);
+void                scEffectAdvanceMotionAtLeaderPriority(union FIELD_OBJECT *object);
 void                fdEffectUpdateMotionScaleAndSpin(FIELD_OBJECT *object);
 void                fdEffectSpawnResident(Sint32                x,
                                           Sint32                y,

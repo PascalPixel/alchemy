@@ -65,7 +65,7 @@ void scTeleportStartFastShimmer(void)
 }
 
 #include "list_count_entries.c"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 #include "palette_cycle_fade.c"
 

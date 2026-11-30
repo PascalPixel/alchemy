@@ -683,7 +683,7 @@ typedef void (*INTERRUPT_HANDLER)(void);
 //
 // The heap is two stacks of blocks, one in IWRAM and one in EWRAM; "The heap" in the system
 // library's README gives the allocators and the lifetime rule. Every scene change resets both pools
-// and clears every slot (syHeapInit, from the main routine in system/main_routine.c), so no block
+// and clears every slot (syHeapInit, from the main routine in game/main_routine.c), so no block
 // outlives the scene, battle or minigame that took it. Slot n's block, or null before it is
 // allocated.
 #define HEAP_SLOT_BLOCK(n)                (*(HeapSlots + (n)))
@@ -755,7 +755,7 @@ typedef enum HEAP_SLOT
     HEAP_SLOT_SETTINGS_MENU             = 20,
     // Mind Read's wave state (MIND_READ_STATE, MindReadStateWork).
     HEAP_SLOT_MIND_READ                 = 22,
-    // A field scene's FIELD_STATE, which scenes read as FIELD_STATE (FieldStateWork); fdModeRun
+    // A field scene's FIELD_STATE, which scenes read as FIELD_STATE (FieldStateWork); fdEngineRun
     // takes it and frees it on the way out.
     HEAP_SLOT_FIELD                     = 27,
     // The palette cycles (PALETTE_CYCLE_STATE).

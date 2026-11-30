@@ -20,12 +20,12 @@ For an overview of how `DebugMode` is gated, see
 ![The TBS debug scene selector opened in Vale, stepping through SPWV00, PLOGV00, WORLD, UTIL, TITLE, MENU, and GET_ITEM](https://alchemy.pascalpixel.com/guides/debug/map-select.gif)
 
 When `DebugMode` is non-zero in memory (initialized to `0` inside `syInit()` in
-`system/system_start_up.c`), the retail engine enables every hook below:
+`system/system_start_up.c`), the retail game enables every hook below:
 
 | Input or Flag                              | Where     | Effect                                                                                                                                                                              |
 | ------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Start + B`                                | Field     | Opens the **Scene selector** (`mnDebugSceneSelectRun` in `window/screens_debug.c`), listing all 201 scenes by internal code (`SPWV00`, `PLOGV00`, `WORLD`, `TITLE`) and entrance ID |
-| `Start + L`                                | Field     | Opens the live **Palette editor** (`fdPaletteEditorRun` in `field/field_mode_palette_editor.c`)                                                                                     |
+| `Start + L`                                | Field     | Opens the live **Palette editor** (`fdPaletteEditorRun` in `field/field_engine_palette_editor.c`)                                                                                   |
 | `Select + B`                               | Field     | Opens the **4,096-flag editor** (`mnDebugFlagEditorRun` in `window/screens_debug.c`)                                                                                                |
 | Hold `L` while moving                      | Field     | **Walk through walls** (skips collision checks in `field/field_player_control.c`, and stalls tick loops slightly for slowdown testing)                                              |
 | `Start + Select`                           | Anywhere  | **Freeze and single-tick step** (`DebugPaused` in `system/system_frame.c`): while frozen, `A`, `B`, `Select`, or D-pad advances 1 tick, and `Start` resumes                         |

@@ -3,8 +3,8 @@
 // Psynergy to set as a shortcut. Part of window.c.
 
 #include "item_ids.h"
-#include "field/mode_stubs.h"
-#include "field/field_mode.h"
+#include "field/engine_stubs.h"
+#include "field/field_engine.h"
 
 extern const SND_TEST_VALUES DebugSoundTestStartValues;
 extern const Uint8           SoundTestMusicString[], SoundTestJingleString[], SoundTestSeString[],

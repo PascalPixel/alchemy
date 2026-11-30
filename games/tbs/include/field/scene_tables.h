@@ -133,22 +133,23 @@ STATIC_ASSERT(offsetof(SCENE_ENTRANCE, cameraLeft) == 14);
 // one's metatile behavior is its exit's number plus this.
 #define EXIT_METATILE_BEHAVIOR_OFFSET 50
 
-// Mode ids above the scene table's rows: the modes other than the field mode, which
+// Engine ids above the scene table's rows: the engines other than the field engine, which
 // gmMainRoutineRun runs in its place.
 enum
 {
     // Runs nothing and returns 0; nothing in the game sends the party there.
-    MODE_NONE   = 507,
+    ENGINE_NONE         = 507,
     // Lucky Wheels, from its room in Tolbi, SceneIdStuccoRoomsC (lucky_wheels.c).
-    MODE_SLOTS  = 508,
+    ENGINE_LUCKY_WHEELS = 508,
     // Lucky Dice, from its room in Tolbi, SceneIdStuccoRoomsC (lucky_dice.c).
-    MODE_DICE   = 509,
+    ENGINE_LUCKY_DICE   = 509,
     // A battle; the entrance is the formation, and the result -1 a defeat.
-    MODE_BATTLE = 510
+    ENGINE_BATTLE       = 510
 };
 
 // An exit into a battle: exit kind `exit` fights formation `group`.
-#define EXIT_TO_BATTLE(exit, group) (((Uint32)(exit) << 20) + ((Uint32)(group) << 12) + MODE_BATTLE)
+#define EXIT_TO_BATTLE(exit, group)                                                                \
+    (((Uint32)(exit) << 20) + ((Uint32)(group) << 12) + ENGINE_BATTLE)
 
 // An actor a scene places: its sprite, the condition for placing it, how it behaves, where it
 // stands and which way it faces, and how it turns to talk.
@@ -419,9 +420,9 @@ extern const Sint16   SceneRestartRules[];
 extern Sint32         SceneBattleBackgroundRules[];
 
 // Entrance tables more than one scene file holds, each from a part of src/scene/shared/: the
-// fallback of a cave or island scene (fallback_entrances.c) and of Kalay's
-// (kalay_fallback_entrances.c), the title's and the File Screen's (screen_entrances.c), and Sol
-// Sanctum's Elemental Star room's (sol_sanctum_star_room_entrances.c).
+// fallback of a cave or island scene (scene_entrances_default.c) and of Kalay's
+// (kalay_fallback_entrances.c), the title's and the File Screen's (scene_entrances_mapless.c), and
+// Sol Sanctum's Elemental Star room's (sol_sanctum_star_room_entrances.c).
 extern SCENE_ENTRANCE SceneFallbackEntrances[];
 extern SCENE_ENTRANCE KalayFallbackEntrances[];
 extern SCENE_ENTRANCE ScreenEntrances[];

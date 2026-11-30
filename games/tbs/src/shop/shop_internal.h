@@ -9,7 +9,7 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "battle/battle.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "field/scene_tables.h"
 #include "field/stubs.h"
 #include "game/stubs.h"

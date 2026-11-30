@@ -1,7 +1,7 @@
 // The party leader's actor placement, which fdActorResetForLeader copies before a scene places its
 // own actors, and the script it gives the leader.
 
-#include "field_mode_internal.h"
+#include "field_engine_internal.h"
 
 // Unused: the camera following the leader, a tick at a time, forever; no code names it.
 const Sint32 ActorUnusedCameraScript[] = {

@@ -46,7 +46,7 @@ typedef enum SELECTION_ARROW
 // does.
 #define SELECTION_YES_NO_AT_BOTTOM 999
 
-// The pictures of the selection row's right and left arrows (sprite_cursors.s).
+// The pictures of the selection row's right and left arrows (sprite_cursors.list.tsv).
 extern Uint8 MenuCursorActorTiles[], MenuCursorLeftActorTiles[];
 
 // One frame of an end arrow's animation: an 8x16 sprite of 256 colours.
@@ -369,7 +369,7 @@ void mnSelectionMenuDraw(void)
         // A 32x32 sprite over the icon, bobbing by half the hand's bob; while it zooms in, its
         // double-size area moves it 16 pixels up and left.
         largeSprite->x        = node->x - 4;
-        largeSprite->y        = node->y + (MenuCursorBobOffsets[(IntCount >> 1) & 15] >> 1) - 4;
+        largeSprite->y        = node->y + (MenuCursorBobOffsets[(FrameCount >> 1) & 15] >> 1) - 4;
         if (largeIcon->scale != largeIcon->scaleEnd)
         {
             state->transform.scaleX  = largeIcon->scale;
@@ -441,7 +441,7 @@ void mnSelectionMenuDraw(void)
     {
         place = (Sint32)MenuAnimatedCursorTiles;
         {
-            void *src         = (void *)(place + ((IntCount >> 2) & 15) * HAND_FRAME_BYTES);
+            void *src         = (void *)(place + ((FrameCount >> 2) & 15) * HAND_FRAME_BYTES);
 
             cursorEntry->tile = syVRAMCacheLoad(cursor->slot, HAND_FRAME_BYTES, src);
         }
@@ -468,7 +468,7 @@ void mnSelectionMenuDraw(void)
                 cursor->y = cursor->targetY;
             }
         }
-        cursorEntry->y = cursor->y + MenuCursorBobOffsets[(IntCount >> 2) & 15] - 32;
+        cursorEntry->y = cursor->y + MenuCursorBobOffsets[(FrameCount >> 2) & 15] - 32;
         cursorEntry->x = cursor->x - 4;
         if (syGameFlagGet(FLAG_IN_BATTLE) != 0)
         {
@@ -491,7 +491,7 @@ void mnSelectionMenuDraw(void)
 // and is the nudge in pixels.
 void mnSelectionMenuDrawArrow(SELECTION_MENU_STATE *state, Sint32 side)
 {
-    Uint32         animationStep = (IntCount >> 2) & 7;
+    Uint32         animationStep = (FrameCount >> 2) & 7;
     SELECTION_SPR *arrow;
     const Uint8   *arrowTiles;
     const Uint8   *tmp;
@@ -1582,7 +1582,7 @@ Sint32 mnFieldMenuSelectCommand(Sint32);
 
 // Runs the field menu until the player picks something that leaves it, and returns the chosen
 // screen's result. Cancelling the menu returns an undefined value, the missing result of
-// mnPartyStatusCloseWithMenu (0 under UBFIX); its one caller, fdModeRun, ignores the result. Its
+// mnPartyStatusCloseWithMenu (0 under UBFIX); its one caller, fdEngineRun, ignores the result. Its
 // case for command 0, which stores the cue tile ahead in the field state's examineMetatile, is
 // unreachable.
 Sint32 mnFieldMenuRun(void)

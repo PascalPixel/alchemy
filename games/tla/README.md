@@ -14,7 +14,7 @@ every line of dialogue.
 The Lost Age doubles the cartridge to 16 MB and scales up nearly every system.
 It adds an eight-member party, 29 summons with software-rendered 3D models, the
 Lemurian Ship, Sunshine's Forge, and Super Lucky Dice. Underneath all that new
-content, it runs on the exact same engine architecture as The Broken Seal, so
+content, it runs on the exact same architecture as The Broken Seal, so
 the guides below follow the same seven divisions and point out everything the
 sequel changed.
 
@@ -23,15 +23,15 @@ sequel changed.
 Just like the first game, two design choices explain how the whole cartridge
 holds together:
 
-1. **Cold-start modes:** Field scenes, battles, and Contigo's three minigames
-   never share a heap. Each mode starts clean from scratch and hands its exit or
-   outcome back to the main routine.
+1. **Cold-start engines:** Field scenes, battles, and Contigo's three minigames
+   never share a heap. Each engine starts clean from scratch and hands its exit
+   or outcome back to the main routine.
 2. **One blocking tick function (`sySynch`):** Foreground C calls `sySynch(1)`
    in a loop while per-tick callbacks move actors and riding platforms, scroll
    maps, and type dialogue behind the scenes.
 
-Start with **[Engine & Runtime](../../docs/tla/engine.md)** if you are new to
-the engine, jump to
+Start with **[The system library](../../docs/tla/engine.md)** if you are new to
+the code, jump to
 **[How The Lost Age Evolved from The Broken Seal](../../docs/tla/sequel.md)** if
 you already know the first game, or open
 **[Debug Mode](../../docs/tla/debug.md)** to explore Camelot's built-in
@@ -39,8 +39,8 @@ developer toolkit and boot shortcuts.
 
 ## Guide by division
 
-1. **[Engine & Runtime](../../docs/tla/engine.md):** Power-on, five gameplay
-   modes, caller-stack ticks, 24 event slots, compressed scene overlays, and
+1. **[The system library](../../docs/tla/engine.md):** Power-on, five gameplay
+   engines, caller-stack ticks, 24 event slots, compressed scene overlays, and
    atomic 12 KB flash saving.
 2. **[RPG Data & Rules](../../docs/tla/rpg-data.md):** Expanded item, ability,
    enemy, class, Djinn, and multi-element summon tables, item-unlocked classes,

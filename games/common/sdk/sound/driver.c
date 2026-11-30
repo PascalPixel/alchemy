@@ -283,7 +283,7 @@ void MPlayStart(struct MusicPlayerInfo *player, const struct SongHeader *header)
         return;
 
     // Preserve a higher-priority song unless the music player is idle. checkPriority is 0 for every
-    // music player (sound/music_player_table.s), so in this game a new song always replaces the one
+    // music player (sound/music_player_table.c), so in this game a new song always replaces the one
     // playing.
     if (player->checkPriority != 0
         && ((player->header != NULL && (player->tracks[0].flags & MPT_FLG_START))

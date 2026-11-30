@@ -101,7 +101,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {251, 252, 253, 254, 255, 256, 257, 258},
         .weights = {20, 20, 20, 10, 10, 5, 5, 5},
     },
-    // Kandorean Temple: SceneIdKandoreanTempleLifts, SceneIdKandoreanTempleVents entrance 2, SceneIdKandoreanTempleCurrent
+    // Kandorean Temple: SceneIdKandoreanTempleLifts, SceneIdKandoreanTempleVents entrance 2,
+    // SceneIdKandoreanTempleCurrent
     {
         .rate = 50,
         .level = 4,
@@ -124,7 +125,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {261, 262, 263, 264, 265, 266, 267, 268},
         .weights = {20, 20, 20, 10, 10, 10, 5, 5},
     },
-    // Shrine of the Sea God: SceneIdShrineOfTheSeaGodCrossroads, its other entrances, SceneIdShrineOfTheSeaGodBrokenBridges, SceneIdShrineOfTheSeaGodIsland
+    // Shrine of the Sea God: SceneIdShrineOfTheSeaGodCrossroads, its other entrances,
+    // SceneIdShrineOfTheSeaGodBrokenBridges, SceneIdShrineOfTheSeaGodIsland
     {
         .rate = 50,
         .level = 5,
@@ -145,14 +147,16 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {271, 272, 273, 274, 275, 276, 277, 274},
         .weights = {20, 20, 20, 10, 8, 8, 5, 5},
     },
-    // Dehkan Plateau: SceneIdDehkanPlateauTightropes, SceneIdDehkanPlateauCaves, its other entrances
+    // Dehkan Plateau: SceneIdDehkanPlateauTightropes, SceneIdDehkanPlateauCaves, its other
+    // entrances
     {
         .rate = 45,
         .level = 6,
         .formations = {271, 272, 273, 274, 275, 276, 277, 274},
         .weights = {5, 5, 10, 20, 20, 10, 5, 5},
     },
-    // Dehkan Plateau: SceneIdDehkanPlateauCaves entrance 3, SceneIdDehkanPlateauPoundCube, SceneIdDehkanPlateauCannon
+    // Dehkan Plateau: SceneIdDehkanPlateauCaves entrance 3, SceneIdDehkanPlateauPoundCube,
+    // SceneIdDehkanPlateauCannon
     {
         .rate = 45,
         .level = 6,
@@ -173,14 +177,16 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {281, 282, 283, 284, 285, 286, 287, 288},
         .weights = {2, 2, 2, 2, 10, 10, 10, 10},
     },
-    // Madra Catacombs: SceneIdMadraCatacombsVillage, SceneIdMadraCatacombsLadders, SceneIdMadraCatacombsChampaTunnel
+    // Madra Catacombs: SceneIdMadraCatacombsVillage, SceneIdMadraCatacombsLadders,
+    // SceneIdMadraCatacombsChampaTunnel
     {
         .rate = 50,
         .level = 8,
         .formations = {291, 292, 293, 294, 295, 296},
         .weights = {20, 20, 15, 10, 10, 10},
     },
-    // Madra Catacombs: SceneIdMadraCatacombsMainHall, SceneIdMadraCatacombsBookshelf, SceneIdMadraCatacombsTablet
+    // Madra Catacombs: SceneIdMadraCatacombsMainHall, SceneIdMadraCatacombsBookshelf,
+    // SceneIdMadraCatacombsTablet
     {
         .rate = 50,
         .level = 8,
@@ -208,14 +214,16 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {311, 312, 313, 314, 315, 316, 317, 318},
         .weights = {20, 20, 10, 10, 10, 5, 5},
     },
-    // Yampi Desert: SceneIdYampiDesertPsynergyStone, SceneIdYampiDesertPuddles, SceneIdYampiDesertSpringCave, SceneIdYampiDesertCavern
+    // Yampi Desert: SceneIdYampiDesertPsynergyStone, SceneIdYampiDesertPuddles,
+    // SceneIdYampiDesertSpringCave, SceneIdYampiDesertCavern
     {
         .rate = 60,
         .level = 9,
         .formations = {311, 312, 313, 314, 315, 316, 317, 318},
         .weights = {10, 10, 20, 20, 10, 10, 5, 5},
     },
-    // Yampi Desert: SceneIdYampiDesertSandPass, SceneIdYampiDesertSandSlides, SceneIdYampiDesertSouthExit
+    // Yampi Desert: SceneIdYampiDesertSandPass, SceneIdYampiDesertSandSlides,
+    // SceneIdYampiDesertSouthExit
     {
         .rate = 60,
         .level = 9,
@@ -236,21 +244,25 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {321, 322, 323, 324, 325, 326, 327},
         .weights = {5, 5, 8, 14, 16, 20, 20},
     },
-    // Air's Rock: SceneIdAirsRockInsideHall, its other entrances, SceneIdAirsRockInsideEntrance, SceneIdAirsRockInsideStatues, SceneIdAirsRockInsidePairedStakes, SceneIdAirsRockInsideFaceVents
+    // Air's Rock: SceneIdAirsRockInsideHall, its other entrances, SceneIdAirsRockInsideEntrance,
+    // SceneIdAirsRockInsideStatues, SceneIdAirsRockInsidePairedStakes,
+    // SceneIdAirsRockInsideFaceVents
     {
         .rate = 65,
         .level = 11,
         .formations = {331, 332, 333, 334, 335, 336, 337, 338},
         .weights = {20, 20, 10, 10, 5, 5},
     },
-    // Air's Rock: SceneIdAirsRockInsideHall entrances 4, 6, 7 and 10, SceneIdAirsRockInsideTightropes, SceneIdAirsRockInsideTurningBridge
+    // Air's Rock: SceneIdAirsRockInsideHall entrances 4, 6, 7 and 10,
+    // SceneIdAirsRockInsideTightropes, SceneIdAirsRockInsideTurningBridge
     {
         .rate = 65,
         .level = 12,
         .formations = {331, 332, 333, 334, 335, 336, 337, 338},
         .weights = {10, 10, 20, 20, 10, 10, 5, 5},
     },
-    // Air's Rock: SceneIdAirsRockInsideHall entrances 5, 14 and 15, SceneIdAirsRockInsideTightropes, SceneIdAirsRockInsideWindStone
+    // Air's Rock: SceneIdAirsRockInsideHall entrances 5, 14 and 15,
+    // SceneIdAirsRockInsideTightropes, SceneIdAirsRockInsideWindStone
     {
         .rate = 65,
         .level = 12,
@@ -299,7 +311,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {361, 362, 363, 364, 365, 366, 367, 368},
         .weights = {20, 20, 20, 20, 10, 10, 10, 5},
     },
-    // Kibombo Mountains: SceneIdKibomboMountainsNorth, SceneIdKibomboMountainsSouth, SceneIdKibomboMountainsCavern
+    // Kibombo Mountains: SceneIdKibomboMountainsNorth, SceneIdKibomboMountainsSouth,
+    // SceneIdKibomboMountainsCavern
     {
         .rate = 35,
         .level = 16,
@@ -313,14 +326,17 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {371, 372, 373, 374, 375, 376, 377, 378},
         .weights = {20, 20, 10, 10, 5, 5},
     },
-    // Gabomba Statue: SceneIdGabombaStatueLowerCogs entrances 1 and 2, SceneIdGabombaStatueSteel entrances 1 and 4, SceneIdGabombaStatueMouse
+    // Gabomba Statue: SceneIdGabombaStatueLowerCogs entrances 1 and 2, SceneIdGabombaStatueSteel
+    // entrances 1 and 4, SceneIdGabombaStatueMouse
     {
         .rate = 50,
         .level = 17,
         .formations = {371, 372, 373, 374, 375, 376, 377, 378},
         .weights = {10, 10, 20, 20, 20, 10, 5, 5},
     },
-    // Gabomba Statue: SceneIdGabombaStatueLowerCogs, its other entrances, SceneIdGabombaStatueSteel, its other entrances, SceneIdGabombaStatueUpperCogs, SceneIdGabombaStatueChamberIdol
+    // Gabomba Statue: SceneIdGabombaStatueLowerCogs, its other entrances,
+    // SceneIdGabombaStatueSteel, its other entrances, SceneIdGabombaStatueUpperCogs,
+    // SceneIdGabombaStatueChamberIdol
     {
         .rate = 50,
         .level = 17,
@@ -385,7 +401,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {411, 412, 413, 414, 415, 416, 417, 418},
         .weights = {10, 10, 10, 20, 20, 20, 5, 5},
     },
-    // Taopo Swamp: SceneIdTaopoSwampLavaRocks, SceneIdTaopoSwampLavaStream, SceneIdTaopoSwampStarDust
+    // Taopo Swamp: SceneIdTaopoSwampLavaRocks, SceneIdTaopoSwampLavaStream,
+    // SceneIdTaopoSwampStarDust
     {
         .rate = 50,
         .level = 21,
@@ -420,14 +437,17 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {421, 422, 423, 424, 425, 426, 427, 428},
         .weights = {5, 5, 10, 10, 20, 20, 5, 5},
     },
-    // Aqua Rock: SceneIdAquaRockInsideFloodedHall, SceneIdAquaRockInsideSteam, SceneIdAquaRockInsideAquariusStone, SceneIdAquaRockInsideLowerExit, its other entrances, SceneIdAquaRockInsidePsynergyStone
+    // Aqua Rock: SceneIdAquaRockInsideFloodedHall, SceneIdAquaRockInsideSteam,
+    // SceneIdAquaRockInsideAquariusStone, SceneIdAquaRockInsideLowerExit, its other entrances,
+    // SceneIdAquaRockInsidePsynergyStone
     {
         .rate = 50,
         .level = 22,
         .formations = {421, 422, 423, 424, 425, 426, 427, 428},
         .weights = {5, 5, 5, 5, 10, 10, 20, 20},
     },
-    // Gaia Rock: SceneIdGaiaRockEntrance, SceneIdGaiaRockCliffs, its other entrances, SceneIdGaiaRockDancingIdol
+    // Gaia Rock: SceneIdGaiaRockEntrance, SceneIdGaiaRockCliffs, its other entrances,
+    // SceneIdGaiaRockDancingIdol
     {
         .rate = 55,
         .level = 23,
@@ -484,7 +504,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {541, 542, 543, 544, 545, 546, 547, 548},
         .weights = {10, 10, 10, 10, 10, 10, 10, 10},
     },
-    // Ankohl Ruins: SceneIdAnkohlRuinsFirstFloor, SceneIdAnkohlRuinsSecondFloor, SceneIdAnkohlRuinsThirdFloor
+    // Ankohl Ruins: SceneIdAnkohlRuinsFirstFloor, SceneIdAnkohlRuinsSecondFloor,
+    // SceneIdAnkohlRuinsThirdFloor
     {
         .rate = 60,
         .level = 25,
@@ -548,7 +569,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {471, 472, 473, 474, 475, 476, 477, 478},
         .weights = {2, 2, 2, 2, 4, 4, 4, 4},
     },
-    // Treasure Isle: SceneIdTreasureIsleEntrance, SceneIdTreasureIsleChests, SceneIdTreasureIsleSpikyRocks
+    // Treasure Isle: SceneIdTreasureIsleEntrance, SceneIdTreasureIsleChests,
+    // SceneIdTreasureIsleSpikyRocks
     {
         .rate = 50,
         .level = 29,
@@ -562,21 +584,27 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {561, 562, 563, 564, 565, 566, 567, 568},
         .weights = {10, 10, 10, 10, 10, 10, 10, 10},
     },
-    // Jupiter Lighthouse: SceneIdJupiterLighthouseBasement, SceneIdJupiterLighthouseGroundFloor, SceneIdJupiterLighthouseCentralRoom, SceneIdJupiterLighthouseSideHalls entrances 3, 4, 8 and 9, SceneIdJupiterLighthouseLockedDoors, its other entrances
+    // Jupiter Lighthouse: SceneIdJupiterLighthouseBasement, SceneIdJupiterLighthouseGroundFloor,
+    // SceneIdJupiterLighthouseCentralRoom, SceneIdJupiterLighthouseSideHalls entrances 3, 4, 8 and
+    // 9, SceneIdJupiterLighthouseLockedDoors, its other entrances
     {
         .rate = 55,
         .level = 30,
         .formations = {481, 482, 483, 484, 485, 486, 487, 488},
         .weights = {20, 20, 10, 10, 5},
     },
-    // Jupiter Lighthouse: SceneIdJupiterLighthouseSideHalls entrances 3, 4, 8 and 9, SceneIdJupiterLighthouseLockedDoors entrances 5 and 7, SceneIdJupiterLighthouseUpperHall, SceneIdJupiterLighthouseCrackedFloor, SceneIdJupiterLighthouseLeftTowerLower, SceneIdJupiterLighthouseTerraces
+    // Jupiter Lighthouse: SceneIdJupiterLighthouseSideHalls entrances 3, 4, 8 and 9,
+    // SceneIdJupiterLighthouseLockedDoors entrances 5 and 7, SceneIdJupiterLighthouseUpperHall,
+    // SceneIdJupiterLighthouseCrackedFloor, SceneIdJupiterLighthouseLeftTowerLower,
+    // SceneIdJupiterLighthouseTerraces
     {
         .rate = 55,
         .level = 30,
         .formations = {481, 482, 483, 484, 485, 486, 487, 488},
         .weights = {10, 10, 20, 20, 20, 5, 5},
     },
-    // Jupiter Lighthouse: SceneIdJupiterLighthouseRightTowerLower, SceneIdJupiterLighthouseRightTowerUpper
+    // Jupiter Lighthouse: SceneIdJupiterLighthouseRightTowerLower,
+    // SceneIdJupiterLighthouseRightTowerUpper
     {
         .rate = 55,
         .level = 30,
@@ -611,14 +639,17 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {491, 492, 493, 494, 495, 496, 497, 498},
         .weights = {10, 15, 15, 5, 5, 5, 10},
     },
-    // Magma Rock: SceneIdMagmaRockInsideFury, SceneIdMagmaRockInsideCrackedPillars entrances 1 to 7, SceneIdMagmaRockInsideChains
+    // Magma Rock: SceneIdMagmaRockInsideFury, SceneIdMagmaRockInsideCrackedPillars entrances 1 to
+    // 7, SceneIdMagmaRockInsideChains
     {
         .rate = 55,
         .level = 32,
         .formations = {491, 492, 493, 494, 495, 496, 497, 498},
         .weights = {5, 5, 10, 10, 5, 2, 20, 5},
     },
-    // Magma Rock: SceneIdMagmaRockInsideCrackedPillars, its other entrances, SceneIdMagmaRockInsideLowerRooms, SceneIdMagmaRockInsideEmberStone, SceneIdMagmaRockInsideBlazeTablet
+    // Magma Rock: SceneIdMagmaRockInsideCrackedPillars, its other entrances,
+    // SceneIdMagmaRockInsideLowerRooms, SceneIdMagmaRockInsideEmberStone,
+    // SceneIdMagmaRockInsideBlazeTablet
     {
         .rate = 55,
         .level = 32,
@@ -632,14 +663,16 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {581, 582, 583, 584, 585, 586, 587, 588},
         .weights = {10, 10, 10, 10, 10, 3, 3, 3},
     },
-    // Mars Lighthouse: SceneIdMarsLighthouseIceShaft, SceneIdMarsLighthouseEntrance, SceneIdMarsLighthouseBalm, SceneIdMarsLighthouseHiddenCircle
+    // Mars Lighthouse: SceneIdMarsLighthouseIceShaft, SceneIdMarsLighthouseEntrance,
+    // SceneIdMarsLighthouseBalm, SceneIdMarsLighthouseHiddenCircle
     {
         .rate = 50,
         .level = 33,
         .formations = {501, 502, 503, 504, 505, 506, 507, 508},
         .weights = {20, 5, 20, 5, 5, 5},
     },
-    // Mars Lighthouse: SceneIdMarsLighthouseDragonFace, SceneIdMarsLighthouseCrackedIce, SceneIdMarsLighthouseStarRoom, SceneIdMarsLighthouseHall
+    // Mars Lighthouse: SceneIdMarsLighthouseDragonFace, SceneIdMarsLighthouseCrackedIce,
+    // SceneIdMarsLighthouseStarRoom, SceneIdMarsLighthouseHall
     {
         .rate = 50,
         .level = 33,
@@ -663,7 +696,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {591, 592, 593, 594, 595, 596, 597, 598},
         .weights = {10, 10, 10, 10, 10, 10, 10, 10},
     },
-    // Yampi Desert Cave: SceneIdYampiDesertCaveEntrance, SceneIdYampiDesertCaveGuardian, its other entrances
+    // Yampi Desert Cave: SceneIdYampiDesertCaveEntrance, SceneIdYampiDesertCaveGuardian, its other
+    // entrances
     {
         .rate = 45,
         .level = 37,
@@ -692,14 +726,16 @@ const ENCOUNTER_ZONE EncounterZones[] = {
         .formations = {611, 612, 613, 614, 615, 616, 617, 618},
         .weights = {10, 10, 10, 10, 20, 20, 20, 20},
     },
-    // Anemos Inner Sanctum: SceneIdAnemosInnerSanctumElevator, SceneIdAnemosInnerSanctumBoulder, SceneIdAnemosInnerSanctumCrackedFloor entrances 1 and 2
+    // Anemos Inner Sanctum: SceneIdAnemosInnerSanctumElevator, SceneIdAnemosInnerSanctumBoulder,
+    // SceneIdAnemosInnerSanctumCrackedFloor entrances 1 and 2
     {
         .rate = 35,
         .level = 42,
         .formations = {621, 622, 623, 624, 625, 626, 627, 628},
         .weights = {20, 20, 20, 20, 10, 10, 10, 10},
     },
-    // Anemos Inner Sanctum: SceneIdAnemosInnerSanctumCrackedFloor, its other entrances, SceneIdAnemosInnerSanctumMimicStones
+    // Anemos Inner Sanctum: SceneIdAnemosInnerSanctumCrackedFloor, its other entrances,
+    // SceneIdAnemosInnerSanctumMimicStones
     {
         .rate = 35,
         .level = 42,

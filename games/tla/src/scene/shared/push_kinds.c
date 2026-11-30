@@ -1,5 +1,5 @@
 // The things the leader can push and the metatiles each covers, which the scenes with pushed things
-// keep a copy of (PUSH_KINDS, shared/tables.h).
+// keep a copy of (PUSH_KINDS, scene/pushed_actor.h).
 
 // The sprites of the things pushed: a log, a pipe and a fallen column, each lying west to east and
 // north to south.

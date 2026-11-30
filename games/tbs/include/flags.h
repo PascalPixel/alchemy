@@ -36,19 +36,19 @@
 #define FLAG_SKIP_SCENE_CHANGE_SOUND                          0x101
 // Set as a battle starts, cleared as a field scene starts.
 #define FLAG_IN_BATTLE                                        0x103
-// Set while the field mode handles its requests, and cleared while the party walks (fdModeRun); the
-// deserts' heat gauges and the Colosso's wall test it.
+// Set while the field engine handles its requests, and cleared while the party walks (fdEngineRun);
+// the deserts' heat gauges and the Colosso's wall test it.
 #define FLAG_FIELD_HANDLING_REQUESTS                          0x104
 // Set while the field menu is open; scenes hold their moving actors still.
 #define FLAG_MENU_OPEN                                        0x106
 // While set, opening the field menu or the Pause menu, or pressing a shortcut, raises
-// FIELD_RAISED_CUE_MENUS instead (fdModeRun, fdRequestShortcut); Vault's inn sets it while the
+// FIELD_RAISED_CUE_MENUS instead (fdEngineRun, fdRequestShortcut); Vault's inn sets it while the
 // party corners the suspects.
 #define FLAG_MENUS_RAISE_CUE                                  0x107
 // The next field scene starts where the party was, as after a battle: the scene's flags are not
 // reset, the actors come back from their snapshot, and the music saved in
 // MainRoutineStateWork.returnMusic resumes if there is one (a random battle clears it, so the
-// scene's own music plays). fdModeRun clears it once the scene starts.
+// scene's own music plays). fdEngineRun clears it once the scene starts.
 #define FLAG_KEEP_PARTY_POSITION                              0x109
 // The party is inside a lighthouse, where the Adepts of its element regain PP faster
 // (game_units.c). Each lighthouse's scenes set its flag on every arrival, and gmArrive clears all
@@ -115,8 +115,8 @@
 #define FLAG_NO_ENCOUNTERS_IN_AREA                            0x161
 // Set before every debug battle.
 #define FLAG_DEBUG_BATTLE                                     0x162
-// In debug mode, steps on the field are not processed (fdModeRun) and the world map's places do not
-// react to the leader; debug entrances set it.
+// In debug mode, steps on the field are not processed (fdEngineRun) and the world map's places do
+// not react to the leader; debug entrances set it.
 #define FLAG_DEBUG_STEPS_OFF                                  0x163
 // Set while the Lure Cap is worn: random encounters come twice as fast.
 #define FLAG_LURE_CAP                                         0x167

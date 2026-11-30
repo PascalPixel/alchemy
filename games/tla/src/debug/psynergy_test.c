@@ -4,14 +4,14 @@
 // clears leaves and sends the leader away and back in a ring of light; Pound lights a torch and
 // Parch dries a pool; Blaze startles Kraden; Sand drops Felix to the sand layer.
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/field.h"
 #include "game/game.h"
 #include "edition.h"
 #include "text/msg_ids.h"
 #include "field/script_inline.h"
 #include "field/call.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "macros.h"
 #include "item_ids.h"
 #include "window/screens.h"

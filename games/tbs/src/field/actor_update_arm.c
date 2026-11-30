@@ -16,7 +16,8 @@
 // runs from its copy in RAM.
 #define IWRAM_ENTRY(type, offset) ((type)(syIWRAMIRQMain + (offset)))
 #define syIWRAMSquart             IWRAM_ENTRY(Sint32 (*)(Sint32 value), sySquartOffset)
-#define syIWRAMDivFX              IWRAM_ENTRY(Sint32 (*)(Sint32 divisor, Sint32 value), syDivFXOffset)
+#define syIWRAMDivFX                                                                               \
+    IWRAM_ENTRY(Sint32 (*)(Sint32 divisor, Sint32 value), syDivFXOffset)
 
 // stub copied to RAM together with this code (actor_update_far.s).
 ANGLE  fdTrigAtanStubArm(FIXED z, FIXED x);

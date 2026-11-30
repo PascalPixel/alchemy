@@ -83,7 +83,7 @@ STATIC_ASSERT(sizeof(SCRIPT_OPERANDS) == 112);
 // conditionResult.
 typedef void              (*OPERAND_FUNC)(SCRIPT_OPERANDS *state, Sint32 operation, Sint32 value);
 
-// The handler for each state value number (map_grid_data.c).
+// The handler for each state value number (actor_script_operands.c).
 extern const OPERAND_FUNC ActorScriptOperandHandlerTable[41];
 
 #endif

@@ -409,7 +409,7 @@ void fdSpriteViewerLayOutRing(Sint32 centerX, Sint32 centerY, SPR_PLACEMENT *pos
     angle = 0;
     kind  = ((SPR *)RamHeapSlots->sprites)->entries[0]->kind;
     if ((PerWork.data & KEY_B) != 0)
-        angle = (Sint16)(IntCount << 8);
+        angle = (Sint16)(FrameCount << 8);
     switch ((Uint32)kind)
     {
         case ANIM_FACING_THREE_PICTURES:

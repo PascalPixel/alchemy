@@ -99,7 +99,7 @@ void fdPsynergyEndCloak(void)
     MainRoutineStateWork.cloaked = 0;
 }
 
-// Starts the Cloak metatile check if the leader is hidden. fdModeRun calls it as a scene loads,
+// Starts the Cloak metatile check if the leader is hidden. fdEngineRun calls it as a scene loads,
 // since MainRoutineStateWork.cloaked outlives the scene.
 void fdPsynergyResumeCloakCheck(void)
 {

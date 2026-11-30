@@ -14,7 +14,8 @@ const Uint8 NewGameSceneStateTable[4][5] = {
 };
 
 // clang-format off
-// Each item's rare item counter number plus one, 0 for an ordinary item; the shops' stock of a rare item is counted by it (gmItemAdjustRareItemStock).
+// Each item's rare item counter number plus one, 0 for an ordinary item; the shops' stock of a rare
+// item is counted by it (gmItemAdjustRareItemStock).
 const Uint16 ItemRareItemCounters[512] = {
     0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0, 0,
     0, 0, 0, 0, 8, 9, 10, 11, 12, 13, 14, 15, 0, 0, 0, 0,

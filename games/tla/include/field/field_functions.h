@@ -231,7 +231,7 @@ void fdWorldMapSetWindowMetatileTile(Sint32 x, Sint32 y, Sint32 metatileX, Sint3
 // fdWorldMapSetWindowMetatileTile without its view test: puts world map tile (x / 16, y / 16) at
 // metatile (metatileX / 16, metatileY / 16) of the tile grid and draws it in both layers.
 void fdWorldMapSetWindowMetatileTileAndDraw(Sint32 x, Sint32 y, Sint32 metatileX, Sint32 metatileY);
-// The collision at an actor's probe point (tile_animation.c): 2 for a metatile with no tile, 1 a
+// The collision at an actor's probe point (field_terrain.c): 2 for a metatile with no tile, 1 a
 // rise of more than 8 pixels, -1 a drop of more than 12, else 0.
 Sint32        fdMapGridCheckCollision(struct ACTOR *actor, struct POS *pos);
 // Sets the flags of a one-sprite actor's sprite (SPR_FLAG).

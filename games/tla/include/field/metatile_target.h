@@ -2,8 +2,8 @@
 #define ALCHEMY_METATILE_TARGET_H
 
 // The cracked floor metatiles that Jupiter Lighthouse, Mars Lighthouse and Anemos Inner Sanctum
-// watch (scene/shared/cracked_tile_*.h), and the sprite field/cracked_tile_mask.c draws over the
-// one the leader stands on.
+// watch (scene/shared/cracked_tile_*.c), and the sprite scene/shared/cracked_tile_mask.c draws over
+// the one the leader stands on.
 
 #include "fixed_math.h"
 #include "types.h"

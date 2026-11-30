@@ -24,7 +24,7 @@ recordings captured straight from the games.
 There are three ways to wander through Alchemy, depending on what you feel like
 doing:
 
-- **Guides:** Seven division guides per game that explain how the engine works
+- **Guides:** Seven division guides per game that explain how the game works
   in plain English, illustrated with live recordings of the game and links into
   the real C source.
 - **Places:** A story-ordered tour of every town, interior room, and dungeon in
@@ -36,10 +36,10 @@ doing:
 ## ☀️ [Golden Sun: The Broken Seal](tbs/README.md)
 
 The 2001 original (8 MB ROM, six languages). Start here if you are new to the
-engine. Its smaller scale makes Camelot's core design easiest to see, and every
+code. Its smaller scale makes Camelot's core design easiest to see, and every
 idea you learn here carries straight into the sequel.
 
-- **Guides:** [Engine & Runtime](../docs/tbs/engine.md) ·
+- **Guides:** [The system library](../docs/tbs/engine.md) ·
   [RPG Data & Rules](../docs/tbs/rpg-data.md) ·
   [World, Scenes & Maps](../docs/tbs/world.md) ·
   [Battle & Effects](../docs/tbs/battle.md) ·
@@ -52,11 +52,11 @@ idea you learn here carries straight into the sequel.
 
 ## ⚓️ [Golden Sun: The Lost Age](tla/README.md)
 
-The 2002 sequel (16 MB ROM, six languages). It scales the exact same engine up
+The 2002 sequel (16 MB ROM, six languages). It scales the exact same code up
 to an eight-member party, 325 scenes, 29 summons with software-rendered 3D
 models, the Lemurian Ship, Sunshine's Forge, and Super Lucky Dice.
 
-- **Guides:** [Engine & Runtime](../docs/tla/engine.md) ·
+- **Guides:** [The system library](../docs/tla/engine.md) ·
   [RPG Data & Rules](../docs/tla/rpg-data.md) ·
   [World, Scenes & Maps](../docs/tla/world.md) ·
   [Battle & Effects](../docs/tla/battle.md) ·
@@ -76,9 +76,9 @@ libraries linked into both cartridges live in
 [`games/common/`](common/README.md) ([SDK notes](common/sdk/README.md)). All of
 Camelot's own code stays inside each game's directory.
 
-Underneath, both cartridges rest on two clean ideas. A cold-start mode switcher
-(`gmMainRoutineRun`) wipes RAM clean between field scenes, battles, and
-minigames so modes never tangle with each other. And a single blocking tick
+Underneath, both cartridges rest on two clean ideas. A cold-start engine
+switcher (`gmMainRoutineRun`) wipes RAM clean between field scenes, battles, and
+minigames so engines never tangle with each other. And a single blocking tick
 function (`sySynch`) lets cutscenes, menus, and spells read top to bottom as
 straightforward C while animations keep running behind the scenes.
 

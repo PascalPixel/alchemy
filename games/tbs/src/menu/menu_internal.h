@@ -15,7 +15,7 @@
 #include "battle/battle.h"
 #include "battle/stubs.h"
 #include "field/field.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "field/sprite.h"
 #include "field/stubs.h"
 #include "game/game.h"

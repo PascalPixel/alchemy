@@ -11,7 +11,7 @@
 	.space 16
 	.endif
 	ram OamDepthLists, 1024
-	ram IntCount, 4
+	ram FrameCount, 4
 	ram SavedStackSize, 12
 	ram VramCacheBlockOwners, 512
 	ram EventsRunning, 16

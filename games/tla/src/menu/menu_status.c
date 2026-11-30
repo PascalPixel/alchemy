@@ -1105,7 +1105,8 @@ extern const Uint8 MenuPpString[];
 
 // Stat label `stat`, 0 to 3, of "Attack", "Defense", "Agility" and "Luck", MsgStatLabel and the
 // three after it, counted back from MsgExpLabel.
-#define STAT_LABEL(stat)   ((Sint32)MsgExpLabel - (MSGNO(MsgExpLabel) - MSGNO(MsgStatLabel) - (stat)))
+#define STAT_LABEL(stat)                                                                           \
+    ((Sint32)MsgExpLabel - (MSGNO(MsgExpLabel) - MSGNO(MsgStatLabel) - (stat)))
 
 // Draws the top rows of party member owner's status page into window: name, class, level,
 // experience, HP and PP on the left, Attack, Defense, Agility and Luck on the right.
@@ -1196,7 +1197,7 @@ Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 side)
 #undef STATUS_LIST_PAGE_ROWS
 
 // Pairs of 4-bit rows of dots in colour 5, each reaching further right than the last, that
-// mnBuildPatternTiles XORs into its tile pairs (menu_tiles.s).
+// mnBuildPatternTiles XORs into its tile pairs (menu_pattern_masks.c).
 extern const Uint32 MenuPatternRowMasks[][2];
 
 // The words of one range icon's two tiles.

@@ -1,6 +1,6 @@
 @ Two copies of the sprite picture decoder: fdRenderDecodePictureCode in the
 @ field bank (using SpriteColorTables) and BattleEffectDecodePictureCode in the
-@ field-mode bank (using SpriteColorTablesCopy).
+@ field-engine bank (using SpriteColorTablesCopy).
 @
 @ Why assembly: computed add pc dispatch into code; the colour-table copy saves
 @ r5-r9 without lr; each copy's Thumb entry uses bx pc to switch to ARM inside
@@ -152,4 +152,4 @@
 .endm
 
 	picture_decoder .text, .data, fdRenderDecodePictureCode, fdRenderDecodePictureCopyEnd, fdRenderDecodePictureEnd, SpriteColorTables
-	picture_decoder .text.field_mode, .data.field_mode, BattleEffectDecodePictureCode, BattleEffectDecodePictureCopyEnd, BattleEffectDecodePictureEnd, SpriteColorTablesCopy
+	picture_decoder .text.field_engine, .data.field_engine, BattleEffectDecodePictureCode, BattleEffectDecodePictureCopyEnd, BattleEffectDecodePictureEnd, SpriteColorTablesCopy

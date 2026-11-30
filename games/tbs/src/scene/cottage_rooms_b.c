@@ -106,7 +106,7 @@ extern CUE            CottageRoomsBBabiScholarsLaterCues[];
 
 static void           scCottageRoomsBDoraWakesIsaac(void);
 static void           scCottageRoomsBHurryToThePlaza(void);
-static void           scCottageRoomsBRestoreRoomPatch(void);
+static void           scCottageRoomsBClearStoolAndJars(void);
 static void           scCottageRoomsBShowMythrilBag(void);
 static void           scCottageRoomsBSpawnRingPair(ACTOR *actor);
 static void           scCottageRoomsBDemonstrateCatch(void);
@@ -115,6 +115,14 @@ static void           scCottageRoomsBDemonstrateCatch(void);
 
 // Back from Kalay, Dora has got out of her sickbed on this visit to show Isaac she is well.
 #define FLAG_VALE_DORA_OUT_OF_BED FLAG_SCENE_TEMP_03
+
+// SPRITE_FLAME_AND_SMOKE's animations (flame_and_smoke.tsv): the candle flame burning steadily, and
+// the flame flickering twice before it goes out and a wisp of smoke curls up in its place.
+typedef enum FLAME_AND_SMOKE_ANIMATION
+{
+    FLAME_AND_SMOKE_ANIMATION_BURNING  = 1,
+    FLAME_AND_SMOKE_ANIMATION_GOES_OUT = 2
+} FLAME_AND_SMOKE_ANIMATION;
 
 // The metatiles Vale's rooms answer when searched: a wooden box, jars, barrels and bookcases, the
 // books by the title their message gives; back from Kalay, a second barrel and jar, and the
@@ -519,7 +527,7 @@ Sint32 scInit(void)
         }
         else
         {
-            scCottageRoomsBRestoreRoomPatch();
+            scCottageRoomsBClearStoolAndJars();
         }
         fdActorSetSpritePriority(ACTOR_INNKEEPER, 1);
         if (gmFlagGet(FLAG_KALAY_REACHED) != 0)
@@ -785,12 +793,10 @@ static void scCottageRoomsBHurryToThePlaza(void)
     sprite->image.priority  = 1;
     fdActorSetScript(ACTOR_FLAME_AND_SMOKE, CottageRoomsBFlameShakesScript);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
-    // Nine copies redraw parts of the ground floor on map layer 2 (BG1), the layer the candle's
-    // glow blends. That layer starts at the map's column 60, so the room's camera box is its
-    // metatiles (21..40, 17..35). XXX: what the redrawn metatiles show; a recording of the arrival
-    // by COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS_WITH_DORA with FLAG_VALE_STORM set would settle
-    // it, which the recorder's staged walk cannot make, since the scene leaves before the player
-    // has control.
+    // Put the room in the dark. Nine copies take away the light it shows by day, drawn on map
+    // layer 2 (BG1), which starts at the map's column 60 and is blended over the room: the glow of
+    // the two lamps over the stairs, metatiles (83..87, 19..22), the fire in the hearth, (90..94,
+    // 20..23), and the light on the walls. A glow around the candle on the table is all that stays.
     fdMapGridCopyMetatilesTo(83, 15, 83, 19, 5, 4);
     fdMapGridCopyMetatilesTo(90, 16, 90, 20, 5, 4);
     fdMapGridCopyMetatilesTo(77, 23, 82, 23, 5, 7);
@@ -1141,10 +1147,11 @@ static void scCottageRoomsBTalkToDora(void)
     fdScriptEnd();
 }
 
-// When it is not the stormy night, puts back a two-by-two patch of the map from its spare
-// metatiles: the ground of metatiles (25, 25) to (26, 26), on the ground floor of Isaac's house,
-// and the picture of metatiles (25, 85) to (26, 86).
-static void scCottageRoomsBRestoreRoomPatch(void)
+// Takes a stool and two jars away from the floor west of the table on the ground floor of Isaac's
+// house, metatiles (25, 25) to (26, 26), leaving bare boards that can be walked over. The map has
+// them there for the stormy night, which is the only time they are seen. The boards are drawn
+// from metatiles (22, 85) to (23, 86), the upper layer's (22, 25), and the ground from (25, 15).
+static void scCottageRoomsBClearStoolAndJars(void)
 {
     fdMapGridCopyMetatilesTo(22, 85, 25, 85, 2, 2);
     fdMapGridCopyMetatileAttributes(25, 15, 2, 2, 25, 25);
@@ -1422,7 +1429,7 @@ Sint32 CottageRoomsBFlameShakesScript[] = {
 
 // The candle flame flares up, then turns to smoke that rises 18 pixels as it shrinks away.
 Sint32 CottageRoomsBFlameRisesScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(FLAME_AND_SMOKE_ANIMATION_GOES_OUT),
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(6) / 5),
     SC_WAIT(3),
@@ -1450,7 +1457,7 @@ Sint32 CottageRoomsBFlameRisesScript[] = {
     SC_WAIT(1),
     SC_LOOP(40, SC_TO(3)),
     SC_POSITION(0, 0, 0),
-    SC_ANIMATION(1),
+    SC_ANIMATION(FLAME_AND_SMOKE_ANIMATION_BURNING),
     SC_END,
 };
 

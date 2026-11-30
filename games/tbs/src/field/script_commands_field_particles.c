@@ -64,7 +64,7 @@ void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
     Sint32 facing;
     Sint16 turn;
 
-    if (effect->targetX == FIELD_EFFECT_SPRITE_NO_TARGET)
+    if (effect->targetX == FIELD_PARTICLE_NO_TARGET)
         return;
     deltaX = effect->targetX - effect->x;
     deltaZ = effect->targetZ - effect->z;
@@ -121,7 +121,7 @@ Uint32 fdParticleHasPendingTarget(FIELD_PARTICLE *effect)
     {
         return 0;
     }
-    if (effect->targetX != FIELD_EFFECT_SPRITE_NO_TARGET)
+    if (effect->targetX != FIELD_PARTICLE_NO_TARGET)
         return 1;
     return 0;
 }
@@ -129,8 +129,8 @@ Uint32 fdParticleHasPendingTarget(FIELD_PARTICLE *effect)
 // Places a field effect sprite at (x, z), at rest with no target.
 void fdParticleSetPos(FIELD_PARTICLE *effect, Sint32 x, Sint32 z)
 {
-    effect->targetX = FIELD_EFFECT_SPRITE_NO_TARGET;
-    effect->targetZ = FIELD_EFFECT_SPRITE_NO_TARGET;
+    effect->targetX = FIELD_PARTICLE_NO_TARGET;
+    effect->targetZ = FIELD_PARTICLE_NO_TARGET;
     effect->x       = x;
     effect->z       = z;
     effect->speed   = 0;

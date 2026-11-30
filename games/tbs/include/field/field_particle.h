@@ -9,7 +9,7 @@
 #include "types.h"
 
 // FIELD_PARTICLE.targetX and targetZ while the particle has no target, at rest.
-#define FIELD_EFFECT_SPRITE_NO_TARGET ((Sint32)0x80000000)
+#define FIELD_PARTICLE_NO_TARGET ((Sint32)0x80000000)
 
 struct FIELD_PARTICLE;
 // A particle's per-tick function (FIELD_PARTICLE.callback).
@@ -22,8 +22,8 @@ typedef struct FIELD_PARTICLE
     void           *sprite;          // the sprite it draws, released with it
     FIXED           x;               // 16.16 fixed-point pixels
     FIXED           z;               // 16.16 fixed-point pixels
-    FIXED           targetX;         // 16.16 fixed-point px; FIELD_EFFECT_SPRITE_NO_TARGET at rest
-    FIXED           targetZ;         // 16.16 fixed-point px; FIELD_EFFECT_SPRITE_NO_TARGET at rest
+    FIXED           targetX;         // 16.16 fixed-point pixels; FIELD_PARTICLE_NO_TARGET at rest
+    FIXED           targetZ;         // 16.16 fixed-point pixels; FIELD_PARTICLE_NO_TARGET at rest
     FIXED           originX;         // 16.16 fixed-point pixels; where it started
     FIXED           originZ;         // 16.16 fixed-point pixels; where it started
     FIXED           speed;           // 16.16 fixed-point pixels per tick

@@ -205,25 +205,6 @@ extern const SCALE CharonFinaleScale;
 // green, and half that in red and blue.
 #define CHARON_FLASH_DIMMING     20
 
-// Steps a colour's levels, red, green and blue, down toward a target's by step in each channel
-// that is more than a step above it.
-#define COLOR_STEP_DOWN(red, green, blue, targetRed, targetGreen, targetBlue, step)                \
-    do                                                                                             \
-    {                                                                                              \
-        if ((blue) > (targetBlue) + (step) - 1)                                                    \
-        {                                                                                          \
-            (blue) -= (step);                                                                      \
-        }                                                                                          \
-        if ((green) > (targetGreen) + (step) - 1)                                                  \
-        {                                                                                          \
-            (green) -= (step);                                                                     \
-        }                                                                                          \
-        if ((red) > (targetRed) + (step) - 1)                                                      \
-        {                                                                                          \
-            (red) -= (step);                                                                       \
-        }                                                                                          \
-    } while (0)
-
 // Charon: over a red wasteland a violet whirlpool turns about a red dome that rises out of it; in a
 // white flash among dark shards Charon appears and slashes across the vortex, and a black shadow
 // sweeps from the left over the foes.

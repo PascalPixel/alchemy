@@ -302,6 +302,58 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
 // below, nothing of the model is left to draw, and the effects skip it.
 #define MODEL_SHADE_INVISIBLE       (-64)
 
+// A colour's three levels held at RGB_LEVEL_MAX at most; CLAMP also holds them at 0 at least.
+#define COLOR_LEVELS_CAP(red, green, blue)                                                         \
+    {                                                                                              \
+        if ((red) > RGB_LEVEL_MAX)                                                                 \
+        {                                                                                          \
+            (red) = RGB_LEVEL_MAX;                                                                 \
+        }                                                                                          \
+        if ((green) > RGB_LEVEL_MAX)                                                               \
+        {                                                                                          \
+            (green) = RGB_LEVEL_MAX;                                                               \
+        }                                                                                          \
+        if ((blue) > RGB_LEVEL_MAX)                                                                \
+        {                                                                                          \
+            (blue) = RGB_LEVEL_MAX;                                                                \
+        }                                                                                          \
+    }
+#define COLOR_LEVELS_CLAMP(red, green, blue)                                                       \
+    {                                                                                              \
+        COLOR_LEVELS_CAP(red, green, blue);                                                        \
+        if ((red) < 0)                                                                             \
+        {                                                                                          \
+            (red) = 0;                                                                             \
+        }                                                                                          \
+        if ((green) < 0)                                                                           \
+        {                                                                                          \
+            (green) = 0;                                                                           \
+        }                                                                                          \
+        if ((blue) < 0)                                                                            \
+        {                                                                                          \
+            (blue) = 0;                                                                            \
+        }                                                                                          \
+    }
+
+// Steps a colour's levels, red, green and blue, down toward a target's by step in each channel
+// that is more than a step above it.
+#define COLOR_STEP_DOWN(red, green, blue, targetRed, targetGreen, targetBlue, step)                \
+    do                                                                                             \
+    {                                                                                              \
+        if ((blue) > (targetBlue) + (step) - 1)                                                    \
+        {                                                                                          \
+            (blue) -= (step);                                                                      \
+        }                                                                                          \
+        if ((green) > (targetGreen) + (step) - 1)                                                  \
+        {                                                                                          \
+            (green) -= (step);                                                                     \
+        }                                                                                          \
+        if ((red) > (targetRed) + (step) - 1)                                                      \
+        {                                                                                          \
+            (red) -= (step);                                                                       \
+        }                                                                                          \
+    } while (0)
+
 // RENDER_MODEL.kind: the rasterizer kernel btRenderDrawModelList copies into IWRAM to draw a model,
 // and how it puts each pixel on the canvas. A solid model fills its faces with their colours; a
 // textured one maps its texture; a shaded one adds the model's shade to each texel and skips those

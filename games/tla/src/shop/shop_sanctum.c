@@ -148,7 +148,7 @@ Sint32 mnSanctumRun(Sint32 actorId)
     shop->keeperGraphics = ((SPR *)fdActorGetByIdStub(actorId)->sprite)->entries[0]->animationId;
 
     // The keeper's portrait window; failing that an empty one off the left edge, and failing that
-    // one on screen with Ivan's portrait
+    // one on screen with Ivan's portrait.
     listWindow           = mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);
     if (listWindow == 0)
     {
@@ -202,10 +202,8 @@ Sint32 mnSanctumRun(Sint32 actorId)
     return 0;
 }
 
-// Italian creates no donation window and passes 0 where the others pass it, a layout difference of
-// that language's edition: mnSanctumDrawFee draws nothing without a window, so Italian shows no
-// donation while a party member is chosen, and the donation is first seen in the keeper's line
-// (MsgReviving).
+// Italian has no donation window: mnSanctumDrawFee draws nothing without one, so while a party
+// member is chosen no donation shows, and it is first seen in the keeper's line (MsgReviving).
 #define SANCTUM_HAS_DONATION_WINDOW   (LANGUAGE != LANGUAGE_ITALIAN)
 
 // The donation window's left column and width in tiles, sized to each language's text.

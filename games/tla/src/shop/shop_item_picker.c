@@ -1,5 +1,6 @@
-// The forge's counter, and the item picker it and scripts use to choose one of a party member's
-// items. Part of shop.c.
+// The forge's counter; the item picker scripts use to choose one of a party member's items, to show
+// Naribwe's fortune teller or to drop; and the grid of item icons the shop's windows draw. Part of
+// shop.c.
 
 // Runs the forge: the smith's line, then a party member's materials to forge, until the player
 // leaves. `actorId` is the actor whose portrait the messages show. Called through the stub table;
@@ -74,6 +75,8 @@ Sint32 mnForgeOfferItem(Sint32 unitId, Sint32 slot)
         return result;
     }
     mnMessageArgumentPushStub(itemId, MESSAGE_ARGUMENT_ITEM);
+    // The condition is one more than the recipe's: a rare material ("It's OK if I work with your
+    // ...?") or a rusted weapon ("You want it to shine, don't you?").
     mnShopShowKeeperMessageHidingCursor(condition == FORGE_CONDITION_PROCESSED + 1
                                             ? (Sint32)MsgItSOkIfIWork
                                             : (Sint32)MsgYouWantItToShine);
@@ -203,7 +206,7 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot, Sint32 itemMo
     return result;
 }
 
-// The price window and the item details window fit their edition's text.
+// The price window's place and width, in tiles, fitted to its edition's text.
 #define ITEM_PICKER_PRICE_WINDOW_X       BY_LANGUAGE(16, 14, 13, 14, 14, 14)
 #define ITEM_PICKER_PRICE_WINDOW_WIDTH   BY_LANGUAGE(14, 16, 17, 16, 16, 16)
 

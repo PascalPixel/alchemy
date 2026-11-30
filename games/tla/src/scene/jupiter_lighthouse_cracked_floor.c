@@ -7,7 +7,7 @@
 // statues below, where a single cracked tile in a ring of studs
 // (scJupiterLighthouseStepOnSingleCrackedTile) drops it into the left tower's lower rooms.
 
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
+// This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "field/field_engine.h"
@@ -21,9 +21,8 @@
 #include "field/metatile_target.h"
 #include "scene/lighthouse_palettes.h"
 
-// The ROM's callers here are compiled with no declaration in scope, as against this form: no
-// parameter list and an Sint32 result, where the definition takes three Sint32 values and returns a
-// Uint8.
+// Declared without its parameters, and read back as a whole Sint32, as these rooms call it; the
+// field defines it taking three Sint32 values and returning a Uint8.
 Sint32 fdMapGridGetMetatileBehavior();
 
 // Set while the leader stands on the button by the door, which holds it open.
@@ -79,7 +78,7 @@ void                         scJupiterLighthouseCheckPillarOnButton(void);
 void                         scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -255,24 +254,8 @@ void syGameFlagSetByte(Sint32 flag, Sint32 value);
 #include "shared/palette_cycle_step.c"
 #include "shared/jupiter_lighthouse_load_palettes.c"
 
-// Unused: holds an actor 32 pixels above its ground, without gravity, its metatile raised 6 steps
-// over the terrain and made a gap to jump.
-UNUSED void scJupiterLighthouseFloatAboveGround(Sint32 id)
-{
-    ACTOR *actor;
-    Sint32 height;
-
-    actor                 = fdActorGet(id);
-    actor->motionFlags    = ACTOR_FLOATS;
-    height                = actor->groundHeight;
-    actor->bounce         = 0;
-    actor->y.fixed        = height + toFIXED(32);
-    actor->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
-    height                = fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
-    fdMapGridSetMetatileHeight(
-        actor->x.fixed, actor->z.fixed, 0, METATILE_HEIGHT_STEPS(height) + 6);
-    fdMapGridSetMetatileAttributesAt(actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
-}
+// Unused here: no actor in these rooms rises to hover.
+#include "shared/actor_raise_from_metatile.c"
 
 #include "shared/whirlwind_carry_leader.c"
 #include "shared/position_flat_distance.c"

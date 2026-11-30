@@ -1,4 +1,5 @@
-// The quantity bar, the price digits and their sprites, and the hand cursor. Part of shop.c.
+// The quantity bar, the price digits and their sprites, the field's tint behind the sanctum and
+// the Djinn, the hand cursor's glides, and loading a picture into VRAM. Part of shop.c.
 
 #include "graphics/palette_buffers.h"
 
@@ -73,7 +74,7 @@ WINDOW_SPR *mnShopCreatePriceSprite(Sint32 value, WINDOW *window, Sint32 x, Sint
 
     tileBuf     = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     priceSprite = 0;
-    // the blank price's eight tiles (8 * TILE_SIZE_4BPP bytes)
+    // The blank price's eight tiles.
     syDMAXCopy(ShopPriceTiles, tileBuf, DMA_COPY_WORDS(8 * TILE_SIZE_4BPP / 4), REG_DMA3);
     mnShopDrawPriceDigit(value % 10, tileBuf, 0);
     value = value / 10;
@@ -139,7 +140,7 @@ void mnCursorAdvance(MENU_CURSOR *cursor)
 {
     WINDOW_SPR *sprite;
     Sint32      durationTicks;
-    Sint32      frame;
+    Sint32      elapsed;
     Sint32      cursorX;
     Sint32      cursorY;
 
@@ -149,14 +150,14 @@ void mnCursorAdvance(MENU_CURSOR *cursor)
     if (durationTicks == 0)
         return;
     sprite    = cursor->anchor;
-    frame     = ++cursor->frame;
-    cursorX   = cursor->x + (cursor->targetX - (Sint16)cursor->x) * frame / durationTicks;
+    elapsed   = ++cursor->frame;
+    cursorX   = cursor->x + (cursor->targetX - (Sint16)cursor->x) * elapsed / durationTicks;
     sprite->x = cursorX;
     sprite->sprite.oam.x = cursorX & OBJ_X_MASK;
-    cursorY   = cursor->y + (cursor->targetY - (Sint16)cursor->y) * frame / durationTicks;
+    cursorY   = cursor->y + (cursor->targetY - (Sint16)cursor->y) * elapsed / durationTicks;
     sprite->y = cursorY;
     sprite->sprite.oam.y = cursorY;
-    if (frame == durationTicks)
+    if (elapsed == durationTicks)
     {
         cursor->ticks = 0;
         cursor->frame = 0;
@@ -260,7 +261,7 @@ void mnCursorPlace(WINDOW *window, Sint32 x, Sint32 y)
 {
     SHOP_STATE *shop = RamHeapSlots->menuState;
 
-    // A window's position is in tiles, and its interior starts one tile (its tick) in.
+    // A window's position is in tiles, and its interior starts one tile (its border) in.
     if (window != NULL)
     {
         x += window->x * 8 + 8;

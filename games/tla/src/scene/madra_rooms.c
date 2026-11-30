@@ -12,6 +12,7 @@
 #include "field/script_inline.h"
 #include "edition.h"
 #include "field/field_sprite.h"
+#include "field/field_engine.h"
 #include "field/field_engine_script.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
@@ -41,8 +42,9 @@ typedef enum MADRA_ROOMS_ACTOR_ID
     // Two men curious about the strange ship grounded in the cove to the east.
     ACTOR_MAN_ON_THE_STRANGE_SHIP,
     ACTOR_MAN_ON_THE_GROUNDED_SHIP,
-    // The elder's household: who keeps the jewel on his mantel with Milady, his daughter, the old
-    // woman of the house, and his two grandchildren.
+    // The elder's household: the woman who guards the jewel on his mantel ("Milady and I have been
+    // told to guard that jewel"), his daughter, the old woman of the house and his two
+    // grandchildren.
     ACTOR_JEWEL_KEEPER,
     ACTOR_ELDERS_DAUGHTER,
     ACTOR_OLD_WOMAN_OF_THE_ELDERS_HOUSE,
@@ -137,14 +139,14 @@ enum
 extern Sint32         MadraRoomsShinLifted[];
 extern Sint32         MadraRoomsShinFalls[];
 void                  scMadraRoomsSayFarewellAgain(void);
-
 void                  scMadraRoomsAskToStayLonger(void);
-
 extern Sint32         MadraRoomsOldManWalksToBackRoom[];
 extern Sint32         MadraRoomsWifeComesBack[];
 extern Sint32         MadraRoomsOldManComesBack[];
-
 extern Sint32         MadraRoomsCharFollows[];
+extern Sint32         MadraRoomsShinAndFriendRunAway[];
+extern Sint32         MadraRoomsWifeWalksToBackRoom[];
+extern Sint32         MadraRoomsLeaderStepsAside[];
 
 // Counts one more weird answer Felix gives (fdScriptCountAnswer, through the overlay's stub).
 void                  scMadraRoomsCountAnswer();
@@ -236,7 +238,6 @@ void scMadraRoomsTalkToInnkeeper(void)
             scFieldScriptSetMessageId((Sint32)MsgMadraRoomsIveHeardThatKibomboWield);
         else
             scFieldScriptSetMessageId((Sint32)MsgMadraRoomsEarthquakesPirateAttacksWhatWeek);
-        // "Earthquakes, pirate attacks... What a week!"
         fdScriptShowMessage(ACTOR_INNKEEPER, 0);
 #else
         if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED))
@@ -262,8 +263,8 @@ void scMadraRoomsTalkToInnkeeper(void)
             if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
                 scFieldScriptSetMessageId((Sint32)MsgMadraRoomsIveHeardThatKibomboWield);
             else
+                // "Earthquakes, pirate attacks... What a week!"
                 scFieldScriptSetMessageId((Sint32)MsgMadraRoomsEarthquakesPirateAttacksWhatWeek);
-            // "Earthquakes, pirate attacks... What a week!"
             fdScriptShowMessage(ACTOR_INNKEEPER, 0);
         }
 #endif
@@ -288,8 +289,8 @@ void scMadraRoomsTalkToHealer(Sint32 actor)
         else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
             scFieldScriptSetMessageId((Sint32)MsgMadraRoomsKibomboAreTribeFromGondowan);
         else
+            // "Surely this town is enduring some sort of test... We must not fail..."
             scFieldScriptSetMessageId((Sint32)MsgMadraRoomsSurelyThisTownIsEnduring);
-        // "Surely this town is enduring some sort of test... We must not fail..."
         fdScriptShowMessage(actor, 0);
     }
 }
@@ -320,12 +321,13 @@ void scMadraRoomsTalkToMushroomLover(void)
 
     if (fdScriptGetFlag(FLAG_MADRA_HEALING_FUNGUS_GIVEN))
     {
+        // "I can't wait for dinner tonight...", or on a later visit "That mushroom was great, but I
+        // ate way too much..."
         if (fdScriptGetFlag(FLAG_MADRA_FUNGUS_FOR_DINNER))
             msg = (Sint32)MsgMadraRoomsICantWaitForDinner;
         else
             msg = (Sint32)MsgMadraRoomsThatMushroomWasGreat;
         scFieldScriptSetMessageId(msg);
-        // "That mushroom was great, but I ate way too much. I don't ever want..."
         fdScriptShowMessage(ACTOR_MUSHROOM_LOVER, 0);
     }
     else
@@ -406,6 +408,7 @@ void scMadraRoomsMindReadMushroomLover(void)
         Sint32 flag = fdScriptGetFlag(FLAG_MADRA_LAUGHING_FUNGUS_OFFERED);
         Sint32 msg  = (Sint32)MsgMadraRoomsImDyingForSome;
 
+        // The same thought whether or not he has turned down the Laughing Fungus.
         if (flag)
         {
             scFieldScriptSetMessageId(msg);
@@ -443,6 +446,7 @@ void scMadraRoomsMindReadMushroomCook(void)
         Sint32 flag = fdScriptGetFlag(FLAG_MADRA_LAUGHING_FUNGUS_OFFERED);
         Sint32 msg  = (Sint32)MsgMadraRoomsMyPoorHusbandsGettingOld;
 
+        // The same thought whether or not he has turned down the Laughing Fungus.
         if (flag)
         {
             scFieldScriptSetMessageId(msg);
@@ -515,7 +519,7 @@ void scMadraRoomsPlaceBlackCrystal(void)
     }
 }
 
-// Places an actor facing an angle, the angle taken as the Uint16 an actor's facing is.
+// Places an actor at (x, z), given in 16.16 fixed point, turned to facing.
 static inline void scMadraRoomsPlaceFacing(Sint32 actorId, Sint32 x, Sint32 z, Uint16 facing)
 {
     fdActorSetPosAndFacing(actorId, x, z, facing);
@@ -553,23 +557,21 @@ void scMadraRoomsSetUpJail(void)
     }
 }
 
-extern Sint32 MadraRoomsShinAndFriendRunAway[];
-
 // Sets up Madra's buildings as the party walks in: Morgan and Dekka at the inn only for a party
 // that won Colosso in The Broken Seal, the jail, the sister lying ill in bed in the left cavern
 // home until Briggs is caught, and the Black Crystal.
-Sint32        scInit(void)
+Sint32 scInit(void)
 {
     FIELD_SPR   *sprite;
-    FIELD_STATE *event;
+    FIELD_STATE *state;
 
-    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 9);
+    FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     fdEffectStartBlankOverlay(0);
     if (MainRoutineStateWork.next == SCENE_MADRA_ROOMS_HOUSES)
     {
-        event                    = RamHeapSlots->fieldState;
-        event->psynergyDrawFlags = PSYNERGY_DRAW_NO_SCENE_SPRITE | PSYNERGY_DRAW_FIXED_PRIORITY;
+        state                    = RamHeapSlots->fieldState;
+        state->psynergyDrawFlags = PSYNERGY_DRAW_NO_SCENE_SPRITE | PSYNERGY_DRAW_FIXED_PRIORITY;
         if (!fdScriptGetFlag(FLAG_TRANSFERRED_WON_COLOSSO))
         {
             fdActorSetPos(ACTOR_MORGAN, 0, 0);
@@ -580,6 +582,8 @@ Sint32        scInit(void)
             scFieldActorSetSpriteColor(fdActorGet(ACTOR_MORGAN), SPRITE_COLOR_BGR);
             scFieldActorSetSpriteColor(fdActorGet(ACTOR_DEKKA), SPRITE_COLOR_BRG);
         }
+        // Once Briggs is caught the mushroom couple have tidied their house: the pots, bread and
+        // barrels strewn over its floor are back in place.
         if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
         {
             fdMapGridCopyMetatilesLayered(2, 110, 16, 10, 16, 64);
@@ -939,13 +943,10 @@ UNUSED void scMadraRoomsPiersUsesPsynergy(void)
     fdPsynergyEnd();
 }
 
-extern Sint32 MadraRoomsWifeWalksToBackRoom[];
-extern Sint32 MadraRoomsLeaderStepsAside[];
-
 // Felix gives the old mushroom lover the Healing Fungus from the Gondowan Cliffs: "Oh, my... Is...
 // Is that..." He and his wife go to their back room and come back with Char, the Mars Djinni, who
 // joins the party.
-void          scMadraRoomsGiveHealingFungus(void)
+void scMadraRoomsGiveHealingFungus(void)
 {
     ACTOR *actor;
 
@@ -1105,10 +1106,9 @@ static inline void scMadraRoomsWalkIntoLeader(Sint32 actorId)
     fdActorSetPos(actorId, 0, 0);
 }
 
-// Walking into the mayor's house when Felix brings Piers home (metatiles (44,
-// 5) and (44, 6), a few steps in from the door), the mayor cries "Felix! You're
-// back!" and his household welcomes Piers home, asking after his jewel and apologising for his
-// imprisonment.
+// Walking into the mayor's house when Felix brings Piers home (metatiles (44, 5) and (44, 6), a few
+// steps in from the door), the mayor cries "Felix! You're back!" and his household welcomes Piers
+// home, asking after his jewel and apologising for his imprisonment.
 void scMadraRoomsWelcomePiersHome(void)
 {
     fdScriptStart();
@@ -1397,8 +1397,8 @@ void scMadraRoomsAskToStayLonger(void)
 }
 
 // clang-format off
-// The old couple's walks into their back room and out again, Char hopping after them, as they fetch
-// the Djinni for the Healing Fungus.
+// The old couple's walks into their back room and out again as they fetch Char for the Healing
+// Fungus. First the wife's walk in, out of sight.
 Sint32 MadraRoomsWifeWalksToBackRoom[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(356, 72),
@@ -1421,8 +1421,8 @@ Sint32 MadraRoomsLeaderStepsAside[] = {
     SC_END,
 };
 
-// The same script as MadraRoomsWifeWalksToBackRoom, under another name. The mushroom lover's script
-// off to the back room to fetch Char.
+// The same script as MadraRoomsWifeWalksToBackRoom, under another name: the mushroom lover follows
+// her by the same way to the back room to fetch Char.
 Sint32 MadraRoomsOldManWalksToBackRoom[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(356, 72),
@@ -1471,7 +1471,7 @@ Sint32 MadraRoomsOldManComesBack[] = {
     SC_END,
 };
 
-// Char's script once the old man gives him to the party: he follows Felix.
+// Char comes out of the back room with the old man, along the same way.
 Sint32 MadraRoomsCharFollows[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_POSITION(327, 24, 71),
@@ -1598,9 +1598,8 @@ ACTOR_PLACE MadraRoomsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// Madra's houses once the party returns with Piers (enum
-
-// MADRA_ROOMS_ACTOR_ID, then MADRA_ROOMS_RETURN_ACTOR_ID).
+// Madra's houses once the party returns with Piers (MADRA_ROOMS_ACTOR_ID, then
+// MADRA_ROOMS_RETURN_ACTOR_ID).
 ACTOR_PLACE MadraRoomsPlacementsOnReturn[] = {
     ACTOR_PLACEMENT(SPRITE_BALD_MAN_IN_ORANGE_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
                     184, 0, 120, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),

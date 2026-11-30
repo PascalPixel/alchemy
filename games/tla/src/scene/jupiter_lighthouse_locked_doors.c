@@ -11,7 +11,7 @@
 // the grey block in the pit west of them, Moved one metatile east, rises into line with the row,
 // the way to the Potion's chest (scJupiterLighthouseFinishMovingBlock).
 
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
+// This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "item_ids.h"
@@ -51,23 +51,24 @@ typedef enum JUPITER_LIGHTHOUSE_LOCKED_DOORS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_BLUE_DOOR_TELEPORTER      // pad in front of the blue door, metatile (41, 22)
 } JUPITER_LIGHTHOUSE_LOCKED_DOORS_METATILE_BEHAVIOR;
 
-// The room's blocks, numbering the rows of ActorPlacements.
-typedef enum JUPITER_LIGHTHOUSE_BLOCK_ID
+// The level's blocks, numbering the rows of ActorPlacements.
+typedef enum JUPITER_LIGHTHOUSE_LOCKED_DOORS_ACTOR_ID
 {
-    // The first of the six blocks that rise once the lighthouse is activated.
-    ACTOR_FIRST_BLOCK  = ACTOR_FIRST_PLACED,
+    // The first of the six blocks in the room at the back that rise once the lighthouse is
+    // activated.
+    ACTOR_FIRST_BACK_ROOM_BLOCK = ACTOR_FIRST_PLACED,
     // The block Reveal shows on the hidden passage.
-    ACTOR_HIDDEN_BLOCK = ACTOR_FIRST_PLACED + 6,
+    ACTOR_HIDDEN_BLOCK          = ACTOR_FIRST_PLACED + 6,
     // The block in the pit west of the beam's row, which Move sets on its metatile to bridge the
     // gap.
     ACTOR_BRIDGE_BLOCK,
-    // The first of three more that rise once the lighthouse is activated.
-    ACTOR_LAST_BLOCKS,
+    // The first of the three in the row round the beam that rise once the lighthouse is activated.
+    ACTOR_FIRST_BEAM_ROW_BLOCK,
     // The unseen block at the top of the beam of light, (232, 520), in the row of hovering blocks:
     // once the lighthouse is activated, Felix carried up the beam stands on it, nothing drawn under
     // him.
-    ACTOR_BEAM_TOP_BLOCK = ACTOR_LAST_BLOCKS + 3
-} JUPITER_LIGHTHOUSE_BLOCK_ID;
+    ACTOR_BEAM_TOP_BLOCK = ACTOR_FIRST_BEAM_ROW_BLOCK + 3
+} JUPITER_LIGHTHOUSE_LOCKED_DOORS_ACTOR_ID;
 
 // The beam of light from the room below: where it stands, and how far below the floor its lights,
 // and the party it carries up, start rising.
@@ -86,7 +87,7 @@ enum
 void                         scActorRaiseFromMetatile(Sint32 id);
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -371,15 +372,15 @@ Sint32 scPrepareMap(void)
         ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_ACTIVATED))
     {
-        scActorRaiseFromMetatile(ACTOR_FIRST_BLOCK);
-        scActorRaiseFromMetatile(ACTOR_FIRST_BLOCK + 1);
-        scActorRaiseFromMetatile(ACTOR_FIRST_BLOCK + 2);
-        scActorRaiseFromMetatile(ACTOR_FIRST_BLOCK + 3);
-        scActorRaiseFromMetatile(ACTOR_FIRST_BLOCK + 4);
-        scActorRaiseFromMetatile(ACTOR_FIRST_BLOCK + 5);
-        scActorRaiseFromMetatile(ACTOR_LAST_BLOCKS);
-        scActorRaiseFromMetatile(ACTOR_LAST_BLOCKS + 1);
-        scActorRaiseFromMetatile(ACTOR_LAST_BLOCKS + 2);
+        scActorRaiseFromMetatile(ACTOR_FIRST_BACK_ROOM_BLOCK);
+        scActorRaiseFromMetatile(ACTOR_FIRST_BACK_ROOM_BLOCK + 1);
+        scActorRaiseFromMetatile(ACTOR_FIRST_BACK_ROOM_BLOCK + 2);
+        scActorRaiseFromMetatile(ACTOR_FIRST_BACK_ROOM_BLOCK + 3);
+        scActorRaiseFromMetatile(ACTOR_FIRST_BACK_ROOM_BLOCK + 4);
+        scActorRaiseFromMetatile(ACTOR_FIRST_BACK_ROOM_BLOCK + 5);
+        scActorRaiseFromMetatile(ACTOR_FIRST_BEAM_ROW_BLOCK);
+        scActorRaiseFromMetatile(ACTOR_FIRST_BEAM_ROW_BLOCK + 1);
+        scActorRaiseFromMetatile(ACTOR_FIRST_BEAM_ROW_BLOCK + 2);
         scActorRaiseFromMetatile(ACTOR_BEAM_TOP_BLOCK);
         fdActorGet(ACTOR_BEAM_TOP_BLOCK)->gravity = toFIXED(3);
     }
@@ -402,7 +403,7 @@ extern Sint32 PaletteCyclePausesInScripts;
 
 extern Sint32      PaletteCycleTick;
 
-// Sets the palette cycle's tick counter.
+// Sets the palette cycle's tick (PaletteCycleTick).
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     PaletteCycleTick = value;
@@ -415,8 +416,8 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 #include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// These rooms read the metatile behavior back as a whole Sint32; the field defines it returning a
+// Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
 #include "shared/whirlwind_update.c"
@@ -630,64 +631,5 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 void syGameFlagSetByte(Sint32 flag, Sint32 value);
 
-// Watches the leader's steps over the cracked tiles: the first step on one cracks it, a second step
-// after leaving it drops the party through, saving the metatile in the flag bytes for the floor
-// below. Returns 1 on a fall.
-Bool scCrackedTileStep(void)
-{
-    ACTOR                 *actor  = fdActorGet(MainRoutineStateWork.leaderActorId);
-    Sint32                 x      = FIELD_METATILE(actor->x.fixed);
-    Sint32                 z      = FIELD_METATILE(actor->z.fixed);
-    METATILE_TARGET       *puzzle = &CrackedTiles;
-    METATILE_TARGET_ENTRY *tile   = puzzle->entries;
-    Sint32                 i;
-
-    for (i = 0; i < puzzle->count; i++, tile++)
-    {
-        if (tile->x == x && tile->z == z)
-        {
-            if (!fdScriptGetFlag(tile->flags))
-            {
-                scCrackedTileCrack(puzzle, tile);
-                fdScriptSetFlag(tile->flags);
-                puzzle->current = i;
-                break;
-            }
-            if (i == puzzle->current)
-                break;
-            puzzle->current = i;
-            scCrackedTileFall(puzzle, tile);
-            syGameFlagSetByte(puzzle->flagByte, x);
-            syGameFlagSetByte(puzzle->flagByte + 8, z);
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
-// On landing below a cracked tile, puts the leader on the metatile the flag bytes saved, offset by
-// (dx, dz), and starts the screen transition.
-void scCrackedTilePlaceLanding(Sint32 dx, Sint32 dz, Sint32 transition)
-{
-    ACTOR           *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
-    FIELD_STATE     *event = RamHeapSlots->fieldState;
-    METATILE_TARGET *state = &CrackedTiles;
-    Sint32           x     = ((Sint32)scFieldGameFlagGetByte(state->flagByte));
-    Sint32           z     = ((Sint32)scFieldGameFlagGetByte(state->flagByte + 8));
-
-    if (x != 0 || z != 0)
-    {
-        ACTOR *camera;
-
-        syGameFlagSetByte(state->flagByte, 0);
-        syGameFlagSetByte(state->flagByte + 8, 0);
-        actor->x.fixed  = FIELD_METATILE_CENTER(x + dx);
-        actor->z.fixed  = FIELD_METATILE_CENTER(z + dz);
-        camera          = event->camera;
-        camera->x.fixed = actor->x.fixed;
-        camera->z.fixed = actor->z.fixed;
-        fdMapGridCenterOnFollowedPoint();
-        scCrackedTileDropIn();
-        FieldStateWork->transition = transition;
-    }
-}
+#include "shared/cracked_tile_step.c"
+#include "shared/cracked_tile_place_landing.c"

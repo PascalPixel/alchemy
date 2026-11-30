@@ -12,7 +12,7 @@
 // the empty socket, rises to join them as a bridge to the room's east side
 // (scJupiterLighthouseRaiseSocketBlock).
 
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
+// This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "field/field_engine.h"
@@ -94,7 +94,7 @@ Sint32                                          JupiterLighthouseGlowPosition[3]
 
 Sint32 WhirlwindRiding                          BSS_DATA;
 Uint16                                          PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
 Uint16                                          PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                                          PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile                          BSS_DATA;
@@ -105,8 +105,8 @@ Sint16 LightSpritesLarge                        BSS_DATA;
 Sint16 LightSpritePriority                      BSS_DATA;
 METATILE_TARGET CrackedTiles                    BSS_DATA;
 
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// These rooms read the metatile behavior back as a whole Sint32; the field defines it returning a
+// Uint8.
 Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 Sint32 scPosFlatDistance(FIXED *a, FIXED *b);
 
@@ -123,22 +123,25 @@ enum
     CUE_CYCLONE_DOWN_EAST
 };
 
-void          scJupiterLighthouseCycloneUpOnWestPad(void);
-void          scJupiterLighthouseCycloneUpOnEastPad(void);
+void                  scJupiterLighthouseCycloneUpOnWestPad(void);
+void                  scJupiterLighthouseCycloneUpOnEastPad(void);
 
-void          scJupiterLighthouseCycloneDownOnEastPad(void);
+void                  scJupiterLighthouseCycloneDownOnEastPad(void);
 
-void          scJupiterLighthouseRideTheBeam(void);
+void                  scJupiterLighthouseRideTheBeam(void);
 
-void          scJupiterLighthouseStartHover(void);
+void                  scJupiterLighthouseStartHover(void);
 
-void          scJupiterLighthouseEndHover(void);
+void                  scJupiterLighthouseEndHover(void);
 
-extern Uint32 FieldEffectShortScript[];
-extern Uint32 FieldEffectMediumScript[];
-extern Uint32 FieldEffectLongScript[];
+extern Uint32         FieldEffectShortScript[];
+extern Uint32         FieldEffectMediumScript[];
+extern Uint32         FieldEffectLongScript[];
 
-void fdEffectSpriteInitWithFadeOverlayBlended(const void *script, Sint32 a, Sint32 b, Sint32 c);
+void                  fdEffectSpriteInitWithFadeOverlayBlended(EFFECT_SPR *sprite,
+                                                               Sint32      pivotX,
+                                                               Sint32      pivotY,
+                                                               Uint32      attributes);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -217,11 +220,7 @@ void scJupiterLighthouseCycloneDropsLeader(Sint32 kind)
         target[1] = toFIXED(144);
         target[2] = toFIXED(576);
     }
-    {
-        Sint32 priority = EVENT_PASS_TICK;
-
-        sySetTickEvent(scJupiterLighthouseDrawGlow, priority);
-    }
+    sySetTickEvent(scJupiterLighthouseDrawGlow, EVENT_PASS_TICK);
     scScriptCameraFollowActor(owner, 1);
     for (frame = 0; frame < 36; frame++)
     {
@@ -287,11 +286,7 @@ void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
         target[1] = toFIXED(144);
         target[2] = toFIXED(576);
     }
-    {
-        Sint32 priority = EVENT_PASS_TICK;
-
-        sySetTickEvent(scJupiterLighthouseDrawGlow, priority);
-    }
+    sySetTickEvent(scJupiterLighthouseDrawGlow, EVENT_PASS_TICK);
     scScriptCameraFollowActor(owner, 1);
     leader->scaleX = toFIXED(1);
     leader->scaleY = toFIXED(1);
@@ -386,7 +381,7 @@ void scJupiterLighthouseCycloneDownOnEastPad(void)
 }
 
 // Felix floats into the beam of light in the middle of the room while Hovering, over metatiles (12,
-// 40) to (14, 42): he is drawn to its centre and rises up it, spinning, to the room of the locked
+// 40) to (14, 42): he is drawn to its center and rises up it, spinning, to the room of the locked
 // doors. Walking onto the beam's floor without Hover (less than 32 pixels up) does nothing.
 void scJupiterLighthouseRideTheBeam(void)
 {
@@ -548,7 +543,7 @@ void scJupiterLighthouseCircleTheBeam(ACTOR *actor)
                        syMulFX(syCos(angle), actor->speedLimit) + toFIXED(214),
                        (height * toFIXED(3)) + toFIXED(8),
                        toFIXED(680));
-    // Read signed, as the phase is above; the field is declared unsigned.
+    // Back at the floor, the spark's animation starts over; past 340 pixels up it goes back down.
     if (actor->userValue == 0)
         fdActorSelectAnimation(actor, 7);
     if (actor->y.fixed > toFIXED(340))

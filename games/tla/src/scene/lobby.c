@@ -48,7 +48,7 @@ const SCENE_REGION *scGetExitRegions(void)
 
 void               syGameFlagSetByte(Sint32 flag, Sint32 value);
 
-// Stores a byte in the eight game flags from `flags`.
+// Stores value in the eight game flags from flag, the lowest bit in flag itself.
 static inline void scFieldGameFlagSetByte(Sint32 flag, Sint32 value)
 {
     syGameFlagSetByte(flag, value);
@@ -103,6 +103,7 @@ typedef enum LINK_LOBBY_ACTOR_ID
     ACTOR_STRATEGY_VISITOR,
     // "Should I enter or not? I'm so stressed..."
     ACTOR_WARY_VISITOR,
+    // "Monster Battle rules say you all must fight as a team against a monster."
     ACTOR_MONSTER_RULES_VISITOR,
     // Reports the most Monster Battles won in a row.
     ACTOR_MONSTER_WINS_TELLER,
@@ -138,12 +139,12 @@ typedef enum LOBBY_SLOT
     LOBBY_SLOT_ALONE     = 5  // replaces signature when no partner answers, or in a monster series
 } LOBBY_SLOT;
 
-// The hall's metatiles, as map.txt has them.
+// The hall's metatile behaviors, as the map's grid_behavior.tsv has them.
 typedef enum LOBBY_METATILE_BEHAVIOR
 {
-    // The hall's south doorway, metatile (13, 18): the way out.
+    // The hall's south doorway, metatile (13, 19): the way out.
     METATILE_BEHAVIOR_WAY_OUT    = 1,
-    // The diamond mark before the arched door to the arena, metatile (13, 11).
+    // The diamond mark before the arched door to the arena, metatile (13, 12).
     METATILE_BEHAVIOR_ARENA_MARK = 10
 } LOBBY_METATILE_BEHAVIOR;
 
@@ -187,16 +188,18 @@ typedef enum LOBBY_RAISED_CUE
 #define FLAG_LINK_LOBBY_ATTENDANT_EXPLAINED  FLAG_AREA_TEMP_00
 // This console is the link's child (multiplayer id 1), which receives the parties first.
 #define FLAG_LINK_LOBBY_LINK_CHILD           FLAG_AREA_TEMP_02
-// The link is up. Both consoles were heard (LOBBY_LINK_READY_MASK).
+// The link is up. Both consoles were heard (LINK_STATUS_HEARD_BOTH).
 #define FLAG_LINK_LOBBY_LINK_UP              FLAG_AREA_TEMP_03
 // A linked battle has ended since the leader last walked south of z 224, so the party and the
 // visitors speak of it.
 #define FLAG_LINK_LOBBY_LINK_BATTLE_ENDED    FLAG_AREA_TEMP_04
 // The last linked battle was won.
 #define FLAG_LINK_LOBBY_LINK_BATTLE_WON      FLAG_AREA_TEMP_05
-
-// LinkStatusWork bits 0 and 1: both consoles were heard this tick.
-#define LOBBY_LINK_READY_MASK                3
+// The byte of eight flags counting a monster series' victories, 0 to 2, towards a stronger monster.
+#define FLAG_LINK_LOBBY_MONSTER_VICTORIES    FLAG_AREA_TEMP_E8
+// Set by the battle when a linked battle broke off, so the lobby reports the link lost instead of a
+// win; the same bit as the lowest of FLAG_LINK_LOBBY_MONSTER_VICTORIES.
+#define FLAG_LINK_LOBBY_LINK_BROKE           FLAG_AREA_TEMP_E8
 
 // The highest level bonus a monster series reaches (FLAG_MONSTER_BATTLE_WINS, raised by every third
 // win in a row), which battle_formation.c adds to the next monster's level over the party's
@@ -230,7 +233,7 @@ Bool scLinkLobbyPeerSlotMatches(Sint32 slot)
 {
     Sint32 id = -1;
 
-    if ((LinkStatusWork & LOBBY_LINK_READY_MASK) == LOBBY_LINK_READY_MASK)
+    if ((LinkStatusWork & LINK_STATUS_HEARD_BOTH) == LINK_STATUS_HEARD_BOTH)
     {
         // 0 for the parent, 1 for the child.
         id = SIO_ID_OF(REG_SIOCNT);
@@ -271,12 +274,13 @@ void scLinkLobbyWriteSlotValue(Sint32 slot)
 }
 
 Sint32 LinkLobbyWaitTicks BSS_DATA; // ticks without the partner
-Sint32 LinkLobbyCallTicks BSS_DATA;
+Sint32 LinkLobbyPromptTicks
+       BSS_DATA;                    // ticks since the attendant last asked to step into the circle
 
-// The lobby's event each tick: counts ticks without the opponent, clears the peer signatures after
-// 25, and raises the script cue when both sides are ready or the link is lost. Returns whether the
-// peer answered.
-Sint32                    scLinkLobbyPollPeerReady(void)
+// The lobby's event each tick: counts ticks without the partner, forgets what the partner published
+// after LOBBY_PEER_WAIT_TICKS of them, and raises the attendant's cue when both players have
+// applied or the link is lost. Returns whether the partner has asked for a battle.
+Sint32 scLinkLobbyPollPeerReady(void)
 {
     FIELD_STATE *state;
     Bool         result;
@@ -358,9 +362,9 @@ Sint32 scLinkLobbyPromptToParticipate(void)
     {
         return set;
     }
-    if (++LinkLobbyCallTicks == LOBBY_PROMPT_REPEAT_TICKS)
+    if (++LinkLobbyPromptTicks == LOBBY_PROMPT_REPEAT_TICKS)
     {
-        LinkLobbyCallTicks = 0;
+        LinkLobbyPromptTicks = 0;
         fdScriptClearFlag(FLAG_LINK_LOBBY_ATTENDANT_ASKED);
     }
     set = fdScriptGetFlag(FLAG_LINK_LOBBY_ATTENDANT_ASKED);
@@ -444,7 +448,7 @@ recordWait:
         goto done;
     }
     sySynch(1);
-    if (--timeout < 0 || (LinkStatusWork & LOBBY_LINK_READY_MASK) != LOBBY_LINK_READY_MASK)
+    if (--timeout < 0 || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
     {
         if (++tries > LOBBY_TRANSFER_RETRY_LIMIT)
         {
@@ -498,7 +502,7 @@ tableWait:
     }
 }
     sySynch(1);
-    if (--timeout < 0 || (LinkStatusWork & LOBBY_LINK_READY_MASK) != LOBBY_LINK_READY_MASK)
+    if (--timeout < 0 || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
     {
         if (++tries > LOBBY_TRANSFER_RETRY_LIMIT)
         {
@@ -529,14 +533,15 @@ done:
     return result;
 }
 
-// Writes up to three active party owners to out, ending the list with PARTY_SLOT_EMPTY.
+// Writes the first three party members to out, ending the list with PARTY_SLOT_EMPTY, and returns
+// how many there are.
 Sint32 scLinkLobbyCopyPartyOwnerIds(Uint16 *out)
 {
     Sint32 count = gmPartyCountMembers();
     Sint32 i;
 
-    if (count > 3)
-        count = 3;
+    if (count > LOBBY_UNIT_RECORD_COUNT)
+        count = LOBBY_UNIT_RECORD_COUNT;
     for (i = 0; i < count; i++)
     {
         Uint8 owner = MainRoutineStateWork.party[i];
@@ -594,7 +599,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
             {
                 sySynch(1);
                 if (--timeout < 0
-                    || (LinkStatusWork & LOBBY_LINK_READY_MASK) != LOBBY_LINK_READY_MASK)
+                    || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
                 {
                     if (++tries > LOBBY_TRANSFER_RETRY_LIMIT)
                     {
@@ -615,7 +620,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
             {
                 sySynch(1);
                 if (--timeout < 0
-                    || (LinkStatusWork & LOBBY_LINK_READY_MASK) != LOBBY_LINK_READY_MASK)
+                    || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
                 {
                     if (++tries > LOBBY_TRANSFER_RETRY_LIMIT)
                     {
@@ -665,7 +670,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
             {
                 sySynch(1);
                 if (--timeout < 0
-                    || (LinkStatusWork & LOBBY_LINK_READY_MASK) != LOBBY_LINK_READY_MASK)
+                    || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
                 {
                     if (++tries > LOBBY_TRANSFER_RETRY_LIMIT)
                     {
@@ -701,8 +706,8 @@ static __inline__ void scLobbyResetTransferState(void)
     IRQ_UNLOCK(saved);
 }
 
-// Exchanges the two parties. The parent sends first, and the child (area flag
-// FLAG_BATTLE_ARENA_LINK_CHILD) receives first.
+// Exchanges the two parties. The parent sends first, and the child (FLAG_LINK_LOBBY_LINK_CHILD)
+// receives first.
 //
 // On success stores the partner's party member count in FLAG_LINK_PARTY_COUNT and returns it. On
 // failure resets the transfer state and returns a negative result.
@@ -751,7 +756,7 @@ check:
     return result;
 }
 
-// Felix steps onto the diamond mark before the arched door to the arena, metatile (13, 11), once he
+// Felix steps onto the diamond mark before the arched door to the arena, metatile (13, 12), once he
 // has applied: "Awaiting your opponent..." shows until the other player steps on theirs, the
 // attendant says "Good luck!", Felix walks to the door, the two parties are traded over the link
 // and the battle starts. After choosing a Monster Battle, the mark starts it at once.
@@ -929,11 +934,11 @@ Sint32 scLinkLobbyChooseBattleMode(void)
             // "You do not have an opponent. Would you like to battle a monster?"
             fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
             answer = fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0);
-            // Yes starts a monster series: FLAG_AREA_TEMP_E8's byte, which counts the victories
-            // towards a stronger monster, and LINK_TALLY_MONSTER_STREAK start at 0.
+            // Yes starts a monster series: the victories towards a stronger monster and
+            // LINK_TALLY_MONSTER_STREAK start at 0.
             if (answer == 0)
             {
-                scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
+                scFieldGameFlagSetByte(FLAG_LINK_LOBBY_MONSTER_VICTORIES, 0);
                 fdScriptSetFlag(FLAG_MONSTER_BATTLE);
                 fdScriptClearFlag(FLAG_LINK_BATTLE_ARRANGED);
                 fdScriptClearFlag(FLAG_LINK_BATTLE);
@@ -974,7 +979,7 @@ Sint32 scLinkLobbyChooseBattleMode(void)
             line = msg + 3;
         message:
             fdScriptSetMessageId(line);
-        open_message:
+        openMessage:
             fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
         }
         else if (!fdScriptGetFlag(FLAG_LINK_LOBBY_PARTNER_ASKED)
@@ -1010,7 +1015,7 @@ Sint32 scLinkLobbyChooseBattleMode(void)
                         fdScriptSetMessageId(msg + 4);
                     scLinkLobbyWriteSlotValue(LOBBY_SLOT_ASKED);
                     fdScriptSetFlag(FLAG_LINK_LOBBY_PLAYER_APPLIED);
-                    goto open_message;
+                    goto openMessage;
                 }
                 else
                 {
@@ -1084,19 +1089,19 @@ Sint32 scLinkLobbyReportWinTallies(Sint32 actor)
 // by number with Left and Right. The man at the right counter answers, "The settings are made. The
 // rest is up to you.", or for a set that does not exist, "There's no such parameter. Ask Mr.
 // Sugimoto."
-Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actorId)
+Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actor)
 {
     WINDOW *window;
     Sint32  choice;
     Sint32  shown;
-    Sint32  ok;
+    Sint32  missing;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdActorFaceActor(actorId, MainRoutineStateWork.leaderActorId, 0);
+    fdActorFaceActor(actor, MainRoutineStateWork.leaderActorId, 0);
     fdScriptSetMessageId((Sint32)MsgLobbyChooseYourParametersHere);
     // "Choose your parameters here."
-    fdScriptShowMessage(actorId, 0);
+    fdScriptShowMessage(actor, 0);
     window = mnWindowCreate(0, 0, 6, 4, 2);
     choice = 0;
     shown  = -1;
@@ -1134,7 +1139,7 @@ Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actorId)
     mnWindowClose(window, 1);
     if (choice >= 0)
     {
-        ok = btDebugParamSetLoad(choice);
+        missing = btDebugParamSetLoad(choice);
     }
     else
     {
@@ -1145,7 +1150,7 @@ Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actorId)
         fdScriptEnd();
         return;
     }
-    if (ok != 0)
+    if (missing != 0)
     {
         fdScriptSetMessageId((Sint32)MsgLobbyTheresNoSuchParameterAsk);
         // "There's no such parameter. Ask Mr. Sugimoto."
@@ -1170,8 +1175,8 @@ void scLinkLobbyOpenSanctum(Sint32 actor)
     fdScriptEnd();
 }
 
-// Whether owner is one of the first three active owners, or the first four while
-// FLAG_LINK_BATTLE_ARRANGED is clear; an 0xff entry ends the list.
+// Whether owner is one of the first three party members, or the first four while
+// FLAG_LINK_BATTLE_ARRANGED is clear; a PARTY_SLOT_EMPTY entry ends the list.
 Bool scLinkLobbyPartyContains(Sint32 owner)
 {
     Sint32 count = gmPartyCountMembers();
@@ -1340,7 +1345,7 @@ Sint32 scLinkLobbyTalkByProgress(Sint32 actor)
     fdScriptEnd();
 }
 
-// Felix walks out of the hall's south doorway, metatile (13, 18): the link ends and the game
+// Felix walks out of the hall's south doorway, metatile (13, 19): the link ends and the game
 // returns to the File Screen.
 //
 // The serial handlers come off and the sound's normal reverb is loaded again before the scene
@@ -1375,6 +1380,7 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
     {
         switch (actor)
         {
+            // "I'll be rooting for you! Do your best!"
             case ACTOR_ROOTING_VISITOR     : msg = (Sint32)MsgLobbyIllBeRooting; break;
             case ACTOR_MACHO_LOVING_VISITOR: msg = (Sint32)MsgLobbyILikeMyMenMacho; break;
             default:
@@ -1386,6 +1392,7 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
     {
         switch (actor)
         {
+            // "You look a little scrawny, but guys like you are often surprisingly strong..."
             case ACTOR_ROOTING_VISITOR     : msg = (Sint32)MsgLobbyYouLookLittleScrawny; break;
             case ACTOR_MACHO_LOVING_VISITOR: msg = (Sint32)MsgLobbyILikeMyMenMacho; break;
             default:
@@ -1395,9 +1402,10 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
         fdScriptSetFlag(FLAG_LINK_LOBBY_VISITOR_SPOKE);
     }
     fdScriptSetMessageId(msg);
-    // "Sometimes, your class changes when you unleash a Djinni. You need to..."
     fdScriptOpenMessage(actor, 0);
     fdScriptWait(1);
+    // The woman in red turns to Felix: "Fighting a guy with a build like that would really wear me
+    // out! Whew!"
     if (msg == (Sint32)MsgLobbyYouLookLittleScrawny)
     {
         fdActorStartRepeatedMotion(ACTOR_MACHO_LOVING_VISITOR, 1);
@@ -1422,6 +1430,9 @@ Sint32 scLinkLobbyExplainPartyOrder(Sint32 actor)
     fdActorFaceActor(actor, MainRoutineStateWork.leaderActorId, 0);
     if (!fdScriptGetFlag(FLAG_LINK_LOBBY_PARTY_ORDER_NEXT))
     {
+        // "Up to three allies can join you in a Link Mode battle. Your party has eight allies
+        // total...", "...So all of you can fight!", or "...There are four in your party, so the
+        // rightmost ally will have to pass."
         if (gmPartyCountMembers() == 8)
             msg = (Sint32)MsgLobbyUpToThreeAlliesCan;
         else if (gmPartyCountMembers() <= 3)
@@ -1432,37 +1443,38 @@ Sint32 scLinkLobbyExplainPartyOrder(Sint32 actor)
     }
     else
     {
+        // "You can change the order of your party in the status screen. But you knew that, right?"
         msg = (Sint32)MsgLobbyYouCanChangeOrder;
         fdScriptClearFlag(FLAG_LINK_LOBBY_PARTY_ORDER_NEXT);
     }
     fdScriptSetMessageId(msg);
-    // "You can change the order of your party in the status screen. But you..."
     fdScriptOpenMessage(actor, 0);
     fdScriptEnd();
 }
 
 // Felix talks to the old man with a cane right of the arched door: he tells the most Monster
 // Battles won in a row, or before any, "I can't wait to see how many Monster Battles you win."
-Sint32 scLinkLobbyReportMonsterRecord(Sint32 id)
+Sint32 scLinkLobbyReportMonsterRecord(Sint32 actor)
 {
-    MAIN_ROUTINE_STATE *gs;
+    MAIN_ROUTINE_STATE *state;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    gs = &MainRoutineStateWork;
-    fdActorFaceActor(id, gs->leaderActorId, 0);
-    if (gs->linkTallies[LINK_TALLY_MONSTER_BEST_STREAK] != 0)
+    state = &MainRoutineStateWork;
+    fdActorFaceActor(actor, state->leaderActorId, 0);
+    if (state->linkTallies[LINK_TALLY_MONSTER_BEST_STREAK] != 0)
     {
-        mnMessageArgumentPush(gs->linkTallies[LINK_TALLY_MONSTER_BEST_STREAK],
+        mnMessageArgumentPush(state->linkTallies[LINK_TALLY_MONSTER_BEST_STREAK],
                               MESSAGE_ARGUMENT_NUMBER);
+        // "You've won ... consecutive Monster Battles. Keep up the good work!"
         fdScriptSetMessageId((Sint32)MsgLobbyYouveWonConsecutiveMonsterBattle);
     }
     else
     {
+        // "I can't wait to see how many Monster Battles you win. I'll be counting your victories!"
         fdScriptSetMessageId((Sint32)MsgLobbyICantWaitToSee);
     }
-    // "I can't wait to see how many Monster Battles you win. I'll be..."
-    fdScriptOpenMessage(id, 0);
+    fdScriptOpenMessage(actor, 0);
     fdScriptEnd();
 }
 
@@ -1507,22 +1519,26 @@ void scLinkLobbyDrawThreeDigitValue(Sint32 value)
 Sint32 scInit(void)
 {
     Sint32 i;
-    Sint32 windows;
+    Sint32 levelBonus;
 
     fdScriptSetFlag(FLAG_IN_BATTLE_ARENA);
     MainRoutineStateWork.firstShortcut  = 0;
     MainRoutineStateWork.secondShortcut = 0;
-    LinkLobbyCallTicks                  = 0;
+    LinkLobbyPromptTicks                = 0;
     LinkLobbyWaitTicks                  = 0;
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     sySoundLoadReverbCode(SOUND_REVERB_NORMAL);
     scLinkLobbyDrawThreeDigitValue(MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK]);
+    // The arched door's cell, (13, 10), takes the attributes of (11, 11), which the party cannot
+    // walk on, so only the walk into battle (scLinkLobbyEnterBattle) passes the door.
     fdMapGridCopyMetatileAttributes(11, 11, 1, 1, 13, 10);
     scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
     sySynch(1);
     fdTilesetAnimationPause(BATTLE_ARENA_GATE_ANIMATION);
     {
-        // The payload's halfwords, as every signature's writer holds them.
+        // Halfwords 4 to 7 of the payload tell the partner which stage of a linked battle this
+        // console is at, as the battle's command menu also writes them ("VSST", "EDVS"); in the
+        // lobby, "TALK".
         Uint16 *name = (Uint16 *)SerialTransfer.payload;
 
         name[4]      = 'T';
@@ -1538,8 +1554,8 @@ Sint32 scInit(void)
     }
     if (MainRoutineStateWork.entrance == LOBBY_AFTER_MONSTER_WIN)
     {
-        Sint32 msg;
-        Sint32 v;
+        Sint32 offer;
+        Sint32 victories;
 
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -1549,32 +1565,33 @@ Sint32 scInit(void)
         MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_WINS]++;
         MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_STREAK]++;
         // The offer has two lines a level (FLAG_MONSTER_BATTLE_WINS, -1 when a series starts), the
-        // even line capped at MONSTER_OFFER_UNBELIEVABLE. FLAG_AREA_TEMP_E8's byte counts the
-        // victories 0 to 2; the third raises the level and takes the next, odd line, which promises
-        // a stronger monster.
-        windows = (Sint8)syGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
-        msg     = windows * 2 + 2;
-        if (msg > MONSTER_OFFER_UNBELIEVABLE)
-            msg = MONSTER_OFFER_UNBELIEVABLE;
-        v = scFieldGameFlagGetByte(FLAG_AREA_TEMP_E8);
-        if (v == 2)
+        // even line capped at MONSTER_OFFER_UNBELIEVABLE. FLAG_LINK_LOBBY_MONSTER_VICTORIES counts
+        // the victories 0 to 2; the third raises the level and takes the next, odd line, which
+        // promises a stronger monster.
+        levelBonus = (Sint8)syGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
+        offer      = levelBonus * 2 + 2;
+        if (offer > MONSTER_OFFER_UNBELIEVABLE)
+            offer = MONSTER_OFFER_UNBELIEVABLE;
+        victories = scFieldGameFlagGetByte(FLAG_LINK_LOBBY_MONSTER_VICTORIES);
+        if (victories == 2)
         {
-            scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
-            windows++;
-            msg++;
+            scFieldGameFlagSetByte(FLAG_LINK_LOBBY_MONSTER_VICTORIES, 0);
+            levelBonus++;
+            offer++;
         }
         else
         {
-            scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, v + 1);
+            scFieldGameFlagSetByte(FLAG_LINK_LOBBY_MONSTER_VICTORIES, victories + 1);
         }
         fdActorFaceActor(ACTOR_ATTENDANT, MainRoutineStateWork.leaderActorId, 0);
-        fdScriptSetMessageId((Sint32)MsgLobbyNotBadWouldYouLike + msg);
+        // "Not bad! Would you like to fight the next monster?", or a line after it.
+        fdScriptSetMessageId((Sint32)MsgLobbyNotBadWouldYouLike + offer);
         fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
         {
-            if (windows > LEVEL_BONUS_MAX)
-                windows = LEVEL_BONUS_MAX;
-            scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, windows);
+            if (levelBonus > LEVEL_BONUS_MAX)
+                levelBonus = LEVEL_BONUS_MAX;
+            scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, levelBonus);
         }
         else
         {
@@ -1637,7 +1654,7 @@ Sint32 scInit(void)
     }
     else if (MainRoutineStateWork.entrance == LOBBY_AFTER_LINK_WIN)
     {
-        Sint32 v;
+        Sint32 streak;
 
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -1645,12 +1662,11 @@ Sint32 scInit(void)
         fdScriptWaitTransitionTicks();
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_SIGNATURE);
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
-        // FLAG_AREA_TEMP_E8: the linked battle broke off rather than being won.
-        if (fdScriptGetFlag(FLAG_AREA_TEMP_E8))
+        if (fdScriptGetFlag(FLAG_LINK_LOBBY_LINK_BROKE))
         {
             FIELD_STATE *state = RamHeapSlots->fieldState;
 
-            fdScriptClearFlag(FLAG_AREA_TEMP_E8);
+            fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_BROKE);
             state->raisedCue = LOBBY_CUE_DISCONNECTED;
             fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_BATTLE_ENDED);
             sySynch(20);
@@ -1661,10 +1677,10 @@ Sint32 scInit(void)
         else
         {
             MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_WINS]++;
-            v = MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] + 1;
-            MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] = v;
-            if (MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] < (Uint16)v)
-                MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] = v;
+            streak = MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] + 1;
+            MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] = streak;
+            if (MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] < (Uint16)streak)
+                MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] = streak;
             scLinkLobbyDrawThreeDigitValue(
                 MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK]);
             scLinkLobbySaveBattleResults();
@@ -1764,6 +1780,8 @@ Sint32 LinkLobbySlotValues[] = {
 #endif
 };
 
+// The column of LINK_PEER.values each LOBBY_SLOT's word is published in: the signature's, or the
+// state's.
 Uint8 LinkLobbySlotColumns[] = {
     0, 1, 1, 1, 1, 0,
 };

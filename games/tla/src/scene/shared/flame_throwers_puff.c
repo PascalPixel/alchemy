@@ -1,9 +1,9 @@
 // The Mars Lighthouse flame throwers' puffs, which four of its rooms keep a copy of.
 
-// Each tick, every flame thrower in view sends its flame (forward, back, east or west) or a spark,
-// as its flags say, every ninth tick. They pause while a menu is open, or while a Psynergy is used
-// unless scFlameThrowersSetMode keeps them running; the first tick a flame meets a blocked stop
-// calls the state's callback.
+// Each tick: every ninth tick each flame thrower in view puffs its flame (forward, back, east or
+// west) or its spark, as its flags say. They pause while a menu is open, and while a Psynergy is
+// used unless scFlameThrowersSetMode keeps them running. The first tick a flame meets a blocked
+// slot's actor runs the room's onBlocked callback.
 void scFlameThrowersPuff(void)
 {
     FIXED            height;
@@ -29,22 +29,22 @@ void scFlameThrowersPuff(void)
     for (i = 0; i < 4; i++, entry++)
     {
         ACTOR *actor;
-        Sint32 flag, x, y, offScreen, value;
+        Sint32 paused, x, y, offScreen, next;
         FIXED  dx, dz;
-        Uint8 *mark;
+        Uint8 *pausedMark;
 
         if (entry->active == 0)
             continue;
         actor = entry->actor;
         if (actor == 0)
             continue;
-        flag = syGameFlagGet(FLAG_MENU_OPEN);
+        paused = syGameFlagGet(FLAG_MENU_OPEN);
         if (field->psynergy != 0)
-            flag |= 1;
-        mark  = &actor->paused;
-        *mark = flag;
+            paused |= 1;
+        pausedMark  = &actor->paused;
+        *pausedMark = paused;
         if (state->runsDuringPsynergy != 0)
-            *mark = syGameFlagGet(FLAG_MENU_OPEN);
+            *pausedMark = syGameFlagGet(FLAG_MENU_OPEN);
         dx        = actor->x.fixed - cameraX;
         y         = actor->y.fixed - height;
         dz        = actor->z.fixed - cameraZ - height;
@@ -84,12 +84,12 @@ void scFlameThrowersPuff(void)
                     scFlameThrowerSendForward(&entry->actor->x.fixed, entry->reach, offScreen);
                     break;
             }
-            value = 8; // the next in nine ticks
+            next = 8; // the next in nine ticks
         }
         else
         {
-            value = y - 1;
+            next = y - 1;
         }
-        entry->timer = value;
+        entry->timer = next;
     }
 }

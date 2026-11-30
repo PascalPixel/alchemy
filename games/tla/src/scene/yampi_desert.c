@@ -273,7 +273,6 @@ void scYampiDesertRippleFollowsScorpion(void);
 #define SAND_CLOUD_POINTS 15
 
 extern Uint16         YampiDesertSandCloudPoints[SAND_CLOUD_POINTS * 2];
-
 extern Uint32         YampiDesertSandCloudDrifts[];
 
 void                  scYampiDesertScorpionUsesScoop(void);
@@ -285,56 +284,37 @@ void                  scYampiDesertSetUpSpring(void);
 void                  scYampiDesertSetUpBlitz(void);
 void                  scYampiDesertSetUpPsynergyStone(void);
 void                  scYampiDesertSetUpKingScorpion(void);
-
 void                  scYampiDesertSetUpPuddles(void);
-
 void                  scYampiDesertSetUpSandSlides(void);
 void                  scYampiDesertSetUpSouthExit(void);
 void                  scYampiDesertSetUpScorpionPit(void);
 void                  scYampiDesertSetUpSpringCave(void);
 void                  scYampiDesertSetUpCavern(void);
-
 void                  scYampiDesertDropScoopGem(void);
-
 void                  scYampiDesertTalkToElder(void);
-
 void                  scYampiDesertReadSign(void);
-
 void                  scYampiDesertStepOffStakeTops(void);
-
 void                  scYampiDesertCastSand(void);
-
 void                  scYampiDesertEndSand(void);
-
 void                  scYampiDesertWatchScorpionStop(void);
-
 void                  scYampiDesertStirScorpion(void);
-
 void                  scYampiDesertStirScorpionAgain(void);
-
 void                  scYampiDesertCornerScorpion(void);
-
 void                  scYampiDesertTrapKingScorpion(void);
-
 void                  scYampiDesertRevealRockHint(void);
-
 void                  scYampiDesertHideRockHint(void);
-
 void                  scYampiDesertRevealPsynergyStone(void);
-
 void                  scYampiDesertShowBlocks(void);
-
 void                  scYampiDesertClimbRevealedLadder(void);
 void                  scYampiDesertClimbDownSpringCaveLadder(void);
 
 extern Uint32         YampiDesertTravelerLooksAround[];
-
 extern Uint32         YampiDesertOtherTravelerLooksAround[];
 
 extern SCENE_ENTRANCE SceneEntrances[];
 extern SCENE_ENTRANCE YampiDesertSpringCaveEntrances[];
-extern Sint16         YampiDesertScorpionPitExitRegions[];
-extern Sint16         YampiDesertSpringCaveExitRegions[];
+extern SCENE_REGION   YampiDesertScorpionPitExitRegions[];
+extern SCENE_REGION   YampiDesertSpringCaveExitRegions[];
 
 // Talking to Blitz, the Jupiter Djinni at the top of the cliff in its room, starts its battle.
 void                  scYampiDesertFightBlitz(void)
@@ -343,7 +323,7 @@ void                  scYampiDesertFightBlitz(void)
 }
 
 // Where the party can enter: the cave under the spring has its own entrances.
-const Uint8 *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     if (MainRoutineStateWork.next == SCENE_YAMPI_DESERT_SPRING_CAVE)
         return YampiDesertSpringCaveEntrances;
@@ -351,7 +331,7 @@ const Uint8 *scGetEntrances(void)
 }
 
 // The regions of the rooms whose exits are boxes: the scorpion pit and the cave under the spring.
-const Uint8 *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
@@ -566,7 +546,7 @@ void scYampiDesertPoundBlitzStake(Sint32 mode, Sint32 count)
 // Pound on one of the wooden stakes in the Psynergy Stone's room hammers it down into the sand.
 // While the King Scorpion still roams under the sand, the camera then follows the ripple of sand
 // over it until it stops.
-DEFINE_POUND_STAKE_STOPPING_SCORPION(YampiDesertPoundPsynergyStoneStake,
+DEFINE_POUND_STAKE_STOPPING_SCORPION(scYampiDesertPoundPsynergyStoneStake,
                                      YampiDesertPsynergyStoneStakes)
 
 // Pound on the cavern's wooden stake, before the Blow Mace's chest, hammers it down into the sand.
@@ -578,7 +558,7 @@ void scYampiDesertPoundCavernStake(Sint32 mode, Sint32 count)
 // Pound on one of the wooden stakes in the King Scorpion's room hammers it down into the sand.
 // Until the King Scorpion is cornered, the camera then follows the ripple of sand over it until it
 // stops.
-DEFINE_POUND_STAKE_STOPPING_SCORPION(YampiDesertPoundKingScorpionStake,
+DEFINE_POUND_STAKE_STOPPING_SCORPION(scYampiDesertPoundKingScorpionStake,
                                      YampiDesertKingScorpionStakes)
 
 // Nothing visible happens when Felix steps from the high ground onto the metatiles beside the
@@ -919,7 +899,8 @@ void scYampiDesertCornerScorpion(void)
 }
 
 // Raises a cloud of dust twice at each point of YampiDesertSandCloudPoints, each moved by -2 to +1
-// pixels at random.
+// pixels at random, and draws the hole the King Scorpion's Scoop leaves in the ring of rocks at
+// metatile (13, 9), on the middle layer, whose cells the room's map keeps 64 columns east.
 void scYampiDesertRaiseSandCloud(void)
 {
     Uint32 pass;
@@ -1268,11 +1249,12 @@ extern Uint32 YampiDesertLastTravelersFollow[];
 // Stepping out onto the ledge above the travelers' spring (metatiles (15, 12) and (16, 12)), the
 // party is seen from below: "Hey! Look! Up there!" The travelers wonder how they got up there, the
 // mayor finds the way, and they all run off along it.
-void          scYampiDesertTravelersLookUp(Sint32 p0)
+void          scYampiDesertTravelersLookUp(Sint32 metatile)
 {
     MAIN_ROUTINE_STATE *state;
 
-    Call1((void (*)())fdScriptStart, p0);
+    // The step cue's metatile is passed on to fdScriptStart, which takes nothing.
+    Call1((void (*)())fdScriptStart, metatile);
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)MsgHeyLookUp);
     fdActorStop(ACTOR_TRAVELER_SEEKING_EVIDENCE);
@@ -1810,7 +1792,7 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
 // The buried King Scorpion's round in the Psynergy Stone's room, a loop of steps, two to each
 // point: an even step sends it toward the point, the odd one after waits for it there. Once Pound
 // has sunk stake 3, it stops at the stake's south side and raises RAISED_STIR_SCORPION.
-void scYampiDesertScorpionRoamsPsynergyStone(ACTOR *actor)
+void scYampiDesertScorpionRoamsPsynergyStoneRoom(ACTOR *actor)
 {
     Uint8 *state = &actor->sceneCount;
 
@@ -1869,7 +1851,7 @@ void scYampiDesertSetUpPsynergyStoneScorpion(void)
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         scorpion->sceneCount = 0;
-        scorpion->update     = scYampiDesertScorpionRoamsPsynergyStone;
+        scorpion->update     = scYampiDesertScorpionRoamsPsynergyStoneRoom;
     }
     scYampiDesertClearRaisedCue();
     sySetEvent(scYampiDesertRippleFollowsScorpion, EVENT_PASS_TICK);
@@ -1878,7 +1860,7 @@ void scYampiDesertSetUpPsynergyStoneScorpion(void)
 // The buried King Scorpion's round in the King Scorpion's room, about stake 0: once Pound has sunk
 // the stake, it stops at its east side and raises RAISED_STIR_SCORPION_AGAIN, or, past that point,
 // keeps from step 32 to a small loop south of it.
-void scYampiDesertScorpionRoamsKingScorpion(ACTOR *actor)
+void scYampiDesertScorpionRoamsKingScorpionRoom(ACTOR *actor)
 {
     Uint8 *state = &actor->sceneCount;
 
@@ -1938,7 +1920,7 @@ void scYampiDesertScorpionRoamsKingScorpion(ACTOR *actor)
 
 // scYampiDesertSetUpPsynergyStoneScorpion's counterpart in the King Scorpion's room, which also
 // places the scorpion at the start of its round.
-void scYampiDesertSetUpKingScorpionScorpion(void)
+void scYampiDesertSetUpKingScorpionRoomScorpion(void)
 {
     ACTOR  *scorpion = fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION);
     ACTOR  *actor;
@@ -1965,7 +1947,7 @@ void scYampiDesertSetUpKingScorpionScorpion(void)
         scYampiDesertSetPosAndFacing(
             ACTOR_KING_SCORPION_ROOM_KING_SCORPION, toFIXED(232), toFIXED(664), 0);
         scorpion->sceneCount = 0;
-        scorpion->update     = scYampiDesertScorpionRoamsKingScorpion;
+        scorpion->update     = scYampiDesertScorpionRoamsKingScorpionRoom;
     }
     scYampiDesertClearRaisedCue();
     sySetEvent(scYampiDesertRippleFollowsScorpion, EVENT_PASS_TICK);
@@ -2438,7 +2420,7 @@ void scYampiDesertSetUpKingScorpion(void)
     {
         if (syGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_STIRRED)
             && !syGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_STIRRED_AGAIN))
-            scYampiDesertSetUpKingScorpionScorpion();
+            scYampiDesertSetUpKingScorpionRoomScorpion();
     }
     else
     {
@@ -2452,6 +2434,9 @@ void scYampiDesertSetUpKingScorpion(void)
         fdActorSetPos(STAKE(10), 312, 360);
         fdActorSetPos(STAKE(11), 280, 376);
         fdActorSetPos(STAKE(12), 328, 392);
+        // The ring of rocks at metatile (13, 9) keeps the hole the King Scorpion's Scoop left, on
+        // the middle layer, whose cells the room's map keeps 64 columns east; once the geyser is
+        // dug, it shows sand.
         if (syGameFlagGet(FLAG_KING_SCORPION_BEATEN))
         {
             if (syGameFlagGet(FLAG_YAMPI_DESERT_ROCK_PIT_DUG_UP))
@@ -2841,25 +2826,29 @@ LATE_DATA ACTOR *YampiDesertSandRipple = NULL;
 
 // Where the party arrives in the cave under the spring.
 LATE_DATA SCENE_ENTRANCE YampiDesertSpringCaveEntrances[] = {
-    {1, CONDITION_ALWAYS, 408, 0, 480, FACING_NORTH, 0, 288, 376, 528, 536, 0},
-    {2, CONDITION_ALWAYS, 408, 0, 456, FACING_SOUTH, 0, 288, 376, 528, 536, 0},
-    {3, CONDITION_ALWAYS, 120, 0, 424, FACING_SOUTH, 0, 0, 16, 448, 496, 0},
-    {4, CONDITION_ALWAYS, 376, 0, 88, FACING_SOUTH, 0, 0, 16, 448, 496, 0},
+    {YAMPI_DESERT_SPRING_CAVE_FROM_YAMPI_DESERT_SPRING_NORTH, CONDITION_ALWAYS,
+     408, 0, 480, FACING_NORTH, 0, 288, 376, 528, 536, 0},
+    {SPRING_CAVE_FROM_LOWER_CAVE, CONDITION_ALWAYS,
+     408, 0, 456, FACING_SOUTH, 0, 288, 376, 528, 536, 0},
+    {YAMPI_DESERT_SPRING_CAVE_FROM_YAMPI_DESERT_SPRING_SOUTH, CONDITION_ALWAYS,
+     120, 0, 424, FACING_SOUTH, 0, 0, 16, 448, 496, 0},
+    {SPRING_CAVE_FROM_CHAMBER, CONDITION_ALWAYS, 376, 0, 88, FACING_SOUTH, 0, 0, 16, 448, 496, 0},
     {SCENE_TABLE_END},
 };
 
-// The region that leaves the scorpion's pit, a row: the box's least x, y and z and its greatest, in
-// pixels, its condition (-1 always) and its exit; -1 ends the list.
-LATE_DATA Sint16 YampiDesertScorpionPitExitRegions[] ALIGNED(4) = {
-    216, 44, 184, 248, 76, 216, -1, 1,
-    -1, 0, 0, 0, 0, 0, 0, 0,
+// The way out of the scorpion's pit: the geyser's top, which carries the party up.
+LATE_DATA SCENE_REGION YampiDesertScorpionPitExitRegions[] ALIGNED(4) = {
+    {216, 44, 184, 248, 76, 216, CONDITION_ALWAYS,
+     YAMPI_DESERT_SCORPION_PIT_TO_YAMPI_DESERT_KING_SCORPION},
+    {SCENE_TABLE_END},
 };
 
-// The two regions that leave the cave under the spring, in rows as the pit's.
-LATE_DATA Sint16 YampiDesertSpringCaveExitRegions[] = {
-    112, 24, 416, 128, 40, 432, -1, 3,
-    368, 24, 80, 384, 40, 96, -1, 4,
-    -1, 0, 0, 0, 0, 0, 0, 0,
+// The two ways up out of the cave under the spring: to the spring and to the small chamber.
+LATE_DATA SCENE_REGION YampiDesertSpringCaveExitRegions[] = {
+    {112, 24, 416, 128, 40, 432, CONDITION_ALWAYS,
+     YAMPI_DESERT_SPRING_CAVE_TO_YAMPI_DESERT_SPRING_SOUTH},
+    {368, 24, 80, 384, 40, 96, CONDITION_ALWAYS, SPRING_CAVE_TO_CHAMBER},
+    {SCENE_TABLE_END},
 };
 
 LATE_DATA Uint32 SceneExits[] = {
@@ -3389,16 +3378,16 @@ LATE_DATA CUE YampiDesertPsynergyStoneCues[] = {
      YAMPI_DESERT_PSYNERGY_STONE_TO_YAMPI_DESERT_KING_SCORPION},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      STAKE(0), FLAG_YAMPI_DESERT_STAKE_POUNDED(0),
-     SCRIPT_REF(YampiDesertPoundPsynergyStoneStake)},
+     SCRIPT_REF(scYampiDesertPoundPsynergyStoneStake)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      STAKE(1), FLAG_YAMPI_DESERT_STAKE_POUNDED(1),
-     SCRIPT_REF(YampiDesertPoundPsynergyStoneStake)},
+     SCRIPT_REF(scYampiDesertPoundPsynergyStoneStake)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      STAKE(2), FLAG_YAMPI_DESERT_STAKE_POUNDED(2),
-     SCRIPT_REF(YampiDesertPoundPsynergyStoneStake)},
+     SCRIPT_REF(scYampiDesertPoundPsynergyStoneStake)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      STAKE(3), FLAG_YAMPI_DESERT_STAKE_POUNDED(3),
-     SCRIPT_REF(YampiDesertPoundPsynergyStoneStake)},
+     SCRIPT_REF(scYampiDesertPoundPsynergyStoneStake)},
     {CUE_STEP,
      METATILE_ONTO_STAKE_TOPS, FLAG_YAMPI_DESERT_ON_STAKE_TOPS,
      SCRIPT_REF(scYampiDesertStepOntoStakeTops)},
@@ -3427,13 +3416,13 @@ LATE_DATA CUE YampiDesertKingScorpionCues[] = {
     {CUE_EXIT, EXIT_TO_SOUTH_PART, CONDITION_ALWAYS, EXIT_TO_SOUTH_PART},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      STAKE(0), FLAG_YAMPI_DESERT_STAKE_POUNDED(0),
-     SCRIPT_REF(YampiDesertPoundKingScorpionStake)},
+     SCRIPT_REF(scYampiDesertPoundKingScorpionStake)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      STAKE(1), FLAG_YAMPI_DESERT_STAKE_POUNDED(1),
-     SCRIPT_REF(YampiDesertPoundKingScorpionStake)},
+     SCRIPT_REF(scYampiDesertPoundKingScorpionStake)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_POUND, PSYNERGY_PHASE_ACTS),
      STAKE(2), FLAG_YAMPI_DESERT_STAKE_POUNDED(2),
-     SCRIPT_REF(YampiDesertPoundKingScorpionStake)},
+     SCRIPT_REF(scYampiDesertPoundKingScorpionStake)},
     {PSYNERGY_ANYWHERE(ABILITY_SAND, PSYNERGY_PHASE_AFTER_CAST),
      0, CONDITION_ALWAYS,
      SCRIPT_REF(scYampiDesertCastSand)},
@@ -3564,11 +3553,12 @@ LATE_DATA CUE YampiDesertSpringCaveCues[] = {
      YAMPI_DESERT_SPRING_CAVE_TO_YAMPI_DESERT_SPRING_NORTH, CONDITION_ALWAYS,
      YAMPI_DESERT_SPRING_CAVE_TO_YAMPI_DESERT_SPRING_NORTH},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     2, CONDITION_ALWAYS,
+     SPRING_CAVE_TO_LOWER_CAVE, CONDITION_ALWAYS,
      SCRIPT_REF(scYampiDesertClimbDownSpringCaveLadder)},
     {CUE_TABLE_END},
 };
 
+// The cavern's cues.
 LATE_DATA CUE YampiDesertCavernCues[] = {
     {CUE_EXIT,
      YAMPI_DESERT_CAVERN_TO_YAMPI_DESERT_PUDDLES, CONDITION_ALWAYS,

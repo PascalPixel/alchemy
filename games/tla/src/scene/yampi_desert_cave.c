@@ -142,13 +142,9 @@ enum
 extern Uint16                     PushKinds[];
 
 void                              scYampiDesertCaveStopLeaderAtLog(ACTOR *actor);
-
 void                              scTeleportArriveWhirling(void);
-
 extern Uint16                     TeleportCircleShimmerSlots[];
-
 void                              scYampiDesertCaveFightCrystal(void);
-
 void                              scYampiDesertCaveWonderAtRipple(void);
 
 // Walking against one of the logs lying in the inner cave or in Crystal's room pushes it, and it
@@ -156,9 +152,7 @@ void                              scYampiDesertCaveWonderAtRipple(void);
 void                              scYampiDesertCaveTryPushLog(void);
 
 void                              scYampiDesertCaveTeleportFromNorthCircle(void);
-
 void                              scYampiDesertCaveTeleportFromSouthCircle(void);
-
 void                              scYampiDesertCaveCastSand(void);
 void                              scYampiDesertCaveEndSand(void);
 
@@ -232,8 +226,8 @@ typedef struct LOG_ROLL
 // Finds the log the leader faces and can push: its kind, its actor slot and the direction, or NULL.
 ACTOR               *scYampiDesertCaveFindPushedLog(Sint32 *direction, Sint32 *slot, Sint32 *kind);
 
-// What fdMapGridCheckCollision says of a step to a position: the system call layer's inline, as The
-// Broken Seal's system_call.h has it, which this game's does not yet.
+// What fdMapGridCheckCollision says of a step to a position, under the name The Broken Seal's
+// system_call.h gives it.
 static inline Sint32 scFieldActorCheckMovementCollision(ACTOR *actor, Sint32 *pos)
 {
     return fdMapGridCheckCollision(actor, pos);
@@ -515,7 +509,6 @@ void scYampiDesertCaveFightCrystal(void)
 {
     fdScriptSetFlag(FLAG_YAMPI_DESERT_CAVE_CRYSTAL_DUG_UP);
     fdScriptRequestDjinnBattle(ACTOR_CRYSTAL, DJINNI_CRYSTAL);
-    return;
 }
 
 // Talking to the ripple racing through the sand of Crystal's room only puts a question mark over
@@ -526,7 +519,6 @@ void scYampiDesertCaveWonderAtRipple(void)
     fdScriptEndLastingPsynergy(0);
     scFieldActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 32);
     fdScriptEnd();
-    return;
 }
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -584,11 +576,11 @@ DEFINE_TELEPORT_FROM_CIRCLE(scYampiDesertCaveTeleportFromNorthCircle, SOUTH_CIRC
 // near the Water of Life's chest.
 DEFINE_TELEPORT_FROM_CIRCLE(scYampiDesertCaveTeleportFromSouthCircle, NORTH_CIRCLE_ENTRANCE)
 
-// Burst breaks a pillar for good (flag) as it acts (phase 3).
+// Burst breaks a pillar for good (flag) with its last and largest blast.
 #define DEFINE_BURST_PILLAR(name, flag, actorId)                                                   \
-    void name(Sint32 phase)                                                                        \
+    void name(Sint32 stage)                                                                        \
     {                                                                                              \
-        if (!fdScriptGetFlag(flag) && phase == 3)                                                  \
+        if (!fdScriptGetFlag(flag) && stage == BURST_STAGE_GREAT_BLAST)                            \
         {                                                                                          \
             fdActorSetPos(actorId, 0, 0);                                                          \
             syGameFlagSet(flag);                                                                   \
@@ -597,13 +589,13 @@ DEFINE_TELEPORT_FROM_CIRCLE(scYampiDesertCaveTeleportFromSouthCircle, NORTH_CIRC
 
 // Burst on the entrance's pillar breaks it for good. The pillar is taken away and
 // `FLAG_YAMPI_DESERT_CAVE_ENTRANCE_PILLAR_BURST` is set.
-DEFINE_BURST_PILLAR(YampiDesertCaveBurstEntrancePillar,
+DEFINE_BURST_PILLAR(scYampiDesertCaveBurstEntrancePillar,
                     FLAG_YAMPI_DESERT_CAVE_ENTRANCE_PILLAR_BURST,
                     ACTOR_ENTRANCE_BURST_PILLAR)
 
 // Burst on the pillar in Crystal's room breaks it for good. The pillar is taken away and
 // `FLAG_YAMPI_DESERT_CAVE_CRYSTAL_ROOM_PILLAR_BURST` is set.
-DEFINE_BURST_PILLAR(YampiDesertCaveBurstCrystalRoomPillar,
+DEFINE_BURST_PILLAR(scYampiDesertCaveBurstCrystalRoomPillar,
                     FLAG_YAMPI_DESERT_CAVE_CRYSTAL_ROOM_PILLAR_BURST,
                     ACTOR_CRYSTAL_ROOM_BURST_PILLAR)
 
@@ -1010,8 +1002,9 @@ void        scYampiDesertCaveMeetGuardianOfFire(void);
 
 #include "shared/push_leader_steps.c"
 
-// The ripple's path, a column and a row in half metatiles (8 pixels) for each thirty-two steps: it
-// shows at four places in turn, and between them lies at the origin, out of sight.
+// The ripple's path, a column and a row in half metatiles (8 pixels) for each
+// RIPPLE_STEPS_PER_POINT steps: it shows at four places in turn, and between them lies at the
+// origin, out of sight.
 Sint16 YampiDesertCaveRipplePath[] = {
     101, 39, 0, 0, 97, 35, 0, 0,
     99, 37, 0, 0, 95, 33, 0, 0,
@@ -1266,7 +1259,7 @@ CUE YampiDesertCaveCues[] = {
      SCRIPT_REF(scYampiDesertCaveTryPushLog)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS),
      METATILE_BURST_PILLAR, FLAG_YAMPI_DESERT_CAVE_ENTRANCE_PILLAR_BURST,
-     SCRIPT_REF(YampiDesertCaveBurstEntrancePillar)},
+     SCRIPT_REF(scYampiDesertCaveBurstEntrancePillar)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_TELEPORT, PSYNERGY_PHASE_AFTER_CAST),
      NORTH_CIRCLE_METATILES, CONDITION_ALWAYS,
      SCRIPT_REF(scYampiDesertCaveTeleportFromNorthCircle)},
@@ -1365,7 +1358,7 @@ CUE YampiDesertCaveCrystalCues[] = {
      SCRIPT_REF(scYampiDesertCaveTryPushLog)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS),
      METATILE_RIPPLE_SAND, FLAG_YAMPI_DESERT_CAVE_CRYSTAL_ROOM_PILLAR_BURST,
-     SCRIPT_REF(YampiDesertCaveBurstCrystalRoomPillar)},
+     SCRIPT_REF(scYampiDesertCaveBurstCrystalRoomPillar)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST),
      ACTOR_EAST_PILLAR, FLAG_YAMPI_DESERT_CAVE_EAST_PILLAR_MOVED,
      SCRIPT_REF(scYampiDesertCaveStartMovingPillar)},

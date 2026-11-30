@@ -1300,11 +1300,8 @@ static void scLunpaFortressCheckEntranceGuard(void)
     if (scLunpaFortressCanGuardSeeLeader(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD) != 0
         && MainRoutineStateWork.cloaked == 0)
     {
-        Sint16 *raisedCue;
-
         syCloseEvent(scLunpaFortressCheckEntranceGuard);
-        raisedCue = &state->raisedCue;
-        IO_WRITE16(RAISED_ENTRANCE_GUARD_SPOTTED, raisedCue);
+        state->raisedCue = RAISED_ENTRANCE_GUARD_SPOTTED;
     }
 }
 

@@ -210,9 +210,9 @@
 #endif
 
 // When the menu makes its hand cursor, it takes VRAM_CACHE_ENTRY_COUNT (96), the value
-// syVramCacheFindFreeEntry returns when no VRAM cache block is free, as "none free" instead of
+// syVRAMCacheFindFreeEntry returns when no VRAM cache block is free, as "none free" instead of
 // block 0. In the ROM no hand is made when block 0 is the free one, and when none is free the
-// sprite is made on block 96, which syVramCacheLoad refuses.
+// sprite is made on block 96, which syVRAMCacheLoad refuses.
 #ifndef FIX_HAND_CURSOR_FREE_BLOCK_TEST
 #    define FIX_HAND_CURSOR_FREE_BLOCK_TEST 0
 #endif
@@ -374,8 +374,8 @@
 #    define FIX_SPEAKER_SPRITE_PAST_TABLE 0
 #endif
 
-// syTaskSort's bubble sort runs its last pass (down to pass > 0, not > 1), so the tasks in slots 0
-// and 1 also end in priority order, highest first.
+// sySortEvents's bubble sort runs its last pass (down to pass > 0, not > 1), so the events in slots
+// 0 and 1 also end in priority order, highest first.
 #ifndef FIX_TASK_SORT_LAST_PASS
 #    define FIX_TASK_SORT_LAST_PASS 0
 #endif

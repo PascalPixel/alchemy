@@ -159,8 +159,9 @@ void mnIconShow(struct WINDOW_SPR *object);
 Sint32 mnDjinnMenuRun(void);
 void   mnItemMenuDrawItemDetails(struct WINDOW *window, Sint32 inventoryEntry);
 
-// The item menu's sort orders (MenuListOrder*): one byte per group, an item type, with
-// LIST_ORDER_EQUIPPED for only the equipped items of that type, ending with LIST_ORDER_END.
+// The item menu's sort orders (MenuListOrderItemsFirst and the three after it): one byte per group,
+// an item type, with LIST_ORDER_EQUIPPED for only the equipped items of that type, ending with
+// LIST_ORDER_END.
 #define LIST_ORDER_TYPE_MASK 0x7f
 #define LIST_ORDER_EQUIPPED  0x80
 #define LIST_ORDER_END       255

@@ -71,7 +71,8 @@ Uint8  BattleEffectPuffArcPictureWidths[]  = FLAME_PUFF_PICTURE_WIDTHS;
 Uint8  BattleEffectPuffArcPictureHeights[] = FLAME_PUFF_PICTURE_HEIGHTS;
 Uint8  BattleEffectPuffArcPictureBiasY[]   = FLAME_PUFF_PICTURE_BIAS_Y;
 Uint16 BattleEffectPuffArcPictures[]       = FLAME_PUFF_PICTURES;
-// Six glint pictures, each GlintPictureWidths by GlintPictureHeights pixels.
+// Six glint pictures, each BattleEffectGlintPictureWidths by BattleEffectGlintPictureHeights
+// pixels.
 Uint16 BattleEffectGlintPictures[]         = {0, 589, 1302, 2015, 2414, 2750};
 Uint8  BattleEffectGlintPictureWidths[]    = {19, 23, 23, 19, 16, 17};
 Uint8  BattleEffectGlintPictureHeights[]   = {31, 31, 31, 21, 21, 24};
@@ -114,7 +115,7 @@ Sint8  StreakTremble[]                  = {-1, -1, 1, 1, 1, 1, -1, -1};
 // (battle_effect_target_strike.c).
 // clang-format off
 Uint8 TargetStrikeStyles[][7] = {
-    // TARGET_STRIKE_: KIND, HITS, FLAGS, COLOUR, PICTURE_FRAMES, COMPOSITE, TICKS
+    // TARGET_STRIKE_KIND, _HITS, _FLAGS, _COLOR, _PICTURE_TICKS, _COMPOSITE, _TICKS
     [TARGET_STRIKE_STYLE_BLUE_SPARK_BITES] =
         {STRIKE_KIND_BITE, 2, STRIKE_SPARKS, STRIKE_COLOR_BLUE, 6, COMPOSITE_ADDITIVE, 70},
     [TARGET_STRIKE_STYLE_LIME_SMOKE_BITE] =
@@ -992,7 +993,7 @@ Uint8 BoltGlintModes[]               = {COMPOSITE_LIGHTEN, COMPOSITE_LIGHTEN, CO
 Uint8 ProjectileVolleyCometHeights[] = {24, 36, 48};
 // Each projectile volley mode, by the PROJECTILE_VOLLEY_ columns (battle_effect_projectiles.c).
 Uint8 ProjectileVolleyModes[][5]     = {
-    // PROJECTILE_VOLLEY_: SHOTS, STEPS, STAGGER, DELAY, SPARKS
+    // PROJECTILE_VOLLEY_SHOTS, _STEPS, _STAGGER, _DELAY, _SPARKS
     [PROJECTILE_VOLLEY_SLASH]         = {6,  10, 3, 32, 4 },
     [PROJECTILE_VOLLEY_SHURIKEN]      = {4,  10, 5, 32, 8 },
     [PROJECTILE_VOLLEY_CRAZY_VOICE]   = {10, 32, 3, 32, 4 },
@@ -1088,7 +1089,7 @@ Uint16 SpireShardPictures[] = {
 // Each flurry mode (FLURRY_MODE), by the FLURRY_ columns (battle_effect_flurry.c).
 // clang-format off
 Uint8 FlurryStyles[][7] = {
-    // FLURRY_: ARC_SHEET, PALETTE, STRIKES, MOTES, INTERVAL, TICKS, FLASH
+    // FLURRY_ARC_SHEET, _PALETTE, _STRIKES, _MOTES, _INTERVAL, _TICKS, _FLASH
     [FLURRY_BEAR_CLAW] =
         {FLURRY_ARCS, FLURRY_PALETTE_MARS_DJINNI, 5, 16, 12, 80, 0},
     [FLURRY_BACTERIA_RUSH] =

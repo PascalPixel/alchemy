@@ -1791,7 +1791,8 @@ static void scWorldMapMeetFlint(void)
 
 // Iodem's actor on the World Map, set as he comes out to meet the party. Neither this nor
 // WorldMapBlendWork has a starting value, and the linker orders such variables by a hash of their
-// names: these two names keep them in the ROM's order, where WorldMapIodem would not.
+// names: these two names keep them in the ROM's order, where a WorldMap name for Iodem's actor
+// would not.
 Sint32      IodemActor;
 
 // Brings Bunza's wagon to a stop and lets Isaac step down, after Hammet's return home (kalay.c's

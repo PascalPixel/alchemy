@@ -102,8 +102,8 @@ typedef enum SPR_ID
     SPRITE_BUNZA,
     SPRITE_WOMAN_WITH_PURPLE_HAIR,
     SPRITE_FARAN,
-    // Tret's face again: SPRITE_TRET's pictures and animations drawn 12 pixels higher
-    // (sprites.tsv's TRET_RAISED), as Kolima Forest shows him.
+    // Tret's face again: SPRITE_TRET's pictures, placement and animations, but counting only the
+    // first four of those animations (its row in sprites.tsv).
     SPRITE_TRET_RAISED,
     // A Venus Djinni; DjinnElementSprites gives each element's Djinni sprite.
     SPRITE_VENUS_DJINNI = 90,
@@ -409,7 +409,7 @@ typedef enum SPR_ID
     SPRITE_BATTLE_MIA,
     SPRITE_BATTLE_JENNA       = 305,
     // The weapons drawn in a party member's hand as they attack, from here to
-    // SPRITE_WEAPON_JENNA_BLADE: each member's BattleUnitWeaponAnimations table (battle_tables.c)
+    // SPRITE_WEAPON_JENNA_BLADE: each member's weapon animation table (battle_tables.c)
     // gives one for each BATTLE_WEAPON_KIND. Isaac's for long swords, and for staffs, ankhs and
     // anything the list lacks.
     SPRITE_WEAPON_ISAAC_SWORD = 320,
@@ -433,7 +433,7 @@ typedef enum SPR_ID
     // Mia's for axes and maces.
     SPRITE_WEAPON_MIA_MACE,
     SPRITE_WEAPON_ISAAC_LIGHT_BLADE,
-    // Unused: no BattleUnitWeaponAnimations table holds it, so no attack shows it; the player would
+    // Unused: no member's weapon animation table holds it, so no attack shows it; the player would
     // have seen this sword in a party member's hand.
     SPRITE_WEAPON_UNUSED_SWORD,
     // Jenna's for swords and light blades.
@@ -738,7 +738,7 @@ typedef enum DORA_ANIMATION
     DORA_ANIMATION_IN_BED         = 10, // lying down, ill
     DORA_ANIMATION_HEAD_TURNED    = 11, // seen from behind, head bowed and turned aside
     DORA_ANIMATION_HEAD_BOWED     = 12, // seen from behind, her head bowed low
-    DORA_ANIMATION_HEAD_SWAYING   = 13, // HEAD_TURNED and HEAD_BOWED in turn, twice
+    DORA_ANIMATION_HEAD_SWAYING   = 13, // the two above in turn, twice
     DORA_ANIMATION_STRAIGHTEN     = 14  // straightening, still seen from behind
 } DORA_ANIMATION;
 

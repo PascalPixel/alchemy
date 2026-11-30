@@ -340,10 +340,9 @@ typedef enum BATTLE_ENVIRONMENT
     BATTLE_ENVIRONMENT_SEA             = 8,
     // All the sea of the snowfield regions, where no rule gives encounters.
     BATTLE_ENVIRONMENT_SNOWFIELD_SEA   = 9,
-    // WORLD_MAP_COLLISION_SEA_LAST outside the snowfields, where no rule gives encounters; a battle
-    // there would take the ship deck's backdrop. XXX: which waters BATTLE_ENVIRONMENT_SEA_LAST
-    // covers; the World Map metatiles whose collision is WORLD_MAP_COLLISION_SEA_LAST outside the
-    // snowfield regions, read from its collision tiles (fdWorldMapGetCollision), would settle it.
+    // WORLD_MAP_COLLISION_SEA_LAST outside the snowfields: the dark blue water of the rivers and
+    // lakes inland, between grass, sand and cliff banks, not the bright open sea. No rule gives
+    // encounters there; a battle there would take the ship deck's backdrop.
     BATTLE_ENVIRONMENT_SEA_LAST        = 10,
     // ResourceIdBlizzardBackdrop.
     BATTLE_ENVIRONMENT_BLIZZARD        = 11,

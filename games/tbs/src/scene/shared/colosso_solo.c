@@ -2,9 +2,9 @@
 // Garet, Ivan and Mia each look around the stages on their own and choose where to cheer from, and
 // the guide at each stage describes it and offers a friend's cheering there.
 //
-// Each match scene defines its own two exits before including this file: COLOSSO_SOLO_TO_RACE, its
-// way from lending a hand to the race, and COLOSSO_SOLO_TO_COLOSSEUM, its way back out to the
-// Colosseum.
+// Its two exits are numbered alike in the three match scenes (COLOSSO_SOLO_EXIT in
+// scene/colosso_solo.h): COLOSSO_SOLO_TO_RACE, its way from lending a hand to the race, and
+// COLOSSO_SOLO_TO_COLOSSEUM, its way back out to the Colosseum.
 
 // Byte flags (eight flags each) holding where a friend cheers from: the metatile column at
 // COLOSSO_CHEER_COLUMN + 16 * character and the metatile row at COLOSSO_CHEER_ROW + 16 * character,

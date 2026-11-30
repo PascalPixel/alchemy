@@ -109,7 +109,7 @@ OVLPACK := $(TOOLS)/ags-overlays
 GBAFIX  := $(TOOLS)/ags-header
 ENUMS   := $(TOOLS)/ags-enums
 
-# --- Assets (A1) ---------------------------------------------------------
+# --- Assets --------------------------------------------------------------
 # A picture or table is built beside its source, in every edition the same:
 # games/.../NAME.FORM[.CODEC] from NAME.png, or from NAME.tsv for a table
 # form. ags-graphics reads the form and codec from the file name it writes.
@@ -345,7 +345,7 @@ $(BUILD)/overlays/%.lz: $(BUILD)/overlays/%.elf $(OVLPACK)
 	$(OBJCOPY) -O binary $< $(@:.lz=.bin)
 	$(OVLPACK) $(@:.lz=.bin) $@
 
-# The edition's messages (A6). Japanese glyphs follow the editable font map.
+# The edition's messages. Japanese glyphs follow the editable font map.
 CHARMAP := $(if $(filter ja,$(LANG)),games/$(GAME)/src/graphics/font/charmap_ja.tsv)
 # ags-text rewrites a file only when its contents change, so a .po edit
 # recompiles only what it affects; the stamp records when it last ran.

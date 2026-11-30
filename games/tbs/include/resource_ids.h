@@ -1,7 +1,7 @@
 #ifndef ALCHEMY_RESOURCE_IDS_H
 #define ALCHEMY_RESOURCE_IDS_H
 
-// Resource numbers, named where their contents are known.
+// The resource numbers the C code loads by name, each named for what the resource holds.
 //
 // Each ResourceId is an absolute symbol whose value is the resource's row in
 // ResourceDirectoryTable (system/resource_directory.s); C names the number by its macro,
@@ -59,7 +59,7 @@ extern char ResourceIdToBeContinuedLettering;
 // Battle backgrounds. fdBattleBackgroundSelectForMap picks one for the current scene from
 // SceneBattleBackgroundRules (field/battle_background_rules.c), and on the world map
 // fdBattleBackgroundSelectForEnvironment picks one by battle environment; either leaves it in
-// MainRoutineStateWork.battleBg for the battle. The credits (CreditsBackgrounds) shows every one
+// MainRoutineStateWork.battleBg for the battle. The credits (CreditsBackgrounds) show every one
 // but DesertBackdrop and AerialViewBackdrop, and some summons draw one as their sky.
 
 // Suhalla Gate's checkpoint and Dew rooms. The debug battle menu fights on it too.
@@ -428,7 +428,6 @@ extern char ResourceIdMagentaTailSheet;
 // the streaks, the status motes and the strikes; Lucky Wheels steps toward it.
 extern char ResourceIdLimePalette;
 #define RESOURCE_LIME_PALETTE ((Sint32)&ResourceIdLimePalette)
-
 // Annihilation, Smoke Bomb, Blast and the casting impact.
 extern char ResourceIdFireStreakSheet;
 #define RESOURCE_FIRE_STREAK_SHEET ((Sint32)&ResourceIdFireStreakSheet)
@@ -667,4 +666,5 @@ extern char ResourceIdAtalantaPath;
 // The path of Dragon Cloud's flame.
 extern char ResourceIdDragonCloudFlamePath;
 #define RESOURCE_DRAGON_CLOUD_FLAME_PATH ((Sint32)&ResourceIdDragonCloudFlamePath)
+
 #endif

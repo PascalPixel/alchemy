@@ -110,7 +110,7 @@ typedef enum ALTIN_VILLAGE_ACTOR_ID
     // (SPRITE_COLOR_HIDDEN) but leaves them solid, as placed actors are.
     //
     // They are invisible blocks. One is at the top of the ladder on the east cliff, and two are on
-    // the rails below the doorway into the mine (the drained village's render with them drawn).
+    // the rails below the doorway into the mine.
     ACTOR_FIRST_CRATE,
     ACTOR_SECOND_CRATE,
     ACTOR_THIRD_CRATE
@@ -686,8 +686,7 @@ static void scAltinEnterDoor(void)
         sySoundPlay(SE_DOOR_OPEN);
         // The cliff house door's row in AltinDoors plays its opening at (39, 17), outside the
         // village's camera box; its house stands at (8, 17), above where the party comes back out
-        // (ALTIN_FROM_COTTAGE_ROOMS_D_CLIFF_HOUSE), so that doorway is drawn open here (a render
-        // with this copy made on entry shows the open doorway).
+        // (ALTIN_FROM_COTTAGE_ROOMS_D_CLIFF_HOUSE), so that doorway is drawn open here.
         if (doorIndex
             == METATILE_BEHAVIOR_ALTIN_CLIFF_HOUSE_DOOR - METATILE_BEHAVIOR_ALTIN_FIRST_DOOR)
         {
@@ -870,6 +869,10 @@ static void scAltinApplyWaterLevel(void)
     ACTOR *leader;
 
     leader = fdActorGet(ACTOR_PARTY_LEADER);
+    // Each stage's picture of the village is kept on the map, 32 metatiles square: drained at
+    // (64, 32), dropped twice at (64, 0) and dropped once at (0, 64). It is drawn over the flood at
+    // (0, 32), and its metatile attributes go over the ground's at (0, 0); while flooded, the
+    // ground takes the flood's own.
     if (gmFlagGet(FLAG_ALTIN_WATER_DRAINED) != 0)
     {
         fdMapGridCopyMetatilesTo(64, 32, 0, 32, 32, 32);
@@ -919,9 +922,8 @@ static void scAltinApplyWaterLevel(void)
     // Move puts what it pushes on layer 2 (script_commands_move.c), and higher ground stops a push.
     // This lays layer 2's (0..3, 1..3) over its (20..23, 9..11) round the stone statue: cells 160
     // pixels high, but for two at the statue's height of 96, (21, 10) where it stands and (22, 10)
-    // east of it (render probe Altin --cells 18,8,25,12,2). So Move shifts it one metatile east and
-    // no further. The ground's own cells there keep the passage and its walls, so the party walks
-    // as before.
+    // east of it. So Move shifts it one metatile east and no further. The ground's own cells there
+    // keep the passage and its walls, so the party walks as before.
     fdMapGridCopyMetatileAttributes(0, 33, 4, 3, 20, 41);
     if (gmFlagGet(FLAG_ALTIN_STATUE_MOVED) != 0)
     {
@@ -1853,8 +1855,7 @@ Uint16 AltinSouthHouseDoorMetatiles[] = {
 // Each door's opening pictures and the metatile they are drawn at, in the order of the doors'
 // metatile behaviors from the inn's. The doors are drawn on map layer 1, whose metatiles begin at
 // the map's column 32: the inn's (41, 5) is that layer's (9, 5), on the inn's door just above the
-// ground metatile (10, 13) Isaac walks into (render probe Altin --entrance 2 --mark-metatiles
-// 9,5,10,6,1).
+// ground metatile (10, 13) Isaac walks into.
 MAP_EDIT AltinDoors[] = {
     {AltinInnDoorMetatiles,                     41, 5 },
     {AltinSanctumDoorMetatiles,                 51, 6 },

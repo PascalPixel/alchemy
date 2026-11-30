@@ -1,9 +1,9 @@
 #ifndef ALCHEMY_ORBIT_H
 #define ALCHEMY_ORBIT_H
 
-// A floating Nut's actor and sprite (shared/floating_nut.c and kalay.c): ACTOR and SPR as the Nut
-// sees them, with the actor's fields it borrows to keep the spot it sways round and how far through
-// the sway it is, and the sprite's attribute bits it sets one by one.
+// A floating Nut's actor and sprite as scFloatNut (shared/floating_nut.c) sees them: ACTOR and SPR
+// with the actor's fields it borrows to keep the spot the Nut sways round and how far through the
+// sway it is, and the sprite's attribute bits it sets one by one.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -53,11 +53,9 @@ typedef struct ORBITING_MAP_ACTOR
     const Sint32           *script;
     Sint16                  scriptCursor;
     Uint16                  facing;
-    // 16.16 fixed-point pixels.
+    // Its position, in 16.16 fixed-point pixels.
     FIXED                   x;
-    // 16.16 fixed-point pixels.
     FIXED                   y;
-    // 16.16 fixed-point pixels.
     FIXED                   z;
     Sint32                  groundHeight;
     Sint32                  scaleX;

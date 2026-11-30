@@ -175,3 +175,24 @@ FRAGMENT BattleEffectMaxReverse(void)
     if (pixel > below)
         canvas[-1] = pixel;
 }
+
+// Max over the four pixels of one canvas word, read once: each canvas byte is taken into cap.
+FRAGMENT BattleEffectMax4Forward(void)
+{
+    pixel = *picture++;
+    below = CANVAS_WORD_NEXT;
+    ASM_AND_LOW_BYTE(cap, below);
+    if (pixel > cap)
+        canvas[-4] = pixel;
+    pixel = *picture++;
+    cap   = below & 0xff00;
+    if (pixel > cap >> 8)
+        canvas[-3] = pixel;
+    pixel = *picture++;
+    cap   = below & 0xff0000;
+    if (pixel > cap >> 16)
+        canvas[-2] = pixel;
+    pixel = *picture++;
+    if (pixel > (below >> 24 & 0xff))
+        canvas[-1] = pixel;
+}

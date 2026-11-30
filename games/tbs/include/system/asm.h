@@ -2,8 +2,8 @@
 #define ALCHEMY_ASM_H
 
 // The matching devices: the asm statements the C holds for the compiler, not for the program, each
-// a fake match. Two keep a variable in a register; the rest emit nothing and only steer what the
-// compiler keeps where across them.
+// a fake match. Two keep a variable in a register and one writes out an and; the rest emit nothing
+// and only steer what the compiler keeps where across them.
 //
 // The asm that is the program is not here. It lives in the function that does the work, in the
 // header that declares it, as SGL's headers have it: we think Camelot kept these as a small library
@@ -30,6 +30,13 @@
     /* FAKEMATCH(asm): a global pinned to a register by an asm register name.                      \
      */                                                                                            \
     register declaration __asm__(name)
+
+// The and in the four-pixel Max blitter fragments: `result` takes the low byte of `value` in the
+// register `result` is pinned to. As C, the compiler makes it in a scratch register and copies it
+// over.
+#define ASM_AND_LOW_BYTE(result, value)                                                            \
+    /* FAKEMATCH(asm): an and of the low byte, written out. */                                     \
+    __asm__("and\t%0, %1, #255" : "=r"(result) : "r"(value))
 
 // Statements that emit nothing
 

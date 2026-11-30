@@ -53,9 +53,9 @@ STATIC_ASSERT(offsetof(SETTINGS_MENU_STATE, cursor) == 1444);
 STATIC_ASSERT(offsetof(SETTINGS_MENU_STATE, icon) == 1552);
 
 // The sound test's four values: music, jingle, sound effect and sound preset.
-typedef struct SND_TEST_VALUES
+typedef struct SOUND_TEST_VALUES
 {
     Sint32 values[4];
-} SND_TEST_VALUES;
+} SOUND_TEST_VALUES;
 
 #endif

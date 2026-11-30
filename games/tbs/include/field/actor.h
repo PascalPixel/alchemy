@@ -42,8 +42,8 @@ typedef enum CENTER_LINE_TRANSITION
 // The values of ACTOR.targetX, targetY and targetZ (and ACTOR_ARM_VIEW's) that are not coordinates.
 typedef enum ACTOR_TARGET
 {
-    ACTOR_NO_TARGET = (Sint32)0x80000000 // A target coordinate that is not set:
-    // the actor has no target.
+    // A target coordinate that is not set: the actor has no target.
+    ACTOR_NO_TARGET = (Sint32)0x80000000
 } ACTOR_TARGET;
 
 // ACTOR.motionFlags bits.
@@ -154,7 +154,7 @@ typedef struct ACTOR
     // Its sprite, by spriteStorageKind: one sprite for ACTOR_SPRITE_ONE; for ACTOR_SPRITE_GROUP
     // four, empty ones null, read as void **.
     SPR             *sprite;
-    // Zero hides sprites; one draws a single sprite, two draws a group.
+    // An ACTOR_SPR_KIND in its low four bits (ACTOR_SPRITE_KIND_MASK): what sprite holds.
     Uint8            spriteStorageKind;
     // ACTOR_MOTION_FLAG bits; none is free flight in 3D, and ACTOR_FOLLOWS_TERRAIN and ACTOR_FALLS
     // are set on creation.
@@ -296,10 +296,10 @@ typedef enum ACTOR_COLLISION_FLAG
 {
     ACTOR_SOLID            = 0x01, // blocks other actors and the player
     ACTOR_PUSHABLE         = 0x02, // the player pushes it
-    ACTOR_NEAR_TALK        = 0x04, // nearer to talk to
+    ACTOR_NEAR_TALK        = 0x04, // counts as nearer when picking whom to talk to
     ACTOR_NOT_TARGETED     = 0x08, // never a talk or Psynergy target
-    ACTOR_NEAR_PSYNERGY    = 0x10, // nearer for Psynergy targets
-    ACTOR_BLOCKED_BY_SOLID = 0x80  // Refuses to move into a solid actor (ACTOR.refused)
+    ACTOR_NEAR_PSYNERGY    = 0x10, // counts as nearer when picking a Psynergy target
+    ACTOR_BLOCKED_BY_SOLID = 0x80  // refuses to move into a solid actor (ACTOR.refused)
 } ACTOR_COLLISION_FLAG;
 
 enum
@@ -315,8 +315,8 @@ typedef struct ACTOR_SNAPSHOT
     Uint8 slots[ACTOR_SNAPSHOT_CAPACITY];       // actor ids, or ACTOR_SNAPSHOT_EMPTY
     ACTOR actors[ACTOR_SNAPSHOT_CAPACITY];      // copied by DMA
     Uint8 animations[ACTOR_SNAPSHOT_CAPACITY];  // each sprite's lastNo
-    Uint8 spriteFlags[ACTOR_SNAPSHOT_CAPACITY]; // restored through the dispatcher
-    Uint8 priorities[ACTOR_SNAPSHOT_CAPACITY];  // both image and shadow priority
+    Uint8 spriteFlags[ACTOR_SNAPSHOT_CAPACITY]; // each sprite's SPR.flags
+    Uint8 priorities[ACTOR_SNAPSHOT_CAPACITY];  // each sprite's priority, for image and shadow
 } ACTOR_SNAPSHOT;
 
 STATIC_ASSERT(offsetof(ACTOR_SNAPSHOT, actors) == 32);

@@ -16,23 +16,22 @@ typedef struct WORLD_MAP_VIEW
     Sint32 *origin;
     // The screen shake, as in MAP_GRID_SCROLL_STATE.
     Sint32  shakeX, shakeY, shakeDecay;
-    // MAP_GRID_SCROLL_STATE's markers; NULL at load.
+    // MAP_GRID_SCROLL_STATE's treasure spots (markers); NULL at load.
     Uint8  *script;
     // MAP_GRID_SCROLL_STATE's flags: REG_DISPCNT bits, BG0 to BG3 and the sprites at load.
     Uint16  shownLayers;
     // MAP_GRID_SCROLL_STATE's wideTiles, 0x80 at load.
     Uint8   wideTiles;
-    // As MAP_GRID_SCROLL_STATE: footprints, tileset animations and blend script.
+    // As MAP_GRID_SCROLL_STATE from byte 23 up to view at 228: footprints, tileset animations and
+    // blend script.
     Uint8   animationsAndBlend[228 - 23];
     // The view's top left, x then y, 16.16 fixed-point pixels.
     FIXED   view[2];
-    // 32 in 16.16 at load.
+    // The view's bounds, as MAP_GRID_SCROLL_STATE's minX, minY, maxX and maxY, in 16.16 fixed-point
+    // pixels: 32, 64, 8160 and 8160 at load, and not read by these names.
     FIXED   scaleX;
-    // 64 in 16.16 at load.
     FIXED   scaleY;
-    // 8160 in 16.16 at load.
     FIXED   limitX;
-    // 8160 in 16.16 at load.
     FIXED   limitY;
     // Set by fdWorldMapStartStillImage while BG1 shows the drawn map; the tileset animations are
     // then neither suspended nor resumed.

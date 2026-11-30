@@ -280,18 +280,6 @@ record_step:
     return 1;
 }
 
-// Turns the actor toward angle, at most a sixteenth of a turn.
-static inline void fdTurnToward(ACTOR *actor, Uint16 angle)
-{
-    Sint16 delta = angle - actor->facing;
-
-    if (delta > FIELD_BLOCKED_TURN_MAX)
-        delta = FIELD_BLOCKED_TURN_MAX;
-    if (delta < -FIELD_BLOCKED_TURN_MAX)
-        delta = -FIELD_BLOCKED_TURN_MAX;
-    actor->facing += delta;
-}
-
 // SC_TIGHTROPE (LEADER_MOVEMENT_TIGHTROPE): fdActorCrossRope on a tightrope, which the leader
 // walks, the rope wobbling under him.
 Sint32 fdActorCrossTightrope(ACTOR *actor)

@@ -23,7 +23,8 @@
 #define SPLASH_RING_INTERVAL       10
 
 // SC_WORLD: moves the player on the world map by the direction pad, as SC_PLAYER does on the field,
-// and turns the world map camera with the pad.
+// and turns the world map camera with the pad. In forest the leader shows his second layer and no
+// shadow, wading in shallow water leaves pale rings, and A raises the cue that boards the ship.
 Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
 {
     POS             pos;
@@ -36,7 +37,6 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
     Sint32          angleIndex;
     Sint32          movementAnimation;
     Sint32          count;
-    Sint32          difference;
     Sint32          terrainCollision;
     FIXED           speed;
     Sint32          targetCameraYaw;
@@ -106,14 +106,14 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
                         != 0)
                         continue;
                     angle = (Sint16)direction;
-                    goto update_object;
+                    goto record_step;
                 }
                 collision |= PLAYER_STEP_BLOCKED_BY_MAP;
             }
         }
     }
 
-update_object:
+record_step:
     state = RamHeapSlots->fieldState;
     if (state != NULL)
     {
@@ -135,15 +135,7 @@ update_object:
         actor->velocityX = 0;
         actor->velocityZ = 0;
         if ((collision & PLAYER_STEP_BLOCKED) != 0)
-        {
-            direction  = angle;
-            difference = (Sint16)(direction - actor->facing);
-            if (difference > FIELD_BLOCKED_TURN_MAX)
-                difference = FIELD_BLOCKED_TURN_MAX;
-            if (difference < -FIELD_BLOCKED_TURN_MAX)
-                difference = -FIELD_BLOCKED_TURN_MAX;
-            actor->facing += difference;
-        }
+            fdTurnToward(actor, angle);
         actor->timer     = 0;
         actor->userValue = FOOTPRINT_BOTH_FEET;
     }
@@ -217,7 +209,6 @@ update_object:
 // Returns 1.
 Sint32 fdActorScriptCheckKeys(ACTOR *actor)
 {
-
     fdCheckConfiguredKeys();
     actor->scriptCursor++;
     return 1;
@@ -294,7 +285,7 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
     if ((Uint16)angle == WORLD_MAP_KEY_HEADING_NONE)
     {
         collision |= PLAYER_STEP_STOPPED;
-        goto counted;
+        goto record_step;
     }
     collision = 0;
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -324,28 +315,28 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
             {
                 collision = 0;
                 heading   = angle;
-                goto counted;
+                goto record_step;
             }
         }
         if (onPlatform && !fdMapGridCheckCollision(actor, &pos))
         {
             collision = 0;
             heading   = angle;
-            goto counted;
+            goto record_step;
         }
     }
     if (DebugMode != 0 && (PerWork.data & KEY_L))
     {
         collision = 0;
         heading   = angle;
-        goto counted;
+        goto record_step;
     }
     if (!fdMapGridCheckCollision(actor, &pos)
         && SIDE_PROBES_CLEAR(
             fdMapGridCheckCollision, actor, toFIXED(SHIP_PROBE_RADIUS), (Uint16)angle, &testPos))
     {
         heading = angle;
-        goto push_objects;
+        goto push_actors;
     }
     direction                     = angle;
     headingsToTry[headingCount++] = direction + FIELD_PROBE_ANGLE;
@@ -364,12 +355,12 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
                                  toFIXED(SHIP_PROBE_RADIUS),
                                  (Uint16)heading,
                                  &testPos))
-            goto push_objects;
+            goto push_actors;
     }
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     collision |= PLAYER_STEP_BLOCKED_BY_MAP;
 
-push_objects:
+push_actors:
     SET_POSITION(&contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     syVectorAddPolarOffset(toFIXED(SHIP_PUSH_REACH), (Uint16)heading, &contact);
     other = (ACTOR *)RamHeapSlots->actors;
@@ -430,7 +421,7 @@ push_objects:
         actor->acceleration = toFIXED(1) / 8;
     }
 
-counted:
+record_step:
     state = RamHeapSlots->fieldState;
     if (state != NULL)
     {
@@ -554,7 +545,7 @@ Sint32 fdActorSailOnWorldMap(ACTOR *actor)
             if (fdWorldMapIsSailable(actor, &pos) == 0
                 && SIDE_PROBES_CLEAR(
                     fdWorldMapIsSailable, actor, WORLD_MAP_PROBE_RADIUS, direction, &testPos))
-                goto update_object;
+                goto record_step;
             headingsToTry[count++] = direction + FIELD_PROBE_ANGLE;
             headingsToTry[count++] = direction - FIELD_PROBE_ANGLE;
             headingsToTry[count++] = direction + DEGtoANG(45);
@@ -570,14 +561,14 @@ Sint32 fdActorSailOnWorldMap(ACTOR *actor)
                         fdWorldMapIsSailable, actor, WORLD_MAP_PROBE_RADIUS, direction, &testPos))
                 {
                     angle = (Sint16)direction;
-                    goto update_object;
+                    goto record_step;
                 }
             }
             collision |= PLAYER_STEP_BLOCKED_BY_MAP;
         }
     }
 
-update_object:
+record_step:
     state = RamHeapSlots->fieldState;
     if (state != NULL)
     {

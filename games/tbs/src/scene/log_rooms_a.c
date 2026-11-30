@@ -426,8 +426,6 @@ static Bool scLogRoomsATryJumpTo(FIELD_POS *pos)
 // the crate cannot move; as he lands south, it takes the bare floor east of it again.
 static void scLogRoomsAJumpAcrossHoleInAtticFloor(void)
 {
-    Sint32 x;
-    Sint32 z;
 #if !JUMP_LANDS_ON_CELL_CENTER
     FIELD_POS target;
 #endif
@@ -444,9 +442,7 @@ static void scLogRoomsAJumpAcrossHoleInAtticFloor(void)
                      fdActorGet(ACTOR_PARTY_LEADER)->z.fixed - toFIXED(30));
         scLogRoomsATryJumpTo(&target);
 #endif
-        x = 42;
-        z = 85;
-        fdMapGridCopyMetatileAttributes(41, 85, 1, 1, x, z);
+        fdMapGridCopyMetatileAttributes(41, 85, 1, 1, 42, 85);
     }
     else if (fdActorGet(ACTOR_PARTY_LEADER)->facing >= FACING_SOUTHEAST
              && fdActorGet(ACTOR_PARTY_LEADER)->facing <= FACING_SOUTHWEST)
@@ -460,9 +456,7 @@ static void scLogRoomsAJumpAcrossHoleInAtticFloor(void)
                      fdActorGet(ACTOR_PARTY_LEADER)->z.fixed + toFIXED(30));
         scLogRoomsATryJumpTo(&target);
 #endif
-        x = 42;
-        z = 85;
-        fdMapGridCopyMetatileAttributes(43, 85, 1, 1, x, z);
+        fdMapGridCopyMetatileAttributes(43, 85, 1, 1, 42, 85);
     }
 }
 

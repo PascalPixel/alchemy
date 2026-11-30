@@ -479,7 +479,7 @@ void mnSanctumUpdateBurstSparkle(FIELD_PARTICLE *effect)
     else if (state == SANCTUM_SPARKLE_LAST_FLIGHT)
     {
         if (fdParticleHasPendingTargetStub(effect) == 0)
-            fdEffectClearOwnedSlotStub(effect);
+            fdParticleFreeStub(effect);
     }
 }
 
@@ -562,7 +562,7 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
     {
         effect = &shop->effects[effectIndex];
         if (effect->active != 0)
-            fdEffectClearOwnedSlotStub(effect);
+            fdParticleFreeStub(effect);
     }
 
     syCloseEvent(mnSanctumUpdateBurst);

@@ -401,7 +401,7 @@ void          fdPsynergyFrost(void);
 void          fdPsynergyDouse(void);
 void          fdPsynergyCyclone(void);
 void          fdPsynergyWhirlwindOnTarget(Sint32 unused);
-void          fdEffectDrawScaledActor(struct FIELD_PARTICLE *object);
+void          fdParticleDraw(struct FIELD_PARTICLE *object);
 void          fdParticleUpdateMotion(struct FIELD_PARTICLE *effect);
 // fdAdvanceWithGravity3D for x and y alone: the third word is left as it is, and the velocities
 // follow it.

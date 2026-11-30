@@ -310,7 +310,7 @@
 	stub fdParticleSetAnimation
 	stub fdParticleSetCallback
 	stub fdParticleInit
-	stub fdEffectClearOwnedSlot
+	stub fdParticleFree
 	stub fdCameraWorldToScreen
 	stub fdPartyClearUnusableShortcuts
 	stub fdEffectInitSlots

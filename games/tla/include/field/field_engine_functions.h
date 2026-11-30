@@ -599,7 +599,7 @@ void          fdParticleSetCallback(FIELD_PARTICLE *effect, EFFECT_CALLBACK call
 // and stop there.
 void          fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z);
 // Frees a field effect sprite and its sprite, clearing it to zero (inactive).
-void          fdEffectClearOwnedSlot(FIELD_PARTICLE *effect);
+void          fdParticleFree(FIELD_PARTICLE *effect);
 // Converts a world position (16.16 pixels) to the screen: x and z receive the screen's x and y and
 // y becomes 0.
 void          fdCameraWorldToScreen(struct VECTOR3 *pos);

@@ -2424,7 +2424,7 @@ static void scAltmillerCaveUpdateWallFragment(FIELD_PARTICLE *fragment)
     {
         // Unused: no step leads here.
         if (fdParticleHasPendingTarget(fragment) == 0)
-            fdEffectClearOwnedSlot(fragment);
+            fdParticleFree(fragment);
     }
 }
 

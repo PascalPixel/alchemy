@@ -214,7 +214,7 @@ void          fdEffectUpdateAvoidCaster(struct ACTOR *actor);
 void          fdPsynergyShowAvoidWoreOff(void);
 void          fdPsynergyAvoid(void);
 
-void          fdEffectDrawScaledActor(FIELD_PARTICLE *object);
+void          fdParticleDraw(FIELD_PARTICLE *object);
 void          fdParticleUpdateMotion(FIELD_PARTICLE *effect);
 
 // The map screen's marker tiles: the party's dot, the two kinds of area a MAP_SCREEN_MARKER row

@@ -241,7 +241,7 @@ void fdPsynergyEnd(void)
     {
         FIELD_PARTICLE *slot = &state->particles[i];
         if (slot->active)
-            fdEffectClearOwnedSlot(slot);
+            fdParticleFree(slot);
     }
     first = FIELD_PSYNERGY_LASH;
     if (state->fieldPsynergy >= first

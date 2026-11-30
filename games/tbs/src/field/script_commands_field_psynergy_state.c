@@ -138,7 +138,7 @@ void fdPsynergyEnd(void)
     {
         effectSlot = &effectState->particles[i];
         if (effectSlot->active != 0)
-            fdEffectClearOwnedSlot(effectSlot);
+            fdParticleFree(effectSlot);
     }
 
     // While fdUsePsynergy resolves a field Psynergy (psynergyActing), a cleanup from inside it

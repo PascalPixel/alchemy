@@ -197,6 +197,6 @@ void fdEffectUpdateRadialSpread(FIELD_PARTICLE *effect)
     else if (state == VENUS_PARTICLE_LAST_RISE)
     {
         if (fdParticleHasPendingTarget(effect) == 0)
-            fdEffectClearOwnedSlot(effect);
+            fdParticleFree(effect);
     }
 }

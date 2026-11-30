@@ -24,13 +24,13 @@
 // against the map.
 #define STEP_IS_CLEAR(actor, probe, angle)                                                         \
     (SET_POSITION(probe, (actor)->x.fixed, (actor)->y.fixed, (actor)->z.fixed),                    \
-     syVectorAddPolarOffset(toFIXED(8), angle, probe),                                             \
+     syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, probe),                                     \
      !fdMapGridCheckCollision(actor, probe))
 // Sets probe to the place 8 pixels toward angle from an actor climbing a wall, the step's depth
 // turned into height.
 #define SET_CLIMB_STEP(probe, actor, angle)                                                        \
     (SET_POSITION(probe, (actor)->x.fixed, 0, 0),                                                  \
-     syVectorAddPolarOffset(toFIXED(8), angle, probe),                                             \
+     syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, probe),                                     \
      (probe)->y = (actor)->y.fixed - (probe)->z,                                                   \
      (probe)->z = (actor)->z.fixed)
 // Whether an actor climbing a wall can step 8 pixels toward angle.
@@ -77,7 +77,7 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
         }
         collisionFlags = 0;
         SET_POSITION(&pos, 0, 0, 0);
-        syVectorAddPolarOffset(toFIXED(8), angle, &pos);
+        syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
         pos.x  += actor->x.fixed;
         deltaZ  = pos.z;
         if (deltaZ < 0)
@@ -180,7 +180,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
     {
         animationSpeed = ANIM_STEP_NORMAL;
         SET_POSITION(&pos, 0, 0, 0);
-        syVectorAddPolarOffset(toFIXED(8), angle, &pos);
+        syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
         pos.x        += actor->x.fixed;
         pos.y         = actor->y.fixed - pos.z;
         pos.z         = actor->z.fixed;
@@ -324,7 +324,7 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
     else
     {
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(toFIXED(8), angle, &pos);
+        syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
         // The tightrope, in its heap slot.
         tightrope    = HEAP_SLOT_AT(RamHeapSlots, HEAP_SLOT_TIGHTROPE);
         point        = tightrope->nodes;
@@ -622,7 +622,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
         else
         {
             SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(toFIXED(8), (Uint16)angle, &pos);
+            syVectorAddPolarOffset(FIELD_PROBE_RADIUS, (Uint16)angle, &pos);
             if (DebugMode != 0 && (PerWork.data & KEY_L))
             {
                 heading = (Sint16)angle;
@@ -832,7 +832,7 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
     else
     {
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(toFIXED(8), direction, &pos);
+        syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
         if (DebugMode != 0 && (PerWork.data & KEY_L))
         {
             // FAKEMATCH(dead): direction takes angle, which it already holds
@@ -843,9 +843,9 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
         else
         {
             SET_POSITION(&leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(toFIXED(8), direction + DEGtoANG(30), &leftPos);
+            syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), &leftPos);
             SET_POSITION(&rightPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(toFIXED(8), direction - DEGtoANG(30), &rightPos);
+            syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), &rightPos);
             if ((fdWorldMapIsWalkable(actor, &pos) | fdWorldMapIsWalkable(actor, &leftPos)
                  | fdWorldMapIsWalkable(actor, &rightPos))
                 != 0)
@@ -860,11 +860,13 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
                 {
                     direction = headingsToTry[angleIndex];
                     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(8), direction, &pos);
+                    syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
                     SET_POSITION(&leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(8), direction + DEGtoANG(30), &leftPos);
+                    syVectorAddPolarOffset(
+                        WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), &leftPos);
                     SET_POSITION(&rightPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(8), direction - DEGtoANG(30), &rightPos);
+                    syVectorAddPolarOffset(
+                        WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), &rightPos);
                     if ((fdWorldMapIsWalkable(actor, &pos) | fdWorldMapIsWalkable(actor, &leftPos)
                          | fdWorldMapIsWalkable(actor, &rightPos))
                         == 0)

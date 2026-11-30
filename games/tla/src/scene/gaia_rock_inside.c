@@ -2122,7 +2122,7 @@ Sint32        scGaiaRockInsideRecordStumpSpots(void)
 // Climbing the wall of handholds along the cobweb room's south part, Felix reaches its west trap
 // hold, drawn at metatile (24, 37) (metatile (24, 101) of the wall's overhead layer): a yellow
 // stone head with red eyes bursts out of the wall under him in a shower of rocks, he flails, and he
-// is left standing on it, no longer climbing (scStoneHeadBurstOut). Unlike at the stone faces
+// is left standing on it, no longer climbing (scStoneHeadBurstOut). Unlike at the stone heads
 // outside, he does not fall to the floor: he stays standing up there beside the head.
 void scGaiaRockInsideClimbOntoWestStoneHead(void)
 {

@@ -466,7 +466,9 @@ static void scLunpaHideSecrets(void)
 static void scLunpaSearchWell(void)
 {
     fdScriptStart();
+    // "Isaac peered into the well..."
     mnFieldMessageShow(MsgFieldPeeredWell, 1);
+    // "You can hear the sound of frogs coming from inside."
     mnFieldMessageShow(MsgLunpaWellFrogs, 1);
     fdScriptEnd();
 }
@@ -639,6 +641,7 @@ static void scLunpaTalkToLeftGuard(void)
 
     if (MainRoutineStateWork.cloaked != 0)
     {
+        // "Huh? I could swear I just heard someone!"
         fdScriptSetMessageId(MsgLunpaLeftGuardHearsSomeone);
     }
     else if (gmFlagGet(FLAG_DODONPA_LOCKED_UP) != 0 && gmFlagGet(FLAG_LUNPA_CAVE_REUNION_SEEN) == 0)
@@ -646,13 +649,16 @@ static void scLunpaTalkToLeftGuard(void)
         fdActorShowEmote(ACTOR_LEFT_GUARD, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         recognitionMsgBase = MsgLunpaLeftGuardRecognizesHammet;
         fdScriptSetMessageId(recognitionMsgBase + RECOGNITION_SEEN_THAT_MAN);
+        // "I've seen that man with you before."
         fdScriptShowMessage(ACTOR_LEFT_GUARD, 0);
         fdActorStartRepeatedMotion(ACTOR_LEFT_GUARD, 1);
+        // "Nah, that's impossible. I must be thinking of somebody else."
         fdScriptSetMessageId(recognitionMsgBase + RECOGNITION_IMPOSSIBLE);
         gmFlagSet(FLAG_LUNPA_GATE_GUARD_SAW_HAMMET);
     }
     else
     {
+        // "How can Dodonpa be so devious? I can't believe he is the son of Donpa."
         fdScriptSetMessageId(MsgLunpaLeftGuardResentsDodonpa);
     }
     fdScriptShowMessage(ACTOR_LEFT_GUARD, 0);
@@ -665,14 +671,18 @@ static void scLunpaTalkToRightGuard(void)
 {
     if (MainRoutineStateWork.cloaked != 0)
     {
+        // "You're crazy! Still, this place is kind of creepy. I never did like it here!"
         fdScriptSetMessageId(MsgLunpaRightGuardFeelsCreepy);
     }
     else if (gmFlagGet(FLAG_DODONPA_LOCKED_UP) != 0)
     {
+        // "How did the warriors from Kalay get into the fortress? Man, did we get in trouble for
+        // that!"
         fdScriptSetMessageId(MsgLunpaRightGuardWondersHow);
     }
     else
     {
+        // "Not even a mouse could enter this fortress while I'm on the watch!"
         fdScriptSetMessageId(MsgLunpaRightGuardBoasts);
     }
     fdScriptShowMessage(ACTOR_RIGHT_GUARD, 0);
@@ -696,19 +706,25 @@ static void scLunpaReadLeftGuardsThoughts(void)
             fdPsynergyStopMindReadWave();
             fdActorFaceActor(ACTOR_LEFT_GUARD, ACTOR_PARTY_LEADER, 0);
             fdActorShowEmote(ACTOR_LEFT_GUARD, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
+            // "I've seen that man with you before."
             fdScriptSetMessageId(MsgLunpaLeftGuardRecognizesHammet);
             gmFlagSet(FLAG_LUNPA_GATE_GUARD_SAW_HAMMET);
         }
         else
         {
+            // "Hmmm. That guy who's following them sure looks like that merchant. But I only caught
+            // a glimpse of him, so I'm not real sure."
             fdScriptSetMessageId(MsgLunpaLeftGuardGlimpsedMerchant);
         }
         fdScriptShowMessage(ACTOR_LEFT_GUARD, 0);
         fdActorStartRepeatedMotion(ACTOR_LEFT_GUARD, 1);
+        // "Nah, that's impossible. I must be thinking of somebody else."
         fdScriptSetMessageId(MsgLunpaLeftGuardDismissesThought);
     }
     else
     {
+        // "Dodonpa is a genius! Not releasing Hammet is so smart... It's a great way to use Hammet
+        // to keep extorting money from Kalay."
         fdScriptSetMessageId(MsgLunpaLeftGuardThoughts);
     }
     fdScriptShowMessage(ACTOR_LEFT_GUARD, 0);
@@ -720,10 +736,12 @@ static void scLunpaReadRightGuardsThoughts(void)
 {
     if (gmFlagGet(FLAG_DODONPA_LOCKED_UP) != 0)
     {
+        // "I don't get it. We were on guard the whole time! Nobody got by us!"
         fdScriptSetMessageId(MsgLunpaRightGuardReopenedThoughts);
     }
     else
     {
+        // "You'd have to be a shadow to sneak past me."
         fdScriptSetMessageId(MsgLunpaYoudShadowSneak);
     }
     fdScriptShowMessage(ACTOR_RIGHT_GUARD, 0);
@@ -772,7 +790,6 @@ static void scLunpaEnterDoor(void)
 
     state = FieldStateWork;
     fdScriptStart();
-    // Freeze placed actors before opening the selected door and crossing it.
     for (actorId = ACTOR_FIRST_PLACED; actorId <= ACTOR_LAST_ID; actorId++)
     {
         placedActor = fdActorGet(actorId);
@@ -840,7 +857,7 @@ static void scLunpaEnterFortress(void)
 }
 
 // Unused: jumps Isaac forward. Nothing calls it.
-static void UNUSED scLunpaTryJumpForward(void)
+UNUSED static void scLunpaTryJumpForward(void)
 {
     fdTryJumpForward();
 }
@@ -923,7 +940,7 @@ static void scLunpaGuardsBlockGate(void)
 }
 
 // Unused: does nothing, and nothing calls it.
-static void UNUSED scLunpaNoOperation(void)
+UNUSED static void scLunpaNoOperation(void)
 {
 }
 
@@ -958,6 +975,7 @@ static void scLunpaGuardsCatchParty(void)
     // The guards' four lines, then Isaac is marched down out of the yard and on down the slope.
     warningMsgBase = MsgLunpaGuardsCatchParty;
     fdScriptSetMessageId(warningMsgBase + CATCH_LEFT_GUARD_CHALLENGES);
+    // "Hey, hey! Who are you!"
     fdScriptShowMessage(ACTOR_LEFT_GUARD, 0);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2);
     fdActorSetSpeed(ACTOR_LEFT_GUARD, 2);
@@ -965,13 +983,16 @@ static void scLunpaGuardsCatchParty(void)
     fdActorSetAnimation(ACTOR_RIGHT_GUARD, ANIM_SHAKE_HEAD);
     fdScriptWait(35);
     fdScriptSetMessageId(warningMsgBase + CATCH_RIGHT_GUARD_WONDERS);
+    // "That's strange. I've been on watch this whole time, so how did you get here?"
     fdScriptShowMessage(ACTOR_RIGHT_GUARD, 0);
     fdActorShowEmote(ACTOR_LEFT_GUARD, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     fdScriptSetMessageId(warningMsgBase + CATCH_LEFT_GUARD_REFUSES_ENTRY);
+    // "Regardless, no one is allowed in!"
     fdScriptShowMessage(ACTOR_LEFT_GUARD, 0);
     fdActorSetAnimation(ACTOR_RIGHT_GUARD, ANIM_NOD);
     fdScriptWait(25);
     fdScriptSetMessageId(warningMsgBase + CATCH_RIGHT_GUARD_SENDS_PARTY_OFF);
+    // "That's right. No one is allowed in! Off with you now! Off, I say!"
     fdScriptShowMessage(ACTOR_RIGHT_GUARD, 0);
     fdActorWalkTo(ACTOR_LEFT_GUARD, leader->x.part[0].integer - 1, leader->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_LEFT_GUARD);

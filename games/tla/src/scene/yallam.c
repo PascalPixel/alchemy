@@ -835,6 +835,10 @@ void scYallamRunSongPath(Sint32 actorId)
     }
 }
 
+#undef RUN_TO
+#undef RUN_TO_AT_SPEED
+#undef RUN_PAST
+
 // An event: sets every runner's mode from the lead child's and moves them on.
 void scYallamUpdateSongGame(void)
 {

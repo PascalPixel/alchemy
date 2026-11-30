@@ -2330,6 +2330,9 @@ enum
     RIVAL_TWO_CHESTS_DOOR        = 730
 };
 
+// Where Moapa's runs at the blue chests start in TrialRoadRivalRecordings, after the eight stages'.
+#define RIVAL_CHESTS_RECORDINGS 8
+
 // Each tick of the race, moves Moapa's party on by its recording, and opens his door when he
 // reaches it.
 void scTrialRoadUpdateRival(void)
@@ -2344,7 +2347,7 @@ void scTrialRoadUpdateRival(void)
         if (state->rivalTimer == 0)
         {
             side = scTrialRoadRivalIsAhead(1) ^ 1;
-            scTrialRoadPlayRivalRecording(TrialRoadRivalRecordings[side + 8]);
+            scTrialRoadPlayRivalRecording(TrialRoadRivalRecordings[RIVAL_CHESTS_RECORDINGS + side]);
             // Moapa has one chest to fill when he reached the switch first, two when Felix did.
             state->rivalTimer =
                 side * (RIVAL_TWO_CHESTS_OPEN - RIVAL_ONE_CHEST_OPEN) + RIVAL_ONE_CHEST_OPEN;
@@ -3345,7 +3348,7 @@ void scTrialRoadDrawFountains(void)
     TRIAL_ROAD_FOUNTAIN        *fountain = base->fountains;
     Sint32                      i;
     Sint32                      tile;
-    Sint32                      frame;
+    Sint32                      waterTile;
     Sint32                      count;
     Sint32                      viewX;
     Sint32                      viewZ;
@@ -3377,7 +3380,8 @@ void scTrialRoadDrawFountains(void)
         if (fountain->id == 0 || fountain->height == 0)
             continue;
         actor         = fdActorGetById(fountain->id);
-        frame         = ((TickCount % 12) / 3) * 8 + 32;
+        // The water runs through four pictures, three ticks each; the spout's follow the column's.
+        waterTile     = ((TickCount % 12) / 3) * 8 + 32;
         segmentHeight = 0;
         if (segmentHeight < fountain->height)
         {
@@ -3399,7 +3403,7 @@ void scTrialRoadDrawFountains(void)
                 cursor     = entry;
                 *cursor++  = 0;
                 *cursor++  = screenY | OBJ_X(x) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
-                *cursor    = (tile + frame) | OBJ_PRIORITY(2);
+                *cursor    = (tile + waterTile) | OBJ_PRIORITY(2);
                 syOAMAddSpriteAtDepth(entry, depth);
                 entry += 3;
                 count++;
@@ -3422,7 +3426,7 @@ void scTrialRoadDrawFountains(void)
         cursor     = entry;
         *cursor++  = 0;
         *cursor++  = screenY | OBJ_X(x) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
-        *cursor    = (tile + frame - 32) | OBJ_PRIORITY(2);
+        *cursor    = (tile + waterTile - 32) | OBJ_PRIORITY(2);
         syOAMAddSpriteAtDepth(entry, depth);
         entry += 3;
         count++;
@@ -3467,6 +3471,7 @@ scTrialRoadAddFountain(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 
     ACTOR                      *actor    = fdActorGetById(id);
     ACTOR                      *top;
 
+    // DEAD: the actor looked up again and dropped; the ROM keeps the call.
     fdActorGetById(id);
     fdActorSetSpriteFlags(actor, 0);
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
@@ -3691,7 +3696,7 @@ void          scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    Uint32        frame = 0;
+    Uint32        sharedSprite = 0;
     Uint32        i;
 
     for (i = 0; i <= 7; i++)
@@ -3708,7 +3713,7 @@ void          scDustScatter(Sint32 spread)
         }
         if (effect != 0)
         {
-            frame                  = fdSpriteShareVRAMCacheEntry(effect->sprite, frame);
+            sharedSprite           = fdSpriteShareVRAMCacheEntry(effect->sprite, sharedSprite);
             effect->motionFlags    = 0;
             effect->collisionFlags = 0;
             fdActorSetSpriteFlags(effect, 0);
@@ -3745,19 +3750,19 @@ void scMagmaRockInsideSpawnDustRing(void)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    Uint32        frame;
+    Uint32        sharedSprite;
     Uint32        i;
 
     if (leader == 0)
         return;
-    frame = 0;
+    sharedSprite = 0;
     for (i = 0; i < DUST_RING_PIECES; i++)
     {
         effect = (FIELD_EFFECT *)syImportActorCreate(
             SPRITE_DUST_CLOUD, leader->x.fixed, leader->y.fixed, leader->z.fixed);
         if (effect != 0)
         {
-            frame                  = fdSpriteShareVRAMCacheEntry(effect->sprite, frame);
+            sharedSprite           = fdSpriteShareVRAMCacheEntry(effect->sprite, sharedSprite);
             effect->motionFlags    = 0;
             effect->collisionFlags = 0;
             fdActorSetSpriteFlags(effect, 0);
@@ -4166,6 +4171,7 @@ void scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId)
         state->originX = toFIXED(112);
         state->originZ = toFIXED(-1632);
     }
+    // DEAD: both actors looked up and dropped; the ROM keeps the calls.
     fdActorGetById(leaderId);
     fdActorGetById(rivalId);
     state->fade     = 0;

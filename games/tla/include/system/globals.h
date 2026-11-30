@@ -413,11 +413,11 @@ extern Uint8                            ScreenFadeStartLevel;
 extern volatile Uint8                   ScreenFadeTargetLevel;
 
 // The sound group. The game's sound state in EWRAM and IWRAM; the sound driver's own work is
-// declared in sdk/sound_driver.h. The sound driver's state as the tick wait runs it. XXX: why the
-// tick wait reads the sound driver's state as bytes rather than through struct SoundInfo, whose
-// transferCountdown is volatile; whether the driver's own struct should make that member volatile
-// would settle the type. Where the sound driver finds its state (SOUND_INFO_PTR): a pointer to
-// SoundInfoWork, whose bytes the tick wait reads.
+// declared in sdk/sound_driver.h. The sound driver's state as the tick wait runs it, as bytes
+// rather than through struct SoundInfo: that struct's transferCountdown is volatile, so through it
+// the tick wait would read the countdown twice, to test it and again to count it down, where the
+// game reads it once for both. Where the sound driver finds its state (SOUND_INFO_PTR): a pointer
+// to SoundInfoWork, whose bytes the tick wait reads.
 extern Uint8                           *SoundInfoPointer;
 // Plays music; SOUND_FADE_OUT_BGM fades it and a jingle silences it until it ends.
 extern struct MusicPlayerInfo           MPlayInfoBGM;

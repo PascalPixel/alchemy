@@ -339,13 +339,13 @@ Sint32 fdActorScriptSetPosAndResetMotion(ACTOR *interpreter)
 }
 
 // SC_MOVE(x, y, z): sends the actor towards (x, y, z).
-Sint32 fdActorScriptApplyAbsolutePos(ACTOR *interpreter)
+Sint32 fdActorScriptMove(ACTOR *interpreter)
 {
     return fdActorScriptApplyPosCommand(interpreter, fdActorSetMoveTarget);
 }
 
 // SC_MOVE_BY(x, y, z): sends the actor towards its position plus (x, y, z).
-Sint32 fdActorScriptApplyRelativePos(ACTOR *actor)
+Sint32 fdActorScriptMoveBy(ACTOR *actor)
 {
     Uint8  *commandBytes = (Uint8 *)(actor->script + actor->scriptCursor);
     Sint32 *arguments    = (Sint32 *)(commandBytes + 4);
@@ -360,7 +360,7 @@ Sint32 fdActorScriptApplyRelativePos(ACTOR *actor)
 }
 
 // SC_FACE_WATCHED: turns the actor to face its watched actor across the ground.
-Sint32 fdActorScriptStoreAngleToWatchedActor(ACTOR *actor)
+Sint32 fdActorScriptFaceWatched(ACTOR *actor)
 {
     ACTOR *target;
 
@@ -371,7 +371,7 @@ Sint32 fdActorScriptStoreAngleToWatchedActor(ACTOR *actor)
 }
 
 // SC_MOVE_TO_WATCHED: sends the actor towards its watched actor.
-Sint32 fdActorScriptApplyWatchedActorPos(ACTOR *actor)
+Sint32 fdActorScriptMoveToWatched(ACTOR *actor)
 {
     ACTOR *target;
 
@@ -383,7 +383,7 @@ Sint32 fdActorScriptApplyWatchedActorPos(ACTOR *actor)
 
 // SC_MOVE_LOCAL(a, b): sends the actor towards its position plus an offset that is never filled in;
 // the operands are skipped unread.
-Sint32 fdActorScriptApplyLocalOffsetPos(ACTOR *actor)
+Sint32 fdActorScriptMoveLocal(ACTOR *actor)
 {
     Sint32 localOffset[3];
 

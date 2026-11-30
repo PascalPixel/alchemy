@@ -402,14 +402,13 @@ void mnWindowMarkVisibleTextTiles(void)
 }
 
 // Frees the text tiles of the second range (the TEXT_TILES tiles from TEXT_EXTRA_TILE_FIRST), and
-// with allowAlternateTiles set lets text take that range too; the first range's tiles keep their
-// state.
-void mnTextUseExtraTiles(Sint32 allowAlternateTiles)
+// with allow set lets text take that range too; the first range's tiles keep their state.
+void mnTextUseExtraTiles(Sint32 allow)
 {
     WIN_STATE *state = WINDOW_STATE;
     Sint32     i;
 
-    if (allowAlternateTiles)
+    if (allow)
     {
         state->extraTextTiles = 1;
         for (i = TEXT_TILES; i < 2 * TEXT_TILES; i++)
@@ -588,7 +587,7 @@ void mnTextDrawMessage(Sint32 msg, Sint32 window, Sint32 x, Sint32 y)
     WIN_STATE *state  = WINDOW_STATE;
 
     state->textBufEnd = 0;
-    mnMessageDecode(msg, 1);
+    mnMessageDecode(msg, TRUE);
     state->textBuf[state->textBufEnd] = 0;
     state->textBufEnd                 = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
     mnTextDrawWideStringAtOffset(state->textBuf, (WINDOW *)window, x, y);
@@ -607,11 +606,12 @@ void mnTextDrawMessageAsTiles(Sint32 msg, WINDOW *window, Uint32 offsetX, Uint32
 
     state             = WINDOW_STATE;
     state->textBufEnd = 0;
-    mnMessageDecode(msg, 1);
+    mnMessageDecode(msg, TRUE);
 
     state->textBuf[state->textBufEnd] = 0;
     state->textBufEnd                 = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
 
+    // The tilemap cell the text starts in, past the border, in rows of BG_SCREEN_WIDTH entries.
     cell = ((window->y + (offsetY >> 3) + 1) << 5) + (window->x + (offsetX >> 3)) + 1;
     if (cell < BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT)
     {
@@ -656,8 +656,8 @@ void mnTextDrawStringAtOffset(Uint8 *text, WINDOW *window, Sint32 offsetX, Sint3
     WIN_STATE *state;
     Uint32     cell;
     Sint32     vram;
-    Sint32     src;
-    Sint32     dest;
+    Sint32     entry;
+    Sint32     mirror;
     Sint32     phase;
 
     buf   = syHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
@@ -670,12 +670,12 @@ void mnTextDrawStringAtOffset(Uint8 *text, WINDOW *window, Sint32 offsetX, Sint3
     // keeps its buffer taken. BUGFIX releases it either way.
     if (cell < BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT)
     {
-        vram   = (Sint32)WINDOW_TILEMAP_VRAM;
-        cell  *= 2;
-        dest   = vram + cell;
-        src    = (Sint32)state->tilemap + cell;
-        phase  = offsetX & 7;
-        mnTextDrawStringAsTiles(buf, (Uint16 *)src, (Uint16 *)dest, phase);
+        vram    = (Sint32)WINDOW_TILEMAP_VRAM;
+        cell   *= 2;
+        mirror  = vram + cell;
+        entry   = (Sint32)state->tilemap + cell;
+        phase   = offsetX & 7;
+        mnTextDrawStringAsTiles(buf, (Uint16 *)entry, (Uint16 *)mirror, phase);
 #if !FIX_STRING_BUFFER_LEAK
         syHeapRelease(buf);
 #endif
@@ -743,8 +743,8 @@ void mnTextDrawPrefixedNumberAtOffset(
     Uint32     cell;
     WIN_STATE *state;
     Sint32     vram;
-    Sint32     src;
-    Sint32     dest;
+    Sint32     entry;
+    Sint32     mirror;
     Sint32     phase;
 
     state = WINDOW_STATE;
@@ -770,12 +770,12 @@ void mnTextDrawPrefixedNumberAtOffset(
         ((window->y + ((Uint32)offsetY >> 3) + 1) << 5) + (window->x + ((Uint32)offsetX >> 3)) + 1;
     if (cell < BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT)
     {
-        vram   = (Sint32)WINDOW_TILEMAP_VRAM;
-        cell  *= 2;
-        dest   = vram + cell;
-        src    = (Sint32)state->tilemap + cell;
-        phase  = offsetX & 7;
-        mnTextDrawStringAsTiles((Uint16 *)output, (Uint16 *)src, (Uint16 *)dest, phase);
+        vram    = (Sint32)WINDOW_TILEMAP_VRAM;
+        cell   *= 2;
+        mirror  = vram + cell;
+        entry   = (Sint32)state->tilemap + cell;
+        phase   = offsetX & 7;
+        mnTextDrawStringAsTiles((Uint16 *)output, (Uint16 *)entry, (Uint16 *)mirror, phase);
     }
 }
 

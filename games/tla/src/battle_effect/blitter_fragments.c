@@ -85,3 +85,11 @@ FRAGMENT BattleEffectCopy8Reverse(void)
     pixel     = *picture--;
     *canvas++ = pixel;
 }
+
+FRAGMENT BattleEffectTransparentForward(void)
+{
+    pixel = *picture++;
+    if (pixel != 0)
+        *canvas = pixel;
+    canvas++;
+}

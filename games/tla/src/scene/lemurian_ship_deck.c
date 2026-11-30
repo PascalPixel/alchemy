@@ -59,17 +59,18 @@ enum
 // number of the exit to the cabins and leave by it.
 typedef enum LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR
 {
-    // The head of the sandy path down to the shore, metatiles (14, 4) to (19, 4).
+    // The head of the sandy path down to the shore, metatiles (14, 5) to (19, 5).
     METATILE_BEHAVIOR_HEAD_OF_PATH = 10,
-    // The row below it, metatiles (12, 5) to (21, 5).
+    // The row below it, metatiles (12, 6) to (21, 6).
     METATILE_BEHAVIOR_TOP_OF_SHORE,
-    // The shallows at the foot of the rope ladder on the ship's side, metatile (27, 27).
+    // The shallows at the foot of the rope ladder on the ship's side, metatile (27, 28).
     METATILE_BEHAVIOR_FOOT_OF_LADDER,
-    // The cabin door's face, metatile (22, 24), which Felix checks.
+    // The cabin door's face, metatile (22, 25), which Felix checks.
     METATILE_BEHAVIOR_CABIN_DOOR = 14,
-    // The deck east of the cabin door, metatiles (72, 25) and (72, 26).
+    // The deck two metatiles east of the cabin door, by the rail: metatiles (24, 26) and (24, 27)
+    // of the deck's map layer, the door's step metatiles being (22, 26) and (22, 27).
     METATILE_BEHAVIOR_EAST_OF_DOOR,
-    // The metatiles either side of those, (71, 25), (73, 25), (71, 26) and (73, 26).
+    // The metatiles either side of those, (23, 26), (25, 26), (23, 27) and (25, 27).
     METATILE_BEHAVIOR_BESIDE_EAST_OF_DOOR
 } LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR;
 
@@ -737,18 +738,14 @@ void scLemurianShipDeckFreezePuddle(void)
     fdFlagBlockApplyFlags(LemurianShipDeckPuddles);
 }
 
-// Felix steps onto the deck just east of the cabin door, metatiles (72, 25) and (72, 26), before
-// Piers has come aboard. The first two times nothing visible happens; the third time Kraden comes
-// out, walks east and says, "Well, there's no point in hanging around here all day. Let's go see
-// about finding ourselves a ship we can use.", and goes back into the party.
+// Felix steps onto the deck two metatiles east of the cabin door, by the rail, metatiles (24, 26)
+// and (24, 27), before Piers has come aboard. The first two times nothing visible happens; the
+// third time Kraden comes out, walks east and says, "Well, there's no point in hanging around here
+// all day. Let's go see about finding ourselves a ship we can use.", and goes back into the party.
 //
 // A step counts only after Felix has stepped beside those metatiles
 // (scLemurianShipDeckStepBesideEastOfDoor). The scene's temporary flags count the steps, and
 // FLAG_KRADEN_WENT_TO_FIND_A_SHIP ends it for good.
-//
-// XXX: which of the deck's metatiles are these, given as (72, 25) and (72, 26) when the cabin door
-// is at (22, 25) and Kraden walks out to (26, 26); a render of the shore with them marked would
-// settle it.
 void scLemurianShipDeckKradenGoesToFindShip(void)
 {
     ACTOR *actor;

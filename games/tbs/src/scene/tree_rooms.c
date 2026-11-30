@@ -87,7 +87,7 @@ extern CUE               TreeRoomsCues[];
 extern Sint32            TreeRoomsTintIndex;
 
 // Tret's face in the north wall of his room (SPRITE_TRET), the first actor placed after the party,
-// and a second Tret actor (SPRITE_TRET_RAISED) placed at the same spot.
+// and a second Tret actor (SPRITE_TRET_GENTLE) placed at the same spot.
 //
 // Both speak Tret's lines. The face scorns the party before the battle; the second roars before it
 // and speaks every line after it.
@@ -1538,7 +1538,7 @@ ACTOR_PLACE TreeRoomsActorPlacements[] = {
         0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TRET, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         168, 0, 48, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TRET_RAISED, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
+    ACTOR_PLACEMENT(SPRITE_TRET_GENTLE, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         168, 0, 48, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };

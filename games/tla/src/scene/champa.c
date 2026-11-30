@@ -1545,6 +1545,9 @@ void scChampaMeetAlex(void)
     // "What you learned on this quest?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
+    // One unit past east. Sheba turns from due west by the south, toward the viewer, just as east
+    // itself would take her (fdActorStepAngle turns a half turn the same way), so the unit changes
+    // nothing on screen.
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_EAST + 1);
     scFieldScriptWait(25);
     scChampaJennaAndShebaLookPuzzled(ACTOR_JENNA, ACTOR_SHEBA);

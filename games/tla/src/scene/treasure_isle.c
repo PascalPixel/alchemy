@@ -181,9 +181,8 @@ enum
     SPIKY_ROCK_BROKEN = 9
 };
 
-// Draws one of a listed spiky rock's pictures over its metatile.
-// XXX: why the picture goes to x + 63 and z - 2 of the rock's metatile; where the map keeps its
-// upper layer in MapGridMetatileBuffer would settle it.
+// Draws one of a listed spiky rock's pictures over its metatile, on the map's upper layer, which
+// the map keeps 64 metatiles east of the ground: from a metatile west of the rock and two north.
 #define DRAW_SPIKY_ROCK(metatiles, index, picture)                                                 \
     fdMapGridCopyMetatilesLayered(                                                                 \
         picture, 100, 3, 4, (metatiles)[index].x + 63, (metatiles)[index].z - 2)

@@ -209,6 +209,27 @@ enum
     ACTOR_SAND_TABLET = 12
 };
 
+// Susa's sheet's animations in the lair (susa.tsv): lying on his back, worn out; his sword swung
+// down; heaving a cask up over his head; his sword drawn, held low; and bent over, pushing a cask.
+enum
+{
+    ANIM_SUSA_LYING_DOWN = 5,
+    ANIM_SUSA_SLASH,
+    ANIM_SUSA_HEAVE,
+    ANIM_SUSA_SWORD_DRAWN,
+    ANIM_SUSA_PUSH
+};
+
+// The Serpent's animations (serpent.tsv): its head down at the cup, drinking; dozing, glutted with
+// Dragonsbane; rearing up and roaring; and turned to grey stone.
+enum
+{
+    ANIM_SERPENT_DRINKING = 1,
+    ANIM_SERPENT_DOZING,
+    ANIM_SERPENT_ROARING,
+    ANIM_SERPENT_STONE
+};
+
 // The entrance room (SceneIdGaiaRockInsideEntrance): the two great red faces that stand in the
 // doorways either side of the altar until the Dancing Idol dances on it, and the two stumps Felix
 // Moves out of the way on the path to the maze.
@@ -365,7 +386,7 @@ void                                        scGaiaRockInsideRestoreSusa(void);
 
 void               scGaiaRockInsidePlacePlatform(Sint32 id, Sint32 x, Sint32 z);
 
-void               scGaiaRockInsideSetPlatformMode(Uint32 id, Sint8 mode);
+void               scGaiaRockInsideReadyPlatform(Uint32 id, Sint8 animation);
 void               scGaiaRockInsideSwayPlatforms(void);
 
 void               scGaiaRockInsideBlankLayer(Sint32 layer, Sint32 keep);
@@ -426,17 +447,13 @@ void scGaiaRockInsideJumpDownCobwebPit(void)
         GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_B);
 }
 
-// Includes the shared fdEffectAdvanceMotion in this scene. Neither it nor its caller
-// scGaiaRockInsideRaiseDust exists in the Japanese scene.
+// The landing in a ring of dust below the cobweb room's pit, which the Japanese edition lacks.
 #if PIT_FALL_DUST_LANDING
 #    include "../field/field_effect_advance_motion.c"
-#endif
 
-#if PIT_FALL_DUST_LANDING
 // Felix lands in the twin altars' room after jumping down the cobweb room's pit
 // (scGaiaRockInsideJumpDownCobwebPit): he drops in from 130 pixels up, east of the east altar's
 // face, into a ring of dust with a thump that shakes the room, and sits a moment before he stands.
-// The Japanese edition has no form of this function here.
 void scGaiaRockInsideRaiseDust(void)
 {
     ACTOR         *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1193,19 +1210,9 @@ extern Uint32 OrbitSparkScript[];
 #include "shared/orbit_spark_spawn.c"
 #include "shared/orbiter_spiral.c"
 
-// Moves around in a circle.
 #include "shared/orbit_update.c"
 #include "shared/actor_aim_at_watched.c"
 #include "shared/actor_step_to_watched.c"
-
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
 
 #include "shared/actor_emit_sparkles.c"
 
@@ -1459,15 +1466,6 @@ void scEffectAdvanceMotionLocal(FIELD_OBJECT *object)
     effect->scaleY     += effect->scaleRateY;
     sprite->rotation   += effect->spin;
 }
-
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
 
 // A ring of dust spreads from where the slate rises, one puff every eighth of a turn.
 void scGaiaRockInsideRingOfDust(void)
@@ -2188,8 +2186,8 @@ void scGaiaRockInsideTurnFaceToAltar(Sint32 faceId, Sint32 altarId)
 }
 
 // Readies a leafy platform to carry the party: it floats 16 pixels up, keeps the place it stands
-// on now as the home it sways out from, and plays animation mode.
-void scGaiaRockInsideSetPlatformMode(Uint32 id, Sint8 mode)
+// on now as the home it sways out from, and plays the given animation.
+void scGaiaRockInsideReadyPlatform(Uint32 id, Sint8 animation)
 {
     ACTOR *actor          = fdActorGet(id);
 
@@ -2200,7 +2198,7 @@ void scGaiaRockInsideSetPlatformMode(Uint32 id, Sint8 mode)
     actor->y.fixed        = toFIXED(16);
     actor->timer          = FIXEDtoINT(actor->x.fixed);
     actor->userValue      = FIXEDtoINT(actor->z.fixed);
-    fdActorSetAnimation(id, mode);
+    fdActorSetAnimation(id, animation);
 }
 
 // Sends a platform gliding to dx and dz metatiles from its home.
@@ -2272,8 +2270,8 @@ void scGaiaRockInsideSwayPlatforms(void)
 extern Sint16 GaiaRockInsidePlatformPlaces[][2];
 
 // Sets the platforms swaying: unless the party keeps its place, clears the sway's tick and places
-// each platform, then starts the sway's event.
-void          scGaiaRockInsideStartPlatforms(Uint8 mode)
+// each platform, playing the given animation, then starts the sway's event.
+void          scGaiaRockInsideStartPlatforms(Uint8 animation)
 {
     Uint16 *tick    = &SceneStateWork.tick;
     Uint16 *pending = &SceneStateWork.pending;
@@ -2292,7 +2290,7 @@ void          scGaiaRockInsideStartPlatforms(Uint8 mode)
             fdActorSetPosFX(id,
                             FIELD_HALF_METATILE_ORIGIN(GaiaRockInsidePlatformPlaces[i][0]),
                             FIELD_HALF_METATILE_ORIGIN(GaiaRockInsidePlatformPlaces[i][1]));
-            scGaiaRockInsideSetPlatformMode(id, mode);
+            scGaiaRockInsideReadyPlatform(id, animation);
         }
     }
     sySetTickEvent(scGaiaRockInsideSwayPlatforms, EVENT_PASS_TICK);
@@ -2453,12 +2451,12 @@ Sint32        scInit(void)
                 sySoundPlay(SE_EYES_GLOW);
                 scGaiaRockInsideDrawSunbeams();
                 fdScriptWait(15);
-                fdActorSetAnimationById(ACTOR_SERPENT, 3);
+                fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_ROARING);
                 sySoundPlay(SE_SEA_OF_TIME_OPENS);
                 fdMapGridSetShake(2, 2, 1);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
                 fdScriptWait(120);
-                fdActorSetAnimationById(ACTOR_SERPENT, 1);
+                fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_DRINKING);
                 fdScriptWait(60);
                 syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
                 syImportScriptSetExitRequest(ending);
@@ -2470,7 +2468,7 @@ Sint32        scInit(void)
             syGameFlagSet(FLAG_RETREAT_BLOCKED);
             if (fdScriptGetFlag(FLAG_SERPENT_SLAIN))
             {
-                fdActorSetAnimationById(ACTOR_SERPENT, 4);
+                fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_STONE);
                 fdMapGridCopyMetatilesLayered(85, 72, 5, 2, 30, 19);
                 fdActorSetPos(ACTOR_CASK, 0, 0);
                 fdActorSetPos(ACTOR_SUSA, 0, 0);
@@ -2506,12 +2504,12 @@ Sint32        scInit(void)
                     flag = fdScriptGetFlag(FLAG_SUSA_ATTACKED_SERPENT);
                     if (flag != 0)
                     {
-                        fdActorSetAnimationById(ACTOR_SERPENT, 2);
+                        fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_DOZING);
                         fdActorSetPos(ACTOR_CASK, 0, 0);
                         fdActorSetPos(ACTOR_SUSA, 432, 320);
                         fdActorSetSpritePriority(ACTOR_SUSA, 3);
                         fdMapGridCopyMetatileAttributes(30, 19, 1, 1, 27, 19);
-                        fdActorSetAnimationById(ACTOR_SUSA, 5);
+                        fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_LYING_DOWN);
                     }
                     else
                     {
@@ -2527,7 +2525,7 @@ Sint32        scInit(void)
                         fdActorSetPos(ACTOR_SUSA, 456, 360);
                         fdActorSetMovementTypeById(ACTOR_SUSA, MOVEMENT_TYPE_STAND);
                         fdActorFaceDirection(ACTOR_SUSA, FACING_NORTHEAST, 0);
-                        fdActorSetAnimationById(ACTOR_SERPENT, 2);
+                        fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_DOZING);
                         fdScriptStartScreenTransition();
                         fdScriptWaitTransitionTicks();
                         fdCameraMoveToFX(toFIXED(488), -1, toFIXED(384), 1);
@@ -2540,14 +2538,14 @@ Sint32        scInit(void)
                         fdActorSetAnimationAndWait(ACTOR_SUSA, ANIM_NOD);
                         // "I will defeat you before the next full moon and rescue..."
                         fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
-                        fdActorSetAnimationById(ACTOR_SUSA, 8);
+                        fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_SWORD_DRAWN);
                         // "All right, you so-called guardian! Let's see what you've got!"
                         fdScriptShowMessageAndWait(
                             SPEAKER_WINDOW_ABOVE | SPEAKER_PORTRAIT_RIGHT | ACTOR_SUSA, 0);
                         susa->speedLimit = toFIXED(3) / 2;
                         fdActorSetDestinationById(ACTOR_SUSA, 488, 328);
                         fdScriptWait(5);
-                        fdActorSetAnimationById(ACTOR_SUSA, 6);
+                        fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_SLASH);
                         fdScriptWait(10);
                         susa->velocityY = toFIXED(6);
                         fdScriptWait(10);
@@ -2585,13 +2583,13 @@ Sint32        scInit(void)
                         fdActorWaitForMoveById(ACTOR_SUSA);
                         fdActorShowEmoteById(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_QUESTION, 20);
                         fdScriptWait(30);
-                        fdActorSetAnimationById(ACTOR_SUSA, 8);
+                        fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_SWORD_DRAWN);
                         fdScriptWait(10);
                         susa->speedLimit = toFIXED(3) / 2;
                         fdActorSetDestinationById(ACTOR_SUSA, 488, 328);
                         fdScriptWait(14);
                         susa->velocityY = toFIXED(6);
-                        fdActorSetAnimationById(ACTOR_SUSA, 6);
+                        fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_SLASH);
                         fdScriptWait(10);
                         sySoundPlay(SE_CRUMBLE);
                         {
@@ -2662,7 +2660,7 @@ Sint32        scInit(void)
                         fdActorWalkToById(ACTOR_SUSA, 432, 320);
                         fdScriptWait(10);
                         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                        fdActorSetAnimationById(ACTOR_SUSA, 5);
+                        fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_LYING_DOWN);
                         fdScriptWait(30);
                         fdCameraMoveToActorById(ACTOR_SUSA, 1);
                         fdCameraWaitForArrival();
@@ -2713,7 +2711,7 @@ Sint32        scInit(void)
                 syGameFlagSet(FLAG_SERPENT_SLAIN);
                 fdScriptSetMessageId((Sint32)MsgFieldItLooksLikeTheDragon);
                 fdActorSetPos(ACTOR_CASK, 0, 0);
-                fdActorSetAnimationById(ACTOR_SERPENT, 3);
+                fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_ROARING);
                 fdActorGetById(ACTOR_KRADEN)->speedLimit = toFIXED(1);
                 slow                                     = toFIXED(1) / 2;
                 susa                                     = fdActorGetById(ACTOR_SUSA);
@@ -2754,13 +2752,13 @@ Sint32        scInit(void)
                 fdActorFaceActorById(ACTOR_KRADEN, ACTOR_SUSA, 0);
                 fdActorFaceActorById(ACTOR_SUSA, ACTOR_SERPENT, 0);
                 fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-                fdActorSetAnimationById(ACTOR_SUSA, 8);
+                fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_SWORD_DRAWN);
                 // "Be still, serpent, and I will grant you peace."
                 fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
                 susa->speedLimit = toFIXED(3) / 2;
                 fdActorSetDestination(ACTOR_SUSA, 488, 328);
                 fdScriptWait(5);
-                fdActorSetAnimationById(ACTOR_SUSA, 6);
+                fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_SLASH);
                 fdScriptWait(10);
                 susa->velocityY = toFIXED(6);
                 fdScriptWait(10);
@@ -2782,7 +2780,7 @@ Sint32        scInit(void)
                 fdPaletteFadeSetTarget(RGB_WHITE, 0);
                 fdPaletteFadeStartInterpolation(10);
                 fdScriptWait(60);
-                fdActorSetAnimationById(ACTOR_SERPENT, 4);
+                fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_STONE);
                 fdMapGridCopyMetatilesLayered(85, 72, 5, 2, 30, 19);
                 susa->y.fixed    = -toFIXED(32);
                 susa->velocityY  = 0;
@@ -2918,7 +2916,7 @@ Sint32        scInit(void)
             fdScriptEndLastingPsynergy(0);
             fdActorSetPos(ACTOR_CASK, 0, 0);
             fdActorSetPos(ACTOR_SUSA, 430, 320);
-            fdActorSetAnimationById(ACTOR_SUSA, 5);
+            fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_LYING_DOWN);
             fdActorSetAnimationById(room->leaderActorId, ANIM_COLLAPSE);
             fdScriptStartScreenTransition();
             fdScriptWaitTransitionTicks();
@@ -3286,7 +3284,7 @@ void scGaiaRockInsideLayMaze(Sint32 seed)
     PATH          *path;
     PATH_STEP     *steps;
     PATH_METATILE *metatile;
-    Sint32         x, y, nx, ny, step, tries, direction, v, next;
+    Sint32         x, y, nx, ny, step, tries, direction, leadsTo, next;
     Uint32         saved;
 
     saved = RandWork;
@@ -3300,32 +3298,31 @@ void scGaiaRockInsideLayMaze(Sint32 seed)
 restart:
     grid = syHeapCallAlternatePool(syHeapAllocateEWRAM, sizeof *grid);
     syWordsClearEntry(grid, sizeof *grid);
+    // Marks the grid's border, rows and columns 0 and GRID_WIDTH; step counts along them here,
+    // before the walk numbers its steps, and southOffset is a byte offset along row GRID_WIDTH.
     // BUG: this runs 29 times, so row 28 and column 28 lie past the 28 by 28 metatiles and the last
     // row's marks land after the block.
     {
-        PATH_METATILE *a, *b, *e;
-        Sint32         o, t;
-        x    = GRID_WIDTH / 2;
-        y    = GRID_WIDTH / 2;
-        o    = 0;
-        b    = &AT(GRID_WIDTH, 0);
-        // step counts the border's metatiles here, before the walk numbers its steps: a runs down
-        // column 0 and b down column GRID_WIDTH, e along row 0, and the byte offset o along row
-        // GRID_WIDTH.
-        step = GRID_WIDTH;
-        a    = grid->metatiles;
-        e    = grid->metatiles;
+        PATH_METATILE *westEdge, *eastEdge, *northEdge;
+        Sint32         southOffset, offset;
+        x           = GRID_WIDTH / 2;
+        y           = GRID_WIDTH / 2;
+        southOffset = 0;
+        eastEdge    = &AT(GRID_WIDTH, 0);
+        step        = GRID_WIDTH;
+        westEdge    = grid->metatiles;
+        northEdge   = grid->metatiles;
         do
         {
-            a->step  = MAZE_BORDER;
-            a       += GRID_WIDTH;
-            b->step  = MAZE_BORDER;
-            b       += GRID_WIDTH;
-            e->step  = MAZE_BORDER;
-            e++;
-            t = o + GRID_WIDTH * GRID_WIDTH * sizeof(PATH_METATILE);
-            ((PATH_METATILE *)((Sint8 *)grid + t))->step  = MAZE_BORDER;
-            o                                            += sizeof(PATH_METATILE);
+            westEdge->step   = MAZE_BORDER;
+            westEdge        += GRID_WIDTH;
+            eastEdge->step   = MAZE_BORDER;
+            eastEdge        += GRID_WIDTH;
+            northEdge->step  = MAZE_BORDER;
+            northEdge++;
+            offset = southOffset + GRID_WIDTH * GRID_WIDTH * sizeof(PATH_METATILE);
+            ((PATH_METATILE *)((Sint8 *)grid + offset))->step  = MAZE_BORDER;
+            southOffset                                       += sizeof(PATH_METATILE);
             step--;
         } while (step >= 0);
     }
@@ -3379,6 +3376,9 @@ restart:
         y               = ny;
     }
 
+    // Each step's four ways out. A way onto the step after it or the one before leads there. Any
+    // other way, where the path came in straight from the opposite side, leads back along it to the
+    // step where it last turned, and otherwise into the same step again.
     x = GRID_WIDTH / 2;
     y = GRID_WIDTH / 2;
     for (step = 1; step <= MAZE_STEPS; step = next)
@@ -3387,118 +3387,118 @@ restart:
         next     = step + 1;
 
         {
-            Sint32 c;
+            Sint32 seen;
 
-            v = step;
-            c = AT(x, y + 1).step;
+            leadsTo = step;
+            seen    = AT(x, y + 1).step;
 
-            if (c == next)
-                v = next;
-            else if (c == step - 1)
-                v = c;
+            if (seen == next)
+                leadsTo = next;
+            else if (seen == step - 1)
+                leadsTo = seen;
             else
             {
-                PATH_METATILE *p = metatile;
+                PATH_METATILE *metatileBehind = metatile;
                 do
                 {
-                    p -= GRID_WIDTH;
-                    c  = p->step;
-                    if (c != v - 1)
+                    metatileBehind -= GRID_WIDTH;
+                    seen            = metatileBehind->step;
+                    if (seen != leadsTo - 1)
                     {
                         break;
                     }
-                    v = c;
+                    leadsTo = seen;
                 } while (1);
             }
-            if (v == 0)
-                v = 1;
+            if (leadsTo == 0)
+                leadsTo = 1;
         }
-        steps[step].next[MAZE_SOUTH] = v;
+        steps[step].next[MAZE_SOUTH] = leadsTo;
 
         {
-            Sint32 c;
+            Sint32 seen;
 
-            v = step;
-            c = AT(x, y - 1).step;
+            leadsTo = step;
+            seen    = AT(x, y - 1).step;
 
-            if (c == next)
-                v = next;
-            else if (c == step - 1)
-                v = c;
+            if (seen == next)
+                leadsTo = next;
+            else if (seen == step - 1)
+                leadsTo = seen;
             else
             {
-                PATH_METATILE *p = AT_ADDRESS(x, y);
+                PATH_METATILE *metatileBehind = AT_ADDRESS(x, y);
                 do
                 {
-                    p += GRID_WIDTH;
-                    c  = p->step;
-                    if (c != v - 1)
+                    metatileBehind += GRID_WIDTH;
+                    seen            = metatileBehind->step;
+                    if (seen != leadsTo - 1)
                     {
                         break;
                     }
-                    v = c;
+                    leadsTo = seen;
                 } while (1);
             }
-            if (v == 0)
-                v = 1;
+            if (leadsTo == 0)
+                leadsTo = 1;
         }
-        steps[step].next[MAZE_NORTH] = v;
+        steps[step].next[MAZE_NORTH] = leadsTo;
 
         {
-            Sint32 c;
+            Sint32 seen;
 
-            v = step;
-            c = AT(x - 1, y).step;
+            leadsTo = step;
+            seen    = AT(x - 1, y).step;
 
-            if (c == next)
-                v = next;
-            else if (c == step - 1)
-                v = c;
+            if (seen == next)
+                leadsTo = next;
+            else if (seen == step - 1)
+                leadsTo = seen;
             else
             {
                 nx = x;
                 do
                 {
-                    c = AT(++nx, y).step;
-                    if (c != v - 1)
+                    seen = AT(++nx, y).step;
+                    if (seen != leadsTo - 1)
                     {
                         break;
                     }
-                    v = c;
+                    leadsTo = seen;
                 } while (1);
             }
-            if (v == 0)
-                v = 1;
+            if (leadsTo == 0)
+                leadsTo = 1;
         }
-        steps[step].next[MAZE_WEST] = v;
+        steps[step].next[MAZE_WEST] = leadsTo;
 
         {
-            Sint32 c;
+            Sint32 seen;
 
-            v = step;
-            c = AT(x + 1, y).step;
+            leadsTo = step;
+            seen    = AT(x + 1, y).step;
 
-            if (c == next)
-                v = next;
-            else if (c == step - 1)
-                v = c;
+            if (seen == next)
+                leadsTo = next;
+            else if (seen == step - 1)
+                leadsTo = seen;
             else
             {
                 nx = x;
                 do
                 {
-                    c = AT(--nx, y).step;
-                    if (c != v - 1)
+                    seen = AT(--nx, y).step;
+                    if (seen != leadsTo - 1)
                     {
                         break;
                     }
-                    v = c;
+                    leadsTo = seen;
                 } while (1);
             }
-            if (v == 0)
-                v = 1;
+            if (leadsTo == 0)
+                leadsTo = 1;
         }
-        steps[step].next[MAZE_EAST] = v;
+        steps[step].next[MAZE_EAST] = leadsTo;
         x                           = metatile->nextX;
         steps[step].number          = step;
         y                           = metatile->nextY;
@@ -3681,7 +3681,7 @@ Sint32 GaiaRockInsideAltarDropsScript[] = {
 Uint32 GaiaRockInsideLeaderStepsBackScript[] = {
     SC_MOVE(744, 0, 432),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
@@ -4001,14 +4001,14 @@ Sint32 GaiaRockInsideSusaFeedsSerpentScript[] = {
     SC_WAIT(15),
     SC_SPEED(0.25),
     SC_SET(SW_STEERING, 0),
-    SC_ANIMATION(9),
+    SC_ANIMATION(ANIM_SUSA_PUSH),
     SC_CALL(scGaiaRockInsideSusaPushesCask),
     SC_MOVE_BY(16, 0, 0),
     SC_SYNC,
     SC_SPEED(1),
     SC_SET(SW_STEERING, 1),
     SC_SET(SW_FACING, FACING_SOUTH),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(0, 0, 16),
     SC_SYNC,
     SC_SET(SW_FACING, FACING_WEST),
@@ -4017,12 +4017,12 @@ Sint32 GaiaRockInsideSusaFeedsSerpentScript[] = {
     SC_SET(SW_FACING, FACING_NORTH),
     SC_SPEED(0.5),
     SC_CALL(scGaiaRockInsideSusaThrowsCask),
-    SC_ANIMATION(7),
+    SC_ANIMATION(ANIM_SUSA_HEAVE),
     SC_WAIT(15),
     SC_MOVE(472, 0, 360),
     SC_SYNC,
     SC_WAIT(10),
-    SC_ANIMATION(0),
+    SC_ANIMATION(ANIM_STILL),
     SC_CALL(scGaiaRockInsideCaskEmpties),
     SC_WAIT(20),
     SC_SET(SW_FACING, FACING_EAST),
@@ -4035,11 +4035,11 @@ Sint32 GaiaRockInsideSusaFeedsSerpentScript[] = {
     SC_WAIT(10),
     SC_SPEED(1),
     SC_SET(SW_FACING, FACING_SOUTH),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(472, 0, 456),
     SC_SYNC,
     SC_SET(SW_FACING, FACING_WEST),
-    SC_ANIMATION(0),
+    SC_ANIMATION(ANIM_STILL),
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
 
@@ -4212,7 +4212,9 @@ CUE GaiaRockInsideCues[] = {
 CUE GaiaRockInsideLairCues[] = {
     {CUE_RAISED,
      RAISED_SUSA_BLOCKED, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideSusaSaysMoveAside)},
-    {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_ENTRANCE_B, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_ENTRANCE_B},
     {CUE_STEP, METATILE_BEHAVIOR_BY_SUSA, FLAG_MET_SUSA, SCRIPT_REF(scGaiaRockInsideMeetSusa)},
     {CUE_TALK, ACTOR_SUSA, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideTalkToSusa)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
@@ -4237,7 +4239,9 @@ CUE GaiaRockInsideLairCues[] = {
 };
 
 CUE GaiaRockInsideSlainLairCues[] = {
-    {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_ENTRANCE_B, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_ENTRANCE_B},
     {CUE_STEP,
      METATILE_BEHAVIOR_BEFORE_SERPENT, CONDITION_ALWAYS,
      SCRIPT_REF(scGaiaRockInsideRaiseSandTablet)},
@@ -4259,16 +4263,36 @@ CUE GaiaRockInsideSlainLairCues[] = {
 };
 
 CUE GaiaRockInsideEntranceCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 10, CONDITION_ALWAYS, 10},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_ENTRANCE, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_ENTRANCE},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_STUMPS, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_STUMPS},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_ENTRANCE_STUMPS_TO_ALTAR, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_ENTRANCE_STUMPS_TO_ALTAR},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_INSIDE_MAZE, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_INSIDE_MAZE},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_WEST_PASSAGE, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_WEST_PASSAGE},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_ENTRANCE_WEST_PASSAGE_TO_ALTAR, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_ENTRANCE_WEST_PASSAGE_TO_ALTAR},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_INSIDE_PLATFORMS_WEST, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_INSIDE_PLATFORMS_WEST},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_EAST_PASSAGE, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_EAST_PASSAGE},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_ENTRANCE_EAST_PASSAGE_TO_ALTAR, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_ENTRANCE_EAST_PASSAGE_TO_ALTAR},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_INSIDE_PLATFORMS_EAST, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_ENTRANCE_TO_GAIA_ROCK_INSIDE_PLATFORMS_EAST},
     {CUE_TALK, ACTOR_ENTRANCE_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideCheckAltar)},
     {USE_ITEM_ON_ACTOR(ITEM_DANCING_IDOL),
      CUE_SUBJECT_OWN_EFFECT | ACTOR_ENTRANCE_ALTAR, CONDITION_ALWAYS,
@@ -4282,9 +4306,15 @@ CUE GaiaRockInsideEntranceCues[] = {
 };
 
 CUE GaiaRockInsideTwinAltarsCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_PLATFORMS, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_PLATFORMS},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_COBWEB_NORTHWEST, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_COBWEB_NORTHWEST},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A},
     {CUE_TALK, ACTOR_WEST_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockInsideCheckAltar)},
     {USE_ITEM_ON_ACTOR(ITEM_DANCING_IDOL),
      CUE_SUBJECT_OWN_EFFECT | ACTOR_WEST_ALTAR, CONDITION_ALWAYS,
@@ -4296,13 +4326,22 @@ CUE GaiaRockInsideTwinAltarsCues[] = {
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
      METATILE_BEHAVIOR_SUNBEAM_BUSHES, CONDITION_ALWAYS,
      SCRIPT_REF(scGaiaRockInsideCycloneClearsTwinAltarsBushes)},
+    // The table has no CUE_TABLE_END, only this Cyclone cue on no metatile behavior, so fdFindCue
+    // reads on into the platforms' room's cues below; each of their rows comes after one here
+    // that answers the same exit or Cyclone first, so the room behaves as if the table ended here.
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), -1, 0, 0},
 };
 
 CUE GaiaRockInsidePlatformsCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_ENTRANCE_EAST_A, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_ENTRANCE_EAST_A},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_ENTRANCE_EAST_B, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_ENTRANCE_EAST_B},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_PLATFORMS_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
      METATILE_BEHAVIOR_PLATFORMS_BUSHES, CONDITION_ALWAYS,
      SCRIPT_REF(scGaiaRockInsideCycloneStartsPlatforms)},
@@ -4311,15 +4350,26 @@ CUE GaiaRockInsidePlatformsCues[] = {
 
 CUE GaiaRockInsideCobwebCues[] = {
     {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH,
-     1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
+     GAIA_ROCK_INSIDE_COBWEB_WALL_TO_ALTAR_WEST, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_COBWEB_WALL_TO_ALTAR_WEST},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_COBWEB_ALTAR_WEST_TO_WALL, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_COBWEB_ALTAR_WEST_TO_WALL},
     {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH,
-     3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
+     GAIA_ROCK_INSIDE_COBWEB_WALL_TO_ALTAR_EAST, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_COBWEB_WALL_TO_ALTAR_EAST},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_COBWEB_ALTAR_EAST_TO_WALL, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_COBWEB_ALTAR_EAST_TO_WALL},
     {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING | FACING_NORTH,
-     5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7, CONDITION_ALWAYS, 7},
+     GAIA_ROCK_INSIDE_COBWEB_WALL_TO_COBWEB, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_COBWEB_WALL_TO_COBWEB},
+    {CUE_EXIT,
+     GAIA_ROCK_INSIDE_COBWEB_COBWEB_TO_WALL, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_COBWEB_COBWEB_TO_WALL},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_NORTHWEST, CONDITION_ALWAYS,
+     GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_NORTHWEST},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
      METATILE_BEHAVIOR_COBWEB_LEDGE, CONDITION_ALWAYS,
      SCRIPT_REF(scGaiaRockInsideJumpDownCobwebPit)},

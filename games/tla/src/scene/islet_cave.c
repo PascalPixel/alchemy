@@ -113,7 +113,7 @@ enum
 
 // Set once Tremor has shaken Serac out of the winged statue, or on entering once he is caught or
 // has run off to hide: the statue then stays still.
-#define FLAG_SERAC_REVEALED    FLAG_SCENE_TEMP_30
+#define FLAG_SERAC_REVEALED    FLAG_SCENE_TEMP(0x30)
 
 // Where the battle with the Sentinel puts the party back in its room: the spot it stood on.
 enum
@@ -467,13 +467,13 @@ enum
 // east side.
 enum
 {
-    FLAG_ISLET_CAVE_FIRST_LOG_MOVED   = FLAG_SCENE_TEMP_80,
-    FLAG_ISLET_CAVE_SECOND_LOG_MOVED  = FLAG_SCENE_TEMP_81,
-    FLAG_ISLET_CAVE_THIRD_LOG_MOVED   = FLAG_SCENE_TEMP_82,
-    FLAG_ISLET_CAVE_FOURTH_LOG_MOVED  = FLAG_SCENE_TEMP_83,
-    FLAG_ISLET_CAVE_FIFTH_LOG_MOVED   = FLAG_SCENE_TEMP_84,
-    FLAG_ISLET_CAVE_SIXTH_LOG_MOVED   = FLAG_SCENE_TEMP_85,
-    FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED = FLAG_SCENE_TEMP_86
+    FLAG_ISLET_CAVE_FIRST_LOG_MOVED   = FLAG_SCENE_TEMP(0x80),
+    FLAG_ISLET_CAVE_SECOND_LOG_MOVED  = FLAG_SCENE_TEMP(0x81),
+    FLAG_ISLET_CAVE_THIRD_LOG_MOVED   = FLAG_SCENE_TEMP(0x82),
+    FLAG_ISLET_CAVE_FOURTH_LOG_MOVED  = FLAG_SCENE_TEMP(0x83),
+    FLAG_ISLET_CAVE_FIFTH_LOG_MOVED   = FLAG_SCENE_TEMP(0x84),
+    FLAG_ISLET_CAVE_SIXTH_LOG_MOVED   = FLAG_SCENE_TEMP(0x85),
+    FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED = FLAG_SCENE_TEMP(0x86)
 };
 
 // Places a log lying west to east, three metatiles wide: at (x, z) if its flag says it is at the

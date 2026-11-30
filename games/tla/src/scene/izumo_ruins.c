@@ -103,12 +103,12 @@ enum
 
 // Set while Pound has driven a stake into the ground: each floor's first and second, and the upper
 // floor's third.
-#define FLAG_FIRST_STAKE_POUNDED  FLAG_SCENE_TEMP_00
-#define FLAG_SECOND_STAKE_POUNDED FLAG_SCENE_TEMP_01
-#define FLAG_THIRD_STAKE_POUNDED  FLAG_SCENE_TEMP_02
+#define FLAG_FIRST_STAKE_POUNDED  FLAG_SCENE_TEMP(0x00)
+#define FLAG_SECOND_STAKE_POUNDED FLAG_SCENE_TEMP(0x01)
+#define FLAG_THIRD_STAKE_POUNDED  FLAG_SCENE_TEMP(0x02)
 // Set once Frost has frozen a puddle on the upper floor.
-#define FLAG_WEST_PUDDLE_FROZEN   FLAG_SCENE_TEMP_03
-#define FLAG_EAST_PUDDLE_FROZEN   FLAG_SCENE_TEMP_04
+#define FLAG_WEST_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x03)
+#define FLAG_EAST_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x04)
 
 // The metatile between the ring's two south pillars, south of the stone tablet: kept a wall while
 // Move carries a pillar, so that none is set down there.

@@ -23,10 +23,10 @@
 #define FLAG_ASKED_ABOUT_EXPEDITION 0x85d
 
 // Whirlwind has scattered the weeds off the back yard's ladder, for this visit.
-#define FLAG_WEEDS_SCATTERED        FLAG_SCENE_TEMP_01
+#define FLAG_WEEDS_SCATTERED        FLAG_SCENE_TEMP(0x01)
 
 // The rope between the two posts, tied by Lash, for this visit.
-#define FLAG_NARIBWE_ROPE_TIED      FLAG_SCENE_TEMP_02
+#define FLAG_NARIBWE_ROPE_TIED      FLAG_SCENE_TEMP(0x02)
 
 // Naribwe, by the rows of the village's placements (the same before and after the return from
 // Kibombo).
@@ -610,9 +610,10 @@ extern Uint16 NaribweDoorOpening[];
     };
 
 // clang-format off
-// Unused: a list of the pilgrim and FLAG_SCENE_TEMP_00, in a flag block's pairs; nothing reads it.
+// Unused: a list of the pilgrim and FLAG_SCENE_TEMP(0x00), in a flag block's pairs; nothing reads
+// it.
 Sint16 NaribweUnusedList[] = {
-    ACTOR_PILGRIM, FLAG_SCENE_TEMP_00, -1, 0,
+    ACTOR_PILGRIM, FLAG_SCENE_TEMP(0x00), -1, 0,
 };
 
 // The braziers burn.

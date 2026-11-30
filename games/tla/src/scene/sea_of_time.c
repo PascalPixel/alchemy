@@ -132,7 +132,7 @@ enum
 
 // Set while the waves run, from the stars over a trunk until the sea's patterns come back;
 // meanwhile the channels carry nothing and no laps are counted.
-#define FLAG_WAVES_RUNNING   FLAG_SCENE_TEMP_00
+#define FLAG_WAVES_RUNNING   FLAG_SCENE_TEMP(0x00)
 // Set the first time a channel sweeps the ship out of the sea, which puts the party back aboard the
 // Lemurian ship; later sweeps land on the world map. Facing Poseidon sets it too.
 #define FLAG_SWEPT_BACK_ONCE 0x8dd

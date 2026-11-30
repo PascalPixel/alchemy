@@ -24,12 +24,12 @@ void syImportDebugMadPlantLeap(Sint32 sprite, Sint32 x, Sint32 z);
 
 // The room's flags: the four Scoop spots dug, the Wicked Mace picked up, and whether Blaze has sent
 // Kraden to his second spot.
-#define FLAG_HOLE_DUG          FLAG_AREA_TEMP_00
-#define FLAG_PUDDLE_DUG        FLAG_AREA_TEMP_01
-#define FLAG_WICKED_MACE_DUG   FLAG_AREA_TEMP_02
-#define FLAG_STATUE_DUG        FLAG_AREA_TEMP_03
-#define FLAG_WICKED_MACE_TAKEN FLAG_AREA_TEMP_10
-#define FLAG_KRADEN_MOVED      FLAG_SCENE_TEMP_00
+#define FLAG_HOLE_DUG          FLAG_AREA_TEMP(0x00)
+#define FLAG_PUDDLE_DUG        FLAG_AREA_TEMP(0x01)
+#define FLAG_WICKED_MACE_DUG   FLAG_AREA_TEMP(0x02)
+#define FLAG_STATUE_DUG        FLAG_AREA_TEMP(0x03)
+#define FLAG_WICKED_MACE_TAKEN FLAG_AREA_TEMP(0x10)
+#define FLAG_KRADEN_MOVED      FLAG_SCENE_TEMP(0x00)
 
 // The room's own metatiles, as map.txt has them.
 typedef enum PSYNERGY_TEST_METATILE_BEHAVIOR

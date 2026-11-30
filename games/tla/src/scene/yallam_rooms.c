@@ -19,7 +19,7 @@
 #include "shop/shop.h"
 
 // Sunshine is at work on the party's material; a night at the inn, or leaving Yallam, finishes it.
-#define FLAG_SUNSHINE_FORGING FLAG_AREA_TEMP_01
+#define FLAG_SUNSHINE_FORGING FLAG_AREA_TEMP(0x01)
 
 // The actors of SceneIdYallamRoomsInn, numbering the rows of YallamRoomsInnPlacements: its map
 // holds two houses, the inn and Sunshine's house and smithy.

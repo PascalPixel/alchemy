@@ -19,7 +19,7 @@
 // every visit.
 #define FLAG_MIKASALLA_LADDER_DUG_UP   0x85b
 // Set once Parch has dried up the water in the tunnels, for this visit.
-#define FLAG_MIKASALLA_TUNNELS_PARCHED FLAG_SCENE_TEMP_00
+#define FLAG_MIKASALLA_TUNNELS_PARCHED FLAG_SCENE_TEMP(0x00)
 
 // The ways between the tunnels' cave and the chamber above it, by the way out behind the inn, each
 // an exit and the entrance that lands there: the top of the cave's ladder, and the hole in the

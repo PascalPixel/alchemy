@@ -68,7 +68,7 @@ extern CUE            AlpineCrossingCues[];
 
 // The temple's Psynergy Stone. It is an area temp flag, so it refills once the party has been to
 // another area.
-#define FLAG_LAMA_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP_50
+#define FLAG_LAMA_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP(0x50)
 
 // The overlay's two scenes.
 #define MAP_ALPINE_CROSSING             (SCENE_ALPINE_CROSSING)
@@ -113,9 +113,9 @@ typedef enum ALPINE_CROSSING_ACTOR_ID
 enum
 {
     // Frost has frozen the puddle into an ice pillar.
-    FLAG_ALPINE_CROSSING_PUDDLE_FROZEN = FLAG_SCENE_TEMP_00,
+    FLAG_ALPINE_CROSSING_PUDDLE_FROZEN = FLAG_SCENE_TEMP(0x00),
     // Growth has grown the sprout into a vine the party can climb.
-    FLAG_ALPINE_CROSSING_SPROUT_GROWN  = FLAG_SCENE_TEMP_01
+    FLAG_ALPINE_CROSSING_SPROUT_GROWN  = FLAG_SCENE_TEMP(0x01)
 };
 
 // Animations of these scenes' own sprites beyond ACTOR_ANIMATION, named by when the scripts play

@@ -33,22 +33,22 @@
 
 // Set as Move pushes the entrance room's pillar n (0 to 2) aside from its doorway. scInit sets all
 // three on entry, so the doorways always stand open.
-#define FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(n)  (FLAG_AREA_TEMP_00 + (n))
+#define FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(n)  (FLAG_AREA_TEMP(0x00) + (n))
 // Set as spiky rock n (0 to 4) of the chests' room rises, cleared as Grind breaks it
 // (TreasureIsleChestsSpikyRocks).
-#define FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(n)      (FLAG_AREA_TEMP_03 + (n))
+#define FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(n)      (FLAG_AREA_TEMP(0x03) + (n))
 // Set as Move pushes the chests' room's stone pillar to its place.
-#define FLAG_TREASURE_ISLE_CHESTS_PILLAR_MOVED       FLAG_AREA_TEMP_08
+#define FLAG_TREASURE_ISLE_CHESTS_PILLAR_MOVED       FLAG_AREA_TEMP(0x08)
 // Set as Move pushes the spiky rocks' room's stone pillar to its place.
-#define FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED  FLAG_AREA_TEMP_09
+#define FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED  FLAG_AREA_TEMP(0x09)
 // Set as spiky rock n (0 to 2) of the spiky rocks' room rises, cleared as Grind breaks it
 // (TreasureIsleSpikyRocksRoomRocks).
-#define FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(n) (FLAG_AREA_TEMP_0A + (n))
+#define FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(n) (FLAG_AREA_TEMP(0x0a) + (n))
 // Set as Move pushes the stone pillar of Gale's room to its place.
-#define FLAG_TREASURE_ISLE_GALE_ROOM_PILLAR_MOVED    FLAG_AREA_TEMP_0D
+#define FLAG_TREASURE_ISLE_GALE_ROOM_PILLAR_MOVED    FLAG_AREA_TEMP(0x0d)
 // Set as Lift raises boulder n (0 to 7) of Gale's room; while it is clear the boulder stands and
 // the party can jump onto it.
-#define FLAG_TREASURE_ISLE_BOULDER_LIFTED(n)         (FLAG_SCENE_TEMP_00 + (n))
+#define FLAG_TREASURE_ISLE_BOULDER_LIFTED(n)         (FLAG_SCENE_TEMP(0x00) + (n))
 // Set once the Star Magician, the guardian of water, has been beaten; it is gone.
 #define FLAG_STAR_MAGICIAN_BEATEN                    0x9bb
 

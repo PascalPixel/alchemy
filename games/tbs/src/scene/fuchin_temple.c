@@ -113,9 +113,9 @@ enum
 // Fuchin Temple's area temp flags last until the party enters another area.
 
 // The party refused Nyunpa's test, so talking to him offers it again.
-#define FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED     FLAG_AREA_TEMP_00
+#define FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED     FLAG_AREA_TEMP(0x00)
 // Feh's students saw the training tree fall, but not to Chi from the line.
-#define FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL FLAG_AREA_TEMP_01
+#define FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL FLAG_AREA_TEMP(0x01)
 
 // The placed actors outside Fuchin Temple (FuchinTempleGrounds), numbered in the order of
 // FuchinTempleGroundsActorPlacements.
@@ -206,7 +206,7 @@ static void scFuchinTempleAnimateRevealLesson(void);
 
 // The Psynergy Stone outside the temple has been taken. It refills once the party enters another
 // area.
-#define FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP_50
+#define FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP(0x50)
 
 // A script step that takes the actor's shadow and other sprite flags away.
 static Sint32 scFuchinTempleClearScriptedActorSpriteFlags(ACTOR *actor)

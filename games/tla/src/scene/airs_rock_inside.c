@@ -57,34 +57,34 @@
 
 // The paired stakes room's stakes, each set while it is down; B and C go down as the party comes
 // in.
-#define FLAG_STAKE_A_DOWN                              FLAG_SCENE_TEMP_00
-#define FLAG_STAKE_B_DOWN                              FLAG_SCENE_TEMP_01
-#define FLAG_STAKE_C_DOWN                              FLAG_SCENE_TEMP_02
-#define FLAG_STAKE_D_DOWN                              FLAG_SCENE_TEMP_03
+#define FLAG_STAKE_A_DOWN                              FLAG_SCENE_TEMP(0x00)
+#define FLAG_STAKE_B_DOWN                              FLAG_SCENE_TEMP(0x01)
+#define FLAG_STAKE_C_DOWN                              FLAG_SCENE_TEMP(0x02)
+#define FLAG_STAKE_D_DOWN                              FLAG_SCENE_TEMP(0x03)
 
 // The face vents room's vents kept still by where Move leaves a pillar
 // (scAirsRockInsideFinishPushingPillar): the vent beside each puffs in its turn
 // (scAirsRockInsidePuffVents).
-#define FLAG_SOUTHEAST_VENT_STILL                      FLAG_SCENE_TEMP_00
-#define FLAG_MIDDLE_WEST_VENT_STILL                    FLAG_SCENE_TEMP_01
-#define FLAG_NORTHEAST_VENT_STILL                      FLAG_SCENE_TEMP_02
+#define FLAG_SOUTHEAST_VENT_STILL                      FLAG_SCENE_TEMP(0x00)
+#define FLAG_MIDDLE_WEST_VENT_STILL                    FLAG_SCENE_TEMP(0x01)
+#define FLAG_NORTHEAST_VENT_STILL                      FLAG_SCENE_TEMP(0x02)
 
 // The Reveal tablet room: set once a stepping stone has vanished, and one flag for each stone from
 // the southernmost, set once it has.
-#define FLAG_STONE_VANISHED                            FLAG_SCENE_TEMP_00
-#define FLAG_FIRST_STONE_VANISHED                      FLAG_SCENE_TEMP_02
+#define FLAG_STONE_VANISHED                            FLAG_SCENE_TEMP(0x00)
+#define FLAG_FIRST_STONE_VANISHED                      FLAG_SCENE_TEMP(0x02)
 
 // What the gusts leave for the rest of the visit: the metatiles a gust clears on its path in the
 // tightropes room (the set-up sets it on every entry, so the room always shows them cleared), a
 // turning bridge turned from its first lie, the turning bridge room's pillar left on its bridge,
 // and a golden barrier blown away in the paired stakes and Wind Stone rooms.
-#define FLAG_TIGHTROPES_GUST_PATH_CLEARED              FLAG_AREA_TEMP_00
-#define FLAG_TIGHTROPES_BRIDGE_TURNED                  FLAG_AREA_TEMP_01
-#define FLAG_TURNING_BRIDGE_TURNED                     FLAG_AREA_TEMP_02
-#define FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE           FLAG_AREA_TEMP_03
-#define FLAG_PAIRED_STAKES_NORTH_BARRIER_BLOWN_AWAY    FLAG_AREA_TEMP_04
-#define FLAG_PAIRED_STAKES_SOUTH_BARRIER_BLOWN_AWAY    FLAG_AREA_TEMP_05
-#define FLAG_WIND_STONE_BARRIER_BLOWN_AWAY             FLAG_AREA_TEMP_06
+#define FLAG_TIGHTROPES_GUST_PATH_CLEARED              FLAG_AREA_TEMP(0x00)
+#define FLAG_TIGHTROPES_BRIDGE_TURNED                  FLAG_AREA_TEMP(0x01)
+#define FLAG_TURNING_BRIDGE_TURNED                     FLAG_AREA_TEMP(0x02)
+#define FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE           FLAG_AREA_TEMP(0x03)
+#define FLAG_PAIRED_STAKES_NORTH_BARRIER_BLOWN_AWAY    FLAG_AREA_TEMP(0x04)
+#define FLAG_PAIRED_STAKES_SOUTH_BARRIER_BLOWN_AWAY    FLAG_AREA_TEMP(0x05)
+#define FLAG_WIND_STONE_BARRIER_BLOWN_AWAY             FLAG_AREA_TEMP(0x06)
 
 // The turning bridge room's pillar column, in half metatiles, that stands it on the turning bridge.
 #define TURNING_BRIDGE_PILLAR_ON_BRIDGE_X              65

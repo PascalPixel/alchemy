@@ -17,10 +17,10 @@
 // party enters another area, and other areas use the numbers for their own.
 
 // The stump has been pushed over into the room below.
-#define FLAG_GOMA_CAVE_STUMP_FELL           FLAG_AREA_TEMP_00
+#define FLAG_GOMA_CAVE_STUMP_FELL           FLAG_AREA_TEMP(0x00)
 // The east stone pillar has sunk into its place.
-#define FLAG_GOMA_CAVE_EAST_PILLAR_IN_PLACE FLAG_AREA_TEMP_01
+#define FLAG_GOMA_CAVE_EAST_PILLAR_IN_PLACE FLAG_AREA_TEMP(0x01)
 // The west stone pillar stands one step east of its start.
-#define FLAG_GOMA_CAVE_WEST_PILLAR_MOVED    FLAG_AREA_TEMP_02
+#define FLAG_GOMA_CAVE_WEST_PILLAR_MOVED    FLAG_AREA_TEMP(0x02)
 
 #endif

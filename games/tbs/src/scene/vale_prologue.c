@@ -275,17 +275,17 @@ typedef enum STORM_NIGHT_ANIMATION
 typedef enum STORM_NIGHT_AREA_FLAG
 {
     // The strongman at the river tried to go for help and could not.
-    FLAG_VALE_STORM_STRONGMAN_TRIED_TO_GO  = FLAG_AREA_TEMP_05,
+    FLAG_VALE_STORM_STRONGMAN_TRIED_TO_GO  = FLAG_AREA_TEMP(0x05),
     // Garet has said once that they cannot get around a fallen rock.
-    FLAG_VALE_STORM_GARET_SAW_BLOCKED_PATH = FLAG_AREA_TEMP_0C,
+    FLAG_VALE_STORM_GARET_SAW_BLOCKED_PATH = FLAG_AREA_TEMP(0x0c),
     // Kyle has greeted Isaac at the river.
-    FLAG_VALE_STORM_KYLE_GREETED_ISAAC     = FLAG_AREA_TEMP_0D,
+    FLAG_VALE_STORM_KYLE_GREETED_ISAAC     = FLAG_AREA_TEMP(0x0d),
     // The party has passed each rock's spot since coming to Vale, so its script does not play
     // again.
-    FLAG_VALE_STORM_FIRST_ROCK_PASSED      = FLAG_AREA_TEMP_10,
-    FLAG_VALE_STORM_SECOND_ROCK_PASSED     = FLAG_AREA_TEMP_11,
-    FLAG_VALE_STORM_THIRD_ROCK_PASSED      = FLAG_AREA_TEMP_12,
-    FLAG_VALE_STORM_FOURTH_ROCK_PASSED     = FLAG_AREA_TEMP_13
+    FLAG_VALE_STORM_FIRST_ROCK_PASSED      = FLAG_AREA_TEMP(0x10),
+    FLAG_VALE_STORM_SECOND_ROCK_PASSED     = FLAG_AREA_TEMP(0x11),
+    FLAG_VALE_STORM_THIRD_ROCK_PASSED      = FLAG_AREA_TEMP(0x12),
+    FLAG_VALE_STORM_FOURTH_ROCK_PASSED     = FLAG_AREA_TEMP(0x13)
 } STORM_NIGHT_AREA_FLAG;
 
 // Scene flags, cleared on every ordinary arrival:
@@ -334,9 +334,9 @@ static Sint32 scValePrologueLookAround(ACTOR *actor)
 #include "shared/squash_and_stretch.c"
 
 // The door of Isaac's house, from which Dora and Isaac came out into the storm, stands open.
-#define FLAG_VALE_ISAACS_DOOR_OPEN       FLAG_SCENE_TEMP_05
+#define FLAG_VALE_ISAACS_DOOR_OPEN       FLAG_SCENE_TEMP(0x05)
 // The stout man has run out of his door and shoved Isaac, leaving the door open.
-#define FLAG_VALE_SHOVING_MANS_DOOR_OPEN FLAG_SCENE_TEMP_06
+#define FLAG_VALE_SHOVING_MANS_DOOR_OPEN FLAG_SCENE_TEMP(0x06)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

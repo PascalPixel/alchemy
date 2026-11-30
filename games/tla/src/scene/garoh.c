@@ -163,12 +163,12 @@ typedef enum GAROH_METATILE_BEHAVIOR
 #define FLAG_GAROH_HEARD_MAHA        0x91f
 // For this visit to the area: the old werewolf has peered from the cave, the little werewolf has
 // thanked the party, and the entrance is in the evening's light, between its two lines.
-#define FLAG_WEREWOLF_PEERED_OUT     FLAG_AREA_TEMP_20
-#define FLAG_LITTLE_WEREWOLF_THANKED FLAG_AREA_TEMP_01
-#define FLAG_EVENING                 FLAG_AREA_TEMP_18
+#define FLAG_WEREWOLF_PEERED_OUT     FLAG_AREA_TEMP(0x20)
+#define FLAG_LITTLE_WEREWOLF_THANKED FLAG_AREA_TEMP(0x01)
+#define FLAG_EVENING                 FLAG_AREA_TEMP(0x18)
 // By night the village's actors take the warm tint as well as its map. Nothing in the code sets it,
 // so they keep their own colours.
-#define FLAG_NIGHT_TINTS_ACTORS      FLAG_AREA_TEMP_11
+#define FLAG_NIGHT_TINTS_ACTORS      FLAG_AREA_TEMP(0x11)
 
 // The passages within the werewolves' cave (scene_exits.h names only the exits between scenes). An
 // exit and the entrance on its side share a number. Two doorways in the north wall of its south
@@ -212,13 +212,13 @@ enum
 };
 
 // The entrance: the pillars sunk into their slots, and the rope Lashed.
-#define FLAG_FIRST_PILLAR_SUNK           FLAG_SCENE_TEMP_01
-#define FLAG_SECOND_PILLAR_SUNK          FLAG_SCENE_TEMP_02
-#define FLAG_GAROH_ROPE_LASHED           FLAG_SCENE_TEMP_03
-#define FLAG_FOURTH_PILLAR_SUNK          FLAG_SCENE_TEMP_04
+#define FLAG_FIRST_PILLAR_SUNK           FLAG_SCENE_TEMP(0x01)
+#define FLAG_SECOND_PILLAR_SUNK          FLAG_SCENE_TEMP(0x02)
+#define FLAG_GAROH_ROPE_LASHED           FLAG_SCENE_TEMP(0x03)
+#define FLAG_FOURTH_PILLAR_SUNK          FLAG_SCENE_TEMP(0x04)
 // The two lines in the entrance where the light changes, crossed since the party came in.
-#define FLAG_CROSSED_LOWER_TWILIGHT_LINE FLAG_SCENE_TEMP_10
-#define FLAG_CROSSED_UPPER_TWILIGHT_LINE FLAG_SCENE_TEMP_11
+#define FLAG_CROSSED_LOWER_TWILIGHT_LINE FLAG_SCENE_TEMP(0x10)
+#define FLAG_CROSSED_UPPER_TWILIGHT_LINE FLAG_SCENE_TEMP(0x11)
 
 // The houses' lit windows, colour 14 of BG palette 1, kept white when the village darkens for the
 // night.
@@ -511,8 +511,8 @@ void scGarohHowlOutLoud(Sint32 actor)
 
 // Talking at night to the hooded villager west of the well: he howls "Gaaaroooooo!", catches
 // himself ("Gah! Whoops...") and says he was just calling his dog. His code would cut him to the
-// howl alone once FLAG_AREA_TEMP_00 is set, but nothing in Garoh, its paths, tunnels, cave or rooms
-// sets that flag, so the player always hears all three lines.
+// howl alone once FLAG_AREA_TEMP(0x00) is set, but nothing in Garoh, its paths, tunnels, cave or
+// rooms sets that flag, so the player always hears all three lines.
 void scGarohHowlForDog(Sint32 actor)
 {
     Sint32 flag;
@@ -520,7 +520,7 @@ void scGarohHowlForDog(Sint32 actor)
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    flag = fdScriptGetFlag(FLAG_AREA_TEMP_00);
+    flag = fdScriptGetFlag(FLAG_AREA_TEMP(0x00));
     msg  = (Sint32)MsgGarohGaaarooooooForDog;
     if (flag)
     {

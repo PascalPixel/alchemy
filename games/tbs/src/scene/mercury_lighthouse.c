@@ -257,44 +257,44 @@ typedef enum MERCURY_LIGHTHOUSE_EXTERIOR_ACTOR_ID
 enum
 {
     // The big pipe room's spout pipe is joined and its spouts run.
-    FLAG_SPOUTS_RUNNING                  = FLAG_AREA_TEMP_02,
+    FLAG_SPOUTS_RUNNING                  = FLAG_AREA_TEMP(0x02),
     // The pipe across the pool in the room with the Nut chest is joined, and the jet along the
     // room's north wall runs.
-    FLAG_NORTH_JET_RUNNING               = FLAG_AREA_TEMP_06,
+    FLAG_NORTH_JET_RUNNING               = FLAG_AREA_TEMP(0x06),
     // The camera has turned to show the jet start, which it does only the first time.
-    FLAG_NORTH_JET_SHOWN                 = FLAG_AREA_TEMP_07,
+    FLAG_NORTH_JET_SHOWN                 = FLAG_AREA_TEMP(0x07),
     // The pipe room's first pipe section has been pushed into place, joining the water pipes. With
     // all three joined the water runs on below.
-    FLAG_PIPE_1_JOINED                   = FLAG_AREA_TEMP_10,
-    FLAG_PIPE_2_JOINED                   = FLAG_AREA_TEMP_11,
-    FLAG_PIPE_3_JOINED                   = FLAG_AREA_TEMP_12,
+    FLAG_PIPE_1_JOINED                   = FLAG_AREA_TEMP(0x10),
+    FLAG_PIPE_2_JOINED                   = FLAG_AREA_TEMP(0x11),
+    FLAG_PIPE_3_JOINED                   = FLAG_AREA_TEMP(0x12),
     // Unused: cleared with the three, but nothing sets or tests it.
-    FLAG_UNUSED_PIPE_4_JOINED            = FLAG_AREA_TEMP_13,
-    FLAG_WEST_EAST_PIPE_PUSHED           = FLAG_AREA_TEMP_18,
+    FLAG_UNUSED_PIPE_4_JOINED            = FLAG_AREA_TEMP(0x13),
+    FLAG_WEST_EAST_PIPE_PUSHED           = FLAG_AREA_TEMP(0x18),
     // Where the switch pipe rests in the room of jets, and so which jet runs
     // (scMercuryLighthousePushJetRoomPipes). At column 47 it is JET_WESTWARD, along the sliding
     // statue's row.
-    FLAG_SWITCH_PIPE_STARTS_WESTWARD_JET = FLAG_AREA_TEMP_19,
+    FLAG_SWITCH_PIPE_STARTS_WESTWARD_JET = FLAG_AREA_TEMP(0x19),
     // At column 48 it is JET_EASTWARD, which slides the statue into the hole.
-    FLAG_SWITCH_PIPE_STARTS_EASTWARD_JET = FLAG_AREA_TEMP_1A,
+    FLAG_SWITCH_PIPE_STARTS_EASTWARD_JET = FLAG_AREA_TEMP(0x1a),
     // At column 53 no jet runs. With none of the three set JET_SOUTHWARD runs.
-    FLAG_SWITCH_PIPE_STOPS_JETS          = FLAG_AREA_TEMP_1B,
+    FLAG_SWITCH_PIPE_STOPS_JETS          = FLAG_AREA_TEMP(0x1b),
     // Two flags per stone statue of the row along the north wall, one for each column it can be
     // pushed to, then the last statue's.
-    FLAG_FIRST_ROW_STATUE                = FLAG_AREA_TEMP_30,
-    FLAG_LAST_ROW_STATUE_WEST            = FLAG_AREA_TEMP_38,
-    FLAG_LAST_ROW_STATUE_EAST            = FLAG_AREA_TEMP_39,
+    FLAG_FIRST_ROW_STATUE                = FLAG_AREA_TEMP(0x30),
+    FLAG_LAST_ROW_STATUE_WEST            = FLAG_AREA_TEMP(0x38),
+    FLAG_LAST_ROW_STATUE_EAST            = FLAG_AREA_TEMP(0x39),
     // The stone statue of the room of vines has been moved west off the doorway out to the paths,
     // for good.
-    FLAG_PASSAGE_STATUE_MOVED            = FLAG_AREA_TEMP_48
+    FLAG_PASSAGE_STATUE_MOVED            = FLAG_AREA_TEMP(0x48)
 };
 
 // Scene flags, kept while the party stays in the scene.
 enum
 {
     // The Empty Bottle has been filled at the Fountain of Healing this visit.
-    FLAG_HERMES_WATER_TAKEN     = FLAG_SCENE_TEMP_00,
-    FLAG_LEADER_ON_FLOOR_SWITCH = FLAG_SCENE_TEMP_56
+    FLAG_HERMES_WATER_TAKEN     = FLAG_SCENE_TEMP(0x00),
+    FLAG_LEADER_ON_FLOOR_SWITCH = FLAG_SCENE_TEMP(0x56)
 };
 
 // The chests: a Sleep Bomb, a Psy Crystal and a Nut.

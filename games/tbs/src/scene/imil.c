@@ -179,10 +179,10 @@ typedef enum IMIL_TOWN_FLAG
 {
     // Whether the leader leaves footprints in the snow, from where he stands
     // (scImilUpdateFootprints). The one set says which he last did.
-    FLAG_IMIL_NO_FOOTPRINTS = FLAG_SCENE_TEMP_00,
-    FLAG_IMIL_FOOTPRINTS    = FLAG_SCENE_TEMP_01,
+    FLAG_IMIL_NO_FOOTPRINTS = FLAG_SCENE_TEMP(0x00),
+    FLAG_IMIL_FOOTPRINTS    = FLAG_SCENE_TEMP(0x01),
     // Move has pushed the snowman to its place, for the rest of the visit.
-    FLAG_IMIL_SNOWMAN_MOVED = FLAG_SCENE_TEMP_03
+    FLAG_IMIL_SNOWMAN_MOVED = FLAG_SCENE_TEMP(0x03)
 } IMIL_TOWN_FLAG;
 
 // The map metatile Move leaves the snowman on, the river's ice one west of where it stands at

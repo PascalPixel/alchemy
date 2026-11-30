@@ -253,8 +253,8 @@
 #endif
 
 // While a message is kept in the info window, a row move in the Psynergy list clears the
-// kept-message flag instead of FLAG_SCENE_TEMP_FF. Psynergy descriptions then come back on the next
-// row move. In the original they stay away until another screen clears the flag.
+// kept-message flag instead of FLAG_SCENE_TEMP(0xff). Psynergy descriptions then come back on the
+// next row move. In the original they stay away until another screen clears the flag.
 #ifndef FIX_KEPT_MESSAGE_FLAG_CLEAR
 #    define FIX_KEPT_MESSAGE_FLAG_CLEAR 0
 #endif

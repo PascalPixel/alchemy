@@ -87,14 +87,14 @@ typedef enum LOHO_METATILE_BEHAVIOR
 } LOHO_METATILE_BEHAVIOR;
 
 // Set once Lift has raised the boulder, this visit.
-#define FLAG_LOHO_BOULDER_LIFTED         FLAG_SCENE_TEMP_01
+#define FLAG_LOHO_BOULDER_LIFTED         FLAG_SCENE_TEMP(0x01)
 // The buried treasures dug up this visit: the Mythril Silver, the Golem Core behind the wall, and
 // the one under the boulder.
-#define FLAG_LOHO_MYTHRIL_SILVER_DUG     FLAG_AREA_TEMP_00
-#define FLAG_LOHO_WALL_GOLEM_CORE_DUG    FLAG_AREA_TEMP_01
-#define FLAG_LOHO_BOULDER_GOLEM_CORE_DUG FLAG_AREA_TEMP_02
+#define FLAG_LOHO_MYTHRIL_SILVER_DUG     FLAG_AREA_TEMP(0x00)
+#define FLAG_LOHO_WALL_GOLEM_CORE_DUG    FLAG_AREA_TEMP(0x01)
+#define FLAG_LOHO_BOULDER_GOLEM_CORE_DUG FLAG_AREA_TEMP(0x02)
 // The orange-haired woman has come up to her counter, so talking to her opens the shop or the inn.
-#define FLAG_LOHO_SHOPKEEPER_AT_COUNTER  FLAG_AREA_TEMP_20
+#define FLAG_LOHO_SHOPKEEPER_AT_COUNTER  FLAG_AREA_TEMP(0x20)
 
 // The houses' stairs, each an exit and the entrance beside it, in pairs: each leads to its
 // partner's entrance and back.

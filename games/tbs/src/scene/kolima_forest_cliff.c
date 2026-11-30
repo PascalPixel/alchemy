@@ -35,7 +35,7 @@ enum
 #include "shared/pushed_actor.c"
 
 // The river log has tipped into the river and floats there as ground the party can cross.
-#define FLAG_KOLIMA_FOREST_CLIFF_LOG_IN_RIVER FLAG_SCENE_TEMP_01
+#define FLAG_KOLIMA_FOREST_CLIFF_LOG_IN_RIVER FLAG_SCENE_TEMP(0x01)
 
 // The column at the water's edge, where the river log pushed west tips in.
 #define CLIFF_RIVER_EDGE_COLUMN               12

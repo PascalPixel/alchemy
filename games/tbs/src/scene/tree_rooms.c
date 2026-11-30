@@ -176,47 +176,47 @@ static Sint16               *LastLeaf;
 // torn: scInit sets their flags.
 
 // Second floor, the west of the pair in the north of the web, metatile (49, 6).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN            FLAG_SCENE_TEMP_00
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN            FLAG_SCENE_TEMP(0x00)
 // Second floor, the east of the pair in the north, metatile (51, 6); starts torn.
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN            FLAG_SCENE_TEMP_01
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN            FLAG_SCENE_TEMP(0x01)
 // Second floor, the upper of the two down the west side, metatile (46, 8).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_C_TORN            FLAG_SCENE_TEMP_02
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_C_TORN            FLAG_SCENE_TEMP(0x02)
 // Second floor, the lower of the two down the west side, metatile (46, 10).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_D_TORN            FLAG_SCENE_TEMP_03
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_D_TORN            FLAG_SCENE_TEMP(0x03)
 // Second floor, the west of the pair in the middle, metatile (47, 12).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_E_TORN            FLAG_SCENE_TEMP_04
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_E_TORN            FLAG_SCENE_TEMP(0x04)
 // Second floor, the east of the pair in the middle, metatile (49, 12).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_F_TORN            FLAG_SCENE_TEMP_05
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_F_TORN            FLAG_SCENE_TEMP(0x05)
 // Second floor, the west of the row along the south, metatile (48, 14).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_G_TORN            FLAG_SCENE_TEMP_06
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_G_TORN            FLAG_SCENE_TEMP(0x06)
 // Second floor, the middle of the row along the south, metatile (50, 14).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_H_TORN            FLAG_SCENE_TEMP_07
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_H_TORN            FLAG_SCENE_TEMP(0x07)
 // Second floor, the east of the row along the south, metatile (52, 14).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_I_TORN            FLAG_SCENE_TEMP_08
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_I_TORN            FLAG_SCENE_TEMP(0x08)
 // Third floor, the leaf on the west web, metatile (7, 23).
-#define FLAG_TRET_TREE_THIRD_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP_09
+#define FLAG_TRET_TREE_THIRD_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP(0x09)
 // Third floor, the leaf on the east web, metatile (13, 24).
-#define FLAG_TRET_TREE_THIRD_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP_0A
+#define FLAG_TRET_TREE_THIRD_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP(0x0a)
 // Fifth floor, the centre leaf, the way down to Tret, metatile (50, 26).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_CENTER_LEAF_TORN        FLAG_SCENE_TEMP_0B
+#define FLAG_TRET_TREE_FIFTH_FLOOR_CENTER_LEAF_TORN        FLAG_SCENE_TEMP(0x0b)
 // Fifth floor, metatile (48, 24).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHWEST_LEAF_TORN     FLAG_SCENE_TEMP_0C
+#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHWEST_LEAF_TORN     FLAG_SCENE_TEMP(0x0c)
 // Fifth floor, metatile (50, 24); starts torn.
-#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTH_LEAF_TORN         FLAG_SCENE_TEMP_0D
+#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTH_LEAF_TORN         FLAG_SCENE_TEMP(0x0d)
 // Fifth floor, metatile (52, 24).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHEAST_LEAF_TORN     FLAG_SCENE_TEMP_0E
+#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHEAST_LEAF_TORN     FLAG_SCENE_TEMP(0x0e)
 // Fifth floor, metatile (48, 26); starts torn.
-#define FLAG_TRET_TREE_FIFTH_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP_0F
+#define FLAG_TRET_TREE_FIFTH_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP(0x0f)
 // Fifth floor, metatile (52, 26).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP_10
+#define FLAG_TRET_TREE_FIFTH_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP(0x10)
 // Fifth floor, metatile (48, 28).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHWEST_LEAF_TORN     FLAG_SCENE_TEMP_11
+#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHWEST_LEAF_TORN     FLAG_SCENE_TEMP(0x11)
 // Fifth floor, metatile (50, 28).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTH_LEAF_TORN         FLAG_SCENE_TEMP_12
+#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTH_LEAF_TORN         FLAG_SCENE_TEMP(0x12)
 // Fifth floor, metatile (52, 28); starts torn.
-#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHEAST_LEAF_TORN     FLAG_SCENE_TEMP_13
+#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHEAST_LEAF_TORN     FLAG_SCENE_TEMP(0x13)
 // Fifth floor, the east end of the south row, metatile (54, 28).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF_TORN FLAG_SCENE_TEMP_14
+#define FLAG_TRET_TREE_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF_TORN FLAG_SCENE_TEMP(0x14)
 
 // Returns the scene's entrances, where the leaves' falls land among them.
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -1718,7 +1718,7 @@ CUE TreeRoomsCues[] = {
      METATILE_BEHAVIOR_TREE_ROOMS_NUT_CHEST, FLAG_TRET_TREE_NUT,
      FIND_ITEM(ITEM_NUT)},
     {EXAMINE_CUE(EXAMINE_SILENT),
-     METATILE_BEHAVIOR_TREE_ROOMS_PSYNERGY_STONE, FLAG_AREA_TEMP_50,
+     METATILE_BEHAVIOR_TREE_ROOMS_PSYNERGY_STONE, FLAG_AREA_TEMP(0x50),
      FIND_PSYNERGY_STONE},
     {CUE_TABLE_END},
 };

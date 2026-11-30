@@ -130,9 +130,9 @@ extern Uint16         ValePlazaDoorOpens[];
 
 // Vale's area flags, kept while the party stays in Vale's scenes. Back from Kalay, a young man has
 // welcomed Isaac home.
-#define FLAG_VALE_WELCOMED_HOME            FLAG_AREA_TEMP_02
+#define FLAG_VALE_WELCOMED_HOME            FLAG_AREA_TEMP(0x02)
 // Back from Kalay, the old man searching for the Psynergy Stone has told Isaac it is gone.
-#define FLAG_VALE_PSYNERGY_STONE_GONE_TOLD FLAG_AREA_TEMP_06
+#define FLAG_VALE_PSYNERGY_STONE_GONE_TOLD FLAG_AREA_TEMP(0x06)
 
 // Young Garet sprawled on his back, beaten, held on its one picture (garet_child.png).
 enum

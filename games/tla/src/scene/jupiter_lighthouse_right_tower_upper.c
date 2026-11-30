@@ -298,7 +298,7 @@ Sint32 scInit(void)
         && MainRoutineStateWork.entrance <= WAY_HOVER_HALL_UP_TO_AERIE_PASSAGE)
     {
         scCrackedTileFind(
-            METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 48, 1);
+            METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 48, 1);
         scCrackedTilePlaceLanding(
             0, 0, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
     }
@@ -306,15 +306,21 @@ Sint32 scInit(void)
              || MainRoutineStateWork.entrance == WAY_CRACKED_HALL_UP_TO_HOVER_HALL
              || MainRoutineStateWork.entrance == THROUGH_CRACKED_TILE)
     {
-        scCrackedTileFind(
-            METATILE_BEHAVIOR_UPPER_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 49, 1);
+        scCrackedTileFind(METATILE_BEHAVIOR_UPPER_CRACKED_TILE,
+                          FLAG_SCENE_TEMP(0x80),
+                          FLAG_AREA_TEMP(0x80),
+                          49,
+                          1);
         scCrackedTilePlaceLanding(
             -21, 32, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
     }
     else
     {
-        scCrackedTileFind(
-            METATILE_BEHAVIOR_UPPER_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 0, 0);
+        scCrackedTileFind(METATILE_BEHAVIOR_UPPER_CRACKED_TILE,
+                          FLAG_SCENE_TEMP(0x80),
+                          FLAG_AREA_TEMP(0x80),
+                          0,
+                          0);
         scCrackedTilePlaceLanding(
             -2, -27, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
     }

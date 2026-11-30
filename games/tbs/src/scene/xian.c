@@ -58,13 +58,13 @@
 #include "text/msg_ids.h"
 
 // The water carrier has spilled her water.
-#define FLAG_XIAN_WATER_SPILLED        FLAG_SCENE_TEMP_00
+#define FLAG_XIAN_WATER_SPILLED        FLAG_SCENE_TEMP(0x00)
 // Frost has frozen the spilled water into ice that can be stood on.
-#define FLAG_XIAN_SPILLED_WATER_FROZEN FLAG_SCENE_TEMP_01
+#define FLAG_XIAN_SPILLED_WATER_FROZEN FLAG_SCENE_TEMP(0x01)
 // The kung fu student has shown her strike on the tree.
-#define FLAG_XIAN_STRIKE_SHOWN         FLAG_SCENE_TEMP_02
+#define FLAG_XIAN_STRIKE_SHOWN         FLAG_SCENE_TEMP(0x02)
 // Force has made the kung fu student's tree jump once, which picks her second line.
-#define FLAG_XIAN_TREE_JUMPED          FLAG_SCENE_TEMP_03
+#define FLAG_XIAN_TREE_JUMPED          FLAG_SCENE_TEMP(0x03)
 
 Sint32                scInit(void);
 extern Sint32         XianWaterCarrierRoute[];

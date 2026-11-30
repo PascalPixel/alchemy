@@ -3,7 +3,7 @@
 
 // Set while the leader stands beside the Bone. The girl's talk row is off then, so the A button
 // picks the Bone up instead of talking to her.
-#define FLAG_VAULT_LEADER_BESIDE_BONE FLAG_SCENE_TEMP_50
+#define FLAG_VAULT_LEADER_BESIDE_BONE FLAG_SCENE_TEMP(0x50)
 
 // An event: sets FLAG_VAULT_LEADER_BESIDE_BONE while the leader stands in metatiles (34, 41) to
 // (35, 42), beside the barrel, and clears it anywhere else.

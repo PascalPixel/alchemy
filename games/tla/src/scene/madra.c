@@ -20,20 +20,20 @@
 #include "shop/shop.h"
 
 // Set once the worker has popped up out of the Champa's hole on this visit.
-#define FLAG_MADRA_WORKER_SEEN_AT_HOLE        FLAG_SCENE_TEMP_80
+#define FLAG_MADRA_WORKER_SEEN_AT_HOLE        FLAG_SCENE_TEMP(0x80)
 // Set once Felix has told the worker he is coming through the hole.
-#define FLAG_MADRA_TOLD_WORKER_COMING_THROUGH FLAG_SCENE_TEMP_81
+#define FLAG_MADRA_TOLD_WORKER_COMING_THROUGH FLAG_SCENE_TEMP(0x81)
 // Set once the boy has asked the party about the Champa boat, or about Briggs; he no longer turns
 // to face Felix first.
-#define FLAG_MADRA_BOY_HAS_ASKED              FLAG_AREA_TEMP_00
+#define FLAG_MADRA_BOY_HAS_ASKED              FLAG_AREA_TEMP(0x00)
 // Set once Felix has told the boat owner that Jenna is with him.
-#define FLAG_MADRA_TOLD_OF_JENNA              FLAG_AREA_TEMP_01
+#define FLAG_MADRA_TOLD_OF_JENNA              FLAG_AREA_TEMP(0x01)
 // Set as the guards let the party go after questioning it about the Kibombo's raid.
 #define FLAG_MADRA_RAID_QUESTIONING_DONE      0x914
 // Set once Karst has come to Madra looking for Menardi; she is gone from the town afterwards.
 #define FLAG_MADRA_KARST_MET                  0x98e
 // Set once the party has heard Karst call for her sister, this visit.
-#define FLAG_MADRA_KARST_CALLED_FOR_MENARDI   FLAG_SCENE_TEMP_0F
+#define FLAG_MADRA_KARST_CALLED_FOR_MENARDI   FLAG_SCENE_TEMP(0x0f)
 
 // The metatiles whose step cues run Madra's scripts; a door's metatile takes the number of the exit
 // it leads by.

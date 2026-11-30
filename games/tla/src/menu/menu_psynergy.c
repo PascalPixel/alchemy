@@ -1002,12 +1002,12 @@ Sint32 mnPsynergyMenuShowSelectedRow(Sint32 window, Sint32 *scratch, PAGED_LIST 
     }
     else
     {
-        // BUG: clears FLAG_SCENE_TEMP_FF instead of FLAG_INFO_WINDOW_HOLDS_MESSAGE, so a kept
+        // BUG: clears FLAG_SCENE_TEMP(0xff) instead of FLAG_INFO_WINDOW_HOLDS_MESSAGE, so a kept
         // message keeps the descriptions away until another screen clears it.
 #if FIX_KEPT_MESSAGE_FLAG_CLEAR
         syGameFlagClear(FLAG_INFO_WINDOW_HOLDS_MESSAGE);
 #else
-        syGameFlagClear(FLAG_SCENE_TEMP_FF);
+        syGameFlagClear(FLAG_SCENE_TEMP(0xff));
 #endif
     }
 

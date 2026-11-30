@@ -86,24 +86,24 @@
 
 // In TunnelRuinsGreatStatue's small pillars' room, Whirlwind has blown away the west half of the
 // clump of ivy on the ledge.
-#define FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE        FLAG_SCENE_TEMP_00
+#define FLAG_TUNNEL_RUINS_IVY_WEST_HALF_GONE        FLAG_SCENE_TEMP(0x00)
 // The east half of that clump is gone.
-#define FLAG_TUNNEL_RUINS_IVY_EAST_HALF_GONE        FLAG_SCENE_TEMP_01
+#define FLAG_TUNNEL_RUINS_IVY_EAST_HALF_GONE        FLAG_SCENE_TEMP(0x01)
 // In TunnelRuinsGreatStatue's sinking pillars' room, Frost has raised a pillar of ice from the
 // north-west pillar, and Isaac can no longer hop over it.
-#define FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN   FLAG_SCENE_TEMP_00
+#define FLAG_TUNNEL_RUINS_NORTHWEST_PILLAR_FROZEN   FLAG_SCENE_TEMP(0x00)
 // The same for the south-east pillar.
-#define FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN   FLAG_SCENE_TEMP_01
+#define FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_FROZEN   FLAG_SCENE_TEMP(0x01)
 // Douse has filled the south-east pillar with water, so that it sinks on its crest.
-#define FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED   FLAG_SCENE_TEMP_02
+#define FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED   FLAG_SCENE_TEMP(0x02)
 // In TunnelRuinsLadyStatues, the first of the three carved stones is set on the balance; the next
 // two flags are the second and third.
-#define FLAG_TUNNEL_RUINS_FIRST_STONE_SET           FLAG_SCENE_TEMP_00
+#define FLAG_TUNNEL_RUINS_FIRST_STONE_SET           FLAG_SCENE_TEMP(0x00)
 // In TunnelRuinsLadyStatues, Douse has soaked the pillar, and its Frost target follows it.
-#define FLAG_TUNNEL_RUINS_DOUSE_PILLAR_SOAKED       FLAG_SCENE_TEMP_03
+#define FLAG_TUNNEL_RUINS_DOUSE_PILLAR_SOAKED       FLAG_SCENE_TEMP(0x03)
 // In TunnelRuinsLadyStatues, Frost has raised a pillar of ice from the soaked pillar's hidden
 // target, 32 pixels below the pillar.
-#define FLAG_TUNNEL_RUINS_DOUSE_FROST_TARGET_FROZEN FLAG_SCENE_TEMP_04
+#define FLAG_TUNNEL_RUINS_DOUSE_FROST_TARGET_FROZEN FLAG_SCENE_TEMP(0x04)
 
 extern Uint32            BalancePlatformHeights[];
 extern Sint32            TunnelRuinsDouseSplashScript[];

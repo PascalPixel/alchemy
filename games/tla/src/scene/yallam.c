@@ -21,7 +21,7 @@
 #include "text/msg_ids.h"
 
 // Set once Force has pushed the log off its ledge, where it now lies as a step.
-#define FLAG_YALLAM_LOG_FALLEN FLAG_AREA_TEMP_00
+#define FLAG_YALLAM_LOG_FALLEN FLAG_AREA_TEMP(0x00)
 
 // Yallam's actors, numbering the rows of YallamPlacements.
 typedef enum YALLAM_ACTOR_ID

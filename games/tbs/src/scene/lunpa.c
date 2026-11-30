@@ -242,21 +242,21 @@ enum
 #include "shared/field_effect_spawn.c"
 
 // Frost has frozen the hidden puddle into an ice pillar to stand on.
-#define FLAG_LUNPA_PUDDLE_FROZEN                      FLAG_SCENE_TEMP_00
+#define FLAG_LUNPA_PUDDLE_FROZEN                      FLAG_SCENE_TEMP(0x00)
 // The town's secrets are hidden: Reveal is not shining.
-#define FLAG_LUNPA_SECRETS_HIDDEN                     FLAG_SCENE_TEMP_01
+#define FLAG_LUNPA_SECRETS_HIDDEN                     FLAG_SCENE_TEMP(0x01)
 // The hidden switch has opened the passage to the hidden room.
-#define FLAG_LUNPA_HIDDEN_PASSAGE_OPEN                FLAG_SCENE_TEMP_02
+#define FLAG_LUNPA_HIDDEN_PASSAGE_OPEN                FLAG_SCENE_TEMP(0x02)
 // The guards have stepped in front of the fortress door.
-#define FLAG_LUNPA_FORTRESS_GATES_GUARDS_AT_DOOR      FLAG_SCENE_TEMP_40
+#define FLAG_LUNPA_FORTRESS_GATES_GUARDS_AT_DOOR      FLAG_SCENE_TEMP(0x40)
 // Cloak has been cast at the gates and has not yet faded.
-#define FLAG_LUNPA_FORTRESS_GATES_CLOAK_CAST          FLAG_SCENE_TEMP_41
+#define FLAG_LUNPA_FORTRESS_GATES_CLOAK_CAST          FLAG_SCENE_TEMP(0x41)
 // The leader is going through the fortress door.
-#define FLAG_LUNPA_FORTRESS_GATES_ENTERING_FORTRESS   FLAG_SCENE_TEMP_42
+#define FLAG_LUNPA_FORTRESS_GATES_ENTERING_FORTRESS   FLAG_SCENE_TEMP(0x42)
 // Garet's warning against going back up to the fortress is under way.
-#define FLAG_LUNPA_FORTRESS_GATES_GARET_WARNING       FLAG_SCENE_TEMP_43
+#define FLAG_LUNPA_FORTRESS_GATES_GARET_WARNING       FLAG_SCENE_TEMP(0x43)
 // The guards have caught the party and are marching it down the steps.
-#define FLAG_LUNPA_FORTRESS_GATES_GUARDS_CAUGHT_PARTY FLAG_SCENE_TEMP_44
+#define FLAG_LUNPA_FORTRESS_GATES_GUARDS_CAUGHT_PARTY FLAG_SCENE_TEMP(0x44)
 
 #include "shared/field_effect_duration_scripts.c"
 

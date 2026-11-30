@@ -158,9 +158,9 @@ typedef enum ALTIN_HOUSE_ACTOR_ID
 // The village's water level, set on entry from the mine's drain flags.
 enum
 {
-    FLAG_ALTIN_WATER_DROPPED_ONCE  = FLAG_SCENE_TEMP_40,
-    FLAG_ALTIN_WATER_DROPPED_TWICE = FLAG_SCENE_TEMP_41,
-    FLAG_ALTIN_WATER_DRAINED       = FLAG_SCENE_TEMP_42
+    FLAG_ALTIN_WATER_DROPPED_ONCE  = FLAG_SCENE_TEMP(0x40),
+    FLAG_ALTIN_WATER_DROPPED_TWICE = FLAG_SCENE_TEMP(0x41),
+    FLAG_ALTIN_WATER_DRAINED       = FLAG_SCENE_TEMP(0x42)
 };
 
 // Altin's shops, by their numbers in the shop table.

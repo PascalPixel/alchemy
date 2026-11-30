@@ -69,9 +69,9 @@ extern SCENE_REGION GabombaStatueChamberIdolExitRegions[];
 #define STONE_DOOR_HALVES        18
 // Set once the lift has carried Felix, while he stays on it, so that it does not set off again
 // until he steps off its south edge at the top.
-#define FLAG_LEADER_ON_LIFT      FLAG_SCENE_TEMP_06
+#define FLAG_LEADER_ON_LIFT      FLAG_SCENE_TEMP(0x06)
 // Set once Felix has ridden the lift down to the foot of the shaft.
-#define FLAG_LIFT_DOWN           FLAG_SCENE_TEMP_07
+#define FLAG_LIFT_DOWN           FLAG_SCENE_TEMP(0x07)
 
 // The small idol's chamber (SceneIdGabombaStatueChamberIdol): the seated idol, and Kraden ("It
 // vanished into that hole!") and Akafubu ("Who... Who are you!?"); Piers's, Sheba's and Jenna's

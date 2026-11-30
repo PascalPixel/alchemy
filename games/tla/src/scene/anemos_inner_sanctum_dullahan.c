@@ -19,9 +19,9 @@
 
 // Set once the six blocks stand on the dark square: their symbols are lit, for the rest of the
 // visit.
-#define FLAG_SYMBOLS_LIT     FLAG_SCENE_TEMP_00
+#define FLAG_SYMBOLS_LIT     FLAG_SCENE_TEMP(0x00)
 // Set as the battle with the Dullahan starts, for the light to rise when the party returns.
-#define FLAG_DULLAHAN_FOUGHT FLAG_SCENE_TEMP_01
+#define FLAG_DULLAHAN_FOUGHT FLAG_SCENE_TEMP(0x01)
 
 // The last room's metatile behaviours: its floor, where walking into a block pushes it, and the
 // metatiles where Hover, cast once the six blocks stand in their places, floats the party across

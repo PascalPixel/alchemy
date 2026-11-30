@@ -124,14 +124,14 @@ extern Uint16 LemuriaWideDoorOpening[];
 
 // For this visit: each Scoop spot dug, by the treasure it holds. Only four spots have a cue; the
 // Water of Life, Nut, Bramble Seed and Vial are never dug.
-#define FLAG_WATER_OF_LIFE_DUG_UP FLAG_AREA_TEMP_00
-#define FLAG_NUT_DUG_UP           FLAG_AREA_TEMP_01
-#define FLAG_BRAMBLE_SEED_DUG_UP  FLAG_AREA_TEMP_02
-#define FLAG_LUCKY_MEDAL_DUG_UP   FLAG_AREA_TEMP_03
-#define FLAG_RUSTY_SWORD_DUG_UP   FLAG_AREA_TEMP_04
-#define FLAG_BONE_DUG_UP          FLAG_AREA_TEMP_06
-#define FLAG_STAR_DUST_DUG_UP     FLAG_AREA_TEMP_07
-#define FLAG_VIAL_DUG_UP          FLAG_AREA_TEMP_08
+#define FLAG_WATER_OF_LIFE_DUG_UP FLAG_AREA_TEMP(0x00)
+#define FLAG_NUT_DUG_UP           FLAG_AREA_TEMP(0x01)
+#define FLAG_BRAMBLE_SEED_DUG_UP  FLAG_AREA_TEMP(0x02)
+#define FLAG_LUCKY_MEDAL_DUG_UP   FLAG_AREA_TEMP(0x03)
+#define FLAG_RUSTY_SWORD_DUG_UP   FLAG_AREA_TEMP(0x04)
+#define FLAG_BONE_DUG_UP          FLAG_AREA_TEMP(0x06)
+#define FLAG_STAR_DUST_DUG_UP     FLAG_AREA_TEMP(0x07)
+#define FLAG_VIAL_DUG_UP          FLAG_AREA_TEMP(0x08)
 
 // The actors of Lemuria's treasure spots, in the order of its rows in SceneItems (the scene items
 // 101 to 109): eight buried for Scoop, and the Hard Nut in the pasture's weeds.

@@ -84,13 +84,13 @@ typedef enum MC_COY_PALACE_GROUNDS_METATILE_BEHAVIOR
 enum
 {
     // The palace door stands open (scMcCoyPalaceGroundsOpenDoor), until the scene is left.
-    FLAG_DOOR_OPEN                  = FLAG_SCENE_TEMP_00,
+    FLAG_DOOR_OPEN                  = FLAG_SCENE_TEMP(0x00),
     // The east guard has scolded the party for keeping McCoy waiting.
-    FLAG_GUARD_ASKED_WHERE_YOU_WERE = FLAG_SCENE_TEMP_01,
+    FLAG_GUARD_ASKED_WHERE_YOU_WERE = FLAG_SCENE_TEMP(0x01),
     // Set by Bilibin (bilibin.c) while the guards have let the party in but it has not yet entered
     // the palace. The grounds are in another area than Bilibin, so entering them clears it before
     // the guard can read it.
-    FLAG_KEEPING_MCCOY_WAITING      = FLAG_AREA_TEMP_04
+    FLAG_KEEPING_MCCOY_WAITING      = FLAG_AREA_TEMP(0x04)
 };
 
 static void scMcCoyPalaceGroundsRestoreStory(void);

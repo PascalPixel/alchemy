@@ -142,24 +142,24 @@ typedef enum MCCOY_PALACE_DOOR_ANIMATION
 enum
 {
     // The captain has opened McCoy's door, so walking through it is silent.
-    FLAG_MCCOYS_DOOR_OPEN         = FLAG_SCENE_TEMP_00,
+    FLAG_MCCOYS_DOOR_OPEN         = FLAG_SCENE_TEMP(0x00),
     // The party is choosing its reward among the four chests.
-    FLAG_CHOOSING_REWARD          = FLAG_SCENE_TEMP_02,
+    FLAG_CHOOSING_REWARD          = FLAG_SCENE_TEMP(0x02),
     // The chest the reward was taken from, which then searches as empty.
-    FLAG_TOOK_VIAL                = FLAG_SCENE_TEMP_10,
-    FLAG_TOOK_POTION              = FLAG_SCENE_TEMP_11,
-    FLAG_TOOK_PSY_CRYSTAL         = FLAG_SCENE_TEMP_12,
-    FLAG_TOOK_WATER_OF_LIFE       = FLAG_SCENE_TEMP_13,
+    FLAG_TOOK_VIAL                = FLAG_SCENE_TEMP(0x10),
+    FLAG_TOOK_POTION              = FLAG_SCENE_TEMP(0x11),
+    FLAG_TOOK_PSY_CRYSTAL         = FLAG_SCENE_TEMP(0x12),
+    FLAG_TOOK_WATER_OF_LIFE       = FLAG_SCENE_TEMP(0x13),
     // The old man has praised the party once. He then warns of the holy tree.
-    FLAG_OLD_MAN_HAS_PRAISED      = FLAG_AREA_TEMP_02,
+    FLAG_OLD_MAN_HAS_PRAISED      = FLAG_AREA_TEMP(0x02),
     // Mind Read has heard the old man's first thought.
-    FLAG_OLD_MAN_THOUGHTS_READ    = FLAG_AREA_TEMP_03,
+    FLAG_OLD_MAN_THOUGHTS_READ    = FLAG_AREA_TEMP(0x03),
     // McCoy has had the captain see the party out after the first audience.
-    FLAG_CAPTAIN_SEEING_PARTY_OUT = FLAG_AREA_TEMP_21,
+    FLAG_CAPTAIN_SEEING_PARTY_OUT = FLAG_AREA_TEMP(0x21),
     // McCoy has had the captain take the party to the treasure room, until it takes a reward.
-    FLAG_REWARD_OFFERED           = FLAG_AREA_TEMP_22,
+    FLAG_REWARD_OFFERED           = FLAG_AREA_TEMP(0x22),
     // The captain has seen the party off with its reward.
-    FLAG_PARTY_SEEN_OFF           = FLAG_AREA_TEMP_33
+    FLAG_PARTY_SEEN_OFF           = FLAG_AREA_TEMP(0x33)
 };
 
 static void scMcCoyPalaceClaimReward(Sint32 chestActorId, Sint32 itemId, Sint32 chestFlag);

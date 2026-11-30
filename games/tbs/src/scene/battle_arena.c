@@ -47,32 +47,32 @@ extern CUE            BattleArenaCues[];
 
 // The attendant has asked the player to take part. Every BATTLE_ARENA_ASK_AGAIN_CALLS-th call of
 // scBattleArenaAskToParticipate clears it so she asks again.
-#define FLAG_BATTLE_ARENA_ATTENDANT_ASKED     FLAG_SCENE_TEMP_00
+#define FLAG_BATTLE_ARENA_ATTENDANT_ASKED     FLAG_SCENE_TEMP(0x00)
 // The opponent has asked for a battle: its signature matches, and it stands asked or in the circle.
-#define FLAG_BATTLE_ARENA_OPPONENT_ASKED      FLAG_SCENE_TEMP_01
+#define FLAG_BATTLE_ARENA_OPPONENT_ASKED      FLAG_SCENE_TEMP(0x01)
 // The player has applied for a battle ("Would you like to apply?").
-#define FLAG_BATTLE_ARENA_PLAYER_APPLIED      FLAG_SCENE_TEMP_02
+#define FLAG_BATTLE_ARENA_PLAYER_APPLIED      FLAG_SCENE_TEMP(0x02)
 // The party is on its way into the battle.
-#define FLAG_BATTLE_ARENA_ENTERING_BATTLE     FLAG_SCENE_TEMP_03
+#define FLAG_BATTLE_ARENA_ENTERING_BATTLE     FLAG_SCENE_TEMP(0x03)
 // ACTOR_PARTY_ORDER_VISITOR has given the linked finals' limit of three allies, so the next talk
 // explains how to change the party's order.
-#define FLAG_BATTLE_ARENA_PARTY_ORDER_NEXT    FLAG_SCENE_TEMP_04
+#define FLAG_BATTLE_ARENA_PARTY_ORDER_NEXT    FLAG_SCENE_TEMP(0x04)
 // The link was lost and the attendant has yet to say so.
-#define FLAG_BATTLE_ARENA_LINK_DISCONNECTED   FLAG_SCENE_TEMP_05
+#define FLAG_BATTLE_ARENA_LINK_DISCONNECTED   FLAG_SCENE_TEMP(0x05)
 // The first of eight flags, one per character from Isaac, each set while that character is in the
 // battle party (scInit).
-#define FLAG_BATTLE_ARENA_IN_PARTY_FIRST      FLAG_SCENE_TEMP_F0
+#define FLAG_BATTLE_ARENA_IN_PARTY_FIRST      FLAG_SCENE_TEMP(0xf0)
 // The attendant has explained the Battle Arena once. Talking to her again offers to apply.
-#define FLAG_BATTLE_ARENA_ATTENDANT_EXPLAINED FLAG_AREA_TEMP_00
+#define FLAG_BATTLE_ARENA_ATTENDANT_EXPLAINED FLAG_AREA_TEMP(0x00)
 // This console is the link's child (multiplayer id 1), which receives the parties first.
-#define FLAG_BATTLE_ARENA_LINK_CHILD          FLAG_AREA_TEMP_02
+#define FLAG_BATTLE_ARENA_LINK_CHILD          FLAG_AREA_TEMP(0x02)
 // The link is up. Both consoles were heard (BATTLE_ARENA_LINK_READY_MASK).
-#define FLAG_BATTLE_ARENA_LINK_UP             FLAG_AREA_TEMP_03
+#define FLAG_BATTLE_ARENA_LINK_UP             FLAG_AREA_TEMP(0x03)
 // A linked battle has ended since the leader last walked south of z 224, so the party and the
 // visitors speak of it.
-#define FLAG_BATTLE_ARENA_LINK_BATTLE_ENDED   FLAG_AREA_TEMP_04
+#define FLAG_BATTLE_ARENA_LINK_BATTLE_ENDED   FLAG_AREA_TEMP(0x04)
 // The last linked battle was won.
-#define FLAG_BATTLE_ARENA_LINK_BATTLE_WON     FLAG_AREA_TEMP_05
+#define FLAG_BATTLE_ARENA_LINK_BATTLE_WON     FLAG_AREA_TEMP(0x05)
 
 // The most monster battles won in a row that count: each adds a level to the next monster's over
 // the party's average (battle_formation.c).
@@ -120,8 +120,8 @@ enum
 // - FLAG_LINK_BATTLE_ARRANGED: a linked battle has been arranged (with
 //   FLAG_LINK_BATTLE): only the first three party members take part
 //   (scBattleArenaPartyContains).
-// - FLAG_AREA_TEMP_E8: the last linked battle broke off (btRun). In a
-//   monster series, the byte flag at FLAG_AREA_TEMP_E8 instead counts the
+// - FLAG_AREA_TEMP(0xe8): the last linked battle broke off (btRun). In a
+//   monster series, the byte flag at FLAG_AREA_TEMP(0xe8) instead counts the
 //   victories, 0 to 2, towards a stronger monster.
 
 // The actors, numbering the rows of BattleArenaActorPlacements and
@@ -1086,11 +1086,11 @@ static Sint32 scBattleArenaChooseBattleMode(void)
             // "You do not have an opponent. Would you like to battle a monster?"
             fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
             answer = fdScriptAskYesNoWithActorAnimation(0, 0);
-            // Yes starts a monster series: FLAG_AREA_TEMP_E8's byte and LINK_TALLY_MONSTER_STREAK
-            // start at 0.
+            // Yes starts a monster series: FLAG_AREA_TEMP(0xe8)'s byte and
+            // LINK_TALLY_MONSTER_STREAK start at 0.
             if (answer == YES)
             {
-                scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
+                scFieldGameFlagSetByte(FLAG_AREA_TEMP(0xe8), 0);
                 gmFlagSet(FLAG_MONSTER_BATTLE);
                 gmFlagClear(FLAG_LINK_BATTLE_ARRANGED);
                 gmFlagClear(FLAG_LINK_BATTLE);
@@ -1664,7 +1664,7 @@ Sint32 scInit(void)
         MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_WINS]++;
         MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_STREAK]++;
         // The offer has two lines a level (FLAG_MONSTER_BATTLE_WINS, -1 when a series starts), the
-        // next monster's line going no further than MONSTER_OFFER_LAST_NEXT. FLAG_AREA_TEMP_E8's
+        // next monster's line going no further than MONSTER_OFFER_LAST_NEXT. FLAG_AREA_TEMP(0xe8)'s
         // byte counts the victories 0 to 2; the third raises the level and takes the line after,
         // which promises a stronger monster.
         levelBonus = (Sint8)scFieldGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
@@ -1673,16 +1673,16 @@ Sint32 scInit(void)
         {
             msgOffset = MONSTER_OFFER_LAST_NEXT;
         }
-        victories = scFieldGameFlagGetByte(FLAG_AREA_TEMP_E8);
+        victories = scFieldGameFlagGetByte(FLAG_AREA_TEMP(0xe8));
         if (victories == 2)
         {
-            scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
+            scFieldGameFlagSetByte(FLAG_AREA_TEMP(0xe8), 0);
             levelBonus++;
             msgOffset++;
         }
         else
         {
-            scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, victories + 1);
+            scFieldGameFlagSetByte(FLAG_AREA_TEMP(0xe8), victories + 1);
         }
         fdActorFaceActor(ACTOR_ATTENDANT, MainRoutineStateWork.leaderActorId, 0);
         fdScriptSetMessageId(MsgLobbyNotBadNextMonster + msgOffset);
@@ -1766,12 +1766,12 @@ Sint32 scInit(void)
         fdScriptWaitTransitionTicks();
         scBattleArenaWriteSlotValue(BATTLE_ARENA_SLOT_SIGNATURE);
         scBattleArenaWriteSlotValue(BATTLE_ARENA_SLOT_IDLE);
-        // The battle broke off instead (btRun set FLAG_AREA_TEMP_E8): report the link lost and
+        // The battle broke off instead (btRun set FLAG_AREA_TEMP(0xe8)): report the link lost and
         // restart it.
-        if (fdScriptGetFlag(FLAG_AREA_TEMP_E8))
+        if (fdScriptGetFlag(FLAG_AREA_TEMP(0xe8)))
         {
             state = FieldStateWork;
-            gmFlagClear(FLAG_AREA_TEMP_E8);
+            gmFlagClear(FLAG_AREA_TEMP(0xe8));
             state->raisedCue = BATTLE_ARENA_CUE_DISCONNECTED;
             gmFlagClear(FLAG_BATTLE_ARENA_LINK_BATTLE_ENDED);
             sySynch(20);

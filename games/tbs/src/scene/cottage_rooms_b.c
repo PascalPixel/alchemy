@@ -114,7 +114,7 @@ static void           scCottageRoomsBDemonstrateCatch(void);
 #include "shared/actor_facing.c"
 
 // Back from Kalay, Dora has got out of her sickbed on this visit to show Isaac she is well.
-#define FLAG_VALE_DORA_OUT_OF_BED FLAG_SCENE_TEMP_03
+#define FLAG_VALE_DORA_OUT_OF_BED FLAG_SCENE_TEMP(0x03)
 
 // SPRITE_FLAME_AND_SMOKE's animations (flame_and_smoke.tsv): the candle flame burning steadily, and
 // the flame flickering twice before it goes out and a wisp of smoke curls up in its place.
@@ -235,9 +235,9 @@ typedef enum COTTAGE_ROOMS_B_BABI_SCHOLAR_ACTOR_ID
 typedef enum COTTAGE_ROOMS_B_AREA_FLAG
 {
     // Back from Kalay, the innkeeper welcomed Isaac home.
-    FLAG_VALE_INNKEEPER_WELCOMED_ISAAC = FLAG_AREA_TEMP_00,
+    FLAG_VALE_INNKEEPER_WELCOMED_ISAAC = FLAG_AREA_TEMP(0x00),
     // Back from Kalay, ACTOR_MAN_ISAAC_HAS_GROWN remarked how much Isaac has grown.
-    FLAG_VALE_MAN_SAW_ISAAC_GROWN      = FLAG_AREA_TEMP_01
+    FLAG_VALE_MAN_SAW_ISAAC_GROWN      = FLAG_AREA_TEMP(0x01)
 } COTTAGE_ROOMS_B_AREA_FLAG;
 
 // The inn number of Vale's inn (mnInnCheckIn).

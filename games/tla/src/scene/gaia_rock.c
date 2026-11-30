@@ -66,9 +66,9 @@ enum
 
 // Set once each stone face has burst out of the great wall, so that it stays out until the party
 // enters another area.
-#define FLAG_LOWEST_STONE_FACE_OUT  FLAG_AREA_TEMP_00
-#define FLAG_MIDDLE_STONE_FACE_OUT  FLAG_AREA_TEMP_01
-#define FLAG_HIGHEST_STONE_FACE_OUT FLAG_AREA_TEMP_02
+#define FLAG_LOWEST_STONE_FACE_OUT  FLAG_AREA_TEMP(0x00)
+#define FLAG_MIDDLE_STONE_FACE_OUT  FLAG_AREA_TEMP(0x01)
+#define FLAG_HIGHEST_STONE_FACE_OUT FLAG_AREA_TEMP(0x02)
 
 // The two pillars Moved into the gaps: each stands sunk into its gap, its top level with the ledge
 // it was Moved along, for good.

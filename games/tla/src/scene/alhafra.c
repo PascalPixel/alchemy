@@ -74,9 +74,9 @@ const Uint32 *scGetExits(void)
 #define FLAG_LET_INTO_CAVE      0x8b9 // his father let the party pass
 
 // Set while Frost holds each of the three puddles frozen into a pillar.
-#define FLAG_PUDDLE_A_FROZEN    FLAG_SCENE_TEMP_00
-#define FLAG_PUDDLE_B_FROZEN    FLAG_SCENE_TEMP_01
-#define FLAG_PUDDLE_C_FROZEN    FLAG_SCENE_TEMP_02
+#define FLAG_PUDDLE_A_FROZEN    FLAG_SCENE_TEMP(0x00)
+#define FLAG_PUDDLE_B_FROZEN    FLAG_SCENE_TEMP(0x01)
+#define FLAG_PUDDLE_C_FROZEN    FLAG_SCENE_TEMP(0x02)
 
 // The chest Reveal shows among the six gravestones, holding a Psy Crystal.
 #define ACTOR_PSY_CRYSTAL_CHEST 64

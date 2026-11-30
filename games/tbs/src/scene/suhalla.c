@@ -54,7 +54,7 @@ extern CUE            SuhallaCuesLater[];
 // Growth has grown the sprout.
 //
 // A return that keeps the party's position draws it grown again.
-#define FLAG_SUHALLA_SPROUT_GROWN FLAG_SCENE_TEMP_01
+#define FLAG_SUHALLA_SPROUT_GROWN FLAG_SCENE_TEMP(0x01)
 
 // The metatile behaviors of the village's edges, each a way out onto the World Map.
 typedef enum SUHALLA_METATILE_BEHAVIOR

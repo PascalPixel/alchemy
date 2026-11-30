@@ -155,15 +155,15 @@ enum
 {
     // The room is dark. It is set on entry everywhere but Squall's hall and the lit rooms at the
     // bottom.
-    FLAG_ALTMILLER_CAVE_DARK             = FLAG_SCENE_TEMP_00,
+    FLAG_ALTMILLER_CAVE_DARK             = FLAG_SCENE_TEMP(0x00),
     // The passage in from the cave mouth darkens by steps as the party walks in.
-    FLAG_ALTMILLER_CAVE_DARKENS_BY_STEPS = FLAG_SCENE_TEMP_01,
+    FLAG_ALTMILLER_CAVE_DARKENS_BY_STEPS = FLAG_SCENE_TEMP(0x01),
     // Frost has turned the puddle in Squall's hall into an ice pillar.
-    FLAG_ALTMILLER_CAVE_PUDDLE_FROZEN    = FLAG_SCENE_TEMP_11,
+    FLAG_ALTMILLER_CAVE_PUDDLE_FROZEN    = FLAG_SCENE_TEMP(0x11),
     // The stone pillar in Squall's hall has dropped into the pit before the way on. Only the first
     // patch on keeps it: the pit's metatile is then filled again when the party comes back, though
     // the pillar is drawn back on its ledge either way.
-    FLAG_ALTMILLER_CAVE_PILLAR_IN_PLACE  = FLAG_SCENE_TEMP_12
+    FLAG_ALTMILLER_CAVE_PILLAR_IN_PLACE  = FLAG_SCENE_TEMP(0x12)
 };
 
 // The metatile behaviors the rooms' cue tables answer, besides their exits, whose metatiles carry

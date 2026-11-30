@@ -155,13 +155,13 @@ typedef enum LEMURIAN_SHIP_ENCOUNTER
 // Parch dried the flooded hold.
 #define FLAG_HOLD_PARCHED        0x9e4
 // The tall crate fell off the ledge by the stairs.
-#define FLAG_CRATE_DROPPED       FLAG_SCENE_TEMP_00
+#define FLAG_CRATE_DROPPED       FLAG_SCENE_TEMP(0x00)
 // The frightened jelly ran.
-#define FLAG_JELLY_FLED          FLAG_SCENE_TEMP_01
+#define FLAG_JELLY_FLED          FLAG_SCENE_TEMP(0x01)
 // The right pillar sank into the floor on its tile.
-#define FLAG_RIGHT_PILLAR_SUNK   FLAG_SCENE_TEMP_02
+#define FLAG_RIGHT_PILLAR_SUNK   FLAG_SCENE_TEMP(0x02)
 // The left pillar sank into the floor on its tile.
-#define FLAG_LEFT_PILLAR_SUNK    FLAG_SCENE_TEMP_03
+#define FLAG_LEFT_PILLAR_SUNK    FLAG_SCENE_TEMP(0x03)
 
 // The pillar room's raised cues: a pillar's puddle has dried, and the pillar rises.
 typedef enum LEMURIAN_SHIP_RAISED_CUE
@@ -171,21 +171,21 @@ typedef enum LEMURIAN_SHIP_RAISED_CUE
 } LEMURIAN_SHIP_RAISED_CUE;
 
 // Douse filled the right pillar.
-#define FLAG_RIGHT_PILLAR_FULL          FLAG_SCENE_TEMP_04
+#define FLAG_RIGHT_PILLAR_FULL          FLAG_SCENE_TEMP(0x04)
 // Douse filled the left pillar.
-#define FLAG_LEFT_PILLAR_FULL           FLAG_SCENE_TEMP_05
+#define FLAG_LEFT_PILLAR_FULL           FLAG_SCENE_TEMP(0x05)
 // The lever took the lift down.
-#define FLAG_LIFT_LOWERED               FLAG_SCENE_TEMP_07
+#define FLAG_LIFT_LOWERED               FLAG_SCENE_TEMP(0x07)
 // The first, by LEMURIAN_SHIP_JELLY: Frost froze the jelly's puddle.
-#define FLAG_PUDDLE_FROZEN              FLAG_SCENE_TEMP_10
+#define FLAG_PUDDLE_FROZEN              FLAG_SCENE_TEMP(0x10)
 // The pillar room's puddles share the room of two jellies' puddle rows
 // (LemurianShipTwoJellyRoomPuddles) and so its flags: Frost froze the puddle on the pillar.
 #define FLAG_RIGHT_PILLAR_PUDDLE_FROZEN (FLAG_PUDDLE_FROZEN + JELLY_TWO_JELLY_ROOM_A)
 #define FLAG_LEFT_PILLAR_PUDDLE_FROZEN  (FLAG_PUDDLE_FROZEN + JELLY_TWO_JELLY_ROOM_B)
 // The first, by LEMURIAN_SHIP_JELLY: the jelly was just beaten and melts on arrival.
-#define FLAG_JELLY_MELTING              FLAG_SCENE_TEMP_20
+#define FLAG_JELLY_MELTING              FLAG_SCENE_TEMP(0x20)
 // The first, by LEMURIAN_SHIP_JELLY: the battle with the jelly is on.
-#define FLAG_FIGHTING_JELLY             FLAG_AREA_TEMP_00
+#define FLAG_FIGHTING_JELLY             FLAG_AREA_TEMP(0x00)
 
 // The cabins' entrances from within the scene, by the room each opens into and the room it leads
 // from; scene_exits.h names those from the main deck and the lower deck. The main deck's door leads

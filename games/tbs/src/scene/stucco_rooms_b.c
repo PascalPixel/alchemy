@@ -152,7 +152,7 @@ typedef enum STUCCO_ROOMS_B_METATILE_BEHAVIOR
 
 // Set once the stranded passengers' argument has played. It is an area flag, cleared when the
 // party enters another area, so the argument plays again on a later visit to Tolbi.
-#define FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN    FLAG_AREA_TEMP_00
+#define FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN    FLAG_AREA_TEMP(0x00)
 
 // How far the camera goes in the inn's basement passage and its guest rooms: the southern pair lie
 // east of the passage on the map, the northern pair south of it. In every edition but the Japanese

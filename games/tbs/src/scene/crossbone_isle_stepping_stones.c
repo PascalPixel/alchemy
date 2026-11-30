@@ -131,18 +131,18 @@ enum
 };
 
 // The floodgate room: the water has been raised.
-#define FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED                     FLAG_SCENE_TEMP_00
+#define FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED                     FLAG_SCENE_TEMP(0x00)
 // The seventh floor's side room: the first pillar has another pushed on top of it, so Move and
 // Carry leave it be. The four pillars' flags follow from this one.
-#define FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER FLAG_SCENE_TEMP_00
+#define FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER FLAG_SCENE_TEMP(0x00)
 // The dragon statue's room: the first puddle is frozen. The second's and third's flags follow from
 // this one.
-#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_FIRST_PUDDLE_FROZEN          FLAG_SCENE_TEMP_00
+#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_FIRST_PUDDLE_FROZEN          FLAG_SCENE_TEMP(0x00)
 // The dragon statue's room: the leader stood on the third puddle when Frost began, so it stays
 // unfrozen.
-#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_LEADER_ON_THIRD_PUDDLE       FLAG_SCENE_TEMP_03
+#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_LEADER_ON_THIRD_PUDDLE       FLAG_SCENE_TEMP(0x03)
 // The dragon statue's room: the boulder Move pushes has sunk into place at SINKING_BOULDER_COLUMN.
-#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_BOULDER_SUNK                 FLAG_SCENE_TEMP_04
+#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_BOULDER_SUNK                 FLAG_SCENE_TEMP(0x04)
 
 // The map column where the dragon statue's room's boulder sinks into place.
 #define SINKING_BOULDER_COLUMN                                         16

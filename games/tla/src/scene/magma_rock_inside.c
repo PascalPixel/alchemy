@@ -50,16 +50,16 @@ static __inline__ ACTOR *Create(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
 // The lava rises in three parts of the volcano, each when a statue's fireball strikes the great
 // stone face there, and drains when a floor switch by that part's gate is pressed; the flags hold
 // the state until the party comes back in from outside.
-#define FLAG_ENTRANCE_FLOODED              FLAG_AREA_TEMP_00
-#define FLAG_FURY_FLOODED                  FLAG_AREA_TEMP_01
-#define FLAG_LOWER_ROOMS_FLOODED           FLAG_AREA_TEMP_02
-#define FLAG_WEST_TORCH_LIT                FLAG_AREA_TEMP_03
-#define FLAG_EAST_TORCH_LIT                FLAG_AREA_TEMP_04
-#define FLAG_TABLET_TORCH_LIT              FLAG_AREA_TEMP_05
+#define FLAG_ENTRANCE_FLOODED              FLAG_AREA_TEMP(0x00)
+#define FLAG_FURY_FLOODED                  FLAG_AREA_TEMP(0x01)
+#define FLAG_LOWER_ROOMS_FLOODED           FLAG_AREA_TEMP(0x02)
+#define FLAG_WEST_TORCH_LIT                FLAG_AREA_TEMP(0x03)
+#define FLAG_EAST_TORCH_LIT                FLAG_AREA_TEMP(0x04)
+#define FLAG_TABLET_TORCH_LIT              FLAG_AREA_TEMP(0x05)
 // Set as Burst breaks each of the cracked pillars' room's two pillars, until the party leaves Magma
 // Rock.
-#define FLAG_INSIDE_CRACKED_PILLAR_A_BURST FLAG_AREA_TEMP_50
-#define FLAG_INSIDE_CRACKED_PILLAR_B_BURST FLAG_AREA_TEMP_51
+#define FLAG_INSIDE_CRACKED_PILLAR_A_BURST FLAG_AREA_TEMP(0x50)
+#define FLAG_INSIDE_CRACKED_PILLAR_B_BURST FLAG_AREA_TEMP(0x51)
 // Each pushed pillar's flag keeps it where it was pushed.
 #define FLAG_ENTRANCE_PILLAR_PUSHED        0x9f0
 #define FLAG_FURY_PILLAR_PUSHED            0x9f1
@@ -75,8 +75,8 @@ static __inline__ ACTOR *Create(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
 // The Blaze tablet's room: the map's upper layer numbers some of the stones on the way to the
 // tablet; stopping on one raises the cue STEP_METATILE_CUE_BASE plus its number, and its flag then
 // keeps the stone behind it gone.
-#define FLAG_ANY_MARKER_LIT                FLAG_SCENE_TEMP_00
-#define FLAG_MARKER_LIT(marker)            (FLAG_SCENE_TEMP_00 + (marker))
+#define FLAG_ANY_MARKER_LIT                FLAG_SCENE_TEMP(0x00)
+#define FLAG_MARKER_LIT(marker)            (FLAG_SCENE_TEMP(0x00) + (marker))
 
 // The cue a numbered stone of the Blaze tablet's room raises, less its number.
 enum

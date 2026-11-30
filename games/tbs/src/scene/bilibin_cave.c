@@ -85,13 +85,13 @@ extern CUE            BilibinCaveRapierCues[];
 extern CUE            BilibinCaveIceCues[];
 
 // In Bilibin Cave's ice room, a movable torch has melted the third puddle's ice pillar.
-#define FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED    FLAG_AREA_TEMP_02
+#define FLAG_BILIBIN_CAVE_THIRD_PUDDLE_MELTED    FLAG_AREA_TEMP(0x02)
 // In Bilibin Cave's ice room, the third torch stands beside the third puddle's ice pillar.
-#define FLAG_BILIBIN_CAVE_THIRD_TORCH_BY_PILLAR  FLAG_AREA_TEMP_03
+#define FLAG_BILIBIN_CAVE_THIRD_TORCH_BY_PILLAR  FLAG_AREA_TEMP(0x03)
 // In Bilibin Cave's ice room, the fourth torch stands beside the third puddle's ice pillar.
-#define FLAG_BILIBIN_CAVE_FOURTH_TORCH_BY_PILLAR FLAG_AREA_TEMP_04
+#define FLAG_BILIBIN_CAVE_FOURTH_TORCH_BY_PILLAR FLAG_AREA_TEMP(0x04)
 // At the Bilibin Cave Entrance, Growth has grown the sprout into a vine.
-#define FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN  FLAG_AREA_TEMP_05
+#define FLAG_BILIBIN_CAVE_ENTRANCE_SPROUT_GROWN  FLAG_AREA_TEMP(0x05)
 
 static void scBilibinCaveRestoreEntrance(void);
 static void scBilibinCaveRestoreRapierRoom(void);

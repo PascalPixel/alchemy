@@ -140,23 +140,23 @@ typedef enum KIBOMBO_FIRE_COLOR
 #define FLAG_KIBOMBO_LEFT_HOME_OF_AKAFUBU   0x8ee
 // For this visit: each of the four marks at the dead end by the statue uncovered, and the one Scoop
 // is uncovering.
-#define FLAG_NORTH_MARK_UNCOVERED           FLAG_SCENE_TEMP_04
-#define FLAG_SOUTH_MARK_UNCOVERED           FLAG_SCENE_TEMP_05
-#define FLAG_WEST_MARK_UNCOVERED            FLAG_SCENE_TEMP_06
-#define FLAG_EAST_MARK_UNCOVERED            FLAG_SCENE_TEMP_07
-#define FLAG_SCOOPING_NORTH_MARK            FLAG_SCENE_TEMP_20
-#define FLAG_SCOOPING_SOUTH_MARK            FLAG_SCENE_TEMP_21
-#define FLAG_SCOOPING_WEST_MARK             FLAG_SCENE_TEMP_22
-#define FLAG_SCOOPING_EAST_MARK             FLAG_SCENE_TEMP_23
+#define FLAG_NORTH_MARK_UNCOVERED           FLAG_SCENE_TEMP(0x04)
+#define FLAG_SOUTH_MARK_UNCOVERED           FLAG_SCENE_TEMP(0x05)
+#define FLAG_WEST_MARK_UNCOVERED            FLAG_SCENE_TEMP(0x06)
+#define FLAG_EAST_MARK_UNCOVERED            FLAG_SCENE_TEMP(0x07)
+#define FLAG_SCOOPING_NORTH_MARK            FLAG_SCENE_TEMP(0x20)
+#define FLAG_SCOOPING_SOUTH_MARK            FLAG_SCENE_TEMP(0x21)
+#define FLAG_SCOOPING_WEST_MARK             FLAG_SCENE_TEMP(0x22)
+#define FLAG_SCOOPING_EAST_MARK             FLAG_SCENE_TEMP(0x23)
 // For this visit: the room's unseen blocks drawn (scKibomboRestoreBlocks).
-#define FLAG_KIBOMBO_BLOCKS_SHOWN           FLAG_SCENE_TEMP_00
+#define FLAG_KIBOMBO_BLOCKS_SHOWN           FLAG_SCENE_TEMP(0x00)
 // For this visit: the puddle frozen into a pillar (KibomboFrozenPuddle). On the grounds by day it
 // is set until the ceremony night has been seen, so Frost leaves the puddle alone.
-#define FLAG_KIBOMBO_PUDDLE_FROZEN          FLAG_SCENE_TEMP_01
+#define FLAG_KIBOMBO_PUDDLE_FROZEN          FLAG_SCENE_TEMP(0x01)
 // For this visit: the room's fires flicker, and a way out stops them.
-#define FLAG_KIBOMBO_FIRES_FLICKER          FLAG_SCENE_TEMP_02
+#define FLAG_KIBOMBO_FIRES_FLICKER          FLAG_SCENE_TEMP(0x02)
 // For this visit: the village's doors are shut on the ceremony night.
-#define FLAG_KIBOMBO_DOORS_SHUT             FLAG_SCENE_TEMP_09
+#define FLAG_KIBOMBO_DOORS_SHUT             FLAG_SCENE_TEMP(0x09)
 
 // The puddle Frost freezes, the first row of the village's and the grounds' placements.
 enum

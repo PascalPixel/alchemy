@@ -68,9 +68,9 @@ extern CUE            TolbiCuesAfterColosso[];
 extern MAP_EDIT       TolbiDoors[];
 
 // Growth has raised the sprout on the town's east side into a vine the leader can climb.
-#define FLAG_TOLBI_SPROUT_GROWN  FLAG_SCENE_TEMP_00
+#define FLAG_TOLBI_SPROUT_GROWN  FLAG_SCENE_TEMP(0x00)
 // Frost has frozen the puddle north of the sprout into an ice pillar.
-#define FLAG_TOLBI_PUDDLE_FROZEN FLAG_SCENE_TEMP_01
+#define FLAG_TOLBI_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x01)
 
 // The placed actors, numbered in the order of TolbiActorPlacements from ACTOR_FIRST_PLACED.
 typedef enum TOLBI_ACTOR_ID

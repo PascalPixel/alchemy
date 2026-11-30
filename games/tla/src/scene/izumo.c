@@ -30,9 +30,9 @@
 // Set once the stone circle's guard has seen the stone back in its place.
 #define FLAG_GUARD_SAW_STONE_MOVED 0x924
 // Set while the out-of-line stone stands back in the ring, for this visit.
-#define FLAG_STONE_IN_PLACE        FLAG_SCENE_TEMP_50
+#define FLAG_STONE_IN_PLACE        FLAG_SCENE_TEMP(0x50)
 // Set while Reveal is showing.
-#define FLAG_REVEALING             FLAG_AREA_TEMP_01
+#define FLAG_REVEALING             FLAG_AREA_TEMP(0x01)
 
 // The village's map metatiles that answer Cyclone: the weeds over the two Antidotes and the Lucky
 // Medal, and the rest of each patch.
@@ -91,7 +91,7 @@ enum
 // nothing in the field engine's C tests its 0x02 bit.
 #define STEERING_KEEP_FACING            2
 // Set while Susa, his thanks refused, waits in the doorway of his house.
-#define FLAG_SUSA_WAITS                 FLAG_AREA_TEMP_02
+#define FLAG_SUSA_WAITS                 FLAG_AREA_TEMP(0x02)
 // Set as Susa stops the party outside his house to thank it.
 #define FLAG_STOPPED_TO_THANK_THE_PARTY 0x929
 // Set once Susa has told the party the legend of the Cloud Brand.

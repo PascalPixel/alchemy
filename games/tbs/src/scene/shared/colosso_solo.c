@@ -9,14 +9,14 @@
 // Byte flags (eight flags each) holding where a friend cheers from: the metatile column at
 // COLOSSO_CHEER_COLUMN + 16 * character and the metatile row at COLOSSO_CHEER_ROW + 16 * character,
 // for Garet, Ivan and Mia.
-#define COLOSSO_CHEER_COLUMN          FLAG_AREA_TEMP_70
-#define COLOSSO_CHEER_ROW             FLAG_AREA_TEMP_78
+#define COLOSSO_CHEER_COLUMN          FLAG_AREA_TEMP(0x70)
+#define COLOSSO_CHEER_ROW             FLAG_AREA_TEMP(0x78)
 #define COLOSSO_CHEER_SLOT(character) ((character) << 4)
 
 // Map temp flags, by stage number: a friend cheers at the stage, and its description was heard.
 // When a friend cheers there, the guide says "Unfortunately, we have a full house."
-#define COLOSSO_STAGE_CHEERED         FLAG_SCENE_TEMP_00
-#define COLOSSO_STAGE_DESCRIBED       FLAG_SCENE_TEMP_08
+#define COLOSSO_STAGE_CHEERED         FLAG_SCENE_TEMP(0x00)
+#define COLOSSO_STAGE_DESCRIBED       FLAG_SCENE_TEMP(0x08)
 
 // The rows of the guide's choice (mnColossoMenuChoose), and what it returns when B cancels it.
 enum

@@ -160,7 +160,7 @@ enum
 // The attendant has led the party to the beds. Talking again sends the attendant back.
 enum
 {
-    FLAG_BABI_PALACE_ATTENDANT_SHOWED_BEDS = FLAG_SCENE_TEMP_00
+    FLAG_BABI_PALACE_ATTENDANT_SHOWED_BEDS = FLAG_SCENE_TEMP(0x00)
 };
 
 // The palace map's tileset animations that open its doors, for fdTilesetAnimationResume (play) and

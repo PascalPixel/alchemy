@@ -118,7 +118,7 @@ typedef enum CROSSBONE_ISLE_ACTOR_ID
 // temp flags run from this one, one a sprout.
 enum
 {
-    FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN = FLAG_SCENE_TEMP_40
+    FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN = FLAG_SCENE_TEMP(0x40)
 };
 
 // Crossbone Isle's metatiles beside its two logs, where walking into a log pushes it

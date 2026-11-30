@@ -214,15 +214,15 @@ typedef enum DEPARTURE_MESSAGE
 } DEPARTURE_MESSAGE;
 
 // The gate's puddle is frozen into a pillar, propping the gate open.
-#define FLAG_WEST_LUNPA_CAVE_GATE_PUDDLE_FROZEN  FLAG_SCENE_TEMP_00
+#define FLAG_WEST_LUNPA_CAVE_GATE_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x00)
 // The lowering switch has lowered the gate.
-#define FLAG_WEST_LUNPA_CAVE_GATE_LOWERED        FLAG_SCENE_TEMP_01
+#define FLAG_WEST_LUNPA_CAVE_GATE_LOWERED        FLAG_SCENE_TEMP(0x01)
 // The gate is raised, by the raising switch or the ice pillar under it.
-#define FLAG_WEST_LUNPA_CAVE_GATE_RAISED         FLAG_SCENE_TEMP_02
+#define FLAG_WEST_LUNPA_CAVE_GATE_RAISED         FLAG_SCENE_TEMP(0x02)
 // The north puddle is frozen into a pillar.
-#define FLAG_WEST_LUNPA_CAVE_NORTH_PUDDLE_FROZEN FLAG_SCENE_TEMP_03
+#define FLAG_WEST_LUNPA_CAVE_NORTH_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x03)
 // The puddle in the first chamber is frozen into a pillar.
-#define FLAG_WEST_LUNPA_CAVE_SOUTH_PUDDLE_FROZEN FLAG_SCENE_TEMP_04
+#define FLAG_WEST_LUNPA_CAVE_SOUTH_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x04)
 
 static void           scWestLunpaCaveHoldReunion(void);
 static void           scWestLunpaCaveAskAboutWagon(void);

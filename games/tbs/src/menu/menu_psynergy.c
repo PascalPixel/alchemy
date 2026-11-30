@@ -1047,12 +1047,12 @@ Sint32 mnPsynergyMenuShowSelectedRow(WINDOW *window, Sint32 *memberState, PAGED_
     }
     else
     {
-        // BUG: clears FLAG_SCENE_TEMP_FF instead of FLAG_MENU_INFO_KEPT, so a kept message keeps
+        // BUG: clears FLAG_SCENE_TEMP(0xff) instead of FLAG_MENU_INFO_KEPT, so a kept message keeps
         // the descriptions away until another screen clears it.
 #if FIX_KEPT_MESSAGE_FLAG_CLEAR
         gmFlagClearStub(FLAG_MENU_INFO_KEPT);
 #else
-        gmFlagClearStub(FLAG_SCENE_TEMP_FF);
+        gmFlagClearStub(FLAG_SCENE_TEMP(0xff));
 #endif
     }
 

@@ -91,7 +91,7 @@ typedef enum LEMURIA_SPRING_METATILE_BEHAVIOR
 
 // Set once the spring's water has faded to show the target at its bottom, for the rest of the
 // visit.
-#define FLAG_LEMURIA_SPRING_TARGET_SHOWN FLAG_SCENE_TEMP_00
+#define FLAG_LEMURIA_SPRING_TARGET_SHOWN FLAG_SCENE_TEMP(0x00)
 
 // The middle of the target, which the target pulls the tossed token toward.
 #define LEMURIA_SPRING_CENTER_X          toFIXED(120)

@@ -380,7 +380,7 @@ Bool scWorldMapSendWaveIn(ACTOR *actor)
 {
     FIXED x, z;
 
-    if (!fdScriptGetFlag(FLAG_SCENE_TEMP_00))
+    if (!fdScriptGetFlag(FLAG_SCENE_TEMP(0x00)))
         return TRUE;
     fdActorSetSpriteFlags(actor, 0);
     x                   = actor->x.fixed;
@@ -1971,7 +1971,7 @@ void scWorldMapDriftNorthOfContinent(void)
         sySynch(1);
     }
     fdWorldMapFreeze();
-    fdScriptSetFlag(FLAG_SCENE_TEMP_00);
+    fdScriptSetFlag(FLAG_SCENE_TEMP(0x00));
     // "What...is it?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
     // "It's...a tidal wave."

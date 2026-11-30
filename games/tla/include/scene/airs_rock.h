@@ -9,7 +9,7 @@
 
 // Set while the leader rides a statue's whirlwind (scAirsRockRideWhirlwind,
 // scAirsRockInsideRideWhirlwind): the statues breathe theirs without a flare.
-#define FLAG_RIDING_WHIRLWIND  FLAG_SCENE_TEMP_50
+#define FLAG_RIDING_WHIRLWIND  FLAG_SCENE_TEMP(0x50)
 
 // How near across the ground a statue's whirlwind comes to pick up the leader, in pixels; on Air's
 // Rock's outside, also how near it comes to another actor to end on it.

@@ -320,7 +320,7 @@ aborted:
     sySuspendEvent(0);
     REG_DISPCNT = DISPCNT_MODE_1;
     result      = battle->spoils.defeated;
-    gmFlagSetStub(FLAG_AREA_TEMP_E8);
+    gmFlagSetStub(FLAG_AREA_TEMP(0xe8));
     goto finished;
 
 party_lost:

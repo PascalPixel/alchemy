@@ -169,12 +169,12 @@ BILIBIN_RIPPLE_TIMER BilibinRippleTimer;
 
 // The party has looked once at the tree at Bilibin's entrance, so a second look says it looks like
 // a living person.
-#define FLAG_BILIBIN_TREE_EXAMINED         FLAG_AREA_TEMP_01
+#define FLAG_BILIBIN_TREE_EXAMINED         FLAG_AREA_TEMP(0x01)
 // Set on arriving in Bilibin while McCoy's guards have let the party in and it has not yet entered
 // the palace. Its only reader is the east guard at the palace door, in McCoy's Palace Grounds;
 // those are another area (AREA_MCCOYS_PALACE), so walking there clears every area flag first, and
 // he never scolds the party for keeping McCoy waiting.
-#define FLAG_BILIBIN_KEEPING_MCCOY_WAITING FLAG_AREA_TEMP_04
+#define FLAG_BILIBIN_KEEPING_MCCOY_WAITING FLAG_AREA_TEMP(0x04)
 
 // Metatile behaviors the three maps' cues answer besides the exits and the doors, whose metatile
 // behaviors are their exits' numbers.

@@ -165,18 +165,18 @@ enum
 
 // Set as each mimic stone reaches its button and opens its room's north door
 // (scAnemosInnerSanctumOpenMimicStoneDoor), so that the set-up leaves it there.
-#define FLAG_MIMIC_STONE_A_ON_BUTTON FLAG_AREA_TEMP_01
-#define FLAG_MIMIC_STONE_B_ON_BUTTON FLAG_AREA_TEMP_02
-#define FLAG_MIMIC_STONE_C_ON_BUTTON FLAG_AREA_TEMP_03
+#define FLAG_MIMIC_STONE_A_ON_BUTTON FLAG_AREA_TEMP(0x01)
+#define FLAG_MIMIC_STONE_B_ON_BUTTON FLAG_AREA_TEMP(0x02)
+#define FLAG_MIMIC_STONE_C_ON_BUTTON FLAG_AREA_TEMP(0x03)
 
 // Set while the leader stands on one of the gate room's element symbols, so that it lights
 // its plates once a visit to it.
-#define FLAG_ON_SYMBOL               FLAG_SCENE_TEMP_00
+#define FLAG_ON_SYMBOL               FLAG_SCENE_TEMP(0x00)
 // Set while the boulder room's switch is held down by the leader.
-#define FLAG_SWITCH_PRESSED          FLAG_SCENE_TEMP_00
+#define FLAG_SWITCH_PRESSED          FLAG_SCENE_TEMP(0x00)
 // Set while the mimic stones room's mimic stone follows the leader or rests on its button, so that
 // stepping onto its floor starts it no more.
-#define FLAG_MIMIC_STONE_STARTED     FLAG_SCENE_TEMP_00
+#define FLAG_MIMIC_STONE_STARTED     FLAG_SCENE_TEMP(0x00)
 
 // The step cues of the gate room: its four element symbols, whose plates light for the Djinn
 // of the element the party has (scAnemosInnerSanctumLightSymbol), the floor between them, and the
@@ -200,9 +200,9 @@ enum
 
 // Set as each round switch is pressed, lighting it; the macro takes the switch's place from the
 // first.
-#define FLAG_ROUND_SWITCH_PRESSED(n) (FLAG_SCENE_TEMP_00 + (n))
+#define FLAG_ROUND_SWITCH_PRESSED(n) (FLAG_SCENE_TEMP(0x00) + (n))
 // Set once all seven round switches are pressed: the room's lift floats, ready to carry the party.
-#define FLAG_LIFT_READY              FLAG_SCENE_TEMP_07
+#define FLAG_LIFT_READY              FLAG_SCENE_TEMP(0x07)
 
 // The ready lift's step cue, in the elevator and cracked floor rooms.
 enum
@@ -327,10 +327,10 @@ typedef enum ANEMOS_INNER_SANCTUM_MIMIC_STONES_WAY
 } ANEMOS_INNER_SANCTUM_MIMIC_STONES_WAY;
 
 // Set when the elevator room's lift has carried the party up; it stays above.
-#define FLAG_ELEVATOR_LIFT_RISEN     FLAG_AREA_TEMP_00
+#define FLAG_ELEVATOR_LIFT_RISEN     FLAG_AREA_TEMP(0x00)
 // Set when the cracked floor room's lift has carried the party up to the mimic stones room; it
 // stays there, and the round switches below stay pressed.
-#define FLAG_MIMIC_STONES_LIFT_RISEN FLAG_AREA_TEMP_04
+#define FLAG_MIMIC_STONES_LIFT_RISEN FLAG_AREA_TEMP(0x04)
 
 // The cracked floor room's two cracked floors: a metatile's step cue is its floor's when whole,
 // the next when cracked.
@@ -1746,7 +1746,7 @@ Sint32        scInit(void)
             == ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_FROM_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST)
         {
             scCrackedTileFind(
-                CUE_FIRST_CRACKED_FLOOR, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 18, 68);
+                CUE_FIRST_CRACKED_FLOOR, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 18, 68);
             if (fdScriptGetFlag(FLAG_MIMIC_STONES_LIFT_RISEN) == 0)
             {
                 fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
@@ -1785,14 +1785,14 @@ Sint32        scInit(void)
         else if (entrance == THROUGH_FIRST_CRACKED_FLOOR)
         {
             scCrackedTileFind(
-                CUE_FIRST_CRACKED_FLOOR, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 18, 68);
+                CUE_FIRST_CRACKED_FLOOR, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 18, 68);
             scCrackedTilePlaceLanding(
                 22, 0, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
         }
         else if (entrance == THROUGH_SECOND_CRACKED_FLOOR)
         {
             scCrackedTileFind(
-                CUE_SECOND_CRACKED_FLOOR, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 18, 68);
+                CUE_SECOND_CRACKED_FLOOR, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 18, 68);
             if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
                 scCrackedTilePlaceLanding(
                     36,
@@ -1803,7 +1803,7 @@ Sint32        scInit(void)
                  && MainRoutineStateWork.entrance <= WAY_CRACKED_FLOOR_WEST_TO_SOUTHEAST + 1)
         {
             scCrackedTileFind(
-                CUE_SECOND_CRACKED_FLOOR, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 18, 68);
+                CUE_SECOND_CRACKED_FLOOR, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 18, 68);
         }
     }
     else if (scene == SCENE_ANEMOS_INNER_SANCTUM_MIMIC_STONES)

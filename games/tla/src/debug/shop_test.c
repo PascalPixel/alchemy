@@ -21,7 +21,7 @@
 
 // Set while Sunshine forges what the party brought him, as Yallam's FLAG_SUNSHINE_FORGING is; here
 // only leaving the room clears it.
-#define FLAG_SHOP_TEST_SUNSHINE_FORGING FLAG_SCENE_TEMP_00
+#define FLAG_SHOP_TEST_SUNSHINE_FORGING FLAG_SCENE_TEMP(0x00)
 
 // The room's people, numbered in the order of ActorPlacements: the shops' people, then the testers,
 // each named for what talking to it opens (SceneCues).

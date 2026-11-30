@@ -266,38 +266,38 @@ enum
 {
     // The leader stands on the lift room's west or east lift, or on the vent room's west or east
     // cover.
-    FLAG_ON_WEST_LIFT           = FLAG_SCENE_TEMP_08,
-    FLAG_ON_EAST_LIFT           = FLAG_SCENE_TEMP_09,
+    FLAG_ON_WEST_LIFT           = FLAG_SCENE_TEMP(0x08),
+    FLAG_ON_EAST_LIFT           = FLAG_SCENE_TEMP(0x09),
     // Move has lifted the vent room's pillar off a vent's cover.
-    FLAG_PILLAR_LIFTED_OFF_VENT = FLAG_SCENE_TEMP_0A,
+    FLAG_PILLAR_LIFTED_OFF_VENT = FLAG_SCENE_TEMP(0x0a),
     // Move is carrying the vent room's pillar.
-    FLAG_PILLAR_MOVING          = FLAG_SCENE_TEMP_0B,
+    FLAG_PILLAR_MOVING          = FLAG_SCENE_TEMP(0x0b),
     // The vent room's west or east vent blows, its column of water rising out of its hole under its
     // cover.
-    FLAG_WEST_VENT_BLOWING      = FLAG_SCENE_TEMP_0C,
-    FLAG_EAST_VENT_BLOWING      = FLAG_SCENE_TEMP_0D,
+    FLAG_WEST_VENT_BLOWING      = FLAG_SCENE_TEMP(0x0c),
+    FLAG_EAST_VENT_BLOWING      = FLAG_SCENE_TEMP(0x0d),
     // The vents' rush of steam is playing (SE_WAVE).
-    FLAG_VENT_SOUND_PLAYING     = FLAG_SCENE_TEMP_0E,
+    FLAG_VENT_SOUND_PLAYING     = FLAG_SCENE_TEMP(0x0e),
     // Lash has tied the rope across to Fog, or the south rope of Poi's room.
-    FLAG_FOG_ROPE_TIED          = FLAG_SCENE_TEMP_0F,
-    FLAG_SOUTH_ROPE_TIED        = FLAG_SCENE_TEMP_0F,
+    FLAG_FOG_ROPE_TIED          = FLAG_SCENE_TEMP(0x0f),
+    FLAG_SOUTH_ROPE_TIED        = FLAG_SCENE_TEMP(0x0f),
     // The north rope of Poi's room is tied across.
-    FLAG_NORTH_ROPE_TIED        = FLAG_SCENE_TEMP_10,
+    FLAG_NORTH_ROPE_TIED        = FLAG_SCENE_TEMP(0x10),
     // The lift room's pillar blocks the shaft, so stepping over it no longer sinks Felix into it.
-    FLAG_PILLAR_BLOCKS_SHAFT    = FLAG_SCENE_TEMP_11,
+    FLAG_PILLAR_BLOCKS_SHAFT    = FLAG_SCENE_TEMP(0x11),
     // The door to the cave below Poi's statue, or the temple's door in the courtyard, is open.
-    FLAG_CAVE_DOOR_OPEN         = FLAG_SCENE_TEMP_12,
-    FLAG_TEMPLE_DOOR_OPEN       = FLAG_SCENE_TEMP_12,
+    FLAG_CAVE_DOOR_OPEN         = FLAG_SCENE_TEMP(0x12),
+    FLAG_TEMPLE_DOOR_OPEN       = FLAG_SCENE_TEMP(0x12),
     // Kraden has pointed out the suspicious wall by the gate on this visit.
-    FLAG_KRADEN_SAW_THE_WALL    = FLAG_SCENE_TEMP_30,
+    FLAG_KRADEN_SAW_THE_WALL    = FLAG_SCENE_TEMP(0x30),
     // Where the vent room's pillar stands, which also decides which of the lift room's lifts runs.
-    FLAG_PILLAR_ON_WEST_VENT    = FLAG_AREA_TEMP_00,
-    FLAG_PILLAR_ON_EAST_VENT    = FLAG_AREA_TEMP_01,
+    FLAG_PILLAR_ON_WEST_VENT    = FLAG_AREA_TEMP(0x00),
+    FLAG_PILLAR_ON_EAST_VENT    = FLAG_AREA_TEMP(0x01),
     // Where Move has chucked the Chestbeaters' room's pot of boiling water.
-    FLAG_POT_PUSHED_WEST        = FLAG_AREA_TEMP_02,
-    FLAG_POT_PUSHED_EAST        = FLAG_AREA_TEMP_03,
+    FLAG_POT_PUSHED_WEST        = FLAG_AREA_TEMP(0x02),
+    FLAG_POT_PUSHED_EAST        = FLAG_AREA_TEMP(0x03),
     // The pot is out of the way, and the floor no longer burns.
-    FLAG_POT_MOVED              = FLAG_AREA_TEMP_04
+    FLAG_POT_MOVED              = FLAG_AREA_TEMP(0x04)
 };
 
 Sint32 KandoreanTempleSplashRingCounter BSS_DATA;

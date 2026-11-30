@@ -23,10 +23,10 @@
 #define FLAG_ATTEKA_CAVERN_PARCHED   0x917
 // Angara Cavern: one block carried on top of the other, and the metatiles about the block's path
 // raised while it moves.
-#define FLAG_ANGARA_BLOCK_ON_TOP     FLAG_SCENE_TEMP_12
-#define FLAG_ANGARA_METATILES_RAISED FLAG_SCENE_TEMP_13
+#define FLAG_ANGARA_BLOCK_ON_TOP     FLAG_SCENE_TEMP(0x12)
+#define FLAG_ANGARA_METATILES_RAISED FLAG_SCENE_TEMP(0x13)
 // Indra Cavern: set once Lash has tied the rope between its posts.
-#define FLAG_INDRA_ROPE_TIED         FLAG_SCENE_TEMP_00
+#define FLAG_INDRA_ROPE_TIED         FLAG_SCENE_TEMP(0x00)
 
 // The map metatiles the caves' step, examine and Psynergy cues answer.
 typedef enum CAVERNS_METATILE_BEHAVIOR

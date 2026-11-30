@@ -1033,10 +1033,12 @@ void           btEffectRunAttackSlash(BATTLE_EFFECT_PARM *effect);
 // battle_effect_charon.c
 void btRenderBuildQuadStrip(struct STRIP_QUAD *quad, Sint32 width, Sint32 height, Sint32 count);
 
-// battle_effect_spider_web.c
-void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+// battle_effect_ulysses.c
 void btPaletteMirrorBgColors(void);
 void btGraphicsLoadGreyRamp(void);
+
+// battle_effect_spider_web.c
+void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
 // battle_effect_positions.c
 void btEffectPosProjectBattler(Sint32 id, SCREEN_POINT *pos);
@@ -1936,7 +1938,7 @@ typedef enum FLURRY_EXTRA_KIND
 // The scale each of Gaia's rocks starts from before it grows.
 extern const SCALE     GaiaUnitScale;
 
-// battle_effect_spider_web.c
+// battle_effect_ulysses.c
 
 // A scale of one in 16.16 on both axes.
 extern const SPR_SCALE UlyssesParticleScale;

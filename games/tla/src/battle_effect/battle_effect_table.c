@@ -819,7 +819,7 @@ void        (*const BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1])(BATTLE_EFFECT
     [BATTLE_EFFECT_MUCOUS_GEL - 1]              = btEffectRunDelude,
     [BATTLE_EFFECT_RISING_VENOM - 1]            = btEffectRunRisingVenom,
     [BATTLE_EFFECT_SACK - 1]                    = btEffectRunSack,
-    [BATTLE_EFFECT_FIRE_DANCE_UNLEASH - 1]      = btEffectRunFireDanceUnleash,
+    [BATTLE_EFFECT_FIRE_DANCE_PHOENIX - 1]      = btEffectRunFireDancePhoenix,
     [BATTLE_EFFECT_STUN_MUSCLE - 1]             = btEffectRunStunMuscle,
     [BATTLE_EFFECT_ROLLING_FLAME - 1]           = btEffectRunRollingFlame,
     [BATTLE_EFFECT_CAGE - 1]                    = btEffectRunCage,

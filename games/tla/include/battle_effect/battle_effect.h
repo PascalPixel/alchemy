@@ -697,7 +697,7 @@ void btEffectRunDoublestep(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunPoisonGel(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunRisingVenom(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunSack(struct BATTLE_EFFECT_PARM *args);
-void btEffectRunFireDanceUnleash(struct BATTLE_EFFECT_PARM *args);
+void btEffectRunFireDancePhoenix(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunStunMuscle(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunRollingFlame(struct BATTLE_EFFECT_PARM *args);
 void btEffectRunCage(struct BATTLE_EFFECT_PARM *args);

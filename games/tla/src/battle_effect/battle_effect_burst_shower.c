@@ -231,7 +231,7 @@ void btEffectRunHeatKiss(BATTLE_EFFECT_PARM *args)
 // Fire Dance as the Phoenix, the Fire Bird and the Wonder Bird use it (ABILITY_FIRE_DANCE_PHOENIX).
 //
 // Abilities: Fire Dance.
-void btEffectRunFireDanceUnleash(BATTLE_EFFECT_PARM *args)
+void btEffectRunFireDancePhoenix(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunBurstShower(args, BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX);
 }

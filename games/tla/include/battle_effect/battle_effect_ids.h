@@ -361,7 +361,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_MUCOUS_GEL              = 429,
     BATTLE_EFFECT_RISING_VENOM            = 430,
     BATTLE_EFFECT_SACK                    = 431,
-    BATTLE_EFFECT_FIRE_DANCE_UNLEASH      = 432,
+    BATTLE_EFFECT_FIRE_DANCE_PHOENIX      = 432,
     BATTLE_EFFECT_STUN_MUSCLE             = 433,
     BATTLE_EFFECT_ROLLING_FLAME           = 434,
     BATTLE_EFFECT_CAGE                    = 435,

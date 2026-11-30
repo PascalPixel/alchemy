@@ -2610,30 +2610,28 @@ void scMagmaRockInsideSetLowerRoomsFlooded(void)
 
 // The entrance hall pillar's update: its drawing order comes from the metatiles under it, except
 // while Felix stands at its height and not in front of it, when it is drawn at the lowest priority.
-void scMagmaRockInsideLayerWithLeader(ACTOR *arg)
+void scMagmaRockInsideLayerWithLeader(ACTOR *pillar)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
-    ACTOR              *actor;
     ACTOR              *leader;
     Sint16              leaderY;
     Sint16              y;
     Uint8              *flags;
 
-    actor   = arg;
     leader  = fdActorGet(party->leaderActorId);
     leaderY = FIXEDtoINT(leader->y.fixed);
-    y       = FIXEDtoINT(actor->y.fixed);
-    flags   = &actor->priorityFlags;
+    y       = FIXEDtoINT(pillar->y.fixed);
+    flags   = &pillar->priorityFlags;
 
     if (leaderY != y
-        || (Sint16)(FIXEDtoINT(leader->z.fixed)) < (Sint16)(FIXEDtoINT(actor->z.fixed)))
+        || (Sint16)(FIXEDtoINT(leader->z.fixed)) < (Sint16)(FIXEDtoINT(pillar->z.fixed)))
     {
         *flags = ACTOR_PRIORITY_AUTOMATIC;
     }
     else
     {
         *flags = 0;
-        scSetActorSpritePriority(actor, 3);
+        scSetActorSpritePriority(pillar, 3);
     }
 }
 

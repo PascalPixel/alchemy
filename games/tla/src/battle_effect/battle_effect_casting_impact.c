@@ -161,6 +161,10 @@ typedef enum CASTING_IMPACT
 #define CASTING_IMPACT_SPARK_LIFE           32
 #define CASTING_IMPACT_SPARK_SHRINK         20
 
+// Where a picture of a sheet starts: right after the picture `name` before it, name##_WIDTH by
+// name##_HEIGHT.
+#define PICTURE_AFTER(name)                 (name + name##_WIDTH * name##_HEIGHT)
+
 // Asura's sprite sheet: the masked swordsman with his sword low, then swung up, then the red
 // crescent his stroke leaves.
 #define ASURA_SHEET_LOW_WIDTH               80
@@ -170,16 +174,19 @@ typedef enum CASTING_IMPACT
 #define ASURA_SHEET_CRESCENT_WIDTH          128
 #define ASURA_SHEET_CRESCENT_HEIGHT         91
 #define ASURA_SHEET_SWUNG                   PICTURE_BYTES(ASURA_SHEET_LOW)
-#define ASURA_SHEET_CRESCENT                (ASURA_SHEET_SWUNG + PICTURE_BYTES(ASURA_SHEET_SWUNG))
+#define ASURA_SHEET_CRESCENT                PICTURE_AFTER(ASURA_SHEET_SWUNG)
 
-// RedCrescentSheetB, Asura's crescent fading in four pictures the width of the canvas.
+// RedCrescentSheetB, Asura's crescent fading in four pictures the width of the canvas, each after
+// the one before.
+#define CRESCENT_FADE_AFTER(fade)           (fade + CANVAS_SIZE * fade##_HEIGHT)
+#define ASURA_CRESCENT_FADE_A               0
 #define ASURA_CRESCENT_FADE_A_HEIGHT        91
 #define ASURA_CRESCENT_FADE_B_HEIGHT        59
 #define ASURA_CRESCENT_FADE_C_HEIGHT        29
 #define ASURA_CRESCENT_FADE_D_HEIGHT        26
-#define ASURA_CRESCENT_FADE_B               (CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT)
-#define ASURA_CRESCENT_FADE_C               (ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT)
-#define ASURA_CRESCENT_FADE_D               (ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT)
+#define ASURA_CRESCENT_FADE_B               CRESCENT_FADE_AFTER(ASURA_CRESCENT_FADE_A)
+#define ASURA_CRESCENT_FADE_C               CRESCENT_FADE_AFTER(ASURA_CRESCENT_FADE_B)
+#define ASURA_CRESCENT_FADE_D               CRESCENT_FADE_AFTER(ASURA_CRESCENT_FADE_C)
 
 // Sarcophagus's sprite sheet: the coffin, then seven pictures of the ghost rising out of it, one
 // after another.
@@ -188,22 +195,22 @@ typedef enum CASTING_IMPACT
 #define SARCOPHAGUS_GHOST_A                 PICTURE_BYTES(SARCOPHAGUS_COFFIN)
 #define SARCOPHAGUS_GHOST_A_WIDTH           59
 #define SARCOPHAGUS_GHOST_A_HEIGHT          24
-#define SARCOPHAGUS_GHOST_B                 (SARCOPHAGUS_GHOST_A + PICTURE_BYTES(SARCOPHAGUS_GHOST_A))
+#define SARCOPHAGUS_GHOST_B                 PICTURE_AFTER(SARCOPHAGUS_GHOST_A)
 #define SARCOPHAGUS_GHOST_B_WIDTH           70
 #define SARCOPHAGUS_GHOST_B_HEIGHT          27
-#define SARCOPHAGUS_GHOST_C                 (SARCOPHAGUS_GHOST_B + PICTURE_BYTES(SARCOPHAGUS_GHOST_B))
+#define SARCOPHAGUS_GHOST_C                 PICTURE_AFTER(SARCOPHAGUS_GHOST_B)
 #define SARCOPHAGUS_GHOST_C_WIDTH           84
 #define SARCOPHAGUS_GHOST_C_HEIGHT          55
-#define SARCOPHAGUS_GHOST_D                 (SARCOPHAGUS_GHOST_C + PICTURE_BYTES(SARCOPHAGUS_GHOST_C))
+#define SARCOPHAGUS_GHOST_D                 PICTURE_AFTER(SARCOPHAGUS_GHOST_C)
 #define SARCOPHAGUS_GHOST_D_WIDTH           75
 #define SARCOPHAGUS_GHOST_D_HEIGHT          57
-#define SARCOPHAGUS_GHOST_E                 (SARCOPHAGUS_GHOST_D + PICTURE_BYTES(SARCOPHAGUS_GHOST_D))
+#define SARCOPHAGUS_GHOST_E                 PICTURE_AFTER(SARCOPHAGUS_GHOST_D)
 #define SARCOPHAGUS_GHOST_E_WIDTH           67
 #define SARCOPHAGUS_GHOST_E_HEIGHT          86
-#define SARCOPHAGUS_GHOST_F                 (SARCOPHAGUS_GHOST_E + PICTURE_BYTES(SARCOPHAGUS_GHOST_E))
+#define SARCOPHAGUS_GHOST_F                 PICTURE_AFTER(SARCOPHAGUS_GHOST_E)
 #define SARCOPHAGUS_GHOST_F_WIDTH           50
 #define SARCOPHAGUS_GHOST_F_HEIGHT          65
-#define SARCOPHAGUS_GHOST_G                 (SARCOPHAGUS_GHOST_F + PICTURE_BYTES(SARCOPHAGUS_GHOST_F))
+#define SARCOPHAGUS_GHOST_G                 PICTURE_AFTER(SARCOPHAGUS_GHOST_F)
 #define SARCOPHAGUS_GHOST_G_WIDTH           48
 #define SARCOPHAGUS_GHOST_G_HEIGHT          29
 
@@ -3511,6 +3518,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
 }
 
 #undef CASTING_IMPACT_DJINN_KINDS
+#undef PICTURE_AFTER
+#undef CRESCENT_FADE_AFTER
 #undef CASTING_IMPACT_ORB_PICTURES
 #undef CASTING_IMPACT_DJINNI_WIDTH
 #undef CASTING_IMPACT_DJINNI_HEIGHT

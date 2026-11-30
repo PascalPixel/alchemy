@@ -1,5 +1,6 @@
-// The sprite VRAM cache: blocks, entries and loading pictures, then the affine matrix builder that
-// follows it. Part of system.c.
+// The sprite VRAM cache, which hands out sprite tile VRAM to the actors, icons and portraits on
+// screen and loads their pictures into it; then the affine matrix builder that follows it. Part of
+// system.c.
 
 // Sprite tile VRAM (OBJ_VRAM0) is VRAM_BLOCK_COUNT blocks of VRAM_BLOCK_BYTES, and
 // VramCacheBlockOwners records each block's owner, its cache entry. An entry whose offset is
@@ -79,7 +80,7 @@ UNUSED Sint32 syVRAMCacheGetLongestFreeRun(void)
     return longestRun;
 }
 
-// Counts the free blocks (owner VRAM_BLOCK_OWNER_FREE) of the sprite VRAM cache's VRAM_BLOCK_COUNT.
+// Returns how many of sprite VRAM's blocks are free.
 Sint32 syVRAMCacheCountFreeBlocks(void)
 {
     Sint32 freeCount = 0;

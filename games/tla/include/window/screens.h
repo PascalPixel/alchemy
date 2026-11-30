@@ -66,11 +66,11 @@ void   sySoundSetBGMVolumeTargetStub(Sint32 target, Sint32 step);
 void   fdPlayQueuedMusicStub(void);
 // Saves up to 32 actors into SnapshotObjects so that they can be put back.
 void   fdActorTableSnapshotStub(void);
-Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode);
+Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 purpose);
 void   mnTitleBob(struct WINDOW_SPR *object);
 
 // The 64x16 headings of MenuTitlePictures that mnTitleCreate shows, in their order: the file
-// menu's, in FILE_MENU_MODE's order, then the Pause and Settings headings.
+// menu's, in FILE_LIST_PURPOSE's order, then the Pause and Settings headings.
 typedef enum MENU_TITLE_PICTURE
 {
     MENU_TITLE_SAVE,
@@ -115,7 +115,7 @@ typedef enum FIELD_MENU_COMMAND
 
 // What the file list is choosing a file for (mnFileListSelectFile, and mnSaveChooseAndLoadFile for
 // the File Screen), which decides the files the cursor may stop on.
-typedef enum FILE_MENU_MODE
+typedef enum FILE_LIST_PURPOSE
 {
     FILE_LIST_SAVE,     // saving: any file, empty ones too
     FILE_LIST_CONTINUE, // continuing: files not yet cleared
@@ -124,7 +124,7 @@ typedef enum FILE_MENU_MODE
     FILE_LIST_BATTLE,   // the title's Battle: files that have found a Djinni
     FILE_LIST_CLEARED,  // the title's Send: cleared files only
     FILE_LIST_UPDATE    // the title's Update: files saved before FLAG_REUNION was set
-} FILE_MENU_MODE;
+} FILE_LIST_PURPOSE;
 
 // The transfer method menu's choices, in their order.
 typedef enum TRANSFER_METHOD

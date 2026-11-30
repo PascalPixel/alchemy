@@ -85,7 +85,7 @@ typedef enum BATTLE_SUMMARY_PAGE
 // The cursor's affine index field, of a sprite with no affine transform: its bit 3 flips the hand
 // horizontally, as on the stats page.
 #define STATUS_CURSOR_FLIP              8
-void   btObjectSpawnObjectsForListStub(Uint16 *list, Sint32 count, Sint32 mode);
+void   btObjectSpawnObjectsForListStub(Uint16 *unitIds, Sint32 refreshPoses, Sint32 releaseOthers);
 Sint32 gmUnitGetExperienceForLevelStub(Sint32 member, Sint32 level);
 
 // The four list-page scroll marks, one tile per page of four rows (Psynergy and items).
@@ -96,12 +96,19 @@ Sint32 gmUnitGetExperienceForLevelStub(Sint32 member, Sint32 level);
             Sint32 tile = PAGE_NUMBER_TILE + j;                                                    \
             if (j == (rowBase) / 4)                                                                \
                 tile = PAGE_NUMBER_LIT_TILE + j;                                                   \
-            mnWindowSetTilemapEntry(                                                               \
-                window, tile, (window)->width - ((count) + 3) / 4 + j - 10, 7, 0);                 \
+            mnWindowSetTilemapEntry(window,                                                        \
+                                    tile,                                                          \
+                                    (window)->width - ((count) + 3) / 4 + j - 10,                  \
+                                    7,                                                             \
+                                    TILEMAP_ENTRY_PLAIN);                                          \
         }                                                                                          \
+        mnWindowSetTilemapEntry(window,                                                            \
+                                STATUS_TILE_PAGES_LEFT,                                            \
+                                (window)->width - ((count) + 3) / 4 - 11,                          \
+                                7,                                                                 \
+                                TILEMAP_ENTRY_PLAIN);                                              \
         mnWindowSetTilemapEntry(                                                                   \
-            window, STATUS_TILE_PAGES_LEFT, (window)->width - ((count) + 3) / 4 - 11, 7, 0);       \
-        mnWindowSetTilemapEntry(window, STATUS_TILE_PAGES_RIGHT, (window)->width - 10, 7, 0);      \
+            window, STATUS_TILE_PAGES_RIGHT, (window)->width - 10, 7, TILEMAP_ENTRY_PLAIN);        \
     }
 
 // Runs the Status screen for party member `member` until B is pressed or the link battle's time
@@ -113,13 +120,13 @@ Sint32 gmUnitGetExperienceForLevelStub(Sint32 member, Sint32 level);
 // opens it from the Status command and from L or R in a party member's command row.
 Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
 {
-    SUMMARY_OAM        portraitSprite;
+    SUMMARY_OAM        figureSprite;
     SUMMARY_OAM        cursorSprite;
     Sint32             statusSlots[STATUS_ICON_COUNT];
     Sint8              statusKinds[STATUS_ICON_COUNT];
     SUMMARY_OAM        statusSprites[STATUS_ICON_COUNT];
     SUMMARY_OAM        iconSprites[4];
-    SUMMARY_OAM        nameSprite;
+    SUMMARY_OAM        portraitSprite;
     STAT_CURSOR        cursor;
     Sint32             iconSlots[4];
     Uint16             figureList[2];
@@ -216,7 +223,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
     for (;;)
     {
         keys   = PerWork.repeat;
-        sprite = &nameSprite;
+        sprite = &portraitSprite;
         mnBattleStatusDrawPageArrows(STATUS_PAGE_ARROW_VRAM);
         if (redraw != 0)
             mnPortraitLoad(member, portraitSlot);
@@ -555,17 +562,17 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             figureShown = FALSE;
         }
         {
-            SUMMARY_OAM *face = btObjectGetStub(member)->object->records;
+            SUMMARY_OAM *figure = btObjectGetStub(member)->object->records;
 
-            MENU_SPR_INIT(portraitSprite,
+            MENU_SPR_INIT(figureSprite,
                           OBJ_SIZE_64X64 | OBJ_256_COLORS | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
-            if (face != NULL)
+            if (figure != NULL)
             {
-                portraitSprite.oam.f.tile = face->oam.f.tile;
-                portraitSprite.oam.f.x    = 172;
-                portraitSprite.oam.f.y    = 56;
+                figureSprite.oam.f.tile = figure->oam.f.tile;
+                figureSprite.oam.f.x    = 172;
+                figureSprite.oam.f.y    = 56;
                 if (figureShown != 0)
-                    syOAMAddSpriteAtDepth(&portraitSprite, OAM_DEPTH_WINDOW);
+                    syOAMAddSpriteAtDepth(&figureSprite, OAM_DEPTH_WINDOW);
                 figureShown = TRUE;
             }
         }
@@ -730,10 +737,16 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                             Sint32              range;
                             Sint32              tileFlags;
 
-                            mnWindowSetTilemapEntry(
-                                statusWindow, WINDOW_TILE_PP_LABEL, 11, j * 2 + 8, 0);
-                            mnWindowSetTilemapEntry(
-                                statusWindow, WINDOW_TILE_PP_LABEL_END, 12, j * 2 + 8, 0);
+                            mnWindowSetTilemapEntry(statusWindow,
+                                                    WINDOW_TILE_PP_LABEL,
+                                                    11,
+                                                    j * 2 + 8,
+                                                    TILEMAP_ENTRY_PLAIN);
+                            mnWindowSetTilemapEntry(statusWindow,
+                                                    WINDOW_TILE_PP_LABEL_END,
+                                                    12,
+                                                    j * 2 + 8,
+                                                    TILEMAP_ENTRY_PLAIN);
                             iconSprites[j].oam.f.tile = mnAbilityIconLoadIntoSlot(id, iconSlots[j]);
                             if (!(ability->flags & ABILITY_USABLE_IN_BATTLE))
                                 mnTextSetColor(TEXT_COLOR_YELLOW);
@@ -741,7 +754,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                 mnTextSetColor(TEXT_COLOR_RED);
                             else if (unit->psySeal != 0)
                                 mnTextSetColor(TEXT_COLOR_PINK);
-                            tileFlags          = 0;
+                            tileFlags          = TILEMAP_ENTRY_PLAIN;
                             state->textPalette = BASIC_COLORS_PALETTE;
                             mnTextDrawMessageAsTiles(
                                 id + (Sint32)MsgAbilityName, statusWindow, 16, 64 + j * 16);
@@ -884,7 +897,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                                 BATTLE_DJINN_ELEMENT_OF(shown) + ELEMENT_ICON_TILE,
                                                 column,
                                                 tileRow,
-                                                0);
+                                                TILEMAP_ENTRY_PLAIN);
                         if (shown & BATTLE_DJINN_TURNS)
                             mnTextSetColor(TEXT_COLOR_YELLOW);
                         else if (shown & BATTLE_DJINN_UNSET)
@@ -1008,8 +1021,11 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
 
                         if (hasDjinn != 0)
                             iconRow = 0;
-                        mnWindowSetTilemapEntry(
-                            statusWindow, ELEMENT_ICON_TILE + j, 7 + j * 4, iconRow + 8, 0);
+                        mnWindowSetTilemapEntry(statusWindow,
+                                                ELEMENT_ICON_TILE + j,
+                                                7 + j * 4,
+                                                iconRow + 8,
+                                                TILEMAP_ENTRY_PLAIN);
                         if (hasDjinn != 0)
                         {
                             mnTextDrawNumberInWindow(

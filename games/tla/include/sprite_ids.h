@@ -415,7 +415,7 @@ typedef enum SPR_ID
     SPRITE_STATUE_CAP,
     SPRITE_MOAI,
     // The water a Moai pours from its mouth once Douse fills it, a pool and a stream added to its
-    // sprite (AquaRockInsideSetMoaiFace).
+    // sprite (scAquaRockInsideAddMoaiWater).
     SPRITE_MOAI_WATER,
     SPRITE_TWISTER_ROCK,
     SPRITE_WATER_DROP_LARGE,
@@ -427,9 +427,9 @@ typedef enum SPR_ID
     SPRITE_DEMON_MASK,
     SPRITE_GLOWING_EYES,
     SPRITE_STONE_FACE,
-    SPRITE_STONE_FACE_PILLAR_HALF_A,
+    SPRITE_STONE_FACE_PILLAR_LEFT_HALF,
     SPRITE_STONE_FACE_PILLAR,
-    SPRITE_STONE_FACE_PILLAR_HALF_B,
+    SPRITE_STONE_FACE_PILLAR_RIGHT_HALF,
     // Gaia Rock's arrow plant, a sprig whose leaf swells into an arrowhead pointing one of four
     // ways.
     SPRITE_ARROW_PLANT,
@@ -530,13 +530,13 @@ typedef enum SPR_ID
     SPRITE_WORLD_MAP_SHRINE_OF_THE_SEA_GOD,
     SPRITE_WORLD_MAP_TUNDARIA_TOWER,
     SPRITE_WORLD_MAP_LEMURIA,
-    SPRITE_WORLD_MAP_APOJII_ISLANDS_A,
-    SPRITE_WORLD_MAP_APOJII_ISLANDS_B,
+    SPRITE_WORLD_MAP_APOJII_HUT,
+    SPRITE_WORLD_MAP_APOJII_ISLANDS,
     SPRITE_WORLD_MAP_CLIFFS,
     SPRITE_WORLD_MAP_HILL,
     SPRITE_WORLD_MAP_JUPITER_LIGHTHOUSE,
-    SPRITE_WORLD_MAP_MARS_LIGHTHOUSE_A,
-    SPRITE_WORLD_MAP_MARS_LIGHTHOUSE_B,
+    SPRITE_WORLD_MAP_MARS_LIGHTHOUSE_THAWED,
+    SPRITE_WORLD_MAP_MARS_LIGHTHOUSE_FROZEN,
     SPRITE_WORLD_MAP_FOREST_VILLAGE,
     SPRITE_WORLD_MAP_ROUND_HUT_VILLAGE,
     SPRITE_WORLD_MAP_SHAMAN_VILLAGE,
@@ -584,9 +584,10 @@ typedef enum SPR_ID
     SPRITE_WEAPON_PIERS_SWORD,
     SPRITE_WEAPON_PIERS_LIGHT_BLADE,
     // The enemies' battle sprites, from here to SPRITE_BATTLE_BANDIT: animations only, drawn from
-    // each class's battle pictures, named for the first class SummonEntryTable gives each. Three
-    // belong to no class, and are named for the monster pictures that stand at their place in the
-    // resource directory (graphics/monster): the red beast, the pink worm and the blue crab.
+    // each enemy's battle pictures, named for the first enemy whose BattleSprites row gives each.
+    // Three belong to no enemy, and are named for the monster pictures that stand at their place
+    // in the resource directory (src/graphics/monster): the red beast, the pink worm and the blue
+    // crab.
     SPRITE_BATTLE_BLUE_DRAGON,
     SPRITE_BATTLE_RED_DEMON,
     SPRITE_BATTLE_AKA_MANAH,
@@ -671,7 +672,7 @@ typedef enum SPR_ID
     SPRITE_BATTLE_DREAD_HOUND,
     SPRITE_BATTLE_MAULER,
     SPRITE_BATTLE_SIREN,
-    // The Vermin's, which the eight party rows of SummonEntryTable also give.
+    // The Vermin's, which the eight party rows of BattleSprites also give.
     SPRITE_BATTLE_VERMIN,
     SPRITE_BATTLE_WILD_MUSHROOM,
     SPRITE_BATTLE_SLIME,

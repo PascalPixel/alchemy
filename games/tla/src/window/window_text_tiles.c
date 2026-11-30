@@ -186,13 +186,13 @@ Sint32 mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint
                     case TEXT_NEWLINE: x += TILE_TEXT_NEWLINE_WIDTH; break;
                     // The codes tile text does not act on are skipped with their operands, as are
                     // codes 11, 12 and 14, whose meaning is open (window_decode.c).
-                    case 14:
+                    case TEXT_UNUSED_14:
                     case TEXT_WINDOW_ANIMATION:
                     case TEXT_ACTOR_NAME_START:
                         text++;
                         // Skip the second operand too. Fall through.
-                    case 11:
-                    case 12:
+                    case TEXT_UNUSED_11:
+                    case TEXT_UNUSED_12:
                     case TEXT_ACTOR_NAME:
 #if LANGUAGE != LANGUAGE_JAPANESE
                     case TEXT_ARTICLE_CLASS:
@@ -259,8 +259,10 @@ Sint32 mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint
         }
     }
 
-    // Pack each row of eight pixels back into a word of a 4bpp tile: glyphCode and bits take the
-    // left and right four pixels' bytes and fold them into nibbles.
+    // Pack each row of eight pixels back into a word of a 4bpp tile: the left four pixels' bytes
+    // and the right four's are each folded into nibbles.
+    // FAKEMATCH(temporary): glyphCode, done with the glyphs, holding the left four pixels; as a
+    // local of its own.
     tileCount = (Uint32)(x + 7) >> 3;
     src       = (Uint32 *)canvas;
     dest      = canvas;
@@ -729,9 +731,10 @@ void mnTextDrawNumberInWindow(Sint32 value, Sint32 width, Sint32 window, Sint32 
 #undef TEXT_IS_NARROW_TILE
 
 // Draws a four-digit number after a two-tile label as tiles in window at pixel (offsetX, offsetY):
-// the HP label for variant 0, the party status window's HP; the PP label for variant 1, its PP.
+// the HP label for NUMBER_LABEL_HP, the party status window's HP; the PP label for NUMBER_LABEL_PP,
+// its PP.
 void mnTextDrawPrefixedNumberAtOffset(
-    Sint32 value, WINDOW *window, Sint32 offsetX, Sint32 offsetY, Sint32 variant)
+    Sint32 value, WINDOW *window, Sint32 offsetX, Sint32 offsetY, Sint32 label)
 {
     Uint8      formatted[TEXT_NUMBER_BUFFER_SIZE];
     Uint16     output[8];
@@ -748,7 +751,7 @@ void mnTextDrawPrefixedNumberAtOffset(
     text  = mnStringFormatNumber(formatted, value, 4);
     // Each label is two tiles; the PP label's second is the HP label's in English, German and
     // Japanese (WINDOW_TILE_PP_LABEL_END).
-    if (variant == 0)
+    if (label == NUMBER_LABEL_HP)
     {
         output[0] = WINDOW_TILE_HP_LABEL;
         output[1] = WINDOW_TILE_HP_LABEL_END;

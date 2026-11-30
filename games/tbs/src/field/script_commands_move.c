@@ -282,7 +282,7 @@ next_state:
     }
 
     if (state == OUT_AND_BACK_FLYING_BACK && fdParticleHasPendingTarget(effect) == 0)
-        fdEffectClearOwnedSlot(effect);
+        fdParticleFree(effect);
 }
 
 // When Move is cast with no target, the hand appears beside the caster for 30 ticks and then bursts

@@ -114,7 +114,7 @@ static void           scCottageRoomsBDemonstrateCatch(void);
 #include "shared/actor_facing.c"
 
 // Back from Kalay, Dora has got out of her sickbed on this visit to show Isaac she is well.
-#define FLAG_VALE_DORA_OUT_OF_BED FLAG_SCENE_TEMP_03
+#define FLAG_VALE_DORA_OUT_OF_BED FLAG_SCENE_TEMP(0x03)
 
 // SPRITE_FLAME_AND_SMOKE's animations (flame_and_smoke.tsv): the candle flame burning steadily, and
 // the flame flickering twice before it goes out and a wisp of smoke curls up in its place.
@@ -185,8 +185,8 @@ typedef enum COTTAGE_ROOMS_B_ACTOR_ID
     // A woman with fair hair at the inn. "Two of those three guests staying with us have gone out."
     // Mind Read later hears "I found his wallet when I was cleaning the room..."
     ACTOR_INN_WORKER,
-    // Masked Felix (SPRITE_FELIX_MASKED, sol_sanctum_eruption.h), in a room of the inn before the
-    // party leaves Vale. "Hey... Boy... Do you have business with me?"
+    // Masked Felix (SPRITE_FELIX_MASKED, as at Sol Sanctum's eruption), in a room of the inn before
+    // the party leaves Vale. "Hey... Boy... Do you have business with me?"
     ACTOR_MASKED_MAN,
     // SPRITE_TUNIC, set beside Isaac's bed on the stormy night. Catch reaches it and Isaac puts it
     // on (FLAG_ISAAC_WEARS_TUNIC). Dora says "Don't go out without your tunic!"
@@ -235,9 +235,9 @@ typedef enum COTTAGE_ROOMS_B_BABI_SCHOLAR_ACTOR_ID
 typedef enum COTTAGE_ROOMS_B_AREA_FLAG
 {
     // Back from Kalay, the innkeeper welcomed Isaac home.
-    FLAG_VALE_INNKEEPER_WELCOMED_ISAAC = FLAG_AREA_TEMP_00,
+    FLAG_VALE_INNKEEPER_WELCOMED_ISAAC = FLAG_AREA_TEMP(0x00),
     // Back from Kalay, ACTOR_MAN_ISAAC_HAS_GROWN remarked how much Isaac has grown.
-    FLAG_VALE_MAN_SAW_ISAAC_GROWN      = FLAG_AREA_TEMP_01
+    FLAG_VALE_MAN_SAW_ISAAC_GROWN      = FLAG_AREA_TEMP(0x01)
 } COTTAGE_ROOMS_B_AREA_FLAG;
 
 // The inn number of Vale's inn (mnInnCheckIn).
@@ -705,7 +705,7 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorGet(ACTOR_DORA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
-    fdActorRegisterSpriteMetadata(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_TUNIC);
+    fdActorAddSpriteAnimation(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_TUNIC);
     gmFlagSet(FLAG_ISAAC_WEARS_TUNIC);
     sySoundPlay(SE_RECOVERY);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_WHITE);
@@ -1258,11 +1258,11 @@ static void scCottageRoomsBSpawnRingPair(ACTOR *parent)
         pair[effectIndex] = child;
         if (child != NULL)
         {
-            child->groundHeight = parent->groundHeight;
-            part                = child->sprite;
-            child->motionFlags  = 0;
-            child->timer        = 0;
-            child->watchedActor = (ACTOR_OR_EFFECT *)parent;
+            child->groundHeight    = parent->groundHeight;
+            part                   = child->sprite;
+            child->motionFlags     = 0;
+            child->scriptParameter = 0;
+            child->watchedActor    = (ACTOR_OR_EFFECT *)parent;
             if (part != NULL)
             {
                 sprite = part;

@@ -135,18 +135,18 @@ typedef enum MERCURY_LIGHTHOUSE_AERIE_ANIMATION
 enum
 {
     // The leader stands on a platform, which has dipped under the weight.
-    FLAG_ON_PLATFORM   = FLAG_SCENE_TEMP_50,
-    FLAG_LIFT_UP       = FLAG_SCENE_TEMP_51,
+    FLAG_ON_PLATFORM   = FLAG_SCENE_TEMP(0x50),
+    FLAG_LIFT_UP       = FLAG_SCENE_TEMP(0x51),
     // Set on every arrival but the first, because Jenna, Kraden, Felix and Menardi are placed only
     // before it.
-    FLAG_HOSTAGES_GONE = FLAG_SCENE_TEMP_53
+    FLAG_HOSTAGES_GONE = FLAG_SCENE_TEMP(0x53)
 };
 
 // The aerie's Psynergy Stone. It is an area temp flag, so it refills once the party has been to
 // another area.
 enum
 {
-    FLAG_PSYNERGY_STONE = FLAG_AREA_TEMP_50
+    FLAG_PSYNERGY_STONE = FLAG_AREA_TEMP(0x50)
 };
 
 static void scMercuryLighthouseAeriePartyArrives(void);
@@ -1964,13 +1964,13 @@ static void scMercuryLighthouseAerieUpdateBeaconSpark(ACTOR *spark)
     ACTOR *beacon;
     Uint16 angle;
 
-    beacon          = (ACTOR *)spark->watchedActor;
-    angle           = spark->timer;
-    spark->x.fixed  = beacon->x.fixed + syCos(angle) * (spark->speedLimit + SPARK_ORBIT_RADIUS);
-    spark->z.fixed  = (sySin(angle) << 4) + toFIXED(144);
-    spark->targetX  = spark->x.fixed;
-    spark->targetZ  = spark->z.fixed;
-    spark->timer   -= 512;
+    beacon         = (ACTOR *)spark->watchedActor;
+    angle          = spark->scriptParameter;
+    spark->x.fixed = beacon->x.fixed + syCos(angle) * (spark->speedLimit + SPARK_ORBIT_RADIUS);
+    spark->z.fixed = (sySin(angle) << 4) + toFIXED(144);
+    spark->targetX = spark->x.fixed;
+    spark->targetZ = spark->z.fixed;
+    spark->scriptParameter -= 512;
 }
 
 // Flickers the beacon and sheds its sparks, every tick.
@@ -2032,8 +2032,8 @@ static void scMercuryLighthouseAerieFlickerBeacon(void)
     fdActorSetSpriteColor(spark, SPRITE_COLOR_BGR);
     spark->motionFlags     = cycleTick;
     angle                  = syRandomNext() & 0x0ffff000;
-    spark->timer           = angle;
-    spark->userValue       = cycleTick;
+    spark->scriptParameter = angle;
+    spark->footprintSide   = cycleTick;
     spark->watchedActor    = (ACTOR_OR_EFFECT *)beacon;
     spark->update          = scMercuryLighthouseAerieUpdateBeaconSpark;
     spark->speedLimit      = FIXEDtoINT(sySin((height & 0xfffff) >> 4) * SPARK_ORBIT_BULGE);

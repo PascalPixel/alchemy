@@ -42,9 +42,15 @@
 #define FLAG_WORKERS_SAW_BLOCK_GONE        0x904
 
 // Where the party is brought back to the docks once Briggs has taken the ship
-// (scEasternAlhafraBriggsStealsShip), the workers knocked down.
+// (scEasternAlhafraBriggsStealsShip), the workers knocked down; and four spots about the mast that
+// nothing enters by: no exit of the game, no script, and not the debug menu's warp, which comes in
+// by EASTERN_ALHAFRA_FROM_ALHAFRA.
 enum
 {
+    ENTRANCE_BELOW_THE_BLOCK   = 0,
+    ENTRANCE_ON_THE_DOCK       = 10,
+    ENTRANCE_ON_THE_DECK       = 11,
+    ENTRANCE_ON_THE_EAST_POLE  = 12,
     ENTRANCE_AFTER_SHIP_STOLEN = 99
 };
 
@@ -356,14 +362,14 @@ void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
 
 #include "text/msg_ids.h"
 
-extern MAP_GRID_METATILE_ANIMATION EasternAlhafraShipDoor;
+extern MAP_EDIT EasternAlhafraShipDoor;
 
 // A crate or rock that Felix has pushed or Moved off the junk into the water falls in and sinks
 // with three splashes. Each has its own spot: the dock crate at metatile (31, 32), the crate at the
 // foot of the sail at (25, 33), the rock under the log at (21, 33) and the east pole's rock at (27,
 // 33). A crate stays there just under the water as a stepping stone Felix can hop across; a rock is
 // gone. Stopping anywhere else, nothing happens.
-void                               scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
+void            scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
 {
     ACTOR *actor;
     ACTOR *splashes[4];
@@ -827,6 +833,11 @@ Sint32 scInit(void)
         }
         // Once the workers have fetched the mayor the ship is gone from the pier: open water, kept
         // on the map outside the room, is copied over it, and the posts, crates and log go too.
+        // The first copy covers the ship and its sail; the second the same square amidships in
+        // layer 1, whose cells begin at the map's cell 64 across (its cells 20 to 29 onto 11 to
+        // 20), from 176 to 336 pixels across and 240 to 400 down. The last takes the height of the
+        // pier's cell (10, 24) for the cell east of it, where the ship lay alongside: 40 pixels
+        // drops to the pier's 32 (render probe --cells, the flag set and not).
         if (fdScriptGetFlag(FLAG_WORKERS_TOLD_MAYOR) != 0)
         {
             fdMapGridCopyMetatilesLayered(40, 0, 24, 31, 11, 6);
@@ -1995,6 +2006,16 @@ void scEasternAlhafraBriggsStealsShip(void)
     fdScriptSetDestination(SCENE_EASTERN_ALHAFRA, ENTRANCE_AFTER_SHIP_STOLEN);
 }
 
+// Moves an actor dz pixels south (north when negative) and waits a tick, without turning it to
+// face the way it moves: the mayor stepping back and lunging, and the worker and Jiya hauled up a
+// few pixels at a time, turned a little further round between hauls so that each spins as he is
+// dragged to his feet.
+#define STEP_WITHOUT_TURNING(id, dz)                                                               \
+    fdActorGetById(id)->steeringFlags &= ~ACTOR_FACES_MOTION;                                      \
+    fdActorWalkByAndWait(id, 0, dz);                                                               \
+    scFieldScriptWait(1);                                                                          \
+    fdActorGetById(id)->steeringFlags |= ACTOR_FACES_MOTION
+
 // Back on the pier after Briggs has sailed off: the mayor shouts "What!!! You let Briggs get
 // away!", hauls the knocked-down workers to their feet, blames them all, tells Felix there will be
 // no reward and storms off to his manor. Kraden thinks Briggs is heading back to Champa.
@@ -2036,47 +2057,26 @@ void scEasternAlhafraMayorFindsShipGone(void)
     scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_ALHAFRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 0.7);
-    fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, 8);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
+    STEP_WITHOUT_TURNING(ACTOR_ALHAFRAS_MAYOR, 8);
     scFieldScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 2);
     scFieldScriptWait(10);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 2.4);
-    fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, -16);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
+    STEP_WITHOUT_TURNING(ACTOR_ALHAFRAS_MAYOR, -16);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkBy(ACTOR_ALHAFRAS_MAYOR, 0, 8);
     fdScriptPlaySound(SE_IMPACT);
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 2.4);
-    fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, -4);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_SECOND_WORKER)->facing         = FACING_WEST;
-    fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, -4);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_SECOND_WORKER)->facing         = FACING_NORTH_NORTHWEST;
-    fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, -4);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_SECOND_WORKER)->facing         = FACING_NORTH_NORTHEAST;
-    fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, -4);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_SECOND_WORKER)->facing         = 0;
-    fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_SECOND_WORKER, 0, -4);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_SECOND_WORKER)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_SECOND_WORKER)->facing         = FACING_SOUTH_SOUTHEAST;
+    STEP_WITHOUT_TURNING(ACTOR_SECOND_WORKER, -4);
+    fdActorGetById(ACTOR_SECOND_WORKER)->facing = FACING_WEST;
+    STEP_WITHOUT_TURNING(ACTOR_SECOND_WORKER, -4);
+    fdActorGetById(ACTOR_SECOND_WORKER)->facing = FACING_NORTH_NORTHWEST;
+    STEP_WITHOUT_TURNING(ACTOR_SECOND_WORKER, -4);
+    fdActorGetById(ACTOR_SECOND_WORKER)->facing = FACING_NORTH_NORTHEAST;
+    STEP_WITHOUT_TURNING(ACTOR_SECOND_WORKER, -4);
+    fdActorGetById(ACTOR_SECOND_WORKER)->facing = FACING_EAST;
+    STEP_WITHOUT_TURNING(ACTOR_SECOND_WORKER, -4);
+    fdActorGetById(ACTOR_SECOND_WORKER)->facing = FACING_SOUTH_SOUTHEAST;
     scFieldScriptWait(20);
     fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
     // "Get up!"
@@ -2090,43 +2090,22 @@ void scEasternAlhafraMayorFindsShipGone(void)
     fdActorFaceDirectionById(ACTOR_ALHAFRAS_MAYOR, FACING_SOUTH_SOUTHEAST, 0);
     scFieldScriptWait(30);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 0.7);
-    fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, -8);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
+    STEP_WITHOUT_TURNING(ACTOR_ALHAFRAS_MAYOR, -8);
     scFieldScriptWait(20);
     fdActorSetSpeed(ACTOR_ALHAFRAS_MAYOR, 2.4);
-    fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_ALHAFRAS_MAYOR, 0, 16);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_ALHAFRAS_MAYOR)->steeringFlags |= ACTOR_FACES_MOTION;
+    STEP_WITHOUT_TURNING(ACTOR_ALHAFRAS_MAYOR, 16);
     fdScriptPlaySound(SE_IMPACT);
     fdActorSetSpeed(ACTOR_SECOND_WORKER, 2.4);
-    fdActorGetById(ACTOR_JIYA)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_JIYA, 0, 3);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_JIYA)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_JIYA)->facing         = 0;
-    fdActorGetById(ACTOR_JIYA)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_JIYA, 0, 3);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_JIYA)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_JIYA)->facing         = FACING_NORTH_NORTHEAST;
-    fdActorGetById(ACTOR_JIYA)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_JIYA, 0, 3);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_JIYA)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_JIYA)->facing         = FACING_NORTH_NORTHWEST;
-    fdActorGetById(ACTOR_JIYA)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_JIYA, 0, 3);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_JIYA)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_JIYA)->facing         = FACING_WEST;
-    fdActorGetById(ACTOR_JIYA)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkByAndWait(ACTOR_JIYA, 0, 3);
-    scFieldScriptWait(1);
-    fdActorGetById(ACTOR_JIYA)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorGetById(ACTOR_JIYA)->facing         = FACING_SOUTH_SOUTHWEST;
+    STEP_WITHOUT_TURNING(ACTOR_JIYA, 3);
+    fdActorGetById(ACTOR_JIYA)->facing = FACING_EAST;
+    STEP_WITHOUT_TURNING(ACTOR_JIYA, 3);
+    fdActorGetById(ACTOR_JIYA)->facing = FACING_NORTH_NORTHEAST;
+    STEP_WITHOUT_TURNING(ACTOR_JIYA, 3);
+    fdActorGetById(ACTOR_JIYA)->facing = FACING_NORTH_NORTHWEST;
+    STEP_WITHOUT_TURNING(ACTOR_JIYA, 3);
+    fdActorGetById(ACTOR_JIYA)->facing = FACING_WEST;
+    STEP_WITHOUT_TURNING(ACTOR_JIYA, 3);
+    fdActorGetById(ACTOR_JIYA)->facing = FACING_SOUTH_SOUTHWEST;
     scFieldScriptWait(20);
     // "They're gone, and you let them escape!"
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_ALHAFRAS_MAYOR, 0, 10);
@@ -2413,14 +2392,14 @@ Uint16 EasternAlhafraPoundStakes[] = {
     ACTOR_STAKE, 1, FLAG_EASTERN_ALHAFRA_STAKE_POUNDED, ACTOR_LIST_END,
 };
 
-// Besides the party's return to the pier after the ship is stolen, four spots about the mast that
-// none of the game's exits leads to: below the huge block, on the dock by its crate, on the deck,
-// and at the top of the sail's east pole.
+// Besides the party's return to the pier after the ship is stolen, four unused spots about the mast:
+// below the huge block, on the dock by its crate, on the deck, and at the top of the sail's east
+// pole.
 SCENE_ENTRANCE SceneEntrances[] = {
-    {0, CONDITION_ALWAYS, 488, 0, 424, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {10, CONDITION_ALWAYS, 520, 0, 520, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {11, CONDITION_ALWAYS, 264, 0, 424, FACING_EAST, 0, -1, -1, -1, -1, 0},
-    {12, CONDITION_ALWAYS, 440, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_BELOW_THE_BLOCK, CONDITION_ALWAYS, 488, 0, 424, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_ON_THE_DOCK, CONDITION_ALWAYS, 520, 0, 520, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_ON_THE_DECK, CONDITION_ALWAYS, 264, 0, 424, FACING_EAST, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_ON_THE_EAST_POLE, CONDITION_ALWAYS, 440, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ENTRANCE_AFTER_SHIP_STOLEN, CONDITION_ALWAYS, 136, 0, 568, FACING_NORTH,
      0, 32, 0, 608, 704, 0},
     {SCENE_TABLE_END},
@@ -2543,12 +2522,12 @@ ACTOR_PLACE EasternAlhafraPlacementsAfterBriggsCaught[] = {
 
 // How the ship's door opens: one tick of metatiles copied over it.
 Uint16 EasternAlhafraShipDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(0, 0, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 0, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The ship's door opening as Felix walks into it.
-MAP_GRID_METATILE_ANIMATION EasternAlhafraShipDoor = {
+MAP_EDIT EasternAlhafraShipDoor = {
     .steps = EasternAlhafraShipDoorOpening, .x = 16, .y = 17,
 };
 

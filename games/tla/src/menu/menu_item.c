@@ -144,13 +144,6 @@ Sint32 mnItemMenuRun(void)
     return result;
 }
 
-// The resident IWRAM word copy, called through its address.
-typedef Sint32 (*ITEM_WORD_COPY_FN)(void *dest, const void *src, Sint32 size);
-
-// syWordsCopy's function reached from syIWRAMIRQMain rather than at its fixed address: the trade's
-// snapshot copies call it this way.
-#define ITEM_IWRAM_COPY_WORDS ((ITEM_WORD_COPY_FN)(syIWRAMIRQMain + syWordsCopyOffset))
-
 // The item command grid, by row * 3 + column: Use, Equip and Details on top, Give, Remove and Drop
 // below.
 typedef enum ITEM_MENU_COMMAND
@@ -401,7 +394,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
             // Drop the item, or some of a stack, after confirming.
             case ITEM_STEP_DROP:
                 mnItemMenuHideAllIcons();
-                item   = gmItemGetDirectStub(menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK);
+                item   = gmItemGetDefinitionStub(menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK);
                 result = 0;
                 if ((item->flags & ITEM_STACKABLE) != 0)
                 {
@@ -465,7 +458,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
             // Give the item, or some of a stack, to the chosen party member.
             case ITEM_STEP_GIVE:
                 transferFailed = 0;
-                item = gmItemGetDirectStub(menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK);
+                item = gmItemGetDefinitionStub(menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK);
                 if ((item->flags & ITEM_STACKABLE) != 0)
                 {
                     // A receiver with a full stack of it takes none; one with no free slot and none
@@ -585,7 +578,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                         mnItemMenuDrawEquipPreview(
                             menu->sideMember[1], menu->selectedSlots[1], 0, menu->sideMember[1]);
                         mnItemMenuShowMessage((Sint32)MsgEquippedIt, 15, 14);
-                        item = gmItemGetDirectStub(menu->selectedItems[0]);
+                        item = gmItemGetDefinitionStub(menu->selectedItems[0]);
                         if ((item->flags & ITEM_CURSED) != 0)
                         {
                             sySoundPlayStub(SE_CURSE);
@@ -617,8 +610,8 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                 size       = BATTLE_UNIT_SIZE;
                 srcCopy    = syHeapAllocate(size);
                 targetCopy = syHeapAllocate(size);
-                ITEM_IWRAM_COPY_WORDS(srcCopy, srcUnit, size);
-                ITEM_IWRAM_COPY_WORDS(targetCopy, targetUnit, size);
+                syWordsCopyLinked(srcCopy, srcUnit, size);
+                syWordsCopyLinked(targetCopy, targetUnit, size);
                 // Take both whole stacks out, one item at a time (at most INVENTORY_STACK_MAX):
                 // gmInventoryRemoveStub returns INVENTORY_REMOVE_LAST for the last one and
                 // INVENTORY_REMOVE_EMPTY_SLOT for an empty slot.
@@ -641,7 +634,8 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                     // The receiver cannot trade away a worn item that will not come off.
                     if ((menu->selectedItems[1] & INVENTORY_EQUIPPED) != 0)
                     {
-                        item = gmItemGetDirectStub(menu->selectedItems[1] & INVENTORY_ITEM_ID_MASK);
+                        item = gmItemGetDefinitionStub(menu->selectedItems[1]
+                                                       & INVENTORY_ITEM_ID_MASK);
                         if ((item->flags & ITEM_CANNOT_UNEQUIP) != 0)
                         {
                             transferFailed = 1;
@@ -725,7 +719,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                                                        0,
                                                        menu->sideMember[1]);
                             mnItemMenuShowMessage((Sint32)MsgEquippedIt, 15, 14);
-                            item = gmItemGetDirectStub(menu->selectedItems[0]);
+                            item = gmItemGetDefinitionStub(menu->selectedItems[0]);
                             if ((item->flags & ITEM_CURSED) != 0)
                             {
                                 sySoundPlayStub(SE_CURSE);
@@ -775,7 +769,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOu
                     menu->sideMember[0], menu->selectedSlots[0], 0, menu->sideMember[0]);
                 mnWindowSpriteClearListStub(menu->infoWindow);
                 mnItemMenuShowMessage((Sint32)MsgEquippedIt, 15, 8);
-                item = gmItemGetDirectStub(menu->selectedItems[0]);
+                item = gmItemGetDefinitionStub(menu->selectedItems[0]);
                 if ((item->flags & ITEM_CURSED) != 0)
                 {
                     sySoundPlayStub(SE_CURSE);
@@ -885,18 +879,14 @@ void mnItemMenuInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns)
     for (ownerIndex = 0; ownerIndex < 4; ownerIndex++)
         menu->memberY[ownerIndex] = MENU_MEMBER_Y;
 
-    {
-        Sint32 style;
-        menu->buttonHelpWindow = NULL;
-        menu->statusWindow     = NULL;
-        style                  = WINDOW_FLAG_INSTANT;
-        menu->infoWindow       = (WINDOW *)mnWindowCreateStub(0, 17, 30, 3, style);
-        menu->itemWindow       = NULL;
-        menu->selectedColumn   = 0;
-        menu->selectedRow      = 0;
-        menu->columnCount      = 8;
-        menu->rowCount         = style; // the grid's two rows
-    }
+    menu->buttonHelpWindow = NULL;
+    menu->statusWindow     = NULL;
+    menu->infoWindow       = (WINDOW *)mnWindowCreateStub(0, 17, 30, 3, WINDOW_FLAG_INSTANT);
+    menu->itemWindow       = NULL;
+    menu->selectedColumn   = 0;
+    menu->selectedRow      = 0;
+    menu->columnCount      = 8;
+    menu->rowCount         = 2;
 }
 
 // mnSpawnIconEntries makes the icons a row of the eight-wide icon grid at a time (columnCount), as
@@ -985,8 +975,6 @@ void mnItemMenuHideTradedIcons(void)
     }
 }
 #endif
-
-#undef ITEM_IWRAM_COPY_WORDS
 
 // Closes the item menu: releases the party figures, hides the icons and the status panel's portrait
 // (the state's cursor), and closes every window the menu opened.
@@ -1373,8 +1361,7 @@ void mnEquipmentMenuUpdateCompatibilityIndicators(void)
 
             if (owner != -1)
             {
-                if (gmItemCanUnitEquipDirectStub(owner,
-                                                 menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK))
+                if (gmItemCanUnitEquipStub(owner, menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK))
                     fdSpriteStartAnimationStub(menu->memberSprites[i], ANIM_NOD);
                 else
                     fdSpriteStartAnimationStub(menu->memberSprites[i], ANIM_STAND);
@@ -1557,7 +1544,7 @@ void mnItemMenuRefreshMember(Sint32 ownerId, Sint32 mode)
         size = BATTLE_UNIT_SIZE;                                                                   \
         buf  = syHeapAllocate(size);                                                               \
         syWordsCopyEntry(buf, unit, size);                                                         \
-        previewSlot = mnInventoryRemoveFirstUnflagged(target);                                     \
+        previewSlot = mnInventoryMakeRoom(target);                                                 \
         if (previewSlot != 0)                                                                      \
         {                                                                                          \
             previewSlot = gmInventoryAddItemStub(target, givenEntry);                              \
@@ -1590,7 +1577,7 @@ void mnItemMenuDrawEquipPreview(Sint32 owner, Sint32 slot, Sint32 mode, Sint32 t
     Sint32           entry = unit->inventory[slot];
     Sint32           previewSlot;
     void            *buf;
-    ITEM_DEFINITION *item = gmItemGetDirectStub(entry & INVENTORY_ITEM_ID_MASK);
+    ITEM_DEFINITION *item = gmItemGetDefinitionStub(entry & INVENTORY_ITEM_ID_MASK);
 
     if (mode == 1)
         style = STATUS_PANEL_LOWER_ONLY;
@@ -1643,7 +1630,7 @@ void mnItemMenuDrawEquipPreview(Sint32 owner, Sint32 slot, Sint32 mode, Sint32 t
 
 // Makes room in memberId's inventory: if no slot is free, removes the whole stack in the first slot
 // that is not equipped.
-Sint32 mnInventoryRemoveFirstUnflagged(Sint32 memberId)
+Sint32 mnInventoryMakeRoom(Sint32 memberId)
 {
     UNIT  *unit   = gmUnitGet(memberId);
     Sint32 result = 0;
@@ -1881,7 +1868,7 @@ void   mnItemMenuBuildCommands(Sint8 *commandStates)
     ITEM_DEFINITION *item;
 
     menu = RamHeapSlots->menuState;
-    item = gmItemGetDirectStub(INVENTORY_ITEM_ID_MASK & menu->selectedItems[0]);
+    item = gmItemGetDefinitionStub(INVENTORY_ITEM_ID_MASK & menu->selectedItems[0]);
 
     if (item->type == ITEM_TYPE_NONE)
     {
@@ -1903,8 +1890,7 @@ void   mnItemMenuBuildCommands(Sint8 *commandStates)
     if (menu->selectedItems[0] & INVENTORY_BROKEN)
         commandStates[ITEM_COMMAND_USE] = ITEM_COMMAND_STATE_DISABLED;
 
-    if (gmItemCanUnitEquipDirectStub(menu->sideMember[0],
-                                     menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK)
+    if (gmItemCanUnitEquipStub(menu->sideMember[0], menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK)
         == 0)
     {
         commandStates[ITEM_COMMAND_EQUIP] = ITEM_COMMAND_STATE_DISABLED;
@@ -2005,7 +1991,7 @@ Sint32 mnItemClassifyUseMode(Sint32 memberId, Sint32 inventoryEntry)
     Sint32           result  = ITEM_USE_MODE_UNUSABLE;
 
     itemId                  &= INVENTORY_ITEM_ID_MASK;
-    item                     = gmItemGetDirectStub(itemId);
+    item                     = gmItemGetDefinitionStub(itemId);
 
     if (fdHasItemCueStub(itemId) != 0)
     {
@@ -2013,8 +1999,8 @@ Sint32 mnItemClassifyUseMode(Sint32 memberId, Sint32 inventoryEntry)
     }
 
     {
-        ABILITY_DEFINITION *action =
-            (ABILITY_DEFINITION *)gmAbilityGetDirectStub(item->abilityId & PSYNERGY_ABILITY_MASK);
+        ABILITY_DEFINITION *action = (ABILITY_DEFINITION *)gmAbilityGetDefinitionStub(
+            item->abilityId & PSYNERGY_ABILITY_MASK);
 
         if (item->abilityId != 0)
         {
@@ -2022,7 +2008,7 @@ Sint32 mnItemClassifyUseMode(Sint32 memberId, Sint32 inventoryEntry)
             {
                 if (item->useType != ITEM_USE_TEACHES)
                 {
-                    if (gmItemCanUnitEquipDirectStub(memberId, itemId) != 0)
+                    if (gmItemCanUnitEquipStub(memberId, itemId) != 0)
                     {
                         result = ITEM_USE_MODE_CHOOSE_MEMBER;
                     }
@@ -2069,7 +2055,7 @@ void mnItemMenuTryBreak(void)
     mask  = INVENTORY_ITEM_ID_MASK;
     mask &= item;
     // One time in eight: 8192 of syRandom's 65536 values.
-    if (gmItemGetDirectStub(mask)->useType == ITEM_USE_MAY_BREAK && syRandom() < 8192)
+    if (gmItemGetDefinitionStub(mask)->useType == ITEM_USE_MAY_BREAK && syRandom() < 8192)
     {
         gmInventoryBreakStub(menu->sideMember[0], menu->selectedSlots[0]);
         sySoundPlayStub(SE_ITEM_BREAK);
@@ -2237,7 +2223,7 @@ void         mnItemMenuDrawItemDetailsWithCount(Sint32 window, Sint32 item, Sint
 
     row        = 0;
     consumable = 0;
-    definition = gmItemGetDirectStub(item & INVENTORY_ITEM_ID_MASK);
+    definition = gmItemGetDefinitionStub(item & INVENTORY_ITEM_ID_MASK);
     if (definition->type != ITEM_TYPE_NONE)
     {
         found = 0;
@@ -2756,7 +2742,7 @@ Sint32 mnItemMenuConfirmDrop(Sint32 item)
 
     window           = mnWindowCreateStub(13, 3, 17, 10, WINDOW_FLAG_INSTANT);
     itemId           = item & INVENTORY_ITEM_ID_MASK;
-    gmItemGetDirectStub(itemId);
+    gmItemGetDefinitionStub(itemId);
     mnTextDrawMessageAsTilesStub(itemId + (Sint32)MsgItemName, window, 24, 0);
     question = (Sint32)MsgConfirmDrop;
     mnTextDrawMessageAsTilesStub(question, window, ITEM_DROP_QUESTION_X, 16);
@@ -3152,7 +3138,7 @@ Sint32 mnItemMenuRunList(Sint32 side)
                 {
                     Sint32 slot = menu->memberSpriteIds[i];
                     if (slot != -1
-                        && gmItemCanUnitEquipDirectStub(
+                        && gmItemCanUnitEquipStub(
                                slot, INVENTORY_ITEM_ID_MASK & menu->items[state.selectedIndex])
                                != 0)
                         fdSpriteStartAnimationStub(menu->memberSprites[i], ANIM_NOD);

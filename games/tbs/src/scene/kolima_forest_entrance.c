@@ -74,7 +74,7 @@ static void scKolimaForestEntranceFlickerPsynergyFields(void);
 #include "shared/pushed_actor.c"
 
 // The river log has tipped into the river and floats there as ground the party can cross.
-#define FLAG_KOLIMA_FOREST_ENTRANCE_LOG_IN_RIVER FLAG_SCENE_TEMP_00
+#define FLAG_KOLIMA_FOREST_ENTRANCE_LOG_IN_RIVER FLAG_SCENE_TEMP(0x00)
 
 // The column at the water's edge, where the river log pushed west tips in.
 #define RIVER_EDGE_COLUMN                        20
@@ -91,17 +91,17 @@ static Sint32 scKolimaForestEntranceFlashHitPsynergyFields(ACTOR *actor)
     return 1;
 }
 
-// Each tick, a ground sparkle's timer runs on at random.
+// Each tick, a ground sparkle's scriptParameter runs on at random.
 static Sint32 scKolimaForestEntranceTwinkleGroundSparkle(ACTOR *actor)
 {
-    actor->timer = (actor->timer + (syRandomBelow(100)));
-    if (actor->timer > 1000)
+    actor->scriptParameter = (actor->scriptParameter + (syRandomBelow(100)));
+    if (actor->scriptParameter > 1000)
         fdActorSetSpriteColor(actor, SPRITE_COLOR_WHITE);
     else
         fdActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
-    if (actor->timer > 1200)
+    if (actor->scriptParameter > 1200)
     {
-        actor->timer = 0;
+        actor->scriptParameter = 0;
     }
     return 1;
 }

@@ -27,7 +27,7 @@ struct DJINN_RECOVERY_TABLE *gmDjinnGetRecoveryTable(Sint32 enemySide);
 // its HP and PP keep their share of a new maximum.
 void                         gmUnitCalculate(Sint32 unitId);
 // Returns an item's definition; an inventory entry's other bits are ignored.
-struct ITEM_DEFINITION      *gmItemGetDirect(Sint32 item);
+struct ITEM_DEFINITION      *gmItemGetDefinition(Sint32 item);
 // Returns how many of the item in `slot` the unit carries (0 for an empty slot). The entry stores
 // one less than the count.
 Sint32                       gmInventoryGetQuantity(Sint32 unitId, Sint32 slot);
@@ -59,8 +59,8 @@ Uint8                        gmItemGetTargetMode(Sint32 itemId);
 // Returns the id of the unit's equipped item of `type`, or 0.
 Sint32                       gmInventoryGetEquippedItem(struct UNIT *unit, Sint32 type);
 // Returns the definition of ability `abilityId` (its low 14 bits); an id past the table gives the
-// first. Every module reads an ability through its stub call, gmAbilityGetDirectStub.
-struct ABILITY_DEFINITION   *gmAbilityGetDirect(Sint32 abilityId);
+// first. Every module reads an ability through its stub call, gmAbilityGetDefinitionStub.
+struct ABILITY_DEFINITION   *gmAbilityGetDefinition(Sint32 abilityId);
 // Teaches character `owner` ability `ability` for good (or makes a class action permanent by
 // clearing its marks), then rebuilds its list. Returns the action's place in the list, or -1 when
 // the list is full.
@@ -183,7 +183,7 @@ Uint32                          gmDjinnIsSet(Sint32 unitId, Sint32 element, Sint
 Bool                            gmDjinnCanSet(Sint32 unitId, Sint32 element, Sint32 djinnIndex);
 // Returns whether the character can equip the item: the bit of its equipMask for who the unit is,
 // and 0 for anyone past PIERS.
-Sint32                          gmItemCanUnitEquipDirect(Sint32 unitId, Sint32 itemId);
+Sint32                          gmItemCanUnitEquip(Sint32 unitId, Sint32 itemId);
 // Returns 1 for an item that is not a weapon or armor, and for those whether the character can
 // equip it.
 Sint32                          gmItemIsCompatibleWithUnit(Sint32 unit, Sint32 item);
@@ -220,7 +220,7 @@ void                            gmPartySetLeaderFelix(void);
 // party's Djinn and recalculates its members. Kibombo calls it when Piers joins, and the world map
 // (WORLD_MAP_PIERS_DJINN).
 void                            gmPartyGivePiersDjinn(void);
-// Does nothing; nothing calls gmUnitReservedNoOperationStub.
+// Does nothing; nothing calls it or its stub.
 void                            gmUnitReservedNoOperation(void);
 // The data transfer from Golden Sun ("Transfer data from Golden Sun",
 // MsgTransferDataFromGoldenSun): copies a The Broken Seal save's Djinn, six of its flags, its

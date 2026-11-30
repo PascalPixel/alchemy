@@ -272,7 +272,7 @@ void btActionOrderSort(BATTLE_ACTION_RECORD *entries, Sint32 count)
 
             // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
             gmUnitGet(entry->unitId);
-            action = gmAbilityGetDirectStub(gmDjinnGetAbilityIdStub(
+            action = gmAbilityGetDefinitionStub(gmDjinnGetAbilityIdStub(
                 DJINN_COMMAND_ELEMENT(entry->param), DJINN_COMMAND_INDEX(entry->param)));
             // These Djinn act ahead of the turn order.
             if (action->effect == ABILITY_EFFECT_SHIELD || action->effect == ABILITY_EFFECT_BREATH

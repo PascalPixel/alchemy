@@ -42,17 +42,17 @@ Sint32 fdActorStartIdle();
 #define FLAG_GABOMBA_CHARGES_REACHED_APART 0x9eb
 
 // The ladder-top blocks are drawn (scGabombaStatueRestoreLadderTopBlocks).
-#define FLAG_LADDER_TOP_BLOCKS_DRAWN       FLAG_SCENE_TEMP_00
+#define FLAG_LADDER_TOP_BLOCKS_DRAWN       FLAG_SCENE_TEMP(0x00)
 // Tied by fdRopePlace.
-#define FLAG_GABOMBA_FIRST_ROPE_TIED       FLAG_SCENE_TEMP_01
+#define FLAG_GABOMBA_FIRST_ROPE_TIED       FLAG_SCENE_TEMP(0x01)
 // Tied by fdRopePlace.
-#define FLAG_GABOMBA_SECOND_ROPE_TIED      FLAG_SCENE_TEMP_02
+#define FLAG_GABOMBA_SECOND_ROPE_TIED      FLAG_SCENE_TEMP(0x02)
 // A tied rope has stopped the cogs (scGabombaStatueLashRope).
-#define FLAG_COGS_STOPPED                  FLAG_SCENE_TEMP_03
+#define FLAG_COGS_STOPPED                  FLAG_SCENE_TEMP(0x03)
 // The party has fallen in beside Steel, who can then be talked to.
-#define FLAG_LANDED_BESIDE_STEEL           FLAG_SCENE_TEMP_04
+#define FLAG_LANDED_BESIDE_STEEL           FLAG_SCENE_TEMP(0x04)
 // The offering below has been heard (scGabombaStatueHearTheOffering).
-#define FLAG_OFFERING_HEARD                FLAG_SCENE_TEMP_05
+#define FLAG_OFFERING_HEARD                FLAG_SCENE_TEMP(0x05)
 
 // The mouse that runs ahead across the cogs of its room and shows the way
 // (scGabombaStatueMouseShowsTheWay).
@@ -165,6 +165,20 @@ enum
 {
     ANIM_MOSSY_STAKE_STANDING = 5,
     ANIM_MOSSY_STAKE_SUNK
+};
+
+// The mouse's animation as it shows the way: sitting, it rears up on its hind legs now and then and
+// sits again (mouse.tsv, pictures 0, 3, 6 and 9).
+enum
+{
+    ANIM_MOUSE_SITTING_UP = 1
+};
+
+// The pointing hand's animation over the break in the channel: the hand bobs down and back,
+// pointing (pointing_hand.tsv, pictures 0 to 2 over 32 ticks).
+enum
+{
+    ANIM_HAND_POINTING = 1
 };
 
 // The charges' animations, by where the scene picks them: circling their orb statue (and as one
@@ -1029,7 +1043,7 @@ void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
     scScriptCameraFollowActor(ACTOR_MOUSE, 1);
     scFieldScriptWait(30);
     fdActorGet(ACTOR_MOUSE)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    fdActorSetAnimation(ACTOR_MOUSE, 1);
+    fdActorSetAnimation(ACTOR_MOUSE, ANIM_MOUSE_SITTING_UP);
     fdActorWalkToAndWait(ACTOR_MOUSE, 320, 240);
     fdActorWalkToAndWait(ACTOR_MOUSE, 304, 216);
     fdActorWalkToAndWait(ACTOR_MOUSE, 280, 216);
@@ -1940,9 +1954,10 @@ void scGabombaStatueTurnCogs(Sint32 direction)
     else if (scene == SCENE_GABOMBA_STATUE_EYES)
     {
         // The eyes room has no cogs. The charge waits off the map at (0, 0) until the offering, so
-        // this changes nothing on screen.
-        // XXX: what animation 5 of SPRITE_ENERGY_CHARGE is, and whether actor 13 was meant to be
-        // another room's cog; the charge's animation table would settle it.
+        // this changes nothing on screen. SPRITE_ENERGY_CHARGE has only animations 0 to 3
+        // (energy_charge.tsv), and fdSpriteStartAnimation passes over a number past a sheet's
+        // count, so the charge keeps the animation it has. (In the upper cogs room actor 13 is
+        // ACTOR_UPPER_COGS_PINION_B, which no room's branch here turns.)
         fdActorSetAnimation(ACTOR_CHARGE_C, 5);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_CHARGE_C), 0);
     }
@@ -2409,7 +2424,7 @@ void scGabombaStatueSawEnergyFlow(void)
     hand               = scFieldActorCreate(SPRITE_POINTING_HAND, x, 0, z);
     hand->motionFlags |= ACTOR_FLOATS;
     fdActorSetSpriteFlags(hand, 0);
-    fdActorSelectAnimation(hand, 1);
+    fdActorSelectAnimation(hand, ANIM_HAND_POINTING);
     sySynch(1);
     actor         = fdActorGet(ACTOR_JENNA);
     actor->facing = syAtan(hand->z.fixed - actor->z.fixed, hand->x.fixed - actor->x.fixed);
@@ -2731,7 +2746,7 @@ void scGabombaStatueLoadBlockPictures(void)
     void        *buf   = scMemAllocate(PIECE_KINDS * BLOCK_PICTURE_BYTES);
     Sint32       handle;
 
-    syDecompressTaggedLZ(FieldCachedTilesA, buf);
+    syDecompressTaggedLZ(FieldChannelPieceTiles, buf);
     handle = syVRAMCacheFindFreeEntry();
     syVRAMCacheLoad(handle, PIECE_KINDS * BLOCK_PICTURE_BYTES, buf);
     state->blockTileEntry = handle;
@@ -2829,6 +2844,9 @@ enum
 Sint32 scGabombaStatueLayChannel(Sint32 seed)
 {
     SCENE_STATE     *state = &SceneStateWork;
+    // n first gathers the results of the paths laid, nonzero when one of them fails, then counts
+    // the four crossings loosened: the routine keeps both in one local, and two separate ones lay
+    // it out otherwise.
     Sint32           row, column, n, blueShared, redShared, crossed, tries, blocksLeft, westward;
     Sint32           piece, paths;
     PUZZLE_METATILE *metatile;
@@ -4041,6 +4059,9 @@ void scGabombaStatueDrawClock(void)
 {
     CLOCK_WORK      *clock = CLOCK_STATE;
     Uint8           *digit = clock->timeShown;
+    // First the sprite sheet of digits and the place each picture is copied to; then, below, the
+    // time a second ago and the time now, digit by digit. Separate locals lay the routine out
+    // otherwise.
     Uint8           *old   = clock->tiles;
     Uint8           *now   = clock->digits;
     Uint32           tile  = VramCacheEntries[clock->tileEntry].offset >> 5;
@@ -4057,7 +4078,6 @@ void scGabombaStatueDrawClock(void)
     scGabombaStatueFormatClock(*timer + TICKS_PER_SECOND - 10, digit);
     scGabombaStatueFormatClock(*timer + TICKS_PER_SECOND, clock->timeSecondAgo);
     scGabombaStatueFormatClock(*timer, clock->timeNow);
-    // old and now walk the sprite sheet and the pictures here, the digit lists below.
     for (i = 0; i < CLOCK_SHOWN_PICTURES; i++)
     {
         syWordsCopyEntry(now,

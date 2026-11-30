@@ -169,7 +169,7 @@ StubsOverworld:
 	export_stub fdParticleSetAnimation
 	export_stub fdParticleSetCallback
 	export_stub fdParticleInit
-	export_stub fdEffectClearOwnedSlot
+	export_stub fdParticleFree
 	export_stub fdCameraWorldToScreen
 	export_stub fdSpeakerGetVoice
 	export_stub fdPartyClearUnusableShortcuts

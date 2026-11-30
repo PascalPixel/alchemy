@@ -76,10 +76,10 @@ void   sySoundNoOperation(void);
 Sint32 sySoundGetReverbCode(Sint32 sound);
 
 // The three sounds the sound test's selectors start on.
-typedef struct SND_TEST_SNDS
+typedef struct SOUND_TEST_SOUNDS
 {
     Sint32 sound[3];
-} SND_TEST_SNDS;
+} SOUND_TEST_SOUNDS;
 
 enum
 {

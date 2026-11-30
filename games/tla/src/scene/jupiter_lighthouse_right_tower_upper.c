@@ -56,21 +56,21 @@ enum
     THROUGH_UPPER_CRACKED_TILE = 14
 };
 
-// The entrances scInit tells apart: the cracked hall's two stairs, north and south, and the Hover
-// hall's two.
-enum
+// The stairs between the rooms, each pair one way up and one back down: from the room of stone
+// stakes, where the stairs from the tower's lower rooms come up and the cracked hall's tiles drop
+// the party, to the cracked hall's north end; from the cracked hall's south end to the Hover hall,
+// between its statues, metatile (34, 17); and from the Hover hall's north end to the passage that
+// leads on to the aerie. A way's exit, the metatile that takes it and the entrance at its mouth
+// share its number, so the way back is the entrance the exit leads to.
+typedef enum JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_WAY
 {
-    ENTRANCE_LOWER_HALL_NORTH = 3,
-    ENTRANCE_LOWER_HALL_SOUTH = 5,
-    ENTRANCE_HOVER_HALL_SOUTH = 6,
-    ENTRANCE_HOVER_HALL_NORTH = 7
-};
-
-// The Hover hall's stairs down, metatile (34, 17), whose metatile takes the exit by its number.
-enum
-{
-    EXIT_HOVER_HALL_STAIRS = 6
-};
+    WAY_STAKE_ROOM_UP_TO_CRACKED_HALL = 2,
+    WAY_CRACKED_HALL_DOWN_TO_STAKE_ROOM,
+    WAY_CRACKED_HALL_UP_TO_HOVER_HALL = 5,
+    WAY_HOVER_HALL_DOWN_TO_CRACKED_HALL,
+    WAY_HOVER_HALL_UP_TO_AERIE_PASSAGE,
+    WAY_AERIE_PASSAGE_DOWN_TO_HOVER_HALL
+} JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_WAY;
 
 struct ACTOR;
 struct LIGHT_OAM;
@@ -133,7 +133,7 @@ void   scJupiterLighthouseStartHovering(void)
 void scJupiterLighthouseStopHovering(void)
 {
     fdMapGridSetMetatileBehavior(
-        toFIXED(544), toFIXED(272), MAPGRID_LAYER_GROUND, EXIT_HOVER_HALL_STAIRS);
+        toFIXED(544), toFIXED(272), MAPGRID_LAYER_GROUND, WAY_HOVER_HALL_DOWN_TO_CRACKED_HALL);
 }
 
 // Felix walks across the row in front of a stone face in the cracked hall's wall, metatiles (8, 37)
@@ -294,27 +294,33 @@ Sint32 scInit(void)
     scFieldActorSetSpritePriority(FIELD_TREASURE_ACTOR, 3);
     WhirlwindRiding                                 = 0;
     fdActorGet(ACTOR_WHIRLWIND_SOURCE)->motionFlags = 0;
-    if (MainRoutineStateWork.entrance >= ENTRANCE_HOVER_HALL_SOUTH
-        && MainRoutineStateWork.entrance <= ENTRANCE_HOVER_HALL_NORTH)
+    if (MainRoutineStateWork.entrance >= WAY_HOVER_HALL_DOWN_TO_CRACKED_HALL
+        && MainRoutineStateWork.entrance <= WAY_HOVER_HALL_UP_TO_AERIE_PASSAGE)
     {
         scCrackedTileFind(
-            METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 48, 1);
+            METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 48, 1);
         scCrackedTilePlaceLanding(
             0, 0, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
     }
-    else if (MainRoutineStateWork.entrance == ENTRANCE_LOWER_HALL_NORTH
-             || MainRoutineStateWork.entrance == ENTRANCE_LOWER_HALL_SOUTH
+    else if (MainRoutineStateWork.entrance == WAY_CRACKED_HALL_DOWN_TO_STAKE_ROOM
+             || MainRoutineStateWork.entrance == WAY_CRACKED_HALL_UP_TO_HOVER_HALL
              || MainRoutineStateWork.entrance == THROUGH_CRACKED_TILE)
     {
-        scCrackedTileFind(
-            METATILE_BEHAVIOR_UPPER_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 49, 1);
+        scCrackedTileFind(METATILE_BEHAVIOR_UPPER_CRACKED_TILE,
+                          FLAG_SCENE_TEMP(0x80),
+                          FLAG_AREA_TEMP(0x80),
+                          49,
+                          1);
         scCrackedTilePlaceLanding(
             -21, 32, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
     }
     else
     {
-        scCrackedTileFind(
-            METATILE_BEHAVIOR_UPPER_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 0, 0);
+        scCrackedTileFind(METATILE_BEHAVIOR_UPPER_CRACKED_TILE,
+                          FLAG_SCENE_TEMP(0x80),
+                          FLAG_AREA_TEMP(0x80),
+                          0,
+                          0);
         scCrackedTilePlaceLanding(
             -2, -27, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
     }
@@ -372,9 +378,9 @@ void scFieldEffectSpawn(Sint32                x,
 #include "shared/actor_emit_smoke.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.
@@ -397,15 +403,21 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER,
                JupiterLighthouseRightTowerLower,
                JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER),
-    SCENE_EXIT(2, JupiterLighthouseRightTowerUpper, 3),
-    SCENE_EXIT(3, JupiterLighthouseRightTowerUpper, 2),
+    SCENE_EXIT(WAY_STAKE_ROOM_UP_TO_CRACKED_HALL, JupiterLighthouseRightTowerUpper,
+               WAY_CRACKED_HALL_DOWN_TO_STAKE_ROOM),
+    SCENE_EXIT(WAY_CRACKED_HALL_DOWN_TO_STAKE_ROOM, JupiterLighthouseRightTowerUpper,
+               WAY_STAKE_ROOM_UP_TO_CRACKED_HALL),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_TO_JUPITER_LIGHTHOUSE_AERIE,
                JupiterLighthouseAerie,
                JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER),
-    SCENE_EXIT(5, JupiterLighthouseRightTowerUpper, 6),
-    SCENE_EXIT(6, JupiterLighthouseRightTowerUpper, 5),
-    SCENE_EXIT(7, JupiterLighthouseRightTowerUpper, 8),
-    SCENE_EXIT(8, JupiterLighthouseRightTowerUpper, 7),
+    SCENE_EXIT(WAY_CRACKED_HALL_UP_TO_HOVER_HALL, JupiterLighthouseRightTowerUpper,
+               WAY_HOVER_HALL_DOWN_TO_CRACKED_HALL),
+    SCENE_EXIT(WAY_HOVER_HALL_DOWN_TO_CRACKED_HALL, JupiterLighthouseRightTowerUpper,
+               WAY_CRACKED_HALL_UP_TO_HOVER_HALL),
+    SCENE_EXIT(WAY_HOVER_HALL_UP_TO_AERIE_PASSAGE, JupiterLighthouseRightTowerUpper,
+               WAY_AERIE_PASSAGE_DOWN_TO_HOVER_HALL),
+    SCENE_EXIT(WAY_AERIE_PASSAGE_DOWN_TO_HOVER_HALL, JupiterLighthouseRightTowerUpper,
+               WAY_HOVER_HALL_UP_TO_AERIE_PASSAGE),
     SCENE_EXIT(THROUGH_CRACKED_TILE, JupiterLighthouseRightTowerUpper, THROUGH_CRACKED_TILE),
     SCENE_EXIT(THROUGH_UPPER_CRACKED_TILE, JupiterLighthouseRightTowerUpper,
                THROUGH_UPPER_CRACKED_TILE),
@@ -470,14 +482,22 @@ CUE SceneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, 3},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, WAY_STAKE_ROOM_UP_TO_CRACKED_HALL,
+     CONDITION_ALWAYS, WAY_STAKE_ROOM_UP_TO_CRACKED_HALL},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, WAY_CRACKED_HALL_DOWN_TO_STAKE_ROOM,
+     CONDITION_ALWAYS, WAY_CRACKED_HALL_DOWN_TO_STAKE_ROOM},
     {CUE_EXIT, JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_TO_JUPITER_LIGHTHOUSE_AERIE, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_TO_JUPITER_LIGHTHOUSE_AERIE},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 8, CONDITION_ALWAYS, 8},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, WAY_CRACKED_HALL_UP_TO_HOVER_HALL,
+     CONDITION_ALWAYS, WAY_CRACKED_HALL_UP_TO_HOVER_HALL},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, WAY_HOVER_HALL_DOWN_TO_CRACKED_HALL,
+     CONDITION_ALWAYS, WAY_HOVER_HALL_DOWN_TO_CRACKED_HALL},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, WAY_HOVER_HALL_UP_TO_AERIE_PASSAGE,
+     CONDITION_ALWAYS, WAY_HOVER_HALL_UP_TO_AERIE_PASSAGE},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, WAY_AERIE_PASSAGE_DOWN_TO_HOVER_HALL,
+     CONDITION_ALWAYS, WAY_AERIE_PASSAGE_DOWN_TO_HOVER_HALL},
+    // Rows for exits 9 to 12, which the exit table does not hold and no metatile of the map takes:
+    // they never run.
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},

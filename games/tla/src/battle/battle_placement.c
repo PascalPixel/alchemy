@@ -5,7 +5,7 @@
 #define BATTLE_OBJECT_ACTOR_KIND 15
 
 // Resets a battle object, making its actor when it has none: nine tenths size, the anchors at the
-// centre unless keep is set, no sprite, animation, shadow or status, turned half a turn, visible,
+// centre unless keep is set, no sprite, animation, shadow or status, turned half a turn, borrowed,
 // then the empty script.
 void btObjectReset(BATTLE_OBJECT *battleObject, Sint32 keep)
 {
@@ -42,7 +42,7 @@ void btObjectReset(BATTLE_OBJECT *battleObject, Sint32 keep)
     object->angle                   = facingAngle;
     object->collisionFlags          = ACTOR_SOLID | ACTOR_PUSHABLE;
     object->motionFlags             = ACTOR_FALLS;
-    battleObject->visible           = 1;
+    battleObject->borrowed          = 1;
     fdActorStartScriptStub((ACTOR *)object, BattleObjectEmptyScript);
 }
 
@@ -251,7 +251,7 @@ void btObjectMake(BATTLE_OBJECT *battleObject, Sint32 unitId, Sint32 x, Sint32 y
     battleObject->active         = 0;
     battleObject->overlay        = weaponSprite;
     battleObject->fading         = 0;
-    battleObject->visible        = 0;
+    battleObject->borrowed       = 0;
     // Isaac and Garet draw a Machete as part of their own sprite, with no weapon overlay.
     if (unit->enemyId <= GARET
         && gmInventoryGetEquippedItemStub(unit, EQUIP_WEAPON) == ITEM_MACHETE)

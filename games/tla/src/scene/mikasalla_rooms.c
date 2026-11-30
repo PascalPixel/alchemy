@@ -17,10 +17,10 @@
 // Set once Galahad has met the party and warned it of Isaac's enemies.
 #define FLAG_MIKASALLA_GALAHAD_MET            0xa39
 // Set if the party told Galahad it knows Isaac.
-#define FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC  FLAG_AREA_TEMP_40
+#define FLAG_MIKASALLA_TOLD_GALAHAD_OF_ISAAC  FLAG_AREA_TEMP(0x40)
 // Set as Galahad meets the party, for this visit: he stays in the inn until the party leaves the
 // area.
-#define FLAG_MIKASALLA_GALAHAD_MET_THIS_VISIT FLAG_AREA_TEMP_41
+#define FLAG_MIKASALLA_GALAHAD_MET_THIS_VISIT FLAG_AREA_TEMP(0x41)
 
 // Mikasalla's houses and inn (MikasallaRoomsHouses), by the rows of MikasallaRoomsHousesPlacements.
 typedef enum MIKASALLA_ROOMS_ACTOR_ID

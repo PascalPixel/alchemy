@@ -753,7 +753,7 @@
 #    define BATTLE_LABELS_BY_HEADER_LANGUAGE 0
 #endif
 
-// Before the in-battle Status screen (mnBattleStatScrRun) closes its windows, it calls
+// Before the in-battle Status screen (mnBattleStatusScreenRun) closes its windows, it calls
 // mnWindowMarkVisibleTextTiles. That marks the text tiles the tilemap still shows and frees every
 // other taken text tile. This frees the tiles that earlier redraws left behind, which closing a
 // window would not free, because a window close frees only the tiles still inside its rectangle.
@@ -983,7 +983,8 @@
 // Once both of Ankohl Ruins' face halves are in place, they chime (SE_ANKOHL_RUINS_PIECE) as the
 // party enters their hall. That already happens through the hall's other entrances, and now also on
 // arrival down the fifth floor's pit. The entrance range that chimes ends at
-// ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTHWEST (17) instead of SOUTH_B (16).
+// ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTHWEST (17) instead of
+// ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_B (16).
 // In Japanese the pit arrival makes no chime.
 #ifndef FACE_HALVES_CHIME_ON_PIT_ARRIVAL
 #    define FACE_HALVES_CHIME_ON_PIT_ARRIVAL 0
@@ -1045,8 +1046,7 @@
 #endif
 
 // On Treasure Isle, Gale the Djinni answers, and the battle starts, only while the leader faces
-// east (TALK_TRIGGER_FACING(FACING_EAST)). In Japanese Gale answers from any side (plain
-// TRIGGER_TALK).
+// east (TALK_CUE_FACING(FACING_EAST)). In Japanese Gale answers from any side (plain CUE_TALK).
 #ifndef GALE_TALK_NEEDS_LEADER_FACING_EAST
 #    define GALE_TALK_NEEDS_LEADER_FACING_EAST 0
 #endif
@@ -1139,10 +1139,10 @@
 #endif
 
 // Cyclone still scatters Izumo's weeds after the Serpent is slain. Once FLAG_SERPENT_SLAIN is set,
-// scGetTriggers switches to IzumoTriggersOnceTheSerpentIsSlain, and that table gets the nine
-// Cyclone rows the earlier IzumoTriggers table already has in every edition. In Japanese, Cyclone
-// stops working on Izumo's weeds after the Serpent. The two Antidotes and the Lucky Medal under
-// them can then no longer be found if they were missed.
+// scGetCues switches to IzumoCuesOnceTheSerpentIsSlain, and that table gets the nine Cyclone rows
+// the earlier IzumoCues table already has in every edition. In Japanese, Cyclone stops working on
+// Izumo's weeds after the Serpent. The two Antidotes and the Lucky Medal under them can then no
+// longer be found if they were missed.
 #ifndef IZUMO_CYCLONE_WORKS_AFTER_SERPENT
 #    define IZUMO_CYCLONE_WORKS_AFTER_SERPENT 0
 #endif
@@ -1344,7 +1344,7 @@
 #endif
 
 // While Mind Read is active, a window sized from its text is no longer made 2 tiles wider and kept
-// off the screen's last column. mnWindowFitOnScr fits it like any other window.
+// off the screen's last column. mnWindowFitOnScreen fits it like any other window.
 #ifndef MIND_READ_WINDOW_NOT_WIDENED
 #    define MIND_READ_WINDOW_NOT_WIDENED 0
 #endif
@@ -1352,8 +1352,8 @@
 // Only the compiled code differs; the behaviour is the same in every edition. When a new game
 // starts, the DMA wait after the first two clears (MainRoutineStateWork and the scene state) builds
 // the DMA3 address again. The Japanese ROM reuses the copy still left in r3. In the source, the
-// later editions write the two fills out directly, while Japanese goes through a FAKEMATCH inline
-// wrapper, gmMainRoutineStateClearStates.
+// later editions write the two fills out directly; in Japanese, gmMainRoutineStateInitDefaults
+// first runs a FAKEMATCH empty test that takes the two addresses.
 #ifndef NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
 #    define NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS 0
 #endif
@@ -1629,9 +1629,9 @@
 #endif
 
 // Entering the sand slides room from the Yampi Desert Cave points Retreat at the World Map door the
-// party last came in by (the entrance, sand slides or south exit room, from the ENTERED_BY flags).
-// The Japanese edition leaves Retreat at the area-change default, which is the room's own doorway
-// from the cave.
+// party last came in by (the entrance, sand slides or south exit room, from the
+// FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE flag and its two fellows). The Japanese edition leaves
+// Retreat at the area-change default, which is the room's own doorway from the cave.
 #ifndef YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR
 #    define YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR 0
 #endif

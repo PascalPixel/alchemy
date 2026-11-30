@@ -25,7 +25,7 @@ typedef enum BURST_SHOWER_MODE
     BURST_SHOWER_MODE_TYPHOON_BLOW,
     BURST_SHOWER_MODE_DJINNFEST,
     BURST_SHOWER_MODE_HEAT_KISS,
-    BURST_SHOWER_MODE_FIRE_DANCE_ENEMY,
+    BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX,
     BURST_SHOWER_MODE_GRAVEL_BLOW,
     BURST_SHOWER_MODE_DARKSOL_GASP,
     BURST_SHOWER_MODE_FURY,
@@ -228,12 +228,12 @@ void btEffectRunHeatKiss(BATTLE_EFFECT_PARM *args)
     btEffectRunBurstShower(args, BURST_SHOWER_MODE_HEAT_KISS);
 }
 
-// Fire Dance as the enemies cast it.
+// Fire Dance as the Phoenix, the Fire Bird and the Wonder Bird use it (ABILITY_FIRE_DANCE_PHOENIX).
 //
 // Abilities: Fire Dance.
-void btEffectRunFireDanceUnleash(BATTLE_EFFECT_PARM *args)
+void btEffectRunFireDancePhoenix(BATTLE_EFFECT_PARM *args)
 {
-    btEffectRunBurstShower(args, BURST_SHOWER_MODE_FIRE_DANCE_ENEMY);
+    btEffectRunBurstShower(args, BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX);
 }
 
 // Abilities: Gravel Blow.
@@ -304,7 +304,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
     if (mode == BURST_SHOWER_MODE_AGING_GAS || mode == BURST_SHOWER_MODE_FIRE_DANCE
         || mode == BURST_SHOWER_MODE_SAND_BREATH || mode == BURST_SHOWER_MODE_DESERT_GASP
         || mode == BURST_SHOWER_MODE_BLACK_ICE || mode == BURST_SHOWER_MODE_DJINNFEST
-        || mode == BURST_SHOWER_MODE_HEAT_KISS || mode == BURST_SHOWER_MODE_FIRE_DANCE_ENEMY)
+        || mode == BURST_SHOWER_MODE_HEAT_KISS || mode == BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX)
         btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     else
         btEffectStartCanvasLayer(0);
@@ -450,7 +450,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                     SHEET_PALETTE_BYTES);
     }
-    else if (mode == BURST_SHOWER_MODE_FIRE_DANCE_ENEMY)
+    else if (mode == BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX)
     {
         btResourceLoadAndDecompress(RESOURCE_SMOKE_SHEET, state->sheet, 1, 0);
         syWordsCopy((void *)BG_PLTT,
@@ -582,7 +582,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
     }
     else if (mode == BURST_SHOWER_MODE_FACES || mode == BURST_SHOWER_MODE_FUGUE
              || mode == BURST_SHOWER_MODE_DJINNFEST || mode == BURST_SHOWER_MODE_HEAT_KISS
-             || mode == BURST_SHOWER_MODE_FIRE_DANCE_ENEMY || mode == BURST_SHOWER_MODE_CHAR)
+             || mode == BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX || mode == BURST_SHOWER_MODE_CHAR)
     {
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     }
@@ -651,7 +651,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             user->y -= 40;
         if (mode == BURST_SHOWER_MODE_DJINNFEST)
             user->y -= 16;
-        if (mode == BURST_SHOWER_MODE_FIRE_DANCE_ENEMY)
+        if (mode == BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX)
             user->y -= 16;
         if (mode == BURST_SHOWER_MODE_AGING_GAS)
         {
@@ -740,7 +740,9 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             }
 
-            // The Djinni sways, and after tick 56 rises two pixels a tick.
+            // The Djinni sways, and after tick 56 would rise two pixels a tick. Only a Djinni's
+            // cast brings a prelude here (Petra, Char, Fury, Fugue), and none of their showers runs
+            // past tick 55, so the rise is never seen: only Gravel Blow's 64 ticks would reach it.
             if (args->prelude == 1)
             {
                 Sint32 x = (FIXEDtoINT(-sySin(frame * (TRIG_TURN / 32)) * 4)) + origin[0] / 2
@@ -791,7 +793,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 // Launch a shot at a point near this tick's target.
                 aim.x = targets[target].x + (syRandom() & 31) - 16;
                 if (mode == BURST_SHOWER_MODE_FUGUE || mode == BURST_SHOWER_MODE_DJINNFEST
-                    || mode == BURST_SHOWER_MODE_FIRE_DANCE_ENEMY)
+                    || mode == BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX)
                     aim.y = targets[target].y + (syRandom() & 127) - 32;
                 else if (mode == BURST_SHOWER_MODE_TOXIC_BREATH
                          || mode == BURST_SHOWER_MODE_BLACK_ICE
@@ -918,7 +920,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                             width,
                             height);
                 }
-                else if (mode == BURST_SHOWER_MODE_FIRE_DANCE_ENEMY)
+                else if (mode == BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX)
                 {
                     FIXED  wobble = sySin((i * 2 + frame) * (TRIG_TURN / 32));
                     Sint32 y;

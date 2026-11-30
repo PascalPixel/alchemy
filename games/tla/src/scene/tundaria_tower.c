@@ -129,12 +129,12 @@ typedef enum TUNDARIA_TOWER_WAY
 // Burst broke the icy wall at the end of the left door's way, in the room whose ice floor reflects
 // Felix.
 #define FLAG_MIRROR_WALL_BURST       0x94b
-#define FLAG_REFLUX_APPEARED         FLAG_SCENE_TEMP_00
-#define FLAG_FIGHTING_REFLUX         FLAG_SCENE_TEMP_01
+#define FLAG_REFLUX_APPEARED         FLAG_SCENE_TEMP(0x00)
+#define FLAG_FIGHTING_REFLUX         FLAG_SCENE_TEMP(0x01)
 // The first of four: Pound flattened ice column n.
-#define FLAG_ICE_COLUMN_POUNDED      FLAG_SCENE_TEMP_00
+#define FLAG_ICE_COLUMN_POUNDED      FLAG_SCENE_TEMP(0x00)
 // Reveal shows the hidden way through the icy wall at the dead end beyond the room of pillars.
-#define FLAG_HIDDEN_WAY_REVEALED     FLAG_SCENE_TEMP_12
+#define FLAG_HIDDEN_WAY_REVEALED     FLAG_SCENE_TEMP(0x12)
 
 // How far a standing ice column's top rises over the ground under it, in height steps of 8 pixels.
 #define ICE_COLUMN_HEIGHT_STEPS      4
@@ -1113,16 +1113,17 @@ Sint32        scInit(void)
         switch (MainRoutineStateWork.entrance)
         {
             case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_SOUTH:
-                // XXX: what is this crate, drawn black and blended, at (472, 200) below the Burst
-                // Brooch's room; a photo of the room entered from there would show it.
+                // A crate drawn black and translucent at (472, 200). It stands in the darkness
+                // south of the room's west opening, so nothing visible shows it: drawn in its own
+                // colours, it is a plain crate out in the black.
                 actor = scFieldActorCreate(SPRITE_CRATE, toFIXED(472), 0, toFIXED(200));
                 if (actor != NULL)
                 {
-                    scSetActorSpritePriority((Sint32)actor, 1);
+                    scSetActorSpritePriority(actor, 1);
                     actor->motionFlags = 0;
                     fdActorSetSpriteFlags(actor, 0);
                     fdActorSetSpriteColor(actor, SPRITE_COLOR_BLACK);
-                    fdActorSetBlendMode(actor, 1);
+                    fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
                 }
                 break;
             case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_ICE_COLUMNS_NORTH:
@@ -1384,7 +1385,9 @@ const Sint32 *FieldEffectDurationScripts[] = {
 };
 
 // The ice columns of the room of ice columns: each one's actor, its standing column's animation
-// (the flattened one follows it) and its Pound flag, ending -1.
+// (7, the ice pillar of stake.tsv) and its Pound flag, ending -1. A pounded column takes the
+// animation after it, 8, which the sheet does not have; its flag is a scene flag, cleared as the
+// party walks in, but entered with it set the column stands there as a wooden stake.
 Sint16 TundariaTowerIceColumnsColumns[] = {
     ACTOR_FIRST_ICE_COLUMN, 7, FLAG_ICE_COLUMN_POUNDED,
     ACTOR_FIRST_ICE_COLUMN + 1, 7, FLAG_ICE_COLUMN_POUNDED + 1,
@@ -1609,13 +1612,15 @@ ACTOR_PLACE TundariaTowerRefluxActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
+// The ice columns wear the sheet of stakes and pillars (SPRITE_STAKE), whose last animation is the
+// ice pillar; scTundariaTowerSetUpIceColumns picks it.
 ACTOR_PLACE TundariaTowerIceColumnsActorPlacements[] = {
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 3, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 4, 0, 0, FACING_SOUTH, 2, 2},                
-      {SCENE_TABLE_END},                                                       
-  };
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 3, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 4, 0, 0, FACING_SOUTH, 2, 2},
+    {SCENE_TABLE_END},
+};
 
 ACTOR_PLACE TundariaTowerPillarsActorPlacements[] = {
     {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},

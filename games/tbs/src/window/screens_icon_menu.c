@@ -416,7 +416,7 @@ Sint32 mnFieldMenuSelectCommand(Sint32 selection)
     Sint32 result;
     Sint8 *commandPositions;
 
-    if (gmPartySumDjinnCountsStub(-1) == 0)
+    if (gmPartySumDjinnCountsStub(DJINN_ALL_ELEMENTS) == 0)
     {
         group = 1;
     }
@@ -543,7 +543,7 @@ Sint32 mnFileListSelectAction(void)
     mnIconMenuCenter(ICON_MENU_BOTTOM_ROW, FILE_SCREEN_ICON_ROW_WIDTH, 0);
     result = mnIconMenuRun(init);
     mnIconMenuClose();
-    // With Send shown but not Battle, Send's place maps to SAVE_ACTION_BATTLE:
+    // With Send shown but not Battle, Send's place maps to FILE_ACTION_BATTLE:
     // FileListActionByPosition lists Battle before Send in every row.
     if (result >= 0)
     {
@@ -676,8 +676,8 @@ void mnTransferMethodDrawHelp(void)
 }
 #endif
 
-// Selects either the transfer method or the password level (enum RESOURCE_LAYOUT_MODE).
-Sint32 mnIconMenuChooseSendOption(Sint32 mode)
+// Selects either the transfer method or the password level (enum SEND_OPTION_MENU).
+Sint32 mnIconMenuChooseSendOption(Sint32 menu)
 {
     ICON_MENU_STATE *state;
     WINDOW          *window;
@@ -687,7 +687,7 @@ Sint32 mnIconMenuChooseSendOption(Sint32 mode)
 
     mnIconMenuOpen();
     state = IconMenuStateWork;
-    if (mode == SEND_OPTION_TRANSFER_METHOD)
+    if (menu == SEND_OPTION_TRANSFER_METHOD)
     {
         mnIconMenuAddIcon(COMMAND_ICON_PASSWORD);
         mnIconMenuAddIcon(COMMAND_ICON_CABLE);
@@ -709,7 +709,7 @@ Sint32 mnIconMenuChooseSendOption(Sint32 mode)
 #else
     mnIconMenuCenter(ICON_MENU_BOTTOM_ROW, 5, 0);
 #endif
-    if (mode != SEND_OPTION_TRANSFER_METHOD)
+    if (menu != SEND_OPTION_TRANSFER_METHOD)
     {
         sySetEvent(mnPasswordLevelDrawHelp, EVENT_PASS_TICK - 10);
         state->drawnSelection = -1;
@@ -751,7 +751,7 @@ Sint32 mnIconMenuChooseSendOption(Sint32 mode)
             TRANSFER_HELP_WINDOW_X, 5, TRANSFER_HELP_WINDOW_WIDTH, 7, WINDOW_FLAG_INSTANT);
     }
     result = mnIconMenuRun(0);
-    if (mode != SEND_OPTION_TRANSFER_METHOD)
+    if (menu != SEND_OPTION_TRANSFER_METHOD)
         syCloseEvent(mnPasswordLevelDrawHelp);
     else
         syCloseEvent(mnTransferMethodDrawHelp);

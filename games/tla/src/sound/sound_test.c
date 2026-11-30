@@ -13,7 +13,7 @@ void sySoundTestUnusedDummyFunction(void)
 }
 
 // The sounds the test's three selectors start on: one each for music, jingles and sound effects.
-static const SND_TEST_SNDS SoundTestSounds = {
+static const SOUND_TEST_SOUNDS SoundTestSounds = {
     {0, SOUND_JINGLE_FIRST, SOUND_SE_FIRST}
 };
 
@@ -23,10 +23,10 @@ static const SND_TEST_SNDS SoundTestSounds = {
 // SOUND_REVERB_LONG, which this game's sySoundLoadReverbCode ignores.
 void sySoundTestRun(void)
 {
-    SND_TEST_SNDS sounds;
-    Sint32        reverbCode;
-    Sint32        selector;
-    Sint32        clipCountdown;
+    SOUND_TEST_SOUNDS sounds;
+    Sint32            reverbCode;
+    Sint32            selector;
+    Sint32            clipCountdown;
 
     sounds     = SoundTestSounds;
     selector   = 0;

@@ -202,7 +202,7 @@ void fdEffectUpdateRandomTargetParticle(FIELD_PARTICLE *effect)
     }
     else if (state == MERCURY_DROPLET_DONE)
     {
-        fdEffectClearOwnedSlot(effect);
+        fdParticleFree(effect);
     }
 }
 

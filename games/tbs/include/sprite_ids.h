@@ -102,9 +102,10 @@ typedef enum SPR_ID
     SPRITE_BUNZA,
     SPRITE_WOMAN_WITH_PURPLE_HAIR,
     SPRITE_FARAN,
-    // Tret's face again: SPRITE_TRET's pictures and animations drawn 12 pixels higher
-    // (sprites.tsv's TRET_RAISED), as Kolima Forest shows him.
-    SPRITE_TRET_RAISED,
+    // Tret's face again: SPRITE_TRET's pictures, placement and animations, but counting only the
+    // first four of those animations, his gentle face (its row in sprites.tsv). PortraitSpriteMap
+    // gives it PORTRAIT_TRET, and SPRITE_TRET PORTRAIT_TRET_WRATHFUL.
+    SPRITE_TRET_GENTLE,
     // A Venus Djinni; DjinnElementSprites gives each element's Djinni sprite.
     SPRITE_VENUS_DJINNI = 90,
     SPRITE_MERCURY_DJINNI,
@@ -263,7 +264,7 @@ typedef enum SPR_ID
     SPRITE_OAR,
     // Isaac's tunic: placed beside his bed on the stormy night, and drawn as a second layer over
     // the child sprites of Isaac and Garet while FLAG_ISAAC_WEARS_TUNIC is set
-    // (fdActorRegisterSpriteMetadata).
+    // (fdActorAddSpriteAnimation).
     SPRITE_TUNIC,
     // A puddle of water, which Frost freezes into a pillar of ice.
     SPRITE_PUDDLE,
@@ -409,7 +410,7 @@ typedef enum SPR_ID
     SPRITE_BATTLE_MIA,
     SPRITE_BATTLE_JENNA       = 305,
     // The weapons drawn in a party member's hand as they attack, from here to
-    // SPRITE_WEAPON_JENNA_BLADE: each member's BattleUnitWeaponAnimations table (battle_tables.c)
+    // SPRITE_WEAPON_JENNA_BLADE: each member's weapon animation table (battle_tables.c)
     // gives one for each BATTLE_WEAPON_KIND. Isaac's for long swords, and for staffs, ankhs and
     // anything the list lacks.
     SPRITE_WEAPON_ISAAC_SWORD = 320,
@@ -433,7 +434,7 @@ typedef enum SPR_ID
     // Mia's for axes and maces.
     SPRITE_WEAPON_MIA_MACE,
     SPRITE_WEAPON_ISAAC_LIGHT_BLADE,
-    // Unused: no BattleUnitWeaponAnimations table holds it, so no attack shows it; the player would
+    // Unused: no member's weapon animation table holds it, so no attack shows it; the player would
     // have seen this sword in a party member's hand.
     SPRITE_WEAPON_UNUSED_SWORD,
     // Jenna's for swords and light blades.
@@ -670,7 +671,7 @@ typedef enum SPLASH_ANIMATION
     SPLASH_ANIMATION_CHURN = 2  // Spray churning for about 120 ticks, then dying away to nothing
 } SPLASH_ANIMATION;
 
-// The face animations of SPRITE_TRET and SPRITE_TRET_RAISED (tret.tsv): his gentle face, then his
+// The face animations of SPRITE_TRET and SPRITE_TRET_GENTLE (tret.tsv): his gentle face, then his
 // wrathful one, with knotted brows and red eyes. Left and right are as the face is drawn on screen.
 typedef enum TRET_FACE_ANIMATION
 {
@@ -738,7 +739,7 @@ typedef enum DORA_ANIMATION
     DORA_ANIMATION_IN_BED         = 10, // lying down, ill
     DORA_ANIMATION_HEAD_TURNED    = 11, // seen from behind, head bowed and turned aside
     DORA_ANIMATION_HEAD_BOWED     = 12, // seen from behind, her head bowed low
-    DORA_ANIMATION_HEAD_SWAYING   = 13, // HEAD_TURNED and HEAD_BOWED in turn, twice
+    DORA_ANIMATION_HEAD_SWAYING   = 13, // the two above in turn, twice
     DORA_ANIMATION_STRAIGHTEN     = 14  // straightening, still seen from behind
 } DORA_ANIMATION;
 

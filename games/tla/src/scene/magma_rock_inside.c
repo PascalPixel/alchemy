@@ -50,16 +50,16 @@ static __inline__ ACTOR *Create(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
 // The lava rises in three parts of the volcano, each when a statue's fireball strikes the great
 // stone face there, and drains when a floor switch by that part's gate is pressed; the flags hold
 // the state until the party comes back in from outside.
-#define FLAG_ENTRANCE_FLOODED              FLAG_AREA_TEMP_00
-#define FLAG_FURY_FLOODED                  FLAG_AREA_TEMP_01
-#define FLAG_LOWER_ROOMS_FLOODED           FLAG_AREA_TEMP_02
-#define FLAG_WEST_TORCH_LIT                FLAG_AREA_TEMP_03
-#define FLAG_EAST_TORCH_LIT                FLAG_AREA_TEMP_04
-#define FLAG_TABLET_TORCH_LIT              FLAG_AREA_TEMP_05
+#define FLAG_ENTRANCE_FLOODED              FLAG_AREA_TEMP(0x00)
+#define FLAG_FURY_FLOODED                  FLAG_AREA_TEMP(0x01)
+#define FLAG_LOWER_ROOMS_FLOODED           FLAG_AREA_TEMP(0x02)
+#define FLAG_WEST_TORCH_LIT                FLAG_AREA_TEMP(0x03)
+#define FLAG_EAST_TORCH_LIT                FLAG_AREA_TEMP(0x04)
+#define FLAG_TABLET_TORCH_LIT              FLAG_AREA_TEMP(0x05)
 // Set as Burst breaks each of the cracked pillars' room's two pillars, until the party leaves Magma
 // Rock.
-#define FLAG_INSIDE_CRACKED_PILLAR_A_BURST FLAG_AREA_TEMP_50
-#define FLAG_INSIDE_CRACKED_PILLAR_B_BURST FLAG_AREA_TEMP_51
+#define FLAG_INSIDE_CRACKED_PILLAR_A_BURST FLAG_AREA_TEMP(0x50)
+#define FLAG_INSIDE_CRACKED_PILLAR_B_BURST FLAG_AREA_TEMP(0x51)
 // Each pushed pillar's flag keeps it where it was pushed.
 #define FLAG_ENTRANCE_PILLAR_PUSHED        0x9f0
 #define FLAG_FURY_PILLAR_PUSHED            0x9f1
@@ -75,8 +75,8 @@ static __inline__ ACTOR *Create(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
 // The Blaze tablet's room: the map's upper layer numbers some of the stones on the way to the
 // tablet; stopping on one raises the cue STEP_METATILE_CUE_BASE plus its number, and its flag then
 // keeps the stone behind it gone.
-#define FLAG_ANY_MARKER_LIT                FLAG_SCENE_TEMP_00
-#define FLAG_MARKER_LIT(marker)            (FLAG_SCENE_TEMP_00 + (marker))
+#define FLAG_ANY_MARKER_LIT                FLAG_SCENE_TEMP(0x00)
+#define FLAG_MARKER_LIT(marker)            (FLAG_SCENE_TEMP(0x00) + (marker))
 
 // The cue a numbered stone of the Blaze tablet's room raises, less its number.
 enum
@@ -139,6 +139,109 @@ enum
 {
     CHAINS_NORTH_LAST_ENTRANCE = 8
 };
+
+// The passages between the parts of a room, by its map (scene_exits.h names only the exits between
+// scenes). An exit and the entrance on its side share a number; each joins a doorway in one part's
+// north wall to the foot of a passage leading south out of another.
+
+// The upper passages' two parts: a doorway in the west part's north wall leads to the foot of a
+// passage in the east part, and back.
+typedef enum MAGMA_ROCK_INSIDE_UPPER_PASSAGES_PASSAGE
+{
+    MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_TO_EAST   = 1,
+    MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_TO_WEST   = 4,
+    MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_FROM_EAST = 1,
+    MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_FROM_WEST = 4
+} MAGMA_ROCK_INSIDE_UPPER_PASSAGES_PASSAGE;
+
+// The entrance hall's passage south, from the hall's south-east to a doorway in the north wall of
+// the room south of it, and back.
+typedef enum MAGMA_ROCK_INSIDE_ENTRANCE_PASSAGE
+{
+    MAGMA_ROCK_INSIDE_ENTRANCE_HALL_TO_SOUTH_ROOM = 6,
+    MAGMA_ROCK_INSIDE_ENTRANCE_SOUTH_ROOM_TO_HALL,
+    MAGMA_ROCK_INSIDE_ENTRANCE_HALL_FROM_SOUTH_ROOM = 6,
+    MAGMA_ROCK_INSIDE_ENTRANCE_SOUTH_ROOM_FROM_HALL
+} MAGMA_ROCK_INSIDE_ENTRANCE_PASSAGE;
+
+// Fury's room's three parts: a passage south from the west end of its north part to a doorway of
+// the south-west part, and a passage south from that part to the doorway of the south-east part,
+// where Fury waits.
+typedef enum MAGMA_ROCK_INSIDE_FURY_PASSAGE
+{
+    MAGMA_ROCK_INSIDE_FURY_NORTH_TO_SOUTHWEST     = 2,
+    MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_TO_NORTH     = 6,
+    MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_TO_SOUTHEAST = 8,
+    MAGMA_ROCK_INSIDE_FURY_SOUTHEAST_TO_SOUTHWEST,
+    MAGMA_ROCK_INSIDE_FURY_NORTH_FROM_SOUTHWEST     = 2,
+    MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_FROM_NORTH     = 6,
+    MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_FROM_SOUTHEAST = 8,
+    MAGMA_ROCK_INSIDE_FURY_SOUTHEAST_FROM_SOUTHWEST
+} MAGMA_ROCK_INSIDE_FURY_PASSAGE;
+
+// The room of chains' two passages from its north part, by the north floor switch, south to the two
+// doorways of its south part, by the south floor switch and the grated gate.
+typedef enum MAGMA_ROCK_INSIDE_CHAINS_PASSAGE
+{
+    MAGMA_ROCK_INSIDE_CHAINS_NORTH_TO_SOUTH_WEST = 3,
+    MAGMA_ROCK_INSIDE_CHAINS_NORTH_TO_SOUTH_EAST,
+    MAGMA_ROCK_INSIDE_CHAINS_SOUTH_TO_NORTH_WEST = 9,
+    MAGMA_ROCK_INSIDE_CHAINS_SOUTH_TO_NORTH_EAST,
+    MAGMA_ROCK_INSIDE_CHAINS_NORTH_FROM_SOUTH_WEST = 3,
+    MAGMA_ROCK_INSIDE_CHAINS_NORTH_FROM_SOUTH_EAST,
+    MAGMA_ROCK_INSIDE_CHAINS_SOUTH_FROM_NORTH_WEST = 9,
+    MAGMA_ROCK_INSIDE_CHAINS_SOUTH_FROM_NORTH_EAST
+} MAGMA_ROCK_INSIDE_CHAINS_PASSAGE;
+
+// The lower rooms' passages into the south-east room: three passages south from the north-east room
+// to its three doorways, and two doorways of the south-west room to the feet of its two passages.
+typedef enum MAGMA_ROCK_INSIDE_LOWER_ROOMS_PASSAGE
+{
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_WEST = 8,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_MIDDLE,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_EAST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_TO_SOUTHEAST_WEST = 12,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_TO_SOUTHEAST_EAST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_WEST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_MIDDLE = 16,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_EAST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_SOUTHWEST_WEST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_SOUTHWEST_EAST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_FROM_SOUTHEAST_WEST = 8,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_FROM_SOUTHEAST_MIDDLE,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_FROM_SOUTHEAST_EAST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_FROM_SOUTHEAST_WEST = 12,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_FROM_SOUTHEAST_EAST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_NORTHEAST_WEST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_NORTHEAST_MIDDLE = 16,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_NORTHEAST_EAST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_SOUTHWEST_WEST,
+    MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_SOUTHWEST_EAST
+} MAGMA_ROCK_INSIDE_LOWER_ROOMS_PASSAGE;
+
+// The ember stone room's passages: three passages south from its west part, the way to the Blaze
+// tablet's stairway, to the two doorways of the north-east part, where the stone lies in the lava,
+// and to the doorway behind the pillar the two torches sink; and a passage south from the
+// north-east part to the doorway of the south-east part.
+typedef enum MAGMA_ROCK_INSIDE_EMBER_STONE_PASSAGE
+{
+    MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_NORTHEAST_WEST = 2,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_NORTHEAST_EAST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_PILLAR_DOORWAY,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_WEST_WEST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_WEST_EAST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_PILLAR_DOORWAY_TO_WEST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_SOUTHEAST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_SOUTHEAST_TO_NORTHEAST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_FROM_NORTHEAST_WEST = 2,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_FROM_NORTHEAST_EAST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_FROM_PILLAR_DOORWAY,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_FROM_WEST_WEST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_FROM_WEST_EAST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_PILLAR_DOORWAY_FROM_WEST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_FROM_SOUTHEAST,
+    MAGMA_ROCK_INSIDE_EMBER_STONE_SOUTHEAST_FROM_NORTHEAST
+} MAGMA_ROCK_INSIDE_EMBER_STONE_PASSAGE;
 
 // The upper passages: one lava platform.
 typedef enum MAGMA_ROCK_INSIDE_UPPER_PASSAGES_ACTOR_ID
@@ -246,6 +349,16 @@ typedef enum MAGMA_ROCK_INSIDE_EMBER_STONE_ACTOR_ID
 // The flag that keeps a torch of the ember stone's room lit, by its flame's actor:
 // FLAG_WEST_TORCH_LIT or FLAG_EAST_TORCH_LIT.
 #define FLAG_TORCH_LIT(flame) ((flame) - ACTOR_WEST_TORCH_FLAME + FLAG_WEST_TORCH_LIT)
+
+// The animations of the yellow blocks the file calls pillars and of the orange columns: standing
+// whole (animation 1 of both sprites), or sunk to their tops in the lava or (the pillars) into the
+// floor.
+enum
+{
+    PILLAR_ANIMATION_SUNK     = 4,
+    COLUMN_ANIMATION_STANDING = 1,
+    COLUMN_ANIMATION_SUNK     = 2
+};
 
 // A torch Blaze lights: its flame starts a sixteenth of its size and grows by a sixteenth
 // FLAME_GROW_STEPS times, 5 ticks apart; then the pillar the torches guard sinks PILLAR_SINK_DEPTH
@@ -573,14 +686,14 @@ void scMagmaRockInsideFinishPushingPillar(void)
                 actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
                 REG_BLDALPHA          = BLEND_ALPHA(0, 16);
                 REG_BLDCNT            = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-                copy                  = scActorCreateSilhouette(actor->x.fixed,
-                                               actor->groundHeight,
-                                               actor->z.fixed + toFIXED(16),
-                                               SPRITE_YELLOW_BLOCK);
+                copy                  = scPlaceTranslucentBlackActorFX(actor->x.fixed,
+                                                      actor->groundHeight,
+                                                      actor->z.fixed + toFIXED(16),
+                                                      SPRITE_YELLOW_BLOCK);
                 scMagmaRockInsideWaitForLanding(actor);
                 fdScriptPlaySound(SE_HEAVY_STOP);
                 fdActorRelease(copy);
-                fdActorSelectAnimation(actor, 4);
+                fdActorSelectAnimation(actor, PILLAR_ANIMATION_SUNK);
                 sySynch(1);
                 REG_BLDCNT = 0;
             }
@@ -607,14 +720,14 @@ void scMagmaRockInsideFinishPushingPillar(void)
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
             REG_BLDALPHA          = BLEND_ALPHA(0, 16);
             REG_BLDCNT            = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-            copy                  = scActorCreateSilhouette(actor->x.fixed,
-                                           actor->groundHeight,
-                                           actor->z.fixed + toFIXED(16),
-                                           SPRITE_YELLOW_BLOCK);
+            copy                  = scPlaceTranslucentBlackActorFX(actor->x.fixed,
+                                                  actor->groundHeight,
+                                                  actor->z.fixed + toFIXED(16),
+                                                  SPRITE_YELLOW_BLOCK);
             scMagmaRockInsideWaitForLanding(actor);
             fdScriptPlaySound(SE_HEAVY_STOP);
             fdActorRelease(copy);
-            fdActorSelectAnimation(actor, 4);
+            fdActorSelectAnimation(actor, PILLAR_ANIMATION_SUNK);
             sySynch(1);
             REG_BLDCNT = 0;
             scMagmaRockInsideWaitForLanding(actor);
@@ -1300,7 +1413,7 @@ void scMagmaRockInsideDrainLava(void)
         scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 15, 13, MAP_METATILE_CLIMBABLE);
         scFieldActorSetSpritePriority(ACTOR_ENTRANCE_PILLAR, 3);
         for (j = 0; j != ACTOR_ENTRANCE_PILLAR - ACTOR_COLUMN_A + 1; j++)
-            fdActorSetAnimation(j + ACTOR_COLUMN_A, 1);
+            fdActorSetAnimation(j + ACTOR_COLUMN_A, COLUMN_ANIMATION_STANDING);
     }
     else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_FURY)
     {
@@ -1316,7 +1429,7 @@ void scMagmaRockInsideDrainLava(void)
         fdScriptClearFlag(FLAG_FURY_FLOODED);
         scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 24, 15, MAP_METATILE_CLIMBABLE);
         scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 9, 16, MAP_METATILE_CLIMBABLE);
-        fdActorSetAnimation(ACTOR_FURY_PILLAR, 4);
+        fdActorSetAnimation(ACTOR_FURY_PILLAR, PILLAR_ANIMATION_SUNK);
     }
     else if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_CHAINS)
     {
@@ -1616,19 +1729,11 @@ DEFINE_MAGMA_ROCK_INSIDE_LIGHT_TORCH(
 
 struct ACTOR;
 
-// Blaze's spray reaches a torch on the ledge west of the ember stone's lava, and its flame grows
-// until it burns full. Once both torches burn, the ground rumbles, the camera turns to the stone
-// pillar between them, and it sinks into the floor, opening the doorway behind it (metatile (38,
-// 18)).
-void scMagmaRockInsideGrowFlame(void)
+// The flame Blaze's spray reached shows and grows from a sixteenth of its size to full.
+static __inline__ void GrowFlame(ACTOR *flame)
 {
-    FIELD_STATE *state = RamHeapSlots->fieldState;
-    ACTOR       *flame;
-    ACTOR       *silhouette;
-    ACTOR       *pillar;
-    Sint32       i;
+    Sint32 i;
 
-    flame = fdActorGetById(state->psynergyHitObject);
     scFieldActorSetSpriteColor(flame, SPRITE_COLOR_NORMAL);
     fdScriptPlaySound(SE_WHOOSH);
     i = 0;
@@ -1638,42 +1743,73 @@ void scMagmaRockInsideGrowFlame(void)
         sySynch(5);
         i++;
     } while (i != FLAME_GROW_STEPS);
+}
+
+// Once a torch's flame burns, Felix's Psynergy ends and the ground rumbles, before the camera
+// turns to the pillar the torch guards (SinkPillar).
+static __inline__ void RumbleBeforePillarSinks(void)
+{
+    fdScriptStart();
+    scFieldScriptEndLastingPsynergy(0);
+    fdMapGridSetShake(2, 1, 1);
+    fdScriptPlaySound(SE_RUMBLE);
+    scFieldScriptWait(30);
+}
+
+// The pillar a torch guards sinks PILLAR_SINK_DEPTH pixels into the floor, a pixel every 5 ticks,
+// with a translucent black silhouette of it (scPlaceTranslucentBlackActorFX) until it is down.
+static __inline__ void SinkPillar(ACTOR *pillar)
+{
+    ACTOR *silhouette;
+    Sint32 i;
+
+    scFieldScriptWait(30);
+    fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
+    REG_BLDALPHA = BLEND_ALPHA(0, 16);
+    REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
+    {
+        ACTOR *copy         = scPlaceTranslucentBlackActorFX(pillar->x.fixed,
+                                                     pillar->groundHeight,
+                                                     pillar->z.fixed + toFIXED(48),
+                                                     SPRITE_YELLOW_BLOCK);
+
+        pillar->motionFlags = 0;
+        silhouette          = copy;
+    }
+    i = 0;
+    do
+    {
+        pillar->y.fixed -= toFIXED(1);
+        scFieldScriptWait(5);
+        i++;
+    } while (i != PILLAR_SINK_DEPTH);
+    fdScriptPlaySound(SE_FLAME_GROW);
+    fdActorSelectAnimation(pillar, PILLAR_ANIMATION_SUNK);
+    fdActorRelease(silhouette);
+    scFieldScriptWait(1);
+    REG_BLDCNT = 0;
+}
+
+// Blaze's spray reaches a torch on the ledge west of the ember stone's lava, and its flame grows
+// until it burns full. Once both torches burn, the ground rumbles, the camera turns to the stone
+// pillar between them, and it sinks into the floor, opening the doorway behind it (metatile (38,
+// 18)).
+void scMagmaRockInsideGrowFlame(void)
+{
+    FIELD_STATE *state = RamHeapSlots->fieldState;
+    ACTOR       *flame;
+    ACTOR       *pillar;
+
+    flame = fdActorGetById(state->psynergyHitObject);
+    GrowFlame(flame);
     fdScriptSetFlag(FLAG_TORCH_LIT(state->psynergyHitObject));
     if (fdScriptGetFlag(FLAG_WEST_TORCH_LIT) && fdScriptGetFlag(FLAG_EAST_TORCH_LIT))
     {
         pillar = fdActorGetById(ACTOR_BLOCKING_PILLAR);
-        fdScriptStart();
-        scFieldScriptEndLastingPsynergy(0);
-        fdMapGridSetShake(2, 1, 1);
-        fdScriptPlaySound(SE_RUMBLE);
-        scFieldScriptWait(30);
+        RumbleBeforePillarSinks();
         fdCameraMoveTo(616, CAMERA_KEEP, 296, 1);
         fdCameraWaitForArrival();
-        scFieldScriptWait(30);
-        fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
-        REG_BLDALPHA = BLEND_ALPHA(0, 16);
-        REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-        {
-            ACTOR *copy         = scActorCreateSilhouette(pillar->x.fixed,
-                                                  pillar->groundHeight,
-                                                  pillar->z.fixed + toFIXED(48),
-                                                  SPRITE_YELLOW_BLOCK);
-
-            pillar->motionFlags = 0;
-            silhouette          = copy;
-        }
-        i = 0;
-        do
-        {
-            pillar->y.fixed -= toFIXED(1);
-            scFieldScriptWait(5);
-            i++;
-        } while (i != PILLAR_SINK_DEPTH);
-        fdScriptPlaySound(SE_FLAME_GROW);
-        fdActorSelectAnimation(pillar, 4);
-        fdActorRelease(silhouette);
-        scFieldScriptWait(1);
-        REG_BLDCNT = 0;
+        SinkPillar(pillar);
         scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 38, 18, 0);
         fdScriptEnd();
     }
@@ -1945,54 +2081,16 @@ DEFINE_MAGMA_ROCK_INSIDE_LIGHT_TORCH(
 void scMagmaRockInsideGrowTabletFlame(void)
 {
     ACTOR *flame;
-    ACTOR *silhouette;
     ACTOR *pillar;
-    Sint32 i;
 
     flame = fdActorGet(FieldStateWork->psynergyHitObject);
-    scFieldActorSetSpriteColor(flame, SPRITE_COLOR_NORMAL);
-    fdScriptPlaySound(SE_WHOOSH);
-    i = 0;
-    do
-    {
-        flame->scaleY = flame->scaleX += toFIXED(1) / FLAME_GROW_STEPS;
-        sySynch(5);
-        i++;
-    } while (i != FLAME_GROW_STEPS);
+    GrowFlame(flame);
     fdScriptSetFlag(FLAG_TABLET_TORCH_LIT);
     pillar = fdActorGet(ACTOR_TORCH_PILLAR);
-    fdScriptStart();
-    scFieldScriptEndLastingPsynergy(0);
-    fdMapGridSetShake(2, 1, 1);
-    fdScriptPlaySound(SE_RUMBLE);
-    scFieldScriptWait(30);
+    RumbleBeforePillarSinks();
     fdCameraMoveTo(120, CAMERA_KEEP, 344, 1);
     fdCameraWaitForArrival();
-    scFieldScriptWait(30);
-    fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
-    REG_BLDALPHA = BLEND_ALPHA(0, 16);
-    REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-    {
-        ACTOR *copy         = scActorCreateSilhouette(pillar->x.fixed,
-                                              pillar->groundHeight,
-                                              pillar->z.fixed + toFIXED(48),
-                                              SPRITE_YELLOW_BLOCK);
-
-        pillar->motionFlags = 0;
-        silhouette          = copy;
-    }
-    i = 0;
-    do
-    {
-        pillar->y.fixed -= toFIXED(1);
-        scFieldScriptWait(5);
-        i++;
-    } while (i != PILLAR_SINK_DEPTH);
-    fdScriptPlaySound(SE_FLAME_GROW);
-    fdActorSelectAnimation(pillar, 4);
-    fdActorRelease(silhouette);
-    scFieldScriptWait(1);
-    REG_BLDCNT = 0;
+    SinkPillar(pillar);
     scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 7, 21, MAP_METATILE_JUMP);
     fdScriptEnd();
 }
@@ -2448,8 +2546,8 @@ void scMagmaRockInsideSetEntranceFlooded(void)
     fdScriptSetFlag(FLAG_ENTRANCE_FLOODED);
     scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 15, 13, 0);
     for (i = 0; i != ACTOR_COLUMN_F - ACTOR_COLUMN_A + 1; i++)
-        fdActorSetAnimation(i + ACTOR_COLUMN_A, 2);
-    fdActorSetAnimation(ACTOR_ENTRANCE_PILLAR, 4);
+        fdActorSetAnimation(i + ACTOR_COLUMN_A, COLUMN_ANIMATION_SUNK);
+    fdActorSetAnimation(ACTOR_ENTRANCE_PILLAR, PILLAR_ANIMATION_SUNK);
 }
 
 // Fury's room as flooded: its flag set, the metatiles at (24, 15) and (9, 16) no longer climbable,
@@ -2462,7 +2560,7 @@ void scMagmaRockInsideSetFuryFlooded(void)
     {
         scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 24, 15, 0);
         scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, 9, 16, 0);
-        fdActorSetAnimation(ACTOR_FURY_PILLAR, 4);
+        fdActorSetAnimation(ACTOR_FURY_PILLAR, PILLAR_ANIMATION_SUNK);
     }
     else
     {
@@ -2509,10 +2607,10 @@ void scMagmaRockInsideSetLowerRoomsFlooded(void)
             fdActorGet(ACTOR_LAVA_PLATFORM_F)->scriptCursor = PLATFORM_PATH_THIRD_CORNER;
             fdActorGet(ACTOR_LAVA_PLATFORM_H)->scriptCursor = PLATFORM_PATH_THIRD_CORNER;
         }
-        fdActorSetAnimation(ACTOR_PILLAR_A, 4);
-        fdActorSetAnimation(ACTOR_PILLAR_B, 4);
-        fdActorSetAnimation(ACTOR_PILLAR_C, 4);
-        fdActorSetAnimation(ACTOR_LOWER_COLUMN, 2);
+        fdActorSetAnimation(ACTOR_PILLAR_A, PILLAR_ANIMATION_SUNK);
+        fdActorSetAnimation(ACTOR_PILLAR_B, PILLAR_ANIMATION_SUNK);
+        fdActorSetAnimation(ACTOR_PILLAR_C, PILLAR_ANIMATION_SUNK);
+        fdActorSetAnimation(ACTOR_LOWER_COLUMN, COLUMN_ANIMATION_SUNK);
     }
 }
 
@@ -2784,9 +2882,9 @@ Sint32 scInit(void)
                                            FLAG_LOWER_ROOMS_FLOODED);
         if (fdScriptGetFlag(FLAG_LOWER_ROOMS_FLOODED))
         {
-            fdActorSetAnimation(ACTOR_NORTH_PILLAR, 4);
+            fdActorSetAnimation(ACTOR_NORTH_PILLAR, PILLAR_ANIMATION_SUNK);
             if (fdScriptGetFlag(FLAG_EAST_PILLAR_PUSHED))
-                fdActorSetAnimation(ACTOR_EAST_PILLAR, 4);
+                fdActorSetAnimation(ACTOR_EAST_PILLAR, PILLAR_ANIMATION_SUNK);
             if (fdScriptGetFlag(FLAG_NORTH_PILLAR_PUSHED))
                 scMapMetatileSetAttributes(
                     MAPGRID_LAYER_OVERHEAD, 46, 8, METATILE_BEHAVIOR_WALL << 8);
@@ -2805,13 +2903,13 @@ Sint32 scInit(void)
         {
             ACTOR *actor = fdActorGetById(i + ACTOR_SUNKEN_PILLAR_A);
 
-            fdActorSelectAnimation(actor, 4);
+            fdActorSelectAnimation(actor, PILLAR_ANIMATION_SUNK);
             actor->motionFlags = 0;
             actor->y.fixed = actor->groundHeight = -toFIXED(PILLAR_SINK_DEPTH);
         }
         if (fdScriptGetFlag(FLAG_LEDGE_PILLAR_PUSHED))
         {
-            fdActorSetAnimation(ACTOR_LEDGE_PILLAR, 4);
+            fdActorSetAnimation(ACTOR_LEDGE_PILLAR, PILLAR_ANIMATION_SUNK);
             fdActorSetPos(ACTOR_LEDGE_PILLAR, 696, 648);
         }
         fdActorPlaceBlocks(MagmaRockInsideEmberStonePillars);
@@ -2823,7 +2921,7 @@ Sint32 scInit(void)
         if (fdScriptGetFlag(FLAG_WEST_TORCH_LIT) && fdScriptGetFlag(FLAG_EAST_TORCH_LIT))
         {
             Lower(ACTOR_BLOCKING_PILLAR, -toFIXED(PILLAR_SINK_DEPTH));
-            fdActorSetAnimation(ACTOR_BLOCKING_PILLAR, 4);
+            fdActorSetAnimation(ACTOR_BLOCKING_PILLAR, PILLAR_ANIMATION_SUNK);
         }
         else
         {
@@ -2861,7 +2959,7 @@ Sint32 scInit(void)
         if (fdScriptGetFlag(FLAG_TABLET_TORCH_LIT))
         {
             Lower(ACTOR_TORCH_PILLAR, -toFIXED(PILLAR_SINK_DEPTH));
-            fdActorSetAnimation(ACTOR_TORCH_PILLAR, 4);
+            fdActorSetAnimation(ACTOR_TORCH_PILLAR, PILLAR_ANIMATION_SUNK);
         }
         else
         {
@@ -3368,14 +3466,14 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(MagmaRockInsideUpperPassages),
-    SCENE_EXIT(1, MagmaRockInsideUpperPassages, 4),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_TO_EAST, MagmaRockInsideUpperPassages, MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_FROM_WEST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A,
                MagmaRockInsideEntrance,
                MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_A),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B,
                MagmaRockInsideEntrance,
                MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_B),
-    SCENE_EXIT(4, MagmaRockInsideUpperPassages, 1),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_TO_WEST, MagmaRockInsideUpperPassages, MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_FROM_EAST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A,
                MagmaRockInsideEntrance,
                MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_A),
@@ -3403,15 +3501,15 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_B,
                MagmaRockInsideUpperPassages,
                MAGMA_ROCK_INSIDE_UPPER_PASSAGES_FROM_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B),
-    SCENE_EXIT(6, MagmaRockInsideEntrance, 7),
-    SCENE_EXIT(7, MagmaRockInsideEntrance, 6),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_HALL_TO_SOUTH_ROOM, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_SOUTH_ROOM_FROM_HALL),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_SOUTH_ROOM_TO_HALL, MagmaRockInsideEntrance, MAGMA_ROCK_INSIDE_ENTRANCE_HALL_FROM_SOUTH_ROOM),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_SUMMIT, MagmaRockSummit,
                MAGMA_ROCK_SUMMIT_FROM_MAGMA_ROCK_INSIDE_ENTRANCE),
     SCENE_EXITS(MagmaRockInsideFury),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES,
                MagmaRockInsideUpperPassages,
                MAGMA_ROCK_INSIDE_UPPER_PASSAGES_FROM_MAGMA_ROCK_INSIDE_FURY),
-    SCENE_EXIT(2, MagmaRockInsideFury, 6),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_NORTH_TO_SOUTHWEST, MagmaRockInsideFury, MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_FROM_NORTH),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHWEST,
                MagmaRockInsideCrackedPillars,
                MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_NORTHWEST),
@@ -3421,12 +3519,12 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHEAST_B,
                MagmaRockInsideCrackedPillars,
                MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_NORTHEAST_B),
-    SCENE_EXIT(6, MagmaRockInsideFury, 2),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_TO_NORTH, MagmaRockInsideFury, MAGMA_ROCK_INSIDE_FURY_NORTH_FROM_SOUTHWEST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST,
                MagmaRockInsideCrackedPillars,
                MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_WEST),
-    SCENE_EXIT(8, MagmaRockInsideFury, 9),
-    SCENE_EXIT(9, MagmaRockInsideFury, 8),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_TO_SOUTHEAST, MagmaRockInsideFury, MAGMA_ROCK_INSIDE_FURY_SOUTHEAST_FROM_SOUTHWEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_SOUTHEAST_TO_SOUTHWEST, MagmaRockInsideFury, MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_FROM_SOUTHEAST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST,
                MagmaRockInsideCrackedPillars,
                MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_FURY_SOUTHWEST),
@@ -3483,8 +3581,8 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHWEST,
                MagmaRockInsideLowerRooms,
                MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_NORTHWEST),
-    SCENE_EXIT(3, MagmaRockInsideChains, 9),
-    SCENE_EXIT(4, MagmaRockInsideChains, 10),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_NORTH_TO_SOUTH_WEST, MagmaRockInsideChains, MAGMA_ROCK_INSIDE_CHAINS_SOUTH_FROM_NORTH_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_NORTH_TO_SOUTH_EAST, MagmaRockInsideChains, MAGMA_ROCK_INSIDE_CHAINS_SOUTH_FROM_NORTH_EAST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTH,
                MagmaRockInsideLowerRooms,
                MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_CHAINS_SOUTH),
@@ -3497,8 +3595,8 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B,
                MagmaRockInsideCrackedPillars,
                MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_CHAINS_EAST_B),
-    SCENE_EXIT(9, MagmaRockInsideChains, 3),
-    SCENE_EXIT(10, MagmaRockInsideChains, 4),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_SOUTH_TO_NORTH_WEST, MagmaRockInsideChains, MAGMA_ROCK_INSIDE_CHAINS_NORTH_FROM_SOUTH_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_CHAINS_SOUTH_TO_NORTH_EAST, MagmaRockInsideChains, MAGMA_ROCK_INSIDE_CHAINS_NORTH_FROM_SOUTH_EAST),
     SCENE_EXITS(MagmaRockInsideLowerRooms),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST,
                MagmaRockInsideCrackedPillars,
@@ -3521,34 +3619,34 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH,
                MagmaRockInsideCrackedPillars,
                MAGMA_ROCK_INSIDE_CRACKED_PILLARS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTH),
-    SCENE_EXIT(8, MagmaRockInsideLowerRooms, 14),
-    SCENE_EXIT(9, MagmaRockInsideLowerRooms, 16),
-    SCENE_EXIT(10, MagmaRockInsideLowerRooms, 17),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_WEST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_NORTHEAST_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_MIDDLE, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_NORTHEAST_MIDDLE),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_EAST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_NORTHEAST_EAST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_SOUTH,
                MagmaRockInsideChains,
                MAGMA_ROCK_INSIDE_CHAINS_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTH),
-    SCENE_EXIT(12, MagmaRockInsideLowerRooms, 18),
-    SCENE_EXIT(13, MagmaRockInsideLowerRooms, 19),
-    SCENE_EXIT(14, MagmaRockInsideLowerRooms, 8),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_TO_SOUTHEAST_WEST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_SOUTHWEST_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_TO_SOUTHEAST_EAST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_FROM_SOUTHWEST_EAST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_WEST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_FROM_SOUTHEAST_WEST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_EMBER_STONE,
                MagmaRockInsideEmberStone,
                MAGMA_ROCK_INSIDE_EMBER_STONE_FROM_MAGMA_ROCK_INSIDE_LOWER_ROOMS),
-    SCENE_EXIT(16, MagmaRockInsideLowerRooms, 9),
-    SCENE_EXIT(17, MagmaRockInsideLowerRooms, 10),
-    SCENE_EXIT(18, MagmaRockInsideLowerRooms, 12),
-    SCENE_EXIT(19, MagmaRockInsideLowerRooms, 13),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_MIDDLE, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_FROM_SOUTHEAST_MIDDLE),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_EAST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_FROM_SOUTHEAST_EAST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_SOUTHWEST_WEST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_FROM_SOUTHEAST_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_SOUTHWEST_EAST, MagmaRockInsideLowerRooms, MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_FROM_SOUTHEAST_EAST),
     SCENE_EXITS(MagmaRockInsideEmberStone),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_BLAZE_TABLET,
                MagmaRockInsideBlazeTablet,
                MAGMA_ROCK_INSIDE_BLAZE_TABLET_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE),
-    SCENE_EXIT(2, MagmaRockInsideEmberStone, 5),
-    SCENE_EXIT(3, MagmaRockInsideEmberStone, 6),
-    SCENE_EXIT(4, MagmaRockInsideEmberStone, 7),
-    SCENE_EXIT(5, MagmaRockInsideEmberStone, 2),
-    SCENE_EXIT(6, MagmaRockInsideEmberStone, 3),
-    SCENE_EXIT(7, MagmaRockInsideEmberStone, 4),
-    SCENE_EXIT(8, MagmaRockInsideEmberStone, 9),
-    SCENE_EXIT(9, MagmaRockInsideEmberStone, 8),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_NORTHEAST_WEST, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_FROM_WEST_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_NORTHEAST_EAST, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_FROM_WEST_EAST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_PILLAR_DOORWAY, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_PILLAR_DOORWAY_FROM_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_WEST_WEST, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_FROM_NORTHEAST_WEST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_WEST_EAST, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_FROM_NORTHEAST_EAST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_PILLAR_DOORWAY_TO_WEST, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_FROM_PILLAR_DOORWAY),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_SOUTHEAST, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_SOUTHEAST_FROM_NORTHEAST),
+    SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_SOUTHEAST_TO_NORTHEAST, MagmaRockInsideEmberStone, MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_FROM_SOUTHEAST),
     SCENE_EXIT(MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS,
                MagmaRockInsideLowerRooms,
                MAGMA_ROCK_INSIDE_LOWER_ROOMS_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE),
@@ -3761,14 +3859,18 @@ ACTOR_PLACE MagmaRockInsideBlazeTabletPlacements[] = {
 
 // The cues of the upper passages.
 CUE           MagmaRockInsideCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_TO_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_TO_EAST},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_A},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_WEST_B},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_TO_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_UPPER_PASSAGES_EAST_TO_WEST},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_UPPER_PASSAGES_TO_MAGMA_ROCK_INSIDE_ENTRANCE_EAST_A},
@@ -3807,8 +3909,12 @@ CUE MagmaRockInsideEntranceCues[] = {
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_B, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES_WEST_B},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_ENTRANCE_HALL_TO_SOUTH_ROOM, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_ENTRANCE_HALL_TO_SOUTH_ROOM},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_ENTRANCE_SOUTH_ROOM_TO_HALL, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_ENTRANCE_SOUTH_ROOM_TO_HALL},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_SUMMIT, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_ENTRANCE_TO_MAGMA_ROCK_SUMMIT},
@@ -3841,7 +3947,9 @@ CUE MagmaRockInsideFuryCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_UPPER_PASSAGES},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_FURY_NORTH_TO_SOUTHWEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_FURY_NORTH_TO_SOUTHWEST},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHWEST, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHWEST},
@@ -3851,12 +3959,18 @@ CUE MagmaRockInsideFuryCues[] = {
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHEAST_B, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTHEAST_B},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_TO_NORTH, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_TO_NORTH},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_WEST},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_TO_SOUTHEAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_FURY_SOUTHWEST_TO_SOUTHEAST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_FURY_SOUTHEAST_TO_SOUTHWEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_FURY_SOUTHEAST_TO_SOUTHWEST},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_FURY_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_SOUTHWEST},
@@ -4014,8 +4128,12 @@ CUE MagmaRockInsideChainsCues[] = {
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHWEST, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHWEST},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_CHAINS_NORTH_TO_SOUTH_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CHAINS_NORTH_TO_SOUTH_WEST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_CHAINS_NORTH_TO_SOUTH_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CHAINS_NORTH_TO_SOUTH_EAST},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTH, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTH},
@@ -4028,8 +4146,12 @@ CUE MagmaRockInsideChainsCues[] = {
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_CHAINS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_EAST_B},
-    {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_CHAINS_SOUTH_TO_NORTH_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CHAINS_SOUTH_TO_NORTH_WEST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_CHAINS_SOUTH_TO_NORTH_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_CHAINS_SOUTH_TO_NORTH_EAST},
     {CUE_STEP, METATILE_FLOOR_SWITCH, CONDITION_ALWAYS, SCRIPT_REF(scMagmaRockInsideDrainLava)},
     {CUE_STEP,
      METATILE_SECOND_FLOOR_SWITCH, CONDITION_ALWAYS,
@@ -4062,22 +4184,42 @@ CUE MagmaRockInsideLowerRoomsCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CRACKED_PILLARS_NORTH},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_WEST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_MIDDLE, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_MIDDLE},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_NORTHEAST_TO_SOUTHEAST_EAST},
     {CUE_EXIT,
      MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_SOUTH, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_CHAINS_SOUTH},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, 12},
-    {CUE_EXIT, 13, CONDITION_ALWAYS, 13},
-    {CUE_EXIT, 14, CONDITION_ALWAYS, 14},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_TO_SOUTHEAST_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_TO_SOUTHEAST_WEST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_TO_SOUTHEAST_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHWEST_TO_SOUTHEAST_EAST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_WEST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_EMBER_STONE, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_LOWER_ROOMS_TO_MAGMA_ROCK_INSIDE_EMBER_STONE},
-    {CUE_EXIT, 16, CONDITION_ALWAYS, 16},
-    {CUE_EXIT, 17, CONDITION_ALWAYS, 17},
-    {CUE_EXIT, 18, CONDITION_ALWAYS, 18},
-    {CUE_EXIT, 19, CONDITION_ALWAYS, 19},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_MIDDLE, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_MIDDLE},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_NORTHEAST_EAST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_SOUTHWEST_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_SOUTHWEST_WEST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_SOUTHWEST_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_LOWER_ROOMS_SOUTHEAST_TO_SOUTHWEST_EAST},
     {STEP_CUE_WALKING,
      METATILE_LAVA_EDGE, IF_FLAG_SET(FLAG_LOWER_ROOMS_FLOODED),
      SCRIPT_REF(scMagmaRockInsideLeapOverLava)},
@@ -4103,14 +4245,30 @@ CUE MagmaRockInsideEmberStoneCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_BLAZE_TABLET, CONDITION_ALWAYS,
      SCRIPT_REF(scMagmaRockInsideOpenStairs)},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_NORTHEAST_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_NORTHEAST_WEST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_NORTHEAST_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_NORTHEAST_EAST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_PILLAR_DOORWAY, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_WEST_TO_PILLAR_DOORWAY},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_WEST_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_WEST_WEST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_WEST_EAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_WEST_EAST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_PILLAR_DOORWAY_TO_WEST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_PILLAR_DOORWAY_TO_WEST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_SOUTHEAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_NORTHEAST_TO_SOUTHEAST},
+    {CUE_EXIT,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_SOUTHEAST_TO_NORTHEAST, CONDITION_ALWAYS,
+     MAGMA_ROCK_INSIDE_EMBER_STONE_SOUTHEAST_TO_NORTHEAST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS, CONDITION_ALWAYS,
      MAGMA_ROCK_INSIDE_EMBER_STONE_TO_MAGMA_ROCK_INSIDE_LOWER_ROOMS},

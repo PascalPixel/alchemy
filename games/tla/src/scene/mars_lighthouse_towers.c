@@ -48,14 +48,14 @@
 #define FLAG_EAST_WALL_BURST               0xa45
 #define FLAG_CENTER_WALL_BURST             0xa46
 // The Mars tower's button, and the Mercury tower's two puddles, each held while in that tower.
-#define FLAG_BUTTON_PRESSED                FLAG_SCENE_TEMP_20
-#define FLAG_UPPER_PUDDLE_FROZEN           FLAG_SCENE_TEMP_20
-#define FLAG_CENTER_PUDDLE_FROZEN          FLAG_SCENE_TEMP_21
+#define FLAG_BUTTON_PRESSED                FLAG_SCENE_TEMP(0x20)
+#define FLAG_UPPER_PUDDLE_FROZEN           FLAG_SCENE_TEMP(0x20)
+#define FLAG_CENTER_PUDDLE_FROZEN          FLAG_SCENE_TEMP(0x21)
 // The Mercury tower's pipes all in line: no fire bursts from the pipes' ends.
-#define FLAG_PIPELINE_MENDED               FLAG_AREA_TEMP_50
+#define FLAG_PIPELINE_MENDED               FLAG_AREA_TEMP(0x50)
 // The camera has been shown the mended pipeline.
-#define FLAG_SAW_PIPELINE_MENDED           FLAG_AREA_TEMP_51
-#define FLAG_BLOCK_DROPPED                 FLAG_AREA_TEMP_58
+#define FLAG_SAW_PIPELINE_MENDED           FLAG_AREA_TEMP(0x51)
+#define FLAG_BLOCK_DROPPED                 FLAG_AREA_TEMP(0x58)
 
 // The Jupiter tower's exit and entrance by its hole, which drops the party back to the tower's
 // first room.
@@ -75,6 +75,18 @@ enum
     MARS_TOWER_PIPE_ROOM_DOORWAY           = 3,
     MERCURY_TOWER_PIPE_HALL_DOORWAY        = 2,
     MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY = 3
+};
+
+// The Mercury tower's other doorways, paired the same way: the arch of its first room, where the
+// party comes in from the Mercury ledge, with the arch on the east side of the room of the dragon
+// head and the icebergs; and that room's west passage with the arch of its last room, where the
+// way out to the beacon ledge is.
+enum
+{
+    MERCURY_TOWER_FIRST_ROOM_ARCH               = 4,
+    MERCURY_TOWER_DRAGON_HEAD_ROOM_EAST_ARCH    = 5,
+    MERCURY_TOWER_DRAGON_HEAD_ROOM_WEST_PASSAGE = 6,
+    MERCURY_TOWER_LAST_ROOM_ARCH                = 7
 };
 
 // The Jupiter tower's Cyclone circles, by the exit each one's whirlwind takes, the number its
@@ -155,6 +167,17 @@ enum
     VENUS_TOWER_STATUE_HALL_EAST_DOORWAY  = 13,
     VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE = 14,
     VENUS_TOWER_LOWER_DOORWAY             = 15
+};
+
+// The Venus tower's two small rooms between its halls, west and east, each with an arch at its
+// north end, where the stairs down from the hall of the flame throwers come out, and a passage at
+// its south end to the statue hall.
+enum
+{
+    VENUS_TOWER_WEST_ROOM_ARCH          = 7,
+    VENUS_TOWER_EAST_ROOM_ARCH          = 9,
+    VENUS_TOWER_WEST_ROOM_SOUTH_PASSAGE = 10,
+    VENUS_TOWER_EAST_ROOM_SOUTH_PASSAGE = 12
 };
 
 // The Mars tower. Its first rooms: the flame thrower the button sets moving, the torch its flame
@@ -289,7 +312,7 @@ void          scCrackedTileDropIn(void);
 
 Bool          scPushTargetFillRectangle(Sint32 id);
 
-void          scLightSpritesInitB(void);
+void          scLightSpritesInitPathGlows(void);
 
 void          scLightSpritesAdd(Sint32 id, Sint32 value);
 
@@ -1091,10 +1114,14 @@ void scMarsLighthouseTowersPushPipeOrJump(void)
         const Sint16 *table;
         Uint32       *keys;
 
+        // DEAD: the leader looked up and not used; the ROM keeps the call.
         fdActorGet(MainRoutineStateWork.leaderActorId);
+        // The way the d-pad points, if straight: a hop goes only north, south, east or west.
         keys  = &PerWork.data;
         table = &SlideOnIceSteerAngles[STEER_STRAIGHT_ROW];
-        angle = *(Sint16 *)((Uint8 *)table + (((*keys >> 4) & 0xf) << 1));
+        // FAKEMATCH(temporary): the heading read at its byte offset in the row; as
+        // table[DPAD_INDEX(*keys)].
+        angle = *(Sint16 *)((Uint8 *)table + (DPAD_INDEX(*keys) << 1));
         if (angle != -1)
         {
             MAP_STATE    *map    = RamHeapSlots->mapGrid;
@@ -1319,6 +1346,9 @@ Sint32        scInit(void)
             fdScriptPlaySound(SE_WHOOSH);
             fdScriptWait(60);
             fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
+            // The tower is loaded afresh, the party at the dragon head room's doorway.
+            // FAKEMATCH(signature): the exit request, which returns nothing, called as returning a
+            // value, and its result returned; as the call and a plain return 0.
             return Value1((Sint32 (*)())syImportScriptSetExitRequest,
                           MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY);
         }
@@ -1356,7 +1386,7 @@ Sint32        scInit(void)
         fdEffectStartBlankOverlay(0);
         ((FIELD_STATE *)heap->fieldState)->transition = transition;
         scJupiterLighthouseLoadPalettes(LIGHTHOUSE_PALETTES_LIT);
-        scLightSpritesInitB();
+        scLightSpritesInitPathGlows();
         scLightSpritesSetPriority(2);
         scLightSpritesAdd(ACTOR_DROPPING_BLOCK, 6);
         if (fdScriptGetFlag(FLAG_BLOCK_DROPPED))
@@ -1384,8 +1414,9 @@ Sint32        scInit(void)
                                  0,
                                  STEP_CUE_FLAME_HIT);
         }
-        // On some of Cyclone's landings the party spins down from above (fdActorDepartInRing), on
-        // the others it shows in a widening whirlwind (fdActorArriveInRing).
+        // On some of Cyclone's landings the party spins down from above
+        // (fdActorDescendInWhirlwind), on the others it shows in a widening whirlwind
+        // (fdActorAppearInWhirlwind).
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
         {
             if (entrance == JUPITER_TOWER_FIRST_HALL_WEST_CIRCLE
@@ -1396,13 +1427,13 @@ Sint32        scInit(void)
                 || entrance == JUPITER_TOWER_BIG_ROOM_NORTHEAST_LEDGE
                 || entrance == JUPITER_TOWER_BIG_ROOM_EAST_CIRCLE
                 || entrance == JUPITER_TOWER_BIG_ROOM_WEST_CIRCLE)
-                fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+                fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
             if (entrance == JUPITER_TOWER_CORRIDOR_FOOT_CIRCLE
                 || entrance == JUPITER_TOWER_NARROW_ROOM_FIRST_CIRCLE
                 || entrance == JUPITER_TOWER_TWO_CIRCLE_ROOM_FIRST_CIRCLE
                 || entrance == JUPITER_TOWER_NARROW_ROOM_SECOND_CIRCLE
                 || entrance == JUPITER_TOWER_CARVED_DRAGON_CIRCLE)
-                fdActorArriveInRing(MainRoutineStateWork.leaderActorId);
+                fdActorAppearInWhirlwind(MainRoutineStateWork.leaderActorId);
             if (entrance == JUPITER_TOWER_THROUGH_HOLE
                 && !fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
                 scCrackedTileDropIn();
@@ -1535,7 +1566,7 @@ extern Sint32 WhirlwindEndScript[];
 
 #include "shared/whirlwind_update.c"
 #include "shared/whirlwind_spawn.c"
-#include "shared/actor_emit_smoke_b.c"
+#include "shared/actor_emit_smoke_unused.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/actor_is_touching.c"
 #include "shared/actor_is_beside.c"
@@ -1803,9 +1834,9 @@ static inline Sint32 scPushTargetCheckCollision(ACTOR *actor, Sint32 *pos)
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the glow sprites are drawn at.
@@ -2137,10 +2168,18 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXIT(MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY,
                MarsLighthouseMercuryTower,
                MERCURY_TOWER_PIPE_HALL_DOORWAY),
-    SCENE_EXIT(4, MarsLighthouseMercuryTower, 5),
-    SCENE_EXIT(5, MarsLighthouseMercuryTower, 4),
-    SCENE_EXIT(6, MarsLighthouseMercuryTower, 7),
-    SCENE_EXIT(7, MarsLighthouseMercuryTower, 6),
+    SCENE_EXIT(MERCURY_TOWER_FIRST_ROOM_ARCH,
+               MarsLighthouseMercuryTower,
+               MERCURY_TOWER_DRAGON_HEAD_ROOM_EAST_ARCH),
+    SCENE_EXIT(MERCURY_TOWER_DRAGON_HEAD_ROOM_EAST_ARCH,
+               MarsLighthouseMercuryTower,
+               MERCURY_TOWER_FIRST_ROOM_ARCH),
+    SCENE_EXIT(MERCURY_TOWER_DRAGON_HEAD_ROOM_WEST_PASSAGE,
+               MarsLighthouseMercuryTower,
+               MERCURY_TOWER_LAST_ROOM_ARCH),
+    SCENE_EXIT(MERCURY_TOWER_LAST_ROOM_ARCH,
+               MarsLighthouseMercuryTower,
+               MERCURY_TOWER_DRAGON_HEAD_ROOM_WEST_PASSAGE),
     SCENE_EXIT(MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE,
                MarsLighthouseBeaconLedge,
                MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_MERCURY_TOWER),
@@ -2197,16 +2236,24 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXIT(MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_VENUS_LEDGE,
                MarsLighthouseVenusLedge,
                MARS_LIGHTHOUSE_VENUS_LEDGE_FROM_MARS_LIGHTHOUSE_VENUS_TOWER),
-    SCENE_EXIT(6, MarsLighthouseVenusTower, 7),
-    SCENE_EXIT(7, MarsLighthouseVenusTower, VENUS_TOWER_HALL_WEST_DOORWAY),
-    SCENE_EXIT(8, MarsLighthouseVenusTower, 9),
-    SCENE_EXIT(9, MarsLighthouseVenusTower, VENUS_TOWER_HALL_EAST_DOORWAY),
-    SCENE_EXIT(10, MarsLighthouseVenusTower, VENUS_TOWER_UPPER_DOORWAY),
-    SCENE_EXIT(11, MarsLighthouseVenusTower, 10),
-    SCENE_EXIT(12, MarsLighthouseVenusTower, VENUS_TOWER_STATUE_HALL_EAST_DOORWAY),
-    SCENE_EXIT(13, MarsLighthouseVenusTower, 12),
-    SCENE_EXIT(14, MarsLighthouseVenusTower, VENUS_TOWER_LOWER_DOORWAY),
-    SCENE_EXIT(15, MarsLighthouseVenusTower, VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE),
+    SCENE_EXIT(VENUS_TOWER_HALL_WEST_DOORWAY, MarsLighthouseVenusTower, VENUS_TOWER_WEST_ROOM_ARCH),
+    SCENE_EXIT(VENUS_TOWER_WEST_ROOM_ARCH, MarsLighthouseVenusTower, VENUS_TOWER_HALL_WEST_DOORWAY),
+    SCENE_EXIT(VENUS_TOWER_HALL_EAST_DOORWAY, MarsLighthouseVenusTower, VENUS_TOWER_EAST_ROOM_ARCH),
+    SCENE_EXIT(VENUS_TOWER_EAST_ROOM_ARCH, MarsLighthouseVenusTower, VENUS_TOWER_HALL_EAST_DOORWAY),
+    SCENE_EXIT(
+        VENUS_TOWER_WEST_ROOM_SOUTH_PASSAGE, MarsLighthouseVenusTower, VENUS_TOWER_UPPER_DOORWAY),
+    SCENE_EXIT(
+        VENUS_TOWER_UPPER_DOORWAY, MarsLighthouseVenusTower, VENUS_TOWER_WEST_ROOM_SOUTH_PASSAGE),
+    SCENE_EXIT(VENUS_TOWER_EAST_ROOM_SOUTH_PASSAGE,
+               MarsLighthouseVenusTower,
+               VENUS_TOWER_STATUE_HALL_EAST_DOORWAY),
+    SCENE_EXIT(VENUS_TOWER_STATUE_HALL_EAST_DOORWAY,
+               MarsLighthouseVenusTower,
+               VENUS_TOWER_EAST_ROOM_SOUTH_PASSAGE),
+    SCENE_EXIT(
+        VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE, MarsLighthouseVenusTower, VENUS_TOWER_LOWER_DOORWAY),
+    SCENE_EXIT(
+        VENUS_TOWER_LOWER_DOORWAY, MarsLighthouseVenusTower, VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE),
     SCENE_EXIT(MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE,
                MarsLighthouseBeaconLedge,
                MARS_LIGHTHOUSE_BEACON_LEDGE_FROM_MARS_LIGHTHOUSE_VENUS_TOWER),
@@ -2389,18 +2436,30 @@ LATE_DATA CUE MarsLighthouseTowersVenusTowerCues[] = {
      SCRIPT_REF(scMarsLighthouseTowersJumpGap)},
     {STEP_CUE_WALKING, STEP_CUE_WEST_GAP, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersPushStoneAlongLedge)},
-    {CUE_EXIT, 1, CONDITION_ALWAYS, MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_VENUS_LEDGE},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 8, CONDITION_ALWAYS, 8},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 11, CONDITION_ALWAYS, 11},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, 12},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 13, CONDITION_ALWAYS, 13},
-    {CUE_EXIT, 14, CONDITION_ALWAYS, 14},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 15, CONDITION_ALWAYS, 15},
+    {CUE_EXIT, MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_VENUS_LEDGE, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_VENUS_LEDGE},
+    {CUE_EXIT, MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_TOWER_HALL_WEST_DOORWAY, CONDITION_ALWAYS,
+     VENUS_TOWER_HALL_WEST_DOORWAY},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_TOWER_WEST_ROOM_ARCH, CONDITION_ALWAYS,
+     VENUS_TOWER_WEST_ROOM_ARCH},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_TOWER_HALL_EAST_DOORWAY, CONDITION_ALWAYS,
+     VENUS_TOWER_HALL_EAST_DOORWAY},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, VENUS_TOWER_EAST_ROOM_ARCH, CONDITION_ALWAYS,
+     VENUS_TOWER_EAST_ROOM_ARCH},
+    {CUE_EXIT, VENUS_TOWER_WEST_ROOM_SOUTH_PASSAGE, CONDITION_ALWAYS,
+     VENUS_TOWER_WEST_ROOM_SOUTH_PASSAGE},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, VENUS_TOWER_UPPER_DOORWAY, CONDITION_ALWAYS,
+     VENUS_TOWER_UPPER_DOORWAY},
+    {CUE_EXIT, VENUS_TOWER_EAST_ROOM_SOUTH_PASSAGE, CONDITION_ALWAYS,
+     VENUS_TOWER_EAST_ROOM_SOUTH_PASSAGE},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, VENUS_TOWER_STATUE_HALL_EAST_DOORWAY, CONDITION_ALWAYS,
+     VENUS_TOWER_STATUE_HALL_EAST_DOORWAY},
+    {CUE_EXIT, VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE, CONDITION_ALWAYS,
+     VENUS_TOWER_STATUE_HALL_SOUTH_PASSAGE},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, VENUS_TOWER_LOWER_DOORWAY, CONDITION_ALWAYS,
+     VENUS_TOWER_LOWER_DOORWAY},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersStartMovingStone)},
     {CUE_PUSHED, 0, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersStopMovingStone)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_STONE,
@@ -2448,10 +2507,14 @@ LATE_DATA CUE MarsLighthouseTowersVenusTowerCues[] = {
 };
 
 LATE_DATA CUE MarsLighthouseTowersMarsTowerCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, MARS_LIGHTHOUSE_MARS_TOWER_TO_MARS_LIGHTHOUSE_MARS_LEDGE},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, MARS_TOWER_FIRST_ROOMS_DOORWAY},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, MARS_TOWER_PIPE_ROOM_DOORWAY},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, MARS_LIGHTHOUSE_MARS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
+    {CUE_EXIT, MARS_LIGHTHOUSE_MARS_TOWER_TO_MARS_LIGHTHOUSE_MARS_LEDGE, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_MARS_TOWER_TO_MARS_LIGHTHOUSE_MARS_LEDGE},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, MARS_TOWER_FIRST_ROOMS_DOORWAY, CONDITION_ALWAYS,
+     MARS_TOWER_FIRST_ROOMS_DOORWAY},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, MARS_TOWER_PIPE_ROOM_DOORWAY, CONDITION_ALWAYS,
+     MARS_TOWER_PIPE_ROOM_DOORWAY},
+    {CUE_EXIT, MARS_LIGHTHOUSE_MARS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_MARS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
     {CUE_STEP, STEP_CUE_BUTTON, FLAG_BUTTON_PRESSED, SCRIPT_REF(scMarsLighthouseTowersPressButton)},
     {STEP_CUE_WALKING, STEP_CUE_MARS_PIPES, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersPushPipe)},
@@ -2476,9 +2539,11 @@ LATE_DATA CUE MarsLighthouseTowersMarsTowerCues[] = {
 
 LATE_DATA CUE MarsLighthouseTowersJupiterTowerCues[] = {
     {CUE_STEP, STEP_CUE_HOLE, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersFallIntoHole)},
-    {CUE_EXIT, 1, CONDITION_ALWAYS, MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_JUPITER_LEDGE},
-    {CUE_EXIT, 15, CONDITION_ALWAYS, MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
-    {CUE_EXIT, 16, CONDITION_ALWAYS, JUPITER_TOWER_THROUGH_HOLE},
+    {CUE_EXIT, MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_JUPITER_LEDGE, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_JUPITER_LEDGE},
+    {CUE_EXIT, MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
+    {CUE_EXIT, JUPITER_TOWER_THROUGH_HOLE, CONDITION_ALWAYS, JUPITER_TOWER_THROUGH_HOLE},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
      CYCLONE_FROM_FIRST_HALL_WEST_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnFirstHallWestCircle)},
@@ -2535,15 +2600,22 @@ LATE_DATA CUE MarsLighthouseTowersJupiterTowerCues[] = {
 };
 
 LATE_DATA CUE MarsLighthouseTowersMercuryTowerCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_MERCURY_LEDGE},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, MERCURY_TOWER_PIPE_HALL_DOORWAY},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS,
+    {CUE_EXIT, MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_MERCURY_LEDGE, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_MERCURY_LEDGE},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, MERCURY_TOWER_PIPE_HALL_DOORWAY, CONDITION_ALWAYS,
+     MERCURY_TOWER_PIPE_HALL_DOORWAY},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY, CONDITION_ALWAYS,
      MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, MERCURY_TOWER_FIRST_ROOM_ARCH, CONDITION_ALWAYS,
+     MERCURY_TOWER_FIRST_ROOM_ARCH},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, MERCURY_TOWER_DRAGON_HEAD_ROOM_EAST_ARCH, CONDITION_ALWAYS,
+     MERCURY_TOWER_DRAGON_HEAD_ROOM_EAST_ARCH},
+    {CUE_EXIT, MERCURY_TOWER_DRAGON_HEAD_ROOM_WEST_PASSAGE, CONDITION_ALWAYS,
+     MERCURY_TOWER_DRAGON_HEAD_ROOM_WEST_PASSAGE},
+    {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, MERCURY_TOWER_LAST_ROOM_ARCH, CONDITION_ALWAYS,
+     MERCURY_TOWER_LAST_ROOM_ARCH},
+    {CUE_EXIT, MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE, CONDITION_ALWAYS,
+     MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
     {CUE_STEP, STEP_CUE_BLACK_ICE, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderSlideOnIce)},
     {STEP_CUE_WALKING, STEP_CUE_MERCURY_PIPES, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersPushPipeOrJump)},

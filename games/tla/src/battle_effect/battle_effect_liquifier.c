@@ -504,7 +504,7 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
     {
         Sint32 size = i * 2 + 2;
 
-        btEffectDrawShadedCircles((Uint8 *)(offset + cells), size, toFIXED(2673) / 2048);
+        btEffectDrawShadedDiscQuarter((Uint8 *)(offset + cells), size, toFIXED(2673) / 2048);
         discs[i]  = offset;
         offset   += (i * 2 + 3) * size / 2;
     }

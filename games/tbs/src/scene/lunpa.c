@@ -227,9 +227,9 @@ enum
     TREASURE_SPOT_PSYNERGY_STONE = 102
 };
 
-extern MAP_GRID_METATILE_ANIMATION LunpaDoors[];
+extern MAP_EDIT LunpaDoors[];
 
-static void                        scLunpaWatchForUncloakedParty(void);
+static void     scLunpaWatchForUncloakedParty(void);
 
 // Unused: nothing in the scene reads them.
 enum
@@ -242,21 +242,21 @@ enum
 #include "shared/field_effect_spawn.c"
 
 // Frost has frozen the hidden puddle into an ice pillar to stand on.
-#define FLAG_LUNPA_PUDDLE_FROZEN                      FLAG_SCENE_TEMP_00
+#define FLAG_LUNPA_PUDDLE_FROZEN                      FLAG_SCENE_TEMP(0x00)
 // The town's secrets are hidden: Reveal is not shining.
-#define FLAG_LUNPA_SECRETS_HIDDEN                     FLAG_SCENE_TEMP_01
+#define FLAG_LUNPA_SECRETS_HIDDEN                     FLAG_SCENE_TEMP(0x01)
 // The hidden switch has opened the passage to the hidden room.
-#define FLAG_LUNPA_HIDDEN_PASSAGE_OPEN                FLAG_SCENE_TEMP_02
+#define FLAG_LUNPA_HIDDEN_PASSAGE_OPEN                FLAG_SCENE_TEMP(0x02)
 // The guards have stepped in front of the fortress door.
-#define FLAG_LUNPA_FORTRESS_GATES_GUARDS_AT_DOOR      FLAG_SCENE_TEMP_40
+#define FLAG_LUNPA_FORTRESS_GATES_GUARDS_AT_DOOR      FLAG_SCENE_TEMP(0x40)
 // Cloak has been cast at the gates and has not yet faded.
-#define FLAG_LUNPA_FORTRESS_GATES_CLOAK_CAST          FLAG_SCENE_TEMP_41
+#define FLAG_LUNPA_FORTRESS_GATES_CLOAK_CAST          FLAG_SCENE_TEMP(0x41)
 // The leader is going through the fortress door.
-#define FLAG_LUNPA_FORTRESS_GATES_ENTERING_FORTRESS   FLAG_SCENE_TEMP_42
+#define FLAG_LUNPA_FORTRESS_GATES_ENTERING_FORTRESS   FLAG_SCENE_TEMP(0x42)
 // Garet's warning against going back up to the fortress is under way.
-#define FLAG_LUNPA_FORTRESS_GATES_GARET_WARNING       FLAG_SCENE_TEMP_43
+#define FLAG_LUNPA_FORTRESS_GATES_GARET_WARNING       FLAG_SCENE_TEMP(0x43)
 // The guards have caught the party and are marching it down the steps.
-#define FLAG_LUNPA_FORTRESS_GATES_GUARDS_CAUGHT_PARTY FLAG_SCENE_TEMP_44
+#define FLAG_LUNPA_FORTRESS_GATES_GUARDS_CAUGHT_PARTY FLAG_SCENE_TEMP(0x44)
 
 #include "shared/field_effect_duration_scripts.c"
 
@@ -1246,7 +1246,7 @@ Sint32 scInit(void)
         gmFlagClear(FLAG_LUNPA_FORTRESS_MIDDLE_HALL_GUARD_BEATEN);
         gmFlagClear(FLAG_LUNPA_FORTRESS_THREE_GUARDS_BEATEN);
         gmFlagClear(FLAG_LUNPA_FORTRESS_DONPAS_DOOR_GUARD_BEATEN);
-        gmFlagClear(FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN);
+        gmFlagClear(FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN);
     }
     return 0;
 }
@@ -1487,35 +1487,19 @@ CUE LunpaFortressGatesCues[] = {
 
 // Each door's opening, as a map grid animation.
 Uint16 LunpaDoorSteps[DOOR_COUNT][11] = {
-    {MAPGRID_ANIMATION_STEP(38, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(40, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(42, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(44, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(46, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(48, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(46, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(48, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(50, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(52, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(50, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(52, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(42, 33, 4, 2, 5),
-     MAPGRID_ANIMATION_STEP(38, 33, 4, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(54, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(56, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
+    {MAP_EDIT_STEP_ROW(38, 35, 2, 2, 5), MAP_EDIT_STEP_ROW(40, 35, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(42, 35, 2, 2, 5), MAP_EDIT_STEP_ROW(44, 35, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(46, 33, 2, 2, 5), MAP_EDIT_STEP_ROW(48, 33, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(46, 35, 2, 2, 5), MAP_EDIT_STEP_ROW(48, 35, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(50, 33, 2, 2, 5), MAP_EDIT_STEP_ROW(52, 33, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(50, 35, 2, 2, 5), MAP_EDIT_STEP_ROW(52, 35, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(42, 33, 4, 2, 5), MAP_EDIT_STEP_ROW(38, 33, 4, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(54, 33, 2, 2, 5), MAP_EDIT_STEP_ROW(56, 33, 2, 2, 5), MAP_EDIT_STEPS_END},
 };
 
 // Each door's opening animation and the map grid metatile it plays at, by its step cue from
 // METATILE_BEHAVIOR_LUNPA_FIRST_HOME_DOOR.
-MAP_GRID_METATILE_ANIMATION LunpaDoors[] = {
+MAP_EDIT LunpaDoors[] = {
     {LunpaDoorSteps[0], 46, 9 },
     {LunpaDoorSteps[1], 52, 12},
     {LunpaDoorSteps[2], 52, 18},

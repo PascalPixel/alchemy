@@ -87,7 +87,7 @@ extern CUE               TreeRoomsCues[];
 extern Sint32            TreeRoomsTintIndex;
 
 // Tret's face in the north wall of his room (SPRITE_TRET), the first actor placed after the party,
-// and a second Tret actor (SPRITE_TRET_RAISED) placed at the same spot.
+// and a second Tret actor (SPRITE_TRET_GENTLE) placed at the same spot.
 //
 // Both speak Tret's lines. The face scorns the party before the battle; the second roars before it
 // and speaks every line after it.
@@ -176,47 +176,47 @@ static Sint16               *LastLeaf;
 // torn: scInit sets their flags.
 
 // Second floor, the west of the pair in the north of the web, metatile (49, 6).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN            FLAG_SCENE_TEMP_00
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN            FLAG_SCENE_TEMP(0x00)
 // Second floor, the east of the pair in the north, metatile (51, 6); starts torn.
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN            FLAG_SCENE_TEMP_01
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN            FLAG_SCENE_TEMP(0x01)
 // Second floor, the upper of the two down the west side, metatile (46, 8).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_C_TORN            FLAG_SCENE_TEMP_02
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_C_TORN            FLAG_SCENE_TEMP(0x02)
 // Second floor, the lower of the two down the west side, metatile (46, 10).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_D_TORN            FLAG_SCENE_TEMP_03
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_D_TORN            FLAG_SCENE_TEMP(0x03)
 // Second floor, the west of the pair in the middle, metatile (47, 12).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_E_TORN            FLAG_SCENE_TEMP_04
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_E_TORN            FLAG_SCENE_TEMP(0x04)
 // Second floor, the east of the pair in the middle, metatile (49, 12).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_F_TORN            FLAG_SCENE_TEMP_05
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_F_TORN            FLAG_SCENE_TEMP(0x05)
 // Second floor, the west of the row along the south, metatile (48, 14).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_G_TORN            FLAG_SCENE_TEMP_06
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_G_TORN            FLAG_SCENE_TEMP(0x06)
 // Second floor, the middle of the row along the south, metatile (50, 14).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_H_TORN            FLAG_SCENE_TEMP_07
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_H_TORN            FLAG_SCENE_TEMP(0x07)
 // Second floor, the east of the row along the south, metatile (52, 14).
-#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_I_TORN            FLAG_SCENE_TEMP_08
+#define FLAG_TRET_TREE_SECOND_FLOOR_LEAF_I_TORN            FLAG_SCENE_TEMP(0x08)
 // Third floor, the leaf on the west web, metatile (7, 23).
-#define FLAG_TRET_TREE_THIRD_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP_09
+#define FLAG_TRET_TREE_THIRD_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP(0x09)
 // Third floor, the leaf on the east web, metatile (13, 24).
-#define FLAG_TRET_TREE_THIRD_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP_0A
+#define FLAG_TRET_TREE_THIRD_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP(0x0a)
 // Fifth floor, the centre leaf, the way down to Tret, metatile (50, 26).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_CENTER_LEAF_TORN        FLAG_SCENE_TEMP_0B
+#define FLAG_TRET_TREE_FIFTH_FLOOR_CENTER_LEAF_TORN        FLAG_SCENE_TEMP(0x0b)
 // Fifth floor, metatile (48, 24).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHWEST_LEAF_TORN     FLAG_SCENE_TEMP_0C
+#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHWEST_LEAF_TORN     FLAG_SCENE_TEMP(0x0c)
 // Fifth floor, metatile (50, 24); starts torn.
-#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTH_LEAF_TORN         FLAG_SCENE_TEMP_0D
+#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTH_LEAF_TORN         FLAG_SCENE_TEMP(0x0d)
 // Fifth floor, metatile (52, 24).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHEAST_LEAF_TORN     FLAG_SCENE_TEMP_0E
+#define FLAG_TRET_TREE_FIFTH_FLOOR_NORTHEAST_LEAF_TORN     FLAG_SCENE_TEMP(0x0e)
 // Fifth floor, metatile (48, 26); starts torn.
-#define FLAG_TRET_TREE_FIFTH_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP_0F
+#define FLAG_TRET_TREE_FIFTH_FLOOR_WEST_LEAF_TORN          FLAG_SCENE_TEMP(0x0f)
 // Fifth floor, metatile (52, 26).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP_10
+#define FLAG_TRET_TREE_FIFTH_FLOOR_EAST_LEAF_TORN          FLAG_SCENE_TEMP(0x10)
 // Fifth floor, metatile (48, 28).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHWEST_LEAF_TORN     FLAG_SCENE_TEMP_11
+#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHWEST_LEAF_TORN     FLAG_SCENE_TEMP(0x11)
 // Fifth floor, metatile (50, 28).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTH_LEAF_TORN         FLAG_SCENE_TEMP_12
+#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTH_LEAF_TORN         FLAG_SCENE_TEMP(0x12)
 // Fifth floor, metatile (52, 28); starts torn.
-#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHEAST_LEAF_TORN     FLAG_SCENE_TEMP_13
+#define FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHEAST_LEAF_TORN     FLAG_SCENE_TEMP(0x13)
 // Fifth floor, the east end of the south row, metatile (54, 28).
-#define FLAG_TRET_TREE_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF_TORN FLAG_SCENE_TEMP_14
+#define FLAG_TRET_TREE_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF_TORN FLAG_SCENE_TEMP(0x14)
 
 // Returns the scene's entrances, where the leaves' falls land among them.
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -1057,26 +1057,26 @@ static void scTreeRoomsUpdateSwirlSpark(ACTOR *spark)
     FIELD_POS pos;
     Sint32    frame;
 
-    frame = spark->timer;
+    frame = spark->scriptParameter;
     if (frame <= SWIRL_SPARK_LAST_TICK)
     {
         pos.x = spark->targetX;
         pos.y = spark->targetY;
         pos.z = spark->targetZ;
         {
-            Sint32 initAngle = spark->userValue;
+            Sint32 initAngle = spark->footprintSide;
 
             syVectorAddPolarOffset(toFIXED(frame), ((frame * 3) << 8) + initAngle, (FIXED *)&pos);
         }
         spark->x.fixed = pos.x;
         spark->y.fixed = pos.y;
         spark->z.fixed = pos.z;
-        if (spark->timer <= SWIRL_SPARK_SHRINK_LAST_TICK)
+        if (spark->scriptParameter <= SWIRL_SPARK_SHRINK_LAST_TICK)
         {
             spark->scaleX -= toFIXED(1) / 50;
             spark->scaleY -= toFIXED(1) / 50;
         }
-        spark->timer++;
+        spark->scriptParameter++;
     }
     else
     {
@@ -1119,13 +1119,13 @@ static void scTreeRoomsSpawnSwirlSparks(void)
                     spark->sprite->image.priority = 0;
                     fdActorSetSpriteFlags(spark, 0);
                     fdActorSelectAnimation(spark, 1);
-                    spark->timer      = 0;
-                    spark->userValue  = DEGtoANG(360 / (Uint32)(6 - wave) * sparkIndex);
-                    spark->targetX    = SparkOrigin.x;
-                    spark->targetY    = SparkOrigin.y;
-                    spark->targetZ    = SparkOrigin.z;
-                    spark->speedLimit = toFIXED(8) / 5;
-                    spark->update     = scTreeRoomsUpdateSwirlSpark;
+                    spark->scriptParameter = 0;
+                    spark->footprintSide   = DEGtoANG(360 / (Uint32)(6 - wave) * sparkIndex);
+                    spark->targetX         = SparkOrigin.x;
+                    spark->targetY         = SparkOrigin.y;
+                    spark->targetZ         = SparkOrigin.z;
+                    spark->speedLimit      = toFIXED(8) / 5;
+                    spark->update          = scTreeRoomsUpdateSwirlSpark;
                 }
             }
             // fall through
@@ -1538,7 +1538,7 @@ ACTOR_PLACE TreeRoomsActorPlacements[] = {
         0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TRET, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         168, 0, 48, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TRET_RAISED, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
+    ACTOR_PLACEMENT(SPRITE_TRET_GENTLE, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         168, 0, 48, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
@@ -1718,7 +1718,7 @@ CUE TreeRoomsCues[] = {
      METATILE_BEHAVIOR_TREE_ROOMS_NUT_CHEST, FLAG_TRET_TREE_NUT,
      FIND_ITEM(ITEM_NUT)},
     {EXAMINE_CUE(EXAMINE_SILENT),
-     METATILE_BEHAVIOR_TREE_ROOMS_PSYNERGY_STONE, FLAG_AREA_TEMP_50,
+     METATILE_BEHAVIOR_TREE_ROOMS_PSYNERGY_STONE, FLAG_AREA_TEMP(0x50),
      FIND_PSYNERGY_STONE},
     {CUE_TABLE_END},
 };

@@ -478,8 +478,7 @@ void scChampaCliffCavesSailorTurnsAway(Sint32 actor)
 // their behaviours.
 void scChampaCliffCavesRevealPath(void)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(
-        41, 97, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, 77);
+    fdMapGridCopyDrawnPicturesRect(41, 97, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, 77);
     fdMapCopyMetatileAttributeRect(
         41, 33, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, FORGE_PATH_METATILE_Z);
 }
@@ -492,8 +491,7 @@ void scChampaCliffCavesHidePath(void)
     Sint32 x;
     Sint32 z;
 
-    fdMapGridCopyMetatileTilesMetatilesRect(
-        50, 97, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, 77);
+    fdMapGridCopyDrawnPicturesRect(50, 97, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, 77);
     fdMapCopyMetatileAttributeRect(
         46, 33, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, FORGE_PATH_METATILE_Z);
     actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -2498,7 +2496,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacementsAfterAvimander[] = {
     {SCENE_TABLE_END},
 };
 
-// Obaba's door opening and closing, as MAPGRID_ANIMATION_STEP rows: two steps of six ticks each.
+// Obaba's door opening and closing, as MAP_EDIT_STEP_ROW rows: two steps of six ticks each.
 LATE_DATA Sint16 ChampaCliffCavesOpenDoorFrames[] = {
     1, 64, 1, 2, 6, 2, 64, 1, 2, 6, -1,
 };

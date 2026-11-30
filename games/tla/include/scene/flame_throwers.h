@@ -33,7 +33,7 @@ typedef struct FLAME_THROWER
 {
     Sint16        active;
     Sint16        timer;     // ticks to the next puff, 8 after each
-    Sint16        flags;     // high nibble: FLAME_THROWER_FLAGS (FlameThrowerSend fn); low: reach
+    Sint16        flags;     // high nibble: FLAME_THROWER_FLAGS (the flame it sends); low: reach
     Sint16        offScreen; // puffs off screen and keeps the flames' sprites
     struct ACTOR *actor;
     FIXED         reach;     // 16.16, the low nibble of flags << 16

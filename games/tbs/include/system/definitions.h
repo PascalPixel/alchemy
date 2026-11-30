@@ -1029,6 +1029,10 @@ extern Uint8 TickWaitStackTop[];
 #define syWordsCopyOffset FIXED_OFFSET(5000, syIWRAMWordsCopy, syIWRAMIRQMain)
 #define syDivFXOffset     FIXED_OFFSET(316, syIWRAMDivFX, syIWRAMIRQMain)
 #define sySquartOffset    FIXED_OFFSET(472, syIWRAMSquart, syIWRAMIRQMain)
+// syWordsCopy reached through the linked IWRAM code's symbol, syIWRAMIRQMain, at its offset rather
+// than at its fixed address (syWordsCopyEntry): the same function at the same address.
+#define syWordsCopyLinked                                                                          \
+    ((Sint32 (*)(void *dest, const void *src, Sint32 size))(syIWRAMIRQMain + syWordsCopyOffset))
 
 // The matrix group. The 3D transform and its stack. A transform's twelve 16.16 words: a 3x3
 // rotation, then the translation's x, y and z.

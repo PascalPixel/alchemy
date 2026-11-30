@@ -22,7 +22,7 @@
 #define FLAG_SAFE_DISTANCE_TOLD 0x90d
 
 // The crew has called Kraden to see the ice wall, for this visit.
-#define FLAG_ICE_WALL_SIGHTED   FLAG_SCENE_TEMP_00
+#define FLAG_ICE_WALL_SIGHTED   FLAG_SCENE_TEMP(0x00)
 
 // The crew has talked the ice wall over.
 #define FLAG_ICE_WALL_DISCUSSED 0x90c
@@ -211,14 +211,12 @@ void scNorthernReachesFireMagmaBall(void)
     ACTOR *ball;
     ACTOR *smoke;
     FIXED  to[3];
-    Sint32 count, msg;
-    Sint32 told;
+    Sint32 count;
 
     ball  = fdActorGet(ACTOR_MAGMA_BALL_SHOT);
     smoke = fdActorGet(ACTOR_CANNON_SMOKE);
     ship  = fdActorGet(ACTOR_SHIP);
-    count = fdScriptGetFlag(FLAG_ICE_WALL_SHATTERED);
-    if (count != 0)
+    if (fdScriptGetFlag(FLAG_ICE_WALL_SHATTERED) != 0)
         return;
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -238,15 +236,14 @@ void scNorthernReachesFireMagmaBall(void)
     fdActorSetPos(ACTOR_PIERS, 464, 216);
     fdActorSetPos(ACTOR_JENNA, 464, 216);
     fdActorSetPos(ACTOR_SHEBA, 464, 216);
-    told = fdScriptGetFlag(FLAG_SAFE_DISTANCE_TOLD);
-    msg  = (Sint32)MsgShipSafeFiringDistance;
-    if (told == 0)
+    // Piers speaks only the first time; Kraden's call, the next message, comes either way.
+    if (fdScriptGetFlag(FLAG_SAFE_DISTANCE_TOLD) == 0)
     {
         fdScriptSetFlag(FLAG_SAFE_DISTANCE_TOLD);
         // "We should be safe if we fire from this distance."
         scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_PIERS, 0, 5);
     }
-    scFieldScriptSetMessageId((msg + 1));
+    scFieldScriptSetMessageId((Sint32)MsgShipSafeFiringDistance + 1);
     // "OK, here we go! Felix, aim right at the ice wall and fire when ready!" Yes: fire; No: wait.
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0))

@@ -221,7 +221,7 @@ typedef enum SND_ID
     // Peak, and in the lobbed-shell battle effects.
     SE_CURSE,
     // Unused: nothing plays it here. The Lost Age plays the same sequence as something is launched,
-    // such as a rolling block (ActorLaunchAhead), and in several battle effects.
+    // such as a rolling block (fdActorLaunchAhead), and in several battle effects.
     SE_LAUNCH,
     // Unused: nothing plays it here. The Lost Age plays the same sequence as Super Lucky Dice's
     // winnings are counted into the party's coins.

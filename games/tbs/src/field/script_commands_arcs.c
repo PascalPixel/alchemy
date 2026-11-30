@@ -21,7 +21,7 @@ void fdEffectUpdateScaledArcActorA(ACTOR *arc)
     FIXED  scale;
 
     anchor = (ACTOR *)arc->watchedActor;
-    frame  = ++arc->timer;
+    frame  = ++arc->scriptParameter;
     if (frame >= CAST_RING_TICKS)
     {
         fdActorStartScriptStub(arc, FieldEffectSharedParticleScript);
@@ -44,7 +44,7 @@ void fdEffectUpdateScaledArcActorB(ACTOR *arc)
     FIXED  scale;
 
     anchor = (ACTOR *)arc->watchedActor;
-    frame  = ++arc->timer;
+    frame  = ++arc->scriptParameter;
     if (frame >= CAST_RING_TICKS)
     {
         fdActorStartScriptStub(arc, FieldEffectSharedParticleScript);
@@ -76,11 +76,11 @@ void fdEffectSpawnScaledArcActors(ACTOR *watched)
         arcs[arcIndex] = arc;
         if (arc == 0)
             continue;
-        arc->groundHeight = watched->groundHeight;
-        sprite            = arc->sprite;
-        arc->motionFlags  = 0;
-        arc->timer        = 0;
-        arc->watchedActor = (union ACTOR_OR_EFFECT *)watched;
+        arc->groundHeight    = watched->groundHeight;
+        sprite               = arc->sprite;
+        arc->motionFlags     = 0;
+        arc->scriptParameter = 0;
+        arc->watchedActor    = (union ACTOR_OR_EFFECT *)watched;
         arc->scaleX = arc->scaleY = toFIXED(1) / 10;
         if (sprite == 0)
             continue;

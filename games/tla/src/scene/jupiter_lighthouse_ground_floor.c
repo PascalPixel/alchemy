@@ -21,7 +21,7 @@
 #include "field/metatile_target.h"
 
 // Set while Felix stands on the button by the gates, which holds them open.
-#define FLAG_GATES_BUTTON_HELD FLAG_SCENE_TEMP_00
+#define FLAG_GATES_BUTTON_HELD FLAG_SCENE_TEMP(0x00)
 
 // The stone pillar Felix pushes onto the button by the gates, after the two winged statues in
 // ActorPlacements.
@@ -189,7 +189,7 @@ Sint32 scInit(void)
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.entrance
                == JUPITER_LIGHTHOUSE_GROUND_FLOOR_FROM_JUPITER_LIGHTHOUSE_BASEMENT)
-        fdActorArriveInRing(MainRoutineStateWork.leaderActorId);
+        fdActorAppearInWhirlwind(MainRoutineStateWork.leaderActorId);
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_GATES_PILLAR_PLACED))
     {
         fdActorSetPos(ACTOR_GATES_PILLAR, 280, 536);
@@ -245,12 +245,12 @@ void scFieldEffectSpawn(Sint32                x,
                         const EFFECT_OPTIONS *options);
 
 #include "shared/whirlwind_spawn.c"
-#include "shared/actor_emit_smoke_b.c"
+#include "shared/actor_emit_smoke_unused.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.

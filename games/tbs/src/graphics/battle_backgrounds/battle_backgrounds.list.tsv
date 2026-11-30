@@ -37,7 +37,7 @@ BattleTretTreeRoomsBackdrop	tret_tree_rooms.gbapal
 	tret_tree_rooms.bitmap.d7			58e7			
 BattleGomaCaveBackdrop	goma_cave.gbapal						
 	goma_cave.bitmap.d7						
-BattleRoomsBackdrop	rooms.gbapal						
+BattleStoreroomBackdrop	rooms.gbapal						
 	rooms.bitmap.d7						
 BattleAltinPeakBackdrop	altin_peak.gbapal						
 	altin_peak.bitmap.d7			5414			

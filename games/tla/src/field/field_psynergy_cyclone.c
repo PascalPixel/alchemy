@@ -1,7 +1,12 @@
 // Cyclone and the whirlwinds: the 96-particle burst, the leader carried or lifted to a Cyclone
-// metatile, Cyclone itself, an actor leaving or arriving in a whirlwind (fdActorDepartInRing,
-// fdActorArriveInRing), then Blaze's jet of flame and the smoke it leaves. Part of
-// field_psynergy.c.
+// metatile, Cyclone itself, an actor arriving in a whirlwind, spinning down from above
+// (fdActorDescendInWhirlwind) or appearing in it (fdActorAppearInWhirlwind), then Blaze's jet of
+// flame and the smoke it leaves. Part of field_psynergy.c.
+
+// SPRITE_WHIRLWIND's animations (whirlwind.tsv): its five pictures spinning, and its last four
+// pictures as it blows away, then nothing.
+#define WHIRLWIND_ANIMATION_SPIN   2
+#define WHIRLWIND_ANIMATION_VANISH 6
 
 // The 96-particle burst's event (PARTICLE_BURST_STATE in HEAP_SLOT_BATTLE_EFFECT, started by
 // fdParticleBurstStart). Each particle whose delay counter is between 0 and 63 shows the picture
@@ -243,7 +248,7 @@ void fdPsynergyCyclone(void)
     pixels                       = RamHeapSlots->battleCanvas;
     whirlwind                    = fdActorSpawn(
         SPRITE_WHIRLWIND, caster->x.fixed, caster->y.fixed - toFIXED(6), caster->z.fixed);
-    fdActorSelectAnimationStub(whirlwind, 2);
+    fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_SPIN);
     whirlwind->scaleX = toFIXED(3) / 2;
     whirlwind->scaleY = 0;
     sySynch(1);
@@ -374,7 +379,7 @@ void fdPsynergyCyclone(void)
     else if (mode == CYCLONE_METATILE_BURST)
     {
         sySoundPlayStub(SE_WHOOSH);
-        fdActorSelectAnimationStub(whirlwind, 6);
+        fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_VANISH);
         if (state->kind)
             fdParticleBurstStart();
         for (i = 0; i < CYCLONE_SPIN_TICKS; i++)
@@ -399,7 +404,7 @@ void fdPsynergyCyclone(void)
     else
     {
         sySoundPlayStub(SE_WHOOSH);
-        fdActorSelectAnimationStub(whirlwind, 6);
+        fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_VANISH);
         for (i = 0; i < CYCLONE_SPIN_TICKS; i++)
         {
             caster->facing  += FACING_STEP;
@@ -416,13 +421,17 @@ void fdPsynergyCyclone(void)
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
-// The ticks fdActorDepartInRing's actor circles in its whirlwind.
-#define DEPART_TICKS 128
+// The ticks fdActorDescendInWhirlwind's actor spins down in its whirlwind, and how high above
+// where it lands and how far out it starts, in pixels.
+#define DESCEND_TICKS  128
+#define DESCEND_HEIGHT 96
+#define DESCEND_RADIUS 32
 
-// The actor leaves in a whirlwind (SPRITE_WHIRLWIND): as the screen transition starts it circles
-// inside it for DEPART_TICKS, from 96 pixels up and 32 out down to where it stood, then the
-// whirlwind vanishes with a whoosh and the camera follows the actor again.
-void fdActorDepartInRing(Sint32 actorId)
+// The actor arrives in a whirlwind (SPRITE_WHIRLWIND) that spins down from above, as Felix does on
+// a Jupiter Lighthouse teleporter after Cyclone: as the screen transition starts it circles inside
+// it for DESCEND_TICKS, from DESCEND_HEIGHT up and DESCEND_RADIUS out down to where it stands, then
+// the whirlwind vanishes with a whoosh and the camera follows the actor again.
+void fdActorDescendInWhirlwind(Sint32 actorId)
 {
     ACTOR *actor       = fdActorGetById(actorId);
     Sint32 angle       = actor->facing;
@@ -437,7 +446,7 @@ void fdActorDepartInRing(Sint32 actorId)
     actor->motionFlags = 0;
     actor->update      = fdActorUpdateSpin;
     whirlwind = fdActorSpawn(SPRITE_WHIRLWIND, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    fdActorSelectAnimationStub(whirlwind, 2);
+    fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_SPIN);
     whirlwind->scaleX = toFIXED(3) / 2;
     whirlwind->scaleY = toFIXED(1);
     x                 = actor->x.fixed;
@@ -447,12 +456,13 @@ void fdActorDepartInRing(Sint32 actorId)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
-    for (i = 0; i < DEPART_TICKS; i++)
+    for (i = 0; i < DESCEND_TICKS; i++)
     {
         position[0] = x;
-        position[1] = y + syCos(i * (TRIG_TURN / 4 / DEPART_TICKS)) * 96;
+        position[1] = y + syCos(i * (TRIG_TURN / 4 / DESCEND_TICKS)) * DESCEND_HEIGHT;
         position[2] = z;
-        syVectorAddPolarOffset(syCos(i * (TRIG_TURN / 4 / DEPART_TICKS)) * 32, spin, position);
+        syVectorAddPolarOffset(
+            syCos(i * (TRIG_TURN / 4 / DESCEND_TICKS)) * DESCEND_RADIUS, spin, position);
         SET_ACTOR_POSITION(actor, position[0], position[1], position[2]);
         spin += TRIG_TURN / 64;
         SET_ACTOR_POSITION(whirlwind, actor->x.fixed, actor->y.fixed - toFIXED(6), actor->z.fixed);
@@ -460,7 +470,7 @@ void fdActorDepartInRing(Sint32 actorId)
     }
     fdActorSetPosAndResetMotionStub(actor, x, y, z);
     sySoundPlayStub(SE_WHOOSH);
-    fdActorSelectAnimationStub(whirlwind, 6);
+    fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_VANISH);
     fdScriptWait(15);
     fdActorReleaseStub(whirlwind);
     actor->update      = NULL;
@@ -470,11 +480,11 @@ void fdActorDepartInRing(Sint32 actorId)
     fdCameraFollowActor(actorId, 1);
 }
 
-// The actor arrives in a whirlwind, fdActorDepartInRing's counterpart: once the screen transition
-// is done, a whirlwind (SPRITE_WHIRLWIND) widens on the unseen, spinning actor for
-// WHIRLWIND_RESIZE_TICKS, then vanishes with a whoosh as the actor grows back from half its size
-// and shows again.
-void fdActorArriveInRing(Sint32 actorId)
+// The actor appears in a whirlwind, as Felix does on the Jupiter Lighthouse teleporter he arrives
+// at: once the screen transition is done, a whirlwind (SPRITE_WHIRLWIND) widens on the unseen,
+// spinning actor for WHIRLWIND_RESIZE_TICKS, then vanishes with a whoosh as the actor grows back
+// from half its size and shows again.
+void fdActorAppearInWhirlwind(Sint32 actorId)
 {
     ACTOR *actor = fdActorGetById(actorId);
     Sint32 angle = actor->facing;
@@ -489,7 +499,7 @@ void fdActorArriveInRing(Sint32 actorId)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     whirlwind = fdActorSpawn(SPRITE_WHIRLWIND, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    fdActorSelectAnimationStub(whirlwind, 2);
+    fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_SPIN);
     whirlwind->scaleX = toFIXED(1) / 2;
     whirlwind->scaleY = toFIXED(3) / 4;
     for (i = 0; i < WHIRLWIND_RESIZE_TICKS; i++)
@@ -501,7 +511,7 @@ void fdActorArriveInRing(Sint32 actorId)
     whirlwind->scaleX = toFIXED(3) / 2;
     whirlwind->scaleY = toFIXED(1);
     sySoundPlayStub(SE_WHOOSH);
-    fdActorSelectAnimationStub(whirlwind, 6);
+    fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_VANISH);
     actor->scaleY = actor->scaleX = toFIXED(1) / 2;
     for (i = 0; i < ACTOR_RESIZE_TICKS; i++)
     {
@@ -707,7 +717,11 @@ void fdBlazeUpdateSpray(void)
 #undef WHIRLWIND_RESIZE_STEP
 #undef WHIRLWIND_RESIZE_TICKS
 #undef ACTOR_RESIZE_TICKS
-#undef DEPART_TICKS
+#undef DESCEND_TICKS
+#undef DESCEND_HEIGHT
+#undef DESCEND_RADIUS
+#undef WHIRLWIND_ANIMATION_SPIN
+#undef WHIRLWIND_ANIMATION_VANISH
 #undef CYCLONE_SPREAD_KEPT
 #undef CYCLONE_SPREAD_SCALE
 #undef BLAZE_LONG_FLAME_TICKS

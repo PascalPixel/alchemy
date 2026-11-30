@@ -6,8 +6,9 @@
 
 #define syDecompressByteLZ ((void (*)(const void *, void *))syDecompressByteLZ)
 
-// Unused: nothing calls fdMotesStartStub. Starts the 64 floating motes (fdMotesUpdate): loads their
-// tiles and puts each under the leader with staggered timers, drawn semi-transparent.
+// Unused: nothing calls it, nor its stub call in engine_stubs.s. Starts the 64 floating motes
+// (fdMotesUpdate): loads their tiles and puts each under the leader with staggered timers, drawn
+// semi-transparent.
 void fdMotesStart(void)
 {
     WEATHER_STATE    *state;
@@ -119,7 +120,8 @@ void fdWeatherStartRain(Sint32 withSound)
         fdQueueMusic(SE_KIRIN);
 }
 
-// Stops fdWeatherStartRain's particles. Unused: nothing calls fdWeatherStopRainStub.
+// Stops fdWeatherStartRain's particles. Unused: nothing calls it, nor its stub call in
+// engine_stubs.s.
 void fdWeatherStopRain(void)
 {
     syCloseEvent(fdWeatherUpdateRain);
@@ -241,8 +243,8 @@ void fdEffectUpdateSparkles(void)
 
 #define syDecompressByteLZ ((void (*)(const void *, void *))syDecompressByteLZ)
 
-// Unused: nothing calls fdEffectInitSparklesStub; Aqua Rock and the Apojii Islands keep their own
-// copy (shared/ground_particles_start.c). Starts the sparkles (fdEffectUpdateSparkles): loads their
+// Unused: nothing calls it or its stub; Aqua Rock and the Apojii Islands keep their own copy
+// (shared/ground_particles_start.c). Starts the sparkles (fdEffectUpdateSparkles): loads their
 // tiles and lays every sparkle at the map's top left corner with a staggered timer.
 void fdEffectInitSparkles(void)
 {

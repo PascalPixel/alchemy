@@ -42,8 +42,8 @@ extern const Uint8  CreditsGlyphWidths[];
 extern const Uint8  DisplayScrollFont[];
 
 void                mnEndingImageInitStrips(void);
-// EndingImageDecode, the ARM decoder RAM_CODE_LOAD copies into a heap block to run
-// (credits_background_decode.s).
+// The ARM decoder of the ending's scrolling images, which mnEndingImageShow copies into a heap
+// block with RAM_CODE_LOAD to run there (credits_background_decode.s).
 extern const Uint8  EndingImageDecodeCode[];
 // EndingImageDecodeCode's bytes, as its address.
 extern Uint8        EndingImageDecodeCodeSize[];
@@ -79,7 +79,7 @@ extern Uint8        EndingImageDecodeCodeSize[];
     ((((line) + CREDITS_VISIBLE_ROWS) & (CREDITS_RING_ROWS - 1)) * CREDITS_LINE_TILES)
 // The scene flag that says a credits line was drawn before, so the next one starts from its shadow
 // row.
-#define FLAG_CREDITS_LINE_DRAWN      FLAG_SCENE_TEMP_00
+#define FLAG_CREDITS_LINE_DRAWN      FLAG_SCENE_TEMP(0x00)
 // The text sprites' rows start below the top strip, and their 192 pixels stand in the middle of the
 // screen.
 #define CREDITS_TEXT_TOP             16
@@ -436,7 +436,7 @@ void mnCreditsDrawEnteringCrawlLine(void)
 
 // Allocates the story crawl's sprites, builds its border and text rows, and adds
 // mnCreditsUpdateCrawlSprites and mnCreditsDrawEnteringCrawlLine, as The Broken Seal's
-// CreditsInitTextSprites starts its credits.
+// mnCreditsInitTextSprites starts its credits.
 void mnCreditsInitCrawlSprites(void)
 {
     volatile Uint32 fill;
@@ -573,8 +573,8 @@ Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
     return busy;
 }
 
-// A VBlank event added by CreditsInitTextSprites: maps the visible sixteen rows onto the tile ring
-// and uploads their sprites.
+// A VBlank event added by mnCreditsInitTextSpritesAtPage: maps the visible sixteen rows onto the
+// tile ring and uploads their sprites.
 void mnCreditsUpdateTextSprites(void)
 {
     Uint32  frame = DisplayScrollPosition;
@@ -1263,7 +1263,7 @@ const Uint32 DisplayScrollUnusedSlideResources[] = {
     RESOURCE_VALE_STORM_BACKDROP,
     RESOURCE_SOL_SANCTUM_BACKDROP,
     RESOURCE_GRASSLAND_BACKDROP,
-    RESOURCE_ROOMS_BACKDROP,
+    RESOURCE_STOREROOM_BACKDROP,
     RESOURCE_FOREST_BACKDROP,
     RESOURCE_KOLIMA_FOREST_BACKDROP,
     RESOURCE_TRET_TREE_ROOMS_BACKDROP,
@@ -1299,7 +1299,7 @@ const Uint32 DisplayScrollUnusedSlideResources[] = {
 const Uint32 DisplayScrollSlideResources[25] = {
     RESOURCE_VALE_STORM_BACKDROP,
     RESOURCE_SOL_SANCTUM_BACKDROP,
-    RESOURCE_ROOMS_BACKDROP,
+    RESOURCE_STOREROOM_BACKDROP,
     RESOURCE_KOLIMA_FOREST_BACKDROP,
     RESOURCE_TRET_TREE_BRANCH_BACKDROP,
     RESOURCE_SNOWFIELD_BACKDROP,

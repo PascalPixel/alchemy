@@ -70,7 +70,7 @@ extern Sint32            KolimaForestTreeRepelRingScript[];
 // The actors, numbering KolimaForestTreeActorPlacements' rows from ACTOR_FIRST_PLACED.
 enum
 {
-    // Tret's face, drawn in SPRITE_TRET_RAISED. Its animations are the changes of his face
+    // Tret's face, drawn in SPRITE_TRET_GENTLE. Its animations are the changes of his face
     // (scKolimaForestTreeChangeFace).
     ACTOR_TRET = ACTOR_FIRST_PLACED,
     ACTOR_LAUREL,
@@ -1037,20 +1037,20 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
 static void scKolimaForestTreeUpdateOrbitSpark(ACTOR *spark)
 {
     Sint32 pos[3];
-    Sint32 age = spark->timer;
+    Sint32 age = spark->scriptParameter;
     Sint32 heading;
 
     if (age < ORBIT_SPARK_TICKS)
     {
         SET_VECTOR(pos, spark->targetX, spark->targetY, spark->targetZ);
-        heading = spark->userValue;
+        heading = spark->footprintSide;
         syVectorAddPolarOffset(toFIXED(age), age * ORBIT_SPARK_TURN + heading, pos);
         spark->x.fixed  = pos[0];
         spark->y.fixed  = pos[1];
         spark->z.fixed  = pos[2];
         spark->scaleX  += toFIXED(1) / 200;
         spark->scaleY  += toFIXED(1) / 200;
-        spark->timer++;
+        spark->scriptParameter++;
     }
     else
     {
@@ -1089,13 +1089,13 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
                     spark->sprite->image.priority = 1;
                     fdActorSetSpriteFlags(spark, 0);
                     fdActorSelectAnimation(spark, SPARKLE_ANIMATION_TWINKLE);
-                    spark->timer      = 0;
-                    spark->userValue  = DEGtoANG(sparkIndex * 60);
-                    spark->targetX    = KolimaForestTreeSparkOrigin[0];
-                    spark->targetY    = KolimaForestTreeSparkOrigin[1];
-                    spark->targetZ    = KolimaForestTreeSparkOrigin[2];
-                    spark->speedLimit = toFIXED(8) / 5;
-                    spark->update     = scKolimaForestTreeUpdateOrbitSpark;
+                    spark->scriptParameter = 0;
+                    spark->footprintSide   = DEGtoANG(sparkIndex * 60);
+                    spark->targetX         = KolimaForestTreeSparkOrigin[0];
+                    spark->targetY         = KolimaForestTreeSparkOrigin[1];
+                    spark->targetZ         = KolimaForestTreeSparkOrigin[2];
+                    spark->speedLimit      = toFIXED(8) / 5;
+                    spark->update          = scKolimaForestTreeUpdateOrbitSpark;
                 }
             }
             break;
@@ -1175,7 +1175,7 @@ Uint32 KolimaForestTreeExits[] = {
 };
 
 ACTOR_PLACE KolimaForestTreeActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TRET_RAISED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_TRET_GENTLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         327, 0, 192, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LAUREL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         136, 0, 270, FACING_SOUTH, TALK_FACING_KEEP, 0),

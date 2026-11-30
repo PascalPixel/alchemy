@@ -25,7 +25,7 @@ typedef enum SUMMON_EFFECT_ID
     SUMMON_EFFECT_MEGAERA,         // btEffectRunMegaera (battle_effect_thunder_mine.c)
     SUMMON_EFFECT_FLORA,           // btEffectRunFlora (battle_effect_flora.c)
     SUMMON_EFFECT_MOLOCH,          // btEffectRunMoloch (battle_effect_moloch.c)
-    SUMMON_EFFECT_ULYSSES,         // btEffectRunUlysses (battle_effect_spider_web.c)
+    SUMMON_EFFECT_ULYSSES,         // btEffectRunUlysses (battle_effect_ulysses.c)
     SUMMON_EFFECT_HAURES,          // btEffectRunHaures (battle_effect_haures.c)
     SUMMON_EFFECT_ECLIPSE,         // btEffectRunEclipse (battle_effect_canvas.c)
     SUMMON_EFFECT_COATLICUE,       // btEffectRunCoatlicue (battle_effect_vengeance.c)
@@ -361,7 +361,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_MUCOUS_GEL              = 429,
     BATTLE_EFFECT_RISING_VENOM            = 430,
     BATTLE_EFFECT_SACK                    = 431,
-    BATTLE_EFFECT_FIRE_DANCE_UNLEASH      = 432,
+    BATTLE_EFFECT_FIRE_DANCE_PHOENIX      = 432,
     BATTLE_EFFECT_STUN_MUSCLE             = 433,
     BATTLE_EFFECT_ROLLING_FLAME           = 434,
     BATTLE_EFFECT_CAGE                    = 435,

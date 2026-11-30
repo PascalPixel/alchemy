@@ -138,7 +138,7 @@ void fdEffectUpdateSparkles(void)
                 sparkle->posY =
                     toFIXED(fdMapGridGetTerrainHeightStub(0, FIXEDtoINT(sx), FIXEDtoINT(sy)));
                 sparkle->timer = 62 - delay;
-                sparkle->delay = 0;
+                sparkle->rise  = 0;
                 spawned++;
                 delay += 4;
             }
@@ -153,7 +153,7 @@ void fdEffectUpdateSparkles(void)
                 sparkle->posY =
                     toFIXED(fdMapGridGetTerrainHeightStub(0, FIXEDtoINT(sx), FIXEDtoINT(sy)));
                 sparkle->timer = 30;
-                sparkle->delay = delay;
+                sparkle->rise  = delay;
                 spawned++;
                 delay = 4;
             }

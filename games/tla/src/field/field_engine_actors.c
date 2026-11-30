@@ -40,7 +40,7 @@ Sint32 fdPartyGetCharacterSprite(Sint32 character)
     return sprite;
 }
 
-// Does nothing; nothing calls fdActorReservedNoOperationStub.
+// Does nothing; nothing calls it, nor its stub call in engine_stubs.s.
 UNUSED void fdActorReservedNoOperation(void)
 {
 }

@@ -84,10 +84,10 @@ typedef enum SANCTUM_METATILE_BEHAVIOR
 
 // After the quest is refused, the Great Healer has warned Isaac at the door that stepping outside
 // the village is final.
-#define FLAG_SANCTUM_WARNED_BEFORE_LEAVING FLAG_SCENE_TEMP_00
+#define FLAG_SANCTUM_WARNED_BEFORE_LEAVING FLAG_SCENE_TEMP(0x00)
 // The party is starting again from the Great Healer after refusing the quest, so the account of Sol
 // Sanctum is skipped.
-#define FLAG_SANCTUM_QUEST_RESTARTED       FLAG_SCENE_TEMP_01
+#define FLAG_SANCTUM_QUEST_RESTARTED       FLAG_SCENE_TEMP(0x01)
 
 // The placed actors, numbering the rows of the table scGetActorPlacements returns for the entrance.
 //
@@ -152,12 +152,12 @@ static void          scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fix
 static void          scSanctumSpawnActorSpark(Sint32 id);
 static void          scSanctumRemoveCounter(void);
 
-// An update function: the actor keeps turned towards the actor whose id its timer holds.
+// An update function: the actor keeps turned towards the actor whose id its scriptParameter holds.
 static UNREAD_RESULT scSanctumFaceActorNamedByTimer(ACTOR *actor)
 {
     ACTOR *target;
 
-    target        = fdActorGet(actor->timer);
+    target        = fdActorGet(actor->scriptParameter);
     actor->facing = syAtan(target->z.fixed - actor->z.fixed, target->x.fixed - actor->x.fixed);
     RETURN_UNREAD(0);
 }
@@ -1630,21 +1630,21 @@ static void scSanctumUpdateHealerAfterimage(ACTOR *actor)
 static void scSanctumUpdateOrbitingEffect(ACTOR *effect)
 {
     ACTOR *anchor     = (ACTOR *)effect->watchedActor;
-    Uint16 orbitAngle = effect->timer;
+    Uint16 orbitAngle = effect->scriptParameter;
     FIXED  x;
     FIXED  z;
     FIXED  currentX;
 
-    x                = anchor->x.fixed + syCos(orbitAngle) * 14;
-    effect->x.fixed  = x;
+    x                        = anchor->x.fixed + syCos(orbitAngle) * 14;
+    effect->x.fixed          = x;
 
-    z                = anchor->z.fixed + sySin(orbitAngle) * 10;
-    currentX         = effect->x.fixed;
-    effect->z.fixed  = z;
-    effect->targetZ  = z;
-    effect->targetX  = currentX;
+    z                        = anchor->z.fixed + sySin(orbitAngle) * 10;
+    currentX                 = effect->x.fixed;
+    effect->z.fixed          = z;
+    effect->targetZ          = z;
+    effect->targetX          = currentX;
 
-    effect->timer   += effect->userValue;
+    effect->scriptParameter += effect->footprintSide;
 }
 
 // Starts a sparkle circling the actor, high above his feet, going around by the given angle each
@@ -1665,14 +1665,14 @@ static void scSanctumSpawnOrbitingEffect(Sint32 actorId, Sint32 angleStep)
         {
             sprite = effect->sprite;
             fdActorStartScript(effect, SanctumOrbitingSparkleScript);
-            effect->motionFlags    = 0;
-            effect->timer          = 0;
-            effect->userValue      = angleStep;
-            effect->update         = scSanctumUpdateOrbitingEffect;
-            sprite->flags          = 0;
-            sourceSprite           = center->sprite;
-            effect->watchedActor   = (ACTOR_OR_EFFECT *)center;
-            sprite->image.priority = sourceSprite->image.priority;
+            effect->motionFlags     = 0;
+            effect->scriptParameter = 0;
+            effect->footprintSide   = angleStep;
+            effect->update          = scSanctumUpdateOrbitingEffect;
+            sprite->flags           = 0;
+            sourceSprite            = center->sprite;
+            effect->watchedActor    = (ACTOR_OR_EFFECT *)center;
+            sprite->image.priority  = sourceSprite->image.priority;
         }
     }
 }
@@ -1837,9 +1837,9 @@ static void scSanctumActOutSolSanctum(void)
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     fdScriptWait(10);
-    fdActorGet(ACTOR_HEALER)->timer             = ACTOR_GARET;
-    fdActorGet(ACTOR_HEALER)->update            = (void (*)(ACTOR *))scSanctumFaceActorNamedByTimer;
-    fdActorGet(ACTOR_GARETS_GRANDFATHER)->timer = ACTOR_GARET;
+    fdActorGet(ACTOR_HEALER)->scriptParameter = ACTOR_GARET;
+    fdActorGet(ACTOR_HEALER)->update          = (void (*)(ACTOR *))scSanctumFaceActorNamedByTimer;
+    fdActorGet(ACTOR_GARETS_GRANDFATHER)->scriptParameter = ACTOR_GARET;
     fdActorGet(ACTOR_GARETS_GRANDFATHER)->update =
         (void (*)(ACTOR *))scSanctumFaceActorNamedByTimer;
     fdActorWalkToAndWait(ACTOR_GARET, 196, 180);
@@ -2006,11 +2006,11 @@ static void scSanctumUpdateRisingSpark(ACTOR *spark)
 {
     FIXED scale;
 
-    // The timer holds the upward step in sixteenths of a pixel.
-    spark->y.fixed += spark->timer * (toFIXED(1) / 16);
+    // The scriptParameter holds the upward step in sixteenths of a pixel.
+    spark->y.fixed += spark->scriptParameter * (toFIXED(1) / 16);
     spark->targetY  = spark->y.fixed;
     scale           = 0;
-    switch ((spark->userValue >> 2) & 3)
+    switch ((spark->footprintSide >> 2) & 3)
     {
         case 0: scale = toFIXED(1); break;
         case 1:
@@ -2019,7 +2019,7 @@ static void scSanctumUpdateRisingSpark(ACTOR *spark)
     }
     spark->scaleX = scale;
     spark->scaleY = scale;
-    if (--spark->userValue <= 0)
+    if (--spark->footprintSide <= 0)
         fdActorStartScript(spark, SanctumSparkEndScript);
 }
 
@@ -2046,8 +2046,8 @@ static void scSanctumSpawnActorSpark(Sint32 id)
         return;
     sprite                 = spark->sprite;
     spark->motionFlags     = 0;
-    spark->timer           = syMathRemainderUnsigned(syRandomNext(), 10) + 5;
-    spark->userValue       = syMathRemainderUnsigned(syRandomNext(), 60) + 30;
+    spark->scriptParameter = syMathRemainderUnsigned(syRandomNext(), 10) + 5;
+    spark->footprintSide   = syMathRemainderUnsigned(syRandomNext(), 60) + 30;
     spark->update          = scSanctumUpdateRisingSpark;
     sprite->flags          = 0;
     sprite->image.priority = actor->sprite->image.priority;

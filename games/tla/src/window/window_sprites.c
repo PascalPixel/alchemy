@@ -225,12 +225,12 @@ Sint32 mnGlyphDrawAsSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y)
 }
 
 // Draws a character into the four tiles of a 16 by 16 glyph sprite at dest: the Lemurian password
-// screen's glyphs (scene/clear.c). The character code comes in src, as a pointer.
-void mnGlyphDrawToTiles(const void *src, void *dest)
+// screen's glyphs (scene/clear.c).
+void mnGlyphDrawToTiles(Sint32 character, void *dest)
 {
     Uint8 buf[128];
 
-    mnTextDrawGlyphPair((Sint32)src, (Uint32 *)buf);
+    mnTextDrawGlyphPair(character, (Uint32 *)buf);
     syDMAXCopy(buf, dest, DMA_COPY_WORDS(32), REG_DMA3);
 }
 
@@ -382,7 +382,7 @@ void mnWindowSetTilemapEntry(WINDOW *window, Sint32 value, Sint32 x, Sint32 y, U
     {
         case TILEMAP_ENTRY_WINDOW   : palette = BG_TILE_PALETTE(WINDOW_PALETTE); break;
         case TILEMAP_ENTRY_HIGHLIGHT: palette = BG_TILE_PALETTE(HIGHLIGHT_PALETTE); break;
-        case TILEMAP_ENTRY_ICON     : palette = BG_TILE_PALETTE(1); break;
+        case TILEMAP_ENTRY_ICON     : palette = BG_TILE_PALETTE(STATUS_COLORS_PALETTE); break;
         default                     : palette = 0; break;
     }
 
@@ -588,6 +588,10 @@ void mnWindowSpriteUpdateAll(void)
                     }
                     break;
                 case WINDOW_SPRITE_MOTION_POP:
+                    // For its first 8 ticks the glyph is drawn twice its size in the double-size
+                    // area, whose middle is the glyph's middle (GBATEK, "LCD OBJ - OAM
+                    // Rotation/Scaling Parameters"). Drawn 5 pixels up and left, the glyph's pixel
+                    // 5 across and 5 down stays where it is and the rest swells out from it.
                     if (windowSprite->animationStep != 0)
                     {
                         effect.packed.scaleX = Q_8_8(2);
@@ -609,7 +613,10 @@ void mnWindowSpriteUpdateAll(void)
                     break;
                 case WINDOW_SPRITE_MOTION_SPIN:
                     // animationStep is the angle, three 256ths of a turn a tick, a turn in about 85
-                    // ticks, while the sprite circles its place four pixels out.
+                    // ticks, while the sprite circles a point 2 pixels up and left of its place,
+                    // four pixels out. The circle runs 3/32 of a turn behind the angle: 29/32 of a
+                    // turn on is 3/32 back, and 13/32 is that and half a turn, which negates the
+                    // cosine. So the glyph turns and circles clockwise together.
                     effect.plain.scaleX          = Q_8_8(1);
                     effect.plain.scaleY          = Q_8_8(1);
                     windowSprite->animationStep += TRIG_TURN * 3 / 256;

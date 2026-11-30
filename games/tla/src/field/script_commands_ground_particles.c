@@ -7,9 +7,10 @@
 #define MOTE_MEDIUM        2
 #define MOTE_SMALL         4
 
-// Unused: nothing calls fdGroundParticlesStartStub. The Broken Seal's rain, kept whole where this
-// game has its own fdWeatherStartRain: 64 sprites placed at the leader's position on the terrain,
-// their tiles decoded into VRAM, the blend set, and fdGroundParticlesUpdate scheduled to move them.
+// Unused: nothing calls it, nor its stub call in engine_stubs.s. The Broken Seal's rain, kept whole
+// where this game has its own fdWeatherStartRain: 64 sprites placed at the leader's position on the
+// terrain, their tiles decoded into VRAM, the blend set, and fdGroundParticlesUpdate scheduled to
+// move them.
 void fdGroundParticlesStart(void)
 {
     WEATHER_STATE    *state;

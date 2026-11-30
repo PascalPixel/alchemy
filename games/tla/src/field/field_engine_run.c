@@ -22,7 +22,7 @@ Bool fdLeaderStepOffTightrope(void);
 // The hazard count's limit each scene starts with, in steps on hazard metatiles: the hazard deals
 // its damage each time the count reaches it.
 #define HAZARD_LIMIT_DEFAULT   16
-// A Teleport destination's map screen marker (WORLD_MAP_PLACE.value's high nibble): 1 for a place
+// A Teleport destination's map screen marker (WORLD_MAP_PLACE.markers' high nibble): 1 for a place
 // the party walks to; 2 for Lemuria's, which it reaches aboard the ship.
 #define PLACE_MARKER_ON_FOOT   (1 << 4)
 #define PLACE_MARKER_ABOARD    (2 << 4)

@@ -7,7 +7,7 @@
 
 // The metatiles under Vault's rope bridge have the deck's ground, so the leader is on the bridge;
 // kept through a battle.
-#define FLAG_VAULT_ON_BRIDGE FLAG_SCENE_TEMP_00
+#define FLAG_VAULT_ON_BRIDGE FLAG_SCENE_TEMP(0x00)
 
 // Isaac steps onto either end of the rope bridge (metatiles (22, 26) and (27, 26)): the metatiles
 // under it take the deck's ground, copied from a spare at metatiles (55, 26) to (58, 27), so that

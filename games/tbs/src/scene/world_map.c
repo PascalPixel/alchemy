@@ -127,20 +127,20 @@ extern CUE            WorldMapCues[];
 extern Sint32         IslandWakeScript[];
 
 // The falling rock of Hammet's caravan script has landed and shattered.
-#define FLAG_WORLD_MAP_FALLING_ROCK_LANDED   FLAG_SCENE_TEMP_00
+#define FLAG_WORLD_MAP_FALLING_ROCK_LANDED   FLAG_SCENE_TEMP(0x00)
 // Iodem has handed Isaac the Black Orb and waits for it to be used on the wreck off Gateway Cave.
-#define FLAG_WORLD_MAP_BLACK_ORB_HANDED_OVER FLAG_SCENE_TEMP_34
+#define FLAG_WORLD_MAP_BLACK_ORB_HANDED_OVER FLAG_SCENE_TEMP(0x34)
 // The scene's ordinary actor placements (WorldMapActorPlacements) are in use rather than a
 // script's.
-#define FLAG_WORLD_MAP_ORDINARY_ACTORS       FLAG_SCENE_TEMP_35
+#define FLAG_WORLD_MAP_ORDINARY_ACTORS       FLAG_SCENE_TEMP(0x35)
 // The storm holds the party up in the air, where Douse can bring it down.
-#define FLAG_WORLD_MAP_CAUGHT_IN_STORM       FLAG_SCENE_TEMP_F0
+#define FLAG_WORLD_MAP_CAUGHT_IN_STORM       FLAG_SCENE_TEMP(0xf0)
 // The storm is done with, or put away while the Tolbi-bound Ship lies off the island, and catches
 // no one.
-#define FLAG_WORLD_MAP_STORM_GONE            FLAG_SCENE_TEMP_F1
+#define FLAG_WORLD_MAP_STORM_GONE            FLAG_SCENE_TEMP(0xf1)
 // The first flag of a byte counting the ticks the storm keeps the party in the air. The byte is
 // read and written with scFieldGameFlagGetByte and scFieldGameFlagSetByte.
-#define FLAG_WORLD_MAP_STORM_TICKS_LEFT      FLAG_SCENE_TEMP_F8
+#define FLAG_WORLD_MAP_STORM_TICKS_LEFT      FLAG_SCENE_TEMP(0xf8)
 // The ticks the storm holds the party in the air before it drops them outside Suhalla.
 #define STORM_TICKS_IN_AIR                   180
 // Flint's spot just outside Vale, in map pixels, which he circles until the party meets him.
@@ -436,9 +436,9 @@ static void scWorldMapMeetHail(void)
 // tick.
 static void scWorldMapReleaseSparkAfterDelay(ACTOR *actor)
 {
-    if (actor->timer <= 0)
+    if (actor->scriptParameter <= 0)
     {
-        actor->timer++;
+        actor->scriptParameter++;
     }
     else
     {
@@ -478,8 +478,8 @@ static void scWorldMapPulseOrbAndSpawnSparks(ACTOR *actor)
     spark->sprite->image.priority = 1;
     fdActorSetSpriteFlags(spark, 0);
     fdActorSelectAnimation(spark, 1);
-    spark->timer  = 0;
-    spark->update = scWorldMapReleaseSparkAfterDelay;
+    spark->scriptParameter = 0;
+    spark->update          = scWorldMapReleaseSparkAfterDelay;
 }
 
 // Flint's update function until the party meets him (scWorldMapSetUpFlint).
@@ -489,14 +489,14 @@ static void scWorldMapCircleFlint(ACTOR *actor)
         fdActorSetColorMode(actor, SPRITE_COLOR_RED_TINT);
     else
         fdActorSetColorMode(actor, SPRITE_COLOR_WHITE);
-    if (actor->userValue == 0)
+    if (actor->footprintSide == 0)
     {
         actor->x.fixed = toFIXED(FLINT_SPOT_X);
-        actor->y.fixed = syMulFX(sySin(actor->timer << 3), toFIXED(4)) + toFIXED(16);
+        actor->y.fixed = syMulFX(sySin(actor->scriptParameter << 3), toFIXED(4)) + toFIXED(16);
         actor->z.fixed = toFIXED(FLINT_SPOT_Z);
-        syVectorAddPolarOffset(toFIXED(16), actor->timer, (FIXED *)&actor->x);
-        actor->facing  = actor->timer + FACING_SOUTH;
-        actor->timer  += TRIG_TURN / 64;
+        syVectorAddPolarOffset(toFIXED(16), actor->scriptParameter, (FIXED *)&actor->x);
+        actor->facing           = actor->scriptParameter + FACING_SOUTH;
+        actor->scriptParameter += TRIG_TURN / 64;
     }
 }
 
@@ -512,12 +512,12 @@ static Sint32 scWorldMapSetUpFlint(ACTOR *actor)
     {
         return 0;
     }
-    actor->update      = scWorldMapCircleFlint;
-    actor->motionFlags = 0;
-    actor->timer       = 0;
-    actor->userValue   = 0;
-    actor->scaleX      = toFIXED(1) / 2;
-    actor->scaleY      = toFIXED(1) / 2;
+    actor->update          = scWorldMapCircleFlint;
+    actor->motionFlags     = 0;
+    actor->scriptParameter = 0;
+    actor->footprintSide   = 0;
+    actor->scaleX          = toFIXED(1) / 2;
+    actor->scaleY          = toFIXED(1) / 2;
     return 0;
 }
 
@@ -1181,7 +1181,7 @@ static void scWorldMapShowHammetsCaravan(void)
     actor->bounce           = toFIXED(1) / 10;
     actor->scaleX           = toFIXED(3) / 2;
     actor->scaleY           = toFIXED(3) / 2;
-    actor->timer            = 0;
+    actor->scriptParameter  = 0;
     actor->y.fixed          = toFIXED(64);
     actor->sprite->rotation = TRIG_TURN * 15 / 16;
     fdActorSetSpriteFlags(actor, 0);
@@ -1192,7 +1192,7 @@ static void scWorldMapShowHammetsCaravan(void)
     do
     {
         sySynch(1);
-    } while (actor->timer == 0);
+    } while (actor->scriptParameter == 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FALLING_ROCK), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_INVISIBLE_ROCK_GUIDE), 0);
     fdScriptWait(10);
@@ -1352,7 +1352,7 @@ static void scWorldMapUpdateFallingRock(void)
             sySoundPlay(SE_CRASH);
             fdActorSelectAnimation(actor, FALLING_ROCK_ANIMATION_SHATTER);
             gmFlagSet(FLAG_WORLD_MAP_FALLING_ROCK_LANDED);
-            actor->timer = 1;
+            actor->scriptParameter = 1;
         }
     }
 }
@@ -1399,12 +1399,12 @@ static inline void scWorldMapSailCrossingLeg(Sint32 exit)
     fdCameraFollowActor(ACTOR_CROSSING_SHIP, 1);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_CROSSING_SHIP, 0.6);
-    actor->timer = 0;
+    actor->scriptParameter = 0;
     fdActorSetScript(ACTOR_CROSSING_SHIP, CrossingShipSailsWest);
     do
     {
         sySynch(1);
-    } while (actor->timer == 0);
+    } while (actor->scriptParameter == 0);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_TOLBI_SHIP_ROWING);
@@ -1450,7 +1450,7 @@ static void scWorldMapSailUntilLandSighted(void)
     fdCameraFollowActor(ACTOR_CROSSING_SHIP, 1);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_CROSSING_SHIP, 0.6);
-    actor->timer = 0;
+    actor->scriptParameter = 0;
     if (scWorldMapGetRowingBalance() == ROWING_BALANCE_OFF_COURSE)
     {
         fdActorSetScript(ACTOR_CROSSING_SHIP, CrossingShipDriftsNorth);
@@ -1462,7 +1462,7 @@ static void scWorldMapSailUntilLandSighted(void)
     do
     {
         sySynch(1);
-    } while (actor->timer == 0);
+    } while (actor->scriptParameter == 0);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_TOLBI_SHIP_ROWING);
@@ -1570,7 +1570,7 @@ static void scWorldMapMeetFlint(void)
         fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_VENUS_DJINNI, 0);
         fdScriptWait(10);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
-        djinni->userValue = 1;
+        djinni->footprintSide = 1;
         fdActorFaceActor(ACTOR_VENUS_DJINNI, ACTOR_PARTY_LEADER, 0);
         sySynch(16);
         fdScriptSetMessageId(MsgWorldMapOh);
@@ -1791,7 +1791,8 @@ static void scWorldMapMeetFlint(void)
 
 // Iodem's actor on the World Map, set as he comes out to meet the party. Neither this nor
 // WorldMapBlendWork has a starting value, and the linker orders such variables by a hash of their
-// names: these two names keep them in the ROM's order, where WorldMapIodem would not.
+// names: these two names keep them in the ROM's order, where a WorldMap name for Iodem's actor
+// would not.
 Sint32      IodemActor;
 
 // Brings Bunza's wagon to a stop and lets Isaac step down, after Hammet's return home (kalay.c's
@@ -1902,7 +1903,7 @@ static void scWorldMapRunBlackOrbScript(void)
     fdActorRunRepeatedMotion(IodemActor, 1);
     // "Babi's ship..."
     fdScriptShowMessageThenWait(IodemActor, 0, 10);
-    while (fdActorGet(ACTOR_PARTY_LEADER)->timer == 0)
+    while (fdActorGet(ACTOR_PARTY_LEADER)->scriptParameter == 0)
     {
         sySynch(1);
     }
@@ -2318,7 +2319,7 @@ static void scWorldMapShowEndingScript(void)
         fdActorSetAnimation(ACTOR_FELIX, FELIX_ANIMATION_LIE);
         fdActorSetAnimation(ACTOR_SHEBA, SHEBA_ANIMATION_LIE);
         sySynch(1);
-    } while (fdActorGet(ACTOR_JENNA)->timer == 0);
+    } while (fdActorGet(ACTOR_JENNA)->scriptParameter == 0);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_ALEX, FACING_WEST, 20);
     fdActorSetAttachedEffect(ACTOR_KRADEN, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -2558,7 +2559,7 @@ static void scWorldMapShowIslandDrifting(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_DRIFTING_ISLAND), 0);
     fdActorSetSpeed(ACTOR_DRIFTING_ISLAND, 0.4);
-    actor->timer = 0;
+    actor->scriptParameter = 0;
     fdActorSetScript(ACTOR_DRIFTING_ISLAND, IslandDriftsEast);
     sySetTickEvent(scWorldMapSpawnIslandWake, EVENT_PASS_TICK);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);

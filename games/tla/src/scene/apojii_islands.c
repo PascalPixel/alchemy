@@ -22,7 +22,7 @@
 #define FLAG_APOJII_ISLANDS_HERB_TAKEN         0xf9b
 #define FLAG_APOJII_ISLANDS_BRAMBLE_SEED_TAKEN 0xf9e
 // Haze's islet: set once Lash has tied the rope between its posts.
-#define FLAG_HAZE_ROPE_TIED                    FLAG_SCENE_TEMP_00
+#define FLAG_HAZE_ROPE_TIED                    FLAG_SCENE_TEMP(0x00)
 
 // The metatile behaviours the village's and the islet's cue tables answer: the bank of the stream
 // north of the hut by the Aqua Stone's pool, which Felix jumps across walking north; the weeds
@@ -897,7 +897,7 @@ void scApojiiIslandsJumpForward(void)
 #include "shared/actor_emit_ripples.c"
 
 // Unused here: Aqua Rock's stream carries the leader south, splashing, and off a ledge he drops
-// with the water (AquaRockFlowWithStream).
+// with the water (scLeaderFlowWithStream).
 UNUSED void scApojiiIslandsFlowWithStream(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;

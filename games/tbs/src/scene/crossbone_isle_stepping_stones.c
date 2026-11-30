@@ -131,18 +131,18 @@ enum
 };
 
 // The floodgate room: the water has been raised.
-#define FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED                     FLAG_SCENE_TEMP_00
+#define FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED                     FLAG_SCENE_TEMP(0x00)
 // The seventh floor's side room: the first pillar has another pushed on top of it, so Move and
 // Carry leave it be. The four pillars' flags follow from this one.
-#define FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER FLAG_SCENE_TEMP_00
+#define FLAG_CROSSBONE_ISLE_STACKED_PILLARS_FIRST_PILLAR_UNDER_ANOTHER FLAG_SCENE_TEMP(0x00)
 // The dragon statue's room: the first puddle is frozen. The second's and third's flags follow from
 // this one.
-#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_FIRST_PUDDLE_FROZEN          FLAG_SCENE_TEMP_00
+#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_FIRST_PUDDLE_FROZEN          FLAG_SCENE_TEMP(0x00)
 // The dragon statue's room: the leader stood on the third puddle when Frost began, so it stays
 // unfrozen.
-#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_LEADER_ON_THIRD_PUDDLE       FLAG_SCENE_TEMP_03
+#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_LEADER_ON_THIRD_PUDDLE       FLAG_SCENE_TEMP(0x03)
 // The dragon statue's room: the boulder Move pushes has sunk into place at SINKING_BOULDER_COLUMN.
-#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_BOULDER_SUNK                 FLAG_SCENE_TEMP_04
+#define FLAG_CROSSBONE_ISLE_DRAGON_STATUE_BOULDER_SUNK                 FLAG_SCENE_TEMP(0x04)
 
 // The map column where the dragon statue's room's boulder sinks into place.
 #define SINKING_BOULDER_COLUMN                                         16
@@ -551,7 +551,7 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Bool pil
                 row += 2;
                 z    = FIELD_METATILE_ORIGIN(row + FIELD_METATILE(actor->z.fixed)) + toFIXED(2);
                 y    = FIELD_METATILE_ORIGIN(top);
-                temporaryActor = scActorPrepareFX(x, y, z, SPRITE_CRATE);
+                temporaryActor = scPlaceTranslucentBlackActorFX(x, y, z, SPRITE_CRATE);
                 height         = actor->z.fixed - z + y;
             }
             else
@@ -559,7 +559,7 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Bool pil
                 row += 3;
                 z    = FIELD_METATILE_ORIGIN(row + FIELD_METATILE(actor->z.fixed)) - toFIXED(2);
                 y    = FIELD_METATILE_ORIGIN(top);
-                temporaryActor = scActorPrepareFX(x, y, z, SPRITE_CAPPED_PILLAR);
+                temporaryActor = scPlaceTranslucentBlackActorFX(x, y, z, SPRITE_CAPPED_PILLAR);
                 height         = actor->z.fixed - z + y;
             }
             found = 1;
@@ -725,10 +725,11 @@ static void scCrossboneIsleSteppingStonesUpdateDampedParticle(ACTOR *actor)
     effect->sprite->rotation += effect->spin;
 }
 
-// Sets the actor's sprite to the colour mode (SPR_COL_MODE) in the low four bits of its timer.
+// Sets the actor's sprite to the colour mode (SPR_COL_MODE) in the low four bits of its
+// scriptParameter.
 static Sint32 scCrossboneIsleSteppingStonesSetSpriteColorFromTimer(ACTOR *actor)
 {
-    fdActorSetSpriteColor(actor, actor->timer & 15);
+    fdActorSetSpriteColor(actor, actor->scriptParameter & 15);
     return 0;
 }
 
@@ -1814,7 +1815,7 @@ Sint32 scInit(void)
     }
     else if (MainRoutineStateWork.next == SCENE_CROSSBONE_ISLE_STACKED_PILLARS)
     {
-        fdActorCreateConfigured(584, 0, 200, SPRITE_CRATE);
+        scPlaceHiddenActor(584, 0, 200, SPRITE_CRATE);
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
         {
             fdActorGet(ACTOR_PARTY_LEADER)->sceneCount = 1;
@@ -1902,8 +1903,9 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // The shine on a pillar of ice Frost has made of a puddle in the dragon statue's room.
 //
-// The timer carries a colour mode to scCrossboneIsleSteppingStonesSetSpriteColorFromTimer, with
-// green and blue swapped for two ticks in every eight.
+// The scriptParameter carries a colour mode to
+// scCrossboneIsleSteppingStonesSetSpriteColorFromTimer, with green and blue swapped for two ticks
+// in every eight.
 Sint32 CrossboneIsleSteppingStonesIceShineScript[] = {
     SC_SET(SW_TIMER, SPRITE_COLOR_RBG),
     SC_CALL(scCrossboneIsleSteppingStonesSetSpriteColorFromTimer),
@@ -1917,26 +1919,26 @@ Sint32 CrossboneIsleSteppingStonesIceShineScript[] = {
 // The floodgate's switch flipping as scCrossboneIsleSteppingStonesFlipWaterSwitch closes the gate,
 // and flipping back as it opens it.
 Uint16 CrossboneIsleSteppingStonesSwitchCloseSteps[] = {
-    MAPGRID_ANIMATION_STEP(76, 34, 1, 2, 4), MAPGRID_ANIMATION_STEP(77, 34, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(78, 34, 1, 2, 4), MAPGRID_ANIMATION_STEP(79, 34, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(76, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(77, 34, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(78, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(79, 34, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 CrossboneIsleSteppingStonesSwitchOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(79, 34, 1, 2, 4), MAPGRID_ANIMATION_STEP(78, 34, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(77, 34, 1, 2, 4), MAPGRID_ANIMATION_STEP(76, 34, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(79, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(78, 34, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(77, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(76, 34, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 
 // The floodgate closing, and opening again.
 Uint16 CrossboneIsleSteppingStonesFloodgateCloseSteps[] = {
-    MAPGRID_ANIMATION_STEP(67, 34, 2, 5, 6), MAPGRID_ANIMATION_STEP(69, 34, 2, 5, 6),
-    MAPGRID_ANIMATION_STEP(71, 34, 2, 5, 6), MAPGRID_ANIMATION_STEP(73, 34, 2, 5, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(67, 34, 2, 5, 6), MAP_EDIT_STEP_ROW(69, 34, 2, 5, 6),
+    MAP_EDIT_STEP_ROW(71, 34, 2, 5, 6), MAP_EDIT_STEP_ROW(73, 34, 2, 5, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 CrossboneIsleSteppingStonesFloodgateOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(71, 50, 2, 5, 6), MAPGRID_ANIMATION_STEP(69, 50, 2, 5, 6),
-    MAPGRID_ANIMATION_STEP(67, 50, 2, 5, 6), MAPGRID_ANIMATION_STEP(65, 50, 2, 5, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(71, 50, 2, 5, 6), MAP_EDIT_STEP_ROW(69, 50, 2, 5, 6),
+    MAP_EDIT_STEP_ROW(67, 50, 2, 5, 6), MAP_EDIT_STEP_ROW(65, 50, 2, 5, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The two metatiles at the floodgate's foot as it shuts.
@@ -1944,9 +1946,9 @@ Uint16 CrossboneIsleSteppingStonesFloodgateOpenSteps[] = {
 // They show three pictures of white spray splashing up and falling, then the stream bed below the
 // gate, left almost dry (scCrossboneIsleSteppingStonesFlipWaterSwitch's render).
 Uint16 CrossboneIsleSteppingStonesFloodgateFootSteps[] = {
-    MAPGRID_ANIMATION_STEP(75, 38, 2, 1, 4), MAPGRID_ANIMATION_STEP(77, 38, 2, 1, 6),
-    MAPGRID_ANIMATION_STEP(79, 38, 2, 1, 8), MAPGRID_ANIMATION_STEP(65, 53, 2, 1, 1),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(75, 38, 2, 1, 4), MAP_EDIT_STEP_ROW(77, 38, 2, 1, 6),
+    MAP_EDIT_STEP_ROW(79, 38, 2, 1, 8), MAP_EDIT_STEP_ROW(65, 53, 2, 1, 1),
+    MAP_EDIT_STEPS_END,
 };
 
 #include "shared/scene_entrances_default.c"

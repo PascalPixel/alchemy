@@ -74,9 +74,9 @@ const Uint32 *scGetExits(void)
 #define FLAG_LET_INTO_CAVE      0x8b9 // his father let the party pass
 
 // Set while Frost holds each of the three puddles frozen into a pillar.
-#define FLAG_PUDDLE_A_FROZEN    FLAG_SCENE_TEMP_00
-#define FLAG_PUDDLE_B_FROZEN    FLAG_SCENE_TEMP_01
-#define FLAG_PUDDLE_C_FROZEN    FLAG_SCENE_TEMP_02
+#define FLAG_PUDDLE_A_FROZEN    FLAG_SCENE_TEMP(0x00)
+#define FLAG_PUDDLE_B_FROZEN    FLAG_SCENE_TEMP(0x01)
+#define FLAG_PUDDLE_C_FROZEN    FLAG_SCENE_TEMP(0x02)
 
 // The chest Reveal shows among the six gravestones, holding a Psy Crystal.
 #define ACTOR_PSY_CRYSTAL_CHEST 64
@@ -201,13 +201,13 @@ typedef enum ALHAFRA_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID
     ACTOR_OLD_WOMAN_ON_FISHING_BOATS
 } ALHAFRA_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID;
 
-extern ACTOR_PLACE                 AlhafraActorPlacements[];
-extern ACTOR_PLACE                 AlhafraActorPlacementsOnceBriggsIsCaught[];
-extern ACTOR_PLACE                 AlhafraActorPlacementsOnceTheShipIsStolen[];
-extern ACTOR_PLACE                 AlhafraActorPlacementsOnceTheMastIsCleared[];
-extern MAP_GRID_METATILE_ANIMATION AlhafraDoors[];
+extern ACTOR_PLACE AlhafraActorPlacements[];
+extern ACTOR_PLACE AlhafraActorPlacementsOnceBriggsIsCaught[];
+extern ACTOR_PLACE AlhafraActorPlacementsOnceTheShipIsStolen[];
+extern ACTOR_PLACE AlhafraActorPlacementsOnceTheMastIsCleared[];
+extern MAP_EDIT    AlhafraDoors[];
 
-const ACTOR_PLACE                 *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (syGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
     {
@@ -222,7 +222,7 @@ const ACTOR_PLACE                 *scGetActorPlacements(void)
 
 // A door of the town opens as Felix walks into it, he walks through, and the screen wipes to the
 // room behind it (AlhafraRooms, the jail, the cave or the manor, by the exit given).
-void scAlhafraOpenDoorAndEnter(MAP_GRID_METATILE_ANIMATION *step, Sint32 exit, Sint32 unused)
+void scAlhafraOpenDoorAndEnter(MAP_EDIT *step, Sint32 exit, Sint32 unused)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -247,7 +247,7 @@ void scAlhafraOpenDoorAndEnter(MAP_GRID_METATILE_ANIMATION *step, Sint32 exit, S
 // AlhafraDoors.
 void scAlhafraEnterDoor(Sint32 index)
 {
-    MAP_GRID_METATILE_ANIMATION *table = AlhafraDoors;
+    MAP_EDIT *table = AlhafraDoors;
 
     scAlhafraOpenDoorAndEnter(&table[index], index, 0);
 }
@@ -1567,25 +1567,25 @@ ACTOR_PLACE AlhafraActorPlacementsOnceTheMastIsCleared[] = {
 
 // A doorway with no door: nothing to open.
 Uint16 AlhafraNoDoor[] = {
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEPS_END,
 };
 
 // A door opening: one step of metatiles copied over it.
 Uint16 AlhafraDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(63, 2, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(63, 2, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The other shape of door's opening, from the metatiles beside the first's.
 Uint16 AlhafraSecondDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(62, 2, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(62, 2, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The doors Felix opens by walking into them, a row for each exit number
 
 // (scAlhafraEnterDoor): the door's opening and its metatile; a row with none opens nothing.
-MAP_GRID_METATILE_ANIMATION AlhafraDoors[] = {
+MAP_EDIT AlhafraDoors[] = {
     {NULL, 0, 0},
     {AlhafraDoorOpening, 27, 37},
     {AlhafraDoorOpening, 27, 43},

@@ -663,7 +663,7 @@ typedef struct MAP_GRID_TILE_POS
 // Copies what a rectangle of metatiles shows (each one's tiles id) from (srcX, srcY) to (destX,
 // destY), width by height metatiles, keeping each destination's attributes, and redraws the copied
 // metatiles that are on screen.
-void fdMapGridCopyMetatileTilesIndicesRect(
+void fdMapGridCopyMetatileTilesRect(
     Sint32 srcX, Sint32 srcY, Uint32 destX, Uint32 destY, Uint32 width, Uint32 height)
 {
     Uint32                 y;
@@ -703,7 +703,7 @@ void fdMapGridCopyMetatileTilesIndicesRect(
 }
 
 // One step of a map edit: the rectangle of metatiles to copy from, in metatiles, and the ticks to
-// wait after the copy. A source x of MAPGRID_ANIMATION_STEPS_END ends the edit.
+// wait after the copy. A source x of MAP_EDIT_STEPS_END ends the edit.
 typedef struct MAP_EDIT_STEP
 {
     Uint16 src;
@@ -712,14 +712,14 @@ typedef struct MAP_EDIT_STEP
 
 STATIC_ASSERT(sizeof(MAP_EDIT_STEP) == 10);
 
-// Plays a map edit (MAP_EDIT_STEP entries, ended by a source of MAPGRID_ANIMATION_STEPS_END):
+// Plays a map edit (MAP_EDIT_STEP entries, ended by a source of MAP_EDIT_STEPS_END):
 // copies what each entry's rectangle of metatiles shows to (destX, destY) and waits its delay in
 // ticks.
 void fdMapGridPlayMapEdit(Uint16 *steps, Sint32 destX, Uint32 destY)
 {
     // Each entry is read in turn: its source, then its signed y, width, height and delay
     // (MAP_EDIT_STEP).
-    while (*steps != MAPGRID_ANIMATION_STEPS_END)
+    while (*steps != MAP_EDIT_STEPS_END)
     {
         Uint16 src    = *steps++;
         Sint32 srcY   = (Sint16)*steps++;
@@ -727,7 +727,7 @@ void fdMapGridPlayMapEdit(Uint16 *steps, Sint32 destX, Uint32 destY)
         Sint32 height = (Sint16)*steps++;
         Sint32 delay  = (Sint16)*steps++;
 
-        fdMapGridCopyMetatileTilesIndicesRect(
+        fdMapGridCopyMetatileTilesRect(
             src, (Uint16)srcY, destX, destY, (Uint16)width, (Uint16)height);
         sySynch((Uint16)delay);
     }
@@ -735,7 +735,7 @@ void fdMapGridPlayMapEdit(Uint16 *steps, Sint32 destX, Uint32 destY)
 
 // Copies a rectangle of metatiles (16x16 pixels each) as they are, from (srcX, srcY) to (destX,
 // destY), width by height metatiles.
-void fdMapGridCopyMetatileTilesMetatilesRect(
+void fdMapGridCopyMetatileRect(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)
 {
     Sint32                 y;
@@ -806,7 +806,7 @@ void fdMapGridCopyMetatileAttributeRect(
 // destY), width by height metatiles, keeping each destination metatile's attributes; metatiles in a
 // visible area update the BG maps too.
 //
-// The same copy as fdMapGridCopyMetatileTilesIndicesRect with the size before the destination and
+// The same copy as fdMapGridCopyMetatileTilesRect with the size before the destination and
 // signed metatiles: the game has both, and scripts call each.
 void fdMapGridCopyMetatileIndexRect(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)

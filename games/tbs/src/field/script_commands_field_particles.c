@@ -19,14 +19,14 @@ void fdParticleUpdate(FIELD_PARTICLE *effect)
             if (effect->updateMotion != 0)
                 fdParticleUpdateMotion(effect);
             if (effect->render != 0)
-                fdEffectDrawScaledActor(effect);
+                fdParticleDraw(effect);
         }
     }
 }
 
 // Draws a field effect sprite at its screen position and scale, when it is near the screen: x from
 // -32 to 272 pixels and z from -32 to 224, both exclusive.
-void fdEffectDrawScaledActor(FIELD_PARTICLE *particle)
+void fdParticleDraw(FIELD_PARTICLE *particle)
 {
     SPR          *sprite;
     FIXED         offset;
@@ -35,7 +35,7 @@ void fdEffectDrawScaledActor(FIELD_PARTICLE *particle)
 
     sprite = particle->sprite;
     offset = 0;
-    if (particle->flags & FIELD_PARTICLE_LIFTED_BY_Z)
+    if (particle->flags & FIELD_PARTICLE_SORTED_IN_FRONT)
         offset = toFIXED(508) - particle->z;
     scale.x          = syMulFX(particle->scaleX, sprite->scale);
     scale.y          = syMulFX(particle->scaleY, sprite->scale);
@@ -64,7 +64,7 @@ void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
     Sint32 facing;
     Sint16 turn;
 
-    if (effect->targetX == FIELD_EFFECT_SPRITE_NO_TARGET)
+    if (effect->targetX == FIELD_PARTICLE_NO_TARGET)
         return;
     deltaX = effect->targetX - effect->x;
     deltaZ = effect->targetZ - effect->z;
@@ -121,7 +121,7 @@ Uint32 fdParticleHasPendingTarget(FIELD_PARTICLE *effect)
     {
         return 0;
     }
-    if (effect->targetX != FIELD_EFFECT_SPRITE_NO_TARGET)
+    if (effect->targetX != FIELD_PARTICLE_NO_TARGET)
         return 1;
     return 0;
 }
@@ -129,8 +129,8 @@ Uint32 fdParticleHasPendingTarget(FIELD_PARTICLE *effect)
 // Places a field effect sprite at (x, z), at rest with no target.
 void fdParticleSetPos(FIELD_PARTICLE *effect, Sint32 x, Sint32 z)
 {
-    effect->targetX = FIELD_EFFECT_SPRITE_NO_TARGET;
-    effect->targetZ = FIELD_EFFECT_SPRITE_NO_TARGET;
+    effect->targetX = FIELD_PARTICLE_NO_TARGET;
+    effect->targetZ = FIELD_PARTICLE_NO_TARGET;
     effect->x       = x;
     effect->z       = z;
     effect->speed   = 0;
@@ -182,12 +182,12 @@ void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, FIXED z)
     effect->render          = 1;
     effect->active          = 1;
     effect->randomValue     = syRandom();
-    effect->flags           = FIELD_PARTICLE_LIFTED_BY_Z;
+    effect->flags           = FIELD_PARTICLE_SORTED_IN_FRONT;
     fdParticleSetAnimation(effect, 1);
 }
 
 // Frees a field effect sprite and its sprite, clearing it to zero (inactive).
-void fdEffectClearOwnedSlot(FIELD_PARTICLE *effect)
+void fdParticleFree(FIELD_PARTICLE *effect)
 {
     if (effect->sprite)
         fdSpriteDestroyStub(effect->sprite);

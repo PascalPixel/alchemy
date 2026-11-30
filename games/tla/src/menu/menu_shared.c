@@ -150,7 +150,7 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
     state      = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
     unit       = gmUnitGet(owner);
     item       = unit->inventory[slot];
-    definition = gmItemGetDirectStub(item & INVENTORY_ITEM_ID_MASK);
+    definition = gmItemGetDefinitionStub(item & INVENTORY_ITEM_ID_MASK);
     if (!(mode & STATUS_PANEL_LOWER_ONLY))
         created = mnWindowUpdateOrCreate((Sint32 *)&state->statusWindow,
                                          0,
@@ -226,7 +226,7 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
         classChange:
             value = unit->classId + MESSAGE_CLASS_NAME;
             mnTextDrawMessageAsTilesStub(value, window, 0, 32);
-            if (!gmItemCanUnitEquipDirectStub(owner, item))
+            if (!gmItemCanUnitEquipStub(owner, item))
             {
                 mnTextDrawMessageAsTilesStub(MESSAGE_CANNOT_EQUIP, window, 16, 48);
                 break;
@@ -267,7 +267,7 @@ void               mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, 
             break;
         case STATUS_PANEL_EQUIP:
         case STATUS_PANEL_EQUIP + 1:
-            if (!gmItemCanUnitEquipDirectStub(owner, item))
+            if (!gmItemCanUnitEquipStub(owner, item))
             {
                 mnTextDrawMessageAsTilesStub(
                     MESSAGE_CANNOT_EQUIP, window, STATUS_PANEL_CANNOT_EQUIP_X, 48);
@@ -533,23 +533,23 @@ void mnReloadMemberPortrait(Sint32 menu, Sint32 unit)
 // the window.
 WINDOW *mnCursorCreate(void *state)
 {
-    PSYNERGY_MENU_STATE *menu = state;
-    WINDOW              *window;
-    WINDOW_SPR          *icon;
-    Sint32               slot;
+    ITEM_MENU_STATE *menu = state;
+    WINDOW          *window;
+    WINDOW_SPR      *icon;
+    Sint32           slot;
 
-    menu->auxiliaryWindow = NULL;
-    mnWindowUpdateOrCreate((Sint32 *)&menu->auxiliaryWindow, 0, 0, 13, 5, WINDOW_FLAG_INSTANT);
-    window = menu->auxiliaryWindow;
+    menu->mainWindow = NULL;
+    mnWindowUpdateOrCreate((Sint32 *)&menu->mainWindow, 0, 0, 13, 5, WINDOW_FLAG_INSTANT);
+    window = menu->mainWindow;
     mnWindowDrawDividerLineStub((Sint32)window, 0, 3, 12, 3);
-    icon                     = (WINDOW_SPR *)mnIconCreateHandCursor(window, -8, 11);
-    icon->motion             = ICON_HIDDEN;
-    menu->tabIndex[0]        = -1;
-    menu->sideIcon[0]        = icon;
-    icon->depth              = OAM_DEPTH_FRONT - 1;
-    menu->tabIndex[1]        = 0;
-    menu->sideIcon[1]->depth = OAM_DEPTH_FRONT;
-    slot                     = syVRAMCacheFindFreeEntry();
+    icon                      = (WINDOW_SPR *)mnIconCreateHandCursor(window, -8, 11);
+    icon->motion              = ICON_HIDDEN;
+    menu->sideIndex[0]        = -1;
+    menu->sideIcons[0]        = icon;
+    icon->depth               = OAM_DEPTH_FRONT - 1;
+    menu->sideIndex[1]        = 0;
+    menu->sideIcons[1]->depth = OAM_DEPTH_FRONT;
+    slot                      = syVRAMCacheFindFreeEntry();
     if (slot < VRAM_CACHE_ENTRY_COUNT)
     {
         mnVRAMBlockLoadResourceStub(slot, ICON_TILE_BYTES, RESOURCE_SHOP_UP_ARROW_TILES);
@@ -572,27 +572,27 @@ WINDOW *mnCursorCreate(void *state)
 // position and scale, through the field's projected placement.
 void mnPlacePartyFigures(void)
 {
-    PSYNERGY_MENU_STATE *menu = (PSYNERGY_MENU_STATE *)RamHeapSlots->menuState;
-    SPR_SCALE            scale;
-    SPR_PLACEMENT        pos;
-    Sint32               i;
-    Sint32               count;
+    ITEM_MENU_STATE *menu = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
+    SPR_SCALE        scale;
+    SPR_PLACEMENT    pos;
+    Sint32           i;
+    Sint32           count;
 
     count = (Uint16)gmPartyCountMembersStub();
     for (i = 0; i < count; i++)
     {
-        SPR  *figure = menu->tabSprites[i];
+        SPR  *figure = menu->memberSprites[i];
         // 114.5 less half the row's screen y, in 16.16.
-        FIXED placeY = toFIXED(229) / 2 - menu->rowPositions[i] * (toFIXED(1) / 2);
+        FIXED placeY = toFIXED(229) / 2 - menu->memberY[i] * (toFIXED(1) / 2);
 
         if (figure != 0)
         {
             figure->image.priority = 0;
             scale.x                = menu->memberScale[i];
             scale.y                = menu->memberScale[i];
-            pos.x                  = toFIXED(menu->tabX[i]);
+            pos.x                  = toFIXED(menu->memberX[i]);
             pos.height             = placeY;
-            pos.y                  = toFIXED(menu->rowPositions[i]) + placeY;
+            pos.y                  = toFIXED(menu->memberY[i]) + placeY;
             pos.groundHeight       = 0;
             fdRenderApplyProjectedPlacementAtDepthStub(
                 figure, &pos, &scale, FACING_SOUTH, MENU_FIGURE_DEPTH);
@@ -611,17 +611,19 @@ extern Uint8 MenuCursorBobY[];
 // Places the hand cursor at (xOffset, yOffset) inside the menu's window, bobbing.
 void mnCursorPos(Sint32 xOffset, Sint32 yOffset)
 {
-    PSYNERGY_MENU_STATE *menu   = (PSYNERGY_MENU_STATE *)RamHeapSlots->menuState;
-    WINDOW_SPR          *cursor = menu->sideIcon[0];
+    ITEM_MENU_STATE *menu   = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
+    WINDOW_SPR      *cursor = menu->sideIcons[0];
 
-    cursor->sprite.oam.x        = cursor->x =
-        MenuCursorBobX[CURSOR_BOB_STEP()] + xOffset + (Uint16)menu->auxiliaryWindow->x * 8 + 8;
+    cursor->sprite.oam.x    = cursor->x =
+        MenuCursorBobX[CURSOR_BOB_STEP()] + xOffset + (Uint16)menu->mainWindow->x * 8 + 8;
     cursor->sprite.oam.y = cursor->y =
-        MenuCursorBobY[CURSOR_BOB_STEP()] + yOffset + (Uint16)menu->auxiliaryWindow->y * 8 + 8;
+        MenuCursorBobY[CURSOR_BOB_STEP()] + yOffset + (Uint16)menu->mainWindow->y * 8 + 8;
 }
 
 // Slides the hand cursor from where it is to (x, y) inside the menu's top-left window over two
-// ticks, in 1/16 pixel steps.
+// ticks, in 1/16 pixel steps. skipSlide is the member ITEM_MENU_STATE calls completionFlag: the
+// item commands and mnItemMenuShowMessage set it, so the cursor stays put once after them. It is
+// read through the Psynergy menu's view, where the member is unsigned.
 void mnCursorSlide(Sint32 x, Sint32 y)
 {
     PSYNERGY_MENU_STATE *menu = (PSYNERGY_MENU_STATE *)RamHeapSlots->menuState;
@@ -888,7 +890,7 @@ Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
             {
                 if (items[i] == 0)
                     continue;
-                item = gmItemGetDirectStub(items[i]);
+                item = gmItemGetDefinitionStub(items[i]);
                 if ((order[pass] & LIST_ORDER_TYPE_MASK) != item->type)
                     continue;
                 if ((order[pass] & LIST_ORDER_EQUIPPED) && (items[i] & INVENTORY_EQUIPPED) == 0)

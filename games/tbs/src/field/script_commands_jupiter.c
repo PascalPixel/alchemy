@@ -144,7 +144,7 @@ void fdEffectUpdateMarsSpark(FIELD_PARTICLE *effect)
         if (effect->age == 3)
         {
             ((SPR *)effect->sprite)->image.priority = 0;
-            effect->flags                           = FIELD_PARTICLE_LIFTED_BY_Z;
+            effect->flags                           = FIELD_PARTICLE_SORTED_IN_FRONT;
         }
         if (fdParticleHasPendingTarget(effect) == 0)
             effect->state--;
@@ -156,7 +156,7 @@ void fdEffectUpdateMarsSpark(FIELD_PARTICLE *effect)
             effect->originX                         = effect->x;
             effect->originZ                         = effect->z;
             ((SPR *)effect->sprite)->image.priority = 0;
-            effect->flags                           = FIELD_PARTICLE_LIFTED_BY_Z;
+            effect->flags                           = FIELD_PARTICLE_SORTED_IN_FRONT;
             effect->render                          = 0;
             effect->state++;
             effect->callbackDelay = 40;
@@ -186,6 +186,6 @@ void fdEffectUpdateMarsSpark(FIELD_PARTICLE *effect)
     else if (state == MARS_SPARK_LEAVING)
     {
         if (fdParticleHasPendingTarget(effect) == 0)
-            fdEffectClearOwnedSlot(effect);
+            fdParticleFree(effect);
     }
 }

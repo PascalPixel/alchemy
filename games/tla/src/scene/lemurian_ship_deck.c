@@ -59,29 +59,30 @@ enum
 // number of the exit to the cabins and leave by it.
 typedef enum LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR
 {
-    // The head of the sandy path down to the shore, metatiles (14, 4) to (19, 4).
+    // The head of the sandy path down to the shore, metatiles (14, 5) to (19, 5).
     METATILE_BEHAVIOR_HEAD_OF_PATH = 10,
-    // The row below it, metatiles (12, 5) to (21, 5).
+    // The row below it, metatiles (12, 6) to (21, 6).
     METATILE_BEHAVIOR_TOP_OF_SHORE,
-    // The shallows at the foot of the rope ladder on the ship's side, metatile (27, 27).
+    // The shallows at the foot of the rope ladder on the ship's side, metatile (27, 28).
     METATILE_BEHAVIOR_FOOT_OF_LADDER,
-    // The cabin door's face, metatile (22, 24), which Felix checks.
+    // The cabin door's face, metatile (22, 25), which Felix checks.
     METATILE_BEHAVIOR_CABIN_DOOR = 14,
-    // The deck east of the cabin door, metatiles (72, 25) and (72, 26).
+    // The deck two metatiles east of the cabin door, by the rail: metatiles (24, 26) and (24, 27)
+    // of the deck's map layer, the door's step metatiles being (22, 26) and (22, 27).
     METATILE_BEHAVIOR_EAST_OF_DOOR,
-    // The metatiles either side of those, (71, 25), (73, 25), (71, 26) and (73, 26).
+    // The metatiles either side of those, (23, 26), (25, 26), (23, 27) and (25, 27).
     METATILE_BEHAVIOR_BESIDE_EAST_OF_DOOR
 } LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR;
 
 // Frost froze the path's puddle.
-#define FLAG_PUDDLE_FROZEN                    FLAG_SCENE_TEMP_00
+#define FLAG_PUDDLE_FROZEN                    FLAG_SCENE_TEMP(0x00)
 // Piers opened the cabin door on this visit.
-#define FLAG_CABIN_DOOR_OPEN                  FLAG_SCENE_TEMP_01
+#define FLAG_CABIN_DOOR_OPEN                  FLAG_SCENE_TEMP(0x01)
 // Felix's first and second steps east of the cabin door, while Kraden waits.
-#define FLAG_FIRST_STEP_EAST_OF_DOOR          FLAG_SCENE_TEMP_10
-#define FLAG_SECOND_STEP_EAST_OF_DOOR         FLAG_SCENE_TEMP_11
+#define FLAG_FIRST_STEP_EAST_OF_DOOR          FLAG_SCENE_TEMP(0x10)
+#define FLAG_SECOND_STEP_EAST_OF_DOOR         FLAG_SCENE_TEMP(0x11)
 // Felix stands east of the cabin door; stepping beside it clears this.
-#define FLAG_STANDING_EAST_OF_DOOR            FLAG_SCENE_TEMP_12
+#define FLAG_STANDING_EAST_OF_DOOR            FLAG_SCENE_TEMP(0x12)
 
 // Draws the cabin door open, from spare metatiles of the map at (51, 38).
 #define scLemurianShipDeckDrawCabinDoorOpen() fdMapGridCopyMetatilesTo(51, 38, 70, 22, 1, 2)
@@ -402,7 +403,7 @@ void scLemurianShipDeckTakeTheTiller(void)
     MainRoutineStateWork.movementMode  = LEADER_MOVEMENT_SHIP;
     MainRoutineStateWork.ownerOverride = 1;
     fdScriptSetFlag(FLAG_SHIP_CAN_SAIL);
-    scFieldScriptSetExitRequest(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_C);
+    scFieldScriptSetExitRequest(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK);
 }
 
 // Sends actor id at a run to where Felix stands, and off the deck.
@@ -559,7 +560,7 @@ void scLemurianShipDeckSetUpTillerDeck(void)
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
     scFieldSetTickEvent(scLemurianShipDeckRotateSurfColors, EVENT_PASS_TICK);
     scFieldSetTickEvent(scLemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
-    if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_FROM_WORLD_MAP_C)
+    if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_TALK)
         scLemurianShipDeckTakeTheTiller();
     if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_FROM_SEA_OF_TIME_SWIRLS)
         scLemurianShipDeckHoldOnToTiller();
@@ -737,18 +738,14 @@ void scLemurianShipDeckFreezePuddle(void)
     fdFlagBlockApplyFlags(LemurianShipDeckPuddles);
 }
 
-// Felix steps onto the deck just east of the cabin door, metatiles (72, 25) and (72, 26), before
-// Piers has come aboard. The first two times nothing visible happens; the third time Kraden comes
-// out, walks east and says, "Well, there's no point in hanging around here all day. Let's go see
-// about finding ourselves a ship we can use.", and goes back into the party.
+// Felix steps onto the deck two metatiles east of the cabin door, by the rail, metatiles (24, 26)
+// and (24, 27), before Piers has come aboard. The first two times nothing visible happens; the
+// third time Kraden comes out, walks east and says, "Well, there's no point in hanging around here
+// all day. Let's go see about finding ourselves a ship we can use.", and goes back into the party.
 //
 // A step counts only after Felix has stepped beside those metatiles
 // (scLemurianShipDeckStepBesideEastOfDoor). The scene's temporary flags count the steps, and
 // FLAG_KRADEN_WENT_TO_FIND_A_SHIP ends it for good.
-//
-// XXX: which of the deck's metatiles are these, given as (72, 25) and (72, 26) when the cabin door
-// is at (22, 25) and Kraden walks out to (26, 26); a render of the shore with them marked would
-// settle it.
 void scLemurianShipDeckKradenGoesToFindShip(void)
 {
     ACTOR *actor;
@@ -1346,8 +1343,8 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_A, WorldMap, WORLD_MAP_FROM_SEA_OF_TIME_SWIRLS),
     SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_B, WorldMap,
                WORLD_MAP_FROM_LEMURIAN_SHIP_MAIN_DECK_NORTH),
-    SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_C, WorldMap,
-               WORLD_MAP_FROM_LEMURIAN_SHIP_TILLER_B),
+    SCENE_EXIT(LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK, WorldMap,
+               WORLD_MAP_AFTER_TILLER_TALK),
     SCENE_EXITS_END,
 };
 

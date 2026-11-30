@@ -83,7 +83,7 @@ typedef enum LEMURIA_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_LEMURIA_EAST_PATH,
     METATILE_BEHAVIOR_LEMURIA_COLONNADE_STAIRS,
     METATILE_BEHAVIOR_LEMURIA_SPRING     = 25,
-    METATILE_BEHAVIOR_LEMURIA_WEST_WEEDS = 30,
+    METATILE_BEHAVIOR_LEMURIA_LONE_WEEDS = 30,
     METATILE_BEHAVIOR_LEMURIA_PASTURE_WEEDS,
     METATILE_BEHAVIOR_LEMURIA_WEEDS_SOUTH_OF_COW,
     METATILE_BEHAVIOR_LEMURIA_WEEDS_NORTH_OF_COW,
@@ -124,14 +124,14 @@ extern Uint16 LemuriaWideDoorOpening[];
 
 // For this visit: each Scoop spot dug, by the treasure it holds. Only four spots have a cue; the
 // Water of Life, Nut, Bramble Seed and Vial are never dug.
-#define FLAG_WATER_OF_LIFE_DUG_UP FLAG_AREA_TEMP_00
-#define FLAG_NUT_DUG_UP           FLAG_AREA_TEMP_01
-#define FLAG_BRAMBLE_SEED_DUG_UP  FLAG_AREA_TEMP_02
-#define FLAG_LUCKY_MEDAL_DUG_UP   FLAG_AREA_TEMP_03
-#define FLAG_RUSTY_SWORD_DUG_UP   FLAG_AREA_TEMP_04
-#define FLAG_BONE_DUG_UP          FLAG_AREA_TEMP_06
-#define FLAG_STAR_DUST_DUG_UP     FLAG_AREA_TEMP_07
-#define FLAG_VIAL_DUG_UP          FLAG_AREA_TEMP_08
+#define FLAG_WATER_OF_LIFE_DUG_UP FLAG_AREA_TEMP(0x00)
+#define FLAG_NUT_DUG_UP           FLAG_AREA_TEMP(0x01)
+#define FLAG_BRAMBLE_SEED_DUG_UP  FLAG_AREA_TEMP(0x02)
+#define FLAG_LUCKY_MEDAL_DUG_UP   FLAG_AREA_TEMP(0x03)
+#define FLAG_RUSTY_SWORD_DUG_UP   FLAG_AREA_TEMP(0x04)
+#define FLAG_BONE_DUG_UP          FLAG_AREA_TEMP(0x06)
+#define FLAG_STAR_DUST_DUG_UP     FLAG_AREA_TEMP(0x07)
+#define FLAG_VIAL_DUG_UP          FLAG_AREA_TEMP(0x08)
 
 // The actors of Lemuria's treasure spots, in the order of its rows in SceneItems (the scene items
 // 101 to 109): eight buried for Scoop, and the Hard Nut in the pasture's weeds.
@@ -189,15 +189,15 @@ Sint32 scLemuriaNoticeLeader(ACTOR *self)
     return 0;
 }
 
-extern MAP_GRID_METATILE_ANIMATION LemuriaUnclesDoor;
-extern MAP_GRID_METATILE_ANIMATION LemuriaGirlsHouseDoor;
-extern MAP_GRID_METATILE_ANIMATION LemuriaSenateDoor;
-extern MAP_GRID_METATILE_ANIMATION LemuriaLunpasWindow;
-extern MAP_GRID_METATILE_ANIMATION LemuriaPalaceFrontDoor;
-extern MAP_GRID_METATILE_ANIMATION LemuriaPalaceUpperDoor;
-extern MAP_GRID_METATILE_ANIMATION LemuriaLunpasDoor;
+extern MAP_EDIT       LemuriaUnclesDoor;
+extern MAP_EDIT       LemuriaGirlsHouseDoor;
+extern MAP_EDIT       LemuriaSenateDoor;
+extern MAP_EDIT       LemuriaLunpasWindow;
+extern MAP_EDIT       LemuriaPalaceFrontDoor;
+extern MAP_EDIT       LemuriaPalaceUpperDoor;
+extern MAP_EDIT       LemuriaLunpasDoor;
 
-const SCENE_ENTRANCE              *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -229,7 +229,7 @@ void scLemuriaRestoreGirl(void)
 
 // The door opens and Felix walks in through it, lined up with it first (`mode`
 // 0) or straight ahead (`mode` 1), as the screen closes.
-void scLemuriaOpenDoorAndEnter(const MAP_GRID_METATILE_ANIMATION *door, Sint32 exit, Sint32 mode)
+void scLemuriaOpenDoorAndEnter(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
 {
     Sint32 id;
 
@@ -261,8 +261,8 @@ void scLemuriaOpenDoorAndEnter(const MAP_GRID_METATILE_ANIMATION *door, Sint32 e
 // inside..."
 void scLemuriaEnterDoor(Sint32 exit)
 {
-    const MAP_GRID_METATILE_ANIMATION *door = &LemuriaUnclesDoor;
-    Sint32                             mode = 0;
+    const MAP_EDIT *door = &LemuriaUnclesDoor;
+    Sint32          mode = 0;
 
     if (exit == LEMURIA_TO_LEMURIA_ROOMS_WEST_C && fdScriptGetFlag(FLAG_MET_KING_HYDROS))
     {
@@ -372,15 +372,16 @@ void scLemuriaTalkToLonelyChild(void)
     sySynch(1);
 }
 
-// Felix casts Cyclone on the lone clump of weeds south-east of the spring, metatiles (39, 67) to
-// (40, 68): leaves whirl up and the clump is gone, leaving bare grass.
-void scLemuriaCycloneWestWeeds(void)
+// Felix casts Cyclone on the lone clump of weeds at the foot of the cliff below the colonnade's
+// east end, west of the cow's pasture, metatiles (39, 71) to (40, 72): leaves whirl up and the
+// clump is gone, leaving bare grass.
+void scLemuriaCycloneLoneWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(37, 72, 2, 2, 39, 71, 2);
 }
 
 // Felix casts Cyclone on the weeds beside the tree in the cow's pasture, below the cliff under
-// Lunpa's tower, metatiles (49, 67) to (52, 69): leaves whirl up and the clumps are gone, leaving
+// Lunpa's tower, metatiles (49, 71) to (52, 73): leaves whirl up and the clumps are gone, leaving
 // bare grass.
 void scLemuriaCyclonePastureWeeds(void)
 {
@@ -388,14 +389,14 @@ void scLemuriaCyclonePastureWeeds(void)
 }
 
 // Felix casts Cyclone on the clump of weeds just south of the cow in its pasture, metatile (53,
-// 65): leaves whirl up and the clump is gone.
+// 69): leaves whirl up and the clump is gone.
 void scLemuriaCycloneWeedsSouthOfCow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(52, 69, 1, 1, 53, 69, 2);
 }
 
 // Felix casts Cyclone on the clump of weeds just north of the cow, at the foot of the cliff the
-// vine hangs down, metatile (52, 60): leaves whirl up and the clump is gone.
+// vine hangs down, metatile (52, 64): leaves whirl up and the clump is gone.
 void scLemuriaCycloneWeedsNorthOfCow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(53, 64, 1, 1, 52, 64, 2);
@@ -409,7 +410,7 @@ enum
 };
 
 // Felix casts Cyclone over the south of the weeds beside the tree in the cow's pasture, metatile
-// (50, 69): the clumps are gone as for scLemuriaCyclonePastureWeeds, and a Hard Nut lies in the
+// (50, 73): the clumps are gone as for scLemuriaCyclonePastureWeeds, and a Hard Nut lies in the
 // grass where they were until it is picked up. If Felix stands on that very spot he hops a step
 // east off it.
 void scLemuriaCycloneHardNutWeeds(void)
@@ -699,6 +700,15 @@ Sint16 LemuriaRippleLines[2][160] BSS_DATA ALIGNED(16);
 // Background palette `n`, as the water's colour cycle turns it.
 #define WATER_PALETTE(n) ((volatile Uint16 *)&BG_PLTT_COLOR(n, 0))
 
+// The water's two palettes. The streams that run down either side of the avenue below the palace
+// take the lighter blues; their heads under the palace and the falls where they drop into the two
+// pools take the darker ones.
+enum
+{
+    WATER_STREAMS_PALETTE = 7,
+    WATER_FALLS_PALETTE   = 8
+};
+
 // The water's cycling colours in each of its palettes, 1 to 14: all but the palette's first and
 // last.
 enum
@@ -707,7 +717,7 @@ enum
     WATER_CYCLE_LAST_COLOR  = 14
 };
 
-// Every fourth tick rotates the water's colours of background palettes 7 and 8 by one place.
+// Every fourth tick rotates the colours of the streams and of their falls by one place.
 void scLemuriaCycleWaterColors(void)
 {
     if ((TickCount & 3) == 0)
@@ -715,14 +725,14 @@ void scLemuriaCycleWaterColors(void)
         Sint16 saved;
         Sint32 i;
 
-        saved = WATER_PALETTE(7)[WATER_CYCLE_LAST_COLOR];
+        saved = WATER_PALETTE(WATER_STREAMS_PALETTE)[WATER_CYCLE_LAST_COLOR];
         for (i = WATER_CYCLE_LAST_COLOR; i != WATER_CYCLE_FIRST_COLOR; i--)
-            WATER_PALETTE(7)[i] = WATER_PALETTE(7)[i - 1];
-        WATER_PALETTE(7)[WATER_CYCLE_FIRST_COLOR] = saved;
-        saved                                     = WATER_PALETTE(8)[WATER_CYCLE_LAST_COLOR];
+            WATER_PALETTE(WATER_STREAMS_PALETTE)[i] = WATER_PALETTE(WATER_STREAMS_PALETTE)[i - 1];
+        WATER_PALETTE(WATER_STREAMS_PALETTE)[WATER_CYCLE_FIRST_COLOR] = saved;
+        saved = WATER_PALETTE(WATER_FALLS_PALETTE)[WATER_CYCLE_LAST_COLOR];
         for (i = WATER_CYCLE_LAST_COLOR; i != WATER_CYCLE_FIRST_COLOR; i--)
-            WATER_PALETTE(8)[i] = WATER_PALETTE(8)[i - 1];
-        WATER_PALETTE(8)[WATER_CYCLE_FIRST_COLOR] = saved;
+            WATER_PALETTE(WATER_FALLS_PALETTE)[i] = WATER_PALETTE(WATER_FALLS_PALETTE)[i - 1];
+        WATER_PALETTE(WATER_FALLS_PALETTE)[WATER_CYCLE_FIRST_COLOR] = saved;
     }
 }
 
@@ -754,6 +764,8 @@ void scLemuriaFillRippleLines(void)
 {
     MAP_LAYER *layer = fdMapGridGetLayer(1);
     Sint16    *lines = LemuriaRippleLines[LemuriaRippleBuffer ^ 1];
+    // FAKEMATCH(temporary): count, a pointer standing in for the line counter's own address, the
+    // second word of a pair whose first takes each sine; as a plain Sint32 line counter.
     FIXED      v[2];
     Sint32    *count = &v[1];
     FIXED      sine;
@@ -1329,7 +1341,7 @@ void scLemuriaTakeLeaderLayer(void)
     fdActorTakeLeaderLayer();
 }
 
-extern Uint16               LemuriaWindowOpening[];
+extern Uint16 LemuriaWindowOpening[];
 
 // clang-format off
 // The two children walk round the same square of the town's west, (40, 904) to (88, 952), from
@@ -1455,48 +1467,48 @@ ACTOR_PLACE ActorPlacements[] = {
 
 // How a door opens, as two ticks of metatiles copied over the closed door.
 Uint16 LemuriaDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(2, 1, 1, 1, 6),
-    MAPGRID_ANIMATION_STEP(2, 2, 1, 1, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(2, 1, 1, 1, 6),
+    MAP_EDIT_STEP_ROW(2, 2, 1, 1, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The same for the Senate's and the palace's doors, two metatiles wide.
 Uint16 LemuriaWideDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(0, 1, 2, 1, 6),
-    MAPGRID_ANIMATION_STEP(0, 2, 2, 1, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 1, 2, 1, 6),
+    MAP_EDIT_STEP_ROW(0, 2, 2, 1, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The window on Lunpa's balcony opens in one tick.
 Uint16 LemuriaWindowOpening[] = {
-    MAPGRID_ANIMATION_STEP(3, 1, 1, 1, 0),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(3, 1, 1, 1, 0),
+    MAP_EDIT_STEPS_END,
 };
 // clang-format on
 
 // The opening of the door of Piers's uncle's house, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaUnclesDoor      = {LemuriaDoorOpening, 22, 47};
+MAP_EDIT      LemuriaUnclesDoor      = {LemuriaDoorOpening, 22, 47};
 
 // The opening of the door of the girl's house, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaGirlsHouseDoor  = {LemuriaDoorOpening, 35, 47};
+MAP_EDIT      LemuriaGirlsHouseDoor  = {LemuriaDoorOpening, 35, 47};
 
 // The Senate's door's opening, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaSenateDoor      = {LemuriaWideDoorOpening, 9, 40};
+MAP_EDIT      LemuriaSenateDoor      = {LemuriaWideDoorOpening, 9, 40};
 
 // The opening of the window on the middle balcony of Lunpa's tower, which Lunpa opened for the
 // party, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaLunpasWindow    = {LemuriaWindowOpening, 54, 45};
+MAP_EDIT      LemuriaLunpasWindow    = {LemuriaWindowOpening, 54, 45};
 
 // The palace front door's opening, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaPalaceFrontDoor = {LemuriaWideDoorOpening, 28, 20};
+MAP_EDIT      LemuriaPalaceFrontDoor = {LemuriaWideDoorOpening, 28, 20};
 
 // The palace upper door's opening, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaPalaceUpperDoor = {LemuriaWideDoorOpening, 28, 13};
+MAP_EDIT      LemuriaPalaceUpperDoor = {LemuriaWideDoorOpening, 28, 13};
 
 // The opening of the front door of Lunpa's tower, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LemuriaLunpasDoor      = {LemuriaDoorOpening, 54, 50};
+MAP_EDIT      LemuriaLunpasDoor      = {LemuriaDoorOpening, 54, 50};
 
-CUE                         SceneCues[]            = {
+CUE           SceneCues[]            = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      LEMURIA_TO_LEMURIA_ROOMS_WEST_A, CONDITION_ALWAYS,
      SCRIPT_REF(scLemuriaEnterDoor)},
@@ -1655,8 +1667,8 @@ CUE                         SceneCues[]            = {
      ACTOR_SPROUT, FLAG_LEMURIA_VINE_GROWN,
      SCRIPT_REF(scLemuriaGrowVine)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
-     METATILE_BEHAVIOR_LEMURIA_WEST_WEEDS, CONDITION_ALWAYS,
-     SCRIPT_REF(scLemuriaCycloneWestWeeds)},
+     METATILE_BEHAVIOR_LEMURIA_LONE_WEEDS, CONDITION_ALWAYS,
+     SCRIPT_REF(scLemuriaCycloneLoneWeeds)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
      METATILE_BEHAVIOR_LEMURIA_PASTURE_WEEDS, CONDITION_ALWAYS,
      SCRIPT_REF(scLemuriaCyclonePastureWeeds)},

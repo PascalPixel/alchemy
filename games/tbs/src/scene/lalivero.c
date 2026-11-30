@@ -1245,14 +1245,14 @@ Sint16 LaliveroDoorMetatiles[][2] = {
     { 0, 0 }, { 22, 15 }, { 27, 18 }, { 0, 0 },
 };
 Uint16 LaliveroDoorOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(33, 0, 1, 2, 8),
-    MAPGRID_ANIMATION_STEP(34, 0, 1, 2, 1),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(33, 0, 1, 2, 8),
+    MAP_EDIT_STEP_ROW(34, 0, 1, 2, 1),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 LaliveroGateOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(34, 2, 2, 2, 8),
-    MAPGRID_ANIMATION_STEP(36, 2, 2, 2, 1),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(34, 2, 2, 2, 8),
+    MAP_EDIT_STEP_ROW(36, 2, 2, 2, 1),
+    MAP_EDIT_STEPS_END,
 };
 
 CUE LaliveroCues[] = {

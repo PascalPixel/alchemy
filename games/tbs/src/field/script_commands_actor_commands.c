@@ -236,7 +236,7 @@ void fdActorLaunchFromLeader(Uint32 actorId, Sint32 xOffset, Sint32 zOffset, Sin
         fdActorSelectAnimationStub(actor, ANIM_WALK);
         fdActorSetDestinationOffsetById(actorId, xOffset, zOffset);
         fdActorStartScriptStub(actor, (const Sint32 *)&ActorLaunchScript);
-        actor->timer = facing;
+        actor->scriptParameter = facing;
     }
 }
 
@@ -396,13 +396,13 @@ void fdActorJump(Uint32 actorId, Sint32 speed, Sint32 ticks)
     }
 }
 
-// The most times a repeated motion repeats: ActorVariantScripts holds the motion that many times
+// The most times a repeated motion repeats: RepeatedSquashScript holds the motion that many times
 // over, REPEATED_MOTION_SCRIPT_BYTES (32 words) each.
 #define REPEATED_MOTION_MAX          3
 #define REPEATED_MOTION_SCRIPT_BYTES (32 * sizeof(Sint32))
 
 // Makes an actor squash and spring back count times (1 to REPEATED_MOTION_MAX), through
-// ActorVariantScripts.
+// RepeatedSquashScript.
 void fdActorStartRepeatedMotion(Uint32 actorId, Sint32 count)
 {
     ACTOR *actor;
@@ -416,7 +416,7 @@ void fdActorStartRepeatedMotion(Uint32 actorId, Sint32 count)
         }
         // Start count motions from the script's end.
         fdActorStartScriptStub(actor,
-                               ActorVariantScripts
+                               RepeatedSquashScript
                                    + (REPEATED_MOTION_MAX - count)
                                          * (REPEATED_MOTION_SCRIPT_BYTES / 4));
     }
@@ -475,11 +475,11 @@ void fdEffectSpawnDustPuff(ACTOR *src, Sint32 color)
         {
             case 1:
                 fdActorSelectAnimationStub(actor, 2);
-                fdActorStartScriptStub(actor, (const Sint32 *)FieldEffectBurstParticleScriptA);
+                fdActorStartScriptStub(actor, (const Sint32 *)DustPuffLongScript);
                 break;
             default:
                 fdActorSelectAnimationStub(actor, 1);
-                fdActorStartScriptStub(actor, (const Sint32 *)FieldEffectBurstParticleScriptB);
+                fdActorStartScriptStub(actor, (const Sint32 *)DustPuffShortScript);
                 break;
         }
 
@@ -494,7 +494,7 @@ void fdEffectSpawnDustPuff(ACTOR *src, Sint32 color)
         speed                    = syRandom() % 15 - 7;
         speed                  <<= 1;
         actor->speedLimit        = toFIXED(1) / 10 * speed;
-        actor->timer             = 0;
+        actor->scriptParameter   = 0;
         actor->update            = fdEffectUpdateDustPuff;
         sprite->flags            = 0;
         sprite->image.priority   = src->sprite->image.priority;
@@ -759,7 +759,7 @@ void fdActorSetSpriteColor(ACTOR *actor, Sint32 color)
 // The actor in fdActorWatchAndStartScript's targetId, below its enum ACTOR_WATCH_FLAG bits.
 #define ACTOR_WATCH_ACTOR_MASK 0xff
 // The distance, in pixels, a follower stays behind the actor it watches (fdActorMoveTowardTarget
-// reads it from the follower's timer).
+// reads it from the follower's scriptParameter).
 #define FOLLOW_DISTANCE        40
 
 // Makes an actor follow the actor in targetId's ACTOR_WATCH_ACTOR_MASK bits and starts script on
@@ -776,24 +776,24 @@ void fdActorWatchAndStartScript(Uint32 actorId, Sint32 targetId, const void *scr
         follower->watchedActor = (union ACTOR_OR_EFFECT *)target;
         if (!(targetId & ACTOR_WATCH_KEEP_MOTION))
         {
-            follower->timer          = FOLLOW_DISTANCE;
-            follower->acceleration   = target->acceleration * 2;
-            follower->speedLimit     = target->speedLimit;
-            follower->collisionFlags = 0;
+            follower->scriptParameter = FOLLOW_DISTANCE;
+            follower->acceleration    = target->acceleration * 2;
+            follower->speedLimit      = target->speedLimit;
+            follower->collisionFlags  = 0;
         }
         fdActorStartScriptStub(follower, script);
     }
 }
 
-// SC_CALL function that turns an actor toward the angle kept in its timer: the whole way when
-// within 1/16 turn, otherwise 1/32 turn.
+// SC_CALL function that turns an actor toward the angle kept in its scriptParameter: the whole way
+// when within 1/16 turn, otherwise 1/32 turn.
 Sint32 fdActorStepAngle(ACTOR *actor)
 {
     Sint32 delta = 0;
 
     if (actor != NULL)
     {
-        Sint32 targetAngle  = (Uint16)actor->timer;
+        Sint32 targetAngle  = (Uint16)actor->scriptParameter;
         Sint32 currentAngle = actor->facing;
         delta               = (Sint16)(targetAngle - currentAngle);
         if (delta != 0)
@@ -831,7 +831,7 @@ void fdActorFaceDirectionById(Sint32 actorId, Sint32 angle, Sint32 ticks)
 
     if (actor != NULL)
     {
-        actor->timer = angle;
+        actor->scriptParameter = angle;
         fdActorStartScriptStub(actor, (const Sint32 *)ActorStepAngleScript);
         fdScriptWait(ticks);
     }

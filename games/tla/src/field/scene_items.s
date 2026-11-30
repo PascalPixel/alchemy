@@ -49,7 +49,7 @@ SceneItems:
 	@ "The chest was already open." before it gives the Herb.
 	item CONTAINER_CHEST, 0, 0xf00, ITEM_HERB
 	scene_items GatewayCave, -1
-	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_F0, 0
+	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_FIRST + 0xf0, 0
 	scene_items DailaFlooded, -1
 	item EXAMINE_JAR, 1, 0xf01, ITEM_HERB
 	item EXAMINE_BARREL, 2, 0xf02, ITEM_SMOKE_BOMB
@@ -103,14 +103,14 @@ SceneItems:
 	scene_items YampiDesertBlitz, -1
 	item CONTAINER_CHEST, 1, 0xf19, ITEM_ANTIDOTE
 	scene_items YampiDesertPsynergyStone, -1
-	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_F2, 0
+	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_FIRST + 0xf2, 0
 	scene_items YampiDesertPuddles, -1
 	item CONTAINER_GROUND, 1, 0xf89, CONTAINER_COINS + 315
 	scene_items YampiDesertSandSlides, -1
 	item CONTAINER_CHEST, 1, 0x88e, ITEM_LUCKY_MEDAL
 	item CONTAINER_CHEST, 2, 0xf1a, ITEM_TRAINERS_WHIP
 	scene_items YampiDesertSouthExit, -1
-	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_F4, 0
+	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_FIRST + 0xf4, 0
 	scene_items YampiDesertCavern, -1
 	item CONTAINER_CHEST, 1, 0xf1b, ITEM_HARD_NUT
 	item CONTAINER_CHEST, 2, 0xf1c, ITEM_BLOW_MACE
@@ -171,7 +171,7 @@ SceneItems:
 	item CONTAINER_CHEST, 1, 0xf37, ITEM_FUJIN_SHIELD
 	scene_items AirsRockInsideEntrance, -1
 	item CONTAINER_CHEST, 5, 0xf38, ITEM_VIAL
-	item CONTAINER_PSYNERGY_STONE, 6, FLAG_AREA_TEMP_FE, 0
+	item CONTAINER_PSYNERGY_STONE, 6, FLAG_AREA_TEMP_FIRST + 0xfe, 0
 	scene_items AirsRockInsideStatues, -1
 	item CONTAINER_CHEST, 7, 0xf39, ITEM_CLARITY_CIRCLET
 	scene_items AirsRockInsideHall, -1
@@ -203,9 +203,9 @@ SceneItems:
 	scene_items KibomboMountainsCavern, -1
 	item EXAMINE_WOODEN_BOX, 1, 0xf4c, ITEM_SMOKE_BOMB
 	scene_items KibomboStatueGrounds, -1
-	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_60, 0
+	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_FIRST + 0x60, 0
 	scene_items KibomboStatueGroundsCeremony, -1
-	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_60, 0
+	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_FIRST + 0x60, 0
 	scene_items Kibombo, -1
 	item EXAMINE_JAR, 10, 0xf4e, ITEM_LUCKY_PEPPER
 	scene_items KibomboCeremony, -1
@@ -241,7 +241,7 @@ SceneItems:
 	scene_items WestIndraIslet, -1
 	item EXAMINE_BARREL, 1, 0xf5a, ITEM_LUCKY_MEDAL
 	scene_items EastTundariaIslet, -1
-	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_40, 0
+	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_FIRST + 0x40, 0
 	scene_items SoutheastAngaraIslet, -1
 	item EXAMINE_WOODEN_BOX, 2, 0xf5b, ITEM_LUCKY_MEDAL
 	scene_items SeaOfTimeIslet, -1
@@ -290,7 +290,7 @@ SceneItems:
 	item CONTAINER_CHEST, 100, 0xf6f, ITEM_RUSTY_SWORD_ROBBERS_BLADE
 	scene_items AquaRockInsideVents, -1
 	item CONTAINER_CHEST, 100, 0xf70, ITEM_CRYSTAL_POWDER
-	item CONTAINER_PSYNERGY_STONE, 101, FLAG_AREA_TEMP_FE, 0
+	item CONTAINER_PSYNERGY_STONE, 101, FLAG_AREA_TEMP_FIRST + 0xfe, 0
 	scene_items AquaRockInsideEntrance, -1
 	item CONTAINER_CHEST, 100, 0xf71, ITEM_VIAL
 	scene_items AquaRockInsideWaterfall, -1
@@ -437,7 +437,7 @@ SceneItems:
 	scene_items JupiterLighthouseEntrance, -1
 	item CONTAINER_GROUND, 1, FLAG_JUPITER_LIGHTHOUSE_MINT, ITEM_MINT
 	scene_items JupiterLighthouseBasementPsynergyStone, -1
-	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_00, 0
+	item CONTAINER_PSYNERGY_STONE, 1, FLAG_AREA_TEMP_FIRST + 0x00, 0
 	scene_items JupiterLighthouseSideHalls, -1
 	item CONTAINER_CHEST, 100, 0xfe3, ITEM_ERINYES_TUNIC
 	scene_items JupiterLighthouseLockedDoors, -1

@@ -39,10 +39,10 @@
 // thawed; set again, it only rises and falls back.
 #define FLAG_MARS_STAR_SET              0xa9e
 // Both fireballs have reached the ice: Burst can break it.
-#define FLAG_BURST_CAN_BREAK_DRAGON_ICE FLAG_SCENE_TEMP_33
+#define FLAG_BURST_CAN_BREAK_DRAGON_ICE FLAG_SCENE_TEMP(0x33)
 // In every edition but the Japanese: the ice is burst, and fireballs still on their way no longer
 // crack it.
-#define FLAG_DRAGON_ICE_BURST           FLAG_SCENE_TEMP_38
+#define FLAG_DRAGON_ICE_BURST           FLAG_SCENE_TEMP(0x38)
 
 // The room's own ways between its parts: the dragon hall's south end and the west doorway of a long
 // corridor lead to each other, and the corridor's east doorway to the south end of a small room,
@@ -613,6 +613,16 @@ void scMarsLighthouseStarRoomDrawStarWithLeader(ACTOR *actor)
     ((FIELD_SPR *)actor->sprite)->priority = ((FIELD_SPR *)leader->sprite)->priority;
 }
 
+// Loads the Mars Star's item icon into the sprite's tiles, for an actor that shows the star.
+static __inline__ void LoadMarsStarIcon(FIELD_SPR *sprite)
+{
+    ICON_TRANSFER *glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+
+    gmItemLoadIcon(ITEM_MARS_STAR);
+    mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+}
+
 // The Mars Star as an actor on the floor by Agatio, rising first when asked.
 void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise)
 {
@@ -620,6 +630,8 @@ void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise)
     ICON_TRANSFER *glyph;
     ACTOR         *actor;
     FIELD_SPR     *sprite;
+    // FAKEMATCH(temporary): size and clear, the icon buffer's size and a zero held in locals; as
+    // sizeof(ICON_TRANSFER) and 0 written in place.
     Sint32         size;
     Uint8          clear = 0;
 
@@ -788,11 +800,10 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void);
 // turns back to fire; the star falls back out.
 void scMarsLighthouseStarRoomUseMarsStar(void)
 {
-    ACTOR        **slot;
-    ACTOR         *actor;
-    FIELD_SPR     *sprite;
-    ICON_TRANSFER *glyph;
-    PALETTE_FADE  *fade;
+    ACTOR       **slot;
+    ACTOR        *actor;
+    FIELD_SPR    *sprite;
+    PALETTE_FADE *fade;
 
     fade = RamHeapSlots->paletteFade;
     fdScriptStart();
@@ -816,10 +827,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
         actor->retainSpriteCache  = ACTOR_KEEP_SPRITE_VRAM;
         sprite->count             = 0;
         actor->priorityFlags     |= ACTOR_PRIORITY_UNDERFOOT;
-        glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
-        gmItemLoadIcon(ITEM_MARS_STAR);
-        mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        LoadMarsStarIcon(sprite);
     }
     scFieldScriptWait(20);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
@@ -906,12 +914,11 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
 // turns back to fire; the star falls back out.
 void scMarsLighthouseStarRoomUseMarsStar(void)
 {
-    Sint32         flag;
-    ACTOR        **slot, **placedStarSlot;
-    ACTOR         *actor, *placedStar;
-    FIELD_SPR     *sprite, *placedStarSprite;
-    ICON_TRANSFER *glyph, *placedStarGlyph;
-    Uint16        *palette;
+    Sint32     flag;
+    ACTOR    **slot, **placedStarSlot;
+    ACTOR     *actor, *placedStar;
+    FIELD_SPR *sprite, *placedStarSprite;
+    Uint16    *palette;
 
     flag = fdScriptGetFlag(FLAG_MARS_STAR_SET);
     if (flag == 0)
@@ -941,10 +948,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
             actor->retainSpriteCache  = ACTOR_KEEP_SPRITE_VRAM;
             sprite->count             = 0;
             actor->priorityFlags     |= ACTOR_PRIORITY_UNDERFOOT;
-            glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
-            gmItemLoadIcon(ITEM_MARS_STAR);
-            mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-            syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+            LoadMarsStarIcon(sprite);
         }
         scFieldScriptWait(20);
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
@@ -990,6 +994,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     sySynch(1);
     fdScriptPlaySound(SE_GEM_SET);
+    // The star set in the dragon head's face, made as the star above.
     placedStarSlot = &MarsLighthouseStarRoomMarsStar;
     placedStar = scFieldActorCreate(SPRITE_UNSEEN_MARKER, toFIXED(680), toFIXED(8), toFIXED(147));
     *placedStarSlot = placedStar;
@@ -1004,10 +1009,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
         placedStar->motionFlags        = 0;
         placedStar->retainSpriteCache  = ACTOR_KEEP_SPRITE_VRAM;
         placedStar->priorityFlags     |= ACTOR_PRIORITY_UNDERFOOT;
-        placedStarGlyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
-        gmItemLoadIcon(ITEM_MARS_STAR);
-        mnVRAMLoad(placedStarSprite->slot, ICON_TILE_BYTES, placedStarGlyph->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        LoadMarsStarIcon(placedStarSprite);
     }
     scFieldScriptWait(20);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
@@ -1126,7 +1128,8 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void)
     if (frame & 1)
         return;
     // Each side makes its own spark, in turn: x is a random 28 pixels from the strip's west edge, z
-    // a random 120 from SPARKS_Z.
+    // a random 120 from SPARKS_Z. FAKEMATCH(temporary): the random numbers scaled by shifts of a
+    // local; as toFIXED(syRandomBelow(28)) and toFIXED(syRandomBelow(120)).
     if ((frame >> 1) & 1)
     {
         r       = syRandom();
@@ -1736,9 +1739,7 @@ CUE SceneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      8, CONDITION_ALWAYS,
      MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_DRAGON_FACE_NORTHWEST},
-    // XXX: the stairs at 9 and the doorways at 10 and 11 name exits SceneExits has no row for, so
-    // they would take the party to the first entrance; walking onto each would show where they
-    // lead.
+    // Unused: no metatile of the map carries exit 9, 10 or 11, and SceneExits has no row for them.
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},

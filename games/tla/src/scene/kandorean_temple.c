@@ -95,13 +95,42 @@ typedef enum KANDOREAN_TEMPLE_VENT_ROOM_ACTOR_ID
     ACTOR_EAST_COLUMN_FOOT
 } KANDOREAN_TEMPLE_VENT_ROOM_ACTOR_ID;
 
+// Where the vent room's covers rest, in pixels, and the metatiles under them, walled off while
+// their vents blow; and the metatile of the map's top row copied over each to carry a leader
+// riding the cover up to the lift above.
+#define WEST_COVER_X              216
+#define WEST_COVER_Z              216
+#define WEST_COVER_METATILE_X     13
+#define WEST_COVER_METATILE_Z     13
+#define WEST_COVER_CARRY_METATILE 22
+#define EAST_COVER_X              376
+#define EAST_COVER_Z              248
+#define EAST_COVER_METATILE_X     23
+#define EAST_COVER_METATILE_Z     15
+#define EAST_COVER_CARRY_METATILE 23
+
+// Where the lift room's lifts stand, in pixels, their columns 4 pixels north of them, and the
+// metatiles under them, free while they stand level with the floor; and the metatile of the map's
+// top row copied over each to take a leader riding it down.
+#define WEST_LIFT_X               440
+#define WEST_LIFT_Z               204
+#define WEST_LIFT_METATILE_X      27
+#define WEST_LIFT_METATILE_Z      12
+#define WEST_LIFT_CARRY_METATILE  21
+#define EAST_LIFT_X               600
+#define EAST_LIFT_Z               236
+#define EAST_LIFT_METATILE_X      37
+#define EAST_LIFT_METATILE_Z      14
+#define EAST_LIFT_CARRY_METATILE  22
+
 // Fog's room's actors (SceneIdKandoreanTempleFog), numbering the rows of
 // KandoreanTempleFogRoomPlacements.
 typedef enum KANDOREAN_TEMPLE_FOG_ROOM_ACTOR_ID
 {
-    // The posts of the rope Lash ties across to Fog's ledge.
-    ACTOR_FOG_ROPE_POST = ACTOR_FIRST_PLACED,
-    ACTOR_FOG_ROPE_OTHER_POST,
+    // The posts of the rope Lash ties across to Fog's ledge: the one on the floor below, the rope
+    // coiled at its foot, and the one up on the ledge beside Fog.
+    ACTOR_FOG_ROPE_FLOOR_POST = ACTOR_FIRST_PLACED,
+    ACTOR_FOG_ROPE_LEDGE_POST,
     // The student who has given up on the test: "It seems I may not have been ready after all..."
     // He sits on the floor, squashing and stretching now and then, until the party has met Poi.
     ACTOR_STUDENT_WHO_GAVE_UP,
@@ -237,38 +266,38 @@ enum
 {
     // The leader stands on the lift room's west or east lift, or on the vent room's west or east
     // cover.
-    FLAG_ON_WEST_LIFT           = FLAG_SCENE_TEMP_08,
-    FLAG_ON_EAST_LIFT           = FLAG_SCENE_TEMP_09,
+    FLAG_ON_WEST_LIFT           = FLAG_SCENE_TEMP(0x08),
+    FLAG_ON_EAST_LIFT           = FLAG_SCENE_TEMP(0x09),
     // Move has lifted the vent room's pillar off a vent's cover.
-    FLAG_PILLAR_LIFTED_OFF_VENT = FLAG_SCENE_TEMP_0A,
+    FLAG_PILLAR_LIFTED_OFF_VENT = FLAG_SCENE_TEMP(0x0a),
     // Move is carrying the vent room's pillar.
-    FLAG_PILLAR_MOVING          = FLAG_SCENE_TEMP_0B,
+    FLAG_PILLAR_MOVING          = FLAG_SCENE_TEMP(0x0b),
     // The vent room's west or east vent blows, its column of water rising out of its hole under its
     // cover.
-    FLAG_WEST_VENT_BLOWING      = FLAG_SCENE_TEMP_0C,
-    FLAG_EAST_VENT_BLOWING      = FLAG_SCENE_TEMP_0D,
+    FLAG_WEST_VENT_BLOWING      = FLAG_SCENE_TEMP(0x0c),
+    FLAG_EAST_VENT_BLOWING      = FLAG_SCENE_TEMP(0x0d),
     // The vents' rush of steam is playing (SE_WAVE).
-    FLAG_VENT_SOUND_PLAYING     = FLAG_SCENE_TEMP_0E,
+    FLAG_VENT_SOUND_PLAYING     = FLAG_SCENE_TEMP(0x0e),
     // Lash has tied the rope across to Fog, or the south rope of Poi's room.
-    FLAG_FOG_ROPE_TIED          = FLAG_SCENE_TEMP_0F,
-    FLAG_SOUTH_ROPE_TIED        = FLAG_SCENE_TEMP_0F,
+    FLAG_FOG_ROPE_TIED          = FLAG_SCENE_TEMP(0x0f),
+    FLAG_SOUTH_ROPE_TIED        = FLAG_SCENE_TEMP(0x0f),
     // The north rope of Poi's room is tied across.
-    FLAG_NORTH_ROPE_TIED        = FLAG_SCENE_TEMP_10,
+    FLAG_NORTH_ROPE_TIED        = FLAG_SCENE_TEMP(0x10),
     // The lift room's pillar blocks the shaft, so stepping over it no longer sinks Felix into it.
-    FLAG_PILLAR_BLOCKS_SHAFT    = FLAG_SCENE_TEMP_11,
+    FLAG_PILLAR_BLOCKS_SHAFT    = FLAG_SCENE_TEMP(0x11),
     // The door to the cave below Poi's statue, or the temple's door in the courtyard, is open.
-    FLAG_CAVE_DOOR_OPEN         = FLAG_SCENE_TEMP_12,
-    FLAG_TEMPLE_DOOR_OPEN       = FLAG_SCENE_TEMP_12,
+    FLAG_CAVE_DOOR_OPEN         = FLAG_SCENE_TEMP(0x12),
+    FLAG_TEMPLE_DOOR_OPEN       = FLAG_SCENE_TEMP(0x12),
     // Kraden has pointed out the suspicious wall by the gate on this visit.
-    FLAG_KRADEN_SAW_THE_WALL    = FLAG_SCENE_TEMP_30,
+    FLAG_KRADEN_SAW_THE_WALL    = FLAG_SCENE_TEMP(0x30),
     // Where the vent room's pillar stands, which also decides which of the lift room's lifts runs.
-    FLAG_PILLAR_ON_WEST_VENT    = FLAG_AREA_TEMP_00,
-    FLAG_PILLAR_ON_EAST_VENT    = FLAG_AREA_TEMP_01,
+    FLAG_PILLAR_ON_WEST_VENT    = FLAG_AREA_TEMP(0x00),
+    FLAG_PILLAR_ON_EAST_VENT    = FLAG_AREA_TEMP(0x01),
     // Where Move has chucked the Chestbeaters' room's pot of boiling water.
-    FLAG_POT_PUSHED_WEST        = FLAG_AREA_TEMP_02,
-    FLAG_POT_PUSHED_EAST        = FLAG_AREA_TEMP_03,
+    FLAG_POT_PUSHED_WEST        = FLAG_AREA_TEMP(0x02),
+    FLAG_POT_PUSHED_EAST        = FLAG_AREA_TEMP(0x03),
     // The pot is out of the way, and the floor no longer burns.
-    FLAG_POT_MOVED              = FLAG_AREA_TEMP_04
+    FLAG_POT_MOVED              = FLAG_AREA_TEMP(0x04)
 };
 
 Sint32 KandoreanTempleSplashRingCounter BSS_DATA;
@@ -910,14 +939,16 @@ void scKandoreanTempleBlowStream(void)
 void scKandoreanTempleLowerWestColumn(Sint32 id)
 {
     fdActorGetById(id)->scaleY = toFIXED(1) / 32;
-    scFieldActorSetPosAndResetMotion(fdActorGetById(id), toFIXED(216), 0, toFIXED(216));
+    scFieldActorSetPosAndResetMotion(
+        fdActorGetById(id), toFIXED(WEST_COVER_X), 0, toFIXED(WEST_COVER_Z));
 }
 
 // Lowers a piece of the east column flat under its cover.
 void scKandoreanTempleLowerEastColumn(Sint32 id)
 {
     fdActorGetById(id)->scaleY = toFIXED(1) / 32;
-    scFieldActorSetPosAndResetMotion(fdActorGetById(id), toFIXED(376), 0, toFIXED(248));
+    scFieldActorSetPosAndResetMotion(
+        fdActorGetById(id), toFIXED(EAST_COVER_X), 0, toFIXED(EAST_COVER_Z));
 }
 
 // Grows a column piece by scale and raises it by dy.
@@ -1012,8 +1043,8 @@ Bool scKandoreanTempleIsEastVentBlocked(void)
 
 DEFINE_KANDOREAN_TEMPLE_START_VENT(KandoreanTempleStartWestVent,
                                    ACTOR_WEST_VENT_COVER,
-                                   216,
-                                   216,
+                                   WEST_COVER_X,
+                                   WEST_COVER_Z,
                                    ACTOR_WEST_COLUMN_TOP,
                                    ACTOR_WEST_COLUMN_UPPER_PIECE,
                                    ACTOR_WEST_COLUMN_MIDDLE_PIECE,
@@ -1027,8 +1058,8 @@ DEFINE_KANDOREAN_TEMPLE_START_VENT(KandoreanTempleStartWestVent,
 
 DEFINE_KANDOREAN_TEMPLE_START_VENT(KandoreanTempleStartEastVent,
                                    ACTOR_EAST_VENT_COVER,
-                                   376,
-                                   248,
+                                   EAST_COVER_X,
+                                   EAST_COVER_Z,
                                    ACTOR_EAST_COLUMN_TOP,
                                    ACTOR_EAST_COLUMN_UPPER_PIECE,
                                    ACTOR_EAST_COLUMN_MIDDLE_PIECE,
@@ -1232,12 +1263,11 @@ typedef enum VENT_TICK
             }                                                                                      \
             else                                                                                   \
             {                                                                                      \
-                Sint32 none = isBlocked();                                                         \
-                if (none != 0)                                                                     \
+                if (isBlocked() != 0)                                                              \
                     return;                                                                        \
                 *timer += syRandomBelow(128);                                                      \
                 if ((Uint32)*timer > (syRandomBelow(10000)) + 10000)                               \
-                    *timer = none;                                                                 \
+                    *timer = 0;                                                                    \
             }                                                                                      \
         }                                                                                          \
         timerVar++;                                                                                \
@@ -1251,12 +1281,12 @@ DEFINE_KANDOREAN_TEMPLE_RUN_VENT(KandoreanTempleRunWestVent,
                                  FLAG_WEST_VENT_BLOWING,
                                  scKandoreanTempleIsWestVentBlocked,
                                  KandoreanTempleStartWestVent,
-                                 13,
-                                 13,
-                                 22,
+                                 WEST_COVER_METATILE_X,
+                                 WEST_COVER_METATILE_Z,
+                                 WEST_COVER_CARRY_METATILE,
                                  ACTOR_WEST_VENT_COVER,
-                                 216,
-                                 216,
+                                 WEST_COVER_X,
+                                 WEST_COVER_Z,
                                  ACTOR_WEST_COLUMN_TOP,
                                  ACTOR_WEST_COLUMN_UPPER_PIECE,
                                  ACTOR_WEST_COLUMN_MIDDLE_PIECE,
@@ -1273,12 +1303,12 @@ DEFINE_KANDOREAN_TEMPLE_RUN_VENT(KandoreanTempleRunEastVent,
                                  FLAG_EAST_VENT_BLOWING,
                                  scKandoreanTempleIsEastVentBlocked,
                                  KandoreanTempleStartEastVent,
-                                 23,
-                                 15,
-                                 23,
+                                 EAST_COVER_METATILE_X,
+                                 EAST_COVER_METATILE_Z,
+                                 EAST_COVER_CARRY_METATILE,
                                  ACTOR_EAST_VENT_COVER,
-                                 376,
-                                 248,
+                                 EAST_COVER_X,
+                                 EAST_COVER_Z,
                                  ACTOR_EAST_COLUMN_TOP,
                                  ACTOR_EAST_COLUMN_UPPER_PIECE,
                                  ACTOR_EAST_COLUMN_MIDDLE_PIECE,
@@ -1387,11 +1417,11 @@ DEFINE_KANDOREAN_TEMPLE_RUN_LIFT(KandoreanTempleRunWestLift,
                                  ACTOR_WEST_LIFT_COLUMN,
                                  KandoreanTempleWestTimer,
                                  KandoreanTempleWestFloatPhase,
-                                 440,
-                                 204,
-                                 27,
-                                 12,
-                                 21,
+                                 WEST_LIFT_X,
+                                 WEST_LIFT_Z,
+                                 WEST_LIFT_METATILE_X,
+                                 WEST_LIFT_METATILE_Z,
+                                 WEST_LIFT_CARRY_METATILE,
                                  FLAG_ON_WEST_LIFT)
 
 // The lift room's east lift, the top of the east vent's column.
@@ -1400,11 +1430,11 @@ DEFINE_KANDOREAN_TEMPLE_RUN_LIFT(KandoreanTempleRunEastLift,
                                  ACTOR_EAST_LIFT_COLUMN,
                                  KandoreanTempleEastTimer,
                                  KandoreanTempleEastFloatPhase,
-                                 600,
-                                 236,
-                                 37,
-                                 14,
-                                 22,
+                                 EAST_LIFT_X,
+                                 EAST_LIFT_Z,
+                                 EAST_LIFT_METATILE_X,
+                                 EAST_LIFT_METATILE_Z,
+                                 EAST_LIFT_CARRY_METATILE,
                                  FLAG_ON_EAST_LIFT)
 
 // The vent room's event: notes whether the leader stands on a cover (where it cannot save), lets a
@@ -2188,14 +2218,14 @@ void scKandoreanTempleStartVentRoom(void)
     if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         scFieldActorSetPosAndResetMotion(
-            fdActorGetById(ACTOR_WEST_VENT_COVER), toFIXED(216), 0, toFIXED(216));
+            fdActorGetById(ACTOR_WEST_VENT_COVER), toFIXED(WEST_COVER_X), 0, toFIXED(WEST_COVER_Z));
         fdActorSetPos(ACTOR_WEST_COLUMN_TOP, 0, 0);
         fdActorSetPos(ACTOR_WEST_COLUMN_UPPER_PIECE, 0, 0);
         fdActorSetPos(ACTOR_WEST_COLUMN_MIDDLE_PIECE, 0, 0);
         fdActorSetPos(ACTOR_WEST_COLUMN_LOWER_PIECE, 0, 0);
         fdActorSetPos(ACTOR_WEST_COLUMN_FOOT, 0, 0);
         fdActorSetPosAndResetMotion(
-            fdActorGetById(ACTOR_EAST_VENT_COVER), toFIXED(376), 0, toFIXED(248));
+            fdActorGetById(ACTOR_EAST_VENT_COVER), toFIXED(EAST_COVER_X), 0, toFIXED(EAST_COVER_Z));
         fdActorSetPos(ACTOR_EAST_COLUMN_TOP, 0, 0);
         fdActorSetPos(ACTOR_EAST_COLUMN_UPPER_PIECE, 0, 0);
         fdActorSetPos(ACTOR_EAST_COLUMN_MIDDLE_PIECE, 0, 0);
@@ -2206,9 +2236,9 @@ void scKandoreanTempleStartVentRoom(void)
         syGameFlagClear(FLAG_EAST_VENT_BLOWING);
     }
     if (syGameFlagGet(FLAG_PILLAR_ON_WEST_VENT))
-        fdActorSetPos(ACTOR_VENT_ROOM_PILLAR, 216, 216);
+        fdActorSetPos(ACTOR_VENT_ROOM_PILLAR, WEST_COVER_X, WEST_COVER_Z);
     else if (syGameFlagGet(FLAG_PILLAR_ON_EAST_VENT))
-        fdActorSetPos(ACTOR_VENT_ROOM_PILLAR, 376, 248);
+        fdActorSetPos(ACTOR_VENT_ROOM_PILLAR, EAST_COVER_X, EAST_COVER_Z);
     REG_BLDALPHA                   = BLEND_ALPHA(8, 12);
     REG_BLDCNT                     = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     KandoreanTempleWestVentBlowing = 0;
@@ -2429,8 +2459,8 @@ void scKandoreanTempleLandFromAbove(void)
 
 DEFINE_KANDOREAN_TEMPLE_ARRIVE_ON_VENT(scKandoreanTempleArriveOnWestVent,
                                        ACTOR_WEST_VENT_COVER,
-                                       216,
-                                       216,
+                                       WEST_COVER_X,
+                                       WEST_COVER_Z,
                                        ACTOR_WEST_COLUMN_TOP,
                                        ACTOR_WEST_COLUMN_UPPER_PIECE,
                                        ACTOR_WEST_COLUMN_MIDDLE_PIECE,
@@ -2444,8 +2474,8 @@ DEFINE_KANDOREAN_TEMPLE_ARRIVE_ON_VENT(scKandoreanTempleArriveOnWestVent,
 
 DEFINE_KANDOREAN_TEMPLE_ARRIVE_ON_VENT(scKandoreanTempleArriveOnEastVent,
                                        ACTOR_EAST_VENT_COVER,
-                                       376,
-                                       248,
+                                       EAST_COVER_X,
+                                       EAST_COVER_Z,
                                        ACTOR_EAST_COLUMN_TOP,
                                        ACTOR_EAST_COLUMN_UPPER_PIECE,
                                        ACTOR_EAST_COLUMN_MIDDLE_PIECE,
@@ -2537,7 +2567,9 @@ void scKandoreanTempleSinkIntoTheSteam(void)
     syImportScriptSetExitRequest(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_SHAFT);
 }
 
-// Felix rises into view on a lift while its column grows under it.
+// Felix rises into view on a lift while its column grows under it: he and the column start at
+// (`x`, `z`), the lift under him at (`x`, `liftZ`), and once it stands level with the floor its
+// metatile (`metatileX`, `metatileZ`) is freed and its `timer` goes on from LIFT_RISEN.
 #define DEFINE_KANDOREAN_TEMPLE_RISE(                                                              \
     name, liftId, columnId, x, z, liftZ, metatileX, metatileZ, timer)                              \
     void name(void)                                                                                \
@@ -2593,11 +2625,11 @@ void scKandoreanTempleSinkIntoTheSteam(void)
 DEFINE_KANDOREAN_TEMPLE_RISE(scKandoreanTempleArriveOnWestLift,
                              ACTOR_WEST_LIFT,
                              ACTOR_WEST_LIFT_COLUMN,
-                             440,
-                             200,
-                             204,
-                             27,
-                             12,
+                             WEST_LIFT_X,
+                             WEST_LIFT_Z - 4,
+                             WEST_LIFT_Z,
+                             WEST_LIFT_METATILE_X,
+                             WEST_LIFT_METATILE_Z,
                              KandoreanTempleWestTimer)
 
 // Arriving on the east lift, metatile (37, 14), from the vent room below: Felix rises into the room
@@ -2605,11 +2637,11 @@ DEFINE_KANDOREAN_TEMPLE_RISE(scKandoreanTempleArriveOnWestLift,
 DEFINE_KANDOREAN_TEMPLE_RISE(scKandoreanTempleArriveOnEastLift,
                              ACTOR_EAST_LIFT,
                              ACTOR_EAST_LIFT_COLUMN,
-                             600,
-                             232,
-                             236,
-                             37,
-                             14,
+                             EAST_LIFT_X,
+                             EAST_LIFT_Z - 4,
+                             EAST_LIFT_Z,
+                             EAST_LIFT_METATILE_X,
+                             EAST_LIFT_METATILE_Z,
                              KandoreanTempleEastTimer)
 
 // Felix steps onto the west lift in the lift room, metatile (27, 12), while it stands risen: it
@@ -2685,7 +2717,7 @@ void scKandoreanTempleStartCurrentRoom(void)
 void scKandoreanTempleStartFogRoom(void)
 {
     fdRopeInit();
-    fdRopePlace(0, FLAG_FOG_ROPE_TIED, ACTOR_FOG_ROPE_POST, ACTOR_FOG_ROPE_OTHER_POST);
+    fdRopePlace(0, FLAG_FOG_ROPE_TIED, ACTOR_FOG_ROPE_FLOOR_POST, ACTOR_FOG_ROPE_LEDGE_POST);
     if (syGameFlagGet(FLAG_MET_POI))
     {
         fdActorSetPos(ACTOR_STUDENT_WHO_GAVE_UP, 0, 0);
@@ -3998,7 +4030,7 @@ CUE KandoreanTempleFogRoomCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      KANDOREAN_TEMPLE_FOG_TO_KANDOREAN_TEMPLE_MIMIC_SOUTH, CONDITION_ALWAYS,
      KANDOREAN_TEMPLE_FOG_TO_KANDOREAN_TEMPLE_MIMIC_SOUTH},
-    {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_FOG_ROPE_POST, FLAG_FOG_ROPE_TIED, 0},
+    {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_FOG_ROPE_FLOOR_POST, FLAG_FOG_ROPE_TIED, 0},
     {CUE_TALK, ACTOR_FOG, CONDITION_ALWAYS, SCRIPT_REF(scKandoreanTempleFightFog)},
     {CUE_STEP,
      METATILE_BEHAVIOR_BEHIND_POST, CONDITION_ALWAYS,

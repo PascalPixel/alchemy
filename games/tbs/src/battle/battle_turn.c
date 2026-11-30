@@ -337,7 +337,7 @@ void btActionOrderSort(BATTLE_ACTION *entries, Sint32 count)
 
             // DEAD: the unit, fetched and not used; the ROM keeps the call.
             gmUnitGetStub(entry->unitId);
-            action = gmAbilityGetDirectStub(gmDjinnGetAbilityIdStub(
+            action = gmAbilityGetDefinitionStub(gmDjinnGetAbilityIdStub(
                 DJINN_COMMAND_ELEMENT(entry->param), DJINN_COMMAND_INDEX(entry->param)));
             if (action->effect == ABILITY_EFFECT_DEFEND
                 || action->effect == ABILITY_EFFECT_TOTAL_DEFENSE

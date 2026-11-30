@@ -50,7 +50,7 @@ void mnShopInitState(void)
     shop = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(SHOP_STATE));
     fdEndBusyAndRevealStub();
     DMA_FILL32(0, shop, sizeof(SHOP_STATE));
-    shop->cursorFrame      = SHOP_CURSOR_ENTER_TICKS;
+    shop->cursorMoveTicks  = SHOP_CURSOR_ENTER_TICKS;
     shop->partyMemberCount = gmPartyListMembersStub(shop->partyMemberIds);
     // Each icon is 128 bytes: four tiles of 4 bits a pixel, a 16x16 sprite
     resourceSlot           = syVRAMCacheFindFreeEntry();

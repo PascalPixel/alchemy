@@ -1,35 +1,36 @@
 // The battle item menu. Part of screens.c.
 
-// Says whether party member `unit` can use inventory entry `itemId` in battle: 0 yes; 1 no, "Using
-// this will have no effect." (no item, an item that only teaches Psynergy while equipped, one with
-// no action, or equipment the party member cannot equip); 2 not in battle, "Cannot be used during
-// battle." (its action lacks ABILITY_USABLE_IN_BATTLE).
+// Says whether party member `unit` can use inventory entry `itemId` in battle: ITEM_BATTLE_USE_OK;
+// ITEM_BATTLE_USE_NO_EFFECT, "Using this will have no effect." (no item, an item that only teaches
+// Psynergy while equipped, one with no action, or equipment the party member cannot equip); or
+// ITEM_BATTLE_USE_NOT_IN_BATTLE, "Cannot be used during battle." (its action lacks
+// ABILITY_USABLE_IN_BATTLE).
 Sint32 mnItemCheckBattleUse(Sint32 unit, Sint32 itemId)
 {
     ITEM_DEFINITION *item;
 
     if (itemId == 0)
     {
-        return 1;
+        return ITEM_BATTLE_USE_NO_EFFECT;
     }
-    item = gmItemGetDirectStub(itemId);
+    item = gmItemGetDefinitionStub(itemId);
     if (item->useType == ITEM_USE_TEACHES)
     {
-        return 1;
+        return ITEM_BATTLE_USE_NO_EFFECT;
     }
     if (item->abilityId == 0)
     {
-        return 1;
+        return ITEM_BATTLE_USE_NO_EFFECT;
     }
-    if ((item->type != ITEM_TYPE_NONE) && (gmItemCanUnitEquipDirectStub(unit, itemId) == 0))
+    if ((item->type != ITEM_TYPE_NONE) && (gmItemCanUnitEquipStub(unit, itemId) == 0))
     {
-        return 1;
+        return ITEM_BATTLE_USE_NO_EFFECT;
     }
-    if ((ABILITY_USABLE_IN_BATTLE & gmAbilityGetDirectStub(item->abilityId)->flags) == 0)
+    if ((ABILITY_USABLE_IN_BATTLE & gmAbilityGetDefinitionStub(item->abilityId)->flags) == 0)
     {
-        return 2;
+        return ITEM_BATTLE_USE_NOT_IN_BATTLE;
     }
-    return 0;
+    return ITEM_BATTLE_USE_OK;
 }
 
 // Copies one 4bpp tile of BG character block 0 to another, each given as a tilemap entry whose
@@ -103,7 +104,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
         iconSlots[i]          = syVRAMCacheAllocateEntry(128);
-        sprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], (const void *)-1);
+        sprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
     }
     // The border's tees go into tiles 0, 1, 16 and 17 of the second text range, which nothing shows
     // here. In battle BG1 takes 8bpp tiles from character block 0 (BATTLE_BG1CNT), so these are its
@@ -127,7 +128,8 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
             mnTextFillCanvasBackground();
             if (count != 0)
             {
-                if (mnItemCheckBattleUse(member, entries[firstEntry + selectedRow]) == 2)
+                if (mnItemCheckBattleUse(member, entries[firstEntry + selectedRow])
+                    == ITEM_BATTLE_USE_NOT_IN_BATTLE)
                     BATTLE_MENU_MESSAGE_COPY(
                         (Sint32)MsgBattleItemUnavailable, msgText, BATTLE_MENU_MESSAGE_CAPACITY);
                 else
@@ -153,9 +155,9 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                     item = entries[firstEntry + i];
                     if (item == 0)
                         break;
-                    gmItemGetDirectStub(item);
+                    gmItemGetDefinitionStub(item);
                     mnTextSetColor(TEXT_COLOR_WHITE);
-                    if (mnItemCheckBattleUse(member, item) != 0)
+                    if (mnItemCheckBattleUse(member, item) != ITEM_BATTLE_USE_OK)
                         mnTextSetColor(TEXT_COLOR_YELLOW);
                     else if (item & INVENTORY_BROKEN)
                         mnTextSetColor(TEXT_COLOR_RED);
@@ -238,16 +240,16 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
             if (count != 0)
             {
                 result = firstEntry + selectedRow;
-                gmItemGetDirectStub(entries[result]);
-                unusableReason = 0;
+                gmItemGetDefinitionStub(entries[result]);
+                unusableReason = ITEM_BATTLE_USE_OK;
                 if ((entries[result] & INVENTORY_BROKEN) == 0)
                 {
                     unusableReason = mnItemCheckBattleUse(member, entries[result]);
-                    if (unusableReason == 0)
+                    if (unusableReason == ITEM_BATTLE_USE_OK)
                         break;
                 }
                 sySoundPlayStub(SE_MENU_ERROR);
-                if (unusableReason == 2)
+                if (unusableReason == ITEM_BATTLE_USE_NOT_IN_BATTLE)
                     BATTLE_MENU_MESSAGE_COPY(
                         (Sint32)MsgBattleItemUnavailable, msgText, REFUSAL_TEXT_LENGTH);
                 else if (entries[result] & INVENTORY_BROKEN)

@@ -53,7 +53,7 @@ typedef enum JUPITER_LIGHTHOUSE_CENTRAL_ROOM_ACTOR_ID
 #define CENTRAL_ROOM_GAP_METATILE_X 20
 #define CENTRAL_ROOM_GAP_METATILE_Z 39
 
-// The energy block's glow, a picture of scLightSpritesInitB's set: the lit channel of a straight
+// The energy block's glow, a picture of FieldPathGlowTiles: the lit channel of a straight
 // north-south path piece.
 enum
 {
@@ -64,27 +64,35 @@ enum
 #define CENTRAL_ROOM_EMPTY_SOCKET_METATILE_X 18
 #define CENTRAL_ROOM_EMPTY_SOCKET_METATILE_Z 6
 
+// The ways between the central room and the room of the grey blocks north of it, by the arched
+// doorways at the central room's west and east ends, metatiles (5, 37) and (21, 37), and the
+// passages up into the north room's south-west and south-east corners, metatiles (6, 17) and
+// (22, 17). A way's exit, the metatile that takes it and the entrance at its mouth share its
+// number, so the way back is the entrance the exit leads to.
+typedef enum JUPITER_LIGHTHOUSE_CENTRAL_ROOM_WAY
+{
+    WAY_CENTRAL_ROOM_WEST_TO_NORTH_ROOM = 2,
+    WAY_NORTH_ROOM_TO_CENTRAL_ROOM_WEST,
+    WAY_CENTRAL_ROOM_EAST_TO_NORTH_ROOM,
+    WAY_NORTH_ROOM_TO_CENTRAL_ROOM_EAST
+} JUPITER_LIGHTHOUSE_CENTRAL_ROOM_WAY;
+
 // The room's own metatile behaviors.
 typedef enum JUPITER_LIGHTHOUSE_CENTRAL_ROOM_METATILE_BEHAVIOR
 {
-    // The central room's east doorway, whose metatile answers exit 4 (to the north room's east
-    // end).
-    METATILE_BEHAVIOR_JUPITER_LIGHTHOUSE_EAST_DOORWAY = 4,
     // The beam's floor, metatiles (12, 40) to (14, 42).
-    METATILE_BEHAVIOR_BEAM                            = 20
+    METATILE_BEHAVIOR_BEAM = 20
 } JUPITER_LIGHTHOUSE_CENTRAL_ROOM_METATILE_BEHAVIOR;
 
-// The north half's west end, where the beam floor's west doorway leads.
-#define ENTRANCE_NORTH_HALF_WEST 3
 // The pink sparks that circle the beam.
-#define BEAM_PARTICLES           22
+#define BEAM_PARTICLES  22
 // The steps the beam lifts a leader, 3 pixels every other tick, before the room of locked doors
 // takes over.
-#define BEAM_RIDE_STEPS          110
+#define BEAM_RIDE_STEPS 110
 
 void                                            scActorRaiseFromMetatile(Sint32 id);
 
-void                                            scLightSpritesInitB(void);
+void                                            scLightSpritesInitPathGlows(void);
 
 void                                            scLightSpritesAdd(Sint32 id, Sint32 value);
 
@@ -520,10 +528,8 @@ void scJupiterLighthouseStartHover(void)
 // Nothing visible happens when Felix's Hover ends; the central room's east doorway leads out again.
 void scJupiterLighthouseEndHover(void)
 {
-    fdMapGridSetMetatileBehavior(toFIXED(336),
-                                 toFIXED(592),
-                                 MAPGRID_LAYER_GROUND,
-                                 METATILE_BEHAVIOR_JUPITER_LIGHTHOUSE_EAST_DOORWAY);
+    fdMapGridSetMetatileBehavior(
+        toFIXED(336), toFIXED(592), MAPGRID_LAYER_GROUND, WAY_CENTRAL_ROOM_EAST_TO_NORTH_ROOM);
 }
 
 const CUE *scGetCues(void)
@@ -613,11 +619,11 @@ Sint32 scInit(void)
     }
     else
     {
-        scLightSpritesInitB();
+        scLightSpritesInitPathGlows();
         scLightSpritesAdd(ACTOR_ENERGY_BLOCK, GLOW_PATH_NORTH_SOUTH);
     }
-    // Arriving in the north half, the leader may walk onto the hovering blocks.
-    if (MainRoutineStateWork.entrance == ENTRANCE_NORTH_HALF_WEST
+    // Arriving in the north room, the leader may walk onto the hovering blocks.
+    if (MainRoutineStateWork.entrance == WAY_NORTH_ROOM_TO_CENTRAL_ROOM_WEST
         || MainRoutineStateWork.entrance
                == JUPITER_LIGHTHOUSE_CENTRAL_ROOM_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_A
         || MainRoutineStateWork.entrance
@@ -685,9 +691,9 @@ void scFieldEffectSpawn(Sint32                x,
 #include "shared/actor_emit_smoke.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Unused: sets the priority the lit actors' sprites are drawn at.
@@ -735,10 +741,14 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR,
                JupiterLighthouseGroundFloor,
                JUPITER_LIGHTHOUSE_GROUND_FLOOR_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM),
-    SCENE_EXIT(2, JupiterLighthouseCentralRoom, 3),
-    SCENE_EXIT(3, JupiterLighthouseCentralRoom, 2),
-    SCENE_EXIT(4, JupiterLighthouseCentralRoom, 5),
-    SCENE_EXIT(5, JupiterLighthouseCentralRoom, 4),
+    SCENE_EXIT(WAY_CENTRAL_ROOM_WEST_TO_NORTH_ROOM, JupiterLighthouseCentralRoom,
+               WAY_NORTH_ROOM_TO_CENTRAL_ROOM_WEST),
+    SCENE_EXIT(WAY_NORTH_ROOM_TO_CENTRAL_ROOM_WEST, JupiterLighthouseCentralRoom,
+               WAY_CENTRAL_ROOM_WEST_TO_NORTH_ROOM),
+    SCENE_EXIT(WAY_CENTRAL_ROOM_EAST_TO_NORTH_ROOM, JupiterLighthouseCentralRoom,
+               WAY_NORTH_ROOM_TO_CENTRAL_ROOM_EAST),
+    SCENE_EXIT(WAY_NORTH_ROOM_TO_CENTRAL_ROOM_EAST, JupiterLighthouseCentralRoom,
+               WAY_CENTRAL_ROOM_EAST_TO_NORTH_ROOM),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_A,
                JupiterLighthouseSideHalls,
                JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM_NORTH_A),
@@ -798,10 +808,18 @@ CUE SceneCues[] = {
     {CUE_EXIT,
      JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_GROUND_FLOOR},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
+    {CUE_EXIT,
+     WAY_CENTRAL_ROOM_WEST_TO_NORTH_ROOM, CONDITION_ALWAYS,
+     WAY_CENTRAL_ROOM_WEST_TO_NORTH_ROOM},
+    {CUE_EXIT,
+     WAY_NORTH_ROOM_TO_CENTRAL_ROOM_WEST, CONDITION_ALWAYS,
+     WAY_NORTH_ROOM_TO_CENTRAL_ROOM_WEST},
+    {CUE_EXIT,
+     WAY_CENTRAL_ROOM_EAST_TO_NORTH_ROOM, CONDITION_ALWAYS,
+     WAY_CENTRAL_ROOM_EAST_TO_NORTH_ROOM},
+    {CUE_EXIT,
+     WAY_NORTH_ROOM_TO_CENTRAL_ROOM_EAST, CONDITION_ALWAYS,
+     WAY_NORTH_ROOM_TO_CENTRAL_ROOM_EAST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_A, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH_A},

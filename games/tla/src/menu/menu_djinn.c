@@ -68,13 +68,12 @@ Sint32 mnDjinnMenuRun(void)
 {
     DJINN_MENU_STATE    *menu;
     Uint32               savedMsgSpeed;
-    Sint32               enabled;
     DJINN_MENU_BACKDROP *backdrop;
 
-    menu                          = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
-    savedMsgSpeed                 = MainRoutineStateWork.msgSpeed;
-    MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_FAST;
-    enabled = RamHeapSlots->actorSystem->suspended = 1;
+    menu                                 = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    savedMsgSpeed                        = MainRoutineStateWork.msgSpeed;
+    MainRoutineStateWork.msgSpeed        = MESSAGE_SPEED_FAST;
+    RamHeapSlots->actorSystem->suspended = 1;
     mnWindowDrawBorderStub(0, 0, 30, 20);
     sySynch(1);
     mnInitState(0);
@@ -87,9 +86,8 @@ Sint32 mnDjinnMenuRun(void)
     {
         if (!syGameFlagGet(FLAG_DJINN_LESSON_PART_A))
         {
-            // DJINN_TUTORIAL_GIVE, the 1 that `enabled` holds.
             if (!syGameFlagGet(FLAG_DJINN_LESSON_PART_B))
-                backdrop->tutorialStep = enabled;
+                backdrop->tutorialStep = DJINN_TUTORIAL_GIVE;
             else
                 backdrop->tutorialStep = DJINN_TUTORIAL_POWERS;
         }
@@ -426,14 +424,21 @@ Sint32 mnDjinnMenuRunScreen(void)
 
 #undef DJINN_RESELECT_PAIR_ENTRY
 
-// The palette mnDjinnMenuAdjustPalettes darkens WINDOW_PALETTE into: the Djinn list behind the
-// help, and the column a Djinni is taken from.
-#define DJINN_DIM_PALETTE 6
+// The BG palettes the Djinn screen adds, each made from the one after it, the palette a highlight
+// (mnWindowHighlightRect) swaps a cell's for: palette 4, the basic colours lightened for a
+// highlighted row, and DJINN_DIM_PALETTE, a copy of WINDOW_PALETTE (DJINN_WINDOW_COPY_PALETTE)
+// darkened DJINN_DIM_LEVELS colour levels, for the Djinn list behind the help and the column a
+// Djinni is taken from.
+#define DJINN_WINDOW_COPY_PALETTE 7
+#define DJINN_DIM_PALETTE         6
+#define DJINN_DIM_LEVELS          12
 // The Djinn help's topics: Djinn, Set, Standby, Summon, Recovery, Class and Psynergy.
-#define DJINN_HELP_TOPICS 7
+#define DJINN_HELP_TOPICS         7
 
-// Writes copies of background palettes 15, 5 and 7, each brightnessDelta lighter in every channel
-// (clamped to 0-31), into palettes 14, 4 and 6; palette 7's copy is 12 darker instead.
+// Writes copies of WINDOW_PALETTE, BASIC_COLORS_PALETTE and DJINN_WINDOW_COPY_PALETTE, each
+// brightnessDelta levels lighter in every channel (clamped to 0-31), into the palette before each:
+// HIGHLIGHT_PALETTE, palette 4 and DJINN_DIM_PALETTE, whose copy is DJINN_DIM_LEVELS darker
+// instead.
 void mnDjinnMenuAdjustPalettes(Sint32 brightnessDelta)
 {
     Sint32 copyIndex;
@@ -477,12 +482,12 @@ void mnDjinnMenuAdjustPalettes(Sint32 brightnessDelta)
         }
         if (copyIndex == 0)
         {
-            paletteNumber = 5;
+            paletteNumber = BASIC_COLORS_PALETTE;
         }
         else
         {
-            paletteNumber   = 7;
-            brightnessDelta = -12;
+            paletteNumber   = DJINN_WINDOW_COPY_PALETTE;
+            brightnessDelta = -DJINN_DIM_LEVELS;
         }
     }
 }
@@ -516,13 +521,13 @@ void mnOpenBackdropScreen(void)
     BG_PLTT_COLOR(BASIC_COLORS_PALETTE, TEXT_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
     syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
-               (void *)&BG_PLTT_COLOR(7, 0),
+               (void *)&BG_PLTT_COLOR(DJINN_WINDOW_COPY_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
     mnDjinnMenuAdjustPalettes(8);
-    BG_PLTT_COLOR(7, WINDOW_BACKGROUND_COLOR) =
+    BG_PLTT_COLOR(DJINN_WINDOW_COPY_PALETTE, WINDOW_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
-    BG_PLTT_COLOR(6, WINDOW_BACKGROUND_COLOR) =
+    BG_PLTT_COLOR(DJINN_DIM_PALETTE, WINDOW_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
     mnDjinnMenuBuildLists(backdrop);
 
@@ -1114,8 +1119,8 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 mnCursorPos(memberColumn % 4 * DJINN_COLUMN_WIDTH - 8, 52);
             else
                 mnCursorPos(memberColumn % 4 * DJINN_COLUMN_WIDTH - 8, djinnRow * 8 + 60);
-            if (redraw >> 2)
-            { // DJINN_REDRAW_PAGE
+            if (redraw & DJINN_REDRAW_PAGE)
+            {
                 Sint32 page = memberColumn / 4 * 4;
 
                 mnCreatePartyFigures(page);
@@ -1897,18 +1902,33 @@ extern const char DjinnMenuTextSlash[];
 void              mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId);
 Sint32            mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 
+// A stat on row `row` that the change moves: its new value, `digits` wide at valueX, and an arrow
+// at arrowX pointing up or down.
+#define DJINN_PREVIEW_STAT_CHANGE(stat, digits, valueX, arrowX, row)                               \
+    if (unit->stat != originalUnit->stat)                                                          \
+    {                                                                                              \
+        mnTextDrawNumberInWindowStub(                                                              \
+            unit->stat, digits, window, valueX, DJINN_PREVIEW_STAT_Y(y, row));                     \
+        if (unit->stat > originalUnit->stat)                                                       \
+            mnIconCreateDjinnArrow(                                                                \
+                window, x * 8 + arrowX, DJINN_PREVIEW_STAT_Y(y, row), STAT_ARROW_UP);              \
+        else                                                                                       \
+            mnIconCreateDjinnArrow(                                                                \
+                window, x * 8 + arrowX, DJINN_PREVIEW_STAT_Y(y, row), STAT_ARROW_DOWN);            \
+    }
+
 // Previews a Djinn change on a member's status: the unit is saved, the change applied and the unit
 // recalculated; page 0 draws the stats with an arrow beside each one that changes, later pages the
 // Psynergy gained and lost; then the saved unit is copied back.
-Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
-                                             Sint32 x,
-                                             Sint32 y,
-                                             Sint32 memberId,
-                                             Sint32 removePairSlot,
-                                             Sint32 addPairSlot,
-                                             Sint32 previewMode,
-                                             Sint32 page,
-                                             Sint32 side)
+Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
+                                  Sint32 x,
+                                  Sint32 y,
+                                  Sint32 memberId,
+                                  Sint32 removePairSlot,
+                                  Sint32 addPairSlot,
+                                  Sint32 previewMode,
+                                  Sint32 page,
+                                  Sint32 side)
 {
     // The element whose set Djinn are counted first, always Venus.
     Sint32            firstElement = 0;
@@ -2072,96 +2092,17 @@ Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
             do
             {
             } while (0);
-            if (unit->hp != originalUnit->hp)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->hp, 4, window, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_Y(y, 0));
-                if (unit->hp > originalUnit->hp)
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_POOL_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 0),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_POOL_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 0),
-                                           STAT_ARROW_DOWN);
-            }
-            if (unit->pp != originalUnit->pp)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->pp, 4, window, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_Y(y, 1));
-                if (unit->pp > originalUnit->pp)
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_POOL_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 1),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_POOL_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 1),
-                                           STAT_ARROW_DOWN);
-            }
-            if (unit->attack != originalUnit->attack)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->attack, 4, window, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_Y(y, 2));
-                if (unit->attack > originalUnit->attack)
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_STAT_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 2),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_STAT_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 2),
-                                           STAT_ARROW_DOWN);
-            }
-            if (unit->defense != originalUnit->defense)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->defense, 4, window, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_Y(y, 3));
-                if (unit->defense > originalUnit->defense)
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_STAT_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 3),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_STAT_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 3),
-                                           STAT_ARROW_DOWN);
-            }
-            if (unit->agility != originalUnit->agility)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->agility, 4, window, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_Y(y, 4));
-                if (unit->agility > originalUnit->agility)
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_STAT_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 4),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_STAT_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 4),
-                                           STAT_ARROW_DOWN);
-            }
-            if (unit->luck != originalUnit->luck)
-            {
-                mnTextDrawNumberInWindowStub(
-                    unit->luck, 2, window, x * 8 + 88, DJINN_PREVIEW_STAT_Y(y, 5));
-                if (unit->luck > originalUnit->luck)
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_STAT_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 5),
-                                           STAT_ARROW_UP);
-                else
-                    mnIconCreateDjinnArrow(window,
-                                           x * 8 + DJINN_PREVIEW_STAT_ARROW_X,
-                                           DJINN_PREVIEW_STAT_Y(y, 5),
-                                           STAT_ARROW_DOWN);
-            }
+            DJINN_PREVIEW_STAT_CHANGE(
+                hp, 4, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_POOL_ARROW_X, 0);
+            DJINN_PREVIEW_STAT_CHANGE(
+                pp, 4, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_POOL_ARROW_X, 1);
+            DJINN_PREVIEW_STAT_CHANGE(
+                attack, 4, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_ARROW_X, 2);
+            DJINN_PREVIEW_STAT_CHANGE(
+                defense, 4, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_ARROW_X, 3);
+            DJINN_PREVIEW_STAT_CHANGE(
+                agility, 4, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_STAT_ARROW_X, 4);
+            DJINN_PREVIEW_STAT_CHANGE(luck, 2, x * 8 + 88, DJINN_PREVIEW_STAT_ARROW_X, 5);
         }
     }
 
@@ -2193,7 +2134,7 @@ Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
                                          window,
                                          x * 8 + 16,
                                          (y + line * 2) * 8 + 8);
-            mnTextDrawNumberAtOffsetStub(gmAbilityGetDirectStub(actions[first])->ppCost,
+            mnTextDrawNumberAtOffsetStub(gmAbilityGetDefinitionStub(actions[first])->ppCost,
                                          2,
                                          window,
                                          x * 8 + 88,
@@ -2237,5 +2178,6 @@ Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
     return 1;
 }
 
+#undef DJINN_PREVIEW_STAT_CHANGE
 #undef NO_CHANGE_MESSAGE
 #undef GRID_CELL_WIDTH

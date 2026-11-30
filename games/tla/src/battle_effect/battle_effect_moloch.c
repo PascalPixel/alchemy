@@ -68,8 +68,8 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
     btGraphicsLoadGreyRamp();
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     {
-        POINT2_D focus;
-        Sint32   tick;
+        VECTOR2 focus;
+        Sint32  tick;
 
         focus.x = toFIXED(128);
         focus.y = toFIXED(64);
@@ -490,7 +490,7 @@ void btIrisChangeBackdrop(void)
 #define IRIS_SPRAY_WIDTH         8
 #define IRIS_SPRAY_HEIGHT        32
 
-// Where each run of pictures starts in IrisSplashSheet, in bytes.
+// Where each run of the splashes' pictures starts in the particle sprite sheet, in bytes.
 typedef enum IRIS_SPLASH_PICTURE
 {
     IRIS_LARGE_RINGS = 0,
@@ -628,136 +628,156 @@ void btEffectDrawDiagonalCanvasLine(Sint32 x, Sint32 y, Sint32 length, Uint8 col
 
 // Iris's runs: the pink petals (PinkPetalsTiles, fifteen pictures of a petal tumbling), the motes
 // in state->particles, and the opening's streaks, each a head and the points that trail it.
-#define IRIS_PETALS                    36
-#define IRIS_PETAL_PICTURES            15
+#define IRIS_PETALS                      36
+#define IRIS_PETAL_PICTURES              15
 // A petal's 16-colour sprite, in IRIS_PETAL_PALETTE.
-#define IRIS_PETAL_SIZE                16
-#define IRIS_PETAL_BYTES               (IRIS_PETAL_SIZE * IRIS_PETAL_SIZE / 2)
-#define IRIS_PETAL_PALETTE             15
+#define IRIS_PETAL_SIZE                  16
+#define IRIS_PETAL_BYTES                 (IRIS_PETAL_SIZE * IRIS_PETAL_SIZE / 2)
+#define IRIS_PETAL_PALETTE               15
 // One tick of a petal's life, which counts down in its high byte; the petal is drawn at twice its
 // life's scale.
-#define IRIS_PETAL_TICK                (1 << 8)
+#define IRIS_PETAL_TICK                  (1 << 8)
 // As she appears her petals fly out, shrinking a 32nd of their size (toFIXED(1) / 32) every two
 // ticks; IRIS_PETAL_SHRINK is how much after so many ticks.
-#define IRIS_PETAL_SHRINK(ticks)       ((ticks) >> 1 << 11)
+#define IRIS_PETAL_SHRINK(ticks)         ((ticks) >> 1 << 11)
 // A canvas x as a 16.16 x on the screen, where the canvas is shown at twice its width.
-#define IRIS_SCREEN_X_FX(canvasX)      ((canvasX) << 17)
-#define IRIS_MOTES                     32
+#define IRIS_SCREEN_X_FX(canvasX)        ((canvasX) << 17)
+#define IRIS_MOTES                       32
 // A mote's variant: its size in pixels in the low bits; IRIS_MOTE_FADING to fade through the faded
 // mote sets once it is IRIS_MOTE_FADE_AGE ticks old; IRIS_MOTE_GLOWING to be drawn instead as a
 // glow, a textured quad that grows and fades through the IRIS_GLOW_TEXTURES once it is
 // IRIS_GLOW_FADE_AGE ticks old.
-#define IRIS_MOTE_SIZE                 0xf
-#define IRIS_MOTE_FADING               0x10
-#define IRIS_MOTE_GLOWING              0x100
-#define IRIS_MOTE_FADE_AGE             32
-#define IRIS_GLOW_FADE_AGE             24
-#define IRIS_GLOW_TEXTURES             8
+#define IRIS_MOTE_SIZE                   0xf
+#define IRIS_MOTE_FADING                 0x10
+#define IRIS_MOTE_GLOWING                0x100
+#define IRIS_MOTE_FADE_AGE               32
+#define IRIS_GLOW_FADE_AGE               24
+#define IRIS_GLOW_TEXTURES               8
 // The motes that burst from her as she appears, half each way, and the random part of their speed,
 // in sixteenths of a pixel a tick.
-#define IRIS_FIRST_MOTES               12
-#define IRIS_MOTE_DRIFT_MASK           31
-#define IRIS_STREAKS                   15
-#define IRIS_STREAK_LENGTH             10
+#define IRIS_FIRST_MOTES                 12
+#define IRIS_MOTE_DRIFT_MASK             31
+#define IRIS_STREAKS                     15
+#define IRIS_STREAK_LENGTH               10
 // Iris herself, RobedGoddessTiles as a 4 x 4 grid of 32x32 sprites.
-#define IRIS_GODDESS_COLUMNS           4
-#define IRIS_GODDESS_ROWS              4
-#define IRIS_GODDESS_SPRITES           (IRIS_GODDESS_COLUMNS * IRIS_GODDESS_ROWS)
-#define IRIS_GODDESS_TILE              32
+#define IRIS_GODDESS_COLUMNS             4
+#define IRIS_GODDESS_ROWS                4
+#define IRIS_GODDESS_SPRITES             (IRIS_GODDESS_COLUMNS * IRIS_GODDESS_ROWS)
+#define IRIS_GODDESS_TILE                32
 // A sprite of her 256-colour figure, a byte a pixel.
-#define IRIS_GODDESS_SPRITE_BYTES      (IRIS_GODDESS_TILE * IRIS_GODDESS_TILE)
+#define IRIS_GODDESS_SPRITE_BYTES        (IRIS_GODDESS_TILE * IRIS_GODDESS_TILE)
 // Whether tick is one of first to last, both included.
-#define IRIS_DURING(tick, first, last) ((Uint32)((tick) - (first)) <= (last) - (first))
+#define IRIS_DURING(tick, first, last)   ((Uint32)((tick) - (first)) <= (last) - (first))
 // The summon's milestones. The opening's circle of light and streaks run to IRIS_APPEAR_TICK, when
 // she appears; A or B skips the opening to it.
-#define IRIS_APPEAR_TICK               176
+#define IRIS_APPEAR_TICK                 176
 // She comes to rest, and the next tick the drops' pictures are made.
-#define IRIS_ARRIVAL_TICK              229
-#define IRIS_DROPS_TICK                230
+#define IRIS_ARRIVAL_TICK                229
+#define IRIS_DROPS_TICK                  230
 // The sunset darkens from here.
-#define IRIS_DARKEN_TICK               240
+#define IRIS_DARKEN_TICK                 240
 // She turns white and sinks, then rises away, and is gone.
-#define IRIS_LEAVE_TICK                351
-#define IRIS_RISE_TICK                 366
-#define IRIS_GONE_TICK                 386
-// The pillars of light climb, until a band of light rises over them.
-#define IRIS_PILLARS_TICK              370
-#define IRIS_PILLARS_END_TICK          422
+#define IRIS_LEAVE_TICK                  351
+#define IRIS_RISE_TICK                   366
+#define IRIS_GONE_TICK                   386
+// The petals the splashes throw fly from the first splash's (IrisSplashStarts[0] + 48) to ten
+// ticks into the band of light's rise.
+#define IRIS_SPLASH_PETALS_TICK          279
+#define IRIS_SPLASH_PETALS_END_TICK      411
+// The pillars of light climb, until a band of light rises over them, from IRIS_BAND_TICK, and the
+// sunset behind fades darker.
+#define IRIS_PILLARS_TICK                370
+#define IRIS_BAND_TICK                   401
+#define IRIS_BAND_END_TICK               431
+#define IRIS_PILLARS_END_TICK            422
 // The fountain starts under the starfield; A or B after her appearance skips to it.
-#define IRIS_FOUNTAIN_TICK             446
-// The rings of the healing.
-#define IRIS_HEAL_TICK                 639
+#define IRIS_FOUNTAIN_TICK               446
+// The fountain's two white strips throw petals every eight ticks, and the right one motes every
+// four up from the bottom of the screen. Each strip fades away from its foot from its own tick, its
+// picture stepping back through the fading textures; the right strip's petals stop at
+// IRIS_RIGHT_STRIP_PETALS_END_TICK, its motes rise from a narrower spread after
+// IRIS_WIDE_MOTES_END_TICK, and both strips are gone after IRIS_STRIPS_END_TICK.
+#define IRIS_RIGHT_STRIP_FADE_TICK       470
+#define IRIS_LEFT_STRIP_FADE_TICK        500
+#define IRIS_RIGHT_STRIP_PETALS_END_TICK 501
+#define IRIS_WIDE_MOTES_END_TICK         509
+#define IRIS_STRIPS_END_TICK             563
+// The rings of the healing; a launch sound six times, twelve ticks apart, as they spread.
+#define IRIS_HEAL_TICK                   639
+#define IRIS_LAUNCH_SOUND_TICK           644
+#define IRIS_LAUNCH_SOUNDS               6
+#define IRIS_LAUNCH_SOUND_GAP            12
 // The glow's textures are made; the canvas flashes white for three ticks, the cone of light reaches
 // out a tick later, and the tall ring of motes follows.
-#define IRIS_GLOW_TICK                 754
-#define IRIS_CONE_TICK                 759
-#define IRIS_TALL_RING_TICK            783
-// The backdrop whitens, and the summon ends.
-#define IRIS_WHITE_OUT_TICK            817
-#define IRIS_END_TICK                  850
+#define IRIS_GLOW_TICK                   754
+#define IRIS_CONE_TICK                   759
+#define IRIS_TALL_RING_TICK              783
+// The backdrop whitens, with the bane escape sound three ticks in, and the summon ends.
+#define IRIS_WHITE_OUT_TICK              817
+#define IRIS_END_TICK                    850
 // From her appearance to IRIS_ARRIVAL_TICK she drops into place on a sine, a 1024th of a turn a
 // tick and 64 pixels high; this is how far it has carried her by then, taken off so that she comes
 // to rest there.
-#define IRIS_ARRIVAL_DROP              toFIXED(20.4453125)
+#define IRIS_ARRIVAL_DROP                toFIXED(20.4453125)
 // The five light bars of the fountain, 45-degree lines growing a pixel a tick up and right from
 // where they start. Each lasts IRIS_BAR_TICKS from its own first tick, fading over its last 31.
-#define IRIS_BAR_TICKS                 210
-#define IRIS_CORNER_BAR_TICK           513
-#define IRIS_INNER_LEFT_BAR_TICK       522
-#define IRIS_INNER_LOWER_BAR_TICK      531
-#define IRIS_OUTER_LEFT_BAR_TICK       535
-#define IRIS_OUTER_LOWER_BAR_TICK      554
-#define IRIS_BAR_SHOWN(tick, start)    IRIS_DURING(tick, start, (start) + IRIS_BAR_TICKS - 1)
-#define IRIS_BAR_SHADE(tick, start)    ((start) + IRIS_BAR_TICKS - (tick))
-#define IRIS_BAR_LENGTH(tick, start)   ((tick) - ((start) - 1))
+#define IRIS_BAR_TICKS                   210
+#define IRIS_CORNER_BAR_TICK             513
+#define IRIS_INNER_LEFT_BAR_TICK         522
+#define IRIS_INNER_LOWER_BAR_TICK        531
+#define IRIS_OUTER_LEFT_BAR_TICK         535
+#define IRIS_OUTER_LOWER_BAR_TICK        554
+#define IRIS_BAR_SHOWN(tick, start)      IRIS_DURING(tick, start, (start) + IRIS_BAR_TICKS - 1)
+#define IRIS_BAR_SHADE(tick, start)      ((start) + IRIS_BAR_TICKS - (tick))
+#define IRIS_BAR_LENGTH(tick, start)     ((tick) - ((start) - 1))
 // The opening's streaks rise until their heads reach this row.
-#define IRIS_STREAK_TOP                59
+#define IRIS_STREAK_TOP                  59
 // The sounds at the ticks of IrisPsynergySoundTicks, IrisDoorSoundTicks and IrisPowerUpSoundTicks.
-#define IRIS_PSYNERGY_SOUNDS           11
-#define IRIS_DOOR_SOUNDS               5
-#define IRIS_POWER_UP_SOUNDS           6
+#define IRIS_PSYNERGY_SOUNDS             11
+#define IRIS_DOOR_SOUNDS                 5
+#define IRIS_POWER_UP_SOUNDS             6
 // As she appears, a ring of IRIS_APPEAR_RING_POINTS motes spreads about her, a pixel a tick.
-#define IRIS_APPEAR_RING_POINTS        256
+#define IRIS_APPEAR_RING_POINTS          256
 // Its motes' size.
-#define IRIS_APPEAR_RING_MOTE          4
+#define IRIS_APPEAR_RING_MOTE            4
 // The share of each pixel's level her canvas keeps a tick: any share but CANVAS_FADE_HALF keeps
 // three quarters.
-#define IRIS_CANVAS_FADE_SHARE         70
+#define IRIS_CANVAS_FADE_SHARE           70
 // The bands of light that rise up the canvas, eight rows a tick.
-#define IRIS_BAND_HEIGHT               40
+#define IRIS_BAND_HEIGHT                 40
 // The fountain's first tick draws three shaded circles from this size, two pixels apart, that the
 // mote fades overwrite before they are seen.
-#define IRIS_UNSEEN_CIRCLE_SIZE        14
+#define IRIS_UNSEEN_CIRCLE_SIZE          14
 // The pillars of light: those that widen or narrow change width every so many pixels they rise.
-#define IRIS_WIDENING_STEP             19
-#define IRIS_NARROWING_STEP            21
+#define IRIS_WIDENING_STEP               19
+#define IRIS_NARROWING_STEP              21
 // The healing's rings: IRIS_HEAL_RINGS of IRIS_HEAL_RING_POINTS motes each, IRIS_HEAL_RING_GAP
 // ticks apart; then a wide arc and a tall ring of motes, IRIS_SWEEP_STEP apart, of IRIS_SWEEP_MOTE
 // pixels.
-#define IRIS_HEAL_RINGS                10
-#define IRIS_HEAL_RING_GAP             8
+#define IRIS_HEAL_RINGS                  10
+#define IRIS_HEAL_RING_GAP               8
 // Each ring's life.
-#define IRIS_HEAL_RING_TICKS           31
-#define IRIS_HEAL_RING_POINTS          128
-#define IRIS_WIDE_ARC_MOTES            96
-#define IRIS_TALL_RING_MOTES           197
-#define IRIS_SWEEP_STEP                (TRIG_TURN * 3 / 512)
-#define IRIS_SWEEP_MOTE                6
+#define IRIS_HEAL_RING_TICKS             31
+#define IRIS_HEAL_RING_POINTS            128
+#define IRIS_WIDE_ARC_MOTES              96
+#define IRIS_TALL_RING_MOTES             197
+#define IRIS_SWEEP_STEP                  (TRIG_TURN * 3 / 512)
+#define IRIS_SWEEP_MOTE                  6
 // A speed of n half pixels a tick, as 16.16 (toFIXED(n) / 2).
-#define IRIS_HALF_PIXELS_FX(n)         ((n) << 15)
+#define IRIS_HALF_PIXELS_FX(n)           ((n) << 15)
 // The cone of light's texture, after the glow textures.
-#define IRIS_CONE_TEXTURE              (IRIS_TEXTURES + IRIS_GLOW_TEXTURES * IRIS_TEXTURE_BYTES)
-#define IRIS_CONE_TEXTURE_SIZE         32
+#define IRIS_CONE_TEXTURE                (IRIS_TEXTURES + IRIS_GLOW_TEXTURES * IRIS_TEXTURE_BYTES)
+#define IRIS_CONE_TEXTURE_SIZE           32
 // How far the cone stretches toward its full size (toFIXED(1)) in so many ticks: a 64th a tick.
-#define IRIS_CONE_GROWTH(ticks)        ((ticks) << 10)
+#define IRIS_CONE_GROWTH(ticks)          ((ticks) << 10)
 // The battle camera's yaw (BATTLE_CAMERA.yaw), read as a signed halfword of the camera state.
-#define IRIS_CAMERA_YAW                (offsetof(BATTLE_CAMERA, yaw) / sizeof(Sint16))
+#define IRIS_CAMERA_YAW                  (offsetof(BATTLE_CAMERA, yaw) / sizeof(Sint16))
 // The 128 background colours the scene fades (entries 96 to 223).
-#define IRIS_FADE_COLORS               128
+#define IRIS_FADE_COLORS                 128
 // The colour they step toward, a level at a time, once the circle of light widens.
-#define IRIS_FADE_TARGET_RED           23
-#define IRIS_FADE_TARGET_GREEN         1
-#define IRIS_FADE_TARGET_BLUE          15
+#define IRIS_FADE_TARGET_RED             23
+#define IRIS_FADE_TARGET_GREEN           1
+#define IRIS_FADE_TARGET_BLUE            15
 
 // The petal objects' state, in the map cell buffer at byte 8000.
 typedef struct IRIS_PETAL_SET
@@ -1059,6 +1079,13 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
 // herself appears, a 4 x 4 grid of sprites, amid two bursts of pink petals and later rises away;
 // drops fall and splash in rings; pillars of light climb, the scene fills with rising motes, rays
 // turn about the centre, and the screen whitens as she heals the party.
+//
+// The scene runs by tick, its phases named in the IRIS_*_TICK list above: the opening to
+// IRIS_APPEAR_TICK; her arrival to IRIS_ARRIVAL_TICK; the drops and splashes from IRIS_DROPS_TICK
+// under a darkening sunset; her leaving from IRIS_LEAVE_TICK; the pillars and the band of light
+// from IRIS_PILLARS_TICK; the fountain over the starfield from IRIS_FOUNTAIN_TICK, with its strips
+// and light bars; the healing's rings from IRIS_HEAL_TICK; the glow, the cone of light and the tall
+// ring from IRIS_GLOW_TICK; and the white-out from IRIS_WHITE_OUT_TICK to IRIS_END_TICK.
 void btEffectRunIris(BATTLE_EFFECT_PARM *args)
 {
     IRIS_OPENING *circle                     = &IRIS_OPENING_STATE;
@@ -1315,7 +1342,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
     for (i = 0; i != MOTE_SET_BYTES; i++)
         sprites[i] >>= 1;
-    btEffectDrawShadedCircles(state->sheet, 32, toFIXED(1));
+    btEffectDrawShadedDiscQuarter(state->sheet, 32, toFIXED(1));
     btGraphicsLoadGreyRamp();
     tick = 0;
     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
@@ -1373,15 +1400,15 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 sySoundPlayStub(SE_POWER_UP);
         if (tick == IRIS_PILLARS_TICK - 1)
             sySoundPlayStub(SE_CURSE_FALL);
-        for (i = 0; i != 6; i++)
-            if (tick == 644 + i * 12)
+        for (i = 0; i != IRIS_LAUNCH_SOUNDS; i++)
+            if (tick == IRIS_LAUNCH_SOUND_TICK + i * IRIS_LAUNCH_SOUND_GAP)
                 sySoundPlayStub(SE_LAUNCH);
         if (tick == IRIS_GLOW_TICK + 1)
             sySoundPlayStub(SE_POWER_UP);
         for (i = 0; i != 6; i++)
             if (tick == IRIS_CONE_TICK + i * 9)
                 sySoundPlayStub(SE_CRASH);
-        if (tick == 820)
+        if (tick == IRIS_WHITE_OUT_TICK + 3)
             sySoundPlayStub(SE_BANE_ESCAPE);
 
         // The opening: the circle and the streaks.
@@ -1450,7 +1477,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             }
             // To tick 71 the circle rises and narrows while the background brightens a level every
             // 16 ticks; then it widens, and every eight ticks each background colour steps toward
-            // the IRIS_FADE_TARGET colour.
+            // RGB(IRIS_FADE_TARGET_RED, IRIS_FADE_TARGET_GREEN, IRIS_FADE_TARGET_BLUE), a deep
+            // magenta.
             if (tick <= 71)
             {
                 circle->y      -= toFIXED(1);
@@ -1507,7 +1535,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 size = circle->radiusPixels * 2;
 
-                btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+                btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
                 btCanvasBlitMirroredQuarters(state->sheet, circle->xPixels, circle->yPixels, size);
             }
             if (tick == IRIS_APPEAR_TICK - 1)
@@ -1786,14 +1814,13 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             }
             for (i = 0; i != IRIS_DROP_PICTURES; i++)
             {
-                btEffectDrawShadedCirclesMirrored(
-                    state->sheet + IRIS_DROPS + i * PICTURE_BYTES(IRIS_DROP),
-                    IRIS_DROP_WIDTH,
-                    toFIXED(1) - i * (toFIXED(1) / IRIS_DROP_PICTURES));
-                btEffectDrawShadedCirclesMirrored(
-                    state->sheet + IRIS_SMALL_DROPS + i * PICTURE_BYTES(IRIS_SMALL_DROP),
-                    IRIS_SMALL_DROP_WIDTH,
-                    toFIXED(1) - i * (toFIXED(1) / IRIS_DROP_PICTURES));
+                btEffectDrawShadedDisc(state->sheet + IRIS_DROPS + i * PICTURE_BYTES(IRIS_DROP),
+                                       IRIS_DROP_WIDTH,
+                                       toFIXED(1) - i * (toFIXED(1) / IRIS_DROP_PICTURES));
+                btEffectDrawShadedDisc(state->sheet + IRIS_SMALL_DROPS
+                                           + i * PICTURE_BYTES(IRIS_SMALL_DROP),
+                                       IRIS_SMALL_DROP_WIDTH,
+                                       toFIXED(1) - i * (toFIXED(1) / IRIS_DROP_PICTURES));
             }
             for (i = 0; i != IRIS_PETALS; i++)
                 petals->life[i] = 0;
@@ -1879,14 +1906,15 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        if (IRIS_DURING(tick, 279, 411) || tick > IRIS_FOUNTAIN_TICK)
+        if (IRIS_DURING(tick, IRIS_SPLASH_PETALS_TICK, IRIS_SPLASH_PETALS_END_TICK)
+            || tick > IRIS_FOUNTAIN_TICK)
             UpdatePetals();
         syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
 
         // The pillars of light.
         if (tick == IRIS_PILLARS_TICK)
         {
-            btEffectDrawShadedCircles(
+            btEffectDrawShadedDiscQuarter(
                 state->sheet + IRIS_PILLAR_CIRCLE, IRIS_PILLAR_TEXTURE_SIZE, toFIXED(1));
             for (i = 0; i != IRIS_PILLAR_TEXTURE_SIZE; i++)
             {
@@ -2007,7 +2035,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             }
         }
         // As the band of light rises the sunset fades darker, two levels every other tick.
-        if (IRIS_DURING(tick, 401, 431) && (tick & 1))
+        if (IRIS_DURING(tick, IRIS_BAND_TICK, IRIS_BAND_END_TICK) && (tick & 1))
         {
             // DEAD: the violet sky's entry is looked up and not used; the ROM keeps the call.
             syResourceGetTableEntry(RESOURCE_VIOLET_SKY_BACKDROP);
@@ -2066,7 +2094,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 Sint32 n = i + IRIS_UNSEEN_CIRCLE_SIZE;
                 Sint32 w = n * 2;
 
-                btEffectDrawShadedCircles(state->sheet + offset, n, toFIXED(1));
+                btEffectDrawShadedDiscQuarter(state->sheet + offset, n, toFIXED(1));
                 offset += n * w;
             }
             IWRAM_FILL_WORDS(state->sheet + IRIS_TEXTURES, 2 * IRIS_TEXTURE_BYTES, 0);
@@ -2170,12 +2198,12 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             model->kind     = MODEL_TEXTURED_MAX;
             model->mesh     = IrisStripMesh;
             model->vertices = verts;
-            if (tick <= 563)
+            if (tick <= IRIS_STRIPS_END_TICK)
             {
                 scroll = 2 * IRIS_TEXTURE_BYTES;
-                if (tick > 500)
+                if (tick > IRIS_LEFT_STRIP_FADE_TICK)
                 {
-                    scroll = (Sint16)(scroll - (tick - 500) * 64);
+                    scroll = (Sint16)(scroll - (tick - IRIS_LEFT_STRIP_FADE_TICK) * 64);
                     if (scroll < 0)
                         scroll = 0;
                 }
@@ -2204,17 +2232,17 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 btRenderTransformVertices(IrisLeftStripCorners, verts, 10);
                 btRenderDrawModelList(model);
             }
-            if (tick <= 563)
+            if (tick <= IRIS_STRIPS_END_TICK)
             {
                 scroll = 2 * IRIS_TEXTURE_BYTES;
-                if (tick > 470)
+                if (tick > IRIS_RIGHT_STRIP_FADE_TICK)
                 {
-                    scroll = (Sint16)(scroll - (tick - 470) * 64);
+                    scroll = (Sint16)(scroll - (tick - IRIS_RIGHT_STRIP_FADE_TICK) * 64);
                     if (scroll < 0)
                         scroll = 0;
                 }
                 texture.pixels = state->sheet + IRIS_TEXTURES + scroll;
-                if (!(tick & 7) && tick <= 501)
+                if (!(tick & 7) && tick <= IRIS_RIGHT_STRIP_PETALS_END_TICK)
                 {
                     Sint32 s;
 
@@ -2241,7 +2269,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     if (n != -1)
                     {
                         state->particles[n].x = toFIXED(32);
-                        if (tick <= 509)
+                        if (tick <= IRIS_WIDE_MOTES_END_TICK)
                             state->particles[n].x += INTtoFIXED(syRandom() & 63);
                         else
                             state->particles[n].x += INTtoFIXED(syRandom() & motesMask);
@@ -2366,9 +2394,9 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             Sint32 white;
             btEffectBuildSteepShadeRampWave(
                 state->sheet + IRIS_CONE_TEXTURE, 16, IRIS_CONE_TEXTURE_SIZE, toFIXED(1));
-            btEffectDrawShadedCircles(state->sheet + IRIS_TEXTURES + IRIS_TEXTURE_BYTES / 2,
-                                      IRIS_TEXTURE_WIDTH,
-                                      toFIXED(1));
+            btEffectDrawShadedDiscQuarter(state->sheet + IRIS_TEXTURES + IRIS_TEXTURE_BYTES / 2,
+                                          IRIS_TEXTURE_WIDTH,
+                                          toFIXED(1));
             // The glow: the shaded circle's half laid into the top half's left side and mirrored
             // across, then the top half mirrored down; each later texture is the same capped eight
             // levels dimmer.

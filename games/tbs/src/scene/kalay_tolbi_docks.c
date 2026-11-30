@@ -922,9 +922,9 @@ static void scKalayTolbiDocksGaretSeesTheKaragol(void)
     fdScriptWait(20);
     fdActorGet(ACTOR_YOUNG_MAN_ASKING_ABOUT_TOLBI)->paused = 0;
     fdActorSetMovementTypeById(ACTOR_YOUNG_MAN_ASKING_ABOUT_TOLBI, MOVEMENT_TYPE_WANDER);
-    actor            = fdActorGet(ACTOR_YOUNG_MAN_ASKING_ABOUT_TOLBI);
-    actor->timer     = actor->x.fixed / toFIXED(1);
-    actor->userValue = actor->z.fixed / toFIXED(1);
+    actor                  = fdActorGet(ACTOR_YOUNG_MAN_ASKING_ABOUT_TOLBI);
+    actor->scriptParameter = actor->x.fixed / toFIXED(1);
+    actor->footprintSide   = actor->z.fixed / toFIXED(1);
     fdScriptEnd();
 }
 
@@ -1146,14 +1146,14 @@ static void scKalayTolbiDocksPassengersBlameTourGuide(void)
 
 // The docks' cottage doors opening, at Kalay Docks and at Tolbi Docks.
 Uint16 KalayTolbiDocksKalayDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(98, 84, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(98, 82, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(98, 84, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(98, 82, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 KalayTolbiDocksTolbiDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(92, 9, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(92, 7, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(92, 9, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(92, 7, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 
 Sint32 KalayTolbiDocksBodyguardSpinScript[] = {

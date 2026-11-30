@@ -161,6 +161,10 @@ typedef enum CASTING_IMPACT
 #define CASTING_IMPACT_SPARK_LIFE           32
 #define CASTING_IMPACT_SPARK_SHRINK         20
 
+// Where a picture of a sheet starts: right after the picture `name` before it, name##_WIDTH by
+// name##_HEIGHT.
+#define PICTURE_AFTER(name)                 (name + name##_WIDTH * name##_HEIGHT)
+
 // Asura's sprite sheet: the masked swordsman with his sword low, then swung up, then the red
 // crescent his stroke leaves.
 #define ASURA_SHEET_LOW_WIDTH               80
@@ -170,16 +174,19 @@ typedef enum CASTING_IMPACT
 #define ASURA_SHEET_CRESCENT_WIDTH          128
 #define ASURA_SHEET_CRESCENT_HEIGHT         91
 #define ASURA_SHEET_SWUNG                   PICTURE_BYTES(ASURA_SHEET_LOW)
-#define ASURA_SHEET_CRESCENT                (ASURA_SHEET_SWUNG + PICTURE_BYTES(ASURA_SHEET_SWUNG))
+#define ASURA_SHEET_CRESCENT                PICTURE_AFTER(ASURA_SHEET_SWUNG)
 
-// RedCrescentSheetB, Asura's crescent fading in four pictures the width of the canvas.
+// RedCrescentSheetB, Asura's crescent fading in four pictures the width of the canvas, each after
+// the one before.
+#define CRESCENT_FADE_AFTER(fade)           (fade + CANVAS_SIZE * fade##_HEIGHT)
+#define ASURA_CRESCENT_FADE_A               0
 #define ASURA_CRESCENT_FADE_A_HEIGHT        91
 #define ASURA_CRESCENT_FADE_B_HEIGHT        59
 #define ASURA_CRESCENT_FADE_C_HEIGHT        29
 #define ASURA_CRESCENT_FADE_D_HEIGHT        26
-#define ASURA_CRESCENT_FADE_B               (CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT)
-#define ASURA_CRESCENT_FADE_C               (ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT)
-#define ASURA_CRESCENT_FADE_D               (ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT)
+#define ASURA_CRESCENT_FADE_B               CRESCENT_FADE_AFTER(ASURA_CRESCENT_FADE_A)
+#define ASURA_CRESCENT_FADE_C               CRESCENT_FADE_AFTER(ASURA_CRESCENT_FADE_B)
+#define ASURA_CRESCENT_FADE_D               CRESCENT_FADE_AFTER(ASURA_CRESCENT_FADE_C)
 
 // Sarcophagus's sprite sheet: the coffin, then seven pictures of the ghost rising out of it, one
 // after another.
@@ -188,22 +195,22 @@ typedef enum CASTING_IMPACT
 #define SARCOPHAGUS_GHOST_A                 PICTURE_BYTES(SARCOPHAGUS_COFFIN)
 #define SARCOPHAGUS_GHOST_A_WIDTH           59
 #define SARCOPHAGUS_GHOST_A_HEIGHT          24
-#define SARCOPHAGUS_GHOST_B                 (SARCOPHAGUS_GHOST_A + PICTURE_BYTES(SARCOPHAGUS_GHOST_A))
+#define SARCOPHAGUS_GHOST_B                 PICTURE_AFTER(SARCOPHAGUS_GHOST_A)
 #define SARCOPHAGUS_GHOST_B_WIDTH           70
 #define SARCOPHAGUS_GHOST_B_HEIGHT          27
-#define SARCOPHAGUS_GHOST_C                 (SARCOPHAGUS_GHOST_B + PICTURE_BYTES(SARCOPHAGUS_GHOST_B))
+#define SARCOPHAGUS_GHOST_C                 PICTURE_AFTER(SARCOPHAGUS_GHOST_B)
 #define SARCOPHAGUS_GHOST_C_WIDTH           84
 #define SARCOPHAGUS_GHOST_C_HEIGHT          55
-#define SARCOPHAGUS_GHOST_D                 (SARCOPHAGUS_GHOST_C + PICTURE_BYTES(SARCOPHAGUS_GHOST_C))
+#define SARCOPHAGUS_GHOST_D                 PICTURE_AFTER(SARCOPHAGUS_GHOST_C)
 #define SARCOPHAGUS_GHOST_D_WIDTH           75
 #define SARCOPHAGUS_GHOST_D_HEIGHT          57
-#define SARCOPHAGUS_GHOST_E                 (SARCOPHAGUS_GHOST_D + PICTURE_BYTES(SARCOPHAGUS_GHOST_D))
+#define SARCOPHAGUS_GHOST_E                 PICTURE_AFTER(SARCOPHAGUS_GHOST_D)
 #define SARCOPHAGUS_GHOST_E_WIDTH           67
 #define SARCOPHAGUS_GHOST_E_HEIGHT          86
-#define SARCOPHAGUS_GHOST_F                 (SARCOPHAGUS_GHOST_E + PICTURE_BYTES(SARCOPHAGUS_GHOST_E))
+#define SARCOPHAGUS_GHOST_F                 PICTURE_AFTER(SARCOPHAGUS_GHOST_E)
 #define SARCOPHAGUS_GHOST_F_WIDTH           50
 #define SARCOPHAGUS_GHOST_F_HEIGHT          65
-#define SARCOPHAGUS_GHOST_G                 (SARCOPHAGUS_GHOST_F + PICTURE_BYTES(SARCOPHAGUS_GHOST_F))
+#define SARCOPHAGUS_GHOST_G                 PICTURE_AFTER(SARCOPHAGUS_GHOST_F)
 #define SARCOPHAGUS_GHOST_G_WIDTH           48
 #define SARCOPHAGUS_GHOST_G_HEIGHT          29
 
@@ -505,7 +512,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         Sint32 i;
         Sint32 k;
 
-        btEffectDrawShadedCircles(pictures, HAMMERSPHERE_BALL_WIDTH, toFIXED(1));
+        btEffectDrawShadedDiscQuarter(pictures, HAMMERSPHERE_BALL_WIDTH, toFIXED(1));
         for (i = 0; i != HAMMERSPHERE_BALL_HEIGHT / 2; i++)
         {
             for (k = 0; k != HAMMERSPHERE_BALL_WIDTH / 2; k++)
@@ -707,30 +714,6 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         Sint32         savedAcceleration;
         Sint32         savedVerticalStrength;
         MOTION_OBJECT *targetObject;
-        Sint32         moteSize;
-        Sint32         picture;
-        Sint32         t;
-        Sint32         r;
-        Sint32         x;
-        Sint32         y;
-        Sint32         h;
-        Sint32         count;
-        Sint32         start;
-        Sint32         half;
-        FIXED          height;
-        Sint32         angle;
-        Sint32         columnTop;
-        Sint32         scroll;
-        Sint32         life;
-        Sint32         row;
-        Sint32         bursts;
-        Sint32         fade;
-        Sint32         scale;
-        void          *vertices;
-        RENDER_MODEL  *model;
-        const Uint8   *table;
-        Sint32         k;
-        PARTICLE      *p;
 
         state->fadeFrame = BACKGROUND_DARKEN_TICKS;
         state->fadeStep  = 0;
@@ -771,6 +754,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         {
             PARTICLE *p;
             Sint32    moteSize;
+            Sint32    count;
 
             count = 0;
             p     = state->particles;
@@ -954,6 +938,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         // Sparks scatter from the target.
         if (kind != CASTING_IMPACT_AQUA_SOCK)
         {
+            Sint32    half;
+            PARTICLE *p;
+
             half = btUnitGetEffectHeightStub(action->targets[0]) / 2;
             i    = 0;
             p    = state->particles;
@@ -1039,6 +1026,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         else
         {
             PARTICLE *p;
+            FIXED     height;
 
             if (kind == CASTING_IMPACT_BAD_OMEN || kind == CASTING_IMPACT_UNUSED_SKULLS)
                 height = 0;
@@ -1411,6 +1399,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     {
                         if (p->variant >= 0)
                         {
+                            Sint32 moteSize;
+
                             moteSize = (i & 1) + 6;
                             btEffectPosProjectPoint(p, &projected);
                             projected.x = projected.x >> 1;
@@ -1511,6 +1501,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     for (i = 0; i != 4; i++)
                     {
                         Sint32 picture;
+                        Sint32 angle;
 
                         angle   = frame * BLITZ_BOLT_SPIN + i * (DEGtoANG(90));
                         picture = ((frame + i * 3) / 2) & 3;
@@ -1647,6 +1638,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 if (frame >= 0 && frame < 24)
                 {
                     Sint32 x;
+                    Sint32 columnTop;
+                    Sint32 scroll;
 
                     x         = targetPos.x / 2;
                     columnTop = frame * 32 - 232;
@@ -1808,6 +1801,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             }
             else if (kind == CASTING_IMPACT_MORTAL_DANGER)
             {
+                Sint32 y;
+
                 // The reaper swings its scythe and its crescent fades.
                 y = (FIXEDtoINT(targetPos.y)) + (FIXEDtoINT(syCos(frame * (TRIG_TURN / 128)) << 2))
                   + 16;
@@ -1903,6 +1898,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 {
                     // Each row down the band dissolves one level more than the last.
                     Sint32 level;
+                    Sint32 row;
 
                     i     = 0;
                     level = 0;
@@ -2005,6 +2001,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 if ((kind == CASTING_IMPACT_DINOX || kind == CASTING_IMPACT_TERRIBLE_BITE)
                     && frame < 24)
                 {
+                    Sint32 bursts;
+
                     if (kind == CASTING_IMPACT_DINOX)
                         bursts = CASTING_IMPACT_RISING_PICTURES;
                     else
@@ -2045,6 +2043,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             {
                 // The warrior slides in and strikes, a picture every two ticks.
                 Sint32 picture;
+                Sint32 t;
 
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
                 EFFECT_RELEASE_BLITTERS();
@@ -2108,6 +2107,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             {
                 // The woman slides in, a picture every three ticks, and three bursts flash.
                 Sint32 picture;
+                Sint32 t;
 
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
                 if (frame == 7)
@@ -2381,6 +2381,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 // A rock spire rises under the target and sinks.
                 if (frame >= 5 && frame < 50)
                 {
+                    Sint32 h;
+
                     if (frame > 25)
                         h = 196 - frame * 4;
                     else
@@ -2497,6 +2499,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                                 CRYSTAL_HEIGHT);
                     if (frame == 13)
                     {
+                        const Uint8 *table;
+
                         sySoundPlayStub(SE_HEAVY_IMPACT);
                         state->shakeFrame = 8;
                         btEffectStartActorMotion(
@@ -2691,6 +2695,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 {
                     PARTICLE     *p;
                     RENDER_MODEL *model;
+                    void         *vertices;
 
                     vertices                  = syHeapAllocateEWRAM(32);
                     model                     = btRenderAllocateModelList(1);
@@ -2802,7 +2807,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                         fade = toFIXED(7) / 2 - frame * (toFIXED(1) / 16);
                     if (halfSize > 1 && fade > 0)
                     {
-                        btEffectDrawShadedCircles(state->sheet, picture * 4, fade);
+                        btEffectDrawShadedDiscQuarter(state->sheet, picture * 4, fade);
                         syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                         btCanvasBlitMirroredQuarters(
                             state->sheet, targetPos.x / 2, targetPos.y, picture * 4);
@@ -2817,8 +2822,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             {
                 // Rings of fire spread under the target, Supernova's standing, and Crucible Fire
                 // and Supernova throw out streaks of sparks.
-                void  *vertices;
-                Sint32 t;
+                void         *vertices;
+                Sint32        t;
+                RENDER_MODEL *model;
 
                 vertices                  = syHeapAllocateEWRAM(512);
                 model                     = btRenderAllocateModelList(1);
@@ -2947,10 +2953,13 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                             p = &impactParticles[i];
                             for (k = 0; k != CASTING_IMPACT_TRAIL_MOTES; k++)
                             {
+                                Sint32 r;
+
                                 r = (FIXEDtoINT(p->y)) - k * 2;
                                 if (r >= 0)
                                 {
                                     Sint32 moteSize;
+                                    Sint32 y;
 
                                     x        = targetPos.x / 2 + (FIXEDtoINT(sySin(p->x) * r));
                                     y        = targetPos.y + (FIXEDtoINT(syCos(p->x) * r));
@@ -2967,8 +2976,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             else if (kind == CASTING_IMPACT_STUN_JIP)
             {
                 // A ring of fire spreads and two bands of flame turn about the target.
-                void  *vertices;
-                Sint32 t;
+                void         *vertices;
+                Sint32        t;
+                RENDER_MODEL *model;
 
                 vertices                 = syHeapAllocateEWRAM(512);
                 model                    = btRenderAllocateModelList(1);
@@ -3012,11 +3022,15 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     start = CastingImpactStunJipBandStarts[i] + 4;
                     if (frame > start)
                     {
+                        Sint32 fade;
+
                         fade = (start - frame) * 8;
                         if (fade > -16)
                             fade = -16;
                         if (fade > -64)
                         {
+                            Sint32 scale;
+
                             scale = (frame - start) * CastingImpactStunJipBandGrowth[i] * 1500
                                   + toFIXED(131) / 512;
                             model->shade = fade;
@@ -3043,7 +3057,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             else if (kind == CASTING_IMPACT_ARMOR_CRUSH)
             {
                 // Four rings of billows spread and turn about the target.
-                Sint32 scale;
+                Sint32        scale;
+                void         *vertices;
+                RENDER_MODEL *model;
 
                 vertices                    = syHeapAllocateEWRAM(512);
                 model                       = btRenderAllocateModelList(1);
@@ -3056,12 +3072,16 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 model->mesh                 = BattleEffectRingMesh;
                 for (i = 0; i != 4; i++)
                 {
+                    Sint32 start;
+
                     start          = CastingImpactArmorCrushWaveStarts[i] + 4;
                     model->scrollV = (frame * 8 + i * 32) & TEXTURE_SCROLL_MASK;
                     if (frame == start + 4)
                         sySoundPlayStub(SE_LAUNCH);
                     if (frame > start)
                     {
+                        Sint32 fade;
+
                         fade = (start - frame) * 8 + 56;
                         if (fade > -16)
                             fade = -16;
@@ -3511,6 +3531,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
 }
 
 #undef CASTING_IMPACT_DJINN_KINDS
+#undef PICTURE_AFTER
+#undef CRESCENT_FADE_AFTER
 #undef CASTING_IMPACT_ORB_PICTURES
 #undef CASTING_IMPACT_DJINNI_WIDTH
 #undef CASTING_IMPACT_DJINNI_HEIGHT

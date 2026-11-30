@@ -11,7 +11,7 @@ Uint32 btSpoilsRankItem(Uint32 inventoryEntry)
     if (itemId == 0)
         return 0;
     {
-        Uint8 flags = gmItemGetDirectStub(itemId)->flags;
+        Uint8 flags = gmItemGetDefinitionStub(itemId)->flags;
 
         if (flags & ITEM_INDISPENSABLE)
             priority = 1;
@@ -136,14 +136,14 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
         spoils->coins      += enemy->coins;
         spoils->experience += enemy->experience;
     }
-    if (enemy->item == 0 || enemy->itemChance == 0)
+    if (enemy->spoilsItem == 0 || enemy->spoilsChance == 0)
         return 0;
     // An item already kept drops no second time.
-    for (i = 0; i <= 3 && spoils->items[i] != enemy->item; i++)
+    for (i = 0; i <= 3 && spoils->items[i] != enemy->spoilsItem; i++)
         ;
     if (i != 4)
         return 0;
-    dropShift = enemy->itemChance;
+    dropShift = enemy->spoilsChance;
     if (djinnBonus != 0)
         dropShift -= 2;
     if (dropShift < 0)
@@ -162,8 +162,8 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
                 lowestSlot         = i;
             }
         }
-        if ((Sint32)btSpoilsRankItem(enemy->item) > lowestItemPriority)
-            spoils->items[lowestSlot] = enemy->item;
+        if ((Sint32)btSpoilsRankItem(enemy->spoilsItem) > lowestItemPriority)
+            spoils->items[lowestSlot] = enemy->spoilsItem;
     }
     return 0;
 }

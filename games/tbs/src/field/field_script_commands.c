@@ -339,13 +339,13 @@ Sint32 fdActorScriptSetPosAndResetMotion(ACTOR *interpreter)
 }
 
 // SC_MOVE(x, y, z): sends the actor towards (x, y, z).
-Sint32 fdActorScriptApplyAbsolutePos(ACTOR *interpreter)
+Sint32 fdActorScriptMove(ACTOR *interpreter)
 {
     return fdActorScriptApplyPosCommand(interpreter, fdActorSetMoveTarget);
 }
 
 // SC_MOVE_BY(x, y, z): sends the actor towards its position plus (x, y, z).
-Sint32 fdActorScriptApplyRelativePos(ACTOR *actor)
+Sint32 fdActorScriptMoveBy(ACTOR *actor)
 {
     Uint8  *commandBytes = (Uint8 *)(actor->script + actor->scriptCursor);
     Sint32 *arguments    = (Sint32 *)(commandBytes + 4);
@@ -360,7 +360,7 @@ Sint32 fdActorScriptApplyRelativePos(ACTOR *actor)
 }
 
 // SC_FACE_WATCHED: turns the actor to face its watched actor across the ground.
-Sint32 fdActorScriptStoreAngleToWatchedActor(ACTOR *actor)
+Sint32 fdActorScriptFaceWatched(ACTOR *actor)
 {
     ACTOR *target;
 
@@ -371,7 +371,7 @@ Sint32 fdActorScriptStoreAngleToWatchedActor(ACTOR *actor)
 }
 
 // SC_MOVE_TO_WATCHED: sends the actor towards its watched actor.
-Sint32 fdActorScriptApplyWatchedActorPos(ACTOR *actor)
+Sint32 fdActorScriptMoveToWatched(ACTOR *actor)
 {
     ACTOR *target;
 
@@ -383,7 +383,7 @@ Sint32 fdActorScriptApplyWatchedActorPos(ACTOR *actor)
 
 // SC_MOVE_LOCAL(a, b): sends the actor towards its position plus an offset that is never filled in;
 // the operands are skipped unread.
-Sint32 fdActorScriptApplyLocalOffsetPos(ACTOR *actor)
+Sint32 fdActorScriptMoveLocal(ACTOR *actor)
 {
     Sint32 localOffset[3];
 
@@ -454,7 +454,7 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *cameraActor)
             x = maxX;
         if (z > maxZ)
             z = maxZ;
-        if (cameraActor->timer != 0)
+        if (cameraActor->scriptParameter != 0)
         {
             SET_ACTOR_POSITION(cameraActor, x, y, z);
         }
@@ -866,18 +866,18 @@ SCRIPT_DEFINE_OPERAND_ADDRESS(fdActorScriptSetOrCompareSprite, sprite)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSpriteStorageKind, spriteStorageKind, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareMotionFlags, motionFlags, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareArrivalAxis, arrivalAxis, Uint8)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareComparisonResult, conditionResult, Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareConditionResult, conditionResult, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSnapToTarget, snapToTarget, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareCollisionFlags, collisionFlags, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSteeringFlags, steeringFlags, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrComparePaused, paused, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareRepeatCount, repeatCount, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareWait, wait, Sint16)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareTimer, timer, Sint16)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareUserValue, userValue, Sint16)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareTimer, scriptParameter, Sint16)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareUserValue, footprintSide, Sint16)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareWatchedActor, watchedActor)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareUpdateAddress, update)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneCounter, sceneCount, Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneCount, sceneCount, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneByte, sceneByte, Uint8)
 
 // Reads the two words after the command (a state value number and a value) and passes operation to

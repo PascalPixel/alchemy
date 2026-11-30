@@ -49,7 +49,7 @@ typedef enum ACTOR_SCRIPT_COMMAND
     SCRIPT_COMMAND_WORLD_SAND       = 34,
     SCRIPT_COMMAND_HOVER            = 35,
     SCRIPT_COMMAND_WALK             = 36,
-    SCRIPT_COMMAND_KEY_COUNT        = 37,
+    SCRIPT_COMMAND_CHECK_KEYS       = 37,
     SCRIPT_COMMAND_RELEASE          = 38,
     SCRIPT_COMMAND_ANIMATION        = 39,
     SCRIPT_COMMAND_NOP              = 40,
@@ -163,7 +163,7 @@ typedef enum ACTOR_SCRIPT_COMMAND
 #define SC_WALK             SCRIPT_COMMAND_WALK
 // Answer the menu, examine and shortcut keys the player has set (fdCheckConfiguredKeys), then go
 // on.
-#define SC_KEY_COUNT        SCRIPT_COMMAND_KEY_COUNT
+#define SC_CHECK_KEYS       SCRIPT_COMMAND_CHECK_KEYS
 
 // Release the actor and its sprites.
 #define SC_RELEASE          SCRIPT_COMMAND_RELEASE
@@ -188,43 +188,47 @@ typedef enum ACTOR_SCRIPT_COMMAND
 // Move toward (x, z) at the same height.
 #define SC_MOVE_XZ(x, z)    SCRIPT_COMMAND_MOVE_XZ, toFIXED(x), toFIXED(z)
 
-// The values of an actor SC_SET, SC_ADD and SC_CMP reach, each a field of ACTOR.
+// The values of an actor SC_SET, SC_ADD and SC_CMP reach, each a field of ACTOR, numbered by their
+// place in ActorScriptOperandHandlerTable. Number 4 reaches the facing as well, 23 the scene word
+// and 24 the sprite; no script uses those three.
 typedef enum ACTOR_SCRIPT_VALUE
 {
-    SW_SCRIPT            = 0,
-    SW_CURSOR            = 1,
-    SW_FACING            = 3,
-    SW_X                 = 5,
-    SW_Y                 = 6,
-    SW_Z                 = 7,
-    SW_RADIUS            = 8,
-    SW_SCALE_X           = 9,
-    SW_SCALE_Y           = 10,
+    SW_SCRIPT            = 0, // ACTOR.script, the script it runs
+    SW_CURSOR            = 1, // ACTOR.scriptCursor, in words
+    // Sets or tests the facing as SW_FACING does: the operand table gives both one handler.
+    SW_FACING_DUPLICATE  = 2,
+    SW_FACING            = 3,  // ACTOR.facing, in 1/65536 turns
+    SW_X                 = 5,  // ACTOR.x, 16.16 fixed-point pixels
+    SW_Y                 = 6,  // ACTOR.y
+    SW_Z                 = 7,  // ACTOR.z
+    SW_RADIUS            = 8,  // ACTOR.radius, its collision radius in pixels
+    SW_SCALE_X           = 9,  // ACTOR.scaleX, toFIXED(1) full size
+    SW_SCALE_Y           = 10, // ACTOR.scaleY
     // Sets or tests the Y scale as SW_SCALE_Y does: the operand table gives both one handler.
     SW_SCALE_Y_DUPLICATE = 11,
-    SW_VELOCITY_X        = 12,
-    SW_VELOCITY_Y        = 13,
-    SW_VELOCITY_Z        = 14,
-    SW_SPEED             = 15,
-    SW_ACCELERATION      = 16,
-    SW_TARGET_X          = 17,
-    SW_TARGET_Y          = 18,
-    SW_TARGET_Z          = 19,
-    SW_BOUNCE            = 20,
-    SW_GRAVITY           = 21,
-    SW_GROUND            = 22,
+    SW_VELOCITY_X        = 12, // ACTOR.velocityX, 16.16 fixed-point pixels a tick
+    SW_VELOCITY_Y        = 13, // ACTOR.velocityY
+    SW_VELOCITY_Z        = 14, // ACTOR.velocityZ
+    SW_SPEED             = 15, // ACTOR.speedLimit, 16.16 fixed-point pixels a tick
+    SW_ACCELERATION      = 16, // ACTOR.acceleration, 16.16 fixed-point pixels a tick per tick
+    SW_TARGET_X          = 17, // ACTOR.targetX, 16.16 fixed-point pixels or ACTOR_NO_TARGET
+    SW_TARGET_Y          = 18, // ACTOR.targetY
+    SW_TARGET_Z          = 19, // ACTOR.targetZ
+    SW_BOUNCE            = 20, // ACTOR.bounce, the share of its falling speed kept on landing
+    SW_GRAVITY           = 21, // ACTOR.gravity, 16.16 fixed-point pixels a tick per tick
+    SW_GROUND            = 22, // ACTOR.groundHeight, 16.16 fixed-point pixels
     // ACTOR.spriteStorageKind: ACTOR_SPRITE_NONE hides its sprite and ACTOR_SPRITE_ONE shows it
     // again.
     SW_SPRITE_KIND       = 25,
-    SW_MOTION            = 26,
-    SW_ARRIVAL           = 27,
-    SW_RESULT            = 28,
-    SW_SNAP              = 29,
-    SW_COLLISION         = 30,
-    SW_STEERING          = 31,
-    SW_PAUSED            = 32,
-    SW_REPEAT            = 33,
-    SW_WAIT              = 34,
+    SW_MOTION            = 26, // ACTOR.motionFlags, ACTOR_MOTION_FLAG bits
+    SW_ARRIVAL           = 27, // ACTOR.arrivalAxis, an ARRIVAL_AXIS
+    SW_RESULT            = 28, // ACTOR.conditionResult, the last test, read by SC_IF
+    SW_SNAP              = 29, // ACTOR.snapToTarget: nonzero lands it exactly on its target
+    SW_COLLISION         = 30, // ACTOR.collisionFlags, ACTOR_COLLISION_FLAG bits
+    SW_STEERING          = 31, // ACTOR.steeringFlags, ACTOR_STEERING_FLAG bits
+    SW_PAUSED            = 32, // ACTOR.paused: nonzero stops its motion and script
+    SW_REPEAT            = 33, // ACTOR.repeatCount, SC_LOOP's count
+    SW_WAIT              = 34, // ACTOR.wait, SC_WAIT's ticks left
     // ACTOR.timer, the parameter an actor script reads.
     SW_TIMER             = 35,
     // ACTOR.userValue, scene scratch: a script sets it for the scene code that reads or waits on
@@ -233,6 +237,8 @@ typedef enum ACTOR_SCRIPT_VALUE
     // ACTOR.watchedActor: a fireball's path sets it to the function the fireball calls when it
     // crashes (scActorRollAndCrumble).
     SW_WATCHED_ACTOR     = 37,
+    // ACTOR.update, the function the motion update calls with the actor each tick before its
+    // script; SC_SET(SW_HOOK, 0) stops it.
     SW_HOOK              = 38,
     // ACTOR.sceneCount, scene code's own byte.
     SW_SCENE_COUNTER     = 39,

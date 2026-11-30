@@ -368,8 +368,8 @@ STATIC_ASSERT(offsetof(MAP_VIEW_STATE, dispcnt) == 20);
 STATIC_ASSERT(offsetof(MAP_VIEW_STATE, windowTop) == 260);
 STATIC_ASSERT(offsetof(MAP_VIEW_STATE, irqPhase) == 268);
 
-// A metatile animation step's source column that ends the steps.
-#define MAPGRID_ANIMATION_STEPS_END 65535
+// A map edit step's source column that ends the steps.
+#define MAP_EDIT_STEPS_END 65535
 
 // A metatile of the map's shape grid: one byte, the tag of the metatile's collision shape.
 typedef struct SHAPE_METATILE

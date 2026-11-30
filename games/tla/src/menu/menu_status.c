@@ -45,13 +45,26 @@ enum
 #define DJINN_LIST_FIGURE_Y           56
 // The rows of each element's column on a page of the Djinn list.
 #define DJINN_LIST_PAGE_ROWS          9
-// The window map entry of the first element icon, in palette 1 as TILEMAP_ENTRY_ICON gives it; the
-// four elements follow it in order.
-#define STATUS_ELEMENT_TILE           (BG_TILE_PALETTE(1) | 1)
+// The rows a page of the Psynergy and item lists shows: Japanese fits six, the other editions five.
+#define STATUS_LIST_PAGE_ROWS         JAPANESE_OR(6, 5)
+// The window map entry of the first element icon, in STATUS_COLORS_PALETTE as TILEMAP_ENTRY_ICON
+// gives it; the four elements follow it in order.
+#define STATUS_ELEMENT_TILE           (BG_TILE_PALETTE(STATUS_COLORS_PALETTE) | 1)
 
 // The status page's four element columns, 4 tiles apart from tile 15, where each element's icon
 // stands; its figures end left of it.
 #define STATUS_ELEMENT_X(element)     (((element) * 4 + 15) * 8)
+
+// The info window under the Psynergy and item lists describes the row under the cursor: Japanese
+// draws its text as text and takes it away to clear it, the other editions draw it as tiles and
+// redraw the window over them.
+#if LANGUAGE == LANGUAGE_JAPANESE
+#    define mnStatusScreenClearInfo mnWindowSpriteClearListStub
+#    define mnStatusScreenDrawInfo  mnTextDrawMessageStub
+#else
+#    define mnStatusScreenClearInfo mnWindowSpriteRedrawSavedRectStub
+#    define mnStatusScreenDrawInfo  mnTextDrawMessageAsTilesStub
+#endif
 
 void   mnStatusScreenInit(Sint32 unusedA, Sint32 unusedB, Sint32 unusedC, Sint32 unusedD);
 
@@ -62,8 +75,8 @@ Sint32 mnPartyMemberChooserRun(void);
 // before returning.
 Sint32 mnPartyMemberChooserOpen(void)
 {
-    STAT_SCREEN_STATE *state =
-        (STAT_SCREEN_STATE *)syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    STATUS_SCREEN_STATE *state =
+        (STATUS_SCREEN_STATE *)syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
     Sint32 result;
     Sint32 index;
 
@@ -94,8 +107,8 @@ Sint32 mnStatusScreenSelectMember(Sint32 slot);
 // The party member chooser's loop. Returns the chosen party member's id, or -1.
 Sint32 mnPartyMemberChooserRun(void)
 {
-    STAT_SCREEN_STATE *state  = RamHeapSlots->menuState;
-    Sint32             result = 0;
+    STATUS_SCREEN_STATE *state  = RamHeapSlots->menuState;
+    Sint32               result = 0;
 
     do
     {
@@ -123,8 +136,8 @@ void   mnIconReleaseSlots(void);
 // Djinn, the Djinn figures, runs the status pages, then puts everything back.
 Sint32 mnStatusScreenRun(void)
 {
-    STAT_SCREEN_STATE *state =
-        (STAT_SCREEN_STATE *)syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    STATUS_SCREEN_STATE *state =
+        (STATUS_SCREEN_STATE *)syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
     void                    *palette = syHeapAllocateEWRAM(64);
     void                    *tiles   = syHeapAllocateEWRAM(STATUS_SAVED_TILE_BYTES);
     Sint32                   result  = -1;
@@ -155,9 +168,12 @@ Sint32 mnStatusScreenRun(void)
                (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
                DMA_COPY_HALFWORDS(1),
                REG_DMA3);
-    syDMAXCopy((void *)OBJ_PLTT, (void *)&BG_PLTT_COLOR(1, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
+    syDMAXCopy((void *)OBJ_PLTT,
+               (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, 0),
+               DMA_COPY_HALFWORDS(16),
+               REG_DMA3);
     syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(1, TEXT_BACKGROUND_COLOR),
+               (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, TEXT_BACKGROUND_COLOR),
                DMA_COPY_HALFWORDS(1),
                REG_DMA3);
     mnTextUseExtraTilesStub(1);
@@ -207,10 +223,10 @@ Sint32 mnStatusScreenRunEquipmentPage(void);
 // or presses Start.
 Sint32 mnStatusScreenRunPages(void)
 {
-    STAT_SCREEN_STATE *state    = (STAT_SCREEN_STATE *)RamHeapSlots->menuState;
-    Sint32             step     = STATUS_STEP_MEMBER;
-    Sint32             finished = step;
-    Sint32             result   = 0;
+    STATUS_SCREEN_STATE *state    = (STATUS_SCREEN_STATE *)RamHeapSlots->menuState;
+    Sint32               step     = STATUS_STEP_MEMBER;
+    Sint32               finished = step;
+    Sint32               result   = 0;
 
     while (!finished && !syGameFlagGet(FLAG_MENU_START_PRESSED))
     {
@@ -266,12 +282,12 @@ Sint32 mnStatusScreenRunPartyRow(void);
 // on the chooser page, else the Status menu's party row.
 Sint32 mnStatusScreenSelectMember(Sint32 slot)
 {
-    STAT_SCREEN_STATE *menu;
-    WINDOW_SPR        *cursor;
-    Sint32             result;
-    Sint32             index;
+    STATUS_SCREEN_STATE *menu;
+    WINDOW_SPR          *cursor;
+    Sint32               result;
+    Sint32               index;
 
-    menu                  = (STAT_SCREEN_STATE *)RamHeapSlots->menuState;
+    menu                  = (STATUS_SCREEN_STATE *)RamHeapSlots->menuState;
     index                 = menu->memberIndex[slot];
     result                = 0;
     cursor                = menu->memberCursors[slot];
@@ -400,13 +416,13 @@ Bool   mnStatusScreenMovePartyMember(Sint32 selection, Sint32 direction);
 // the first Djinni, has joined); A chooses the party member and B backs out.
 Sint32 mnStatusScreenRunPartyRow(void)
 {
-    STAT_SCREEN_STATE *menu;
-    Sint32             ownerIndex;
-    Sint32             ownerCount;
-    Sint32             page;
-    Sint32             redraw;
-    Sint32             result;
-    Sint32             rowIndex;
+    STATUS_SCREEN_STATE *menu;
+    Sint32               ownerIndex;
+    Sint32               ownerCount;
+    Sint32               page;
+    Sint32               redraw;
+    Sint32               result;
+    Sint32               rowIndex;
 
     menu       = RamHeapSlots->menuState;
     ownerIndex = menu->memberIndex[0];
@@ -427,9 +443,12 @@ Sint32 mnStatusScreenRunPartyRow(void)
                (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
                DMA_COPY_HALFWORDS(1),
                REG_DMA3);
-    syDMAXCopy((void *)OBJ_PLTT, (void *)&BG_PLTT_COLOR(1, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
+    syDMAXCopy((void *)OBJ_PLTT,
+               (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, 0),
+               DMA_COPY_HALFWORDS(16),
+               REG_DMA3);
     syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(1, TEXT_BACKGROUND_COLOR),
+               (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, TEXT_BACKGROUND_COLOR),
                DMA_COPY_HALFWORDS(1),
                REG_DMA3);
     while (!syGameFlagGet(FLAG_MENU_START_PRESSED))
@@ -525,12 +544,12 @@ void   mnPlaceEntryIconsInGrid(Sint32 x, Sint32 y, Sint32 columns);
 // showing their status and Psynergy icons; A chooses and B backs out.
 Sint32 mnPartyMemberChooserChooseMember(void)
 {
-    STAT_SCREEN_STATE *menu      = (STAT_SCREEN_STATE *)RamHeapSlots->menuState;
-    Sint32             selection = menu->memberIndex[0];
-    Sint32             count     = menu->memberCount[0];
-    Sint32             redraw    = 2;
-    Sint32             page      = menu->page;
-    Sint32             result;
+    STATUS_SCREEN_STATE *menu      = (STATUS_SCREEN_STATE *)RamHeapSlots->menuState;
+    Sint32               selection = menu->memberIndex[0];
+    Sint32               count     = menu->memberCount[0];
+    Sint32               redraw    = 2;
+    Sint32               page      = menu->page;
+    Sint32               result;
 
     // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
     gmUnitGet(menu->memberIds[selection]);
@@ -585,9 +604,9 @@ Sint32 mnPartyMemberChooserChooseMember(void)
 // order. Returns 1, or 0 when it cannot move.
 Bool mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction)
 {
-    STAT_SCREEN_STATE *menu = RamHeapSlots->menuState;
-    Uint32             reordered[14];
-    Sint32             index;
+    STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
+    Uint32               reordered[14];
+    Sint32               index;
 
     if (menu->partyCount <= 1)
         return FALSE;
@@ -633,7 +652,7 @@ Bool mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction)
 // callers pass four values it does not read.
 void mnStatusScreenInit(Sint32 unusedA, Sint32 unusedB, Sint32 unusedC, Sint32 unusedD)
 {
-    STAT_SCREEN_STATE *state = RamHeapSlots->menuState;
+    STATUS_SCREEN_STATE *state = RamHeapSlots->menuState;
 
     mnShowPartyFigures(mnCursorCreate(state), 2, 2);
     state->unopenedWindow = 0;
@@ -653,10 +672,10 @@ void mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, Sint32 mode);
 // not used.
 void mnStatusScreenShowMemberStatus(Sint32 ownerId, Sint32 page)
 {
-    Sint32             created;
-    Sint32             window;
-    void              *portrait;
-    STAT_SCREEN_STATE *state;
+    Sint32               created;
+    Sint32               window;
+    void                *portrait;
+    STATUS_SCREEN_STATE *state;
 
     state   = RamHeapSlots->menuState;
     created = 0;
@@ -668,10 +687,10 @@ void mnStatusScreenShowMemberStatus(Sint32 ownerId, Sint32 page)
     }
     if (created != 0)
     {
-        portrait            = mnPortraitCreateStub(ownerId, 0, 0, window, 0, 0);
-        state->statusCursor = portrait;
-        if ((((WINDOW_SPR *)portrait)->depth = OAM_DEPTH_WINDOW, state->page)
-            == STATUS_SCREEN_PAGE_CHOOSER)
+        portrait                        = mnPortraitCreateStub(ownerId, 0, 0, window, 0, 0);
+        state->statusCursor             = portrait;
+        ((WINDOW_SPR *)portrait)->depth = OAM_DEPTH_WINDOW;
+        if (state->page == STATUS_SCREEN_PAGE_CHOOSER)
         {
             mnSpawnIconEntries(state, window);
         }
@@ -698,20 +717,20 @@ void   mnStatusScreenShowMemberProgressMessage(void *window, Sint32 help, Sint32
 // change party member. Returns 1 for A, -1 for B.
 Sint32 mnStatusScreenRunStatusPage(void)
 {
-    STAT_SCREEN_STATE *menu;
-    Sint32             column;
-    Sint32             result;
-    Sint32             selected;
-    Sint8              count;
-    Bool               hasAilments;
-    Bool               done;
-    Bool               hasDjinn;
-    Bool               redraw;
-    Sint32             member;
-    Sint32             window;
-    Sint32             helpWindow;
-    Sint32             i;
-    Uint8              entries[8];
+    STATUS_SCREEN_STATE *menu;
+    Sint32               column;
+    Sint32               result;
+    Sint32               selected;
+    Sint8                count;
+    Bool                 hasAilments;
+    Bool                 done;
+    Bool                 hasDjinn;
+    Bool                 redraw;
+    Sint32               member;
+    Sint32               window;
+    Sint32               helpWindow;
+    Sint32               i;
+    Uint8                entries[8];
 
     menu     = RamHeapSlots->menuState;
     column   = 0;
@@ -856,13 +875,13 @@ Sint32 mnStatusScreenRunStatusPage(void)
 // first four rows or of the rows below.
 void mnStatusScreenDrawSelectionCursor(Sint32 column, Sint32 selected, Uint8 *entries, Sint32 clear)
 {
-    STAT_SCREEN_STATE *menu = RamHeapSlots->menuState;
-    Sint32             count;
-    Sint32             index;
-    Sint32             x;
-    Sint32             y;
-    Sint32             palette;
-    Uint8              width;
+    STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
+    Sint32               count;
+    Sint32               index;
+    Sint32               x;
+    Sint32               y;
+    Sint32               palette;
+    Uint8                width;
 
     if (column == 0)
     {
@@ -959,8 +978,8 @@ typedef enum STATUS_HELP_LINE
 // needs, or at the highest level only what they are.
 void mnStatusScreenShowMemberProgressMessage(void *window, Sint32 help, Sint32 hasDjinn)
 {
-    STAT_SCREEN_STATE *menu = RamHeapSlots->menuState;
-    Uint8             *buf;
+    STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
+    Uint8               *buf;
 
     if (hasDjinn == 0 && help > STATUS_HELP_PP)
         help++;
@@ -1001,13 +1020,13 @@ Sint32             gmUnitGetElementLevelStub(Sint32 ownerId, Sint32 element);
 // not cleared first.
 void               mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, Sint32 mode)
 {
-    STAT_SCREEN_STATE *menu = RamHeapSlots->menuState;
-    UNIT              *unit;
-    Sint32             element;
-    Sint32             djinnRow;
-    Sint32             keepDrawn;
-    Sint32             hasDjinn;
-    Uint8              ailments[8];
+    STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
+    UNIT                *unit;
+    Sint32               element;
+    Sint32               djinnRow;
+    Sint32               keepDrawn;
+    Sint32               hasDjinn;
+    Uint8                ailments[8];
 
     if (gmPartySumDjinnCountsStub(-1) != 0)
         hasDjinn = 1;
@@ -1155,9 +1174,6 @@ void mnStatusScreenDrawTopRows(Sint32 window, Sint32 owner, Sint32 flags)
 #undef STATUS_STAT_X
 #undef STAT_LABEL
 
-// The rows one page of the list shows: Japanese fits six, the other editions five.
-#define STATUS_LIST_PAGE_ROWS JAPANESE_OR(6, 5)
-
 // Fills result with the item list of the party member in side for the equipment pages: their
 // unit, the menu's item count, and the page and row of the item chosen last for them,
 // STATUS_LIST_PAGE_ROWS items to a page. Returns 1.
@@ -1192,8 +1208,6 @@ Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 side)
     result->selectedIndex = selected;
     return 1;
 }
-
-#undef STATUS_LIST_PAGE_ROWS
 
 // Pairs of 4-bit rows of dots in colour 5, each reaching further right than the last, that
 // mnBuildPatternTiles XORs into its tile pairs (menu_pattern_masks.c).
@@ -1266,7 +1280,6 @@ void mnPsynergyMenuDrawRange(Sint32 window, Sint32 x, Sint32 y, Sint32 range, Si
 // across it. FIRST_TILE_ROW is the tile row of the page's first ability; USABLE_TOP, USABLE_RIGHT
 // and USABLE_BOTTOM bound that text in pixels inside the window.
 #if LANGUAGE == LANGUAGE_JAPANESE
-#    define STATUS_LIST_PAGE_ROWS    6
 #    define FIRST_TILE_ROW           1
 #    define USABLE_TOP               72
 #    define USABLE_RIGHT             64
@@ -1279,11 +1292,10 @@ void mnPsynergyMenuDrawRange(Sint32 window, Sint32 x, Sint32 y, Sint32 range, Si
 // でつかえます ("can be used"), the message before MsgDjinnListHelp.
 #    define CAN_BE_USED_MESSAGE      ((Sint32)MsgDjinnListHelp - 1)
 #else
-#    define STATUS_LIST_PAGE_ROWS 5
-#    define FIRST_TILE_ROW        2
-#    define USABLE_TOP            96
-#    define USABLE_RIGHT          224
-#    define USABLE_BOTTOM         104
+#    define FIRST_TILE_ROW 2
+#    define USABLE_TOP     96
+#    define USABLE_RIGHT   224
+#    define USABLE_BOTTOM  104
 #endif
 
 // Updates the Psynergy page for the row under the cursor: the Psynergy's description in the info
@@ -1298,30 +1310,17 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
 
     menu                 = (PSYNERGY_MENU_STATE *)RamHeapSlots->menuState;
     state->selectedIndex = state->page * STATUS_LIST_PAGE_ROWS + state->row;
-    // Clear the info window: the tiles the other editions draw are redrawn over, the text Japanese
-    // draws is taken away. The description goes in the same way.
-#if LANGUAGE != LANGUAGE_JAPANESE
-    mnWindowSpriteRedrawSavedRectStub(menu->infoWindow);
-#else
-    mnWindowSpriteClearListStub(menu->infoWindow);
-#endif
+    mnStatusScreenClearInfo(menu->infoWindow);
     sySynch(1);
     if (menu->psynergies[state->selectedIndex] != 0)
     {
-#if LANGUAGE == LANGUAGE_JAPANESE
-        mnTextDrawMessageStub((menu->psynergies[state->selectedIndex] & ACTION_ID_MASK)
-                                  + (Sint32)MsgAbilityDescription,
-                              (Sint32)menu->infoWindow,
-                              0,
-                              0);
-#else
-        mnTextDrawMessageAsTilesStub((menu->psynergies[state->selectedIndex] & ACTION_ID_MASK)
-                                         + (Sint32)MsgAbilityDescription,
-                                     (Sint32)menu->infoWindow,
-                                     0,
-                                     0);
-#endif
-        ability = gmAbilityGetDirectStub(menu->psynergies[state->selectedIndex] & ACTION_ID_MASK);
+        mnStatusScreenDrawInfo((menu->psynergies[state->selectedIndex] & ACTION_ID_MASK)
+                                   + (Sint32)MsgAbilityDescription,
+                               (Sint32)menu->infoWindow,
+                               0,
+                               0);
+        ability =
+            gmAbilityGetDefinitionStub(menu->psynergies[state->selectedIndex] & ACTION_ID_MASK);
         mnWindowClearInteriorTilesStub(window, 0, USABLE_TOP, USABLE_RIGHT, USABLE_BOTTOM);
         row = 0;
 #if LANGUAGE == LANGUAGE_JAPANESE
@@ -1368,7 +1367,7 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
     {
         if (row == state->row)
         {
-            ability = gmAbilityGetDirectStub(menu->psynergies[base + row] & ACTION_ID_MASK);
+            ability = gmAbilityGetDefinitionStub(menu->psynergies[base + row] & ACTION_ID_MASK);
             if (ability->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(
@@ -1386,7 +1385,7 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
         }
         else
         {
-            ability = gmAbilityGetDirectStub(menu->psynergies[base + row] & ACTION_ID_MASK);
+            ability = gmAbilityGetDefinitionStub(menu->psynergies[base + row] & ACTION_ID_MASK);
             if (ability->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(
@@ -1407,13 +1406,11 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
     return 1;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef USABLE_RIGHT
 #undef USABLE_BOTTOM
 
 // The Japanese page lists six abilities rather than five, a row higher, and lays its heading,
 // names, costs, page icons and "no Psynergy" message out on its own columns.
-#define STATUS_LIST_PAGE_ROWS        JAPANESE_OR(6, 5)
 #define PAGE_ICONS_X                 JAPANESE_OR(86, 80)
 #define PAGE_ICONS_Y                 JAPANESE_OR(53, 58)
 #define STATUS_PSYNERGY_PP_HEADING_X JAPANESE_OR(144, 176)
@@ -1464,7 +1461,8 @@ Sint32 mnStatusScreenDrawPsynergyPage(Sint32 window, Sint32 unused, const PAGED_
             Sint32              msg;
             Sint32              y;
             Sint32              range;
-            action = gmAbilityGetDirectStub(PSYNERGY_ABILITY_MASK & menu->psynergies[entryIndex]);
+            action =
+                gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK & menu->psynergies[entryIndex]);
             msg = (menu->psynergies[entryIndex] & PSYNERGY_ABILITY_MASK) + (Sint32)MsgAbilityName;
             y   = row * 16 + FIRST_ROW_Y;
 
@@ -1508,7 +1506,6 @@ Sint32 mnStatusScreenDrawPsynergyPage(Sint32 window, Sint32 unused, const PAGED_
     return 1;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef PAGE_ICONS_X
 #undef STATUS_PSYNERGY_PP_HEADING_X
 #undef STATUS_PSYNERGY_NAME_X
@@ -1516,9 +1513,7 @@ Sint32 mnStatusScreenDrawPsynergyPage(Sint32 window, Sint32 unused, const PAGED_
 #undef FIRST_RANGE_ROW
 #undef EMPTY_MESSAGE_Y
 
-// The rows of a page of the list and where the cursor points at its first row: the Japanese page
-// lists six abilities, a row higher.
-#define STATUS_LIST_PAGE_ROWS    JAPANESE_OR(6, 5)
+// Where the cursor points at the list's first row: a row higher on the Japanese page.
 #define STATUS_PSYNERGY_CURSOR_X JAPANESE_OR(58, 55)
 #define CURSOR_Y                 JAPANESE_OR(52, 60)
 
@@ -1622,17 +1617,13 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
     return result;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef STATUS_PSYNERGY_CURSOR_X
 #undef CURSOR_Y
 
-// The rows one page of the item list shows: Japanese fits six, the other editions five.
-#define STATUS_LIST_PAGE_ROWS JAPANESE_OR(6, 5)
-
 // The tile column the equipment slots' highlight starts at.
-#define EQUIP_SLOT_X          2
+#define EQUIP_SLOT_X     2
 // The equipment slots' highlight is a tile wider in the European editions.
-#define EQUIP_SLOT_WIDTH      BY_LANGUAGE(9, 9, 10, 10, 10, 10)
+#define EQUIP_SLOT_WIDTH BY_LANGUAGE(9, 9, 10, 10, 10, 10)
 
 // Updates the Status menu's equipment page for the row under the cursor: the item's description in
 // the info window, the row highlights, and in the equipment window the highlight of the slot the
@@ -1649,28 +1640,15 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
     menu                 = RamHeapSlots->menuState;
     base                 = state->page * STATUS_LIST_PAGE_ROWS;
     state->selectedIndex = base + state->row;
-    // Clear the info window and describe the item, Japanese as text, the others as tiles.
-#if LANGUAGE != LANGUAGE_JAPANESE
-    mnWindowSpriteRedrawSavedRectStub(menu->infoWindow);
-#else
-    mnWindowSpriteClearListStub(menu->infoWindow);
-#endif
+    mnStatusScreenClearInfo(menu->infoWindow);
     sySynch(1);
     if (menu->items[state->selectedIndex] != 0)
     {
-#if LANGUAGE == LANGUAGE_JAPANESE
-        mnTextDrawMessageStub((menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK)
-                                  + (Sint32)MsgItemDescription,
-                              menu->infoWindow,
-                              0,
-                              0);
-#else
-        mnTextDrawMessageAsTilesStub((menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK)
-                                         + MsgItemDescription,
-                                     menu->infoWindow,
-                                     0,
-                                     0);
-#endif
+        mnStatusScreenDrawInfo((menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK)
+                                   + (Sint32)MsgItemDescription,
+                               menu->infoWindow,
+                               0,
+                               0);
     }
 
     for (row = 0; row < STATUS_LIST_PAGE_ROWS; row++)
@@ -1680,7 +1658,7 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
             entry  = menu->items[state->selectedIndex];
             mask   = INVENTORY_ITEM_ID_MASK;
             mask  &= entry;
-            item   = gmItemGetDirectStub(mask);
+            item   = gmItemGetDefinitionStub(mask);
             if (item->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(window, item->element + 1, 27, row * 2 + 1, 0);
@@ -1696,7 +1674,7 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
             entry  = menu->items[base + row];
             mask   = INVENTORY_ITEM_ID_MASK;
             mask  &= entry;
-            item   = gmItemGetDirectStub(mask);
+            item   = gmItemGetDefinitionStub(mask);
             if (item->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(
@@ -1716,7 +1694,7 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
 
     if (menu->items[state->selectedIndex] & INVENTORY_EQUIPPED)
     {
-        item = gmItemGetDirectStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
+        item = gmItemGetDefinitionStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
         switch (item->type)
         {
             case ITEM_TYPE_WEAPON:
@@ -1741,18 +1719,14 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
     return 1;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef EQUIP_SLOT_WIDTH
-
-// The rows of a page of the item list: six in Japanese.
-#define STATUS_LIST_PAGE_ROWS JAPANESE_OR(6, 5)
 
 // The page icons, the item names, the "no items" message and the Attack and Defense figures, as
 // each translation lays them out.
-#define PAGE_ICONS_X          BY_LANGUAGE(123, 123, 123, 119, 123, 119)
-#define ITEM_NAME_X           BY_LANGUAGE(136, 136, 136, 128, 136, 128)
-#define EMPTY_MESSAGE_X       GERMAN_OR(112, 120)
-#define STAT_X                BY_LANGUAGE(72, 72, 72, 80, 80, 72)
+#define PAGE_ICONS_X    BY_LANGUAGE(123, 123, 123, 119, 123, 119)
+#define ITEM_NAME_X     BY_LANGUAGE(136, 136, 136, 128, 136, 128)
+#define EMPTY_MESSAGE_X GERMAN_OR(112, 120)
+#define STAT_X          BY_LANGUAGE(72, 72, 72, 80, 80, 72)
 
 // Draws one page of the member's items into window: STATUS_LIST_PAGE_ROWS names, or "no items",
 // then the member's name, Attack and Defense.
@@ -1805,15 +1779,11 @@ Sint32 mnStatusScreenDrawEquipmentPage(Sint32 window, Sint32 unused, PAGED_LIST 
     return 1;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef EMPTY_MESSAGE_X
 #undef STAT_X
 
 // The equip window's width in tiles, narrower in Japanese.
 #define EQUIP_WINDOW_WIDTH        JAPANESE_OR(13, 15)
-
-// The rows one page of the item list shows: Japanese fits six, the other editions five.
-#define STATUS_LIST_PAGE_ROWS     JAPANESE_OR(6, 5)
 
 // The French list puts its cursor 4 pixels further right.
 #define STATUS_EQUIPMENT_CURSOR_X FRENCH_OR(100, 96)
@@ -1926,7 +1896,6 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
     return result;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef STATUS_EQUIPMENT_CURSOR_X
 
 // Writes the four equipment slot labels ("Weapon", "Head", "Shield" and "Chest", one a 16-pixel
@@ -1965,7 +1934,7 @@ void mnItemMenuDrawEquippedItemNames(Sint32 window, Uint16 *items)
         if (items[i] & INVENTORY_EQUIPPED)
         {
             item = items[i] & INVENTORY_ITEM_ID_MASK;
-            switch (gmItemGetDirectStub(item)->type)
+            switch (gmItemGetDefinitionStub(item)->type)
             {
                 case ITEM_TYPE_WEAPON:
                     mnTextDrawMessageAsTilesStub(item + MsgItemName, window, 16, 8);
@@ -2040,7 +2009,7 @@ void mnItemMenuArrangeCategoryItemIcons(Uint16 *items)
             icon = menu->entryIcons[slotIndex];
             if (icon != 0)
             {
-                switch (gmItemGetDirectStub(items[slotIndex] & INVENTORY_ITEM_ID_MASK)->type)
+                switch (gmItemGetDefinitionStub(items[slotIndex] & INVENTORY_ITEM_ID_MASK)->type)
                 {
                     case ITEM_TYPE_WEAPON:
                         icon->x = EQUIPPED_ICON_X;

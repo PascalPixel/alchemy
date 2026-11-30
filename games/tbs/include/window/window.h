@@ -183,16 +183,16 @@ typedef struct WIN_STATE
     // first word (MESSAGE_DECODE_HALTING_SPEECH).
     Uint8           haltingSpeech;
     // 1 writes a voiced mark (TEXT_MARK_VOICED) after each kana, in English after each character
-    // from code 128 on (MESSAGE_DECODE_SPACING_AFTER); no message is decoded with it.
-    Uint8           spacingAfter;
+    // from code 128 on (MESSAGE_DECODE_VOICED_SPEECH); no message is decoded with it.
+    Uint8           voicedSpeech;
 } WIN_STATE;
 
-// mnMessageSetDecodeFlags' flags, which set WIN_STATE.haltingSpeech and spacingAfter for the
+// mnMessageSetDecodeFlags' flags, which set WIN_STATE.haltingSpeech and voicedSpeech for the
 // messages decoded next.
 typedef enum MESSAGE_DECODE_FLAG
 {
     MESSAGE_DECODE_HALTING_SPEECH = 1, // a pause before each character
-    MESSAGE_DECODE_SPACING_AFTER  = 2  // a voiced mark after each kana; nothing passes it
+    MESSAGE_DECODE_VOICED_SPEECH  = 2  // a voiced mark after each kana; nothing passes it
 } MESSAGE_DECODE_FLAG;
 
 // The byte of WIN_STATE that Mind Read sets, for the scenes that read it through a byte pointer.
@@ -302,10 +302,10 @@ typedef enum TEXT_COL
 // The OAM shape and size a window sprite is created with (mnWindowSpriteCreate): attribute 0's
 // shape in the low half, attribute 1's size in the high half.
 #define WINDOW_SPRITE_SIZE_16X16 0x40000000
-#define OUTPUT_SIZE_32X32        0x80000000
-#define OUTPUT_SIZE_32X8         0x40004000
-#define OUTPUT_SIZE_32X16        0x80004000
-#define OUTPUT_SIZE_16X32        0x80008000
+#define WINDOW_SPRITE_SIZE_32X32 0x80000000
+#define WINDOW_SPRITE_SIZE_32X8  0x40004000
+#define WINDOW_SPRITE_SIZE_32X16 0x80004000
+#define WINDOW_SPRITE_SIZE_16X32 0x80008000
 
 // A tilemap entry of WINDOW_PALETTE.
 #define WINDOW_TILE(tile)        (0xf000 | (tile))
@@ -636,19 +636,19 @@ void   mnSelectionMenuClose(void);
 void   mnSetupSelectionBothSides(void);
 Sint32 mnSelectionMenuRun(Sint32 mode);
 Uint32 mnSelectionMenuRunWithSounds(Uint32 mode);
-void   mnArrowNoOperationCallbackBank(void);
-void   mnArrowNoOperationCallbackA(void);
+void   mnArrowNoOperation2(void);
+void   mnArrowNoOperation3(void);
 void   mnSelectionMenuBuildEntries(Uint32 unused);
 void   mnSelectionMenuReservedNoOperation(void);
 Sint32
 mnBattleCollectPartyCommands(struct BATTLE_ACTION *commands, Uint16 *actors, Sint32 commandCount);
 void   mnBattleMessageShowAndWait(Sint32 msg);
 void   mnBattleMessageOpen(Sint32 msg);
-void   mnArrowNoOperationCallbackD(void);
+void   mnArrowNoOperation6(void);
 Sint32 mnPortraitGetForSpeaker(Uint32 speaker);
 Sint32 mnFieldMenuRun(void);
 Sint32 mnFileListSelectAction(void);
-Sint32 mnIconMenuChooseSendOption(Sint32 mode);
+Sint32 mnIconMenuChooseSendOption(Sint32 menu);
 void   mnAreaNameWindowShow(void);
 void   mnAreaNameWindowHide(void);
 void   mnFieldMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset);
@@ -891,9 +891,9 @@ void   mnSelectionMenuScroll(struct SELECTION_MENU_STATE *state, Sint32 forward)
 Sint32 mnSelectionIconLoad(Sint32 mode, Sint32 value);
 void mnSelectionMenuSetupIcon(Uint32 kind, Sint32 base, struct SELECTION_NODE *node, Sint32 reuse);
 Uint32 mnConfirmSelection(struct SELECTION_MENU_STATE *state);
-void   mnArrowNoOperationCallback(void);
-void   mnArrowNoOperationCallbackB(void);
-void   mnArrowNoOperationCallbackC(void);
+void   mnArrowNoOperation1(void);
+void   mnArrowNoOperation4(void);
+void   mnArrowNoOperation5(void);
 void   mnSelectionMenuLoadLargeIcon(void);
 void   mnSelectionMenuFreeLargeIcon(void);
 void   mnPartyStatusOpenAndWait(void);

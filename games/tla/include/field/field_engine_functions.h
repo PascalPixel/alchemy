@@ -148,7 +148,7 @@ void   fdActorWaitForAnimationChange(Uint32 actorId);
 // sound (a higher one above 5), then waits ticks ticks.
 void   fdActorJump(Sint32 actorId, Sint32 speed, Sint32 ticks);
 // The script command "start repeated motion": the actor squashes and springs back count times (1 to
-// REPEATED_MOTION_MAX), through ActorVariantScripts.
+// REPEATED_MOTION_MAX), through RepeatedSquashScript.
 void   fdActorStartRepeatedMotion(Uint32 actorId, Sint32 count);
 // The script command "run repeated motion": as fdActorStartRepeatedMotion, then waits for it to
 // end.
@@ -339,9 +339,9 @@ Sint32        fdClimbUp(void);
 // acceleration (0.5), no destination, and the standing pose, or ANIM_LEADER_CLING while the leader
 // is on a climbable wall.
 void          fdLeaderStopMoving(void);
-// Unused: nothing calls fdGroundParticlesStartStub. The Broken Seal's rain, kept whole where this
-// game has its own fdWeatherStartRain: 64 sprites placed at the leader's position on the terrain,
-// their tiles decoded into VRAM, the blend set, and fdGroundParticlesUpdate scheduled to move them.
+// Unused: nothing calls it or its stub. The Broken Seal's rain, kept whole where this game has its
+// own fdWeatherStartRain: 64 sprites placed at the leader's position on the terrain, their tiles
+// decoded into VRAM, the blend set, and fdGroundParticlesUpdate scheduled to move them.
 void          fdGroundParticlesStart(void);
 // Starts the storm's lightning (fdWeatherUpdateLightning): builds the dark (PALETTE_TINT_WARM) and
 // lit (PALETTE_TINT_PALE) BG colours and their 12-step fade, and arms the first burst to end in 600
@@ -363,8 +363,8 @@ void          fdWeatherStartLightningFlash(Sint32 from, Sint32 to);
 // words and places it on the ground at a random point of the strip (x 288 to 488 pixels, z 60 to
 // 80), staggering their timers by 2 ticks, and schedules the update.
 void          fdRisingParticlesStart(void);
-// Unused: nothing calls fdEffectInitSparklesStub; Aqua Rock and the Apojii Islands keep their own
-// copy (shared/ground_particles_start.c). Starts the sparkles (fdEffectUpdateSparkles): loads their
+// Unused: nothing calls it or its stub; Aqua Rock and the Apojii Islands keep their own copy
+// (shared/ground_particles_start.c). Starts the sparkles (fdEffectUpdateSparkles): loads their
 // tiles and lays every sparkle at the map's top left corner with a staggered timer.
 void          fdEffectInitSparkles(void);
 // Starts window transition mode at value 0, with no duration: the caller moves it.
@@ -482,15 +482,14 @@ struct ACTOR *fdActorLookup(Uint32 actorId);
 // its x and z, in 16.16 pixels, to position; returns 0, or -1 when the map has no such point.
 Sint32        fdScenePointGetPos(Sint32 id, FIXED *pos);
 // Starts the fade overlay on an actor (the party leader when NULL): loads its solid tiles, sets the
-// blending and draws it each tick. Unused: nothing calls it or its stub call,
-// fdEffectStartFadeOverlayStub.
+// blending and draws it each tick. Unused: nothing calls it or its stub.
 void          fdEffectStartFadeOverlay(void *actor);
 // Stops drawing the fade overlay, keeping its state.
 void          fdFadeOverlaySuspend(void);
 // Draws the fade overlay again after fdFadeOverlaySuspend.
 void          fdFadeOverlayResume(void);
 // Like fdEffectStartFadeOverlay with blank tiles and no blending: loads 512 bytes of blank tiles
-// into VRAM_CACHE_ENTRY_FADE_OVERLAY and starts fdBlankOverlayDrawMarks on an actor (the party
+// into VRAM_CACHE_ENTRY_GROUND_MASK and starts fdBlankOverlayDrawMarks on an actor (the party
 // leader when 0). Aqua Rock's rooms start it; its marks are all colour 0, so nothing shows.
 void          fdEffectStartBlankOverlay(Sint32 actor);
 // Suspends the fdBlankOverlayDrawMarks overlay event.
@@ -600,7 +599,7 @@ void          fdParticleSetCallback(FIELD_PARTICLE *effect, EFFECT_CALLBACK call
 // and stop there.
 void          fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z);
 // Frees a field effect sprite and its sprite, clearing it to zero (inactive).
-void          fdEffectClearOwnedSlot(FIELD_PARTICLE *effect);
+void          fdParticleFree(FIELD_PARTICLE *effect);
 // Converts a world position (16.16 pixels) to the screen: x and z receive the screen's x and y and
 // y becomes 0.
 void          fdCameraWorldToScreen(struct VECTOR3 *pos);
@@ -651,13 +650,12 @@ void   fdScriptWaitForZoomTransition(void);
 // The area name number for `scene` entered at `entrance`, as the save files and the world map show
 // it.
 Sint32 fdAreaGetNameIndex(Sint32 sceneId, Sint32 entrance);
-// Unused: nothing calls fdPairTableFindStub. Looks key up in PairTable's {key, value} rows and
-// returns its value, or -1; the table holds only its end, so every key gets -1.
+// Unused: nothing calls it or its stub. Looks key up in PairTable's {key, value} rows and returns
+// its value, or -1; the table holds only its end, so every key gets -1.
 Sint32 fdPairTableFind(Sint32 key);
-// Unused: nothing calls fdPairTableFindAndIgnoreStub. Looks key up as fdPairTableFind does and
-// returns 0.
+// Unused: nothing calls it or its stub. Looks key up as fdPairTableFind does and returns 0.
 Sint32 fdPairTableFindAndIgnore(Sint32 key);
-// Unused: nothing calls fdPairTableFindCopyStub. fdPairTableFind again.
+// Unused: nothing calls it or its stub. fdPairTableFind again.
 Sint32 fdPairTableFindCopy(Sint32 key);
 // Unused: only the stub table refers to it. Draws heading picture `heading` of the headings
 // resource into a 26 by 5 metatile window and opens the window from the centre.
@@ -681,7 +679,7 @@ void   fdQueueMusic(Sint32 soundId);
 void   fdScriptNoOperation(void);
 // Plays the sound fdQueueMusic remembered, if any.
 void   fdPlayQueuedMusic(void);
-// Does nothing; nothing calls fdActorReservedNoOperationStub.
+// Does nothing; nothing calls it or its stub.
 void   fdActorReservedNoOperation(void);
 // The ropes Lash ties between two posts, given by their actor ids: placing, tying, coiling and
 // swinging them, laying their nodes and drawing them.
@@ -893,27 +891,28 @@ void   fdTightropeSettle(Sint32 index);
 #ifndef OWN_fdActorTakeLeaderLayer
 Sint32 fdActorTakeLeaderLayer(struct ACTOR *actor);
 #endif
-// The actor leaves in a whirlwind (SPRITE_WHIRLWIND): as the screen transition starts it circles
-// inside it for DEPART_TICKS, from 96 pixels up and 32 out down to where it stood, then the
-// whirlwind vanishes with a whoosh and the camera follows the actor again.
-void fdActorDepartInRing(Sint32 actorId);
-// The actor arrives in a whirlwind, fdActorDepartInRing's counterpart: once the screen transition
-// is done, a whirlwind (SPRITE_WHIRLWIND) widens on the unseen, spinning actor for
-// WHIRLWIND_RESIZE_TICKS, then vanishes with a whoosh as the actor grows back from half its size
-// and shows again.
-void fdActorArriveInRing(Sint32 actorId);
+// The actor arrives in a whirlwind (SPRITE_WHIRLWIND) that spins down from above, as Felix does on
+// a Jupiter Lighthouse teleporter after Cyclone: as the screen transition starts it circles inside
+// it for DESCEND_TICKS, from DESCEND_HEIGHT up and DESCEND_RADIUS out down to where it stands, then
+// the whirlwind vanishes with a whoosh and the camera follows the actor again.
+void fdActorDescendInWhirlwind(Sint32 actorId);
+// The actor appears in a whirlwind, as Felix does on the Jupiter Lighthouse teleporter he arrives
+// at: once the screen transition is done, a whirlwind (SPRITE_WHIRLWIND) widens on the unseen,
+// spinning actor for WHIRLWIND_RESIZE_TICKS, then vanishes with a whoosh as the actor grows back
+// from half its size and shows again.
+void fdActorAppearInWhirlwind(Sint32 actorId);
 // Drops an actor from Scoop's hand (if there is one) to fall to the ground, waits 50 ticks, then
 // asks for its talk, which opens it without its "checked the ..." message (FIELD_TALK_SILENT).
 void fdScoopDropFromHand(Sint32 id);
 // Shows message in a script and clears FLAG_NOTHING_HAPPENS; when someone in the party has Scoop,
 // the field menu then opens.
 void fdScriptShowMessageAndOfferScoop(Sint32 msg);
-// Fills the overlay's 512 bytes of sprite tiles (VRAM_CACHE_ENTRY_FADE_OVERLAY) with PIXELS_8BPP(1)
+// Fills the overlay's 512 bytes of sprite tiles (VRAM_CACHE_ENTRY_GROUND_MASK) with PIXELS_8BPP(1)
 // when solid is set, which in these 16-colour tiles is colour 1 in every other column (no caller
 // sets it), else clears them.
 void fdFadeOverlayFillTiles(Sint32 solid);
 // Sets up sprite through fdEffectSpriteInit with the overlay's tiles
-// (VRAM_CACHE_ENTRY_FADE_OVERLAY), at priority 1 in palette 0.
+// (VRAM_CACHE_ENTRY_GROUND_MASK), at priority 1 in palette 0.
 void fdEffectSpriteInitWithFadeOverlay(struct EFFECT_SPR *sprite,
                                        Sint32             pivotX,
                                        Sint32             pivotY,
@@ -949,7 +948,7 @@ void             fdExitStartStairsUp(void);
 // Leaves through a stairs-down exit (ANIM_LEADER_LEAVE_ALTERNATE), recorded in
 // FLAG_ARRIVAL_STAIRS_DOWN.
 void             fdExitStartStairsDown(void);
-// Unused: nothing calls fdMotesStartStub. Starts the 64 floating motes (fdMotesUpdate): loads their
+// Unused: nothing calls it or its stub. Starts the 64 floating motes (fdMotesUpdate): loads their
 // tiles and puts each under the leader with staggered timers, drawn semi-transparent.
 void             fdMotesStart(void);
 // Starts fdWeatherUpdateRain's raindrops: allocates and clears HEAP_SLOT_WEATHER, decodes the
@@ -957,7 +956,7 @@ void             fdMotesStart(void);
 // the map's focus with its first fall staggered, turns on alpha blending of all layers at 16/16,
 // schedules the update and, when asked, plays SE_KIRIN (fdQueueMusic).
 void             fdWeatherStartRain(Sint32 withSound);
-// Stops fdWeatherStartRain's particles. Unused: nothing calls fdWeatherStopRainStub.
+// Stops fdWeatherStartRain's particles. Unused: nothing calls it or its stub.
 void             fdWeatherStopRain(void);
 // Plays a summon tablet's reading (a CONTAINER_STONE_TABLET treasure, "examined the stone tablet"):
 // pebbles fly off the tablet as it is struck, and its runes light up and fly round the leader, with

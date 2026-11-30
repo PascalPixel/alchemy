@@ -55,6 +55,13 @@ Sint32 btFormationAverageLevel(Sint32 formationId)
     return levelTotal / enemyCount;
 }
 
+// A formation that may be chosen for the party's level, with its enemies' average level.
+typedef struct FORMATION_CANDIDATE
+{
+    Sint16 formationId; // the formation's row
+    Sint32 score : 16;  // its average level (btFormationAverageLevel); -1 empty
+} FORMATION_CANDIDATE;
+
 // The most formations a monster battle chooses among.
 #define FORMATION_POOL_SIZE       32
 // How far above the party's level a monster battle's formation may be.
@@ -162,8 +169,8 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 
             if (lowestIndex >= 0)
             {
-                pool[lowestIndex].score    = score;
-                pool[lowestIndex].recordId = i;
+                pool[lowestIndex].score       = score;
+                pool[lowestIndex].formationId = i;
                 matchCount++;
             }
         }
@@ -177,7 +184,7 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
     {
         FORMATION_CANDIDATE *chosen = &pool[(matchCount * syRandom()) >> 16];
 
-        result                      = chosen->recordId;
+        result                      = chosen->formationId;
         *outMargin                  = targetLevel - chosen->score;
     }
     else

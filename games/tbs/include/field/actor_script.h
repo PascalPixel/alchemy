@@ -47,7 +47,7 @@ typedef enum ACTOR_SCRIPT_COMMAND
     SCRIPT_COMMAND_HIDE_SPRITES     = 32,
     SCRIPT_COMMAND_SHOW_SPRITE      = 33,
     SCRIPT_COMMAND_CALL             = 34,
-    SCRIPT_COMMAND_KEY_COUNT        = 35,
+    SCRIPT_COMMAND_CHECK_KEYS       = 35,
     SCRIPT_COMMAND_COUNT            = 36
 } ACTOR_SCRIPT_COMMAND;
 
@@ -139,7 +139,7 @@ typedef enum ACTOR_SCRIPT_COMMAND
 // Call fn with the actor each tick until it returns zero.
 #define SC_CALL(fn)                   SCRIPT_COMMAND_CALL, (Sint32)(fn)
 // Check the configured keys.
-#define SC_KEY_COUNT                  SCRIPT_COMMAND_KEY_COUNT
+#define SC_CHECK_KEYS                 SCRIPT_COMMAND_CHECK_KEYS
 
 // Script state values for SC_SET, SC_ADD and SC_CMP: the actor's fields, by their place in
 // ActorScriptOperandHandlerTable.
@@ -180,11 +180,11 @@ typedef enum ACTOR_SCRIPT_VALUE
     SW_PAUSED        = 32,
     SW_REPEAT        = 33,
     SW_WAIT          = 34,
-    // ACTOR.timer, the parameter an actor script reads; a scene's own scripts set it to 1 as they
-    // end, for the code that waits on them.
+    // ACTOR.scriptParameter, which the actor script reads; a scene's own scripts set it to 1 as
+    // they end, for the code that waits on them.
     SW_TIMER         = 35,
-    // ACTOR.userValue, scene scratch: a script sets it for the scene code that reads or waits on
-    // it.
+    // ACTOR.footprintSide, scene scratch: a script sets it for the scene code that reads or waits
+    // on it.
     SW_USER_VALUE    = 36,
     // The actor it follows or faces.
     SW_WATCHED_ACTOR = 37,

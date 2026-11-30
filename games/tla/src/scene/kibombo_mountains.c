@@ -35,19 +35,19 @@
 #define FLAG_KIBOMBO_SECOND_PILLAR_DROPPED   0x8e8
 // For this visit: the lower guard knocked out by the crate, the dog shut in south or north of the
 // dropped crate or eating the bone, and the party turned back by the guards.
-#define FLAG_GUARD_KNOCKED_OUT               FLAG_SCENE_TEMP_00
-#define FLAG_DOG_SHUT_SOUTH                  FLAG_SCENE_TEMP_01
-#define FLAG_DOG_EATING_BONE                 FLAG_SCENE_TEMP_02
-#define FLAG_DOG_SHUT_NORTH                  FLAG_SCENE_TEMP_03
-#define FLAG_TURNED_BACK                     FLAG_AREA_TEMP_00
+#define FLAG_GUARD_KNOCKED_OUT               FLAG_SCENE_TEMP(0x00)
+#define FLAG_DOG_SHUT_SOUTH                  FLAG_SCENE_TEMP(0x01)
+#define FLAG_DOG_EATING_BONE                 FLAG_SCENE_TEMP(0x02)
+#define FLAG_DOG_SHUT_NORTH                  FLAG_SCENE_TEMP(0x03)
+#define FLAG_TURNED_BACK                     FLAG_AREA_TEMP(0x00)
 // For this visit: the first and second puddles of the south room frozen, the north room's puddle
 // frozen and its sprout grown, and the dog's pillar and the guard's crate dropped.
-#define FLAG_SOUTH_ROOM_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP_10
-#define FLAG_SOUTH_ROOM_SECOND_PUDDLE_FROZEN FLAG_SCENE_TEMP_11
-#define FLAG_NORTH_ROOM_PUDDLE_FROZEN        FLAG_SCENE_TEMP_21
-#define FLAG_SPROUT_GROWN                    FLAG_SCENE_TEMP_22
-#define FLAG_DOG_PILLAR_DROPPED              FLAG_SCENE_TEMP_23
-#define FLAG_GUARD_CRATE_DROPPED             FLAG_SCENE_TEMP_24
+#define FLAG_SOUTH_ROOM_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x10)
+#define FLAG_SOUTH_ROOM_SECOND_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x11)
+#define FLAG_NORTH_ROOM_PUDDLE_FROZEN        FLAG_SCENE_TEMP(0x21)
+#define FLAG_SPROUT_GROWN                    FLAG_SCENE_TEMP(0x22)
+#define FLAG_DOG_PILLAR_DROPPED              FLAG_SCENE_TEMP(0x23)
+#define FLAG_GUARD_CRATE_DROPPED             FLAG_SCENE_TEMP(0x24)
 
 // The window the rooms open with: a shape in Japanese, an interlaced wipe in every edition but the
 // Japanese.
@@ -938,10 +938,9 @@ Sint32 KibomboMountainsTorchScript[] = {
     SC_END,
 };
 
-// Unused: a flame raised 24 pixels and held there, as Naribwe's
-
-// NaribweFlameRises raises the flames over its braziers.
-UNUSED Sint32 KibomboMountainsFlameRisesScript[] = {
+// Unused: an actor stopped and held 24 pixels up, as Naribwe's unseen actors over its braziers
+// are (NaribweHoldOverBrazier).
+UNUSED Sint32 KibomboMountainsHoldRaisedScript[] = {
     SC_ANIMATION(0),
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, toFIXED(24)),

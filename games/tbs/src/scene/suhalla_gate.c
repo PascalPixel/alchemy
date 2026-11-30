@@ -64,7 +64,7 @@ extern CUE            GatewayCaveCues[];
 
 // Gateway Cave's Psynergy Stone has been found. It is an area flag, so the stone is back once the
 // party returns from another area.
-#define FLAG_GATEWAY_CAVE_PSYNERGY_STONE FLAG_AREA_TEMP_50
+#define FLAG_GATEWAY_CAVE_PSYNERGY_STONE FLAG_AREA_TEMP(0x50)
 
 // The metatile behaviors the pass's cues answer besides its exits, whose metatiles carry the
 // numbers of the exits they lead to: the approach to Suhalla Gate, (7, 26) to (9, 27), where the

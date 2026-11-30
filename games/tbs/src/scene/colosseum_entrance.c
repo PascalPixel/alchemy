@@ -277,14 +277,14 @@ typedef enum COLOSSEUM_METATILE_BEHAVIOR
 enum
 {
     // The Lucky Guess man has refused Isaac as a finalist (scColosseumEntranceOfferLuckyGuess).
-    FLAG_LUCKY_GUESS_REFUSED_ISAAC = FLAG_AREA_TEMP_C0,
+    FLAG_LUCKY_GUESS_REFUSED_ISAAC = FLAG_AREA_TEMP(0xc0),
     // Navampa has explained that Dekka will not answer (scColosseumEntranceTalkToDekka).
-    FLAG_NAVAMPA_SPOKE_FOR_DEKKA   = FLAG_AREA_TEMP_C1,
+    FLAG_NAVAMPA_SPOKE_FOR_DEKKA   = FLAG_AREA_TEMP(0xc1),
     // The leader has crossed the metatiles behind the finals line, so stepping onto it asks whether
     // Isaac is ready.
-    FLAG_FINALS_LINE_ARMED         = FLAG_SCENE_TEMP_34,
+    FLAG_FINALS_LINE_ARMED         = FLAG_SCENE_TEMP(0x34),
     // The leader has stepped onto the line since. Its step cue is off.
-    FLAG_FINALS_LINE_REACHED       = FLAG_SCENE_TEMP_35
+    FLAG_FINALS_LINE_REACHED       = FLAG_SCENE_TEMP(0x35)
 };
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -983,10 +983,10 @@ static void scColosseumEntranceFinalsStart(void)
             scColosseumEntranceFaceDirection(ACTOR_FINALS_SOLDIER, FACING_EAST);
             // Azart stops pacing before the procession.
             fdActorStop(ACTOR_AZART);
-            actor            = fdActorGet(ACTOR_AZART);
-            actor->update    = NULL;
-            actor->timer     = 0;
-            actor->userValue = 0;
+            actor                  = fdActorGet(ACTOR_AZART);
+            actor->update          = NULL;
+            actor->scriptParameter = 0;
+            actor->footprintSide   = 0;
             SET_VELOCITY(actor, 0, 0, 0);
             actor->targetX = ACTOR_NO_TARGET;
             actor->targetY = ACTOR_NO_TARGET;

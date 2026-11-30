@@ -31,7 +31,7 @@
 
 // Set once the leader has been walked back from the edge of the map by scIdejimaCatchUpWithFelix,
 // so the next one to catch up finds him there.
-#define FLAG_IDEJIMA_LEADER_WALKED_BACK FLAG_SCENE_TEMP_00
+#define FLAG_IDEJIMA_LEADER_WALKED_BACK FLAG_SCENE_TEMP(0x00)
 
 // The entrances the cues are chosen by: two at the foot of the mountain, where only the unseen door
 // answers, and the two of the island run aground.
@@ -1205,7 +1205,7 @@ void scIdejimaBreakAwayFromGondowan(void)
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 80);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    scFieldScriptSetExitRequest(IDEJIMA_TO_WORLD_MAP_NORTH_A);
+    scFieldScriptSetExitRequest(IDEJIMA_TO_WORLD_MAP_VENUS_COLLAPSE);
 }
 
 // Adrift, Alex leads Jenna and Kraden to Felix and Sheba, washed up on the island.
@@ -2041,7 +2041,7 @@ Uint32 IdejimaExits[] = {
     SCENE_EXITS(Idejima),
     SCENE_EXIT(EXIT_DOOR, Idejima, ENTRANCE_FROM_DOOR_AGAIN),
     SCENE_EXIT(IDEJIMA_TO_WORLD_MAP_SOUTHWEST, WorldMap, WORLD_MAP_FROM_IDEJIMA_SOUTHWEST),
-    SCENE_EXIT(IDEJIMA_TO_WORLD_MAP_NORTH_A, WorldMap, WORLD_MAP_VENUS_COLLAPSE),
+    SCENE_EXIT(IDEJIMA_TO_WORLD_MAP_VENUS_COLLAPSE, WorldMap, WORLD_MAP_VENUS_COLLAPSE),
     SCENE_EXIT(IDEJIMA_TO_TITLE, Title, TITLE_FROM_IDEJIMA),
     SCENE_EXIT(IDEJIMA_TO_WORLD_MAP_NORTHEAST, WorldMap, WORLD_MAP_DRIFT_NORTH),
     SCENE_EXITS_END,

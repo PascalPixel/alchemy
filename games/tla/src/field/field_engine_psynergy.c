@@ -15,7 +15,7 @@ Sint32 fdUsePsynergy(Uint32 code)
     FIELD_STATE        *fieldState = RamHeapSlots->fieldState;
     Sint32              abilityId  = ABILITY_ID(code);
     PENDING_CUE        *before;
-    Sint32              group   = gmAbilityGetDirectStub(abilityId)->fieldPsynergy;
+    Sint32              group   = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
     Sint32              userId  = ACT_UNIT(code);
     Bool                retreat = FALSE;
     PENDING_CUE        *after;
@@ -129,7 +129,7 @@ Sint32 fdUsePsynergy(Uint32 code)
     // A party member pays the PP.
     if (userId <= ALLY_MAX)
     {
-        ABILITY_DEFINITION *ability = gmAbilityGetDirectStub(abilityId);
+        ABILITY_DEFINITION *ability = gmAbilityGetDefinitionStub(abilityId);
 
         FIELD_UNIT         *unit    = gmUnitGet(userId);
         Sint32              ppCost  = ability->ppCost;

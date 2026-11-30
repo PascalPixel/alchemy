@@ -19,7 +19,6 @@ struct BATTLE_EFFECT_PARM;
 struct BATTLE_OBJECT;
 struct BATTLE_PLAYBACK_STATE;
 struct BATTLE_SIDE_ORDER;
-struct BATTLE_TRANSITION_ENTRY;
 struct DJINN_RECOVERY_TABLE;
 struct MIND_READ_STATE;
 struct POS;
@@ -30,8 +29,9 @@ struct SPR_SCALE;
 // Battlefield (x, y) pixel pairs by place: 0 to 3 the party's column at x 80, 32 pixels apart, and
 // 5 to 10 a column at x -80, 20 apart (battle_tables.c).
 extern const Sint8                    BattlePlacementSpots[];
-// Each weapon's kind: bits 15..9 the kind, which indexes the BattleUnitWeaponAnimations tables,
-// and 8..0 the item id; ended by 0xffff (btUnitGetWeaponKind).
+// Each weapon's kind: bits 15..9 the kind, which indexes each member's weapon animation table
+// (BattleUnitWeaponAnimationsIsaac and the rest), and 8..0 the item id; ended by 0xffff
+// (btUnitGetWeaponKind).
 extern const Uint16                   BattleUnitWeaponKinds[];
 // The weights an enemy picks among its eight actions by, one table for each weighted action
 // strategy (ENEMY_ACTION_STRATEGY, battle_internal.h): even, falling by 6, or falling steeply from
@@ -312,7 +312,7 @@ Bool          btUnitCountDownPsynergySeal(Sint32 unitId);
 Bool          btUnitCountDownRegenerate(Sint32 unitId);
 Bool          btUnitCountDownReflect(Sint32 unitId);
 Sint32        btDjinnRecoveryCountDown(void);
-Sint32        btDjinnRecoveryCountDownTwenty(void);
+Sint32        btDjinnRecoverAll(void);
 void          btTurnEndNoOperation(void);
 
 // Auto battle, the battle test menu's mode (battle_auto_battle.c).
@@ -436,7 +436,7 @@ void   btHighlightSetModes(Uint16 *selectedUnits, Sint32 mode);
 void   btHighlightSetSpriteMode(Sint32 unitId, Sint32 mode);
 void   btHighlightSetOtherSpriteModes(Sint32 selectedUnitId);
 void   btHighlightClearAllSpriteModes(void);
-void   btTransitionInitEntries(struct BATTLE_TRANSITION_ENTRY *entries);
+void   btMatrixSetUnit(MATRIX matrix);
 Sint32 btAdjustDebugValue(Sint32 selectedValue);
 
 // The glows about a unit in its element (battle_element_glow.c).

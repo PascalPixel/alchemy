@@ -209,11 +209,11 @@ void fdPsynergyWhirlwind(void)
             leaf = fdActorSpawn(SPRITE_LEAF, pos.x, pos.y, pos.z);
             if (leaf != 0)
             {
-                leaf->update       = fdEffectCircleAnchor;
-                leaf->watchedActor = (ACTOR_OR_EFFECT *)orb;
-                leaf->timer        = 0;
-                leaf->userValue    = 0;
-                leaf->facing       = syRandom();
+                leaf->update          = fdEffectCircleAnchor;
+                leaf->watchedActor    = (ACTOR_OR_EFFECT *)orb;
+                leaf->scriptParameter = 0;
+                leaf->footprintSide   = 0;
+                leaf->facing          = syRandom();
             }
             sySynch(6);
         }

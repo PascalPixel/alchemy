@@ -57,20 +57,20 @@
 #include "scene/vault_range.h"
 #include "text/msg_ids.h"
 
-extern Sint32                      TolbiOlderBrotherRun[];
-extern Sint32                      TolbiYoungerSisterRun[];
-extern SCENE_ENTRANCE              TolbiEntrances[];
-extern Uint32                      TolbiExits[];
-extern ACTOR_PLACE                 TolbiActorPlacements[];
-extern CUE                         TolbiCuesFestival[];
-extern CUE                         TolbiCuesFinalsDay[];
-extern CUE                         TolbiCuesAfterColosso[];
-extern MAP_GRID_METATILE_ANIMATION TolbiDoors[];
+extern Sint32         TolbiOlderBrotherRun[];
+extern Sint32         TolbiYoungerSisterRun[];
+extern SCENE_ENTRANCE TolbiEntrances[];
+extern Uint32         TolbiExits[];
+extern ACTOR_PLACE    TolbiActorPlacements[];
+extern CUE            TolbiCuesFestival[];
+extern CUE            TolbiCuesFinalsDay[];
+extern CUE            TolbiCuesAfterColosso[];
+extern MAP_EDIT       TolbiDoors[];
 
 // Growth has raised the sprout on the town's east side into a vine the leader can climb.
-#define FLAG_TOLBI_SPROUT_GROWN  FLAG_SCENE_TEMP_00
+#define FLAG_TOLBI_SPROUT_GROWN  FLAG_SCENE_TEMP(0x00)
 // Frost has frozen the puddle north of the sprout into an ice pillar.
-#define FLAG_TOLBI_PUDDLE_FROZEN FLAG_SCENE_TEMP_01
+#define FLAG_TOLBI_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x01)
 
 // The placed actors, numbered in the order of TolbiActorPlacements from ACTOR_FIRST_PLACED.
 typedef enum TOLBI_ACTOR_ID
@@ -163,8 +163,8 @@ typedef enum TOLBI_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_TOLBI_EDGE             = 12
 } TOLBI_METATILE_BEHAVIOR;
 
-// The running children keep these flags in ACTOR.timer, their scene scratch halfword. Bits: 1
-// talking | 0 chases the younger sister.
+// The running children keep these flags in ACTOR.scriptParameter, their scene scratch halfword.
+// Bits: 1 talking | 0 chases the younger sister.
 enum
 {
     KID_CHASES_YOUNGER = 1, // Set on the older brother, who runs after ACTOR_TOLBI_YOUNGER_SISTER
@@ -247,7 +247,7 @@ static UNREAD_RESULT scTolbiUpdateKid(ACTOR *updated)
     ACTOR       *other;
     ACTOR       *leader;
 
-    if ((updated->timer & KID_CHASES_YOUNGER) != 0)
+    if ((updated->scriptParameter & KID_CHASES_YOUNGER) != 0)
     {
         other = fdActorGet(ACTOR_TOLBI_YOUNGER_SISTER);
     }
@@ -265,7 +265,7 @@ static UNREAD_RESULT scTolbiUpdateKid(ACTOR *updated)
     if ((Sint16)state->talk != 0 || window->mindRead != 0)
     {
         range = TALK_STOP_RANGE;
-        if ((updated->timer & KID_TALKING) != 0)
+        if ((updated->scriptParameter & KID_TALKING) != 0)
         {
             force = 1;
         }
@@ -360,7 +360,7 @@ static void scTolbiTalkToOlderBrother(void)
     kid    = fdActorGet(ACTOR_TOLBI_OLDER_BROTHER);
     facing = kid->facing;
     fdScriptStart();
-    kid->timer |= KID_TALKING;
+    kid->scriptParameter |= KID_TALKING;
     if (state->psynergy == 0)
     {
         if (gmFlagGet(FLAG_COLOSSO_OVER) != 0)
@@ -397,7 +397,7 @@ static void scTolbiTalkToOlderBrother(void)
     fdScriptShowMessageThenWait(ACTOR_TOLBI_OLDER_BROTHER, 0, 10);
     kid->facing = facing;
     sySynch(1);
-    kid->timer &= KID_CHASES_YOUNGER;
+    kid->scriptParameter &= KID_CHASES_YOUNGER;
     fdScriptEnd();
 }
 
@@ -415,7 +415,7 @@ static void scTolbiTalkToYoungerSister(void)
     kid    = fdActorGet(ACTOR_TOLBI_YOUNGER_SISTER);
     facing = kid->facing;
     fdScriptStart();
-    kid->timer |= KID_TALKING;
+    kid->scriptParameter |= KID_TALKING;
     if (state->psynergy == 0)
     {
         if (gmFlagGet(FLAG_COLOSSO_OVER) != 0)
@@ -452,7 +452,7 @@ static void scTolbiTalkToYoungerSister(void)
     fdScriptShowMessageThenWait(ACTOR_TOLBI_YOUNGER_SISTER, 0, 10);
     kid->facing = facing;
     sySynch(1);
-    kid->timer &= KID_CHASES_YOUNGER;
+    kid->scriptParameter &= KID_CHASES_YOUNGER;
     fdScriptEnd();
 }
 
@@ -640,14 +640,14 @@ Sint32 scInit(Sint32 unused)
     // The two children run their loop south-east of the fountain.
     fdActorSetPos(ACTOR_TOLBI_OLDER_BROTHER, 352, 352);
     fdActorSetScript(ACTOR_TOLBI_OLDER_BROTHER, TolbiOlderBrotherRun);
-    actor         = fdActorGet(ACTOR_TOLBI_OLDER_BROTHER);
-    kidUpdate     = (void (*)(ACTOR *))scTolbiUpdateKid;
-    actor->timer  = KID_CHASES_YOUNGER;
-    actor->update = kidUpdate;
+    actor                  = fdActorGet(ACTOR_TOLBI_OLDER_BROTHER);
+    kidUpdate              = (void (*)(ACTOR *))scTolbiUpdateKid;
+    actor->scriptParameter = KID_CHASES_YOUNGER;
+    actor->update          = kidUpdate;
     fdActorSetPos(ACTOR_TOLBI_YOUNGER_SISTER, 368, 320);
     fdActorSetScript(ACTOR_TOLBI_YOUNGER_SISTER, TolbiYoungerSisterRun);
     actor                                   = fdActorGet(ACTOR_TOLBI_YOUNGER_SISTER);
-    actor->timer                            = 0;
+    actor->scriptParameter                  = 0;
     actor->update                           = kidUpdate;
     fdActorGet(ACTOR_TOLBI_OLD_MAN)->update = scTolbiCopyLeaderPriority;
 
@@ -1362,13 +1362,13 @@ CUE TolbiCuesAfterColosso[] = {
 
 // How a door opens, as two ticks of metatiles copied over the closed door.
 Uint16 TolbiDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(39, 32, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(40, 32, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(39, 32, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(40, 32, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The doors, in the order of their metatile behaviors 1 to 9, by map metatile.
-MAP_GRID_METATILE_ANIMATION TolbiDoors[] = {
+MAP_EDIT TolbiDoors[] = {
     {TolbiDoorOpening, 48, 6 },
     {TolbiDoorOpening, 63, 4 },
     {TolbiDoorOpening, 71, 8 },

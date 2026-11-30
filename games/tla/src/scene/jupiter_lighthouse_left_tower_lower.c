@@ -187,7 +187,8 @@ Sint32 scInit(void)
     scPushTargetFillRectangle(ACTOR_FIRST_COLUMN + 2);
     scPushTargetFillRectangle(ACTOR_FIRST_COLUMN + 3);
     scPushTargetFillRectangle(ACTOR_FIRST_COLUMN + 4);
-    scCrackedTileFind(METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 0, 1);
+    scCrackedTileFind(
+        METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 0, 1);
     if (MainRoutineStateWork.entrance == THROUGH_CRACKED_TILE)
         scCrackedTilePlaceLanding(
             19, 0, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
@@ -281,9 +282,9 @@ void scActorStopAtPushTarget(ACTOR *actor);
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.

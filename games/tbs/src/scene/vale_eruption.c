@@ -19,10 +19,10 @@
 // - Dora's question about Jenna and Kraden is answered the same way whatever
 //   Isaac replies.
 // - The Great Healer then opens the sanctum's door
-// (fdMapGridAnimateMetatiles) and  leads everyone in.
+//   (fdMapGridAnimateMetatiles) and leads everyone in.
 // - The scene's one exit takes the party into the Vale Sanctum
 //   (SANCTUM_FROM_VALE_ERUPTION), where the Great Healer passes on the Wise
-//   One's quest (SanctumRequestQuestAcceptance).
+//   One's quest (scSanctumAskToAcceptQuest, sanctum.c).
 //
 // The tremors are fdMapGridSetShake calls. Each comes with a flash (fdWeatherLastLightning) and
 // SE_CRASH, over a burst of red flashes on the dimmed colours (fdWeatherStartLightningFlash).
@@ -583,7 +583,7 @@ CUE ValeEruptionCues[] = {
 
 // The sanctum's door, two metatiles wide, opening in two steps.
 Uint16 ValeEruptionSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };

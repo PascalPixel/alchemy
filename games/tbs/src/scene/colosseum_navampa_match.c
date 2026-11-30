@@ -245,24 +245,24 @@ enum
 enum
 {
     // By Growth, into a shortcut.
-    FLAG_PLANT_GROWN                  = FLAG_AREA_TEMP_60,
+    FLAG_PLANT_GROWN                  = FLAG_AREA_TEMP(0x60),
     // By Halt on ACTOR_WALL_OPERATOR.
-    FLAG_WALL_WEDGE_HALTED            = FLAG_AREA_TEMP_61,
+    FLAG_WALL_WEDGE_HALTED            = FLAG_AREA_TEMP(0x61),
     // By Frost on ACTOR_PUDDLE.
-    FLAG_SCALES_FROZEN                = FLAG_AREA_TEMP_62,
+    FLAG_SCALES_FROZEN                = FLAG_AREA_TEMP(0x62),
     // By Force on ACTOR_SIDEWALK_LOG. The belt carries no one any more.
-    FLAG_SIDEWALK_LOG_KNOCKED_OFF     = FLAG_AREA_TEMP_63,
+    FLAG_SIDEWALK_LOG_KNOCKED_OFF     = FLAG_AREA_TEMP(0x63),
     // Someone stands on the western ledge, which has sunk (scColosseumNavampaMatchStepOnScales).
-    FLAG_ON_SCALES                    = FLAG_AREA_TEMP_67,
+    FLAG_ON_SCALES                    = FLAG_AREA_TEMP(0x67),
     // ACTOR_SCALES_WEIGHT is on the western ledge.
-    FLAG_WEIGHT_ON_SCALES             = FLAG_AREA_TEMP_68,
+    FLAG_WEIGHT_ON_SCALES             = FLAG_AREA_TEMP(0x68),
     // The long log has rolled to the east end and dropped into the tank
     // (scColosseumNavampaMatchRollLongLog).
-    FLAG_LONG_LOG_IN_PLACE            = FLAG_AREA_TEMP_69,
+    FLAG_LONG_LOG_IN_PLACE            = FLAG_AREA_TEMP(0x69),
     // The byte of flags that keeps ACTOR_STONE's column.
-    FLAG_STONE_COLUMN                 = FLAG_AREA_TEMP_70,
+    FLAG_STONE_COLUMN                 = FLAG_AREA_TEMP(0x70),
     // ACTOR_LOG_AREA_STONE_A has settled. The next two flags are B's and C's.
-    FLAG_FIRST_LOG_AREA_STONE_SETTLED = FLAG_SCENE_TEMP_14
+    FLAG_FIRST_LOG_AREA_STONE_SETTLED = FLAG_SCENE_TEMP(0x14)
 };
 
 // The Wall Wedge's pistons stand in every other column, 32 pixels apart.
@@ -1305,12 +1305,12 @@ Sint32 scInit(void)
 // Advances one of the particles that rise from the sleeping Isaac after the last match.
 static Sint32 scColosseumNavampaMatchAdvanceSleepZ(ACTOR *particle)
 {
-    particle->x.fixed += particle->timer * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
-    particle->y.fixed += particle->userValue * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
-    particle->scaleX  += toFIXED(1) / 40;
-    particle->scaleY  += toFIXED(1) / 40;
-    particle->timer   += 5;
-    particle->userValue--;
+    particle->x.fixed         += particle->scriptParameter * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
+    particle->y.fixed         += particle->footprintSide * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
+    particle->scaleX          += toFIXED(1) / 40;
+    particle->scaleY          += toFIXED(1) / 40;
+    particle->scriptParameter += 5;
+    particle->footprintSide--;
     return 0;
 }
 
@@ -1360,8 +1360,8 @@ static void scColosseumNavampaMatchSpawnSleepZ(void)
         particle->targetY  = height;
     }
     // It drifts east ever faster and rises ever slower, from half a pixel a tick.
-    particle->timer     = 25;
-    particle->userValue = SLEEP_Z_STEPS_PER_PIXEL / 2;
+    particle->scriptParameter = 25;
+    particle->footprintSide   = SLEEP_Z_STEPS_PER_PIXEL / 2;
     fdActorSetScript(actorId, ColosseumNavampaMatchSleepZScript);
 }
 
@@ -2031,11 +2031,11 @@ static void scColosseumNavampaMatchTalkToLogRollingAttendant(Sint32 attendant)
 #include "shared/colosso_push.c"
 
 // The chest holding a Smoke Bomb has been opened.
-#define FLAG_COLOSSEUM_NAVAMPA_MATCH_SMOKE_BOMB_CHEST_OPENED FLAG_AREA_TEMP_6A
+#define FLAG_COLOSSEUM_NAVAMPA_MATCH_SMOKE_BOMB_CHEST_OPENED FLAG_AREA_TEMP(0x6a)
 // The chest holding a Nut has been opened.
-#define FLAG_COLOSSEUM_NAVAMPA_MATCH_NUT_CHEST_OPENED        FLAG_AREA_TEMP_6B
+#define FLAG_COLOSSEUM_NAVAMPA_MATCH_NUT_CHEST_OPENED        FLAG_AREA_TEMP(0x6b)
 // The chest holding a Sleep Bomb has been opened.
-#define FLAG_COLOSSEUM_NAVAMPA_MATCH_SLEEP_BOMB_CHEST_OPENED FLAG_AREA_TEMP_6C
+#define FLAG_COLOSSEUM_NAVAMPA_MATCH_SLEEP_BOMB_CHEST_OPENED FLAG_AREA_TEMP(0x6c)
 
 // The Moving Sidewalk Stage's log where Force has knocked it off the belt, bobbing a pixel up and
 // down.

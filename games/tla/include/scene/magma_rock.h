@@ -19,7 +19,7 @@ typedef enum MAGMA_ROCK_FIRE_STOP_METATILE
 
 // Set while a statue's fire bursts where it lands, so that Burst there does not target the statue
 // again (scMagmaRockFireFromStatue, scMagmaRockInsideFireFromStatue).
-#define FLAG_FIRE_BURST_PLAYING FLAG_SCENE_TEMP_F0
+#define FLAG_FIRE_BURST_PLAYING FLAG_SCENE_TEMP(0xf0)
 
 // A crumbling pillar of Magma Rock (scMagmaRockCrumblePillar): its actor and its flag.
 typedef struct MAGMA_ROCK_CRUMBLING_PILLAR

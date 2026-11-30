@@ -118,7 +118,7 @@ Sint32                btDjinnRecoveryCountDown(void);
 Sint32                btMotionGetSlotPalette(Sint32 id);
 // Runs btDjinnRecoveryCountDown twenty times, which sets every recovering Djinni of a party member
 // with HP; those on standby stay so. Returns 0.
-Sint32                btDjinnRecoveryCountDownTwenty(void);
+Sint32                btDjinnRecoverAll(void);
 // Debug: replaces the party with parameter set number set, each member at its level with its Djinn,
 // abilities and equipped items. Returns 1 when the table ends before that set.
 Sint32                btDebugParamSetLoad(Sint32 set);
@@ -199,8 +199,8 @@ typedef enum BATTLE_HIGHLIGHT
     HIGHLIGHT_FADE_IN  = 6  // the units listed fade in over 32 ticks
 } BATTLE_HIGHLIGHT;
 
-// The battle sprites' animations (AnimationObjectSelectAnimation numbers) that the battle code
-// picks by name.
+// The battle sprites' animations (fdActorSelectAnimation numbers) that the battle code picks by
+// name.
 typedef enum BATTLE_POSE
 {
     POSE_STILL      = 0, // held still: asleep/stunned/held enemy, or party standing between turns
@@ -249,7 +249,7 @@ extern const Uint8                    btModelDecodeCode[];
 extern Uint8                          ModelDecodeCodeSize[]; // btModelDecodeCode's
 // bytes
 
-// The advance arrow beside a battle message: eight 128-byte pictures of a 256-colour sprite, one
+// The advance arrow beside a battle message: eight pictures of ADVANCE_ARROW_PICTURE_BYTES, one
 // every four ticks.
 extern Uint8                          BattleMessageAdvanceArrowTiles[];
 
@@ -311,8 +311,8 @@ Sint32        btFleeCheckSuccess(void);
 Bool          btFleePlayRun(struct BATTLE_ACTION_RECORD *action);
 Sint32        btEnemyGetFreeUnitId(void);
 Sint32        btEnemyHasSpriteRoom(Sint32 classId);
-Sint32        btFormationGetRandomMember(Sint32 recordId);
-Sint32        btFormationBuildEnemyList(Sint32 recordId);
+Sint32        btFormationGetRandomMember(Sint32 formationId);
+Sint32        btFormationBuildEnemyList(Sint32 formationId);
 Sint32        btEnemyClaimNameLetter(Sint32 classId, Sint32 n);
 UNREAD_RESULT btEnemyReleaseNameLetter(Sint32 unitId);
 Sint32        btEnemyLetterFirstOfKind(Sint32 classId);
@@ -347,6 +347,9 @@ void   btPlaybackRun(void);
 Sint32 btPlaybackWaitForReady(void);
 Uint32 btPlaybackReset(void);
 void   btMessageWaitForAdvance(void);
+// The advance arrow's room in sprite VRAM: one of its pictures (BattleMessageAdvanceArrowTiles), an
+// 8 by 16 sprite of 256 colours.
+#define ADVANCE_ARROW_PICTURE_BYTES (2 * TILE_SIZE_8BPP)
 
 // The battle objects: each unit's sprites on the battlefield, and how they move.
 #ifndef OWN_btObjectMake
@@ -401,7 +404,7 @@ void          fdPsynergyFrost(void);
 void          fdPsynergyDouse(void);
 void          fdPsynergyCyclone(void);
 void          fdPsynergyWhirlwindOnTarget(Sint32 unused);
-void          fdEffectDrawScaledActor(struct FIELD_PARTICLE *object);
+void          fdParticleDraw(struct FIELD_PARTICLE *object);
 void          fdParticleUpdateMotion(struct FIELD_PARTICLE *effect);
 // fdAdvanceWithGravity3D for x and y alone: the third word is left as it is, and the velocities
 // follow it.

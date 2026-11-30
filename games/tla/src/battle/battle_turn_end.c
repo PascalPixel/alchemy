@@ -340,7 +340,7 @@ Sint32 btDjinnRecoveryCountDown(void)
 
 // Sets every recovering Djinni of a party member with HP at once, as twenty turns of recovery
 // would; those on standby stay so. Returns 0.
-Sint32 btDjinnRecoveryCountDownTwenty(void)
+Sint32 btDjinnRecoverAll(void)
 {
     Sint32 turn;
 
@@ -504,6 +504,9 @@ void btProcessTurnEnd(void)
 
     battle    = RamHeapSlots->battleState;
     sideCount = (battle->isLink != 0) + 1;
+    // btDjinnRecoveryCountDownSide counts down the same way for the side Eddy speeds up; it stays
+    // apart since it asks btUnitIsListed where this asks btObjectGet, plays no SE_POWER_UP and
+    // returns what it did.
     for (side = 0; side < sideCount; side++)
     {
         list          = &gmDjinnGetRecoveryTableStub(side)->list;
@@ -676,6 +679,46 @@ void btProcessTurnEnd(void)
     }
 }
 
+// Gives the Djinn a summon used (DJINN_RECOVERY_SUMMONED) their turns to recover, owner by owner:
+// each one turn after the last of its owner's already recovering, and never sooner than turn 2.
+// `each` runs for every Djinni given its turn, with i its entry. Uses the caller's i, owner and
+// recoveryTurn.
+#define QUEUE_SUMMONED_DJINN(pending, each)                                                        \
+    for (;;)                                                                                       \
+    {                                                                                              \
+        owner = -1;                                                                                \
+        for (i = 0; i < (pending)->count; i++)                                                     \
+        {                                                                                          \
+            if ((pending)->entries[i].turns == DJINN_RECOVERY_SUMMONED)                            \
+            {                                                                                      \
+                owner = (pending)->entries[i].unitId;                                              \
+                break;                                                                             \
+            }                                                                                      \
+        }                                                                                          \
+        if (owner == -1)                                                                           \
+            break;                                                                                 \
+        recoveryTurn = -1;                                                                         \
+        for (i = 0; i < (pending)->count; i++)                                                     \
+        {                                                                                          \
+            if ((pending)->entries[i].unitId == owner                                              \
+                && (pending)->entries[i].turns > recoveryTurn)                                     \
+                recoveryTurn = (pending)->entries[i].turns;                                        \
+        }                                                                                          \
+        recoveryTurn++;                                                                            \
+        if (recoveryTurn <= 1)                                                                     \
+            recoveryTurn = 2;                                                                      \
+        for (i = 0; i < (pending)->count; i++)                                                     \
+        {                                                                                          \
+            if ((pending)->entries[i].unitId == owner                                              \
+                && (pending)->entries[i].turns == DJINN_RECOVERY_SUMMONED)                         \
+            {                                                                                      \
+                (pending)->entries[i].turns = recoveryTurn;                                        \
+                each;                                                                              \
+                recoveryTurn++;                                                                    \
+            }                                                                                      \
+        }                                                                                          \
+    }
+
 // The most Djinn btUnitDrainDjinn gathers to choose from.
 #define DRAIN_CANDIDATE_MAX 10
 
@@ -700,7 +743,6 @@ void btUnitDrainDjinn(Sint32 unitId, Sint32 all, Sint32 announce)
 
     shown = 0;
 again:
-{
     count  = 0;
     active = 0;
     for (element = 0; element < ELEMENT_COUNT; element++)
@@ -769,38 +811,7 @@ picked:
     }
 
     pending = &gmDjinnGetRecoveryTableStub(unitId < 0 || unitId > ALLY_MAX)->list;
-    for (;;)
-    {
-        owner = -1;
-        for (i = 0; i < pending->count; i++)
-        {
-            if (pending->entries[i].turns == DJINN_RECOVERY_SUMMONED)
-            {
-                owner = pending->entries[i].unitId;
-                break;
-            }
-        }
-        if (owner == -1)
-            break;
-        recoveryTurn = -1;
-        for (i = 0; i < pending->count; i++)
-        {
-            if (pending->entries[i].unitId == owner && pending->entries[i].turns > recoveryTurn)
-                recoveryTurn = pending->entries[i].turns;
-        }
-        recoveryTurn++;
-        if (recoveryTurn <= 1)
-            recoveryTurn = 2;
-        for (i = 0; i < pending->count; i++)
-        {
-            if (pending->entries[i].unitId == owner
-                && pending->entries[i].turns == DJINN_RECOVERY_SUMMONED)
-            {
-                pending->entries[i].turns = recoveryTurn;
-                recoveryTurn++;
-            }
-        }
-    }
+    QUEUE_SUMMONED_DJINN(pending, (void)0);
 
     if (!shown)
     {
@@ -825,7 +836,6 @@ picked:
     }
     if (all)
         goto again;
-}
 }
 
 // Ends one unit's action: its Djinn on standby are taken off its set, the Djinn a summon used begin
@@ -875,45 +885,7 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
         {
             counts[i] = 0;
         }
-        for (;;)
-        {
-            owner = -1;
-            for (i = 0; i < pending->count; i++)
-            {
-                if (pending->entries[i].turns == DJINN_RECOVERY_SUMMONED)
-                {
-                    owner = pending->entries[i].unitId;
-                    break;
-                }
-            }
-            if (owner == -1)
-            {
-                break;
-            }
-            recoveryTurn = -1;
-            for (i = 0; i < pending->count; i++)
-            {
-                if (pending->entries[i].unitId == owner && pending->entries[i].turns > recoveryTurn)
-                {
-                    recoveryTurn = pending->entries[i].turns;
-                }
-            }
-            recoveryTurn++;
-            if (recoveryTurn <= 1)
-            {
-                recoveryTurn = 2;
-            }
-            for (i = 0; i < pending->count; i++)
-            {
-                if (pending->entries[i].unitId == owner
-                    && pending->entries[i].turns == DJINN_RECOVERY_SUMMONED)
-                {
-                    pending->entries[i].turns = recoveryTurn;
-                    counts[pending->entries[i].element]++;
-                    recoveryTurn++;
-                }
-            }
-        }
+        QUEUE_SUMMONED_DJINN(pending, counts[pending->entries[i].element]++);
     }
     if (battleContinues != 0)
     {

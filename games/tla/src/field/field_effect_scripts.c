@@ -68,8 +68,7 @@ const Sint32 ItemDisplaySparkleScript[] = {
 };
 
 // A Reveal marker: stays while fdIsRevealActive returns nonzero (SC_CALL runs it again each tick),
-// and releases itself once Reveal ends; the same as The Broken Seal's
-// FieldEffectMarkerParticleScript.
+// and releases itself once Reveal ends; the same as The Broken Seal's RevealMarkerScript.
 const Sint32 RevealMarkerScript[] = {
     SC_CALL(fdIsRevealActive),
     SC_RELEASE,
@@ -78,7 +77,7 @@ const Sint32 RevealMarkerScript[] = {
 // clang-format off
 
 // The width of the bars of WINDOW_TRANSITION_BARS, by progress.
-const Uint8 ScreenTransitionNoiseWidths[34] = {
+const Uint8 ScreenTransitionBarWidths[34] = {
     0, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 11, 13,
     16, 18, 22, 26, 30, 36, 43, 51, 60, 72, 85, 101, 120, 143, 170, 202, 240,
 };

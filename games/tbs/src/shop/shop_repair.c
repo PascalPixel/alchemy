@@ -6,7 +6,7 @@
 // not broken.
 Sint32 mnShopRepairPrice(Sint32 inventoryEntry)
 {
-    Sint32 repairCost = gmItemGetDirectStub(inventoryEntry)->price / 4;
+    Sint32 repairCost = gmItemGetDefinitionStub(inventoryEntry)->price / 4;
 
     if ((inventoryEntry & INVENTORY_BROKEN) == 0)
     {
@@ -52,7 +52,7 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
     {
         descriptionWindow           = mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
         shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
-        shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+        shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
         redraw                      = TRUE;
 
         while (1)
@@ -68,8 +68,8 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
                 x      = slot % SHOP_INVENTORY_COLUMNS * 16;
                 y      = slot / SHOP_INVENTORY_COLUMNS * 16 + 8;
                 mnCursorPlace(window, x, y);
-                shop->cursorFrame = 3;
-                repairCost        = mnShopRepairPrice(unit->inventory[slot]);
+                shop->cursorMoveTicks = 3;
+                repairCost            = mnShopRepairPrice(unit->inventory[slot]);
                 mnShopDrawItemPrice(priceWindow, itemId, repairCost, SHOP_PRICE_KIND_REPAIR);
                 mnShopDrawMessage(descriptionWindow, itemId + MsgItemPlainName);
             }
@@ -146,7 +146,7 @@ void mnShopRepairItem(Sint32 unitId, Sint32 slot)
     SHOP_STATE      *shop       = MenuState;
     UNIT            *unit       = gmUnitGetStub(unitId);
     Sint32           itemId     = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-    ITEM_DEFINITION *item       = gmItemGetDirectStub(itemId);
+    ITEM_DEFINITION *item       = gmItemGetDefinitionStub(itemId);
     Sint32           equipped   = gmInventoryFindEquippedStub(unitId, item->type);
     Uint32           repairCost = mnShopRepairPrice(unit->inventory[slot]);
     Sint32           msgBase;

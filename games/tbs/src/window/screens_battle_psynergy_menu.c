@@ -105,7 +105,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
                     {
                         break;
                     }
-                    action = gmAbilityGetDirectStub(encodedAction);
+                    action = gmAbilityGetDefinitionStub(encodedAction);
                     mnWindowSetTilemapEntry(window, PSYNERGY_COST_FIRST_TILE, 11, i * 2, 0);
                     mnWindowSetTilemapEntry(window, PSYNERGY_COST_SECOND_TILE, 12, i * 2, 0);
                     mnAbilityBuildIconTiles(
@@ -232,7 +232,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
             if (count != 0)
             {
                 result = firstEntry + selectedRow;
-                if ((gmAbilityGetDirectStub(actions[result])->flags & ABILITY_USABLE_IN_BATTLE)
+                if ((gmAbilityGetDefinitionStub(actions[result])->flags & ABILITY_USABLE_IN_BATTLE)
                     == 0)
                 {
                     // Not usable in battle: the menu stays open.

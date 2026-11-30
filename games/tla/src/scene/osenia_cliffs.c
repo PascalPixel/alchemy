@@ -34,7 +34,7 @@ extern Uint32 OseniaCliffsPaletteCycleStep[];
 void scOseniaCliffsCyclePalette(void);
 
 // Set once the party has lashed the second rope, which stays tied for the visit.
-#define FLAG_OSENIA_CLIFFS_ROPE_LASHED FLAG_SCENE_TEMP_03
+#define FLAG_OSENIA_CLIFFS_ROPE_LASHED FLAG_SCENE_TEMP(0x03)
 
 // The actors, numbering the rows of `ActorPlacements`.
 typedef enum OSENIA_CLIFFS_ACTOR_ID

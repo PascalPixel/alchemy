@@ -113,14 +113,14 @@ enum
 };
 
 // Each puddle Frost has frozen into a pillar, by the puddles above.
-#define FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN   FLAG_SCENE_TEMP_00
-#define FLAG_GABOMBA_CATACOMBS_SECOND_PUDDLE_FROZEN  FLAG_SCENE_TEMP_01
-#define FLAG_GABOMBA_CATACOMBS_THIRD_PUDDLE_FROZEN   FLAG_SCENE_TEMP_02
-#define FLAG_GABOMBA_CATACOMBS_FOURTH_PUDDLE_FROZEN  FLAG_SCENE_TEMP_03
-#define FLAG_GABOMBA_CATACOMBS_FIFTH_PUDDLE_FROZEN   FLAG_SCENE_TEMP_04
-#define FLAG_GABOMBA_CATACOMBS_SIXTH_PUDDLE_FROZEN   FLAG_SCENE_TEMP_05
-#define FLAG_GABOMBA_CATACOMBS_SEVENTH_PUDDLE_FROZEN FLAG_SCENE_TEMP_06
-#define FLAG_GABOMBA_CATACOMBS_STREAM_PUDDLE_FROZEN  FLAG_SCENE_TEMP_00
+#define FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x00)
+#define FLAG_GABOMBA_CATACOMBS_SECOND_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x01)
+#define FLAG_GABOMBA_CATACOMBS_THIRD_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x02)
+#define FLAG_GABOMBA_CATACOMBS_FOURTH_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x03)
+#define FLAG_GABOMBA_CATACOMBS_FIFTH_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x04)
+#define FLAG_GABOMBA_CATACOMBS_SIXTH_PUDDLE_FROZEN   FLAG_SCENE_TEMP(0x05)
+#define FLAG_GABOMBA_CATACOMBS_SEVENTH_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x06)
+#define FLAG_GABOMBA_CATACOMBS_STREAM_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x00)
 
 // The map metatiles the caves' cue rows answer, by what lies on them.
 typedef enum GABOMBA_CATACOMBS_METATILE_BEHAVIOR
@@ -374,14 +374,14 @@ void scGabombaCatacombsUncoverMadPlant(void)
 // of weeds, metatiles (7, 11) to (7, 14), on to the stairs down to the stream cave.
 void scGabombaCatacombsRevealWall(void)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(0, 0, 1, 2, 7, 11);
+    fdMapGridCopyDrawnPicturesRect(0, 0, 1, 2, 7, 11);
     fdMapCopyMetatileAttributeRect(2, 4, 1, 1, 7, 14);
 }
 
 // As Reveal wears off, the wall north of the ring of weeds closes again.
 void scGabombaCatacombsHideWall(void)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(1, 0, 1, 2, 7, 11);
+    fdMapGridCopyDrawnPicturesRect(1, 0, 1, 2, 7, 11);
     fdMapCopyMetatileAttributeRect(2, 5, 1, 1, 7, 14);
 }
 
@@ -768,7 +768,7 @@ Sint32      scInit(void)
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_MUD
         && MainRoutineStateWork.entrance > GABOMBA_CATACOMBS_MUD_FROM_GABOMBA_CATACOMBS_HIDDEN_WALL)
-        fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+        fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_HIDDEN_WALL)
     {
         if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN))

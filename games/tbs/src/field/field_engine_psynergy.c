@@ -18,7 +18,7 @@ Sint32 fdUsePsynergy(Uint32 code)
     Sint32       ppCost;
     Sint32       declined;
 
-    abilityGroup = gmAbilityGetDirectStub(abilityId)->fieldPsynergy;
+    abilityGroup = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
     userId       = ACT_UNIT(code);
     // The leader is looked up and the result is not used.
     fdActorLookup(MainRoutineStateWork.leaderActorId);
@@ -77,7 +77,7 @@ Sint32 fdUsePsynergy(Uint32 code)
     // A party member pays the PP.
     if (userId <= ALLY_MAX)
     {
-        ppCost = gmAbilityGetDirectStub(abilityId)->ppCost;
+        ppCost = gmAbilityGetDefinitionStub(abilityId)->ppCost;
         if (gmUnitGetStub(userId)->pp < ppCost)
         {
             // "[Psynergy]... Not enough PP."

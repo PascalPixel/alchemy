@@ -3,17 +3,17 @@
 
 #include "script_commands_internal.h"
 
-// Per-tick update: spins by FACING_STEP + timer * 80 a tick, speeding up (timer counts up) until
-// timer * 80 reaches FACING_STEP: from 1/16 turn a tick to just over 1/8 in 52 ticks, as
-// fdEffectAdvanceAngleWithRamp.
+// Per-tick update: spins by FACING_STEP + scriptParameter * 80 a tick, speeding up (scriptParameter
+// counts up) until scriptParameter * 80 reaches FACING_STEP: from 1/16 turn a tick to just over 1/8
+// in 52 ticks, as fdEffectAdvanceAngleWithRamp.
 void fdEffectUpdateSpinAngle(ACTOR *actor)
 {
     Uint32 step;
 
-    step          = actor->timer * 80;
+    step          = actor->scriptParameter * 80;
     actor->facing = actor->facing + step + FACING_STEP;
     if (step < FACING_STEP)
-        actor->timer = actor->timer + 1;
+        actor->scriptParameter = actor->scriptParameter + 1;
 }
 
 // Per-tick update: spins 1/8 turn a tick as it shrinks by 5/512 of its full size, rising a pixel a
@@ -92,7 +92,7 @@ void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
     else if (state == RETREAT_PARTICLE_LAST_FLIGHT)
     {
         if (fdParticleHasPendingTarget(effect) == 0)
-            fdEffectClearOwnedSlot(effect);
+            fdParticleFree(effect);
     }
 }
 
@@ -120,8 +120,8 @@ void fdPsynergyRetreat(void)
     sySoundPlayStub(SE_SHIMMER);
     fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_NORMAL);
     fdActorSelectAnimationStub(actor, ANIM_NOD);
-    actor->update = fdEffectUpdateSpinAngle;
-    actor->timer  = 0;
+    actor->update          = fdEffectUpdateSpinAngle;
+    actor->scriptParameter = 0;
     sySynch(70);
 
     // Start shrinking, and send particles from where it is on screen.
@@ -243,13 +243,13 @@ void fdEffectSpawnDescendingArcParticles(ACTOR *src)
         actors[arcIndex] = actor;
         if (actor == NULL)
             continue;
-        actor->groundHeight = src->groundHeight;
-        sprite              = actor->sprite;
-        actor->motionFlags  = 0;
-        actor->timer        = 0;
-        actor->watchedActor = (union ACTOR_OR_EFFECT *)src;
-        actor->scaleY       = toFIXED(2) / 5;
-        actor->scaleX       = toFIXED(2) / 5;
+        actor->groundHeight    = src->groundHeight;
+        sprite                 = actor->sprite;
+        actor->motionFlags     = 0;
+        actor->scriptParameter = 0;
+        actor->watchedActor    = (union ACTOR_OR_EFFECT *)src;
+        actor->scaleY          = toFIXED(2) / 5;
+        actor->scaleX          = toFIXED(2) / 5;
         if (sprite == NULL)
             continue;
         fdSpriteStartAnimationStub(sprite, 0);

@@ -41,11 +41,14 @@ enum
     MESSAGE_TEXT_EFFECT            = 9,
     // Kept with its operand as TEXT_LINE_SPACING.
     MESSAGE_LINE_SPACING           = 10,
-    // XXX (no evidence): what codes 11, 12 and 14 mean; every reader skips each with its operands
-    // (one, one and two), and only one message uses one of them (12, in
-    // MsgLemuriaRoomsWhatInWhatsWithAll), so nothing the game shows tells them apart. German: a
-    // counted noun; Italian: a gender ending; Spanish and French: the plural suffix
+    // Kept with its operand as TEXT_UNUSED_11.
+    MESSAGE_UNUSED_11              = 11,
+    // Kept with its operand as TEXT_UNUSED_12.
+    MESSAGE_UNUSED_12              = 12,
+    // German: a counted noun; Italian: a gender ending; Spanish and French: the plural suffix
     MESSAGE_LOCALIZED_WORD         = 13,
+    // Kept with its two operands as TEXT_UNUSED_14.
+    MESSAGE_UNUSED_14              = 14,
     // Kept with its operand as TEXT_WINDOW_ANIMATION: the window animation to run.
     MESSAGE_WINDOW_EFFECT          = 15,
     // The name of the unit MainRoutineStateWork.leaderActorId names.

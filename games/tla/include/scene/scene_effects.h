@@ -72,17 +72,20 @@ typedef struct SPARK_STATE
     Sint32 frame;
 } SPARK_STATE;
 
-// Compressed tiles the scenes unpack into the VRAM cache (graphics/field/cached_a.png to
-// cached_d.png).
-extern Uint8        FieldCachedTilesA[];
+// The pictures of Gabomba Statue's channel pieces, 16 pixels square in 256 colours, one for each
+// piece in the order of the statue's CHANNEL_PIECE (graphics/field/cached_a.png). The statue
+// unpacks them into the VRAM cache for its raised blocks.
+extern Uint8        FieldChannelPieceTiles[];
 
-// See FieldCachedTilesA (graphics/field/cached_b.png).
-extern Uint8        FieldCachedTilesB[];
+// The glows of Jupiter Lighthouse's path pieces, 16 pixels square in 256 colours: the lit channel
+// of each piece a path block carries (graphics/field/cached_b.png).
+extern Uint8        FieldPathGlowTiles[];
 
-// See FieldCachedTilesA (graphics/field/cached_c.png).
-extern Uint8        FieldCachedTilesC[];
+// The energy block's glow, 32 by 64 pixels in 256 colours (graphics/field/cached_c.png).
+extern Uint8        FieldEnergyBlockGlowTiles[];
 
-// See FieldCachedTilesA (graphics/field/cached_d.png).
+// Compressed tiles the Dullahan's room unpacks into the VRAM cache for its glow sprites
+// (graphics/field/cached_d.png).
 extern Uint8        FieldCachedTilesD[];
 
 // Compressed ground tiles (graphics/field/ground_tiles.png).

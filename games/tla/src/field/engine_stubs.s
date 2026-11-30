@@ -185,7 +185,7 @@ StubsOverworld:
 	export_stub fdParticleSetAnimation
 	export_stub fdParticleSetCallback
 	export_stub fdParticleInit
-	export_stub fdEffectClearOwnedSlot
+	export_stub fdParticleFree
 	export_stub fdCameraWorldToScreen
 	export_stub fdSpeakerGetVoice
 	export_stub fdPartyClearUnusableShortcuts
@@ -274,8 +274,8 @@ StubsOverworld:
 	export_stub fdTightropeRelease
 	export_stub fdTightropeSettle
 	export_stub fdActorTakeLeaderLayer
-	export_stub fdActorDepartInRing
-	export_stub fdActorArriveInRing
+	export_stub fdActorDescendInWhirlwind
+	export_stub fdActorAppearInWhirlwind
 	export_stub fdScoopDropFromHand
 	export_stub fdScriptShowMessageAndOfferScoop
 	export_stub fdFadeOverlayFillTiles

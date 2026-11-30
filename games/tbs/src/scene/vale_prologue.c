@@ -275,17 +275,17 @@ typedef enum STORM_NIGHT_ANIMATION
 typedef enum STORM_NIGHT_AREA_FLAG
 {
     // The strongman at the river tried to go for help and could not.
-    FLAG_VALE_STORM_STRONGMAN_TRIED_TO_GO  = FLAG_AREA_TEMP_05,
+    FLAG_VALE_STORM_STRONGMAN_TRIED_TO_GO  = FLAG_AREA_TEMP(0x05),
     // Garet has said once that they cannot get around a fallen rock.
-    FLAG_VALE_STORM_GARET_SAW_BLOCKED_PATH = FLAG_AREA_TEMP_0C,
+    FLAG_VALE_STORM_GARET_SAW_BLOCKED_PATH = FLAG_AREA_TEMP(0x0c),
     // Kyle has greeted Isaac at the river.
-    FLAG_VALE_STORM_KYLE_GREETED_ISAAC     = FLAG_AREA_TEMP_0D,
+    FLAG_VALE_STORM_KYLE_GREETED_ISAAC     = FLAG_AREA_TEMP(0x0d),
     // The party has passed each rock's spot since coming to Vale, so its script does not play
     // again.
-    FLAG_VALE_STORM_FIRST_ROCK_PASSED      = FLAG_AREA_TEMP_10,
-    FLAG_VALE_STORM_SECOND_ROCK_PASSED     = FLAG_AREA_TEMP_11,
-    FLAG_VALE_STORM_THIRD_ROCK_PASSED      = FLAG_AREA_TEMP_12,
-    FLAG_VALE_STORM_FOURTH_ROCK_PASSED     = FLAG_AREA_TEMP_13
+    FLAG_VALE_STORM_FIRST_ROCK_PASSED      = FLAG_AREA_TEMP(0x10),
+    FLAG_VALE_STORM_SECOND_ROCK_PASSED     = FLAG_AREA_TEMP(0x11),
+    FLAG_VALE_STORM_THIRD_ROCK_PASSED      = FLAG_AREA_TEMP(0x12),
+    FLAG_VALE_STORM_FOURTH_ROCK_PASSED     = FLAG_AREA_TEMP(0x13)
 } STORM_NIGHT_AREA_FLAG;
 
 // Scene flags, cleared on every ordinary arrival:
@@ -318,25 +318,25 @@ static Sint32 ShakeShift;
 // The step of ValePrologueLookAroundScript.
 static Sint32 scValePrologueLookAround(ACTOR *actor)
 {
-    Sint32 timer     = actor->timer;
+    Sint32 timer     = actor->scriptParameter;
     Sint32 countdown = (Sint16)timer;
 
     if (timer == 0)
     {
-        actor->facing = syRandomNext();
-        countdown     = VALE_PROLOGUE_GLANCE_PAUSE();
-        actor->timer  = countdown;
+        actor->facing          = syRandomNext();
+        countdown              = VALE_PROLOGUE_GLANCE_PAUSE();
+        actor->scriptParameter = countdown;
     }
-    actor->timer = countdown - 1;
+    actor->scriptParameter = countdown - 1;
     return 1;
 }
 
 #include "shared/squash_and_stretch.c"
 
 // The door of Isaac's house, from which Dora and Isaac came out into the storm, stands open.
-#define FLAG_VALE_ISAACS_DOOR_OPEN       FLAG_SCENE_TEMP_05
+#define FLAG_VALE_ISAACS_DOOR_OPEN       FLAG_SCENE_TEMP(0x05)
 // The stout man has run out of his door and shoved Isaac, leaving the door open.
-#define FLAG_VALE_SHOVING_MANS_DOOR_OPEN FLAG_SCENE_TEMP_06
+#define FLAG_VALE_SHOVING_MANS_DOOR_OPEN FLAG_SCENE_TEMP(0x06)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -628,41 +628,41 @@ Sint32 scInit(void)
         {
             ACTOR *actor;
 
-            actor            = fdActorGet(ACTOR_DORA);
-            actor->facing    = FACING_NORTHEAST;
-            actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-            table            = ValePrologueSquashAndStretchScript;
-            actor->userValue = 1;
+            actor                  = fdActorGet(ACTOR_DORA);
+            actor->facing          = FACING_NORTHEAST;
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+            table                  = ValePrologueSquashAndStretchScript;
+            actor->footprintSide   = 1;
             fdActorSetScript(ACTOR_DORA, table);
         }
         fdActorSetPos(ACTOR_JENNA_CHILD, 165, 1254);
         {
             ACTOR *actor;
 
-            actor            = fdActorGet(ACTOR_JENNA_CHILD);
-            actor->facing    = FACING_NORTHEAST;
-            actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-            actor->userValue = 2;
+            actor                  = fdActorGet(ACTOR_JENNA_CHILD);
+            actor->facing          = FACING_NORTHEAST;
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+            actor->footprintSide   = 2;
             fdActorSetScript(ACTOR_JENNA_CHILD, table);
         }
         fdActorSetPos(ACTOR_GARET_CHILD, 152, 1285);
         {
             ACTOR *actor;
 
-            actor            = fdActorGet(ACTOR_GARET_CHILD);
-            actor->facing    = FACING_NORTHEAST;
-            actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-            actor->userValue = 3;
+            actor                  = fdActorGet(ACTOR_GARET_CHILD);
+            actor->facing          = FACING_NORTHEAST;
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+            actor->footprintSide   = 3;
             fdActorSetScript(ACTOR_GARET_CHILD, table);
         }
         fdActorSetPos(ACTOR_EXHAUSTED_STRONGMAN, 184, 1304);
         {
             ACTOR *actor;
 
-            actor            = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
-            actor->facing    = FACING_NORTHEAST;
-            actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-            actor->userValue = 4;
+            actor                  = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
+            actor->facing          = FACING_NORTHEAST;
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+            actor->footprintSide   = 4;
             fdActorSetScript(ACTOR_EXHAUSTED_STRONGMAN, table);
         }
         fdActorSetAnimation(ACTOR_EXHAUSTED_STRONGMAN, STRONGMAN_ANIMATION_SPRAWLED);
@@ -688,8 +688,8 @@ Sint32 scInit(void)
         {
             ACTOR *actor;
 
-            actor        = fdActorGet(ACTOR_KYLE);
-            actor->timer = SQUASH_AND_STRETCH_PAUSE();
+            actor                  = fdActorGet(ACTOR_KYLE);
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
         }
         table = ValePrologueSquashAndStretchScript;
         fdActorSetScript(ACTOR_KYLE, table);
@@ -699,8 +699,8 @@ Sint32 scInit(void)
         {
             ACTOR *actor;
 
-            actor        = fdActorGet(ACTOR_JENNAS_FATHER);
-            actor->timer = SQUASH_AND_STRETCH_PAUSE();
+            actor                  = fdActorGet(ACTOR_JENNAS_FATHER);
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
         }
         fdActorSetScript(ACTOR_JENNAS_FATHER, table);
         fdActorSetPos(ACTOR_JENNAS_MOTHER, 247, 1214);
@@ -709,8 +709,8 @@ Sint32 scInit(void)
         {
             ACTOR *actor;
 
-            actor        = fdActorGet(ACTOR_JENNAS_MOTHER);
-            actor->timer = SQUASH_AND_STRETCH_PAUSE();
+            actor                  = fdActorGet(ACTOR_JENNAS_MOTHER);
+            actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
         }
         fdActorSetScript(ACTOR_JENNAS_MOTHER, table);
         fdActorSetPos(ACTOR_FELIX_CHILD, 243, 1277);
@@ -1719,10 +1719,10 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     {
         ACTOR *actor;
         Sint32 pulseDelay;
-        actor        = fdActorGet(ACTOR_KYLE);
-        pulseDelay   = SQUASH_AND_STRETCH_PAUSE();
-        pulseScript  = ValePrologueSquashAndStretchScript;
-        actor->timer = pulseDelay;
+        actor                  = fdActorGet(ACTOR_KYLE);
+        pulseDelay             = SQUASH_AND_STRETCH_PAUSE();
+        pulseScript            = ValePrologueSquashAndStretchScript;
+        actor->scriptParameter = pulseDelay;
         fdActorSetScript(ACTOR_KYLE, pulseScript);
     }
     fdActorSetPos(ACTOR_DORA, 192, 1189);
@@ -1733,9 +1733,9 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     {
         ACTOR *actor;
         Sint32 pulseDelay;
-        actor        = fdActorGet(ACTOR_JENNAS_FATHER);
-        pulseDelay   = SQUASH_AND_STRETCH_PAUSE();
-        actor->timer = pulseDelay;
+        actor                  = fdActorGet(ACTOR_JENNAS_FATHER);
+        pulseDelay             = SQUASH_AND_STRETCH_PAUSE();
+        actor->scriptParameter = pulseDelay;
         fdActorSetScript(ACTOR_JENNAS_FATHER, pulseScript);
     }
     fdActorSetPos(ACTOR_JENNAS_MOTHER, 250, 1214);
@@ -1744,9 +1744,9 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     {
         ACTOR *actor;
         Sint32 pulseDelay;
-        actor        = fdActorGet(ACTOR_JENNAS_MOTHER);
-        pulseDelay   = SQUASH_AND_STRETCH_PAUSE();
-        actor->timer = pulseDelay;
+        actor                  = fdActorGet(ACTOR_JENNAS_MOTHER);
+        pulseDelay             = SQUASH_AND_STRETCH_PAUSE();
+        actor->scriptParameter = pulseDelay;
         fdActorSetScript(ACTOR_JENNAS_MOTHER, pulseScript);
     }
     fdActorSetPos(ACTOR_JENNA_CHILD, 227, 1189);
@@ -1997,13 +1997,13 @@ static void scValePrologueDoraGoesForHelp(void)
     fdActorSetAnimation(ACTOR_KYLE, ANIM_KYLE_REACH_OUT);
     fdActorSetAnimation(ACTOR_JENNAS_FATHER, ANIM_PARENT_REACH_OUT);
     fdActorSetAnimation(ACTOR_JENNAS_MOTHER, ANIM_PARENT_REACH_OUT);
-    villager        = fdActorGet(ACTOR_KYLE);
-    villager->timer = SQUASH_AND_STRETCH_PAUSE();
-    villager        = fdActorGet(ACTOR_JENNAS_FATHER);
-    villager->timer = SQUASH_AND_STRETCH_PAUSE();
-    villager        = fdActorGet(ACTOR_JENNAS_MOTHER);
-    villager->timer = SQUASH_AND_STRETCH_PAUSE();
-    script          = ValePrologueSquashAndStretchScript;
+    villager                  = fdActorGet(ACTOR_KYLE);
+    villager->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    villager                  = fdActorGet(ACTOR_JENNAS_FATHER);
+    villager->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    villager                  = fdActorGet(ACTOR_JENNAS_MOTHER);
+    villager->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    script                    = ValePrologueSquashAndStretchScript;
     fdActorSetScript(ACTOR_KYLE, script);
     fdActorSetScript(ACTOR_JENNAS_FATHER, script);
     fdActorSetScript(ACTOR_JENNAS_MOTHER, script);
@@ -2133,10 +2133,10 @@ static void scValePrologueTalkAboutSavingFelix(void)
     {
         ACTOR *villager;
         Sint32 pulseDelay;
-        villager        = fdActorGet(ACTOR_KYLE);
-        pulseDelay      = SQUASH_AND_STRETCH_PAUSE();
-        pulseScript     = ValePrologueSquashAndStretchScript;
-        villager->timer = pulseDelay;
+        villager                  = fdActorGet(ACTOR_KYLE);
+        pulseDelay                = SQUASH_AND_STRETCH_PAUSE();
+        pulseScript               = ValePrologueSquashAndStretchScript;
+        villager->scriptParameter = pulseDelay;
         fdActorSetScript(ACTOR_KYLE, pulseScript);
     }
     fdScriptWait(20);
@@ -2349,17 +2349,17 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdActorFaceEachOther(ACTOR_JENNA_CHILD, ACTOR_EXHAUSTED_STRONGMAN, 0);
     fdActorFaceEachOther(ACTOR_GARET_CHILD, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(20);
-    lookingActor        = fdActorGet(ACTOR_PARTY_LEADER);
-    lookingActor->timer = VALE_PROLOGUE_GLANCE_PAUSE();
-    lookingActor        = fdActorGet(ACTOR_GARET_CHILD);
-    lookingActor->timer = VALE_PROLOGUE_GLANCE_PAUSE();
-    lookingActor        = fdActorGet(ACTOR_JENNA_CHILD);
-    lookingActor->timer = VALE_PROLOGUE_GLANCE_PAUSE();
-    lookingActor        = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
-    lookingActor->timer = VALE_PROLOGUE_GLANCE_PAUSE();
-    lookingActor        = fdActorGet(ACTOR_DORA);
-    lookingActor->timer = VALE_PROLOGUE_GLANCE_PAUSE();
-    lookAroundActions   = ValePrologueLookAroundScript;
+    lookingActor                  = fdActorGet(ACTOR_PARTY_LEADER);
+    lookingActor->scriptParameter = VALE_PROLOGUE_GLANCE_PAUSE();
+    lookingActor                  = fdActorGet(ACTOR_GARET_CHILD);
+    lookingActor->scriptParameter = VALE_PROLOGUE_GLANCE_PAUSE();
+    lookingActor                  = fdActorGet(ACTOR_JENNA_CHILD);
+    lookingActor->scriptParameter = VALE_PROLOGUE_GLANCE_PAUSE();
+    lookingActor                  = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
+    lookingActor->scriptParameter = VALE_PROLOGUE_GLANCE_PAUSE();
+    lookingActor                  = fdActorGet(ACTOR_DORA);
+    lookingActor->scriptParameter = VALE_PROLOGUE_GLANCE_PAUSE();
+    lookAroundActions             = ValePrologueLookAroundScript;
     fdActorSetScript(ACTOR_DORA, lookAroundActions);
     fdScriptWait(30);
     fdActorSetScript(ACTOR_PARTY_LEADER, lookAroundActions);
@@ -2423,7 +2423,7 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     do
     {
         sySynch(1);
-    } while (actor->userValue != 8);
+    } while (actor->footprintSide != 8);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(60);
     sySynch(60);
@@ -2554,31 +2554,31 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     scValePrologueRebuildRiverbank();
     fdActorSetPos(ACTOR_DORA, 165, 1229);
     fdActorSetAnimation(ACTOR_DORA, ANIM_STAND);
-    actor            = fdActorGet(ACTOR_DORA);
-    actor->facing    = FACING_NORTHEAST;
-    actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-    squashActions    = ValePrologueSquashAndStretchScript;
-    actor->userValue = 1;
+    actor                  = fdActorGet(ACTOR_DORA);
+    actor->facing          = FACING_NORTHEAST;
+    actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    squashActions          = ValePrologueSquashAndStretchScript;
+    actor->footprintSide   = 1;
     fdActorSetScript(ACTOR_DORA, squashActions);
     fdActorSetPos(ACTOR_JENNA_CHILD, 165, 1254);
     fdActorSetAnimation(ACTOR_JENNA_CHILD, ANIM_STAND);
-    actor            = fdActorGet(ACTOR_JENNA_CHILD);
-    actor->facing    = FACING_NORTHEAST;
-    actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-    actor->userValue = 2;
+    actor                  = fdActorGet(ACTOR_JENNA_CHILD);
+    actor->facing          = FACING_NORTHEAST;
+    actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    actor->footprintSide   = 2;
     fdActorSetScript(ACTOR_JENNA_CHILD, squashActions);
     fdActorSetPos(ACTOR_GARET_CHILD, 152, 1285);
     fdActorSetAnimation(ACTOR_GARET_CHILD, ANIM_STAND);
-    actor            = fdActorGet(ACTOR_GARET_CHILD);
-    actor->facing    = FACING_NORTHEAST;
-    actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-    actor->userValue = 3;
+    actor                  = fdActorGet(ACTOR_GARET_CHILD);
+    actor->facing          = FACING_NORTHEAST;
+    actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    actor->footprintSide   = 3;
     fdActorSetScript(ACTOR_GARET_CHILD, squashActions);
     fdActorSetPos(ACTOR_EXHAUSTED_STRONGMAN, 180, 1311);
-    actor            = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
-    actor->facing    = FACING_NORTHEAST;
-    actor->timer     = SQUASH_AND_STRETCH_PAUSE();
-    actor->userValue = 4;
+    actor                  = fdActorGet(ACTOR_EXHAUSTED_STRONGMAN);
+    actor->facing          = FACING_NORTHEAST;
+    actor->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+    actor->footprintSide   = 4;
     fdActorSetScript(ACTOR_EXHAUSTED_STRONGMAN, squashActions);
     fdActorSetAnimation(ACTOR_EXHAUSTED_STRONGMAN, STRONGMAN_ANIMATION_SPRAWLED);
     fdActorGet(ACTOR_GARET_CHILD)->priorityFlags         &= ~ACTOR_PRIORITY_AUTOMATIC;
@@ -2636,7 +2636,8 @@ static void scValePrologueFlashLightning(void)
 }
 
 // The event that keeps ACTOR_BOULDER_SHADOW on the Boulder as it comes down the river, drawn on
-// alternate ticks, and shakes the ground as the Boulder's landings count down in its timer.
+// alternate ticks, and shakes the ground as the Boulder's landings count down in its
+// scriptParameter.
 static void scValePrologueUpdateBoulderShadow(void)
 {
     ACTOR  *boulder;
@@ -2647,7 +2648,7 @@ static void scValePrologueUpdateBoulderShadow(void)
     boulder = fdActorGet(ACTOR_BOULDER);
     shadow  = fdActorGet(ACTOR_BOULDER_SHADOW);
     sprite  = shadow->sprite;
-    timer   = &boulder->timer;
+    timer   = &boulder->scriptParameter;
     if (*timer != 0)
     {
         if (*timer == 60)
@@ -2676,7 +2677,7 @@ static void scValePrologueUpdateBoulderShadow(void)
     {
         // The shadow swells while the Boulder rises on the legs of its bound that climb, and
         // shrinks while it comes down (ValePrologueBoulderRollsDownriver).
-        switch (boulder->userValue)
+        switch (boulder->footprintSide)
         {
             case 1:
             case 5:
@@ -3548,44 +3549,44 @@ CUE ValePrologueCues[] = {
 
 // The Sanctum's door (scValePrologueUnusedOpenSanctumDoor).
 Uint16 ValePrologueSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door of Isaac's house, and of Garet's and the house by the river.
 Uint16 ValePrologueIsaacsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door of the house of Jenna's grandparents, and two more of the kind.
 Uint16 ValePrologueGrandparentsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(6, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(6, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST goes through.
 Uint16 ValePrologueWestHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(6, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(6, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // Shuts a door of ValePrologueIsaacsDoorOpens's kind, with the shut picture of Isaac's door, after
 // Dora and Jenna come out of the house by the river.
 Uint16 ValePrologueIsaacsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(50, 44, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(50, 44, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // Shuts a door of ValePrologueGrandparentsDoorOpens's kind behind Dora and Jenna as they go into
 // the house by the river.
 Uint16 ValePrologueGrandparentsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(44, 108, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(44, 108, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };

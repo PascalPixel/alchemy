@@ -118,7 +118,7 @@ typedef enum CROSSBONE_ISLE_ACTOR_ID
 // temp flags run from this one, one a sprout.
 enum
 {
-    FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN = FLAG_SCENE_TEMP_40
+    FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN = FLAG_SCENE_TEMP(0x40)
 };
 
 // Crossbone Isle's metatiles beside its two logs, where walking into a log pushes it
@@ -2705,8 +2705,8 @@ static void scCrossboneIsleRideLogIEast(void)
 
 // A floor's side-room door opening with a rumble, a column of two metatiles at a time.
 Uint16 CrossboneIsleDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(58, 23, 1, 2, 5), MAPGRID_ANIMATION_STEP(59, 23, 1, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(58, 23, 1, 2, 5), MAP_EDIT_STEP_ROW(59, 23, 1, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 
 const Sint32 *FieldEffectDurationScripts[] = {

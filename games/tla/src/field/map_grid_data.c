@@ -135,11 +135,11 @@ Sint32          fdActorScriptWait();
 Bool            fdActorScriptWaitForArrival();
 Sint32          fdActorScriptSetPosAndResetMotion();
 Sint32          fdActorScriptResetToOrigin();
-Sint32          fdActorScriptApplyAbsolutePos();
-Sint32          fdActorScriptApplyRelativePos();
-Sint32          fdActorScriptStoreAngleToWatchedActor();
-Sint32          fdActorScriptApplyWatchedActorPos();
-Sint32          fdActorScriptApplyLocalOffsetPos();
+Sint32          fdActorScriptMove();
+Sint32          fdActorScriptMoveBy();
+Sint32          fdActorScriptFaceWatched();
+Sint32          fdActorScriptMoveToWatched();
+Sint32          fdActorScriptMoveLocal();
 Bool            fdActorWander();
 Sint32          fdActorScriptWanderNearHome();
 Bool            fdActorApproachWatchedActor();
@@ -168,7 +168,7 @@ Sint32          fdActorFlyOnWorldMap();
 Sint32          fdActorMoveAsSandOnWorldMap();
 Bool            fdActorUpdateHoverControl();
 Sint32          fdActorUpdateWalkingControl();
-Sint32          fdCheckConfiguredKeysAndCount();
+Sint32          fdActorScriptCheckKeys();
 Sint32          fdActorScriptRelease();
 Sint32          fdActorScriptSetAnimation();
 Sint32          fdActorScriptNoOperation();
@@ -176,12 +176,12 @@ Sint32          fdActorScriptPlaySound();
 Sint32          fdActorScriptPlaySoundInView();
 Bool            fdActorScriptInvokeCallback();
 Sint32          fdCameraFollowWatchedInBounds();
-Sint32          fdActorScriptSetMoveTargetXZ();
+Sint32          fdActorScriptMoveXZ();
 
 // Each runs one control command every tick: the command, SC_WAIT(1), SC_LOOP(SC_FOREVER, SC_TOP).
-// The first checks the configured keys (fdCheckConfiguredKeysAndCount).
+// The first checks the configured keys (fdActorScriptCheckKeys).
 const Sint32    ActorKeyCheckScript[] = {
-    SC_KEY_COUNT,
+    SC_CHECK_KEYS,
     SC_WAIT(1),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
@@ -295,11 +295,11 @@ const SCRIPT_COMMAND_FN ActorScriptCommandTable[54] = {
     fdActorScriptWaitForArrival,                 // 0x01 SC_SYNC
     fdActorScriptSetPosAndResetMotion,           // 0x02 SC_POSITION
     fdActorScriptResetToOrigin,                  // 0x03 SC_POSITION_ORIGIN
-    fdActorScriptApplyAbsolutePos,               // 0x04 SC_MOVE
-    fdActorScriptApplyRelativePos,               // 0x05 SC_MOVE_BY
-    fdActorScriptStoreAngleToWatchedActor,       // 0x06 SC_FACE_WATCHED
-    fdActorScriptApplyWatchedActorPos,           // 0x07 SC_MOVE_TO_WATCHED
-    fdActorScriptApplyLocalOffsetPos,            // 0x08 SC_MOVE_LOCAL
+    fdActorScriptMove,                           // 0x04 SC_MOVE
+    fdActorScriptMoveBy,                         // 0x05 SC_MOVE_BY
+    fdActorScriptFaceWatched,                    // 0x06 SC_FACE_WATCHED
+    fdActorScriptMoveToWatched,                  // 0x07 SC_MOVE_TO_WATCHED
+    fdActorScriptMoveLocal,                      // 0x08 SC_MOVE_LOCAL
     fdActorWander,                               // 0x09 SC_WANDER
     fdActorScriptWanderNearHome,                 // 0x0a SC_WANDER_HOME
     fdActorApproachWatchedActor,                 // 0x0b SC_APPROACH_WATCHED
@@ -328,7 +328,7 @@ const SCRIPT_COMMAND_FN ActorScriptCommandTable[54] = {
     fdActorMoveAsSandOnWorldMap,                 // 0x22 SC_WORLD_SAND
     fdActorUpdateHoverControl,                   // 0x23 SC_HOVER
     fdActorUpdateWalkingControl,                 // 0x24 SC_WALK
-    fdCheckConfiguredKeysAndCount,               // 0x25 SC_KEY_COUNT
+    fdActorScriptCheckKeys,                      // 0x25 SC_CHECK_KEYS
     fdActorScriptRelease,                        // 0x26 SC_RELEASE
     fdActorScriptSetAnimation,                   // 0x27 SC_ANIMATION
     fdActorScriptNoOperation,                    // 0x28 SC_NOP
@@ -339,7 +339,7 @@ const SCRIPT_COMMAND_FN ActorScriptCommandTable[54] = {
     fdActorScriptShowSprite,                     // 0x2d SC_SHOW_SPRITE
     fdActorScriptInvokeCallback,                 // 0x2e SC_CALL
     fdCameraFollowWatchedInBounds,               // 0x2f SC_CAMERA_IN_BOUNDS
-    fdActorScriptSetMoveTargetXZ,                // 0x30 SC_MOVE_XZ
+    fdActorScriptMoveXZ,                         // 0x30 SC_MOVE_XZ
     fdActorScriptEnd,                            // 0x31
     fdActorScriptEnd,                            // 0x32
     fdActorScriptEnd,                            // 0x33
@@ -351,7 +351,7 @@ const SCRIPT_COMMAND_FN ActorScriptCommandTable[54] = {
 const OPERAND_FUNC ActorScriptOperandHandlerTable[41] = {
     fdActorScriptSetOrCompareScriptAddress,     // 0x00 SW_SCRIPT
     fdActorScriptSetOrCompareCursor,            // 0x01 SW_CURSOR
-    fdActorScriptSetOrCompareFacing,            // 0x02
+    fdActorScriptSetOrCompareFacing,            // 0x02 SW_FACING_DUPLICATE
     fdActorScriptSetOrCompareFacing,            // 0x03 SW_FACING
     fdActorScriptSetOrCompareFacing,            // 0x04
     fdActorScriptSetOrCompareX,                 // 0x05 SW_X
@@ -377,7 +377,7 @@ const OPERAND_FUNC ActorScriptOperandHandlerTable[41] = {
     fdActorScriptSetOrCompareSpriteStorageKind, // 0x19
     fdActorScriptSetOrCompareMotionFlags,       // 0x1a SW_MOTION
     fdActorScriptSetOrCompareArrivalAxis,       // 0x1b SW_ARRIVAL
-    fdActorScriptSetOrCompareComparisonResult,  // 0x1c SW_RESULT
+    fdActorScriptSetOrCompareConditionResult,   // 0x1c SW_RESULT
     fdActorScriptSetOrCompareSnapToTarget,      // 0x1d SW_SNAP
     fdActorScriptSetOrCompareCollisionFlags,    // 0x1e SW_COLLISION
     fdActorScriptSetOrCompareSteeringFlags,     // 0x1f SW_STEERING
@@ -388,6 +388,6 @@ const OPERAND_FUNC ActorScriptOperandHandlerTable[41] = {
     fdActorScriptSetOrCompareUserValue,         // 0x24 SW_USER_VALUE
     fdActorScriptSetOrCompareWatchedActor,      // 0x25
     fdActorScriptSetOrCompareUpdateAddress,     // 0x26 SW_HOOK
-    fdActorScriptSetOrCompareSceneCounter,      // 0x27 SW_SCENE_COUNTER
+    fdActorScriptSetOrCompareSceneCount,        // 0x27 SW_SCENE_COUNTER
     fdActorScriptSetOrCompareSceneByte,         // 0x28 SW_SCENE_BYTE
 };

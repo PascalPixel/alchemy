@@ -298,7 +298,7 @@ Sint32 mnFieldMenuRun(void);
 // one or two files (starting on Continue); no New Game or Copy with three; with every file cleared
 // no Continue, and only Erase with three such files; then Battle and Update when they are enabled.
 // Returns the action chosen (FILE_ACTION) by its position; with Battle off, the action after Erase
-// is Update's. With no files it returns SAVE_ACTION_NEW_GAME at once, and -1 when cancelled or the
+// is Update's. With no files it returns FILE_ACTION_NEW_GAME at once, and -1 when cancelled or the
 // backup memory cannot be read.
 Sint32 mnFileListSelectAction(void);
 // Selects the transfer method or the password level (`mode`, enum SEND_OPTION_MENU), with a heading
@@ -509,8 +509,8 @@ void   mnWindowEraseBorderRect(Sint32 x, Sint32 y, Uint32 width, Uint32 height);
 // LIST_PAGE_ARROW_VRAM; the field menus (by stub call) and the password pages of the title's Send
 // call it for PAGE_ARROW_VRAM.
 void   mnPageArrowsDraw(Sint32 offset);
-// Unused: writes ticks as "HHH:MM:SS:CC", hours to hundredths, into out and returns out. Its stub
-// mnStringFormatStopwatchStub is exported, but no overlay imports it and nothing calls it.
+// Unused: writes ticks as "HHH:MM:SS:CC", hours to hundredths, into out and returns out. The window
+// stub table (StubsWindow) exports it, but no overlay imports it and nothing calls it.
 Uint8 *mnStringFormatStopwatch(Uint32 ticks, Uint8 *out);
 // Saves the game to slot (at most 2).
 Sint32 mnSaveToFile(Uint32 slot);
@@ -525,7 +525,7 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas);
 Sint32 mnGlyphDrawAsSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y);
 // Draws the glyph of the character code passed in `character` into a 16x16 tile pair and copies it
 // to dest.
-void   mnGlyphDrawToTiles(const void *character, void *dest);
+void   mnGlyphDrawToTiles(Sint32 character, void *dest);
 // Places a glyph sprite on the window at x, y as mnGlyphDrawAsSprite does, but draws nothing, and
 // returns the VRAM address of its tiles for the caller to fill, or NULL when no window sprite is
 // free.
@@ -717,6 +717,9 @@ struct MENU_CURSOR;
 // TEXT_BACKGROUND_COLOR the window background: the element icons and the coloured numbers are drawn
 // in it.
 #define BASIC_COLORS_PALETTE        5
+// The BG palette the Status screens fill with the first basic sprite palette, its
+// TEXT_BACKGROUND_COLOR the window background: TILEMAP_ENTRY_ICON draws the element icons in it.
+#define STATUS_COLORS_PALETTE       1
 
 // The two page arrows beside a paged list's page numbers, in the menus and the File Screen: tiles
 // 296 and 297 of character block 0, which mnPageArrowsDraw slides back and forth each tick, and
@@ -735,15 +738,14 @@ struct MENU_CURSOR;
 #define PAGE_NUMBER_LIT_TILE        WINDOW_TILE(PAGE_DIGITS_TILE + 10 + 1)
 
 // How mnWindowSetTilemapEntry writes its value: as it is, not at all, or as a tile in one of three
-// palettes (palette 1 is filled by the Status screens with the basic sprite colours for their
-// element icons).
+// palettes.
 typedef enum TILEMAP_ENTRY_MODE
 {
     TILEMAP_ENTRY_PLAIN     = 0,
     TILEMAP_ENTRY_NONE      = 1,
     TILEMAP_ENTRY_HIGHLIGHT = 2, // in HIGHLIGHT_PALETTE
     TILEMAP_ENTRY_WINDOW    = 3, // in WINDOW_PALETTE
-    TILEMAP_ENTRY_ICON      = 4  // in palette 1 (Status screens' element icons)
+    TILEMAP_ENTRY_ICON      = 4  // in STATUS_COLORS_PALETTE (the Status screens' element icons)
 } TILEMAP_ENTRY_MODE;
 
 // The window map entry of the first element icon, in BASIC_COLORS_PALETTE; the four elements follow
@@ -883,6 +885,13 @@ enum
 #else
 #    define WINDOW_TILE_PP_LABEL_END WINDOW_TILE_HP_LABEL_END
 #endif
+
+// Which label mnTextDrawPrefixedNumberAtOffset draws before its number.
+enum
+{
+    NUMBER_LABEL_HP = 0,
+    NUMBER_LABEL_PP = 1,
+};
 
 // How a window sprite moves (WINDOW_SPR.motion), run each tick by mnWindowSpriteUpdateAll; 0 is a
 // free window sprite.

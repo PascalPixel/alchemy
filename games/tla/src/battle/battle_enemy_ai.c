@@ -209,14 +209,14 @@ select_again:
         }
         if (useItem != 0)
         {
-            item = gmItemGetDirectStub(unit->inventory[0]);
+            item = gmItemGetDefinitionStub(unit->inventory[0]);
             if (item->useType != ITEM_USE_CONSUMED)
             {
                 useItem = 0;
             }
             else
             {
-                gmAbilityGetDirectStub(item->abilityId);
+                gmAbilityGetDefinitionStub(item->abilityId);
                 abilityId        = item->abilityId;
                 request->command = COMMAND_ITEM;
                 request->param   = 0;
@@ -228,7 +228,7 @@ select_again:
 
     if (needsChoice != 0)
     {
-        ability = gmAbilityGetDirectStub(abilityId);
+        ability = gmAbilityGetDefinitionStub(abilityId);
         switch (ability->effect)
         {
             case ABILITY_EFFECT_DEFEND:
@@ -299,7 +299,7 @@ select_again:
                     goto next_candidate;
                 request->param = summons[summonIndex];
                 abilityId      = gmSummonDefinitionGetNearStub(summons[summonIndex])->abilityId;
-                ability        = gmAbilityGetDirectStub(abilityId);
+                ability        = gmAbilityGetDefinitionStub(abilityId);
             }
         }
 
@@ -340,9 +340,7 @@ select_again:
                     needsChoice     = FALSE;
                 }
                 break;
-            case 3: // Unused: no ability's target mode is 3.
-                request->target = btFindUnitPlace(request->unitId);
-                break;
+            case ABILITY_TARGET_UNUSED: request->target = btFindUnitPlace(request->unitId); break;
             default:
                 if (ability->effect == ABILITY_EFFECT_CALL_REINFORCEMENT
                     && !btEnemyHasSpriteRoom(unit->enemyId == ENEMY_STAR_MAGICIAN

@@ -132,7 +132,7 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
     for (i = 0; i != TRIDENT_DISC_SIZES; i++)
     {
         // As an integer sum, the offset first.
-        btEffectDrawShadedCircles((Uint8 *)(offset + (Sint32)cells), size, toFIXED(1));
+        btEffectDrawShadedDiscQuarter((Uint8 *)(offset + (Sint32)cells), size, toFIXED(1));
         circles[i]  = offset;
         offset     += (i * 2 + 3) * size / 2;
         size       += 2;
@@ -277,7 +277,7 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
                     {
                         Uint8 *disc = state->sheet + TRIDENT_GROUND_DISC;
 
-                        btEffectDrawShadedCircles(disc, grow, toFIXED(1));
+                        btEffectDrawShadedDiscQuarter(disc, grow, toFIXED(1));
                         btCanvasBlitMirroredQuarters(disc, centerX, 100, grow);
                     }
                     continue;

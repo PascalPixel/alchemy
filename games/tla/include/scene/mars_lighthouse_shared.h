@@ -15,8 +15,8 @@
 
 // The metatile the leader fell through, its column and row, a byte of area flags each:
 // scMarsLighthouseEntranceFallThroughCrack keeps them, and the star room below lands him under it.
-#define FLAG_BYTE_FALL_COLUMN FLAG_AREA_TEMP_40
-#define FLAG_BYTE_FALL_ROW    FLAG_AREA_TEMP_48
+#define FLAG_BYTE_FALL_COLUMN FLAG_AREA_TEMP(0x40)
+#define FLAG_BYTE_FALL_ROW    FLAG_AREA_TEMP(0x48)
 
 Sint32 fdMapGetTerrainHeight(Sint32 terrain, Sint32 x, Sint32 z);
 

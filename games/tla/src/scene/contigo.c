@@ -35,7 +35,7 @@
 
 // The village's temp flag: the camera follows the leader east past the village gate as far as the
 // weed patch, rather than stopping at the gate (scContigoWidenCameraBounds).
-#define FLAG_WHOLE_VILLAGE_IN_VIEW FLAG_SCENE_TEMP_00
+#define FLAG_WHOLE_VILLAGE_IN_VIEW FLAG_SCENE_TEMP(0x00)
 
 // The map metatiles the village's, the geoglyph's and the houses' cue rows answer. A door's
 // metatile takes the number of the exit it leaves by, so those rows use the exit's own name.
@@ -2809,8 +2809,9 @@ void scContigoInitLuckyDice(void)
                     fdScriptShowMessageAndWait(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
                     fdItemDisplayShowItem(item, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
                     fdPartyInventoryGiveItem(item, 0);
-                    // XXX: turns actor 0, Isaac, north after each prize, as if he led the party;
-                    // is the leader meant? A recording of Lucky Wheels prizes would settle it.
+                    // Turns actor 0, Isaac, north after each prize. Only the leader's own
+                    // character is on stage (a probe of Contigo shows Felix as actor 4 and no
+                    // actor 0), so the call finds no actor and nobody turns.
                     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
                 }
             }

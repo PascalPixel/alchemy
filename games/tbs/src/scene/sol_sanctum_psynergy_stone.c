@@ -24,7 +24,7 @@ extern CUE            SolSanctumPsynergyStoneCues[];
 
 // Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another area, and other areas
 // use the numbers for their own.
-#define FLAG_SOL_SANCTUM_PSYNERGY_STONE_TAKEN FLAG_AREA_TEMP_50
+#define FLAG_SOL_SANCTUM_PSYNERGY_STONE_TAKEN FLAG_AREA_TEMP(0x50)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

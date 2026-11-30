@@ -64,7 +64,7 @@ StubsField:
 	export_stub fdMapGridGetTerrainKindOrBumpAt
 	export_stub fdMapCopyMetatilesRect
 	export_stub fdMapCopyMetatileAttributeRect
-	export_stub fdMapGridCopyMetatileTilesMetatilesRect
+	export_stub fdMapGridCopyDrawnPicturesRect
 	export_stub fdMapCopyRawMetatilesRect
 	export_stub fdWorldMapSetWindowMetatileTile
 	export_stub fdWorldMapSetWindowMetatileTileAndDraw
@@ -78,7 +78,7 @@ StubsField:
 	export_stub fdActorSystemResumeProjectionAndHideLayers
 	export_stub fdActorSetOwnScale
 	export_stub fdMapGridIsWallAt
-	export_stub fdActorRegisterSpriteMetadata
+	export_stub fdActorAddSpriteAnimation
 	export_stub fdWorldMapStartStillImage
 	export_stub fdWorldMapLoadAreaGraphics
 	export_stub fdActorSetSpriteColorMode

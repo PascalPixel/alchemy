@@ -11,7 +11,6 @@
 //   (scVenusLighthouseEntranceRuffianWaitsForBackup). A lost battle in the prologue wakes them by
 //   the door, with Alex come back for them (scVenusLighthouseEntranceWakeUp).
 #include "field/actor_script.h"
-#include "field/call.h"
 #include "field/script_inline.h"
 #include "field/field.h"
 #include "field/field_engine_script.h"
@@ -106,7 +105,7 @@ void          scVenusLighthouseEntranceBirdsFlyOff(void);
 void          scVenusLighthouseEntranceSoldiersAmbushParty(void);
 void          scVenusLighthouseEntranceRuffianWaitsForBackup(void);
 void          scVenusLighthouseEntrancePointToMeetingSpot(void);
-extern Uint32 VenusLighthouseEntranceBirdLands[];
+extern Sint32 VenusLighthouseEntranceBirdLands[];
 
 // The birds' animations (seagull.tsv).
 enum
@@ -332,13 +331,13 @@ void scVenusLighthouseEntranceBirdsLand(void)
     fdActorSetAnimation(ACTOR_WEST_BIRD, ANIM_BIRD_FLY);
     fdScriptPlaySound(SE_BIRD_WINGS);
     scFieldActorSetMoveTarget(westBird, 352, 8, 176);
-    fdActorStartScript(westBird, (Sint32)VenusLighthouseEntranceBirdLands);
+    fdActorStartScript(westBird, VenusLighthouseEntranceBirdLands);
     scFieldScriptWait(25);
     fdCameraMoveTo(376, CAMERA_KEEP, 104, 1);
     eastBird = fdActorGet(ACTOR_EAST_BIRD);
     fdActorSetAnimation(ACTOR_EAST_BIRD, ANIM_BIRD_FLY);
     scFieldActorSetMoveTarget(eastBird, 416, 8, 152);
-    fdActorStartScript(eastBird, (Sint32)VenusLighthouseEntranceBirdLands);
+    fdActorStartScript(eastBird, VenusLighthouseEntranceBirdLands);
     scFieldScriptWait(60);
     fdScriptPlaySound(SE_BIRD_WINGS);
     scFieldActorWaitForMoveById(ACTOR_WEST_BIRD);
@@ -346,7 +345,7 @@ void scVenusLighthouseEntranceBirdsLand(void)
     fdCameraWaitForArrival();
 }
 
-extern Uint32 VenusLighthouseEntranceBirdFlies[];
+extern Sint32 VenusLighthouseEntranceBirdFlies[];
 
 // Walking past the lighthouse door, metatiles (17, 7) to (29, 7), the birds take off and fly away.
 void          scVenusLighthouseEntranceBirdsFlyOff(void)
@@ -367,14 +366,14 @@ void          scVenusLighthouseEntranceBirdsFlyOff(void)
     westBird->acceleration = toFIXED(1) / 2;
     fdActorSetAnimation(ACTOR_WEST_BIRD, ANIM_BIRD_FLY);
     scFieldActorSetMoveTarget(westBird, 616, 96, 176);
-    fdActorStartScript(westBird, (Sint32)VenusLighthouseEntranceBirdFlies);
+    fdActorStartScript(westBird, VenusLighthouseEntranceBirdFlies);
     eastBird               = fdActorGet(ACTOR_EAST_BIRD);
     eastBird->motionFlags  = 0;
     eastBird->speedLimit   = toFIXED(2);
     eastBird->acceleration = toFIXED(1) / 2;
     fdActorSetAnimation(ACTOR_EAST_BIRD, ANIM_BIRD_FLY);
     scFieldActorSetMoveTarget(eastBird, 120, 96, 176);
-    Call2(fdActorStartScript, (Sint32)eastBird, (Sint32)VenusLighthouseEntranceBirdFlies);
+    fdActorStartScript(eastBird, VenusLighthouseEntranceBirdFlies);
     fdScriptEnd();
 }
 
@@ -541,7 +540,7 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     scFieldScriptWait(20);
     // "We regroup along the road leading away from Lalivero. Do you understand?" Yes: "You don't
     // need to remind us, Alex." No: "It's quite simple, Jenna."
-    ((void (*)())fdMessageShowAtActor)(ACTOR_ALEX, 0);
+    fdMessageShowAtActor(ACTOR_ALEX, 0);
     scFieldScriptWait(10);
     if (scFieldScriptAskYesNoWithActorAnimation(ACTOR_JENNA, 0) == 0)
     {
@@ -1078,8 +1077,8 @@ void scVenusLighthouseEntranceRuffianWaitsForBackup(void)
     scFieldActorJump(ACTOR_WAITING_RUFFIAN, 6, 35);
     fdActorFaceDirection(ACTOR_WAITING_RUFFIAN, FACING_NORTH_NORTHWEST, 0);
     scFieldScriptWait(20);
-    // XXX: ruffian.tsv numbers only animations 0 to 6; what does 12 show as he begs? A close
-    // recording of this moment would settle it.
+    // He begs with his back turned. Animation 12 is past the last of ruffian.tsv (6): he holds
+    // still in his standing picture.
     fdActorSetAnimation(ACTOR_WAITING_RUFFIAN, 12);
     // "Yaaah! P-P-Please! Just let me go, and... Hey!"
     scFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 0);
@@ -1821,7 +1820,7 @@ CUE SceneCues[] = {
 };
 
 // clang-format off
-Uint32 VenusLighthouseEntranceBirdLands[] = {
+Sint32 VenusLighthouseEntranceBirdLands[] = {
     SC_SYNC,
     SC_WAIT(1),
     SC_ANIMATION(ANIM_BIRD_LAND),
@@ -1832,7 +1831,7 @@ Uint32 VenusLighthouseEntranceBirdLands[] = {
     SC_END,
 };
 
-Uint32 VenusLighthouseEntranceBirdFlies[] = {
+Sint32 VenusLighthouseEntranceBirdFlies[] = {
     SC_SYNC,
     SC_WAIT(1),
     SC_RELEASE,

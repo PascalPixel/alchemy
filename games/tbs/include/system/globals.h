@@ -246,8 +246,9 @@ extern Uint8                   ScreenFadeStartLevel;
 extern volatile Uint8          ScreenFadeTargetLevel;
 
 // The io_write_queue group. The register write queue that VBlank carries out after each finished
-// tick. The queue IO_WRITE_QUEUE_PUSH and the IoWriteQueue writers fill, and
-// syIOWriteQueueFlushPending empties at VBlank.
+// tick. IO_WRITE_QUEUE_PUSH and the writers declared beside syIOWriteQueueStore16 (system.h), which
+// store, set bits or clear bits in a register 8, 16 or 32 bits wide, fill it, and
+// syIOWriteQueueFlushPending empties it at VBlank.
 extern IO_WRITE_QUEUE          IoWriteQueueWork;
 
 // The iwram_call group. The IWRAM call layer: the functions the game keeps resident in IWRAM, each

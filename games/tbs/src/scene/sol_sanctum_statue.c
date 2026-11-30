@@ -67,7 +67,7 @@ extern Sint32         SolSanctumStatueScrollOffset;
 
 // Both beams have opened the hole in the floor before the center statue. Until then, Move on the
 // center statue first walks the leader clear of it.
-#define FLAG_SOL_SANCTUM_CENTER_HOLE_OPEN        FLAG_SCENE_TEMP_07
+#define FLAG_SOL_SANCTUM_CENTER_HOLE_OPEN        FLAG_SCENE_TEMP(0x07)
 
 // The west hall's beams and hole, drawn from spare metatiles the map keeps: on map layer 1 (the
 // map's metatiles from (0, 32)) the beams, from its row 27 on, and on the ground the open hole,
@@ -85,9 +85,9 @@ extern Sint32         SolSanctumStatueScrollOffset;
 // Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another area, and other areas
 // use the numbers for their own. Set once Kraden has found the hole and explained the disarmed
 // trap.
-#define FLAG_SOL_SANCTUM_TRAP_DISARMED_EXPLAINED FLAG_AREA_TEMP_0A
+#define FLAG_SOL_SANCTUM_TRAP_DISARMED_EXPLAINED FLAG_AREA_TEMP(0x0a)
 // Set once Kraden has explained the statue puzzle's trap.
-#define FLAG_SOL_SANCTUM_STATUE_PUZZLE_EXPLAINED FLAG_AREA_TEMP_0B
+#define FLAG_SOL_SANCTUM_STATUE_PUZZLE_EXPLAINED FLAG_AREA_TEMP(0x0b)
 
 // How far below the other two the front row of clouds, the fastest, is drawn: 8 pixels, and 6 in
 // the French, Spanish and Italian editions.

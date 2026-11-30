@@ -91,58 +91,58 @@ typedef enum TRIAL_ROAD_METATILE
 
 // Set while Felix stands up on the pillar stage's upper ledge or a pillar's top
 // (scTrialRoadCheckLeaderOnPillars).
-#define FLAG_LEADER_ON_PILLARS                FLAG_SCENE_TEMP_08
+#define FLAG_LEADER_ON_PILLARS                FLAG_SCENE_TEMP(0x08)
 // Set once the give-up button has asked; stepping off it clears it.
-#define FLAG_GIVE_UP_ASKED                    FLAG_SCENE_TEMP_81
+#define FLAG_GIVE_UP_ASKED                    FLAG_SCENE_TEMP(0x81)
 // Set once both blue chests hold their items and the leader's door opens.
-#define FLAG_STAGE_DOOR_OPEN                  FLAG_SCENE_TEMP_82
+#define FLAG_STAGE_DOOR_OPEN                  FLAG_SCENE_TEMP(0x82)
 // Set once Felix has stood on the switch at the top of the stage and the blue chests have opened
 // (scTrialRoadOpenChests).
-#define FLAG_STAGE_CHESTS_OPENED              FLAG_SCENE_TEMP_84
+#define FLAG_STAGE_CHESTS_OPENED              FLAG_SCENE_TEMP(0x84)
 // Set while the inner blue chest stands open for an item.
-#define FLAG_INNER_CHEST_OPEN                 FLAG_SCENE_TEMP_85
+#define FLAG_INNER_CHEST_OPEN                 FLAG_SCENE_TEMP(0x85)
 // Set while the outer blue chest stands open for an item: it opens only when Moapa reached the door
 // first.
-#define FLAG_OUTER_CHEST_OPEN                 FLAG_SCENE_TEMP_86
+#define FLAG_OUTER_CHEST_OPEN                 FLAG_SCENE_TEMP(0x86)
 // Set once the doorway Felix came out of at the summit has shut behind him
 // (scTrialRoadShutSummitDoorway).
-#define FLAG_SUMMIT_DOORWAY_SHUT              FLAG_SCENE_TEMP_83
+#define FLAG_SUMMIT_DOORWAY_SHUT              FLAG_SCENE_TEMP(0x83)
 // Set once Lift has raised the rock at the summit cave's mouth.
-#define FLAG_CAVE_ROCK_LIFTED                 FLAG_SCENE_TEMP_89
+#define FLAG_CAVE_ROCK_LIFTED                 FLAG_SCENE_TEMP(0x89)
 // Set once Gasp has stopped mirroring Felix and hopped away to where he can be talked to.
-#define FLAG_GASP_FLED                        FLAG_SCENE_TEMP_88
+#define FLAG_GASP_FLED                        FLAG_SCENE_TEMP(0x88)
 // The link race's flags, which no code in the game sets, as nothing chooses RIVAL_LINKED: the byte
 // of flags from FLAG_LINK_PLAYER holds this player's number in the link, so the rival follows the
 // other player's record; while FLAG_LINKED_RIVAL_HALTS is set, a rival whose record has its top
 // byte set stops 12 pixels beside the course's corner, 16 pixels north of it with the far side's
 // timer if FLAG_LINKED_RIVAL_ON_FAR_SIDE is set and 16 south with the near side's if not.
-#define FLAG_LINK_PLAYER                      FLAG_SCENE_TEMP_F8
-#define FLAG_LINKED_RIVAL_HALTS               FLAG_SCENE_TEMP_11
-#define FLAG_LINKED_RIVAL_ON_FAR_SIDE         FLAG_SCENE_TEMP_12
+#define FLAG_LINK_PLAYER                      FLAG_SCENE_TEMP(0xf8)
+#define FLAG_LINKED_RIVAL_HALTS               FLAG_SCENE_TEMP(0x11)
+#define FLAG_LINKED_RIVAL_ON_FAR_SIDE         FLAG_SCENE_TEMP(0x12)
 // Set once Whirlwind has blown away the weeds on the pillar stage's pillar C, on the Pound stage's
 // pillar B, and on the sand stage's cliff.
-#define FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY    FLAG_AREA_TEMP_07
-#define FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY     FLAG_AREA_TEMP_39
-#define FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY      FLAG_AREA_TEMP_74
+#define FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY    FLAG_AREA_TEMP(0x07)
+#define FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY     FLAG_AREA_TEMP(0x39)
+#define FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY      FLAG_AREA_TEMP(0x74)
 // Set while the Pound stage's inner west stake stands raised and the west one sunk; clear the other
 // way round.
-#define FLAG_INNER_WEST_STAKE_RAISED          FLAG_AREA_TEMP_35
+#define FLAG_INNER_WEST_STAKE_RAISED          FLAG_AREA_TEMP(0x35)
 // Set while the Pound stage's east stake stands raised and the inner east one sunk; clear the other
 // way round.
-#define FLAG_EAST_STAKE_RAISED                FLAG_AREA_TEMP_37
-// The four stages' flags, from FLAG_AREA_TEMP_81: each set once Moapa reached that stage's door
+#define FLAG_EAST_STAKE_RAISED                FLAG_AREA_TEMP(0x37)
+// The four stages' flags, from FLAG_AREA_TEMP(0x81): each set once Moapa reached that stage's door
 // before Felix.
-#define FLAG_RIVAL_FIRST_AT_DOOR_BASE         FLAG_AREA_TEMP_81
+#define FLAG_RIVAL_FIRST_AT_DOOR_BASE         FLAG_AREA_TEMP(0x81)
 // Each cracked pillar of the crumbling stage: set once Felix has first stepped on it and it has
 // flashed, and once it has crumbled away.
-#define FLAG_WEST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP_42
-#define FLAG_WEST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP_43
-#define FLAG_EAST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP_44
-#define FLAG_EAST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP_45
+#define FLAG_WEST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP(0x42)
+#define FLAG_WEST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP(0x43)
+#define FLAG_EAST_CRUMBLING_PILLAR_STEPPED_ON FLAG_AREA_TEMP(0x44)
+#define FLAG_EAST_CRUMBLING_PILLAR_CRUMBLED   FLAG_AREA_TEMP(0x45)
 // Set once Felix climbs to the summit ahead of Moapa.
-#define FLAG_PARTY_FIRST_AT_PEAK              FLAG_AREA_TEMP_85
+#define FLAG_PARTY_FIRST_AT_PEAK              FLAG_AREA_TEMP(0x85)
 // Set once the stages' order has been dealt from the leader's name.
-#define FLAG_STAGE_ORDER_DEALT                FLAG_AREA_TEMP_80
+#define FLAG_STAGE_ORDER_DEALT                FLAG_AREA_TEMP(0x80)
 
 #include "scene/trial_road.h"
 
@@ -294,6 +294,9 @@ typedef enum TRIAL_ROAD_ENTRANCE
     TRIAL_ROAD_RULES_COURSE        = 55
 } TRIAL_ROAD_ENTRANCE;
 
+// Whether a stage entrance is on the left path: the left path's are odd, the right path's even.
+#define ENTRANCE_IS_LEFT_PATH(entrance) ((entrance) & 1)
+
 // The sand stage's two tightrope posts (TrialRoadSandStagePlacements).
 enum
 {
@@ -302,18 +305,18 @@ enum
 };
 
 // The torch stage's pillars C to F are frozen puddles, pillars of ice; each one's flag,
-// FLAG_SCENE_TEMP_14 to FLAG_SCENE_TEMP_17, is set once a torch has melted it to a puddle.
-#define FLAG_PUDDLE_MELTED_BASE    (FLAG_SCENE_TEMP_14 - ACTOR_PILLAR_C)
-// The weeds pillar stage's two clumps of weeds; each one's flag, FLAG_AREA_TEMP_27 and
-// FLAG_AREA_TEMP_28, is set once Whirlwind has blown it away.
-#define FLAG_WEEDS_BLOWN_AWAY_BASE (FLAG_AREA_TEMP_27 - ACTOR_WEEDS_A)
+// FLAG_SCENE_TEMP(0x14) to FLAG_SCENE_TEMP(0x17), is set once a torch has melted it to a puddle.
+#define FLAG_PUDDLE_MELTED_BASE    (FLAG_SCENE_TEMP(0x14) - ACTOR_PILLAR_C)
+// The weeds pillar stage's two clumps of weeds; each one's flag, FLAG_AREA_TEMP(0x27) and
+// FLAG_AREA_TEMP(0x28), is set once Whirlwind has blown it away.
+#define FLAG_WEEDS_BLOWN_AWAY_BASE (FLAG_AREA_TEMP(0x27) - ACTOR_WEEDS_A)
 
-// The log stage's logs' flags, FLAG_SCENE_TEMP_53 to FLAG_SCENE_TEMP_55, set once each has rolled
-// off the edge into the water.
-#define FLAG_LOG_IN_WATER_BASE     (FLAG_SCENE_TEMP_53 - ACTOR_UPPER_LOG)
-// The fountain stage's vents' flags, FLAG_AREA_TEMP_63 to FLAG_AREA_TEMP_65, set once each has been
-// uncovered.
-#define FLAG_VENT_UNCOVERED_BASE   (FLAG_AREA_TEMP_63 - ACTOR_WEST_VENT)
+// The log stage's logs' flags, FLAG_SCENE_TEMP(0x53) to FLAG_SCENE_TEMP(0x55), set once each has
+// rolled off the edge into the water.
+#define FLAG_LOG_IN_WATER_BASE     (FLAG_SCENE_TEMP(0x53) - ACTOR_UPPER_LOG)
+// The fountain stage's vents' flags, FLAG_AREA_TEMP(0x63) to FLAG_AREA_TEMP(0x65), set once each
+// has been uncovered.
+#define FLAG_VENT_UNCOVERED_BASE   (FLAG_AREA_TEMP(0x63) - ACTOR_WEST_VENT)
 
 // A piece Felix cannot push: a pillar weeds hold down, a frozen puddle, a stake, or a log (logs
 // roll by their own scripts). fdLeaderCanPushObjectAhead refuses a target with this byte set.
@@ -674,14 +677,14 @@ void                scTrialRoadUpdateFountains(void);
         if (side == 0)                                                                             \
         {                                                                                          \
             if (stage == 3)                                                                        \
-                fdMapGridCopyMetatileTilesMetatilesRect(0, 120, 1, 2, leftX, stage);               \
+                fdMapGridCopyDrawnPicturesRect(0, 120, 1, 2, leftX, stage);                        \
             fdMapGridCopyMetatilesLayered(127, 3, 1, 2, upperLeftX, 3);                            \
             fdMapGridCopyMetatileAttributes(groundLeftX, 127, 1, 1, leftX, 8);                     \
         }                                                                                          \
         else                                                                                       \
         {                                                                                          \
             if (stage == 3)                                                                        \
-                fdMapGridCopyMetatileTilesMetatilesRect(0, 120, 1, 2, rightX, stage);              \
+                fdMapGridCopyDrawnPicturesRect(0, 120, 1, 2, rightX, stage);                       \
             fdMapGridCopyMetatilesLayered(127, 3, 1, 2, upperRightX, 3);                           \
             fdMapGridCopyMetatileAttributes(groundRightX, 127, 1, 1, rightX, 8);                   \
         }                                                                                          \
@@ -1021,6 +1024,7 @@ void scTrialRoadMeltIceBesideTorch(Sint32 unused, Sint32 id)
         scTrialRoadSetJumpMetatileUnder(id);
         return;
     }
+    // FAKEMATCH(temporary): x holds the torch's actor before its column.
     x  = (Sint32)fdActorGetById(id);
     x  = FIELD_METATILE(((ACTOR *)x)->x.fixed);
     id = 0;
@@ -2295,12 +2299,28 @@ void scTrialRoadCopyMetatilesBackward(
 
 void scTrialRoadOpenRivalDoor(Sint32 mirrored, Sint32 stage);
 
+// Moapa's ticks at the chests (TRIAL_ROAD_STATE.rivalTimer): with one chest to fill he opens it at
+// RIVAL_ONE_CHEST_OPEN, closes it and opens his door; with two, he opens both at
+// RIVAL_TWO_CHESTS_OPEN, turns north, closes the outer, turns north again, closes the inner and
+// opens his door.
+enum
+{
+    RIVAL_ONE_CHEST_OPEN         = 1,
+    RIVAL_ONE_CHEST_CLOSE        = 50,
+    RIVAL_ONE_CHEST_DOOR         = 70,
+    RIVAL_TWO_CHESTS_OPEN        = 601,
+    RIVAL_TWO_CHESTS_TURN        = 653,
+    RIVAL_TWO_CHESTS_OUTER_CLOSE = 655,
+    RIVAL_TWO_CHESTS_TURN_AGAIN  = 708,
+    RIVAL_TWO_CHESTS_INNER_CLOSE = 710,
+    RIVAL_TWO_CHESTS_DOOR        = 730
+};
+
 // Each tick of the race, moves Moapa's party on by its recording, and opens his door when he
 // reaches it.
 void scTrialRoadUpdateRival(void)
 {
     TRIAL_ROAD_STATE *state = TrialRoadStateWork;
-    TRIAL_ROAD_STATE *road  = TrialRoadStateWork;
     Sint32            side;
 
     if (state->stage[1] > 3)
@@ -2311,15 +2331,15 @@ void scTrialRoadUpdateRival(void)
         {
             side = scTrialRoadRivalIsAhead(1) ^ 1;
             scTrialRoadPlayRivalRecording(TrialRoadRivalRecordings[side + 8]);
-            // Moapa's time at the chests counts from 1 when he reached the switch first, with one
-            // chest to fill, and from 601 when Felix did, with two.
-            state->rivalTimer = side * 5 * 120 + 1;
+            // Moapa has one chest to fill when he reached the switch first, two when Felix did.
+            state->rivalTimer =
+                side * (RIVAL_TWO_CHESTS_OPEN - RIVAL_ONE_CHEST_OPEN) + RIVAL_ONE_CHEST_OPEN;
         }
         else
         {
             if (state->stage[1] >= state->rivalBest)
                 state->rivalBest = state->stage[1] + 1;
-            if (++road->stage[1] <= 3)
+            if (++state->stage[1] <= 3)
             {
                 Sint32 pattern = state->order[state->stage[1] * 2 + (Sint16)(state->mirrored ^ 1)];
 
@@ -2350,47 +2370,49 @@ void scTrialRoadUpdateRival(void)
     {
         switch (state->rivalTimer)
         {
-            case 1:
-            case 601:
+            case RIVAL_ONE_CHEST_OPEN:
+            case RIVAL_TWO_CHESTS_OPEN:
                 sySoundPlay(SE_CHEST_OPEN);
                 if (state->mirrored != 0)
                 {
                     fdActorSetAnimationById(ACTOR_LEFT_INNER_CHEST, 6);
-                    if (state->rivalTimer > 600)
+                    if (state->rivalTimer >= RIVAL_TWO_CHESTS_OPEN)
                         fdActorSetAnimationById(ACTOR_LEFT_OUTER_CHEST, 6);
                 }
                 else
                 {
                     fdActorSetAnimationById(ACTOR_RIGHT_INNER_CHEST, 6);
-                    if (state->rivalTimer > 600)
+                    if (state->rivalTimer >= RIVAL_TWO_CHESTS_OPEN)
                         fdActorSetAnimationById(ACTOR_RIGHT_OUTER_CHEST, 6);
                 }
                 break;
-            case 655:
+            case RIVAL_TWO_CHESTS_OUTER_CLOSE:
                 sySoundPlay(SE_CHEST_CLOSE);
                 if (state->mirrored != 0)
                     fdActorSetAnimationById(ACTOR_LEFT_OUTER_CHEST, 5);
                 else
                     fdActorSetAnimationById(ACTOR_RIGHT_OUTER_CHEST, 5);
                 break;
-            case 653:
-            case 708: fdActorGetById(ACTOR_MOAPA)->facing = FACING_NORTH; break;
-            case 50:
-            case 710:
+            case RIVAL_TWO_CHESTS_TURN:
+            case RIVAL_TWO_CHESTS_TURN_AGAIN:
+                fdActorGetById(ACTOR_MOAPA)->facing = FACING_NORTH;
+                break;
+            case RIVAL_ONE_CHEST_CLOSE:
+            case RIVAL_TWO_CHESTS_INNER_CLOSE:
                 sySoundPlay(SE_CHEST_CLOSE);
                 if (state->mirrored != 0)
                     fdActorSetAnimationById(ACTOR_LEFT_INNER_CHEST, 5);
                 else
                     fdActorSetAnimationById(ACTOR_RIGHT_INNER_CHEST, 5);
                 break;
-            case 70:
-            case 730:
+            case RIVAL_ONE_CHEST_DOOR:
+            case RIVAL_TWO_CHESTS_DOOR:
                 scTrialRoadOpenRivalDoor(state->mirrored, state->stage[1]);
                 sySoundPlay(SE_ITEM_BREAK);
                 break;
         }
     }
-    road->rivalTimer++;
+    state->rivalTimer++;
 }
 
 extern Sint16 TrialRoadStageMapMetatiles[][2];
@@ -2410,6 +2432,16 @@ void          scTrialRoadStartRival(Sint32 mirrored);
     layer->terrainIds = MapShapeGrid + start;                                                      \
     layer->x          = syMulFX(*viewX, layer->scaleX) + layer->offsetX;                           \
     layer->y          = syMulFX(*viewZ, layer->scaleY) + layer->offsetY
+
+// Clears the race's state and deals the stage order from the sum of the leader's name's letters,
+// with scPrepareMap's locals.
+#define DEAL_STAGE_ORDER()                                                                         \
+    unit = gmUnitGet(MainRoutineStateWork.leaderActorId);                                          \
+    syWordsClearEntry(state, sizeof(*state));                                                      \
+    value = 0;                                                                                     \
+    for (n = 0; n < UNIT_NAME_SIZE - 1; n++)                                                       \
+        value += unit[n];                                                                          \
+    scTrialRoadDealStageOrder(value)
 
 Sint32 scPrepareMap(void)
 {
@@ -2431,12 +2463,7 @@ Sint32 scPrepareMap(void)
         {
             if (!syGameFlagGet(FLAG_STAGE_ORDER_DEALT))
             {
-                unit = gmUnitGet(MainRoutineStateWork.leaderActorId);
-                syWordsClearEntry(state, sizeof(*state));
-                value = 0;
-                for (n = 0; n < UNIT_NAME_SIZE - 1; n++)
-                    value += unit[n];
-                scTrialRoadDealStageOrder(value);
+                DEAL_STAGE_ORDER();
                 syGameFlagSet(FLAG_STAGE_ORDER_DEALT);
             }
             state->mirrored   = (entrance - 1) & 1;
@@ -2455,12 +2482,7 @@ Sint32 scPrepareMap(void)
         {
             if (!syGameFlagGet(FLAG_STAGE_ORDER_DEALT))
             {
-                unit = gmUnitGet(MainRoutineStateWork.leaderActorId);
-                syWordsClearEntry(state, sizeof(*state));
-                value = 0;
-                for (n = 0; n < UNIT_NAME_SIZE - 1; n++)
-                    value += unit[n];
-                scTrialRoadDealStageOrder(value);
+                DEAL_STAGE_ORDER();
                 syGameFlagSet(FLAG_STAGE_ORDER_DEALT);
             }
             {
@@ -2486,12 +2508,7 @@ Sint32 scPrepareMap(void)
         }
         else if (entrance == TRIAL_ROAD_STAGES_FOR_TRIAL_RULES)
         {
-            unit = gmUnitGet(MainRoutineStateWork.leaderActorId);
-            syWordsClearEntry(state, sizeof(*state));
-            value = 0;
-            for (n = 0; n < UNIT_NAME_SIZE - 1; n++)
-                value += unit[n];
-            scTrialRoadDealStageOrder(value);
+            DEAL_STAGE_ORDER();
             state->mirrored   = 0;
             state->stage[0]   = 0;
             state->stage[1]   = 0;
@@ -2521,10 +2538,11 @@ Sint32 scPrepareMap(void)
                 SET_LAYER(34, x1);
                 layer = &map->layers[2];
                 SET_LAYER(68, x2);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_INNER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_OUTER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_INNER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_OUTER_CHEST), 3);
+                // The four chests of the course Moapa shows are drawn with red and blue swapped.
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_INNER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_OUTER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_INNER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_OUTER_CHEST), SPRITE_COLOR_BGR);
                 // The course Moapa shows: the arena is cleared, each copy of the blank metatile at
                 // its west edge carried across it, and the dealt pattern drawn from column 1.
                 fdMapCopyRawMetatilesRect(0, 12, 1, 21, 0, 13);
@@ -2557,12 +2575,11 @@ Sint32 scPrepareMap(void)
                 SET_LAYER(34, x1);
                 layer = &map->layers[2];
                 SET_LAYER(68, x2);
-                value = 1;
                 // The room is drawn for the leader's path: from the left path the top and the foot
                 // slide 9 metatiles east, and from the right path 10 metatiles west with the four
                 // blue chests following; the strip either leaves is blanked by carrying a blank
                 // metatile across it.
-                if (entrance & value)
+                if (ENTRANCE_IS_LEFT_PATH(entrance))
                 {
                     scTrialRoadCopyMetatilesBackward(0, 0, 102, 13, 9, 0);
                     fdMapCopyRawMetatilesRect(0, 0, 10, 1, 1, 0);
@@ -2590,10 +2607,11 @@ Sint32 scPrepareMap(void)
                     fdActorSetPos(ACTOR_RIGHT_INNER_CHEST, 184, 152);
                     fdActorSetPos(ACTOR_RIGHT_OUTER_CHEST, 200, 152);
                 }
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_INNER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_OUTER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_INNER_CHEST), 3);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_OUTER_CHEST), 3);
+                // The four chests of the course Moapa shows are drawn with red and blue swapped.
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_INNER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_OUTER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_INNER_CHEST), SPRITE_COLOR_BGR);
+                fdActorSetSpriteColor(fdActorGetById(ACTOR_RIGHT_OUTER_CHEST), SPRITE_COLOR_BGR);
                 // The stage's own pattern fills the arena from column 10, and the other stages'
                 // treasures are put away.
                 destY = 13;
@@ -2661,6 +2679,7 @@ Sint32 scPrepareMap(void)
 }
 
 #undef SET_LAYER
+#undef DEAL_STAGE_ORDER
 
 extern Sint8 TrialRoadKeyStages[];
 
@@ -2803,6 +2822,34 @@ static inline void scTrialRoadGatherAtPeak(void)
     fdCameraWaitForArrival();
 }
 
+// The party nods and charges at Moapa and his knights, who charge back, side by side in pairs a
+// tick apart: the battle at the summit begins.
+#define CHARGE_AT_MOAPA()                                                                          \
+    fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);                                                    \
+    fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);                                                    \
+    fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);                                                    \
+    fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);                                                    \
+    fdScriptWait(15);                                                                              \
+    fdActorSetSpeed(ACTOR_FELIX, 2);                                                               \
+    fdActorSetSpeed(ACTOR_JENNA, 1.9);                                                             \
+    fdActorSetSpeed(ACTOR_SHEBA, 1.7);                                                             \
+    fdActorSetSpeed(ACTOR_PIERS, 1.8);                                                             \
+    fdActorSetSpeed(ACTOR_MOAPA, 2);                                                               \
+    fdActorSetSpeed(ACTOR_LEFT_KNIGHT, 1.9);                                                       \
+    fdActorSetSpeed(ACTOR_RIGHT_KNIGHT, 1.7);                                                      \
+    fdActorWalkBy(ACTOR_FELIX, scTrialRoadMirrorOffset(3), 0);                                     \
+    fdActorWalkBy(ACTOR_MOAPA, scTrialRoadMirrorOffset(-3), 0);                                    \
+    sySynch(1);                                                                                    \
+    fdActorWalkBy(ACTOR_JENNA, scTrialRoadMirrorOffset(3), 0);                                     \
+    fdActorWalkBy(ACTOR_LEFT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);                              \
+    sySynch(1);                                                                                    \
+    fdActorWalkBy(ACTOR_PIERS, scTrialRoadMirrorOffset(3), 0);                                     \
+    fdActorWalkBy(ACTOR_RIGHT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);                             \
+    sySynch(1);                                                                                    \
+    fdActorWalkBy(ACTOR_SHEBA, scTrialRoadMirrorOffset(3), 0);                                     \
+    sySynch(1);                                                                                    \
+    fdScriptWait(6)
+
 // The party gathers at the summit first, and Moapa and his knights arrive after them: "You were
 // quite swift! You may prove a challenge yet!"
 void scTrialRoadReachPeakFirst(void)
@@ -2868,30 +2915,7 @@ void scTrialRoadReachPeakFirst(void)
     fdActorRunRepeatedMotion(ACTOR_MOAPA, 2);
     // "Let the battle begin!"
     fdScriptShowMessage(ACTOR_MOAPA, 0);
-    fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-    fdScriptWait(15);
-    fdActorSetSpeed(ACTOR_FELIX, 2);
-    fdActorSetSpeed(ACTOR_JENNA, 1.9);
-    fdActorSetSpeed(ACTOR_SHEBA, 1.7);
-    fdActorSetSpeed(ACTOR_PIERS, 1.8);
-    fdActorSetSpeed(ACTOR_MOAPA, 2);
-    fdActorSetSpeed(ACTOR_LEFT_KNIGHT, 1.9);
-    fdActorSetSpeed(ACTOR_RIGHT_KNIGHT, 1.7);
-    fdActorWalkBy(ACTOR_FELIX, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_MOAPA, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_JENNA, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_LEFT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_PIERS, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_RIGHT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_SHEBA, scTrialRoadMirrorOffset(3), 0);
-    sySynch(1);
-    fdScriptWait(6);
+    CHARGE_AT_MOAPA();
 }
 
 // Moapa and his knights are already waiting when the party reaches the summit: "You may have been
@@ -2909,32 +2933,10 @@ void scTrialRoadReachPeakSecond(void)
     fdActorRunRepeatedMotion(ACTOR_MOAPA, 2);
     // "Let the battle begin!"
     fdScriptShowMessage(ACTOR_MOAPA, 0);
-    // The same charge as scTrialRoadReachPeakFirst's.
-    fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-    fdScriptWait(15);
-    fdActorSetSpeed(ACTOR_FELIX, 2);
-    fdActorSetSpeed(ACTOR_JENNA, 1.9);
-    fdActorSetSpeed(ACTOR_SHEBA, 1.7);
-    fdActorSetSpeed(ACTOR_PIERS, 1.8);
-    fdActorSetSpeed(ACTOR_MOAPA, 2);
-    fdActorSetSpeed(ACTOR_LEFT_KNIGHT, 1.9);
-    fdActorSetSpeed(ACTOR_RIGHT_KNIGHT, 1.7);
-    fdActorWalkBy(ACTOR_FELIX, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_MOAPA, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_JENNA, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_LEFT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_PIERS, scTrialRoadMirrorOffset(3), 0);
-    fdActorWalkBy(ACTOR_RIGHT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);
-    sySynch(1);
-    fdActorWalkBy(ACTOR_SHEBA, scTrialRoadMirrorOffset(3), 0);
-    sySynch(1);
-    fdScriptWait(6);
+    CHARGE_AT_MOAPA();
 }
+
+#undef CHARGE_AT_MOAPA
 
 // After the party beats Moapa at the summit, he admits their strength and gives them the Hover Jade
 // for the Shaman's Rod, and the party goes back to the Shaman Village to rest.
@@ -3821,7 +3823,7 @@ void scTrialRoadMoveRival(void)
         z = leader->z.fixed;
         if ((Uint32)(z - toFIXED(256)) > toFIXED(304))
             x = toFIXED(528) - (x & FIELD_PIXEL_MASK);
-        if (MainRoutineStateWork.entrance & 1)
+        if (ENTRANCE_IS_LEFT_PATH(MainRoutineStateWork.entrance))
             x += toFIXED(304);
         else
             x -= toFIXED(304);
@@ -3929,7 +3931,7 @@ void scTrialRoadMoveRival(void)
         z <<= 16;
         if (state->mirrored != 0 && (Uint32)(z - toFIXED(256)) > toFIXED(304))
             x = toFIXED(528) - x;
-        if (MainRoutineStateWork.entrance & 1)
+        if (ENTRANCE_IS_LEFT_PATH(MainRoutineStateWork.entrance))
             x += toFIXED(304);
         else
             x -= toFIXED(304);
@@ -3993,7 +3995,7 @@ static inline void *scTrialRoadLinkAllocatePicture(void)
     do                                                                                             \
     {                                                                                              \
         Sint32 lift;                                                                               \
-        Sint32 side = MainRoutineStateWork.entrance & 1;                                           \
+        Sint32 side = ENTRANCE_IS_LEFT_PATH(MainRoutineStateWork.entrance);                        \
         if (side)                                                                                  \
         {                                                                                          \
             x    = (actor->x.fixed - state->originX) / toFIXED(16) left;                           \

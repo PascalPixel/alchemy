@@ -173,10 +173,10 @@ typedef enum PROX_SANCTUM_ACTOR_ID
 // Mold hid in the snow pile at the head of the frozen river.
 #define FLAG_MOLD_HID_IN_SNOW 0xa2d
 // The door of the upper house, which the warrior comes out of, stays open.
-#define FLAG_DOOR_LEFT_OPEN   FLAG_SCENE_TEMP_00
+#define FLAG_DOOR_LEFT_OPEN   FLAG_SCENE_TEMP(0x00)
 // Set while the Mars Lighthouse is unlit: rain and storm over the village.
-#define FLAG_STORM_RAGING     FLAG_SCENE_TEMP_01
-#define FLAG_DIG_SPOT_SCOOPED FLAG_AREA_TEMP_00
+#define FLAG_STORM_RAGING     FLAG_SCENE_TEMP(0x01)
+#define FLAG_DIG_SPOT_SCOOPED FLAG_AREA_TEMP(0x00)
 
 // The metatiles the cue tables answer, other than doors and exits, whose metatiles carry the number
 // of the exit they leave by.
@@ -424,8 +424,11 @@ Sint32 scProxPlayChase(ACTOR *actor)
     if (scProxChaseTarget(actor, target, CHASE_CHILD_RANGE, 0) == 0)
     {
         target = fdActorGet(MainRoutineStateWork.leaderActorId);
-        // While the leader talks or reads minds, the child chasing the girl holds still before him.
-        if ((state->talk != 0 || window->mindRead != 0) && (CHASE_QUARRY(actor) & 2))
+        // While the leader talks or reads minds, the training child, who chases the child who
+        // misses running, holds still before him. The game tests the quarry's number as a bit,
+        // which of the three only CHASES_CHILD_WHO_MISSES_RUNNING has.
+        if ((state->talk != 0 || window->mindRead != 0)
+            && (CHASE_QUARRY(actor) & CHASES_CHILD_WHO_MISSES_RUNNING))
             force = TRUE;
         scProxChaseTarget(actor, target, CHASE_LEADER_RANGE, force);
     }
@@ -2444,14 +2447,6 @@ extern Sint16 SlideOnIceSteerAngles[];
 
 #include "shared/actor_steer_by_pad.c"
 #include "shared/leader_stop_if_pending.c"
-
-// A point on the map: 16.16 fixed-point pixels.
-typedef struct POSITION
-{
-    FIXED x;
-    FIXED y;
-    FIXED z;
-} POSITION;
 
 extern Sint16 SlideOnIceAnglesByKey[];
 

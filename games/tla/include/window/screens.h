@@ -43,6 +43,17 @@ Sint32 mnBattleRefuseFlee(void);
 Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count);
 Sint32 mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby);
 Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count);
+
+// Whether a party member can use an item in battle, as mnItemCheckBattleUse returns it: the battle
+// item menu answers a refusal with "Using this will have no effect." or "Cannot be used during
+// battle.", and the item lists draw a refused item in yellow.
+typedef enum ITEM_BATTLE_USE
+{
+    ITEM_BATTLE_USE_OK            = 0,
+    ITEM_BATTLE_USE_NO_EFFECT     = 1,
+    ITEM_BATTLE_USE_NOT_IN_BATTLE = 2
+} ITEM_BATTLE_USE;
+
 Sint32 mnItemCheckBattleUse(Sint32 member, Sint32 item);
 Sint32 mnItemIconLoadIntoSlot(Sint32 item, Sint32 slot);
 void   mnIconMenuDrawIcons(void);
@@ -79,12 +90,12 @@ void               mnWindowSpritePulse(struct WINDOW_SPR *object);
 // The file menu's choices, as mnFileListSelectAction returns them (MenuSaveSlotActionByPosition).
 typedef enum FILE_ACTION
 {
-    SAVE_ACTION_NEW_GAME = 0,
-    SAVE_ACTION_CONTINUE = 1,
-    SAVE_ACTION_COPY     = 2,
-    SAVE_ACTION_ERASE    = 3,
-    SAVE_ACTION_BATTLE   = 4,
-    SAVE_ACTION_UPDATE   = 5
+    FILE_ACTION_NEW_GAME = 0,
+    FILE_ACTION_CONTINUE = 1,
+    FILE_ACTION_COPY     = 2,
+    FILE_ACTION_ERASE    = 3,
+    FILE_ACTION_BATTLE   = 4,
+    FILE_ACTION_UPDATE   = 5
 } FILE_ACTION;
 
 // The bytes of the menu state, heap block HEAP_SLOT_MENU: SHOP_STATE's size, the largest of the

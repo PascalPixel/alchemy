@@ -48,17 +48,17 @@
 #include "game/system_call.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE              AltinNoEntrances[];
-extern SCENE_ENTRANCE              AltinEntrances[];
-extern SCENE_ENTRANCE              CottageRoomsDEntrances[];
-extern Uint32                      AltinExits[];
-extern ACTOR_PLACE                 AltinNoActorPlacements[];
-extern ACTOR_PLACE                 AltinActorPlacements[];
-extern ACTOR_PLACE                 CottageRoomsDActorPlacements[];
-extern CUE                         AltinNoCues[];
-extern CUE                         AltinCues[];
-extern CUE                         CottageRoomsDCues[];
-extern MAP_GRID_METATILE_ANIMATION AltinDoors[];
+extern SCENE_ENTRANCE AltinNoEntrances[];
+extern SCENE_ENTRANCE AltinEntrances[];
+extern SCENE_ENTRANCE CottageRoomsDEntrances[];
+extern Uint32         AltinExits[];
+extern ACTOR_PLACE    AltinNoActorPlacements[];
+extern ACTOR_PLACE    AltinActorPlacements[];
+extern ACTOR_PLACE    CottageRoomsDActorPlacements[];
+extern CUE            AltinNoCues[];
+extern CUE            AltinCues[];
+extern CUE            CottageRoomsDCues[];
+extern MAP_EDIT       AltinDoors[];
 
 // The x of the easternmost pot the cook from Xian walks to and nods over, 4 pixels further west in
 // the French, Spanish and Italian editions.
@@ -158,9 +158,9 @@ typedef enum ALTIN_HOUSE_ACTOR_ID
 // The village's water level, set on entry from the mine's drain flags.
 enum
 {
-    FLAG_ALTIN_WATER_DROPPED_ONCE  = FLAG_SCENE_TEMP_40,
-    FLAG_ALTIN_WATER_DROPPED_TWICE = FLAG_SCENE_TEMP_41,
-    FLAG_ALTIN_WATER_DRAINED       = FLAG_SCENE_TEMP_42
+    FLAG_ALTIN_WATER_DROPPED_ONCE  = FLAG_SCENE_TEMP(0x40),
+    FLAG_ALTIN_WATER_DROPPED_TWICE = FLAG_SCENE_TEMP(0x41),
+    FLAG_ALTIN_WATER_DRAINED       = FLAG_SCENE_TEMP(0x42)
 };
 
 // Altin's shops, by their numbers in the shop table.
@@ -748,12 +748,12 @@ static void scAltinBeastHop(ACTOR *actor)
 {
     ACTOR *beast = actor;
 
-    // userValue holds the ticks left of the landing's shake, timer counts the ticks of the hop, and
-    // the effect's countdown is set while the beast is in the air, so that it lands with one
-    // splash.
-    if (beast->userValue != 0)
+    // footprintSide holds the ticks left of the landing's shake, scriptParameter counts the ticks
+    // of the hop, and the effect's countdown is set while the beast is in the air, so that it lands
+    // with one splash.
+    if (beast->footprintSide != 0)
     {
-        if (--beast->userValue == 1)
+        if (--beast->footprintSide == 1)
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     }
     if (beast->velocityY == 0)
@@ -767,7 +767,7 @@ static void scAltinBeastHop(ACTOR *actor)
                 sySoundPlay(SE_SPLASH);
                 ((FIELD_EFFECT *)actor)->countdown = 0;
                 // Four ticks of shake.
-                beast->userValue                   = 4;
+                beast->footprintSide               = 4;
                 fdMapGridSetShake(0, 1, 1);
             }
             beast->y.fixed = beast->groundHeight;
@@ -778,15 +778,15 @@ static void scAltinBeastHop(ACTOR *actor)
     {
         beast->paused = 0;
     }
-    if (beast->timer == 0)
+    if (beast->scriptParameter == 0)
     {
         sySoundPlay(SE_JUMP);
         ((FIELD_EFFECT *)actor)->countdown = 1;
         fdActorSelectAnimation(beast, WATER_BEAST_ANIMATION_LEAP);
         beast->velocityY = toFIXED(3);
     }
-    if (++beast->timer == WATER_BEAST_HOP_PERIOD)
-        beast->timer = 0;
+    if (++beast->scriptParameter == WATER_BEAST_HOP_PERIOD)
+        beast->scriptParameter = 0;
 }
 
 // The water beast hops along the shore into the mine doorway in the west cliff (metatile (1, 28))
@@ -795,11 +795,11 @@ static void scAltinBeastHopAway(void)
 {
     ACTOR *beast;
 
-    beast            = fdActorGet(ACTOR_WATER_BEAST);
-    beast->timer     = 0;
-    beast->userValue = 0;
-    beast->gravity   = toFIXED(2) / 5;
-    beast->update    = scAltinBeastHop;
+    beast                  = fdActorGet(ACTOR_WATER_BEAST);
+    beast->scriptParameter = 0;
+    beast->footprintSide   = 0;
+    beast->gravity         = toFIXED(2) / 5;
+    beast->update          = scAltinBeastHop;
     fdActorSetSpeed(ACTOR_WATER_BEAST, 1.2);
     fdActorMoveToAndWait(ACTOR_WATER_BEAST, 28, 460);
     fdActorMoveToAndWait(ACTOR_WATER_BEAST, 24, 448);
@@ -1005,8 +1005,9 @@ static void scAltinInitSpew(ACTOR *drop)
 // nearer its end, and is released.
 static void scAltinDriftSpew(ACTOR *drop)
 {
-    drop->x.fixed += SPEW_LATERAL_STEP(drop->timer, (Sint16)((Sint32)(syRandomBelow(2)) - 1));
-    if (drop->timer <= 3)
+    drop->x.fixed +=
+        SPEW_LATERAL_STEP(drop->scriptParameter, (Sint16)((Sint32)(syRandomBelow(2)) - 1));
+    if (drop->scriptParameter <= 3)
     {
         drop->z.fixed -= syRandomBelow(toFIXED(1) / 2) + toFIXED(1);
         drop->scaleX  += toFIXED(3) / 20;
@@ -1018,12 +1019,12 @@ static void scAltinDriftSpew(ACTOR *drop)
         drop->scaleX  += toFIXED(3) / 100;
         drop->scaleY  += toFIXED(3) / 100;
     }
-    if (syRandomBelow(drop->timer) == 0)
+    if (syRandomBelow(drop->scriptParameter) == 0)
         fdActorSetSpriteColor(drop, SPRITE_COLOR_WHITE);
-    if (drop->timer != 0)
-        drop->timer--;
+    if (drop->scriptParameter != 0)
+        drop->scriptParameter--;
     else
-        drop->timer = (syRandomBelow(5)) * 2 + 2;
+        drop->scriptParameter = (syRandomBelow(5)) * 2 + 2;
     if (--((FIELD_EFFECT *)drop)->countdown == 0)
     {
         drop->update = 0;
@@ -1041,8 +1042,8 @@ static void scAltinBeastSpewWater(void)
         drop = ((ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(64), 0, toFIXED(400)));
         if (drop != NULL)
         {
-            drop->timer                       = SPEW_LIFETIME;
-            drop->userValue                   = 0;
+            drop->scriptParameter             = SPEW_LIFETIME;
+            drop->footprintSide               = 0;
             ((FIELD_EFFECT *)drop)->countdown = SPEW_LIFETIME;
             scAltinInitSpew(drop);
             drop->update = scAltinDriftSpew;
@@ -1812,41 +1813,41 @@ CUE CottageRoomsDCues[] = {
 // The opening pictures of the village's doors, two metatiles square. The Sanctum's door (the
 // second) is wider, and scAltinEnterDoor redraws it by hand instead.
 Uint16 AltinSanctumDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(42, 33, 2, 2, 0),
-    MAPGRID_ANIMATION_STEP(42, 35, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(40, 33, 2, 2, 0),
-    MAPGRID_ANIMATION_STEP(40, 35, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(42, 33, 2, 2, 0),
+    MAP_EDIT_STEP_ROW(42, 35, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(40, 33, 2, 2, 0),
+    MAP_EDIT_STEP_ROW(40, 35, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinInnDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 48, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 48, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 48, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 48, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinItemShopDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 35, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 35, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 35, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 35, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinArmorShopDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 46, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 46, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 46, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 46, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinEastHouseDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 50, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 50, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 50, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 50, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinCliffHouseAndWeaponShopDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 33, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 33, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 33, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 33, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinSouthHouseDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 52, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 52, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 52, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 52, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 
 // Each door's opening pictures and the metatile they are drawn at, in the order of the doors'
@@ -1854,7 +1855,7 @@ Uint16 AltinSouthHouseDoorMetatiles[] = {
 // the map's column 32: the inn's (41, 5) is that layer's (9, 5), on the inn's door just above the
 // ground metatile (10, 13) Isaac walks into (render probe Altin --entrance 2 --mark-metatiles
 // 9,5,10,6,1).
-MAP_GRID_METATILE_ANIMATION AltinDoors[] = {
+MAP_EDIT AltinDoors[] = {
     {AltinInnDoorMetatiles,                     41, 5 },
     {AltinSanctumDoorMetatiles,                 51, 6 },
     {AltinEastHouseDoorMetatiles,               57, 17},

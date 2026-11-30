@@ -70,27 +70,30 @@ enum
 
 // Set once Karst and Agatio have met Felix on his way up to the well, so that they do not stop him
 // again.
-#define FLAG_KARST_AND_AGATIO_MET_FELIX  FLAG_SCENE_TEMP_00
+#define FLAG_KARST_AND_AGATIO_MET_FELIX  FLAG_SCENE_TEMP(0x00)
 // Sends up the column of light's particles every tick rather than every third
 // (scJupiterLighthouseSpawnBeaconParticle); nothing here sets it.
-#define FLAG_BEACON_PARTICLES_EVERY_TICK FLAG_SCENE_TEMP_01
+#define FLAG_BEACON_PARTICLES_EVERY_TICK FLAG_SCENE_TEMP(0x01)
 // Set once the unused scJupiterLighthouseRaiseBeaconLight has finished.
-#define FLAG_BEACON_LIGHT_RISEN          FLAG_SCENE_TEMP_02
+#define FLAG_BEACON_LIGHT_RISEN          FLAG_SCENE_TEMP(0x02)
 
-// The metatiles on the way up to the well where Karst and Agatio meet Felix, and the row before the
-// well where he can cast the Jupiter Star.
+// The doorways down to the cracked floor in the west and east walls under the well, metatiles
+// (28, 23) and (35, 23), beside entrances 1 and 2; the metatiles on the way up to the well where
+// Karst and Agatio meet Felix; and the row before the well where he can cast the Jupiter Star.
 enum
 {
+    METATILE_WEST_DOORWAY_DOWN = 1,
+    METATILE_EAST_DOORWAY_DOWN,
     METATILE_BEFORE_KARST_AND_AGATIO = 100,
     METATILE_BEFORE_THE_WELL
 };
 
-// The entrances the beacon's scripts arrive by: back from the World Map's view of the lit beacon,
-// and after each battle with Karst and Agatio.
+// The entrances the beacon's scripts arrive by after each battle with Karst and Agatio, next after
+// JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT, the way back from the World Map's view of the lit
+// beacon.
 enum
 {
-    ENTRANCE_BEACON_LIT = 9,
-    ENTRANCE_AFTER_FIRST_BATTLE,
+    ENTRANCE_AFTER_FIRST_BATTLE = JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT + 1,
     ENTRANCE_AFTER_SECOND_BATTLE,
     ENTRANCE_LAST_BATTLE_WON,
     ENTRANCE_LAST_BATTLE_LOST
@@ -476,8 +479,8 @@ extern Sint32 JupiterLighthouseBeamOpenScript[];
 // lit; the lit beacon is shown from the world map, then the party returns to the aerie beside it.
 // No, and he steps back from the well.
 //
-// The party returns by ENTRANCE_BEACON_LIT, where Karst and Agatio turn on it
-// (scJupiterLighthouseBeaconIsLit).
+// The party returns by JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT, where Karst and Agatio turn on
+// it (scJupiterLighthouseBeaconIsLit).
 void          scJupiterLighthouseCastTheJupiterStar(void)
 {
     Sint32         answer, state;
@@ -690,7 +693,8 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
 }
 
 // Back on the aerie beside the lit beacon, Karst and Agatio turn on Felix and Piers, give back the
-// Mythril Bag, and the first battle with them begins. The party arrives by ENTRANCE_BEACON_LIT.
+// Mythril Bag, and the first battle with them begins. The party arrives by
+// JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT.
 void scJupiterLighthouseBeaconIsLit(void)
 {
     FIELD_STATE *state;
@@ -2108,7 +2112,7 @@ const CUE *scGetCues(void)
 
 // Unused: writes to out the ids of the actors standing on the elevator, in columns 4 to 8 and the
 // three rows from 72 less the row of its scroll z, as The Broken Seal's
-// MercuryLighthouseAerieFindLiftRiders finds its lift's.
+// scMercuryLighthouseAerieFindActorsOnLift finds its lift's.
 UNUSED void scJupiterLighthouseFindElevatorRiders(Sint32 *out, Sint32 scrollZ)
 {
     Sint32       z     = scrollZ;
@@ -2301,7 +2305,8 @@ void scJupiterLighthouseRaiseElevator(Sint32 mode)
 }
 
 // Sets up the scene as the party enters: the floating platforms and the lid, the beacon's light,
-// and the script of the entrance taken (ENTRANCE_BEACON_LIT to ENTRANCE_LAST_BATTLE_LOST).
+// and the script of the entrance taken (JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT to
+// ENTRANCE_LAST_BATTLE_LOST).
 Sint32 scInit(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
@@ -2330,10 +2335,12 @@ Sint32 scInit(void)
     {
         fdActorSetPos(ACTOR_UNSEEN_LID, 0, 0);
     }
+    // The orb is drawn without a shadow.
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BEACON_ORB), 0);
+    // DEAD: the same flags cleared a second time; the ROM keeps both calls.
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BEACON_ORB), 0);
     sySetTickEvent(scJupiterLighthousePulseBeacon, EVENT_PASS_TICK);
-    if (MainRoutineStateWork.entrance == ENTRANCE_BEACON_LIT)
+    if (MainRoutineStateWork.entrance == JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT)
     {
         scJupiterLighthouseBeaconIsLit();
         MainRoutineStateWork.retreatScene    = SCENE_JUPITER_LIGHTHOUSE_ENTRANCE;
@@ -2406,12 +2413,12 @@ void scFieldEffectSpawn(Sint32                x,
                         const EFFECT_OPTIONS *options);
 
 #include "shared/whirlwind_spawn.c"
-#include "shared/actor_emit_smoke_b.c"
+#include "shared/actor_emit_smoke_unused.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add_counted.c"
 
 // Sets the priority the lit actors' sprites are drawn at.
@@ -2793,10 +2800,10 @@ void          scJupiterLighthouseCastTheJupiterStar(void);
 
 LATE_DATA CUE SceneCues[] = {
     {CUE_EXIT,
-     1, CONDITION_ALWAYS,
+     METATILE_WEST_DOORWAY_DOWN, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_A},
     {CUE_EXIT,
-     2, CONDITION_ALWAYS,
+     METATILE_EAST_DOORWAY_DOWN, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_AERIE_BEACON_TO_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_B},
     {CUE_STEP,
      METATILE_BEFORE_KARST_AND_AGATIO, FLAG_KARST_AND_AGATIO_MET_FELIX,

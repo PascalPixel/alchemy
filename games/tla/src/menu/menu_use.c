@@ -16,12 +16,12 @@ Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId)
     unit   = gmUnitGet(memberId);
     menu   = RamHeapSlots->menuState;
     itemId = INVENTORY_ITEM_ID_MASK & unit->inventory[slot];
-    item   = gmItemGetDirectStub(itemId);
+    item   = gmItemGetDefinitionStub(itemId);
     useResult =
         mnAbilityApplyToTargets(PSYNERGY_ABILITY_MASK & item->abilityId, memberId, targetId, 1);
     if (useResult != -1)
     {
-        item = gmItemGetDirectStub(unit->inventory[slot]);
+        item = gmItemGetDefinitionStub(unit->inventory[slot]);
         if (item->useType == ITEM_USE_CONSUMED)
         {
             gmInventoryRemoveStub(memberId, slot);
@@ -59,7 +59,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
     Sint32              result;
 
     menu           = RamHeapSlots->menuState;
-    ability        = gmAbilityGetDirectStub(abilityId);
+    ability        = gmAbilityGetDefinitionStub(abilityId);
     changed        = 0;
     result         = 0;
     partyMsgChosen = 0;
@@ -365,7 +365,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId, Sint32 userId, Sint32 targetId,
 // something.
 void mnItemPlayUseSound(Sint32 item)
 {
-    mnAbilityPlayUseSound(gmItemGetDirectStub(item)->abilityId & PSYNERGY_ABILITY_MASK);
+    mnAbilityPlayUseSound(gmItemGetDefinitionStub(item)->abilityId & PSYNERGY_ABILITY_MASK);
 }
 
 // Plays the sound of a Psynergy or item used from the menu; unlike in battle, no animation is drawn
@@ -377,7 +377,7 @@ void mnAbilityPlayUseSound(Sint32 abilityId)
     Uint32              effect;
     ABILITY_DEFINITION *ability;
 
-    ability = gmAbilityGetDirectStub(abilityId);
+    ability = gmAbilityGetDefinitionStub(abilityId);
     formula = ABILITY_FORMULA_MASK & ability->flags;
     switch (formula)
     {

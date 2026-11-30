@@ -1453,27 +1453,27 @@ Uint32 mnConfirmSelection(SELECTION_MENU_STATE *state)
 // Six empty functions, written ahead of the arrow's own routines. The second, third and sixth have
 // entries in the window stub table (window/stubs.s) and no caller by name; nothing reaches the
 // other three.
-UNUSED void mnArrowNoOperationCallback(void)
+UNUSED void mnArrowNoOperation1(void)
 {
 }
 
-void mnArrowNoOperationCallbackBank(void)
+void mnArrowNoOperation2(void)
 {
 }
 
-void mnArrowNoOperationCallbackA(void)
+void mnArrowNoOperation3(void)
 {
 }
 
-UNUSED void mnArrowNoOperationCallbackB(void)
+UNUSED void mnArrowNoOperation4(void)
 {
 }
 
-UNUSED void mnArrowNoOperationCallbackC(void)
+UNUSED void mnArrowNoOperation5(void)
 {
 }
 
-void mnArrowNoOperationCallbackD(void)
+void mnArrowNoOperation6(void)
 {
 }
 

@@ -171,8 +171,8 @@ static Sint32 scKolimaTwinkleGroundSparkle(ACTOR *actor)
 {
     Sint32 randomValue     = syRandomNext();
     Sint32 scaledRandom    = randomValue * 100;
-    Sint32 appearanceTimer = (Uint16)actor->timer + ((Uint32)scaledRandom >> 16);
-    actor->timer           = appearanceTimer;
+    Sint32 appearanceTimer = (Uint16)actor->scriptParameter + ((Uint32)scaledRandom >> 16);
+    actor->scriptParameter = appearanceTimer;
     if ((Sint16)appearanceTimer > 1000)
     {
         fdActorSetSpriteColor(actor, SPRITE_COLOR_WHITE);
@@ -181,9 +181,9 @@ static Sint32 scKolimaTwinkleGroundSparkle(ACTOR *actor)
     {
         fdActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
     }
-    if (actor->timer > 1200)
+    if (actor->scriptParameter > 1200)
     {
-        actor->timer = 0;
+        actor->scriptParameter = 0;
     }
     return 1;
 }
@@ -221,7 +221,7 @@ static void scKolimaInitCursedVillagers(ACTOR_PLACE *placements)
 }
 
 // Each tick of a piece thrown out where the drawbridge lands: it flies, swells and is gone when its
-// timer runs out.
+// scriptParameter runs out.
 static Sint32 scKolimaUpdateFallingDebris(ACTOR *debris)
 {
     debris->x.fixed   += debris->velocityX;
@@ -230,8 +230,8 @@ static Sint32 scKolimaUpdateFallingDebris(ACTOR *debris)
     debris->scaleX    += toFIXED(3) / 128;
     debris->scaleY    += toFIXED(3) / 128;
     {
-        Sint32 ticksLeft = (Uint16)debris->timer - 1;
-        debris->timer    = ticksLeft;
+        Sint32 ticksLeft        = (Uint16)debris->scriptParameter - 1;
+        debris->scriptParameter = ticksLeft;
         if ((Uint16)ticksLeft == 0)
         {
             fdActorRelease(debris);
@@ -447,7 +447,7 @@ static void scKolimaLowerBridge(void)
             debris->motionFlags = 0;
             fdActorSetSpriteFlags(debris, 0);
             debris->sprite->image.priority = 0;
-            debris->timer                  = (syRandomBelow(40)) + 40;
+            debris->scriptParameter        = (syRandomBelow(40)) + 40;
             debris->velocityX              = (toFIXED(debrisIndex & 3) + toFIXED(1)) >> 1;
             debris->velocityZ              = toFIXED(1);
             if (debrisIndex & 1)
@@ -1790,9 +1790,9 @@ Sint32 KolimaFaceLeaderScript[] = {
 
 // A door opening: two pictures of a metatile column two metatiles high.
 Uint16 KolimaDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(66, 32, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(67, 32, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 32, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(67, 32, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 
 // clang-format off

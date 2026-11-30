@@ -549,14 +549,21 @@ void fdParticleUpdate(FIELD_PARTICLE *effect)
             if (effect->updateMotion != 0)
                 fdParticleUpdateMotion(effect);
             if (effect->render != 0)
-                fdEffectDrawScaledActor(effect);
+                fdParticleDraw(effect);
         }
     }
 }
 
+// A particle marked FIELD_PARTICLE_LIFTED_BY_Z is raised to this height less its row, in pixels,
+// and pushed as far down the field. The two cancel on screen, but its depth (height plus row, in
+// fdRenderApplyProjectedPlacement) becomes twice this less its row, far past the depth list's end,
+// so it is drawn in the last slot an actor can take (OAM_DEPTH_WINDOW - 1), in front of everything
+// that stands on the field.
+#define PARTICLE_FRONT_LIFT 508
+
 // Draws a field particle at its screen position and scale, when it is near the screen: x from -32
 // to 272 pixels and z from -32 to 224, both exclusive.
-void fdEffectDrawScaledActor(FIELD_PARTICLE *object)
+void fdParticleDraw(FIELD_PARTICLE *object)
 {
     SPR   *sprite;
     Sint32 offset;
@@ -566,7 +573,7 @@ void fdEffectDrawScaledActor(FIELD_PARTICLE *object)
     sprite = object->sprite;
     offset = 0;
     if (object->flags & FIELD_PARTICLE_LIFTED_BY_Z)
-        offset = toFIXED(508) - object->z;
+        offset = toFIXED(PARTICLE_FRONT_LIFT) - object->z;
     scale[0] = syMulFX(object->scaleX, sprite->scale);
     scale[1] = syMulFX(object->scaleY, sprite->scale);
     SET_VECTOR(pos, object->x, offset, object->z + offset);
@@ -710,7 +717,7 @@ void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z)
 }
 
 // Frees a field particle's sprite and clears the particle, leaving it inactive.
-void fdEffectClearOwnedSlot(FIELD_PARTICLE *effect)
+void fdParticleFree(FIELD_PARTICLE *effect)
 {
     if (effect->sprite)
         fdSpriteDestroyStub(effect->sprite);

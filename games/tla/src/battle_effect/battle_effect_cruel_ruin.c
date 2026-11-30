@@ -15,6 +15,21 @@
 #define CRUEL_RUIN_RUNE_CIRCLE           16384
 // The ribbons' strip mesh, in the map cell buffer.
 #define CRUEL_RUIN_STRIP_MESH            (RamMapMetatileBuffer + 8192)
+// The sky act lasts CRUEL_RUIN_SKY_TICKS. At CRUEL_RUIN_BURST_TICK the rays burst from the orb
+// and the canvas flashes white; the motes swell from CRUEL_RUIN_MOTE_TICK, the ball of light
+// appears at CRUEL_RUIN_BALL_TICK and lands at CRUEL_RUIN_BALL_LANDING_TICK, where A or B skips to.
+#define CRUEL_RUIN_SKY_TICKS             180
+#define CRUEL_RUIN_BURST_TICK            124
+#define CRUEL_RUIN_MOTE_TICK             128
+#define CRUEL_RUIN_BALL_TICK             160
+#define CRUEL_RUIN_BALL_LANDING_TICK     169
+// The sky's colour through the act, each a level added to the sunbeam clouds' red, green and
+// blue: from CRUEL_RUIN_SKY_CRIMSON_TICK it deepens to crimson; at the burst it flashes orange,
+// then fades to a greyish green from CRUEL_RUIN_BURST_TICK + 4, turns a bright green from
+// CRUEL_RUIN_SKY_GREEN_TICK and goes back to orange from CRUEL_RUIN_SKY_GOLD_TICK.
+#define CRUEL_RUIN_SKY_CRIMSON_TICK      32
+#define CRUEL_RUIN_SKY_GREEN_TICK        144
+#define CRUEL_RUIN_SKY_GOLD_TICK         156
 // The particles of the first act: rays of light from the orb, the motes that swell below it, and
 // the ball of light that falls, once in the sky and again on the foes.
 #define CRUEL_RUIN_RAYS                  24
@@ -37,10 +52,13 @@
 // CRUEL_RUIN_RING_INTERVAL ticks, each for CRUEL_RUIN_RING_TICKS, and a fifth swells as the rays
 // burst, shining for CRUEL_RUIN_RING_SHINE_TICKS before it fades 8 levels a tick.
 #define CRUEL_RUIN_RINGS                 4
+#define CRUEL_RUIN_FIRST_RING_TICK       64
 #define CRUEL_RUIN_RING_INTERVAL         10
 #define CRUEL_RUIN_RING_TICKS            16
 #define CRUEL_RUIN_RING_SHINE_TICKS      8
-// The circle of runes turns round the orb from tick 24 for CRUEL_RUIN_RUNE_TICKS, until the flash.
+// The circle of runes turns round the orb from CRUEL_RUIN_RUNE_TICK for CRUEL_RUIN_RUNE_TICKS,
+// until the flash.
+#define CRUEL_RUIN_RUNE_TICK             24
 #define CRUEL_RUIN_RUNE_TICKS            100
 // The rays' length grows to CRUEL_RUIN_RAY_LENGTH_MAX; each is CRUEL_RUIN_RAY_WIDTH across, a
 // little under half of the beam it is drawn from, after the beam is already halved.
@@ -164,7 +182,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
         {
             size = CRUEL_RUIN_GLOW_SIZE;
         }
-        btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+        btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
         btCanvasBlitMirroredQuarters(state->sheet, pos.x / 2, pos.y - 16, size);
         if (frame > 15)
         {
@@ -198,7 +216,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
     {
         Sint32 size = i * 2 + 2;
 
-        btEffectDrawShadedCirclesMirrored(
+        btEffectDrawShadedDisc(
             state->sheet + CRUEL_RUIN_CIRCLES + CruelRuinCirclePictures[i], size, toFIXED(1));
     }
     btGraphicsLoadGreyRamp();
@@ -228,15 +246,15 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
 
         // The sky: the glow gathers into the orb and rises, the circle of runes turns round it,
         // rings of fire fly out, rays burst and the ball falls; A or B skips to its landing.
-        for (frame = 0; frame != 180; frame++)
+        for (frame = 0; frame != CRUEL_RUIN_SKY_TICKS; frame++)
         {
             RENDER_MODEL *model;
             void         *verts;
             Sint32        shade;
 
-            if ((PerWork.repeat & (KEY_A | KEY_B)) && frame <= 168)
+            if ((PerWork.repeat & (KEY_A | KEY_B)) && frame < CRUEL_RUIN_BALL_LANDING_TICK)
             {
-                frame = 169;
+                frame = CRUEL_RUIN_BALL_LANDING_TICK;
             }
             if (frame == 4)
             {
@@ -246,34 +264,36 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             {
                 sySoundPlayStub(SE_CAST);
             }
-            if (frame == 64)
+            // A chime as each ring of fire flies out.
+            if (frame == CRUEL_RUIN_FIRST_RING_TICK)
             {
                 sySoundPlayStub(SE_DJINNI_SET);
             }
-            if (frame == 74)
+            if (frame == CRUEL_RUIN_FIRST_RING_TICK + CRUEL_RUIN_RING_INTERVAL)
             {
                 sySoundPlayStub(SE_DJINNI_SET);
             }
-            if (frame == 84)
+            if (frame == CRUEL_RUIN_FIRST_RING_TICK + 2 * CRUEL_RUIN_RING_INTERVAL)
             {
                 sySoundPlayStub(SE_DJINNI_SET);
             }
-            if (frame == 94)
+            if (frame == CRUEL_RUIN_FIRST_RING_TICK + 3 * CRUEL_RUIN_RING_INTERVAL)
             {
                 sySoundPlayStub(SE_DJINNI_SET);
             }
-            if (frame == 124)
+            if (frame == CRUEL_RUIN_BURST_TICK)
             {
                 sySoundPlayStub(SE_CLATTER);
             }
+            // Six whooshes four ticks apart, the last as the ball of light appears.
             for (i = 0; i != 6; i++)
             {
-                if (frame == 140 + i * 4)
+                if (frame == CRUEL_RUIN_BALL_TICK - 20 + i * 4)
                 {
                     sySoundPlayStub(SE_LAUNCH);
                 }
             }
-            if (frame == 169)
+            if (frame == CRUEL_RUIN_BALL_LANDING_TICK)
             {
                 sySoundPlayStub(SE_CRASH);
                 state->shakeFrame = 16;
@@ -282,7 +302,8 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             {
                 btPaletteBrightenSavedBattleBg(0, 0, 0);
             }
-            if (frame == 32)
+            // Crimson: green down 12 levels over 28 ticks, red and blue down 4.
+            if (frame == CRUEL_RUIN_SKY_CRIMSON_TICK)
             {
                 fadeRed   = 0;
                 fadeGreen = 0;
@@ -292,7 +313,8 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 blueStep  = -toFIXED(4) / 28;
                 fadeTicks = 28;
             }
-            if (frame == 124)
+            // The orange flash: red at its fullest, green up 8 and blue down 4, at once.
+            if (frame == CRUEL_RUIN_BURST_TICK)
             {
                 fadeRed   = toFIXED(RGB_LEVEL_MAX);
                 fadeGreen = toFIXED(8);
@@ -302,21 +324,24 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 blueStep  = 0;
                 fadeTicks = 1;
             }
-            if (frame == 128)
+            // Greyish green, reached over 16 ticks.
+            if (frame == CRUEL_RUIN_BURST_TICK + 4)
             {
                 redStep   = (-toFIXED(1) - fadeRed) / 16;
                 greenStep = (toFIXED(6) - fadeGreen) / 16;
                 blueStep  = -fadeBlue / 16;
                 fadeTicks = 16;
             }
-            if (frame == 144)
+            // Bright green over 8: red down 9, green up 13, blue down 5.
+            if (frame == CRUEL_RUIN_SKY_GREEN_TICK)
             {
                 redStep   = (-toFIXED(9) - fadeRed) / 8;
                 greenStep = (toFIXED(13) - fadeGreen) / 8;
                 blueStep  = (-toFIXED(5) - fadeBlue) / 8;
                 fadeTicks = 8;
             }
-            if (frame == 156)
+            // Back to the orange of the flash over 16.
+            if (frame == CRUEL_RUIN_SKY_GOLD_TICK)
             {
                 redStep   = (toFIXED(RGB_LEVEL_MAX) - fadeRed) / 16;
                 greenStep = (toFIXED(8) - fadeGreen) / 16;
@@ -332,11 +357,11 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 btPaletteBrightenSavedBattleBg(
                     FIXEDtoINT(fadeRed), FIXEDtoINT(fadeGreen), FIXEDtoINT(fadeBlue));
             }
-            if (frame == 124)
+            if (frame == CRUEL_RUIN_BURST_TICK)
             {
                 syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             }
-            if (frame <= 123)
+            if (frame < CRUEL_RUIN_BURST_TICK)
             {
                 Sint32 size  = CRUEL_RUIN_SKY_GLOW_SIZE;
                 Sint32 y     = CRUEL_RUIN_SKY_GLOW_Y;
@@ -376,10 +401,10 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 {
                     size += (frame - 68) / 6;
                 }
-                btEffectDrawShadedCircles(state->sheet, size, scale);
+                btEffectDrawShadedDiscQuarter(state->sheet, size, scale);
                 btCanvasBlitMirroredQuarters(state->sheet, 60, y, size);
             }
-            if (frame > 127)
+            if (frame >= CRUEL_RUIN_MOTE_TICK)
             {
                 for (i = 0; i != CRUEL_RUIN_MOTES; i++)
                 {
@@ -387,14 +412,15 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
 
                     if ((Uint32)p->variant < CRUEL_RUIN_MOTE_TICKS)
                     {
-                        Sint32 s = FIXEDtoINT(sySin(p->variant * (TRIG_TURN / 64)) * p->z);
+                        Sint32 radius = FIXEDtoINT(sySin(p->variant * (TRIG_TURN / 64)) * p->z);
 
                         draw[0](canvas,
-                                state->sheet + CRUEL_RUIN_CIRCLES + CruelRuinCirclePictures[s - 1],
-                                p->x - s,
-                                p->y - s * 2,
-                                s * 2,
-                                s * 4);
+                                state->sheet + CRUEL_RUIN_CIRCLES
+                                    + CruelRuinCirclePictures[radius - 1],
+                                p->x - radius,
+                                p->y - radius * 2,
+                                radius * 2,
+                                radius * 4);
                     }
                     p->variant++;
                 }
@@ -402,8 +428,9 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             verts = syHeapAllocateEWRAM(32);
             model = btRenderAllocateModelList(1);
             {
-                Sint32 s;
-                Sint32 t;
+                // Each ring shrinks into the distance as it flies, ringTick counting its ticks.
+                Sint32 distance;
+                Sint32 ringTick;
                 texture.logWidth  = 7;
                 texture.logHeight = 7;
                 model->kind       = MODEL_SHADED_MAX;
@@ -415,17 +442,18 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 model->shade      = shade;
                 i                 = shade;
 
-                for (s = frame * (toFIXED(1) / 2) - toFIXED(32), t = frame - 64;
+                for (distance = frame * (toFIXED(1) / 2) - toFIXED(32),
+                    ringTick  = frame - CRUEL_RUIN_FIRST_RING_TICK;
                      i != CRUEL_RUIN_RINGS;
-                     s -= toFIXED(5), i++, t -= CRUEL_RUIN_RING_INTERVAL)
+                     distance -= toFIXED(5), i++, ringTick -= CRUEL_RUIN_RING_INTERVAL)
                 {
-                    if ((Uint32)t < CRUEL_RUIN_RING_TICKS)
+                    if ((Uint32)ringTick < CRUEL_RUIN_RING_TICKS)
                     {
-                        Sint32 sc = toFIXED(8) - s;
+                        Sint32 ringScale = toFIXED(8) - distance;
 
                         syInitMatrix();
                         syTranslate(-toFIXED(4), -toFIXED(44), 0);
-                        syScale(sc / 2, sc, sc);
+                        syScale(ringScale / 2, ringScale, ringScale);
                         syRotY(CruelRuinDiscYaws[i]);
                         syRotX(CruelRuinDiscPitches[i]);
                         btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
@@ -433,12 +461,13 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                     }
                 }
             }
-            step = frame - 124;
+            // The fifth ring swells from the burst.
+            step = frame - CRUEL_RUIN_BURST_TICK;
             if ((Uint32)step < CRUEL_RUIN_RING_TICKS)
             {
-                Sint32 sc = step * (toFIXED(1) / 2);
+                Sint32 ringScale = step * (toFIXED(1) / 2);
 
-                shade     = CRUEL_RUIN_RING_SHINE_TICKS * 8 - step * 8;
+                shade            = CRUEL_RUIN_RING_SHINE_TICKS * 8 - step * 8;
                 if (shade > 0)
                 {
                     shade = 0;
@@ -446,25 +475,25 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 model->shade = shade;
                 syInitMatrix();
                 syTranslate(-toFIXED(4), -toFIXED(44), 0);
-                syScale(sc >> 1, sc, sc);
+                syScale(ringScale >> 1, ringScale, ringScale);
                 btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
                 btRenderDrawModelList(model);
             }
             {
-                Sint32 t = frame - 24;
+                Sint32 runeTick = frame - CRUEL_RUIN_RUNE_TICK;
 
-                if ((Uint32)t < CRUEL_RUIN_RUNE_TICKS)
+                if ((Uint32)runeTick < CRUEL_RUIN_RUNE_TICKS)
                 {
-                    Sint32 sc = toFIXED(3) - t * (toFIXED(1) / 32);
+                    Sint32 runeScale = toFIXED(3) - runeTick * (toFIXED(1) / 32);
 
-                    if (sc < toFIXED(1))
+                    if (runeScale < toFIXED(1))
                     {
-                        sc = toFIXED(1);
+                        runeScale = toFIXED(1);
                     }
                     shade = -32;
-                    if (t <= 7)
+                    if (runeTick <= 7)
                     {
-                        shade = t * 4 + MODEL_SHADE_INVISIBLE;
+                        shade = runeTick * 4 + MODEL_SHADE_INVISIBLE;
                     }
                     if (frame > 63)
                     {
@@ -472,11 +501,11 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                     }
                     model->shade     = shade;
                     texture.pixels   = RamMapMetatileBuffer + CRUEL_RUIN_RUNE_CIRCLE;
-                    t              <<= 9;
+                    runeTick       <<= 9;
                     syInitMatrix();
                     syTranslate(-toFIXED(4), -toFIXED(44), 0);
-                    syScale(sc, sc / 3, sc >> 1);
-                    syRotZ(t);
+                    syScale(runeScale, runeScale / 3, runeScale >> 1);
+                    syRotZ(runeTick);
                     if (shade > MODEL_SHADE_INVISIBLE)
                     {
                         btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
@@ -496,14 +525,14 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                         model->shade = shade;
                         syInitMatrix();
                         syTranslate(-toFIXED(4), -toFIXED(44), 0);
-                        syScale(sc, sc >> 1, sc >> 1);
-                        syRotZ(t);
+                        syScale(runeScale, runeScale >> 1, runeScale >> 1);
+                        syRotZ(runeTick);
                         btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
                         btRenderDrawModelList(model);
                     }
                 }
             }
-            if (frame > 123)
+            if (frame >= CRUEL_RUIN_BURST_TICK)
             {
                 texture.logWidth  = 5;
                 texture.logHeight = 2;
@@ -518,58 +547,60 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
 
                     if (p->variant >= 0)
                     {
-                        Sint32 sy = p->variant * (toFIXED(1) / 8);
+                        Sint32 length = p->variant * (toFIXED(1) / 8);
 
-                        if (sy > CRUEL_RUIN_RAY_LENGTH_MAX)
+                        if (length > CRUEL_RUIN_RAY_LENGTH_MAX)
                         {
-                            sy = CRUEL_RUIN_RAY_LENGTH_MAX;
+                            length = CRUEL_RUIN_RAY_LENGTH_MAX;
                         }
                         syInitMatrix();
                         syTranslate(-toFIXED(4), -toFIXED(44), 0);
                         syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                         syRotZ(p->z);
-                        syScale(CRUEL_RUIN_RAY_WIDTH, sy, toFIXED(1) / 2);
+                        syScale(CRUEL_RUIN_RAY_WIDTH, length, toFIXED(1) / 2);
                         btRenderTransformVertices(BattleEffectBeamCorners, verts, 4);
                         btRenderDrawModelList(model);
                     }
                     p->variant++;
                 }
-                if (frame > 163)
+                if (frame > CRUEL_RUIN_BALL_TICK + 3)
                 {
                     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(1));
                     btPaletteBrightenBgEntries(2, 2, 2);
                 }
-                if (frame > 159)
+                if (frame >= CRUEL_RUIN_BALL_TICK)
                 {
-                    PARTICLE *q = &state->particles[CRUEL_RUIN_BALL_PARTICLE];
-                    Sint32    r = frame * 2 + -288;
+                    PARTICLE *ball     = &state->particles[CRUEL_RUIN_BALL_PARTICLE];
+                    Sint32    ballSize = frame * 2 + -288;
 
-                    if (r > CRUEL_RUIN_BALL_SIZE)
+                    if (ballSize > CRUEL_RUIN_BALL_SIZE)
                     {
-                        r = CRUEL_RUIN_BALL_SIZE;
+                        ballSize = CRUEL_RUIN_BALL_SIZE;
                     }
-                    if (frame == 160)
+                    if (frame == CRUEL_RUIN_BALL_TICK)
                     {
-                        q->x = toFIXED(128);
-                        q->y = -toFIXED(32);
+                        ball->x = toFIXED(128);
+                        ball->y = -toFIXED(32);
                     }
-                    if (frame <= 171)
+                    if (frame <= CRUEL_RUIN_BALL_LANDING_TICK + 2)
                     {
-                        q->x += -toFIXED(8);
-                        q->y += toFIXED(16);
-                        btEffectDrawShadedCircles(state->sheet, r, toFIXED(1));
-                        btCanvasBlitMirroredQuarters(
-                            state->sheet, FIXED_INTEGER_PART(q->x), FIXED_INTEGER_PART(q->y), r);
+                        ball->x += -toFIXED(8);
+                        ball->y += toFIXED(16);
+                        btEffectDrawShadedDiscQuarter(state->sheet, ballSize, toFIXED(1));
+                        btCanvasBlitMirroredQuarters(state->sheet,
+                                                     FIXED_INTEGER_PART(ball->x),
+                                                     FIXED_INTEGER_PART(ball->y),
+                                                     ballSize);
                     }
                     model->kind    = MODEL_SHADED_MAX;
                     shade          = 0;
                     model->shade   = shade;
                     texture.pixels = state->sheet + CRUEL_RUIN_BAND_B;
                     syInitMatrix();
-                    syTranslate(q->x - toFIXED(63), q->y - toFIXED(64), 0);
+                    syTranslate(ball->x - toFIXED(63), ball->y - toFIXED(64), 0);
                     syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                     syRotZ(TRIG_TURN * 5 / 8);
-                    syScale(r * CRUEL_RUIN_STREAK_SCALE, toFIXED(2), toFIXED(1) / 2);
+                    syScale(ballSize * CRUEL_RUIN_STREAK_SCALE, toFIXED(2), toFIXED(1) / 2);
                     btRenderTransformVertices(CruelRuinStreakCorners, verts, 4);
                     btRenderDrawModelList(model);
                 }
@@ -601,36 +632,38 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
         btRenderBuildQuadStrip(strip, 8, 16, CRUEL_RUIN_RIBBON_QUADS);
         for (k = 0; k != 2; k++)
         {
-            Sint32 c;
+            Sint32 point;
 
-            for (c = 0; c != CRUEL_RUIN_RIBBON_POINTS; c++)
+            // Each point's two corners, the ribbon widening by 2 pixels a point along its second
+            // half.
+            for (point = 0; point != CRUEL_RUIN_RIBBON_POINTS; point++)
             {
-                Sint32 w = CruelRuinPillarWidths[k];
-                Sint8 *v;
-                Sint32 accumulator;
+                Sint32 width = CruelRuinRibbonWidths[k];
+                Sint8 *corner;
+                Sint32 across;
                 Sint32 height;
                 Sint32 half;
 
-                if (c > CRUEL_RUIN_RIBBON_QUADS / 2 - 1)
+                if (point > CRUEL_RUIN_RIBBON_QUADS / 2 - 1)
                 {
-                    w = w + (c - CRUEL_RUIN_RIBBON_QUADS / 2) * 2;
+                    width = width + (point - CRUEL_RUIN_RIBBON_QUADS / 2) * 2;
                 }
-                accumulator = 0;
+                across = 0;
                 {
                     Sint8 *cells = (Sint8 *)MapGridMetatileBuffer;
-                    Sint32 cell  = k * CRUEL_RUIN_RIBBON_QUADS + k + c;
+                    Sint32 cell  = k * CRUEL_RUIN_RIBBON_QUADS + k + point;
 
-                    v            = cells + cell * CRUEL_RUIN_RIBBON_POINT_BYTES;
+                    corner       = cells + cell * CRUEL_RUIN_RIBBON_POINT_BYTES;
                 }
-                height = 126 - c * 7;
-                half   = w / 2;
-                for (i = 0; i != 2; i++, accumulator += w, v += 4)
+                height = 126 - point * 7;
+                half   = width / 2;
+                for (i = 0; i != 2; i++, across += width, corner += 4)
                 {
-                    v[0] = height;
-                    v[1] = (FIXEDtoINT(sySin(c * CRUEL_RUIN_RIBBON_SWAY_STEP)
-                                       * CruelRuinPillarSways[k]))
-                         + accumulator - half;
-                    v[2] = 0;
+                    corner[0] = height;
+                    corner[1] = (FIXEDtoINT(sySin(point * CRUEL_RUIN_RIBBON_SWAY_STEP)
+                                            * CruelRuinRibbonSways[k]))
+                              + across - half;
+                    corner[2] = 0;
                 }
             }
         }
@@ -656,28 +689,28 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             syDecompressTaggedLZ(canopy + PALETTE_BANK_BYTES, state->sheet);
         }
         {
-            Sint32 q;
-            for (q = 0; q != 2; q++)
+            Sint32 row;
+            for (row = 0; row != 2; row++)
             {
                 Uint8       *src;
                 RUIN_OBJECT *object;
 
                 i   = 0;
-                src = state->sheet + q * 8 * OBJ_32X32_4BPP_BYTES;
+                src = state->sheet + row * 8 * OBJ_32X32_4BPP_BYTES;
                 for (; i != 8; i++)
                 {
                     object = btEffectSpriteCreateWithTiles(CRUEL_RUIN_CANOPY_SIZE,
                                                            CRUEL_RUIN_CANOPY_SIZE,
                                                            OBJ_SIZE_32X32,
                                                            OBJ_PALETTE(CRUEL_RUIN_CANOPY_PALETTE));
-                    state->sprites[q * CRUEL_RUIN_CANOPY_COLUMNS + i] = object;
+                    state->sprites[row * CRUEL_RUIN_CANOPY_COLUMNS + i] = object;
                     // The sprite takes priority 1, in bits 2 and 3 of the high byte of its OAM
                     // attribute 2.
                     {
-                        Sint32 b                    = object->attribute.bytes[1];
-                        Uint8  x                    = b & ~0x0c;
-                        x                          |= 0x04;
-                        object->attribute.bytes[1]  = x;
+                        Sint32 high                 = object->attribute.bytes[1];
+                        Uint8  priority             = high & ~(OBJ_PRIORITY(3) >> 8);
+                        priority                   |= OBJ_PRIORITY(1) >> 8;
+                        object->attribute.bytes[1]  = priority;
                     }
                     syWordsCopy((void *)OBJ_TILES(object), src, OBJ_32X32_4BPP_BYTES);
                     src += OBJ_32X32_4BPP_BYTES;
@@ -686,13 +719,13 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                                                CRUEL_RUIN_CANOPY_SIZE,
                                                OBJ_SIZE_32X32,
                                                OBJ_PALETTE(CRUEL_RUIN_CANOPY_PALETTE));
-                state->sprites[q * CRUEL_RUIN_CANOPY_COLUMNS + 8] = object;
+                state->sprites[row * CRUEL_RUIN_CANOPY_COLUMNS + 8] = object;
                 syWordsCopy(
-                    object, state->sprites[q * CRUEL_RUIN_CANOPY_COLUMNS], offsetof(SPR, lastNo));
+                    object, state->sprites[row * CRUEL_RUIN_CANOPY_COLUMNS], offsetof(SPR, lastNo));
                 for (i = 0; i != 8; i++)
                 {
-                    state->particles[q * CRUEL_RUIN_CANOPY_COLUMNS + i].variant =
-                        ((RUIN_OBJECT *)state->sprites[q * CRUEL_RUIN_CANOPY_COLUMNS + i])
+                    state->particles[row * CRUEL_RUIN_CANOPY_COLUMNS + i].variant =
+                        ((RUIN_OBJECT *)state->sprites[row * CRUEL_RUIN_CANOPY_COLUMNS + i])
                             ->attribute.bits.tile;
                 }
             }
@@ -746,18 +779,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                         Sint32 cg = (Uint16)RGB_GREEN(*canopy) + add;
                         Sint32 cb = (Uint16)RGB_BLUE(*canopy) + add;
 
-                        if (cr > RGB_LEVEL_MAX)
-                        {
-                            cr = RGB_LEVEL_MAX;
-                        }
-                        if (cg > RGB_LEVEL_MAX)
-                        {
-                            cg = RGB_LEVEL_MAX;
-                        }
-                        if (cb > RGB_LEVEL_MAX)
-                        {
-                            cb = RGB_LEVEL_MAX;
-                        }
+                        COLOR_LEVELS_CAP(cr, cg, cb);
                         *dest = RGB(cr, cg, cb);
                     }
                 }
@@ -789,9 +811,9 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 model->kind             = MODEL_SHADED_MAX;
                 for (i = 0; i != CRUEL_RUIN_BLASTS; i++)
                 {
-                    Sint32 d = frame - CruelRuinBlastTicks[i];
+                    Sint32 blastTick = frame - CruelRuinBlastTicks[i];
 
-                    if (d == 0)
+                    if (blastTick == 0)
                     {
                         if (i == CRUEL_RUIN_BLASTS - 1)
                         {
@@ -804,27 +826,28 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                         state->shakeFrame = 8;
                         syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                     }
-                    if ((Uint32)d < CRUEL_RUIN_BLAST_TICKS)
+                    if ((Uint32)blastTick < CRUEL_RUIN_BLAST_TICKS)
                     {
-                        Sint32 r =
-                            (FIXEDtoINT(sySin(d * (TRIG_TURN / 32)) * CruelRuinBlastSizes[i])) + 2;
+                        Sint32 size = (FIXEDtoINT(sySin(blastTick * (TRIG_TURN / 32))
+                                                  * CruelRuinBlastSizes[i]))
+                                    + 2;
 
-                        if (r > 1)
+                        if (size > 1)
                         {
-                            Sint32 x = CruelRuinBlastX[i] + d * 8;
+                            Sint32 x = CruelRuinBlastX[i] + blastTick * 8;
                             Sint32 y = CruelRuinBlastY[i];
                             Sint32 half;
                             Sint32 flags = EFFECT_CLIP_BOUNDS;
 
-                            btEffectDrawShadedCircles(state->sheet, r, toFIXED(1));
+                            btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
                             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
-                            half  = r / 2;
-                            y    -= r;
-                            ALT_BLITTER(canvas, state->sheet, x - half, y + 8, half, r);
+                            half  = size / 2;
+                            y    -= size;
+                            ALT_BLITTER(canvas, state->sheet, x - half, y + 8, half, size);
                             syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                             flags = EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X;
                             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
-                            ALT_BLITTER(canvas, state->sheet, x, y + 8, half, r);
+                            ALT_BLITTER(canvas, state->sheet, x, y + 8, half, size);
                             syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                         }
                     }
@@ -870,7 +893,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                     scale = size * CRUEL_RUIN_STREAK_SCALE;
                     syScale(scale, toFIXED(2), toFIXED(1) / 2);
                     btRenderTransformVertices(CruelRuinStreakCorners, verts, 4);
-                    btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+                    btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
                     btCanvasBlitMirroredQuarters(
                         state->sheet, FIXED_INTEGER_PART(p->x) - 1, FIXED_INTEGER_PART(p->y), size);
                     btRenderDrawModelList(model);
@@ -890,60 +913,61 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 for (i = 0, mask = TEXTURE_SCROLL_MASK; i != 2;
                      cells += CRUEL_RUIN_RIBBON_POINTS * CRUEL_RUIN_RIBBON_POINT_BYTES, i++)
                 {
-                    Sint32 t = frame - i * CRUEL_RUIN_RIBBON_TICKS - 12;
+                    Sint32 ribbonTick = frame - i * CRUEL_RUIN_RIBBON_TICKS - 12;
 
-                    if ((Uint32)t < CRUEL_RUIN_RIBBON_TICKS)
+                    if ((Uint32)ribbonTick < CRUEL_RUIN_RIBBON_TICKS)
                     {
                         Sint32 x;
-                        Uint8 *m;
-                        Sint32 z;
-                        Sint32 v;
+                        Sint32 scroll;
 
+                        // Each tick folds one more of the strip's quads to a point, from its
+                        // first: every quad of the first ribbon, every other one of the second.
                         if (i == 0)
                         {
-                            v              = t * 2 + CRUEL_RUIN_RIBBON_SCROLL;
-                            v              = mask & ~v;
-                            model->scrollU = v;
-                            if (t <= CRUEL_RUIN_RIBBON_QUADS)
+                            scroll         = ribbonTick * 2 + CRUEL_RUIN_RIBBON_SCROLL;
+                            scroll         = mask & ~scroll;
+                            model->scrollU = scroll;
+                            if (ribbonTick <= CRUEL_RUIN_RIBBON_QUADS)
                             {
-                                Uint8 *m = strip + t * CRUEL_RUIN_STRIP_QUAD_BYTES;
-                                m[0]     = i;
-                                m[1]     = i;
-                                m[2]     = i;
+                                Uint8 *quad = strip + ribbonTick * CRUEL_RUIN_STRIP_QUAD_BYTES;
+                                quad[0]     = i;
+                                quad[1]     = i;
+                                quad[2]     = i;
                             }
                         }
                         else
                         {
-                            v              = t * 4 + CRUEL_RUIN_RIBBON_SCROLL;
-                            v              = mask & ~v;
-                            model->scrollU = v;
+                            scroll         = ribbonTick * 4 + CRUEL_RUIN_RIBBON_SCROLL;
+                            scroll         = mask & ~scroll;
+                            model->scrollU = scroll;
                             {
-                                Sint32 z = 0;
-                                if (t < CRUEL_RUIN_RIBBON_QUADS / 2)
+                                Sint32 blank = 0;
+                                if (ribbonTick < CRUEL_RUIN_RIBBON_QUADS / 2)
                                 {
-                                    Uint8 *m = strip + t * 2 * CRUEL_RUIN_STRIP_QUAD_BYTES;
-                                    m[0]     = z;
-                                    m[1]     = z;
-                                    m[2]     = z;
+                                    Uint8 *quad =
+                                        strip + ribbonTick * 2 * CRUEL_RUIN_STRIP_QUAD_BYTES;
+                                    quad[0] = blank;
+                                    quad[1] = blank;
+                                    quad[2] = blank;
                                 }
                             }
                         }
                         syInitMatrix();
                         x = -toFIXED(24);
-                        if (t >= 0)
+                        if (ribbonTick >= 0)
                         {
-                            x = toFIXED(t) - toFIXED(24);
+                            x = toFIXED(ribbonTick) - toFIXED(24);
                         }
                         if (i == 0)
                         {
-                            if (t > CRUEL_RUIN_RIBBON_QUADS - 1)
+                            if (ribbonTick > CRUEL_RUIN_RIBBON_QUADS - 1)
                             {
-                                x += INTtoFIXED((t - CRUEL_RUIN_RIBBON_QUADS) * 7);
+                                x += INTtoFIXED((ribbonTick - CRUEL_RUIN_RIBBON_QUADS) * 7);
                             }
                         }
-                        else if (t > CRUEL_RUIN_RIBBON_QUADS / 2 - 1)
+                        else if (ribbonTick > CRUEL_RUIN_RIBBON_QUADS / 2 - 1)
                         {
-                            x += INTtoFIXED((t - CRUEL_RUIN_RIBBON_QUADS / 2) * 7);
+                            x += INTtoFIXED((ribbonTick - CRUEL_RUIN_RIBBON_QUADS / 2) * 7);
                         }
                         syTranslate(x, -toFIXED(16), 0);
                         syScale(CRUEL_RUIN_RIBBON_STRETCH, toFIXED(1), toFIXED(1) / 2);
@@ -1108,15 +1132,15 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     for (i = 0; i != CRUEL_RUIN_SWEEP_SIZE; i++)
     {
-        Sint32 v = i / 2;
+        Sint32 level = i / 2;
 
-        if (v > CANVAS_LEVEL_BRIGHTEST)
+        if (level > CANVAS_LEVEL_BRIGHTEST)
         {
-            v = CANVAS_LEVEL_BRIGHTEST;
+            level = CANVAS_LEVEL_BRIGHTEST;
         }
         for (j = 0; j != CRUEL_RUIN_SWEEP_SIZE; j++)
         {
-            state->sheet[i + j * CRUEL_RUIN_SWEEP_SIZE] = v;
+            state->sheet[i + j * CRUEL_RUIN_SWEEP_SIZE] = level;
         }
     }
     // The ball falls on the foes, who darken to silhouettes as the wall of light sweeps over them.
@@ -1164,27 +1188,28 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             RENDER_MODEL *model;
             void         *verts;
 
+            // The battle background warms, then whitens.
             if (frame > 31)
             {
-                Sint32 a = (frame - 32) / 4;
-                Sint32 b = 0;
+                Sint32 warmth    = (frame - 32) / 4;
+                Sint32 blueLevel = 0;
 
                 if (frame > 47)
                 {
-                    b = (frame - 48) / 2;
+                    blueLevel = (frame - 48) / 2;
                 }
-                btPaletteBrightenBattleBg(a, a / 2, b);
+                btPaletteBrightenBattleBg(warmth, warmth / 2, blueLevel);
             }
             if ((Uint32)(frame - 80) <= 31)
             {
-                Uint32  c;
+                Uint32  color;
                 Uint16 *dest = (Uint16 *)&OBJ_PLTT_COLOR(0, 1);
 
                 i            = 0;
-                c            = blue | green | (frame - 80);
+                color        = blue | green | (frame - 80);
                 for (; i != CRUEL_RUIN_SPRITE_COLORS - 1; i++)
                 {
-                    *dest++ = c;
+                    *dest++ = color;
                 }
             }
             else if (frame > 47)
@@ -1216,56 +1241,57 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             }
             if (frame > 31)
             {
-                PARTICLE *q = &state->particles[CRUEL_RUIN_BALL_PARTICLE];
-                Sint32    r = frame * 2 - 32;
+                PARTICLE *ball     = &state->particles[CRUEL_RUIN_BALL_PARTICLE];
+                Sint32    ballSize = frame * 2 - 32;
 
-                if (r > CRUEL_RUIN_BALL_SIZE)
+                if (ballSize > CRUEL_RUIN_BALL_SIZE)
                 {
-                    r = CRUEL_RUIN_BALL_SIZE;
+                    ballSize = CRUEL_RUIN_BALL_SIZE;
                 }
                 if (frame == 32)
                 {
-                    q->x = toFIXED(128);
-                    q->y = -toFIXED(32);
+                    ball->x = toFIXED(128);
+                    ball->y = -toFIXED(32);
                 }
                 if (frame <= 43)
                 {
-                    q->x += -toFIXED(8);
-                    q->y += toFIXED(16);
-                    btEffectDrawShadedCircles(
-                        state->sheet + CRUEL_RUIN_BURST_CIRCLE, r, toFIXED(1));
+                    ball->x += -toFIXED(8);
+                    ball->y += toFIXED(16);
+                    btEffectDrawShadedDiscQuarter(
+                        state->sheet + CRUEL_RUIN_BURST_CIRCLE, ballSize, toFIXED(1));
                     btCanvasBlitMirroredQuarters(state->sheet + CRUEL_RUIN_BURST_CIRCLE,
-                                                 FIXED_INTEGER_PART(q->x),
-                                                 FIXED_INTEGER_PART(q->y),
-                                                 r);
+                                                 FIXED_INTEGER_PART(ball->x),
+                                                 FIXED_INTEGER_PART(ball->y),
+                                                 ballSize);
                 }
                 syInitMatrix();
-                syTranslate(q->x - toFIXED(63), q->y - toFIXED(64), 0);
+                syTranslate(ball->x - toFIXED(63), ball->y - toFIXED(64), 0);
                 syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                 syRotZ(TRIG_TURN * 5 / 8);
-                syScale(r * CRUEL_RUIN_STREAK_SCALE, toFIXED(2), toFIXED(1) / 2);
+                syScale(ballSize * CRUEL_RUIN_STREAK_SCALE, toFIXED(2), toFIXED(1) / 2);
                 btRenderTransformVertices(CruelRuinStreakCorners, verts, 4);
                 btRenderDrawModelList(model);
             }
             syHeapRelease(model);
             syHeapRelease(verts);
         }
+        // The camera shakes, less every ten ticks from tick 111.
         {
-            Sint32 r = 8;
+            Sint32 shake = 8;
 
             if (frame > 130)
             {
-                r = 2;
+                shake = 2;
             }
             else if (frame > 120)
             {
-                r = 4;
+                shake = 4;
             }
             else if (frame > 110)
             {
-                r = 6;
+                shake = 6;
             }
-            btCameraShake(r, r);
+            btCameraShake(shake, shake);
         }
         EFFECT_PRESENT_CANVAS(state);
     }

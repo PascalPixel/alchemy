@@ -37,6 +37,16 @@ enum
     METATILE_MAD_PLANT = 38
 };
 
+// The passage between the teleporters' cave's west half and its east half, both ways: a way's exit,
+// the metatile that takes it and the entrance at its mouth share its number, so the way back is the
+// entrance the exit leads to. The west half's mouth is entrance 2, (536, 168), at the east end of
+// its northern tunnel; the east half's is entrance 3, (664, 280), at its west edge.
+enum
+{
+    WAY_WEST_HALF_TO_EAST_HALF = 2,
+    WAY_EAST_HALF_TO_WEST_HALF
+};
+
 struct EFFECT_OPTIONS;
 
 void                         scFieldEffectSpawn(Sint32                x,
@@ -48,6 +58,11 @@ void                         scFieldEffectSpawn(Sint32                x,
                                                 Uint32                flags,
                                                 const EFFECT_OPTIONS *options);
 
+// The state of the code every Jupiter Lighthouse room's overlay keeps its own copy of: a
+// whirlwind's ride (shared/whirlwind_*.c), the palette cycle (shared/palette_cycle_step.c), the lit
+// actors' sprites (shared/light_sprites_*.c) and the cracked tiles (shared/cracked_tile_*.c). These
+// caves have no whirlwind, lit actor or cracked tile, but their copies of that code keep their
+// state here all the same.
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
 // Palette 13's first two colors; it is copied whole, with the unlit colors after them.
@@ -261,11 +276,11 @@ Sint32 scInit(void)
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
                    == JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_ENTRANCE)
-            fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+            fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
                    == JUPITER_LIGHTHOUSE_BASEMENT_FROM_JUPITER_LIGHTHOUSE_GROUND_FLOOR)
-            fdActorDepartInRing(MainRoutineStateWork.leaderActorId);
+            fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     }
     if (MainRoutineStateWork.next == (Sint32)&SceneIdJupiterLighthouseBasementPsynergyStone)
     {
@@ -329,9 +344,9 @@ extern Sint32 WhirlwindEndScript[];
 #include "shared/actor_emit_smoke.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at; -1 takes each one's own.
@@ -378,8 +393,8 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE,
                JupiterLighthouseBasementPsynergyStone,
                JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_FROM_JUPITER_LIGHTHOUSE_BASEMENT),
-    SCENE_EXIT(2, JupiterLighthouseBasement, 3),
-    SCENE_EXIT(3, JupiterLighthouseBasement, 2),
+    SCENE_EXIT(WAY_WEST_HALF_TO_EAST_HALF, JupiterLighthouseBasement, WAY_EAST_HALF_TO_WEST_HALF),
+    SCENE_EXIT(WAY_EAST_HALF_TO_WEST_HALF, JupiterLighthouseBasement, WAY_WEST_HALF_TO_EAST_HALF),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE,
                JupiterLighthouseEntrance,
                JUPITER_LIGHTHOUSE_ENTRANCE_FROM_JUPITER_LIGHTHOUSE_BASEMENT),
@@ -400,8 +415,8 @@ ACTOR_PLACE ActorPlacements[] = {
 CUE JupiterLighthouseBasementCues[] = {
     {CUE_EXIT, JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE,
      CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
+    {CUE_EXIT, WAY_WEST_HALF_TO_EAST_HALF, CONDITION_ALWAYS, WAY_WEST_HALF_TO_EAST_HALF},
+    {CUE_EXIT, WAY_EAST_HALF_TO_WEST_HALF, CONDITION_ALWAYS, WAY_EAST_HALF_TO_WEST_HALF},
     {CUE_EXIT, JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_BASEMENT_TO_JUPITER_LIGHTHOUSE_ENTRANCE},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), METATILE_NEAR_WEEDS,

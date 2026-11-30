@@ -9,7 +9,7 @@
 
 // Returns the definition of ability `abilityId` (its low 14 bits); an id past the table gives the
 // first.
-ABILITY_DEFINITION *gmAbilityGetDirect(Sint32 abilityId)
+ABILITY_DEFINITION *gmAbilityGetDefinition(Sint32 abilityId)
 {
     Uint32 entryIndex;
 
@@ -142,7 +142,7 @@ Sint32 gmUnitRefreshPsynergy(Sint32 unitId)
             continue;
         if (!(unit->inventory[srcIndex] & INVENTORY_EQUIPPED))
             continue;
-        item = gmItemGetDirect(unit->inventory[srcIndex]);
+        item = gmItemGetDefinition(unit->inventory[srcIndex]);
         if (item->useType != ITEM_USE_TEACHES)
             continue;
         for (slot = 0; slot < PSYNERGY_SLOTS; slot++)

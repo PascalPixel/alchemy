@@ -100,7 +100,10 @@ typedef enum ABILITY_TARGET
     ABILITY_TARGET_ONE    = 0, // the aimed unit alone, whatever its range
     ABILITY_TARGET_FOES   = 1, // the other side
     ABILITY_TARGET_ALLIES = 2, // the user's side, the user included
-    ABILITY_TARGET_SELF   = 4  // the user alone, whatever the range
+    // Unused: no ability has it. An enemy that draws it aims at itself and picks again
+    // (btAIChooseAction).
+    ABILITY_TARGET_UNUSED = 3,
+    ABILITY_TARGET_SELF   = 4 // the user alone, whatever the range
 } ABILITY_TARGET;
 
 // ABILITY_DEFINITION.effect: what an ability does besides its damage or healing, applied by
@@ -180,12 +183,12 @@ typedef enum ABILITY_EFFECT
     ABILITY_EFFECT_LEAVE_ONE_HP            = 34,
     // Torch.
     ABILITY_EFFECT_HALVE_DEFENSE           = 35,
-    // A 1 in 64 to 1 in 4 chance of an ability's critical hit, rolled by btActionRunBuild.
-    ABILITY_EFFECT_CRITICAL_A              = 36,
-    ABILITY_EFFECT_CRITICAL_B              = 37,
-    ABILITY_EFFECT_CRITICAL_C              = 38,
-    ABILITY_EFFECT_CRITICAL_D              = 39,
-    ABILITY_EFFECT_CRITICAL_E              = 40,
+    // A chance of an ability's critical hit on every target, rolled by btActionRunBuild.
+    ABILITY_EFFECT_CRITICAL_1_IN_64        = 36,
+    ABILITY_EFFECT_CRITICAL_1_IN_32        = 37,
+    ABILITY_EFFECT_CRITICAL_1_IN_16        = 38,
+    ABILITY_EFFECT_CRITICAL_1_IN_8         = 39,
+    ABILITY_EFFECT_CRITICAL_1_IN_4         = 40,
     // A chance of a double or triple blow, rolled by btActionRunBuild.
     ABILITY_EFFECT_DOUBLE_BLOW_RARE        = 41,
     // Double Fang, Twin Beaks.

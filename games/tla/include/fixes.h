@@ -74,9 +74,9 @@
 
 // The fixes, each off unless BUGFIX or UBFIX turns it on above.
 
-// gmAbilityGetDirect sends ability id ABILITY_COUNT, one past the end of the ability table, to row
-// 0 like every other id past the table. The original lets that id through and reads the first bytes
-// of the enemy table, which follows it, as an ability.
+// gmAbilityGetDefinition sends ability id ABILITY_COUNT, one past the end of the ability table, to
+// row 0 like every other id past the table. The original lets that id through and reads the first
+// bytes of the enemy table, which follows it, as an ability.
 #ifndef FIX_ABILITY_ID_BOUND
 #    define FIX_ABILITY_ID_BOUND 0
 #endif
@@ -253,8 +253,8 @@
 #endif
 
 // While a message is kept in the info window, a row move in the Psynergy list clears the
-// kept-message flag instead of FLAG_SCENE_TEMP_FF. Psynergy descriptions then come back on the next
-// row move. In the original they stay away until another screen clears the flag.
+// kept-message flag instead of FLAG_SCENE_TEMP(0xff). Psynergy descriptions then come back on the
+// next row move. In the original they stay away until another screen clears the flag.
 #ifndef FIX_KEPT_MESSAGE_FLAG_CLEAR
 #    define FIX_KEPT_MESSAGE_FLAG_CLEAR 0
 #endif
@@ -438,8 +438,8 @@
 #    define FIX_STRING_BUFFER_LEAK 0
 #endif
 
-// syTaskSort's bubble sort runs its last pass (down to pass > 0, not > 1), so the tasks in slots 0
-// and 1 also end in priority order, highest first.
+// sySortEvents's bubble sort runs its last pass (down to pass > 0, not > 1), so the events in slots
+// 0 and 1 also end in priority order, highest first.
 #ifndef FIX_TASK_SORT_LAST_PASS
 #    define FIX_TASK_SORT_LAST_PASS 0
 #endif

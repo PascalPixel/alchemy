@@ -59,14 +59,14 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
     unit->name[i]                  = 0;
     unit->name[UNIT_NAME_SIZE - 1] = 0;
     count                          = 0;
-    for (i = 0; i < (Sint32)ARRAY_COUNT(enemy->items); i++)
+    for (i = 0; i < (Sint32)ARRAY_COUNT(enemy->carriedItems); i++)
     {
-        if (enemy->items[i] != 0)
+        if (enemy->carriedItems[i] != 0)
         {
-            for (copy = 0; copy < enemy->counts[i]; copy++)
+            for (copy = 0; copy < enemy->carriedCounts[i]; copy++)
             {
                 if (count < INVENTORY_SLOTS)
-                    unit->inventory[count++] = enemy->items[i];
+                    unit->inventory[count++] = enemy->carriedItems[i];
             }
         }
     }

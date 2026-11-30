@@ -16,9 +16,9 @@
 #define FLAG_DRAWBRIDGE_GUARDS_LET_PARTY_THROUGH 0x916
 
 // Set once the guards have closed ranks on this visit.
-#define FLAG_GUARDS_BLOCKED_BRIDGE               FLAG_SCENE_TEMP_00
+#define FLAG_GUARDS_BLOCKED_BRIDGE               FLAG_SCENE_TEMP(0x00)
 // Set once the guards have told the party to fetch the elder's permission.
-#define FLAG_GUARDS_ASKED_FOR_PERMISSION         FLAG_AREA_TEMP_01
+#define FLAG_GUARDS_ASKED_FOR_PERMISSION         FLAG_AREA_TEMP(0x01)
 
 // The metatiles at the foot of the bridge, whose step cue brings the guards across it.
 enum

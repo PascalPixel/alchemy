@@ -58,13 +58,13 @@
 #include "text/msg_ids.h"
 
 // The water carrier has spilled her water.
-#define FLAG_XIAN_WATER_SPILLED        FLAG_SCENE_TEMP_00
+#define FLAG_XIAN_WATER_SPILLED        FLAG_SCENE_TEMP(0x00)
 // Frost has frozen the spilled water into ice that can be stood on.
-#define FLAG_XIAN_SPILLED_WATER_FROZEN FLAG_SCENE_TEMP_01
+#define FLAG_XIAN_SPILLED_WATER_FROZEN FLAG_SCENE_TEMP(0x01)
 // The kung fu student has shown her strike on the tree.
-#define FLAG_XIAN_STRIKE_SHOWN         FLAG_SCENE_TEMP_02
+#define FLAG_XIAN_STRIKE_SHOWN         FLAG_SCENE_TEMP(0x02)
 // Force has made the kung fu student's tree jump once, which picks her second line.
-#define FLAG_XIAN_TREE_JUMPED          FLAG_SCENE_TEMP_03
+#define FLAG_XIAN_TREE_JUMPED          FLAG_SCENE_TEMP(0x03)
 
 Sint32                scInit(void);
 extern Sint32         XianWaterCarrierRoute[];
@@ -219,14 +219,14 @@ static void scXianSpawnTrainingParticles(void)
 // and no more than a sixteenth of a turn off her heading, or whenever `alwaysStop` is set, and sets
 // her walking on otherwise. Returns whether she is stopped.
 //
-// `paused` holds her still, and `timer` is 1 while this function holds her; paused with `timer` 0,
-// she stays put whatever the leader does.
+// `paused` holds her still, and `scriptParameter` is 1 while this function holds her; paused with
+// `scriptParameter` 0, she stays put whatever the leader does.
 static Sint32
 scXianStopCarrierBeforeLeader(ACTOR *actor, ACTOR *target, Sint32 distanceLimit, Sint32 alwaysStop)
 {
     Sint32 stopped = 0;
 
-    if (actor->paused == 1 && actor->timer == 0)
+    if (actor->paused == 1 && actor->scriptParameter == 0)
     {
         fdActorSelectAnimation(actor, ANIM_STAND);
         return 1;
@@ -245,21 +245,21 @@ scXianStopCarrierBeforeLeader(ACTOR *actor, ACTOR *target, Sint32 distanceLimit,
         {
             actor->paused = 1;
             fdActorSelectAnimation(actor, ANIM_STAND);
-            stopped      = 1;
-            actor->timer = stopped;
+            stopped                = 1;
+            actor->scriptParameter = stopped;
         }
         else
         {
             actor->paused = 0;
             fdActorSelectAnimation(actor, ANIM_WALK);
-            actor->timer = 0;
+            actor->scriptParameter = 0;
         }
     }
     else
     {
         actor->paused = 0;
         fdActorSelectAnimation(actor, ANIM_WALK);
-        actor->timer = 0;
+        actor->scriptParameter = 0;
     }
 
     return stopped;
@@ -381,8 +381,8 @@ static void scXianTalkToWaterCarrier(void)
             FieldStateWork->msg++;
             // "Do not speak to me. I might spill my water."
             fdScriptShowMessage(ACTOR_WOMAN_CARRYING_WATER, 0);
-            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->timer  = 0;
-            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->facing = savedFacing;
+            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->scriptParameter = 0;
+            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->facing          = savedFacing;
         }
         else
         {
@@ -899,7 +899,7 @@ Sint32 scInit(void)
     {
         fdActorSetPos(ACTOR_FEIZHI, 0, 0);
     }
-    // Set the three crates up as fdActorCreateConfigured sets up its actors: still, not solid,
+    // Set the three crates up as scPlaceHiddenActor sets up its actors: still, not solid,
     // never a target and hidden. XXX (no evidence): what the crates are for; nothing reads them
     // again.
     for (crateIndex = 0; crateIndex <= 2; crateIndex++)
@@ -1028,29 +1028,29 @@ Sint32 XianTrainingParticleScript[] = {
 // Each door opening: two steps, each a rectangle of the map's stored metatiles copied over the door
 // and held for 4 ticks (fdMapGridPlayMapEdit).
 Uint16 XianHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(64, 48, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 48, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(64, 48, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 48, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianNorthHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(69, 50, 2, 2, 4),
-    MAPGRID_ANIMATION_STEP(65, 50, 2, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(69, 50, 2, 2, 4),
+    MAP_EDIT_STEP_ROW(65, 50, 2, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianInnDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(66, 46, 3, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 46, 3, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 46, 3, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 46, 3, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(67, 50, 4, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 50, 4, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(67, 50, 4, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 50, 4, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianSchoolDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(66, 44, 3, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 44, 3, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 44, 3, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 44, 3, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE XianEntrances[] = {

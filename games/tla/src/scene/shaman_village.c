@@ -41,6 +41,14 @@ typedef enum SHAMAN_VILLAGE_TRIAL_ACTOR_ID
     ACTOR_KRADEN
 } SHAMAN_VILLAGE_TRIAL_ACTOR_ID;
 
+// The sand that fills the way up Trial Road until Sheba's Whirlwind: its picture, 9 by 11 metatiles
+// at (38, 19) on the map, which the blank metatiles beside it at (47, 19) wipe away.
+#define SAND_X       38
+#define SAND_Z       19
+#define SAND_WIDTH   9
+#define SAND_HEIGHT  11
+#define SAND_BLANK_X 47
+
 // Moapa at home, the fourth row of ShamanVillageHousesPlacements (the village's houses and inn),
 // with the inn's counter and its innkeeper after.
 typedef enum SHAMAN_VILLAGE_HOUSES_ACTOR_ID
@@ -141,21 +149,21 @@ enum
 // Set once Moapa has asked the party's names after the battle; he remembers them from then on.
 #define FLAG_SHAMAN_VILLAGE_MOAPA_KNOWS_NAMES         0x9ed
 // Set once the fortune-teller has read the party's fortune, for this visit.
-#define FLAG_SHAMAN_VILLAGE_FORTUNE_TOLD              FLAG_AREA_TEMP_01
+#define FLAG_SHAMAN_VILLAGE_FORTUNE_TOLD              FLAG_AREA_TEMP(0x01)
 // Set once Lash has tied the rope across the river by Moapa's house.
-#define FLAG_SHAMAN_VILLAGE_ROPE_TIED                 FLAG_SCENE_TEMP_04
+#define FLAG_SHAMAN_VILLAGE_ROPE_TIED                 FLAG_SCENE_TEMP(0x04)
 // Set once Growth has grown the vine north-west of the inn.
-#define FLAG_SHAMAN_VILLAGE_VINE_GROWN                FLAG_SCENE_TEMP_05
+#define FLAG_SHAMAN_VILLAGE_VINE_GROWN                FLAG_SCENE_TEMP(0x05)
 // Set once the party has shown the Shaman's Rod (scShamanVillageShowShamansRod): Moapa's door stays
 // open.
-#define FLAG_SHAMAN_VILLAGE_MOAPAS_DOOR_OPEN          FLAG_SCENE_TEMP_02
+#define FLAG_SHAMAN_VILLAGE_MOAPAS_DOOR_OPEN          FLAG_SCENE_TEMP(0x02)
 // Set once the party has asked to hear Moapa's explanation again: he gives only its rules.
-#define FLAG_SHAMAN_VILLAGE_EXPLANATION_AGAIN         FLAG_SCENE_TEMP_00
+#define FLAG_SHAMAN_VILLAGE_EXPLANATION_AGAIN         FLAG_SCENE_TEMP(0x00)
 // Set once Moapa has accepted the party's challenge, until Felix steps back from the trial: walking
 // back to Moapa then has him offer to let the party give up.
-#define FLAG_SHAMAN_VILLAGE_CHALLENGE_ACCEPTED        FLAG_SCENE_TEMP_01
+#define FLAG_SHAMAN_VILLAGE_CHALLENGE_ACCEPTED        FLAG_SCENE_TEMP(0x01)
 // Set once the fortune-teller has called out to Felix, for this visit.
-#define FLAG_SHAMAN_VILLAGE_FORTUNE_TELLER_CALLED_OUT FLAG_SCENE_TEMP_03
+#define FLAG_SHAMAN_VILLAGE_FORTUNE_TELLER_CALLED_OUT FLAG_SCENE_TEMP(0x03)
 
 // The metatiles that run a script; the village's door metatiles hold instead the numbers of the
 // exits they lead by.
@@ -591,6 +599,8 @@ void          scShamanVillageBlowAwaySand(void)
     fdMapGridSetShake(3, 3, 1);
     REG_BLDALPHA = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    // The sand layer shows the blowing sand, the 16 by 16 metatiles at (64, 64), in place of what
+    // it holds at (2, 83), kept at (36, 64) until the wind drops.
     fdMapGridCopyMetatilesTo(2, 83, 36, 64, 16, 16);
     fdMapGridCopyMetatilesTo(64, 64, 2, 83, 16, 16);
     REG_BG1CNT &= ~BGCNT_PRIORITY(3);
@@ -603,6 +613,9 @@ void          scShamanVillageBlowAwaySand(void)
         i++;
         fdScriptWait(1);
     } while (i != 68);
+    // Eight pictures of the sand blowing off the way up, 13 by 11 metatiles each, four to a row
+    // from (45, 90), 14 metatiles apart and their rows 12 apart, each shown in turn at (4, 19) and
+    // faded into from the one before (on BG2, a copy of the map's first BG map).
     {
         Sint32 width  = 13;
         Sint32 height = 11;
@@ -660,10 +673,10 @@ void          scShamanVillageBlowAwaySand(void)
     }
     REG_DISPCNT &= ~DISPCNT_BG2_ON;
     {
-        Sint32 width  = 9;
-        Sint32 height = 11;
+        Sint32 width  = SAND_WIDTH;
+        Sint32 height = SAND_HEIGHT;
 
-        fdMapGridCopyMetatilesTo(47, 19, 38, 19, width, height);
+        fdMapGridCopyMetatilesTo(SAND_BLANK_X, SAND_Z, SAND_X, SAND_Z, width, height);
     }
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
@@ -678,6 +691,7 @@ void          scShamanVillageBlowAwaySand(void)
     syCloseEvent(scShamanVillageDriftSandLayer);
     REG_BG1CNT &= ~BGCNT_PRIORITY(3);
     REG_BG1CNT |= BGCNT_PRIORITY(1);
+    // The wind drops: the sand layer's own metatiles come back.
     fdMapGridCopyMetatilesTo(36, 64, 2, 83, 16, 16);
     REG_BLDCNT   = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = BLEND_ALPHA(15, 0);
@@ -809,7 +823,8 @@ void scShamanVillageTalkToEastKnight(void)
 
 // Talking to the west Knight at the foot of Trial Road: "Do you need to hear Moapa's explanation
 // again?" Yes, and Felix steps up to Moapa, who gives it again; no, and the Knight says his people
-// are not free while the party stays.
+// are not free while the party stays. Kept apart from scShamanVillageTalkToEastKnight: its words
+// are its own, and from this side Felix walks straight to Moapa.
 void scShamanVillageTalkToWestKnight(void)
 {
     fdScriptStart();
@@ -1320,151 +1335,114 @@ void scShamanVillageChallengeMoapa(void)
 extern Uint32 ShamanVillageWalkToLeftStartScript[];
 extern Uint32 ShamanVillageWalkToRightStartScript[];
 
-// Felix steps onto the left path up Trial Road (metatiles (10, 13) to (12, 13)): the Knights go to
-// Moapa, who takes the right path, "On the count of three, the challenge begins!", the countdown,
-// and the race starts.
-void          scShamanVillageTakeLeftPath(void)
-{
-    ACTOR *leader;
-    ACTOR *moapa;
-    ACTOR *target;
+// Felix steps onto one of the two paths up Trial Road: the Knights go to Moapa, the one beside
+// Felix's path first, "If you have chosen, then we shall take the other path.", Moapa takes the
+// other path, "On the count of three, the challenge begins!", the countdown, and the race starts.
+// leftRunner and rightRunner are the actors on the left and right paths; Moapa first faces the
+// first Knight, who faces him.
+#define DEFINE_SHAMAN_VILLAGE_TAKE_PATH(name,                                                      \
+                                        firstKnight,                                               \
+                                        firstKnightFaces,                                          \
+                                        moapaFacesFirst,                                           \
+                                        secondKnight,                                              \
+                                        secondKnightFaces,                                         \
+                                        moapaFacesSecond,                                          \
+                                        leftRunner,                                                \
+                                        rightRunner,                                               \
+                                        exit)                                                      \
+    void name(void)                                                                                \
+    {                                                                                              \
+        ACTOR *leader;                                                                             \
+        ACTOR *moapa;                                                                              \
+        ACTOR *target;                                                                             \
+                                                                                                   \
+        leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));                    \
+        moapa  = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));                                           \
+        fdScriptStart();                                                                           \
+        fdScriptEndLastingPsynergy(0);                                                             \
+        fdActorStop(ACTOR_WEST_KNIGHT);                                                            \
+        fdActorStop(ACTOR_EAST_KNIGHT);                                                            \
+        fdActorStop(ACTOR_MOAPA);                                                                  \
+        fdActorFaceDirection(ACTOR_MOAPA, moapaFacesFirst, 0);                                     \
+        fdActorFaceDirectionAndWait(firstKnight, firstKnightFaces);                                \
+        fdActorSetAnimationAndWait(firstKnight, 3);                                                \
+        fdActorSetSpeed(firstKnight, 1.6);                                                         \
+        fdActorSetAnimation(firstKnight, 2);                                                       \
+        target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));                                           \
+        if (target != NULL)                                                                        \
+            fdActorSetDestination(                                                                 \
+                firstKnight, target->x.part[0].integer, target->z.part[0].integer);                \
+        fdActorWaitForMoveById(firstKnight);                                                       \
+        fdActorSetPos(firstKnight, 0, 0);                                                          \
+        fdActorSetAnimation(ACTOR_MOAPA, 3);                                                       \
+        fdScriptSetMessageId((Sint32)MsgShamanKnightsTakeOtherPath);                               \
+        /* "If you have chosen, then we shall take the other path." */                             \
+        fdScriptShowMessage(ACTOR_MOAPA, 0);                                                       \
+        fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_MOAPA, 0);                      \
+        fdActorFaceDirection(secondKnight, secondKnightFaces, 0);                                  \
+        fdActorFaceDirectionAndWait(ACTOR_MOAPA, moapaFacesSecond);                                \
+        fdActorSetAnimationAndWait(secondKnight, 3);                                               \
+        fdActorSetAnimation(secondKnight, 2);                                                      \
+        target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));                                           \
+        if (target != NULL)                                                                        \
+            fdActorSetDestination(                                                                 \
+                secondKnight, target->x.part[0].integer, target->z.part[0].integer);               \
+        fdActorWaitForMoveById(secondKnight);                                                      \
+        fdActorSetPos(secondKnight, 0, 0);                                                         \
+        fdActorFaceDirectionAndWait(ACTOR_MOAPA, moapaFacesFirst);                                 \
+        /* "On the count of three, the challenge begins!" */                                       \
+        fdScriptShowMessage(ACTOR_MOAPA, 0);                                                       \
+        fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);                                  \
+        fdCameraSetSpeed(1.6);                                                                     \
+        fdCameraMoveTo(224, CAMERA_KEEP, 200, 1);                                                  \
+        leader->sceneByte = 0;                                                                     \
+        moapa->sceneByte  = 0;                                                                     \
+        fdActorSetScript(leftRunner, ShamanVillageWalkToLeftStartScript);                          \
+        fdActorSetScript(rightRunner, ShamanVillageWalkToRightStartScript);                        \
+        do                                                                                         \
+        {                                                                                          \
+            sySynch(1);                                                                            \
+        } while (leader->sceneByte == 0 || moapa->sceneByte == 0);                                 \
+        scShamanVillageCountDownToStart();                                                         \
+        fdCameraSetSpeed(0.8);                                                                     \
+        fdCameraMoveTo(224, CAMERA_KEEP, 168, 1);                                                  \
+        fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);                                  \
+        fdActorSetSpeed(ACTOR_MOAPA, 1.6);                                                         \
+        fdActorWalkTo(leftRunner, 184, 128);                                                       \
+        fdActorWalkToAndWait(rightRunner, 264, 128);                                               \
+        fdActorSetAnimation(leftRunner, ANIM_STAND);                                               \
+        sySynch(1);                                                                                \
+        fdActorSetPos(leftRunner, 0, 0);                                                           \
+        fdActorSetPos(rightRunner, 0, 0);                                                          \
+        fdScriptFinishScreenTransition();                                                          \
+        fdScriptWaitTransitionTicks();                                                             \
+        gmInventorySnapshotSave();                                                                 \
+        syImportScriptSetExitRequest(exit);                                                        \
+    }
 
-    leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
-    moapa  = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    fdScriptStart();
-    fdScriptEndLastingPsynergy(0);
-    fdActorStop(ACTOR_WEST_KNIGHT);
-    fdActorStop(ACTOR_EAST_KNIGHT);
-    fdActorStop(ACTOR_MOAPA);
-    fdActorFaceDirection(ACTOR_MOAPA, FACING_NORTHWEST, 0);
-    fdActorFaceDirectionAndWait(ACTOR_WEST_KNIGHT, FACING_SOUTHEAST);
-    fdActorSetAnimationAndWait(ACTOR_WEST_KNIGHT, 3);
-    fdActorSetSpeed(ACTOR_WEST_KNIGHT, 1.6);
-    fdActorSetAnimation(ACTOR_WEST_KNIGHT, 2);
-    target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    if (target != NULL)
-        fdActorSetDestination(
-            ACTOR_WEST_KNIGHT, target->x.part[0].integer, target->z.part[0].integer);
-    fdActorWaitForMoveById(ACTOR_WEST_KNIGHT);
-    fdActorSetPos(ACTOR_WEST_KNIGHT, 0, 0);
-    fdActorSetAnimation(ACTOR_MOAPA, 3);
-    fdScriptSetMessageId((Sint32)MsgShamanKnightsTakeOtherPath);
-    // "If you have chosen, then we shall take the other path."
-    fdScriptShowMessage(ACTOR_MOAPA, 0);
-    fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_MOAPA, 0);
-    fdActorFaceDirection(ACTOR_EAST_KNIGHT, FACING_SOUTHWEST, 0);
-    fdActorFaceDirectionAndWait(ACTOR_MOAPA, FACING_NORTHEAST);
-    fdActorSetAnimationAndWait(ACTOR_EAST_KNIGHT, 3);
-    fdActorSetAnimation(ACTOR_EAST_KNIGHT, 2);
-    target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    if (target != NULL)
-        fdActorSetDestination(
-            ACTOR_EAST_KNIGHT, target->x.part[0].integer, target->z.part[0].integer);
-    fdActorWaitForMoveById(ACTOR_EAST_KNIGHT);
-    fdActorSetPos(ACTOR_EAST_KNIGHT, 0, 0);
-    fdActorFaceDirectionAndWait(ACTOR_MOAPA, FACING_NORTHWEST);
-    // "On the count of three, the challenge begins!"
-    fdScriptShowMessage(ACTOR_MOAPA, 0);
-    fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    fdCameraSetSpeed(1.6);
-    fdCameraMoveTo(224, CAMERA_KEEP, 200, 1);
-    leader->sceneByte = 0;
-    moapa->sceneByte  = 0;
-    fdActorSetScript(MainRoutineStateWork.leaderActorId, ShamanVillageWalkToLeftStartScript);
-    fdActorSetScript(ACTOR_MOAPA, ShamanVillageWalkToRightStartScript);
-    do
-    {
-        sySynch(1);
-    } while (leader->sceneByte == 0 || moapa->sceneByte == 0);
-    scShamanVillageCountDownToStart();
-    fdCameraSetSpeed(0.8);
-    fdCameraMoveTo(224, CAMERA_KEEP, 168, 1);
-    fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
-    fdActorSetSpeed(ACTOR_MOAPA, 1.6);
-    fdActorWalkTo(MainRoutineStateWork.leaderActorId, 184, 128);
-    fdActorWalkToAndWait(ACTOR_MOAPA, 264, 128);
-    fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
-    sySynch(1);
-    fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
-    fdActorSetPos(ACTOR_MOAPA, 0, 0);
-    fdScriptFinishScreenTransition();
-    fdScriptWaitTransitionTicks();
-    gmInventorySnapshotSave();
-    syImportScriptSetExitRequest(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_E);
-}
+// The left path, metatiles (10, 13) to (12, 13).
+DEFINE_SHAMAN_VILLAGE_TAKE_PATH(scShamanVillageTakeLeftPath,
+                                ACTOR_WEST_KNIGHT,
+                                FACING_SOUTHEAST,
+                                FACING_NORTHWEST,
+                                ACTOR_EAST_KNIGHT,
+                                FACING_SOUTHWEST,
+                                FACING_NORTHEAST,
+                                MainRoutineStateWork.leaderActorId,
+                                ACTOR_MOAPA,
+                                SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_E)
 
-// Felix steps onto the right path up Trial Road (metatiles (15, 13) to (17, 13)): the Knights go to
-// Moapa, who takes the left path, "On the count of three, the challenge begins!", the countdown,
-// and the race starts.
-void scShamanVillageTakeRightPath(void)
-{
-    ACTOR *leader;
-    ACTOR *moapa;
-    ACTOR *target;
-
-    leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
-    moapa  = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    fdScriptStart();
-    fdScriptEndLastingPsynergy(0);
-    fdActorStop(ACTOR_WEST_KNIGHT);
-    fdActorStop(ACTOR_EAST_KNIGHT);
-    fdActorStop(ACTOR_MOAPA);
-    fdActorFaceDirection(ACTOR_MOAPA, FACING_NORTHEAST, 0);
-    fdActorFaceDirectionAndWait(ACTOR_EAST_KNIGHT, FACING_SOUTHWEST);
-    fdActorSetAnimationAndWait(ACTOR_EAST_KNIGHT, 3);
-    fdActorSetSpeed(ACTOR_EAST_KNIGHT, 1.6);
-    fdActorSetAnimation(ACTOR_EAST_KNIGHT, 2);
-    target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    if (target != NULL)
-        fdActorSetDestination(
-            ACTOR_EAST_KNIGHT, target->x.part[0].integer, target->z.part[0].integer);
-    fdActorWaitForMoveById(ACTOR_EAST_KNIGHT);
-    fdActorSetPos(ACTOR_EAST_KNIGHT, 0, 0);
-    fdActorSetAnimation(ACTOR_MOAPA, 3);
-    fdScriptSetMessageId((Sint32)MsgShamanKnightsTakeOtherPath);
-    // "If you have chosen, then we shall take the other path."
-    fdScriptShowMessage(ACTOR_MOAPA, 0);
-    fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_MOAPA, 0);
-    fdActorFaceDirection(ACTOR_WEST_KNIGHT, FACING_SOUTHEAST, 0);
-    fdActorFaceDirectionAndWait(ACTOR_MOAPA, FACING_NORTHWEST);
-    fdActorSetAnimationAndWait(ACTOR_WEST_KNIGHT, 3);
-    fdActorSetAnimation(ACTOR_WEST_KNIGHT, 2);
-    target = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
-    if (target != NULL)
-        fdActorSetDestination(
-            ACTOR_WEST_KNIGHT, target->x.part[0].integer, target->z.part[0].integer);
-    fdActorWaitForMoveById(ACTOR_WEST_KNIGHT);
-    fdActorSetPos(ACTOR_WEST_KNIGHT, 0, 0);
-    fdActorFaceDirectionAndWait(ACTOR_MOAPA, FACING_NORTHEAST);
-    // "On the count of three, the challenge begins!"
-    fdScriptShowMessage(ACTOR_MOAPA, 0);
-    fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    fdCameraSetSpeed(1.6);
-    fdCameraMoveTo(224, CAMERA_KEEP, 200, 1);
-    leader->sceneByte = 0;
-    moapa->sceneByte  = 0;
-    fdActorSetScript(ACTOR_MOAPA, ShamanVillageWalkToLeftStartScript);
-    fdActorSetScript(MainRoutineStateWork.leaderActorId, ShamanVillageWalkToRightStartScript);
-    do
-    {
-        sySynch(1);
-    } while (leader->sceneByte == 0 || moapa->sceneByte == 0);
-    scShamanVillageCountDownToStart();
-    fdCameraSetSpeed(0.8);
-    fdCameraMoveTo(224, CAMERA_KEEP, 168, 1);
-    fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
-    fdActorSetSpeed(ACTOR_MOAPA, 1.6);
-    fdActorWalkTo(ACTOR_MOAPA, 184, 128);
-    fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 264, 128);
-    fdActorSetAnimation(ACTOR_MOAPA, 1);
-    sySynch(1);
-    fdActorSetPos(ACTOR_MOAPA, 0, 0);
-    fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
-    fdScriptFinishScreenTransition();
-    fdScriptWaitTransitionTicks();
-    gmInventorySnapshotSave();
-    syImportScriptSetExitRequest(SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_F);
-}
+// The right path, metatiles (15, 13) to (17, 13).
+DEFINE_SHAMAN_VILLAGE_TAKE_PATH(scShamanVillageTakeRightPath,
+                                ACTOR_EAST_KNIGHT,
+                                FACING_SOUTHWEST,
+                                FACING_NORTHEAST,
+                                ACTOR_WEST_KNIGHT,
+                                FACING_SOUTHEAST,
+                                FACING_NORTHWEST,
+                                ACTOR_MOAPA,
+                                MainRoutineStateWork.leaderActorId,
+                                SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_F)
 
 // The gap west of the pillar by the fortune-teller's tent, metatile (32, 11), which the pillar
 // fills, and the ground beside it whose metatile it then copies.
@@ -1947,7 +1925,7 @@ void scShamanVillageCheckTrialEntry(void)
             Sint32 item = items[slot];
             if (item == 0)
                 break;
-            if ((Uint8)(gmItemGetDirect(item)->type - ITEM_TYPE_WEAPON)
+            if ((Uint8)(gmItemGetDefinition(item)->type - ITEM_TYPE_WEAPON)
                 <= ITEM_TYPE_HELM - ITEM_TYPE_WEAPON)
                 remaining--;
             if (remaining == 0)
@@ -2879,7 +2857,7 @@ void scShamanVillageSetUpTrialGrounds(void)
 {
     if (fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_SAND_CLEARED))
     {
-        fdMapGridCopyMetatilesTo(47, 19, 38, 19, 9, 11);
+        fdMapGridCopyMetatilesTo(SAND_BLANK_X, SAND_Z, SAND_X, SAND_Z, SAND_WIDTH, SAND_HEIGHT);
         fdMapGridCopyMetatileAttributes(1, 5, 9, 1, 6, 29);
         scFieldActorSetSpriteColor(((ACTOR *)fdActorGetById(ACTOR_TWISTER_ROCK)),
                                    SPRITE_COLOR_GREY);
@@ -4180,3 +4158,4 @@ Uint32 EmotePopTiltedScript[] = {
     SC_WAIT(46),
     SC_RELEASE,
 };
+#undef DEFINE_SHAMAN_VILLAGE_TAKE_PATH

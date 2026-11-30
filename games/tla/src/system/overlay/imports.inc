@@ -97,7 +97,7 @@
 	stub fdMapGridGetTerrainKindOrBumpAt
 	stub fdMapCopyMetatilesRect
 	stub fdMapCopyMetatileAttributeRect
-	stub fdMapGridCopyMetatileTilesMetatilesRect
+	stub fdMapGridCopyDrawnPicturesRect
 	stub fdMapGridCheckCollision
 	stub fdMapCopyRawMetatilesRect
 	stub fdActorSetSpriteFlags
@@ -181,7 +181,7 @@
 	stub mnGlyphAddBlankSprite
 	stub gmDjinnGetRecoveryTable
 	stub gmUnitCalculate
-	stub gmItemGetDirect
+	stub gmItemGetDefinition
 	stub gmInventoryGetQuantity
 	stub gmPartyInventoryFindMember
 	stub gmInventoryAddItem
@@ -457,8 +457,8 @@
 	stub scStaffCreditRunCredits, mnCreditsRunStub
 	stub mnDjinnMenuRun
 	stub fdActorTakeLeaderLayer
-	stub fdActorDepartInRing
-	stub fdActorArriveInRing
+	stub fdActorDescendInWhirlwind
+	stub fdActorAppearInWhirlwind
 	stub fdTightropeRelease
 	stub fdMapGridSetMetatileAttributeBitsAt
 	stub fdMapGridClearAttributeBBitsAt
@@ -481,7 +481,7 @@
 	stub mnCursorAdvance
 	stub mnInnCheckIn
 	stub mnForgeRun
-	stub btDjinnRecoveryCountDownTwenty
+	stub btDjinnRecoverAll
 	stub btDebugParamSetLoad
 	stub mnCursorSet
 	stub mnSoundWaitForJingle

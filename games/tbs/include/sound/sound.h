@@ -12,8 +12,8 @@
 // Nonzero once SOUND_FADE_OUT_BGM has started the music's fade; further fade requests are ignored
 // until the next music clears it.
 extern Uint8  BgmFadeRequested;
-// Set by the resident mixer whenever it clips a sample: when a sum overflows,
-// IwramSoundNormalizeChannels saturates the samples and stores the clip mask (0x80008000) here.
+// Set by the resident mixer whenever it clips a sample: when a sum overflows, its normalize step
+// (resident_mixer.s) saturates the samples and stores the clip mask (0x80008000) here.
 // Only the unused sound test reads it.
 extern Sint32 SoundMixerClipped;
 // An EWRAM byte sySoundInit clears and nothing else names.

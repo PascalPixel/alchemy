@@ -248,7 +248,7 @@ static void dbIncreaseItemAndLevelSelectItem(void)
                 mnTextDrawStringInWindow(IncreaseItemAndLevelItemHelp, window, 0, 32);
                 itemId = selectedItemId & INVENTORY_ITEM_ID_MASK;
                 // DEAD: the item's definition is looked up and not used; the ROM keeps the call.
-                gmItemGetDirect(itemId);
+                gmItemGetDefinition(itemId);
                 mnTextDrawMessageAsTiles(itemId + MsgItemName, window, 120, 0);
                 ITEM_DEBUG_DRAW_ITEM_NAME(itemId + MsgItemPlainName, window, 0, 16);
                 mnWindowSpriteRedrawSavedRect(details);
@@ -323,7 +323,7 @@ static void dbIncreaseItemAndLevelSelectItem(void)
         back:
             selectedItemId = (selectedItemId + DEBUG_ITEM_COUNT - 1) % entryCount;
         check_back:
-            if (gmItemGetDirect(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
+            if (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
                 goto back;
         }
         if (seekDirection == 1)
@@ -333,7 +333,7 @@ static void dbIncreaseItemAndLevelSelectItem(void)
         ahead:
             selectedItemId = (selectedItemId + DEBUG_ITEM_COUNT + 1) % entryCount;
         check_ahead:
-            if (gmItemGetDirect(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
+            if (gmItemGetDefinition(selectedItemId & INVENTORY_ITEM_ID_MASK)->icon == 0)
                 goto ahead;
         }
         seekDirection = 0;
@@ -448,7 +448,7 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
         back:
             selectedAbilityId = (selectedAbilityId + DEBUG_ABILITY_COUNT - 1) % entryCount;
         check_back:
-            if (gmAbilityGetDirect(selectedAbilityId & ACTION_ID_MASK)->icon == 0)
+            if (gmAbilityGetDefinition(selectedAbilityId & ACTION_ID_MASK)->icon == 0)
                 goto back;
         }
         if (seekDirection == 1)
@@ -458,7 +458,7 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
         ahead:
             selectedAbilityId = (selectedAbilityId + DEBUG_ABILITY_COUNT + 1) % entryCount;
         check_ahead:
-            if (gmAbilityGetDirect(selectedAbilityId & ACTION_ID_MASK)->icon == 0)
+            if (gmAbilityGetDefinition(selectedAbilityId & ACTION_ID_MASK)->icon == 0)
                 goto ahead;
         }
         seekDirection = 0;

@@ -489,7 +489,8 @@ void btEffectRunStunSting(BATTLE_EFFECT_PARM *args)
     btEffectRunProjectileVolley(args, PROJECTILE_VOLLEY_STUN_STING);
 }
 
-// Sixty ice chips stream at each target, one a tick, without knocking it back.
+// Sixty ice chips stream at each target, one a tick, without knocking it back. The Broken Seal
+// plays it for Ice Blessing, whose three ability slots The Lost Age calls Ice Breath.
 //
 // Abilities: Ice Breath, Blue Dragon.
 void btEffectRunIceBlessing(BATTLE_EFFECT_PARM *args)
@@ -535,9 +536,9 @@ void btEffectRunChillBreath(BATTLE_EFFECT_PARM *args)
 // their variant picks.
 typedef enum PROJECTILE_VOLLEY_COMET
 {
-    PROJECTILE_VOLLEY_COMET_A, // CometSheetA
-    PROJECTILE_VOLLEY_COMET_B, // CometSheetB
-    PROJECTILE_VOLLEY_COMET_C  // CometSheetC, also Cutting Edge's
+    PROJECTILE_VOLLEY_COMET_SLASH,      // CometSheetA
+    PROJECTILE_VOLLEY_COMET_WIND_SLASH, // CometSheetB
+    PROJECTILE_VOLLEY_COMET_SONIC_SLASH // CometSheetC, also Cutting Edge's
 } PROJECTILE_VOLLEY_COMET;
 
 // The second blitter, loaded again for each draw that needs its own.
@@ -641,13 +642,13 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
         || mode == PROJECTILE_VOLLEY_IMPACT_COMETS)
     {
         if (mode == PROJECTILE_VOLLEY_CUTTING_EDGE)
-            comet = PROJECTILE_VOLLEY_COMET_C;
+            comet = PROJECTILE_VOLLEY_COMET_SONIC_SLASH;
         if (mode == PROJECTILE_VOLLEY_IMPACT_COMETS)
-            comet = PROJECTILE_VOLLEY_COMET_A;
-        if (comet == PROJECTILE_VOLLEY_COMET_A)
+            comet = PROJECTILE_VOLLEY_COMET_SLASH;
+        if (comet == PROJECTILE_VOLLEY_COMET_SLASH)
             btResourceLoadAndDecompress(
                 RESOURCE_COMET_SHEET_A, state->sheet + PROJECTILE_VOLLEY_COMET_PICTURES, 1, 1);
-        else if (comet == PROJECTILE_VOLLEY_COMET_B)
+        else if (comet == PROJECTILE_VOLLEY_COMET_WIND_SLASH)
             btResourceLoadAndDecompress(
                 RESOURCE_COMET_SHEET_B, state->sheet + PROJECTILE_VOLLEY_COMET_PICTURES, 1, 1);
         else

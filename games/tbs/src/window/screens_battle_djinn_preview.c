@@ -55,7 +55,7 @@ Sint32 mnBattleDjinnMenuListChangedAbilities(const PSYNERGY_ENTRY *oldGrid,
     count       = 0;
     for (i = 0; i < PSYNERGY_SLOTS && newGrid[i].encodedAction != 0; i++)
     {
-        if (gmAbilityGetDirectStub(newGrid[i].encodedAction)->flags & ABILITY_USABLE_IN_BATTLE)
+        if (gmAbilityGetDefinitionStub(newGrid[i].encodedAction)->flags & ABILITY_USABLE_IN_BATTLE)
         {
             out[count] = newGrid[i].encodedAction & ACTION_ID_MASK;
             count++;
@@ -73,7 +73,7 @@ Sint32 mnBattleDjinnMenuListChangedAbilities(const PSYNERGY_ENTRY *oldGrid,
     }
     for (i = 0; i < PSYNERGY_SLOTS && oldGrid[i].encodedAction != 0; i++)
     {
-        if (gmAbilityGetDirectStub(oldGrid[i].encodedAction)->flags & ABILITY_USABLE_IN_BATTLE)
+        if (gmAbilityGetDefinitionStub(oldGrid[i].encodedAction)->flags & ABILITY_USABLE_IN_BATTLE)
         {
             for (j = 0; j < PSYNERGY_SLOTS; j++)
             {
@@ -258,7 +258,7 @@ WINDOW *mnBattleDjinnMenuShowChangePreview(
         i = (page - 1) * DJINN_PREVIEW_ABILITIES_PER_PAGE;
         for (visibleRow = 0; visibleRow < visibleRows && i < abilityCount; visibleRow++, i++)
         {
-            ability = gmAbilityGetDirectStub(changedAbilities[i]);
+            ability = gmAbilityGetDefinitionStub(changedAbilities[i]);
             if (ability->element != ELEMENT_NONE)
                 mnWindowSetTilemapEntry(
                     window, LIST_TILE_SUMMON_ELEMENT + ability->element, 15, visibleRow * 2, 0);
@@ -286,7 +286,7 @@ WINDOW *mnBattleDjinnMenuShowChangePreview(
                                      visibleRow * 16);
             mnWindowSetTilemapEntry(window, PSYNERGY_COST_FIRST_TILE, 11, visibleRow * 2, 0);
             mnWindowSetTilemapEntry(window, PSYNERGY_COST_SECOND_TILE, 12, visibleRow * 2, 0);
-            mnTextDrawNumberInWindow(gmAbilityGetDirectStub(changedAbilities[i])->ppCost,
+            mnTextDrawNumberInWindow(gmAbilityGetDefinitionStub(changedAbilities[i])->ppCost,
                                      2,
                                      window,
                                      104,

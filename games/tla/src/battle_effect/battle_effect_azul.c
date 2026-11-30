@@ -46,6 +46,10 @@ typedef struct AZUL_FACE
 #define AZUL_OBJECTS              (AZUL_SERPENT_OBJECTS + AZUL_BODY_COPIES)
 // The serpent's first sprites, which alone show as it swims in and circles the foes.
 #define AZUL_SWIMMING_OBJECTS     8
+// Its last three, pictures 9 to 11 of the serpent's sheet, a last coil and two fins of its tail,
+// which Azul never shows: upright they are moved a screen's height off the battle view, and the
+// swim leaves them out. The recording of Azul shows no tail.
+#define AZUL_TAIL_OBJECT          9
 #define AZUL_PARTS                31
 // A shard's points in AzulPartPoints: its middle, then its four corners.
 #define AZUL_PART_POINTS          5
@@ -111,9 +115,9 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
     DRAW_RECTANGLE       blit;
     Sint32               frame;
     BATTLE_STATE        *battle;
-    POINT2_D             base;
-    POINT2_D             pos;
-    POINT2_D             velocity;
+    VECTOR2              base;
+    VECTOR2              pos;
+    VECTOR2              velocity;
     MODEL_VERTEX        *meshVertices;
     AZUL_FACE           *faces;
     Uint8               *sphere;
@@ -230,7 +234,10 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
         if (frame == AZUL_BURST_TICK)
         {
             base.x     = toFIXED(48);
-            base.y     = toFIXED(66.00005);
+            // Where the rise has brought the serpent by now, 60 once this tick's step is taken,
+            // so that a skip to the burst finds it there too; the 3/65536 of a pixel more is a
+            // fraction its whole-pixel steps never carry into the pixel it is drawn at.
+            base.y     = toFIXED(66) + 3;
             velocity.x = 0;
             velocity.y = -toFIXED(6);
         }
@@ -434,10 +441,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 {
                     place[0] = toFIXED(40 - AzulObjectX[i]) + base.x;
                     place[2] = toFIXED(128 - AzulObjectZ[i] * 31 / 32) + base.y;
-                    // XXX: sprites 9 to 11 are pushed off the screen while the serpent is upright,
-                    // and the swim places only the first eight: what do they show; a render of
-                    // Azul with each sprite hidden in turn would settle it.
-                    if (i > 8)
+                    if (i >= AZUL_TAIL_OBJECT)
                     {
                         place[2] += -toFIXED(240);
                     }
@@ -464,7 +468,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 {
                     place[0] = toFIXED(AzulObjectX[i]) + base.x;
                     place[2] = toFIXED(AzulObjectZ[i]) + base.y;
-                    if (i > 8)
+                    if (i >= AZUL_TAIL_OBJECT)
                     {
                         place[2] += toFIXED(256);
                     }
@@ -807,9 +811,12 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 syRotY(frame * (TRIG_TURN / 64));
                 btRenderTransformVertices(sphere, meshVertices, 256);
                 btRenderDrawModelList(model);
+                // As the serpent darts off, a blue ring (FireRingTexture, seen edge on) widens
+                // beside the sphere: at full colour for six ticks, then fading 10 levels a tick
+                // until it is gone.
                 if (frame >= AZUL_DART_TICK)
                 {
-                    shade = 1444 - frame * 10;
+                    shade = AZUL_DART_TICK * 10 - MODEL_SHADE_INVISIBLE - frame * 10;
                     size  = frame * (toFIXED(1) / 8) + -toFIXED(17);
 
                     if (shade > 0)
@@ -951,6 +958,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
 #undef AZUL_BODY_COPIES
 #undef AZUL_OBJECTS
 #undef AZUL_SWIMMING_OBJECTS
+#undef AZUL_TAIL_OBJECT
 #undef AZUL_PARTS
 #undef AZUL_PART_POINTS
 #undef AZUL_SHATTER_CENTER

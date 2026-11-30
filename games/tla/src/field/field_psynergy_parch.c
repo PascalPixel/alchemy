@@ -421,17 +421,17 @@ void fdCanvasPlotPolarPixel(Sint32 unused, FIXED radius, Sint32 angle, Sint32 co
                                   color);
 }
 
-extern const Uint16 ParchPictureTiles[];
+extern const Uint16 RingPictureTiles[];
 
 // The picture fdBgMapDrawClipped16x16 draws, 16 tiles square.
 #define CLIPPED_PICTURE_TILES 16
 
-// Copies the Ring's 16x16-tile picture (ParchPictureTiles) to the top left of BG0's map, leaving
+// Copies the Ring's 16x16-tile picture (RingPictureTiles) to the top left of BG0's map, leaving
 // out the tiles that would fall off the 30x20-tile screen once BG0 is scrolled to show the picture
 // at (x, y), in pixels.
 void fdBgMapDrawClipped16x16(Sint32 x, Sint32 y)
 {
-    const Uint16 *tiles = ParchPictureTiles;
+    const Uint16 *tiles = RingPictureTiles;
     Sint32        row;
     Sint32        column;
     Sint32        sx;

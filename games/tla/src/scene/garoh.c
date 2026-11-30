@@ -163,23 +163,47 @@ typedef enum GAROH_METATILE_BEHAVIOR
 #define FLAG_GAROH_HEARD_MAHA        0x91f
 // For this visit to the area: the old werewolf has peered from the cave, the little werewolf has
 // thanked the party, and the entrance is in the evening's light, between its two lines.
-#define FLAG_WEREWOLF_PEERED_OUT     FLAG_AREA_TEMP_20
-#define FLAG_LITTLE_WEREWOLF_THANKED FLAG_AREA_TEMP_01
-#define FLAG_EVENING                 FLAG_AREA_TEMP_18
+#define FLAG_WEREWOLF_PEERED_OUT     FLAG_AREA_TEMP(0x20)
+#define FLAG_LITTLE_WEREWOLF_THANKED FLAG_AREA_TEMP(0x01)
+#define FLAG_EVENING                 FLAG_AREA_TEMP(0x18)
 // By night the village's actors take the warm tint as well as its map. Nothing in the code sets it,
 // so they keep their own colours.
-#define FLAG_NIGHT_TINTS_ACTORS      FLAG_AREA_TEMP_11
+#define FLAG_NIGHT_TINTS_ACTORS      FLAG_AREA_TEMP(0x11)
 
-// The passage within the werewolves' cave behind the round grey rock, which Reveal opens
-// (scGarohEnterOpening): from before the rock to the little room beyond it and back (scene_exits.h
-// names only the exits between scenes). An exit and the entrance on its side share a number.
+// The passages within the werewolves' cave (scene_exits.h names only the exits between scenes). An
+// exit and the entrance on its side share a number. Two doorways in the north wall of its south
+// half, the way in from Garoh, lead up to its north half; and behind the round grey rock there,
+// which Reveal opens (scGarohEnterOpening), a passage leads to the little room beyond it.
 typedef enum GAROH_WEREWOLF_CAVE_PASSAGE
 {
-    GAROH_WEREWOLF_CAVE_TO_ROOM_BEHIND_ROCK = 6,
+    GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_EAST = 2,
+    GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_WEST,
+    GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_EAST,
+    GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_WEST,
+    GAROH_WEREWOLF_CAVE_TO_ROOM_BEHIND_ROCK,
     GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_TO_CAVE,
-    GAROH_WEREWOLF_CAVE_FROM_ROOM_BEHIND_ROCK = 6,
+    GAROH_WEREWOLF_CAVE_SOUTH_FROM_NORTH_EAST = 2,
+    GAROH_WEREWOLF_CAVE_SOUTH_FROM_NORTH_WEST,
+    GAROH_WEREWOLF_CAVE_NORTH_FROM_SOUTH_EAST,
+    GAROH_WEREWOLF_CAVE_NORTH_FROM_SOUTH_WEST,
+    GAROH_WEREWOLF_CAVE_FROM_ROOM_BEHIND_ROCK,
     GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_FROM_CAVE
 } GAROH_WEREWOLF_CAVE_PASSAGE;
+
+// The passages within the tunnels under the houses, between its three parts, each with a camera of
+// its own: the north tunnel in from Garoh's west, the long middle one, and the south one in from
+// Garoh's south. Each is a doorway near a part's west end.
+typedef enum GAROH_TUNNELS_PASSAGE
+{
+    GAROH_TUNNELS_NORTH_TO_MIDDLE = 2,
+    GAROH_TUNNELS_MIDDLE_TO_NORTH,
+    GAROH_TUNNELS_MIDDLE_TO_SOUTH = 9,
+    GAROH_TUNNELS_SOUTH_TO_MIDDLE,
+    GAROH_TUNNELS_NORTH_FROM_MIDDLE = 2,
+    GAROH_TUNNELS_MIDDLE_FROM_NORTH,
+    GAROH_TUNNELS_MIDDLE_FROM_SOUTH = 9,
+    GAROH_TUNNELS_SOUTH_FROM_MIDDLE
+} GAROH_TUNNELS_PASSAGE;
 
 // The werewolf sheet's last picture, held: sitting on the ground.
 enum
@@ -188,13 +212,13 @@ enum
 };
 
 // The entrance: the pillars sunk into their slots, and the rope Lashed.
-#define FLAG_FIRST_PILLAR_SUNK           FLAG_SCENE_TEMP_01
-#define FLAG_SECOND_PILLAR_SUNK          FLAG_SCENE_TEMP_02
-#define FLAG_GAROH_ROPE_LASHED           FLAG_SCENE_TEMP_03
-#define FLAG_FOURTH_PILLAR_SUNK          FLAG_SCENE_TEMP_04
+#define FLAG_FIRST_PILLAR_SUNK           FLAG_SCENE_TEMP(0x01)
+#define FLAG_SECOND_PILLAR_SUNK          FLAG_SCENE_TEMP(0x02)
+#define FLAG_GAROH_ROPE_LASHED           FLAG_SCENE_TEMP(0x03)
+#define FLAG_FOURTH_PILLAR_SUNK          FLAG_SCENE_TEMP(0x04)
 // The two lines in the entrance where the light changes, crossed since the party came in.
-#define FLAG_CROSSED_LOWER_TWILIGHT_LINE FLAG_SCENE_TEMP_10
-#define FLAG_CROSSED_UPPER_TWILIGHT_LINE FLAG_SCENE_TEMP_11
+#define FLAG_CROSSED_LOWER_TWILIGHT_LINE FLAG_SCENE_TEMP(0x10)
+#define FLAG_CROSSED_UPPER_TWILIGHT_LINE FLAG_SCENE_TEMP(0x11)
 
 // The houses' lit windows, colour 14 of BG palette 1, kept white when the village darkens for the
 // night.
@@ -324,18 +348,18 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE                 GarohActorPlacements[];
-extern ACTOR_PLACE                 GarohVillageActorPlacements[];
-extern ACTOR_PLACE                 GarohEntranceActorPlacements[];
-extern ACTOR_PLACE                 GarohTunnelsActorPlacements[];
-extern ACTOR_PLACE                 GarohPathActorPlacements[];
-extern ACTOR_PLACE                 GarohWerewolfCaveActorPlacements[];
+extern ACTOR_PLACE GarohActorPlacements[];
+extern ACTOR_PLACE GarohVillageActorPlacements[];
+extern ACTOR_PLACE GarohEntranceActorPlacements[];
+extern ACTOR_PLACE GarohTunnelsActorPlacements[];
+extern ACTOR_PLACE GarohPathActorPlacements[];
+extern ACTOR_PLACE GarohWerewolfCaveActorPlacements[];
 
-extern MAP_GRID_METATILE_ANIMATION GarohDoors[];
+extern MAP_EDIT    GarohDoors[];
 
 // The people of the scene being entered: in the village, the hooded villagers by night or their
 // faces once Maha has shared the secret.
-const void                        *scGetActorPlacements(void)
+const void        *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
@@ -485,8 +509,8 @@ void scGarohHowlOutLoud(Sint32 actor)
 
 // Talking at night to the hooded villager west of the well: he howls "Gaaaroooooo!", catches
 // himself ("Gah! Whoops...") and says he was just calling his dog. His code would cut him to the
-// howl alone once FLAG_AREA_TEMP_00 is set, but nothing in Garoh, its paths, tunnels, cave or rooms
-// sets that flag, so the player always hears all three lines.
+// howl alone once FLAG_AREA_TEMP(0x00) is set, but nothing in Garoh, its paths, tunnels, cave or
+// rooms sets that flag, so the player always hears all three lines.
 void scGarohHowlForDog(Sint32 actor)
 {
     Sint32 flag;
@@ -494,7 +518,7 @@ void scGarohHowlForDog(Sint32 actor)
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    flag = fdScriptGetFlag(FLAG_AREA_TEMP_00);
+    flag = fdScriptGetFlag(FLAG_AREA_TEMP(0x00));
     msg  = (Sint32)MsgGarohGaaarooooooForDog;
     if (flag)
     {
@@ -569,7 +593,7 @@ void scGarohWerewolfPeersFromCave(void)
     {
         fdPsynergyLoadResources(ABILITY_REVEAL, 1);
         fdPsynergySetupActorPair(id, 0);
-        fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_EXTRA);
+        fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_END);
         fdBattleEffectStopMainActor();
         fdPsynergyEnd();
     }
@@ -1245,7 +1269,7 @@ void scGarohPopQuestionMarks(Sint32 id)
 DEFINE_GAROH_PLAY_EFFECT(scGarohOpenCavePassage, FIELD_PSYNERGY_HANDLER_ON_TARGET, 44)
 
 // Reveal's effect played on the cave's passage as it closes.
-DEFINE_GAROH_PLAY_EFFECT(scGarohCloseCavePassage, FIELD_PSYNERGY_HANDLER_EXTRA, 39)
+DEFINE_GAROH_PLAY_EFFECT(scGarohCloseCavePassage, FIELD_PSYNERGY_HANDLER_END, 39)
 
 // Sends an actor walking to where the leader stands, if there is a leader.
 static inline void scWalkTowardLeader(Sint32 actorId)
@@ -3250,8 +3274,10 @@ Uint32 SceneExits[] = {
     SCENE_EXITS(GarohTunnels),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_WEST, Garoh, GAROH_FROM_GAROH_TUNNELS_WEST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, GarohTunnels, 3, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, GarohTunnels, 2, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_TUNNELS_NORTH_TO_MIDDLE, GarohTunnels, GAROH_TUNNELS_MIDDLE_FROM_NORTH,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_TUNNELS_MIDDLE_TO_NORTH, GarohTunnels, GAROH_TUNNELS_NORTH_FROM_MIDDLE,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_NORTHEAST, Garoh, GAROH_FROM_GAROH_TUNNELS_NORTHEAST,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_ROOMS_SHOP_WEST, GarohRoomsShop,
@@ -3262,17 +3288,23 @@ Uint32 SceneExits[] = {
                       GAROH_ROOMS_HOUSES_FROM_GAROH_TUNNELS_EAST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_ROOMS_HOUSES_WEST, GarohRoomsHouses,
                       GAROH_ROOMS_HOUSES_FROM_GAROH_TUNNELS_WEST, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(9, GarohTunnels, 10, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(10, GarohTunnels, 9, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_TUNNELS_MIDDLE_TO_SOUTH, GarohTunnels, GAROH_TUNNELS_SOUTH_FROM_MIDDLE,
+                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_TUNNELS_SOUTH_TO_MIDDLE, GarohTunnels, GAROH_TUNNELS_MIDDLE_FROM_SOUTH,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_TUNNELS_TO_GAROH_SOUTH, Garoh, GAROH_FROM_GAROH_TUNNELS_SOUTH,
                       EXIT_FLAG_NONE),
     SCENE_EXITS(GarohWerewolfCave),
     SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_TO_GAROH, Garoh, GAROH_FROM_GAROH_WEREWOLF_CAVE,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(2, GarohWerewolfCave, 4, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, GarohWerewolfCave, 5, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(4, GarohWerewolfCave, 2, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(5, GarohWerewolfCave, 3, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_EAST, GarohWerewolfCave,
+                      GAROH_WEREWOLF_CAVE_NORTH_FROM_SOUTH_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_WEST, GarohWerewolfCave,
+                      GAROH_WEREWOLF_CAVE_NORTH_FROM_SOUTH_WEST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_EAST, GarohWerewolfCave,
+                      GAROH_WEREWOLF_CAVE_SOUTH_FROM_NORTH_EAST, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_NORTH_TO_SOUTH_WEST, GarohWerewolfCave,
+                      GAROH_WEREWOLF_CAVE_SOUTH_FROM_NORTH_WEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_TO_ROOM_BEHIND_ROCK, GarohWerewolfCave,
                       GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_FROM_CAVE, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(GAROH_WEREWOLF_CAVE_ROOM_BEHIND_ROCK_TO_CAVE, GarohWerewolfCave,
@@ -3449,7 +3481,7 @@ ACTOR_PLACE GarohWerewolfCaveActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The village's doors opening, as MAPGRID_ANIMATION_STEP rows: two steps of six ticks each: a door,
+// The village's doors opening, as MAP_EDIT_STEP_ROW rows: two steps of six ticks each: a door,
 // the shop's wide door, the sanctum's tall door.
 Sint16 GarohDoorFrames[] = {
     82, 32, 1, 2, 6, 80, 32, 1,
@@ -3466,7 +3498,7 @@ Sint16 GarohTallDoorFrames[] = {
 
 // The doors Felix walks into, a row for each exit from the first: the opening and the metatile it
 // plays at.
-MAP_GRID_METATILE_ANIMATION GarohDoors[] = {
+MAP_EDIT GarohDoors[] = {
     {GarohDoorFrames, 78, 21},
     {GarohDoorFrames, 0, 0},
     {GarohDoorFrames, 72, 10},
@@ -3576,7 +3608,7 @@ CUE GarohVillageDayCues[] = {
     {CUE_TALK,
      ACTOR_VILLAGER_ASKING_ABOUT_THE_WEREWOLF, CONDITION_ALWAYS,
      MSGNO(MsgGarohIHearTellFromMaster)},
-    {CUE_TALK, ACTOR_HOODED_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgGaroh16)},
+    {CUE_TALK, ACTOR_HOODED_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgGarohLastNightWhenYouSaw)},
     {CUE_TALK, ACTOR_HOWLING_VILLAGER, CONDITION_ALWAYS, SCRIPT_REF(scGarohHowlOutLoud)},
     {CUE_TALK,
      ACTOR_VILLAGER_WARNING_STRANGERS, CONDITION_ALWAYS,

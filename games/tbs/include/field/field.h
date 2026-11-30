@@ -55,9 +55,9 @@ typedef struct SWITCH_METATILE
 
 // One of a ledge jump's dust puffs (fdEffectSpawnDustPuff): SC_WAIT(1) looped 38 times, then
 // SC_RELEASE.
-extern const Sint32 FieldEffectBurstParticleScriptA[];
+extern const Sint32 DustPuffLongScript[];
 // The other dust puff: the same, looped 18 times.
-extern const Sint32 FieldEffectBurstParticleScriptB[];
+extern const Sint32 DustPuffShortScript[];
 extern Uint32       WorldMapGraphicsResources[][6];
 // SC_WAIT(40), then SC_RELEASE: the one-off attached effect that ends by itself
 // (fdEffectSetAttached, ATTACHED_EFFECT_ONCE).
@@ -117,7 +117,7 @@ extern const Sint32 MovementTypeResetActionScript[];
 extern const Sint32 ActorStepAngleScript[];
 // Movement type 6: turns toward the leader every tick, forever.
 extern const Sint32 MovementTypeFaceLeaderScript[];
-extern const Sint32 ActorVariantScripts[];
+extern const Sint32 RepeatedSquashScript[];
 // Lamakan Desert's heat gauge (scHeatGaugeStart and scHeatGaugeDraw). The gauge's tiles, packed
 // (tagged LZ).
 extern Uint8        HeatGaugeTiles[];

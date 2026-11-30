@@ -8,9 +8,9 @@
 #include "field/speaker.h"
 #include "field/sprite.h"
 
-// Their readers declare them in battle.h, field.h, graphics.h, line_scroll.h,
-// field_effect_scripts.h and field_engine_internal.h, and field_engine_palette_fade.c declares the
-// colour curves.
+// Their readers declare them in field.h, field_engine.h, field_effect.h, field_effect_scripts.h,
+// screen_transition.h, script_commands.h and, for the colour curves and the speakers,
+// field_engine_internal.h.
 
 // The message of each searchable metatile behavior from 242 to 247, as an offset from
 // MsgTileChecked and MsgTileResult.
@@ -113,7 +113,7 @@ const Sint32 RevealMarkerScript[] = {
 };
 
 // The width of the bars of WINDOW_TRANSITION_BARS, by progress.
-const Uint8 ScreenTransitionNoiseWidths[34] = {
+const Uint8 ScreenTransitionBarWidths[34] = {
     0, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 11, 13,
     16, 18, 22, 26, 30, 36, 43, 51, 60, 72, 85, 101, 120, 143, 170, 202, 240,
 };
@@ -193,7 +193,7 @@ const SPEAKER_DEFINITION SpeakerDefinitions[131] = {
     {SPRITE_KYLE, SPEAKER_VOICE(SE_VOICE_MAN_A), 0},
     {SPRITE_MAN_IN_TEAL_SHIRT, SPEAKER_VOICE(SE_VOICE_MAN_A), 0},
     {SPRITE_TRET, SPEAKER_VOICE(SE_VOICE_OLD_MAN_A), 0},
-    {SPRITE_TRET_RAISED, SPEAKER_VOICE(SE_VOICE_MAN_A), 0},
+    {SPRITE_TRET_GENTLE, SPEAKER_VOICE(SE_VOICE_MAN_A), 0},
     {SPRITE_LAUREL, SPEAKER_VOICE(SE_VOICE_WOMAN_A), 0},
     {SPRITE_IODEM, SPEAKER_VOICE(SE_VOICE_MAN_A), 0},
     {SPRITE_MCCOY, SPEAKER_VOICE(SE_VOICE_MAN_A), 0},
@@ -295,7 +295,7 @@ const SPEAKER_DEFINITION SpeakerDefinitions[131] = {
 // motion is written three times, 32 words each, and a run of count motions starts (3 - count) * 32
 // words in and runs to the end. Each motion draws the actor in to three quarters of its width and
 // an eighth taller at once, eases it back to its size over six ticks, and rests four.
-const Sint32 ActorVariantScripts[97] = {
+const Sint32 RepeatedSquashScript[97] = {
     // The first of three.
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 8),

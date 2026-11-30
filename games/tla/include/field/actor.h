@@ -56,7 +56,7 @@ typedef enum ACTOR_PRIORITY_FLAG
     ACTOR_PRIORITY_UNDERFOOT          = 0x02,
     // The depth sort treats it as 320 pixels lower on the screen.
     ACTOR_PRIORITY_OVERHEAD           = 0x04,
-    // Drawn at the depth its sceneCount byte holds, not its own place
+    // Drawn at the depth its sceneByte holds, not its own place
     // (fdRenderApplyProjectedPlacementAtDepth).
     ACTOR_PRIORITY_OWN_DEPTH          = 0x08,
     // Placed nowhere, as if off screen.
@@ -240,13 +240,16 @@ typedef struct ACTOR
             Uint8 sceneByte;
         };
 
-        // The ship on the World Map (FieldMoveByKeys): ticks to its next wake, and a wake's own
-        // ticks.
+        // The leader moving as Sand (fdActorMoveAsSand, fdActorMoveAsSandOnWorldMap) and the puffs
+        // of sand he leaves behind (ActorSandPuffScript).
         struct
         {
-            Uint8 unusedBeforeWake[2]; // refused and frozen
-            Uint8 wakeTimer;           // ticks to the ship's next wake
-            Uint8 wakeFrame;           // a wake's ticks left
+            Uint8 unusedBeforeSandPuff[2]; // refused and frozen
+            // The leader's ticks to his next puff, 5 after each.
+            Uint8 sandPuffTimer;
+            // A puff's draw depth (its sceneByte, read through ACTOR_PRIORITY_OWN_DEPTH): 100 as
+            // it is made, then 15 counting down as ActorSandPuffScript runs.
+            Uint8 puffDepth;
         };
 
         // An actor showing an item (fdActorSetItemIcon).
@@ -437,12 +440,12 @@ void   fdActorSelectAnimationStub(ACTOR *, Sint32);
 void   fdActorWaitForScriptEndStub(ACTOR *);
 void   scActorWaitUntilLanded(ACTOR *actor);
 void   fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor, Sint32 magnitude, Sint32 angle);
-ACTOR *scActorCreateSilhouette(Sint32 x, Sint32 y, Sint32 z, Sint32 type);
+ACTOR *scPlaceTranslucentBlackActorFX(Sint32 x, Sint32 y, Sint32 z, Sint32 type);
 extern const Sint32 ActorLaunchScript[];
 
 extern const Sint32 ActorFaceWatchedScript[];
 extern const Sint32 ActorOffsetScript[];
-extern const Uint8  ActorVariantScripts[];
+extern const Uint8  RepeatedSquashScript[];
 
 // Sets bits in one of an actor's flag bytes.
 static inline void  fdActorFlagsSet(Uint8 *flags, Uint8 bits)

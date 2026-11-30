@@ -15721,7 +15721,7 @@ msgctxt "MsgSlotsControls"
 msgid "03897"
 msgstr "{button_icon:1}:Jugar        {button_icon:2}:Salir"
 
-msgctxt "MsgSlotsStopReels"
+msgctxt "MsgSlotsStop"
 msgid "03898"
 msgstr "{button_icon:4}:Parar"
 
@@ -32998,7 +32998,7 @@ msgstr ""
 "ocultándoos nuestro\n"
 "secreto!{end_wait}"
 
-msgctxt "MsgGaroh16"
+msgctxt "MsgGarohLastNightWhenYouSaw"
 msgid "07108"
 msgstr ""
 "Anoche, cuando me visteis,\n"

@@ -186,10 +186,11 @@ typedef struct ENEMY_DEFINITION
     BATTLE_AI_STATE aiState;
     // 0 in every row.
     Uint8           reservedAfterAiState[4];
-    // Items the enemy carries, 0 for none.
-    Uint16          items[4];
+    // Items the enemy carries into battle, copied into its unit's inventory to use (itemActions),
+    // 0 for none.
+    Uint16          carriedItems[4];
     // How many of each item it carries.
-    Uint8           counts[4];
+    Uint8           carriedCounts[4];
     // Row of EnemyElementPresetTable, 0 to 43.
     Uint8           elementPreset;
     // Whom a single-target attack favours: an ENEMY_TARGET_STRATEGY.
@@ -206,11 +207,11 @@ typedef struct ENEMY_DEFINITION
     Uint8           weakEffects[4];
     // Coins won.
     Uint16          coins;
-    // The item it may leave, 0 for none.
-    Sint16          item;
-    // The chance of the item: 1 in 2 to the power itemChance - 1, two powers better with
+    // The spoils: the one item it may leave behind when defeated, 0 for none.
+    Sint16          spoilsItem;
+    // The chance of the item: 1 in 2 to the power spoilsChance - 1, two powers better with
     // btEnemyRecordDefeat's Djinn bonus; 0 for none.
-    Sint16          itemChance;
+    Sint16          spoilsChance;
     // Experience won.
     Uint16          experience;
 } ENEMY_DEFINITION;

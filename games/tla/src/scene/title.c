@@ -185,7 +185,7 @@ void scTitleLoadSprites(Sint32 unused)
     decodedSprites = syHeapAllocateEWRAM(PALETTE_COLORS * 2 + 40 * TILE_SIZE_4BPP);
     if (TitleVramBlock == -1)
         TitleVramBlock = syVRAMCacheFindFreeEntry();
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_INTRO_TILES_B), decodedSprites);
+    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED), decodedSprites);
     syDMAXCopy(decodedSprites,
                (void *)&OBJ_PLTT_COLOR(TO_BE_CONTINUED_PALETTE, 0),
                DMA_COPY_WORDS(PALETTE_COLORS / 2),

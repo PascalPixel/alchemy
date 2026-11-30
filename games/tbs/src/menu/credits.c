@@ -120,7 +120,7 @@ const Uint32 CreditsBackgrounds[] = {
     (Uint32)RESOURCE_VALE_STORM_BACKDROP,
     (Uint32)RESOURCE_SOL_SANCTUM_BACKDROP,
     (Uint32)RESOURCE_GRASSLAND_BACKDROP,
-    (Uint32)RESOURCE_ROOMS_BACKDROP,
+    (Uint32)RESOURCE_STOREROOM_BACKDROP,
     (Uint32)RESOURCE_FOREST_BACKDROP,
     (Uint32)RESOURCE_GOMA_CAVE_BACKDROP,
     (Uint32)RESOURCE_KOLIMA_FOREST_BACKDROP,
@@ -972,7 +972,7 @@ const Uint8 CreditsGlyphWidths[96] = {
 // clang-format on
 
 // A credits line has been drawn, so its scratch buffer holds the shadow row to carry.
-#define FLAG_CREDITS_LINE_DRAWN FLAG_SCENE_TEMP_00
+#define FLAG_CREDITS_LINE_DRAWN FLAG_SCENE_TEMP(0x00)
 
 // A VBlank event added by mnCreditsInitTextSprites: maps the visible sixteen rows onto the tile
 // ring and uploads their sprites.

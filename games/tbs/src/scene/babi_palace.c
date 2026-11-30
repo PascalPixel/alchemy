@@ -160,7 +160,7 @@ enum
 // The attendant has led the party to the beds. Talking again sends the attendant back.
 enum
 {
-    FLAG_BABI_PALACE_ATTENDANT_SHOWED_BEDS = FLAG_SCENE_TEMP_00
+    FLAG_BABI_PALACE_ATTENDANT_SHOWED_BEDS = FLAG_SCENE_TEMP(0x00)
 };
 
 // The palace map's tileset animations that open its doors, for fdTilesetAnimationResume (play) and
@@ -2836,8 +2836,8 @@ Sint32 scInit(void)
 // clang-format off
 // The palace door between the two guards opening, a column of three metatiles at a time.
 Uint16 BabiPalaceDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(25, 28, 1, 3, 5), MAPGRID_ANIMATION_STEP(26, 28, 1, 3, 5),
-    MAPGRID_ANIMATION_STEP(27, 28, 1, 3, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(25, 28, 1, 3, 5), MAP_EDIT_STEP_ROW(26, 28, 1, 3, 5),
+    MAP_EDIT_STEP_ROW(27, 28, 1, 3, 5), MAP_EDIT_STEPS_END,
 };
 
 Sint32 BabiPalaceIndigestionScript[] = {

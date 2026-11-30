@@ -100,7 +100,7 @@ extern CUE            ShipRoomsRowingDeckCuesKrakenOnDeck[];
 extern CUE            ShipRoomsRowingDeckCuesArrived[];
 
 // The visible anchor charm has been created this visit.
-#define FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED FLAG_SCENE_TEMP_00
+#define FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED FLAG_SCENE_TEMP(0x00)
 
 // Operations shared by the captain's quarters, passenger hold and rowing-deck scripts
 // (scShipRoomsRunScriptCommand), with what each takes as its arg and opt.
@@ -354,8 +354,8 @@ typedef enum SHIP_ROOMS_METATILE_BEHAVIOR
 } SHIP_ROOMS_METATILE_BEHAVIOR;
 
 // Kaja's pacing in the captain's quarters off the island (scShipRoomsPaceCaptainsQuarters), one
-// step to each value of his userValue. He looks about where he stands, then walks south-southwest
-// and back.
+// step to each value of his footprintSide. He looks about where he stands, then walks
+// south-southwest and back.
 typedef enum KAJA_PACE_STEP
 {
     KAJA_PACE_FACE_NORTH_NORTHWEST,
@@ -460,16 +460,16 @@ static Sint32 scShipRoomsResetActor(ACTOR *actor)
 }
 
 // Floats the actor up and down between the floor and 8 pixels up, by a random half pixel to a pixel
-// each tick. The actor's userValue says which way it is going, 1 down and 0 up. It runs every tick
-// for as long as its script does.
+// each tick. The actor's footprintSide says which way it is going, 1 down and 0 up. It runs every
+// tick for as long as its script does.
 static Sint32 scShipRoomsFloat(ACTOR *actor)
 {
-    if (actor->userValue != 0)
+    if (actor->footprintSide != 0)
     {
         actor->y.fixed -= syRandomBelow(toFIXED(1) / 2) + toFIXED(1) / 2;
         if (actor->y.fixed < 0)
         {
-            actor->userValue = 0;
+            actor->footprintSide = 0;
         }
     }
     else
@@ -477,7 +477,7 @@ static Sint32 scShipRoomsFloat(ACTOR *actor)
         actor->y.fixed += syRandomBelow(toFIXED(1) / 2) + toFIXED(1) / 2;
         if (actor->y.fixed > toFIXED(8))
         {
-            actor->userValue = 1;
+            actor->footprintSide = 1;
         }
     }
     return 1;
@@ -506,7 +506,7 @@ static void scShipRoomsWaitThenAdvance(ACTOR *actor)
 {
     if (++actor->sceneCount > KAJA_PACE_PAUSE_TICKS)
     {
-        actor->userValue += 1;
+        actor->footprintSide += 1;
     }
 }
 
@@ -538,23 +538,23 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
     ACTOR *captain;
 
     captain = fdActorGet(ACTOR_QUARTERS_CAPTAIN);
-    switch (actor->userValue)
+    switch (actor->footprintSide)
     {
         case KAJA_PACE_FACE_NORTH_NORTHWEST:
             actor->facing = FACING_NORTH_NORTHWEST;
-            actor->userValue++;
+            actor->footprintSide++;
             actor->sceneCount = 0;
             break;
         case KAJA_PACE_FACE_EAST:
             actor->facing = FACING_EAST;
-            actor->userValue++;
+            actor->footprintSide++;
             actor->sceneCount = 0;
             break;
         case KAJA_PACE_WALK_SOUTH:
             fdActorSelectAnimation(actor, ANIM_WALK);
             scFieldActorSetMoveTarget(actor, 468, 32, 632);
             actor->sceneWord = 60;
-            actor->userValue++;
+            actor->footprintSide++;
             break;
         case KAJA_PACE_ARRIVE_SOUTH:
             if (scShipRoomsHasArrived(actor) != 0)
@@ -565,7 +565,7 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
                 {
                     actor->sceneByte = KAJA_BEAT_LOOK;
                 }
-                actor->userValue++;
+                actor->footprintSide++;
             }
             break;
         case KAJA_PACE_NOD:
@@ -574,14 +574,14 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
                 fdActorSelectAnimation(actor, ANIM_NOD);
                 actor->sceneByte = KAJA_BEAT_NOD;
             }
-            actor->userValue++;
+            actor->footprintSide++;
             actor->sceneCount = 0;
             break;
         case KAJA_PACE_WALK_BACK:
             fdActorSelectAnimation(actor, ANIM_WALK);
             scFieldActorSetMoveTarget(actor, 480, 32, 600);
             actor->sceneWord = 60;
-            actor->userValue++;
+            actor->footprintSide++;
             if (captain->paused == 0)
             {
                 actor->sceneByte = KAJA_BEAT_FACE_EAST;
@@ -592,7 +592,7 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
             {
                 fdActorSelectAnimation(actor, ANIM_STAND);
                 actor->sceneCount = 0;
-                actor->userValue++;
+                actor->footprintSide++;
             }
             break;
         case KAJA_PACE_FIRST_PAUSE:
@@ -600,7 +600,7 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
         case KAJA_PACE_THIRD_PAUSE:
         case KAJA_PACE_FOURTH_PAUSE:
         case KAJA_PACE_LAST_PAUSE  : scShipRoomsWaitThenAdvance(actor); break;
-        case KAJA_PACE_REPEAT      : actor->userValue = KAJA_PACE_FACE_NORTH_NORTHWEST; break;
+        case KAJA_PACE_REPEAT      : actor->footprintSide = KAJA_PACE_FACE_NORTH_NORTHWEST; break;
     }
 }
 
@@ -1448,9 +1448,9 @@ static Sint32 scShipRoomsGetChosenOarsman(void)
 // What a passenger at the oars says, or thinks under Mind Read, while the Kraken is on deck, by the
 // seat they were chosen for.
 //
-// That is the first seat's line, the second's, or a later one's. The TalkTo...AtOars and
-// Read...MindAtOars functions are this, or TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER, with each
-// passenger's lines.
+// That is the first seat's line, the second's, or a later one's. Each passenger's talk and Mind
+// Read at the oars (scShipRoomsTalkToHeadGuideAtOars, scShipRoomsReadHeadGuideMindAtOars and the
+// rest below) is this, or TOLBI_SHIP_ROWER_LINE_FIRST_OR_LATER, with that passenger's lines.
 #define TOLBI_SHIP_ROWER_LINE_BY_SEAT(passenger, actorId, first, second, later)                    \
     fdScriptStart();                                                                               \
     if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS + (passenger)))                                \
@@ -2828,7 +2828,7 @@ static void scShipRoomsSetUpCaptainsQuarters(void)
         scShipRoomsPlaceActor(ACTOR_QUARTERS_CAPTAIN, 456, 652, FACING_EAST);
         scShipRoomsPlaceActor(ACTOR_QUARTERS_KAJA, 480, 600, FACING_NORTH_NORTHWEST);
         fdActorSetSpeed(ACTOR_QUARTERS_KAJA, 0.8);
-        actor->userValue       = KAJA_PACE_FACE_NORTH_NORTHWEST;
+        actor->footprintSide   = KAJA_PACE_FACE_NORTH_NORTHWEST;
         actor->sceneByte       = KAJA_BEAT_NONE;
         actor->collisionFlags |= ACTOR_BLOCKED_BY_SOLID;
         actor->update          = scShipRoomsPaceCaptainsQuarters;

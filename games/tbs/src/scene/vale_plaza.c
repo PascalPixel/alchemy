@@ -130,9 +130,9 @@ extern Uint16         ValePlazaDoorOpens[];
 
 // Vale's area flags, kept while the party stays in Vale's scenes. Back from Kalay, a young man has
 // welcomed Isaac home.
-#define FLAG_VALE_WELCOMED_HOME            FLAG_AREA_TEMP_02
+#define FLAG_VALE_WELCOMED_HOME            FLAG_AREA_TEMP(0x02)
 // Back from Kalay, the old man searching for the Psynergy Stone has told Isaac it is gone.
-#define FLAG_VALE_PSYNERGY_STONE_GONE_TOLD FLAG_AREA_TEMP_06
+#define FLAG_VALE_PSYNERGY_STONE_GONE_TOLD FLAG_AREA_TEMP(0x06)
 
 // Young Garet sprawled on his back, beaten, held on its one picture (garet_child.png).
 enum
@@ -1862,11 +1862,11 @@ static void scValePlazaSpawnEffectPair(ACTOR *parent)
         pair[i] = child;
         if (child != NULL)
         {
-            child->groundHeight = parent->groundHeight;
-            sprite              = child->sprite;
-            child->motionFlags  = 0;
-            child->timer        = 0;
-            child->watchedActor = (ACTOR_OR_EFFECT *)parent;
+            child->groundHeight    = parent->groundHeight;
+            sprite                 = child->sprite;
+            child->motionFlags     = 0;
+            child->scriptParameter = 0;
+            child->watchedActor    = (ACTOR_OR_EFFECT *)parent;
             if (sprite != NULL)
             {
                 fdSpriteStartAnimation(sprite, 0);
@@ -2822,7 +2822,7 @@ CUE ValePlazaCuesAfterKalay[] = {
 
 // A door of the plaza opening, in three pictures a tick each.
 Uint16 ValePlazaDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 57, 2, 2, 1), MAPGRID_ANIMATION_STEP(0, 59, 2, 2, 1),
-    MAPGRID_ANIMATION_STEP(2, 59, 2, 2, 1), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 57, 2, 2, 1), MAP_EDIT_STEP_ROW(0, 59, 2, 2, 1),
+    MAP_EDIT_STEP_ROW(2, 59, 2, 2, 1), MAP_EDIT_STEPS_END,
 };
 // clang-format on

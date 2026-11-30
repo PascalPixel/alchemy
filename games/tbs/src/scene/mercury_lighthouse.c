@@ -26,7 +26,7 @@
 //   crystal drops to the goddess's pool. Once Ply has woken that pool
 //   (FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), the cross-marked squares here give Isaac golden rings
 //   of light, each of which holds him up on the water for one hop
-//   (shared/mercury_lighthouse_pillar.c). That is the way across the great pool room, whose chest
+//   (shared/mercury_lighthouse_column.c). That is the way across the great pool room, whose chest
 //   holds a Sleep Bomb.
 // - SceneIdMercuryLighthouseMiddle. In the big pipe room one pipe section, joined, sets water
 //   spouting from four pipe ends (FLAG_SPOUTS_RUNNING): a tall spout rising in the room's west, and
@@ -66,7 +66,7 @@
 #include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/mercury_lighthouse_lights.h"
-#include "scene/mercury_lighthouse_pillar.h"
+#include "scene/mercury_lighthouse_column.h"
 #include "scene/walk_into_leader.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
@@ -257,44 +257,44 @@ typedef enum MERCURY_LIGHTHOUSE_EXTERIOR_ACTOR_ID
 enum
 {
     // The big pipe room's spout pipe is joined and its spouts run.
-    FLAG_SPOUTS_RUNNING                  = FLAG_AREA_TEMP_02,
+    FLAG_SPOUTS_RUNNING                  = FLAG_AREA_TEMP(0x02),
     // The pipe across the pool in the room with the Nut chest is joined, and the jet along the
     // room's north wall runs.
-    FLAG_NORTH_JET_RUNNING               = FLAG_AREA_TEMP_06,
+    FLAG_NORTH_JET_RUNNING               = FLAG_AREA_TEMP(0x06),
     // The camera has turned to show the jet start, which it does only the first time.
-    FLAG_NORTH_JET_SHOWN                 = FLAG_AREA_TEMP_07,
+    FLAG_NORTH_JET_SHOWN                 = FLAG_AREA_TEMP(0x07),
     // The pipe room's first pipe section has been pushed into place, joining the water pipes. With
     // all three joined the water runs on below.
-    FLAG_PIPE_1_JOINED                   = FLAG_AREA_TEMP_10,
-    FLAG_PIPE_2_JOINED                   = FLAG_AREA_TEMP_11,
-    FLAG_PIPE_3_JOINED                   = FLAG_AREA_TEMP_12,
+    FLAG_PIPE_1_JOINED                   = FLAG_AREA_TEMP(0x10),
+    FLAG_PIPE_2_JOINED                   = FLAG_AREA_TEMP(0x11),
+    FLAG_PIPE_3_JOINED                   = FLAG_AREA_TEMP(0x12),
     // Unused: cleared with the three, but nothing sets or tests it.
-    FLAG_UNUSED_PIPE_4_JOINED            = FLAG_AREA_TEMP_13,
-    FLAG_WEST_EAST_PIPE_PUSHED           = FLAG_AREA_TEMP_18,
+    FLAG_UNUSED_PIPE_4_JOINED            = FLAG_AREA_TEMP(0x13),
+    FLAG_WEST_EAST_PIPE_PUSHED           = FLAG_AREA_TEMP(0x18),
     // Where the switch pipe rests in the room of jets, and so which jet runs
     // (scMercuryLighthousePushJetRoomPipes). At column 47 it is JET_WESTWARD, along the sliding
     // statue's row.
-    FLAG_SWITCH_PIPE_STARTS_WESTWARD_JET = FLAG_AREA_TEMP_19,
+    FLAG_SWITCH_PIPE_STARTS_WESTWARD_JET = FLAG_AREA_TEMP(0x19),
     // At column 48 it is JET_EASTWARD, which slides the statue into the hole.
-    FLAG_SWITCH_PIPE_STARTS_EASTWARD_JET = FLAG_AREA_TEMP_1A,
+    FLAG_SWITCH_PIPE_STARTS_EASTWARD_JET = FLAG_AREA_TEMP(0x1a),
     // At column 53 no jet runs. With none of the three set JET_SOUTHWARD runs.
-    FLAG_SWITCH_PIPE_STOPS_JETS          = FLAG_AREA_TEMP_1B,
+    FLAG_SWITCH_PIPE_STOPS_JETS          = FLAG_AREA_TEMP(0x1b),
     // Two flags per stone statue of the row along the north wall, one for each column it can be
     // pushed to, then the last statue's.
-    FLAG_FIRST_ROW_STATUE                = FLAG_AREA_TEMP_30,
-    FLAG_LAST_ROW_STATUE_WEST            = FLAG_AREA_TEMP_38,
-    FLAG_LAST_ROW_STATUE_EAST            = FLAG_AREA_TEMP_39,
+    FLAG_FIRST_ROW_STATUE                = FLAG_AREA_TEMP(0x30),
+    FLAG_LAST_ROW_STATUE_WEST            = FLAG_AREA_TEMP(0x38),
+    FLAG_LAST_ROW_STATUE_EAST            = FLAG_AREA_TEMP(0x39),
     // The stone statue of the room of vines has been moved west off the doorway out to the paths,
     // for good.
-    FLAG_PASSAGE_STATUE_MOVED            = FLAG_AREA_TEMP_48
+    FLAG_PASSAGE_STATUE_MOVED            = FLAG_AREA_TEMP(0x48)
 };
 
 // Scene flags, kept while the party stays in the scene.
 enum
 {
     // The Empty Bottle has been filled at the Fountain of Healing this visit.
-    FLAG_HERMES_WATER_TAKEN     = FLAG_SCENE_TEMP_00,
-    FLAG_LEADER_ON_FLOOR_SWITCH = FLAG_SCENE_TEMP_56
+    FLAG_HERMES_WATER_TAKEN     = FLAG_SCENE_TEMP(0x00),
+    FLAG_LEADER_ON_FLOOR_SWITCH = FLAG_SCENE_TEMP(0x56)
 };
 
 // The chests: a Sleep Bomb, a Psy Crystal and a Nut.
@@ -429,7 +429,7 @@ static void scMercuryLighthouseLoseLightsOnLower(void)
 //
 // A hop onto open water spends one of the golden rings over his head, which flies ahead to hold him
 // up where he lands; with none left he does not hop out onto it
-// (shared/mercury_lighthouse_pillar.c).
+// (shared/mercury_lighthouse_column.c).
 static void scMercuryLighthouseHopAcrossPoolOnLower(void)
 {
     scMercuryLighthouseHopAcrossPool();
@@ -812,7 +812,7 @@ static void scMercuryLighthouseRestoreNorthJetTiles(Sint32 delayTicks)
                 {
                     Sint32 stripHeight = 4;
 
-                    fdMapGridCopyMetatileTilesIndicesRect(105, 51, column, 32, width, stripHeight);
+                    fdMapGridCopyMetatileTilesRect(105, 51, column, 32, width, stripHeight);
                     if (delayTicks != 0)
                     {
                         fdMapGridSetShake(5, 5, 1);
@@ -1446,8 +1446,8 @@ static void scMercuryLighthousePushJetRoomPipes(void)
                         // the crate of scMercuryLighthouseJumpDownPastCrystal cuts Isaac off; a
                         // recording of the eastward jet pushing the statue from metatile (49, 46)
                         // would settle it.
-                        scActorPrepareFX(x, 0, toFIXED(786), SPRITE_CRATE);
-                        scActorPrepareFX(x, 0, toFIXED(818), SPRITE_CRATE);
+                        scPlaceTranslucentBlackActorFX(x, 0, toFIXED(786), SPRITE_CRATE);
+                        scPlaceTranslucentBlackActorFX(x, 0, toFIXED(818), SPRITE_CRATE);
                         fdActorSetDestination(ACTOR_SLIDING_STATUE, 840, 744);
                         fdScriptWait(5);
                         sySoundPlay(SE_STONE_GRIND);
@@ -1883,7 +1883,7 @@ static void scMercuryLighthouseMiaOpensEntranceWithPly(void)
         // scMercuryLighthouseJumpDownPastCrystal cuts Isaac off at the hole; a recording of this
         // event would settle it (render event's Move from (52, 39), steered west, has not pushed
         // the statue).
-        fdActorPrepare(840, 56, 608, SPRITE_CRATE);
+        scPlaceTranslucentBlackActor(840, 56, 608, SPRITE_CRATE);
         fdActorSetSpeed(ACTOR_MIA, 0.8);
         fdActorWalkToAndWait(ACTOR_MIA, 840, 560);
         fdActorSetPos(ACTOR_MIA, 0, 0);
@@ -2309,7 +2309,8 @@ static void scMercuryLighthouseJumpDownPastCrystal(void)
         fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
         // A crate drawn translucent black in front of him shows nothing of itself: it cuts him off
         // at the hole's south edge as he drops, so the floor seems to close over him.
-        scActorPrepareFX(fdActorGet(ACTOR_PARTY_LEADER)->x.fixed, 0, toFIXED(702), SPRITE_CRATE);
+        scPlaceTranslucentBlackActorFX(
+            fdActorGet(ACTOR_PARTY_LEADER)->x.fixed, 0, toFIXED(702), SPRITE_CRATE);
         fdMapGridCopyMetatilesTo(92, 46, 92, 40, 3, 2);
         fdActorGet(ACTOR_PARTY_LEADER)->gravity = toFIXED(1) / 2;
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
@@ -3244,7 +3245,7 @@ static void scMercuryLighthouseSpawnRipple(ACTOR *src)
     }
 }
 
-#include "shared/mercury_lighthouse_pillar.c"
+#include "shared/mercury_lighthouse_column.c"
 
 #include "shared/field_effect_duration_scripts.c"
 
@@ -3271,7 +3272,7 @@ Sint32 MercuryLighthouseLightOutScript[] = {
     SC_RELEASE,
 };
 
-#include "shared/mercury_lighthouse_pillar_tables.c"
+#include "shared/mercury_lighthouse_column_tables.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,
@@ -3332,31 +3333,31 @@ Sint32 PaletteCycleBlue = 0;
 // The gate room's sealed arch on the dais opening a column at a time, and closing; then the upper
 // gate room's middle arch, the same.
 Uint16 MercuryLighthouseGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(15, 1, 1, 2, 10), MAPGRID_ANIMATION_STEP(13, 1, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(11, 1, 1, 2, 6), MAPGRID_ANIMATION_STEP(9, 1, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(15, 1, 1, 2, 10), MAP_EDIT_STEP_ROW(13, 1, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(11, 1, 1, 2, 6), MAP_EDIT_STEP_ROW(9, 1, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MercuryLighthouseGateCloseMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(9, 1, 1, 2, 10), MAPGRID_ANIMATION_STEP(11, 1, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(13, 1, 1, 2, 6), MAPGRID_ANIMATION_STEP(15, 1, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(9, 1, 1, 2, 10), MAP_EDIT_STEP_ROW(11, 1, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(13, 1, 1, 2, 6), MAP_EDIT_STEP_ROW(15, 1, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MercuryLighthouseUpperGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(16, 28, 1, 2, 10), MAPGRID_ANIMATION_STEP(14, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(12, 28, 1, 2, 6), MAPGRID_ANIMATION_STEP(10, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(16, 28, 1, 2, 10), MAP_EDIT_STEP_ROW(14, 28, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(12, 28, 1, 2, 6), MAP_EDIT_STEP_ROW(10, 28, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MercuryLighthouseUpperGateCloseMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(10, 28, 1, 2, 10), MAPGRID_ANIMATION_STEP(12, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(14, 28, 1, 2, 6), MAPGRID_ANIMATION_STEP(16, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(10, 28, 1, 2, 10), MAP_EDIT_STEP_ROW(12, 28, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(14, 28, 1, 2, 6), MAP_EDIT_STEP_ROW(16, 28, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The lighthouse door opening in five steps as Mia casts Ply on it.
 Uint16 MercuryLighthouseColumnMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(126, 35, 1, 2, 2), MAPGRID_ANIMATION_STEP(126, 38, 1, 2, 2),
-    MAPGRID_ANIMATION_STEP(126, 41, 1, 2, 2), MAPGRID_ANIMATION_STEP(126, 44, 1, 2, 2),
-    MAPGRID_ANIMATION_STEP(126, 47, 1, 2, 2), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(126, 35, 1, 2, 2), MAP_EDIT_STEP_ROW(126, 38, 1, 2, 2),
+    MAP_EDIT_STEP_ROW(126, 41, 1, 2, 2), MAP_EDIT_STEP_ROW(126, 44, 1, 2, 2),
+    MAP_EDIT_STEP_ROW(126, 47, 1, 2, 2), MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE MercuryLighthouseLowerEntrances[] = {

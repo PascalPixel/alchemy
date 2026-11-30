@@ -15,7 +15,7 @@
 #include "item_ids.h"
 
 extern char MsgSlotsBet[];        // "Bet"
-extern char MsgSlotsStopReels[];  // "{button_icon:4}:Stop slots"
+extern char MsgSlotsStop[];       // "{button_icon:4}:Stop slots"
 extern char MsgSlotsChooseHeld[]; // "When you've chosen which slots"
 extern char MsgSlotsPullLever[];  // "to lock, pull the lever!"
 extern char MsgSlotsHold[];       // "{button_icon:1}:Stop"
@@ -185,11 +185,11 @@ typedef enum LUCKY_WHEELS_STAGE
 
 // Where each spark picture (a square 2 to 20 pixels on a side) starts: size s (1 to 10) is a square
 // 2s pixels a side, after the smaller squares' pixels.
-const Uint16 LuckyWheelsSparkMetatileOffsets[] = {0, 4, 20, 56, 120, 220, 364, 560, 816, 1140};
+const Uint16 LuckyWheelsSparkPictureOffsets[] = {0, 4, 20, 56, 120, 220, 364, 560, 816, 1140};
 
 // The prize of each wheel symbol (LUCKY_WHEELS_PRIZE), kept in REEL_SAVE.wonPrizes for each winning
 // line.
-const Uint8  LuckyWheelsSymbolPrizes[]         = {
+const Uint8  LuckyWheelsSymbolPrizes[]        = {
     [LUCKY_WHEELS_SHIRT] = LUCKY_WHEELS_PRIZE_UNDERSHIRT,
     [LUCKY_WHEELS_HEART] = LUCKY_WHEELS_PRIZE_HEART_ITEM,
     [LUCKY_WHEELS_BOOT]  = LUCKY_WHEELS_PRIZE_BOOTS,
@@ -894,7 +894,7 @@ void fdLuckyWheelsUpdate(void)
             {
                 state->window =
                     mnWindowCreateStub(LUCKY_WHEELS_STOP_X, 17, LUCKY_WHEELS_STOP_WIDTH, 3, 6);
-                mnTextDrawMessageAsTilesStub(MsgSlotsStopReels, state->window, 0, 0);
+                mnTextDrawMessageAsTilesStub(MsgSlotsStop, state->window, 0, 0);
             }
             if (state->timer == LUCKY_WHEELS_STOP_PROMPT_TICK)
                 sySoundPlayStub(SE_LUCKY_WHEELS_STOP_PROMPT);
@@ -1730,7 +1730,7 @@ void fdLuckyWheelsRun(void)
                                         spark->variant / LUCKY_WHEELS_SPARK_SHRINK_TICKS + 1;
 
                                     draw[j & 1](canvas,
-                                                sheet + LuckyWheelsSparkMetatileOffsets[size - 1],
+                                                sheet + LuckyWheelsSparkPictureOffsets[size - 1],
                                                 drawX - size,
                                                 drawY - size,
                                                 size * 2,
@@ -1868,9 +1868,9 @@ void fdLZPackInsertSlotNode(Sint32 index)
 {
     LZ_PACK_STATE *state     = LzPackStateWork;
 
-    state->nodes[index].prev = (LZ_PACK_NODE *)&state->bucket[state->bucketBySlot[index]];
-    state->nodes[index].next = state->bucket[state->bucketBySlot[index]];
-    state->bucket[state->bucketBySlot[index]] = &state->nodes[index];
+    state->nodes[index].prev = (LZ_PACK_NODE *)&state->bucket[state->windowBytes[index]];
+    state->nodes[index].next = state->bucket[state->windowBytes[index]];
+    state->bucket[state->windowBytes[index]] = &state->nodes[index];
     if (state->nodes[index].next != NULL)
         state->nodes[index].next->prev = &state->nodes[index];
 }
@@ -1915,11 +1915,11 @@ void fdLZPackConsumeSlotBytes(Sint32 start, Sint32 count, const Uint8 *input)
             state->inputCursor = nextOffset;
             if (nextOffset == state->inputLimit)
             {
-                state->bucketBySlot[slot & mask] = -1;
+                state->windowBytes[slot & mask] = -1;
                 break;
             }
 
-            state->bucketBySlot[slot & mask] = value;
+            state->windowBytes[slot & mask] = value;
             current++;
             fdLZPackInsertSlotNode(slot & mask);
             removal++;
@@ -1939,7 +1939,7 @@ void fdLZPackConsumeSlotBytes(Sint32 start, Sint32 count, const Uint8 *input)
             fdLZPackRemoveSlotNode(slot);
             state = LzPackStateWork;
             current++;
-            state->bucketBySlot[slot] = -1;
+            state->windowBytes[slot] = -1;
         } while (current < count);
     }
 }
@@ -1965,11 +1965,11 @@ static __inline__ void fdLZPackFindWindowMatch(Sint32 start)
     Sint32        len;
 
     LzPackStateWork->matchLen = 1;
-    if (LzPackStateWork->bucketBySlot[start] == -1)
+    if (LzPackStateWork->windowBytes[start] == -1)
     {
         return;
     }
-    node = LzPackStateWork->bucket[LzPackStateWork->bucketBySlot[start]];
+    node = LzPackStateWork->bucket[LzPackStateWork->windowBytes[start]];
     if (start + PACK_MATCH_MAX > PACK_WINDOW_MASK)
     {
         while (node != NULL)
@@ -1980,8 +1980,8 @@ static __inline__ void fdLZPackFindWindowMatch(Sint32 start)
             {
                 for (len = 1; len < PACK_MATCH_MAX; len++)
                 {
-                    if (LzPackStateWork->bucketBySlot[(start + len) & PACK_WINDOW_MASK]
-                        != LzPackStateWork->bucketBySlot[(node->slot + len) & PACK_WINDOW_MASK])
+                    if (LzPackStateWork->windowBytes[(start + len) & PACK_WINDOW_MASK]
+                        != LzPackStateWork->windowBytes[(node->slot + len) & PACK_WINDOW_MASK])
                     {
                         break;
                     }
@@ -2009,8 +2009,8 @@ static __inline__ void fdLZPackFindWindowMatch(Sint32 start)
             {
                 for (len = 1; len < PACK_MATCH_MAX; len++)
                 {
-                    if (LzPackStateWork->bucketBySlot[start + len]
-                        != LzPackStateWork->bucketBySlot[(node->slot + len) & PACK_WINDOW_MASK])
+                    if (LzPackStateWork->windowBytes[start + len]
+                        != LzPackStateWork->windowBytes[(node->slot + len) & PACK_WINDOW_MASK])
                     {
                         break;
                     }
@@ -2055,7 +2055,7 @@ UNUSED Sint32 fdLZPackPackStream(const Uint8 *input, Uint8 *dest, Sint32 size)
     LzPackStateWork->outCount    = 1;
     fdLZPackConsumeSlotBytes(0, PACK_LOOKAHEAD, input);
 
-    while (LzPackStateWork->bucketBySlot[LzPackStateWork->pos] != -1)
+    while (LzPackStateWork->windowBytes[LzPackStateWork->pos] != -1)
     {
         fdLZPackFindWindowMatch(LzPackStateWork->pos);
         if (defer == 0)
@@ -2107,7 +2107,7 @@ UNUSED Sint32 fdLZPackPackStream(const Uint8 *input, Uint8 *dest, Sint32 size)
         else
         {
             LzPackStateWork->outBuf[LzPackStateWork->outCount++] =
-                LzPackStateWork->bucketBySlot[LzPackStateWork->pos];
+                LzPackStateWork->windowBytes[LzPackStateWork->pos];
             LzPackStateWork->matchLen = 1;
         }
 

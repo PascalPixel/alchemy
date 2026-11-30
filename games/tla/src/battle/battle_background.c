@@ -63,7 +63,7 @@ void btBackgroundSetMode(Sint32 mode, Sint32 backgroundId, Sint32 fade)
     BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
 
     if (background->mode == BATTLE_BACKGROUND_NONE)
-        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK + 127);
+        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
     background->mode = mode;
 
     if (mode == BATTLE_BACKGROUND_FIXED)
@@ -179,7 +179,7 @@ void btBackgroundLoad(Sint32 mode, Sint32 resource, Sint32 level)
         (void *)(BG_SCREEN_BLOCK(BATTLE_BG1_SCREEN_BLOCK) + BG_SCREEN_SIZE - BG_SCREEN_WIDTH * 2),
         BG_SCREEN_WIDTH * 2);
     if (background->mode == BATTLE_BACKGROUND_NONE)
-        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK + 127);
+        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
     background->mode = mode;
     if (mode == BATTLE_BACKGROUND_FIXED)
         REG_BG1CNT = BATTLE_BG1CNT;
@@ -422,23 +422,14 @@ UNUSED FIXED btMulFX(FIXED a, FIXED b)
     return syMulFX(a, b);
 }
 
-// What btTransitionInitEntries treats as an array of these; syUnitMatrix writes over it as a
-// matrix.
-struct BATTLE_TRANSITION_ENTRY
+// Unused: sets matrix to the unit matrix, then puts its old first element plus toFIXED(1) in its
+// second, where the unit matrix has 0.
+UNUSED void btMatrixSetUnit(MATRIX matrix)
 {
-    Uint32 value;   // the first word, read before and after the identity is set
-    Uint32 sum;     // set to the first word's old value plus its new one
-    Uint32 rest[2]; // never read
-};
+    FIXED first = matrix[0];
 
-// Unused: sets entries to the identity transform, then stores the first word's old value plus its
-// new one in the second.
-UNUSED void btTransitionInitEntries(struct BATTLE_TRANSITION_ENTRY *entries)
-{
-    Uint32 prev = entries[0].value;
-
-    syUnitMatrix((FIXED *)entries);
-    entries[0].sum = prev + entries[0].value;
+    syUnitMatrix(matrix);
+    matrix[1] = first + matrix[0];
 }
 
 // Unused: returns value divided by 16.

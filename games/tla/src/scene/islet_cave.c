@@ -113,7 +113,7 @@ enum
 
 // Set once Tremor has shaken Serac out of the winged statue, or on entering once he is caught or
 // has run off to hide: the statue then stays still.
-#define FLAG_SERAC_REVEALED    FLAG_SCENE_TEMP_30
+#define FLAG_SERAC_REVEALED    FLAG_SCENE_TEMP(0x30)
 
 // Where the battle with the Sentinel puts the party back in its room: the spot it stood on.
 enum
@@ -319,7 +319,7 @@ void scIsletCaveDarkenPalette(Sint32 scale)
     } while (i < count);
 }
 
-extern MAP_GRID_METATILE_ANIMATION IsletCaveDoors[];
+extern MAP_EDIT IsletCaveDoors[];
 
 // The last of the actor ids the scene's placed actors take.
 #define LAST_PLACED_ACTOR 63
@@ -467,13 +467,13 @@ enum
 // east side.
 enum
 {
-    FLAG_ISLET_CAVE_FIRST_LOG_MOVED   = FLAG_SCENE_TEMP_80,
-    FLAG_ISLET_CAVE_SECOND_LOG_MOVED  = FLAG_SCENE_TEMP_81,
-    FLAG_ISLET_CAVE_THIRD_LOG_MOVED   = FLAG_SCENE_TEMP_82,
-    FLAG_ISLET_CAVE_FOURTH_LOG_MOVED  = FLAG_SCENE_TEMP_83,
-    FLAG_ISLET_CAVE_FIFTH_LOG_MOVED   = FLAG_SCENE_TEMP_84,
-    FLAG_ISLET_CAVE_SIXTH_LOG_MOVED   = FLAG_SCENE_TEMP_85,
-    FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED = FLAG_SCENE_TEMP_86
+    FLAG_ISLET_CAVE_FIRST_LOG_MOVED   = FLAG_SCENE_TEMP(0x80),
+    FLAG_ISLET_CAVE_SECOND_LOG_MOVED  = FLAG_SCENE_TEMP(0x81),
+    FLAG_ISLET_CAVE_THIRD_LOG_MOVED   = FLAG_SCENE_TEMP(0x82),
+    FLAG_ISLET_CAVE_FOURTH_LOG_MOVED  = FLAG_SCENE_TEMP(0x83),
+    FLAG_ISLET_CAVE_FIFTH_LOG_MOVED   = FLAG_SCENE_TEMP(0x84),
+    FLAG_ISLET_CAVE_SIXTH_LOG_MOVED   = FLAG_SCENE_TEMP(0x85),
+    FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED = FLAG_SCENE_TEMP(0x86)
 };
 
 // Places a log lying west to east, three metatiles wide: at (x, z) if its flag says it is at the
@@ -1135,7 +1135,7 @@ CUE IsletCaveSentinelRoomCues[] = {
     {CUE_TABLE_END},
 };
 
-// A grey stone door sliding open, as MAPGRID_ANIMATION_STEP rows: two steps of two ticks.
+// A grey stone door sliding open, as MAP_EDIT_STEP_ROW rows: two steps of two ticks.
 Sint16 IsletCaveDoorFrames[] = {
     72, 4, 2, 2, 2, 73, 4, 2,
     2, 2, -1, 0,
@@ -1146,7 +1146,7 @@ Sint16 IsletCaveDoorFrames[] = {
 // plays at. The doors are drawn on map layer 1, whose cells begin at the map's column 64: the first
 // door, which Felix walks into at metatile (8, 6), is drawn at the map's (72, 4), its layer's (8,
 // 4).
-MAP_GRID_METATILE_ANIMATION IsletCaveDoors[] = {
+MAP_EDIT IsletCaveDoors[] = {
     {IsletCaveDoorFrames, 72,  4},
     {IsletCaveDoorFrames, 84,  4},
     {IsletCaveDoorFrames, 96,  4},

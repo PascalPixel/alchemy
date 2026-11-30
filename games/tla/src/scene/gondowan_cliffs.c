@@ -139,10 +139,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 #include "shared/field_effect_spawn.c"
 
 // The rope Lash ties, for this visit.
-#define FLAG_GONDOWAN_CLIFFS_ROPE_LASHED          FLAG_SCENE_TEMP_00
+#define FLAG_GONDOWAN_CLIFFS_ROPE_LASHED          FLAG_SCENE_TEMP(0x00)
 // Set as Frost freezes each puddle into a pillar of ice, for this visit.
-#define FLAG_GONDOWAN_CLIFFS_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP_01
-#define FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN FLAG_SCENE_TEMP_02
+#define FLAG_GONDOWAN_CLIFFS_FIRST_PUDDLE_FROZEN  FLAG_SCENE_TEMP(0x01)
+#define FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x02)
 
 struct ACTOR;
 struct EFFECT_OPTIONS;

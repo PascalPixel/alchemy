@@ -19,7 +19,7 @@
 // every visit.
 #define FLAG_MIKASALLA_LADDER_DUG_UP   0x85b
 // Set once Parch has dried up the water in the tunnels, for this visit.
-#define FLAG_MIKASALLA_TUNNELS_PARCHED FLAG_SCENE_TEMP_00
+#define FLAG_MIKASALLA_TUNNELS_PARCHED FLAG_SCENE_TEMP(0x00)
 
 // The ways between the tunnels' cave and the chamber above it, by the way out behind the inn, each
 // an exit and the entrance that lands there: the top of the cave's ladder, and the hole in the
@@ -105,11 +105,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return MikasallaTunnelPlacements;
 }
 
-void                               scMikasallaClimbDownLadder(void);
+void            scMikasallaClimbDownLadder(void);
 
-extern Uint8                       MsgFieldAreYouLookingForSomeone[];
+extern Uint8    MsgFieldAreYouLookingForSomeone[];
 
-extern MAP_GRID_METATILE_ANIMATION MikasallaDoors[];
+extern MAP_EDIT MikasallaDoors[];
 
 // Felix walks north into one of the village's doors: the inn's, the northeast door at metatile (20,
 // 32); the general store's, to the northwest at (13, 36); the house of the old man who climbs Air's
@@ -119,7 +119,7 @@ extern MAP_GRID_METATILE_ANIMATION MikasallaDoors[];
 //
 // Each door's metatile carries the number of the exit it leaves by, and `MikasallaDoors` holds its
 // opening, drawn over its metatiles. The Sanctum's door is entered without the walk.
-void                               scMikasallaEnterDoor(void)
+void            scMikasallaEnterDoor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Uint32       id;
@@ -371,24 +371,24 @@ void scMikasallaStepOntoLadderAhead(void)
 // The doors' openings: most doors, the east house's door with metatiles of its own, and the
 // Sanctum's wide door, two metatiles across.
 Uint16 MikasallaDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(81, 50, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(80, 50, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(81, 50, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(80, 50, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MikasallaThirdDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(79, 50, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(78, 50, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(79, 50, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(78, 50, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MikasallaWideDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(78, 52, 2, 2, 6),
-    MAPGRID_ANIMATION_STEP(78, 53, 2, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(78, 52, 2, 2, 6),
+    MAP_EDIT_STEP_ROW(78, 53, 2, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The village's doors, by exit number from the first (scMikasallaEnterDoor): each opening and the
 // metatile it is drawn at.
-MAP_GRID_METATILE_ANIMATION MikasallaDoors[] = {
+MAP_EDIT MikasallaDoors[] = {
     {MikasallaDoorOpening,      84, 29},
     {MikasallaDoorOpening,      77, 34},
     {MikasallaThirdDoorOpening, 86, 38},

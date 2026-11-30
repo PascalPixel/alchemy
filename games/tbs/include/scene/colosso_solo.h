@@ -8,8 +8,8 @@
 #include "types.h"
 
 // The exits shared/colosso_solo.c takes, numbered alike in the three Colosso match scenes
-// (scene_exits.h): its way from lending a hand to the race (each scene's LEND_A_HAND_TO_RACE), and
-// its way back out to the Colosseum.
+// (scene_exits.h): its way from lending a hand to the race (such as
+// COLOSSEUM_AZART_MATCH_LEND_A_HAND_TO_RACE), and its way back out to the Colosseum.
 typedef enum COLOSSO_SOLO_EXIT
 {
     COLOSSO_SOLO_TO_RACE      = 10,
@@ -17,10 +17,10 @@ typedef enum COLOSSO_SOLO_EXIT
 } COLOSSO_SOLO_EXIT;
 
 // Closes the step cue at each match scene's arena. Nothing in the game sets it.
-#define FLAG_COLOSSEUM_ARENA_CLOSED FLAG_SCENE_TEMP_10
+#define FLAG_COLOSSEUM_ARENA_CLOSED FLAG_SCENE_TEMP(0x10)
 // Someone has reached the arena: whoever comes second, Isaac (scColossoTakePrize) or the opponent
 // (scColossoUpdatePathOpponent), walks up to the second prize.
-#define FLAG_ARENA_REACHED          FLAG_SCENE_TEMP_11
+#define FLAG_ARENA_REACHED          FLAG_SCENE_TEMP(0x11)
 
 // Puts Garet, Ivan and Mia back where they chose to cheer.
 void scColossoPlaceFriendsAtCheeringSpots(void);

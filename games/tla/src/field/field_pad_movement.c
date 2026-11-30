@@ -3,12 +3,24 @@
 
 // The flying ship's animation once it is 4 pixels up: its picture moved 10 pixels
 // (ANIMCMD_OFFSET_Y) and its wings beating, the seventh of winged_ship_flying_small.tsv.
-#define ANIM_SHIP_FLY_HIGH  6
+#define ANIM_SHIP_FLY_HIGH         6
 
 // A world map camera turn of less than this either way is made at once.
-#define WORLD_MAP_YAW_SNAP  16
+#define WORLD_MAP_YAW_SNAP         16
 // The flying ship's camera turns toward the pad's yaw by at most this a tick.
-#define FLYING_YAW_STEP_MAX (TRIG_TURN / 2048)
+#define FLYING_YAW_STEP_MAX        (TRIG_TURN / 2048)
+// How high the flying ship climbs, in pixels, and the height from which it flies high: wings
+// beating (ANIM_SHIP_FLY_HIGH), its shadow flickering and no ripples left on the water.
+#define FLYING_SHIP_CEILING        12
+#define FLYING_SHIP_HIGH           4
+
+// SPRITE_SPLASH_RING's two rings, each widening over 30 ticks (splash_ring.tsv): a pale one that
+// fades, drawn semi-transparent where the leader wades and under the low-flying ship, and a blue
+// one behind the sailing ship.
+#define SPLASH_RING_ANIMATION_PALE 1
+#define SPLASH_RING_ANIMATION_BLUE 2
+// Ticks between two rings left behind.
+#define SPLASH_RING_INTERVAL       10
 
 // SC_WORLD: moves the player on the world map by the direction pad, as SC_PLAYER does on the field,
 // and turns the world map camera with the pad.
@@ -185,12 +197,12 @@ update_object:
                 ripple->layer       = 1;
                 if (rippleSprite != 0)
                 {
-                    fdSpriteStartAnimation(rippleSprite, 1);
+                    fdSpriteStartAnimation(rippleSprite, SPLASH_RING_ANIMATION_PALE);
                     rippleSprite->flags      = collision;
                     rippleSprite->objectMode = OBJ_MODE_SEMI_TRANSPARENT;
                     rippleSprite->priority   = 2;
                 }
-                actor->timer = 10;
+                actor->timer = SPLASH_RING_INTERVAL;
             }
         }
     }
@@ -201,9 +213,9 @@ update_object:
     return 1;
 }
 
-// SC_KEY_COUNT: checks the configured keys (fdCheckConfiguredKeys) and steps the script on.
+// SC_CHECK_KEYS: checks the configured keys (fdCheckConfiguredKeys) and steps the script on.
 // Returns 1.
-Sint32 fdCheckConfiguredKeysAndCount(ACTOR *actor)
+Sint32 fdActorScriptCheckKeys(ACTOR *actor)
 {
 
     fdCheckConfiguredKeys();
@@ -213,14 +225,17 @@ Sint32 fdCheckConfiguredKeysAndCount(ACTOR *actor)
 
 // The ship turns toward the pad by this much a tick, once the turn left is wider than
 // FIELD_BLOCKED_TURN_MAX; a narrower one it makes at once.
-#define SHIP_TURN_STEP (TRIG_TURN / 64)
+#define SHIP_TURN_STEP    (TRIG_TURN / 64)
+// The ship on a field map tests the way ahead this far from its centre, in pixels; it pushes what
+// lies this far ahead of it, and a pushed actor first tests the way this far beyond it.
+#define SHIP_PROBE_RADIUS 19
+#define SHIP_PUSH_REACH   15
+#define SHIP_PUSHED_PROBE 21
 
 // SC_SAIL (LEADER_MOVEMENT_SHIP_ON_MAP): the ship moved by the direction pad on a field map, as the
 // party's actor (MainRoutineStateWork.ownerOverride), as at Lemuria's entrance; A leaves the ship.
-Sint32 fdActorSailOnMap(ACTOR *interpreter)
+Sint32 fdActorSailOnMap(ACTOR *actor)
 {
-    ACTOR       *actor = interpreter;
-
     POS          pos;
     POS          testPos;
     POS          contact;
@@ -283,7 +298,7 @@ Sint32 fdActorSailOnMap(ACTOR *interpreter)
     }
     collision = 0;
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(toFIXED(19), (Uint16)angle, &pos);
+    syVectorAddPolarOffset(toFIXED(SHIP_PROBE_RADIUS), (Uint16)angle, &pos);
     if (actor->priorityFlags & ACTOR_PRIORITY_WALKS_ON_PLATFORMS)
     {
         onPlatform = FALSE;
@@ -298,6 +313,7 @@ Sint32 fdActorSailOnMap(ACTOR *interpreter)
                 continue;
             if (other == actor)
                 continue;
+            // Only a platform 16 pixels below the ship, give or take 7, can carry it.
             dy = actor->y.fixed - other->y.fixed;
             if ((dy - toFIXED(16) < 0 ? -(dy - toFIXED(16)) : dy - toFIXED(16)) > toFIXED(8) - 1)
                 continue;
@@ -325,7 +341,8 @@ Sint32 fdActorSailOnMap(ACTOR *interpreter)
         goto counted;
     }
     if (!fdMapGridCheckCollision(actor, &pos)
-        && SIDE_PROBES_CLEAR(fdMapGridCheckCollision, actor, toFIXED(19), (Uint16)angle, &testPos))
+        && SIDE_PROBES_CLEAR(
+            fdMapGridCheckCollision, actor, toFIXED(SHIP_PROBE_RADIUS), (Uint16)angle, &testPos))
     {
         heading = angle;
         goto push_objects;
@@ -340,9 +357,13 @@ Sint32 fdActorSailOnMap(ACTOR *interpreter)
     for (angleIndex = 0; angleIndex < headingCount; angleIndex++)
     {
         heading = headingsToTry[angleIndex];
-        if (PROBE_CLEAR(fdMapGridCheckCollision, actor, toFIXED(19), (Uint16)heading, &pos)
-            && SIDE_PROBES_CLEAR(
-                fdMapGridCheckCollision, actor, toFIXED(19), (Uint16)heading, &testPos))
+        if (PROBE_CLEAR(
+                fdMapGridCheckCollision, actor, toFIXED(SHIP_PROBE_RADIUS), (Uint16)heading, &pos)
+            && SIDE_PROBES_CLEAR(fdMapGridCheckCollision,
+                                 actor,
+                                 toFIXED(SHIP_PROBE_RADIUS),
+                                 (Uint16)heading,
+                                 &testPos))
             goto push_objects;
     }
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -350,7 +371,7 @@ Sint32 fdActorSailOnMap(ACTOR *interpreter)
 
 push_objects:
     SET_POSITION(&contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(toFIXED(15), (Uint16)heading, &contact);
+    syVectorAddPolarOffset(toFIXED(SHIP_PUSH_REACH), (Uint16)heading, &contact);
     other = (ACTOR *)RamHeapSlots->actors;
     for (angleIndex = 0; angleIndex < ACTOR_COUNT; angleIndex++, other++)
     {
@@ -374,18 +395,19 @@ push_objects:
             if (!fdActorScriptCheckOverlap(other, &testPos.x))
             {
                 SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                syVectorAddPolarOffset(toFIXED(21), direction, &testPos);
+                syVectorAddPolarOffset(toFIXED(SHIP_PUSHED_PROBE), direction, &testPos);
                 if (!fdMapGridCheckCollision(other, &testPos))
                 {
                     SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(21), direction + FIELD_PROBE_ANGLE, &testPos);
+                    syVectorAddPolarOffset(
+                        toFIXED(SHIP_PUSHED_PROBE), direction + FIELD_PROBE_ANGLE, &testPos);
                     // The same probe is tested twice.
                     if (!fdMapGridCheckCollision(other, &testPos)
                         && !fdMapGridCheckCollision(other, &testPos))
                     {
                         SET_POSITION(&testPos, other->x.fixed, other->y.fixed, other->z.fixed);
                         syVectorAddPolarOffset(
-                            toFIXED(21), direction - FIELD_PROBE_ANGLE, &testPos);
+                            toFIXED(SHIP_PUSHED_PROBE), direction - FIELD_PROBE_ANGLE, &testPos);
                         if (!fdMapGridCheckCollision(other, &testPos))
                         {
                             syVectorAddPolarOffset(
@@ -653,12 +675,12 @@ update_object:
                 ripple->layer       = kind;
                 if (rippleSprite != 0)
                 {
-                    fdSpriteStartAnimation(rippleSprite, 2);
+                    fdSpriteStartAnimation(rippleSprite, SPLASH_RING_ANIMATION_BLUE);
                     rippleSprite->flags      = 0;
                     rippleSprite->objectMode = OBJ_MODE_NORMAL;
                     rippleSprite->priority   = 2;
                 }
-                actor->timer = 10;
+                actor->timer = SPLASH_RING_INTERVAL;
             }
         }
     }
@@ -772,7 +794,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
             state->blockedSteps = 0;
         state->heldKeys = PerWork.data;
     }
-    if (actor->y.fixed >= toFIXED(4))
+    if (actor->y.fixed >= toFIXED(FLYING_SHIP_HIGH))
         fdActorSelectAnimation(actor, ANIM_SHIP_FLY_HIGH);
     else if (collision != 0)
         fdActorSelectAnimation(actor, ANIM_STAND);
@@ -836,7 +858,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     kind         = actor->spriteStorageKind;
     if (kind == ACTOR_SPRITE_ONE)
     {
-        if (actor->y.fixed < toFIXED(4))
+        if (actor->y.fixed < toFIXED(FLYING_SHIP_HIGH))
         {
             if (actor->timer == 0 && collision == 0)
             {
@@ -849,12 +871,12 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
                     ripple->layer       = kind;
                     if (rippleSprite != 0)
                     {
-                        fdSpriteStartAnimation(rippleSprite, 1);
+                        fdSpriteStartAnimation(rippleSprite, SPLASH_RING_ANIMATION_PALE);
                         rippleSprite->flags      = 0;
                         rippleSprite->objectMode = OBJ_MODE_SEMI_TRANSPARENT;
                         rippleSprite->priority   = 2;
                     }
-                    actor->timer = 10;
+                    actor->timer = SPLASH_RING_INTERVAL;
                 }
             }
         }
@@ -878,8 +900,8 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
         actor->y.fixed -= toFIXED(1) / 4;
     if (actor->y.fixed <= 0 && flightState->climbing != 0)
         ((FIELD_STATE *)flightState)->raisedCue = WORLD_MAP_RAISED_LAND;
-    if (actor->y.fixed >= toFIXED(12))
-        actor->y.fixed = toFIXED(12);
+    if (actor->y.fixed >= toFIXED(FLYING_SHIP_CEILING))
+        actor->y.fixed = toFIXED(FLYING_SHIP_CEILING);
     if (actor->y.fixed <= 0)
         actor->y.fixed = 0;
     actor->scriptCursor++;

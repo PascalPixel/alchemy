@@ -28,8 +28,7 @@ const Uint8 MoveHandPushPoses[4] = {
     MOVE_HAND_ANIMATION_OPEN,
 };
 
-// A leaf of Growth: waits 60 ticks and goes. The Broken Seal's
-// FieldEffectBurstParticleActorScript.
+// A leaf of Growth: waits 60 ticks and goes, as The Broken Seal's GrowthLeafScript.
 const Sint32 GrowthLeafScript[] = {
     SC_WAIT(60),
     SC_RELEASE,

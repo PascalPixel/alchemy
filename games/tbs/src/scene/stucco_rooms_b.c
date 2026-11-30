@@ -39,14 +39,14 @@
 #include "field/script.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE              StuccoRoomsBEntrances[];
-extern Uint32                      StuccoRoomsBExits[];
-extern ACTOR_PLACE                 StuccoRoomsBActorPlacements[];
-extern ACTOR_PLACE                 StuccoRoomsBActorPlacementsAfterColosso[];
-extern CUE                         StuccoRoomsBCuesFestival[];
-extern CUE                         StuccoRoomsBCuesFinalsDay[];
-extern CUE                         StuccoRoomsBCuesAfterColosso[];
-extern MAP_GRID_METATILE_ANIMATION StuccoRoomsBDoors[];
+extern SCENE_ENTRANCE StuccoRoomsBEntrances[];
+extern Uint32         StuccoRoomsBExits[];
+extern ACTOR_PLACE    StuccoRoomsBActorPlacements[];
+extern ACTOR_PLACE    StuccoRoomsBActorPlacementsAfterColosso[];
+extern CUE            StuccoRoomsBCuesFestival[];
+extern CUE            StuccoRoomsBCuesFinalsDay[];
+extern CUE            StuccoRoomsBCuesAfterColosso[];
+extern MAP_EDIT       StuccoRoomsBDoors[];
 
 // The placed actors, numbering the rows of the actor placement table from ACTOR_FIRST_PLACED. Both
 // tables hold the same people in the same order up to the healer, except that after Colosso
@@ -152,13 +152,12 @@ typedef enum STUCCO_ROOMS_B_METATILE_BEHAVIOR
 
 // Set once the stranded passengers' argument has played. It is an area flag, cleared when the
 // party enters another area, so the argument plays again on a later visit to Tolbi.
-#define FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN    FLAG_AREA_TEMP_00
+#define FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN    FLAG_AREA_TEMP(0x00)
 
-// In every edition but the Japanese, the camera goes 8 pixels further in the inn's basement passage
-// (INN) and its guest rooms, the southern pair lying east of it on the map (EAST_ROOM) and the
-// northern pair south of it (SOUTH_ROOM). In the Japanese edition those last 8 pixels stay off
-// screen, cutting off the passage's south doorways, the southern rooms' east walls and the northern
-// rooms' doors.
+// How far the camera goes in the inn's basement passage and its guest rooms: the southern pair lie
+// east of the passage on the map, the northern pair south of it. In every edition but the Japanese
+// it goes 8 pixels further; in the Japanese edition those last 8 pixels stay off screen, cutting
+// off the passage's south doorways, the southern rooms' east walls and the northern rooms' doors.
 #define STUCCO_ROOMS_B_INN_CAMERA_MAX_Z        WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 744, 736)
 #define STUCCO_ROOMS_B_EAST_ROOM_CAMERA_MAX_X  WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 952, 944)
 #define STUCCO_ROOMS_B_SOUTH_ROOM_CAMERA_MAX_Z WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 936, 928)
@@ -1448,11 +1447,11 @@ CUE StuccoRoomsBCuesAfterColosso[] = {
 // layer 2, whose rows begin at the map's row 60, over the door's step metatile, in the order of the
 // exits the doors' metatiles carry.
 Uint16 StuccoRoomsBDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(2, 123, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(4, 123, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(2, 123, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(4, 123, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
-MAP_GRID_METATILE_ANIMATION StuccoRoomsBDoors[] = {
+MAP_EDIT StuccoRoomsBDoors[] = {
     {StuccoRoomsBDoorOpening, 24, 100},
     {StuccoRoomsBDoorOpening, 33, 100},
     {StuccoRoomsBDoorOpening, 50, 99 },

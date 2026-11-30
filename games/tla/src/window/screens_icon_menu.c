@@ -399,7 +399,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                                 != 0;
                          k++)
                     {
-                        if (gmAbilityGetDirectStub(entryValue)->flags & ABILITY_USABLE_IN_BATTLE)
+                        if (gmAbilityGetDefinitionStub(entryValue)->flags
+                            & ABILITY_USABLE_IN_BATTLE)
                         {
                             pick[count] = k;
                             list[count] = entryValue;
@@ -412,7 +413,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     if (choice == -1)
                         goto mark_visible;
                     parameter  = unit->psynergy[pick[choice]].encodedAction & PSYNERGY_ABILITY_MASK;
-                    ability    = gmAbilityGetDirectStub(parameter);
+                    ability    = gmAbilityGetDefinitionStub(parameter);
                     cost       = ability->range;
                     iconSprite = &state->icons[1];
                     handle     = syVRAMCacheAllocateEntry(128);
@@ -478,7 +479,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     sySynch(1);
                     iconSprite     = &state->icons[1];
                     summon         = gmSummonDefinitionGetNearStub(choice);
-                    ability        = gmAbilityGetDirectStub(summon->abilityId);
+                    ability        = gmAbilityGetDefinitionStub(summon->abilityId);
                     summonIconSlot = syVRAMCacheAllocateEntry(128);
                     commandWindow  = mnWindowCreate(SUMMON_WINDOW_X,
                                                    17,
@@ -576,8 +577,9 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     index   = DJINN_COMMAND_INDEX(parameter);
                     if (gmDjinnIsSetStub(actorId, element, index) != 0)
                     {
-                        ability = gmAbilityGetDirectStub(gmDjinnGetAbilityIdStub(element, index));
-                        cost    = ability->range;
+                        ability =
+                            gmAbilityGetDefinitionStub(gmDjinnGetAbilityIdStub(element, index));
+                        cost = ability->range;
                         commandWindow =
                             mnWindowCreate(11, 17, 10, 3, WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
                         COMMAND_ICON_X(state) = DJINN_CHOSEN_ICON_X;
@@ -659,8 +661,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     count                 = 0;
                     for (k = 0; k != INVENTORY_SLOTS && (entryValue = unit->inventory[k]) != 0; k++)
                     {
-                        gmItemGetDirectStub(entryValue);
-                        if (mnItemCheckBattleUse(actorId, entryValue) == 0)
+                        gmItemGetDefinitionStub(entryValue);
+                        if (mnItemCheckBattleUse(actorId, entryValue) == ITEM_BATTLE_USE_OK)
                         {
                             list[count]   = entryValue;
                             pick[count++] = k;
@@ -668,8 +670,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                     }
                     for (k = 0; k != INVENTORY_SLOTS && (entryValue = unit->inventory[k]) != 0; k++)
                     {
-                        gmItemGetDirectStub(entryValue);
-                        if (mnItemCheckBattleUse(actorId, entryValue) != 0)
+                        gmItemGetDefinitionStub(entryValue);
+                        if (mnItemCheckBattleUse(actorId, entryValue) != ITEM_BATTLE_USE_OK)
                         {
                             list[count]   = entryValue;
                             pick[count++] = k;
@@ -681,8 +683,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands, Uint16 *actors, Sin
                         goto mark_visible;
                     selection = pick[choice];
                     parameter = selection;
-                    ability   = gmAbilityGetDirectStub(
-                        gmItemGetDirectStub(unit->inventory[selection])->abilityId);
+                    ability   = gmAbilityGetDefinitionStub(
+                        gmItemGetDefinitionStub(unit->inventory[selection])->abilityId);
                     cost                  = ability->range;
                     iconSprite            = &state->icons[1];
                     handle                = syVRAMCacheAllocateEntry(128);
@@ -1334,7 +1336,7 @@ Sint32 mnAnimateSelectionToEntry(Sint32 start, Sint32 command)
 // one or two files (starting on Continue); no New Game or Copy with three; with every file cleared
 // no Continue, and only Erase with three such files; then Battle and Update when they are enabled.
 // Returns the action chosen (FILE_ACTION) by its position; with Battle off, the action after Erase
-// is Update's. With no files it returns SAVE_ACTION_NEW_GAME at once, and -1 when cancelled or the
+// is Update's. With no files it returns FILE_ACTION_NEW_GAME at once, and -1 when cancelled or the
 // backup memory cannot be read.
 Sint32 mnFileListSelectAction(void)
 {
@@ -1349,7 +1351,7 @@ Sint32 mnFileListSelectAction(void)
     if (fileState < 0)
         return -1;
     if (fileState == 0)
-        return SAVE_ACTION_NEW_GAME;
+        return FILE_ACTION_NEW_GAME;
     if (fileState == BUP_FILE_COUNT)
         group = 1;
     else if (fileState == SAVE_SCAN_ALL_CLEARED + BUP_FILE_COUNT)
@@ -1380,8 +1382,8 @@ Sint32 mnFileListSelectAction(void)
 
         result       = MenuSaveSlotActionByPosition[result + (twice + group) * 2];
     }
-    if (TitleBattleOptionEnabled == 0 && result == SAVE_ACTION_BATTLE)
-        result = SAVE_ACTION_UPDATE;
+    if (TitleBattleOptionEnabled == 0 && result == FILE_ACTION_BATTLE)
+        result = FILE_ACTION_UPDATE;
     return result;
 }
 

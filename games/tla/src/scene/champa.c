@@ -20,18 +20,18 @@
 #include "field/actor_script.h"
 
 struct ACTOR;
-extern ACTOR_PLACE                 ChampaActorPlacementsOnceBriggsSailed[];
-extern MAP_GRID_METATILE_ANIMATION ChampaDoors[];
-extern CUE                         ChampaCues[];
-extern CUE                         ChampaCuesOnceBriggsSailed[];
-extern Uint16                      ChampaNoDoor[];
-extern Uint16                      ChampaSanctumDoorOpening[];
+extern ACTOR_PLACE ChampaActorPlacementsOnceBriggsSailed[];
+extern MAP_EDIT    ChampaDoors[];
+extern CUE         ChampaCues[];
+extern CUE         ChampaCuesOnceBriggsSailed[];
+extern Uint16      ChampaNoDoor[];
+extern Uint16      ChampaSanctumDoorOpening[];
 // Closes at once the portrait window of a speaker, if one is open (mnPortraitCloseWindow, through
 // the overlay's own import row).
-Sint32                             mnWindowCloseMatchingId();
+Sint32             mnWindowCloseMatchingId();
 
 // Sends an actor walking to where another stands, if it is on the map.
-static inline void                 scActorHeadToward(Sint32 id, Sint32 target)
+static inline void scActorHeadToward(Sint32 id, Sint32 target)
 {
     ACTOR *actor = fdActorGet(target);
 
@@ -173,7 +173,7 @@ void scChampaShrinkIntoTent(ACTOR *actor)
 // Walking into a door of Champa: it opens with a sound, Felix walks in (lined up on the door first
 // when `mode` is 0, straight on when 1) and the screen goes to the room behind it. The door's map
 // edit is not played.
-void scChampaOpenDoorAndEnter(const MAP_GRID_METATILE_ANIMATION *opening, Sint32 door, Sint32 mode)
+void scChampaOpenDoorAndEnter(const MAP_EDIT *opening, Sint32 door, Sint32 mode)
 {
     Sint32 id;
 
@@ -200,7 +200,7 @@ void scChampaOpenDoorAndEnter(const MAP_GRID_METATILE_ANIMATION *opening, Sint32
 // (SANCTUM_DOOR_ANIMATION), and the others he simply walks through.
 void scChampaEnterDoor(Sint32 door)
 {
-    MAP_GRID_METATILE_ANIMATION *table = ChampaDoors;
+    MAP_EDIT *table = ChampaDoors;
 
     if ((Uint32)(door - CHAMPA_TO_CHAMPA_ROOMS_SOUTHWEST_A) <= 1)
         fdActorGet(MainRoutineStateWork.leaderActorId)->update =
@@ -1545,6 +1545,9 @@ void scChampaMeetAlex(void)
     // "What you learned on this quest?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
+    // One unit past east. Sheba turns from due west by the south, toward the viewer, just as east
+    // itself would take her (fdActorStepAngle turns a half turn the same way), so the unit changes
+    // nothing on screen.
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_EAST + 1);
     scFieldScriptWait(25);
     scChampaJennaAndShebaLookPuzzled(ACTOR_JENNA, ACTOR_SHEBA);
@@ -1843,20 +1846,20 @@ ACTOR_PLACE ChampaActorPlacementsOnceBriggsSailed[] = {
 
 // A doorway with no door: nothing to open.
 Uint16 ChampaNoDoor[] = {
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEPS_END,
 };
 
 // The sanctum's door opening in two steps.
 Uint16 ChampaSanctumDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(36, 2, 2, 2, 6),
-    MAPGRID_ANIMATION_STEP(36, 4, 2, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(36, 2, 2, 2, 6),
+    MAP_EDIT_STEP_ROW(36, 4, 2, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 // clang-format on
 
 // The doors' map edits for scChampaOpenDoorAndEnter, which does not play them: the sanctum's, then
 // the others'. The sanctum's door opens through SANCTUM_DOOR_ANIMATION instead.
-MAP_GRID_METATILE_ANIMATION ChampaDoors[] = {
+MAP_EDIT ChampaDoors[] = {
     {ChampaSanctumDoorOpening, 29, 9},
     {ChampaNoDoor,             0,  0},
 };

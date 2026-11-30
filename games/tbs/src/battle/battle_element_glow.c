@@ -351,8 +351,8 @@ void btElementGlowPlay(Sint32 unitId, Sint32 element, Sint32 mode, Sint32 varian
     SCREEN_POINT         streakPos;
     BATTLE_STAGING_STATE pillarLaunch;
     BATTLE_STAGING_STATE burstLaunch;
-    // The heap slots read from the camera's, as the battle effects read theirs from the effect's
-    // (EFFECT_SLOT).
+    // The heap slots read from the camera's, as the battle effects read theirs from
+    // HEAP_SLOT_BATTLE_EFFECT.
     void               **slots = &HeapSlots[HEAP_SLOT_CAMERA];
     volatile Uint16     *ime;
     BATTLE_STATE        *battle = HEAP_SLOT_FROM(slots, HEAP_SLOT_CAMERA, HEAP_SLOT_BATTLE);

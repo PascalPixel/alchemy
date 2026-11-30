@@ -9358,7 +9358,7 @@ msgctxt "MsgSlotsControls"
 msgid "02315"
 msgstr "A スロットスタート Bやめる"
 
-msgctxt "MsgSlotsStopReels"
+msgctxt "MsgSlotsStop"
 msgid "02316"
 msgstr "R とめる"
 

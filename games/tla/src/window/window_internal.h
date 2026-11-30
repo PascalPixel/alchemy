@@ -134,6 +134,12 @@ enum
     TEXT_OUTLINE                   = 9,
     // The next entry is the line spacing; a glyph sprite sits half of it below its line's top.
     TEXT_LINE_SPACING              = 10,
+    // XXX (no evidence): what codes 11 and 12 (one operand) and 14 (two) are for, which drawing and
+    // measuring skip with their operands; only MsgLemuriaRoomsWhatInWhatsWithAll carries one (12,
+    // before "What's with all these bathrobes?!?"), so nothing the game shows tells them apart.
+    TEXT_UNUSED_11                 = 11,
+    TEXT_UNUSED_12                 = 12,
+    TEXT_UNUSED_14                 = 14,
     // The next entry is the window animation to run.
     TEXT_WINDOW_ANIMATION          = 15,
     // MESSAGE_ACTOR_NAME as mnMessageDecodeRaw keeps it, unexpanded: the next entry names the unit,

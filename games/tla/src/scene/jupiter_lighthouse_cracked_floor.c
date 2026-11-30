@@ -26,7 +26,7 @@
 Sint32 fdMapGridGetMetatileBehavior();
 
 // Set while the leader stands on the button by the door, which holds it open.
-#define FLAG_DOOR_BUTTON_HELD FLAG_SCENE_TEMP_00
+#define FLAG_DOOR_BUTTON_HELD FLAG_SCENE_TEMP(0x00)
 
 // The pillar the party pushes onto the button by the door, after the four winged statues in
 // ActorPlacements.
@@ -57,13 +57,21 @@ enum
     METATILE_BEHAVIOR_SINGLE_CRACKED_TILE = 43
 };
 
-// The entrances to the room of cracked tiles: up the stairs from the hall below, and down the
-// stairs from the room above.
-enum
+// The ways between rooms of this map: stairs up from the hall of the four winged statues, where
+// the cracked tiles drop the party, to the room of cracked tiles above it, and stairs up again
+// from that room's west corridor, by the stone door, to the room whose south passage leads to the
+// aerie's west; and a doorway from the statue hall's south passage into the room of the stairs
+// down to the left tower. A way's exit, the metatile that takes it and the entrance at its mouth
+// share its number, so the way back is the entrance the exit leads to.
+typedef enum JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WAY
 {
-    ENTRANCE_CRACKED_TILES_FROM_BELOW = 5,
-    ENTRANCE_CRACKED_TILES_FROM_ABOVE
-};
+    WAY_STATUE_HALL_UP_TO_CRACKED_TILES = 4,
+    WAY_CRACKED_TILES_DOWN_TO_STATUE_HALL,
+    WAY_CRACKED_TILES_UP_TO_AERIE_WEST_ROOM,
+    WAY_AERIE_WEST_ROOM_DOWN_TO_CRACKED_TILES,
+    WAY_STATUE_HALL_TO_LEFT_TOWER_STAIRS = 11,
+    WAY_LEFT_TOWER_STAIRS_TO_STATUE_HALL
+} JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WAY;
 
 // How scJupiterLighthouseOpenDoor opens the door: at once, as the room is set up, or grinding open
 // with a sound.
@@ -219,16 +227,20 @@ Sint32 scInit(void)
     }
     if (fdScriptGetFlag(FLAG_DOOR_BUTTON_HELD))
         scJupiterLighthouseOpenDoor(DOOR_OPEN_AT_ONCE);
-    if (MainRoutineStateWork.entrance >= ENTRANCE_CRACKED_TILES_FROM_BELOW
-        && MainRoutineStateWork.entrance <= ENTRANCE_CRACKED_TILES_FROM_ABOVE)
+    // Arriving in the room of cracked tiles by either of its stairs.
+    if (MainRoutineStateWork.entrance >= WAY_CRACKED_TILES_DOWN_TO_STATUE_HALL
+        && MainRoutineStateWork.entrance <= WAY_CRACKED_TILES_UP_TO_AERIE_WEST_ROOM)
     {
         scCrackedTileFind(
-            METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 20, 31);
+            METATILE_BEHAVIOR_CRACKED_TILE, FLAG_SCENE_TEMP(0x80), FLAG_AREA_TEMP(0x80), 20, 31);
     }
     else
     {
-        scCrackedTileFind(
-            METATILE_BEHAVIOR_SINGLE_CRACKED_TILE, FLAG_SCENE_TEMP_80, FLAG_AREA_TEMP_80, 21, 31);
+        scCrackedTileFind(METATILE_BEHAVIOR_SINGLE_CRACKED_TILE,
+                          FLAG_SCENE_TEMP(0x80),
+                          FLAG_AREA_TEMP(0x80),
+                          21,
+                          31);
         scCrackedTilePlaceLanding(
             21, -3, SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE));
     }
@@ -277,9 +289,9 @@ void scFieldEffectSpawn(Sint32                x,
 #include "shared/actor_emit_smoke.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add_counted.c"
 
 // Sets the priority the lit actors' sprites are drawn at.
@@ -305,10 +317,14 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_WEST,
                JupiterLighthouseAerie,
                JUPITER_LIGHTHOUSE_AERIE_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_WEST),
-    SCENE_EXIT(4, JupiterLighthouseCrackedFloor, 5),
-    SCENE_EXIT(5, JupiterLighthouseCrackedFloor, 4),
-    SCENE_EXIT(6, JupiterLighthouseCrackedFloor, 7),
-    SCENE_EXIT(7, JupiterLighthouseCrackedFloor, 6),
+    SCENE_EXIT(WAY_STATUE_HALL_UP_TO_CRACKED_TILES, JupiterLighthouseCrackedFloor,
+               WAY_CRACKED_TILES_DOWN_TO_STATUE_HALL),
+    SCENE_EXIT(WAY_CRACKED_TILES_DOWN_TO_STATUE_HALL, JupiterLighthouseCrackedFloor,
+               WAY_STATUE_HALL_UP_TO_CRACKED_TILES),
+    SCENE_EXIT(WAY_CRACKED_TILES_UP_TO_AERIE_WEST_ROOM, JupiterLighthouseCrackedFloor,
+               WAY_AERIE_WEST_ROOM_DOWN_TO_CRACKED_TILES),
+    SCENE_EXIT(WAY_AERIE_WEST_ROOM_DOWN_TO_CRACKED_TILES, JupiterLighthouseCrackedFloor,
+               WAY_CRACKED_TILES_UP_TO_AERIE_WEST_ROOM),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_SOUTH,
                JupiterLighthouseLeftTowerLower,
                JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_SOUTH),
@@ -318,8 +334,10 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST,
                JupiterLighthouseUpperHall,
                JUPITER_LIGHTHOUSE_UPPER_HALL_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_EAST),
-    SCENE_EXIT(11, JupiterLighthouseCrackedFloor, 12),
-    SCENE_EXIT(12, JupiterLighthouseCrackedFloor, 11),
+    SCENE_EXIT(WAY_STATUE_HALL_TO_LEFT_TOWER_STAIRS, JupiterLighthouseCrackedFloor,
+               WAY_LEFT_TOWER_STAIRS_TO_STATUE_HALL),
+    SCENE_EXIT(WAY_LEFT_TOWER_STAIRS_TO_STATUE_HALL, JupiterLighthouseCrackedFloor,
+               WAY_STATUE_HALL_TO_LEFT_TOWER_STAIRS),
     SCENE_EXIT(THROUGH_CRACKED_TILE, JupiterLighthouseCrackedFloor, THROUGH_CRACKED_TILE),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_NORTH,
                JupiterLighthouseLeftTowerLower,
@@ -371,10 +389,14 @@ CUE SceneCues[] = {
      CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_EAST},
     {CUE_EXIT, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_WEST,
      CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_AERIE_WEST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7, CONDITION_ALWAYS, 7},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, WAY_STATUE_HALL_UP_TO_CRACKED_TILES,
+     CONDITION_ALWAYS, WAY_STATUE_HALL_UP_TO_CRACKED_TILES},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, WAY_CRACKED_TILES_DOWN_TO_STATUE_HALL,
+     CONDITION_ALWAYS, WAY_CRACKED_TILES_DOWN_TO_STATUE_HALL},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, WAY_CRACKED_TILES_UP_TO_AERIE_WEST_ROOM,
+     CONDITION_ALWAYS, WAY_CRACKED_TILES_UP_TO_AERIE_WEST_ROOM},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, WAY_AERIE_WEST_ROOM_DOWN_TO_CRACKED_TILES,
+     CONDITION_ALWAYS, WAY_AERIE_WEST_ROOM_DOWN_TO_CRACKED_TILES},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_SOUTH,
      CONDITION_ALWAYS,
@@ -385,8 +407,10 @@ CUE SceneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST,
      CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_UPPER_HALL_EAST},
-    {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, 12},
+    {CUE_EXIT, WAY_STATUE_HALL_TO_LEFT_TOWER_STAIRS,
+     CONDITION_ALWAYS, WAY_STATUE_HALL_TO_LEFT_TOWER_STAIRS},
+    {CUE_EXIT, WAY_LEFT_TOWER_STAIRS_TO_STATUE_HALL,
+     CONDITION_ALWAYS, WAY_LEFT_TOWER_STAIRS_TO_STATUE_HALL},
     {CUE_STEP, CUE_DOOR_BUTTON,
      FLAG_JUPITER_LIGHTHOUSE_SHORTCUT_PILLAR_PLACED, SCRIPT_REF(scJupiterLighthouseStepOnButton)},
     {CUE_STEP, CUE_OFF_DOOR_BUTTON,

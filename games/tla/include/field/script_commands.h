@@ -140,9 +140,9 @@ Sint32 mnItemPickerRunToDropStub(Sint32 *member, Sint32 *slot);
 Sint32 fdActorScriptCheckOverlapStub(ACTOR *actor, VECTOR3 *pos);
 // fdActorGetSpriteId through its stub call: the sprite id the actor is drawn with, or 0 for none.
 Sint32 fdActorGetSpriteIdStub(ACTOR *actor);
-// fdMapGridCopyMetatileTilesMetatilesRect through its stub call: copies width by height metatiles
-// as they are from (fromX, fromZ) to (toX, toZ).
-void   fdMapGridCopyMetatileTilesMetatilesRectStub(
+// fdMapGridCopyDrawnPicturesRect through its stub call: copies width by height metatiles as they
+// are from (fromX, fromZ) to (toX, toZ).
+void   fdMapGridCopyDrawnPicturesRectStub(
       Sint32 toX, Sint32 toZ, Sint32 width, Sint32 height, Sint32 fromX, Sint32 fromZ);
 // fdActorScriptFindOverlappingActor through its stub call: the first solid actor the actor at
 // position would overlap, or NULL.

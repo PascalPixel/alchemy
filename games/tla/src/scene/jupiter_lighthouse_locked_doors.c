@@ -51,6 +51,25 @@ typedef enum JUPITER_LIGHTHOUSE_LOCKED_DOORS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_BLUE_DOOR_TELEPORTER      // pad in front of the blue door, metatile (41, 22)
 } JUPITER_LIGHTHOUSE_LOCKED_DOORS_METATILE_BEHAVIOR;
 
+// The ways between the level's rooms. The room the stairs up from the side halls reach has three
+// arched doorways in its north wall: the west one leads into the hall of the locked doors south of
+// the red door, the east one south of the blue door, and the middle one into the beam's room, at
+// its south-east corner. A way's exit, the metatile that takes it and the entrance at its mouth
+// share its number, so the way back is the entrance the exit leads to.
+typedef enum JUPITER_LIGHTHOUSE_LOCKED_DOORS_WAY
+{
+    WAY_STAIRS_ROOM_WEST_TO_RED_DOOR = 3,
+    WAY_RED_DOOR_TO_STAIRS_ROOM_WEST,
+    WAY_STAIRS_ROOM_TO_BEAM_ROOM,
+    WAY_BEAM_ROOM_TO_STAIRS_ROOM,
+    WAY_STAIRS_ROOM_EAST_TO_BLUE_DOOR,
+    WAY_BLUE_DOOR_TO_STAIRS_ROOM_EAST,
+    // Unused: onto the top of the beam, where riding it up from the central room lands (its
+    // entrance, JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM). No metatile
+    // of the map takes this exit and no script asks for it.
+    WAY_ONTO_BEAM_TOP = 11
+} JUPITER_LIGHTHOUSE_LOCKED_DOORS_WAY;
+
 // The level's blocks, numbering the rows of ActorPlacements.
 typedef enum JUPITER_LIGHTHOUSE_LOCKED_DOORS_ACTOR_ID
 {
@@ -103,7 +122,7 @@ void                         scJupiterLighthouseHideThePassage(void);
 void                         scJupiterLighthouseLeaveByRedDoorCyclone(void);
 void                         scJupiterLighthouseLeaveByBlueDoorCyclone(void);
 void                         scJupiterLighthouseTryLockedDoor(void);
-void                         scLightSpritesInitA(void);
+void                         scLightSpritesInitChannelPieces(void);
 
 const SCENE_ENTRANCE        *scGetEntrances(void)
 {
@@ -357,7 +376,7 @@ Sint32 scInit(void)
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.entrance
                == JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST)
-        fdActorArriveInRing(MainRoutineStateWork.leaderActorId);
+        fdActorAppearInWhirlwind(MainRoutineStateWork.leaderActorId);
     return 0;
 }
 
@@ -439,9 +458,9 @@ void scFieldEffectSpawn(Sint32                x,
 // Unused here: the aerie's angels and lid are not in this room.
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.
@@ -468,19 +487,25 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH,
                JupiterLighthouseSideHalls,
                JUPITER_LIGHTHOUSE_SIDE_HALLS_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_NORTH),
-    SCENE_EXIT(3, JupiterLighthouseLockedDoors, 4),
-    SCENE_EXIT(4, JupiterLighthouseLockedDoors, 3),
-    SCENE_EXIT(5, JupiterLighthouseLockedDoors, 6),
-    SCENE_EXIT(6, JupiterLighthouseLockedDoors, 5),
-    SCENE_EXIT(7, JupiterLighthouseLockedDoors, 8),
-    SCENE_EXIT(8, JupiterLighthouseLockedDoors, 7),
+    SCENE_EXIT(WAY_STAIRS_ROOM_WEST_TO_RED_DOOR, JupiterLighthouseLockedDoors,
+               WAY_RED_DOOR_TO_STAIRS_ROOM_WEST),
+    SCENE_EXIT(WAY_RED_DOOR_TO_STAIRS_ROOM_WEST, JupiterLighthouseLockedDoors,
+               WAY_STAIRS_ROOM_WEST_TO_RED_DOOR),
+    SCENE_EXIT(WAY_STAIRS_ROOM_TO_BEAM_ROOM, JupiterLighthouseLockedDoors,
+               WAY_BEAM_ROOM_TO_STAIRS_ROOM),
+    SCENE_EXIT(WAY_BEAM_ROOM_TO_STAIRS_ROOM, JupiterLighthouseLockedDoors,
+               WAY_STAIRS_ROOM_TO_BEAM_ROOM),
+    SCENE_EXIT(WAY_STAIRS_ROOM_EAST_TO_BLUE_DOOR, JupiterLighthouseLockedDoors,
+               WAY_BLUE_DOOR_TO_STAIRS_ROOM_EAST),
+    SCENE_EXIT(WAY_BLUE_DOOR_TO_STAIRS_ROOM_EAST, JupiterLighthouseLockedDoors,
+               WAY_STAIRS_ROOM_EAST_TO_BLUE_DOOR),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST,
                JupiterLighthouseTerraces,
                JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_WEST),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST,
                JupiterLighthouseTerraces,
                JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_LOCKED_DOORS_EAST),
-    SCENE_EXIT(11,
+    SCENE_EXIT(WAY_ONTO_BEAM_TOP,
                JupiterLighthouseLockedDoors,
                JUPITER_LIGHTHOUSE_LOCKED_DOORS_FROM_JUPITER_LIGHTHOUSE_CENTRAL_ROOM),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST,
@@ -536,19 +561,25 @@ CUE SceneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_NORTH},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
+    {CUE_EXIT, WAY_STAIRS_ROOM_WEST_TO_RED_DOOR,
+     CONDITION_ALWAYS, WAY_STAIRS_ROOM_WEST_TO_RED_DOOR},
+    {CUE_EXIT, WAY_RED_DOOR_TO_STAIRS_ROOM_WEST,
+     CONDITION_ALWAYS, WAY_RED_DOOR_TO_STAIRS_ROOM_WEST},
+    {CUE_EXIT, WAY_STAIRS_ROOM_TO_BEAM_ROOM,
+     CONDITION_ALWAYS, WAY_STAIRS_ROOM_TO_BEAM_ROOM},
+    {CUE_EXIT, WAY_BEAM_ROOM_TO_STAIRS_ROOM,
+     CONDITION_ALWAYS, WAY_BEAM_ROOM_TO_STAIRS_ROOM},
+    {CUE_EXIT, WAY_STAIRS_ROOM_EAST_TO_BLUE_DOOR,
+     CONDITION_ALWAYS, WAY_STAIRS_ROOM_EAST_TO_BLUE_DOOR},
+    {CUE_EXIT, WAY_BLUE_DOOR_TO_STAIRS_ROOM_EAST,
+     CONDITION_ALWAYS, WAY_BLUE_DOOR_TO_STAIRS_ROOM_EAST},
     {CUE_EXIT,
      JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_TERRACES_WEST},
     {CUE_EXIT,
      JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_TERRACES_EAST},
-    {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
+    {CUE_EXIT, WAY_ONTO_BEAM_TOP, CONDITION_ALWAYS, WAY_ONTO_BEAM_TOP},
     {CUE_EXIT,
      JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST},

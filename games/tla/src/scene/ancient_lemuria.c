@@ -439,8 +439,8 @@ Sint32 scPrepareMap(void)
         syGameFlagSet(FLAG_LEMURIA_OTHER_WAY_IN);
     if (syGameFlagGet(FLAG_LEMURIA_OTHER_WAY_IN))
     {
-        fdMapGridCopyMetatileTilesMetatilesRect(38, 47, 26, 12, 8, 47);
-        fdMapGridCopyMetatileTilesMetatilesRect(102, 47, 26, 12, 72, 47);
+        fdMapGridCopyDrawnPicturesRect(38, 47, 26, 12, 8, 47);
+        fdMapGridCopyDrawnPicturesRect(102, 47, 26, 12, 72, 47);
         fdMapCopyMetatileAttributeRect(38, 47, 26, 12, 8, 47);
     }
     return 0;

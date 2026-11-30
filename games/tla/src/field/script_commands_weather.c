@@ -64,8 +64,8 @@ void fdGroundParticlesUpdate(void)
 
 // This game's rain each tick (fdWeatherStartRain), outside Mars Lighthouse and on its ledges: each
 // of the 64 streaks falls down and to the right onto a spot on the ground, a pair of
-// GroundParticlesOffsets a tick, and then starts again 12 ticks up from a random spot (x within -64
-// to +192, z within -128 to +128 pixels of the map's focus). FLAG_WEATHER_HELD holds them where
+// WeatherRainStreakOffsets a tick, and then starts again 12 ticks up from a random spot (x within
+// -64 to +192, z within -128 to +128 pixels of the map's focus). FLAG_WEATHER_HELD holds them where
 // they are.
 void fdWeatherUpdateRain(void)
 {
@@ -89,7 +89,7 @@ void fdWeatherUpdateRain(void)
         // UB: a streak started at 12 ticks reads its first offsets one pair past the table's end,
         // FieldEffectSparklePictures's first row: for that tick it is drawn 2 pixels left of its
         // spot and 12 below it. UBFIX starts it at 11.
-        frame = &GroundParticlesOffsets[2 * particle->timer];
+        frame = &WeatherRainStreakOffsets[2 * particle->timer];
         x     = (particle->posX - originX) / toFIXED(1) + *frame++;
         y     = (particle->posZ - particle->posY - originZ) / toFIXED(1) + *frame++;
         if (x >= -16 && x < DISPLAY_WIDTH && y >= -32 && y < DISPLAY_HEIGHT)

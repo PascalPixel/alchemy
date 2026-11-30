@@ -426,7 +426,7 @@ extern const Sint32          FieldEffectLongEffectScript[];
 extern const Uint32          FieldEffectPulseScales[];
 extern const Sint16          LineScrollWaveSine[];
 extern const Sint16          WeatherRainSplashFrames[];
-extern const Sint16          GroundParticlesOffsets[];
+extern const Sint16          WeatherRainStreakOffsets[];
 extern const SPARKLE_PICTURE FieldEffectSparklePictures[];
 // The ground particles' tiles, byte LZ (field_effect_particles.list.tsv).
 extern const Uint8           WeatherParticleTiles[];

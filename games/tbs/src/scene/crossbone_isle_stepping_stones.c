@@ -208,8 +208,8 @@ enum
     // the flat ground of the stream bed, 32 pixels below, as the metatile south of it has.
     // Metatiles (24, 3) and (24, 4), in the cliff at the top of the map, keep the raised and
     // drained ones.
-    // XXX: what the raised ground lets Isaac do there; a walk off the floating log beside it with
-    // the water raised would settle it.
+    // Raised, it gives Isaac nothing to do there: walking south from the ground north of it he
+    // stops at the cliff's edge, where with the water drained he steps down onto the foothold.
     CLIFF_NOTCH_COLUMN       = 24,
     CLIFF_NOTCH_ROW          = 8,
     RAISED_CLIFF_NOTCH_ROW   = 3,
@@ -1089,8 +1089,9 @@ static Sint32 scCrossboneIsleSteppingStonesSyncPriorityIfAhead(ACTOR *front, ACT
 // Isaac's feet is walked over, drawn under him and not solid. A pillar none of this touches goes
 // back to the priority its place gives it.
 //
-// XXX: what the player would see without it; a push of a pillar looks the same either way, and a
-// walk behind a pillar and over a sunken one, with it and without it, would settle it.
+// Nothing visible happens without it: Isaac walking west past the stack at metatile (40, 11) and
+// jumping onto it, and pushing the stack at (42, 24) east off into the pit, look the same frame for
+// frame with it and with it returning at once.
 static UNREAD_RESULT scCrossboneIsleSteppingStonesUpdateActorPriority(ACTOR *actor)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);

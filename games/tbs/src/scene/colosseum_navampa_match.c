@@ -103,9 +103,9 @@ typedef enum STANDING_LOG_ANIMATION
 
 // The long log's roll through pictures 10 to 13 (log_north_south.tsv), which it plays rolling west,
 // where Vale Cave and Kolima's floodgate play it as LOG_ANIMATION_ROLL_EAST. Rolling east it plays
-// the same pictures backwards, LOG_ANIMATION_ROLL_WEST. XXX: which way pictures 10 to 13 turn the
-// log; a recording of the long log rolled each way, beside one of Vale Cave's west log, would
-// settle it.
+// the same pictures backwards, LOG_ANIMATION_ROLL_WEST. Nothing on screen tells the two apart:
+// each of pictures 10 to 13 draws the bark and the rings of the cut end afresh, with no mark
+// carried from one picture to the next, so the log is seen turning but neither way in particular.
 #define LONG_LOG_ANIMATION_ROLL_WEST 2
 
 // The Wall Wedge's operator's poses (young_man_with_fair_hair.tsv's held pictures 54 to 56), in

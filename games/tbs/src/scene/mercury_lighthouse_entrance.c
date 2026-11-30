@@ -27,7 +27,7 @@
 //       shimmering. From then on the tile in the water below her hands gives
 //       Isaac up to three lights, each hop out onto open water spends one, and
 // a light holds him up where he lands (the helpers of
-//       shared/mercury_lighthouse_pillar.c). Dropping into this room through
+//       shared/mercury_lighthouse_column.c). Dropping into this room through
 // the hole upstairs, the first time, Isaac lands on that tile in a burst, and
 //       until Ply has worked the post's words appear.
 // - The twin fountains, north of the goddess's room, two pools under
@@ -77,7 +77,7 @@
 #include "field/field_effect.h"
 #include "graphics/graphics.h"
 #include "scene/mercury_lighthouse_lights.h"
-#include "scene/mercury_lighthouse_pillar.h"
+#include "scene/mercury_lighthouse_column.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
 
@@ -741,7 +741,7 @@ static void scMercuryLighthouseSpawnRipple(ACTOR *src)
     }
 }
 
-#include "shared/mercury_lighthouse_pillar.c"
+#include "shared/mercury_lighthouse_column.c"
 
 #include "shared/field_effect_duration_scripts.c"
 
@@ -768,7 +768,7 @@ Sint32 MercuryLighthouseLightOutScript[] = {
     SC_RELEASE,
 };
 
-#include "shared/mercury_lighthouse_pillar_tables.c"
+#include "shared/mercury_lighthouse_column_tables.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

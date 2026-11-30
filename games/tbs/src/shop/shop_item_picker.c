@@ -25,8 +25,8 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
     cursorAnchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
     cursorAnchor->kind   = WINDOW_SPRITE_PLAIN;
     mnCursorSetPosImmediate(&shop->cursor, -32, 112);
-    shop->cursor.anchor = cursorAnchor;
-    shop->cursorFrame   = SHOP_CURSOR_ENTER_TICKS;
+    shop->cursor.anchor   = cursorAnchor;
+    shop->cursorMoveTicks = SHOP_CURSOR_ENTER_TICKS;
     mnCreatePartyFiguresStub(partyWindow, 2, 0, 8, 0);
 
     while (1)
@@ -37,7 +37,7 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
             memberIndex = (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
             unitId      = shop->partyMemberIds[memberIndex];
             mnCursorPlace(partyWindow, memberIndex * 24 - 12, 0);
-            shop->cursorFrame = 3;
+            shop->cursorMoveTicks = 3;
             mnShopDrawParty(partyWindow, memberIndex, 0);
             mnShopDrawMemberItems(shop->itemWindow, unitId);
         }
@@ -56,7 +56,7 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
             if (itemSlot == -1)
             {
                 shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
-                shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+                shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
                 redraw                      = TRUE;
                 continue;
             }
@@ -132,7 +132,7 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
         ITEM_PICKER_WINDOW_X, 8, ITEM_PICKER_WINDOW_WIDTH, 4, WINDOW_FLAG_INSTANT);
     descriptionWindow           = mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
-    shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+    shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
     slot                        = 0;
 
     while (1)
@@ -149,7 +149,7 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
             x      = slot % SHOP_INVENTORY_COLUMNS << 4;
             y      = (slot / SHOP_INVENTORY_COLUMNS << 4) + 8;
             mnCursorPlace(window, x, y);
-            shop->cursorFrame = 3;
+            shop->cursorMoveTicks = 3;
             mnItemPickerDrawItem(priceWindow, unitId, slot);
             mnShopDrawMessage(descriptionWindow, itemId + MsgItemPlainName);
         }

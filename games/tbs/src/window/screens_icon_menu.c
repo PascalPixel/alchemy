@@ -416,7 +416,7 @@ Sint32 mnFieldMenuSelectCommand(Sint32 selection)
     Sint32 result;
     Sint8 *commandPositions;
 
-    if (gmPartySumDjinnCountsStub(-1) == 0)
+    if (gmPartySumDjinnCountsStub(DJINN_ALL_ELEMENTS) == 0)
     {
         group = 1;
     }
@@ -482,7 +482,7 @@ typedef enum FILE_ACTION_ROW
 // The File Screen's row of icons, from the save summaries: New Game, Continue, Copy and Erase for
 // one or two files (starting on Continue); no New Game or Copy with three; with every file cleared
 // no Continue, and only Erase with three such files; then Battle and Send when they are enabled.
-// Returns the action chosen (FILE_ACTION) by its position. With no files it returns 0 at once, and
+// Returns the action chosen (SAVE_ACTION) by its position. With no files it returns 0 at once, and
 // -1 when cancelled or the backup memory cannot be read.
 Sint32 mnFileListSelectAction(void)
 {
@@ -676,7 +676,7 @@ void mnTransferMethodDrawHelp(void)
 }
 #endif
 
-// Selects either the transfer method or the password level (enum RESOURCE_LAYOUT_MODE).
+// Selects either the transfer method or the password level (enum SEND_OPTION_MENU).
 Sint32 mnIconMenuChooseSendOption(Sint32 mode)
 {
     ICON_MENU_STATE *state;

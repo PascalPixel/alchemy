@@ -282,7 +282,7 @@ static void   scLeaderSlideOnIce(void);
 // A sick person trembles: a quick squash, then a pause.
 static Sint32 scImilUpdateTremble(ACTOR *actor)
 {
-    switch (actor->timer)
+    switch (actor->scriptParameter)
     {
         case 6:
             actor->scaleX -= toFIXED(1) / 4;
@@ -299,17 +299,17 @@ static Sint32 scImilUpdateTremble(ACTOR *actor)
         case 0:
             actor->scaleX += toFIXED(1) / 16;
             actor->scaleY -= toFIXED(1) / 32;
-            if (actor->userValue != 0)
+            if (actor->footprintSide != 0)
             {
-                actor->timer = (Uint32)syRandomNext() % 40 + 40;
+                actor->scriptParameter = (Uint32)syRandomNext() % 40 + 40;
             }
             else
             {
-                actor->timer = (Uint32)syRandomNext() % 20 + 20;
+                actor->scriptParameter = (Uint32)syRandomNext() % 20 + 20;
             }
             break;
     }
-    actor->timer--;
+    actor->scriptParameter--;
     return 1;
 }
 
@@ -513,7 +513,7 @@ static void scImilTalkToOldMan(void)
         else
         {
             fdScriptStart();
-            fdActorGet(ACTOR_OLD_MAN)->timer = 10;
+            fdActorGet(ACTOR_OLD_MAN)->scriptParameter = 10;
             fdActorSetScript(ACTOR_OLD_MAN, ImilTrembleScript);
             fdScriptSetMessageId(MsgMercuryOoohHelpMe);
             // "Oooh... Help me..."
@@ -977,8 +977,8 @@ Sint32 scInit(void)
             gmFlagClear(FLAG_IMIL_NO_FOOTPRINTS);
             gmFlagClear(FLAG_IMIL_FOOTPRINTS);
         }
-        leader->timer     = 0;
-        leader->userValue = 0;
+        leader->scriptParameter = 0;
+        leader->footprintSide   = 0;
         sySetTickEvent(scImilSpawnChimneySmoke, EVENT_PASS_TICK);
         sySetTickEvent(scImilUpdateFootprints, EVENT_PASS_TICK);
         fdActorSetSpritePriority(ACTOR_SNOWMAN, 1);
@@ -1036,8 +1036,8 @@ Sint32 scInit(void)
                 if (gmFlagGet(FLAG_IMIL_MIA_SENT_FOR))
                 {
                     fdActorSetPos(ACTOR_OLD_WOMAN, 149, 116);
-                    fdActorGet(ACTOR_OLD_WOMAN)->facing  = FACING_EAST;
-                    fdActorGet(ACTOR_OLD_MAN)->userValue = 0;
+                    fdActorGet(ACTOR_OLD_WOMAN)->facing      = FACING_EAST;
+                    fdActorGet(ACTOR_OLD_MAN)->footprintSide = 0;
                     fdActorSetScript(ACTOR_OLD_MAN, ImilTrembleScript);
                 }
                 else
@@ -1050,7 +1050,7 @@ Sint32 scInit(void)
         {
             if (!gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY))
             {
-                fdActorGet(ACTOR_SICK_OLD_MAN)->userValue = 1;
+                fdActorGet(ACTOR_SICK_OLD_MAN)->footprintSide = 1;
                 fdActorSetScript(ACTOR_SICK_OLD_MAN, ImilTrembleScript);
             }
         }
@@ -1214,9 +1214,9 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     fdScriptWait(40);
     fdActorSetSpeed(ACTOR_MIA, 1);
-    fdActorGet(ACTOR_MIA)->timer = 0;
+    fdActorGet(ACTOR_MIA)->scriptParameter = 0;
     fdActorSetScript(ACTOR_MIA, ImilMiaCheckRoomScript);
-    while (fdActorGet(ACTOR_MIA)->timer == 0)
+    while (fdActorGet(ACTOR_MIA)->scriptParameter == 0)
     {
         sySynch(1);
     }
@@ -1263,9 +1263,9 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdActorStop(ACTOR_GARET);
     fdActorStop(ACTOR_IVAN);
     fdActorSetSpeed(ACTOR_MIA, 3);
-    fdActorGet(ACTOR_MIA)->timer = 0;
+    fdActorGet(ACTOR_MIA)->scriptParameter = 0;
     fdActorSetScript(ACTOR_MIA, ImilMiaRunOutScript);
-    while (fdActorGet(ACTOR_MIA)->timer == 0)
+    while (fdActorGet(ACTOR_MIA)->scriptParameter == 0)
     {
         sySynch(1);
     }
@@ -1313,16 +1313,16 @@ UNUSED static void scImilUpdateSpiralIn(ACTOR *actor)
 
     if (actor != NULL)
     {
-        countdown    = (Uint16)actor->timer - 1;
-        actor->timer = countdown;
-        ticksLeft    = (Sint16)countdown;
+        countdown              = (Uint16)actor->scriptParameter - 1;
+        actor->scriptParameter = countdown;
+        ticksLeft              = (Sint16)countdown;
         if (ticksLeft != 0)
         {
             point[0] = ImilEffectCenter[0];
             point[1] = ImilEffectCenter[1] + toFIXED(8);
             point[2] = ImilEffectCenter[2];
             syVectorAddPolarOffset(
-                toFIXED(ticksLeft), ticksLeft * (TRIG_TURN / 32) + actor->userValue, point);
+                toFIXED(ticksLeft), ticksLeft * (TRIG_TURN / 32) + actor->footprintSide, point);
             actor->x.fixed = point[0];
             actor->y.fixed = point[1];
             actor->z.fixed = point[2];
@@ -1343,9 +1343,9 @@ UNUSED static void scImilSwayAndSpark(ACTOR *actor)
     Sint32 radius;
 
     actor->x.fixed =
-        ImilEffectCenter[0] + syMulFX(toFIXED(6), sySin(actor->timer * (TRIG_TURN / 64)));
-    actor->timer++;
-    actor->timer = (actor->timer + 64) % 64;
+        ImilEffectCenter[0] + syMulFX(toFIXED(6), sySin(actor->scriptParameter * (TRIG_TURN / 64)));
+    actor->scriptParameter++;
+    actor->scriptParameter = (actor->scriptParameter + 64) % 64;
     if (TickCount % 3 == 0)
     {
         SET_VECTOR(pos, actor->x.fixed, actor->y.fixed + toFIXED(2), actor->z.fixed);
@@ -1396,7 +1396,7 @@ static void scImilInitSmoke(ACTOR *smoke)
     SPR *sprite;
 
     smoke->motionFlags      = 0;
-    smoke->timer            = 0;
+    smoke->scriptParameter  = 0;
     smoke->priorityFlags   &= ~ACTOR_PRIORITY_AUTOMATIC;
 
     sprite                  = smoke->sprite;

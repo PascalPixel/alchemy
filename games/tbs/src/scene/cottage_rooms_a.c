@@ -178,12 +178,12 @@ static void scCottageRoomsASpawnSleepZ(void);
 // Moves and grows a Z drifting up from Garet's sleeping grandfather.
 static Sint32 scCottageRoomsAAdvanceSleepZ(ACTOR *actor)
 {
-    actor->x.fixed += actor->timer * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
-    actor->y.fixed += actor->userValue * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
-    actor->scaleX  += toFIXED(1) / 40;
-    actor->scaleY  += toFIXED(1) / 40;
-    actor->timer   += 5;
-    actor->userValue--;
+    actor->x.fixed         += actor->scriptParameter * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
+    actor->y.fixed         += actor->footprintSide * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
+    actor->scaleX          += toFIXED(1) / 40;
+    actor->scaleY          += toFIXED(1) / 40;
+    actor->scriptParameter += 5;
+    actor->footprintSide--;
     return 0;
 }
 
@@ -918,12 +918,12 @@ static void scCottageRoomsASpawnSleepZ(void)
     actor->scaleX = toFIXED(2) / 5;
     actor->scaleY = toFIXED(2) / 5;
     {
-        FIXED height     = actor->y.fixed + toFIXED(24);
+        FIXED height           = actor->y.fixed + toFIXED(24);
 
-        actor->y.fixed   = height;
-        actor->targetY   = height;
-        actor->timer     = 25;
-        actor->userValue = SLEEP_Z_STEPS_PER_PIXEL / 2;
+        actor->y.fixed         = height;
+        actor->targetY         = height;
+        actor->scriptParameter = 25;
+        actor->footprintSide   = SLEEP_Z_STEPS_PER_PIXEL / 2;
     }
     fdActorSetScript(actorId, CottageRoomsASleepZScript);
 }

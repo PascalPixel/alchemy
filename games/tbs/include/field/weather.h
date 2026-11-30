@@ -32,7 +32,7 @@ typedef struct WEATHER_PARTICLE
     FIXED  posX;             // World position, in 16.16 pixels.
     Sint32 posY;             // The ground's height there.
     FIXED  posZ;             // World position, in 16.16 pixels.
-    Sint32 delay;            // Motes: height risen; sparkles: phase within a burst.
+    Sint32 rise;             // Motes: height risen; sparkles: phase within a burst.
     Uint16 timer;            // Ticks left; zero frees the particle.
 } WEATHER_PARTICLE;
 

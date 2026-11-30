@@ -63,9 +63,9 @@
 //   (FLAG_TUNNEL_RUINS_FIRST_STONE_SET on), and the Douse pillar soaked and
 //   its Frost target frozen.
 //
-// Each balance platform's timer is its weight. Both start at 3. A carved stone set on one adds one
-// to it and takes one from the other. BalancePlatformHeights turns each weight into the platform's
-// height.
+// Each balance platform's scriptParameter is its weight. Both start at 3. A carved stone set on one
+// adds one to it and takes one from the other. BalancePlatformHeights turns each weight into the
+// platform's height.
 //
 // Coming into the balance's room from the north, out of the first scene, sets the balance up empty.
 // Coming back up from the south (TUNNEL_RUINS_LADY_STATUES_BALANCE_SOUTH) sets all three stones on
@@ -814,7 +814,7 @@ static void scTunnelRuinsSinkNorthwestPillar(void)
     {
         fdScriptWait(30);
         // A black mask over the floor south of the pillar hides its foot as it sinks.
-        floorMask           = fdActorPrepare(744, 0, 184, SPRITE_CAPPED_PILLAR);
+        floorMask           = scPlaceTranslucentBlackActor(744, 0, 184, SPRITE_CAPPED_PILLAR);
         // The pillar sinks a pixel every three ticks, raising dust around it.
         options.startScaleX = toFIXED(3) / 5;
         options.startScaleY = toFIXED(3) / 5;
@@ -895,7 +895,7 @@ static void scTunnelRuinsSinkSoutheastPillar(void)
         if (gmFlagGet(FLAG_TUNNEL_RUINS_SOUTHEAST_PILLAR_SOAKED) != 0)
         {
             fdScriptWait(30);
-            floorMask           = fdActorPrepare(770, 0, 274, SPRITE_CRATE);
+            floorMask           = scPlaceTranslucentBlackActor(770, 0, 274, SPRITE_CRATE);
             options.startScaleX = toFIXED(3) / 5;
             options.startScaleY = toFIXED(3) / 5;
             options.palette     = SPRITE_COLOR_WHITE;
@@ -1055,10 +1055,10 @@ static void scTunnelRuinsFreezeDousePillarFrostTarget(void)
 }
 
 // A carved stone set on the balance rides up and down with the platform or stone it rests on, 16
-// pixels above it. Its timer holds that actor.
+// pixels above it. Its scriptParameter holds that actor.
 static UNREAD_RESULT scTunnelRuinsRideStoneBelow(ACTOR *supportedActor)
 {
-    ACTOR *supportingActor  = fdActorGet(supportedActor->timer);
+    ACTOR *supportingActor  = fdActorGet(supportedActor->scriptParameter);
 
     supportedActor->y.fixed = supportingActor->y.fixed + toFIXED(16);
     RETURN_UNREAD(0);
@@ -1080,20 +1080,22 @@ static void scTunnelRuinsSettleBalance(Sint32 ticks)
     {
         sySoundPlay(SE_SETTLE);
     }
-    scFieldActorSetMoveTargetFX(fdActorGet(ACTOR_BALANCE_WEST),
-                                fdActorGet(ACTOR_BALANCE_WEST)->x.fixed,
-                                BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_WEST)->timer],
-                                fdActorGet(ACTOR_BALANCE_WEST)->z.fixed);
-    scFieldActorSetMoveTargetFX(fdActorGet(ACTOR_BALANCE_EAST),
-                                fdActorGet(ACTOR_BALANCE_EAST)->x.fixed,
-                                BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_EAST)->timer],
-                                fdActorGet(ACTOR_BALANCE_EAST)->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        fdActorGet(ACTOR_BALANCE_WEST),
+        fdActorGet(ACTOR_BALANCE_WEST)->x.fixed,
+        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter],
+        fdActorGet(ACTOR_BALANCE_WEST)->z.fixed);
+    scFieldActorSetMoveTargetFX(
+        fdActorGet(ACTOR_BALANCE_EAST),
+        fdActorGet(ACTOR_BALANCE_EAST)->x.fixed,
+        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter],
+        fdActorGet(ACTOR_BALANCE_EAST)->z.fixed);
     fdActorWaitForMoveById(ACTOR_BALANCE_WEST);
     fdActorWaitForMoveById(ACTOR_BALANCE_EAST);
     fdActorGet(ACTOR_BALANCE_WEST)->y.fixed =
-        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_WEST)->timer];
+        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter];
     fdActorGet(ACTOR_BALANCE_EAST)->y.fixed =
-        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_EAST)->timer];
+        BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter];
     if (ticks != 0)
     {
         sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
@@ -1141,8 +1143,8 @@ static void scTunnelRuinsDropStoneOnStack(Sint32 actorId)
         if (highestHeight > fdActorGet(candidateId)->y.fixed + toFIXED(16))
             continue;
 
-        highestHeight              = fdActorGet(candidateId)->y.fixed + toFIXED(16);
-        fdActorGet(actorId)->timer = candidateId;
+        highestHeight                        = fdActorGet(candidateId)->y.fixed + toFIXED(16);
+        fdActorGet(actorId)->scriptParameter = candidateId;
     }
 
     fdActorSetSpeed(actorId, 4);
@@ -1196,13 +1198,13 @@ static void scTunnelRuinsSetStoneOnBalance(void)
         if (FIELD_METATILE(fdActorGet(i + ACTOR_WEST_CARRY_STONE)->z.fixed) == 9
             && gmFlagGet(i + FLAG_TUNNEL_RUINS_FIRST_STONE_SET) == 0)
         {
-            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->groundHeight = 0;
-            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->velocityY    = 0;
-            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->targetY      = ACTOR_NO_TARGET;
-            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->motionFlags  = 0;
-            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->timer        = 0;
+            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->groundHeight    = 0;
+            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->velocityY       = 0;
+            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->targetY         = ACTOR_NO_TARGET;
+            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->motionFlags     = 0;
+            fdActorGet(i + ACTOR_WEST_CARRY_STONE)->scriptParameter = 0;
             // The carved stone set down takes the place of the first carved stone not yet set.
-            settledIndex                                         = i;
+            settledIndex                                            = i;
             for (j = 0; j < i; j++)
             {
                 if (gmFlagGet(FLAG_TUNNEL_RUINS_FIRST_STONE_SET + j) == 0)
@@ -1223,11 +1225,11 @@ static void scTunnelRuinsSetStoneOnBalance(void)
                     break;
                 }
             }
-            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->groundHeight = 0;
-            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->velocityY    = 0;
-            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->targetY      = ACTOR_NO_TARGET;
-            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->motionFlags  = 0;
-            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->timer        = 0;
+            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->groundHeight    = 0;
+            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->velocityY       = 0;
+            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->targetY         = ACTOR_NO_TARGET;
+            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->motionFlags     = 0;
+            fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->scriptParameter = 0;
             // The camera turns to the balance as the carved stone drops and the platforms move.
             fdCameraSetSpeed(3);
             fdCameraGetActor()->motionFlags = 0;
@@ -1237,13 +1239,13 @@ static void scTunnelRuinsSetStoneOnBalance(void)
             // A stone on the west platform, in map column 8, weighs it down and raises the east.
             if (FIELD_METATILE(fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->x.fixed) == 8)
             {
-                fdActorGet(ACTOR_BALANCE_WEST)->timer++;
-                (fdActorGet(ACTOR_BALANCE_EAST)->timer)--;
+                fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter++;
+                (fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter)--;
             }
             else
             {
-                (fdActorGet(ACTOR_BALANCE_WEST)->timer)--;
-                fdActorGet(ACTOR_BALANCE_EAST)->timer++;
+                (fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter)--;
+                fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter++;
             }
             fdActorGet(settledIndex + ACTOR_WEST_CARRY_STONE)->update =
                 (void (*)(ACTOR *))scTunnelRuinsRideStoneBelow;
@@ -1799,16 +1801,16 @@ Sint32 scInit(void)
             case TUNNEL_RUINS_LADY_STATUES_BALANCE_SOUTH:
                 if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
                 {
-                    fdActorGet(ACTOR_BALANCE_WEST)->motionFlags     = 0;
-                    fdActorGet(ACTOR_BALANCE_EAST)->motionFlags     = 0;
-                    fdActorGet(ACTOR_BALANCE_WEST)->y.fixed         = -toFIXED(48);
-                    fdActorGet(ACTOR_BALANCE_EAST)->y.fixed         = -toFIXED(48);
-                    fdActorGet(ACTOR_BALANCE_WEST)->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-                    fdActorGet(ACTOR_BALANCE_EAST)->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-                    fdActorGet(ACTOR_BALANCE_WEST)->collisionFlags &= ~ACTOR_SOLID;
-                    fdActorGet(ACTOR_BALANCE_EAST)->collisionFlags &= ~ACTOR_SOLID;
-                    fdActorGet(ACTOR_BALANCE_WEST)->timer           = 3;
-                    fdActorGet(ACTOR_BALANCE_EAST)->timer           = 3;
+                    fdActorGet(ACTOR_BALANCE_WEST)->motionFlags      = 0;
+                    fdActorGet(ACTOR_BALANCE_EAST)->motionFlags      = 0;
+                    fdActorGet(ACTOR_BALANCE_WEST)->y.fixed          = -toFIXED(48);
+                    fdActorGet(ACTOR_BALANCE_EAST)->y.fixed          = -toFIXED(48);
+                    fdActorGet(ACTOR_BALANCE_WEST)->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
+                    fdActorGet(ACTOR_BALANCE_EAST)->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
+                    fdActorGet(ACTOR_BALANCE_WEST)->collisionFlags  &= ~ACTOR_SOLID;
+                    fdActorGet(ACTOR_BALANCE_EAST)->collisionFlags  &= ~ACTOR_SOLID;
+                    fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter  = 3;
+                    fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter  = 3;
                     fdActorSetSpritePriority(ACTOR_BALANCE_WEST, 1);
                     fdActorSetSpritePriority(ACTOR_BALANCE_EAST, 1);
                     fdActorGet(ACTOR_WEST_CARRY_STONE)->motionFlags   = 0;
@@ -1817,27 +1819,27 @@ Sint32 scInit(void)
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_WEST_CARRY_STONE), 0);
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_MIDDLE_CARRY_STONE), 0);
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_EAST_CARRY_STONE), 0);
-                    fdActorGet(ACTOR_WEST_CARRY_STONE)->timer   = 0;
-                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->timer = 0;
-                    fdActorGet(ACTOR_EAST_CARRY_STONE)->timer   = 0;
+                    fdActorGet(ACTOR_WEST_CARRY_STONE)->scriptParameter   = 0;
+                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->scriptParameter = 0;
+                    fdActorGet(ACTOR_EAST_CARRY_STONE)->scriptParameter   = 0;
                     if (MainRoutineStateWork.entrance != TUNNEL_RUINS_LADY_STATUES_BALANCE_SOUTH)
                         break;
-                    fdActorGet(ACTOR_BALANCE_WEST)->y.fixed = -toFIXED(32);
-                    fdActorGet(ACTOR_BALANCE_EAST)->y.fixed = -toFIXED(64);
-                    fdActorGet(ACTOR_BALANCE_WEST)->timer   = 2;
-                    fdActorGet(ACTOR_BALANCE_EAST)->timer   = 4;
+                    fdActorGet(ACTOR_BALANCE_WEST)->y.fixed         = -toFIXED(32);
+                    fdActorGet(ACTOR_BALANCE_EAST)->y.fixed         = -toFIXED(64);
+                    fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter = 2;
+                    fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter = 4;
                     fdActorSetPos(ACTOR_WEST_CARRY_STONE, 200, 152);
-                    fdActorGet(ACTOR_WEST_CARRY_STONE)->timer          = ACTOR_BALANCE_EAST;
-                    fdActorGet(ACTOR_WEST_CARRY_STONE)->update         = UPDATE_RIDE_STONE_BELOW;
-                    fdActorGet(ACTOR_WEST_CARRY_STONE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+                    fdActorGet(ACTOR_WEST_CARRY_STONE)->scriptParameter  = ACTOR_BALANCE_EAST;
+                    fdActorGet(ACTOR_WEST_CARRY_STONE)->update           = UPDATE_RIDE_STONE_BELOW;
+                    fdActorGet(ACTOR_WEST_CARRY_STONE)->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
                     fdActorSetPos(ACTOR_MIDDLE_CARRY_STONE, 200, 152);
-                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->timer          = ACTOR_WEST_CARRY_STONE;
-                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->update         = UPDATE_RIDE_STONE_BELOW;
+                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->scriptParameter = ACTOR_WEST_CARRY_STONE;
+                    fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->update          = UPDATE_RIDE_STONE_BELOW;
                     fdActorGet(ACTOR_MIDDLE_CARRY_STONE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
                     fdActorSetPos(ACTOR_EAST_CARRY_STONE, 136, 152);
-                    fdActorGet(ACTOR_EAST_CARRY_STONE)->timer          = ACTOR_BALANCE_WEST;
-                    fdActorGet(ACTOR_EAST_CARRY_STONE)->update         = UPDATE_RIDE_STONE_BELOW;
-                    fdActorGet(ACTOR_EAST_CARRY_STONE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
+                    fdActorGet(ACTOR_EAST_CARRY_STONE)->scriptParameter  = ACTOR_BALANCE_WEST;
+                    fdActorGet(ACTOR_EAST_CARRY_STONE)->update           = UPDATE_RIDE_STONE_BELOW;
+                    fdActorGet(ACTOR_EAST_CARRY_STONE)->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
                     fdScriptWait(2);
                     gmFlagSet(FLAG_TUNNEL_RUINS_FIRST_STONE_SET);
                     gmFlagSet(FLAG_TUNNEL_RUINS_FIRST_STONE_SET + 1);

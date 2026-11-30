@@ -748,12 +748,12 @@ static void scAltinBeastHop(ACTOR *actor)
 {
     ACTOR *beast = actor;
 
-    // userValue holds the ticks left of the landing's shake, timer counts the ticks of the hop, and
-    // the effect's countdown is set while the beast is in the air, so that it lands with one
-    // splash.
-    if (beast->userValue != 0)
+    // footprintSide holds the ticks left of the landing's shake, scriptParameter counts the ticks
+    // of the hop, and the effect's countdown is set while the beast is in the air, so that it lands
+    // with one splash.
+    if (beast->footprintSide != 0)
     {
-        if (--beast->userValue == 1)
+        if (--beast->footprintSide == 1)
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     }
     if (beast->velocityY == 0)
@@ -767,7 +767,7 @@ static void scAltinBeastHop(ACTOR *actor)
                 sySoundPlay(SE_SPLASH);
                 ((FIELD_EFFECT *)actor)->countdown = 0;
                 // Four ticks of shake.
-                beast->userValue                   = 4;
+                beast->footprintSide               = 4;
                 fdMapGridSetShake(0, 1, 1);
             }
             beast->y.fixed = beast->groundHeight;
@@ -778,15 +778,15 @@ static void scAltinBeastHop(ACTOR *actor)
     {
         beast->paused = 0;
     }
-    if (beast->timer == 0)
+    if (beast->scriptParameter == 0)
     {
         sySoundPlay(SE_JUMP);
         ((FIELD_EFFECT *)actor)->countdown = 1;
         fdActorSelectAnimation(beast, WATER_BEAST_ANIMATION_LEAP);
         beast->velocityY = toFIXED(3);
     }
-    if (++beast->timer == WATER_BEAST_HOP_PERIOD)
-        beast->timer = 0;
+    if (++beast->scriptParameter == WATER_BEAST_HOP_PERIOD)
+        beast->scriptParameter = 0;
 }
 
 // The water beast hops along the shore into the mine doorway in the west cliff (metatile (1, 28))
@@ -795,11 +795,11 @@ static void scAltinBeastHopAway(void)
 {
     ACTOR *beast;
 
-    beast            = fdActorGet(ACTOR_WATER_BEAST);
-    beast->timer     = 0;
-    beast->userValue = 0;
-    beast->gravity   = toFIXED(2) / 5;
-    beast->update    = scAltinBeastHop;
+    beast                  = fdActorGet(ACTOR_WATER_BEAST);
+    beast->scriptParameter = 0;
+    beast->footprintSide   = 0;
+    beast->gravity         = toFIXED(2) / 5;
+    beast->update          = scAltinBeastHop;
     fdActorSetSpeed(ACTOR_WATER_BEAST, 1.2);
     fdActorMoveToAndWait(ACTOR_WATER_BEAST, 28, 460);
     fdActorMoveToAndWait(ACTOR_WATER_BEAST, 24, 448);
@@ -1005,8 +1005,9 @@ static void scAltinInitSpew(ACTOR *drop)
 // nearer its end, and is released.
 static void scAltinDriftSpew(ACTOR *drop)
 {
-    drop->x.fixed += SPEW_LATERAL_STEP(drop->timer, (Sint16)((Sint32)(syRandomBelow(2)) - 1));
-    if (drop->timer <= 3)
+    drop->x.fixed +=
+        SPEW_LATERAL_STEP(drop->scriptParameter, (Sint16)((Sint32)(syRandomBelow(2)) - 1));
+    if (drop->scriptParameter <= 3)
     {
         drop->z.fixed -= syRandomBelow(toFIXED(1) / 2) + toFIXED(1);
         drop->scaleX  += toFIXED(3) / 20;
@@ -1018,12 +1019,12 @@ static void scAltinDriftSpew(ACTOR *drop)
         drop->scaleX  += toFIXED(3) / 100;
         drop->scaleY  += toFIXED(3) / 100;
     }
-    if (syRandomBelow(drop->timer) == 0)
+    if (syRandomBelow(drop->scriptParameter) == 0)
         fdActorSetSpriteColor(drop, SPRITE_COLOR_WHITE);
-    if (drop->timer != 0)
-        drop->timer--;
+    if (drop->scriptParameter != 0)
+        drop->scriptParameter--;
     else
-        drop->timer = (syRandomBelow(5)) * 2 + 2;
+        drop->scriptParameter = (syRandomBelow(5)) * 2 + 2;
     if (--((FIELD_EFFECT *)drop)->countdown == 0)
     {
         drop->update = 0;
@@ -1041,8 +1042,8 @@ static void scAltinBeastSpewWater(void)
         drop = ((ACTOR *)scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(64), 0, toFIXED(400)));
         if (drop != NULL)
         {
-            drop->timer                       = SPEW_LIFETIME;
-            drop->userValue                   = 0;
+            drop->scriptParameter             = SPEW_LIFETIME;
+            drop->footprintSide               = 0;
             ((FIELD_EFFECT *)drop)->countdown = SPEW_LIFETIME;
             scAltinInitSpew(drop);
             drop->update = scAltinDriftSpew;

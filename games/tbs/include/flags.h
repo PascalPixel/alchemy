@@ -702,7 +702,7 @@
 // Lunpa
 
 // Fortress. From FLAG_LUNPA_FORTRESS_CRATES_MOVED to
-// FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN, the fortress's state is cleared whenever the
+// FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN, the fortress's state is cleared whenever the
 // party comes back to the gate below it. The party has seen Hammet's rescue up to Dodonpa's trap; a
 // retry after losing the battle skips to the trap.
 #define FLAG_LUNPA_FORTRESS_TRAP_SEEN                         0x942
@@ -726,7 +726,7 @@
 // The guard in the doorway up to Donpa's room has been beaten, as a Brigand.
 #define FLAG_LUNPA_FORTRESS_DONPAS_DOOR_GUARD_BEATEN          0x94b
 // The guard beside the Cell Key in the Cell Key room has been beaten, as a Brigand.
-#define FLAG_LUNPA_FORTRESS_METATILE_KEY_ROOM_GUARD_BEATEN    0x94c
+#define FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN        0x94c
 // Donpa's reward, the Djinni in his room, has joined the party.
 #define FLAG_LUNPA_FORTRESS_REWARD_TAKEN                      0x94e
 #define FLAG_LUNPA_FORTRESS_CHEST_ELIXIR                      0xfa2
@@ -736,7 +736,7 @@
 #define FLAG_LUNPA_FORTRESS_BARREL_VIAL                       0xfa6
 #define FLAG_LUNPA_FORTRESS_CHEST_POWER_BREAD                 0xfa7
 // Caught or taken from its hook.
-#define FLAG_LUNPA_FORTRESS_METATILE_KEY                      0xf2e
+#define FLAG_LUNPA_FORTRESS_CELL_KEY                          0xf2e
 // Unused: the four swords LunpaFortress's unused pickups give; each sets its flag and nothing tests
 // it.
 #define FLAG_LUNPA_FORTRESS_ARCTIC_BLADE                      0xf2a

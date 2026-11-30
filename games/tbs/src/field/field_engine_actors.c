@@ -140,7 +140,7 @@ void fdScriptSpawnActorPlacements(ACTOR_PLACE *entry, Sint32 slot)
             if (gmFlagGetStub(FLAG_ISAAC_WEARS_TUNIC)
                 && (Uint32)(spriteId - SPRITE_ISAAC_CHILD)
                        <= SPRITE_GARET_CHILD - SPRITE_ISAAC_CHILD)
-                fdActorRegisterSpriteMetadataStub(actor, SPRITE_TUNIC);
+                fdActorAddSpriteAnimationStub(actor, SPRITE_TUNIC);
         }
         else if (!gmFlagGetStub(FLAG_KEEP_PARTY_POSITION))
         {

@@ -292,10 +292,10 @@ static Bool scMogallForestTryJumpLeaderTo(FIELD_POS *pos)
     return FALSE;
 }
 
-// An actor script call: draws the actor in the colour mode its timer holds.
+// An actor script call: draws the actor in the colour mode its scriptParameter holds.
 static Sint32 scMogallForestSetColorFromTimer(ACTOR *actor)
 {
-    fdActorSetSpriteColor(actor, actor->timer);
+    fdActorSetSpriteColor(actor, actor->scriptParameter);
     return 0;
 }
 
@@ -1577,8 +1577,8 @@ Sint32 scInit(void)
             case MOGALL_FOREST_KILLER_APE_RIVER_FROM_BRIDGES:
                 // XXX (no evidence): what these two crates are for; they are hidden, not solid and
                 // never a target, so the player neither sees nor meets them.
-                fdActorCreateConfigured(734, 0, 370, SPRITE_CRATE);
-                fdActorCreateConfigured(754, 0, 370, SPRITE_CRATE);
+                scPlaceHiddenActor(734, 0, 370, SPRITE_CRATE);
+                scPlaceHiddenActor(754, 0, 370, SPRITE_CRATE);
                 scPushedActorBlockFootprint(ACTOR_THIRD_AREA_WEST_LOG);
                 scPushedActorBlockFootprint(ACTOR_THIRD_AREA_SOUTHWEST_LOG);
                 if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_NORTH_LOG_ROLLED) == 0)

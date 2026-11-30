@@ -522,7 +522,7 @@ menu_top:;
             blendStarted = TRUE;
         }
     }
-    // The start menu's choice (FILE_ACTION); any other shows the menu again.
+    // The start menu's choice (SAVE_ACTION); any other shows the menu again.
     if (result > 0)
     {
         result = mnFileListSelectAction();

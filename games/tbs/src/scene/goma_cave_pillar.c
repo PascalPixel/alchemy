@@ -101,7 +101,8 @@ enum
     METATILE_BEHAVIOR_GOMA_CAVE_JUMP_TO_PILLAR = 20
 };
 
-// The cue the man's timer raises once Forge has joined the party (scGomaCavePillarWatchForgeJoin).
+// The cue the man's scriptParameter raises once Forge has joined the party
+// (scGomaCavePillarWatchForgeJoin).
 typedef enum GOMA_CAVE_PILLAR_RAISED_CUE
 {
     RAISED_FORGE_JOINED = 99
@@ -122,8 +123,8 @@ static void scGomaCavePillarFightForge(void)
 static void scGomaCavePillarUpdateFragment(ACTOR *fragment)
 {
     // scGomaCavePillarSpawnFragment keeps the two rates in speedLimit and acceleration, and the
-    // plane in userValue.
-    Sint16 plane = fragment->userValue;
+    // plane in footprintSide.
+    Sint16 plane = fragment->footprintSide;
 
     switch (plane)
     {
@@ -183,13 +184,13 @@ static void scGomaCavePillarSpawnFragment(
     fdActorSelectAnimation(fragment, FRAGMENT_KIND(style + 1));
     fdActorStartScript(fragment, table.script[FRAGMENT_KIND(style)]);
     fdActorSetSpriteColor(fragment, FRAGMENT_COLOR(style));
-    fragment->motionFlags  = 0;
-    sprite->flags          = 0;
-    fragment->update       = scGomaCavePillarUpdateFragment;
-    fragment->speedLimit   = firstRate;
-    fragment->acceleration = secondRate;
-    fragment->userValue    = place;
-    priority               = FRAGMENT_PRIORITY(place);
+    fragment->motionFlags   = 0;
+    sprite->flags           = 0;
+    fragment->update        = scGomaCavePillarUpdateFragment;
+    fragment->speedLimit    = firstRate;
+    fragment->acceleration  = secondRate;
+    fragment->footprintSide = place;
+    priority                = FRAGMENT_PRIORITY(place);
     switch (priority)
     {
         case 0: sprite->image.priority = leader->sprite->image.priority; break;

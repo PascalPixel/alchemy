@@ -660,12 +660,12 @@ static void scAltmillerCaveHopOverPuddle(void)
 // Update function of the light at the top of the stopped ring. It pulses through four sizes.
 static void scAltmillerCavePulseLight(ACTOR *light)
 {
-    Sint32 scale  = AltmillerCavePulseScales[(light->timer >> 2) & 3];
+    Sint32 scale  = AltmillerCavePulseScales[(light->scriptParameter >> 2) & 3];
 
     light->scaleX = scale;
     light->scaleY = scale;
-    light->timer++;
-    light->timer &= 15;
+    light->scriptParameter++;
+    light->scriptParameter &= 15;
 }
 
 // Puts a light on the ring, radius pixels from its center above the rocks, at the given angle.

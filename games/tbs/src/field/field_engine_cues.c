@@ -286,7 +286,7 @@ Sint32 fdTalkToActor(Sint32 id)
                 }
                 else if ((Sint8)placement->talkFacing == TALK_FACING_PARTY_AND_BACK)
                 {
-                    actor->timer = savedAngle;
+                    actor->scriptParameter = savedAngle;
                     fdActorStartScriptStub(actor, (const Sint32 *)ActorStepAngleScript);
                 }
             }

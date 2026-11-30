@@ -14,9 +14,9 @@ static void scFieldEffectRiseRingBackHalf(ACTOR *actor)
     Sint32 tick;
     FIXED  scale;
 
-    anchor       = (ACTOR *)actor->watchedActor;
-    actor->timer = actor->timer + 1;
-    tick         = actor->timer;
+    anchor                 = (ACTOR *)actor->watchedActor;
+    actor->scriptParameter = actor->scriptParameter + 1;
+    tick                   = actor->scriptParameter;
 
     if (tick >= RING_RISE_TICKS)
     {
@@ -40,9 +40,9 @@ static void scFieldEffectRiseRingFrontHalf(ACTOR *actor)
     Sint32 tick;
     FIXED  scale;
 
-    anchor       = (ACTOR *)actor->watchedActor;
-    actor->timer = actor->timer + 1;
-    tick         = actor->timer;
+    anchor                 = (ACTOR *)actor->watchedActor;
+    actor->scriptParameter = actor->scriptParameter + 1;
+    tick                   = actor->scriptParameter;
 
     if (tick >= RING_RISE_TICKS)
     {

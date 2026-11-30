@@ -404,8 +404,8 @@ typedef enum VENUS_TRACK
     VENUS_TRACK_SOUTH_WEST  = 8
 } VENUS_TRACK;
 
-// An actor's timer as VenusGreyStatueScript and VenusGreyPillarScript set it. It holds a tag in the
-// upper bits and a colour mode (enum SPR_COL_MODE) in the low four, so that
+// An actor's scriptParameter as VenusGreyStatueScript and VenusGreyPillarScript set it. It holds a
+// tag in the upper bits and a colour mode (enum SPR_COL_MODE) in the low four, so that
 // scVenusLighthouseRestoreMarkedColors can draw the actor in that mode again after a battle.
 #define VENUS_COLOR_MARK(mode) (VENUS_COLOR_MARK_TAG << 4 | (mode))
 
@@ -559,7 +559,8 @@ static void scVenusLighthousePushPillarAhead(void)
 // Venus Lighthouse calls it.
 #include "shared/pushed_actor_fill_rectangle.c"
 
-// After a battle, draws every actor whose timer holds a VENUS_COLOR_MARK in its colour mode again.
+// After a battle, draws every actor whose scriptParameter holds a VENUS_COLOR_MARK in its colour
+// mode again.
 static void scVenusLighthouseRestoreMarkedColors(void)
 {
     ACTOR **actors = &FieldStateWork->actors[ACTOR_FIRST_PLACED];
@@ -569,15 +570,15 @@ static void scVenusLighthouseRestoreMarkedColors(void)
     for (actorId = ACTOR_FIRST_PLACED; actorId <= ACTOR_LAST_ID; actorId++)
     {
         actor = actors[actorId - ACTOR_FIRST_PLACED];
-        if (actor->timer >> 4 == VENUS_COLOR_MARK_TAG)
-            fdActorSetSpriteColor(actor, actor->timer & 15);
+        if (actor->scriptParameter >> 4 == VENUS_COLOR_MARK_TAG)
+            fdActorSetSpriteColor(actor, actor->scriptParameter & 15);
     }
 }
 
 // Draws the actor in the colour mode of its VENUS_COLOR_MARK.
 static Sint32 scVenusLighthouseApplyMarkedColor(ACTOR *actor)
 {
-    fdActorSetSpriteColor(actor, actor->timer & 15);
+    fdActorSetSpriteColor(actor, actor->scriptParameter & 15);
     return 0;
 }
 
@@ -2061,7 +2062,7 @@ static void scVenusLighthouseJumpOrPushSwitchPillar(void)
 // block under it.
 static UNREAD_RESULT scVenusLighthouseFollowSupportingPillarHeight(ACTOR *pillar)
 {
-    pillar->y.fixed = fdActorGet(pillar->timer)->y.fixed + toFIXED(16);
+    pillar->y.fixed = fdActorGet(pillar->scriptParameter)->y.fixed + toFIXED(16);
     RETURN_UNREAD(0);
 }
 
@@ -2082,16 +2083,16 @@ static void scVenusLighthouseLowerFloatingPillars(Sint32 waitTicks)
     }
     scFieldActorSetMoveTargetFX(westSupport,
                                 westSupport->x.fixed,
-                                BalancePlatformHeights[westSupport->timer],
+                                BalancePlatformHeights[westSupport->scriptParameter],
                                 westSupport->z.fixed);
     scFieldActorSetMoveTargetFX(eastSupport,
                                 eastSupport->x.fixed,
-                                BalancePlatformHeights[eastSupport->timer],
+                                BalancePlatformHeights[eastSupport->scriptParameter],
                                 eastSupport->z.fixed);
     fdActorWaitForMoveById(ACTOR_BALANCE_WEST);
     fdActorWaitForMoveById(ACTOR_BALANCE_EAST);
-    westSupport->y.fixed = BalancePlatformHeights[westSupport->timer];
-    eastSupport->y.fixed = BalancePlatformHeights[eastSupport->timer];
+    westSupport->y.fixed = BalancePlatformHeights[westSupport->scriptParameter];
+    eastSupport->y.fixed = BalancePlatformHeights[eastSupport->scriptParameter];
     if (waitTicks != 0)
     {
         sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
@@ -2145,8 +2146,8 @@ static void scVenusLighthouseStackFloatingPillar(Sint32 pillarId)
         candidateTop = candidate->y.fixed + toFIXED(16);
         if (supportHeight <= candidateTop)
         {
-            pillar->timer = candidateId;
-            supportHeight = candidateTop;
+            pillar->scriptParameter = candidateId;
+            supportHeight           = candidateTop;
         }
     }
 
@@ -2161,11 +2162,11 @@ static void scVenusLighthouseStackFloatingPillar(Sint32 pillarId)
 // Stops a floating block where it is.
 static inline void scVenusLighthouseSettleFloatingPillar(ACTOR *pillar)
 {
-    pillar->targetY      = ACTOR_NO_TARGET;
-    pillar->groundHeight = 0;
-    pillar->velocityY    = 0;
-    pillar->motionFlags  = 0;
-    pillar->timer        = 0;
+    pillar->targetY         = ACTOR_NO_TARGET;
+    pillar->groundHeight    = 0;
+    pillar->velocityY       = 0;
+    pillar->motionFlags     = 0;
+    pillar->scriptParameter = 0;
 }
 
 // Puts one block where another stands, leaving its motion as it was.
@@ -2263,13 +2264,13 @@ static void scVenusLighthouseCarryFloatingPillar(void)
             if (FIELD_METATILE(fdActorGet(settledIndex + ACTOR_FIRST_FLOATING_PILLAR)->x.fixed)
                 == 6)
             {
-                fdActorGet(ACTOR_BALANCE_WEST)->timer++;
-                fdActorGet(ACTOR_BALANCE_EAST)->timer--;
+                fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter++;
+                fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter--;
             }
             else
             {
-                fdActorGet(ACTOR_BALANCE_WEST)->timer--;
-                fdActorGet(ACTOR_BALANCE_EAST)->timer++;
+                fdActorGet(ACTOR_BALANCE_WEST)->scriptParameter--;
+                fdActorGet(ACTOR_BALANCE_EAST)->scriptParameter++;
             }
 #if FIX_FUNCTION_SIGNATURES
             fdActorGet(settledIndex + ACTOR_FIRST_FLOATING_PILLAR)->update =
@@ -3088,35 +3089,35 @@ Sint32 scInit(void)
                 }
                 else
                 {
-                    actor                  = fdActorGet(ACTOR_BALANCE_WEST);
-                    actor->motionFlags     = 0;
-                    actor->y.fixed         = -toFIXED(48);
-                    actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-                    actor->collisionFlags &= ~ACTOR_SOLID;
-                    actor->timer           = 3;
+                    actor                   = fdActorGet(ACTOR_BALANCE_WEST);
+                    actor->motionFlags      = 0;
+                    actor->y.fixed          = -toFIXED(48);
+                    actor->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
+                    actor->collisionFlags  &= ~ACTOR_SOLID;
+                    actor->scriptParameter  = 3;
                     fdActorSetSpritePriority(ACTOR_BALANCE_WEST, 1);
-                    actor                  = fdActorGet(ACTOR_BALANCE_EAST);
-                    actor->motionFlags     = 0;
-                    actor->y.fixed         = -toFIXED(48);
-                    actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-                    actor->collisionFlags &= ~ACTOR_SOLID;
-                    actor->timer           = 3;
+                    actor                   = fdActorGet(ACTOR_BALANCE_EAST);
+                    actor->motionFlags      = 0;
+                    actor->y.fixed          = -toFIXED(48);
+                    actor->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
+                    actor->collisionFlags  &= ~ACTOR_SOLID;
+                    actor->scriptParameter  = 3;
                     fdActorSetSpritePriority(ACTOR_BALANCE_EAST, 1);
-                    actor              = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR);
-                    actor->motionFlags = 0;
-                    actor->timer       = 0;
+                    actor                  = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR);
+                    actor->motionFlags     = 0;
+                    actor->scriptParameter = 0;
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_FLOATING_PILLAR), 0);
-                    actor              = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 1);
-                    actor->motionFlags = 0;
-                    actor->timer       = 0;
+                    actor                  = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 1);
+                    actor->motionFlags     = 0;
+                    actor->scriptParameter = 0;
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 1), 0);
-                    actor              = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 2);
-                    actor->motionFlags = 0;
-                    actor->timer       = 0;
+                    actor                  = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 2);
+                    actor->motionFlags     = 0;
+                    actor->scriptParameter = 0;
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 2), 0);
-                    actor              = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 3);
-                    actor->motionFlags = 0;
-                    actor->timer       = 0;
+                    actor                  = fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 3);
+                    actor->motionFlags     = 0;
+                    actor->scriptParameter = 0;
                     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_FLOATING_PILLAR + 3), 0);
                 }
                 break;

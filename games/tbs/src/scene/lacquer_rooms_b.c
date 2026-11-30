@@ -288,7 +288,7 @@ const CUE *scGetCues(void)
 }
 
 // Each room opens with the window transition. The inn and the shop also get unseen still actors of
-// SPRITE_CHEST's sprite sheet near their counters (fdActorCreateConfigured), and the bedroom lays
+// SPRITE_CHEST's sprite sheet near their counters (scPlaceHiddenActor), and the bedroom lays
 // Hsu in his bed.
 Sint32 scInit(void)
 {
@@ -300,12 +300,12 @@ Sint32 scInit(void)
     if (entrance == LACQUER_ROOMS_B_INN_SOUTH
         || entrance == LACQUER_ROOMS_B_INN_FROM_INN_GUEST_ROOMS)
     {
-        fdActorCreateConfigured(248, 0, 417, SPRITE_CHEST);
+        scPlaceHiddenActor(248, 0, 417, SPRITE_CHEST);
     }
     else if (entrance == LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP)
     {
-        fdActorCreateConfigured(460, 0, 568, SPRITE_CHEST);
-        fdActorCreateConfigured(484, 0, 568, SPRITE_CHEST);
+        scPlaceHiddenActor(460, 0, 568, SPRITE_CHEST);
+        scPlaceHiddenActor(484, 0, 568, SPRITE_CHEST);
     }
     else if (entrance == LACQUER_ROOMS_B_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL)
     {

@@ -91,17 +91,17 @@ static Sint32 scKolimaForestEntranceFlashHitPsynergyFields(ACTOR *actor)
     return 1;
 }
 
-// Each tick, a ground sparkle's timer runs on at random.
+// Each tick, a ground sparkle's scriptParameter runs on at random.
 static Sint32 scKolimaForestEntranceTwinkleGroundSparkle(ACTOR *actor)
 {
-    actor->timer = (actor->timer + (syRandomBelow(100)));
-    if (actor->timer > 1000)
+    actor->scriptParameter = (actor->scriptParameter + (syRandomBelow(100)));
+    if (actor->scriptParameter > 1000)
         fdActorSetSpriteColor(actor, SPRITE_COLOR_WHITE);
     else
         fdActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
-    if (actor->timer > 1200)
+    if (actor->scriptParameter > 1200)
     {
-        actor->timer = 0;
+        actor->scriptParameter = 0;
     }
     return 1;
 }

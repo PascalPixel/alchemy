@@ -1222,7 +1222,7 @@ Sint32 TitanBladeDustGravity[]   = {toFIXED(1) / 2, toFIXED(1) / 4, toFIXED(1) /
 // Judgment's burst: seven quarter pictures, each half as wide as it is tall, from
 // JUDGMENT_SHEET_BURST.
 Uint8  JudgmentBurstHeights[]    = {2, 3, 4, 6, 10, 11, 12};
-Uint16 JudgmentShieldSprites[]   = {0, 8, 26, 58, 130, 330, 572};
+Uint16 JudgmentBurstPictures[]   = {0, 8, 26, 58, 130, 330, 572};
 // The six shard pictures thrown from the burst, from the sprite sheet's start.
 Uint16 JudgmentShardPictures[]   = {2396, 2985, 3698, 4411, 4810, 5146};
 Uint8  JudgmentShardWidths[]     = {19, 23, 23, 19, 16, 17};

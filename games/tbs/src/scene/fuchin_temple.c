@@ -2728,7 +2728,7 @@ Sint32 scInit(void)
             // A crate drawn solid black and translucent over the lattice door to Feh's house
             // (LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE), which changes nothing the player sees.
             // XXX (no evidence): what it was for; nothing on screen shows it.
-            fdActorPrepare(304, 24, 224, SPRITE_CRATE);
+            scPlaceTranslucentBlackActor(304, 24, 224, SPRITE_CRATE);
             fdActorSetAnimation(ACTOR_KICKING_STUDENT, ANIM_STUDENT_KICKS);
             fdActorSetAnimation(ACTOR_PUNCHING_STUDENT, ANIM_STUDENT_PUNCHES);
         }

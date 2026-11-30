@@ -141,7 +141,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     WORLD_MAP_AFFINE_PAIR(*affinePages)[DISPLAY_HEIGHT];
     Sint32 *cameraPos;
     Sint32 *distance;
-    Sint16 *zoomTransitionTicks;
+    Sint16 *zoomTicks;
     FIXED   farPlane;
     Sint32  tileIndex;
 
@@ -206,10 +206,10 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     distance               = &perspective->distance;
     *distance              = farPlane;
     perspective->zoom      = toFIXED(1);
-    zoomTransitionTicks    = &perspective->zoomTransitionFrame;
+    zoomTicks              = &perspective->zoomTransitionTicks;
     camera->followEye      = 0;
     camera->followPos      = 0;
-    *zoomTransitionTicks   = 0;
+    *zoomTicks             = 0;
     // A first view from the origin at pitch and yaw 0, so the scanline table and the first affine
     // page exist before the first tick; the projection's centre is 120 by 96, as on the layered
     // maps.

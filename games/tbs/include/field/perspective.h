@@ -72,8 +72,8 @@ typedef struct WORLD_MAP_VIEW
     Sint32  prevZoom;
     // 16.16 fixed point, toFIXED(1) full size.
     FIXED   zoom;
-    // A zoom transition's length; 0 when none.
-    Sint16  zoomTransitionFrame;
+    // A zoom transition's length in ticks; 0 when none.
+    Sint16  zoomTransitionTicks;
     // Ticks of the transition done.
     Sint16  zoomTransitionStep;
 } WORLD_MAP_VIEW;
@@ -88,7 +88,7 @@ STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, quarterTiles) == 824);
 STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, farPlane) == 840);
 STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, zoom) == 852);
 STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, prevZoom) == 848);
-STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, zoomTransitionFrame) == 856);
+STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, zoomTransitionTicks) == 856);
 STATIC_ASSERT(offsetof(WORLD_MAP_VIEW, zoomTransitionStep) == 858);
 
 // The first tile, in BG1's character base, of the 30 by 20 tile picture of 256 colours that screen

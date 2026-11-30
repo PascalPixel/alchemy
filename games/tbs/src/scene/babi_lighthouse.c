@@ -174,8 +174,8 @@ enum
     FLAG_BEYOND_DOOR         = FLAG_AREA_TEMP_01
 };
 
-// What fdActorPrepare places at the far edge of a slide's pit, so that Isaac vanishes below the
-// edge as he drops over it.
+// What scPlaceTranslucentBlackActor places at the far edge of a slide's pit, so that Isaac vanishes
+// below the edge as he drops over it.
 //
 // It is a crate drawn solid black (SPRITE_COLOR_BLACK) and translucent in front of the actors, so
 // it shows the background through him where they overlap.
@@ -461,7 +461,7 @@ static void scBabiLighthouseDropFromWestRoomEastPit(void)
 static void scBabiLighthouseDropFromEastRoomPit(void)
 {
     fdScriptStart();
-    fdActorPrepare(464, 0, 290, PIT_MASK);
+    scPlaceTranslucentBlackActor(464, 0, 290, PIT_MASK);
     scBabiLighthouseJumpIntoPit();
     syImportScriptSetExitRequest(BABI_LIGHTHOUSE_LUFF_EAST_ROOM_TO_SOUTH_ROOM_PIT);
     fdScriptEnd();
@@ -475,8 +475,8 @@ static void scBabiLighthouseDropFromEastRoomPit(void)
 static void scBabiLighthouseDropFromWestRoomSouthwestPit(void)
 {
     fdScriptStart();
-    fdActorPrepare(143, 0, 290, PIT_MASK);
-    fdActorPrepare(121, 0, 286, SPRITE_CAPPED_PILLAR);
+    scPlaceTranslucentBlackActor(143, 0, 290, PIT_MASK);
+    scPlaceTranslucentBlackActor(121, 0, 286, SPRITE_CAPPED_PILLAR);
     scBabiLighthouseJumpIntoPit();
     syImportScriptSetExitRequest(BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_PIT_SOUTHWEST);
     fdScriptEnd();
@@ -1521,17 +1521,17 @@ Sint32 scInit(void)
                 }
                 break;
             case BABI_LIGHTHOUSE_LUFF_EAST_ROOM_FROM_WEST_ROOM_PIT_SOUTHWEST:
-                fdActorPrepare(440, 0, 290, PIT_MASK);
+                scPlaceTranslucentBlackActor(440, 0, 290, PIT_MASK);
                 fdMapGridCopyMetatileAttributes(22, 13, 1, 1, 27, 13);
                 scBabiLighthouseFallToExit(BABI_LIGHTHOUSE_LUFF_EAST_ROOM_TO_SOUTH_ROOM_FALL_SOUTH);
                 break;
             case BABI_LIGHTHOUSE_LUFF_EAST_ROOM_FROM_WEST_ROOM_PIT_NORTHWEST:
-                fdActorPrepare(448, 0, 290, PIT_MASK);
+                scPlaceTranslucentBlackActor(448, 0, 290, PIT_MASK);
                 fdMapGridCopyMetatileAttributes(22, 12, 1, 1, 28, 10);
                 scBabiLighthouseFallToExit(BABI_LIGHTHOUSE_LUFF_EAST_ROOM_TO_SOUTH_ROOM_FALL_NORTH);
                 break;
             case BABI_LIGHTHOUSE_LUFF_SOUTH_ROOM_FROM_EAST_ROOM_FALL_NORTH:
-                fdActorPrepare(232, 0, 594, PIT_MASK);
+                scPlaceTranslucentBlackActor(232, 0, 594, PIT_MASK);
                 fdMapGridCopyMetatileAttributes(22, 12, 1, 1, 14, 33);
                 scBabiLighthouseFallToExit(BABI_LIGHTHOUSE_LUFF_TO_BABI_LIGHTHOUSE_STONE_DOOR_EAST);
                 break;

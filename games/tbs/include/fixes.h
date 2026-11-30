@@ -196,8 +196,8 @@
 
 // When Isaac is thrown out of Lunpa Fortress, the turns to south-southeast and south-southwest go
 // to the gate's own guards (ACTOR_LEFT_GUARD, ACTOR_RIGHT_GUARD) instead of the town guards' ids,
-// which no actor at the gate holds. Nothing visible changes: GateActorPlacements already places the
-// two guards facing those headings.
+// which no actor at the gate holds. Nothing visible changes: LunpaFortressGatesActorPlacements
+// already places the two guards facing those headings.
 #ifndef FIX_GATE_GUARDS_ACTOR_IDS
 #    define FIX_GATE_GUARDS_ACTOR_IDS 0
 #endif

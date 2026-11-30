@@ -274,7 +274,7 @@ static inline void fdCameraMoveToFX(FIXED x, FIXED y, FIXED z, Sint32 pan)
 static inline void fdMapGridCopyMetatiles(
     Sint32 srcX, Sint32 srcY, Sint32 width, Sint32 height, Sint32 destX, Sint32 destY)
 {
-    fdMapGridCopyMetatileTilesMetatilesRect(srcX, srcY, width, height, destX, destY);
+    fdMapGridCopyMetatileRect(srcX, srcY, width, height, destX, destY);
 }
 
 // Changes where the party can walk in part of the room, copying only the metatiles' metatile
@@ -420,7 +420,7 @@ static inline void fdActorSetSpriteColorById(Sint32 actorId, Sint32 value)
 static inline void fdMapGridCopyMetatilesTo(
     Sint32 srcX, Sint32 srcY, Sint32 destX, Sint32 destY, Sint32 width, Sint32 height)
 {
-    fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, destX, destY, width, height);
+    fdMapGridCopyMetatileTilesRect(srcX, srcY, destX, destY, width, height);
 }
 
 // Changes the pictures of part of the room as fdMapGridCopyMetatilesTo does, through

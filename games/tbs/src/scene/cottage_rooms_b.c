@@ -705,7 +705,7 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorGet(ACTOR_DORA)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
-    fdActorRegisterSpriteMetadata(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_TUNIC);
+    fdActorAddSpriteAnimation(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_TUNIC);
     gmFlagSet(FLAG_ISAAC_WEARS_TUNIC);
     sySoundPlay(SE_RECOVERY);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_WHITE);
@@ -1258,11 +1258,11 @@ static void scCottageRoomsBSpawnRingPair(ACTOR *parent)
         pair[effectIndex] = child;
         if (child != NULL)
         {
-            child->groundHeight = parent->groundHeight;
-            part                = child->sprite;
-            child->motionFlags  = 0;
-            child->timer        = 0;
-            child->watchedActor = (ACTOR_OR_EFFECT *)parent;
+            child->groundHeight    = parent->groundHeight;
+            part                   = child->sprite;
+            child->motionFlags     = 0;
+            child->scriptParameter = 0;
+            child->watchedActor    = (ACTOR_OR_EFFECT *)parent;
             if (part != NULL)
             {
                 sprite = part;

@@ -209,8 +209,8 @@ static void scTolbiShipMastGrowActorScale(ACTOR *actor)
     }
 }
 
-// Which way scTolbiShipMastDriftBird moves a bird along each axis. It is kept in the actor's timer
-// (the drift) and its userValue (the bob).
+// Which way scTolbiShipMastDriftBird moves a bird along each axis. It is kept in the actor's
+// scriptParameter (the drift) and its footprintSide (the bob).
 typedef enum TOLBI_SHIP_MAST_DRIFT
 {
     DRIFT_INCREASING = 0, // the drift speeding up, or the bob rising
@@ -223,16 +223,16 @@ typedef enum TOLBI_SHIP_MAST_DRIFT
 static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
 {
     // The drift: sceneWord is the speed added to x each tick.
-    if (actor->timer == DRIFT_HELD)
+    if (actor->scriptParameter == DRIFT_HELD)
     {
         actor->sceneWord = 0;
     }
-    else if (actor->timer != DRIFT_INCREASING)
+    else if (actor->scriptParameter != DRIFT_INCREASING)
     {
         actor->sceneWord -= syRandomBelow(2048);
         if (actor->sceneWord < -toFIXED(3) / 4)
         {
-            actor->timer = DRIFT_INCREASING;
+            actor->scriptParameter = DRIFT_INCREASING;
         }
     }
     else
@@ -240,7 +240,7 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
         actor->sceneWord += syRandomBelow(2048);
         if (actor->sceneWord > toFIXED(3) / 4)
         {
-            actor->timer = DRIFT_DECREASING;
+            actor->scriptParameter = DRIFT_DECREASING;
         }
     }
     if (actor->x.fixed > toFIXED(40) && actor->x.fixed < toFIXED(320))
@@ -249,16 +249,16 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
     }
 
     // The bob, between the deck and 16 pixels up.
-    if (actor->userValue == DRIFT_HELD)
+    if (actor->footprintSide == DRIFT_HELD)
     {
         actor->y.fixed = 0;
     }
-    else if (actor->userValue != DRIFT_INCREASING)
+    else if (actor->footprintSide != DRIFT_INCREASING)
     {
         actor->y.fixed -= syRandomBelow(toFIXED(3) / 4);
         if (actor->y.fixed < 0)
         {
-            actor->userValue = DRIFT_INCREASING;
+            actor->footprintSide = DRIFT_INCREASING;
         }
     }
     else
@@ -266,7 +266,7 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
         actor->y.fixed += syRandomBelow(toFIXED(3) / 4);
         if (actor->y.fixed > toFIXED(16))
         {
-            actor->userValue = DRIFT_DECREASING;
+            actor->footprintSide = DRIFT_DECREASING;
         }
     }
     return 1;
@@ -684,13 +684,13 @@ static void scTolbiShipMastStartBirdDrifting(Sint32 actorId)
 
     actor = fdActorGet(actorId);
     fdActorSetSpritePriority(actorId, 1);
-    actor->motionFlags = 0;
-    actor->timer       = syRandomBelow(2);
-    actor->userValue   = syRandomBelow(2);
-    actor->y.fixed     = toFIXED(syRandomBelow(4)) + toFIXED(6);
-    actor->sceneWord   = syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
-    actor->scaleX      = toFIXED(5) / 4;
-    actor->scaleY      = toFIXED(5) / 4;
+    actor->motionFlags     = 0;
+    actor->scriptParameter = syRandomBelow(2);
+    actor->footprintSide   = syRandomBelow(2);
+    actor->y.fixed         = toFIXED(syRandomBelow(4)) + toFIXED(6);
+    actor->sceneWord       = syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
+    actor->scaleX          = toFIXED(5) / 4;
+    actor->scaleY          = toFIXED(5) / 4;
     fdActorSetScript(actorId, TolbiShipMastDriftActions);
 }
 

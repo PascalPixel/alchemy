@@ -317,10 +317,6 @@ typedef enum ANKOHL_RUINS_FIFTH_FLOOR_ACTOR_ID
 // The Left Prong, lying on the top of the ruins.
 #define ACTOR_LEFT_PRONG_CHEST 64
 
-void                 scAnkohlRuinsRaiseFirstSand(void);
-void                 scAnkohlRuinsRaiseSecondSand(void);
-void                 scAnkohlRuinsSlideGreatFace(void);
-
 static inline Sint32 scAnkohlRuinsFlagCheck(Sint32 flag)
 {
     return syGameFlagGet(flag);
@@ -933,12 +929,12 @@ void scAnkohlRuinsCarriedOffLedge(void)
 // (fdRunPushMetatile) and then this runs, the halves going on as scAnkohlRuinsPlaceFaceHalves and
 // the pillars as scAnkohlRuinsFinishMovingPillar, as after Move. A push by Move does not come here:
 // its own rows run those two directly.
-void scAnkohlRuinsFinishPushing(Sint32 a, Sint32 id)
+void scAnkohlRuinsFinishPushing(Sint32 unused, Sint32 id)
 {
     if (id == ACTOR_LEFT_FACE_HALF || id == ACTOR_RIGHT_FACE_HALF)
-        scAnkohlRuinsPlaceFaceHalves(a, id);
+        scAnkohlRuinsPlaceFaceHalves(unused, id);
     else
-        scAnkohlRuinsFinishMovingPillar(a, id);
+        scAnkohlRuinsFinishMovingPillar(unused, id);
 }
 
 // Felix casts Whirlwind ("Conjure wind to scatter weeds.") on a clump of weeds on the first, second
@@ -946,7 +942,7 @@ void scAnkohlRuinsFinishPushing(Sint32 a, Sint32 id)
 // hide the way on, such as the one in the middle of the entrance hall and the one at the upper left
 // of the first floor, over a stairway. Whirlwind itself blows the clump away; this only sets its
 // flag, so that the set-up leaves it out next time.
-void scAnkohlRuinsScatterWeeds(Sint32 a, Sint32 id)
+void scAnkohlRuinsScatterWeeds(Sint32 unused, Sint32 id)
 {
     if (MainRoutineStateWork.next == SCENE_ANKOHL_RUINS_FIRST_FLOOR)
         fdScriptSetFlag(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(id));
@@ -1159,14 +1155,15 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
     ACTOR                  *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     MAP_STATE              *map    = (MAP_STATE *)RamHeapSlots->mapGrid;
     ANKOHL_RUINS_SPR_STATE *state  = &AnkohlRuinsSand;
+    Sint16                  level;
     Sint16                  i;
     Sint16                  j;
-    Sint16                  m;
+    Sint16                  dz;
     Sint32                  row;
-    Sint16                  n;
+    Sint16                  dx;
 
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STILL);
-    m                   = METATILE_HEIGHT_STEPS(state->level);
+    level               = METATILE_HEIGHT_STEPS(state->level);
     leader->motionFlags = 0;
     fdMapGridSetShake(4, 4, 1);
     scFieldScriptWait(30);
@@ -1188,13 +1185,13 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
             leader->groundHeight  = leader->y.fixed;
         }
         scFieldScriptWait(1);
-        if (m == 2 && i == 0)
+        if (level == 2 && i == 0)
         {
             fdMapGridCopyMetatiles(11, 70, 1, 1, 11, 69);
             fdMapGridCopyMetatilesLayered(10, 68, 1, 1, 11, 68);
             fdMapGridCopyMetatileAttributes(10, 5, 1, 1, 11, 5);
         }
-        if (m == 1 && i == SAND_RISE_MOVES - 1)
+        if (level == 1 && i == SAND_RISE_MOVES - 1)
             fdMapGridCopyMetatilesLayered(18, 73, 1, 1, 11, 68);
     }
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -1218,22 +1215,22 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
     {
         if (i >= AnkohlRuinsFirstSandRows[row].level)
         {
-            for (m = 0; m < AnkohlRuinsFirstSandRows[row].height; m++)
+            for (dz = 0; dz < AnkohlRuinsFirstSandRows[row].height; dz++)
             {
-                for (n = 0; n < AnkohlRuinsFirstSandRows[row].width; n++)
+                for (dx = 0; dx < AnkohlRuinsFirstSandRows[row].width; dx++)
                 {
                     fdMapGridCopyMetatileAttributes(21,
                                                     14 - i,
                                                     1,
                                                     1,
-                                                    AnkohlRuinsFirstSandRows[row].x + n,
-                                                    AnkohlRuinsFirstSandRows[row].z + m);
+                                                    AnkohlRuinsFirstSandRows[row].x + dx,
+                                                    AnkohlRuinsFirstSandRows[row].z + dz);
                     fdMapGridCopyMetatileAttributes(25,
                                                     14 - i,
                                                     1,
                                                     1,
-                                                    AnkohlRuinsFirstSandRows[row].x + n,
-                                                    AnkohlRuinsFirstSandRows[row].z + m + 64);
+                                                    AnkohlRuinsFirstSandRows[row].x + dx,
+                                                    AnkohlRuinsFirstSandRows[row].z + dz + 64);
                 }
             }
         }
@@ -1263,8 +1260,8 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
     Sint16                  i;
     Sint16                  j;
     Sint32                  row;
-    Sint16                  m;
-    Sint16                  n;
+    Sint16                  dz;
+    Sint16                  dx;
 
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STILL);
     level               = METATILE_HEIGHT_STEPS(state->level);
@@ -1319,22 +1316,22 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
     {
         if (i >= AnkohlRuinsSecondSandRows[row].level)
         {
-            for (m = 0; m < AnkohlRuinsSecondSandRows[row].height; m++)
+            for (dz = 0; dz < AnkohlRuinsSecondSandRows[row].height; dz++)
             {
-                for (n = 0; n < AnkohlRuinsSecondSandRows[row].width; n++)
+                for (dx = 0; dx < AnkohlRuinsSecondSandRows[row].width; dx++)
                 {
                     fdMapGridCopyMetatileAttributes(21,
                                                     14 - i,
                                                     1,
                                                     1,
-                                                    AnkohlRuinsSecondSandRows[row].x + n,
-                                                    AnkohlRuinsSecondSandRows[row].z + m);
+                                                    AnkohlRuinsSecondSandRows[row].x + dx,
+                                                    AnkohlRuinsSecondSandRows[row].z + dz);
                     fdMapGridCopyMetatileAttributes(25,
                                                     14 - i,
                                                     1,
                                                     1,
-                                                    AnkohlRuinsSecondSandRows[row].x + n,
-                                                    AnkohlRuinsSecondSandRows[row].z + m + 64);
+                                                    AnkohlRuinsSecondSandRows[row].x + dx,
+                                                    AnkohlRuinsSecondSandRows[row].z + dz + 64);
                 }
             }
         }
@@ -1642,31 +1639,6 @@ const CUE *scGetCues(void)
 }
 
 #include "shared/prong_sparkle.c"
-
-void          scAnkohlRuinsRiseFromSand(void);
-void          scAnkohlRuinsCarriedOffLedge(void);
-void          scAnkohlRuinsPressFirstSandSwitch(void);
-void          scAnkohlRuinsOpenFirstSandDoor(void);
-void          scAnkohlRuinsPressSecondSandSwitch(void);
-void          scAnkohlRuinsOpenSecondSandDoor(void);
-void          scAnkohlRuinsStartGreatFaceSliding(void);
-void          scAnkohlRuinsStartGreatFaceSlidingUpClose(void);
-void          scAnkohlRuinsPushFaceHalfIntoGap(void);
-void          scAnkohlRuinsRevealGap(void);
-void          scAnkohlRuinsStartReveal(void);
-void          scAnkohlRuinsEndReveal(void);
-
-extern Uint32 FieldEffectShortScript[];
-extern Uint32 FieldEffectMediumScript[];
-extern Uint32 FieldEffectLongScript[];
-extern Sint32 AnkohlRuinsWeedsScript[];
-extern Uint32 AnkohlRuinsFaceHalfScript[];
-extern Uint32 AnkohlRuinsGreatFaceScript[];
-
-struct ANKOHL_RUINS_SPR_STATE;
-
-void   scAnkohlRuinsFlowWithSand(void);
-void   scAnkohlRuinsLandFromFall(void);
 
 // Sets up the room the party comes into: what Move and Whirlwind have done stays done, the great
 // face rests where it slid, the fourth floor's sand slope stands and the half pushed through the
@@ -1980,12 +1952,6 @@ Sint32 scPrepareMap(void)
 {
     return 0;
 }
-
-void scAnkohlRuinsJumpDownPit(void);
-void scAnkohlRuinsSinkIntoSand(void);
-void scAnkohlRuinsRaiseFirstSand(void);
-void scAnkohlRuinsRaiseSecondSand(void);
-void scAnkohlRuinsHideGap(void);
 
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"

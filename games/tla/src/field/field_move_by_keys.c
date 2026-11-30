@@ -20,12 +20,6 @@
 // squared.
 #define ROPE_STEP_REACH              32
 
-// Whether the actor can step 8 pixels toward angle: probe is set to the step's place and tested
-// against the map.
-#define STEP_IS_CLEAR(actor, probe, angle)                                                         \
-    (SET_POSITION(probe, (actor)->x.fixed, (actor)->y.fixed, (actor)->z.fixed),                    \
-     syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, probe),                                     \
-     !fdMapGridCheckCollision(actor, probe))
 // Sets probe to the place 8 pixels toward angle from an actor climbing a wall, the step's depth
 // turned into height.
 #define SET_CLIMB_STEP(probe, actor, angle)                                                        \
@@ -617,10 +611,11 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                 heading = (Sint16)angle;
             }
             else if (!fdMapGridCheckCollision(actor, &pos)
-                     && STEP_IS_CLEAR(actor, &testPos, (Uint16)angle + FIELD_PROBE_ANGLE)
-                     && STEP_IS_CLEAR(actor, &testPos, (Uint16)angle - FIELD_PROBE_ANGLE)
-                     && STEP_IS_CLEAR(actor, &testPos, (Uint16)angle + DEGtoANG(45))
-                     && STEP_IS_CLEAR(actor, &testPos, (Uint16)angle - DEGtoANG(45)))
+                     && SIDE_PROBES_CLEAR(fdMapGridCheckCollision,
+                                          actor,
+                                          FIELD_PROBE_RADIUS,
+                                          (Uint16)angle,
+                                          &testPos))
             {
                 heading = (Sint16)angle;
             }
@@ -637,11 +632,16 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                 for (angleIndex = 0; angleIndex < count; angleIndex++)
                 {
                     heading = headingsToTry[angleIndex];
-                    if (STEP_IS_CLEAR(actor, &pos, (Uint16)heading)
-                        && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading + FIELD_PROBE_ANGLE)
-                        && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading - FIELD_PROBE_ANGLE)
-                        && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading + DEGtoANG(45))
-                        && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading - DEGtoANG(45)))
+                    if (PROBE_CLEAR(fdMapGridCheckCollision,
+                                    actor,
+                                    FIELD_PROBE_RADIUS,
+                                    (Uint16)heading,
+                                    &pos)
+                        && SIDE_PROBES_CLEAR(fdMapGridCheckCollision,
+                                             actor,
+                                             FIELD_PROBE_RADIUS,
+                                             (Uint16)heading,
+                                             &testPos))
                         goto record_step;
                 }
                 SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -942,6 +942,5 @@ record_step:
     return 1;
 }
 
-#undef STEP_IS_CLEAR
 #undef SET_CLIMB_STEP
 #undef CLIMB_STEP_IS_CLEAR

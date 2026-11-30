@@ -39,7 +39,7 @@ void scDustScatter(Sint32 spread)
             effect->spin       = syRandomBelow(512) - (TRIG_TURN / 256);
             effect->scaleRateX = -toFIXED(1) / 32;
             effect->scaleRateY = -(toFIXED(3) / 128);
-            effect->update     = fdEffectAdvanceMotionAtLeaderPriority;
+            effect->update     = scEffectAdvanceMotionAtLeaderPriority;
         }
     }
 }

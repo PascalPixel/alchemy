@@ -9,7 +9,7 @@
 #include "types.h"
 #include "field/emote.h"
 #include "field/field_particle.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 struct SPR;
 struct CUE;
@@ -51,7 +51,7 @@ typedef enum FIELD_PSY
     FIELD_PSYNERGY_AVOID     = 16
 } FIELD_PSY;
 
-// One picture of a sparkle: its height offset and tile (field_mode_tables.c).
+// One picture of a sparkle: its height offset and tile (field_engine_tables.c).
 typedef struct SPARKLE_PICTURE
 {
     Sint16 dy;
@@ -109,7 +109,7 @@ struct FIELD_PARTICLE;
 void fdActorMoveHalfwayTowardTarget(struct ACTOR *actor);
 void fdDjinnRunBattleStartHop(Sint32 djinniId);
 void fdDjinnRestoreActorAfterBattle(void);
-// Declared without a prototype: fdModeRun calls it with one argument and with two.
+// Declared without a prototype: fdEngineRun calls it with one argument and with two.
 void fdDjinnResolvePending();
 void fdEffectUpdateAllSlots(void);
 void fdEffectAdvanceSpinAngle(struct ACTOR *actor);

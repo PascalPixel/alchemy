@@ -1,4 +1,4 @@
-// Planet Diver, Haunt and the orbiting spirals. Part of battle_effect.c.
+// Planet Diver. Part of battle_effect.c.
 
 // One chip of Planet Diver's impact. Chips are kept in particle-sized slots, but with their own
 // layout: the x velocity where a particle keeps z.

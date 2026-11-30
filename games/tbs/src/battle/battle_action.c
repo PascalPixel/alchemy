@@ -382,8 +382,12 @@ Sint32 btActionRunBuild(BATTLE_ACTION *request, BATTLE_ACTION_RUN *plan)
                     case ITEM_TYPE_SHIELD:
                     case ITEM_TYPE_PSYNERGY:
                     case ITEM_TYPE_UNUSED:
-                    case ITEM_TYPE_RING    : mnBattleMessageShowAndWaitStub(MsgActorRaisesItem); break;
-                    default                : mnBattleMessageShowAndWaitStub(MsgActorUsesBattleItem); break;
+                    case ITEM_TYPE_RING:
+                        mnBattleMessageShowAndWaitStub(MsgActorRaisesItem);
+                        break;
+                    default:
+                        mnBattleMessageShowAndWaitStub(MsgActorUsesBattleItem);
+                        break;
                 }
             }
             else

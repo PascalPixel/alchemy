@@ -2117,7 +2117,8 @@ const ABILITY_DEFINITION AbilityDefinitions[] = {
         .effect = ABILITY_EFFECT_CRYSTAL,
         .range = ABILITY_RANGE_ALL,
     },
-    // Each element's Djinn after its eighteenth are spares, and so are their abilities: these rows, named after the element in the text ("Earth18").
+    // Each element's Djinn after its eighteenth are spares, and so are their abilities: these rows,
+    // named after the element in the text ("Earth18").
     [ABILITY_CRYSTAL + 1 ... ABILITY_FIZZ - 1] = {
         .targetMode = ABILITY_TARGET_FOES,
         .flags = ABILITY_USABLE_IN_BATTLE | ABILITY_FORMULA_DAMAGE,

@@ -1775,7 +1775,8 @@ const ABILITY_DEFINITION AbilityDefinitions[] = {
         .range = 1,
         .power = 60,
     },
-    // Each element's Djinn after its seventh are spares, and so are their abilities: this row, named "=" in the text.
+    // Each element's Djinn after its seventh are spares, and so are their abilities: this row,
+    // named "=" in the text.
     [ABILITY_BANE + 1 ... ABILITY_FIZZ - 1] = {
         .targetMode = ABILITY_TARGET_FOES,
         .flags = ABILITY_USABLE_IN_BATTLE | ABILITY_FORMULA_DAMAGE,

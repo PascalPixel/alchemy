@@ -48,7 +48,8 @@ const DJINN_DEFINITION DjinnDefinitionTable[] = {
         .hp = 12,
         .attack = 4,
     },
-    // Each element's Djinn after its seventh are spares, which hold only their abilities; the text names both "=".
+    // Each element's Djinn after its seventh are spares, which hold only their abilities; the text
+    // names both "=".
     [DJINNI_BANE + 1] = {.abilityId = ABILITY_BANE + 1},
     [DJINNI_BANE + 2] = {.abilityId = ABILITY_BANE + 2},
     [DJINNI_BANE + 3] = {.abilityId = ABILITY_BANE + 3},

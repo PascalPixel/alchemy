@@ -799,7 +799,7 @@ void mnFileListUpdatePulse(void)
     FIXED            sine;
     Sint32           i;
 
-    frameCount = (Sint32 *)&IntCount;
+    frameCount = (Sint32 *)&FrameCount;
     palette    = (volatile Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 8);
     for (i = 0; i <= 3; i++)
     {

@@ -1,7 +1,7 @@
 #ifndef ALCHEMY_SOUND_H
 #define ALCHEMY_SOUND_H
 
-// The game's sound: sySoundPlay and the music's volume and tempo ramps (sound_play.c), the sound
+// The game's sound: sySoundPlay and the music's volume and tempo ramps (sound.c), the sound
 // test and the heard-sound flags (sound_test.c), over the development kit's sound driver
 // (sdk/sound_driver.h).
 

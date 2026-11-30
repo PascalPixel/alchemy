@@ -6,8 +6,8 @@
 #include "edition.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/field_mode.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
 #include "scene/scene.h"
@@ -205,8 +205,8 @@ Bool                              scYampiDesertCaveSetLogMetatiles(Sint32 id)
     fdMapGridCopyMetatileAttributes(x, z, w, h, i + x, (Uint16)az + z);
     fdMapGridCopyMetatileAttributes(
         (Uint16)FIELD_METATILE(bx) + x, (Uint16)FIELD_METATILE(bz) + z, w, h, x + 64, z + 64);
-    fdMapGridFillCollisionRectangle(MAPGRID_LAYER_GROUND, x, z, w, h, METATILE_BEHAVIOR_WALL);
-    fdMapGridFillCollisionRectangle(MAPGRID_LAYER_OVERHEAD, x, z, w, h, METATILE_BEHAVIOR_WALL);
+    scMapGridFillCollisionRectangle(MAPGRID_LAYER_GROUND, x, z, w, h, METATILE_BEHAVIOR_WALL);
+    scMapGridFillCollisionRectangle(MAPGRID_LAYER_OVERHEAD, x, z, w, h, METATILE_BEHAVIOR_WALL);
     return TRUE;
 }
 
@@ -393,7 +393,7 @@ void               scYampiDesertCavePushLog(LOG_ROLL roll)
     metatile[2] = FIELD_METATILE(actor->z.fixed + toFIXED(PushRectangles[kind][1]));
     w           = (ABS(PushRectangles[kind][0]) + ABS(PushRectangles[kind][2])) >> 4;
     h           = (ABS(PushRectangles[kind][1]) + ABS(PushRectangles[kind][3])) >> 4;
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_GROUND, metatile[0], metatile[2], w, h, METATILE_BEHAVIOR_NORMAL);
     fdActorSetSpeedAndAcceleration(MainRoutineStateWork.leaderActorId, 0.5, 0.1);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_PUSH);
@@ -449,9 +449,9 @@ void               scYampiDesertCavePushLog(LOG_ROLL roll)
     bz     = FIELD_METATILE(map->layers[MAPGRID_LAYER_OVERHEAD].offsetY);
     fdMapGridCopyMetatileAttributes(roll.x, roll.z, w, h, ax + roll.x, az + roll.z);
     fdMapGridCopyMetatileAttributes(roll.x + bx, roll.z + bz, w, h, roll.x + 64, roll.z + 64);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_GROUND, roll.x, roll.z, w, h, METATILE_BEHAVIOR_WALL);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_OVERHEAD, roll.x, roll.z, w, h, METATILE_BEHAVIOR_WALL);
     metatile[0] = FIELD_METATILE(from[0] + toFIXED(PushRectangles[kind][0]));
     metatile[2] = FIELD_METATILE(from[2] + toFIXED(PushRectangles[kind][1]));
@@ -995,7 +995,7 @@ Sint32 scPrepareMap(void)
 #undef DEFINE_TELEPORT_FROM_CIRCLE
 #undef DEFINE_BURST_PILLAR
 
-void   scYampiDesertCaveMeetGuardianOfFire(void);
+void        scYampiDesertCaveMeetGuardianOfFire(void);
 
 // clang-format off
 #include "shared/push_kinds.c"
@@ -1017,35 +1017,73 @@ Sint16 YampiDesertCaveRipplePath[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(YampiDesertCaveEntrance),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_SAND_SLIDES, YampiDesertSandSlides, YAMPI_DESERT_SAND_SLIDES_FROM_YAMPI_DESERT_CAVE_ENTRANCE),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH, YampiDesertCaveCrystal, YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_ENTRANCE_SOUTH),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_SAND_SLIDES,
+               YampiDesertSandSlides,
+               YAMPI_DESERT_SAND_SLIDES_FROM_YAMPI_DESERT_CAVE_ENTRANCE),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH,
+               YampiDesertCaveCrystal,
+               YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_ENTRANCE_SOUTH),
     SCENE_EXIT(ENTRANCE_MIDDLE_PASSAGE, YampiDesertCaveEntrance, ENTRANCE_NORTH_PART_EAST_FOOT),
     SCENE_EXIT(ENTRANCE_WEST_PASSAGE, YampiDesertCaveEntrance, ENTRANCE_NORTH_PART_WEST_FOOT),
     SCENE_EXIT(ENTRANCE_NORTH_PART_WEST_FOOT, YampiDesertCaveEntrance, ENTRANCE_WEST_PASSAGE),
     SCENE_EXIT(ENTRANCE_NORTH_PART_EAST_FOOT, YampiDesertCaveEntrance, ENTRANCE_MIDDLE_PASSAGE),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTH, YampiDesertCaveCrystal, YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_ENTRANCE_NORTH),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_GUARDIAN, YampiDesertCaveGuardian, YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_ENTRANCE),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTH,
+               YampiDesertCaveCrystal,
+               YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_ENTRANCE_NORTH),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_ENTRANCE_TO_YAMPI_DESERT_CAVE_GUARDIAN,
+               YampiDesertCaveGuardian,
+               YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_ENTRANCE),
     SCENE_EXITS(YampiDesertCaveGuardian),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_ENTRANCE, YampiDesertCaveEntrance, YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_CAVE_GUARDIAN),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_ENTRANCE,
+               YampiDesertCaveEntrance,
+               YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_CAVE_GUARDIAN),
     SCENE_EXIT(GUARDIAN_SOUTH_CAVE_STAIRS, YampiDesertCaveGuardian, GUARDIAN_LADDER_ROOM_STAIRS),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTHWEST, YampiDesertCaveCrystal, YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_NORTHWEST),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH, YampiDesertCaveCrystal, YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_SOUTH),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTHEAST, YampiDesertCaveCrystal, YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_SOUTHEAST),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_NORTHWEST,
+               YampiDesertCaveCrystal,
+               YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_NORTHWEST),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH,
+               YampiDesertCaveCrystal,
+               YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_SOUTH),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_GUARDIAN_TO_YAMPI_DESERT_CAVE_CRYSTAL_SOUTHEAST,
+               YampiDesertCaveCrystal,
+               YAMPI_DESERT_CAVE_CRYSTAL_FROM_YAMPI_DESERT_CAVE_GUARDIAN_SOUTHEAST),
     SCENE_EXIT(GUARDIAN_LADDER_ROOM_STAIRS, YampiDesertCaveGuardian, GUARDIAN_SOUTH_CAVE_STAIRS),
     SCENE_EXITS(YampiDesertCaveCrystal),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_ENTRANCE_SOUTH, YampiDesertCaveEntrance, YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_ENTRANCE_SOUTH,
+               YampiDesertCaveEntrance,
+               YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH),
     SCENE_EXIT(CRYSTAL_LADDER_ROOM_WEST_DOORWAY, YampiDesertCaveCrystal, CRYSTAL_LOG_ROOM_FOOT),
     SCENE_EXIT(CRYSTAL_LOG_ROOM_FOOT, YampiDesertCaveCrystal, CRYSTAL_LADDER_ROOM_WEST_DOORWAY),
-    SCENE_EXIT(CRYSTAL_LOG_ROOM_NORTH_DOORWAY, YampiDesertCaveCrystal, CRYSTAL_NORTHWEST_ROOM_EAST_FOOT),
-    SCENE_EXIT(CRYSTAL_LOG_ROOM_LEDGE_DOORWAY, YampiDesertCaveCrystal, CRYSTAL_NORTHEAST_ROOM_EAST_END),
-    SCENE_EXIT(CRYSTAL_NORTHEAST_ROOM_EAST_END, YampiDesertCaveCrystal, CRYSTAL_LOG_ROOM_LEDGE_DOORWAY),
-    SCENE_EXIT(CRYSTAL_NORTHWEST_ROOM_EAST_FOOT, YampiDesertCaveCrystal, CRYSTAL_LOG_ROOM_NORTH_DOORWAY),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_ENTRANCE_NORTH, YampiDesertCaveEntrance, YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_CAVE_CRYSTAL_NORTH),
-    SCENE_EXIT(CRYSTAL_NORTHEAST_ROOM_NORTH_DOORWAY, YampiDesertCaveCrystal, CRYSTAL_NORTHWEST_ROOM_WEST_FOOT),
-    SCENE_EXIT(CRYSTAL_NORTHWEST_ROOM_WEST_FOOT, YampiDesertCaveCrystal, CRYSTAL_NORTHEAST_ROOM_NORTH_DOORWAY),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_SOUTHEAST, YampiDesertCaveGuardian, YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTHEAST),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_SOUTH, YampiDesertCaveGuardian, YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH),
-    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_NORTHWEST, YampiDesertCaveGuardian, YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_NORTHWEST),
+    SCENE_EXIT(CRYSTAL_LOG_ROOM_NORTH_DOORWAY,
+               YampiDesertCaveCrystal,
+               CRYSTAL_NORTHWEST_ROOM_EAST_FOOT),
+    SCENE_EXIT(CRYSTAL_LOG_ROOM_LEDGE_DOORWAY,
+               YampiDesertCaveCrystal,
+               CRYSTAL_NORTHEAST_ROOM_EAST_END),
+    SCENE_EXIT(CRYSTAL_NORTHEAST_ROOM_EAST_END,
+               YampiDesertCaveCrystal,
+               CRYSTAL_LOG_ROOM_LEDGE_DOORWAY),
+    SCENE_EXIT(CRYSTAL_NORTHWEST_ROOM_EAST_FOOT,
+               YampiDesertCaveCrystal,
+               CRYSTAL_LOG_ROOM_NORTH_DOORWAY),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_ENTRANCE_NORTH,
+               YampiDesertCaveEntrance,
+               YAMPI_DESERT_CAVE_ENTRANCE_FROM_YAMPI_DESERT_CAVE_CRYSTAL_NORTH),
+    SCENE_EXIT(CRYSTAL_NORTHEAST_ROOM_NORTH_DOORWAY,
+               YampiDesertCaveCrystal,
+               CRYSTAL_NORTHWEST_ROOM_WEST_FOOT),
+    SCENE_EXIT(CRYSTAL_NORTHWEST_ROOM_WEST_FOOT,
+               YampiDesertCaveCrystal,
+               CRYSTAL_NORTHEAST_ROOM_NORTH_DOORWAY),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_SOUTHEAST,
+               YampiDesertCaveGuardian,
+               YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTHEAST),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_SOUTH,
+               YampiDesertCaveGuardian,
+               YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_SOUTH),
+    SCENE_EXIT(YAMPI_DESERT_CAVE_CRYSTAL_TO_YAMPI_DESERT_CAVE_GUARDIAN_NORTHWEST,
+               YampiDesertCaveGuardian,
+               YAMPI_DESERT_CAVE_GUARDIAN_FROM_YAMPI_DESERT_CAVE_CRYSTAL_NORTHWEST),
     SCENE_EXITS_END,
 };
 
@@ -1057,35 +1095,137 @@ Uint32 YampiDesertCaveSettle[] = {
 
 // The entrance: three logs and the pillar Burst breaks.
 ACTOR_PLACE YampiDesertCavePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 888, 0, 336, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 832, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 912, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BURST_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 712, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH,
+                    CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+                    888, 0, 336, FACING_SOUTH,
+                    TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+                    832, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+                    912, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BURST_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    120, 0, 712, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
+// clang-format on
 
 // Valukar's room: the pillar Move pushes, and Valukar until he is beaten.
 ACTOR_PLACE YampiDesertCaveGuardianPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, (Sint32)YampiDesertCaveSettle, 552, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_VALUKAR, FLAG_VALUKAR_BEATEN, MOVEMENT_TYPE_STAND, 200, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR,
+                    CONDITION_ALWAYS,
+                    (Sint32)YampiDesertCaveSettle,
+                    552,
+                    0,
+                    200,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
+    ACTOR_PLACEMENT(SPRITE_VALUKAR,
+                    FLAG_VALUKAR_BEATEN,
+                    MOVEMENT_TYPE_STAND,
+                    200,
+                    0,
+                    152,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
     {SCENE_TABLE_END},
 };
 
 // Crystal's room, in YAMPI_DESERT_CAVE_CRYSTAL_ACTOR_ID order.
 ACTOR_PLACE YampiDesertCaveCrystalPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 712, 0, 752, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 752, 0, 744, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 728, 0, 784, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 800, 0, 760, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, (Sint32)YampiDesertCaveSettle, 632, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, (Sint32)YampiDesertCaveSettle, 136, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, (Sint32)YampiDesertCaveSettle, 744, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_BURST_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 264, 0, 632, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SAND_RIPPLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_CRYSTAL), MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH,
+                    CONDITION_ALWAYS,
+                    MOVEMENT_TYPE_CLEAR_COLLISION,
+                    712,
+                    0,
+                    752,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
+    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST,
+                    CONDITION_ALWAYS,
+                    MOVEMENT_TYPE_CLEAR_COLLISION,
+                    752,
+                    0,
+                    744,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
+    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH,
+                    CONDITION_ALWAYS,
+                    MOVEMENT_TYPE_CLEAR_COLLISION,
+                    728,
+                    0,
+                    784,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
+    ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST,
+                    CONDITION_ALWAYS,
+                    MOVEMENT_TYPE_CLEAR_COLLISION,
+                    800,
+                    0,
+                    760,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR,
+                    CONDITION_ALWAYS,
+                    (Sint32)YampiDesertCaveSettle,
+                    632,
+                    0,
+                    264,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR,
+                    CONDITION_ALWAYS,
+                    (Sint32)YampiDesertCaveSettle,
+                    136,
+                    0,
+                    168,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
+    ACTOR_PLACEMENT(SPRITE_STAKE,
+                    CONDITION_ALWAYS,
+                    (Sint32)YampiDesertCaveSettle,
+                    744,
+                    0,
+                    200,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
+    ACTOR_PLACEMENT(SPRITE_BURST_PILLAR,
+                    CONDITION_ALWAYS,
+                    MOVEMENT_TYPE_STAND,
+                    264,
+                    0,
+                    632,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
+    ACTOR_PLACEMENT(SPRITE_SAND_RIPPLE,
+                    CONDITION_ALWAYS,
+                    MOVEMENT_TYPE_STAND,
+                    0,
+                    0,
+                    0,
+                    FACING_SOUTH,
+                    TALK_FACING_KEEP,
+                    0),
+    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI,
+                    FLAG_DJINNI(DJINNI_CRYSTAL),
+                    MOVEMENT_TYPE_STAND,
+                    0,
+                    0,
+                    0,
+                    FACING_SOUTH,
+                    TALK_FACING_PARTY,
+                    0),
     {SCENE_TABLE_END},
 };
-// clang-format on
 
 // The stake Pound sinks in Crystal's room: its actor, its kind and the flag set once it is sunk, as
 // fdPoundSinkTarget reads them.

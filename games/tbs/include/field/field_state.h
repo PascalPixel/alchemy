@@ -2,7 +2,7 @@
 #define ALCHEMY_FIELD_STATE_H
 
 // FIELD_STATE, the running scene's state, with its treasure spots and the raised cues the field
-// mode handles itself.
+// engine handles itself.
 
 #include "edition.h"
 #include "fixed_math.h"
@@ -35,8 +35,8 @@ STATIC_ASSERT(offsetof(TREASURE_SPOT, id) == 4);
 STATIC_ASSERT(offsetof(TREASURE_SPOT, column) == 6);
 STATIC_ASSERT(offsetof(TREASURE_SPOT, row) == 7);
 
-// The values of FIELD_STATE.raisedCue that the field mode handles itself, rather than passing them
-// to the scene (fdRunRaisedCue).
+// The values of FIELD_STATE.raisedCue that the field engine handles itself, rather than passing
+// them to the scene (fdRunRaisedCue).
 typedef enum FIELD_RAISED_CUE
 {
     // Party members fell to poison or hazardous ground this step.
@@ -56,8 +56,8 @@ typedef enum FIELD_RAISED_CUE
 // Psynergy, in bits 0 to 9 (fdUsePsynergy).
 #define FIELD_PSYNERGY(unit, abilityId) ((unit) << 10 | (abilityId))
 
-// A field scene's state: fdModeRun allocates it in heap slot HEAP_SLOT_FIELD, zeroes it and frees
-// it on the way out, and the field mode, the script commands and the scene overlays all reach it
+// A field scene's state: fdEngineRun allocates it in heap slot HEAP_SLOT_FIELD, zeroes it and frees
+// it on the way out, and the field engine, the script commands and the scene overlays all reach it
 // through FieldStateWork.
 typedef struct FIELD_STATE
 {
@@ -69,7 +69,7 @@ typedef struct FIELD_STATE
     struct ACTOR             *actors[ACTOR_ID_COUNT];
     // The map's treasure spots (TREASURE_SPOT_MAX).
     TREASURE_SPOT             treasureSpots[10];
-    // The twelve requests: each nonzero value asks the field mode for one thing; fdClearRequests
+    // The twelve requests: each nonzero value asks the field engine for one thing; fdClearRequests
     // clears them and fdCountRequests sums them.
 
     // A step cue (1 to 239) for fdRunStepCueOrExit.
@@ -230,7 +230,7 @@ STATIC_ASSERT(offsetof(FIELD_STATE, psynergyActing) == 3270);
 STATIC_ASSERT(offsetof(FIELD_STATE, castStarted) == 3271);
 STATIC_ASSERT(offsetof(FIELD_STATE, queuedSound) == 3272);
 
-// The running field scene's state, heap slot HEAP_SLOT_FIELD; fdModeRun takes it and frees it.
+// The running field scene's state, heap slot HEAP_SLOT_FIELD; fdEngineRun takes it and frees it.
 #define FieldStateWork (*(FIELD_STATE **)&HeapSlots[HEAP_SLOT_FIELD])
 
 #endif

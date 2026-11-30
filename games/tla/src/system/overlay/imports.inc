@@ -3,7 +3,7 @@
 @ calls it by. An overlay's own table is this list cut down by the build to
 @ the names its code calls and does not define, in this order, which is the
 @ order Camelot's tables kept: the main image's stub tables in turn
-@ (system, field, window, game, field mode, menu, shop, battle, battle
+@ (system, field, window, game, field engine, menu, shop, battle, battle
 @ effect, credits, title, the Lucky games, sound), with the IWRAM functions
 @ and the rest placed among them.
 	.include "games/tla/src/system/stub.inc"

@@ -1,6 +1,6 @@
 // The summit of Mt. Aleph, at the end of the game: the Golden Sun forms over the mountain, Alex
 // claims its power, and the scene's colours and dust follow what happens.
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "graphics/palette_buffers.h"
 #include "field/script_inline.h"
 #include "game/game.h"

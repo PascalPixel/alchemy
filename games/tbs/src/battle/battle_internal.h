@@ -25,7 +25,7 @@
 #include "battle/range_falloff.h"
 #include "battle/weapon_kind.h"
 #include "battle_effect/stubs.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "field/script.h"
 #include "field/map_grid.h"
 #include "field/stubs.h"

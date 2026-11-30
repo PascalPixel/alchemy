@@ -1,12 +1,12 @@
 // The effect spawner each field overlay keeps its own copy of, the twin of The Broken Seal's
-// EFFECT_SPAWN (scene/shared/field_effect_spawn.c). system/field_effect.h names the copy, the
+// EFFECT_SPAWN (scene/shared/field_effect_spawn.c). field/field_effect.h names the copy, the
 // import that creates its actor and the duration scripts it picks from: EFFECT_SPAWN, EFFECT_CREATE
 // and EFFECT_SCRIPTS. The including scene gives only EFFECT_SET_MODE and EFFECT_SET_SCRIPT, the
 // functions it calls to choose the effect's animation and start its script. A file that also
 // defines EFFECT_SPRITE_PRIORITY creates the actor as a script does (scFieldActorCreate) and gives
-// the sprite the requested priority itself before fdSetActorSpritePriority.
+// the sprite the requested priority itself before scSetActorSpritePriority.
 #include "field/field_functions.h"
-#include "field/field_mode_functions.h"
+#include "field/field_engine_functions.h"
 #include "field/field_effect.h"
 #include "sprite_ids.h"
 
@@ -51,7 +51,7 @@ void                 EFFECT_SPAWN(Sint32                x,
     effect->velocity.x = velocityX;
     effect->velocity.y = velocityY;
     effect->velocity.z = velocityZ;
-    fdSetActorSpritePriority(effect, ((FIELD_SPR *)party->sprite)->priority);
+    scSetActorSpritePriority(effect, ((FIELD_SPR *)party->sprite)->priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -68,7 +68,7 @@ void                 EFFECT_SPAWN(Sint32                x,
 #else
         effect->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
 #endif
-        fdSetActorSpritePriority(effect, options->priority);
+        scSetActorSpritePriority(effect, options->priority);
     }
     start = flags & EFFECT_USE_START_SCALE;
     if (start != 0)

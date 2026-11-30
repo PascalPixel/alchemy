@@ -202,7 +202,7 @@ syOAMBuildBufferKernel:
 	pop	{r5, r6, r7, r8, r9, lr}
 	bx	lr
 .Loam_int_count:
-	.4byte	IntCount
+	.4byte	FrameCount
 .Loam_words_fill:
 	.4byte	syIWRAMWordsFill
 .Loam_matrix_count:

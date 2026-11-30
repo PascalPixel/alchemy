@@ -9,7 +9,7 @@
 	ram HeapSlotsWork, 112
 	.section .sym_iwram,"aw",%nobits
 	.space 96
-	ram IntCount, 8
+	ram FrameCount, 8
 	ram EventsRunning, 4
 	ram ScreenFadeFramesLeft, 4
 	ram DebugTextEnabled, 16

@@ -1,7 +1,7 @@
 // The actor scripts the field and its scenes run.
 
 #include "field/actor.h"
-#include "field/field_mode_functions.h"
+#include "field/field_engine_functions.h"
 #include "field/actor_script.h"
 #include "field/sprite.h"
 

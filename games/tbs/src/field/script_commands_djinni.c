@@ -186,7 +186,7 @@ void fdDjinnRestoreActorAfterBattle(void)
         event &= DJINN_PENDING_BATTLE_SCRIPT_MASK;
         // script is unsigned: scripts below DJINNI_BATTLE_SCRIPT_FIRST fail the range test too.
         if (event - DJINNI_BATTLE_SCRIPT_FIRST <= ELEMENT_COUNT * DJINN_PER_ELEMENT
-            && MainRoutineStateWork.modeResult > 0)
+            && MainRoutineStateWork.engineResult > 0)
         {
             for (id = ACTOR_FIRST_PLACED; id <= ACTOR_LAST_ID; id++)
             {
@@ -222,10 +222,10 @@ void fdDjinnRestoreActorAfterBattle(void)
     }
 }
 
-// Settles a pending Djinni or mimic battle as a scene loads, from the battle's result in modeResult
-// (the enemies defeated, BATTLE_OUTCOME_FLED when the party fled, BATTLE_OUTCOME_LOST when it
-// lost): with shown 0, before the scene shows, a lost or fled Djinni hides again and a beaten
-// mimic's flag is set; once it shows, a beaten Djinni joins the party.
+// Settles a pending Djinni or mimic battle as a scene loads, from the battle's result in
+// engineResult (the enemies defeated, BATTLE_OUTCOME_FLED when the party fled, BATTLE_OUTCOME_LOST
+// when it lost): with shown 0, before the scene shows, a lost or fled Djinni hides again and a
+// beaten mimic's flag is set; once it shows, a beaten Djinni joins the party.
 void fdDjinnResolvePending(Sint32 shown)
 {
     MAIN_ROUTINE_STATE *mainState = &MainRoutineStateWork;
@@ -241,14 +241,14 @@ void fdDjinnResolvePending(Sint32 shown)
                 || flag > DJINNI_BATTLE_SCRIPT_FIRST + ELEMENT_COUNT * DJINN_PER_ELEMENT)
                 return;
             // Won: the script waits for the call once the scene is shown.
-            if (mainState->modeResult > 0 && mainState->modeResult != BATTLE_OUTCOME_FLED)
+            if (mainState->engineResult > 0 && mainState->engineResult != BATTLE_OUTCOME_FLED)
                 return;
             gmFlagSetStub(flag - (DJINNI_BATTLE_SCRIPT_FIRST - FLAG_DJINN_HIDING_FIRST));
             mainState->pendingDjinni = kind;
         }
         else if (kind == PENDING_MIMIC_CHEST)
         {
-            if (mainState->modeResult == 1)
+            if (mainState->engineResult == 1)
                 gmFlagSetStub(flag);
             mainState->pendingDjinni = shown;
         }
@@ -261,7 +261,7 @@ void fdDjinnResolvePending(Sint32 shown)
             && flag <= DJINNI_BATTLE_SCRIPT_FIRST + ELEMENT_COUNT * DJINN_PER_ELEMENT)
         {
             flag &= DJINN_PENDING_BATTLE_SCRIPT_MASK;
-            if (mainState->modeResult > 0)
+            if (mainState->engineResult > 0)
             {
                 Sint32 djinni  = flag - DJINNI_BATTLE_SCRIPT_FIRST;
                 Sint32 element = djinni / DJINN_PER_ELEMENT;

@@ -42,7 +42,7 @@
 #include "field/arc_effect.h"
 #include "field/canvas_sprite.h"
 #include "field/map_grid.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 // The steps, one a tick, in which Halt's and Catch's effects fly from the caster to their target or
 // back.

@@ -16,7 +16,8 @@ const Uint16 ScoopDugItems[16] = {
     ITEM_NUT, ITEM_NUT,
 };
 
-// Hover's glow level by tick (fdHoverGlowGetColor): 32 steps down from 31, 32 ticks of 0 and 32 steps back up.
+// Hover's glow level by tick (fdHoverGlowGetColor): 32 steps down from 31, 32 ticks of 0 and 32
+// steps back up.
 const Uint8 HoverGlowLevels[96] = {
     31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16,
     15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,

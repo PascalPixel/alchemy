@@ -67,7 +67,7 @@ void syWaitForVBlankInterrupt(void)
     {
         IRQ_LOCK(saved);
         VBlankDone                     &= ~1;
-        SoundVBlankStateWork.lastFrame  = IntCount;
+        SoundVBlankStateWork.lastFrame  = FrameCount;
         SoundVBlankStateWork.updating   = 1;
         sound                           = SoundInfoPointer;
         if (SOUND_INFO_BYTE(sound, transferCountdown) <= 1)
@@ -436,7 +436,7 @@ void syVBlankHandler(void)
         volatile Uint32                  *count;
         volatile struct SoundVBlankState *sound;
 
-        count                                              = &IntCount;
+        count                                              = &FrameCount;
         ((volatile INPUT_STATE *)&PerWork)->prevVblankData = keys;
         sound                                              = &SoundVBlankStateWork;
         frameCount                                         = *count;

@@ -36,7 +36,8 @@ const Uint8 WindowColorWaveTable[121] = {
     41, 44, 47, 49, 52, 54, 57, 60, 62,
 };
 
-// The settings menu's command icons for each setting's choices: message speed Slow, Normal and Fast; Speech Off and On; Auto-Sleep Off and On.
+// The settings menu's command icons for each setting's choices: message speed Slow, Normal and
+// Fast; Speech Off and On; Auto-Sleep Off and On.
 const Sint8 SettingsMenuSpeedIcons[3] = {
     COMMAND_ICON_SPEED_SLOW,
     COMMAND_ICON_SPEED_NORMAL,
@@ -53,7 +54,8 @@ const Sint8 SettingsMenuSleepIcons[2] = {
     COMMAND_ICON_AUTO_SLEEP_ON,
 };
 
-// The window colour presets SELECT cycles through on the settings menu: the colour (hue, 0 to 23) and the brightness (0 to 14, 7 neutral) of each.
+// The window colour presets SELECT cycles through on the settings menu: the colour (hue, 0 to 23)
+// and the brightness (0 to 14, 7 neutral) of each.
 const Uint8 SettingsMenuHuePresets[6] = {
     4, 16, 8, 21, 1, 13,
 };
@@ -61,14 +63,16 @@ const Uint8 SettingsMenuBrightnessPresets[6] = {
     0, 11, 13, 7, 14, 14,
 };
 
-// The command icon of each entry in the Pause menu (Save your quest, Sleep, Change settings, and the debug entries after them).
+// The command icon of each entry in the Pause menu (Save your quest, Sleep, Change settings, and
+// the debug entries after them).
 const Sint8 PauseMenuIcons[8] = {
     COMMAND_ICON_SAVE_QUEST, COMMAND_ICON_SLEEP, COMMAND_ICON_CHANGE_SETTINGS,
     COMMAND_ICON_DROP,       COMMAND_ICON_DROP,  COMMAND_ICON_DROP,
     0,                       0,
 };
 
-// {character, portrait} pairs of the playable characters, ending in -1, which mnPortraitGetForSpeaker searches for speakers below 20.
+// {character, portrait} pairs of the playable characters, ending in -1, which
+// mnPortraitGetForSpeaker searches for speakers below 20.
 const Sint16 PortraitCharacterMap[20] = {
     ISAAC, PORTRAIT_ISAAC,
     SPRITE_ISAAC_CHILD, PORTRAIT_ISAAC_CHILD,
@@ -87,7 +91,9 @@ const Sint16 PortraitCharacterMap[20] = {
 // PORTRAIT_JUPITER_DJINNI's.
 #define SPRITE_MAP_PORTRAIT(portrait) ((portrait) - PORTRAIT_JUPITER_DJINNI)
 
-// {sprite, portrait} pairs of the other speakers, ending in -1: mnPortraitGetForSpeaker numbers portrait n of this list PORTRAIT_SPRITE_MAP_FIRST + n, which mnIconLoadWithPalette draws as the row PORTRAIT_JUPITER_DJINNI + n.
+// {sprite, portrait} pairs of the other speakers, ending in -1: mnPortraitGetForSpeaker numbers
+// portrait n of this list PORTRAIT_SPRITE_MAP_FIRST + n, which mnIconLoadWithPalette draws as the
+// row PORTRAIT_JUPITER_DJINNI + n.
 const Sint16 PortraitSpriteMap[100] = {
     SPRITE_JUPITER_DJINNI, SPRITE_MAP_PORTRAIT(PORTRAIT_JUPITER_DJINNI),
     SPRITE_VENUS_DJINNI, SPRITE_MAP_PORTRAIT(PORTRAIT_VENUS_DJINNI),
@@ -119,7 +125,8 @@ const Sint16 PortraitSpriteMap[100] = {
     SPRITE_IODEM, SPRITE_MAP_PORTRAIT(PORTRAIT_IODEM),
     SPRITE_HAMA, SPRITE_MAP_PORTRAIT(PORTRAIT_HAMA),
     SPRITE_KAJA, SPRITE_MAP_PORTRAIT(PORTRAIT_KAJA),
-    SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN, SPRITE_MAP_PORTRAIT(PORTRAIT_MAN_WITH_WHITE_BEARD_IN_GREEN),
+    SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN,
+        SPRITE_MAP_PORTRAIT(PORTRAIT_MAN_WITH_WHITE_BEARD_IN_GREEN),
     SPRITE_YOUNG_MAN_WITH_BLUE_HAIR, SPRITE_MAP_PORTRAIT(PORTRAIT_YOUNG_MAN_WITH_BLUE_HAIR),
     SPRITE_YOUNG_MAN_WITH_RED_HAIR, SPRITE_MAP_PORTRAIT(PORTRAIT_YOUNG_MAN_WITH_RED_HAIR),
     SPRITE_MAN_IN_TALL_HAT, SPRITE_MAP_PORTRAIT(PORTRAIT_MAN_IN_TALL_HAT),

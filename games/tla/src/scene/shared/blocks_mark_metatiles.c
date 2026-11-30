@@ -15,7 +15,7 @@ void scBlocksMarkMetatiles(Uint16 *ids)
         actor   = fdActorGet(*ids);
         marked  = &actor->sceneByte;
         *marked = 0;
-        if (fdMapMetatileGetAttributes(MAPGRID_LAYER_GROUND,
+        if (scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND,
                                        FIELD_METATILE(actor->x.fixed),
                                        FIELD_METATILE(actor->z.fixed))
             & MAP_METATILE_CLIMBABLE)

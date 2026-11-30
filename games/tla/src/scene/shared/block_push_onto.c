@@ -17,7 +17,7 @@ void scMagmaRockInsidePushBlockOnto(void)
     dest.y    = lead->y.fixed;
     step      = toFIXED(step);
     dest.z    = lead->z.fixed + step;
-    next      = fdActorFindInMetatile(&dest, lead);
+    next      = scActorFindInMetatile(&dest, lead);
     if (next == 0)
         return;
 
@@ -26,14 +26,14 @@ void scMagmaRockInsidePushBlockOnto(void)
     dest.y  = next->y.fixed;
     step    = toFIXED(step);
     dest.z  = next->z.fixed + step;
-    blocker = fdActorFindInMetatile(&dest, next);
+    blocker = scActorFindInMetatile(&dest, next);
     if (blocker != 0 && (blocker->collisionFlags & ACTOR_SOLID) != 0)
         return;
 
     dest.x  = next->x.fixed;
     dest.y  = next->y.fixed + toFIXED(16);
     dest.z  = next->z.fixed;
-    blocker = fdActorFindInMetatile(&dest, next);
+    blocker = scActorFindInMetatile(&dest, next);
     if (blocker != 0 && (blocker->collisionFlags & ACTOR_SOLID) != 0)
         return;
 

@@ -4,7 +4,7 @@ Every text box, dialogue line, Pause screen, Save menu, and battle command
 window in Golden Sun: The Lost Age is drawn here.
 
 Whenever a villager talks in Daila, a damage line scrolls in combat, or you
-press Start to save your quest, this 12-window engine handles box zooms,
+press Start to save your quest, this 12-window system handles box zooms,
 context-Huffman message decoding (`mnMessageDecode`), and proportional text
 typing. Unlike The Broken Seal, The Lost Age keeps all 12 windows active across
 every language edition.
@@ -14,7 +14,7 @@ rendering backends, the Pause and Save UI, and a file map of shared battle and
 debug screens. For the conceptual architecture, see
 [Dialogue, Menus & Shops](../../../../docs/tla/ui.md).
 
-## Engine mechanics and context-Huffman decoding
+## How it works, and context-Huffman decoding
 
 - **12 windows across all editions (`window_borders.c`):** `WINDOW_COUNT = 12`
   holds across all six language editions. `mnWindowSystemUpdate` animates

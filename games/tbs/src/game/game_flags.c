@@ -38,7 +38,7 @@ void gmFlagClear(Sint32 flag)
     flagsBytes[flag]  &= ~bit;
 }
 
-// Flips `flags` and returns its new value. Only game.s's bare stub reaches it; nothing calls it by
+// Flips `flags` and returns its new value. Only stubs.s's bare stub reaches it; nothing calls it by
 // name.
 Uint32 gmFlagToggle(Sint32 flag)
 {
@@ -71,7 +71,7 @@ void gmFlagSetByte(Sint32 flag, Sint32 value)
 // The most a counter byte among the flags holds.
 #define GAME_FLAG_BYTE_MAX 255
 
-// Adds 1 to the byte `flags` is in, stopping at GAME_FLAG_BYTE_MAX, and returns it. Only game.s's
+// Adds 1 to the byte `flags` is in, stopping at GAME_FLAG_BYTE_MAX, and returns it. Only stubs.s's
 // bare stub reaches it; nothing calls it by name.
 Uint8 gmFlagIncrementByte(Sint32 flag)
 {
@@ -83,7 +83,7 @@ Uint8 gmFlagIncrementByte(Sint32 flag)
     return flagsBytes[flag];
 }
 
-// Takes 1 from the byte `flags` is in, stopping at 0, and returns it. Only game.s's bare stub
+// Takes 1 from the byte `flags` is in, stopping at 0, and returns it. Only stubs.s's bare stub
 // reaches it; nothing calls it by name.
 Uint8 gmFlagDecrementByte(Sint32 flag)
 {
@@ -108,7 +108,7 @@ Sint32 gmFlagGetNibble(Uint32 flag)
     return (GameFlagBytes[flag] & mask) >> shift;
 }
 
-// Sets the four bits `flags` is in. Only game.s's bare stub reaches it; nothing calls it by name.
+// Sets the four bits `flags` is in. Only stubs.s's bare stub reaches it; nothing calls it by name.
 void gmFlagSetNibble(Sint32 flag, Sint32 value)
 {
     Sint32 nibble     = GAME_FLAG_NIBBLE_MASK;

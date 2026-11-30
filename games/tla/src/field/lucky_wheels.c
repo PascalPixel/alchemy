@@ -9,7 +9,7 @@
 #include "game/stubs.h"
 #include "window/stubs.h"
 #include "field/lucky_wheels.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "battle/blitter.h"
 #include "battle/battle_effect_state.h"
 #include "item_ids.h"
@@ -64,7 +64,8 @@ extern char MsgSlotsControls[];
 // stopped.
 #define LUCKY_WHEELS_LEVER_PULL_TICKS   48
 #define LUCKY_WHEELS_LEVER_SETTLE_TICKS 8
-#define LUCKY_WHEELS_LEVER_TICKS        (LUCKY_WHEELS_LEVER_PULL_TICKS + LUCKY_WHEELS_LEVER_SETTLE_TICKS)
+#define LUCKY_WHEELS_LEVER_TICKS                                                                   \
+    (LUCKY_WHEELS_LEVER_PULL_TICKS + LUCKY_WHEELS_LEVER_SETTLE_TICKS)
 // The lever sprite's place at rest, in screen pixels, and how far it is pulled down.
 #define LUCKY_WHEELS_LEVER_X            208
 #define LUCKY_WHEELS_LEVER_Y            40

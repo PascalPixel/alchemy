@@ -15,7 +15,7 @@
 #include "game/main_routine_state.h"
 #include "menu/menu.h"
 #include "sound/sound.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/actor.h"
 #include "field/field_sprite.h"
 #include "edition.h"

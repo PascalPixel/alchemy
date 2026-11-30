@@ -4,7 +4,8 @@
 #include "window/battle_status.h"
 
 // clang-format off
-// Rows 0 to 8 with Djinn in the party, 9 to 15 without, which leave out the class and Djinn stops: {help, column, row, highlight column, highlight row, highlight width}.
+// Rows 0 to 8 with Djinn in the party, 9 to 15 without, which leave out the class and Djinn stops:
+// {help, column, row, highlight column, highlight row, highlight width}.
 const BATTLE_SUMMARY_STAT_CURSOR BattleStatusScreenStatCursors[] = {
     {OWNER_STATUS_HELP_NAME,          2,  0,  0, 0,  12},
     {OWNER_STATUS_HELP_EXPERIENCE,    8,  1,  0, 1,  13},

@@ -13,7 +13,7 @@ On screen, you never see the system library directly, yet it powers every smooth
 fade, tilted World Map scanline, and corruption-safe save slot. Below are the
 file map, the GBA hardware and `r4` ABI rules, the full SGL-style call
 reference, and the ROM and flash layout. For the high-level runtime model, see
-[Engine & Runtime](../../../../docs/tbs/engine.md).
+[The system library](../../../../docs/tbs/engine.md).
 
 ## File map
 

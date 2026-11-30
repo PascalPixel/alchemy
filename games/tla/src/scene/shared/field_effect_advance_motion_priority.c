@@ -6,7 +6,7 @@
 
 // fdEffectAdvanceMotion, then gives the effect's sprite the leader's sprite priority, so the effect
 // is drawn at the leader's depth.
-void fdEffectAdvanceMotionAtLeaderPriority(FIELD_OBJECT *object)
+void scEffectAdvanceMotionAtLeaderPriority(FIELD_OBJECT *object)
 {
     FIELD_EFFECT       *effect    = &object->effect;
     Sint32              velocityX = effect->velocity.x;

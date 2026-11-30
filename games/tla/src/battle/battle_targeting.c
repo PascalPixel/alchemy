@@ -238,7 +238,7 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
             case ABILITY_EFFECT_NONE:                                                              \
             case ABILITY_EFFECT_RESTORE_HP:                                                        \
             case ABILITY_EFFECT_RESTORE_PP: break;                                                 \
-            default                       : (applies) = 1; break;                                                         \
+            default                       : (applies) = 1; break;                                  \
         }                                                                                          \
         if ((unit)->hp == 0 && gmBattleIsReviveEffectStub((action)->effect) == 0)                  \
             (applies) = 0;                                                                         \

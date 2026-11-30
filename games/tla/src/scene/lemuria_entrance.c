@@ -4,11 +4,11 @@
 // second quay, by two moored boats, the way ashore to another part of the ruins. Sailing out after
 // the audience with King Hydros, Sheba asks Piers how old he is.
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/field_sprite.h"
 #include "field/script_inline.h"
 #include "game/game.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/call.h"
 #include "scene/scene.h"
 #include "window/window.h"

@@ -9,7 +9,8 @@
 #define FLASH_ID_PANASONIC (0x1b << 8 | 0x32)
 
 // clang-format off
-// The Macronix chip's time limits in milliseconds, by enum FlashPhase (see FlashSetupInfo.maxTime): 10 to program a byte, 2 seconds to erase a sector or the whole chip.
+// The Macronix chip's time limits in milliseconds, by enum FlashPhase (see FlashSetupInfo.maxTime):
+// 10 to program a byte, 2 seconds to erase a sector or the whole chip.
 const u16 Flash_MaxTimeMacronix[] = {
     10, FLASH_TIMER_RELOAD, FLASH_TIMER_CONTROL,
     10, FLASH_TIMER_RELOAD, FLASH_TIMER_CONTROL,

@@ -1,10 +1,10 @@
-# Engine & Runtime
+# The system library
 
 The system library is the foundation underneath Golden Sun: The Broken Seal.
 
 Every time you turn on the Game Boy Advance, walk through Vale, fight a battle
 in Goma Cave, or save your quest, the same small set of system routines keeps
-the console moving. It owns power-on setup, top-level mode switching, the
+the console moving. It owns power-on setup, top-level engine switching, the
 blocking tick loop, the 20-slot event table, temporary heaps, compressed scene
 overlays, atomic flash saving, and link-cable I/O.
 
@@ -12,7 +12,7 @@ Camelot built this runtime around four straightforward ideas. Once those four
 ideas click, almost every file in the codebase becomes easy to read, because
 even long cutscenes and multi-layered menus follow the exact same rhythm.
 
-## 1. The mode loop and cold starts
+## 1. The engine loop and cold starts
 
 ![Isaac walks through Goma Cave until a random battle starts, wins the battle, and returns to the same spot in the cave](https://alchemy.pascalpixel.com/guides/overworld/battle-return.gif)
 
@@ -21,49 +21,51 @@ Power-on and soft reset (`A + B + Select + Start`) both begin at `syInit` in
 **IWRAM** (32 KB), enables hardware interrupts, and calls `gmMainRoutineRun` in
 `game/main_routine.c`, which never returns.
 
-`gmMainRoutineRun` is a coarse **mode loop**, not a frame-by-frame loop. Each
-pass runs one complete gameplay [mode](glossary.md#mode) from start to finish,
-reads its result, and launches the next one:
+`gmMainRoutineRun` is a coarse **engine loop**, not a frame-by-frame loop. Each
+pass runs one complete gameplay [engine](glossary.md#engine) from start to
+finish, reads its result, and launches the next one:
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart TD
-  loop(["gmMainRoutineRun: wipe heaps & events, read next mode"])
-  loop --> field(["🏡 Field mode (one scene)"])
-  loop --> battle(["⚔️ Battle mode (MODE_BATTLE)"])
-  loop --> dice(["🎲 Lucky Dice (MODE_DICE)"])
-  loop --> wheels(["🎰 Lucky Wheels (MODE_SLOTS)"])
-  field & battle & dice & wheels --> ret(["Mode returns exit/result in MainRoutineStateWork"])
+  loop(["gmMainRoutineRun: wipe heaps & events, read next engine"])
+  loop --> field(["🏡 Field engine (one scene)"])
+  loop --> battle(["⚔️ Battle engine (ENGINE_BATTLE)"])
+  loop --> dice(["🎲 Lucky Dice (ENGINE_LUCKY_DICE)"])
+  loop --> wheels(["🎰 Lucky Wheels (ENGINE_LUCKY_WHEELS)"])
+  field & battle & dice & wheels --> ret(["Engine returns exit/result in MainRoutineStateWork"])
   ret --> loop
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
-  classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
+  classDef engine fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
   class loop mainRoutine
-  class field,battle,dice,wheels mode
+  class field,battle,dice,wheels engine
   class ret request
 ```
 
-- **Field mode:** Runs one scene until the party takes an exit or starts another
-  mode. Towns, dungeon floors, the World Map, the Title Screen, the File Screen,
-  and the Battle Arena all run as field scenes.
-- **Battle mode (`MODE_BATTLE`):** Runs one complete fight and writes back
+- **Field engine:** Runs one scene until the party takes an exit or starts
+  another engine. Towns, dungeon floors, the World Map, the Title Screen, the
+  File Screen, and the Battle Arena all run as field scenes.
+- **Battle engine (`ENGINE_BATTLE`):** Runs one complete fight and writes back
   whether the party won, fled, or lost.
-- **Lucky Dice (`MODE_DICE`) and Lucky Wheels (`MODE_SLOTS`):** Run Tolbi's two
-  minigames as standalone modes.
-- **Menus and shops are not modes.** They are ordinary blocking C functions
-  called from inside field mode, and they return straight back to their caller.
+- **Lucky Dice (`ENGINE_LUCKY_DICE`) and Lucky Wheels
+  (`ENGINE_LUCKY_WHEELS`):** Run Tolbi's two minigames as standalone engines.
+- **Menus and shops are not engines.** They are ordinary blocking C functions
+  called from inside the field engine, and they return straight back to their
+  caller.
 
-Between every two modes, `gmMainRoutineRun` wipes the slate clean. It clears the
-event table, resets both bump allocators (`IwramHeap` in 32 KB fast RAM and
+Between every two engines, `gmMainRoutineRun` wipes the slate clean. It clears
+the event table, resets both bump allocators (`IwramHeap` in 32 KB fast RAM and
 `EwramHeap` in 256 KB main RAM, each handing out memory like a stack of plates),
 stops looping sounds, and turns off scanline (**HBlank**) effects. When you
 leave Goma Cave for a random battle and win, the cave is torn down before the
 fight and rebuilt from scratch when you come back.
 
-Only **three persistent global blocks** outside the heaps survive a mode change:
+Only **three persistent global blocks** outside the heaps survive an engine
+change:
 
 - **`MainRoutineStateWork`:** Party roster and `UNIT` stats, coins, play time,
-  settings, the next mode or destination, and the last mode's outcome.
+  settings, the next engine or destination, and the last engine's outcome.
 - **`GameFlags`:** 4,096 boolean bits remembering chests, Djinn, and story
   progress, including two 256-bit temporary ranges that clear themselves
   ([RPG Data & Rules](rpg-data.md#game-flags-and-auto-clearing-puzzle-state)).
@@ -71,11 +73,12 @@ Only **three persistent global blocks** outside the heaps survive a mode change:
   current scene, captured before entering a battle or writing a save so the
   scene restores identically.
 
-That cold-start boundary keeps every mode simple and decoupled. During the Vault
-inn thieves cutscene, field code writes the win and loss destinations into
-`MainRoutineStateWork`, requests `MODE_BATTLE`, and lets field mode end. Battle
-mode knows nothing about Vault. When the fight ends, `gmReturnFromMode` checks
-the outcome and launches a fresh field mode at the right destination.
+That cold-start boundary keeps every engine simple and decoupled. During the
+Vault inn thieves cutscene, field code writes the win and loss destinations into
+`MainRoutineStateWork`, requests `ENGINE_BATTLE`, and lets the field engine end.
+The battle engine knows nothing about Vault. When the fight ends,
+`gmReturnFromEngine` checks the outcome and launches a fresh field engine at the
+right destination.
 
 ## 2. Waiting (`sySynch`) and events
 
@@ -157,12 +160,12 @@ SC_WAIT(20),              /* count down 20 ticks inside this actor */
 - **Event slots carry no user data.** Persistent state lives in a numbered heap
   slot in `HeapSlots`, such as `FieldStateWork` or `MenuState`.
 
-|                    | `sySynch(20)` in C                                             | `SC_WAIT(20)` in an actor script                        |
-| ------------------ | -------------------------------------------------------------- | ------------------------------------------------------- |
-| What it is         | Blocking function running 20 game ticks                        | Bytecode order storing a countdown of 20 in the actor   |
-| Who uses it        | Foreground code (modes, scripts, menus, shops, battle effects) | Each of the 64 field actors independently               |
-| Blocks other work? | Pauses the caller while tick events keep running               | No, the actor event decrements the counter and moves on |
-| How many at once   | One active call stack (can nest arbitrarily deep)              | Up to 64 actors pausing in parallel                     |
+|                    | `sySynch(20)` in C                                               | `SC_WAIT(20)` in an actor script                        |
+| ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------- |
+| What it is         | Blocking function running 20 game ticks                          | Bytecode order storing a countdown of 20 in the actor   |
+| Who uses it        | Foreground code (engines, scripts, menus, shops, battle effects) | Each of the 64 field actors independently               |
+| Blocks other work? | Pauses the caller while tick events keep running                 | No, the actor event decrements the counter and moves on |
+| How many at once   | One active call stack (can nest arbitrarily deep)                | Up to 64 actors pausing in parallel                     |
 
 ### Concurrent actions and every way of taking time
 
@@ -181,7 +184,7 @@ finishes. `fdActorWalkToAndWait` gives up after **600 ticks (10 seconds)** so a
 blocked actor can never soft-lock a cutscene. Because an event cannot block or
 start a conversation directly, events write a
 **[field request](glossary.md#field-request)** into `FieldStateWork`, and
-`fdModeRun` services it right after `sySynch(1)` returns.
+`fdEngineRun` services it right after `sySynch(1)` returns.
 
 | Written as                         | Where          | What it does                                                               |
 | ---------------------------------- | -------------- | -------------------------------------------------------------------------- |
@@ -197,12 +200,12 @@ start a conversation directly, events write a
 Suppose Isaac walks up to a villager in Vault and you press `A`. Here is who
 runs what across six clean steps:
 
-1. `fdModeRun` sits in its walking loop calling `sySynch(1)` over and over. It
+1. `fdEngineRun` sits in its walking loop calling `sySynch(1)` over and over. It
    is the only foreground code waiting.
 2. Inside one `sySynch(1)`, `fdActorUpdateAllOnField` steps Isaac (`SC_PLAYER`),
    sees the `A` Button, and records a request in `FieldStateWork`. It then moves
    on to the villager, who is mid-`SC_WAIT`, and ticks his countdown down by 1.
-3. `sySynch(1)` returns. `fdModeRun` notices the request, leaves its walking
+3. `sySynch(1)` returns. `fdEngineRun` notices the request, leaves its walking
    loop, switches Isaac to the idle script, finds the villager in reach with a
    matching `CUE_TALK` row, and starts the talk. Zero ticks have passed.
 4. The talk handler marks the villager paused, turns both characters to face
@@ -213,7 +216,7 @@ runs what across six clean steps:
    `A`. Because the villager is paused, `fdActorUpdateAllOnField` skips him so
    his `SC_WAIT` countdown stays frozen.
 6. You press `A`. `mnWindowSystemUpdate` shrinks and closes the box, ending the
-   loop. The villager unpauses, Isaac returns to `SC_PLAYER`, `fdModeRun`
+   loop. The villager unpauses, Isaac returns to `SC_PLAYER`, `fdEngineRun`
    resumes its walking loop, and the villager's countdown picks up right where
    it stopped.
 
@@ -255,7 +258,7 @@ overlay at all.
 
 ![Isaac opens the Pause menu in Vale and saves to slot 1: Saving... holds briefly while the new copy is written and verified before the old sector is retired](https://alchemy.pascalpixel.com/guides/runtime/save.gif)
 
-A save file writes the exact three persistent blocks that survive a mode
+A save file writes the exact three persistent blocks that survive an engine
 transition: `GameFlags`, `MainRoutineStateWork`, and `ActorSnapshotWork`
 (captured fresh as saving begins).
 

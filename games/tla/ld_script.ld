@@ -39,27 +39,27 @@
 
 #if LANGUAGE == LANGUAGE_JAPANESE
 #define GAME_BANK_START             0x080a8000
-#define FIELD_MODE_BANK_START       0x080c8000
+#define FIELD_ENGINE_BANK_START       0x080c8000
 #define MENU_BANK_START             0x080f8000
 #define SHOP_BANK_START             0x08108000
 #elif LANGUAGE == LANGUAGE_GERMAN
 #define GAME_BANK_START             0x080ba000
-#define FIELD_MODE_BANK_START       0x080d5000
+#define FIELD_ENGINE_BANK_START       0x080d5000
 #define MENU_BANK_START             0x08102000
 #define SHOP_BANK_START             0x08110000
 #elif LANGUAGE == LANGUAGE_SPANISH
 #define GAME_BANK_START             0x080b6000
-#define FIELD_MODE_BANK_START       0x080d1000
+#define FIELD_ENGINE_BANK_START       0x080d1000
 #define MENU_BANK_START             0x080fe000
 #define SHOP_BANK_START             0x0810c000
 #elif LANGUAGE == LANGUAGE_FRENCH
 #define GAME_BANK_START             0x080b2000
-#define FIELD_MODE_BANK_START       0x080cd000
+#define FIELD_ENGINE_BANK_START       0x080cd000
 #define MENU_BANK_START             0x080fa000
 #define SHOP_BANK_START             0x08108000
 #else
 #define GAME_BANK_START             0x080ad000
-#define FIELD_MODE_BANK_START       0x080c8000
+#define FIELD_ENGINE_BANK_START       0x080c8000
 #define MENU_BANK_START             0x080f8000
 #define SHOP_BANK_START             0x08108000
 #endif
@@ -71,8 +71,7 @@ OUTPUT_ARCH(arm)
 ENTRY(syEntry)
 /* The ropes call syAtan as returning a halfword, under this name. */
 syTrigAtanHalfword = syAtan;
-/* The music player count (MPlayTable's rows) and the mixer's line limit. */
-NumMusicPlayers = 8;
+/* The mixer's line limit, 0 for none. */
 MaxLines = 0;
 DecompressMoveToFrontLzCommandsCodeSize = syDecompressMoveToFrontLZCommandsEnd - syDecompressMoveToFrontLZCommandsCode;
 mnScanlineWindowBuildSpansCodeSize = mnTileDecompress4bppCode - mnScanlineWindowBuildSpansCode;
@@ -216,13 +215,13 @@ SECTIONS
         "*/games/tla/src/game/stubs.o"(.text)
         "*/games/tla/src/game/game.o"(.text)
         "*/games/tla/src/game/game.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + FIELD_MODE_BANK_START);
-        "*/games/tla/src/field/mode_stubs.o"(.text)
+        . = ABSOLUTE(ROM_SHIFT + FIELD_ENGINE_BANK_START);
+        "*/games/tla/src/field/engine_stubs.o"(.text)
         "*/games/tla/src/field/advance_with_gravity.o"(.text)
-        "*/games/tla/src/field/field_mode_sprite_color_tables.o"(.rodata)
-        "*/games/tla/src/field/picture_decode.o"(.text.field_mode .data.field_mode)
+        "*/games/tla/src/field/field_engine_sprite_color_tables.o"(.rodata)
+        "*/games/tla/src/field/picture_decode.o"(.text.field_engine .data.field_engine)
         "*/games/tla/src/game/main_routine.o"(.text)
-        "*/games/tla/src/field/field_mode.o"(.text)
+        "*/games/tla/src/field/field_engine.o"(.text)
         "*/games/tla/src/field/actor_step_angle.o"(.text)
         "*/games/tla/src/field/script_commands.o"(.text)
         "*/games/tla/src/field/field_effect_move.o"(.text)
@@ -240,7 +239,7 @@ SECTIONS
         "*/games/tla/src/field/battle_background_rules.o"(.rodata)
         "*/games/tla/src/field/battle_music.o"(.rodata)
         "*/games/tla/src/graphics/palette_editor/swatch.list.o"(.rodata)
-        "*/games/tla/src/field/field_mode_tables.o"(.rodata)
+        "*/games/tla/src/field/field_engine_tables.o"(.rodata)
         "*/games/tla/src/field/psynergy_reach.o"(.rodata)
         "*/games/tla/src/field/field_effect_scripts.o"(.rodata)
         "*/games/tla/src/field/field_effect_scripts.o"(.data)
@@ -368,6 +367,8 @@ SECTIONS
         "*/games/tla/sound/voice_groups.o"(.rodata)
         "*/games/tla/sound/programmable_wave_samples.o"(.rodata)
         "*/games/tla/sound/music_player_table.o"(.rodata)
+        /* The music player count: MPlayTable's rows, 12 bytes each. */
+        NumMusicPlayers = ABSOLUTE((. - MPlayTable) / 12);
         "*/games/tla/sound/song_table.o"(.rodata)
         "*/games/tla/sound/direct_sound_samples.o"(.rodata)
         "*/games/tla/sound/songs/mus_silence.o"(.rodata)

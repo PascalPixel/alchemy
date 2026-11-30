@@ -525,7 +525,7 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas);
 Sint32 mnGlyphDrawAsSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y);
 // Draws the glyph of the character code passed in `character` into a 16x16 tile pair and copies it
 // to dest.
-void   mnGlyphDrawToTiles(const void *character, void *dest);
+void   mnGlyphDrawToTiles(Sint32 character, void *dest);
 // Places a glyph sprite on the window at x, y as mnGlyphDrawAsSprite does, but draws nothing, and
 // returns the VRAM address of its tiles for the caller to fill, or NULL when no window sprite is
 // free.

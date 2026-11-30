@@ -225,12 +225,12 @@ Sint32 mnGlyphDrawAsSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y)
 }
 
 // Draws a character into the four tiles of a 16 by 16 glyph sprite at dest: the Lemurian password
-// screen's glyphs (scene/clear.c). The character code comes as a pointer, as window.h declares it.
-void mnGlyphDrawToTiles(const void *character, void *dest)
+// screen's glyphs (scene/clear.c).
+void mnGlyphDrawToTiles(Sint32 character, void *dest)
 {
     Uint8 buf[128];
 
-    mnTextDrawGlyphPair((Sint32)character, (Uint32 *)buf);
+    mnTextDrawGlyphPair(character, (Uint32 *)buf);
     syDMAXCopy(buf, dest, DMA_COPY_WORDS(32), REG_DMA3);
 }
 

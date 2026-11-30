@@ -146,12 +146,14 @@ void   BiosSoundBiasOn(void);
 // The BIOS's Halt (SWI 02h): halts the CPU until an interrupt.
 static __inline__ void BiosHalt(void)
 {
+    // FAKEMATCH(asm): the BIOS's Halt, a swi.
     __asm__ volatile("swi 2");
 }
 
 // The BIOS's Stop (SWI 03h): stops the CPU and the screen until an enabled interrupt wakes them.
 static __inline__ void BiosStop(void)
 {
+    // FAKEMATCH(asm): the BIOS's Stop, a swi.
     __asm__ volatile("swi 3");
 }
 
@@ -395,6 +397,7 @@ syDMAXCopy(const volatile void *src, volatile void *dest, Uint32 control, volati
     ASM_REGISTER(Uint32 srcReg, "r0")        = (Uint32)src;
     ASM_REGISTER(Uint32 destReg, "r1")       = (Uint32)dest;
     ASM_REGISTER(Uint32 count, "r2")         = control;
+    // FAKEMATCH(asm): the channel's three registers in one stmia.
     __asm__ volatile("stmia %2!, {%0, %3, %1}\n\tsub %2, #12"
                      : "+r"(srcReg), "+r"(count)
                      : "r"(dma), "r"(destReg)
@@ -623,6 +626,7 @@ static __inline__ Sint32 syCallReturnIp(Sint32 left, Sint32 right, void *routine
 {
     ASM_REGISTER(Sint32 result, "r0") = left;
     ASM_REGISTER(Sint32 factor, "r1") = right;
+    // FAKEMATCH(asm): a call that returns through ip.
     __asm__ volatile(".align 2\n\t"
                      "mov ip, pc\n\t"
                      "bx %2\n\t"
@@ -643,6 +647,7 @@ static __inline__ Sint32 syCallReturnIp(Sint32 left, Sint32 right, void *routine
 // destroys r0 to r4, the registers every function of the system library treats as scratch.
 static __inline__ void syUnitMatrix(MATRIX matrix)
 {
+    // FAKEMATCH(asm): the unit matrix in three stmia.
     __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"
                      "mov r4, #0\n\tlsl r1, r1, #9\n\t"
                      "stmia r0!, {r1, r2, r3, r4}\n\t"
@@ -660,6 +665,7 @@ static __inline__ void syUnitMatrixCurrentInline(void)
 {
     ASM_REGISTER(FIXED *current, "r3") = CurrentMatrix;
 
+    // FAKEMATCH(asm): the current matrix made the unit matrix in three stmia.
     __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"
                      "mov r4, #0\n\tlsl r1, r1, #9\n\t"
                      "stmia r0!, {r1, r2, r3, r4}\n\t"

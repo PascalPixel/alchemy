@@ -176,7 +176,7 @@ STATIC_ASSERT(offsetof(BATTLE_EFFECT_STATE, transferPending) == 30756);
 STATIC_ASSERT(offsetof(BATTLE_EFFECT_STATE, args) == 30760);
 STATIC_ASSERT(sizeof(BATTLE_EFFECT_STATE) == 30764);
 
-// The pixel fragments btEffectBuildBlitter copies into its blitters, from blitter_fragments.s:
+// The pixel fragments btEffectBuildBlitter copies into its blitters, from blitter_fragments.c:
 // Forward reads the picture left to right and Reverse right to left. None of them runs where it is.
 // Max, four pixels (one canvas word), right to left; a full cell's row takes it twice.
 extern const Uint32 BattleEffectMax4Reverse[];

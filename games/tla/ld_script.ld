@@ -81,6 +81,7 @@ RenderDecodePictureBlockSize = fdRenderDecodePictureEnd - fdRenderDecodePictureC
 ModelDecodeCodeSize = btModelDecodeEnd - btModelDecodeCode;
 GridDrawOutlineCodeSize = fdResourceGetMetadataRecordStub - fdGridDrawOutlineCode;
 fdWorldMapUpdateAffineLinesCodeSize = fdRenderConvertMapCode - fdWorldMapUpdateAffineLinesCode;
+ASSERT(btColorBufferScale - ColorBufferScaleKernelCode == ColorBufferScaleKernelSize, "ColorBufferScaleKernelSize (color_scale.s) is not the size of the kernel and its entry")
 
 MEMORY
 {
@@ -96,6 +97,7 @@ SECTIONS
     } > EWRAM
     .rom_start :
     {
+        "*/games/tla/src/system/rom_start.o"(.text)
         "*/games/tla/src/system/rom_header.o"(.rodata)
         "*/games/tla/src/system/stubs.o"(.text)
         "*/games/tla/src/system/entry.o"(.text)
@@ -280,6 +282,8 @@ SECTIONS
         . = ABSOLUTE(ROM_SHIFT + BATTLE_BANK_START);
         "*/games/tla/src/battle/stubs.o"(.text)
         "*/games/tla/src/battle/background_decode.o"(.text)
+        "*/games/tla/src/battle/color_scale.o"(.text.kernel_entry)
+        "*/games/tla/src/battle/color_scale_kernel.o"(.text)
         "*/games/tla/src/battle/color_scale.o"(.text)
         "*/games/tla/src/battle/battle.o"(.text)
         "*/games/tla/src/battle/battle_tables.o"(.rodata)
@@ -339,6 +343,8 @@ SECTIONS
         . = ABSOLUTE(ROM_SHIFT + SOUND_BANK_START);
         "*/games/tla/src/sound/stubs.o"(.text)
         "*/games/tla/src/sound/sdk/leftover_driver.o"(.text)
+        "*/games/tla/src/sound/sdk/leftover_modulation_helpers.o"(.text)
+        "*/games/tla/src/sound/sdk/leftover_driver.o"(.text.set_lfo_speed)
         "*/games/tla/src/sound/sdk/dummy_func_work_copy.o"(.text)
         "*/games/tla/src/sound/sdk/player_work_copy.o"(.text)
         "*/games/tla/src/sound/sdk/mplay_main.o"(.text)
@@ -358,6 +364,12 @@ SECTIONS
     .rom_tail :
     {
         "*/games/common/sdk/sound/clear_buffer.o"(.text)
+        "*/games/common/sdk/sound/real_clear_chain.o"(.text)
+        "*/games/common/sdk/sound/clear_buffer.o"(.text.ply_fine)
+        "*/games/common/sdk/sound/ply_pend.o"(.text)
+        "*/games/common/sdk/sound/clear_buffer.o"(.text.ply_rept)
+        "*/games/common/sdk/sound/modulation_helpers.o"(.text)
+        "*/games/common/sdk/sound/clear_buffer.o"(.text.ply_lfos)
         "*/games/common/sdk/sound/sound.o"(.text)
         "*/games/common/sdk/sound/sound_get_jump_list.o"(.text)
         "*/games/common/sdk/sound/driver.o"(.text)

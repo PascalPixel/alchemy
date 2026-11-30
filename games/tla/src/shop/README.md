@@ -9,9 +9,9 @@ or revives a fallen ally at a Sanctum. Beyond The Broken Seal's counters, The
 Lost Age adds General Stores, Sunshine's Forge in Yallam, and an item picker
 reused by Naribwe's fortune teller.
 
-First comes Sunshine's Forge and how it rolls and delivers forged equipment,
-followed by notes on shops, sanctums, inns, the item picker, and a file map. For
-conceptual context, see
+The sections below cover Sunshine's Forge and how it rolls and delivers forged
+equipment, followed by notes on shops, sanctums, inns, the item picker, and a
+file map. Conceptual context is given in
 [Dialogue, Menus & Shops](../../../../docs/tla/ui.md#shops-general-stores-sunshines-forge-and-saving-ui).
 
 ## Sunshine's Forge (`shop_forge.c`)
@@ -23,9 +23,10 @@ recipe tables in [`shop_tables.c`](shop_tables.c). The 9 forgeable materials
 each roll among 4–7 weighted outcomes (a **Tear Stone** can become a Cloud Wand
 or a Spirit Ring), while the 11 rusty weapons each map to one fixed weapon.
 
-The output rolls at drop-off and saves in `MainRoutineStateWork`. It finishes as
-soon as you talk to Yallam's innkeeper across the counter (staying the night
-isn't required), after which Sunshine's wife sells you the finished item.
+The output is rolled at drop-off and saved in `MainRoutineStateWork`. It is
+finished as soon as Felix talks to Yallam's innkeeper across the counter
+(staying the night is not required), after which Sunshine's wife sells him the
+finished item.
 
 ## Shops, sanctums, inns, and the item picker
 
@@ -44,7 +45,7 @@ isn't required), after which Sunshine's wife sells you the finished item.
   downed allies are neither billed nor healed.
 - **Item picker (`shop_item_picker.c`, `mnItemPickerRun`):** Reuses the Sell UI
   without a shopkeeper for full-pack drops. Naribwe's fortune teller also reuses
-  it to let you pick any unequipped or removable item.
+  it for the choice of any unequipped or removable item.
 
 ## File map
 

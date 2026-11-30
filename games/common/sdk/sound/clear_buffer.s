@@ -4,21 +4,22 @@
 @ The functions are MusicPlayer2000's, checked against pret's public m4a_1.s, and the names are
 @ pret's; pret leaves ld_r3_tp_adr_i's second entry, ld_r3_tp_adr_i_r2 (ply_port enters it with
 @ the address already in r2), unnamed. ChnVolSetAsm reads the channel in r4 and the track in r5
-@ without an argument move or save. ld_r3_tp_adr_i_unchecked takes the track in r1 and returns
-@ the decoded byte in r3, updating r2 and r3.
+@ without an argument move or save.
+@ RealClearChain, ply_pend, clear_modM and ld_r3_tp_adr_i_unchecked are C (real_clear_chain.c,
+@ ply_pend.c, modulation_helpers.c): the link places them after SoundMainBTM, ply_patt and
+@ ply_endtie, and the functions after each follow from the sections .text.ply_fine,
+@ .text.ply_rept and .text.ply_lfos.
 @ Why SoundMainBTM is assembly:
-@ Line 70, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
-@ Why RealClearChain is assembly:
-@ Not shown to be assembly; C still to be written.
+@ Line 67, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
 @ Why ply_fine is assembly:
-@ Line 111, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 88, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why MPlayJumpTableCopy is assembly:
-@ Line 142, bx ip: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Line 119, bx ip: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 @ Why ldrb_r3_r2 is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it falls into chk_adr_r2.
 @ Why chk_adr_r2 is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it shares a pool word with
-@ MPlayJumpTableCopy.
+@ Line 129, push {r0}: alchemy-gcc and old_agbcc push r0 only with r1-r3, to spill a variadic
+@ function's arguments.
 @ Why ld_r3_tp_adr_i is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it falls into
 @ ld_r3_tp_adr_i_r2.
@@ -29,32 +30,28 @@
 @ Why ply_patt is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it jumps to ply_goto and
 @ ply_fine.
-@ Why ply_pend is assembly:
-@ Not shown to be assembly; C still to be written.
 @ Why ply_rept is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it enters ply_goto midway.
 @ Why ply_prio to ply_port are assembly:
-@ Each returns with bx ip (lines 271, 285, 297, 322, 335, 349, 362, 374, 383,
-@ 400, 413 and 426): alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Each returns with bx ip (lines 235, 249, 261, 286, 299, 313, 326, 338, 347,
+@ 364, 377 and 390): alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 @ Why m4aSoundVSync is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it shares a pool word with
 @ MPlayMain.
 @ Why MPlayMain is assembly:
-@ Line 526, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 490, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why call_r3 is assembly:
 @ Not shown to be assembly; C still to be written.
 @ Why TrackStop is assembly:
-@ Line 821, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 785, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ChnVolSetAsm is assembly:
 @ Not shown to be assembly; C still to be written.
 @ Why ply_note is assembly:
-@ Line 930, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 894, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ply_endtie is assembly:
-@ Line 1187, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
-@ Why clear_modM and ld_r3_tp_adr_i_unchecked are assembly:
-@ Not shown to be assembly; C still to be written.
+@ Line 1151, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ply_lfos and ply_mod are assembly:
-@ Each returns with bx ip (lines 1245 and 1258): alchemy-gcc and old_agbcc bx only to lr or
+@ Each returns with bx ip (lines 1181 and 1194): alchemy-gcc and old_agbcc bx only to lr or
 @ r0-r3.
 	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
@@ -74,29 +71,9 @@ SoundMainBTM:
 	mov	r4, ip
 	bx	lr
 	.2byte	0x0000
-	.global RealClearChain
-	.thumb_func
-RealClearChain:
-	ldr	r3, [r0, #44]
-	cmp	r3, #0
-	beq.n	.Ldetach_done
-	ldr	r1, [r0, #52]
-	ldr	r2, [r0, #48]
-	cmp	r2, #0
-	beq.n	.Ldetach_head
-	str	r1, [r2, #52]
-	b.n	.Ldetach_next
-.Ldetach_head:
-	str	r1, [r3, #32]
-.Ldetach_next:
-	cmp	r1, #0
-	beq.n	.Ldetach_clear
-	str	r2, [r1, #48]
-.Ldetach_clear:
-	movs	r1, #0
-	str	r1, [r0, #44]
-.Ldetach_done:
-	bx	lr
+
+	.section .text.ply_fine,"ax",%progbits
+	.thumb
 	.global ply_fine
 	.thumb_func
 ply_fine:
@@ -218,21 +195,8 @@ ply_patt:
 	b.n	ply_fine
 	.2byte 0
 
-.global ply_pend
-	.thumb_func
-ply_pend:
-	ldrb	r2, [r1, #2]
-	cmp	r2, #0
-	beq.n	.Lpattern_return
-	subs	r2, #1
-	strb	r2, [r1, #2]
-	lsls	r2, r2, #2
-	adds	r3, r1, r2
-	ldr	r2, [r3, #68]
-	str	r2, [r1, #64]
-.Lpattern_return:
-	bx	lr
-
+	.section .text.ply_rept,"ax",%progbits
+	.thumb
 	.global ply_rept
 	.thumb_func
 ply_rept:
@@ -1202,36 +1166,8 @@ ply_endtie:
 .Lrelease_done:
 	pop	{r4, r5}
 	bx	lr
-	.global clear_modM
-	.thumb_func
-clear_modM:
-	movs	r2, #0
-	strb	r2, [r1, #22]
-	strb	r2, [r1, #26]
-	ldrb	r2, [r1, #24]
-	cmp	r2, #0
-	bne.n	.Lclear_mod_volume
-	movs	r2, #12
-	b.n	.Lclear_mod_flags
-.Lclear_mod_volume:
-	movs	r2, #3
-.Lclear_mod_flags:
-	ldrb	r3, [r1, #0]
-	orrs	r3, r2
-	strb	r3, [r1, #0]
-	bx	lr
-	.2byte	0x0000
-
-.global ld_r3_tp_adr_i_unchecked
-.thumb_func
-ld_r3_tp_adr_i_unchecked:
-	ldr	r2, [r1, #64]
-	adds	r3, r2, #1
-	str	r3, [r1, #64]
-	ldrb	r3, [r2, #0]
-	bx	lr
-	.balign 4, 0
-
+	.section .text.ply_lfos,"ax",%progbits
+	.thumb
 	.global ply_lfos
 	.thumb_func
 ply_lfos:

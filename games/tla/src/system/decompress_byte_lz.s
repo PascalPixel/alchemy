@@ -10,26 +10,26 @@
 @ Line 263, adr r1, .Loam_dma_params (add r1, pc, #16): alchemy-gcc and old_agbcc never add
 @ from pc.
 @ Why ColorBufferScaleThreeQuartersKernelCode and ColorBufferHalveKernelCode are assembly:
-@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6, r7, r8, r9, sl}
-@ (lines 278 and 300) has no lr.
+@ Lines 286 and 308, stmia r1!, {r3, r4, r5, r6, r7, r8, r9, sl}: GCC 2.95.2 writes back only
+@ lists that start at r0, and register pairs.
 @ Why ColorBufferDarkenKernelCode is assembly:
 @ Line 326, ldm r0, {r4, r5, r6, r7, r8, r9, sl, fp}: GCC 2.95.2 never allocates fp (r11) to
 @ data.
 @ Why ColorBufferBrightenKernelCode is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6, r7, r8, r9}
-@ (line 344) has no lr.
+@ Line 352, stmia r2!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
+@ register pairs.
 @ Why the colour buffer loaders (dma_stack_call) are assembly:
 @ Each runs line 47, adr r4, .Ldma_\name: alchemy-gcc and old_agbcc never add from pc.
 @ Why ColorBufferScaleNonzeroThreeQuartersKernelCode and ColorBufferHalveNonzeroKernelCode are
 @ assembly:
-@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6} (lines 375 and 402)
-@ has no lr.
+@ Lines 381 and 408, ldm r0!, {r3, r4, r5, r6}: GCC 2.95.2 writes back only lists that start at
+@ r0, and register pairs.
 @ Why ColorBufferDarkenPartialKernelCode is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it pops its saved lr into ip and
-@ returns by bx ip (line 488).
+@ Line 439, ldm r0!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
+@ register pairs.
 @ Why ColorBufferBrightenPartialKernelCode is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6, r7, r8, r9}
-@ (line 493) has no lr.
+@ Line 500, ldm r0!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
+@ register pairs.
 @ Why syDecompressHalfwordLZ is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: bcc (line 571) and adc (line 573)
 @ use the carry of lsls r3.

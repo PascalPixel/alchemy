@@ -2,8 +2,8 @@
 @ Why fdRenderConvertMapCode is assembly:
 @ Line 25, strh ip, [r1], #4: GCC 2.95.2 post-indexes strh only by #2.
 @ Why fdRenderCopyStridedCode is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6, r7, r8, r9, sl, fp}
-@ (line 60) has no lr and keeps data in fp.
+@ Line 72, stmia r3!, {r4, r5, r6, r7, r8, r9, sl, fp}: GCC 2.95.2 writes back only lists that
+@ start at r0, and register pairs.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

@@ -6,12 +6,12 @@ sanctums, inns, and the full-pack item picker.
 
 Whenever Isaac steps up to a counter to buy gear, sell artifacts, repair a
 broken weapon, revive a fallen friend, or rest for the night, a blocking loop in
-this folder takes over. It also handles the item-drop picker that pops up when
+this folder takes over. It also handles the item-drop picker that appears when
 every character's pack is full on a treasure pickup.
 
-Below, you'll find how shop inventories, pricing, global artifact counters,
-hidden Game Ticket tallies, sanctum services, and inns work under the hood,
-followed by the file map. For conceptual context, see
+The sections below explain how shop inventories, pricing, global artifact
+counters, hidden Game Ticket tallies, sanctum services, and inns work, followed
+by the file map. Conceptual context is given in
 [Dialogue, Menus & Shops](../../../../docs/tbs/ui.md#shops-sanctums-inns-and-saving-ui).
 
 ## Pricing, services, and `shop_stock.c`
@@ -19,7 +19,7 @@ followed by the file map. For conceptual context, see
 ![In a Sanctum, choosing Revive quotes a price for downed allies, skips healthy ones, and plays the revival sparkle animation](https://alchemy.pascalpixel.com/guides/shop/sanctum.gif)
 
 - **Shop stock table ([`shop_stock.c`](shop_stock.c)):** One row per shop names
-  its kind, ordinary stock, and rare stock. Weapon, armor, and item shops run
+  its kind, ordinary stock, and rare stock. Weapon, armour, and item shops run
   identical code, indexing parallel dialogue sets by a fixed offset.
 - **Pricing, global artifacts, and Game Tickets:** Shops buy at 75% (50% if
   broken) and repair at 25%. Selling rare artifacts increments global counters

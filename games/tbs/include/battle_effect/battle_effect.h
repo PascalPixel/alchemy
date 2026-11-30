@@ -481,7 +481,7 @@ void   btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode);
 // battle_effect_undead_sword.c
 void   btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args);
 
-// The template btEffectBuildBlitter walks word by word to write a blitter (blitter_fragments.s);
+// The template btEffectBuildBlitter walks word by word to write a blitter (blitter_template.s);
 // none of it runs where it is.
 extern const Uint32 BlitterTemplate[];
 

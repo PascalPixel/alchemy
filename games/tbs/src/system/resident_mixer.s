@@ -11,7 +11,7 @@
 @ Line 520, stmia r0!, {r1, r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0,
 @ and register pairs.
 @ Why syIWRAMWordsCopy is assembly:
-@ Line 590, add pc, pc, ip, lsr #2: GCC 2.95.2 jumps via pc only in casesi's ldrls.
+@ Line 590, add pc, pc, ip, lsr #2: GCC 2.95.2 adds into pc only for -fpic.
 .syntax unified
 .text
 

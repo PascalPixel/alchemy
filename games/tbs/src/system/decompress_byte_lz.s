@@ -3,7 +3,7 @@
 @ `syColorBuffer*Arm`, `syDecompressHalfwordLZ`).
 @
 @ Why syDecompressByteLZArm is assembly:
-@ Line 112, add pc, pc, ip, lsl #3: GCC 2.95.2 jumps via pc only in casesi's ldrls.
+@ Line 112, add pc, pc, ip, lsl #3: GCC 2.95.2 adds into pc only for -fpic.
 @ Why syOAMBuildBufferKernel is assembly:
 @ Line 157, ldmdb r2!, {r3, r4, r5, r6}: GCC 2.95.2 writes back only lists that start at r0,
 @ and register pairs.

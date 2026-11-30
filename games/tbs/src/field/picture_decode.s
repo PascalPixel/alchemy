@@ -1,5 +1,5 @@
 @ Why fdRenderDecodePicture is assembly:
-@ Line 36, add pc, pc, r2, lsl #2: GCC 2.95.2 jumps via pc only in casesi's ldrls; line 85's
+@ Line 36, add pc, pc, r2, lsl #2: GCC 2.95.2 adds into pc only for -fpic; line 85's
 @ add pc, pc, r4 is the same. Line 106's push {r5, r6, r7, r8, r9} has no lr, which GCC 2.95.2
 @ always pushes with saved registers. The .Lfill and .Lmap blocks are part of it.
 @ Why fdTileMapDrawRows is assembly:

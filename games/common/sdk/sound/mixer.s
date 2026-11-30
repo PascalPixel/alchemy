@@ -5,8 +5,8 @@
 @ Line 101, tst r0, r6: neither alchemy-gcc nor old_agbcc prints Thumb tst. In its ARM part,
 @ line 342, ldrsbne r0, [r3, r9]!: GCC 2.95.2 has no ldrsb with register writeback.
 @ Why .Lnext_channel is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it loads a pool word of
-@ MixerCallViaR3, enters .Lclear midway and falls into MixerCallViaR3.
+@ Line 374, pop {r0, r1, r2, r3, r4, r5, r6, r7}: alchemy-gcc and old_agbcc never pop r0-r2 with
+@ r4-r7.
 @ Why MixerCallViaR3 is assembly:
 @ Not shown to be assembly; C still to be written.
 	.include "games/common/sdk/sound/sound_info.inc"

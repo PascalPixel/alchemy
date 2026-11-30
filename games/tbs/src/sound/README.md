@@ -5,14 +5,14 @@ project. It provides the high-level audio controls for Golden Sun: The Broken
 Seal and ties together the music rules, custom mixer, and sound assets.
 
 Inside [`sound.c`](sound.c), `sySoundPlay` drives every song, jingle, and sound
-effect in the game, along with smooth BGM volume ramps and post-jingle
-fade-backs. From here, audio work connects to the shared `m4a` sound driver,
-Camelot's custom IWRAM mixer, and the MIDI and WAV sources.
+effect in the game, along with BGM volume ramps and post-jingle fade-backs. From
+here, audio work connects to the shared `m4a` sound driver, Camelot's custom
+IWRAM mixer, and the MIDI and WAV sources.
 
-That setup is why town music keeps looping seamlessly when you step inside a
-house, and why a victory fanfare fades smoothly back into the field theme. Below
-are the core notes and a complete file map. For sound ID ranges, player slots,
-and VBlank ducking concepts, see
+This arrangement is why town music continues to loop without interruption when
+Isaac steps inside a house, and why a victory fanfare fades back into the field
+theme. The sections below give the core notes and a complete file map. Sound ID
+ranges, player slots, and VBlank ducking concepts are explained in
 [Graphics & Sound](../../../../docs/tbs/assets.md#sound-architecture-and-musicplayer2000-m4a).
 
 ## How it works

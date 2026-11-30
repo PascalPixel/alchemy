@@ -39,7 +39,7 @@
 
 @ Thumb-to-ARM entry veneer (4 bytes: bx pc + 0x0200 padding halfword) used
 @ before RAM-loaded ARM functions called via Thumb indirect BL in TLA.
-@ Why assembly: line 53, bx pc: no Thumb pattern of alchemy-gcc or old_agbcc names pc.
+@ Why assembly: line 53, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code.
 .macro arm_entry code_name, func_name=
     .thumb
     .balign 4

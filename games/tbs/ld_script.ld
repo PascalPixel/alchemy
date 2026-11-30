@@ -122,6 +122,7 @@ SECTIONS
     } > EWRAM
     .rom_start :
     {
+        "*/games/tbs/src/system/rom_start.o"(.text)
         "*/games/tbs/src/system/rom_header.o"(.rodata)
         "*/games/tbs/src/system/stubs.o"(.text)
         "*/games/tbs/src/system/entry.o"(.text)
@@ -342,6 +343,12 @@ SECTIONS
     .rom_tail :
     {
         "*/games/common/sdk/sound/clear_buffer.o"(.text)
+        "*/games/common/sdk/sound/real_clear_chain.o"(.text)
+        "*/games/common/sdk/sound/clear_buffer.o"(.text.ply_fine)
+        "*/games/common/sdk/sound/ply_pend.o"(.text)
+        "*/games/common/sdk/sound/clear_buffer.o"(.text.ply_rept)
+        "*/games/common/sdk/sound/modulation_helpers.o"(.text)
+        "*/games/common/sdk/sound/clear_buffer.o"(.text.ply_lfos)
         "*/games/common/sdk/sound/sound.o"(.text)
         "*/games/common/sdk/sound/sound_get_jump_list.o"(.text)
         "*/games/common/sdk/sound/driver.o"(.text)

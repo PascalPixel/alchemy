@@ -1,35 +1,36 @@
 # Codebase Map (`games/tbs/src/`)
 
 This page is a guide to the `games/tbs/src/` folder of the Alchemy project. It
-walks through the source tree of Golden Sun: The Broken Seal and points to the
-code behind every part of the game.
+describes the source tree of Golden Sun: The Broken Seal and locates the code
+behind every part of the game.
 
 Everything that makes up the game lives under `games/tbs/`. Inside it, `src/`
 holds the C source, assembly routines, maps, and graphics, while `include/`
-holds shared headers. Localized dialogue and UI copy live in `text/`, and
+holds shared headers. Localised dialogue and UI copy live in `text/`, and
 `sound/` holds the MIDI songs and WAV samples.
 
-If you want to trace something you see on screen back to code, start with the
-quick lookup guide right below. From there, the directory table breaks down all
-thirteen folders under `src/`, and the last section explains how the build packs
-them into modules and overlays.
+The first section below is a lookup guide for tracing anything seen on screen
+back to its code. The directory table then covers all thirteen folders under
+`src/`, and the last section explains how the build packs them into modules and
+overlays.
 
 ## Finding the code for something in the game
 
-**Start from the text.** Every line the game displays has a unique symbol that
-leads straight to the code showing it:
+**The text is the starting point.** Every line the game displays has a unique
+symbol that leads to the code showing it:
 
-1. Search [`../text/en.po`](../text/en.po) for a few words of the line. Its
-   `msgctxt` entry gives its symbol, such as `MsgValeYouGuysAreSoLuckyGaret`.
-2. Grep `games/tbs/src/` for that symbol, and you'll land directly in the scene
-   or UI file that uses it (for example, [`scene/vale.c`](scene/vale.c)):
+1. A search of [`../text/en.po`](../text/en.po) for a few words of the line
+   finds its `msgctxt` entry, which gives its symbol, such as
+   `MsgValeYouGuysAreSoLuckyGaret`.
+2. A search of `games/tbs/src/` for that symbol finds the scene or UI file that
+   uses it (for example, [`scene/vale.c`](scene/vale.c)):
 
    ```c
    { CUE_TALK, ACTOR_GARETS_SISTER, CONDITION_ALWAYS, MSGNO(MsgValeYouGuysAreSoLuckyGaret) },
    ```
 
-That trick works for dialogue, menus, item descriptions, and battle messages
-alike. For everything else:
+The method applies equally to dialogue, menus, item descriptions, and battle
+messages. For everything else:
 
 | To find                                                  | Open                                                                                                             |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -43,7 +44,7 @@ alike. For everything else:
 | A map's tiles, heights, or chests                        | `src/map/<place>/` (`grid_*.tsv`, `spots.tsv`)                                                                   |
 | Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `ability_ids.h`, `sprite_ids.h` |
 
-To read the game in execution order from power-on, start at `syInit` in
+Execution order from power-on begins at `syInit` in
 [`system/system_start_up.c`](system/system_start_up.c), which hands off to
 `gmMainRoutineRun` in [`game/main_routine.c`](game/main_routine.c).
 
@@ -60,7 +61,7 @@ To read the game in execution order from power-on, start at `syInit` in
 | [`battle_effect/`](battle_effect/README.md) | [Battle & Effects](../../../docs/tbs/battle.md)    | 128×128 brightness canvas, palette ramps, VBlank trail decay, blitters, motes, and weapon, Psynergy, Djinni, and summon animations                                           |
 | [`window/`](window/README.md)               | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md) | `mnWindowSystemUpdate` (12 JA, 8 intl windows), Huffman decoding, text typing and render backends, Pause menu, save UI, and shared battle and debug screens                  |
 | [`menu/`](menu/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md) | Call-stack field menu (Psynergy, Djinn, Item, Status), live-copy Djinn preview, Flint tutorial, `title_intro.c`, and `credits.c`                                             |
-| [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md) | Weapon, armor, and item shops (`shop_stock.c`), sanctums, inns, and the full-pack item picker                                                                                |
+| [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md) | Weapon, armour, and item shops (`shop_stock.c`), sanctums, inns, and the full-pack item picker                                                                               |
 | [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tbs/assets.md)    | Indexed PNGs and `.tsv` tables for sprites, monsters, tilesets, battle backgrounds, effects, fonts, and UI                                                                   |
 | [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tbs/assets.md)    | `sySoundPlay`, BGM volume ramps, post-jingle fade-back, and stubs (over `games/common/sdk/sound/` and `games/tbs/sound/`)                                                    |
 | [`debug/`](debug/README.md)                 | [Debug Mode](../../../docs/tbs/debug.md)           | 3 debug overlays covering 10 test rooms (`TEST0`–`TEST7`, `GET_ITEM`, `MENU`)                                                                                                |
@@ -68,7 +69,7 @@ To read the game in execution order from power-on, start at `syInit` in
 ## How the files are cut
 
 - **14 resident modules (`ld_script.ld`):** Always-mapped Thumb code sits at
-  fixed ROM addresses so modules can grow without shifting their neighbors.
+  fixed ROM addresses so modules can grow without shifting their neighbours.
   Small modules live beside related code. For instance, the title intro and
   credits are standalone modules inside `menu/`. Cross-module calls jump through
   8-byte `*Stub` thunks (`stubs.s`), except module 0 (`system/`), which resident

@@ -22,10 +22,12 @@ static __inline__ FIXED syMulFXArm(FIXED left, FIXED right)
     // smull with RdLo and RdHi in any two registers, even over its inputs, where the compiler's
     // mulsidi3 pairs them (RdHi = RdLo + 1) apart from the inputs and its smulsi3_highpart
     // discards RdLo.
+    // FAKEMATCH(asm): smull into any two registers.
     __asm__ volatile("smull %1, %0, %3, %2" : "=r"(high), "=r"(low) : "r"(left), "r"(right));
     high = INTtoFIXED(high);
     // syIWRAMMulFX's orr: a fresh output register beside two dying inputs, with nothing scheduled
     // across it.
+    // FAKEMATCH(asm): the halves joined in one orr.
     __asm__ volatile("orr %0, %1, %2, lsr #16" : "=r"(result) : "r"(high), "r"(low));
     return result;
 }

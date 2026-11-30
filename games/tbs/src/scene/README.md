@@ -5,15 +5,16 @@ project. Every town, dungeon, cutscene, and menu screen in Golden Sun: The
 Broken Seal gets its local logic from a compressed scene overlay in it.
 
 Each C file here compiles into a standalone overlay that unpacks on demand when
-you walk through a door or change areas. Together, the 93 gameplay overlays in
-this folder and the 3 debug overlays in [`../debug/`](../debug/README.md) cover
-all 201 scenes in the game. You can open any file, like [`vale.c`](vale.c), to
-read a town's NPCs, triggers, and cutscenes straight through.
+the party walks through a door or changes area. Together, the 93 gameplay
+overlays in this folder and the 3 debug overlays in
+[`../debug/`](../debug/README.md) cover all 201 scenes in the game. Any file,
+such as [`vale.c`](vale.c), gives a town's NPCs, triggers, and cutscenes in one
+continuous reading.
 
-The sections below walk through the six-stub entry table every overlay shares,
-show real cue and door script examples, explain how temporary flags reset
-between areas, and trace how Clear Data passwords are encoded. For conceptual
-context, see [World, Scenes & Maps](../../../../docs/tbs/world.md).
+The sections below describe the six-stub entry table every overlay shares, give
+cue and door script examples from the source, explain how temporary flags reset
+between areas, and trace how Clear Data passwords are encoded. Conceptual
+context is given in [World, Scenes & Maps](../../../../docs/tbs/world.md).
 
 ## The 6-stub entry table (`entry.s`)
 
@@ -81,9 +82,9 @@ static void scValeEnterJennasGrandparentsHouse(void)
 To carry a cleared TBS save into _The Lost Age_ without a link cable,
 `file_screen.c` packs save data into three tiers. **Bronze** stores levels,
 Djinn, 1 byte of story flags, and a Psynergy-item bitmask. **Silver** adds base
-stats. **Gold** drops the separate Psynergy-item bitmask in favor of all 15
-inventory slots per character, stack quantities, and coins. Every tier encodes
-through five clean steps:
+stats. **Gold** drops the separate Psynergy-item bitmask in favour of all 15
+inventory slots per character, stack quantities, and coins. Every tier is
+encoded in five steps:
 
 1. Append a **CRC-16** over the payload bytes.
 2. XOR every preceding byte with the final byte so changing any single character

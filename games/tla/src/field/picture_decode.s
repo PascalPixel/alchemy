@@ -9,8 +9,8 @@
 @ Each Thumb entry is arm_entry's bx pc (stub.inc). In picture_decoder, line 41,
 @ add pc, pc, r2, lsl #2: GCC 2.95.2 prints only addls pc (-fpic casesi); line 90,
 @ ldrsh r4, [pc, r4]: GCC 2.95.2 never indexes off pc; and line 122,
-@ ldm r2!, {r4, r5, r6, r7, r8, r9, ip}: GCC 2.95.2 writes back only over a register range. The
-@ .Lfill blocks are part of each decoder.
+@ ldm r2!, {r4, r5, r6, r7, r8, r9, ip}: GCC 2.95.2 writes back only lists that start at r0, and
+@ register pairs. The .Lfill blocks are part of each decoder.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

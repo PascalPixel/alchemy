@@ -204,11 +204,18 @@ CPPFLAGS_AGBCC := $(CPPFLAGS_ARM) $(INCLUDES) -D__GNUC__=2 -D__GNUC_MINOR__=9 \
                   -D__GNUC_PATCHLEVEL__=0 -D__THUMBEL__ -Dthumb -D__thumb__ -D$(DEFINE)=1 -I$(BUILD)
 CPPFLAGS_ARMCC := $(CPPFLAGS_ARM) $(INCLUDES) \
                   -D__GNUC__=2 -D__GNUC_MINOR__=95 -D__GNUC_PATCHLEVEL__=2 -Darm -D__arm__ -D$(DEFINE)=1 -I$(BUILD)
-SOUND_C := $(addprefix games/common/sdk/sound/,sound.c tables.c driver.c) games/tla/src/sound/sdk/player_work_copy.c
+SOUND_C := $(addprefix games/common/sdk/sound/,sound.c tables.c driver.c real_clear_chain.c ply_pend.c \
+             modulation_helpers.c) \
+           games/tla/src/sound/sdk/player_work_copy.c \
+           games/tla/src/sound/sdk/leftover_modulation_helpers.c
 FLASH_C := $(addprefix games/common/sdk/flash/,flash.c sst.c atmel.c program_flash_sector.c)
-ARM_C   := games/tbs/src/window/glyph_arm.c games/tbs/src/window/window_spans.c games/tbs/src/field/actor_update_arm.c games/tbs/src/field/world_map_lines.c \
-           games/tla/src/window/glyph_arm.c games/tla/src/window/window_spans.c games/tla/src/field/grid_outline.c \
-           games/tla/src/field/world_map_lines.c
+ARM_C   := games/tbs/src/system/rom_start.c games/tbs/src/window/glyph_arm.c games/tbs/src/window/window_spans.c \
+           games/tbs/src/field/actor_update_arm.c games/tbs/src/field/world_map_lines.c \
+           games/tbs/src/battle_effect/blitter_fragments.c games/tbs/src/battle_effect/blitter_color_fragments.c \
+           games/tla/src/system/rom_start.c games/tla/src/window/glyph_arm.c games/tla/src/window/window_spans.c \
+           games/tla/src/field/grid_outline.c games/tla/src/field/world_map_lines.c \
+           games/tla/src/battle_effect/blitter_fragments.c games/tla/src/battle_effect/blitter_color_fragments.c \
+           games/tla/src/battle/color_scale_kernel.c
 
 ASFLAGS := -mcpu=arm7tdmi -mthumb-interwork
 EDITION_ASFLAGS := --defsym $(DEFINE)=1 -I$(BUILD) $(ASFLAGS) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))
@@ -455,7 +462,7 @@ ifndef EDITION
 # --- Toolchain -------------------------------------------------------------
 # The compilers, the assembler and libgcc are alchemy-gcc's, built beside this
 # folder and installed into tools/alchemy-gcc, as pret installs agbcc into a
-# decompilation's tools/agbcc (README.md, Build):
+# decompilation's tools/agbcc (CONTRIBUTING.md, Building):
 #   git clone https://github.com/PascalPixel/alchemy-gcc ../alchemy-gcc
 #   make -C ../alchemy-gcc install
 
@@ -463,7 +470,7 @@ ifndef EDITION
 bootstrap: tools compilers
 compilers: $(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC)
 $(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC):
-	@printf '%s is missing: build alchemy-gcc beside this folder and install it with make -C ../alchemy-gcc install (README.md, Build)\n' '$@' >&2; exit 1
+	@printf '%s is missing: build alchemy-gcc beside this folder and install it with make -C ../alchemy-gcc install (CONTRIBUTING.md, Building)\n' '$@' >&2; exit 1
 
 # --- Lists -----------------------------------------------------------------
 # Packed files placed in order have a list.tsv or NAME.list.tsv beside them;

@@ -4,7 +4,7 @@
 @ Line 14, add r2, pc, #0: alchemy-gcc and old_agbcc print no Thumb adr. The ARM code its bx r2
 @ enters is not shown to be assembly; C still to be written.
 @ Why SoundMain is assembly:
-@ Not shown to be assembly; C still to be written.
+@ Line 39, push {r0, r1, r2, r3, r4}: alchemy-gcc and old_agbcc push r0-r3 only alone.
 	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 	.thumb

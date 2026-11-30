@@ -10,11 +10,11 @@ fixed-point and matrix math. It also handles sprite depth sorting,
 decompressors, link-cable transfers, atomic flash saving, and the 8 MB Game Pak
 layout.
 
-On screen, you never see the system library directly, yet it powers every smooth
-fade, tilted World Map scanline, and corruption-safe save slot. Below are the
-file map, the GBA hardware and `r4` ABI rules, the full SGL-style call
-reference, and the ROM and flash layout. For the high-level runtime model, see
-[The system library](../../../../docs/tbs/engine.md).
+The system library is never seen directly on screen, yet it underlies every
+fade, tilted World Map scanline, and corruption-safe save slot. The sections
+below give the file map, the GBA hardware and `r4` ABI rules, the full SGL-style
+call reference, and the ROM and flash layout. The high-level runtime model is
+described in [The system library](../../../../docs/tbs/engine.md).
 
 ## File map
 
@@ -32,7 +32,7 @@ reference, and the ROM and flash layout. For the high-level runtime model, see
 | `system_bup.c`, `bupdata.c`                                                                  | Atomic copy-on-write flash saving (3 files × 2 × 4 KB parts across 16 sectors; vendor drivers in [`games/common/sdk/flash/`](../../../common/sdk/flash))                                                                                                            |
 | `system_serial.c`                                                                            | Per-VBlank link-cable packet exchange and 20-byte chunked block transfers                                                                                                                                                                                           |
 | `system_debug_text.c`, `number_text.c`                                                       | BG0 cursor-based debug printer (`syPrint`, `syPrintHex`, `syPrintDecimal`)                                                                                                                                                                                          |
-| `rom_header.s`, `resource_directory.s`                                                       | 192-byte GBA header (`AGSJ`–`AGSI`), 1,000-row resource directory (25 trailing spare rows), `ResourceBuildStamp`                                                                                                                                                    |
+| `rom_start.c`, `rom_header.s`, `resource_directory.s`                                        | 192-byte GBA header (`AGSJ`–`AGSI`), 1,000-row resource directory (25 trailing spare rows), `ResourceBuildStamp`                                                                                                                                                    |
 | `stubs.s`, `stub.inc`, `sprite_stubs.s`, `sprite_metadata.c`                                 | `StubsSystem` jump table (called by overlays) and stub macros                                                                                                                                                                                                       |
 | `overlay/overlay.ld`, `overlay/imports.inc`, `overlay/overlays.list`                         | Linker rules for all 96 compressed overlays and build-generated import stub list                                                                                                                                                                                    |
 | `channel_update_entry.s`, `resident_mixer.s`, `bios.s`                                       | Camelot's 352-samples-per-frame IWRAM audio mixer (kept here to share the `r4`-scratch ABI) and 4 BIOS wrappers                                                                                                                                                     |
@@ -53,23 +53,22 @@ runs in 16-bit Thumb mode.
 | Only ARM mode has 64-bit multiply (`smull`)                              | Keeps 16.16 `syMulFX` as an ARM routine in IWRAM called from Thumb                                                                                                                                         |
 | BIOS provides div, sqrt, atan, and LZ decoders                           | Never uses them: Camelot supplies faster custom routines (even compiler division routes to `system/`), calling only 4 BIOS SWIs: `Halt` (`02h`), `Stop` (`03h`), `CpuSet` (`0Bh`), and `SoundBias` (`19h`) |
 | `Halt` wakes on any IRQ; `Stop` wakes only on keypad, cartridge, or link | Loops on `Halt` until its own VBlank flag sets, and arms the keypad IRQ before `Stop` sleep                                                                                                                |
-| BIOS IRQ prologue saves `r0–r3, r12, lr` before calling the user handler | Camelot's IWRAM IRQ handler (`irq.s`) explicitly saves **`r4` itself** to honor `-fcall-used-r4`                                                                                                           |
+| BIOS IRQ prologue saves `r0–r3, r12, lr` before calling the user handler | Camelot's IWRAM IRQ handler (`irq.s`) explicitly saves **`r4` itself** to honour `-fcall-used-r4`                                                                                                          |
 | A DMA channel is 3 contiguous words (source, dest, control)              | Writes all three atomically with one store instruction and feeds per-scanline registers via HBlank DMA                                                                                                     |
 | Affine BG reference origin can change every scanline                     | Drives the tilted World Map ground per scanline via HBlank DMA                                                                                                                                             |
 | Direct Sound is two sample FIFOs; mixing is software                     | Runs Camelot's custom 352-samples-per-frame IWRAM mixer every VBlank                                                                                                                                       |
 
-- **A word on registers and `-fcall-used-r4`:** The GBA's CPU keeps working
-  values in sixteen registers (`r0–r15`). Under the standard ARM and Thumb
-  calling convention, a function may freely overwrite `r0–r3` (caller-saved
-  scratch) but must preserve `r4–r11` on the stack before returning
-  (callee-saved). Camelot compiles with **`-fcall-used-r4`**, moving `r4` into
-  the scratch pool across all game code. That covers every Thumb C file (Alchemy
-  GCC `xgcc`, a July 2000 GCC 2.96 snapshot), ARM C file (GCC 2.95.2),
-  hand-written assembly routine, and inline asm statement. Doing so trades one
-  saved register for smaller, faster Thumb prologues (`syDMAXCopy` takes its 4
-  arguments in `r0–r3` and clobbers no callee-saved registers). Only the
-  reconstructed flash and `m4a` sound routines in `games/common/sdk/` compile
-  with `old_agbcc`.
+- **Registers and `-fcall-used-r4`:** The GBA's CPU keeps working values in
+  sixteen registers (`r0–r15`). Under the standard ARM and Thumb calling
+  convention, a function may freely overwrite `r0–r3` (caller-saved scratch) but
+  must preserve `r4–r11` on the stack before returning (callee-saved). Camelot
+  compiles with **`-fcall-used-r4`**, moving `r4` into the scratch pool across
+  all game code. That covers every Thumb C file (Alchemy GCC `xgcc`, a July 2000
+  GCC 2.96 snapshot), ARM C file (GCC 2.95.2), hand-written assembly routine,
+  and inline asm statement. Doing so trades one saved register for smaller,
+  faster Thumb prologues (`syDMAXCopy` takes its 4 arguments in `r0–r3` and
+  clobbers no callee-saved registers). Only the reconstructed flash and `m4a`
+  sound routines in `games/common/sdk/` compile with `old_agbcc`.
 - **Empirical measurements from matching:** Outside `syAtan`'s 16-bit return,
   angles pass in 32-bit registers (narrowing to 16-bit `ANGLE` breaks matching
   in 349 TBS functions and 663 TLA functions). Outside `system/`, game code
@@ -91,7 +90,7 @@ level-only `syLookAt`, and cursor-based `syPrint`. The tables below follow
 
 ### Events and the tick
 
-| Call                               | Behavior                                                                           | SGL counterpart                               |
+| Call                               | Behaviour                                                                          | SGL counterpart                               |
 | ---------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------- |
 | `sySynch`                          | Runs `n` game ticks (tick-pass events, OAM build, VBlank wait) and returns         | `slExecuteEvent` + `slSynch` combined         |
 | `syInitEvent`                      | Clears the 20-entry event table                                                    | `slInitEvent` (64 entries in SGL)             |
@@ -105,14 +104,14 @@ level-only `syLookAt`, and cursor-based `syPrint`. The tables below follow
 
 ### Math & Matrix
 
-| Call                                                                                                        | Behavior                                                                              | SGL counterpart                                      |
+| Call                                                                                                        | Behaviour                                                                             | SGL counterpart                                      |
 | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `syRandom`                                                                                                  | Next 16-bit PRNG output (`0..65535`; callers mask bits rather than scaling)           | `slRandom`                                           |
 | `syAtan`                                                                                                    | Vector angle from Y axis (16-bit `ANGLE`)                                             | `slAtan`                                             |
 | `sySquart`, `sySquartIWRAM`, `sySquartFX`                                                                   | Integer (ROM or IWRAM) and fixed-point sqrt (`sySquartFX` computes 8 fractional bits) | `slSquart` / `slSquartFX`                            |
 | `sySin`, `syCos`, `syVectorAddPolarOffset`                                                                  | Quarter-turn trig and polar ground offset                                             | `slSin` / `slCos`                                    |
 | `syMulFX`, `syDivFX`, `syIntegerDivide`, `syIntegerDivideUnsigned`                                          | 16.16 multiply and divide (`b / a` divisor first) and integer division                | `slMulFX` / `slDivFX`                                |
-| `syInitMatrix`, `syUnitMatrix`, `syUnitMatrixCurrent`, `syUnitMatrixCurrentInline`                          | Initialize stack and identity matrices                                                | `slInitMatrix` / `slUnitMatrix`                      |
+| `syInitMatrix`, `syUnitMatrix`, `syUnitMatrixCurrent`, `syUnitMatrixCurrentInline`                          | Initialise stack and identity matrices                                                | `slInitMatrix` / `slUnitMatrix`                      |
 | `syPushMatrix`, `syPopMatrix`                                                                               | 1-level matrix save and restore (second push ignored)                                 | `slPushMatrix` / `slPopMatrix` (20 deep)             |
 | `syGetMatrix`, `syLoadMatrix`, `syMultiMatrix`                                                              | Copy out, load, or multiply into current matrix                                       | `slGetMatrix` / `slLoadMatrix` / `slMultiMatrix`     |
 | `syRotX`, `syRotY`, `syRotZ`, `syMatrixRotate`                                                              | Rotate current matrix about axes                                                      | `slRotX` / `slRotY` / `slRotZ`                       |
@@ -123,7 +122,7 @@ level-only `syLookAt`, and cursor-based `syPrint`. The tables below follow
 
 ### Memory, DMA, I/O, Graphics, Link, Save & Resources
 
-| Call                                                                                                                                                                                                                                                                                     | Behavior                                                                                       | SGL counterpart                     |
+| Call                                                                                                                                                                                                                                                                                     | Behaviour                                                                                      | SGL counterpart                     |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
 | `syHeapInit`, `syHeapSlotAllocate`, `syHeapSlotAllocateEWRAM`, `syHeapSlotRelease`, `syHeapAllocate`, `syHeapAllocateEWRAM`, `syHeapRelease`, `syHeapGetRemainingIWRAM`, `syHeapGetRemainingEWRAM`                                                                                       | LIFO bump allocators and 62 heap slots                                                         | None                                |
 | `syWordsClear`, `syWordsFill`, `syWordsCopy`                                                                                                                                                                                                                                             | Word-aligned RAM operations                                                                    | None                                |
@@ -149,12 +148,12 @@ level-only `syLookAt`, and cursor-based `syPrint`. The tables below follow
 The 8 MB ROM (`0x08000000–0x08800000`) splits into **14 fixed-address resident
 modules** in [`ld_script.ld`](../../ld_script.ld). Each opens with an
 append-only `stubs.s` jump table of 8-byte `*Stub` thunks (e.g., `btRunStub` →
-`btRun`). You can see Camelot obeying that append-only rule in European
-editions, where they added a single new stub at the end. Cross-module calls hit
-the target module's stub table, and overlay calls take two hops (overlay import
-stub → module stub → target). **Module 0 (`system/`) is the exception:** other
-resident modules call its functions directly without going through
-`StubsSystem`, so only overlays use `StubsSystem`.
+`btRun`). Camelot's adherence to that append-only rule is visible in the
+European editions, where a single new stub was added at the end. Cross-module
+calls hit the target module's stub table, and overlay calls take two hops
+(overlay import stub → module stub → target). **Module 0 (`system/`) is the
+exception:** other resident modules call its functions directly without going
+through `StubsSystem`, so only overlays use `StubsSystem`.
 
 ### Resource directory
 
@@ -170,7 +169,8 @@ monsters, maps and tilesets, and the 96 overlays. An early row points to
 
 The 64 KB flash chip cannot overwrite bytes in place. Each 4 KB sector must be
 erased whole and programmed byte-by-byte with read-back verification and
-timeouts so a failing chip can't hang the console. Cartridges shipped with flash
-chips from **four vendors** probed at runtime. Because Atmel chips have 128-byte
-physical sectors, [`games/common/sdk/flash/`](../../../common/sdk/flash) erases
-32 at a time to emulate 4 KB sectors.
+timeouts so that a failing chip cannot hang the console. Cartridges shipped with
+flash chips from **four vendors** probed at runtime. Because Atmel chips have
+128-byte physical sectors,
+[`games/common/sdk/flash/`](../../../common/sdk/flash) erases 32 at a time to
+emulate 4 KB sectors.

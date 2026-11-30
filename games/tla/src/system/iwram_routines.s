@@ -2,12 +2,13 @@
 @ are for the ARM bodies. CurrentMatrix is data placed inside this code, which
 @ syIWRAMTransformVector and syIWRAMMultiMatrix read through a pc-relative adr. The divide core
 @ returns the quotient in r0 and the remainder in r1.
+@
 @ Why syIWRAMMulFX is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: the orr (line 67) reads the low
 @ half that smull (line 65) left in r2.
 @ Why syIWRAMDivFX is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: push {r1, lr} (line 71) saves an
-@ argument register.
+@ Line 71, push {r1, lr}: GCC 2.95.2 pushes r0-r3 only alone, to spill a variadic function's
+@ arguments.
 @ Why syIWRAMWordsClear is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it falls into syIWRAMWordsFill
 @ (line 83).
@@ -34,8 +35,7 @@
 @ Why syIWRAMUnsignedDivide is assembly:
 @ Line 294, umulls r3, r0, r1, r3: GCC 2.95.2 prints umull, never umulls.
 @ Why syIWRAMDecompress is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6, r7} (line 333) has no
-@ lr, and bcc (line 342) reads a carry.
+@ Line 333, push {r5, r6, r7}: GCC 2.95.2 always pushes lr with saved registers.
 @ Why syIWRAMWordsCopy is assembly:
 @ Line 377, add pc, pc, ip, lsr #2: GCC 2.95.2 adds into pc only for -fpic.
 @ Why syHalt is assembly:

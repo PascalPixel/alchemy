@@ -2,15 +2,16 @@
 
 The system library is the runtime foundation of Golden Sun: The Lost Age.
 
-Every time you power on the Game Boy Advance, walk across Daila, sail the
-Lemurian Ship, fight in the Kandorean Temple, or save your quest, the same small
-set of system routines keeps the console moving. It owns startup, five
-cold-start gameplay engines, the caller-stack `sySynch()` tick loop, 24 event
-slots, compressed scene overlays, atomic 12 KB flash saving, and link-cable I/O.
+Whenever the Game Boy Advance is powered on, Felix walks across Daila, the
+Lemurian Ship sails, a fight takes place in the Kandorean Temple, or the quest
+is saved, the same small set of system routines keeps the console running. The
+library owns startup, five cold-start gameplay engines, the caller-stack
+`sySynch()` tick loop, 24 event slots, compressed scene overlays, atomic 12 KB
+flash saving, and link-cable I/O.
 
 Camelot kept the same four core runtime ideas from The Broken Seal and refined
-each one to fit a cartridge twice the size. Once these four ideas click, the
-rest of the codebase opens right up.
+each one to fit a cartridge twice the size. The rest of the codebase is far
+easier to follow once these four ideas are understood.
 
 ## 1. The engine loop and cold starts
 
@@ -53,14 +54,14 @@ flowchart TD
   (`ENGINE_LUCKY_WHEELS`), and The Lost Age's new **Super Lucky Dice**
   (`ENGINE_SUPER_LUCKY_DICE`) inside Contigo's tent.
 - **Menus, shops, and the forge are not engines.** They are blocking C functions
-  called from inside the field engine, returning straight back to their caller.
+  called from inside the field engine, and they return directly to their caller.
 
-Between every two engines, `gmMainRoutineRun` wipes the slate clean. It clears
-the event callback table, resets both bump allocators (`IwramHeap` in 32 KB fast
-RAM and `EwramHeap` in 256 KB main RAM, each handing out memory like a stack of
-plates), stops looping sounds, and turns off scanline (**HBlank**) effects.
-Returning from a Kandorean Temple random battle rebuilds the cave from scratch
-rather than resuming it from RAM.
+Between every two engines, `gmMainRoutineRun` resets the runtime state. It
+clears the event callback table, resets both bump allocators (`IwramHeap` in 32
+KB fast RAM and `EwramHeap` in 256 KB main RAM, each handing out memory in the
+manner of a stack), stops looping sounds, and turns off scanline (**HBlank**)
+effects. Returning from a Kandorean Temple random battle rebuilds the cave from
+scratch rather than resuming it from RAM.
 
 Only **four persistent global blocks** outside the heaps survive an engine
 change:
@@ -76,17 +77,17 @@ change:
 - **`SnapshotObjects`:** Saved positions and facings of every actor in the
   current scene, captured before entering battle or writing a save.
 
-Consider Obaba in the caverns above Champa. The cutscene script writes win and
-loss destinations into `MainRoutineStateWork`, requests `ENGINE_BATTLE`, and
-lets the field engine finish. The battle engine knows nothing about Champa. When
-the fight ends, `gmReturnFromEngine` checks the result and launches a fresh
-field engine at the matching destination.
+The fight with Obaba in the caverns above Champa is an example. The cutscene
+script writes win and loss destinations into `MainRoutineStateWork`, requests
+`ENGINE_BATTLE`, and lets the field engine finish. The battle engine holds no
+knowledge of Champa. When the fight ends, `gmReturnFromEngine` checks the result
+and launches a fresh field engine at the matching destination.
 
 ## 2. Waiting (`sySynch`) and events
 
 ![Felix talks to the man by the pond in Daila: a dialogue box opens at the top of the screen, types two pages with a bobbing advance arrow, and closes](https://alchemy.pascalpixel.com/tla/guides/window/talk.gif)
 
-Rather than an inverted top-level frame loop, The Lost Age puts its tick loop
+Rather than an inverted top-level frame loop, The Lost Age places its tick loop
 inside one blocking function, `sySynch(Sint32 ticks)` in `system_frame.c`:
 
 ```c
@@ -104,7 +105,7 @@ void sySynch(Sint32 ticks)
 ```
 
 Calling `sySynch(10)` runs ten full game ticks inline and returns to the next
-line of C. Unlike _The Broken Seal_, TLA's `sySynch()` runs events right on the
+line of C. Unlike _The Broken Seal_, TLA's `sySynch()` runs events on the
 caller's stack without relocating it. Its `syWaitForVBlankInterrupt()` helper
 also runs music ramps (`sySoundUpdateBGMRampsStub`) and mixes audio
 (`IwramSoundRenderVBlank`) proactively before waiting for VBlank instead of
@@ -127,11 +128,11 @@ flowchart LR
   class vblank hardware
 ```
 
-If you have worked with coroutines, foreground C is the one coroutine, and
-`sySynch()` is its yield and scheduler in one. A night at Daila's inn reads like
-plain prose: fade to black, play the jingle and wait for it to finish, restore
-HP and PP, and fade back in. No state machine remembers how far through the
-night you are. **Your place in the code is the memory.**
+In the terms of coroutines, foreground C is the one coroutine, and `sySynch()`
+is its yield and scheduler in one. A night at Daila's inn is written as a plain
+sequence: fade to black, play the jingle and wait for it to finish, restore HP
+and PP, and fade back in. No state machine records how far through the night the
+party is. **The position in the code is the memory.**
 
 ### Events versus actor scripts
 
@@ -185,8 +186,8 @@ fdActorWalkToAndWait(ACTOR_EAST_GUARD, 170, 252); /* starts walk, loops sySynch(
 fdActorWaitForMoveById(ACTOR_WEST_GUARD);         /* waits until west guard also arrives */
 ```
 
-`fdActorWalkToAndWait` caps out after **600 ticks (10 seconds)** so a blocked
-actor can never soft-lock a cutscene.
+`fdActorWalkToAndWait` gives up after **600 ticks (10 seconds)**, so that a
+blocked actor can never soft-lock a cutscene.
 
 | Written as                         | Where          | What it does                                                               |
 | ---------------------------------- | -------------- | -------------------------------------------------------------------------- |
@@ -199,7 +200,7 @@ actor can never soft-lock a cutscene.
 
 ### A talk, tick by tick
 
-Suppose Felix walks up to the man by Daila's pond and you press `A`:
+Felix walks up to the man by Daila's pond and `A` is pressed:
 
 1. `fdEngineRun` sits in its walking loop calling `sySynch(1)` repeatedly. It is
    the only foreground code waiting.
@@ -210,14 +211,14 @@ Suppose Felix walks up to the man by Daila's pond and you press `A`:
    idle script, finds the villager in reach with a matching `CUE_TALK` row, and
    starts the talk. Zero ticks have passed.
 4. The talk handler pauses the villager, turns both characters to face each
-   other, and requests a dialogue window (`mnWindowCreate`), which returns right
-   away.
+   other, and requests a dialogue window (`mnWindowCreate`), which returns at
+   once.
 5. Foreground code loops `sySynch(1)` until the window closes. Each tick,
    `mnWindowSystemUpdate` grows the box, types glyphs, and watches for `A`,
    while the paused villager's `SC_WAIT` stays frozen.
 6. Pressing `A` shrinks and closes the box, ending the loop. The villager
    unpauses, Felix returns to `SC_PLAYER`, `fdEngineRun` resumes walking, and
-   the villager's countdown picks up where it left off.
+   the villager's countdown resumes from where it stopped.
 
 ### When nothing waits: VBlank and slowdown
 
@@ -230,10 +231,10 @@ the first tick-pass entry), polls buttons, and increments `FrameCount`. It also
 runs `IwramSoundRenderVBlank` as a fallback whenever a heavy tick overruns a
 frame without reaching `syWaitForVBlankInterrupt()`.
 
-If a heavy tick runs longer than one frame, VBlank simply shows the previous
-frame again. That produces tear-free **slowdown** while music holds exact tempo.
-Code that stopped calling `sySynch()` would leave a still picture on screen with
-the music playing on.
+If a heavy tick runs longer than one frame, VBlank shows the previous frame
+again. The result is tear-free **slowdown** while music holds exact tempo. Code
+that stopped calling `sySynch()` would leave a still picture on screen while the
+music continued to play.
 
 ## 3. Compressed scene overlays
 
@@ -264,7 +265,7 @@ contiguous sectors**. The chip fits **5** such 12 KB slots, leaving **2 spare
 slots** free at all times. `syBupWritePart` writes the new copy with a higher
 sequence counter and checksum into a spare slot, verifies it by reading it back,
 and only then retires the prior slot. If power fails mid-save, the previous save
-stays safe.
+remains intact.
 
 ## Code reference
 

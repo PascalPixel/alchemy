@@ -1,5 +1,5 @@
-@ Why assembly: not shown to be assembly; C still to be written. Only its Thumb entry, arm_entry's
-@ bx pc (stub.inc), is. May prove it: push {r5, r6, r7, r8, r9, sl} (line 7) has no lr.
+@ Why assembly: line 7, push {r5, r6, r7, r8, r9, sl}: GCC 2.95.2 always pushes lr with saved
+@ registers. Its Thumb entry is arm_entry's bx pc (stub.inc).
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

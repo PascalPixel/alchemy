@@ -17,7 +17,7 @@
 @ Not shown to be assembly; C still to be written. May prove it: it loads two pool words of
 @ SoundDriverMidiKeyToFrequency and falls into umul3232H32WorkCopy.
 @ Why umul3232H32WorkCopy is assembly:
-@ Line 217, bx pc: no Thumb pattern of alchemy-gcc or old_agbcc names pc. Its ARM code
+@ Line 217, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code. Its ARM code
 @ (lines 220-221) is not shown to be assembly; C still to be written.
 @ Why .L_081c05e8 is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it jumps into

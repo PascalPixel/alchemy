@@ -22,11 +22,14 @@ Sint32 _call_via_r3(Sint32, Sint32, Sint32, Sint32);
 
 // Reads the hardware stack pointer into `variable`. A statement, not an inline function: sySynch
 // matches only when the asm writes its local itself.
-#define syStackPointerGet(variable) __asm__ volatile("mov %0, sp" : "=r"(variable))
+#define syStackPointerGet(variable)                                                                \
+    /* FAKEMATCH(asm): sp read, which C has no name for. */                                        \
+    __asm__ volatile("mov %0, sp" : "=r"(variable))
 
 // Moves the hardware stack pointer to `value`.
 static __inline__ void syStackPointerSet(Uint8 *value)
 {
+    // FAKEMATCH(asm): sp moved, which C has no name for.
     __asm__ volatile("mov sp, %0" : : "r"(value) : "memory");
 }
 

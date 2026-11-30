@@ -21,13 +21,13 @@ void fdPsynergyRunHandler(Sint32 kind)
 void fdPsynergyRun(void)
 {
     FIELD_EFFECT_STATE *effectState;
-    FIELD_STATE        *fieldState;
+    FIELD_STATE        *state;
     Sint32              kind;
     Sint32              targetId;
     Sint32              nearestTargetId;
 
     effectState = FieldEffectStateWork;
-    fieldState  = FieldStateWork;
+    state       = FieldStateWork;
     kind        = effectState->fieldPsynergy;
     targetId    = effectState->targetId;
 
@@ -67,7 +67,7 @@ void fdPsynergyRun(void)
             return;
         case FIELD_PSYNERGY_MIND_READ:
             // The wave and colour effect, stopping a running Reveal first.
-            if (fieldState->revealActive != 0)
+            if (state->revealActive != 0)
                 fdPsynergyEndReveal();
             fdPsynergyStartMindReadWave(effectState->casterId, targetId);
             return;
@@ -82,7 +82,7 @@ void fdPsynergyRun(void)
 void fdPsynergyDispatch(void)
 {
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
-    FIELD_STATE        *fieldState  = FieldStateWork;
+    FIELD_STATE        *state       = FieldStateWork;
     Sint32              kind        = effectState->fieldPsynergy;
     Sint32              targetId    = effectState->targetId;
 
@@ -90,7 +90,7 @@ void fdPsynergyDispatch(void)
     switch (kind)
     {
         case FIELD_PSYNERGY_MIND_READ:
-            if (fieldState->revealActive != 0)
+            if (state->revealActive != 0)
                 fdPsynergyEndReveal();
             if (MainRoutineStateWork.haltedActor != effectState->targetId)
                 effectState->target->paused = 1;

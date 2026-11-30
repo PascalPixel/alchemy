@@ -42,8 +42,8 @@
 // What a shortcut key's assignment requests: its top two bits.
 typedef enum FIELD_SHORTCUT_KIND
 {
-    FIELD_SHORTCUT_PSYNERGY = 0, // fieldState->psynergy, an ability
-    FIELD_SHORTCUT_ITEM     = 1  // fieldState->item
+    FIELD_SHORTCUT_PSYNERGY = 0, // FIELD_STATE.psynergy, an ability
+    FIELD_SHORTCUT_ITEM     = 1  // FIELD_STATE.item
 } FIELD_SHORTCUT_KIND;
 
 // A shortcut key's assignment: its kind in the top two bits, from this one, and its request id in

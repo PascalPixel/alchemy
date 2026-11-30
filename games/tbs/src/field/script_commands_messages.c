@@ -263,8 +263,8 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
 void fdScriptShowMessageAndWait(Sint32 actorId, Sint32 flags)
 {
     Sint32       member;
-    FIELD_STATE *fieldState = FieldStateWork;
-    WINDOW      *window     = fdMessageShowAtActor(actorId, flags);
+    FIELD_STATE *state  = FieldStateWork;
+    WINDOW      *window = fdMessageShowAtActor(actorId, flags);
     Sint32       sprite;
     Uint32       ticks;
 
@@ -284,7 +284,7 @@ void fdScriptShowMessageAndWait(Sint32 actorId, Sint32 flags)
     }
     mnPortraitCloseWindowStub(sprite);
 
-    if (fieldState->fastForward == 0)
+    if (state->fastForward == 0)
     {
         while (mnWindowIsClosedStub(window) == 0)
         {
@@ -316,7 +316,7 @@ void fdScriptShowMessageThenWait(Sint32 actorId, Sint32 flags, Sint32 ticks)
 Sint32 fdScriptAskYesNoAndShowResponse(Sint32 actorId, Sint32 flags)
 {
     Sint32              answer;
-    FIELD_STATE        *fieldState;
+    FIELD_STATE        *state;
     MAIN_ROUTINE_STATE *routine;
 
     fdMessageShowAtActor(actorId, flags);
@@ -325,13 +325,13 @@ Sint32 fdScriptAskYesNoAndShowResponse(Sint32 actorId, Sint32 flags)
     if (answer == 0)
     {
         fdScriptShowMessageAndWait(actorId, flags);
-        fieldState       = FieldStateWork;
-        fieldState->msg += 1;
+        state       = FieldStateWork;
+        state->msg += 1;
     }
     else
     {
-        fieldState       = FieldStateWork;
-        fieldState->msg += 1;
+        state       = FieldStateWork;
+        state->msg += 1;
         fdScriptShowMessageAndWait(actorId, flags);
     }
     return answer;
@@ -369,21 +369,21 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
         Sint32 x, y;
     } pos;
 #endif
-    FIELD_STATE *fieldState  = FieldStateWork;
+    FIELD_STATE *state  = FieldStateWork;
 
-    speaker                 &= SPEAKER_ACTOR_MASK;
+    speaker            &= SPEAKER_ACTOR_MASK;
 #if FIX_UNINITIALIZED_READ
     // Only the actor slots hold actor pointers; fdActorLookup's legacy range also exposes the
     // script fields after them.
-    if ((Uint32)speaker < sizeof(fieldState->actors) / sizeof(fieldState->actors[0]))
+    if ((Uint32)speaker < sizeof(state->actors) / sizeof(state->actors[0]))
         actor = fdActorLookup(speaker);
     else
         actor = NULL;
 #else
     fdActorLookup(speaker);
 #endif
-    fieldState->speaker = speaker;
-    if (fieldState->fastForward == 0)
+    state->speaker = speaker;
+    if (state->fastForward == 0)
     {
 #if FIX_UNINITIALIZED_READ
         Sint32 positionFound = 0;
@@ -391,7 +391,7 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
         // Supply the actual speaker position as fdMessageShowAtActor does.
         if (actor != NULL)
         {
-            if (fieldState->mode == ACTOR_SYSTEM_WORLD_MAP)
+            if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
                 positionFound =
                     syConvert3Dto2D((const Uint8 *)actor + offsetof(ACTOR, x), pos) != 0;
             else
@@ -419,14 +419,14 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
             windowY = windowY < MESSAGE_POSITION_MARGIN_Y ? MESSAGE_POSITION_MARGIN_Y : windowY;
             if (windowY > MESSAGE_POSITION_HEIGHT - MESSAGE_POSITION_MARGIN_Y)
                 windowY = MESSAGE_POSITION_HEIGHT - MESSAGE_POSITION_MARGIN_Y;
-            window = (Sint32)mnMessageOpenWindowStub(
-                fieldState->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
-            fieldState->msgWindow = window;
+            window =
+                (Sint32)mnMessageOpenWindowStub(state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
+            state->msgWindow = window;
             while (mnWindowIsClosedStub((WINDOW *)window) == 0)
                 sySynch(1);
         }
     }
-    fieldState->msg++;
+    state->msg++;
 }
 
 // Unused: reached only through a bare stub in engine_stubs.s; forwards its arguments to
@@ -441,11 +441,11 @@ void fdScriptForwardShowMessageAtPos(Sint32 unusedA, Sint32 unusedB, Sint32 x, S
 // its units are as unknown as fdScriptShowSpeakerMessage's.
 void fdScriptShowMessageAtPos(Sint32 unusedA, Sint32 unusedB, Sint32 x, Sint32 y)
 {
-    FIELD_STATE *fieldState = FieldStateWork;
-    Sint32       windowY    = y;
-    Sint32       windowX    = x;
-    Sint32       minX       = MESSAGE_POSITION_MARGIN_X;
-    Sint32       minY       = MESSAGE_POSITION_MARGIN_Y;
+    FIELD_STATE *state   = FieldStateWork;
+    Sint32       windowY = y;
+    Sint32       windowX = x;
+    Sint32       minX    = MESSAGE_POSITION_MARGIN_X;
+    Sint32       minY    = MESSAGE_POSITION_MARGIN_Y;
     Sint32       window;
 
     if (windowY > MESSAGE_POSITION_HEIGHT / 2 - 1)
@@ -459,11 +459,10 @@ void fdScriptShowMessageAtPos(Sint32 unusedA, Sint32 unusedB, Sint32 x, Sint32 y
         windowX = MESSAGE_POSITION_WIDTH - MESSAGE_POSITION_MARGIN_X;
     CLAMP(windowY, minY, MESSAGE_POSITION_HEIGHT - MESSAGE_POSITION_MARGIN_Y);
 
-    window =
-        (Sint32)mnMessageOpenWindowStub(fieldState->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
+    window = (Sint32)mnMessageOpenWindowStub(state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
     while (mnWindowIsClosedStub((WINDOW *)window) == 0)
         sySynch(1);
-    fieldState->msg++;
+    state->msg++;
 }
 
 // Closes the portrait of an actor's sprite, if it has one.

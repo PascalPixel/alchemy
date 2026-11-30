@@ -36,9 +36,9 @@ void fdCameraFollowActor(Sint32 actorId, Sint32 keepPos)
 // Sets the camera's top speed and acceleration, in 16.16 pixels per tick.
 void fdCameraSetSpeedParams(FIXED speedLimit, FIXED acceleration)
 {
-    FIELD_STATE *fieldState        = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
-    fieldState->camera->speedLimit = speedLimit;
-    fieldState->camera->acceleration = acceleration;
+    FIELD_STATE *state          = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    state->camera->speedLimit   = speedLimit;
+    state->camera->acceleration = acceleration;
 }
 
 // Pans the camera to a point in 16.16 pixels (CAMERA_KEEP keeps that axis), or cuts there when
@@ -46,7 +46,7 @@ void fdCameraSetSpeedParams(FIXED speedLimit, FIXED acceleration)
 void fdCameraMoveWithinMapBounds(FIXED requestedX, FIXED requestedY, FIXED requestedZ, Sint32 glide)
 {
     Sint32                 shouldGlide;
-    FIELD_STATE           *fieldState;
+    FIELD_STATE           *state;
     FIXED                  minimumX;
     FIXED                  minimumZ;
     FIXED                  maximumX;
@@ -62,8 +62,8 @@ void fdCameraMoveWithinMapBounds(FIXED requestedX, FIXED requestedY, FIXED reque
     posY         = requestedY;
     shouldGlide  = glide;
     posZ         = requestedZ;
-    fieldState   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
-    camera       = fieldState->camera;
+    state        = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    camera       = state->camera;
     grid         = MapGridState[0];
 
     // Keep the screen inside the map: the view centre stays 120 pixels from either side, 96 from
@@ -108,7 +108,7 @@ void fdCameraMoveWithinMapBounds(FIXED requestedX, FIXED requestedY, FIXED reque
     {
         SET_ACTOR_POSITION(camera, posX, posY, posZ);
         sySynch(1);
-        if (fieldState->mode != ACTOR_SYSTEM_WORLD_MAP)
+        if (state->mode != ACTOR_SYSTEM_WORLD_MAP)
         {
             fdMapGridCenterOnFollowedPointStub();
         }

@@ -2411,7 +2411,7 @@ void scFieldEffectSpawn(Sint32                x,
                         const EFFECT_OPTIONS *options);
 
 #include "shared/whirlwind_spawn.c"
-#include "shared/actor_emit_smoke_b.c"
+#include "shared/actor_emit_smoke_unused.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
 #include "shared/light_sprites_init_a.c"

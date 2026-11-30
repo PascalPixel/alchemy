@@ -1565,7 +1565,7 @@ extern Sint32 WhirlwindEndScript[];
 
 #include "shared/whirlwind_update.c"
 #include "shared/whirlwind_spawn.c"
-#include "shared/actor_emit_smoke_b.c"
+#include "shared/actor_emit_smoke_unused.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/actor_is_touching.c"
 #include "shared/actor_is_beside.c"

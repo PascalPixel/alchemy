@@ -346,7 +346,7 @@ extern Sint32 PaletteCyclePausesInScripts;
 
 extern Sint32      PaletteCycleTick;
 
-// Sets the palette cycle's tick (PaletteCycleTick).
+// Restarts the palette cycle at the given tick.
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     PaletteCycleTick = value;

@@ -717,7 +717,7 @@ void fdActorConfigureSpriteColor(Sint32 actorId, Sint32 colorMode)
 void fdActorUpdateBlink(ACTOR *actor)
 {
     SPR           *sprite;
-    SPR_ANIMATION *animation;
+    SPR_ANIMATION *spriteAnimation;
     Sint32         colorMode;
     Sint32         i;
 
@@ -727,10 +727,10 @@ void fdActorUpdateBlink(ACTOR *actor)
         colorMode = ActorBlinkSpriteColors[(TickCount >> 1) & 3];
         for (i = 0; i < sprite->count; i++)
         {
-            animation = sprite->entries[i];
-            if (animation != 0 && animation->script != 0)
+            spriteAnimation = sprite->entries[i];
+            if (spriteAnimation != 0 && spriteAnimation->script != 0)
             {
-                animation->colorMode = colorMode;
+                spriteAnimation->colorMode = colorMode;
             }
         }
         sprite->dirty = 1;
@@ -743,7 +743,7 @@ void fdActorUpdateBlink(ACTOR *actor)
 void fdActorSetSpriteColor(ACTOR *actor, Sint32 colorMode)
 {
     SPR           *sprite;
-    SPR_ANIMATION *animation;
+    SPR_ANIMATION *spriteAnimation;
     Sint32         i;
 
     if ((actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
@@ -751,10 +751,10 @@ void fdActorSetSpriteColor(ACTOR *actor, Sint32 colorMode)
         sprite = actor->sprite;
         for (i = 0; i < sprite->count; i++)
         {
-            animation = sprite->entries[i];
-            if (animation != 0 && animation->script != 0)
+            spriteAnimation = sprite->entries[i];
+            if (spriteAnimation != 0 && spriteAnimation->script != 0)
             {
-                animation->colorMode = colorMode;
+                spriteAnimation->colorMode = colorMode;
             }
         }
         sprite->dirty = 1;

@@ -107,7 +107,7 @@ enum
     STATUS_ROW_RESIST,
     STATUS_ROW_COUNT,
     // The experience row's help at the top level, "These are your experience points."
-    STATUS_HELP_EXPERIENCE_AT_MAX_LEVEL = STATUS_ROW_COUNT
+    STATUS_ROW_EXPERIENCE_AT_MAX_LEVEL = STATUS_ROW_COUNT
 };
 
 // Where a Psynergy can be used, as the Psynergy page tells it outside Japan.
@@ -1059,7 +1059,7 @@ void mnStatusScreenShowMemberProgressMessage(WINDOW *dest, Sint32 row, Sint32 ha
 
         if (member->level == UNIT_LEVEL_MAX)
         {
-            row = STATUS_HELP_EXPERIENCE_AT_MAX_LEVEL;
+            row = STATUS_ROW_EXPERIENCE_AT_MAX_LEVEL;
         }
         else
         {

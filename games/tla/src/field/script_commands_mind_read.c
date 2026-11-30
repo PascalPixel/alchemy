@@ -44,7 +44,7 @@ void fdPsynergyUpdateMindReadWave(void)
         fdPaletteFadeSetTarget(RGB(state->red, state->green, state->blue) | PALETTE_TINT_CUSTOM, 1);
         fdPaletteFadeStartInterpolation(1);
     }
-    fdActorSetLayersColorMode(fdActorGetById(state->srcId), LAYERS_COLOR_CYCLING);
+    fdActorSetLayersColorMode(fdActorGetById(state->srcId), LAYER_COLOR_CYCLING);
 
     if (state->count == 0 || state->count == MIND_READ_PARTICLE_GAP
         || state->count == 2 * MIND_READ_PARTICLE_GAP)
@@ -189,14 +189,14 @@ void fdMindReadUpdateCrescent(ACTOR *target)
     }
 }
 
-// Gives an actor's sprite colour mode value - 1 (SPR_COL_MODE), or for LAYERS_COLOR_CYCLING the
+// Gives an actor's sprite colour mode value - 1 (SPR_COL_MODE), or for LAYER_COLOR_CYCLING the
 // next of MindReadCasterColorCycle's swapped colours, a step every 2 ticks, as Mind Read's wave
 // does to its caster.
 void fdActorSetLayersColorMode(void *object, Sint32 value)
 {
     Sint32 child = value - 1;
 
-    if (value == LAYERS_COLOR_CYCLING)
+    if (value == LAYER_COLOR_CYCLING)
         child = MindReadCasterColorCycle[(TickCount >> 1) & 7];
     fdActorSetSpriteColorModeStub(object, child);
 }

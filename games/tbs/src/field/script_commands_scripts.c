@@ -32,17 +32,17 @@ static inline void fdItemGiftShowGotItem(Sint32 item, Sint32 flags)
 // restores normal waits.
 void fdScriptUpdateDebugSkip(void)
 {
-    FIELD_STATE *fieldState = FieldStateWork;
+    FIELD_STATE *state = FieldStateWork;
 
     if (DebugMode != 0)
     {
         if (PerPush & KEY_L)
         {
-            fieldState->fastForward = 0;
+            state->fastForward = 0;
         }
         if (PerPush & KEY_R)
         {
-            fieldState->fastForward = -1;
+            state->fastForward = -1;
         }
     }
 }
@@ -83,30 +83,30 @@ void fdLeaderStopMoving(void)
 // state, and starts the debug fast-forward event with the leader as the message speaker.
 void fdScriptStart(void)
 {
-    FIELD_STATE *fieldState = FieldStateWork;
+    FIELD_STATE *state = FieldStateWork;
 
     mnAreaNameWindowHideStub();
     fdLeaderStopMoving();
     // A raised or step cue still marked running is ended first.
-    if ((Sint16)fieldState->busy != 0)
+    if ((Sint16)state->busy != 0)
     {
         fdEndBusyAndReveal();
     }
     // Every script starts with no name window and normal waits.
-    fieldState->choiceMsg             = 0;
-    fieldState->choiceWidth           = 0;
-    fieldState->transitionFrame       = MAP_TRANSITION_TICKS;
-    fieldState->fastForward           = 0;
-    fieldState->unusedAfterMsg        = -1;
-    fieldState->unusedBeforeCamera[0] = -1;
-    fieldState->unusedBeforeCamera[1] = -1;
+    state->choiceMsg             = 0;
+    state->choiceWidth           = 0;
+    state->transitionFrame       = MAP_TRANSITION_TICKS;
+    state->fastForward           = 0;
+    state->unusedAfterMsg        = -1;
+    state->unusedBeforeCamera[0] = -1;
+    state->unusedBeforeCamera[1] = -1;
     sySetEvent(fdScriptUpdateDebugSkip, EVENT_PASS_TICK);
     // XXX (no evidence): what flag 0x132 means; every script start in both games clears it, nothing
     // in either game's source names it or reads it by its number, and no other code of tbs-en's
     // build loads that number for a flag.
     gmFlagClearStub(0x132);
-    fieldState->speaker   = MainRoutineStateWork.leaderActorId;
-    fieldState->msgWindow = 0;
+    state->speaker   = MainRoutineStateWork.leaderActorId;
+    state->msgWindow = 0;
 }
 
 // Ends a script: stops the debug fast-forward event, gives the camera back to the leader and
@@ -485,19 +485,19 @@ void fdPartyLearnAbility(Sint32 unit, Sint32 ability)
 // Starts the script's screen transition, as FIELD_STATE.transition and transitionFrame give it.
 void fdScriptStartScreenTransition(void)
 {
-    FIELD_STATE *fieldState = FieldStateWork;
+    FIELD_STATE *state = FieldStateWork;
 
-    fdScreenTransitionStart(fieldState->transition, fieldState->transitionFrame);
-    fieldState->transitionActive = 1;
+    fdScreenTransitionStart(state->transition, state->transitionFrame);
+    state->transitionActive = 1;
 }
 
 // Finishes the script's screen transition.
 void fdScriptFinishScreenTransition(void)
 {
-    FIELD_STATE *fieldState = FieldStateWork;
+    FIELD_STATE *state = FieldStateWork;
 
-    fdScreenTransitionFinish(fieldState->transition, fieldState->transitionFrame);
-    fieldState->transitionActive = 0;
+    fdScreenTransitionFinish(state->transition, state->transitionFrame);
+    state->transitionActive = 0;
 }
 
 // Waits as long as the script's screen transition runs.
@@ -518,8 +518,8 @@ void fdScriptSetDestination(Sint32 sceneId, Sint32 entrance)
 // Makes the script leave and records scene and entrance as the restart point.
 void fdScriptSetRestartPoint(Uint16 sceneId, Uint16 entrance)
 {
-    FIELD_STATE *fieldState              = FieldStateWork;
-    fieldState->exit                     = EXIT_KEEP_DESTINATION;
+    FIELD_STATE *state                   = FieldStateWork;
+    state->exit                          = EXIT_KEEP_DESTINATION;
     MainRoutineStateWork.restartScene    = sceneId;
     MainRoutineStateWork.restartEntrance = entrance;
 }
@@ -528,8 +528,8 @@ void fdScriptSetRestartPoint(Uint16 sceneId, Uint16 entrance)
 // MainRoutineStateWork's next and entrance.
 void fdScriptSetExitRequest(Uint16 request)
 {
-    FIELD_STATE *fieldState = FieldStateWork;
-    fieldState->exit        = request;
+    FIELD_STATE *state = FieldStateWork;
+    state->exit        = request;
 }
 
 #undef GIFT_RECEIVED_MESSAGE

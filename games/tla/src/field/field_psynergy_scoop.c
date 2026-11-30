@@ -512,7 +512,7 @@ void   fdPsynergyScoop(void)
 // asks for its talk, which opens it without its "checked the ..." message (FIELD_TALK_SILENT).
 void fdScoopDropFromHand(Sint32 id)
 {
-    FIELD_STATE *field = RamHeapSlots->fieldState;
+    FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *hand;
     ACTOR       *actor;
 
@@ -522,7 +522,7 @@ void fdScoopDropFromHand(Sint32 id)
     {
         SET_ACTOR_POSITION(actor, hand->x.fixed, hand->y.fixed, hand->z.fixed);
     }
-    if (field->mode == ACTOR_SYSTEM_WORLD_MAP)
+    if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
         actor->motionFlags  = ACTOR_FALLS;
         actor->groundHeight = 0;
@@ -533,7 +533,7 @@ void fdScoopDropFromHand(Sint32 id)
     }
     actor->gravity = toFIXED(9) / 100;
     sySynch(50);
-    field->talk = id | FIELD_TALK_SILENT;
+    state->talk = id | FIELD_TALK_SILENT;
 }
 
 extern const Uint16 ScoopDugItems[16];

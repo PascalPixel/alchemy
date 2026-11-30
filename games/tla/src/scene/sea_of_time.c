@@ -1218,15 +1218,15 @@ void scSeaOfTimeAnimateSea(void)
     // The rippling sea is the map's top layer, BG1.
     MAP_LAYER    *layer = fdMapGridGetLayer(MAPGRID_LAYER_OVERHEAD);
     PALETTE_FADE *fade  = RamHeapSlots->paletteFade;
-    FIELD_STATE  *field = RamHeapSlots->fieldState;
+    FIELD_STATE  *state = RamHeapSlots->fieldState;
     Sint32        i;
     Sint16        color;
 
-    if (field->psynergy != 0)
+    if (state->psynergy != 0)
         return;
     if (fade->duration != 0)
         return;
-    if (field->transitionActive == 0)
+    if (state->transitionActive == 0)
         return;
 
     if (TickCount - SeaOfTimeLastSwirlStepTick > SeaOfTimeSwirlStepTicks)

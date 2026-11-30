@@ -25,12 +25,12 @@ void fdEffectUpdateAllEffectSlots(void)
 // spark tiles; mode is where it runs, an ACTOR_SYSTEM_MODE.
 void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
 {
-    FIELD_STATE           *fieldState = FieldStateWork;
-    MAP_GRID_SCROLL_STATE *grid       = MapGridState[0];
+    FIELD_STATE           *state = FieldStateWork;
+    MAP_GRID_SCROLL_STATE *grid  = MapGridState[0];
     FIELD_EFFECT_STATE    *effectState;
     Sint32                 running;
 
-    running = fieldState->psynergyActing;
+    running = state->psynergyActing;
     if (running == 0)
     {
         effectState = syHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof *effectState);
@@ -42,7 +42,7 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
     }
     effectState->ability       = abilityId;
     effectState->fieldPsynergy = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
-    running                    = fieldState->psynergyActing;
+    running                    = state->psynergyActing;
     if (running != 0)
         return;
     effectState->freeBlocks      = VRAM_BLOCK_COUNT - fdVRAMCacheCountFreeBlocks();
@@ -63,7 +63,7 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
     // Every field Psynergy but Reveal itself pauses Reveal's countdown (running is 0 here) until
     // fdPsynergyEnd lets it run again.
     if (effectState->fieldPsynergy != FIELD_PSYNERGY_REVEAL)
-        fieldState->effectTimerRunning = running;
+        state->effectTimerRunning = running;
     effectState->tileSlot = syVRAMCacheFindFreeEntry();
     syVRAMCacheLoad(effectState->tileSlot, 256, FieldEffectSparkTiles);
     sySetEvent(fdEffectUpdateAllEffectSlots, EVENT_PASS_TICK);
@@ -126,13 +126,13 @@ void fdPsynergyStopCasterUpdate(void)
 void fdPsynergyEnd(void)
 {
     FIELD_EFFECT_STATE    *effectState;
-    FIELD_STATE           *fieldState;
+    FIELD_STATE           *state;
     MAP_GRID_SCROLL_STATE *grid;
     FIELD_PARTICLE        *effectSlot;
     Sint32                 i;
 
     effectState = FieldEffectStateWork;
-    fieldState  = FieldStateWork;
+    state       = FieldStateWork;
     grid        = MapGridState[0];
     for (i = 0; i < PSYNERGY_EFFECT_SLOT_COUNT; i++)
     {
@@ -143,7 +143,7 @@ void fdPsynergyEnd(void)
 
     // While fdUsePsynergy resolves a field Psynergy (psynergyActing), a cleanup from inside it
     // frees only the slots; the rest waits for its own.
-    if (fieldState->psynergyActing == 0)
+    if (state->psynergyActing == 0)
     {
         Sint32 waited                         = 0;
         void   (*firstActiveUpdate)(ACTOR *)  = fdEffectUpdateScaledArcActorB;
@@ -176,14 +176,14 @@ void fdPsynergyEnd(void)
             }
         } while (active != 0 && waited < END_ARC_WAIT_TICKS);
 
-        fieldState->castStarted = 0;
+        state->castStarted = 0;
         syCloseEvent(fdEffectUpdateAllEffectSlots);
         syVRAMCacheFreeEntry(effectState->tileSlot);
         grid->shakeX     = effectState->savedShakeX;
         grid->shakeY     = effectState->savedShakeY;
         grid->shakeDecay = effectState->savedShakeDecay;
         if (effectState->fieldPsynergy != FIELD_PSYNERGY_REVEAL)
-            fieldState->effectTimerRunning = 1;
+            state->effectTimerRunning = 1;
         fdPlayQueuedMusic();
         syHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
     }
@@ -196,10 +196,10 @@ void fdPsynergyStartCast(void)
     Sint32              ability;
     ACTOR              *caster;
     FIELD_EFFECT_STATE *effectState;
-    void               *fieldState;
+    void               *state;
 
     effectState = *(void **)RamFieldEffectState;
-    fieldState  = *(void **)RamFieldState;
+    state       = *(void **)RamFieldState;
     caster      = effectState->caster;
     ability     = (Sint16)effectState->ability;
     fdActorSelectAnimationStub(caster, ANIM_CAST_PSYNERGY_START);
@@ -239,7 +239,7 @@ void fdPsynergyStartCast(void)
     {
         fdPsynergyStopCasterUpdate();
     }
-    ((FIELD_STATE *)fieldState)->castStarted = 1;
+    ((FIELD_STATE *)state)->castStarted = 1;
 }
 
 // Saves the palettes for the Psynergy and fades them toward one of the eight cast colours
@@ -247,23 +247,21 @@ void fdPsynergyStartCast(void)
 // over 8 ticks.
 void fdPsynergyFadeToCastColor(void)
 {
-    FIELD_STATE  *fieldState;
+    FIELD_STATE  *state;
     PALETTE_FADE *fade;
     Sint32        tint;
 
-    // Save the colours the buffer moves toward into the fieldState fade: the sprite half and,
+    // Save the colours the buffer moves toward into the field state: the sprite half and,
     // unless Reveal is active, the BG half.
-    fieldState = FieldStateWork;
-    fade       = PaletteFadeState;
+    state = FieldStateWork;
+    fade  = PaletteFadeState;
     syDMAXCopy(&fade->target[FADE_HALF_CHANNELS],
-               &fieldState->savedFadeTarget[FADE_HALF_CHANNELS],
+               &state->savedFadeTarget[FADE_HALF_CHANNELS],
                DMA_COPY_WORDS(FADE_HALF_CHANNELS / 2),
                REG_DMA3);
-    if (fieldState->revealActive == 0)
-        syDMAXCopy(fade->target,
-                   fieldState->savedFadeTarget,
-                   DMA_COPY_WORDS(FADE_HALF_CHANNELS / 2),
-                   REG_DMA3);
+    if (state->revealActive == 0)
+        syDMAXCopy(
+            fade->target, state->savedFadeTarget, DMA_COPY_WORDS(FADE_HALF_CHANNELS / 2), REG_DMA3);
     syDMAXCopy(fade->target, fade->current, DMA_COPY_WORDS(sizeof fade->current / 4), REG_DMA3);
 
     // Of the forcing flags, the highest one set wins.

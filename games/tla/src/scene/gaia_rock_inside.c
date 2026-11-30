@@ -1033,13 +1033,13 @@ void scGaiaRockInsideSusaSaysMoveAside(void)
 // given back after a talk.
 void scGaiaRockInsideSaveSusa(void)
 {
-    ACTOR         *walker    = fdActorGet(ACTOR_CASK);
-    ACTOR         *actor     = fdActorGet(ACTOR_SUSA);
-    FIELD_SPR     *sprite    = actor->sprite;
-    SPR_ANIMATION *animation = sprite->record;
+    ACTOR         *walker          = fdActorGet(ACTOR_CASK);
+    ACTOR         *actor           = fdActorGet(ACTOR_SUSA);
+    FIELD_SPR     *sprite          = actor->sprite;
+    SPR_ANIMATION *spriteAnimation = sprite->record;
 
     syWordsCopyEntry(&GaiaRockInsideSavedSusa, actor, sizeof(ACTOR));
-    GaiaRockInsideSavedSusaAnimationStep = animation->step;
+    GaiaRockInsideSavedSusaAnimationStep = spriteAnimation->step;
     GaiaRockInsideSavedSusaAnimation     = sprite->lastNo;
     {
         FIXED x = actor->x.fixed;

@@ -2718,7 +2718,7 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
 {
     Sint32    angle = TRIG_TURN * 3 / 4;
     FIXED     speed;
-    FIELD_POS position;
+    FIELD_POS pos;
     FIXED     ahead;
     FIXED     behind;
 
@@ -2736,13 +2736,13 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
             sySoundPlay(SE_CART_ROLL);
         }
     }
-    SET_POSITION(&position, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    scFieldVectorAddPolarOffsetFX(syMulFX(speed, toFIXED(3) / 4), angle, &position);
-    actor->x.fixed = position.x;
-    actor->z.fixed = position.z;
-    ahead          = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, position.x, position.z);
-    scFieldVectorAddPolarOffsetFX(-syMulFX(speed, toFIXED(3) / 2), angle, &position);
-    behind = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, position.x, position.z);
+    SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    scFieldVectorAddPolarOffsetFX(syMulFX(speed, toFIXED(3) / 4), angle, &pos);
+    actor->x.fixed = pos.x;
+    actor->z.fixed = pos.z;
+    ahead          = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
+    scFieldVectorAddPolarOffsetFX(-syMulFX(speed, toFIXED(3) / 2), angle, &pos);
+    behind = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
     if (actor->footprintSide <= CART_COUNTDOWN_TURN)
     {
         if (ahead == behind)
@@ -2782,7 +2782,7 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
 {
     ACTOR    *actor  = fdActorGet(id);
     ACTOR    *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    FIELD_POS position;
+    FIELD_POS pos;
     Sint32    directionIndex;
 
     fdScriptStart();
@@ -2792,12 +2792,11 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
     }
     for (directionIndex = 0; directionIndex <= 3; directionIndex++)
     {
-        position.x = actor->x.fixed;
-        position.y = actor->y.fixed;
-        position.z = actor->z.fixed;
-        scFieldVectorAddPolarOffset(16, heading, &position);
-        if (fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, position.x, position.z)
-            == actor->y.fixed)
+        pos.x = actor->x.fixed;
+        pos.y = actor->y.fixed;
+        pos.z = actor->z.fixed;
+        scFieldVectorAddPolarOffset(16, heading, &pos);
+        if (fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z) == actor->y.fixed)
         {
             break;
         }
@@ -2820,11 +2819,11 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
     actor->paused          = 0;
     actor->scriptParameter = actor->y.fixed / toFIXED(1);
     actor->footprintSide   = 0;
-    position.x             = actor->x.fixed;
-    position.y             = actor->y.fixed;
-    position.z             = actor->z.fixed;
-    scFieldVectorAddPolarOffset(24, heading, &position);
-    scFieldActorSetMoveTargetFX(actor, position.x, actor->y.fixed, position.z);
+    pos.x                  = actor->x.fixed;
+    pos.y                  = actor->y.fixed;
+    pos.z                  = actor->z.fixed;
+    scFieldVectorAddPolarOffset(24, heading, &pos);
+    scFieldActorSetMoveTargetFX(actor, pos.x, actor->y.fixed, pos.z);
     fdActorWaitForMove(actor);
     sySoundPlay(SE_CART_ROLL);
     // The route metatiles select turns, a countdown sound, and the destination.

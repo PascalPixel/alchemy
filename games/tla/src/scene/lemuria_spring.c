@@ -666,12 +666,12 @@ void scLemuriaSpringSetActorAppearance(
         entry = sprite->entries;
         for (; i < sprite->count; i++)
         {
-            SPR_ANIMATION *animation = *entry++;
+            SPR_ANIMATION *spriteAnimation = *entry++;
 
-            if (animation->colorMode != colorMode)
+            if (spriteAnimation->colorMode != colorMode)
             {
-                animation->colorMode = colorMode;
-                animation->picture   = SPRITE_PICTURE_NONE;
+                spriteAnimation->colorMode = colorMode;
+                spriteAnimation->picture   = SPRITE_PICTURE_NONE;
             }
         }
     }

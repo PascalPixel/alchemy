@@ -530,11 +530,11 @@ void scMagmaRockInsideWaitForLanding(ACTOR *actor)
 // the room's opening transition has started.
 void scMagmaRockInsidePausePlatform(ACTOR *actor)
 {
-    FIELD_STATE *fieldState = RamHeapSlots->fieldState;
-    Uint8       *paused     = &actor->paused;
+    FIELD_STATE *state  = RamHeapSlots->fieldState;
+    Uint8       *paused = &actor->paused;
 
-    if (fieldState->psynergy != 0 || fieldState->fieldMenu != 0 || fieldState->pauseMenu != 0
-        || fieldState->item != 0 || fieldState->transitionActive == 0)
+    if (state->psynergy != 0 || state->fieldMenu != 0 || state->pauseMenu != 0 || state->item != 0
+        || state->transitionActive == 0)
         *paused = 1;
     else
         *paused = 0;

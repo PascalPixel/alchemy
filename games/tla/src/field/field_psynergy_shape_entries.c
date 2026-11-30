@@ -62,10 +62,10 @@ void fdFlagBlockPlaceAllMarkingEdges(ACTOR_FLAG *list)
 // remembers the block.
 void fdFlagBlockApplyFlags(ACTOR_FLAG *list)
 {
-    FIELD_STATE *field = RamHeapSlots->fieldState;
+    FIELD_STATE *state = RamHeapSlots->fieldState;
     Uint8       *grid  = MapShapeGrid;
 
-    field->movedBlock  = NULL;
+    state->movedBlock  = NULL;
     for (; list->actor != ACTOR_LIST_END; list++)
     {
         Sint32 change    = 0;
@@ -98,7 +98,7 @@ void fdFlagBlockApplyFlags(ACTOR_FLAG *list)
             height = METATILE_HEIGHT_STEPS(
                 fdMapGridGetTerrainHeightStub(actor->layer, actor->x.fixed, actor->z.fixed));
 
-            field->movedBlock = actor;
+            state->movedBlock = actor;
             if (syGameFlagGet(flag))
             {
                 height -= METATILE_HEIGHT_STEPS(toFIXED(32));

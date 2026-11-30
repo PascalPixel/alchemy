@@ -890,17 +890,17 @@ void scTundariaTowerReflectLeader(ACTOR *actor)
         }
         else
         {
-            SPR_ANIMATION *animation = reflection->entries[0];
+            SPR_ANIMATION *spriteAnimation = reflection->entries[0];
             SPR_ANIMATION *src;
 
-            actor->x.fixed          = leader->x.fixed;
-            actor->y.fixed          = leader->y.fixed;
-            actor->z.fixed          = actor->sceneWord - (leader->z.fixed - actor->sceneWord);
-            actor->facing           = ~leader->facing;
-            src                     = leaderSprite->entries[0];
-            animation->script       = src->script;
-            animation->timer        = src->timer;
-            animation->scriptOffset = src->scriptOffset;
+            actor->x.fixed                = leader->x.fixed;
+            actor->y.fixed                = leader->y.fixed;
+            actor->z.fixed                = actor->sceneWord - (leader->z.fixed - actor->sceneWord);
+            actor->facing                 = ~leader->facing;
+            src                           = leaderSprite->entries[0];
+            spriteAnimation->script       = src->script;
+            spriteAnimation->timer        = src->timer;
+            spriteAnimation->scriptOffset = src->scriptOffset;
         }
     }
 }

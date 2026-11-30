@@ -155,14 +155,14 @@ typedef enum LEMURIA_TREASURE_ACTOR_ID
 // once the leader is right by it.
 Sint32 scLemuriaNoticeLeader(ACTOR *self)
 {
-    FIELD_STATE *field = RamHeapSlots->fieldState;
+    FIELD_STATE *state = RamHeapSlots->fieldState;
     Uint8       *paused;
     Uint32       psynergy;
     ACTOR       *other;
 
     fdActorSetSpritePriorityDirect(
         self, fdActorGetSpritePriority(fdActorGet(MainRoutineStateWork.leaderActorId)));
-    psynergy = ABILITY_ID(field->psynergy);
+    psynergy = ABILITY_ID(state->psynergy);
     paused   = &self->paused;
     if (psynergy != ABILITY_MIND_READ
         || (Sint8)((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->msgShown == 0)

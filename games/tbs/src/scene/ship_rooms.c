@@ -274,7 +274,7 @@ typedef enum ROWING_DECK_SEAT
     SEAT_THIRD_EAST,
     SEAT_BACK_WEST,
     SEAT_BACK_EAST,
-    ROWING_DECK_SEATS
+    SEAT_COUNT
 } ROWING_DECK_SEAT;
 
 // The rowing deck, numbering the rows of ShipRoomsRowingDeckActorPlacements from
@@ -292,7 +292,7 @@ typedef enum TOLBI_SHIP_ROWING_DECK_ACTOR_ID
     // In the order of ROWING_DECK_SEAT. The passengers chosen take the front four seats.
     ACTOR_ROWING_FIRST_OARSMAN,
     // The nine passengers in the order of TOLBI_SHIP_PASSENGER.
-    ACTOR_ROWING_FIRST_PASSENGER     = ACTOR_ROWING_FIRST_OARSMAN + ROWING_DECK_SEATS,
+    ACTOR_ROWING_FIRST_PASSENGER     = ACTOR_ROWING_FIRST_OARSMAN + SEAT_COUNT,
     ACTOR_ROWING_HEAD_GUIDE          = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_HEAD_GUIDE,
     ACTOR_ROWING_SECOND_GUIDE        = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_SECOND_GUIDE,
     ACTOR_ROWING_SWEATING_PASSENGER  = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_SWEATING,
@@ -307,7 +307,7 @@ typedef enum TOLBI_SHIP_ROWING_DECK_ACTOR_ID
     // The eight oars, one beside each seat, hidden while the oarsmen row.
     ACTOR_ROWING_FIRST_OAR,
     // The monsters of each attack (ShipRoomsFirstAttackMonsters and the two after it).
-    ACTOR_ROWING_FIRST_MONSTER = ACTOR_ROWING_FIRST_OAR + ROWING_DECK_SEATS
+    ACTOR_ROWING_FIRST_MONSTER = ACTOR_ROWING_FIRST_OAR + SEAT_COUNT
 } TOLBI_SHIP_ROWING_DECK_ACTOR_ID;
 
 // The oarsman and the oar of a seat.
@@ -2962,8 +2962,7 @@ static void scShipRoomsSetOarCollision(void)
 {
     Uint32 actorId;
 
-    for (actorId = ACTOR_ROWING_FIRST_OAR; actorId < ACTOR_ROWING_FIRST_OAR + ROWING_DECK_SEATS;
-         actorId++)
+    for (actorId = ACTOR_ROWING_FIRST_OAR; actorId < ACTOR_ROWING_FIRST_OAR + SEAT_COUNT; actorId++)
     {
         ACTOR *actor          = fdActorGet(actorId);
         Uint32 flags          = actor->collisionFlags;
@@ -3921,7 +3920,7 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             fdActorSetPos(ACTOR_ROWING_KAJA, 438, 152);
             break;
         case SHIP_HIDE_OARS:
-            for (slot = 0; slot < ROWING_DECK_SEATS; slot++)
+            for (slot = 0; slot < SEAT_COUNT; slot++)
             {
                 fdActorSetPos(ACTOR_OAR(slot), 0, 0);
             }

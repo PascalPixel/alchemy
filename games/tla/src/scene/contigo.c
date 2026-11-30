@@ -407,7 +407,7 @@ enum
 // close by, and walks on otherwise or once the leader is right by it.
 Sint32 scContigoPauseWhenFaced(ACTOR *self)
 {
-    FIELD_STATE        *field = RamHeapSlots->fieldState;
+    FIELD_STATE        *state = RamHeapSlots->fieldState;
     Uint8              *paused;
     Uint32              ability;
     FIELD_EFFECT_STATE *effect;
@@ -415,7 +415,7 @@ Sint32 scContigoPauseWhenFaced(ACTOR *self)
 
     fdActorSetSpritePriorityDirect(
         self, fdActorGetSpritePriority(fdActorGetById(MainRoutineStateWork.leaderActorId)));
-    ability = ABILITY_ID(field->psynergy);
+    ability = ABILITY_ID(state->psynergy);
     paused  = &self->paused;
     if (ability == ABILITY_MIND_READ)
     {
@@ -1030,14 +1030,14 @@ void scContigoAskAboutGeoglyph(void)
 // will not believe it flew. He turns to Felix to talk, but not for Mind Read, and turns back after.
 void scContigoTalkToDoubtingBoy(void)
 {
-    FIELD_STATE *field = RamHeapSlots->fieldState;
+    FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGetById(ACTOR_BOY_DOUBTING_THE_LEGENDS);
     Sint16       angle = actor->facing;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     actor->sceneByte = CHILD_TALKED_TO;
-    if (field->psynergy == 0)
+    if (state->psynergy == 0)
     {
         fdActorFaceActorById(ACTOR_BOY_DOUBTING_THE_LEGENDS, MainRoutineStateWork.leaderActorId, 0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
@@ -1063,7 +1063,7 @@ void scContigoTalkToDoubtingBoy(void)
             fdScriptSetMessageId((Sint32)MsgContigoTheAnemosGeoglyphsAreThe);
     }
     fdScriptShowMessageAndWait(ACTOR_BOY_DOUBTING_THE_LEGENDS, 0);
-    if (field->psynergy == 0)
+    if (state->psynergy == 0)
         actor->facing = angle;
     actor->sceneByte = CHILD_WALKING;
     fdScriptEnd();
@@ -1074,14 +1074,14 @@ void scContigoTalkToDoubtingBoy(void)
 // thoughts on the same. She turns to Felix to talk, but not for Mind Read, and turns back after.
 void scContigoTalkAboutTheShip(void)
 {
-    FIELD_STATE *field = RamHeapSlots->fieldState;
+    FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGetById(ACTOR_GIRL_ON_THE_SHIP);
     Sint16       angle = actor->facing;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     actor->sceneByte = CHILD_TALKED_TO;
-    if (field->psynergy == 0)
+    if (state->psynergy == 0)
     {
         fdActorFaceActorById(ACTOR_GIRL_ON_THE_SHIP, MainRoutineStateWork.leaderActorId, 0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
@@ -1101,7 +1101,7 @@ void scContigoTalkAboutTheShip(void)
             fdScriptSetMessageId((Sint32)MsgContigoWeBuiltTheWingsOf);
     }
     fdScriptShowMessageAndWait(ACTOR_GIRL_ON_THE_SHIP, 0);
-    if (field->psynergy == 0)
+    if (state->psynergy == 0)
         actor->facing = angle;
     actor->sceneByte = CHILD_WALKING;
     fdScriptEnd();
@@ -1281,14 +1281,14 @@ void scContigoScoopForSalt(void)
 {
     if (!syGameFlagGet(FLAG_DJINNI(DJINNI_SALT)))
     {
-        FIELD_STATE *field = RamHeapSlots->fieldState;
+        FIELD_STATE *state = RamHeapSlots->fieldState;
 
         fdScriptStart();
         fdScriptEndLastingPsynergy(1);
         fdActorSetPos(ACTOR_SALT, 664, 952);
         sySynch(1);
         fdActorFaceActorById(ACTOR_SALT, MainRoutineStateWork.leaderActorId, 0);
-        field->raisedCue = RAISED_SALT_FOUND;
+        state->raisedCue = RAISED_SALT_FOUND;
         fdScriptEnd();
     }
 }

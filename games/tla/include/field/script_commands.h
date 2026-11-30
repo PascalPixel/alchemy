@@ -372,7 +372,7 @@ typedef enum HIDDEN_BOSS
 
 // fdActorSetLayersColorMode's value that cycles the actor's colours (MindReadCasterColorCycle); any
 // other is a colour mode plus one.
-#define LAYERS_COLOR_CYCLING 0
+#define LAYER_COLOR_CYCLING 0
 void fdActorSetLayersColorMode(void *actor, Sint32 value);
 void fdActorSetOthersPaused(ACTOR *excludedObject, Sint32 groupMode, Sint32 action);
 void fdWeatherUpdateLightning(void);

@@ -1577,9 +1577,9 @@ Sint32 mnFieldMenuRun(void)
 {
     Sint32       ret;
     Sint32       selection;
-    FIELD_STATE *field;
+    FIELD_STATE *state;
 
-    field     = FieldStateWork;
+    state     = FieldStateWork;
     selection = 0;
 
     for (;;)
@@ -1589,8 +1589,8 @@ Sint32 mnFieldMenuRun(void)
         // German, Spanish, French and Italian: mark the menu open, which pauses Reveal's sparkles,
         // and, while Reveal is active, clear its sparkles.
 #if FIELD_MENU_STOPS_REVEAL_SPARKLES
-        field->menuOpen = 1;
-        if (field->revealActive != 0)
+        state->menuOpen = 1;
+        if (state->revealActive != 0)
         {
             fdEffectReleaseRevealSparklesStub();
             sySynch(1);
@@ -1613,7 +1613,7 @@ Sint32 mnFieldMenuRun(void)
                 ret = fdActorGetCueMetatileAheadOfCurrentStub();
                 if (ret == 0)
                     ret = METATILE_BEHAVIOR_WALL;
-                field->examineMetatile = ret;
+                state->examineMetatile = ret;
                 break;
             case FIELD_MENU_PSYNERGY:
                 ret = mnPsynergyMenuRunStub();
@@ -1641,7 +1641,7 @@ Sint32 mnFieldMenuRun(void)
     }
 
 #if FIELD_MENU_STOPS_REVEAL_SPARKLES
-    field->menuOpen = 0;
+    state->menuOpen = 0;
 #endif
     return ret;
 }

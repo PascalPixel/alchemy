@@ -142,9 +142,9 @@ void          fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
                                                Sint16 windowZ,
                                                Sint32 layerIndex)
 {
-    FIELD_STATE *field        = RamHeapSlots->fieldState;
+    FIELD_STATE *state        = RamHeapSlots->fieldState;
     ACTOR       *leader       = fdActorGetById(fdPartyGetLeaderActor());
-    Sint16      *metatile     = field->psynergyMetatiles;
+    Sint16      *metatile     = state->psynergyMetatiles;
     Sint32       leaderHeight = FIELD_METATILE(leader->groundHeight);
     MAP_STATE   *map          = RamHeapSlots->mapGrid;
     MAP_LAYER   *layer        = &map->layers[layerIndex];
@@ -214,10 +214,10 @@ void fdTileCopiesRestore(void)
 void fdCycloneCopyTouchedMetatiles(
     Sint32 x, Sint32 z, Sint16 layerIndex, Sint16 width, Sint16 height, Sint32 toX, Sint32 toZ)
 {
-    FIELD_STATE *field    = RamHeapSlots->fieldState;
+    FIELD_STATE *state    = RamHeapSlots->fieldState;
     ACTOR       *owner    = fdActorGetById(fdPartyGetLeaderActor());
     MAP_LAYER   *layer    = ((MAP_STATE *)RamHeapSlots->mapGrid)->layers;
-    Sint16      *metatile = field->psynergyMetatiles;
+    Sint16      *metatile = state->psynergyMetatiles;
     Sint32       lift;
     Sint32       scrollX = FIELD_METATILE(layer->offsetX);
     Sint32       scrollZ = FIELD_METATILE(layer->offsetY);

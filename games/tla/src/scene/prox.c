@@ -333,9 +333,9 @@ void               fdLeaderSlideOnIce(void);
 
 enum
 {
-    CHASES_TRAINING_CHILD,
-    CHASES_PLAYING_CHILD,
-    CHASES_CHILD_WHO_MISSES_RUNNING
+    CHASE_TRAINING_CHILD,
+    CHASE_PLAYING_CHILD,
+    CHASE_CHILD_WHO_MISSES_RUNNING
 };
 
 // A child at chase stands still once its target is within `range` and ahead of it (or always, with
@@ -404,9 +404,9 @@ Sint32 scProxPlayChase(ACTOR *actor)
         return 0;
     }
 #endif
-    if (CHASE_QUARRY(actor) == CHASES_TRAINING_CHILD)
+    if (CHASE_QUARRY(actor) == CHASE_TRAINING_CHILD)
         target = fdActorGet(ACTOR_TRAINING_CHILD);
-    else if (CHASE_QUARRY(actor) == CHASES_PLAYING_CHILD)
+    else if (CHASE_QUARRY(actor) == CHASE_PLAYING_CHILD)
         target = fdActorGet(ACTOR_PLAYING_CHILD);
     else
         target = fdActorGet(ACTOR_CHILD_WHO_MISSES_RUNNING);
@@ -415,9 +415,9 @@ Sint32 scProxPlayChase(ACTOR *actor)
         target = fdActorGet(MainRoutineStateWork.leaderActorId);
         // While the leader talks or reads minds, the training child, who chases the child who
         // misses running, holds still before him. The game tests the quarry's number as a bit,
-        // which of the three only CHASES_CHILD_WHO_MISSES_RUNNING has.
+        // which of the three only CHASE_CHILD_WHO_MISSES_RUNNING has.
         if ((state->talk != 0 || window->mindRead != 0)
-            && (CHASE_QUARRY(actor) & CHASES_CHILD_WHO_MISSES_RUNNING))
+            && (CHASE_QUARRY(actor) & CHASE_CHILD_WHO_MISSES_RUNNING))
             force = TRUE;
         scProxChaseTarget(actor, target, CHASE_LEADER_RANGE, force);
     }
@@ -1838,10 +1838,9 @@ void scProxInitTown(void)
     {
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
         {
-            scProxStartPlayingChase(ACTOR_PLAYING_CHILD, 536, 360, CHASES_TRAINING_CHILD);
-            scProxStartPlayingChase(ACTOR_CHILD_WHO_MISSES_RUNNING, 536, 424, CHASES_PLAYING_CHILD);
-            scProxStartPlayingChase(
-                ACTOR_TRAINING_CHILD, 580, 420, CHASES_CHILD_WHO_MISSES_RUNNING);
+            scProxStartPlayingChase(ACTOR_PLAYING_CHILD, 536, 360, CHASE_TRAINING_CHILD);
+            scProxStartPlayingChase(ACTOR_CHILD_WHO_MISSES_RUNNING, 536, 424, CHASE_PLAYING_CHILD);
+            scProxStartPlayingChase(ACTOR_TRAINING_CHILD, 580, 420, CHASE_CHILD_WHO_MISSES_RUNNING);
             sySynch(1);
             fdActorSetScript(ACTOR_PLAYING_CHILD, ProxFirstChildRuns);
             fdActorSetScript(ACTOR_CHILD_WHO_MISSES_RUNNING, ProxSecondChildRuns);

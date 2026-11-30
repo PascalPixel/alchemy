@@ -768,7 +768,9 @@ static void scValeEnterCottageRoomsAWest(void)
 //
 // No metatile of Vale's map, by day or on the stormy night, carries its metatile behaviour, and
 // that door's own metatile answers scValeSearchTheLockedDoor instead. vale_prologue.c keeps the
-// same unused door (scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor).
+// same unused door on the stormy night (scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor), but
+// there it leads into the house south of Jenna's grandparents' (COTTAGE_ROOMS_A_FROM_VALE_WEST),
+// not into theirs.
 static void scValeUnusedEnterJennasGrandparentsHouseByWestBankDoor(void)
 {
     sySoundPlay(SE_DOOR_OPEN);

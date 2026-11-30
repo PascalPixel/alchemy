@@ -28,8 +28,9 @@ Camelot's custom IWRAM mixers sit beside each game's system library.
   - `clear_buffer.s`, `mixer.s`, `umul_high.s`: Handwritten assembly for song
     commands, IWRAM mixing, and `SoundMain` math.
   - `real_clear_chain.c`, `ply_pend.c`, `modulation_helpers.c`: `RealClearChain`,
-    the PEND command (`ply_pend`) and the modulation commands' helper
-    (`clear_modM`), each linked between two sections of `clear_buffer.s`.
+    the PEND command (`ply_pend`) and the modulation commands' helpers
+    (`clear_modM`, `ld_r3_tp_adr_i_unchecked`), each linked between two sections
+    of `clear_buffer.s`.
   - `sound_info.inc`: `SOUND_INFO_PTR` and `ID_NUMBER` for this assembly and for
     each game's sound assembly, under the names `sound_driver_types.h` gives
     them in C.

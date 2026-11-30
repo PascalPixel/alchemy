@@ -68,6 +68,13 @@
     /* FAKEMATCH(barrier): an empty asm that reads first and second. */                            \
     __asm__("" : : "r"(first), "r"(second))
 
+// The statement that ends ld_r3_tp_adr_i_unchecked, the sound driver's command byte reader: it
+// emits nothing, but reads `first`, `second` and `third`, so the player, the track and the byte it
+// gives back in r3 stay in their registers to the end.
+#define ASM_READ_TRIPLE(first, second, third)                                                      \
+    /* FAKEMATCH(barrier): an empty asm that reads first, second and third. */                     \
+    __asm__("" : : "r"(first), "r"(second), "r"(third))
+
 // The statement in the one-pixel Additive blitter fragments after the canvas pixel's load: it emits
 // nothing, but gives `value` back as if it were new, so the canvas pointer steps at that load and
 // not at the store after it.

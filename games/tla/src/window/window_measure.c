@@ -102,7 +102,7 @@ void mnWindowFitOnScreen(Sint32  entryIndex,
     *windowY = y;
 }
 
-// Decodes message and returns its text's width and height in pixels.
+// Decodes message `msg` and returns its text's width and height in pixels, in *x and *y.
 void mnTextMeasureMessage(Sint32 msg, Sint32 *x, Sint32 *y)
 {
     mnTextMeasureDecoded(mnMessageDecode(msg, 0), (Uint32 *)x, (Uint32 *)y, 0);
@@ -275,19 +275,19 @@ done:
     {
         if (height > 44)
         {
-            spacing[3] = 1;
-            height     = 32;
+            spacing[MESSAGE_LINE_COUNT - 1] = 1;
+            height                          = 32;
         }
         else
         {
-            spacing[3] = 0;
+            spacing[MESSAGE_LINE_COUNT - 1] = 0;
         }
     }
     *outWidth  = width;
     *outHeight = height;
     // Each line's extra gap between characters, in 1/256 pixel, to spread it across the window's
-    // inner width: the window's width in tiles, as mnWindowFitOnScreen makes it, less the tick, in
-    // pixels, and 4 pixels of margin.
+    // inner width: the window's width in tiles, as mnWindowFitOnScreen makes it, in pixels, less
+    // its two border tiles and 4 pixels of margin.
     width      = (width + WINDOW_PAD_X) >> 3;
     width      = (width << 3) - WINDOW_BORDER_WIDTH;
     if (spacing != NULL)

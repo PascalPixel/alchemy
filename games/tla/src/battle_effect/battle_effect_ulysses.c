@@ -55,7 +55,7 @@ void btGraphicsLoadGreyRamp(void)
 // tall, centred on its bottom right corner and squeezed to half width: each ring is darker than the
 // one inside it by a cosine falloff, scaled by `scale` (toFIXED(1) at full strength) and clamped at
 // CANVAS_LEVEL_BRIGHTEST.
-void btEffectDrawShadedCircles(Uint8 *map, Sint32 size, FIXED scale)
+void btEffectDrawShadedDiscQuarter(Uint8 *map, Sint32 size, FIXED scale)
 {
     Sint32 half   = size / 2;
     Sint32 center = half - 1;
@@ -92,9 +92,9 @@ void btEffectDrawShadedCircles(Uint8 *map, Sint32 size, FIXED scale)
     }
 }
 
-// Draws the whole shaded disc btEffectDrawShadedCircles draws a quarter of, mirrored into the four
-// quarters of a map `size` bytes wide and twice `size` rows tall.
-void btEffectDrawShadedCirclesMirrored(Uint8 *map, Sint32 size, Sint32 scale)
+// Draws the whole shaded disc btEffectDrawShadedDiscQuarter draws a quarter of, mirrored into the
+// four quarters of a map `size` bytes wide and twice `size` rows tall.
+void btEffectDrawShadedDisc(Uint8 *map, Sint32 size, Sint32 scale)
 {
     Sint32 center = size / 2 - 1;
     Sint32 last   = size - 1;

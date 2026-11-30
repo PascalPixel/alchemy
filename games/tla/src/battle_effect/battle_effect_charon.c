@@ -1173,7 +1173,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 }
                 if (frame <= 371)
                 {
-                    btEffectDrawShadedCircles(
+                    btEffectDrawShadedDiscQuarter(
                         state->sheet + CHARON_ACT_PICTURES, radius, toFIXED(1));
                 }
                 else
@@ -1558,8 +1558,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     }
     args->targets[args->targetCount] = BATTLE_UNIT_LIST_END;
     btActorSpawnObjectsForListStub(args->targets, 0);
-    btEffectDrawShadedCircles(state->sheet, CHARON_COLUMN_END, toFIXED(1));
-    btEffectDrawShadedCircles(state->sheet + CHARON_ACT_PICTURES, CHARON_DROP_RADIUS, toFIXED(1));
+    btEffectDrawShadedDiscQuarter(state->sheet, CHARON_COLUMN_END, toFIXED(1));
+    btEffectDrawShadedDiscQuarter(
+        state->sheet + CHARON_ACT_PICTURES, CHARON_DROP_RADIUS, toFIXED(1));
     syWordsFill(state->sheet + CHARON_BRIGHT_BLOCK,
                 CHARON_TEXTURE_BYTES,
                 CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
@@ -1827,7 +1828,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 WAVE_RADIUS = wave - step;
                 if (wave > 0)
                 {
-                    btEffectDrawShadedCircles(state->sheet, wave, toFIXED(1));
+                    btEffectDrawShadedDiscQuarter(state->sheet, wave, toFIXED(1));
                     btCanvasBlitMirroredQuarters(state->sheet, 60, 60, wave);
                 }
             }

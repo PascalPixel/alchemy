@@ -749,12 +749,13 @@ void btEffectRunMeteor(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunOuterSpace(struct BATTLE_EFFECT_PARM *effect);
 void btEffectRunCybele(struct BATTLE_EFFECT_PARM *effect);
 
-// Fills a size by size/2 byte map with circles of growing radius, each shaded by the cosine of its
-// radius (0 to 63) times scale (16.16).
-void btEffectDrawShadedCircles(Uint8 *map, Sint32 size, FIXED scale);
+// Draws the upper left quarter of a shaded disc into a map size / 2 bytes wide and size rows tall,
+// each ring shaded by the cosine of its radius times scale (16.16).
+void btEffectDrawShadedDiscQuarter(Uint8 *map, Sint32 size, FIXED scale);
 
-// btEffectDrawShadedCircles for a size by size map, each circle drawn in all four quarters.
-void btEffectDrawShadedCirclesMirrored(Uint8 *map, Sint32 size, Sint32 scale);
+// The whole disc btEffectDrawShadedDiscQuarter draws a quarter of, mirrored into the four quarters
+// of a map size bytes wide and twice size rows tall.
+void btEffectDrawShadedDisc(Uint8 *map, Sint32 size, Sint32 scale);
 void btResourceLoadAndDecompress(Sint32 resourceId, void *target, Sint32 unpack, Sint32 wait);
 
 #endif

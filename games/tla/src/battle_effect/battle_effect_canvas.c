@@ -350,14 +350,16 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                     ECLIPSE_ORB.variant = 4;
                     ECLIPSE_ORB.x       = 0;
                     ECLIPSE_ORB.z       = 0;
-                    btEffectDrawShadedCircles(state->sheet, ECLIPSE_ORB.variant * 2, toFIXED(1));
+                    btEffectDrawShadedDiscQuarter(
+                        state->sheet, ECLIPSE_ORB.variant * 2, toFIXED(1));
                 }
                 if (frame >= ECLIPSE_BREATH)
                 {
                     if (frame == ECLIPSE_BREATH)
                     {
                         ECLIPSE_ORB.variant = ECLIPSE_ORB_BREATH;
-                        btEffectDrawShadedCircles(state->sheet, ECLIPSE_ORB_BREATH * 2, toFIXED(1));
+                        btEffectDrawShadedDiscQuarter(
+                            state->sheet, ECLIPSE_ORB_BREATH * 2, toFIXED(1));
                         velocityX = toFIXED(3);
                         velocityY = -toFIXED(3);
                     }
@@ -368,7 +370,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                         {
                             ECLIPSE_ORB.variant = 2;
                         }
-                        btEffectDrawShadedCircles(
+                        btEffectDrawShadedDiscQuarter(
                             state->sheet, ECLIPSE_ORB.variant * 2, toFIXED(1));
                     }
                 }
@@ -378,7 +380,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                     velocityY += toFIXED(1) / 32;
                     if (++ECLIPSE_ORB.variant <= ECLIPSE_ORB_GATHERED)
                     {
-                        btEffectDrawShadedCircles(
+                        btEffectDrawShadedDiscQuarter(
                             state->sheet, ECLIPSE_ORB.variant * 2, toFIXED(1));
                     }
                     else
@@ -649,7 +651,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 if (frame <= 27)
                 {
                     cells = state->sheet + ECLIPSE_BLAST_GLOW;
-                    btEffectDrawShadedCircles(cells, 96, toFIXED(1));
+                    btEffectDrawShadedDiscQuarter(cells, 96, toFIXED(1));
                     btCanvasBlitMirroredQuarters(cells, FIXEDtoINT(q->x), FIXEDtoINT(q->y), 96);
                 }
                 syInitMatrix();
@@ -1158,7 +1160,7 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
                 if (radius <= FORM_CHANGE_GLOW_RADIUS)
                 {
                     size = radius * 2;
-                    btEffectDrawShadedCircles(RamMapMetatileBuffer, size, toFIXED(1));
+                    btEffectDrawShadedDiscQuarter(RamMapMetatileBuffer, size, toFIXED(1));
                 }
                 btCanvasBlitMirroredQuarters(
                     RamMapMetatileBuffer, FIXEDtoINT(cx), FIXEDtoINT(cy), size);

@@ -182,7 +182,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
         {
             size = CRUEL_RUIN_GLOW_SIZE;
         }
-        btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+        btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
         btCanvasBlitMirroredQuarters(state->sheet, pos.x / 2, pos.y - 16, size);
         if (frame > 15)
         {
@@ -216,7 +216,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
     {
         Sint32 size = i * 2 + 2;
 
-        btEffectDrawShadedCirclesMirrored(
+        btEffectDrawShadedDisc(
             state->sheet + CRUEL_RUIN_CIRCLES + CruelRuinCirclePictures[i], size, toFIXED(1));
     }
     btGraphicsLoadGreyRamp();
@@ -401,7 +401,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 {
                     size += (frame - 68) / 6;
                 }
-                btEffectDrawShadedCircles(state->sheet, size, scale);
+                btEffectDrawShadedDiscQuarter(state->sheet, size, scale);
                 btCanvasBlitMirroredQuarters(state->sheet, 60, y, size);
             }
             if (frame >= CRUEL_RUIN_MOTE_TICK)
@@ -586,7 +586,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                     {
                         ball->x += -toFIXED(8);
                         ball->y += toFIXED(16);
-                        btEffectDrawShadedCircles(state->sheet, ballSize, toFIXED(1));
+                        btEffectDrawShadedDiscQuarter(state->sheet, ballSize, toFIXED(1));
                         btCanvasBlitMirroredQuarters(state->sheet,
                                                      FIXED_INTEGER_PART(ball->x),
                                                      FIXED_INTEGER_PART(ball->y),
@@ -839,7 +839,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                             Sint32 half;
                             Sint32 flags = EFFECT_CLIP_BOUNDS;
 
-                            btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+                            btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
                             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
                             half  = size / 2;
                             y    -= size;
@@ -893,7 +893,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                     scale = size * CRUEL_RUIN_STREAK_SCALE;
                     syScale(scale, toFIXED(2), toFIXED(1) / 2);
                     btRenderTransformVertices(CruelRuinStreakCorners, verts, 4);
-                    btEffectDrawShadedCircles(state->sheet, size, toFIXED(1));
+                    btEffectDrawShadedDiscQuarter(state->sheet, size, toFIXED(1));
                     btCanvasBlitMirroredQuarters(
                         state->sheet, FIXED_INTEGER_PART(p->x) - 1, FIXED_INTEGER_PART(p->y), size);
                     btRenderDrawModelList(model);
@@ -1257,7 +1257,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 {
                     ball->x += -toFIXED(8);
                     ball->y += toFIXED(16);
-                    btEffectDrawShadedCircles(
+                    btEffectDrawShadedDiscQuarter(
                         state->sheet + CRUEL_RUIN_BURST_CIRCLE, ballSize, toFIXED(1));
                     btCanvasBlitMirroredQuarters(state->sheet + CRUEL_RUIN_BURST_CIRCLE,
                                                  FIXED_INTEGER_PART(ball->x),

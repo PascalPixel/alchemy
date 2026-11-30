@@ -330,17 +330,17 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
             REG_BG2PA = Q_8_8(0.5);
             REG_BG2X  = 0;
             // A quarter of each of the four glows: 8, 16, 32 and 48 pixels tall.
-            btEffectDrawShadedCircles(src, 8, toFIXED(1));
-            btEffectDrawShadedCircles(
+            btEffectDrawShadedDiscQuarter(src, 8, toFIXED(1));
+            btEffectDrawShadedDiscQuarter(
                 RamMapMetatileBuffer + FLORA_GLOW_BYTES(8), 16, toFIXED(3) / 4);
-            btEffectDrawShadedCircles(RamMapMetatileBuffer + FLORA_GLOW_BYTES(8)
-                                          + FLORA_GLOW_BYTES(16),
-                                      32,
-                                      toFIXED(3) / 4);
-            btEffectDrawShadedCircles(RamMapMetatileBuffer + FLORA_GLOW_BYTES(8)
-                                          + FLORA_GLOW_BYTES(16) + FLORA_GLOW_BYTES(32),
-                                      48,
-                                      toFIXED(3) / 4);
+            btEffectDrawShadedDiscQuarter(RamMapMetatileBuffer + FLORA_GLOW_BYTES(8)
+                                              + FLORA_GLOW_BYTES(16),
+                                          32,
+                                          toFIXED(3) / 4);
+            btEffectDrawShadedDiscQuarter(RamMapMetatileBuffer + FLORA_GLOW_BYTES(8)
+                                              + FLORA_GLOW_BYTES(16) + FLORA_GLOW_BYTES(32),
+                                          48,
+                                          toFIXED(3) / 4);
         }
         // A glow of a random size flares by her hand each tick until she leaves.
         if ((Uint32)(frame - FLORA_LAUNCH_TICK) <= FLORA_LEAVE_TICK - FLORA_LAUNCH_TICK)

@@ -512,7 +512,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         Sint32 i;
         Sint32 k;
 
-        btEffectDrawShadedCircles(pictures, HAMMERSPHERE_BALL_WIDTH, toFIXED(1));
+        btEffectDrawShadedDiscQuarter(pictures, HAMMERSPHERE_BALL_WIDTH, toFIXED(1));
         for (i = 0; i != HAMMERSPHERE_BALL_HEIGHT / 2; i++)
         {
             for (k = 0; k != HAMMERSPHERE_BALL_WIDTH / 2; k++)
@@ -2807,7 +2807,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                         fade = toFIXED(7) / 2 - frame * (toFIXED(1) / 16);
                     if (halfSize > 1 && fade > 0)
                     {
-                        btEffectDrawShadedCircles(state->sheet, picture * 4, fade);
+                        btEffectDrawShadedDiscQuarter(state->sheet, picture * 4, fade);
                         syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                         btCanvasBlitMirroredQuarters(
                             state->sheet, targetPos.x / 2, targetPos.y, picture * 4);

@@ -1291,7 +1291,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             }
             if (radius <= 38)
             {
-                btEffectDrawShadedCircles(cellBuffer, radius, CATASTROPHE_ORB_BRIGHTNESS);
+                btEffectDrawShadedDiscQuarter(cellBuffer, radius, CATASTROPHE_ORB_BRIGHTNESS);
             }
             else
             {
@@ -1459,7 +1459,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 }
                 if (radius <= 64)
                 {
-                    btEffectDrawShadedCircles(state->sheet, radius, CATASTROPHE_ORB_BRIGHTNESS);
+                    btEffectDrawShadedDiscQuarter(state->sheet, radius, CATASTROPHE_ORB_BRIGHTNESS);
                 }
                 else
                 {

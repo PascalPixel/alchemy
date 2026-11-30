@@ -52,7 +52,7 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
     for (offset = 0, i = 0, size = 2; i != CRYSTAL_DISCS; size += 2, i++)
     {
         // Each disc is drawn after the one before it in the map cell buffer.
-        btEffectDrawShadedCircles((Uint8 *)(offset + (Sint32)cells), size, toFIXED(1));
+        btEffectDrawShadedDiscQuarter((Uint8 *)(offset + (Sint32)cells), size, toFIXED(1));
         discOffsets[i]  = offset;
         offset         += (i * 2 + 3) * size / 2;
     }

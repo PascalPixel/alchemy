@@ -1811,7 +1811,7 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
             {
                 size  = grow * 2;
                 cells = MapGridMetatileBuffer;
-                btEffectDrawShadedCircles(cells, size, toFIXED(1));
+                btEffectDrawShadedDiscQuarter(cells, size, toFIXED(1));
             }
             cells = MapGridMetatileBuffer;
             btCanvasBlitMirroredQuarters(cells, FIXEDtoINT(discX), FIXEDtoINT(discY), size);

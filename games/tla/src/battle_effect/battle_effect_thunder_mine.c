@@ -240,7 +240,7 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             else
             {
-                btEffectDrawShadedCircles(buf, ballSize, toFIXED(2673) / 2048);
+                btEffectDrawShadedDiscQuarter(buf, ballSize, toFIXED(2673) / 2048);
                 if (mode == BALL_LIGHTNING_EARTH_FORCE)
                 {
                     for (i = 0; i != ballSize * ballSize / 2; i++)

@@ -1,5 +1,5 @@
 @ The colour fragments btEffectBuildBlitter (battle_effect_blitter.c) builds canvas
-@ blitters from, as it does the others in blitter_fragments.s: each
+@ blitters from, as it does the others in blitter_fragments.c: each
 @ adds picture pixels (r1) to the canvas (r9) with sl as the cap mask, forward
 @ or reverse.
 @

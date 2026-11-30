@@ -238,3 +238,11 @@ FRAGMENT BattleEffectAdditiveReverse(void)
     pixel       = (Uint32)pixel > 63 ? 63 : pixel;
     canvas[-1]  = pixel;
 }
+
+// Loads the cap mask the colour fragments use: CANVAS_LEVEL_BRIGHTEST + 1 in every byte.
+FRAGMENT BattleEffectMask(void)
+{
+    cap  = 0x40;
+    cap |= cap << 8;
+    cap |= cap << 16;
+}

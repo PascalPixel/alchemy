@@ -1964,13 +1964,13 @@ static void scMercuryLighthouseAerieUpdateBeaconSpark(ACTOR *spark)
     ACTOR *beacon;
     Uint16 angle;
 
-    beacon          = (ACTOR *)spark->watchedActor;
-    angle           = spark->timer;
-    spark->x.fixed  = beacon->x.fixed + syCos(angle) * (spark->speedLimit + SPARK_ORBIT_RADIUS);
-    spark->z.fixed  = (sySin(angle) << 4) + toFIXED(144);
-    spark->targetX  = spark->x.fixed;
-    spark->targetZ  = spark->z.fixed;
-    spark->timer   -= 512;
+    beacon         = (ACTOR *)spark->watchedActor;
+    angle          = spark->scriptParameter;
+    spark->x.fixed = beacon->x.fixed + syCos(angle) * (spark->speedLimit + SPARK_ORBIT_RADIUS);
+    spark->z.fixed = (sySin(angle) << 4) + toFIXED(144);
+    spark->targetX = spark->x.fixed;
+    spark->targetZ = spark->z.fixed;
+    spark->scriptParameter -= 512;
 }
 
 // Flickers the beacon and sheds its sparks, every tick.
@@ -2032,8 +2032,8 @@ static void scMercuryLighthouseAerieFlickerBeacon(void)
     fdActorSetSpriteColor(spark, SPRITE_COLOR_BGR);
     spark->motionFlags     = cycleTick;
     angle                  = syRandomNext() & 0x0ffff000;
-    spark->timer           = angle;
-    spark->userValue       = cycleTick;
+    spark->scriptParameter = angle;
+    spark->footprintSide   = cycleTick;
     spark->watchedActor    = (ACTOR_OR_EFFECT *)beacon;
     spark->update          = scMercuryLighthouseAerieUpdateBeaconSpark;
     spark->speedLimit      = FIXEDtoINT(sySin((height & 0xfffff) >> 4) * SPARK_ORBIT_BULGE);

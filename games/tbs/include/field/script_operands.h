@@ -57,8 +57,8 @@ typedef struct SCRIPT_OPERANDS
     Uint8  frozen;            // ACTOR_ARM_VIEW.frozen; no state value
     Uint8  sceneCount;        // SW_SCENE_COUNTER, kept by scene code
     Uint8  sceneByte;         // SW_SCENE_BYTE, kept by scene code
-    Sint16 timer;             // SW_TIMER, what its actor script reads
-    Sint16 userValue;         // SW_USER_VALUE, or scene scratch
+    Sint16 scriptParameter;   // SW_TIMER, what its actor script reads
+    Sint16 footprintSide;     // SW_USER_VALUE, or scene scratch
     Uint32 watchedActor;      // SW_WATCHED_ACTOR, the actor it follows or faces
     Uint32 update;            // SW_HOOK, the function run each tick
 } SCRIPT_OPERANDS;
@@ -73,7 +73,7 @@ STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, repeatCount) == 93);
 STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, refused) == 96);
 STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, conditionResult) == 87);
 STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, wait) == 94);
-STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, timer) == 100);
+STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, scriptParameter) == 100);
 STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, watchedActor) == 104);
 STATIC_ASSERT(offsetof(SCRIPT_OPERANDS, update) == 108);
 STATIC_ASSERT(sizeof(SCRIPT_OPERANDS) == 112);

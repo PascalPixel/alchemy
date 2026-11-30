@@ -922,9 +922,9 @@ static void scKalayTolbiDocksGaretSeesTheKaragol(void)
     fdScriptWait(20);
     fdActorGet(ACTOR_YOUNG_MAN_ASKING_ABOUT_TOLBI)->paused = 0;
     fdActorSetMovementTypeById(ACTOR_YOUNG_MAN_ASKING_ABOUT_TOLBI, MOVEMENT_TYPE_WANDER);
-    actor            = fdActorGet(ACTOR_YOUNG_MAN_ASKING_ABOUT_TOLBI);
-    actor->timer     = actor->x.fixed / toFIXED(1);
-    actor->userValue = actor->z.fixed / toFIXED(1);
+    actor                  = fdActorGet(ACTOR_YOUNG_MAN_ASKING_ABOUT_TOLBI);
+    actor->scriptParameter = actor->x.fixed / toFIXED(1);
+    actor->footprintSide   = actor->z.fixed / toFIXED(1);
     fdScriptEnd();
 }
 

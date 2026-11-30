@@ -292,10 +292,10 @@ static Bool scMogallForestTryJumpLeaderTo(FIELD_POS *pos)
     return FALSE;
 }
 
-// An actor script call: draws the actor in the colour mode its timer holds.
+// An actor script call: draws the actor in the colour mode its scriptParameter holds.
 static Sint32 scMogallForestSetColorFromTimer(ACTOR *actor)
 {
-    fdActorSetSpriteColor(actor, actor->timer);
+    fdActorSetSpriteColor(actor, actor->scriptParameter);
     return 0;
 }
 

@@ -1862,11 +1862,11 @@ static void scValePlazaSpawnEffectPair(ACTOR *parent)
         pair[i] = child;
         if (child != NULL)
         {
-            child->groundHeight = parent->groundHeight;
-            sprite              = child->sprite;
-            child->motionFlags  = 0;
-            child->timer        = 0;
-            child->watchedActor = (ACTOR_OR_EFFECT *)parent;
+            child->groundHeight    = parent->groundHeight;
+            sprite                 = child->sprite;
+            child->motionFlags     = 0;
+            child->scriptParameter = 0;
+            child->watchedActor    = (ACTOR_OR_EFFECT *)parent;
             if (sprite != NULL)
             {
                 fdSpriteStartAnimation(sprite, 0);

@@ -1305,12 +1305,12 @@ Sint32 scInit(void)
 // Advances one of the particles that rise from the sleeping Isaac after the last match.
 static Sint32 scColosseumNavampaMatchAdvanceSleepZ(ACTOR *particle)
 {
-    particle->x.fixed += particle->timer * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
-    particle->y.fixed += particle->userValue * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
-    particle->scaleX  += toFIXED(1) / 40;
-    particle->scaleY  += toFIXED(1) / 40;
-    particle->timer   += 5;
-    particle->userValue--;
+    particle->x.fixed         += particle->scriptParameter * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
+    particle->y.fixed         += particle->footprintSide * (toFIXED(1) / SLEEP_Z_STEPS_PER_PIXEL);
+    particle->scaleX          += toFIXED(1) / 40;
+    particle->scaleY          += toFIXED(1) / 40;
+    particle->scriptParameter += 5;
+    particle->footprintSide--;
     return 0;
 }
 
@@ -1360,8 +1360,8 @@ static void scColosseumNavampaMatchSpawnSleepZ(void)
         particle->targetY  = height;
     }
     // It drifts east ever faster and rises ever slower, from half a pixel a tick.
-    particle->timer     = 25;
-    particle->userValue = SLEEP_Z_STEPS_PER_PIXEL / 2;
+    particle->scriptParameter = 25;
+    particle->footprintSide   = SLEEP_Z_STEPS_PER_PIXEL / 2;
     fdActorSetScript(actorId, ColosseumNavampaMatchSleepZScript);
 }
 

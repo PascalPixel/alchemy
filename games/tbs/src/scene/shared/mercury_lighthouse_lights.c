@@ -63,10 +63,10 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
         light->groundHeight = actor->groundHeight;
         sprite              = light->sprite;
         fdActorStartScript(light, MercuryLighthouseGrowLightScript);
-        light->motionFlags   = 0;
-        light->timer         = 0;
-        light->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-        light->speedLimit    = toFIXED(4);
+        light->motionFlags     = 0;
+        light->scriptParameter = 0;
+        light->priorityFlags   = ACTOR_PRIORITY_UNDERFOOT;
+        light->speedLimit      = toFIXED(4);
         if (sprite != NULL)
         {
             fdSpriteStartAnimation(sprite, GOLDEN_RINGS_ANIMATION_POOL_LIGHT);

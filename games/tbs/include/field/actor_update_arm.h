@@ -103,12 +103,12 @@ typedef struct ACTOR_ARM_VIEW
     Uint8                  refused;
     // Nonzero skips steering, terrain, gravity and floating.
     Uint8                  frozen;
-    // Actor's two bytes scene code uses, and its timer (the actor script's parameter), footprint
-    // side and watched actor; not named here.
+    // Actor's two bytes scene code uses, the actor script's parameter, the footprint side and the
+    // watched actor; not named here.
     Uint8                  sceneCount;
     Uint8                  sceneByte;
-    Sint16                 timer;
-    Sint16                 userValue;
+    Sint16                 scriptParameter;
+    Sint16                 footprintSide;
     struct ACTOR_ARM_VIEW *watchedActor;
     // Called each tick before its script.
     void                   (*update)(struct ACTOR *actor);

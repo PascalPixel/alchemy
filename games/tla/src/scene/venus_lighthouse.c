@@ -577,7 +577,7 @@ void scVenusLighthouseReadTrueHeart(void)
     fdScriptEnd();
 }
 
-// Reveal fades: the paths it showed hide again.
+// Reveal fades: the two ways it opened are reliefs again (scVenusLighthouseRevealPaths).
 void scVenusLighthouseHidePaths(void)
 {
     Sint32 x;
@@ -599,7 +599,10 @@ void scVenusLighthouseHidePaths(void)
     fdMapGridCopyMetatilesTo(121, 55, 110, 55, wide, wide);
 }
 
-// Reveal shows the hidden paths.
+// Reveal shows two hidden ways, each from metatiles kept beside the map: the fifth relief in the
+// room of reliefs, metatile (23, 10), becomes an archway,
+// VENUS_LIGHTHOUSE_RELIEFS_TO_CARRY_STONE_WEST, and the True Heart relief by the stairs in the
+// floor switch's room, (47, 57), becomes VENUS_LIGHTHOUSE_FLOOR_SWITCH_TO_GREAT_STATUE.
 void scVenusLighthouseRevealPaths(void)
 {
     Sint32 x;
@@ -1315,9 +1318,10 @@ const Sint32 *FieldEffectDurationScripts[] = {
 };
 
 // The leader's actor script as the barrier throws him back (scVenusLighthouseRepelLeader). He
-// swells and shrinks ten times, flashing (scVenusLighthouseFlashStruckLeader).
+// stands stiff with his back to us, as clinging to a wall, and swells and shrinks ten times,
+// flashing (scVenusLighthouseFlashStruckLeader).
 Sint32 VenusLeaderDazedScript[] = {
-    SC_ANIMATION(12),
+    SC_ANIMATION(ANIM_LEADER_CLING),
     SC_SET(SW_HOOK, (Sint32)scVenusLighthouseFlashStruckLeader),
     SC_LABEL(1),
     SC_SET(SW_SCALE_X, toFIXED(11) / 10),

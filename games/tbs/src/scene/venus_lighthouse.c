@@ -2100,10 +2100,11 @@ static void scVenusLighthouseMoveBalancePlatforms(Sint32 waitTicks)
         sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
     }
     // The two platforms and the first three floating pillars: the fourth,
-    // ACTOR_FIRST_FLOATING_PILLAR + 3, is left out. XXX: whether that shows in play, the fourth
-    // pillar's metatile not opened when it ends in reach; a recording of the four pillars set down
-    // with the fourth last, on top of a stack that ends between the floor and 30 pixels below it,
-    // settles it.
+    // ACTOR_FIRST_FLOATING_PILLAR + 3, is left out. It is always the last pillar set down, and
+    // nothing visible comes of it while the party stays: wherever it ends in reach, the platform
+    // or pillar under it opened that metatile earlier, and nothing closes it. After a battle in the
+    // room the map is loaded afresh and only this loop opens it, so a stack the fourth pillar tops
+    // in reach (two pillars on each platform) is not opened again.
     for (pillarIndex = 0; pillarIndex < 5; pillarIndex++)
     {
         ACTOR *actor = fdActorGet(pillarIndex + ACTOR_BALANCE_WEST);

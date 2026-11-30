@@ -197,17 +197,17 @@ typedef enum ATTEKA_ISLET_ACTOR_ID
     ACTOR_FALLS_CRATE,
     // The stone posts standing in the river, alike, bobbing in the current; the last is kept out of
     // sight until the pillar sinks in its place.
-    ACTOR_RIVER_STONE_A,
-    ACTOR_RIVER_STONE_B,
-    ACTOR_RIVER_STONE_C,
-    ACTOR_RIVER_STONE_D,
-    ACTOR_RIVER_STONE_E,
-    ACTOR_RIVER_STONE_F,
-    ACTOR_RIVER_STONE_G,
-    ACTOR_RIVER_STONE_H,
-    ACTOR_RIVER_STONE_I,
-    ACTOR_RIVER_STONE_J,
-    ACTOR_RIVER_STONE_K,
+    ACTOR_RIVER_POST_A,
+    ACTOR_RIVER_POST_B,
+    ACTOR_RIVER_POST_C,
+    ACTOR_RIVER_POST_D,
+    ACTOR_RIVER_POST_E,
+    ACTOR_RIVER_POST_F,
+    ACTOR_RIVER_POST_G,
+    ACTOR_RIVER_POST_H,
+    ACTOR_RIVER_POST_I,
+    ACTOR_RIVER_POST_J,
+    ACTOR_RIVER_POST_K,
     // On the grass above the river's posts, raised by Lift.
     ACTOR_BOULDER,
     // The Jupiter Djinni among the posts in the river, standing for whichever of The Broken Seal's
@@ -642,9 +642,9 @@ Sint32        scInit(void)
         // The posts in the pool at the foot of the falls, the one that stands for the sunk pillar
         // among them, and the crate once it rests there take their sheet's animation 2; the posts
         // in the running river above keep SettlementsRiverPostScript's 3.
-        fdActorSetAnimation(ACTOR_RIVER_STONE_H, 2);
-        fdActorSetAnimation(ACTOR_RIVER_STONE_I, 2);
-        fdActorSetAnimation(ACTOR_RIVER_STONE_K, 2);
+        fdActorSetAnimation(ACTOR_RIVER_POST_H, 2);
+        fdActorSetAnimation(ACTOR_RIVER_POST_I, 2);
+        fdActorSetAnimation(ACTOR_RIVER_POST_K, 2);
         if (fdScriptGetFlag(FLAG_FALLS_CRATE_AT_REST))
             fdActorSetAnimation(ACTOR_FALLS_CRATE, 2);
         scSettlementsStartWaterfall();
@@ -652,8 +652,8 @@ Sint32        scInit(void)
         if (fdScriptGetFlag(FLAG_PILLAR_SUNK))
         {
             fdActorSetPos(ACTOR_PILLAR, 0, 0);
-            fdActorSetPos(ACTOR_RIVER_STONE_K, 184, 184);
-            fdActorGetById(ACTOR_RIVER_STONE_K)->motionFlags = 0;
+            fdActorSetPos(ACTOR_RIVER_POST_K, 184, 184);
+            fdActorGetById(ACTOR_RIVER_POST_K)->motionFlags = 0;
             fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 12);
         }
 #endif
@@ -696,8 +696,8 @@ Sint32 scPrepareMap(void)
         if (fdScriptGetFlag(FLAG_PILLAR_SUNK))
         {
             fdActorSetPos(ACTOR_PILLAR, 0, 0);
-            fdActorSetPos(ACTOR_RIVER_STONE_K, 184, 184);
-            fdActorGetById(ACTOR_RIVER_STONE_K)->motionFlags = 0;
+            fdActorSetPos(ACTOR_RIVER_POST_K, 184, 184);
+            fdActorGetById(ACTOR_RIVER_POST_K)->motionFlags = 0;
             fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 12);
         }
 #endif
@@ -906,9 +906,9 @@ void scSettlementsSinkPillar(void)
         }
         scSettlementsSplashIntoRiver(ACTOR_PILLAR);
         fdActorSetPos(ACTOR_PILLAR, 0, 0);
-        fdActorSetPos(ACTOR_RIVER_STONE_K, 184, 184);
-        fdActorGetById(ACTOR_RIVER_STONE_K)->motionFlags  = 0;
-        fdActorGetById(ACTOR_RIVER_STONE_K)->y.fixed     -= toFIXED(64);
+        fdActorSetPos(ACTOR_RIVER_POST_K, 184, 184);
+        fdActorGetById(ACTOR_RIVER_POST_K)->motionFlags  = 0;
+        fdActorGetById(ACTOR_RIVER_POST_K)->y.fixed     -= toFIXED(64);
         fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 12);
         fdScriptSetFlag(FLAG_PILLAR_SUNK);
     }
@@ -1321,6 +1321,8 @@ Sint32 SettlementsCrateOnTinderScript[] = {
     SC_END,
 };
 
+// The overlay's own entrances. The maps' entrances place the party; no exit leads to entrance 99,
+// out in the black below the caves' rooms, by SettlementsPlacements' Kraden.
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 216, 0, 216, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {99, CONDITION_ALWAYS, 320, 0, 830, FACING_NORTH, 0, -1, -1, -1, -1, 0},
@@ -1409,6 +1411,8 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
+// The two caves' actors, scGetActorPlacements' last resort: Kraden alone, standing in the black by
+// entrance 99, where the party never comes.
 ACTOR_PLACE SettlementsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 808, FACING_NORTH,
                     TALK_FACING_PARTY, 0),
@@ -1518,6 +1522,8 @@ ACTOR_PLACE SettlementsKaltIslandHousesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
+// The two caves' cues: their exits 1 and 2, and an exit 9 by metatiles 11 to 14, which neither
+// cave's exit table holds.
 CUE SettlementsCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},

@@ -206,7 +206,8 @@ CPPFLAGS_ARMCC := $(CPPFLAGS_ARM) $(INCLUDES) \
                   -D__GNUC__=2 -D__GNUC_MINOR__=95 -D__GNUC_PATCHLEVEL__=2 -Darm -D__arm__ -D$(DEFINE)=1 -I$(BUILD)
 SOUND_C := $(addprefix games/common/sdk/sound/,sound.c tables.c driver.c) games/tla/src/sound/sdk/player_work_copy.c
 FLASH_C := $(addprefix games/common/sdk/flash/,flash.c sst.c atmel.c program_flash_sector.c)
-ARM_C   := games/tbs/src/window/glyph_arm.c games/tbs/src/window/window_spans.c games/tbs/src/field/actor_update_arm.c games/tbs/src/field/world_map_lines.c \
+ARM_C   := games/tbs/src/system/rom_start.c games/tbs/src/window/glyph_arm.c games/tbs/src/window/window_spans.c \
+           games/tbs/src/field/actor_update_arm.c games/tbs/src/field/world_map_lines.c \
            games/tla/src/window/glyph_arm.c games/tla/src/window/window_spans.c games/tla/src/field/grid_outline.c \
            games/tla/src/field/world_map_lines.c
 

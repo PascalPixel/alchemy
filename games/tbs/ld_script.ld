@@ -122,6 +122,7 @@ SECTIONS
     } > EWRAM
     .rom_start :
     {
+        "*/games/tbs/src/system/rom_start.o"(.text)
         "*/games/tbs/src/system/rom_header.o"(.rodata)
         "*/games/tbs/src/system/stubs.o"(.text)
         "*/games/tbs/src/system/entry.o"(.text)

@@ -899,8 +899,8 @@ extern char ResourceIdCamelotLogo;
 #define RESOURCE_CAMELOT_LOGO ((Sint32)&ResourceIdCamelotLogo)
 // The "To Be Continued" lettering (title/to_be_continued.png) and its colours, which
 // scTitleLoadSprites loads into sprite palette 15.
-extern char ResourceIdIntroTilesB;
-#define RESOURCE_INTRO_TILES_B ((Sint32)&ResourceIdIntroTilesB)
+extern char ResourceIdToBeContinued;
+#define RESOURCE_TO_BE_CONTINUED ((Sint32)&ResourceIdToBeContinued)
 // The Golden Sun logo and its copyright line on black, on the title scene and the File Screen.
 extern char ResourceIdLogoOnBlack;
 #define RESOURCE_LOGO_ON_BLACK ((Sint32)&ResourceIdLogoOnBlack)

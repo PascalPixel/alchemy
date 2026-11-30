@@ -71,7 +71,7 @@ ResourceDirectoryTable:
 	resource LogoOnBlack, TitleLogoOnBlackPicture
 	resource WorldMapPicture, TitleWorldMapPicture
 	resource WorldMapPictureLarge, TitleWorldMapPictureLarge
-	resource IntroTilesB, TitleIntroTilesB
+	resource ToBeContinued, TitleToBeContinued
 	resource Headings, UiHeadings
 	resource , BattlePurpleMoonBackdrop
 	resource SuhallaGateBackdrop, BattleSuhallaGateBackdrop

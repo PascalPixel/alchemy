@@ -374,22 +374,15 @@ static void scColosseumSatrageMatchPushBoardWalkPillar(void)
 // again for the race, but the pillar itself is back beside the chest.
 static void scColosseumSatrageMatchMoveWallPillar(void)
 {
-    Sint32 column;
-    Sint32 row;
-
     if (FIELD_METATILE(fdActorGet(ACTOR_WALL_PILLAR)->x.fixed) == WALL_PILLAR_MOVED_COLUMN)
     {
         gmFlagSet(FLAG_WALL_PILLAR_MOVED);
-        column = 35;
-        row    = 77;
-        fdMapGridCopyMetatileAttributes(35, 78, 1, 1, column, row);
+        fdMapGridCopyMetatileAttributes(35, 78, 1, 1, 35, 77);
     }
     else
     {
         gmFlagClear(FLAG_WALL_PILLAR_MOVED);
-        column = 35;
-        row    = 77;
-        fdMapGridCopyMetatileAttributes(34, 77, 1, 1, column, row);
+        fdMapGridCopyMetatileAttributes(34, 77, 1, 1, 35, 77);
     }
 }
 

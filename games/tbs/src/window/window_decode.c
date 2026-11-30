@@ -9,7 +9,8 @@
 // The Japanese font's first kana (charmap_ja.tsv): its kana run to TEXT_LAST_FONT_CODE, and its
 // kanji start at KANJI_FIRST_CODE (window.h).
 #define KANA_FIRST_CODE          128
-// Halting speech breaks off with an ellipsis at its first space, or after this many codes.
+// Halting speech, how a person the Halt Psynergy has stopped answers (fdTalkToActor), breaks off
+// with an ellipsis at its first space, or after this many codes.
 #define HALTING_SPEECH_MAX_CODES 10
 // MESSAGE_BUTTON_ICON's first character code.
 #define BUTTON_ICON_FIRST_CODE   128
@@ -346,7 +347,7 @@ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
 #define HALTING_SPEECH_PAUSE TEXT_PAUSE_SHORT
 // With voicedSpeech (English and Japanese), a voiced mark after a kana or the first kanji
 // (KANA_FIRST_CODE to KANJI_FIRST_CODE), other than the kana marks and the Japanese full stop,
-// comma and middle dot, unless the code after it is a kana mark.
+// comma and middle dot, unless the code after it is a kana mark. No message is decoded with it.
 #define VOICED_SPEECH_MARK   TEXT_MARK_VOICED
 
 #if LANGUAGE == LANGUAGE_ENGLISH || LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH    \

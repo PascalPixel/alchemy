@@ -170,8 +170,8 @@ enum
 };
 
 // The Venus tower's two small rooms between its halls, west and east, each with an arch at its
-// north end, up the stairs from the hall of the flame throwers, and a passage at its south end to
-// the statue hall.
+// north end, where the stairs down from the hall of the flame throwers come out, and a passage at
+// its south end to the statue hall.
 enum
 {
     VENUS_TOWER_WEST_ROOM_ARCH          = 7,

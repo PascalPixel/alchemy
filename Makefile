@@ -208,8 +208,8 @@ SOUND_C := $(addprefix games/common/sdk/sound/,sound.c tables.c driver.c) games/
 FLASH_C := $(addprefix games/common/sdk/flash/,flash.c sst.c atmel.c program_flash_sector.c)
 ARM_C   := games/tbs/src/system/rom_start.c games/tbs/src/window/glyph_arm.c games/tbs/src/window/window_spans.c \
            games/tbs/src/field/actor_update_arm.c games/tbs/src/field/world_map_lines.c \
-           games/tla/src/window/glyph_arm.c games/tla/src/window/window_spans.c games/tla/src/field/grid_outline.c \
-           games/tla/src/field/world_map_lines.c
+           games/tla/src/system/rom_start.c games/tla/src/window/glyph_arm.c games/tla/src/window/window_spans.c \
+           games/tla/src/field/grid_outline.c games/tla/src/field/world_map_lines.c
 
 ASFLAGS := -mcpu=arm7tdmi -mthumb-interwork
 EDITION_ASFLAGS := --defsym $(DEFINE)=1 -I$(BUILD) $(ASFLAGS) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))

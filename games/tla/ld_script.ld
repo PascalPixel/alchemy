@@ -96,6 +96,7 @@ SECTIONS
     } > EWRAM
     .rom_start :
     {
+        "*/games/tla/src/system/rom_start.o"(.text)
         "*/games/tla/src/system/rom_header.o"(.rodata)
         "*/games/tla/src/system/stubs.o"(.text)
         "*/games/tla/src/system/entry.o"(.text)

@@ -208,7 +208,7 @@ void               BiosSoundBiasOff(void);
 void               BiosSoundBiasOn(void);
 // 1 while the CPU is stopped for sleep, until L and R wake it.
 extern Uint16      SleepActive;
-// The cartridge's first byte, as the link places it (rom_header.s).
+// The cartridge's first byte, as the link places it: the start of RomStart (rom_start.c).
 extern const Uint8 RomStart[];
 
 // The cartridge's language, from its header (syGetLanguage).

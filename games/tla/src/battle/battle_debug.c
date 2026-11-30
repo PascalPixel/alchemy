@@ -256,7 +256,7 @@ void btDebugBattleRunMenu(void)
     Sint32              set;
     Sint32              loadedSet;
     INPUT_STATE        *input;
-    MAIN_ROUTINE_STATE *mainState;
+    MAIN_ROUTINE_STATE *routine;
     Uint16             *backdropId;
 
     gmMainRoutineStateInitDefaultsStub();
@@ -314,12 +314,12 @@ restart:
                 syGameFlagSet(FLAG_LINK_BATTLE);
             gmUnitCalculateStub(ISAAC);
             *backdropId = RESOURCE_COLOSSO_BACKDROP;
-            mainState   = &MainRoutineStateWork;
+            routine     = &MainRoutineStateWork;
             if (encounter == DJINN_TUTORIAL_ENCOUNTER)
                 syGameFlagSet(FLAG_DJINN_LESSON);
             syGameFlagSet(FLAG_DEBUG_BATTLE);
             if (startModeSet)
-                mainState->battleType = BATTLE_TYPE_DEBUG;
+                routine->battleType = BATTLE_TYPE_DEBUG;
             btRun(encounter);
             // Rebuild what the battle replaced, then return to the chooser.
             DebugTextEnabled = 1;

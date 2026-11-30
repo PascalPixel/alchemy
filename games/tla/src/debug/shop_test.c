@@ -835,10 +835,10 @@ Sint32 scInit(void)
 {
     FIELD_STATE        *state      = RamHeapSlots->fieldState;
     Sint32             *transition = &state->transition;
-    MAIN_ROUTINE_STATE *mainState  = &MainRoutineStateWork;
+    MAIN_ROUTINE_STATE *routine    = &MainRoutineStateWork;
 
     *transition                    = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    mainState->msgSpeed            = MESSAGE_SPEED_FAST;
+    routine->msgSpeed              = MESSAGE_SPEED_FAST;
     fdActorSetAnimationById(ACTOR_SANCTUM_MESSAGES, EMOTE_ELLIPSIS);
     fdActorSetAnimationById(ACTOR_WEAPON_SHOP_MESSAGES, EMOTE_ELLIPSIS);
     fdActorSetAnimationById(ACTOR_ARMOR_SHOP_MESSAGES, EMOTE_ELLIPSIS);
@@ -847,7 +847,7 @@ Sint32 scInit(void)
     fdActorSetAnimationById(ACTOR_LIGHT_BULB_B, EMOTE_LIGHT_BULB);
     fdActorSetAnimationById(ACTOR_LIGHT_BULB_C, EMOTE_LIGHT_BULB);
     fdActorSetAnimationById(ACTOR_LIGHT_BULB_D, EMOTE_LIGHT_BULB);
-    if (mainState->entrance == ENTRANCE_WITH_ISAACS_PARTY)
+    if (routine->entrance == ENTRANCE_WITH_ISAACS_PARTY)
         gmPartyAddIsaacsParty();
     return 0;
 }

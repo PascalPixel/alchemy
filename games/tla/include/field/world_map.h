@@ -26,6 +26,8 @@ typedef enum WORLD_MAP_MARKER_KIND
 // FLAG_PLACE_VISITED(flag)); fdWorldMapPlacesGetTable returns them, ended by a zero flag.
 typedef struct WORLD_MAP_PLACE
 {
+    // The place's number, not a set of flags: FLAG_PLACE_VISITED(flags) marks it visited, and a
+    // zero ends the table.
     Uint8  flags;
     // Its markers: low nibble, high nibble on the map screen.
     Uint8  value;

@@ -44,11 +44,9 @@ UNUSED void mnSettingsMenuReservedNoOperationC(void)
 // state is known, and only the unused mnSettingsMenuResetEntries writes it.
 typedef struct OPTION_MENU_ENTRY
 {
-    Uint8 unused[10];
-    Uint16
-        // cleared to 0 by mnSettingsMenuResetEntries; nothing reads it
-          state;
-    Uint8 unusedAfterState[40];
+    Uint8  unused[10];
+    Uint16 state; // cleared to 0 by mnSettingsMenuResetEntries; nothing reads it
+    Uint8  unusedAfterState[40];
 } OPTION_MENU_ENTRY;
 
 // Clears the settings menu's seven entry states, its row, its tint and its cursor animation.
@@ -80,21 +78,21 @@ UNUSED void mnSettingsMenuResetEntries(SETTINGS_MENU_STATE *state)
 // window color picks a point on the colour wheel and the brightness shifts all three channels.
 UNUSED void mnWindowColorCalculateTint(SETTINGS_MENU_STATE *state)
 {
-    Sint16 phase;
-    Sint32 bias;
+    Sint16 step;
+    Sint32 offset;
     Sint32 blue;
     Sint32 red;
     Sint32 green;
 
-    phase = (MainRoutineStateWork.windowHue + WINDOW_COLOR_COUNT / 2) % WINDOW_COLOR_COUNT * 4;
-    bias  = MainRoutineStateWork.windowBrightness - WINDOW_BRIGHTNESS_NEUTRAL;
-    red   = WindowColorWaveTable[(phase % WINDOW_COLOR_WHEEL_STEPS)];
-    green = WindowColorWaveTable[(phase + WINDOW_COLOR_WHEEL_STEPS / 3) % WINDOW_COLOR_WHEEL_STEPS];
+    step   = (MainRoutineStateWork.windowHue + WINDOW_COLOR_COUNT / 2) % WINDOW_COLOR_COUNT * 4;
+    offset = MainRoutineStateWork.windowBrightness - WINDOW_BRIGHTNESS_NEUTRAL;
+    red    = WindowColorWaveTable[(step % WINDOW_COLOR_WHEEL_STEPS)];
+    green  = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS / 3) % WINDOW_COLOR_WHEEL_STEPS];
     blue =
-        WindowColorWaveTable[(phase + WINDOW_COLOR_WHEEL_STEPS * 2 / 3) % WINDOW_COLOR_WHEEL_STEPS];
-    red   += bias;
-    green += bias;
-    blue  += bias;
+        WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS * 2 / 3) % WINDOW_COLOR_WHEEL_STEPS];
+    red   += offset;
+    green += offset;
+    blue  += offset;
     if (red < 0)
         red = 0;
     if (green < 0)
@@ -179,7 +177,7 @@ Uint16 mnColorScaleComponents(Sint16 *rgb, FIXED redScale, FIXED greenScale, FIX
 
 // Sets the window colours (WINDOW_SHADE) for a window color (0 to 23) and brightness (0 to 14, 7
 // neutral).
-void mnWindowColorApply(Sint32 phase, Sint32 brightness)
+void mnWindowColorApply(Sint32 windowColor, Sint32 brightness)
 {
     Sint16 rgb[3];
     Sint16 step;
@@ -189,7 +187,7 @@ void mnWindowColorApply(Sint32 phase, Sint32 brightness)
     Sint16 offset;
 
     // The 24 window colors are every fourth step of the 96-step wheel, color 0 at step 48.
-    step   = ((phase + WINDOW_COLOR_COUNT / 2) % WINDOW_COLOR_COUNT) * 4;
+    step   = ((windowColor + WINDOW_COLOR_COUNT / 2) % WINDOW_COLOR_COUNT) * 4;
     offset = brightness - WINDOW_BRIGHTNESS_NEUTRAL;
     red    = WindowColorWaveTable[(step % WINDOW_COLOR_WHEEL_STEPS)] + offset;
     green  = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS / 3) % WINDOW_COLOR_WHEEL_STEPS]
@@ -219,7 +217,9 @@ void mnWindowColorApply(Sint32 phase, Sint32 brightness)
     WINDOW_SHADE(6) = mnColorScaleComponents(rgb, toFIXED(37) / 30, toFIXED(1), toFIXED(22) / 15);
 }
 
-// The rows of the unused three-row settings cursor (SETTINGS_MENU_STATE.page).
+// The rows of an unused three-row settings menu (SETTINGS_MENU_STATE.page): message speed, window
+// color and brightness. The four routines after it move its cursor and change its settings; the
+// five-row menu mnSettingsMenuRun runs uses none of them.
 typedef enum OPTION_MENU_ROW
 {
     OPTION_ROW_MESSAGE_SPEED     = 0,
@@ -227,10 +227,7 @@ typedef enum OPTION_MENU_ROW
     OPTION_ROW_WINDOW_BRIGHTNESS = 2
 } OPTION_MENU_ROW;
 
-// The five-row settings menu mnSettingsMenuRun runs uses none of these four.
-
-// Moves the three-row settings cursor up, wrapping to the bottom. The three rows are those of
-// mnSettingsMenuLowerSetting.
+// Moves the three-row settings cursor up, wrapping to the bottom.
 UNUSED void mnSettingsMenuPreviousRow(SETTINGS_MENU_STATE *state)
 {
     if (state->page == OPTION_ROW_MESSAGE_SPEED)
@@ -297,8 +294,8 @@ void mnSettingsMenuSelectionNoOperation(void)
 // marker of the slider in use, and pulses the chosen setting's icon.
 void mnSettingsMenuAnimateCursors(void)
 {
-    Sint32               cursorResource;
-    Sint32               markerResource;
+    Sint32               colorMarkerPicture;
+    Sint32               brightnessMarkerPicture;
     Sint32               selectedOption;
     SETTINGS_MENU_STATE *state;
 
@@ -308,27 +305,30 @@ void mnSettingsMenuAnimateCursors(void)
     mnCursorMoveTowardTargetStub(&state->marker[0].cursor);
     mnCursorMoveTowardTargetStub(&state->marker[1].cursor);
 
+    // The marker of the slider the cursor is on steps through its eight pictures; the other holds
+    // the first.
     if (selectedOption == SETTINGS_ROW_WINDOW_COLOR)
     {
-        cursorResource = (state->cursorFrame & 7) + RESOURCE_MENU_CURSOR_PICTURES;
+        colorMarkerPicture = (state->cursorFrame & 7) + RESOURCE_MENU_CURSOR_PICTURES;
     }
     else
     {
-        cursorResource = RESOURCE_MENU_CURSOR_PICTURES;
+        colorMarkerPicture = RESOURCE_MENU_CURSOR_PICTURES;
     }
     syVRAMCacheLoad(
-        (Uint8)state->marker[0].sprite->index, 256, syResourceGetTableEntry(cursorResource));
+        (Uint8)state->marker[0].sprite->index, 256, syResourceGetTableEntry(colorMarkerPicture));
 
     if (selectedOption == SETTINGS_ROW_WINDOW_BRIGHTNESS)
     {
-        markerResource = (state->cursorFrame & 7) + RESOURCE_MENU_CURSOR_PICTURES;
+        brightnessMarkerPicture = (state->cursorFrame & 7) + RESOURCE_MENU_CURSOR_PICTURES;
     }
     else
     {
-        markerResource = RESOURCE_MENU_CURSOR_PICTURES;
+        brightnessMarkerPicture = RESOURCE_MENU_CURSOR_PICTURES;
     }
-    syVRAMCacheLoad(
-        (Uint8)state->marker[1].sprite->index, 256, syResourceGetTableEntry(markerResource));
+    syVRAMCacheLoad((Uint8)state->marker[1].sprite->index,
+                    256,
+                    syResourceGetTableEntry(brightnessMarkerPicture));
 
     if (selectedOption > SETTINGS_ROW_WINDOW_BRIGHTNESS)
         mnWindowSpritePulse(state->choiceIcons[selectedOption - SETTINGS_ROW_MESSAGE_SPEED]
@@ -501,7 +501,7 @@ Sint32 mnSettingsMenuRun(void)
     Sint32               selectedOption;
     Sint32               i;
     Bool                 dimmed;
-    Sint32               resourceIndex;
+    Sint32               slot;
     Sint32               x;
     Sint32               y;
     Sint32               result;
@@ -538,33 +538,33 @@ Sint32 mnSettingsMenuRun(void)
                 choiceIcon        = state->choiceIcons[0][i];
                 choiceIcon->depth = OAM_DEPTH_FRONT - 4;
                 mnIconShowStub(choiceIcon);
-                resourceIndex = (Uint8)state->choiceIcons[0][i]->index;
-                dimmed        = FALSE;
+                slot   = (Uint8)state->choiceIcons[0][i]->index;
+                dimmed = FALSE;
                 if (i != state->option[SETTINGS_ROW_MESSAGE_SPEED])
                     dimmed = TRUE;
-                mnCommandIconLoad(SettingsMenuSpeedIcons[i], resourceIndex, dimmed);
+                mnCommandIconLoad(SettingsMenuSpeedIcons[i], slot, dimmed);
             }
             for (i = 0; i <= 1; i++)
             {
                 choiceIcon        = state->choiceIcons[1][i];
                 choiceIcon->depth = OAM_DEPTH_FRONT - 4;
                 mnIconShowStub(choiceIcon);
-                resourceIndex = (Uint8)state->choiceIcons[1][i]->index;
-                dimmed        = FALSE;
+                slot   = (Uint8)state->choiceIcons[1][i]->index;
+                dimmed = FALSE;
                 if (i != state->option[SETTINGS_ROW_SPEECH])
                     dimmed = TRUE;
-                mnCommandIconLoad(SettingsMenuSpeechIcons[i], resourceIndex, dimmed);
+                mnCommandIconLoad(SettingsMenuSpeechIcons[i], slot, dimmed);
             }
             for (i = 0; i <= 1; i++)
             {
                 choiceIcon        = state->choiceIcons[2][i];
                 choiceIcon->depth = OAM_DEPTH_FRONT - 4;
                 mnIconShowStub(choiceIcon);
-                resourceIndex = (Uint8)state->choiceIcons[2][i]->index;
-                dimmed        = FALSE;
+                slot   = (Uint8)state->choiceIcons[2][i]->index;
+                dimmed = FALSE;
                 if (i != state->option[SETTINGS_ROW_AUTO_SLEEP])
                     dimmed = TRUE;
-                mnCommandIconLoad(SettingsMenuSleepIcons[i], resourceIndex, dimmed);
+                mnCommandIconLoad(SettingsMenuSleepIcons[i], slot, dimmed);
             }
 
             x  = settingsWindow->x * 8 + OPTION_SLIDER_X;
@@ -810,7 +810,7 @@ Sint32 mnPauseMenuChoose(void)
     Sint32               y;
     Sint32               result;
     Sint32               selectedEntry;
-    Sint32               resourceIndex;
+    Sint32               slot;
     Sint32               x;
     Sint32               top;
     const Sint8         *pauseIcons;
@@ -864,15 +864,15 @@ Sint32 mnPauseMenuChoose(void)
                     icon        = state->icon[i];
                     icon->depth = OAM_DEPTH_FRONT - 4;
                     mnIconShowStub(icon);
-                    resourceIndex = icon->index;
-                    dimmed        = FALSE;
+                    slot   = icon->index;
+                    dimmed = FALSE;
                     if (i != state->page)
                     {
                         dimmed = TRUE;
                     }
                     // FAKEMATCH(temporary): the entry's icon read at an address summed as a
                     // number; as pauseIcons[j].
-                    mnCommandIconLoad(*(Sint8 *)(j + (Sint32)pauseIcons), resourceIndex, dimmed);
+                    mnCommandIconLoad(*(Sint8 *)(j + (Sint32)pauseIcons), slot, dimmed);
                     i++;
                     j++;
                 } while (i < rows);

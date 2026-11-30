@@ -1,9 +1,9 @@
 // The Mars Lighthouse flame throwers' puffs, which four of its rooms keep a copy of.
 
-// Each tick: every ninth tick each flame thrower in view puffs its flame (forward, back, east or
-// west) or its spark, as its flags say. They pause while a menu is open, and while a Psynergy is
-// used unless scFlameThrowersSetMode keeps them running. The first tick a flame meets a blocked
-// slot's actor runs the room's onBlocked callback.
+// The flame throwers' tick event: every ninth tick each flame thrower in view puffs its flame
+// (forward, back, east or west) or its spark, as its flags say. They pause while a menu is open,
+// and while a Psynergy is used unless scFlameThrowersSetMode keeps them running. The first tick a
+// flame meets a blocked slot's actor runs the room's onBlocked callback.
 void scFlameThrowersPuff(void)
 {
     FIXED            height;

@@ -842,6 +842,29 @@ Uint32 mnSelectionMenuRunWithSounds(Uint32 mode)
     }
 }
 
+// Scrolls the row one entry on under a cursor held at its last place: the right arrow is nudged
+// outwards (mnSelectionMenuDrawArrow), and hides once the last entry is in the row; the left arrow
+// shows. mnMoveSelectionForward and mnSelectionMenuStepRight both scroll by it.
+#define SELECTION_SCROLL_ON(state)                                                                 \
+    (state)->cursorIndex--;                                                                        \
+    (state)->records[SELECTION_ARROW_RIGHT].base = ARROW_SCROLL_TICKS;                             \
+    (state)->top++;                                                                                \
+    mnSelectionMenuScroll(state, TRUE);                                                            \
+    if ((state)->top + (state)->cursorIndex + 2 == (state)->count)                                 \
+        (state)->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_HIDDEN;                     \
+    (state)->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_SHOWN
+
+// Scrolls the row one entry back under a cursor held at its second place: the left arrow is nudged
+// outwards, and hides once the first entry is in the row; the right arrow shows.
+// mnMoveSelectionBackward and mnSelectionMenuStepLeft both scroll by it.
+#define SELECTION_SCROLL_BACK(state)                                                               \
+    (state)->records[SELECTION_ARROW_LEFT].base = ARROW_SCROLL_TICKS;                              \
+    (state)->top--;                                                                                \
+    mnSelectionMenuScroll(state, FALSE);                                                           \
+    if ((state)->top == 0)                                                                         \
+        (state)->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_HIDDEN;                      \
+    (state)->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_SHOWN
+
 // Unused: moves the cursor one entry right, scrolling the row at its last place; it stops at the
 // end, where mnSelectionMenuStepRight wraps around.
 UNUSED void mnMoveSelectionForward(SELECTION_MENU_STATE *screen)
@@ -858,15 +881,7 @@ UNUSED void mnMoveSelectionForward(SELECTION_MENU_STATE *screen)
     screen->cursorIndex++;
     if (screen->cursorIndex == SELECTION_LAST_PLACE && nextEntry + 1 < screen->count)
     {
-        screen->cursorIndex--;
-        screen->records[SELECTION_ARROW_RIGHT].base = ARROW_SCROLL_TICKS;
-        screen->top++;
-        mnSelectionMenuScroll(screen, TRUE);
-        if (screen->top + screen->cursorIndex + 2 == screen->count)
-        {
-            screen->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_HIDDEN;
-        }
-        screen->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_SHOWN;
+        SELECTION_SCROLL_ON(screen);
     }
     screen->status = SELECTION_STATUS_SHOWN;
     mnSelectionMenuHighlightIcon(screen, screen->cursorIndex);
@@ -888,14 +903,7 @@ void mnMoveSelectionBackward(SELECTION_MENU_STATE *screen)
     sySynch(1);
     if (screen->cursorIndex == 1 && screen->top != 0)
     {
-        screen->records[SELECTION_ARROW_LEFT].base = ARROW_SCROLL_TICKS;
-        screen->top--;
-        mnSelectionMenuScroll(screen, FALSE);
-        if (screen->top == 0)
-        {
-            screen->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_HIDDEN;
-        }
-        screen->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_SHOWN;
+        SELECTION_SCROLL_BACK(screen);
     }
     else
     {
@@ -968,13 +976,7 @@ void mnSelectionMenuStepRight(SELECTION_MENU_STATE *state)
         }
         else if (state->cursorIndex == SELECTION_LAST_PLACE && end + 1 < state->count)
         {
-            state->cursorIndex--;
-            state->records[SELECTION_ARROW_RIGHT].base = ARROW_SCROLL_TICKS;
-            state->top++;
-            mnSelectionMenuScroll(state, TRUE);
-            if (state->top + state->cursorIndex + 2 == state->count)
-                state->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_HIDDEN;
-            state->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_SHOWN;
+            SELECTION_SCROLL_ON(state);
         }
     }
     else if (state->cursorIndex == state->count)
@@ -1005,12 +1007,7 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
         {
             if (state->cursorIndex == 1 && state->top != 0)
             {
-                state->records[SELECTION_ARROW_LEFT].base = ARROW_SCROLL_TICKS;
-                state->top--;
-                mnSelectionMenuScroll(state, FALSE);
-                if (state->top == 0)
-                    state->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_HIDDEN;
-                state->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_SHOWN;
+                SELECTION_SCROLL_BACK(state);
             }
             else
             {
@@ -1456,35 +1453,29 @@ Uint32 mnConfirmSelection(SELECTION_MENU_STATE *screen)
     return index;
 }
 
-// Six functions that do nothing, beside the menu arrows': nothing refers to the first, the fourth
-// or the fifth, and the others only fill entries of the window stub table, which nothing calls.
-
-// Does nothing.
+// Six empty functions, written ahead of the menu arrow's routines and told apart only by their
+// place. The second, third and sixth fill entries of the window stub table (stubs.s) that nothing
+// calls; nothing refers to the other three.
 UNUSED void mnArrowNoOperation1(void)
 {
 }
 
-// Does nothing.
 void mnArrowNoOperation2(void)
 {
 }
 
-// Does nothing.
 void mnArrowNoOperation3(void)
 {
 }
 
-// Does nothing.
 UNUSED void mnArrowNoOperation4(void)
 {
 }
 
-// Does nothing.
 UNUSED void mnArrowNoOperation5(void)
 {
 }
 
-// Does nothing.
 void mnArrowNoOperation6(void)
 {
 }
@@ -1689,3 +1680,5 @@ Uint32 mnRunSelectionForValue(Uint32 initIndex)
 #undef SELECTION_FIXED
 #undef SELECTION_LAST_PLACE
 #undef ARROW_SCROLL_TICKS
+#undef SELECTION_SCROLL_ON
+#undef SELECTION_SCROLL_BACK

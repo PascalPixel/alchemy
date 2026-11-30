@@ -1238,6 +1238,8 @@ void scMagmaRockInsideRaiseLava(void)
                                | 1,
                            &options);
     }
+    // The face's other pictures are kept on the map beyond the rooms: first its eyes lit red and
+    // its mouth open, then lava at its lips, then lava pouring from it, a longer fall in each.
     fdMapGridCopyMetatilesTo(68, 70, srcX, srcZ, 3, 6);
     fdMapGridSetShake(5, 7, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -1344,6 +1346,7 @@ void scMagmaRockInsideRaiseLava(void)
     }
     fdMapGridSetShake(5, 7, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
+    // The face goes dark and shuts its mouth.
     fdMapGridCopyMetatilesTo(68, 64, srcX, srcZ, 3, 6);
     scFieldMapGridWaitForShakeToSettle();
     fdScriptWait(30);

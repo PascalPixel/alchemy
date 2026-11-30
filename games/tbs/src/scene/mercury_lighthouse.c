@@ -1162,8 +1162,8 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
     }
     else if (jet == JET_EASTWARD)
     {
-        fdMapGridCopyMetatilesTo(113, 58, 112, 46, jet, jet);
-        fdMapGridCopyMetatilesTo(115, 58, 113, 46, jet, jet);
+        fdMapGridCopyMetatilesTo(113, 58, 112, 46, 1, 1);
+        fdMapGridCopyMetatilesTo(115, 58, 113, 46, 1, 1);
     }
     else
     {
@@ -1222,8 +1222,8 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
         }
         else if (jet == JET_EASTWARD)
         {
-            fdMapGridCopyMetatilesTo(114, 58, step + 113, 46, jet, jet);
-            fdMapGridCopyMetatilesTo(115, 58, step + 114, 46, jet, jet);
+            fdMapGridCopyMetatilesTo(114, 58, step + 113, 46, 1, 1);
+            fdMapGridCopyMetatilesTo(115, 58, step + 114, 46, 1, 1);
         }
         else
         {
@@ -1259,7 +1259,7 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
                                   0,
                                   (step * 4 + particleIndex) * toFIXED(2) + toFIXED(695),
                                   0,
-                                  jet,
+                                  0,
                                   toFIXED(1) / 4,
                                   EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE,
                                   &options);
@@ -1292,7 +1292,7 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
         if (jet == JET_SOUTHWARD)
             fdMapGridCopyMetatilesTo(112, 58, 113, step + 43, 1, 1);
         else if (jet == JET_EASTWARD)
-            fdMapGridCopyMetatilesTo(112, 58, step + 113, 46, jet, jet);
+            fdMapGridCopyMetatilesTo(112, 58, step + 113, 46, 1, 1);
         else
             fdMapGridCopyMetatilesTo(112, 58, 115 - step, 44, 1, 1);
     }
@@ -2438,7 +2438,7 @@ static void scMercuryLighthouseSparkleAroundLeader(void)
                           leader->z.fixed,
                           velocityX,
                           velocityY,
-                          tickPhase,
+                          0,
                           EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE,
                           &options);
         }
@@ -2467,7 +2467,7 @@ static void scMercuryLighthouseSparkleAt(Sint32 x, Sint32 y, Sint32 z)
                           z,
                           velocityX,
                           velocityY,
-                          tickPhase,
+                          0,
                           EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE,
                           &options);
         }
@@ -2924,11 +2924,11 @@ Sint32 scInit(void)
                 }
                 fdActorSetPos(ACTOR_DOOR_STATUE, 824, 600);
                 fdMapGridCopyMetatileAttributes(116, 36, 3, 4, 52, 36);
-                fdActorGet(ACTOR_DOOR_STATUE)->motionFlags = keepPartyPos;
+                fdActorGet(ACTOR_DOOR_STATUE)->motionFlags = 0;
                 scSetActorSpritePriority(fdActorGet(ACTOR_DOOR_STATUE), 1);
                 fdScriptStart();
                 fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-                fdCameraGetActor()->motionFlags = keepPartyPos;
+                fdCameraGetActor()->motionFlags = 0;
                 fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
                 fdActorSetSpritePriority(ACTOR_LIFT_STATUE, 1);
                 scMercuryLighthouseRideLift();

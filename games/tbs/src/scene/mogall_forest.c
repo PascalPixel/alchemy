@@ -1275,8 +1275,6 @@ static void scMogallForestKillerApeAttacks(void)
     VECTOR3 velocity;
     ACTOR  *actor;
     Uint32  directionIndex;
-    Sint32  x;
-    FIXED   z;
 
     actor = fdActorGet(ACTOR_THIRD_AREA_EAST_APE);
     fdScriptStart();
@@ -1311,13 +1309,16 @@ static void scMogallForestKillerApeAttacks(void)
     {
         velocity.x  = syCos(directionIndex * FACING_STEP);
         velocity.y  = 0;
-        z           = sySin(directionIndex * FACING_STEP);
-        x           = velocity.x;
-        velocity.z  = z;
-        x          += x / 2;
-        velocity.x  = x;
-        fdEffectSpawn(
-            actor->x.fixed, 0, actor->z.fixed, x, velocity.y, z, EFFECT_SCRIPT_MEDIUM, NULL);
+        velocity.z  = sySin(directionIndex * FACING_STEP);
+        velocity.x += velocity.x / 2;
+        fdEffectSpawn(actor->x.fixed,
+                      0,
+                      actor->z.fixed,
+                      velocity.x,
+                      velocity.y,
+                      velocity.z,
+                      EFFECT_SCRIPT_MEDIUM,
+                      NULL);
     }
     fdScriptWait(30);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);

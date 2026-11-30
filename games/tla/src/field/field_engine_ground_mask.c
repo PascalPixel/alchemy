@@ -83,8 +83,8 @@ void fdFadeOverlayDrawMarks(void)
 }
 
 // Starts the fade overlay on an actor (the party leader when NULL): loads its solid tiles, sets the
-// blending and draws it each tick. Unused: nothing calls it or its stub call,
-// fdEffectStartFadeOverlayStub.
+// blending and draws it each tick. Unused: nothing calls it, nor the stub call engine_stubs.s
+// exports for it.
 void fdEffectStartFadeOverlay(void *actor)
 {
     FADE_OVERLAY_STATE *state;

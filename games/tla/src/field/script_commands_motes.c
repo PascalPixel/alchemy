@@ -6,8 +6,9 @@
 
 #define syDecompressByteLZ ((void (*)(const void *, void *))syDecompressByteLZ)
 
-// Unused: nothing calls fdMotesStartStub. Starts the 64 floating motes (fdMotesUpdate): loads their
-// tiles and puts each under the leader with staggered timers, drawn semi-transparent.
+// Unused: nothing calls it, nor its stub call in engine_stubs.s. Starts the 64 floating motes
+// (fdMotesUpdate): loads their tiles and puts each under the leader with staggered timers, drawn
+// semi-transparent.
 void fdMotesStart(void)
 {
     WEATHER_STATE    *state;
@@ -119,7 +120,8 @@ void fdWeatherStartRain(Sint32 withSound)
         fdQueueMusic(SE_KIRIN);
 }
 
-// Stops fdWeatherStartRain's particles. Unused: nothing calls fdWeatherStopRainStub.
+// Stops fdWeatherStartRain's particles. Unused: nothing calls it, nor its stub call in
+// engine_stubs.s.
 void fdWeatherStopRain(void)
 {
     syCloseEvent(fdWeatherUpdateRain);

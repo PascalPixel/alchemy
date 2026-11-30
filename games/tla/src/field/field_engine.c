@@ -5,7 +5,7 @@
 // declarations the parts share; the code is in the field_engine_*.c files beside it, included here
 // in ROM order. The ROM shows one object; the parts are ours, cut where The Broken Seal's are. The
 // main routine, the first code of the same module, is its own object linked just before this one
-// (../game/main_routine.c). After the treasure spots follow the screen transitions and, as The
+// (src/game/main_routine.c). After the treasure spots follow the screen transitions and, as The
 // Broken Seal's script_commands.c begins, the script commands.
 
 #include "field_engine_internal.h"

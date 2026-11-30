@@ -42,8 +42,8 @@ extern const Uint8  CreditsGlyphWidths[];
 extern const Uint8  DisplayScrollFont[];
 
 void                mnEndingImageInitStrips(void);
-// EndingImageDecode, the ARM decoder RAM_CODE_LOAD copies into a heap block to run
-// (credits_background_decode.s).
+// The ARM decoder of the ending's scrolling images, which mnEndingImageShow copies into a heap
+// block with RAM_CODE_LOAD to run there (credits_background_decode.s).
 extern const Uint8  EndingImageDecodeCode[];
 // EndingImageDecodeCode's bytes, as its address.
 extern Uint8        EndingImageDecodeCodeSize[];
@@ -436,7 +436,7 @@ void mnCreditsDrawEnteringCrawlLine(void)
 
 // Allocates the story crawl's sprites, builds its border and text rows, and adds
 // mnCreditsUpdateCrawlSprites and mnCreditsDrawEnteringCrawlLine, as The Broken Seal's
-// CreditsInitTextSprites starts its credits.
+// mnCreditsInitTextSprites starts its credits.
 void mnCreditsInitCrawlSprites(void)
 {
     volatile Uint32 fill;
@@ -573,8 +573,8 @@ Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
     return busy;
 }
 
-// A VBlank event added by CreditsInitTextSprites: maps the visible sixteen rows onto the tile ring
-// and uploads their sprites.
+// A VBlank event added by mnCreditsInitTextSpritesAtPage: maps the visible sixteen rows onto the
+// tile ring and uploads their sprites.
 void mnCreditsUpdateTextSprites(void)
 {
     Uint32  frame = DisplayScrollPosition;

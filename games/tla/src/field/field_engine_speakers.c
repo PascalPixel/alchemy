@@ -62,8 +62,9 @@ Sint32 fdSpeakerGetHaltedLines(Sint32 id)
 
 extern const Sint32 PairTable[];
 
-// Unused: nothing calls fdPairTableFindStub. Looks key up in PairTable's {key, value} rows and
-// returns its value, or -1; the table holds only its end, so every key gets -1.
+// Unused: only the two below call it, and nothing calls them or the stub calls engine_stubs.s
+// exports for the three. Looks key up in PairTable's {key, value} rows and returns its value, or
+// -1; the table holds only its end, so every key gets -1.
 Sint32              fdPairTableFind(Sint32 key)
 {
     const Sint32 *entry = PairTable;
@@ -80,15 +81,14 @@ Sint32              fdPairTableFind(Sint32 key)
     }
 }
 
-// Unused: nothing calls fdPairTableFindAndIgnoreStub. Looks key up as fdPairTableFind does and
-// returns 0.
+// Unused. Looks key up as fdPairTableFind does and returns 0.
 Sint32 fdPairTableFindAndIgnore(Sint32 key)
 {
     fdPairTableFind(key);
     return 0;
 }
 
-// Unused: nothing calls fdPairTableFindCopyStub. fdPairTableFind again.
+// Unused. fdPairTableFind again.
 Sint32 fdPairTableFindCopy(Sint32 key)
 {
     return fdPairTableFind(key);

@@ -130,7 +130,8 @@ typedef struct CONTAINER_ROW
 // ACTOR.sceneWord of a treasure spot that stands for a map metatile rather than an actor: its
 // metatile is in timer and userValue, and it stands at x and z 0.
 #define TREASURE_SPOT_ON_METATILE 0x31415927
-// SceneItems: bit 14 marks a scene's header (SCENE_ITEMS), its scene number in the bits under it.
+// SceneItems: bit 14 marks a scene's header word, its scene number in the bits under it; a flag
+// word follows each header.
 #define SCENE_ITEMS_HEADER        0x4000
 
 // A box of the map in whole metatiles (16.16 when compared) and the value it selects while its

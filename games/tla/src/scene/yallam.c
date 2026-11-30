@@ -113,24 +113,15 @@ typedef enum YALLAM_METATILE
 #define TOPPLE_ROLL_SPIN 400
 
 void          scYallamSingMoonSong(void);
-
 void          scYallamSingSunSong(void);
 void          scYallamStartRunningChildren(void);
-
 void          scYallamUncoverCaveHole(void);
-
 void          scYallamScatterWeedsBelowShops(void);
-
 void          scYallamScatterWeedsInCorner(void);
-
 void          scYallamScatterWeedsBySanctum(void);
-
 void          scYallamOfferYeppSong(void);
-
 void          scYallamTalkAboutSongGame(void);
-
 void          scYallamForceLogDown(void);
-
 void          scYallamNoOperation(void);
 
 extern Sint32 YallamLogRaised[];
@@ -327,7 +318,7 @@ extern ACTOR_PLACE YallamPlacements[];
 extern ACTOR_PLACE YallamCavePlacements[];
 extern ACTOR_PLACE YallamSongGamePlacements[];
 
-const Uint8       *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_YALLAM
         && MainRoutineStateWork.entrance == YALLAM_SONG_GAME)

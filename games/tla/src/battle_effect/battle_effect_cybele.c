@@ -1,8 +1,8 @@
 // The Cybele summon, and a routine nothing calls that opens and closes a tiled canvas. Part of
 // battle_effect.c.
 
-// Writes the canvas's tile map for BG2, then closes the canvas layer.
-UNUSED void btEffectInitTilemapAndFlushQueue(void)
+// Opens the canvas layer on BG2, tiled across its map, and closes it again at once.
+UNUSED void btEffectOpenAndCloseTiledCanvas(void)
 {
     btEffectStartTiledCanvas(BGCNT_PRIORITY(1));
     btEffectEndCanvasLayer();
@@ -519,8 +519,8 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
             draw[0] = RamHeapSlots->ramCode;
             EFFECT_LOAD_BLITTER(
                 HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X, BLITTER_MAX);
-            // ramCodePaired, reached from the slot before it.
-            draw[1]    = (DRAW_RECTANGLE) * (&RamHeapSlots->unusedAfterCanvasMap + 1);
+            // FAKEMATCH(temporary): ramCodePaired read through its own address.
+            draw[1]    = *(DRAW_RECTANGLE *)&RamHeapSlots->ramCodePaired;
             REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
             REG_BG2PA  = Q_8_8(0.5);
             REG_BG2X   = 0;

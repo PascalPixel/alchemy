@@ -317,11 +317,11 @@ Sint32 fdScriptAskYesNoAndShowResponse(Sint32 actorId, Sint32 flags)
 {
     Sint32              answer;
     FIELD_STATE        *fieldState;
-    MAIN_ROUTINE_STATE *mainState;
+    MAIN_ROUTINE_STATE *routine;
 
     fdMessageShowAtActor(actorId, flags);
-    mainState = &MainRoutineStateWork;
-    answer    = fdScriptAskYesNoWithActorAnimation(mainState->leaderActorId, 0);
+    routine = &MainRoutineStateWork;
+    answer  = fdScriptAskYesNoWithActorAnimation(routine->leaderActorId, 0);
     if (answer == 0)
     {
         fdScriptShowMessageAndWait(actorId, flags);

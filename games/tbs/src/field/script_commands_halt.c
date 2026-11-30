@@ -197,10 +197,10 @@ void fdPsynergyResumeHaltedActor(Sint32 actorId)
     {
         if (actor->update == fdPsynergyUpdateHaltedActor)
         {
-            MAIN_ROUTINE_STATE *mainState = &MainRoutineStateWork;
-            actor->update                 = (void (*)(ACTOR *))mainState->haltedUpdate;
-            mainState->haltedUpdate       = 0;
-            fdActorSetSpriteColorModeStub(actor, mainState->haltedColorMode);
+            MAIN_ROUTINE_STATE *routine = &MainRoutineStateWork;
+            actor->update               = (void (*)(ACTOR *))routine->haltedUpdate;
+            routine->haltedUpdate       = 0;
+            fdActorSetSpriteColorModeStub(actor, routine->haltedColorMode);
         }
         actor->paused = 0;
         fdActorSetAnimationSpeedStub(actor, ANIM_STEP_NORMAL);

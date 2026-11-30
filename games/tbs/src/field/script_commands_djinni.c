@@ -228,9 +228,9 @@ void fdDjinnRestoreActorAfterBattle(void)
 // beaten mimic's flag is set; once it shows, a beaten Djinni joins the party.
 void fdDjinnResolvePending(Sint32 shown)
 {
-    MAIN_ROUTINE_STATE *mainState = &MainRoutineStateWork;
-    Sint32              kind      = mainState->pendingDjinni & DJINN_PENDING_KIND_MASK;
-    Sint32              flag      = mainState->pendingDjinni & DJINN_PENDING_SCRIPT_MASK;
+    MAIN_ROUTINE_STATE *routine = &MainRoutineStateWork;
+    Sint32              kind    = routine->pendingDjinni & DJINN_PENDING_KIND_MASK;
+    Sint32              flag    = routine->pendingDjinni & DJINN_PENDING_SCRIPT_MASK;
 
     if (shown == 0)
     {
@@ -241,16 +241,16 @@ void fdDjinnResolvePending(Sint32 shown)
                 || flag > DJINNI_BATTLE_SCRIPT_FIRST + ELEMENT_COUNT * DJINN_PER_ELEMENT)
                 return;
             // Won: the script waits for the call once the scene is shown.
-            if (mainState->engineResult > 0 && mainState->engineResult != BATTLE_OUTCOME_FLED)
+            if (routine->engineResult > 0 && routine->engineResult != BATTLE_OUTCOME_FLED)
                 return;
             gmFlagSetStub(flag - (DJINNI_BATTLE_SCRIPT_FIRST - FLAG_DJINN_HIDING_FIRST));
-            mainState->pendingDjinni = kind;
+            routine->pendingDjinni = kind;
         }
         else if (kind == PENDING_MIMIC_CHEST)
         {
-            if (mainState->engineResult == 1)
+            if (routine->engineResult == 1)
                 gmFlagSetStub(flag);
-            mainState->pendingDjinni = shown;
+            routine->pendingDjinni = shown;
         }
         return;
     }
@@ -261,7 +261,7 @@ void fdDjinnResolvePending(Sint32 shown)
             && flag <= DJINNI_BATTLE_SCRIPT_FIRST + ELEMENT_COUNT * DJINN_PER_ELEMENT)
         {
             flag &= DJINN_PENDING_BATTLE_SCRIPT_MASK;
-            if (mainState->engineResult > 0)
+            if (routine->engineResult > 0)
             {
                 Sint32 djinni  = flag - DJINNI_BATTLE_SCRIPT_FIRST;
                 Sint32 element = djinni / DJINN_PER_ELEMENT;

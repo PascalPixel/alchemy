@@ -63,13 +63,17 @@ Sint32                 EmberState[EMBER_COUNT] BSS_DATA;
 Sint32 EmberShake      BSS_DATA;
 // Unused: twelve bytes after the ember shake that nothing reads.
 Uint8                  SolSanctumEruptionUnusedAfterEmberShake[12] BSS_DATA;
-// The elemental lights the chamber throws out: each one's actor, and its age in ticks, 0 for none.
+// The lights rising at a corner of the chamber, one actor each.
 ACTOR                 *RisingLights[RISING_LIGHT_COUNT] BSS_DATA;
 // Unused: eight bytes after the lights' actors that nothing reads.
 Uint8                  SolSanctumEruptionUnusedAfterRisingLights[8] BSS_DATA;
+// Each light's age in ticks since it began to rise, 0 for one not yet rising or done.
 Sint32                 RisingLightTimers[RISING_LIGHT_COUNT] BSS_DATA;
+// An ember is launched on a tick with none of these bits set (EMBER_EVERY).
 Sint32 EmberMask       BSS_DATA;
+// How thick the embers fall, from 0 (one every 128 ticks) to 3 (one every 4).
 Sint32 EmberLevel      BSS_DATA;
+// Ticks until the embers next change pace.
 Sint32 EmberLevelTimer BSS_DATA;
 
 extern Sint32          EruptionRisingLightOrigins[];
@@ -114,7 +118,7 @@ static void scSolSanctumEruptionFadeCameraTo(Sint32 x, Sint32 z);
 static void scSolSanctumEruptionClearStatueMetatiles(void);
 static void scSolSanctumEruptionSetPaleTint(Sint32 enabled, Sint32 ticks, Sint32 waitTicks);
 static void scSolSanctumEruptionFlashWiseOne(ACTOR *actor);
-static void scSolSanctumEruptionSpawnEffectPair(ACTOR *parent);
+static void scSolSanctumEruptionRaiseGoldenRings(ACTOR *parent);
 static void scSolSanctumEruptionUpdateWiseOnePalette(void);
 
 // The four corners of the chamber where scSolSanctumEruptionRaiseElementalLights raises lights, in
@@ -174,7 +178,9 @@ enum
 // EmberMask for an ember every `ticks` ticks, a power of two: one is launched when the tick count
 // has none of the mask's bits.
 #define EMBER_EVERY(ticks)      ((ticks) - 1)
+// EmberMask for no more embers. Nothing sets it: the embers stop only when their event is removed.
 #define EMBER_EMISSION_DISABLED 999
+// Marks, in the scan of RisingLightTimers, that a light is still rising.
 #define LIGHT_SCAN_STILL_ACTIVE 888
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -622,7 +628,7 @@ static void scSolSanctumEruptionRaiseAndShrinkActor(Sint32 actorId)
 {
     ACTOR *actor;
     ACTOR *shadow;
-    Uint8  frame;
+    Uint8  tick;
 
     shadow         = fdActorGet(ACTOR_PLATFORM_SHADOW);
     shadow->scaleX = toFIXED(1);
@@ -636,13 +642,13 @@ static void scSolSanctumEruptionRaiseAndShrinkActor(Sint32 actorId)
     fdActorSetSpriteColorById(actorId, SPRITE_COLOR_BLINK);
     actor->motionFlags = 0;
     sySoundPlay(SE_ASCEND);
-    for (frame = 0; frame != 60; frame++)
+    for (tick = 0; tick != 60; tick++)
     {
         actor->y.fixed += toFIXED(1) / 2;
         fdScriptWait(1);
     }
     sySoundPlay(SE_WARP);
-    for (frame = 0; frame != 90; frame++)
+    for (tick = 0; tick != 90; tick++)
     {
         actor->y.fixed += toFIXED(1) / 10;
         actor->scaleX  -= toFIXED(1) / 100;
@@ -919,7 +925,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     SPR           *starSprite;
     ICON_TRANSFER *glyph;
     Uint8          crystalIndex;
-    Uint32         frame;
+    Uint32         i;
     Sint32         flickerDelay;
 
     sparkles = WeatherStateWork;
@@ -967,7 +973,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     garet        = fdActorGet(ACTOR_GARET);
     leaderSprite = leader->sprite;
     garetSprite  = garet->sprite;
-    for (frame = 0; frame < 20; frame++)
+    for (i = 0; i < 20; i++)
     {
         leaderSprite->rotation += TRIG_TURN / 256;
         garetSprite->rotation  -= TRIG_TURN / 256;
@@ -1283,7 +1289,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(20);
     scStartScriptPsynergy();
     fdActorSetAnimationAndWait(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_LOWER_EYE);
-    for (frame = 0; frame < 40; frame++)
+    for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
         sySynch(1);
@@ -1375,7 +1381,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_ARMS_RAISED);
     }
     scSolSanctumEruptionSetPaleTint(1, 20, 0);
-    for (frame = 0; frame < 24; frame++)
+    for (i = 0; i < 24; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
         sySynch(1);
@@ -1472,7 +1478,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_SOUTH, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_LOWER_EYE);
-    for (frame = 0; frame < 40; frame++)
+    for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
         sySynch(1);
@@ -1508,7 +1514,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_SOUTH, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_LOWER_EYE);
-    for (frame = 0; frame < 40; frame++)
+    for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
         sySynch(1);
@@ -1562,7 +1568,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
     // The Wise One glows and the chamber fades to white.
-    for (frame = 0; frame < 40; frame++)
+    for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
         sySynch(1);
@@ -1583,9 +1589,8 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     gmFlagSet(FLAG_SOL_SANCTUM_ERUPTED);
     gmFlagSet(FLAG_SOL_SANCTUM_STAR_ROOM_COLLAPSED);
     syImportScriptSetExitRequest(SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS);
-    // Flag 0x100 is the first system flag (FLAG_SYSTEM_FIRST), and no other routine sets or tests
-    // it, so setting it here changes nothing in the game.
-    gmFlagSet(0x100);
+    // No other routine sets or tests the first system flag, so this changes nothing in the game.
+    gmFlagSet(FLAG_SYSTEM_FIRST);
 }
 
 // Places an actor before the star, facing south, and draws it above the chamber floor.
@@ -1902,7 +1907,7 @@ static void scSolSanctumEruptionFlashWiseOne(ACTOR *actor)
     }
     if ((TickCount & 15) == 0)
     {
-        scSolSanctumEruptionSpawnEffectPair(actor);
+        scSolSanctumEruptionRaiseGoldenRings(actor);
     }
 }
 
@@ -1916,7 +1921,7 @@ static void scSolSanctumEruptionCycleActorPalette(ACTOR *actor)
     }
     if ((TickCount & 15) == 0)
     {
-        scSolSanctumEruptionSpawnEffectPair(actor);
+        scSolSanctumEruptionRaiseGoldenRings(actor);
     }
 }
 
@@ -1924,7 +1929,7 @@ static void scSolSanctumEruptionCycleActorPalette(ACTOR *actor)
 
 // Sends golden rings up round the Wise One, to SE_ERUPTION_COLUMNS: two halves that rise together,
 // one in front of it and one mirrored behind.
-static void scSolSanctumEruptionSpawnEffectPair(ACTOR *parent)
+static void scSolSanctumEruptionRaiseGoldenRings(ACTOR *parent)
 {
     ACTOR              *pair[2];
     ACTOR              *child;

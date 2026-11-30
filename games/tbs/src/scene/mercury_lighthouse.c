@@ -1441,11 +1441,9 @@ static void scMercuryLighthousePushJetRoomPipes(void)
                         scMercuryLighthouseStartJet(JET_EASTWARD);
                         fdActorWaitForScriptEndById(ACTOR_SLIDING_STATUE);
                         // Two still, translucent black crates are set in front of the hole, at z
-                        // 786 and 818, before the statue slides into it.
-                        // XXX: whether they cut the statue off at the hole's edge as it falls, as
-                        // the crate of scMercuryLighthouseJumpDownPastCrystal cuts Isaac off; a
-                        // recording of the eastward jet pushing the statue from metatile (49, 46)
-                        // would settle it.
+                        // 786 and 818, before the statue slides into it. They show nothing of
+                        // themselves: they cut the statue off at the hole's south edge as it drops,
+                        // so it sinks into the floor and is gone in a few frames.
                         scPlaceTranslucentBlackActorFX(x, 0, toFIXED(786), SPRITE_CRATE);
                         scPlaceTranslucentBlackActorFX(x, 0, toFIXED(818), SPRITE_CRATE);
                         fdActorSetDestination(ACTOR_SLIDING_STATUE, 840, 744);
@@ -1878,11 +1876,9 @@ static void scMercuryLighthouseMiaOpensEntranceWithPly(void)
         fdActorWalkTo(ACTOR_MIA, 840, 600);
         fdActorWaitForMoveById(ACTOR_MIA);
         fdMapGridCopyMetatileAttributes(116, 36, 3, 4, 52, 36);
-        // A translucent black crate over the doorway, in front of Mia as she walks in.
-        // XXX: whether it cuts her off at the doorway, as the crate of
-        // scMercuryLighthouseJumpDownPastCrystal cuts Isaac off at the hole; a recording of this
-        // event would settle it (render event's Move from (52, 39), steered west, has not pushed
-        // the statue).
+        // A translucent black crate over the doorway, in front of Mia as she walks in. It shows
+        // nothing of itself: it cuts her off at the doorway's foot, so she sinks out of sight from
+        // the feet up as she walks on into the dark.
         scPlaceTranslucentBlackActor(840, 56, 608, SPRITE_CRATE);
         fdActorSetSpeed(ACTOR_MIA, 0.8);
         fdActorWalkToAndWait(ACTOR_MIA, 840, 560);

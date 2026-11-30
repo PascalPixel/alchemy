@@ -45,6 +45,8 @@ enum
 #define DJINN_LIST_FIGURE_Y           56
 // The rows of each element's column on a page of the Djinn list.
 #define DJINN_LIST_PAGE_ROWS          9
+// The rows a page of the Psynergy and item lists shows: Japanese fits six, the other editions five.
+#define STATUS_LIST_PAGE_ROWS         JAPANESE_OR(6, 5)
 // The window map entry of the first element icon, in palette 1 as TILEMAP_ENTRY_ICON gives it; the
 // four elements follow it in order.
 #define STATUS_ELEMENT_TILE           (BG_TILE_PALETTE(1) | 1)
@@ -52,6 +54,17 @@ enum
 // The status page's four element columns, 4 tiles apart from tile 15, where each element's icon
 // stands; its figures end left of it.
 #define STATUS_ELEMENT_X(element)     (((element) * 4 + 15) * 8)
+
+// The info window under the Psynergy and item lists describes the row under the cursor: Japanese
+// draws its text as text and takes it away to clear it, the other editions draw it as tiles and
+// redraw the window over them.
+#if LANGUAGE == LANGUAGE_JAPANESE
+#    define mnStatusScreenClearInfo mnWindowSpriteClearListStub
+#    define mnStatusScreenDrawInfo  mnTextDrawMessageStub
+#else
+#    define mnStatusScreenClearInfo mnWindowSpriteRedrawSavedRectStub
+#    define mnStatusScreenDrawInfo  mnTextDrawMessageAsTilesStub
+#endif
 
 void   mnStatusScreenInit(Sint32 unusedA, Sint32 unusedB, Sint32 unusedC, Sint32 unusedD);
 
@@ -668,10 +681,10 @@ void mnStatusScreenShowMemberStatus(Sint32 ownerId, Sint32 page)
     }
     if (created != 0)
     {
-        portrait            = mnPortraitCreateStub(ownerId, 0, 0, window, 0, 0);
-        state->statusCursor = portrait;
-        if ((((WINDOW_SPR *)portrait)->depth = OAM_DEPTH_WINDOW, state->page)
-            == STATUS_SCREEN_PAGE_CHOOSER)
+        portrait                        = mnPortraitCreateStub(ownerId, 0, 0, window, 0, 0);
+        state->statusCursor             = portrait;
+        ((WINDOW_SPR *)portrait)->depth = OAM_DEPTH_WINDOW;
+        if (state->page == STATUS_SCREEN_PAGE_CHOOSER)
         {
             mnSpawnIconEntries(state, window);
         }
@@ -1155,9 +1168,6 @@ void mnStatusScreenDrawTopRows(Sint32 window, Sint32 owner, Sint32 flags)
 #undef STATUS_STAT_X
 #undef STAT_LABEL
 
-// The rows one page of the list shows: Japanese fits six, the other editions five.
-#define STATUS_LIST_PAGE_ROWS JAPANESE_OR(6, 5)
-
 // Fills result with the item list of the party member in side for the equipment pages: their
 // unit, the menu's item count, and the page and row of the item chosen last for them,
 // STATUS_LIST_PAGE_ROWS items to a page. Returns 1.
@@ -1192,8 +1202,6 @@ Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 side)
     result->selectedIndex = selected;
     return 1;
 }
-
-#undef STATUS_LIST_PAGE_ROWS
 
 // Pairs of 4-bit rows of dots in colour 5, each reaching further right than the last, that
 // mnBuildPatternTiles XORs into its tile pairs (menu_pattern_masks.c).
@@ -1266,7 +1274,6 @@ void mnPsynergyMenuDrawRange(Sint32 window, Sint32 x, Sint32 y, Sint32 range, Si
 // across it. FIRST_TILE_ROW is the tile row of the page's first ability; USABLE_TOP, USABLE_RIGHT
 // and USABLE_BOTTOM bound that text in pixels inside the window.
 #if LANGUAGE == LANGUAGE_JAPANESE
-#    define STATUS_LIST_PAGE_ROWS    6
 #    define FIRST_TILE_ROW           1
 #    define USABLE_TOP               72
 #    define USABLE_RIGHT             64
@@ -1279,11 +1286,10 @@ void mnPsynergyMenuDrawRange(Sint32 window, Sint32 x, Sint32 y, Sint32 range, Si
 // でつかえます ("can be used"), the message before MsgDjinnListHelp.
 #    define CAN_BE_USED_MESSAGE      ((Sint32)MsgDjinnListHelp - 1)
 #else
-#    define STATUS_LIST_PAGE_ROWS 5
-#    define FIRST_TILE_ROW        2
-#    define USABLE_TOP            96
-#    define USABLE_RIGHT          224
-#    define USABLE_BOTTOM         104
+#    define FIRST_TILE_ROW 2
+#    define USABLE_TOP     96
+#    define USABLE_RIGHT   224
+#    define USABLE_BOTTOM  104
 #endif
 
 // Updates the Psynergy page for the row under the cursor: the Psynergy's description in the info
@@ -1298,29 +1304,15 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
 
     menu                 = (PSYNERGY_MENU_STATE *)RamHeapSlots->menuState;
     state->selectedIndex = state->page * STATUS_LIST_PAGE_ROWS + state->row;
-    // Clear the info window: the tiles the other editions draw are redrawn over, the text Japanese
-    // draws is taken away. The description goes in the same way.
-#if LANGUAGE != LANGUAGE_JAPANESE
-    mnWindowSpriteRedrawSavedRectStub(menu->infoWindow);
-#else
-    mnWindowSpriteClearListStub(menu->infoWindow);
-#endif
+    mnStatusScreenClearInfo(menu->infoWindow);
     sySynch(1);
     if (menu->psynergies[state->selectedIndex] != 0)
     {
-#if LANGUAGE == LANGUAGE_JAPANESE
-        mnTextDrawMessageStub((menu->psynergies[state->selectedIndex] & ACTION_ID_MASK)
-                                  + (Sint32)MsgAbilityDescription,
-                              (Sint32)menu->infoWindow,
-                              0,
-                              0);
-#else
-        mnTextDrawMessageAsTilesStub((menu->psynergies[state->selectedIndex] & ACTION_ID_MASK)
-                                         + (Sint32)MsgAbilityDescription,
-                                     (Sint32)menu->infoWindow,
-                                     0,
-                                     0);
-#endif
+        mnStatusScreenDrawInfo((menu->psynergies[state->selectedIndex] & ACTION_ID_MASK)
+                                   + (Sint32)MsgAbilityDescription,
+                               (Sint32)menu->infoWindow,
+                               0,
+                               0);
         ability = gmAbilityGetDirectStub(menu->psynergies[state->selectedIndex] & ACTION_ID_MASK);
         mnWindowClearInteriorTilesStub(window, 0, USABLE_TOP, USABLE_RIGHT, USABLE_BOTTOM);
         row = 0;
@@ -1407,13 +1399,11 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
     return 1;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef USABLE_RIGHT
 #undef USABLE_BOTTOM
 
 // The Japanese page lists six abilities rather than five, a row higher, and lays its heading,
 // names, costs, page icons and "no Psynergy" message out on its own columns.
-#define STATUS_LIST_PAGE_ROWS        JAPANESE_OR(6, 5)
 #define PAGE_ICONS_X                 JAPANESE_OR(86, 80)
 #define PAGE_ICONS_Y                 JAPANESE_OR(53, 58)
 #define STATUS_PSYNERGY_PP_HEADING_X JAPANESE_OR(144, 176)
@@ -1508,7 +1498,6 @@ Sint32 mnStatusScreenDrawPsynergyPage(Sint32 window, Sint32 unused, const PAGED_
     return 1;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef PAGE_ICONS_X
 #undef STATUS_PSYNERGY_PP_HEADING_X
 #undef STATUS_PSYNERGY_NAME_X
@@ -1516,9 +1505,7 @@ Sint32 mnStatusScreenDrawPsynergyPage(Sint32 window, Sint32 unused, const PAGED_
 #undef FIRST_RANGE_ROW
 #undef EMPTY_MESSAGE_Y
 
-// The rows of a page of the list and where the cursor points at its first row: the Japanese page
-// lists six abilities, a row higher.
-#define STATUS_LIST_PAGE_ROWS    JAPANESE_OR(6, 5)
+// Where the cursor points at the list's first row: a row higher on the Japanese page.
 #define STATUS_PSYNERGY_CURSOR_X JAPANESE_OR(58, 55)
 #define CURSOR_Y                 JAPANESE_OR(52, 60)
 
@@ -1622,17 +1609,13 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
     return result;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef STATUS_PSYNERGY_CURSOR_X
 #undef CURSOR_Y
 
-// The rows one page of the item list shows: Japanese fits six, the other editions five.
-#define STATUS_LIST_PAGE_ROWS JAPANESE_OR(6, 5)
-
 // The tile column the equipment slots' highlight starts at.
-#define EQUIP_SLOT_X          2
+#define EQUIP_SLOT_X     2
 // The equipment slots' highlight is a tile wider in the European editions.
-#define EQUIP_SLOT_WIDTH      BY_LANGUAGE(9, 9, 10, 10, 10, 10)
+#define EQUIP_SLOT_WIDTH BY_LANGUAGE(9, 9, 10, 10, 10, 10)
 
 // Updates the Status menu's equipment page for the row under the cursor: the item's description in
 // the info window, the row highlights, and in the equipment window the highlight of the slot the
@@ -1649,28 +1632,15 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
     menu                 = RamHeapSlots->menuState;
     base                 = state->page * STATUS_LIST_PAGE_ROWS;
     state->selectedIndex = base + state->row;
-    // Clear the info window and describe the item, Japanese as text, the others as tiles.
-#if LANGUAGE != LANGUAGE_JAPANESE
-    mnWindowSpriteRedrawSavedRectStub(menu->infoWindow);
-#else
-    mnWindowSpriteClearListStub(menu->infoWindow);
-#endif
+    mnStatusScreenClearInfo(menu->infoWindow);
     sySynch(1);
     if (menu->items[state->selectedIndex] != 0)
     {
-#if LANGUAGE == LANGUAGE_JAPANESE
-        mnTextDrawMessageStub((menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK)
-                                  + (Sint32)MsgItemDescription,
-                              menu->infoWindow,
-                              0,
-                              0);
-#else
-        mnTextDrawMessageAsTilesStub((menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK)
-                                         + MsgItemDescription,
-                                     menu->infoWindow,
-                                     0,
-                                     0);
-#endif
+        mnStatusScreenDrawInfo((menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK)
+                                   + (Sint32)MsgItemDescription,
+                               menu->infoWindow,
+                               0,
+                               0);
     }
 
     for (row = 0; row < STATUS_LIST_PAGE_ROWS; row++)
@@ -1741,18 +1711,14 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
     return 1;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef EQUIP_SLOT_WIDTH
-
-// The rows of a page of the item list: six in Japanese.
-#define STATUS_LIST_PAGE_ROWS JAPANESE_OR(6, 5)
 
 // The page icons, the item names, the "no items" message and the Attack and Defense figures, as
 // each translation lays them out.
-#define PAGE_ICONS_X          BY_LANGUAGE(123, 123, 123, 119, 123, 119)
-#define ITEM_NAME_X           BY_LANGUAGE(136, 136, 136, 128, 136, 128)
-#define EMPTY_MESSAGE_X       GERMAN_OR(112, 120)
-#define STAT_X                BY_LANGUAGE(72, 72, 72, 80, 80, 72)
+#define PAGE_ICONS_X    BY_LANGUAGE(123, 123, 123, 119, 123, 119)
+#define ITEM_NAME_X     BY_LANGUAGE(136, 136, 136, 128, 136, 128)
+#define EMPTY_MESSAGE_X GERMAN_OR(112, 120)
+#define STAT_X          BY_LANGUAGE(72, 72, 72, 80, 80, 72)
 
 // Draws one page of the member's items into window: STATUS_LIST_PAGE_ROWS names, or "no items",
 // then the member's name, Attack and Defense.
@@ -1805,15 +1771,11 @@ Sint32 mnStatusScreenDrawEquipmentPage(Sint32 window, Sint32 unused, PAGED_LIST 
     return 1;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef EMPTY_MESSAGE_X
 #undef STAT_X
 
 // The equip window's width in tiles, narrower in Japanese.
 #define EQUIP_WINDOW_WIDTH        JAPANESE_OR(13, 15)
-
-// The rows one page of the item list shows: Japanese fits six, the other editions five.
-#define STATUS_LIST_PAGE_ROWS     JAPANESE_OR(6, 5)
 
 // The French list puts its cursor 4 pixels further right.
 #define STATUS_EQUIPMENT_CURSOR_X FRENCH_OR(100, 96)
@@ -1926,7 +1888,6 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
     return result;
 }
 
-#undef STATUS_LIST_PAGE_ROWS
 #undef STATUS_EQUIPMENT_CURSOR_X
 
 // Writes the four equipment slot labels ("Weapon", "Head", "Shield" and "Chest", one a 16-pixel

@@ -870,7 +870,7 @@ static void scVenusLighthouseAerieConfrontSaturosAndMenardi(void)
     Sint32 rodHolder;
     ACTOR *actor;
     Sint32 answeredYes;
-    Uint32 frame;
+    Uint32 tick;
     Sint32 receiptMsg;
 
     fdScriptStart();
@@ -1008,7 +1008,7 @@ static void scVenusLighthouseAerieConfrontSaturosAndMenardi(void)
     fdScriptWait(40);
     scStartScriptPsynergy();
     sySynch(1);
-    for (frame = 0; frame <= 39; frame++)
+    for (tick = 0; tick <= 39; tick++)
     {
         scVenusLighthouseAerieFlashActorPalette(fdActorGet(ACTOR_SHEBA));
         sySynch(1);
@@ -1446,6 +1446,7 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     Uint32         answeredYes;
 
     fdScriptStart();
+    // The beacon's well, metatiles (17, 8) to (20, 9), walks from now on as the floor south of it.
     fdMapGridCopyMetatileAttributes(17, 10, 4, 2, 17, 8);
     fdActorGet(ACTOR_GARET)->facing = FACING_WEST;
     fdActorSetPos(ACTOR_GARET, 328, 168);
@@ -2138,6 +2139,7 @@ static void scVenusLighthouseAerieSpawnUpperOrbitParticles(void)
         effect->scriptParameter = angle;
         effect->footprintSide   = 0;
         effect->update          = scVenusLighthouseAerieUpdateUpperOrbit;
+        // Its orbit's radius beyond 3 pixels, at random.
         effect->speedLimit      = sySin(syRandomBelow(TRIG_TURN - 1) >> 4) * 24 >> 16;
         sprite->flags           = 0;
         sprite->image.priority  = 1;
@@ -2259,6 +2261,7 @@ static void scVenusLighthouseAerieStageShebasFall(void)
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     fdScriptStart();
     fdCameraGetActor()->motionFlags = 0;
+    // The aerie split, as scVenusLighthouseAerieEruptBeacon draws it.
     fdMapGridCopyMetatilesTo(102, 4, 74, 4, 18, 23);
     fdMapGridCopyMetatilesTo(39, 72, 11, 72, 16, 20);
     fdMapGridCopyMetatileAttributes(19, 6, 3, 7, 22, 6);
@@ -2342,6 +2345,7 @@ static void scVenusLighthouseAerieShowSaturosAndMenardiFall(void)
     ACTOR *actor;
 
     sySoundPlay(SE_RUMBLE);
+    // The beacon's well walks as floor again, as after the first battle.
     fdMapGridCopyMetatileAttributes(17, 10, 4, 2, 17, 8);
     fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_NORTHWEST;
     fdActorGet(ACTOR_GARET)->facing        = FACING_NORTHWEST;
@@ -2668,6 +2672,9 @@ static void scVenusLighthouseAerieEruptBeacon(void)
     top->x.fixed     = toFIXED(304);
     top->y.fixed     = toFIXED(32);
     top->z.fixed     = toFIXED(96);
+    // The aerie splits. Its pictures on map layers 1 and 2 are drawn from the broken aerie the map
+    // keeps east of the room, and metatiles 13 to 15 and 22 to 24 of rows 6 to 19 walk as the
+    // middle's floor, under the two halves as they now lie.
     fdMapGridCopyMetatilesTo(102, 4, 74, 4, 18, 23);
     fdMapGridCopyMetatilesTo(39, 72, 11, 72, 16, 21);
     fdMapGridCopyMetatileAttributes(19, 6, 3, 7, 22, 6);
@@ -2813,6 +2820,7 @@ static void scVenusLighthouseAerieRestorePartyOnBrokenAerie(void)
     fdActorReleaseById(ACTOR_SATUROS);
     fdActorReleaseById(ACTOR_MENARDI);
     sySoundPlay(SE_RUMBLE);
+    // The beacon's well filled and the aerie split, as before the World Map.
     fdMapGridCopyMetatileAttributes(17, 10, 4, 2, 17, 8);
     fdMapGridCopyMetatilesTo(102, 4, 74, 4, 18, 23);
     fdMapGridCopyMetatilesTo(39, 72, 11, 72, 16, 21);
@@ -2880,7 +2888,7 @@ static void scVenusLighthouseAerieRestorePartyOnBrokenAerie(void)
     sySynch(60);
 }
 
-// Shows Felix urging Sheba to hold on at the edge of the platform.
+// Shows Felix urging Sheba, hanging from the broken aerie's edge, to hold on.
 static void scVenusLighthouseAerieTryToPreventFall(void)
 {
     fdScriptSetMessageId(MsgVenusNoooo);
@@ -2917,7 +2925,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     Sint32 answeredYes;
 
     answeredYes = 0;
-    // Sheba loses her grip while Felix tries to keep her on the platform.
+    // Sheba loses her grip while Felix tries to pull her back onto the aerie.
     fdScriptSetMessageId(MsgVenusWhyHappeningProtectVenusLighthouse);
     fdActorSetAttachedEffect(ACTOR_FELIX, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(20);
@@ -3114,6 +3122,8 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdMapGridSetShake(6, 6, 1);
     fdScriptWait(40);
     sySoundPlay(SE_CRASH);
+    // The quake changes the aerie's pictures again, from more copies the map keeps off the room,
+    // and throws the party 32 pixels north.
     fdMapGridCopyMetatilesTo(110, 105, 74, 4, 18, 23);
     fdMapGridCopyMetatilesTo(92, 86, 83, 4, 8, 23);
     fdMapGridCopyMetatilesTo(75, 28, 75, 4, 8, 23);
@@ -3159,6 +3169,8 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdMapGridSetShake(6, 6, 1);
     fdScriptWait(40);
     sySoundPlay(SE_CRASH);
+    // The second quake closes the aerie up ("It's back to normal!"): its floor and pictures are
+    // copied in whole, and the party and the statues come 16 pixels back toward the middle.
     fdMapGridCopyMetatileAttributes(110, 106, 18, 14, 10, 5);
     fdMapGridCopyMetatilesTo(110, 105, 74, 4, 18, 23);
     fdMapGridCopyMetatilesTo(92, 86, 11, 68, 16, 20);
@@ -3249,8 +3261,9 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdScriptWaitTransitionTicks();
     fdScriptWait(80);
     fdActorSystemSuspendProjectionAndShowSprites();
-    ((WIN_STATE *)WindowStateWork[0])->voiceSound     = 0;
-    ((WIN_STATE *)WindowStateWork[0])->voiceCountdown = 0;
+    // The narration has no voice.
+    WINDOW_STATE->voiceSound     = 0;
+    WINDOW_STATE->voiceCountdown = 0;
     // "But despite a long and tiring search, Jenna was nowhere to be found."
     mnFieldMessageShowCentered(MsgVenusDespiteLongTiring, 0, 0);
     fdActorSystemResumeProjectionAndHideLayers();

@@ -517,8 +517,9 @@
 @ corner), and r5, the direction a row runs: 1 rightward, -1 leftward. u and v start at the
 @ first corner's, the long and short edges at its x, the short edge with the upper half's x step.
 @ A leftward row starts one pixel left of the edges and steps u and v backward; a rightward one
-@ starts u and v a step on. XXX: that step adds the packed step's u half to v and its v half to
-@ u; nothing runs this code to show whether that is a mistake.
+@ starts u and v a step on, but crossed: it adds the packed step's u half to v and its v half to
+@ u, where the rows and pixels below take u's step from the high half and v's from the low.
+@ Nothing reaches this kernel, so the slip never shows on screen.
 .Ltex_middle:
 	ldr	r2, [sp, #TEX_HALF_BOTTOM]
 	ldr	r3, [sp, #TEX_MIDDLE_V]

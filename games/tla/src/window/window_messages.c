@@ -73,7 +73,7 @@ void mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
     {
         switch (value)
         {
-            case 14:
+            case MESSAGE_UNUSED_14:
                 capacity -= 3;
                 if (capacity <= 0)
                     goto done;
@@ -90,8 +90,8 @@ void mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
             case MESSAGE_TEXT_COLOR:
             case MESSAGE_TEXT_EFFECT:
             case MESSAGE_LINE_SPACING:
-            case 11:
-            case 12:
+            case MESSAGE_UNUSED_11:
+            case MESSAGE_UNUSED_12:
             case MESSAGE_WINDOW_EFFECT:
 #if defined(DECODE_EUROPEAN)
             case MESSAGE_ARTICLE_CLASS:
@@ -599,8 +599,8 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas)
                     state->lineSpacing = *text;
                     text++;
                     break;
-                case 11:
-                case 12:
+                case TEXT_UNUSED_11:
+                case TEXT_UNUSED_12:
                 case TEXT_ACTOR_NAME:
                 skip:
                     text++;
@@ -610,7 +610,7 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas)
                     x  = 0;
                     y += TEXT_LINE_HEIGHT;
                     break;
-                case 14:
+                case TEXT_UNUSED_14:
                 case TEXT_WINDOW_ANIMATION:
                 case TEXT_ACTOR_NAME_START: text++; goto skip;
             }

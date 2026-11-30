@@ -307,13 +307,13 @@ void mnTextDrawWideStringAtOffset(Uint16 *text, WINDOW *window, Sint32 x, Sint32
                     x  = start;
                     y += TEXT_LINE_HEIGHT;
                     break;
-                case 14:
+                case TEXT_UNUSED_14:
                 case TEXT_WINDOW_ANIMATION:
                 case TEXT_ACTOR_NAME_START:
                     text++;
                     // Skip the second operand too. Fall through.
-                case 11:
-                case 12:
+                case TEXT_UNUSED_11:
+                case TEXT_UNUSED_12:
                 case TEXT_ACTOR_NAME:
 #if (LANGUAGE != LANGUAGE_JAPANESE)
                 case TEXT_ARTICLE_CLASS:
@@ -446,7 +446,7 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
                         x = start;
                         y++;
                         break;
-                    case 14:
+                    case TEXT_UNUSED_14:
                     case TEXT_WINDOW_ANIMATION:
                     case TEXT_ACTOR_NAME_START:
                         text++;
@@ -455,8 +455,8 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
                     case TEXT_COLOR:
                     case TEXT_OUTLINE:
                     case TEXT_LINE_SPACING:
-                    case 11:
-                    case 12:
+                    case TEXT_UNUSED_11:
+                    case TEXT_UNUSED_12:
                     case TEXT_ACTOR_NAME:
 #if (LANGUAGE != LANGUAGE_JAPANESE)
                     case TEXT_ARTICLE_CLASS:

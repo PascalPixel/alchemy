@@ -1,14 +1,16 @@
 // The grammatical gender of each item's name in the German and Italian releases, which picks the
 // possessive ("your") a message writes before the item (LocalizedWordItemPossessives): "dein" or
 // "deine" in German, "Il tuo" or "la tua" in Italian. The names in the comments are the English
-// release's.
+// release's; "?" is the name the text gives an id that holds no item, and "???" item 0's.
 
 #include "item_ids.h"
 #include "window/articles.h"
 
 // clang-format off
 #if LANGUAGE == LANGUAGE_GERMAN
-// Each item's gender, by item id. BUG: the rows start at the Long Sword, not at item 0, so each item takes the gender of the one after it ("dein Silberklinge", for the neuter Fire Brand); the last row is for no item. BUGFIX adds item 0's row.
+// Each item's gender, by item id. BUG: the rows start at the Long Sword, not at item 0, so each
+// item takes the gender of the one after it (the Silver Blade is "dein Silberklinge", the neuter of
+// the Fire Brand); the last row is for no item. BUGFIX adds item 0's row.
 const Sint8 LocalizedWordItemGenders[] = {
 #if FIX_GERMAN_ITEM_GENDER_OFF_BY_ONE
     ITEM_MASCULINE, // ???
@@ -476,7 +478,10 @@ const Sint8 LocalizedWordItemGenders[] = {
     ITEM_NEUTER, // ???
 };
 #elif LANGUAGE == LANGUAGE_ITALIAN
-// Each item's gender, by item id. BUG: this is The Broken Seal's German table, its rows The Broken Seal's items, so Italian gives an item the gender of that game's item of the same id in German. The names here are The Broken Seal's. UB: an item past the Cleric's Ring, the last of its 269 rows, reads beyond the table; UBFIX gives every item of this game a row.
+// Each item's gender, by item id. BUG: this is The Broken Seal's German table, its rows The Broken
+// Seal's items, so Italian gives an item the gender of that game's item of the same id in German.
+// The names here are The Broken Seal's. UB: an item past the Cleric's Ring, the last of its 269
+// rows, reads beyond the table; UBFIX gives every item of this game a row.
 const Sint8 LocalizedWordItemGenders[] = {
     ITEM_MASCULINE, // ???
     ITEM_NEUTER, // Long Sword

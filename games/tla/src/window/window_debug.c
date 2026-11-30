@@ -58,7 +58,7 @@ WINDOW *mnDebugSoundTestOpen(void)
 
 extern const SND_TEST_VALUES DebugSoundTestStartValues;
 extern const Uint8           SoundTestMusicString[], SoundTestJingleString[], SoundTestSeString[],
-    SoundTestEffectString[];
+    SoundTestPresetString[];
 
 // Unused: the debug sound test. Four values (music, jingle, sound effect, sound preset) start from
 // DebugSoundTestStartValues; up and down pick one, left and right step it by 1, L and R by
@@ -97,7 +97,7 @@ UNUSED Sint32 mnDebugSoundTestRun(void)
             mnTextDrawStringInWindow((Uint8 *)SoundTestMusicString, (Sint32)window, 8, 0);
             mnTextDrawStringInWindow((Uint8 *)SoundTestJingleString, (Sint32)window, 8, 16);
             mnTextDrawStringInWindow((Uint8 *)SoundTestSeString, (Sint32)window, 8, 32);
-            mnTextDrawStringInWindow((Uint8 *)SoundTestEffectString, (Sint32)window, 8, 48);
+            mnTextDrawStringInWindow((Uint8 *)SoundTestPresetString, (Sint32)window, 8, 48);
             mnCursorSetStub(
                 &state->cursor, (window->x << 3) - 4, (window->y << 3) + (cursor << 4) + 12, 3);
         }
@@ -426,6 +426,7 @@ UNUSED Sint32 mnDebugWarpRun(Sint32 index)
     SETTINGS_MENU_STATE *state;
     WINDOW              *window;
     Sint32               moved;
+    // FAKEMATCH(temporary): KEY_DOWN held in a local; as PerWork.repeat & KEY_DOWN.
     Uint32               down;
 
     mnDebugWarpInit();
@@ -550,11 +551,19 @@ Sint32 gmPartyFindOwnerWithActionStub(Sint32 action);
 // The PP the shortcut grid gives Felix, Jenna, Sheba and Piers, full.
 #define DEBUG_SHORTCUT_PP 500
 
+// What the shortcut grid sets the chosen Psynergy as, by the button that chose it.
+enum DEBUG_SHORTCUT_TARGET
+{
+    DEBUG_SHORTCUT_FIELD = 0, // A: the field Psynergy to use
+    DEBUG_SHORTCUT_L     = 1,
+    DEBUG_SHORTCUT_R     = 2
+};
+
 // Unused: the shortcut grid, drawn by mnDebugShortcutOpen. The cursor moves over four columns of
 // nine field Psynergy (DebugShortcutAbilities); A makes the chosen one, with the party member who
 // knows it, the field Psynergy to use (FIELD_STATE.psynergy), L and R the L or R shortcut, and each
-// fills Felix's, Jenna's, Sheba's and Piers's PP to DEBUG_SHORTCUT_PP; B cancels. Returns 0, 1 or 2
-// for A, L or R, or -1.
+// fills Felix's, Jenna's, Sheba's and Piers's PP to DEBUG_SHORTCUT_PP; B cancels. Returns the
+// DEBUG_SHORTCUT_TARGET set, or -1.
 UNUSED Sint32 mnDebugShortcutRun(void)
 {
     Sint32               row = 0;
@@ -572,6 +581,7 @@ UNUSED Sint32 mnDebugShortcutRun(void)
     mnDebugShortcutInit();
     state = RamHeapSlots->settingsMenu;
     sySynch(1);
+    // Until a button is pressed, -1 places the cursor at once and 1 slides it to a new place.
     result = -1;
     column = 0;
     window = mnDebugShortcutOpen();
@@ -604,19 +614,19 @@ UNUSED Sint32 mnDebugShortcutRun(void)
         if (PerWork.push & KEY_A)
         {
             sySoundPlayStub(SE_MENU_CONFIRM);
-            result = 0;
+            result = DEBUG_SHORTCUT_FIELD;
             break;
         }
         if (PerWork.push & KEY_L)
         {
             sySoundPlayStub(SE_MENU_CONFIRM);
-            result = 1;
+            result = DEBUG_SHORTCUT_L;
             break;
         }
         if (PerWork.push & KEY_R)
         {
             sySoundPlayStub(SE_MENU_CONFIRM);
-            result = 2;
+            result = DEBUG_SHORTCUT_R;
             break;
         }
         if (PerWork.repeat & KEY_LEFT)
@@ -656,11 +666,11 @@ UNUSED Sint32 mnDebugShortcutRun(void)
             owner = MainRoutineStateWork.leaderActorId;
         if (ability == 0)
         {
-            if (result == 0)
+            if (result == DEBUG_SHORTCUT_FIELD)
                 events->psynergy = 0;
-            if (result == 1)
+            if (result == DEBUG_SHORTCUT_L)
                 MainRoutineStateWork.firstShortcut = 0;
-            if (result == 2)
+            if (result == DEBUG_SHORTCUT_R)
             {
                 party                 = &MainRoutineStateWork;
                 party->secondShortcut = 0;
@@ -669,11 +679,11 @@ UNUSED Sint32 mnDebugShortcutRun(void)
         else
         {
             owner = (owner << ACT_UNIT_SHIFT) | (ability & PSYNERGY_ABILITY_MASK);
-            if (result == 0)
+            if (result == DEBUG_SHORTCUT_FIELD)
                 events->psynergy = owner;
-            if (result == 1)
+            if (result == DEBUG_SHORTCUT_L)
                 MainRoutineStateWork.firstShortcut = owner;
-            if (result == 2)
+            if (result == DEBUG_SHORTCUT_R)
             {
                 party                 = &MainRoutineStateWork;
                 party->secondShortcut = owner;

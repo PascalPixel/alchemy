@@ -607,7 +607,6 @@ extern CUE         TrialRoadFountainStageCues[];
 extern CUE         TrialRoadSandStageCues[];
 
 void               scTrialRoadIdle(void);
-Sint32             scTrialRoadRivalIsAhead(Sint32 fallback);
 extern Sint16      TrialRoadCrumblingPillars[];
 
 void               scTrialRoadReachPeakFirst(void);
@@ -643,7 +642,7 @@ extern Uint32       TrialRoadLeftKnightToChestScript[];
 extern Uint32       TrialRoadRightKnightToChestsScript[];
 extern Uint32       TrialRoadRightKnightLeavesScript[];
 
-void                scDustScatter(Sint32 value);
+void                scDustScatter(Sint32 spread);
 void                fdLeaderSetMetatileShapeAt(Sint32 offset, Sint32 layer);
 void                scMagmaRockInsideSpawnDustRing(void);
 void                fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
@@ -3833,7 +3832,12 @@ void scTrialRoadWaitForRival(void)
 // Moves the Trial Road rival as its activity says: RIVAL_MIRROR follows the leader's position
 // mirrored across the course; RIVAL_LINKED places the rival and its partner from the linked
 // player's record; RIVAL_REPLAY replays the recorded path; RIVAL_RECORD records the actor's
-// position.
+// position. A mirrored or replayed place keeps its x between z 256 and 560; north and south of
+// that, x is turned about the room's middle (528 pixels wide), always when mirroring and on the
+// right path when replaying; then the rival stands 304 pixels (19 metatiles) east of it from the
+// left path, or west from the right.
+// XXX: what the band from z 256 to 560 is on screen, beside the pattern's rows 13 to 33 that
+// scPrepareMap draws; a recording of the race with Moapa in view would settle it.
 void scTrialRoadMoveRival(void)
 {
     TRIAL_ROAD_LINK_STATE *trialRoadLinkState =
@@ -4425,14 +4429,6 @@ Uint32 TrialRoadRightKnightLeavesScript[] = {
 
 #include "shared/dust_burst_script.c"
 // clang-format on
-
-void          scTrialRoadFightGasp(void);
-void          scTrialRoadOpenChests(void);
-void          scTrialRoadJumpForward(void);
-void          scTrialRoadBlowAwayPoundStageWeeds(void);
-void          scTrialRoadStandOnBlock(void);
-void          scTrialRoadShutSummitDoorway(Sint32 sound);
-void          scTrialRoadStepOffSwitch(void);
 
 // Unused: the digits 0 to 9 and A to F, four to a word.
 // clang-format off
